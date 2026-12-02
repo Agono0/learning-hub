@@ -17,7 +17,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
 - **Data:** harness report per run.
 - **API and events:** none.
 - **UI:** a run button with a per check report.
-- **Repo placement:** core `packages/core/src/design-tokens/harness.ts` (new), theme editor.
+- **Repo placement:** Not built. `packages/core/src/design-tokens/` holds `print-check.ts`, `print.ts`, `pdf-export.ts`, `document-layouts.ts`, `block-appearance.ts` and `index.ts`; there is no harness and no fixture runner. The harness belongs in `runHarness` in `packages/core/src/design-tokens/harness.ts` (new).
 - **Dependencies:** MKT-1200, MKT-1104.
 - **Acceptance:**
   - [ ] Six checks run on six fixtures.

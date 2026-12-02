@@ -7,6 +7,7 @@ import { z } from 'zod'
 import { BRAINWRITE_SYSTEM, brainwritePrompt, brainwritingMerge } from '@learning-hub/core'
 import { requireAI } from '@/lib/ai'
 import { aiErrorResponse, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const ideasSchema = z.object({ ideas: z.array(z.string().min(1)).min(1) })
 
@@ -17,6 +18,7 @@ const brainwriteSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, brainwriteSchema)
   const userIdeas = (body.userIdeas ?? []).filter((i) => i.trim())
 

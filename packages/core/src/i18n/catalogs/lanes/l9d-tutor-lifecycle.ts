@@ -29,6 +29,10 @@ export const en: Record<string, string> = {
   'l9.ask.err.askLimit':
     'You have used all {limit} asks for the next seven days. You can ask again after {resets}.',
   'l9.tutor.err.overlapNamed': 'That overlaps your {day} time, {from} to {to}.',
+  'l9.ask.nudge':
+    'Five tutors declined in the last seven days. The course material and the discussion search may answer faster than another ask.',
+  'l9.ask.nudgeDismiss': 'Dismiss',
+  'l9.tutor.find.window': '{mine} your time, {theirs} tutor time ({zone}).',
 }
 
 export const ar: Record<string, string> = {
@@ -55,4 +59,8 @@ export const ar: Record<string, string> = {
   'l9.ask.err.askLimit':
     'استخدمت كل الطلبات المتاحة لك وعددها {limit} للسبعة أيام القادمة. يمكنك الطلب مرة أخرى بعد {resets}.',
   'l9.tutor.err.overlapNamed': 'هذا يتقاطع مع وقتك يوم {day}، من {from} إلى {to}.',
+  'l9.ask.nudge':
+    'رفض خمسة معلمين خلال آخر سبعة أيام. قد تجيبك مادة الدورة والبحث في النقاشات أسرع من طلب آخر.',
+  'l9.ask.nudgeDismiss': 'تجاهل',
+  'l9.tutor.find.window': '{mine} بتوقيتك، {theirs} بتوقيت المدرّس ({zone}).',
 }

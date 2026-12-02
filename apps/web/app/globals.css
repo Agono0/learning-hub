@@ -1750,6 +1750,7 @@ html[data-lh-contrast='more'] :focus-visible {
   .settings-search-hit {
     transition: none;
   }
+}
 
 /* ---- Arabic and RTL typography -------------------------------------------
    Arabic is a joined script. Letter-spacing, positive or negative, pulls the

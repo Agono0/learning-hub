@@ -27,7 +27,7 @@ Every encrypted structure has a size at which it stops being practical. These en
   - [ ] The boundary tests exist.
 - **Test plan:** unit tests at the boundary, a manual paste of a 5 MiB file.
 - **Sources:** our design; `packages/core/src/bounded-body.ts` caps a sync item at 1 MiB (verified).
-- **Baseline:** `[~]` `packages/core/src/bounded-body.ts` caps a sync item at 1 MiB (verified); no body or ciphertext cap exists.
+- **Baseline:** `[~]` BUILT: a content cap per record - `MAX_ITEM_CONTENT_BYTES = 1024 * 1024` (`packages/core/src/share-channels/bounded-body.ts:18`) with `BodyLimitError` (30) and `measureJson` (95). NOT BUILT: a cap on a vault record; the module is the share channel's. The path the old line named, packages/core/src/bounded-body.ts, does not exist; the file is `packages/core/src/share-channels/bounded-body.ts`.
 - **Arabic and RTL:** The counter is Arabic with Western digits, and the byte note names the two-byte cost of Arabic letters.
 
 ### ENC-271 Attachments and chunking
@@ -55,7 +55,7 @@ Every encrypted structure has a size at which it stops being practical. These en
   - [ ] The resume test exists.
 - **Test plan:** unit tests for chunk splitting and assembly, handler test for the resume path.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no chunked attachment path exists.
+- **Baseline:** `[~]` BUILT: chunk framing - `packages/core/src/local-sync/chunks.ts`, frame contract at 9-16. NOT BUILT: chunked attachment storage.
 - **Arabic and RTL:** Chunk progress is a number and a bar; labels are Arabic.
 
 ### ENC-272 The sync manifest cap
@@ -83,7 +83,7 @@ Every encrypted structure has a size at which it stops being practical. These en
   - [ ] The split and truncation tests exist.
 - **Test plan:** unit tests for splitting and truncation, handler test for the refusal.
 - **Sources:** our design; `packages/core/src/bounded-body.ts` (verified, 16 MiB manifest and 10,000 items).
-- **Baseline:** `[~]` the caps exist in `packages/core/src/bounded-body.ts`; manifest splitting does not (verified).
+- **Baseline:** `[~]` BUILT: `MAX_MANIFEST_BODY_BYTES = 16 * 1024 * 1024` and `MAX_VERSIONS_PER_MANIFEST = 200` (`packages/core/src/share-channels/bounded-body.ts:16`, 22). NOT BUILT: splitting a manifest.
 - **Arabic and RTL:** The sync status sentence is Arabic and names the collection.
 
 ### ENC-273 Version history and its cap
@@ -111,7 +111,7 @@ Every encrypted structure has a size at which it stops being practical. These en
   - [ ] The 201st-save test exists.
 - **Test plan:** unit test with a fake clock, UI test for the notice.
 - **Sources:** our design; `packages/core/src/bounded-body.ts` caps versions at 200 (verified).
-- **Baseline:** `[~]` the cap constant exists; version pruning does not (verified).
+- **Baseline:** `[~]` BUILT: the cap on versions per manifest - `MAX_VERSIONS_PER_MANIFEST = 200` (`packages/core/src/share-channels/bounded-body.ts:22`). NOT BUILT: pruning the history of a vault item.
 - **Arabic and RTL:** The notice is one Arabic sentence naming the record title.
 
 ### ENC-274 Trees, depth and node counts
@@ -139,7 +139,7 @@ Every encrypted structure has a size at which it stops being practical. These en
   - [ ] The depth 33 test exists.
 - **Test plan:** unit tests for both caps, manual script moving a deep subtree.
 - **Sources:** our design; `packages/core/src/bounded-body.ts` (verified, depth 32 and 100,000 nodes).
-- **Baseline:** `[~]` the caps exist in the parser; the tree operations do not enforce them (verified).
+- **Baseline:** `[~]` BUILT: `MAX_CONTENT_DEPTH = 32` and `MAX_CONTENT_NODES = 100_000` (`packages/core/src/share-channels/bounded-body.ts:26`, 28), enforced through `measureJson` (95). NOT BUILT: the same for a vault tree.
 - **Arabic and RTL:** The count and depth labels are Arabic with Western digits.
 
 ### ENC-275 A large vault on a small device
@@ -167,7 +167,7 @@ Every encrypted structure has a size at which it stops being practical. These en
   - [ ] The mode selection test exists.
 - **Test plan:** unit test for mode selection, manual script with a large fixture vault.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no mode selection exists.
+- **Baseline:** `[ ]` NOT BUILT: no mode selection for a small device. Nearest are `QuotaLevel` and `nextWriteStep` (`packages/core/src/platform-storage/quota.ts:16`, 116).
 - **Arabic and RTL:** The mode explanation is Arabic and names the record count.
 
 ### ENC-276 Refusal codes for size
@@ -195,7 +195,7 @@ Every encrypted structure has a size at which it stops being practical. These en
   - [ ] The table test exists.
 - **Test plan:** unit test over the table, handler test for one code end to end.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no size codes exist.
+- **Baseline:** `[~]` BUILT: a refusal for a body over a cap - `BodyLimitError` (`packages/core/src/share-channels/bounded-body.ts:30`) with `readBoundedText` (41). NOT BUILT: size refusal codes for the vault.
 - **Arabic and RTL:** Each code maps to one Arabic sentence that includes both numbers.
 
 ### ENC-277 The numbers are ours and they are versioned
@@ -223,7 +223,7 @@ Every encrypted structure has a size at which it stops being practical. These en
   - [ ] The version test exists.
 - **Test plan:** unit test on table consumption, a review of the reasons.
 - **Sources:** our design; no competitor number is used.
-- **Baseline:** `[ ]` the caps are literals in `packages/core/src/bounded-body.ts` today (verified).
+- **Baseline:** `[ ]` NOT BUILT: the caps are literals and not a versioned set - `MAX_MANIFEST_BODY_BYTES`, `MAX_ITEM_CONTENT_BYTES`, `MAX_CONTENT_DEPTH`, `MAX_CONTENT_NODES` (`packages/core/src/share-channels/bounded-body.ts:16`, 18, 26, 28); `CAPS_VERSION|LIMITS_VERSION` over both trees: 0.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### ENC-278 Measuring the vault on the device
@@ -251,7 +251,7 @@ Every encrypted structure has a size at which it stops being practical. These en
   - [ ] The sum test exists.
 - **Test plan:** unit test on a fixture vault, manual script freeing space.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no storage report exists.
+- **Baseline:** `[ ]` NOT BUILT: no storage report for the vault. Nearest are `WARNING_THRESHOLDS` and `decideWarnings` (`packages/core/src/usage/warnings.ts:37`, 90) and `QuotaLevel` (`packages/core/src/platform-storage/quota.ts:16`).
 - **Arabic and RTL:** The breakdown rows are Arabic, and sizes use Western digits with a unit word.
 
 ### ENC-279 What a cap does not promise
@@ -279,5 +279,5 @@ Every encrypted structure has a size at which it stops being practical. These en
   - [ ] The limits test exists.
 - **Test plan:** unit test on the constant, manual read with a reviewer.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` NOT BUILT: no statement of what a cap does not promise. Nearest is the honest-limits pair `AT_REST_LIMITS` (`packages/core/src/private-vault/at-rest.ts:198`), two sentences written for a different mechanism.
 - **Arabic and RTL:** The five points are Arabic sentences, each naming what the cap does not cover.

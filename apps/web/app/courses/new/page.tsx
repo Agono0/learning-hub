@@ -256,7 +256,7 @@ function CheckedPreview({
       </div>
       <details className="text-sm">
         <summary className="cursor-pointer font-medium">Outline</summary>
-        <ol className="mt-2 list-decimal space-y-1 pl-5">
+        <ol className="mt-2 list-decimal space-y-1 ps-5">
           {checked.preview.outline.map((m, i) => (
             <li key={i}>
               {m.title} <span className="text-xs text-tertiary">({m.lessons.length} lessons)</span>
@@ -399,7 +399,7 @@ function ImportPanel({ step }: { step?: number }) {
           <ul className="mt-1 space-y-1">
             {checked.errors.slice(0, 12).map((e, i) => (
               <li key={i}>
-                {e.path && <code className="mr-1 text-xs">{e.path}</code>}
+                {e.path && <code className="me-1 text-xs">{e.path}</code>}
                 {e.message}
                 {e.hint && <span className="block text-xs opacity-80">→ {e.hint}</span>}
               </li>
