@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-01",
+  "generatedAt": "2026-12-02",
   "files": [
     "apps/web/app/curriculum/page.tsx",
     "apps/web/app/exam-sim/page.tsx",
@@ -73,18 +73,12 @@
     "apps/web/src/ui/CardiacCoherenceHUD.tsx",
     "apps/web/src/ui/CognitiveApprenticeshipHUD.tsx",
     "apps/web/src/ui/CognitiveFlexibilityHUD.tsx",
-    "apps/web/src/ui/CognitiveLoadMeter.tsx",
     "apps/web/src/ui/ConceptInspectorHUD.tsx",
     "apps/web/src/ui/ConceptSchemaHUD.tsx",
-    "apps/web/src/ui/CounterfactualHUD.tsx",
-    "apps/web/src/ui/DeliberatePracticeHUD.tsx",
     "apps/web/src/ui/DesirableDifficultyHUD.tsx",
     "apps/web/src/ui/DualCodingHUD.tsx",
     "apps/web/src/ui/DualProcessHUD.tsx",
-    "apps/web/src/ui/ElementInteractivityHUD.tsx",
-    "apps/web/src/ui/EpistemicNetworkHUD.tsx",
     "apps/web/src/ui/FadedScaffoldingHUD.tsx",
-    "apps/web/src/ui/FeedbackStudioHUD.tsx",
     "apps/web/src/ui/FeynmanExplanationCard.tsx",
     "apps/web/src/ui/GenerationMatrixHUD.tsx",
     "apps/web/src/ui/LeitnerBox.tsx",
@@ -92,9 +86,7 @@
     "apps/web/src/ui/RepresentationalFluencyHUD.tsx",
     "apps/web/src/ui/SelfRegulatedLearningHUD.tsx",
     "apps/web/src/ui/SpatialLocusHUD.tsx",
-    "apps/web/src/ui/StatCard.tsx",
     "apps/web/src/ui/TechniqueAuditHUD.tsx",
-    "apps/web/src/ui/ThresholdLiminalHUD.tsx",
     "apps/web/src/ui/ToulminArgumentHUD.tsx"
   ]
 }

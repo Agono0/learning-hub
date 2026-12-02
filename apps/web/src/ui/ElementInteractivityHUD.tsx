@@ -128,17 +128,17 @@ export function ElementInteractivityHUD({
           {/* Stacked bar */}
           <div className="relative h-6 w-full overflow-hidden rounded-md bg-neutral-100/80 dark:bg-(--hub-panel-2)/80">
             <div
-              className="absolute left-0 top-0 h-full bg-sky-600 dark:bg-sky-500 transition-all duration-300"
+              className="absolute left-0 top-0 h-full bg-sky-600 dark:bg-sky-500 transition-[width] duration-300"
               style={{ width: `${intrinsicPct}%` }}
               title={`Intrinsic: ${loadBreakdown.intrinsicLoad}`}
             />
             <div
-              className="absolute top-0 h-full bg-amber-500 dark:bg-amber-400 transition-all duration-300"
+              className="absolute top-0 h-full bg-amber-500 dark:bg-amber-400 transition-[left,width] duration-300"
               style={{ left: `${intrinsicPct}%`, width: `${extraneousPct}%` }}
               title={`Extraneous: ${loadBreakdown.extraneousLoad}`}
             />
             <div
-              className="absolute top-0 h-full bg-emerald-500 dark:bg-emerald-400 transition-all duration-300"
+              className="absolute top-0 h-full bg-emerald-500 dark:bg-emerald-400 transition-[left,width] duration-300"
               style={{ left: `${intrinsicPct + extraneousPct}%`, width: `${germanePct}%` }}
               title={`Germane: ${loadBreakdown.germaneLoad}`}
             />
@@ -178,7 +178,7 @@ export function ElementInteractivityHUD({
             </div>
             <div className="h-1.5 w-full bg-neutral-100 dark:bg-(--hub-panel-2) rounded-full overflow-hidden">
               <div
-                className="h-full bg-indigo-600 transition-all duration-300"
+                className="h-full bg-indigo-600 transition-[width] duration-300"
                 style={{ width: `${chunkingScore * 100}%` }}
               />
             </div>

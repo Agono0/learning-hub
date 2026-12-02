@@ -93,17 +93,17 @@ export function CognitiveLoadMeter({
         <div className="h-2.5 w-full rounded-full bg-neutral-200/60 dark:bg-neutral-800/80 overflow-hidden flex">
           <div
             style={{ width: `${Math.min(100, germaneLoad)}%` }}
-            className="h-full bg-emerald-500 transition-all duration-500"
+            className="h-full bg-emerald-500 transition-[width] duration-500"
             title={`Germane Load: ${germaneLoad}%`}
           />
           <div
             style={{ width: `${Math.min(100, intrinsicLoad)}%` }}
-            className="h-full bg-indigo-500 transition-all duration-500"
+            className="h-full bg-indigo-500 transition-[width] duration-500"
             title={`Intrinsic Load: ${intrinsicLoad}%`}
           />
           <div
             style={{ width: `${Math.min(100, extraneousLoad)}%` }}
-            className="h-full bg-rose-500 transition-all duration-500"
+            className="h-full bg-rose-500 transition-[width] duration-500"
             title={`Extraneous Load: ${extraneousLoad}%`}
           />
         </div>

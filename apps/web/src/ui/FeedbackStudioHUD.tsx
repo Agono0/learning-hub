@@ -64,7 +64,10 @@ function MetricBar(props: { label: string; value: number; icon: React.ReactNode;
         title={props.hint}
       >
         <div
-          className={cx('h-full rounded-full transition-all', barTone(props.value))}
+          className={cx(
+            'h-full rounded-full transition-[width,background-color]',
+            barTone(props.value),
+          )}
           style={{ width: `${Math.min(100, Math.max(0, props.value))}%` }}
         />
       </div>

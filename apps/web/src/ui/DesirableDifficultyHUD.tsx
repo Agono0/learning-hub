@@ -161,7 +161,7 @@ export function DesirableDifficultyHUD({
 
             {/* Active Memory Trace Dot with Pulse */}
             <div
-              className="absolute z-10 -translate-x-1/2 translate-y-1/2 transition-all duration-700 ease-out"
+              className="absolute z-10 -translate-x-1/2 translate-y-1/2 transition-[left,bottom] duration-700 ease-out"
               style={{
                 left: `${Math.max(8, Math.min(92, retrievalStrength * 100))}%`,
                 bottom: `${Math.max(8, Math.min(92, storageStrength))}%`,

@@ -123,7 +123,7 @@ export function DeliberatePracticeHUD({
             />
             {/* Current rolling accuracy */}
             <div
-              className={`h-full transition-all duration-300 ${
+              className={`h-full transition-[width,background-color] duration-300 ${
                 zpdFrontier.isOptimalZPD
                   ? 'bg-emerald-500'
                   : zpdFrontier.rollingAccuracy > 0.85
@@ -164,22 +164,22 @@ export function DeliberatePracticeHUD({
             {errorTaxonomy.totalErrors > 0 ? (
               <>
                 <div
-                  className="h-full bg-rose-500 transition-all duration-300"
+                  className="h-full bg-rose-500 transition-[width] duration-300"
                   style={{ width: `${miscShare}%` }}
                   title={`Misconceptions: ${errorTaxonomy.misconceptionCount}`}
                 />
                 <div
-                  className="h-full bg-amber-500 transition-all duration-300"
+                  className="h-full bg-amber-500 transition-[width] duration-300"
                   style={{ width: `${procShare}%` }}
                   title={`Procedural Lapses: ${errorTaxonomy.proceduralLapseCount}`}
                 />
                 <div
-                  className="h-full bg-violet-500 transition-all duration-300"
+                  className="h-full bg-violet-500 transition-[width] duration-300"
                   style={{ width: `${boundShare}%` }}
                   title={`Boundary Oversights: ${errorTaxonomy.boundaryOversightCount}`}
                 />
                 <div
-                  className="h-full bg-cyan-500 transition-all duration-300"
+                  className="h-full bg-cyan-500 transition-[width] duration-300"
                   style={{ width: `${slipShare}%` }}
                   title={`Attentional Slips: ${errorTaxonomy.attentionalSlipCount}`}
                 />

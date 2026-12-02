@@ -165,7 +165,7 @@ export function AdaptiveExamHUD({
             </span>
             <div className="h-1.5 w-24 overflow-hidden rounded-full bg-white/10">
               <div
-                className="h-full bg-indigo-500 transition-all duration-500"
+                className="h-full bg-indigo-500 transition-[width] duration-500"
                 style={{ width: `${semProgress}%` }}
               />
             </div>

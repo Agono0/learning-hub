@@ -167,7 +167,10 @@ export function ConceptInspectorHUD({
           </div>
           <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
             <div
-              className={cx('h-full transition-all duration-700', tierStyles.bar)}
+              className={cx(
+                'h-full transition-[width,background-color] duration-700',
+                tierStyles.bar,
+              )}
               style={{ width: `${masteryPct}%` }}
             />
           </div>
@@ -182,7 +185,7 @@ export function ConceptInspectorHUD({
           </div>
           <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
             <div
-              className="h-full bg-sky-400 transition-all duration-700"
+              className="h-full bg-sky-400 transition-[width] duration-700"
               style={{ width: `${retentionPct}%` }}
             />
           </div>

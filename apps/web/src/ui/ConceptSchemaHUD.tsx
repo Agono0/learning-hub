@@ -151,7 +151,7 @@ export function ConceptSchemaHUD({
           </div>
           <div className="mt-1 flex h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
             <div
-              className="bg-indigo-500 transition-all duration-300"
+              className="bg-indigo-500 transition-[width] duration-300"
               style={{ width: `${meaningfulLearningIndex}%` }}
             />
           </div>

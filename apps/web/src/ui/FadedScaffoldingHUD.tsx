@@ -167,17 +167,17 @@ export function FadedScaffoldingHUD({
           </div>
           <div className="mt-1 flex h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
             <div
-              className="bg-sky-500 transition-all duration-300"
+              className="bg-sky-500 transition-[width] duration-300"
               style={{ width: `${Math.min(100, intrinsicPercent)}%` }}
               title="Intrinsic Load"
             />
             <div
-              className="bg-rose-500 transition-all duration-300"
+              className="bg-rose-500 transition-[width] duration-300"
               style={{ width: `${Math.min(100, extraneousPercent)}%` }}
               title="Extraneous Load"
             />
             <div
-              className="bg-emerald-500 transition-all duration-300"
+              className="bg-emerald-500 transition-[width] duration-300"
               style={{ width: `${Math.min(100, germanePercent)}%` }}
               title="Germane Load"
             />
