@@ -27,7 +27,7 @@ export interface AccessCacheKey {
 
 export interface AccessCacheEntry {
   role: string
-  /** The member row's `updated_at` when the role was read. */
+  /** The member row's `updated_at` when the role was read (PRM-102 rule 1). */
   memberUpdatedAt: number
   /** The workspace's access revision when the role was read (PRM-102 rule 2). */
   revision: number

@@ -3931,6 +3931,12 @@ export const workspaceMembers = table(
      * row (identity lane, migration 431).
      */
     actorId: text('actor_id'),
+    /**
+     * Epoch ms of the last write to this row (spec 11 PRM-102 rule 1, migration 495). A cached
+     * effective role carries it and misses when it moves, so a role change is never served from a
+     * remembered answer. Zero on rows written before the column existed.
+     */
+    updatedAt: integer('updated_at').notNull().default(0),
   },
   (t) => [
     uniqueIndex('workspace_members_ws_email_idx').on(t.workspaceId, t.email),
