@@ -38,7 +38,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - 1. A note is never read aloud, at the end of a session or anywhere else, on the rule in AMB-9204.
   - 2. A note never appears on a shared page, in a marketplace listing or in a design.
   - 3. The app never sends a note to a service and never uses it to sort or summarise the record.
-  - 4. A note is not searchable from the marketplace or from a page's find, and it is found only in the record view.
+  - 4. A note is not searchable from the marketplace or from a page's find; it is found in the record view and by search across the user's own notes, since a list of notes a user cannot search defeats the reason for keeping them.
   - 5. The app never shows a note to a person the user shares a page with, even where they share the page the session happened on.
   - 6. A note's words never become a page's block, and the app offers no way to turn one into the other.
   - 7. Where a user deletes a session from the record, its note goes with it and is not kept anywhere.
@@ -51,7 +51,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Never spoken.
   - [ ] Never shared.
   - [ ] Nothing sent to a service.
-  - [ ] Found only in the record.
+  - [ ] Found in the record and by search.
   - [ ] Deleted with the session.
 - **Test plan:** unit (share a page, read the shared copy), check the note's fields on delete.
 - **Sources:** our design.
