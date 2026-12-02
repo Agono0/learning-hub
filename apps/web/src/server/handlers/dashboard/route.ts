@@ -44,6 +44,7 @@ import {
   type NotificationItem,
 } from '@learning-hub/core'
 import { tzOffsetFromQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 /** One unfinished thing the dashboard invites the learner back to. */
 export interface OpenLoop {
@@ -107,7 +108,8 @@ function isFreshStartMoment(d: Date): boolean {
 }
 
 /** GET /api/dashboard */
-export const GET = withRoute(async (req: Request): Promise<Response> => {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const now = new Date()
   const today = dayKey(now)
   // Journal rows are keyed by the learner's LOCAL day (the page writes `date` from its own
