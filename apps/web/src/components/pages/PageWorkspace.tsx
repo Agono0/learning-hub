@@ -3,6 +3,8 @@ import { useConfirm } from '@/components/ui/use-confirm'
 import React, { useEffect, useRef, useState } from 'react'
 import type { Page } from '@learning-hub/core/pages/index'
 import { PageTree } from './PageTree'
+import { ArchivedPageList } from './designer/ArchivedPageList'
+import { activePageList, archivedPageList } from '@learning-hub/core/pages/archive'
 import { Breadcrumbs } from './Breadcrumbs'
 import { pageTreeActions } from './usePageTreeActions'
 import { DailyNotes } from './DailyNotes'
@@ -236,6 +238,9 @@ export function PageWorkspace() {
   const [tabsState, setTabsState] = useState<TabsState>(EMPTY_TABS)
   const [tabsFor, setTabsFor] = useState('')
   const [pagesReady, setPagesReady] = useState(false)
+  // An archived page keeps its row and its blocks; it leaves the tree and waits in the list below.
+  const livePages = activePageList(pages)
+  const archivedPages = archivedPageList(pages)
   const uiLocale = useStoredSetting<string>('language.locale')
   const translator = createTranslator(uiLocale)
   // "?" opens the shortcut sheet from anywhere in the page workspace, the way the command says.
@@ -699,7 +704,7 @@ export function PageWorkspace() {
           />
           <PageTree
             search={search}
-            pages={pages}
+            pages={livePages}
             workspaceId={workspaceId}
             selectedId={detail?.page.id}
             onOpen={async (id) => {
@@ -777,6 +782,26 @@ export function PageWorkspace() {
               </div>
             ))}
           </details>
+          {archivedPages.length > 0 && (
+            <details className="mt-5 border-t pt-3">
+              <summary className="min-h-11 cursor-pointer py-2 text-sm">
+                {tr('pagesWs.archivedTitle')} ({archivedPages.length})
+              </summary>
+              <ArchivedPageList
+                pages={archivedPages}
+                onOpen={async (id) => {
+                  if (await mayLeave()) openPage(id)
+                }}
+                onRestore={async (id) => {
+                  await pagesRequest(`pages/${encodeURIComponent(id)}/archive`, workspaceId, 'POST', {
+                    archived: false,
+                  })
+                  await refresh(workspaceId)
+                  setNotice(tr('pagesWs.unarchived'))
+                }}
+              />
+            </details>
+          )}
           <button
             className={`${classes} mt-4 w-full`}
             disabled={busy}
@@ -973,6 +998,19 @@ export function PageWorkspace() {
                           if (input instanceof HTMLInputElement) input.select()
                         },
                         share: () => setShareOpen(true),
+                        archive: () =>
+                          void action(async () => {
+                            await pagesRequest(
+                              `pages/${encodeURIComponent(detail.page.id)}/archive`,
+                              workspaceId,
+                              'POST',
+                              { archived: true },
+                            )
+                            setDetail(null)
+                            setDirty(false)
+                            navigatePage(null)
+                            await refresh(workspaceId)
+                          }),
                         export: () =>
                           void action(async () => {
                             try {
