@@ -147,7 +147,7 @@ export function ShortcutsSection() {
   }, [capturing])
 
   return (
-    <div className="space-y-3">
+    <div id="settings-shortcuts" className="scroll-mt-32 space-y-3 md:scroll-mt-24">
       <SingleKeySwitch
         enabled={singleKey}
         busy={singleKeyBusy}

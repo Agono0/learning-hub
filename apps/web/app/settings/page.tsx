@@ -280,6 +280,7 @@ const SECTION_ANCHORS = [
   { id: 'settings-reminders', labelKey: 'settings.section.reminders' },
   { id: 'settings-permissions', labelKey: 'settings.section.permissions' },
   { id: 'settings-updates', labelKey: 'settings.section.updates' },
+  { id: 'settings-shortcuts', labelKey: 'settings.pageSection.shortcuts' },
   { id: 'settings-online', labelKey: 'settings.section.online' },
   { id: 'settings-power-tools', labelKey: 'settings.section.powerTools' },
   { id: 'settings-anki', labelKey: 'settings.section.anki' },
