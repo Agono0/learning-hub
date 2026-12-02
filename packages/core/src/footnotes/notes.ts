@@ -3,7 +3,7 @@
  * the markers in the text, so moving a paragraph renumbers without renumbering
  * by hand, and deleting a marker drops its note.
  */
-import type { Footnote, FootnoteMarker } from './types'
+import type { FootnoteMarker } from './types'
 import { findMarkers } from './parse'
 
 export interface NoteFootnote {

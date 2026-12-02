@@ -137,8 +137,13 @@ describe('FTR-005 notes you write, FTR-006 search, FTR-007 export', () => {
     expect(parts.join(' ')).toContain('end.')
     const doc = readFootnotes('x[1].', `[1] ${long}`)
     const exported = exportNotes(doc, 'page')
-    expect(exported[0]!.split).toBe(true)
+    expect(exported.placement).toBe('page')
+    expect(exported.notes[0]!.split).toBe(true)
     expect(linkedLabels(doc)).toEqual(['1'])
+    // Page footnotes follow the markers; endnotes follow the label order.
+    const outOfOrder = readFootnotes('two[2] then one[1].', '[2] second\n[1] first')
+    expect(exportNotes(outOfOrder, 'page').notes.map((n) => n.label)).toEqual(['2', '1'])
+    expect(exportNotes(outOfOrder, 'end').notes.map((n) => n.label)).toEqual(['1', '2'])
   })
 })
 

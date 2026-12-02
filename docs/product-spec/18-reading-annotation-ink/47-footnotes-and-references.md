@@ -154,7 +154,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Option works.
 - **Test plan:** Fixture.
 - **Sources:** our design
-- **Baseline:** `[x]` `packages/core/src/footnotes/export.ts`: page bottom or end placement, the document's numbers kept, the labels that are linked reported so a PDF export can keep the links, and a note too long for the space split at a sentence or word boundary rather than cut mid-word, with the split reported. `[ ]` the PDF layout itself is the exporter's work.
+- **Baseline:** `[x]` `packages/core/src/footnotes/export.ts`: page bottom or end placement (page notes follow the markers, endnotes follow the label order), the document's numbers kept, the labels that are linked reported so a PDF export can keep the links, and a note too long for the space split at a sentence or word boundary rather than cut mid-word, with the split reported. `[ ]` the PDF layout itself is the exporter's work.
 - **Arabic and RTL:** footnote labels print in the reader's numeral set (Arabic-Indic when the reader uses them) while the stored label stays Latin, and footnote search folds Arabic so a note with أ is found by typing ا. The 11 message keys are in `packages/core/src/i18n/catalogs/lanes/a18-footnotes.ts` in both locales, with the orphan count using all six Arabic plural categories. Placement of the note block in a right to left page is UI.
 
 ### FTR-008 Footnote tests

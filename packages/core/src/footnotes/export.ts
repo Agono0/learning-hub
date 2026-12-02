@@ -17,12 +17,32 @@ export interface ExportNote {
   split: boolean
 }
 
-export function exportNotes(doc: FootnoteDocument, placement: FootnotePlacement): ExportNote[] {
+export interface FootnoteExport {
+  placement: FootnotePlacement
+  notes: ExportNote[]
+}
+
+/**
+ * At the page bottom the notes print in the order their markers appear, because
+ * that is the order the reader meets them. As endnotes they print in label order,
+ * which is the order a reference list is read in.
+ */
+export function exportNotes(doc: FootnoteDocument, placement: FootnotePlacement): FootnoteExport {
   const entries: EndnoteEntry[] = endnotes(doc)
-  return entries.map((entry) => {
+  const ordered =
+    placement === 'end'
+      ? [...entries].sort((a, b) => {
+          const na = Number(a.label)
+          const nb = Number(b.label)
+          if (Number.isFinite(na) && Number.isFinite(nb)) return na - nb
+          return a.label < b.label ? -1 : a.label > b.label ? 1 : 0
+        })
+      : entries
+  const notes = ordered.map((entry) => {
     const parts = splitNote(entry.text)
     return { label: entry.label, parts, split: parts.length > 1 }
   })
+  return { placement, notes }
 }
 
 /** Split on a sentence or word boundary near the limit, never inside a word. */
