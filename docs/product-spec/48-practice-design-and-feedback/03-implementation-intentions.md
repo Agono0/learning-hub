@@ -5,7 +5,7 @@ Existing coverage: `19-study-planning/28-habit-plan-templates.md` (template cont
 ### IMI-101 AS-BUILT: plan quality uses substring markers and cannot pass 93
 
 - **Parent / sub-features:** Parent: area 48. Related: `19-study-planning/28-habit-plan-templates.md`.
-- **What it does:** `POST /api/implementation-intentions` with `evaluate_plan` returns `{ quality }` for one if-then plan, with four part scores, a quality index and a short rationale per part. A missing `plan` is a 400 `plan is required`. AS-BUILT: the part scores come from text markers matched by substring and a fixed table by trigger kind. The divergence is against the studio's reading of the score as a measure of plan quality; no owned entry states it.
+- **What it does:** `ImplementationIntentionsStudio` calls the engine in the browser; `evaluate_plan` returns `{ quality }` for one if-then plan, with four part scores, a quality index and a short rationale per part. A missing `plan` is a 400 `plan is required`. AS-BUILT: the part scores come from text markers matched by substring and a fixed table by trigger kind. The divergence is against the studio's reading of the score as a measure of plan quality; no owned entry states it.
 - **Rules and edge cases:**
   1. Trigger specificity starts at 30. Length 15 or more adds 20, length 35 or more adds 10, a time marker adds 20, an event marker adds 20, capped at 100. Markers are "am, pm, :, o'clock, morning, evening, noon" and "after, before, when i, once i, as soon as". "am" and "pm" match inside other words ("same", "example"), so a vague trigger can score as timed.
   2. Action operationality starts at 50. A vague word ("try, maybe, somehow, work on, think about, do better") subtracts 30, a concrete verb ("open, write, read, solve, walk, run, review, complete, start, close, put, set") adds 30, length 20 or more adds 10. "try" matches inside "entry" and "set" inside "settle". Both lists can fire, so "try to open" nets 50.
@@ -15,23 +15,23 @@ Existing coverage: `19-study-planning/28-habit-plan-templates.md` (template cont
   6. Text matching is lowercase English only. An Arabic trigger gets the length bonuses and no marker bonus, so it can score at most 60 on specificity.
   7. Nothing is stored or compared with earlier plans.
 - **Data:** None stored. Plan shape is `IfThenPlanSchema` (`id`, `goal`, `trigger`, `triggerKind`, `action`, optional `obstacle`, `obstacleResponse`).
-- **API and events:** `action: "evaluate_plan"` (the default action).
+- **API and events:** None on the web app; the studio calls `evaluatePlanQuality` in the browser. The `/api/implementation-intentions` handler that served the same four actions was removed as a duplicate.
 - **UI:** `ImplementationIntentionsStudio` per `199-web-components-n.md`, computing locally.
-- **Repo placement:** `apps/web/src/server/handlers/implementation-intentions/route.ts`, `packages/core/src/implementation-intentions/ii-engine.ts` (`evaluatePlanQuality`).
+- **Repo placement:** `apps/web/src/components/ImplementationIntentionsStudio.tsx`, `packages/core/src/implementation-intentions/ii-engine.ts` (`evaluatePlanQuality`).
 - **Dependencies:** IMI-102.
 - **Acceptance:**
   - [ ] A trigger of "after I close my laptop at 6 pm every evening" with an event kind, the action "open the textbook and solve three problems" and a full obstacle plan returns 93.
   - [ ] A trigger containing "same" and no time word does not gain the time bonus (fails today).
   - [ ] An obstacle response without an obstacle gets coverage 15.
 - **Test plan:** Engine tests for the three checks; the second needs word-boundary matching.
-- **Sources:** `packages/core/src/implementation-intentions/ii-engine.ts` (read, lines 53 to 270), `apps/web/src/server/handlers/implementation-intentions/route.ts` (read).
+- **Sources:** `packages/core/src/implementation-intentions/ii-engine.ts` (read, lines 53 to 270), `apps/web/src/components/ImplementationIntentionsStudio.tsx` (read).
 - **Baseline:** [x] `evaluatePlanQuality` in `ii-engine.ts`; matching is substring based.
 - **Arabic and RTL:** English marker lists only, as in rule 6.
 
 ### IMI-102 AS-BUILT: the automaticity projection treats zero adherence like no data
 
 - **Parent / sub-features:** Parent: IMI-101. Related: `25-platform-specific/244-core-modules-m.md`.
-- **What it does:** `action: "project"` returns a `projection` from a list of `{ date, performed }` days and a `complexityFactor` (route range 0.25 to 3, default 1). Strength follows `100 * (1 - e^(-k * performedDays))`, where `k = -ln(0.05) / 66 / complexity`, so perfect practice reaches 95 percent after 66 performed days at factor 1.
+- **What it does:** `action: "project"` returns a `projection` from a list of `{ date, performed }` days and a `complexityFactor` (the removed route clamped it to 0.25 to 3 and defaulted it to 1; the engine itself takes the factor it is given). Strength follows `100 * (1 - e^(-k * performedDays))`, where `k = -ln(0.05) / 66 / complexity`, so perfect practice reaches 95 percent after 66 performed days at factor 1.
 - **Rules and edge cases:**
   1. Only the count of performed days feeds strength. Dates are checked against `YYYY-MM-DD` shape but never for order, duplicates or gaps, so the same date repeated counts repeatedly and a day skipped between dates costs nothing.
   2. Example at factor 1: 30 performed days give strength 74.4; at factor 3 they give 36.5.
@@ -41,16 +41,16 @@ Existing coverage: `19-study-planning/28-habit-plan-templates.md` (template cont
   6. The caveat string cites Lally et al. (2009) and the 18 to 254 day range, and is returned on every call, using an en dash literal.
   7. The projection is not persisted. Habit rows and streaks elsewhere in the product do not read it.
 - **Data:** None stored.
-- **API and events:** `action: "project"`.
+- **API and events:** None on the web app; the studio calls `projectAutomaticity` in the browser.
 - **UI:** The studio's projection chart (computation local, per `199-web-components-n.md`).
-- **Repo placement:** `packages/core/src/implementation-intentions/ii-engine.ts` (`projectAutomaticity`), the route file, `packages/core/src/implementation-intentions/content.ts` (curve constants).
+- **Repo placement:** `packages/core/src/implementation-intentions/ii-engine.ts` (`projectAutomaticity`), `apps/web/src/components/ImplementationIntentionsStudio.tsx`, `packages/core/src/implementation-intentions/content.ts` (curve constants).
 - **Dependencies:** IMI-101.
 - **Acceptance:**
   - [ ] 30 performed days at factor 1 give strength 74.4.
   - [ ] Ten logged days with none performed give a longer estimate than an empty list (fails today, both give 132).
   - [ ] A repeated date is counted once (fails today).
 - **Test plan:** Engine tests; the second and third pin a decision when changed.
-- **Sources:** `packages/core/src/implementation-intentions/ii-engine.ts` (read, lines 273 to 320), `packages/core/src/implementation-intentions/content.ts` (read, lines 359 to 366), `apps/web/src/server/handlers/implementation-intentions/route.ts` (read).
+- **Sources:** `packages/core/src/implementation-intentions/ii-engine.ts` (read, lines 273 to 320), `packages/core/src/implementation-intentions/content.ts` (read, lines 359 to 366), `apps/web/src/components/ImplementationIntentionsStudio.tsx` (read).
 - **Baseline:** [~] `projectAutomaticity` in `ii-engine.ts`; zero-adherence handling and date handling diverge from the model's intent.
 - **Arabic and RTL:** The caveat text is English.
 
@@ -59,7 +59,7 @@ Existing coverage: `19-study-planning/28-habit-plan-templates.md` (template cont
 - **Parent / sub-features:** Parent: IMI-101. Related: `19-study-planning/28-habit-plan-templates.md`.
 - **What it does:** `instantiate` builds a plan from a template id and a goal; `generate_deck` returns `{ cards, count }`. AS-BUILT: errors and the deck scope do not follow the request.
 - **Rules and edge cases:**
-  1. `instantiate` needs both `templateId` and `goal`, else a 400 `templateId and goal are required`. An unknown template id throws a plain `Error`, which the route wrapper turns into a 500 `Internal error`.
+  1. `instantiate` needs both `templateId` and `goal`; the removed route answered 400 `templateId and goal are required`. An unknown template id throws a plain `Error`, which now reaches the caller unchanged: the studio cannot produce one, because its select lists `getCanonicalPlanTemplates()` and the state starts at the first.
   2. The new plan id is `plan-<templateId>`, so two goals built from one template share an id. The goal text is stored as given, with no length limit beyond non-empty.
   3. Trigger, action, obstacle and response come from the template's frames. The caller cannot override them in this call.
   4. The deck has one plan-anatomy card per template, then one card per obstacle in the library. When `templateIds` selects a subset, the obstacle cards are still all included, so a one-template export returns that card plus the whole obstacle set.
@@ -67,15 +67,15 @@ Existing coverage: `19-study-planning/28-habit-plan-templates.md` (template cont
   6. Cards have `front`, `back`, `tags` and `sourceRef` (`ii-template:<id>` or `ii-obstacle:<id>`), and no scheduler values.
   7. `generate_deck` is also the fall-through for any other action value, though the enum makes that unreachable.
 - **Data:** None stored.
-- **API and events:** `action: "instantiate"` and `action: "generate_deck"`.
+- **API and events:** None on the web app; the studio calls `instantiateTemplate` and `generateIIFSRSCards` in the browser.
 - **UI:** Not confirmed.
-- **Repo placement:** `packages/core/src/implementation-intentions/ii-engine.ts` (`instantiateTemplate`, `generateIIFSRSCards`), the route file, `apps/web/src/lib/api.ts`.
+- **Repo placement:** `packages/core/src/implementation-intentions/ii-engine.ts` (`instantiateTemplate`, `generateIIFSRSCards`), `apps/web/src/components/ImplementationIntentionsStudio.tsx`.
 - **Dependencies:** IMI-101.
 - **Acceptance:**
-  - [ ] An unknown template id returns a 404 naming it (fails today, returns 500).
+  - [ ] An unknown template id from a direct core caller throws an error naming it (the studio's select cannot produce one).
   - [ ] A deck for one template id returns that template's card and only the obstacles the request asked for, or documents that all are included.
   - [ ] Two goals from one template get distinct plan ids (fails today).
 - **Test plan:** Handler and engine tests for the three checks.
-- **Sources:** `packages/core/src/implementation-intentions/ii-engine.ts` (read, lines 322 to 381), `apps/web/src/server/handlers/implementation-intentions/route.ts` (read), `apps/web/src/lib/api.ts` (read, `withRoute` catch branch).
-- **Baseline:** [~] both functions work on the happy path; error mapping and deck scope diverge.
+- **Sources:** `packages/core/src/implementation-intentions/ii-engine.ts` (read, lines 322 to 381), `apps/web/src/components/ImplementationIntentionsStudio.tsx` (read, `BuilderPanel`).
+- **Baseline:** [~] both functions work on the happy path; the throw is unnamed and deck scope diverges.
 - **Arabic and RTL:** Template frames and card text are English content.
