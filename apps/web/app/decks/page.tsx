@@ -20,6 +20,8 @@ import { BulkReplaceDialog } from '@/components/cards/BulkReplaceDialog'
 import { CardVersions } from '@/components/cards/CardVersions'
 import { CardDraftBar } from '@/components/cards/CardDraftBar'
 import { clearDraft, draftKey, draftOffer, saveDraft, type CardDraft } from '@/lib/card-draft'
+import { DeckColorPicker } from '@/components/decks/DeckColorPicker'
+import { deckColorChip } from '@learning-hub/core/decks/color'
 import { useRouter } from 'next/navigation'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
@@ -30,6 +32,7 @@ import {
   Pencil,
   Play,
   Plus,
+  Printer,
   Replace,
   Shuffle,
   SlidersHorizontal,
@@ -99,6 +102,7 @@ interface DeckInfo {
   due: number
   dailyGoal?: number | null
   reviewsToday?: number
+  color?: string | null
   newCards: number
 }
 /** Read the option columns off a deck row. Missing or null columns fall back to the defaults in the sheet. */
@@ -175,6 +179,10 @@ function useT() {
 export default function DecksPage() {
   const qc = useQueryClient()
   const router = useRouter()
+  // First hook of the body, so every use below is after the declaration: the share mutation, the
+  // Leitner memo and the deck rows all call it, and a const declared after its first use is a TDZ
+  // error even when the use sits inside a callback that runs later.
+  const t = useT()
   const [activeDeck, setActiveDeck] = useState<number | null>(null)
   const [newDeckName, setNewDeckName] = useState('')
   const [filterTags, setFilterTags] = useState('')
@@ -285,7 +293,6 @@ export default function DecksPage() {
   })
   const [optionsDeckId, setOptionsDeckId] = useState<number | null>(null)
   const locale = useStoredSetting<string>('language.locale')
-  const t = useMemo(() => createTranslator(locale), [locale])
   // Pausing a deck until a day (spec 10.35 CFD-001): the dialog names the deck and asks for the day
   // it comes back. The pause writes nothing to a card, so there is no confirmation for a data change.
   const [pauseFor, setPauseFor] = useState<{ id: number; name: string } | null>(null)
@@ -360,12 +367,12 @@ export default function DecksPage() {
       setPauseNote(null)
       void qc.invalidateQueries({ queryKey: queryKeys.decks })
     },
-    onError: () => setPauseNote(t.t('l11b.pause.failed')),
+    onError: () => setPauseNote(t('l11b.pause.failed')),
   })
   const endPause = useMutation({
     mutationFn: (id: number) => apiSend(`/api/decks/${id}/pause`, 'DELETE'),
     onSuccess: () => void qc.invalidateQueries({ queryKey: queryKeys.decks }),
-    onError: () => setPauseNote(t.t('l11b.pause.endFailed')),
+    onError: () => setPauseNote(t('l11b.pause.endFailed')),
   })
 
   const deckName = (id: number) => decks.data?.decks.find((d) => d.id === id)?.name ?? `deck ${id}`
@@ -445,7 +452,7 @@ export default function DecksPage() {
                 disabled={!activeDeck}
                 items={[
                   {
-                    label: t.t('l11b.replace.menu'),
+                    label: t('l11b.replace.menu'),
                     icon: <Replace className="h-4 w-4" />,
                     onSelect: () => setReplaceOpen(true),
                   },
@@ -463,6 +470,11 @@ export default function DecksPage() {
                     label: t('l7.decks.tools.interleave'),
                     icon: <Shuffle className="h-4 w-4 text-status-success-text" />,
                     onSelect: () => setInterleaveOpen(true),
+                  },
+                  {
+                    label: t('l11b.print.menu'),
+                    icon: <Printer className="h-4 w-4" />,
+                    onSelect: () => router.push(`/print?deckId=${activeDeck}`),
                   },
                   {
                     label: t('l7.decks.tools.workload'),
@@ -539,6 +551,12 @@ export default function DecksPage() {
                   setDeckFsrsNote(null)
                 }}
               >
+                {d.color ? (
+                  <span
+                    aria-hidden
+                    className={`me-1.5 inline-block h-2.5 w-2.5 rounded-full ${deckColorChip(d.color)}`}
+                  />
+                ) : null}
                 {d.emoji} {d.name}
                 <span className="ms-2 text-xs text-tertiary">
                   {d.due}/{d.total} due
@@ -551,7 +569,7 @@ export default function DecksPage() {
                 {d.dailyGoal ? (
                   <span
                     className="ml-1.5 rounded bg-amber-500/15 px-1.5 py-0.5 text-xs text-status-warning-text"
-                    title={t.t('l11b.goal.rowTitle')}
+                    title={t('l11b.goal.rowTitle')}
                   >
                     {d.reviewsToday ?? 0}/{d.dailyGoal}
                   </span>
@@ -572,15 +590,15 @@ export default function DecksPage() {
                 {d.pausedUntil && (
                   <span
                     className="ms-1 rounded bg-sky-500/15 px-1.5 py-0.5 text-xs text-status-info-text"
-                    title={t.t('l11b.pause.body')}
+                    title={t('l11b.pause.body')}
                   >
                     <Pause className="h-3.5 w-3.5" aria-hidden />{' '}
-                    {t.t('l11b.pause.badge', { date: d.pausedUntil })}
+                    {t('l11b.pause.badge', { date: d.pausedUntil })}
                   </span>
                 )}
               </button>
               <IconButton
-                label={d.pausedUntil ? t.t('l11b.pause.end') : t.t('l11b.pause.button')}
+                label={d.pausedUntil ? t('l11b.pause.end') : t('l11b.pause.button')}
                 onClick={() => {
                   setPauseNote(null)
                   if (d.pausedUntil) endPause.mutate(d.id)
@@ -635,6 +653,11 @@ export default function DecksPage() {
                 </option>
               ))}
             </SelectField>
+            <DeckColorPicker
+              deckId={selectedDeckObj.id}
+              color={selectedDeckObj.color ?? null}
+              onChanged={invalidate}
+            />
             <Button variant="secondary" onClick={() => setOptionsDeckId(selectedDeckObj.id)}>
               <SlidersHorizontal className="h-4 w-4" aria-hidden /> {optionsLabel}
             </Button>
@@ -863,13 +886,13 @@ export default function DecksPage() {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
-              {t.t('l11b.pause.title', { name: pauseFor?.name ?? '' })}
+              {t('l11b.pause.title', { name: pauseFor?.name ?? '' })}
             </AlertDialogTitle>
-            <AlertDialogDescription>{t.t('l11b.pause.body')}</AlertDialogDescription>
+            <AlertDialogDescription>{t('l11b.pause.body')}</AlertDialogDescription>
           </AlertDialogHeader>
           <div className="space-y-1 py-2">
             <label className="text-sm text-secondary" htmlFor="deck-pause-until">
-              {t.t('l11b.pause.until')}
+              {t('l11b.pause.until')}
             </label>
             <input
               id="deck-pause-until"
@@ -878,7 +901,7 @@ export default function DecksPage() {
               value={pauseUntil}
               onChange={(e) => setPauseUntil(e.target.value)}
             />
-            <p className="text-xs text-faint">{t.t('l11b.pause.openEnded')}</p>
+            <p className="text-xs text-faint">{t('l11b.pause.openEnded')}</p>
             {pauseNote ? (
               <p role="alert" className="text-sm text-danger-text">
                 {pauseNote}
@@ -886,19 +909,19 @@ export default function DecksPage() {
             ) : null}
           </div>
           <AlertDialogFooter>
-            <AlertDialogCancel>{t.t('l11b.pause.cancel')}</AlertDialogCancel>
+            <AlertDialogCancel>{t('l11b.pause.cancel')}</AlertDialogCancel>
             <AlertDialogAction
               onClick={(e) => {
                 if (!pauseFor) return
                 if (!pauseUntil) {
                   e.preventDefault()
-                  setPauseNote(t.t('l11b.pause.needDate'))
+                  setPauseNote(t('l11b.pause.needDate'))
                   return
                 }
                 pauseDeck.mutate({ id: pauseFor.id, until: pauseUntil })
               }}
             >
-              {t.t('l11b.pause.confirm')}
+              {t('l11b.pause.confirm')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
