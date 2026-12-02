@@ -215,7 +215,7 @@ Content often points at other content. These entries say how a link works when t
 ### ENC-607 Backlinks without a service index
 
 - **Parent / sub-features:** parent ENC-600
-- **What it does:** Backlinks are shown from the local index only, and the product says they cover this device's content and not the whole vault.
+- **What it does:** Backlinks are shown from a device-local index only, never a shared one, and the product says in one line that they cover this device's content and not the whole vault.
 - **Rules and edge cases:**
   - 1. The backlink panel lists items on this device whose content links to the open item.
   - 2. The panel states the scope in one line, so a person does not read an empty list as no backlinks anywhere.
@@ -224,13 +224,15 @@ Content often points at other content. These entries say how a link works when t
   - 5. A test asserts that a backlink from another device does not appear until that device syncs and the index rebuilds.
   - 6. The rebuild is resumable and does not block reading.
   - 7. The limits repeat that backlinks are a local convenience and not an inventory.
+  - 8. Private-vault pages never participate in the shared link index, because a link graph reveals the shape of the vault without decrypting anything. Vault pages get a device-local index and no other; there is no shared variant of this feature.
+  - 9. If a fact is not on the learnable list, no feature may make it derivable, and a backlink graph is derivable shape.
 - **Data:** the local backlink index.
 - **API and events:** none.
 - **UI:** The backlink panel and the scope line.
 - **Repo placement:** `packages/core/src/vault/links.ts` (new).
 - **Dependencies:** ENC-600, ENC-595, ENC-609.
 - **Acceptance:**
-  - [ ] The panel uses the local index.
+  - [ ] The panel uses the device-local index.
   - [ ] The scope line is shown.
   - [ ] Updates happen on local save.
   - [ ] The rebuild time is stated.
@@ -239,21 +241,22 @@ Content often points at other content. These entries say how a link works when t
   - [ ] The limits repeat the scope.
 - **Test plan:** a backlink test, a rebuild test, a scope line review.
 - **Sources:** our design.
-- **Baseline:** `[~]` backlinks exist, over the page link index rather than a vault one: `packages/core/src/knowledge-graph/link-stats.ts` computes in-degree, orphans and unresolved links from index rows the caller passes, so the same numbers come out of the API, the panel and a test (`BacklinkItem` line 290, `BacklinkPage` 299). What does not exist is a vault backlink index or a statement that it covers this device only.
+- **Baseline:** `[~]` backlinks exist for pages, over a link index that serves the API: `packages/core/src/knowledge-graph/link-stats.ts` computes in-degree, orphans and unresolved links from index rows the caller passes, so the same numbers come out of the API, the panel and a test (`BacklinkItem` line 290, `BacklinkPage` 299). Vault pages do not join that index and must not: this entry gives them a device-local index instead. What does not exist is that device-local index for vault content, or the scope line that says so.
 - **Arabic and RTL:** The scope line is one Arabic sentence.
 
 ### ENC-608 A link in a notification
 
 - **Parent / sub-features:** parent ENC-600; children ENC-401
-- **What it does:** A notification carries an item id and never a title taken from the target, so the notification does not leak content.
+- **What it does:** A notification carries an item id and never a title taken from the target, so the notification does not leak content: any payload that leaves the device is id-only, and the device resolves the title locally at display time.
 - **Rules and edge cases:**
   - 1. The notification payload carries the item id and the event kind, and the title is resolved on the device after unlock.
   - 2. Before unlock, the notification shows a generic line such as a new change in a shared item, with no title.
   - 3. A test asserts that the payload contains no title field.
-  - 4. A notification that cannot resolve a title shows the id and no more.
+  - 4. A notification that cannot resolve a title shows a neutral line that names nothing, worded as a new item, and never the id as a stand-in for a name.
   - 5. The generic line is the same for every item, so a person watching the lock screen learns nothing about which item changed.
   - 6. A person can turn off the generic line and keep only a badge count.
   - 7. The limits state that a notification's timing still reveals that something changed.
+  - 8. If a fact is not on the learnable list, no feature may make it derivable, so the title is never sent even when the service already holds it for another purpose.
 - **Data:** none new.
 - **API and events:** the notification payload.
 - **UI:** The generic line and the badge.
@@ -263,13 +266,13 @@ Content often points at other content. These entries say how a link works when t
   - [ ] The payload has id and kind only.
   - [ ] The pre unlock line is generic.
   - [ ] The no title test exists.
-  - [ ] An unresolved title shows the id.
+  - [ ] An unresolved title shows a neutral line, not the id as a name.
   - [ ] The line is identical for all items.
   - [ ] The badge option exists.
   - [ ] The timing limit is stated.
 - **Test plan:** a payload test, a lock screen copy review, a badge test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists, and the notification system today carries user text: `packages/core/src/notifications.ts` has `title` (line 15) and builds an exam notification with `title: exam.title` (line 114). A notification that carries an item id and no title does not exist.
+- **Baseline:** `[ ]` no id-only vault notification exists. The existing builder is right for what it serves today and is answering a different question: `packages/core/src/notifications.ts` carries `title` (line 15) and sets `title: exam.title` (line 114) for notifications whose content the device already holds in the clear, so nothing leaves that should not. A vault notification takes a different path, id-only in the payload and resolved on the device, and that path does not exist yet.
 - **Arabic and RTL:** The generic line is one Arabic sentence.
 
 ### ENC-609 What links between encrypted items cannot promise
