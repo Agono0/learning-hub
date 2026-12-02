@@ -98,3 +98,32 @@ export function hubCounts(
   }
   return { pages: pages.size, sections: hub.sections.length }
 }
+
+/** One page of hub candidates (KNW-482 rule 5). */
+export interface CandidatePage {
+  items: HubMemberPage[]
+  /** Offset for the next page, or null when this is the last one. */
+  nextOffset: number | null
+}
+
+/**
+ * Pages a hub could add: matched by its topic, not already listed, archived
+ * pages out, unreadable pages hidden (KNW-482 rules 1, 2, 6 and 7), twenty at a
+ * time. The order is by title so paging is stable between calls.
+ */
+export function hubCandidates(
+  hub: HubPage,
+  matched: HubMemberPage[],
+  alreadyListed: Iterable<string> = [],
+  offset = 0,
+): CandidatePage {
+  const listed = new Set<string>(alreadyListed)
+  for (const section of hub.sections) for (const link of section.links) listed.add(link)
+  const candidates = matched
+    .filter((p) => !p.archived && p.readable !== false && !listed.has(p.id))
+    .sort((a, b) => a.title.localeCompare(b.title))
+  const start = Math.max(0, Math.floor(offset))
+  const items = candidates.slice(start, start + HUB_CANDIDATE_PAGE_SIZE)
+  const next = start + HUB_CANDIDATE_PAGE_SIZE
+  return { items, nextOffset: next < candidates.length ? next : null }
+}

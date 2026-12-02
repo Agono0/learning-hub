@@ -8,6 +8,7 @@ import {
   autoSectionPages,
   canLinkHubTo,
   clearHubFlag,
+  hubCandidates,
   hubCounts,
   hubsListing,
 } from '../src/pages/hub'
@@ -113,5 +114,38 @@ describe('hubCounts', () => {
     }
     const counts = hubCounts(h, { s2: [page('p2', 'B', 'x'), page('p3', 'C', 'x')] })
     expect(counts).toEqual({ pages: 3, sections: 2 })
+  })
+})
+
+describe('hubCandidates', () => {
+  const h: HubPage = {
+    id: 'hub-1',
+    isHub: true,
+    sections: [{ id: 's1', title: 'Notes', links: ['p1'] }],
+  }
+  const pool = [
+    page('p1', 'Already', 'x'),
+    page('p2', 'Beta', 'x'),
+    page('p3', 'Archived', 'x', { archived: true }),
+    page('p4', 'Hidden', 'x', { readable: false }),
+    page('p5', 'Alpha', 'x'),
+  ]
+
+  it('drops listed, archived and unreadable pages and sorts by title', () => {
+    const out = hubCandidates(h, pool)
+    expect(out.items.map((p) => p.id)).toEqual(['p5', 'p2'])
+    expect(out.nextOffset).toBeNull()
+  })
+
+  it('pages twenty at a time and reports the next offset', () => {
+    const many = Array.from({ length: HUB_CANDIDATE_PAGE_SIZE + 5 }, (_, i) =>
+      page(`q${String(i).padStart(2, '0')}`, `T${String(i).padStart(2, '0')}`, 'x'),
+    )
+    const first = hubCandidates(h, many)
+    expect(first.items).toHaveLength(HUB_CANDIDATE_PAGE_SIZE)
+    expect(first.nextOffset).toBe(HUB_CANDIDATE_PAGE_SIZE)
+    const second = hubCandidates(h, many, [], first.nextOffset ?? 0)
+    expect(second.items).toHaveLength(5)
+    expect(second.nextOffset).toBeNull()
   })
 })
