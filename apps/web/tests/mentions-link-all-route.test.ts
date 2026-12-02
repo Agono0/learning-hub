@@ -99,6 +99,41 @@ describe('with an owner session', () => {
     expect(dbm.storedUnlinkedMentions(target.id, workspace.id)).toEqual([])
   })
 
+  it('skips a mention on a locked page and links the rest', async () => {
+    const workspace = dbm.createPageWorkspace('Mentions locked')
+    const target = dbm.createStoredPage({
+      workspaceId: workspace.id,
+      title: 'Memory',
+      markdown: 'x',
+    })
+    const open = dbm.createStoredPage({
+      workspaceId: workspace.id,
+      title: 'Journal',
+      markdown: 'Studied memory today.',
+    })
+    const locked = dbm.createStoredPage({
+      workspaceId: workspace.id,
+      title: 'Notes',
+      markdown: 'Memory techniques work.',
+    })
+    dbm.updateStoredPage(locked.id, workspace.id, { locked: true })
+    const found = dbm.storedUnlinkedMentions(target.id, workspace.id)
+    const res = await route.POST(
+      post(
+        target.id,
+        workspace.id,
+        { items: found.map((m) => ({ blockId: m.blockId, index: m.index, match: m.match })) },
+        { cookie },
+      ),
+      ctx(target.id),
+    )
+    expect(res.status).toBe(200)
+    const out = await res.json()
+    expect(out.linked).toBe(1)
+    expect(out.skipped.map((s: { reason: string }) => s.reason)).toEqual(['locked'])
+    expect(out.sourcePages).toEqual([open.id])
+  })
+
   it('refuses a body over the cap and a body with an extra field', async () => {
     const { workspace, target } = seed()
     const items = Array.from({ length: 51 }, () => ({ blockId: 'b', index: 0, match: 'x' }))
