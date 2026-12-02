@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   clampPage,
+  pageCounter,
   firstPageSide,
   pageLabel,
   readingOrder,
@@ -84,5 +85,10 @@ describe('labels', () => {
   it('numbers pages from one', () => {
     expect(pageLabel(0, 5)).toBe('1 / 5')
     expect(pageLabel(4, 5)).toBe('5 / 5')
+  })
+
+  it('hands the counter its own direction, so an RTL block cannot lay it out as 5 / 1', () => {
+    expect(pageCounter(0, 5)).toEqual({ text: '1 / 5', dir: 'ltr' })
+    expect(pageCounter(4, 5).dir).toBe('ltr')
   })
 })

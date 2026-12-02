@@ -104,3 +104,14 @@ export function readingOrder(pages: readonly FixedPage[]): FixedPage[] {
 export function pageLabel(index: number, count: number): string {
   return `${clampPage(index, count) + 1} / ${count}`
 }
+
+/**
+ * The counter with the direction it must be rendered in.
+ *
+ * A counter is a number pair around a slash, and inside a right-to-left block it lays out as `128 / 1` on the page that
+ * is page one of 128: the slash is neutral between two numbers and the block's direction decides. The renderer gets the
+ * direction from here instead of remembering it, so the counter cannot come back wrong.
+ */
+export function pageCounter(index: number, count: number): { text: string; dir: 'ltr' } {
+  return { text: pageLabel(index, count), dir: 'ltr' }
+}
