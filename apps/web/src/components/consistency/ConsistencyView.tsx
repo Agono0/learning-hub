@@ -18,6 +18,7 @@
 import React from 'react'
 import { Flame } from 'lucide-react'
 import { Callout, PageHeader } from '@/ui'
+import { formatNumber } from '@learning-hub/core/i18n/index'
 import { useConsistencyCopy } from './copy'
 
 export type DayMark = 'counted' | 'frozen' | 'amulet' | 'paused' | 'rest' | 'open' | 'missed'
@@ -186,14 +187,23 @@ function Legend({ t }: { t: ReturnType<typeof useConsistencyCopy> }) {
 function StandingLine({
   ledger,
   t,
+  fmt,
 }: {
   ledger: LedgerView
   t: ReturnType<typeof useConsistencyCopy>
+  fmt: (n: number) => string
 }) {
   const s = ledger.standing
   switch (s.kind) {
     case 'counted':
-      return <>{t('consistency.standing.counted', { n: ledger.current })}</>
+      return (
+        <>
+          {t('consistency.standing.counted', {
+            n: ledger.current,
+            digits: fmt(ledger.current),
+          })}
+        </>
+      )
     case 'open':
       return <>{t('consistency.standing.open')}</>
     case 'paused':
@@ -224,18 +234,22 @@ export function ConsistencyView({
   const combined = report.combined.ledger
   const empty = combined.days.every((d) => !d.active) && report.combined.activeDays === 0
 
+  const fmt = (n: number) => formatNumber(n, locale ?? 'en')
+
   const reconcileText =
     report.reconciliation.kind === 'record-ahead'
       ? t('consistency.reconcile.recordAhead', {
-          recorded: report.reconciliation.recorded,
+          recorded: fmt(report.reconciliation.recorded),
           history: report.reconciliation.fromHistory,
+          historyDigits: fmt(report.reconciliation.fromHistory),
         })
       : report.reconciliation.kind === 'history-ahead'
         ? t('consistency.reconcile.historyAhead', {
-            recorded: report.reconciliation.recorded,
+            recorded: fmt(report.reconciliation.recorded),
             history: report.reconciliation.fromHistory,
+            historyDigits: fmt(report.reconciliation.fromHistory),
           })
-        : t('consistency.reconcile.agrees', { recorded: report.reconciliation.recorded })
+        : t('consistency.reconcile.agrees', { recorded: fmt(report.reconciliation.recorded) })
 
   return (
     <div dir={dir} lang={locale ?? undefined} className="space-y-4">
@@ -248,15 +262,17 @@ export function ConsistencyView({
       <section className="panel space-y-3" aria-label={t('consistency.counts.title')}>
         <div className="flex flex-wrap items-end gap-x-6 gap-y-2">
           <div>
-            <p className="text-4xl font-bold tabular-nums text-strong">{combined.current}</p>
-            <p className="text-xs text-tertiary">{t('consistency.current')}</p>
+            <p className="text-4xl font-bold tabular-nums text-strong">{fmt(combined.current)}</p>
+            <p className="text-xs text-tertiary">
+              {t('consistency.current', { n: combined.current })}
+            </p>
           </div>
           <div>
-            <p className="text-2xl font-bold tabular-nums text-body">{combined.best}</p>
+            <p className="text-2xl font-bold tabular-nums text-body">{fmt(combined.best)}</p>
             <p className="text-xs text-tertiary">{t('consistency.best')}</p>
           </div>
           <div>
-            <p className="text-2xl font-bold tabular-nums text-body">{combined.freezesLeft}</p>
+            <p className="text-2xl font-bold tabular-nums text-body">{fmt(combined.freezesLeft)}</p>
             <p className="text-xs text-tertiary">{t('consistency.freezes')}</p>
           </div>
           <div>
@@ -269,7 +285,7 @@ export function ConsistencyView({
           </div>
         </div>
         <p className="text-sm text-secondary" data-standing={combined.standing.kind}>
-          <StandingLine ledger={combined} t={t} />
+          <StandingLine ledger={combined} t={t} fmt={fmt} />
         </p>
         <p className="text-xs text-faint">{t('consistency.whatCounts')}</p>
       </section>
@@ -288,6 +304,7 @@ export function ConsistencyView({
           <p className="text-xs text-tertiary">
             {t('consistency.window', {
               days: report.window.days,
+              digits: fmt(report.window.days),
               from: report.window.from,
               to: report.window.to,
             })}
@@ -318,7 +335,10 @@ export function ConsistencyView({
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <p className="label">{t(`consistency.source.${source.id}`)}</p>
                 <p className="text-xs text-tertiary">
-                  {t('consistency.source.days', { n: source.activeDays })}
+                  {t('consistency.source.days', {
+                    n: source.activeDays,
+                    digits: fmt(source.activeDays),
+                  })}
                 </p>
               </div>
               <Calendar

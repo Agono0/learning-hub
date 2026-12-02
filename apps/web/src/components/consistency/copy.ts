@@ -18,8 +18,7 @@ export const CONSISTENCY_COPY: Record<string, Record<string, string>> = {
   en: {
     'consistency.title': 'Consistency',
     'consistency.subtitle': 'Every day your streak counted, and every day something covered it.',
-    'consistency.current': 'day streak',
-    'consistency.currentOne': 'day streak',
+    'consistency.current': '{n, plural, one {day streak} other {days streak}}',
     'consistency.best': 'best',
     'consistency.freezes': 'freezes left',
     'consistency.amulet': 'weekend amulet',
@@ -27,7 +26,8 @@ export const CONSISTENCY_COPY: Record<string, Record<string, string>> = {
     'consistency.amuletOff': 'not held',
     'consistency.whatCounts':
       'A day counts with one review, one focus session or one habit logged. Nothing else is counted, and a day with nothing recorded is never counted.',
-    'consistency.standing.counted': 'Today is counted. {n} day(s) in a row.',
+    'consistency.standing.counted':
+      'Today is counted. {n, plural, one {{digits} day in a row} other {{digits} days in a row}}.',
     'consistency.standing.open': 'Nothing recorded today yet. The streak is still alive.',
     'consistency.standing.empty': 'No streak yet. Today can start one.',
     'consistency.standing.paused':
@@ -39,15 +39,16 @@ export const CONSISTENCY_COPY: Record<string, Record<string, string>> = {
     'consistency.standing.broken': 'The streak broke on {date}.',
     'consistency.reconcile.agrees': 'Your streak of {recorded} matches the days recorded here.',
     'consistency.reconcile.recordAhead':
-      'Your streak says {recorded}, but only {history} day(s) of activity are recorded in this window. These are the days this view can show.',
+      'Your streak says {recorded}, but only {history, plural, one {{historyDigits} day of activity is} other {{historyDigits} days of activity are}} recorded in this window. These are the days this view can show.',
     'consistency.reconcile.historyAhead':
-      'The days here add up to {history}, but your streak says {recorded}. Today may not have reached the streak yet.',
+      'The days here add up to {history, plural, one {{historyDigits} day} other {{historyDigits} days}}, but your streak says {recorded}. Today may not have reached the streak yet.',
     'consistency.reconcile.title': 'The number and the days do not agree',
-    'consistency.window': 'Last {days} days, {from} to {to}',
+    'consistency.window':
+      'Last {days, plural, one {{digits} day} other {{digits} days}}, {from} to {to}',
     'consistency.source.reviews': 'Reviews',
     'consistency.source.focus': 'Focus sessions',
     'consistency.source.habits': 'Habits',
-    'consistency.source.days': '{n} day(s)',
+    'consistency.source.days': '{n, plural, one {{digits} day} other {{digits} days}}',
     'consistency.counts.title': 'This window',
     'consistency.mark.counted': 'counted',
     'consistency.mark.frozen': 'freeze covered',
@@ -80,8 +81,8 @@ export const CONSISTENCY_COPY: Record<string, Record<string, string>> = {
   ar: {
     'consistency.title': 'الانتظام',
     'consistency.subtitle': 'كل يوم حسبته سلسلتك، وكل يوم غطّاه شيء آخر.',
-    'consistency.current': 'يوم متتابع',
-    'consistency.currentOne': 'يوم متتابع',
+    'consistency.current':
+      '{n, plural, zero {يوم متتابع} one {يوم متتابع} two {يومان متتابعان} few {أيام متتابعة} many {يومًا متتابعًا} other {يوم متتابع}}',
     'consistency.best': 'الأفضل',
     'consistency.freezes': 'تجميدات متبقية',
     'consistency.amulet': 'تميمة نهاية الأسبوع',
@@ -89,7 +90,8 @@ export const CONSISTENCY_COPY: Record<string, Record<string, string>> = {
     'consistency.amuletOff': 'غير موجودة',
     'consistency.whatCounts':
       'يُحسب اليوم بمراجعة واحدة أو جلسة تركيز واحدة أو عادة مسجّلة. لا شيء غير ذلك يُحسب، واليوم الذي لا تسجيل فيه لا يُحسب أبدًا.',
-    'consistency.standing.counted': 'اليوم محسوب. {n} يوم على التوالي.',
+    'consistency.standing.counted':
+      'اليوم محسوب. {n, plural, zero {لا أيام متتابعة} one {يوم واحد متتابع} two {يومان متتابعان} few {{digits} أيام متتابعة} many {{digits} يومًا متتابعًا} other {{digits} يوم متتابع}}.',
     'consistency.standing.open': 'لا تسجيل اليوم بعد. السلسلة ما زالت قائمة.',
     'consistency.standing.empty': 'لا سلسلة بعد. اليوم يمكن أن يبدأ واحدة.',
     'consistency.standing.paused': 'موقوفة حتى {date}. اليوم الموقوف لا يضيف ولا يقطع.',
@@ -98,15 +100,17 @@ export const CONSISTENCY_COPY: Record<string, Record<string, string>> = {
     'consistency.standing.broken': 'انقطعت السلسلة في {date}.',
     'consistency.reconcile.agrees': 'سلسلتك ({recorded}) تطابق الأيام المسجّلة هنا.',
     'consistency.reconcile.recordAhead':
-      'سلسلتك تقول {recorded}، لكن المسجّل هنا {history} يوم فقط. هذه هي الأيام التي تعرضها هذه الشاشة.',
+      'سلسلتك تقول {recorded}، لكن المسجّل هنا {history, plural, zero {لا أيام} one {يوم واحد} two {يومان} few {{historyDigits} أيام} many {{historyDigits} يومًا} other {{historyDigits} يوم}} فقط. هذه هي الأيام التي تعرضها هذه الشاشة.',
     'consistency.reconcile.historyAhead':
-      'الأيام هنا مجموعها {history}، لكن سلسلتك تقول {recorded}. قد يكون نشاط اليوم لم يصل إلى السلسلة بعد.',
+      'الأيام هنا مجموعها {history, plural, zero {لا أيام} one {يوم واحد} two {يومان} few {{historyDigits} أيام} many {{historyDigits} يومًا} other {{historyDigits} يوم}}، لكن سلسلتك تقول {recorded}. قد يكون نشاط اليوم لم يصل إلى السلسلة بعد.',
     'consistency.reconcile.title': 'الرقم والأيام لا يتفقان',
-    'consistency.window': 'آخر {days} يوم، من {from} إلى {to}',
+    'consistency.window':
+      'آخر {days, plural, zero {لا أيام} one {يوم واحد} two {يومين} few {{digits} أيام} many {{digits} يومًا} other {{digits} يوم}}، من {from} إلى {to}',
     'consistency.source.reviews': 'المراجعات',
     'consistency.source.focus': 'جلسات التركيز',
     'consistency.source.habits': 'العادات',
-    'consistency.source.days': '{n} يوم',
+    'consistency.source.days':
+      '{n, plural, zero {لا أيام} one {يوم واحد} two {يومان} few {{digits} أيام} many {{digits} يومًا} other {{digits} يوم}}',
     'consistency.counts.title': 'هذه الفترة',
     'consistency.mark.counted': 'محسوب',
     'consistency.mark.frozen': 'غطّاه تجميد',
