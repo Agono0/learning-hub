@@ -29,7 +29,7 @@ A recovery that was never tried may fail when needed. These entries say how a pe
   - [ ] The now limit is stated.
 - **Test plan:** a copy test, a step test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` has DEFAULT_PBKDF2_ITERATIONS at 210,000 and AES-256-GCM, and nothing else here exists.
+- **Baseline:** `[~]` recovery key material exists and the destructive steps are already ordered: `RECOVERY_KEY_BYTES` (`packages/core/src/private-vault/recovery-key.ts:12`), `encodeCrockford` (28), `decodeCrockford` (46), and `assertKeysFirst` around `runShred` (`packages/core/src/private-vault/shred.ts:51`, 59). That covers the key's format and the order of a wipe; the entry adds a rehearsal that runs the steps over a copy and changes nothing. A dry-run precedent exists elsewhere: `dryRun` at `packages/core/src/automations/runner.ts:188` and `rotationRehearsal()` at `packages/core/src/platform-release-edge/index.ts:41`. `packages/core/src/vault/recovery-test.ts` is absent.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1165 A reminder to test
@@ -57,7 +57,7 @@ A recovery that was never tried may fail when needed. These entries say how a pe
   - [ ] The ignore limit is stated.
 - **Test plan:** a time test, a snooze test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no yearly or device-change reminder of any kind for the vault.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1166 Checking a printed or stored key
@@ -85,7 +85,7 @@ A recovery that was never tried may fail when needed. These entries say how a pe
   - [ ] The stored limit is stated.
 - **Test plan:** a check test, an echo test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` a typed key can already be normalized and grouped, so a mistyped one is detectable: `normalizeRecoveryInput` (`packages/core/src/private-vault/recovery-key.ts:68`) and `groupRecoveryKey` (81). That covers typing; the entry adds a scan path and a check screen.
 - **Arabic and RTL:** The key is shown in Latin characters and the screen is Arabic.
 
 ### ENC-1167 A rehearsal with a helper
@@ -113,7 +113,7 @@ A recovery that was never tried may fail when needed. These entries say how a pe
   - [ ] The real wait limit is stated.
 - **Test plan:** a rehearsal test, a notice test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no helper path to rehearse.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1168 What the dry run touches
@@ -141,7 +141,7 @@ A recovery that was never tried may fail when needed. These entries say how a pe
   - [ ] The cost limit is stated.
 - **Test plan:** a match test, a platform test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no dry-run plan to list.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1169 After a failed rehearsal
@@ -169,7 +169,7 @@ A recovery that was never tried may fail when needed. These entries say how a pe
   - [ ] The risk limit is stated.
 - **Test plan:** a guide test, a replace test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no guide after a failure.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1170 Recording that a rehearsal passed
@@ -197,7 +197,7 @@ A recovery that was never tried may fail when needed. These entries say how a pe
   - [ ] The later limit is stated.
 - **Test plan:** a store test, a reset test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no rehearsal record. The vault keeps an access log (`packages/core/src/private-vault/access-log.ts:11`) and no record of a passed rehearsal.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1171 What this cannot promise
@@ -227,5 +227,5 @@ A recovery that was never tried may fail when needed. These entries say how a pe
   - [ ] Arabic is reviewed.
 - **Test plan:** a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no limits text for this area.
 - **Arabic and RTL:** The limits text is Arabic.
