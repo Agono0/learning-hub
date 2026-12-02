@@ -1248,6 +1248,7 @@ export const en: Record<string, string> = {
   'rooms.join.checking': 'Checking the room...',
   'rooms.create.creating': 'Creating the room...',
   'settings.section.studyDefaults': 'Study defaults',
+  'settings.section.backup': 'Backup',
   'settings.study.newCards.label': 'New cards per day',
   'settings.study.newCards.description':
     'The most new cards introduced each day. A deck can set its own number, and the deck number wins.',
@@ -3018,6 +3019,7 @@ export const ar: Record<string, string> = {
   'rooms.join.checking': 'جارٍ التحقق من الغرفة...',
   'rooms.create.creating': 'جارٍ إنشاء الغرفة...',
   'settings.section.studyDefaults': 'الإعدادات الافتراضية للدراسة',
+  'settings.section.backup': 'النسخ الاحتياطي',
   'settings.study.newCards.label': 'البطاقات الجديدة يوميًا',
   'settings.study.newCards.description':
     'أقصى عدد من البطاقات الجديدة كل يوم. يمكن لكل مجموعة تحديد رقمها، ورقم المجموعة هو الذي يسري.',

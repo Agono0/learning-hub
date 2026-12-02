@@ -46,10 +46,7 @@ export function SoundControlsView({ values, locale, t, onChange }: SoundControls
   const milestoneOn = values['focus.cue.milestone'] === true
 
   return (
-    <div
-      id="settings-sounds"
-      className="space-y-3 border-t border-neutral-200/70 pt-4 dark:border-(--hub-border)"
-    >
+    <div className="space-y-4">
       <SectionHeader title={t('settings.sounds.heading')} />
       <p className="text-xs text-tertiary">{t('settings.sounds.intro')}</p>
 
