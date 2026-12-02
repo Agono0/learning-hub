@@ -65,6 +65,16 @@ interface SyncDiagnosticsView {
     details: MergeTableStat[] | null
   } | null
   mergeTotals: { reports: number; failures: number; conflicts: number }
+  /** Newest settled conflicts: table, winner, differing column names and both timestamps. */
+  recentConflicts: {
+    id: string
+    at: number
+    table: string
+    winner: 'incoming' | 'local'
+    columns: string[]
+    incomingAt: string
+    localAt: string
+  }[]
 }
 
 function formatBytes(bytes: number | null): string {
@@ -278,6 +288,32 @@ export function SyncDiagnosticsPanel() {
                         <span className="font-mono text-xs">{e.code}</span>
                         <span className="text-secondary flex-1 break-words">{e.message}</span>
                         <Time iso={e.at} />
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {d.recentConflicts.length > 0 && (
+                <div className="space-y-1.5" aria-label="Recent conflicts">
+                  <h3 className="font-medium">
+                    Recent conflicts ({d.recentConflicts.length}
+                    {d.mergeTotals.conflicts > d.recentConflicts.length
+                      ? ` of ${d.mergeTotals.conflicts}`
+                      : ''}
+                    )
+                  </h3>
+                  <ul className="space-y-1">
+                    {d.recentConflicts.map((c) => (
+                      <li key={c.id} className="flex flex-wrap gap-x-2">
+                        <span className="font-mono text-xs">{c.table}</span>
+                        <span className="text-secondary flex-1 break-words">
+                          {c.columns.join(', ')}
+                        </span>
+                        <span className="text-xs">
+                          {c.winner === 'incoming' ? 'this device won' : 'the incoming copy won'}
+                        </span>
+                        <Time iso={new Date(c.at).toISOString()} />
                       </li>
                     ))}
                   </ul>
