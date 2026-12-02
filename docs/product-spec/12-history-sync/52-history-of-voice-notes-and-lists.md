@@ -1,6 +1,6 @@
 # 12.52 History of voice notes and reading lists
 
-Repo facts checked at commit 37105ab against `packages/db/src/sync.ts` (`sha:` blob identity) and `apps/web/public/sw.js`. Marks: `[x]` exists, `[~]` partial, `[ ]` not built. States how COL-690 notes and COL-700 lists sync, restore and age.
+Repo facts checked at commit 9e1c04be4 (origin/main, read 02:07:17 EET, 2026-12-02) against the `sha:` identity in `packages/db/src/sync.ts:422`-`:424` and the table it belongs to (`images`), `audioSessions` (`packages/db/src/schema.ts:1850`) with `packages/db/src/repos/audio.ts`, `circadianAudioSessions` (`:2256`, append-only at `sync.ts:89`, keyed at `:448`), the sync lists (`sync.ts:81`-`:82`, `:99`-`:127`) and the service worker (`apps/web/public/sw.js:4`-`:10`). Marks: `[x]` exists, `[~]` partial, `[ ]` not built. States how COL-690 notes and COL-700 lists sync, restore and age.
 
 ### HIS-580 Syncing audio
 
@@ -24,7 +24,7 @@ Repo facts checked at commit 37105ab against `packages/db/src/sync.ts` (`sha:` b
   - [ ] Pending mark shows.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
-- **Baseline:** [~] `sha:` blob identity exists in `packages/db/src/sync.ts`; audio notes do not.
+- **Baseline:** [~] The `sha:` identity exists, but it belongs to images, not audio. The key function returns `sha:<sha256>` for `images` when the row has one, and falls back to `file:<name>:created:<time>` when it does not (`packages/db/src/sync.ts:422`-`:424`). No voice-note table exists: `audioSessions` (`packages/db/src/schema.ts:1850`) logs a playback session (`deckId`, `mode` of `handsfree_review` or `audio_digest`, `cardCount`, `durationSeconds`, `speechEngine`, `createdAt`) with no blob, hash, chunk state or note text, written by `recordAudioSession` and read by `listAudioSessions` (`packages/db/src/repos/audio.ts:12` and `:41`). `circadianAudioSessions` (`:2256`) is a separate audio family, append-only in merge (`sync.ts:89`) and keyed by its own case (`:448`).
 - **Arabic and RTL:** None.
 
 ### HIS-581 Deleting and trash for audio
@@ -48,7 +48,7 @@ Repo facts checked at commit 37105ab against `packages/db/src/sync.ts` (`sha:` b
   - [ ] Shared blobs stay.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
-- **Baseline:** [ ] No audio cleanup exists.
+- **Baseline:** [ ] No audio cleanup exists, because there is no stored audio to clean: `audio_sessions` (`packages/db/src/schema.ts:1850`) holds counts and a duration, and no row in `packages/db` carries an audio blob, so there is no 30-day trash, no reference count and no removal pass for one.
 - **Arabic and RTL:** None.
 
 ### HIS-582 Audio in backup and export
@@ -72,7 +72,7 @@ Repo facts checked at commit 37105ab against `packages/db/src/sync.ts` (`sha:` b
   - [ ] Hashes verified.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
-- **Baseline:** [ ] No audio backup exists.
+- **Baseline:** [~] A backup carries the rows that exist and verifies none of their hashes individually. `backupAll` exports every present table except the device-local set (`packages/db/src/backup.ts:89`), so `audio_sessions` rows and `images` rows (with their `sha256`) travel in the file, and `assertBackupChecksum` (`:71`) verifies the per-table digests of the file rather than each blob. There is no audio note to include, so rules 1, 2 and 4 have no row to skip or count.
 - **Arabic and RTL:** The preview is Arabic-ready.
 
 ### HIS-583 List sync
@@ -96,7 +96,7 @@ Repo facts checked at commit 37105ab against `packages/db/src/sync.ts` (`sha:` b
   - [ ] Later unmark wins.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
-- **Baseline:** [ ] No list sync exists.
+- **Baseline:** [ ] There is no list feature to sync. A case-insensitive grep for `reading_list`, `readingList`, `list_items` and `listItems` over `packages/db/src/schema.ts` and `packages/db/src/repos` returns nothing (control: the same grep shape for `images` finds its table and repo), so no list, item, position or mark row exists to merge by id or to resolve last-write-wins.
 - **Arabic and RTL:** None.
 
 ### HIS-584 List history
@@ -120,7 +120,7 @@ Repo facts checked at commit 37105ab against `packages/db/src/sync.ts` (`sha:` b
   - [ ] Reorders coalesce.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
-- **Baseline:** [ ] No list history exists.
+- **Baseline:** [ ] No list history exists, because no list row exists to act on: with no list or item table in `packages/db/src/schema.ts`, there is no create, add, remove, reorder or delete to record, and no actor or time to keep.
 - **Arabic and RTL:** Dates follow the calendar setting.
 
 ### HIS-585 Offline lists
@@ -144,5 +144,5 @@ Repo facts checked at commit 37105ab against `packages/db/src/sync.ts` (`sha:` b
   - [ ] Deleted lists drop marks.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
-- **Baseline:** [ ] No list offline use exists.
+- **Baseline:** [ ] No list offline use exists. The only offline mechanism in the tree is the service worker's general one: same-origin API GETs are network-first with a cache fallback and non-GET calls are never cached (`apps/web/public/sw.js:9`-`:10`), which can serve a previously read response but has no notion of a list, a mark or a queued mark to merge.
 - **Arabic and RTL:** The notice is Arabic-ready.
