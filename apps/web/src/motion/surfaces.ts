@@ -154,6 +154,74 @@ export const MOTION_SURFACES = {
     note: 'The workflow bar settles in once beside the title, so status and review state read before the body.',
     reduced: 'fade',
   },
+
+  // Kit surfaces. The kit manages its own choreography through the motion tokens (each
+  // entry names the file and the physics); MotionSurface wraps app surfaces, not primitives.
+  'kit.tabs': {
+    archetype: 'shared-layout',
+    purpose: 'confirm interaction',
+    note: 'Tabs.tsx: the active pill is one shared-layout element morphing on one axis, duration.micro / ease.move; instant under reduced motion.',
+  },
+  'kit.sheet': {
+    archetype: 'entrance',
+    purpose: 'guide attention',
+    note: 'Sheet.tsx: drawer slide with ease.drawer at duration.base; the CSS keyframes carry it, gated by the reduced-motion kill switch.',
+  },
+  'kit.modal': {
+    archetype: 'entrance',
+    purpose: 'guide attention',
+    note: 'Modal.tsx: centered dialog scales 0.96 to 1 and fades; the exit is faster than the entrance.',
+  },
+  'kit.dialog': {
+    archetype: 'entrance',
+    purpose: 'guide attention',
+    note: 'components/ui/dialog.tsx: overlay fades at duration.base / ease.enter, content scales 0.96 to 1 on the settle transition; exits run duration.instant / ease.exit.',
+  },
+  'kit.alert-dialog': {
+    archetype: 'entrance',
+    purpose: 'guide attention',
+    note: 'components/ui/alert-dialog.tsx: same Turn as the dialog, one step more urgent; tokens only.',
+  },
+  'kit.popover': {
+    archetype: 'entrance',
+    purpose: 'confirm interaction',
+    note: 'components/ui/popover.tsx: ephemeral panel fades in at duration.instant on the settle curve, scale 0.96 to 1.',
+  },
+  'kit.dropdown-menu': {
+    archetype: 'entrance',
+    purpose: 'confirm interaction',
+    note: 'components/ui/dropdown-menu.tsx: menu panel fades at duration.instant, scale 0.97 to 1; closes without travel.',
+  },
+  'kit.tooltip': {
+    archetype: 'entrance',
+    purpose: 'confirm interaction',
+    note: 'components/ui/tooltip.tsx: a 4px rise plus fade at duration.instant; instant under reduced motion.',
+  },
+  'kit.accordion': {
+    archetype: 'masked-reveal',
+    purpose: 'explain hierarchy',
+    note: 'components/ui/accordion.tsx: an opened item fades and settles its content at duration.base; closed items unmount.',
+  },
+  'kit.chip-picker': {
+    archetype: 'press',
+    purpose: 'confirm interaction',
+    note: 'components/ui/chip-picker.tsx: selection confirms on the chip itself; no entrance motion.',
+  },
+  'kit.toast': {
+    archetype: 'entrance',
+    purpose: 'confirm interaction',
+    note: 'Toast.tsx: fade plus 12px rise on entry, a faster collapse on exit (duration.fast / ease.exit).',
+  },
+  'kit.button': {
+    archetype: 'press',
+    purpose: 'confirm interaction',
+    note: 'Button.tsx: colour and press feedback only; no entrance motion.',
+  },
+  'kit.stat-card': {
+    archetype: 'press',
+    purpose: 'confirm interaction',
+    note: 'StatCard.tsx: the value fill transitions width at duration.slow; the card itself stays still.',
+  },
 } as const satisfies Record<string, MotionSurfaceSpec>
 
 /** Every registered surface id. Using an unregistered id is a type error. */
