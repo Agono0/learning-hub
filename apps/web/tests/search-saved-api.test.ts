@@ -84,6 +84,30 @@ describe('saving, reopening and deleting', () => {
     const body = await (await list()).json()
     expect(body.searches.find((s: { name: string }) => s.name === 'plain').scope).toBe('all')
   })
+  it('refuses the 51st saved search and says the number (COL-435 rule 5)', async () => {
+    const live = async () => ((await (await list()).json()).searches as unknown[]).length
+    const start = await live()
+    for (let i = start; i < 50; i += 1) {
+      expect((await post({ workspaceId, name: `cap ${i}`, query: `q${i}` })).status).toBe(201)
+    }
+    expect(await live()).toBe(50)
+    const refused = await post({ workspaceId, name: 'one more', query: 'q' })
+    expect(refused.status).toBe(409)
+    expect((await refused.json()).detail).toMatchObject({
+      messageId: 'collab.search.saved.cap',
+      limit: 50,
+    })
+    // Deleting frees the slot: the ceiling counts live rows, not names ever used.
+    await route.DELETE(
+      authed(
+        `http://localhost/api/search/saved?workspaceId=${workspaceId}&name=${encodeURIComponent(`cap ${start}`)}`,
+        {
+          method: 'DELETE',
+        },
+      ),
+    )
+    expect((await post({ workspaceId, name: 'after delete', query: 'q' })).status).toBe(201)
+  })
   it('deletes by name, 404 for one that is not there, gone from the list', async () => {
     const del = (name: string) =>
       route.DELETE(

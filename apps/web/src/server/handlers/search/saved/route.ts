@@ -16,6 +16,7 @@
 import { z } from 'zod'
 import { listPageWorkspaces, savedSearchesRepo, savedSearchScopeRepo } from '@learning-hub/db'
 import { isSearchScope, reopenSavedSearch } from '@learning-hub/core/search/saved-scope'
+import { savedSearchQuota } from '@learning-hub/core/search/saved-run'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -61,6 +62,15 @@ export const POST = withRoute(async (req: Request) => {
   scopedWorkspace(req, body.workspaceId)
   const scope = body.scope ?? 'all'
   if (!isSearchScope(scope)) throw new ApiError(400, 'Unknown scope')
+  // COL-435 rule 5: 50 per member per workspace. The list is the member's own (a saved search is
+  // personal), so the live rows are the count. Refused before the name is validated: a person at
+  // the ceiling needs to delete something, and telling them a duplicate name would be misleading.
+  const quota = savedSearchQuota(savedSearchScopeRepo.listScopedSavedSearches().length)
+  if (!quota.allowed)
+    throw new ApiError(409, 'Too many saved searches', {
+      messageId: quota.messageKey,
+      limit: quota.limit,
+    })
   const result = savedSearchesRepo.addSavedSearch({ name: body.name, query: body.query })
   if (!result.ok)
     return Response.json({ ok: false, error: result.error, code: result.error }, { status: 400 })

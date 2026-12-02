@@ -12,6 +12,9 @@ export const en: Record<string, string> = {
   'collab.search.saved.scope.all': 'Everything',
   'collab.search.saved.scope.shared': 'Shared with me',
   'collab.search.saved.scope.mine': 'My library',
+  'collab.search.saved.filter.dropped':
+    'Left out a filter on someone who is no longer in this workspace, so the search could still run.',
+  'collab.search.saved.cap': 'You can keep 50 saved searches. Delete one to save another.',
 }
 
 export const ar: Record<string, string> = {
@@ -24,4 +27,7 @@ export const ar: Record<string, string> = {
   'collab.search.saved.scope.all': 'كل شيء',
   'collab.search.saved.scope.shared': 'المشاركة معي',
   'collab.search.saved.scope.mine': 'مكتبتي',
+  'collab.search.saved.filter.dropped':
+    'استُبعد عامل تصفية على شخص لم يعد في مساحة العمل، حتى يستمر البحث.',
+  'collab.search.saved.cap': 'يمكنك الاحتفاظ بـ 50 عملية بحث محفوظة. احذف واحدة لحفظ أخرى.',
 }
