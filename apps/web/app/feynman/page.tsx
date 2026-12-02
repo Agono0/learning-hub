@@ -121,8 +121,14 @@ export default function FeynmanPage() {
   }
 
   const handleSaveCard = async (card: { front: string; back: string; tags: string[] }) => {
+    // No fallback deck id: writing to deck 1 because the list has not loaded puts the
+    // card somewhere the user never chose. Refuse, and say why.
+    const dId = typeof deckId === 'number' ? deckId : decksData?.decks?.[0]?.id
+    if (dId === undefined) {
+      setError('No deck to save into: choose a deck first, then save the card.')
+      return
+    }
     try {
-      const dId = typeof deckId === 'number' ? deckId : (decksData?.decks?.[0]?.id ?? 1)
       await apiSend('/api/cards?bulk=1', 'PUT', {
         deckId: dId,
         items: [
@@ -133,8 +139,9 @@ export default function FeynmanPage() {
           },
         ],
       })
-    } catch {
-      // ignore
+    } catch (err) {
+      // A failed save used to look like a successful one: this catch was empty.
+      setError(`Could not save the card: ${err instanceof Error ? err.message : String(err)}`)
     }
   }
 

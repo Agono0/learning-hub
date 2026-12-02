@@ -161,14 +161,20 @@ export default function NotesPage() {
   })
 
   const bulletToCard = useMutation({
-    mutationFn: (bullet: Bullet) =>
-      apiSend('/api/cards/bullet', 'POST', {
+    mutationFn: (bullet: Bullet) => {
+      // A note with no deck is not deck 1. Refuse instead of writing the card into a
+      // deck the user never picked; the mutation's error surface shows this message.
+      if (active?.deckId === undefined || active?.deckId === null) {
+        throw new Error('This note has no deck, so there is nowhere to save the card.')
+      }
+      return apiSend('/api/cards/bullet', 'POST', {
         noteId: bullet.noteId,
         bulletId: bullet.id,
         content: bullet.content,
-        deckId: active?.deckId ?? 1,
+        deckId: active.deckId,
         format: 'basic',
-      }),
+      })
+    },
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ['note', activeId] })
     },
