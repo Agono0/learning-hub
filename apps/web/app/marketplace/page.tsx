@@ -12,6 +12,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { Button, PageHeader } from '@/ui'
 import { MarketplaceBrowse } from '@/components/marketplace/MarketplaceBrowse'
 import { MarketplaceDetail } from '@/components/marketplace/MarketplaceDetail'
+import { ReportQueuePanel } from '@/components/marketplace/ReportQueuePanel'
 
 export default function MarketplacePage() {
   const locale = useStoredSetting<string>('language.locale')
@@ -56,6 +57,8 @@ export default function MarketplacePage() {
       ) : (
         <MarketplaceBrowse t={t} onOpen={open} />
       )}
+      <ReportQueuePanel t={t} />
+      <ReportQueuePanel t={t} />
     </div>
   )
 }
