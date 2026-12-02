@@ -89,12 +89,16 @@ export interface SearchSession {
   excluded: SearchSessionExcluded
 }
 
-export type SearchSessionResult = { ok: true; session: SearchSession } | { ok: false; error: SearchSessionError }
+export type SearchSessionResult =
+  { ok: true; session: SearchSession } | { ok: false; error: SearchSessionError }
 
 const DAY_MS = 86_400_000
 
 /** Buried wins over suspended, as in `cards/practice`: burying is the more specific state. */
-function exclusionOf(card: SearchSessionCardRow, asOf: Date): keyof Omit<SearchSessionExcluded, 'total'> | null {
+function exclusionOf(
+  card: SearchSessionCardRow,
+  asOf: Date,
+): keyof Omit<SearchSessionExcluded, 'total'> | null {
   if (card.retired) return 'retired'
   if (card.buryUntil && card.buryUntil > asOf.toISOString()) return 'buried'
   if (card.suspended) return 'suspended'
@@ -156,13 +160,15 @@ export function planSearchSession(input: {
 }): SearchSessionResult {
   const query = input.query.trim()
   if (query === '') return { ok: false, error: 'empty-query' }
-  if (input.mode !== 'count' && input.mode !== 'practice') return { ok: false, error: 'unknown-mode' }
+  if (input.mode !== 'count' && input.mode !== 'practice')
+    return { ok: false, error: 'unknown-mode' }
   const order = input.order ?? DEFAULT_SEARCH_SESSION_ORDER
   if (order !== 'stale' && order !== 'newest' && order !== 'shuffled') {
     return { ok: false, error: 'unknown-order' }
   }
   const cap = input.cap ?? SEARCH_SESSION_CAP
-  if (!Number.isInteger(cap) || cap < SEARCH_SESSION_MIN_CAP) return { ok: false, error: 'cap-too-low' }
+  if (!Number.isInteger(cap) || cap < SEARCH_SESSION_MIN_CAP)
+    return { ok: false, error: 'cap-too-low' }
   // Raising the cap past the stated one is refused with a reason, never clamped (RQS-002 rule 2).
   if (cap > SEARCH_SESSION_CAP) return { ok: false, error: 'cap-too-high' }
 
@@ -242,10 +248,7 @@ export interface SearchSessionSummary {
   noteKey: 'l6.searchSession.summary.counted' | 'l6.searchSession.summary.practice'
 }
 
-export function searchSessionSummary(
-  session: SearchSession,
-  graded: number,
-): SearchSessionSummary {
+export function searchSessionSummary(session: SearchSession, graded: number): SearchSessionSummary {
   return {
     source: { kind: 'saved_search', name: session.name },
     mode: session.mode,
@@ -259,7 +262,10 @@ export function searchSessionSummary(
 }
 
 /** Days since a card was last reviewed, or `null` when it never was. Used by the order labels. */
-export function daysSinceReview(card: SearchSessionCardRow, asOf: Date = new Date()): number | null {
+export function daysSinceReview(
+  card: SearchSessionCardRow,
+  asOf: Date = new Date(),
+): number | null {
   if (!card.lastReview) return null
   return Math.floor((asOf.getTime() - Date.parse(card.lastReview)) / DAY_MS)
 }
