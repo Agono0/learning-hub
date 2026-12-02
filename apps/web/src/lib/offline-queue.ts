@@ -22,6 +22,8 @@ export interface QueuedWrite {
   /** Milliseconds since epoch, so a stale entry can be aged out rather than replayed blindly. */
   createdAt: number
   attempts: number
+  /** Earliest time this entry may be retried, after a failure. Absent means "now". */
+  nextAttemptAt?: number
   /** Short human label for the pending list ("saved card", "recorded trial"). */
   label?: string
 }
@@ -37,6 +39,21 @@ export const OFFLINE_QUEUE_KEY = 'lh.offline-queue.v1'
 export const MAX_QUEUED_WRITES = 50
 /** A write older than this is not replayed blind: the record it edits may be gone. */
 export const MAX_QUEUE_AGE_MS = 7 * 24 * 60 * 60 * 1000
+/**
+ * Backoff for a replayed write that keeps failing.
+ *
+ * A flush runs whenever the app thinks the server is back, and a flapping connection can
+ * make that happen every few seconds. Retrying the same head on every flush hammers a
+ * server that is already struggling, so a failed entry waits before its next attempt.
+ * The cap is short: this is a queue of the user's own edits, not a background job.
+ */
+export const RETRY_BACKOFF_BASE_MS = 2_000
+export const RETRY_BACKOFF_CAP_MS = 60_000
+
+export function retryBackoffMs(attempts: number): number {
+  const exponent = Math.max(0, Math.min(attempts, 8))
+  return Math.min(RETRY_BACKOFF_CAP_MS, RETRY_BACKOFF_BASE_MS * 2 ** exponent)
+}
 
 export interface EnqueueInput {
   path: string
@@ -58,7 +75,8 @@ function isQueuedWrite(value: unknown): value is QueuedWrite {
     typeof v.path === 'string' &&
     typeof v.method === 'string' &&
     typeof v.createdAt === 'number' &&
-    typeof v.attempts === 'number'
+    typeof v.attempts === 'number' &&
+    (v.nextAttemptAt === undefined || typeof v.nextAttemptAt === 'number')
   )
 }
 
@@ -181,6 +199,9 @@ export async function flushQueue(
   while (pending.length > 0) {
     const [head, ...rest] = pending
     if (!head) break
+    // Order is the contract, so an entry that is not due yet stops the flush rather than
+    // letting later writes overtake it.
+    if (head.nextAttemptAt !== undefined && head.nextAttemptAt > now) break
     try {
       await send(head)
       sent++
@@ -193,7 +214,10 @@ export async function flushQueue(
         saveQueue(pending, storage)
         continue
       }
-      // Unreachable again: keep this entry and everything after it, in order.
+      // Unreachable again: keep this entry and everything after it, in order, and give
+      // the head a short rest before the next attempt.
+      const attempts = head.attempts + 1
+      pending = [{ ...head, attempts, nextAttemptAt: now + retryBackoffMs(head.attempts) }, ...rest]
       saveQueue(pending, storage)
       break
     }

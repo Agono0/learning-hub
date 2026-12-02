@@ -59,6 +59,11 @@ A write made while the server is unreachable is queued, not refused and not sile
   forever is how a queue turns into a bug.
 - A network failure stops the flush instead of skipping ahead. Order matters for edits to the
   same record.
+- The entry that failed gets a next-attempt time (2 s, doubling, capped at 60 s) and the flush
+  stops until it is due. A flapping connection would otherwise replay the same write every few
+  seconds against a server that is already struggling.
+- A replayed write has its own 10 s deadline instead of the transport's 30 s, so a flush against
+  a server that is still dead gives up quickly instead of holding the button.
 
 `src/lib/offline-writes.ts` wraps this as `sendOrQueue`, `flushQueuedWrites` and
 `usePendingWrites`. The settings section `OfflineQueueSection` lists what is waiting, lets the
