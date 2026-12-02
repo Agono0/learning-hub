@@ -42,6 +42,16 @@ export type HubEventMap = {
   'habit.checked': { habitId: number }
   /** An achievement badge was unlocked (its unique `key`). */
   'achievement.unlocked': { achievementId: string }
+  /** A damaged page history chain was repaired: unreadable versions were dropped (HIS-024). */
+  'history.repaired': { pageId: string; baseVersion: number | null; removedCount: number }
+  /** A retention sweep purged versions of a page, with the count and bytes it freed (HIS-022). */
+  'history.purged': {
+    workspaceId: string
+    pageId: string
+    removedCount: number
+    bytesFreed: number
+    cause: 'sweep' | 'settings'
+  }
 }
 
 /** Constraint for an event map: string event names → payload objects. */

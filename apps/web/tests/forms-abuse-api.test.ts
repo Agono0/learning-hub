@@ -7,7 +7,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { solveChallenge } from '@learning-hub/core/forms'
-import { ownerHeaders } from './helpers/principal'
+import { ownerHeaders, ownerActorId } from './helpers/principal'
 
 const Req = (u: string | URL, init: RequestInit = {}) =>
   new Request(u, {
@@ -51,7 +51,7 @@ async function publishedForm(settings: Record<string, unknown> = {}) {
         json('POST', {
           databaseId: 'db-a',
           workspaceId: 'ws-a',
-          ownerId: 'u',
+          ownerId: ownerActorId(),
           title: 'T',
           properties,
         }),
@@ -73,7 +73,9 @@ async function publishedForm(settings: Record<string, unknown> = {}) {
     ),
   )
   const pub = await readJson(
-    await H.publish.POST(Req(url(`/api/forms/${form.id}/publish`), json('POST', { actorId: 'u' }))),
+    await H.publish.POST(
+      Req(url(`/api/forms/${form.id}/publish`), json('POST', { actorId: ownerActorId() })),
+    ),
   )
   return {
     formId: form.id as string,
