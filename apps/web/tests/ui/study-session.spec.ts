@@ -149,7 +149,7 @@ for (const view of [
 
     const headline = page.getByTestId('session-headline')
     await expect(headline).toBeVisible()
-    await expect(headline).toContainText('20 cards picked from 57 that match, out of 9000 scanned')
+    await expect(headline).toContainText('20 picked from 57 that match, out of 9000 scanned')
     await expect(page.getByTestId('session-truncated')).toContainText(
       '37 more cards match but a session holds at most 20',
     )
