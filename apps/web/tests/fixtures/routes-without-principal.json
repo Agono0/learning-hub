@@ -1,8 +1,6 @@
 {
   "_comment": "Routes that answer an unauthenticated caller today, captured from every-route-requires-a-principal. `open` served a 200 with no credentials: a leak or a mis-declared public route. `parameter_first` answered 400/404 before identity: reachable but not serving data. `owner_scoped` resolves an owner without a session principal through a documented seam, and each entry names the seam and the test that pins it. `open` and `parameter_first` can only shrink: fixing a route means deleting its line, and adding one is refused by the test.",
   "open": [
-    "api/audio/circadian/commute",
-    "api/audio/digest",
     "api/commitments",
     "api/feedback-studio",
     "api/fsrs/optimize",
@@ -56,7 +54,6 @@
     "api/admin/export-schedule",
     "api/arena/card/[id]",
     "api/arena/history/[id]",
-    "api/audio/grade",
     "api/auth/session-region",
     "api/auth/session-region/confirm",
     "api/auth/step-up",
