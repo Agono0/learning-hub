@@ -1,4 +1,5 @@
 export * from './dependencies'
+export * from './question-bank'
 export * from './enrollment'
 export * from './learner-export'
 export * from './learner-record'

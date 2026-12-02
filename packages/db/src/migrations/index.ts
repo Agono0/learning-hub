@@ -244,6 +244,7 @@ import { calendarFeedTokensMigration } from './428-calendar-feed-tokens'
 import { workspaceMemberActorMigration } from './431-workspace-member-actor'
 import { coursePassMarksMigration } from './441-course-pass-marks'
 import { courseTeachersMigration } from './442-course-teachers'
+import { questionBankVersionsMigration } from './443-question-bank-versions'
 import { authoringLogMigration } from './444-authoring-log'
 import { cardReplaceUndoMigration } from './450-card-replace-undo'
 import { deckDailyGoalMigration } from './451-deck-daily-goal'
@@ -486,6 +487,8 @@ export const MIGRATIONS: readonly Migration[] = [
   // 442 the teaching roster.
   coursePassMarksMigration,
   courseTeachersMigration,
+  // Lane 12 (spec 20.21, LMS-210): question banks, their versions, and the version a course pins.
+  questionBankVersionsMigration,
   authoringLogMigration,
   cardReplaceUndoMigration,
   deckDailyGoalMigration,

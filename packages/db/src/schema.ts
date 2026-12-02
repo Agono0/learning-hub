@@ -698,9 +698,90 @@ export const courseExamAttempts = table(
     /** Per-question score, in exam order. */
     results: text('results', { mode: 'json' }).$type<number[]>().notNull().default([]),
     takenAt: text('taken_at').notNull(),
+    /** The bank and version this attempt was graded against, when the exam drew from one (LMS-210). */
+    bankId: integer('bank_id'),
+    bankVersion: integer('bank_version'),
   },
   (t) => [index('course_exam_attempts_course_idx').on(t.courseId)],
 )
+
+/**
+ * A bank of exam questions that more than one course can draw from (LMS-210). The bank belongs to
+ * the author who created it, holds items with their own stable keys, and moves a version forward on
+ * every edit. A course references the bank through a pin, never a copy: it reads the items as they
+ * were at the version it pinned, so a later edit does not reach it until the author accepts it.
+ */
+export const questionBanks = table(
+  'question_banks',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    /** The author who owns the bank. Sharing it with another author is an explicit act (rule 7). */
+    ownerId: text('owner_id').notNull(),
+    title: text('title').notNull(),
+    description: text('description'),
+    /** The newest version; every item edit, addition and removal moves it forward by one. */
+    version: integer('version').notNull().default(1),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [index('question_banks_owner_idx').on(t.ownerId)],
+)
+
+/** One question in a bank. `key` is stable for the life of the bank; a pin refers to it. */
+export const questionBankItems = table(
+  'question_bank_items',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    bankId: integer('bank_id')
+      .notNull()
+      .references(() => questionBanks.id, { onDelete: 'cascade' }),
+    key: text('item_key').notNull(),
+    /** The exercise itself, in the practice schema (mcq, true_false, numeric, free text…). */
+    exercise: text('exercise', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
+    position: integer('position').notNull().default(0),
+    /** The bank version this item's current wording and answer arrived at (rule 6). */
+    version: integer('version').notNull().default(1),
+    /** Set when the author removed it. A removed item is archived, never deleted (rule 5). */
+    archivedAt: integer('archived_at'),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [uniqueIndex('question_bank_items_key_idx').on(t.bankId, t.key)],
+)
+
+/** The bank as it stood at one version: what a course pinned, frozen (rule 4). */
+export const questionBankVersions = table(
+  'question_bank_versions',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    bankId: integer('bank_id')
+      .notNull()
+      .references(() => questionBanks.id, { onDelete: 'cascade' }),
+    version: integer('version').notNull(),
+    /** `[{ key, exercise, position }]` in bank order, archived items left out. */
+    snapshot: text('snapshot', { mode: 'json' })
+      .$type<{ key: string; exercise: Record<string, unknown>; position: number }[]>()
+      .notNull(),
+    /** What changed, in the author's words ("answer fixed", "item removed"). */
+    note: text('note'),
+    createdBy: text('created_by').notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [uniqueIndex('question_bank_versions_idx').on(t.bankId, t.version)],
+)
+
+/** The version of a bank one course reads from. One bank per course; no row means no bank. */
+export const courseQuestionBankPins = table('course_question_bank_pins', {
+  courseId: integer('course_id')
+    .primaryKey()
+    .references(() => courses.id, { onDelete: 'cascade' }),
+  bankId: integer('bank_id')
+    .notNull()
+    .references(() => questionBanks.id, { onDelete: 'restrict' }),
+  pinnedVersion: integer('pinned_version').notNull(),
+  pinnedAt: integer('pinned_at').notNull(),
+  pinnedBy: text('pinned_by').notNull(),
+})
 
 /** Issued course certificates (one per course; re-issue keeps the code). */
 export const certificates = table(
