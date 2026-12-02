@@ -78,10 +78,10 @@ export function LogRedactionAudit({ locale = 'en' }: { locale?: string }) {
               {body.redacted.map((row) => (
                 <li
                   key={row.field}
-                  className="flex flex-col gap-1 rounded-xl border border-neutral-200 dark:border-(--hub-border) px-3 py-2 text-sm sm:flex-row sm:items-center sm:justify-between sm:gap-3"
+                  className="flex flex-col gap-1 rounded-xl border border-neutral-200 dark:border-(--hub-border) px-3 py-2 text-sm sm:grid sm:grid-cols-[9rem_auto_minmax(0,1fr)] sm:items-baseline sm:gap-x-3"
                 >
-                  <span className="font-mono text-secondary sm:shrink-0">{row.field}</span>
-                  <span className="flex items-center gap-2 sm:min-w-0 sm:justify-end">
+                  <span className="font-mono text-secondary">{row.field}</span>
+                  <span className="flex items-center gap-2 sm:contents">
                     <Badge tone="warning">{t('logs.redacted.badge')}</Badge>
                     <span className="text-tertiary">{t(row.reasonKey ?? '')}</span>
                   </span>
