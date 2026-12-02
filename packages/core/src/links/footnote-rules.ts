@@ -30,3 +30,73 @@ export function isValidFootnoteLabel(label: string): boolean {
   if (points.length < 1 || points.length > FOOTNOTE_LABEL_MAX_LENGTH) return false
   return LABEL_RE.test(label)
 }
+
+const FENCE_RE = /^\s*(`{3,}|~{3,})/
+
+/** Mask the inline code spans of one line: same length, backticks replaced by spaces. */
+function maskInlineCode(line: string): string {
+  let out = line
+  let i = 0
+  while (i < line.length) {
+    if (line[i] !== '`') {
+      i++
+      continue
+    }
+    const start = i
+    let run = 0
+    while (line[i + run] === '`') run++
+    let j = i + run
+    let close = -1
+    while (j < line.length) {
+      if (line[j] === '`') {
+        let other = 0
+        while (line[j + other] === '`') other++
+        if (other === run) {
+          close = j
+          break
+        }
+        j += other
+        continue
+      }
+      j++
+    }
+    if (close === -1) {
+      // An unmatched run is literal text, so it hides nothing.
+      i = start + run
+      continue
+    }
+    const end = close + run
+    out = out.slice(0, start) + ' '.repeat(end - start) + out.slice(end)
+    i = end
+  }
+  return out
+}
+
+/**
+ * Replace fenced blocks and inline code spans with spaces, keeping every other
+ * character and every newline where it was. A footnote inside code is not a
+ * footnote (KNW-500 rule 8), and masking rather than deleting keeps offsets and
+ * line numbers valid against the original document.
+ */
+export function maskCodeSpans(doc: string): string {
+  const lines = doc.split('\n')
+  const out: string[] = []
+  let inFence = false
+  let fenceChar = ''
+  for (const line of lines) {
+    const fence = FENCE_RE.exec(line)
+    if (fence) {
+      const char = fence[1][0]
+      if (!inFence) {
+        inFence = true
+        fenceChar = char
+      } else if (char === fenceChar) {
+        inFence = false
+      }
+      out.push(' '.repeat(line.length))
+      continue
+    }
+    out.push(inFence ? ' '.repeat(line.length) : maskInlineCode(line))
+  }
+  return out.join('\n')
+}
