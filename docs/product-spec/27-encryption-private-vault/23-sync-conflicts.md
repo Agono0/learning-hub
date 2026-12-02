@@ -27,7 +27,7 @@ Two devices and one key means two writers. These entries fix how the vault decid
   - [ ] The concurrency test exists.
 - **Test plan:** the concurrency test in CI, manual script (write from two clients).
 - **Sources:** our design.
-- **Baseline:** `[ ]` NOT BUILT: no version counter on a vault item. Nearest is the conflict kind and its kept-copy field - `version_conflict` and `edited_elsewhere` map to `'conflict'` (`packages/core/src/errors/kinds.ts:48`, 49) and `ErrorEnvelope.keptCopy` is `'yours' | 'theirs'` (62).
+- **Baseline:** `[ ]` NOT BUILT: no version counter on a vault item. `itemVersion|contentVersion|revCounter` over both trees: 9 hits, all outside the vault; the nearest is `itemVersion` in a design-system export header (`packages/core/src/design-systems/export-meta.ts:30`). Control: `version_conflict` (`packages/core/src/errors/kinds.ts:48`), the conflict kind that would carry it.
 - **Arabic and RTL:** No interface text.
 
 ### ENC-221 Last write wins within one device

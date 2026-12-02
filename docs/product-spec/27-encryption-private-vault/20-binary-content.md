@@ -55,7 +55,7 @@ Screenshots, scans and documents are the most common vault content after passwor
   - [ ] The metadata test exists.
 - **Test plan:** the metadata test in CI, manual script (lock the vault and open the list).
 - **Sources:** our design.
-- **Baseline:** `[ ]` NOT BUILT: no preview or thumbnail of a vault file. `thumbnail|thumb` over `packages/core/src` and `apps/web/src` finds only `thumbnailKey` (`packages/core/src/marketplace/offline.ts:60`) and a recent-apps rule (`packages/core/src/platform-lock/policy.ts:55`). Nearest is `DbImageStore` (`apps/web/src/server/storage.ts:67`), which stores the image itself.
+- **Baseline:** `[ ]` NOT BUILT: no preview or thumbnail of a vault file. `thumbnail|thumb` over `packages/core/src/private-vault`, `packages/core/src/vault` and `apps/web/src/components/PrivateVaultStudio.tsx`: 0 hits; the 21 hits elsewhere are the marketplace cache and a recent-apps rule. Control: `thumbnailKey` (`packages/core/src/marketplace/offline.ts:60`). Nearest is `DbImageStore` (`apps/web/src/server/storage.ts:67`), which stores the image itself.
 - **Arabic and RTL:** The placeholder has no text and the item title is masked while locked.
 
 ### ENC-192 Reading text out of an image stays local
@@ -83,7 +83,7 @@ Screenshots, scans and documents are the most common vault content after passwor
   - [ ] The no-network test exists.
 - **Test plan:** the no-network test in CI, manual script (recognize a fixture image).
 - **Sources:** our design.
-- **Baseline:** `[ ]` NOT BUILT: nothing reads text out of an image. `ocr|recogni[sz]eText|textRecognition` over both trees: 0. Nearest is `embedKindForName` (`packages/core/src/vault/mime.ts:47`).
+- **Baseline:** `[ ]` NOT BUILT: nothing reads text out of an image. `\bocr\b|recognizeText|textRecognition` over `packages/core/src` and `apps/web/src`: 0 hits; the wider `ocr` matched 110 lines only because it sits inside words such as "endocrine". Control: `embedKindForName` (`packages/core/src/vault/mime.ts:47`).
 - **Arabic and RTL:** The failure line is one Arabic sentence and the toggle label is two words.
 
 ### ENC-193 Viewing a binary item

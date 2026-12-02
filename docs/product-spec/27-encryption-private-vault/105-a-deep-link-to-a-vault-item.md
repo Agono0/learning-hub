@@ -113,7 +113,7 @@ A link that opens a vault item raises the questions of what it contains and who 
   - [ ] The learn limit is stated.
 - **Test plan:** an answer test, an id test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` NOT BUILT: nothing handles a link whose item is gone. Nearest are `DeepLinkRejection` (`packages/core/src/platform-intake/deep-link.ts:21`) and the tombstones at `packages/core/src/groups/invites.ts:13`.
+- **Baseline:** `[~]` BUILT: a restore plan reports the links it cannot resolve - `deadLinks` (`packages/core/src/pages/backup-plan.ts:334`, 350). NOT BUILT: a link whose vault item is gone; nearest `DeepLinkRejection` (`packages/core/src/platform-intake/deep-link.ts:21`) and the tombstones at `packages/core/src/groups/invites.ts:13`.
 - **Arabic and RTL:** The gone text is Arabic.
 
 ### ENC-1040 Sharing a link by message
