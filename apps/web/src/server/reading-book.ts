@@ -8,6 +8,7 @@
  */
 import { buildBook, detectBookDirection } from '@learning-hub/core'
 import { storeBook, type SourceRow } from '@learning-hub/db'
+import { ApiError } from '@/lib/api'
 
 export interface ExtractedBook {
   title: string
@@ -36,4 +37,34 @@ export function persistImportedBook(
     })),
   })
   return { chapters: book.chapters.length, direction, skipped: book.skipped }
+}
+
+/**
+ * A fixed-layout book is pages, not chapters, and this build has nowhere to put the pages yet.
+ *
+ * The extractor reads them - layout from the OPF, every page image under the bound - so the refusal here is about
+ * storage, not about the book: it says what was found, so the person importing it is not told the file is unreadable
+ * when it is not. When page storage and the asset route land, this becomes the write instead of the refusal.
+ */
+export function refuseFixedLayoutBook(extracted: {
+  layout: 'reflow' | 'fixed'
+  pages:
+    | { ok: true; images: readonly { href: string; byteLength: number }[] }
+    | { ok: false; reasonKey: string; href: string | null }
+}): void {
+  if (extracted.layout !== 'fixed') return
+  if (!extracted.pages.ok) {
+    const why =
+      extracted.pages.reasonKey === 'l6.epub.pagesOverLimit'
+        ? 'it has more pages than the 400-page bound'
+        : extracted.pages.reasonKey === 'l6.epub.imageTooBig'
+          ? `page ${extracted.pages.href ?? ''} is over the 8 MB per-image bound`
+          : 'its pages are over the 200 MB total bound'
+    throw new ApiError(400, `This is a fixed-layout book and ${why}.`)
+  }
+  const count = extracted.pages.images.length
+  throw new ApiError(
+    400,
+    `This is a fixed-layout book: ${count} page${count === 1 ? '' : 's'} read, and this build cannot store pages yet.`,
+  )
 }

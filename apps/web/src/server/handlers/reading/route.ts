@@ -7,7 +7,7 @@ import { queryId } from '@/lib/query-params'
 import { z } from 'zod'
 import { extractEpubBytes } from '@learning-hub/core'
 import { createSource, deleteSource, listSourceLibrary, listSources } from '@learning-hub/db'
-import { persistImportedBook } from '@/server/reading-book'
+import { persistImportedBook, refuseFixedLayoutBook } from '@/server/reading-book'
 import { htmlLimitError } from '@/lib/html-limit'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 
@@ -88,6 +88,8 @@ export const POST = withRoute(async (req: Request) => {
           new ApiError(400, err instanceof Error ? err.message : 'invalid EPUB file')
         )
       }
+      // Refused before anything is written: a fixed-layout book is pages, and this build has nowhere to put them yet.
+      refuseFixedLayoutBook(extracted)
       const title = customTitle || extracted.title || file.name.replace(/\.epub$/i, '')
       const source = createSource({
         kind: 'epub',

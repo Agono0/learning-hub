@@ -16,7 +16,7 @@ import {
 import { createSource } from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { boundedFetchText, BoundedFetchError } from '@/server/bounded-fetch'
-import { persistImportedBook } from '@/server/reading-book'
+import { persistImportedBook, refuseFixedLayoutBook } from '@/server/reading-book'
 
 /** Article HTML cap: real pages are well under 5 MB; larger bodies are refused, not truncated. */
 const MAX_ARTICLE_BYTES = 5 * 1024 * 1024
@@ -247,6 +247,7 @@ export const POST = withRoute(async (req: Request) => {
         new ApiError(400, err instanceof Error ? err.message : 'Invalid EPUB')
       )
     }
+    refuseFixedLayoutBook(extracted)
     const source = createSource({
       kind: 'epub',
       title: body.title || extracted.title,
