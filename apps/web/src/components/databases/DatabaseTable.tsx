@@ -35,6 +35,7 @@ import { DatabaseList } from './DatabaseList'
 import { DatabaseCellEditor } from './DatabaseCellEditor'
 import { DatabaseCheckbox } from './DatabaseCheckbox'
 import { useGridEdit } from './useGridEdit'
+import { useConfirm } from '@/components/ui/use-confirm'
 import { nextGridCell, tabGridCell } from './grid-navigation'
 import type { GridAnchor } from '@/lib/database-grid-ui'
 
@@ -704,6 +705,7 @@ function ButtonCell({
   locale: string
   t: (key: string) => string
 }) {
+  const { ask, confirmDialog } = useConfirm()
   const label = property.config.label?.trim() || property.name
   const action = property.config.action
   let url: string | null = null
@@ -717,20 +719,23 @@ function ButtonCell({
   const confirm = property.config.confirm
   const blocked = url === null
   return (
-    <button
-      type="button"
-      data-button-cell={`${row.id}:${property.id}`}
-      disabled={blocked}
-      title={blocked ? t('database.button.unavailable') : undefined}
-      aria-label={blocked ? `${label} - ${t('database.button.unavailable')}` : label}
-      onClick={() => {
-        if (!url) return
-        if (confirm && !window.confirm(confirm)) return
-        window.open(url, '_blank', 'noopener,noreferrer')
-      }}
-      className="mt-1 inline-flex max-w-full items-center truncate rounded-md border border-neutral-300 bg-white px-2 py-0.5 text-xs font-medium text-neutral-800 hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100 dark:hover:bg-neutral-800"
-    >
-      {label}
-    </button>
+    <>
+      <button
+        type="button"
+        data-button-cell={`${row.id}:${property.id}`}
+        disabled={blocked}
+        title={blocked ? t('database.button.unavailable') : undefined}
+        aria-label={blocked ? `${label} - ${t('database.button.unavailable')}` : label}
+        onClick={async () => {
+          if (!url) return
+          if (confirm && !(await ask({ title: confirm }))) return
+          window.open(url, '_blank', 'noopener,noreferrer')
+        }}
+        className="mt-1 inline-flex max-w-full items-center truncate rounded-md border border-neutral-300 bg-white px-2 py-0.5 text-xs font-medium text-neutral-800 hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-50 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-100 dark:hover:bg-neutral-800"
+      >
+        {label}
+      </button>
+      {confirmDialog}
+    </>
   )
 }
