@@ -140,7 +140,18 @@ describe('check-assets script', () => {
     expect(code).toBe(1)
     expect(out).toContain('THIRD-PARTY-NOTICES.md missing-row: web-push')
     expect(out).toContain('credits.json notices missing-row: web-push')
-    expect(out).toContain('count-changed')
+  })
+
+  it('only warns when the entry count is stale', () => {
+    put(
+      'package-lock.json',
+      lockWith({ 'node_modules/more': { version: '1.0.0', license: 'MIT' } }),
+    )
+    const { code, out } = run()
+    expect(code).toBe(0)
+    expect(out).toContain(
+      'warning: THIRD-PARTY-NOTICES.md scope line says 2 package entries, lockfile has 3',
+    )
   })
 
   it('--write fixes hashes and notices, and leaves a new file unreviewed and failing', () => {

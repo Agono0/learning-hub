@@ -10,7 +10,7 @@
  *  3. `THIRD-PARTY-NOTICES.md` or the `notices` block of `credits.json` no
  *     longer matches what `package-lock.json` requires (a package with a
  *     non-permissive licence missing, extra, or at another version or licence,
- *     or a stale "package entries" count).
+ *     or a licence that changed). A stale "package entries" count only warns.
  *
  * `--write` refreshes what a machine can know: it re-hashes existing rows, adds a
  * row marked UNREVIEWED for a new file (which still fails check 2 until a person
@@ -127,10 +127,16 @@ const assets = verifyBundledAssets(fresh.assets, files)
 for (const error of assets.errors) errors.push(`${error.kind}: ${error.path}`)
 
 const noticesText = readFileSync(join(root, NOTICES), 'utf8')
-const drift = noticeDrift(required, parseNoticeTable(noticesText), {
-  lock: entryCount,
-  claimed: claimedEntryCount(noticesText),
-})
+// The entry count moves with every dependency change, so a stale count is a warning, not a
+// failure; the table rows (what carries an obligation) are what must match.
+const warnings: string[] = []
+const claimed = claimedEntryCount(noticesText)
+if (claimed !== entryCount) {
+  warnings.push(
+    `${NOTICES} scope line says ${claimed ?? 'no'} package entries, lockfile has ${entryCount}`,
+  )
+}
+const drift = noticeDrift(required, parseNoticeTable(noticesText))
 for (const item of drift) {
   errors.push(
     `${NOTICES} ${item.kind}: ${item.name}` +
@@ -138,10 +144,7 @@ for (const item of drift) {
       (item.found ? ` found ${item.found}` : ''),
   )
 }
-const blockDrift = noticeDrift(required, fresh.notices, {
-  lock: entryCount,
-  claimed: fresh.noticesEntryCount,
-})
+const blockDrift = noticeDrift(required, fresh.notices)
 for (const item of blockDrift) {
   errors.push(
     `${MANIFEST} notices ${item.kind}: ${item.name}` +
@@ -150,6 +153,7 @@ for (const item of blockDrift) {
   )
 }
 
+for (const message of warnings) console.warn(`warning: ${message}`)
 if (errors.length > 0) {
   console.error(`check-assets: ${errors.length} problem(s)`)
   for (const message of errors) console.error(`  ${message}`)
