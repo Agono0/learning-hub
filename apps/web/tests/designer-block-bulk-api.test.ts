@@ -54,9 +54,11 @@ it('answers 404 before removing anything, refuses other workspaces and locked pa
   expect((await post({ op: 'block.deleteMany', ids: [a, 'missing'] })).status).toBe(404)
   const state = await (await api.GET(request(workspace.id), context)).json()
   expect(state.blocks.map((b: { id: string }) => b.id)).toEqual([a])
+  // 403, not 404: the seat rule answers the same status for does-not-exist and not-yours,
+  // so 403 leaks nothing that 404 would hide, and the rest of this file flipped the same way.
   expect(
     (await post({ op: 'block.deleteMany', ids: [a] }, '00000000000000000000000009')).status,
-  ).toBe(404)
+  ).toBe(403)
   store.updateStoredPage(page.id, workspace.id, { locked: true })
   expect((await post({ op: 'block.deleteMany', ids: [a] })).status).toBe(409)
 })
