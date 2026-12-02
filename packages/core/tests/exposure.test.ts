@@ -31,10 +31,15 @@ describe('Ambient Exposure Ledger (Krashen i+1 & Spaced Encounters)', () => {
   })
 
   it('classifies low coverage (<95%) as frustration zone', () => {
-    const tokens = ['quantum', 'superposition', 'decoherence', 'entanglement', 'wavefunction']
-    const known = new Set(['quantum']) // 20% known
+    // A zone needs at least 100 running tokens (EXL-002 rule 8), so this case
+    // is a hundred tokens rather than the five it used to be: five tokens is
+    // now `too_short`, which is the point of the rule.
+    const tokens = Array.from({ length: 80 }, (_, i) => `word${i}`).concat(
+      Array.from({ length: 20 }, (_, i) => `novel${i}`),
+    )
+    const known = new Set(Array.from({ length: 80 }, (_, i) => `word${i}`)) // 80% known
     const coverage = computeLexicalCoverage(tokens, known)
-    expect(coverage.coveragePercent).toBeLessThan(95)
+    expect(coverage.coveragePercent).toBe(80)
     expect(coverage.zone).toBe('frustration')
   })
 
