@@ -51,6 +51,7 @@ top-level doc is added without a link from this index.
 | [accessibility-controls.md](accessibility-controls.md) | Shared control accessibility, bundle 10a |
 | [accessibility-overlays.md](accessibility-overlays.md) | Shared overlay accessibility, bundle 10b |
 | [backup-inspection.md](backup-inspection.md) | Inspect a backup before restoring |
+| [backup-restore-sessions.md](backup-restore-sessions.md) | A restore must not change who can sign in |
 | [ci.md](ci.md) | CI |
 | [commands-and-hotkeys.md](commands-and-hotkeys.md) | Commands, quick switcher and hotkeys |
 | [context-variability.md](context-variability.md) | Context Variability Studio |

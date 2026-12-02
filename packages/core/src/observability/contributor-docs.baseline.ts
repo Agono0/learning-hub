@@ -14,15 +14,18 @@ export interface ContributorDocsBaseline {
   readonly counts: ContributorAnalysis['counts']
 }
 
-/** Measured 2026-12-02 at e083a9440, plus this change's edits to CONTRIBUTING.md and docs/README.md. */
+/**
+ * Measured 2026-12-02 at e083a9440, plus this change's edits to CONTRIBUTING.md and docs/README.md,
+ * re-measured after merging main b22315a7, which added a top-level doc this change now indexes.
+ */
 export const CONTRIBUTOR_DOCS_BASELINE: ContributorDocsBaseline = {
-  measuredAt: '2026-12-02T22:41:00.000Z',
-  commit: 'e083a9440',
+  measuredAt: '2026-12-02T23:52:00.000Z',
+  commit: 'b22315a7',
   counts: {
     gateStated: 1,
     forbiddenTaught: 0,
     allowedMissing: 0,
-    topLevelDocs: 77,
+    topLevelDocs: 78,
     unreachableDocs: 0,
   },
 }
