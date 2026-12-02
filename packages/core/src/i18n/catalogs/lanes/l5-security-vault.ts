@@ -128,6 +128,8 @@ export const en: Record<string, string> = {
   'audit.export.hint':
     'An export covers the whole range, not just the page on screen. It is recorded in the log.',
   'audit.export.refused': 'Exporting needs a role with the audit.read capability.',
+  'vault.export.plaintextWarning':
+    'This download is a plain Markdown archive. It is not encrypted: anyone who opens the file, or anyone you send it to, can read every page, every page title and every attachment file name.',
   'audit.row.before': 'before',
   'audit.row.after': 'after',
   'audit.row.noValue': 'No value',
@@ -230,7 +232,7 @@ export const en: Record<string, string> = {
   'sessions.nav': 'Sessions',
   'quarantine.title': 'Held files',
   'quarantine.subtitle':
-    'Uploads are stored but not served until a scan says they are clean. This is what is being held, and what never reported.',
+    'Uploads are stored but not served until a scan says they are clean. An encrypted item cannot be scanned by the store, so no scan clears it and it stays held as could not be scanned.',
   'quarantine.pick.workspace': 'Workspace',
   'quarantine.summary':
     '{pending} waiting, {clean} clean, {blocked} blocked, {unscannable} could not be scanned.',
@@ -759,6 +761,8 @@ export const ar: Record<string, string> = {
   'audit.export.json': 'تصدير JSON',
   'audit.export.hint': 'التصدير يشمل النطاق كله، لا الصفحة المعروضة فقط. ويُسجَّل في السجل.',
   'audit.export.refused': 'التصدير يحتاج دورًا يملك قدرة audit.read.',
+  'vault.export.plaintextWarning':
+    'هذا التنزيل أرشيف Markdown عادي، وغير مشفّر: أي شخص يفتح الملف، أو أي شخص ترسله إليه، يستطيع قراءة كل صفحة وكل عنوان صفحة وكل اسم ملف مرفق.',
   'audit.row.before': 'قبل',
   'audit.row.after': 'بعد',
   'audit.row.noValue': 'بلا قيمة',
@@ -855,7 +859,7 @@ export const ar: Record<string, string> = {
   'sessions.nav': 'الجلسات',
   'quarantine.title': 'الملفات المحتجزة',
   'quarantine.subtitle':
-    'تُحفظ الملفات المرفوعة ولا تُقدَّم حتى يقول الفحص إنها سليمة. هذه قائمة ما هو محتجز، وما لم يُبلَّغ عنه.',
+    'تُحفظ الملفات المرفوعة ولا تُقدَّم حتى يقول الفحص إنها سليمة. والعنصر المشفَّر لا يستطيع المخزن فحصه، فلا فحص يرفع عنه الحجز، ويبقى محتجزًا بوصفه «تعذّر فحصه».',
   'quarantine.pick.workspace': 'مساحة العمل',
   'quarantine.summary':
     '{pending} في الانتظار، {clean} سليمة، {blocked} محجوبة، {unscannable} تعذّر فحصها.',

@@ -45,7 +45,7 @@ export const en: Record<string, string> = {
   'platform.intake.reason.malformed': 'File could not be read',
   'platform.intake.reason.unreadable': 'File unreadable',
   'platform.intake.reason.other': 'Other',
-  'platform.intake.count': '{count} times',
+  'platform.intake.count': '{count, plural, one {# time} other {# times}}',
   'platform.intake.resume.title': 'An import stopped partway',
   'platform.intake.resume.body':
     '{pending} of {total} files are still waiting. Finished files will not import again.',
@@ -94,6 +94,22 @@ export const en: Record<string, string> = {
   'platform.private.feature.sync_state': 'sync state',
   'platform.private.feature.backups': 'backups',
   'platform.private.feature.push': 'push reminders',
+  'platform.lockdown.title': 'Lockdown Mode',
+  'platform.lockdown.subtitle':
+    'Notes, review and today keep working. Features the mode limits say so instead of disappearing.',
+  'platform.lockdown.degraded.body':
+    'This runs in a limited way under Lockdown Mode. Nothing was lost and you can carry on.',
+  'platform.lockdown.unavailable.body':
+    'This does not run under Lockdown Mode. Your data is untouched and nothing changed.',
+  'platform.lockdown.feature.core-notes': 'Notes work as usual.',
+  'platform.lockdown.feature.core-review': 'Review works as usual.',
+  'platform.lockdown.feature.core-today': 'Today works as usual.',
+  'platform.lockdown.feature.study-plan-generation':
+    'Study plans are built in a slower way here; they still arrive.',
+  'platform.lockdown.feature.nearby-sync':
+    'Nearby sync may not find other devices; the folder still asks for permission first.',
+  'platform.lockdown.feature.background-sync': 'Background sync may wait until you open the app.',
+  'platform.lockdown.feature.push-reminders': 'Reminders may arrive only while the app is open.',
 }
 
 export const ar: Record<string, string> = {
@@ -140,7 +156,8 @@ export const ar: Record<string, string> = {
   'platform.intake.reason.malformed': 'تعذّرت قراءة الملف',
   'platform.intake.reason.unreadable': 'الملف غير قابل للقراءة',
   'platform.intake.reason.other': 'أخرى',
-  'platform.intake.count': '{count} مرة',
+  'platform.intake.count':
+    '{count, plural, zero {لا مرات} one {مرة واحدة} two {مرتان} few {# مرات} many {# مرةً} other {# مرة}}',
   'platform.intake.resume.title': 'توقف استيراد في منتصفه',
   'platform.intake.resume.body':
     'ما زال {pending} من {total} ملفًا ينتظر. لن يُستورد المنتهي منها مرة أخرى.',
@@ -188,4 +205,19 @@ export const ar: Record<string, string> = {
   'platform.private.feature.sync_state': 'حالة المزامنة',
   'platform.private.feature.backups': 'النسخ الاحتياطية',
   'platform.private.feature.push': 'التذكيرات الفورية',
+  'platform.lockdown.title': 'وضع القفل',
+  'platform.lockdown.subtitle':
+    'تظل المذكرات والمراجعة وشاشة اليوم تعمل. والميزات التي يقيّدها الوضع تشرح نفسها بدل أن تختفي.',
+  'platform.lockdown.degraded.body':
+    'يعمل هذا على نحو محدود في وضع القفل. لم يُفقد أي شيء ويمكنك المتابعة.',
+  'platform.lockdown.unavailable.body': 'هذا لا يعمل في وضع القفل. بياناتك سليمة ولم يتغيّر شيء.',
+  'platform.lockdown.feature.core-notes': 'المذكرات تعمل كما هي.',
+  'platform.lockdown.feature.core-review': 'المراجعة تعمل كما هي.',
+  'platform.lockdown.feature.core-today': 'شاشة اليوم تعمل كما هي.',
+  'platform.lockdown.feature.study-plan-generation':
+    'تُبنى خطط الدراسة هنا بطريقة أبطأ، لكنها تصل في النهاية.',
+  'platform.lockdown.feature.nearby-sync':
+    'قد لا تجد المزامنة القريبة أجهزة أخرى؛ ومع ذلك يطلب المجلد الإذن أولًا.',
+  'platform.lockdown.feature.background-sync': 'قد تنتظر المزامنة في الخلفية حتى تفتح التطبيق.',
+  'platform.lockdown.feature.push-reminders': 'قد تصل التذكيرات أثناء فتح التطبيق فقط.',
 }

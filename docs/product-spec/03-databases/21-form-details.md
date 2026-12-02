@@ -207,6 +207,19 @@ These entries expand DBS-208 (form view details: settings shape, required valida
 - **Sources:** proposal.
 - **Baseline:** [ ] new.
 - **Arabic and RTL:** the report localizes and mirrors.
+- **Shipped (DBS-303 rule 2, partial):** `submissionReport` in `packages/core/src/forms/report.ts`
+  answers the total, counts per UTC day and the first and last times. Two things are deliberately
+  absent. The via-form marker needs no field: the report is built over form submissions, so "via
+  form" is definitional for every row in it, and the marker itself exists for the other direction,
+  a row panel asking whether a database row came from a form, which the row page's properties bag
+  answers. A per-submission marker would need a submission-to-row link, and that join buys nothing
+  yet. The spam-filtered count answers `null` rather than `0` until a counter exists, because a zero
+  would assert that nothing was filtered, which the data cannot support.
+- **Rejected alternative (recorded so it is not re-derived):** reading the marker per submission by
+  joining `formSubmissions.id` to the database row. The ids are not the same id space, a submission
+  is `newId('sub')` and the mirrored row gets its own id from `createStoredDatabaseRow`, and nothing
+  stores the link, so the join returns no marker. That attempt was written, caught by its own test
+  and removed.
 
 ### DBS-304 Public form page localization and direction
 
@@ -230,3 +243,92 @@ These entries expand DBS-208 (form view details: settings shape, required valida
 - **Sources:** RTL requirement per DBS-208 (authority LANES and parent); override proposal.
 - **Baseline:** [ ] new.
 - **Arabic and RTL:** this entry is the Arabic surface for forms.
+
+## Landable units under the migration freeze
+
+Neither entry below can land while lane work may not spend a migration id, so each is written as a
+unit that can be picked up and executed in one PR when ids are available again. Both are additive:
+no existing column changes meaning, and no backfill rewrites a value a user can see.
+
+### Landable unit: DBS-301 form prefill, field short codes
+
+**What it adds.** A per-field short code so a form link can carry prefill values, `?pf-<code>=value`
+per field, without putting property ids in a URL.
+
+**The column.** `form_fields.prefill_code TEXT NULL`, plus `UNIQUE (form_id, prefill_code)`. Reasons,
+part by part:
+
+- `TEXT` because a code is a short opaque label the author reads and copies, not a number.
+- `NULL` because a field that has never been shared needs no code, and a NOT NULL column would force
+  a code onto every existing field in the backfill, which is exactly the kind of silent write this
+  spec avoids.
+- Scoped unique per form, not globally: two forms may both use `name`, and a global unique index
+  would turn an ordinary authoring choice into a collision.
+- No index on the value alone: the only lookup is "given this form and this code", which the
+  composite unique index already serves.
+
+**Backfill.** No data backfill. The migration adds the column and the index; existing fields keep
+`NULL` and simply have no prefill link until the author copies one from the builder. Deriving codes
+from field ids in the backfill was rejected: a derived code is a second naming scheme nobody chose,
+and it would collide the moment two forms derived the same prefix.
+
+**Semantics.**
+
+1. A prefill value passes the same validation as a typed one. An invalid value leaves the field
+   empty and writes a console-level note; the submitter never sees an error for a value they did not
+   type.
+2. Prefill never fills a hidden, read-only, broken or unsupported field, and never fills a
+   server-assigned type (`unique_id`, `auto_number`).
+3. A prefilled field is editable; prefill is a starting point, not a lock.
+4. Select fields prefill by option id, never by label, because labels change.
+5. A code that names no field in this form is ignored, and a code that appears twice takes the first
+   value only, so a hand-edited URL cannot make the result depend on parameter order.
+
+**Test plan.** Unit: value coercion per property type, invalid value yields empty plus a note, hidden
+and read-only fields are skipped, duplicate codes take the first, unknown code ignored. Handler: a
+submission whose prefilled value is edited before send stores the edited value. UI: builder shows the
+code with a copy-link helper.
+
+**Rejected alternative.** Keying prefill by property id, which needs no column at all. It was
+rejected because the URL then leaks the schema: property ids tell a stranger how many properties a
+database has and let them probe for the rest, and the entry pins short codes for that reason.
+
+### Landable unit: DBS-302 forms in templates and duplication
+
+**What it adds.** Forms travel with templates and with duplicated databases, closed by default, with
+a review-and-publish notice, and a duplicated database gets new share URLs while the originals keep
+pointing at the original form.
+
+**The columns.** `forms.template_id TEXT NULL` and `forms.duplicated_from TEXT NULL`, both with no
+backfill. Reasons:
+
+- Both are provenance, not state. A form created inside a template apply records the template; a form
+  created by a database duplication records the form it came from. Both stay `NULL` for a form an
+  author built by hand, which is the majority and needs no row written.
+- Neither is a foreign key with a cascade. A deleted template or a deleted original form must not take
+  a live form with it; provenance that outlives its source is the point.
+- No `is_duplicate` boolean: whether a form came from a template is already answered by the two
+  columns being non-null, and a boolean would be a third source of truth for the same fact.
+
+**Backfill.** None. Every existing form is a hand-built form, so `NULL` is the truthful value, and no
+existing share URL changes.
+
+**Semantics.**
+
+1. Applying a template creates its forms in the closed state, with a review-and-publish notice, so a
+   template apply never publishes anything.
+2. Duplicating a database duplicates its form config with new share ids. The original form's URLs keep
+   resolving to the original form; the copy is closed until published.
+3. A field whose property was skipped in a template apply drops from the copied form and is named in
+   the conflict notice, rather than surviving as a broken field.
+4. Duplication copies the prefill codes of DBS-301 as they are, because they are per form and a copied
+   form is a different form; the composite unique index makes a collision inside the copy impossible.
+
+**Test plan.** Unit: template apply creates a closed form and a notice; duplicate creates a new share
+id and leaves the original's links untouched; a skipped property drops its field with a notice.
+Integration: apply a template with a form, publish it, submit, and check the row carries the via-form
+marker from DBS-298.
+
+**Rejected alternative.** Copying the original share URL onto the duplicate, so a template user gets a
+link that already works. Rejected because it makes two forms answer to one URL, and the entry pins new
+URLs for the duplicate precisely so an old link keeps meaning what it meant.

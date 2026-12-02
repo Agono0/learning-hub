@@ -81,6 +81,33 @@ export function readMotionCapability(): MotionCapability {
 }
 
 /**
+ * Reactive stillness: `prefersStillness()` as a subscription. Follows the OS media query and
+ * the app's e-ink theme class, so a theme switch mid-session stops motion without a reload.
+ *
+ * Starts `false` (the SSR-safe default for hover-gating callers, which write no styles until
+ * the user interacts) and corrects on the first client frame.
+ */
+export function useStillness(): boolean {
+  const [still, setStill] = useState(false)
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return
+    const query = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const read = () => setStill(prefersStillness())
+    read()
+    query.addEventListener?.('change', read)
+    const theme = new MutationObserver(read)
+    theme.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
+    return () => {
+      query.removeEventListener?.('change', read)
+      theme.disconnect()
+    }
+  }, [])
+
+  return still
+}
+
+/**
  * The live capability of this device, starting conservative and upgrading after hydration.
  * Re-reads when the OS motion preference, the pointer type or the viewport class changes.
  */
