@@ -136,3 +136,64 @@ export function checkLinkIndex(input: CheckInput): IntegrityReport {
     counts: { missing: missingCount, stale: staleCount, parseErrors: parseErrors.length },
   }
 }
+
+/** Pages a rebuild handles in one batch (KNW-421 rule 3). */
+export const REBUILD_BATCH = 500
+
+/** Page count above which a rebuild runs in batches rather than one pass (rule 3). */
+export const REBUILD_BATCH_THRESHOLD = 10_000
+
+/** Pages a rebuild gets through in a second, for the time estimate (rule 5). */
+export const REBUILD_PAGES_PER_SECOND = 200
+
+export type RebuildScope = 'page' | 'space' | 'workspace'
+
+export interface RebuildInput {
+  pageCount: number
+  scope: RebuildScope
+  /** Who is asking. A workspace rebuild is an admin action (rule 6). */
+  role: 'admin' | 'editor' | 'viewer'
+  /** Where a stopped build left off, in pages (rule 3). */
+  cursor?: number
+}
+
+export interface RebuildPlan {
+  allowed: boolean
+  refusal?: 'needs-admin' | 'needs-edit-rights' | 'nothing-to-do'
+  /** Pages in one batch, and how many batches the run takes. */
+  batchSize: number
+  batches: number
+  /** True when a stop can be resumed from the cursor rather than restarted. */
+  resumable: boolean
+  /** Where this run starts. */
+  start: number
+  /** Rough seconds for the remaining pages. */
+  estimatedSeconds: number
+}
+
+/**
+ * Plan a link index rebuild (KNW-421): who may run it, how it is batched, and
+ * where it resumes. Only an admin rebuilds the workspace, an editor may rebuild a
+ * page or a space, and a build over 10000 pages runs in batches of 500 that
+ * resume from a stored cursor.
+ */
+export function planRebuild(input: RebuildInput): RebuildPlan {
+  const start = Math.max(0, Math.floor(input.cursor ?? 0))
+  const remaining = Math.max(0, Math.floor(input.pageCount) - start)
+  const batchSize =
+    input.pageCount > REBUILD_BATCH_THRESHOLD ? REBUILD_BATCH : Math.max(1, remaining)
+  const plan: RebuildPlan = {
+    allowed: true,
+    batchSize,
+    batches: remaining === 0 ? 0 : Math.ceil(remaining / batchSize),
+    resumable: input.pageCount > REBUILD_BATCH_THRESHOLD,
+    start,
+    estimatedSeconds: Math.ceil(remaining / REBUILD_PAGES_PER_SECOND),
+  }
+  if (remaining === 0) return { ...plan, allowed: false, refusal: 'nothing-to-do' }
+  if (input.role === 'viewer') return { ...plan, allowed: false, refusal: 'needs-edit-rights' }
+  if (input.scope === 'workspace' && input.role !== 'admin') {
+    return { ...plan, allowed: false, refusal: 'needs-admin' }
+  }
+  return plan
+}

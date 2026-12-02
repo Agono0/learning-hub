@@ -5,8 +5,10 @@ import { describe, expect, it } from 'vitest'
 import {
   INTEGRITY_EXAMPLES,
   INTEGRITY_FRESH_MS,
+  REBUILD_BATCH,
   checkLinkIndex,
   linksInText,
+  planRebuild,
 } from '../src/links/integrity'
 
 describe('linksInText', () => {
@@ -78,5 +80,47 @@ describe('checkLinkIndex', () => {
     })
     expect(report.missing).toHaveLength(INTEGRITY_EXAMPLES)
     expect(report.counts.missing).toBe(80)
+  })
+})
+
+describe('planRebuild', () => {
+  it('lets an editor rebuild one page and an admin rebuild the workspace', () => {
+    expect(planRebuild({ pageCount: 120, scope: 'page', role: 'editor' })).toMatchObject({
+      allowed: true,
+      batchSize: 120,
+      batches: 1,
+      resumable: false,
+      estimatedSeconds: 1,
+    })
+    expect(planRebuild({ pageCount: 120, scope: 'workspace', role: 'admin' }).allowed).toBe(true)
+  })
+
+  it('refuses a workspace rebuild for an editor and any rebuild for a viewer', () => {
+    expect(planRebuild({ pageCount: 10, scope: 'workspace', role: 'editor' })).toMatchObject({
+      allowed: false,
+      refusal: 'needs-admin',
+    })
+    expect(planRebuild({ pageCount: 10, scope: 'page', role: 'viewer' })).toMatchObject({
+      allowed: false,
+      refusal: 'needs-edit-rights',
+    })
+  })
+
+  it('batches over ten thousand pages and resumes from the cursor', () => {
+    const plan = planRebuild({ pageCount: 12_000, scope: 'space', role: 'admin', cursor: 1000 })
+    expect(plan).toMatchObject({
+      allowed: true,
+      batchSize: REBUILD_BATCH,
+      batches: Math.ceil(11_000 / REBUILD_BATCH),
+      resumable: true,
+      start: 1000,
+    })
+  })
+
+  it('has nothing to do when the cursor is at the end', () => {
+    expect(planRebuild({ pageCount: 10, scope: 'page', role: 'admin', cursor: 10 })).toMatchObject({
+      allowed: false,
+      refusal: 'nothing-to-do',
+    })
   })
 })
