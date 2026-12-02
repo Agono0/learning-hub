@@ -19,8 +19,8 @@ import { describe, expect, it } from 'vitest'
 import { SPEC_REGISTRY_BASELINE } from '../src/observability/spec-registry.baseline'
 import {
   analyseRegistry,
-  buildArtifact,
-  growthSinceCounts,
+  buildRegistryArtifact,
+  registryGrowthSinceCounts,
   type RegistryDoc,
 } from '../src/observability/spec-registry'
 
@@ -81,7 +81,7 @@ describe('the spec tree against the registry rules', () => {
 
   it('does not let a ratcheted count grow past the baseline it records', () => {
     const measured = analysis()
-    expect(growthSinceCounts(measured, SPEC_REGISTRY_BASELINE.counts)).toEqual([])
+    expect(registryGrowthSinceCounts(measured, SPEC_REGISTRY_BASELINE.counts)).toEqual([])
   })
 
   it('still reads both entry shapes the tree actually uses', () => {
@@ -113,7 +113,7 @@ describe('the spec tree against the registry rules', () => {
       return
     }
     const measured = analysis()
-    const artifact = buildArtifact(measured, {
+    const artifact = buildRegistryArtifact(measured, {
       measuredAt: new Date().toISOString(),
       commit: process.env.GIT_COMMIT ?? SPEC_REGISTRY_BASELINE.commit,
     })

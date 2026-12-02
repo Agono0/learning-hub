@@ -15,13 +15,13 @@ import {
   analyseRegistry,
   areaMapFrom,
   brokenIndexLinks,
-  buildArtifact,
+  buildRegistryArtifact,
   depsIn,
   fieldsIn,
-  growthSinceCounts,
+  registryGrowthSinceCounts,
   parseAdrs,
   parseEntries,
-  resolveRelative,
+  resolveRegistryLink,
   type RegistryCounts,
   type RegistryDoc,
 } from '../src/observability/spec-registry'
@@ -320,8 +320,8 @@ describe('architecture decision records', () => {
 
 describe('the docs index', () => {
   it('resolves a relative target against the file the link is in', () => {
-    expect(resolveRelative('README.md', 'adr/README.md')).toBe('adr/README.md')
-    expect(resolveRelative('plans/README.md', '../adr/0001-x.md')).toBe('adr/0001-x.md')
+    expect(resolveRegistryLink('README.md', 'adr/README.md')).toBe('adr/README.md')
+    expect(resolveRegistryLink('plans/README.md', '../adr/0001-x.md')).toBe('adr/0001-x.md')
   })
 
   it('reports a link that points at nothing in the tree', () => {
@@ -382,17 +382,17 @@ describe('the ratchet', () => {
 
   it('reports a count that grew past the baseline, with both numbers', () => {
     const analysis = analysisOf(template('TSK-001'))
-    expect(growthSinceCounts(analysis, counts())).toEqual([{ key: 'unknownPrefix', was: 0, now: 1 }])
+    expect(registryGrowthSinceCounts(analysis, counts())).toEqual([{ key: 'unknownPrefix', was: 0, now: 1 }])
   })
 
   it('stays quiet when a count is at or below the baseline', () => {
     const analysis = analysisOf(template('BLK-001'))
-    expect(growthSinceCounts(analysis, counts({ unknownPrefix: 3 }))).toEqual([])
+    expect(registryGrowthSinceCounts(analysis, counts({ unknownPrefix: 3 }))).toEqual([])
   })
 
   it('carries the counts and the lists into the artifact the panel reads', () => {
     const analysis = analysisOf(template('BLK-001'))
-    const artifact = buildArtifact(analysis, { measuredAt: '2026-12-02T00:00:00.000Z', commit: 'abc1234' })
+    const artifact = buildRegistryArtifact(analysis, { measuredAt: '2026-12-02T00:00:00.000Z', commit: 'abc1234' })
     expect(artifact.commit).toBe('abc1234')
     expect(artifact.counts).toEqual(analysis.counts)
     expect(artifact.problems).toEqual(analysis.problems)
