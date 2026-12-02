@@ -74,6 +74,11 @@ import { PageLockEntry } from './designer/PageLockEntry'
 import { PageCover } from './designer/PageCover'
 import { PageHeaderLine } from './designer/PageHeaderLine'
 import { PageWidthControl } from './designer/PageWidthControl'
+import { DesignerPageMenu } from './designer/DesignerPageMenu'
+import { DeletePageUndo } from './designer/DeletePageUndo'
+import { savePageFile } from './designer/savePageFile'
+import { pageExportFile } from '@learning-hub/core/pages/export'
+import { fetchPageBlocks } from '@/lib/blocks-api'
 import { useStoredSetting } from '@/lib/settings-store'
 import { VersionList } from '@/components/history/VersionList'
 import { pageLink, readRecentPages, recordRecentPage, type RecentPage } from '@/lib/page-navigation'
@@ -109,6 +114,7 @@ export function PageWorkspace() {
   // The share dialog stays closed until the reader asks for it, so opening a page never fetches it.
   const [shareOpen, setShareOpen] = useState(false)
   const [coverDraft, setCoverDraft] = useState<string | null>(null)
+  const [trashed, setTrashed] = useState<{ id: string; name: string } | null>(null)
   const [helpOpen, setHelpOpen] = useState(false)
   useEffect(() => {
     const readRoute = async () => {
@@ -468,6 +474,43 @@ export function PageWorkspace() {
       setBusy(false)
     }
   }
+  /** Trash the open page, keeping the row it deleted so the undo bar can bring it back. */
+  async function trashPage() {
+    if (!detail) return
+    const id = detail.page.id
+    const name = detail.page.title
+    if (!(await mayLeave())) return
+    if (
+      !(await ask({
+        title: tr('pagesWs.trashTitle'),
+        confirmLabel: tr('pagesWs.trash'),
+        destructive: true,
+      }))
+    )
+      return
+    await action(async () => {
+      await pagesRequest(`pages/${id}`, workspaceId, 'DELETE')
+      setDetail(null)
+      setDirty(false)
+      navigatePage(null)
+      await refresh(workspaceId)
+      navigatePage(null)
+      setTrashed({ id, name })
+    })
+  }
+
+  /** Bring back the page the bar is offering, while its ten seconds last. */
+  async function undoTrash() {
+    if (!trashed) return
+    const target = trashed
+    setTrashed(null)
+    await action(async () => {
+      await pagesRequest(`pages/${target.id}/restore`, workspaceId, 'POST')
+      await refresh(workspaceId)
+      navigatePage(target.id)
+    })
+  }
+
   /** Reload the open page after a restore from history replaced its body and fields. */
   async function reloadAfterRestore(pageId: string) {
     const r = await pagesRequest<StoredPageDetail>(
@@ -920,6 +963,40 @@ export function PageWorkspace() {
                       </button>
                     </div>
                   )}
+                  <div className="mt-2 flex items-center justify-end">
+                    <DesignerPageMenu
+                      pageName={detail.page.title}
+                      actions={{
+                        rename: () => {
+                          const input = document.getElementById('page-title')
+                          input?.focus()
+                          if (input instanceof HTMLInputElement) input.select()
+                        },
+                        share: () => setShareOpen(true),
+                        export: () =>
+                          void action(async () => {
+                            try {
+                              const blocks = await fetchPageBlocks(detail.page.id, workspaceId)
+                              savePageFile(
+                                pageExportFile(
+                                  { id: detail.page.id, title: detail.page.title },
+                                  blocks,
+                                ),
+                              )
+                              setNotice(tr('pagesWs.exportDone'))
+                            } catch {
+                              setNotice(tr('pagesWs.exportFailed'))
+                            }
+                          }),
+                        delete: () => void trashPage(),
+                      }}
+                    />
+                  </div>
+                  {trashed && (
+                    <div className="mt-3">
+                      <DeletePageUndo onUndo={() => void undoTrash()} onExpire={() => setTrashed(null)} />
+                    </div>
+                  )}
                   {readOnly && (
                     <PageHeaderLine
                       title={title}
@@ -1093,24 +1170,7 @@ export function PageWorkspace() {
                     <button
                       className={classes}
                       disabled={busy || detail.page.locked}
-                      onClick={async () => {
-                        if (
-                          (await mayLeave()) &&
-                          (await ask({
-                            title: tr('pagesWs.trashTitle'),
-                            confirmLabel: tr('pagesWs.trash'),
-                            destructive: true,
-                          }))
-                        )
-                          void action(async () => {
-                            await pagesRequest(`pages/${detail.page.id}`, workspaceId, 'DELETE')
-                            setDetail(null)
-                            setDirty(false)
-                            navigatePage(null)
-                            await refresh(workspaceId)
-                            navigatePage(null)
-                          })
-                      }}
+                      onClick={() => void trashPage()}
                     >
                       {tr('pagesWs.trash')}
                     </button>
