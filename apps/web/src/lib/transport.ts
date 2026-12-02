@@ -461,7 +461,7 @@ export async function apiGet<T>(
       }),
     )
   }
-  return expectJson<T>(await tunnelFromFetch(await fetchWithTimeout(path + search, {}, options)))
+  return expectJson<T>(await sharedGet(path + search, options))
 }
 
 const SEND_METHODS: readonly string[] = ['POST', 'PUT', 'PATCH', 'DELETE']
@@ -511,6 +511,36 @@ function timeoutError(timeoutMs: number): HubApiError {
  * throws {@link HubApiError} with `code: 'timeout'`, a caller abort stays an
  * AbortError so React Query can tell a cancellation from a failure.
  */
+/**
+ * Identical reads already on the wire are shared, not repeated. A page that mounts three
+ * components asking for the same list on the same tick used to make three requests; now
+ * it makes one and they all resolve from it.
+ *
+ * Only reads with no caller signal and no custom deadline are shared: a caller that wants
+ * to cancel must own its own request, and a shared response cannot be cancelled by one of
+ * several owners without breaking the others.
+ */
+const inFlightGets = new Map<string, Promise<HubTunnelResponse>>()
+
+function sharedGet(url: string, options: RequestOptions | undefined): Promise<HubTunnelResponse> {
+  const shareable = !options?.signal && options?.timeoutMs === undefined
+  if (!shareable) return fetchWithTimeout(url, {}, options).then(tunnelFromFetch)
+  const existing = inFlightGets.get(url)
+  if (existing) return existing
+  const pending = fetchWithTimeout(url, {}, options).then(tunnelFromFetch)
+  inFlightGets.set(url, pending)
+  const clear = () => {
+    if (inFlightGets.get(url) === pending) inFlightGets.delete(url)
+  }
+  pending.then(clear, clear)
+  return pending
+}
+
+/** How many reads are currently shared; exposed for tests and diagnostics. */
+export function inFlightReadCount(): number {
+  return inFlightGets.size
+}
+
 async function fetchWithTimeout(
   path: string,
   init: RequestInit,
