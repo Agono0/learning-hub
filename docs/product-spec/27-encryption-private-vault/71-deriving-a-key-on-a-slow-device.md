@@ -29,7 +29,7 @@ Key derivation is deliberately expensive, and some devices are slow. These entri
   - [ ] The slow device limit is stated.
 - **Test plan:** a cost test, an estimate test, a thread test.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` uses 210,000 PBKDF2 iterations for the sync key.
+- **Baseline:** `[~]` the cost is fixed and nothing lowers it: `DEFAULT_PBKDF2_ITERATIONS = 210_000` (`packages/core/src/sync-crypto.ts:19`). No wait estimate exists, so nothing shows one.
 - **Arabic and RTL:** The estimate text uses Arabic digits.
 
 ### ENC-701 What the wait is made of
@@ -59,7 +59,7 @@ Key derivation is deliberately expensive, and some devices are slow. These entri
   - [ ] The percentage limit is stated.
 - **Test plan:** a stage test, a slow stage test, a failure test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no stage progress for an unlock.
 - **Arabic and RTL:** Stage names are Arabic words.
 
 ### ENC-702 A device that gives up partway
@@ -89,7 +89,7 @@ Key derivation is deliberately expensive, and some devices are slow. These entri
   - [ ] The cannot unlock limit is stated.
 - **Test plan:** a kill test, a retry test, a recovery offer test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no path for a derivation that is killed.
 - **Arabic and RTL:** The message is Arabic.
 
 ### ENC-703 A device that is slow because it is busy
@@ -119,7 +119,7 @@ Key derivation is deliberately expensive, and some devices are slow. These entri
   - [ ] The battery limit is stated.
 - **Test plan:** a slow run test, an estimate test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: nothing responds to device load.
 - **Arabic and RTL:** The busy line is Arabic.
 
 ### ENC-704 Cancelling an unlock
@@ -149,7 +149,7 @@ Key derivation is deliberately expensive, and some devices are slow. These entri
   - [ ] The retry loop limit is stated.
 - **Test plan:** a cancel test, a memory test, a count test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no cancel for an unlock.
 - **Arabic and RTL:** The cancel label is Arabic.
 
 ### ENC-705 A slow device that is the only device
@@ -179,7 +179,7 @@ Key derivation is deliberately expensive, and some devices are slow. These entri
   - [ ] The session default limit is stated.
 - **Test plan:** a session test, an export test, a help review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` export exists (`buildVaultArchive`, `packages/core/src/vault/export.ts:130`), so a slow device can still export; nothing states what the slow device cannot do.
 - **Arabic and RTL:** The help range uses Arabic digits.
 
 ### ENC-706 A derivation that runs on a shared machine
@@ -209,7 +209,7 @@ Key derivation is deliberately expensive, and some devices are slow. These entri
   - [ ] The more waits limit is stated.
 - **Test plan:** a session test, a cost test, a clear test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` the lock rules exist (`apps/web/src/lib/private-vault-controller.ts:259`, `apps/web/src/components/PrivateVaultStudio.tsx:112`); nothing ties the session length to a shared machine at unlock.
 - **Arabic and RTL:** The note is Arabic.
 
 ### ENC-707 A second factor that costs more than the key
@@ -239,7 +239,7 @@ Key derivation is deliberately expensive, and some devices are slow. These entri
   - [ ] The range limit is stated.
 - **Test plan:** an order test, a wrong factor test, an estimate test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no second factor is staged with the derivation.
 - **Arabic and RTL:** Both part names are Arabic.
 
 ### ENC-708 A device whose clock and speed both mislead
@@ -269,7 +269,7 @@ Key derivation is deliberately expensive, and some devices are slow. These entri
   - [ ] The heat limit is stated.
 - **Test plan:** a clock jump test, a counter reset test, a mismatch test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no monotonic-based estimate (a grep for performance.now returns no helper).
 - **Arabic and RTL:** The range uses Arabic digits.
 
 ### ENC-709 What a slow device cannot promise
@@ -299,5 +299,5 @@ Key derivation is deliberately expensive, and some devices are slow. These entri
   - [ ] Security wins with a recorded decision.
 - **Test plan:** a copy review of the limits text, a help render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no limits text for this area.
 - **Arabic and RTL:** Each limit is its own Arabic sentence so the list survives translation in order.
