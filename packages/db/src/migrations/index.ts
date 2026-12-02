@@ -538,8 +538,6 @@ export const MIGRATIONS: readonly Migration[] = [
   cardReplaceUndoMigration,
   deckDailyGoalMigration,
   cardContentVersionsMigration,
-  siteNavRedirectsMigration,
-  siteSearchNotFoundMigration,
   savedSelectionsMigration,
   deckColorMigration,
   revlogZoneMigration,
@@ -566,6 +564,8 @@ export const MIGRATIONS: readonly Migration[] = [
   shareLinksMigration,
   // Deck export permission (spec 10.104 PRK-002), number 518 allocated in writing.
   deckExportableMigration,
+  siteNavRedirectsMigration,
+  siteSearchNotFoundMigration,
   // AMB-501/504/506 planner day store, claimed as 525 in #1456.
   plannerDayStoreMigration,
 ]
