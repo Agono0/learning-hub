@@ -56,8 +56,8 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const body = await readJson(req, bodySchema)
   const actor = await courseActor(req)
+  const body = await readJson(req, bodySchema)
   const who = { id: actor.actorId, role: actor.role }
   const fail = (error: { code: string }) =>
     Response.json(

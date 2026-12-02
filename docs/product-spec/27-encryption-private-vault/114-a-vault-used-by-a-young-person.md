@@ -29,7 +29,7 @@ A young person may use the app with an adult nearby. These entries say how the v
   - [ ] The law limit is stated.
 - **Test plan:** a wrap test, a removal test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` has DEFAULT_PBKDF2_ITERATIONS at 210,000 and AES-256-GCM, and nothing else here exists.
+- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` defines `DEFAULT_PBKDF2_ITERATIONS = 210_000` (line 19) and AES-256-GCM (lines 13, 27, 40), and nothing else here exists: `packages/core/src/vault/family.ts` is absent and a grep for guardian and parentalControl returns nothing.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1109 A helper who can recover but not read
@@ -57,7 +57,7 @@ A young person may use the app with an adult nearby. These entries say how the v
   - [ ] The loss limit is stated.
 - **Test plan:** a wait test, a cancel test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no recovery with a waiting period.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1110 Notices to a helper
@@ -85,7 +85,7 @@ A young person may use the app with an adult nearby. These entries say how the v
   - [ ] The use limit is stated.
 - **Test plan:** a view test, a confirm test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no helper notices.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1111 Age and the settings
@@ -113,7 +113,7 @@ A young person may use the app with an adult nearby. These entries say how the v
   - [ ] The who limit is stated.
 - **Test plan:** a code test, a step test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no age handling anywhere.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1112 A school managed account
@@ -141,7 +141,7 @@ A young person may use the app with an adult nearby. These entries say how the v
   - [ ] The control limit is stated.
 - **Test plan:** a rule test, an export test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no school-managed rule.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1113 Sharing a secret with a trusted adult
@@ -169,7 +169,7 @@ A young person may use the app with an adult nearby. These entries say how the v
   - [ ] The seen limit is stated.
 - **Test plan:** a share test, an end test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no single-item share.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1114 Reviewing the helper once a year
@@ -197,7 +197,7 @@ A young person may use the app with an adult nearby. These entries say how the v
   - [ ] The ignore limit is stated.
 - **Test plan:** a time test, a removal test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no yearly review prompt.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1115 What this cannot promise
