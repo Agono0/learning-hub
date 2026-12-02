@@ -6,6 +6,7 @@ import { z } from 'zod'
 import { eventBus } from '@learning-hub/core'
 import { MindmapImportError, importMindmapCards } from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const importMindmapCardsSchema = z.object({
   deckId: z.number().int().positive(),
@@ -18,6 +19,7 @@ const STATUS: Record<MindmapImportError['code'], number> = {
 }
 
 export const POST = withRoute(async (req: Request, ctx: unknown) => {
+  requirePrincipal(req)
   const { params } = ctx as { params: { id: string } } // withRoute awaits params
   const id = Number(params.id)
   if (!Number.isInteger(id) || id <= 0) throw new ApiError(400, 'Invalid mindmap id')

@@ -39,10 +39,11 @@ import {
   fragilityScore,
   judgmentOfLearningFromRevlogRows,
   buildPretestQuestion,
-  analogyEvaluateInputSchema,
   CALIBRATED_ANALOGICAL_SUITES,
   CALIBRATED_FLEXIBILITY_SUITES,
+  analogyEvaluateInputSchema,
   evaluateStructureMappingAttempt,
+  unknownBaseAnalogError,
   evaluateCognitiveFlexibility,
   exportFlexibilityToFSRSCards,
   CALIBRATED_INTERACTIVITY_SUITES,
@@ -379,8 +380,6 @@ async function postEquilibrium(req: IncomingMessage, res: ServerResponse): Promi
 /** POST /cognitive/analogy — Gentner structure-mapping evaluation over the calibrated suites. */
 /** POST /cognitive/analogy — Gentner structure-mapping evaluation over the calibrated suites. */
 async function postAnalogy(req: IncomingMessage, res: ServerResponse): Promise<void> {
-  // APT-602: the route validates the attempt with the engine's own schema, so the API can
-  // never accept a shape the evaluator does not score.
   const body = await readJson(req, analogyEvaluateInputSchema)
 
   // Suite listing mode.
@@ -403,6 +402,12 @@ async function postAnalogy(req: IncomingMessage, res: ServerResponse): Promise<v
   const suite = CALIBRATED_ANALOGICAL_SUITES[body.attempt.suiteId]
   if (!suite) {
     jsonError(res, 404, `Unknown suite "${body.attempt.suiteId}"`)
+    return
+  }
+  // A base id the suite does not have would otherwise score silently against base 0.
+  const baseError = unknownBaseAnalogError(suite, body.attempt.selectedBaseAnalogId)
+  if (baseError) {
+    jsonError(res, 404, baseError)
     return
   }
   const telemetry = evaluateStructureMappingAttempt(suite, body.attempt)

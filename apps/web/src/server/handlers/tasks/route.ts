@@ -16,6 +16,7 @@ import { z } from 'zod'
 import { createTaskItem, listTaskItems } from '@learning-hub/db'
 import { createTaskInputSchema } from '@learning-hub/core'
 import { readJson, readQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { taskErrorResponse } from './_shared'
 
 /** Query scopes: `'all'` → every project, `'inbox'` → no project, id → one. */
@@ -55,6 +56,9 @@ function toParentScope(v: z.infer<typeof parentScopeSchema>): number | null | 'a
 
 /** GET /api/tasks — the SP task list (open top-level tasks by default). */
 export const GET = withRoute(async (req: Request) => {
+  // The task list is a person's own work: the caller is established before a row is read,
+  // and it comes from the verified session rather than from anything the request carries.
+  requirePrincipal(req)
   const q = readQuery(req, listQuerySchema)
   const tasks = listTaskItems({
     projectId: toProjectScope(q.projectId),
@@ -68,6 +72,7 @@ export const GET = withRoute(async (req: Request) => {
 
 /** POST /api/tasks — create a task (201 with the persisted core model). */
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   try {
     const input = await readJson(req, createTaskInputSchema)
     const task = createTaskItem(input)

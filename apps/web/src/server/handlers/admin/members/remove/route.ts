@@ -5,9 +5,15 @@
  * preselected (rule 1); the seat frees at removal (ENT-004 rule 6).
  */
 import { z } from 'zod'
-import { applyMembershipChangeToSessions, removeMember, workspaceLabel } from '@learning-hub/db'
+import {
+  applyMembershipChangeToSessions,
+  readWorkspaceAccessRevision,
+  removeMember,
+  workspaceLabel,
+} from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { assertMemberClaim, requirePrincipal } from '@/lib/auth'
+import { emitAccessChanged } from '@/server/handlers/workspace/access/events'
 
 const bodySchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),
@@ -18,8 +24,9 @@ const bodySchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   const body = await readJson(req, bodySchema)
+  assertMemberClaim(principal, body.workspaceId, body.actorId)
   const result = removeMember(body)
   // PRM-355 rule 2: a removal ends that person's sessions in this workspace at once, and the
   // sign-out line names the workspace. Sessions bound to other workspaces stay (rule 3).
@@ -29,6 +36,18 @@ export const POST = withRoute(async (req: Request) => {
     workspaceName: workspaceLabel(body.workspaceId) ?? body.workspaceId,
     change: 'removal',
   })
+  // PRM-102 rules 3 and 4: the removal already bumped the revision and revoked the sessions;
+  // the event is what makes an open tab re-read and land on the refused state.
+  void emitAccessChanged(
+    body.workspaceId,
+    {
+      memberId: body.memberId,
+      role: null,
+      change: 'removed',
+      revision: readWorkspaceAccessRevision(body.workspaceId),
+    },
+    new URL(req.url).hostname,
+  )
   return Response.json({
     ...result,
     sessionsRevoked: sessions.revoked.length,

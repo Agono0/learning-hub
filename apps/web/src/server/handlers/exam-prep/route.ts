@@ -15,6 +15,7 @@ import { z } from 'zod'
 import { runExamPrep } from '@learning-hub/db'
 import { db } from '@/lib/db'
 import { withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const csvInts = (min: number, max: number, items: number) =>
   z
@@ -45,6 +46,7 @@ function fail(status: number, error: string) {
 }
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const url = new URL(req.url)
   const parsed = querySchema.safeParse(Object.fromEntries(url.searchParams))
   if (!parsed.success) return fail(400, 'invalid query')

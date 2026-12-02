@@ -1006,3 +1006,32 @@ export const analogyEvaluateInputSchema = z.object({
   attempt: structureMappingAttemptSchema.optional(),
 })
 export type AnalogyEvaluateInput = z.infer<typeof analogyEvaluateInputSchema>
+
+/**
+ * The suite keys the calibrated bank actually has (APT-802).
+ *
+ * Both callers used to hard-code this list, so a fourth suite was listed by the
+ * server and rejected by the MCP tool's enum. Deriving the keys keeps the two
+ * surfaces in step with the bank.
+ */
+export function analogySuiteKeys(): [string, ...string[]] {
+  return Object.keys(CALIBRATED_ANALOGICAL_SUITES) as [string, ...string[]]
+}
+
+/**
+ * Why a base-analog id the suite does not have must not be scored (APT-802).
+ *
+ * The engine reads the selected base by id and falls back to base 0 when the id
+ * is unknown, so a typo or a stale id used to return a confident score for a
+ * story the learner never picked. Callers turn this message into their own
+ * error shape; the check itself lives here so the server route and the MCP tool
+ * cannot drift apart.
+ */
+export function unknownBaseAnalogError(
+  suite: AnalogicalTransferSuite,
+  selectedBaseAnalogId: string,
+): string | null {
+  if (suite.baseAnalogs.some((base) => base.id === selectedBaseAnalogId)) return null
+  const known = suite.baseAnalogs.map((base) => base.id).join(', ')
+  return `Unknown base analog "${selectedBaseAnalogId}" for suite "${suite.suiteId}" (known: ${known})`
+}

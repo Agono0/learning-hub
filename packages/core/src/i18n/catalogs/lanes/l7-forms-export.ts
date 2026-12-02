@@ -365,6 +365,33 @@ export const en: Record<string, string> = {
   'l7.rules.action.back': 'Card back',
   'l7.run.step.skipped': 'not run',
   'l7.run.step.open': 'Open',
+  'l7.forms.welcome.title': 'Welcome screen',
+  'l7.forms.welcome.hint':
+    'One screen before question one: what the form is and how long it takes. It is not a question and never counts as a response.',
+  'l7.forms.welcome.toggle': 'Open with a welcome screen',
+  'l7.forms.welcome.toggle.hint':
+    'A form with one question and nothing to say skips the screen, because it is a click of friction.',
+  'l7.forms.welcome.title.label': 'Screen title',
+  'l7.forms.welcome.body.label': 'What this form is for',
+  'l7.forms.welcome.body.hint':
+    'Line breaks are kept. Keep it to what a person needs before starting.',
+  'l7.forms.welcome.button.label': 'Start button label',
+  'l7.forms.welcome.button.hint': 'Leave it empty for the plain word for start.',
+  'l7.forms.welcome.save': 'Save the welcome screen',
+  'l7.forms.welcome.saved': 'Welcome screen saved.',
+  'l7.forms.welcome.failed': 'The welcome screen could not be saved',
+  'l7.forms.estimate.label': 'How long it takes',
+  'l7.forms.estimate.hint':
+    'A stated phrase, never a guess from the question count. It shows on the welcome screen only.',
+  'l7.forms.estimate.none': 'Do not state a time',
+  'l7.forms.estimate.couple.en': 'About a couple of minutes',
+  'l7.forms.estimate.five.en': 'About 5 minutes',
+  'l7.forms.estimate.ten.en': 'About 10 minutes',
+  'l7.forms.estimate.over15.en': 'More than 15 minutes',
+  'l7.forms.estimate.couple.ar': 'حوالي دقيقتين',
+  'l7.forms.estimate.five.ar': 'حوالي ٥ دقائق',
+  'l7.forms.estimate.ten.ar': 'حوالي ١٠ دقائق',
+  'l7.forms.estimate.over15.ar': 'أكثر من ١٥ دقيقة',
 }
 
 export const ar: Record<string, string> = {
@@ -722,4 +749,29 @@ export const ar: Record<string, string> = {
   'l7.rules.action.back': 'ظهر البطاقة',
   'l7.run.step.skipped': 'لم يُنفَّذ',
   'l7.run.step.open': 'فتح',
+  'l7.forms.welcome.title': 'شاشة الترحيب',
+  'l7.forms.welcome.hint':
+    'شاشة واحدة قبل السؤال الأول: ما هذا النموذج وكم يستغرق. ليست سؤالًا ولا تُحسب ردًا.',
+  'l7.forms.welcome.toggle': 'افتح بشاشة ترحيب',
+  'l7.forms.welcome.toggle.hint':
+    'نموذج بسؤال واحد ولا شيء يُقال عنه يتخطى الشاشة، لأنها نقرة عابرة.',
+  'l7.forms.welcome.title.label': 'عنوان الشاشة',
+  'l7.forms.welcome.body.label': 'الغرض من هذا النموذج',
+  'l7.forms.welcome.body.hint': 'تُحفظ فواصل الأسطر. اكتب فقط ما يحتاجه الشخص قبل البدء.',
+  'l7.forms.welcome.button.label': 'نص زر البدء',
+  'l7.forms.welcome.button.hint': 'اتركه فارغًا لاستخدام كلمة البدء المعتادة.',
+  'l7.forms.welcome.save': 'حفظ شاشة الترحيب',
+  'l7.forms.welcome.saved': 'تم حفظ شاشة الترحيب.',
+  'l7.forms.welcome.failed': 'تعذّر حفظ شاشة الترحيب',
+  'l7.forms.estimate.label': 'كم يستغرق',
+  'l7.forms.estimate.hint': 'عبارة معلنة، وليست تخمينًا من عدد الأسئلة. تظهر في شاشة الترحيب فقط.',
+  'l7.forms.estimate.none': 'لا تذكر مدة',
+  'l7.forms.estimate.couple.en': 'About a couple of minutes',
+  'l7.forms.estimate.five.en': 'About 5 minutes',
+  'l7.forms.estimate.ten.en': 'About 10 minutes',
+  'l7.forms.estimate.over15.en': 'More than 15 minutes',
+  'l7.forms.estimate.couple.ar': 'حوالي دقيقتين',
+  'l7.forms.estimate.five.ar': 'حوالي ٥ دقائق',
+  'l7.forms.estimate.ten.ar': 'حوالي ١٠ دقائق',
+  'l7.forms.estimate.over15.ar': 'أكثر من ١٥ دقيقة',
 }

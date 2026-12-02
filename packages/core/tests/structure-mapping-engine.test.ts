@@ -10,7 +10,9 @@ import {
   AnalogicalTransferSession,
   analogyEvaluateInputSchema,
   CALIBRATED_ANALOGICAL_SUITES,
+  analogySuiteKeys,
   evaluateStructureMappingAttempt,
+  unknownBaseAnalogError,
   exportAnalogicalToFSRSCards,
   SCHEMA_MATCH_TERM_CAP,
   type StructureMappingAttempt,
@@ -220,6 +222,23 @@ describe('APT-302 repeated pairs and APT-306 pass marks', () => {
 
   it('the strong mark is above the pass mark', () => {
     expect(ANALOGY_STRONG_SYSTEMATICITY).toBeGreaterThan(ANALOGY_PASS_SYSTEMATICITY)
+  })
+  it('derives the suite keys from the bank instead of a hard-coded list (APT-802)', () => {
+    const keys = analogySuiteKeys()
+    expect(keys).toEqual(Object.keys(CALIBRATED_ANALOGICAL_SUITES))
+    expect(keys.length).toBeGreaterThanOrEqual(3)
+    // A fourth suite added to the bank must show up without editing callers.
+    expect(new Set(keys).size).toBe(keys.length)
+  })
+
+  it('reports an unknown base analog id and accepts a real one (APT-802)', () => {
+    const suite = CALIBRATED_ANALOGICAL_SUITES['convergence_radiation_oncology']!
+    const real = suite.baseAnalogs[0]!.id
+    expect(unknownBaseAnalogError(suite, real)).toBeNull()
+    const message = unknownBaseAnalogError(suite, 'military_raids')
+    expect(message).toContain('military_raids')
+    expect(message).toContain(suite.suiteId)
+    expect(message).toContain(real)
   })
 })
 
