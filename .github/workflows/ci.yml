@@ -81,6 +81,7 @@ jobs:
       unit: ${{ steps.plan.outputs.unit }}
       unit_full: ${{ steps.plan.outputs.unit_full }}
       unit_changed: ${{ steps.plan.outputs.unit_changed }}
+      unit_all: ${{ steps.plan.outputs.unit_all }}
       e2e_mode: ${{ steps.plan.outputs.e2e_mode }}
       check_api: ${{ steps.plan.outputs.check_api }}
       build: ${{ steps.plan.outputs.build }}
@@ -249,12 +250,17 @@ jobs:
       - name: Create database schema
         run: npm run db:push
 
-      # Full runs and workspaces without vitest run their whole suite; the rest
-      # run only the test files whose import graph touches the changed files.
+      # A push to main runs every workspace's whole suite. `--changed` selects test files by
+      # import graph, so a test that scans the tree instead of importing it (the route baseline,
+      # the architecture guard) is never selected by the change that breaks it: #1384 added a
+      # route at 03:37 and main stayed red until a batch happened to touch apps/web. Measured
+      # cost of the full set on a runner: 16m08s (run 46782138836) against 1m08s for a two
+      # workspace selection, and it runs beside the Playwright shards, so the run's wall clock
+      # does not move.
       - name: Unit tests
         env:
-          FULL_SET: ${{ needs.changes.outputs.unit_full }}
-          CHANGED_SET: ${{ needs.changes.outputs.unit_changed }}
+          FULL_SET: ${{ github.event_name == 'push' && needs.changes.outputs.unit_all || needs.changes.outputs.unit_full }}
+          CHANGED_SET: ${{ github.event_name == 'push' && '[]' || needs.changes.outputs.unit_changed }}
         run: |
           for w in $(echo "$FULL_SET" | jq -r '.[]'); do
             echo "::group::$w (all tests)"
