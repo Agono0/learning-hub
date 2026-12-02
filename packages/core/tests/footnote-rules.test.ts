@@ -173,3 +173,17 @@ describe('auditFootnotes boundaries', () => {
     expect(auditFootnotes('[^a] starts the line, [^b] follows')).toEqual([])
   })
 })
+
+describe('inline footnotes and the audit together', () => {
+  it('leaves nothing for the audit to report after expansion', () => {
+    const out = expandInlineFootnotes('a ^[first] and ^[second]')
+    expect(out.labels).toEqual(['inline-1', 'inline-2'])
+    expect(auditFootnotes(out.text)).toEqual([])
+  })
+
+  it('keeps a pending marker pending rather than inventing a definition', () => {
+    const out = expandInlineFootnotes('see [^nowhere] and ^[here]')
+    expect(out.labels).toEqual(['inline-1'])
+    expect(auditFootnotes(out.text)).toEqual([])
+  })
+})
