@@ -317,7 +317,7 @@ Someone with the workspace key loses access. These entries say when the key is r
   - 3. It shows the item as locked with an explicit reason: sealed under a key you no longer hold. The lock is per item, and the rest of the vault stays readable.
   - 4. Backup and export carry a locked item's bytes unchanged. The search index records only that the item exists, its type and that it is locked, never any text derived from it, and a locked item never appears in results as a match.
   - 5. A locked item survives a sync round trip unchanged.
-  - 6. A test asserts three things: an item with a missing epoch key renders locked rather than empty, a sync round trip leaves its bytes unchanged, and a search for a phrase that only the locked item contains returns nothing.
+  - 6. A test asserts four things: an item with a missing epoch key renders locked rather than empty, a sync round trip leaves its bytes unchanged, a search for a phrase that only the locked item contains returns nothing, and an item whose epoch key is still being fetched shows the loading state rather than the lock.
 - **Data:** the item's epoch, already required by ENC-531. The lock is derived from whether the client holds the epoch key, never stored as a flag.
 - **API and events:** the item read returns the locked state with a reason code; no new event.
 - **UI:** the locked row in the item list and the item detail, both with the same one-sentence reason.
