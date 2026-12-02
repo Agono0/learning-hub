@@ -99,6 +99,36 @@ export const A11Y_RULES: readonly A11yRule[] = [
         })
         .map((b) => lineOf(s, b.index)),
   },
+  {
+    id: 'error-text-needs-alert',
+    summary:
+      'Error text that appears after an action (red text showing an error, failure or message value) sits in an element with role="alert" or aria-live, or inside one, so a screen reader hears it.',
+    check: (s) =>
+      ['p', 'div', 'span', 'li']
+        .flatMap((tag) => tagBlocks(s, tag))
+        .filter((b) => {
+          if (!/text-(red|rose|danger)|border-rose|bg-rose|bg-red/.test(b.text)) return false
+          if (/\brole\s*=|aria-live|aria-atomic|\{\.\.\./.test(b.text)) return false
+          const after = s.slice(b.index + b.text.length, b.index + b.text.length + 160)
+          if (!/\{[^}]*(error|err\b|message|fail)/i.test(after)) return false
+          // Already inside a live region opened shortly above.
+          return !/role=["'](alert|status)["']|aria-live/.test(s.slice(Math.max(0, b.index - 260), b.index))
+        })
+        .map((b) => lineOf(s, b.index)),
+  },
+  {
+    id: 'smooth-scroll-needs-guard',
+    summary:
+      'A script-driven smooth scroll checks reduced motion first: the CSS reduced-motion rule does not override behavior: "smooth" passed from script. Use motionOK() from @/lib/motion.',
+    check: (s) => {
+      if (/motionOK|prefersReducedMotion|useReducedMotion/.test(s)) return []
+      const out: number[] = []
+      const re = /behavior\s*:\s*['"]smooth['"]/g
+      let m: RegExpExecArray | null
+      while ((m = re.exec(s))) out.push(lineOf(s, m.index))
+      return out
+    },
+  },
 ]
 
 export interface KnownException {
