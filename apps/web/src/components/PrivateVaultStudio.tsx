@@ -41,6 +41,7 @@ import {
   type VaultItem,
   type VaultStatus,
 } from '@/lib/private-vault-controller'
+import { normalizeRecoveryInput } from '@learning-hub/core/private-vault/recovery-key'
 
 const IDLE_CHOICES = [30_000, 60_000, 120_000, 300_000, 900_000, 1_800_000]
 const BACKGROUND_CHOICES = [0, 15_000, 60_000, 300_000]
@@ -87,6 +88,7 @@ export function PrivateVaultStudio() {
   const [noteOpen, setNoteOpen] = useState(false)
   const [unlockNotice, setUnlockNotice] = useState<string | null>(null)
   const [wiped, setWiped] = useState(false)
+  const [created, setCreated] = useState(false)
 
   useEffect(() => {
     let c: PrivateVaultController
@@ -147,6 +149,13 @@ export function PrivateVaultStudio() {
     )
   }
 
+  // A vault that has just been made keeps the create screen up until the recovery key is written
+  // down or dismissed; a vault from before recovery keys never shows it.
+  const showingCreate =
+    !unreadable &&
+    (status === 'none' ||
+      (status === 'unlocked' && !created && ctl.recoveryState() === 'unconfirmed'))
+
   return (
     <div className="mx-auto w-full max-w-3xl space-y-6">
       <PageHeader
@@ -186,8 +195,15 @@ export function PrivateVaultStudio() {
       )}
 
       {status === 'unlocked' && noteOpen && <CaptureNote t={t} />}
-      {status === 'none' && !unreadable && (
-        <CreateForm ctl={ctl} t={t} onCreated={() => setWiped(false)} />
+      {showingCreate && (
+        <CreateForm
+          ctl={ctl}
+          t={t}
+          onCreated={() => {
+            setWiped(false)
+            setCreated(true)
+          }}
+        />
       )}
       {status === 'locked' && (
         <UnlockForm
@@ -197,10 +213,13 @@ export function PrivateVaultStudio() {
           wait={tickWait}
           lockNote={lockNote}
           onNotice={setUnlockNotice}
-          onWiped={() => setWiped(true)}
+          onWiped={() => {
+            setWiped(true)
+            setCreated(false)
+          }}
         />
       )}
-      {status === 'unlocked' && (
+      {status === 'unlocked' && !showingCreate && (
         <Unlocked
           ctl={ctl}
           t={t}
@@ -240,6 +259,8 @@ function CreateForm({
   const [confirm, setConfirm] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [made, setMade] = useState<string | null>(null)
+  const [typed, setTyped] = useState('')
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -250,6 +271,12 @@ function CreateForm({
     if (r.ok) {
       setPw('')
       setConfirm('')
+      // The recovery key is shown once, here, and never stored (ENC-060 rule 4).
+      const shown = ctl.recoveryDisplay()
+      if (shown) {
+        setMade(shown)
+        return
+      }
       onCreated()
       return
     }
@@ -259,6 +286,62 @@ function CreateForm({
         : r.error === 'passphrase_mismatch'
           ? t('privatevault.error.mismatch')
           : t('privatevault.error.exists'),
+    )
+  }
+
+  // The vault exists but the key text is gone: the page was reloaded between creating the vault and
+  // writing the key down. Say so plainly instead of pretending the vault was never made.
+  if (!made && ctl.recoveryState() === 'unconfirmed') {
+    return (
+      <div className="panel space-y-4" aria-labelledby="pv-recovery-gone-h">
+        <h2 id="pv-recovery-gone-h" className="text-lg font-semibold text-strong">
+          {t('privatevault.recovery.heading')}
+        </h2>
+        <Callout tone="warning">
+          <span data-testid="pv-recovery-gone">{t('privatevault.recovery.gone')}</span>
+        </Callout>
+        <Button data-testid="pv-recovery-continue" onClick={onCreated}>
+          {t('privatevault.recovery.continue')}
+        </Button>
+      </div>
+    )
+  }
+
+  if (made) {
+    const matches = normalizeRecoveryInput(typed) === normalizeRecoveryInput(made)
+    return (
+      <div className="panel space-y-4" aria-labelledby="pv-recovery-h">
+        <h2 id="pv-recovery-h" className="text-lg font-semibold text-strong">
+          {t('privatevault.recovery.heading')}
+        </h2>
+        <p className="mt-1 text-sm text-secondary">{t('privatevault.recovery.intro')}</p>
+        <p
+          data-testid="pv-recovery-key"
+          dir="ltr"
+          className="select-all break-all rounded-xl border border-neutral-200 bg-neutral-50/60 p-3 font-mono text-sm tracking-wider text-strong dark:border-(--hub-border) dark:bg-(--hub-panel)/40"
+        >
+          {made}
+        </p>
+        <TextField
+          data-testid="pv-recovery-typed"
+          label={t('privatevault.recovery.field')}
+          hint={t('privatevault.recovery.hint')}
+          dir="ltr"
+          autoComplete="off"
+          value={typed}
+          onChange={(e) => setTyped(e.target.value)}
+        />
+        <Button
+          data-testid="pv-recovery-confirm"
+          disabled={!matches}
+          onClick={() => {
+            ctl.confirmRecovery()
+            onCreated()
+          }}
+        >
+          {t('privatevault.recovery.action')}
+        </Button>
+      </div>
     )
   }
 
@@ -324,12 +407,13 @@ function UnlockForm({
   const [pw, setPw] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
+  const [mode, setMode] = useState<'passphrase' | 'recovery'>('passphrase')
   const submit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (wait > 0 || pw === '') return
     setBusy(true)
     setError(null)
-    const r = await ctl.unlock(pw)
+    const r = mode === 'recovery' ? await ctl.unlockWithRecoveryKey(pw) : await ctl.unlock(pw)
     setBusy(false)
     setPw('')
     if (r.ok) {
@@ -359,9 +443,14 @@ function UnlockForm({
       {lockNote && <p className="text-sm text-secondary">{t(lockNote)}</p>}
       <TextField
         autoFocus
-        label={t('privatevault.field.passphrase')}
-        type="password"
-        autoComplete="current-password"
+        label={
+          mode === 'recovery'
+            ? t('privatevault.unlock.recoveryLabel')
+            : t('privatevault.field.passphrase')
+        }
+        type={mode === 'recovery' ? 'text' : 'password'}
+        dir={mode === 'recovery' ? 'ltr' : undefined}
+        autoComplete={mode === 'recovery' ? 'off' : 'current-password'}
         value={pw}
         disabled={wait > 0}
         onChange={(e) => setPw(e.target.value)}
@@ -380,6 +469,19 @@ function UnlockForm({
           ? t('privatevault.unlock.waitShort', { time: waitText(t, wait) })
           : t('privatevault.unlock.action')}
       </Button>
+      <button
+        type="button"
+        className="text-sm font-medium text-accent underline-offset-2 hover:underline"
+        onClick={() => {
+          setMode((m) => (m === 'passphrase' ? 'recovery' : 'passphrase'))
+          setPw('')
+          setError(null)
+        }}
+      >
+        {mode === 'passphrase'
+          ? t('privatevault.unlock.useRecovery')
+          : t('privatevault.unlock.usePassphrase')}
+      </button>
     </form>
   )
 }

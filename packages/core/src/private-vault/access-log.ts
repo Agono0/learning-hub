@@ -20,6 +20,7 @@ export const ACCESS_LOG_ACTIONS = [
   'import',
   'clipboard_clear',
   'reveal',
+  'recovery_confirmed',
 ] as const
 
 export type AccessAction = (typeof ACCESS_LOG_ACTIONS)[number]

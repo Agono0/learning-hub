@@ -83,7 +83,7 @@ export const en: Record<string, string> = {
   'privatevault.limits.1':
     'It protects notes at rest on this device, not a device that is already compromised.',
   'privatevault.limits.2':
-    'If you forget the passphrase the notes are gone. Nobody can recover them.',
+    'If you forget the passphrase and lose the recovery key, the notes are gone. Nobody can recover them, not even us.',
   'privatevault.limits.3':
     'The wait after wrong tries lives on this device. A copy of the stored vault can be guessed at without it, so a short passphrase is weak.',
   'privatevault.limits.4': 'The number of notes and when they changed are not hidden.',
@@ -332,6 +332,7 @@ export const en: Record<string, string> = {
   'privatevault.activity.export': 'Exported',
   'privatevault.activity.import': 'Imported',
   'privatevault.activity.reveal': 'Note shown',
+  'privatevault.activity.recoveryConfirmed': 'Recovery key written down',
   'privatevault.reveal.action': 'Show note',
   'privatevault.reveal.hidden': 'Hidden. It is only shown when you ask for it.',
   'region.title': 'Where a session runs',
@@ -639,6 +640,18 @@ export const en: Record<string, string> = {
   'residency.create.failed': 'The workspace could not be created. Nothing changed; try again.',
   'residency.create.cancel': 'Cancel',
   'residency.create.submit': 'Create',
+  'privatevault.recovery.heading': 'Your recovery key',
+  'privatevault.recovery.intro':
+    'This is the only time this key is shown. Write it down and keep it somewhere you can reach without this device: it opens the vault if you forget the passphrase.',
+  'privatevault.recovery.field': 'Type the key to confirm you wrote it down',
+  'privatevault.recovery.hint': 'Spaces, dashes and lower case are fine.',
+  'privatevault.recovery.action': 'I wrote it down',
+  'privatevault.recovery.continue': 'Go to the vault',
+  'privatevault.recovery.gone':
+    'The key was shown once, when this vault was made, and it cannot be shown again. If you did not write it down, the passphrase is now the only way in.',
+  'privatevault.unlock.recoveryLabel': 'Recovery key',
+  'privatevault.unlock.useRecovery': 'Use the recovery key instead',
+  'privatevault.unlock.usePassphrase': 'Use the passphrase instead',
   'tax.title': 'Billing and tax',
   'tax.subtitle': 'The tax identifier and billing address that appear on this workspace invoices.',
   'tax.where.title': 'Kept in the vault',
@@ -759,7 +772,8 @@ export const ar: Record<string, string> = {
   'privatevault.settings.destroyAction': 'حذف الخزنة والملاحظات',
   'privatevault.limits.heading': 'ما لا نستطيع وعده',
   'privatevault.limits.1': 'تحمي الملاحظات المخزّنة على هذا الجهاز، لا جهازًا مخترقًا أصلًا.',
-  'privatevault.limits.2': 'إن نسيت عبارة المرور ضاعت الملاحظات. لا أحد يستطيع استرجاعها.',
+  'privatevault.limits.2':
+    'إن نسيت عبارة المرور وأضعت مفتاح الاستعادة، ضاعت الملاحظات. لا أحد يستطيع استرجاعها، ولا نحن.',
   'privatevault.limits.3':
     'الانتظار بعد المحاولات الخاطئة محفوظ على هذا الجهاز. يمكن تخمين نسخة من الخزنة المخزّنة بدونه، فالعبارة القصيرة ضعيفة.',
   'privatevault.limits.4': 'عدد الملاحظات ووقت تغييرها غير مخفيين.',
@@ -998,6 +1012,7 @@ export const ar: Record<string, string> = {
   'privatevault.activity.export': 'صُدِّر',
   'privatevault.activity.import': 'استُورد',
   'privatevault.activity.reveal': 'عُرضت ملاحظة',
+  'privatevault.activity.recoveryConfirmed': 'تم تدوين مفتاح الاستعادة',
   'privatevault.reveal.action': 'إظهار الملاحظة',
   'privatevault.reveal.hidden': 'مخفية. لا تظهر إلا عندما تطلبها.',
   'region.title': 'أين تعمل الجلسة',
@@ -1292,6 +1307,18 @@ export const ar: Record<string, string> = {
   'residency.create.failed': 'تعذّر إنشاء المساحة. لم يتغير شيء؛ أعد المحاولة.',
   'residency.create.cancel': 'إلغاء',
   'residency.create.submit': 'إنشاء',
+  'privatevault.recovery.heading': 'مفتاح الاستعادة',
+  'privatevault.recovery.intro':
+    'هذه المرة الوحيدة التي يظهر فيها هذا المفتاح. اكتبه واحفظه في مكان تصل إليه دون هذا الجهاز: فهو يفتح الخزنة إن نسيت عبارة المرور.',
+  'privatevault.recovery.field': 'اكتب المفتاح لتأكيد أنك حفظته',
+  'privatevault.recovery.hint': 'المسافات والشرطات والحروف الصغيرة مقبولة.',
+  'privatevault.recovery.action': 'حفظته',
+  'privatevault.recovery.continue': 'الانتقال إلى الخزنة',
+  'privatevault.recovery.gone':
+    'ظهر المفتاح مرة واحدة عند إنشاء هذه الخزنة، ولا يمكن إظهاره مرة أخرى. إن لم تكن قد حفظته، فعبارة المرور هي الطريق الوحيد الآن.',
+  'privatevault.unlock.recoveryLabel': 'مفتاح الاستعادة',
+  'privatevault.unlock.useRecovery': 'استخدم مفتاح الاستعادة بدلاً من ذلك',
+  'privatevault.unlock.usePassphrase': 'استخدم عبارة المرور بدلاً من ذلك',
   'tax.title': 'الفوترة والضرائب',
   'tax.subtitle': 'الرقم الضريبي وعنوان الفوترة الذي يظهر على فواتير هذه المساحة.',
   'tax.where.title': 'محفوظة في الخزنة',
