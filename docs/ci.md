@@ -66,7 +66,10 @@ not build the apps and it does not trigger any release.
 - Next.js build cache: PRs restore the cache main saved, only main saves. One
   entry per main build instead of one per PR commit, so the 10 GB repo cache
   stops evicting the Rust and Gradle caches.
-- Rust (`native-check.yml`) and Gradle (`native.yml`): unchanged.
+- Rust: `native-check.yml` runs `cargo test --lib` on a push to main that touches `apps/native`,
+  `packages`, the tauri scripts, `apps/web/next.config.ts` or the package files, and on manual
+  dispatch. Path filtered, so a main push that touches none of those pays nothing.
+- Gradle (`native.yml`): unchanged.
 
 ## Cost knobs
 
