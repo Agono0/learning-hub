@@ -658,23 +658,57 @@ export async function apiSendWithProgress<T>(
   path: string,
   body: unknown,
   onProgress: (fraction: number) => void,
+  options?: RequestOptions,
 ): Promise<T> {
   if (usesHubWorker || typeof XMLHttpRequest === 'undefined') {
-    const result = await apiSend<T>(path, 'POST', body)
+    const result = await apiSend<T>(path, 'POST', body, options)
     onProgress(1)
     return result
   }
+  const timeoutMs = options?.timeoutMs ?? LONG_REQUEST_TIMEOUT_MS
+  const started = Date.now()
   const tunnel = await new Promise<HubTunnelResponse>((resolve, reject) => {
     const xhr = new XMLHttpRequest()
     xhr.open('POST', path)
     xhr.setRequestHeader('content-type', 'application/json')
+    // XHR has its own deadline, and it has to be set here: without it a stalled upload
+    // keeps the progress bar moving forever with nothing behind it.
+    xhr.timeout = timeoutMs
     xhr.upload.onprogress = (e) => {
       if (e.lengthComputable && e.total > 0) onProgress(Math.min(1, e.loaded / e.total))
     }
-    xhr.onerror = () => reject(new Error('Network error'))
-    xhr.onabort = () => reject(new Error('Upload cancelled'))
+    // Same shapes as the fetch path: a network failure is a TypeError and a deadline is a
+    // HubApiError with code timeout, so callers do not need to know which transport ran.
+    xhr.onerror = () => {
+      recordRequest({
+        path: scrubPath(path),
+        ms: Date.now() - started,
+        status: 0,
+        failed: true,
+        at: started,
+      })
+      reject(new TypeError('Network error'))
+    }
+    xhr.ontimeout = () => {
+      recordRequest({
+        path: scrubPath(path),
+        ms: Date.now() - started,
+        status: 0,
+        failed: true,
+        at: started,
+      })
+      reject(timeoutError(timeoutMs))
+    }
+    xhr.onabort = () => reject(new DOMException('Aborted', 'AbortError'))
     xhr.onload = () => {
       onProgress(1)
+      recordRequest({
+        path: scrubPath(path),
+        ms: Date.now() - started,
+        status: xhr.status,
+        failed: false,
+        at: started,
+      })
       resolve({ status: xhr.status, headers: {}, bodyText: xhr.responseText })
     }
     xhr.send(JSON.stringify(body))

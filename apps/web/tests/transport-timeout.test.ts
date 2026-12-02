@@ -112,3 +112,40 @@ describe('transfers have a deadline too', () => {
     expect(isTimeoutError(err)).toBe(true)
   })
 })
+
+describe('the progress upload', () => {
+  it('sets a deadline on the XHR and reports it as a timeout, not as a network error', async () => {
+    class FakeXhr {
+      static last: FakeXhr | null = null
+      timeout = 0
+      status = 0
+      responseText = ''
+      upload = { onprogress: null as unknown }
+      onerror: null | (() => void) = null
+      ontimeout: null | (() => void) = null
+      onabort: null | (() => void) = null
+      onload: null | (() => void) = null
+      open() {}
+      setRequestHeader() {}
+      send() {
+        // The server never answers; the deadline is what ends this.
+        setTimeout(() => this.ontimeout?.(), 0)
+      }
+      constructor() {
+        FakeXhr.last = this
+      }
+    }
+    const realXhr = (globalThis as { XMLHttpRequest?: unknown }).XMLHttpRequest
+    ;(globalThis as { XMLHttpRequest?: unknown }).XMLHttpRequest = FakeXhr
+    try {
+      const { apiSendWithProgress } = await import('@/lib/transport')
+      const err = await apiSendWithProgress('/api/upload', { a: 1 }, () => {}, {
+        timeoutMs: 1234,
+      }).catch((e: unknown) => e)
+      expect(isTimeoutError(err)).toBe(true)
+      expect(FakeXhr.last?.timeout).toBe(1234)
+    } finally {
+      ;(globalThis as { XMLHttpRequest?: unknown }).XMLHttpRequest = realXhr
+    }
+  })
+})
