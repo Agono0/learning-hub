@@ -77,6 +77,10 @@ import { GuildWaitlistPanel } from '@/components/GuildWaitlistPanel'
 import { GuildJoinRequestsPanel } from '@/components/GuildJoinRequestsPanel'
 import { SafeguardingPanel } from '@/components/SafeguardingPanel'
 import { TutorSessionsPanel } from '@/components/TutorSessionsPanel'
+import { TutorAttendancePanel } from '@/components/TutorAttendancePanel'
+import { TutorCounterPanel } from '@/components/TutorCounterPanel'
+import { TutorStatementsNote } from '@/components/TutorStatementsNote'
+import { TutorLifecyclePanel } from '@/components/TutorLifecyclePanel'
 import { GuildReportsPanel } from '@/components/GuildReportsPanel'
 import { TutorRequestsPanel } from '@/components/TutorRequestsPanel'
 import { ModerationLogPanel } from '@/components/ModerationLogPanel'
@@ -1414,9 +1418,16 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
         )}
       />
 
+      <TutorStatementsNote />
+      <TutorLifecyclePanel alias={identity?.alias || 'Learner'} />
+
       <TutorsPanel alias={identity?.alias || 'Learner'} />
 
       <TutorSessionsPanel alias={identity?.alias || 'Learner'} />
+
+      <TutorAttendancePanel alias={identity?.alias || 'Learner'} />
+
+      <TutorCounterPanel alias={identity?.alias || 'Learner'} />
 
       <SafeguardingPanel alias={identity?.alias || 'Learner'} />
 

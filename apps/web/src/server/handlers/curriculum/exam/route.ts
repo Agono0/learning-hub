@@ -6,7 +6,7 @@
  * POST { action: 'mock', minutes?, formatMatch? } → exam paper from cards
  * POST { action: 'submit', results: [{ cardId, outcome }] } → mastery (BKT) + elo events
  */
-import { and, desc, eq, lte } from 'drizzle-orm'
+import { and, desc, eq, inArray, lte } from 'drizzle-orm'
 import { z } from 'zod'
 import {
   db,
@@ -126,12 +126,13 @@ export const POST = withRoute(async (req: Request) => {
     // Rule 7: mastery/Elo writes go through the ONE canonical path
     // (packages/db/src/mastery-service.ts) — the handler owns no grading math.
     // Async reads resolve before the (strictly synchronous) transaction.
+    // One query for every card on the paper. Asking per result made a 40-question
+    // exam 40 round trips; the ids are already in hand, so they belong in one IN list.
+    const wantedIds = [...new Set(results.map((r) => r.cardId))]
     const cardsById = new Map<number, typeof cards.$inferSelect>()
-    for (const r of results) {
-      if (!cardsById.has(r.cardId)) {
-        const [card] = await db.select().from(cards).where(eq(cards.id, r.cardId)).limit(1)
-        if (card) cardsById.set(card.id, card)
-      }
+    if (wantedIds.length > 0) {
+      const rows = await db.select().from(cards).where(inArray(cards.id, wantedIds))
+      for (const card of rows) cardsById.set(card.id, card)
     }
     const graded = withTransaction((tx) => {
       const out: { cardId: number; skillId: number | null; pKnownAfter: number }[] = []
