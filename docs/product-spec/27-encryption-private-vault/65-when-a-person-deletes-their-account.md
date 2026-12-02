@@ -29,7 +29,7 @@ Deleting an account destroys key material that other things depend on. These ent
   - [ ] The export precedes closure.
 - **Test plan:** an order test, a key destruction test, a hold test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no account deletion flow exists.
+- **Baseline:** `[ ]` no account deletion flow exists: `packages/core/src/vault/account-deletion.ts` is absent, and a grep for deleteAccount, accountDeletion, closeAccount and deleteUser over apps/web/src, packages/core/src and packages/db/src returns nothing. The case is named only in the shred scope list, `'account_delete'` in `ShredScope` (`packages/core/src/private-vault/shred.ts:13`), and that plan has no executor (see file 59).
 - **Arabic and RTL:** The confirmation is Arabic and the typed word stays in Latin characters.
 
 ### ENC-641 What happens to content the person owns alone
@@ -59,7 +59,7 @@ Deleting an account destroys key material that other things depend on. These ent
   - [ ] The history limit is stated.
 - **Test plan:** a transfer test, a choice test, a reference test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no deletion flow, so no choice about owned content. Membership removal exists and is a label rather than a revocation (`packages/db/src/repos/workspace-admin.ts:417`).
 - **Arabic and RTL:** The choice screen is Arabic with counts in Arabic digits.
 
 ### ENC-642 The keys of a device that is never wiped
@@ -89,7 +89,7 @@ Deleting an account destroys key material that other things depend on. These ent
   - [ ] The limits repeat it.
 - **Test plan:** a revocation test, a wipe queue test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no reach to a device and no statement of what a disconnected device keeps.
 - **Arabic and RTL:** The offer is Arabic.
 
 ### ENC-643 The recovery route of a deleted account
@@ -119,7 +119,7 @@ Deleting an account destroys key material that other things depend on. These ent
   - [ ] The retention limit is stated.
 - **Test plan:** a recovery attempt test, a suppression test, a signup note test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` a recovery key exists to be destroyed: `packages/core/src/private-vault/recovery-key.ts` (`RECOVERY_KEY_BYTES` line 12, `encodeCrockford` 28, `decodeCrockford` 46). Nothing destroys it on account deletion, because no account deletion exists.
 - **Arabic and RTL:** The signup note is Arabic.
 
 ### ENC-644 A workspace where the person is the only owner
@@ -149,7 +149,7 @@ Deleting an account destroys key material that other things depend on. These ent
   - [ ] The no implicit deletion limit is stated.
 - **Test plan:** a refusal test, a succession test, a solo workspace test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no succession step. The nearest code is `transferOwnership` (`packages/db/src/repos/workspace-admin.ts:471`), which is a transfer, not a block on deletion.
 - **Arabic and RTL:** The refusal list is Arabic and workspace names keep their own script.
 
 ### ENC-645 A deletion that a workspace must approve
@@ -179,7 +179,7 @@ Deleting an account destroys key material that other things depend on. These ent
   - [ ] The leave first path is stated.
 - **Test plan:** an approval test, a 30 day test, a refusal restart test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no approval for a member's deletion, and no second-approver mechanism anywhere in the tree (see file 52).
 - **Arabic and RTL:** The waiting screen is Arabic with dates in Arabic digits.
 
 ### ENC-646 What the person takes with them
@@ -209,7 +209,7 @@ Deleting an account destroys key material that other things depend on. These ent
   - [ ] The forgotten passphrase limit is stated.
 - **Test plan:** an ordering test, a decline test, a passphrase test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` export exists for items and bundles, not as a pre-closure account export: `packages/core/src/vault/export.ts`, `packages/db/src/repos/export-bundles.ts` and `packages/db/src/repos/admin-export.ts`.
 - **Arabic and RTL:** The export step is Arabic.
 
 ### ENC-647 An account deletion during an incident
@@ -239,7 +239,7 @@ Deleting an account destroys key material that other things depend on. These ent
   - [ ] The retention limit is stated.
 - **Test plan:** a survival test, a key ownership test, a notice review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no investigation record and no deletion flow for one to survive.
 - **Arabic and RTL:** The notice is one Arabic sentence.
 
 ### ENC-648 A deletion that fails after keys are destroyed
@@ -269,7 +269,7 @@ Deleting an account destroys key material that other things depend on. These ent
   - [ ] The ordering reason is stated.
 - **Test plan:** a failure test, a retry test, an alert test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no key destruction step at all.
 - **Arabic and RTL:** The closed state label is a short Arabic phrase.
 
 ### ENC-649 What account deletion cannot promise
