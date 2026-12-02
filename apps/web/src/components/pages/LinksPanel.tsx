@@ -5,6 +5,7 @@ import { pagesRequest } from '@/lib/pages-api'
 import { commandBus } from '@/lib/command-bus'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, Panel } from '@/ui'
+import { useConfirm } from '@/components/ui/use-confirm'
 
 /** Enter and Space open a graph node, as on any button (spec 70 OLG-005 baseline). */
 export function isGraphActivationKey(key: string): boolean {
@@ -199,6 +200,7 @@ export function LinksPanel({
   const [linkError, setLinkError] = useState<string | null>(null)
   const [mentionResult, setMentionResult] = useState<string | null>(null)
   const [linkingAll, setLinkingAll] = useState(false)
+  const { ask, confirmDialog } = useConfirm()
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useMemo(() => createTranslator(locale), [locale])
 
@@ -237,8 +239,15 @@ export function LinksPanel({
   const linkAll = async () => {
     if (!mentions.length || linkingAll) return
     const count = mentions.length
-    if (!window.confirm(t('links.mentions.linkAllLabel', { count, title: pageTitleFor(mentions) })))
-      return
+    // The confirmation is the app's own dialog, not a browser one: design law §2.4 bans
+    // window.confirm, and the answer is what starts the write.
+    const confirmed = await ask({
+      title: t('links.mentions.confirmTitle', { count, title: pageTitleFor(mentions) }),
+      description: t('links.mentions.confirmBody'),
+      confirmLabel: t('links.mentions.linkAll', { count }),
+      cancelLabel: t('links.mentions.cancel'),
+    })
+    if (!confirmed) return
     setLinkError(null)
     setMentionResult(null)
     setLinkingAll(true)
@@ -485,6 +494,7 @@ export function LinksPanel({
           <p className="mt-2 text-sm opacity-60">No linked pages to draw.</p>
         )}
       </section>
+      {confirmDialog}
     </div>
   )
 }
