@@ -16,7 +16,7 @@ import { TemplatePicker } from './TemplatePicker'
 import { Favorites } from './Favorites'
 import { usePins } from './usePins'
 import { commandBus } from '@/lib/command-bus'
-import { acknowledgeEdit, queueEdit, saveFailed } from '@/lib/sync-state'
+import { acknowledgeEdit, noteSaveFailure, queueEdit } from '@/lib/sync-state'
 import { LinksPanel } from './LinksPanel'
 import { PageWorkflow } from './PageWorkflow'
 import { PageCopyMenu } from './PageCopyMenu'
@@ -1005,7 +1005,7 @@ export function PageWorkspace() {
                               ...(blocksOn && !markdownTouched ? {} : { markdown }),
                             })
                           } catch (err) {
-                            saveFailed()
+                            noteSaveFailure(err)
                             throw err
                           }
                           acknowledgeEdit(seq)
