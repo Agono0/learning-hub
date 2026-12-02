@@ -65,7 +65,7 @@ function seedTask(opts: {
   title: string
   due?: string | null
   done?: boolean
-  remindAt?: string | null
+  remindAt?: string
   offsetMs?: number | null
   type?: 'at_time' | 'relative'
 }): { taskId: number; reminderId: number } {
@@ -85,8 +85,9 @@ function seedTask(opts: {
     .values({
       taskId: task.id,
       type: opts.type ?? 'at_time',
-      // A relative row stores an empty time (the offset resolves it later); at_time stores its moment.
-      remindAt: opts.remindAt ?? ((opts.type ?? 'at_time') === 'relative' ? '' : null),
+      // The column is not-null: a relative row stores an empty time (the offset resolves it later),
+      // an at_time row stores its moment.
+      remindAt: opts.remindAt ?? '',
       offsetMs: opts.offsetMs ?? null,
       exactAlarm: false,
     })
