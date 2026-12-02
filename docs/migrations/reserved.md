@@ -6,33 +6,39 @@ Read it from `origin/main` (`git show origin/main:docs/migrations/reserved.md`),
 
 Lanes read this file and never write it. It has one writer, the lane that keeps the shared-file resolution map, and it changes in a map pass or in a fix PR. A file that fifteen branches edit at once is a conflict generator, and this one has to be right.
 
-| number | owner                                        | state                                                 |
-| ------ | -------------------------------------------- | ----------------------------------------------------- |
-| 495    | slice 8                                      | access-revision migration, pushed                     |
-| 496    | #697 `feat/l26-sync-settings`                | `peer-sync-mode` moved off 423                        |
-| 497    | chain B `batch/learning-hub-share-lifecycle` | `closed_at` moved off 490, pushed                     |
-| 498    | slice 5                                      | `vault_id` and `vault_name` on the erase log, pushed  |
-| 499    | chain B                                      | `source_deck_id` on `share_channel_manifests`, pushed |
-| 500    | chain B                                      | audience/reach table, renumbering off 498             |
-| 501    | lane 11                                      | `card_reports`                                        |
-| 502    | chain B                                      | `deck_change_log` for 10.52                           |
-| 503    | main (#1360)                                 | `lesson-progress-learner`, merged `4c042394c`         |
-| 504    | main                                         | `share-channel-invite-expiry`, written, patch waiting |
-| 505    | chain B                                      | `share-channel-subscription-unsubscribe`, USB-001 r4  |
-| 506    | main (#1194)                                 | COL-122 search index, merged `acf7a1fd6`              |
-| 507    | slice 4                                      | `saved-searches`, COL-125, renumbered off 504         |
-| 508    | #1378 `feat/l2-saved-search-scope`           | `pages-no-copy`, in play on a pushed head             |
-| 509    | #1387 `batch/vault-surfaces`                 | `vault-shred-log-vault`, keeps 509                    |
-| 510    | #1393 `feat/search-shared-scope` (slice 4)   | `search-index-scope`, re-cut off 509 at `a35b665b8`   |
-| 518    | `batch/community-catalogue`                  | `party-raids`, SOC-1404                               |
-| 519    | `batch/community-catalogue`                  | `event-results`, SOC-1406                             |
-| 520    | `batch/community-catalogue`                  | `group-link-previews`, SOC-1707                       |
-| 521    | `batch/community-catalogue`                  | `course-share-links`, LMS-147                         |
-| 522    | `batch/community-catalogue`                  | `theme-collections`, MKT-1400                         |
+| number | owner                                         | state                                                 |
+| ------ | --------------------------------------------- | ----------------------------------------------------- |
+| 495    | slice 8                                       | access-revision migration, pushed                     |
+| 496    | #697 `feat/l26-sync-settings`                 | `peer-sync-mode` moved off 423                        |
+| 497    | chain B `batch/learning-hub-share-lifecycle`  | `closed_at` moved off 490, pushed                     |
+| 498    | slice 5                                       | `vault_id` and `vault_name` on the erase log, pushed  |
+| 499    | chain B                                       | `source_deck_id` on `share_channel_manifests`, pushed |
+| 500    | chain B                                       | audience/reach table, renumbering off 498             |
+| 501    | lane 11                                       | `card_reports`                                        |
+| 502    | chain B                                       | `deck_change_log` for 10.52                           |
+| 503    | main (#1360)                                  | `lesson-progress-learner`, merged `4c042394c`         |
+| 504    | main                                          | `share-channel-invite-expiry`, written, patch waiting |
+| 505    | chain B                                       | `share-channel-subscription-unsubscribe`, USB-001 r4  |
+| 506    | main (#1194)                                  | COL-122 search index, merged `acf7a1fd6`              |
+| 507    | slice 4                                       | `saved-searches`, COL-125, renumbered off 504         |
+| 508    | #1378 `feat/l2-saved-search-scope`            | `pages-no-copy`, in play on a pushed head             |
+| 509    | #1387 `batch/vault-surfaces`                  | `vault-shred-log-vault`, keeps 509                    |
+| 510    | #1393 `feat/search-shared-scope` (slice 4)    | `search-index-scope`, re-cut off 509 at `a35b665b8`   |
+| 511    | #1072 `feat/l6-learning-capture-12`           | `annotation-log`                                      |
+| 512    | #1072 `feat/l6-learning-capture-12`           | `highlight-trash`                                     |
+| 513    | #1072 `feat/l6-learning-capture-12`           | `highlight-shown-snooze`                              |
+| 514    | #1072 `feat/l6-learning-capture-12`           | `source-position-word`                                |
+| 515    | #1400 `batch/l5-permissions`                  | `page-grants-and-members`                             |
+| 516    | #1426 `batch/rel-diagnostics-privacy` (draft) | `planned-block-zone`                                  |
+| 518    | `batch/community-catalogue`                   | `party-raids`, SOC-1404                               |
+| 519    | `batch/community-catalogue`                   | `event-results`, SOC-1406                             |
+| 520    | `batch/community-catalogue`                   | `group-link-previews`, SOC-1707                       |
+| 521    | `batch/community-catalogue`                   | `course-share-links`, LMS-147                         |
+| 522    | `batch/community-catalogue`                   | `theme-collections`, MKT-1400                         |
 
-The next number to hand out is 523. 508 is #1378's `pages-no-copy`. 509 was taken twice in one pass, by #1387's `509-vault-shred-log-vault` and #1393's `509-search-index-scope`, before either was in this table. It is resolved: #1387 keeps 509 and #1393 renamed to `510-search-index-scope.ts` with `id: 510` at `a35b665b8`, so 510 is theirs and nothing else takes it. Rows 504, 505 and 507 are decided and owned but not yet visible on a pushed head. Rows 503 and 506 are main's own, merged as #1360 and #1194. Two lanes picked a number off this file's stale row tonight: 504 before it was allocated, and 507 by slice 4 after, which is why this table is on main rather than only on a resolution map.
+The next number to hand out is 523. 508 is #1378's `pages-no-copy`. 509 was taken twice in one pass, by #1387's `509-vault-shred-log-vault` and #1393's `509-search-index-scope`, before either was in this table. It is resolved: #1387 keeps 509 and #1393 renamed to `510-search-index-scope.ts` with `id: 510` at `a35b665b8`, so 510 is theirs and nothing else takes it. Six numbers above the old ceiling were already on heads when these rows were written: 511 to 514 are one lane's four migrations on #1072, 515 is #1400, 516 is a draft. Each has a single owner and none collides with another head, so they are recorded rather than renumbered. Rows 503 and 506 are main's own, merged as #1360 and #1194. Two lanes picked a number off this file's stale row tonight: 504 before it was allocated, and 507 by slice 4 after, which is why this table is on main rather than only on a resolution map.
 
-518 to 522 are `batch/community-catalogue`'s: party raids, event results, group link previews, course share links and theme collections. 517 is free and unclaimed: lane B dropped it when it found the column already existed, so the next lane may take it. The ceiling moved while that lane was building: 511 to 514 are #1072's, 515 is #1400's `page-grants`, and 516 and 517 are batch/rel-diagnostics-privacy's, none of which had reached this table when it still read "the next number to hand out is 511". The next number to hand out is 523.
+518 to 522 are `batch/community-catalogue`'s: party raids, event results, group link previews, course share links and theme collections. They were written from the table as it stood on that branch, which still said the next number was 511, so they sit above the 511 to 516 rows this file gained afterwards; nothing collides and none of the five was taken. 517 stays free and unclaimed.
 
 ## 498, and why this file exists
 
