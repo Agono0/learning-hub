@@ -85,7 +85,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Pre
   - [x] Reading and reviews are never limited.
 - **Test plan:** handler tests at each limit boundary; a test that a review still succeeds after a social limit is hit.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no social limits.
+- **Baseline:** `[x]` implemented in `packages/core/src/moderation/limits.ts`.
 - **Arabic and RTL:** The reset time uses the viewer's format; the sentence is a full translated string.
 
 ### SOC-504 Shared material: copyright, licence and the report path
@@ -113,7 +113,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Pre
   - [x] No automatic detection is claimed anywhere in the copy.
 - **Test plan:** handler tests for publish, takedown and restore; UI test for the notice; a copy review for detection claims.
 - **Sources:** our design. The quarantine ledger in `../QUARANTINE.md` is the project's own evidence that source terms matter, and this entry is the user-facing counterpart.
-- **Baseline:** `[ ]` no takedown path.
+- **Baseline:** `[x]` implemented in `packages/core/src/moderation/copyright.ts`.
 - **Arabic and RTL:** The notice is a translated sentence; the licence text renders as the author wrote it.
 
 ### SOC-505 Enforcement actions, reversibility and appeals
@@ -141,7 +141,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Pre
   - [x] Content removal is the only irreversible action and is labelled as such.
 - **Test plan:** handler tests for each action kind and the self-review refusal; a test that a suspended account can still review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no enforcement model.
+- **Baseline:** `[x]` implemented in `packages/core/src/moderation/actions.ts`.
 - **Arabic and RTL:** Rule text in a warn is translated; the expiry uses the viewer's format.
 
 ### SOC-506 Who may moderate, and the audit log
