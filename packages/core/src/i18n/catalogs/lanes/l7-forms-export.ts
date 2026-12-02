@@ -364,6 +364,19 @@ export const en: Record<string, string> = {
   'l7.rules.action.front': 'Card front',
   'l7.rules.action.back': 'Card back',
   'l7.run.step.skipped': 'not run',
+  // QIM-001/QIM-002 (spec 14.120): pasting a question list into the builder.
+  'l7.forms.paste.title': 'Paste a list of questions',
+  'l7.forms.paste.label': 'One question per line',
+  'l7.forms.paste.hint':
+    'Nothing is added until you confirm. The paste is read on this device and nothing is sent anywhere.',
+  'l7.forms.paste.propose': 'Show what it would add',
+  'l7.forms.paste.preview':
+    '{count} questions ready. {dropped} lines were empty or punctuation only, and {overflow} were left out because the form is at its field limit.',
+  'l7.forms.paste.row': 'Line {line}',
+  'l7.forms.paste.guessed': 'Guessed: {type}',
+  'l7.forms.paste.obvious': 'Looks like: {type}',
+  'l7.forms.paste.confirm': 'Add {count} fields',
+  'l7.forms.paste.added': '{count} fields added.',
   'l7.run.step.open': 'Open',
   'l7.forms.welcome.title': 'Welcome screen',
   'l7.forms.welcome.hint':
@@ -748,6 +761,18 @@ export const ar: Record<string, string> = {
   'l7.rules.action.front': 'وجه البطاقة',
   'l7.rules.action.back': 'ظهر البطاقة',
   'l7.run.step.skipped': 'لم يُنفَّذ',
+  // QIM-001/QIM-002 (spec 14.120): لصق قائمة أسئلة في المنشئ.
+  'l7.forms.paste.title': 'الصق قائمة أسئلة',
+  'l7.forms.paste.label': 'سؤال واحد في كل سطر',
+  'l7.forms.paste.hint': 'لا يُضاف شيء حتى تؤكّد. يُقرأ النص على هذا الجهاز ولا يُرسل إلى أي مكان.',
+  'l7.forms.paste.propose': 'أرني ما سيُضاف',
+  'l7.forms.paste.preview':
+    '{count} سؤالًا جاهز. {dropped} سطرًا كان فارغًا أو رموزًا فقط، و{overflow} تركت لأن النموذج بلغ حد الحقول.',
+  'l7.forms.paste.row': 'السطر {line}',
+  'l7.forms.paste.guessed': 'مُخمّن: {type}',
+  'l7.forms.paste.obvious': 'يبدو: {type}',
+  'l7.forms.paste.confirm': 'أضف {count} حقلًا',
+  'l7.forms.paste.added': 'أُضيفت {count} حقول.',
   'l7.run.step.open': 'فتح',
   'l7.forms.welcome.title': 'شاشة الترحيب',
   'l7.forms.welcome.hint':
