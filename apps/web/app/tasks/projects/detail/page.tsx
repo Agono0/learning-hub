@@ -30,7 +30,9 @@ import {
 import { cx } from '@/ui/cx'
 import {
   addBookmark,
+  bookmarkHref,
   loadBookmarks,
+  NOT_A_WEB_LINK_TEXT,
   removeBookmark,
   type ProjectBookmark,
 } from '@/lib/project-bookmarks'
@@ -245,33 +247,46 @@ function ProjectDetailPageInner() {
               Bookmarks
             </span>
             <ul className="mb-2 flex flex-col gap-1">
-              {bookmarks.map((b) => (
-                <li key={b.id} className="flex items-center gap-2 text-sm">
-                  <Badge tone="neutral">{b.type}</Badge>
-                  {b.type === 'url' ? (
-                    <a
-                      href={b.value}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="min-w-0 flex-1 truncate text-body underline"
+              {bookmarks.map((b) => {
+                // Only a web link becomes an href: a stored `javascript:` or `data:` value is text.
+                const href = bookmarkHref(b)
+                const label = b.title ?? b.value
+                return (
+                  <li key={b.id} className="flex items-center gap-2 text-sm">
+                    <Badge tone="neutral">{b.type}</Badge>
+                    {href ? (
+                      <a
+                        href={href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title={b.value}
+                        className="min-w-0 flex-1 truncate text-body underline"
+                      >
+                        {label}
+                      </a>
+                    ) : (
+                      <span className="min-w-0 flex-1 truncate text-body" title={b.value}>
+                        {label}
+                        {b.type === 'url' && (
+                          <span className="ms-1.5 text-xs text-tertiary">
+                            {NOT_A_WEB_LINK_TEXT}
+                          </span>
+                        )}
+                      </span>
+                    )}
+                    <IconButton
+                      label="Remove bookmark"
+                      size="sm"
+                      onClick={() => {
+                        setBookmarks(removeBookmark(projectId, b.id))
+                      }}
+                      className="text-danger-text"
                     >
-                      {b.title ?? b.value}
-                    </a>
-                  ) : (
-                    <span className="min-w-0 flex-1 truncate text-body">{b.title ?? b.value}</span>
-                  )}
-                  <IconButton
-                    label="Remove bookmark"
-                    size="sm"
-                    onClick={() => {
-                      setBookmarks(removeBookmark(projectId, b.id))
-                    }}
-                    className="text-danger-text"
-                  >
-                    <Trash2 className="size-3.5" aria-hidden />
-                  </IconButton>
-                </li>
-              ))}
+                      <Trash2 className="size-3.5" aria-hidden />
+                    </IconButton>
+                  </li>
+                )
+              })}
               {bookmarks.length === 0 && (
                 <li className="text-sm text-tertiary">
                   No bookmarks yet — pin the spec, repo or command you always open for this project.
@@ -300,7 +315,10 @@ function ProjectDetailPageInner() {
                 className="min-h-[44px]"
                 disabled={bookmarkValue.trim().length === 0}
                 onClick={() => {
-                  setBookmarks([
+                  // Keep the rows already on screen. The store appended this one; replacing the
+                  // list with the new row alone hid every earlier bookmark until a reload.
+                  setBookmarks((prev) => [
+                    ...prev,
                     addBookmark({
                       projectId,
                       type: bookmarkType,

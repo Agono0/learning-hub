@@ -29,7 +29,7 @@ A person copies a secret to use it somewhere. These entries say what the product
   - [ ] The clipboard reader limit is stated.
 - **Test plan:** a payload test, a clear test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/vault/` has no clipboard module; `packages/core/src/sync-crypto.ts` holds the only crypto path.
+- **Baseline:** `[~]` a secret clipboard exists and the old line denied it: `SecretClipboard` (`packages/core/src/private-vault/clipboard.ts:37`) with `CLIPBOARD_CLEAR_MS = 30_000` (17), `ClearOutcome = 'cleared' | 'changed' | 'unreadable' | 'failed'` (21), `ClipboardEnv` (23) and `CopyResult` (34), plus `planCopy` (`packages/core/src/platform-input/clipboard.ts:18`) and `marksSensitive` (24) for `'recovery-code' | 'pairing-code' | 'ordinary'`. The previous line said `packages/core/src/vault/` has no clipboard module; the module is in `private-vault/` and it clears after thirty seconds.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-891 A copy that the platform will not let the product clear
@@ -59,7 +59,7 @@ A person copies a secret to use it somewhere. These entries say what the product
   - [ ] The refusal limit is stated.
 - **Test plan:** a failure test, a setting test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` the refusal to clear is modelled: `ClearOutcome` includes `'changed'`, `'unreadable'` and `'failed'` (`packages/core/src/private-vault/clipboard.ts:21`), and `deniedClipboardFallback` (`packages/core/src/platform-input/clipboard.ts:31`) names `'selection-prompt'` and `'manual-paste'` when the platform denies access.
 - **Arabic and RTL:** The report is Arabic.
 
 ### ENC-892 A paste into a chat app
@@ -89,7 +89,7 @@ A person copies a secret to use it somewhere. These entries say what the product
   - [ ] The chat limit is stated.
 - **Test plan:** a help test, a copy review, a render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no paste target is named or tracked. `planCopy` (`packages/core/src/platform-input/clipboard.ts:18`) plans one write and `CLIPBOARD_TRUNCATE_BYTES` (12) bounds its size; nothing follows where the text goes.
 - **Arabic and RTL:** The paragraph is Arabic.
 
 ### ENC-893 A paste into a terminal
@@ -119,7 +119,7 @@ A person copies a secret to use it somewhere. These entries say what the product
   - [ ] The history limit is stated.
 - **Test plan:** a help test, an action scan test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no per-app record, since no target is known.
 - **Arabic and RTL:** The help section is Arabic.
 
 ### ENC-894 A paste that the product can see
@@ -149,7 +149,7 @@ A person copies a secret to use it somewhere. These entries say what the product
   - [ ] The inside only limit is stated.
 - **Test plan:** an edit test, an event test, a rules test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` the access log records vault actions: `ACCESS_LOG_KEY = 'lh.private-vault.access-log.v1'` (`packages/core/src/private-vault/clipboard.ts:19`) is written by the clipboard module, so a copy can be recorded. Nothing records a paste into another app.
 - **Arabic and RTL:** The editor is Arabic.
 
 ### ENC-895 What a paste leaves in the browser
@@ -179,7 +179,7 @@ A person copies a secret to use it somewhere. These entries say what the product
   - [ ] The platform history limit is stated.
 - **Test plan:** a storage scan test, a help test, a clear test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no expiry on what another app already holds. `CLIPBOARD_CLEAR_MS = 30_000` (`packages/core/src/private-vault/clipboard.ts:17`) expires the clipboard, not a copy.
 - **Arabic and RTL:** The help section is Arabic.
 
 ### ENC-896 A copy on a shared device
@@ -209,7 +209,7 @@ A person copies a secret to use it somewhere. These entries say what the product
   - [ ] The risk limit is stated.
 - **Test plan:** a refusal test, a reveal test, a setting test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no warning screen about pasting into another app. The nearest piece is `marksSensitive` (`packages/core/src/platform-input/clipboard.ts:24`), which marks the copy as sensitive.
 - **Arabic and RTL:** The refusal is Arabic.
 
 ### ENC-897 A copy of a whole item
@@ -239,7 +239,7 @@ A person copies a secret to use it somewhere. These entries say what the product
   - [ ] The full disclosure limit is stated.
 - **Test plan:** a copy test, a hidden field test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no undo for a paste, because nothing tracks the target.
 - **Arabic and RTL:** The action and the line are Arabic.
 
 ### ENC-898 A copy that fails
@@ -269,7 +269,7 @@ A person copies a secret to use it somewhere. These entries say what the product
   - [ ] The platform failure limit is stated.
 - **Test plan:** a failure test, a record test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no case of a paste into a form that keeps history. The nearest piece is `SecretClipboard` (`packages/core/src/private-vault/clipboard.ts:37`), which owns the copy.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-899 What a copy cannot promise
@@ -299,5 +299,5 @@ A person copies a secret to use it somewhere. These entries say what the product
   - [ ] Security wins with a recorded decision.
 - **Test plan:** a copy review of the limits text, a help render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no limits statement for a paste. The nearest bounds are `CLIPBOARD_CLEAR_MS` (`packages/core/src/private-vault/clipboard.ts:17`) and `CLIPBOARD_TRUNCATE_BYTES` (`packages/core/src/platform-input/clipboard.ts:12`).
 - **Arabic and RTL:** Each limit is its own Arabic sentence so the list survives translation in order.

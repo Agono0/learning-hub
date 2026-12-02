@@ -3,6 +3,7 @@ import { listStoredTemplates, saveStoredTemplate } from '@learning-hub/db'
 import { MAX_TEMPLATE_LENGTH } from '@learning-hub/core/pages/index'
 import { NOTE_TEMPLATE_VARIABLES } from '@learning-hub/core/note-system/index'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageScope } from '../pages/route'
 
 /**
@@ -10,16 +11,18 @@ import { pageAction, pageScope } from '../pages/route'
  * GET [?q=]                         template pages, filtered by title, with the variables each uses
  * POST { id?, title, markdown, properties? }  create a template page, or edit one by id
  */
-export const GET = withRoute(async (req: Request) =>
-  pageAction(() => {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
+  return pageAction(() => {
     const q = new URL(req.url).searchParams.get('q') ?? ''
     return Response.json({
       templates: listStoredTemplates(pageScope(req), q.slice(0, 200)),
       variables: NOTE_TEMPLATE_VARIABLES,
     })
-  }),
-)
+  })
+})
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(
     req,
     z

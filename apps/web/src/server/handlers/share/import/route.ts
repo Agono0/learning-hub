@@ -25,6 +25,7 @@ import {
   withTransaction,
 } from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 /** A shared deck is text; 16 MiB is far above any real share and well below the .apkg path. */
 const MAX_SHARE_IMPORT_BODY_BYTES = 16 * 1024 * 1024
@@ -35,6 +36,7 @@ const importPayloadSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, importPayloadSchema, { maxBytes: MAX_SHARE_IMPORT_BODY_BYTES })
 
   let envelope: ShareEnvelope
