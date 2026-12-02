@@ -8,6 +8,7 @@ import {
   canSeeLinkHealth,
   linkHealthRows,
 } from '../src/links/link-health'
+import type { LinkHealthRole } from '../src/links/link-health'
 import { attachSuggestions, MAX_DEAD_END_SUGGESTIONS } from '../src/links/dead-ends'
 
 const counts = { brokenLinks: 3, orphans: 7, deadEnds: 0, unlinkedMentions: 12 }
@@ -28,12 +29,10 @@ describe('linkHealthRows', () => {
   })
 
   it('is visible to members with edit rights only', () => {
-    expect(['owner', 'admin', 'editor'].map(canSeeLinkHealth)).toEqual([true, true, true])
-    expect(['commenter', 'viewer', 'guest'].map((r) => canSeeLinkHealth(r as never))).toEqual([
-      false,
-      false,
-      false,
-    ])
+    const editors: LinkHealthRole[] = ['owner', 'admin', 'editor']
+    const others: LinkHealthRole[] = ['commenter', 'viewer', 'guest']
+    expect(editors.map(canSeeLinkHealth)).toEqual([true, true, true])
+    expect(others.map(canSeeLinkHealth)).toEqual([false, false, false])
   })
 })
 
