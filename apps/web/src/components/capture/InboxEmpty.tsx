@@ -14,7 +14,7 @@ import type { Translator } from '@learning-hub/core/i18n/index'
 export interface InboxEmptyProps {
   state: InboxEmptyState
   /** The translator, so the four sentences exist in both languages and no copy lives in this file. */
-  t: Translator
+  t: Translator['t']
   /** Only used by the filtered ending (rule 4); the page passes it when it has filters. */
   onClearFilters?: () => void
   className?: string

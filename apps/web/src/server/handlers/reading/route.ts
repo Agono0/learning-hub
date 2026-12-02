@@ -7,6 +7,7 @@ import { queryId } from '@/lib/query-params'
 import { z } from 'zod'
 import { extractEpubBytes } from '@learning-hub/core'
 import { createSource, deleteSource, listSourceLibrary, listSources } from '@learning-hub/db'
+import { persistImportedBook } from '@/server/reading-book'
 import { htmlLimitError } from '@/lib/html-limit'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -97,10 +98,13 @@ export const POST = withRoute(async (req: Request) => {
         content: extracted.content,
         priority,
       })
+      // The book is stored chapter by chapter so the reader can be opened again without re-parsing the file.
+      const persisted = persistImportedBook(source, extracted)
       return Response.json({
         ok: true,
         source,
-        chapters: extracted.chapters.length,
+        chapters: persisted.chapters,
+        direction: persisted.direction,
         characters: extracted.content.length,
       })
     }

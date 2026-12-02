@@ -89,11 +89,11 @@ const recorder: SessionRecorder = {
       // A finished sync updates the device list's "last synced" line immediately.
       trustedPeersRepo.markPeerSynced(entry.peerId, entry.endedAt)
       queue.complete(entry.peerId)
-      limiter.complete(entry.peerId)
+      limiter.complete(entry.peerId, entry.endedAt)
     } else if (entry.lastError?.code === 'cancelled') {
       // The person on this device cancelled: no cooldown, they may start again right away.
       queue.complete(entry.peerId)
-      limiter.complete(entry.peerId)
+      limiter.complete(entry.peerId, entry.endedAt)
     } else {
       // A failed session makes the peer sit out the cooldown (LSYN-052 rule 3, LSYN-061 rule 2).
       queue.fail(entry.peerId, entry.endedAt)

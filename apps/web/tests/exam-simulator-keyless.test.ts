@@ -21,6 +21,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import type { CardContent, CardFormat } from '@learning-hub/core'
 import { makeTestOwner, type TestOwner } from './helpers/principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-sim-keyless-')), 'c.db')
@@ -45,7 +46,7 @@ beforeAll(async () => {
     .returning()
     .all()[0].id
 
-  const addCard = (content: unknown, type = 'basic'): number =>
+  const addCard = (content: CardContent, type: CardFormat = 'basic'): number =>
     dbModule.db
       .insert(dbModule.cards)
       .values({ deckId, type, due: '2020-01-01T00:00:00.000Z', content })

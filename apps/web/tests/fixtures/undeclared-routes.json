@@ -448,6 +448,7 @@
     "api/pages/[id]/link-annotations",
     "api/pages/[id]/links",
     "api/pages/[id]/mentions",
+    "api/pages/[id]/mentions/link-all",
     "api/pages/[id]/mentions/scan",
     "api/pages/[id]/move",
     "api/pages/[id]/permissions",
