@@ -54,10 +54,16 @@ test('isIdentifierDigit sees the glue on either side', () => {
 
 test('a new finding and a changed reason are both regressions', () => {
   const bad = regressions(
-    { 'a.ts:k1': 'hardcoded-quantity: "7" written into the sentence', 'b.ts:k2': 'no Arabic letters; carries "x"' },
+    {
+      'a.ts:k1': 'hardcoded-quantity: "7" written into the sentence',
+      'b.ts:k2': 'no Arabic letters; carries "x"',
+    },
     { 'b.ts:k2': 'hardcoded-quantity: "7" written into the sentence' },
   )
-  assert.deepEqual(bad.map((b) => b.id), ['a.ts:k1', 'b.ts:k2'])
+  assert.deepEqual(
+    bad.map((b) => b.id),
+    ['a.ts:k1', 'b.ts:k2'],
+  )
 })
 
 test('an unchanged finding is not a regression', () => {

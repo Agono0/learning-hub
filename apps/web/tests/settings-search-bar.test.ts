@@ -45,23 +45,33 @@ describe('the index comes from the registry, not the page', () => {
 describe('the jump lands on the setting', () => {
   it('prefers the row over the section anchor', () => {
     const { doc } = fakeDoc(['study.new-cards-per-day', 'settings-study-defaults'])
-    const el = targetElement(doc, { id: 'study.new-cards-per-day', section: 'study' }, {
-      study: 'settings-study-defaults',
-    })
+    const el = targetElement(
+      doc,
+      { id: 'study.new-cards-per-day', section: 'study' },
+      {
+        study: 'settings-study-defaults',
+      },
+    )
     expect(el?.id).toBe('study.new-cards-per-day')
   })
 
   it('falls back to the page anchor when the row is not mounted', () => {
     const { doc } = fakeDoc(['settings-study-defaults'])
-    const el = targetElement(doc, { id: 'study.review-cap', section: 'study' }, {
-      study: 'settings-study-defaults',
-    })
+    const el = targetElement(
+      doc,
+      { id: 'study.review-cap', section: 'study' },
+      {
+        study: 'settings-study-defaults',
+      },
+    )
     expect(el?.id).toBe('settings-study-defaults')
   })
 
   it('scrolls smoothly and focuses the row when motion is allowed', () => {
     const { doc, calls } = fakeDoc(['study.new-cards-per-day'])
-    expect(jumpToSetting(doc, { id: 'study.new-cards-per-day', section: 'study' }, false)).toBe(true)
+    expect(jumpToSetting(doc, { id: 'study.new-cards-per-day', section: 'study' }, false)).toBe(
+      true,
+    )
     expect(calls.scroll[0]).toEqual({
       id: 'study.new-cards-per-day',
       opts: { behavior: 'smooth', block: 'center' },

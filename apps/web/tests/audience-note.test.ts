@@ -41,7 +41,9 @@ describe('the tagged rows', () => {
       for (const tr of [t, tAr]) {
         const sentence = tr(key)
         expect(sentence.length).toBeGreaterThan(20)
-        expect(html(React.createElement(AudienceNoteView, { noteKey: key, t: tr }))).toContain(sentence)
+        expect(html(React.createElement(AudienceNoteView, { noteKey: key, t: tr }))).toContain(
+          sentence,
+        )
       }
     }
   })

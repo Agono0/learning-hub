@@ -35,7 +35,11 @@ function renderPage(): string {
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } },
   })
   return renderToString(
-    React.createElement(QueryClientProvider, { client: queryClient }, React.createElement(SettingsPage)),
+    React.createElement(
+      QueryClientProvider,
+      { client: queryClient },
+      React.createElement(SettingsPage),
+    ),
   ).replace(/<!-- -->/g, '')
 }
 
@@ -45,7 +49,10 @@ const html = renderPage()
 function declaredAnchors(): string[] {
   const source = readFileSync(join(WEB, 'app/settings/page.tsx'), 'utf8')
   const start = source.indexOf('const SECTION_ANCHORS = [')
-  expect(start, 'SECTION_ANCHORS is no longer a const in the page; update this test').toBeGreaterThan(-1)
+  expect(
+    start,
+    'SECTION_ANCHORS is no longer a const in the page; update this test',
+  ).toBeGreaterThan(-1)
   const end = source.indexOf(']', start)
   const block = source.slice(start, end)
   return [...block.matchAll(/id:\s*'([a-z0-9-]+)'/g)].map((m) => m[1])
@@ -65,7 +72,12 @@ describe('settings page anchors', () => {
     // Collapsed is still rendered: these four are in the DOM and the chips
     // expand them before scrolling. A learner who searches for one of these
     // settings must land on a real block, not an empty anchor.
-    for (const id of ['settings-online', 'settings-power-tools', 'settings-anki', 'settings-world']) {
+    for (const id of [
+      'settings-online',
+      'settings-power-tools',
+      'settings-anki',
+      'settings-world',
+    ]) {
       expect(html).toContain(`id="${id}"`)
     }
   })

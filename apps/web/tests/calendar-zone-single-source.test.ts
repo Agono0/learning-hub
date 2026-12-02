@@ -31,7 +31,8 @@ function walk(dir: string, out: string[] = []): string[] {
 }
 
 const files = [...walk(join(WEB, 'app')), ...walk(join(WEB, 'src'))].filter(
-  (p) => !p.startsWith(join(WEB, 'app/settings')) && !p.startsWith(join(WEB, 'src/components/settings')),
+  (p) =>
+    !p.startsWith(join(WEB, 'app/settings')) && !p.startsWith(join(WEB, 'src/components/settings')),
 )
 
 describe('calendar zone single source', () => {

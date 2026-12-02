@@ -662,7 +662,10 @@ export default function SettingsPage() {
       </ClayIn>
 
       <SectionJumpNav onJump={jumpToSection} />
-      <SettingsSearchBar anchorForSection={SETTINGS_ANCHOR_FOR_SECTION} onJump={prepareSearchJump} />
+      <SettingsSearchBar
+        anchorForSection={SETTINGS_ANCHOR_FOR_SECTION}
+        onJump={prepareSearchJump}
+      />
 
       <Reveal>
         <section id="settings-ai" className="panel scroll-mt-32 space-y-4 md:scroll-mt-24">

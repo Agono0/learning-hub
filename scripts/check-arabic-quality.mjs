@@ -36,12 +36,57 @@ const PLACEHOLDER = /\{\s*([A-Za-z_][\w]*)\s*(?:,[^}]*)?\}/g
  * translation gap.
  */
 export const PROPER_NOUNS = new Set([
-  'macos', 'ios', 'ipados', 'android', 'windows', 'linux', 'json', 'markdown',
-  'html', 'csv', 'pdf', 'png', 'svg', 'mp3', 'mp4', 'url', 'api', 'http', 'https',
-  'fsrs', 'anki', 'ankiconnect', 'openai', 'anthropic', 'gemini', 'deepseek',
-  'google', 'three.js', 'threejs', 'e-ink', 'spotlight', 'palette', 'zen',
-  'chat', 'pro', 'plus', 'max', 'cc', 'by', 'ai', 'gpt', 'claude', 'srs', 'e',
-  'ink', 'low', 'poly', 'low-poly', 'example.com', 'e', 'g',
+  'macos',
+  'ios',
+  'ipados',
+  'android',
+  'windows',
+  'linux',
+  'json',
+  'markdown',
+  'html',
+  'csv',
+  'pdf',
+  'png',
+  'svg',
+  'mp3',
+  'mp4',
+  'url',
+  'api',
+  'http',
+  'https',
+  'fsrs',
+  'anki',
+  'ankiconnect',
+  'openai',
+  'anthropic',
+  'gemini',
+  'deepseek',
+  'google',
+  'three.js',
+  'threejs',
+  'e-ink',
+  'spotlight',
+  'palette',
+  'zen',
+  'chat',
+  'pro',
+  'plus',
+  'max',
+  'cc',
+  'by',
+  'ai',
+  'gpt',
+  'claude',
+  'srs',
+  'e',
+  'ink',
+  'low',
+  'poly',
+  'low-poly',
+  'example.com',
+  'e',
+  'g',
 ])
 
 const PLACEHOLDER_ANY = /\{[^{}]*\}/g
@@ -163,7 +208,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const current = await collectFindings()
   const ids = Object.keys(current)
   if (process.argv.includes('--update')) {
-    const sorted = Object.fromEntries(Object.entries(current).sort(([a], [b]) => a.localeCompare(b)))
+    const sorted = Object.fromEntries(
+      Object.entries(current).sort(([a], [b]) => a.localeCompare(b)),
+    )
     writeFileSync(BASELINE, JSON.stringify(sorted, null, 2) + '\n')
     const byRule = { untranslated: 0, 'literal-digit': 0 }
     for (const why of Object.values(sorted)) {
@@ -184,6 +231,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       console.error('Pass the number as a placeholder, or translate the value.')
       process.exit(1)
     }
-    console.log(`arabic: ok (${Object.keys(baseline).length} baselined findings, none new or changed)`)
+    console.log(
+      `arabic: ok (${Object.keys(baseline).length} baselined findings, none new or changed)`,
+    )
   }
 }

@@ -17,7 +17,13 @@ export const PALETTE_CHANGE_EVENT = 'lh-palette-change'
 // The palette list and its ids live in lib/palettes so the picker and the
 // contrast lock read one list (SET-014). Re-exported here because every caller
 // already imports them from this module.
-export { DEFAULT_PALETTE, PALETTES, PALETTE_IDS, normalizePalette, type PaletteId } from '@/lib/palettes'
+export {
+  DEFAULT_PALETTE,
+  PALETTES,
+  PALETTE_IDS,
+  normalizePalette,
+  type PaletteId,
+} from '@/lib/palettes'
 
 export function normalizeThemePreference(raw: string | null | undefined): ThemePreference {
   if (raw === 'light' || raw === 'system' || raw === 'e-ink') return raw
