@@ -446,8 +446,11 @@ export function removeMember(
       recipientIsMember: recipient ? !recipient.removedAt : undefined,
     })
     if (!decision.ok) throw new ValidationError(decision.reason)
+    // Removal is recorded by removedAt and removalBranch, not by state: the state column's domain is
+    // active/invited/suspended (ADX-001 rule 1) and has no removed value. Writing 'active' here also
+    // un-suspended a suspended member on the way out, so this path leaves the column alone.
     tx.update(workspaceMembers)
-      .set({ removedAt: now, removalBranch: input.branch, state: 'active' })
+      .set({ removedAt: now, removalBranch: input.branch })
       .where(eq(workspaceMembers.id, input.memberId))
       .run()
     writeAudit(tx as unknown as LearningHubDB, {
