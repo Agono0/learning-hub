@@ -30,6 +30,7 @@ const FAMILIES = [
   'pages/statuses',
   'pages/reviews',
   'pages/outdated',
+  'pages/[id]/duplicate',
   'commitments',
   'saved-searches',
   'tags',
