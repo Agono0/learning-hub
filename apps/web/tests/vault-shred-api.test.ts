@@ -9,7 +9,7 @@ import { join } from 'node:path'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-shred-api-')), 's.db')
 
-import { initDb, vaultKeysRepo } from '@learning-hub/db'
+import { createPageWorkspace, initDb, updatePageWorkspace, vaultKeysRepo } from '@learning-hub/db'
 import { makeTestOwner, type TestOwner } from './helpers/principal'
 
 type Handler = typeof import('@/server/handlers/vault/shred/route')

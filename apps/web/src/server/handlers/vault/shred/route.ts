@@ -11,10 +11,11 @@
  * erase the storage medium, so a flash device may still hold bytes that no longer open (rule 6), and
  * the notice says so.
  *
- * GET /api/vault/shred — the erase history, newest last: one row per run, with the vault, the time
- * and the result. It never carries content. A device holds one vault, so each row names the vault
- * this device holds; the log itself records the scope kind, not a vault id, and a row whose
- * workspace no longer resolves comes back with a null name for the screen to say "unnamed".
+ * GET /api/vault/shred — the erase history, newest last: one row per run, with the vault id, the
+ * name the person saw at the time, the time and the result. It never carries content. The name is a
+ * snapshot taken when the run happened (migration 498), so renaming the vault later does not
+ * rewrite what the log says was destroyed; a row from before the column existed, or one whose name
+ * was unknown then, comes back with a null name for the screen to say "unnamed".
  */
 import { z } from 'zod'
 import { listPageWorkspaces, vaultKeysRepo } from '@learning-hub/db'
@@ -32,16 +33,17 @@ const bodySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
-  const vaultName = listPageWorkspaces().find((w) => w.id === principal.workspaceId)?.name ?? null
-  return Response.json({
-    entries: vaultKeysRepo.listShredLog().map((entry) => ({ ...entry, vaultName })),
-  })
+  requirePrincipal(req)
+  return Response.json({ entries: vaultKeysRepo.listShredLog() })
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   const body = await readJson(req, bodySchema)
+  // Read what is about to be destroyed before it is: the key ring's id, and the name the person
+  // sees now, kept as a snapshot so a later rename cannot change what the log says.
+  const vaultIds = vaultKeysRepo.listKeyRingVaultIds()
+  const vaultName = listPageWorkspaces().find((w) => w.id === principal.workspaceId)?.name ?? null
   const store: ShredStore = {
     stepsFor: () => [
       {
@@ -50,7 +52,12 @@ export const POST = withRoute(async (req: Request) => {
         run: () => void vaultKeysRepo.shredEveryVaultKey(),
       },
     ],
-    logAction: (entry) => void vaultKeysRepo.appendShredLog(entry),
+    logAction: (entry) =>
+      void vaultKeysRepo.appendShredLog({
+        ...entry,
+        vaultId: vaultIds.length === 1 ? vaultIds[0]! : null,
+        vaultName,
+      }),
   }
   try {
     const result = await runShred(store, 'vault_reset', body.confirm)

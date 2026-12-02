@@ -7957,6 +7957,10 @@ export const vaultShredLog = table(
     at: text('at').notNull(),
     result: text('result').notNull(),
     failedStep: text('failed_step'),
+    /** The key ring's own id, so a row names what it destroyed (migration 498). */
+    vaultId: text('vault_id'),
+    /** The name the person saw at the time, a snapshot so a rename cannot rewrite history. */
+    vaultName: text('vault_name'),
   },
   (t) => [index('vault_shred_log_at_idx').on(t.at)],
 )
