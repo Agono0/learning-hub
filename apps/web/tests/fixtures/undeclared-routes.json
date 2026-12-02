@@ -7,6 +7,7 @@
     "api/f/[publicId]/upload",
     "api/auth/pair",
     "api/auth/setup",
+    "api/verify/certificate",
     "api/s/[publicId]",
     "api/s/[publicId]/sitemap.xml"
   ],
@@ -161,11 +162,18 @@
     "api/curriculum/certificate-lifecycle",
     "api/curriculum/completion-audits",
     "api/curriculum/course-lifecycle",
+    "api/curriculum/learner-export",
     "api/curriculum/exam-attempts",
+    "api/curriculum/my-certificates",
+    "api/curriculum/pass-mark",
+    "api/curriculum/recertification",
     "api/curriculum/learner-record",
     "api/curriculum/courses",
     "api/curriculum/courses/[id]",
     "api/curriculum/courses/[id]/certificate",
+    "api/curriculum/banks",
+    "api/curriculum/banks/[id]",
+    "api/curriculum/courses/[id]/bank",
     "api/curriculum/courses/[id]/exam",
     "api/curriculum/courses/[id]/export",
     "api/curriculum/courses/[id]/log",
@@ -673,7 +681,8 @@
     "api/sites/[id]/pages/[pageId]/verify",
     "api/sites/[id]/publish",
     "api/sites/[id]/rotate",
-    "api/sites/[id]/unpublish"
+    "api/sites/[id]/unpublish",
+    "api/curriculum/teaching"
   ],
   "pending": []
 }
