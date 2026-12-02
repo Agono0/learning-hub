@@ -1,6 +1,7 @@
 'use client'
 
 import React from 'react'
+import dynamic from 'next/dynamic'
 
 /**
  * 3D Memory Palace — walk one of your memory palaces in three dimensions.
@@ -40,7 +41,22 @@ import {
 } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useReducedMotion } from '@/lib/useReducedMotion'
-import { MemoryPalace3DStudio } from '@/components/MemoryPalace3DStudio'
+/**
+ * three.js is the heaviest dependency in the app and only this view needs it, so the
+ * studio is loaded on demand instead of riding in the route's first bundle. The fallback
+ * is a plain panel, not a spinner over nothing: the page around it is already usable.
+ */
+const MemoryPalace3DStudio = dynamic(
+  () => import('@/components/MemoryPalace3DStudio').then((m) => m.MemoryPalace3DStudio),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="panel flex min-h-64 items-center justify-center text-sm text-tertiary">
+        Loading the 3D scene…
+      </div>
+    ),
+  },
+)
 import {
   Button,
   Callout,
