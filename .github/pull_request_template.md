@@ -40,6 +40,7 @@ Closes #
 - [ ] E2E coverage added/updated (`tests/e2e/`) for new API/CLI/MCP surfaces
 - [ ] `npm run check` passes locally
 - [ ] `npm run lint` passes locally
+- [ ] Touched a page under `apps/web/app/**`? Rendered it inside the AppShell at 1280 and 390, light and dark, both languages, and looked at the pixels — see `docs/render-verification.md`
 - [ ] UI changes use logical direction utilities (`ms-`/`me-`/`ps-`/`pe-`, `text-start`/`text-end`); `npm run check:direction` passes
 
 ## Docs
