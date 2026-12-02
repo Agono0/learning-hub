@@ -256,8 +256,6 @@ export function SyncSessionCard({
   )
 }
 
-type Translate = (key: string, params?: Record<string, string | number>) => string
-
 /**
  * A pairing failure, said the way the catalogue says it (DISC-036).
  *

@@ -49,6 +49,13 @@ const configSchema = z.object({
   }),
   sections: z.array(sectionSchema).max(20),
   offlineAllowed: z.boolean().optional(),
+  retake: z
+    .discriminatedUnion('kind', [
+      z.object({ kind: z.literal('unlimited') }),
+      z.object({ kind: z.literal('cooldown'), hours: z.number() }),
+      z.object({ kind: z.literal('max_per_day'), perDay: z.number() }),
+    ])
+    .optional(),
 })
 
 /** A profile as the editor submits it. */

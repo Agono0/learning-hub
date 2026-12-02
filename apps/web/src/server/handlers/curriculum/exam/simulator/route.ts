@@ -7,7 +7,7 @@
 import { and, eq, inArray } from 'drizzle-orm'
 import { z } from 'zod'
 import { cards, db, decks, withTransaction } from '@learning-hub/db'
-import { cardPreviewText, parseCloze } from '@learning-hub/core'
+import { cardPreviewText, parseCloze, matchTypedAnswer } from '@learning-hub/core'
 import { matchText } from '@learning-hub/core/practice'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -291,8 +291,10 @@ export const POST = withRoute(async (req: Request) => {
         // Strict normalized matching for MCQ: user must select the exact correct option text
         isCorrect = matchText(userTrim, ans.accepted, false) === 'exact'
       } else {
-        // Text / cloze / typein: lenient matching with case/accents/typo budget
-        const match = matchText(userTrim, ans.accepted, true)
+        // Text / cloze / typein: the spec's normalisation first (ARE-041), so an
+        // answer that omits a diacritic or a tatweel is still the right word, then
+        // the shared lenient match with its case and typo budget.
+        const match = matchTypedAnswer(userTrim, ans.accepted)
         if (match !== 'none') {
           isCorrect = true
         } else if (expTrim.length >= 40) {
