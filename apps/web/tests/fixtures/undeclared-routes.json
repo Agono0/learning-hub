@@ -718,7 +718,8 @@
     "api/pages/[id]/verify",
     "api/pages/statuses",
     "api/pages/reviews",
-    "api/pages/outdated"
+    "api/pages/outdated",
+    "api/pages/[id]/duplicate"
   ],
   "pending": []
 }

@@ -283,6 +283,7 @@ export * from './page-template-applications'
 export * from './link-ambiguity'
 export * from './comment-moderation'
 export * from './page-workflow'
+export * from './page-duplicate'
 
 // ==== lane 11b / spec 10.99: find and replace across cards (append-only region) ==============
 export * from './card-replace'
