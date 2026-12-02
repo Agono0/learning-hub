@@ -7,6 +7,9 @@
  * The summary repeats only the reasons the API sent, at most two of them, and says "and N more"
  * from the counts it was given. It still never invents a reason or a count: an older server that
  * sends no `rejections` produces the previous wording exactly, which is why that field is optional.
+ *
+ * It also reports repeats (IRS-001 rule 2): cards the file listed twice are imported twice, so the
+ * summary says how many repeat an earlier card and names the first one. Nothing is dropped for it.
  */
 export interface ImportResultFields {
   imported?: number
@@ -16,6 +19,12 @@ export interface ImportResultFields {
   rejections?: { index: number; reason: string }[]
   /** True when the server had more refusals than it sent reasons for. */
   rejectionsTruncated?: boolean
+  /** The repeated cards the server found (IRS-001 rule 2); absent from an older server. */
+  duplicates?: { index: number; firstIndex: number }[]
+  /** How many imported cards repeated an earlier one. */
+  duplicateCards?: number
+  /** True when the server found more repeats than it reported. */
+  duplicatesTruncated?: boolean
 }
 
 export interface ImportSummary {
@@ -25,6 +34,7 @@ export interface ImportSummary {
 }
 
 import { describeRejections } from '@learning-hub/core/import/rejections'
+import { describeDuplicates } from '@learning-hub/core/import/duplicates'
 
 const MAX_NAMES = 5
 const MAX_NAME_CHARS = 40
@@ -75,6 +85,20 @@ export function summarizeImport(res: ImportResultFields): ImportSummary {
     parts.push(
       `Notes using ${models.length} unsupported ${plural(models.length, 'note type', 'note types')} were skipped: ${shown}${more}.`,
     )
+  }
+
+  const duplicates = (res.duplicates ?? []).filter(
+    (entry): entry is { index: number; firstIndex: number } =>
+      !!entry && Number.isInteger(entry.index) && Number.isInteger(entry.firstIndex),
+  )
+  const duplicateTotal = Math.max(res.duplicateCards ?? 0, duplicates.length)
+  if (duplicateTotal > 0) {
+    const described = describeDuplicates({
+      reports: duplicates,
+      truncated: res.duplicatesTruncated === true,
+      total: duplicateTotal,
+    })
+    if (described) parts.push(`${described}.`)
   }
 
   return {

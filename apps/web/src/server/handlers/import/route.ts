@@ -20,6 +20,8 @@ import {
   type CardFormat,
 } from '@learning-hub/core'
 import { collectRejections, type RejectedCardInput } from '@learning-hub/core/import/rejections'
+import { findDuplicates } from '@learning-hub/core/import/duplicates'
+import { previewSamples } from '@learning-hub/core/import/preview'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 
 /** The .apkg payload is base64 — capped at 50MB per the import contract. */
@@ -37,6 +39,8 @@ const importSchema = z.object({
   kind: z.enum(['apkg', 'txt', 'json']),
   payload: z.string().min(1, 'payload required'),
   deckName: z.string().trim().min(1).max(200).optional(),
+  /** IRS-003: parse and validate, then report, without writing a deck or a card. */
+  dryRun: z.boolean().optional(),
 })
 
 /** Normalized card ready for insertion (validated). */
@@ -153,7 +157,38 @@ export const POST = withRoute(async (req: Request) => {
     [...jsonRejected, ...rejected].sort((a, b) => a.index - b.index),
   )
 
+  // Cards the file listed more than once: kept, because an import must not quietly drop a card the
+  // learner wrote, but reported so a deck that asks the same thing twice is not a surprise
+  // (IRS-001 rule 2). Positions here count the imported cards, which is where the learner will look.
+  const duplicateReport = findDuplicates(valid)
+
   const deckName = await uniqueDeckName(body.deckName ?? parsed.name)
+
+  // IRS-003: a dry run answers with what the real import would do and stops here. Everything above is
+  // read-only — parsing, validation, the name check — so the counts and the name are the ones the real
+  // import would produce, and `uniqueDeckName` reserves nothing (it only reads the names in use).
+  if (body.dryRun === true) {
+    return Response.json({
+      ok: true,
+      dryRun: true,
+      deckName,
+      wouldImport: valid.length,
+      wouldReject: rejectionReport.total,
+      ...(rejectionReport.total > 0
+        ? { rejections: rejectionReport.reasons, rejectionsTruncated: rejectionReport.truncated }
+        : {}),
+      ...(duplicateReport.total > 0
+        ? {
+            duplicateCards: duplicateReport.total,
+            duplicates: duplicateReport.reports,
+            duplicatesTruncated: duplicateReport.truncated,
+          }
+        : {}),
+      samples: previewSamples(valid),
+      skippedModels: parsed.skippedModels,
+    })
+  }
+
   const due = new Date().toISOString()
 
   const result = withTransaction((tx) => {
@@ -195,6 +230,13 @@ export const POST = withRoute(async (req: Request) => {
       // the old response byte-identical for a clean import, which existing callers rely on.
       ...(rejectionReport.total > 0
         ? { rejections: rejectionReport.reasons, rejectionsTruncated: rejectionReport.truncated }
+        : {}),
+      ...(duplicateReport.total > 0
+        ? {
+            duplicateCards: duplicateReport.total,
+            duplicates: duplicateReport.reports,
+            duplicatesTruncated: duplicateReport.truncated,
+          }
         : {}),
       skippedModels: parsed.skippedModels,
     },

@@ -156,6 +156,138 @@ describe('Import & Export API Handlers (/api/import, /api/export)', () => {
     expect('rejections' in data).toBe(false)
   })
 
+  it('POST /api/import reports cards the file listed twice, and keeps both (IRS-001 rule 2)', async () => {
+    // Three cards, the first and third identical. Both are imported — an import must not quietly drop a
+    // card the learner wrote — and the response says which one repeats which.
+    const payload = JSON.stringify(
+      exportDeckToJSON({
+        name: 'Deck with a repeat',
+        cards: [
+          { type: 'basic', content: { basic: { front: 'same', back: 'a' } } },
+          { type: 'basic', content: { basic: { front: 'other', back: 'b' } } },
+          { type: 'basic', content: { basic: { front: 'same', back: 'a' } } },
+        ],
+      } as never),
+    )
+    const req = new Request('http://localhost/api/import', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ kind: 'json', payload }),
+    })
+    const res = await M.importHandler.POST(req)
+    expect(res.status).toBe(201)
+    const data = (await res.json()) as {
+      imported: number
+      duplicateCards?: number
+      duplicates?: { index: number; firstIndex: number }[]
+      duplicatesTruncated?: boolean
+    }
+    expect(data.imported).toBe(3)
+    expect(data.duplicateCards).toBe(1)
+    expect(data.duplicates).toEqual([{ index: 3, firstIndex: 1 }])
+    expect(data.duplicatesTruncated).toBe(false)
+  })
+
+  it('leaves a clean import response without a duplicates field', async () => {
+    const payload = JSON.stringify(
+      exportDeckToJSON({
+        name: 'No repeats',
+        cards: [
+          { type: 'basic', content: { basic: { front: 'q1', back: 'a' } } },
+          { type: 'basic', content: { basic: { front: 'q2', back: 'b' } } },
+        ],
+      } as never),
+    )
+    const req = new Request('http://localhost/api/import', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ kind: 'json', payload }),
+    })
+    const res = await M.importHandler.POST(req)
+    expect(res.status).toBe(201)
+    const data = (await res.json()) as Record<string, unknown>
+    expect('duplicates' in data).toBe(false)
+    expect('duplicateCards' in data).toBe(false)
+  })
+
+  it('POST /api/import dry run writes nothing and matches the real import (IRS-003)', async () => {
+    const payload = JSON.stringify(
+      exportDeckToJSON({
+        name: 'Preview me',
+        cards: [
+          { type: 'basic', content: { basic: { front: 'first card', back: 'a' } } },
+          { type: 'basic', content: { basic: { front: 'second card', back: 'b' } } },
+        ],
+      } as never),
+    )
+    const post = (body: Record<string, unknown>) =>
+      M.importHandler.POST(
+        new Request('http://localhost/api/import', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(body),
+        }),
+      )
+    const before = await M.db.db.select({ id: M.db.decks.id }).from(M.db.decks).all()
+    const preview = await post({ kind: 'json', payload, dryRun: true })
+    expect(preview.status).toBe(200)
+    const previewed = (await preview.json()) as {
+      dryRun: boolean
+      deckName: string
+      wouldImport: number
+      wouldReject: number
+      samples: { type: string; front: string }[]
+    }
+    expect(previewed.dryRun).toBe(true)
+    expect(previewed.wouldImport).toBe(2)
+    expect(previewed.wouldReject).toBe(0)
+    expect(previewed.samples.map((s) => s.front)).toEqual(['first card', 'second card'])
+    // Nothing was written: the deck count is unchanged after the dry run.
+    const after = await M.db.db.select({ id: M.db.decks.id }).from(M.db.decks).all()
+    expect(after.length).toBe(before.length)
+
+    const real = await post({ kind: 'json', payload, deckName: previewed.deckName })
+    expect(real.status).toBe(201)
+    const imported = (await real.json()) as { deckName: string; imported: number }
+    // The preview's name and counts are the ones the real import produced.
+    expect(imported.deckName).toBe(previewed.deckName)
+    expect(imported.imported).toBe(previewed.wouldImport)
+  })
+
+  it('POST /api/import dry run of a second deck with the same name previews the suffix (IRS-003)', async () => {
+    const payload = JSON.stringify(
+      exportDeckToJSON({
+        name: 'Suffix preview',
+        cards: [{ type: 'basic', content: { basic: { front: 'q', back: 'a' } } }],
+      } as never),
+    )
+    const post = (body: Record<string, unknown>) =>
+      M.importHandler.POST(
+        new Request('http://localhost/api/import', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify(body),
+        }),
+      )
+    const first = (await (await post({ kind: 'json', payload })).json()) as { deckName: string }
+    const preview = (await (await post({ kind: 'json', payload, dryRun: true })).json()) as {
+      deckName: string
+    }
+    expect(first.deckName).toBe('Suffix preview')
+    expect(preview.deckName).toBe('Suffix preview (import 2)')
+  })
+
+  it('POST /api/import dry run reports a bad base64 payload as an error (IRS-003)', async () => {
+    const res = await M.importHandler.POST(
+      new Request('http://localhost/api/import', {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ kind: 'apkg', payload: 'not base64 !!', dryRun: true }),
+      }),
+    )
+    expect(res.status).toBe(400)
+  })
+
   it('GET /api/export downloads deck in JSON format with attachment header', async () => {
     const req = new Request(`http://localhost/api/export?deckId=${createdDeckId}&format=json`)
     const res = await M.exportHandler.GET(req)

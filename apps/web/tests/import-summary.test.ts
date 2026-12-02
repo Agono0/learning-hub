@@ -83,6 +83,52 @@ describe('IRS-001 rule 8: the summary names why cards were refused', () => {
   })
 })
 
+describe('summarizeImport duplicates', () => {
+  it('names the first repeat and says how many there were', () => {
+    const summary = summarizeImport({
+      imported: 12,
+      duplicateCards: 2,
+      duplicates: [
+        { index: 5, firstIndex: 1 },
+        { index: 9, firstIndex: 1 },
+      ],
+    })
+    expect(summary.headline).toBe('Imported 12 cards')
+    expect(summary.warning).toBe('2 cards repeat an earlier card (card 5 repeats card 1).')
+  })
+
+  it('uses the singular for one repeat', () => {
+    const summary = summarizeImport({
+      imported: 3,
+      duplicateCards: 1,
+      duplicates: [{ index: 3, firstIndex: 1 }],
+    })
+    expect(summary.warning).toBe('1 card repeats an earlier card (card 3 repeats card 1).')
+  })
+
+  it('says nothing about repeats when the server reports none', () => {
+    const summary = summarizeImport({ imported: 3 })
+    expect(summary.warning).toBeNull()
+  })
+
+  it('still reports the count when the server sent no positions', () => {
+    const summary = summarizeImport({ imported: 9, duplicateCards: 3 })
+    expect(summary.warning).toBe('3 cards repeat an earlier card.')
+  })
+
+  it('keeps the repeat line beside the rejection line rather than replacing it', () => {
+    const summary = summarizeImport({
+      imported: 4,
+      rejectedCards: 1,
+      rejections: [{ index: 2, reason: 'front is required' }],
+      duplicateCards: 1,
+      duplicates: [{ index: 4, firstIndex: 1 }],
+    })
+    expect(summary.warning).toContain('1 card was not imported')
+    expect(summary.warning).toContain('1 card repeats an earlier card')
+  })
+})
+
 describe('StatusLineView', () => {
   const html = (kind: 'ok' | 'warn' | 'error' | 'info') =>
     renderToStaticMarkup(createElement(StatusLineView, { line: { kind, text: 'x' } }))
