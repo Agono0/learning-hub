@@ -2096,8 +2096,8 @@ export const ar: Record<string, string> = {
   'diagnostics.registry.detail.adr-missing-from-index': 'لا يوجد صف في docs/adr/README.md',
   'diagnostics.registry.detail.docs-index-broken-link': 'هدف الرابط {target} غير موجود',
   'diagnostics.contrib.title': 'وثائق المساهمين',
-  'diagnostics.contrib.subtitle': 'دليل المساهمة أمام قاعدة المالك، وفهرس الوثائق أمام شجرته.',
-  'diagnostics.contrib.unmeasured': 'لم تُقس وثائق المساهمين في هذا البناء، فلا شيء يعرضه اللوح.',
+  'diagnostics.contrib.subtitle': 'دليل المساهمة مقابل قاعدة المالك، وفهرس الوثائق مقابل شجرته.',
+  'diagnostics.contrib.unmeasured': 'لم تُقس وثائق المساهمين في هذا البناء، فلا شيء تعرضه اللوحة.',
   'diagnostics.contrib.counts':
     'الوثائق العليا: {docs} · أوامر محظورة تُدرَّس: {forbidden} · وثائق لا يصل إليها الفهرس: {unreachable}',
   'diagnostics.contrib.commit': 'الإيداع {commit}',
@@ -2119,7 +2119,7 @@ export const ar: Record<string, string> = {
   'diagnostics.contrib.detail.gate-not-stated':
     'البوابة المحلية غير مذكورة بالصيغة التي يقرأها هذا الفحص',
   'diagnostics.hub.contrib.title': 'وثائق المساهمين',
-  'diagnostics.hub.contrib.body': 'الدليل أمام قاعدة المالك، وكل وثيقة عليا يصل إليها الفهرس.',
+  'diagnostics.hub.contrib.body': 'الدليل مقابل قاعدة المالك، وكل وثيقة عليا يصل إليها الفهرس.',
   'diagnostics.registry.title': 'سجل المواصفة',
   'diagnostics.registry.subtitle':
     'المواصفة مقروءة كسجل: المعرّفات وأشكال المداخل والاعتماديات وسجلات القرار، مقيسة لا مفترضة.',
