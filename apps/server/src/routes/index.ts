@@ -28,6 +28,7 @@ import { tasksRoutes } from './tasks'
 import { planningRoutes } from './planning'
 import { goalsRoutes } from './goals'
 import { pairingRoutes } from './pairing'
+import { describeRoutes, platformRoutes } from './platform'
 import { type Route } from './shared'
 
 /**
@@ -38,7 +39,8 @@ import { type Route } from './shared'
  */
 export type { Route } from './shared'
 
-export const routes: Route[] = [
+/** The domain area tables, before the platform routes that describe them. */
+const areaRoutes: Route[] = [
   ...systemRoutes,
   ...reviewRoutes,
   ...interleavingRoutes,
@@ -60,6 +62,16 @@ export const routes: Route[] = [
   ...goalsRoutes,
   ...pairingRoutes,
 ]
+
+/**
+ * The served table: the areas above, plus the two platform routes that describe
+ * this process. The platform routes are handed the table so their manifest
+ * includes every route, themselves included.
+ */
+export const routes: Route[] = [...areaRoutes, ...platformRoutes]
+
+// The manifest describes the finished table, itself included.
+describeRoutes(routes)
 
 export async function prototypeExemplarRouteJson(
   method: 'GET' | 'POST',
