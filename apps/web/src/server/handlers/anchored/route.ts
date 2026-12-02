@@ -22,19 +22,30 @@ import {
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
+// Every field is bounded: the route evaluates whatever it is handed, so an unbounded string or
+// array is work a client can ask for without limit. The limits are generous for real submissions
+// (the canonical cases carry nine data values and eight sub-goals) and reject the rest with a 400.
+const MAX_RECORD_KEYS = 200
+const boundedRecord = () =>
+  z
+    .record(z.string(), z.number())
+    .refine((record) => Object.keys(record).length <= MAX_RECORD_KEYS, {
+      message: `at most ${MAX_RECORD_KEYS} keys`,
+    })
+
 const AnchoredActionSchema = z.object({
   action: z
     .enum(['evaluate_solution', 'simulate_sensitivity', 'generate_deck'])
     .default('evaluate_solution'),
-  caseId: z.string().default('case-jasper-flight'),
-  parameterId: z.string().optional().default('data-headwind'),
+  caseId: z.string().max(120).default('case-jasper-flight'),
+  parameterId: z.string().max(120).optional().default('data-headwind'),
   variedValue: z.number().optional().default(30),
   submission: LearnerSolutionSubmissionSchema.optional(),
-  extractedDataValues: z.record(z.string(), z.number()).optional(),
-  subGoalSequence: z.array(z.string()).optional(),
-  calculatedSubGoalOutputs: z.record(z.string(), z.number()).optional(),
-  finalDecisionChoice: z.string().optional(),
-  decisionJustification: z.string().optional(),
+  extractedDataValues: boundedRecord().optional(),
+  subGoalSequence: z.array(z.string().max(200)).max(40).optional(),
+  calculatedSubGoalOutputs: boundedRecord().optional(),
+  finalDecisionChoice: z.string().max(200).optional(),
+  decisionJustification: z.string().max(5000).optional(),
 })
 
 export const GET = withRoute(async (req: Request) => {

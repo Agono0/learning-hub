@@ -145,7 +145,7 @@ export function AccessibleFlashcard({
 
           {hint && !isFlipped && (
             <div className="panel-inset mt-4 p-3 text-xs text-secondary">
-              <span className="font-semibold text-tertiary mr-1">Hint:</span>
+              <span className="font-semibold text-tertiary me-1">Hint:</span>
               {hint}
             </div>
           )}

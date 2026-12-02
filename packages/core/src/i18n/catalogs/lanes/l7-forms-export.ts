@@ -364,6 +364,9 @@ export const en: Record<string, string> = {
   'l7.rules.action.front': 'Card front',
   'l7.rules.action.back': 'Card back',
   'l7.run.step.skipped': 'not run',
+  // WNX-001 (spec 14.114): the catalog's boundary, said out loud.
+  'l7.hooks.catalog.exclusion':
+    'Billing, sign-in and audit events are never sent to a webhook: a URL is not a named reader. For those, use the invoice API or the audit export.',
   // QIM-001/QIM-002 (spec 14.120): pasting a question list into the builder.
   'l7.forms.paste.title': 'Paste a list of questions',
   'l7.forms.paste.label': 'One question per line',
@@ -761,6 +764,9 @@ export const ar: Record<string, string> = {
   'l7.rules.action.front': 'وجه البطاقة',
   'l7.rules.action.back': 'ظهر البطاقة',
   'l7.run.step.skipped': 'لم يُنفَّذ',
+  // WNX-001 (spec 14.114): حدود الكتالوج، مقالة بصريح.
+  'l7.hooks.catalog.exclusion':
+    'لا تُرسل أحداث الفوترة وتسجيل الدخول والتدقيق إلى ويب هوك أبدًا: الرابط ليس قارئًا معروفًا. لهذه استخدم واجهة الفواتير أو تصدير التدقيق.',
   // QIM-001/QIM-002 (spec 14.120): لصق قائمة أسئلة في المنشئ.
   'l7.forms.paste.title': 'الصق قائمة أسئلة',
   'l7.forms.paste.label': 'سؤال واحد في كل سطر',

@@ -4,6 +4,8 @@
  * text come from the owner and are never translated here. Numbers use the
  * language's digits and size units use its words.
  */
+import { formatNumber } from '@learning-hub/core'
+
 export type FormLang = 'en' | 'ar'
 
 export interface FormStrings {
@@ -74,8 +76,9 @@ function sizeText(n: number, num: (x: number) => string, units: [string, string,
   return `${num(n)} ${units[2]}`
 }
 
-const enNum = (n: number) => new Intl.NumberFormat('en').format(n)
-const arNum = (n: number) => new Intl.NumberFormat('ar-EG').format(n)
+const enNum = (n: number) => formatNumber(n, 'en')
+/** Arabic-Indic digits and the Arabic separators, which ar-EG resolves to. */
+const arNum = (n: number) => formatNumber(n, 'ar', undefined, 'arab')
 
 const en: FormStrings = {
   lang: 'en',

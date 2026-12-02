@@ -345,10 +345,10 @@ export function TonightConsolidationPanel({
             {/* ── Assumptions ── */}
             <details className="rounded-lg border border-neutral-200 p-3 text-xs dark:border-(--hub-border)">
               <summary className="cursor-pointer font-semibold text-neutral-600 dark:text-secondary">
-                <Info className="mr-1 inline h-3.5 w-3.5" /> Model assumptions (
+                <Info className="me-1 inline h-3.5 w-3.5" /> Model assumptions (
                 {plan.assumptions.length})
               </summary>
-              <ul className="mt-2 list-disc space-y-1 pl-4 text-tertiary dark:text-faint">
+              <ul className="mt-2 list-disc space-y-1 ps-4 text-tertiary dark:text-faint">
                 {plan.assumptions.map((a, i) => (
                   <li key={i}>{a}</li>
                 ))}

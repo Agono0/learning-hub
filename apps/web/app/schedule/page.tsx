@@ -146,7 +146,7 @@ export default function SchedulePage() {
           type="button"
           onClick={() => setTrayOpen((v) => !v)}
           aria-expanded={trayOpen}
-          className="flex min-h-[44px] w-full items-center gap-2 px-3 py-2 text-left text-sm font-semibold text-strong"
+          className="flex min-h-[44px] w-full items-center gap-2 px-3 py-2 text-start text-sm font-semibold text-strong"
         >
           {trayOpen ? (
             <ChevronDown className="size-4" aria-hidden />

@@ -4,6 +4,8 @@
  */
 export const en: Record<string, string> = {
   'pagesWs.crumbs.label': 'Page path',
+  'pagesWs.apply.undo': 'Undo',
+  'pagesWs.apply.undone': 'Template removed.',
   'pagesWs.crumbs.untitled': 'Untitled',
   'pagesWs.crumbs.overflow': 'Show {count} hidden levels',
   'pagesWs.crumbs.overflowMenu': 'Hidden levels',
@@ -37,6 +39,8 @@ export const en: Record<string, string> = {
 }
 export const ar: Record<string, string> = {
   'pagesWs.crumbs.label': 'مسار الصفحة',
+  'pagesWs.apply.undo': 'تراجع',
+  'pagesWs.apply.undone': 'تمت إزالة القالب.',
   'pagesWs.crumbs.untitled': 'بلا عنوان',
   'pagesWs.crumbs.overflow': 'عرض {count} مستويات مخفية',
   'pagesWs.crumbs.overflowMenu': 'المستويات المخفية',

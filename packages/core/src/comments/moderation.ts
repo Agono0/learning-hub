@@ -14,8 +14,9 @@
  *  - reporting notifies page admins only and never the author.
  */
 
-/** The edit window, measured from the comment's creation. */
-export const COMMENT_EDIT_WINDOW_MS = 24 * 60 * 60 * 1000
+/** The edit window, measured from the comment's creation. One definition, in anchor-remap. */
+import { COMMENT_EDIT_WINDOW_MS } from './anchor-remap'
+export { COMMENT_EDIT_WINDOW_MS }
 
 /** Previous bodies kept per comment for moderators. */
 export const MAX_PREVIOUS_VERSIONS = 5
