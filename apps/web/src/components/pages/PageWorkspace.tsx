@@ -558,7 +558,7 @@ export function PageWorkspace() {
         </p>
       )}
       <div className="grid gap-6 md:grid-cols-[260px_minmax(0,1fr)]">
-        <aside className="rounded-2xl border border-neutral-200 p-3 dark:border-neutral-700">
+        <aside className="order-2 rounded-2xl border border-neutral-200 p-3 md:order-1 dark:border-neutral-700">
           <label className="mb-2 block text-sm font-medium" htmlFor="page-workspace">
             Workspace
           </label>
@@ -832,7 +832,7 @@ export function PageWorkspace() {
         </aside>
         <section
           aria-label={tr('pagesWs.editorLabel')}
-          className="min-w-0 rounded-2xl border border-neutral-200 p-5 sm:p-7 dark:border-neutral-700"
+          className="order-1 min-w-0 rounded-2xl border border-neutral-200 p-5 sm:p-7 md:order-2 dark:border-neutral-700"
         >
           <PageTabs
             tabs={tabItems}
