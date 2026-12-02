@@ -46,8 +46,24 @@ const NUMBER_THEN_WORD = new RegExp(
 
 /** Unit symbols that never take a plural form, so joining one is not a noun join. */
 export const MEASUREMENT_UNITS = new Set([
-  'B', 'KB', 'MB', 'GB', 'TB', 'PB',
-  'ms', 's', 'min', 'h', 'px', 'rem', 'em', 'pt', 'dpi', 'fps', 'Hz', 'kHz',
+  'B',
+  'KB',
+  'MB',
+  'GB',
+  'TB',
+  'PB',
+  'ms',
+  's',
+  'min',
+  'h',
+  'px',
+  'rem',
+  'em',
+  'pt',
+  'dpi',
+  'fps',
+  'Hz',
+  'kHz',
 ])
 
 /** Findings for one file's source, before the baseline is applied. */

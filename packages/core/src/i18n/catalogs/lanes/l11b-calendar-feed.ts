@@ -6,12 +6,12 @@
 export const en: Record<string, string> = {
   'l11b.settingsSearch.label': 'Find a setting',
   'l11b.settingsSearch.placeholder': 'Find a setting by name',
-  'l11b.settingsSearch.results':
-    '{count, plural, one {# setting found} other {# settings found}}',
+  'l11b.settingsSearch.results': '{count, plural, one {# setting found} other {# settings found}}',
   'l11b.settingsSearch.empty': 'No setting matches that name.',
   'l11b.sectionReset.action': 'Reset section',
   'l11b.sectionReset.title': 'Reset this section to its defaults?',
-  'l11b.sectionReset.body': '{count, plural, one {# setting will change.} other {# settings will change.}}',
+  'l11b.sectionReset.body':
+    '{count, plural, one {# setting will change.} other {# settings will change.}}',
   'l11b.sectionReset.confirm': 'Reset section',
   'l11b.sectionReset.cancel': 'Keep my settings',
   'l11b.sectionReset.done': 'Section reset to its defaults.',
@@ -60,7 +60,8 @@ export const en: Record<string, string> = {
   'settings.focus.shared.hide-title.audienceNote':
     'The title is replaced with a neutral label, so the people around you see that a session is running without seeing what it is about.',
   'settings.sounds.heading': 'Sounds',
-  'settings.sounds.intro': 'The app\'s own cues. They play only while a session is open, and every cue also shows a line on screen.',
+  'settings.sounds.intro':
+    "The app's own cues. They play only while a session is open, and every cue also shows a line on screen.",
   'settings.sounds.volumeValue': '{percent}%',
   // In-app notices (SET-006 follow-up): deliberately different words from the
   // reminder controls above them, because they are a different channel.
@@ -134,7 +135,8 @@ export const ar: Record<string, string> = {
   'settings.focus.shared.hide-title.audienceNote':
     'يُستبدل العنوان بتسمية محايدة، فيرى من حولك أن جلسة جارية دون أن يعرفوا موضوعها.',
   'settings.sounds.heading': 'الأصوات',
-  'settings.sounds.intro': 'نغمات التطبيق نفسها. لا تعمل إلا أثناء فتح جلسة، وكل نغمة يظهر معها سطر على الشاشة.',
+  'settings.sounds.intro':
+    'نغمات التطبيق نفسها. لا تعمل إلا أثناء فتح جلسة، وكل نغمة يظهر معها سطر على الشاشة.',
   'settings.sounds.volumeValue': '{percent}٪',
   'settings.inAppNotices.heading': 'أثناء فتح التطبيق',
   'settings.inAppNotices.intro':

@@ -122,7 +122,9 @@ describe('settings wiring', () => {
     const controls = readdirSync(join(WEB, 'src/components/settings'))
       .filter((f) => f.endsWith('.tsx'))
       .map((f) => ({ name: f.replace('.tsx', '') }))
-    const importers = sources.filter(({ file }) => !file.includes(join(WEB, 'src/components/settings')))
+    const importers = sources.filter(
+      ({ file }) => !file.includes(join(WEB, 'src/components/settings')),
+    )
     const unmounted = controls
       .filter(
         ({ name }) =>

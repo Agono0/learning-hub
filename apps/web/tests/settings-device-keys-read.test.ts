@@ -74,7 +74,9 @@ function writtenKeys(): Map<string, string> {
 }
 
 const readersOf = (key: string) =>
-  sources.filter((s) => s.text.includes(`'${key}'`) || s.text.includes(`"${key}"`)).map((s) => relative(REPO, s.path))
+  sources
+    .filter((s) => s.text.includes(`'${key}'`) || s.text.includes(`"${key}"`))
+    .map((s) => relative(REPO, s.path))
 
 describe('settings device-local keys', () => {
   const keys = writtenKeys()

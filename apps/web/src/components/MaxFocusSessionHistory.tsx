@@ -146,9 +146,7 @@ export function MaxFocusSessionHistory() {
               <ul className="space-y-1">
                 {exits.map((e) => (
                   <li key={e.id} className="text-xs text-tertiary">
-                    <span className="text-secondary">
-                      {stamp(e.createdAt)}:
-                    </span>{' '}
+                    <span className="text-secondary">{stamp(e.createdAt)}:</span>{' '}
                     {e.reflection ?? t('maxfocus.history.noReflection')}
                   </li>
                 ))}

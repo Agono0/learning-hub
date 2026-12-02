@@ -34,7 +34,16 @@ describe('resolveLandingPath', () => {
   })
 
   it('refuses the root, settings, external and relative paths', () => {
-    for (const bad of ['/', '/settings', '/settings/appearance', 'https://evil.example', '//evil.example', 'decks/42', '', null]) {
+    for (const bad of [
+      '/',
+      '/settings',
+      '/settings/appearance',
+      'https://evil.example',
+      '//evil.example',
+      'decks/42',
+      '',
+      null,
+    ]) {
       expect(resolveLandingPath('last_visited', bad)).toBeNull()
     }
   })
@@ -49,7 +58,9 @@ describe('resolveLandingPath', () => {
 describe('LANDING_INIT_SCRIPT matches the function', () => {
   it('does nothing at the root for the default', () => {
     expect(run({})).toEqual([])
-    expect(run({ 'appearance.landing-page': j('today'), [LAST_PATH_KEY]: j('/decks/42') })).toEqual([])
+    expect(run({ 'appearance.landing-page': j('today'), [LAST_PATH_KEY]: j('/decks/42') })).toEqual(
+      [],
+    )
   })
 
   it('redirects to the planner', () => {
@@ -62,7 +73,13 @@ describe('LANDING_INIT_SCRIPT matches the function', () => {
   })
 
   it('falls back to Today when the remembered path is refused', () => {
-    for (const bad of ['/', '/settings', '/settings/appearance', 'https://evil.example', '//evil.example']) {
+    for (const bad of [
+      '/',
+      '/settings',
+      '/settings/appearance',
+      'https://evil.example',
+      '//evil.example',
+    ]) {
       const stored = { 'appearance.landing-page': j('last_visited'), [LAST_PATH_KEY]: j(bad) }
       expect(run(stored)).toEqual([])
     }

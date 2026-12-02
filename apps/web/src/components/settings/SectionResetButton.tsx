@@ -63,7 +63,11 @@ export function SectionResetView({
   if (plan.count === 0) return null
   return (
     <>
-      <Button variant="ghost" icon={<RotateCcw aria-hidden className="h-3.5 w-3.5" />} onClick={onOpen}>
+      <Button
+        variant="ghost"
+        icon={<RotateCcw aria-hidden className="h-3.5 w-3.5" />}
+        onClick={onOpen}
+      >
         {t('l11b.sectionReset.action')}
       </Button>
       <Modal

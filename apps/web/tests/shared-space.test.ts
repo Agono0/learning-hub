@@ -35,7 +35,9 @@ describe('the shared space block', () => {
     expect(titleKey).toBeTruthy()
     for (const tr of [t, tAr]) {
       expect(tr(enabledKey)).not.toBe(tr(titleKey))
-      const out = html(React.createElement(SharedSpaceView, { values: {}, t: tr, onChange: () => {} }))
+      const out = html(
+        React.createElement(SharedSpaceView, { values: {}, t: tr, onChange: () => {} }),
+      )
       expect(out).toContain(tr(enabledKey))
       expect(out).toContain(tr(titleKey))
     }

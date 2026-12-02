@@ -163,7 +163,12 @@ export function SettingsSearchBar({
               <p className="px-2 pb-1 text-xs text-tertiary" role="status">
                 {t('l11b.settingsSearch.results', { count: matches.length })}
               </p>
-              <ul ref={listRef} id="settings-search-list" role="listbox" className="max-h-72 overflow-y-auto">
+              <ul
+                ref={listRef}
+                id="settings-search-list"
+                role="listbox"
+                className="max-h-72 overflow-y-auto"
+              >
                 {matches.map((match, i) => (
                   <li key={match.id}>
                     <button
