@@ -238,7 +238,10 @@ export * from './mixer-presets'
 export * as analogyProgressRepo from './analogy-progress'
 export * as examPacksRepo from './exam-packs'
 export * from './exam-attempts'
+export * from './pass-marks'
 export * from './certificate-lifecycle'
+export * from './my-certificates'
+export * from './recertification'
 
 // ==== lane 11b / spec 10.35: pausing a deck until a date (append-only region) ====================
 export * from './deck-pause'
@@ -250,6 +253,7 @@ export * from './vacations'
 export * from './completion-audits'
 export * as platformIntakeRepo from './platform-intake'
 export * from './link-analytics'
+export * from './learner-export'
 
 // ==== lane 11b / spec 10.54: subscribable calendar feed addresses (append-only region) ==========
 export * from './calendar-feed-tokens'

@@ -19,6 +19,8 @@ import {
   type LhcfCourse,
 } from '@learning-hub/core/curriculum'
 import { expiryFrom, teachingLine, type TeachingLine } from '@learning-hub/core/courses'
+import { expiryFrom } from '@learning-hub/core/courses'
+import { effectivePassMark } from './pass-marks'
 import type { Exercise } from '@learning-hub/core/practice'
 import { getDb, type LearningHubDB } from '../index'
 import {
@@ -303,7 +305,7 @@ export function getCourseOverview(
     progress: courseProgress(ls),
     hasFinalExam: Boolean(spec?.finalExam),
     bestExamScore: best,
-    examPassScore: spec?.finalExam?.passScore ?? 0.8,
+    examPassScore: effectivePassMark(courseId, spec?.finalExam?.passScore ?? null, db) ?? 0.8,
     stagesTotal,
     stagesCompleted,
   })
@@ -340,7 +342,8 @@ export function getCourseOverview(
     exam: spec?.finalExam
       ? {
           questions: spec.finalExam.exercises.length,
-          passScore: spec.finalExam.passScore,
+          passScore:
+            effectivePassMark(courseId, spec.finalExam.passScore, db) ?? spec.finalExam.passScore,
           minutes: spec.finalExam.minutes ?? null,
           bestScore: best,
           attempts,
@@ -406,8 +409,12 @@ export function getLessonView(lessonId: number, database?: LearningHubDB): Lesso
 
 // ─── progress events ────────────────────────────────────────────────────────
 
-/** Mark a lesson as started (idempotent) and optionally add study time. */
-export function startLesson(lessonId: number, timeSpentSec = 0, database?: LearningHubDB): void {
+/**
+ * Mark a lesson as started (idempotent). No study time is recorded: a lesson view is a completion
+ * event, not a recording of the session (LMS-206 rule 1). `lesson_progress.time_spent_sec` stays in
+ * the schema so no stored row is lost, and nothing writes it any more.
+ */
+export function startLesson(lessonId: number, database?: LearningHubDB): void {
   withTransaction((tx) => {
     const stamp = now()
     const existing = tx
@@ -417,21 +424,11 @@ export function startLesson(lessonId: number, timeSpentSec = 0, database?: Learn
       .get()
     if (existing) {
       tx.update(lessonProgress)
-        .set({
-          timeSpentSec: existing.timeSpentSec + Math.max(0, Math.round(timeSpentSec)),
-          updatedAt: stamp,
-        })
+        .set({ updatedAt: stamp })
         .where(eq(lessonProgress.id, existing.id))
         .run()
     } else {
-      tx.insert(lessonProgress)
-        .values({
-          lessonId,
-          startedAt: stamp,
-          updatedAt: stamp,
-          timeSpentSec: Math.max(0, Math.round(timeSpentSec)),
-        })
-        .run()
+      tx.insert(lessonProgress).values({ lessonId, startedAt: stamp, updatedAt: stamp }).run()
     }
   }, database)
 }
@@ -442,7 +439,7 @@ export function startLesson(lessonId: number, timeSpentSec = 0, database?: Learn
  */
 export function completeLesson(
   lessonId: number,
-  opts: { reflections?: string[]; timeSpentSec?: number } = {},
+  opts: { reflections?: string[] } = {},
   database?: LearningHubDB,
 ): boolean {
   return withTransaction((tx) => {
@@ -459,7 +456,6 @@ export function completeLesson(
       status: 'completed' as const,
       completedAt: existing?.completedAt ?? stamp,
       reflections: opts.reflections ?? existing?.reflections ?? null,
-      timeSpentSec: (existing?.timeSpentSec ?? 0) + Math.max(0, Math.round(opts.timeSpentSec ?? 0)),
       updatedAt: stamp,
     }
     if (existing)
