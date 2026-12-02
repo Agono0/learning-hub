@@ -17,7 +17,10 @@ import { foldName } from './unlinked-scan'
 import type { MentionFinding, MentionIgnore } from './unlinked-scan'
 
 export type LinkSkipReason =
-  'no-rights' | 'moved' | 'already-linked' | 'overlap' | 'not-a-candidate'
+  'no-rights' | 'moved' | 'already-linked' | 'overlap' | 'not-a-candidate' | 'link-cap'
+
+/** Why a match is left out because someone ignored it (rules 4 and 5). */
+export type IgnoreReason = 'ignored-match' | 'ignored-target'
 
 /** One mention and the target the person chose for it. */
 export interface MentionLinkRequest {
