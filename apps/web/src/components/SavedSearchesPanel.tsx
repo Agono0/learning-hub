@@ -9,7 +9,7 @@
  * `capture/saved-search`.
  */
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
-import { Bookmark, History, Trash2, X } from 'lucide-react'
+import { Bookmark, History, Play, Trash2, X } from 'lucide-react'
 import { createTranslator } from '@learning-hub/core'
 import {
   MAX_SAVED_NAME,
@@ -27,6 +27,7 @@ import type { TagChip as TagChipModel } from '@learning-hub/core/search/tag-chip
 import { TagChip } from '@/components/TagChip'
 import { Button } from '@/ui'
 import { cx } from '@/ui/cx'
+import { StartSearchSessionSheet } from '@/components/StartSearchSessionSheet'
 
 const HISTORY_KEY = 'lh.capture.searchHistory.v1'
 const HISTORY_OFF_KEY = 'lh.capture.searchHistoryOff.v1'
@@ -56,6 +57,8 @@ export function SavedSearchesPanel({
   const [historyOff, setHistoryOff] = useState(false)
   const [ready, setReady] = useState(false)
   const [naming, setNaming] = useState(false)
+  /** The saved search whose start-session sheet is open, if any (spec 10.57, RQS-001). */
+  const [sessionFor, setSessionFor] = useState<{ name: string; query: string } | null>(null)
   const [name, setName] = useState('')
   const [error, setError] = useState<SavedSearchError | 'storage' | null>(null)
 
@@ -189,6 +192,16 @@ export function SavedSearchesPanel({
                   ))}
               </span>
             ) : null}
+            {/* Start a session from this saved search (RQS-001). The sheet decides the mode. */}
+            <button
+              type="button"
+              aria-label={t('l6.searchSession.startFor', { name: s.name })}
+              title={t('l6.searchSession.startFor', { name: s.name })}
+              onClick={() => setSessionFor({ name: s.name, query: s.query })}
+              className="rounded-full p-1 text-tertiary hover:text-rose-500"
+            >
+              <Play className="h-3 w-3" aria-hidden />
+            </button>
             <button
               type="button"
               aria-label={t('l6.savedSearch.remove', { name: s.name })}
@@ -283,6 +296,16 @@ export function SavedSearchesPanel({
           {historyOff ? t('l6.savedSearch.turnOn') : t('l6.savedSearch.turnOff')}
         </button>
       </div>
+
+      <StartSearchSessionSheet
+        open={sessionFor !== null}
+        onClose={() => setSessionFor(null)}
+        search={sessionFor}
+        onWiden={(wider) => {
+          setSessionFor(null)
+          onApply(wider)
+        }}
+      />
     </div>
   )
 }
