@@ -4,7 +4,6 @@
   "calendar.weekend": "Written by the calendar section; nothing highlights weekend days. Removed when the grid reads it.",
   "calendar.weekend-auto": "Written by the calendar section; no scheduler skips weekends. Removed when a scheduler reads it.",
   "calendar.hijri": "Written by the calendar section; date rendering takes the variant from the legacy language setting. Removed when the caller of hijriVariantFromLegacy reads this key.",
-  "calendar.date-format": "Written by the calendar section; dates still format with the default pattern. Removed when a formatter reads it.",
   "calendar.time-format": "Written by the calendar section; times still format with the default pattern. Removed when a formatter reads it.",
   "practice.method": "Written by the practice section; no practice engine reads the method. Removed when one does, or the control goes.",
   "practice.city": "Written by the practice section; prayer times are not computed from it. Removed when they are.",
