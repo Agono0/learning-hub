@@ -11,7 +11,7 @@ import type { Migration } from './runner'
  * schema, not another branch landing first.
  */
 export const searchIndexScopeMigration: Migration = {
-  id: 509,
+  id: 510,
   name: 'search-index-scope',
   up(ctx) {
     if (!ctx.hasTable('page_search_index')) return
