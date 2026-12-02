@@ -24,7 +24,7 @@ const webDir = resolve(repoRoot, 'apps/web')
 const entry = `
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { createTranslator } from '@learning-hub/core'
+import { createTranslator, formatDate, formatNumber, formatTime } from '@learning-hub/core'
 import { buildCatchup, reminderKey } from '@learning-hub/core/reminders/catchup'
 import { MissedRemindersList } from '@/components/reminders/MissedRemindersCard'
 
@@ -42,8 +42,18 @@ export function html(locale) {
     NOW,
   )
   const { t, dir } = createTranslator(locale)
+  // Digits pinned to Latin, as the app's default UI chrome does (spec 13.11).
   const markup = renderToStaticMarkup(
-    React.createElement(MissedRemindersList, { plan, t, rtl: dir === 'rtl', onDismiss: () => {} }),
+    React.createElement(MissedRemindersList, {
+      plan,
+      t,
+      countText: formatNumber(plan.total, locale, undefined, 'latn'),
+      formatDue: (iso) =>
+        formatDate(new Date(iso), locale, { day: 'numeric', month: 'short', year: undefined }, 'latn') +
+        ', ' +
+        formatTime(new Date(iso), locale, undefined, 'latn'),
+      onDismiss: () => {},
+    }),
   )
   return { markup, dir }
 }

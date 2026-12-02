@@ -17,6 +17,7 @@ import { createTranslator } from '@learning-hub/core'
 import type { CatchupItem, CatchupPlan } from '@learning-hub/core/reminders/catchup'
 import { Badge, Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
+import { useAppFormatters } from '@/lib/format'
 import { useStoredSetting } from '@/lib/settings-store'
 
 interface CatchupPayload {
@@ -26,26 +27,14 @@ interface CatchupPayload {
 
 const KEY = ['reminders', 'catchup']
 
-/** Latin digits in both languages, as the rest of the UI chrome does (spec 13.11). */
-function dueLabel(iso: string, rtl: boolean): string {
-  const locale = rtl ? 'ar-EG-u-nu-latn' : 'en-GB'
-  try {
-    return new Intl.DateTimeFormat(locale, {
-      day: 'numeric',
-      month: 'short',
-      hour: '2-digit',
-      minute: '2-digit',
-    }).format(new Date(iso))
-  } catch {
-    return iso.slice(0, 16).replace('T', ' ')
-  }
-}
-
 export interface MissedRemindersListProps {
   plan: CatchupPlan
   /** The translator for the active locale. */
   t: (key: string, params?: Record<string, string | number>) => string
-  rtl: boolean
+  /** The count already formatted for the active numerals setting. */
+  countText: string
+  /** A due moment as a short local label, already formatted. */
+  formatDue: (iso: string) => string
   onDismiss: (ids: string[]) => void
   pending?: boolean
   failed?: boolean
@@ -59,13 +48,14 @@ export interface MissedRemindersListProps {
 export function MissedRemindersList({
   plan,
   t,
-  rtl,
+  countText,
+  formatDue,
   onDismiss,
   pending = false,
   failed = false,
 }: MissedRemindersListProps) {
   if (plan.empty) return null
-  const due = (item: CatchupItem) => t('l13b.catchup.due', { when: dueLabel(item.dueIso, rtl) })
+  const due = (item: CatchupItem) => t('l13b.catchup.due', { when: formatDue(item.dueIso) })
   return (
     <Panel className="min-w-0">
       <div className="flex min-w-0 flex-wrap items-center gap-2">
@@ -73,7 +63,7 @@ export function MissedRemindersList({
         <h2 className="min-w-0 break-words text-base font-semibold text-strong">
           {t('l13b.catchup.title')}
         </h2>
-        <Badge>{t('l13b.catchup.count', { count: plan.total })}</Badge>
+        <Badge>{t('l13b.catchup.count', { count: plan.total, countText })}</Badge>
       </div>
       <p className="break-words text-sm text-tertiary">{t('l13b.catchup.hint')}</p>
 
@@ -133,8 +123,8 @@ export function MissedRemindersList({
 
 export function MissedRemindersCard() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t, dir } = createTranslator(locale)
-  const rtl = dir === 'rtl'
+  const { t } = createTranslator(locale)
+  const f = useAppFormatters()
   const qc = useQueryClient()
 
   const { data } = useQuery({
@@ -158,7 +148,10 @@ export function MissedRemindersCard() {
     <MissedRemindersList
       plan={plan}
       t={t}
-      rtl={rtl}
+      countText={f.number(plan.total)}
+      formatDue={(iso) =>
+        `${f.date(new Date(iso), { day: 'numeric', month: 'short', year: undefined })}, ${f.time(new Date(iso))}`
+      }
       pending={dismiss.isPending}
       failed={dismiss.isError}
       onDismiss={(ids) => dismiss.mutate(ids)}

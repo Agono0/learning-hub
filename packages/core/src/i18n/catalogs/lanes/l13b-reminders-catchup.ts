@@ -6,7 +6,7 @@
 export const en: Record<string, string> = {
   'l13b.catchup.title': 'While you were away',
   'l13b.catchup.count':
-    '{count, plural, =0 {No reminders came due} one {# reminder came due} other {# reminders came due}}',
+    '{count, plural, =0 {No reminders came due} one {{countText} reminder came due} other {{countText} reminders came due}}',
   'l13b.catchup.hint':
     'These came due while the app was closed. Nothing was re-sent to your device: this list is the only place they show.',
   'l13b.catchup.gotIt': 'Got it',
@@ -20,7 +20,7 @@ export const en: Record<string, string> = {
 export const ar: Record<string, string> = {
   'l13b.catchup.title': 'بينما كنت بعيدًا',
   'l13b.catchup.count':
-    '{count, plural, =0 {لم يفت أي تذكير} one {تذكير واحد فائت} two {تذكيران فائتان} few {# تذكيرات فائتة} many {# تذكيرًا فائتًا} other {# تذكير فائت}}',
+    '{count, plural, =0 {لم يفت أي تذكير} one {تذكير واحد فائت} two {تذكيران فائتان} few {{countText} تذكيرات فائتة} many {{countText} تذكيرًا فائتًا} other {{countText} تذكير فائت}}',
   'l13b.catchup.hint':
     'حان موعد هذه التذكيرات أثناء إغلاق التطبيق. لم يُعَد إرسال أي شيء إلى جهازك: هذه القائمة هي المكان الوحيد الذي تظهر فيه.',
   'l13b.catchup.gotIt': 'حسنًا',

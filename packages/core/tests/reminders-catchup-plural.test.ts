@@ -1,0 +1,95 @@
+/**
+ * The reminder catch-up badge in every Arabic plural category (RMD-005, FMT-002).
+ *
+ * Arabic has six categories, so a count that lands in the wrong one reads as broken Arabic, and a
+ * count passed as a preformatted string is worse: Number('٤') is NaN, the category silently falls
+ * to `other`, and the placeholder itself can reach the screen. The card therefore passes the raw
+ * number for the category and a separately formatted string for the digits, and these tests pin
+ * both halves.
+ */
+import { describe, expect, it } from 'vitest'
+import { createTranslator, formatNumber } from '../src'
+
+const ar = createTranslator('ar')
+const en = createTranslator('en')
+
+const arBadge = (count: number) =>
+  ar.t('l13b.catchup.count', { count, countText: formatNumber(count, 'ar', undefined, 'latn') })
+
+const enBadge = (count: number) =>
+  en.t('l13b.catchup.count', { count, countText: formatNumber(count, 'en', undefined, 'latn') })
+
+/** No ICU syntax survives: no braces, no bare #, no key name on screen. */
+const clean = (text: string) => {
+  expect(text).not.toMatch(/[{}]/)
+  expect(text).not.toContain('#')
+  expect(text).not.toContain('l13b.')
+  expect(text.trim()).not.toBe('')
+}
+
+describe('catch-up badge, Arabic', () => {
+  it('zero', () => {
+    expect(arBadge(0)).toBe('لم يفت أي تذكير')
+    clean(arBadge(0))
+  })
+
+  it('one', () => {
+    expect(arBadge(1)).toBe('تذكير واحد فائت')
+    clean(arBadge(1))
+  })
+
+  it('two', () => {
+    expect(arBadge(2)).toBe('تذكيران فائتان')
+    clean(arBadge(2))
+  })
+
+  it('few', () => {
+    expect(arBadge(4)).toBe('4 تذكيرات فائتة')
+    expect(arBadge(10)).toBe('10 تذكيرات فائتة')
+    clean(arBadge(4))
+  })
+
+  it('many', () => {
+    expect(arBadge(11)).toBe('11 تذكيرًا فائتًا')
+    expect(arBadge(99)).toBe('99 تذكيرًا فائتًا')
+    clean(arBadge(11))
+  })
+
+  it('other', () => {
+    expect(arBadge(100)).toBe('100 تذكير فائت')
+    clean(arBadge(100))
+  })
+
+  it('keeps the counted noun first and the digits Latin', () => {
+    expect(arBadge(4)).toMatch(/^\d+ تذكيرات فائتة$/)
+  })
+
+  it('takes the digits from the formatted string, not from #', () => {
+    // A caller that wants Arabic-Indic digits can supply them without touching the category.
+    expect(ar.t('l13b.catchup.count', { count: 4, countText: '٤' })).toBe('٤ تذكيرات فائتة')
+  })
+
+  it('a preformatted count alone is the trap this avoids', () => {
+    // Passing the string as the count gives NaN, so the category falls to `other` and the
+    // placeholder reaches the screen. The card never does this; the test records why.
+    expect(ar.t('l13b.catchup.count', { count: '٤' as unknown as number })).toContain('{count}')
+  })
+})
+
+describe('catch-up badge, English', () => {
+  it('zero', () => {
+    expect(enBadge(0)).toBe('No reminders came due')
+    clean(enBadge(0))
+  })
+
+  it('one', () => {
+    expect(enBadge(1)).toBe('1 reminder came due')
+    clean(enBadge(1))
+  })
+
+  it('other', () => {
+    expect(enBadge(4)).toBe('4 reminders came due')
+    expect(enBadge(100)).toBe('100 reminders came due')
+    clean(enBadge(100))
+  })
+})
