@@ -29,7 +29,8 @@ export const POST = withRoute(async (req: Request) => {
  * whether the switch is on. Read only; the writes above are the only ones.
  */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
   const { workspaceId } = readQuery(req, querySchema)
+  // settings.domains, not just a session: a domain list names the tenant's join surface.
+  requirePrincipal(req, { capability: 'settings.domains', workspaceId })
   return Response.json({ domains: listWorkspaceDomains(workspaceId) })
 })

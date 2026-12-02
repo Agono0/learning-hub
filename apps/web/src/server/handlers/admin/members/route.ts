@@ -17,8 +17,9 @@ const querySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
   const { workspaceId, cursor, limit } = readQuery(req, querySchema)
+  // members.read, not just a session: the list names every member's role and address.
+  const principal = requirePrincipal(req, { capability: 'members.read', workspaceId })
   const members = listMembers(workspaceId).sort(compareMembers)
   const page = paginateMembers(members, { cursor, limit })
   // Who the caller is in THIS workspace. The admin panels act as the signed-in person, so they
