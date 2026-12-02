@@ -132,6 +132,21 @@ export const L3_SETTING_DEFS: readonly SettingDef[] = [
     keywords: { en: ['text size', 'zoom', 'bigger'], ar: ['حجم الخط', 'تكبير'] },
   },
   {
+    id: 'appearance.accent',
+    section: 'appearance',
+    labelKey: 'settings.appearance.accent.label',
+    descriptionKey: 'settings.appearance.accent.description',
+    type: 'string',
+    default: 'indigo',
+    // Account scope: the spec says the choice follows the person (THM-003 rule 4).
+    scope: 'account',
+    apply: 'live',
+    keywords: {
+      en: ['accent', 'colour', 'color', 'highlight'],
+      ar: ['اللون', 'لون التمييز', 'التمييز'],
+    },
+  },
+  {
     id: 'appearance.contrast-level',
     section: 'appearance',
     labelKey: 'settings.appearance.contrastLevel.label',

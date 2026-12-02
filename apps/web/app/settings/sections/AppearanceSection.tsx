@@ -20,6 +20,7 @@ import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { ArabicFontPicker } from '@/components/settings/ArabicFontPicker'
 import { DarkScheduleRows } from '@/components/settings/DarkScheduleRows'
 import { ContrastLevelRow } from '@/components/settings/ContrastLevelRow'
+import { AccentPicker } from '@/components/settings/AccentPicker'
 
 /** Enum rows in display order. */
 const ROWS = [
@@ -72,6 +73,7 @@ export function AppearanceSection() {
       ))}
       {/* The level every theme has to meet (ACC-022), with the marks under the
           palette picker reading the same setting. */}
+      <AccentPicker />
       <ContrastLevelRow />
       {/* Dark mode on a schedule (THM-002): two wall-clock times and the next change. */}
       <DarkScheduleRows />

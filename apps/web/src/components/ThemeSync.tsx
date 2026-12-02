@@ -1,11 +1,13 @@
 'use client'
 
+import { ACCENT_PROPERTY, accentPropertyValue } from '@learning-hub/core'
 import { useEffect, useSyncExternalStore } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { apiGet } from '@/lib/transport'
 import { setHapticsEnabled } from '@/platform/haptics'
 import { queryKeys } from '@/lib/query-keys'
 import { DEFAULT_PALETTE, normalizePalette, type PaletteId } from '@/lib/palettes'
+import { SETTINGS_CHANGED_EVENT, readStoredSetting } from '@/lib/settings-store'
 import {
   THEME_SCHEDULE_CHANGE_EVENT,
   msUntilNextSwitch,
@@ -118,6 +120,25 @@ export function ThemeSync() {
   // Hydration-safe: window reads live inside the effects below (this component
   // renders null, but keeping window access out of render prevents the whole
   // class of hydration mismatches).
+
+  // Apply the chosen accent (THM-003): one custom property, interactive
+  // highlights only. A value that no longer passes writes nothing, so the
+  // palette's own accent stays in place rather than a faint one.
+  useEffect(() => {
+    const apply = () => {
+      const value = accentPropertyValue(readStoredSetting('appearance.accent'))
+      const root = document.documentElement
+      if (value) root.style.setProperty(ACCENT_PROPERTY, value)
+      else root.style.removeProperty(ACCENT_PROPERTY)
+    }
+    apply()
+    window.addEventListener(SETTINGS_CHANGED_EVENT, apply)
+    window.addEventListener('storage', apply)
+    return () => {
+      window.removeEventListener(SETTINGS_CHANGED_EVENT, apply)
+      window.removeEventListener('storage', apply)
+    }
+  }, [])
 
   // Re-apply the palette on mount (covers SPA navigations after storage edits).
   useEffect(() => {
