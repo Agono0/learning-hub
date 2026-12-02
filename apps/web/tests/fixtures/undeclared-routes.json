@@ -278,6 +278,7 @@
     "api/focus/blocklist/[id]",
     "api/focus/blocklist/check",
     "api/focus/bridge",
+    "api/focus/goal",
     "api/focus/max",
     "api/focus/max/exit",
     "api/focus/max/extend",
