@@ -12,6 +12,7 @@ import { ownerHeaders, ownerInit } from './helpers/principal'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { OwnerRequest as Request } from './helpers/principal'
 
 const tempDbFile = join(mkdtempSync(join(tmpdir(), 'lh-arena-window-test-')), 'arena.db')
 process.env.LEARNING_HUB_DB = tempDbFile
