@@ -29,7 +29,7 @@ A vault holds a document, not only text. These entries say how a file is protect
   - [ ] The size visibility limit is stated.
 - **Test plan:** a storage scan test, a chunk test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` encrypts the payload and has no file path.
+- **Baseline:** `[~]` a vault file route and store exist: `GET`, `DELETE` and `PATCH` at `apps/web/src/server/handlers/vault/files/[id]/route.ts:15`, 45, 56, over `ImageStore` (`apps/web/src/server/storage.ts:39`) with `DbImageStore` (67), `NodeFsImageStore` (94), `getImageStore` (131) and `setImageStore` (136). Nothing in that route reaches the crypto module, so a stored file is not encrypted like the payload.
 - **Arabic and RTL:** The file list is Arabic.
 
 ### ENC-951 A file that is too large
@@ -59,7 +59,7 @@ A vault holds a document, not only text. These entries say how a file is protect
   - [ ] The other channel limit is stated.
 - **Test plan:** a size test, a workspace limit test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no size limit for a vault file. The nearest bounds are for HTML (`MAX_ARTICLE_HTML_CHARS`, `packages/core/src/html-scan.ts:23`), not for a stored file.
 - **Arabic and RTL:** The refusal is Arabic.
 
 ### ENC-952 A file whose type the product cannot show
@@ -89,7 +89,7 @@ A vault holds a document, not only text. These entries say how a file is protect
   - [ ] The disk limit is stated.
 - **Test plan:** a type test, a preview test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no type the product cannot show. The nearest piece is `StoredImage` (`apps/web/src/server/storage.ts:33`), which types an image and nothing else.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-953 A file with metadata inside it
@@ -119,7 +119,7 @@ A vault holds a document, not only text. These entries say how a file is protect
   - [ ] The metadata limit is stated.
 - **Test plan:** a byte test, a copy review, a render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: metadata inside a file is not read or stripped. `NodeFsImageStore` (`apps/web/src/server/storage.ts:94`) writes the bytes it is given.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-954 A file that a person replaces
@@ -149,7 +149,7 @@ A vault holds a document, not only text. These entries say how a file is protect
   - [ ] The old bytes limit is stated.
 - **Test plan:** a version test, a removal test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` replacement exists: `PATCH` (`apps/web/src/server/handlers/vault/files/[id]/route.ts:56`) replaces a stored file. Nothing records what the previous bytes were.
 - **Arabic and RTL:** The list is Arabic.
 
 ### ENC-955 What a download leaves behind
@@ -179,7 +179,7 @@ A vault holds a document, not only text. These entries say how a file is protect
   - [ ] The out of reach limit is stated.
 - **Test plan:** a download test, an event test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no statement of what a download leaves on a device. The nearest piece is `GET` (`apps/web/src/server/handlers/vault/files/[id]/route.ts:15`), which serves the bytes.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-956 A file that a person shares outside the workspace
@@ -209,7 +209,7 @@ A vault holds a document, not only text. These entries say how a file is protect
   - [ ] The by hand limit is stated.
 - **Test plan:** an absent control test, a link test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: a vault file cannot be shared outside the workspace. The nearest piece is the share link (`buildShareLink`, `packages/core/src/share-channels/links.ts:67`), which carries decks and courses.
 - **Arabic and RTL:** The controls are Arabic.
 
 ### ENC-957 A file that fails its integrity check
@@ -239,7 +239,7 @@ A vault holds a document, not only text. These entries say how a file is protect
   - [ ] The repair limit is stated.
 - **Test plan:** a corruption test, a retry test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no integrity check over a stored file. The nearest piece is `computeEnvelopeChecksum` (`packages/core/src/share/index.ts:46`), which checks a share envelope.
 - **Arabic and RTL:** The report is Arabic.
 
 ### ENC-958 A file in an item that is deleted
@@ -269,7 +269,7 @@ A vault holds a document, not only text. These entries say how a file is protect
   - [ ] The backup limit is stated.
 - **Test plan:** a delete test, a restore test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` deletion exists: `DELETE` (`apps/web/src/server/handlers/vault/files/[id]/route.ts:45`) removes a stored file. Nothing ties it to the item that referenced it.
 - **Arabic and RTL:** The confirmation is Arabic.
 
 ### ENC-959 What a file in the vault cannot promise
@@ -299,5 +299,5 @@ A vault holds a document, not only text. These entries say how a file is protect
   - [ ] Security wins with a recorded decision.
 - **Test plan:** a copy review of the limits text, a help render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no limits statement for a stored file. The nearest pieces are `ImageStore` (`apps/web/src/server/storage.ts:39`) and `getImageStore` (131).
 - **Arabic and RTL:** Each limit is its own Arabic sentence so the list survives translation in order.
