@@ -1,14 +1,16 @@
-'use client'
+/**
+ * /reading/book/:id — an imported EPUB opened as a book (18/25 EPB-002). The reader is a client
+ * component; this thin server file exists because the native static export needs
+ * `generateStaticParams` for every dynamic segment. One placeholder param is exported so the export
+ * builds; on the web target `dynamicParams` stays on, so every real book id still renders.
+ */
+import React from 'react'
+import { ReaderBookRoute } from './ReaderBookRoute'
 
-/** The book reader route (18/25 EPB-002): /reading/book/[id] opens an imported EPUB as a book. */
-import { useParams } from 'next/navigation'
-import { ReaderBook } from '@/components/reading/ReaderBook'
+export function generateStaticParams() {
+  return [{ id: '1' }]
+}
 
 export default function ReaderBookPage() {
-  const params = useParams<{ id: string }>()
-  const sourceId = Number(params?.id)
-  if (!Number.isInteger(sourceId) || sourceId <= 0) {
-    return <p role="alert">This book address is not valid.</p>
-  }
-  return <ReaderBook sourceId={sourceId} />
+  return <ReaderBookRoute />
 }
