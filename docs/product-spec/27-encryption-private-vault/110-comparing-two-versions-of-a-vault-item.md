@@ -29,7 +29,7 @@ A comparison needs both versions in plain form at once. These entries say how it
   - [ ] The watcher limit is stated.
 - **Test plan:** a disk test, a memory test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` has DEFAULT_PBKDF2_ITERATIONS at 210,000 and AES-256-GCM, and nothing else here exists.
+- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` defines `DEFAULT_PBKDF2_ITERATIONS = 210_000` (line 19) and AES-256-GCM (lines 13, 27, 40), and nothing else here exists: `packages/core/src/vault/compare.ts` is absent and `packages/core/src/vault/` has no versions module. Version retention that does exist is for other content: `MAX_VERSIONS = 200` at `packages/core/src/history/retention.ts:4`.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1077 Showing what changed in a secret field
@@ -57,7 +57,7 @@ A comparison needs both versions in plain form at once. These entries say how it
   - [ ] The memory limit is stated.
 - **Test plan:** a reveal test, a timer test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no comparison path, and no secret field to compare.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1078 Restoring an older version
@@ -85,7 +85,7 @@ A comparison needs both versions in plain form at once. These entries say how it
   - [ ] The change limit is stated.
 - **Test plan:** a version test, a field test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no restore-a-version for vault content. Page versions have their own restore (`recordPageRestore`, `packages/db/src/repos/page-history.ts:757`).
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1079 How many versions are kept
@@ -113,7 +113,7 @@ A comparison needs both versions in plain form at once. These entries say how it
   - [ ] The old secret limit is stated.
 - **Test plan:** a prune test, a pin test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` a version cap exists for other content: `MAX_VERSIONS = 200` at `packages/core/src/history/retention.ts:4` and `MAX_VERSIONS_PER_MANIFEST = 200` at `packages/core/src/share-channels/bounded-body.ts:22`. No vault item has versions, so a 50-or-180-days rule has nothing to apply to.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1080 Comparing across devices
@@ -141,7 +141,7 @@ A comparison needs both versions in plain form at once. These entries say how it
   - [ ] The difference limit is stated.
 - **Test plan:** a placeholder test, a sync test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no cross-device version comparison.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1081 Who authored a version
@@ -169,7 +169,7 @@ A comparison needs both versions in plain form at once. These entries say how it
   - [ ] The key limit is stated.
 - **Test plan:** a signature test, a flag test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no signed version authorship.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1082 Exporting a comparison
@@ -227,5 +227,5 @@ A comparison needs both versions in plain form at once. These entries say how it
   - [ ] Arabic is reviewed.
 - **Test plan:** a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no limits text for this area.
 - **Arabic and RTL:** The limits text is Arabic.
