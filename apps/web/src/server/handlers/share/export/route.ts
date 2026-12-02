@@ -6,6 +6,7 @@ import { z } from 'zod'
 import { createShareEnvelope, encodeShareString } from '@learning-hub/core/share'
 import { cards, db, decks, exportCurriculum } from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const exportSchema = z.object({
   type: z.enum(['deck', 'course']),
@@ -14,6 +15,7 @@ const exportSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, exportSchema)
 
   if (body.type === 'deck') {

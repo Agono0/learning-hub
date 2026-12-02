@@ -15,7 +15,7 @@ import {
 } from 'lucide-react'
 import { isFreshStartMoment } from '@learning-hub/core/src/motivation'
 import { apiGet, apiSend } from '@/lib/transport'
-import { Callout, PageHeader } from '@/ui'
+import { Callout, LoadFailure, PageHeader } from '@/ui'
 import { ClayIn } from '@/lib/motion'
 import { queryKeys } from '@/lib/query-keys'
 import { SectionHeader } from '@/components/ui/section-header'
@@ -221,51 +221,61 @@ export default function MotivationPage() {
         </div>
       )}
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        {/* XP / level card */}
-        <div className="panel space-y-2">
-          <p className="label">Level</p>
-          <div className="flex items-end justify-between">
-            <p className="text-4xl font-bold tracking-tight">
-              <span ref={levelCountRef}>{status.data?.xp.level ?? 1}</span>
-            </p>
-            <p className="text-sm text-tertiary">{status.data?.xp.total ?? 0} XP total</p>
-          </div>
-          <div className="h-2 overflow-hidden rounded-full bg-neutral-200 dark:bg-(--hub-border)">
-            <div
-              className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-indigo-500"
-              style={{ width: `${Math.round((status.data?.xp.progress ?? 0) * 100)}%` }}
-            />
-          </div>
-          <p className="text-xs text-tertiary">
-            {Math.round((status.data?.xp.progress ?? 0) * 100)}% to level{' '}
-            {(status.data?.xp.level ?? 1) + 1} ({status.data?.xp.xpForNextLevel ?? 0} XP)
-          </p>
-        </div>
+      {status.isError && (
+        <LoadFailure
+          error={status.error}
+          what="your level and streak"
+          onRetry={() => void status.refetch()}
+        />
+      )}
 
-        {/* streak card */}
-        <div className="panel space-y-2">
-          <p className="label">Streak</p>
-          <div className="flex items-end gap-4">
-            <p className="text-4xl font-bold tracking-tight text-status-warning-text">
-              <span ref={streakCountRef}>{status.data?.streak.current ?? 0}</span>
+      {!status.isError && (
+        <div className="grid gap-4 sm:grid-cols-2">
+          {/* XP / level card */}
+          <div className="panel space-y-2">
+            <p className="label">Level</p>
+            <div className="flex items-end justify-between">
+              <p className="text-4xl font-bold tracking-tight">
+                <span ref={levelCountRef}>{status.data?.xp.level ?? 1}</span>
+              </p>
+              <p className="text-sm text-tertiary">{status.data?.xp.total ?? 0} XP total</p>
+            </div>
+            <div className="h-2 overflow-hidden rounded-full bg-neutral-200 dark:bg-(--hub-border)">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-indigo-500 to-indigo-500"
+                style={{ width: `${Math.round((status.data?.xp.progress ?? 0) * 100)}%` }}
+              />
+            </div>
+            <p className="text-xs text-tertiary">
+              {Math.round((status.data?.xp.progress ?? 0) * 100)}% to level{' '}
+              {(status.data?.xp.level ?? 1) + 1} ({status.data?.xp.xpForNextLevel ?? 0} XP)
             </p>
-            <p className="text-sm text-tertiary">best {status.data?.streak.best ?? 0}</p>
           </div>
-          <p className="text-xs text-tertiary">
-            freezes: {status.data?.streak.freezes ?? 0} · weekend amulet:{' '}
-            {status.data?.streak.weekendAmulet ? 'active' : '—'}
-          </p>
-          <button
-            className="btn"
-            onClick={() => logActivity.mutate()}
-            disabled={status.data?.todayDone === true}
-          >
-            <CheckCircle2 className="h-4 w-4" />{' '}
-            {status.data?.todayDone ? 'Today is logged' : "Log today's activity"}
-          </button>
+
+          {/* streak card */}
+          <div className="panel space-y-2">
+            <p className="label">Streak</p>
+            <div className="flex items-end gap-4">
+              <p className="text-4xl font-bold tracking-tight text-status-warning-text">
+                <span ref={streakCountRef}>{status.data?.streak.current ?? 0}</span>
+              </p>
+              <p className="text-sm text-tertiary">best {status.data?.streak.best ?? 0}</p>
+            </div>
+            <p className="text-xs text-tertiary">
+              freezes: {status.data?.streak.freezes ?? 0} · weekend amulet:{' '}
+              {status.data?.streak.weekendAmulet ? 'active' : '—'}
+            </p>
+            <button
+              className="btn"
+              onClick={() => logActivity.mutate()}
+              disabled={status.data?.todayDone === true}
+            >
+              <CheckCircle2 className="h-4 w-4" />{' '}
+              {status.data?.todayDone ? 'Today is logged' : "Log today's activity"}
+            </button>
+          </div>
         </div>
-      </div>
+      )}
 
       {/* quests */}
       <div className="panel space-y-3">

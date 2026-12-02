@@ -5,6 +5,7 @@ import { z } from 'zod'
 import { communityItemSchema } from '@learning-hub/core/online'
 import { getDefaultOnlineServer, getOnlineIdentity } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { remoteFetch } from '@/server/net'
 import { signWorkerRequest } from '@/server/online-signing'
 
@@ -44,6 +45,7 @@ const FEATURED_ITEMS = [
 ]
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const url = new URL(req.url)
   const q = url.searchParams.get('q') ?? ''
   const type = url.searchParams.get('type') ?? ''
@@ -95,6 +97,7 @@ export function publishRefusalMessage(status: number): string {
 }
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, publishSchema)
   const server = getDefaultOnlineServer()
   const identity = getOnlineIdentity()

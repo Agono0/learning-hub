@@ -518,6 +518,8 @@ export const NAV: NavGroup[] = [
       { href: '/notifications', label: 'Notifications', icon: BellRing },
       { href: '/permissions', label: 'Permissions', icon: LockKeyhole },
       { href: '/session-regions', label: 'Session regions', icon: MapPin },
+      // One entry point for the diagnostics screens, so a maintainer does not have to know URLs.
+      { href: '/diagnostics', label: 'Diagnostics', icon: FileWarning, shortLabel: 'Diag' },
       { href: '/vault-health', label: 'Secrets health', icon: HeartPulse },
       { href: '/private-vault', label: 'Private vault', icon: KeyRound },
       { href: '/workspace-audit', label: 'Audit log', icon: ScrollText },
@@ -561,10 +563,28 @@ export function isActive(pathname: string | null, href: string): boolean {
   return href === '/' ? path === '/' : path === href || path.startsWith(`${href}/`)
 }
 
+/**
+ * The nav item that owns a path: the most specific one that matches.
+ *
+ * Longest prefix, not first match. `/settings/platform-runtime` is inside
+ * `/settings`, and the flat list has `/settings` earlier, so a first-match scan
+ * answered `/settings` for every settings subpage - the nav told a reader they
+ * were on the Settings index while they were three levels down. Ties cannot
+ * happen (two items with the same href would be the same item), and the root item
+ * only ever matches the root.
+ */
 export function currentItem(pathname: string | null): NavItem | undefined {
-  return ALL_NAV_ITEMS.find(
-    (i) => isActive(pathname, i.href) && (i.href !== '/' || normalizePath(pathname) === '/'),
-  )
+  const path = normalizePath(pathname)
+  let match: NavItem | undefined
+  for (const item of ALL_NAV_ITEMS) {
+    if (item.href === '/') {
+      if (path === '/' && match === undefined) match = item
+      continue
+    }
+    if (path !== item.href && !path.startsWith(`${item.href}/`)) continue
+    if (match === undefined || item.href.length > match.href.length) match = item
+  }
+  return match
 }
 
 /** A translate function in the shape `createTranslator(locale).t` returns. */
