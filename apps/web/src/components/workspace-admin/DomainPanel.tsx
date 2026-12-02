@@ -103,6 +103,8 @@ export function DomainPanel({ workspaceId, members, selfMemberId, t }: PanelProp
     method: 'dns-txt' | 'well-known-file',
     ok: boolean,
   ) => {
+    // Recording a verification names the member who does it, so there must be one.
+    if (!self) return
     setBusy(row.id)
     setServerError(null)
     setNotice(null)
