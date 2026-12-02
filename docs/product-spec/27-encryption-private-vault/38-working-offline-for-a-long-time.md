@@ -29,7 +29,7 @@ A vault that syncs is easy to get wrong when a device disappears for weeks and c
   - [ ] The horizon is marked as a proposal.
 - **Test plan:** a test with a faked server clock for each boundary, a queue replay test after a resync.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no offline horizon or envelope retention rule exists.
+- **Baseline:** `[ ]` no offline horizon and no envelope retention rule: `packages/core/src/vault/offline-horizon.ts` is absent. The one retention constant in the tree is the access log's own window (`packages/core/src/private-vault/access-log.ts:29`, 90 days), which is not about envelopes.
 - **Arabic and RTL:** The warning gives the day count in Arabic digits and names the size in the local unit.
 
 ### ENC-371 Catching up in order
@@ -59,7 +59,7 @@ A vault that syncs is easy to get wrong when a device disappears for weeks and c
   - [ ] Apply is resumable.
 - **Test plan:** a fixture log with a gap, a kill mid apply test, a batching test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no catch up path exists.
+- **Baseline:** `[ ]` no catch-up path: `packages/core/src/vault/catch-up.ts` is absent.
 - **Arabic and RTL:** The progress text puts the numbers first in Arabic order with the unit spelled out.
 
 ### ENC-372 Queued writes during a long absence
@@ -89,7 +89,7 @@ A vault that syncs is easy to get wrong when a device disappears for weeks and c
   - [ ] A conflict keeps both sides.
 - **Test plan:** queue tests for both caps, a replay test with a failing acknowledgement.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no write queue exists.
+- **Baseline:** `[~]` a queue exists in memory only: `packages/core/src/vault/sync.ts` carries `BatchState.pending`, decides sends at `:34` and reacts to a reconnect at `:50`, and nothing persists the queue across a restart or a long absence.
 - **Arabic and RTL:** The room indicator gives the number and the unit in Arabic.
 
 ### ENC-373 Keys during a long absence
@@ -149,7 +149,7 @@ A vault that syncs is easy to get wrong when a device disappears for weeks and c
   - [ ] The notice asks about the clock, not the timezone.
 - **Test plan:** tests with a skewed fake clock at each boundary.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no clock offset handling exists.
+- **Baseline:** `[~]` no clock offset handling in the vault: `packages/core/src/vault/clock.ts` is absent, and the skew helpers that exist sit outside the vault (`packages/core/src/exam-sim/timing.ts:26`, `packages/core/src/leagues/signed.ts:28`).
 - **Arabic and RTL:** The drift notice gives the size in Arabic digits and the direction as earlier or later.
 
 ### ENC-375 Coming back to a much larger vault
@@ -209,7 +209,7 @@ A vault that syncs is easy to get wrong when a device disappears for weeks and c
   - [ ] The line clears at the head.
 - **Test plan:** an index test across a gap, an interrupted rebuild test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no vault search index exists.
+- **Baseline:** `[ ]` no vault search index exists, so a long absence has nothing to rebuild.
 - **Arabic and RTL:** The incomplete line is one Arabic sentence with the count in Arabic digits.
 
 ### ENC-377 Long offline and shared vaults
@@ -269,7 +269,7 @@ A vault that syncs is easy to get wrong when a device disappears for weeks and c
   - [ ] The activity view keeps it 30 days.
 - **Test plan:** a copy review, a fixture test for the counts, a test for the removal case.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no catch up summary exists.
+- **Baseline:** `[ ]` no catch-up summary exists: `apps/web/src/components/vault/` does not exist as a directory.
 - **Arabic and RTL:** The summary uses Arabic plural forms for each count band, since Arabic counts change the noun.
 
 ### ENC-379 What long offline support cannot promise
@@ -299,5 +299,5 @@ A vault that syncs is easy to get wrong when a device disappears for weeks and c
   - [ ] Security wins with a recorded decision.
 - **Test plan:** a copy review of the limits text, tests for the block and the export offer.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no long-absence support is shipped, so none is qualified.
 - **Arabic and RTL:** Each limit is its own Arabic sentence so the list survives translation in order.
