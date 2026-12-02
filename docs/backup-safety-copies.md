@@ -24,7 +24,7 @@ copy is `backupAll()`. They stay on the device through a restore, as before.
 Not linked from `/backup` yet: `app/backup/page.tsx` is changed by an open PR (#1368). Rules live in
 `packages/core/src/backup-safety`.
 
-## Sessions survive a restore
+## Sessions, owner, keys and secrets survive a restore (same fix as #1496)
 
 `user_sessions` is device-local by design, but the backup table list did not mark it, so a Full
 Replace deleted this device's session rows and inserted the file's. Restoring a file with no
@@ -35,3 +35,5 @@ undo. `packages/db/src/backup.ts` is not changed (open #1354); the long-term fix
 `user_sessions` to `DEVICE_LOCAL_TABLES` there. Between the restore commit and the session
 re-insert there is a short window with no sessions; a crash inside it signs the learner out, which
 is the old behaviour.
+
+`keep-auth.ts` keeps six device-local tables (user_sessions, owner_identity, owner_pairings, owner_pairing_failures, api_keys, install_secrets); see #1496 for the full reasoning.

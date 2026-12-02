@@ -185,3 +185,48 @@ describe('a restore file cannot create or revive a session (auth)', () => {
     expect((await safety.GET(withCookie(token))).status).toBe(401)
   })
 })
+
+describe('a restore file cannot change who owns the install or which keys and secrets exist', () => {
+  const dump = () => {
+    const t = db.backupAll().tables
+    return JSON.stringify({
+      owner: t.owner_identity,
+      pairings: t.owner_pairings,
+      keys: t.api_keys,
+      secrets: t.install_secrets,
+    })
+  }
+  it('keeps owner_identity, owner_pairings, api_keys and install_secrets as they were', async () => {
+    const raw = db.getRawDb()
+    raw.prepare("INSERT INTO install_secrets (name, value, created_at) VALUES ('local-signing', 'local-value', 1)").run()
+    raw
+      .prepare(
+        "INSERT INTO api_keys (id, workspace_id, principal_id, label, prefix, hash, scopes, created_at, revoked_at) VALUES ('key_local', 'w', 'p', 'local', 'lhk_localpref', 'h', '[]', 1, '2026-01-01')",
+      )
+      .run()
+    const before = dump()
+    const now = db.backupAll()
+    const { checksum: _c, ...file } = now
+    const t = file.tables as Record<string, Record<string, unknown>[]>
+    t.owner_identity = t.owner_identity!.map((r) => ({ ...r, actor_id: 'actor-chosen-by-file' }))
+    t.owner_pairings = [
+      {
+        id: 'pair-planted',
+        code_hash: 'a'.repeat(64),
+        created_at: '2026-12-03T00:00:00.000Z',
+        expires_at: '2999-01-01T00:00:00.000Z',
+        consumed_at: null,
+        owner_mode: 'fresh',
+        adopt_actor_id: null,
+        issued_via: 'cli',
+      },
+    ]
+    t.api_keys = [
+      { id: 'key_planted', workspace_id: 'w', principal_id: 'p', label: 'planted', prefix: 'lhk_plantedp', hash: 'b'.repeat(64), scopes: '["*"]', expires_at: null, last_used_at: null, last_used_route: null, created_at: 1, revoked_at: null },
+    ]
+    t.install_secrets = [{ name: 'local-signing', value: 'value-from-file', created_at: 2 }, { name: 'planted', value: 'x', created_at: 2 }]
+    const r = await backup.POST(post('/api/backup', file))
+    expect(r.status).toBe(200)
+    expect(dump()).toBe(before)
+  })
+})

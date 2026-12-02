@@ -8,7 +8,7 @@
 import { isSnapshotId, undoConfirmed } from '@learning-hub/core/backup-safety/index'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { restoreKeepingSessions } from '../keep-sessions'
+import { restoreKeepingAuth } from '../keep-auth'
 import { SafetyRefusal, listSafety, readSafety, takeSafety } from '../safety-store'
 
 const NO_STORE = { 'cache-control': 'no-store' }
@@ -40,6 +40,6 @@ export const POST = withRoute(async (req: Request) => {
     if (err instanceof SafetyRefusal) throw new ApiError(409, err.message)
     throw err
   }
-  const result = restoreKeepingSessions(envelope)
+  const result = restoreKeepingAuth(envelope)
   return Response.json({ ok: true, restoredFrom: id, safety, ...result }, { headers: NO_STORE })
 })

@@ -2,7 +2,7 @@
  * /api/backup — whole-database backup, destructive restore, and non-destructive Smart Merge.
  * GET  → sanitized backupAll() envelope as a JSON download (secrets stripped).
  * POST → `?mode=merge` runs non-destructive `mergeBackup()` (unioning append-only
- *        logs + FSRS history replay); default `?mode=replace` runs `restoreKeepingSessions()`.
+ *        logs + FSRS history replay); default `?mode=replace` runs `restoreKeepingAuth()`.
  *        Accepts both plain `BackupFile` JSON and `EncryptedSyncEnvelope` (with
  *        `{ envelope, passphrase }` or stored sync passphrase).
  *        A replace first writes a pre-restore copy (see ./safety-store.ts, GET/POST /api/backup/safety).
@@ -17,7 +17,7 @@ import {
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { readBoundedJson } from './bounded-json'
-import { restoreKeepingSessions } from './keep-sessions'
+import { restoreKeepingAuth } from './keep-auth'
 import { SafetyRefusal, takeSafety } from './safety-store'
 
 /** Restore body cap — a full backup envelope for this app stays well below this. */
@@ -99,7 +99,7 @@ export function createBackupPost(maxBytes: number) {
       if (err instanceof SafetyRefusal) throw new ApiError(409, `${err.message}; nothing was changed`)
       throw err
     }
-    const result = restoreKeepingSessions(payload)
+    const result = restoreKeepingAuth(payload)
     return Response.json({ ok: true, mode: 'replace', safetyCopy: safety.id, ...result })
   })
   return async (req: Request, context?: unknown) => {
