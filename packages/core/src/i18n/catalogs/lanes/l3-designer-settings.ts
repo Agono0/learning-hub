@@ -186,7 +186,8 @@ export const en: Record<string, string> = {
     'What the specification cites, what it defines, and where the two disagree.',
   'diagnostics.spec.unmeasured':
     'The check has not written its result yet. Run it with UPDATE_SPEC_HONESTY=1 and reload.',
-  'diagnostics.spec.counts': '{files} files, {definitions} ids defined, {citations} citations',
+  'diagnostics.spec.counts':
+    '{files, plural, zero {no files} one {# file} two {# files} few {# files} many {# files} other {# files}}, {definitions, plural, zero {no ids defined} one {# id defined} two {# ids defined} few {# ids defined} many {# ids defined} other {# ids defined}}, {citations, plural, zero {no citations} one {# citation} two {# citations} few {# citations} many {# citations} other {# citations}}',
   'diagnostics.spec.listsFromCheck':
     'The per-file lists come from the check run; this build carries the counts only.',
   'diagnostics.spec.dangling.title': 'Dangling citations',
@@ -212,11 +213,13 @@ export const en: Record<string, string> = {
     'No measurement has been written yet. Run the capacity check to write one.',
   'diagnostics.capacity.source.fixture': 'fixture numbers',
   'diagnostics.capacity.source.statistics': 'database statistics',
-  'diagnostics.capacity.retention': 'history kept {days} days',
+  'diagnostics.capacity.retention':
+    'history kept {days, plural, zero {no days} one {# day} two {# days} few {# days} many {# days} other {# days}}',
   'diagnostics.capacity.tablesMeasured': 'Tables measured',
   'diagnostics.capacity.growing': 'Growing past 20 percent',
   'diagnostics.capacity.notReported': 'Not reported by statistics',
   'diagnostics.capacity.flags.title': 'Growth flags',
+  'diagnostics.capacity.flags.row': '{table} grew {percent} percent week over week',
   'diagnostics.capacity.flags.emptyTitle': 'Nothing grew past the share',
   'diagnostics.capacity.flags.emptyBody': 'Every table stayed inside 20 percent week over week.',
   'diagnostics.capacity.tables.title': 'Tables',
@@ -235,6 +238,7 @@ export const en: Record<string, string> = {
   'diagnostics.capacity.jobs.header.concurrency': 'Concurrency',
   'diagnostics.capacity.jobs.header.batch': 'Batch',
   'diagnostics.capacity.jobs.header.timeout': 'Timeout',
+  'diagnostics.capacity.jobs.seconds': '{seconds}s',
   'diagnostics.hub.subtitle':
     "What the app knows about itself: the specification's own checks, and how big it is.",
   'diagnostics.hub.specHonesty.title': 'Spec honesty',
@@ -249,9 +253,9 @@ export const en: Record<string, string> = {
   'diagnostics.hub.unmeasured': 'no measurement written yet',
   'diagnostics.hub.reading': 'reading the last measurement',
   'diagnostics.hub.summary.specHonesty':
-    '{dangling} dangling, {duplicates, plural, one {# duplicate} other {# duplicates}}, {when} at {commit}',
+    '{dangling, plural, zero {no dangling citations} one {# dangling citation} two {# dangling citations} few {# dangling citations} many {# dangling citations} other {# dangling citations}}, {duplicates, plural, zero {no duplicate ids} one {# duplicate id} two {# duplicate ids} few {# duplicate ids} many {# duplicate ids} other {# duplicate ids}}, {when} at {commit}',
   'diagnostics.hub.summary.capacity':
-    '{tables, plural, one {# table} other {# tables}}, {growing} growing, {when}',
+    '{tables, plural, zero {no tables} one {# table} two {# tables} few {# tables} many {# tables} other {# tables}}, {growing, plural, zero {none growing} one {# growing} two {# growing} few {# growing} many {# growing} other {# growing}}, {when}',
   'diagnostics.hub.summary.fixture': ', fixture numbers',
   'diagnostics.hub.when.justNow': 'measured just now',
   'diagnostics.hub.when.minutes': 'measured {count, plural, one {# minute} other {# minutes}} ago',
@@ -1778,7 +1782,8 @@ export const ar: Record<string, string> = {
   'diagnostics.spec.subtitle': 'ما تستشهده المواصفة، وما تعرّفه، وأين يختلف الاثنان.',
   'diagnostics.spec.unmeasured':
     'لم يكتب الفحص نتيجته بعد. شغّله بـ UPDATE_SPEC_HONESTY=1 ثم أعد التحميل.',
-  'diagnostics.spec.counts': '{files} ملفا، {definitions} معرّفا، {citations} إحالة',
+  'diagnostics.spec.counts':
+    '{files, plural, zero {لا ملفات} one {ملف واحد} two {ملفان} few {# ملفات} many {# ملفا} other {# ملف}}، {definitions, plural, zero {لا معرّفات} one {معرّف واحد} two {معرّفان} few {# معرّفات} many {# معرّفا} other {# معرّف}}، {citations, plural, zero {لا إحالات} one {إحالة واحدة} two {إحالتان} few {# إحالات} many {# إحالة} other {# إحالة}}',
   'diagnostics.spec.listsFromCheck':
     'قوائم الملفات تأتي من تشغيل الفحص؛ هذا البناء يحمل الأعداد فقط.',
   'diagnostics.spec.dangling.title': 'الإحالات المعلقة',
@@ -1801,11 +1806,13 @@ export const ar: Record<string, string> = {
   'diagnostics.capacity.unmeasured': 'لا يوجد قياس مكتوب بعد. شغّل فحص السعة ليكتب واحدا.',
   'diagnostics.capacity.source.fixture': 'أرقام تجريبية',
   'diagnostics.capacity.source.statistics': 'إحصاءات قاعدة البيانات',
-  'diagnostics.capacity.retention': 'يُحفظ السجل {days} يوما',
+  'diagnostics.capacity.retention':
+    'يُحفظ السجل {days, plural, zero {صفر يوم} one {يوما واحدا} two {يومين} few {# أيام} many {# يوما} other {# يوم}}',
   'diagnostics.capacity.tablesMeasured': 'جداول مقاسة',
   'diagnostics.capacity.growing': 'تنمو فوق 20 بالمئة',
   'diagnostics.capacity.notReported': 'لا تبلغ عنها الإحصاءات',
   'diagnostics.capacity.flags.title': 'رايات النمو',
+  'diagnostics.capacity.flags.row': '{table} نما {percent} بالمئة أسبوعا بأسبوع',
   'diagnostics.capacity.flags.emptyTitle': 'لم ينم شيء فوق الحصة',
   'diagnostics.capacity.flags.emptyBody': 'كل جدول بقي داخل 20 بالمئة أسبوعا بأسبوع.',
   'diagnostics.capacity.tables.title': 'الجداول',
@@ -1823,6 +1830,7 @@ export const ar: Record<string, string> = {
   'diagnostics.capacity.jobs.header.concurrency': 'التزامن',
   'diagnostics.capacity.jobs.header.batch': 'الدفعة',
   'diagnostics.capacity.jobs.header.timeout': 'المهلة',
+  'diagnostics.capacity.jobs.seconds': '{seconds} ث',
   'diagnostics.hub.subtitle': 'ما يعرفه التطبيق عن نفسه: فحوص المواصفة، وحجمه.',
   'diagnostics.hub.specHonesty.title': 'صدق المواصفة',
   'diagnostics.hub.specHonesty.body':
@@ -1836,8 +1844,9 @@ export const ar: Record<string, string> = {
   'diagnostics.hub.unmeasured': 'لا يوجد قياس مكتوب بعد',
   'diagnostics.hub.reading': 'جار قراءة آخر قياس',
   'diagnostics.hub.summary.specHonesty':
-    '{dangling} إحالة معلقة، {duplicates} معرّفا مكررا، {when} عند {commit}',
-  'diagnostics.hub.summary.capacity': '{tables} جدولا، {growing} في نمو، {when}',
+    '{dangling, plural, zero {لا إحالات معلقة} one {إحالة واحدة معلقة} two {إحالتان معلقتان} few {# إحالات معلقة} many {# إحالة معلقة} other {# إحالة معلقة}}، {duplicates, plural, zero {لا معرّفات مكررة} one {معرّف واحد مكرر} two {معرّفان مكرران} few {# معرّفات مكررة} many {# معرّفا مكررا} other {# معرّف مكرر}}، {when} عند {commit}',
+  'diagnostics.hub.summary.capacity':
+    '{tables, plural, zero {لا جداول} one {جدول واحد} two {جدولان} few {# جداول} many {# جدولا} other {# جدول}}، {growing, plural, zero {لا شيء في نمو} one {واحد في نمو} two {اثنان في نمو} few {# في نمو} many {# في نمو} other {# في نمو}}، {when}',
   'diagnostics.hub.summary.fixture': '، أرقام تجريبية',
   'diagnostics.hub.when.justNow': 'قيس الآن',
   'diagnostics.hub.when.minutes': 'قيس قبل {count} دقيقة',

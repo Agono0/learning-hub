@@ -48,8 +48,10 @@ function CitationLink({ path, line, id }: { path: string; line: number; id: stri
       rel="noreferrer"
       target="_blank"
     >
-      <span className="font-mono text-xs font-medium text-strong">{id}</span>
-      <span className="min-w-0 break-all text-xs text-tertiary">
+      <span className="font-mono text-xs font-medium text-strong" dir="ltr">
+        {id}
+      </span>
+      <span className="min-w-0 break-all text-xs text-tertiary" dir="ltr">
         {path}:{line}
       </span>
     </a>
@@ -189,7 +191,11 @@ export default function SpecHonestyPage() {
                 ) : (
                   <ul className="max-h-64 overflow-auto rounded-2xl border border-neutral-200 p-1 text-xs dark:border-(--hub-border)">
                     {data.unpinned.slice(0, 200).map((row) => (
-                      <li key={row.path} className="break-all px-2 py-1 font-mono text-tertiary">
+                      <li
+                        key={row.path}
+                        className="break-all px-2 py-1 font-mono text-tertiary"
+                        dir="ltr"
+                      >
                         {row.path}
                       </li>
                     ))}

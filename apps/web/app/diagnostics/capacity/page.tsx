@@ -112,7 +112,10 @@ export default function CapacityPage() {
               <ul className="flex flex-col gap-1 rounded-2xl border border-neutral-200 p-2 text-sm dark:border-(--hub-border)">
                 {data.flags.map((flag) => (
                   <li key={flag.table} className="px-1 py-1 text-secondary">
-                    {flag.detail}
+                    {t('diagnostics.capacity.flags.row', {
+                      table: flag.table,
+                      percent: Math.round(flag.share * 100),
+                    })}
                   </li>
                 ))}
               </ul>
@@ -125,7 +128,7 @@ export default function CapacityPage() {
               {t('diagnostics.capacity.tables.title')}
             </h2>
             <div className="overflow-x-auto rounded-2xl border border-neutral-200 dark:border-(--hub-border)">
-              <table className="w-full min-w-[28rem] text-left text-sm">
+              <table className="w-full min-w-[21rem] text-left text-xs sm:text-sm">
                 <thead className="bg-neutral-50 text-xs text-tertiary dark:bg-(--hub-panel-2)">
                   <tr>
                     <th className="px-3 py-2 font-medium">
@@ -192,7 +195,7 @@ export default function CapacityPage() {
               </div>
             </div>
             <div className="overflow-x-auto rounded-2xl border border-neutral-200 dark:border-(--hub-border)">
-              <table className="w-full min-w-[28rem] text-left text-sm">
+              <table className="w-full min-w-[21rem] text-left text-xs sm:text-sm">
                 <thead className="bg-neutral-50 text-xs text-tertiary dark:bg-(--hub-panel-2)">
                   <tr>
                     <th className="px-3 py-2 font-medium">
@@ -219,7 +222,9 @@ export default function CapacityPage() {
                       <td className="px-3 py-2 text-secondary">{job.concurrency}</td>
                       <td className="px-3 py-2 text-secondary">{job.batchSize}</td>
                       <td className="px-3 py-2 text-secondary">
-                        {Math.round(job.timeoutMs / 1000)}s
+                        {t('diagnostics.capacity.jobs.seconds', {
+                          seconds: Math.round(job.timeoutMs / 1000),
+                        })}
                       </td>
                     </tr>
                   ))}

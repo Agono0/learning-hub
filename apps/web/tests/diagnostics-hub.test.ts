@@ -102,7 +102,7 @@ describe('diagnostics entry point', () => {
         when,
         commit: 'abc1234',
       }),
-    ).toContain('1 duplicate,')
+    ).toContain('1 duplicate id,')
   })
 
   it('translates every string the three pages render, in both languages', () => {
@@ -137,6 +137,30 @@ describe('diagnostics entry point', () => {
         expect(src.includes(literal), `${file} hardcodes "${literal}"`).toBe(false)
       }
     }
+  })
+
+  it('agrees with the counted noun in Arabic, which is where a bare number reads wrong', () => {
+    const when = ar.t('diagnostics.hub.when.justNow')
+    const one = ar.t('diagnostics.hub.summary.specHonesty', {
+      dangling: 1104,
+      duplicates: 1,
+      when,
+      commit: 'abc1234',
+    })
+    // 1104 selects the "few" form and 1 the singular: both were plain text before this.
+    expect(one).toContain('إحالات معلقة')
+    expect(one).toContain('معرّف واحد مكرر')
+    const three = ar.t('diagnostics.hub.summary.specHonesty', {
+      dangling: 3,
+      duplicates: 3,
+      when,
+      commit: 'abc1234',
+    })
+    expect(three).toContain('3 إحالات معلقة')
+    expect(three).toContain('3 معرّفات مكررة')
+    const tables = ar.t('diagnostics.hub.summary.capacity', { tables: 3, growing: 1, when })
+    expect(tables).toContain('3 جداول')
+    expect(tables).toContain('واحد في نمو')
   })
 
   it('reaches the hub from the navigation, in the reader language, at a page that exists', () => {

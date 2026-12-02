@@ -96,7 +96,7 @@ export default function DiagnosticsPage() {
             <span className="flex items-center gap-2 text-sm font-semibold text-strong">
               <FileWarning className="h-4 w-4 text-status-warning-text" aria-hidden />
               {t('diagnostics.hub.specHonesty.title')}
-              <ArrowRight className="ms-auto h-4 w-4 text-tertiary" aria-hidden />
+              <ArrowRight className="ms-auto h-4 w-4 text-tertiary rtl:-scale-x-100" aria-hidden />
             </span>
             <span className="text-sm text-secondary">{t('diagnostics.hub.specHonesty.body')}</span>
             <span className="text-xs text-tertiary">{honestyLine}</span>
@@ -110,7 +110,7 @@ export default function DiagnosticsPage() {
             <span className="flex items-center gap-2 text-sm font-semibold text-strong">
               <Gauge className="h-4 w-4 text-ac-text" aria-hidden />
               {t('diagnostics.hub.capacity.title')}
-              <ArrowRight className="ms-auto h-4 w-4 text-tertiary" aria-hidden />
+              <ArrowRight className="ms-auto h-4 w-4 text-tertiary rtl:-scale-x-100" aria-hidden />
             </span>
             <span className="text-sm text-secondary">{t('diagnostics.hub.capacity.body')}</span>
             <span className="text-xs text-tertiary">{capacityLine}</span>
