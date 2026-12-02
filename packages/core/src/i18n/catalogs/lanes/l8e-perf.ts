@@ -20,7 +20,8 @@ export const en: Record<string, string> = {
   'l8e.perf.thisPage.heading': 'This page',
   'l8e.perf.thisPage.measured':
     'This page downloaded {kb} of JavaScript against a {budget} budget for a {surface} screen.',
-  'l8e.perf.thisPage.requests': '{count} script files, measured in this browser just now.',
+  'l8e.perf.thisPage.requests':
+    '{count, plural, one {# script file} other {# script files}}, measured in this browser just now.',
   'l8e.perf.thisPage.unmeasured':
     'This page is not measured. Its budget is {budget} for a {surface} screen, and a number only comes from a browser that reports what it downloaded.',
   'l8e.perf.thisPage.noTiming':
@@ -34,7 +35,7 @@ export const en: Record<string, string> = {
     'A package imported directly cannot be dropped by the bundler. One reached only through a barrel can be, so those are listed separately and are not counted as shipped bytes.',
   'l8e.perf.debt.direct': 'direct',
   'l8e.perf.debt.indirect': 'through a barrel',
-  'l8e.perf.debt.routes': '{count} routes',
+  'l8e.perf.debt.routes': '{count, plural, one {# route} other {# routes}}',
   'l8e.perf.debt.via': 'via {file}',
   'l8e.perf.heavy.heading': 'Heavy packages and where they may load',
   'l8e.perf.heavy.column.package': 'Package',
@@ -101,7 +102,8 @@ export const ar: Record<string, string> = {
   'l8e.perf.thisPage.heading': 'هذه الصفحة',
   'l8e.perf.thisPage.measured':
     'نزّلت هذه الصفحة {kb} من جافاسكربت، مقابل ميزانية {budget} لنوع «{surface}».',
-  'l8e.perf.thisPage.requests': '{count} ملف سكربت، مقيسة في هذا المتصفح الآن.',
+  'l8e.perf.thisPage.requests':
+    '{count, plural, zero {لا ملفات سكربت} one {ملف سكربت واحد} two {ملفا سكربت} few {# ملفات سكربت} many {# ملفًا من السكربت} other {# ملف سكربت}}، مقيسة في هذا المتصفح الآن.',
   'l8e.perf.thisPage.unmeasured':
     'هذه الصفحة غير مقيسة. ميزانيتها {budget} لنوع «{surface}»، والرقم لا يأتي إلا من متصفح يبلّغ بما نزّله.',
   'l8e.perf.thisPage.noTiming':
@@ -115,7 +117,8 @@ export const ar: Record<string, string> = {
     'الحزمة المستوردة مباشرة لا يستطيع المُجمِّع حذفها. أما التي تصل عبر ملف تجميع فيمكن حذفها، فتُعرض منفصلة ولا تُحسب بايتات نازلة.',
   'l8e.perf.debt.direct': 'مباشرة',
   'l8e.perf.debt.indirect': 'عبر ملف تجميع',
-  'l8e.perf.debt.routes': '{count} مسارًا',
+  'l8e.perf.debt.routes':
+    '{count, plural, zero {لا مسارات} one {مسار واحد} two {مساران} few {# مسارات} many {# مسارًا} other {# مسار}}',
   'l8e.perf.debt.via': 'عبر {file}',
   'l8e.perf.heavy.heading': 'الحزم الثقيلة وأين يُسمح بتحميلها',
   'l8e.perf.heavy.column.package': 'الحزمة',
