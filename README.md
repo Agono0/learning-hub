@@ -14,7 +14,6 @@ so any AI agent can run your study session.
 [![CI](https://github.com/Agono0/learning-hub/actions/workflows/ci.yml/badge.svg 'CI status')](https://github.com/Agono0/learning-hub/actions/workflows/ci.yml)
 [![License: Proprietary](https://img.shields.io/badge/License-Proprietary-red.svg 'Proprietary, all rights reserved')](./LICENSE)
 [![Node](https://img.shields.io/badge/node-%E2%89%A524-blue 'Node 24+')](https://nodejs.org)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg 'PRs welcome')](./CONTRIBUTING.md)
 [![MCP](https://img.shields.io/badge/MCP-128%20tools-8a2be2 'Model Context Protocol server')](#connect-any-ai-agent-mcp)
 
 [Quickstart](#quick-start) · [Screenshots](#-see-it) · [Learning science](#-built-on-learning-science) ·
