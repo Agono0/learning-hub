@@ -29,7 +29,7 @@ A vault opened in a second tab raises questions of keys held twice. These entrie
   - [ ] The extension limit is stated.
 - **Test plan:** a holder test, a close test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` has DEFAULT_PBKDF2_ITERATIONS at 210,000 and AES-256-GCM, and nothing else here exists.
+- **Baseline:** `[~]` the unlocked key lives in the page, not in a holder: `apps/web/src/lib/private-vault-controller.ts` keeps it in memory (key use at 226 and 437, lock at 259) and `apps/web/src/components/PrivateVaultStudio.tsx:112` locks on idle. That covers one page holding the key and locking it; the entry adds one holder per browser profile and asks between tabs instead of copying the key. `packages/core/src/vault/sessions.ts` is absent.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1157 A second window of the same app
@@ -57,7 +57,7 @@ A vault opened in a second tab raises questions of keys held twice. These entrie
   - [ ] The shown limit is stated.
 - **Test plan:** a window test, a lock test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: nothing coordinates two windows, and `apps/web/src/lib/private-vault-controller.ts` is per-page state.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1158 Private browsing
@@ -85,7 +85,7 @@ A vault opened in a second tab raises questions of keys held twice. These entrie
   - [ ] The trace limit is stated.
 - **Test plan:** a storage test, a note test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no private-window detection and no memory-only mode, because no device wrap is stored at all (see ENC-1160).
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1159 Cross site safety
@@ -113,7 +113,7 @@ A vault opened in a second tab raises questions of keys held twice. These entrie
   - [ ] The flaw limit is stated.
 - **Test plan:** a header test, a script test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` framing is already blocked for the whole app, and restricting outbound connections is a decision the app has made the other way: `securityHeaders` at `apps/web/next.config.ts:54` sends `X-Frame-Options: DENY` (55) and `Content-Security-Policy: frame-ancestors 'none'` (57), and the comment at 49 says the CSP is frame-ancestors only so inline scripts and user-chosen endpoints stay open; the vault file route adds `nosniff` and a sandboxing CSP (`apps/web/src/server/handlers/vault/files/[id]/route.ts:15`). So the framing half is built and the data-leaving half is a statement to make, not a header to add.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1160 Storage of the device wrap
@@ -141,7 +141,7 @@ A vault opened in a second tab raises questions of keys held twice. These entrie
   - [ ] The same origin limit is stated.
 - **Test plan:** a wrap test, a clear test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no device wrap is stored. Unlock today is the passphrase or the recovery key through the key ring (`packages/core/src/private-vault/key-ring.ts:199`) and the key is memory-only.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1161 Idle in a hidden tab
@@ -169,7 +169,7 @@ A vault opened in a second tab raises questions of keys held twice. These entrie
   - [ ] The pause limit is stated.
 - **Test plan:** a timer test, a state test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` locking on idle and on background exists: `apps/web/src/lib/private-vault-controller.ts:259` and `apps/web/src/components/PrivateVaultStudio.tsx:112`. That covers one idle rule for a visible page; the entry adds a shorter rule for a hidden tab.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1162 Closing the browser
@@ -197,7 +197,7 @@ A vault opened in a second tab raises questions of keys held twice. These entrie
   - [ ] The cache limit is stated.
 - **Test plan:** a restart test, a restore test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no platform-credential unlock path; the passphrase and the recovery key are the only ways in (`packages/core/src/private-vault/key-ring.ts:199`).
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1163 What this cannot promise
@@ -227,5 +227,5 @@ A vault opened in a second tab raises questions of keys held twice. These entrie
   - [ ] Arabic is reviewed.
 - **Test plan:** a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no limits text for this area.
 - **Arabic and RTL:** The limits text is Arabic.
