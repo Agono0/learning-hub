@@ -96,6 +96,7 @@ Repo facts checked at commit 9e1c04be4 (origin/main, read 02:07:17 EET, 2026-12-
   - [ ] Restore by time.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
+- **Deliberate local, not a gap.** `dual_coding_sketches` is kept off the sync path on purpose, and the reason is written in the code at `packages/db/src/sync.ts:214`-`:215`: the card syncs, the drawing stays local. For it not to be local, that skip-list entry would have to be removed and the row would need what it currently lacks to merge meaningfully: stroke rows or a content hash as the key, and a tombstone for an erase. The absent things in this file are the question queue and the saved-question list: those appear in no table, no worker and no spec, so they are a genuine gap rather than a design choice.
 - **Baseline:** [ ] No sketch history exists: `dual_coding_sketches` keeps one current document per sketch with a `createdAt` and no revisions, so create, stroke count, erase count and delete are not recorded, and restore by time has nothing to replay. A revision family does exist one table over and shows the shape this would need: `examQuestionRevisions` (`packages/db/src/schema.ts:8505`) keeps `revision`, `prompt`, `payload`, `keyHash`, `keyChange`, `changelog` and `createdAt` per question, unique on question and revision.
 - **Arabic and RTL:** The slider mirrors in RTL.
 
