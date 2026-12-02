@@ -6,9 +6,11 @@ import {
   INTEGRITY_EXAMPLES,
   INTEGRITY_FRESH_MS,
   REBUILD_BATCH,
+  REPAIR_UNDO_MS,
   checkLinkIndex,
   linksInText,
   planRebuild,
+  planRepair,
 } from '../src/links/integrity'
 
 describe('linksInText', () => {
@@ -122,5 +124,43 @@ describe('planRebuild', () => {
       allowed: false,
       refusal: 'nothing-to-do',
     })
+  })
+})
+
+describe('planRepair', () => {
+  const report = checkLinkIndex({
+    pages: [{ id: 'p1', text: 'see [[A]]', editedAt: 0 }],
+    indexRows: [{ pageId: 'p1', target: 'Gone' }],
+    now: 10 * 60_000,
+  })
+
+  it('plans nothing without a confirm', () => {
+    const plan = planRepair(report, 'both')
+    expect(plan).toMatchObject({ add: [], remove: [], confirmed: false, undoUntil: null })
+  })
+
+  it('adds missing rows, removes stale rows, or both', () => {
+    expect(planRepair(report, 'missing', { confirmed: true }).add).toEqual([
+      { pageId: 'p1', target: 'A' },
+    ])
+    expect(planRepair(report, 'missing', { confirmed: true }).remove).toEqual([])
+    expect(planRepair(report, 'stale', { confirmed: true }).remove).toEqual([
+      { pageId: 'p1', target: 'Gone' },
+    ])
+    const both = planRepair(report, 'both', { confirmed: true, now: 1000 })
+    expect(both.add).toHaveLength(1)
+    expect(both.remove).toHaveLength(1)
+    expect(both.undoUntil).toBe(1000 + REPAIR_UNDO_MS)
+  })
+
+  it('asks for a typed confirm over a thousand rows', () => {
+    const text = Array.from({ length: 1200 }, (_, i) => `[[T${i}]]`).join(' ')
+    const big = checkLinkIndex({
+      pages: [{ id: 'p', text, editedAt: 0 }],
+      indexRows: [],
+      now: 10 * 60_000,
+    })
+    expect(planRepair(big, 'missing').needsTypedConfirm).toBe(true)
+    expect(planRepair(report, 'missing').needsTypedConfirm).toBe(false)
   })
 })

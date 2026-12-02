@@ -197,3 +197,51 @@ export function planRebuild(input: RebuildInput): RebuildPlan {
   }
   return plan
 }
+
+/** Rows above which a repair asks for a typed confirm (KNW-422 rule 5). */
+export const REPAIR_TYPED_CONFIRM_ABOVE = 1000
+
+/** How long a repair can be undone from its log (rule 6). */
+export const REPAIR_UNDO_MS = 24 * 60 * 60 * 1000
+
+export type RepairChoice = 'none' | 'missing' | 'stale' | 'both'
+
+export interface RepairPlan {
+  /** Rows to add to the index. */
+  add: LinkFinding[]
+  /** Rows to remove from the index. */
+  remove: LinkFinding[]
+  /** True when the person must type a confirmation before this runs (rule 5). */
+  needsTypedConfirm: boolean
+  /** Where a run of this size can be undone from, in epoch milliseconds. */
+  undoUntil: number | null
+  /** Nothing happens without a confirm (rule 2). */
+  confirmed: boolean
+}
+
+/**
+ * Plan a repair of the check's findings (KNW-422). The person chooses what to fix,
+ * nothing is planned without a confirm, and a plan over 1000 rows is marked as
+ * needing a typed confirmation. Repair writes index rows only: page text never
+ * appears here, which is what makes rule 3 hold by construction.
+ */
+export function planRepair(
+  report: IntegrityReport,
+  choice: RepairChoice,
+  options: { confirmed?: boolean; now?: number } = {},
+): RepairPlan {
+  const add = choice === 'missing' || choice === 'both' ? [...report.missing] : []
+  const remove = choice === 'stale' || choice === 'both' ? [...report.stale] : []
+  // Counts, not the fifty examples a report carries, decide the typed confirm.
+  const rows =
+    (choice === 'missing' || choice === 'both' ? report.counts.missing : 0) +
+    (choice === 'stale' || choice === 'both' ? report.counts.stale : 0)
+  const confirmed = options.confirmed === true
+  return {
+    add: confirmed ? add : [],
+    remove: confirmed ? remove : [],
+    needsTypedConfirm: rows > REPAIR_TYPED_CONFIRM_ABOVE,
+    undoUntil: confirmed && rows > 0 ? (options.now ?? Date.now()) + REPAIR_UNDO_MS : null,
+    confirmed,
+  }
+}
