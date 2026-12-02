@@ -131,7 +131,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** No stored data; the hit shape gains `matchCount` and `offset` (proposal).
 - **API and events:** `GET /api/search?q=` (exists; `snippet` field); proposed `matchCount`, `offset` on each hit.
 - **UI:** Result row with title, snippet with marks, match count, and the opened page scrolled to the first match with focus.
-- **Repo placement:** Real: the snippet is `snippet(fts, 1, '', '', '…', 12)` inside `searchAll` in `packages/db/src/repos/search.ts`, and the client marks terms in `Highlight` in `apps/web/app/search/page.tsx` and in `apps/web/src/components/CommandPalette.tsx`. Not built: the 160-character window, the engine-side markers and the match count.
+- **Repo placement:** `buildSnippet` and `SNIPPET_MAX_CHARS` in `packages/core/src/search/snippet.ts` (existing: the 160-character window and marked ranges, built for shared-content search under COL-123). Not built: the global search path in `packages/db/src/repos/search.ts` still asks FTS5 for a twelve-token unmarked snippet, and the page re-matches words with a regex instead of using the ranges the module returns.
 - **Dependencies:** CHR-005
 - **Acceptance:**
   - [ ] The query `cat` does not mark the inside of `concatenate`.
