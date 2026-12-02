@@ -229,3 +229,12 @@ export * as integrityCounts from './integrity/counts'
 export * as integrityDuplicates from './integrity/duplicates'
 export * as integrityRepair from './integrity/repair'
 export * as integrityBackfill from './integrity/backfill-check'
+
+// The reader surface (P4 Reading): a book's spine, its direction, page turns, bidi lines, type, settings and position.
+export * from './reading/reader-book'
+export * from './reading/reader-direction'
+export * from './reading/reader-paging'
+export * from './reading/reader-line'
+export * from './reading/reader-settings'
+export * from './reading/reader-typography'
+export * from './reading/reader-position'

@@ -16,6 +16,7 @@ import {
 import { createSource } from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { boundedFetchText, BoundedFetchError } from '@/server/bounded-fetch'
+import { persistImportedBook } from '@/server/reading-book'
 
 /** Article HTML cap: real pages are well under 5 MB; larger bodies are refused, not truncated. */
 const MAX_ARTICLE_BYTES = 5 * 1024 * 1024
@@ -252,10 +253,12 @@ export const POST = withRoute(async (req: Request) => {
       content: extracted.content,
       priority,
     })
+    const persisted = persistImportedBook(source, extracted)
     return Response.json({
       ok: true,
       source,
-      chapters: extracted.chapters.length,
+      chapters: persisted.chapters,
+      direction: persisted.direction,
       characters: extracted.content.length,
     })
   }
