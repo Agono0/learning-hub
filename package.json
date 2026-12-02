@@ -2,7 +2,7 @@
   "name": "learning-hub",
   "version": "0.1.0",
   "private": true,
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "description": "The research-backed self-learning system: FSRS spaced repetition, curriculum, motivation, addiction defense, ideas \u2014 all AI-agent accessible via MCP",
   "workspaces": [
     "packages/*",

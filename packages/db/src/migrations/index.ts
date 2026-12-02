@@ -193,6 +193,7 @@ import { sceneOrderMigration } from './303-scene-order'
 import { sceneSlotsMigration } from './304-scene-slots'
 import { mixerPresetsMigration } from './305-mixer-presets'
 import { focusNavigationDecisionsMigration } from './306-focus-navigation-decisions'
+import { searchIndexMigration } from './506-search-index'
 import { trustedPeersMigration } from './219-trusted-peers'
 import { tutorAttendanceMigration } from './343-tutor-attendance'
 import { tutorRequestCountersMigration } from './344-tutor-request-counters'
@@ -251,6 +252,7 @@ import { cardContentVersionsMigration } from './452-card-content-versions'
 import { savedSelectionsMigration } from './453-saved-selections'
 import { deckColorMigration } from './454-deck-color'
 import { lessonProgressLearnerMigration } from './503-lesson-progress-learner'
+import { marketplaceModeratorsMigration } from './504-marketplace-moderators'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -498,6 +500,9 @@ export const MIGRATIONS: readonly Migration[] = [
   // Fix: a completion belongs to a learner. lesson_progress was unique on lesson_id alone, so one row
   // stood for every learner on the course. Reserved number 503 (docs/migrations/reserved.md).
   lessonProgressLearnerMigration,
+  marketplaceModeratorsMigration,
+  // COL-122 search index. Renumbered 484 -> 506 at merge (docs/migrations/reserved.md).
+  searchIndexMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
