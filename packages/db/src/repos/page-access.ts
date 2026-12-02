@@ -131,6 +131,12 @@ export function pageAccessFor(
   const page = pageRow(db, input.pageId, input.workspaceId)
   if (!page) return { role: null, source: 'none', grantId: null, denied: false }
   const ancestorIds = pageAncestorIds(input.pageId, input.workspaceId, { db })
+  // The install owner cannot be locked out of their own install by a row, whatever wrote it: a row
+  // from before the write-time guard, a migrated row, or a path nobody has thought of yet.
+  const owner = getOwnerActorId({ db })
+  const grants = pageGrantsForAccess({ ...input, ancestorIds }, { db }).filter(
+    (grant) => !(grant.effect === 'deny' && owner !== null && grant.principalId === owner),
+  )
   return effectiveRole({
     principalId: input.principalId,
     groupIds: input.groupIds ?? [],
@@ -140,7 +146,7 @@ export function pageAccessFor(
     ),
     pageId: input.pageId,
     ancestorIds,
-    grants: pageGrantsForAccess({ ...input, ancestorIds }, { db }),
+    grants,
     nowMs: input.nowMs ?? opts.now ?? Date.now(),
   })
 }

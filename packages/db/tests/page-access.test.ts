@@ -13,9 +13,13 @@ import {
   addPageWorkspaceMember,
   getPageGrant,
   initDb,
+  getOwnerActorId,
+  issuePairing,
   pageAccessFor,
   pageAncestorIds,
+  pageShareGrants,
   pageWorkspaces,
+  redeemPairing,
   setDb,
   setPageGrant,
   workspacePages,
@@ -162,6 +166,47 @@ describe('the tree scope', () => {
     expect(
       pageAccessFor({ pageId: GRANDCHILD, workspaceId: WS, principalId: MEMBER }, { db }),
     ).toMatchObject({ role: 'commenter', source: 'tree' })
+  })
+})
+
+describe('the install owner', () => {
+  it('is never denied, even by a row that predates the write-time guard', () => {
+    const issued = issuePairing({ owner: { mode: 'fresh' }, issuedVia: 'cli' }, { db })
+    const redeemed = redeemPairing(
+      { secret: issued.secret, kind: 'browser', deviceLabel: 'test' },
+      { db },
+    )
+    if (!redeemed.ok) throw new Error('owner pairing failed')
+    const owner = getOwnerActorId({ db })
+    expect(owner).not.toBeNull()
+    // Written straight to the table: the guard in `setPageGrant` refuses this, and a row that
+    // arrived another way must still not lock the owner out.
+    db.insert(pageShareGrants)
+      .values({
+        pageId: OTHER,
+        principalId: owner!,
+        level: 'view',
+        role: 'viewer',
+        scope: 'page',
+        effect: 'deny',
+        principalKind: 'user',
+        expiresAt: null,
+        createdAt: 40,
+      })
+      .run()
+    expect(
+      pageAccessFor({ pageId: OTHER, workspaceId: WS, principalId: owner! }, { db }),
+    ).toMatchObject({ role: 'owner', source: 'workspace', denied: false })
+  })
+
+  it('cannot be denied at write time either', () => {
+    const owner = getOwnerActorId({ db })!
+    expect(() =>
+      setPageGrant(
+        { pageId: CHILD, principalId: owner, level: 'view', effect: 'deny' },
+        { db, now: 41 },
+      ),
+    ).toThrow('The install owner cannot be denied a page')
   })
 })
 

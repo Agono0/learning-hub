@@ -5,14 +5,21 @@
  * workspace is not access to a page in it, and the effective role comes from the resolver fed from
  * `page_share_grants`.
  *
- * What this suite can prove today is bounded by one fact it also pins: a session belongs to the
- * install owner or to nobody (`packages/core/src/auth/principal.ts`, refusal `actor_not_owner`), so
- * the only principal that can reach a page route is the owner. The three-principal cases - a member
- * with a grant, a member with a deny - live in `packages/db/tests/page-access.test.ts` at the
- * resolver, and they reach a route only once a session may belong to a member.
+ * Two facts bound what this suite can prove. A session belongs to the install owner or to nobody
+ * (`packages/core/src/auth/principal.ts`, refusal `actor_not_owner`), so the only principal that
+ * can reach a page route is the owner; the member cases (a grant raising or lowering, a deny
+ * deciding) live in `packages/db/tests/page-access.test.ts` at the resolver. And the install owner
+ * can never be denied, so the reachable proof that the route asks the resolver at all is the one
+ * answer the resolver gives the owner too: a page whose ancestor chain is deeper than its limit.
  */
 import { ownerActorId, ownerHeaders } from './helpers/principal'
-import { createVerifiedSession, setPageGrant } from '@learning-hub/db'
+import {
+  createVerifiedSession,
+  getDb,
+  pageShareGrants,
+  setPageGrant,
+  workspacePages,
+} from '@learning-hub/db'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -67,6 +74,12 @@ it('lets the owner read a page in their own page workspace', async () => {
   expect((await read(workspaceId, pageId)).status).toBe(200)
 })
 
+it('refuses a caller with no session at all, on identity', async () => {
+  const { workspaceId, pageId } = await page()
+  const res = await read(workspaceId, pageId, { cookie: 'lh_session=not-a-session-token' })
+  expect(res.status).toBe(401)
+})
+
 it('refuses a session that belongs to anyone but the owner, before any page is judged', async () => {
   const { workspaceId, pageId } = await page()
   const session = createVerifiedSession({
@@ -81,27 +94,93 @@ it('refuses a session that belongs to anyone but the owner, before any page is j
   expect((await res.json()).code).toBe('not_owner')
 })
 
-it('refuses a page a deny row names, which is the check running on a real route', async () => {
+it('refuses a page whose ancestor chain is deeper than the resolver allows', async () => {
   const { workspaceId, pageId } = await page()
-  setPageGrant(
-    { pageId, principalId: ownerActorId(), level: 'view', effect: 'deny' },
-    { now: Date.now() },
-  )
-  const res = await read(workspaceId, pageId)
-  expect(res.status).toBe(404)
-  // The same body a page that is not there answers with: a refusal never confirms existence.
-  const missing = await read(workspaceId, 'page-does-not-exist')
-  expect(missing.status).toBe(404)
-  expect(await res.json()).toEqual(await missing.json())
+  // 70 ancestors: past MAX_ANCESTOR_DEPTH, which the resolver answers with a typed error. This is
+  // the reachable case where the route's answer comes from the resolver and not from the page
+  // existing, so it is what proves `pageScope` asks it at all.
+  const db = getDb()
+  let parentId: string | null = null
+  for (let i = 0; i < 70; i += 1) {
+    const id = `deep-${i}`
+    db.insert(workspacePages)
+      .values({
+        id,
+        workspaceId,
+        parentId,
+        kind: 'doc',
+        title: `Deep ${i}`,
+        icon: null,
+        cover: null,
+        properties: {},
+        position: 'a',
+        locked: false,
+        createdAt: 1,
+        updatedAt: 1,
+        deletedAt: null,
+        deletedRootId: null,
+      })
+      .run()
+    parentId = id
+  }
+  const deepPage = 'deep-leaf'
+  db.insert(workspacePages)
+    .values({
+      id: deepPage,
+      workspaceId,
+      parentId,
+      kind: 'doc',
+      title: 'Leaf',
+      icon: null,
+      cover: null,
+      properties: {},
+      position: 'a',
+      locked: false,
+      createdAt: 1,
+      updatedAt: 1,
+      deletedAt: null,
+      deletedRootId: null,
+    })
+    .run()
+  expect((await read(workspaceId, deepPage)).status).toBe(404)
+  expect((await read(workspaceId, pageId)).status).toBe(200)
 })
 
-it('reads again once the deny row is gone', async () => {
+it('never locks the owner out, even with a deny row that arrived around the write guard', async () => {
   const { workspaceId, pageId } = await page()
-  setPageGrant(
-    { pageId, principalId: ownerActorId(), level: 'view', effect: 'deny' },
-    { now: Date.now() },
-  )
-  expect((await read(workspaceId, pageId)).status).toBe(404)
-  setPageGrant({ pageId, principalId: ownerActorId(), level: 'view' }, { now: Date.now() })
+  getDb()
+    .insert(pageShareGrants)
+    .values({
+      pageId,
+      principalId: ownerActorId(),
+      level: 'view',
+      role: 'viewer',
+      scope: 'page',
+      effect: 'deny',
+      principalKind: 'user',
+      expiresAt: null,
+      createdAt: Date.now(),
+    })
+    .run()
   expect((await read(workspaceId, pageId)).status).toBe(200)
+})
+
+it('refuses to store a deny row that names the owner', async () => {
+  const { pageId } = await page()
+  expect(() =>
+    setPageGrant(
+      { pageId, principalId: ownerActorId(), level: 'view', effect: 'deny' },
+      { now: Date.now() },
+    ),
+  ).toThrow('The install owner cannot be denied a page')
+})
+
+it('answers a page that is not there with the same body as a refusal', async () => {
+  const { workspaceId } = await page()
+  const missing = await read(workspaceId, 'page-does-not-exist')
+  expect(missing.status).toBe(404)
+  expect(await missing.json()).toEqual({
+    error: 'Page is unavailable in this workspace',
+    detail: { code: 'not_found' },
+  })
 })

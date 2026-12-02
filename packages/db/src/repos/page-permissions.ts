@@ -5,6 +5,7 @@
 import { grantRoleForLevel, type GrantRole } from '@learning-hub/core/access/grant-role'
 import { and, asc, eq } from 'drizzle-orm'
 import { getDb, type LearningHubDB } from '../index'
+import { getOwnerActorId } from './owner-auth'
 import { pagePermissionSettings, pageShareGrants } from '../schema'
 
 export interface PagePermissionRecord {
@@ -192,6 +193,11 @@ export function setPageGrant(
 ): PageGrantRecord {
   const db = opts.db ?? getDb()
   const now = opts.now ?? Date.now()
+  // A deny row that names the install owner would lock them out of a page in their own install, so
+  // it is never stored. The read path ignores such a row anyway (page-access); this is the half
+  // that tells whoever tried.
+  if ((input.effect ?? 'allow') === 'deny' && input.principalId === getOwnerActorId({ db }))
+    throw new Error('The install owner cannot be denied a page')
   const row = {
     pageId: input.pageId,
     principalId: input.principalId,
