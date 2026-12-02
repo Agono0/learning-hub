@@ -1,6 +1,7 @@
 'use client'
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { pagesRequest } from '@/lib/pages-api'
+import { countBadge } from '@learning-hub/core/comments/discussion'
 import { MentionPicker, filterMentions, mentionQuery, type MentionCandidate } from './MentionPicker'
 
 export interface DiscussionComment {
@@ -13,10 +14,13 @@ export interface DiscussionComment {
   replyToId: string | null
 }
 
-/** The badge stops at 99+, so a long thread never widens the header. */
+/**
+ * The badge stops at 99+, so a long thread never widens the header. Core owns the cap
+ * (`countBadge`, PGS-312); this only adds the noun.
+ */
 export function commentCountLabel(count: number): string {
   if (count <= 0) return 'Comments'
-  return count > 99 ? '99+ comments' : `${count} comments`
+  return `${countBadge(count).text} comments`
 }
 
 function relativeTime(at: number, now = Date.now()): string {
