@@ -17,6 +17,33 @@ describe('migration registration', () => {
     const registered = new Set(MIGRATIONS.map((m) => m.id))
     expect(ids.filter((id) => !registered.has(id))).toEqual([])
   })
+
+  it('registers no migration whose file is gone', () => {
+    const dir = fileURLToPath(new URL('../src/migrations', import.meta.url))
+    const modules = new Set(
+      readdirSync(dir)
+        .filter((f) => /^\d{3}-.+\.ts$/.test(f))
+        .map((f) => f.replace(/^\d{3}-/, '').replace(/\.ts$/, '')),
+    )
+    const orphans = MIGRATIONS.filter((m) => !modules.has(m.name)).map(
+      (m) => `${m.id}-${m.name} is registered but has no file`,
+    )
+    expect(orphans).toEqual([])
+  })
+
+  it('keeps each registered id equal to its file number', () => {
+    const dir = fileURLToPath(new URL('../src/migrations', import.meta.url))
+    const numberByName = new Map(
+      readdirSync(dir)
+        .filter((f) => /^\d{3}-.+\.ts$/.test(f))
+        .map((f) => [f.replace(/^\d{3}-/, '').replace(/\.ts$/, ''), Number(f.slice(0, 3))]),
+    )
+    const drifted = MIGRATIONS.filter((m) => numberByName.get(m.name) !== m.id).map(
+      (m) =>
+        `${m.name} declares id ${m.id} but its file says ${numberByName.get(m.name) ?? 'no file'}`,
+    )
+    expect(drifted).toEqual([])
+  })
 })
 
 /**
