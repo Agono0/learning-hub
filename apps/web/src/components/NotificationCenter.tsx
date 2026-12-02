@@ -44,6 +44,8 @@ interface PrefsPayload {
 
 interface LogPayload {
   ok: boolean
+  /** The words for each decision, in both app languages, from the one source the server reads. */
+  reasons?: { en: Record<string, string>; ar: Record<string, string> }
   entries: Array<{
     channel: NotificationChannelId
     title: string
@@ -54,7 +56,8 @@ interface LogPayload {
 }
 
 export function NotificationCenter() {
-  const { t } = createTranslator(useStoredSetting<string>('language.locale'))
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = createTranslator(locale)
   /** Catalog copy when a key exists; the core English text otherwise. */
   const copy = (key: string, fallback: string) => {
     const v = t(key)
@@ -65,6 +68,8 @@ export function NotificationCenter() {
   const channelDescription = (id: NotificationChannelId) =>
     copy(`notif.channel.${id}.description`, NOTIFICATION_CHANNELS[id].description)
   const formatDecision = (decision: string): string => {
+    const fromServer = reasonWords(decision)
+    if (fromServer) return fromServer
     const key = `notif.decision.${decision}`
     const v = t(key)
     if (v !== key) return v
@@ -84,6 +89,19 @@ export function NotificationCenter() {
     queryKey: ['notifications', 'log'],
     queryFn: () => apiGet<LogPayload>('/api/notifications/log?limit=50'),
   })
+
+  /**
+   * The words a suppressed notification is explained with, in the reader's language. The server
+   * sends them keyed by the decision it recorded, so the history feed and the settings copy cannot
+   * say different things about the same decision, and an Arabic reader never sees the English
+   * fallback below.
+   */
+  const reasonWords = (decision: string): string | undefined => {
+    const reasons = logQ.data?.reasons
+    if (!reasons) return undefined
+    const words = (locale ?? 'en').startsWith('ar') ? reasons.ar : reasons.en
+    return words[decision]
+  }
 
   const [draft, setDraft] = useState<NotificationPrefs | null>(null)
   const [announce, setAnnounce] = useState('')
