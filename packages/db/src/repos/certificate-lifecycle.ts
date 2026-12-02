@@ -216,6 +216,26 @@ export function getCertificateView(
   }
 }
 
+/**
+ * Whether a re-issue would go ahead right now, with no change made. The preview of a bulk
+ * re-certification and `reissue` itself read the same checks, so the preview cannot promise a
+ * re-issue that the run then refuses for a reason the preview could see.
+ */
+export function reissueVerdict(
+  courseId: number,
+  db: LearningHubDB = getDb(),
+): { ok: true } | { ok: false; error: LifecycleError } {
+  const row = db.select().from(certificates).where(eq(certificates.courseId, courseId)).all()[0]
+  if (!row) return { ok: false, error: { code: 'no_certificate' } }
+  if (row.state === 'revoked') return { ok: false, error: { code: 'revoked' } }
+  const gate = auditGate(courseId, db)
+  if (!gate.ok) return gate
+  if ((row.snapshot as { contentVersion?: number }).contentVersion === gate.contentVersion) {
+    return { ok: false, error: { code: 'nothing_changed' } }
+  }
+  return { ok: true }
+}
+
 /** Re-issue: same code, new snapshot and date, earlier issue kept in history. */
 export function reissue(
   courseId: number,

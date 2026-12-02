@@ -30,11 +30,16 @@ import {
 import { curriculumApi, curriculumKeys, type CourseOverview } from '@/lib/curriculum-api'
 import { useIdParam } from '@/lib/use-id-param'
 import { CourseLanguageLine } from '@/components/CourseLanguageLine'
+import { CourseTeachingLine } from '@/components/CourseTeachingLine'
 import { CourseKeepsSection } from '@/components/CourseKeepsSection'
 import { CourseAnnouncementsPanel } from '@/components/CourseAnnouncementsPanel'
+import { CourseBankPinPanel } from '@/components/CourseBankPinPanel'
 import { ExamAttemptsPanel } from '@/components/ExamAttemptsPanel'
+import { PassMarkPanel } from '@/components/PassMarkPanel'
 import { CertificatePanel } from '@/components/CertificatePanel'
+import { RecertificationPanel } from '@/components/RecertificationPanel'
 import { CompletionAuditPanel } from '@/components/CompletionAuditPanel'
+import { CourseOutlinePanel } from '@/components/CourseOutlinePanel'
 import { LearnerExportPanel } from '@/components/LearnerExportPanel'
 import { LearnerRecordPanel } from '@/components/LearnerRecordPanel'
 import { CourseEnrolmentPanel } from '@/components/CourseEnrolmentPanel'
@@ -281,6 +286,12 @@ function Course() {
 
       {/* Below the fold the sections reveal on scroll (once) instead of
           animating on mount — long-page choreography per the motion formula. */}
+      {/* Who teaches it now, and whether anybody is left (LMS-205). A learner reads this before the
+          syllabus; a departed teacher is never listed as current. */}
+      <Reveal>
+        <CourseTeachingLine courseId={course.id} locale={locale} />
+      </Reveal>
+
       {course.description && (
         <Reveal>
           <Panel title="About this course">
@@ -532,14 +543,21 @@ function Course() {
             >
               {t.t('l9.staff.mod.title')}
             </Link>
+            <Link className="btn-ghost [@media(pointer:coarse)]:min-h-11" href="/courses/banks">
+              {t.t('l9.bank.pin.manage')}
+            </Link>
           </div>
         </Panel>
       </Reveal>
 
       <CourseAnnouncementsPanel courseId={course.id} locale={locale} />
       <ExamAttemptsPanel courseId={course.id} locale={locale} />
+      <CourseOutlinePanel courseId={course.id} locale={locale} />
+      <CourseBankPinPanel courseId={course.id} locale={locale} />
+      <PassMarkPanel courseId={course.id} locale={locale} />
       <CompletionAuditPanel courseId={course.id} locale={locale} />
       <CertificatePanel courseId={course.id} locale={locale} />
+      <RecertificationPanel locale={locale} />
       <LearnerRecordPanel courseId={course.id} locale={locale} />
       <LearnerExportPanel locale={locale} />
       <CourseEnrolmentPanel courseId={course.id} locale={locale} />
