@@ -32,7 +32,7 @@ export interface PlanItem {
 }
 
 /** Planned against completed minutes. `percent` is null when nothing was planned (rule 6). */
-export interface Adherence {
+export interface PlanAdherence {
   plannedMinutes: number
   completedMinutes: number
   percent: number | null
@@ -50,13 +50,14 @@ function clampMinutes(value: number | undefined): number {
  * completed minutes count the finished items in full plus the minutes a partial item recorded, so a
  * half-finished block is neither lost nor counted as done.
  */
-export function adherence(items: readonly PlanItem[]): Adherence {
+export function adherence(items: readonly PlanItem[]): PlanAdherence {
   const plannedMinutes = items.reduce((sum, item) => sum + clampMinutes(item.minutes), 0)
   if (plannedMinutes === 0) return { plannedMinutes: 0, completedMinutes: 0, percent: null }
 
   const completedMinutes = items.reduce((sum, item) => {
     if (item.state === 'done') return sum + clampMinutes(item.minutes)
-    if (item.state === 'partial') return sum + Math.min(clampMinutes(item.minutes), clampMinutes(item.minutesDone))
+    if (item.state === 'partial')
+      return sum + Math.min(clampMinutes(item.minutes), clampMinutes(item.minutesDone))
     return sum
   }, 0)
 
@@ -155,15 +156,14 @@ export interface ReplanResult {
  * `deferred` and the plan keeps it for tomorrow. `previous` is the order the caller passed, which is
  * what an undo restores.
  */
-export function replan(
-  unfinished: readonly PlanItem[],
-  options: ReplanOptions,
-): ReplanResult {
+export function replan(unfinished: readonly PlanItem[], options: ReplanOptions): ReplanResult {
   const blocked = new Set([...(options.archivedTaskIds ?? []), ...(options.pausedTaskIds ?? [])])
   const previous = unfinished.map((item) => item.id)
   const candidates = unfinished
     .filter((item) => !(item.taskId && blocked.has(item.taskId)))
-    .filter((item) => item.state === 'pending' || item.state === 'partial' || item.state === 'carried')
+    .filter(
+      (item) => item.state === 'pending' || item.state === 'partial' || item.state === 'carried',
+    )
     .sort((a, b) => {
       const carriedFirst = (b.carryCount ?? 0) - (a.carryCount ?? 0)
       if (carriedFirst !== 0) return carriedFirst

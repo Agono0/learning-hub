@@ -44,7 +44,7 @@ export interface BusyPeriod {
 }
 
 /** 0 (Sunday) to 6 for a YYYY-MM-DD date, read in UTC so the answer does not depend on the box. */
-export function weekdayOf(date: string): number {
+export function planWeekdayOf(date: string): number {
   const [y, m, d] = date.split('-').map(Number)
   return new Date(Date.UTC(y, m - 1, d)).getUTCDay()
 }
@@ -59,7 +59,7 @@ export function busyForDay(
   date: string,
   visibleCalendars: readonly string[] = [],
 ): BusyPeriod[] {
-  const weekday = weekdayOf(date)
+  const weekday = planWeekdayOf(date)
   const visible = new Set(visibleCalendars)
   const periods: BusyPeriod[] = []
 
@@ -120,7 +120,7 @@ function overlapMinutes(
  * minutes, is left alone. Each block reports its worst overlap once, so one long meeting cannot
  * appear three times for the same block.
  */
-export function detectConflicts(
+export function detectPlanConflicts(
   blocks: readonly PlannerBlock[],
   busy: readonly BusyPeriod[],
   minOverlap: number = MIN_CONFLICT_MINUTES,
@@ -191,7 +191,7 @@ export function resolveConflicts(
   const ordered = [...blocks].sort(
     (a, b) => a.startMinute - b.startMinute || a.id.localeCompare(b.id),
   )
-  const conflicts = new Map(detectConflicts(ordered, busy).map((c) => [c.blockId, c]))
+  const conflicts = new Map(detectPlanConflicts(ordered, busy).map((c) => [c.blockId, c]))
   const taken: BusyPeriod[] = [...busy]
   const placements: PlannerBlock[] = []
   const moved: ResolveResult['moved'] = []

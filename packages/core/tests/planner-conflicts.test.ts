@@ -5,10 +5,10 @@ import {
   busyForDay,
   busyFromAcademicPeriods,
   degradedPlan,
-  detectConflicts,
+  detectPlanConflicts,
   nextFreeSlot,
   resolveConflicts,
-  weekdayOf,
+  planWeekdayOf,
   type CalendarEvent,
   type PlannerBlock,
 } from '../src/planner/conflicts'
@@ -31,7 +31,7 @@ describe('busy periods for a day', () => {
       weekdays: [3],
       title: 'Standup',
     }
-    expect(weekdayOf(WEDNESDAY)).toBe(3)
+    expect(planWeekdayOf(WEDNESDAY)).toBe(3)
     expect(busyForDay([event], WEDNESDAY, ['work'])).toEqual([
       { calendarId: 'work', startMinute: 600, endMinute: 660, title: 'Standup', allDay: false },
     ])
@@ -83,11 +83,11 @@ describe('conflict detection', () => {
     const touching: PlannerBlock[] = [
       { id: 'b1', startMinute: at('10:55'), endMinute: at('11:30') },
     ]
-    expect(detectConflicts(touching, busy)).toEqual([])
+    expect(detectPlanConflicts(touching, busy)).toEqual([])
     const overlapping: PlannerBlock[] = [
       { id: 'b2', startMinute: at('10:54'), endMinute: at('11:30') },
     ]
-    expect(detectConflicts(overlapping, busy)).toHaveLength(1)
+    expect(detectPlanConflicts(overlapping, busy)).toHaveLength(1)
   })
 
   it('reports each block once, with its worst overlap', () => {
@@ -107,7 +107,7 @@ describe('conflict detection', () => {
         allDay: false,
       },
     ]
-    const conflicts = detectConflicts(
+    const conflicts = detectPlanConflicts(
       [{ id: 'block', startMinute: at('10:00'), endMinute: at('11:00') }],
       twoMeetings,
     )
