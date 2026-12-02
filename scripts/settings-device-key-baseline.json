@@ -9,7 +9,6 @@
   "practice.city": "Written by the practice section; prayer times are not computed from it. Removed when they are.",
   "practice.ramadan-from": "Written by the practice section; no seasonal window uses it. Removed when one does.",
   "practice.ramadan-to": "Written by the practice section; no seasonal window uses it. Removed when one does.",
-  "study.desired-retention": "Written by the study defaults section; FSRS uses the server-side desiredRetention. Removed when the client queue reads it, or the control points at the server field.",
   "study.new-cards-per-day": "Written by the study defaults section; the queue builder uses its own cap, and the two tests that name the key test reset and search rather than the value. Removed when the queue reads it.",
   "shortcuts.enabled": "Written by the study defaults section; the shortcut handler does not check it. Removed when the handler reads it.",
   "sync.backup-reminder": "Written by the study defaults section; nothing schedules the reminder. Removed when something does."

@@ -14,7 +14,6 @@ import {
   createTranslator,
   formatNumber,
   parseWholeNumber,
-  retentionPercent,
   type SettingDef,
 } from '@learning-hub/core'
 import { Toggle } from '@/ui'
@@ -97,11 +96,8 @@ export function StudyDefaultsSection() {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = createTranslator(locale)
   const newCards = useStoredSetting<number>('study.new-cards-per-day')
-  const retention = useStoredSetting<number>('study.desired-retention')
   const shortcuts = useStoredSetting<boolean>('shortcuts.enabled')
   const backupOn = useStoredSetting<boolean>('sync.backup-reminder')
-  const retentionDef = SETTINGS_REGISTRY.get('study.desired-retention') as SettingDef
-  const pct = (n: number) => formatNumber(n, locale, { style: 'percent', maximumFractionDigits: 0 })
 
   return (
     <section id="settings-study-defaults" className="panel scroll-mt-32 space-y-5 md:scroll-mt-24">
@@ -114,30 +110,6 @@ export function StudyDefaultsSection() {
         <p className="text-sm text-secondary">{t('settings.study.zeroNew')}</p>
       ) : null}
       <WholeNumberRow id="study.review-cap" t={t} locale={locale} />
-
-      <div className="space-y-1.5">
-        <div className="flex items-center justify-between gap-3">
-          <label htmlFor="study.desired-retention" className="label">
-            {t(retentionDef.labelKey)}
-          </label>
-          <span className="text-sm tabular-nums text-tertiary">
-            {pct(retentionPercent(retention) / 100)}
-          </span>
-        </div>
-        <p className="text-sm text-tertiary">
-          {t(retentionDef.descriptionKey)} {t('settings.study.retention.tradeoff')}
-        </p>
-        <input
-          id="study.desired-retention"
-          type="range"
-          min={retentionDef.min}
-          max={retentionDef.max}
-          step={0.01}
-          value={retention}
-          onChange={(e) => writeStoredSetting('study.desired-retention', Number(e.target.value))}
-          className="w-full accent-indigo-500"
-        />
-      </div>
 
       <ToggleRow id="shortcuts.enabled" t={t} />
       <ToggleRow id="shortcuts.keep-chords" t={t} disabled={shortcuts} />
