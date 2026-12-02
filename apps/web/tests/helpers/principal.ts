@@ -112,3 +112,42 @@ export class OwnerRequest extends Request {
 export function ownerInit(init: RequestInit = {}): RequestInit {
   return { ...init, headers: { ...ownerHeaders(), ...(init.headers as Record<string, string>) } }
 }
+
+/**
+ * The actor id of the owner behind `ownerHeaders()`. Routes bind the acting identity to the
+ * session, so a route test names this actor instead of an invented one.
+ */
+export function ownerActorId(): string {
+  ownerHeaders()
+  const id = getOwnerActorId({ db: getDb() })
+  if (!id) throw new Error('no owner paired')
+  return id
+}
+
+/**
+ * Give the test owner a seat in a page workspace the test just created. The page routes check the
+ * seat against the auth `workspaces` table, which `POST /api/workspaces` does not fill.
+ */
+export async function seatOwnerIn(workspaceId: string): Promise<void> {
+  const { getDb, workspaces } = await import('@learning-hub/db')
+  const db = getDb()
+  const actorId = ownerActorId()
+  if (
+    db
+      .select()
+      .from(workspaces)
+      .all()
+      .some((w) => w.id === workspaceId)
+  )
+    return
+  db.insert(workspaces)
+    .values({
+      id: workspaceId,
+      name: 'test seat',
+      slug: `seat-${workspaceId.toLowerCase()}`,
+      createdBy: actorId,
+      createdWith: {},
+      createdAt: new Date().toISOString(),
+    })
+    .run()
+}

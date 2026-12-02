@@ -37,6 +37,8 @@ import {
   type GuardianArchetype,
 } from '@learning-hub/core'
 import type { CardContent, CardFormat, Grade } from '@learning-hub/core/types'
+import { createTranslator, type Translator } from '@learning-hub/core/i18n/index'
+import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useReducedMotion } from '@/lib/useReducedMotion'
 import {
@@ -250,7 +252,12 @@ const GRADE_BUTTONS: { grade: Grade; label: string }[] = [
 const CHALLENGE_OPTIONS = ['5', '10', '15', '20'] as const
 const DEFAULT_CHALLENGES = '10'
 
-const GRADE_LABEL: Record<number, string> = { 1: 'Again', 2: 'Hard', 3: 'Good', 4: 'Easy' }
+const GRADE_LABEL: Record<number, string> = {
+  1: 'arena.grade.again',
+  2: 'arena.grade.hard',
+  3: 'arena.grade.good',
+  4: 'arena.grade.easy',
+}
 const GRADE_TONE: Record<number, 'danger' | 'warning' | 'accent' | 'success'> = {
   1: 'danger',
   2: 'warning',
@@ -259,22 +266,27 @@ const GRADE_TONE: Record<number, 'danger' | 'warning' | 'accent' | 'success'> = 
 }
 
 const STATE_LABEL: Record<number, string> = {
-  0: 'New',
-  1: 'Learning',
-  2: 'Review',
-  3: 'Relearning',
+  0: 'arena.state.new',
+  1: 'arena.state.learning',
+  2: 'arena.state.review',
+  3: 'arena.state.relearning',
+}
+
+/** The key for a scheduling state, falling back to Review. */
+function stateLabelKey(state: number): string {
+  return state in STATE_LABEL ? STATE_LABEL[state]! : 'arena.state.review'
 }
 
 /** Compact "in 5m / in 2d" style label for a due timestamp. */
-function dueLabel(dueIso: string, nowMs: number): string {
+function dueLabel(dueIso: string, nowMs: number, t: Translator['t']): string {
   const diffMs = Date.parse(dueIso) - nowMs
-  if (diffMs <= 0) return 'due now'
+  if (diffMs <= 0) return t('arena.due.now')
   const mins = Math.round(diffMs / 60_000)
-  if (mins < 60) return `in ${mins}m`
+  if (mins < 60) return t('arena.due.minutes', { count: mins })
   const hours = Math.round(mins / 60)
-  if (hours < 48) return `in ${hours}h`
+  if (hours < 48) return t('arena.due.hours', { count: hours })
   const days = Math.round(hours / 24)
-  return `in ${days}d`
+  return t('arena.due.days', { count: days })
 }
 
 // ─── Card text extraction (mirrors the review page's voice helpers) ─────────
@@ -310,6 +322,7 @@ function cardBack(card: ArenaCard): string {
 // ─── Page ───────────────────────────────────────────────────────────────────
 
 export default function Arena3DPage() {
+  const tr = createTranslator(useStoredSetting<string>('language.locale')).t
   const reducedMotion = useReducedMotion()
   const { toast } = useToast()
   const arenaHandle = useRef<ArenaCanvasHandle>(null)
@@ -817,7 +830,7 @@ export default function Arena3DPage() {
                 onClick={() => void startSession()}
                 disabled={phase === 'loading'}
               >
-                <Swords className="mr-2 h-4 w-4" aria-hidden="true" />
+                <Swords className="me-2 h-4 w-4" aria-hidden="true" />
                 {phase === 'loading' ? 'Entering…' : 'Enter the arena'}
               </Button>
               <p className="text-xs text-faint">
@@ -995,7 +1008,7 @@ export default function Arena3DPage() {
               <li key={run.id} data-testid="arena-run-row">
                 <button
                   type="button"
-                  className="flex w-full flex-wrap items-center gap-2 text-left text-sm"
+                  className="flex w-full flex-wrap items-center gap-2 text-start text-sm"
                   onClick={() => toggleRunDetail(run.id)}
                   aria-expanded={expandedRunId === run.id}
                   data-testid={`arena-run-toggle-${run.id}`}
@@ -1008,12 +1021,12 @@ export default function Arena3DPage() {
                   </span>
                   <span className="text-faint">combo ×{run.bestCombo}</span>
                   <span className="text-faint">score {run.score}</span>
-                  <span className="ml-auto text-xs text-faint">
+                  <span className="ms-auto text-xs text-faint">
                     {new Date(run.createdAt).toLocaleDateString()}
                   </span>
                 </button>
                 {expandedRunId === run.id ? (
-                  <div className="mt-1.5 pl-4" data-testid="arena-run-detail">
+                  <div className="mt-1.5 ps-4" data-testid="arena-run-detail">
                     {runDetailLoading ? (
                       <p className="text-xs text-faint">Loading the round log…</p>
                     ) : runDetail && runDetail.rounds.length > 0 ? (
@@ -1031,9 +1044,11 @@ export default function Arena3DPage() {
                                 {contentFront(entry?.content ?? null)}
                               </span>
                               <Badge tone={GRADE_TONE[round.grade] ?? 'neutral'}>
-                                {GRADE_LABEL[round.grade] ?? round.grade}
+                                {round.grade in GRADE_LABEL
+                                  ? tr(GRADE_LABEL[round.grade]!)
+                                  : round.grade}
                               </Badge>
-                              <span className="ml-auto text-faint">
+                              <span className="ms-auto text-faint">
                                 {(round.timeMs / 1000).toFixed(1)}s
                               </span>
                             </li>
@@ -1245,7 +1260,7 @@ export default function Arena3DPage() {
                     >
                       {g.label}
                       {currentCard.previews?.[g.grade] ? (
-                        <span className="ml-2 text-xs opacity-70">
+                        <span className="ms-2 text-xs opacity-70">
                           {currentCard.previews[g.grade]}
                         </span>
                       ) : null}
@@ -1389,7 +1404,7 @@ export default function Arena3DPage() {
                               {card ? cardFront(card) : `Card ${ex.cardId}`}
                             </span>
                             <Badge tone={GRADE_TONE[ex.grade] ?? 'neutral'}>
-                              {GRADE_LABEL[ex.grade] ?? ex.grade}
+                              {ex.grade in GRADE_LABEL ? tr(GRADE_LABEL[ex.grade]!) : ex.grade}
                             </Badge>
                             {ex.crit ? (
                               <Badge tone="warning" data-testid="recap-crit">
@@ -1409,17 +1424,22 @@ export default function Arena3DPage() {
                             {ex.counterTaken > 0 ? (
                               <span className="text-xs text-rose-500">-{ex.counterTaken} HP</span>
                             ) : null}
-                            <span className="ml-auto text-xs text-faint">
+                            <span className="ms-auto text-xs text-faint">
                               +{ex.scoreDelta} · {(ex.timeMs / 1000).toFixed(1)}s
                             </span>
                             {sched ? (
                               <span
                                 className="text-xs text-faint"
                                 data-testid="recap-schedule"
-                                title={`${STATE_LABEL[sched.state] ?? 'Review'} · rep ${sched.reps}`}
+                                title={tr('arena.recap.scheduleTitle', {
+                                  state: tr(stateLabelKey(sched.state)),
+                                  reps: sched.reps,
+                                })}
                               >
-                                → {STATE_LABEL[sched.state] ?? 'Review'}{' '}
-                                {dueLabel(sched.due, Date.now())}
+                                {tr('arena.recap.scheduleLine', {
+                                  state: tr(stateLabelKey(sched.state)),
+                                  due: dueLabel(sched.due, Date.now(), tr),
+                                })}
                               </span>
                             ) : null}
                           </li>
@@ -1451,7 +1471,7 @@ export default function Arena3DPage() {
             )}
             <div className="flex flex-wrap items-center gap-3">
               <Button onClick={playAgain} data-testid="arena-play-again">
-                <RotateCcw className="mr-2 h-4 w-4" aria-hidden="true" />
+                <RotateCcw className="me-2 h-4 w-4" aria-hidden="true" />
                 Back to the gate
               </Button>
               {settlement && settledRunId && weakCount > 0 ? (
@@ -1460,7 +1480,7 @@ export default function Arena3DPage() {
                   onClick={() => void startDrill()}
                   data-testid="arena-drill-weak"
                 >
-                  <Swords className="mr-2 h-4 w-4" aria-hidden="true" />
+                  <Swords className="me-2 h-4 w-4" aria-hidden="true" />
                   Drill the {weakCount} weak card{weakCount === 1 ? '' : 's'}
                 </Button>
               ) : null}

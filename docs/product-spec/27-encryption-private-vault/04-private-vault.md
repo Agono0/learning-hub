@@ -2,6 +2,8 @@
 
 The vault stores secrets the learner needs for study: exam portal logins, a school account, recovery codes, a card for a paid course, an identity number. It is a local store, encrypted per item, unlocked by the app lock secret. No vault exists in the repo today; `packages/core/src/focus-lock/pin.ts` provides the PIN record this folder builds on.
 
+**Citation check, 2026-12-02, main d1fefbaea:** 1 ticked entry in this file cite a path that does not resolve. Each is flagged in place under its Baseline line with what was checked and what the code actually does; no claim is corrected or deleted and every acceptance box is untouched.
+
 ### ENC-030 Vault item model and kinds
 
 - **Parent / sub-features:** children ENC-034 (fields per kind), ENC-032 (encryption), ENC-033 (search)
@@ -234,6 +236,7 @@ The vault stores secrets the learner needs for study: exam portal logins, a scho
 - **Test plan:** unit (entry shapes, retention), UI (activity list), manual script (unlock, copy, delete an item, read the log).
 - **Sources:** our design.
 - **Baseline:** AS-BUILT: the rules live in `packages/core/src/private-vault/access-log.ts`, rows are written by `apps/web/src/lib/private-vault-controller.ts`, and the list is `VaultActivity.tsx` inside the vault settings. Still to do: the `export` and `import` rows wait on the encrypted export path (ENC-036), which has no screen yet.
+- **Citation check (2026-12-02, main d1fefbaea):** `core/src/vault/` does not resolve as written; it is `packages/core/src/vault/`. The path is missing its leading directory, nothing more.
 - **Arabic and RTL:** Action names are translated verbs in the past tense; times use the relative format from 13.
 
 ### ENC-039 Deleting a vault item and shredding the key

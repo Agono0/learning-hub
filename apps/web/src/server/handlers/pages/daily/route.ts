@@ -2,6 +2,7 @@ import { z } from 'zod'
 import { listStoredPages, openDailyStoredPage } from '@learning-hub/db'
 import { dailyPagesInMonth } from '@learning-hub/core/pages/index'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageScope } from '../route'
 
 /**
@@ -31,6 +32,7 @@ export const GET = withRoute(async (req: Request) =>
   }),
 )
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, schema)
   return pageAction(() => {
     let now = new Date()
