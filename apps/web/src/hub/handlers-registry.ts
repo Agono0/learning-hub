@@ -1515,3 +1515,7 @@ import * as l11bBulkReplace from '../server/handlers/cards/bulk-replace/route'
 import * as l11bBulkReplaceUndo from '../server/handlers/cards/bulk-replace/undo/route'
 add('cards/bulk-replace', l11bBulkReplace)
 add('cards/bulk-replace/undo', l11bBulkReplaceUndo)
+
+// Lane L5 access overview: a person's own "what can I reach" view (spec 11.103, PRM-1070..1079).
+import * as l5AccessOverviewRoute from '../server/handlers/access/overview/route'
+add('access/overview', l5AccessOverviewRoute)

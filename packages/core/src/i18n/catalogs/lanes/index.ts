@@ -42,6 +42,7 @@ import * as l7rf from './l7-review-flow'
 import * as l11b from './l11b-calendar-feed'
 import * as l11br from './l11b-card-replace'
 import * as a16 from './a16-idea-inbox'
+import * as l5ao from './l5-access-overview'
 
 export const LANE_FILES = {
   'l1-editor-databases': l1,
@@ -82,6 +83,7 @@ export const LANE_FILES = {
   'l7-review-flow': l7rf,
   'l11b-calendar-feed': l11b,
   'a16-idea-inbox': a16,
+  'l5-access-overview': l5ao,
 } as const
 
 export const LANE_EN: Record<string, string> = Object.assign(

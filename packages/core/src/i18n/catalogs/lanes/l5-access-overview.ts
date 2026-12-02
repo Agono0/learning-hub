@@ -1,0 +1,161 @@
+/**
+ * Message keys owned by the access overview (spec 11.103, PRM-1070 to PRM-1079). Add this lane's
+ * keys here, in both locales, and nowhere else. Needs one line in lanes/index.ts at integration.
+ *
+ * The seven limit sentences are separate keys on purpose: the spec asks for each limit to be its
+ * own Arabic sentence so the list survives translation in order.
+ */
+export const en: Record<string, string> = {
+  'access.overview.title': 'What you can reach',
+  'access.overview.subtitle':
+    'Every workspace you are in, the role you hold there, and the items you can read. Counts come from your access, not from what you have opened.',
+  'access.overview.error.load': 'Could not load your access. Try again.',
+  'access.overview.rows.label': 'Your workspaces',
+  'access.overview.row.items': '{count} items you can read',
+  'access.overview.row.items.hidden': 'Your access here is paused, so the count is hidden',
+  'access.overview.row.open': 'Show items',
+  'access.overview.row.close': 'Hide items',
+  'access.overview.badge.guest': 'Guest',
+  'access.overview.badge.suspended': 'Paused',
+  'access.overview.badge.archived': 'Archived',
+  'access.overview.role.owner': 'Owner',
+  'access.overview.role.admin': 'Admin',
+  'access.overview.role.editor': 'Editor',
+  'access.overview.role.commenter': 'Commenter',
+  'access.overview.role.viewer': 'Viewer',
+  'access.overview.powers.heading': 'What you can do here',
+  'access.overview.powers.cannot': 'You cannot: {list}.',
+  'access.overview.powers.owner': 'Only the owner can: {list}.',
+  'access.overview.powers.readonly': 'This workspace is archived, so only the read powers remain.',
+  'access.overview.items.heading': 'Items you can read',
+  'access.overview.items.manageOnly': 'Only items I can change',
+  'access.overview.items.empty': 'Nothing here matches. That is a real answer, not an error.',
+  'access.overview.items.root': 'At the top level',
+  'access.overview.items.manage': 'You can change this',
+  'access.overview.items.link': 'Reached by a link',
+  'access.overview.items.truncated':
+    'Showing the first {shown} of {total} items. Search the workspace for the rest.',
+  'access.overview.export.action': 'Export my access',
+  'access.overview.export.warning':
+    'A plain text file, at most {cap} items per workspace. It is yours to keep.',
+  'access.overview.admin.heading': 'A person’s access',
+  'access.overview.admin.banner':
+    'You are reading {person}’s access. They are told that you did, with the time.',
+  'access.overview.admin.notice': 'Read by {admin} at {time}.',
+  'access.overview.admin.noExport': 'This view cannot be exported: an export leaves the product.',
+  'access.overview.empty.title': 'You cannot reach anything yet',
+  'access.overview.empty.body':
+    'No workspace lists you right now. If you were removed, ask the person who removed you for access again.',
+  'access.overview.empty.request': 'Ask for access',
+  'access.overview.empty.requestPath': '/settings?tab=access',
+  'access.overview.limits.heading': 'What this page cannot tell you',
+  'access.overview.limit.link':
+    'An item you can reach only through a link you have not opened is marked, not listed with its name.',
+  'access.overview.limit.audience':
+    'It does not show who else can read an item. That is the item’s own audience, not your view.',
+  'access.overview.limit.check':
+    'It is never more right than the item itself. If the two disagree, the item decides and the disagreement is a bug we record.',
+  'access.overview.limit.suspended':
+    'It shows no count for a workspace where your access is paused.',
+  'access.overview.limit.export':
+    'An admin cannot export your overview for you, and you cannot export someone else’s.',
+  'access.overview.limit.activity':
+    'It says what you can reach, not what you did. Opens are a separate report.',
+  'access.overview.limit.security':
+    'Nothing here weakens a permission check. If this page and a security rule disagree, the rule wins and the decision is recorded.',
+  'access.overview.power.content.read': 'Read shared pages and databases',
+  'access.overview.power.content.comment': 'Comment on shared pages',
+  'access.overview.power.content.create': 'Create pages, cards and collections',
+  'access.overview.power.content.edit': 'Edit shared content',
+  'access.overview.power.content.delete': 'Delete shared content',
+  'access.overview.power.sharing.invite': 'Share pages and manage share links',
+  'access.overview.power.sharing.publish': 'Publish pages to the web',
+  'access.overview.power.members.read': 'See the member list',
+  'access.overview.power.members.invite': 'Invite new members',
+  'access.overview.power.members.role': 'Change a member’s role',
+  'access.overview.power.members.remove': 'Remove a member',
+  'access.overview.power.settings.workspace': 'Change workspace settings',
+  'access.overview.power.settings.roles': 'Create and edit custom roles',
+  'access.overview.power.settings.domains': 'Manage join domains',
+  'access.overview.power.audit.read': 'Read and export the audit log',
+  'access.overview.power.billing.view': 'See plan and usage',
+  'access.overview.power.billing.manage': 'Change the plan and billing details',
+  'access.overview.power.danger.transfer-ownership': 'Transfer workspace ownership',
+  'access.overview.power.danger.delete-workspace': 'Delete the workspace',
+  'access.overview.power.marketplace.moderate': 'Hide, remove or take down marketplace items',
+}
+
+export const ar: Record<string, string> = {
+  'access.overview.title': 'اللي تقدر توصله',
+  'access.overview.subtitle':
+    'كل مساحة إنت عضو فيها، ودورك فيها، والعناصر اللي تقدر تقراها. الأعداد بتتحسب من صلاحياتك، مش من اللي فتحته.',
+  'access.overview.error.load': 'مش قدرنا نحمّل صلاحياتك. جرّب تاني.',
+  'access.overview.rows.label': 'مساحاتك',
+  'access.overview.row.items': '{count} عنصر تقدر تقراه',
+  'access.overview.row.items.hidden': 'وصولك هنا موقوف، فبنخفي العدد',
+  'access.overview.row.open': 'اعرض العناصر',
+  'access.overview.row.close': 'اخفي العناصر',
+  'access.overview.badge.guest': 'ضيف',
+  'access.overview.badge.suspended': 'موقوف',
+  'access.overview.badge.archived': 'مؤرشف',
+  'access.overview.role.owner': 'المالك',
+  'access.overview.role.admin': 'مشرف',
+  'access.overview.role.editor': 'محرّر',
+  'access.overview.role.commenter': 'معلّق',
+  'access.overview.role.viewer': 'قارئ',
+  'access.overview.powers.heading': 'اللي تقدر تعمله هنا',
+  'access.overview.powers.cannot': 'مش تقدر: {list}.',
+  'access.overview.powers.owner': 'المالك بس يقدر: {list}.',
+  'access.overview.powers.readonly': 'المساحة دي مؤرشفة، فمفضل بس صلاحيات القراءة.',
+  'access.overview.items.heading': 'عناصر تقدر تقراها',
+  'access.overview.items.manageOnly': 'العناصر اللي أقدر أعدّلها بس',
+  'access.overview.items.empty': 'مفيش حاجة مطابقة هنا. دي إجابة حقيقية مش خطأ.',
+  'access.overview.items.root': 'في المستوى الأول',
+  'access.overview.items.manage': 'تقدر تعدّله',
+  'access.overview.items.link': 'متاح من لينك',
+  'access.overview.items.truncated':
+    'بنعرض أول {shown} من {total} عنصر. ابحث في المساحة عن الباقي.',
+  'access.overview.export.action': 'صدّر صلاحياتي',
+  'access.overview.export.warning':
+    'ملف نصي عادي، بحد أقصى {cap} عنصر لكل مساحة. الملف بتاعك تحتفظ بيه.',
+  'access.overview.admin.heading': 'صلاحيات شخص',
+  'access.overview.admin.banner': 'إنت بتقرا صلاحيات {person}. هو هيعرف إنك عملت كده، ومعاه الوقت.',
+  'access.overview.admin.notice': 'قراها {admin} الساعة {time}.',
+  'access.overview.admin.noExport': 'الشاشة دي مش بتتصدّر: التصدير بيخرج من المنتج.',
+  'access.overview.empty.title': 'لسه مفيش حاجة تقدر توصلها',
+  'access.overview.empty.body': 'مفيش مساحة بتضمّك دلوقتي. لو حد شالك، اطلب منه الصلاحية تاني.',
+  'access.overview.empty.request': 'اطلب صلاحية',
+  'access.overview.empty.requestPath': '/settings?tab=access',
+  'access.overview.limits.heading': 'اللي الصفحة دي مش بتقوله',
+  'access.overview.limit.link':
+    'العنصر اللي متاح من لينك لسه مفتحتهوش بيتعلّم عليه، مش بيتكتب باسمه.',
+  'access.overview.limit.audience':
+    'مش بتقول مين تاني يقدر يقرا العنصر. دي جمهور العنصر نفسه، مش شاشتك.',
+  'access.overview.limit.check':
+    'مش أصح من العنصر نفسه. لو اختلفوا، العنصر هو اللي يحكم، والاختلاف عيب بنسجّله.',
+  'access.overview.limit.suspended': 'مش بتعرض عدد لمساحة وصولك فيها موقوف.',
+  'access.overview.limit.export': 'المشرف مش بيصدّر شاشتك بدالك، وإنت مش بتصدّر شاشة حد تاني.',
+  'access.overview.limit.activity': 'بتقول توصل لإيه، مش عملت إيه. الفتحات تقرير لوحده.',
+  'access.overview.limit.security':
+    'مفيش حاجة هنا بتضعّف فحص الصلاحية. لو الصفحة دي اختلفت مع قاعدة أمان، القاعدة تكسب والقرار بيتسجّل.',
+  'access.overview.power.content.read': 'قراءة الصفحات وقواعد البيانات المشتركة',
+  'access.overview.power.content.comment': 'التعليق على الصفحات المشتركة',
+  'access.overview.power.content.create': 'إنشاء صفحات وكروت ومجموعات',
+  'access.overview.power.content.edit': 'تعديل المحتوى المشترك',
+  'access.overview.power.content.delete': 'حذف المحتوى المشترك',
+  'access.overview.power.sharing.invite': 'مشاركة الصفحات وإدارة لينكات المشاركة',
+  'access.overview.power.sharing.publish': 'نشر الصفحات على الويب',
+  'access.overview.power.members.read': 'رؤية قائمة الأعضاء',
+  'access.overview.power.members.invite': 'دعوة أعضاء جدد',
+  'access.overview.power.members.role': 'تغيير دور عضو',
+  'access.overview.power.members.remove': 'إزالة عضو',
+  'access.overview.power.settings.workspace': 'تغيير إعدادات المساحة',
+  'access.overview.power.settings.roles': 'إنشاء وتعديل الأدوار المخصّصة',
+  'access.overview.power.settings.domains': 'إدارة نطاقات الانضمام',
+  'access.overview.power.audit.read': 'قراءة وتصدير سجل التغييرات',
+  'access.overview.power.billing.view': 'رؤية الخطة والاستخدام',
+  'access.overview.power.billing.manage': 'تغيير الخطة وبيانات الفوترة',
+  'access.overview.power.danger.transfer-ownership': 'نقل ملكية المساحة',
+  'access.overview.power.danger.delete-workspace': 'حذف المساحة',
+  'access.overview.power.marketplace.moderate': 'إخفاء أو إزالة أو إنزال عناصر السوق',
+}
