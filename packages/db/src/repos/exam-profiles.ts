@@ -363,6 +363,8 @@ export function submitExamAttempt(
     answers: readonly ExamAnswerRecord[]
     score: PaperScore
     status: 'submitted' | 'expired'
+    /** The diacritics policy the answers were graded under, kept so the review can regrade the same way. */
+    diacriticsPolicy?: (typeof examAttempts.$inferSelect)['diacriticsPolicy']
   },
   opts: ExamProfileOptions = {},
 ): boolean {
@@ -377,6 +379,7 @@ export function submitExamAttempt(
       bandNameEn: result.score.band?.nameEn ?? null,
       bandNameAr: result.score.band?.nameAr ?? null,
       status: result.status,
+      diacriticsPolicy: result.diacriticsPolicy ?? null,
       submittedAt: at,
       updatedAt: at,
     })

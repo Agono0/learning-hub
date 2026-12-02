@@ -51,6 +51,7 @@ import type {
   ExamProfileConfig,
   PaperScore,
 } from '@learning-hub/core/exam-profiles'
+import type { DiacriticsPolicy as ExamDiacriticsPolicy } from '@learning-hub/core/exam-sim'
 import type { ExamPackState } from '@learning-hub/core/exam-packs'
 import type { AcademicPeriodDraft } from '@learning-hub/core/exam-dates'
 
@@ -7721,6 +7722,8 @@ export const examAttempts = table(
     startedAt: text('started_at').notNull(),
     endsAt: text('ends_at').notNull(),
     submittedAt: text('submitted_at'),
+    /** The diacritics policy the sitting was graded under; null for sittings closed before it was stored. */
+    diacriticsPolicy: text('diacritics_policy').$type<ExamDiacriticsPolicy>(),
     score: text('score', { mode: 'json' }).$type<PaperScore | null>(),
     passed: integer('passed', { mode: 'boolean' }),
     bandNameEn: text('band_name_en'),

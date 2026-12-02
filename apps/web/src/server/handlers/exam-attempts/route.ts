@@ -96,6 +96,7 @@ export const GET = withRoute(async (req: Request) => {
         paper: attempt.paper,
         answers: attempt.answers,
         endsAtMs: new Date(attempt.endsAt).getTime(),
+        ...(attempt.diacriticsPolicy ? { deckPolicy: attempt.diacriticsPolicy } : {}),
       }),
     })
   }
@@ -153,15 +154,17 @@ export const POST = withRoute(async (req: Request) => {
   }
   const body = await readJson(req, answersSchema)
   const endsAtMs = new Date(attempt.endsAt).getTime()
+  const diacriticsPolicy = body.diacriticsPolicy ?? 'ignore-diacritics'
   const graded = gradePaper(attempt.configSnapshot, attempt.paper, body.answers, {
     endsAtMs,
-    deckPolicy: body.diacriticsPolicy ?? 'ignore-diacritics',
+    deckPolicy: diacriticsPolicy,
   })
   const status = Date.now() > endsAtMs ? 'expired' : 'submitted'
   examProfilesRepo.submitExamAttempt(id, {
     answers: body.answers,
     score: graded.score,
     status,
+    diacriticsPolicy,
   })
   return Response.json({
     attempt: {

@@ -184,3 +184,81 @@ describe('resume and discard (ARE-237)', () => {
     expect((await R.DELETE(del(`id=${ids.running}`))).status).toBe(404)
   })
 })
+
+describe('review under the submit-time policy (ARE-041)', () => {
+  // The learner typed the word with marks; the paper accepts it without. Strict says wrong,
+  // ignore-diacritics says right, so the review can only agree with the score if it knows the policy.
+  const MARKED = 'كِتَاب'
+  async function sit(policy?: 'strict' | 'ignore-diacritics') {
+    const db = await import('@learning-hub/db')
+    const { EXAM_PROFILE_PRESETS } = await import('@learning-hub/core/exam-profiles')
+    const config = EXAM_PROFILE_PRESETS[0]!.config
+    const profileId = db.examProfilesRepo.listExamProfiles({ includeArchived: true })[0]!.id
+    const startedAt = new Date().toISOString()
+    const id = db
+      .getDb()
+      .insert(db.examAttempts)
+      .values({
+        profileId,
+        profileVersion: 1,
+        configSnapshot: config,
+        paper: {
+          seed: 1,
+          order: ['s'],
+          report: {},
+          sections: [
+            {
+              id: 's',
+              questions: [
+                { cardId: 2, sectionId: 's', type: 'typed', prompt: 'Q', accepted: ['كتاب'] },
+              ],
+            },
+          ],
+        } as never,
+        status: 'running',
+        startedAt,
+        endsAt: new Date(Date.now() + 3_600_000).toISOString(),
+      })
+      .returning()
+      .get().id
+    const post = new Request(`http://x/api/exam-attempts?id=${id}`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({
+        answers: [{ cardId: 2, value: MARKED, savedAtMs: Date.now() }],
+        ...(policy ? { diacriticsPolicy: policy } : {}),
+      }),
+    })
+    expect((await R.POST(post)).status).toBe(200)
+    return id
+  }
+  const correctOf = async (id: number) => {
+    const { review } = (await (await R.GET(get(`id=${id}&review=1`))).json()) as {
+      review: { sections: Array<{ lines: Array<{ correct: boolean }> }> }
+    }
+    return review.sections[0]!.lines[0]!.correct
+  }
+
+  it('a strict sitting is reviewed strict, so the line stays wrong as it was scored', async () => {
+    expect(await correctOf(await sit('strict'))).toBe(false)
+  })
+
+  it('an ignore-diacritics sitting is reviewed as right', async () => {
+    expect(await correctOf(await sit('ignore-diacritics'))).toBe(true)
+  })
+
+  it('stores the policy on the sitting, defaulting to ignore-diacritics when none is sent', async () => {
+    const db = await import('@learning-hub/db')
+    const strict = db.examProfilesRepo.getExamAttempt(await sit('strict'))
+    const none = db.examProfilesRepo.getExamAttempt(await sit())
+    expect(strict?.diacriticsPolicy).toBe('strict')
+    expect(none?.diacriticsPolicy).toBe('ignore-diacritics')
+  })
+
+  it('a sitting closed before the column existed (null) is still reviewed under the default', async () => {
+    expect(ids.submitted).toBeGreaterThan(0)
+    const db = await import('@learning-hub/db')
+    expect(db.examProfilesRepo.getExamAttempt(ids.submitted)?.diacriticsPolicy).toBeNull()
+    expect((await R.GET(get(`id=${ids.submitted}&review=1`))).status).toBe(200)
+  })
+})
