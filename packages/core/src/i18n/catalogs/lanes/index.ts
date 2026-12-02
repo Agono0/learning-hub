@@ -191,7 +191,6 @@ export const LANE_FILES = {
   'l11b-deck-reset': l11brs,
   'l11b-deck-color': l11bdc,
   'l11b-print': l11bpr,
-  'l11b-card-draft': l11bcd,
   'l11b-card-reports': l11brp,
   'l11b-saved-selections': l11bs,
   'l11b-daily-goal': l11bg,
