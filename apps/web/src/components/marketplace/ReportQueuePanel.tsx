@@ -11,10 +11,7 @@
  * `ReportQueuePanel` fetches the queue and posts decisions.
  */
 import React, { useCallback, useEffect, useState } from 'react'
-import {
-  REPORT_REASON_LABEL_KEY,
-  type ReportReason,
-} from '@learning-hub/core/online/reports'
+import { REPORT_REASON_LABEL_KEY, type ReportReason } from '@learning-hub/core/online/reports'
 import {
   NOTE_MIN_CHARS,
   TAKEDOWN_REASON_LABEL_KEY,
@@ -39,14 +36,6 @@ export interface QueueEntry {
 
 const DECISIONS = ['hide', 'restore', 'remove'] as const
 
-/**
- * `.btn` sets its indigo background in unlayered CSS, and an unlayered rule beats a Tailwind
- * utility, so `variant="danger"` alone still renders indigo. These two buttons are the destructive
- * ones on this screen and they have to look it, so they take `.btn-danger`, which is unlayered like
- * `.btn` and therefore wins. The shared variant is a separate decision: 22 files use it, and
- * changing it there changes how all of them look.
- */
-const DANGER_CLASS = 'btn-danger'
 const TAKEDOWN_REASONS = Object.keys(TAKEDOWN_REASON_LABEL_KEY) as TakedownReason[]
 
 function daysAgo(at: number | null, now: number): string {
@@ -162,7 +151,6 @@ export function ReportQueueView({
                       from a single click: it opens the confirmation below. */}
                   <Button
                     variant="danger"
-                    className={DANGER_CLASS}
                     disabled={busy}
                     aria-expanded={form !== null}
                     onClick={() =>
@@ -258,12 +246,7 @@ export function TakedownConfirm({
         {t('marketplace.queue.takedown.noteHint', { n: NOTE_MIN_CHARS })}
       </p>
       <div className="flex flex-wrap items-center gap-2">
-        <Button
-          variant="danger"
-          className={DANGER_CLASS}
-          disabled={busy || !noteOk}
-          onClick={onConfirm}
-        >
+        <Button variant="danger" disabled={busy || !noteOk} onClick={onConfirm}>
           {t('marketplace.queue.takedown.send')}
         </Button>
         <Button variant="ghost" disabled={busy} onClick={onCancel}>
@@ -308,7 +291,11 @@ export function ReportQueuePanel({ t }: { t: T }) {
     void load()
   }, [load])
 
-  async function decide(itemId: string, action: string, extra?: { reason?: string; note?: string }) {
+  async function decide(
+    itemId: string,
+    action: string,
+    extra?: { reason?: string; note?: string },
+  ) {
     setBusy(true)
     try {
       await apiSend('/api/marketplace/moderate', 'POST', {

@@ -1888,26 +1888,3 @@ html[data-lh-contrast='more'] :focus-visible {
     animation: none;
   }
 }
-
-/* DESIGN.md §6 "danger": the one destructive action on a screen. Same shape as `.btn`, in the
-   danger palette. It exists because `.btn` sets its background in unlayered CSS, and an unlayered
-   rule beats every Tailwind utility, so `bg-rose-600` on a `.btn` never wins. Declared last so it
-   wins over `.btn` for a button that carries both classes. */
-.btn-danger {
-  @apply inline-flex items-center gap-2 px-4 py-2 text-sm font-semibold text-white
-    bg-rose-600 hover:bg-rose-700 disabled:opacity-50 disabled:pointer-events-none;
-  border-radius: var(--clay-radius-sm);
-  border: 1px solid color-mix(in oklab, white 22%, transparent);
-  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0));
-  box-shadow: var(--clay-shadow-sm);
-  transition-property: background-color, box-shadow, transform, border-color;
-  transition-duration: var(--duration-fast);
-  transition-timing-function: var(--ease-clay);
-}
-.btn-danger:hover {
-  transform: translateY(-1px);
-}
-.btn-danger:active {
-  transform: translateY(0);
-  box-shadow: var(--clay-pressed);
-}
