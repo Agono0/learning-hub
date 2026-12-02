@@ -130,7 +130,8 @@ export function isHostAllowed(host: ParsedHost, config: GuardConfig): boolean {
 
 /** A write must declare JSON unless the operator opted out. */
 export function isJsonContentType(value: string | null | undefined): boolean {
-  return (value ?? '').split(';')[0]!.trim().toLowerCase() === 'application/json'
+  const type = (value ?? '').split(';')[0]!.trim().toLowerCase()
+  return type === 'application/json' || /^application\/[\w.+-]+\+json$/.test(type)
 }
 
 /** True when this request needs a bearer token at all. */
