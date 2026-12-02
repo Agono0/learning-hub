@@ -18,12 +18,17 @@ import { useReachability } from './reachability'
  * flush that runs when the server comes back, and a count the UI can show.
  */
 
-/** A failure that means "the server did not answer", as opposed to "the server said no". */
+/**
+ * A failure that means "the server did not answer", as opposed to "the server said no".
+ *
+ * An `AbortError` is deliberately NOT one of them: that is a caller cancelling, and
+ * queueing a write the user cancelled would save work they told us to drop. The
+ * transport's own deadline arrives as a `HubApiError` with code `timeout`, which is a
+ * different thing and does queue.
+ */
 function isUnreachable(err: unknown): boolean {
   if (isTimeoutError(err)) return true
-  if (err instanceof Error) {
-    return err.name === 'TypeError' || err.name === 'AbortError'
-  }
+  if (err instanceof Error) return err.name === 'TypeError'
   return false
 }
 
