@@ -63,7 +63,7 @@ export function PublisherReportQueue({ channelId }: PublisherReportQueueProps) {
   return (
     <Panel className="space-y-3">
       <h2 className="text-base font-medium">{t('l11b.report.queue.title')}</h2>
-      <p className="text-sm text-muted">{t('l11b.report.queue.anonymous')}</p>
+      <p className="text-sm text-secondary">{t('l11b.report.queue.anonymous')}</p>
       {dismissed && <Callout tone="accent">{t('l11b.report.queue.dismissed')}</Callout>}
       <ul className="space-y-2">
         {queue.map((group) => (
@@ -72,7 +72,7 @@ export function PublisherReportQueue({ channelId }: PublisherReportQueueProps) {
               <span className="font-mono text-sm">{group.sourceKey}</span>
               <Badge>{t('l11b.report.queue.count', { count: group.count })}</Badge>
             </div>
-            <p className="text-xs text-muted">
+            <p className="text-xs text-tertiary">
               {t('l11b.report.queue.firstReported', { when: formatDay(group.firstReportedAt) })}
             </p>
             <ul className="mt-2 space-y-1">

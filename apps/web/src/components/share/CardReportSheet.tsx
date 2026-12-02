@@ -64,7 +64,7 @@ export function CardReportSheet({
   return (
     <Panel className="space-y-3">
       <h2 className="text-base font-medium">{t('l11b.report.title')}</h2>
-      <p className="text-sm text-muted">{t('l11b.report.purpose')}</p>
+      <p className="text-sm text-secondary">{t('l11b.report.purpose')}</p>
       {!reportsMonitored && <Callout tone="warning">{t('l11b.report.notMonitored')}</Callout>}
 
       <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t('l11b.report.title')}>
@@ -77,7 +77,7 @@ export function CardReportSheet({
             onClick={() => setKind(option)}
             className={
               kind === option
-                ? 'rounded border border-accent px-2 py-1 text-sm'
+                ? 'rounded border border-(--hub-border-strong) px-2 py-1 text-sm'
                 : 'rounded border px-2 py-1 text-sm'
             }
           >
