@@ -45,7 +45,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** Device local `lh-permission-prefs {decisions, lastAskedAt}` (verified shape).
 - **API and events:** `detectPermissions`, `requestPermission(id)`, `recordPermissionDecision`, `resetPermissionPrefs`, `onPermissionsMaybeChanged` (verified).
 - **UI:** A list of rows; each row has the permission name, status word, reason, and a button (Allow, Open system settings, or none).
-- **Repo placement:** `packages/core/src/reader/permission-center.ts` (new), tests `packages/core/tests/permission-center.test.ts` (new)
+- **Repo placement:** `PERMISSION_CATALOG` and `detectPermissions` in `apps/web/src/platform/permissions.ts`, with `usePermissionSnapshot` in `apps/web/src/lib/use-permissions.ts` and `packages/core/src/permissions/index.ts`.
 - **Dependencies:** SWK-003, GTE-001
 - **Acceptance:**
   - [ ] Each of the five statuses renders with a word and not only a color.

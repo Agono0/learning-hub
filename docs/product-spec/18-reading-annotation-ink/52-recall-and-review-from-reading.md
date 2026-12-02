@@ -171,7 +171,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** `HighlightRow {id, sourceId, text, strength 0..1, lastReviewedAt, triaged 0|1|2}` (verified type).
 - **API and events:** `resurfaceHighlights(highlights, today, limit)`, `triageUpdate(h, action, today)`, `resurfaceSeen(h, today)` (verified).
 - **UI:** none, tests.
-- **Repo placement:** `packages/core/src/recall/tests.ts` (new), tests `packages/core/tests/tests.test.ts` (new)
+- **Repo placement:** `resurfaceHighlights`, `resurfaceSeen` and `RESURFACE_HALF_LIFE_DAYS` in `packages/core/src/reading.ts`, with `packages/db/src/repos/reading.ts`.
 - **Dependencies:** RCV-001
 - **Acceptance:**
   - [ ] With strength 0.8 reviewed 14 days ago and triaged 0, weight is about 0.4.
