@@ -78,6 +78,8 @@ import { effectiveIntegrationMode } from '@learning-hub/core/world'
 import Link from 'next/link'
 import { SemanticIndexPanel } from '@/components/SemanticIndexPanel'
 import { PushSettingsPanel } from '@/components/PushSettingsPanel'
+import { AddDevicePanel } from '@/components/settings/AddDevicePanel'
+import { ShortcutsSection } from '@/components/settings/ShortcutsSection'
 import { UpdatesSettingsSection } from '@/components/UpdatesSettingsSection'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
@@ -788,6 +790,11 @@ export default function SettingsPage() {
         <PushSettingsPanel />
       </Reveal>
 
+      {/* ── Add a device (lane L5): one-time code that signs another browser in ── */}
+      <Reveal>
+        <AddDevicePanel />
+      </Reveal>
+
       {/* ── Learner profile (onboarding engine; tunes the knobs below) ── */}
       <Reveal>
         <LearnerProfileSection />
@@ -1229,6 +1236,11 @@ export default function SettingsPage() {
       {/* ── Updates (O1-14): channel + cadence, device-local (audit L7a) ── */}
       <Reveal>
         <UpdatesSettingsSection />
+      </Reveal>
+
+      {/* ── Keyboard shortcuts (S3-35): the task-shortcut map, per device ── */}
+      <Reveal>
+        <ShortcutsSection />
       </Reveal>
 
       {/* ── Low-frequency sections (audit L6): collapsed accordion so the page

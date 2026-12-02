@@ -1,4 +1,1 @@
-{
-  "AddDevicePanel": "Lane L5 panel that issues a one-time pairing code. Its own header says to mount it in app/settings/page.tsx after the push panel, and nothing does. Not mounted here: the mount belongs with L5's work, and mounting another lane's panel without its owner is how two lanes end up editing the same page.",
-  "ShortcutsSection": "Keyboard shortcuts section, rendered by its own tests and imported by no production file, so no learner can reach it. Mounting it is a page change in a section another lane may be working in; it needs an owner's yes before it goes on the page."
-}
+{}

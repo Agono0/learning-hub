@@ -132,6 +132,33 @@ describe('settings wiring', () => {
     expect(Object.keys(excused).filter((name) => !unmounted.includes(name))).toEqual([])
   })
 
+  it('imports every settings section from the settings page', () => {
+    // A section component that nothing imports is a whole screen of controls a
+    // learner cannot reach, which is one step worse than a single unmounted
+    // control. Reachable means imported by the page, directly or through
+    // another section that is itself reachable: CalendarSection renders the
+    // pause and feed panels, and those are just as reachable as it is.
+    const sectionsDir = join(WEB, 'app/settings/sections')
+    const sections = readdirSync(sectionsDir).filter((f) => f.endsWith('.tsx'))
+    const names = new Set(sections.map((f) => f.replace('.tsx', '')))
+    const reachable = new Set<string>()
+    const queue = [readFileSync(join(WEB, 'app/settings/page.tsx'), 'utf8')]
+    while (queue.length > 0) {
+      const source = queue.shift() as string
+      for (const name of names) {
+        if (reachable.has(name)) continue
+        if (new RegExp(`from ['"][^'"]*/${name}['"]`).test(source)) {
+          reachable.add(name)
+          queue.push(readFileSync(join(sectionsDir, `${name}.tsx`), 'utf8'))
+        }
+      }
+    }
+    const unreachable = sections
+      .map((f) => f.replace('.tsx', ''))
+      .filter((name) => !reachable.has(name))
+    expect(unreachable).toEqual([])
+  })
+
   it('records a reason for every excused finding', () => {
     for (const [id, reason] of Object.entries(baseline)) {
       expect(reason.trim().length, id).toBeGreaterThan(10)
