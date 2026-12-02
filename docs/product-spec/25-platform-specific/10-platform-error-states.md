@@ -102,7 +102,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One
 - **Data:** Banner dismissal stored per day in local storage.
 - **API and events:** None.
 - **UI:** Banner, install fallback.
-- **Repo placement:** `apps/web/src/platform/install-pwa.ts`, `sw-register.ts` (existing, extend).
+- **Repo placement:** `registerServiceWorker` in `apps/web/src/platform/pwa.ts` (existing; its own comment cites this entry's rules 3 and 4). `install-pwa.ts` and `sw-register.ts` never existed. Not built: rules 1 and 2, the daily banner and the install retry.
 - **Dependencies:** PLAT-080, PLAT-082, PLAT-083.
 - **Acceptance:**
   - [ ] Browser discovery attempt shows the banner at most daily.
