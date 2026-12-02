@@ -22,8 +22,8 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Reads aloud.
 - **Test plan:** UI test.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
-- **Arabic and RTL:** no direction-specific behavior.
+- **Baseline:** `[x]` `packages/core/src/footnotes/parse.ts` and `xref.ts`: markers found in the bracket, caret and symbol forms, notes found in the four line forms, markers matched to notes by label, a marker with no note kept in place and marked `missing`, an orphan note counted, and a back stack that holds ten places and returns them newest first. `[ ]` the popover itself, its keyboard reach, reading the note aloud and the Back control are UI.
+- **Arabic and RTL:** footnote labels print in the reader's numeral set (Arabic-Indic when the reader uses them) while the stored label stays Latin, and footnote search folds Arabic so a note with أ is found by typing ا. The 11 message keys are in `packages/core/src/i18n/catalogs/lanes/a18-footnotes.ts` in both locales, with the orphan count using all six Arabic plural categories. Placement of the note block in a right to left page is UI.
 
 ### FTR-002 Endnotes and return links
 
@@ -44,8 +44,8 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Return works.
 - **Test plan:** Unit.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
-- **Arabic and RTL:** no direction-specific behavior.
+- **Baseline:** `[x]` `packages/core/src/footnotes/endnotes.ts`: endnotes with a return offset for every marker that has one, numbering taken from the document rather than from position, and the label shown in the reader's numeral set (Latin or Arabic-Indic) while the stored label never changes. `[ ]` the return control and the position restore are UI.
+- **Arabic and RTL:** footnote labels print in the reader's numeral set (Arabic-Indic when the reader uses them) while the stored label stays Latin, and footnote search folds Arabic so a note with أ is found by typing ا. The 11 message keys are in `packages/core/src/i18n/catalogs/lanes/a18-footnotes.ts` in both locales, with the orphan count using all six Arabic plural categories. Placement of the note block in a right to left page is UI.
 
 ### FTR-003 Cross references inside documents
 
@@ -66,8 +66,8 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Back stack works.
 - **Test plan:** UI test.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
-- **Arabic and RTL:** no direction-specific behavior.
+- **Baseline:** `[x]` `packages/core/src/footnotes/xref.ts`: the ten place back stack, pop returning nowhere as null rather than moving the reader, and a broken link notice with a key. `[ ]` the Back button, the keyboard shortcut and PDF link following are UI; an internal link's target resolution is the viewer's.
+- **Arabic and RTL:** footnote labels print in the reader's numeral set (Arabic-Indic when the reader uses them) while the stored label stays Latin, and footnote search folds Arabic so a note with أ is found by typing ا. The 11 message keys are in `packages/core/src/i18n/catalogs/lanes/a18-footnotes.ts` in both locales, with the orphan count using all six Arabic plural categories. Placement of the note block in a right to left page is UI.
 
 ### FTR-004 Reference lists and links to sources
 
@@ -88,8 +88,8 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Confirm step.
 - **Test plan:** Unit.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
-- **Arabic and RTL:** no direction-specific behavior.
+- **Baseline:** `[ ]` not built. `packages/core/src/footnotes/refs.ts` (parsing a reference list into fields for the reader to confirm) is not in this branch; the entry keeps its rules and nothing here claims them.
+- **Arabic and RTL:** footnote labels print in the reader's numeral set (Arabic-Indic when the reader uses them) while the stored label stays Latin, and footnote search folds Arabic so a note with أ is found by typing ا. The 11 message keys are in `packages/core/src/i18n/catalogs/lanes/a18-footnotes.ts` in both locales, with the orphan count using all six Arabic plural categories. Placement of the note block in a right to left page is UI.
 
 ### FTR-005 Footnotes in notes you write
 
@@ -110,8 +110,8 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Numbering updates.
 - **Test plan:** Unit.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
-- **Arabic and RTL:** no direction-specific behavior.
+- **Baseline:** `[x]` `packages/core/src/footnotes/notes.ts`: numbering follows marker order so a moved paragraph renumbers itself, deleting a marker drops its note and leaves the rest numbered, the next label is one past the highest, and the export is Markdown footnote syntax. `[ ]` the editor's own footnote insertion and the RTL placement are UI.
+- **Arabic and RTL:** footnote labels print in the reader's numeral set (Arabic-Indic when the reader uses them) while the stored label stays Latin, and footnote search folds Arabic so a note with أ is found by typing ا. The 11 message keys are in `packages/core/src/i18n/catalogs/lanes/a18-footnotes.ts` in both locales, with the orphan count using all six Arabic plural categories. Placement of the note block in a right to left page is UI.
 
 ### FTR-006 Search inside footnotes
 
@@ -132,8 +132,8 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Hit labeled.
 - **Test plan:** Unit.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
-- **Arabic and RTL:** no direction-specific behavior.
+- **Baseline:** `[x]` `packages/core/src/footnotes/search.ts`: footnote text searched with the app's Arabic folding, the hit ranges mapped onto the original text, every hit labelled as a footnote with a key rather than a hardcoded word, the marker offset carried for the jump, and an empty state. `[ ]` the result row and the jump are UI.
+- **Arabic and RTL:** footnote labels print in the reader's numeral set (Arabic-Indic when the reader uses them) while the stored label stays Latin, and footnote search folds Arabic so a note with أ is found by typing ا. The 11 message keys are in `packages/core/src/i18n/catalogs/lanes/a18-footnotes.ts` in both locales, with the orphan count using all six Arabic plural categories. Placement of the note block in a right to left page is UI.
 
 ### FTR-007 Footnotes in print and export
 
@@ -154,8 +154,8 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Option works.
 - **Test plan:** Fixture.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
-- **Arabic and RTL:** no direction-specific behavior.
+- **Baseline:** `[x]` `packages/core/src/footnotes/export.ts`: page bottom or end placement, the document's numbers kept, the labels that are linked reported so a PDF export can keep the links, and a note too long for the space split at a sentence or word boundary rather than cut mid-word, with the split reported. `[ ]` the PDF layout itself is the exporter's work.
+- **Arabic and RTL:** footnote labels print in the reader's numeral set (Arabic-Indic when the reader uses them) while the stored label stays Latin, and footnote search folds Arabic so a note with أ is found by typing ا. The 11 message keys are in `packages/core/src/i18n/catalogs/lanes/a18-footnotes.ts` in both locales, with the orphan count using all six Arabic plural categories. Placement of the note block in a right to left page is UI.
 
 ### FTR-008 Footnote tests
 
@@ -176,5 +176,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Counts match on fixtures.
 - **Test plan:** CI.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
-- **Arabic and RTL:** no direction-specific behavior.
+- **Baseline:** `[x]` the fixtures below in `packages/core/tests/footnotes.test.ts` (13 cases): a well formed document where marker and note counts match, a marker with no note marked rather than dropped, an orphan note counted, the three marker forms and the four note line forms read, endnote return offsets, numbering preserved, both numeral sets, the ten place back stack, renumbering after a move, the Markdown export, an Arabic folded search hit, and a long note split without cutting a word. `[ ]` the per entry test file names in the repo placements (`popover.test.ts`, `endnotes.test.ts`, `xref.test.ts`, `refs.test.ts`, `notes.test.ts`, `search.test.ts`, `export.test.ts`, `tests.test.ts`) collide with existing files, `notes.test.ts` among them, so every case lives in `packages/core/tests/footnotes.test.ts`.
+- **Arabic and RTL:** footnote labels print in the reader's numeral set (Arabic-Indic when the reader uses them) while the stored label stays Latin, and footnote search folds Arabic so a note with أ is found by typing ا. The 11 message keys are in `packages/core/src/i18n/catalogs/lanes/a18-footnotes.ts` in both locales, with the orphan count using all six Arabic plural categories. Placement of the note block in a right to left page is UI.
