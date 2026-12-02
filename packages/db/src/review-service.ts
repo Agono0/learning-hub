@@ -31,6 +31,7 @@ import { withTransaction, type Transaction } from './transaction'
 import { applySkillResponse } from './mastery-service'
 import { cards, decks, revlog, streaks, userSettings } from './schema'
 import { awardXp } from './repos/xp'
+import { effectiveDeckOptions } from './repos/deck-presets'
 
 /** One card grade to process (all fields optional except cardId and grade). */
 export interface ReviewPayload {
@@ -212,16 +213,15 @@ function executeReviewInTx(
   // Deck options (spec 10, 95 and 113): clamp the interval to the deck's maximum and move a
   // review date off an easy weekday inside its slack. Only scheduledDays and due change; stability
   // and difficulty keep the values FSRS computed, so the optimizer's input is not distorted.
-  const deckOpts = tx
-    .select({ maxIntervalDays: decks.maxIntervalDays, easyWeekdays: decks.easyWeekdays })
-    .from(decks)
-    .where(eq(decks.id, card.deckId))
-    .get()
-  if (deckOpts) {
+  // A deck attached to a preset schedules by the preset, so a reset that re-points it also changes
+  // what the next review does (RSD-001.1). A detached deck keeps its own columns.
+  const deckRow = tx.select().from(decks).where(eq(decks.id, card.deckId)).get()
+  if (deckRow) {
+    const effective = effectiveDeckOptions(deckRow, tx)
     const adjusted = adjustScheduledInterval(
       {
-        maxIntervalDays: deckOpts.maxIntervalDays ?? null,
-        easyWeekdays: deckOpts.easyWeekdays ?? 0,
+        maxIntervalDays: effective.maxIntervalDays,
+        easyWeekdays: effective.easyWeekdays,
       },
       patch,
       now.toISOString(),

@@ -1,0 +1,102 @@
+/**
+ * /api/decks/[id]/reset-settings — the way back from a deck whose options drifted (spec 10.101
+ * RSD-001).
+ *
+ * The act re-points the deck at the default preset and names every differing value with both sides
+ * first, so the confirm lists changes rather than a vague promise. It touches settings only: no
+ * card's scheduling state, no tags, no notes. A deck already on the default says nothing is wrong
+ * instead of writing a change that changes nothing. The previous values are kept for the undo.
+ */
+import { eq } from 'drizzle-orm'
+import { resetDecision } from '@learning-hub/core/deck-options/preset'
+import {
+  attachDeckToPreset,
+  db,
+  deckOwnOptions,
+  deckPresetById,
+  deckSettingsUndos,
+  decks,
+  defaultDeckPreset,
+  presetOptions,
+  withTransaction,
+} from '@learning-hub/db'
+import { withRoute } from '@/lib/api'
+
+const UNDO_WINDOW_MS = 10 * 60 * 1000
+
+const parseId = (raw: string) => {
+  const id = Number.parseInt(raw, 10)
+  return Number.isFinite(id) && id > 0 ? id : null
+}
+
+export const POST = withRoute(async (_req: Request, ctx: { params: Promise<{ id: string }> }) => {
+  const { id } = await ctx.params
+  const deckId = parseId(id)
+  if (deckId === null) return Response.json({ error: 'bad id' }, { status: 400 })
+
+  const deck = db.select().from(decks).where(eq(decks.id, deckId)).get()
+  if (!deck) return Response.json({ error: 'not found' }, { status: 404 })
+
+  const preset = defaultDeckPreset()
+  if (!preset) return Response.json({ error: 'no default preset' }, { status: 409 })
+
+  const current = deckOwnOptions(deck)
+  const next = presetOptions(preset)
+  const decision = resetDecision(current, next)
+  if (decision.changesNothing) {
+    return Response.json({ ok: true, changesNothing: true, changes: [] })
+  }
+
+  // Keep the way back before anything moves (RSD-001.7), then re-point and match the preset's
+  // values so today's readers agree with what the confirm promised.
+  // The way back, the pointer and the values move together or not at all: a deck left pointing at a
+  // preset with its old values, or holding the new values with no undo row, is worse than an error.
+  withTransaction((tx) => {
+    tx.insert(deckSettingsUndos)
+      .values({
+        deckId,
+        previous: current as unknown as Record<string, unknown>,
+        presetIdBefore: deck.presetId ?? null,
+        createdAt: new Date().toISOString(),
+      })
+      .run()
+    attachDeckToPreset(deckId, preset.id, tx)
+    tx.update(decks)
+      .set({
+        maxReviewsPerDay: next.maxReviewsPerDay,
+        newCardsIgnoreReviewCap: next.newCardsIgnoreReviewCap,
+        maxIntervalDays: next.maxIntervalDays,
+        newCardOrder: next.newCardOrder,
+        siblingHoldDays: next.siblingHoldDays,
+        easyWeekdays: next.easyWeekdays,
+      })
+      .where(eq(decks.id, deckId))
+      .run()
+  })
+
+  return Response.json({
+    ok: true,
+    changesNothing: false,
+    changes: decision.changes,
+    presetId: preset.id,
+    presetName: deckPresetById(preset.id)?.name ?? preset.name,
+    undoWindowMinutes: UNDO_WINDOW_MS / 60000,
+  })
+})
+
+/** The newest reset's previous values, or nothing when the window has passed. */
+export const GET = withRoute(async (_req: Request, ctx: { params: Promise<{ id: string }> }) => {
+  const { id } = await ctx.params
+  const deckId = parseId(id)
+  if (deckId === null) return Response.json({ error: 'bad id' }, { status: 400 })
+  const row = latestUndo(deckId)
+  return Response.json({ undoable: row !== null })
+})
+
+export function latestUndo(deckId: number) {
+  const rows = db.select().from(deckSettingsUndos).where(eq(deckSettingsUndos.deckId, deckId)).all()
+  const newest = rows.sort((a, b) => b.createdAt.localeCompare(a.createdAt))[0]
+  if (!newest) return null
+  const age = Date.now() - Date.parse(newest.createdAt)
+  return age <= UNDO_WINDOW_MS ? newest : null
+}
