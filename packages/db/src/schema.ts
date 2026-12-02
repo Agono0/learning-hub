@@ -635,13 +635,20 @@ export const examDates = table('exam_dates', {
 })
 
 /**
- * Per-lesson study progress (Coursera-style "in progress / completed").
+ * Per-lesson study progress (Coursera-style "in progress / completed"), one row per learner per lesson.
  * `lessons.completedAt` is kept in sync for older readers (quests, achievements).
  */
 export const lessonProgress = table(
   'lesson_progress',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
+    /**
+     * The learner this progress belongs to. Nullable only for rows written before migration 503 that
+     * could not be attributed: a lesson belongs to a course, many learners enrol on a course, so an
+     * unattributed row cannot be assigned to any of them without inventing an owner. Learner-scoped
+     * reads never see a null row; user_id becomes NOT NULL once the unattributed rows are drained.
+     */
+    userId: text('user_id'),
     lessonId: integer('lesson_id')
       .notNull()
       .references(() => lessons.id, { onDelete: 'cascade' }),
@@ -656,7 +663,10 @@ export const lessonProgress = table(
     reflections: text('reflections', { mode: 'json' }).$type<string[]>(),
     updatedAt: text('updated_at').notNull(),
   },
-  (t) => [uniqueIndex('lesson_progress_lesson_idx').on(t.lessonId)],
+  (t) => [
+    index('lesson_progress_lesson_idx').on(t.lessonId),
+    uniqueIndex('lesson_progress_user_lesson_idx').on(t.userId, t.lessonId),
+  ],
 )
 
 /** Hyperskill-style project stages of an LHCF course (one row per stage). */
@@ -698,9 +708,90 @@ export const courseExamAttempts = table(
     /** Per-question score, in exam order. */
     results: text('results', { mode: 'json' }).$type<number[]>().notNull().default([]),
     takenAt: text('taken_at').notNull(),
+    /** The bank and version this attempt was graded against, when the exam drew from one (LMS-210). */
+    bankId: integer('bank_id'),
+    bankVersion: integer('bank_version'),
   },
   (t) => [index('course_exam_attempts_course_idx').on(t.courseId)],
 )
+
+/**
+ * A bank of exam questions that more than one course can draw from (LMS-210). The bank belongs to
+ * the author who created it, holds items with their own stable keys, and moves a version forward on
+ * every edit. A course references the bank through a pin, never a copy: it reads the items as they
+ * were at the version it pinned, so a later edit does not reach it until the author accepts it.
+ */
+export const questionBanks = table(
+  'question_banks',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    /** The author who owns the bank. Sharing it with another author is an explicit act (rule 7). */
+    ownerId: text('owner_id').notNull(),
+    title: text('title').notNull(),
+    description: text('description'),
+    /** The newest version; every item edit, addition and removal moves it forward by one. */
+    version: integer('version').notNull().default(1),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [index('question_banks_owner_idx').on(t.ownerId)],
+)
+
+/** One question in a bank. `key` is stable for the life of the bank; a pin refers to it. */
+export const questionBankItems = table(
+  'question_bank_items',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    bankId: integer('bank_id')
+      .notNull()
+      .references(() => questionBanks.id, { onDelete: 'cascade' }),
+    key: text('item_key').notNull(),
+    /** The exercise itself, in the practice schema (mcq, true_false, numeric, free text…). */
+    exercise: text('exercise', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
+    position: integer('position').notNull().default(0),
+    /** The bank version this item's current wording and answer arrived at (rule 6). */
+    version: integer('version').notNull().default(1),
+    /** Set when the author removed it. A removed item is archived, never deleted (rule 5). */
+    archivedAt: integer('archived_at'),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [uniqueIndex('question_bank_items_key_idx').on(t.bankId, t.key)],
+)
+
+/** The bank as it stood at one version: what a course pinned, frozen (rule 4). */
+export const questionBankVersions = table(
+  'question_bank_versions',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    bankId: integer('bank_id')
+      .notNull()
+      .references(() => questionBanks.id, { onDelete: 'cascade' }),
+    version: integer('version').notNull(),
+    /** `[{ key, exercise, position }]` in bank order, archived items left out. */
+    snapshot: text('snapshot', { mode: 'json' })
+      .$type<{ key: string; exercise: Record<string, unknown>; position: number }[]>()
+      .notNull(),
+    /** What changed, in the author's words ("answer fixed", "item removed"). */
+    note: text('note'),
+    createdBy: text('created_by').notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [uniqueIndex('question_bank_versions_idx').on(t.bankId, t.version)],
+)
+
+/** The version of a bank one course reads from. One bank per course; no row means no bank. */
+export const courseQuestionBankPins = table('course_question_bank_pins', {
+  courseId: integer('course_id')
+    .primaryKey()
+    .references(() => courses.id, { onDelete: 'cascade' }),
+  bankId: integer('bank_id')
+    .notNull()
+    .references(() => questionBanks.id, { onDelete: 'restrict' }),
+  pinnedVersion: integer('pinned_version').notNull(),
+  pinnedAt: integer('pinned_at').notNull(),
+  pinnedBy: text('pinned_by').notNull(),
+})
 
 /** Issued course certificates (one per course; re-issue keeps the code). */
 export const certificates = table(
@@ -4696,6 +4787,35 @@ export type PagePermissionSettingsRow = typeof pagePermissionSettings.$inferSele
  * lists and an approved access request writes. Inherited rows are not stored here; they are read
  * from the parent chain, so a break copies nothing and a restore deletes nothing.
  */
+/** The search index over shared content (spec 09 COL-122). Derived, per device, never synced. */
+export const pageSearchIndex = table(
+  'page_search_index',
+  {
+    pageId: text('page_id').notNull(),
+    blockId: text('block_id').notNull(),
+    workspaceId: text('workspace_id').notNull(),
+    /** What the row came from: a block, a comment, or an attachment's extracted text. */
+    kind: text('kind').$type<'block' | 'comment' | 'attachment'>().notNull(),
+    text: text('text').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.pageId, t.blockId, t.kind] }),
+    index('page_search_index_workspace_idx').on(t.workspaceId, t.pageId),
+  ],
+)
+export type PageSearchIndexRow = typeof pageSearchIndex.$inferSelect
+
+/** When the index was last written, when the content last changed, and which shape it used. */
+export const searchIndexState = table('search_index_state', {
+  id: text('id').primaryKey(),
+  indexVersion: integer('index_version').notNull().default(1),
+  lastIndexedAt: integer('last_indexed_at'),
+  lastContentChangeAt: integer('last_content_change_at'),
+  lastError: text('last_error'),
+})
+export type SearchIndexStateRow = typeof searchIndexState.$inferSelect
+
 export const pageShareGrants = table(
   'page_share_grants',
   {
@@ -6549,6 +6669,61 @@ export const courseAnnouncements = table(
 )
 export type CourseAnnouncementRow = typeof courseAnnouncements.$inferSelect
 
+/**
+ * Who teaches a course (LMS-056 roles, LMS-205 a record that survives the teacher leaving). A row is
+ * added when a teacher joins and stays when they leave: `removed_at` records the leaving and deletes
+ * nothing, so a mark given in that time still names its author. A course with rows but no current one
+ * is unstaffed: it stays listed, its learners keep their records, and new enrolments pause. A course
+ * with no rows at all predates the roster and is not called unstaffed.
+ */
+export const courseTeachers = table(
+  'course_teachers',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    courseId: integer('course_id')
+      .notNull()
+      .references(() => courses.id, { onDelete: 'cascade' }),
+    /** The account that teaches it. */
+    teacherId: text('teacher_id').notNull(),
+    /** The name kept on the row, so a departed teacher still has a name on every mark they gave. */
+    teacherName: text('teacher_name').notNull(),
+    role: text('role')
+      .$type<'owner' | 'co_teacher' | 'assistant'>()
+      .notNull()
+      .default('co_teacher'),
+    addedAt: integer('added_at').notNull(),
+    addedBy: text('added_by').notNull(),
+    /** Leaving deletes nothing: the row keeps who left, when, and why. */
+    removedAt: integer('removed_at'),
+    removedBy: text('removed_by'),
+    removedReason: text('removed_reason'),
+  },
+  (t) => [
+    index('course_teachers_course_idx').on(t.courseId, t.removedAt),
+    index('course_teachers_teacher_idx').on(t.teacherId),
+  ],
+)
+export type CourseTeacherRow = typeof courseTeachers.$inferSelect
+
+/** Every add and removal with its actor, so a returning teacher's path is on the record (LMS-205). */
+export const courseTeacherAudit = table(
+  'course_teacher_audit',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    courseId: integer('course_id')
+      .notNull()
+      .references(() => courses.id, { onDelete: 'cascade' }),
+    teacherId: text('teacher_id').notNull(),
+    action: text('action').$type<'added' | 'removed'>().notNull(),
+    role: text('role').$type<'owner' | 'co_teacher' | 'assistant'>().notNull(),
+    at: integer('at').notNull(),
+    actorId: text('actor_id').notNull(),
+    reason: text('reason'),
+  },
+  (t) => [index('course_teacher_audit_course_idx').on(t.courseId, t.at)],
+)
+export type CourseTeacherAuditRow = typeof courseTeacherAudit.$inferSelect
+
 /** What "complete" means for a course, versioned so an older audit can be marked out of date (212). */
 export const courseCompletionRules = table('course_completion_rules', {
   courseId: integer('course_id')
@@ -6599,6 +6774,24 @@ export const certificateAuditLog = table(
   (t) => [index('certificate_audit_log_course_idx').on(t.courseId, t.at)],
 )
 
+/** A bulk re-certification run (LMS-137): its place, counts and state, so it can stop and resume. */
+export const recertificationRuns = table(
+  'recertification_runs',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    /** Null means every course with a certificate. */
+    courseId: integer('course_id').references(() => courses.id, { onDelete: 'cascade' }),
+    startedBy: text('started_by').notNull(),
+    startedAt: integer('started_at').notNull(),
+    finishedAt: integer('finished_at'),
+    countsJson: text('counts_json').notNull(),
+    state: text('state').$type<'running' | 'stopped' | 'done'>().notNull().default('running'),
+    /** The last certificate id handled; the next batch starts after it. */
+    cursorCertificateId: integer('cursor_certificate_id').notNull().default(0),
+  },
+  (t) => [index('recertification_runs_state_idx').on(t.state, t.startedAt)],
+)
+
 /** A reopen after a grade, recorded so resubmitting is never silent (LMS-093 rule 6). */
 export const submissionReopens = table(
   'submission_reopens',
@@ -6624,6 +6817,33 @@ export const courseExamSettings = table('course_exam_settings', {
   updatedAt: integer('updated_at').notNull(),
   updatedBy: text('updated_by').notNull(),
 })
+/** A pass mark a course sets for itself, over the mark in its spec (441, LMS-027, LMS-225). */
+export const coursePassMarks = table('course_pass_marks', {
+  courseId: integer('course_id')
+    .primaryKey()
+    .references(() => courses.id, { onDelete: 'cascade' }),
+  /** A fraction above 0 and up to 1. */
+  passMark: real('pass_mark').notNull(),
+  updatedAt: integer('updated_at').notNull(),
+  updatedBy: text('updated_by').notNull(),
+})
+/** Every pass mark change with the value before and after (LMS-027 rule 8). */
+export const coursePassMarkAudit = table(
+  'course_pass_mark_audit',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    courseId: integer('course_id')
+      .notNull()
+      .references(() => courses.id, { onDelete: 'cascade' }),
+    beforeMark: real('before_mark'),
+    afterMark: real('after_mark'),
+    at: integer('at').notNull(),
+    actorId: text('actor_id').notNull(),
+    /** Issued certificates whose stored score is under the new mark. Nothing is changed for them. */
+    certificatesBelow: integer('certificates_below').notNull().default(0),
+  },
+  (t) => [index('course_pass_mark_audit_course_idx').on(t.courseId, t.at)],
+)
 /** The one warning before a learner's record window ends, kept once it has been read (213, LMS-200). */
 export const learnerRecordNotices = table(
   'learner_record_notices',
@@ -7286,6 +7506,26 @@ export const libraryActions = table(
   ],
 )
 export type LibraryActionRow = typeof libraryActions.$inferSelect
+
+/**
+ * The marketplace moderator allowlist (spec 07.03 MKT-202, migration 504).
+ *
+ * `marketplace.moderate` is an allowlist-only capability (workspace rule 11): no role holds it, so a
+ * fresh install starts with nobody able to hide, remove or take anything down. One row here is one
+ * person who can, keyed by the session actor id that moderation decisions are recorded against, and
+ * deleting the row takes the grant back.
+ */
+export const marketplaceModerators = table(
+  'marketplace_moderators',
+  {
+    userKey: text('user_key').primaryKey(),
+    grantedAt: text('granted_at').notNull(),
+    /** Why this person is on the list. Kept for the audit read, never shown in the queue. */
+    note: text('note'),
+  },
+  (t) => [index('marketplace_moderators_granted_idx').on(t.grantedAt)],
+)
+export type MarketplaceModeratorRow = typeof marketplaceModerators.$inferSelect
 
 // ─── Owner identity and pairing (migration 187, lane L5) ─────────────────────
 

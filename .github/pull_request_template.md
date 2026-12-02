@@ -22,6 +22,7 @@ Closes #
 <!-- See CONTRIBUTING.md for details. Reviewers will ask for these. -->
 
 - [ ] `tsc --noEmit` passes in every touched workspace (strict TS)
+- [ ] Touched `apps/web`? `npm run check:scope-order` passes: a value read above its declaration in a component compiles locally and only fails the typecheck job after merge
 - [ ] New exported symbols carry JSDoc
 - [ ] Inputs crossing a trust boundary (HTTP body/query, MCP args, plugin/AI replies) are zod-validated
 - [ ] Multi-row writes go through `withTransaction` or the canonical review service

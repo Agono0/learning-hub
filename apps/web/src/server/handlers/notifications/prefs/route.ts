@@ -8,18 +8,29 @@
  * corrupt the stored policy.
  */
 import {
-  DELIVERY_DECISION_REASON,
   defaultNotificationPrefs,
   localDayBoundsIso,
   notificationPrefsSchema,
   NOTIFICATION_CHANNELS,
 } from '@learning-hub/core/notification-center'
 import {
+  DELIVERY_REASONS,
+  REASON_WORDS,
+  type DeliveryReason,
+} from '@learning-hub/core/observability/reasons'
+import {
   countNotificationsOnDay,
   getNotificationPrefs,
   updateNotificationPrefs,
 } from '@learning-hub/db'
 import { readJson, withRoute, tzOffsetFromQuery } from '@/lib/api'
+
+/** Every reason code with its words, in one language. `delivery-error` has no row yet and is included. */
+function reasonMap(language: 'en' | 'ar'): Record<DeliveryReason, string> {
+  const map = {} as Record<DeliveryReason, string>
+  for (const reason of DELIVERY_REASONS) map[reason] = REASON_WORDS[reason][language]
+  return map
+}
 
 export const GET = withRoute(async (req: Request) => {
   const prefs = getNotificationPrefs()
@@ -32,7 +43,10 @@ export const GET = withRoute(async (req: Request) => {
     prefs,
     defaults: defaultNotificationPrefs(),
     channels: NOTIFICATION_CHANNELS,
-    decisionReasons: DELIVERY_DECISION_REASON,
+    // The same words the history feed shows, in both app languages, keyed by the ledger's
+    // decision codes. One source for the two surfaces, so a reason cannot read two ways.
+    decisionReasons: reasonMap('en'),
+    decisionReasonsAr: reasonMap('ar'),
     deliveredToday,
   })
 })
