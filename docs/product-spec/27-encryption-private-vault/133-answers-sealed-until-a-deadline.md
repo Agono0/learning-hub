@@ -29,7 +29,7 @@ A learner may hand in an answer that no one can read until a time. These entries
   - [ ] The early read limit is stated.
 - **Test plan:** a seal test, a receipt test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` has DEFAULT_PBKDF2_ITERATIONS at 210,000 and AES-256-GCM, and nothing else here exists.
+- **Baseline:** `[~]` sealing exists for exam packs, not for a learner's answer: `packages/core/src/exam-packs/pack.ts` seals a downloaded pack with its answer key inside (`packages/core/src/exam-packs/types.ts:4`, 22), and records `clockSkewMs` at download (31). Nothing encrypts an answer to a teacher's key.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1261 The receipt
@@ -57,7 +57,7 @@ A learner may hand in an answer that no one can read until a time. These entries
   - [ ] The meaning limit is stated.
 - **Test plan:** a signature test, a hash test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no receipt for a ciphertext.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1262 Opening at the deadline
@@ -85,7 +85,7 @@ A learner may hand in an answer that no one can read until a time. These entries
   - [ ] The trust limit is stated.
 - **Test plan:** a time test, a late test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no open-at-deadline path for an answer.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1263 Changing an answer before the deadline
@@ -113,7 +113,7 @@ A learner may hand in an answer that no one can read until a time. These entries
   - [ ] The day limit is stated.
 - **Test plan:** a replace test, a destroy test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no replace-before-deadline path.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1264 Several teachers
@@ -141,7 +141,7 @@ A learner may hand in an answer that no one can read until a time. These entries
   - [ ] The copy limit is stated.
 - **Test plan:** a wrap test, a list test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no wrap to more than one person.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1265 Large files
@@ -169,7 +169,7 @@ A learner may hand in an answer that no one can read until a time. These entries
   - [ ] The size limit is stated.
 - **Test plan:** a chunk test, a resume test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` chunking exists for other payloads (`apps/web/src/server/storage.ts:48`); no sealed chunk list with hashes exists.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1266 After the deadline
@@ -197,7 +197,7 @@ A learner may hand in an answer that no one can read until a time. These entries
   - [ ] The end limit is stated.
 - **Test plan:** a wrap test, a record test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no transition from a sealed answer to a normal item.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1267 What this cannot promise
@@ -227,5 +227,5 @@ A learner may hand in an answer that no one can read until a time. These entries
   - [ ] Arabic is reviewed.
 - **Test plan:** a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no limits text for this area.
 - **Arabic and RTL:** The limits text is Arabic.
