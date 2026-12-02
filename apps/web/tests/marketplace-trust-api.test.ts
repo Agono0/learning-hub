@@ -17,10 +17,15 @@ let owner: TestOwner
 
 beforeAll(async () => {
   const dbm = await import('@learning-hub/db')
+  const { grantModerator } = await import('@learning-hub/db')
   await dbm.initDb({ path: process.env.LEARNING_HUB_DB })
   reports = await import('@/server/handlers/marketplace/reports/route')
   moderate = await import('@/server/handlers/marketplace/moderate/route')
   owner = await makeTestOwner()
+  // `marketplace.moderate` is allowlist-only (workspace rule 11): the moderate route refuses a
+  // principal that is not on the allowlist before it reads the body, so the owner needs a grant
+  // before the validation cases below can reach their 400s.
+  grantModerator({ userKey: owner.actorId, note: 'test owner' })
 })
 
 const report = (over: Record<string, unknown> = {}) => ({

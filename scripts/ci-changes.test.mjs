@@ -102,6 +102,11 @@ test('native shell only: no web build, no browser suites, no e2e', () => {
 test('extension only: its own unit tests, nothing else', () => {
   const r = run(['apps/extension/src/capture.ts'])
   assert.deepEqual(JSON.parse(r.unit_changed), ['@learning-hub/extension'])
+  // The full set a push to main runs: every workspace with a vitest suite, whatever changed.
+  const unitAll = JSON.parse(r.unit_all)
+  for (const w of JSON.parse(r.unit_full).concat(JSON.parse(r.unit_changed))) {
+    assert.ok(unitAll.includes(w), `${w} is missing from unit_all`)
+  }
   assert.equal(r.e2e_mode, 'none')
   assert.equal(r.ui_mode, 'none')
   assert.equal(r.check_api, 'false')

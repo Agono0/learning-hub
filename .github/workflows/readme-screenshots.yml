@@ -5,10 +5,6 @@ name: README screenshots
 
 on:
   workflow_dispatch:
-  pull_request:
-    paths:
-      - scripts/readme-shots.mjs
-      - .github/workflows/readme-screenshots.yml
 
 permissions:
   contents: read
