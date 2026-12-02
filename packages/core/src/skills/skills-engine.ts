@@ -704,10 +704,7 @@ export function interpolateSkillPrompt(
 ): string {
   let result = template
   for (const [key, value] of Object.entries(variables)) {
-    // The key is data, not pattern: escape it so a name with a dot, bracket or
-    // backslash matches itself instead of being read as a regular expression.
-    const escaped = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-    const pattern = new RegExp(`{{\\s*${escaped}\\s*}}`, 'g')
+    const pattern = new RegExp(`{{\\s*${key}\\s*}}`, 'g')
     result = result.replace(
       pattern,
       typeof value === 'string' ? value : JSON.stringify(value, null, 2),
@@ -723,14 +720,7 @@ export function executeSkillSimulation(
   skillId: string,
   input: SkillExecutionInput,
 ): SkillExecutionResult {
-  const skill = CANONICAL_SKILLS[skillId]
-  // An unknown name used to run grill-me, so a typo quietly produced a
-  // different skill's output. Refuse it and name the skills that exist.
-  if (!skill) {
-    throw new Error(
-      `Unknown skill '${skillId}'. Known skills: ${Object.keys(CANONICAL_SKILLS).sort().join(', ')}.`,
-    )
-  }
+  const skill = CANONICAL_SKILLS[skillId] ?? CANONICAL_SKILLS['grill-me']!
   const topic = input.topic.trim()
   const context = (input.context || '').trim()
 

@@ -13,10 +13,14 @@ import { NoteSearch } from './NoteSearch'
 import { PeriodicNotes } from './PeriodicNotes'
 import { PropertiesPanel } from './PropertiesPanel'
 import { TemplatePicker } from './TemplatePicker'
+import { Favorites } from './Favorites'
+import { usePins } from './usePins'
 import { commandBus } from '@/lib/command-bus'
 import { acknowledgeEdit, queueEdit, saveFailed } from '@/lib/sync-state'
 import { LinksPanel } from './LinksPanel'
 import { PageWorkflow } from './PageWorkflow'
+import { PageCopyMenu } from './PageCopyMenu'
+import { PageInsightsPanel } from './PageInsightsPanel'
 import { DiscussionFooter } from './DiscussionFooter'
 import { ShareDialog } from './ShareDialog'
 import { SuggestionPanel } from './SuggestionPanel'
@@ -138,6 +142,7 @@ export function PageWorkspace() {
   // Note system: a counter that reloads the tag pane after changes, and the query the properties
   // panel or tag pane hands to the search box.
   const [tagVersion, setTagVersion] = useState(0)
+  const favorites = usePins(workspaceId)
   const [searchSeed, setSearchSeed] = useState<{ query: string; n: number } | null>(null)
   const [templateSignal, setTemplateSignal] = useState(0)
   const seedSearch = (query: string) => setSearchSeed((s) => ({ query, n: (s?.n ?? 0) + 1 }))
@@ -634,8 +639,21 @@ export function PageWorkspace() {
             onChange={(e) => setSearch(e.target.value)}
             placeholder={tr('pagesWs.searchPh')}
           />
+          <Favorites
+            pages={pages}
+            workspaceId={workspaceId}
+            pins={favorites.pins}
+            failure={favorites.failure}
+            onOpen={async (id) => {
+              if (await mayLeave()) openPage(id)
+            }}
+            onUnpin={(id) => void favorites.unpin(id)}
+            onMove={(id, index) => void favorites.move(id, index)}
+          />
           <PageTree
             search={search}
+            pinnedIds={new Set(favorites.pins.map((p) => p.pageId))}
+            onTogglePin={(id, pinned) => void (pinned ? favorites.unpin(id) : favorites.pin(id))}
             pages={pages}
             workspaceId={workspaceId}
             selectedId={detail?.page.id}
@@ -864,6 +882,27 @@ export function PageWorkspace() {
                     readOnly={readOnly}
                     locale={uiLocale ?? 'en'}
                     t={(key, params) => translator.t(key, params)}
+                  />
+                  <PageCopyMenu
+                    workspaceId={workspaceId}
+                    pageId={detail.page.id}
+                    title={title}
+                    kind={detail.page.kind}
+                    markdown={markdown}
+                    t={(key, params) => translator.t(key, params)}
+                    onDuplicated={(id) => {
+                      void (async () => {
+                        await refresh(workspaceId)
+                        if (await mayLeave()) void openPage(id)
+                      })()
+                    }}
+                  />
+                  <PageInsightsPanel
+                    pageId={detail.page.id}
+                    markdown={markdown}
+                    locale={uiLocale ?? 'en'}
+                    t={(key, params) => translator.t(key, params)}
+                    onJump={(from, to) => editorRef.current?.scrollToOffset(from, to)}
                   />
                   <PageOutline
                     className="mt-5 rounded-xl border border-neutral-200 p-3 dark:border-neutral-700"
