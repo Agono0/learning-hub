@@ -6,7 +6,7 @@
  * deferred capture back as new on its day. The legacy /api/hud/capture route is unchanged.
  */
 import { z } from 'zod'
-import { listInbox } from '@learning-hub/db'
+import { inboxCounts, listInbox } from '@learning-hub/db'
 import { ApiError, withRoute } from '@/lib/api'
 
 const query = z.object({
@@ -24,5 +24,9 @@ export const GET = withRoute(async (req: Request) => {
     today: params.get('today') ?? undefined,
   })
   if (!parsed.success) throw new ApiError(400, 'state or today is not valid')
-  return Response.json({ items: listInbox({ state: parsed.data.state, today: parsed.data.today }) })
+  // ITG-007: the empty state's sentence is about the whole inbox, so the counts ride with every page.
+  return Response.json({
+    items: listInbox({ state: parsed.data.state, today: parsed.data.today }),
+    counts: inboxCounts({ today: parsed.data.today }),
+  })
 })

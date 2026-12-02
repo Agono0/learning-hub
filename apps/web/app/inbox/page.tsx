@@ -13,7 +13,6 @@ import { apiGet, apiSend } from '@/lib/transport'
 import {
   Button,
   Callout,
-  EmptyState,
   PageHeader,
   SelectField,
   Skeleton,
@@ -23,6 +22,8 @@ import {
   useToast,
 } from '@/ui'
 import { ClayIn } from '@/lib/motion'
+import { InboxEmpty } from '@/components/capture/InboxEmpty'
+import { inboxEmptyState, type InboxCounts } from '@learning-hub/core/capture/inbox-empty'
 import { bulkSummary } from '@learning-hub/core/capture/bulk'
 
 type State = 'new' | 'deferred' | 'accepted' | 'discarded'
@@ -231,11 +232,28 @@ export default function InboxPage() {
   const [selected, setSelected] = useState<Set<number>>(() => new Set())
   const { toast } = useToast()
 
-  const items = useQuery<{ items: Item[] }>({
+  const items = useQuery<{ items: Item[]; counts?: InboxCounts }>({
     queryKey: ['capture-items', tab],
     queryFn: () =>
-      apiGet<{ items: Item[] }>(`/api/capture/items?state=${tab}&today=${localDate()}`),
+      apiGet<{ items: Item[]; counts?: InboxCounts }>(
+        `/api/capture/items?state=${tab}&today=${localDate()}`,
+      ),
   })
+  // ITG-007 rule 2: the empty state names the next deferred item and its day, so the deferred list is
+  // read even when another tab is showing.
+  const deferredQ = useQuery<{ items: Item[] }>({
+    queryKey: ['capture-inbox-deferred-next'],
+    queryFn: () =>
+      apiGet<{ items: Item[] }>(`/api/capture/items?state=deferred&today=${localDate()}`),
+  })
+  const nextDeferred = (() => {
+    const rows = [...(deferredQ.data?.items ?? [])].sort((a, b) =>
+      (a.deferredUntil ?? '').localeCompare(b.deferredUntil ?? ''),
+    )
+    const next = rows[0]
+    return next ? { title: next.text, date: next.deferredUntil ?? '' } : null
+  })()
+
   const decks = useQuery<{ decks: DeckOption[] }>({
     queryKey: ['decks'],
     queryFn: () => apiGet<{ decks: DeckOption[] }>('/api/decks'),
@@ -353,9 +371,22 @@ export default function InboxPage() {
           ))}
         </ul>
       ) : (
-        <EmptyState icon={<InboxIcon className="h-6 w-6" aria-hidden />} title="Nothing here">
-          Captures from the quick HUD, the browser extension and the CLI show up in New.
-        </EmptyState>
+        <InboxEmpty
+          state={inboxEmptyState({
+            loading: false,
+            // The inbox has no filter controls yet, so this variant is unreachable from the page and
+            // the rules module keeps it for the day the filters land.
+            filterActive: false,
+            counts: items.data?.counts ?? {
+              new: 0,
+              accepted: 0,
+              deferred: 0,
+              discarded: 0,
+              clearedToday: 0,
+            },
+            nextDeferred,
+          })}
+        />
       )}
     </ClayIn>
   )
