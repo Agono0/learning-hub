@@ -11,9 +11,8 @@ import { describe, expect, it } from 'vitest'
 import { announcementForVisibility } from '@/ui/offline-banner-announce'
 
 const MESSAGE = "You're offline. Saved data still works."
-const hidden = { offline: false, dismissed: false }
-const shown = { offline: true, dismissed: false }
-const dismissed = { offline: true, dismissed: true }
+const hidden = false
+const shown = true
 
 describe('offline banner announcement', () => {
   it('speaks when the banner appears', () => {
@@ -24,8 +23,9 @@ describe('offline banner announcement', () => {
     expect(announcementForVisibility(shown, shown, MESSAGE)).toBeNull()
   })
 
-  it('stays silent when a dismissed banner is dismissed again', () => {
-    expect(announcementForVisibility(dismissed, dismissed, MESSAGE)).toBeNull()
+  it('stays silent when a banner that is not visible stays not visible', () => {
+    expect(announcementForVisibility(hidden, hidden, MESSAGE)).toBeNull()
+    expect(announcementForVisibility(shown, hidden, MESSAGE)).toBeNull()
   })
 
   it('speaks again after coming back online and dropping again', () => {

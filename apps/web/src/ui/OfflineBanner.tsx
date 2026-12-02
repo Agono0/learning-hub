@@ -43,8 +43,8 @@ export function OfflineBanner() {
   const previousVisible = useRef(false)
   useEffect(() => {
     const message = announcementForVisibility(
-      { offline: previousVisible.current, dismissed: false },
-      { offline: visible, dismissed: false },
+      previousVisible.current,
+      visible,
       "You're offline. Saved data still works. Changes that need the server will show an error until you reconnect.",
     )
     previousVisible.current = visible
