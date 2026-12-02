@@ -29,7 +29,7 @@ End to end encryption means the store holds bytes it cannot read. These entries 
   - [ ] The modified client limit is stated.
 - **Test plan:** a claim test, an unscanned test, a signature test.
 - **Sources:** our design.
-- **Baseline:** `[~]` the size check exists and nothing claims to scan encrypted bytes: `assertHtmlWithinLimit` (`packages/core/src/html-scan.ts:40`) with `MAX_CHAPTER_HTML_CHARS = 4 * 1024 * 1024` (22), `MAX_ARTICLE_HTML_CHARS = 8 * 1024 * 1024` (23), `HtmlTooLargeError` (25) and `withScanStats` (53) collecting `ScanStats` (46). The previous line also cited `packages/core/src/bounded-body.ts`, which does not exist in the tree.
+- **Baseline:** `[~]` the size check exists and nothing claims to scan encrypted bytes: `assertHtmlWithinLimit` (`packages/core/src/html-scan.ts:40`) with `MAX_CHAPTER_HTML_CHARS = 4 * 1024 * 1024` (22), `MAX_ARTICLE_HTML_CHARS = 8 * 1024 * 1024` (23), `HtmlTooLargeError` (25) and `withScanStats` (53) collecting `ScanStats` (46). The previous line also cited a `bounded-body.ts` module that does not exist anywhere in the tree.
 - **Arabic and RTL:** The help sentence is Arabic.
 
 ### ENC-831 What the client scan does
