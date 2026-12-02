@@ -2,6 +2,7 @@
   "name": "@learning-hub/plugin-example-echo",
   "version": "0.1.0",
   "private": true,
+  "license": "SEE LICENSE IN LICENSE",
   "type": "module",
   "description": "Minimal Learning HUB plugin: logs completed reviews and adds the `hub-echo` CLI command",
   "main": "./index.ts",

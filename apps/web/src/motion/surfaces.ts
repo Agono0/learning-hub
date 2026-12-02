@@ -77,6 +77,31 @@ export const MOTION_SURFACES = {
     purpose: 'reward',
     note: 'The one celebration: composed once, 1.5s ceiling, never replayed on re-render.',
   },
+  'decks.color': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'A palette row; a mark that animates draws the eye away from the deck names.',
+  },
+  'selections.saved': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'A list of saved queries beside the builder; it should read as a shelf, not a feed.',
+  },
+  'cards.versions': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'A record of what the card said. Reading history should not be animated.',
+  },
+  'decks.dailyGoal': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'A number the learner sets and reads back; nothing here should move or reward.',
+  },
+  'cards.replace': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'A destructive text operation shows a count and waits for a confirm; motion here would rush a decision that should be read.',
+  },
   'decks.list': {
     archetype: 'list-stagger',
     purpose: 'explain hierarchy',

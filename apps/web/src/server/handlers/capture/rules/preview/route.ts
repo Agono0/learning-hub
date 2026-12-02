@@ -10,10 +10,12 @@
 import { captureRulesRepo, listQuickCaptures } from '@learning-hub/db'
 import { previewRules } from '@learning-hub/core/capture/rules'
 import { withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const PREVIEW_COUNT = 20
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const stop = new URL(req.url).searchParams.get('stopOnFirstMatch') === '1'
   const rules = captureRulesRepo.listRules()
   const rows = listQuickCaptures(PREVIEW_COUNT, true)

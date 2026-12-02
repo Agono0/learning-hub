@@ -225,14 +225,18 @@ describe('Tier 1: MCP Server Tools Execution', () => {
     expect(blankRes.error).toContain('Write something')
 
     // 4. journal_search
+    // Journal search is off by default (spec 33.05 JRA-503): the entry just written is not returned.
+    // The enabled path is covered by packages/db/tests/journal-privacy.test.ts.
     const searchRes = await client.callTool<{
       ok: boolean
       count: number
       entries: Array<{ date: string }>
+      searchDisabled?: boolean
     }>('journal_search', { q: 'lifestyle' })
     expect(searchRes.ok).toBe(true)
-    expect(searchRes.count).toBeGreaterThanOrEqual(1)
-    expect(searchRes.entries.some((e) => e.date === '2026-11-09')).toBe(true)
+    expect(searchRes.searchDisabled).toBe(true)
+    expect(searchRes.count).toBe(0)
+    expect(searchRes.entries).toEqual([])
 
     // 5. physio_log
     const physioRes = await client.callTool<{

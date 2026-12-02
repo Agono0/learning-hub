@@ -20,6 +20,7 @@ import {
   generateAnchoredFSRSDeck,
 } from '@learning-hub/core/anchored'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const AnchoredActionSchema = z.object({
   action: z
@@ -36,14 +37,16 @@ const AnchoredActionSchema = z.object({
   decisionJustification: z.string().optional(),
 })
 
-export const GET = withRoute(async () => {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   return Response.json({
     success: true,
     cases: CANONICAL_MACROCONTEXT_CASES,
   })
 })
 
-export const POST = withRoute(async (req) => {
+export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, AnchoredActionSchema)
   const macroCase = CANONICAL_MACROCONTEXT_CASES.find((c) => c.id === body.caseId)
   if (!macroCase) {
