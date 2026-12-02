@@ -29,7 +29,7 @@ A lock screen is the hardest screen to make accessible, and it is the one a pers
   - [ ] A real screen reader test exists.
 - **Test plan:** a screen reader walkthrough script per platform, an automated focus order test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no vault unlock screen exists.
+- **Baseline:** `[~]` a vault unlock screen exists: `apps/web/src/components/PrivateVaultStudio.tsx` renders the unlock form at `:354`, labelled by `pv-unlock-h` at `:355`; `apps/web/src/components/vault/unlock.tsx` does not exist, and no screen-reader test of this screen exists.
 - **Arabic and RTL:** Labels are written per language, and the PIN pad keeps digits left to right inside the Arabic layout.
 
 ### ENC-421 What gets announced and when
@@ -59,7 +59,7 @@ A lock screen is the hardest screen to make accessible, and it is the one a pers
   - [ ] All text is in the language files.
 - **Test plan:** an announcement spy test per state change, a translation coverage test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no announcement module (`apps/web/src/lib/vault/announce.ts` is absent); the screen relies on native form semantics and announces nothing about vault state changes.
 - **Arabic and RTL:** Announcement strings are per language with the label name inserted as a proper noun.
 
 ### ENC-422 Motion and the vault
@@ -89,7 +89,7 @@ A lock screen is the hardest screen to make accessible, and it is the one a pers
   - [ ] The setting is read on each start.
 - **Test plan:** a reduced motion test per component, a media autoplay test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no reduced-motion rule for the vault, and `apps/web/src/components/vault/motion.ts` is absent.
 - **Arabic and RTL:** Static labels are per language and the layout does not depend on animation direction.
 
 ### ENC-423 Touch targets and reach
@@ -119,7 +119,7 @@ A lock screen is the hardest screen to make accessible, and it is the one a pers
   - [ ] An automated constants test exists.
 - **Test plan:** a layout constants test, a largest text size render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no touch target or reach rule for the vault.
 - **Arabic and RTL:** The layout mirrors for right to left and the digit keys keep their order.
 
 ### ENC-424 Keyboard only use
@@ -149,7 +149,7 @@ A lock screen is the hardest screen to make accessible, and it is the one a pers
   - [ ] The skip link exists and the keyboard test runs.
 - **Test plan:** a keyboard walkthrough test, a focus contrast test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no web vault client exists.
+- **Baseline:** `[~]` a web vault client exists (`apps/web/src/lib/private-vault-controller.ts`) and `apps/web/src/components/vault/keyboard.ts` does not. The studio's own header says it keeps keyboard and screen reader paths; no test pins keyboard-only use of the vault.
 - **Arabic and RTL:** Focus order follows the visual order in both directions.
 
 ### ENC-425 Errors a person can act on
@@ -179,7 +179,7 @@ A lock screen is the hardest screen to make accessible, and it is the one a pers
   - [ ] Copy lives in the language files.
 - **Test plan:** a copy table test over every code, an announcement match test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no vault error copy table exists.
+- **Baseline:** `[ ]` no vault error copy table exists: `packages/core/src/vault/error-copy.ts` is absent. The vault copy that does exist lives in `packages/core/src/i18n/catalogs/lanes/l5-security-vault.ts`, keyed for the screens, not as an actionable error table.
 - **Arabic and RTL:** Each part is a separate sentence so the order survives translation.
 
 ### ENC-426 Large text and zoom
@@ -209,7 +209,7 @@ A lock screen is the hardest screen to make accessible, and it is the one a pers
   - [ ] Meaningful icons have labels.
 - **Test plan:** a render test at both sizes, a scroll behaviour test for tables.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no large text or zoom rule for the vault.
 - **Arabic and RTL:** The reflow rules apply the same way in right to left, with scrollbars mirrored.
 
 ### ENC-427 Screen protection and assistive technology
@@ -239,7 +239,7 @@ A lock screen is the hardest screen to make accessible, and it is the one a pers
   - [ ] Protection is on by default with a first run warning.
 - **Test plan:** a settings text review, a first run warning test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no settings page for vault protection; `apps/web/app/settings/` holds deletions, developer, devices, log-redaction and platform-intake.
 - **Arabic and RTL:** The settings lines are per language and the platform names stay in Latin script.
 
 ### ENC-428 Testing with people who use the tools
@@ -269,7 +269,7 @@ A lock screen is the hardest screen to make accessible, and it is the one a pers
   - [ ] The findings are reviewed with the evidence library.
 - **Test plan:** a release checklist item, a findings fixture review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no accessibility findings record exists.
+- **Baseline:** `[~]` an accessibility test area exists and holds nothing about the vault: `apps/web/playwright.a11y-dev.config.ts`, and accessibility tests in `apps/web/tests/` (`a11y-compliance.test.ts`, `a11y-contract.test.ts`, `a11y/static-rules.test.ts`); there is no findings record for vault testing with assistive technology.
 - **Arabic and RTL:** Findings are recorded in English and the tester's own words are quoted as given.
 
 ### ENC-429 What these rules cannot promise
@@ -299,5 +299,5 @@ A lock screen is the hardest screen to make accessible, and it is the one a pers
   - [ ] Security wins with a recorded decision.
 - **Test plan:** a copy review of the limits text, a supported list test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no rule is shipped, so none is qualified.
 - **Arabic and RTL:** Each limit is its own Arabic sentence so the list survives translation in order.

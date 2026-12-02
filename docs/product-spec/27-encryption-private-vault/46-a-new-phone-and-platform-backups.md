@@ -29,7 +29,7 @@ Getting a new device is the moment a vault either comes back or does not. These 
   - [ ] The exclusion flag test exists.
 - **Test plan:** a file attribute test per platform, a settings render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no platform backup handling exists.
+- **Baseline:** `[ ]` no platform backup handling exists: `packages/core/src/vault/platform-backup.ts` is absent. `apps/web/app/backup/page.tsx` is the app's own backup page and never touches a vault.
 - **Arabic and RTL:** The one line is a single Arabic sentence.
 
 ### ENC-451 Restoring from a platform backup
@@ -59,7 +59,7 @@ Getting a new device is the moment a vault either comes back or does not. These 
   - [ ] The log records the case only.
 - **Test plan:** a restore fixture test per case, a check value mismatch test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no restore from a platform backup.
 - **Arabic and RTL:** Both route labels are short Arabic phrases.
 
 ### ENC-452 What must never be in a backup
@@ -89,7 +89,7 @@ Getting a new device is the moment a vault either comes back or does not. These 
   - [ ] Writers all use the constant.
 - **Test plan:** a simulated crash test, a directory attribute test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no temp file rule and no statement of what must never be in a backup.
 - **Arabic and RTL:** Developer facing, English only, and the rule is noted so the constant is not translated.
 
 ### ENC-453 Setting up a new phone
@@ -119,7 +119,7 @@ Getting a new device is the moment a vault either comes back or does not. These 
   - [ ] The security notice names the label and time.
 - **Test plan:** an enrolment fixture test, a notice test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no enrolment module exists.
+- **Baseline:** `[ ]` no enrolment module exists: `packages/core/src/vault/enrolment.ts` is absent.
 - **Arabic and RTL:** The device list shows labels as stored and the times in the reader's timezone.
 
 ### ENC-454 Moving a vault between platforms
@@ -149,7 +149,7 @@ Getting a new device is the moment a vault either comes back or does not. These 
   - [ ] The recovery advice comes before step one.
 - **Test plan:** a guide review against the steps, a test that no plaintext import route is exposed.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no migration guide exists.
+- **Baseline:** `[ ]` no migration guide exists: `docs/product-spec/27-encryption-private-vault/moving-platforms.md` is not in the tree.
 - **Arabic and RTL:** The guide is written per language and the four steps are numbered lists in both directions.
 
 ### ENC-455 The old phone after the new one
@@ -179,7 +179,7 @@ Getting a new device is the moment a vault either comes back or does not. These 
   - [ ] The notice names what was deleted.
 - **Test plan:** a removal test with an offline device, an inactive mark test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no device module exists.
+- **Baseline:** `[~]` device records exist and no vault device module does: `sync_devices` (`packages/db/src/schema.ts:2234`) and `paired_devices` (`:7757`) record devices, and `packages/core/src/vault/devices.ts` is absent.
 - **Arabic and RTL:** The one sentence notice is Arabic and the last active time renders in the reader's timezone.
 
 ### ENC-456 A lost phone
@@ -209,7 +209,7 @@ Getting a new device is the moment a vault either comes back or does not. These 
   - [ ] Both actions are in the audit log.
 - **Test plan:** a removal and rotation test, a copy review of the limits line.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no lost phone handling.
 - **Arabic and RTL:** The flow labels are short Arabic phrases and the times render in the reader's timezone.
 
 ### ENC-457 Selling or giving away a phone
@@ -239,7 +239,7 @@ Getting a new device is the moment a vault either comes back or does not. These 
   - [ ] The removed status shows a date.
 - **Test plan:** a checklist review, a device list status test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no checklist exists.
+- **Baseline:** `[ ]` no checklist exists: `docs/product-spec/27-encryption-private-vault/giving-away-a-phone.md` is not in the tree.
 - **Arabic and RTL:** The checklist is written per language and the dates render in the reader's timezone.
 
 ### ENC-458 A device that comes back after removal
@@ -269,7 +269,7 @@ Getting a new device is the moment a vault either comes back or does not. These 
   - [ ] The screen is identical across platforms.
 - **Test plan:** a removed device fixture test, a queue deletion test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no state for a device that comes back after removal.
 - **Arabic and RTL:** The screen gives the three facts as separate Arabic sentences.
 
 ### ENC-459 What a backup and a new phone cannot promise
@@ -299,5 +299,5 @@ Getting a new device is the moment a vault either comes back or does not. These 
   - [ ] Security wins with a recorded decision.
 - **Test plan:** a copy review of the limits text, a backup settings render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no backup or new phone support, so none is qualified.
 - **Arabic and RTL:** Each limit is its own Arabic sentence so the list survives translation in order.
