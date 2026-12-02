@@ -194,6 +194,8 @@ import { sceneSlotsMigration } from './304-scene-slots'
 import { mixerPresetsMigration } from './305-mixer-presets'
 import { focusNavigationDecisionsMigration } from './306-focus-navigation-decisions'
 import { searchIndexMigration } from './506-search-index'
+import { partyRaidsMigration } from './518-party-raids'
+import { eventResultsMigration } from './519-event-results'
 import { trustedPeersMigration } from './219-trusted-peers'
 import { tutorAttendanceMigration } from './343-tutor-attendance'
 import { tutorRequestCountersMigration } from './344-tutor-request-counters'
@@ -503,6 +505,10 @@ export const MIGRATIONS: readonly Migration[] = [
   marketplaceModeratorsMigration,
   // COL-122 search index. Renumbered 484 -> 506 at merge (docs/migrations/reserved.md).
   searchIndexMigration,
+  // Batch community-catalogue (spec 21 SOC-1404, SOC-1406). 518 and 519 are the numbers this lane was
+  // given: 511 to 514 are #1072's, 515 is #1400's, 516 and 517 are batch/rel-diagnostics-privacy's.
+  partyRaidsMigration,
+  eventResultsMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

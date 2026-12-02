@@ -6352,6 +6352,39 @@ export const communityItems = table(
 )
 export type CommunityItemRow = typeof communityItems.$inferSelect
 
+/** Party raids (SOC-1404): the raid state as validated JSON, with its event, target and end time. */
+export const partyRaids = table(
+  'party_raids',
+  {
+    id: text('id').primaryKey(),
+    eventId: text('event_id'),
+    /** Validated by partyRaidStateSchema in @learning-hub/core/online before it is written or read. */
+    stateJson: text('state_json').notNull(),
+    target: integer('target').notNull(),
+    endsAt: text('ends_at'),
+    createdAt: text('created_at').notNull(),
+    updatedAt: text('updated_at').notNull(),
+  },
+  (t) => [index('party_raids_event_idx').on(t.eventId)],
+)
+export type PartyRaidRow = typeof partyRaids.$inferSelect
+
+/**
+ * An event's result (SOC-1406), written once when it ends. There is no member column and no member
+ * table: the result cannot rank people because there is nowhere to put them.
+ */
+export const eventResults = table('event_results', {
+  eventId: text('event_id').primaryKey(),
+  total: integer('total').notNull(),
+  goal: integer('goal').notNull(),
+  met: integer('met').notNull(),
+  membersJoined: integer('members_joined').notNull(),
+  milestoneLevel: integer('milestone_level'),
+  bonusPercent: integer('bonus_percent').notNull(),
+  computedAt: text('computed_at').notNull(),
+})
+export type EventResultRow = typeof eventResults.$inferSelect
+
 /** One recorded listing decision with the automated results that preceded it (SOC-702). */
 export const communityReviews = table(
   'community_reviews',
