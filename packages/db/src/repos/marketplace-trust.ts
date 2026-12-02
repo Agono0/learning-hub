@@ -132,3 +132,13 @@ export function listActions(itemId: string, db: Db = getDb()): LibraryActionRow[
     .orderBy(asc(libraryActions.createdAt))
     .all()
 }
+
+/** Every report, oldest first: the queue's raw evidence across all items (MKT-202). */
+export function allReports(db: Db = getDb()): LibraryReportRow[] {
+  return db.select().from(libraryReports).orderBy(asc(libraryReports.createdAt)).all()
+}
+
+/** Every review decision, oldest first, so the queue can say what was already decided. */
+export function allActions(db: Db = getDb()): LibraryActionRow[] {
+  return db.select().from(libraryActions).orderBy(asc(libraryActions.createdAt)).all()
+}
