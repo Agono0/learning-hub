@@ -209,7 +209,7 @@ People put a vault file in a folder service they already pay for. These entries 
   - [ ] The weak passphrase limit is stated.
 - **Test plan:** a download test, a copy review, a setup test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no public-folder case. The previous line cited `sync-crypto.ts` and its PBKDF2 parameters, which describe how a payload is encrypted rather than what a folder can see.
+- **Baseline:** `[ ]` nothing exists: no public-folder case. The previous line cited the sync crypto module and its PBKDF2 parameters, which describe how a payload is encrypted rather than what a folder can see.
 - **Arabic and RTL:** The suggestion is Arabic.
 
 ### ENC-877 A folder that is deleted
