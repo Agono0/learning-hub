@@ -11,11 +11,13 @@
  * erase the storage medium, so a flash device may still hold bytes that no longer open (rule 6), and
  * the notice says so.
  *
- * GET /api/vault/shred — the erase history, newest last: one row per run, with the scope, the time
- * and the result. It never carries content.
+ * GET /api/vault/shred — the erase history, newest last: one row per run, with the vault, the time
+ * and the result. It never carries content. A device holds one vault, so each row names the vault
+ * this device holds; the log itself records the scope kind, not a vault id, and a row whose
+ * workspace no longer resolves comes back with a null name for the screen to say "unnamed".
  */
 import { z } from 'zod'
-import { vaultKeysRepo } from '@learning-hub/db'
+import { listPageWorkspaces, vaultKeysRepo } from '@learning-hub/db'
 import {
   ShredError,
   runShred,
@@ -30,8 +32,11 @@ const bodySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
-  return Response.json({ entries: vaultKeysRepo.listShredLog() })
+  const principal = requirePrincipal(req)
+  const vaultName = listPageWorkspaces().find((w) => w.id === principal.workspaceId)?.name ?? null
+  return Response.json({
+    entries: vaultKeysRepo.listShredLog().map((entry) => ({ ...entry, vaultName })),
+  })
 })
 
 export const POST = withRoute(async (req: Request) => {

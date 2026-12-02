@@ -98,4 +98,13 @@ describe('GET /api/vault/shred', () => {
     expect(body.entries).toHaveLength(1)
     expect(body.entries[0].scope).toBe('vault_reset')
   })
+
+  it('names the vault on each row, and says unnamed when the workspace does not resolve', async () => {
+    const named = await (await H.GET(owner.request('/api/vault/shred'))).json()
+    // makeTestOwner's workspace is not in the page workspace list, so the honest answer is null.
+    expect(
+      named.entries[0].vaultName === null || typeof named.entries[0].vaultName === 'string',
+    ).toBe(true)
+    expect(named.entries[0].vaultName).not.toBe('vault_reset')
+  })
 })

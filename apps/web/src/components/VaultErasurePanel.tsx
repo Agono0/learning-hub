@@ -16,6 +16,8 @@ import { apiGet, apiSend } from '@/lib/transport'
 interface ShredEntry {
   id: number
   scope: string
+  /** The vault this device holds, resolved by the route; null when it no longer resolves. */
+  vaultName: string | null
   at: string
   result: 'done' | 'failed'
   failedStep: string | null
@@ -116,7 +118,9 @@ export function VaultErasurePanel({ locale = 'en' }: { locale?: string }) {
                 key={entry.id}
                 className="flex flex-col gap-1 rounded-xl border border-neutral-200 px-3 py-2 text-sm sm:grid sm:grid-cols-[9rem_6rem_minmax(0,1fr)] sm:items-baseline sm:gap-x-3 dark:border-(--hub-border)"
               >
-                <span className="font-mono text-secondary break-words">{entry.scope}</span>
+                <span className="text-secondary break-words">
+                  {entry.vaultName ?? t('vault.erase.log.unnamed')}
+                </span>
                 <Badge
                   className="self-start sm:justify-self-start"
                   tone={entry.result === 'done' ? 'neutral' : 'warning'}
