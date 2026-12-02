@@ -78,6 +78,10 @@ function wiringFor(id: string): Wiring {
 
 const findings: Record<string, Wiring> = {}
 for (const def of SETTINGS_REGISTRY.values()) {
+  // A server-backed entry declares a setting whose control is hand-written on
+  // the page and whose value is a server column. There is no registry renderer
+  // or writer to find, so demanding one would be a false finding.
+  if (def.serverBacked) continue
   const wiring = wiringFor(def.id)
   if (!wiring.rendered || !wiring.written || !wiring.read) findings[def.id] = wiring
 }

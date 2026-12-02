@@ -37,6 +37,22 @@ export const STUDY_DEFAULT_DEFS: readonly SettingDef[] = [
     keywords: { en: ['reviews', 'daily cap', 'limit'], ar: ['مراجعات', 'الحد اليومي'] },
   },
   {
+    id: 'study.desired-retention',
+    section: 'study',
+    labelKey: 'settings.study.retention.label',
+    descriptionKey: 'settings.study.retention.description',
+    type: 'number',
+    default: 0.9,
+    min: 0.7,
+    max: 0.99,
+    scope: 'account',
+    apply: 'live',
+    // The control is the scheduler block's slider, which writes the server
+    // column `desiredRetention`. This entry exists so search can find it.
+    serverBacked: true,
+    keywords: { en: ['fsrs', 'recall', 'retention'], ar: ['الاستبقاء', 'التذكر'] },
+  },
+  {
     id: 'shortcuts.enabled',
     section: 'advanced',
     labelKey: 'settings.shortcuts.enabled.label',

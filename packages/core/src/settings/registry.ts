@@ -64,6 +64,13 @@ export interface SettingDef {
   /** Min/max for type 'number'. */
   min?: number
   max?: number
+  /**
+   * The value lives in a server column and its control is written by hand on the
+   * page, not generated from this entry. Declared so the settings search can
+   * find the row; the wiring ratchet skips it, because there is no registry
+   * renderer or writer to look for.
+   */
+  serverBacked?: boolean
   /** Extra search keywords per locale (SET-002). */
   keywords?: { en?: string[]; ar?: string[] }
 }
