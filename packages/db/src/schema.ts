@@ -6488,6 +6488,24 @@ export const courseShareLinks = table(
 )
 export type CourseShareLinkRow = typeof courseShareLinks.$inferSelect
 
+/** A theme collection (MKT-1400): 2 to 20 themes in a manual order, owned by a person or a team. */
+export const themeCollections = table(
+  'theme_collections',
+  {
+    id: text('id').primaryKey(),
+    title: text('title').notNull(),
+    description: text('description'),
+    ownerKind: text('owner_kind').$type<'user' | 'team'>().notNull(),
+    ownerId: text('owner_id').notNull(),
+    itemsJson: text('items_json').notNull(),
+    installs: integer('installs').notNull().default(0),
+    createdAt: text('created_at').notNull(),
+    updatedAt: text('updated_at').notNull(),
+  },
+  (t) => [index('theme_collections_owner_idx').on(t.ownerKind, t.ownerId)],
+)
+export type ThemeCollectionRow = typeof themeCollections.$inferSelect
+
 /** A resolved mention: one row per person per message, so a repeat never doubles it (SOC-1701). */
 export const messageMentions = table(
   'message_mentions',
