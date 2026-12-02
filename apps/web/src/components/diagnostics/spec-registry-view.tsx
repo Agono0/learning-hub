@@ -77,7 +77,13 @@ function RuleRow({
   )
 }
 
-/** One finding, as a row a reader can click through to the line it names. */
+/**
+ * One finding, as a row a reader can click through to the line it names.
+ *
+ * Three lines at every width, never one flowing run: the rule and the id it is about, then the file
+ * and line, then the sentence. A wide container otherwise lays the sentence beside the path and the
+ * four parts read as one string, which is the width a reviewer actually opens.
+ */
 function ProblemRow({
   problem,
   labels,
@@ -86,28 +92,34 @@ function ProblemRow({
   labels: SpecRegistryLabels
 }): React.ReactElement {
   return (
-    <li className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1 rounded-xl px-2 py-1.5">
-      <span
-        className={
-          problem.severity === 'block'
-            ? 'rounded-md bg-(--hub-danger-soft) px-1.5 py-0.5 text-[11px] text-(--hub-danger)'
-            : 'rounded-md bg-(--hub-warn-soft) px-1.5 py-0.5 text-[11px] text-(--hub-warn)'
-        }
-      >
-        {problem.severity === 'block' ? labels.severityBlock : labels.severityWarn}
-      </span>
-      <code className="font-mono text-xs text-strong" dir="ltr">
-        {problem.kind}
-      </code>
-      {problem.id ? (
-        <span className="font-mono text-xs font-medium text-strong" dir="ltr">
-          {problem.id}
+    <li className="flex flex-col gap-1 px-2 py-2">
+      <span className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-1">
+        <span
+          className={
+            problem.severity === 'block'
+              ? 'rounded-md bg-(--hub-danger-soft) px-1.5 py-0.5 text-[11px] text-(--hub-danger)'
+              : 'rounded-md bg-(--hub-warn-soft) px-1.5 py-0.5 text-[11px] text-(--hub-warn)'
+          }
+        >
+          {problem.severity === 'block' ? labels.severityBlock : labels.severityWarn}
         </span>
-      ) : null}
-      <span className="min-w-0 text-xs text-tertiary [overflow-wrap:anywhere]" dir="ltr">
-        {problem.path}:{problem.line}
+        <code className="font-mono text-xs text-strong" dir="ltr">
+          {problem.kind}
+        </code>
+        {problem.id ? (
+          <span className="font-mono text-xs font-medium text-strong" dir="ltr">
+            {problem.id}
+          </span>
+        ) : null}
       </span>
-      <span className="w-full text-xs text-secondary sm:w-auto" dir="auto">
+      {/* `bdi` keeps the path left-to-right inside a right-to-left row without dragging the line
+          to the other edge of the panel. */}
+      <span className="min-w-0 text-xs text-tertiary [overflow-wrap:anywhere]">
+        <bdi dir="ltr">
+          {problem.path}:{problem.line}
+        </bdi>
+      </span>
+      <span className="text-xs text-secondary" dir="auto">
         {labels.detailFor(problem)}
       </span>
     </li>
