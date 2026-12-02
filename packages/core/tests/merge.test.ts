@@ -2,7 +2,12 @@
  * Merge rules (spec 05.49, KNW-620 to KNW-622).
  */
 import { describe, expect, it } from 'vitest'
-import { planMergePreview, rewriteLinks, sourceHeading } from '../src/knowledge/merge'
+import {
+  planMergePreview,
+  planSourceFate,
+  rewriteLinks,
+  sourceHeading,
+} from '../src/knowledge/merge'
 import type { MergeNote } from '../src/knowledge/merge'
 
 const note = (over: Partial<MergeNote> = {}): MergeNote => ({
@@ -97,5 +102,20 @@ describe('rewriteLinks', () => {
     const out = rewriteLinks('[[source]] [[Sourcery]]', { from: 'Source', to: 'Target' })
     expect(out.text).toBe('[[Target]] [[Sourcery]]')
     expect(out.rewritten).toBe(1)
+  })
+})
+
+describe('planSourceFate', () => {
+  it('trashes the source by default', () => {
+    expect(planSourceFate(note())).toEqual({ action: 'trash', hiddenFromSearch: false })
+  })
+
+  it('leaves a hidden redirect stub when asked', () => {
+    const fate = planSourceFate(note({ title: 'Target' }), { keepStub: true })
+    expect(fate).toEqual({
+      action: 'stub',
+      hiddenFromSearch: true,
+      stubText: 'Merged into [[Target]].\n',
+    })
   })
 })

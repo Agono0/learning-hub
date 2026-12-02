@@ -114,3 +114,24 @@ export function rewriteLinks(text: string, options: RewriteOptions): RewriteResu
   )
   return { text: out, rewritten, aliased, aliasesToAdd: aliased > 0 ? [from] : [] }
 }
+
+export type SourceFate =
+  | { action: 'trash'; hiddenFromSearch: false }
+  | { action: 'stub'; hiddenFromSearch: true; stubText: string }
+
+/**
+ * What happens to the source note after the merge: trashed by default
+ * (KNW-622 rule 1), or left as a redirect stub that says where it went and stays
+ * out of search (rules 2 and 3).
+ */
+export function planSourceFate(
+  target: MergeNote,
+  options: { keepStub?: boolean } = {},
+): SourceFate {
+  if (!options.keepStub) return { action: 'trash', hiddenFromSearch: false }
+  return {
+    action: 'stub',
+    hiddenFromSearch: true,
+    stubText: `Merged into [[${target.title}]].\n`,
+  }
+}
