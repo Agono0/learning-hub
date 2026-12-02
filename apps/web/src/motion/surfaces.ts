@@ -91,6 +91,7 @@ export const MOTION_SURFACES = {
     archetype: 'static',
     purpose: 'static',
     note: 'The menu, redirect and not-found editor. Editing a list should not be animated.',
+  },
   'cards.note': {
     archetype: 'static',
     purpose: 'static',
