@@ -193,6 +193,7 @@ import { sceneSlotsMigration } from './304-scene-slots'
 import { mixerPresetsMigration } from './305-mixer-presets'
 import { focusNavigationDecisionsMigration } from './306-focus-navigation-decisions'
 import { searchIndexMigration } from './484-search-index'
+import { searchIndexScopeMigration } from './489-search-index-scope'
 import { trustedPeersMigration } from './219-trusted-peers'
 import { tutorAttendanceMigration } from './343-tutor-attendance'
 import { tutorRequestCountersMigration } from './344-tutor-request-counters'
@@ -483,6 +484,7 @@ export const MIGRATIONS: readonly Migration[] = [
   savedSelectionsMigration,
   deckColorMigration,
   searchIndexMigration,
+  searchIndexScopeMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
