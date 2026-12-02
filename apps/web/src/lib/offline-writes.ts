@@ -54,9 +54,25 @@ export async function sendOrQueue<T>(
   }
 }
 
-/** Replays everything queued, in order, through the normal transport. */
-export async function flushQueuedWrites(): Promise<FlushResult> {
-  const result = await flushQueue((entry) => apiSend(entry.path, entry.method, entry.body))
+/**
+ * A queued write gets a shorter deadline than a normal call. The flush runs when the app
+ * thinks the server is back, and if it is wrong the first entry should give up quickly
+ * rather than hold the button for the transport's full 30 seconds.
+ */
+export const QUEUED_WRITE_TIMEOUT_MS = 10_000
+
+/**
+ * Replays everything queued, in order, through the normal transport.
+ *
+ * `send` exists for tests: the default is the real transport with the bounded deadline
+ * above, and a test that needs to prove the flush stops on a dead server should not have
+ * to fake a network.
+ */
+export async function flushQueuedWrites(
+  send: (entry: QueuedWrite) => Promise<unknown> = (entry) =>
+    apiSend(entry.path, entry.method, entry.body, { timeoutMs: QUEUED_WRITE_TIMEOUT_MS }),
+): Promise<FlushResult> {
+  const result = await flushQueue(send)
   announceQueueChange()
   return result
 }
