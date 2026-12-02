@@ -139,3 +139,29 @@ describe('PLN-186 history', () => {
     expect(h.entries[0]!.counts.items).toBe(0)
   })
 })
+
+describe('PLN-186 history order', () => {
+  it('is newest first by sequence, even when entry days are not increasing', () => {
+    const days = ['2026-12-05', '2026-12-02', '2026-12-09', '2026-12-01', '2026-12-07']
+    let h = EMPTY_HISTORY
+    for (const day of days) h = appendHistory(h, { day, kind: 'rebalance-accepted', counts: { items: 1, days: 1 } })
+    const page = planHistoryPage(h, 10)
+    expect(page.entries.map((e) => e.seq)).toEqual([5, 4, 3, 2, 1])
+    expect(page.entries.map((e) => e.day)).toEqual([...days].reverse())
+  })
+
+  it('pages never repeat or skip an entry across a mixed set', () => {
+    let h = EMPTY_HISTORY
+    for (const day of ['2026-12-05', '2026-12-02', '2026-12-09', '2026-12-01', '2026-12-07']) {
+      h = appendHistory(h, { day, kind: 'rebalance-accepted', counts: { items: 1, days: 1 } })
+    }
+    const seen: number[] = []
+    let before: number | null = null
+    do {
+      const p = planHistoryPage(h, 2, before)
+      seen.push(...p.entries.map((e) => e.seq))
+      before = p.nextBeforeSeq
+    } while (before !== null)
+    expect(seen).toEqual([5, 4, 3, 2, 1])
+  })
+})
