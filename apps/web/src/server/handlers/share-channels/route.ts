@@ -63,6 +63,7 @@ import {
   migrateV1Envelope,
   ChannelItemSchema,
   ChannelManifestSchema,
+  CLOSED_CHANNEL_MESSAGE,
   ChannelContentTypeSchema,
   ChannelVisibilitySchema,
   createChannel,
@@ -335,6 +336,12 @@ export const POST = withRoute(async (req: Request) => {
         })
         return Response.json({ manifest })
       } catch (err) {
+        if (err instanceof TransportError && err.code === 'closed') {
+          // A closed channel answers honestly and without content. The join page
+          // renders that as a page of its own, so it is a 200 to our own client
+          // with an explicit flag, not an error the UI would show as a failure.
+          return Response.json({ closed: true, manifest: null, message: CLOSED_CHANNEL_MESSAGE })
+        }
         if (err instanceof TransportError) {
           const status =
             err.code === 'not-found'

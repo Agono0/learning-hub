@@ -31,6 +31,8 @@ export interface ChannelSubscriptionRow extends Subscription {
   hostBaseUrl: string | null
   /** Convenience flag: the publisher has versions we have not applied. */
   hasPending: boolean
+  /** Set when a sync found the channel closed; the copy is untouched. */
+  closedAt: string | null
 }
 
 interface SubscriptionSqlRow {
@@ -44,6 +46,7 @@ interface SubscriptionSqlRow {
   visibility: string
   seen_version: number
   host_base_url: string | null
+  closed_at: string | null
 }
 
 interface ItemSqlRow {
@@ -89,6 +92,7 @@ function rowToSubscription(row: SubscriptionSqlRow): ChannelSubscriptionRow {
     visibility: row.visibility,
     seenVersion: row.seen_version,
     hostBaseUrl: row.host_base_url,
+    closedAt: row.closed_at ?? null,
     hasPending: row.seen_version > row.local_version,
   }
 }

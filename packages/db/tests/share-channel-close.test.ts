@@ -19,7 +19,11 @@ import {
   listHostedChannels,
   publishHostedChannelVersion,
 } from '../src/repos'
-import { DbChannelSyncStore, markSubscriptionClosed } from '../src/repos/share-channels'
+import {
+  DbChannelSyncStore,
+  listChannelSubscriptions,
+  markSubscriptionClosed,
+} from '../src/repos/share-channels'
 import { syncSubscriptionOverHttp } from '../src/share-channel-sync'
 
 function freshDb(): { db: LearningHubDB; raw: RawSqliteHandle } {
@@ -136,5 +140,11 @@ describe('a subscriber meeting a closed channel', () => {
       .prepare('SELECT closed_at FROM "share_channel_subscriptions" WHERE channel_id = ?')
       .get('ch-mark') as { closed_at?: string } | undefined
     expect(row?.closed_at).toBe('2026-02-01T00:00:00Z')
+    // The list the deck UI reads carries the mark, so the panel can say the
+    // publisher ended the share instead of offering a check that will fail.
+    const listed = listChannelSubscriptions({ database: raw }).find(
+      (r) => r.channelId === 'ch-mark',
+    )
+    expect(listed?.closedAt).toBe('2026-02-01T00:00:00Z')
   })
 })

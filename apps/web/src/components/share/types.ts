@@ -40,6 +40,8 @@ export interface SubscriptionRowView {
   authorHandle: string
   contentType: string
   visibility: string
+  /** Set when a sync found the channel closed; the copy is untouched. */
+  closedAt?: string | null
   seenVersion: number
   hostBaseUrl: string | null
   hasPending: boolean

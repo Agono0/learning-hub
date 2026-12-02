@@ -8,14 +8,16 @@
  * before anything is shown, and the subscribe step records the subscription
  * (with its host and invite token) in the local database.
  */
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+import { useStoredSetting } from '@/lib/settings-store'
 import Link from 'next/link'
 import { Badge, Button, Callout, Panel } from '@/ui'
 import { appOrigin } from '@/lib/share-links'
 import { shareAction } from './api'
 import { itemTitle, type ChannelManifestView } from './types'
 
-type Stage = 'loading' | 'error' | 'ready' | 'joining' | 'joined'
+type Stage = 'loading' | 'error' | 'closed' | 'ready' | 'joining' | 'joined'
 
 export function JoinFlow({
   channelId,
@@ -26,6 +28,8 @@ export function JoinFlow({
   hostBaseUrl: string | null
   inviteToken: string | null
 }) {
+  const locale = useStoredSetting<string>('language.locale')
+  const t = useMemo(() => createTranslator(locale), [locale])
   const [stage, setStage] = useState<Stage>('loading')
   const [manifest, setManifest] = useState<ChannelManifestView | null>(null)
   const [message, setMessage] = useState<string | null>(null)
@@ -43,12 +47,24 @@ export function JoinFlow({
       return
     }
     try {
-      const fetched = await shareAction<{ manifest: ChannelManifestView | null }>({
+      const fetched = await shareAction<{
+        manifest: ChannelManifestView | null
+        closed?: boolean
+        message?: string
+      }>({
         action: 'fetch-manifest',
         hostBaseUrl: host,
         channelId,
         ...(inviteToken ? { inviteToken } : {}),
       })
+      if (fetched.closed) {
+        // The publisher ended this share: say so plainly, with no tease of the
+        // content, because the act was to stop publishing, not to leave a
+        // storefront up.
+        setStage('closed')
+        setMessage(fetched.message ?? null)
+        return
+      }
       const next = fetched.manifest
       if (!next) {
         setStage('error')
@@ -122,6 +138,19 @@ export function JoinFlow({
 
   if (stage === 'loading') {
     return <p className="text-sm text-tertiary">Opening the shared channel…</p>
+  }
+
+  if (stage === 'closed') {
+    return (
+      <Panel title={t.t('l11b.close.deadTitle')}>
+        <p className="text-sm text-secondary">{t.t('l11b.close.deadBody')}</p>
+        <p className="text-sm">
+          <Link className="underline" href="/shared">
+            Back to Shared Materials
+          </Link>
+        </p>
+      </Panel>
+    )
   }
 
   if (stage === 'error') {
