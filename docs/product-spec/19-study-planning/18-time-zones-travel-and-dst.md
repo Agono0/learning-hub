@@ -63,7 +63,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Parent / sub-features:** PLN-120, PLN-270.
 - **What it does:** An exam carries its own zone, the countdown uses that zone, and the app shows both the exam time and the person's local time.
 - **Rules and edge cases:**
-  - 1. An exam row stores its start time with a zone, and the exam date comes from `examDates` (`packages/db/src/schema.ts` line 490) extended with a zone field (`new`).
+  - 1. An exam row stores its start time with a zone, and the exam date comes from `examDates` (`packages/db/src/schema.ts` line 612) extended with a zone field (`new`).
   - 2. The countdown from PLN-120 counts to the exam instant, not to a local midnight, so a zone change does not move the exam.
   - 3. The exam screen shows the exam time in its own zone and the same instant in the person's planning zone, labelled.
   - 4. The day the exam falls on in the person's zone is shown separately when the two zones put it on different days.
@@ -74,7 +74,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Data:** `exam_dates.timezone` (`new` column).
 - **API and events:** `POST /api/exams` with a zone. Events: `exam.zone.set` (`new`).
 - **UI:** exam screen with both times and the day line.
-- **Repo placement:** `packages/core/src/exam-prep/timezone.ts` (`new`).
+- **Repo placement:** Real: `listExamDates` and `createExamDate` in `packages/db/src/repos/exam-dates.ts`. Not built: any timezone or offset in `packages/core/src/exam-prep/`, so the cross-zone display rule has no code.
 - **Dependencies:** PLN-120, PLN-270.
 - **Acceptance:**
   - [ ] The countdown targets the exam instant, not a local midnight.
@@ -82,7 +82,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] A different-day case is stated.
   - [ ] An unstated zone is labelled as such.
 - **Test plan:** the Tokyo and Cairo case; a different-day case; an unstated-zone case.
-- **Sources:** the `examDates` table is read from `packages/db/src/schema.ts` line 490; the countdown is PLN-120.
+- **Sources:** the `examDates` table is read from `packages/db/src/schema.ts` line 612; the countdown is PLN-120.
 - **Baseline:** `[x]` exam dates exist without a zone. `[ ]` no zone field and no dual-time display.
 - **Arabic and RTL:** Both times mirror and each zone label is a city name in the interface language; the countdown numerals follow the user's choice.
 
@@ -102,7 +102,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Data:** reminder times keep a wall-clock field and the zone (`new`).
 - **API and events:** none new beyond the settings shape.
 - **UI:** reminder settings with the zone line.
-- **Repo placement:** `packages/core/src/planner/timezone.ts` (`new`).
+- **Repo placement:** `DND_PRESETS`, `isQuietHours` and `localDayBoundsIso` in `packages/core/src/notification-center/index.ts`.
 - **Dependencies:** PLN-270, REL-1602, PLN-141.
 - **Acceptance:**
   - [ ] Reminder times are wall-clock times in the planning zone.
@@ -158,7 +158,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Data:** `records.device_offset_minutes` (`new` column).
 - **API and events:** none new beyond the record shape.
 - **UI:** the device-versus-planning zone line.
-- **Repo placement:** `packages/core/src/planner/timezone.ts` (`new`).
+- **Repo placement:** Real: `localDayKey` in `packages/core/src/notification-center/index.ts`, `packages/core/src/planning-zones/index.ts` and `packages/core/src/streaks.ts`. Not built: a device offset field (no `deviceOffset` anywhere), so the two-device rule has no data.
 - **Dependencies:** PLN-270, PLN-212.
 - **Acceptance:**
   - [ ] Both devices use the planning zone for day keys.

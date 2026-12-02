@@ -46,7 +46,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Data:** `reflections` (`new`): id, user_id, week_start, answers_json, created_at, dismissed_at.
 - **API and events:** `GET /api/reflections/week`, `POST /api/reflections`. Events: `reflection.submitted`, `reflection.dismissed` (`new`).
 - **UI:** reflection sheet reached from the weekly report.
-- **Repo placement:** `packages/core/src/session-review/reflection.ts` (`new`) wrapping `weeklyPrompts` and `aggregateWeek`.
+- **Repo placement:** `weeklyPrompts` and `aggregateWeek` in `packages/core/src/journal.ts`, with the table in `packages/db/src/migrations/259-journal-reflections.ts`.
 - **Dependencies:** PLN-150, PLN-151, PLN-250.
 - **Acceptance:**
   - [ ] Prompts and the summary come from the repo functions.
@@ -74,7 +74,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Data:** `session_feedback` (`new`): id, session_id, user_id, mood, effort, created_at.
 - **API and events:** `POST /api/sessions/:id/feedback`. Events: `session.feedback.recorded` (`new`).
 - **UI:** two controls on the close-out sheet.
-- **Repo placement:** `packages/core/src/session-review/feedback.ts` (`new`).
+- **Repo placement:** `moodEmoji` and `moodLabel` in `packages/core/src/journal.ts`.
 - **Dependencies:** PLN-250, PLN-251.
 - **Acceptance:**
   - [ ] Labels come from `moodEmoji` and `moodLabel`.
@@ -102,7 +102,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Data:** `journal_entries` (`new`): id, user_id, body, created_at, updated_at.
 - **API and events:** `POST /api/journal`, `PATCH /api/journal/:id`, `DELETE /api/journal/:id`. Events: `journal.saved` (`new`).
 - **UI:** journal page with the limits and privacy lines.
-- **Repo placement:** `packages/core/src/session-review/journal.ts` (`new`) wrapping `validateJournalEntry`.
+- **Repo placement:** `validateJournalEntry` and `REFLECTION_ANSWER_MAX` in `packages/core/src/journal.ts`, with `apps/web/src/server/handlers/journal/route.ts`.
 - **Dependencies:** PLN-251, SOC-605, REL-604.
 - **Acceptance:**
   - [ ] The validator's limits are shown in the composer.
