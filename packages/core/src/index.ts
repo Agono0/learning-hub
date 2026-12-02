@@ -198,7 +198,7 @@ export * from './planner'
 // reachable as '@learning-hub/core/planner'.
 export { addDays } from './boards'
 export { formatClock } from './focus-timer'
-export { weekdayOf, type Adherence } from './habits'
+export { weekdayOf, type Adherence } from './habits/index'
 export { type MergeResult } from './share-channels'
 export { detectConflicts } from './tasks'
 export { type PlanBlock } from './planner'
