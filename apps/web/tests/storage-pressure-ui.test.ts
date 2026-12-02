@@ -44,14 +44,14 @@ describe('storage panel', () => {
     expect(filled).toContain('attachments: 4 MB')
   })
 
-  it('says what clearing cached files frees and what it will not touch', () => {
+  it('states the size of the cached files it will clear and what it will not touch', () => {
     const html = render(10 * MB, 100 * MB, [
       { category: 'attachments', bytes: 4 * MB },
       { category: 'previews', bytes: MB },
       { category: 'queue', bytes: 3 * MB },
       { category: 'attachments', bytes: 2 * MB, pinnedOffline: true },
     ])
-    expect(html).toContain('This frees 5 MB.')
+    expect(html).toContain('The cached files to clear total 5 MB.')
     expect(html).toContain('A space can be kept offline up to 200 MB.')
   })
 
