@@ -156,7 +156,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Repo placement:** `packages/core/src/history/limits.ts` (new), tests `packages/core/tests/limits.test.ts` (new)
 - **Dependencies:** VRS-001
 - **Acceptance:**
-  - [ ] Oldest removed first.
+  - [~] Oldest removed first. Rule layer only: `planHistoryCap` removes the oldest unpinned lines first and keeps pinned lines (`limits.test.ts`). The storage delete, the notice on screen, the export step and the stats screen are not wired yet.
 - **Test plan:** Unit.
 - **Sources:** our design
 - **Baseline:** `[ ]` nothing exists for this yet.
