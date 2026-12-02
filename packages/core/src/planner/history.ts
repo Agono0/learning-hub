@@ -95,7 +95,7 @@ export function appendHistory(
 }
 
 /** A page of history, newest first. */
-export function historyPage(
+export function planHistoryPage(
   history: PlanHistory,
   pageSize = 20,
   beforeSeq: number | null = null,

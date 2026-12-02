@@ -124,6 +124,13 @@ export const POST = withRoute(async (req: Request) => {
     if (orphans.length > 0) {
       throw new ApiError(409, 'The day changed since the move; refresh and try again')
     }
+    // A restored block must not land on another block of the day (the learner's own change may now sit there).
+    const sorted = [...blocks].sort((a, b) => a.startMinute - b.startMinute)
+    for (let i = 1; i < sorted.length; i++) {
+      if (sorted[i]!.startMinute < sorted[i - 1]!.endMinute) {
+        throw new ApiError(409, 'Undo would overlap another block of the day; nothing was changed')
+      }
+    }
     return Response.json({ ok: true, action: 'undo', date: body.date, stored: store(body.date, blocks), blocks })
   }
 

@@ -83,7 +83,18 @@ describe('POST /api/planner/reschedule', () => {
     expect(stored()).toEqual(before)
   })
 
-  it('undo puts the shifted block back', async () => {
+  it('undo puts a pulled-forward block back', async () => {
+    const moved = await (
+      await post({ action: 'early-finish', date: day, finished: { startMinute: 540, endMinute: 600 }, freedFrom: 540, window })
+    ).json()
+    expect(moved.applied).toBe(true)
+    const res = await post({ action: 'undo', date: day, undo: moved.undo })
+    expect(res.status).toBe(200)
+    const algebra = stored().find((r) => r.courseId === 8)!
+    expect([algebra.startMinute, algebra.endMinute]).toEqual([600, 660])
+  })
+
+  it('undo that would overlap the learner\'s own change is refused with 409 and changes nothing', async () => {
     const moved = await (
       await post({
         action: 'conflict',
@@ -92,10 +103,10 @@ describe('POST /api/planner/reschedule', () => {
         window,
       })
     ).json()
+    const before = JSON.stringify(stored())
     const res = await post({ action: 'undo', date: day, undo: moved.undo })
-    expect(res.status).toBe(200)
-    const algebra = stored().find((r) => r.courseId === 8)!
-    expect([algebra.startMinute, algebra.endMinute]).toEqual([600, 660])
+    expect(res.status).toBe(409)
+    expect(JSON.stringify(stored())).toBe(before)
   })
 
   it('404 when no block sits where the move started, and the day is unchanged', async () => {

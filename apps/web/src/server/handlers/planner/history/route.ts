@@ -6,7 +6,7 @@
  * shifts a page the learner is already reading.
  */
 import { z } from 'zod'
-import { historyFromRows, historyPage } from '@learning-hub/core'
+import { historyFromRows, planHistoryPage } from '@learning-hub/core'
 import { listPlanHistory } from '@learning-hub/db'
 import { requirePrincipal } from '@/lib/auth'
 import { readQuery, withRoute } from '@/lib/api'
@@ -20,7 +20,7 @@ const querySchema = z.object({
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req)
   const q = readQuery(req, querySchema)
-  const page = historyPage(historyFromRows(listPlanHistory()), q.pageSize, q.beforeSeq ?? null)
+  const page = planHistoryPage(historyFromRows(listPlanHistory()), q.pageSize, q.beforeSeq ?? null)
   return Response.json({ ok: true, ...page })
 })
 

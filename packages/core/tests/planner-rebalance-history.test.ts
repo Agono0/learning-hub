@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { applyRebalance, planFingerprint, previewRebalance, refuseRebalance, type RebalanceInput, type RebalanceItem } from '../src/planner/rebalance'
-import { EMPTY_HISTORY, HISTORY_CAP, appendHistory, historyPage, historyVisibleTo } from '../src/planner/history'
+import { EMPTY_HISTORY, HISTORY_CAP, appendHistory, planHistoryPage, historyVisibleTo } from '../src/planner/history'
 import { planDayAdd } from '../src/planner/plan-days'
 
 const today = '2026-12-02'
@@ -124,9 +124,9 @@ describe('PLN-186 history', () => {
   it('pages newest first', () => {
     let h = EMPTY_HISTORY
     for (let i = 0; i < 5; i++) h = appendHistory(h, { day: today, kind: 'item-dropped', counts: { items: i } })
-    const p1 = historyPage(h, 2)
+    const p1 = planHistoryPage(h, 2)
     expect(p1.entries.map((e) => e.seq)).toEqual([5, 4])
-    const p2 = historyPage(h, 2, p1.nextBeforeSeq)
+    const p2 = planHistoryPage(h, 2, p1.nextBeforeSeq)
     expect(p2.entries.map((e) => e.seq)).toEqual([3, 2])
   })
   it('is visible to the learner only', () => {
