@@ -29,7 +29,7 @@ A hardware token can hold key material that never leaves it. These entries say h
   - [ ] The destroyed token limit is stated.
 - **Test plan:** an enroll test, an unlock test, a two token test.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` wraps keys to software keys and has no token path.
+- **Baseline:** `[~]` the token is modelled as a sign-in surface, not as a key holder: `PasskeySurface` (`packages/core/src/platform-passkeys/index.ts:13`), `passkeySurface` (16), `passkeySyncExpectation` (46), `SECURITY_KEY_MAX_ATTEMPTS = 3` (56), `SecurityKeyState` (58) and `securityKeyFailure` (60). `largeBlob|prf|credentialId` appears in no file under `packages/core/src`, so no token wraps a vault key.
 - **Arabic and RTL:** The token list is Arabic.
 
 ### ENC-851 What the token is asked to do
@@ -59,7 +59,7 @@ A hardware token can hold key material that never leaves it. These entries say h
   - [ ] The left in machine limit is stated.
 - **Test plan:** a request test, a gesture test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no token is asked to wrap or unwrap. The nearest pieces are the sign-in surface above and the key ring's two methods, `KeyMethod = 'passphrase' | 'recovery'` (`packages/core/src/private-vault/key-ring.ts:19`).
 - **Arabic and RTL:** The row is Arabic.
 
 ### ENC-852 A token that a second device uses
@@ -89,7 +89,7 @@ A hardware token can hold key material that never leaves it. These entries say h
   - [ ] The token plus device limit is stated.
 - **Test plan:** a wrap per device test, a removal test, a count test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no second device uses a token, because no token holds a key. `passkeySyncExpectation` (`packages/core/src/platform-passkeys/index.ts:46`) states an expectation about sync and performs none.
 - **Arabic and RTL:** The count uses Arabic digits.
 
 ### ENC-853 A token that requires a PIN
@@ -119,7 +119,7 @@ A hardware token can hold key material that never leaves it. These entries say h
   - [ ] The platform difference limit is stated.
 - **Test plan:** a PIN test, a count test, a locked state test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no PIN is asked for by anything in this tree. `securityKeyFailure` (`packages/core/src/platform-passkeys/index.ts:60`) names a retry state after a failed sign-in, not a PIN prompt.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-854 A token shared by two people
@@ -149,7 +149,7 @@ A hardware token can hold key material that never leaves it. These entries say h
   - [ ] The per device limit is stated.
 - **Test plan:** a refusal test, a two account test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no token is shared between people, because no token holds key material.
 - **Arabic and RTL:** The refusal is Arabic.
 
 ### ENC-855 A token that is lost
@@ -179,7 +179,7 @@ A hardware token can hold key material that never leaves it. These entries say h
   - [ ] The lost token limit is stated.
 - **Test plan:** a removal test, a remaining path test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: a lost token loses no key. `SECURITY_KEY_MAX_ATTEMPTS` (`packages/core/src/platform-passkeys/index.ts:56`) bounds sign-in attempts.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-856 A token with a backup
@@ -209,7 +209,7 @@ A hardware token can hold key material that never leaves it. These entries say h
   - [ ] The one bag limit is stated.
 - **Test plan:** a backup test, a role test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no token backup path. The nearest piece is the recovery key (`packages/core/src/private-vault/recovery-key.ts`), which is a written secret rather than a token.
 - **Arabic and RTL:** The sentence is Arabic.
 
 ### ENC-857 A token on a device that cannot reach it
@@ -239,7 +239,7 @@ A hardware token can hold key material that never leaves it. These entries say h
   - [ ] The ambiguity limit is stated.
 - **Test plan:** an interface test, a fallback test, a record test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no device-to-token reachability question, since no token holds a key.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-858 A token that is used by a script
@@ -269,7 +269,7 @@ A hardware token can hold key material that never leaves it. These entries say h
   - [ ] The daily touch limit is stated.
 - **Test plan:** a gesture test, a config scan test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: a script does not use a token. The nearest piece is `KeyRefusal` (`packages/core/src/publicapi/keys.ts:26`), which refuses API keys, not tokens.
 - **Arabic and RTL:** The sentence is Arabic.
 
 ### ENC-859 What a hardware token cannot promise
@@ -299,5 +299,5 @@ A hardware token can hold key material that never leaves it. These entries say h
   - [ ] Security wins with a recorded decision.
 - **Test plan:** a copy review of the limits text, a help render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no limits statement for a hardware token. The nearest bound is `SECURITY_KEY_MAX_ATTEMPTS = 3` (`packages/core/src/platform-passkeys/index.ts:56`).
 - **Arabic and RTL:** Each limit is its own Arabic sentence so the list survives translation in order.
