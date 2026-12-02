@@ -4,7 +4,9 @@ Read this before you choose a number. Take one above the ceiling in the table, o
 
 Read it from `origin/main` (`git show origin/main:docs/migrations/reserved.md`), not from your own branch. A branch cut before the last change to this file carries the table as it was then: one lane read "the next number is 508" from its own tree after this file on main already said 511, which is the same stale-row failure this file exists to stop, one level down.
 
-Lanes read this file and never write it. It has one writer, the lane that keeps the shared-file resolution map, and it changes in a map pass or in a fix PR. A file that fifteen branches edit at once is a conflict generator, and this one has to be right.
+The lane that takes a number writes its row here, in the same commit that uses it. The resolution map pass still runs, but it reconciles the table against what is on disk rather than being the only writer.
+
+The rule changed on 2026-12-02 because a single-writer rule left the table stale: it still said 511 was next while 511 through 517 were already allocated, three lanes picked a number from it, and one collision is still being untangled. A row written by the lane that owns the number costs one merge conflict at worst; a row nobody wrote costs a collision. The information being right matters more than the file being written by one hand.
 
 | number | owner                                        | state                                                 |
 | ------ | -------------------------------------------- | ----------------------------------------------------- |
