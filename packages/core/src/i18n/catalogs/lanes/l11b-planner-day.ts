@@ -52,6 +52,22 @@ export const en: Record<string, string> = {
   'planner.day.windowNoMaterial': 'This window has no exam material yet.',
   'planner.day.windowImport': 'Import a curriculum',
   'planner.day.windowEnd': 'Ends after {date}',
+  'planner.day.windowEditorTitle': 'Exam windows',
+  'planner.day.windowEditorBody':
+    'A window leans the plan toward one exam until its last day. Nothing is deleted; work that does not fit moves to the day after the window.',
+  'planner.day.windowRow': '{name}: {from} to {to}',
+  'planner.day.windowName': 'Name',
+  'planner.day.windowFrom': 'First day',
+  'planner.day.windowTo': 'Exam day',
+  'planner.day.windowAdd': 'Add the window',
+  'planner.day.windowRemove': 'Remove',
+  'planner.day.windowEmpty': 'No exam window yet.',
+  'planner.day.windowFromExam': 'Or start one from an exam date:',
+  'planner.day.windowFromExamRow': '{name}, {date}',
+  'planner.day.windowError.name': 'Give the window a name.',
+  'planner.day.windowError.from': 'Pick the first day.',
+  'planner.day.windowError.to': 'Pick the exam day.',
+  'planner.day.windowError.order': 'The exam day cannot come before the first day.',
 }
 
 export const ar: Record<string, string> = {
@@ -102,4 +118,20 @@ export const ar: Record<string, string> = {
   'planner.day.windowNoMaterial': 'هذه النافذة بلا مادة امتحان بعد.',
   'planner.day.windowImport': 'استورد منهجًا',
   'planner.day.windowEnd': 'تنتهي بعد {date}',
+  'planner.day.windowEditorTitle': 'نوافذ الامتحانات',
+  'planner.day.windowEditorBody':
+    'النافذة تميل بالخطة نحو امتحان واحد حتى يومه الأخير. لا يُحذف شيء؛ ما لا يتسع ينتقل إلى اليوم التالي للنافذة.',
+  'planner.day.windowRow': '{name}: من {from} إلى {to}',
+  'planner.day.windowName': 'الاسم',
+  'planner.day.windowFrom': 'أول يوم',
+  'planner.day.windowTo': 'يوم الامتحان',
+  'planner.day.windowAdd': 'أضف النافذة',
+  'planner.day.windowRemove': 'احذف',
+  'planner.day.windowEmpty': 'لا نافذة امتحان بعد.',
+  'planner.day.windowFromExam': 'أو ابدأ نافذة من موعد امتحان:',
+  'planner.day.windowFromExamRow': '{name}، {date}',
+  'planner.day.windowError.name': 'اكتب اسمًا للنافذة.',
+  'planner.day.windowError.from': 'اختر أول يوم.',
+  'planner.day.windowError.to': 'اختر يوم الامتحان.',
+  'planner.day.windowError.order': 'يوم الامتحان لا يأتي قبل أول يوم.',
 }

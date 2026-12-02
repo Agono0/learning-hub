@@ -34,7 +34,10 @@ import { DailyTargetCard } from '@/components/planner/DailyTargetCard'
 import { EnergyCurveCard } from '@/components/planner/EnergyCurveCard'
 import { CloseDaySheet } from '@/components/planner/CloseDaySheet'
 import { NightGuardSheet } from '@/components/planner/NightGuardSheet'
-import { ConflictBanner } from '@/components/planner/DayBanners'
+import { ConflictBanner, ExamWindowBanner } from '@/components/planner/DayBanners'
+import { ExamWindowCard } from '@/components/planner/ExamWindowCard'
+import { usePlannerWindows } from '@/lib/use-planner-windows'
+import { examCourseIds, windowItems as windowItemsForDay } from '@/lib/planner-windows'
 import { CloseOutCard } from '@/components/planner/CloseOutCard'
 import { CatchUpCard } from '@/components/planner/CatchUpCard'
 import { ExamPaceLines, type CoursePaceView } from '@/components/planner/ExamPaceLines'
@@ -137,6 +140,21 @@ export default function PlannerPage() {
   const busyCalendars = useMemo(
     () => [...new Set((busy?.periods ?? []).map((period) => period.calendarId))],
     [busy],
+  )
+
+  // Exam windows: the learner's own list, and today's blocks read against it (AMB-506).
+  const [windows, setWindows] = usePlannerWindows()
+  const examCourses = useMemo(
+    () => examCourseIds(windows, todayKey, data?.paces ?? []),
+    [windows, todayKey, data?.paces],
+  )
+  const windowItemsToday = useMemo(
+    () => windowItemsForDay(todayBlocks?.blocks ?? [], examCourses),
+    [todayBlocks, examCourses],
+  )
+  const plannedMinutes = useMemo(
+    () => (todayBlocks?.blocks ?? []).reduce((total, block) => total + block.minutes, 0),
+    [todayBlocks],
   )
   // GSAP reveal ref for the planner matrix (see the wrapper below).
   const matrixRevealRef = useGsapReveal<HTMLDivElement>()
@@ -243,6 +261,20 @@ export default function PlannerPage() {
         visibleCalendars={busyCalendars}
         today={todayKey}
         calendarFailed={busyFailed}
+      />
+
+      <ExamWindowBanner
+        windows={windows}
+        today={todayKey}
+        dayMinutes={plannedMinutes}
+        items={windowItemsToday}
+      />
+
+      <ExamWindowCard
+        windows={windows}
+        onChange={setWindows}
+        paces={data?.paces ?? []}
+        today={todayKey}
       />
 
       <NightGuardSheet today={todayKey} nowMinute={nowMinute} sessionRunning={false} />
