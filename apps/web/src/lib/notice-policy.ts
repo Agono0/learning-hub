@@ -78,3 +78,21 @@ export function noticeDueNow(input: {
     stillRelevant: input.stillRelevant,
   })
 }
+
+/**
+ * Minutes from midnight as an `HH:MM` value for a time input, and back. The
+ * registry stores minutes; the control speaks `HH:MM`. A malformed or
+ * out-of-range time is refused rather than coerced to midnight.
+ */
+export function minutesToTime(minutes: number): string {
+  const m = Number.isFinite(minutes) ? Math.max(0, Math.min(1439, Math.round(minutes))) : 0
+  const hh = String(Math.floor(m / 60)).padStart(2, '0')
+  const mm = String(m % 60).padStart(2, '0')
+  return `${hh}:${mm}`
+}
+
+export function timeToMinutes(value: string): number | null {
+  const match = /^([01]?\d|2[0-3]):([0-5]\d)$/.exec(value.trim())
+  if (!match) return null
+  return Number(match[1]) * 60 + Number(match[2])
+}

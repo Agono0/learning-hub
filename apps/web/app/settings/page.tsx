@@ -126,6 +126,7 @@ import { PracticeSection } from './sections/PracticeSection'
 import { PlaybackSection } from './sections/PlaybackSection'
 import { CalendarSection } from './sections/CalendarSection'
 import { AppearanceSection } from './sections/AppearanceSection'
+import { InAppNotices } from '@/components/settings/InAppNotices'
 import { StudyDefaultsSection } from './sections/StudyDefaultsSection'
 import { SettingsSearchBar } from '@/components/settings/SettingsSearchBar'
 import { DetoxWizard } from '@/components/DetoxWizard'
@@ -1197,6 +1198,12 @@ export default function SettingsPage() {
             </div>
           )}
         </section>
+      </Reveal>
+
+      {/* ── While the app is open (SET-006 follow-up): the in-app notice channel,
+          deliberately separate from the reminder controls above it. ── */}
+      <Reveal>
+        <InAppNotices />
       </Reveal>
 
       {/* ── Device Permissions (summary → Permission Center) ── */}

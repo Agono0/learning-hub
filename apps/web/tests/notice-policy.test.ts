@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { minuteOfDay, noticeDueNow, noticeSettingsFrom, quietWindowFrom } from '@/lib/notice-policy'
+import {
+  minuteOfDay,
+  minutesToTime,
+  noticeDueNow,
+  noticeSettingsFrom,
+  quietWindowFrom,
+  timeToMinutes,
+} from '@/lib/notice-policy'
 
 /** A Date at a given local hour:minute, since the window follows the device clock. */
 function at(h: number, m: number) {
@@ -86,5 +93,25 @@ describe('noticeDueNow', () => {
     expect(noticeDueNow({ kind: 'session-end', window: OFF, date: at(12, 0), stillRelevant: false })).toEqual({
       action: 'drop',
     })
+  })
+})
+
+describe('minutesToTime / timeToMinutes', () => {
+  it('round-trips the registry minutes through the time input', () => {
+    expect(minutesToTime(1320)).toBe('22:00')
+    expect(minutesToTime(420)).toBe('07:00')
+    expect(minutesToTime(0)).toBe('00:00')
+    expect(timeToMinutes('22:00')).toBe(1320)
+    expect(timeToMinutes('07:00')).toBe(420)
+    expect(timeToMinutes('00:00')).toBe(0)
+  })
+
+  it('clamps minutes and refuses malformed times', () => {
+    expect(minutesToTime(-30)).toBe('00:00')
+    expect(minutesToTime(5000)).toBe('23:59')
+    expect(timeToMinutes('24:00')).toBeNull()
+    expect(timeToMinutes('7:5')).toBeNull()
+    expect(timeToMinutes('')).toBeNull()
+    expect(timeToMinutes('abc')).toBeNull()
   })
 })

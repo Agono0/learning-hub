@@ -51,6 +51,19 @@ export const en: Record<string, string> = {
   'l11b.feed.err.rotate': 'The address was not changed. Try again.',
   'l11b.feed.err.stop': 'That address was not stopped. Try again.',
   'l11b.feed.err.copy': 'The address could not be copied. Select it and copy it by hand.',
+  // In-app notices (SET-006 follow-up): deliberately different words from the
+  // reminder controls above them, because they are a different channel.
+  'settings.inAppNotices.heading': 'While the app is open',
+  'settings.inAppNotices.intro':
+    'What the app itself says while you study. These are not the reminders sent to you, and they never reach your phone.',
+  'settings.inAppNotices.quiet.label': 'Quiet hours for in-app notices',
+  'settings.inAppNotices.quiet.hint':
+    'Inside this window the app stays silent: no chimes and no break reminder. A note that came due is shown once when the window ends. Security notices still appear.',
+  'settings.inAppNotices.quiet.start': 'Quiet from',
+  'settings.inAppNotices.quiet.end': 'Quiet until',
+  'settings.inAppNotices.breakReminder.label': 'Break reminder',
+  'settings.inAppNotices.breakReminder.hint':
+    'One line when a break has run its length. The break keeps going either way.',
 }
 
 export const ar: Record<string, string> = {
@@ -101,4 +114,15 @@ export const ar: Record<string, string> = {
   'l11b.feed.err.rotate': 'لم يتغيّر العنوان. حاول مرة أخرى.',
   'l11b.feed.err.stop': 'لم يتوقف العنوان. حاول مرة أخرى.',
   'l11b.feed.err.copy': 'تعذّر نسخ العنوان. حدّده وانسخه يدويًا.',
+  'settings.inAppNotices.heading': 'أثناء فتح التطبيق',
+  'settings.inAppNotices.intro':
+    'ما يقوله التطبيق نفسه أثناء المذاكرة. هذه ليست التذكيرات المرسلة إليك، ولا تصل إلى هاتفك.',
+  'settings.inAppNotices.quiet.label': 'ساعات الهدوء لإشعارات التطبيق',
+  'settings.inAppNotices.quiet.hint':
+    'داخل هذه الفترة يبقى التطبيق صامتًا: لا نغمات ولا تذكير بالاستراحة. وأي تنبيه يحين موعده يُعرض مرة واحدة عند انتهاء الفترة. إشعارات الأمان تظهر دائمًا.',
+  'settings.inAppNotices.quiet.start': 'الهدوء من',
+  'settings.inAppNotices.quiet.end': 'الهدوء حتى',
+  'settings.inAppNotices.breakReminder.label': 'تذكير الاستراحة',
+  'settings.inAppNotices.breakReminder.hint':
+    'سطر واحد عند انتهاء مدة الاستراحة. الاستراحة نفسها تستمر في الحالتين.',
 }
