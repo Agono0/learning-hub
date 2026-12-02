@@ -152,6 +152,11 @@ export const MOTION_SURFACES = {
     purpose: 'static',
     note: 'The highlight legend: a thing to read and edit in place, so it appears with the panel and does not perform.',
   },
+  'reading.resurface': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'The highlights to revisit today: a card to read and decide on, so it appears without performing.',
+  },
   'story.hero': {
     archetype: 'scrub-story',
     purpose: 'explain hierarchy',

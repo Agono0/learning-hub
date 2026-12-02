@@ -3,6 +3,7 @@ import React from 'react'
 import Link from 'next/link'
 import { HighlightList } from '@/components/reading/HighlightList'
 import { HighlightPalette } from '@/components/reading/HighlightPalette'
+import { ResurfacePanel } from '@/components/reading/ResurfacePanel'
 import { useHighlightPalette } from '@/lib/highlight-palette'
 
 /** The visible names of the four slots. The page's own copy is English; the palette names come from here. */
@@ -30,6 +31,7 @@ export default function HighlightsPage() {
         onMeaning={setMeaning}
         className="mb-4"
       />
+      <ResurfacePanel className="mb-4" />
       <HighlightList />
     </main>
   )
