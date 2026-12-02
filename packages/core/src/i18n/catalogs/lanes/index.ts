@@ -38,6 +38,7 @@ import * as a6 from './a6-ambient-blocklist'
 import * as l11bg from './l11b-daily-goal'
 import * as l11bv from './l11b-card-versions'
 import * as l11bs from './l11b-saved-selections'
+import * as a11m from './a11-calibration-panel'
 import * as l11bpr from './l11b-print'
 import * as l11bdc from './l11b-deck-color'
 import * as l11bp from './l11b-deck-pause'
@@ -84,6 +85,7 @@ export const LANE_FILES = {
   'l11b-print': l11bpr,
   'l11b-saved-selections': l11bs,
   'l11b-daily-goal': l11bg,
+  'a11-calibration-panel': a11m,
   'l11b-deck-pause': l11bp,
   'l7-review-flow': l7rf,
   'l11b-calendar-feed': l11b,
