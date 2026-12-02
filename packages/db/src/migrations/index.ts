@@ -267,6 +267,10 @@ import { siteSearchNotFoundMigration } from './520-site-search-notfound'
 import { savedSelectionsMigration } from './453-saved-selections'
 import { inviteStatesAndCountersMigration } from './433-invite-states-and-counters'
 import { deckColorMigration } from './454-deck-color'
+import { annotationLogMigration } from './511-annotation-log'
+import { highlightTrashMigration } from './512-highlight-trash'
+import { highlightShownSnoozeMigration } from './513-highlight-shown-snooze'
+import { sourcePositionWordMigration } from './514-source-position-word'
 import { revlogZoneMigration } from './486-revlog-zone'
 import { accessRevisionMigration } from './495-access-revision'
 import { cardReportsMigration } from './501-card-reports'
@@ -534,8 +538,6 @@ export const MIGRATIONS: readonly Migration[] = [
   cardReplaceUndoMigration,
   deckDailyGoalMigration,
   cardContentVersionsMigration,
-  siteNavRedirectsMigration,
-  siteSearchNotFoundMigration,
   savedSelectionsMigration,
   deckColorMigration,
   revlogZoneMigration,
@@ -552,11 +554,18 @@ export const MIGRATIONS: readonly Migration[] = [
   savedSearchScopeMigration,
   pagesNoCopyMigration,
   searchIndexScopeMigration,
+  // Lane L6 (spec 18.51, 18.75). Renumbered 460-463 -> 511-514 at merge (docs/migrations/reserved.md).
+  annotationLogMigration,
+  highlightTrashMigration,
+  highlightShownSnoozeMigration,
+  sourcePositionWordMigration,
   pageGrantsAndMembersMigration,
   // Share links (spec 11 PRM-100), number 517 allocated in writing.
   shareLinksMigration,
   // Deck export permission (spec 10.104 PRK-002), number 518 allocated in writing.
   deckExportableMigration,
+  siteNavRedirectsMigration,
+  siteSearchNotFoundMigration,
   // AMB-501/504/506 planner day store, claimed as 525 in #1456.
   plannerDayStoreMigration,
 ]
