@@ -29,7 +29,7 @@ const TEXT = {
   },
   ar: {
     deck: 'مجموعة الاستبدال',
-    menu: 'More deck tools',
+    menu: 'أدوات تانية للمجموعة',
     tool: 'بحث واستبدال',
     find: 'ابحث عن',
     replace: 'استبدل بـ',
