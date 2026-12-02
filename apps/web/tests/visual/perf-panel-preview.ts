@@ -131,24 +131,6 @@ const base: Omit<PerfPanelModel, 't'> = {
   scan: { dateLabel: '2026-12-03', commit: 'abc1234', pages: 180 },
 }
 
-/**
- * The budget reasons live in `budgets.json`, which is English today. For the Arabic run they are given in
- * Arabic so the proof exercises long shaped prose, not Latin text inside an RTL frame.
- */
-const AR_COPY = {
-  verdict: '268.4 كيلوبايت من أصل 220 كيلوبايت، أي 48.4 كيلوبايت فوق الميزانية.',
-  why: {
-    study: 'الحلقة اليومية. يفتحها المتعلّم عدة مرات في اليوم على الهاتف، وغالبًا على بيانات الجوال.',
-    reader: 'القراءة أخف سطح في المنتج: نص وطبقة تظليل ولا شيء آخر.',
-    studio: 'الاستوديو سطح عمل فيه لوحة رسم أو رسم بياني أو مشهد ثلاثي الأبعاد.',
-    scene: 'مسار مشهد ثلاثي الأبعاد يرسم لوحة WebGL كمحتواه: المحرّك هو الصفحة نفسها.',
-    settings: 'الإعدادات تُزار نادرًا وتُقرأ ببطء. تحميل أولي كبير هنا لا يشتري شيئًا.',
-    admin: 'سطوح المالك ومساحة العمل تُستخدم على مكتبي بواسطة مسؤول.',
-    auth: 'صفحة الدخول أو المشاركة العامة هي أول ما يراه الشخص، ولا يجوز أن تثقل.',
-    other: 'الافتراضي لأي مسار لا تسمّيه قاعدة.',
-  } as Record<string, string>,
-}
-
 const MEASURE = `
 <script>
   window.addEventListener('load', () => {
@@ -179,19 +161,10 @@ const MEASURE = `
   })
 </script>`
 
-function modelFor(locale: 'en' | 'ar'): Omit<PerfPanelModel, 't'> {
-  if (locale === 'en') return base
-  return {
-    ...base,
-    route: { ...base.route, verdict: { ...base.route.verdict, detail: AR_COPY.verdict } },
-    budgets: base.budgets.map((row) => ({ ...row, why: AR_COPY.why[row.surface] ?? row.why })),
-  }
-}
-
 function page(locale: 'en' | 'ar'): string {
   const t = createTranslator(locale, { en, ar }).t
   const markup = renderToStaticMarkup(
-    React.createElement(PerfBudgetPanel, { model: { ...modelFor(locale), t } }),
+    React.createElement(PerfBudgetPanel, { model: { ...base, t } }),
   )
   const dir = locale === 'ar' ? 'rtl' : 'ltr'
   return `<!doctype html><html lang="${locale}" dir="${dir}"><head><meta charset="utf-8">

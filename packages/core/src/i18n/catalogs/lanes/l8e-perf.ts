@@ -1,6 +1,12 @@
 /**
  * Message keys owned by the performance lane (spec 16.40, SPD-003 and SPD-008).
  * Add this lane's keys here, in both locales, and nowhere else.
+ *
+ * The reason strings a reader sees under a budget or a finding are catalog keys, not the English
+ * prose stored in `budgets.json` and `scripts/perf-eager-baseline.json`. Those files stay the data
+ * source: they are read by the release record and by the gate, which have no locale. The panel asks
+ * for the key first and falls back to the stored sentence, so an Arabic screen never shows English
+ * because a translation was forgotten, and a new package shows its reason instead of an empty cell.
  */
 export const en: Record<string, string> = {
   'l8e.perf.title': 'Performance',
@@ -55,6 +61,32 @@ export const en: Record<string, string> = {
   'l8e.perf.status.over': 'Over budget',
   'l8e.perf.status.unmeasured': 'Not measured',
   'l8e.perf.status.invalid': 'Not a usable number',
+  'l8e.perf.verdict.under': '{kb} of {budget}, {diff} left.',
+  'l8e.perf.verdict.over': '{kb} of {budget}, {diff} over.',
+  'l8e.perf.budget.why.study':
+    'The daily loop. A learner opens it several times a day on a phone, often on mobile data.',
+  'l8e.perf.budget.why.reader':
+    'Reading is the lightest surface in the product: text, a highlight layer and nothing else.',
+  'l8e.perf.budget.why.studio': 'A studio is a working surface with a canvas, a graph or a 3D scene.',
+  'l8e.perf.budget.why.scene':
+    'A 3D scene route paints a WebGL canvas as its content: the engine is the page.',
+  'l8e.perf.budget.why.settings':
+    'Settings is visited rarely and read slowly. A large first load here buys nothing.',
+  'l8e.perf.budget.why.admin':
+    'Owner and workspace surfaces are used on a desktop by an administrator.',
+  'l8e.perf.budget.why.auth':
+    'A sign-in or public share page is the first thing a person sees, so it has the least room to be heavy.',
+  'l8e.perf.budget.why.other': 'The default for a route no rule names.',
+  'l8e.perf.debt.why.three': 'A WebGL engine. Only a 3D route needs it.',
+  'l8e.perf.debt.why.dnd-kit-core':
+    'Drag and drop. Only a surface that actually drags something needs it.',
+  'l8e.perf.debt.why.react-markdown':
+    'A markdown renderer with a remark and rehype pipeline, reached through the `@/ui` barrel.',
+  'l8e.perf.debt.why.katex': 'Math typesetting, reached through the editor renderer registry.',
+  'l8e.perf.debt.why.rehype-katex':
+    'Part of the markdown pipeline in src/ui/Markdown.tsx, reached through `@/ui`.',
+  'l8e.perf.debt.why.remark-math':
+    'The math plugin in the same markdown pipeline, reached through `@/ui`.',
 }
 
 export const ar: Record<string, string> = {
@@ -110,4 +142,26 @@ export const ar: Record<string, string> = {
   'l8e.perf.status.over': 'فوق الميزانية',
   'l8e.perf.status.unmeasured': 'غير مقيسة',
   'l8e.perf.status.invalid': 'رقم غير صالح',
+  'l8e.perf.verdict.under': '{kb} من أصل {budget}، والمتبقي {diff}.',
+  'l8e.perf.verdict.over': '{kb} من أصل {budget}، والتجاوز {diff}.',
+  'l8e.perf.budget.why.study':
+    'الحلقة اليومية. يفتحها المتعلّم عدة مرات في اليوم على الهاتف، وغالبًا على بيانات الجوال.',
+  'l8e.perf.budget.why.reader': 'القراءة أخف سطح في المنتج: نص وطبقة تظليل ولا شيء آخر.',
+  'l8e.perf.budget.why.studio': 'الاستوديو سطح عمل فيه لوحة رسم أو رسم بياني أو مشهد ثلاثي الأبعاد.',
+  'l8e.perf.budget.why.scene':
+    'مسار مشهد ثلاثي الأبعاد يرسم لوحة WebGL كمحتواه: المحرّك هو الصفحة نفسها.',
+  'l8e.perf.budget.why.settings': 'الإعدادات تُزار نادرًا وتُقرأ ببطء. تحميل أولي كبير هنا لا يشتري شيئًا.',
+  'l8e.perf.budget.why.admin': 'سطوح المالك ومساحة العمل تُستخدم على مكتبي بواسطة مسؤول.',
+  'l8e.perf.budget.why.auth':
+    'صفحة الدخول أو المشاركة العامة هي أول ما يراه الشخص، فلا مساحة فيها لتحميل ثقيل.',
+  'l8e.perf.budget.why.other': 'الافتراضي لأي مسار لا تسمّيه قاعدة.',
+  'l8e.perf.debt.why.three': 'محرّك WebGL. لا يحتاجه إلا مسار ثلاثي الأبعاد.',
+  'l8e.perf.debt.why.dnd-kit-core': 'السحب والإفلات. لا يحتاجه إلا سطح يسحب شيئًا فعليًا.',
+  'l8e.perf.debt.why.react-markdown':
+    'مُصيّر Markdown مع خط أنابيب remark وrehype، يُوصل عبر برميل `@/ui`.',
+  'l8e.perf.debt.why.katex': 'تنضيد المعادلات، يُوصل عبر سجل مُصيّرات المحرر.',
+  'l8e.perf.debt.why.rehype-katex':
+    'جزء من خط أنابيب Markdown في src/ui/Markdown.tsx، يُوصل عبر `@/ui`.',
+  'l8e.perf.debt.why.remark-math':
+    'إضافة الرياضيات في خط الأنابيب نفسه، تُوصل عبر `@/ui`.',
 }

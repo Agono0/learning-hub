@@ -77,6 +77,23 @@ function statusLabel(t: PerfTranslate, status: VerdictStatus): string {
   return t(`l8e.perf.status.${status}`)
 }
 
+/**
+ * A reason is a catalog key with the stored sentence as its fallback. `budgets.json` and the
+ * eager-reach baseline keep their English prose because the record and the gate read them and have
+ * no locale; the panel is the display layer, so a translation wins when one exists and a missing one
+ * degrades to English rather than to an empty cell.
+ */
+function reason(t: PerfTranslate, key: string, fallback: string | null): string | null {
+  if (!fallback) return null
+  const translated = t(key)
+  return translated === key ? fallback : translated
+}
+
+/** `@dnd-kit/core` -> `dnd-kit-core`, so a package name can be a catalog key segment. */
+function packageSlug(pkg: string): string {
+  return pkg.replace(/^@/, '').replace(/[/.]/g, '-')
+}
+
 function statusTone(status: VerdictStatus): string {
   if (status === 'over') return 'border-rose-500/40 bg-rose-500/10 text-rose-300'
   if (status === 'under') return 'border-emerald-500/40 bg-emerald-500/10 text-emerald-300'
@@ -137,8 +154,16 @@ export function PerfBudgetPanel({ model }: { model: PerfPanelModel }) {
               {t('l8e.perf.thisPage.noTiming')}
             </p>
           ) : null}
-          {route.verdict.status === 'over' ? (
-            <p className="mt-2 text-xs text-rose-300">{route.verdict.detail}</p>
+          {route.verdict.status === 'over' || route.verdict.status === 'under' ? (
+            <p className="mt-2 text-xs text-rose-300">
+              {live.kb === null
+                ? route.verdict.detail
+                : t(`l8e.perf.verdict.${route.verdict.status}`, {
+                    kb: kb(live.kb),
+                    budget: kb(route.budgetKb),
+                    diff: kb(Math.abs(Math.round((live.kb - route.budgetKb) * 10) / 10)),
+                  })}
+            </p>
           ) : null}
         </div>
       </section>
@@ -178,7 +203,9 @@ export function PerfBudgetPanel({ model }: { model: PerfPanelModel }) {
                   </th>
                   <td className="p-3 tabular-nums">{kb(row.budgetKb)}</td>
                   <td className="p-3 tabular-nums">{row.routes}</td>
-                  <td className="p-3 text-xs text-tertiary">{row.why}</td>
+                  <td className="p-3 text-xs text-tertiary">
+                    {reason(t, `l8e.perf.budget.why.${row.surface}`, row.why)}
+                  </td>
                 </tr>
               ))}
             </tbody>
@@ -195,7 +222,9 @@ export function PerfBudgetPanel({ model }: { model: PerfPanelModel }) {
           <p className="text-sm text-tertiary">{t('l8e.perf.debt.empty')}</p>
         ) : (
           <ul className="space-y-2">
-            {debt.map((finding) => (
+            {debt.map((finding) => {
+              const why = reason(t, `l8e.perf.debt.why.${packageSlug(finding.pkg)}`, finding.why)
+              return (
               <li
                 key={`${finding.pkg}-${finding.kind}`}
                 className="rounded-lg border border-hub-border bg-hub-panel p-3"
@@ -214,9 +243,10 @@ export function PerfBudgetPanel({ model }: { model: PerfPanelModel }) {
                 <p className="mt-1 text-xs text-faint" dir="ltr">
                   {t('l8e.perf.debt.via', { file: finding.importedBy })}
                 </p>
-                {finding.why ? <p className="mt-1 text-xs text-tertiary">{finding.why}</p> : null}
+                {why ? <p className="mt-1 text-xs text-tertiary">{why}</p> : null}
               </li>
-            ))}
+              )
+            })}
           </ul>
         )}
       </section>

@@ -7,6 +7,7 @@
  * unmeasured page must not print 0 KB, an over-budget page must say by how much, and Arabic must not fall
  * back to keys. Each one is a claim a person reads as a fact about their product.
  */
+import { readFileSync } from 'node:fs'
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
@@ -166,5 +167,96 @@ describe('the scan footer', () => {
   it('says there is no scan rather than showing an empty table as current', () => {
     const html = render(model({ scan: null }))
     expect(html).toMatch(/No saved scan yet/)
+  })
+})
+
+describe('translated reasons', () => {
+  it('shows the Arabic budget reason, not the English sentence stored in budgets.json', () => {
+    const html = render(model({}, 'ar'))
+    expect(html).toContain('الحلقة اليومية')
+    expect(html).not.toContain('The daily loop.')
+  })
+
+  it('shows the Arabic reason for a package finding, not the English one from the baseline', () => {
+    const html = render(
+      model(
+        {
+          debt: [
+            { pkg: 'three', kind: 'direct', routeCount: 1, importedBy: 'app/palace-3d/page.tsx', why: 'A WebGL engine.' },
+          ],
+        },
+        'ar',
+      ),
+    )
+    expect(html).toContain('محرّك WebGL')
+    expect(html).not.toContain('A WebGL engine.')
+  })
+
+  it('falls back to the stored sentence when a package has no translation yet', () => {
+    const html = render(
+      model({
+        debt: [
+          { pkg: 'some-new-package', kind: 'direct', routeCount: 2, importedBy: 'app/x/page.tsx', why: 'Why it is here.' },
+        ],
+      }),
+    )
+    expect(html).toContain('Why it is here.')
+  })
+
+  it('states the verdict in Arabic rather than the English detail from the budget evaluator', () => {
+    const html = render(
+      model(
+        {
+          live: { kb: 400, requests: 12, note: null },
+          route: {
+            path: '/review',
+            surface: 'study',
+            budgetKb: 250,
+            verdict: { status: 'over', detail: '400 KB of 250 KB, 150 KB over.' },
+          },
+        },
+        'ar',
+      ),
+    )
+    expect(html).toContain('والتجاوز')
+    expect(html).not.toContain('400 KB of 250 KB')
+  })
+})
+
+describe('every reason a reader can see has a translation', () => {
+  // A missing key would fall back to English inside an Arabic screen, which is the defect this test
+  // exists to catch. It reads the data files rather than a copy of them, so a new surface or a new
+  // accepted package fails here until both locales have a sentence for it.
+  const readJson = (path: string) => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'))
+  const budgets = readJson('../../../packages/core/src/perf/budgets.json') as {
+    classes: Array<{ id: string }>
+  }
+  const baseline = readJson('../../../scripts/perf-eager-baseline.json') as {
+    accepted: Array<{ pkg: string }>
+  }
+  const slug = (pkg: string) => pkg.replace(/^@/, '').replace(/[/.]/g, '-')
+
+  for (const locale of ['en', 'ar'] as const) {
+    const catalog = locale === 'en' ? en : ar
+    it(`${locale}: every surface has a budget reason`, () => {
+      for (const surface of budgets.classes) {
+        expect(catalog[`l8e.perf.budget.why.${surface.id}`], `${locale} ${surface.id}`).toBeTruthy()
+      }
+    })
+
+    it(`${locale}: every accepted package has a reason`, () => {
+      for (const entry of baseline.accepted) {
+        expect(catalog[`l8e.perf.debt.why.${slug(entry.pkg)}`], `${locale} ${entry.pkg}`).toBeTruthy()
+      }
+    })
+  }
+
+  it('no Arabic reason is left in English', () => {
+    for (const [key, value] of Object.entries(ar)) {
+      if (!key.startsWith('l8e.perf.')) continue
+      // Package names and file paths are literals and stay in Latin script; a whole English
+      // sentence does not.
+      expect(/[ء-ي]/.test(value), `${key} has no Arabic in it`).toBe(true)
+    }
   })
 })
