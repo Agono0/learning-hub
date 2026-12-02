@@ -167,18 +167,28 @@ describe('the analysis as a whole', () => {
 
 describe("the panel speaks the reader's language", () => {
   const ARABIC = /[\u0600-\u06FF]/
-  const keys = Object.keys(en).filter(
+  const KEYS = Object.keys(en).filter(
     (key) => key.startsWith('diagnostics.contrib.') || key.startsWith('diagnostics.hub.contrib.'),
   )
 
   it('has an Arabic string for every key the panel renders, and every one of them is Arabic', () => {
     // Same guard the registry panel carries: an Arabic screen with an English sentence in it is the
     // failure. Commands, paths and ids stay Latin by design and travel in params, not in the sentence.
-    expect(keys.length).toBeGreaterThanOrEqual(15)
-    for (const key of keys) {
+    expect(KEYS.length).toBeGreaterThanOrEqual(15)
+    for (const key of KEYS) {
       const value = ar[key]
       expect(value, key).toBeTruthy()
       expect(ARABIC.test(value ?? ''), `${key} is not Arabic: ${value}`).toBe(true)
+    }
+  })
+
+  it('carries the same placeholders in both locales', () => {
+    // The failure this guards is a translated sentence that drops or invents a hole: the screen then
+    // shows the raw brace or silently loses the count. Compare the sets, not the order.
+    const holes = (text: string): string[] =>
+      [...text.matchAll(/\{([a-zA-Z][\w-]*)/g)].map((match) => match[1] ?? '').sort()
+    for (const key of KEYS) {
+      expect(holes(ar[key] ?? ''), key).toEqual(holes(en[key] ?? ''))
     }
   })
 
