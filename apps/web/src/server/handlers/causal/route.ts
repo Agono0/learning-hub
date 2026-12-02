@@ -23,6 +23,7 @@ import {
   bridgeCausalToCurriculum,
 } from '@learning-hub/core'
 import { ApiError, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const CausalActionSchema = z.object({
   action: z
@@ -55,7 +56,8 @@ function requireVariables(model: { variables: Record<string, unknown> }, ids: re
   if (unknown.length > 0) throw new ApiError(400, `Unknown causal variable: ${unknown.join(', ')}`)
 }
 
-export const GET = withRoute(async () => {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const model = createStandardEducationSCM()
   const problems = getStandardDiagnosticProblems()
 
@@ -66,7 +68,8 @@ export const GET = withRoute(async () => {
   })
 })
 
-export const POST = withRoute(async (req) => {
+export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, CausalActionSchema)
   const model = createStandardEducationSCM()
 

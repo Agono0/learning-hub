@@ -72,7 +72,7 @@ Header: read on branch `docs/product-spec-1`, code read at `main`. Template: `..
 - **Repo placement:** `packages/core/src/circadian/index.ts`, `apps/web/app/audio-commute/page.tsx`.
 - **Dependencies:** MTC-401.
 - **Acceptance:**
-  - [ ] Stability 0 gives 2500 ms and stability 1000 gives 8000 ms.
+  - [ ] Stability 0 gives 2500 ms and stability 1000 gives 7027 ms; the 8000 ms ceiling is only reached at a stability of about 3377, where the clamp bites.
   - [ ] Stability 7 with no prior gives 3164 ms.
   - [ ] A prior latency of 400 ms is ignored.
   - [ ] `delta_2hz` produces a 2.5 Hz difference between the channels.

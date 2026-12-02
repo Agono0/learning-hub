@@ -139,7 +139,7 @@ export function DeckDoctorSheet({
                         : 'High Interference Risk'}
                   </div>
                 </div>
-                <div className="text-right text-xs opacity-75">
+                <div className="text-end text-xs opacity-75">
                   <div>{diagnosis.stats.totalCards} total cards</div>
                   <div>{diagnosis.stats.cleanCards} clean cards</div>
                 </div>
