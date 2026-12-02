@@ -3,7 +3,6 @@
   "open": [
     "api/audio/circadian/commute",
     "api/audio/digest",
-    "api/cards",
     "api/commitments",
     "api/dashboard",
     "api/feedback-studio",
@@ -72,10 +71,6 @@
     "api/automation-index",
     "api/automation-messages",
     "api/automation-notices",
-    "api/cards/[id]",
-    "api/cards/bullet",
-    "api/cards/from-text",
-    "api/cards/occlusion",
     "api/categorization",
     "api/dashboard/agenda-skip",
     "api/dual-coding/cards",
