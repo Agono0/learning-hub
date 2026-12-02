@@ -49,7 +49,8 @@ export function Toggle({
           </p>
         )}
       </div>
-      <span aria-hidden className="shrink-0 text-xs text-tertiary">
+      {/* The state word gets its own column so the words line up down a list of rows. */}
+      <span aria-hidden className="w-10 shrink-0 text-end text-xs text-tertiary">
         {stateLabel ?? t(toggleStateKey(checked))}
       </span>
       <button

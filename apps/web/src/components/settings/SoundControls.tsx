@@ -60,9 +60,9 @@ export function SoundControlsView({ values, locale, t, onChange }: SoundControls
             <Toggle
               checked={values[id] === true}
               onChange={(next) => onChange(id, next)}
-              label={t(def.labelKey)}
+              label={<span className="label">{t(def.labelKey)}</span>}
+              description={t(def.descriptionKey)}
             />
-            <p className="mt-1 text-xs text-tertiary">{t(def.descriptionKey)}</p>
           </div>
         )
       })}

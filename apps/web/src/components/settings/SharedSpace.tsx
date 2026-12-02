@@ -46,9 +46,9 @@ export function SharedSpaceView({ values, t, onChange }: SharedSpaceViewProps) {
             <Toggle
               checked={values[id] === true}
               onChange={(next) => onChange(id, next)}
-              label={t(def.labelKey)}
+              label={<span className="label">{t(def.labelKey)}</span>}
+              description={t(def.descriptionKey)}
             />
-            <p className="mt-1 text-xs text-tertiary">{t(def.descriptionKey)}</p>
             <AudienceNoteView noteKey={def.audienceNote} t={t} />
           </div>
         )
