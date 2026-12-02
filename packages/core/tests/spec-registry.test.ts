@@ -418,6 +418,15 @@ describe("the panel speaks the reader's language", () => {
     }
   })
 
+  it('carries the same placeholders in both locales', () => {
+    // A translated sentence that drops or invents a hole shows a raw brace or loses the count.
+    const holes = (text: string): string[] =>
+      [...text.matchAll(/\{([a-zA-Z][\w-]*)/g)].map((match) => match[1] ?? '').sort()
+    for (const key of registryKeys) {
+      expect(holes(ar[key] ?? ''), key).toEqual(holes(en[key] ?? ''))
+    }
+  })
+
   it('does not leave an English finding sentence in the Arabic catalog', () => {
     const details = Object.keys(en).filter((key) => key.startsWith('diagnostics.registry.detail.'))
     expect(details.length).toBeGreaterThanOrEqual(17)
