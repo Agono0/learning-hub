@@ -349,7 +349,7 @@ export function CardScheduleStudio({ locale }: { locale?: string }): React.React
         <SelectField
           label={t('l6c.cs.deck')}
           value={deckId ?? ''}
-          onChange={(e) => {
+          onChange={(e: React.ChangeEvent<HTMLSelectElement>) => {
             setUndo(null)
             setDeckId(Number(e.target.value))
           }}
@@ -431,7 +431,7 @@ export function CardScheduleStudio({ locale }: { locale?: string }): React.React
                 label={t('l6c.cs.setDue.day')}
                 value={day}
                 min={todayKey(offsetMinutes)}
-                onChange={(e) => {
+                onChange={(e: React.ChangeEvent<HTMLInputElement>) => {
                   setDay(e.target.value)
                   setPreview(null)
                   setError(null)
