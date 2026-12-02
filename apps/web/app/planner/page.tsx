@@ -35,6 +35,7 @@ import { EnergyCurveCard } from '@/components/planner/EnergyCurveCard'
 import { CloseDaySheet } from '@/components/planner/CloseDaySheet'
 import { NightGuardSheet } from '@/components/planner/NightGuardSheet'
 import { ConflictBanner, ExamWindowBanner } from '@/components/planner/DayBanners'
+import { DayBlockList } from '@/components/planner/DayBlockList'
 import { ExamWindowCard } from '@/components/planner/ExamWindowCard'
 import { usePlannerWindows } from '@/lib/use-planner-windows'
 import { examCourseIds, windowItems as windowItemsForDay } from '@/lib/planner-windows'
@@ -79,7 +80,7 @@ export default function PlannerPage() {
     label?: string | null
     courseId?: number | null
   }
-  const { data: todayBlocks } = useQuery<{ blocks: DayBlockRow[] }>({
+  const { data: todayBlocks, isLoading: blocksLoading } = useQuery<{ blocks: DayBlockRow[] }>({
     queryKey: ['planner-blocks', todayKey],
     queryFn: () =>
       apiGet<{ blocks: DayBlockRow[] }>('/api/planner/blocks', { from: todayKey, to: todayKey }),
@@ -155,6 +156,25 @@ export default function PlannerPage() {
   const plannedMinutes = useMemo(
     () => (todayBlocks?.blocks ?? []).reduce((total, block) => total + block.minutes, 0),
     [todayBlocks],
+  )
+  // The same blocks as a list a learner can read: time, what it is for, and the mark the calendar
+  // put on it (AMB-505). The label is the block's own, or the course it belongs to.
+  const courseTitles = useMemo(
+    () => new Map((data?.courses ?? []).map((course) => [course.courseId, course.title])),
+    [data],
+  )
+  const dayListBlocks = useMemo(
+    () =>
+      (todayBlocks?.blocks ?? [])
+        .filter((block) => typeof block.startMinute === 'number')
+        .map((block) => ({
+          id: String(block.id),
+          startMinute: block.startMinute as number,
+          endMinute:
+            typeof block.endMinute === 'number' ? block.endMinute : (block.startMinute as number) + block.minutes,
+          label: block.label ?? (block.courseId ? (courseTitles.get(block.courseId) ?? null) : null),
+        })),
+    [todayBlocks, courseTitles],
   )
   // GSAP reveal ref for the planner matrix (see the wrapper below).
   const matrixRevealRef = useGsapReveal<HTMLDivElement>()
@@ -261,6 +281,15 @@ export default function PlannerPage() {
         visibleCalendars={busyCalendars}
         today={todayKey}
         calendarFailed={busyFailed}
+      />
+
+      <DayBlockList
+        blocks={dayListBlocks}
+        events={busyEvents}
+        visibleCalendars={busyCalendars}
+        today={todayKey}
+        calendarFailed={busyFailed}
+        loading={blocksLoading}
       />
 
       <ExamWindowBanner

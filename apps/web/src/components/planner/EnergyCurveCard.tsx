@@ -20,7 +20,6 @@ import {
   createTranslator,
   defaultEnergyCurve,
   fitEnergyCurve,
-  formatClock,
   type EnergyCurve,
   type FocusRating,
 } from '@learning-hub/core'
@@ -36,6 +35,7 @@ import {
   writeStoredFit,
   type SessionRowForEnergy,
 } from '@/lib/planner-day'
+import { formatMinuteOfDay } from '@/lib/planner-day-blocks'
 
 /** The hour with the highest and the lowest attention, for the two summary lines. */
 function extremes(curve: EnergyCurve): { peak: number; dip: number } {
@@ -122,14 +122,14 @@ export function EnergyCurveCard() {
             key={point.hour}
             className="flex-1 rounded-sm bg-accent/60"
             style={{ height: `${Math.max(4, Math.round(point.value * 100))}%` }}
-            title={`${formatClock(point.hour * 60)}`}
+            title={`${formatMinuteOfDay(point.hour * 60)}`}
           />
         ))}
       </div>
 
       <div className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-secondary">
-        <span>{t('planner.day.energyPeak', { time: formatClock(peak * 60) })}</span>
-        <span>{t('planner.day.energyDip', { time: formatClock(dip * 60) })}</span>
+        <span>{t('planner.day.energyPeak', { time: formatMinuteOfDay(peak * 60) })}</span>
+        <span>{t('planner.day.energyDip', { time: formatMinuteOfDay(dip * 60) })}</span>
       </div>
 
       {ratings.length < MIN_RATED_SESSIONS_FOR_FIT ? (

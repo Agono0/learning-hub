@@ -16,7 +16,6 @@ import {
   busyForDay,
   capacitySplit,
   createTranslator,
-  formatClock,
   mergeWindows,
   resolveConflicts,
   splitMinutes,
@@ -28,6 +27,7 @@ import {
   type WindowItem,
 } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
+import { formatMinuteOfDay } from '@/lib/planner-day-blocks'
 import { Badge } from '@/ui'
 
 export function ConflictBanner({
@@ -79,8 +79,8 @@ export function ConflictBanner({
         {resolved.moved.slice(0, 5).map((move) => (
           <li key={move.id}>
             {t('planner.day.conflictMoved', {
-              from: formatClock(move.fromStartMinute),
-              to: formatClock(move.toStartMinute),
+              from: formatMinuteOfDay(move.fromStartMinute),
+              to: formatMinuteOfDay(move.toStartMinute),
             })}
           </li>
         ))}
