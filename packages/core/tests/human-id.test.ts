@@ -7,6 +7,7 @@ import {
   HUMAN_ID_PREFIX_MAX,
   HUMAN_ID_TIMESTAMP_DIGITS,
   formatHumanId,
+  humanIdFromLink,
   isValidHumanId,
   isValidPrefix,
   parseHumanId,
@@ -72,5 +73,20 @@ describe('parseHumanId', () => {
     expect(parseHumanId('2026120202070')).toBeNull()
     expect(isValidHumanId('ZK-0042')).toBe(true)
     expect(isValidHumanId('nope')).toBe(false)
+  })
+})
+
+describe('humanIdFromLink', () => {
+  it('reads a plain, aliased, anchored and embedded link', () => {
+    expect(humanIdFromLink('[[ZK-0042]]')).toBe('ZK-0042')
+    expect(humanIdFromLink('[[zk-42|the plan]]')).toBe('ZK-0042')
+    expect(humanIdFromLink('[[ZK-0042#part one]]')).toBe('ZK-0042')
+    expect(humanIdFromLink('![[ZK-0042]]')).toBe('ZK-0042')
+  })
+
+  it('returns null for a link that is not a human id', () => {
+    expect(humanIdFromLink('[[Some page]]')).toBeNull()
+    expect(humanIdFromLink('ZK-0042')).toBeNull()
+    expect(humanIdFromLink('[[ZK-0042]] and more')).toBeNull()
   })
 })

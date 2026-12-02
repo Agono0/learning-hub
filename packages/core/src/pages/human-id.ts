@@ -60,3 +60,23 @@ export function parseHumanId(id: string): ParsedHumanId | null {
 export function isValidHumanId(id: string): boolean {
   return parseHumanId(id) !== null
 }
+
+const WIKI_LINK_RE = /^!?\[\[([^\]|#]+)(?:#[^\]|]+)?(?:\|[^\]]+)?\]\]$/
+
+/**
+ * The human id a wiki link points at, or null when the link is not a human id.
+ * Handles `[[ZK-0042]]`, `[[ZK-0042|the plan]]`, `[[ZK-0042#part]]` and an embed,
+ * so a typed id resolves the same way wherever it is written (KNW-480 rule 5).
+ */
+export function humanIdFromLink(link: string): string | null {
+  const m = WIKI_LINK_RE.exec(link.trim())
+  if (!m) return null
+  const parsed = parseHumanId(m[1].trim())
+  return parsed ? canonicalHumanId(parsed) : null
+}
+
+/** Write a parsed id back in its canonical form. */
+function canonicalHumanId(parsed: ParsedHumanId): string {
+  if (parsed.kind === 'timestamp') return formatHumanId({ kind: 'timestamp' }, parsed.value)
+  return formatHumanId({ kind: 'prefix', prefix: parsed.prefix ?? '' }, parsed.value)
+}
