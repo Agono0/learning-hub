@@ -12,7 +12,6 @@
 import { z } from 'zod'
 import { bookmarksRepo } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../pages/route'
 
 const LOCAL_ACTOR_ID = 'local'
@@ -27,7 +26,6 @@ const patchSchema = z.object({
 
 export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
   const workspaceId = pageScope(req)
-  requirePrincipal(req, { workspaceId })
   const id = (await ctx.params).id
   const body = await readJson(req, patchSchema)
   const result = bookmarksRepo.moveBookmark({ workspaceId, userId: LOCAL_ACTOR_ID }, id, body)
@@ -37,7 +35,6 @@ export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
 
 export const DELETE = withRoute(async (req: Request, ctx: IdContext) => {
   const workspaceId = pageScope(req)
-  requirePrincipal(req, { workspaceId })
   const id = (await ctx.params).id
   const result = bookmarksRepo.removeBookmark({ workspaceId, userId: LOCAL_ACTOR_ID }, id)
   if (!result.ok) return Response.json({ ok: false, error: result.error }, { status: 404 })

@@ -2,8 +2,7 @@ name: Native apps
 
 # Builds the Windows installer and the Android APKs from the single apps/web
 # codebase on version tags and manual runs only (never on a push to main).
-# Tests live in ci.yml; the Rust shell is tested by native-check.yml, on pushes to main that touch
-# it, so after a merge and not before one.
+# Tests live in ci.yml; the Rust shell is tested by native-check.yml.
 #
 # A single `web-export` job builds the Tauri web bundle once on Linux, and passes
 # the static export to the downstream Windows and Android jobs via artifact.

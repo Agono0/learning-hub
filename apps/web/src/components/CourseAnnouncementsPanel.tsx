@@ -64,16 +64,12 @@ export function AnnouncementList({
       {announcements.map((a) => (
         <li key={a.id} className="space-y-1 rounded-2xl border border-white/10 p-3">
           <div className="flex flex-wrap items-baseline justify-between gap-2">
-            <h3 className="text-sm font-semibold" dir="auto">
-              {a.title}
-            </h3>
+            <h3 className="text-sm font-semibold">{a.title}</h3>
             <time className="text-xs text-faint" dateTime={new Date(a.postedAt).toISOString()}>
               {new Date(a.postedAt).toLocaleDateString(locale)}
             </time>
           </div>
-          <p className="whitespace-pre-line text-sm" dir="auto">
-            {a.body}
-          </p>
+          <p className="whitespace-pre-line text-sm">{a.body}</p>
           <div className="flex flex-wrap items-center gap-3 text-xs text-faint">
             <a href={discussionHref} className="underline">
               {t.t('l9.ann.askInDiscussion')}

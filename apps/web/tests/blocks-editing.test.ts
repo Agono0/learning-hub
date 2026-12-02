@@ -1,13 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { textToRuns, type Block } from '@learning-hub/core/blocks/index'
-import { hiddenList, visibleBlocks } from '@learning-hub/core/blocks/hidden'
 import {
-  hiddenProps,
   intentFor,
   liveBlocks,
   opsForIntent,
   previousSibling,
-  rowIsEditable,
 } from '../src/components/pages/blocks/block-editing'
 
 const block = (
@@ -101,39 +98,5 @@ describe('block editing surface', () => {
   it('moves focus without touching the server', () => {
     expect(opsForIntent({ kind: 'focus-next' }, tree, 'a')).toEqual({ ops: [], focus: 'b' })
     expect(opsForIntent({ kind: 'focus-prev' }, tree, 'a')).toEqual({ ops: [], focus: null })
-  })
-})
-
-describe('hidden and locked rows', () => {
-  it('keeps the rest of the props when a block is hidden and shown again', () => {
-    // A ticked to-do that is hidden and brought back is still ticked: the hide patch replaces the
-    // whole props object on the server, so anything left out here is lost.
-    const hidden = hiddenProps({ checked: true }, true)
-    expect(hidden).toEqual({ checked: true, hidden: true })
-    expect(hiddenProps(hidden, false)).toEqual({ checked: true })
-  })
-
-  it('leaves a block with no props alone', () => {
-    expect(hiddenProps(null, false)).toEqual({})
-    expect(hiddenProps(undefined, true)).toEqual({ hidden: true })
-  })
-
-  it('does not draw a hidden block in the row list but keeps it in the page order', () => {
-    const page = [block('a', null, 'a0', 'first'), block('b', null, 'a1', 'second')]
-    const hiddenPage = page.map((item) =>
-      item.id === 'b' ? ({ ...item, props: { hidden: true } } as Block) : item,
-    )
-    expect(visibleBlocks(hiddenPage).map((item) => item.id)).toEqual(['a'])
-    expect(hiddenList(hiddenPage)?.count).toBe(1)
-    expect(hiddenList(hiddenPage)?.items[0]?.id).toBe('b')
-    expect(hiddenList(page)).toBeNull()
-  })
-
-  it('gives a locked block no editable row', () => {
-    // The server refuses every patch on a locked block except a lock-only one, so a row that looks
-    // editable here would fail after the person typed into it.
-    const locked = { ...block('a', null, 'a0', 'first'), props: { locked: true } } as Block
-    expect(rowIsEditable(locked)).toBe(false)
-    expect(rowIsEditable(block('b', null, 'a1', 'second'))).toBe(true)
   })
 })

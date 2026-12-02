@@ -213,9 +213,6 @@ export const en: Record<string, string> = {
   'l6.arabicFonts.preview': 'القراءة تجعل الفكر حيًّا، والصفحة الهادئة تجعل القراءة ممكنة.',
   'l6.arabicFonts.downloadTooBig': 'This font is larger than the download limit.',
   'l6.arabicFonts.cacheFull': 'There is no room for another font. Remove one you do not use.',
-  // Spec 17.70 IRS-001 rule 8: why an import dropped cards.
-  'l6.importRejections.title': 'Why cards were not imported',
-  'l6.importRejections.more': 'and {n} more not shown',
 }
 export const ar: Record<string, string> = {
   'l6.closeOut.once': 'عند إغلاق اليوم أو تخطيه يبقى كذلك على كل أجهزتك.',
@@ -421,6 +418,4 @@ export const ar: Record<string, string> = {
   'l6.arabicFonts.preview': 'القراءة تجعل الفكر حيًّا، والصفحة الهادئة تجعل القراءة ممكنة.',
   'l6.arabicFonts.downloadTooBig': 'حجم هذا الخط يتجاوز حد التنزيل.',
   'l6.arabicFonts.cacheFull': 'لا توجد مساحة لخط آخر. أزل خطًا لا تستخدمه.',
-  'l6.importRejections.title': 'لماذا لم تُستورد البطاقات',
-  'l6.importRejections.more': 'و{n} أخرى غير معروضة',
 }

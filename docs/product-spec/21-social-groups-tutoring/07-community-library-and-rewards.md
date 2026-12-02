@@ -46,7 +46,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Data:** `community_reviews` (`new`): item_id, automated_results (jsonb), decision, reason_code, note, reviewer_id, created_at.
 - **API and events:** `POST /api/community/items/:id/submit`, `POST /api/admin/community/reviews/:itemId`. Events: `community.item_listed`, `community.item_changes_requested`, `community.item_rejected` (`new`).
 - **UI:** author status page and an internal review queue.
-- **Repo placement:** `packages/core/src/community/items.ts`.
+- **Repo placement:** `packages/core/src/community/review.ts` (`new`).
 - **Dependencies:** SOC-701, SOC-501, SOC-503.
 - **Acceptance:**
   - [x] Only listed items appear in search.
@@ -55,7 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [x] A decision carries a reason code.
 - **Test plan:** unit tests per automated check; a state machine test over the four states; a test that a self review is refused.
 - **Sources:** our design; the review shape follows SOC-503 in this folder, and the safety check reuses `filterContentSafety`.
-- **Baseline:** `[x]` implemented in `packages/core/src/community/items.ts`.
+- **Baseline:** `[ ]` no review path exists.
 - **Arabic and RTL:** The queue is English only; the author facing outcome page is translated and reads right to left.
 
 ### SOC-703 Copying an item and where credit lives

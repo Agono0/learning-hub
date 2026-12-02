@@ -125,27 +125,13 @@ describe('resolvePrincipal', () => {
     expect(l.touched).toEqual([])
   })
 
-  it('admits a session that belongs to someone other than the owner, with no capabilities', () => {
+  it('refuses a session whose actor is not the paired owner', () => {
     const token = generateSessionToken()
     const l = lookup({ sessions: { [hashSessionToken(token)]: session({ actorId: 'someone' }) } })
-    const r = resolvePrincipal({ sessionToken: token }, l, NOW)
-    expect(r.ok).toBe(true)
-    if (!r.ok) return
-    expect(r.principal.actorId).toBe('someone')
-    // Identity, not authority: a member's capabilities come from their seat on the route, never
-    // from holding a session.
-    expect(r.principal.capabilities).toEqual([])
-    expect(hasCapability(r.principal, 'content.read')).toBe(false)
-    expect(l.touched).toHaveLength(1)
-  })
-
-  it('still gives the owner every capability', () => {
-    const token = generateSessionToken()
-    const l = lookup({ sessions: { [hashSessionToken(token)]: session({ actorId: OWNER }) } })
-    const r = resolvePrincipal({ sessionToken: token }, l, NOW)
-    expect(r.ok).toBe(true)
-    if (!r.ok) return
-    expect(r.principal.capabilities).toEqual([CAP_ALL])
+    expect(resolvePrincipal({ sessionToken: token }, l, NOW)).toEqual({
+      ok: false,
+      refusal: 'actor_not_owner',
+    })
   })
 
   it('refuses every session before an owner exists', () => {

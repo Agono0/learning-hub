@@ -95,13 +95,6 @@ The single place decisions live. Both sides of the push read and append here.
 - **Scope:** Every merge and every lane.
 - **Status:** Active.
 
-## 2026-12-02 - native-check is restored, on main pushes
-
-- **Decision:** `.github/workflows/native-check.yml` is restored with the body it had before it was parked, and one change: it triggers on a push to main that touches the native shell paths, plus manual dispatch. It has no pull_request trigger, because CI is main-push only (the entry above) and adding one is a change of that policy, not a detail of this one. The routing comment in `ci.yml`, the header of `native.yml`, `docs/ci.md` and the CI entry above are corrected to say the same thing, and `scripts/check-workflow-routing.mjs` fails when any of them names a workflow that is not in the tree.
-- **Why:** The workflow was deleted with the other five by `e0ee169d6` and never restored, while four documents kept routing Rust work to it. A Rust-only change was therefore checked by nothing that compiles Rust, and a green PR read as proof the shell was tested. It was not. The trade this decision accepts: a Rust break lands and is caught on main within minutes, after the merge rather than before it. That follows from main-only CI, and the cost is stated here so a later reader does not take a green PR for a compiled shell.
-- **Scope:** Every change under `apps/native`, `packages`, the tauri scripts, `apps/web/next.config.ts`, `package.json` or `package-lock.json`.
-- **Status:** Active.
-
 ## 2026-12-02 - What a green CI claim meant between 21:00 and 23:24
 
 - **Decision:** A green CI result from 21:00 to 23:24 on 2026-12-01 carries doubt and is not evidence that a head was verified.

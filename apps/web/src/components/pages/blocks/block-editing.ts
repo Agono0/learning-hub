@@ -1,5 +1,4 @@
 import { toPlainText, textToRuns, type Block } from '@learning-hub/core/blocks/index'
-import { isBlockLocked } from '@learning-hub/core/blocks/locked'
 import type { BlockOp } from '@/lib/blocks-api'
 
 /**
@@ -195,25 +194,4 @@ export function opsForIntent(
       return { ops: [], focus: next?.id ?? null }
     }
   }
-}
-
-/**
- * A row's props after the person hides it, or puts it back (DSG-14101). Everything else the block
- * carries rides along: hiding a to-do must not clear its tick, and showing it again must not lose
- * anything a later version stored there.
- */
-export function hiddenProps(props: unknown, hidden: boolean): Record<string, unknown> {
-  const next: Record<string, unknown> = { ...((props as Record<string, unknown>) ?? {}) }
-  if (hidden) next.hidden = true
-  else delete next.hidden
-  return next
-}
-
-/**
- * What a row offers (DSG-15000). A locked block takes no edit from this surface at all, so its row
- * is read-only and shows no menu; the server refuses the patch otherwise and the row would look
- * editable right up until it failed.
- */
-export function rowIsEditable(block: Block): boolean {
-  return !isBlockLocked(block)
 }

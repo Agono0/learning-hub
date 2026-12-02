@@ -55,7 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [x] No reported content appears in the receipt.
 - **Test plan:** the receipt-text test; an anonymity-statement test; a needs-more-info test.
 - **Sources:** SOC-1507 (who may read a record), LMS-092 (the receipt pattern).
-- **Baseline:** `[x]` implemented in `packages/core/src/moderation/reports.ts`.
+- **Baseline:** `[ ]` no report path.
 - **Arabic and RTL:** The receipt is written in both languages and the id stays Latin inside the sentence.
 
 ### SOC-2103 The report record, and who may read it
@@ -83,7 +83,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [x] States and closing reasons are fixed sets.
 - **Test plan:** the leader-refusal test; a read-recording test; a state-set test.
 - **Sources:** SOC-1507, REL-604.
-- **Baseline:** `[x]` implemented in `packages/core/src/moderation/reports.ts`.
+- **Baseline:** `[ ]` no report record.
 - **Arabic and RTL:** The moderation view is English; a reporter's Arabic note displays right to left inside it.
 
 ### SOC-2104 A report about the person who runs the group

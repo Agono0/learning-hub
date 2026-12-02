@@ -157,7 +157,6 @@ import { examProfilesMigration } from './199-exam-profiles'
 import { examDatesMigration } from './200-exam-dates'
 import { academicCalendarsMigration } from './201-academic-calendars'
 import { examPacksMigration } from './202-exam-packs'
-import { pageRelationsMigration } from './203-page-relations'
 import { designMarketplaceMigration } from './205-design-marketplace'
 import { pageDesignerLayoutMigration } from './207-page-designer-layout'
 import { courseAnnouncementsMigration } from './211-course-announcements'
@@ -339,8 +338,6 @@ import { siteSearchNotFoundMigration } from './459-site-search-notfound'
 import { savedSearchScopeMigration } from './507-saved-search-scope'
 import { pagesNoCopyMigration } from './508-pages-no-copy'
 import { marketplaceModeratorsMigration } from './504-marketplace-moderators'
-// Renumbered 504 -> 505 -> 515: main took 504, 505 is chain B's reservation, 511-514 are #1072's.
-import { pageGrantsAndMembersMigration } from './515-page-grants-and-members'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -507,7 +504,6 @@ export const MIGRATIONS: readonly Migration[] = [
   examDatesMigration,
   academicCalendarsMigration,
   examPacksMigration,
-  pageRelationsMigration,
   designMarketplaceMigration,
   pageDesignerLayoutMigration,
   courseAnnouncementsMigration,

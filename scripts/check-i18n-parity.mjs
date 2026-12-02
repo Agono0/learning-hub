@@ -13,7 +13,7 @@
  * npm script runs it through tsx.
  */
 import { readdirSync, readFileSync, statSync } from 'node:fs'
-import { dirname, join, relative } from 'node:path'
+import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { CATALOGS } from '../packages/core/src/i18n/index.ts'
 import { validateMessage } from '../packages/core/src/i18n/plural.ts'
@@ -116,42 +116,6 @@ for (const key of Object.keys(en)) {
   const prefix = key.split('.').slice(0, -1).join('.')
   if (!source.includes(key) && !source.includes(`${prefix}.\${`))
     warnings.push(`unused key: ${key}`)
-}
-
-// Keys used in source that no catalog defines (I18N-009, the other direction).
-// A component may keep its own small map beside the code (A11yPanel, HistoryPanel,
-// practice-studio/strings.ts), so a key defined anywhere in source counts as
-// defined. Keys built at run time (`'prefix.' + kind`) cannot be checked here.
-// The baseline lists what was already missing when this check landed; the list
-// only shrinks, so a new missing key fails the run.
-const baselinePath = join(root, 'scripts/i18n-keys-baseline.json')
-const baseline = new Set(JSON.parse(readFileSync(baselinePath, 'utf8')).missing)
-const namespaces = new Set(Object.keys(en).map((k) => k.split('.')[0]))
-const allSource = source
-const missingUsed = new Map()
-for (const file of [...walk(join(root, 'apps/web'), []), ...walk(join(root, 'packages'), [])]) {
-  if (!/\.(ts|tsx)$/.test(file)) continue
-  const text = readFileSync(file, 'utf8')
-  for (const m of text.matchAll(/\bt(?:\.t)?\(\s*'([A-Za-z0-9_.\-]+)'(\s*[+,)])/g)) {
-    const key = m[1]
-    if (!namespaces.has(key.split('.')[0])) continue
-    if (m[2].trim() === '+' || m[2].trim() === ',') {
-      // A comma only starts the arguments; a concatenation is built at run time.
-      if (m[2].trim() === '+') continue
-    }
-    if (key in en || allSource.includes(`'${key}':`) || allSource.includes(`"${key}":`)) continue
-    if (!missingUsed.has(key)) missingUsed.set(key, relative(root, file))
-  }
-}
-for (const [key, file] of [...missingUsed].sort()) {
-  if (baseline.has(key)) continue
-  errors.push(`used in source but in no catalog: ${key} (${file})`)
-}
-const fixedFromBaseline = [...baseline].filter((k) => !missingUsed.has(k)).length
-if (fixedFromBaseline > 0) {
-  console.warn(
-    `warn: ${fixedFromBaseline} key(s) in scripts/i18n-keys-baseline.json are now defined or unused; shrink the baseline`,
-  )
 }
 
 for (const w of warnings.slice(0, 5)) console.warn(`warn: ${w}`)

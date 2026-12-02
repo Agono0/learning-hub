@@ -188,14 +188,7 @@ function writeBlock(
 
   // Unsupported and carrier only blocks are written as a paragraph line holding the carrier and the visible text.
   if (isUnsupported || spec.markdown?.carrierOnly) {
-    // A carrier only block keeps its words in props, so the plain text is what a reader sees here.
-    const plain =
-      !isUnsupported && block.text.length === 0 ? (spec.toPlainText?.(block) ?? '') : ''
-    const lines = isUnsupported
-      ? ['']
-      : block.text.length > 0
-        ? textToMarkdownLines(block.text)
-        : [plain]
+    const lines = isUnsupported ? [''] : textToMarkdownLines(block.text)
     pushLines(out, indent, '', tag, lines)
     if (!LIST_TYPES.has(block.type)) out.push('')
     return

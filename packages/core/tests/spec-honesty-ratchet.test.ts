@@ -13,8 +13,7 @@
  */
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import type { SpecAnalysis } from '../src/observability/spec-honesty'
-import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import { SPEC_HONESTY_BASELINE } from '../src/observability/spec-honesty.baseline'
@@ -25,14 +24,10 @@ import {
   type SpecFile,
 } from '../src/observability/spec-honesty'
 
-/** `packages/core`, resolved from this file's own path, so the suite runs from the repo root or the package. */
-const CORE = join(dirname(fileURLToPath(import.meta.url)), '..')
-
-const ROOT = join(CORE, '..', '..', 'docs/product-spec')
+const ROOT = join(process.cwd(), '../../docs/product-spec')
 
 /** Written with UPDATE_SPEC_HONESTY=1 and never by a normal run; ignored by git. */
-const ARTIFACT_DIR = join(CORE, '.spec-honesty')
-const ARTIFACT = join(ARTIFACT_DIR, 'artifact.json')
+const ARTIFACT = join(process.cwd(), '.spec-honesty/artifact.json')
 
 function readTree(): readonly SpecFile[] {
   const files: SpecFile[] = []
@@ -83,7 +78,7 @@ describe('the spec tree against the honesty checks', () => {
       measuredAt: new Date().toISOString(),
       commit: process.env.GIT_COMMIT ?? SPEC_HONESTY_BASELINE.commit,
     })
-    mkdirSync(ARTIFACT_DIR, { recursive: true })
+    mkdirSync(join(process.cwd(), '.spec-honesty'), { recursive: true })
     writeFileSync(ARTIFACT, `${JSON.stringify(artifact, null, 2)}\n`)
     expect(artifact.counts.definitions).toBeGreaterThan(1000)
   })

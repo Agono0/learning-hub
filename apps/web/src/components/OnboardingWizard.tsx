@@ -29,8 +29,7 @@ import { applyThemePreference, normalizeThemePreference, type ThemePreference } 
 import { SpFirstRunStep } from './onboarding/SpFirstRunStep'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Button, Sheet, useToast } from '@/ui'
-import { summarizeImport, summarizePreview } from '@/lib/import-summary'
-import { ImportPreview } from '@/components/ImportPreview'
+import { summarizeImport } from '@/lib/import-summary'
 import { queryKeys } from '@/lib/query-keys'
 
 const DISMISSED_KEY = 'lh-onboarding-dismissed'
@@ -163,64 +162,25 @@ export function OnboardingWizard() {
   const ankiFileRef = useRef<HTMLInputElement | null>(null)
   const courseFileRef = useRef<HTMLInputElement | null>(null)
 
-  /** The picked deck file waits for a preview; onboarding does not import a file nobody has seen (IRS-003). */
-  const [pendingAnki, setPendingAnki] = useState<{
-    kind: 'apkg' | 'txt'
-    payload: string
-    fileName: string
-  } | null>(null)
-  const [ankiPreview, setAnkiPreview] = useState<{
-    deckName: string
-    wouldImport: number
-    wouldReject: number
-    rejections?: { index: number; reason: string }[]
-    rejectionsTruncated?: boolean
-    duplicateCards?: number
-    samples: { type: string; front: string }[]
-    skippedModels: string[]
-  } | null>(null)
-
-  const previewAnkiMutation = useMutation({
+  const importAnkiMutation = useMutation({
     mutationFn: async (file: File) => {
       const kind = file.name.toLowerCase().endsWith('.apkg') ? 'apkg' : 'txt'
       const payload = kind === 'apkg' ? await fileToBase64(file) : await file.text()
       const res = await apiSend<{
-        deckName: string
-        wouldImport: number
-        wouldReject: number
-        rejections?: { index: number; reason: string }[]
-        rejectionsTruncated?: boolean
-        duplicateCards?: number
-        samples: { type: string; front: string }[]
-        skippedModels: string[]
-      }>('/api/import', 'POST', {
-        kind,
-        payload,
-        deckName: file.name.replace(/\.(apkg|txt)$/i, ''),
-        dryRun: true,
-      })
-      return { res, kind, payload, fileName: file.name }
-    },
-    onSuccess: ({ res, kind, payload, fileName }) => {
-      setPendingAnki({ kind, payload, fileName })
-      setAnkiPreview(res)
-    },
-    onError: (e: Error) => toast({ title: e.message, tone: 'danger' }),
-  })
-
-  const importAnkiMutation = useMutation({
-    mutationFn: async (vars: { kind: 'apkg' | 'txt'; payload: string; deckName: string }) =>
-      apiSend<{
         deckId?: number
         deckName?: string
         imported?: number
         rejectedCards?: number
         skippedModels?: string[]
-      }>('/api/import', 'POST', vars),
+      }>('/api/import', 'POST', {
+        kind,
+        payload,
+        deckName: file.name.replace(/\.(apkg|txt)$/i, ''),
+      })
+      return res
+    },
     onSuccess: (res) => {
       void qc.invalidateQueries({ queryKey: queryKeys.decks })
-      setPendingAnki(null)
-      setAnkiPreview(null)
       const summary = summarizeImport(res)
       toast({
         title: summary.headline,
@@ -232,17 +192,6 @@ export function OnboardingWizard() {
     },
     onError: (e: Error) => toast({ title: e.message, tone: 'danger' }),
   })
-
-  const ankiPreviewSummary = ankiPreview
-    ? summarizePreview({
-        imported: ankiPreview.wouldImport,
-        rejectedCards: ankiPreview.wouldReject,
-        rejections: ankiPreview.rejections,
-        rejectionsTruncated: ankiPreview.rejectionsTruncated,
-        duplicateCards: ankiPreview.duplicateCards,
-        skippedModels: ankiPreview.skippedModels,
-      })
-    : null
 
   const importCourseMutation = useMutation({
     mutationFn: async (file: File) => {
@@ -706,14 +655,10 @@ export function OnboardingWizard() {
                 <button
                   type="button"
                   className="btn-ghost justify-center text-xs"
-                  disabled={previewAnkiMutation.isPending || importAnkiMutation.isPending}
+                  disabled={importAnkiMutation.isPending}
                   onClick={() => ankiFileRef.current?.click()}
                 >
-                  {previewAnkiMutation.isPending
-                    ? 'Reading the file…'
-                    : importAnkiMutation.isPending
-                      ? 'Importing…'
-                      : 'Anki deck (.apkg/.txt)'}
+                  {importAnkiMutation.isPending ? 'Importing…' : 'Anki deck (.apkg/.txt)'}
                 </button>
                 <button
                   type="button"
@@ -731,38 +676,10 @@ export function OnboardingWizard() {
                 className="hidden"
                 onChange={(e) => {
                   const file = e.target.files?.[0]
-                  if (file) previewAnkiMutation.mutate(file)
+                  if (file) importAnkiMutation.mutate(file)
                   e.target.value = ''
                 }}
               />
-              {pendingAnki && (
-                <div className="mt-2">
-                  <ImportPreview
-                    fileName={pendingAnki.fileName}
-                    deckName={ankiPreview?.deckName ?? 'a new deck'}
-                    headline={ankiPreviewSummary?.headline ?? 'Reading the file…'}
-                    warning={ankiPreviewSummary?.warning ?? null}
-                    samples={ankiPreview?.samples ?? []}
-                    rejections={ankiPreview?.rejections}
-                    confirmLabel="import"
-                    cancelLabel="cancel"
-                    busy={!ankiPreview || importAnkiMutation.isPending}
-                    importing={importAnkiMutation.isPending}
-                    onConfirm={() =>
-                      importAnkiMutation.mutate({
-                        kind: pendingAnki.kind,
-                        payload: pendingAnki.payload,
-                        deckName: pendingAnki.fileName.replace(/\.(apkg|txt)$/i, ''),
-                      })
-                    }
-                    onCancel={() => {
-                      setPendingAnki(null)
-                      setAnkiPreview(null)
-                      previewAnkiMutation.reset()
-                    }}
-                  />
-                </div>
-              )}
               <input
                 ref={courseFileRef}
                 type="file"

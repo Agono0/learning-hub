@@ -38,8 +38,6 @@ export type FormulaErrorCode =
   | 'cycle_error'
   | 'budget_error'
   | 'depth_error'
-  /** A formula read a row this reader cannot open (PRM-036 rule 3). */
-  | 'restricted_input'
 
 /** The short label a cell shows in place of a value (DBS-062, DBS-063). */
 export const ERROR_LABELS: Record<FormulaErrorCode, string> = {
@@ -52,7 +50,6 @@ export const ERROR_LABELS: Record<FormulaErrorCode, string> = {
   cycle_error: '#CYCLE',
   budget_error: '#BUDGET',
   depth_error: '#DEPTH',
-  restricted_input: 'Restricted input',
 }
 
 /** Raised inside evaluation; `evaluateFormula` converts it into an EvalResult. */

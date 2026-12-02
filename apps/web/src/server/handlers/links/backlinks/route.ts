@@ -8,8 +8,7 @@ import { requirePrincipal } from '@/lib/auth'
 import { guard, pageIdParam, pageScope } from '../_shared'
 
 export const GET = withRoute(async (req: Request) => {
-  // A member may read a backlink panel; the seat and the page's role decide what is in it.
-  requirePrincipal(req, { allowMember: true })
+  requirePrincipal(req)
   const workspaceId = pageScope(req)
   const pageId = pageIdParam(req)
   const params = new URL(req.url).searchParams

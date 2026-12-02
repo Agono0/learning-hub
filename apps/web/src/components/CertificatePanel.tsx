@@ -62,9 +62,7 @@ export function CertificateBody({
   if (!cert) return <p className="text-sm text-faint">{t.t('l9.cert.none')}</p>
   return (
     <div className="space-y-2" data-testid="certificate">
-      <p className="text-sm font-semibold" dir="auto">
-        {cert.courseTitle}
-      </p>
+      <p className="text-sm font-semibold">{cert.courseTitle}</p>
       <p className="text-sm">
         {t.t('l9.cert.code')}{' '}
         <bdi dir="ltr" className="font-mono" data-testid="cert-code">
@@ -142,7 +140,7 @@ export function CheckResult({
       {check.state === 'expired' && check.expiresAt ? (
         <p>{t.t('l9.cert.expiredOn', { date: day(check.expiresAt, locale) })}</p>
       ) : null}
-      {check.holderName ? <p dir="auto">{check.holderName}</p> : null}
+      {check.holderName ? <p>{check.holderName}</p> : null}
       {check.legacy ? <p className="text-xs text-faint">{t.t('l9.cert.check.legacy')}</p> : null}
     </div>
   )

@@ -2732,30 +2732,6 @@ export const shareChannelManifests = table('share_channel_manifests', {
     .$defaultFn(() => new Date().toISOString()),
 })
 
-/**
- * Reports on a shared card (spec 10.108 RCE-001). Keyed by the upstream card's `source_key`, so a
- * report is about the publisher's card and never about the subscriber's copy. `reporter_user_id` is
- * kept for per-subscriber rate limiting and is hashed away in the publisher's queue.
- */
-export const cardReports = table(
-  'card_reports',
-  {
-    id: text('id').primaryKey(),
-    channelId: text('channel_id').notNull(),
-    sourceKey: text('source_key').notNull(),
-    reporterUserId: text('reporter_user_id').notNull(),
-    kind: text('kind').notNull(),
-    note: text('note'),
-    state: text('state').notNull().default('open'),
-    createdAt: text('created_at').notNull(),
-    resolvedAt: text('resolved_at'),
-  },
-  (t) => [
-    index('card_reports_channel_state_idx').on(t.channelId, t.state),
-    index('card_reports_source_idx').on(t.channelId, t.sourceKey),
-  ],
-)
-
 export const shareChannelSubscriptions = table('share_channel_subscriptions', {
   channelId: text('channel_id').primaryKey(),
   localVersion: integer('local_version').notNull().default(0),
@@ -3928,11 +3904,6 @@ export const workspaces = table(
       .$type<'active' | 'held-for-support' | 'read-only-deleting'>()
       .notNull()
       .default('active'),
-    /**
-     * Bumped by every write that changes a role (PRM-102 rule 2). Cached effective roles carry the
-     * revision they were read at, so one bump makes every entry in the workspace stale at once.
-     */
-    accessRevision: integer('access_revision').notNull().default(0),
     createdAt: text('created_at')
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
@@ -3982,12 +3953,6 @@ export const workspaceMembers = table(
      * row (identity lane, migration 431).
      */
     actorId: text('actor_id'),
-    /**
-     * Epoch ms of the last write to this row (spec 11 PRM-102 rule 1, migration 495). A cached
-     * effective role carries it and misses when it moves, so a role change is never served from a
-     * remembered answer. Zero on rows written before the column existed.
-     */
-    updatedAt: integer('updated_at').notNull().default(0),
   },
   (t) => [
     uniqueIndex('workspace_members_ws_email_idx').on(t.workspaceId, t.email),
@@ -4801,19 +4766,6 @@ export const pageShareGrants = table(
       .references(() => workspacePages.id, { onDelete: 'cascade' }),
     principalId: text('principal_id').notNull(),
     level: text('level').$type<'full' | 'edit' | 'comment' | 'view'>().notNull().default('view'),
-    /**
-     * The role this row gives (PRM-004). NULL on rows written before migration 504; those resolve
-     * from `level` through `grantRoleForLevel`, so a pre-504 row and a fresh write agree.
-     */
-    role: text('role').$type<'admin' | 'editor' | 'commenter' | 'viewer'>(),
-    /** 'page' applies to this page; 'tree' applies to it and its descendants (PRM-004). */
-    scope: text('scope').$type<'page' | 'tree'>().notNull().default('page'),
-    /** 'allow' or 'deny'; a deny at a scope beats every allow at the same scope (PRM-006). */
-    effect: text('effect').$type<'allow' | 'deny'>().notNull().default('allow'),
-    /** 'user' or 'group'. Only 'user' is written today; PRM-008 has no group table yet. */
-    principalKind: text('principal_kind').$type<'user' | 'group'>().notNull().default('user'),
-    /** Absolute epoch ms, or null for no expiry. An expired row is ignored at read (PRM-004 rule 6). */
-    expiresAt: integer('expires_at'),
     createdAt: integer('created_at').notNull(),
   },
   (t) => [
@@ -4822,38 +4774,6 @@ export const pageShareGrants = table(
   ],
 )
 export type PageShareGrantRow = typeof pageShareGrants.$inferSelect
-/**
- * The people a page workspace holds besides its owner (spec 11 PRM-004, PRM-006).
- *
- * A page workspace is a different table from a tenant `workspaces` row and had no members at all:
- * `workspace_members.workspace_id` references `workspaces.id`, so the only principal that could
- * reach a page was the install owner. Sharing a page therefore recorded a row in a dialog and
- * changed nothing, because there was nobody else to admit. This table is that missing membership:
- * one row per person in a page workspace, with the workspace-level role the resolver starts from.
- *
- * `principal_id` is an account actor id, the same id `workspace_members.actor_id` carries, so a
- * session resolves to exactly one principal in both worlds.
- */
-export const pageWorkspaceMembers = table(
-  'page_workspace_members',
-  {
-    workspaceId: text('workspace_id')
-      .notNull()
-      .references(() => pageWorkspaces.id, { onDelete: 'cascade' }),
-    principalId: text('principal_id').notNull(),
-    /** The workspace role this person holds here. Ownership stays with the install owner. */
-    role: text('role').$type<'admin' | 'editor' | 'commenter' | 'viewer'>().notNull(),
-    /** 'active' seats; 'suspended' keeps the row and admits nobody. */
-    state: text('state').$type<'active' | 'suspended'>().notNull().default('active'),
-    addedAt: integer('added_at').notNull(),
-    addedBy: text('added_by'),
-  },
-  (t) => [
-    primaryKey({ columns: [t.workspaceId, t.principalId] }),
-    index('page_workspace_members_principal_idx').on(t.principalId),
-  ],
-)
-export type PageWorkspaceMemberRow = typeof pageWorkspaceMembers.$inferSelect
 /**
  * Agenda skips (spec 35, AGD-114): the soft agenda rows a learner hid for one agenda day (UTC day
  * key). The key changes at midnight, so a skip ends by itself. Device-local, not synced.
@@ -8917,6 +8837,8 @@ export const collabOps = table(
 export type CollabOpRow = typeof collabOps.$inferSelect
 /**
 
+
+/**
  * The course change log (spec 21 LMS-167): one append-only row per authoring change, naming the
  * course, the version it belongs to, who changed it, what they did and what it touched. A
  * correction is a new row, and the log deletes with its course.

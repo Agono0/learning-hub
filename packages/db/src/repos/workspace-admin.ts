@@ -21,7 +21,6 @@
  *   seat counter in core (ENT-004 rule 1), never a local re-count.
  */
 import { and, desc, eq, gt, isNull } from 'drizzle-orm'
-import { bumpWorkspaceAccessRevision } from './workspace-access'
 import {
   decideCustomRoleCreate,
   decideDomainJoin,
@@ -62,7 +61,6 @@ import {
   workspaceSlugRedirects,
   workspaces,
 } from '../schema'
-import { revokeMemberSessions } from './member-sessions'
 
 /** id helper: url-safe, unguessable enough for registry rows. */
 function newId(): string {
@@ -151,15 +149,6 @@ function requireCapability(
   return actor
 }
 
-/**
- * PRM-102 rule 2: every write that changes who may do what bumps the workspace's access revision,
- * inside the same transaction as the write. A reader therefore cannot see the new role next to the
- * old revision and go on serving a cached answer for up to a minute.
- */
-function bumpAccess(tx: unknown, workspaceId: string): void {
-  bumpWorkspaceAccessRevision(workspaceId, { db: tx as LearningHubDB })
-}
-
 // ─── Creation (WCR-001/002/003) ─────────────────────────────────────────────
 
 /**
@@ -222,7 +211,6 @@ export function createWorkspace(
         state: 'active',
         joinedAt: now,
         actorId: input.creatorId,
-        updatedAt: Date.now(),
       })
       .run()
     // The defaults land as settings rows, so a later default change provably
@@ -340,35 +328,6 @@ export function memberActorId(
   return row === undefined ? undefined : row.actorId
 }
 
-/**
- * The member row a session acts as, or null (spec 11 PRM-102).
- *
- * `listMembers` drops `actorId` on purpose - it is a server-side link, not list content - so the
- * access route cannot find itself in that list. This is the read it needs: which row is this
- * person, with the role, the state and the `updated_at` the access cache is keyed by. A removed row
- * is not a row you can act as, so it answers null: the caller has no seat, which is rule 4's
- * "signed out on the next request" rather than a role read from a cache.
- */
-export function memberRowForActor(
-  workspaceId: string,
-  actorId: string,
-  opts: { db?: LearningHubDB } = {},
-) {
-  const db = opts.db ?? getDb()
-  const row = db
-    .select()
-    .from(workspaceMembers)
-    .where(
-      and(
-        eq(workspaceMembers.workspaceId, workspaceId),
-        eq(workspaceMembers.actorId, actorId),
-        isNull(workspaceMembers.removedAt),
-      ),
-    )
-    .get()
-  return row ?? null
-}
-
 /** The member list (ADX-001): role, state, last activity DATE, pending invite, seat flag. */
 export function listMembers(workspaceId: string, opts: { db?: LearningHubDB } = {}) {
   const db = opts.db ?? getDb()
@@ -433,10 +392,9 @@ export function changeMemberRole(
     })
     if (!decision.ok) throw new ValidationError(decision.reason)
     tx.update(workspaceMembers)
-      .set({ role: input.newRole, updatedAt: Date.now() })
+      .set({ role: input.newRole })
       .where(eq(workspaceMembers.id, input.memberId))
       .run()
-    bumpAccess(tx, input.workspaceId)
     writeAudit(tx as unknown as LearningHubDB, {
       workspaceId: input.workspaceId,
       actor: input.actorId,
@@ -489,16 +447,9 @@ export function removeMember(
     })
     if (!decision.ok) throw new ValidationError(decision.reason)
     tx.update(workspaceMembers)
-      .set({ removedAt: now, removalBranch: input.branch, state: 'active', updatedAt: Date.now() })
+      .set({ removedAt: now, removalBranch: input.branch, state: 'active' })
       .where(eq(workspaceMembers.id, input.memberId))
       .run()
-    // A removed member's sessions stop being accepted at all, not one seat check at a time.
-    if (target.actorId)
-      revokeMemberSessions(
-        { workspaceId: input.workspaceId, actorId: target.actorId },
-        { db: tx as unknown as LearningHubDB, now: Date.parse(now) },
-      )
-    bumpAccess(tx, input.workspaceId)
     writeAudit(tx as unknown as LearningHubDB, {
       workspaceId: input.workspaceId,
       actor: input.actorId,
@@ -554,14 +505,13 @@ export function transferOwnership(
     })
     if (!decision.ok) throw new ValidationError(decision.reason)
     tx.update(workspaceMembers)
-      .set({ role: 'owner', updatedAt: Date.now() })
+      .set({ role: 'owner' })
       .where(eq(workspaceMembers.id, input.newOwnerId))
       .run()
     tx.update(workspaceMembers)
-      .set({ role: input.oldOwnerNewRole, updatedAt: Date.now() })
+      .set({ role: input.oldOwnerNewRole })
       .where(eq(workspaceMembers.id, input.actorId))
       .run()
-    bumpAccess(tx, input.workspaceId)
     // Rule 10: verify the post-state in the same transaction; a bad state
     // throws and rolls both writes back, leaving the old owner in place.
     if (ownerCount(tx as unknown as LearningHubDB, input.workspaceId) < 1) {
@@ -1137,13 +1087,7 @@ export function revokeInvite(
  * (INV-001 rule 2).
  */
 export function acceptInvite(
-  input: {
-    token: string
-    signedInEmail: string | null
-    acceptedBy: string
-    /** The account accepting the invite. The seat is bound to it so a session can speak for it. */
-    actorId?: string | null
-  },
+  input: { token: string; signedInEmail: string | null; acceptedBy: string },
   opts: { db?: LearningHubDB; now?: string } = {},
 ) {
   const db = opts.db ?? getDb()
@@ -1198,17 +1142,12 @@ export function acceptInvite(
         state: 'active',
         joinedAt: now,
         invitedBy: invite.invitedBy,
-        // The account this seat belongs to. Without it the row can never be assumed by a session,
-        // which is what made "member" a label with nobody behind it (PRM-002 rule 5).
-        actorId: input.actorId ?? null,
-        updatedAt: Date.now(),
       })
       .run()
     tx.update(workspaceInvites)
       .set({ acceptedAt: now, acceptedBy: input.acceptedBy })
       .where(eq(workspaceInvites.id, invite.id))
       .run()
-    bumpAccess(tx, invite.workspaceId)
     writeAudit(tx as unknown as LearningHubDB, {
       workspaceId: invite.workspaceId,
       actor: input.acceptedBy,
@@ -1434,10 +1373,8 @@ export function joinViaDomain(
         role: decision.role,
         state: 'active',
         joinedAt: now,
-        updatedAt: Date.now(),
       })
       .run()
-    bumpAccess(tx, input.workspaceId)
     writeAudit(tx as unknown as LearningHubDB, {
       workspaceId: input.workspaceId,
       actor: input.email,

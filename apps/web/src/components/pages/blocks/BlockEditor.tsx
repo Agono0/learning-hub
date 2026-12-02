@@ -20,20 +20,7 @@ import { fetchPageBlocks, sendBlockOps, type BlockOp } from '@/lib/blocks-api'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import { blocksEditorEnabled } from './flag'
-import { addableKinds } from './addable-kinds'
-import { hiddenList, visibleBlocks } from '@learning-hub/core/blocks/hidden'
-import { HiddenBlocksBar } from '../designer/HiddenBlocksBar'
-import { BlockRowMenu } from '../designer/BlockRowMenu'
-import { BlockKindPicker } from '../designer/BlockKindPicker'
-import {
-  hiddenProps,
-  intentFor,
-  liveBlocks,
-  opsForIntent,
-  previousSibling,
-  rowIsEditable,
-  siblingIndex,
-} from './block-editing'
+import { intentFor, liveBlocks, opsForIntent, previousSibling, siblingIndex } from './block-editing'
 
 const ROW_TEXT: Record<string, string> = {
   paragraph: 'text-base',
@@ -104,7 +91,6 @@ export function BlockEditor({
    */
   const [localKeys, setLocalKeys] = useState<Record<string, string>>({})
   const [loaded, setLoaded] = useState(false)
-  const [adding, setAdding] = useState(false)
   const refs = useRef<Record<string, HTMLTextAreaElement | null>>({})
   const firstRow = useRef<HTMLTextAreaElement | null>(null)
   const rowSeq = useRef(0)
@@ -133,9 +119,6 @@ export function BlockEditor({
   }, [pageId, workspaceId, revision])
 
   const live = useMemo(() => liveBlocks(blocks), [blocks])
-  // A hidden block stays on the page and keeps its place; the rows simply do not draw it.
-  const shown = useMemo(() => visibleBlocks(live), [live])
-  const hidden = useMemo(() => hiddenList(live), [live])
 
   // Another page must not show this one's rows while its own tree is on the way.
   useEffect(() => {
@@ -204,35 +187,11 @@ export function BlockEditor({
     [pageId, workspaceId],
   )
 
-  /** Adding a kind appends one row of it, and only says so once the server answered with the tree. */
-  const addKind = useCallback(
-    async (type: string) => {
-      if (busy) throw new Error(t('blocks.saving'))
-      setBusy(true)
-      setError(null)
-      try {
-        const next = await sendBlockOps(pageId, workspaceId, [
-          { kind: 'insert', type, index: live.length, text: [] },
-        ])
-        setBlocks(next)
-        const added = liveBlocks(next)[live.length]
-        if (added) setFocusId(added.id)
-        setAdding(false)
-      } catch (e: unknown) {
-        setError(e instanceof Error ? e.message : t('blocks.refused'))
-        throw e
-      } finally {
-        setBusy(false)
-      }
-    },
-    [busy, live.length, pageId, workspaceId, t],
-  )
-
   const onKeyDown = useCallback(
     async (event: React.KeyboardEvent<HTMLTextAreaElement>, block: Block) => {
       const el = event.currentTarget
       const value = el.value
-      const previous = previousSibling(shown, block.id)
+      const previous = previousSibling(live, block.id)
       const intent = intentFor(event, {
         offset: el.selectionStart,
         textLength: value.length,
@@ -251,7 +210,7 @@ export function BlockEditor({
         : previous
           ? toPlainText(previous.text ?? [])
           : ''
-      const before = siblingIndex(shown, block.id)
+      const before = siblingIndex(live, block.id)
       const visible = withVisibleText(blocks, block.id, value, previous?.id ?? null, previousValue)
       const { ops, focus } = opsForIntent(intent, visible, block.id)
       if (!ops.length) {
@@ -325,7 +284,7 @@ export function BlockEditor({
   const adopted = live[0] !== undefined && live[0].id === draftBlockId ? live[0] : null
   const adoptedText = adopted ? toPlainText(adopted.text ?? []) : ''
   const entries: { key: string; block: Block | null }[] = []
-  for (const block of shown) {
+  for (const block of live) {
     if (adopted === null || block.id !== adopted.id) {
       entries.push({ key: localKeys[block.id] ?? block.id, block })
     }
@@ -358,17 +317,6 @@ export function BlockEditor({
         <span role="status" className="block text-xs opacity-70">
           {t('blocks.saving')}
         </span>
-      )}
-      {loaded && hidden !== null && (
-        <HiddenBlocksBar
-          blocks={live}
-          locale={locale}
-          onShow={(blockId) => {
-            const target = live.find((item) => item.id === blockId)
-            if (!target) return
-            void save([{ kind: 'update', id: target.id, props: hiddenProps(target.props, false) }])
-          }}
-        />
       )}
       <ul className="min-w-0 space-y-1">
         {loaded && (adopted !== null || live.length === 0) && (
@@ -413,56 +361,16 @@ export function BlockEditor({
           const checked = block
             ? block.props !== null && (block.props as { checked?: boolean }).checked === true
             : (pendingRow?.checked ?? false)
-          // A locked block takes no edit at all, so the row stops before it sends one.
-          const locked = block !== null && !rowIsEditable(block)
-          const place = block ? shown.findIndex((item) => item.id === block.id) : -1
-          const previousShown = place > 0 ? shown[place - 1] : undefined
-          const nextShown = place >= 0 && place < shown.length - 1 ? shown[place + 1] : undefined
-          const moveTo = (target: Block) => {
-            if (!block) return
-            void save([
-              {
-                kind: 'move',
-                id: block.id,
-                parentId: block.parentId ?? null,
-                index: siblingIndex(shown, target.id),
-              },
-            ])
-          }
           return (
             <li key={entry.key} className="flex min-w-0 items-start gap-2">
-              {block !== null && !locked && (
-                <BlockRowMenu
-                  locale={locale}
-                  canMoveUp={previousShown !== undefined}
-                  canMoveDown={nextShown !== undefined}
-                  onHide={() => {
-                    void save([
-                      { kind: 'update', id: block.id, props: hiddenProps(block.props, true) },
-                    ])
-                  }}
-                  onMoveUp={() => previousShown && moveTo(previousShown)}
-                  onMoveDown={() => nextShown && moveTo(nextShown)}
-                />
-              )}
-              {block !== null && locked && (
-                <span
-                  aria-hidden
-                  data-block-lock-glyph
-                  className="mt-2 select-none text-xs text-tertiary"
-                >
-                  🔒
-                </span>
-              )}
               {type === 'to_do' ? (
                 <input
                   type="checkbox"
                   checked={checked}
                   aria-label={t('blocks.editor.label')}
                   className="mt-2"
-                  disabled={locked}
                   onChange={() => {
-                    if (!block || locked) return
+                    if (!block) return
                     save([
                       {
                         kind: 'update',
@@ -488,15 +396,12 @@ export function BlockEditor({
                 aria-label={t('blocks.editor.blockLabel', { type })}
                 rows={1}
                 defaultValue={block ? text : (pendingRow?.text ?? '')}
-                readOnly={locked}
-                aria-readonly={locked || undefined}
-                data-block-locked={locked ? '' : undefined}
-                className={`min-w-0 flex-1 resize-none bg-transparent p-1 outline-none ${ROW_TEXT[type] ?? 'text-base'} ${locked ? 'cursor-default' : ''}`}
+                className={`min-w-0 flex-1 resize-none bg-transparent p-1 outline-none ${ROW_TEXT[type] ?? 'text-base'}`}
                 onKeyDown={(event) => {
-                  if (block && !locked) void onKeyDown(event, block)
+                  if (block) void onKeyDown(event, block)
                 }}
                 onBlur={(event) => {
-                  if (!block || locked) return
+                  if (!block) return
                   const next = event.currentTarget.value
                   // A split already sent the text before the caret; do not send it twice.
                   if (next === text || next === heldText.current[block.id]) return
@@ -510,21 +415,6 @@ export function BlockEditor({
           )
         })}
       </ul>
-      {loaded && (
-        <div className="min-w-0 pt-1">
-          {adding ? (
-            <BlockKindPicker choices={addableKinds()} onAdd={addKind} />
-          ) : (
-            <button
-              type="button"
-              className="min-h-11 rounded-xl px-3 text-sm text-secondary"
-              onClick={() => setAdding(true)}
-            >
-              {t('blocks.addBlock')}
-            </button>
-          )}
-        </div>
-      )}
     </section>
   )
 }

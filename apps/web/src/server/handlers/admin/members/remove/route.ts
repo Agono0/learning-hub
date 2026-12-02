@@ -5,15 +5,9 @@
  * preselected (rule 1); the seat frees at removal (ENT-004 rule 6).
  */
 import { z } from 'zod'
-import {
-  applyMembershipChangeToSessions,
-  readWorkspaceAccessRevision,
-  removeMember,
-  workspaceLabel,
-} from '@learning-hub/db'
+import { applyMembershipChangeToSessions, removeMember, workspaceLabel } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
 import { assertMemberClaim, requirePrincipal } from '@/lib/auth'
-import { emitAccessChanged } from '@/server/handlers/workspace/access/events'
 
 const bodySchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),
@@ -36,18 +30,6 @@ export const POST = withRoute(async (req: Request) => {
     workspaceName: workspaceLabel(body.workspaceId) ?? body.workspaceId,
     change: 'removal',
   })
-  // PRM-102 rules 3 and 4: the removal already bumped the revision and revoked the sessions;
-  // the event is what makes an open tab re-read and land on the refused state.
-  void emitAccessChanged(
-    body.workspaceId,
-    {
-      memberId: body.memberId,
-      role: null,
-      change: 'removed',
-      revision: readWorkspaceAccessRevision(body.workspaceId),
-    },
-    new URL(req.url).hostname,
-  )
   return Response.json({
     ...result,
     sessionsRevoked: sessions.revoked.length,

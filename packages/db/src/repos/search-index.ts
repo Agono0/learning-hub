@@ -35,10 +35,6 @@ export interface IndexEntry {
   blockId: string
   kind: IndexKind
   text: string
-  /** Own content or shared content; defaults to shared, which is what a page block is (COL-120). */
-  visibilityScope?: 'shared' | 'mine'
-  /** A row in the trash is searched only when the toggle includes it. */
-  trashed?: boolean
 }
 
 export interface IndexState {
@@ -95,8 +91,6 @@ export function indexPage(
         kind: entry.kind,
         text: entry.text,
         updatedAt: input.nowMs,
-        visibilityScope: entry.visibilityScope ?? 'shared',
-        trashed: entry.trashed ?? false,
       }
       db.insert(pageSearchIndex)
         .values(row)
@@ -188,29 +182,17 @@ export function readPageIndex(
 
 /** The indexed rows in one workspace, which is what a workspace-scoped search reads. */
 export function searchIndex(
-  input: {
-    workspaceId: string
-    query: string
-    /** all, shared or mine (COL-120). */
-    scope?: 'all' | 'shared' | 'mine'
-    /** The trash toggle: off by default, and the rows say so when on. */
-    includeTrash?: boolean
-    limit?: number
-  },
+  input: { workspaceId: string; query: string },
   db: LearningHubDB = getDb(),
 ): IndexDumpRow[] {
   const needle = input.query.trim().toLowerCase()
   if (needle.length === 0) return []
-  const scope = input.scope ?? 'all'
   return db
     .select()
     .from(pageSearchIndex)
-    .where(eq(pageSearchIndex.workspaceId, input.workspaceId))
+    .where(and(eq(pageSearchIndex.workspaceId, input.workspaceId)))
     .all()
-    .filter((row) => (scope === 'all' ? true : row.visibilityScope === scope))
-    .filter((row) => (input.includeTrash ? true : !row.trashed))
     .filter((row) => row.text.toLowerCase().includes(needle))
-    .slice(0, Math.max(0, input.limit ?? 200))
     .map((row) => ({
       pageId: row.pageId,
       blockId: row.blockId,
@@ -218,26 +200,6 @@ export function searchIndex(
       text: row.text,
       updatedAt: row.updatedAt,
     }))
-}
-
-/**
- * Move a page's rows between the scopes, or into and out of the trash. Deleting a page puts its rows
- * in the trash in the same operation as the delete; a restore clears the flag at restore time.
- */
-export function setPageScope(
-  input: { pageId: string; scope?: 'shared' | 'mine'; trashed?: boolean },
-  db: LearningHubDB = getDb(),
-): number {
-  const patch: Partial<typeof pageSearchIndex.$inferInsert> = {}
-  if (input.scope !== undefined) patch.visibilityScope = input.scope
-  if (input.trashed !== undefined) patch.trashed = input.trashed
-  if (Object.keys(patch).length === 0) return 0
-  const result = db
-    .update(pageSearchIndex)
-    .set(patch)
-    .where(eq(pageSearchIndex.pageId, input.pageId))
-    .run()
-  return Number(result.changes ?? 0)
 }
 
 /** The live pages of a workspace, in a stable order, which is what a rebuild walks. */
@@ -283,7 +245,6 @@ export function reindexOnRestore(
   input: { pageId: string; workspaceId: string; nowMs: number },
   db: LearningHubDB = getDb(),
 ): { ok: true; written: number } | { ok: false; error: string } {
-  setPageScope({ pageId: input.pageId, trashed: false }, db)
   return reindexPage(input, db)
 }
 

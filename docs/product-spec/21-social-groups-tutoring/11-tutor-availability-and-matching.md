@@ -55,7 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [x] A decline shows a reason and no identity judgement.
 - **Test plan:** a sort test over fixture candidates asserting only the two stated inputs; a test for the two decline rule; a fake clock test for the 72 hour expiry.
 - **Sources:** our design; the no ranking rule restates SOC-1005 and the no money rule restates SOC-401.
-- **Baseline:** `[x]` implemented in `packages/core/src/tutoring/matching.ts`.
+- **Baseline:** `[ ]` no request or matching exists.
 - **Arabic and RTL:** The request form reads right to left; the candidate list shows times in the learner's zone; counts use locale digits.
 
 ### SOC-1103 What a session record holds

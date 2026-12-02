@@ -5,16 +5,9 @@
  *
  * Supports touch, mouse, and stylus pointer inputs with high-DPI scaling,
  * stroke history undo, custom pen widths, and PNG export.
- *
- * The shape tool (spec 18.01 INK-003) is off by default: with it on, a stroke that
- * stops moving for 400 ms is offered to the recogniser, and only if the stroke is
- * within 15 percent of a line, box, ellipse or triangle does the pad replace it
- * with the clean outline. The freehand stroke stays one undo away, because the
- * snapshot with the learner's own hand is pushed before the clean shape is drawn.
  */
 import { useEffect, useRef, useState, useCallback } from 'react'
-import { Eraser, RotateCcw, PenTool, Shapes } from 'lucide-react'
-import { SHAPE_HOLD_MS, recogniseShape } from '@learning-hub/core/ink/shapes'
+import { Eraser, RotateCcw, PenTool } from 'lucide-react'
 
 export interface InkPadProps {
   initialDataUrl?: string
@@ -54,13 +47,6 @@ export function InkPad({
   const [lineWidth, setLineWidth] = useState(WIDTHS[1]!.value)
   const [history, setHistory] = useState<ImageData[]>([])
   const [hasContent, setHasContent] = useState(Boolean(initialDataUrl))
-  /** Shape recognition is a setting and it is off until asked for (INK-003 rule 1). */
-  const [shapeMode, setShapeMode] = useState(false)
-  /** Points of the stroke in progress, in canvas units, for the recogniser. */
-  const pointsRef = useRef<{ x: number; y: number; p: number; t: number }[]>([])
-  /** The canvas before this stroke started, so a recognised shape can replace the freehand one. */
-  const baseRef = useRef<ImageData | null>(null)
-  const holdTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
   const notifyChange = useCallback(() => {
     if (!onChange || !canvasRef.current) return
@@ -96,53 +82,6 @@ export function InkPad({
     }
   }, [height, initialDataUrl])
 
-  /** Clear a pending hold, so a stroke that keeps moving never becomes a shape. */
-  const cancelHold = useCallback(() => {
-    if (holdTimer.current) {
-      clearTimeout(holdTimer.current)
-      holdTimer.current = null
-    }
-  }, [])
-
-  /**
-   * Try to recognise the stroke in progress once it has been still for the hold time. A refusal changes
-   * nothing at all: the freehand stroke stays exactly as drawn (INK-003 rule 2).
-   */
-  const applyShape = useCallback(() => {
-    const canvas = canvasRef.current
-    const ctx = canvas?.getContext('2d')
-    const base = baseRef.current
-    if (!canvas || !ctx || !base) return
-    const shape = recogniseShape(pointsRef.current)
-    if (!shape) return
-
-    // The freehand stroke becomes the previous undo step, so undo goes back to the learner's hand.
-    const freehand = ctx.getImageData(0, 0, canvas.width, canvas.height)
-    setHistory((prev) => [...prev.slice(-20), freehand])
-
-    ctx.putImageData(base, 0, 0)
-    ctx.beginPath()
-    ctx.strokeStyle = color
-    ctx.lineWidth = lineWidth
-    ctx.lineCap = 'round'
-    ctx.lineJoin = 'round'
-    const [first, ...rest] = shape.points
-    if (!first) return
-    ctx.moveTo(first.x, first.y)
-    for (const point of rest) ctx.lineTo(point.x, point.y)
-    ctx.stroke()
-    notifyChange()
-  }, [color, lineWidth, notifyChange])
-
-  /** Restart the hold timer; called on every move while the shape tool is on. */
-  const scheduleHold = useCallback(() => {
-    cancelHold()
-    holdTimer.current = setTimeout(() => {
-      holdTimer.current = null
-      applyShape()
-    }, SHAPE_HOLD_MS)
-  }, [applyShape, cancelHold])
-
   const startDrawing = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (readOnly) return
     const canvas = canvasRef.current
@@ -162,12 +101,6 @@ export function InkPad({
     ctx.moveTo(x, y)
     ctx.strokeStyle = color
     ctx.lineWidth = lineWidth
-
-    // Keep what the canvas looked like before this stroke: a recognised shape replaces this stroke and
-    // nothing else, and the freehand version has to survive as the previous undo step (INK-003 rule 3).
-    baseRef.current = ctx.getImageData(0, 0, canvas.width, canvas.height)
-    pointsRef.current = [{ x, y, p: e.pressure || 0.5, t: 0 }]
-    if (shapeMode) scheduleHold()
   }
 
   const draw = (e: React.PointerEvent<HTMLCanvasElement>) => {
@@ -183,9 +116,6 @@ export function InkPad({
 
     ctx.lineTo(x, y)
     ctx.stroke()
-    pointsRef.current.push({ x, y, p: e.pressure || 0.5, t: pointsRef.current.length * 8 })
-    // The hold is "stopped moving", not "held anywhere": every move restarts the wait.
-    if (shapeMode) scheduleHold()
   }
 
   const stopDrawing = (e: React.PointerEvent<HTMLCanvasElement>) => {
@@ -201,9 +131,6 @@ export function InkPad({
       // pointer capture might already be released
     }
     setIsDrawing(false)
-    cancelHold()
-    baseRef.current = null
-    pointsRef.current = []
     ctx.closePath()
 
     // Save history state for undo
@@ -307,23 +234,6 @@ export function InkPad({
 
           {/* Actions */}
           <div className="flex items-center gap-1">
-            <button
-              type="button"
-              onClick={() => {
-                cancelHold()
-                setShapeMode((on) => !on)
-              }}
-              aria-pressed={shapeMode}
-              className={`flex items-center gap-1 rounded px-2 py-1 text-[11px] transition-colors ${
-                shapeMode
-                  ? 'bg-indigo-600 text-white'
-                  : 'text-tertiary hover:bg-neutral-800 hover:text-neutral-200'
-              }`}
-              title="Tidy a rough line, box, circle or triangle: draw it and hold still"
-            >
-              <Shapes className="h-3 w-3" />
-              Shapes
-            </button>
             <button
               type="button"
               onClick={handleUndo}

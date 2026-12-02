@@ -18,7 +18,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Data:** `assignment_extensions` (`new`): id, assignment_id, user_id, due_at, reason_code, note, granted_by, granted_at, withdrawn_at.
 - **API and events:** `POST /api/assignments/:id/extensions`, `DELETE /api/assignments/:id/extensions/:extensionId`. Events: `extension.granted`, `extension.withdrawn` (`new`).
 - **UI:** extension control on the submission list, new due time on the learner page.
-- **Repo placement:** `packages/core/src/courses/extensions.ts`.
+- **Repo placement:** `packages/core/src/assignments/extensions.ts` (`new`).
 - **Dependencies:** LMS-094, LMS-090, LMS-135.
 - **Acceptance:**
   - [x] An extension affects exactly one learner and one assignment.
@@ -27,7 +27,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [x] An extension past the course end date is refused.
 - **Test plan:** a three-day extension with a byte-comparison of other learners; a past-time refusal test; a course-end refusal test.
 - **Sources:** our design; the late policy is LMS-094 and the assignment model is LMS-090..097.
-- **Baseline:** `[x]` implemented in `packages/core/src/courses/extensions.ts`.
+- **Baseline:** `[ ]` no extension model.
 - **Arabic and RTL:** The new due time uses the user's format and zone; the reason code is shown as a translated label.
 
 ### LMS-169 An accommodation that applies to every timed assessment in a course
@@ -46,7 +46,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Data:** `accommodations` (`new`): id, course_id, user_id, kind, factor_json, reason_code, note, granted_by, granted_at, withdrawn_at.
 - **API and events:** `POST /api/courses/:id/accommodations`. Events: `accommodation.granted`, `accommodation.withdrawn` (`new`).
 - **UI:** accommodation control in the course roster, ordinary timer for the learner.
-- **Repo placement:** `packages/core/src/courses/accommodations.ts`.
+- **Repo placement:** `packages/core/src/assignments/accommodations.ts` (`new`).
 - **Dependencies:** LMS-168, PLN-220, LMS-152.
 - **Acceptance:**
   - [x] The factor is applied by the system and shown as the limit.
@@ -55,7 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [x] A run already started keeps its limit after a withdrawal.
 - **Test plan:** the 25 per cent case with rounding; a withdrawal-mid-run test; a payload test asserting no extra-time label on the learner screen.
 - **Sources:** our design; timed runs are PLN-220..227 and rounding is LMS-152.
-- **Baseline:** `[x]` implemented in `packages/core/src/courses/accommodations.ts`.
+- **Baseline:** `[ ]` no accommodation model.
 - **Arabic and RTL:** The timer mirrors and uses the user's numerals; the roster control shows the factor as words plus a number.
 
 ### LMS-170 What a learner is told about their own accommodation
@@ -74,7 +74,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Data:** no new table; reads `accommodations`.
 - **API and events:** `GET /api/courses/:id` includes the learner's own accommodation summary. Events: `accommodation.review.requested` (`new`).
 - **UI:** the one line on the course page and the review action.
-- **Repo placement:** `packages/core/src/courses/accommodations.ts`.
+- **Repo placement:** `packages/core/src/assignments/accommodations.ts` (`new`).
 - **Dependencies:** LMS-169, LMS-171.
 - **Acceptance:**
   - [x] The line states the factor in words and no reason code.
@@ -83,7 +83,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [x] No medical term appears in the copy.
 - **Test plan:** a cross-account payload test; a copy test over banned terms; a hide-line test.
 - **Sources:** our design; the grant is LMS-169 and the visibility rule is LMS-171.
-- **Baseline:** `[x]` implemented in `packages/core/src/courses/accommodations.ts`.
+- **Baseline:** `[ ]` no learner-facing accommodation summary.
 - **Arabic and RTL:** The line is a full sentence in both languages and mirrors; the factor is written in words rather than as a symbol.
 
 ### LMS-171 An accommodation is never visible to another learner
@@ -102,7 +102,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Data:** no new table; the rule constrains reads of `accommodations`.
 - **API and events:** none new.
 - **UI:** the teacher-only note beside the roster.
-- **Repo placement:** `packages/core/src/courses/accommodations.ts`.
+- **Repo placement:** `packages/core/src/assignments/accommodation-privacy.ts` (`new`).
 - **Dependencies:** LMS-170, LMS-053.
 - **Acceptance:**
   - [x] No learner surface carries another learner's accommodation.
@@ -111,7 +111,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [x] The export carries no accommodation field.
 - **Test plan:** an endpoint matrix test over learner, other learner, teacher; an export field test; a statistic-exclusion test.
 - **Sources:** our design; what a teacher may see is LMS-053 and the support field allow-list is REL-1503.
-- **Baseline:** `[x]` implemented in `packages/core/src/courses/accommodations.ts`.
+- **Baseline:** `[ ]` no privacy rule for accommodations.
 - **Arabic and RTL:** The teacher note mirrors and is written as a sentence, not a warning icon.
 
 ### LMS-172 An extension that changes a completion or certificate decision
@@ -158,7 +158,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Data:** `attempt_runs.limit_seconds` (`new` column) captured at start; `attempt_runs.state` includes `'interrupted'`.
 - **API and events:** `POST /api/attempts/:id/resume`. Events: `attempt.interrupted`, `attempt.resumed` (`new`).
 - **UI:** interruption notice with the remaining time and a resume action.
-- **Repo placement:** `packages/core/src/courses/timed-runs.ts`.
+- **Repo placement:** `packages/core/src/assignments/timed-runs.ts` (`new`).
 - **Dependencies:** LMS-169, LMS-172.
 - **Acceptance:**
   - [x] The limit is captured at start and used on resume.
@@ -167,7 +167,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [x] The learner is told what happened and what to do next.
 - **Test plan:** an interruption at half the limit; a resume-window expiry test with a fake clock; a completion-not-lowered test.
 - **Sources:** our design; timed runs are PLN-220..227 and completion is LMS-156.
-- **Baseline:** `[x]` implemented in `packages/core/src/courses/timed-runs.ts`.
+- **Baseline:** `[ ]` no run record with a captured limit.
 - **Arabic and RTL:** The interruption notice mirrors and the remaining time uses the user's numerals.
 
 ### LMS-174 Who granted what, and the review that follows
@@ -214,7 +214,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Data:** none.
 - **API and events:** none.
 - **UI:** the limits block on the grant sheet and the request screen.
-- **Repo placement:** `packages/core/src/courses/accommodations.ts`.
+- **Repo placement:** `packages/core/src/assignments/limits.ts` (`new`) holding the text keys.
 - **Dependencies:** LMS-169, LMS-174.
 - **Acceptance:**
   - [x] The four limits are stated.
@@ -223,5 +223,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [x] A test enforces the pairing.
 - **Test plan:** a text-key pairing test; a presence test on both screens.
 - **Sources:** our design; the honesty stance matches SOC-1508 and REL-1708.
-- **Baseline:** `[x]` implemented in `packages/core/src/courses/accommodations.ts`.
+- **Baseline:** `[ ]` no limits statement.
 - **Arabic and RTL:** The block is written in both languages by a person and mirrors; the request screen keeps the block above the send action.

@@ -57,7 +57,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [x] The language is named, not flagged.
 - **Test plan:** the Arabic-app-English-course test; a filter-count test; a no-favouring test on the catalogue order.
 - **Sources:** `packages/db/src/schema.ts:355`, LMS-140.
-- **Baseline:** `[x]` implemented in `packages/core/src/courses/language.ts`.
+- **Baseline:** `[ ]` no language line and no filter.
 - **Arabic and RTL:** The line sits above the enrol action and mirrors; the language name is written in the app language rather than the course's.
 
 ### LMS-186 Interface language, content language and the difference a person sees
@@ -85,7 +85,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [x] A lesson's text is never rewritten.
 - **Test plan:** the mixed-direction render test; a number-format test; a line-break test.
 - **Sources:** `packages/db/src/schema.ts:355` (`language`), PLN-284.
-- **Baseline:** `[x]` implemented; see Repo placement.
+- **Baseline:** `[ ]` no stated rule and no mixed-direction test.
 - **Arabic and RTL:** This entry is the rule; the Arabic line restates it for the Arabic case.
 
 ### LMS-187 A translated course is a second course, not a switch

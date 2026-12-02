@@ -130,7 +130,7 @@ Repo checked at branch head `docs/product-spec-1`. Template: `../00-entry-templa
 - **Data:** none.
 - **API and events:** none.
 - **UI:** states: nothing selected (shows page settings), one node, many nodes, locked node (read-only with reason).
-- **Repo placement:** `apps/web/src/components/template-studio/TemplateEditor.tsx`.
+- **Repo placement:** `template-studio/Inspector.tsx`, `SettingsTab.tsx`, `BindingsTab.tsx` (new).
 - **Dependencies:** VTB-300, VTB-140.
 - **Acceptance:**
   - [x] Controls come from registry schema, not hand written per widget. (`PropControl` builds every control from `entry.props`; `template-widgets.test.ts` checks every default passes its own check.)
@@ -138,7 +138,7 @@ Repo checked at branch head `docs/product-spec-1`. Template: `../00-entry-templa
   - [x] Locked node is read-only. (A part instance is read-only in the inspector with its reason shown; its contents are edited once in the part, and Detach copies them into the page.)
 - **Test plan:** unit (schema to controls), UI.
 - **Sources:** Webstudio's component metadata lets the builder generate its settings from a declaration (architecture article, "Native extensibility", verified, API described as unstable). Our registry format is ours.
-- **Baseline:** `[x]` implemented in `apps/web/src/components/template-studio/TemplateEditor.tsx`.
+- **Baseline:** `[ ]`.
 - **Arabic and RTL:** Panel mirrors. Numeric inputs use the learner locale digits only in preview, never in stored values.
 
 ### VTB-241 Style tab
@@ -252,14 +252,14 @@ Repo checked at branch head `docs/product-spec-1`. Template: `../00-entry-templa
 - **Data:** computed, not stored.
 - **API and events:** event `template.readiness.changed`.
 - **UI:** problems badge on the top bar, panel with filter by level.
-- **Repo placement:** `apps/web/src/components/template-studio/TemplateEditor.tsx`, `apps/web/src/components/template-studio/ReleasePanel.tsx`.
+- **Repo placement:** core `template-editor/problems.ts` (new).
 - **Dependencies:** VTB-100, VTB-640.
 - **Acceptance:**
   - [x] Each listed error blocks publish. (The editor lists publish-mode errors and disables release creation while any exist.)
   - [x] Each problem has a working go-to. (Clicking a readiness row selects the offending node and opens settings.)
 - **Test plan:** unit (problem finders), UI.
 - **Sources:** our design.
-- **Baseline:** `[x]` implemented in `apps/web/src/components/template-studio/TemplateEditor.tsx` and `apps/web/src/components/template-studio/ReleasePanel.tsx`.
+- **Baseline:** `[ ]`.
 - **Arabic and RTL:** Problem text is localized with the app.
 
 ### VTB-290 Collaboration later: patch format as the contract

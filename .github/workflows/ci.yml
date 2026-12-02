@@ -9,8 +9,7 @@ name: CI
 #                           Playwright shards, share/a11y dev suites, prod checks and
 #                           the native bundle wait until the PR is marked Ready.
 #   docs only            -> nothing (commitlint on PRs, the gate passes)
-#   native shell only    -> typecheck/lint of what changed; the Rust tests are native-check.yml's,
-#                           which runs on the main push that lands the change, not on the PR
+#   native shell only    -> typecheck/lint of what changed, native-check.yml owns Rust
 #   one workspace        -> that workspace plus its dependents, vitest --changed
 #   web app code         -> production build + browser suites (4 shards)
 #   new/changed spec     -> only those Playwright specs, one shard

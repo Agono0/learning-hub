@@ -33,14 +33,10 @@ import { Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
 import { ClayIn } from '@/lib/motion'
 import { getDeviceIdentity } from '@/lib/device'
 import { queryKeys } from '@/lib/query-keys'
-import { createTranslator } from '@learning-hub/core/i18n/index'
-import { useStoredSetting } from '@/lib/settings-store'
-import { summarizeImport, summarizePreview } from '@/lib/import-summary'
+import { summarizeImport } from '@/lib/import-summary'
 import { rememberLastImport } from '@/lib/last-import'
 import { ImportUndoPanel } from '@/components/backup/ImportUndoPanel'
 import { StatusLineView, type StatusLine } from '@/components/StatusLineView'
-import { ImportRejections } from '@/components/ImportRejections'
-import { ImportPreview } from '@/components/ImportPreview'
 import { SectionHeader } from '@/components/ui/section-header'
 import {
   AlertDialog,
@@ -113,19 +109,6 @@ interface DeckInfo {
   newCards: number
 }
 
-/** What a dry run answers (IRS-003): the counts and the first cards, with no deck written. */
-interface ImportPreviewResult {
-  dryRun: true
-  deckName: string
-  wouldImport: number
-  wouldReject: number
-  rejections?: { index: number; reason: string }[]
-  rejectionsTruncated?: boolean
-  duplicateCards?: number
-  samples: { type: string; front: string }[]
-  skippedModels: string[]
-}
-
 interface ImportResult {
   ok?: boolean
   deckId?: number
@@ -133,9 +116,6 @@ interface ImportResult {
   imported?: number
   rejectedCards?: number
   skippedModels?: string[]
-  /** The first refusals with the validator's own reasons (spec 17.70, IRS-001 rule 8). */
-  rejections?: { index: number; reason: string }[]
-  rejectionsTruncated?: boolean
   error?: string
 }
 
@@ -176,10 +156,6 @@ function isEncryptedEnvelope(
 }
 
 export default function BackupPage() {
-  // The page's own copy is plain English; these two labels go through the lane catalog because the
-  // import rejection list is shared wording with the translated surfaces (spec 17.70 IRS-001 rule 8).
-  const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
   const qc = useQueryClient()
   const fileRef = useRef<HTMLInputElement | null>(null)
   const restoreRef = useRef<HTMLInputElement | null>(null)
@@ -341,48 +317,6 @@ export default function BackupPage() {
       }),
   })
 
-  /** The last import's refusals, kept so the reasons stay readable after the status line scrolls away. */
-  const [lastRejections, setLastRejections] = useState<{
-    rows: { index: number; reason: string }[]
-    truncated: boolean
-    total: number
-  } | null>(null)
-
-  /** The file waiting for a preview, and the preview itself (IRS-003: no import before a preview). */
-  const [pending, setPending] = useState<{
-    kind: 'apkg' | 'txt' | 'json'
-    payload: string
-    fileName: string
-  } | null>(null)
-  const [preview, setPreview] = useState<ImportPreviewResult | null>(null)
-
-  const previewMutation = useMutation({
-    mutationFn: (vars: { kind: 'apkg' | 'txt' | 'json'; payload: string; fileName: string }) =>
-      apiSend<ImportPreviewResult>('/api/import', 'POST', {
-        kind: vars.kind,
-        payload: vars.payload,
-        deckName: deckName || undefined,
-        dryRun: true,
-      }),
-    onSuccess: (data) => setPreview(data),
-    onError: (e) => {
-      setPreview(null)
-      log({ kind: 'error', text: e instanceof Error ? e.message : 'could not preview this file' })
-    },
-  })
-
-  /** The preview's sentences, in the same wording as the result that will follow (IRS-003 rule 3). */
-  const previewSummary = preview
-    ? summarizePreview({
-        imported: preview.wouldImport,
-        rejectedCards: preview.wouldReject,
-        rejections: preview.rejections,
-        rejectionsTruncated: preview.rejectionsTruncated,
-        duplicateCards: preview.duplicateCards,
-        skippedModels: preview.skippedModels,
-      })
-    : null
-
   const importMutation = useMutation({
     mutationFn: (body: { kind: 'apkg' | 'txt' | 'json'; payload: string; deckName?: string }) =>
       apiSend<ImportResult>('/api/import', 'POST', body),
@@ -393,15 +327,6 @@ export default function BackupPage() {
           kind: summary.warning ? 'warn' : 'ok',
           text: `${summary.headline} into "${vars.deckName || data.deckName}".${summary.warning ? ` ${summary.warning}` : ''}`,
         })
-        setLastRejections(
-          data.rejections && data.rejections.length > 0
-            ? {
-                rows: data.rejections,
-                truncated: data.rejectionsTruncated === true,
-                total: data.rejectedCards ?? data.rejections.length,
-              }
-            : null,
-        )
         // Remember it on this device so "Undo import" survives a reload (spec 17.70 IRS-002).
         if (typeof data.deckId === 'number') {
           rememberLastImport({
@@ -412,8 +337,6 @@ export default function BackupPage() {
           })
         }
         void qc.invalidateQueries({ queryKey: queryKeys.decks })
-        setPending(null)
-        setPreview(null)
       } else {
         log({ kind: 'error', text: data.error ?? 'import failed' })
       }
@@ -461,20 +384,6 @@ export default function BackupPage() {
     return btoa(binary)
   }
 
-  /**
-   * Show what an import would do before it does it (IRS-003). A deck file goes through the dry run; a
-   * whole-DB backup still goes to its own inspection step, because that flow asks its own questions.
-   */
-  const startPreview = (vars: {
-    kind: 'apkg' | 'txt' | 'json'
-    payload: string
-    fileName: string
-  }) => {
-    setPending(vars)
-    setPreview(null)
-    previewMutation.mutate(vars)
-  }
-
   /** Route one dropped/picked file by extension (json is sniffed: backup vs encrypted vs deck). */
   const handleFile = async (file: File) => {
     if (restoreMutation.isPending) return
@@ -488,7 +397,7 @@ export default function BackupPage() {
         return
       }
       const payload = bytesToBase64(new Uint8Array(await file.arrayBuffer()))
-      startPreview({ kind: 'apkg', payload, fileName: file.name })
+      importMutation.mutate({ kind: 'apkg', payload, deckName: deckName || undefined })
       return
     }
 
@@ -498,7 +407,7 @@ export default function BackupPage() {
     }
     const text = await file.text()
     if (file.name.endsWith('.txt')) {
-      startPreview({ kind: 'txt', payload: text, fileName: file.name })
+      importMutation.mutate({ kind: 'txt', payload: text, deckName: deckName || undefined })
       return
     }
 
@@ -536,7 +445,7 @@ export default function BackupPage() {
       })
       return
     }
-    startPreview({ kind: 'json', payload: text, fileName: file.name })
+    importMutation.mutate({ kind: 'json', payload: text, deckName: deckName || undefined })
   }
 
   const onDrop = (e: React.DragEvent) => {
@@ -999,32 +908,6 @@ export default function BackupPage() {
             }}
           />
         </div>
-        {pending && (
-          <ImportPreview
-            fileName={pending.fileName}
-            deckName={preview?.deckName ?? (deckName || 'a new deck')}
-            headline={previewSummary?.headline ?? 'Reading the file…'}
-            warning={previewSummary?.warning ?? null}
-            samples={preview?.samples ?? []}
-            rejections={preview?.rejections}
-            confirmLabel="import"
-            cancelLabel="cancel"
-            busy={!preview || importMutation.isPending}
-            importing={importMutation.isPending}
-            onConfirm={() =>
-              importMutation.mutate({
-                kind: pending.kind,
-                payload: pending.payload,
-                deckName: deckName || undefined,
-              })
-            }
-            onCancel={() => {
-              setPending(null)
-              setPreview(null)
-              previewMutation.reset()
-            }}
-          />
-        )}
         <ImportUndoPanel />
         {status.length > 0 && (
           <div className="space-y-1">
@@ -1032,17 +915,6 @@ export default function BackupPage() {
               <StatusLineView key={i} line={line} />
             ))}
           </div>
-        )}
-        {lastRejections && (
-          <ImportRejections
-            rejections={lastRejections.rows}
-            truncated={lastRejections.truncated}
-            total={lastRejections.total}
-            title={t('l6.importRejections.title')}
-            moreLabel={t('l6.importRejections.more', {
-              n: lastRejections.total - lastRejections.rows.length,
-            })}
-          />
         )}
       </div>
 

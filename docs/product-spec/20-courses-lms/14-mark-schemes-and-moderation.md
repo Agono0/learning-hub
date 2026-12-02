@@ -57,7 +57,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [x] A fixture total matches the sum of its criteria.
 - **Test plan:** a sum test over three fixtures; an unmarked-criterion release test; an over-total authoring test.
 - **Sources:** our design; the rubric form is LMS-004 and the bands are LMS-150.
-- **Baseline:** `[x]` implemented in `packages/core/src/grading/rubric.ts`.
+- **Baseline:** `[ ]` no rubric store.
 - **Arabic and RTL:** The marking panel mirrors; criterion text keeps its own direction and the points column stays on the reading side.
 
 ### LMS-152 Half marks, rounding and the rule stated once
@@ -85,7 +85,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [x] The raw mark is visible when it differs.
 - **Test plan:** boundary tests at each band edge for both rounding rules; a half-mark refusal test; a rule-change refusal test.
 - **Sources:** our design; the band table is LMS-150 and the release workflow is LMS-005.
-- **Baseline:** `[x]` implemented in `packages/core/src/grading/rounding.ts`.
+- **Baseline:** `[ ]` no mark storage and no rounding rule.
 - **Arabic and RTL:** The decimal separator follows the user's locale in display only; the stored value is unchanged and the result page mirrors.
 
 ### LMS-153 A second marker and how a disagreement is settled
@@ -169,7 +169,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [x] Another learner's mark returns not-found.
 - **Test plan:** a payload test asserting no aggregate fields; an access test across accounts; a held-mark test.
 - **Sources:** our design; what a teacher may see is LMS-053 and the export precedent is LMS-054.
-- **Baseline:** `[x]` implemented in `packages/core/src/grading/result.ts`.
+- **Baseline:** `[ ]` no result page.
 - **Arabic and RTL:** The result page and the downloaded file mirror; the band label is translated and numbers use the user's numerals.
 
 ### LMS-156 A mark that feeds completion, and the certificate rule that follows
@@ -225,5 +225,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [x] A certificate is never revoked by a correction alone.
 - **Test plan:** a history test after two corrections; a threshold-crossing audit test; a certificate-untouched test.
 - **Sources:** our design; revocation is LMS-132 and the audit log is LMS-136.
-- **Baseline:** `[x]` implemented in `packages/core/src/grading/corrections.ts`.
+- **Baseline:** `[ ]` no correction path for marks.
 - **Arabic and RTL:** The correction notice mirrors and states both values with their dates in the user's format.

@@ -24,8 +24,6 @@ const FAMILIES = [
   'commitments',
   'saved-searches',
   'tags',
-  'bookmarks',
-  'collections',
   'search',
   'goals',
   'argumentation',
