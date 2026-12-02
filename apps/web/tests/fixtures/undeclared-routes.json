@@ -717,6 +717,7 @@
     "api/sites/[id]/rotate",
     "api/sites/[id]/unpublish",
     "api/curriculum/teaching",
+    "api/pages/[id]/mentions/link-all",
     "api/pages/[id]/workflow",
     "api/pages/[id]/status",
     "api/pages/[id]/reviews",

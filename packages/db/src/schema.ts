@@ -426,6 +426,85 @@ export const sq3rSessions = table(
   (t) => [uniqueIndex('sq3r_sessions_source_idx').on(t.sourceId)],
 )
 
+/**
+ * The book an imported EPUB becomes (18/25 EPB-002, 18/37 VRT-001).
+ *
+ * One row per source. `direction` is null when the book follows its own text and 'rtl'/'ltr' when the reader has
+ * overridden it; null is not a missing value, it is the absence of a decision, so a later import can detect again.
+ */
+export const readingBooks = table(
+  'reading_books',
+  {
+    sourceId: integer('source_id')
+      .primaryKey()
+      .references(() => sources.id, { onDelete: 'cascade' }),
+    direction: text('direction').$type<'rtl' | 'ltr' | null>(),
+    importedAt: text('imported_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [index('reading_books_updated_idx').on(t.updatedAt)],
+)
+
+/**
+ * A book's spine, in reading order (18/25 EPB-002). The chapter text is stored per chapter rather than as one blob so
+ * the reader can open a chapter without loading the whole book, and so a re-import replaces chapters without
+ * rewriting one enormous row.
+ */
+export const readingBookChapters = table(
+  'reading_book_chapters',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    sourceId: integer('source_id')
+      .notNull()
+      .references(() => sources.id, { onDelete: 'cascade' }),
+    /** Position in the spine, from 0. The reader's stored position refers to this number. */
+    ordinal: integer('ordinal').notNull(),
+    /** The spine item id from the package document, kept so a re-import can match chapters. */
+    spineId: text('spine_id').notNull(),
+    title: text('title').notNull(),
+    markdown: text('markdown').notNull(),
+  },
+  (t) => [uniqueIndex('reading_book_chapters_ordinal_idx').on(t.sourceId, t.ordinal)],
+)
+
+/**
+ * Where the reader left off, one row per source (18/30 RDM-006). A spine ordinal plus a character offset, never a
+ * scroll pixel: pixels depend on the window, the font and the line height, so a pixel saved on a phone lands mid
+ * sentence on a desktop. `updated_at` is what the sync merge compares, so the later write wins across devices.
+ */
+export const readingPositions = table(
+  'reading_positions',
+  {
+    sourceId: integer('source_id')
+      .primaryKey()
+      .references(() => sources.id, { onDelete: 'cascade' }),
+    ordinal: integer('ordinal').notNull().default(0),
+    charOffset: integer('char_offset').notNull().default(0),
+    percent: real('percent').notNull().default(0),
+    device: text('device'),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [index('reading_positions_updated_idx').on(t.updatedAt)],
+)
+
+/**
+ * The reader's own settings (18/30 RDM-005): font, size level, line height and direction preference, as one JSON
+ * column so an older build can ignore fields it does not know instead of failing to read the row.
+ */
+export const readingPrefs = table('reading_prefs', {
+  id: text('id').primaryKey().default('default'),
+  settings: text('settings').notNull().default('{}'),
+  updatedAt: text('updated_at')
+    .notNull()
+    .$defaultFn(() => new Date().toISOString()),
+})
+
 // ─── Curriculum ─────────────────────────────────────────────────────────────
 
 /** Catalog groups of courses (e.g. "Data"); `slug` makes imports idempotent. */
