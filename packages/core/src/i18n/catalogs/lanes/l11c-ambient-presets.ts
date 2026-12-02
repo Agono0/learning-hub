@@ -34,7 +34,7 @@ export const ar: Record<string, string> = {
   'ambient.preset.close': 'إغلاق',
   'ambient.preset.save': 'استخدم هذه الخلفية',
   'ambient.preset.saving': 'جارٍ الحفظ',
-  'ambient.preset.saveFailed': 'لم تُحفظ الخلفية. حاول مرة أخرى.',
+  'ambient.preset.saveFailed': 'تعذّر حفظ الخلفية. حاول مرة أخرى.',
   'ambient.preset.tooHeavy': 'ثقيلة على هذا الجهاز',
   'ambient.preset.alwaysDark': 'داكنة دائمًا، أيًّا كان مظهرك',
   'ambient.preset.driftingGradient': 'تدرّج منساب',
