@@ -38,7 +38,7 @@ mkdirSync(outDir, { recursive: true })
 const entry = join('/tmp', `focus-goal-entry-${process.pid}.tsx`)
 writeFileSync(
   entry,
-  `export { FocusGoalToday, FocusGoalWeek } from '@/components/focus/FocusGoalCard'\nexport { createTranslator } from '@learning-hub/core'\n`,
+  `export { FocusGoalToday, FocusGoalWeek } from '@/components/focus/FocusGoalCard'\nexport { createTranslator } from '@learning-hub/core'\nexport { numberingSystemFor } from '@learning-hub/core/i18n/widget-format'\n`,
 )
 
 // The bundle has to sit inside the workspace so Node resolves react and
@@ -110,7 +110,7 @@ await build({
   ],
 })
 
-const { FocusGoalToday, FocusGoalWeek, createTranslator } = await import(
+const { FocusGoalToday, FocusGoalWeek, createTranslator, numberingSystemFor } = await import(
   pathToFileURL(bundlePath).href
 )
 
@@ -280,7 +280,7 @@ const results = []
 
 for (const locale of ['en', 'ar']) {
   const { t } = createTranslator(locale)
-  const nf = new Intl.NumberFormat(locale)
+  const nf = new Intl.NumberFormat(locale, { numberingSystem: numberingSystemFor(locale) })
   const dir = locale === 'ar' ? 'rtl' : 'ltr'
 
   const cards = states

@@ -15,6 +15,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { Check, Minus, Timer } from 'lucide-react'
 import { createTranslator, parseWholeNumber } from '@learning-hub/core'
+import { numberingSystemFor } from '@learning-hub/core/i18n/widget-format'
 import {
   DEFAULT_FOCUS_GOAL_SETTINGS,
   FOCUS_BLOCK_MINUTES_RANGE,
@@ -44,7 +45,13 @@ const WEEKDAY_INDEX = [1, 2, 3, 4, 5, 6, 7] as const
 export function FocusGoalCard() {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useMemo(() => createTranslator(locale), [locale])
-  const nf = useMemo(() => new Intl.NumberFormat(locale), [locale])
+  // The numbering system is chosen here, not by the runtime: Node's ICU gives
+  // `ar` Latin digits while Chrome's gives Arabic-Indic, so leaving it to the
+  // default would render one thing on the server and another after hydration.
+  const nf = useMemo(
+    () => new Intl.NumberFormat(locale, { numberingSystem: numberingSystemFor(locale) }),
+    [locale],
+  )
   const [settings, setSettings] = useState<FocusGoalSettings>(() => readFocusGoalSettings())
   const [data, setData] = useState<GoalResponse | null>(null)
   const [state, setState] = useState<LoadState>('loading')
