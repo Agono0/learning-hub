@@ -12,6 +12,14 @@ import * as l3m from './l3-design-marketplace'
 import * as l3l from './l3-page-designer-layout'
 import * as l4 from './l4-sync-collab'
 import * as l4c from './l4c-collab'
+import * as l4cLinks from './l4c-search-links'
+import * as l4cFind from './l4c-page-find'
+import * as l4cSaved from './l4c-saved-search'
+import * as l4cExport from './l4c-search-export'
+import * as l4cShare from './l4c-search-share'
+import * as l4cCopy from './l4c-search-copy'
+import * as l4cAsk from './l4c-search-ask'
+import * as l4cResults from './l4c-search-results'
 import * as l5 from './l5-security-vault'
 import * as l5o from './l5-owner-auth'
 import * as a8 from './a8-vault-keys'
@@ -49,7 +57,12 @@ import * as l11bp from './l11b-deck-pause'
 import * as a16 from './a16-offline-stale'
 import * as l7rf from './l7-review-flow'
 import * as l11b from './l11b-calendar-feed'
+import * as a16m from './a16-maint'
 import * as l11br from './l11b-card-replace'
+import * as a16captureclipper from './a16-capture-clipper'
+import * as a16capturequick from './a16-capture-quick'
+import * as a16captureshare from './a16-capture-share'
+import * as a16capturetemplates from './a16-capture-templates'
 import * as a14hm from './a14-hand-marks'
 import * as l11c from './l11c-template-links'
 import * as l7g from './l7g-exposure'
@@ -67,6 +80,14 @@ export const LANE_FILES = {
   'l3-page-designer-layout': l3l,
   'l4-sync-collab': l4,
   'l4c-collab': l4c,
+  'l4c-search-links': l4cLinks,
+  'l4c-page-find': l4cFind,
+  'l4c-saved-search': l4cSaved,
+  'l4c-search-export': l4cExport,
+  'l4c-search-share': l4cShare,
+  'l4c-search-copy': l4cCopy,
+  'l4c-search-ask': l4cAsk,
+  'l4c-search-results': l4cResults,
   'l5-security-vault': l5,
   'l5-owner-auth': l5o,
   'a8-vault-keys': a8,
@@ -105,6 +126,10 @@ export const LANE_FILES = {
   'a16-offline-stale': a16,
   'l7-review-flow': l7rf,
   'l11b-calendar-feed': l11b,
+  'a16-capture-clipper': a16captureclipper,
+  'a16-capture-quick': a16capturequick,
+  'a16-capture-share': a16captureshare,
+  'a16-capture-templates': a16capturetemplates,
   'a14-hand-marks': a14hm,
   'l11c-template-links': l11c,
   'l7g-exposure': l7g,
@@ -112,6 +137,7 @@ export const LANE_FILES = {
   'l7d-resurface': l7d,
   'l7f-observed': l7f,
   'l5-access-review': l5ar,
+  'a16-maint': a16m,
 } as const
 
 export const LANE_EN: Record<string, string> = Object.assign(

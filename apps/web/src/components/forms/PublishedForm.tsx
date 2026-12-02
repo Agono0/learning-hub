@@ -34,6 +34,7 @@ import {
   type UploadItem,
 } from '@/lib/form-fill'
 import { Button, Callout, ErrorSummary, TextArea, TextField, SelectField } from '@/ui'
+import { useAnnounce } from '@/ui/LiveAnnouncer'
 
 interface PublicForm {
   state: 'published' | 'closed'
@@ -73,6 +74,8 @@ export function PublishedForm({ linkId }: { linkId: string }) {
   const files = useRef(new Map<string, File>())
   const idempotencyKey = useRef(globalThis.crypto.randomUUID())
   const linkBase = `/api/f/${encodeURIComponent(linkId)}`
+  const announce = useAnnounce()
+  const spoken = useRef('')
 
   useEffect(() => {
     let alive = true
@@ -199,6 +202,15 @@ export function PublishedForm({ linkId }: { linkId: string }) {
     }
   }
 
+  // LNS-002 rule 9: a polite region that appears together with its own text is not reliably
+  // announced, so the confirmation goes through the app-level announcer as well.
+  const sentMessage = phase === 'sent' && form ? t.sentBody(form.title) : ''
+  useEffect(() => {
+    if (!sentMessage || spoken.current === sentMessage) return
+    spoken.current = sentMessage
+    announce(sentMessage)
+  }, [sentMessage, announce])
+
   if (phase === 'loading') return <p role="status">{formStrings(undefined).loading}</p>
   if (phase === 'missing' || !form)
     return (
@@ -244,7 +256,7 @@ export function PublishedForm({ linkId }: { linkId: string }) {
     return (
       <main dir={dir} lang={t.lang} className="mx-auto max-w-xl space-y-2 p-4">
         <h1 className="text-xl font-semibold">{t.sentTitle}</h1>
-        <p role="status">{t.sentBody(form.title)}</p>
+        <p aria-hidden="true">{t.sentBody(form.title)}</p>
         <p className="text-sm text-tertiary">
           {t.reference}: <bdi dir="ltr">{reference}</bdi>
         </p>
