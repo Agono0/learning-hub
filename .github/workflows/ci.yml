@@ -40,10 +40,11 @@ concurrency:
   # never runs during the push window it exists for. Two manual runs on the same ref still
   # supersede each other, which is fine.
   group: ci-${{ github.event_name == 'workflow_dispatch' && 'manual-' || '' }}${{ github.ref }}
-  # A burst of merges cancels the runs it supersedes instead of queueing them. The trade: a
-  # main commit overtaken by a newer one never finishes its own run; the newer run covers it.
-  # Push runs keep exactly that behavior; only manual runs are immune, by the group above.
-  cancel-in-progress: true
+  # A push to main is never cancelled by a newer push. While merges stream in, cancelling meant no
+  # main run ever finished, so nothing could say whether main was green. GitHub still keeps only one
+  # run waiting behind the one that is running, so a burst collapses to the run in progress plus the
+  # newest commit, and every run that starts finishes. Manual runs keep their own group above.
+  cancel-in-progress: ${{ github.event_name != 'push' }}
 
 env:
   # onnxruntime-node (via @huggingface/transformers) has a postinstall that
@@ -53,9 +54,10 @@ env:
   ONNXRUNTIME_NODE_INSTALL: skip
   NEXT_TELEMETRY_DISABLED: '1'
   # On a title edit (action `edited`) the base is the checked-out commit itself, so the planner sees an empty
-  # diff and every path-gated job skips; only the title check runs. Otherwise: the PR base, or the commit
-  # before the push. Empty on manual runs (they run everything).
-  CI_BASE: ${{ github.event_name == 'pull_request' && github.event.action == 'edited' && github.sha || github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event_name == 'push' && github.event.before || '' }}
+  # diff and every path-gated job skips; only the title check runs. Otherwise: the PR base. Empty on a
+  # push to main and on manual runs, so both run everything: a push's diff is only its last merge, and a
+  # docs-only merge at the end of a train would otherwise skip every job for the merges under it.
+  CI_BASE: ${{ github.event_name == 'pull_request' && github.event.action == 'edited' && github.sha || github.event_name == 'pull_request' && github.event.pull_request.base.sha || '' }}
 
 jobs:
   # Job map:
@@ -81,6 +83,7 @@ jobs:
       unit: ${{ steps.plan.outputs.unit }}
       unit_full: ${{ steps.plan.outputs.unit_full }}
       unit_changed: ${{ steps.plan.outputs.unit_changed }}
+      unit_all: ${{ steps.plan.outputs.unit_all }}
       e2e_mode: ${{ steps.plan.outputs.e2e_mode }}
       check_api: ${{ steps.plan.outputs.check_api }}
       build: ${{ steps.plan.outputs.build }}
@@ -249,12 +252,17 @@ jobs:
       - name: Create database schema
         run: npm run db:push
 
-      # Full runs and workspaces without vitest run their whole suite; the rest
-      # run only the test files whose import graph touches the changed files.
+      # A push to main runs every workspace's whole suite. `--changed` selects test files by
+      # import graph, so a test that scans the tree instead of importing it (the route baseline,
+      # the architecture guard) is never selected by the change that breaks it: #1384 added a
+      # route at 03:37 and main stayed red until a batch happened to touch apps/web. Measured
+      # cost of the full set on a runner: 16m08s (run 46782138836) against 1m08s for a two
+      # workspace selection, and it runs beside the Playwright shards, so the run's wall clock
+      # does not move.
       - name: Unit tests
         env:
-          FULL_SET: ${{ needs.changes.outputs.unit_full }}
-          CHANGED_SET: ${{ needs.changes.outputs.unit_changed }}
+          FULL_SET: ${{ github.event_name == 'push' && needs.changes.outputs.unit_all || needs.changes.outputs.unit_full }}
+          CHANGED_SET: ${{ github.event_name == 'push' && '[]' || needs.changes.outputs.unit_changed }}
         run: |
           for w in $(echo "$FULL_SET" | jq -r '.[]'); do
             echo "::group::$w (all tests)"

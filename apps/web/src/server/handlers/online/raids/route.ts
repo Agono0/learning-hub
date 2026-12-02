@@ -7,6 +7,7 @@
 import { z } from 'zod'
 import { getDefaultOnlineServer, getOnlineIdentity } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { remoteFetch } from '@/server/net'
 
 const createRaidSchema = z.object({
@@ -14,6 +15,7 @@ const createRaidSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, createRaidSchema)
   const server = getDefaultOnlineServer()
   const identity = getOnlineIdentity()

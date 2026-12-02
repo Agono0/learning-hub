@@ -23,6 +23,7 @@ import { collectRejections, type RejectedCardInput } from '@learning-hub/core/im
 import { findDuplicates } from '@learning-hub/core/import/duplicates'
 import { previewSamples } from '@learning-hub/core/import/preview'
 import { ApiError, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 /** The .apkg payload is base64 — capped at 50MB per the import contract. */
 const MAX_APKG_BASE64_CHARS = 50 * 1024 * 1024
@@ -132,6 +133,7 @@ async function uniqueDeckName(base: string): Promise<string> {
 }
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, importSchema, { maxBytes: MAX_IMPORT_BODY_BYTES })
   const parsed = await parsePayload(body.kind, body.payload)
 

@@ -79,6 +79,7 @@ import {
   MetacognitiveCalibrationCard,
   PageHeader,
   SelectField,
+  LoadFailure,
   Skeleton,
 } from '@/ui'
 import { Dialog, DialogContent, DialogFooter } from '@/components/ui/dialog'
@@ -97,13 +98,27 @@ import {
   stopSpeaking,
 } from '@/lib/audio-engine'
 import { queryKeys } from '@/lib/query-keys'
-import { AnimatePresence, motion, useAnimationControls } from 'framer-motion'
-import { ClayIn, Stagger, StaggerItem, clayPopVariants, motionOK, staggerDelay } from '@/lib/motion'
+import {
+  AnimatePresence,
+  motion,
+  useAnimationControls,
+  MotionSurface,
+  duration,
+  ease,
+  isRtlDocument,
+  scale,
+  turnOffsets,
+} from '@/motion'
+import { ClayIn, Stagger, StaggerItem, motionOK, staggerDelay } from '@/lib/motion'
+
+/** Physics contract (blueprint §3): the signature moments read tokens, never ad-hoc numbers. */
+const settleEase: [number, number, number, number] = [...ease.settle]
+const moveEase: [number, number, number, number] = [...ease.move]
 
 /**
- * Clay pop-in for CLIENT-STATE-triggered surfaces: scale 0.96 → 1 + fade on the
- * clay spring (`clayPopVariants` — transform/opacity only, stagger law N/A since
- * it is a single beat).
+ * Clay pop-in for CLIENT-STATE-triggered surfaces: scale 0.97 → 1 + fade on the
+ * settle curve (`duration.base` / `ease.settle` from `@/motion` — transform and
+ * opacity only; one beat, so the stagger law does not apply).
  *
  * Gating: JS animations bypass the CSS `prefers-reduced-motion` / e-ink
  * kill-switches, so the pop only runs when `motionOK()` is true — otherwise the
@@ -125,8 +140,17 @@ function ClayPop({ children, className }: { children: ReactNode; className?: str
     controls.set('hidden')
     controls.start('visible')
   }, [controls])
+  // The Settle, on the registry numbers: scale.enterFrom -> 1 at duration.base.
+  const variants = {
+    hidden: { opacity: 0, scale: scale.enterFrom },
+    visible: {
+      opacity: 1,
+      scale: 1,
+      transition: { duration: duration.base / 1000, ease: settleEase },
+    },
+  }
   return (
-    <motion.div initial={false} animate={controls} variants={clayPopVariants} className={className}>
+    <motion.div initial={false} animate={controls} variants={variants} className={className}>
       {children}
     </motion.div>
   )
@@ -312,6 +336,8 @@ function ReviewPageInner() {
   // reduced-motion / e-ink users get instant card swaps instead of the
   // slide transition (motion law gating).
   const motionAllowed = useMemo(() => motionOK(), [])
+  // The Turn mirrors in Arabic: the card that leaves left in English leaves right in RTL.
+  const turn = useMemo(() => turnOffsets(isRtlDocument()), [])
 
   const { data: decksData } = useQuery<{ decks: DeckInfo[] }>({
     queryKey: queryKeys.decks,
@@ -1530,6 +1556,18 @@ function ReviewPageInner() {
     return <CorrectionsScreen corrections={corrections} onDone={() => setCorrectionsSeen(true)} />
   }
 
+  // A session that failed to load is not an empty deck: saying "no cards due" here
+  // tells someone with hundreds of cards they are done for the day.
+  if (session.isError) {
+    return (
+      <LoadFailure
+        error={session.error}
+        what="this review session"
+        onRetry={() => void session.refetch()}
+      />
+    )
+  }
+
   if (!current) {
     return (
       <div className="space-y-3">
@@ -1619,10 +1657,10 @@ function ReviewPageInner() {
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={current.id}
-          initial={motionAllowed ? { opacity: 0, x: 16 } : false}
+          initial={motionAllowed ? { opacity: 0, x: turn.enter } : false}
           animate={motionAllowed ? { opacity: 1, x: 0 } : undefined}
-          exit={motionAllowed ? { opacity: 0, x: -16 } : undefined}
-          transition={{ duration: 0.16, ease: 'easeOut' }}
+          exit={motionAllowed ? { opacity: 0, x: turn.exit } : undefined}
+          transition={{ duration: duration.micro / 1000, ease: moveEase }}
         >
           <div className="panel min-h-[280px] space-y-4">
             <div className="flex gap-2 text-xs uppercase tracking-widest text-tertiary">
@@ -2171,13 +2209,16 @@ function CardFront(props: {
           )}
         </div>
         {revealed && (
-          // Signature moment — the answer lands: pop-in on the clay spring
-          // (ClayPop; mounts only after the user reveals, so it never renders
-          // on the server; gated by `motionOK`). Replaces the old CSS
-          // `animate-fade-in-up` so the entrance has exactly one owner.
-          <ClayPop className="border-t border-neutral-200 pt-4 text-lg text-ac-text dark:border-(--hub-border)">
+          // Signature moment 1 - the answer is uncovered along one axis
+          // (`review.card-reveal`: masked-reveal, duration.base / ease.enter;
+          // mounts only after the user reveals, so it never renders on the
+          // server; instant under reduced motion).
+          <MotionSurface
+            id="review.card-reveal"
+            className="border-t border-neutral-200 pt-4 text-lg text-ac-text dark:border-(--hub-border)"
+          >
             <div dir="auto">{content.basic.back}</div>
-          </ClayPop>
+          </MotionSurface>
         )}
       </div>
     )

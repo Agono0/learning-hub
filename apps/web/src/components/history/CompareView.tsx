@@ -45,11 +45,14 @@ function Section({
                     span.op === 'same' ? (
                       <span key={index}>{span.text}</span>
                     ) : span.op === 'add' ? (
-                      <ins key={index} className="bg-green-100 no-underline dark:bg-green-900">
+                      <ins
+                        key={index}
+                        className="bg-status-success-strong/15 text-status-success-text no-underline"
+                      >
                         {span.text}
                       </ins>
                     ) : (
-                      <del key={index} className="bg-red-100 dark:bg-red-900">
+                      <del key={index} className="bg-danger-soft text-danger-text">
                         {span.text}
                       </del>
                     ),

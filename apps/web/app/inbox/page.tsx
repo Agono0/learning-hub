@@ -15,6 +15,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import {
   Button,
   Callout,
+  LoadFailure,
   PageHeader,
   SelectField,
   Skeleton,
@@ -363,6 +364,9 @@ export default function InboxPage() {
       )}
       {items.isLoading ? (
         <Skeleton className="h-32" />
+      ) : items.isError ? (
+        // An inbox that failed to load is not an empty inbox.
+        <LoadFailure error={items.error} what="your inbox" onRetry={() => void items.refetch()} />
       ) : items.data && items.data.items.length > 0 ? (
         <ul className="space-y-3">
           {items.data.items.map((item) => (
