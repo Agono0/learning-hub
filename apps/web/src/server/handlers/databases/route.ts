@@ -3,6 +3,7 @@ import { createStoredDatabase, listStoredDatabases } from '@learning-hub/db'
 import { DatabaseError } from '@learning-hub/core/databases/index'
 import { PageError } from '@learning-hub/core/pages/index'
 import { ApiError, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 export const entityId = z.string().regex(/^[0-9A-HJKMNP-TV-Z]{26}$/)
 export const name = z.string().trim().min(1).max(4096)
 export const propertyConfig = z
@@ -95,8 +96,10 @@ export const cell = z.union([
 ])
 export type DatabaseContext = { params: Promise<{ id: string }> }
 export function databaseScope(req: Request): string {
+  const principal = requirePrincipal(req)
   const parsed = entityId.safeParse(new URL(req.url).searchParams.get('workspaceId'))
   if (!parsed.success) throw new ApiError(400, 'A valid workspaceId is required')
+  requireWorkspaceMember(principal, parsed.data)
   return parsed.data
 }
 export async function databaseAction<T>(fn: () => T | Promise<T>): Promise<T> {
@@ -117,16 +120,15 @@ export async function databaseAction<T>(fn: () => T | Promise<T>): Promise<T> {
     throw error
   }
 }
-export const GET = withRoute(async (req: Request) =>
-  databaseAction(() => Response.json({ databases: listStoredDatabases(databaseScope(req)) })),
-)
+export const GET = withRoute(async (req: Request) => {
+  const workspaceId = databaseScope(req)
+  return databaseAction(() => Response.json({ databases: listStoredDatabases(workspaceId) }))
+})
 export const POST = withRoute(async (req: Request) => {
+  const workspaceId = databaseScope(req)
   const input = await readJson(req, z.object({ title: name }).strict())
   return databaseAction(() =>
-    Response.json(
-      { database: createStoredDatabase({ ...input, workspaceId: databaseScope(req) }) },
-      { status: 201 },
-    ),
+    Response.json({ database: createStoredDatabase({ ...input, workspaceId }) }, { status: 201 }),
   )
 })
 
