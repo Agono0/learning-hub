@@ -154,16 +154,57 @@ export function resurfaceSeen(h: HighlightRow, today: Date): TriageUpdate {
 // ─── Highlight extraction (heuristic, no AI needed) ─────────────────────────
 
 /**
+ * Arabic letters, which carry no case. The original split needed a capital
+ * letter after the full stop, so an Arabic paragraph never split and arrived as
+ * one item that the length window then dropped: the helper silently suggested
+ * nothing for Arabic (spec 18.68 HLX-003 rule 3).
+ */
+const ARABIC_LETTER =
+  /[\u0621-\u064A\u0660-\u0669\u066E\u066F\u0671-\u06D3\u06FA-\u06FF\u0750-\u077F\u08A0-\u08FF]/
+const SENTENCE_END = new Set(['.', '!', '?', '\u061F', '\u06D4'])
+const ARABIC_COMMA = '\u060C'
+/** An Arabic comma only ends a sentence once the sentence is long enough to be worth ending. */
+const ARABIC_COMMA_MIN = 120
+
+/**
+ * Sentences of a text. A terminator ends a sentence when what follows looks like
+ * the start of a new one: a capital, a digit, a quote, an open bracket or an
+ * Arabic letter. Arabic has no capitals, so the letter test is what makes the
+ * split work there.
+ */
+export function splitSentences(text: string): string[] {
+  const flat = text.replace(/\s+/g, ' ').trim()
+  const out: string[] = []
+  let from = 0
+  for (let i = 0; i < flat.length; i += 1) {
+    const ch = flat[i]!
+    const ends = SENTENCE_END.has(ch)
+    const longEnoughComma = ch === ARABIC_COMMA && i - from >= ARABIC_COMMA_MIN
+    if (!ends && !longEnoughComma) continue
+    const next = flat[i + 1]
+    if (next !== undefined && next !== ' ') continue
+    const after = flat.slice(i + 2)
+    const head = after[0]
+    const startsNew =
+      longEnoughComma ||
+      (head !== undefined && (/[A-Z0-9"\u201c(]/.test(head) || ARABIC_LETTER.test(head)))
+    if (!startsNew) continue
+    const sentence = flat.slice(from, i + 1).trim()
+    if (sentence !== '') out.push(sentence)
+    from = i + 2
+  }
+  const tail = flat.slice(from).trim()
+  if (tail !== '') out.push(tail)
+  return out
+}
+
+/**
  * Pull the most highlight-worthy sentences from a text — cue-phrase scoring
  * (definitions, numbers, causal words) with a length window. Deterministic
  * alternative to AI extraction; used by POST /api/reading/highlights.
  */
 export function extractHighlightCandidates(text: string, max = 10): string[] {
-  const sentences = text
-    .replace(/\s+/g, ' ')
-    .split(/(?<=[.!?])\s+(?=[A-Z0-9"“(])/)
-    .map((s) => s.trim())
-    .filter((s) => s.length >= 30 && s.length <= 400)
+  const sentences = splitSentences(text).filter((s) => s.length >= 30 && s.length <= 400)
   const CUES = [
     'is defined as',
     'means that',
