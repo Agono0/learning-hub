@@ -1737,6 +1737,24 @@ export const userSettings = table('user_settings', {
   /** Optional personalized 21-parameter FSRS-6 weight vector; null uses FSRS-6 defaults. */
   fsrsWeights: text('fsrs_weights', { mode: 'json' }).$type<number[]>(),
   sessionMinutes: integer('session_minutes').notNull().default(25),
+  /**
+   * Study capacity per weekday (migration 353, PLN-126): seven entries, Sunday first, each a
+   * wall-clock `{startMinute, endMinute}` or null for a day with no capacity.
+   */
+  studyHours: text('study_hours', { mode: 'json' })
+    .$type<({ startMinute: number; endMinute: number } | null)[]>()
+    .notNull()
+    .default([
+      { startMinute: 540, endMinute: 1260 },
+      { startMinute: 540, endMinute: 1260 },
+      { startMinute: 540, endMinute: 1260 },
+      { startMinute: 540, endMinute: 1260 },
+      { startMinute: 540, endMinute: 1260 },
+      { startMinute: 540, endMinute: 1260 },
+      { startMinute: 540, endMinute: 1260 },
+    ]),
+  /** Exam-prep reviews per day: a separate budget from study hours (PLN-126 rule 3). */
+  reviewCeiling: integer('review_ceiling').notNull().default(30),
   theme: text('theme').notNull().default('dark'),
   /** Tactile feedback (grading, session boundaries). Sensory features must be opt-out — calm by default. */
   hapticsEnabled: integer('haptics_enabled', { mode: 'boolean' }).notNull().default(true),
@@ -9414,6 +9432,32 @@ export const collabOps = table(
   ],
 )
 export type CollabOpRow = typeof collabOps.$inferSelect
+
+/**
+ * Exam plan versions (migration 354, spec 19/03 PLN-125): every regenerated plan, with the inputs it
+ * was made from and the plan itself, so the previous version stays readable for comparison. The
+ * newest three are kept per exam; older ones are pruned with a note. A version whose exam row is
+ * gone is orphaned and is never offered for regeneration.
+ */
+export const prepPlanVersions = table(
+  'prep_plan_versions',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    examId: integer('exam_id').notNull(),
+    /** When this version was computed. */
+    createdAt: text('created_at').notNull(),
+    /** What produced it: 'exam-prep' for the review planner. */
+    mode: text('mode').notNull(),
+    /** Hash of the inputs, so two regenerations from the same state are recognisable. */
+    inputsHash: text('inputs_hash').notNull(),
+    /** The inputs themselves, as JSON: seen cards, mean recall, days left, per-day limit. */
+    inputsJson: text('inputs_json').notNull(),
+    /** The plan, as JSON. */
+    planJson: text('plan_json').notNull(),
+  },
+  (t) => [index('prep_plan_versions_exam_idx').on(t.examId, t.createdAt)],
+)
+export type PrepPlanVersionRow = typeof prepPlanVersions.$inferSelect
 
 /** A workspace's page status values (spec 04.35 PGS-460, migration 204). Keys are fixed; label and color are the workspace's. */
 export const workspaceStatuses = table(

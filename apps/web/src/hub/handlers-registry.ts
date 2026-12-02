@@ -1631,6 +1631,16 @@ import * as l11bBulkReplace from '../server/handlers/cards/bulk-replace/route'
 import * as l11bBulkReplaceUndo from '../server/handlers/cards/bulk-replace/undo/route'
 add('cards/bulk-replace', l11bBulkReplace)
 add('cards/bulk-replace/undo', l11bBulkReplaceUndo)
+
+// A14 follow-up: study capacity settings and the plan drift/regenerate routes
+// (spec 19.03 PLN-125/PLN-126).
+import * as settingsCapacityRoute from '../server/handlers/settings/capacity/route'
+import * as examPrepPlanDriftRoute from '../server/handlers/exam-prep/plan/drift/route'
+import * as examPrepPlanRegenerateRoute from '../server/handlers/exam-prep/plan/regenerate/route'
+add('settings/capacity', settingsCapacityRoute)
+add('exam-prep/plan/drift', examPrepPlanDriftRoute)
+add('exam-prep/plan/regenerate', examPrepPlanRegenerateRoute)
+
 // Lane L4c: shared search result links (spec 09 COL-125).
 import * as l4cSearchResultLink from '../server/handlers/search/result-link/route'
 add('search/result-link', l4cSearchResultLink)
