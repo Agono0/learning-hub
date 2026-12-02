@@ -29,7 +29,7 @@ A device can die between two writes. These entries say how the local store stays
   - [ ] No plaintext in the journal.
 - **Test plan:** a three point interruption test, a journal field test, a flush order test.
 - **Sources:** our design.
-- **Baseline:** `[~]` the store has a journal at the SQLite level and no application journal table: `journal_mode = WAL` at `packages/db/src/index.ts:288` with `wal_autocheckpoint` at `:292`, and `packages/core/src/vault/` has no `journal.ts`. The table count in the line this replaces was stale: `packages/db/src/schema.ts` declares 409 tables, not 136.
+- **Baseline:** `[~]` the store has a journal at the SQLite level and no application journal table: `journal_mode = WAL` at `packages/db/src/index.ts:288` with `wal_autocheckpoint` at `:292`, and `packages/core/src/vault/` has no `journal.ts`. The table count in the line this replaces was stale: `packages/db/src/schema.ts` declared 409 tables at this head's base (`4bf34c71b8`), not 136, and main declares 412 now that `authoringLog`, `tutorBlocks` and `tutorStops` have landed.
 - **Arabic and RTL:** Not applicable to the journal; any recovery message is Arabic.
 
 ### ENC-561 A half written item
