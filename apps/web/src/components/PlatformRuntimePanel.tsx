@@ -57,7 +57,7 @@ const AUTH_STYLES: Record<ManifestEntry['auth'], string> = {
 const AUTH_LABEL: Record<ManifestEntry['auth'], string> = {
   public: 'public',
   token: 'needs token',
-  open: 'open (no token set)',
+  open: 'open',
 }
 
 interface PlatformRuntimeEnvelope {
@@ -208,13 +208,28 @@ export function PlatformRuntimePanel() {
           ) : null}
         </div>
 
+        {manifest.kind === 'ok' ? (
+          <p className="mt-2 text-xs text-tertiary">
+            <span className="font-medium">public</span> is the liveness probe, served without a
+            token; <span className="font-medium">open</span> means no token is configured, so every
+            route is served; with a token set, every route except the probe reads{' '}
+            <span className="font-medium">needs token</span>.
+          </p>
+        ) : null}
+
         {manifest.kind === 'error' ? (
-          <div className="mt-3 space-y-1 text-sm">
-            <p className="font-mono text-xs">{manifest.message}</p>
-            {manifest.detail ? (
-              <p className="font-mono text-xs text-tertiary">{manifest.detail}</p>
-            ) : null}
-          </div>
+          unreachable ? (
+            <p className="mt-3 text-sm text-tertiary">
+              Not available while the server is not answering. The error is shown above.
+            </p>
+          ) : (
+            <div className="mt-3 space-y-1 text-sm">
+              <p className="font-mono text-xs">{manifest.message}</p>
+              {manifest.detail ? (
+                <p className="font-mono text-xs text-tertiary">{manifest.detail}</p>
+              ) : null}
+            </div>
+          )
         ) : entries.length === 0 ? (
           <p className="mt-3 text-sm text-tertiary">
             The server reports no routes. That is unusual: a server with an empty table answers 404
