@@ -9,7 +9,11 @@
 import { and, gt, lt, lte } from 'drizzle-orm'
 import { cards, db } from '@learning-hub/db'
 import { dueQueueSelector } from '@learning-hub/core/fsrs'
-import { planAheadSession, type AheadCandidate, type AheadResult } from '@learning-hub/core/review/ahead'
+import {
+  planAheadSession,
+  type AheadCandidate,
+  type AheadResult,
+} from '@learning-hub/core/review/ahead'
 
 export interface AheadCardView extends AheadCandidate {
   deckId: number
@@ -55,7 +59,12 @@ export function readAhead(now: Date, windowDays: number): AheadView {
       content: cards.content,
     })
     .from(cards)
-    .where(and(gt(cards.due, nowIso), lt(cards.due, new Date(now.getTime() + 8 * 86_400_000).toISOString())))
+    .where(
+      and(
+        gt(cards.due, nowIso),
+        lt(cards.due, new Date(now.getTime() + 8 * 86_400_000).toISOString()),
+      ),
+    )
     .all()
 
   const rows: AheadCardView[] = windowRows.map((r) => ({

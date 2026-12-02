@@ -46,7 +46,8 @@ export const ar: Record<string, string> = {
   'l6x.ahead.price':
     'تُقيَّم كل بطاقة الآن، فيُحسب فاصلها القادم من اليوم، ويكون الدليل خلفها أقصر بيوم عن كل يوم تُسحب فيه.',
   'l6x.ahead.days': 'الأيام المسحوبة',
-  'l6x.ahead.dayCount': '{count, plural, one {بطاقة واحدة} two {بطاقتان} few {# بطاقات} other {# بطاقة}}',
+  'l6x.ahead.dayCount':
+    '{count, plural, one {بطاقة واحدة} two {بطاقتان} few {# بطاقات} other {# بطاقة}}',
   'l6x.ahead.total':
     '{count, plural, one {بطاقة واحدة} two {بطاقتان} few {# بطاقات} other {# بطاقة}} خلال {windowDays, plural, one {يوم واحد} two {يومين} few {# أيام} other {# يومًا}}',
   'l6x.ahead.none':
@@ -57,8 +58,7 @@ export const ar: Record<string, string> = {
   'l6x.ahead.refused.bad_window': 'يجب أن يكون عدد الأيام عددًا صحيحًا داخل الحدود المسموح بها.',
   'l6x.ahead.refused.nothing_ahead': 'لا شيء في تلك الأيام.',
   'l6x.ahead.start': 'ابدأ جلسة المراجعة المبكرة',
-  'l6x.ahead.tooMany':
-    'هذه الأيام تحمل {count} بطاقة، أكثر من جلسة واحدة. ضيّق عدد الأيام للبدء.',
+  'l6x.ahead.tooMany': 'هذه الأيام تحمل {count} بطاقة، أكثر من جلسة واحدة. ضيّق عدد الأيام للبدء.',
   'l6x.ahead.startNote':
     'الجلسة نفسها هي شاشة المراجعة المعتادة؛ هذه الصفحة تختار البطاقات وتذكر الثمن أولًا.',
 }

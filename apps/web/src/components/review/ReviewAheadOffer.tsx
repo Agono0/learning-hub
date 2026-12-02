@@ -69,7 +69,8 @@ function dayLabel(day: string): string {
 }
 
 export function AheadPanel({ state, dir, t, onWindowChange, startHref }: AheadPanelProps) {
-  const windowDays = state.kind === 'plan' || state.kind === 'refused' ? state.windowDays : AHEAD_DEFAULT_WINDOW_DAYS
+  const windowDays =
+    state.kind === 'plan' || state.kind === 'refused' ? state.windowDays : AHEAD_DEFAULT_WINDOW_DAYS
 
   return (
     <div dir={dir} className="mx-auto w-full max-w-3xl space-y-4 p-4 sm:p-6">
@@ -80,7 +81,9 @@ export function AheadPanel({ state, dir, t, onWindowChange, startHref }: AheadPa
         <p className="mt-1.5 max-w-prose text-sm text-secondary">{t('l6x.ahead.subtitle')}</p>
       </header>
 
-      {state.kind === 'loading' && <p className="text-sm text-secondary">{t('l6x.ahead.loading')}</p>}
+      {state.kind === 'loading' && (
+        <p className="text-sm text-secondary">{t('l6x.ahead.loading')}</p>
+      )}
 
       {state.kind === 'error' && (
         <Callout tone="danger" title={t('l6x.ahead.error')}>
@@ -100,7 +103,9 @@ export function AheadPanel({ state, dir, t, onWindowChange, startHref }: AheadPa
           label={t('l6x.ahead.window')}
           hint={t('l6x.ahead.windowHint')}
           value={String(windowDays)}
-          onChange={(e: React.ChangeEvent<HTMLSelectElement>) => onWindowChange?.(Number(e.target.value))}
+          onChange={(e: React.ChangeEvent<HTMLSelectElement>) =>
+            onWindowChange?.(Number(e.target.value))
+          }
         >
           {WINDOW_OPTIONS.map((n) => (
             <option key={n} value={n}>
@@ -119,7 +124,12 @@ export function AheadPanel({ state, dir, t, onWindowChange, startHref }: AheadPa
       {state.kind === 'plan' && (
         <>
           <Callout tone="cyan" title={t('l6x.ahead.price')}>
-            <p>{t('l6x.ahead.total', { count: state.price.count, windowDays: state.price.windowDays })}</p>
+            <p>
+              {t('l6x.ahead.total', {
+                count: state.price.count,
+                windowDays: state.price.windowDays,
+              })}
+            </p>
           </Callout>
 
           <section aria-labelledby="ahead-days" className="space-y-2">

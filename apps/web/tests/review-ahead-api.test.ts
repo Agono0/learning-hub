@@ -25,7 +25,10 @@ async function body(res: Response): Promise<Record<string, unknown>> {
   return (await res.json()) as Record<string, unknown>
 }
 
-function seedCard(offsetDays: number, extra: { learningStep?: number; suspended?: boolean; buryUntil?: string | null } = {}): number {
+function seedCard(
+  offsetDays: number,
+  extra: { learningStep?: number; suspended?: boolean; buryUntil?: string | null } = {},
+): number {
   const due = new Date(Date.now() + offsetDays * DAY).toISOString()
   return getDb()
     .insert(cards)
@@ -56,7 +59,11 @@ beforeAll(async () => {
   ahead = await import('@/server/handlers/review/ahead/route')
   deckId = getDb()
     .insert(decks)
-    .values({ name: 'ahead', createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() } as never)
+    .values({
+      name: 'ahead',
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    } as never)
     .returning()
     .all()[0]!.id
 })
