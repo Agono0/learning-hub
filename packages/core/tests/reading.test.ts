@@ -5,6 +5,8 @@ import {
   triageUpdate,
   resurfaceSeen,
   extractHighlightCandidates,
+  splitSentencesForHighlights,
+  snoozeUntil,
   sourceToClozePrompt,
   type HighlightRow,
   type ReadingSource,
@@ -175,5 +177,196 @@ describe('Reading Pipeline Domain Logic', () => {
       expect(system).toContain('VERBATIM')
       expect(prompt).toContain('Dopamine reinforces behavioral loops.')
     })
+  })
+})
+
+describe('HRS-001 daily chunk: invalid inputs and sentence aligned ends', () => {
+  const words = (n: number, word = 'word') => Array.from({ length: n }, () => word).join(' ')
+
+  it('chunks_2000_words_800_800_400', () => {
+    const content = words(2000)
+    const first = nextFragment({ content }, 800)
+    expect(first.words).toBe(800)
+    expect(first.nextPosition).toBeCloseTo(40, 10)
+    const second = nextFragment({ content, position: first.nextPosition }, 800)
+    expect(second.words).toBe(800)
+    expect(second.nextPosition).toBeCloseTo(80, 10)
+    const third = nextFragment({ content, position: second.nextPosition }, 800)
+    expect(third.words).toBe(400)
+    expect(third.nextPosition).toBe(100)
+    expect(third.done).toBe(true)
+  })
+
+  it('fourth_call_empty_done', () => {
+    const content = words(2000)
+    const done = nextFragment({ content, position: 100 }, 800)
+    expect(done.text).toBe('')
+    expect(done.words).toBe(0)
+    expect(done.done).toBe(true)
+  })
+
+  it('day_size_nan_uses_800', () => {
+    // Replaces `day_size_nan_gives_nan_today`: a NaN setting used to produce a
+    // chunk of NaN words and store NaN back as the position.
+    const frag = nextFragment({ content: words(2000) }, Number.NaN)
+    expect(frag.words).toBe(800)
+    expect(Number.isNaN(frag.nextPosition)).toBe(false)
+  })
+
+  it('position_nan_reads_from_start', () => {
+    const frag = nextFragment({ content: words(100), position: Number.NaN }, 10)
+    expect(frag.fromWord).toBe(0)
+    expect(frag.position).toBe(0)
+  })
+
+  it('position_150_clamped_to_100', () => {
+    const frag = nextFragment({ content: words(100), position: 150 }, 10)
+    expect(frag.fromWord).toBe(100)
+    expect(frag.words).toBe(0)
+    expect(frag.done).toBe(true)
+  })
+
+  it('fractional_day_size_floors', () => {
+    expect(nextFragment({ content: words(100) }, 7.9).words).toBe(7)
+  })
+
+  it('chunk_ends_on_sentence_within_100_words', () => {
+    // Ten word sentences, a 45 word day: the nearest sentence end is at 40.
+    const content = Array.from({ length: 20 }, () => `${words(9)} end.`).join(' ')
+    const frag = nextFragment({ content }, 45)
+    expect(frag.words).toBe(40)
+    expect(frag.text.trim().endsWith('end.')).toBe(true)
+  })
+
+  it('chunk_keeps_paragraph_breaks', () => {
+    const content = `${words(50)}\n\n${words(50)}\n\n${words(50)}`
+    const frag = nextFragment({ content }, 100)
+    expect(frag.text).toContain('\n\n')
+  })
+
+  it('arabic_words_split_on_spaces', () => {
+    const content = Array.from({ length: 40 }, () => 'كلمة').join(' ')
+    const frag = nextFragment({ content }, 10)
+    expect(frag.words).toBe(10)
+    expect(frag.text.startsWith('كلمة')).toBe(true)
+  })
+
+  it('records the exact word offset so a resume point is not rounded', () => {
+    const frag = nextFragment({ content: words(300) }, 17)
+    expect(frag.positionWord).toBe(17)
+  })
+})
+
+describe('HRS-002 queue: the once a day rules and bad dates', () => {
+  const today = new Date('2026-11-30T12:00:00Z')
+  const row = (over: Partial<HighlightRow>): HighlightRow => ({
+    id: 1,
+    sourceId: 1,
+    text: 'a highlight',
+    strength: 0.5,
+    triaged: 0,
+    ...over,
+  })
+
+  it('bad_date_treated_as_never_reviewed', () => {
+    // Replaces `bad_date_nan_today`: one unparseable date used to make the
+    // weight NaN and scramble the whole sort.
+    const queue = resurfaceHighlights([row({ id: 1, lastReviewedAt: 'not a date' })], today)
+    expect(Number.isNaN(queue[0]!.weight)).toBe(false)
+    expect(queue[0]!.weight).toBeCloseTo(0.75, 10)
+  })
+
+  it('shown_today_not_eligible_again', () => {
+    const queue = resurfaceHighlights([row({ id: 1, lastShownOn: '2026-11-30' })], today)
+    expect(queue).toHaveLength(0)
+  })
+
+  it('shown_yesterday_is_eligible_again', () => {
+    const queue = resurfaceHighlights([row({ id: 1, lastShownOn: '2026-11-29' })], today)
+    expect(queue).toHaveLength(1)
+  })
+
+  it('snooze_removes_until_date', () => {
+    expect(resurfaceHighlights([row({ id: 1, snoozedUntil: '2026-12-30' })], today)).toHaveLength(0)
+    expect(resurfaceHighlights([row({ id: 1, snoozedUntil: '2026-11-29' })], today)).toHaveLength(1)
+  })
+
+  it('snoozeUntil gives the day it comes back', () => {
+    expect(snoozeUntil(today, 7)).toBe('2026-12-07')
+    expect(snoozeUntil(today, 90)).toBe('2027-02-28')
+  })
+
+  it('seen_bump_once_per_day', () => {
+    const highlight = row({ id: 1, strength: 0.5 })
+    expect(resurfaceSeen(highlight, today, '2026-11-30').strength).toBeCloseTo(0.5, 10)
+    expect(resurfaceSeen(highlight, today, '2026-11-29').strength).toBeCloseTo(0.55, 10)
+    expect(resurfaceSeen(highlight, today).strength).toBeCloseTo(0.55, 10)
+  })
+
+  it('future_review_time_clamped_to_zero_days', () => {
+    const queue = resurfaceHighlights(
+      [row({ id: 1, strength: 0.5, lastReviewedAt: '2026-12-10T00:00:00Z' })],
+      today,
+    )
+    expect(queue[0]!.weight).toBeCloseTo(0.5, 10)
+  })
+
+  it('tie_lower_id_first', () => {
+    const queue = resurfaceHighlights(
+      [
+        row({ id: 5, lastReviewedAt: today.toISOString(), strength: 1, triaged: 1 }),
+        row({ id: 2, lastReviewedAt: today.toISOString(), strength: 1, triaged: 1 }),
+      ],
+      today,
+    )
+    expect(queue.map((h) => h.id)).toEqual([2, 5])
+  })
+})
+
+describe('HRS-003 extractor: Arabic, lowercase and counts', () => {
+  const arabic =
+    'التكرار المتباعد طريقة فعالة للتعلم. لأن الدماغ ينسى بسرعة تحتاج إلى مراجعة. لذلك نعود إلى المادة بعد فترات متزايدة.'
+  const lowercase =
+    'the spacing effect matters. because retrieval is hard it works better. therefore review early.'
+
+  it('arabic_paragraph_split_into_three', () => {
+    // Replaces `arabic_paragraph_one_candidate_today`: Arabic was never split
+    // because the rule wanted a Latin capital after the stop.
+    expect(splitSentencesForHighlights(arabic)).toHaveLength(3)
+  })
+
+  it('arabic_question_mark_ends_sentence', () => {
+    const text = 'هل التكرار المتباعد مفيد؟ نعم لأنه يقوي الاستدعاء.'
+    expect(splitSentencesForHighlights(text)).toHaveLength(2)
+  })
+
+  it('lowercase_text_split', () => {
+    expect(splitSentencesForHighlights(lowercase)).toHaveLength(3)
+  })
+
+  it('max_negative_returns_none', () => {
+    const text = 'Research shows a 30 percent gain. Because practice is hard.'
+    expect(extractHighlightCandidates(text, -1)).toEqual([])
+    expect(extractHighlightCandidates(text, 0)).toEqual([])
+  })
+
+  it('duplicate_extraction_creates_no_rows', () => {
+    const text =
+      'Research shows a 30 percent gain from spacing. Because practice is hard it feels slower.'
+    const first = extractHighlightCandidates(text, 10)
+    expect(first.length).toBeGreaterThan(0)
+    expect(extractHighlightCandidates(text, 10, first)).toEqual([])
+  })
+
+  it('abbreviation_dr_does_not_split', () => {
+    expect(splitSentencesForHighlights('We asked Dr. Smith about spacing today.')).toHaveLength(1)
+  })
+
+  it('english_sample_still_returns_its_cue_sentences', () => {
+    const text =
+      'The weather was mild and the room was quiet all morning. Research shows that spacing improves retention by 30 percent over rereading. The key idea is that difficulty is desirable because it forces retrieval. Therefore we conclude the principle always holds for most learners. Some readers prefer a printed page to a screen.'
+    const found = extractHighlightCandidates(text, 8)
+    expect(found).toHaveLength(3)
+    expect(found[0]).toContain('Research shows')
   })
 })
