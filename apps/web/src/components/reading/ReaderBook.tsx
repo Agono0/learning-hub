@@ -184,7 +184,7 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
   const turnButton = (action: TurnAction) => {
     const disabled = action === 'next' ? ordinal >= book.chapters.length - 1 : ordinal <= 0
     const label = action === 'next' ? t('l6.reader.next') : t('l6.reader.previous')
-    const Icon = action === 'next' ? ArrowRight : ArrowLeft
+    const Icon = (action === 'next' ? nextEdge : prevEdge) === 'left' ? ArrowLeft : ArrowRight
     return (
       <button
         type="button"
@@ -285,14 +285,16 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
           )}
         </article>
 
-        {/* The forward control sits on the edge the book turns toward: the left in an RTL book. */}
+        {/* The forward control sits on the edge the book turns toward: the left in an RTL book, the right in an LTR one.
+            The container carries the book's direction, so its first child lands on the START edge; source order is
+            previous then next, which puts the forward control at the end edge in both directions. */}
         <div
           className="mt-6 flex items-center justify-between border-t border-black/5 pt-3 dark:border-white/10"
           data-prev-edge={prevEdge}
           data-next-edge={nextEdge}
         >
-          {nextEdge === 'left' ? turnButton('next') : turnButton('prev')}
-          {nextEdge === 'left' ? turnButton('prev') : turnButton('next')}
+          {turnButton('prev')}
+          {turnButton('next')}
         </div>
       </div>
 
