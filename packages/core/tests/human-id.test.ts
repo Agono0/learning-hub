@@ -6,10 +6,12 @@ import {
   HUMAN_ID_PAD,
   HUMAN_ID_PREFIX_MAX,
   HUMAN_ID_TIMESTAMP_DIGITS,
+  allocateHumanIds,
   formatHumanId,
   humanIdFromLink,
   isValidHumanId,
   isValidPrefix,
+  nextHumanIdValue,
   parseHumanId,
 } from '../src/pages/human-id'
 
@@ -88,5 +90,31 @@ describe('humanIdFromLink', () => {
     expect(humanIdFromLink('[[Some page]]')).toBeNull()
     expect(humanIdFromLink('ZK-0042')).toBeNull()
     expect(humanIdFromLink('[[ZK-0042]] and more')).toBeNull()
+  })
+})
+
+describe('nextHumanIdValue and allocateHumanIds', () => {
+  it('takes the counter forward and clears ids already in use', () => {
+    expect(nextHumanIdValue(0)).toBe(1)
+    expect(nextHumanIdValue(41)).toBe(42)
+    expect(nextHumanIdValue(0, ['ZK-0042', 'ZK-0007'])).toBe(43)
+    expect(nextHumanIdValue(90, ['ZK-0042'])).toBe(91)
+  })
+
+  it('never reuses a number after a purge, because the counter keeps it', () => {
+    expect(nextHumanIdValue(7, ['ZK-0006'])).toBe(8)
+  })
+
+  it('allocates a run of ids and reports the counter to store', () => {
+    const out = allocateHumanIds({ kind: 'prefix', prefix: 'ZK' }, 41, 3)
+    expect(out).toEqual({ ids: ['ZK-0042', 'ZK-0043', 'ZK-0044'], nextCounter: 44 })
+    expect(allocateHumanIds({ kind: 'timestamp' }, 0, 2).ids).toEqual([
+      '000000000001',
+      '000000000002',
+    ])
+  })
+
+  it('refuses a fractional count', () => {
+    expect(() => allocateHumanIds({ kind: 'timestamp' }, 0, 1.5)).toThrow(RangeError)
   })
 })

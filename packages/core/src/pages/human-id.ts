@@ -80,3 +80,35 @@ function canonicalHumanId(parsed: ParsedHumanId): string {
   if (parsed.kind === 'timestamp') return formatHumanId({ kind: 'timestamp' }, parsed.value)
   return formatHumanId({ kind: 'prefix', prefix: parsed.prefix ?? '' }, parsed.value)
 }
+
+/**
+ * The next number to hand out. It clears both the workspace counter and every
+ * number already in use, so an id is never reused after a page is purged
+ * (KNW-480 rule 6): a purged page leaves its number in the counter, and the
+ * counter only moves forward.
+ */
+export function nextHumanIdValue(counter: number, idsInUse: Iterable<string> = []): number {
+  let highest = Number.isFinite(counter) ? Math.floor(counter) : 0
+  for (const id of idsInUse) {
+    const parsed = parseHumanId(id)
+    if (parsed && parsed.value > highest) highest = parsed.value
+  }
+  return highest + 1
+}
+
+/** `count` ids in a row, in the workspace's format, starting after `counter`. */
+export function allocateHumanIds(
+  format: HumanIdFormat,
+  counter: number,
+  count: number,
+  idsInUse: Iterable<string> = [],
+): { ids: string[]; nextCounter: number } {
+  if (!Number.isInteger(count) || count < 0) throw new RangeError('count must be a whole number')
+  const ids: string[] = []
+  let value = nextHumanIdValue(counter, idsInUse)
+  for (let i = 0; i < count; i++) {
+    ids.push(formatHumanId(format, value))
+    value++
+  }
+  return { ids, nextCounter: value - 1 }
+}
