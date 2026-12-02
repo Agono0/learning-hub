@@ -67,6 +67,16 @@ export const DEFAULT_FILTERS: BrowseFilters = {
   sort: 'newest',
 }
 
+/**
+ * Copy for the remove dialog. A withdrawn listing cannot be installed again, so
+ * the generic body ("you can install it again later") is false there and the
+ * dialog says what removal actually costs. The remove action itself stays
+ * available: an installed copy of a withdrawn pack still has to be removable.
+ */
+export function removalBodyKey(withdrawn: boolean): string {
+  return withdrawn ? 'marketplace.remove.withdrawnBody' : 'marketplace.remove.body'
+}
+
 export function browseUrl(f: BrowseFilters, cursor?: string): string {
   const p = new URLSearchParams()
   if (f.q.trim()) p.set('q', f.q.trim())

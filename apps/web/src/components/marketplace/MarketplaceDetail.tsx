@@ -9,6 +9,7 @@ import React, { useCallback, useEffect, useState } from 'react'
 import { ArrowLeft, Download, History, ShieldAlert, ShieldCheck, Trash2 } from 'lucide-react'
 import { Badge, Button, Callout, Modal, Panel, SelectField, Skeleton, useToast } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
+import { removalBodyKey } from '@/lib/marketplace-client'
 import type { DetailResponse } from '@/lib/marketplace-client'
 
 type T = (key: string, params?: Record<string, string | number>) => string
@@ -421,7 +422,7 @@ export function MarketplaceDetail({ id, t, onBack }: { id: string; t: T; onBack:
           </>
         }
       >
-        <p className="text-sm text-secondary">{t('marketplace.remove.body')}</p>
+        <p className="text-sm text-secondary">{t(removalBodyKey(withdrawn))}</p>
       </Modal>
 
       <Modal
