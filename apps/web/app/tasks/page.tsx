@@ -26,7 +26,17 @@ import { MultiSelectBar } from '@/components/tasks/MultiSelectBar'
 import { TaskRow, type TaskRowTask } from '@/components/tasks/TaskRow'
 import { WindowedTaskList } from '@/components/tasks/WindowedTaskList'
 import { TaskDetail } from '@/components/tasks/TaskDetail'
+import { GroupedTaskList } from '@/components/tasks/GroupedTaskList'
+import { TaskViewCustomizer } from '@/components/tasks/TaskViewCustomizer'
+import { SaveViewBar } from '@/components/tasks/SaveViewBar'
 import { TrashView } from '@/components/tasks/TrashView'
+import { groupTasks } from '@/lib/task-groups'
+import {
+  defaultTaskViewSettings,
+  loadTaskViewSettings,
+  saveTaskViewSettings,
+  type TaskViewSettings,
+} from '@/lib/task-view-settings'
 import type { TrashEntry } from '@learning-hub/core'
 import { putTrashEntry, removeTrashEntry } from '@/lib/task-trash'
 import { peekTaskUndo, popTaskUndo, pushTaskUndo, type TaskUndoEntry } from '@/lib/task-undo'
@@ -98,6 +108,18 @@ export default function TasksPage() {
 
   const [undoEntry, setUndoEntry] = useState<TaskUndoEntry | null>(null)
   const [trashOpen, setTrashOpen] = useState(false)
+  const [viewOpen, setViewOpen] = useState(false)
+  const [viewSettings, setViewSettings] = useState<TaskViewSettings>(defaultTaskViewSettings())
+
+  // The grouping the settings module has always offered and the list never read (S3-61).
+  useEffect(() => {
+    setViewSettings(loadTaskViewSettings('today'))
+  }, [])
+
+  function changeViewSettings(next: TaskViewSettings): void {
+    setViewSettings(next)
+    saveTaskViewSettings('today', next)
+  }
 
   /** Pushes a reversible op and shows it; the toast and the stack read the same entry. */
   function remember(entry: {
@@ -237,6 +259,22 @@ export default function TasksPage() {
     return map
   }, [tagsQ.data])
   const ids = useMemo(() => tasks.map((t) => t.id), [tasks])
+  const projectNames = useMemo(() => {
+    const map = new Map<number, string>()
+    for (const p of projectsQ.data?.projects ?? []) map.set(p.id, p.name)
+    return map
+  }, [projectsQ.data])
+  const groups = useMemo(
+    () =>
+      groupTasks({
+        tasks,
+        groupBy: viewSettings.groupBy,
+        today,
+        projectName: (id) => projectNames.get(id) ?? `Project ${id}`,
+        tagName: (id) => tagNames.get(id) ?? `Tag ${id}`,
+      }),
+    [tasks, viewSettings.groupBy, today, projectNames, tagNames],
+  )
   const openTask = openTaskId !== null ? (tasks.find((t) => t.id === openTaskId) ?? null) : null
   const sectionOf = useMemo(() => {
     const map = new Map<number, number>()
@@ -340,9 +378,33 @@ export default function TasksPage() {
     <div className="mx-auto w-full max-w-3xl px-4 pb-24 pt-4">
       <div className="flex items-start justify-between gap-3">
         <PageHeader title="Tasks" subtitle="Today and Inbox — one calm list" />
-        <Button variant="ghost" onClick={() => setTrashOpen(true)} className="shrink-0">
-          Recently deleted
-        </Button>
+        <div className="flex shrink-0 items-center gap-2">
+          <label className="flex items-center gap-2 text-xs text-tertiary">
+            <span className="sr-only">Group the list</span>
+            <select
+              className="min-h-[44px] rounded-lg border border-neutral-300 bg-transparent px-2 text-sm dark:border-(--hub-border)"
+              value={viewSettings.groupBy}
+              onChange={(e) =>
+                changeViewSettings({
+                  ...viewSettings,
+                  groupBy: e.target.value as TaskViewSettings['groupBy'],
+                })
+              }
+            >
+              <option value="none">No grouping</option>
+              <option value="project">By project</option>
+              <option value="tag">By tag</option>
+              <option value="priority">By priority</option>
+              <option value="due">By due day</option>
+            </select>
+          </label>
+          <Button variant="ghost" onClick={() => setViewOpen(true)}>
+            View options
+          </Button>
+          <Button variant="ghost" onClick={() => setTrashOpen(true)}>
+            Recently deleted
+          </Button>
+        </div>
         <Link
           href="/tasks/finish-day"
           className="btn-ghost min-h-[44px] shrink-0 px-3 leading-[44px]"
@@ -382,6 +444,30 @@ export default function TasksPage() {
           Add the first task above — #tags, +projects, 10m estimates and @due dates all work in one
           line.
         </EmptyState>
+      ) : viewSettings.groupBy !== 'none' ? (
+        <GroupedTaskList
+          groups={groups}
+          emptyLabel={
+            viewSettings.groupBy === 'project'
+              ? 'No project'
+              : viewSettings.groupBy === 'tag'
+                ? 'Untagged'
+                : viewSettings.groupBy === 'due'
+                  ? 'No due date'
+                  : 'No priority'
+          }
+          tagNames={tagNames}
+          today={today}
+          selected={selected}
+          onToggleSelect={toggleSelect}
+          onComplete={(id) => completeM.mutate(id)}
+          onOpen={setOpenTaskId}
+          onDuplicate={(id) => duplicateM.mutate(id)}
+          onDelete={(id) => deleteM.mutate(id)}
+          onMove={move}
+          onArchive={archiveM.isPending ? undefined : (id) => archiveM.mutate(id)}
+          subtaskProgress={(id) => subtaskProgressByParent.get(id)}
+        />
       ) : (
         <div className="flex flex-col gap-2">
           {unsectioned.length === 0 ? null : unsectioned.length >= WINDOW_THRESHOLD ? (
@@ -585,6 +671,19 @@ export default function TasksPage() {
             <span className="min-w-0 flex-1 text-right text-body">Close panels</span>
           </li>
         </ul>
+      </Sheet>
+
+      <Sheet open={viewOpen} onClose={() => setViewOpen(false)} title="View options">
+        <div className="flex flex-col gap-4">
+          <TaskViewCustomizer
+            viewName="Today"
+            settings={viewSettings}
+            onSettingsChange={changeViewSettings}
+            filter={{}}
+            onSaveView={() => setViewOpen(false)}
+          />
+          <SaveViewBar filter={{}} sortBy={viewSettings.sortBy} groupBy={viewSettings.groupBy} />
+        </div>
       </Sheet>
 
       <Sheet open={trashOpen} onClose={() => setTrashOpen(false)} title="Recently deleted">
