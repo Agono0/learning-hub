@@ -5,6 +5,12 @@ import { defineConfig } from 'vitest/config'
 const here = dirname(fileURLToPath(import.meta.url))
 
 export default defineConfig({
+  // Next compiles JSX with the automatic runtime; vitest's default is the
+  // classic one, which leaves components that never import React throwing
+  // "React is not defined" the moment a test renders them. The settings page
+  // render test is the first test that pulls in a whole page, so the runtime
+  // has to match the one the app is built with.
+  esbuild: { jsx: 'automatic' },
   resolve: {
     // mirror apps/web/tsconfig.json paths so route modules resolve in vitest.
     // Regex aliases first: any @learning-hub/core/<domain> subpath works

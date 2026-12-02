@@ -364,6 +364,22 @@ export const en: Record<string, string> = {
   'l7.rules.action.front': 'Card front',
   'l7.rules.action.back': 'Card back',
   'l7.run.step.skipped': 'not run',
+  // WNX-001 (spec 14.114): the catalog's boundary, said out loud.
+  'l7.hooks.catalog.exclusion':
+    'Billing, sign-in and audit events are never sent to a webhook: a URL is not a named reader. For those, use the invoice API or the audit export.',
+  // QIM-001/QIM-002 (spec 14.120): pasting a question list into the builder.
+  'l7.forms.paste.title': 'Paste a list of questions',
+  'l7.forms.paste.label': 'One question per line',
+  'l7.forms.paste.hint':
+    'Nothing is added until you confirm. The paste is read on this device and nothing is sent anywhere.',
+  'l7.forms.paste.propose': 'Show what it would add',
+  'l7.forms.paste.preview':
+    '{count} questions ready. {dropped} lines were empty or punctuation only, and {overflow} were left out because the form is at its field limit.',
+  'l7.forms.paste.row': 'Line {line}',
+  'l7.forms.paste.guessed': 'Guessed: {type}',
+  'l7.forms.paste.obvious': 'Looks like: {type}',
+  'l7.forms.paste.confirm': 'Add {count} fields',
+  'l7.forms.paste.added': '{count} fields added.',
   'l7.run.step.open': 'Open',
   'l7.admin.page.title': 'Workspace admin',
   'l7.admin.page.subtitle':
@@ -516,6 +532,38 @@ export const en: Record<string, string> = {
   'l7.admin.danger.delete.emptyDone': 'Empty workspace deleted.',
   'l7.admin.danger.delete.counts':
     'Counts this decision reads: pages {pages}, cards {cards}, members beyond the owner {members}, history {history}.',
+  'l7.forms.response.link.copy': 'Copy link',
+  'l7.forms.response.link.copied': 'Link copied',
+  'l7.forms.response.linked.title': 'Linked response',
+  'l7.forms.response.linked.close': 'Close',
+  'l7.forms.response.linked.gone': 'This response is no longer here.',
+  'l7.forms.welcome.title': 'Welcome screen',
+  'l7.forms.welcome.hint':
+    'One screen before question one: what the form is and how long it takes. It is not a question and never counts as a response.',
+  'l7.forms.welcome.toggle': 'Open with a welcome screen',
+  'l7.forms.welcome.toggle.hint':
+    'A form with one question and nothing to say skips the screen, because it is a click of friction.',
+  'l7.forms.welcome.title.label': 'Screen title',
+  'l7.forms.welcome.body.label': 'What this form is for',
+  'l7.forms.welcome.body.hint':
+    'Line breaks are kept. Keep it to what a person needs before starting.',
+  'l7.forms.welcome.button.label': 'Start button label',
+  'l7.forms.welcome.button.hint': 'Leave it empty for the plain word for start.',
+  'l7.forms.welcome.save': 'Save the welcome screen',
+  'l7.forms.welcome.saved': 'Welcome screen saved.',
+  'l7.forms.welcome.failed': 'The welcome screen could not be saved',
+  'l7.forms.estimate.label': 'How long it takes',
+  'l7.forms.estimate.hint':
+    'A stated phrase, never a guess from the question count. It shows on the welcome screen only.',
+  'l7.forms.estimate.none': 'Do not state a time',
+  'l7.forms.estimate.couple.en': 'About a couple of minutes',
+  'l7.forms.estimate.five.en': 'About 5 minutes',
+  'l7.forms.estimate.ten.en': 'About 10 minutes',
+  'l7.forms.estimate.over15.en': 'More than 15 minutes',
+  'l7.forms.estimate.couple.ar': 'حوالي دقيقتين',
+  'l7.forms.estimate.five.ar': 'حوالي ٥ دقائق',
+  'l7.forms.estimate.ten.ar': 'حوالي ١٠ دقائق',
+  'l7.forms.estimate.over15.ar': 'أكثر من ١٥ دقيقة',
 }
 
 export const ar: Record<string, string> = {
@@ -872,6 +920,21 @@ export const ar: Record<string, string> = {
   'l7.rules.action.front': 'وجه البطاقة',
   'l7.rules.action.back': 'ظهر البطاقة',
   'l7.run.step.skipped': 'لم يُنفَّذ',
+  // WNX-001 (spec 14.114): حدود الكتالوج، مقالة بصريح.
+  'l7.hooks.catalog.exclusion':
+    'لا تُرسل أحداث الفوترة وتسجيل الدخول والتدقيق إلى ويب هوك أبدًا: الرابط ليس قارئًا معروفًا. لهذه استخدم واجهة الفواتير أو تصدير التدقيق.',
+  // QIM-001/QIM-002 (spec 14.120): لصق قائمة أسئلة في المنشئ.
+  'l7.forms.paste.title': 'الصق قائمة أسئلة',
+  'l7.forms.paste.label': 'سؤال واحد في كل سطر',
+  'l7.forms.paste.hint': 'لا يُضاف شيء حتى تؤكّد. يُقرأ النص على هذا الجهاز ولا يُرسل إلى أي مكان.',
+  'l7.forms.paste.propose': 'أرني ما سيُضاف',
+  'l7.forms.paste.preview':
+    '{count} سؤالًا جاهز. {dropped} سطرًا كان فارغًا أو رموزًا فقط، و{overflow} تركت لأن النموذج بلغ حد الحقول.',
+  'l7.forms.paste.row': 'السطر {line}',
+  'l7.forms.paste.guessed': 'مُخمّن: {type}',
+  'l7.forms.paste.obvious': 'يبدو: {type}',
+  'l7.forms.paste.confirm': 'أضف {count} حقلًا',
+  'l7.forms.paste.added': 'أُضيفت {count} حقول.',
   'l7.run.step.open': 'فتح',
   'l7.admin.page.title': 'إدارة مساحة العمل',
   'l7.admin.page.subtitle':
@@ -1017,4 +1080,34 @@ export const ar: Record<string, string> = {
   'l7.admin.danger.delete.emptyDone': 'حُذفت مساحة العمل الفارغة.',
   'l7.admin.danger.delete.counts':
     'الأعداد التي يقرأها القرار: الصفحات {pages}، البطاقات {cards}، الأعضاء بخلاف المالك {members}، السجل {history}.',
+  'l7.forms.response.link.copy': 'انسخ الرابط',
+  'l7.forms.response.link.copied': 'تم نسخ الرابط',
+  'l7.forms.response.linked.title': 'الرد المرتبط',
+  'l7.forms.response.linked.close': 'إغلاق',
+  'l7.forms.response.linked.gone': 'هذا الرد لم يعد موجودًا.',
+  'l7.forms.welcome.title': 'شاشة الترحيب',
+  'l7.forms.welcome.hint':
+    'شاشة واحدة قبل السؤال الأول: ما هذا النموذج وكم يستغرق. ليست سؤالًا ولا تُحسب ردًا.',
+  'l7.forms.welcome.toggle': 'افتح بشاشة ترحيب',
+  'l7.forms.welcome.toggle.hint':
+    'نموذج بسؤال واحد ولا شيء يُقال عنه يتخطى الشاشة، لأنها نقرة عابرة.',
+  'l7.forms.welcome.title.label': 'عنوان الشاشة',
+  'l7.forms.welcome.body.label': 'الغرض من هذا النموذج',
+  'l7.forms.welcome.body.hint': 'تُحفظ فواصل الأسطر. اكتب فقط ما يحتاجه الشخص قبل البدء.',
+  'l7.forms.welcome.button.label': 'نص زر البدء',
+  'l7.forms.welcome.button.hint': 'اتركه فارغًا لاستخدام كلمة البدء المعتادة.',
+  'l7.forms.welcome.save': 'حفظ شاشة الترحيب',
+  'l7.forms.welcome.saved': 'تم حفظ شاشة الترحيب.',
+  'l7.forms.welcome.failed': 'تعذّر حفظ شاشة الترحيب',
+  'l7.forms.estimate.label': 'كم يستغرق',
+  'l7.forms.estimate.hint': 'عبارة معلنة، وليست تخمينًا من عدد الأسئلة. تظهر في شاشة الترحيب فقط.',
+  'l7.forms.estimate.none': 'لا تذكر مدة',
+  'l7.forms.estimate.couple.en': 'About a couple of minutes',
+  'l7.forms.estimate.five.en': 'About 5 minutes',
+  'l7.forms.estimate.ten.en': 'About 10 minutes',
+  'l7.forms.estimate.over15.en': 'More than 15 minutes',
+  'l7.forms.estimate.couple.ar': 'حوالي دقيقتين',
+  'l7.forms.estimate.five.ar': 'حوالي ٥ دقائق',
+  'l7.forms.estimate.ten.ar': 'حوالي ١٠ دقائق',
+  'l7.forms.estimate.over15.ar': 'أكثر من ١٥ دقيقة',
 }
