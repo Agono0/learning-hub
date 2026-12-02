@@ -7,6 +7,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { ownerHeaders } from './helpers/principal'
+import { OwnerRequest as Request } from './helpers/principal'
 
 const Req = (u: string | URL, init: RequestInit = {}) =>
   new Request(u, {

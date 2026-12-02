@@ -564,6 +564,7 @@ import * as invitesAcceptRoute from '../server/handlers/invites/accept/route'
 import * as adminMembersRoute from '../server/handlers/admin/members/route'
 import * as adminMembersRoleRoute from '../server/handlers/admin/members/role/route'
 import * as adminMembersRemoveRoute from '../server/handlers/admin/members/remove/route'
+import * as meAccessRoute from '../server/handlers/me/access/route'
 import * as adminRolesRoute from '../server/handlers/admin/roles/route'
 import * as adminOwnershipTransferRoute from '../server/handlers/admin/ownership/transfer/route'
 import * as adminSettingsRoute from '../server/handlers/admin/settings/route'
@@ -1164,6 +1165,7 @@ add('invites/accept', invitesAcceptRoute)
 add('admin/members', adminMembersRoute)
 add('admin/members/role', adminMembersRoleRoute)
 add('admin/members/remove', adminMembersRemoveRoute)
+add('me/access', meAccessRoute)
 add('admin/roles', adminRolesRoute)
 add('admin/ownership/transfer', adminOwnershipTransferRoute)
 add('admin/settings', adminSettingsRoute)

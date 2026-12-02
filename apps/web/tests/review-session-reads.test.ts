@@ -17,6 +17,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { ownerHeaders } from './helpers/principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-review-reads-')), 'r.db')
 
@@ -89,7 +90,9 @@ describe('GET /api/review reads only what it needs', () => {
   })
 
   it('still returns the kept cards with their content and previews', async () => {
-    const res = await M.route.GET(new Request('http://localhost/api/review?limit=5'))
+    const res = await M.route.GET(
+      new Request('http://localhost/api/review?limit=5', { headers: ownerHeaders() }),
+    )
     const body = (await res.json()) as {
       ok: boolean
       cards: Array<{
