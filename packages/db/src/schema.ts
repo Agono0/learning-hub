@@ -9454,6 +9454,8 @@ export const oneTimeSecrets = table('one_time_secrets', {
 })
 
 export type OneTimeSecretRow = typeof oneTimeSecrets.$inferSelect
+
+/**
  * Exam plan versions (migration 354, spec 19/03 PLN-125): every regenerated plan, with the inputs it
  * was made from and the plan itself, so the previous version stays readable for comparison. The
  * newest three are kept per exam; older ones are pruned with a note. A version whose exam row is
