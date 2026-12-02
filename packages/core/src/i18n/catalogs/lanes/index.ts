@@ -52,7 +52,7 @@ import * as l11br from './l11b-card-replace'
 import * as a14hm from './a14-hand-marks'
 import * as l11c from './l11c-template-links'
 import * as l7g from './l7g-exposure'
-import * as a16 from './a16-idea-inbox'
+import * as a16ib from './a16-idea-inbox'
 import * as l7d from './l7d-resurface'
 import * as l7f from './l7f-observed'
 
@@ -105,7 +105,7 @@ export const LANE_FILES = {
   'a14-hand-marks': a14hm,
   'l11c-template-links': l11c,
   'l7g-exposure': l7g,
-  'a16-idea-inbox': a16,
+  'a16-idea-inbox': a16ib,
   'l7d-resurface': l7d,
   'l7f-observed': l7f,
 } as const
