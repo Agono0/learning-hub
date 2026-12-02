@@ -105,7 +105,7 @@ export const ar: Record<string, string> = {
   'l8e.perf.thisPage.unmeasured':
     'هذه الصفحة غير مقيسة. ميزانيتها {budget} لنوع «{surface}»، والرقم لا يأتي إلا من متصفح يبلّغ بما نزّله.',
   'l8e.perf.thisPage.noTiming':
-    'لم يبلّغ المتصفح عن حجم النقل لسكربتات هذه الصفحة، فلا يوجد ما يُعرض بصدق. يحدث ذلك حين تأتي الاستجابة من الكاش أو من أصل آخر بلا ترويسات توقيت.',
+    'لم يبلّغ المتصفح عن حجم النقل لسكربتات هذه الصفحة، فلا يوجد ما يُعرض بصدق. يحدث ذلك حين تأتي الاستجابة من ذاكرة التخزين المؤقت أو من أصل آخر بلا ترويسات توقيت.',
   'l8e.perf.thisPage.devBuild':
     'هذه نسخة تطوير: الملفات غير مصغّرة ولا مضغوطة، فالرقم لا يُقارن بالميزانية.',
   'l8e.perf.thisPage.budgetOnly': 'الميزانية {budget} لنوع «{surface}».',
@@ -150,7 +150,7 @@ export const ar: Record<string, string> = {
   'l8e.perf.budget.why.studio': 'الاستوديو سطح عمل فيه لوحة رسم أو رسم بياني أو مشهد ثلاثي الأبعاد.',
   'l8e.perf.budget.why.scene':
     'مسار مشهد ثلاثي الأبعاد يرسم لوحة WebGL كمحتواه: المحرّك هو الصفحة نفسها.',
-  'l8e.perf.budget.why.settings': 'الإعدادات تُزار نادرًا وتُقرأ ببطء. تحميل أولي كبير هنا لا يشتري شيئًا.',
+  'l8e.perf.budget.why.settings': 'الإعدادات تُزار نادرًا وتُقرأ ببطء. تحميل أولي كبير هنا لا يقدّم شيئًا.',
   'l8e.perf.budget.why.admin': 'سطوح المالك ومساحة العمل تُستخدم على مكتبي بواسطة مسؤول.',
   'l8e.perf.budget.why.auth':
     'صفحة الدخول أو المشاركة العامة هي أول ما يراه الشخص، فلا مساحة فيها لتحميل ثقيل.',
@@ -158,7 +158,7 @@ export const ar: Record<string, string> = {
   'l8e.perf.debt.why.three': 'محرّك WebGL. لا يحتاجه إلا مسار ثلاثي الأبعاد.',
   'l8e.perf.debt.why.dnd-kit-core': 'السحب والإفلات. لا يحتاجه إلا سطح يسحب شيئًا فعليًا.',
   'l8e.perf.debt.why.react-markdown':
-    'مُصيّر Markdown مع خط أنابيب remark وrehype، يُوصل عبر برميل `@/ui`.',
+    'مُصيّر Markdown مع خط أنابيب remark وrehype، يُوصل عبر ملف إعادة التصدير `@/ui`.',
   'l8e.perf.debt.why.katex': 'تنضيد المعادلات، يُوصل عبر سجل مُصيّرات المحرر.',
   'l8e.perf.debt.why.rehype-katex':
     'جزء من خط أنابيب Markdown في src/ui/Markdown.tsx، يُوصل عبر `@/ui`.',
