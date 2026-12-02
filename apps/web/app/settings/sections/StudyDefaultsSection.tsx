@@ -20,6 +20,7 @@ import {
 import { Toggle } from '@/ui'
 import { SectionHeader } from '@/components/ui/section-header'
 import { SectionResetButton } from '@/components/settings/SectionResetButton'
+import { SharedSpace } from '@/components/settings/SharedSpace'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 
 type T = (key: string, params?: Record<string, string | number>) => string
@@ -145,6 +146,7 @@ export function StudyDefaultsSection() {
 
       <ToggleRow id="sync.backup-reminder" t={t} />
       {backupOn ? <WholeNumberRow id="sync.backup-interval-days" t={t} locale={locale} /> : null}
+      <SharedSpace />
     </section>
   )
 }

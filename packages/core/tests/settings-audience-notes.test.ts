@@ -16,7 +16,12 @@ const defs = [...SETTINGS_REGISTRY.values()]
 const tagged = defs.filter((d) => d.audienceNote)
 
 /** The defs tagged in this pass. Adding one means adding its copy and this id. */
-const EXPECTED = ['language.numerals', 'privacy.network.blocked']
+const EXPECTED = [
+  'focus.shared.enabled',
+  'focus.shared.hide-title',
+  'language.numerals',
+  'privacy.network.blocked',
+]
 
 describe('audience notes', () => {
   it('are on exactly the defs this pass tagged', () => {

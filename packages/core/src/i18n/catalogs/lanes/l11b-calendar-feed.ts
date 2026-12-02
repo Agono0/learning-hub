@@ -53,6 +53,12 @@ export const en: Record<string, string> = {
   'l11b.feed.err.copy': 'The address could not be copied. Select it and copy it by hand.',
   'settings.privacy.networkBlocked.audienceNote':
     'Blocking a category stops this device talking to those services. What you would have sent them stops, and so does what they would have sent you.',
+  'settings.shared.heading': 'Shared space',
+  'settings.shared.intro': 'What other people see when your screen is shared.',
+  'settings.focus.shared.enabled.audienceNote':
+    'Anyone who can see your screen sees the session. This changes what is on it, not who is in the room.',
+  'settings.focus.shared.hide-title.audienceNote':
+    'The title is replaced with a neutral label, so the people around you see that a session is running without seeing what it is about.',
   // In-app notices (SET-006 follow-up): deliberately different words from the
   // reminder controls above them, because they are a different channel.
   'settings.inAppNotices.heading': 'While the app is open',
@@ -118,6 +124,12 @@ export const ar: Record<string, string> = {
   'l11b.feed.err.copy': 'تعذّر نسخ العنوان. حدّده وانسخه يدويًا.',
   'settings.privacy.networkBlocked.audienceNote':
     'حجب فئة يوقف تواصل هذا الجهاز مع تلك الخدمات. يتوقف ما كنت سترسله إليها، وكذلك ما كانت سترسله إليك.',
+  'settings.shared.heading': 'المكان المشترك',
+  'settings.shared.intro': 'ما يراه الآخرون عندما تُشارك شاشتك.',
+  'settings.focus.shared.enabled.audienceNote':
+    'كل من يرى شاشتك يرى الجلسة. هذا الإعداد يغيّر ما يظهر عليها، لا من في الغرفة.',
+  'settings.focus.shared.hide-title.audienceNote':
+    'يُستبدل العنوان بتسمية محايدة، فيرى من حولك أن جلسة جارية دون أن يعرفوا موضوعها.',
   'settings.inAppNotices.heading': 'أثناء فتح التطبيق',
   'settings.inAppNotices.intro':
     'ما يقوله التطبيق أثناء المذاكرة. هذه ليست التذكيرات المرسلة إليك، ولا شيء هنا يصل إلى هاتفك.',
