@@ -81,32 +81,32 @@ export function ResidencyPanel({ locale = 'en' }: { locale?: string }) {
         <Skeleton className="h-40 w-full rounded-2xl" />
       ) : (
         <>
-          <section className="rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur">
-            <p className="text-xs uppercase tracking-wide text-white/50">
-              {t('residency.row.label')}
-            </p>
-            <p className="mt-2 flex items-center gap-2 text-lg font-medium text-white">
-              <Lock className="h-4 w-4 text-white/60" aria-hidden />
+          <section className="rounded-2xl border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/60 dark:bg-(--hub-panel)/40 p-5 backdrop-blur">
+            <p className="text-xs uppercase tracking-wide text-faint">{t('residency.row.label')}</p>
+            <p className="mt-2 flex items-center gap-2 text-lg font-medium text-neutral-900 dark:text-neutral-100">
+              <Lock className="h-4 w-4 text-tertiary" aria-hidden />
               {t(body.labelKey)}
-              <span className="font-mono text-sm text-white/50">({body.region})</span>
+              <span className="font-mono text-sm text-faint">({body.region})</span>
             </p>
-            <p className="mt-2 text-sm text-white/60">
+            <p className="mt-2 text-sm text-tertiary">
               {body.assigned ? t('residency.row.assigned') : t('residency.row.chosen')}
             </p>
           </section>
 
-          <section className="rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur">
-            <h2 className="text-sm font-medium text-white">{t('residency.list.title')}</h2>
+          <section className="rounded-2xl border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/60 dark:bg-(--hub-panel)/40 p-5 backdrop-blur">
+            <h2 className="text-sm font-medium text-neutral-900 dark:text-neutral-100">
+              {t('residency.list.title')}
+            </h2>
             <ul className="mt-3 flex flex-col gap-2">
               {body.regions.map((r) => {
                 const allowed = body.choosable.find((c) => c.code === r.code)?.allowed ?? false
                 return (
                   <li
                     key={r.code}
-                    className="flex items-center justify-between rounded-xl border border-white/10 px-3 py-2 text-sm text-white/80"
+                    className="flex items-center justify-between rounded-xl border border-neutral-200 dark:border-(--hub-border) px-3 py-2 text-sm text-secondary"
                   >
                     <span>
-                      {t(r.labelKey)} <span className="font-mono text-white/50">({r.code})</span>
+                      {t(r.labelKey)} <span className="font-mono text-faint">({r.code})</span>
                     </span>
                     <span className="flex items-center gap-2">
                       {r.code === body.region ? (
