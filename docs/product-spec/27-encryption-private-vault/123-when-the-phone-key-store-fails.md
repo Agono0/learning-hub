@@ -29,7 +29,7 @@ The platform key store can fail or be reset. These entries say how the vault beh
   - [ ] The slower limit is stated.
 - **Test plan:** an error test, a counter test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` has DEFAULT_PBKDF2_ITERATIONS at 210,000 and AES-256-GCM, and nothing else here exists.
+- **Baseline:** `[~]` failed-attempt counting exists for platform unlock and does not tell a store failure from a wrong secret: `MAX_FAILED_ATTEMPTS = 5` (`packages/core/src/platform-lock/attempts.ts:12`), `INPUT_LOCKOUT_MS` (14), `unlockInputAllowed` (20) and the fallback ladder at 37 and 62. The entry adds the store-failure branch so a store error never counts as a try. `packages/core/src/vault/keystore-fail.ts` is absent.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1181 The store was reset
@@ -57,7 +57,7 @@ The platform key store can fail or be reset. These entries say how the vault beh
   - [ ] The biometric limit is stated.
 - **Test plan:** a wrap test, a path test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` the store is already named per platform and the loss flow already has a name: `SecretStore = 'keychain' | 'keystore' | 'credential-store' | 'memory-only'` (`packages/core/src/platform-security/secrets.ts:10`), `secretStoreFor` (12) and `secretStoreLossFlow()` returning `'named-reauth'` (28). That covers detecting the store and naming the recovery flow; the entry adds the vault's own re-ask and re-wrap.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1182 A store that loses keys on backup restore
@@ -85,7 +85,7 @@ The platform key store can fail or be reset. These entries say how the vault beh
   - [ ] The platform limit is stated.
 - **Test plan:** a restore test, a notice test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no function, no caller and no screen mentions a restored backup or a missing store.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1183 A store that is slow or locked
@@ -113,7 +113,7 @@ The platform key store can fail or be reset. These entries say how the vault beh
   - [ ] The annoy limit is stated.
 - **Test plan:** a timeout test, a lock test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no store timeout and no retry. The lockout rules at `packages/core/src/platform-lock/attempts.ts:20` cover input, not a slow store.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1184 Platforms with a weak store
@@ -141,7 +141,7 @@ The platform key store can fail or be reset. These entries say how the vault beh
   - [ ] The report limit is stated.
 - **Test plan:** a level test, a length test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` a notice about a weaker store already exists: `packages/core/src/platform-lock/policy.ts:28` says keystore guarantees are weaker on modified devices. That covers the notice; the entry adds the software-only case and the stronger-passphrase request.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1185 Moving to a new store
@@ -169,7 +169,7 @@ The platform key store can fail or be reset. These entries say how the vault beh
   - [ ] The person limit is stated.
 - **Test plan:** a move test, an interrupt test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no re-wrap when the store changes, and nothing detects the change.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1186 Diagnostics without secrets
@@ -197,7 +197,7 @@ The platform key store can fail or be reset. These entries say how the vault beh
   - [ ] The model limit is stated.
 - **Test plan:** a report test, a preview test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` a diagnostics bundle is already built and mounted: `buildDiagnosticsBundle` (`packages/core/src/diagnostics/bundle.ts:65`) with `DIAGNOSTICS_BUNDLE_VERSION` (8), called at `apps/web/src/components/settings/DiagnosticsSection.tsx:62` and shown in settings, capped by `DIAGNOSTICS_BUNDLE_MAX_BYTES` (`packages/core/src/platform-recovery/index.ts:100`). What the entry adds is the vault-specific guarantee that no key data can enter it; today only crash text is scrubbed (`redactCrashText`, `packages/core/src/logging/scrub.ts:42`).
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1187 What this cannot promise
@@ -227,5 +227,5 @@ The platform key store can fail or be reset. These entries say how the vault beh
   - [ ] Arabic is reviewed.
 - **Test plan:** a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no limits text for this area.
 - **Arabic and RTL:** The limits text is Arabic.
