@@ -147,6 +147,11 @@ export const MOTION_SURFACES = {
     purpose: 'static',
     note: 'The import preview: a step to read before committing, so it appears with the panel and does not perform.',
   },
+  'highlight.palette': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'The highlight legend: a thing to read and edit in place, so it appears with the panel and does not perform.',
+  },
   'story.hero': {
     archetype: 'scrub-story',
     purpose: 'explain hierarchy',
