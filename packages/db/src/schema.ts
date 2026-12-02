@@ -4758,10 +4758,18 @@ export const pageSearchIndex = table(
     kind: text('kind').$type<'block' | 'comment' | 'attachment'>().notNull(),
     text: text('text').notNull(),
     updatedAt: integer('updated_at').notNull(),
+    /** Whether the row is the learner's own content or shared content (COL-120). */
+    visibilityScope: text('visibility_scope')
+      .$type<'shared' | 'mine'>()
+      .notNull()
+      .default('shared'),
+    /** Set when the row is in the trash: searched only when the toggle includes it. */
+    trashed: integer('trashed', { mode: 'boolean' }).notNull().default(false),
   },
   (t) => [
     primaryKey({ columns: [t.pageId, t.blockId, t.kind] }),
     index('page_search_index_workspace_idx').on(t.workspaceId, t.pageId),
+    index('page_search_index_scope_idx').on(t.workspaceId, t.visibilityScope, t.trashed),
   ],
 )
 export type PageSearchIndexRow = typeof pageSearchIndex.$inferSelect

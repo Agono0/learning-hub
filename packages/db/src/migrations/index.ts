@@ -217,6 +217,7 @@ import { publishToWebMigration } from './427-publish-to-web'
 
 import { collabSeedsMigration } from './393-collab-seeds'
 import { collabFlagsMigration } from './394-collab-flags'
+import { searchIndexScopeMigration } from './510-search-index-scope'
 import { trustedPeersMigration } from './219-trusted-peers'
 import { tutorAttendanceMigration } from './343-tutor-attendance'
 import { tutorRequestCountersMigration } from './344-tutor-request-counters'
@@ -665,6 +666,7 @@ export const MIGRATIONS: readonly Migration[] = [
   searchIndexMigration,
   savedSearchScopeMigration,
   pagesNoCopyMigration,
+  searchIndexScopeMigration,
   annotationLogMigration,
   highlightTrashMigration,
   highlightShownSnoozeMigration,
