@@ -241,7 +241,7 @@ export function PlatformRuntimePanel() {
           </p>
         ) : (
           <>
-            <div className="mt-3 overflow-x-auto">
+            <div className="mt-3 max-h-80 overflow-auto rounded-lg border border-(--ac-soft)/60">
               <table className="w-auto min-w-[420px] border-collapse text-left text-sm">
                 <thead>
                   <tr className="border-b border-(--ac-soft)">
