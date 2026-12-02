@@ -171,3 +171,10 @@ The single place decisions live. Both sides of the push read and append here.
 - **Why:** The earlier reading that heads carried duplicate copies of main's modules was measured against the wrong base and is retracted.
 - **Scope:** Migrations.
 - **Status:** Decided.
+
+## 2026-12-02 - A renumber hides from an add/delete filter
+
+- **Decision:** A renumber hides from an add/delete filter.
+- **Why:** `git log --diff-filter=AD` with default rename detection returns nothing for a commit that renames a migration file, because git reports it as R rather than as D plus A, so a head that renumbered a module reads as neither added nor deleted. Use `--no-renames` before concluding a head neither added nor deleted a module.
+- **Scope:** Migrations measurement.
+- **Status:** Decided.
