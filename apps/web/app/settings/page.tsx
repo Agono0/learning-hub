@@ -107,6 +107,7 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from '@/components/ui/accordion'
+import { PaletteContrastMarks } from '@/components/settings/PaletteContrastMarks'
 import { ChipPicker } from '@/components/ui/chip-picker'
 import {
   AlertDialog,
@@ -929,6 +930,7 @@ export default function SettingsPage() {
                 ),
               }))}
             />
+            <PaletteContrastMarks />
           </div>
         </section>
       </Reveal>

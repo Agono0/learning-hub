@@ -17,25 +17,26 @@ import {
 } from '../src/settings/theme-compliance'
 
 /**
- * A palette that clears AA on every pair and fails AAA on its text: #6b6b6b on
- * white is 5.3:1, which is AA and not the 7:1 AAA asks for. That is exactly the
- * palette ACC-022 rule 3 is about, so the re-mark is visible on real tokens.
+ * A palette that clears AA on every pair and fails AAA on its accent: #8a8a8a on
+ * white is 3.4:1, which is enough for large accent text at AA and short of the
+ * 4.5:1 AAA asks for. That is exactly the palette ACC-022 rule 3 is about, so
+ * the re-mark is visible on real tokens.
  */
 const GOOD = {
-  '--text': '#6b6b6b',
-  '--text-muted': '#767676',
   '--hub-bg': '#ffffff',
   '--hub-panel': '#f9f9f9',
   '--hub-panel-2': '#f4f4f4',
-  '--ac-strong': '#3b3b9e',
+  // 3.4:1 on white: clears the 3:1 a large accent needs at AA and misses the
+  // 4.5:1 AAA asks for, which is exactly the re-mark this test is about.
+  '--ac-strong': '#8a8a8a',
+  '--ac-mid': '#8a8a8a',
   '--hub-border': '#8a8a8a',
   '--hub-border-strong': '#6b6b6b',
 }
 
 /** The dark palettes in this repo: the boundary is the weak point. */
 const DARK = {
-  '--text': '#f2f2f2',
-  '--text-muted': '#a8a8a8',
+  '--ac-mid': '#6366f1',
   '--hub-bg': '#0c0d1b',
   '--hub-panel': '#141530',
   '--hub-panel-2': '#1b1c3c',
@@ -71,7 +72,8 @@ describe('one palette', () => {
     const aaa = checkPalette('good', GOOD, 'AAA')
     expect(aaa.passes).toBe(false)
     expect(aaa.failing.length).toBeGreaterThan(0)
-    expect(aaa.failing.every((f) => f.required === 7 || f.required === 4.5)).toBe(true)
+    expect(aaa.failing.map((f) => f.id)).toEqual(['accent-on-bg', 'accent-on-panel-2'])
+    expect(aaa.failing.every((f) => f.required === 4.5)).toBe(true)
   })
 
   it('names what failed and the ratio it reached, not just that something did', () => {

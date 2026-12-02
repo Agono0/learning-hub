@@ -132,6 +132,23 @@ export const L3_SETTING_DEFS: readonly SettingDef[] = [
     keywords: { en: ['text size', 'zoom', 'bigger'], ar: ['حجم الخط', 'تكبير'] },
   },
   {
+    id: 'appearance.contrast-level',
+    section: 'appearance',
+    labelKey: 'settings.appearance.contrastLevel.label',
+    descriptionKey: 'settings.appearance.contrastLevel.description',
+    type: 'enum',
+    options: ['aa', 'aaa'],
+    default: 'aa',
+    // Account scope: the spec says the chosen level follows the person, and the
+    // OS high-contrast flag still overrides it while it is on (ACC-022 rule 4).
+    scope: 'account',
+    apply: 'live',
+    keywords: {
+      en: ['contrast', 'accessibility', 'WCAG', 'AAA'],
+      ar: ['التباين', 'إمكانية الوصول', 'AAA'],
+    },
+  },
+  {
     id: 'appearance.arabic-face',
     section: 'appearance',
     labelKey: 'settings.appearance.arabicFace.label',

@@ -59,18 +59,21 @@ export interface ContrastPair {
 }
 
 /**
- * The pairs a palette must satisfy. Body text on the two surfaces it is read on,
- * secondary text, and the two boundaries the interface draws.
+ * The pairs a palette owns and must satisfy.
+ *
+ * Only palette tokens appear here on purpose. The text colours (`--text`,
+ * `--text-muted`) live in the light and dark blocks of globals.css, not in the
+ * palette, so a picker that marked a palette on them would be measuring a
+ * combination the palette does not decide; the design-token contrast test covers
+ * those pairs where both halves are known.
  */
 export const PALETTE_CONTRAST_PAIRS: readonly ContrastPair[] = [
-  { id: 'text-on-bg', fg: '--text', bg: '--hub-bg' },
-  { id: 'text-on-panel', fg: '--text', bg: '--hub-panel' },
-  { id: 'text-on-panel-2', fg: '--text', bg: '--hub-panel-2' },
-  { id: 'muted-on-bg', fg: '--text-muted', bg: '--hub-bg' },
-  { id: 'accent-on-bg', fg: '--ac-strong', bg: '--hub-bg', large: true },
   { id: 'border-on-bg', fg: '--hub-border', bg: '--hub-bg', ui: true },
   { id: 'border-strong-on-bg', fg: '--hub-border-strong', bg: '--hub-bg', ui: true },
   { id: 'border-strong-on-panel-2', fg: '--hub-border-strong', bg: '--hub-panel-2', ui: true },
+  { id: 'accent-on-bg', fg: '--ac-strong', bg: '--hub-bg', large: true },
+  { id: 'accent-on-panel-2', fg: '--ac-strong', bg: '--hub-panel-2', large: true },
+  { id: 'accent-mid-on-bg', fg: '--ac-mid', bg: '--hub-bg', ui: true },
 ]
 
 export interface PairResult {
