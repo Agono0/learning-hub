@@ -250,6 +250,8 @@ import { savedExamPlansMigration } from './352-saved-exam-plans'
 import { scenePrefsMigration } from './355-scene-prefs'
 import { examCorpusMigration } from './367-exam-corpus'
 import { examProfileVersionCorpusMigration } from './368-exam-profile-version-corpus'
+import { examPassagesMigration } from './369-exam-passages'
+import { examProfileVersionPassagesMigration } from './370-exam-profile-version-passages'
 import { calendarFeedTokensMigration } from './428-calendar-feed-tokens'
 import { deckPauseMigration } from './429-deck-pause'
 import { vacationMigration } from './430-vacation-mode'
@@ -516,6 +518,8 @@ export const MIGRATIONS: readonly Migration[] = [
   quoteOfDayMigration,
   examCorpusMigration,
   examProfileVersionCorpusMigration,
+  examPassagesMigration,
+  examProfileVersionPassagesMigration,
   presenceSessionsMigration,
   collabOpsMigration,
   commentModerationMigration,

@@ -38,6 +38,9 @@ import type {
 import type { LhcfCourse, LhcfLesson } from '@learning-hub/core/curriculum'
 import type { RememberedColumn } from '@learning-hub/core/databases/import-mapping-memory'
 import type {
+  ExamPassageAtVersion,
+  ExamPassageFootnote,
+  ExamPassageLanguage,
   ExamQuestionAtVersion,
   ExamQuestionLevel,
   ExamQuestionPayload,
@@ -7948,6 +7951,11 @@ export const examProfileVersions = table(
       .$type<readonly ExamQuestionAtVersion[]>()
       .notNull()
       .default([]),
+    /** The passages those questions read from, as they stood (ARE-129 rule 4). */
+    passages: text('passages', { mode: 'json' })
+      .$type<readonly ExamPassageAtVersion[]>()
+      .notNull()
+      .default([]),
     /** The author's line for this publish; empty is allowed (ARE-210 rule 2). */
     changelog: text('changelog').notNull().default(''),
     createdAt: text('created_at')
@@ -9067,6 +9075,8 @@ export const examQuestions = table(
     prompt: text('prompt').notNull(),
     promptDirection: text('prompt_direction').$type<ExamTextDirection>().notNull().default('auto'),
     payload: text('payload', { mode: 'json' }).$type<ExamQuestionPayload>().notNull(),
+    /** The passage this question reads from, by stable id (ARE-129). */
+    passageStableId: text('passage_stable_id'),
     /** Shown only after grading (ARE-128 rule 1). */
     explanation: text('explanation').notNull().default(''),
     /** Newest revision; matches the last row written for this question. */
@@ -9117,6 +9127,51 @@ export const examQuestionRevisions = table(
   (t) => [uniqueIndex('exam_question_revisions_q_rev_uq').on(t.questionId, t.revision)],
 )
 export type ExamQuestionRevisionRow = typeof examQuestionRevisions.$inferSelect
+/**
+ * An authored exam passage (spec 24/09 ARE-129): the text a set of questions
+ * reads from, with its declared language and direction and its glossary
+ * footnotes. A passage a running exam reads from is locked for edits until the
+ * attempt closes (rule 4), so publishing freezes the passages into the version
+ * beside the questions that point at them.
+ */
+export const examPassages = table(
+  'exam_passages',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    profileId: integer('profile_id')
+      .notNull()
+      .references(() => examProfiles.id, { onDelete: 'cascade' }),
+    /** Stable across every edit and never reused, like a question's (ARE-211). */
+    stableId: text('stable_id').notNull(),
+    title: text('title').notNull(),
+    body: text('body').notNull(),
+    language: text('language').$type<ExamPassageLanguage>().notNull(),
+    /** Declared, not derived: `auto` follows the language (LAN-003). */
+    direction: text('direction').$type<ExamTextDirection>().notNull().default('auto'),
+    /** Glossary footnotes, each anchored to a span of the body (rule 2). */
+    footnotes: text('footnotes', { mode: 'json' })
+      .$type<readonly ExamPassageFootnote[]>()
+      .notNull()
+      .default([]),
+    /** Words in the body, counted with Arabic marks stripped (rule 3). */
+    wordCount: integer('word_count').notNull().default(0),
+    /** Reading speed for the estimate; null falls back to the profile's. */
+    wordsPerMinute: integer('words_per_minute'),
+    retiredAt: text('retired_at'),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [
+    uniqueIndex('exam_passages_profile_stable_uq').on(t.profileId, t.stableId),
+    index('exam_passages_profile_idx').on(t.profileId),
+  ],
+)
+export type ExamPassageRow = typeof examPassages.$inferSelect
+
 // ==== end lane A17 / spec 24 corpus additions ==================================
 
 /**
