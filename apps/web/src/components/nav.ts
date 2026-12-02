@@ -88,6 +88,7 @@ import {
   Zap,
   MapPin,
   HeartPulse,
+  Building2,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
@@ -526,6 +527,7 @@ export const NAV: NavGroup[] = [
       { href: '/private-vault', label: 'Private vault', icon: KeyRound },
       { href: '/workspace-audit', label: 'Audit log', icon: ScrollText },
       { href: '/workspace-roles', label: 'Roles', icon: UserCog },
+      { href: '/workspace-admin', label: 'Workspace admin', icon: Building2 },
       { href: '/access', label: 'What I can reach', icon: ShieldCheck },
       { href: '/sessions', label: 'Sessions', icon: MonitorSmartphone },
       { href: '/step-up', label: 'Proof of identity', icon: KeyRound },

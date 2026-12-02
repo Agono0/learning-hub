@@ -1,6 +1,11 @@
 'use client'
 import React from 'react'
-import type { DatabaseState, DatabaseView, ViewConfig } from '@learning-hub/core/databases/index'
+import {
+  missingRequiredFilter,
+  type DatabaseState,
+  type DatabaseView,
+  type ViewConfig,
+} from '@learning-hub/core/databases/index'
 import { DatabasePresentationSettings } from './DatabasePresentationSettings'
 import { DatabaseFilterBuilder } from './DatabaseFilterBuilder'
 import { DatabaseSortEditor } from './DatabaseSortEditor'
@@ -31,6 +36,9 @@ export function DatabaseViewSettings({
   onReset: () => void
   t: Translate
 }) {
+  // The database provides the "missing required values" preset (DBS-464 rule 3); it is a normal
+  // filter once applied, so the user can edit or clear it like any other.
+  const incomplete = missingRequiredFilter(state.properties)
   return (
     <details className="my-4 min-w-0 rounded-xl border border-neutral-300 p-3 dark:border-neutral-600">
       <summary className="min-h-11 cursor-pointer py-2 font-medium">
@@ -67,6 +75,15 @@ export function DatabaseViewSettings({
               </details>
             )}
           </div>
+        )}
+        {incomplete && (
+          <button
+            type="button"
+            className={control}
+            onClick={() => onChange({ ...config, filter: incomplete })}
+          >
+            {t('database.views.missingRequiredPreset')}
+          </button>
         )}
         <DatabaseFilterBuilder
           state={state}

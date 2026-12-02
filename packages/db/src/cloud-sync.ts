@@ -730,6 +730,7 @@ export async function executeCloudSync(opts: {
       'db_rows',
       'db_values',
       'db_views',
+      'db_auto_counters',
       'sync_merge_reports',
       'sync_merge_conflicts',
       // Credentials. `backupAll()` does not name these as device-local, so without this line the

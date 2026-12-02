@@ -11,11 +11,16 @@
  */
 import { useEffect, useRef, useState } from 'react'
 import { WifiOff, X } from 'lucide-react'
+import { useStoredSetting } from '../lib/settings-store'
 import { useAnnounce } from './LiveAnnouncer'
 import { announcementForVisibility } from './offline-banner-announce'
+import { offlineBannerTexts } from './offline-banner-strings'
 
 export function OfflineBanner() {
   const announce = useAnnounce()
+  const { title, body, dismiss, dir } = offlineBannerTexts(
+    useStoredSetting<string>('language.locale'),
+  )
   const [offline, setOffline] = useState(false)
   const [dismissed, setDismissed] = useState(false)
   const [mounted, setMounted] = useState(false)
@@ -44,28 +49,28 @@ export function OfflineBanner() {
   useEffect(() => {
     const message = announcementForVisibility(
       { wasVisible: previousVisible.current, isVisible: visible },
-      "You're offline. Saved data still works. Changes that need the server will show an error until you reconnect.",
+      `${title} ${body}`,
     )
     previousVisible.current = visible
     if (message) announce(message)
-  }, [visible, announce])
+  }, [visible, announce, title, body])
 
   if (!mounted || !offline || dismissed) return null
 
   return (
     <div
       role="status"
+      dir={dir}
       className="flex items-center gap-2 rounded-lg bg-amber-500/10 px-3 py-2 text-sm text-status-warning-text dark:text-status-warning-text"
     >
       <WifiOff className="h-4 w-4 shrink-0" aria-hidden />
       <p className="min-w-0 flex-1">
-        <span className="font-medium">You're offline.</span> Saved data still works — changes that
-        need the server will show an error until you reconnect.
+        <span className="font-medium">{title}</span> {body}
       </p>
       <button
         type="button"
         onClick={() => setDismissed(true)}
-        aria-label="Dismiss offline notice"
+        aria-label={dismiss}
         className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-tertiary transition-colors hover:bg-neutral-100 hover:text-strong focus-visible:ring-2 focus-visible:ring-(--ac-strong) dark:hover:bg-(--hub-panel-2)"
       >
         <X className="h-4 w-4" aria-hidden />
