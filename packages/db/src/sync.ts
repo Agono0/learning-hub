@@ -100,6 +100,8 @@ export const SKIP_TABLES = new Set([
   'design_versions',
   // Inbox rules audit (lane L6): the before-state log is per device, so a remote device's undo history means nothing here.
   'capture_rule_log',
+  // Capture merge audit (migration 523): note ids are remapped per device, so a merge's undo is device-local.
+  'capture_merges',
   // Automations, webhooks and API keys (lane L7): server-local, and secrets never sync.
   'automation_rules',
   'automation_runs',
@@ -531,6 +533,9 @@ export function computeRecordNaturalKey(
       return `name:${str(row['name_key'])}`
     case 'capture_rules':
       return `rule:${str(row['rule_key'])}`
+    // Source library (migration 523): created_at plus the title identifies one source across devices.
+    case 'capture_sources':
+      return `created:${str(row['created_at'])}:title:${str(row['title'])}`
     case 'concept_dependencies':
       return `src:${str(row['source_concept'])}:tgt:${str(row['target_concept'])}`
     case 'seasonal_progress':
