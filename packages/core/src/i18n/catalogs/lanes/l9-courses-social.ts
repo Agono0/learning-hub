@@ -1641,6 +1641,17 @@ export const en: Record<string, string> = {
   'l9.bank.pin.pin': 'Use this bank',
   'l9.bank.pin.pinning': 'Pinning',
   'l9.bank.pin.manage': 'Manage banks',
+  // ── LMS-211 / LMS-212: the dependency views an author reads ──
+  'l9.deps.deck.title': 'Who this deck reaches',
+  'l9.deps.deck.shared': 'More than one course uses this deck.',
+  'l9.deps.deck.single': 'One course uses this deck.',
+  'l9.deps.deck.learners': 'Learners reached',
+  'l9.deps.deck.courseLearners': 'Learners on this course',
+  'l9.deps.deck.empty': 'No course uses this deck yet.',
+  'l9.deps.track.title': 'Track order',
+  'l9.deps.track.clear': 'The order matches every prerequisite.',
+  'l9.deps.track.learnerOrder': 'The order a learner walks',
+  'l9.deps.error': 'Could not load this view. Try again in a moment.',
 }
 
 export const ar: Record<string, string> = {
@@ -3245,4 +3256,15 @@ export const ar: Record<string, string> = {
   'l9.bank.pin.pin': 'استخدم هذا البنك',
   'l9.bank.pin.pinning': 'جارٍ التثبيت',
   'l9.bank.pin.manage': 'إدارة البنوك',
+  // ── LMS-211 / LMS-212: the dependency views an author reads ──
+  'l9.deps.deck.title': 'من تصل إليهم هذه المجموعة',
+  'l9.deps.deck.shared': 'أكثر من دورة تستخدم هذه المجموعة.',
+  'l9.deps.deck.single': 'دورة واحدة تستخدم هذه المجموعة.',
+  'l9.deps.deck.learners': 'المتعلمون الذين تصلهم',
+  'l9.deps.deck.courseLearners': 'المتعلمون في هذه الدورة',
+  'l9.deps.deck.empty': 'لا تستخدم أي دورة هذه المجموعة بعد.',
+  'l9.deps.track.title': 'ترتيب المسار',
+  'l9.deps.track.clear': 'الترتيب يوافق كل متطلب سابق.',
+  'l9.deps.track.learnerOrder': 'الترتيب الذي يسلكه المتعلم',
+  'l9.deps.error': 'تعذر تحميل هذا العرض. حاول بعد قليل.',
 }
