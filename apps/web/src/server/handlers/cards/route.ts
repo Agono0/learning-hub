@@ -4,9 +4,10 @@
  */
 import { and, eq, desc, inArray, sql, type SQL } from 'drizzle-orm'
 import { z } from 'zod'
-import { db, cards, withTransaction } from '@learning-hub/db'
+import { db, cards, withTransaction, MAX_ROW_LIMIT, rowLimit } from '@learning-hub/db'
 import { eventBus } from '@learning-hub/core'
 import { lintCard, validateCardContent, type LintResult } from '@learning-hub/core'
+import { cardPreviewText, sortCardsByText } from '@learning-hub/core'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -56,21 +57,31 @@ export const GET = withRoute(async (req: Request) => {
   const deckId = url.searchParams.get('deckId')
   const tags = url.searchParams.get('tags') // comma-separated; card must contain all
   const state = url.searchParams.get('state') // 0 new | 1 learning | 2 review | 3 relearning
+  // Text order (spec 10.40 LCL-001): `sort=text` orders by the card's own text under the
+  // reader's collation; anything else keeps the newest-first list.
+  const sortKey = url.searchParams.get('sort') === 'text' ? 'text' : 'created'
+  const direction = url.searchParams.get('dir') === 'asc' ? 'asc' : 'desc'
+  const locale = url.searchParams.get('locale') || 'en'
   // Clamp: a negative value is SQLite's "no limit" and NaN binds as NULL, either of
   // which bypassed the 500-row cap. Invalid (non-finite / negative) falls back to the default.
   const rawLimit = Number(url.searchParams.get('limit') ?? 200)
   const limit =
     Number.isFinite(rawLimit) && rawLimit >= 0 ? Math.min(Math.floor(rawLimit), 500) : 200
+  const rawOffset = Number(url.searchParams.get('offset') ?? 0)
+  const offset = Number.isFinite(rawOffset) && rawOffset > 0 ? Math.floor(rawOffset) : 0
 
   const filters: SQL[] = []
   if (deckId) filters.push(eq(cards.deckId, Number(deckId)))
   if (state !== null && state !== '') filters.push(eq(cards.state, Number(state)))
+  // A text order has to see the whole filtered set before it can page it, so it reads up to
+  // the row guard's ceiling and says when it hit it; the created order keeps the small read.
+  const readLimit = sortKey === 'text' ? rowLimit(MAX_ROW_LIMIT, MAX_ROW_LIMIT) : limit + offset
   let rows = await db
     .select()
     .from(cards)
     .where(filters.length ? and(...filters) : undefined)
     .orderBy(desc(cards.createdAt))
-    .limit(limit)
+    .limit(readLimit)
 
   if (tags) {
     const wanted = tags
@@ -80,7 +91,20 @@ export const GET = withRoute(async (req: Request) => {
     rows = rows.filter((row) => wanted.every((t) => row.tags.includes(t)))
   }
 
-  return Response.json({ cards: rows })
+  const total = rows.length
+  const truncated = sortKey === 'text' && total >= MAX_ROW_LIMIT
+
+  if (sortKey === 'text') {
+    const ordered = sortCardsByText(
+      rows.map((row) => ({ row, id: row.id, text: cardPreviewText(row.type, row.content) ?? '' })),
+      { locale, direction, primary: locale.toLowerCase().startsWith('ar') ? 'arabic' : 'latin' },
+    )
+    rows = ordered.slice(offset, offset + limit).map((entry) => entry.row)
+  } else {
+    rows = rows.slice(offset, offset + limit)
+  }
+
+  return Response.json({ cards: rows, sort: { key: sortKey, dir: direction }, total, truncated })
 })
 
 export const POST = withRoute(async (req: Request) => {

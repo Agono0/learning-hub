@@ -61,7 +61,7 @@ export interface MergePlan {
 
 export type MergeError = 'too-few' | 'too-many' | 'duplicate-id' | 'empty' | 'too-long'
 
-export type MergeResult = { ok: true; plan: MergePlan } | { ok: false; error: MergeError }
+export type CaptureMergeResult = { ok: true; plan: MergePlan } | { ok: false; error: MergeError }
 
 const clean = (s: string) => s.replace(/\r\n?/g, '\n').trim()
 
@@ -113,7 +113,7 @@ export function mergeKey(now: Date, firstId: number): string {
  * the order the user clicked in. The heading of each part is `## <first line>` and the source
  * sits on a line under it, so the part reads as the capture did.
  */
-export function planMerge(items: MergeInput[], now: Date = new Date()): MergeResult {
+export function planMerge(items: MergeInput[], now: Date = new Date()): CaptureMergeResult {
   if (items.length < MIN_MERGE_ITEMS) return { ok: false, error: 'too-few' }
   if (items.length > MAX_MERGE_ITEMS) return { ok: false, error: 'too-many' }
   const ids = new Set(items.map((i) => i.id))

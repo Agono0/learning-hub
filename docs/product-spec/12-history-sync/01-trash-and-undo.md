@@ -97,7 +97,7 @@ Baseline read at commit 37105ab in `packages/core/src/tasks/trash.ts` (30 day TT
 - **Data:** `trash_entries.expires_at` computed at insert; index on `expires_at`.
 - **API and events:** `POST /api/trash/purge` (internal), event `trash.purged` with count and bytes.
 - **UI:** header sentence with the window, per-entry days left, purge report line.
-- **Repo placement:** `packages/core/src/trash/retention.ts` (new), reuse of `daysUntilExpiry` and `isExpired` logic.
+- **Repo placement:** Real: `TRASH_TTL_DAYS`, `daysUntilExpiry` and `isExpired` in `packages/core/src/tasks/trash.ts`, task only, and a deletions list at `apps/web/app/settings/deletions/page.tsx` (30 days, search, CSV). Not built: one constant across types, and an "N days left" display in the list.
 - **Dependencies:** HIS-001.
 - **Acceptance:**
   - [ ] One constant drives every type.

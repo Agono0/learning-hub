@@ -9,7 +9,7 @@
  */
 import { z } from 'zod'
 import { captureOrganizeRepo } from '@learning-hub/db'
-import { normalizeStaleDays } from '@learning-hub/core/capture/digest'
+import { normalizeStaleDays } from '@learning-hub/core/capture/organize-digest'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

@@ -15,7 +15,7 @@ import {
   planArchiveStale,
   type DigestCapture,
   type CaptureSource,
-} from '@learning-hub/core/capture/digest'
+} from '@learning-hub/core/capture/organize-digest'
 import {
   planFolderDissolve,
   planFolderMove,
@@ -37,7 +37,7 @@ import {
   planBulkTagMove,
   type BulkCapture,
   type BulkTagMoveOptions,
-} from '@learning-hub/core/capture/bulk'
+} from '@learning-hub/core/capture/organize-bulk'
 import {
   urlKey,
   validateSource,

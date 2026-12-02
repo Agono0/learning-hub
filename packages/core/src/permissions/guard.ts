@@ -76,6 +76,33 @@ export const PUBLIC_ROUTES: Readonly<Record<string, string>> = {
     'native first-run set-up; the handler itself refuses anything but an in-process call',
 }
 
+/**
+ * The second half of the inventory this file has always claimed to hold. The header above says
+ * "the route inventory below is the declaration half", and until this table existed the only
+ * inventory below it was the public list: a non-public route could be declared only by being made
+ * public or by growing a baseline that says it can only shrink. This is where a guarded route
+ * states its rule instead. `isDeclaredRoute` is the predicate for that three-state question;
+ * `isPublicRoute` stays exactly as it was, because public is still its own question.
+ *
+ * Routes that are not public, each with the rule its handler already enforces before it answers
+ * (PRM-080). `PUBLIC_ROUTES` says what may answer without a principal, and this says what a
+ * guarded route refuses. An entry is a claim about the handler, so it is only written when the
+ * handler's own code makes the refusal, not from a comment, and not for a route whose guard is
+ * still to be built.
+ */
+export const GUARDED_ROUTES: Readonly<Record<string, string>> = {
+  'api/marketplace/moderators':
+    'owner-only (workspace rule 11): the handler refuses any principal that is not the install owner with a 403 owner_required, because this route grants and revokes the moderator allowlist and the allowlist cannot bootstrap itself',
+}
+
+/** True when a route path is declared, either public or guarded with a named rule. */
+export function isDeclaredRoute(path: string): boolean {
+  return (
+    Object.prototype.hasOwnProperty.call(PUBLIC_ROUTES, path) ||
+    Object.prototype.hasOwnProperty.call(GUARDED_ROUTES, path)
+  )
+}
+
 /** True when a route path is declared public. */
 export function isPublicRoute(path: string): boolean {
   return Object.prototype.hasOwnProperty.call(PUBLIC_ROUTES, path)

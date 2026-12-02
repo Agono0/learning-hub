@@ -9,7 +9,7 @@
  */
 import { z } from 'zod'
 import { captureOrganizeRepo } from '@learning-hub/db'
-import { parseLinkList } from '@learning-hub/core/capture/bulk'
+import { parseLinkList } from '@learning-hub/core/capture/organize-bulk'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

@@ -16,7 +16,7 @@ import {
   localDay,
   searchDigest,
   weeklyDigest,
-} from '@learning-hub/core/capture/digest'
+} from '@learning-hub/core/capture/organize-digest'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
