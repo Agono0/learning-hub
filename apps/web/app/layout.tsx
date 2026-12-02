@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from 'next'
-import { IBM_Plex_Sans_Arabic, Inter, Newsreader, Sora } from 'next/font/google'
+import { IBM_Plex_Sans_Arabic, Inter, Newsreader, Noto_Naskh_Arabic, Sora } from 'next/font/google'
 import './globals.css'
 import { Providers } from '@/components/Providers'
 import { AppShell } from '@/components/AppShell'
@@ -50,6 +50,20 @@ const arabic = IBM_Plex_Sans_Arabic({
   display: 'swap',
 })
 
+/**
+ * The second bundled Arabic face (THM-004). Naskh is the face readers of
+ * classical and religious texts expect, and it sets taller ascenders and deeper
+ * descenders than Plex, so it carries its own leading (ARABIC_FACE_LEADING in
+ * @learning-hub/core) instead of inheriting Plex's. Bundled the same way, so the
+ * font picker never triggers a download and the choice works offline.
+ */
+const arabicNaskh = Noto_Naskh_Arabic({
+  subsets: ['arabic'],
+  weight: ['400', '700'],
+  variable: '--font-arabic-naskh',
+  display: 'swap',
+})
+
 export const metadata: Metadata = {
   title: 'Learning HUB',
   description: 'The research-backed self-learning system',
@@ -78,7 +92,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
-      className={`dark ${sora.variable} ${inter.variable} ${newsreader.variable} ${arabic.variable}`}
+      className={`dark ${sora.variable} ${inter.variable} ${newsreader.variable} ${arabic.variable} ${arabicNaskh.variable}`}
       data-theme="atelier"
       suppressHydrationWarning
     >

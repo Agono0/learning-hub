@@ -34,7 +34,11 @@ describe('Arabic typography', () => {
   })
 
   it('routes Arabic text through the bundled face', () => {
-    expect(css).toMatch(/:lang\(ar\)[^{]*\{[^}]*font-family:\s*var\(--font-arabic\)/)
+    // The family now comes from --lh-arabic-face (THM-004's per-device choice),
+    // with the bundled Plex face as the fallback before the applier runs.
+    expect(css).toMatch(
+      /:lang\(ar\)[^{]*\{[^}]*font-family:\s*var\(--lh-arabic-face,\s*var\(--font-arabic\)\)/,
+    )
   })
 
   it('removes letter-spacing in RTL documents', () => {
@@ -42,8 +46,11 @@ describe('Arabic typography', () => {
   })
 
   it('gives Arabic prose more leading than Latin, and headings less than prose', () => {
-    const prose = /:lang\(ar\)[^{]*:where\(p,[^)]*\)\s*\{[^}]*line-height:\s*([0-9.]+)/
-    const heading = /:lang\(ar\)[^{]*:where\(h1,[^)]*\)\s*\{[^}]*line-height:\s*([0-9.]+)/
+    // Leading is a variable now, per face (THM-004 rule 3). The fallback in
+    // each rule is the number to hold to: it is what renders before the
+    // applier writes the chosen face's leading.
+    const prose = /:lang\(ar\)[^{]*:where\(p,[^)]*\)\s*\{[^}]*line-height:\s*var\(--lh-arabic-leading,\s*([0-9.]+)\)/
+    const heading = /:lang\(ar\)[^{]*:where\(h1,[^)]*\)\s*\{[^}]*line-height:\s*var\(--lh-arabic-heading,\s*([0-9.]+)\)/
     const proseLead = Number(prose.exec(css)?.[1])
     const headingLead = Number(heading.exec(css)?.[1])
     expect(proseLead).toBeGreaterThan(1.6)

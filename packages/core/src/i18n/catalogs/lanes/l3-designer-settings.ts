@@ -751,6 +751,17 @@ export const en: Record<string, string> = {
   'settings.appearance.fontScale.option.default': 'Default',
   'settings.appearance.fontScale.option.large': 'Large',
   'settings.appearance.fontScale.option.xlarge': 'Extra large',
+  'settings.appearance.arabicFace.label': 'Arabic font',
+  'settings.appearance.arabicFace.description':
+    'The face Arabic text renders in. Bundled with the app, so it works offline. Applies to this device only.',
+  'settings.appearance.arabicFace.option.plex': 'Plex Sans Arabic',
+  'settings.appearance.arabicFace.option.naskh': 'Noto Naskh Arabic',
+  'settings.appearance.arabicFace.option.system': 'System font',
+  'settings.appearance.arabicFace.systemWarning':
+    'The system font differs from device to device, and its diacritics sit differently. Marks may look crowded or clipped on some devices.',
+  'settings.appearance.arabicFace.previewLabel': 'Preview at 150% text size',
+  'settings.appearance.arabicFace.reset': 'Reset to the default font',
+  'settings.appearance.arabicFace.attribution': '{family}, {license}',
   'settings.appearance.editorWidth.label': 'Editor width',
   'settings.appearance.editorWidth.description':
     'How wide a line of text can get while you write. Printing and export keep their own widths.',
@@ -2329,6 +2340,17 @@ export const ar: Record<string, string> = {
   'settings.appearance.fontScale.option.default': 'افتراضي',
   'settings.appearance.fontScale.option.large': 'كبير',
   'settings.appearance.fontScale.option.xlarge': 'كبير جدًا',
+  'settings.appearance.arabicFace.label': 'الخط العربي',
+  'settings.appearance.arabicFace.description':
+    'الخط الذي يُعرض به النص العربي. مضمَّن مع التطبيق، فيعمل دون إنترنت. يخص هذا الجهاز فقط.',
+  'settings.appearance.arabicFace.option.plex': 'بلكس سانس عربي',
+  'settings.appearance.arabicFace.option.naskh': 'نوتو نسخ عربي',
+  'settings.appearance.arabicFace.option.system': 'خط النظام',
+  'settings.appearance.arabicFace.systemWarning':
+    'خط النظام يختلف من جهاز لآخر، وتشكيله يجلس على غير ما اعتدته. قد تظهر الحركات متزاحمة أو مقصوصة على بعض الأجهزة.',
+  'settings.appearance.arabicFace.previewLabel': 'معاينة بحجم نص ١٥٠٪',
+  'settings.appearance.arabicFace.reset': 'العودة إلى الخط الافتراضي',
+  'settings.appearance.arabicFace.attribution': '{family}، {license}',
   'settings.appearance.editorWidth.label': 'عرض المحرر',
   'settings.appearance.editorWidth.description':
     'أقصى عرض لسطر النص أثناء الكتابة. للطباعة والتصدير عروضهما الخاصة.',

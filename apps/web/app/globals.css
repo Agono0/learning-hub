@@ -1763,7 +1763,12 @@ html[data-lh-contrast='more'] :focus-visible {
    still wins over the Tailwind utilities it has to replace; code and mono stay
    Latin because a code sample is not prose. */
 :lang(ar) :where(:not(code, pre, kbd, samp)) {
-  font-family: var(--font-arabic), var(--font-body), ui-sans-serif, system-ui, sans-serif;
+  /* --lh-arabic-face is written on <html> by the appearance applier from the
+     per-device font choice (THM-004): Plex Sans Arabic, Noto Naskh Arabic, or
+     system-ui for the device stack. The fallback keeps Arabic in a bundled face
+     even before the applier runs (server render, first paint). */
+  font-family: var(--lh-arabic-face, var(--font-arabic)), var(--font-body), ui-sans-serif,
+    system-ui, sans-serif;
 }
 
 /* Tracking is a Latin habit. In an RTL document every element gets none. */
@@ -1775,9 +1780,18 @@ html[data-lh-contrast='more'] :focus-visible {
    below the baseline, so the same 1.5 that reads well in English crowds the
    lines. Headings lead tighter than body, but not as tight as the Latin 1.15. */
 :lang(ar) :where(p, li, dd, dt, blockquote, figcaption, td, th) {
-  line-height: 1.75;
+  /* Leading follows the chosen face's metrics, not a single number: Naskh needs
+     more room for its marks than Plex does (THM-004 rule 3). */
+  line-height: var(--lh-arabic-leading, 1.75);
 }
 :lang(ar) :where(h1, h2, h3, h4, h5, h6) {
-  line-height: 1.35;
+  line-height: var(--lh-arabic-heading, 1.35);
   letter-spacing: 0;
+}
+
+/* Marks sit outside the em box, so a tight container clips them even when the
+   leading is right. Arabic runs get a little block padding of their own; the
+   preview in Settings > Appearance renders at 150% text size to prove it. */
+:lang(ar) :where(p, li, dd, dt, blockquote, figcaption, td, th) {
+  padding-block: 0.08em;
 }
