@@ -5,7 +5,9 @@ import {
   isLoopbackHost,
   isValidPort,
   parseHostFlag,
+  parseWebhookSpec,
   resolveListenConfig,
+  WEBHOOK_TIMEOUT_MS,
 } from '../src/platform-server'
 
 describe('server listen config (PLAT-1771)', () => {
@@ -90,5 +92,60 @@ describe('server listen config (PLAT-1771)', () => {
     expect(isValidPort('0')).toBe(false)
     expect(isValidPort(' 3300 ')).toBe(true)
     expect(isValidPort(undefined)).toBe(false)
+  })
+})
+
+describe('webhook subscriptions (PLAT-1774)', () => {
+  const known = ['deck.created', 'card.reviewed'] as const
+
+  it('parses comma-separated eventName=url pairs, trimming around both sides', () => {
+    expect(
+      parseWebhookSpec('deck.created=http://a.test/hook, card.reviewed = http://b.test/x', known),
+    ).toEqual({
+      targets: [
+        { event: 'deck.created', url: 'http://a.test/hook' },
+        { event: 'card.reviewed', url: 'http://b.test/x' },
+      ],
+      skipped: [],
+    })
+  })
+
+  it('returns nothing for an absent or blank spec', () => {
+    for (const spec of [undefined, '', '   ']) {
+      expect(parseWebhookSpec(spec, known)).toEqual({ targets: [], skipped: [] })
+    }
+  })
+
+  it('skips a malformed entry instead of failing the whole spec', () => {
+    const parsed = parseWebhookSpec(
+      'deck.created=http://a.test, nonsense, =http://c.test, deck.created=',
+      known,
+    )
+    expect(parsed.targets).toEqual([{ event: 'deck.created', url: 'http://a.test' }])
+    expect(parsed.skipped).toEqual([
+      { reason: 'malformed' },
+      { reason: 'malformed' },
+      { reason: 'malformed' },
+    ])
+  })
+
+  it('treats a trailing equals sign as malformed, even when whitespace follows it', () => {
+    // The implementation trims the entry BEFORE looking for `=`, so
+    // 'deck.created= ' is 'deck.created=' by the time it is checked, and the
+    // equals is last: malformed, not an empty url.
+    expect(parseWebhookSpec('deck.created= ', known)).toEqual({
+      targets: [],
+      skipped: [{ reason: 'malformed' }],
+    })
+  })
+
+  it('skips an event outside the catalog and names it', () => {
+    const parsed = parseWebhookSpec('not.an.event=http://a.test', known)
+    expect(parsed.targets).toEqual([])
+    expect(parsed.skipped).toEqual([{ reason: 'unknown-event', event: 'not.an.event' }])
+  })
+
+  it('keeps the delivery timeout at three seconds', () => {
+    expect(WEBHOOK_TIMEOUT_MS).toBe(3000)
   })
 })
