@@ -43,6 +43,7 @@ import * as a11m from './a11-calibration-panel'
 import * as l11bpr from './l11b-print'
 import * as l11bdc from './l11b-deck-color'
 import * as l11bp from './l11b-deck-pause'
+import * as a16 from './a16-offline-stale'
 import * as l7rf from './l7-review-flow'
 import * as l11b from './l11b-calendar-feed'
 import * as l11br from './l11b-card-replace'
@@ -91,6 +92,7 @@ export const LANE_FILES = {
   'l11b-daily-goal': l11bg,
   'a11-calibration-panel': a11m,
   'l11b-deck-pause': l11bp,
+  'a16-offline-stale': a16,
   'l7-review-flow': l7rf,
   'l11b-calendar-feed': l11b,
   'l11c-template-links': l11c,
