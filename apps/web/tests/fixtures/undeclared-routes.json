@@ -507,6 +507,7 @@
     "api/saved-searches/[name]",
     "api/scaffolding",
     "api/scenes",
+    "api/scenes/[id]",
     "api/scenes/order",
     "api/scenes/slots",
     "api/search",

@@ -8362,6 +8362,25 @@ export const sceneSlots = table(
 export type SceneSlotRow = typeof sceneSlots.$inferSelect
 
 /**
+ * Which scenes the list leaves out (spec 08 AMB-14100). A preference about the
+ * list, not a property of the scene, so it lives beside the scene row rather
+ * than inside the shareable scene document. One row per scene; `updatedAt` is
+ * what makes the last write win across devices (AMB-14103).
+ */
+export const scenePrefs = table(
+  'scene_prefs',
+  {
+    sceneId: text('scene_id').primaryKey(),
+    hidden: integer('hidden', { mode: 'boolean' }).notNull().default(false),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [index('scene_prefs_hidden_idx').on(t.hidden)],
+)
+export type ScenePrefRow = typeof scenePrefs.$inferSelect
+
+/**
  * Saved mixer presets (AMB-103). Channels only — never the background or the
  * timer — so one preset applies across scenes. `sceneId` records the scene the
  * preset was captured from, for the "used in" line; it is not a foreign key,
