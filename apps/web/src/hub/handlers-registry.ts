@@ -473,6 +473,9 @@ import * as curriculumCourseIdLog from '../server/handlers/curriculum/courses/[i
 import * as curriculumCourseId from '../server/handlers/curriculum/courses/[id]/route'
 import * as curriculumCourseExport from '../server/handlers/curriculum/courses/[id]/export/route'
 import * as curriculumCourseExam from '../server/handlers/curriculum/courses/[id]/exam/route'
+import * as curriculumBanks from '../server/handlers/curriculum/banks/route'
+import * as curriculumBankById from '../server/handlers/curriculum/banks/[id]/route'
+import * as curriculumCourseBank from '../server/handlers/curriculum/courses/[id]/bank/route'
 import * as curriculumCourseCertificate from '../server/handlers/curriculum/courses/[id]/certificate/route'
 import * as curriculumLessonId from '../server/handlers/curriculum/lessons/[id]/route'
 import * as curriculumPractice from '../server/handlers/curriculum/practice/route'
@@ -1043,6 +1046,9 @@ add('curriculum/courses/[id]/log', curriculumCourseIdLog)
 add('curriculum/courses/[id]', curriculumCourseId)
 add('curriculum/courses/[id]/export', curriculumCourseExport)
 add('curriculum/courses/[id]/exam', curriculumCourseExam)
+add('curriculum/banks', curriculumBanks)
+add('curriculum/banks/[id]', curriculumBankById)
+add('curriculum/courses/[id]/bank', curriculumCourseBank)
 add('curriculum/courses/[id]/certificate', curriculumCourseCertificate)
 add('curriculum/lessons/[id]', curriculumLessonId)
 add('curriculum/practice', curriculumPractice)

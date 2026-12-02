@@ -39,6 +39,8 @@ export const ROUTE_TITLE_KEYS: Readonly<Record<string, string>> = {
   '/course-path': 'route.title.course-path',
   '/courses': 'shell.nav.courses',
   '/courses/certificate': 'route.title.courses.certificate',
+  '/courses/banks': 'l9.bank.listTitle',
+  '/courses/bank': 'l9.bank.title',
   '/courses/certificates': 'l9.sheet.listTitle',
   '/courses/assignments': 'route.title.courses.assignments',
   '/courses/course': 'route.title.courses.course',
