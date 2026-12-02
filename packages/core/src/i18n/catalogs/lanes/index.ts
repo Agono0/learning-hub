@@ -41,6 +41,7 @@ import * as l11bp from './l11b-deck-pause'
 import * as l7rf from './l7-review-flow'
 import * as l11b from './l11b-calendar-feed'
 import * as l11br from './l11b-card-replace'
+import * as a16 from './a16-idea-inbox'
 
 export const LANE_FILES = {
   'l1-editor-databases': l1,
@@ -80,6 +81,7 @@ export const LANE_FILES = {
   'l11b-deck-pause': l11bp,
   'l7-review-flow': l7rf,
   'l11b-calendar-feed': l11b,
+  'a16-idea-inbox': a16,
 } as const
 
 export const LANE_EN: Record<string, string> = Object.assign(

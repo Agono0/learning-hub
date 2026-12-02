@@ -334,6 +334,8 @@
     "api/ideas/brainwrite",
     "api/ideas/council",
     "api/ideas/evolve",
+    "api/ideas/links",
+    "api/ideas/projects",
     "api/ideas/resurface",
     "api/images",
     "api/images/[id]",

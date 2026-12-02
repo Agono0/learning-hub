@@ -243,6 +243,8 @@ import * as ideasBrainwrite from '../server/handlers/ideas/brainwrite/route'
 import * as ideasCouncil from '../server/handlers/ideas/council/route'
 import * as ideasEvolve from '../server/handlers/ideas/evolve/route'
 import * as ideasId from '../server/handlers/ideas/[id]/route'
+import * as ideasLinks from '../server/handlers/ideas/links/route'
+import * as ideasProjects from '../server/handlers/ideas/projects/route'
 import * as ideasResurface from '../server/handlers/ideas/resurface/route'
 import * as ideas from '../server/handlers/ideas/route'
 import * as imagesId from '../server/handlers/images/[id]/route'
@@ -830,6 +832,8 @@ add('ideas/[id]', ideasId)
 add('ideas/brainwrite', ideasBrainwrite)
 add('ideas/council', ideasCouncil)
 add('ideas/evolve', ideasEvolve)
+add('ideas/links', ideasLinks)
+add('ideas/projects', ideasProjects)
 add('ideas/resurface', ideasResurface)
 add('images', images)
 add('images/[id]', imagesId)
