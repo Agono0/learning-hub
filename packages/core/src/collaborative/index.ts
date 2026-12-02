@@ -1,1 +1,5 @@
 export * from './collaborative-engine'
+export * from './row-merge'
+export * from './structure-ops'
+export * from './edit-hints'
+export * from './undo'
