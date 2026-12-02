@@ -4,11 +4,13 @@
  */
 import { removePageGuest } from '@learning-hub/db'
 import { withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { notFound, pageAction, pageScope } from '../../../_collab'
 
 type Context = { params: Promise<{ id: string; guestId: string }> }
 
 export const DELETE = withRoute(async (req: Request, ctx: Context) => {
+  requirePrincipal(req)
   const { guestId } = await ctx.params
   pageScope(req)
   return pageAction(() => {

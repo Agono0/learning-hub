@@ -101,5 +101,5 @@ Header: code read on branch docs/product-spec-1 (head 001cacf429b46026bbbd65e1d3
   - [ ] The MCP search honors the journal's privacy setting once one exists.
 - **Test plan:** a CLI test with a fixed clock near local midnight; an MCP tool test for result shape.
 - **Sources:** `apps/cli/src/commands/lifestyle.ts` (verified), `apps/mcp/src/tools/lifestyle.ts` (verified).
-- **Baseline:** `[x]` terminal and MCP readouts ship: `apps/cli/src/commands/lifestyle.ts`. `[ ]` no privacy gate.
+- **Baseline:** `[x]` terminal and MCP readouts ship: `apps/cli/src/commands/lifestyle.ts`; `journal show` and `journal show week` now use the local day and exactly seven local days; MCP `journal_search` returns nothing while journal search is off. `[ ]` the CLI still prints no mood label and `journal write` still defaults to the UTC day.
 - **Arabic and RTL:** a terminal prints Arabic in logical order, and many terminals shape it poorly. The CLI adds no direction marks around Arabic text.
