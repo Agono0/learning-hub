@@ -29,7 +29,7 @@ The cost of deriving a key has to rise over time. These entries say how the vaul
   - [ ] The old weakness limit is stated.
 - **Test plan:** a parameter test, an old item test, a tamper test.
 - **Sources:** our design.
-- **Baseline:** `[~]` the cost is recorded in the key ring: `kdf: 'PBKDF2-SHA256'` and `iterations` in its params (`packages/core/src/private-vault/key-ring.ts:27`, 28), written at 129 and checked by `checkParams` (87) against `MAX_ITERATIONS = 2_000_000` (22) and `MIN_ITERATIONS` (16). `sync-crypto.ts` records `iterations` per payload (26, 39). What does not exist is a per-item record in the vault entry itself.
+- **Baseline:** `[~]` the cost is recorded in the key ring: `kdf: 'PBKDF2-SHA256'` and `iterations` in its params (`packages/core/src/private-vault/key-ring.ts:27`, 28), written at 129 and checked by `checkParams` (87) against `MAX_ITERATIONS = 2_000_000` (22) and `MIN_ITERATIONS` (16). `packages/core/src/sync-crypto.ts` records `iterations` per payload (26, 39). What does not exist is a per-item record in the vault entry itself.
 - **Arabic and RTL:** The details line is Arabic.
 
 ### ENC-781 Raising the default for new writes
