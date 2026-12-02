@@ -79,10 +79,16 @@ export function parseDiagnostics(output) {
  * so they run under this process's node.
  */
 function tscBinary() {
-  for (const bin of [join(root, 'node_modules', '.bin', 'tsc'), join(WEB, 'node_modules', '.bin', 'tsc')]) {
+  for (const bin of [
+    join(root, 'node_modules', '.bin', 'tsc'),
+    join(WEB, 'node_modules', '.bin', 'tsc'),
+  ]) {
     if (existsSync(bin)) return bin
   }
-  for (const base of [join(root, 'node_modules', 'typescript'), join(WEB, 'node_modules', 'typescript')]) {
+  for (const base of [
+    join(root, 'node_modules', 'typescript'),
+    join(WEB, 'node_modules', 'typescript'),
+  ]) {
     const manifest = join(base, 'package.json')
     if (!existsSync(manifest)) continue
     const bin = JSON.parse(readFileSync(manifest, 'utf8')).bin
@@ -138,8 +144,9 @@ function scan() {
     `${run.stdout ?? ''}${run.stderr ?? ''}`,
   )
 
-  const version = spawnSync(process.execPath, [tsc, '--version'], { encoding: 'utf8' })
-    .stdout?.trim()
+  const version = spawnSync(process.execPath, [tsc, '--version'], {
+    encoding: 'utf8',
+  }).stdout?.trim()
   console.log(
     `scanned ${files.length} files under apps/web/src and apps/web/app in ${seconds}s ` +
       `(${version ?? 'tsc'}, --noResolve, no module graph)`,
