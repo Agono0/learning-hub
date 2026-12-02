@@ -47,9 +47,7 @@ export interface OfflineState {
 }
 
 export type OfflineEvent =
-  | { type: 'failure'; at: number; cachedAt?: number }
-  | { type: 'success' }
-  | { type: 'dismissed' }
+  { type: 'failure'; at: number; cachedAt?: number } | { type: 'success' } | { type: 'dismissed' }
 
 export interface OfflineEffects {
   /** Show the one notice for this drop. */
@@ -68,7 +66,13 @@ export interface OfflineTransition {
 const QUIET: OfflineEffects = { notice: false, announce: false, markSavedData: false }
 
 export function initialOfflineState(): OfflineState {
-  return { offline: false, noticeShown: false, showingSavedData: false, cachedAt: null, failures: 0 }
+  return {
+    offline: false,
+    noticeShown: false,
+    showingSavedData: false,
+    cachedAt: null,
+    failures: 0,
+  }
 }
 
 /**

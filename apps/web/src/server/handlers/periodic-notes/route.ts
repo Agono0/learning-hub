@@ -14,6 +14,7 @@ import {
 } from '@learning-hub/core/note-system/index'
 import { isDailyDate } from '@learning-hub/core/pages/index'
 import { ApiError, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageScope } from '../pages/route'
 
 /**
@@ -62,6 +63,7 @@ export const GET = withRoute(async (req: Request) =>
   }),
 )
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, open)
   return pageAction(() => {
     const scope = pageScope(req)
@@ -87,6 +89,7 @@ export const POST = withRoute(async (req: Request) => {
   })
 })
 export const PUT = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, z.object({ weekStart: z.enum(WEEK_STARTS) }).strict())
   return pageAction(() =>
     Response.json({ weekStart: setWeekStart(pageScope(req), body.weekStart) }),

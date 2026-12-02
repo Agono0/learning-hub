@@ -19,6 +19,7 @@ import {
 import { podcastScript, studyGuide } from '@learning-hub/core/media'
 import { requireAI, AIUnavailableError, type AIClient } from '@/lib/ai'
 import { aiErrorResponse, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { insertGeneratedCourse } from '@/lib/curriculum-server'
 
 const generateSchema = z.object({
@@ -27,6 +28,7 @@ const generateSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, generateSchema)
   const kind = body.kind
   const payload = body.payload ?? {}

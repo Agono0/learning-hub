@@ -26,10 +26,22 @@ const FALLBACK: Record<string, string> = {
     'The offline queue is over its limit. Nothing is dropped, but new edits may fail.',
   'sync.rejected-title': 'Changes the server refused',
   'sync.rejected-item': '{page}: {reason}',
+  'sync.rejected-copy': 'Copy the change',
   'sync.dismiss': 'Dismiss',
   'sync.clear-warning': 'Clearing site data now loses {count} unsent changes.',
   'sync.unreadable':
     'Your queued changes could not be read. They are kept aside, not discarded, and nothing has been sent.',
+}
+
+/**
+ * Copy a refused change's text (PGS-1223 rule 4): the person keeps the words the server refused,
+ * rather than retyping them from a one-line reason. Returns false when the browser offers no
+ * clipboard, so a caller can say so instead of pretending the copy happened.
+ */
+export function copyRejectedText(body: string): boolean {
+  if (typeof navigator === 'undefined' || !navigator.clipboard) return false
+  void navigator.clipboard.writeText(body)
+  return true
 }
 
 const t0: Translate = (key, params) => {
@@ -105,7 +117,7 @@ export function SyncStatusView({
               {t(snapshot.warning === 'over-limit' ? 'sync.warning-over' : 'sync.warning-near')}
             </p>
           )}
-          {snapshot.unreadable !== null && (
+          {Boolean(snapshot.unreadable) && (
             <p
               role="alert"
               className="mt-2 text-rose-700 dark:text-rose-400"
@@ -129,6 +141,14 @@ export function SyncStatusView({
                 {snapshot.rejected.map((change) => (
                   <li key={change.seq}>
                     {t('sync.rejected-item', { page: change.pageId, reason: change.reason })}
+                    <button
+                      type="button"
+                      className="ml-2 underline"
+                      data-testid={`sync-rejected-copy-${change.seq}`}
+                      onClick={() => copyRejectedText(change.body)}
+                    >
+                      {t('sync.rejected-copy')}
+                    </button>
                   </li>
                 ))}
               </ul>

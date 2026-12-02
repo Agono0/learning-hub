@@ -31,6 +31,7 @@ import {
 import { dayKey } from '@learning-hub/core'
 import { getAISettingsFromDb } from '@/lib/ai'
 import { jsonError, readJson, tzOffsetFromQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 /** Prompt builders per feature. Query/body params only — DB lookups happen here. */
 async function buildPrompt(
@@ -158,7 +159,8 @@ async function buildPrompt(
  * GET — without `feature`: discovery (provider, configured, feature list).
  * With `feature`: the envelope + manual mode for that feature.
  */
-export async function GET(req: Request) {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const url = new URL(req.url)
   const featureName = url.searchParams.get('feature')
   const settings = await getAISettingsFromDb()
@@ -207,7 +209,7 @@ export async function GET(req: Request) {
     instructions:
       'Copy the envelope JSON into any chatbot (paste the system block as the system/first message, the prompt block as your message). Paste the raw reply below to validate it here.',
   })
-}
+})
 
 const postSchema = z.object({
   feature: z.string().min(1, 'feature required'),
@@ -219,6 +221,7 @@ const postSchema = z.object({
 
 /** POST — with `result`: validate a pasted reply; with `params` only: build the envelope (large payloads). */
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, postSchema)
   const feature = getAIFeature(body.feature)
   if (!feature) {
