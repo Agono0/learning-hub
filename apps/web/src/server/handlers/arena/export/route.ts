@@ -10,12 +10,14 @@ import { z } from 'zod'
 import { listArenaRunsForExport } from '@learning-hub/db'
 import { arenaRunsToCsv, buildArenaExport, type ArenaExportRun } from '@learning-hub/core'
 import { readQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const querySchema = z.object({
   format: z.enum(['csv', 'json']).default('csv'),
 })
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const { format } = readQuery(req, querySchema)
   const runs: ArenaExportRun[] = listArenaRunsForExport().map((r) => ({
     id: r.id,

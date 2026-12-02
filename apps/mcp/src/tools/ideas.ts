@@ -15,6 +15,7 @@ import {
   createHybridIdea,
   createIdea,
   createIdeaLink,
+  IdeaLinkError,
   getIdea,
   ideaSearch,
   listIdeas,
@@ -72,8 +73,14 @@ export const ideaTools: RegisteredTool[] = [
       context: z.string().optional().describe('WHY they are connected'),
     },
     ({ fromId, toId, type, context }) => {
-      const link = createIdeaLink({ fromIdeaId: fromId, toIdeaId: toId, type, context })
-      return json({ ok: true, link })
+      try {
+        const link = createIdeaLink({ fromIdeaId: fromId, toIdeaId: toId, type, context })
+        return json({ ok: true, link })
+      } catch (e) {
+        // A refused link (self link, unknown idea) is a result the model can read, not a crash.
+        if (e instanceof IdeaLinkError) return json({ ok: false, error: e.message })
+        throw e
+      }
     },
   ),
   tool(
