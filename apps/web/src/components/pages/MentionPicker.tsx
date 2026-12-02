@@ -1,5 +1,11 @@
 'use client'
 import React, { useMemo } from 'react'
+import {
+  foldName,
+  mentionQuery as coreMentionQuery,
+  rankCandidates,
+  type MentionPerson,
+} from '@learning-hub/core/comments/mention-picker'
 
 export interface MentionCandidate {
   id: string
@@ -9,34 +15,50 @@ export interface MentionCandidate {
 }
 
 /**
- * The word being typed after an `@`, or null when the caret is not in a mention. The caret is a
- * code point index so Arabic and emoji names keep their offsets.
+ * The word being typed after an `@`, or null when the caret is not in a mention. Core owns the
+ * rule (PGS-315): the trigger only counts at the start of the comment or after a space, so an
+ * email address typed mid-sentence does not open the picker, and the caret is a code point index
+ * so Arabic and emoji names keep their offsets.
  */
 export function mentionQuery(text: string, caret: number): string | null {
-  const chars = [...text]
-  const at = Math.max(0, Math.min(caret, chars.length))
-  let start = at - 1
-  while (start >= 0 && !/\s/.test(chars[start]!)) start -= 1
-  const word = chars.slice(start + 1, at).join('')
-  if (!word.startsWith('@')) return null
-  return word.slice(1)
+  return coreMentionQuery(text, caret)
 }
 
-/** People whose name or hint holds the query, case and accent insensitive, capped for the popover. */
+/** A candidate as core ranks people: access first, then recent interaction. */
+function asPerson(candidate: MentionCandidate): MentionPerson {
+  return {
+    id: candidate.id,
+    displayName: candidate.name,
+    lastKnownName: candidate.name,
+    hasPageAccess: true,
+    lastInteractionAt: 0,
+  }
+}
+
+/**
+ * People whose name holds the query, ranked by core (`rankCandidates`: Arabic letter form folding,
+ * so a name typed without its hamza still matches, names that start with the query first, then
+ * the most recent interaction). A hint match, such as an email or a role, is appended after the
+ * name matches because core does not read hints.
+ */
 export function filterMentions(
   people: readonly MentionCandidate[],
   query: string,
   limit = 6,
 ): MentionCandidate[] {
-  const needle = query.trim().toLocaleLowerCase()
-  const matches = needle
-    ? people.filter(
-        (person) =>
-          person.name.toLocaleLowerCase().includes(needle) ||
-          (person.hint ?? '').toLocaleLowerCase().includes(needle),
-      )
-    : [...people]
-  return matches.slice(0, limit)
+  const byId = new Map(people.map((person) => [person.id, person]))
+  const ranked = rankCandidates(people.map(asPerson), query, limit)
+    .map((person) => byId.get(person.id))
+    .filter((person): person is MentionCandidate => person !== undefined)
+  if (ranked.length >= limit) return ranked
+  const needle = foldName(query)
+  if (needle === '') return ranked
+  const seen = new Set(ranked.map((person) => person.id))
+  const byHint = people.filter(
+    (person) =>
+      !seen.has(person.id) && person.hint !== undefined && foldName(person.hint).includes(needle),
+  )
+  return [...ranked, ...byHint].slice(0, limit)
 }
 
 /**
