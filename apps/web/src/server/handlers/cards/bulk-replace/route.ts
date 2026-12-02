@@ -12,7 +12,12 @@
  */
 import { z } from 'zod'
 import { planReplace, replaceLogLine, writeField } from '@learning-hub/core/cards/find-replace'
-import { applyCardReplace, cardsForReplace, recordCardVersion } from '@learning-hub/db'
+import {
+  applyCardReplace,
+  cardsForReplace,
+  recordCardVersion,
+  recordDeckChange,
+} from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -82,5 +87,14 @@ export const POST = withRoute(async (req: Request) => {
   }
 
   const undoId = applyCardReplace({ field: plan.field, logLine, entries })
+  // One line for the run, not one per card (spec 10.52 CHS-001 rule 1: a bulk edit is a change to
+  // the deck's shape). Only a deck-scoped run can name a deck; a visible-scope run spans decks.
+  if (body.deckId) {
+    recordDeckChange({
+      deckId: body.deckId,
+      kind: 'bulk-edit',
+      facts: { count: plan.count },
+    })
+  }
   return Response.json({ ...preview, ran: true, undoId, logLine })
 })
