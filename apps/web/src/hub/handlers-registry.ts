@@ -459,6 +459,7 @@ import * as curriculumCertificateLifecycle from '../server/handlers/curriculum/c
 import * as curriculumCompletionAudits from '../server/handlers/curriculum/completion-audits/route'
 import * as curriculumLearnerExport from '../server/handlers/curriculum/learner-export/route'
 import * as curriculumMyCertificates from '../server/handlers/curriculum/my-certificates/route'
+import * as curriculumPassMark from '../server/handlers/curriculum/pass-mark/route'
 import * as curriculumRecertification from '../server/handlers/curriculum/recertification/route'
 import * as verifyCertificate from '../server/handlers/verify/certificate/route'
 import * as curriculumLearnerRecord from '../server/handlers/curriculum/learner-record/route'
@@ -1028,6 +1029,7 @@ add('curriculum/certificate-lifecycle', curriculumCertificateLifecycle)
 add('curriculum/completion-audits', curriculumCompletionAudits)
 add('curriculum/learner-export', curriculumLearnerExport)
 add('curriculum/my-certificates', curriculumMyCertificates)
+add('curriculum/pass-mark', curriculumPassMark)
 add('curriculum/recertification', curriculumRecertification)
 add('verify/certificate', verifyCertificate)
 add('curriculum/learner-record', curriculumLearnerRecord)
