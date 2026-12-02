@@ -12,7 +12,7 @@
  *
  * All three render from src/components/nav.ts.
  */
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { Suspense, useEffect, useMemo, useRef, useState } from 'react'
 import { createSyncBatcher, type SyncBatcher } from '@/lib/sync-batcher'
 import Link from 'next/link'
 import { RouteFocus } from './RouteFocus'
@@ -39,6 +39,8 @@ import { NotificationBell } from './NotificationBell'
 import { CommandPalette, openCommandPalette } from './CommandPalette'
 import { NotesCommandHost } from './notes/NotesCommandHost'
 import { QuickHudModal } from './QuickHudModal'
+import { NavTracker } from './NavTracker'
+import { NavHistoryBar } from './NavHistoryBar'
 import { OnboardingWizard } from './OnboardingWizard'
 import { UpdateController } from './UpdateController'
 import { apiGet, apiSend, hubStoragePersistent, onHubStoragePersistence } from '@/lib/transport'
@@ -678,6 +680,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         <SnoozeRunner />
         <QuickHudModal />
         <OnboardingWizard />
+        <Suspense fallback={null}>
+          <NavTracker />
+        </Suspense>
         <main
           id="main-content"
           tabIndex={-1}
@@ -688,6 +693,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <UpdateController />
             <StorageWarning />
             <PermissionNudge />
+            <NavHistoryBar />
             {children}
           </div>
         </main>

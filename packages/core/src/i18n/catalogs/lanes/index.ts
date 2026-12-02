@@ -69,6 +69,7 @@ import * as l7g from './l7g-exposure'
 import * as a16ib from './a16-idea-inbox'
 import * as l7d from './l7d-resurface'
 import * as l7f from './l7f-observed'
+import * as a16n from './a16-nav'
 
 export const LANE_FILES = {
   'l1-editor-databases': l1,
@@ -136,6 +137,7 @@ export const LANE_FILES = {
   'l7d-resurface': l7d,
   'l7f-observed': l7f,
   'a16-maint': a16m,
+  'a16-nav': a16n,
 } as const
 
 export const LANE_EN: Record<string, string> = Object.assign(
