@@ -42,7 +42,10 @@ export interface EasyDayMove {
 const DAY_MS = 86_400_000
 
 /** The calendar day and weekday of an instant in a zone, without relying on the host's zone. */
-export function localDay(instant: string | Date, timeZone: string): { day: string; weekday: number } {
+export function localDay(
+  instant: string | Date,
+  timeZone: string,
+): { day: string; weekday: number } {
   const date = typeof instant === 'string' ? new Date(instant) : instant
   const parts = new Intl.DateTimeFormat('en-CA', {
     timeZone,
@@ -75,7 +78,8 @@ export function applyEasyDays(input: EasyDayMoveInput): EasyDayMove {
   const easy = new Set(input.easyDays.filter((d) => Number.isInteger(d) && d >= 0 && d <= 6))
   const slack = cleanSlack(input.slackDays ?? EASY_DAY_SLACK_DAYS)
 
-  if (easy.size === 0 || !easy.has(weekday)) return { day, moved: false, reason: 'not-easy', shift: 0 }
+  if (easy.size === 0 || !easy.has(weekday))
+    return { day, moved: false, reason: 'not-easy', shift: 0 }
   if (slack === 0) return { day, moved: false, reason: 'no-slack', shift: 0 }
   if (easy.size >= 7) return { day, moved: false, reason: 'no-lighter-day', shift: 0 }
 

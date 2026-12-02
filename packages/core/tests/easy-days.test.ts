@@ -23,12 +23,21 @@ describe('easy days', () => {
   })
 
   it('keeps the exact day when there is no slack', () => {
-    const move = applyEasyDays({ dueAt: FRIDAY, timeZone: 'Africa/Cairo', easyDays: [5], slackDays: 0 })
+    const move = applyEasyDays({
+      dueAt: FRIDAY,
+      timeZone: 'Africa/Cairo',
+      easyDays: [5],
+      slackDays: 0,
+    })
     expect(move).toEqual({ day: '2026-12-04', moved: false, reason: 'no-slack', shift: 0 })
   })
 
   it('keeps the exact day when every weekday is marked easy', () => {
-    const move = applyEasyDays({ dueAt: FRIDAY, timeZone: 'Africa/Cairo', easyDays: [0, 1, 2, 3, 4, 5, 6] })
+    const move = applyEasyDays({
+      dueAt: FRIDAY,
+      timeZone: 'Africa/Cairo',
+      easyDays: [0, 1, 2, 3, 4, 5, 6],
+    })
     expect(move).toEqual({ day: '2026-12-04', moved: false, reason: 'no-lighter-day', shift: 0 })
   })
 
