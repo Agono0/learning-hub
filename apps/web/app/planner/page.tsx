@@ -153,6 +153,11 @@ export default function PlannerPage() {
     [busy],
   )
 
+  const { data, isError, error, refetch } = useQuery<PlannerData>({
+    queryKey: ['study-plan'],
+    queryFn: () => apiGet<PlannerData>('/api/study-plan', { tz: new Date().getTimezoneOffset() }),
+  })
+
   // Exam windows: the learner's own list, and today's blocks read against it (AMB-506).
   const [windows, setWindows] = usePlannerWindows()
   const examCourses = useMemo(
@@ -167,10 +172,6 @@ export default function PlannerPage() {
     () => (todayBlocks?.blocks ?? []).reduce((total, block) => total + block.minutes, 0),
     [todayBlocks],
   )
-  const { data, isError, error, refetch } = useQuery<PlannerData>({
-    queryKey: ['study-plan'],
-    queryFn: () => apiGet<PlannerData>('/api/study-plan', { tz: new Date().getTimezoneOffset() }),
-  })
 
   // The same blocks as a list a learner can read: time, what it is for, and the mark the calendar
   // put on it (AMB-505). The label is the block's own, or the course it belongs to.

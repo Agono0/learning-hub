@@ -65,7 +65,11 @@ export async function makeTestOwner(
   }
 }
 
-let cached: { dbPath: string | undefined; headers: Record<string, string> } | null = null
+let cached: {
+  dbPath: string | undefined
+  headers: Record<string, string>
+  actorId: string
+} | null = null
 
 /**
  * Synchronous owner headers for suites that build requests in a plain `req()` helper. Pairs once
@@ -88,7 +92,7 @@ export function ownerHeaders(origin = 'http://localhost'): Record<string, string
     host: new URL(origin).host,
     'sec-fetch-site': 'same-origin',
   }
-  cached = { dbPath, headers }
+  cached = { dbPath, headers, actorId: r.actorId }
   return headers
 }
 
