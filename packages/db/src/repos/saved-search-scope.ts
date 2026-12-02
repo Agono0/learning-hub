@@ -1,5 +1,5 @@
 /**
- * Scope for saved searches (migration 504, spec 09 COL-125 rule 1). Reads and writes only the
+ * Scope for saved searches (migration 507, spec 09 COL-125 rule 1). Reads and writes only the
  * `scope` column of live rows in the existing saved_searches table; naming, validation and the
  * sync tombstones stay with `saved-searches.ts`.
  */
