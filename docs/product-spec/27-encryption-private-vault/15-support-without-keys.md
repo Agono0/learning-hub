@@ -223,7 +223,7 @@ Support helps people with encrypted data every day. These entries define what su
   - [ ] The no-network test exists.
 - **Test plan:** the no-network test in CI, manual script (run the check on a healthy and a broken install).
 - **Sources:** our design.
-- **Baseline:** `[~]` BUILT: a self-check - `runHealthCheck` (`packages/core/src/vault/health.ts`), mounted by `apps/web/src/components/VaultHealthStudio.tsx`. NOT BUILT: a check that names support or the recovery key.
+- **Baseline:** `[~]` BUILT: a self-check - `runHealthCheck` (`packages/core/src/vault/health.ts`), imported by `apps/web/src/components/VaultHealthStudio.tsx:16` and rendered by the page `apps/web/app/vault-health/page.tsx:4`. NOT BUILT: a check that names support or the recovery key.
 - **Arabic and RTL:** The three states are three fixed Arabic words and each line fits one row.
 
 ### ENC-148 Support scripts are versioned with the app
