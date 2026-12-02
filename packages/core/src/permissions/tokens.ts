@@ -34,6 +34,9 @@ export const TOKEN_RESERVED_CAPABILITIES: readonly string[] = [
   'danger.delete-workspace',
   'danger.transfer-ownership',
   'audit.read',
+  // A moderation decision is a person's, recorded against their session actor; a key that outlives
+  // the person must never carry it (rule 11).
+  'marketplace.moderate',
 ]
 
 export type TokenError =

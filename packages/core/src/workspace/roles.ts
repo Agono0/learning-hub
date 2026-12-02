@@ -19,6 +19,7 @@ import {
   BUILTIN_ROLES,
   CAPABILITIES,
   CAPABILITY_AREAS,
+  isAllowlistOnly,
   resolveRoleCapabilities,
   validateCustomRole,
   type BuiltinRole,
@@ -79,7 +80,12 @@ export function roleChecklist(): {
 }[] {
   return CAPABILITY_AREAS.map((area) => ({
     area,
-    items: CAPABILITIES.filter((c) => c.area === area).map((c) => ({ id: c.id, label: c.label })),
+    // An allowlist-only capability is never a role's to grant (rule 11), so the checklist omits it:
+    // a checkbox that could not be saved would be a lie on screen.
+    items: CAPABILITIES.filter((c) => c.area === area && !isAllowlistOnly(c.id)).map((c) => ({
+      id: c.id,
+      label: c.label,
+    })),
   })).filter((group) => group.items.length > 0)
 }
 
