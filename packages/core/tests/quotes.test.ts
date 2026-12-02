@@ -1,137 +1,227 @@
 import { describe, it, expect } from 'vitest'
-import { dailyQuote, milestoneQuote, MILESTONE_TAGS, type QuoteLike } from '../src/quotes'
+import { CATALOGS } from '../src/i18n/index'
+import {
+  addToCollection,
+  citationFor,
+  collectionCounts,
+  commentBlock,
+  createCollection,
+  createQuote,
+  deleteCollection,
+  exportQuotes,
+  hasComment,
+  lengthNote,
+  markStale,
+  moveInCollection,
+  quoteHeading,
+  reanchor,
+  renameCollection,
+  searchQuotes,
+  setComment,
+  sourceTarget,
+  staleState,
+  wordCount,
+  type Quote,
+  type QuoteCollection,
+} from '../src/quote-tools'
 
-describe('Quotes Selection Logic', () => {
-  const sampleQuotes: QuoteLike[] = [
-    {
-      id: 1,
-      text: 'We are what we repeatedly do. Excellence, then, is not an act, but a habit.',
-      author: 'Will Durant',
-      tags: ['discipline', 'habits'],
-    },
-    {
-      id: 2,
-      text: 'Live as if you were to die tomorrow. Learn as if you were to live forever.',
-      author: 'Mahatma Gandhi',
-      tags: ['learning', 'persistence'],
-    },
-    {
-      id: 3,
-      text: 'The impediment to action advances action. What stands in the way becomes the way.',
-      author: 'Marcus Aurelius',
-      tags: ['persistence', 'adversity'],
-    },
-    {
-      id: 4,
-      text: 'An investment in knowledge pays the best interest.',
-      author: 'Benjamin Franklin',
-      tags: ['mastery', 'wisdom'],
-    },
-  ]
+const NOW = new Date('2026-12-02T10:00:00Z')
+const source = { docId: 'doc-1', title: 'Spacing and retrieval', pageLabel: 'p. 12' }
 
-  describe('dailyQuote', () => {
-    it('picks deterministically for the same date string', () => {
-      const q1 = dailyQuote(sampleQuotes, '2026-11-09')
-      const q2 = dailyQuote(sampleQuotes, '2026-11-09')
-      expect(q1).toEqual(q2)
-      expect(q1.text).toBeDefined()
-    })
+const quote = (over: Partial<Quote> = {}): Quote => ({
+  id: 'q1',
+  text: 'Spacing is the gap between reviews',
+  source: { ...source },
+  collectionIds: [],
+  tags: [],
+  createdAt: NOW.toISOString(),
+  ...over,
+})
 
-    it('works with Date objects', () => {
-      const date = new Date('2026-11-09T14:30:00Z')
-      const q = dailyQuote(sampleQuotes, date)
-      expect(q).toBeDefined()
-      expect(sampleQuotes).toContain(q)
-    })
-
-    it('throws when the quotes pool is empty', () => {
-      expect(() => dailyQuote([], '2026-11-09')).toThrow('no quotes available')
-    })
-
-    it('ignores list order', () => {
-      const reversed = [...sampleQuotes].reverse()
-      expect(dailyQuote(sampleQuotes, '2026-11-09').id).toBe(3)
-      expect(dailyQuote(reversed, '2026-11-09').id).toBe(3)
-    })
-
-    it('keeps the same pick across date forms', () => {
-      expect(dailyQuote(sampleQuotes, '2026-11-09T14:30:00Z').id).toBe(3)
-      expect(dailyQuote(sampleQuotes, new Date('2026-11-09T14:30:00Z')).id).toBe(3)
-    })
-
-    it('picks fixed ids for fixed days', () => {
-      expect(dailyQuote(sampleQuotes, '2026-11-10').id).toBe(1)
-      expect(dailyQuote(sampleQuotes, '2026-11-11').id).toBe(4)
-    })
-
-    it('changes only to the new quote when a quote is added', () => {
-      const added: QuoteLike = {
-        id: 5,
-        text: 'Great things are not done by impulse.',
-        author: 'Vincent van Gogh',
-        tags: ['persistence'],
-      }
-      const grown = [added, ...sampleQuotes]
-      // 2026-11-10 and 2026-11-11 keep their pick; 2026-11-09 moves to the new quote.
-      expect(dailyQuote(grown, '2026-11-10').id).toBe(1)
-      expect(dailyQuote(grown, '2026-11-11').id).toBe(4)
-      expect(dailyQuote(grown, '2026-11-09').id).toBe(5)
-    })
-
-    it('does not change when a quote that was not the pick is removed', () => {
-      const without = sampleQuotes.filter((q) => q.id !== 2)
-      expect(dailyQuote(without, '2026-11-09').id).toBe(3)
-    })
-
-    it('rotates quotes predictably across different dates', () => {
-      const picks = new Set<number>()
-      for (let day = 1; day <= 20; day++) {
-        const d = `2026-11-${String(day).padStart(2, '0')}`
-        const q = dailyQuote(sampleQuotes, d)
-        if (q.id) picks.add(q.id)
-      }
-      expect(picks.size).toBeGreaterThan(1)
-    })
+describe('QTA-001 create a quote from a selection', () => {
+  it('stores the text, the source and a link target', () => {
+    const made = createQuote({ text: 'exact words', source, now: NOW })
+    expect(made.ok).toBe(true)
+    if (!made.ok) return
+    expect(made.quote.text).toBe('exact words')
+    expect(made.quote.source.pageLabel).toBe('p. 12')
+    expect(sourceTarget(made.quote)).toEqual({ docId: 'doc-1', pageLabel: 'p. 12' })
+    expect(quoteHeading(made.quote)).toBe('Spacing and retrieval')
   })
 
-  describe('milestoneQuote', () => {
-    it('prefers quotes matching milestone tags for level-up', () => {
-      const q = milestoneQuote(sampleQuotes, 'level-up')
-      expect(q).toBeDefined()
-      // level-up prefers ['mastery', 'discipline']
-      const hasPreferredTag = (q.tags ?? []).some((t) => MILESTONE_TAGS['level-up']?.includes(t))
-      expect(hasPreferredTag).toBe(true)
-    })
+  it('refuses an empty selection, a source with no document, and 2001 characters', () => {
+    const empty = createQuote({ text: '   ', source, now: NOW })
+    expect(empty.ok).toBe(false)
+    if (!empty.ok) expect(empty.code).toBe('empty_selection')
+    const noSource = createQuote({ text: 'words', source: { docId: '' }, now: NOW })
+    expect(noSource.ok).toBe(false)
+    if (!noSource.ok) expect(noSource.code).toBe('missing_source')
+    expect(createQuote({ text: 'a'.repeat(2000), source, now: NOW }).ok).toBe(true)
+    const over = createQuote({ text: 'a'.repeat(2001), source, now: NOW })
+    expect(over.ok).toBe(false)
+    if (!over.ok) expect(over.code).toBe('too_long')
+  })
+})
 
-    it('prefers quotes matching milestone tags for streak', () => {
-      const q = milestoneQuote(sampleQuotes, 'streak')
-      expect(q).toBeDefined()
-      // streak prefers ['persistence', 'discipline']
-      const hasPreferredTag = (q.tags ?? []).some((t) => MILESTONE_TAGS['streak']?.includes(t))
-      expect(hasPreferredTag).toBe(true)
-    })
+describe('QTA-002 collections', () => {
+  it('is many to many, ordered by hand, and deleting one keeps the quotes', () => {
+    let collection = createCollection('Spacing', NOW, 'c1')
+    const other = createCollection('Sleep', NOW, 'c2')
+    collection = addToCollection(collection, 'q1')
+    collection = addToCollection(collection, 'q2')
+    collection = addToCollection(collection, 'q1')
+    expect(collection.quoteIds).toEqual(['q1', 'q2'])
+    collection = moveInCollection(collection, 'q2', 0)
+    expect(collection.quoteIds).toEqual(['q2', 'q1'])
+    collection = renameCollection(collection, '  Spacing and gaps ')
+    expect(collection.name).toBe('Spacing and gaps')
 
-    it('falls back to the whole quotes pool when no tagged quotes match', () => {
-      const untaggedQuotes: QuoteLike[] = [
-        {
-          id: 10,
-          text: 'Nature does not hurry, yet everything is accomplished.',
-          author: 'Lao Tzu',
-          tags: ['nature'],
-        },
-      ]
-      const q = milestoneQuote(untaggedQuotes, 'level-up')
-      expect(q.id).toBe(10)
-    })
+    const quotes = [
+      quote({ id: 'q1', collectionIds: ['c1', 'c2'] }),
+      quote({ id: 'q2', collectionIds: ['c1'] }),
+    ]
+    expect(collectionCounts([collection, other], quotes)).toEqual([
+      { id: 'c1', name: 'Spacing and gaps', count: 2 },
+      { id: 'c2', name: 'Sleep', count: 1 },
+    ])
+    const removed = deleteCollection([collection, other], quotes, 'c1')
+    expect(removed.ok).toBe(true)
+    if (!removed.ok) return
+    expect(removed.collections).toHaveLength(1)
+    expect(removed.quotes[0]!.collectionIds).toEqual(['c2'])
+  })
+})
 
-    it('throws when the milestone quotes pool is empty', () => {
-      expect(() => milestoneQuote([], 'streak')).toThrow('no quotes available')
+describe('QTA-003 the comment, QTA-004 the length note', () => {
+  it('keeps the comment apart and never touches the quoted words', () => {
+    const withComment = setComment(quote(), '  this is the important part ')
+    expect(withComment.text).toBe('Spacing is the gap between reviews')
+    expect(withComment.comment).toBe('this is the important part')
+    expect(hasComment(withComment)).toBe(true)
+    expect(commentBlock(withComment).comment).toEqual({
+      key: 'quotes.comment.label',
+      params: { text: 'this is the important part' },
     })
+    expect(setComment(withComment, '   ').comment).toBeUndefined()
+  })
 
-    it('is deterministic for the same milestone kind', () => {
-      const pick1 = milestoneQuote(sampleQuotes, 'achievement')
-      const pick2 = milestoneQuote(sampleQuotes, 'achievement')
-      expect(pick1).toEqual(pick2)
+  it('notes a long quote only on export, and the reader can hide it', () => {
+    const long = quote({ text: 'word '.repeat(301) })
+    expect(wordCount(long.text)).toBe(301)
+    expect(lengthNote(long, { onExport: true })?.params.words).toBe(301)
+    expect(lengthNote(long, { onExport: false })).toBeNull()
+    expect(lengthNote(long, { onExport: true, hidden: true })).toBeNull()
+    expect(lengthNote(quote(), { onExport: true })).toBeNull()
+  })
+})
+
+describe('QTA-005 citation, QTA-006 stale text', () => {
+  it('cites what the source carries and marks what it does not', () => {
+    const cited = citationFor(quote(), { author: 'Nunes', title: 'Spacing', year: '2019' })
+    expect(cited.line).toBe('Nunes, 2019, Spacing, p. 12')
+    expect(cited.missing).toEqual([])
+    const partial = citationFor(quote({ source: { docId: 'd' } }), { title: 'Spacing' })
+    expect(partial.line).toBe('Spacing')
+    expect(partial.missing).toEqual(['author', 'year', 'pageLabel'])
+    expect(citationFor(quote(), { title: 'Spacing' }, 'rich').line).toBe('*Spacing* *p. 12*')
+  })
+
+  it('flags a moved, changed or missing source and keeps the stored words', () => {
+    const anchor = { version: 1, quote: quote().text, prefix: '', suffix: '', start: 10 }
+    const anchored = quote({ source: { ...source, anchor } })
+    expect(staleState(anchored, { text: anchored.text, start: 10 })).toBe('current')
+    expect(staleState(anchored, { text: anchored.text, start: 40 })).toBe('moved')
+    expect(staleState(anchored, { text: 'something else entirely', start: 10 })).toBe('changed')
+    expect(staleState(anchored, null)).toBe('missing')
+    const flagged = markStale(anchored, 'changed')
+    expect(flagged.stale).toBe(true)
+    expect(flagged.text).toBe(anchored.text)
+    expect(markStale(flagged, 'current').stale).toBe(false)
+
+    const doc = `intro ${anchored.text} outro`
+    const fixed = reanchor(flagged, doc, { start: 6, end: 6 + anchored.text.length })
+    expect(fixed.quote.text).toBe(anchored.text)
+    expect(fixed.quote.source.anchor?.start).toBe(6)
+    expect(fixed.quote.stale).toBe(false)
+  })
+})
+
+describe('QTA-007 search, QTA-008 export', () => {
+  it('combines filters and folds Arabic', () => {
+    const quotes = [
+      quote({ id: 'q1', tags: ['spacing'], collectionIds: ['c1'] }),
+      quote({
+        id: 'q2',
+        text: 'أحمد في القاهرة',
+        tags: ['سفر'],
+        collectionIds: ['c2'],
+        source: { docId: 'doc-2' },
+      }),
+      quote({
+        id: 'q3',
+        text: 'Sleep consolidates memory',
+        comment: 'check the spacing study',
+        stale: true,
+      }),
+    ]
+    expect(searchQuotes(quotes, { query: 'احمد' }).hits.map((h) => h.id)).toEqual(['q2'])
+    expect(searchQuotes(quotes, { collectionId: 'c1' }).count).toBe(1)
+    expect(searchQuotes(quotes, { tag: 'سفر' }).hits[0]!.id).toBe('q2')
+    expect(searchQuotes(quotes, { staleOnly: true }).hits[0]!.id).toBe('q3')
+    const commentHit = searchQuotes(quotes, { query: 'spacing' })
+    expect(commentHit.hits.map((h) => h.id)).toEqual(['q1', 'q3'])
+    expect(commentHit.hits[1]!.inComment).toBe(true)
+    expect(searchQuotes(quotes, { query: 'zzz' }).emptyKey).toBe('quotes.search.empty')
+  })
+
+  it('exports markdown in collection order without private tags', () => {
+    const collection: QuoteCollection = {
+      id: 'c1',
+      name: 'Spacing and gaps',
+      quoteIds: ['q2', 'q1'],
+      createdAt: NOW.toISOString(),
+    }
+    const quotes = [
+      quote({ id: 'q1', tags: ['spacing', 'private'], comment: 'my note' }),
+      quote({ id: 'q2', text: 'Sleep consolidates memory', tags: [], collectionIds: ['c1'] }),
+    ]
+    const out = exportQuotes(quotes, collection, {
+      markdown: true,
+      includeComments: true,
+      privateTags: ['private'],
     })
+    expect(out.fileName).toBe('spacing-and-gaps.md')
+    expect(out.text.indexOf('Sleep consolidates memory')).toBeLessThan(
+      out.text.indexOf('Spacing is the gap'),
+    )
+    expect(out.text).toContain('my note')
+    expect(out.text).not.toContain('private')
+    expect(out.text).toContain('#spacing')
+    expect(out.lengthNote).toBeNull()
+    const plain = exportQuotes(quotes, null, {})
+    expect(plain.fileName).toBe('quotes.txt')
+    expect(plain.text.startsWith('"')).toBe(true)
+  })
+})
+
+describe('quote message keys resolve in both locales', () => {
+  it('every key the module can return has English and Arabic text', () => {
+    const keys = [
+      'quotes.comment.label',
+      'quotes.length.long',
+      'quotes.search.empty',
+      'quotes.stale.changed',
+      'quotes.stale.moved',
+      'quotes.stale.missing',
+      'quotes.collection.title',
+      'quotes.collection.count',
+      'quotes.export.from',
+      'quotes.export.tags',
+    ]
+    for (const key of keys) {
+      expect(CATALOGS.en[key], `en:${key}`).toBeTruthy()
+      expect(CATALOGS.ar[key], `ar:${key}`).toBeTruthy()
+    }
+    expect(keys).toContain(searchQuotes([], { query: 'x' }).emptyKey)
   })
 })

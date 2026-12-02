@@ -44,6 +44,7 @@ import * as l11br from './l11b-card-replace'
 import * as a18 from './a18-fragments'
 import * as a18o from './a18-outline'
 import * as a18f from './a18-footnotes'
+import * as a18q from './a18-quotes'
 
 export const LANE_FILES = {
   'l1-editor-databases': l1,
@@ -86,6 +87,7 @@ export const LANE_FILES = {
   'a18-fragments': a18,
   'a18-outline': a18o,
   'a18-footnotes': a18f,
+  'a18-quotes': a18q,
 } as const
 
 export const LANE_EN: Record<string, string> = Object.assign(
