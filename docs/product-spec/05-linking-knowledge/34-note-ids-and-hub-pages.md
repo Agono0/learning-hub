@@ -29,12 +29,12 @@ Migration note: any new table below says "new migration, number assigned at impl
 - **Repo placement:** `packages/core/src/pages/human-id.ts` (new).
 - **Dependencies:** KNW-280.
 - **Acceptance:**
-  - [ ] Ids are unique.
-  - [ ] Typed ids resolve.
-  - [ ] Ids are never reused.
+  - [x] Ids are unique.
+  - [x] Typed ids resolve.
+  - [x] Ids are never reused.
 - **Test plan:** counter concurrency test.
 - **Sources:** `../research/roam-inventory-01-core-model.md` (behavior only); our id and hub rules.
-- **Baseline:** [ ] nothing exists for this yet.
+- **Baseline:** [x] rules 1, 2, 3, 4, 5, 6 and 8 as pure rules in `packages/core/src/pages/human-id.ts`: `isValidPrefix` (1 to 6 Latin letters), `formatHumanId` (padded to four digits, growing rather than truncating, or a twelve digit timestamp), `parseHumanId` and `isValidHumanId`, `humanIdFromLink` (plain, aliased, anchored and embedded links), `nextHumanIdValue` and `allocateHumanIds` (the counter moves forward, so a purged number is never reused), `planFormatChange` (existing ids keep their format and a mixed workspace is reported rather than rewritten) and `resolveHumanId` (a typed id finds the stored one, whatever its case or padding). Rule 7, the page info panel and its copy action, and the storage (`pages.human_id`, `workspace_counters`) are not built; this head adds no table.
 - **Arabic and RTL:** Prefix letters are Latin; digits display per setting.
 
 ### KNW-481 [ ] Hub page kind
