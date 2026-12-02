@@ -18,7 +18,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Data:** the existing notification log entry shape; `delivery_attempts` (`new`) adds a failure flag: entry_id, attempted_at, os_result.
 - **API and events:** `GET /api/notifications/history`. Events: `notification.decided` (`new`).
 - **UI:** notification history with the reason beside each row.
-- **Repo placement:** `packages/core/src/notifications/decisions.ts` (`new`) wrapping `evaluateDelivery`.
+- **Repo placement:** `DELIVERY_REASONS`, `REASON_WORDS` and `recordDelivery` in `packages/core/src/observability/reasons.ts`, with `apps/web/src/server/handlers/notifications/log/route.ts`.
 - **Dependencies:** REL-104, REL-1602.
 - **Acceptance:**
   - [ ] Every attempt ends in one of the six decisions.
@@ -46,7 +46,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Data:** the existing `notificationPrefs` fields for quiet hours and do not disturb; no new table.
 - **API and events:** `PATCH /api/notifications/prefs`. Events: `notification.dnd.set` (`new`).
 - **UI:** settings with quiet hours times and the three do-not-disturb presets.
-- **Repo placement:** `packages/core/src/notifications/quiet.ts` (`new`) wrapping `isQuietHours`, `nextDndUntil` and `dndRemainingMs`.
+- **Repo placement:** `isQuietHours` in `packages/core/src/notification-center/index.ts` and `packages/core/src/notification-center/gate.ts`, with the reason code `suppress_quiet_hours` in `packages/core/src/observability/reasons.ts`.
 - **Dependencies:** REL-1601, REL-1606.
 - **Acceptance:**
   - [ ] A midnight-crossing quiet window is handled.
@@ -74,7 +74,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Data:** the existing log entries; no new table.
 - **API and events:** delivery path only. Events: `notification.catchup.sent`, `notification.dropped` (`new`).
 - **UI:** history rows marked as catch-up or dropped.
-- **Repo placement:** `packages/core/src/notifications/catchup.ts` (`new`).
+- **Repo placement:** Not built. No catch-up, coalesce, burst or missed-reminder logic in `packages/core/src/notification-center/gate.ts` or `index.ts`; the only digest reference is catalog copy in `index.ts`. The catch-up rule belongs in `planCatchUp` in `packages/core/src/notifications/catchup.ts` (new).
 - **Dependencies:** REL-1601, REL-1602.
 - **Acceptance:**
   - [ ] At most one catch-up per category per local day.
@@ -102,7 +102,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Data:** the existing notification log; a retention job in `apps/worker/src/` (`new` work).
 - **API and events:** `GET /api/notifications/history`. No event on view (`proposal`).
 - **UI:** history screen with the one-line caveat.
-- **Repo placement:** `packages/core/src/notifications/history.ts` (`new`).
+- **Repo placement:** `GET` and `POST` in `apps/web/src/server/handlers/notifications/log/route.ts`, with the history surface in `apps/web/src/components/NotificationCenter.tsx`.
 - **Dependencies:** REL-1601, REL-604.
 - **Acceptance:**
   - [ ] No open, read, tap or dismissal field exists.
@@ -158,7 +158,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Data:** the existing `notificationPrefs` shape (`notificationPrefsSchema`); no new table.
 - **API and events:** `PATCH /api/notifications/prefs`. Events: `notification.prefs.changed` (`new`).
 - **UI:** settings grouped by the four categories.
-- **Repo placement:** `packages/core/src/notifications/prefs.ts` (`new`).
+- **Repo placement:** `GET` and `PUT` in `apps/web/src/server/handlers/notifications/prefs/route.ts`, which re-validates and drops unknown channel ids against `NOTIFICATION_CHANNELS`.
 - **Dependencies:** REL-1601, REL-1607.
 - **Acceptance:**
   - [ ] All 12 channels appear with a description from the catalog.

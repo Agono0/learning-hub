@@ -18,7 +18,7 @@ Header: repo checked at commit 547fd378. Template: `../00-entry-template.md`. Gr
 - **Data:** none.
 - **API and events:** a CI workflow.
 - **UI:** none.
-- **Repo placement:** `.github/workflows/native-check.yml`:`:1` to `:25`
+- **Repo placement:** Not built on main. `.github/workflows/native-check.yml` does not exist; this entry covers its lines 1 to 25. The restoration is in review as #1424.
 - **Dependencies:** REL-101
 - **Acceptance:**
   - [ ] The rule is exact.
@@ -44,7 +44,7 @@ Header: repo checked at commit 547fd378. Template: `../00-entry-template.md`. Gr
 - **Data:** none.
 - **API and events:** none.
 - **UI:** none.
-- **Repo placement:** `.github/workflows/native-check.yml`:`:27` to `:42`
+- **Repo placement:** Not built on main. `.github/workflows/native-check.yml` does not exist; this entry covers its lines 27 to 42. The restoration is in review as #1424.
 - **Dependencies:** REL-101
 - **Acceptance:**
   - [ ] The rule is exact.
@@ -70,7 +70,7 @@ Header: repo checked at commit 547fd378. Template: `../00-entry-template.md`. Gr
 - **Data:** none.
 - **API and events:** none.
 - **UI:** none.
-- **Repo placement:** `.github/workflows/native-check.yml`:`:43` to `:52`
+- **Repo placement:** Not built on main. `.github/workflows/native-check.yml` does not exist; this entry covers its lines 43 to 52. The restoration is in review as #1424.
 - **Dependencies:** REL-101
 - **Acceptance:**
   - [ ] The rule is exact.
@@ -96,7 +96,7 @@ Header: repo checked at commit 547fd378. Template: `../00-entry-template.md`. Gr
 - **Data:** none.
 - **API and events:** none.
 - **UI:** none.
-- **Repo placement:** `.github/workflows/native-check.yml`:`:54` to `:59`
+- **Repo placement:** Not built on main. `.github/workflows/native-check.yml` does not exist; this entry covers its lines 54 to 59. The restoration is in review as #1424.
 - **Dependencies:** REL-101
 - **Acceptance:**
   - [ ] The rule is exact.
@@ -122,7 +122,7 @@ Header: repo checked at commit 547fd378. Template: `../00-entry-template.md`. Gr
 - **Data:** none.
 - **API and events:** none.
 - **UI:** none.
-- **Repo placement:** `.github/workflows/native-check.yml`:`:61` to `:69`
+- **Repo placement:** Not built on main. `.github/workflows/native-check.yml` does not exist; this entry covers its lines 61 to 69. The restoration is in review as #1424.
 - **Dependencies:** REL-101
 - **Acceptance:**
   - [ ] The rule is exact.
