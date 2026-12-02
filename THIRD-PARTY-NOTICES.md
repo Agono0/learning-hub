@@ -11,12 +11,13 @@ BlueOak-1.0.0, CC0-1.0 or an MIT/Apache-2.0 dual grant; they carry no copyleft
 obligation, and this file is not a complete bill of materials for them.
 
 Scope: the dependency tree resolved by `package-lock.json` (lockfileVersion 3,
-878 package entries). Generated from that lockfile; regenerate rather than hand-edit
+887 package entries). Generated from that lockfile; regenerate rather than hand-edit
 when dependencies change.
 
 | Package                              | Version      | Licence                                                          | Scope |
 | ------------------------------------ | ------------ | ---------------------------------------------------------------- | ----- |
 | `@axe-core/playwright`               | 4.14.1       | MPL-2.0                                                          | dev   |
+| `@gsap/react`                        | 2.1.2        | SEE LICENSE AT https://gsap.com/standard-license                 | prod  |
 | `@img/sharp-libvips-darwin-arm64`    | 1.3.4        | LGPL-3.0-or-later                                                | prod  |
 | `@img/sharp-libvips-darwin-x64`      | 1.3.4        | LGPL-3.0-or-later                                                | prod  |
 | `@img/sharp-libvips-linux-arm`       | 1.3.4        | LGPL-3.0-or-later                                                | prod  |
