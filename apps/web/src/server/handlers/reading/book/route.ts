@@ -24,6 +24,7 @@ import {
   setBookDirection,
 } from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const patchSchema = z.object({
   direction: z.enum(['auto', 'rtl', 'ltr']),
@@ -93,6 +94,7 @@ export const GET = withRoute(async (_req: Request, ctx: { params: Promise<{ id: 
 })
 
 export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
+  requirePrincipal(req)
   const { id } = await ctx.params
   const sourceId = parseId(id)
   const { direction } = await readJson(req, patchSchema)
