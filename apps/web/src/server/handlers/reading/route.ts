@@ -7,7 +7,7 @@ import { queryId } from '@/lib/query-params'
 import { z } from 'zod'
 import { extractEpubBytes } from '@learning-hub/core'
 import { createSource, deleteSource, listSourceLibrary, listSources } from '@learning-hub/db'
-import { persistImportedBook, refuseFixedLayoutBook } from '@/server/reading-book'
+import { persistImportedBook, persistImportedFixedBook, refuseOversizedPagePlan } from '@/server/reading-book'
 import { htmlLimitError } from '@/lib/html-limit'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 
@@ -88,8 +88,8 @@ export const POST = withRoute(async (req: Request) => {
           new ApiError(400, err instanceof Error ? err.message : 'invalid EPUB file')
         )
       }
-      // Refused before anything is written: a fixed-layout book is pages, and this build has nowhere to put them yet.
-      refuseFixedLayoutBook(extracted)
+      // A book over the page bound is refused before anything is written; one that fits is stored page by page below.
+      refuseOversizedPagePlan(extracted)
       const title = customTitle || extracted.title || file.name.replace(/\.epub$/i, '')
       const source = createSource({
         kind: 'epub',
@@ -97,7 +97,20 @@ export const POST = withRoute(async (req: Request) => {
         content: extracted.content,
         priority,
       })
-      // The book is stored chapter by chapter so the reader can be opened again without re-parsing the file.
+      // A fixed-layout book is stored page by page; a reflowable one chapter by chapter. Either way the reader can be
+      // opened again without re-parsing the file.
+      if (extracted.layout === 'fixed' && extracted.pages.ok) {
+        const fixed = persistImportedFixedBook(source, extracted)
+        return Response.json({
+          ok: true,
+          source,
+          layout: 'fixed',
+          pages: fixed.pages,
+          pageBytes: fixed.bytes,
+          direction: fixed.direction,
+          characters: extracted.content.length,
+        })
+      }
       const persisted = persistImportedBook(source, extracted)
       return Response.json({
         ok: true,

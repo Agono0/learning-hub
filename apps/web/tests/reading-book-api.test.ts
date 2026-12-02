@@ -19,6 +19,7 @@ let positionRoute: typeof import('../src/server/handlers/reading/position/route'
 let prefsRoute: typeof import('../src/server/handlers/reading/prefs/route')
 let readingRoute: typeof import('../src/server/handlers/reading/route')
 let ingestRoute: typeof import('../src/server/handlers/reading/ingest/route')
+let pageRoute: typeof import('../src/server/handlers/reading/page/route')
 let bookId = 0
 
 const params = (id: number | string) => ({ params: Promise.resolve({ id: String(id) }) })
@@ -42,6 +43,7 @@ beforeAll(async () => {
   prefsRoute = await import('../src/server/handlers/reading/prefs/route')
   readingRoute = await import('../src/server/handlers/reading/route')
   ingestRoute = await import('../src/server/handlers/reading/ingest/route')
+  pageRoute = await import('../src/server/handlers/reading/page/route')
 
   const source = db.createSource({
     kind: 'epub',
@@ -186,7 +188,7 @@ describe('a fixed-layout book at import', () => {
         `<?xml version="1.0"?><container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>`,
       ),
       'OEBPS/p1.xhtml': strToU8(
-        `<?xml version="1.0"?><html xmlns="http://www.w3.org/1999/xhtml"><body><img src="images/p1.jpg" alt="صفحة ١"/></body></html>`,
+        `<?xml version="1.0"?><html xmlns="http://www.w3.org/1999/xhtml"><body><img src="images/p1.jpg" alt="صفحة ١"/><p>الوحدة الأولى: الكسور العشرية</p></body></html>`,
       ),
       'OEBPS/p2.xhtml': strToU8(
         `<?xml version="1.0"?><html xmlns="http://www.w3.org/1999/xhtml"><body><img src="images/p2.jpg" alt="صفحة ٢"/></body></html>`,
@@ -203,8 +205,7 @@ describe('a fixed-layout book at import', () => {
     return btoa(binary)
   }
 
-  it('refuses it with a catalog code and the page count, and writes nothing', async () => {
-    const before = await (await readingRoute.GET(new Request('http://localhost/api/reading?kind=epub&limit=50'))).json()
+  it('stores the pages and serves them back with their own media type', async () => {
     const response = await ingestRoute.POST(
       new Request('http://localhost/api/reading/ingest', {
         method: 'POST',
@@ -212,12 +213,32 @@ describe('a fixed-layout book at import', () => {
         body: JSON.stringify({ mode: 'epub', base64: await fixedEpubBase64(), title: 'رياضيات' }),
       }),
     )
-    expect(response.status).toBe(400)
+    expect(response.status).toBe(200)
     const body = await response.json()
-    // A person reads this refusal, so it travels as a key the catalog answers, not as English prose.
-    expect(body.code).toBe('l6.epub.fixedNotStored')
-    expect(body.detail.count).toBe(2)
-    const after = await (await readingRoute.GET(new Request('http://localhost/api/reading?kind=epub&limit=50'))).json()
-    expect(after.sources).toHaveLength(before.sources.length)
+    expect(body.layout).toBe('fixed')
+    expect(body.pages).toBe(2)
+    expect(body.pageBytes).toBe(4096)
+    // An Arabic textbook's own text is what decides the direction, not a default.
+    expect(body.direction).toBe('rtl')
+
+    const first = await pageRoute.GET(new Request('http://localhost/api'), {
+      params: Promise.resolve({ id: String(body.source.id), ordinal: '0' }),
+    })
+    expect(first.status).toBe(200)
+    expect(first.headers.get('content-type')).toBe('image/jpeg')
+    expect(first.headers.get('cache-control')).toContain('immutable')
+    const bytes = new Uint8Array(await first.arrayBuffer())
+    expect(bytes.byteLength).toBe(2048)
+    expect(bytes[0]).toBe(7)
+
+    const second = await pageRoute.GET(new Request('http://localhost/api'), {
+      params: Promise.resolve({ id: String(body.source.id), ordinal: '1' }),
+    })
+    expect(new Uint8Array(await second.arrayBuffer())[0]).toBe(9)
+
+    const missing = await pageRoute.GET(new Request('http://localhost/api'), {
+      params: Promise.resolve({ id: String(body.source.id), ordinal: '2' }),
+    })
+    expect(missing.status).toBe(404)
   })
 })

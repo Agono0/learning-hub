@@ -12,6 +12,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { initDb, type LearningHubDB, type RawSqliteHandle } from '../src/index'
 import { MIGRATIONS } from '../src/migrations'
 import { readingBookMigration } from '../src/migrations/reading-book'
+import { readingBookPagesMigration } from '../src/migrations/reading-book-pages'
 import { createMigrationContext } from '../src/migrations/runner'
 import { createSource } from '../src/repos/reading'
 import {
@@ -20,8 +21,11 @@ import {
   getReadingPosition,
   saveReaderSettings,
   saveReadingPosition,
+  listBookPages,
+  readBookPage,
   setBookDirection,
   storeBook,
+  storeBookPages,
 } from '../src/repos/reading-book'
 
 const TABLES = [
@@ -175,5 +179,56 @@ describe('the book repository', () => {
     expect(settings.fontId).toBe('noto-naskh-arabic')
     expect(settings.sizeLevel).toBe(5)
     expect(settings.lineHeight).toBe(1.7)
+  })
+})
+
+describe("a fixed-layout book's pages", () => {
+  it('keeps every page whole, in reading order, and replaces them on a re-import', () => {
+    const source = createSource({ kind: 'epub', title: 'رياضيات', content: 'صفحات', priority: 50 })
+    const first = new Uint8Array(1024).fill(3)
+    const second = new Uint8Array(2048).fill(5)
+
+    const written = storeBookPages({
+      sourceId: source.id,
+      pages: [
+        { href: 'OEBPS/images/p1.jpg', mediaType: 'image/jpeg', bytes: first, textLayer: 'تمرين ١' },
+        { href: 'OEBPS/images/p2.jpg', mediaType: 'image/jpeg', bytes: second, textLayer: null },
+      ],
+    })
+    expect(written).toEqual({ pages: 2, bytes: 3072 })
+
+    const list = listBookPages(source.id)
+    expect(list.map((page) => page.ordinal)).toEqual([0, 1])
+    expect(list.map((page) => page.byteLength)).toEqual([1024, 2048])
+    expect(list[0]?.textLayer).toBe('تمرين ١')
+
+    const page = readBookPage(source.id, 1)
+    expect(page?.mediaType).toBe('image/jpeg')
+    expect(page?.bytes.byteLength).toBe(2048)
+    expect(page?.bytes[0]).toBe(5)
+    expect(readBookPage(source.id, 2)).toBeNull()
+
+    // A re-import of a shorter book leaves no page from the old one behind.
+    storeBookPages({
+      sourceId: source.id,
+      pages: [{ href: 'OEBPS/images/p1.jpg', mediaType: 'image/jpeg', bytes: first }],
+    })
+    expect(listBookPages(source.id)).toHaveLength(1)
+    expect(readBookPage(source.id, 1)).toBeNull()
+  })
+
+  it('creates the page table from its own unnumbered migration, idempotently', () => {
+    const raw = new Database(':memory:')
+    raw.exec('CREATE TABLE sources (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL)')
+    const ctx = createMigrationContext(raw as unknown as RawSqliteHandle)
+    readingBookPagesMigration.up(ctx)
+    readingBookPagesMigration.up(ctx)
+    const rows = raw
+      .prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name = ?")
+      .all('reading_book_pages')
+    expect(rows).toHaveLength(1)
+    // Not registered: the merger sets the number, the file name and the position at merge.
+    expect(readingBookPagesMigration.id).toBe(0)
+    expect(MIGRATIONS.some((migration) => migration.name === 'reading-book-pages')).toBe(false)
   })
 })
