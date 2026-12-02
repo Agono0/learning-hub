@@ -24,6 +24,7 @@ import {
 import { ShieldCheck, ShieldAlert, Sparkles } from 'lucide-react'
 import { Badge, Button, Callout, EmptyState, PageHeader } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useVaultWorkspaces } from '@/lib/vault-workspaces'
 import { apiGet, apiSend } from '@/lib/transport'
 import {
   groupNames,
@@ -59,20 +60,15 @@ export function VaultHealthStudio() {
   const [error, setError] = useState<string | null>(null)
   const signal = useRef<{ aborted: boolean }>({ aborted: false })
 
+  // One source for what a vault is called: the same list and the same rule the erase screen uses.
+  const vaultNames = useVaultWorkspaces()
+  const sharedWorkspaces = vaultNames.workspaces
+
   useEffect(() => {
-    let alive = true
-    apiGet<{ workspaces?: WorkspaceRow[] }>('/api/workspaces')
-      .then((body) => {
-        if (!alive) return
-        const rows = body.workspaces ?? []
-        setWorkspaces(rows)
-        setWorkspaceId((cur) => cur || (rows[0]?.id ?? ''))
-      })
-      .catch(() => alive && setWorkspaces([]))
-    return () => {
-      alive = false
-    }
-  }, [])
+    if (!sharedWorkspaces) return
+    setWorkspaces(sharedWorkspaces as WorkspaceRow[])
+    setWorkspaceId((cur) => cur || (sharedWorkspaces[0]?.id ?? ''))
+  }, [sharedWorkspaces])
 
   useEffect(() => {
     if (!workspaceId) return

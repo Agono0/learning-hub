@@ -11,6 +11,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { createTranslator } from '@learning-hub/core'
 import { ShieldOff } from 'lucide-react'
 import { Badge, Button, Callout, EmptyState, PageHeader, Skeleton, TextField } from '@/ui'
+import { vaultNameOrNull } from '@learning-hub/core/private-vault/vault-name'
 import { apiGet, apiSend } from '@/lib/transport'
 
 interface ShredEntry {
@@ -119,7 +120,7 @@ export function VaultErasurePanel({ locale = 'en' }: { locale?: string }) {
                 className="flex flex-col gap-1 rounded-xl border border-neutral-200 px-3 py-2 text-sm sm:grid sm:grid-cols-[9rem_6rem_minmax(0,1fr)] sm:items-baseline sm:gap-x-3 dark:border-(--hub-border)"
               >
                 <span className="text-secondary break-words">
-                  {entry.vaultName ?? t('vault.erase.log.unnamed')}
+                  {vaultNameOrNull(entry.vaultName) ?? t('vault.erase.log.unnamed')}
                 </span>
                 <Badge
                   className="self-start sm:justify-self-start"
