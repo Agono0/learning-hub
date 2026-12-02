@@ -29,7 +29,7 @@ A person may mark up a private document. These entries say how marks are stored 
   - [ ] The count limit is stated.
 - **Test plan:** a mark test, an anchor test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` has DEFAULT_PBKDF2_ITERATIONS at 210,000 and AES-256-GCM, and nothing else here exists.
+- **Baseline:** `[ ]` nothing exists: no highlight or note record for a vault document. The nearest stroke data is page ink (`strokesForDirection`, `packages/core/src/reading/ink-rtl.ts:67`), which is not a mark on a document.
 - **Arabic and RTL:** Marks work on right to left text by character range.
 
 ### ENC-1293 Sharing marks
@@ -57,7 +57,7 @@ A person may mark up a private document. These entries say how marks are stored 
   - [ ] The hash limit is stated.
 - **Test plan:** a bundle test, an anchor test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no share of marks apart from the document.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1294 Notes with attachments
@@ -85,7 +85,7 @@ A person may mark up a private document. These entries say how marks are stored 
   - [ ] The memory limit is stated.
 - **Test plan:** a media test, a cache test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no note that holds media.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1295 Searching marks
@@ -113,7 +113,7 @@ A person may mark up a private document. These entries say how marks are stored 
   - [ ] The growth limit is stated.
 - **Test plan:** a search test, a log test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no local index over marks.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1296 Exporting marks
@@ -141,7 +141,7 @@ A person may mark up a private document. These entries say how marks are stored 
   - [ ] The copy limit is stated.
 - **Test plan:** an export test, a confirm test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` vault export exists (`buildVaultArchive`, `packages/core/src/vault/export.ts:130`); there are no marks to export.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1297 Marks and the assistant
@@ -169,7 +169,7 @@ A person may mark up a private document. These entries say how marks are stored 
   - [ ] The leave limit is stated.
 - **Test plan:** a pick test, a context test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no assistant path into vault content.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1298 Marks after the key rotates
@@ -197,7 +197,7 @@ A person may mark up a private document. These entries say how marks are stored 
   - [ ] The read limit is stated.
 - **Test plan:** a rotation test, a stop test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no key rotation at all, so no re-encryption of anything.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1299 What this cannot promise
@@ -227,5 +227,5 @@ A person may mark up a private document. These entries say how marks are stored 
   - [ ] Arabic is reviewed.
 - **Test plan:** a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no limits text for this area.
 - **Arabic and RTL:** The limits text is Arabic.
