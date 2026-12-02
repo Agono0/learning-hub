@@ -1488,3 +1488,5 @@ add('search/result-link', l4cSearchResultLink)
 // Lane L4c: saved shared searches (spec 09 COL-125).
 import * as l4cSearchSaved from '../server/handlers/search/saved/route'
 add('search/saved', l4cSearchSaved)
+import * as l4cSearchExport from '../server/handlers/search/export/route'
+add('search/export', l4cSearchExport)
