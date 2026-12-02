@@ -107,8 +107,10 @@ export function PlatformRuntimePanel() {
           </h1>
           <p className="mt-1 max-w-2xl text-sm text-tertiary">
             What the headless server exposes and how this process is bound. Read from{' '}
-            <code className="rounded bg-(--ac-soft) px-1 py-0.5 text-xs">{base}</code> at page load;
-            nothing here is cached.
+            <code className="inline-block whitespace-nowrap rounded bg-(--ac-soft) px-1 py-0.5 text-xs">
+              {base}
+            </code>{' '}
+            at page load; nothing here is cached.
           </p>
         </div>
         <button
@@ -126,22 +128,24 @@ export function PlatformRuntimePanel() {
           <p className="font-semibold">The headless server is not answering</p>
           <p className="text-sm text-tertiary">
             The web app runs without it; this page is the only place that needs it. Start it with{' '}
-            <code className="rounded bg-(--ac-soft) px-1 py-0.5 text-xs">npm run serve</code>, or
-            point this page at another instance with{' '}
-            <code className="rounded bg-(--ac-soft) px-1 py-0.5 text-xs">
+            <code className="inline-block whitespace-nowrap rounded bg-(--ac-soft) px-1 py-0.5 text-xs">
+              npm run serve
+            </code>
+            , or point this page at another instance with{' '}
+            <code className="inline-block whitespace-nowrap rounded bg-(--ac-soft) px-1 py-0.5 text-xs">
               LEARNING_HUB_SERVER_URL
             </code>
             .
           </p>
-          <dl className="mt-2 space-y-1 text-sm">
-            <div className="flex gap-2">
-              <dt className="w-16 shrink-0 text-tertiary">error</dt>
-              <dd className="font-mono text-xs">{runtime.message}</dd>
+          <dl className="mt-2 space-y-2 text-sm">
+            <div className="flex flex-col gap-0.5 sm:flex-row sm:gap-2">
+              <dt className="shrink-0 text-tertiary sm:w-16">error</dt>
+              <dd className="break-words font-mono text-xs">{runtime.message}</dd>
             </div>
             {runtime.detail ? (
-              <div className="flex gap-2">
-                <dt className="w-16 shrink-0 text-tertiary">detail</dt>
-                <dd className="font-mono text-xs text-tertiary">{runtime.detail}</dd>
+              <div className="flex flex-col gap-0.5 sm:flex-row sm:gap-2">
+                <dt className="shrink-0 text-tertiary sm:w-16">detail</dt>
+                <dd className="break-words font-mono text-xs text-tertiary">{runtime.detail}</dd>
               </div>
             ) : null}
           </dl>
@@ -238,7 +242,7 @@ export function PlatformRuntimePanel() {
         ) : (
           <>
             <div className="mt-3 overflow-x-auto">
-              <table className="w-full min-w-[520px] border-collapse text-left text-sm">
+              <table className="w-auto min-w-[420px] border-collapse text-left text-sm">
                 <thead>
                   <tr className="border-b border-(--ac-soft)">
                     <th
@@ -266,7 +270,7 @@ export function PlatformRuntimePanel() {
                     <tr key={entry.key} className="border-b border-(--ac-soft)/60 last:border-0">
                       <td className="py-2 pr-3 font-mono text-xs">{entry.method}</td>
                       <td className="py-2 pr-3 font-mono text-xs">{entry.path ?? '(matcher)'}</td>
-                      <td className="py-2">
+                      <td className="py-2 text-right">
                         <span
                           className={`inline-block rounded px-2 py-0.5 text-xs ${AUTH_STYLES[entry.auth]}`}
                         >
@@ -278,12 +282,16 @@ export function PlatformRuntimePanel() {
                 </tbody>
               </table>
             </div>
-            {entries.length > shownEntries.length ? (
-              <p className="mt-2 text-xs text-tertiary">
-                Showing the first {shownEntries.length} of {entries.length}. The full list is at{' '}
-                <code className="rounded bg-(--ac-soft) px-1 py-0.5">/platform/manifest</code>.
-              </p>
-            ) : null}
+            <p className="mt-2 text-xs text-tertiary">
+              Showing {shownEntries.length} of {entries.length} routes
+              {entries.length > shownEntries.length
+                ? '; the full list is at '
+                : '; the full list is at '}
+              <code className="inline-block whitespace-nowrap rounded bg-(--ac-soft) px-1 py-0.5">
+                /platform/manifest
+              </code>
+              .
+            </p>
           </>
         )}
       </div>
