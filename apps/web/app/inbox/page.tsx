@@ -46,6 +46,15 @@ interface DeckOption {
 }
 
 /** The caller's local calendar date, so a deferral returns on the user's day and not on the UTC day. */
+/** The reader's own IANA zone, so a count of what was cleared today is about their day. */
+function readerZone(): string {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
+  } catch {
+    return 'UTC'
+  }
+}
+
 function localDate(offsetDays = 0): string {
   const d = new Date()
   d.setDate(d.getDate() + offsetDays)
@@ -236,7 +245,7 @@ export default function InboxPage() {
     queryKey: ['capture-items', tab],
     queryFn: () =>
       apiGet<{ items: Item[]; counts?: InboxCounts }>(
-        `/api/capture/items?state=${tab}&today=${localDate()}`,
+        `/api/capture/items?state=${tab}&today=${localDate()}&tz=${encodeURIComponent(readerZone())}`,
       ),
   })
   // ITG-007 rule 2: the empty state names the next deferred item and its day, so the deferred list is
@@ -244,7 +253,9 @@ export default function InboxPage() {
   const deferredQ = useQuery<{ items: Item[] }>({
     queryKey: ['capture-inbox-deferred-next'],
     queryFn: () =>
-      apiGet<{ items: Item[] }>(`/api/capture/items?state=deferred&today=${localDate()}`),
+      apiGet<{ items: Item[] }>(
+        `/api/capture/items?state=deferred&today=${localDate()}&tz=${encodeURIComponent(readerZone())}`,
+      ),
   })
   const nextDeferred = (() => {
     const rows = [...(deferredQ.data?.items ?? [])].sort((a, b) =>

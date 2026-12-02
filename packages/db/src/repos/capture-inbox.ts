@@ -15,6 +15,7 @@
  * Every mutation is one transaction. A failed step leaves the capture untouched and returns the reason
  * (`{ ok: false, status, error }`) instead of throwing, so the HTTP layer only maps it.
  */
+import { clearedTodayCount } from '@learning-hub/core/capture/inbox-empty'
 import { desc, eq } from 'drizzle-orm'
 import { getDb, type LearningHubDB } from '../index'
 import { cards, decks, quickCaptures } from '../schema'
@@ -146,17 +147,23 @@ export interface InboxCounts {
   clearedToday: number
 }
 
-export function inboxCounts(opts: { today?: string; db?: LearningHubDB } = {}): InboxCounts {
+export function inboxCounts(
+  opts: { today?: string; tz?: string; db?: LearningHubDB } = {},
+): InboxCounts {
   const db = opts.db ?? getDb()
   const today = opts.today ?? utcToday()
+  const tz = opts.tz ?? 'UTC'
   const counts: InboxCounts = { new: 0, accepted: 0, deferred: 0, discarded: 0, clearedToday: 0 }
+  const cleared: string[] = []
   for (const row of db.select().from(quickCaptures).all()) {
     const eff = effectiveState(row, today)
     const name = STATE_NAME[eff] ?? 'new'
     counts[name] += 1
     const stamp = row.acceptedAt ?? row.discardedAt
-    if (stamp && String(stamp).slice(0, 10) === today) counts.clearedToday += 1
+    if (stamp) cleared.push(String(stamp))
   }
+  // The reader's own day, not the UTC date part: 00:30 in Cairo is 22:30 UTC the day before.
+  counts.clearedToday = clearedTodayCount(cleared, today, tz)
   return counts
 }
 

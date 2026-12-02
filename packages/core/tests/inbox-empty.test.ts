@@ -7,6 +7,7 @@
 import { describe, it, expect } from 'vitest'
 import {
   INBOX_CAPTURE_PATHS,
+  clearedTodayCount,
   inboxBadgeCount,
   inboxEmptyState,
   type InboxCounts,
@@ -88,5 +89,14 @@ describe('inboxEmptyState', () => {
 
   it('offers the three capture paths', () => {
     expect(INBOX_CAPTURE_PATHS).toHaveLength(3)
+  })
+
+  it("counts a capture cleared just before midnight UTC on the reader's own day", () => {
+    // 23:30 UTC on 2 Dec is 01:30 on 3 Dec in Cairo (+2). A late-night reader clearing at 01:30 local
+    // must see one cleared today, not zero.
+    expect(clearedTodayCount(['2026-12-02T23:30:00Z'], '2026-12-03', 'Africa/Cairo')).toBe(1)
+    expect(clearedTodayCount(['2026-12-02T23:30:00Z'], '2026-12-02', 'UTC')).toBe(1)
+    expect(clearedTodayCount(['2026-12-02T23:30:00Z'], '2026-12-03', 'UTC')).toBe(0)
+    expect(clearedTodayCount([null, undefined, 'not a date'], '2026-12-03', 'Africa/Cairo')).toBe(0)
   })
 })

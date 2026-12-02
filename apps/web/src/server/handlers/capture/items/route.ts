@@ -15,6 +15,8 @@ const query = z.object({
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/)
     .optional(),
+  // The reader's own zone, so "cleared today" is their day and not the UTC date part (ITG-007 rule 1).
+  tz: z.string().min(1).max(64).optional(),
 })
 
 export const GET = withRoute(async (req: Request) => {
@@ -22,11 +24,12 @@ export const GET = withRoute(async (req: Request) => {
   const parsed = query.safeParse({
     state: params.get('state') ?? undefined,
     today: params.get('today') ?? undefined,
+    tz: params.get('tz') ?? undefined,
   })
   if (!parsed.success) throw new ApiError(400, 'state or today is not valid')
   // ITG-007: the empty state's sentence is about the whole inbox, so the counts ride with every page.
   return Response.json({
     items: listInbox({ state: parsed.data.state, today: parsed.data.today }),
-    counts: inboxCounts({ today: parsed.data.today }),
+    counts: inboxCounts({ today: parsed.data.today, tz: parsed.data.tz }),
   })
 })

@@ -10,6 +10,8 @@
  * deferring everything clears the badge without pretending the work is gone).
  */
 
+import { dayKeyInZone } from '../time-prefs/zone'
+
 export interface InboxCounts {
   new: number
   accepted: number
@@ -36,6 +38,32 @@ export interface InboxEmptyState {
 
 /** The three ways something gets into the inbox, one line each (rule 3). */
 export const INBOX_CAPTURE_PATHS = ['the quick HUD', 'the browser extension', 'the CLI'] as const
+
+/**
+ * Rule 1, done in the reader's day rather than in UTC. A capture cleared at 00:30 in Cairo is 22:30
+ * UTC on the previous date, so comparing the UTC date part tells a late-night reader they cleared
+ * nothing at the exact moment they cleared it — and late-night study is the common case, not the edge.
+ */
+export function clearedTodayCount(
+  stamps: readonly (string | null | undefined)[],
+  today: string,
+  zone: string,
+): number {
+  let cleared = 0
+  for (const stamp of stamps) {
+    if (!stamp) continue
+    const at = new Date(stamp)
+    if (!Number.isFinite(at.getTime())) continue
+    let day: string
+    try {
+      day = dayKeyInZone(at, zone)
+    } catch {
+      day = String(stamp).slice(0, 10)
+    }
+    if (day === today) cleared += 1
+  }
+  return cleared
+}
 
 function count(value: number | undefined): number {
   if (!Number.isFinite(value ?? NaN)) return 0
