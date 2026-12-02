@@ -1416,9 +1416,11 @@ add('devices/pairing/relay', devicesPairingRelay)
 import * as nearbyPairingRoute from '../server/handlers/nearby/pairing/route'
 import * as nearbyPeersRoute from '../server/handlers/nearby/peers/route'
 import * as nearbySessionRoute from '../server/handlers/nearby/session/route'
+import * as nearbyDiscoveryRoute from '../server/handlers/nearby/discovery/route'
 add('nearby/pairing', nearbyPairingRoute)
 add('nearby/peers', nearbyPeersRoute)
 add('nearby/session', nearbySessionRoute)
+add('nearby/discovery', nearbyDiscoveryRoute)
 import * as examPacks from '../server/handlers/exam-packs/route'
 import * as examPack from '../server/handlers/exam-packs/[id]/route'
 add('exam-packs', examPacks)

@@ -375,6 +375,7 @@
     "api/note-properties/[id]",
     "api/note-search",
     "api/note-tags",
+    "api/nearby/discovery",
     "api/nearby/pairing",
     "api/nearby/peers",
     "api/nearby/session",

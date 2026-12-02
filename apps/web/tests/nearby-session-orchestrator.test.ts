@@ -63,7 +63,9 @@ function noteTitles(client: import('@learning-hub/db').RawSqliteHandle): string[
 function totalRows(client: import('@learning-hub/db').RawSqliteHandle): number {
   const tables = client
     .prepare(
-      "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE 'fts_%'",
+      // The merge log writes its own rows into the database it merges into, so counting them here
+      // would measure the log rather than what the merge carried across.
+      "SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%' AND name NOT LIKE 'fts_%' AND name NOT IN ('sync_merge_reports','sync_merge_conflicts')",
     )
     .all() as { name: string }[]
   let total = 0
