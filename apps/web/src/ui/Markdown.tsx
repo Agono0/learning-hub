@@ -7,6 +7,7 @@ import remarkMath from 'remark-math'
 import rehypeKatex from 'rehype-katex'
 import { cx } from './cx'
 import { CodeBlock } from './CodeBlock'
+import { TableBlock } from './TableBlock'
 
 /**
  * Each block takes its own direction from its first strong character (`dir="auto"`), so Arabic or
@@ -57,7 +58,7 @@ export function Markdown({ children, className }: { children: string; className?
       <ReactMarkdown
         remarkPlugins={[remarkGfm, remarkMath]}
         rehypePlugins={[rehypeKatex]}
-        components={{ ...autoDirComponents, th: thComponent, pre: CodeBlock }}
+        components={{ ...autoDirComponents, th: thComponent, pre: CodeBlock, table: TableBlock }}
       >
         {children}
       </ReactMarkdown>
