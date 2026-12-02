@@ -9,7 +9,7 @@ import { randomUUID } from 'node:crypto'
 import { getRawDb, type RawSqliteHandle } from './index'
 import { mergeBackup, type MergeConflict, type MergeResult, type MergeTableStat } from './sync'
 
-export type MergeReportSource = 'restore-merge' | 'cloud-pull' | 'cloud-sync'
+export type MergeReportSource = 'restore-merge' | 'cloud-pull' | 'cloud-sync' | 'local-session'
 
 export interface MergeReport {
   id: string

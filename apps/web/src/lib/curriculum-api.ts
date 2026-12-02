@@ -111,7 +111,6 @@ export const curriculumApi = {
     id: number,
     body: {
       action: 'start' | 'time' | 'complete' | 'reopen'
-      timeSpentSec?: number
       reflections?: string[]
     },
   ) =>

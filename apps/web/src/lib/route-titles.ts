@@ -168,6 +168,7 @@ export const ROUTE_TITLE_KEYS: Readonly<Record<string, string>> = {
   '/voice-tutor': 'shell.nav.voice-tutor',
   '/weakness': 'shell.nav.weakness',
   '/weekly': 'shell.nav.weekly',
+  '/verify': 'l9.verify.title.page',
   '/workload': 'shell.nav.workload',
   '/worklog': 'shell.nav.worklog',
   '/workspace-audit': 'shell.nav.workspace-audit',
@@ -184,6 +185,7 @@ export const EXCLUDED_ROUTES: Readonly<Record<string, string>> = {
   '/f': 'public form, title is the form name',
   '/p': 'published page, title is the page name',
   '/p/canvas': 'published canvas, title is the canvas name',
+  '/print': 'print sheet, the document title is the deck name in the header line',
   '/p/print': 'print view of a published page',
   '/s/[publicId]/[[...path]]': 'public share, title is the shared item name',
 }

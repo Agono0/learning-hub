@@ -29,6 +29,42 @@ beforeEach(async () => {
   R = await import('../src/repos/tutor-requests')
 })
 
+describe('the seven day ask limit', () => {
+  it('refuses the ask past ten in the window and names when it resets', async () => {
+    const { tutorRequests } = await import('../src/schema')
+    const day = 86_400_000
+    for (let i = 0; i < 10; i += 1) {
+      const at = NOW - (i + 1) * 3_600_000
+      db.insert(tutorRequests)
+        .values({
+          id: `h${i}`,
+          learner: 'ann',
+          tutor: `t${i}`,
+          course: 'math',
+          topic: null,
+          rangeStart: at,
+          rangeEnd: at + 1_800_000,
+          mode: 'single',
+          state: 'declined',
+          createdAt: at,
+        })
+        .run()
+    }
+    const res = R.askForTutor(ask('a1', 'tom'), NOW, db)
+    expect(res.ok).toBe(false)
+    if (res.ok) throw new Error('expected a refusal')
+    expect(res.error.code).toBe('ask_limit')
+    if (res.error.code !== 'ask_limit') throw new Error('wrong refusal')
+    expect(res.error.limit).toBe(10)
+    expect(res.error.count).toBe(10)
+    expect(res.error.resetsAt).toBe(NOW - 10 * 3_600_000 + 7 * day)
+  })
+
+  it('allows an ask while the learner is under the limit', () => {
+    expect(R.askForTutor(ask('a1', 'tom'), NOW, db).ok).toBe(true)
+  })
+})
+
 describe('tutor requests', () => {
   it('stores an ask as pending with no price or rating field', () => {
     const res = R.askForTutor(ask('a1', 'tom'), NOW, db)
