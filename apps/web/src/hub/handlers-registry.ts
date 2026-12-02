@@ -1510,3 +1510,5 @@ import * as l4cSearchExport from '../server/handlers/search/export/route'
 add('search/export', l4cSearchExport)
 import * as l4cPageCopy from '../server/handlers/pages/[id]/copy/route'
 add('pages/[id]/copy', l4cPageCopy)
+import * as l4cAiAsk from '../server/handlers/ai/ask/route'
+add('ai/ask', l4cAiAsk)
