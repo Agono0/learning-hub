@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import {
   EXTRACT_MAX_CHARS,
   EXTRACT_TITLE_MAX,
+  applyExtract,
   extractTitle,
   planExtract,
 } from '../src/knowledge/split'
@@ -65,6 +66,41 @@ describe('planExtract', () => {
       ok: true,
       title: 'first paragraph ^blk1',
       body: withId,
+    })
+  })
+})
+
+describe('applyExtract', () => {
+  const doc = 'alpha\n\nbeta gamma\n\ndelta'
+
+  it('replaces the selection with a link to the new note', () => {
+    const out = applyExtract({ doc, start: 7, end: 17 }, { mode: 'link' })
+    expect(out).toMatchObject({ ok: true, title: 'beta gamma', replacement: '[[beta gamma]]' })
+    expect(out.ok && out.sourceText).toBe('alpha\n\n[[beta gamma]]\n\ndelta')
+  })
+
+  it('writes an embed when the person picks one', () => {
+    const out = applyExtract({ doc, start: 7, end: 17 }, { mode: 'embed' })
+    expect(out.ok && out.replacement).toBe('![[beta gamma]]')
+  })
+
+  it('points at a chosen target instead of the title', () => {
+    const out = applyExtract({ doc, start: 7, end: 17 }, { mode: 'link', target: 'Gamma notes' })
+    expect(out.ok && out.replacement).toBe('[[Gamma notes]]')
+    expect(out.ok && out.title).toBe('beta gamma')
+  })
+
+  it('refuses without edit rights on the source', () => {
+    expect(applyExtract({ doc, start: 7, end: 17 }, { mode: 'link', canEdit: false })).toEqual({
+      ok: false,
+      code: 'no-edit-rights',
+    })
+  })
+
+  it('carries the extract refusals through', () => {
+    expect(applyExtract({ doc, start: 5, end: 7 }, { mode: 'link' })).toEqual({
+      ok: false,
+      code: 'empty-selection',
     })
   })
 })

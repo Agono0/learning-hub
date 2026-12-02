@@ -12,7 +12,7 @@ export const EXTRACT_MAX_CHARS = 20000
 /** Longest title an extract takes from its first line (KNW-630 rule 2). */
 export const EXTRACT_TITLE_MAX = 80
 
-export type ExtractRefusal = 'empty-selection' | 'too-long'
+export type ExtractRefusal = 'empty-selection' | 'too-long' | 'no-edit-rights'
 
 export interface ExtractInput {
   /** The source note's text. */
@@ -59,4 +59,45 @@ export function planExtract(input: ExtractInput): ExtractResult {
   if (selection.trim() === '') return { ok: false, code: 'empty-selection' }
   if (selection.length > EXTRACT_MAX_CHARS) return { ok: false, code: 'too-long' }
   return { ok: true, title: extractTitle(selection), body: selection }
+}
+
+export interface ExtractWriteOptions {
+  /** Replace the selection with a link or an embed (KNW-630 rule 3). */
+  mode: 'link' | 'embed'
+  /** What the replacement points at; the new note's title when omitted. */
+  target?: string
+  /** Whether the person may edit the source (KNW-630 rule 5). */
+  canEdit?: boolean
+}
+
+export interface ExtractWrite extends ExtractPlan {
+  /** The replacement left in the source. */
+  replacement: string
+  /** The source text after the selection is replaced. */
+  sourceText: string
+}
+
+export type ExtractWriteResult = ExtractWrite | { ok: false; code: ExtractRefusal }
+
+/**
+ * Plan the whole extract: the new note, the link or embed that replaces the
+ * selection, and the source text that is left. Refuses when the person cannot
+ * edit the source, so a caller never writes a note the source cannot point at.
+ */
+export function applyExtract(
+  input: ExtractInput,
+  options: ExtractWriteOptions,
+): ExtractWriteResult {
+  if (options.canEdit === false) return { ok: false, code: 'no-edit-rights' }
+  const plan = planExtract(input)
+  if (!plan.ok) return plan
+  const target = options.target ?? plan.title
+  const replacement = options.mode === 'embed' ? `![[${target}]]` : `[[${target}]]`
+  const start = Math.max(0, Math.min(input.start, input.doc.length))
+  const end = Math.max(start, Math.min(input.end, input.doc.length))
+  return {
+    ...plan,
+    replacement,
+    sourceText: `${input.doc.slice(0, start)}${replacement}${input.doc.slice(end)}`,
+  }
 }
