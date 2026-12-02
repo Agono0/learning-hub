@@ -13,15 +13,13 @@ import { pageAction, pageScope } from '../pages/route'
  */
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req)
-  return (
-  pageAction(() => {
+  return pageAction(() => {
     const q = new URL(req.url).searchParams.get('q') ?? ''
     return Response.json({
       templates: listStoredTemplates(pageScope(req), q.slice(0, 200)),
       variables: NOTE_TEMPLATE_VARIABLES,
     })
-  }),
-  )
+  })
 })
 export const POST = withRoute(async (req: Request) => {
   requirePrincipal(req)

@@ -18,16 +18,14 @@ import { pageAction, pageScope } from '../pages/route'
  */
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req)
-  return (
-  pageAction(() => {
+  return pageAction(() => {
     const scope = pageScope(req)
     return Response.json({
       defs: listPropertyDefs(scope),
       usage: listPropertyUsage(scope),
       types: PROPERTY_TYPES,
     })
-  }),
-  )
+  })
 })
 export const PUT = withRoute(async (req: Request) => {
   requirePrincipal(req)
@@ -41,10 +39,8 @@ export const PUT = withRoute(async (req: Request) => {
 })
 export const DELETE = withRoute(async (req: Request) => {
   requirePrincipal(req)
-  return (
-  pageAction(() => {
+  return pageAction(() => {
     const name = new URL(req.url).searchParams.get('name') ?? ''
     return Response.json({ deleted: deletePropertyDef(pageScope(req), name) })
-  }),
-  )
+  })
 })
