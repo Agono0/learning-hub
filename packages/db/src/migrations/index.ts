@@ -197,6 +197,7 @@ import { searchIndexMigration } from './506-search-index'
 import { partyRaidsMigration } from './518-party-raids'
 import { eventResultsMigration } from './519-event-results'
 import { groupLinkPreviewsMigration } from './520-group-link-previews'
+import { courseShareLinksMigration } from './521-course-share-links'
 import { trustedPeersMigration } from './219-trusted-peers'
 import { tutorAttendanceMigration } from './343-tutor-attendance'
 import { tutorRequestCountersMigration } from './344-tutor-request-counters'
@@ -511,6 +512,7 @@ export const MIGRATIONS: readonly Migration[] = [
   partyRaidsMigration,
   eventResultsMigration,
   groupLinkPreviewsMigration,
+  courseShareLinksMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

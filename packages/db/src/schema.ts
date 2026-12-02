@@ -6473,6 +6473,21 @@ export const groupLinkPreviews = table('group_link_previews', {
 })
 export type GroupLinkPreviewRow = typeof groupLinkPreviews.$inferSelect
 
+/** A shareable course link (LMS-147). Withdrawing sets a date; the row stays so enrolment history stands. */
+export const courseShareLinks = table(
+  'course_share_links',
+  {
+    token: text('token').primaryKey(),
+    courseId: integer('course_id').notNull(),
+    sharedBy: text('shared_by').notNull(),
+    visibility: text('visibility').$type<'link' | 'invite'>().notNull(),
+    createdAt: text('created_at').notNull(),
+    withdrawnAt: text('withdrawn_at'),
+  },
+  (t) => [index('course_share_links_course_idx').on(t.courseId)],
+)
+export type CourseShareLinkRow = typeof courseShareLinks.$inferSelect
+
 /** A resolved mention: one row per person per message, so a repeat never doubles it (SOC-1701). */
 export const messageMentions = table(
   'message_mentions',
