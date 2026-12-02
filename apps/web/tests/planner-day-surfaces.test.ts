@@ -7,7 +7,11 @@ import { renderToString } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import type { PlanItem } from '@learning-hub/core'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { MIN_RATED_SESSIONS_FOR_FIT } from '@learning-hub/core'
 import { CloseDaySheet } from '../src/components/planner/CloseDaySheet'
+import { EnergyCurveCard } from '../src/components/planner/EnergyCurveCard'
+import { NightGuardSheet } from '../src/components/planner/NightGuardSheet'
 import { ConflictBanner, ExamWindowBanner } from '../src/components/planner/DayBanners'
 
 const TODAY = '2026-12-03'
@@ -152,5 +156,63 @@ describe('ExamWindowBanner', () => {
       }),
     )
     expect(out).toBe('')
+  })
+})
+
+describe('NightGuardSheet', () => {
+  const guard = (over: Record<string, unknown> = {}) =>
+    React.createElement(NightGuardSheet, {
+      today: TODAY,
+      nowMinute: 23 * 60 + 45,
+      sessionRunning: false,
+      ...over,
+    })
+
+  it('says nothing before the stop time', () => {
+    expect(html(guard({ nowMinute: 22 * 60 }))).toBe('')
+  })
+
+  it('says nothing while a session is already running, even past the stop time', () => {
+    expect(html(guard({ sessionRunning: true }))).toBe('')
+  })
+
+  it('names the stop time and the three answers once the night is past it', () => {
+    const out = html(guard())
+    expect(out).toContain(en.t('planner.day.guardTitle'))
+    expect(out).toContain(en.t('planner.day.guardBody', { time: '23:30' }))
+    expect(out).toContain(en.t('planner.day.guardStart'))
+    expect(out).toContain(en.t('planner.day.guardTomorrow'))
+    expect(out).toContain(en.t('planner.day.guardOff'))
+  })
+
+  it('names tomorrow first commitment when there is one', () => {
+    const out = html(guard({ nextCommitment: { label: 'Statistics lecture', startTime: '08:30' } }))
+    expect(out).toContain(
+      en.t('planner.day.guardCommitment', { label: 'Statistics lecture', time: '08:30' }),
+    )
+  })
+})
+
+describe('EnergyCurveCard', () => {
+  const card = () =>
+    html(
+      React.createElement(
+        QueryClientProvider,
+        { client: new QueryClient() },
+        React.createElement(EnergyCurveCard),
+      ),
+    )
+
+  it('starts from the default curve, says how many ratings it still needs, and carries the disclaimer', () => {
+    const out = card()
+    expect(out).toContain(en.t('planner.day.energyDefault'))
+    expect(out).toContain(
+      en.t('planner.day.energyNeeds', { count: String(MIN_RATED_SESSIONS_FOR_FIT) }),
+    )
+    expect(out).toContain(en.t('planner.day.energyDisclaimer'))
+  })
+
+  it('keeps the chart itself left to right, because time does not mirror', () => {
+    expect(card()).toContain('dir="ltr"')
   })
 })
