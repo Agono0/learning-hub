@@ -11,7 +11,7 @@ import { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CalendarPlus, CalendarCheck, Copy, Check } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
-import { PageHeader } from '@/ui'
+import { LoadFailure, PageHeader } from '@/ui'
 import { ClayIn, staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import {
@@ -52,7 +52,7 @@ export default function PlannerPage() {
   const qc = useQueryClient()
   // GSAP reveal ref for the planner matrix (see the wrapper below).
   const matrixRevealRef = useGsapReveal<HTMLDivElement>()
-  const { data } = useQuery<PlannerData>({
+  const { data, isError, error, refetch } = useQuery<PlannerData>({
     queryKey: ['study-plan'],
     queryFn: () => apiGet<PlannerData>('/api/study-plan', { tz: new Date().getTimezoneOffset() }),
   })
@@ -135,17 +135,25 @@ export default function PlannerPage() {
         </ClayIn>
       )}
 
-      <CloseOutCard />
+      {isError && (
+        <LoadFailure error={error} what="your study plan" onRetry={() => void refetch()} />
+      )}
 
-      <CatchUpCard
-        blocks={data?.savedPlan?.blocks}
-        weeklyMinutes={data?.savedWeeklyMinutes}
-        restDay={data?.savedRestDay}
-      />
+      {!isError && (
+        <>
+          <CloseOutCard />
 
-      <DailyTargetCard target={data?.todayTarget} />
+          <CatchUpCard
+            blocks={data?.savedPlan?.blocks}
+            weeklyMinutes={data?.savedWeeklyMinutes}
+            restDay={data?.savedRestDay}
+          />
 
-      <ExamPaceLines paces={data?.paces ?? []} />
+          <DailyTargetCard target={data?.todayTarget} />
+
+          <ExamPaceLines paces={data?.paces ?? []} />
+        </>
+      )}
 
       <ClayIn delayS={staggerDelay(3)}>
         {/* GSAP moment for this page: the planner matrix rises in with a capped

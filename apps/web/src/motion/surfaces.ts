@@ -127,6 +127,11 @@ export const MOTION_SURFACES = {
     purpose: 'static',
     note: 'Assessment in progress: nothing moves while the timer runs.',
   },
+  'inbox.automation': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'Inbox automation settles once so the three sections read top to bottom; forms stay still.',
+  },
   'nav.sidebar': {
     archetype: 'press',
     purpose: 'confirm interaction',
@@ -142,6 +147,12 @@ export const MOTION_SURFACES = {
     purpose: 'explain hierarchy',
     note: 'Hero storytelling: scroll-scrubbed, GPU-only, off under reduced motion and below the high tier.',
     tier: 'high-only',
+  },
+  'workflow.bar': {
+    archetype: 'entrance',
+    purpose: 'guide attention',
+    note: 'The workflow bar settles in once beside the title, so status and review state read before the body.',
+    reduced: 'fade',
   },
 } as const satisfies Record<string, MotionSurfaceSpec>
 

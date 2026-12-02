@@ -31,7 +31,7 @@ import {
   trackLanguageLine,
 } from '@learning-hub/core/courses'
 import { withRoute } from '@/lib/api'
-import { readCourseJson } from '@/server/curriculum-identity'
+import { courseActor, readCourseJson } from '@/server/curriculum-identity'
 import { callerRefusal } from '@/server/authority'
 import { courseDeleteResponse } from '@/server/course-delete'
 
@@ -95,6 +95,9 @@ const STATUS: Record<string, number> = {
 }
 
 export const GET = withRoute(async (req: Request) => {
+  // The panel that calls this is signed in, and the reads below name courses and their counts,
+  // so identity comes first; the management-only reads keep their own refusal on top.
+  await courseActor(req)
   const params = new URL(req.url).searchParams
   // The management reads (limits, the workspace list with learner counts, a course's record counts)
   // belong to the same privileged surface as the changes, so they refuse the same way.

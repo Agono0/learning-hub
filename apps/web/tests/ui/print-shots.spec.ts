@@ -62,7 +62,10 @@ for (const look of LOOKS) {
 
     // The sheet carries the cards and one header line, and no app navigation (PRK-001.1, .5).
     await expect(page.getByText(t.front, { exact: false }).first()).toBeVisible({ timeout: 25_000 })
+    // The shell's navigation carries print:hidden, so it is absent on paper and present on screen.
+    await page.emulateMedia({ media: 'print' })
     await expect(page.getByRole('navigation')).toHaveCount(0)
+    await page.emulateMedia({ media: 'screen' })
     expect(await fitsViewport(page)).toBe(true)
     await page.screenshot({ path: shotPath('print', 'pairs', look), fullPage: true })
 
