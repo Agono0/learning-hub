@@ -122,7 +122,7 @@ export const ar: Record<string, string> = {
   'a14.hand.note': 'ليه؟ (اختياري)',
   'a14.hand.noteLimit': 'لحد {max} حرف.',
   'a14.hand.issues.title':
-    '{count, plural, one {علامة محتاجة نظرة} two {علامتين محتاجين نظرة} few {# علامات محتاجة نظرة} other {# علامة محتاجة نظرة}}',
+    '{count, plural, zero {مفيش علامات محتاجة نظرة} one {علامة محتاجة نظرة} two {علامتين محتاجين نظرة} few {# علامات محتاجة نظرة} many {# علامة محتاجة نظرة} other {# علامة محتاجة نظرة}}',
   'a14.hand.issue.stale-exercise': 'التمرين ده مبقاش في المقرر. العلامة متجاهلة.',
   'a14.hand.issue.stale-lesson': 'الدرس ده مبقاش في المقرر. العلامة متجاهلة.',
   'a14.hand.issue.stale-outcome': 'مفيش مخرج بنفس الصياغة دي دلوقتي. العلامة متجاهلة.',
@@ -152,7 +152,7 @@ export const ar: Record<string, string> = {
   'a14.hand.outcomes.hint':
     'علّم الدروس اللي بتقول إنها بتغطيه. ماتعلّمش ولا درس لو مفيش درس بيغطيه.',
   'a14.hand.outcomes.covered':
-    'مغطّى بـ {count, plural, one {درس} two {درسين} few {# دروس} other {# درس}}',
+    'مغطّى بـ {count, plural, zero {صفر دروس} one {درس} two {درسين} few {# دروس} many {# درس} other {# درس}}',
   'a14.hand.outcomes.uncovered': 'مفيش درس بيغطيه',
   'a14.hand.slug.title': 'المعرّفات (slug)',
   'a14.hand.slug.hint':
@@ -182,7 +182,7 @@ export const ar: Record<string, string> = {
   'a14.hand.plan.unplaced':
     '{minutes} دقيقة مش داخلة في الأيام دي. زوّد أيام أو دقايق، ومفيش حاجة اتقصّت.',
   'a14.hand.plan.summary':
-    '{placed} دقيقة موزّعة على {days, plural, one {يوم} two {يومين} few {# أيام} other {# يوم}}.',
+    '{placed} دقيقة موزّعة على {days, plural, zero {صفر أيام} one {يوم} two {يومين} few {# أيام} many {# يوم} other {# يوم}}.',
   'a14.hand.plan.done': 'الدروس المخلّصة (معرّفات بينها فاصلة)',
   'a14.hand.merge.title': 'قبل الدمج: تقدّم المتعلمين',
   'a14.hand.merge.hint':
