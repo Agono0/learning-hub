@@ -243,6 +243,7 @@ import { courseImportsMigration } from './349-course-imports'
 import { plannedBlocksMigration } from './350-planned-blocks'
 import { examPlanAcceptsMigration } from './351-exam-plan-accepts'
 import { savedExamPlansMigration } from './352-saved-exam-plans'
+import { scenePrefsMigration } from './355-scene-prefs'
 import { examCorpusMigration } from './367-exam-corpus'
 import { examProfileVersionCorpusMigration } from './368-exam-profile-version-corpus'
 import { calendarFeedTokensMigration } from './428-calendar-feed-tokens'
@@ -486,6 +487,7 @@ export const MIGRATIONS: readonly Migration[] = [
   plannedBlocksMigration,
   examPlanAcceptsMigration,
   savedExamPlansMigration,
+  scenePrefsMigration,
   ideaLinkIntegrityMigration,
   ideasProjectIndexMigration,
   // Lane A6 (spec 08 ambient focus, spec 37 site blocking). Numeric
