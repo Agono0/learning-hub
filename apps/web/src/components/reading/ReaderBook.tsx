@@ -23,7 +23,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { BookOpen, List, Settings2, X } from 'lucide-react'
+import { BookOpen, List, Search, Settings2, X } from 'lucide-react'
 import {
   applyType,
   pageStyle,
@@ -44,6 +44,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { Badge, Button, PageHeader } from '@/ui'
 import { ARABIC_FONTS } from '@learning-hub/core/reading/arabic-fonts'
 import { imageOnlyNotice } from '@learning-hub/core/reading/epub-fixed'
+import { ReaderSearchSheet } from '@/components/reading/ReaderSearchSheet'
 import { useTranslator } from '@/lib/use-translator'
 import { FixedLayoutSpread } from '@/components/reading/FixedLayoutSpread'
 import {
@@ -91,6 +92,7 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
   const [ordinal, setOrdinal] = useState(0)
   const [resumed, setResumed] = useState(false)
   const [tocOpen, setTocOpen] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [settings, setSettings] = useState<ReaderSettings | null>(null)
   const [directionPreference, setDirectionPreference] = useState<DirectionPreference>('auto')
@@ -175,7 +177,7 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
   // Keyboard: the arrow that points at the next page is the one that goes there.
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (settingsOpen || tocOpen) return
+      if (settingsOpen || tocOpen || searchOpen) return
       const target = event.target as HTMLElement | null
       if (target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)) return
       const action = turnForKey(direction, event.key as TurnKey)
@@ -185,7 +187,7 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [direction, go, settingsOpen, tocOpen])
+  }, [direction, go, settingsOpen, tocOpen, searchOpen])
 
   const onPointerDown = (event: ReactPointerEvent) => {
     dragStart.current = event.clientX
@@ -229,6 +231,9 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
             </Badge>
             <Button variant="ghost" className="text-sm" onClick={() => setTocOpen(true)}>
               <List className="h-4 w-4" /> {t('l6.reader.contents')}
+            </Button>
+            <Button variant="ghost" className="text-sm" onClick={() => setSearchOpen(true)}>
+              <Search className="h-4 w-4" /> {t('l6.reader.search.title')}
             </Button>
             <Button variant="ghost" className="text-sm" onClick={() => setSettingsOpen(true)}>
               <Settings2 className="h-4 w-4" /> {t('l6.reader.settings')}
@@ -366,6 +371,31 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
           savePosition.mutate({ ordinal: target, charOffset: 0 })
         }}
         labels={{ title: t('l6.reader.contents') }}
+      />
+
+      <ReaderSearchSheet
+        open={searchOpen}
+        onClose={() => setSearchOpen(false)}
+        direction={direction}
+        sourceId={sourceId}
+        fixed={fixed}
+        onJump={(target) => {
+          setOrdinal(target)
+          setSearchOpen(false)
+          savePosition.mutate({ ordinal: target, charOffset: 0 })
+        }}
+        labels={{
+          title: t('l6.reader.search.title'),
+          placeholder: t('l6.reader.search.placeholder'),
+          hint: t('l6.reader.search.hint'),
+          loading: t('l6.reader.search.loading'),
+          error: t('l6.reader.search.error'),
+          retry: t('l6.reader.search.retry'),
+          empty: t('l6.reader.search.empty'),
+          count: (count) => t('l6.reader.search.count', { count }),
+          truncated: t('l6.reader.search.truncated'),
+          page: (number) => t('l6.reader.pageNumber', { number }),
+        }}
       />
 
       <ReaderSettingsSheet
