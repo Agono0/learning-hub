@@ -33,10 +33,13 @@ import { Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
 import { ClayIn } from '@/lib/motion'
 import { getDeviceIdentity } from '@/lib/device'
 import { queryKeys } from '@/lib/query-keys'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+import { useStoredSetting } from '@/lib/settings-store'
 import { summarizeImport } from '@/lib/import-summary'
 import { rememberLastImport } from '@/lib/last-import'
 import { ImportUndoPanel } from '@/components/backup/ImportUndoPanel'
 import { StatusLineView, type StatusLine } from '@/components/StatusLineView'
+import { ImportRejections } from '@/components/ImportRejections'
 import { SectionHeader } from '@/components/ui/section-header'
 import {
   AlertDialog,
@@ -116,6 +119,9 @@ interface ImportResult {
   imported?: number
   rejectedCards?: number
   skippedModels?: string[]
+  /** The first refusals with the validator's own reasons (spec 17.70, IRS-001 rule 8). */
+  rejections?: { index: number; reason: string }[]
+  rejectionsTruncated?: boolean
   error?: string
 }
 
@@ -156,6 +162,10 @@ function isEncryptedEnvelope(
 }
 
 export default function BackupPage() {
+  // The page's own copy is plain English; these two labels go through the lane catalog because the
+  // import rejection list is shared wording with the translated surfaces (spec 17.70 IRS-001 rule 8).
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = createTranslator(locale)
   const qc = useQueryClient()
   const fileRef = useRef<HTMLInputElement | null>(null)
   const restoreRef = useRef<HTMLInputElement | null>(null)
@@ -317,6 +327,13 @@ export default function BackupPage() {
       }),
   })
 
+  /** The last import's refusals, kept so the reasons stay readable after the status line scrolls away. */
+  const [lastRejections, setLastRejections] = useState<{
+    rows: { index: number; reason: string }[]
+    truncated: boolean
+    total: number
+  } | null>(null)
+
   const importMutation = useMutation({
     mutationFn: (body: { kind: 'apkg' | 'txt' | 'json'; payload: string; deckName?: string }) =>
       apiSend<ImportResult>('/api/import', 'POST', body),
@@ -327,6 +344,15 @@ export default function BackupPage() {
           kind: summary.warning ? 'warn' : 'ok',
           text: `${summary.headline} into "${vars.deckName || data.deckName}".${summary.warning ? ` ${summary.warning}` : ''}`,
         })
+        setLastRejections(
+          data.rejections && data.rejections.length > 0
+            ? {
+                rows: data.rejections,
+                truncated: data.rejectionsTruncated === true,
+                total: data.rejectedCards ?? data.rejections.length,
+              }
+            : null,
+        )
         // Remember it on this device so "Undo import" survives a reload (spec 17.70 IRS-002).
         if (typeof data.deckId === 'number') {
           rememberLastImport({
@@ -915,6 +941,17 @@ export default function BackupPage() {
               <StatusLineView key={i} line={line} />
             ))}
           </div>
+        )}
+        {lastRejections && (
+          <ImportRejections
+            rejections={lastRejections.rows}
+            truncated={lastRejections.truncated}
+            total={lastRejections.total}
+            title={t('l6.importRejections.title')}
+            moreLabel={t('l6.importRejections.more', {
+              n: lastRejections.total - lastRejections.rows.length,
+            })}
+          />
         )}
       </div>
 

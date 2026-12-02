@@ -137,6 +137,11 @@ export const MOTION_SURFACES = {
     purpose: 'confirm interaction',
     note: 'The phone "All sections" sheet list: rows are already inside a drawer transition, so the list itself stays still and only confirms a tap.',
   },
+  'import.rejections': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'A list of refusals to read and act on. Animating it would dress up an error as a reveal.',
+  },
   'story.hero': {
     archetype: 'scrub-story',
     purpose: 'explain hierarchy',
