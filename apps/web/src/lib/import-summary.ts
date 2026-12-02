@@ -48,7 +48,15 @@ function shortName(name: string): string {
   return clean.length > MAX_NAME_CHARS ? `${clean.slice(0, MAX_NAME_CHARS - 1)}…` : clean
 }
 
-export function summarizeImport(res: ImportResultFields): ImportSummary {
+/**
+ * The two tenses share one builder: a preview must not say "Imported" about a deck that does not exist
+ * (IRS-003 rule 3), and the counts have to read the same as the result that follows, or the preview
+ * teaches the wrong number.
+ */
+type Tense = 'past' | 'future'
+
+function buildSummary(res: ImportResultFields, tense: Tense): ImportSummary {
+  const future = tense === 'future'
   const imported = res.imported ?? 0
   const rejected = res.rejectedCards ?? 0
   const models = (res.skippedModels ?? []).filter((m) => typeof m === 'string' && m.trim() !== '')
@@ -56,7 +64,9 @@ export function summarizeImport(res: ImportResultFields): ImportSummary {
   const parts: string[] = []
   if (rejected > 0) {
     parts.push(
-      `${rejected} ${plural(rejected, 'card was', 'cards were')} not imported because ${plural(rejected, 'it', 'they')} failed validation.`,
+      future
+        ? `${rejected} ${plural(rejected, 'card', 'cards')} will be skipped because ${plural(rejected, 'it does', 'they do')} not pass validation.`
+        : `${rejected} ${plural(rejected, 'card was', 'cards were')} not imported because ${plural(rejected, 'it', 'they')} failed validation.`,
     )
     // The reasons the server actually sent, at most two, so the reader can fix the file rather
     // than count cards. `describeRejections` adds "and N more" only from real counts.
@@ -76,14 +86,15 @@ export function summarizeImport(res: ImportResultFields): ImportSummary {
         },
         2,
       )
-      if (described) parts.push(`First refused: ${described}.`)
+      if (described)
+        parts.push(`${future ? 'First to be refused' : 'First refused'}: ${described}.`)
     }
   }
   if (models.length > 0) {
     const shown = models.slice(0, MAX_NAMES).map(shortName).join(', ')
     const more = models.length > MAX_NAMES ? ` and ${models.length - MAX_NAMES} more` : ''
     parts.push(
-      `Notes using ${models.length} unsupported ${plural(models.length, 'note type', 'note types')} were skipped: ${shown}${more}.`,
+      `Notes using ${models.length} unsupported ${plural(models.length, 'note type', 'note types')} ${future ? 'will be skipped' : 'were skipped'}: ${shown}${more}.`,
     )
   }
 
@@ -102,7 +113,19 @@ export function summarizeImport(res: ImportResultFields): ImportSummary {
   }
 
   return {
-    headline: `Imported ${imported} card${imported === 1 ? '' : 's'}`,
+    headline: future
+      ? `Will import ${imported} card${imported === 1 ? '' : 's'}`
+      : `Imported ${imported} card${imported === 1 ? '' : 's'}`,
     warning: parts.length > 0 ? parts.join(' ') : null,
   }
+}
+
+/** What happened, for the status line after an import. */
+export function summarizeImport(res: ImportResultFields): ImportSummary {
+  return buildSummary(res, 'past')
+}
+
+/** What would happen, for the preview step before one (IRS-003 rule 3). */
+export function summarizePreview(res: ImportResultFields): ImportSummary {
+  return buildSummary(res, 'future')
 }
