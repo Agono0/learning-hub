@@ -2,6 +2,8 @@
 
 One brief per area folder. Each lane owns its folder and writes only there. Read `00-entry-template.md` first. Plan and counts: `00-target-plan-200k.md`. Target (Ag, Nov 29): 1M+ raw detailed spec lines. The unit is raw lines. Three numbers are reported separately every push: raw lines, own-spec lines, distinct entries (one id each, deduped).
 
+This list names 26 lanes. The tree holds 73 folders under `docs/product-spec`, so folders 28 onward have no lane entry yet.
+
 ## Rules for every lane
 
 1. Folder ownership. Write and edit only your own folder. Never edit another lane's folder, `research/`, bro's files or `99-traceability.md` (the integrator regenerates it).
@@ -46,182 +48,182 @@ One writer owns each group. No cross-edits. Folders 21 and 22 are created by the
 
 ### 02-editor-blocks: Editor and blocks
 
-- **Owns:** `02-editor-blocks/` (4 files, 1090 lines today)
+- **Owns:** `02-editor-blocks/`
 - **Repo anchors (verify first):** packages/core/src/notes.ts, apps/web/app/notes, apps/web/app/page.tsx
 - **Research:** `../research/notion-inventory-02-blocks.md`, `obsidian-inventory-11-editing-syntax.md`, `logseq-inventory-01-outliner-block-references.md`, `appflowy-inventory-*`
 - **Brief:** upgrade any short entries in your folder to the full template, then add new distinct features for the area, covering every feature type (settings, states, errors, limits, permissions, offline, import and export, accessibility, Arabic and RTL).
 
 ### 03-databases: Databases, formulas, views
 
-- **Owns:** `03-databases/` (6 files, 1388 lines today)
+- **Owns:** `03-databases/`
 - **Repo anchors (verify first):** packages/db/src/schema.ts, packages/db/src/repos, apps/web/app/boards, packages/core/src/boards.ts
 - **Research:** `notion-inventory-01-databases.md`, `obsidian-inventory-07-bases.md`, `airtable`/`capacities` files
 - **Brief:** upgrade any short entries in your folder to the full template, then add new distinct features for the area, covering every feature type (settings, states, errors, limits, permissions, offline, import and export, accessibility, Arabic and RTL).
 
 ### 04-pages-workspace: Pages, workspace, navigation, search
 
-- **Owns:** `04-pages-workspace/` (3 files, 594 lines today)
+- **Owns:** `04-pages-workspace/`
 - **Repo anchors (verify first):** apps/web/app (111 route folders), apps/web/src/lib/recent-searches.ts, search-kinds.ts, packages/core/src/tasks/search.ts
 - **Research:** `obsidian-inventory-08-search.md`, `obsidian-inventory-12-tags-navigation.md`, `logseq-inventory-03-journals-graph-search.md`
 - **Brief:** upgrade any short entries in your folder to the full template, then add new distinct features for the area, covering every feature type (settings, states, errors, limits, permissions, offline, import and export, accessibility, Arabic and RTL).
 
 ### 05-linking-knowledge: Linking, graph, canvas, whiteboard
 
-- **Owns:** `05-linking-knowledge/` (1 files, 277 lines today)
+- **Owns:** `05-linking-knowledge/`
 - **Repo anchors (verify first):** apps/web/app/{graph,canvas,mindmap,knowledge-space,constellation}, packages/core/src/knowledge-graph*
 - **Research:** `obsidian-inventory-01-links.md`, `obsidian-inventory-02-canvas.md`, `obsidian-inventory-04-graph.md`, `excalidraw-*`, `tldraw-*`, `miro-*`, `figjam-*`
 - **Brief:** upgrade any short entries in your folder to the full template, then add new distinct features for the area, covering every feature type (settings, states, errors, limits, permissions, offline, import and export, accessibility, Arabic and RTL).
 
 ### 06-page-designer: Page designer and layout
 
-- **Owns:** `06-page-designer/` (1 files, 313 lines today)
+- **Owns:** `06-page-designer/`
 - **Repo anchors (verify first):** apps/web/app/layout.tsx, apps/web/app/globals.css, packages/core/src/design-tokens.ts
 - **Research:** design research files in `../research/`
 - **Brief:** upgrade any short entries in your folder to the full template, then add new distinct features for the area, covering every feature type (settings, states, errors, limits, permissions, offline, import and export, accessibility, Arabic and RTL).
 
 ### 07-design-marketplace: Design systems and marketplace
 
-- **Owns:** `07-design-marketplace/` (1 files, 291 lines today)
+- **Owns:** `07-design-marketplace/`
 - **Repo anchors (verify first):** packages/core/src/design-tokens*, plugin.ts, plugin-loader.ts, apps/web/src/lib/plugins.ts
 - **Research:** `obsidian-inventory-03-plugins.md`, `logseq-inventory-05-plugins-themes.md`
 - **Brief:** upgrade any short entries in your folder to the full template, then add new distinct features for the area, covering every feature type (settings, states, errors, limits, permissions, offline, import and export, accessibility, Arabic and RTL).
 
 ### 08-ambient-focus: Ambient, focus, planner, habits
 
-- **Owns:** `08-ambient-focus/` (2 files, 421 lines today)
+- **Owns:** `08-ambient-focus/`
 - **Repo anchors (verify first):** packages/core/src/{focus*,flow,habits,circadian}, apps/web/app/{focus,habits,journal}
 - **Research:** `forest-inventory-03.md`, `focusmate-inventory-04.md`, `pomofocus-inventory-05.md`
 - **Brief:** upgrade any short entries in your folder to the full template, then add new distinct features for the area, covering every feature type (settings, states, errors, limits, permissions, offline, import and export, accessibility, Arabic and RTL).
 
 ### 09-collab-sync-ai: Collaboration, comments, AI
 
-- **Owns:** `09-collab-sync-ai/` (2 files, 262 lines today)
+- **Owns:** `09-collab-sync-ai/`
 - **Repo anchors (verify first):** packages/core/src/{collaborative,ai}, packages/ai-adapters, apps/worker, apps/web/app/collaborative
 - **Research:** `excalidraw-collab-inventory-06.md`, `notion-inventory-05-api.md`
 - **Brief:** upgrade any short entries in your folder to the full template, then add new distinct features for the area, covering every feature type (settings, states, errors, limits, permissions, offline, import and export, accessibility, Arabic and RTL).
 
 ### 10-learning-integration: Learning: cards, SRS, courses, exams
 
-- **Owns:** `10-learning-integration/` (3 files, 318 lines today)
+- **Owns:** `10-learning-integration/`
 - **Repo anchors (verify first):** packages/core/src/{fsrs.ts,fsrs-optimizer.ts,cards.ts,bkt.ts,anki*,exam-prep,course-path,curriculum}, apps/web/app/{decks,review,courses,exam-prep}
 - **Research:** `anki-*`, `brilliant-inventory-01-assessment.md`, `duolingo-gamification-inventory-g2.md`, `readwise-inventory-03.md`
 - **Brief:** upgrade any short entries in your folder to the full template, then add new distinct features for the area, covering every feature type (settings, states, errors, limits, permissions, offline, import and export, accessibility, Arabic and RTL).
 
 ### 11-permissions-security: Permissions, security, privacy
 
-- **Owns:** `11-permissions-security/` (1 files, 130 lines today)
+- **Owns:** `11-permissions-security/`
 - **Repo anchors (verify first):** packages/core/src/permissions/index.ts (OS capability catalog only, no roles or ACL), html-scan.ts, identity-crypto.ts, share-channels/
 - **Research:** `notion-inventory-04-sharing.md`, `todoist-inventory-04-admin-billing-security.md` (vendor claims, not an audit)
 - **Brief:** upgrade any short entries in your folder to the full template, then add new distinct features for the area, covering every feature type (settings, states, errors, limits, permissions, offline, import and export, accessibility, Arabic and RTL).
 
 ### 12-history-sync: History, sync, offline
 
-- **Owns:** `12-history-sync/` (1 files, 143 lines today)
+- **Owns:** `12-history-sync/`
 - **Repo anchors (verify first):** packages/db/src/{sync,cloud-sync,backup}.ts, packages/core/src/tasks/{trash,undo}.ts, apps/web/public/sw.js
 - **Research:** `obsidian-inventory-05-sync.md`, `gap2*` recovery files
 - **Brief:** upgrade any short entries in your folder to the full template, then add new distinct features for the area, covering every feature type (settings, states, errors, limits, permissions, offline, import and export, accessibility, Arabic and RTL).
 
 ### 13-settings-i18n: Settings, i18n, RTL, Arabic, calendars, notifications
 
-- **Owns:** `13-settings-i18n/` (4 files, 464 lines today)
+- **Owns:** `13-settings-i18n/`
 - **Repo anchors (verify first):** apps/web/app/layout.tsx (lang=en hardcoded), packages/core/src/{notification-center,reminders,ics.ts}, apps/web/src/lib/weekly.ts
 - **Research:** `crowdin-*`, `weblate-*`, `icu-cldr-plurals-*`, `capture-i18n-*`, `arabic-dictionaries-*`, `diacritics-keyboard-*`, calendar files
 - **Brief:** upgrade any short entries in your folder to the full template, then add new distinct features for the area, covering every feature type (settings, states, errors, limits, permissions, offline, import and export, accessibility, Arabic and RTL).
 
 ### 14-forms-sites-automations: Forms, sites, automations, integrations, API
 
-- **Owns:** `14-forms-sites-automations/` (1 files, 105 lines today)
+- **Owns:** `14-forms-sites-automations/`
 - **Repo anchors (verify first):** apps/server/src/routes, apps/mcp/src/tools, apps/cli/src/commands, apps/extension
 - **Research:** `typeform-inventory-01-forms.md`, `google-forms-inventory-02.md`, `notion-inventory-05-api.md`
 - **Brief:** upgrade any short entries in your folder to the full template, then add new distinct features for the area, covering every feature type (settings, states, errors, limits, permissions, offline, import and export, accessibility, Arabic and RTL).
 
 ### 15-plans-admin-export: Plans, admin, export, import
 
-- **Owns:** `15-plans-admin-export/` (1 files, 54 lines today)
+- **Owns:** `15-plans-admin-export/`
 - **Repo anchors (verify first):** packages/db/src/backup.ts, packages/core/src/{share*,anki-export.ts,archive-limits.ts}
 - **Research:** `obsidian-inventory-15-importer.md`, `logseq-inventory-06-publishing-export.md`. No paid plan may be a dependency.
 - **Brief:** upgrade any short entries in your folder to the full template, then add new distinct features for the area, covering every feature type (settings, states, errors, limits, permissions, offline, import and export, accessibility, Arabic and RTL).
 
 ### 16-mobile-native-accessibility: Mobile, native, accessibility, performance
 
-- **Owns:** `16-mobile-native-accessibility/` (1 files, 145 lines today)
+- **Owns:** `16-mobile-native-accessibility/`
 - **Repo anchors (verify first):** apps/native/src-tauri, apps/web/public/{manifest.webmanifest,sw.js,offline.html}, packages/core/src/a11y/wcag.ts
 - **Research:** `gap7-*`, `obsidian-inventory-17-mobile.md`
 - **Brief:** upgrade any short entries in your folder to the full template, then add new distinct features for the area, covering every feature type (settings, states, errors, limits, permissions, offline, import and export, accessibility, Arabic and RTL).
 
 ### 17-capture: Capture: clipper, email-in, share extension, OCR, voice
 
-- **Owns:** `17-capture/` (1 files, 65 lines today)
+- **Owns:** `17-capture/`
 - **Repo anchors (verify first):** apps/extension, apps/web/app/ingest, packages/core/src/ingest.ts
 - **Research:** `obsidian-inventory-14-web-clipper.md`, `evernote-*`, `apple-notes-*`, `google-keep-*`, `gap5-*`
 - **Brief:** upgrade any short entries in your folder to the full template, then add new distinct features for the area, covering every feature type (settings, states, errors, limits, permissions, offline, import and export, accessibility, Arabic and RTL).
 
 ### 18-reading-annotation-ink: Reading, annotation, ink, PDF
 
-- **Owns:** `18-reading-annotation-ink/` (1 files, 148 lines today)
+- **Owns:** `18-reading-annotation-ink/`
 - **Repo anchors (verify first):** apps/web/src/ui/InkPad.tsx (PNG data URL), packages/core/src/reading.ts
 - **Research:** `goodnotes-*`, `notability-*`, `onenote-*`
 - **Brief:** upgrade any short entries in your folder to the full template, then add new distinct features for the area, covering every feature type (settings, states, errors, limits, permissions, offline, import and export, accessibility, Arabic and RTL).
 
 ### 19-study-planning: Study planning and exam prep
 
-- **Owns:** `19-study-planning/` (2 files, 237 lines today)
+- **Owns:** `19-study-planning/`
 - **Repo anchors (verify first):** packages/core/src/tasks/*, packages/core/src/exam-prep, apps/web/app/{planner,schedule,tasks}
 - **Research:** `todoist-*`, `ticktick-*`, `things-*`, `sunsama-*`, `motion-*`, calendar files
 - **Brief:** upgrade any short entries in your folder to the full template, then add new distinct features for the area, covering every feature type (settings, states, errors, limits, permissions, offline, import and export, accessibility, Arabic and RTL).
 
 ### 20-courses-lms: Courses and LMS
 
-- **Owns:** `20-courses-lms/` (1 files, 227 lines today)
+- **Owns:** `20-courses-lms/`
 - **Repo anchors (verify first):** packages/db/src/schema.ts (courses:355, courseExamAttempts:551, examDates:490, courseProjectStages:526), course-path, curriculum
 - **Research:** `moodle-*`, `canvas-*`, `classroom-*`, `edraak-*`, `nagwa-*` (terms restrict automated access, no collection)
 - **Brief:** upgrade any short entries in your folder to the full template, then add new distinct features for the area, covering every feature type (settings, states, errors, limits, permissions, offline, import and export, accessibility, Arabic and RTL).
 
-### 21-social-groups-tutoring: Social, groups, leagues, tutoring (folder not created yet)
+### 21-social-groups-tutoring: Social, groups, leagues, tutoring
 
-- **Owns:** `21-social-groups-tutoring/` (0 files, 0 lines today)
+- **Owns:** `21-social-groups-tutoring/`
 - **Repo anchors (verify first):** packages/core/src/{leagues,guilds,arena,online,peer-instruction}, apps/web/app/{leagues,arena-3d,online}
 - **Research:** `../23-brainstorm-original-ideas/original-idea-11-rooms-social.md`, `original-idea-14-classroom-operations.md`
 - **Brief:** upgrade any short entries in your folder to the full template, then add new distinct features for the area, covering every feature type (settings, states, errors, limits, permissions, offline, import and export, accessibility, Arabic and RTL).
 
-### 22-observability-testing-release: Observability, performance, testing, release (folder not created yet)
+### 22-observability-testing-release: Observability, performance, testing, release
 
-- **Owns:** `22-observability-testing-release/` (0 files, 0 lines today)
+- **Owns:** `22-observability-testing-release/`
 - **Repo anchors (verify first):** packages/core/src/doctor.ts, apps/web/src/lib/telemetry.ts, .github/workflows (ci.yml uses version tags such as checkout@v7, verified at main 688a9a6; check each other workflow before claiming SHA pinning)
 - **Research:** none yet
 - **Brief:** upgrade any short entries in your folder to the full template, then add new distinct features for the area, covering every feature type (settings, states, errors, limits, permissions, offline, import and export, accessibility, Arabic and RTL).
 
 ### 23-brainstorm-original-ideas: Original ideas, every entry labeled original idea
 
-- **Owns:** `23-brainstorm-original-ideas/` (25 files, 4618 lines today)
+- **Owns:** `23-brainstorm-original-ideas/`
 - **Repo anchors (verify first):** anywhere, must verify placement
 - **Research:** bro idea files 01 to 22 (proposals, separate count)
 - **Brief:** upgrade any short entries in your folder to the full template, then add new distinct features for the area, covering every feature type (settings, states, errors, limits, permissions, offline, import and export, accessibility, Arabic and RTL).
 
-### 24-arabic-regional-exams: Arabic-first and regional exam systems (folder not created yet)
+### 24-arabic-regional-exams: Arabic-first and regional exam systems
 
-- **Owns:** `24-arabic-regional-exams/` (0 files, 0 lines today)
+- **Owns:** `24-arabic-regional-exams/`
 - **Repo anchors (verify first):** packages/core/src/exam-prep, apps/web/app/exam-sim
 - **Research:** `arabic-dictionaries-*`, `diacritics-keyboard-*`. Dialect is a product decision, never inferred from location.
 - **Brief:** upgrade any short entries in your folder to the full template, then add new distinct features for the area, covering every feature type (settings, states, errors, limits, permissions, offline, import and export, accessibility, Arabic and RTL).
 
 ### 25-platform-specific: Platform-specific features (Android, iOS, Windows, macOS, Linux, web, extension, CLI, MCP)
 
-- **Owns:** `25-platform-specific/` (1 files, 3 lines today)
+- **Owns:** `25-platform-specific/`
 - **Repo anchors (verify first):** apps/native/src-tauri (capabilities default, desktop, mobile), src/{focus,idle,lock_watchdog,lock_win,loopback_http,update}.rs, apps/web/src/platform/*.ts
 - **Research:** `gap7-*`, `android-platform-07.md`, `platform-secret-storage-12.md` (provisional)
 - **Brief:** upgrade any short entries in your folder to the full template, then add new distinct features for the area, covering every feature type (settings, states, errors, limits, permissions, offline, import and export, accessibility, Arabic and RTL).
 
 ### 26-local-sync-device-discovery: Local sync, device discovery, LAN, Bluetooth, Wi-Fi Direct
 
-- **Owns:** `26-local-sync-device-discovery/` (1 files, 3 lines today)
+- **Owns:** `26-local-sync-device-discovery/`
 - **Repo anchors (verify first):** no discovery or transport code exists today. Sync: packages/db/src/{sync,cloud-sync,backup,share-channel-sync}.ts, core/src/sync-crypto.ts
 - **Research:** `sqlite-storage-guarantees-20.md`, `http-conditional-caching-22.md`, `local-discovery-sync-08.md`, `local-discovery-lifecycle-09.md`, `sync-protocols-webdav-caldav-10.md`, `platform-secret-storage-12.md` (provisional, see banners), `obsidian-inventory-05-sync.md` (comparison only)
 - **Brief:** upgrade any short entries in your folder to the full template, then add new distinct features for the area, covering every feature type (settings, states, errors, limits, permissions, offline, import and export, accessibility, Arabic and RTL).
 
 ### 27-encryption-private-vault: Encryption, private vault, app lock
 
-- **Owns:** `27-encryption-private-vault/` (1 files, 3 lines today)
+- **Owns:** `27-encryption-private-vault/`
 - **Repo anchors (verify first):** core/src/{sync-crypto,crypto-sync,identity-crypto}.ts, db/src/backup.ts, core/src/focus-lock/pin.ts
 - **Research:** `encryption-local-first-E1.md`, `webauthn-passkeys-21.md`, `encryption-blocks-11.md`, `platform-secret-storage-12.md`, `private-vaults-privacy-10-v3.md` (provisional, dedupe overlap)
 - **Brief:** upgrade any short entries in your folder to the full template, then add new distinct features for the area, covering every feature type (settings, states, errors, limits, permissions, offline, import and export, accessibility, Arabic and RTL).
