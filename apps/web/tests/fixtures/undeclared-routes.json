@@ -686,7 +686,8 @@
     "api/world/verify/review",
     "api/zpd",
     "api/planner/reschedule",
-    "api/planner/workload"
+    "api/planner/workload",
+    "api/planner/deadlines"
   ],
   "pending": []
 }

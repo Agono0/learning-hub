@@ -136,3 +136,39 @@ describe('GET /api/planner/workload', () => {
     expect((await get(`day=${day}&availableMinutes=60&weekStart=1&zone=Nope/Zone`)).status).toBe(400)
   })
 })
+
+describe('POST /api/planner/deadlines', () => {
+  let deadlines: typeof import('../src/server/handlers/planner/deadlines/route')
+  beforeAll(async () => {
+    deadlines = await import('../src/server/handlers/planner/deadlines/route')
+  })
+  const call = (json: unknown) =>
+    deadlines.POST(owner.request('/api/planner/deadlines', { method: 'POST', json }))
+
+  it('counts standing in the learner zone and never proposes moving a hard deadline', async () => {
+    const res = await call({
+      zone: 'Africa/Cairo',
+      now: '2026-12-02T10:00:00.000Z',
+      moveTo: '2026-12-20',
+      deadlines: [
+        { id: 'a', label: 'Exam', day: '2026-12-10', kind: 'hard' },
+        { id: 'b', label: 'Essay', day: '2026-12-01', kind: 'soft' },
+        { id: 'c', label: 'Quiz', day: '2026-12-02', time: '23:30', kind: 'soft' },
+      ],
+    })
+    expect(res.status).toBe(200)
+    const body = await res.json()
+    const by = Object.fromEntries(body.deadlines.map((d: { id: string }) => [d.id, d]))
+    expect(by.a.standing).toBe('upcoming')
+    expect(by.a.move).toEqual({ allowed: false, reason: 'hard-deadline' })
+    expect(by.b.standing).toBe('missed')
+    expect(by.b.move).toEqual({ allowed: false, reason: 'missed' })
+    expect(by.c.standing).toBe('today')
+    expect(body.bindingId).toBe('c')
+  })
+
+  it('400 for an unknown zone', async () => {
+    const res = await call({ zone: 'Nope/Zone', deadlines: [] })
+    expect(res.status).toBe(400)
+  })
+})

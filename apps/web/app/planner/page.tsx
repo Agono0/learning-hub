@@ -34,6 +34,8 @@ import { DailyTargetCard } from '@/components/planner/DailyTargetCard'
 import { CloseOutCard } from '@/components/planner/CloseOutCard'
 import { CatchUpCard } from '@/components/planner/CatchUpCard'
 import { WorkloadCard } from '@/components/planner/WorkloadCard'
+import { TodayBlocksCard } from '@/components/planner/TodayBlocksCard'
+import { DeadlinesCard } from '@/components/planner/DeadlinesCard'
 import { ExamPaceLines, type CoursePaceView } from '@/components/planner/ExamPaceLines'
 import { CalendarSubscriptions } from '@/components/CalendarSubscriptions'
 import { CalendarFeedPanel } from '@/components/calendar-feed/CalendarFeedPanel'
@@ -145,6 +147,10 @@ export default function PlannerPage() {
       />
 
       <WorkloadCard />
+
+      <TodayBlocksCard />
+
+      <DeadlinesCard />
 
       <DailyTargetCard target={data?.todayTarget} />
 
