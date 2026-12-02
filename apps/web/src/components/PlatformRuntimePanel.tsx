@@ -270,7 +270,7 @@ export function PlatformRuntimePanel() {
                     <tr key={entry.key} className="border-b border-(--ac-soft)/60 last:border-0">
                       <td className="py-2 pr-3 font-mono text-xs">{entry.method}</td>
                       <td className="py-2 pr-3 font-mono text-xs">{entry.path ?? '(matcher)'}</td>
-                      <td className="py-2 text-right">
+                      <td className="py-2 pr-3 text-right">
                         <span
                           className={`inline-block rounded px-2 py-0.5 text-xs ${AUTH_STYLES[entry.auth]}`}
                         >
