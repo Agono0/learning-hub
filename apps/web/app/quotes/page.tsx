@@ -250,7 +250,7 @@ export default function QuotesPage() {
       {/* filters */}
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative">
-          <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-tertiary" />
+          <Search className="absolute start-2.5 top-2.5 h-4 w-4 text-tertiary" />
           <input
             className="input w-56 ps-8"
             placeholder="Search…"

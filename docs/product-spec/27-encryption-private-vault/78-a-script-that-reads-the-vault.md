@@ -29,7 +29,7 @@ Automation needs data without a person at the keyboard. These entries say how a 
   - [ ] The host key limit is stated.
 - **Test plan:** a grant test, an outside item test, a purpose test.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` derives a key per vault and has no service identity.
+- **Baseline:** `[~]` there is no service identity: `packages/core/src/sync-crypto.ts` derives one key from a passphrase and a salt, and `packages/core/src/identity-crypto.ts` issues P-256 key pairs only for people (`generateIdentityKeyPair`). No module gives a script a key pair and nothing wraps an item key to one.
 - **Arabic and RTL:** The purpose field is Arabic.
 
 ### ENC-771 What a grant lets a script do
@@ -59,7 +59,7 @@ Automation needs data without a person at the keyboard. These entries say how a 
   - [ ] The overwrite limit is stated.
 - **Test plan:** a level test, a delete test, a notification test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: there is no grant model for a script. `packages/core/src/permissions/` covers roles and capability names for people, and nothing there names a service identity.
 - **Arabic and RTL:** The level labels are Arabic.
 
 ### ENC-772 A grant that is withdrawn
@@ -89,7 +89,7 @@ Automation needs data without a person at the keyboard. These entries say how a 
   - [ ] The permission versus crypto limit is stated.
 - **Test plan:** a withdrawal test, a cached key test, a rotation test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: no grant exists to withdraw, and no item key rotation exists to make a held wrap useless.
 - **Arabic and RTL:** The screen is Arabic.
 
 ### ENC-773 A script that reads a whole folder
@@ -119,7 +119,7 @@ Automation needs data without a person at the keyboard. These entries say how a 
   - [ ] The lag limit is stated.
 - **Test plan:** a coverage test, a future item test, a change test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: no folder grant and no per-folder wrapping exists.
 - **Arabic and RTL:** The choices are Arabic.
 
 ### ENC-774 A script on a machine someone else controls
@@ -149,7 +149,7 @@ Automation needs data without a person at the keyboard. These entries say how a 
   - [ ] The copied key limit is stated.
 - **Test plan:** an origin test, a grant test, a rate limit test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: no grant screen exists, so the sentence about the machine's security has nowhere to be written.
 - **Arabic and RTL:** The line is Arabic and the origin stays Latin.
 
 ### ENC-775 What the record says about a script
@@ -179,7 +179,7 @@ Automation needs data without a person at the keyboard. These entries say how a 
   - [ ] The granularity limit is stated.
 - **Test plan:** a record test, a count test, a retention test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: no identity-signed read or write record exists; `packages/core/src/private-vault/access-log.ts` records vault actions, not script calls.
 - **Arabic and RTL:** The activity view is Arabic.
 
 ### ENC-776 A script that fails to unwrap
@@ -209,7 +209,7 @@ Automation needs data without a person at the keyboard. These entries say how a 
   - [ ] The hard stop limit is stated.
 - **Test plan:** a code test, a pause test, a clear test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: no unwrap path exists for a script, so there is no code to separate a missing grant from a wrong key.
 - **Arabic and RTL:** The notice is Arabic.
 
 ### ENC-777 A person who leaves and leaves a script behind
@@ -239,7 +239,7 @@ Automation needs data without a person at the keyboard. These entries say how a 
   - [ ] The fetched key limit is stated.
 - **Test plan:** a departure test, a takeover test, a withdrawal test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: no grants exist to adopt or withdraw on a departure.
 - **Arabic and RTL:** The screen is Arabic.
 
 ### ENC-778 A script and a person editing the same item
@@ -269,7 +269,7 @@ Automation needs data without a person at the keyboard. These entries say how a 
   - [ ] The no reasoning limit is stated.
 - **Test plan:** a conflict test, a refusal test, a notice test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: no version rule exists for anyone yet (see 76), so a script write cannot follow one.
 - **Arabic and RTL:** The view is Arabic.
 
 ### ENC-779 What a script grant cannot promise
@@ -299,5 +299,5 @@ Automation needs data without a person at the keyboard. These entries say how a 
   - [ ] Security wins with a recorded decision.
 - **Test plan:** a copy review of the limits text, a help render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: the lane catalog has no limits sentence about a script grant.
 - **Arabic and RTL:** Each limit is its own Arabic sentence so the list survives translation in order.

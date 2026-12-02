@@ -5,7 +5,7 @@
  */
 import type { Drill } from '@learning-hub/core/interference'
 
-export interface DrillLogBody {
+export type DrillLogBody = {
   action: 'drill-log'
   a: number
   b: number
@@ -19,7 +19,7 @@ export interface DrillLogBody {
  * exceed 100% or fall short of the drill the learner actually did.
  */
 export function drillLogBody(
-  drill: Pick<Drill, 'a' | 'b' | 'items'>,
+  drill: Pick<Drill, 'a' | 'b'> & { items: readonly unknown[] },
   correct: number,
 ): DrillLogBody {
   return {
