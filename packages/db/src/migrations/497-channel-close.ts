@@ -1,5 +1,5 @@
 /**
- * 490, a channel's close mark (spec 10.109 WDN-001).
+ * 497, a channel's close mark (spec 10.109 WDN-001).
  *
  * Two nullable columns: the host records when it closed a channel, and the
  * subscriber records when a sync found it closed. Both additive; nothing is
@@ -8,7 +8,7 @@
 import type { Migration } from './runner'
 
 export const channelCloseMigration: Migration = {
-  id: 490,
+  id: 497,
   name: 'channel-close',
   up(ctx) {
     ctx.addColumn('share_channel_manifests', 'closed_at', 'TEXT')
