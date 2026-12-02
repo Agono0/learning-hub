@@ -81,6 +81,14 @@ Slices are cut by the claiming owner when the bundle starts, and added here in t
 | 9      | Markdown, Obsidian and CSV import and export of notes                                                                                        |
 | 10     | Accessibility and RTL pass on shared components; Arabic exam features that touch existing code                                               |
 
+## Spec entry claims
+
+One line per spec entry a PR starts, added in that PR (see the claim rule in the header).
+
+| Entry   | Slice                                                                                                                   | Status                           |
+| ------- | ----------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| VRS-006 | Undo stack rules and snapshot size for the ink pad (`packages/core/src/history/undo.ts`); InkPad wiring waits for #1368 | claimed by Hyv (impl-3), this PR |
+
 ## Schema, dependency and risk register
 
 Fill one line per item in the PR that adds it, or ask the integrator to add it when the PR merges.

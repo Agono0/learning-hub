@@ -130,9 +130,9 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Repo placement:** `packages/core/src/history/undo.ts` (new), tests `packages/core/tests/undo.test.ts` (new)
 - **Dependencies:** UND-001
 - **Acceptance:**
-  - [ ] After 25 strokes, 20 undos are possible and the 21st does nothing.
-  - [ ] Undo at the start state does nothing and the button is disabled.
-  - [ ] Clear followed by Undo brings the strokes back.
+  - [~] After 25 strokes, 20 undos are possible and the 21st does nothing. Rule layer only: `undo.test.ts` passes; InkPad not yet wired (waits for #1368, which edits the same file).
+  - [~] Undo at the start state does nothing and the button is disabled. Rule layer only (`canUndo` false at start); button not yet wired.
+  - [~] Clear followed by Undo brings the strokes back. Rule layer only; Clear still resets the canvas in InkPad.
   - [ ] `onChange` fires after each undo with a PNG.
   - [ ] In read only mode neither button works.
 - **Test plan:** Component tests with a mocked canvas context: `undo_depth_is_20_after_25_strokes`, `undo_disabled_at_initial_state`, `clear_is_undoable`, `onChange_called_after_undo`, `readonly_blocks_undo_and_clear`, `snapshot_memory_estimate_at_dpr_3` (assert estimated bytes formula). Manual: draw 25 strokes on a tablet.
