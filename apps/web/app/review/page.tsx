@@ -83,6 +83,7 @@ import {
   Skeleton,
 } from '@/ui'
 import { Dialog, DialogContent, DialogFooter } from '@/components/ui/dialog'
+import { resolveReviewKey, REVIEW_KEY_ROWS } from './keymap'
 import { SectionHeader } from '@/components/ui/section-header'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import { useGsapReveal } from '@/lib/useGsapReveal'
@@ -252,6 +253,9 @@ interface SettingsProfilePayload {
  * `bg-rose-600`+`hover:bg-rose-500` pair both resolving to the same token,
  * hover was a no-op.
  */
+/** Device-local dismissal of the on-button key hints (RVK-001.5). Never synced, never disables keys. */
+const KEY_HINT_KEY = 'lh-review-key-hints-hidden'
+
 const GRADES: { grade: Grade; labelKey: string; color: string }[] = [
   { grade: 1, labelKey: 'l7.review.grade.again', color: 'bg-rose-500 hover:bg-rose-400' },
   { grade: 2, labelKey: 'l7.review.grade.hard', color: 'bg-amber-500 hover:bg-amber-400' },
@@ -449,6 +453,29 @@ function ReviewPageInner() {
   const [showWorkloadModal, setShowWorkloadModal] = useState(false)
   const [generationModalOpen, setGenerationModalOpen] = useState(false)
   const [coherenceModalOpen, setCoherenceModalOpen] = useState(false)
+  // Spec 10.93: the key reference overlay, and the per-device dismissal of the on-button hints.
+  const [keyReferenceOpen, setKeyReferenceOpen] = useState(false)
+  const [keyHintsDismissed, setKeyHintsDismissed] = useState(false)
+  const keys = useMemo(() => createTranslator(locale ?? 'en'), [locale])
+  // A blocking notice means the learner cannot see the card, so no key may act on it (RVK-001.7).
+  const keysBlocked = showWorkloadModal || generationModalOpen || coherenceModalOpen
+
+  useEffect(() => {
+    try {
+      setKeyHintsDismissed(window.localStorage.getItem(KEY_HINT_KEY) === '1')
+    } catch {
+      /* storage refused: the hints simply stay, and the keys keep working */
+    }
+  }, [])
+
+  const hideKeyHints = useCallback(() => {
+    setKeyHintsDismissed(true)
+    try {
+      window.localStorage.setItem(KEY_HINT_KEY, '1')
+    } catch {
+      /* device-local only, so a refusal costs nothing */
+    }
+  }, [])
   const [generationTargetCard, setGenerationTargetCard] = useState<{
     concept: string
     explanation: string
@@ -916,51 +943,70 @@ function ReviewPageInner() {
 
   const reveal = useCallback(() => setRevealed(true), [])
 
-  // keyboard: 1-4 grade · space reveal/Good · e undo
+  // keyboard (spec 10.93): the fixed set lives in ./keymap, so the keys and the buttons run the same
+  // handlers and cannot drift. A text field keeps its own Enter; the resolver stands down there.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (!current) return
       if (current.type === 'exercise') return // the exercise owns its own controls
-      if (correctionsPending) return // the corrections screen owns the keyboard
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) {
-        if (e.key === 'Enter') {
-          e.preventDefault()
-          if (!revealed) {
-            // delayed feedback: no reveal — the learner commits a grade blind
-            if (!current.blind) reveal()
-          } else {
-            // Enter commits the typed answer for typein AND cloze/multi-blank
-            // cards — the shared core evaluator decides, never a hardcoded
-            // Again. Committing stays disabled while the input is empty.
-            const input = current.content.cloze ? clozeInput : typeinValue
-            if (!answerInputHasText(input)) return
-            commit(isCardAnswerCorrect(current.content, input) ? 3 : 1)
-          }
+      const inTextField =
+        e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement
+      if (inTextField && e.key === 'Enter') {
+        e.preventDefault()
+        if (!revealed) {
+          // delayed feedback: no reveal — the learner commits a grade blind
+          if (!current.blind) reveal()
+        } else {
+          // Enter commits the typed answer for typein AND cloze/multi-blank
+          // cards — the shared core evaluator decides, never a hardcoded
+          // Again. Committing stays disabled while the input is empty.
+          const input = current.content.cloze ? clozeInput : typeinValue
+          if (!answerInputHasText(input)) return
+          commit(isCardAnswerCorrect(current.content, input) ? 3 : 1)
         }
         return
       }
-      if (e.key === ' ') {
-        e.preventDefault()
-        if (!revealed && !current.blind) reveal()
-        else commit(3)
-      } else if (['1', '2', '3', '4'].includes(e.key)) {
-        e.preventDefault()
-        if (revealed || current.blind) commit(Number(e.key) as Grade)
-      } else if (e.key === 'e') {
-        e.preventDefault()
-        if (undoStack.length > 0) {
-          const last = undoStack[undoStack.length - 1]!
-          undoMutation.mutate({
-            cardId: last.card.id,
-            revlogId: last.revlogId,
-            preReview: last.preReview,
-          })
-        }
+      const action = resolveReviewKey({
+        key: e.key,
+        revealed,
+        blind: Boolean(current.blind),
+        exerciseCard: Boolean(current.content.exercise),
+        correctionsPending: Boolean(correctionsPending),
+        blocked: keysBlocked,
+        referenceOpen: keyReferenceOpen,
+        hasUndo: undoStack.length > 0,
+        target: inTextField ? 'text' : 'other',
+      })
+      if (!action) return
+      e.preventDefault()
+      if (action.kind === 'reveal') reveal()
+      else if (action.kind === 'grade') commit(action.grade)
+      else if (action.kind === 'reference') setKeyReferenceOpen(action.open)
+      else if (action.kind === 'undo') {
+        const last = undoStack[undoStack.length - 1]
+        if (!last) return
+        undoMutation.mutate({
+          cardId: last.card.id,
+          revlogId: last.revlogId,
+          preReview: last.preReview,
+        })
       }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [current, revealed, correctionsPending, commit, reveal, undoStack, typeinValue, clozeInput])
+  }, [
+    current,
+    revealed,
+    correctionsPending,
+    commit,
+    reveal,
+    undoStack,
+    typeinValue,
+    clozeInput,
+    keysBlocked,
+    keyReferenceOpen,
+    undoMutation,
+  ])
 
   useEffect(() => {
     if (revealed) inputRef.current?.blur()
@@ -1769,7 +1815,7 @@ function ReviewPageInner() {
                     <>
                       <Button variant="primary" onClick={reveal}>
                         <Eye className="h-4 w-4" /> Reveal{' '}
-                        <span className="text-xs opacity-70">space</span>
+                        {!keyHintsDismissed && <span className="text-xs opacity-70">space</span>}
                       </Button>
                       <Button
                         variant={oralListening ? 'danger' : 'ghost'}
@@ -1805,7 +1851,9 @@ function ReviewPageInner() {
                                   {nextLabel}
                                 </span>
                               )}
-                              <span className="text-xs opacity-65">{g.grade}</span>
+                              {!keyHintsDismissed && (
+                                <span className="text-xs opacity-65">{g.grade}</span>
+                              )}
                             </Button>
                           </StaggerItem>
                         )
@@ -1828,6 +1876,15 @@ function ReviewPageInner() {
                       {t('l7.review.blind.chip')}
                     </span>
                   )}
+                  <button
+                    type="button"
+                    onClick={() => setKeyReferenceOpen(true)}
+                    aria-label={keys.t('l6.reviewKeys.open')}
+                    title={keys.t('l6.reviewKeys.open')}
+                    className="rounded-md border border-subtle px-1.5 py-0.5 font-mono text-xs text-tertiary transition hover:text-primary"
+                  >
+                    ?
+                  </button>
                   <div className="ms-auto flex items-center gap-1 text-xs">
                     <span className="text-tertiary">{t('l7.review.confidence')}</span>
                     <button
@@ -1959,6 +2016,34 @@ function ReviewPageInner() {
           <DialogFooter>
             <Button variant="secondary" onClick={() => setCoherenceModalOpen(false)}>
               {t('l7.review.breathing.close')}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Spec 10.93 RVK-001.6: the whole key set in one small overlay, closable by the same key. */}
+      <Dialog open={keyReferenceOpen} onOpenChange={setKeyReferenceOpen}>
+        <DialogContent
+          title={keys.t('l6.reviewKeys.title')}
+          description={keys.t('l6.reviewKeys.subtitle')}
+          className="max-w-md"
+        >
+          <div dir={keys.dir} className="space-y-1.5">
+            {REVIEW_KEY_ROWS.map((row) => (
+              <div key={row.keys} className="flex items-center justify-between gap-3 text-sm">
+                <span className="font-mono text-xs text-secondary">{row.keys}</span>
+                <span>{keys.t(row.labelKey)}</span>
+              </div>
+            ))}
+          </div>
+          <DialogFooter>
+            {!keyHintsDismissed && (
+              <Button variant="ghost" onClick={hideKeyHints}>
+                {keys.t('l6.reviewKeys.hideHints')}
+              </Button>
+            )}
+            <Button variant="secondary" onClick={() => setKeyReferenceOpen(false)}>
+              {keys.t('l6.reviewKeys.close')}
             </Button>
           </DialogFooter>
         </DialogContent>
