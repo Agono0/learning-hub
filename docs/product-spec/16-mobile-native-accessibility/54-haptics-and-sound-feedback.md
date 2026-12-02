@@ -18,7 +18,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** No stored data; constants for the 6 cues; the only flag is `user_settings.haptics_enabled` (HGT-007).
 - **API and events:** Helpers `hapticLight`, `hapticMedium`, `hapticHeavy`, `hapticWarning`, `hapticHypercorrection`, `hapticBreathe`, `setHapticsEnabled`, `hapticsEnabled` (exist).
 - **UI:** No UI of its own; test buttons are in HGT-007.
-- **Repo placement:** `packages/core/src/haptics/cues.ts` (new), tests `packages/core/tests/cues.test.ts` (new)
+- **Repo placement:** Not built. `packages/core/src/haptics/` does not exist; `hapticLight`, `hapticMedium` and `hapticHeavy` in `apps/web/src/platform/haptics.ts` are platform glue, not the cue set. The cue set belongs in `hapticCueFor` in `packages/core/src/haptics/cues.ts` (new).
 - **Dependencies:** SYS-001
 - **Acceptance:**
   - [ ] Light calls vibrate with 12 and heavy with 50.
