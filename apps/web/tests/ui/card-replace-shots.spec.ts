@@ -95,7 +95,7 @@ for (const look of LOOKS) {
     await applyLook(page, look)
 
     await page
-      .getByRole('button', { name: new RegExp(t.deck) })
+      .getByRole('button', { name: new RegExp(`${t.deck} ${stamp}`) })
       .first()
       .click()
     await expect(page.locator('div.divide-y > div').first()).toBeVisible({ timeout: 25_000 })
