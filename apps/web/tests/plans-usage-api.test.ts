@@ -11,6 +11,8 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { ownerInit } from './helpers/principal'
+import { OwnerRequest as Request } from './helpers/principal'
 
 const tempDbFile = join(mkdtempSync(join(tmpdir(), 'lh-plans-usage-')), 'plans.db')
 process.env.LEARNING_HUB_DB = tempDbFile
@@ -46,7 +48,7 @@ const readJson = async (res: Response) => (await res.json()) as Record<string, u
 
 describe('GET /api/plans/limits', () => {
   it('returns the versioned table with the sentinel serialized, never null', async () => {
-    const res = await H.limits.GET(new Request(url('/api/plans/limits')))
+    const res = await H.limits.GET(new Request(url('/api/plans/limits'), ownerInit()))
     expect(res.status).toBe(200)
     const body = await readJson(res)
     expect(typeof body.version).toBe('number')
@@ -59,7 +61,7 @@ describe('GET /api/plans/limits', () => {
 
 describe('GET /api/plans/current', () => {
   it('resolves a fresh local workspace to the free plan with local defaults', async () => {
-    const res = await H.current.GET(new Request(url('/api/plans/current')))
+    const res = await H.current.GET(new Request(url('/api/plans/current'), ownerInit()))
     expect(res.status).toBe(200)
     const body = await readJson(res)
     expect(body.plan).toBe('free')
@@ -71,7 +73,7 @@ describe('GET /api/plans/current', () => {
 
 describe('POST /api/plans/trial', () => {
   it('starts a first trial and refuses a second without a support override', async () => {
-    const first = await H.trial.POST(new Request(url('/api/plans/trial'), post({})))
+    const first = await H.trial.POST(new Request(url('/api/plans/trial'), ownerInit(post({}))))
     expect(first.status).toBe(200)
     const started = await readJson(first)
     expect(typeof started.expiresAt).toBe('string')
@@ -79,12 +81,12 @@ describe('POST /api/plans/trial', () => {
     expect([...trialFeatures].sort()).toEqual(['hosted_ai', 'hosted_publish', 'hosted_sync'])
 
     // The trial now shows up in the current plan read.
-    const current = await H.current.GET(new Request(url('/api/plans/current')))
+    const current = await H.current.GET(new Request(url('/api/plans/current'), ownerInit()))
     const currentBody = await readJson(current)
     const features = currentBody.features as Record<string, boolean>
     expect(features.hosted_ai).toBe(true)
 
-    const second = await H.trial.POST(new Request(url('/api/plans/trial'), post({})))
+    const second = await H.trial.POST(new Request(url('/api/plans/trial'), ownerInit(post({}))))
     expect(second.status).toBe(409)
     const refused = await readJson(second)
     expect(String(refused.error)).toContain('trial')
@@ -93,7 +95,9 @@ describe('POST /api/plans/trial', () => {
     const override = await H.trial.POST(
       new Request(
         url('/api/plans/trial'),
-        post({ supportOverride: { author: 'support@example.com', reason: 'outage apology' } }),
+        ownerInit(
+          post({ supportOverride: { author: 'support@example.com', reason: 'outage apology' } }),
+        ),
       ),
     )
     expect(override.status).toBe(200)
@@ -102,7 +106,7 @@ describe('POST /api/plans/trial', () => {
 
 describe('GET /api/usage', () => {
   it('returns one row per metered limit, UTC by default, no trial_days', async () => {
-    const res = await H.usage.GET(new Request(url('/api/usage')))
+    const res = await H.usage.GET(new Request(url('/api/usage'), ownerInit()))
     expect(res.status).toBe(200)
     const body = await readJson(res)
     expect(body.timeZone).toBe('UTC')
@@ -113,18 +117,18 @@ describe('GET /api/usage', () => {
   })
 
   it('accepts an IANA timezone and rejects a bogus one (rule 10)', async () => {
-    const cairo = await H.usage.GET(new Request(url('/api/usage?tz=Africa/Cairo')))
+    const cairo = await H.usage.GET(new Request(url('/api/usage?tz=Africa/Cairo'), ownerInit()))
     expect(cairo.status).toBe(200)
     expect((await readJson(cairo)).timeZone).toBe('Africa/Cairo')
 
-    const bad = await H.usage.GET(new Request(url('/api/usage?tz=not/a-zone')))
+    const bad = await H.usage.GET(new Request(url('/api/usage?tz=not/a-zone'), ownerInit()))
     expect(bad.status).toBe(400)
   })
 })
 
 describe('GET /api/plans/seats', () => {
   it('counts the local owner as the only seat until membership exists (ENT-004)', async () => {
-    const res = await H.seats.GET(new Request(url('/api/plans/seats')))
+    const res = await H.seats.GET(new Request(url('/api/plans/seats'), ownerInit()))
     expect(res.status).toBe(200)
     const body = await readJson(res)
     expect(body.count).toBe(1)

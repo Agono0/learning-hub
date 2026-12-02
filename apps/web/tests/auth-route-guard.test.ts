@@ -21,6 +21,15 @@ const FAMILIES = [
   'journal',
   'graph',
   'canvas',
+  'pages/[id]/workflow',
+  'pages/[id]/status',
+  'pages/[id]/reviews',
+  'pages/[id]/renew',
+  'pages/[id]/freshness',
+  'pages/[id]/verify',
+  'pages/statuses',
+  'pages/reviews',
+  'pages/outdated',
   'commitments',
   'saved-searches',
   'tags',
@@ -29,6 +38,41 @@ const FAMILIES = [
   'argumentation',
   'dialectic',
   'prototype-exemplar',
+  'decks',
+  'curriculum',
+  'review/stats',
+  'insights/untested',
+  'study-plan',
+  'retention-planner',
+  'reminders/plan',
+  'exam-profiles',
+  'academic-calendars',
+  'calendar/import',
+  'tasks-projects',
+  'tasks-sections',
+  'tasks-tags',
+  'tasks-views',
+  'tasks-repeat-cfgs',
+  'mindmaps',
+  'palace',
+  'scenes',
+  'designs',
+  'templates/installs',
+  'tutor/voice-session',
+  'focus',
+  'distractions',
+  'friction',
+  'streaks',
+  'streak-pauses',
+  'notifications/snooze',
+  'onboarding/detox',
+  'achievements',
+  'world',
+  'games/boss',
+  'plans',
+  'usage/warnings',
+  'starter',
+  'habits/practice-off',
 ]
 
 /** Intentionally open: the caller holds a respondent token, or the body is static. */
@@ -55,7 +99,9 @@ describe('route guard enumeration', () => {
   })
   it.each(files.filter((f) => !(f in OPEN)))('%s requires a principal', (f) => {
     const src = readFileSync(join(ROOT, f), 'utf8')
-    expect(src).toMatch(/requirePrincipal\(/)
+    // courseActor (curriculum-identity) and callerRefusal (authority) wrap requirePrincipal
+    // with the course-staff capability check; the same gate, one import away.
+    expect(src).toMatch(/requirePrincipal\(|courseActor\(|callerRefusal\(/)
   })
   it('every open exception still exists and says why', () => {
     for (const [f, why] of Object.entries(OPEN)) {

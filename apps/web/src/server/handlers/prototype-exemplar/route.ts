@@ -129,6 +129,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req) => {
+  requirePrincipal(req)
   const body = await readJson(req, postPrototypeExemplarBodySchema)
 
   if (body.action === 'evaluate') {

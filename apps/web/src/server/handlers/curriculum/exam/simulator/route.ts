@@ -10,6 +10,7 @@ import { cards, db, decks, withTransaction } from '@learning-hub/db'
 import { cardPreviewText, parseCloze } from '@learning-hub/core'
 import { matchText } from '@learning-hub/core/practice'
 import { readJson, readQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const examSimQuerySchema = z.object({
   deckId: z.coerce.number().int().positive().optional(),
@@ -111,6 +112,7 @@ function extractAnswerDetails(c: { id: number; type: string; content: unknown })
 }
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const query = readQuery(req, examSimQuerySchema)
 
   const deckRows = await db.select({ id: decks.id, name: decks.name }).from(decks)
@@ -173,6 +175,7 @@ const gradePostSchema = z.discriminatedUnion('action', [
 ])
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, gradePostSchema)
 
   if (body.action === 'create_cards_from_misses') {
@@ -250,6 +253,13 @@ export const POST = withRoute(async (req: Request) => {
   }> = []
 
   const missedCards: Array<{ front: string; back: string }> = []
+  /** Questions this sitting refused because the card carries no key, named. */
+  const refused: Array<{
+    cardId: number
+    type: string
+    prompt: string
+    reason: 'keyless_question'
+  }> = []
 
   for (const sub of body.submissions) {
     const card = cardMap.get(sub.cardId)
@@ -259,6 +269,21 @@ export const POST = withRoute(async (req: Request) => {
     const ans = extractAnswerDetails(card)
     const userTrim = sub.answer.trim()
     const expTrim = ans.displayAnswer.trim()
+
+    // A card with no key cannot be graded, so it is refused here and named, before
+    // any scoring: it must not count as wrong, must not enter the Bloom totals and
+    // must not become a miss the learner re-learns (ARE-056 rule 1). The paper
+    // refuses the same question at build and grade time; this mock is the third
+    // surface and had no such guard.
+    if (ans.accepted.length === 0) {
+      refused.push({
+        cardId: sub.cardId,
+        type: card.type,
+        prompt: pub.prompt,
+        reason: 'keyless_question',
+      })
+      continue
+    }
 
     let isCorrect = false
     if (userTrim && ans.accepted.length > 0) {
@@ -321,6 +346,7 @@ export const POST = withRoute(async (req: Request) => {
     bloomBreakdown,
     results,
     missedCards,
+    refused,
     feedbackSummary:
       'Delayed feedback complete (Butler & Roediger 2008). Reviewing answers after the entire test strengthens retention far more than instant answer peeking.',
   })
