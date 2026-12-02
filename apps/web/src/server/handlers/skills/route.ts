@@ -18,6 +18,7 @@ import {
   renderSkillMarkdown,
 } from '@learning-hub/core/skills'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const executeSkillSchema = z.object({
   action: z.enum(['execute', 'audit', 'render']).default('execute'),
@@ -37,6 +38,7 @@ export async function GET() {
 }
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, executeSkillSchema)
 
   if (body.action === 'render') {
