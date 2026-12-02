@@ -31,7 +31,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { pagesRequest } from '@/lib/pages-api'
 import { pageLink } from '@/lib/page-navigation'
 import { useStoredSetting } from '@/lib/settings-store'
-import { Badge, Callout, EmptyState, IconButton, PageHeader, Panel, Skeleton } from '@/ui'
+import { Badge, Button, Callout, EmptyState, IconButton, PageHeader, Panel, Skeleton } from '@/ui'
 
 interface BookmarkRow {
   id: string
@@ -453,9 +453,8 @@ export function Bookmarks() {
                       >
                         {t('bookmarks.group.delete.keep')}
                       </button>
-                      <button
-                        type="button"
-                        className="btn-danger"
+                      <Button
+                        variant="danger"
                         onClick={() => {
                           setConfirmDeleteGroup(null)
                           void api(
@@ -465,7 +464,7 @@ export function Bookmarks() {
                         }}
                       >
                         {t('bookmarks.group.delete.all')}
-                      </button>
+                      </Button>
                       <button
                         type="button"
                         className="btn-ghost"

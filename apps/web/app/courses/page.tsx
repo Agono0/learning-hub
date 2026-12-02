@@ -66,6 +66,10 @@ interface StarterStatusResponse {
 function CourseCard({ course, t }: { course: CatalogCourse; t: Translator }) {
   return (
     <Link
+      // One card per course in a catalog that can run to dozens: prefetching every card would
+      // fetch a route per row for a visitor who opens one. The card is still a link, so a click
+      // works and hover-triggered prefetch is what the browser does anyway.
+      prefetch={false}
       href={`/courses/course?id=${course.id}`}
       className="panel flex min-w-0 items-center gap-3 overflow-hidden transition-colors hover:border-indigo-400/60"
     >

@@ -13,7 +13,7 @@ Repo facts checked at commit 37105ab against COL-041 and packages/db/src/sync.ts
   4. Chats are private to the member by default.
   5. Deleting a chat deletes its messages.
   6. A test asserts that deleting a chat deletes messages.
-- **Data:** chat rows; new migration, number assigned at implementation.
+- **Data:** chat rows; migration: created at merge; number assigned then as main max+1; file name, object id and array position set then; no number stated here. number assigned at merge as main max+1; file name, object id and array position set then; no number stated here.
 - **API and events:** `GET /api/ai/chats`.
 - **UI:** a chat list.
 - **Repo placement:** `packages/core/src/history/ai-chats.ts` (new)
@@ -37,7 +37,7 @@ Repo facts checked at commit 37105ab against COL-041 and packages/db/src/sync.ts
   4. Expiry deletes messages and keeps a count.
   5. Pinned chats do not expire.
   6. A test asserts that pinned chats do not expire.
-- **Data:** retention setting; new migration, number assigned at implementation.
+- **Data:** retention setting; migration: created at merge; number assigned then as main max+1; file name, object id and array position set then; no number stated here. number assigned at merge as main max+1; file name, object id and array position set then; no number stated here.
 - **API and events:** none.
 - **UI:** a retention setting.
 - **Repo placement:** `packages/core/src/history/ai-chat-retention.ts` (new)
@@ -61,7 +61,7 @@ Repo facts checked at commit 37105ab against COL-041 and packages/db/src/sync.ts
   4. A deleted page shows as removed.
   5. Page content is never copied into the chat store.
   6. A test asserts that content is not copied.
-- **Data:** version id on messages; new migration, number assigned at implementation.
+- **Data:** version id on messages; migration: created at merge; number assigned then as main max+1; file name, object id and array position set then; no number stated here. number assigned at merge as main max+1; file name, object id and array position set then; no number stated here.
 - **API and events:** none.
 - **UI:** a version note.
 - **Repo placement:** `packages/core/src/history/ai-chat-links.ts` (new)

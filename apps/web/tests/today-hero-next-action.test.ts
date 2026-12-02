@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { buildAgenda } from '@learning-hub/core'
 import { nextAction } from '../src/components/dashboard/TodayHero'
 import type { DashboardData } from '../src/server/handlers/dashboard/route'
+import { OwnerRequest as Request } from './helpers/principal'
 
 function fixture(over: Partial<DashboardData>): DashboardData {
   return {
