@@ -50,10 +50,10 @@ export function TelemetryPolicyNote({ locale = 'en' }: { locale?: string }) {
               {body.paths.map((row) => (
                 <li
                   key={row.path}
-                  className="flex flex-col gap-1 rounded-xl border border-neutral-200 dark:border-(--hub-border) px-3 py-2 text-sm sm:grid sm:grid-cols-[9rem_minmax(0,1fr)] sm:items-baseline sm:gap-x-3"
+                  className="flex flex-col gap-1 rounded-xl border border-neutral-200 dark:border-(--hub-border) px-3 py-2 text-sm sm:grid sm:grid-cols-[9rem_6rem_minmax(0,1fr)] sm:items-baseline sm:gap-x-3"
                 >
                   <span className="font-mono text-secondary break-words">{row.path}</span>
-                  <span className="text-tertiary">{t(row.key)}</span>
+                  <span className="text-tertiary sm:col-start-3">{t(row.key)}</span>
                 </li>
               ))}
             </ul>
@@ -68,7 +68,7 @@ export function TelemetryPolicyNote({ locale = 'en' }: { locale?: string }) {
               {body.redaction.map((row) => (
                 <li
                   key={row.field}
-                  className="flex flex-col gap-1 rounded-xl border border-neutral-200 dark:border-(--hub-border) px-3 py-2 text-sm sm:grid sm:grid-cols-[9rem_auto_minmax(0,1fr)] sm:items-baseline sm:gap-x-3"
+                  className="flex flex-col gap-1 rounded-xl border border-neutral-200 dark:border-(--hub-border) px-3 py-2 text-sm sm:grid sm:grid-cols-[9rem_6rem_minmax(0,1fr)] sm:items-baseline sm:gap-x-3"
                 >
                   <span className="font-mono text-secondary break-words">{row.field}</span>
                   <span className="flex items-center gap-2 sm:contents">
