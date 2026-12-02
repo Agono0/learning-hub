@@ -195,7 +195,7 @@ export class AmbientEngine {
         }
         // Global stopAllAudio() and route-change silence reach every channel
         // through this registry, not through the engine knowing who called.
-        liveChannel.unregister = registerAudioSource(() => liveChannel.dispose())
+        liveChannel.unregister = registerAudioSource(() => this.stopChannel(channel.sound))
         this.channels.set(channel.sound, liveChannel)
         rampTo(gain.gain, ctx, target, MIXER_LIMITS.startRampMs)
       } else if ((channel.seed ?? 0) !== live.seed) {
@@ -229,7 +229,7 @@ export class AmbientEngine {
           },
           unregister: () => {},
         }
-        freshChannel.unregister = registerAudioSource(() => freshChannel.dispose())
+        freshChannel.unregister = registerAudioSource(() => this.stopChannel(channel.sound))
         this.channels.set(channel.sound, freshChannel)
       } else {
         rampTo(live.gain.gain, ctx, target, MIXER_LIMITS.minToggleRampMs)
@@ -237,6 +237,20 @@ export class AmbientEngine {
     }
 
     this.state = state
+  }
+
+  /**
+   * Stops one channel and forgets it (AMB-40804 rule 3). Clearing the map entry and the
+   * remembered state matters as much as stopping the nodes: a global stop that left the
+   * engine believing the channel was live would show "active" over silence and would not
+   * restart it on the next applyMixer.
+   */
+  private stopChannel(sound: string): void {
+    const live = this.channels.get(sound)
+    if (!live) return
+    this.channels.delete(sound)
+    live.dispose()
+    this.state = null
   }
 
   /** Stops every channel and releases the graph nodes. */
