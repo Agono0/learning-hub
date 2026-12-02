@@ -59,3 +59,29 @@ export function hubsListing(pageId: string, hubs: Iterable<HubPage>): string[] {
   }
   return out
 }
+
+/** A page an automatic section may list. */
+export interface HubMemberPage {
+  id: string
+  title: string
+  /** ISO timestamp of the last edit. */
+  updatedAt: string
+  archived?: boolean
+  /** False when the reader may not open the page (KNW-482 rule 7). */
+  readable?: boolean
+}
+
+/**
+ * The pages an automatic section lists, given the pages its saved search
+ * matched: sorted by title or by most recently updated, and capped at 100
+ * (KNW-481 rule 3). A manual section has no automatic part and lists nothing here.
+ */
+export function autoSectionPages(section: HubSection, matches: HubMemberPage[]): string[] {
+  if (!section.automatic) return []
+  const sort = section.automatic.sort
+  const sorted = [...matches].sort((a, b) => {
+    if (sort === 'updated') return b.updatedAt.localeCompare(a.updatedAt)
+    return a.title.localeCompare(b.title)
+  })
+  return sorted.slice(0, HUB_AUTO_MAX).map((p) => p.id)
+}

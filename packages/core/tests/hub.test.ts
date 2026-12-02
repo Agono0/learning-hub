@@ -5,11 +5,12 @@ import { describe, expect, it } from 'vitest'
 import {
   HUB_AUTO_MAX,
   HUB_CANDIDATE_PAGE_SIZE,
+  autoSectionPages,
   canLinkHubTo,
   clearHubFlag,
   hubsListing,
 } from '../src/pages/hub'
-import type { HubPage } from '../src/pages/hub'
+import type { HubMemberPage, HubPage, HubSection } from '../src/pages/hub'
 
 const hub = (id: string, links: string[], isHub = true): HubPage => ({
   id,
@@ -54,5 +55,47 @@ describe('hubsListing', () => {
   it('keeps the constants where the spec puts them', () => {
     expect(HUB_AUTO_MAX).toBe(100)
     expect(HUB_CANDIDATE_PAGE_SIZE).toBe(20)
+  })
+})
+
+const page = (
+  id: string,
+  title: string,
+  updatedAt: string,
+  extra: Partial<HubMemberPage> = {},
+) => ({
+  id,
+  title,
+  updatedAt,
+  ...extra,
+})
+
+describe('autoSectionPages', () => {
+  const auto = (sort: 'title' | 'updated'): HubSection => ({
+    id: 's-auto',
+    title: 'Recent',
+    links: [],
+    automatic: { query: 'tag:topic', sort },
+  })
+
+  it('sorts by title or by most recent edit', () => {
+    const matches = [page('p2', 'Beta', '2026-01-02'), page('p1', 'Alpha', '2026-03-01')]
+    expect(autoSectionPages(auto('title'), matches)).toEqual(['p1', 'p2'])
+    expect(autoSectionPages(auto('updated'), matches)).toEqual(['p1', 'p2'])
+    const other = [page('p3', 'Gamma', '2026-05-01'), page('p1', 'Alpha', '2026-03-01')]
+    expect(autoSectionPages(auto('updated'), other)).toEqual(['p3', 'p1'])
+  })
+
+  it('caps the list at 100 pages', () => {
+    const many = Array.from({ length: HUB_AUTO_MAX + 20 }, (_, i) =>
+      page(`p${i}`, `t${String(i).padStart(3, '0')}`, '2026-01-01'),
+    )
+    expect(autoSectionPages(auto('title'), many)).toHaveLength(HUB_AUTO_MAX)
+  })
+
+  it('lists nothing for a section with no automatic part', () => {
+    expect(
+      autoSectionPages({ id: 's1', title: 'Notes', links: ['p1'] }, [page('p1', 'A', 'x')]),
+    ).toEqual([])
   })
 })
