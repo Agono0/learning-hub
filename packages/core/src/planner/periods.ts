@@ -18,7 +18,7 @@ export interface PeriodDay {
   sessions: number
 }
 
-export interface PeriodTotals {
+export interface PlanPeriodTotals {
   days: number
   plannedMinutes: number
   /** Null when no session was logged in the span: not measured, not zero. */
@@ -26,7 +26,7 @@ export interface PeriodTotals {
   sessions: number
 }
 
-export interface MonthWeek extends PeriodTotals {
+export interface MonthWeek extends PlanPeriodTotals {
   /** First in-month day of this slice of a week. */
   from: string
   /** Last in-month day of this slice. */
@@ -35,7 +35,7 @@ export interface MonthWeek extends PeriodTotals {
   partial: boolean
 }
 
-export interface MonthRollup extends PeriodTotals {
+export interface MonthRollup extends PlanPeriodTotals {
   month: string
   from: string
   to: string
@@ -63,7 +63,7 @@ export function monthOfDay(day: string): string {
   return day.slice(0, 7)
 }
 
-function sum(days: readonly PeriodDay[]): PeriodTotals {
+function sum(days: readonly PeriodDay[]): PlanPeriodTotals {
   const sessions = days.reduce((n, d) => n + Math.max(0, Math.round(d.sessions)), 0)
   const done = days.reduce((n, d) => n + Math.max(0, Math.round(d.doneMinutes)), 0)
   return {
