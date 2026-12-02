@@ -191,6 +191,17 @@ export * from './habits/index'
 export * from './annotations'
 export * from './practices/prayer'
 export * from './planner'
+// The planner defines names that other modules already export through this index. The explicit
+// exports below settle each clash: the existing owner keeps the package-level name (nothing imports
+// the planner's version from here), and PlanBlock is the planner's because every consumer of the
+// package-level PlanBlock uses the id/startMinute/endMinute shape. The planner's own versions stay
+// reachable as '@learning-hub/core/planner'.
+export { addDays } from './boards'
+export { formatClock } from './focus-timer'
+export { weekdayOf, type Adherence } from './habits/index'
+export { type MergeResult } from './share-channels'
+export { detectConflicts } from './tasks'
+export { type PlanBlock } from './planner'
 export * from './exam-sim'
 export * from './settings/appearance'
 export * from './settings/calendar-prefs'
@@ -247,6 +258,20 @@ export * as integrityDuplicates from './integrity/duplicates'
 export * as integrityRepair from './integrity/repair'
 export * as integrityBackfill from './integrity/backfill-check'
 
+// The reader surface (P4 Reading): a book's spine, its direction, page turns, bidi lines, type, settings and position.
+export * from './reading/reader-book'
+export * from './reading/reader-direction'
+export * from './reading/reader-paging'
+export * from './reading/reader-line'
+export * from './reading/reader-settings'
+export * from './reading/reader-typography'
+export * from './reading/reader-position'
 export * as observabilityEvents from './observability/events'
 export * as observabilityCounts from './observability/counts'
 export * as observabilityReasons from './observability/reasons'
+
+export * as perfBudgets from './perf/budgets'
+export * as perfRoutes from './perf/routes'
+export * as perfHeavy from './perf/heavy'
+export * as perfReport from './perf/report'
+export * as perfRecord from './perf/record'

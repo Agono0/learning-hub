@@ -24,8 +24,10 @@ import * as l5 from './l5-security-vault'
 import * as l5o from './l5-owner-auth'
 import * as a8 from './a8-vault-keys'
 import * as l6 from './l6-learning-capture'
+import * as l6x from './l6x-excerpts'
 import * as l7 from './l7-forms-export'
 import * as l8 from './l8-platform-a11y'
+import * as l8e from './l8e-perf'
 import * as l9 from './l9-courses-social'
 import * as l9b from './l9b-tutor-attendance'
 import * as l9c from './l9c-tutor-counter'
@@ -59,7 +61,10 @@ import * as l7rf from './l7-review-flow'
 import * as l11b from './l11b-calendar-feed'
 import * as a16m from './a16-maint'
 import * as l11br from './l11b-card-replace'
+import * as l11bpd from './l11b-planner-day'
+import * as a4 from './a4-links-mentions'
 import * as a16captureclipper from './a16-capture-clipper'
+import * as a16captureocr from './a16-capture-ocr'
 import * as a16capturequick from './a16-capture-quick'
 import * as a16captureshare from './a16-capture-share'
 import * as a16capturetemplates from './a16-capture-templates'
@@ -70,6 +75,7 @@ import * as a16ib from './a16-idea-inbox'
 import * as l7d from './l7d-resurface'
 import * as l7f from './l7f-observed'
 import * as l14b from './l14b-graph-history-empty'
+
 
 export const LANE_FILES = {
   'l1-editor-databases': l1,
@@ -92,9 +98,11 @@ export const LANE_FILES = {
   'l5-owner-auth': l5o,
   'a8-vault-keys': a8,
   'l6-learning-capture': l6,
+  'l6x-excerpts': l6x,
   'l7-forms-export': l7,
   'l14b-graph-history-empty': l14b,
   'l8-platform-a11y': l8,
+  'l8e-perf': l8e,
   'l9-courses-social': l9,
   'l9b-tutor-attendance': l9b,
   'l9c-tutor-counter': l9c,
@@ -115,6 +123,7 @@ export const LANE_FILES = {
   'a15-route-focus': a15f,
   'a6-ambient-blocklist': a6,
   'l11b-card-replace': l11br,
+  'l11b-planner-day': l11bpd,
   'l11b-card-versions': l11bv,
   'l11b-deck-color': l11bdc,
   'l11b-print': l11bpr,
@@ -127,7 +136,9 @@ export const LANE_FILES = {
   'a16-offline-stale': a16,
   'l7-review-flow': l7rf,
   'l11b-calendar-feed': l11b,
+  'a4-links-mentions': a4,
   'a16-capture-clipper': a16captureclipper,
+  'a16-capture-ocr': a16captureocr,
   'a16-capture-quick': a16capturequick,
   'a16-capture-share': a16captureshare,
   'a16-capture-templates': a16capturetemplates,
