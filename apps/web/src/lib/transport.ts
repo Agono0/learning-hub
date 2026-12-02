@@ -489,6 +489,12 @@ const SEND_METHODS: readonly string[] = ['POST', 'PUT', 'PATCH', 'DELETE']
  * HTTP call therefore gets a deadline unless the caller sets its own.
  */
 export const DEFAULT_REQUEST_TIMEOUT_MS = 30_000
+/**
+ * Uploads and downloads move real bytes, so they get more time than a JSON call. They
+ * still get a deadline: a stuck transfer with no end state is the same bug as a stuck
+ * query, only slower to notice.
+ */
+export const LONG_REQUEST_TIMEOUT_MS = 120_000
 
 /**
  * Fired on `window` when a request got an HTTP answer of any status, and when it failed
@@ -682,7 +688,11 @@ export async function apiSendWithProgress<T>(
  * FormData in the worker; the browser path hands the FormData to fetch
  * untouched (boundary included).
  */
-export async function apiUpload<T>(path: string, form: FormData): Promise<T> {
+export async function apiUpload<T>(
+  path: string,
+  form: FormData,
+  options?: RequestOptions,
+): Promise<T> {
   if (usesHubWorker) {
     const body = (await serializeFormBody(form)).body
     const { cleanPath, search } = splitPath(path)
@@ -690,7 +700,11 @@ export async function apiUpload<T>(path: string, form: FormData): Promise<T> {
       await workerRequest({ method: 'POST', path: cleanPath, search, headers: {}, body }),
     )
   }
-  const res = await fetch(path, { method: 'POST', body: form })
+  const res = await fetchWithTimeout(
+    path,
+    { method: 'POST', body: form },
+    { timeoutMs: LONG_REQUEST_TIMEOUT_MS, ...options },
+  )
   return expectJson<T>(await tunnelFromFetch(res))
 }
 
@@ -718,11 +732,17 @@ export async function apiStream(
     })
     return
   }
-  const res = await fetch(path, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: JSON.stringify(body),
-  })
+  // The deadline covers the wait for the response headers, not the stream itself: once
+  // tokens start arriving the transport's timer is cleared and the stream owns the time.
+  const res = await fetchWithTimeout(
+    path,
+    {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify(body),
+    },
+    { timeoutMs: LONG_REQUEST_TIMEOUT_MS },
+  )
   if (!res.ok) {
     throwForStatus(res.status, await res.text())
   }
@@ -751,14 +771,20 @@ export async function apiStream(
  * Resolves to the saved path (empty string in browser mode) or null when the
  * user cancelled the save dialog.
  */
-export async function apiDownload(path: string, fallbackName = 'download'): Promise<string | null> {
+export async function apiDownload(
+  path: string,
+  fallbackName = 'download',
+  options?: RequestOptions,
+): Promise<string | null> {
   // 1. Fetch the bytes through whichever transport serves /api.
   let res: HubTunnelResponse
   if (usesHubWorker) {
     const { cleanPath, search } = splitPath(path)
     res = await workerRequest({ method: 'GET', path: cleanPath, search, headers: {} })
   } else {
-    res = await tunnelFromFetch(await fetch(path))
+    res = await tunnelFromFetch(
+      await fetchWithTimeout(path, {}, { timeoutMs: LONG_REQUEST_TIMEOUT_MS, ...options }),
+    )
   }
   const { bytes, filename } = expectBytes(res)
   const name = filename ?? fallbackName

@@ -26,6 +26,10 @@ no deadline; a deadline there would be measuring nothing.
 The distinction matters in the UI: "you cancelled this" and "the server did not answer" are
 different sentences and only one of them is a problem.
 
+Uploads, downloads and the first response of a stream get `LONG_REQUEST_TIMEOUT_MS` (two
+minutes) because they move real bytes, but they get a deadline all the same. For a stream the
+deadline covers the wait for the response headers; once tokens arrive the stream owns the time.
+
 Tests: `transport-timeout.test.ts`.
 
 ## Retry policy

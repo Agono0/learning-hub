@@ -1,5 +1,12 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { apiGet, apiSend, isTimeoutError, DEFAULT_REQUEST_TIMEOUT_MS } from '@/lib/transport'
+import {
+  apiDownload,
+  apiGet,
+  apiSend,
+  apiUpload,
+  isTimeoutError,
+  DEFAULT_REQUEST_TIMEOUT_MS,
+} from '@/lib/transport'
 
 /**
  * A request with no deadline is a screen with no end state. These pin the three
@@ -75,5 +82,33 @@ describe('transport deadlines', () => {
   it('the default deadline is a real number of milliseconds, not zero', () => {
     expect(DEFAULT_REQUEST_TIMEOUT_MS).toBeGreaterThanOrEqual(5_000)
     expect(Number.isFinite(DEFAULT_REQUEST_TIMEOUT_MS)).toBe(true)
+  })
+})
+
+describe('transfers have a deadline too', () => {
+  const stall = () =>
+    vi.fn(
+      (_url: string, init: { signal?: AbortSignal }) =>
+        new Promise((_resolve, reject) => {
+          init.signal?.addEventListener('abort', () =>
+            reject(new DOMException('Aborted', 'AbortError')),
+          )
+        }),
+    ) as never
+
+  it('a stalled upload fails with the timeout code instead of hanging', async () => {
+    globalThis.fetch = stall()
+    const form = new FormData()
+    form.set('file', 'x')
+    const err = await apiUpload('/api/upload', form, { timeoutMs: 5 }).catch((e: unknown) => e)
+    expect(isTimeoutError(err)).toBe(true)
+  })
+
+  it('a stalled download fails with the timeout code instead of hanging', async () => {
+    globalThis.fetch = stall()
+    const err = await apiDownload('/api/backup', 'backup.json', { timeoutMs: 5 }).catch(
+      (e: unknown) => e,
+    )
+    expect(isTimeoutError(err)).toBe(true)
   })
 })
