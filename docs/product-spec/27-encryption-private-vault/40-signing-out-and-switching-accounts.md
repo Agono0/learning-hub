@@ -29,7 +29,7 @@ Most vault leaks on a shared browser come from a sign out that only looked like 
   - [ ] The next unlock needs the PIN or platform authentication.
 - **Test plan:** a step ordering test with a mocked failure at each step, a revoked session test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no vault session module exists.
+- **Baseline:** `[ ]` no vault session module exists: `packages/core/src/vault/session.ts` is absent, and the sign-out the tree does have is the platform auth's policy stubs (`packages/core/src/platform-auth/index.ts:93` and `:97`), which return true and drop no key.
 - **Arabic and RTL:** The failure state names the step in Arabic and keeps any technical id left to right.
 
 ### ENC-391 Zeroing keys on the way out
@@ -59,7 +59,7 @@ Most vault leaks on a shared browser come from a sign out that only looked like 
   - [ ] Only counts are logged.
 - **Test plan:** a registry test that asserts zero left after sign out, a save race test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no key registry exists.
+- **Baseline:** `[ ]` no key registry exists: `packages/core/src/vault/key-registry.ts` is absent. The closest structure is the key ring (`packages/core/src/private-vault/key-ring.ts`), which wraps one vault key and has no list of live keys to zero.
 - **Arabic and RTL:** Developer facing, English only, and the rule is noted so the log strings are not translated.
 
 ### ENC-392 What the decrypted cache leaves behind
@@ -89,7 +89,7 @@ Most vault leaks on a shared browser come from a sign out that only looked like 
   - [ ] A zero count with a non-empty cache is a defect.
 - **Test plan:** a purge test with a populated cache, a crash and restart test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no cache purge exists.
+- **Baseline:** `[ ]` no cache purge exists: `packages/core/src/vault/cache-purge.ts` is absent, and nothing walks what a decrypted session left in memory or in storage.
 - **Arabic and RTL:** The one line about downloaded files is a single Arabic sentence.
 
 ### ENC-393 Switching accounts on one device
@@ -119,7 +119,7 @@ Most vault leaks on a shared browser come from a sign out that only looked like 
   - [ ] The log records ids only.
 - **Test plan:** a switch test asserting no shared key, a crash test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no account switch path exists.
+- **Baseline:** `[ ]` no account switch path exists: `packages/core/src/vault/account-switch.ts` is absent.
 - **Arabic and RTL:** The switcher shows names as stored and keeps each name's own direction.
 
 ### ENC-394 Removing the device versus signing out
@@ -149,7 +149,7 @@ Most vault leaks on a shared browser come from a sign out that only looked like 
   - [ ] Neither action deletes the account.
 - **Test plan:** handler tests for both paths, a remote removal test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no removal endpoint exists.
+- **Baseline:** `[ ]` no removal endpoint exists: nothing removes a device from a vault, and `paired_devices` (`packages/db/src/schema.ts:7757`) is a pairing record, not a vault membership.
 - **Arabic and RTL:** The one sentence difference is written as two short Arabic sentences, one per action.
 
 ### ENC-395 Signing out on the web client
@@ -179,7 +179,7 @@ Most vault leaks on a shared browser come from a sign out that only looked like 
   - [ ] A restored page comes back locked.
 - **Test plan:** a header test, a storage scan test, a hidden timer test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no web vault client exists.
+- **Baseline:** `[~]` a web vault client exists: `apps/web/src/lib/private-vault-controller.ts` holds lock, unlock, list and save for the vault screen; `apps/web/src/lib/vault/session.ts` does not exist, and nothing in the client signs a session out or drops the key.
 - **Arabic and RTL:** The lock screen text is one Arabic sentence plus the unlock action.
 
 ### ENC-396 Signing out with unsent work
@@ -209,7 +209,7 @@ Most vault leaks on a shared browser come from a sign out that only looked like 
   - [ ] Only the count is logged.
 - **Test plan:** a dialog state test for each choice, a queue resume test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no sign-out path, so nothing decides what happens to unsent work. `packages/core/src/vault/sync.ts` counts pending writes (`:34`, `:50`) and no sign-out consults it.
 - **Arabic and RTL:** The dialog gives the count in Arabic digits and the oldest time in the reader's timezone.
 
 ### ENC-397 What other sessions see
@@ -239,7 +239,7 @@ Most vault leaks on a shared browser come from a sign out that only looked like 
   - [ ] Other devices get a notice.
 - **Test plan:** handler tests for both scopes, a device list fixture test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no device list exists.
+- **Baseline:** `[~]` a device list exists outside the vault: `apps/web/src/components/PairedDevicesPanel.tsx` renders `paired_devices` (`packages/db/src/schema.ts:7757`), and no vault surface shows which sessions hold a key.
 - **Arabic and RTL:** Times render in the reader's timezone and device names keep their own direction.
 
 ### ENC-398 Signing out during an incident
@@ -268,7 +268,7 @@ Most vault leaks on a shared browser come from a sign out that only looked like 
   - [ ] Account deletion is not suggested.
 - **Test plan:** a copy review of the panel text, a test for the audit entry.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no incident panel exists.
+- **Baseline:** `[ ]` no incident panel exists: `apps/web/src/components/vault/incident-panel.tsx` is absent and `apps/web/src/components/vault/` is not a directory.
 - **Arabic and RTL:** Each offered action is a short Arabic sentence with the action as a button.
 
 ### ENC-399 What signing out cannot do
@@ -298,5 +298,5 @@ Most vault leaks on a shared browser come from a sign out that only looked like 
   - [ ] Security wins with a recorded decision.
 - **Test plan:** a copy review of the limits text, a link test to the recovery path.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no sign-out path, so none is qualified.
 - **Arabic and RTL:** Each limit is its own Arabic sentence so the list survives translation in order.
