@@ -29,7 +29,7 @@ A work phone can be controlled by someone else. These entries say what the vault
   - [ ] The manager limit is stated.
 - **Test plan:** a notice test, a change test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` has DEFAULT_PBKDF2_ITERATIONS at 210,000 and AES-256-GCM, and nothing else here exists.
+- **Baseline:** `[~]` a managed-device rule exists in core, not a vault notice: `managedDeviceRestriction()` returns `'detect-and-degrade'` at `packages/core/src/platform-deep-dives/index.ts:188`, and `packages/core/src/platform-policy/policy.ts:6` states that work-profile policy stays inside the profile. Nothing shows a notice before a vault key is stored: `packages/core/src/vault/managed.ts` is absent.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1101 A workspace that forbids managed devices
@@ -57,7 +57,7 @@ A work phone can be controlled by someone else. These entries say what the vault
   - [ ] The hide limit is stated.
 - **Test plan:** a rule test, a flag test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no workspace rule about managed devices.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1102 Screen capture and the manager
@@ -85,7 +85,7 @@ A work phone can be controlled by someone else. These entries say what the vault
   - [ ] The manager limit is stated.
 - **Test plan:** a flag test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no statement of what a device manager can capture.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1103 Wiping a managed device
@@ -113,7 +113,7 @@ A work phone can be controlled by someone else. These entries say what the vault
   - [ ] The loss limit is stated.
 - **Test plan:** a wipe test, a restore test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no wipe path of any kind (see file 58).
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1104 A personal vault on a work device
@@ -141,7 +141,7 @@ A work phone can be controlled by someone else. These entries say what the vault
   - [ ] The screen limit is stated.
 - **Test plan:** a lock test, a move test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no separate personal vault.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1105 Leaving the employer
@@ -169,7 +169,7 @@ A work phone can be controlled by someone else. These entries say what the vault
   - [ ] The copy limit is stated.
 - **Test plan:** a rotation test, a personal test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no key rotation on leaving an employer (see file 54).
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1106 What the manager can and cannot do to the data
@@ -197,7 +197,7 @@ A work phone can be controlled by someone else. These entries say what the vault
   - [ ] The behind limit is stated.
 - **Test plan:** a copy test, a review test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no manager-capability text.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1107 What this cannot promise
