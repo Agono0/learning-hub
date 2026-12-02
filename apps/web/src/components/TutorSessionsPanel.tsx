@@ -20,7 +20,7 @@ export interface SessionView {
   topic: string | null
   startsAt: number
   endsAt: number
-  state: 'scheduled' | 'held' | 'missed'
+  state: 'scheduled' | 'held' | 'missed' | 'cancelled'
   cancelledBy?: string | null
   reportFiled: boolean
 }
@@ -36,7 +36,7 @@ export function sessionErrorKey(code: unknown): string {
 
 /** A missed session can only be marked just after it was due, so the button follows that rule. */
 export function canOfferMissed(session: SessionView, now: number, windowMs: number): boolean {
-  return session.state !== 'missed' && now >= session.endsAt && now - session.endsAt <= windowMs
+  return session.state === 'scheduled' && now >= session.endsAt && now - session.endsAt <= windowMs
 }
 
 function whenLabel(ms: number, locale: string): string {

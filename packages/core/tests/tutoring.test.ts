@@ -159,6 +159,14 @@ describe('session record', () => {
     expect(sessionState(s({ confirmedBy: ['t', 'l'] }), 10)).toBe('held')
     expect(sessionState(s({ markedMissedBy: 'l' }), 5000)).toBe('missed')
   })
+  it('reads a tutor cancellation as cancelled, above every other state', () => {
+    expect(sessionState(s({ cancelledBy: 'tutor' }), 500)).toBe('cancelled')
+    expect(sessionState(s({ cancelledBy: 'tutor', markedMissedBy: 'l' }), 5000)).toBe('cancelled')
+    expect(sessionState(s({ cancelledBy: 'tutor', confirmedBy: ['t', 'l'] }), 5000)).toBe(
+      'cancelled',
+    )
+    expect(sessionState(s({ cancelledBy: null }), 500)).toBe('scheduled')
+  })
   it('lets only the two parties mark missed, within 48 hours of the end', () => {
     expect(canMarkMissed(s(), 'l', 1000)).toBe(true)
     expect(canMarkMissed(s(), 'l', 1000 + MISSED_WINDOW_MS + 1)).toBe(false)

@@ -7,6 +7,7 @@ import { join } from 'node:path'
 let V: typeof import('../src/repos/tutor-availability')
 let Q: typeof import('../src/repos/tutor-requests')
 let L: typeof import('../src/repos/tutor-lifecycle')
+let S: typeof import('../src/repos/tutor-sessions')
 let db: import('../src/index').LearningHubDB
 let schema: typeof import('../src/schema')
 
@@ -31,6 +32,7 @@ beforeEach(async () => {
   V = await import('../src/repos/tutor-availability')
   Q = await import('../src/repos/tutor-requests')
   L = await import('../src/repos/tutor-lifecycle')
+  S = await import('../src/repos/tutor-sessions')
 })
 
 const withProfile = (alias = 'tom', paused = false) =>
@@ -184,6 +186,16 @@ describe('a stop cancels the sessions inside the lead and tells each learner onc
     expect(soon?.cancelledBy).toBe('tutor')
     expect(soon?.cancelledAt).toBe(NOW)
     expect(far?.cancelledBy).toBeNull()
+
+    const listed = S.listSessionsFor('lee', NOW, db)
+    expect(listed.find((row) => row.id === 's_soon')).toMatchObject({
+      state: 'cancelled',
+      cancelledBy: 'tutor',
+    })
+    expect(listed.find((row) => row.id === 's_far')).toMatchObject({
+      state: 'scheduled',
+      cancelledBy: null,
+    })
 
     const notices = db.select().from(schema.tutorStopNotices).all()
     expect(notices).toHaveLength(1)

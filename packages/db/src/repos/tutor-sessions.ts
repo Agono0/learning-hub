@@ -37,6 +37,7 @@ function toCore(row: typeof tutorSessions.$inferSelect): SessionRecord {
     sharedNotes: { tutor: row.sharedTutor, learner: row.sharedLearner },
     markedMissedBy: row.markedMissedBy,
     confirmedBy: row.confirmedBy,
+    cancelledBy: row.cancelledBy ?? null,
   }
 }
 
@@ -115,6 +116,7 @@ export function listSessionsFor(
         endsAt: row.endsAt,
         state: sessionState(core, now),
         reportFiled: row.endedForSafeguarding,
+        cancelledBy: row.cancelledBy ?? null,
       }
     })
 }
