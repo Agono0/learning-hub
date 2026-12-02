@@ -46,7 +46,7 @@ afterAll(() => {
 
 describe('learner journey', () => {
   it('lists the course on the catalog with 0% progress and a next lesson', () => {
-    const [course] = listCourses(db)
+    const [course] = listCourses('me', db)
     expect(course).toMatchObject({
       id: courseId,
       slug: 'sql-essentials',
@@ -59,7 +59,7 @@ describe('learner journey', () => {
   })
 
   it('builds the overview: modules, soft-locks from prerequisites, projects, exam, certificate status', () => {
-    const o = getCourseOverview(courseId, db)!
+    const o = getCourseOverview(courseId, 'me', db)!
     expect(o.modules.map((m) => m.lessons.length)).toEqual([2, 2])
     expect(o.course.outcomes).toHaveLength(3)
     // fresh learner: skills that require earlier skills are soft-locked
@@ -76,8 +76,8 @@ describe('learner journey', () => {
   })
 
   it('opens a lesson with theory and its exercise cards, plus neighbours', () => {
-    const first = getCourseOverview(courseId, db)!.modules[0]!.lessons[0]!
-    const view = getLessonView(first.id, db)!
+    const first = getCourseOverview(courseId, 'me', db)!.modules[0]!.lessons[0]!
+    const view = getLessonView(first.id, 'me', db)!
     expect(view.status).toBe('not_started')
     expect(view.exercises.map((e) => e.exercise.type)).toEqual(['parsons', 'typein'])
     expect(view.prevLessonId).toBeNull()
@@ -86,38 +86,38 @@ describe('learner journey', () => {
   })
 
   it('tracks start, time, attempts and completion (XP flag only the first time)', () => {
-    const id = getCourseOverview(courseId, db)!.modules[0]!.lessons[0]!.id
-    startLesson(id, db)
-    startLesson(id, db)
-    recordLessonAttempt(id, true, db)
-    recordLessonAttempt(id, false, db)
-    expect(getLessonView(id, db)!.progress).toMatchObject({
+    const id = getCourseOverview(courseId, 'me', db)!.modules[0]!.lessons[0]!.id
+    startLesson(id, 'me', db)
+    startLesson(id, 'me', db)
+    recordLessonAttempt(id, true, 'me', db)
+    recordLessonAttempt(id, false, 'me', db)
+    expect(getLessonView(id, 'me', db)!.progress).toMatchObject({
       status: 'in_progress',
       // No study time is recorded any more (LMS-206 rule 1): the column keeps its default.
       timeSpentSec: 0,
       attempts: 2,
       correct: 1,
     })
-    expect(completeLesson(id, { reflections: ['because'] }, db)).toBe(true)
-    expect(completeLesson(id, {}, db)).toBe(false)
+    expect(completeLesson(id, 'me', { reflections: ['because'] }, db)).toBe(true)
+    expect(completeLesson(id, 'me', {}, db)).toBe(false)
     expect(db.select().from(lessons).where(eq(lessons.id, id)).get()!.completedAt).not.toBeNull()
-    expect(listCourses(db)[0]!.progress.completed).toBe(1)
-    reopenLesson(id, db)
-    expect(getLessonView(id, db)!.status).toBe('in_progress')
-    completeLesson(id, {}, db)
+    expect(listCourses('me', db)[0]!.progress.completed).toBe(1)
+    reopenLesson(id, 'me', db)
+    expect(getLessonView(id, 'me', db)!.status).toBe('in_progress')
+    completeLesson(id, 'me', {}, db)
   })
 
   it('completes project stages when every checklist item is ticked', () => {
-    const stage = getCourseOverview(courseId, db)!.projects[0]!.stages[0]!
+    const stage = getCourseOverview(courseId, 'me', db)!.projects[0]!.stages[0]!
     expect(setStageChecks(stage.id, [true, true, false], db)!.completedAt).toBeNull()
     expect(setStageChecks(stage.id, [true, true, true], db)!.completedAt).not.toBeNull()
   })
 
   it('issues the certificate only when lessons, exam and projects are all done', () => {
-    const o = getCourseOverview(courseId, db)!
-    expect(issueCertificate(courseId, db).issued).toBeNull()
+    const o = getCourseOverview(courseId, 'me', db)!
+    expect(issueCertificate(courseId, 'me', db).issued).toBeNull()
 
-    for (const m of o.modules) for (const l of m.lessons) completeLesson(l.id, {}, db)
+    for (const m of o.modules) for (const l of m.lessons) completeLesson(l.id, 'me', {}, db)
     for (const p of o.projects)
       for (const s of p.stages)
         setStageChecks(
@@ -126,14 +126,14 @@ describe('learner journey', () => {
           db,
         )
     expect(recordExamAttempt(courseId, [1, 0, 0], 0.75, db).passed).toBe(false)
-    expect(issueCertificate(courseId, db).missing).toEqual(['Pass the final exam (75% needed)'])
+    expect(issueCertificate(courseId, 'me', db).missing).toEqual(['Pass the final exam (75% needed)'])
     expect(recordExamAttempt(courseId, [1, 1, 1], 0.75, db).passed).toBe(true)
 
-    const { issued } = issueCertificate(courseId, db)
+    const { issued } = issueCertificate(courseId, 'me', db)
     expect(issued?.code).toMatch(/^LH-/)
     expect(issued?.snapshot).toMatchObject({ title: 'SQL Essentials', examScore: 1 })
     // idempotent: same certificate on a second call
-    expect(issueCertificate(courseId, db).issued?.code).toBe(issued?.code)
-    expect(listCourses(db)[0]!.certified).toBe(true)
+    expect(issueCertificate(courseId, 'me', db).issued?.code).toBe(issued?.code)
+    expect(listCourses('me', db)[0]!.certified).toBe(true)
   })
 })

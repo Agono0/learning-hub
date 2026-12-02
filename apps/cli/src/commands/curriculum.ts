@@ -50,7 +50,7 @@ function importFile(path: string | undefined, dryRun: boolean): number {
 }
 
 function list(): number {
-  const courses = listCourses()
+  const courses = listCourses(LOCAL_LEARNER)
   if (!courses.length) {
     console.log('No courses yet — try: curriculum import curricula/examples/sql-essentials.yaml')
     return 0

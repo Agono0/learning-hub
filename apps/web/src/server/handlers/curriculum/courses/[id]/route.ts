@@ -12,9 +12,9 @@ import { courseDeleteResponse } from '@/server/course-delete'
 import { requirePrincipal } from '@/lib/auth'
 
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
-  requirePrincipal(req)
+  const { actorId } = requirePrincipal(req)
   const id = await routeId(ctx)
-  const overview = id ? getCourseOverview(id) : null
+  const overview = id ? getCourseOverview(id, actorId) : null
   return overview ? Response.json(overview) : notFound('course')
 })
 

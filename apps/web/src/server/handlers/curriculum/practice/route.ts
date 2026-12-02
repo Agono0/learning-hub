@@ -27,7 +27,7 @@ const practiceSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const { actorId } = requirePrincipal(req)
   const body = await readJson(req, practiceSchema)
   const card = db.select().from(cards).where(eq(cards.id, body.cardId)).get()
   const exercise = card?.content.exercise
@@ -55,7 +55,7 @@ export const POST = withRoute(async (req: Request) => {
     timeMs: body.timeMs,
   })
   const lessonId = lessonIdForCard(card.id)
-  if (lessonId !== null) recordLessonAttempt(lessonId, result.correct)
+  if (lessonId !== null) recordLessonAttempt(lessonId, result.correct, actorId)
 
   return Response.json({
     result,

@@ -4,6 +4,6 @@ import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
-  return Response.json({ courses: listCourses() })
+  const { actorId } = requirePrincipal(req)
+  return Response.json({ courses: listCourses(actorId) })
 })

@@ -52,8 +52,8 @@ beforeAll(async () => {
 describe('the rows the app writes', () => {
   it('records a completion and no study time at all', async () => {
     const L = await import('../src/repos/learning')
-    L.startLesson(lessonId, db)
-    L.completeLesson(lessonId, {}, db)
+    L.startLesson(lessonId, 'me', db)
+    L.completeLesson(lessonId, 'me', {}, db)
     const row = db.select().from(S.lessonProgress).all()[0]!
     expect(row.status).toBe('completed')
     // The promise on the course page: no time on a page, and the column keeps its default.

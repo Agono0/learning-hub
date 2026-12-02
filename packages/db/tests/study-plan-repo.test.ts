@@ -91,13 +91,13 @@ describe('study-plan repository', () => {
   })
 
   it('generates and saves plan from current course catalog and exam dates', () => {
-    const courses = getPlanCourses()
+    const courses = getPlanCourses({ learner: 'me' })
     expect(Array.isArray(courses)).toBe(true)
 
-    const { plan, record } = generateAndSaveStudyPlan({
-      weeklyMinutes: 200,
-      restDay: 0,
-    })
+    const { plan, record } = generateAndSaveStudyPlan(
+      { weeklyMinutes: 200, restDay: 0 },
+      { learner: 'me' },
+    )
 
     expect(plan.weeklyMinutes).toBe(200)
     expect(record.weeklyMinutes).toBe(200)

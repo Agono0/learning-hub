@@ -50,6 +50,7 @@ beforeAll(async () => {
     .insert(db.lessonProgress)
     .values({
       lessonId: lesson.id,
+      userId: 'a',
       status: 'completed',
       startedAt: 'x',
       completedAt: 'x',
@@ -62,7 +63,7 @@ beforeAll(async () => {
     { minLessonCompletion: 1, requireFinalExam: false, examPassScore: 0.7, requireProjects: false },
     { id: 'x', role: 'publisher' },
   )
-  code = db.issueCertificate(courseId).issued!.code
+  code = db.issueCertificate(courseId, 'a').issued!.code
   L = await import('../src/server/handlers/curriculum/certificate-lifecycle/route')
   C = await import('../src/server/handlers/curriculum/certificate-check/route')
 })

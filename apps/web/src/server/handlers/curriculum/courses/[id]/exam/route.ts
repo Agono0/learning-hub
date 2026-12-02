@@ -62,11 +62,11 @@ function examOf(courseId: number) {
 }
 
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
-  requirePrincipal(req)
+  const { actorId } = requirePrincipal(req)
   const id = await routeId(ctx)
   const exam = id ? examOf(id) : null
   if (!id || !exam) return notFound('exam')
-  const overview = getCourseOverview(id)
+  const overview = getCourseOverview(id, actorId)
   return Response.json({
     exercises: exam.exercises,
     passScore: effectivePassMark(id, exam.passScore) ?? exam.passScore,
@@ -82,7 +82,7 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
 const submitSchema = z.object({ answers: z.array(z.unknown()).max(200) })
 
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
-  requirePrincipal(req)
+  const { actorId } = requirePrincipal(req)
   const id = await routeId(ctx)
   const exam = id ? examOf(id) : null
   if (!id || !exam) return notFound('exam')
@@ -104,7 +104,7 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
     undefined,
     exam.bank,
   )
-  const certificate = getCourseOverview(id)?.certificate
+  const certificate = getCourseOverview(id, actorId)?.certificate
   return Response.json({
     score,
     passed,
