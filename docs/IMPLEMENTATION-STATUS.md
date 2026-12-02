@@ -141,6 +141,8 @@ One big PR per lane, disjoint code areas, separate commits per problem. Migratio
 | L10  | 28 to 31, 47 / 32 to 38 / 39 to 46, 48 | learning-science folders, three PRs, after their writers mark them final | 118 to 135 |
 | L11  | 49                                     | visual template builder                                                  | 136 to 141 |
 
+Slice claimed in this tracker: VTB-360, links that leave a template (spec 49, folder 03; L11). Status: claimed by Hyv on feat/vtb-360-link-rules; the PR number is added when it opens.
+
 Shared hotspots (migrations index, sync SKIP_TABLES and cloud-sync strip list, handlers registry, AppShell nav, PageWorkspace, command catalog) are edited only at the tail, and merged in migration order.
 
 ## Remaining-features snapshot (2026-11-30, 11:05 Cairo, main 887c8a79; work paused, drain only)
