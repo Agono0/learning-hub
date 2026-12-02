@@ -1534,6 +1534,18 @@ import * as a4LinksAmbiguous from '../server/handlers/links/ambiguous/route'
 import * as a4LinksAmbiguousResolve from '../server/handlers/links/ambiguous/resolve/route'
 add('links/ambiguous', a4LinksAmbiguous)
 add('links/ambiguous/resolve', a4LinksAmbiguousResolve)
+import * as commentsIdRoute from '../server/handlers/comments/[id]/route'
+add('comments/[id]', commentsIdRoute)
+import * as commentsIdHideRoute from '../server/handlers/comments/[id]/hide/route'
+add('comments/[id]/hide', commentsIdHideRoute)
+import * as commentsIdReportRoute from '../server/handlers/comments/[id]/report/route'
+add('comments/[id]/report', commentsIdReportRoute)
+import * as commentsIdReactionsRoute from '../server/handlers/comments/[id]/reactions/route'
+add('comments/[id]/reactions', commentsIdReactionsRoute)
+import * as pagesIdThreadsThreadIdResolve from '../server/handlers/pages/[id]/threads/[threadId]/resolve/route'
+add('pages/[id]/threads/[threadId]/resolve', pagesIdThreadsThreadIdResolve)
+import * as pagesIdThreadsThreadIdReopen from '../server/handlers/pages/[id]/threads/[threadId]/reopen/route'
+add('pages/[id]/threads/[threadId]/reopen', pagesIdThreadsThreadIdReopen)
 
 // L2: page status, review requests, freshness and verification (spec 04.35 PGS-460 to PGS-465).
 import * as wfWorkflowRoute from '../server/handlers/pages/[id]/workflow/route'
