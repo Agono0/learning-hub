@@ -1,6 +1,6 @@
 # 12.45 History of tags
 
-Repo facts checked at commit 37105ab against `packages/db/src/schema.ts` (no tag tables), COL-550 to COL-555 (shared tags), HIS-460 (rename as a recorded event), HIS-203 (retention). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
+Repo facts checked at commit 9e1c04be4 (origin/main, read 02:07:17 EET, 2026-12-02) against `tags` (`packages/db/src/schema.ts:7701`: nameNormalized, displayName, color, description, parentId, createdAt, updatedAt, deletedAt, unique index on the normalised name), `tagLinks` (`:7731`: tagId, targetKind, targetId, createdAt, updatedAt, deletedAt, unique over live rows), the tag repo (`packages/db/src/repos/tags.ts`: `createTag` at :117, `rewriteTagUsages` at :167, `renameTag` at :302, `mergeTags` at :361 with its returned `undo`, `deleteTag` at :405, `getTagView` at :445), the event stream `hubEvents` (`packages/db/src/schema.ts:5225`) and `appendEvent` (`packages/db/src/repos/webhooks.ts:420`), COL-550 to COL-555 (shared tags), HIS-460 (rename as a recorded event), HIS-203 (retention). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 Tags are shared vocabulary, and a merge or delete changes many items at once. These entries state the record that lets an owner see what happened and undo a merge.
 
@@ -15,7 +15,7 @@ Tags are shared vocabulary, and a merge or delete changes many items at once. Th
   4. A rename that only changes case is not recorded.
   5. Attaching or removing a tag on one item is not in this record; it is in the item's history (HIS-460 pattern).
   6. A test asserts the merge row content and the case-only rule.
-- **Data:** tag change rows; new migration, number assigned at implementation.
+- **Data:** tag change rows; migration: created at merge; number assigned then as main max+1; file name, object id and array position set then; no number stated here. number assigned at merge as main max+1; file name, object id and array position set then; no number stated here.
 - **API and events:** tag manager paths; events from COL-551.
 - **UI:** a change list in the tag manager.
 - **Repo placement:** `packages/core/src/history/tags.ts` (new).
@@ -27,7 +27,7 @@ Tags are shared vocabulary, and a merge or delete changes many items at once. Th
   - [ ] Case-only renames are skipped.
 - **Test plan:** unit tests per kind.
 - **Sources:** none external.
-- **Baseline:** [ ] No tag record exists.
+- **Baseline:** [~] A tag record exists, and what it keeps is current state plus two events. `tags` (`packages/db/src/schema.ts:7701`) holds the registry with `deletedAt` for a tombstone, `tagLinks` (`:7731`) holds one row per usage with its own `deletedAt`, and the repo appends `tag.merged` and `tag.deleted` events to `hubEvents` (`:5225`) through `appendEvent` (`packages/db/src/repos/webhooks.ts:420`). What no record holds is the sequence of a tag's own edits: `renameTag` (`packages/db/src/repos/tags.ts:302`) changes the name in place and appends no event.
 - **Arabic and RTL:** Tag names keep their own direction.
 
 ### HIS-511 Undoing a merge
@@ -53,7 +53,7 @@ Tags are shared vocabulary, and a merge or delete changes many items at once. Th
   - [ ] A new row is written.
 - **Test plan:** unit tests per rule; a late-link test.
 - **Sources:** none external; the 30-day window is our proposal.
-- **Baseline:** [ ] No merge undo exists.
+- **Baseline:** [~] A merge can be undone in the same process and nowhere else. `mergeTags` (`packages/db/src/repos/tags.ts:361`) relinks the source tag's usages to the target, follows bookmarks, tombstones the source and appends a `tag.merged` event with both names; it also returns an `undo` closure that re-creates the source name and merges the target back into it. The closure is not stored, so the undo exists only for the caller that made the merge, and the event records the two names but not the links that moved.
 - **Arabic and RTL:** The undo summary is Arabic-ready.
 
 ### HIS-512 Restoring a deleted tag
@@ -79,7 +79,7 @@ Tags are shared vocabulary, and a merge or delete changes many items at once. Th
   - [ ] A new row is written.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; the window is our proposal.
-- **Baseline:** [ ] No tag restore exists.
+- **Baseline:** [~] A deleted tag leaves a tombstone and no restore function. `deleteTag` (`packages/db/src/repos/tags.ts:405`) sets `deletedAt` on the tag and on its live links in one transaction, moves children up to the deleted tag's parent when `force` is passed, and appends a `tag.deleted` event with the name. The rows stay, so the data to restore exists, but nothing in the repo restores a tag by id.
 - **Arabic and RTL:** The clash message is Arabic-ready.
 
 ### HIS-513 Tags on an item over time
@@ -105,7 +105,7 @@ Tags are shared vocabulary, and a merge or delete changes many items at once. Th
   - [ ] No version is created.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external.
-- **Baseline:** [ ] Items keep no tag history.
+- **Baseline:** [~] An item's tag links are current rows with a removal time, not a history. `tagLinks` (`packages/db/src/schema.ts:7731`) keeps `createdAt`, `updatedAt` and `deletedAt` per usage, so a removed link still says when it was removed; nothing records a sequence of tag changes per item, and a rename rewrites usages through `rewriteTagUsages` (`packages/db/src/repos/tags.ts:167`) without leaving a per-item trace.
 - **Arabic and RTL:** Names keep their own direction.
 
 ### HIS-514 Tag history in sync and offline
@@ -131,7 +131,7 @@ Tags are shared vocabulary, and a merge or delete changes many items at once. Th
   - [ ] Same-name creates map.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external.
-- **Baseline:** [ ] Tags do not exist, so nothing queues them.
+- **Baseline:** [~] Tags exist and are synced as tombstones rather than queued as changes: the schema comment on `tagLinks` (`packages/db/src/schema.ts:7726`) says the rows are tombstoned with the same sync rules as the registry, and `deleteTag` (`packages/db/src/repos/tags.ts:405`) writes `deletedAt` for exactly that reason. There is no offline queue for a tag change, as with settings, because no outbox module exists.
 - **Arabic and RTL:** The summary line is Arabic-ready.
 
 ### HIS-515 Keeping and exporting tag history
@@ -157,5 +157,5 @@ Tags are shared vocabulary, and a merge or delete changes many items at once. Th
   - [ ] Only owners read them.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; the 2-year window is our proposal.
-- **Baseline:** [ ] No tag record exists to keep.
+- **Baseline:** [~] There is a tag record to keep and it is thin: the registry (`packages/db/src/schema.ts:7701`), the links (`:7731`) and the `tag.merged` and `tag.deleted` events in `hubEvents` (`:5225`). An export would carry the current registry and those two event types, and nothing about a rename or a per-item tag change.
 - **Arabic and RTL:** Exported names keep their own direction.

@@ -5,7 +5,7 @@
  * surface (rule 3).
  */
 import { z } from 'zod'
-import { listMembers } from '@learning-hub/db'
+import { listMembers, memberIdForActor } from '@learning-hub/db'
 import { compareMembers, paginateMembers } from '@learning-hub/core/workspace'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -17,9 +17,14 @@ const querySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
   const { workspaceId, cursor, limit } = readQuery(req, querySchema)
+  // members.read, not just a session: the list names every member's role and address.
+  const principal = requirePrincipal(req, { capability: 'members.read', workspaceId })
   const members = listMembers(workspaceId).sort(compareMembers)
   const page = paginateMembers(members, { cursor, limit })
-  return Response.json({ members: page.rows, nextCursor: page.nextCursor })
+  // Who the caller is in THIS workspace. The admin panels act as the signed-in person, so they
+  // need this row instead of asking which member to pretend to be. Null means the caller holds no
+  // live seat here, and every admin write will refuse; the panel says so before offering a button.
+  const selfMemberId = memberIdForActor(workspaceId, principal.actorId)
+  return Response.json({ members: page.rows, nextCursor: page.nextCursor, selfMemberId })
 })
