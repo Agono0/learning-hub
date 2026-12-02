@@ -320,6 +320,7 @@ import { savedSearchScopeMigration } from './507-saved-search-scope'
 import { pagesNoCopyMigration } from './508-pages-no-copy'
 import { shareLinksMigration } from './517-share-links'
 import { deckExportableMigration } from './518-deck-exportable'
+import { collabSessionsAndRoutingMigration } from './523-collab-sessions-and-routing'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -638,6 +639,8 @@ export const MIGRATIONS: readonly Migration[] = [
   siteNavRedirectsMigration,
   siteSearchNotFoundMigration,
   // AMB-501/504/506 planner day store, claimed as 525 in #1456.
+  // Collab sessions and per-content notification routes (spec 09), number 523.
+  collabSessionsAndRoutingMigration,
   plannerDayStoreMigration,
   // Collaboration digest runs (spec 09 COL-039), number 526.
   digestRunsMigration,
@@ -645,6 +648,8 @@ export const MIGRATIONS: readonly Migration[] = [
   reviewApprovalsMigration,
   // Exam sitting diacritics policy (spec 24 ARE-041), renumbered 526 -> 528 at merge: 526 is digest runs.
   examAttemptDiacriticsPolicyMigration,
+  // Spec 09: collaboration session rows, per-content notification routes, and the event class and
+  // reason columns on the notification log. Reserved number 523 (docs/migrations/reserved.md).
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

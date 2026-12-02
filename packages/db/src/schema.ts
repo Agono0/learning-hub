@@ -1986,6 +1986,18 @@ export const notificationLog = table(
     actionUrl: text('action_url'),
     /** DeliveryDecision: 'deliver' | 'suppress_*' — honest, inspectable. */
     decision: text('decision').notNull(),
+    /**
+     * The closed event class the row came from (spec 09 COL-090 rule 2). Null on rows written before
+     * the column existed and on the derived "needs attention" items, which are not collab events.
+     * An unknown class is stored as `unknown` rather than dropped, so a code path that invents one is
+     * visible in the log instead of silently missing.
+     */
+    eventClass: text('event_class'),
+    /** What the event was about, so a dropped row can still say what it was about (COL-090 rule 3). */
+    targetKind: text('target_kind'),
+    targetId: text('target_id'),
+    /** Why it was delivered or dropped: `routeCollabEvent`'s reason, or a decision reason. */
+    reason: text('reason'),
     createdAt: text('created_at')
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
@@ -10364,8 +10376,7 @@ export const srlSessions = table(
   (t) => [index('srl_sessions_owner_started_idx').on(t.ownerId, t.startedAt)],
 )
 export type SrlSessionRow = typeof srlSessions.$inferSelect
-// ==== lane L26 / spec 26 discovery additions (append-only region) ===============
-// Kept at the tail on purpose: additive only, no edits above this line, so a
+// ==== lane L26 / spec 26 discovery additions (append-only region) ========// Kept at the tail on purpose: additive only, no edits above this line, so a
 // forward merge of main never conflicts with other lanes' schema work.
 /**
  * Discovered peers (migration 421, spec 26 DISC-001/DISC-005): one row per service instance seen
@@ -10423,3 +10434,47 @@ export const peerIdentity = table('peer_identity', {
 })
 export type PeerIdentityRow = typeof peerIdentity.$inferSelect
 // ==== end lane L26 / spec 26 discovery additions ===============================
+
+/**
+ * Collaboration sessions (spec 09, COL-004, COL-174, COL-1284): one row per page session, with when it
+ * opened, when it closed and why. `presence_sessions` holds one row per tab and says who is here now;
+ * this table says the session itself happened, which is what makes "ended" a fact with a reason rather
+ * than a set of rows that stopped beating.
+ */
+export const collabSessions = table(
+  'collab_sessions',
+  {
+    id: text('id').primaryKey(),
+    pageId: text('page_id').notNull(),
+    openedBy: text('opened_by').notNull(),
+    startedAt: integer('started_at').notNull(),
+    /** Set when the session closed; null while it is open. */
+    closedAt: integer('closed_at'),
+    /** 'closed-by-owner' | 'page-deleted' | 'empty' | 'expired' (core `CloseReason`). */
+    closeReason: text('close_reason'),
+    /** The last event sequence the session reached, so a client cursor is compared without a scan. */
+    lastSeq: integer('last_seq').notNull().default(0),
+  },
+  (t) => [index('collab_sessions_page_idx').on(t.pageId, t.startedAt)],
+)
+
+/**
+ * Per-content notification overrides (spec 09, COL-455, COL-394, COL-395): a person turning one deck,
+ * page or channel down means that one, not the class. `channel` is 'in_app', 'push' or 'none'.
+ */
+export const notificationRoutes = table(
+  'notification_routes',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    ownerId: text('owner_id').notNull(),
+    /** 'deck' | 'page' | 'channel' | 'room' | 'guild'. */
+    contentKind: text('content_kind').notNull(),
+    contentKey: text('content_key').notNull(),
+    channel: text('channel').notNull(),
+    updatedAt: text('updated_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('notification_routes_uq').on(t.ownerId, t.contentKind, t.contentKey),
+    index('notification_routes_owner_idx').on(t.ownerId, t.updatedAt),
+  ],
+)
