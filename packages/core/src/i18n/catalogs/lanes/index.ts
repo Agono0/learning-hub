@@ -65,6 +65,7 @@ import * as l11br from './l11b-card-replace'
 import * as l11bpd from './l11b-planner-day'
 import * as a4 from './a4-links-mentions'
 import * as a16captureclipper from './a16-capture-clipper'
+import * as a16captureocr from './a16-capture-ocr'
 import * as a16capturequick from './a16-capture-quick'
 import * as a16captureshare from './a16-capture-share'
 import * as a16capturetemplates from './a16-capture-templates'
@@ -137,6 +138,7 @@ export const LANE_FILES = {
   'l11b-calendar-feed': l11b,
   'a4-links-mentions': a4,
   'a16-capture-clipper': a16captureclipper,
+  'a16-capture-ocr': a16captureocr,
   'a16-capture-quick': a16capturequick,
   'a16-capture-share': a16captureshare,
   'a16-capture-templates': a16capturetemplates,
