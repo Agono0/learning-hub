@@ -259,6 +259,7 @@ import { deckDailyGoalMigration } from './451-deck-daily-goal'
 import { cardContentVersionsMigration } from './452-card-content-versions'
 import { savedSelectionsMigration } from './453-saved-selections'
 import { deckColorMigration } from './454-deck-color'
+import { revlogZoneMigration } from './486-revlog-zone'
 import { accessRevisionMigration } from './495-access-revision'
 import { lessonProgressLearnerMigration } from './503-lesson-progress-learner'
 import { marketplaceModeratorsMigration } from './504-marketplace-moderators'
@@ -517,6 +518,7 @@ export const MIGRATIONS: readonly Migration[] = [
   cardContentVersionsMigration,
   savedSelectionsMigration,
   deckColorMigration,
+  revlogZoneMigration,
   peerSyncModeMigration,
   accessRevisionMigration,
   // Fix: a completion belongs to a learner. lesson_progress was unique on lesson_id alone, so one row

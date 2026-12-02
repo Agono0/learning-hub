@@ -265,6 +265,8 @@ export const revlog = table(
     confidence: integer('confidence').$type<Confidence>().notNull().default(1),
     retrievability: real('retrievability'), // Feature 10 (Addon 10)
     reviewedAt: text('reviewed_at').notNull(), // ISO
+    /** The zone offset active at review time, so a day audit reads as recorded (TZX-001.6). */
+    zoneOffsetMinutes: integer('zone_offset_minutes'),
   },
   (t) => [index('revlog_card_idx').on(t.cardId), index('revlog_time_idx').on(t.reviewedAt)],
 )
