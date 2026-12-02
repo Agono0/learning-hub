@@ -7,9 +7,7 @@
  * storage (counts, burst archive, daily cap) and settings (notification mode,
  * file uploads).
  */
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
-import { DEFAULT_FORM_LIST_SORT, type FormListSort } from '@learning-hub/core/forms'
+import React, { useCallback, useEffect, useState } from 'react'
 import { apiGet } from '@/lib/transport'
 import { databaseRequest } from '@/lib/databases-api'
 import { publicLink } from '@/lib/form-owner'
@@ -17,15 +15,15 @@ import { Badge, SelectField, Tabs } from '@/ui'
 import type { SnapshotProperty } from '@/lib/form-editor'
 import { FormAbusePanel } from './FormAbusePanel'
 import { FormFieldsEditor } from './FormFieldsEditor'
-import { FormListSearch, type FormListRowView } from './FormListSearch'
 import { FormWelcomePanel } from './FormWelcomePanel'
 import { FormResponses } from './FormResponses'
 import { FormSettingsPanel } from './FormSettingsPanel'
 import { FormVersions } from './FormVersions'
 
-/** The list row as the server returns it (FLS-001): the form, plus the page it
- * lives on, when it last moved and how many real responses it holds. */
-interface FormSummary extends FormListRowView {
+interface FormSummary {
+  id: string
+  title: string
+  state: string
   ownerId: string
   publicId: string | null
   settings: Record<string, unknown>
@@ -38,22 +36,12 @@ const TABS: Tab[] = ['fields', 'responses', 'versions', 'abuse', 'settings']
 const propertiesOf = (form: FormSummary): SnapshotProperty[] =>
   ((form.settings.properties as SnapshotProperty[] | undefined) ?? []).filter(Boolean)
 
-export function FormsWorkspace({ locale = 'en' }: { locale?: string }) {
-  // The list's words come from the lane catalog; English until the workspace
-  // hands the reader's language in.
-  const tr = useMemo(() => createTranslator(locale), [locale])
+export function FormsWorkspace() {
   const [workspaces, setWorkspaces] = useState<{ id: string; name: string }[]>([])
   const [scope, setScope] = useState('')
   const [databases, setDatabases] = useState<{ id: string; title: string }[]>([])
   const [databaseId, setDatabaseId] = useState('')
   const [forms, setForms] = useState<FormSummary[]>([])
-  const [formTotal, setFormTotal] = useState(0)
-  // The box and the sort are the list's own state: they survive picking a
-  // form, because a member hunting a form should not lose the hunt by opening
-  // the one they found.
-  const [query, setQuery] = useState('')
-  const [typedQuery, setTypedQuery] = useState('')
-  const [sort, setSort] = useState<FormListSort>(DEFAULT_FORM_LIST_SORT)
   const [formId, setFormId] = useState('')
   const [tab, setTab] = useState<Tab>('fields')
   const [error, setError] = useState('')
@@ -84,31 +72,21 @@ export function FormsWorkspace({ locale = 'en' }: { locale?: string }) {
       .catch((e) => setError(e.message))
   }, [scope])
 
-  // One request per pause: the corpus is bounded by a workspace, so the box
-  // can afford to ask the server rather than filter a stale copy, but it never
-  // asks once per keystroke (rule 7).
-  useEffect(() => {
-    const timer = setTimeout(() => setQuery(typedQuery), 250)
-    return () => clearTimeout(timer)
-  }, [typedQuery])
-
   const loadForms = useCallback(async () => {
     if (!databaseId) {
       setForms([])
-      setFormTotal(0)
       return
     }
     try {
-      const params = new URLSearchParams({ databaseId, sort })
-      if (query.trim()) params.set('q', query.trim())
-      const r = await apiGet<{ forms: FormSummary[]; total: number }>(`/api/forms?${params}`)
+      const r = await apiGet<{ forms: FormSummary[] }>(
+        `/api/forms?databaseId=${encodeURIComponent(databaseId)}`,
+      )
       setForms(r.forms)
-      setFormTotal(r.total)
       setFormId((cur) => (r.forms.some((f) => f.id === cur) ? cur : (r.forms[0]?.id ?? '')))
     } catch (e) {
       setError(e instanceof Error ? e.message : 'The forms could not be loaded')
     }
-  }, [databaseId, query, sort])
+  }, [databaseId])
   useEffect(() => {
     void loadForms()
   }, [loadForms])
@@ -141,20 +119,17 @@ export function FormsWorkspace({ locale = 'en' }: { locale?: string }) {
             </option>
           ))}
         </SelectField>
+        <SelectField label="Form" value={formId} onChange={(e) => setFormId(e.target.value)}>
+          {forms.map((f) => (
+            <option key={f.id} value={f.id}>
+              {f.title}
+            </option>
+          ))}
+        </SelectField>
       </div>
-      <FormListSearch
-        t={tr.t}
-        locale={locale}
-        forms={forms}
-        total={formTotal}
-        query={typedQuery}
-        sort={sort}
-        selectedId={formId}
-        onQuery={setTypedQuery}
-        onSort={setSort}
-        onSelect={setFormId}
-      />
-      {!form ? null : (
+      {!form ? (
+        <p>No forms on this database yet.</p>
+      ) : (
         <>
           <div className="flex flex-wrap items-center gap-2">
             <h2 className="text-lg font-semibold">{form.title}</h2>

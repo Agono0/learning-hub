@@ -1,7 +1,6 @@
 'use client'
 
 import React, { useEffect, useRef } from 'react'
-import { FocusTrap } from '@/ui/FocusTrap'
 import { Coins, Hand, RotateCcw, X } from 'lucide-react'
 import { ItemPreviewStage } from '@/lib/three/ItemPreview'
 import { TREE_TINTS } from '@learning-hub/core/world'
@@ -119,116 +118,114 @@ export function ItemPreviewModal({
       aria-modal="true"
       aria-label={`Preview of ${item.name}`}
     >
-      <FocusTrap className="contents">
-        <div
-          className={cx(
-            'relative w-full max-w-lg bg-gradient-to-b to-slate-900 rounded-3xl border shadow-2xl overflow-hidden',
-            ring,
-            'border-slate-700/60',
+      <div
+        className={cx(
+          'relative w-full max-w-lg bg-gradient-to-b to-slate-900 rounded-3xl border shadow-2xl overflow-hidden',
+          ring,
+          'border-slate-700/60',
+        )}
+        onClick={(e) => e.stopPropagation()}
+      >
+        {/* 3D turntable viewport */}
+        <div className="relative h-64 sm:h-72 bg-gradient-to-b from-slate-800/60 to-slate-900/10">
+          <canvas
+            ref={canvasRef}
+            className="w-full h-full block cursor-grab active:cursor-grabbing touch-none"
+          />
+          <div className="absolute top-3 start-3 flex items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 bg-slate-950/70 backdrop-blur px-2.5 py-1 rounded-lg text-[11px] text-slate-300 border border-slate-700/50">
+              <Hand className="w-3 h-3" /> Drag to spin
+            </span>
+          </div>
+          <IconButton
+            label="Close preview"
+            onClick={onClose}
+            className="absolute top-3 end-3 border border-slate-700/50 bg-slate-950/70 text-slate-300 backdrop-blur hover:text-white"
+          >
+            <X className="w-4 h-4" />
+          </IconButton>
+        </div>
+
+        {/* Details */}
+        <div className="p-5 space-y-4">
+          <div className="flex items-start justify-between gap-3">
+            <div>
+              <div className="flex items-center gap-2 mb-1">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-faint">
+                  {item.category.replace('_', ' ')}
+                </span>
+                <Badge
+                  tone={
+                    item.rarity === 'legendary'
+                      ? 'warning'
+                      : item.rarity === 'epic'
+                        ? 'danger'
+                        : 'neutral'
+                  }
+                >
+                  {item.rarity}
+                </Badge>
+              </div>
+              <h3 className="text-lg font-semibold text-slate-50">{item.name}</h3>
+              <p className="text-sm text-faint leading-relaxed mt-1">{item.description}</p>
+            </div>
+          </div>
+
+          {item.category === 'tree' && onTreeTintChange && (
+            <div>
+              <p className="mb-1.5 text-xs text-tertiary">Leaf color for the trees you plant</p>
+              <ChipPicker<string>
+                label="Leaf color"
+                value={treeTint}
+                onChange={onTreeTintChange}
+                items={TREE_TINTS.map((t) => ({ value: t.hex, label: t.label }))}
+              />
+            </div>
           )}
-          onClick={(e) => e.stopPropagation()}
-        >
-          {/* 3D turntable viewport */}
-          <div className="relative h-64 sm:h-72 bg-gradient-to-b from-slate-800/60 to-slate-900/10">
-            <canvas
-              ref={canvasRef}
-              className="w-full h-full block cursor-grab active:cursor-grabbing touch-none"
-            />
-            <div className="absolute top-3 start-3 flex items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 bg-slate-950/70 backdrop-blur px-2.5 py-1 rounded-lg text-[11px] text-slate-300 border border-slate-700/50">
-                <Hand className="w-3 h-3" /> Drag to spin
+
+          <div className="flex items-center justify-between pt-3 border-t border-slate-800">
+            <div className="flex items-center gap-1.5 text-status-warning-text font-bold">
+              <Coins className="w-4 h-4" />
+              <span className="text-sm">
+                {item.priceCoins === 0 ? 'Free' : `${item.priceCoins} coins`}
               </span>
             </div>
-            <IconButton
-              label="Close preview"
-              onClick={onClose}
-              className="absolute top-3 end-3 border border-slate-700/50 bg-slate-950/70 text-slate-300 backdrop-blur hover:text-white"
-            >
-              <X className="w-4 h-4" />
-            </IconButton>
+
+            {isEquipped ? (
+              <Badge tone="success">Equipped</Badge>
+            ) : isUnlocked && !equippable ? (
+              <div className="text-end">
+                <Badge tone="neutral">Owned</Badge>
+                {ownedNote && <p className="mt-1 text-xs text-tertiary">{ownedNote}</p>}
+              </div>
+            ) : isUnlocked ? (
+              <button
+                onClick={() => onEquip(item.id)}
+                className="btn text-xs bg-emerald-600 hover:bg-emerald-500 text-white font-medium px-4 py-2 rounded-xl"
+              >
+                Equip
+              </button>
+            ) : (
+              <button
+                disabled={!canAfford}
+                onClick={() => onBuy(item.id)}
+                className="btn text-xs bg-amber-600 hover:bg-amber-500 text-white font-medium px-4 py-2 rounded-xl disabled:opacity-50"
+              >
+                {canAfford
+                  ? `Buy for ${item.priceCoins}`
+                  : shortfall > 0
+                    ? `Need ${shortfall} more coins`
+                    : 'Please wait'}
+              </button>
+            )}
           </div>
 
-          {/* Details */}
-          <div className="p-5 space-y-4">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <div className="flex items-center gap-2 mb-1">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-faint">
-                    {item.category.replace('_', ' ')}
-                  </span>
-                  <Badge
-                    tone={
-                      item.rarity === 'legendary'
-                        ? 'warning'
-                        : item.rarity === 'epic'
-                          ? 'danger'
-                          : 'neutral'
-                    }
-                  >
-                    {item.rarity}
-                  </Badge>
-                </div>
-                <h3 className="text-lg font-semibold text-slate-50">{item.name}</h3>
-                <p className="text-sm text-faint leading-relaxed mt-1">{item.description}</p>
-              </div>
-            </div>
-
-            {item.category === 'tree' && onTreeTintChange && (
-              <div>
-                <p className="mb-1.5 text-xs text-tertiary">Leaf color for the trees you plant</p>
-                <ChipPicker<string>
-                  label="Leaf color"
-                  value={treeTint}
-                  onChange={onTreeTintChange}
-                  items={TREE_TINTS.map((t) => ({ value: t.hex, label: t.label }))}
-                />
-              </div>
-            )}
-
-            <div className="flex items-center justify-between pt-3 border-t border-slate-800">
-              <div className="flex items-center gap-1.5 text-status-warning-text font-bold">
-                <Coins className="w-4 h-4" />
-                <span className="text-sm">
-                  {item.priceCoins === 0 ? 'Free' : `${item.priceCoins} coins`}
-                </span>
-              </div>
-
-              {isEquipped ? (
-                <Badge tone="success">Equipped</Badge>
-              ) : isUnlocked && !equippable ? (
-                <div className="text-end">
-                  <Badge tone="neutral">Owned</Badge>
-                  {ownedNote && <p className="mt-1 text-xs text-tertiary">{ownedNote}</p>}
-                </div>
-              ) : isUnlocked ? (
-                <button
-                  onClick={() => onEquip(item.id)}
-                  className="btn text-xs bg-emerald-600 hover:bg-emerald-500 text-white font-medium px-4 py-2 rounded-xl"
-                >
-                  Equip
-                </button>
-              ) : (
-                <button
-                  disabled={!canAfford}
-                  onClick={() => onBuy(item.id)}
-                  className="btn text-xs bg-amber-600 hover:bg-amber-500 text-white font-medium px-4 py-2 rounded-xl disabled:opacity-50"
-                >
-                  {canAfford
-                    ? `Buy for ${item.priceCoins}`
-                    : shortfall > 0
-                      ? `Need ${shortfall} more coins`
-                      : 'Please wait'}
-                </button>
-              )}
-            </div>
-
-            <div className="flex items-center gap-1.5 text-[11px] text-tertiary">
-              <RotateCcw className="w-3 h-3" />
-              The spin settles into a slow showroom turn after you let go.
-            </div>
+          <div className="flex items-center gap-1.5 text-[11px] text-tertiary">
+            <RotateCcw className="w-3 h-3" />
+            The spin settles into a slow showroom turn after you let go.
           </div>
         </div>
-      </FocusTrap>
+      </div>
     </div>
   )
 }

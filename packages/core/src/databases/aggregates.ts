@@ -163,9 +163,7 @@ export function aggregate(
       return { value: out.length ? out : null, bad: junk.length }
     }
     default:
-      // An aggregation this build does not know reads as inert rather than as an error, so a
-      // stored config keeps loading and shows an empty cell instead of a failure.
-      return { value: null, bad: 0 }
+      return { value: null, bad: 0, error: 'unknown aggregation' }
   }
 }
 
