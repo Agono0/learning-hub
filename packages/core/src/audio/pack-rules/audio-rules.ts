@@ -9,8 +9,12 @@ export const SAMPLE_RATES = [44100, 48000] as const
 /** Rule 4: a layer may not jump louder than this over the rest. */
 export const MAX_TRANSIENT_DB = 6
 
-/** Rule 5: the download cap for a pack. */
-export const PACK_DOWNLOAD_CAP_MB = 25
+/**
+ * Rule 5: the download cap for a pack. 8 MB, because that is the cap the import
+ * path enforces (`PACK_MAX_BYTES`, packages/core/src/audio/packs.ts:25, AMB-1904
+ * rule 1): a review cap set above the only gate that admits a pack binds nothing.
+ */
+export const PACK_DOWNLOAD_CAP_MB = 8
 
 /** Rule 2: the render used to check a loop for a click or a gap. */
 export const LOOP_RENDER_SECONDS = 30

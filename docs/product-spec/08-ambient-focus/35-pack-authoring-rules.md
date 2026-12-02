@@ -38,7 +38,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - 2. Loop points must produce no click and no gap, verified by an automated render of 30 seconds across the loop.
   - 3. Measured loudness per layer is supplied and must fall within the pack reference range, or the pack is rescaled at build.
   - 4. No layer may contain a sudden transient louder than the rest by more than 6 dB, which would trip the limiter audibly.
-  - 5. A pack's total download size is capped at 25 MB, and a pack over the cap is refused with the size stated.
+  - 5. A pack's total download size is capped at 8 MB, the same cap the import path enforces (`PACK_MAX_BYTES`, AMB-1904 rule 1), and a pack over the cap is refused with the size stated; a cap set above the import gate would bind nothing, so the review cap is the gate's number.
   - 6. Files are delivered without embedded metadata, cover art or trailing silence, and the build strips any it finds.
   - 7. A pack that fails any of these is refused at review with the failing check named, not silently fixed.
 - **Data:** per layer loudness and loop points.
@@ -50,10 +50,10 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Stated sample rate, no clipping.
   - [ ] Automated loop render check.
   - [ ] Loudness within reference range.
-  - [ ] 25 MB cap with the size stated.
+  - [ ] 8 MB cap with the size stated.
 - **Test plan:** audio (loop render and transient check), unit (size cap).
 - **Sources:** our design.
-- **Baseline:** `[x]` `packages/core/src/audio/pack-rules/audio-rules.ts` holds the two sample rates, the clipping, loop click, loop gap, loudness, transient and metadata checks each named, the 25 MB cap with the size stated, and the refusal that fixes nothing silently.
+- **Baseline:** `[x]` `packages/core/src/audio/pack-rules/audio-rules.ts` holds the two sample rates, the clipping, loop click, loop gap, loudness, transient and metadata checks each named, the 8 MB cap with the size stated, and the refusal that fixes nothing silently.
 - **Arabic and RTL:** Not applicable; audio is language neutral.
 
 ### AMB-3302 Motion rules for a scene pack

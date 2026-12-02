@@ -8,6 +8,7 @@ import {
   reviewOutcome,
   sizeRefusal,
 } from '../src/audio/pack-rules/audio-rules'
+import { PACK_MAX_BYTES } from '../src/audio/packs'
 
 const good = {
   sampleRate: 48000,
@@ -43,8 +44,12 @@ describe('the audio checks', () => {
 
 describe('size and outcome', () => {
   it('refuses an oversized pack and states the size', () => {
-    expect(PACK_DOWNLOAD_CAP_MB).toBe(25)
-    expect(sizeRefusal(20)).toBeNull()
+    expect(PACK_DOWNLOAD_CAP_MB).toBe(8)
+    // The review cap is the import cap: a review cap above PACK_MAX_BYTES would admit
+    // packs the import path refuses, so it would bind nothing.
+    expect(PACK_DOWNLOAD_CAP_MB * 1024 * 1024).toBe(PACK_MAX_BYTES)
+    expect(sizeRefusal(8)).toBeNull()
+    expect(sizeRefusal(9)).toMatch(/9 MB, over the 8 MB cap/)
     expect(sizeRefusal(30)).toMatch(/30 MB/)
   })
 
