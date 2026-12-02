@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest'
 import {
   FOOTNOTE_LABEL_MAX_LENGTH,
   FOOTNOTE_MAX_PER_PAGE,
+  expandInlineFootnotes,
   isValidFootnoteLabel,
   maskCodeSpans,
 } from '../src/links/footnote-rules'
@@ -77,5 +78,48 @@ describe('maskCodeSpans', () => {
     const masked = maskCodeSpans(doc)
     expect(masked).not.toContain('[^a]')
     expect(masked).toContain('[^b]: out')
+  })
+})
+
+describe('expandInlineFootnotes', () => {
+  it('turns an inline footnote into a marker and a note at the end', () => {
+    const out = expandInlineFootnotes('a ^[first] b')
+    expect(out.text).toBe('a [^inline-1] b\n\n[^inline-1]: first\n')
+    expect(out.labels).toEqual(['inline-1'])
+    expect(out.overflow).toBe(0)
+  })
+
+  it('leaves an escaped inline footnote as text', () => {
+    const out = expandInlineFootnotes('a \\^[not a note] b')
+    expect(out.text).toBe('a \\^[not a note] b')
+    expect(out.labels).toEqual([])
+  })
+
+  it('leaves an inline footnote inside code alone', () => {
+    const span = expandInlineFootnotes('write `^[code]` here')
+    expect(span.text).toBe('write `^[code]` here')
+    expect(span.labels).toEqual([])
+    const fence = expandInlineFootnotes('```\n^[code]\n```')
+    expect(fence.labels).toEqual([])
+  })
+
+  it('never reuses a label the page already uses', () => {
+    const out = expandInlineFootnotes('[^inline-1]: taken\n\nsee ^[x]')
+    expect(out.labels).toEqual(['inline-2'])
+    expect(out.text).toContain('[^inline-2]: x')
+  })
+
+  it('leaves an empty inline footnote as text', () => {
+    const out = expandInlineFootnotes('a ^[] b')
+    expect(out.text).toBe('a ^[] b')
+    expect(out.labels).toEqual([])
+  })
+
+  it('honors the page cap and counts what it could not expand', () => {
+    const full = Array.from({ length: FOOTNOTE_MAX_PER_PAGE }, (_, i) => `n${i}`)
+    const out = expandInlineFootnotes('x ^[new]', full)
+    expect(out.labels).toEqual([])
+    expect(out.overflow).toBe(1)
+    expect(out.text).toBe('x ^[new]')
   })
 })
