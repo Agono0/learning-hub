@@ -178,6 +178,7 @@ export const ROUTE_TITLE_KEYS: Readonly<Record<string, string>> = {
   '/verify': 'l9.verify.title.page',
   '/workload': 'shell.nav.workload',
   '/worklog': 'shell.nav.worklog',
+  '/workspace-admin': 'l7.admin.page.title',
   '/workspace-audit': 'shell.nav.workspace-audit',
   '/workspace-roles': 'shell.nav.workspace-roles',
   '/world': 'shell.nav.world',
