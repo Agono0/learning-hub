@@ -325,7 +325,7 @@ export function brokenIndexLinks(
       if (!target || target.startsWith('http') || target.startsWith('mailto:')) continue
       // Links that climb out of docs/ point at repo-root files; this check is scoped to the docs tree.
       if (target.startsWith('../')) continue
-      const resolved = resolveRelative(base, target)
+      const resolved = resolveRegistryLink(base, target)
       if (!known.has(resolved)) broken.push({ target: resolved, line: number + 1 })
     }
   }
@@ -333,7 +333,7 @@ export function brokenIndexLinks(
 }
 
 /** `adr/0001-x.md` from base `docs/README.md` resolves to `adr/0001-x.md`. */
-export function resolveRelative(base: string, target: string): string {
+export function resolveRegistryLink(base: string, target: string): string {
   const from = base.split('/').slice(0, -1)
   const parts = [...from, ...target.split('/')]
   const out: string[] = []
@@ -695,7 +695,7 @@ export const RATCHETED: readonly (keyof RegistryCounts)[] = [
 ]
 
 /** Which ratcheted counts grew past the baseline, with the numbers a reader needs to see why. */
-export function growthSinceCounts(
+export function registryGrowthSinceCounts(
   analysis: RegistryAnalysis,
   baseline: RegistryCounts,
 ): readonly { key: keyof RegistryCounts; was: number; now: number }[] {
@@ -716,7 +716,7 @@ export interface SpecRegistryArtifact {
   readonly problems: readonly RegistryProblem[]
 }
 
-export function buildArtifact(
+export function buildRegistryArtifact(
   analysis: RegistryAnalysis,
   meta: { measuredAt: string; commit: string },
 ): SpecRegistryArtifact {
