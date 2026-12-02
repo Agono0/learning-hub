@@ -40,7 +40,7 @@ export function SelectableBlock({
         }
       }}
       className={cx(
-        'rounded-2xl outline-none transition-colors',
+        'rounded-2xl outline-none transition-colors focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)',
         'focus-visible:ring-2 focus-visible:ring-(--ac-mid)',
         selected && 'bg-(--ac-mid)/10 ring-2 ring-(--ac-mid)/60',
       )}

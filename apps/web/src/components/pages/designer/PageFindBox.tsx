@@ -65,7 +65,7 @@ export function PageFindBox({
           setAt(0)
           if (next.matches[0]) onJump?.(next.matches[0], next)
         }}
-        className="min-w-0 flex-1 bg-transparent text-sm text-body outline-none placeholder:text-tertiary"
+        className="min-w-0 flex-1 bg-transparent text-sm text-body outline-none placeholder:text-tertiary focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)"
       />
       <span role="status" aria-live="polite" className="text-xs text-secondary">
         {query.length === 0

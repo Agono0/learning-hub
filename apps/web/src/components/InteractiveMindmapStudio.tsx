@@ -157,7 +157,7 @@ export function InteractiveMindmapStudio({
               type="text"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              className="bg-transparent text-sm font-bold text-white tracking-tight outline-none focus:border-b focus:border-sky-400"
+              className="bg-transparent text-sm font-bold text-white tracking-tight outline-none focus:border-b focus:border-sky-400 focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)"
             />
             <p className="text-[11px] text-faint">
               Interactive radial concept editor with automated flashcard mining
@@ -348,7 +348,7 @@ export function InteractiveMindmapStudio({
                 type="text"
                 value={editingText}
                 onChange={(e) => setEditingText(e.target.value)}
-                className="w-full rounded-xl border border-white/10 bg-slate-900 px-3 py-2 text-xs text-white outline-none focus:border-indigo-400"
+                className="w-full rounded-xl border border-white/10 bg-slate-900 px-3 py-2 text-xs text-white outline-none focus:border-indigo-400 focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)"
               />
               <div className="flex items-center gap-2">
                 <button
@@ -414,7 +414,7 @@ export function InteractiveMindmapStudio({
             <textarea
               value={markdown}
               onChange={(e) => setMarkdown(e.target.value)}
-              className="flex-1 w-full rounded-2xl border border-white/10 bg-slate-950 p-3 font-mono text-xs text-slate-300 outline-none focus:border-indigo-500 resize-none leading-relaxed"
+              className="flex-1 w-full rounded-2xl border border-white/10 bg-slate-950 p-3 font-mono text-xs text-slate-300 outline-none focus:border-indigo-500 resize-none leading-relaxed focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)"
               rows={8}
             />
           </div>

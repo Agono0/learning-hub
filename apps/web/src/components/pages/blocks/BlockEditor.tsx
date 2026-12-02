@@ -330,7 +330,7 @@ export function BlockEditor({
               rows={1}
               defaultValue={adoptedText}
               placeholder={adopted ? undefined : t('blocks.start')}
-              className="min-w-0 flex-1 resize-none bg-transparent p-1 text-base outline-none"
+              className="min-w-0 flex-1 resize-none bg-transparent p-1 text-base outline-none focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)"
               onKeyDown={(event) => {
                 if (event.key !== 'Enter') return
                 event.preventDefault()
@@ -396,7 +396,7 @@ export function BlockEditor({
                 aria-label={t('blocks.editor.blockLabel', { type })}
                 rows={1}
                 defaultValue={block ? text : (pendingRow?.text ?? '')}
-                className={`min-w-0 flex-1 resize-none bg-transparent p-1 outline-none ${ROW_TEXT[type] ?? 'text-base'}`}
+                className={`min-w-0 flex-1 resize-none bg-transparent p-1 outline-none focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg) ${ROW_TEXT[type] ?? 'text-base'}`}
                 onKeyDown={(event) => {
                   if (block) void onKeyDown(event, block)
                 }}

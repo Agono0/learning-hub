@@ -82,7 +82,7 @@ export function SettingsSearch({
             setOpen(true)
           }}
           onFocus={() => setOpen(true)}
-          className="w-full bg-transparent py-1.5 text-sm text-body outline-none"
+          className="w-full bg-transparent py-1.5 text-sm text-body outline-none focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)"
         />
       </div>
 
