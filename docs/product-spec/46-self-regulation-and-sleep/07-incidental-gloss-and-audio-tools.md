@@ -9,7 +9,7 @@ Header: read on branch `docs/product-spec-1`, code read at `main` 63249898. Temp
 - **Rules and edge cases:**
   - 1. The map is built in `apps/web/app/reading/page.tsx` from `GET /api/cards?limit=200`: key is the card front trimmed and lower-cased, value is card id and the back text. A card needs a front longer than 2 characters and a non-empty back.
   - 2. Only the first 200 cards returned are considered, so a larger vocabulary is partly invisible to the gloss list and the cut is not shown to the learner.
-  - 3. The splitter keeps separators as their own tokens: whitespace runs and the characters . , ! ? ; : ( ) [ ] { } and the double quote. Apostrophes, hyphens, slashes, the Arabic comma, the Arabic question mark, the Arabic semicolon and guillemets are not separators.
+  - 3. The splitter keeps separators as their own tokens: whitespace runs and the characters . , ! ? ; : ( ) [ ] { } and the double quote. Apostrophes, hyphens and slashes are not separators. The Arabic comma, the Arabic question mark, the Arabic semicolon and guillemets are separators too, so a word followed by one of them is still its own token and matches its card front.
   - 4. Because tokens are single words, a card whose front has two or more words (for example a phrase) never matches.
   - 5. Matching lower-cases only. Arabic diacritics and alef variants are not folded, so a vocalised word in the text does not match an unvocalised card front. The folding helper in `packages/core/src/i18n/normalize.ts` is not used here.
   - 6. The page keeps the first occurrence of each normalized word (`unique` map) and drops later ones. A token has `isKnown` false only when a card matched; every other token is `isKnown` true, which includes words the learner does not know.
