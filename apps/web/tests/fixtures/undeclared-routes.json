@@ -260,6 +260,7 @@
     "api/exam-profiles/[id]/attempts",
     "api/export",
     "api/feedback-studio",
+    "api/first-run",
     "api/focus",
     "api/focus/[id]",
     "api/focus/allowlists",
