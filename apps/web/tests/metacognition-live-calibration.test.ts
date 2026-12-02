@@ -35,7 +35,6 @@ const correct: TrialMetacognitiveRecord = {
   responseLatencyMs: 1500,
   epistemicSurpriseScore: 0,
   isHypercorrectionCandidate: false,
-  detectedIllusion: null,
 }
 
 /** React separates adjacent text nodes with `<!-- -->`; compare against the visible text. */

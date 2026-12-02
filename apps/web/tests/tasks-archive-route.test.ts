@@ -24,10 +24,12 @@ beforeAll(async () => {
   H = await import('@/server/handlers/tasks-archive/route')
   const dbm = await import('@learning-hub/db')
   const pair = await import('@/server/handlers/auth/pair/route')
-  const { initDb, createTaskItem, archiveTaskItem } = dbm
+  const { initDb, createTaskItem, completeTaskItem, archiveTaskItem } = dbm
   const db = await initDb({ path: process.env.LEARNING_HUB_DB! })
-  youngId = createTaskItem({ title: 'young shelf', isDone: true }, db).id
-  oldId = createTaskItem({ title: 'deep storage', isDone: true }, db).id
+  youngId = createTaskItem({ title: 'young shelf' }, db).id
+  completeTaskItem(youngId, db)
+  oldId = createTaskItem({ title: 'deep storage' }, db).id
+  completeTaskItem(oldId, db)
   archiveTaskItem(youngId, 'young', '2026-11-01T09:00:00.000Z', db)
   archiveTaskItem(oldId, 'old', '2026-11-02T09:00:00.000Z', db)
 

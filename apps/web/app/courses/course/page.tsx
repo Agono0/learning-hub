@@ -81,6 +81,8 @@ function LessonRow({ lesson }: { lesson: Lesson }) {
   return (
     <li>
       <Link
+        // A lesson row in a list of lessons: the next one is a click away, not a guess.
+        prefetch={false}
         href={`/courses/lesson?id=${lesson.id}`}
         className="flex items-center gap-3 rounded-xl px-2 py-2.5 hover:bg-neutral-50 dark:hover:bg-(--hub-panel-2)"
       >
