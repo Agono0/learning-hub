@@ -153,7 +153,7 @@ export function VaultHealthStudio() {
           <label className="flex items-center gap-2 text-sm">
             <span className="font-medium">{t('health.pick.workspace')}</span>
             <select
-              className="rounded-xl border border-black/10 bg-white/70 px-2 py-1 text-sm dark:border-white/15 dark:bg-white/5"
+              className="rounded-xl border border-neutral-200 bg-neutral-50/60 px-2 py-1 text-sm dark:border-(--hub-border) dark:bg-(--hub-panel)/40"
               value={workspaceId}
               onChange={(e) => setWorkspaceId(e.target.value)}
             >
@@ -164,15 +164,13 @@ export function VaultHealthStudio() {
               ))}
             </select>
           </label>
-          <span className="text-xs text-black/55 dark:text-white/55">
-            {t('health.marks', { n: marks.length })}
-          </span>
+          <span className="text-xs text-tertiary">{t('health.marks', { n: marks.length })}</span>
         </div>
 
         <label className="mt-3 flex flex-col gap-1 text-sm">
           <span className="font-medium">{t('health.field.list')}</span>
           <textarea
-            className="min-h-32 w-full rounded-2xl border border-black/10 bg-white/70 px-3 py-2 font-mono text-xs outline-none focus-visible:ring-2 focus-visible:ring-sky-400 dark:border-white/15 dark:bg-white/5"
+            className="min-h-32 w-full rounded-2xl border border-neutral-200 bg-neutral-50/60 px-3 py-2 font-mono text-xs outline-none focus-visible:ring-2 focus-visible:ring-sky-400 dark:border-(--hub-border) dark:bg-(--hub-panel)/40"
             value={text}
             onChange={(e) => {
               setText(e.target.value)
@@ -182,9 +180,7 @@ export function VaultHealthStudio() {
             spellCheck={false}
             dir="ltr"
           />
-          <span className="text-xs text-black/55 dark:text-white/55">
-            {t('health.field.listHint')}
-          </span>
+          <span className="text-xs text-tertiary">{t('health.field.listHint')}</span>
         </label>
 
         <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -223,7 +219,7 @@ export function VaultHealthStudio() {
         <>
           <section className="glass rounded-2xl p-3 sm:p-4" aria-live="polite">
             <div className="flex flex-wrap items-center gap-2">
-              <Sparkles className="size-4 text-black/40 dark:text-white/40" aria-hidden />
+              <Sparkles className="size-4 text-tertiary" aria-hidden />
               <p className="text-sm font-medium">
                 {t('health.summary', { n: failureCount(report) })}
               </p>
@@ -232,7 +228,7 @@ export function VaultHealthStudio() {
               <Badge tone="neutral">{t('health.count.old', { n: counts.old })}</Badge>
             </div>
             {report.skipped > 0 ? (
-              <p className="mt-1 text-xs text-black/55 dark:text-white/55">
+              <p className="mt-1 text-xs text-tertiary">
                 {t('health.skipped', { n: report.skipped })}
               </p>
             ) : null}
@@ -245,13 +241,11 @@ export function VaultHealthStudio() {
                 {report.groups.map((group) => (
                   <li
                     key={group.key}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-white/50 p-2 dark:bg-white/5"
+                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-neutral-200 bg-neutral-50/60 p-2 dark:border-(--hub-border) dark:bg-(--hub-panel)/40"
                   >
                     <div className="min-w-0">
-                      <p className="truncate text-xs text-black/80 dark:text-white/80">
-                        {groupNames(group)}
-                      </p>
-                      <p className="text-xs text-black/50 dark:text-white/50">
+                      <p className="truncate text-xs text-secondary">{groupNames(group)}</p>
+                      <p className="text-xs text-tertiary">
                         {t('health.groups.share', { n: group.itemIds.length })}
                       </p>
                     </div>
@@ -279,7 +273,7 @@ export function VaultHealthStudio() {
                     className="size-3.5 text-amber-600 dark:text-amber-400"
                     aria-hidden
                   />
-                  <span className="text-black/80 dark:text-white/80">{flag.name}</span>
+                  <span className="text-secondary">{flag.name}</span>
                   <Badge tone={reasonTone(flag.reason)}>{t(reasonKey(flag.reason))}</Badge>
                 </li>
               ))}
@@ -288,7 +282,7 @@ export function VaultHealthStudio() {
         </>
       )}
 
-      <p className="flex items-center gap-1 text-xs text-black/45 dark:text-white/45">
+      <p className="flex items-center gap-1 text-xs text-tertiary">
         <ShieldCheck className="size-3.5" aria-hidden />
         {t('health.scope.note')}
       </p>
