@@ -16,6 +16,7 @@ import { TemplatePicker } from './TemplatePicker'
 import { commandBus } from '@/lib/command-bus'
 import { acknowledgeEdit, queueEdit, saveFailed } from '@/lib/sync-state'
 import { LinksPanel } from './LinksPanel'
+import { PageWorkflow } from './PageWorkflow'
 import { DiscussionFooter } from './DiscussionFooter'
 import { ShareDialog } from './ShareDialog'
 import { SuggestionPanel } from './SuggestionPanel'
@@ -857,6 +858,13 @@ export function PageWorkspace() {
                       setDirty(true)
                     }}
                   />
+                  <PageWorkflow
+                    workspaceId={workspaceId}
+                    pageId={detail.page.id}
+                    readOnly={readOnly}
+                    locale={uiLocale ?? 'en'}
+                    t={(key, params) => translator.t(key, params)}
+                  />
                   <PageOutline
                     className="mt-5 rounded-xl border border-neutral-200 p-3 dark:border-neutral-700"
                     markdown={detail.legacyNoteId ? (detail.legacyContent ?? markdown) : markdown}
@@ -1021,6 +1029,7 @@ export function PageWorkspace() {
                       restoreBlocked={Boolean(detail.legacyNoteId || detail.page.locked)}
                       hasUnsavedChanges={dirty}
                       onRestored={() => reloadAfterRestore(detail.page.id)}
+                      t={tr}
                     />
                   )}
                   <div className="mt-6 border-t pt-4">
