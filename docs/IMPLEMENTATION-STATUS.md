@@ -176,6 +176,14 @@ Evidence levels, kept apart:
 5. Lanes with merged work and no open PR right now: L6 (10, 17, 18, 19) merged #349, #353, #381 and #388; #340 was closed as superseded. L6 confirms no unmerged work was lost: feat/l6-learning-capture-4 was squash-merged in #388, and the lane has started 19/04 on feat/l6-learning-capture-5 (no PR yet). L4 (09, 12, 26) merged #361. L8 merged #368 #380 #389. L10 merged #371, with bro #342 open.
 6. Not yet seen in any PR from this wave: L1 (02, 03) follow-ups and L2 beyond #360 and #370. Folders 28 to 48 other than what #342 and #371 touch have no merged or open PR from this wave. Remaining slices inside folders that do have PRs (for example 06, 07, 13, 22, 24) are not enumerated here because no per-slice list exists yet.
 
+## Spec entry claim: VRS-005
+
+A separate section, not a row in the VRS-006 claims table, so the two PRs do not edit the same lines.
+
+| Entry   | Slice                                                                                                                                  | Status                           |
+| ------- | -------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| VRS-005 | Conflict history rules (`packages/core/src/history/conflict.ts`): 14 day keep, list, restore either side, count, purge; sync write, notice and screen not wired | claimed by Hyv (impl-3), this PR |
+
 ## Spec progress
 
 Spec boxes are ticked in the spec branch (`docs/product-spec-1`) when an implementation PR for them merges. See the 2026-11-30 snapshot above for what the counts do not measure. Counts of ticked boxes per folder are regenerated in `docs/product-spec/99-traceability.md`.
