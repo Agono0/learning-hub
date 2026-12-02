@@ -137,8 +137,8 @@ function BackgroundLayer({
           <div
             className="absolute inset-0"
             style={{
-              backgroundColor: `hsl(${hue} 30% 8%)`,
-              backgroundImage: `linear-gradient(hsl(${hue} 40% 40% / ${0.06 + params.intensity * 0.14}) 1px, transparent 1px), linear-gradient(90deg, hsl(${hue} 40% 40% / ${0.06 + params.intensity * 0.14}) 1px, transparent 1px)`,
+              backgroundColor: `hsl(${hue} 30% ${8 + params.intensity * 4}%)`,
+              backgroundImage: `linear-gradient(hsl(${hue} 45% 55% / ${0.1 + params.intensity * 0.22}) 1px, transparent 1px), linear-gradient(90deg, hsl(${hue} 45% 55% / ${0.1 + params.intensity * 0.22}) 1px, transparent 1px)`,
               backgroundSize: '48px 48px',
             }}
           />
@@ -166,16 +166,34 @@ function BackgroundLayer({
           </div>
         )
       }
-      // drifting-gradient / aurora: slow animated mesh; static under reduced motion. Speed comes from
-      // the registry, so a learner can slow the layer without it restarting.
+      // Aurora is its own composition, not the drifting mesh in another colour: a soft band of two
+      // hues across the frame. Two presets that render the same still frame are one preset with two
+      // names, and a learner picking a background should see the difference before it moves.
+      if (background.preset === 'aurora') {
+        const rand = createRandom(background.seed)
+        const hue = (Math.floor(rand() * 360) + params.hueShift + 360) % 360
+        const seconds = Math.round(60 - params.speed * 40)
+        return (
+          <div
+            className="absolute inset-0"
+            style={{
+              backgroundColor: `hsl(${hue} 45% ${5 + params.intensity * 4}%)`,
+              backgroundImage: `linear-gradient(105deg, transparent 8%, hsl(${hue} 75% 52% / ${0.16 + params.intensity * 0.34}) 34%, hsl(${(hue + 80) % 360} 75% 55% / ${0.12 + params.intensity * 0.3}) 58%, transparent 84%)`,
+              filter: 'blur(12px)',
+              animation: reducedMotion ? undefined : `scene-hue-rotate ${seconds}s linear infinite`,
+              animationPlayState: reducedMotion ? undefined : paused ? 'paused' : undefined,
+            }}
+          />
+        )
+      }
+      // drifting-gradient: slow animated mesh; static under reduced motion. Speed comes from the
+      // registry, so a learner can slow the layer without it restarting.
       const rand = createRandom(background.seed)
       const hue = (Math.floor(rand() * 360) + params.hueShift + 360) % 360
       const seconds = Math.round(60 - params.speed * 40)
       const animation = reducedMotion
         ? undefined
-        : background.preset === 'aurora'
-          ? `scene-hue-rotate ${seconds}s linear infinite`
-          : `scene-drift ${seconds + 12}s ease-in-out infinite alternate`
+        : `scene-drift ${seconds + 12}s ease-in-out infinite alternate`
       return (
         <div
           className="absolute inset-0"
