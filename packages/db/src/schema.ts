@@ -626,13 +626,20 @@ export const examDates = table('exam_dates', {
     .$defaultFn(() => new Date().toISOString()),
 })
 /**
- * Per-lesson study progress (Coursera-style "in progress / completed").
+ * Per-lesson study progress (Coursera-style "in progress / completed"), one row per learner per lesson.
  * `lessons.completedAt` is kept in sync for older readers (quests, achievements).
  */
 export const lessonProgress = table(
   'lesson_progress',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
+    /**
+     * The learner this progress belongs to. Nullable only for rows written before migration 503 that
+     * could not be attributed: a lesson belongs to a course, many learners enrol on a course, so an
+     * unattributed row cannot be assigned to any of them without inventing an owner. Learner-scoped
+     * reads never see a null row; user_id becomes NOT NULL once the unattributed rows are drained.
+     */
+    userId: text('user_id'),
     lessonId: integer('lesson_id')
       .notNull()
       .references(() => lessons.id, { onDelete: 'cascade' }),
@@ -647,7 +654,10 @@ export const lessonProgress = table(
     reflections: text('reflections', { mode: 'json' }).$type<string[]>(),
     updatedAt: text('updated_at').notNull(),
   },
-  (t) => [uniqueIndex('lesson_progress_lesson_idx').on(t.lessonId)],
+  (t) => [
+    index('lesson_progress_lesson_idx').on(t.lessonId),
+    uniqueIndex('lesson_progress_user_lesson_idx').on(t.userId, t.lessonId),
+  ],
 )
 /** Hyperskill-style project stages of an LHCF course (one row per stage). */
 export const courseProjectStages = table(
@@ -9061,95 +9071,6 @@ export const dbAutoCounters = table('db_auto_counters', {
   lastValue: integer('last_value').notNull().default(0),
 })
 /**
- * Manual collections (spec 05.39 KNW-520/521/522, migration 198): a named,
- * ordered, hand-picked list of notes, separate from saved queries and tags.
- * `nameKey` is the case-folded name the uniqueness check uses, so "Reading"
- * and "reading" are the same list (rule 1) while `name` keeps the user's
- * characters. `position` is a fractional key, so a drag reorder writes one row
- * and syncs as-is. Deleting a collection never touches a note (rule 6).
- * All three tables sync: text ids, tombstones, `updatedAt` last-write-wins,
- * partial unique natural keys over live rows — see migration 198.
- */
-export const collections = table(
-  'collections',
-  {
-    id: text('id').primaryKey(),
-    workspaceId: text('workspace_id').notNull(),
-    ownerId: text('owner_id').notNull(),
-    name: text('name').notNull(),
-    /** Case-folded name: the uniqueness key, never shown. */
-    nameKey: text('name_key').notNull(),
-    icon: text('icon'),
-    /** Up to 300 characters (rule 7). */
-    description: text('description'),
-    position: text('position').notNull(),
-    createdAt: text('created_at')
-      .notNull()
-      .$defaultFn(() => new Date().toISOString()),
-    updatedAt: text('updated_at')
-      .notNull()
-      .$defaultFn(() => new Date().toISOString()),
-    deletedAt: text('deleted_at'),
-  },
-  (t) => [uniqueIndex('collections_natural_uq').on(t.workspaceId, t.ownerId, t.nameKey)],
-)
-export type CollectionRow = typeof collections.$inferSelect
-/**
- * One note's place in one collection (migration 198). `noteId` is a page id,
- * never a path, so a rename or move does not break the list. A note appears at
- * most once per list (rule 5) and in as many lists as it likes (rule 4).
- */
-export const collectionItems = table(
-  'collection_items',
-  {
-    id: text('id').primaryKey(),
-    collectionId: text('collection_id').notNull(),
-    noteId: text('note_id').notNull(),
-    position: text('position').notNull(),
-    createdAt: text('created_at')
-      .notNull()
-      .$defaultFn(() => new Date().toISOString()),
-    updatedAt: text('updated_at')
-      .notNull()
-      .$defaultFn(() => new Date().toISOString()),
-    deletedAt: text('deleted_at'),
-  },
-  (t) => [
-    uniqueIndex('collection_items_natural_uq').on(t.collectionId, t.noteId),
-    index('collection_items_note_idx').on(t.noteId),
-  ],
-)
-export type CollectionItemRow = typeof collectionItems.$inferSelect
-/**
- * A role on a collection LIST (migration 198, KNW-522): `view` or `edit` the
- * list only. Neither grants access to the notes in it (rule 1), so a viewer
- * sees the items they can already read and a count of the rest.
- */
-export const collectionShares = table(
-  'collection_shares',
-  {
-    id: text('id').primaryKey(),
-    collectionId: text('collection_id').notNull(),
-    /** user | link */
-    principalKind: text('principal_kind').notNull(),
-    principalId: text('principal_id').notNull(),
-    /** view | edit — a list role, never note access. */
-    role: text('role').notNull(),
-    createdAt: text('created_at')
-      .notNull()
-      .$defaultFn(() => new Date().toISOString()),
-    updatedAt: text('updated_at')
-      .notNull()
-      .$defaultFn(() => new Date().toISOString()),
-    deletedAt: text('deleted_at'),
-  },
-  (t) => [
-    uniqueIndex('collection_shares_natural_uq').on(t.collectionId, t.principalKind, t.principalId),
-    index('collection_shares_collection_idx').on(t.collectionId),
-  ],
-)
-export type CollectionShareRow = typeof collectionShares.$inferSelect
-/**
  * Study sessions (migration 325, PLN-132). One row per sitting. `blockId` is the planner block it
  * started from (no foreign key, blocks live in another lane), null for a queue or unlinked start.
  * `minutes` is tracked work time only, breaks never count. `corrected` marks a time correction.
@@ -9614,82 +9535,6 @@ export const formAttempts = table(
   (t) => [index('form_attempts_form_idx').on(t.formId, t.startedAt)],
 )
 export type FormAttemptRow = typeof formAttempts.$inferSelect
-/** A workspace's page status values (spec 04.35 PGS-460, migration 204). Keys are fixed; label and color are the workspace's. */
-export const workspaceStatuses = table(
-  'workspace_statuses',
-  {
-    workspaceId: text('workspace_id').notNull(),
-    key: text('key').notNull(),
-    label: text('label').notNull(),
-    color: text('color').notNull(),
-    position: integer('position').notNull(),
-  },
-  (t) => [primaryKey({ columns: [t.workspaceId, t.key] })],
-)
-export type WorkspaceStatusRow = typeof workspaceStatuses.$inferSelect
-/** A page's status when it is not none (PGS-460 rule 5). */
-export const pageStatus = table(
-  'page_status',
-  {
-    pageId: text('page_id').primaryKey(),
-    workspaceId: text('workspace_id').notNull(),
-    statusKey: text('status_key').notNull(),
-    changedBy: text('changed_by').notNull(),
-    changedAt: integer('changed_at').notNull(),
-  },
-  (t) => [index('page_status_ws_idx').on(t.workspaceId, t.statusKey)],
-)
-export type PageStatusRow = typeof pageStatus.$inferSelect
-/** A review request on a page (PGS-461, migration 204). */
-export const pageApprovalRequests = table(
-  'page_approval_requests',
-  {
-    id: text('id').primaryKey(),
-    workspaceId: text('workspace_id').notNull(),
-    pageId: text('page_id').notNull(),
-    requestedBy: text('requested_by').notNull(),
-    /** A calendar day, `YYYY-MM-DD`, in the workspace's day (PGS-462 rule 1). */
-    dueDate: text('due_date'),
-    note: text('note'),
-    state: text('state').$type<'open' | 'approved' | 'changes' | 'canceled'>().notNull(),
-    /** The page's edit time at the request, so a later edit flags the earlier approvals. */
-    pageUpdatedAt: integer('page_updated_at').notNull(),
-    requestedAt: integer('requested_at').notNull(),
-    closedAt: integer('closed_at'),
-    overdueNotifiedAt: integer('overdue_notified_at'),
-  },
-  (t) => [index('page_approval_requests_page_idx').on(t.pageId, t.state)],
-)
-export type PageApprovalRequestRow = typeof pageApprovalRequests.$inferSelect
-/** One named reviewer of a review and their vote (PGS-461). */
-export const reviewVotes = table(
-  'review_votes',
-  {
-    reviewId: text('review_id').notNull(),
-    userId: text('user_id').notNull(),
-    vote: text('vote').$type<'pending' | 'approve' | 'changes'>().notNull(),
-    comment: text('comment'),
-    votedAt: integer('voted_at'),
-    snoozedUntil: integer('snoozed_until'),
-  },
-  (t) => [
-    primaryKey({ columns: [t.reviewId, t.userId] }),
-    index('review_votes_user_idx').on(t.userId),
-  ],
-)
-export type ReviewVoteRowDb = typeof reviewVotes.$inferSelect
-/** The review interval, last review and verification of a page (PGS-463, PGS-464). */
-export const pageFreshness = table('page_freshness', {
-  pageId: text('page_id').primaryKey(),
-  workspaceId: text('workspace_id').notNull(),
-  intervalDays: integer('interval_days'),
-  lastReviewedAt: integer('last_reviewed_at'),
-  lastReviewedBy: text('last_reviewed_by'),
-  verifiedBy: text('verified_by'),
-  verifiedAt: integer('verified_at'),
-  verifiedUntil: integer('verified_until'),
-})
-export type PageFreshnessRow = typeof pageFreshness.$inferSelect
 /** One reader's report of a comment; page admins hear about it, the author does not. */
 export const commentReports = table(
   'comment_reports',
@@ -10357,3 +10202,31 @@ export const siteNotFoundPages = table('site_not_found_pages', {
   updatedAt: integer('updated_at').notNull(),
 })
 export type SiteNotFoundPageRow = typeof siteNotFoundPages.$inferSelect
+/**
+ * Local sync session records (migration 423, spec 26 LSYN-002 rule 2): one row per terminal
+ * session, with the bytes each way, the last acknowledged chunk, the failure code and the merge
+ * counts. Device-local: it is this device's own account of one exchange.
+ */
+/**
+ * Merge conflicts this device kept (migration 426, spec 26 LSYN-033). One row per session and field,
+ * resolved or not; the losing value stays so a decision can be explained after the fact.
+ */
+export const syncConflicts = table(
+  'sync_conflicts',
+  {
+    id: text('id').primaryKey(),
+    sessionId: text('session_id').notNull(),
+    peerId: text('peer_id').notNull(),
+    subjectTable: text('subject_table').notNull(),
+    subjectId: text('subject_id').notNull(),
+    field: text('field').notNull(),
+    winner: text('winner').$type<'incoming' | 'local'>().notNull(),
+    localValue: text('local_value'),
+    remoteValue: text('remote_value'),
+    createdAt: integer('created_at').notNull(),
+    resolvedAt: integer('resolved_at'),
+    resolution: text('resolution').$type<'keep_local' | 'keep_remote' | 'kept_both'>(),
+  },
+  (t) => [index('sync_conflicts_unresolved_idx').on(t.resolvedAt, t.createdAt)],
+)
+export type SyncConflictRow = typeof syncConflicts.$inferSelect

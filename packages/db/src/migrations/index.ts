@@ -152,13 +152,11 @@ import { linkEventsMigration } from './194-link-events'
 import { canvasViewsMigration } from './195-canvas-views'
 import { tagsRegistryMigration } from './196-tags-registry'
 import { bookmarksMigration } from './197-bookmarks'
-import { collectionsMigration } from './198-collections'
 import { examProfilesMigration } from './199-exam-profiles'
 import { examDatesMigration } from './200-exam-dates'
 import { academicCalendarsMigration } from './201-academic-calendars'
 import { examPacksMigration } from './202-exam-packs'
 import { pageRelationsMigration } from './203-page-relations'
-import { pageWorkflowMigration } from './204-page-workflow'
 import { designMarketplaceMigration } from './205-design-marketplace'
 import { pageDesignerLayoutMigration } from './207-page-designer-layout'
 import { courseAnnouncementsMigration } from './211-course-announcements'
@@ -286,6 +284,7 @@ import { peerSyncModeMigration } from './423-peer-sync-mode'
 import { syncSessionsMigration } from './423-sync-sessions'
 import { syncEventsMigration } from './424-sync-events'
 import { syncListenerCursorsMigration } from './425-sync-listener-cursors'
+import { syncConflictsMigration } from './426-sync-conflicts'
 import { deckPauseMigration } from './429-deck-pause'
 import { vacationMigration } from './430-vacation-mode'
 import { workspaceMemberActorMigration } from './431-workspace-member-actor'
@@ -298,6 +297,7 @@ import { deckDailyGoalMigration } from './451-deck-daily-goal'
 import { cardContentVersionsMigration } from './452-card-content-versions'
 import { savedSelectionsMigration } from './453-saved-selections'
 import { deckColorMigration } from './454-deck-color'
+import { lessonProgressLearnerMigration } from './503-lesson-progress-learner'
 import { auditChainMigration } from './491-audit-chain'
 import { accessGrantsMigration } from './492-access-grants'
 import { cardNoteMigration } from './449-card-note'
@@ -493,13 +493,11 @@ export const MIGRATIONS: readonly Migration[] = [
   canvasViewsMigration,
   tagsRegistryMigration,
   bookmarksMigration,
-  collectionsMigration,
   examProfilesMigration,
   examDatesMigration,
   academicCalendarsMigration,
   examPacksMigration,
   pageRelationsMigration,
-  pageWorkflowMigration,
   designMarketplaceMigration,
   pageDesignerLayoutMigration,
   courseAnnouncementsMigration,
@@ -603,6 +601,7 @@ export const MIGRATIONS: readonly Migration[] = [
   syncSessionsMigration,
   syncEventsMigration,
   syncListenerCursorsMigration,
+  syncConflictsMigration,
   publishToWebMigration,
   calendarFeedTokensMigration,
   deckPauseMigration,
@@ -657,6 +656,9 @@ export const MIGRATIONS: readonly Migration[] = [
   accessGrantsMigration,
   oneResponsePerMigration,
   formAttemptsMigration,
+  // Fix: a completion belongs to a learner. lesson_progress was unique on lesson_id alone, so one row
+  // stood for every learner on the course. Reserved number 503 (docs/migrations/reserved.md).
+  lessonProgressLearnerMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

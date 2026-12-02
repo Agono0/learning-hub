@@ -107,6 +107,11 @@ import * as l7f from './l7f-observed'
 import * as l7g from './l7g-exposure'
 import * as l7h from './l7h-idle'
 import * as a4lm from './a4-links-mentions'
+import * as a18 from './a18-fragments'
+import * as a18o from './a18-outline'
+import * as a18f from './a18-footnotes'
+import * as a18q from './a18-quotes'
+import * as a18r from './a18-resume'
 
 export const LANE_FILES = {
   'l1-editor-databases': l1,
@@ -210,6 +215,11 @@ export const LANE_FILES = {
   'l7g-exposure': l7g,
   'l7h-idle': l7h,
   'a4-links-mentions': a4lm,
+  'a18-fragments': a18,
+  'a18-outline': a18o,
+  'a18-footnotes': a18f,
+  'a18-quotes': a18q,
+  'a18-resume': a18r,
 } as const
 
 export const LANE_EN: Record<string, string> = Object.assign(
