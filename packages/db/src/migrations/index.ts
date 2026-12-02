@@ -257,6 +257,7 @@ import { coursePassMarksMigration } from './441-course-pass-marks'
 import { courseTeachersMigration } from './442-course-teachers'
 import { questionBankVersionsMigration } from './443-question-bank-versions'
 import { authoringLogMigration } from './444-authoring-log'
+import { cardNoteMigration } from './449-card-note'
 import { cardReplaceUndoMigration } from './450-card-replace-undo'
 import { deckDailyGoalMigration } from './451-deck-daily-goal'
 import { cardContentVersionsMigration } from './452-card-content-versions'
@@ -521,6 +522,7 @@ export const MIGRATIONS: readonly Migration[] = [
   // Lane 12 (spec 20.21, LMS-210): question banks, their versions, and the version a course pins.
   questionBankVersionsMigration,
   authoringLogMigration,
+  cardNoteMigration,
   cardReplaceUndoMigration,
   deckDailyGoalMigration,
   cardContentVersionsMigration,

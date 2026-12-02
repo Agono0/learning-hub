@@ -1557,6 +1557,9 @@ import * as a4LinksAmbiguous from '../server/handlers/links/ambiguous/route'
 import * as a4LinksAmbiguousResolve from '../server/handlers/links/ambiguous/resolve/route'
 add('links/ambiguous', a4LinksAmbiguous)
 add('links/ambiguous/resolve', a4LinksAmbiguousResolve)
+// Lane 11b: a personal note on a card (spec 10.47 PNT-001).
+import * as l11bCardNote from '../server/handlers/cards/[id]/note/route'
+add('cards/[id]/note', l11bCardNote)
 import * as commentsIdRoute from '../server/handlers/comments/[id]/route'
 add('comments/[id]', commentsIdRoute)
 import * as commentsIdHideRoute from '../server/handlers/comments/[id]/hide/route'

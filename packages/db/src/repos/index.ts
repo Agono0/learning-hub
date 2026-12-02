@@ -283,6 +283,10 @@ export * as pagePresenceRepo from './page-presence'
 export * as collabOpsRepo from './collab-ops'
 export * from './page-template-applications'
 export * from './link-ambiguity'
+
+// ==== lane 11b / spec 10.47: a personal note on a card (append-only region) ==================
+export * from './card-note'
+// ==== end lane 11b / spec 10.47 additions ===================================================
 export * from './comment-moderation'
 export * from './page-workflow'
 export * from './page-duplicate'
