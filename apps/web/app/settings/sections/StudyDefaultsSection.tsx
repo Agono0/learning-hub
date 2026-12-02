@@ -53,9 +53,6 @@ function WholeNumberRow({ id, t, locale }: { id: string; t: T; locale: string })
       <label htmlFor={id} className="label">
         {t(def.labelKey)}
       </label>
-      <p className="text-sm text-tertiary" id={`${id}-d`}>
-        {t(def.descriptionKey)}
-      </p>
       <input
         id={id}
         inputMode="numeric"
@@ -69,8 +66,11 @@ function WholeNumberRow({ id, t, locale }: { id: string; t: T; locale: string })
         }}
         onBlur={commit}
         onKeyDown={(e) => e.key === 'Enter' && commit()}
-        className="min-h-11 w-28 rounded-[16px] border border-line bg-transparent px-3 tabular-nums"
+        className="block min-h-11 w-28 rounded-[16px] border border-line bg-transparent px-3 tabular-nums"
       />
+      <p className="text-sm text-tertiary" id={`${id}-d`}>
+        {t(def.descriptionKey)}
+      </p>
       <p id={`${id}-e`} role={bad ? 'alert' : undefined} className="text-sm text-danger-text">
         {bad ? t('settings.study.range', { min: def.min ?? 0, max: def.max ?? 0 }) : ''}
       </p>
