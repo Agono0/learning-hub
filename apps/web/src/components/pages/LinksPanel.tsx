@@ -67,6 +67,105 @@ function pageTitleFor(mentions: readonly Mention[]): string {
   return mentions[0]?.pageTitle || 'Untitled'
 }
 
+/** What the mentions section needs, so it can be rendered on its own, without a running app. */
+export interface MentionsSectionProps {
+  mentions: readonly Mention[]
+  mentionResult: string | null
+  linkingAll: boolean
+  t: (key: string, values?: Record<string, string | number>) => string
+  onOpen: (id: string) => void
+  linkIt: (m: Mention) => void
+  linkAll: () => void
+  ignore: (m: Mention, scope: 'match' | 'target') => void
+}
+
+/**
+ * The unlinked mentions section, driven entirely by props. Behaviour-neutral extraction: the panel
+ * passes the same list, result line and actions it already computes, so nothing about the requests,
+ * the cap, the ignore actions or the link-all flow changes.
+ */
+export function MentionsSection({
+  mentions,
+  mentionResult,
+  linkingAll,
+  t,
+  onOpen,
+  linkIt,
+  linkAll,
+  ignore,
+}: MentionsSectionProps) {
+  return (
+    <section aria-labelledby="unlinked-mentions" data-testid="unlinked-mentions">
+      <div className="flex items-center justify-between">
+        <h2 id="unlinked-mentions" className="font-medium">
+          {t('links.mentions.heading')}
+        </h2>
+        {mentions.length > 1 && (
+          <button
+            className="min-h-11 rounded border px-3 text-sm"
+            aria-label={t('links.mentions.linkAllLabel', {
+              count: mentions.length,
+              title: pageTitleFor(mentions),
+            })}
+            disabled={linkingAll}
+            onClick={() => void linkAll()}
+          >
+            {t('links.mentions.linkAll', { count: mentions.length })}
+          </button>
+        )}
+      </div>
+      {mentionResult && (
+        <p className="mt-2 text-sm" role="status" data-testid="mentions-result">
+          {mentionResult}
+        </p>
+      )}
+      {mentions.length ? (
+        <ul className="mt-2 space-y-2 text-sm">
+          {mentions.map((m) => (
+            <li key={`${m.blockId}-${m.match}`} dir="auto">
+              <button className="min-h-11 text-start underline" onClick={() => onOpen(m.pageId)}>
+                {m.pageTitle || 'Untitled'}
+              </button>
+              <p className="opacity-70">{m.snippet}</p>
+              <button
+                className="min-h-11 rounded border px-3"
+                aria-label={t('links.mentions.linkItLabel', {
+                  match: m.match,
+                  page: m.pageTitle || 'Untitled',
+                })}
+                onClick={() => void linkIt(m)}
+              >
+                {t('links.mentions.linkIt')}
+              </button>
+              <button
+                className="ms-2 min-h-11 rounded border px-3"
+                aria-label={t('links.mentions.ignoreLabel', {
+                  match: m.match,
+                  page: m.pageTitle || 'Untitled',
+                })}
+                onClick={() => void ignore(m, 'match')}
+              >
+                {t('links.mentions.ignore')}
+              </button>
+              <button
+                className="ms-2 min-h-11 rounded border px-3"
+                aria-label={t('links.mentions.ignoreTitleLabel', {
+                  title: m.pageTitle || 'Untitled',
+                })}
+                onClick={() => void ignore(m, 'target')}
+              >
+                {t('links.mentions.ignoreTitle')}
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="mt-2 text-sm opacity-60">{t('links.mentions.empty')}</p>
+      )}
+    </section>
+  )
+}
+
 export function LinksPanel({
   workspaceId,
   pageId,
@@ -273,74 +372,16 @@ export function LinksPanel({
           <p className="mt-2 text-sm opacity-60">This page links nowhere yet.</p>
         )}
       </section>
-      <section aria-labelledby="unlinked-mentions" data-testid="unlinked-mentions">
-        <div className="flex items-center justify-between">
-          <h2 id="unlinked-mentions" className="font-medium">
-            {t('links.mentions.heading')}
-          </h2>
-          {mentions.length > 1 && (
-            <button
-              className="min-h-11 rounded border px-3 text-sm"
-              aria-label={t('links.mentions.linkAllLabel', {
-                count: mentions.length,
-                title: pageTitleFor(mentions),
-              })}
-              disabled={linkingAll}
-              onClick={() => void linkAll()}
-            >
-              {t('links.mentions.linkAll', { count: mentions.length })}
-            </button>
-          )}
-        </div>
-        {mentionResult && (
-          <p className="mt-2 text-sm" role="status" data-testid="mentions-result">
-            {mentionResult}
-          </p>
-        )}
-        {mentions.length ? (
-          <ul className="mt-2 space-y-2 text-sm">
-            {mentions.map((m) => (
-              <li key={`${m.blockId}-${m.match}`} dir="auto">
-                <button className="min-h-11 text-start underline" onClick={() => onOpen(m.pageId)}>
-                  {m.pageTitle || 'Untitled'}
-                </button>
-                <p className="opacity-70">{m.snippet}</p>
-                <button
-                  className="min-h-11 rounded border px-3"
-                  aria-label={t('links.mentions.linkItLabel', {
-                    match: m.match,
-                    page: m.pageTitle || 'Untitled',
-                  })}
-                  onClick={() => void linkIt(m)}
-                >
-                  {t('links.mentions.linkIt')}
-                </button>
-                <button
-                  className="ms-2 min-h-11 rounded border px-3"
-                  aria-label={t('links.mentions.ignoreLabel', {
-                    match: m.match,
-                    page: m.pageTitle || 'Untitled',
-                  })}
-                  onClick={() => void ignore(m, 'match')}
-                >
-                  {t('links.mentions.ignore')}
-                </button>
-                <button
-                  className="ms-2 min-h-11 rounded border px-3"
-                  aria-label={t('links.mentions.ignoreTitleLabel', {
-                    title: m.pageTitle || 'Untitled',
-                  })}
-                  onClick={() => void ignore(m, 'target')}
-                >
-                  {t('links.mentions.ignoreTitle')}
-                </button>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="mt-2 text-sm opacity-60">{t('links.mentions.empty')}</p>
-        )}
-      </section>
+      <MentionsSection
+        mentions={mentions}
+        mentionResult={mentionResult}
+        linkingAll={linkingAll}
+        t={t}
+        onOpen={onOpen}
+        linkIt={(m) => void linkIt(m)}
+        linkAll={() => void linkAll()}
+        ignore={(m, scope) => void ignore(m, scope)}
+      />
       <section aria-labelledby="local-graph" data-testid="local-graph">
         <div className="flex items-center justify-between">
           <h2 id="local-graph" className="font-medium">
