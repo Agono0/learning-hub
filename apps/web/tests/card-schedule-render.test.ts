@@ -103,6 +103,26 @@ describe('the undo strip', () => {
   })
 })
 
+describe('Arabic counts', () => {
+  const { t } = createTranslator('ar')
+  it('uses the right word for one, two, few, many and other, with no placeholder left', () => {
+    const forms = [0, 1, 2, 5, 11, 100].map((count) => t('l6c.cs.reps', { count }))
+    expect(forms[0]).toBe('لا مراجعات')
+    expect(forms[1]).toBe('مراجعة واحدة')
+    expect(forms[2]).toBe('مراجعتان')
+    expect(forms[3]).toContain('مراجعات')
+    expect(forms[4]).toContain('مراجعة')
+    expect(new Set(forms).size).toBe(6)
+    for (const text of forms) expect(text).not.toMatch(/[{}#]/)
+    const lost = [0, 1, 2, 5, 11].map((n) => t('l6c.cs.forget.lost', { reps: n, lapses: n }))
+    for (const text of lost) expect(text).not.toMatch(/[{}#]/)
+    for (const days of [1, 2, 5, 11]) {
+      const text = t('l6c.cs.setDue.later', { from: 'a', to: 'b', days })
+      expect(text).not.toMatch(/[{}#]/)
+    }
+  })
+})
+
 describe('schedulePreview', () => {
   it('reads the front of a basic card, the text of a cloze and collapses whitespace', () => {
     expect(schedulePreview({ basic: { front: 'a \n  b', back: 'x' } })).toBe('a b')
