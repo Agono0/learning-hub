@@ -75,6 +75,7 @@ function ChannelDetail() {
         setError('No channel id was given.')
         return
       }
+      let hostUnreachable = false
       try {
         const res = await apiSend<{ ok: boolean; manifest?: Manifest }>(
           '/api/share-channels',
@@ -87,7 +88,9 @@ function ChannelDetail() {
           return
         }
       } catch {
-        // fall through to local subscription lookup
+        // Fall through to the local subscription lookup, but remember that the host
+        // could not be reached: "not found" is only a claim we can make if it answered.
+        hostUnreachable = true
       }
       try {
         const raw = window.localStorage.getItem(STORAGE_KEY)
@@ -102,7 +105,13 @@ function ChannelDetail() {
       } catch {
         // ignore malformed storage
       }
-      if (!cancelled) setError('This channel is neither hosted here nor in your subscriptions.')
+      if (!cancelled) {
+        setError(
+          hostUnreachable
+            ? 'Could not reach the host, and this channel is not in your local subscriptions. That is not the same as the channel not existing.'
+            : 'This channel is neither hosted here nor in your subscriptions.',
+        )
+      }
     }
     void load()
     return () => {
