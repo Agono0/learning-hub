@@ -247,8 +247,9 @@ import { cardContentVersionsMigration } from './452-card-content-versions'
 import { savedSelectionsMigration } from './453-saved-selections'
 import { deckColorMigration } from './454-deck-color'
 import { channelCloseMigration } from './497-channel-close'
-import { channelAudienceMigration } from './498-channel-audience'
+import { channelAudienceMigration } from './500-channel-audience'
 import { channelSourceDeckMigration } from './499-channel-source-deck'
+import { deckChangeLogMigration } from './502-deck-change-log'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -487,8 +488,9 @@ export const MIGRATIONS: readonly Migration[] = [
   savedSelectionsMigration,
   deckColorMigration,
   channelCloseMigration,
-  channelAudienceMigration,
   channelSourceDeckMigration,
+  channelAudienceMigration,
+  deckChangeLogMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

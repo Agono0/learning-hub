@@ -6,9 +6,11 @@ import { z } from 'zod'
 import { fsrsWeightsSchema } from '@learning-hub/core'
 import { mergeDeckOptions, type DeckOptions } from '@learning-hub/core/deck-options/index'
 import { isDeckColor } from '@learning-hub/core/decks/color'
+import { createTranslator } from '@learning-hub/core/i18n'
 import {
   closeHostedChannelsForDeck,
   computeRecordNaturalKey,
+  recordDeckChange,
   db,
   cards,
   decks,
@@ -33,6 +35,11 @@ const patchDeckSchema = z.object({
   /** A palette id from core DECK_COLORS, or null for none (spec 10.100 DCL-001). No custom hex. */
   color: z.string().nullable().optional(),
 })
+
+/** A settings field's own words, so the line reads as a sentence and not as a column name. */
+function translateField(field: string, locale: string): string {
+  return createTranslator(locale).t(`l11b.history.field.${field}`)
+}
 
 function parseId(id: string): number {
   const deckId = Number(id)
@@ -92,6 +99,36 @@ export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id:
     })
     .where(eq(decks.id, deckId))
     .returning()
+
+  // The deck's own history (spec 10.52 CHS-001): a rename and a scheduling change get a line, in
+  // the reader's words. A colour or a description change is cosmetic and stays out of the log.
+  const locale = new URL(req.url).searchParams.get('locale') ?? 'en'
+  if (deck && deck.name !== existing.name) {
+    recordDeckChange({
+      deckId,
+      kind: 'rename',
+      facts: { from: existing.name, to: deck.name },
+      locale,
+    })
+  }
+  const schedulingFields: { changed: boolean; field: string }[] = [
+    { changed: desiredRetention !== existing.desiredRetention, field: 'retention' },
+    {
+      changed: JSON.stringify(fsrsWeights) !== JSON.stringify(existing.fsrsWeights),
+      field: 'fsrsWeights',
+    },
+    { changed: delayedFeedback !== existing.delayedFeedback, field: 'delayedFeedback' },
+    { changed: Object.keys(optionColumns).length > 0, field: 'options' },
+  ]
+  for (const change of schedulingFields) {
+    if (!change.changed) continue
+    recordDeckChange({
+      deckId,
+      kind: 'settings',
+      facts: { field: translateField(change.field, locale) },
+      locale,
+    })
+  }
   return Response.json({ ok: true, deck })
 })
 

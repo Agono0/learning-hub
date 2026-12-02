@@ -1,5 +1,5 @@
 /**
- * 498, a channel's reach record (spec 10.109 WDN-002).
+ * 500, a channel's reach record (spec 10.109 WDN-002).
  *
  * One table for the opaque subscriber ids a host has served, plus the id a
  * subscription presents when it syncs. Both additive; nothing existing is
@@ -9,7 +9,7 @@
 import type { Migration } from './runner'
 
 export const channelAudienceMigration: Migration = {
-  id: 498,
+  id: 500,
   name: 'channel-audience',
   up(ctx) {
     ctx.raw.exec(`

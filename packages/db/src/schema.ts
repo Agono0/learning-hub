@@ -8762,3 +8762,27 @@ export const authoringLog = table(
   },
   (t) => [index('authoring_log_course_idx').on(t.courseId, t.at)],
 )
+
+/**
+ * A deck's change log (spec 10.52 CHS-001): one row per change to the deck's shape, written in
+ * plain words at the moment it happened. Append-only, and it deletes with its deck. No row here
+ * records a review, a grade or any per-card study state: the log answers what changed in the deck,
+ * never who studied what.
+ */
+export const deckChangeLog = table(
+  'deck_change_log',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    deckId: integer('deck_id')
+      .notNull()
+      .references(() => decks.id, { onDelete: 'cascade' }),
+    kind: text('kind').notNull(),
+    /** Rendered plain words, frozen at write time: the reader's line, not an event name. */
+    summary: text('summary').notNull(),
+    count: integer('count').notNull().default(0),
+    /** Null for a solo learner's workspace; the view hides the column entirely (CHS-001 rule 3). */
+    actorId: text('actor_id'),
+    createdAt: text('created_at').notNull(),
+  },
+  (t) => [index('deck_change_log_deck_idx').on(t.deckId, t.createdAt)],
+)
