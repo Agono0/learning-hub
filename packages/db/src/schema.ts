@@ -5983,6 +5983,49 @@ export const tutorStopNotices = table(
   (t) => [index('tutor_stop_notices_learner_idx').on(t.learner, t.sentAt)],
 )
 
+/**
+ * A note a tutor leaves after a session (spec SOC-404 rule 1). Readable by the two sides of the
+ * session and nobody else; it is never inserted into a shared deck or course (rule 8).
+ */
+export const sessionNotes = table(
+  'session_notes',
+  {
+    id: text('id').primaryKey(),
+    sessionId: text('session_id').notNull(),
+    author: text('author').notNull(),
+    body: text('body').notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [index('session_notes_session_idx').on(t.sessionId, t.createdAt)],
+)
+
+/**
+ * A follow-up a tutor proposes after a session (spec SOC-404). `state` is visible to both sides and
+ * `declined` is a state of its own: folding it into "never proposed" would lose the record that
+ * stops a tutor proposing the same follow-up again. `task_id` is set only by an acceptance, so the
+ * planner holds nothing before the learner agrees (rule 3).
+ */
+export const sessionFollowups = table(
+  'session_followups',
+  {
+    id: text('id').primaryKey(),
+    sessionId: text('session_id').notNull(),
+    tutor: text('tutor').notNull(),
+    learner: text('learner').notNull(),
+    title: text('title').notNull(),
+    dueAt: integer('due_at'),
+    link: text('link'),
+    state: text('state').notNull().default('proposed'),
+    taskId: integer('task_id'),
+    createdAt: integer('created_at').notNull(),
+    decidedAt: integer('decided_at'),
+  },
+  (t) => [
+    index('session_followups_session_idx').on(t.sessionId, t.createdAt),
+    index('session_followups_learner_idx').on(t.learner, t.state),
+  ],
+)
+
 /** A report of group content (SOC-501). The snapshot is the item as it was at report time. */
 export const guildReports = table(
   'guild_reports',

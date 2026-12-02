@@ -270,6 +270,7 @@ export * as pagePresenceRepo from './page-presence'
 export * as collabOpsRepo from './collab-ops'
 export * from './page-template-applications'
 export * from './link-ambiguity'
+export * from './tutor-notes'
 
 // ==== lane 11b / spec 10.99: find and replace across cards (append-only region) ==============
 export * from './card-replace'
