@@ -29,7 +29,7 @@ A passkey can open a vault that a password no longer can. These entries say how 
   - [ ] The lost authenticator limit is stated.
 - **Test plan:** an unlock test, a binding test, a session test.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/identity-crypto.ts` uses ECDSA P-256 for identity and has no credential wrapping.
+- **Baseline:** `[~]` the passkey policy exists and the wrap does not: `passkeySurface` (`packages/core/src/platform-passkeys/index.ts:16`) with `PasskeySurface` (13). The key ring has two methods only, `KeyMethod = 'passphrase' | 'recovery'` (`packages/core/src/private-vault/key-ring.ts:19`), and it binds the method into the AAD (80), so a passkey is a third method on that type rather than a new key system.
 - **Arabic and RTL:** The prompt is Arabic.
 
 ### ENC-721 How a passkey wraps the vault key
@@ -59,7 +59,7 @@ A passkey can open a vault that a password no longer can. These entries say how 
   - [ ] The method strength limit is stated.
 - **Test plan:** a method test, a re-wrap test, a cost test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no large-blob or credential-derived wrap, and nothing records which one was used.
 - **Arabic and RTL:** The method line is Arabic.
 
 ### ENC-722 A passkey on a device that is not the one that made it
@@ -89,7 +89,7 @@ A passkey can open a vault that a password no longer can. These entries say how 
   - [ ] The platform claim limit is stated.
 - **Test plan:** a kind test, a removal test, a list test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` the synced-versus-device-bound expectation exists as policy: `passkeySyncExpectation` (`packages/core/src/platform-passkeys/index.ts:46`). Nothing tells a person which kind they have.
 - **Arabic and RTL:** The list is Arabic.
 
 ### ENC-723 A passkey prompt that the person dismisses
@@ -119,7 +119,7 @@ A passkey can open a vault that a password no longer can. These entries say how 
   - [ ] The broken authenticator limit is stated.
 - **Test plan:** a dismissal test, an error test, a hidden button test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` a dismissed prompt already falls back: `passkeySignInFailure()` returns `'fallback-existing-method'` (`packages/core/src/platform-passkeys/index.ts:41`), with `securityKeyFailure` (60) over `SECURITY_KEY_MAX_ATTEMPTS = 3` (56). Whether it counts as a failed try is not written.
 - **Arabic and RTL:** Both lines are Arabic.
 
 ### ENC-724 Adding a passkey to a vault that has one
@@ -149,7 +149,7 @@ A passkey can open a vault that a password no longer can. These entries say how 
   - [ ] The shared device limit is stated.
 - **Test plan:** an add test, a locked test, a policy test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` enrolment needs an existing method: `securityKeyEnrollmentAllowed(hasExistingSignInMethod)` (`packages/core/src/platform-passkeys/index.ts:65`). The unlocked-vault requirement is not written.
 - **Arabic and RTL:** The one line is Arabic.
 
 ### ENC-725 A passkey on a lost device
@@ -179,7 +179,7 @@ A passkey can open a vault that a password no longer can. These entries say how 
   - [ ] The platform copy limit is stated.
 - **Test plan:** a removal test, a refusal test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` revocation needs a second factor: `keyRevocationNeedsSecondFactor()` returns true (`packages/core/src/platform-passkeys/index.ts:70`). Deleting the wrapped key for the lost device is not written.
 - **Arabic and RTL:** The confirmation line is Arabic.
 
 ### ENC-726 A passkey and a second factor at once
@@ -209,7 +209,7 @@ A passkey can open a vault that a password no longer can. These entries say how 
   - [ ] The verification flag limit is stated.
 - **Test plan:** a satisfaction test, a policy test, a flag test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: nothing treats a passkey as the second factor.
 - **Arabic and RTL:** The factor screen is Arabic.
 
 ### ENC-727 A passkey that the platform stops supporting
@@ -239,7 +239,7 @@ A passkey can open a vault that a password no longer can. These entries say how 
   - [ ] The best guess limit is stated.
 - **Test plan:** a mark test, a notice test, a removal test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no marking of a credential the platform stopped supporting.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-728 A passkey created for the wrong vault
@@ -269,7 +269,7 @@ A passkey can open a vault that a password no longer can. These entries say how 
   - [ ] The picker limit is stated.
 - **Test plan:** a mismatch test, a text test, a picker test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` the wrap already binds a vault id into its associated data (`slotAad`, `packages/core/src/private-vault/key-ring.ts:80`), so a credential from another vault fails the unwrap; the refusal message does not exist.
 - **Arabic and RTL:** The refusal is Arabic.
 
 ### ENC-729 What a passkey cannot promise
@@ -299,5 +299,5 @@ A passkey can open a vault that a password no longer can. These entries say how 
   - [ ] Security wins with a recorded decision.
 - **Test plan:** a copy review of the limits text, a help render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no limits text for this area.
 - **Arabic and RTL:** Each limit is its own Arabic sentence so the list survives translation in order.
