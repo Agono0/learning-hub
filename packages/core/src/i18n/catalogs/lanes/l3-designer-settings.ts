@@ -596,6 +596,10 @@ export const en: Record<string, string> = {
   'semantic.phase.failed': 'Indexing failed: {message}',
   'semantic.indexed': '{indexed}/{total} indexed',
   'semantic.nothing': 'Nothing to index yet.',
+  'semantic.status.loading': 'Reading index status…',
+  'semantic.status.error':
+    'Could not read the index status, so this is not evidence of an empty index. Retry to find out.',
+  'semantic.retry': 'Retry',
   'updates.title': 'Updates',
   'updates.intro': 'Choose the release channel your app follows. Stored on this device only.',
   'updates.version': 'Version {version}',
@@ -2171,6 +2175,10 @@ export const ar: Record<string, string> = {
   'semantic.phase.failed': 'فشلت الفهرسة: {message}',
   'semantic.indexed': 'تمت فهرسة {indexed}/{total}',
   'semantic.nothing': 'لا شيء للفهرسة بعد.',
+  'semantic.status.loading': 'جارٍ قراءة حالة الفهرس…',
+  'semantic.status.error':
+    'تعذرت قراءة حالة الفهرس، لذا لا يدل هذا على أن الفهرس فارغ. أعد المحاولة لمعرفة ذلك.',
+  'semantic.retry': 'إعادة المحاولة',
   'updates.title': 'التحديثات',
   'updates.intro': 'اختر قناة الإصدارات التي يتبعها تطبيقك. تُحفظ على هذا الجهاز فقط.',
   'updates.version': 'الإصدار {version}',
