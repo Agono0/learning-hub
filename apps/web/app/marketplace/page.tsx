@@ -12,6 +12,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { Button, PageHeader } from '@/ui'
 import { MarketplaceBrowse } from '@/components/marketplace/MarketplaceBrowse'
 import { MarketplaceDetail } from '@/components/marketplace/MarketplaceDetail'
+import { CacheControlsPanel } from '@/components/marketplace/CacheControlsPanel'
 import { InstallQueuePanel } from '@/components/marketplace/InstallQueuePanel'
 import { ReportQueuePanel } from '@/components/marketplace/ReportQueuePanel'
 
@@ -59,6 +60,7 @@ export default function MarketplacePage() {
         <MarketplaceBrowse t={t} onOpen={open} />
       )}
       <InstallQueuePanel lang={dir === 'rtl' ? 'ar' : 'en'} />
+      <CacheControlsPanel lang={dir === 'rtl' ? 'ar' : 'en'} />
       <ReportQueuePanel t={t} />
     </div>
   )
