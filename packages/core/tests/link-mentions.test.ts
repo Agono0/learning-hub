@@ -1,0 +1,124 @@
+/**
+ * Link it action for unlinked mentions (spec 05.17, KNW-311).
+ */
+import { describe, expect, it } from 'vitest'
+import { planMentionLinks } from '../src/links/link-mentions'
+import type { MentionLinkRequest } from '../src/links/link-mentions'
+import type { MentionFinding } from '../src/links/unlinked-scan'
+import type { Runs } from '../src/blocks/text'
+
+const text = 'We met Ahmed about the roadmap.'
+const index = text.indexOf('Ahmed')
+const finding = (over: Partial<MentionFinding> = {}): MentionFinding => ({
+  sourcePageId: 'src',
+  blockId: 'b1',
+  index,
+  match: 'Ahmed',
+  candidates: [{ pageId: 'tgt', title: 'Ahmed Mohamed' }],
+  ...over,
+})
+
+const blocks = (runs: Runs): Map<string, Runs> => new Map([['b1', runs]])
+const hrefFor = (id: string) => `/p/${id}`
+const canEdit = () => true
+
+describe('planMentionLinks', () => {
+  it('links the mention and keeps the typed text as the alias', () => {
+    const plan = planMentionLinks({
+      requests: [{ finding: finding(), targetPageId: 'tgt' }],
+      blocks: blocks([{ t: text }]),
+      canEdit,
+      hrefFor,
+      titleFor: () => 'Ahmed Mohamed',
+    })
+    expect(plan.edits).toEqual([
+      { blockId: 'b1', from: index, to: index + 5, href: '/p/tgt', alias: 'Ahmed' },
+    ])
+    expect(plan.counts).toEqual({ linked: 1, skipped: 0 })
+  })
+
+  it('keeps no alias when the typed text is the title', () => {
+    const plan = planMentionLinks({
+      requests: [{ finding: finding({ match: 'Ahmed' }), targetPageId: 'tgt' }],
+      blocks: blocks([{ t: text }]),
+      canEdit,
+      hrefFor,
+      titleFor: () => 'Ahmed',
+    })
+    expect(plan.edits[0].alias).toBeNull()
+  })
+
+  it('skips a page the actor cannot edit', () => {
+    const plan = planMentionLinks({
+      requests: [{ finding: finding(), targetPageId: 'tgt' }],
+      blocks: blocks([{ t: text }]),
+      canEdit: () => false,
+      hrefFor,
+    })
+    expect(plan.edits).toEqual([])
+    expect(plan.skipped.map((s) => s.reason)).toEqual(['no-rights'])
+  })
+
+  it('skips a mention that moved since the scan', () => {
+    const moved = 'Now we met Ahmed about the roadmap.'
+    const plan = planMentionLinks({
+      requests: [{ finding: finding(), targetPageId: 'tgt' }],
+      blocks: blocks([{ t: moved }]),
+      canEdit,
+      hrefFor,
+    })
+    expect(plan.skipped.map((s) => s.reason)).toEqual(['moved'])
+  })
+
+  it('skips a mention that already sits inside a link', () => {
+    const runs: Runs = [
+      { t: 'We met ' },
+      { t: 'Ahmed', m: { href: '/p/other' } },
+      { t: ' about the roadmap.' },
+    ]
+    const plan = planMentionLinks({
+      requests: [{ finding: finding(), targetPageId: 'tgt' }],
+      blocks: blocks(runs),
+      canEdit,
+      hrefFor,
+    })
+    expect(plan.skipped.map((s) => s.reason)).toEqual(['already-linked'])
+  })
+
+  it('refuses a target the scan never offered for the match', () => {
+    const plan = planMentionLinks({
+      requests: [{ finding: finding(), targetPageId: 'someone-else' }],
+      blocks: blocks([{ t: text }]),
+      canEdit,
+      hrefFor,
+    })
+    expect(plan.skipped.map((s) => s.reason)).toEqual(['not-a-candidate'])
+  })
+
+  it('never nests two mentions in one block', () => {
+    const doubled = 'Ahmed and Ahmed'
+    const first = finding({ index: 0 })
+    const second = finding({ index: 10 })
+    const requests: MentionLinkRequest[] = [
+      { finding: first, targetPageId: 'tgt' },
+      { finding: second, targetPageId: 'tgt' },
+    ]
+    const plan = planMentionLinks({
+      requests,
+      blocks: blocks([{ t: doubled }]),
+      canEdit,
+      hrefFor,
+    })
+    expect(plan.counts.linked).toBe(2)
+    const overlap = planMentionLinks({
+      requests: [
+        { finding: finding({ index: 0, match: 'Ahmed and' }), targetPageId: 'tgt' },
+        { finding: finding({ index: 6, match: 'and Ahmed' }), targetPageId: 'tgt' },
+      ],
+      blocks: blocks([{ t: doubled }]),
+      canEdit,
+      hrefFor,
+    })
+    expect(overlap.skipped.map((s) => s.reason)).toEqual(['overlap'])
+  })
+})
