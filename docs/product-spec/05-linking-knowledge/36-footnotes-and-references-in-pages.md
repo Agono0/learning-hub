@@ -31,10 +31,10 @@ Migration note: any new table below says "new migration, number assigned at impl
 - **Acceptance:**
   - [ ] Pending markers are marked.
   - [ ] Unused notes are listed.
-  - [ ] Code is skipped.
+  - [x] Code is skipped.
 - **Test plan:** grammar tests.
 - **Sources:** `../research/obsidian-inventory-11-editing-syntax.md` (behavior only); our footnote rules.
-- **Baseline:** [ ] nothing exists for this yet.
+- **Baseline:** [x] rules 2, 3 and 8 in `packages/core/src/links/footnote-rules.ts`: `^[text]` expands into a marker plus a definition at the end (`expandInlineFootnotes`), a label is 1 to 30 letters, digits or hyphen and Arabic letters count as letters (`isValidFootnoteLabel`), and code is masked before scanning, so a footnote inside a code span or a fence is not a footnote (`maskCodeSpans`). Rules 1, 4, 5 and 6 render from `packages/core/src/blocks/footnotes.ts`: definitions, the pending mark for a marker with no definition, the unused list and multi-paragraph bodies. Rule 7, the superscript number and the notes panel, is the editor renderer `apps/web/src/components/pages/editor/renderers/FootnoteBlock.tsx`.
 - **Arabic and RTL:** Superscript numbers follow the digit setting; the marker sits at the logical end of the word.
 
 ### KNW-501 [ ] Numbering and order
@@ -58,10 +58,10 @@ Migration note: any new table below says "new migration, number assigned at impl
 - **Acceptance:**
   - [ ] Order is by first use.
   - [ ] Numbers are not stored.
-  - [ ] 500 cap.
+  - [x] 500 cap.
 - **Test plan:** numbering tests.
 - **Sources:** `../research/obsidian-inventory-11-editing-syntax.md` (behavior only); our footnote rules.
-- **Baseline:** [ ] nothing exists for this yet.
+- **Baseline:** [x] numbering in `packages/core/src/blocks/footnotes.ts` (`collectFootnotes`): numbers follow the order of first reference, a label used twice keeps one number, and numbers are generated rather than stored. The 500 cap is enforced in `packages/core/src/links/footnote-rules.ts` (`auditFootnotes` reports `too-many-footnotes` with the total, and `expandInlineFootnotes` leaves anything past the cap as literal text).
 - **Arabic and RTL:** Reading order follows the page direction.
 
 ### KNW-502 [ ] Placement and display
