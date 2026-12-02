@@ -83,40 +83,42 @@ export function PairedDevicesPanel({ locale: localeProp }: { locale?: string }) 
       ) : devices.length === 0 ? (
         <EmptyState title={t('devices.empty.title')}>{t('devices.empty.body')}</EmptyState>
       ) : (
-        <section className="rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur">
-          <h2 className="text-sm font-medium text-white">{t('devices.list.title')}</h2>
+        <section className="rounded-2xl border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/60 dark:bg-(--hub-panel)/40 p-5 backdrop-blur">
+          <h2 className="text-sm font-medium text-neutral-900 dark:text-neutral-100">
+            {t('devices.list.title')}
+          </h2>
           <ul className="mt-3 flex flex-col gap-3">
             {devices.map((device) => (
               <li
                 key={device.deviceId}
-                className="flex flex-col gap-3 rounded-xl border border-white/10 p-4 sm:flex-row sm:items-start sm:justify-between"
+                className="flex flex-col gap-3 rounded-xl border border-neutral-200 dark:border-(--hub-border) p-4 sm:flex-row sm:items-start sm:justify-between"
               >
                 <div className="flex min-w-0 flex-col gap-1 text-sm">
-                  <span className="flex items-center gap-2 font-medium text-white">
+                  <span className="flex items-center gap-2 font-medium text-neutral-900 dark:text-neutral-100">
                     <span className="truncate" dir="auto">
                       {device.name}
                     </span>
                     <Badge>{t(`devices.platform.${device.platform}`)}</Badge>
                   </span>
-                  <span className="text-white/60">
+                  <span className="text-tertiary">
                     {t('devices.row.version')}: <bdi>{device.appVersion}</bdi>
                   </span>
-                  <span className="text-white/60">
+                  <span className="text-tertiary">
                     {t('devices.row.pairedAt')}: {formatWhen(device.pairedAt, locale)}
                   </span>
-                  <span className="text-white/60">
+                  <span className="text-tertiary">
                     {t('devices.row.lastSeen')}:{' '}
                     {device.lastSeenAt
                       ? formatWhen(device.lastSeenAt, locale)
                       : t('devices.row.neverSeen')}
                   </span>
-                  <span className="text-white/60">
+                  <span className="text-tertiary">
                     {t('devices.row.fingerprint')}:{' '}
-                    <bdi className="font-mono text-white/80">{device.fingerprint}</bdi>
+                    <bdi className="font-mono text-secondary">{device.fingerprint}</bdi>
                   </span>
                 </div>
                 {confirming === device.deviceId ? (
-                  <div className="flex max-w-xs flex-col gap-2 text-sm text-white/70">
+                  <div className="flex max-w-xs flex-col gap-2 text-sm text-secondary">
                     <span>{t('devices.revoke.confirm')}</span>
                     <span className="flex gap-2">
                       <Button onClick={() => void revoke(device.deviceId)}>

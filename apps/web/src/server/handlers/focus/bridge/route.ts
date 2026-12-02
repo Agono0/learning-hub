@@ -8,13 +8,15 @@ import {
   rotateFocusBridgeToken,
 } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const bridgeActionSchema = z.object({
   action: z.enum(['rotate', 'heartbeat']),
   extensionId: z.string().optional(),
 })
 
-export const GET = withRoute(async () => {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const bridge = getOrCreateFocusBridge()
   return Response.json({
     ok: true,
@@ -26,6 +28,7 @@ export const GET = withRoute(async () => {
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, bridgeActionSchema)
   if (body.action === 'rotate') {
     const bridge = rotateFocusBridgeToken()
