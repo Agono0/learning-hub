@@ -113,7 +113,7 @@ A learner may keep a deck private. These entries say how a private deck is store
   - [ ] The memory limit is stated.
 - **Test plan:** a cache test, a size test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists: no media on a card. The only attachment store in the tree is the workspace file store served by `apps/web/src/server/handlers/vault/files/[id]/route.ts:15`, which returns the stored bytes as they are.
+- **Baseline:** `[ ]` nothing exists: no media on a card. The only attachment store in the tree is the workspace file store served by `apps/web/src/server/handlers/vault/files/[id]/route.ts:15`, which returns the stored bytes as they are. Size caps do exist elsewhere and are the precedent for the 10 MB figure: `DIAGNOSTICS_BUNDLE_MAX_BYTES` at `packages/core/src/platform-recovery/index.ts:100` (25 MB) and `BUNDLE_MAX_BYTES` at `packages/core/src/curriculum/lhcf/bundle.ts:34` (20 MB). No card-media cap exists, so 10 MB is a new number.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1128 Importing a deck
@@ -141,7 +141,7 @@ A learner may keep a deck private. These entries say how a private deck is store
   - [ ] The source limit is stated.
 - **Test plan:** an import test, a size test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` an import pipeline exists for other content: `packages/core/src/import.ts`, with its dry run at `packages/core/src/import/dryrun` (imported at `packages/core/src/import.ts:14`). That covers importing into notes and pages, not decks; the entry adds a deck import and the clearing of the plain temporary file.
+- **Baseline:** `[~]` an import pipeline exists for other content: `packages/core/src/import.ts`, with its dry run at `packages/core/src/import/dryrun` (imported at `packages/core/src/import.ts:14`). That covers importing into notes and pages, not decks; the entry adds a deck import and the clearing of the plain temporary file. The import caps that exist are per format, not per deck: `DEFAULT_PACKET_MAX_BYTES` at `packages/core/src/curriculum/authoring/packet.ts:44` (3 MB) and `APKG_META_MAX_BYTES` at `packages/core/src/anki.ts:704` (4 KB), so the 50 MB refusal is a new number.
 - **Arabic and RTL:** The import supports Arabic text and tags.
 
 ### ENC-1129 A public deck made from a private one
