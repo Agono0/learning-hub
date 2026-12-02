@@ -273,6 +273,7 @@ import { pageGrantsAndMembersMigration } from './515-page-grants-and-members'
 import { plannerDayStoreMigration } from './525-planner-day-store'
 import { savedSearchScopeMigration } from './507-saved-search-scope'
 import { pagesNoCopyMigration } from './508-pages-no-copy'
+import { deckExportableMigration } from './518-deck-exportable'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -543,6 +544,8 @@ export const MIGRATIONS: readonly Migration[] = [
   pagesNoCopyMigration,
   searchIndexScopeMigration,
   pageGrantsAndMembersMigration,
+  // Deck export permission (spec 10.104 PRK-002), number 518 allocated in writing.
+  deckExportableMigration,
   // AMB-501/504/506 planner day store, claimed as 525 in #1456.
   plannerDayStoreMigration,
 ]

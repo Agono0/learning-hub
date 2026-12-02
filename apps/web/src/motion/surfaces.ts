@@ -97,6 +97,11 @@ export const MOTION_SURFACES = {
     purpose: 'static',
     note: 'A record of what the card said. Reading history should not be animated.',
   },
+  'decks.export': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'A permission with consequences outside the app; it states itself plainly and does not celebrate.',
+  },
   'cards.history': {
     archetype: 'static',
     purpose: 'static',

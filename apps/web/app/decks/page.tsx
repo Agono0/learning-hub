@@ -11,6 +11,7 @@ import React from 'react'
  * CLIENT component — core imports via SUBPATHS only (never the barrel: it
  * drags ai.ts/better-sqlite3 into the client bundle).
  */
+import { DeckExportToggle } from '@/components/decks/DeckExportToggle'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createTranslator } from '@learning-hub/core'
 import type { DeckOptions } from '@learning-hub/core/deck-options/index'
@@ -647,6 +648,11 @@ export default function DecksPage() {
 
         {selectedDeckObj && (
           <div className="flex flex-wrap items-center gap-3 rounded-lg border border-neutral-200 p-2.5 text-xs dark:border-(--hub-border)">
+            <DeckExportToggle
+              deckId={selectedDeckObj.id}
+              exportable={(selectedDeckObj as { exportable?: boolean }).exportable !== false}
+              onChanged={() => void decks.refetch()}
+            />
             <span className="font-medium text-secondary">{t('l7.decks.fsrsPreset')}</span>
             <SelectField
               label={t('l7.decks.retention')}
