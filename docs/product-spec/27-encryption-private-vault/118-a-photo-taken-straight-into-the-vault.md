@@ -29,7 +29,7 @@ A photo taken for the vault should not pass through the camera roll. These entri
   - [ ] The preview limit is stated.
 - **Test plan:** a folder test, a failure test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` has DEFAULT_PBKDF2_ITERATIONS at 210,000 and AES-256-GCM, and nothing else here exists.
+- **Baseline:** `[~]` the vault has an attachment route but no camera: `apps/web/src/server/handlers/vault/files/[id]/route.ts:15` serves a stored file with `nosniff` and a sandboxing CSP, and the bytes come from the workspace file store as they are, unencrypted. The only capture code in the tree is audio (`apps/web/src/lib/stt-client.ts:89`). The entry adds an in-memory camera path that never writes to the photo library. `packages/core/src/vault/capture.ts` is absent.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1141 Metadata removed on capture
@@ -57,7 +57,7 @@ A photo taken for the vault should not pass through the camera roll. These entri
   - [ ] The picture limit is stated.
 - **Test plan:** a field test, a keep test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no image metadata handling anywhere in `apps/web/src` or `packages/core/src` (a grep for exif, createImageBitmap and Tesseract returns nothing outside the audio client).
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1142 Documents scanned into the vault
@@ -85,7 +85,7 @@ A photo taken for the vault should not pass through the camera roll. These entri
   - [ ] The failure limit is stated.
 - **Test plan:** a page test, a detect test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no multi-page scan item.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1143 Text found in a photo
@@ -113,7 +113,7 @@ A photo taken for the vault should not pass through the camera roll. These entri
   - [ ] The wrong limit is stated.
 - **Test plan:** a network test, a delete test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no text recognition in the tree.
 - **Arabic and RTL:** Recognition supports Arabic script.
 
 ### ENC-1144 Faces and people
@@ -141,7 +141,7 @@ A photo taken for the vault should not pass through the camera roll. These entri
   - [ ] The seen limit is stated.
 - **Test plan:** a model test, a tag test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no face grouping.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1145 Deleting the original
@@ -169,7 +169,7 @@ A photo taken for the vault should not pass through the camera roll. These entri
   - [ ] The cloud limit is stated.
 - **Test plan:** a move test, an ask test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no move-in flow and no original-deletion prompt.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1146 Sharing a photo
@@ -197,7 +197,7 @@ A photo taken for the vault should not pass through the camera roll. These entri
   - [ ] The saved limit is stated.
 - **Test plan:** a library test, a share test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no photo sharing.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1147 What this cannot promise
@@ -227,5 +227,5 @@ A photo taken for the vault should not pass through the camera roll. These entri
   - [ ] Arabic is reviewed.
 - **Test plan:** a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no limits text for this area.
 - **Arabic and RTL:** The limits text is Arabic.
