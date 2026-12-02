@@ -7,6 +7,7 @@
     "api/f/[publicId]/upload",
     "api/auth/pair",
     "api/auth/setup",
+    "api/verify/certificate",
     "api/s/[publicId]",
     "api/s/[publicId]/sitemap.xml"
   ],
@@ -162,6 +163,7 @@
     "api/curriculum/certificate-lifecycle",
     "api/curriculum/completion-audits",
     "api/curriculum/course-lifecycle",
+    "api/curriculum/learner-export",
     "api/curriculum/exam-attempts",
     "api/curriculum/learner-record",
     "api/curriculum/courses",
