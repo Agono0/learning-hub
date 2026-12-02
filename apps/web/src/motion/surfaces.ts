@@ -147,6 +147,11 @@ export const MOTION_SURFACES = {
     purpose: 'static',
     note: 'A form must not move while it is being filled.',
   },
+  'settings.shortcuts': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'A key table is read row by row; a reveal would move the combo the user is comparing.',
+  },
   'databases.table': {
     archetype: 'static',
     purpose: 'static',
