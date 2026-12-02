@@ -10,7 +10,7 @@
  * A page link in block text is a run carrying `href`, so the typed text stays
  * exactly as written and becomes the alias by construction (rule 1).
  */
-import { rangeHasMark, toPlainText } from '../blocks/text'
+import { applyMark, rangeHasMark, toPlainText } from '../blocks/text'
 import type { Runs } from '../blocks/text'
 import { foldName } from './unlinked-scan'
 import type { MentionFinding, MentionIgnore } from './unlinked-scan'
@@ -167,4 +167,33 @@ function skipReason(
     if (from < b && a < to) return 'overlap'
   }
   return null
+}
+
+/**
+ * Apply a plan's edits to the blocks they name. Every edit in the batch is one
+ * change set, so a link-all run reaches storage as a single transaction and one
+ * undo step (rule 2). Edits are applied right to left inside a block so the
+ * offsets a plan recorded stay true for every later edit in that block.
+ */
+export function applyMentionLinkEdits(
+  blocks: ReadonlyMap<string, Runs>,
+  edits: readonly MentionLinkEdit[],
+): Map<string, Runs> {
+  const byBlock = new Map<string, MentionLinkEdit[]>()
+  for (const edit of edits) {
+    const list = byBlock.get(edit.blockId)
+    if (list) list.push(edit)
+    else byBlock.set(edit.blockId, [edit])
+  }
+  const out = new Map<string, Runs>()
+  for (const [blockId, list] of byBlock) {
+    const runs = blocks.get(blockId)
+    if (!runs) continue
+    let next: Runs = runs
+    for (const edit of [...list].sort((a, b) => b.from - a.from)) {
+      next = applyMark(next, edit.from, edit.to, 'href', edit.href)
+    }
+    out.set(blockId, next)
+  }
+  return out
 }

@@ -2,9 +2,15 @@
  * Link it action for unlinked mentions (spec 05.17, KNW-311).
  */
 import { describe, expect, it } from 'vitest'
-import { ignoreReason, ignoreRuleFor, planMentionLinks } from '../src/links/link-mentions'
+import {
+  applyMentionLinkEdits,
+  ignoreReason,
+  ignoreRuleFor,
+  planMentionLinks,
+} from '../src/links/link-mentions'
 import type { MentionLinkRequest } from '../src/links/link-mentions'
 import type { MentionFinding } from '../src/links/unlinked-scan'
+import { toPlainText } from '../src/blocks/text'
 import type { Runs } from '../src/blocks/text'
 
 const text = 'We met Ahmed about the roadmap.'
@@ -155,5 +161,47 @@ describe('planMentionLinks', () => {
       hrefFor,
     })
     expect(overlap.skipped.map((s) => s.reason)).toEqual(['overlap'])
+  })
+})
+
+describe('applyMentionLinkEdits', () => {
+  it('turns the matched text into a link and leaves the words alone', () => {
+    const runs: Runs = [{ t: text }]
+    const plan = planMentionLinks({
+      requests: [{ finding: finding(), targetPageId: 'tgt' }],
+      blocks: new Map([['b1', runs]]),
+      canEdit,
+      hrefFor,
+    })
+    const next = applyMentionLinkEdits(new Map([['b1', runs]]), plan.edits)
+    const applied = next.get('b1')
+    expect(applied).toBeDefined()
+    expect(toPlainText(applied!)).toBe(text)
+    expect(applied!.filter((r) => r.m?.href === '/p/tgt').map((r) => r.t)).toEqual(['Ahmed'])
+  })
+
+  it('applies a whole link-all batch to one block in one change set', () => {
+    const doubled = 'Ahmed and Ahmed'
+    const runs: Runs = [{ t: doubled }]
+    const plan = planMentionLinks({
+      requests: [
+        { finding: finding({ index: 0 }), targetPageId: 'tgt' },
+        { finding: finding({ index: 10 }), targetPageId: 'tgt' },
+      ],
+      blocks: new Map([['b1', runs]]),
+      canEdit,
+      hrefFor,
+    })
+    const next = applyMentionLinkEdits(new Map([['b1', runs]]), plan.edits)
+    expect(next.size).toBe(1)
+    const applied = next.get('b1')!
+    expect(toPlainText(applied)).toBe(doubled)
+    expect(applied.filter((r) => r.m?.href === '/p/tgt')).toHaveLength(2)
+  })
+
+  it('leaves a block it has no edit for untouched', () => {
+    const runs: Runs = [{ t: text }]
+    const next = applyMentionLinkEdits(new Map([['b1', runs]]), [])
+    expect(next.size).toBe(0)
   })
 })
