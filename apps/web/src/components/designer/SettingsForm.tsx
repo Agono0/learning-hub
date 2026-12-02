@@ -101,7 +101,7 @@ export function SettingsForm({
             ) : (
               group.section && (
                 <h3 className="px-2 py-1 text-xs font-medium tracking-wide text-tertiary uppercase">
-                  {group.section}
+                  {t(group.section)}
                 </h3>
               )
             )}
