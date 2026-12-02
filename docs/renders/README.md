@@ -18,13 +18,14 @@ import postcss from 'postcss'
 import tailwind from '@tailwindcss/postcss'
 
 const web = path.resolve(import.meta.dirname, '..')
-const from = path.join(web, 'app/globals.css')          // must be INSIDE apps/web
-const source = fs.readFileSync(from, 'utf8')
-  .replace(/@import\s+['"]katex[^'"]*['"];?/g, '')       // no postcss-import in this chain
+const from = path.join(web, 'app/globals.css') // must be INSIDE apps/web
+const source = fs.readFileSync(from, 'utf8').replace(/@import\s+['"]katex[^'"]*['"];?/g, '') // no postcss-import in this chain
 const sources = [
-  path.join(web, '.render-preview/entry.tsx'),           // your render entry
-  path.join(web, 'src/ui'),                              // and the components it uses
-].map((p) => `@source ${JSON.stringify(p)};`).join('\n')
+  path.join(web, '.render-preview/entry.tsx'), // your render entry
+  path.join(web, 'src/ui'), // and the components it uses
+]
+  .map((p) => `@source ${JSON.stringify(p)};`)
+  .join('\n')
 
 const result = await postcss([tailwind()]).process(`${source}\n${sources}\n`, { from })
 fs.writeFileSync(path.join(import.meta.dirname, 'panel.css'), result.css)
@@ -78,7 +79,10 @@ const { chromium } = require('playwright')
 
 ;(async () => {
   const browser = await chromium.launch()
-  for (const [width, height, name] of [[1280, 900, 'panel-1280'], [390, 844, 'panel-390']]) {
+  for (const [width, height, name] of [
+    [1280, 900, 'panel-1280'],
+    [390, 844, 'panel-390'],
+  ]) {
     const page = await browser.newPage({
       viewport: { width, height },
       deviceScaleFactor: 2,
