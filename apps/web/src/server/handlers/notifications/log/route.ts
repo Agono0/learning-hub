@@ -15,6 +15,7 @@
 import { queryLimit } from '@/lib/query-params'
 import { notificationLogEntrySchema } from '@learning-hub/core/notification-center'
 import { countView, dayBoundaryLine } from '@learning-hub/core/observability/counts'
+import { DELIVERY_REASONS, REASON_WORDS } from '@learning-hub/core/observability/reasons'
 import { recordEvent } from '@learning-hub/core/observability/events'
 import { reasonWords, recordDelivery } from '@learning-hub/core/observability/reasons'
 import { listNotificationLog, logNotification } from '@learning-hub/db'
@@ -32,6 +33,10 @@ export const GET = withRoute(async (req: Request) => {
   return Response.json({
     ok: true,
     entries,
+    reasons: {
+      en: Object.fromEntries(DELIVERY_REASONS.map((r) => [r, REASON_WORDS[r].en])),
+      ar: Object.fromEntries(DELIVERY_REASONS.map((r) => [r, REASON_WORDS[r].ar])),
+    },
     counts: {
       delivered: countView(
         { key: 'delivered', count: delivered, computedAt: asOf },

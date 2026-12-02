@@ -98,5 +98,11 @@ describe('the ledger route records a delivery with its reason', () => {
     expect(data.counts.suppressed.display).toBe('1 of 2')
     expect(data.counts.delivered.asOf).toBeTruthy()
     expect(data.counts.boundary).toContain('UTC')
+    const reasons = (
+      data as unknown as { reasons: { en: Record<string, string>; ar: Record<string, string> } }
+    ).reasons
+    expect(Object.keys(reasons.en).sort()).toEqual(Object.keys(reasons.ar).sort())
+    expect(reasons.en['suppress_cap']).toBeTruthy()
+    expect(reasons.ar['suppress_cap']).toMatch(/[\u0600-\u06FF]/)
   })
 })
