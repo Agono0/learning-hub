@@ -84,11 +84,41 @@ const ROUTES = routeFiles()
  * fails and is not listed is a new hole and fails the suite; a listed route that now refuses must
  * be removed from the list, so the file cannot drift into a place where old holes hide.
  */
-const KNOWN = new Set<string>([...baseline.open, ...baseline.parameter_first])
+const OWNER_SCOPED: Record<string, string> = baseline.owner_scoped
+const KNOWN = new Set<string>([
+  ...baseline.open,
+  ...baseline.parameter_first,
+  ...Object.keys(OWNER_SCOPED),
+])
 
 describe('every API route requires a principal or is declared public', () => {
   it('found the tree', () => {
     expect(ROUTES.length).toBeGreaterThan(600)
+  })
+
+  it('gives every owner-scoped route a reason and the seam it resolves through', () => {
+    for (const [path, reason] of Object.entries(OWNER_SCOPED)) {
+      expect(reason.length, `${path} carries a reason`).toBeGreaterThan(40)
+      const source = readFileSync(join(APP, `${path}/route.ts`), 'utf8')
+      const handler = handlerOf(join(APP, `${path}/route.ts`))
+      const module = readFileSync(
+        join(
+          here,
+          '..',
+          'src',
+          'server',
+          'handlers',
+          `${handler.replace('@/server/handlers/', '')}.ts`,
+        ),
+        'utf8',
+      )
+      // The disposition is only true while the route goes through the seam the reason names.
+      expect(module.includes("from '../access'"), `${path} imports the nearby access seam`).toBe(
+        true,
+      )
+      expect(module.includes('requirePrincipal(req)'), `${path} calls the seam`).toBe(true)
+      expect(source.includes('@/server/handlers/'), `${path} is a shim`).toBe(true)
+    }
   })
 
   it('lists no route that has since started refusing', () => {
