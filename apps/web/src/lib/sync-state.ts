@@ -70,24 +70,41 @@ function persist(): void {
  * snapshot carries a notice. Replacing it with an empty queue would say "nothing is queued" about
  * work that exists.
  */
-function load(): void {
-  if (typeof window === 'undefined') return
-  const raw = window.localStorage.getItem(STORAGE_KEY)
+export function adoptStored(raw: string | null, at = Date.now()): void {
   const read = readStoredQueue(raw)
   if (read.ok) {
     store.queue = read.queue
+    emit()
     return
   }
   try {
-    if (window.localStorage.getItem(QUARANTINE_KEY) === null)
+    if (typeof window !== 'undefined' && window.localStorage.getItem(QUARANTINE_KEY) === null)
       window.localStorage.setItem(QUARANTINE_KEY, read.raw)
   } catch {
     // A blocked store cannot hold the copy; the notice below still tells the person what happened.
   }
-  store.unreadable = { at: Date.now(), reason: read.reason }
+  store.unreadable = { at, reason: read.reason }
+  emit()
+}
+
+function load(): void {
+  if (typeof window === 'undefined') return
+  adoptStored(window.localStorage.getItem(STORAGE_KEY))
 }
 
 load()
+
+/**
+ * Another tab's write is adopted rather than left for this tab's next save to overwrite (PGS-1222,
+ * shared by tabs). An unreadable payload arriving this way is quarantined exactly as it is at load,
+ * so a corruption seen by one tab cannot be turned into an empty queue by another tab's save.
+ */
+if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+  window.addEventListener('storage', (event: StorageEvent) => {
+    if (event.key !== null && event.key !== STORAGE_KEY) return
+    adoptStored(event.newValue ?? null)
+  })
+}
 
 function emit(): void {
   for (const listener of listeners) listener()
