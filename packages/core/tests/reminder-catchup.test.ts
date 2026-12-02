@@ -3,8 +3,8 @@
  * format and what a dismiss acknowledges. Pure: `now` is passed in.
  */
 import { describe, expect, it } from 'vitest'
+import { MISSED_WINDOW_HOURS } from '../src/reminders/schedule'
 import {
-  MISSED_WINDOW_HOURS,
   buildCatchup,
   dismissIds,
   isReminderClass,

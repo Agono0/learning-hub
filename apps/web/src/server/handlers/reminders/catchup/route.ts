@@ -13,10 +13,10 @@ import { z } from 'zod'
 import { acknowledgeReminders, collectDueReminders } from '@learning-hub/db'
 import {
   buildCatchup,
-  MISSED_WINDOW_HOURS,
   planIds,
   type CatchupPlan,
 } from '@learning-hub/core/reminders/catchup'
+import { MISSED_WINDOW_HOURS } from '@learning-hub/core/reminders/schedule'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 

@@ -13,7 +13,8 @@
  * done or won't-do never catches up.
  */
 import { getRawDb } from '../index'
-import { MISSED_WINDOW_HOURS, reminderKey, type DueReminder } from '@learning-hub/core/reminders/catchup'
+import { reminderKey, type DueReminder } from '@learning-hub/core/reminders/catchup'
+import { MISSED_WINDOW_HOURS } from '@learning-hub/core/reminders/schedule'
 
 interface TaskReminderRow {
   reminder_id: number
