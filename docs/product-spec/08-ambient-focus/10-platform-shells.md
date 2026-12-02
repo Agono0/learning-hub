@@ -1,6 +1,6 @@
 # 08.10 Ambient focus: platform shells
 
-Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/web/app/focus/page.tsx`, `apps/web/src/lib/audio-engine.ts`, `apps/web/src/lib/audio-graph.ts` and `apps/web/src/components/focus/SoundscapeBar.tsx`. The web app is the only shell in the repo today; native and desktop shells below are our design and are marked unverified where they depend on platform behavior we have not tested. Nothing here assumes a paid developer program, store listing or paid service.
+Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/web/app/focus/page.tsx`, `apps/web/src/lib/audio-engine.ts`, `apps/web/src/lib/audio-graph.ts` and `apps/web/src/components/ambient/SceneAudioControl.tsx`. The web app is the only shell in the repo today; native and desktop shells below are our design and are marked unverified where they depend on platform behavior we have not tested. Nothing here assumes a paid developer program, store listing or paid service.
 
 ### AMB-1000 Desktop tray and mini window
 
@@ -17,7 +17,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
 - **Data:** local session state, window bounds per monitor in local settings.
 - **API and events:** internal state channel; no network events.
 - **UI:** tray menu with timer and actions, mini window with timer, task and soundscape bar.
-- **Repo placement:** shell package (new), reuse of `apps/web/src/components/focus/SoundscapeBar.tsx` and the session store.
+- **Repo placement:** shell package (new), reuse of `apps/web/src/components/ambient/SceneAudioControl.tsx` and the session store.
 - **Dependencies:** AMB-001, AMB-030, AMB-100.
 - **Acceptance:**
   - [ ] One timer owns the state across all windows.

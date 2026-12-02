@@ -40,6 +40,25 @@ describe('Cognitive Load & Element Interactivity Engine', () => {
     expect(full.maxTransitiveDepth).toBeLessThanOrEqual(n)
   })
 
+  it('reports no germane load when intrinsic and extraneous already saturate the limit', () => {
+    const base = CALIBRATED_INTERACTIVITY_SUITES.raft_consensus_protocol
+    const tight = analyzeElementInteractivity({ ...base, workingMemoryThreshold: 2 }, 3.0)
+    const load = tight.estimatedNoviceLoad
+
+    expect(load.intrinsicLoad + load.extraneousLoad).toBeGreaterThan(2)
+    expect(load.germaneLoad).toBe(0)
+    expect(load.totalLoad).toBeCloseTo(load.intrinsicLoad + load.extraneousLoad, 1)
+    expect(load.isOverloaded).toBe(true)
+  })
+
+  it('keeps germane load positive while the suite still has spare capacity', () => {
+    const base = CALIBRATED_INTERACTIVITY_SUITES.raft_consensus_protocol
+    const roomy = analyzeElementInteractivity({ ...base, workingMemoryThreshold: 40 }, 1.0)
+
+    expect(roomy.estimatedNoviceLoad.germaneLoad).toBeGreaterThan(0)
+    expect(roomy.estimatedNoviceLoad.isOverloaded).toBe(false)
+  })
+
   it('analyzes topological interactivity and proves novice cognitive overload vs expert schema chunking', () => {
     const suite = CALIBRATED_INTERACTIVITY_SUITES.raft_consensus_protocol
     const analysis = analyzeElementInteractivity(suite, 1.0)
@@ -212,5 +231,44 @@ describe('Cognitive Load & Element Interactivity Engine', () => {
     for (const card of masteredCards) {
       expect(card.recommendedStabilityMultiplier).toBeGreaterThanOrEqual(1.15)
     }
+  })
+})
+
+describe('Novice intrinsic load formula', () => {
+  const base = CALIBRATED_INTERACTIVITY_SUITES.raft_consensus_protocol
+  const withElements = (complexities: readonly number[], coupling?: number) => ({
+    ...base,
+    id: 'pin-novice-intrinsic',
+    elements: complexities.map((intrinsicComplexity, i) => ({
+      ...(base.elements[i] ?? base.elements[0]),
+      id: `pin-e${i}`,
+      intrinsicComplexity,
+    })),
+    edges:
+      coupling === undefined
+        ? []
+        : [
+            {
+              ...base.edges[0],
+              sourceElementId: 'pin-e0',
+              targetElementId: 'pin-e1',
+              couplingStrength: coupling,
+            },
+          ],
+    cascadeScenarios: [],
+  })
+
+  it('weights element complexity 0.35 and coupling 0.65, as shipped', () => {
+    // sum(c) = 5, sum(w) = 0.5  ->  0.35*5 + 0.65*0.5 = 2.075 -> 2.1
+    const analysis = analyzeElementInteractivity(withElements([2, 3], 0.5))
+    expect(analysis.estimatedNoviceLoad.intrinsicLoad).toBe(2.1)
+    // Expert chunking keeps a flat 0.28 of the novice estimate: 2.1 * 0.28 = 0.588 -> 0.6
+    expect(analysis.estimatedExpertChunkedLoad.intrinsicLoad).toBe(0.6)
+  })
+
+  it('drops the coupling term when nothing couples', () => {
+    // sum(c) = 5, no edges  ->  0.35*5 = 1.75 -> 1.8
+    const analysis = analyzeElementInteractivity(withElements([2, 3]))
+    expect(analysis.estimatedNoviceLoad.intrinsicLoad).toBe(1.8)
   })
 })
