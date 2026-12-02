@@ -22,7 +22,7 @@ import { REPORT_REASONS, REPORT_REASON_LABEL_KEY } from '@learning-hub/core/onli
 import { ageParts, pendingFor, queueInstall, cancelQueued } from '@learning-hub/core/marketplace'
 import { apiGet, apiSend } from '@/lib/transport'
 import { getDeviceIdentity } from '@/lib/device'
-import type { DetailResponse } from '@/lib/marketplace-client'
+import { readCatalogCache, type DetailResponse } from '@/lib/marketplace-client'
 import {
   cacheDetail,
   dropCachedDetail,
@@ -35,6 +35,12 @@ import { QUEUE_CHANGED_EVENT, QUEUE_FLUSHED_EVENT } from './InstallQueuePanel'
 import { formatNumber } from '@learning-hub/core'
 
 type T = (key: string, params?: Record<string, string | number>) => string
+
+/** The item's name from the last catalog page the reader saw, so an unsaved page can still be named. */
+function nameFromSavedCatalog(id: string): string | null {
+  const saved = readCatalogCache()
+  return saved?.res.items.find((item) => item.id === id)?.name ?? null
+}
 
 function formatBytes(n: number): string {
   return n < 1024 ? `${n} B` : `${(n / 1024).toFixed(1)} KB`
@@ -271,12 +277,30 @@ export function MarketplaceDetail({
   )
 
   if (error && !data) {
+    // MKT-905 rules 4 and 7: offline, with nothing saved, says the details need a connection and offers a
+    // retry that works once online. It never says the item was not found: offline is not the same as missing.
+    const listName = offline ? nameFromSavedCatalog(id) : null
     return (
       <div className="space-y-3">
         {back}
-        <Callout tone="warning" title={t('marketplace.detail.unavailable')}>
-          {offline ? t('marketplace.stale.installOff') : t('marketplace.detail.missing')}
+        <Callout tone="warning" title={offline ? undefined : t('marketplace.detail.unavailable')}>
+          {offline
+            ? listName
+              ? copy.text('detailNeedsConnection', { name: listName })
+              : copy.text('detailNeedsConnectionBare')
+            : t('marketplace.detail.missing')}
         </Callout>
+        {offline && (
+          <Button
+            variant="secondary"
+            disabled={typeof navigator !== 'undefined' && !navigator.onLine}
+            onClick={() => void load()}
+          >
+            {typeof navigator !== 'undefined' && !navigator.onLine
+              ? copy.text('retryWaiting')
+              : copy.text('retry')}
+          </Button>
+        )}
       </div>
     )
   }

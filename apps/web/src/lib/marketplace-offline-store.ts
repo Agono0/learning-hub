@@ -224,3 +224,52 @@ export async function flushInstallQueue(deps: FlushDeps): Promise<{
   }
   return { queue, results: ran }
 }
+
+/* --------------------------- size and clearing (MKT-906) --------------------------- */
+
+export interface CacheSizes {
+  /** Saved item pages and the saved catalog page, in bytes. */
+  savedPages: number
+  /** Number of queued installs. They hold no files, so the byte count is not shown for them. */
+  queuedInstalls: number
+}
+
+/** What the marketplace keeps on this device. Installed themes and the reader's own pages are never counted. */
+export function cacheSizes(
+  deviceId: string,
+  catalogBytes: number,
+  store: Store | null = defaultStore(),
+): CacheSizes {
+  const detail = loadEntries(store).reduce((sum, e) => sum + (e.byteSize || 0), 0)
+  return {
+    savedPages: detail + catalogBytes,
+    queuedInstalls: loadQueue(deviceId, store).filter((q) => q.status === 'pending').length,
+  }
+}
+
+/** Clear saved pages (the item pages here; the caller clears the catalog page with its own helper). */
+export function clearSavedDetails(store: Store | null = defaultStore()): void {
+  try {
+    store?.removeItem(DETAIL_KEY)
+  } catch {
+    /* storage unavailable: nothing to clear */
+  }
+}
+
+/** Cancel every queued install. Returns how many were cancelled. */
+export function clearQueuedInstalls(
+  deviceId: string,
+  store: Store | null = defaultStore(),
+): number {
+  const n = loadQueue(deviceId, store).filter((q) => q.status === 'pending').length
+  saveQueue([], deviceId, store)
+  return n
+}
+
+/** "12 KB" or "1.4 MB" in the reader's digits. Under 1 MB it says KB so a small cache does not read "0 MB". */
+export function formatCacheBytes(bytes: number, lang: 'en' | 'ar'): string {
+  const nf = new Intl.NumberFormat(lang === 'ar' ? 'ar-EG' : 'en-US', { maximumFractionDigits: 1 })
+  const mb = 1024 * 1024
+  if (bytes >= mb) return `${nf.format(bytes / mb)} ${lang === 'ar' ? 'م.ب' : 'MB'}`
+  return `${nf.format(Math.max(bytes > 0 ? 1 : 0, Math.round(bytes / 1024)))} ${lang === 'ar' ? 'ك.ب' : 'KB'}`
+}
