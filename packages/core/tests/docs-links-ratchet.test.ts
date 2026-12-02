@@ -20,6 +20,10 @@ const DOCS = join(REPO, 'docs')
 const ARTIFACT_DIR = join(CORE, '.docs-links')
 const ARTIFACT = join(ARTIFACT_DIR, 'artifact.json')
 
+/**
+ * Every document a reader can reach from the repository: `docs/` in full, plus the top-level files,
+ * because a broken link in README.md is read by more people than anything under `docs/`.
+ */
 function readDocs(): DocsLinkDoc[] {
   const docs: DocsLinkDoc[] = []
   const walk = (current: string): void => {
@@ -32,6 +36,10 @@ function readDocs(): DocsLinkDoc[] {
     }
   }
   walk(DOCS)
+  for (const entry of readdirSync(REPO, { withFileTypes: true })) {
+    if (!entry.isFile() || !entry.name.endsWith('.md')) continue
+    docs.push({ path: entry.name, text: readFileSync(join(REPO, entry.name), 'utf8') })
+  }
   return docs
 }
 
