@@ -10,7 +10,7 @@
  * resizing live in the dashboard customizer, which already owns drag, keyboard edit and undo; this
  * surface is the settings and inspection half, and it writes through the same `/api/layouts`.
  */
-import React, { useCallback, useMemo, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { Plus } from 'lucide-react'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import type { LayoutDoc, Placement } from '@learning-hub/core/layout-engine'
@@ -62,11 +62,27 @@ const MIGRATIONS = {
 export function LayoutDesigner({ layoutId }: { layoutId: string | null }) {
   const locale = useStoredSetting<string>('language.locale')
   const { t, dir } = useMemo(() => createTranslator(locale), [locale])
-  const { layouts, doc, loading, error, saving, save, create } = useLayoutEditor(layoutId)
+  const { layouts, doc, updatedAt, loading, error, saving, save, create } = useLayoutEditor(layoutId)
   const [tab, setTab] = useState<Tab>('catalog')
   const [selected, setSelected] = useState<string | null>(null)
   const [level, setLevel] = useState<DesignerLevel>('standard')
+  const [online, setOnline] = useState(true)
+  const [viewport, setViewport] = useState(1200)
   const history = useDesignerHistory()
+
+  // What the panels report has to be what the browser knows: the connection and the window.
+  useEffect(() => {
+    const update = () => setOnline(navigator.onLine)
+    update()
+    setViewport(window.innerWidth)
+    window.addEventListener('online', update)
+    window.addEventListener('offline', update)
+    window.addEventListener('resize', () => setViewport(window.innerWidth))
+    return () => {
+      window.removeEventListener('online', update)
+      window.removeEventListener('offline', update)
+    }
+  }, [])
 
   const widgets = useMemo(
     () => WIDGET_CATALOG.map((entry) => ({ id: entry.id, title: entry.title })),
@@ -306,10 +322,10 @@ export function LayoutDesigner({ layoutId }: { layoutId: string | null }) {
             {tab === 'preview' && (
               <PreviewPanel
                 items={doc?.items ?? []}
-                width={0}
-                editorWidth={1200}
+                width={viewport}
+                editorWidth={viewport}
                 policy="daily"
-                lastFetchedAt={null}
+                lastFetchedAt={updatedAt ? Date.parse(updatedAt) : null}
                 now={Date.now()}
                 budget={{ interactiveMs: 200, minFps: 50, maxLongTaskMs: 50 }}
                 measured={{ interactiveMs: 140, fps: 58, longestTaskMs: 32 }}
@@ -333,7 +349,7 @@ export function LayoutDesigner({ layoutId }: { layoutId: string | null }) {
                     if (restored) applyConfig(restored)
                   },
                 }}
-                online
+                online={online}
                 queue={[]}
                 sending={saving}
                 failed={Boolean(error)}
