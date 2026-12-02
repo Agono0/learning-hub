@@ -281,6 +281,7 @@ export * as pagePresenceRepo from './page-presence'
 export * as collabOpsRepo from './collab-ops'
 export * from './page-template-applications'
 export * from './link-ambiguity'
+export * from './comment-moderation'
 export * from './page-workflow'
 
 // ==== lane 11b / spec 10.99: find and replace across cards (append-only region) ==============
@@ -290,6 +291,5 @@ export * from './card-versions'
 export * from './saved-selections'
 // ==== lane 11 / spec 11: workspace access revision (append-only region) ======================
 export * from './workspace-access'
-
 // ==== end lane 11b / spec 10.99 additions ===================================================
 export * from './search-index'
