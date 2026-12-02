@@ -1,6 +1,7 @@
 import * as devicesPairing from '../server/handlers/devices/pairing/route'
 import * as devicesPairingRelay from '../server/handlers/devices/pairing/relay/route'
 import * as practiceStudioSessions from '../server/handlers/practice-studio/sessions/route'
+import * as srlSessions from '../server/handlers/srl/sessions/route'
 import * as databaseChartRoute from '../server/handlers/databases/[id]/chart/route'
 import * as l5WorkspaceTokensRoute from '../server/handlers/workspace/tokens/route'
 import * as l5WorkspaceRegionRoute from '../server/handlers/workspace/region/route'
@@ -229,6 +230,10 @@ import * as captureItemRestore from '../server/handlers/capture/items/[id]/resto
 import * as captureRulesRoute from '../server/handlers/capture/rules/route'
 import * as captureRulesPreviewRoute from '../server/handlers/capture/rules/preview/route'
 import * as captureRulesUndoRoute from '../server/handlers/capture/rules/undo/route'
+import * as captureAutoTagsRoute from '../server/handlers/capture/auto-tags/route'
+import * as captureRemoveTagRoute from '../server/handlers/capture/remove-tag/route'
+import * as captureUsageRoute from '../server/handlers/capture/usage/route'
+import * as captureReviewRoute from '../server/handlers/capture/review/route'
 import * as navPinsRoute from '../server/handlers/nav/pins/route'
 import * as applyTemplateRoute from '../server/handlers/pages/[id]/apply-template/route'
 import * as savedSearchesRoute from '../server/handlers/saved-searches/route'
@@ -243,6 +248,8 @@ import * as ideasBrainwrite from '../server/handlers/ideas/brainwrite/route'
 import * as ideasCouncil from '../server/handlers/ideas/council/route'
 import * as ideasEvolve from '../server/handlers/ideas/evolve/route'
 import * as ideasId from '../server/handlers/ideas/[id]/route'
+import * as ideasLinks from '../server/handlers/ideas/links/route'
+import * as ideasProjects from '../server/handlers/ideas/projects/route'
 import * as ideasResurface from '../server/handlers/ideas/resurface/route'
 import * as ideas from '../server/handlers/ideas/route'
 import * as imagesId from '../server/handlers/images/[id]/route'
@@ -474,6 +481,10 @@ import * as curriculumCourseLifecycle from '../server/handlers/curriculum/course
 import * as courseByIdRoute from '../server/handlers/courses/[id]/route'
 import * as curriculumEnrolments from '../server/handlers/curriculum/enrolments/route'
 import * as curriculumCourses from '../server/handlers/curriculum/courses/route'
+import * as curriculumCourseIdOutline from '../server/handlers/curriculum/courses/[id]/outline/route'
+import * as curriculumCourseIdOutlinePreview from '../server/handlers/curriculum/courses/[id]/outline/preview/route'
+import * as curriculumCourseIdOutlinePlan from '../server/handlers/curriculum/courses/[id]/outline/plan/route'
+import * as curriculumOutlinesHealth from '../server/handlers/curriculum/outlines/health/route'
 import * as curriculumCourseIdLog from '../server/handlers/curriculum/courses/[id]/log/route'
 import * as curriculumCourseId from '../server/handlers/curriculum/courses/[id]/route'
 import * as curriculumCourseExport from '../server/handlers/curriculum/courses/[id]/export/route'
@@ -814,6 +825,10 @@ add('capture/items/[id]/restore', captureItemRestore)
 add('capture/rules', captureRulesRoute)
 add('capture/rules/preview', captureRulesPreviewRoute)
 add('capture/rules/undo', captureRulesUndoRoute)
+add('capture/auto-tags', captureAutoTagsRoute)
+add('capture/remove-tag', captureRemoveTagRoute)
+add('capture/usage', captureUsageRoute)
+add('capture/review', captureReviewRoute)
 // L6: saved searches, sync-backed (spec 17.22, QRY-001; migration 229).
 add('nav/pins', navPinsRoute)
 add('pages/[id]/apply-template', applyTemplateRoute)
@@ -830,6 +845,8 @@ add('ideas/[id]', ideasId)
 add('ideas/brainwrite', ideasBrainwrite)
 add('ideas/council', ideasCouncil)
 add('ideas/evolve', ideasEvolve)
+add('ideas/links', ideasLinks)
+add('ideas/projects', ideasProjects)
 add('ideas/resurface', ideasResurface)
 add('images', images)
 add('images/[id]', imagesId)
@@ -1050,6 +1067,10 @@ add('curriculum/accommodations', curriculumAccommodations)
 add('curriculum/course-lifecycle', curriculumCourseLifecycle)
 add('courses/[id]', courseByIdRoute)
 add('curriculum/courses', curriculumCourses)
+add('curriculum/courses/[id]/outline', curriculumCourseIdOutline)
+add('curriculum/courses/[id]/outline/preview', curriculumCourseIdOutlinePreview)
+add('curriculum/courses/[id]/outline/plan', curriculumCourseIdOutlinePlan)
+add('curriculum/outlines/health', curriculumOutlinesHealth)
 add('curriculum/courses/[id]/log', curriculumCourseIdLog)
 add('curriculum/courses/[id]', curriculumCourseId)
 add('curriculum/courses/[id]/export', curriculumCourseExport)
@@ -1428,6 +1449,12 @@ import * as nearbySessionRoute from '../server/handlers/nearby/session/route'
 add('nearby/pairing', nearbyPairingRoute)
 add('nearby/peers', nearbyPeersRoute)
 add('nearby/session', nearbySessionRoute)
+
+// A11: journal privacy, search off by default (spec 33.05 JRA-503).
+import * as journalPrivacyRoute from '../server/handlers/journal/privacy/route'
+add('journal/privacy', journalPrivacyRoute)
+
+// Main: offline exam packs (spec 24/07 ARE-086..090).
 import * as examPacks from '../server/handlers/exam-packs/route'
 import * as examPack from '../server/handlers/exam-packs/[id]/route'
 add('exam-packs', examPacks)
@@ -1437,6 +1464,7 @@ add('exam-packs/[id]', examPack)
 import * as analogyProgress from '../server/handlers/analogy-progress/route'
 add('analogy-progress', analogyProgress)
 add('practice-studio/sessions', practiceStudioSessions)
+add('srl/sessions', srlSessions)
 
 // A14: course bundle import, dated plan blocks, accepting an exam plan and the saved plan
 // (spec 20.6 LMS-070, spec 19.2 PLN-110, spec 19.24 PLN-321/PLN-325).
@@ -1506,6 +1534,28 @@ import * as a4LinksAmbiguous from '../server/handlers/links/ambiguous/route'
 import * as a4LinksAmbiguousResolve from '../server/handlers/links/ambiguous/resolve/route'
 add('links/ambiguous', a4LinksAmbiguous)
 add('links/ambiguous/resolve', a4LinksAmbiguousResolve)
+
+// L2: page status, review requests, freshness and verification (spec 04.35 PGS-460 to PGS-465).
+import * as wfWorkflowRoute from '../server/handlers/pages/[id]/workflow/route'
+import * as wfStatusRoute from '../server/handlers/pages/[id]/status/route'
+import * as wfReviewsRoute from '../server/handlers/pages/[id]/reviews/route'
+import * as wfReviewIdRoute from '../server/handlers/pages/[id]/reviews/[reviewId]/route'
+import * as wfRenewRoute from '../server/handlers/pages/[id]/renew/route'
+import * as wfFreshnessRoute from '../server/handlers/pages/[id]/freshness/route'
+import * as wfVerifyRoute from '../server/handlers/pages/[id]/verify/route'
+import * as wfStatusesRoute from '../server/handlers/pages/statuses/route'
+import * as wfMyReviewsRoute from '../server/handlers/pages/reviews/route'
+import * as wfOutdatedRoute from '../server/handlers/pages/outdated/route'
+add('pages/[id]/workflow', wfWorkflowRoute)
+add('pages/[id]/status', wfStatusRoute)
+add('pages/[id]/reviews', wfReviewsRoute)
+add('pages/[id]/reviews/[reviewId]', wfReviewIdRoute)
+add('pages/[id]/renew', wfRenewRoute)
+add('pages/[id]/freshness', wfFreshnessRoute)
+add('pages/[id]/verify', wfVerifyRoute)
+add('pages/statuses', wfStatusesRoute)
+add('pages/reviews', wfMyReviewsRoute)
+add('pages/outdated', wfOutdatedRoute)
 // Lane 11b: find and replace across cards (spec 10.99 FNR-001).
 import * as l11bBulkReplace from '../server/handlers/cards/bulk-replace/route'
 import * as l11bBulkReplaceUndo from '../server/handlers/cards/bulk-replace/undo/route'

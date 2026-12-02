@@ -1979,6 +1979,10 @@ export const quickCaptures = table(
     pinned: integer('pinned', { mode: 'boolean' }).default(false),
     /** Inbox rules (migration 230): set by a `file-to-course` action. */
     course: text('course'),
+    /** Auto tags (migration 328): which of `tags` a pattern added (shown marked auto). Nullable, no NOT NULL, so an older device's merged row does not fail. */
+    autoTags: text('auto_tags', { mode: 'json' }).$type<string[]>(),
+    /** Auto tags (migration 328): tags the person removed from this capture, which no pattern adds back. */
+    removedTags: text('removed_tags', { mode: 'json' }).$type<string[]>(),
   },
   (t) => [index('quick_captures_processed_idx').on(t.processed)],
 )
@@ -8068,6 +8072,19 @@ export const pairedDevices = table(
 export type PairedDeviceRow = typeof pairedDevices.$inferSelect
 
 /**
+ * Journal privacy (migration 332, spec 33.05 JRA-503): one row, id 1. `searchEnabled` is false until the
+ * person opts in; while false, journal text stays out of global search, embeddings and MCP search.
+ * Device-local (sync skip list).
+ */
+export const journalPrivacy = table('journal_privacy', {
+  id: integer('id').primaryKey(),
+  searchEnabled: integer('search_enabled', { mode: 'boolean' }).notNull().default(false),
+  noticeSeen: integer('notice_seen', { mode: 'boolean' }).notNull().default(false),
+  updatedAt: text('updated_at').notNull(),
+})
+export type JournalPrivacyRow = typeof journalPrivacy.$inferSelect
+
+/**
  * Plan-change requests (migration 319, spec 15.36 PLC-001 to PLC-003): a member asks the owner for a bigger
  * plan because a limit bit. One open row per member per limit (partial unique index). The decision keeps the
  * price facts as the owner saw them. A request is a hosted workspace record, so it sits on the sync skip list.
@@ -8098,7 +8115,6 @@ export const planChangeRequests = table(
   ],
 )
 export type PlanChangeRequestRow = typeof planChangeRequests.$inferSelect
-
 /**
  * Mention ignores (migration 289, spec 05 KNW-311): an unlinked mention the person chose to hide,
  * by one text (`match`) or for every match of the target on the page (`target`).
@@ -8348,6 +8364,25 @@ export const sceneSlots = table(
   (t) => [index('scene_slots_scene_idx').on(t.sceneId)],
 )
 export type SceneSlotRow = typeof sceneSlots.$inferSelect
+
+/**
+ * Which scenes the list leaves out (spec 08 AMB-14100). A preference about the
+ * list, not a property of the scene, so it lives beside the scene row rather
+ * than inside the shareable scene document. One row per scene; `updatedAt` is
+ * what makes the last write win across devices (AMB-14103).
+ */
+export const scenePrefs = table(
+  'scene_prefs',
+  {
+    sceneId: text('scene_id').primaryKey(),
+    hidden: integer('hidden', { mode: 'boolean' }).notNull().default(false),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [index('scene_prefs_hidden_idx').on(t.hidden)],
+)
+export type ScenePrefRow = typeof scenePrefs.$inferSelect
 
 /**
  * Saved mixer presets (AMB-103). Channels only — never the background or the
@@ -8997,6 +9032,115 @@ export const collabOps = table(
 )
 export type CollabOpRow = typeof collabOps.$inferSelect
 
+/** A workspace's page status values (spec 04.35 PGS-460, migration 204). Keys are fixed; label and color are the workspace's. */
+export const workspaceStatuses = table(
+  'workspace_statuses',
+  {
+    workspaceId: text('workspace_id').notNull(),
+    key: text('key').notNull(),
+    label: text('label').notNull(),
+    color: text('color').notNull(),
+    position: integer('position').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.workspaceId, t.key] })],
+)
+export type WorkspaceStatusRow = typeof workspaceStatuses.$inferSelect
+
+/** A page's status when it is not none (PGS-460 rule 5). */
+export const pageStatus = table(
+  'page_status',
+  {
+    pageId: text('page_id').primaryKey(),
+    workspaceId: text('workspace_id').notNull(),
+    statusKey: text('status_key').notNull(),
+    changedBy: text('changed_by').notNull(),
+    changedAt: integer('changed_at').notNull(),
+  },
+  (t) => [index('page_status_ws_idx').on(t.workspaceId, t.statusKey)],
+)
+export type PageStatusRow = typeof pageStatus.$inferSelect
+
+/** A review request on a page (PGS-461, migration 204). */
+export const pageApprovalRequests = table(
+  'page_approval_requests',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id').notNull(),
+    pageId: text('page_id').notNull(),
+    requestedBy: text('requested_by').notNull(),
+    /** A calendar day, `YYYY-MM-DD`, in the workspace's day (PGS-462 rule 1). */
+    dueDate: text('due_date'),
+    note: text('note'),
+    state: text('state').$type<'open' | 'approved' | 'changes' | 'canceled'>().notNull(),
+    /** The page's edit time at the request, so a later edit flags the earlier approvals. */
+    pageUpdatedAt: integer('page_updated_at').notNull(),
+    requestedAt: integer('requested_at').notNull(),
+    closedAt: integer('closed_at'),
+    overdueNotifiedAt: integer('overdue_notified_at'),
+  },
+  (t) => [index('page_approval_requests_page_idx').on(t.pageId, t.state)],
+)
+export type PageApprovalRequestRow = typeof pageApprovalRequests.$inferSelect
+
+/** One named reviewer of a review and their vote (PGS-461). */
+export const reviewVotes = table(
+  'review_votes',
+  {
+    reviewId: text('review_id').notNull(),
+    userId: text('user_id').notNull(),
+    vote: text('vote').$type<'pending' | 'approve' | 'changes'>().notNull(),
+    comment: text('comment'),
+    votedAt: integer('voted_at'),
+    snoozedUntil: integer('snoozed_until'),
+  },
+  (t) => [
+    primaryKey({ columns: [t.reviewId, t.userId] }),
+    index('review_votes_user_idx').on(t.userId),
+  ],
+)
+export type ReviewVoteRowDb = typeof reviewVotes.$inferSelect
+
+/** The review interval, last review and verification of a page (PGS-463, PGS-464). */
+export const pageFreshness = table('page_freshness', {
+  pageId: text('page_id').primaryKey(),
+  workspaceId: text('workspace_id').notNull(),
+  intervalDays: integer('interval_days'),
+  lastReviewedAt: integer('last_reviewed_at'),
+  lastReviewedBy: text('last_reviewed_by'),
+  verifiedBy: text('verified_by'),
+  verifiedAt: integer('verified_at'),
+  verifiedUntil: integer('verified_until'),
+})
+export type PageFreshnessRow = typeof pageFreshness.$inferSelect
+/**
+ * Auto tag patterns (migration 327, RLS-003). One pattern per row, keyed by `patternKey` (the sync
+ * natural key `pat:<patternKey>`). `matchesJson` is a JSON array of strings or numbers. Deletes are
+ * tombstones (`deletedAt`) so sync carries them; the partial unique index frees the key.
+ */
+export const captureAutoTagPatterns = table(
+  'capture_auto_tag_patterns',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    patternKey: text('pattern_key').notNull(),
+    tag: text('tag').notNull(),
+    matchesJson: text('matches_json').notNull(),
+    enabled: integer('enabled', { mode: 'boolean' }).notNull().default(true),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    deletedAt: text('deleted_at'),
+  },
+  (t) => [
+    uniqueIndex('capture_auto_tag_patterns_key_uq')
+      .on(t.patternKey)
+      .where(sql`"deleted_at" IS NULL`),
+  ],
+)
+export type CaptureAutoTagPatternRow = typeof captureAutoTagPatterns.$inferSelect
+
 /**
  * The course change log (spec 21 LMS-167): one append-only row per authoring change, naming the
  * course, the version it belongs to, who changed it, what they did and what it touched. A
@@ -9018,3 +9162,32 @@ export const authoringLog = table(
   },
   (t) => [index('authoring_log_course_idx').on(t.courseId, t.at)],
 )
+
+/**
+ * Self-regulated learning sessions (migration 271, spec 46.01 MTC-107). One row per sitting of the SRL
+ * studio: the forethought plan as the learner set it, then, on completion, the maturity index computed
+ * from the three phase scores (0..1, the engine's own scale). `owner_id` is the verified principal's
+ * actor id, set by the route and never read from a request body. Sessions are the learner's own record,
+ * so the history is `(owner_id, started_at)` and the row is never deleted by the studio.
+ */
+export const srlSessions = table(
+  'srl_sessions',
+  {
+    id: text('id').primaryKey(),
+    ownerId: text('owner_id').notNull(),
+    challengeId: text('challenge_id').notNull(),
+    goalOrientation: text('goal_orientation').notNull(),
+    goalStatement: text('goal_statement').notNull(),
+    copesJson: text('copes_json').notNull(),
+    checkpointIdsJson: text('checkpoint_ids_json').notNull(),
+    attributionId: text('attribution_id'),
+    selfEvaluation: real('self_evaluation').notNull().default(0.5),
+    adaptivePlan: text('adaptive_plan').notNull().default(''),
+    status: text('status').$type<'active' | 'completed'>().notNull().default('active'),
+    startedAt: text('started_at').notNull(),
+    completedAt: text('completed_at'),
+    metricsJson: text('metrics_json'),
+  },
+  (t) => [index('srl_sessions_owner_started_idx').on(t.ownerId, t.startedAt)],
+)
+export type SrlSessionRow = typeof srlSessions.$inferSelect
