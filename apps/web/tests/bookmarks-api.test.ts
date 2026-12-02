@@ -241,12 +241,18 @@ describe('Bookmarks API', () => {
     ).json()) as { ungrouped: { id: string; target: string }[] }
     const target = list.ungrouped.find((b) => b.target === 'page_one')!
     const res = await M.bookmark.DELETE(
-      new Request(`http://localhost/api/bookmarks/${target.id}${q}`, { method: 'DELETE' }),
+      new Request(`http://localhost/api/bookmarks/${target.id}${q}`, {
+        headers: ownerHeaders(),
+        method: 'DELETE',
+      }),
       ctx(target.id),
     )
     expect(res.status).toBe(200)
     const again = await M.bookmark.DELETE(
-      new Request(`http://localhost/api/bookmarks/${target.id}${q}`, { method: 'DELETE' }),
+      new Request(`http://localhost/api/bookmarks/${target.id}${q}`, {
+        headers: ownerHeaders(),
+        method: 'DELETE',
+      }),
       ctx(target.id),
     )
     expect(again.status).toBe(404)

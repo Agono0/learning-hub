@@ -3,6 +3,7 @@
  * the single warning before it ends. The deletion job and the course page both call
  * `retentionState`, so the stated window and the deleted window come from one configuration.
  */
+import { markAttribution, type TeachingLine, type TeachingRow } from './teaching-roster'
 
 export interface RetentionConfig {
   /** Days a learner's own record stays readable after the course ends, retires or they withdraw. */
@@ -67,4 +68,44 @@ export function mayDeleteRecord(
   config: RetentionConfig = DEFAULT_RETENTION,
 ): boolean {
   return retentionState(input, config).phase === 'expired'
+}
+
+/** A mark as the learner's own record keeps it, with the name of whoever gave it (LMS-205 rule 3). */
+export interface AttributedMark {
+  submissionId: number
+  total: number | null
+  /** Never a generic label: the teacher's name, or their account id when no name was recorded. */
+  givenBy: { teacherId: string; name: string }
+}
+
+/**
+ * The record after a teacher leaves (LMS-205). Nothing is deleted, every mark keeps the name of the
+ * teacher who gave it, and an unstaffed course changes the staffing facts only: the learner still
+ * reads their own record, and only new enrolments pause.
+ */
+export function recordAfterTeacherLeave(input: {
+  marks: readonly {
+    submissionId: number
+    total: number | null
+    markerId: string
+    markerName?: string | null
+  }[]
+  roster: readonly TeachingRow[]
+  line: TeachingLine
+}): {
+  marks: AttributedMark[]
+  unstaffed: boolean
+  enrolmentPaused: boolean
+  nothingDeleted: true
+} {
+  return {
+    marks: input.marks.map((mark) => ({
+      submissionId: mark.submissionId,
+      total: mark.total,
+      givenBy: markAttribution(input.roster, mark.markerId, mark.markerName),
+    })),
+    unstaffed: input.line.unstaffed,
+    enrolmentPaused: input.line.unstaffed,
+    nothingDeleted: true,
+  }
 }

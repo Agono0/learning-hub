@@ -49,7 +49,7 @@ it('lists headings and blocks of a page for the link menu, scoped', async () => 
         ctx(page.id),
       )
     ).status,
-  ).toBe(404)
+  ).toBe(403)
   expect((await anchors.GET(req(`pages/missing/anchors?${scope}`), ctx('missing'))).status).toBe(
     404,
   )

@@ -49,6 +49,7 @@ describe('GET /api/sync?view=diagnostics', () => {
         'lastPush',
         'lastMerge',
         'mergeTotals',
+        'recentConflicts',
       ].sort(),
     )
     const status = d['status'] as Record<string, unknown>

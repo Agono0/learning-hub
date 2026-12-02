@@ -434,8 +434,10 @@ export function MarketplaceDetail({ id, t, onBack }: { id: string; t: T; onBack:
             <Button variant="ghost" onClick={() => setDialog(null)}>
               {t('marketplace.cancel')}
             </Button>
+            {/* Unpublishing is one click back from republishing, so it is the affirmative of its
+                own confirmation, not a threat. Remove, in the dialog above, keeps the red. */}
             <Button
-              variant="danger"
+              variant="primary"
               loading={busy}
               onClick={() => void act({ action: 'unpublish', id }, t('marketplace.unpublish.done'))}
             >
