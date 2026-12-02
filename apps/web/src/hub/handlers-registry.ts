@@ -319,6 +319,9 @@ import * as workspacesIdMe from '../server/handlers/workspaces/[id]/me/route'
 import * as pagesIdReviews from '../server/handlers/pages/[id]/reviews/route'
 import * as blocksIdDirection from '../server/handlers/blocks/[id]/route'
 import * as linkIndexDiagnostics from '../server/handlers/link-index/diagnostics/route'
+// L8c: diagnostics screens read a written measurement (22.10, 22.22).
+import * as diagnosticsSpecHonesty from '../server/handlers/diagnostics/spec-honesty/route'
+import * as diagnosticsCapacity from '../server/handlers/diagnostics/capacity/route'
 // L2: saved page templates (spec 04 PGS-006, PGS-123).
 import * as pagesNewSettings from '../server/handlers/pages/new-settings/route'
 import * as pagesGraphPath from '../server/handlers/pages/graph/shortest-path/route'
@@ -1348,6 +1351,8 @@ add('workspaces/[id]/me', workspacesIdMe)
 add('pages/[id]/reviews', pagesIdReviews)
 add('blocks/[id]', blocksIdDirection)
 add('link-index/diagnostics', linkIndexDiagnostics)
+add('diagnostics/spec-honesty', diagnosticsSpecHonesty)
+add('diagnostics/capacity', diagnosticsCapacity)
 add('pages/new-settings', pagesNewSettings)
 add('pages/graph/path', pagesGraphPath)
 add('pages/graph/common', pagesGraphCommon)
