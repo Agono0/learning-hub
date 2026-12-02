@@ -1621,3 +1621,7 @@ import * as l4cAiAsk from '../server/handlers/ai/ask/route'
 add('ai/ask', l4cAiAsk)
 import * as shareTokenRoute from '../server/handlers/share/[token]/route'
 add('share/[token]', shareTokenRoute)
+
+// First-run lane: the welcome list's five counts (no spec entry id; see the PR body).
+import * as firstRunRoute from '../server/handlers/first-run/route'
+add('first-run', firstRunRoute)

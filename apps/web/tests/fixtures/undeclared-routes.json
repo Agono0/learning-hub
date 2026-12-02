@@ -273,6 +273,7 @@
     "api/exam-profiles/[id]",
     "api/exam-profiles/[id]/attempts",
     "api/export",
+    "api/first-run",
     "api/focus",
     "api/focus/[id]",
     "api/focus/allowlists",
