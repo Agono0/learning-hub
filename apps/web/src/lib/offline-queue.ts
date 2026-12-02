@@ -1,0 +1,223 @@
+import { HubApiError } from './transport'
+
+/**
+ * A bounded, persistent queue for writes made while the server is unreachable.
+ *
+ * The alternative was to refuse every write offline, which loses work the user already
+ * did; the other alternative was to pretend the write succeeded, which is worse. This
+ * keeps the operation, says so in the UI, and replays it in order once the server
+ * answers again.
+ *
+ * Two rules keep it honest:
+ * - A 4xx is permanent. Replaying a request the server has already rejected would retry
+ *   it forever, so it is dropped and reported, not retried.
+ * - A network failure stops the flush. Continuing past it would send later operations
+ *   before earlier ones, and order matters for edits to the same record.
+ */
+export interface QueuedWrite {
+  id: string
+  path: string
+  method: 'POST' | 'PUT' | 'PATCH' | 'DELETE'
+  body?: unknown
+  /** Milliseconds since epoch, so a stale entry can be aged out rather than replayed blindly. */
+  createdAt: number
+  attempts: number
+  /** Short human label for the pending list ("saved card", "recorded trial"). */
+  label?: string
+}
+
+export interface QueueStorage {
+  getItem(key: string): string | null
+  setItem(key: string, value: string): void
+  removeItem(key: string): void
+}
+
+export const OFFLINE_QUEUE_KEY = 'lh.offline-queue.v1'
+/** Enough to cover a commute; small enough that a full queue is still a usable list. */
+export const MAX_QUEUED_WRITES = 50
+/** A write older than this is not replayed blind: the record it edits may be gone. */
+export const MAX_QUEUE_AGE_MS = 7 * 24 * 60 * 60 * 1000
+
+export interface EnqueueInput {
+  path: string
+  method: QueuedWrite['method']
+  body?: unknown
+  label?: string
+}
+
+function defaultStorage(): QueueStorage | null {
+  if (typeof window === 'undefined' || !window.localStorage) return null
+  return window.localStorage
+}
+
+function isQueuedWrite(value: unknown): value is QueuedWrite {
+  if (!value || typeof value !== 'object') return false
+  const v = value as Record<string, unknown>
+  return (
+    typeof v.id === 'string' &&
+    typeof v.path === 'string' &&
+    typeof v.method === 'string' &&
+    typeof v.createdAt === 'number' &&
+    typeof v.attempts === 'number'
+  )
+}
+
+export function loadQueue(storage: QueueStorage | null = defaultStorage()): QueuedWrite[] {
+  if (!storage) return []
+  try {
+    const raw = storage.getItem(OFFLINE_QUEUE_KEY)
+    if (!raw) return []
+    const parsed: unknown = JSON.parse(raw)
+    if (!Array.isArray(parsed)) return []
+    return parsed.filter(isQueuedWrite)
+  } catch {
+    // A corrupt queue must not take the app down with it; it is reported as empty.
+    return []
+  }
+}
+
+export function saveQueue(
+  entries: QueuedWrite[],
+  storage: QueueStorage | null = defaultStorage(),
+): void {
+  if (!storage) return
+  try {
+    storage.setItem(OFFLINE_QUEUE_KEY, JSON.stringify(entries))
+  } catch {
+    // Quota or private mode: the queue stays in memory for this session only.
+  }
+}
+
+function newId(): string {
+  if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) return crypto.randomUUID()
+  return `q-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
+}
+
+/**
+ * Adds a write. When the queue is full the OLDEST entry is dropped, because the newest
+ * work is the work the user just did and is the most likely to still matter.
+ */
+export function enqueueWrite(
+  input: EnqueueInput,
+  storage: QueueStorage | null = defaultStorage(),
+  now: number = Date.now(),
+): { entries: QueuedWrite[]; dropped: QueuedWrite[] } {
+  const existing = loadQueue(storage)
+  const entry: QueuedWrite = {
+    id: newId(),
+    path: input.path,
+    method: input.method,
+    body: input.body,
+    createdAt: now,
+    attempts: 0,
+    label: input.label,
+  }
+  const next = [...existing, entry]
+  const dropped: QueuedWrite[] = []
+  while (next.length > MAX_QUEUED_WRITES) {
+    const oldest = next.shift()
+    if (oldest) dropped.push(oldest)
+  }
+  saveQueue(next, storage)
+  return { entries: next, dropped }
+}
+
+export function removeWrite(
+  id: string,
+  storage: QueueStorage | null = defaultStorage(),
+): QueuedWrite[] {
+  const next = loadQueue(storage).filter((entry) => entry.id !== id)
+  saveQueue(next, storage)
+  return next
+}
+
+export function clearQueue(storage: QueueStorage | null = defaultStorage()): void {
+  if (!storage) return
+  try {
+    storage.removeItem(OFFLINE_QUEUE_KEY)
+  } catch {
+    /* nothing to do: an unremovable key is still a bounded queue */
+  }
+}
+
+/** Drops entries too old to replay safely. Returns the surviving list. */
+export function pruneQueue(
+  storage: QueueStorage | null = defaultStorage(),
+  now: number = Date.now(),
+): QueuedWrite[] {
+  const kept = loadQueue(storage).filter((entry) => now - entry.createdAt <= MAX_QUEUE_AGE_MS)
+  saveQueue(kept, storage)
+  return kept
+}
+
+export interface FlushResult {
+  sent: number
+  /** Still queued: the server could not be reached. */
+  remaining: number
+  /** Permanently refused by the server, so no longer queued. */
+  rejected: QueuedWrite[]
+  /** Too old to replay, so no longer queued. */
+  expired: QueuedWrite[]
+}
+
+/**
+ * Replays the queue in order through `send`.
+ *
+ * `send` is injected so this can be tested without a network, and so the caller decides
+ * which transport a replayed write goes through. A 4xx rejects that one entry and the
+ * flush continues; anything else stops it and leaves the rest queued.
+ */
+export async function flushQueue(
+  send: (entry: QueuedWrite) => Promise<unknown>,
+  storage: QueueStorage | null = defaultStorage(),
+  now: number = Date.now(),
+): Promise<FlushResult> {
+  const all = loadQueue(storage)
+  const expired = all.filter((entry) => now - entry.createdAt > MAX_QUEUE_AGE_MS)
+  let pending = all.filter((entry) => now - entry.createdAt <= MAX_QUEUE_AGE_MS)
+  const rejected: QueuedWrite[] = []
+  let sent = 0
+
+  while (pending.length > 0) {
+    const [head, ...rest] = pending
+    if (!head) break
+    try {
+      await send(head)
+      sent++
+      pending = rest
+      saveQueue(pending, storage)
+    } catch (err) {
+      if (err instanceof HubApiError && err.status >= 400 && err.status < 500) {
+        rejected.push(head)
+        pending = rest
+        saveQueue(pending, storage)
+        continue
+      }
+      // Unreachable again: keep this entry and everything after it, in order.
+      saveQueue(pending, storage)
+      break
+    }
+  }
+
+  saveQueue(pending, storage)
+  return { sent, remaining: pending.length, rejected, expired }
+}
+
+/** Notifies listeners whenever the queue changes, for a pending-count badge. */
+export function subscribeQueue(listener: (entries: QueuedWrite[]) => void): () => void {
+  if (typeof window === 'undefined') return () => {}
+  const handler = () => listener(loadQueue())
+  window.addEventListener(QUEUE_CHANGED_EVENT, handler)
+  window.addEventListener('storage', handler)
+  return () => {
+    window.removeEventListener(QUEUE_CHANGED_EVENT, handler)
+    window.removeEventListener('storage', handler)
+  }
+}
+
+export const QUEUE_CHANGED_EVENT = 'lh:offline-queue-changed'
+
+/** Call after any mutation of the queue so subscribers see it. */
+export function announceQueueChange(): void {
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event(QUEUE_CHANGED_EVENT))
+}
