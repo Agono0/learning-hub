@@ -4,9 +4,11 @@
  */
 import { and, eq, ne } from 'drizzle-orm'
 import { z } from 'zod'
-import { db, cards } from '@learning-hub/db'
+import { db, cards, recordCardVersion } from '@learning-hub/db'
 import { lintCard, validateCardContent, type LintResult } from '@learning-hub/core'
+import { contentChanged } from '@learning-hub/core/cards/versions'
 import { ApiError, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const CARD_FORMATS = [
   'basic',
@@ -37,7 +39,8 @@ function parseId(id: string): number {
   return cardId
 }
 
-export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> }) {
+export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
+  requirePrincipal(req)
   const { id } = await ctx.params
   const [card] = await db
     .select()
@@ -46,9 +49,10 @@ export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> 
     .limit(1)
   if (!card) return Response.json({ error: 'not found' }, { status: 404 })
   return Response.json({ card })
-}
+})
 
 export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
+  requirePrincipal(req)
   const { id } = await ctx.params
   const cardId = parseId(id)
   const body = await readJson(req, patchCardSchema)
@@ -63,6 +67,22 @@ export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id:
       return Response.json({ error: 'invalid content', issues: validated.errors }, { status: 400 })
     }
     nextContent = validated.data
+  }
+
+  // Every real content edit keeps the version it replaces (spec 10.106 CVH-001.1).
+  if (
+    contentChanged(
+      { content: existing.content, type: existing.type },
+      { content: nextContent, type: nextType },
+    )
+  ) {
+    recordCardVersion({
+      cardId,
+      content: existing.content,
+      format: existing.type,
+      source: 'edit',
+      author: null,
+    })
   }
 
   const [card] = await db
@@ -100,7 +120,8 @@ export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id:
   return Response.json({ ok: true, card, lint })
 })
 
-export const DELETE = withRoute(async (_req: Request, ctx: { params: Promise<{ id: string }> }) => {
+export const DELETE = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
+  requirePrincipal(req)
   const { id } = await ctx.params
   const cardId = parseId(id)
   const [existing] = await db.select().from(cards).where(eq(cards.id, cardId)).limit(1)

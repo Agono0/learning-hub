@@ -15,6 +15,7 @@ import {
   type LeechDecomposition,
 } from '@learning-hub/core'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 function extractCardQandA(c: { id: number; type: string; content: unknown }): {
   front: string
@@ -56,7 +57,8 @@ function extractCardQandA(c: { id: number; type: string; content: unknown }): {
   return { front: preview, back: '' }
 }
 
-export const GET = withRoute(async () => {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const deckRows = await db.select({ id: decks.id, name: decks.name }).from(decks)
   const cardRows = await db
     .select({
@@ -145,6 +147,7 @@ const postSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, postSchema)
   let targetDeckId = body.deckId
 

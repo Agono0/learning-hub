@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   calculateAudioRecallPauseMs,
+  earconGainForAcousticLevel,
   extractIncidentalGlossTokens,
   generateTmrEarcon,
   getBinauralFrequencies,
@@ -79,6 +80,32 @@ describe('Circadian & Passive Learning Domain', () => {
       expect(target?.isKnown).toBe(false)
       expect(target?.cardId).toBe(101)
       expect(target?.definition).toContain('present')
+    })
+  })
+
+  // Spec 46.03 MTC-306: the night player's level follows the profile, not a constant.
+  describe('earconGainForAcousticLevel', () => {
+    it('keeps the level the night player always had when no profile is set', () => {
+      expect(earconGainForAcousticLevel(undefined)).toBe(0.04)
+      expect(earconGainForAcousticLevel(null)).toBe(0.04)
+      expect(earconGainForAcousticLevel(Number.NaN)).toBe(0.04)
+    })
+
+    it('runs from the quiet end of the band to the loud end', () => {
+      expect(earconGainForAcousticLevel(25)).toBe(0.02)
+      expect(earconGainForAcousticLevel(42)).toBe(0.08)
+      expect(earconGainForAcousticLevel(33.5)).toBeCloseTo(0.05, 3)
+    })
+
+    it('clamps a level outside the profile band instead of trusting it', () => {
+      expect(earconGainForAcousticLevel(5)).toBe(0.02)
+      expect(earconGainForAcousticLevel(120)).toBe(0.08)
+    })
+
+    it('rises with the level, never falls', () => {
+      const levels = [25, 30, 35, 40, 42]
+      const gains = levels.map((dba) => earconGainForAcousticLevel(dba))
+      for (let i = 1; i < gains.length; i++) expect(gains[i]!).toBeGreaterThan(gains[i - 1]!)
     })
   })
 })

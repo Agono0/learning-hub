@@ -130,7 +130,7 @@ Header: spec read on `pr/206` at 8232eca1, code read at `origin/main` 16a06ea13e
   - [ ] A failed request shows the rose notice.
 - **Test plan:** the layout unit test exists. Rendering, RTL and click behavior have no test; they need a Playwright spec in `apps/web/tests/ui` (CI only).
 - **Sources:** `apps/web/src/components/pages/LinksPanel.tsx`; read in full.
-- **Baseline:** `[x]` layout. `[ ]` the graph nodes are click targets on SVG `g` with no keyboard access or role; `[unverified]` against the accessibility entries.
+- **Baseline:** `[x]` layout. `[x]` graph nodes other than the centre are `role=button` with a title label, `tabIndex` 0 and Enter or Space to open (a4/spec-05-graph-a11y); the centre is not a control. `[ ]` no Playwright keyboard spec yet.
 - **Arabic and RTL:** `dir="auto"` per row; the SVG labels are not direction aware.
 
 ### OLG-006 Anchor list for the link menu

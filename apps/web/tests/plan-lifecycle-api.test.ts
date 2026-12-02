@@ -11,6 +11,8 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { ownerInit } from './helpers/principal'
+import { OwnerRequest as Request } from './helpers/principal'
 
 const tempDbFile = join(mkdtempSync(join(tmpdir(), 'lh-plan-lifecycle-')), 'lifecycle.db')
 process.env.LEARNING_HUB_DB = tempDbFile
@@ -70,7 +72,7 @@ describe('GET /api/plans/limits/history (LIM-001)', () => {
       note: 'raised to unlimited',
       author: 'test',
     })
-    const res = await H.history.GET(new Request(url('/api/plans/limits/history')))
+    const res = await H.history.GET(new Request(url('/api/plans/limits/history'), ownerInit()))
     expect(res.status).toBe(200)
     const body = await readJson(res)
     const history = body.history as { limitKey: string; versions: { value: unknown }[] }[]
@@ -81,7 +83,7 @@ describe('GET /api/plans/limits/history (LIM-001)', () => {
     expect(JSON.stringify(body)).not.toContain('null,"unit"')
 
     const one = await H.history.GET(
-      new Request(url('/api/plans/limits/history?key=ai_requests_monthly')),
+      new Request(url('/api/plans/limits/history?key=ai_requests_monthly'), ownerInit()),
     )
     expect(((await readJson(one)).history as unknown[]).length).toBe(1)
   })
@@ -96,7 +98,7 @@ describe('warnings fire from the metering path (LMT-001)', () => {
       unit: 'requests',
       by: 85,
     })
-    const res = await H.warnings.GET(new Request(url('/api/usage/warnings')))
+    const res = await H.warnings.GET(new Request(url('/api/usage/warnings'), ownerInit()))
     const body = await readJson(res)
     const warnings = body.warnings as {
       limitKey: string
@@ -118,7 +120,9 @@ describe('warnings fire from the metering path (LMT-001)', () => {
       unit: 'requests',
       by: 1,
     })
-    const again = await readJson(await H.warnings.GET(new Request(url('/api/usage/warnings'))))
+    const again = await readJson(
+      await H.warnings.GET(new Request(url('/api/usage/warnings'), ownerInit())),
+    )
     const refired = (again.warnings as { limitKey: string }[]).filter(
       (w) => w.limitKey === 'ai_requests_monthly',
     )
@@ -130,11 +134,13 @@ describe('warnings fire from the metering path (LMT-001)', () => {
     const res = await H.dismiss.POST(
       new Request(
         url('/api/usage/warnings/dismiss'),
-        post({ limitKey: 'ai_requests_monthly', share: 0.8, cycle }),
+        ownerInit(post({ limitKey: 'ai_requests_monthly', share: 0.8, cycle })),
       ),
     )
     expect(res.status).toBe(200)
-    const body = await readJson(await H.warnings.GET(new Request(url('/api/usage/warnings'))))
+    const body = await readJson(
+      await H.warnings.GET(new Request(url('/api/usage/warnings'), ownerInit())),
+    )
     const fired = (body.warnings as { limitKey: string; visible: boolean }[]).find(
       (w) => w.limitKey === 'ai_requests_monthly',
     )
@@ -143,7 +149,7 @@ describe('warnings fire from the metering path (LMT-001)', () => {
     const wall = await H.dismiss.POST(
       new Request(
         url('/api/usage/warnings/dismiss'),
-        post({ limitKey: 'ai_requests_monthly', share: 1, cycle }),
+        ownerInit(post({ limitKey: 'ai_requests_monthly', share: 1, cycle })),
       ),
     )
     expect(wall.status).toBe(400)
@@ -160,7 +166,7 @@ describe('GET /api/plans/over-limit (DGL-001/003)', () => {
       unit: 'requests',
       by: 50,
     })
-    const res = await H.overLimit.GET(new Request(url('/api/plans/over-limit')))
+    const res = await H.overLimit.GET(new Request(url('/api/plans/over-limit'), ownerInit()))
     expect(res.status).toBe(200)
     const body = await readJson(res)
     expect(body.overLimit).toBe(true)
@@ -176,9 +182,13 @@ describe('GET /api/plans/over-limit (DGL-001/003)', () => {
 
 describe('GET /api/plans/downgrade-preview (DGL-002)', () => {
   it('rejects an unknown plan and previews a real one', async () => {
-    const bad = await H.preview.GET(new Request(url('/api/plans/downgrade-preview?to=enterprise')))
+    const bad = await H.preview.GET(
+      new Request(url('/api/plans/downgrade-preview?to=enterprise'), ownerInit()),
+    )
     expect(bad.status).toBe(400)
-    const res = await H.preview.GET(new Request(url('/api/plans/downgrade-preview?to=free')))
+    const res = await H.preview.GET(
+      new Request(url('/api/plans/downgrade-preview?to=free'), ownerInit()),
+    )
     expect(res.status).toBe(200)
     const body = await readJson(res)
     expect(body.toPlan).toBe('free')

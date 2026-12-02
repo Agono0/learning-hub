@@ -714,6 +714,7 @@ export async function executeCloudSync(opts: {
       'history_restores',
       'history_purges',
       'page_template_versions',
+      'nav_pins',
       'note_tag_index',
       'note_property_defs',
       'note_system_settings',
