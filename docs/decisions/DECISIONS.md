@@ -220,3 +220,10 @@ The single place decisions live. Both sides of the push read and append here.
 - **Why:** Three negatives in one audit were wrong the same way, each because the search used the expected name for a thing that exists under another. A negative that came from one name is a hypothesis, not a finding.
 - **Scope:** Audits and measurement.
 - **Status:** Decided.
+
+## 2026-12-02 - A deletion check runs head against its merge base
+
+- **Decision:** A deletion check runs the head against its merge base, never against `origin/main`.
+- **Why:** A head cut before main's latest migrations reports each of those migrations as a deletion it never made. Three instrument failures tonight shared one root cause: a comparison against the wrong reference, read as a fact.
+- **Scope:** Deletion checks and audits.
+- **Status:** Decided.
