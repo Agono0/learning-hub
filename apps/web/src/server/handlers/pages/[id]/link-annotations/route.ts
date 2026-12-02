@@ -24,14 +24,14 @@ const body = z
 type Context = { params: Promise<{ id: string }> }
 
 export const GET = withRoute(async (req: Request, ctx: Context) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params
   pageScope(req)
   return Response.json({ annotations: listLinkAnnotations(id) })
 })
 
 export const PATCH = withRoute(async (req: Request, ctx: Context) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params
   const workspaceId = pageScope(req)
   const input = await readJson(req, body)
