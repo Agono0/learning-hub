@@ -225,6 +225,7 @@ export const en: Record<string, string> = {
   'l6.reader.page.first': 'First page of the spread',
   'l6.reader.page.second': 'Second page',
   'l6.reader.page.alone': 'Shown on its own',
+  'l6.reader.layout.fixed': 'Fixed layout',
   'l6.reader.zoom.reset': 'Fit page',
   'l6.reader.zoom.level': 'Zoom {percent}%',
   'l6.reader.fixedNote':
@@ -468,6 +469,7 @@ export const ar: Record<string, string> = {
   'l6.reader.page.first': 'الصفحة الأولى من المزدوجة',
   'l6.reader.page.second': 'الصفحة الثانية',
   'l6.reader.page.alone': 'معروضة وحدها',
+  'l6.reader.layout.fixed': 'تخطيط ثابت',
   'l6.reader.zoom.reset': 'ملاءمة الصفحة',
   'l6.reader.zoom.level': 'التكبير {percent}٪',
   'l6.reader.fixedNote':

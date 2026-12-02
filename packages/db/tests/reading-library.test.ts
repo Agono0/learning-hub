@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest'
 import { initDb, sources, type LearningHubDB } from '../src/index'
+import { storeBookPages } from '../src/repos/reading-book'
 import { listSourceLibrary, listSources } from '../src/repos/reading'
 let db: LearningHubDB
 beforeAll(async () => {
@@ -62,5 +63,36 @@ describe('Reading library scoped pages', () => {
     expect(listSourceLibrary({ db, limit: Infinity, offset: NaN }).sources).toHaveLength(24)
     expect(listSourceLibrary({ db, limit: 999999 }).sources).toHaveLength(100)
     expect(listSourceLibrary({ db, limit: -1, offset: -5 }).sources).toHaveLength(24)
+  })
+})
+
+describe('Reading library page counts', () => {
+  it('counts stored pages for fixed-layout books and reports zero for the rest, without reading image bytes', () => {
+    const fixed = db
+      .insert(sources)
+      .values({ title: 'Fixed counted book', content: '', priority: 100, status: 'queued', kind: 'epub' })
+      .returning()
+      .get()
+    storeBookPages(
+      {
+        sourceId: fixed.id,
+        pages: [0, 1, 2].map((i) => ({
+          href: `p${i}.xhtml`,
+          mediaType: 'image/png',
+          bytes: new Uint8Array([1, 2, 3]),
+          textLayer: null,
+        })),
+      },
+      { db },
+    )
+    const result = listSourceLibrary({ db, query: 'counted' })
+    expect(result.sources).toHaveLength(1)
+    expect(result.sources[0]).toMatchObject({ id: fixed.id, pageCount: 3 })
+    const plain = listSourceLibrary({ db, query: 'Source 1', limit: 5 })
+    expect(plain.sources.length).toBeGreaterThan(0)
+    expect(plain.sources.every((row) => row.pageCount === 0)).toBe(true)
+  })
+  it('returns an empty page without a grouped read', () => {
+    expect(listSourceLibrary({ db, query: 'no such title anywhere' }).sources).toEqual([])
   })
 })

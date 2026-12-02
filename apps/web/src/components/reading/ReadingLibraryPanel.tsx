@@ -1,8 +1,10 @@
 'use client'
 
 import Link from 'next/link'
+import { useTranslator } from '@/lib/use-translator'
 import {
   SOURCE_KINDS,
+  librarySourceLayout,
   SOURCE_STATUSES,
   selectedOutsideLibrary,
   type LibraryScope,
@@ -26,6 +28,7 @@ interface Props {
 }
 export function ReadingLibraryPanel(props: Props) {
   const { scope, sources } = props
+  const t = useTranslator()
   const filters = !!scope.query || scope.kind !== 'all' || scope.status !== 'all'
   const clear = () => props.onScope({ query: '', kind: 'all', status: 'all' })
   return (
@@ -142,6 +145,11 @@ export function ReadingLibraryPanel(props: Props) {
                   {source.kind} · {Math.round(source.position)}% · priority {source.priority} ·{' '}
                   {source.status}
                 </span>
+                {librarySourceLayout(source).fixed && (
+                  <span className="mt-1 block text-xs text-tertiary" data-library-layout="fixed">
+                    {t('l6.reader.layout.fixed')} · {t('l6.reader.pageCount', { count: librarySourceLayout(source).pageCount })}
+                  </span>
+                )}
               </button>
               {source.kind === 'epub' && (
                 <Link className="mt-1 inline-block text-xs underline" href={`/reading/book/${source.id}`}>

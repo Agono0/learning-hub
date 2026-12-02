@@ -17,7 +17,15 @@ import {
 } from '@learning-hub/core'
 import { pendingKeyChangeTombstone, pendingTombstone } from '../sync'
 import { getDb, type LearningHubDB } from '../index'
-import { cards, decks, highlights, sources, sq3rSessions, type Sq3rQuestionItem } from '../schema'
+import {
+  cards,
+  decks,
+  highlights,
+  readingBookPages,
+  sources,
+  sq3rSessions,
+  type Sq3rQuestionItem,
+} from '../schema'
 import { withTransaction } from '../transaction'
 
 export type SourceRow = typeof sources.$inferSelect
@@ -117,7 +125,29 @@ export function listSourceLibrary(opts: SourceLibraryScope = {}) {
     .offset(offset)
     .all()
   const hasMore = rows.length > limit
-  return { sources: rows.slice(0, limit), hasMore, nextOffset: hasMore ? offset + limit : null }
+  const page = rows.slice(0, limit)
+  // A fixed-layout book is a book with stored pages. Count them for the rows on this page only, in one grouped read that
+  // never touches the image bytes, so a shelf can say "128 pages, fixed layout" without opening a book.
+  const counts = new Map<number, number>()
+  if (page.length) {
+    const grouped = db
+      .select({ sourceId: readingBookPages.sourceId, pages: sql<number>`count(*)` })
+      .from(readingBookPages)
+      .where(
+        inArray(
+          readingBookPages.sourceId,
+          page.map((row) => row.id),
+        ),
+      )
+      .groupBy(readingBookPages.sourceId)
+      .all()
+    for (const row of grouped) counts.set(row.sourceId, Number(row.pages))
+  }
+  return {
+    sources: page.map((row) => ({ ...row, pageCount: counts.get(row.id) ?? 0 })),
+    hasMore,
+    nextOffset: hasMore ? offset + limit : null,
+  }
 }
 
 /**

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   isCurrentLibraryScope,
   libraryRequestUrl,
+  librarySourceLayout,
   mergeLibraryPages,
   normalizeLibraryScope,
   selectedOutsideLibrary,
@@ -38,5 +39,19 @@ describe('Reading library request state', () => {
     expect(selectedOutsideLibrary(8, rows)).toBe(true)
     expect(selectedOutsideLibrary(2, rows)).toBe(false)
     expect(selectedOutsideLibrary(null, rows)).toBe(false)
+  })
+})
+
+describe('Reading library layout marker', () => {
+  it('marks a book with stored pages as fixed and reports its count', () => {
+    expect(librarySourceLayout({ ...source(1), pageCount: 128 })).toEqual({ fixed: true, pageCount: 128 })
+  })
+  it('treats missing, zero, negative and non-numeric counts as reflowable', () => {
+    for (const pageCount of [undefined, 0, -3, Number.NaN]) {
+      expect(librarySourceLayout({ ...source(1), pageCount })).toEqual({ fixed: false, pageCount: 0 })
+    }
+  })
+  it('drops a fractional count to a whole page', () => {
+    expect(librarySourceLayout({ ...source(1), pageCount: 7.9 }).pageCount).toBe(7)
   })
 })

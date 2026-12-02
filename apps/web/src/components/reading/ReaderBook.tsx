@@ -26,7 +26,6 @@ import { useMutation, useQuery } from '@tanstack/react-query'
 import { BookOpen, List, Settings2, X } from 'lucide-react'
 import {
   applyType,
-  createTranslator,
   pageStyle,
   renderChapter,
   swipeTurn,
@@ -44,6 +43,7 @@ import {
 import { apiGet, apiSend } from '@/lib/transport'
 import { Badge, Button, PageHeader } from '@/ui'
 import { ARABIC_FONTS } from '@learning-hub/core/reading/arabic-fonts'
+import { useTranslator } from '@/lib/use-translator'
 import { FixedLayoutSpread } from '@/components/reading/FixedLayoutSpread'
 import {
   ReaderContentsSheet,
@@ -79,16 +79,6 @@ interface ReaderBookPayload {
 
 /** A fixed book shows two finished pages at once, so a turn is two pages, not one. */
 const PAGES_PER_SPREAD = 2
-
-/** The locale the app is rendering in, read once on the client so the reader speaks the interface's language. */
-function useTranslator() {
-  const [locale, setLocale] = useState('en')
-  useEffect(() => {
-    const lang = document.documentElement.lang
-    if (lang) setLocale(lang)
-  }, [])
-  return useMemo(() => createTranslator(locale).t, [locale])
-}
 
 export function ReaderBook({ sourceId }: { sourceId: number }) {
   const t = useTranslator()

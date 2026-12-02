@@ -20,6 +20,8 @@ export interface LibrarySource {
   status: string
   priority: number
   position: number
+  /** Stored page images; above zero marks a fixed-layout book. Absent on rows from an older server. */
+  pageCount?: number
 }
 export interface LibraryPage<T extends LibrarySource = LibrarySource> {
   sources: T[]
@@ -59,4 +61,11 @@ export function isCurrentLibraryScope(current: LibraryScope, request: LibrarySco
 }
 export function selectedOutsideLibrary(activeId: number | null, sources: LibrarySource[]): boolean {
   return activeId !== null && !sources.some((source) => source.id === activeId)
+}
+
+/** A fixed-layout book is one with stored pages. A reflowable book, or a row from an older server, is not. */
+export function librarySourceLayout(source: LibrarySource): { fixed: boolean; pageCount: number } {
+  const count = Number(source.pageCount)
+  const pageCount = Number.isFinite(count) && count > 0 ? Math.trunc(count) : 0
+  return { fixed: pageCount > 0, pageCount }
 }
