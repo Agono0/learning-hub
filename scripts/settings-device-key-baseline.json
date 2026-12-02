@@ -1,5 +1,4 @@
 {
-  "ambient.ducking": "The setting is the intent and the surface is missing: nothing lowers background audio yet. Stays until the mixer reads it.",
   "calendar.weekend": "The setting is the intent and the surface is missing: no grid shades weekend days yet. Stays until a calendar renders them.",
   "calendar.weekend-auto": "The setting is the intent and the surface is missing: no scheduler skips weekends yet. Stays until one does.",
   "calendar.hijri": "The setting is the intent and the surface is missing: no screen renders a hijri date yet, so this stays until one does. Not a dead key to delete.",
