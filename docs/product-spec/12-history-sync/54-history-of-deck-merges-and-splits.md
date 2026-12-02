@@ -96,6 +96,7 @@ Repo facts checked at commit 9e1c04be4 (origin/main, read 02:07:17 EET, 2026-12-
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
 - **Baseline:** [~] No rule is written for a restore across a job, and the default restore does the opposite of rule 1. `restoreAll` (`packages/db/src/backup.ts:313`) truncates every non-device-local table and reinserts the file's rows, so restoring a backup taken before a card moved puts that card back in its old deck: the job is undone, silently, because no job record exists to compare against. The opt-in `?mode=merge` path (`mergeBackup`, `packages/db/src/sync.ts:725`) keeps the newer row by timestamp instead. This is recorded as an owed decision rather than resolved here, and it is the same destructive-default finding as HIS-443.
+- **Restore default:** instance 2 in `appendix-restore-default.md`.
 - **Arabic and RTL:** The summary is Arabic-ready.
 
 ### HIS-604 Export and audit

@@ -120,6 +120,7 @@ Repo facts checked at commit 9e1c04be4 (origin/main, read 02:07:17 EET, 2026-12-
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
 - **Baseline:** [~] No rule is written for a freeze, and the default restore cannot honour the ones the entry proposes. `restoreAll` (`packages/db/src/backup.ts:313`) truncates every non-device-local table and reinserts the file's rows, so a backup taken while a member was suspended restores that `state` verbatim, and a past end date - if one existed - would be restored as data rather than evaluated, because nothing reads it. Rules 2, 3 and 5 have no code path; the behaviour is recorded, not changed.
+- **Restore default:** instance 4 in `appendix-restore-default.md`.
 - **Arabic and RTL:** The summary is Arabic-ready.
 
 ### HIS-635 Export and audit

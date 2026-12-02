@@ -120,6 +120,7 @@ Repo facts checked at commit 9e1c04be4 (origin/main, read 02:07:17 EET, 2026-12-
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
 - **Baseline:** [~] A backup carries the request rows and their notes. `backupAll` (`packages/db/src/backup.ts:213`) exports every present table except the device-local set, so `access_requests` rows travel with `note` intact - the opposite of rule 1, which asks for records without notes - and nothing marks open requests as expired on restore, because `restoreAll` reinserts the rows as they were. The behaviour is recorded here as it is and not changed.
+- **Restore default:** instance 3 in `appendix-restore-default.md`.
 - **Arabic and RTL:** The note is Arabic-ready.
 
 ### HIS-625 Aging

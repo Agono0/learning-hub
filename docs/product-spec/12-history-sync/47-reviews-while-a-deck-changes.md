@@ -134,6 +134,7 @@ A member reviews cards offline while an editor changes or deletes those cards. W
 - **Test plan:** unit tests per rule.
 - **Sources:** none external.
 - **Baseline:** [~] There are two restore modes and only one of them merges. `mergeBackup` (`packages/db/src/sync.ts:725`) unions the append-only tables (`revlog` and `revlog_undos` at `:81`-`:82`, keyed `revlog:<id>` at `:426`-`:429`), gathers the merged histories of the touched cards (`:1430`-`:1438`), drops the undo tombstones (`:1460`-`:1466`) and replays what is left through `rescheduleCardHistory` (`:1509`-`:1512`), returning `inserted`, `updated`, `tombstoned` and `rescheduledCards` (`:75`); `mergeBackupLogged` (`packages/db/src/sync-report.ts:214`) writes one report row per merge with per-table details, keeping the newest 200. It is reached at `POST /api/backup?mode=merge` (`apps/web/src/server/handlers/backup/route.ts:86`-`:89`). The default replace mode is `restoreAll` (`packages/db/src/backup.ts:313`), which deletes every non-device-local table and inserts only the backup's rows, so replace mode does drop reviews made after the backup. Rules 1 to 3 hold for merge and not for replace; rule 5's match key is the revlog id (epoch ms), not card, time and rating, and rule 4's "duplicates" is not a counter because duplicates are absorbed by that key.
+- **Restore default:** instance 1 in `appendix-restore-default.md`.
 - **Arabic and RTL:** The summary is Arabic-ready.
 
 ### HIS-535 Telling the member what changed under them
