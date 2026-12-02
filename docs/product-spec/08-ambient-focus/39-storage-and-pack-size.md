@@ -26,7 +26,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Measured sizes only.
 - **Test plan:** unit (size sum test), UI (storage breakdown), visual check of locale formatting.
 - **Sources:** our design.
-- **Baseline:** `[~]` A marketplace listing carries `sizeBytes`, the serialized size of the document (`packages/core/src/marketplace/types.ts`, set in `listing.ts`), and that is the only size the app measures. There is no download-versus-installed pair, no breakdown into packs, records and cache, no 8 MB or 25 MB cap check and no locale-formatted size line on a listing.
+- **Baseline:** `[~]` A marketplace listing carries `sizeBytes`, the serialized size of the document (`packages/core/src/marketplace/types.ts`, set in `listing.ts`), and the marketplace detail shows it through `formatBytes` (`apps/web/src/components/marketplace/MarketplaceDetail.tsx:218`). The 8 MB cap exists as `PACK_MAX_BYTES` (`packages/core/src/audio/packs.ts`), enforced on import in `packages/core/src/audio/pack-import.ts`. Still missing: a download-versus-installed pair, a breakdown into packs, records and cache, a 25 MB sound-pack cap, and locale digits, since `formatBytes` prints fixed KB, MB and GB with a dot.
 - **Arabic and RTL:** Sizes use locale digits and separators; the breakdown mirrors.
 
 ### AMB-3701 Installing when storage is low
@@ -80,7 +80,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Records and notes never touched.
 - **Test plan:** integration (clear cache, remove a pack in a preset), unit (cache path test).
 - **Sources:** our design.
-- **Baseline:** `[~]` `clearCatalogCache` (`apps/web/src/lib/marketplace-client.ts`) empties the catalog cache and has no caller. The only storage UI is a panel in `apps/web/src/components/PlatformIntakePanel.tsx` that shows used and effective quota, the quota level and the persistence state; it has no clear or remove action, no three-way breakdown, and nothing that states what a pack is used by or refuses removal during a session.
+- **Baseline:** `[~]` Two storage surfaces exist and neither clears anything. `StoragePressureView` (`apps/web/src/components/pages/StoragePressurePanel.tsx`, mounted in `PageWorkspace.tsx`) shows used against quota, a pressure word, a category breakdown (pages, attachments, previews, queue) and the size a cleanup would free, with no button: `cleanupPlan` (`packages/core/src/pages/storage-pressure.ts`) says what may be cleared, never the queue, and nothing executes it. `clearCatalogCache` (`apps/web/src/lib/marketplace-client.ts`) empties the catalog cache and has no caller. Nothing states what a pack is used by, and nothing refuses a removal during a session.
 - **Arabic and RTL:** The screen is translated and mirrored; sizes use locale digits.
 
 ### AMB-3703 Bundled packs and what ships with the app
@@ -107,7 +107,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Bundled packs updated only by app updates.
 - **Test plan:** integration (remove all bundled packs and start a session), unit (fallback asset check).
 - **Sources:** our design.
-- **Baseline:** `[ ]` No bundled distinction: nothing under `packages/core/src/marketplace` carries a bundled flag, and there is no `packages/core/src/packs` directory at all, so no pack ships with the app.
+- **Baseline:** `[~]` The builtin-versus-added distinction exists for listings and for scenes, not for packs: `ListingSource = 'builtin' | 'own' | 'imported'` with `builtinListings()` (`packages/core/src/marketplace/listing.ts`), served through `packages/db/src/repos/marketplace.ts`, and `BUILTIN_SCENES` (`packages/core/src/ambient/builtin-scenes.ts`), used by the habit scene link panel. There is no bundled pack, no bundled-versus-added size lines, and no `packages/core/src/packs` directory.
 - **Arabic and RTL:** Labels translated; pack names keep their own language.
 
 ### AMB-3704 Storage on a full device mid session
@@ -161,5 +161,5 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] No lightweight claim.
 - **Test plan:** copy review, unit (wording test).
 - **Sources:** our design.
-- **Baseline:** `[~]` The panel named under AMB-3702 shows the platform's own estimate as used against the effective quota, through `readStorageHealth` and `assessQuota` (`apps/web/src/platform/storage-health.ts`), which report `unknown` rather than a guess when the estimate is missing or nonsensical. Nothing on it says the numbers cover the app's files only, and the wording rules here are not implemented.
+- **Baseline:** `[~]` The panel named under AMB-3702 shows the platform's own estimate as used against quota and says "The browser does not report its storage" when it is missing; `readStorageHealth` and `assessQuota` (`apps/web/src/platform/storage-health.ts`) do the same for the platform intake panel and report `unknown` rather than a guess. It does not say the numbers cover the app's files only, and it does state a specific freed amount ("This frees {size}"), which rule 3 forbids.
 - **Arabic and RTL:** The line is translated with the same limits.
