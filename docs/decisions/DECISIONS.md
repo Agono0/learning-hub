@@ -206,3 +206,17 @@ The single place decisions live. Both sides of the push read and append here.
 - **Why:** A test that calls a function proves it runs, not that the product uses it. The three cases: test-only code lives in `tests/contracts` and never in `src`; implementation whose consumer is a named later head may live in `src` with the module carried as owed to that head; a module that will never have a caller is dead code and is deleted. The examples: `preflightWrite`, `isStorageFullError` and `clearCatalogCache` have no caller outside their tests, `shred.ts`'s exports are referenced nowhere outside that file, and a registry entry resolved to no file at all.
 - **Scope:** Measurement, audits and module placement.
 - **Status:** Decided.
+
+## 2026-12-02 - A deletion screen states the item's size, not the space freed
+
+- **Decision:** A screen that describes a deletion states the size of the item being deleted, not the amount that will be freed.
+- **Why:** The size of the item is a verifiable fact; the amount freed is a prediction that dedupe, shared blobs and quota accounting can make wrong. Showing sizes is fine, predicting the outcome is not, and this recurs on every screen that shows what a deletion saves.
+- **Scope:** Storage and any surface describing a deletion.
+- **Status:** Decided.
+
+## 2026-12-02 - An audit's negative is only as strong as its search
+
+- **Decision:** An audit's negative is only as strong as the search behind it; search for the thing under other names, callers, mounts, constants and renders, not only the expected name.
+- **Why:** Three negatives in one audit were wrong the same way, each because the search used the expected name for a thing that exists under another. A negative that came from one name is a hypothesis, not a finding.
+- **Scope:** Audits and measurement.
+- **Status:** Decided.
