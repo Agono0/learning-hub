@@ -408,6 +408,7 @@
     "api/pages/[id]/audit",
     "api/pages/[id]/blocks",
     "api/pages/[id]/comments",
+    "api/pages/[id]/copy",
     "api/pages/[id]/grants",
     "api/pages/[id]/graph",
     "api/pages/[id]/guests",

@@ -1508,3 +1508,5 @@ import * as l4cSearchSaved from '../server/handlers/search/saved/route'
 add('search/saved', l4cSearchSaved)
 import * as l4cSearchExport from '../server/handlers/search/export/route'
 add('search/export', l4cSearchExport)
+import * as l4cPageCopy from '../server/handlers/pages/[id]/copy/route'
+add('pages/[id]/copy', l4cPageCopy)
