@@ -34,13 +34,13 @@ Header: read on branch `docs/product-spec-1`, code read at `main` 63249898. Temp
 - **Parent / sub-features:** child of 46.07; consumer of MTC-301 and MTC-401.
 - **What it does:** The MCP server exposes one read-and-mint tool for the audio queues. `audio_schedule` returns either the due-card commute queue or the sleep TMR replay queue, and can mint TMR cues from recent reviews. It talks to the database directly, not through the HTTP routes.
 - **Rules and edge cases:**
-  - 1. Arguments: `kind` (commute or tmr, default commute), `action` (get or mint, only used by tmr), `limit` (positive integer up to 100) and `sinceHours` (positive number up to 72).
-  - 2. Commute kind calls `getDueCardsForAudio(limit ?? 20)` and returns `{ ok, kind, count, queue }` where each item has id, deck name, spoken front, back and stability in days rounded to one decimal. The recall pause is not returned, unlike the HTTP cue feed in MTC-401.
+  - 1. Arguments: `kind` (commute or tmr, default commute), `action` (get or mint, only used by tmr), `deckId` (positive integer, commute only), `limit` (positive integer up to 100) and `sinceHours` (positive number up to 72).
+  - 2. Commute kind calls `getDueCardsForAudio(limit ?? 20, deckId)` and returns `{ ok, kind, count, queue }` where each item has id, deck name, spoken front, back, stability in days rounded to one decimal and `recallPauseMs` from `calculateAudioRecallPauseMs`, the same pause the HTTP cue feed in MTC-401 sends.
   - 3. TMR kind with `action` mint calls `mintTmrCuesForRecentReviews(since, limit ?? 40)` with `since` from `sinceHours` (default 24), then always reads `getTmrCuesForSleepReplay(limit ?? 40)`. The response has `minted`, `count` and per-cue card id, earcon signature, awake and sleep counters and last sleep cue time.
   - 4. The tool cap of 100 is lower than the repo clamp of 200 and the HTTP route cap of 200, so an agent cannot ask for more than 100.
   - 5. An unknown `kind` fails validation. There is no action to record sleep playback, so an agent can mint and inspect cues but not log playback.
   - 6. Minting writes to `tmr_cues` and is the only write the tool performs.
-  - 7. A deck filter is not exposed, so commute queues span all decks.
+  - 7. `deckId` narrows the commute queue to one deck. The tmr kind ignores it, because cues are minted per card, not per deck.
 - **Data:** reads `cards`, `decks`, `tmr_cues`; writes `tmr_cues` on mint.
 - **API and events:** MCP tool name `audio_schedule`; no HTTP call and no event.
 - **UI:** none.
@@ -53,13 +53,13 @@ Header: read on branch `docs/product-spec-1`, code read at `main` 63249898. Temp
   - [ ] The tool never writes `timesCuedSleep`.
 - **Test plan:** tool test with a seeded database for each kind, the limit cap and the mint count.
 - **Sources:** `apps/mcp/src/tools/telemetry-audio.ts`, `packages/db/src/repos/circadian.ts`; read.
-- **Baseline:** [~] `apps/mcp/src/tools/telemetry-audio.ts`: no pause, no deck filter, no playback logging.
+- **Baseline:** [x] `apps/mcp/src/tools/telemetry-audio.ts`: pause and deck filter present. Still open: no playback logging, so an agent can mint and inspect cues but not record that a cue played.
 - **Arabic and RTL:** card text is returned as stored, so Arabic fronts come back unchanged in JSON.
 
 ### MTC-703 CLI audio schedule command
 
 - **Parent / sub-features:** child of 46.07.
-- **What it does:** `learning-hub audio schedule` prints the same two queues in the terminal. Flags: `--kind commute|tmr` (default commute), `--limit`, and for tmr `--action get|mint` and `--since-hours`. It writes through the same repo function as the MCP tool.
+- **What it does:** `learning-hub audio schedule` prints the same two queues in the terminal. Flags: `--kind commute|tmr` (default commute), `--limit`, `--deck` (commute only), and for tmr `--action get|mint` and `--since-hours`. It writes through the same repo function as the MCP tool.
 - **Rules and edge cases:**
   - 1. Default limit is 20 for commute and 40 for tmr; `--since-hours` defaults to 24 and is read by `numFlag`.
   - 2. Mint prints how many cues were minted or refreshed from reviews in the last N hours, then lists the replay queue.
@@ -89,7 +89,7 @@ Header: read on branch `docs/product-spec-1`, code read at `main` 63249898. Temp
 - **Rules and edge cases:**
   - 1. Candidates come from `listCardsByStability({ limit: 300 })`, keeping unsuspended cards with `state >= 2` (review state) and `stability > 0`, ranked by `fragilityScore`, then cut to `--limit`.
   - 2. The plan uses the default options of `buildTonightPlan` (10 cues per block, 28 s spacing, 4 replays per card); the web POST handler passes the same values explicitly.
-  - 3. The web handler's `selectVulnerableCandidates` takes unsuspended cards ordered by ascending stability, limit 300, with no state filter in the query, so the same night can list different cards on the two surfaces.
+  - 3. The web handler's `selectVulnerableCandidates` reads the same projection as `listCardsByStability` (unsuspended cards, ascending stability, limit 300) and applies the same in-memory filter (`state >= 2`, `stability > 0`), so both surfaces rank the same candidates and cannot disagree about tonight's cards.
   - 4. Output shows the cycle count, SWS share, an acoustic line, and if the profile level exceeds the 42 dBA ceiling the safety note instead of the reassurance line.
   - 5. With no review-state cards it prints that no cues exist and stops; at most 15 cues are printed, with a count of cards that did not fit the slow-wave windows.
   - 6. The closing line states that TMR is an evidence-inspired bonus and not a substitute for review.
@@ -105,5 +105,5 @@ Header: read on branch `docs/product-spec-1`, code read at `main` 63249898. Temp
   - [ ] The command writes no `tmr_cues` row.
 - **Test plan:** command test with a seeded deck, with an empty deck and with an out-of-range level.
 - **Sources:** `apps/cli/src/commands/telemetry-audio.ts`, `apps/web/src/server/handlers/cognitive/tmr/route.ts`, `packages/core/src/tmr/sleep-architecture.ts`; read.
-- **Baseline:** [~] `apps/cli/src/commands/telemetry-audio.ts`: candidate filter differs from the web handler.
+- **Baseline:** [x] `apps/cli/src/commands/telemetry-audio.ts`: candidate selection matches the web handler, and `--deck` exists on the commute queue.
 - **Arabic and RTL:** no direction-specific behavior; times print as HH:MM.

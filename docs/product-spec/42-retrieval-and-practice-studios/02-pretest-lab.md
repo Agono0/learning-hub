@@ -20,7 +20,7 @@ Header: repo checked at commit 3f69644 of `main`. Template: `../00-entry-templat
 - **Acceptance:**
   - [ ] `sampleSize: 0` renders the EmptyState even if candidates is non-empty.
   - [ ] A rejected fetch renders the danger Callout, not the lab.
-  - [ ] The footer shows the payload's protocol name, citation and note unchanged.
+  - [x] The footer shows the payload's protocol name, citation and note unchanged. `apps/web/tests/pretest-page.test.ts` (success state); behaviour in `apps/web/app/pretest/page.tsx:65`
 - **Test plan:** component test with mocked `apiGet`: one case per render state; manual check of the footer text against the endpoint response.
 - **Sources:** repo verified at 3f69644: `apps/web/app/pretest/page.tsx`.
 - **Baseline:** [x] implemented: the wiring ships in `apps/web/app/pretest/page.tsx`.

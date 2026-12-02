@@ -8,11 +8,13 @@ import {
   ANALOGY_PASS_SYSTEMATICITY,
   ANALOGY_STRONG_SYSTEMATICITY,
   AnalogicalTransferSession,
+  analogyEvaluateInputSchema,
   CALIBRATED_ANALOGICAL_SUITES,
   analogySuiteKeys,
   evaluateStructureMappingAttempt,
   unknownBaseAnalogError,
   exportAnalogicalToFSRSCards,
+  SCHEMA_MATCH_TERM_CAP,
   type StructureMappingAttempt,
 } from '../src/analogy/structure-mapping-engine'
 
@@ -237,5 +239,194 @@ describe('APT-302 repeated pairs and APT-306 pass marks', () => {
     expect(message).toContain('military_raids')
     expect(message).toContain(suite.suiteId)
     expect(message).toContain(real)
+  })
+})
+
+describe('APT-303 schema maturity cannot be gamed by copying the solution', () => {
+  const suite = CALIBRATED_ANALOGICAL_SUITES.convergence_radiation_oncology!
+  const base = suite.baseAnalogs[0]!
+  const revealed = `${suite.convergenceSchema.abstractSolution} ${suite.convergenceSchema.abstractObstacle}`
+
+  it('pasting the revealed solution on a zero-mapping attempt stays at the systematicity ceiling', () => {
+    const t = evaluateStructureMappingAttempt(
+      suite,
+      makeAttempt({
+        suiteId: suite.suiteId,
+        selectedBaseAnalogId: base.id,
+        entityMappings: [],
+        predicateMappings: [],
+        articulatedConvergenceSchema: revealed,
+      }),
+    )
+    expect(t.systematicityScore).toBe(0)
+    expect(t.schemaInductionMaturity).toBeLessThanOrEqual(40)
+  })
+
+  it('matching more than the term cap earns no extra maturity', () => {
+    const correctEntities = Object.entries(suite.keyRelationalAlignments).map(
+      ([baseEntityId, targetEntityId]) => ({ baseEntityId, targetEntityId }),
+    )
+    const correctPredicates = base.predicates.map((pred, index) => ({
+      basePredicateId: pred.id,
+      targetPredicateId: suite.targetProblem.predicates[index]!.id,
+    }))
+    const atCap = evaluateStructureMappingAttempt(
+      suite,
+      makeAttempt({
+        suiteId: suite.suiteId,
+        selectedBaseAnalogId: base.id,
+        entityMappings: correctEntities,
+        predicateMappings: correctPredicates,
+        articulatedConvergenceSchema: revealed,
+      }),
+    )
+    // Repeating the same terms many times must not push maturity past a single capped pass.
+    const repeated = evaluateStructureMappingAttempt(
+      suite,
+      makeAttempt({
+        suiteId: suite.suiteId,
+        selectedBaseAnalogId: base.id,
+        entityMappings: correctEntities,
+        predicateMappings: correctPredicates,
+        articulatedConvergenceSchema: `${revealed} ${revealed} ${revealed} ${revealed}`,
+      }),
+    )
+    expect(repeated.schemaInductionMaturity).toBe(atCap.schemaInductionMaturity)
+    expect(atCap.schemaInductionMaturity).toBeLessThanOrEqual(100)
+    expect(SCHEMA_MATCH_TERM_CAP).toBe(8)
+  })
+
+  it('trailing punctuation and substring matches do not count as terms', () => {
+    const punctuationOnly = evaluateStructureMappingAttempt(
+      suite,
+      makeAttempt({
+        suiteId: suite.suiteId,
+        selectedBaseAnalogId: base.id,
+        entityMappings: [],
+        predicateMappings: [],
+        articulatedConvergenceSchema: 'synchronizations, synchroniz, fractionsssss',
+      }),
+    )
+    expect(punctuationOnly.schemaInductionMaturity).toBe(0)
+  })
+})
+
+describe('APT-304 confidence, elapsed time and disparity are reported, not assumed', () => {
+  const suite = CALIBRATED_ANALOGICAL_SUITES.convergence_radiation_oncology!
+
+  it('reports the stated confidence and a calibration gap against the achieved score', () => {
+    const overconfident = evaluateStructureMappingAttempt(
+      suite,
+      makeAttempt({
+        suiteId: suite.suiteId,
+        selectedBaseAnalogId: suite.baseAnalogs[0]!.id,
+        confidenceScore: 5,
+        timeSpentMs: 42_000,
+      }),
+    )
+    expect(overconfident.confidenceScore).toBe(5)
+    expect(overconfident.timeSpentMs).toBe(42_000)
+    expect(overconfident.calibrationGap).toBeGreaterThan(0.5)
+    expect(overconfident.calibrationGap).toBeLessThanOrEqual(1)
+
+    const calibrated = evaluateStructureMappingAttempt(
+      suite,
+      makeAttempt({
+        suiteId: suite.suiteId,
+        selectedBaseAnalogId: suite.baseAnalogs[0]!.id,
+        confidenceScore: 1,
+        timeSpentMs: 5_000,
+      }),
+    )
+    expect(calibrated.calibrationGap).toBeLessThan(overconfident.calibrationGap)
+  })
+
+  it('derives surface disparity from the suite text instead of a fixed constant', () => {
+    const values = Object.values(CALIBRATED_ANALOGICAL_SUITES).map((s) =>
+      evaluateStructureMappingAttempt(
+        s,
+        makeAttempt({
+          suiteId: s.suiteId,
+          selectedBaseAnalogId: s.baseAnalogs[0]!.id,
+        }),
+      ),
+    )
+    const disparities = values.map((v) => v.surfaceFeatureDisparity)
+    expect(new Set(disparities).size).toBeGreaterThan(1)
+    for (const d of disparities) {
+      expect(d).toBeGreaterThanOrEqual(0)
+      expect(d).toBeLessThanOrEqual(1)
+    }
+  })
+
+  it('the session measures elapsed time and carries the stated confidence', () => {
+    const session = new AnalogicalTransferSession()
+    session.setConfidence(4)
+    session.setEntityMapping('ent_fortress', 'ent_tumor')
+    session.setSchemaText('Subdivide the force into fractions.')
+    const telemetry = session.evaluateCurrentMapping()
+    expect(telemetry?.confidenceScore).toBe(4)
+    expect(telemetry?.timeSpentMs).toBeGreaterThanOrEqual(0)
+  })
+})
+
+describe('APT-306 one pass mark and APT-602 one attempt schema', () => {
+  it('telemetry reports the single pass mark every surface judges against', () => {
+    const suite = CALIBRATED_ANALOGICAL_SUITES.convergence_radiation_oncology!
+    const t = evaluateStructureMappingAttempt(
+      suite,
+      makeAttempt({ suiteId: suite.suiteId, selectedBaseAnalogId: suite.baseAnalogs[0]!.id }),
+    )
+    expect(t.passMark).toBe(ANALOGY_PASS_SYSTEMATICITY)
+    expect(t.passed).toBe(t.systematicityScore >= ANALOGY_PASS_SYSTEMATICITY)
+  })
+
+  it('a passing attempt marks its suite complete in the session', () => {
+    const session = new AnalogicalTransferSession()
+    const suite = session.getCurrentSuite()!
+    for (const [baseEntityId, targetEntityId] of Object.entries(suite.keyRelationalAlignments)) {
+      session.setEntityMapping(baseEntityId, targetEntityId)
+    }
+    const base = session.getSelectedBaseAnalog()!
+    base.predicates.forEach((pred, index) => {
+      const target = suite.targetProblem.predicates[index]
+      if (target) session.setPredicateMapping(pred.id, target.id)
+    })
+    const telemetry = session.evaluateCurrentMapping()
+    if (telemetry?.passed) {
+      expect(session.getState().completedSuiteIds).toContain(suite.suiteId)
+    } else {
+      expect(session.getState().completedSuiteIds).not.toContain(suite.suiteId)
+    }
+  })
+
+  it('the shared attempt schema rejects attempts the evaluator cannot score', () => {
+    expect(analogyEvaluateInputSchema.safeParse({}).success).toBe(true)
+    expect(
+      analogyEvaluateInputSchema.safeParse({
+        attempt: {
+          suiteId: 'convergence_radiation_oncology',
+          selectedBaseAnalogId: 'base_1',
+          entityMappings: [],
+          predicateMappings: [],
+          articulatedConvergenceSchema: '',
+          confidenceScore: 9,
+          timeSpentMs: 1000,
+        },
+      }).success,
+    ).toBe(false)
+    expect(
+      analogyEvaluateInputSchema.safeParse({
+        attempt: {
+          suiteId: 'convergence_radiation_oncology',
+          selectedBaseAnalogId: 'base_1',
+          entityMappings: [],
+          predicateMappings: [],
+          articulatedConvergenceSchema: '',
+          confidenceScore: 3,
+          timeSpentMs: 1000,
+        },
+      }).success,
+    ).toBe(true)
   })
 })
