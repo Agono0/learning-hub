@@ -43,9 +43,9 @@ Header: repo checked at commit 3f69644 of `main`. Template: `../00-entry-templat
 - **Repo placement:** `apps/web/app/interference/page.tsx`.
 - **Dependencies:** RPR-109; pair shapes from `@learning-hub/core/interference` (DISC-662).
 - **Acceptance:**
-  - [ ] All four kinds map to their exact labels.
-  - [ ] A null similarity shows "n/a".
-  - [ ] The three evidence verdicts produce their three distinct lines.
+  - [x] All four kinds map to their exact labels. `apps/web/tests/interference-pair-copy.test.ts`; behaviour in `apps/web/src/lib/interference-pair-copy.ts:9` and `apps/web/app/interference/page.tsx:184`
+  - [x] A null similarity shows "n/a". `apps/web/tests/interference-pair-copy.test.ts`; behaviour in `apps/web/src/lib/interference-pair-copy.ts:17` and `apps/web/app/interference/page.tsx:193`
+  - [x] The three evidence verdicts produce their three distinct lines. `apps/web/tests/interference-pair-copy.test.ts`; behaviour in `apps/web/src/lib/interference-pair-copy.ts:25` and `apps/web/app/interference/page.tsx:194`
 - **Test plan:** component test over canned pairs: one per kind and one per verdict; assert labels, "n/a" handling and band classes.
 - **Sources:** repo verified at 3f69644: `apps/web/app/interference/page.tsx`.
 - **Baseline:** [x] implemented: the pair cards ship in `apps/web/app/interference/page.tsx`.
