@@ -132,7 +132,7 @@ const STATUS: Record<PrincipalRefusal | 'csrf', { status: 401 | 403; code: strin
  */
 export function requirePrincipal(
   req: Request,
-  opts: { capability?: string; workspaceId?: string } = {},
+  opts: { capability?: string; workspaceId?: string; allowMember?: boolean } = {},
 ): Principal {
   const r = resolvePrincipal(req)
   if (!r.ok) {
@@ -140,6 +140,13 @@ export function requirePrincipal(
     throw new ApiError(s.status, s.text, undefined, s.code)
   }
   const p = r.principal
+  // A member may hold a session, but only a route that checks a seat for itself may act on one.
+  // Every other route was safe because nobody but the owner could hold a session at all, and it
+  // stays that way until it grows a check of its own.
+  if (!p.isOwner && opts.allowMember !== true) {
+    const s = STATUS.actor_not_owner
+    throw new ApiError(s.status, s.text, undefined, s.code)
+  }
   if (opts.capability && !hasCapability(p, opts.capability)) {
     throw new ApiError(403, 'Not allowed', undefined, 'capability_missing')
   }

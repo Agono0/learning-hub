@@ -146,6 +146,7 @@ it('a principal with no seat in the named workspace is refused 403', async () =>
     actorId: 'actor_with_no_seat',
     workspaceId: null,
     capabilities: ['*'],
+    isOwner: false,
     via: 'session' as const,
   }
   let thrown: unknown = null
@@ -161,7 +162,13 @@ it('a principal with no seat in the named workspace is refused 403', async () =>
   // The owner holds a seat in every workspace that exists, so the same call passes for them.
   expect(
     requireWorkspaceMember(
-      { actorId: owner.actorId, workspaceId: null, capabilities: ['*'], via: 'session' as const },
+      {
+        actorId: owner.actorId,
+        workspaceId: null,
+        capabilities: ['*'],
+        isOwner: true,
+        via: 'session' as const,
+      },
       WS_OTHER,
     ).actorId,
   ).toBe(owner.actorId)
@@ -191,6 +198,7 @@ it('a key is pinned: it passes only in its own workspace, a session is not pinne
     actorId: owner.actorId,
     workspaceId: pin,
     capabilities: ['*'],
+    isOwner: true,
     via: 'api_key' as const,
     keyId: 'key-1',
   })
@@ -214,7 +222,13 @@ it('a key is pinned: it passes only in its own workspace, a session is not pinne
   // A session for the same owner has no pin and still reaches any workspace it has a seat in.
   expect(
     requireWorkspaceMember(
-      { actorId: owner.actorId, workspaceId: null, capabilities: ['*'], via: 'session' as const },
+      {
+        actorId: owner.actorId,
+        workspaceId: null,
+        capabilities: ['*'],
+        isOwner: true,
+        via: 'session' as const,
+      },
       WS_OTHER,
     ).actorId,
   ).toBe(owner.actorId)
