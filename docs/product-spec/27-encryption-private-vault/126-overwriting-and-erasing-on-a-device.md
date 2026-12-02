@@ -5,7 +5,7 @@ Deleting a secret should leave as little behind as the platform allows. These en
 ### ENC-1204 Erasing a key is the main act
 
 - **Parent / sub-features:** children ENC-1205, ENC-1206, ENC-1207, ENC-1211
-- **What it does:** The vault treats destroying the item key as the real deletion, because the ciphertext is then unreadable.
+- **What it does:** The vault treats destroying the item key as the real deletion, because the ciphertext is then unreadable. The order is already built in `packages/core/src/private-vault/shred.ts` and nothing in the product reaches it: the gap is the caller and the dialog, and that dialog is owed product work, not a module to create beside the existing one.
 - **Rules and edge cases:**
   - 1. The key is overwritten in memory and its storage entry is removed.
   - 2. The ciphertext is deleted afterward.
@@ -17,7 +17,7 @@ Deleting a secret should leave as little behind as the platform allows. These en
 - **Data:** none new.
 - **API and events:** item destroyed event.
 - **UI:** The delete dialog.
-- **Repo placement:** `packages/core/src/vault/shred.ts` (new).
+- **Repo placement:** `packages/core/src/private-vault/shred.ts` (exists; extended here, with no second module beside it).
 - **Dependencies:** ENC-560, ENC-1205, ENC-1206, ENC-1207, ENC-1211
 - **Acceptance:**
   - [ ] The key is destroyed first.
@@ -29,7 +29,7 @@ Deleting a secret should leave as little behind as the platform allows. These en
   - [ ] The dialog says what is erased.
 - **Test plan:** a key test, a crash test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` key-first deletion is already built in core, under another name and in another folder: `runShred` (`packages/core/src/private-vault/shred.ts:59`) with `assertKeysFirst` (51) and `SHRED_CONFIRM_WORD` (49). The entry places the same behaviour at `packages/core/src/vault/shred.ts`, which is absent, so it is an extension of an existing module rather than a new one. No app caller and no screen: the only caller is the test (`packages/core/tests/vault-shred.test.ts:24`).
+- **Baseline:** `[~]` built and unreachable: `runShred` (`packages/core/src/private-vault/shred.ts:59`) with `assertKeysFirst` (51) and `SHRED_CONFIRM_WORD` (49) already enforces key-first order. Only the test references them (`packages/core/tests/vault-shred.test.ts:24`, 52); nothing in the product reaches them. The gap is the caller and the dialog, owed product work alongside member removal and the vault epoch, not a module to add beside this one.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1205 Flash storage
@@ -46,7 +46,7 @@ Deleting a secret should leave as little behind as the platform allows. These en
 - **Data:** none.
 - **API and events:** none.
 - **UI:** The status line.
-- **Repo placement:** `packages/core/src/vault/shred.ts` (new).
+- **Repo placement:** `packages/core/src/private-vault/shred.ts` (exists; extended here, with no second module beside it).
 - **Dependencies:** ENC-1204
 - **Acceptance:**
   - [ ] No overwrite claim is made.
@@ -63,7 +63,7 @@ Deleting a secret should leave as little behind as the platform allows. These en
 ### ENC-1206 Erasing a whole vault
 
 - **Parent / sub-features:** parent ENC-1204
-- **What it does:** A person can erase the whole vault on a device, and the app removes keys first and then the files.
+- **What it does:** A person can erase the whole vault on a device, and the app removes keys first and then the files. The plan exists in `packages/core/src/private-vault/shred.ts` and only the test reaches it; the app path and the dialog are owed product work alongside member removal and the vault epoch.
 - **Rules and edge cases:**
   - 1. The erase needs the passphrase or a confirm of the device unlock.
   - 2. Keys go first and then files and indexes.
@@ -74,7 +74,7 @@ Deleting a secret should leave as little behind as the platform allows. These en
 - **Data:** none.
 - **API and events:** vault erased event.
 - **UI:** The erase dialog.
-- **Repo placement:** `packages/core/src/vault/shred.ts` (new).
+- **Repo placement:** `packages/core/src/private-vault/shred.ts` (exists; extended here, with no second module beside it).
 - **Dependencies:** ENC-1204, ENC-1205
 - **Acceptance:**
   - [ ] The erase needs a confirm.
@@ -85,7 +85,7 @@ Deleting a secret should leave as little behind as the platform allows. These en
   - [ ] The other devices limit is stated.
 - **Test plan:** an erase test, a wait test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` the erase plan exists and nothing runs it from the app: scopes `vault_reset`, `device_wipe` and `account_delete` (`packages/core/src/private-vault/shred.ts:13`) with `runShred` (59); the only caller is the test (`packages/core/tests/vault-shred.test.ts:52`). No route and no dialog mounts it.
+- **Baseline:** `[~]` built and unreachable: the plan and its scopes exist (`packages/core/src/private-vault/shred.ts:13`, 59). Only the test references them (`packages/core/tests/vault-shred.test.ts:52`); no route and no dialog mounts them. The gap is the caller and the dialog, owed product work alongside member removal and the vault epoch.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1207 Caches and indexes
@@ -102,7 +102,7 @@ Deleting a secret should leave as little behind as the platform allows. These en
 - **Data:** a cache list.
 - **API and events:** cache cleared event.
 - **UI:** none.
-- **Repo placement:** `packages/core/src/vault/shred.ts` (new).
+- **Repo placement:** `packages/core/src/private-vault/shred.ts` (exists; extended here, with no second module beside it).
 - **Dependencies:** ENC-1204
 - **Acceptance:**
   - [ ] The list is in one place.
@@ -130,7 +130,7 @@ Deleting a secret should leave as little behind as the platform allows. These en
 - **Data:** none.
 - **API and events:** none.
 - **UI:** none.
-- **Repo placement:** `packages/core/src/vault/shred.ts` (new).
+- **Repo placement:** `packages/core/src/private-vault/shred.ts` (exists; extended here, with no second module beside it).
 - **Dependencies:** ENC-1204, ENC-1020
 - **Acceptance:**
   - [ ] Logs take ids only.
@@ -158,7 +158,7 @@ Deleting a secret should leave as little behind as the platform allows. These en
 - **Data:** a trash record.
 - **API and events:** trash emptied event.
 - **UI:** The trash screen.
-- **Repo placement:** `packages/core/src/vault/shred.ts` (new).
+- **Repo placement:** `packages/core/src/private-vault/shred.ts` (exists; extended here, with no second module beside it).
 - **Dependencies:** ENC-1204, PRM-1098
 - **Acceptance:**
   - [ ] The trash keeps a wrapped key.
@@ -175,7 +175,7 @@ Deleting a secret should leave as little behind as the platform allows. These en
 ### ENC-1210 Proof of erasure
 
 - **Parent / sub-features:** parent ENC-1204
-- **What it does:** The vault can tell the person that an item's key was destroyed and cannot prove that no copy exists.
+- **What it does:** The vault can tell the person that an item's key was destroyed and cannot prove that no copy exists. The sentences exist in `packages/core/src/private-vault/shred.ts` and only the test reaches them; showing them needs the dialog, which is owed product work alongside member removal and the vault epoch.
 - **Rules and edge cases:**
   - 1. The record says that the key was removed on this device at a time.
   - 2. The record does not claim removal elsewhere.
@@ -186,7 +186,7 @@ Deleting a secret should leave as little behind as the platform allows. These en
 - **Data:** a short record.
 - **API and events:** erasure recorded event.
 - **UI:** The record line.
-- **Repo placement:** `packages/core/src/vault/shred.ts` (new).
+- **Repo placement:** `packages/core/src/private-vault/shred.ts` (exists; extended here, with no second module beside it).
 - **Dependencies:** ENC-1204
 - **Acceptance:**
   - [ ] The record names this device.
@@ -197,7 +197,7 @@ Deleting a secret should leave as little behind as the platform allows. These en
   - [ ] The absence limit is stated.
 - **Test plan:** a record test, a copy test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` the sentences a deletion dialog must show already exist: `shredNotice` (`packages/core/src/private-vault/shred.ts:94`) returns them per scope. What the entry adds is showing the result to the person, which needs the caller that does not exist.
+- **Baseline:** `[~]` built and unreachable: `shredNotice` (`packages/core/src/private-vault/shred.ts:94`) returns the sentences per scope. Only the test references it (`packages/core/tests/vault-shred.test.ts:6`); nothing in the product shows them. The gap is the dialog that displays them, owed product work alongside member removal and the vault epoch.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1211 What this cannot promise
@@ -215,7 +215,7 @@ Deleting a secret should leave as little behind as the platform allows. These en
 - **Data:** none.
 - **API and events:** none.
 - **UI:** The settings screen.
-- **Repo placement:** `packages/core/src/vault/shred.ts` (new).
+- **Repo placement:** `packages/core/src/private-vault/shred.ts` (exists; extended here, with no second module beside it).
 - **Dependencies:** ENC-1204
 - **Acceptance:**
   - [ ] The limits are stated.
