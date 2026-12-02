@@ -27,7 +27,7 @@ Sometimes a secret has to reach one other person. These entries keep that path e
   - [ ] Forwarded copies cannot be re-exported.
 - **Test plan:** integration test per rule, manual script (export between two fixture accounts).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no export path.
+- **Baseline:** `[~]` BUILT: `computeEnvelopeChecksum` (`packages/core/src/share/index.ts:46`), `encodeShareString` (54), `decodeShareString` (68), `createShareEnvelope` (90). NOT BUILT: wrapping for one recipient key.
 - **Arabic and RTL:** The send action label is two Arabic words and the recipient picker shows names as authored.
 
 ### ENC-181 Verifying the recipient's key
@@ -55,7 +55,7 @@ Sometimes a secret has to reach one other person. These entries keep that path e
   - [ ] The record is local.
 - **Test plan:** unit test on the fingerprint format, manual script (change a fixture key and export again).
 - **Sources:** our design; SHA-256 for fingerprints is the rule in ENC-010.
-- **Baseline:** `[ ]` no fingerprint display.
+- **Baseline:** `[ ]` NOT BUILT: no recipient fingerprint display. Nearest is the paired-device fingerprint (`apps/web/src/components/PairedDevicesPanel.tsx:22`) and `isValidDeviceId` (`packages/core/src/device-discovery/identity.ts:38`).
 - **Arabic and RTL:** The fingerprint is Latin hex shown in a fixed width, with an Arabic label above it.
 
 ### ENC-182 The one-time link
@@ -83,7 +83,7 @@ Sometimes a secret has to reach one other person. These entries keep that path e
   - [ ] The sender sees only opened or not.
 - **Test plan:** integration test with an interrupted transfer, manual script (open a link twice).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no links.
+- **Baseline:** `[ ]` NOT BUILT: no one-time link. Nearest are `ChannelVisibilitySchema = 'link' | 'invite'` (`packages/core/src/share-channels/engine.ts:51`), `isInviteTokenFormat` and `hashInviteToken` (`packages/core/src/share-channels/invites.ts:21`, 26).
 - **Arabic and RTL:** The copy action label is one Arabic word and the link is shown in Latin.
 
 ### ENC-183 Opening an export
@@ -111,7 +111,7 @@ Sometimes a secret has to reach one other person. These entries keep that path e
   - [ ] The copy is independent.
 - **Test plan:** integration test on the locked case, manual script (open an export end to end).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no open flow.
+- **Baseline:** `[~]` BUILT: `decodeShareString` (`packages/core/src/share/index.ts:68`) and `packages/core/src/share-channels/import.ts`. NOT BUILT: opening an export addressed to a key.
 - **Arabic and RTL:** The sender note is Arabic and the sender name is as authored.
 
 ### ENC-184 Revoking an export
@@ -139,7 +139,7 @@ Sometimes a secret has to reach one other person. These entries keep that path e
   - [ ] The row stays without the blob.
 - **Test plan:** integration test on both states, manual script (revoke and then open the link).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no revocation.
+- **Baseline:** `[ ]` NOT BUILT: no revocation. Nearest are `expireBundles` (`packages/db/src/repos/export-bundles.ts:62`) and `SessionState` including `'revoked'` (`packages/core/src/auth/session.ts:86`).
 - **Arabic and RTL:** The dialog sentence is one Arabic line.
 
 ### ENC-185 The server's part is storage and a token
@@ -167,7 +167,7 @@ Sometimes a secret has to reach one other person. These entries keep that path e
   - [ ] The shape test exists.
 - **Test plan:** the shape test in CI, manual script (post an extra field and expect a rejection).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no route.
+- **Baseline:** `[~]` BUILT: `createBundle` (`packages/db/src/repos/export-bundles.ts:85`), `getBundleBytes` (160), `packages/db/src/migrations/106-export-bundles.ts`. NOT BUILT: a token that gates one open.
 - **Arabic and RTL:** No interface text.
 
 ### ENC-186 A recipient with no published key
@@ -195,7 +195,7 @@ Sometimes a secret has to reach one other person. These entries keep that path e
   - [ ] The no-key test exists.
 - **Test plan:** the no-key test in CI, manual script (try to export to a person without a vault).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no picker.
+- **Baseline:** `[ ]` NOT BUILT: no key directory. Nearest are `packages/core/src/device-discovery/identity.ts` and the fingerprint the pairing panel shows.
 - **Arabic and RTL:** The not-ready label is one Arabic word and the sentence is one line.
 
 ### ENC-187 Exporting several items
@@ -223,7 +223,7 @@ Sometimes a secret has to reach one other person. These entries keep that path e
   - [ ] The 51 item test exists.
 - **Test plan:** the cap test in CI, manual script (export five items).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no multi-item export.
+- **Baseline:** `[~]` BUILT: `listBundles` (`packages/db/src/repos/export-bundles.ts:142`), `setPinned` (181), `setSchedule` (218) over `BundleView` (43). NOT BUILT: several vault items in one export.
 - **Arabic and RTL:** The folder name is Arabic with the date in the app's digit style.
 
 ### ENC-188 What the export reveals to the server
@@ -251,7 +251,7 @@ Sometimes a secret has to reach one other person. These entries keep that path e
   - [ ] The text-match test exists.
 - **Test plan:** the text-match test in CI, manual script (open the dialog).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no dialog.
+- **Baseline:** `[ ]` NOT BUILT: no dialog. Nearest is `BundleView` (`packages/db/src/repos/export-bundles.ts:43`), the row the server holds.
 - **Arabic and RTL:** Both lines are Arabic and the learned line comes first.
 
 ### ENC-189 The export record
@@ -279,5 +279,5 @@ Sometimes a secret has to reach one other person. These entries keep that path e
   - [ ] The retention test exists.
 - **Test plan:** the retention test in CI, manual script (read the export list).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no record.
+- **Baseline:** `[~]` BUILT: export bundle rows (`packages/db/src/repos/export-bundles.ts:62`, 142) and `ACCESS_LOG_ACTIONS` (`packages/core/src/private-vault/access-log.ts:11`). NOT BUILT: a record tying an export to its recipient.
 - **Arabic and RTL:** The export list headers are Arabic and recipient names are as authored.
