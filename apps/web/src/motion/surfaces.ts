@@ -157,6 +157,11 @@ export const MOTION_SURFACES = {
     purpose: 'confirm interaction',
     note: 'The phone "All sections" sheet list: rows are already inside a drawer transition, so the list itself stays still and only confirms a tap.',
   },
+  'pages.share-reader': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'A share link opens on a page of text a stranger is reading: nothing enters, moves or reorders. Only the sign-in control confirms a press.',
+  },
   'import.rejections': {
     archetype: 'static',
     purpose: 'static',
