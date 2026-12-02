@@ -234,6 +234,160 @@ export const MOTION_SURFACES = {
     note: 'The counts panel settles in once beside the title; counts change in place with no animation.',
     reduced: 'fade',
   },
+
+  // Telemetry HUDs and readout panels: dense data surfaces stay still (blueprint §6).
+  'hud.adaptive-exam': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Adaptive Exam: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.analogical-transfer': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Analogical Transfer: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.argumentation': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Argumentation: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.cardiac-coherence': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Cardiac Coherence: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.cognitive-flexibility': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Cognitive Flexibility: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.cognitive-load': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Cognitive Load: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.concept-inspector': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Concept Inspector: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.concept-schema': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Concept Schema: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.counterfactual': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Counterfactual: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.deliberate-practice': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Deliberate Practice: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.desirable-difficulty': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Desirable Difficulty: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.dual-coding': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Dual Coding: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.dual-process': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Dual Process: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.element-interactivity': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Element Interactivity: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.epistemic-network': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Epistemic Network: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.faded-scaffolding': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Faded Scaffolding: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.feedback-studio': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Feedback Studio: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.feynman-explanation': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Feynman Explanation: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.generation-matrix': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Generation Matrix: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.leitner': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Leitner: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.reflective-equilibrium': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Reflective Equilibrium: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.representational-fluency': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Representational Fluency: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.self-regulated-learning': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Self Regulated Learning: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.spatial-locus': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Spatial Locus: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.technique-audit': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Technique Audit: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.threshold-liminal': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Threshold Liminal: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+  'hud.toulmin-argument': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Toulmin Argument: a dense telemetry/readout panel; stays still (blueprint section 6).',
+  },
+
+  // Route-level and marketplace surfaces registered during the adoption sweep.
+  'curriculum.overview': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Course overview: its ClayIn entrance choreography is hand-rolled until batch 2 replaces the call sites; the root registers as still.',
+  },
+  'exam.sim': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Exam simulator: a multi-view assessment surface; nothing moves while a timer can run. Wraps when the view roots are rebuilt in batch 3.',
+  },
+  'marketplace.card': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Listing card: the hover lift is tactile press feedback on the control itself; no entrance motion.',
+  },
 } as const satisfies Record<string, MotionSurfaceSpec>
 
 /** Every registered surface id. Using an unregistered id is a type error. */
