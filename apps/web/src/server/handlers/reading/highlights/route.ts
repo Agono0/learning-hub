@@ -25,6 +25,7 @@ import {
 } from '@learning-hub/db'
 import { extractHighlightCandidates } from '@learning-hub/core'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const resurfaceParamsSchema = z.object({
   mode: z.string().optional(),
@@ -68,7 +69,8 @@ const triageSchema = z.object({
   action: z.enum(['keep', 'discard'], { message: 'id and action required' }),
 })
 
-export async function GET(req: Request) {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const url = new URL(req.url)
   const parsed = resurfaceParamsSchema.safeParse(Object.fromEntries(url.searchParams))
   const mode = url.searchParams.get('mode')
@@ -82,9 +84,10 @@ export async function GET(req: Request) {
   const sourceId = url.searchParams.get('sourceId')
   const rows = listHighlights(sourceId ? { sourceId: Number(sourceId) } : {})
   return Response.json({ highlights: rows })
-}
+})
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, z.union([seenSchema, manualSchema, extractSchema]))
 
   if ('seenIds' in body) {
@@ -113,6 +116,7 @@ export const POST = withRoute(async (req: Request) => {
 })
 
 export const PATCH = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, z.union([linkSchema, triageSchema]))
   if (!('action' in body)) {
     const next = updateHighlightLink(body.id, { cardId: body.cardId, note: body.note })

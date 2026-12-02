@@ -11,6 +11,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { ownerHeaders } from './helpers/principal'
+import { OwnerRequest as Request } from './helpers/principal'
 const authed = (url: string, init?: RequestInit) =>
   new Request(url, { ...init, headers: { ...ownerHeaders(), ...(init?.headers ?? {}) } })
 
@@ -177,8 +178,8 @@ describe('/api/audio/tmr/cues', () => {
   })
 
   it('refuses a cue request with no credential', async () => {
-    expect((await M.tmr.GET(new Request(`${BASE}/api/audio/tmr/cues`))).status).toBe(401)
-    const bare = new Request(`${BASE}/api/audio/tmr/cues`, {
+    expect((await M.tmr.GET(new globalThis.Request(`${BASE}/api/audio/tmr/cues`))).status).toBe(401)
+    const bare = new globalThis.Request(`${BASE}/api/audio/tmr/cues`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify({ action: 'record_sleep_session', playedCount: 1, durationSeconds: 60 }),

@@ -22,6 +22,7 @@ import {
   saveSyncConfig,
 } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const syncProviderSchema = z.enum(['none', 'dropbox', 'github', 'gdrive', 'webdav'])
 
@@ -46,6 +47,7 @@ const syncActionSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const params = new URL(req.url).searchParams
   // ?view=merge-reports: the device-local merge report log (counts only), newest first.
   if (params.get('view') === 'merge-reports') {
@@ -80,6 +82,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const PUT = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, syncConfigSchema)
   saveSyncConfig(body)
   return Response.json({
@@ -89,6 +92,7 @@ export const PUT = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, syncActionSchema)
   // Device-local status record (HIS-033): every attempt leaves a trace, and a failed status
   // write never fails or hides the sync itself.
