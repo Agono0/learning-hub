@@ -557,6 +557,7 @@
     "api/tags",
     "api/tags/[id]",
     "api/tasks",
+    "api/tasks/archive",
     "api/tasks-attachments/[id]",
     "api/tasks-counters",
     "api/tasks-counters/[id]",

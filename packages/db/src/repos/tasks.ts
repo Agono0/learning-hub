@@ -1592,6 +1592,42 @@ export function getArchiveTier(taskId: number, database?: DbOrTx): ArchiveTierRo
   )
 }
 
+/**
+ * One archived task and the tier row that holds it. The tier row alone says a task is archived and
+ * nothing about which task it was, so a browse needs both halves joined.
+ */
+export interface ArchivedTask {
+  task: TaskItem
+  tier: ArchiveTier
+  archivedAt: string
+}
+
+/**
+ * The archive browse read (S3-11): archived tasks with their content, newest first, optionally
+ * narrowed to one tier. `listArchiveTiers` returns the tier rows without content and serves the
+ * finish-day pass; this is the read a person's screen needs.
+ */
+export function listArchivedTasks(
+  opts: { tier?: ArchiveTier; limit?: number } = {},
+  database?: DbOrTx,
+): ArchivedTask[] {
+  return run((conn) => {
+    const rows = conn
+      .select({ tier: taskArchiveTiers, item: taskItems })
+      .from(taskArchiveTiers)
+      .innerJoin(taskItems, eq(taskItems.id, taskArchiveTiers.taskId))
+      .where(opts.tier === undefined ? undefined : eq(taskArchiveTiers.tier, opts.tier))
+      .orderBy(desc(taskArchiveTiers.archivedAt), desc(taskArchiveTiers.id))
+      .limit(rowLimit(opts.limit ?? 500))
+      .all()
+    return rows.map((row) => ({
+      task: taskFromRow(conn, row.item),
+      tier: row.tier.tier as ArchiveTier,
+      archivedAt: row.tier.archivedAt,
+    }))
+  }, database)
+}
+
 /** Archive a task into a tier (upsert — re-archiving moves the tier). */
 export function archiveTaskItem(
   taskId: number,

@@ -29,6 +29,7 @@ import { TaskDetail } from '@/components/tasks/TaskDetail'
 import { GroupedTaskList } from '@/components/tasks/GroupedTaskList'
 import { TaskViewCustomizer } from '@/components/tasks/TaskViewCustomizer'
 import { SaveViewBar } from '@/components/tasks/SaveViewBar'
+import { ArchiveView } from '@/components/tasks/ArchiveView'
 import { TrashView } from '@/components/tasks/TrashView'
 import { groupTasks } from '@/lib/task-groups'
 import {
@@ -108,6 +109,7 @@ export default function TasksPage() {
 
   const [undoEntry, setUndoEntry] = useState<TaskUndoEntry | null>(null)
   const [trashOpen, setTrashOpen] = useState(false)
+  const [archiveOpen, setArchiveOpen] = useState(false)
   const [viewOpen, setViewOpen] = useState(false)
   const [viewSettings, setViewSettings] = useState<TaskViewSettings>(defaultTaskViewSettings())
 
@@ -404,6 +406,9 @@ export default function TasksPage() {
           <Button variant="ghost" onClick={() => setTrashOpen(true)}>
             Recently deleted
           </Button>
+          <Button variant="ghost" onClick={() => setArchiveOpen(true)}>
+            Archive
+          </Button>
         </div>
         <Link
           href="/tasks/finish-day"
@@ -684,6 +689,10 @@ export default function TasksPage() {
           />
           <SaveViewBar filter={{}} sortBy={viewSettings.sortBy} groupBy={viewSettings.groupBy} />
         </div>
+      </Sheet>
+
+      <Sheet open={archiveOpen} onClose={() => setArchiveOpen(false)} title="Archive">
+        <ArchiveView onRestored={() => invalidate()} />
       </Sheet>
 
       <Sheet open={trashOpen} onClose={() => setTrashOpen(false)} title="Recently deleted">
