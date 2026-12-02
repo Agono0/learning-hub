@@ -33,7 +33,8 @@ const get = (query = '', headers: Record<string, string> = {}) =>
 
 /** Inserts one finished session record on a local date. */
 function seed(localDate: string, minutes: number, startedAt = `${localDate}T09:00:00.000Z`) {
-  dbm.getDb()
+  dbm
+    .getDb()
     .insert(dbm.focusSessionRecords)
     .values({
       id: `rec-${localDate}-${minutes}-${Math.random().toString(36).slice(2, 8)}`,

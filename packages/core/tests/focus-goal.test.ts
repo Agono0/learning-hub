@@ -34,11 +34,13 @@ describe('normalizeFocusGoalSettings', () => {
   })
 
   it('accepts 0 minutes as "no goal" and keeps it', () => {
-    expect(normalizeFocusGoalSettings({ dailyMinutes: 0, blockMinutes: 25, restDays: [] })).toEqual({
-      dailyMinutes: 0,
-      blockMinutes: 25,
-      restDays: [],
-    })
+    expect(normalizeFocusGoalSettings({ dailyMinutes: 0, blockMinutes: 25, restDays: [] })).toEqual(
+      {
+        dailyMinutes: 0,
+        blockMinutes: 25,
+        restDays: [],
+      },
+    )
   })
 
   it('falls back to the defaults on a bad shape, a bad weekday or a negative goal', () => {
@@ -59,7 +61,8 @@ describe('normalizeFocusGoalSettings', () => {
 
   it('rejects a goal above 600 minutes and a block below 5', () => {
     expect(
-      normalizeFocusGoalSettings({ dailyMinutes: 601, blockMinutes: 25, restDays: [] }).dailyMinutes,
+      normalizeFocusGoalSettings({ dailyMinutes: 601, blockMinutes: 25, restDays: [] })
+        .dailyMinutes,
     ).toBe(DEFAULT_FOCUS_GOAL_SETTINGS.dailyMinutes)
     expect(
       normalizeFocusGoalSettings({ dailyMinutes: 90, blockMinutes: 4, restDays: [] }).blockMinutes,

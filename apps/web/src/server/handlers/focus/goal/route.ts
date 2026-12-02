@@ -31,12 +31,7 @@ import { readQuery, tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
 const querySchema = z.object({
-  dailyMinutes: z.coerce
-    .number()
-    .int()
-    .min(0)
-    .max(FOCUS_GOAL_MINUTES_RANGE.max)
-    .optional(),
+  dailyMinutes: z.coerce.number().int().min(0).max(FOCUS_GOAL_MINUTES_RANGE.max).optional(),
   blockMinutes: z.coerce
     .number()
     .int()

@@ -102,7 +102,11 @@ export function FocusGoalCard() {
       setFieldError('daily')
       return
     }
-    if (block === null || block < FOCUS_BLOCK_MINUTES_RANGE.min || block > FOCUS_BLOCK_MINUTES_RANGE.max) {
+    if (
+      block === null ||
+      block < FOCUS_BLOCK_MINUTES_RANGE.min ||
+      block > FOCUS_BLOCK_MINUTES_RANGE.max
+    ) {
       setFieldError('block')
       return
     }

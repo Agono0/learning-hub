@@ -155,9 +155,7 @@ export function dayGoalProgress(input: DayGoalInput): DayGoalProgress {
   const blocksRemaining =
     remainingMinutes > 0 ? Math.floor(remainingMinutes / settings.blockMinutes) : 0
   const nextBlockMinutes =
-    remainingMinutes >= MIN_BLOCK_MINUTES
-      ? Math.min(settings.blockMinutes, remainingMinutes)
-      : 0
+    remainingMinutes >= MIN_BLOCK_MINUTES ? Math.min(settings.blockMinutes, remainingMinutes) : 0
   return {
     enabled,
     restDay,

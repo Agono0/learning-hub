@@ -53,8 +53,7 @@ export const en: Record<string, string> = {
 
 export const ar: Record<string, string> = {
   'focusGoal.title': 'هدف التركيز اليومي',
-  'focusGoal.subtitle':
-    'عدد دقائق تركيز تختاره لنفسك. الهدف هدفك: تفويته لا يكسر شيئًا.',
+  'focusGoal.subtitle': 'عدد دقائق تركيز تختاره لنفسك. الهدف هدفك: تفويته لا يكسر شيئًا.',
   'focusGoal.todayHeading': 'اليوم',
   'focusGoal.progressLine': '{done} من {goal} دقيقة تركيز',
   'focusGoal.remainingLine': 'باقي {minutes} دقيقة',

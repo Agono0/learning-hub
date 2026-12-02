@@ -83,7 +83,12 @@ await build({
       name: 'lh-aliases',
       setup(b) {
         const withExtension = (base) => {
-          for (const candidate of [`${base}.tsx`, `${base}.ts`, `${base}/index.tsx`, `${base}/index.ts`]) {
+          for (const candidate of [
+            `${base}.tsx`,
+            `${base}.ts`,
+            `${base}/index.tsx`,
+            `${base}/index.ts`,
+          ]) {
             if (existsSync(candidate)) return candidate
           }
           return base
@@ -114,8 +119,9 @@ const globals = readFileSync(join(webRoot, 'app/globals.css'), 'utf8').replace(
   /^@import\s+'katex[^']*';$/m,
   '',
 )
-const css = (await postcss([tailwind()]).process(globals, { from: join(webRoot, 'app/globals.css') }))
-  .css
+const css = (
+  await postcss([tailwind()]).process(globals, { from: join(webRoot, 'app/globals.css') })
+).css
 
 /* 3. The states a person can land on. */
 const today = (patch) => ({
@@ -142,21 +148,110 @@ const week = {
   ratio: 0.6,
   todayIndex: 3,
   days: [
-    { key: '2026-11-30', weekday: 1, restDay: false, goalMinutes: 90, focusedMinutes: 90, met: true, isFuture: false },
-    { key: '2026-12-01', weekday: 2, restDay: false, goalMinutes: 90, focusedMinutes: 30, met: false, isFuture: false },
-    { key: '2026-12-02', weekday: 3, restDay: true, goalMinutes: 0, focusedMinutes: 0, met: false, isFuture: false },
-    { key: '2026-12-03', weekday: 4, restDay: false, goalMinutes: 90, focusedMinutes: 95, met: true, isFuture: false },
-    { key: '2026-12-04', weekday: 5, restDay: false, goalMinutes: 90, focusedMinutes: 0, met: false, isFuture: true },
-    { key: '2026-12-05', weekday: 6, restDay: false, goalMinutes: 90, focusedMinutes: 0, met: false, isFuture: true },
-    { key: '2026-12-06', weekday: 7, restDay: false, goalMinutes: 90, focusedMinutes: 0, met: false, isFuture: true },
+    {
+      key: '2026-11-30',
+      weekday: 1,
+      restDay: false,
+      goalMinutes: 90,
+      focusedMinutes: 90,
+      met: true,
+      isFuture: false,
+    },
+    {
+      key: '2026-12-01',
+      weekday: 2,
+      restDay: false,
+      goalMinutes: 90,
+      focusedMinutes: 30,
+      met: false,
+      isFuture: false,
+    },
+    {
+      key: '2026-12-02',
+      weekday: 3,
+      restDay: true,
+      goalMinutes: 0,
+      focusedMinutes: 0,
+      met: false,
+      isFuture: false,
+    },
+    {
+      key: '2026-12-03',
+      weekday: 4,
+      restDay: false,
+      goalMinutes: 90,
+      focusedMinutes: 95,
+      met: true,
+      isFuture: false,
+    },
+    {
+      key: '2026-12-04',
+      weekday: 5,
+      restDay: false,
+      goalMinutes: 90,
+      focusedMinutes: 0,
+      met: false,
+      isFuture: true,
+    },
+    {
+      key: '2026-12-05',
+      weekday: 6,
+      restDay: false,
+      goalMinutes: 90,
+      focusedMinutes: 0,
+      met: false,
+      isFuture: true,
+    },
+    {
+      key: '2026-12-06',
+      weekday: 7,
+      restDay: false,
+      goalMinutes: 90,
+      focusedMinutes: 0,
+      met: false,
+      isFuture: true,
+    },
   ],
 }
 
 const states = [
   ['in progress', today({})],
-  ['met with surplus', today({ focusedMinutes: 120, remainingMinutes: 0, ratio: 1, met: true, overMinutes: 30, blocksRemaining: 0, nextBlockMinutes: 0 })],
-  ['rest day', today({ restDay: true, goalMinutes: 0, remainingMinutes: 0, ratio: 0, plannedBlocks: 0, blocksRemaining: 0, nextBlockMinutes: 0 })],
-  ['goal off', today({ enabled: false, goalMinutes: 0, remainingMinutes: 0, ratio: 0, plannedBlocks: 0, blocksRemaining: 0, nextBlockMinutes: 0 })],
+  [
+    'met with surplus',
+    today({
+      focusedMinutes: 120,
+      remainingMinutes: 0,
+      ratio: 1,
+      met: true,
+      overMinutes: 30,
+      blocksRemaining: 0,
+      nextBlockMinutes: 0,
+    }),
+  ],
+  [
+    'rest day',
+    today({
+      restDay: true,
+      goalMinutes: 0,
+      remainingMinutes: 0,
+      ratio: 0,
+      plannedBlocks: 0,
+      blocksRemaining: 0,
+      nextBlockMinutes: 0,
+    }),
+  ],
+  [
+    'goal off',
+    today({
+      enabled: false,
+      goalMinutes: 0,
+      remainingMinutes: 0,
+      ratio: 0,
+      plannedBlocks: 0,
+      blocksRemaining: 0,
+      nextBlockMinutes: 0,
+    }),
+  ],
 ]
 
 const MEASURE = `
@@ -253,8 +348,12 @@ ${MEASURE}
   }
   const report = JSON.parse(match[1].replace(/&quot;/g, '"').replace(/&amp;/g, '&'))
   results.push({ locale, ...report })
-  if (report.pageSideways) failures.push(`${locale}: the page scrolls sideways (${report.docWidth}px > ${report.width}px)`)
-  for (const o of report.overflows) failures.push(`${locale}: <${o.tag}> overflows (${o.scrollWidth}px > ${o.clientWidth}px) ${o.cls}`)
+  if (report.pageSideways)
+    failures.push(`${locale}: the page scrolls sideways (${report.docWidth}px > ${report.width}px)`)
+  for (const o of report.overflows)
+    failures.push(
+      `${locale}: <${o.tag}> overflows (${o.scrollWidth}px > ${o.clientWidth}px) ${o.cls}`,
+    )
 
   execFileSync(
     'google-chrome',
