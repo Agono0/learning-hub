@@ -80,7 +80,7 @@ export function StudyTogetherPanel() {
         <TextField
           label={t('rooms.field.code')}
           value={code}
-          onChange={(event) => setCode(event.target.value)}
+          onChange={(event: React.ChangeEvent<HTMLInputElement>) => setCode(event.target.value)}
           placeholder={t('rooms.field.codePlaceholder')}
           inputMode="text"
           autoCapitalize="characters"
@@ -101,7 +101,7 @@ export function StudyTogetherPanel() {
         <TextField
           label={t('rooms.field.title')}
           value={title}
-          onChange={(event) => setTitle(event.target.value)}
+          onChange={(event: React.ChangeEvent<HTMLInputElement>) => setTitle(event.target.value)}
           placeholder={t('rooms.field.titlePlaceholder')}
           maxLength={80}
         />

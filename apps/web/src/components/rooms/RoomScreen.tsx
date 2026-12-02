@@ -249,7 +249,7 @@ export function RoomScreen({ code }: { code: string }) {
           <TextField
             label={t('rooms.chat.title')}
             value={chatInput}
-            onChange={(event) => setChatInput(event.target.value)}
+            onChange={(event: React.ChangeEvent<HTMLInputElement>) => setChatInput(event.target.value)}
             placeholder={t('rooms.chat.placeholder')}
             maxLength={500}
           />
