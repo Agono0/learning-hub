@@ -257,7 +257,6 @@ export * as shortcutBindings from './settings/shortcut-bindings'
 export * as reminderSchedule from './reminders/schedule'
 export * as localeNegotiation from './i18n/locale-negotiation'
 export * as messageLint from './i18n/message-lint'
-
 export * as determinismScan from './tests/determinism'
 export * as suiteDurations from './tests/durations'
 
@@ -286,3 +285,4 @@ export * as perfRoutes from './perf/routes'
 export * as perfHeavy from './perf/heavy'
 export * as perfReport from './perf/report'
 export * as perfRecord from './perf/record'
+export * as studyPlanRules from './study-plan-rules'
