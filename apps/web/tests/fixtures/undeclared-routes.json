@@ -243,6 +243,7 @@
     "api/devices/pairing",
     "api/devices/pairing/relay",
     "api/diagnostics/capacity",
+    "api/diagnostics/contributor-docs",
     "api/diagnostics/spec-honesty",
     "api/diagnostics/spec-registry",
     "api/dialectic/arena",

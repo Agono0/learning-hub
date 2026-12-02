@@ -228,6 +228,35 @@ export const en: Record<string, string> = {
   'diagnostics.registry.detail.adr-missing-date': 'no Date line',
   'diagnostics.registry.detail.adr-missing-from-index': 'no row in docs/adr/README.md',
   'diagnostics.registry.detail.docs-index-broken-link': 'link target {target} does not exist',
+  'diagnostics.contrib.title': 'Contributor docs',
+  'diagnostics.contrib.subtitle':
+    'The contributor guide against the owner gate, and the docs index against its own tree.',
+  'diagnostics.contrib.unmeasured':
+    'The contributor docs have not been measured in this build, so the panel has nothing to show.',
+  'diagnostics.contrib.counts':
+    'Top-level docs: {docs} · forbidden commands taught: {forbidden} · unreachable docs: {unreachable}',
+  'diagnostics.contrib.commit': 'commit {commit}',
+  'diagnostics.contrib.gate': 'The local gate',
+  'diagnostics.contrib.gate.allowed': 'Allowed locally',
+  'diagnostics.contrib.gate.forbidden': 'CI only',
+  'diagnostics.contrib.gate.unstated':
+    'The manual no longer states the gate in the wording this check reads, so it fell back to the last known list.',
+  'diagnostics.contrib.problems': 'Findings',
+  'diagnostics.contrib.listsFromCheck':
+    'The findings come from the last check run; only the counts are committed.',
+  'diagnostics.contrib.emptyTitle': 'Nothing found',
+  'diagnostics.contrib.emptyBody':
+    'The guide teaches the gate the manual states, and every top-level doc is reachable from the index.',
+  'diagnostics.contrib.detail.forbidden-command-taught':
+    'teaches {command}, which AGENTS.md rule 17 forbids locally',
+  'diagnostics.contrib.detail.allowed-command-not-taught':
+    'the gate allows {command} and this guide never names it',
+  'diagnostics.contrib.detail.doc-unreachable': 'no link from the docs index reaches this file',
+  'diagnostics.contrib.detail.gate-not-stated':
+    'the local gate is not stated in the wording this check reads',
+  'diagnostics.hub.contrib.title': 'Contributor docs',
+  'diagnostics.hub.contrib.body':
+    'The guide against the owner gate, and every top-level doc reachable from the index.',
   'diagnostics.registry.title': 'Spec registry',
   'diagnostics.registry.subtitle':
     'The product spec read as a registry: ids, entry shapes, dependencies and decision records, measured rather than assumed.',
@@ -2062,6 +2091,31 @@ export const ar: Record<string, string> = {
   'diagnostics.registry.detail.adr-missing-date': 'لا يوجد سطر تاريخ',
   'diagnostics.registry.detail.adr-missing-from-index': 'لا يوجد صف في docs/adr/README.md',
   'diagnostics.registry.detail.docs-index-broken-link': 'هدف الرابط {target} غير موجود',
+  'diagnostics.contrib.title': 'وثائق المساهمين',
+  'diagnostics.contrib.subtitle': 'دليل المساهمة أمام قاعدة المالك، وفهرس الوثائق أمام شجرته.',
+  'diagnostics.contrib.unmeasured': 'لم تُقس وثائق المساهمين في هذا البناء، فلا شيء يعرضه اللوح.',
+  'diagnostics.contrib.counts':
+    'الوثائق العليا: {docs} · أوامر محظورة تُدرَّس: {forbidden} · وثائق لا يصل إليها الفهرس: {unreachable}',
+  'diagnostics.contrib.commit': 'الإيداع {commit}',
+  'diagnostics.contrib.gate': 'البوابة المحلية',
+  'diagnostics.contrib.gate.allowed': 'مسموح محليًا',
+  'diagnostics.contrib.gate.forbidden': 'في CI فقط',
+  'diagnostics.contrib.gate.unstated':
+    'لم يعد الدليل يذكر البوابة بالصيغة التي يقرأها هذا الفحص، فاستُخدمت آخر قائمة معروفة.',
+  'diagnostics.contrib.problems': 'الملاحظات',
+  'diagnostics.contrib.listsFromCheck': 'الملاحظات من آخر تشغيل للفحص؛ الأعداد وحدها محفوظة.',
+  'diagnostics.contrib.emptyTitle': 'لا شيء',
+  'diagnostics.contrib.emptyBody':
+    'الدليل يعلّم البوابة التي يذكرها الدليل الأساسي، وكل وثيقة عليا يصل إليها الفهرس.',
+  'diagnostics.contrib.detail.forbidden-command-taught':
+    'يعلّم {command}، وهي ممنوعة محليًا بقاعدة 17 في AGENTS.md',
+  'diagnostics.contrib.detail.allowed-command-not-taught':
+    'البوابة تسمح بـ {command} وهذا الدليل لا يذكرها',
+  'diagnostics.contrib.detail.doc-unreachable': 'لا رابط من فهرس الوثائق يصل إلى هذا الملف',
+  'diagnostics.contrib.detail.gate-not-stated':
+    'البوابة المحلية غير مذكورة بالصيغة التي يقرأها هذا الفحص',
+  'diagnostics.hub.contrib.title': 'وثائق المساهمين',
+  'diagnostics.hub.contrib.body': 'الدليل أمام قاعدة المالك، وكل وثيقة عليا يصل إليها الفهرس.',
   'diagnostics.registry.title': 'سجل المواصفة',
   'diagnostics.registry.subtitle':
     'المواصفة مقروءة كسجل: المعرّفات وأشكال المداخل والاعتماديات وسجلات القرار، مقيسة لا مفترضة.',

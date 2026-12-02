@@ -312,6 +312,7 @@ import * as linkIndexDiagnostics from '../server/handlers/link-index/diagnostics
 import * as diagnosticsSpecHonesty from '../server/handlers/diagnostics/spec-honesty/route'
 import * as diagnosticsCapacity from '../server/handlers/diagnostics/capacity/route'
 import * as diagnosticsSpecRegistry from '../server/handlers/diagnostics/spec-registry/route'
+import * as diagnosticsContributorDocs from '../server/handlers/diagnostics/contributor-docs/route'
 // L2: saved page templates (spec 04 PGS-006, PGS-123).
 import * as pagesNewSettings from '../server/handlers/pages/new-settings/route'
 import * as pagesGraphPath from '../server/handlers/pages/graph/shortest-path/route'
@@ -1297,6 +1298,7 @@ add('link-index/diagnostics', linkIndexDiagnostics)
 add('diagnostics/spec-honesty', diagnosticsSpecHonesty)
 add('diagnostics/capacity', diagnosticsCapacity)
 add('diagnostics/spec-registry', diagnosticsSpecRegistry)
+add('diagnostics/contributor-docs', diagnosticsContributorDocs)
 add('pages/new-settings', pagesNewSettings)
 add('pages/graph/path', pagesGraphPath)
 add('pages/graph/common', pagesGraphCommon)

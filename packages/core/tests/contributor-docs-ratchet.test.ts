@@ -5,7 +5,7 @@
  * this fails the moment a guide teaches a command the owner rule forbids, or a top-level doc is added
  * to `docs/` without a link from the index — the two failures this lane was opened for.
  */
-import { readdirSync, readFileSync } from 'node:fs'
+import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
@@ -20,6 +20,9 @@ import {
 const CORE = join(dirname(fileURLToPath(import.meta.url)), '..')
 const REPO = join(CORE, '..', '..')
 const DOCS = join(REPO, 'docs')
+/** Written with UPDATE_CONTRIBUTOR_DOCS=1 and never by a normal run; ignored by git. */
+const ARTIFACT_DIR = join(CORE, '.contributor-docs')
+const ARTIFACT = join(ARTIFACT_DIR, 'artifact.json')
 
 function markdown(dir: string, base: string): DocFile[] {
   const files: DocFile[] = []
@@ -68,5 +71,26 @@ describe('the contributor docs against the owner gate', () => {
 
   it('does not let a ratcheted count grow past the baseline', () => {
     expect(contributorGrowth(analysis(), CONTRIBUTOR_DOCS_BASELINE.counts)).toEqual([])
+  })
+
+  it('writes the findings for the panel when asked, and only when asked', () => {
+    if (process.env.UPDATE_CONTRIBUTOR_DOCS !== '1') return
+    const measured = analysis()
+    mkdirSync(ARTIFACT_DIR, { recursive: true })
+    writeFileSync(
+      ARTIFACT,
+      `${JSON.stringify(
+        {
+          measuredAt: new Date().toISOString(),
+          commit: process.env.GIT_COMMIT ?? CONTRIBUTOR_DOCS_BASELINE.commit,
+          gate: measured.gate,
+          counts: measured.counts,
+          problems: measured.problems,
+        },
+        null,
+        2,
+      )}\n`,
+    )
+    expect(measured.counts.topLevelDocs).toBeGreaterThan(50)
   })
 })

@@ -125,3 +125,5 @@ shots.mjs
 packages/core/.spec-honesty/
 # Generated spec-registry measurement (per-entry lists); the counts live in spec-registry.baseline.ts.
 packages/core/.spec-registry/
+# Generated contributor-docs measurement (per-file findings); the counts live in contributor-docs.baseline.ts.
+packages/core/.contributor-docs/

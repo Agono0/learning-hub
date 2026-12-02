@@ -15,7 +15,7 @@ import React from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { createTranslator } from '@learning-hub/core'
 import Link from 'next/link'
-import { ArrowRight, FileWarning, Gauge, ListChecks } from 'lucide-react'
+import { ArrowRight, BookOpen, FileWarning, Gauge, ListChecks } from 'lucide-react'
 import { apiGet } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { PageHeader } from '@/ui'
@@ -128,6 +128,20 @@ export default function DiagnosticsPage() {
             </span>
             <span className="text-sm text-secondary">{t('diagnostics.hub.registry.body')}</span>
             <span className="text-xs text-tertiary">{t('diagnostics.registry.listsFromCheck')}</span>
+          </Link>
+        </li>
+        <li>
+          <Link
+            className="flex h-full flex-col gap-2 rounded-2xl border border-neutral-200 p-4 hover:border-neutral-300 dark:border-(--hub-border)"
+            href="/diagnostics/contributor-docs"
+          >
+            <span className="flex items-center gap-2 text-sm font-semibold text-strong">
+              <BookOpen className="h-4 w-4 text-ac-text" aria-hidden />
+              {t('diagnostics.hub.contrib.title')}
+              <ArrowRight className="ms-auto h-4 w-4 text-tertiary rtl:-scale-x-100" aria-hidden />
+            </span>
+            <span className="text-sm text-secondary">{t('diagnostics.hub.contrib.body')}</span>
+            <span className="text-xs text-tertiary">{t('diagnostics.contrib.listsFromCheck')}</span>
           </Link>
         </li>
       </ul>
