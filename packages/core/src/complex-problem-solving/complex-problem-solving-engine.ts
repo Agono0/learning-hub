@@ -383,6 +383,8 @@ export function simulateMicroWorldStep(
   nextState: MicroWorldState
   stepFeedback: string[]
   collapseWarning?: string
+  /** Selected ids this scenario does not define. They change nothing and earn nothing. */
+  unknownPolicyIds: string[]
 } {
   const scenario = getMicroWorldScenario(scenarioId) || CANONICAL_CPS_SCENARIOS[0]!
   const newValues = { ...currentState.variableValues }
@@ -405,25 +407,33 @@ export function simulateMicroWorldStep(
     }
   }
 
-  // 2. Execute new selected policies
+  // 2. Execute new selected policies. A policy id this scenario does not define is
+  // not a decision: it changes no variable, so it must not be recorded as executed
+  // either, or it would count toward side-effect anticipation and thematic focus
+  // (CPX-101). The ids are reported back so a host can say why a choice did nothing.
+  const unknownPolicyIds: string[] = []
+  const executedThisCycle: string[] = []
   for (const pid of selectedPolicyIds) {
     const policy = scenario.availablePolicies.find((p) => p.id === pid)
-    if (policy) {
-      const current = newValues[policy.primaryTargetId] ?? 0
-      newValues[policy.primaryTargetId] = Math.round((current + policy.directDelta) * 10) / 10
-      stepFeedback.push(
-        `Executed ${policy.name}: delta ${policy.directDelta > 0 ? '+' : ''}${policy.directDelta}`,
-      )
+    if (!policy) {
+      if (!unknownPolicyIds.includes(pid)) unknownPolicyIds.push(pid)
+      continue
+    }
+    const current = newValues[policy.primaryTargetId] ?? 0
+    newValues[policy.primaryTargetId] = Math.round((current + policy.directDelta) * 10) / 10
+    executedThisCycle.push(policy.id)
+    stepFeedback.push(
+      `Executed ${policy.name}: delta ${policy.directDelta > 0 ? '+' : ''}${policy.directDelta}`,
+    )
 
-      // Queue delayed side effects
-      for (const se of policy.delayedSideEffects) {
-        remainingDelays.push({
-          targetVariableId: se.targetVariableId,
-          cyclesRemaining: se.delayPeriods,
-          delta: Math.round(policy.directDelta * se.multiplier * 10) / 10,
-          description: se.description,
-        })
-      }
+    // Queue delayed side effects
+    for (const se of policy.delayedSideEffects) {
+      remainingDelays.push({
+        targetVariableId: se.targetVariableId,
+        cyclesRemaining: se.delayPeriods,
+        delta: Math.round(policy.directDelta * se.multiplier * 10) / 10,
+        description: se.description,
+      })
     }
   }
 
@@ -447,7 +457,7 @@ export function simulateMicroWorldStep(
     inspectedVariables: Array.from(
       new Set([...currentState.inspectedVariables, ...inspectedVariableIds]),
     ),
-    executedPolicyIds: [...currentState.executedPolicyIds, ...selectedPolicyIds],
+    executedPolicyIds: [...currentState.executedPolicyIds, ...executedThisCycle],
     systemCollapsed: collapsed,
     collapseReason,
   }
@@ -456,6 +466,7 @@ export function simulateMicroWorldStep(
     nextState,
     stepFeedback,
     collapseWarning: collapseReason,
+    unknownPolicyIds,
   }
 }
 
@@ -468,9 +479,16 @@ export function evaluateCPSSession(
 ): CPSSessionEvaluation {
   const scenario = getMicroWorldScenario(scenarioId) || CANONICAL_CPS_SCENARIOS[0]!
 
+  // The state arrives from a browser, so the executed list is only as trustworthy as
+  // the caller. An id this scenario does not define was never a decision it could take,
+  // and letting it through would let a client inflate side-effect anticipation and
+  // thematic focus by naming policies that do not exist (CPX-101, CPX-102).
+  const knownPolicyIds = new Set(scenario.availablePolicies.map((p) => p.id))
+  const executedPolicyIds = finalState.executedPolicyIds.filter((id) => knownPolicyIds.has(id))
+
   const dce = calculateDynamicControlEfficiency(scenario, finalState)
-  const seai = calculateSideEffectAnticipationIndex(scenario, finalState.executedPolicyIds)
-  const tfs = calculateThematicFocusScore(scenario, finalState.executedPolicyIds)
+  const seai = calculateSideEffectAnticipationIndex(scenario, executedPolicyIds)
+  const tfs = calculateThematicFocusScore(scenario, executedPolicyIds)
   const fmr = calculateFeedbackMonitoringRatio(scenario, finalState.inspectedVariables)
   const cpsi = calculateCompositeCPSIndex(dce, seai, tfs, fmr)
   const { tier, description } = determineCognitiveControlTier(cpsi)
@@ -496,7 +514,7 @@ export function evaluateCPSSession(
         'Kept repeating interventions in one domain while other critical variables were failing.',
       mitigation: 'Scan every critical variable each cycle and widen the interventions to match.',
     })
-  } else if (tfs < 60 && finalState.executedPolicyIds.length >= 3) {
+  } else if (tfs < 60 && executedPolicyIds.length >= 3) {
     detectedPathologies.push({
       pathology: 'thematic_vagabonding',
       title: 'Thematic Vagabonding',

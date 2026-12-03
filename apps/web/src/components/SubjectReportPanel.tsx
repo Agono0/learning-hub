@@ -223,10 +223,16 @@ export function SubjectReportPanel({
                     <p className="text-sm">
                       {t.t(`l9.reports.subject.${report.subjectKind}`)} · {report.subjectId}
                     </p>
-                    <p className="text-xs text-faint">
-                      {t.t(STATE_KEY[report.state])}
-                      {report.closingReason ? ` · ${report.closingReason}` : ''}
-                    </p>
+                    <p className="text-xs text-faint">{t.t(STATE_KEY[report.state])}</p>
+                    {report.closingReason ? (
+                      // The closing reason is a moderator's own words, not a label: it keeps its own
+                      // direction and is named, so it reads as someone's sentence rather than as
+                      // part of the state line. The route stores free text, so there is nothing to
+                      // translate here and nothing to map.
+                      <p className="text-xs text-faint" dir="auto">
+                        {t.t('l9.reports.closingReason')}: {report.closingReason}
+                      </p>
+                    ) : null}
                     <p className="text-xs text-faint">{report.id}</p>
                   </li>
                 ))}

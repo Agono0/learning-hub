@@ -7,6 +7,7 @@
 import { z } from 'zod'
 import { deletePalace, getPalaceWithItems, updatePalace } from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const patchPalaceSchema = z.object({
   name: z.string().optional(),
@@ -29,15 +30,17 @@ function parseId(id: string): number {
   return palaceId
 }
 
-export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> }) {
+export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
+  requirePrincipal(req)
   const { id } = await ctx.params
   const palaceId = Number(id)
   const result = getPalaceWithItems(palaceId)
   if (!result) return Response.json({ error: 'not found' }, { status: 404 })
   return Response.json(result)
-}
+})
 
 export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
+  requirePrincipal(req)
   const { id } = await ctx.params
   const palaceId = parseId(id)
   const body = await readJson(req, patchPalaceSchema)
@@ -46,7 +49,8 @@ export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id:
   return Response.json({ ok: true, palace: result.palace, items: result.items })
 })
 
-export const DELETE = withRoute(async (_req: Request, ctx: { params: Promise<{ id: string }> }) => {
+export const DELETE = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
+  requirePrincipal(req)
   const { id } = await ctx.params
   const palaceId = parseId(id)
   deletePalace(palaceId)

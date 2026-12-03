@@ -7,7 +7,9 @@
 //! notifications, haptics, logging and window management.
 
 mod focus;
+mod discovery;
 mod idle;
+mod lan_listen;
 mod loopback_http;
 // Max Focus lock windows (M2-05, wired as commands in M2-23). WINDOWS DESKTOP
 // ONLY: the fullscreen lock windows use desktop-only window APIs
@@ -162,6 +164,17 @@ fn serve_slot_protocol(
 pub fn run() {
     let builder = tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![
+            // LAN listener (spec 26 LSYN-017): the relay in the hub worker reaches these through the
+            // main thread. Without them here nothing it calls can be invoked at all.
+            lan_listen::lan_listen_start,
+            lan_listen::lan_read,
+            lan_listen::lan_write,
+            lan_listen::lan_close,
+            lan_listen::lan_listen_stop,
+            discovery::discovery_open,
+            discovery::discovery_send,
+            discovery::discovery_announce,
+            discovery::discovery_close,
             focus::focus_lock_apply,
             idle::system_idle_ms,
             focus::focus_lock_release,
