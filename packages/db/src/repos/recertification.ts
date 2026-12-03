@@ -68,7 +68,7 @@ function classify(
   if (row.state === 'revoked' || displayState(row.state, row.expiresAt, now) === 'expired') {
     return { kind: 'skipped' }
   }
-  const v = reissueVerdict(row.courseId, db)
+  const v = reissueVerdict(row.courseId, row.userId, db)
   if (v.ok) return { kind: 'reissued' }
   return v.error.code === 'nothing_changed'
     ? { kind: 'current' }
@@ -214,7 +214,8 @@ export function runRecertificationBatch(
     let outcome: RecertOutcome = pre
     if (pre.kind === 'reissued') {
       try {
-        const res = doReissue(cert.courseId, actor, now, db)
+        // The row's own learner, not the caller: a course holds one certificate per learner.
+        const res = doReissue(cert.courseId, actor, now, db, cert.userId)
         outcome = res.ok
           ? { kind: 'reissued' }
           : res.error.code === 'nothing_changed'

@@ -16,12 +16,22 @@
 import { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useRouter } from 'next/navigation'
-import { Archive, ClipboardList, Pencil, Play, Plus, Download } from 'lucide-react'
+import {
+  Archive,
+  ClipboardList,
+  Pencil,
+  Play,
+  Plus,
+  Download,
+  RotateCcw,
+  Trash2,
+} from 'lucide-react'
 import { createTranslator } from '@learning-hub/core'
 import {
   EXAM_PROFILE_PRESETS,
   PRESET_DISCLAIMER_KEY,
   profileQuestionRange,
+  type ProfileReferenceCounts,
   sectionCountBounds,
   validateExamProfile,
   type ExamProfile,
@@ -29,6 +39,7 @@ import {
   type ExamProfileDraft,
 } from '@learning-hub/core/exam-profiles'
 import { apiGet, apiSend } from '@/lib/transport'
+import { useConfirm } from '@/components/ui/use-confirm'
 import { ExamRetakeField, retakeWaitMinutes, retakeWaitText } from './ExamRetakeField'
 import { useStoredSetting } from '@/lib/settings-store'
 import {
@@ -45,8 +56,11 @@ import {
   Toggle,
 } from '@/ui'
 
+/** A profile as the list returns it: its reference counts and whether it can be deleted. */
+type ProfileRow = ExamProfile & { references: ProfileReferenceCounts; deletable: boolean }
+
 interface ProfilesResponse {
-  profiles: ExamProfile[]
+  profiles: ProfileRow[]
   presets: typeof EXAM_PROFILE_PRESETS
   disclaimerKey: string
 }
@@ -115,10 +129,16 @@ export function ExamProfilesStudio() {
   const [starting, setStarting] = useState<ExamProfile | null>(null)
   const [deckIds, setDeckIds] = useState<number[]>([])
   const [startError, setStartError] = useState<string | null>(null)
+  const [actionError, setActionError] = useState<string | null>(null)
+  const [showArchived, setShowArchived] = useState(false)
+  const { ask, confirmDialog } = useConfirm()
 
   const profilesQ = useQuery({
-    queryKey: ['exam-profiles'],
-    queryFn: () => apiGet<ProfilesResponse>('/api/exam-profiles'),
+    queryKey: ['exam-profiles', showArchived ? 'archived' : 'active'],
+    queryFn: () =>
+      apiGet<ProfilesResponse>(
+        showArchived ? '/api/exam-profiles?archived=1' : '/api/exam-profiles',
+      ),
   })
   const decksQ = useQuery({
     queryKey: ['decks'],
@@ -143,8 +163,53 @@ export function ExamProfilesStudio() {
 
   const archive = useMutation({
     mutationFn: (id: number) => apiSend(`/api/exam-profiles/${id}`, 'DELETE'),
-    onSuccess: () => void qc.invalidateQueries({ queryKey: ['exam-profiles'] }),
+    onSuccess: () => {
+      setActionError(null)
+      void qc.invalidateQueries({ queryKey: ['exam-profiles'] })
+    },
+    onError: () => setActionError(t('exam.profiles.archive.failed')),
   })
+
+  const restore = useMutation({
+    mutationFn: (id: number) => apiSend(`/api/exam-profiles/${id}/restore`, 'POST'),
+    onSuccess: () => {
+      setActionError(null)
+      void qc.invalidateQueries({ queryKey: ['exam-profiles'] })
+    },
+    onError: () => setActionError(t('exam.profiles.restore.failed')),
+  })
+
+  /** Hard delete: only offered for a profile nothing references (ARE-019 rule 4). */
+  const remove = useMutation({
+    mutationFn: (id: number) => apiSend(`/api/exam-profiles/${id}/delete`, 'POST'),
+    onSuccess: () => {
+      setActionError(null)
+      void qc.invalidateQueries({ queryKey: ['exam-profiles'] })
+    },
+    onError: () => setActionError(t('exam.profiles.delete.failed')),
+  })
+
+  /** Delete for an unused paper, Archive for one with history; both ask first. */
+  const removeOrArchive = async (profile: ProfileRow) => {
+    if (profile.deletable) {
+      const ok = await ask({
+        title: t('exam.profiles.delete.confirm.title'),
+        description: t('exam.profiles.delete.confirm.body'),
+        confirmLabel: t('exam.profiles.delete.confirm.action'),
+        cancelLabel: t('exam.profiles.cancel'),
+        destructive: true,
+      })
+      if (ok) remove.mutate(profile.id)
+      return
+    }
+    const ok = await ask({
+      title: t('exam.profiles.archive.confirm.title'),
+      description: t('exam.profiles.archive.confirm.body'),
+      confirmLabel: t('exam.profiles.archive.confirm.action'),
+      cancelLabel: t('exam.profiles.cancel'),
+    })
+    if (ok) archive.mutate(profile.id)
+  }
 
   const start = useMutation({
     mutationFn: (input: { profileId: number; deckIds: number[] }) =>
@@ -199,22 +264,50 @@ export function ExamProfilesStudio() {
         title={t('exam.profiles.title')}
         subtitle={t('exam.profiles.subtitle')}
         actions={
-          <Button onClick={() => setEditing({ id: null, draft: blankDraft() })}>
-            <Plus className="me-1 size-4" aria-hidden /> {t('exam.profiles.new')}
-          </Button>
+          showArchived ? (
+            <Button variant="secondary" onClick={() => setShowArchived(false)}>
+              {t('exam.profiles.backToActive')}
+            </Button>
+          ) : (
+            <div className="flex flex-wrap gap-2">
+              <Button variant="secondary" onClick={() => setShowArchived(true)}>
+                {t('exam.profiles.showArchived')}
+              </Button>
+              <Button onClick={() => setEditing({ id: null, draft: blankDraft() })}>
+                <Plus className="me-1 size-4" aria-hidden /> {t('exam.profiles.new')}
+              </Button>
+            </div>
+          )
         }
       />
+      {confirmDialog}
+      {actionError && <Callout tone="warning">{actionError}</Callout>}
 
-      {data && data.profiles.length === 0 ? (
+      {profilesQ.isError ? (
+        <Callout tone="warning">
+          <p>{t('exam.profiles.loadError')}</p>
+          <Button variant="secondary" onClick={() => void profilesQ.refetch()}>
+            {t('exam.profiles.retry')}
+          </Button>
+        </Callout>
+      ) : data && data.profiles.length === 0 ? (
         <EmptyState
           icon={<ClipboardList className="size-6" aria-hidden />}
-          title={t('exam.profiles.empty.title')}
+          title={t(showArchived ? 'exam.profiles.archived.empty' : 'exam.profiles.empty.title')}
         >
-          {t('exam.profiles.empty.body')}
+          {showArchived ? null : t('exam.profiles.empty.body')}
         </EmptyState>
-      ) : (
+      ) : null}
+
+      {profilesQ.isPending && (
+        <p role="status" className="text-sm text-tertiary">
+          {t('exam.profiles.loading')}
+        </p>
+      )}
+
+      {data && data.profiles.length > 0 && (
         <ul className="space-y-3">
-          {data?.profiles.map((profile) => {
+          {data.profiles.map((profile) => {
             const range = profileQuestionRange(profile.config)
             const sections = profile.config.sections.length
             return (
@@ -235,31 +328,53 @@ export function ExamProfilesStudio() {
                         ? ` · ${profile.regionTag}`
                         : ''}
                     </p>
+                    {!showArchived && !profile.deletable && (
+                      <p className="mt-1 text-xs text-faint">{t('exam.profiles.referenced')}</p>
+                    )}
                   </div>
-                  <div className="flex items-center gap-1">
-                    <IconButton
-                      label={t('exam.profiles.edit')}
-                      onClick={() => setEditing({ id: profile.id, draft: draftFrom(profile) })}
-                    >
-                      <Pencil className="size-4" aria-hidden />
-                    </IconButton>
-                    <IconButton
-                      label={t('exam.profiles.archive')}
-                      onClick={() => archive.mutate(profile.id)}
-                    >
-                      <Archive className="size-4" aria-hidden />
-                    </IconButton>
-                    <Button
-                      variant="secondary"
-                      onClick={() => {
-                        setStartError(null)
-                        setDeckIds([])
-                        setStarting(profile)
-                      }}
-                    >
-                      <Play className="me-1 size-4" aria-hidden /> {t('exam.profiles.start')}
-                    </Button>
-                  </div>
+                  {showArchived ? (
+                    <div className="flex items-center gap-1">
+                      <Button
+                        variant="secondary"
+                        disabled={restore.isPending}
+                        onClick={() => restore.mutate(profile.id)}
+                      >
+                        <RotateCcw className="me-1 size-4" aria-hidden />{' '}
+                        {t('exam.profiles.restore')}
+                      </Button>
+                    </div>
+                  ) : (
+                    <div className="flex items-center gap-1">
+                      <IconButton
+                        label={t('exam.profiles.edit')}
+                        onClick={() => setEditing({ id: profile.id, draft: draftFrom(profile) })}
+                      >
+                        <Pencil className="size-4" aria-hidden />
+                      </IconButton>
+                      <IconButton
+                        label={
+                          profile.deletable ? t('exam.profiles.delete') : t('exam.profiles.archive')
+                        }
+                        onClick={() => void removeOrArchive(profile)}
+                      >
+                        {profile.deletable ? (
+                          <Trash2 className="size-4" aria-hidden />
+                        ) : (
+                          <Archive className="size-4" aria-hidden />
+                        )}
+                      </IconButton>
+                      <Button
+                        variant="secondary"
+                        onClick={() => {
+                          setStartError(null)
+                          setDeckIds([])
+                          setStarting(profile)
+                        }}
+                      >
+                        <Play className="me-1 size-4" aria-hidden /> {t('exam.profiles.start')}
+                      </Button>
+                    </div>
+                  )}
                 </Panel>
               </li>
             )
@@ -267,34 +382,39 @@ export function ExamProfilesStudio() {
         </ul>
       )}
 
-      <section className="space-y-3">
-        <h2 className="text-sm font-semibold">{t('exam.profiles.presets.title')}</h2>
-        <Callout tone="accent">{t(PRESET_DISCLAIMER_KEY)}</Callout>
-        <ul className="grid gap-3 sm:grid-cols-2">
-          {EXAM_PROFILE_PRESETS.map((preset) => (
-            <li key={preset.id}>
-              <Panel className="flex h-full flex-col justify-between gap-3 p-4">
-                <div>
-                  <p className="font-medium" dir="auto">
-                    {arabicUi ? preset.nameAr : preset.nameEn}
-                  </p>
-                  <p className="mt-1 text-xs text-tertiary">
-                    {t('exam.profiles.minutes', { minutes: preset.config.timing.totalMinutes })} ·{' '}
-                    {t('exam.profiles.sections', { count: preset.config.sections.length })}
-                  </p>
-                </div>
-                <Button
-                  variant="secondary"
-                  onClick={() => usePreset.mutate(preset.id)}
-                  disabled={usePreset.isPending}
-                >
-                  {t('exam.profiles.presets.use')}
-                </Button>
-              </Panel>
-            </li>
-          ))}
-        </ul>
-      </section>
+      {!showArchived && (
+        <section className="space-y-3">
+          <h2 className="text-sm font-semibold">{t('exam.profiles.presets.title')}</h2>
+          <Callout tone="accent">{t(PRESET_DISCLAIMER_KEY)}</Callout>
+          <ul className="grid gap-3 sm:grid-cols-2">
+            {EXAM_PROFILE_PRESETS.map((preset) => (
+              <li key={preset.id}>
+                <Panel className="flex h-full flex-col justify-between gap-3 p-4">
+                  <div>
+                    <p className="font-medium" dir="auto">
+                      {arabicUi ? preset.nameAr : preset.nameEn}
+                    </p>
+                    <p className="mt-1 text-xs text-tertiary">
+                      {t('exam.profiles.minutes', { minutes: preset.config.timing.totalMinutes })} ·{' '}
+                      {t('exam.profiles.sections', { count: preset.config.sections.length })}
+                    </p>
+                    <p className="mt-1 text-xs text-faint" dir="auto">
+                      {arabicUi ? preset.sourceNoteAr : preset.sourceNote}
+                    </p>
+                  </div>
+                  <Button
+                    variant="secondary"
+                    onClick={() => usePreset.mutate(preset.id)}
+                    disabled={usePreset.isPending}
+                  >
+                    {t('exam.profiles.presets.use')}
+                  </Button>
+                </Panel>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
 
       <Sheet
         open={editing !== null}

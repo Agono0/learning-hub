@@ -17,6 +17,18 @@ export const PRESET_DISCLAIMER_KEY = 'exam.profile.presetDisclaimer'
 const sourceNote =
   'Editable starting point, not an official exam format. Check the exam board’s current published rules before relying on these numbers.'
 
+/** The same sentence in Arabic; the preset picker shows this one in an Arabic UI. */
+const sourceNoteAr =
+  'نقطة بداية قابلة للتعديل، وليست صيغة امتحان رسمية. تحقّق من قواعد مجلس الامتحان المنشورة حاليًا قبل الاعتماد على هذه الأرقام.'
+
+/** Main's longer note for the two papers marked all or nothing, since credit per part is not offered yet. */
+const sourceNoteAllOrNothing =
+  'Editable starting point, not an official exam format. Credit per part is not offered yet, so this paper is marked all or nothing. Check the exam board’s current published rules before relying on these numbers.'
+
+/** The same sentences in Arabic. */
+const sourceNoteAllOrNothingAr =
+  'نقطة بداية قابلة للتعديل، وليست صيغة امتحان رسمية. الدرجة الجزئية لكل جزء غير متاحة بعد، لذا تُصحَّح هذه الورقة بالكل أو لا شيء. تحقّق من قواعد مجلس الامتحان المنشورة حاليًا قبل الاعتماد على هذه الأرقام.'
+
 const passBands = [
   { nameEn: 'Below', nameAr: 'أقل من المستوى', from: 0, to: 0.5 },
   { nameEn: 'Pass', nameAr: 'ناجح', from: 0.5, to: 0.75 },
@@ -31,6 +43,7 @@ export const EXAM_PROFILE_PRESETS: readonly ExamProfilePreset[] = [
     regionTag: 'any',
     language: 'ar',
     sourceNote,
+    sourceNoteAr,
     config: {
       timing: { totalMinutes: 30, allowPause: false, randomSectionOrder: false },
       scoring: {
@@ -60,8 +73,8 @@ export const EXAM_PROFILE_PRESETS: readonly ExamProfilePreset[] = [
     nameAr: 'ورقة مختلطة بخصم على الخطأ',
     regionTag: 'any',
     language: 'ar',
-    sourceNote:
-      'Editable starting point, not an official exam format. Credit per part is not offered yet, so this paper is marked all or nothing. Check the exam board’s current published rules before relying on these numbers.',
+    sourceNote: sourceNoteAllOrNothing,
+    sourceNoteAr: sourceNoteAllOrNothingAr,
     config: {
       timing: { totalMinutes: 45, allowPause: false, randomSectionOrder: false },
       scoring: {
@@ -101,6 +114,7 @@ export const EXAM_PROFILE_PRESETS: readonly ExamProfilePreset[] = [
     regionTag: 'any',
     language: 'ar',
     sourceNote,
+    sourceNoteAr,
     config: {
       timing: { totalMinutes: 45, allowPause: false, randomSectionOrder: false },
       scoring: {
@@ -142,8 +156,8 @@ export const EXAM_PROFILE_PRESETS: readonly ExamProfilePreset[] = [
     nameAr: 'ورقة إجابات مكتوبة',
     regionTag: 'any',
     language: 'ar',
-    sourceNote:
-      'Editable starting point, not an official exam format. Credit per part is not offered yet, so this paper is marked all or nothing. Check the exam board’s current published rules before relying on these numbers.',
+    sourceNote: sourceNoteAllOrNothing,
+    sourceNoteAr: sourceNoteAllOrNothingAr,
     config: {
       timing: { totalMinutes: 20, allowPause: true, randomSectionOrder: false },
       scoring: {
@@ -174,6 +188,7 @@ export const EXAM_PROFILE_PRESETS: readonly ExamProfilePreset[] = [
     regionTag: 'any',
     language: 'ar',
     sourceNote,
+    sourceNoteAr,
     config: {
       timing: { totalMinutes: 10, allowPause: true, randomSectionOrder: true },
       scoring: {

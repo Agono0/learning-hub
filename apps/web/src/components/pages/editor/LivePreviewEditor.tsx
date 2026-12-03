@@ -27,6 +27,7 @@ import {
   createHistory,
   currentEntry,
   detectTrigger,
+  HISTORY_LIMIT,
   listEnter,
   pushHistory,
   redoHistory,
@@ -34,6 +35,7 @@ import {
   replaceRange,
   segmentIndexAt,
   splitSegments,
+  takeBlockIdToken,
   textDirection,
   toggleWrap,
   undoHistory,
@@ -46,11 +48,20 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { caretRect } from './caret'
 import { SegmentView } from './SegmentView'
 import { RefHandlersContext } from './RefHandlersContext'
-import type { LivePreviewEditorProps, TriggerEvent } from './contract'
+import type { LivePreviewEditorProps, LocalUndoStep, TriggerEvent } from './contract'
 
 const FORWARDED_KEYS = new Set(['ArrowUp', 'ArrowDown', 'Enter', 'Tab', 'Escape'])
 /** Typing inside this window, in one segment, folds into a single undo step. */
 const COALESCE_MS = 700
+
+/** The block's own `^ID` token when it has one, else its position in the document at this step. */
+function blockIdOf(text: string, index: number): string {
+  for (const line of text.split('\n')) {
+    const id = takeBlockIdToken(line).id
+    if (id) return id
+  }
+  return `block-${index}`
+}
 
 export function LivePreviewEditor(props: LivePreviewEditorProps) {
   return (
@@ -82,6 +93,14 @@ function LivePreviewEditorInner(props: LivePreviewEditorProps) {
   const history = useRef<HistoryState>(createHistory(value, 0))
   const historyAt = useRef(0)
   const applying = useRef(false)
+  // Local-step reporting for a co-editing host: the id of the step being reported, the history
+  // state before each step (so `undoTo` can put the document back), and a readOnly the imperative
+  // handle can read without capturing the first render's props.
+  const stepSeq = useRef(0)
+  const stepId = useRef<string | null>(null)
+  const stepsBefore = useRef<Map<string, HistoryState>>(new Map())
+  const readOnlyRef = useRef(readOnly)
+  readOnlyRef.current = readOnly
 
   const activeIndex = segmentIndexAt(segments, Math.min(caret, value.length))
   const active = segments[activeIndex]
@@ -98,6 +117,16 @@ function LivePreviewEditorInner(props: LivePreviewEditorProps) {
         scrollPending.current = true
         setCaret(at)
         bump((n) => n + 1)
+      },
+      undoTo: (entryId: string) => {
+        if (readOnlyRef.current) return false
+        const prior = stepsBefore.current.get(entryId)
+        if (!prior) return false
+        history.current = prior
+        historyAt.current = 0
+        stepId.current = null
+        applyEntry(currentEntry(prior))
+        return true
       },
     }),
     [],
@@ -170,19 +199,54 @@ function LivePreviewEditorInner(props: LivePreviewEditorProps) {
     [props.onTrigger, props.onTriggerEnd],
   )
 
-  /** Record one undo step, folding a burst of typing inside one segment into a single step. */
+  /**
+   * Record one undo step, folding a burst of typing inside one segment into a single step, and
+   * report it to a co-editing host when one is listening. Read-only pages and programmatic
+   * changes never reach here (`readOnly` and `applying` stop them), so a remote edit and an undo
+   * replay are never reported as a local step.
+   */
   function record(next: string, at: number) {
     if (applying.current || readOnly) return
     const now = Date.now()
+    const currentDoc = currentEntry(history.current).value
+    const currentSegments = splitSegments(currentDoc)
     const entry: HistoryEntry = { value: next, caret: at }
-    const here = segmentIndexAt(segments, Math.min(caret, value.length))
-    const there = segmentIndexAt(splitSegments(next), at)
-    if (now - historyAt.current < COALESCE_MS && here === there) {
+    const afterSegments = splitSegments(next)
+    const here = segmentIndexAt(currentSegments, Math.min(caret, currentDoc.length))
+    const there = segmentIndexAt(afterSegments, at)
+    const folds =
+      now - historyAt.current < COALESCE_MS && here === there && stepId.current !== null
+    // A folded burst reports the document as it stood before the burst began, not the keystroke
+    // before this one, so the host always has the pair it needs to describe one local edit.
+    const priorState = folds ? stepsBefore.current.get(stepId.current ?? '') : undefined
+    const beforeDoc = priorState ? currentEntry(priorState).value : currentDoc
+    const beforeSegments = priorState ? splitSegments(beforeDoc) : currentSegments
+    if (folds) {
       history.current = replaceCurrent(history.current, entry)
     } else {
-      history.current = pushHistory(history.current, entry)
+      const prior = history.current
+      history.current = pushHistory(prior, entry)
+      // The value did not change, so there is no step to name or report.
+      if (history.current === prior) return
+      stepSeq.current += 1
+      stepId.current = `step-${stepSeq.current}`
+      stepsBefore.current.set(stepId.current, prior)
+      if (stepsBefore.current.size > HISTORY_LIMIT) {
+        const oldest = stepsBefore.current.keys().next().value
+        if (oldest !== undefined) stepsBefore.current.delete(oldest)
+      }
     }
     historyAt.current = now
+    const report = props.onLocalUndoStep
+    if (!report || !stepId.current) return
+    const step: LocalUndoStep = {
+      id: stepId.current,
+      blockId: blockIdOf(afterSegments[there]?.text ?? '', there),
+      before: beforeSegments[here]?.text ?? '',
+      after: afterSegments[there]?.text ?? '',
+      at,
+    }
+    report(step)
   }
 
   /** Show a recorded step and put the caret back where it was. */

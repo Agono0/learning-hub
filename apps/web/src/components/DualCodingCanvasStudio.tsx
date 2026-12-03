@@ -553,7 +553,7 @@ export function DualCodingCanvasStudio({
           <div className="text-lg font-mono font-bold text-neutral-900 dark:text-neutral-100">
             {Math.round(analysis.verbalRetention * 100)}%
           </div>
-          <span dir="auto" className="text-[11px] text-tertiary">
+          <span dir="auto" className="text-11 text-tertiary">
             Language channel alone
           </span>
         </div>
@@ -565,7 +565,7 @@ export function DualCodingCanvasStudio({
           <div className="text-lg font-mono font-bold text-status-success-text dark:text-status-success-text">
             {Math.round(analysis.compositeRetention * 100)}%
           </div>
-          <span dir="auto" className="text-[11px] text-tertiary">
+          <span dir="auto" className="text-11 text-tertiary">
             Composite dual recall
           </span>
         </div>
@@ -577,7 +577,7 @@ export function DualCodingCanvasStudio({
           <div className="text-lg font-mono font-bold text-ac-text dark:text-indigo-400">
             {analysis.forgettingReductionFactor.toFixed(1)}x Less Forgetting
           </div>
-          <span dir="auto" className="text-[11px] text-tertiary">
+          <span dir="auto" className="text-11 text-tertiary">
             Mayer &amp; Paivio retention gain
           </span>
         </div>
@@ -635,7 +635,7 @@ export function DualCodingCanvasStudio({
               </span>
               <Badge tone="accent">{analysis.recommendedModality.replace('_', ' ')}</Badge>
             </div>
-            <p dir="auto" className="text-neutral-600 dark:text-faint text-[11px] leading-relaxed">
+            <p dir="auto" className="text-neutral-600 dark:text-faint text-11 leading-relaxed">
               {analysis.visualPromptSuggestion}
             </p>
           </div>
@@ -644,7 +644,7 @@ export function DualCodingCanvasStudio({
           <div className="space-y-1.5">
             <span
               dir="auto"
-              className="text-[11px] font-semibold uppercase tracking-wider text-tertiary block"
+              className="text-11 font-semibold uppercase tracking-wider text-tertiary block"
             >
               Quick Structural Templates:
             </span>
@@ -803,7 +803,7 @@ export function DualCodingCanvasStudio({
                   height="20"
                   patternUnits="userSpaceOnUse"
                 >
-                  <circle cx="2" cy="2" r="1" fill="#3f3f46" />
+                  <circle cx="2" cy="2" r="1" fill="var(--text-secondary)" />
                 </pattern>
               </defs>
               <rect width="600" height="400" fill="url(#dot-grid)" />
@@ -829,14 +829,14 @@ export function DualCodingCanvasStudio({
                 <span dir="auto" className="text-xs font-medium">
                   Draw your visual anchor or click a template above
                 </span>
-                <span dir="auto" className="text-[11px] opacity-75">
+                <span dir="auto" className="text-11 opacity-75">
                   Non-verbal imagery trace potentiates recall
                 </span>
               </div>
             )}
           </div>
 
-          <div className="flex items-center justify-between text-[11px] text-faint px-1">
+          <div className="flex items-center justify-between text-11 text-faint px-1">
             <span dir="auto">600x400 vector resolution · Touch &amp; stylus compatible</span>
             <span dir="auto">{elements.length} visual entities</span>
           </div>

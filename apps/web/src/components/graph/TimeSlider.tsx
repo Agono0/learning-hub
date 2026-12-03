@@ -12,11 +12,15 @@
 import React from 'react'
 import { useDocumentDirection } from '@/lib/use-direction'
 import { arrowStep } from '@learning-hub/core/i18n/rtl-interaction'
+import { formatDate } from '@learning-hub/core/i18n/index'
 
 export type Translate = (key: string, vars?: Record<string, string | number>) => string
 
 export interface TimeSliderProps {
   t: Translate
+  /** BCP 47 tag for the date labels. Without it the browser's own order is used, which puts a
+   * Latin-ordered date on an Arabic page. */
+  locale?: string
   /** Day bounds as unix ms: the first event and today. */
   from: number
   to: number
@@ -50,7 +54,7 @@ export function stepKey(
   return null
 }
 
-export function TimeSlider({ t, from, to, value, onChange, incomplete }: TimeSliderProps) {
+export function TimeSlider({ t, locale, from, to, value, onChange, incomplete }: TimeSliderProps) {
   // The track mirrors in Arabic (KNW-371), so the keys have to mirror with it.
   const direction = useDocumentDirection()
   const days = dayCount(from, to)
@@ -77,7 +81,7 @@ export function TimeSlider({ t, from, to, value, onChange, incomplete }: TimeSli
           {t('graph.history.date-label')}
         </label>
         <span className="text-gray-600 dark:text-gray-300" aria-live="polite">
-          {new Date(dayFloor(from) + index * DAY).toLocaleDateString()}
+          {formatDate(new Date(dayFloor(from) + index * DAY), locale ?? 'en')}
         </span>
       </div>
       <div className="mt-1 flex items-center gap-2">
@@ -91,7 +95,7 @@ export function TimeSlider({ t, from, to, value, onChange, incomplete }: TimeSli
           onChange={(e) => setIndex(Number(e.target.value))}
           onKeyDown={onKeyDown}
           aria-label={t('graph.history.slider')}
-          aria-valuetext={new Date(dayFloor(from) + index * DAY).toLocaleDateString()}
+          aria-valuetext={formatDate(new Date(dayFloor(from) + index * DAY), locale ?? 'en')}
           className="w-full"
         />
         <button

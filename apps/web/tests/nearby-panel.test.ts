@@ -7,14 +7,19 @@ import { describe, expect, it } from 'vitest'
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { createTranslator } from '@learning-hub/core'
+import { ipv4FromSource } from '../src/lib/discovery-bridge'
 import {
+  HostingList,
   NearbyPanel,
   PairingFailureNotice,
+  RecentSyncsList,
   SyncSessionCard,
   TrustedDevicesList,
   type PeerRow,
+  type SessionRecordView,
   type SessionView,
 } from '../src/components/NearbyPanel'
+const en = createTranslator('en').t
 
 const peers: PeerRow[] = [
   {
@@ -185,13 +190,13 @@ describe('pairing failure notice (DISC-036)', () => {
     const html = render('locked')
     expect(html).toContain('Too many wrong entries.')
     expect(html).toContain('Show a new code to start again.')
-    expect(html).not.toContain('scan the code from the other device')
+    expect(html).not.toContain(en('pairing.fallback.qr'))
   })
 
   it('offers the QR path when an expired code can be replaced that way', () => {
     const html = render('expired')
     expect(html).toContain('The code expired before it was entered.')
-    expect(html).toContain('scan the code from the other device')
+    expect(html).toContain(en('pairing.fallback.qr'))
   })
 
   it('withholds the retry hint where a hint would help an attacker', () => {
@@ -208,5 +213,129 @@ describe('pairing failure notice (DISC-036)', () => {
 
   it('renders the Arabic copy for the same failure', () => {
     expect(render('expired', { locale: 'ar' })).toContain('انتهى الرمز قبل إدخاله.')
+  })
+})
+
+describe('hosting and history', () => {
+  it('shows what this device is serving and offers to stop it', () => {
+    const { t } = createTranslator('en')
+    let stopped: string | null = null
+    const html = renderToStaticMarkup(
+      React.createElement(HostingList, {
+        hosting: [{ sessionId: 'sess-1', peerLabel: 'Desk Mac', port: 51234 }],
+        t,
+        onStop: (id: string) => {
+          stopped = id
+        },
+        busy: false,
+      }),
+    )
+    expect(html).toContain('Serving Desk Mac on port 51234')
+    expect(html).toContain('Stop hosting')
+    expect(stopped).toBeNull()
+  })
+
+  it('renders nothing while this device is not hosting', () => {
+    const { t } = createTranslator('en')
+    const html = renderToStaticMarkup(
+      React.createElement(HostingList, {
+        hosting: [],
+        t,
+        onStop: () => undefined,
+        busy: false,
+      }),
+    )
+    expect(html).toBe('')
+  })
+
+  it('lists what the last exchanges did, newest first, and stays quiet when empty', () => {
+    const { t } = createTranslator('en')
+    const records: SessionRecordView[] = [
+      {
+        id: 'sess-2',
+        pairId: 'pair-a',
+        peerLabel: 'Desk Mac',
+        state: 'done',
+        startedAt: 1_800_000_000_000,
+        endedAt: 1_800_000_060_000,
+        lastError: null,
+        summary: { inserted: 2, updated: 1, tombstoned: 0 },
+      },
+      {
+        id: 'sess-1',
+        pairId: 'pair-b',
+        peerLabel: 'Hallway tablet',
+        state: 'failed',
+        startedAt: 1_800_000_000_000,
+        endedAt: 1_800_000_030_000,
+        lastError: { code: 'network' },
+      },
+    ]
+    const html = renderToStaticMarkup(
+      React.createElement(RecentSyncsList, {
+        records,
+        t,
+        formatTime: (at: number) => `time:${at}`,
+      }),
+    )
+    expect(html).toContain('Recent syncs')
+    expect(html).toContain('Desk Mac')
+    expect(html).toContain('3 changes')
+    expect(html).toContain('Did not finish')
+    expect(html.indexOf('Desk Mac')).toBeLessThan(html.indexOf('Hallway tablet'))
+    const empty = renderToStaticMarkup(
+      React.createElement(RecentSyncsList, { records: [], t, formatTime: () => '' }),
+    )
+    expect(empty).toBe('')
+  })
+})
+
+describe('joining a hosted session (guest side)', () => {
+  const renderJoin = (locale: string, hosted: string[]) => {
+    const { t } = createTranslator(locale)
+    return renderToStaticMarkup(
+      React.createElement(TrustedDevicesList, {
+        peers,
+        t,
+        formatTime: (at: number) => `time:${at}`,
+        onRename: () => undefined,
+        onRevoke: () => undefined,
+        onSync: () => undefined,
+        hostedPairIds: new Set(hosted),
+        onJoin: () => undefined,
+      }),
+    )
+  }
+
+  it('offers Join only on a paired device that is announcing a session', () => {
+    const html = renderJoin('en', ['pair-a'])
+    expect(html).toContain('>Join<')
+    expect(html.match(/>Join</g)).toHaveLength(1)
+    expect(renderJoin('en', [])).not.toContain('>Join<')
+  })
+
+  it('never offers Join on a revoked device, even if something announces for it', () => {
+    const revoked = peers.find((row) => !row.active)
+    expect(revoked).toBeDefined()
+    const html = renderJoin('en', [revoked!.pairId])
+    expect(html).not.toContain('>Join<')
+  })
+
+  it('renders the Arabic label', () => {
+    expect(renderJoin('ar', ['pair-a'])).toContain('>انضم<')
+  })
+})
+
+describe('the address a guest dials', () => {
+  it('uses the datagram source, which is the only address an announcement gives', () => {
+    expect(ipv4FromSource('192.168.1.20')).toBe('192.168.1.20')
+  })
+
+  it('refuses what cannot be dialed', () => {
+    expect(ipv4FromSource(undefined)).toBeUndefined()
+    expect(ipv4FromSource('')).toBeUndefined()
+    expect(ipv4FromSource('fe80::1')).toBeUndefined()
+    expect(ipv4FromSource('300.1.1.1')).toBeUndefined()
+    expect(ipv4FromSource('host.local.')).toBeUndefined()
   })
 })

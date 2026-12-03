@@ -84,7 +84,7 @@ export function CounterfactualHUD({
               }}
             />
           </div>
-          <div className="mt-1 text-[11px] text-secondary">
+          <div className="mt-1 text-11 text-secondary">
             Difference from factual baseline holding U invariant
           </div>
         </div>
@@ -106,7 +106,7 @@ export function CounterfactualHUD({
               style={{ width: `${Math.min(100, activeInterventionsCount * 33)}%` }}
             />
           </div>
-          <div className="mt-1 text-[11px] text-secondary">
+          <div className="mt-1 text-11 text-secondary">
             Incoming parent arrows severed in mutilated DAG
           </div>
         </div>
@@ -129,7 +129,7 @@ export function CounterfactualHUD({
               className={`h-full rounded-full ${isBackdoorAdmissible ? 'bg-emerald-500' : 'bg-rose-500'} w-full`}
             />
           </div>
-          <div className="mt-1 text-[11px] text-secondary">
+          <div className="mt-1 text-11 text-secondary">
             {isBackdoorAdmissible
               ? 'All backdoor paths blocked by conditioning set'
               : 'Confounded by unblocked backdoors or descendant conditioning'}
@@ -147,7 +147,7 @@ export function CounterfactualHUD({
           )}
           <div className="truncate">
             <div className="font-medium text-strong truncate">Causal Invariance Status</div>
-            <div className="text-[11px] text-secondary truncate">{interventionSummary}</div>
+            <div className="text-11 text-secondary truncate">{interventionSummary}</div>
           </div>
         </div>
       </div>

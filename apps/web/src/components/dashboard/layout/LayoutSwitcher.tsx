@@ -13,6 +13,7 @@
 import React, { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Check, ChevronDown, Copy, LayoutTemplate, Pencil, RotateCcw, Trash2 } from 'lucide-react'
+import { focusAfterDeletion } from '@learning-hub/core/platform-accessibility'
 import { Button, TextField } from '@/ui'
 import { cx } from '@/ui/cx'
 import { duplicateName, templateChoices, type LayoutSummaryRow } from '@/lib/layout-switcher'
@@ -166,7 +167,7 @@ export function LayoutSwitcher({
         </p>
       ) : null}
 
-      <h3 className="px-2 pt-1 pb-1 text-[11px] font-medium uppercase tracking-wide text-tertiary">
+      <h3 className="px-2 pt-1 pb-1 text-11 font-medium uppercase tracking-wide text-tertiary">
         {t('designer.layout.switcher.dashboards')}
       </h3>
       <ul className="space-y-0.5">
@@ -216,7 +217,7 @@ export function LayoutSwitcher({
                   <Check className="ms-1 inline h-3.5 w-3.5 align-[-2px]" aria-hidden />
                 ) : null}
               </span>
-              <span className="shrink-0 text-[11px] text-tertiary">
+              <span className="shrink-0 text-11 text-tertiary">
                 {t('designer.layout.switcher.items', { n: layout.items })}
               </span>
             </button>
@@ -224,7 +225,7 @@ export function LayoutSwitcher({
         ))}
       </ul>
 
-      <h3 className="mt-2 px-2 pt-1 pb-1 text-[11px] font-medium uppercase tracking-wide text-tertiary">
+      <h3 className="mt-2 px-2 pt-1 pb-1 text-11 font-medium uppercase tracking-wide text-tertiary">
         {t('designer.layout.switcher.templates')}
       </h3>
       <div className="grid grid-cols-2 gap-1">
@@ -284,7 +285,10 @@ export function LayoutSwitcher({
                 onClick={() => {
                   onDelete()
                   setConfirming(false)
-                  close(false)
+                  // PLAT-762 and PLAT-915: the row that had focus is gone, so focus goes to the
+                  // nearest stable landmark rather than to the body. The panel closes with the
+                  // layout it was describing; the trigger it opened from is still there.
+                  close(focusAfterDeletion() === 'nearest-landmark')
                 }}
               >
                 {t('designer.layout.switcher.deleteConfirm')}

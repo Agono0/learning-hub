@@ -117,7 +117,7 @@ export function SyncStatusView({
               {t(snapshot.warning === 'over-limit' ? 'sync.warning-over' : 'sync.warning-near')}
             </p>
           )}
-          {snapshot.unreadable !== null && (
+          {Boolean(snapshot.unreadable) && (
             <p
               role="alert"
               className="mt-2 text-rose-700 dark:text-rose-400"
@@ -143,7 +143,7 @@ export function SyncStatusView({
                     {t('sync.rejected-item', { page: change.pageId, reason: change.reason })}
                     <button
                       type="button"
-                      className="ml-2 underline"
+                      className="ms-2 underline"
                       data-testid={`sync-rejected-copy-${change.seq}`}
                       onClick={() => copyRejectedText(change.body)}
                     >

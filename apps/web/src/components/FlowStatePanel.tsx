@@ -97,7 +97,7 @@ export function FlowStatePanel({
             className="mt-1 w-full accent-indigo-500"
             aria-label="Focus minutes"
           />
-          <span className="font-mono text-[11px] text-neutral-600 dark:text-secondary">
+          <span className="font-mono text-11 text-neutral-600 dark:text-secondary">
             {minutes} min
           </span>
         </label>
@@ -113,7 +113,7 @@ export function FlowStatePanel({
             className="mt-1 w-full accent-(--ac-strong)"
             aria-label="Accuracy percent"
           />
-          <span className="font-mono text-[11px] text-neutral-600 dark:text-secondary">
+          <span className="font-mono text-11 text-neutral-600 dark:text-secondary">
             {lastAccuracy}%
           </span>
         </label>
@@ -126,7 +126,7 @@ export function FlowStatePanel({
           <p className="text-xs leading-relaxed text-neutral-600 dark:text-secondary">
             {flow.recommendation}
           </p>
-          <p className="flex items-center gap-1.5 text-[11px] text-tertiary dark:text-faint">
+          <p className="flex items-center gap-1.5 text-11 text-tertiary dark:text-faint">
             <Activity className="h-3.5 w-3.5" />
             Ultradian phase:{' '}
             <strong className="capitalize">{flow.ultradianPhase.replace(/_/g, ' ')}</strong> ·{' '}
@@ -140,11 +140,9 @@ export function FlowStatePanel({
                 style={{ width: `${Math.round(flow.flowScore)}%` }}
               />
             </div>
-            <span className="font-mono text-[11px] text-tertiary">
-              {Math.round(flow.flowScore)}
-            </span>
+            <span className="font-mono text-11 text-tertiary">{Math.round(flow.flowScore)}</span>
           </div>
-          <p className="text-[11px] text-tertiary dark:text-faint">
+          <p className="text-11 text-tertiary dark:text-faint">
             Suggested:{' '}
             <strong className="capitalize">{flow.suggestedAction.replace(/_/g, ' ')}</strong>{' '}
             (challenge–skill ratio {flow.challengeSkillRatio.toFixed(2)})

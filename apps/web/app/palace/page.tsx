@@ -435,7 +435,7 @@ function WalkThrough({
   if (!item) return null
   return (
     <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/90 p-8 text-center">
-      <button className="btn-ghost absolute right-4 top-4" onClick={onClose}>
+      <button className="btn-ghost absolute end-4 top-4" onClick={onClose}>
         <X className="h-4 w-4" /> exit (esc)
       </button>
       <div className="text-xs uppercase tracking-widest text-tertiary">

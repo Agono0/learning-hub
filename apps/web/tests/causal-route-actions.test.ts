@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { OwnerRequest as Request } from './helpers/principal'
 import { POST } from '../src/server/handlers/causal/route'
 
 const post = (body: unknown) =>

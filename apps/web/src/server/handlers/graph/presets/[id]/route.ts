@@ -9,7 +9,7 @@ import { z } from 'zod'
 import { deleteGraphPreset, getGraphPreset, updateGraphPreset } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
 import { routeId, type IdContext } from '../../../pages/_collab'
-import { GRAPH_ACTOR_ID, mapProblem, pageScope } from '../../_shared'
+import { mapProblem, pageScope } from '../../_shared'
 import { requirePrincipal } from '@/lib/auth'
 
 const bodySchema = z
@@ -25,12 +25,12 @@ const bodySchema = z
   .strict()
 
 export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req, { allowMember: true })
   pageScope(req) // validates the workspace scope like the sibling routes
   const id = await routeId(ctx)
   const body = await readJson(req, bodySchema)
   try {
-    const preset = updateGraphPreset(id, GRAPH_ACTOR_ID, body)
+    const preset = updateGraphPreset(id, principal.actorId, body)
     return Response.json({ preset })
   } catch (err) {
     mapProblem(err)
@@ -38,12 +38,12 @@ export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
 })
 
 export const DELETE = withRoute(async (req: Request, ctx: IdContext) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req, { allowMember: true })
   pageScope(req)
   const id = await routeId(ctx)
   try {
     getGraphPreset(id) // 404 before 204, matching the sibling routes
-    deleteGraphPreset(id, GRAPH_ACTOR_ID)
+    deleteGraphPreset(id, principal.actorId)
     return new Response(null, { status: 204 })
   } catch (err) {
     mapProblem(err)

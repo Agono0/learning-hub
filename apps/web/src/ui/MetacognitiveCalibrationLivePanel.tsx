@@ -126,7 +126,7 @@ export function MetacognitiveCalibrationLivePanel({
         <div className="space-y-3">
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <div>
-              <div className="text-[10px] font-semibold uppercase tracking-wide text-tertiary">
+              <div className="text-10 font-semibold uppercase tracking-wide text-tertiary">
                 Calibration index
               </div>
               <div className="text-lg font-bold text-strong">
@@ -135,7 +135,7 @@ export function MetacognitiveCalibrationLivePanel({
               </div>
             </div>
             <div>
-              <div className="text-[10px] font-semibold uppercase tracking-wide text-tertiary">
+              <div className="text-10 font-semibold uppercase tracking-wide text-tertiary">
                 Brier
               </div>
               <div className="text-lg font-bold text-strong">
@@ -143,7 +143,7 @@ export function MetacognitiveCalibrationLivePanel({
               </div>
             </div>
             <div>
-              <div className="text-[10px] font-semibold uppercase tracking-wide text-tertiary">
+              <div className="text-10 font-semibold uppercase tracking-wide text-tertiary">
                 Gamma
               </div>
               <div className="text-lg font-bold text-strong">
@@ -151,7 +151,7 @@ export function MetacognitiveCalibrationLivePanel({
               </div>
             </div>
             <div>
-              <div className="text-[10px] font-semibold uppercase tracking-wide text-tertiary">
+              <div className="text-10 font-semibold uppercase tracking-wide text-tertiary">
                 Bias
               </div>
               <div className="text-lg font-bold text-strong">
@@ -160,7 +160,7 @@ export function MetacognitiveCalibrationLivePanel({
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2 text-[11px] text-tertiary">
+          <div className="flex flex-wrap items-center gap-2 text-11 text-tertiary">
             <span>
               {state.sampleSize} reviews · accuracy {pct(state.profile.overallAccuracy)} ·
               confidence {pct(state.profile.meanConfidence)}
@@ -175,7 +175,7 @@ export function MetacognitiveCalibrationLivePanel({
           </div>
 
           {state.profile.recommendations.length > 0 && (
-            <ul className="list-disc space-y-1 pl-4 text-[11px] leading-relaxed text-tertiary">
+            <ul className="list-disc space-y-1 ps-4 text-11 leading-relaxed text-tertiary">
               {state.profile.recommendations.map((line) => (
                 <li key={line}>{line}</li>
               ))}

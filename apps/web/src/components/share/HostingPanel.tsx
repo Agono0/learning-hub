@@ -51,6 +51,7 @@ export function HostingPanel() {
   const [analytics, setAnalytics] = useState<AnalyticsView | null>(null)
   const [deck, setDeck] = useState<DeckOptionView | null>(null)
   const [changelog, setChangelog] = useState('')
+  const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -165,6 +166,7 @@ export function HostingPanel() {
         visibility: hostedCopy.manifest.visibility,
         manifest: hostedCopy.manifest,
         changelog: changelog.trim() === '' ? 'Update' : changelog.trim(),
+        ...(note.trim() === '' ? {} : { note: note.trim() }),
       })
       if (!res.ok || !res.manifest) {
         setError(res.error ?? 'The update could not be published.')
@@ -179,6 +181,7 @@ export function HostingPanel() {
       )
       setDeck(null)
       setChangelog('')
+      setNote('')
       await load()
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err))
@@ -257,6 +260,16 @@ export function HostingPanel() {
                     value={changelog}
                     onChange={(e) => setChangelog(e.target.value)}
                     placeholder="What changed?"
+                  />
+                  {/* The one line a subscriber's log shows above the counts (UPN-001): optional,
+                      capped, and refused at publish when it carries a link. */}
+                  <TextField
+                    label="Note for subscribers (optional, one line)"
+                    hint="Up to 140 characters, no links. It shows in their update log above the counts."
+                    value={note}
+                    maxLength={140}
+                    onChange={(e) => setNote(e.target.value)}
+                    placeholder="Fixed twelve typos in the Spanish deck"
                   />
                   <Button disabled={!deck || busy} onClick={() => void publishUpdate(channel)}>
                     {busy ? 'Publishing…' : 'Publish next version'}

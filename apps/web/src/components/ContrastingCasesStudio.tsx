@@ -256,7 +256,7 @@ export function ContrastingCasesStudio() {
                 </div>
                 <p className="text-xs text-secondary leading-snug">{variant.description}</p>
 
-                <div className="rounded bg-surface-elevated border border-neutral-200 dark:border-(--hub-border) p-2 text-[11px] space-y-1">
+                <div className="rounded bg-surface-elevated border border-neutral-200 dark:border-(--hub-border) p-2 text-11 space-y-1">
                   <span className="font-medium text-strong block">Measured Parameters:</span>
                   <div className="grid grid-cols-2 gap-1 text-secondary">
                     {Object.entries(variant.numericalParameters).map(([k, v]) => (
@@ -267,7 +267,7 @@ export function ContrastingCasesStudio() {
                   </div>
                 </div>
 
-                <p className="text-[11px] text-secondary italic border-l-2 border-indigo-500 pl-2">
+                <p className="text-11 text-secondary italic border-s-2 border-indigo-500 ps-2">
                   &quot;{variant.visualHint}&quot;
                 </p>
               </div>
@@ -303,7 +303,7 @@ export function ContrastingCasesStudio() {
                         {isSelected ? 'Selected' : 'Unselected'}
                       </Badge>
                     </div>
-                    <p className="text-[11px] text-secondary leading-snug">{dim.description}</p>
+                    <p className="text-11 text-secondary leading-snug">{dim.description}</p>
                   </div>
                 )
               })}
@@ -311,7 +311,7 @@ export function ContrastingCasesStudio() {
 
             <div className="flex justify-end pt-2">
               <Button onClick={() => setActiveTab('invention')} variant="primary">
-                Next: Invent Rule &amp; Order Variants <ChevronRight className="h-3.5 w-3.5 ml-1" />
+                Next: Invent Rule &amp; Order Variants <ChevronRight className="h-3.5 w-3.5 ms-1" />
               </Button>
             </div>
           </Panel>
@@ -390,7 +390,7 @@ export function ContrastingCasesStudio() {
           <Panel className="space-y-3">
             <h4 className="text-xs font-semibold text-strong flex items-center justify-between">
               <span>Order Variants from Lowest Value to Highest Value According to Your Rule:</span>
-              <span className="text-[11px] text-secondary">
+              <span className="text-11 text-secondary">
                 Ranking Alignment: {evaluation.rankingAccuracy}%
               </span>
             </h4>
@@ -406,7 +406,7 @@ export function ContrastingCasesStudio() {
                     <div className="flex items-center gap-2">
                       <span className="font-bold text-secondary w-5">#{idx + 1}</span>
                       <span className="font-medium text-strong">{variant.label}</span>
-                      <span className="text-secondary text-[11px]">
+                      <span className="text-secondary text-11">
                         (
                         {Object.entries(variant.numericalParameters)
                           .map(([k, v]) => `${k}:${v}`)
@@ -443,7 +443,7 @@ export function ContrastingCasesStudio() {
 
               <Button onClick={handleRevealTelling} variant="primary">
                 Lock In &amp; Reveal &quot;A Time for Telling&quot;{' '}
-                <ChevronRight className="h-3.5 w-3.5 ml-1" />
+                <ChevronRight className="h-3.5 w-3.5 ms-1" />
               </Button>
             </div>
           </Panel>
@@ -508,7 +508,7 @@ export function ContrastingCasesStudio() {
 
             <div className="flex justify-end pt-2">
               <Button onClick={() => setActiveTab('transfer')} variant="primary">
-                Proceed to Far Transfer Challenge <ChevronRight className="h-3.5 w-3.5 ml-1" />
+                Proceed to Far Transfer Challenge <ChevronRight className="h-3.5 w-3.5 ms-1" />
               </Button>
             </div>
           </Panel>
@@ -613,12 +613,12 @@ export function ContrastingCasesStudio() {
                     >
                       <div className="flex items-center justify-between">
                         <Badge tone="accent">{card.cardType}</Badge>
-                        <span className="text-[11px] text-secondary">
+                        <span className="text-11 text-secondary">
                           S: {card.fsrsParameters.stability}d | D: {card.fsrsParameters.difficulty}
                         </span>
                       </div>
                       <p className="text-strong font-medium line-clamp-2">{card.front}</p>
-                      <p className="text-secondary text-[11px] line-clamp-2">{card.back}</p>
+                      <p className="text-secondary text-11 line-clamp-2">{card.back}</p>
                     </div>
                   ))}
                 </div>

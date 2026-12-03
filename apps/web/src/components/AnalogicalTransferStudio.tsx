@@ -226,7 +226,7 @@ export function AnalogicalTransferStudio({
           {sessionState.completedSuiteIds.map((id) => (
             <span
               key={id}
-              className="inline-flex items-center gap-1 rounded-lg border border-emerald-700/60 bg-emerald-900/30 px-2 py-0.5 text-[11px] font-semibold text-emerald-300"
+              className="inline-flex items-center gap-1 rounded-lg border border-emerald-700/60 bg-emerald-900/30 px-2 py-0.5 text-11 font-semibold text-emerald-300"
             >
               <CheckCircle2 className="h-3 w-3" />
               {initialSuites[id]?.title ?? id}
@@ -339,7 +339,7 @@ export function AnalogicalTransferStudio({
             <Panel className="p-6 border-sky-900/40">
               <div className="flex items-center justify-between border-b border-slate-800 pb-3">
                 <div>
-                  <Badge tone="cyan" className="text-[10px]">
+                  <Badge tone="cyan" className="text-10">
                     Source Base: {currentBase.domainName}
                   </Badge>
                   <h3 className="mt-1 text-base font-bold text-slate-100">
@@ -379,12 +379,12 @@ export function AnalogicalTransferStudio({
                         <div className="flex items-center justify-between">
                           <div>
                             <span className="text-xs font-bold text-slate-100">{baseEnt.name}</span>
-                            <span className="ml-2 text-[10px] text-status-info-text">
+                            <span className="ml-2 text-10 text-status-info-text">
                               ({baseEnt.role})
                             </span>
                           </div>
                           {isEvaluated && (
-                            <Badge tone={isMatch ? 'success' : 'danger'} className="text-[10px]">
+                            <Badge tone={isMatch ? 'success' : 'danger'} className="text-10">
                               {isMatch ? 'Aligned' : 'Misaligned'}
                             </Badge>
                           )}
@@ -395,7 +395,7 @@ export function AnalogicalTransferStudio({
                           {baseEnt.surfaceAttributes.map((attr) => (
                             <span
                               key={attr}
-                              className="rounded bg-slate-800/60 px-1.5 py-0.5 text-[10px] text-tertiary"
+                              className="rounded bg-slate-800/60 px-1.5 py-0.5 text-10 text-tertiary"
                             >
                               {attr}
                             </span>
@@ -436,7 +436,7 @@ export function AnalogicalTransferStudio({
             <Panel className="p-6 border-indigo-900/40">
               <div className="flex items-center justify-between border-b border-slate-800 pb-3">
                 <div>
-                  <Badge tone="violet" className="text-[10px]">
+                  <Badge tone="violet" className="text-10">
                     Target Goal: {currentSuite.targetProblem.domainName}
                   </Badge>
                   <h3 className="mt-1 text-base font-bold text-slate-100">
@@ -462,13 +462,13 @@ export function AnalogicalTransferStudio({
                     >
                       <div className="flex items-center justify-between">
                         <span className="text-xs font-bold text-slate-100">{targetEnt.name}</span>
-                        <span className="text-[10px] text-indigo-400">({targetEnt.role})</span>
+                        <span className="text-10 text-indigo-400">({targetEnt.role})</span>
                       </div>
                       <div className="mt-1 flex flex-wrap gap-1">
                         {targetEnt.surfaceAttributes.map((attr) => (
                           <span
                             key={attr}
-                            className="rounded bg-slate-800/60 px-1.5 py-0.5 text-[10px] text-tertiary"
+                            className="rounded bg-slate-800/60 px-1.5 py-0.5 text-10 text-tertiary"
                           >
                             {attr}
                           </span>
@@ -507,7 +507,7 @@ export function AnalogicalTransferStudio({
                   >
                     <div>
                       <div className="flex items-center justify-between">
-                        <Badge tone="cyan" className="text-[10px]">
+                        <Badge tone="cyan" className="text-10">
                           {basePred.predicateType}
                         </Badge>
                         <span className="text-xs font-mono font-bold text-secondary">
@@ -579,7 +579,7 @@ export function AnalogicalTransferStudio({
                   }}
                   disabled={!!currentTelemetry}
                   aria-pressed={sessionState.confidenceScore === level}
-                  className={`h-7 w-7 rounded-lg border text-xs font-bold ${
+                  className={`h-7 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 w-7 rounded-lg border text-xs font-bold ${
                     sessionState.confidenceScore === level
                       ? 'border-sky-500 bg-sky-600 text-white'
                       : 'border-slate-700 bg-slate-800/90 text-slate-300 hover:border-slate-500'
@@ -651,7 +651,7 @@ export function AnalogicalTransferStudio({
           <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
             {/* Base 1 */}
             <div className="flex flex-col rounded-xl border border-slate-800 bg-slate-950/50 p-4">
-              <Badge tone="cyan" className="self-start text-[10px]">
+              <Badge tone="cyan" className="self-start text-10">
                 Base 1: {currentSuite.baseAnalogs[0]?.domainName}
               </Badge>
               <h4 className="mt-2 text-sm font-bold text-slate-100">
@@ -660,14 +660,14 @@ export function AnalogicalTransferStudio({
               <p className="mt-2 flex-1 text-xs text-faint leading-relaxed">
                 {currentSuite.baseAnalogs[0]?.narrativeDescription}
               </p>
-              <div className="mt-3 pt-2 border-t border-slate-800/80 text-[11px] font-semibold text-status-info-text">
+              <div className="mt-3 pt-2 border-t border-slate-800/80 text-11 font-semibold text-status-info-text">
                 Procedure: {currentSuite.baseAnalogs[0]?.solutionProcedure}
               </div>
             </div>
 
             {/* Base 2 */}
             <div className="flex flex-col rounded-xl border border-slate-800 bg-slate-950/50 p-4">
-              <Badge tone="violet" className="self-start text-[10px]">
+              <Badge tone="violet" className="self-start text-10">
                 Base 2: {currentSuite.baseAnalogs[1]?.domainName ?? 'Disaster Control'}
               </Badge>
               <h4 className="mt-2 text-sm font-bold text-slate-100">
@@ -677,7 +677,7 @@ export function AnalogicalTransferStudio({
                 {currentSuite.baseAnalogs[1]?.narrativeDescription ??
                   'Small water hoses deployed in a radial circle prevent soil collapse while delivering adequate extinguishing water.'}
               </p>
-              <div className="mt-3 pt-2 border-t border-slate-800/80 text-[11px] font-semibold text-indigo-300">
+              <div className="mt-3 pt-2 border-t border-slate-800/80 text-11 font-semibold text-indigo-300">
                 Procedure:{' '}
                 {currentSuite.baseAnalogs[1]?.solutionProcedure ?? 'Converge radial streams.'}
               </div>
@@ -685,7 +685,7 @@ export function AnalogicalTransferStudio({
 
             {/* Target */}
             <div className="flex flex-col rounded-xl border border-emerald-500/30 bg-emerald-950/10 p-4">
-              <Badge tone="success" className="self-start text-[10px]">
+              <Badge tone="success" className="self-start text-10">
                 Target: {currentSuite.targetProblem.domainName}
               </Badge>
               <h4 className="mt-2 text-sm font-bold text-slate-100">
@@ -694,7 +694,7 @@ export function AnalogicalTransferStudio({
               <p className="mt-2 flex-1 text-xs text-faint leading-relaxed">
                 {currentSuite.targetProblem.narrativeDescription}
               </p>
-              <div className="mt-3 pt-2 border-t border-emerald-900/40 text-[11px] font-semibold text-status-success-text">
+              <div className="mt-3 pt-2 border-t border-emerald-900/40 text-11 font-semibold text-status-success-text">
                 Procedure: {currentSuite.targetProblem.solutionProcedure}
               </div>
             </div>
@@ -756,7 +756,7 @@ export function AnalogicalTransferStudio({
           <div className="mt-6 flex flex-col rounded-xl border border-rose-900/40 bg-rose-950/10 p-5">
             <div className="flex items-center justify-between border-b border-rose-900/30 pb-3">
               <div>
-                <Badge tone="danger" className="text-[10px]">
+                <Badge tone="danger" className="text-10">
                   Negative Transfer Trap: {currentSuite.falseAnalogyDecoy.decoyDomain}
                 </Badge>
                 <h4 className="mt-1 text-base font-bold text-slate-100">
@@ -859,12 +859,10 @@ export function AnalogicalTransferStudio({
                   className="flex flex-col rounded-xl border border-slate-800 bg-slate-950/50 p-4"
                 >
                   <div className="flex items-center justify-between border-b border-slate-800/60 pb-2.5">
-                    <Badge tone="cyan" className="text-[10px]">
+                    <Badge tone="cyan" className="text-10">
                       Stability: {card.suggestedStabilityDays} days
                     </Badge>
-                    <span className="text-[10px] text-tertiary font-mono">
-                      {card.schemaCategory}
-                    </span>
+                    <span className="text-10 text-tertiary font-mono">{card.schemaCategory}</span>
                   </div>
 
                   <div className="mt-3 flex-1 text-xs">
