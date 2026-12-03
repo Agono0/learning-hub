@@ -22,7 +22,7 @@
  */
 import { addDaysToDayKey } from '../time-prefs/zone'
 import { capacityMinutes, type StudyCapacity } from '../planner/capacity'
-import { weekdayOf } from '../planner/conflicts'
+import { planWeekdayOf as weekdayOf } from '../planner/conflicts'
 import { bookedMinutes, type TimedSession } from './blocks'
 import { moveSessionToDay } from './move'
 
