@@ -1,6 +1,6 @@
 import { assertNoFormulaCycles, renameFormulaReferences } from './formula-bridge'
-import { validateRollup } from './rollup'
-import { between, rebalancedPositions } from '../blocks/order'
+import { validateRollup, validateRollupAggregation } from './rollup'
+import { between, compareSiblings, rebalancedPositions } from '../blocks/order'
 import { propertySpec, validateCell } from './properties'
 import { defaultViewConfig, validateView } from './views'
 import {
@@ -104,6 +104,8 @@ export function addProperty(
   validateProperty(property)
   if (property.type === 'rollup')
     validateRollup({ ...state, properties: [...state.properties, property] }, property)
+  if (property.type === 'rollup')
+    validateRollupAggregation({ ...state, properties: [...state.properties, property] }, property)
   assertNoFormulaCycles([...state.properties, property])
   return {
     ...state,
@@ -256,7 +258,7 @@ export function addRow(
     'row_limit',
     'Row limit reached',
   )
-  const rows = [...state.rows].sort((a, b) => (a.position < b.position ? -1 : 1))
+  const rows = [...state.rows].sort(compareSiblings)
   const row: DatabaseRow = {
     id: input.id,
     pageId: input.pageId,
@@ -321,6 +323,11 @@ export function configureProperty(
   const p = activeProperty(state, id),
     changed = { ...p, config: structuredClone(config) }
   validateProperty(changed)
+  if (changed.type === 'rollup')
+    validateRollupAggregation(
+      { ...state, properties: state.properties.map((p) => (p.id === id ? changed : p)) },
+      changed,
+    )
   assertNoFormulaCycles(state.properties.map((p) => (p.id === id ? changed : p)))
   for (const row of state.rows)
     if (Object.hasOwn(row.values, id)) validateCell(changed, row.values[id])

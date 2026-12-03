@@ -8,6 +8,7 @@ import {
   WaitlistRow,
   waitlistErrorKey,
 } from '../src/components/GuildWaitlistPanel'
+const en = createTranslator('en').t
 
 const html = (el: React.ReactElement) => renderToString(el).replace(/<!-- -->/g, '')
 const t = createTranslator('en')
@@ -50,7 +51,7 @@ describe('GuildWaitlistPanel', () => {
     const out = html(
       React.createElement(GuildWaitlistPanel, { guildId: 1, alias: 'a', canManage: false }),
     )
-    expect(out).toContain('A full guild keeps a line')
+    expect(out).toContain(en('l9.waitlist.intro'))
     expect(out).toContain('Loading the waiting list')
     expect(
       html(

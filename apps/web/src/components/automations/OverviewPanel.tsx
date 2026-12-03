@@ -23,16 +23,25 @@ function lookup(t: Translator['t'], key: string, fallback: string): string {
   return text === key ? fallback : text
 }
 
-export function OverviewPanel({ t, onOpenRules }: { t: Translator['t']; onOpenRules: () => void }) {
+export function OverviewPanel({
+  t,
+  workspaceId,
+  onOpenRules,
+}: {
+  t: Translator['t']
+  /** The workspace whose automation health, notices and messages this panel shows. */
+  workspaceId: string
+  onOpenRules: () => void
+}) {
   const [rules, setRules] = useState<IndexRuleView[] | null>(null)
   const [notices, setNotices] = useState<NoticeView[]>([])
   const [messages, setMessages] = useState<MessageView[]>([])
   const [error, setError] = useState(false)
 
   const load = useCallback(() => {
-    l7.automationIndex().then(setRules, () => setError(true))
-    l7.notices().then(setNotices, () => setNotices([]))
-    l7.messages().then(setMessages, () => setMessages([]))
+    l7.automationIndex(workspaceId).then(setRules, () => setError(true))
+    l7.notices(workspaceId).then(setNotices, () => setNotices([]))
+    l7.messages(workspaceId).then(setMessages, () => setMessages([]))
   }, [])
   useEffect(load, [load])
 
@@ -68,7 +77,7 @@ export function OverviewPanel({ t, onOpenRules }: { t: Translator['t']; onOpenRu
             </span>
             <Button
               variant="ghost"
-              onClick={() => void l7.dismissNotice(n.id).then(load, () => setError(true))}
+              onClick={() => void l7.dismissNotice(workspaceId, n.id).then(load, () => setError(true))}
             >
               {t('l7.ov.notice.dismiss')}
             </Button>
@@ -101,7 +110,7 @@ export function OverviewPanel({ t, onOpenRules }: { t: Translator['t']; onOpenRu
                 </div>
                 <Button
                   variant="ghost"
-                  onClick={() => void l7.dismissMessage(m.id).then(load, () => setError(true))}
+                  onClick={() => void l7.dismissMessage(workspaceId, m.id).then(load, () => setError(true))}
                 >
                   {t('l7.msg.dismiss')}
                 </Button>
@@ -159,7 +168,7 @@ export function OverviewPanel({ t, onOpenRules }: { t: Translator['t']; onOpenRu
                 <Button
                   variant="secondary"
                   onClick={() =>
-                    void l7.setRuleEnabled(r.id, true).then(load, () => setError(true))
+                    void l7.setRuleEnabled(workspaceId, r.id, true).then(load, () => setError(true))
                   }
                 >
                   {t('l7.ov.reenable')}

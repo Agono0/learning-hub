@@ -367,7 +367,7 @@ export function CognitiveFlexibilityStudio({
                     key={node.id}
                     type="button"
                     onClick={() => handleToggleThematicNode(node.id)}
-                    className={`flex flex-col gap-2 rounded-xl border p-4 text-left transition-all ${
+                    className={`flex flex-col gap-2 rounded-xl border p-4 text-start transition-all ${
                       isSelected
                         ? 'border-indigo-500/50 bg-indigo-950/30 ring-1 ring-indigo-400/40'
                         : 'border-slate-800 bg-slate-900/50 hover:border-slate-700'
@@ -625,11 +625,11 @@ export function CognitiveFlexibilityStudio({
               </p>
               <div className="flex items-center gap-3">
                 <Button variant="primary" onClick={() => onExportCards?.(exportedCards)}>
-                  <Download className="mr-2 h-4 w-4" />
+                  <Download className="me-2 h-4 w-4" />
                   <span>Export {exportedCards.length} Cards to Review System</span>
                 </Button>
                 <Button variant="ghost" onClick={handleResetSession}>
-                  <RotateCcw className="mr-2 h-4 w-4" />
+                  <RotateCcw className="me-2 h-4 w-4" />
                   <span>Reset Studio Session</span>
                 </Button>
               </div>
@@ -672,7 +672,7 @@ export function CognitiveFlexibilityStudio({
                       className="text-xs px-2 py-1"
                       onClick={() => handleCopyCard(card)}
                     >
-                      <Copy className="mr-1.5 h-3.5 w-3.5" />
+                      <Copy className="me-1.5 h-3.5 w-3.5" />
                       <span>{isCopied ? 'Copied!' : 'Copy Card'}</span>
                     </Button>
                   </div>

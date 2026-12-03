@@ -9,6 +9,7 @@ import {
   type HabitPlanPatch,
 } from '@learning-hub/db'
 import { readJson, tzOffsetFromQuery, tzOffsetSchema, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 type Params = { params: Promise<{ id: string }> }
 
@@ -47,13 +48,14 @@ function parseId(id: string): number | null {
 }
 
 /** GET /api/habits/[id]/plan: the saved plan, or null when the defaults apply. */
-export async function GET(req: Request, { params }: Params) {
+export const GET = withRoute(async (req: Request, { params }: Params) => {
+  requirePrincipal(req)
   const habitId = parseId((await params).id)
   if (habitId === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   if (!getHabit(habitId)) return Response.json({ error: 'Habit not found' }, { status: 404 })
   void tzOffsetFromQuery(req)
   return Response.json({ plan: getHabitPlan(habitId) })
-}
+})
 
 /**
  * PUT /api/habits/[id]/plan: save schedule, target, pause range, reminder
@@ -62,6 +64,7 @@ export async function GET(req: Request, { params }: Params) {
  * create a cycle is refused with a message naming both habits.
  */
 export const PUT = withRoute(async (req: Request, { params }: Params) => {
+  requirePrincipal(req)
   const habitId = parseId((await params).id)
   if (habitId === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   if (!getHabit(habitId)) return Response.json({ error: 'Habit not found' }, { status: 404 })
