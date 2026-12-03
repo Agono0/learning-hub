@@ -22,12 +22,23 @@ npm run test --workspace @learning-hub/web -- tests/inbox-empty-view.test.ts
 what puts `apps/web` in the working directory, where its config is found. Two siblings for the other
 suites: `test:dom` (`vitest run --config vitest.dom.config.ts`) and `test:ui` (`playwright test`).
 
-## 2. Typechecking one file when the package does not fit
+## 2. Typechecking: the whole-repo run first, then a partition
+
+**The whole-repo run is the standard.** `npm run typecheck` runs every workspace's own
+`tsc -p tsconfig.json --noEmit` and then `tests/e2e`. That is the evidence a body should quote:
+"typecheck, whole repo, exit 0". A package-scoped run cannot see a cross-package type error, so a
+clean package run is not the same claim and must never be reported as one.
+
+When the whole-repo run dies, the fallback is a partition, and the body says both things - which run
+produced the clean result, and the numbers for the death of the bigger one: command, heap size, peak
+RSS, exit code. For example "typecheck, `packages/db` only, exit 0; whole-repo run killed, exit 137,
+peak 1692 MB".
 
 The compiler here is the native binary: `typescript` is aliased to `npm:@typescript/typescript6`,
 and `scripts/project-partition-tsc.sh` runs `node_modules/@typescript/typescript-linux-x64/lib/tsc`
-(7.0.2) directly. A whole-package run does not fit in the box's 1993 MiB, so the repo's shape is a
-partition: name the project and a pattern, and the script narrows what the compiler has to read.
+(7.0.2) directly. A whole-package run does not fit in the box's 1993 MiB, so the repo's shape for a
+scoped run is a partition: name the project and a pattern, and the script narrows what the compiler
+has to read.
 
 ```bash
 bash scripts/project-partition-tsc.sh apps/web 'hud=src/components/QuickHudModal\.tsx$'
@@ -86,6 +97,19 @@ branch, with the commands and their results in the PR body.
 If a test command errors about resolving `@/...`, that is the file not loading: not a failing test
 and not a pass. Fix the invocation (item 1) and run it again. Do not record the error as either
 outcome.
+
+## 8. Merge `main` before you read your own diff
+
+A branch that has not merged `main` since a file was deleted from `main` shows that file as being
+added back in its own diff. A documentation branch ended up looking like it was resurrecting two
+tsconfig fragments that `main` had removed. So before you read your diff or push:
+
+```bash
+git fetch origin main && git merge origin/main && git diff --stat origin/main..HEAD
+```
+
+Then check that every path in that list is a file you meant to touch. A file you did not edit
+appearing as added or deleted is a stale branch, not a change of yours.
 
 ## Reporting what you ran
 
