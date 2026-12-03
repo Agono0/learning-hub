@@ -7,6 +7,7 @@ import { describe, expect, it } from 'vitest'
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { createTranslator } from '@learning-hub/core'
+import { ipv4FromSource } from '../src/lib/discovery-bridge'
 import {
   HostingList,
   NearbyPanel,
@@ -321,5 +322,19 @@ describe('joining a hosted session (guest side)', () => {
 
   it('renders the Arabic label', () => {
     expect(renderJoin('ar', ['pair-a'])).toContain('>انضم<')
+  })
+})
+
+describe('the address a guest dials', () => {
+  it('uses the datagram source, which is the only address an announcement gives', () => {
+    expect(ipv4FromSource('192.168.1.20')).toBe('192.168.1.20')
+  })
+
+  it('refuses what cannot be dialed', () => {
+    expect(ipv4FromSource(undefined)).toBeUndefined()
+    expect(ipv4FromSource('')).toBeUndefined()
+    expect(ipv4FromSource('fe80::1')).toBeUndefined()
+    expect(ipv4FromSource('300.1.1.1')).toBeUndefined()
+    expect(ipv4FromSource('host.local.')).toBeUndefined()
   })
 })

@@ -547,8 +547,11 @@ export function NearbyPanel({ locale }: { locale?: string }) {
         const refresh = () => {
           const next: Record<string, { host: string; port: number }> = {}
           for (const found of live.peers) {
-            if (found.state === 'lost' || !found.deviceId || !found.host || !found.port) continue
-            next[found.deviceId] = { host: found.host, port: found.port }
+            if (found.state === 'lost' || !found.deviceId || !found.port) continue
+            // An announcement has no A record, so the host is the datagram's source address.
+            const host = bridge.sourceOf(found.instanceName)
+            if (!host) continue
+            next[found.deviceId] = { host, port: found.port }
           }
           setHostedAddresses(next)
         }
