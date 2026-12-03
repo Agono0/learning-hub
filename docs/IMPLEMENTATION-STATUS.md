@@ -14,6 +14,10 @@ Rules for every implementation PR:
 
 Status values: `open`, `claimed by <who>`, `in PR #N`, `merged <sha>`.
 
+## Claims from implementer G (lh-impl-7), 2026-12-03, checklist
+
+- DBS-015.2 (folder 03, checklist with progress): claimed by implementer G (lh-impl-7), in this PR. Scope: the pure rules for a `{ id, text, done }` checklist value, progress as done over total (the rollup source), add, toggle, reorder by index, and EN/AR progress text, in `packages/core/src/databases/checklist-value.ts`, with tests. DBS-015.1 (checkbox) is already in code and is not changed. The property type, the grid, the cell editor, the rollup wiring and the progress bar stay open.
+
 ## Claims from implementer G (lh-impl-7), 2026-12-03, formula result types
 
 - DBS-063.1 claimed by implementer G (lh-impl-7): type to display config mapping and number format rules, core rules only (`packages/core/src/databases/formula/result-display.ts`). Status: in PR (draft). UI, formula editor wiring and cell rendering not in scope.
