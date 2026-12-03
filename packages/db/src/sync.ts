@@ -33,6 +33,7 @@ import {
   assertBackupChecksum,
 } from './backup'
 import { getRawDb, type LearningHubDB, type RawSqliteHandle } from './index'
+import type { Transaction } from './transaction'
 import { ValidationError } from './review-service'
 import { recordDeletionTombstone } from './repos/sync-meta'
 
@@ -1651,15 +1652,22 @@ export async function mergeBackup(
  * mean "skip the tombstone entirely", which silently lost the deletion for any caller that
  * worked on a database other than the ambient one - tests, and any future code that opens
  * its own. Omitting it keeps the ambient database, which is what every route uses.
+ *
+ * A caller inside a transaction writes through a `Transaction`, not the database, so that
+ * handle is accepted too. It has no `$client`; its session carries the same better-sqlite3
+ * connection the parent database opened, because better-sqlite3 holds one connection per
+ * database and BEGIN runs on it. Reading it from there is what makes the tombstone land
+ * inside the caller's transaction rather than beside it: a tombstone written outside would
+ * survive a rollback and claim a row was deleted when the delete was undone.
  */
 export function pendingTombstone(
   table: string,
   id: number,
-  db?: LearningHubDB,
+  db?: LearningHubDB | Transaction,
 ): () => void {
   let raw: RawSqliteHandle
   try {
-    raw = db ? (db.$client as unknown as RawSqliteHandle) : getRawDb()
+    raw = db ? rawHandleOf(db) : getRawDb()
   } catch {
     return () => {}
   }
@@ -1680,6 +1688,22 @@ export function pendingTombstone(
       // best effort: a failed tombstone must never fail the user's delete
     }
   }
+}
+
+/**
+ * The raw connection behind the handle a caller wrote through.
+ *
+ * A database carries its client as `$client`. A transaction does not: the driver builds it
+ * from the parent's session, and that session holds the parent's better-sqlite3 connection.
+ * The fallback to the ambient connection is for a handle that exposes neither, which no
+ * shape in this package does today; it keeps the previous behaviour instead of throwing.
+ */
+function rawHandleOf(db: LearningHubDB | Transaction): RawSqliteHandle {
+  const client = (db as { $client?: RawSqliteHandle }).$client
+  if (client) return client
+  const session = (db as unknown as { session?: { client?: RawSqliteHandle } }).session
+  if (session?.client) return session.client
+  return getRawDb()
 }
 
 // ─── Device-local Cloud Sync config & roster re-exports ─────────────────────
