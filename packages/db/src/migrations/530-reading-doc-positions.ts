@@ -16,6 +16,16 @@ import type { Migration } from './runner'
  * `reading_doc_positions`, and `reading_positions` is not touched. Any document-shaped row an
  * earlier install managed to leave in `reading_positions` (document_id, actor_id and page all set)
  * is copied across; the original stays where it is. Additive and idempotent.
+ *
+ * Do not collapse the two tables into one; the pair is deliberate, not an accident.
+ *   - `reading_positions` (source_id primary key): written by `readingOffsets` in
+ *     packages/db/src/repos/reading-book.ts, one row per reading-book source.
+ *   - `reading_doc_positions` (id primary key, document_id + actor_id + page): written by the
+ *     document-position repo behind /api/reader/documents/[documentId]/position.
+ * One table cannot hold both: SQLite cannot change a primary key in place, so it would need a
+ * rebuild of `reading_positions`, which drops the source rows or their key. Merging them is only
+ * safe as a data-moving migration that keeps both callers working and has a test on a database
+ * that already has rows in both shapes.
  */
 export const readingDocPositionsMigration: Migration = {
   id: 530,
