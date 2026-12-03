@@ -103,7 +103,9 @@ function Row({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-neutral-200 py-1.5 text-sm last:border-0 dark:border-(--hub-border)">
       <span className="text-tertiary">{label}</span>
-      <span className="font-medium text-strong">{value}</span>
+      {/* A machine value can be a webhook URL with no break opportunity inside it, and at 360 the row
+          then ran 137px past the viewport. The value shrinks and breaks instead of pushing the page. */}
+      <span className="min-w-0 break-words text-start font-medium text-strong">{value}</span>
     </div>
   )
 }
@@ -138,10 +140,7 @@ class SectionBoundary extends React.Component<
 }
 
 /** The moment this report was measured, or a sentence that says it did not say — never a thrown Date. */
-function measuredLine(
-  when: ReturnType<typeof useAppFormatters>,
-  iso: string | undefined,
-): string {
+function measuredLine(when: ReturnType<typeof useAppFormatters>, iso: string | undefined): string {
   const at = iso ? new Date(iso) : null
   if (!at || Number.isNaN(at.getTime())) return 'at a time the report did not give'
   return when.date(at, { dateStyle: 'medium', timeStyle: 'short' })
@@ -208,189 +207,181 @@ export default function PlatformServerDiagnosticsPage() {
  * The page body, in its own component so a report that throws while the sections are being built costs the sections
  * and not the page. The header above it always paints.
  */
-function Sections({
-  data,
-  when,
-}: {
-  data: Report
-  when: ReturnType<typeof useAppFormatters>
-}) {
+function Sections({ data, when }: { data: Report; when: ReturnType<typeof useAppFormatters> }) {
   return (
     <>
-          <Section
-            title="Server"
-            note="Host and port are resolved the way the headless server resolves them, so the source column says which of the three inputs won."
-          >
-            <Row label="Name and version" value={`${data.server.name} ${data.server.version}`} />
-            <Row label="Bind" value={`${data.server.config.host}:${data.server.config.port}`} />
-            <Row label="Host source" value={data.server.config.hostSource} />
-            <Row label="Port source" value={data.server.config.portSource} />
-            <Row label="Base URL" value={data.server.config.baseUrl} />
-            <Row
-              label="Loopback only"
-              value={data.server.config.loopback ? 'yes' : 'no — the bind is widened'}
-            />
-            <Row label="Database path" value={String(data.server.health.dbPath ?? '(unknown)')} />
-            {data.server.config.warnings.length ? (
-              <ul className="mt-2 space-y-1 text-xs text-warning">
-                {data.server.config.warnings.map((warning) => (
-                  <li key={warning}>{warning}</li>
-                ))}
-              </ul>
-            ) : null}
-          </Section>
-
-          <Section
-            title="Digest"
-            note="The plan for the next weekly digest over the subscribers this machine is configured with. No webhook is contacted and no digest is sent by this screen."
-          >
-            <Row
-              label="Window"
-              value={`${when.date(new Date(data.digest.window.since), { dateStyle: 'medium' })} → ${when.date(new Date(data.digest.window.until), { dateStyle: 'medium' })}`}
-            />
-            <Row label="Subscribers" value={data.digest.plan.subscriberCount} />
-            <Row label="Targets" value={data.digest.plan.targets.join(', ') || 'none'} />
-            <Row
-              label="Skipped"
-              value={
-                data.digest.plan.skipped.length
-                  ? data.digest.plan.skipped.map((skip) => `${skip.id} (${skip.reason})`).join(', ')
-                  : 'none'
-              }
-            />
-            <Row
-              label="Failure is fatal"
-              value={
-                data.digest.plan.fatalOnFailure
-                  ? 'yes — a critical subscriber is a target'
-                  : 'no — best effort'
-              }
-            />
-            {data.digest.subscribers.length ? (
-              <ul className="mt-2 space-y-1 text-xs text-tertiary">
-                {data.digest.subscribers.map((subscriber) => (
-                  <li key={subscriber.id}>
-                    {subscriber.id}: <span className="font-mono">{subscriber.endpoint}</span>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
-          </Section>
-
-          <Section
-            title="Delivery and retry"
-            note="What the policy does after one attempt, for a retryable and a non-retryable answer. The server's own delivery is one attempt with a timeout, so these are the rule rather than the behaviour in force."
-          >
-            <Row label="Timeout" value={`${data.delivery.timeoutMs} ms`} />
-            <Row
-              label="Policy"
-              value={`${data.delivery.retryPolicy.maxAttempts} attempts, ${data.delivery.retryPolicy.baseDelayMs} ms base, ${data.delivery.retryPolicy.maxDelayMs} ms cap`}
-            />
-            <Row
-              label="Schedule"
-              value={data.delivery.retrySchedule.map((ms) => `${ms} ms`).join(' → ')}
-            />
-            <Row label="Total wait" value={`${Math.round(data.delivery.totalWaitMs / 1000)} s`} />
-            {data.delivery.outcomes.map((outcome) => (
-              <Row
-                key={outcome.status}
-                label={`Endpoint answers ${outcome.status}`}
-                value={
-                  outcome.decision.kind === 'delivered'
-                    ? 'delivered'
-                    : outcome.decision.kind === 'retry'
-                      ? `retry after ${outcome.decision.delayMs} ms`
-                      : `give up (${outcome.decision.reason ?? outcome.decision.kind})`
-                }
-              />
+      <Section
+        title="Server"
+        note="Host and port are resolved the way the headless server resolves them, so the source column says which of the three inputs won."
+      >
+        <Row label="Name and version" value={`${data.server.name} ${data.server.version}`} />
+        <Row label="Bind" value={`${data.server.config.host}:${data.server.config.port}`} />
+        <Row label="Host source" value={data.server.config.hostSource} />
+        <Row label="Port source" value={data.server.config.portSource} />
+        <Row label="Base URL" value={data.server.config.baseUrl} />
+        <Row
+          label="Loopback only"
+          value={data.server.config.loopback ? 'yes' : 'no — the bind is widened'}
+        />
+        <Row label="Database path" value={String(data.server.health.dbPath ?? '(unknown)')} />
+        {data.server.config.warnings.length ? (
+          <ul className="mt-2 space-y-1 text-xs text-warning">
+            {data.server.config.warnings.map((warning) => (
+              <li key={warning}>{warning}</li>
             ))}
-            <Row
-              label="3xx counts as delivered"
-              value={
-                data.delivery.redirectStatusIsDelivery ? 'yes' : 'no — a redirect is not a delivery'
-              }
-            />
-          </Section>
+          </ul>
+        ) : null}
+      </Section>
 
-          <Section
-            title="Push"
-            note="Whether the optional web-push leg has a VAPID pair on this machine."
-          >
-            <Row
-              label="Configured"
-              value={data.push.configured ? 'yes' : 'no — the digest is webhook-only'}
-            />
-            <Row label="VAPID subject" value={data.push.subject} />
-            <Row label="Default subject" value={data.push.defaultSubject} />
-          </Section>
-
-          <Section
-            title="Guard verdicts"
-            note="The verdict ladder applied to three representative requests against this machine's guard configuration, in the order the checks fire."
-          >
-            <Row label="Token configured" value={data.guard.tokenConfigured ? 'yes' : 'no'} />
-            <Row
-              label="Allowed hosts"
-              value={data.guard.allowedHosts.join(', ') || 'loopback and IP literals only'}
-            />
-            <Row label="Allowed origins" value={data.guard.allowedOrigins.join(', ') || 'none'} />
-            {data.guard.verdicts.map((sample) => (
-              <Row
-                key={sample.label}
-                label={sample.label}
-                value={
-                  sample.verdict.ok
-                    ? 'allowed'
-                    : `refused ${sample.verdict.status} (${sample.verdict.reason})`
-                }
-              />
+      <Section
+        title="Digest"
+        note="The plan for the next weekly digest over the subscribers this machine is configured with. No webhook is contacted and no digest is sent by this screen."
+      >
+        <Row
+          label="Window"
+          value={`${when.date(new Date(data.digest.window.since), { dateStyle: 'medium' })} → ${when.date(new Date(data.digest.window.until), { dateStyle: 'medium' })}`}
+        />
+        <Row label="Subscribers" value={data.digest.plan.subscriberCount} />
+        <Row label="Targets" value={data.digest.plan.targets.join(', ') || 'none'} />
+        <Row
+          label="Skipped"
+          value={
+            data.digest.plan.skipped.length
+              ? data.digest.plan.skipped.map((skip) => `${skip.id} (${skip.reason})`).join(', ')
+              : 'none'
+          }
+        />
+        <Row
+          label="Failure is fatal"
+          value={
+            data.digest.plan.fatalOnFailure
+              ? 'yes — a critical subscriber is a target'
+              : 'no — best effort'
+          }
+        />
+        {data.digest.subscribers.length ? (
+          <ul className="mt-2 space-y-1 text-xs text-tertiary">
+            {data.digest.subscribers.map((subscriber) => (
+              <li key={subscriber.id} className="break-words">
+                {subscriber.id}: <span className="break-all font-mono">{subscriber.endpoint}</span>
+              </li>
             ))}
-          </Section>
+          </ul>
+        ) : null}
+      </Section>
 
-          <Section
-            title="Routes"
-            note="The system surface as the server declares it, turned into a manifest. Matcher routes are counted rather than listed, so this is a description of the surface and not a complete one."
-          >
-            <Row
-              label="System routes"
-              value={data.routes.systemRoutes
-                .map((route) => `${route.method} ${route.path} (${route.auth})`)
-                .join(', ')}
-            />
-            <Row label="Public" value={data.routes.publicSystemRoutes.join(', ')} />
-            <Row label="Manifest entries" value={data.routes.manifest.entries.length} />
-            <Row label="Matcher routes" value={data.routes.manifest.matcherCount} />
-            <Row label="Duplicate keys" value={data.routes.duplicateKeys.join(', ') || 'none'} />
-            <Row label="Unknown path answers" value={data.routes.notFound} />
-          </Section>
+      <Section
+        title="Delivery and retry"
+        note="What the policy does after one attempt, for a retryable and a non-retryable answer. The server's own delivery is one attempt with a timeout, so these are the rule rather than the behaviour in force."
+      >
+        <Row label="Timeout" value={`${data.delivery.timeoutMs} ms`} />
+        <Row
+          label="Policy"
+          value={`${data.delivery.retryPolicy.maxAttempts} attempts, ${data.delivery.retryPolicy.baseDelayMs} ms base, ${data.delivery.retryPolicy.maxDelayMs} ms cap`}
+        />
+        <Row
+          label="Schedule"
+          value={data.delivery.retrySchedule.map((ms) => `${ms} ms`).join(' → ')}
+        />
+        <Row label="Total wait" value={`${Math.round(data.delivery.totalWaitMs / 1000)} s`} />
+        {data.delivery.outcomes.map((outcome) => (
+          <Row
+            key={outcome.status}
+            label={`Endpoint answers ${outcome.status}`}
+            value={
+              outcome.decision.kind === 'delivered'
+                ? 'delivered'
+                : outcome.decision.kind === 'retry'
+                  ? `retry after ${outcome.decision.delayMs} ms`
+                  : `give up (${outcome.decision.reason ?? outcome.decision.kind})`
+            }
+          />
+        ))}
+        <Row
+          label="3xx counts as delivered"
+          value={
+            data.delivery.redirectStatusIsDelivery ? 'yes' : 'no — a redirect is not a delivery'
+          }
+        />
+      </Section>
 
-          <Section
-            title="HTTP envelope"
-            note="What a failure looks like on the wire, and the largest body the server accepts."
-          >
-            <Row label="Max body" value={`${Math.round(data.http.maxBodyBytes / 1024)} KiB`} />
-            <Row
-              label="Example error"
-              value={
-                <span className="break-all font-mono text-xs">
-                  {JSON.stringify(data.http.exampleError)}
-                </span>
-              }
-            />
-          </Section>
+      <Section
+        title="Push"
+        note="Whether the optional web-push leg has a VAPID pair on this machine."
+      >
+        <Row
+          label="Configured"
+          value={data.push.configured ? 'yes' : 'no — the digest is webhook-only'}
+        />
+        <Row label="VAPID subject" value={data.push.subject} />
+        <Row label="Default subject" value={data.push.defaultSubject} />
+      </Section>
 
-          <Section
-            title="Secrets"
-            note="Webhook URLs can carry a token in the path or the query, so this screen reports the log prefix and never the URL."
-          >
-            <Row label="Rule" value={data.redaction.rule} />
-            <Row
-              label="Fragments withheld per subscriber"
-              value={
-                data.redaction.fragmentsPerSubscriber.join(', ') || 'no subscribers configured'
-              }
-            />
-          </Section>
+      <Section
+        title="Guard verdicts"
+        note="The verdict ladder applied to three representative requests against this machine's guard configuration, in the order the checks fire."
+      >
+        <Row label="Token configured" value={data.guard.tokenConfigured ? 'yes' : 'no'} />
+        <Row
+          label="Allowed hosts"
+          value={data.guard.allowedHosts.join(', ') || 'loopback and IP literals only'}
+        />
+        <Row label="Allowed origins" value={data.guard.allowedOrigins.join(', ') || 'none'} />
+        {data.guard.verdicts.map((sample) => (
+          <Row
+            key={sample.label}
+            label={sample.label}
+            value={
+              sample.verdict.ok
+                ? 'allowed'
+                : `refused ${sample.verdict.status} (${sample.verdict.reason})`
+            }
+          />
+        ))}
+      </Section>
+
+      <Section
+        title="Routes"
+        note="The system surface as the server declares it, turned into a manifest. Matcher routes are counted rather than listed, so this is a description of the surface and not a complete one."
+      >
+        <Row
+          label="System routes"
+          value={data.routes.systemRoutes
+            .map((route) => `${route.method} ${route.path} (${route.auth})`)
+            .join(', ')}
+        />
+        <Row label="Public" value={data.routes.publicSystemRoutes.join(', ')} />
+        <Row label="Manifest entries" value={data.routes.manifest.entries.length} />
+        <Row label="Matcher routes" value={data.routes.manifest.matcherCount} />
+        <Row label="Duplicate keys" value={data.routes.duplicateKeys.join(', ') || 'none'} />
+        <Row label="Unknown path answers" value={data.routes.notFound} />
+      </Section>
+
+      <Section
+        title="HTTP envelope"
+        note="What a failure looks like on the wire, and the largest body the server accepts."
+      >
+        <Row label="Max body" value={`${Math.round(data.http.maxBodyBytes / 1024)} KiB`} />
+        <Row
+          label="Example error"
+          value={
+            <span className="break-all font-mono text-xs">
+              {JSON.stringify(data.http.exampleError)}
+            </span>
+          }
+        />
+      </Section>
+
+      <Section
+        title="Secrets"
+        note="Webhook URLs can carry a token in the path or the query, so this screen reports the log prefix and never the URL."
+      >
+        <Row label="Rule" value={data.redaction.rule} />
+        <Row
+          label="Fragments withheld per subscriber"
+          value={data.redaction.fragmentsPerSubscriber.join(', ') || 'no subscribers configured'}
+        />
+      </Section>
     </>
   )
 }
