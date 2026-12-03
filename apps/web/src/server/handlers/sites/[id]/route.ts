@@ -4,8 +4,9 @@
  * (SIT-002 rule 6: edit access is named accounts, never the link). DELETE — soft delete, which
  * also drops the address so a deleted site stops resolving.
  */
+import { pagesNeedingReview } from '@learning-hub/core/sites'
 import { z } from 'zod'
-import { sitesRepo } from '@learning-hub/db'
+import { siteNavRepo, sitesRepo } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { assertSiteWorkspace, guardSiteError, notFound, siteIdParam } from '../guard'
@@ -31,7 +32,21 @@ export const GET = withRoute(async (req: Request) => {
   const site = sitesRepo.getSite(id)
   if (!site) return notFound()
   assertSiteWorkspace(principal, site.workspaceId)
-  return Response.json({ site: sitesRepo.getSiteDetail(id) })
+  // Rule 8: what the index holds and when it last read the pages, so the editor can state it
+  // without a second round trip. Additive: `site` keeps its shape for every existing reader.
+  // SIT-008: the pages whose check is owed, oldest first, so the owner sees the same queue the
+  // reader's badge already reflects instead of pressing "checked" without knowing what is owed.
+  const marks = sitesRepo.siteReviewMarks(id)
+  const titles = new Map(marks.map((mark) => [mark.pageId, mark.title]))
+  const review = pagesNeedingReview(
+    marks.map((mark) => ({ pageId: mark.pageId, mark })),
+    Date.now(),
+  ).map((row) => ({ ...row, title: titles.get(row.pageId) ?? '' }))
+  return Response.json({
+    site: sitesRepo.getSiteDetail(id),
+    index: siteNavRepo.siteIndexSummary(id),
+    review,
+  })
 })
 
 export const PATCH = withRoute(async (req: Request) => {

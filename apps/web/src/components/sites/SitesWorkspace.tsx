@@ -12,6 +12,7 @@ import type { Translator } from '@learning-hub/core/i18n/index'
 import { switchingToViewWarns } from '@learning-hub/core/sites'
 import { Badge, Button, Callout, EmptyState, SelectField, Sheet, TextField, Toggle } from '@/ui'
 import { SiteNavPanel } from './SiteNavPanel'
+import { SiteReviewQueue } from './SiteReviewQueue'
 import {
   sitesApi,
   type SiteDatabaseSheetView,
@@ -338,6 +339,16 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
                 })}
               </ul>
             </section>
+            <SiteReviewQueue
+              rows={open.review ?? []}
+              t={t}
+              onVerify={(pageId) =>
+                sitesApi
+                  .verify(open.id, pageId)
+                  .then(() => sitesApi.detail(open.id).then(refresh))
+                  .catch(() => setError(true))
+              }
+            />
             <SiteLanguagesPanel t={t} siteId={open.id} />
             <section className="space-y-2">
               <h3 className="text-sm font-medium">{t('l7.sites.editors.label')}</h3>

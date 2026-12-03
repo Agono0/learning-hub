@@ -21,6 +21,7 @@ const cursor = (userId: string, blockId = 'b1'): RemoteCursor => ({
   anchor: 2,
   head: 2,
   color: '#0b7285',
+  state: 'editing',
 })
 
 describe('LiveEditingSwitch', () => {

@@ -651,6 +651,39 @@ export function setReviewInterval(
     .run()
 }
 
+/**
+ * Every page's stored review marker, in site order (SIT-008). The owner's queue is ranked by
+ * `pagesNeedingReview` in `@learning-hub/core/sites`, so this read only reports what is stored and
+ * the queue and the reader's badge cannot disagree about what "stale" means.
+ */
+export interface SitePageReviewMark {
+  pageId: string
+  title: string
+  state: SitePageRow['reviewState']
+  verifiedAt: number | null
+  verifiedBy: string | null
+  intervalDays: number
+}
+
+export function siteReviewMarks(siteId: string, db: LearningHubDB = getDb()): SitePageReviewMark[] {
+  const site = liveSite(siteId, db)
+  const titles = new Map(listStoredPages(site.workspaceId, true, db).map((p) => [p.id, p.title]))
+  return db
+    .select()
+    .from(sitePages)
+    .where(eq(sitePages.siteId, siteId))
+    .orderBy(asc(sitePages.position))
+    .all()
+    .map((row) => ({
+      pageId: row.pageId,
+      title: titles.get(row.pageId) ?? '',
+      state: row.reviewState,
+      verifiedAt: row.verifiedAt,
+      verifiedBy: row.verifiedBy,
+      intervalDays: row.reviewIntervalDays,
+    }))
+}
+
 /** The site row behind a public address, or null when the address is gone. */
 export function siteByPublicId(publicId: string, db: LearningHubDB = getDb()): SiteRow | null {
   if (publicId.length === 0) return null

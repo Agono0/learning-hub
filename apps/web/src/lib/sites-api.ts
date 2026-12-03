@@ -51,6 +51,16 @@ export interface SiteView {
   databases: SiteDatabaseSheetView[]
   /** The site's own assets (SIT-004). */
   assets: SiteAssetView[]
+  /** The pages whose check is owed, oldest first (SIT-008). Absent on an older answer. */
+  review?: SiteReviewRowView[]
+}
+
+/** One page in the owner's review queue (SIT-008), as the server ranks it: oldest first. */
+export interface SiteReviewRowView {
+  pageId: string
+  title: string
+  state: 'unverified' | 'verified' | 'needs_review' | 'stale'
+  ageDays: number | null
 }
 
 /** The publish sheet's view of one database page: the views to pick, the columns to tick. */

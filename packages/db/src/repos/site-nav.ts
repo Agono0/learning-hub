@@ -365,6 +365,27 @@ export function siteSearchCounts(
   return { pageCount, attachmentCount }
 }
 
+/**
+ * What the site's index holds and when it last read the pages (NAV-002 rule 8). `lastIndexedAt` is
+ * the newest write to any of the site's documents, so an editor can say when the index was last
+ * rebuilt without a second table to keep in step with this one.
+ */
+export function siteIndexSummary(
+  siteId: string,
+  db: LearningHubDB = getDb(),
+): { pageCount: number; attachmentCount: number; lastIndexedAt: number | null } {
+  const rows = db.select().from(siteSearchDocs).where(eq(siteSearchDocs.siteId, siteId)).all()
+  let pageCount = 0
+  let attachmentCount = 0
+  let lastIndexedAt: number | null = null
+  for (const row of rows) {
+    if (row.slug.includes(ATTACHMENT_SLUG_SEPARATOR)) attachmentCount += 1
+    else pageCount += 1
+    if (lastIndexedAt === null || row.updatedAt > lastIndexedAt) lastIndexedAt = row.updatedAt
+  }
+  return { pageCount, attachmentCount, lastIndexedAt }
+}
+
 /** The first line of an attachment row's text, which is the file name the row was written with. */
 function attachmentNameOf(body: string): string {
   const end = body.indexOf('\n')

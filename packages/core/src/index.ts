@@ -211,6 +211,46 @@ export { enqueue } from './leagues'
 export { type SearchHit, restoreFromTrash } from './tasks'
 export { type RetentionPlan, planRetention } from './retention/schedule'
 export { type EnqueueResult } from './local-sync/session-queue'
+
+// The co-editing lane wrote its own copies of seven names core already owns, and a star for its
+// barrel made this file ambiguous: seven TS2308 the moment the unit branch merges, six reported at
+// this line and one at the later `export *` that reaches the same registry module. The star stays,
+// because a star is how a new export under collaborative/ reaches this barrel without anyone
+// remembering to add it here, and a collision that does occur is a loud compile error rather than a
+// silent miss. The pins below are the loud error's answer, and the next one is answered the same way.
+// Each owner is the module that had the name before the co-editing work and whose callers already
+// reach for it; collaborative/'s own copies stay reachable as '@learning-hub/core/collaborative',
+// which is where the co-editing surfaces import them from.
+export { type SessionPhase } from './focus/session'
+export { type SessionMode } from './review'
+export { type SessionRecord } from './successive-relearning/successive-relearning-engine'
+export { type UndoEntry } from './tasks/undo'
+export { type JoinResult } from './knowledge-graph/compute-cache'
+export { SessionRegistry } from './local-sync/session'
+// The signed-request window has one home, and the co-editing session imports it from there rather
+// than declaring a second copy: a signed-request window is not a display string.
+export { SIGNED_REQUEST_WINDOW_MS } from './identity-crypto'
+// How this was verified, and what was not. TS2308 is zero on the pinned shape and seven on the
+// control at 7fa47e10. The error sets of the two trees differ by those seven lines and nothing else
+// of any code. The run was src-only with tests excluded, because the full program does not fit on
+// the verifying box: `tsc -p packages/core/tsconfig.json --noEmit` is SIGKILLed there at 1612 MB
+// with the tests in the program. The same run reports 1096 further errors, and they are identical on
+// both trees by code and by file, so this change caused and fixed none of them.
+// The seven are five types with inline `type` modifiers and two values, SessionRegistry and
+// SIGNED_REQUEST_WINDOW_MS, which is what `isolatedModules` requires of a type-only re-export.
+// Shas, exactly: control 7fa47e10, measured 7ec352e0, pushed 6fcf46ee.
+// No whole-package typecheck was possible on either side tonight. Four attempts were made with the
+// V8 heap capped. At 1400 and 1200 MB the run was SIGKILLed after 8 to 9 seconds at about 1619 MB peak
+// RSS; at 900 and 700 MB it was killed at a 100 second timeout. The peak at a 1200 MB cap (1619 MB)
+// is the same as with no cap at all (1612 MB), so the cap never binds: the memory the compiler grows
+// is not V8 old space, and the container kills the process first. The box was 1 vCPU with 1993 MB
+// total. So there is no whole-package verdict here, not a pass and not a fail. What stands is the
+// src-only run of the same command on both trees with the full error sets diffed. What would close it
+// is a machine with about 2 GB free, which is a hardware fact and not a task anybody can do on this
+// fleet tonight.
+// The rejected alternative is recorded so nobody re-derives it: replacing this star with an explicit
+// list of all 178 names measured 67 TS1205 under `isolatedModules` and was never adopted. Its size is
+// moot; do not reconcile 178 against 158, the shape was rejected on evidence rather than on length.
 export * from './exam-sim'
 export * from './settings/appearance'
 export * from './settings/font-assets'

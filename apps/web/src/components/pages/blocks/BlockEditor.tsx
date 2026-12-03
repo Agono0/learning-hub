@@ -32,8 +32,10 @@ import {
   type BlockMenuItem,
 } from '@learning-hub/core/blocks/index'
 import { codePointOffset, diffText, mapOffset, utf16Offset } from '@learning-hub/core/collab-merge'
-import { EditHintChip, editHintsForCursors } from '../../collab/EditHint'
+import { OVERLAP_MS } from '@learning-hub/core/collaborative'
 import { RowCursors } from '../../collab/RowCursors'
+import { EditHintChip } from '../../collab/EditHint'
+import { hintsByBlock } from '../../collab/edit-hints-view'
 import { useCollabSession } from '../../collab/useCollabSession'
 import { useLiveFlag } from '../../collab/useLiveFlag'
 import { useRemoteCursors } from '../../collab/useRemoteCursors'
@@ -158,6 +160,11 @@ export function BlockEditor({
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
   const [focusId, setFocusId] = useState<string | null>(null)
+  /**
+   * The row the local user last typed into, and when. It turns a hint on that row into the overlap
+   * form for 5 s (COL-006 rule 5), and it is only ever read while a hint is already there.
+   */
+  const [typedRow, setTypedRow] = useState<{ blockId: string; at: number } | null>(null)
   /**
    * The block that grew out of the first row of an empty page. That row keeps its textarea when the
    * insert lands, so the caret, the focus and anything typed while the request was on the wire stay
@@ -752,11 +759,20 @@ export function BlockEditor({
     onRemoteText,
   })
   const cursors = useRemoteCursors({ workspaceId, pageId, enabled: liveFlag.live && loaded })
-  // COL-006 rule 8: one hint per block, from the cursors the editor already polls.
-  const editHints = useMemo(
-    () => editHintsForCursors(cursors.cursors, cursors.self, Date.now()),
-    [cursors.cursors, cursors.self],
-  )
+  // Who else is in a row right now, as the soft hint COL-006 asks for. Advisory: it never blocks a
+  // keystroke and it is empty unless live editing is on and someone else is in the row.
+  const hints = hintsByBlock(cursors.cursors, {
+    selfUserId: cursors.self,
+    now: Date.now(),
+    visibleBlockIds: new Set(live.map((b) => b.id)),
+    typedBlockId: typedRow?.blockId,
+    typedAt: typedRow?.at,
+  })
+  useEffect(() => {
+    if (!typedRow) return
+    const timer = window.setTimeout(() => setTypedRow(null), OVERLAP_MS)
+    return () => window.clearTimeout(timer)
+  }, [typedRow])
   useEffect(
     () => () => {
       Object.values(persistTimers.current).forEach((id) => window.clearTimeout(id))
@@ -920,6 +936,7 @@ export function BlockEditor({
             if (block) {
               onInput(event, block)
               collab.localEdit(block.id, event.currentTarget.value)
+              setTypedRow({ blockId: block.id, at: Date.now() })
             } else fit(event.currentTarget)
           }}
           onSelect={(event) => {
@@ -1066,7 +1083,7 @@ export function BlockEditor({
         {block ? (
           // COL-006 rule 8: the chip while the block is open, the margin dot once it is collapsed.
           <EditHintChip
-            hint={editHints.get(block.id) ?? null}
+            hint={hints.get(block.id) ?? null}
             collapsed={type === 'toggle' && props.open !== true}
             t={t}
           />

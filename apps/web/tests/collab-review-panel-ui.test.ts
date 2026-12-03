@@ -38,10 +38,17 @@ describe('CollabReviewPanel', () => {
     expect(out).toContain('Latest: third')
   })
 
-  it('says both are empty when nothing is wired yet', () => {
+  it('leaves the conflicts section out when there is nothing to show', () => {
     const out = html(null)
-    expect(out).toContain('No conflicts on this page.')
+    expect(out).not.toContain('data-testid="conflict-log"')
+    expect(out).not.toContain('No conflicts on this page.')
     expect(out).toContain('Nothing to undo yet.')
+  })
+
+  it('leaves the conflicts section out when only undo has entries', () => {
+    const out = html({ conflicts: [], undo: [undo] })
+    expect(out).not.toContain('data-testid="conflict-log"')
+    expect(out).toContain('Latest: third')
   })
 
   it('speaks Arabic without leaving a key on screen', () => {

@@ -1,5 +1,6 @@
 'use client'
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { UndoStack } from '@learning-hub/core/collaborative'
 import type { Op, SessionTransport } from '@learning-hub/core/collab-merge'
 import { HubApiError } from '@/lib/transport'
 import { newReplicaId, opsTransport, seedPage } from './collab-client'
@@ -9,6 +10,7 @@ import {
   readCollabStatus,
   type CollabLiveStatus,
 } from './collab-status-store'
+import { clearCollabReview, publishCollabReview } from './collab-review-store'
 import { LiveText, type RemoteText } from './live-text'
 
 export type LiveStatus = CollabLiveStatus
@@ -46,6 +48,9 @@ export function useCollabSession({
   const key = useRef('')
   const sent = useRef<Op[]>([])
   const received = useRef<Op[]>([])
+  const replica = useRef('')
+  const undoStack = useRef(new UndoStack(50))
+  const undoSeq = useRef(0)
 
   const run = useCallback(async () => {
     const current = live.current
@@ -93,6 +98,8 @@ export function useCollabSession({
     key.current = pageStatusKey(workspaceId, pageId)
     if (!enabled) {
       live.current = null
+      undoStack.current.clear()
+      clearCollabReview(key.current)
       setStatus('off')
       publishCollabStatus(key.current, {
         status: 'off',
@@ -115,12 +122,13 @@ export function useCollabSession({
       errorCode: null,
       retry: () => void run(),
     })
-    const replica = newReplicaId()
+    replica.current = newReplicaId()
+    undoSeq.current = 0
     ;(async () => {
       try {
         await seedPage(workspaceId, pageId)
         if (stopped) return
-        const http = opsTransport(workspaceId, pageId, replica)
+        const http = opsTransport(workspaceId, pageId, replica.current)
         const recorded: SessionTransport = {
           async push(ops) {
             sent.current.push(...ops)
@@ -132,7 +140,7 @@ export function useCollabSession({
             return page
           },
         }
-        live.current = new LiveText(replica, recorded)
+        live.current = new LiveText(replica.current, recorded)
         await run()
         if (stopped) return
         timer = window.setInterval(() => void run(), SYNC_EVERY_MS)
@@ -150,6 +158,8 @@ export function useCollabSession({
       if (timer !== null) window.clearInterval(timer)
       if (sendTimer.current !== null) window.clearTimeout(sendTimer.current)
       live.current = null
+      undoStack.current.clear()
+      clearCollabReview(key.current)
       publishCollabStatus(key.current, {
         status: 'off',
         localOps: [],
@@ -165,7 +175,25 @@ export function useCollabSession({
     (blockId: string, value: string) => {
       const current = live.current
       if (!current) return
+      const doc = current.session.doc
+      const before = doc.blockIds().includes(blockId) ? doc.textOf(blockId) : ''
       current.localEdit(blockId, value)
+      // Undo is local by construction (COL-010): a remote op never reaches this stack, so every
+      // group the review panel shows is something this person typed on this page.
+      if (before !== value) {
+        undoSeq.current += 1
+        undoStack.current.record(
+          {
+            id: `${replica.current}:${undoSeq.current}`,
+            blockId,
+            before,
+            after: value,
+            at: Date.now(),
+          },
+          'local',
+        )
+        publishCollabReview(key.current, { undo: undoStack.current.list() })
+      }
       if (sendTimer.current !== null) window.clearTimeout(sendTimer.current)
       sendTimer.current = window.setTimeout(() => void run(), SEND_AFTER_MS)
     },
