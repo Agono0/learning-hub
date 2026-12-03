@@ -382,6 +382,8 @@
     "api/import",
     "api/import/undo",
     "api/ingest/multimodal",
+    "api/ink/[ownerType]/[ownerId]/strokes",
+    "api/ink/presets",
     "api/insights",
     "api/insights/untested",
     "api/interference",
