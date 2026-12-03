@@ -34,22 +34,40 @@ export interface RenderLine extends SourceLine {
 
 const HEADING = /^(#{1,3})\s+(.*)$/
 const LIST_ITEM = /^\s*(?:[-*+]|\d+[.)])\s+/
+const NOTE_REFERENCE = /\[\^([^\]]+)\]/g
+const NOTE_DEFINITION = /^\[\^([^\]]+)\]:/
 
 /** A chapter as the lines the reader draws. Markdown syntax that carries no text is not shown as text. */
 export function linesOf(markdown: string): SourceLine[] {
   const out: SourceLine[] = []
-  for (const raw of markdown.split(/\r?\n/)) {
-    if (raw.trim() === '') {
+  const raw = markdown.split(/\r?\n/)
+  for (let index = 0; index < raw.length; index += 1) {
+    const line = raw[index]
+    if (line.trim() === '') {
       out.push({ text: '', kind: 'blank', level: null })
       continue
     }
-    const heading = HEADING.exec(raw)
+    // A note's definition belongs under the chapter with the notes, not in the prose as a paragraph of its own. It
+    // runs to the next blank line, so its wrapped lines go with it rather than being read as body text.
+    if (NOTE_DEFINITION.test(line)) {
+      while (index + 1 < raw.length) {
+        const next = raw[index + 1]
+        if (next.trim() === '' || NOTE_DEFINITION.test(next) || HEADING.test(next)) break
+        index += 1
+      }
+      continue
+    }
+    const heading = HEADING.exec(line)
     if (heading) {
       const level = Math.min(3, Math.max(1, heading[1]?.length ?? 1)) as 1 | 2 | 3
       out.push({ text: heading[2]?.trim() ?? '', kind: 'heading', level })
       continue
     }
-    out.push({ text: raw.replace(LIST_ITEM, '').trim(), kind: 'text', level: null })
+    // `[^n1]` is markup, not prose: left in, the reader meets it as literal text inside the sentence. The note itself
+    // is listed under the chapter, and this line model has no superscript run to carry a marker, so the reference is
+    // removed rather than printed.
+    const text = line.replace(LIST_ITEM, '').trim().replace(NOTE_REFERENCE, '')
+    out.push({ text, kind: 'text', level: null })
   }
   return out
 }

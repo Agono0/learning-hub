@@ -15,7 +15,7 @@ import React from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { createTranslator } from '@learning-hub/core'
 import Link from 'next/link'
-import { ArrowRight, FileWarning, Gauge, Link2Off, ListChecks } from 'lucide-react'
+import { ArrowRight, Copy, FileWarning, Gauge, Link2Off, ListChecks, MonitorSmartphone, ShieldAlert } from 'lucide-react'
 import { apiGet } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { PageHeader } from '@/ui'
@@ -136,6 +136,19 @@ export default function DiagnosticsPage() {
         <li>
           <Link
             className="flex h-full flex-col gap-2 rounded-2xl border border-neutral-200 p-4 hover:border-neutral-300 dark:border-(--hub-border)"
+            href="/diagnostics/duplicates"
+          >
+            <span className="flex items-center gap-2 text-sm font-semibold text-strong">
+              <Copy className="h-4 w-4 text-status-warning-text" aria-hidden />
+              {t('diagnostics.hub.duplicates.title')}
+              <ArrowRight className="ms-auto h-4 w-4 text-tertiary rtl:-scale-x-100" aria-hidden />
+            </span>
+            <span className="text-sm text-secondary">{t('diagnostics.hub.duplicates.body')}</span>
+          </Link>
+        </li>
+        <li>
+          <Link
+            className="flex h-full flex-col gap-2 rounded-2xl border border-neutral-200 p-4 hover:border-neutral-300 dark:border-(--hub-border)"
             href="/diagnostics/capacity"
           >
             <span className="flex items-center gap-2 text-sm font-semibold text-strong">
@@ -145,6 +158,33 @@ export default function DiagnosticsPage() {
             </span>
             <span className="text-sm text-secondary">{t('diagnostics.hub.capacity.body')}</span>
             <span className="text-xs text-tertiary">{capacityLine}</span>
+          </Link>
+        </li>
+        <li>
+          <Link
+            className="flex h-full flex-col gap-2 rounded-2xl border border-neutral-200 p-4 hover:border-neutral-300 dark:border-(--hub-border)"
+            href="/diagnostics/outbound"
+          >
+            <span className="flex items-center gap-2 text-sm font-semibold text-strong">
+              <ShieldAlert className="h-4 w-4 text-ac-text" aria-hidden />
+              {t('diagnostics.hub.outbound.title')}
+              <ArrowRight className="ms-auto h-4 w-4 text-tertiary rtl:-scale-x-100" aria-hidden />
+            </span>
+            <span className="text-sm text-secondary">{t('diagnostics.hub.outbound.body')}</span>
+          </Link>
+        </li>
+        <li>
+          <Link
+            className="flex h-full flex-col gap-2 rounded-2xl border border-neutral-200 p-4 hover:border-neutral-300 dark:border-(--hub-border)"
+            href="/diagnostics/platform-edges"
+          >
+            <span className="flex items-center gap-2 text-sm font-semibold text-strong">
+              <MonitorSmartphone className="h-4 w-4 text-ac-text" aria-hidden />
+              {t('diagnostics.hub.platformEdges.title')}
+              <ArrowRight className="ms-auto h-4 w-4 text-tertiary rtl:-scale-x-100" aria-hidden />
+            </span>
+            <span className="text-sm text-secondary">{t('diagnostics.hub.platformEdges.body')}</span>
+            <span className="text-xs text-tertiary">{t('diagnostics.hub.platformEdges.line')}</span>
           </Link>
         </li>
         <li>

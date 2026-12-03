@@ -169,7 +169,7 @@ describe('quick capture dictation', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Dictate' }))
 
     expect(screen.getByText('Use the microphone for dictation?')).toBeTruthy()
-    expect(screen.getByText(/may be sent to it/)).toBeTruthy()
+    expect(screen.getByText(/may send your voice/)).toBeTruthy()
     expect(FakeRecognition.last).toBeNull()
   })
 

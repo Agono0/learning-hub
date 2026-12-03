@@ -215,7 +215,6 @@
     "/system-dynamics": 774137,
     "/complex-problem-solving": 762369,
     "/dev/accessibility-controls": 695813,
-    "/notes/graph/history": 550308,
     "/settings/platform-runtime": 139964,
     "/dev/accessibility-overlays": 116823
   },
@@ -223,6 +222,12 @@
     "/courses/course/progress": {
       "bytes": 2483565,
       "reason": "Catalog tail, not this route's own code. apps/web/app/courses/course/progress/page.tsx imports createTranslator from @learning-hub/core/i18n/index, which statically imports catalogs/en and catalogs/ar, and those merge every lane catalog into themselves, so the page carries every lane's strings. Measured +95,449 bytes (+93 KB) on this route between main 487a2c1cf and main d8be4f25f, of which the lane catalogs are all but ~1.4 KB: new l15b-admin-console +20,955 (#1655), l34-card-browser-bulk +12,572 (#1605), l11b-deck-reset +2,617 (#1688), plus growth in l3-designer-settings +25,538, l7-forms-export +7,322, a16-capture-quick +6,224 and others. Removal condition: the i18n split - ship the active locale only, then merge lane catalogs lazily. Delete this entry when that lands; the route should then measure under its recorded bytes and any remainder is its own code."
+    },
+    "/notes/graph/history": {
+      "bytes": 5068684,
+      "reason": "Catalog tail, not this route's own code. apps/web/app/notes/graph/history/page.tsx imports createTranslator, which reaches @learning-hub/core/i18n/index, which statically imports catalogs/en and catalogs/ar, and those merge every lane catalog into themselves. That is 4.3 MB of @learning-hub/core on this route: l3-designer-settings 362 KB, l9-courses-social 300 KB, ar.ts 165 KB, l7-forms-export 164 KB, l5-security-vault 130 KB, l6-learning-capture 121 KB, then the rest of the lanes. The route translated nothing when its 550,308-byte baseline was recorded at 5abef4695; 8694cb9f8 and 6b4b93dc8 gave it a translator, so it now sits at the branch median of 5,841,964 bytes rather than above it. What this PR itself saved: EmptyState imported from @/ui/Feedback instead of the @/ui barrel, 755 KB, measured 5705 KB to 4950 KB. Barrels are not the lever for the rest - narrowing the page's createTranslator, notes-actions' localDateKey, GraphHistory's layoutForceGraph and settings-store's SETTINGS_REGISTRY each moved the number by zero.",
+      "removal": "the i18n split - ship the active locale only, then merge the lane catalogs lazily. Delete this entry when that lands; the route should then measure near its old figure plus its own code."
     }
-  }
+  },
+  "acceptedCapReason": "Two accepted entries with the same cause: the catalog tail reached through createTranslator, closed by the same i18n split - ship the active locale only, then merge the lane catalogs lazily. A second entry for an identical cause, recorded honestly at a measured number, is better than one entry plus an ordinary five-megabyte baseline, which would tell the next lane that five megabytes is normal. Remove both entries when the split lands."
 }

@@ -1,7 +1,24 @@
-import React from 'react'
+import React, { useMemo } from 'react'
 import { PageHeaderLine } from './designer/PageHeaderLine'
 import { PageFooterLine } from './designer/PageFooterLine'
 import { bodyOpensWithTitle, headerLineView } from '@learning-hub/core/pages/header-line'
+import {
+  pageSheetAddress,
+  pageSheetCss,
+  pageSheetDirection,
+  type PageSheetArticle,
+  type SheetNumeralsPreference,
+} from '@learning-hub/core/pages/index'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+import { useAppFormatters } from '@/lib/format'
+import { PagePrintSheet } from './PagePrintSheet'
+
+/** The page tree, so each page's sheets can carry its address (DSG-9500.3, DSG-10103). */
+interface PageLink {
+  id: string
+  parentId: string | null
+  title: string
+}
 
 export interface Loaded {
   id: string
@@ -38,51 +55,105 @@ export function loadedFromStored(
 export function PrintSheets({
   pages,
   locale,
+  links = [],
+  numerals,
   renderBody,
 }: {
   pages: Loaded[]
   locale: string
-  /** The page's body. PrintView passes the read-only editor; tests and the browser spec a plain one. */
-  renderBody: (page: Loaded) => React.ReactNode
+  /** The page tree, so each page's sheets carry its own address at the foot. */
+  links?: readonly PageLink[]
+  /**
+   * Overrides the reader's digit preference (DSG-2803.4). Left out, the sheet reads the stored
+   * `language.numerals` through the app's one formatter seam, so a caller passes nothing.
+   */
+  numerals?: SheetNumeralsPreference
+  /**
+   * Draws a page's body instead of the paginated sheet. PrintView leaves it out so paper gets the
+   * planned sheet; tests and the browser spec pass a plain renderer to keep their fixture cheap.
+   */
+  renderBody?: (page: Loaded) => React.ReactNode
 }) {
+  const { t } = createTranslator(locale)
+  // One read of the stored preference, through the seam every other surface formats numbers with.
+  const { numerals: storedNumerals } = useAppFormatters()
+  const digits = numerals ?? storedNumerals
+  // Each page's own address and direction, and one stylesheet for the stack, so the numbers run
+  // through the document rather than restarting per page (DSG-2803.2, DSG-2804.6).
+  const articles = useMemo<PageSheetArticle[]>(
+    () =>
+      pages.map((p) => ({
+        address: pageSheetAddress(links, p.id),
+        dir: pageSheetDirection(p.title, p.markdown),
+      })),
+    [pages, links],
+  )
+  const sheetCss = useMemo(
+    () => pageSheetCss(articles, { pattern: t('l11b.print.page'), numerals: digits }),
+    [articles, t, digits],
+  )
   const last = pages.length - 1
   return (
-    <div data-testid="print-sheets">
-      {pages.map((p, i) => (
-        <article
-          key={p.id}
-          data-testid="print-sheet"
-          className={i === 0 ? '' : 'mt-8 print:mt-0 print:break-before-page'}
-        >
-          {i === 0 ? (
-            bodyOpensWithTitle(p.markdown, p.title) ? (
-              // DSG-2803 rule 5: the body's own heading is the name, so only the day is printed here.
-              p.headerDate ? (
-                <header data-page-header data-surface="print" data-name-in-body className="mb-1">
-                  <p data-page-header-date className="text-xs text-tertiary">
-                    {
-                      headerLineView({
-                        title: p.title,
-                        date: p.headerDate,
-                        locale,
-                        surface: 'print',
-                      }).date
-                    }
-                  </p>
-                </header>
-              ) : null
+    <>
+      <style>{sheetCss}</style>
+      <div data-testid="print-sheets">
+        {pages.map((p, i) => (
+          <article
+            key={p.id}
+            data-testid="print-sheet"
+            className={[
+              `lh-psheet lh-psheet--${i}`,
+              i === 0 ? '' : 'lh-psheet--next mt-8 print:mt-0 print:break-before-page',
+            ]
+              .filter(Boolean)
+              .join(' ')}
+          >
+            {i === 0 ? (
+              bodyOpensWithTitle(p.markdown, p.title) ? (
+                // DSG-2803 rule 5: the body's own heading is the name, so only the day is printed here.
+                p.headerDate ? (
+                  <header data-page-header data-surface="print" data-name-in-body className="mb-1">
+                    <p data-page-header-date className="text-xs text-tertiary">
+                      {
+                        headerLineView({
+                          title: p.title,
+                          date: p.headerDate,
+                          locale,
+                          surface: 'print',
+                        }).date
+                      }
+                    </p>
+                  </header>
+                ) : null
+              ) : (
+                <PageHeaderLine
+                  title={p.title}
+                  date={p.headerDate}
+                  locale={locale}
+                  surface="print"
+                />
+              )
             ) : (
-              <PageHeaderLine title={p.title} date={p.headerDate} locale={locale} surface="print" />
-            )
-          ) : (
-            p.title.trim() !== '' && <h2 className="mb-3 text-base font-semibold">{p.title}</h2>
-          )}
-          {renderBody(p)}
-          {i === last && (
-            <PageFooterLine footer={pages[0]!.footer ?? null} locale={locale} surface="print" />
-          )}
-        </article>
-      ))}
-    </div>
+              p.title.trim() !== '' && <h2 className="mb-3 text-base font-semibold">{p.title}</h2>
+            )}
+            {renderBody ? (
+              renderBody(p)
+            ) : (
+              <PagePrintSheet
+                bare
+                index={i}
+                title=""
+                address={articles[i]?.address ?? ''}
+                dir={articles[i]?.dir ?? 'ltr'}
+                markdown={p.markdown}
+              />
+            )}
+            {i === last && (
+              <PageFooterLine footer={pages[0]!.footer ?? null} locale={locale} surface="print" />
+            )}
+          </article>
+        ))}
+      </div>
+    </>
   )
 }

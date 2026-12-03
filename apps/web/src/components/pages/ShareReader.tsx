@@ -93,7 +93,7 @@ export function ShareReader(): React.ReactElement {
     if (!token) return
     let live = true
     setState('loading')
-    apiGet<ShareReaderView>('/api/share/' + encodeURIComponent(token)).then(
+    apiGet<ShareReaderView>(`/api/share/${encodeURIComponent(token)}`).then(
       (data) => {
         if (!live) return
         setView(data)
