@@ -139,11 +139,9 @@ describe('notes CSV round trip', () => {
   })
 
   it('does not create a property the note never had', () => {
-    const csv = [
-      NOTES_CSV_COLUMNS.join(','),
-      '1,Only a title,,,,,,,',
-      'property:course',
-    ].join('\r\n')
+    const csv = [NOTES_CSV_COLUMNS.join(','), '1,Only a title,,,,,,,', 'property:course'].join(
+      '\r\n',
+    )
     const parsed = parseCsv(csv)
     const { records } = readNotesCsv(parsed.header, parsed.rows, parsed.rowNumbers)
     expect(records[0]?.properties).toEqual({})

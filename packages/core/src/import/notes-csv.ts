@@ -63,9 +63,7 @@ const FIXED_COLUMNS: readonly string[] = NOTES_CSV_COLUMNS
  */
 export function looksLikeNotesCsv(header: readonly string[]): boolean {
   if (header.length < FIXED_COLUMNS.length) return false
-  return FIXED_COLUMNS.every(
-    (name, index) => (header[index] ?? '').trim().toLowerCase() === name,
-  )
+  return FIXED_COLUMNS.every((name, index) => (header[index] ?? '').trim().toLowerCase() === name)
 }
 
 /** First index of each header name, lower-cased; a duplicate keeps the first. */
