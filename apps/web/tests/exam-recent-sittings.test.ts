@@ -93,6 +93,74 @@ describe('reviewableSittings', () => {
     expect(reviewableSittings(many)[0]!.attemptId).toBe(108)
   })
 
+  // The cases above hand the screen a timeline that is already newest-first,
+  // because that is what the history endpoint returns - which pins the filter,
+  // the cap and the order of what it was given, not the ordering itself. These
+  // two shuffle the input so the screen has to do the sorting: same rule, and
+  // now the fixture cannot make it true.
+  it('sorts by day itself when the months arrive out of order', () => {
+    const shuffled = {
+      timeline: [
+        {
+          month: '2026-10',
+          events: [{ attemptId: 3, kind: 'submitted', day: '2026-10-04', fraction: 0.4 }],
+        },
+        {
+          month: '2026-12',
+          events: [
+            { attemptId: 8, kind: 'submitted', day: '2026-12-01', fraction: 0.8 },
+            { attemptId: 6, kind: 'expired', day: '2026-11-30', fraction: 0.6 },
+          ],
+        },
+        {
+          month: '2026-11',
+          events: [
+            { attemptId: 5, kind: 'submitted', day: '2026-11-02', fraction: 0.5 },
+            { attemptId: 2, kind: 'started', day: '2026-11-28', fraction: null },
+          ],
+        },
+      ],
+    }
+    expect(reviewableSittings(shuffled).map((s) => s.attemptId)).toEqual([8, 6, 5, 3])
+  })
+
+  it('breaks a same-day tie by the later sitting, whatever order it arrived in', () => {
+    const sameDay = {
+      timeline: [
+        {
+          month: '2026-12',
+          events: [
+            { attemptId: 11, kind: 'submitted', day: '2026-12-02', fraction: 0.5 },
+            { attemptId: 14, kind: 'submitted', day: '2026-12-02', fraction: 0.7 },
+            { attemptId: 12, kind: 'submitted', day: '2026-12-02', fraction: 0.6 },
+          ],
+        },
+      ],
+    }
+    expect(reviewableSittings(sameDay).map((s) => s.attemptId)).toEqual([14, 12, 11])
+  })
+
+  it('caps the newest five after sorting, not the first five it was handed', () => {
+    const oldestFirst = {
+      timeline: [
+        {
+          month: '2026-07',
+          events: Array.from({ length: 7 }, (_, i) => ({
+            attemptId: 100 + i,
+            kind: 'submitted',
+            day: `2026-07-0${i + 1}`,
+            fraction: 0.5,
+          })),
+        },
+        {
+          month: '2026-06',
+          events: [{ attemptId: 90, kind: 'submitted', day: '2026-06-15', fraction: 0.9 }],
+        },
+      ],
+    }
+    expect(reviewableSittings(oldestFirst).map((s) => s.attemptId)).toEqual([106, 105, 104, 103, 102])
+  })
+
   it('has nothing to offer when there is no history', () => {
     expect(reviewableSittings(undefined)).toEqual([])
   })

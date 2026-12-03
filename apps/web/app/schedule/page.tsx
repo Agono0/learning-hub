@@ -32,6 +32,7 @@ import {
   type SessionState,
 } from '@learning-hub/core/study-calendar/index'
 import { Badge, EmptyState, LoadFailure, PageHeader, Skeleton } from '@/ui'
+import { NextSessionCard } from '@/components/schedule/NextSessionCard'
 import { cx } from '@/ui/cx'
 
 /** One timed session on a day, as the server places it (minutes from the study-day start). */
@@ -253,6 +254,9 @@ export default function SchedulePage() {
         {totals && totals.missed > 0 ? ` · ${totals.missed} missed` : ''}
         {totals && totals.overlaps > 0 ? ` · ${totals.overlaps} overlapping` : ''}
       </p>
+
+      {/* What to do next, sized from the learner's own review history (T1 done table). */}
+      <NextSessionCard />
 
       {/* Tray mode — unscheduled tasks collapse into a drag source. */}
       <div className="panel mb-4 rounded-xl">

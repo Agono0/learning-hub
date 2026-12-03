@@ -1622,6 +1622,8 @@ import * as examPrepPlanRoute from '../server/handlers/exam-prep/plan/route'
 add('curriculum/import/bundle', curriculumImportBundleRoute)
 add('planner/blocks', plannerBlocksRoute)
 add('planner/day-store', plannerDayStoreRoute)
+import * as scheduleNextSessionRoute from '../server/handlers/schedule/next-session/route'
+add('schedule/next-session', scheduleNextSessionRoute)
 add('exam-prep/accept', examPrepAcceptRoute)
 add('exam-prep/plan', examPrepPlanRoute)
 import * as platformIntakeRoute from '../server/handlers/platform/intake/route'
