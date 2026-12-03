@@ -21,6 +21,20 @@
  * Secrets: webhook URLs can carry a token in the path or query. They are reported by the log prefix
  * `endpointLogPrefix` keeps and never in full, and every fragment `secretFragments` names is
  * stripped from the output, so this screen cannot become the way a webhook secret leaks.
+ *
+ * Where this surface stops, so the next reader starts from a list rather than from a diff:
+ *
+ * - `acceptsField` (delivery-plan) is a second definition of the same rule this screen already
+ *   answers with `probePolicy`'s own accepted/rejected list. The fix is to make the probe call
+ *   `acceptsField`, not to add a third answer beside it.
+ * - `pushLogLine` (delivery-run) and `isSystemRoute` (system) have no question on this screen yet.
+ *   They get wired where a question already exists, or they stay named as unwired rather than
+ *   given a question nobody asks.
+ * - `DB_SEARCH_DEPTH` (system) is a constant nothing reads. That is a finding about the module, not
+ *   a surface to build here.
+ * - `plannerDayStoreRepo` and migration 525 remain in packages/db with nothing reading them: the
+ *   table exists, and the handler that would have used it was deleted because it described an
+ *   endpoint that never existed. If /api/planner/day-store is built, it starts from that repo.
  */
 import {
   resolveServerConfig,
