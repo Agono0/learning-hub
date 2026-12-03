@@ -191,3 +191,84 @@ describe('an id that no longer exists is reported, not fatal', () => {
     expect(applied.missing).toEqual([999_999])
   })
 })
+
+describe('the undo branch, through the route', () => {
+  it('restores the before states of a suspend', async () => {
+    const deckId = deckWithCards(2)
+    const applied = (await (
+      await post({ mode: 'apply', query: { deckId }, action: { action: 'suspend' } })
+    ).json()) as { applied: number; undo: unknown }
+    expect(applied.applied).toBe(2)
+
+    const undone = await post({ mode: 'undo', undo: applied.undo })
+    expect(undone.status).toBe(200)
+    const body = (await undone.json()) as { restored: number }
+    expect(body.restored).toBe(2)
+
+    const listed = (await (await get(`/api/cards/browser?deckId=${deckId}`)).json()) as {
+      cards: { suspended: boolean }[]
+    }
+    expect(listed.cards.every((card) => card.suspended === false)).toBe(true)
+  })
+
+  it('refuses the undo with the reviewed-since reason and leaves the card as the action left it', async () => {
+    const deckId = deckWithCards(1)
+    const applied = (await (
+      await post({ mode: 'apply', query: { deckId }, action: { action: 'suspend' } })
+    ).json()) as { undo: { cards: { id: number }[] } }
+    const cardId = applied.undo.cards[0]!.id
+
+    const { eq } = await import('drizzle-orm')
+    db.db
+      .update(db.cards)
+      .set({ lastReview: new Date(Date.now() + 60_000).toISOString() })
+      .where(eq(db.cards.id, cardId))
+      .run()
+
+    const refused = await post({ mode: 'undo', undo: applied.undo })
+    expect(refused.status).toBe(409)
+    const body = (await refused.json()) as { refused: string; reviewedSince: number[] }
+    expect(body.refused).toBe('reviewed-since')
+    expect(body.reviewedSince).toEqual([cardId])
+
+    const listed = (await (await get(`/api/cards/browser?deckId=${deckId}`)).json()) as {
+      cards: { suspended: boolean }[]
+    }
+    expect(listed.cards[0]!.suspended).toBe(true)
+  })
+
+  it('refuses an undo of a delete through the route, not only in the writer', async () => {
+    const deckId = deckWithCards(1)
+    const listed = (await (await get(`/api/cards/browser?deckId=${deckId}`)).json()) as {
+      cards: { id: number }[]
+    }
+    const id = listed.cards[0]!.id
+    const applied = (await (
+      await post({
+        mode: 'apply',
+        query: { deckId },
+        action: { action: 'delete' },
+        confirm: 'delete',
+      })
+    ).json()) as { applied: number; undo: unknown }
+    expect(applied.applied).toBe(1)
+    expect(applied.undo).toBeNull()
+
+    const refused = await post({
+      mode: 'undo',
+      undo: {
+        action: 'delete',
+        at: new Date().toISOString(),
+        cards: [
+          {
+            id,
+            before: { deckId, tags: [], suspended: false, buryUntil: null },
+            after: { deckId, tags: [], suspended: false, buryUntil: null },
+          },
+        ],
+      },
+    })
+    expect(refused.status).toBe(409)
+    expect(((await refused.json()) as { refused: string }).refused).toBe('not-undoable')
+  })
+})
