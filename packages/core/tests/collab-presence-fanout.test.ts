@@ -7,8 +7,10 @@ import {
   deviceCount,
   deviceLabel,
   diffPresence,
+  groupDeviceRows,
   visibleDevices,
   type DeviceRow,
+  type SessionTabRow,
 } from '../src/collaborative/presence-fanout'
 
 function person(userId: string, state: Participant['state']): Participant {
@@ -107,5 +109,81 @@ describe('device rules', () => {
     const participants = [person('a', 'viewing')]
     const out = applyDeviceRules(participants, new Map(), NOW)
     expect(out[0]?.deviceCount).toBe(1)
+  })
+})
+
+describe('groupDeviceRows', () => {
+  function tab(
+    row: Pick<SessionTabRow, 'userId' | 'deviceId' | 'tabId'> & Partial<SessionTabRow>,
+  ): SessionTabRow {
+    return {
+      state: 'active',
+      lastSeenAt: NOW,
+      joinedAt: 0,
+      ...row,
+    }
+  }
+
+  it("makes one row per device from that device's tabs", () => {
+    const rows = groupDeviceRows(
+      [
+        tab({ userId: 'u1', deviceId: 'd1', tabId: 't1', state: 'viewing' }),
+        tab({ userId: 'u1', deviceId: 'd1', tabId: 't2', state: 'editing' }),
+      ],
+      NOW,
+    )
+    const devices = rows.get('u1') ?? []
+    expect(devices).toHaveLength(1)
+    expect(devices[0].tabCount).toBe(2)
+    expect(devices[0].state).toBe('editing')
+  })
+
+  it('keeps devices in join order and gives each its own state', () => {
+    const rows = groupDeviceRows(
+      [
+        tab({ userId: 'u1', deviceId: 'later', tabId: 't1', joinedAt: 200, state: 'idle' }),
+        tab({ userId: 'u1', deviceId: 'first', tabId: 't2', joinedAt: 100, state: 'active' }),
+      ],
+      NOW,
+    )
+    const devices = rows.get('u1') ?? []
+    expect(devices.map((d) => d.deviceId)).toEqual(['first', 'later'])
+    expect(devices.map((d) => d.state)).toEqual(['active', 'idle'])
+  })
+
+  it('leaves out an invisible tab', () => {
+    const rows = groupDeviceRows(
+      [tab({ userId: 'u1', deviceId: 'd1', tabId: 't1', state: 'invisible' })],
+      NOW,
+    )
+    expect(rows.get('u1')).toBeUndefined()
+  })
+
+  it('drops a device past the idle cut', () => {
+    const rows = groupDeviceRows(
+      [tab({ userId: 'u1', deviceId: 'd1', tabId: 't1', lastSeenAt: NOW - DEVICE_IDLE_MS - 1 })],
+      NOW,
+    )
+    expect(rows.get('u1')).toEqual([])
+  })
+
+  it('reads a device whose last beat is past the offline window as offline', () => {
+    const rows = groupDeviceRows(
+      [tab({ userId: 'u1', deviceId: 'd1', tabId: 't1', lastSeenAt: NOW - 120_000 })],
+      NOW,
+    )
+    expect(rows.get('u1')?.[0].state).toBe('offline')
+  })
+
+  it('keeps two people apart', () => {
+    const rows = groupDeviceRows(
+      [
+        tab({ userId: 'u1', deviceId: 'd1', tabId: 't1' }),
+        tab({ userId: 'u2', deviceId: 'd2', tabId: 't2' }),
+      ],
+      NOW,
+    )
+    expect(rows.get('u1')?.map((d) => d.deviceId)).toEqual(['d1'])
+    expect(rows.get('u2')?.map((d) => d.deviceId)).toEqual(['d2'])
   })
 })
