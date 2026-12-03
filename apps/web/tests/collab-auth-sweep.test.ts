@@ -71,6 +71,10 @@ type Handler = Record<string, unknown>
 const handlers: Record<string, Handler> = {}
 
 beforeAll(async () => {
+  // requirePrincipal needs a real principal table: without initDb every route throws and the
+  // sweep sees 500s instead of the 401 it is checking for.
+  const { initDb } = await import('@learning-hub/db')
+  await initDb({ path: process.env.LEARNING_HUB_DB })
   const modules = import.meta.glob('/src/server/handlers/**/route.ts', { eager: true }) as Record<
     string,
     Handler
