@@ -272,13 +272,32 @@ export type WrappedRoute<C> = unknown extends C
 const ROUTE_HANDLER = Symbol.for('learning-hub.route-handler')
 
 export interface RouteHandlerMark {
-  /** The factory that created this function. One value today; a second factory adds a value here. */
-  factory: 'withRoute'
+  /** The factory that created this function. */
+  factory: 'withRoute' | 'withRoute-adapter'
 }
 
 /** True for any function created by `withRoute`, wherever it was created and whatever exports it. */
 export function isRouteHandler(value: unknown): value is WrappedRoute<unknown> {
   return typeof value === 'function' && (value as Record<symbol, unknown>)[ROUTE_HANDLER] !== undefined
+}
+
+/**
+ * Mark a function that adapts a handler without being created by `withRoute` - the thin wrappers
+ * that add a header or reshape the context around an already-wrapped handler. They answer requests
+ * like any other route, so a sweep has to find them too, and they must say plainly that they are an
+ * adapter rather than the factory, because an adapter is the one place a method can be dropped.
+ */
+export function markRouteHandler<T extends (...args: never[]) => unknown>(
+  fn: T,
+  factory: RouteHandlerMark['factory'] = 'withRoute-adapter',
+): T {
+  Object.defineProperty(fn, ROUTE_HANDLER, {
+    value: { factory } satisfies RouteHandlerMark,
+    enumerable: false,
+    configurable: false,
+    writable: false,
+  })
+  return fn
 }
 
 /** The mark on a handler, or null for a function that did not come from a factory. */

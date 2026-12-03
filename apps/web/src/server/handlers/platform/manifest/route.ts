@@ -14,12 +14,16 @@
  * that reason, and it answers the same document to everyone.
  */
 import { withAccessibleInstall } from '@learning-hub/core/platform/manifest'
+import { withRoute } from '@/lib/api'
 import { SHIPPED_MANIFEST } from './shipped'
 
 /** Built once: the members are static, so the answer is too. */
 const MANIFEST = withAccessibleInstall(SHIPPED_MANIFEST)
 
-export function GET(): Response {
+// Created through `withRoute` like every other handler: the document is static so nothing here can
+// throw today, but a handler outside the factory is invisible to the seam sweep and to the shared
+// error envelope, and "it cannot throw" is a property of today's body rather than of the route.
+export const GET = withRoute(async () => {
   return new Response(JSON.stringify(MANIFEST), {
     status: 200,
     headers: {
@@ -29,4 +33,4 @@ export function GET(): Response {
       'cache-control': 'public, max-age=0, must-revalidate',
     },
   })
-}
+})

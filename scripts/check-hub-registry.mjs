@@ -36,7 +36,7 @@ const MIN_REASON = 20
  * registry: string              text of apps/web/src/hub/handlers-registry.ts
  * exemptions: { [rel]: reason }
  */
-export function findProblems({ handlers, registry, exemptions }) {
+export function findProblems({ handlers, registry, exemptions, nonApiRouted = new Set() }) {
   const problems = []
   const imports = [
     ...registry.matchAll(/import \* as (\w+) from '\.\.\/server\/handlers\/([^']+)'/g),
@@ -59,12 +59,14 @@ export function findProblems({ handlers, registry, exemptions }) {
         })
       continue
     }
-    if (!exempt)
-      problems.push({
-        rel: h.rel,
-        kind: 'unregistered',
-        note: 'the hub registry never imports this handler',
-      })
+    if (exempt) continue
+    // A handler whose route file lives outside app/api is served, just not by a registry entry.
+    if (nonApiRouted.has(h.rel)) continue
+    problems.push({
+      rel: h.rel,
+      kind: 'unregistered',
+      note: 'the hub registry never imports this handler',
+    })
   }
 
   // The registry's own pairing: an import that is never add()ed is half a registration, and an
@@ -109,33 +111,93 @@ export function findProblems({ handlers, registry, exemptions }) {
   return problems
 }
 
+const HTTP_METHODS = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'HEAD', 'OPTIONS']
+
+/**
+ * A handler is any module under src/server/handlers that exports an HTTP method - not only a file
+ * called route.ts. `share-channels/manifest-route.ts` serves a real route and was invisible to the
+ * old filename test, which is how a handler can be served and uncounted at the same time.
+ */
+function exportsHttpMethod(source) {
+  return HTTP_METHODS.some((method) =>
+    new RegExp(`export\\s+(?:const|async\\s+function|function)\\s+${method}\\b|export\\s*\\{[^}]*\\b${method}\\b`).test(
+      source,
+    ),
+  )
+}
+
 function walk(dir, out = []) {
   for (const name of readdirSync(dir, { withFileTypes: true })) {
     const p = join(dir, name.name)
     if (name.isDirectory()) walk(p, out)
-    else if (name.name === 'route.ts') out.push(p)
+    else if (name.name.endsWith('.ts')) out.push(p)
   }
   return out
 }
 
+/**
+ * Handler modules that a route file outside `app/api` imports. The hub registry mirrors `app/api`,
+ * so a handler serving a route that lives elsewhere (`app/share/...`) cannot be registered there
+ * and is not missing a registration - it is a different category, and the category is decided by
+ * finding the route file that imports it, not by a name or a list.
+ */
+function nonApiRoutedHandlers(root, handlerRoot) {
+  const appRoot = join(root, 'apps/web/app')
+  const apiRoot = join(appRoot, 'api')
+  const routed = new Set()
+  const files = existsSync(appRoot) ? walk(appRoot) : []
+  for (const file of files) {
+    if (file.startsWith(apiRoot + sep)) continue
+    const source = readFileSync(file, 'utf8')
+    for (const m of source.matchAll(/from\s+'@\/server\/handlers\/([^']+)'/g)) {
+      routed.add(m[1].replace(/\/route$/, ''))
+    }
+  }
+  return routed
+}
+
 export function loadTree(root) {
   const handlerRoot = join(root, 'apps/web/src/server/handlers')
-  const handlers = walk(handlerRoot).map((file) => ({
-    rel: relative(handlerRoot, file).split(sep).slice(0, -1).join('/'),
-    source: readFileSync(file, 'utf8'),
-  }))
+  const handlers = walk(handlerRoot)
+    .map((file) => {
+      const source = readFileSync(file, 'utf8')
+      if (!exportsHttpMethod(source)) return null
+      const parts = relative(handlerRoot, file).split(sep)
+      // route.ts is the handler for its folder; any other filename is part of the handler's name.
+      const rel = parts[parts.length - 1] === 'route.ts'
+        ? parts.slice(0, -1).join('/')
+        : parts.join('/').replace(/\.ts$/, '')
+      return { rel, source }
+    })
+    .filter(Boolean)
   const registry = readFileSync(join(root, 'apps/web/src/hub/handlers-registry.ts'), 'utf8')
   const exFile = join(root, 'scripts/hub-registry-exemptions.json')
   const exemptions = existsSync(exFile) ? JSON.parse(readFileSync(exFile, 'utf8')) : {}
-  return { handlers, registry, exemptions }
+  return {
+    handlers,
+    registry,
+    exemptions,
+    nonApiRouted: nonApiRoutedHandlers(root, handlerRoot),
+  }
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const problems = findProblems(loadTree(process.cwd()))
+  const tree = loadTree(process.cwd())
+  const problems = findProblems(tree)
   if (problems.length > 0) {
     for (const p of problems) console.error(`${p.kind}: ${p.rel} (${p.note})`)
     console.error(`${problems.length} handler registration problem(s)`)
     process.exit(1)
   }
+  const registered = tree.handlers.filter((h) =>
+    new RegExp(`from '\\.\\./server/handlers/${h.rel.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(/route)?'`).test(
+      tree.registry,
+    ),
+  ).length
+  const nonApi = tree.handlers.filter((h) => tree.nonApiRouted.has(h.rel)).length
+  console.log(
+    `handlers ${tree.handlers.length}, registered ${registered}, non-api-route ${nonApi}, ` +
+      `unregistered ${tree.handlers.length - registered - nonApi}, exempt ${Object.keys(tree.exemptions).length}`,
+  )
   console.log('every handler is registered in the hub registry, or exempt with a reason')
 }

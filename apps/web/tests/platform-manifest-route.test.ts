@@ -23,7 +23,9 @@ const shipped = JSON.parse(
 ) as Record<string, unknown>
 
 async function body(): Promise<WebAppManifest> {
-  const res = GET()
+  // The route is created through `withRoute` like every other handler, so it is called the way the
+  // framework calls a route - with a Request - rather than with no argument at all.
+  const res = await GET(new Request('http://localhost/api/platform/manifest'))
   expect(res.status).toBe(200)
   expect(res.headers.get('content-type')).toBe('application/manifest+json')
   return (await res.json()) as WebAppManifest
