@@ -306,9 +306,6 @@ export * from './page-duplicate'
 // ==== lane 11b / spec 10.47: a personal note on a card (append-only region) ==================
 export * from './card-note'
 // ==== end lane 11b / spec 10.47 additions ===================================================
-export * from './comment-moderation'
-export * from './page-workflow'
-export * from './page-duplicate'
 
 // ==== lane 11b / spec 10.99: find and replace across cards (append-only region) ==============
 export * from './card-replace'
@@ -332,5 +329,4 @@ export * as pageNoCopyRepo from './page-no-copy'
 export * from './card-history'
 // ==== end L6 lane / spec 10.14 additions ===================================================
 export * from './share-links'
-=======
 export * from './page-unread'

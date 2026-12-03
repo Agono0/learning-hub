@@ -596,6 +596,8 @@ export const MIGRATIONS: readonly Migration[] = [
   formOpeningScheduleMigration,
 
   sitePageLanguagesMigration,
+  grantExpiryMigration,
+  pageUnreadMigration,
   revlogZoneMigration,
   peerSyncModeMigration,
   formAttemptsMigration,
@@ -626,8 +628,6 @@ export const MIGRATIONS: readonly Migration[] = [
   siteSearchNotFoundMigration,
   // AMB-501/504/506 planner day store, claimed as 525 in #1456.
   plannerDayStoreMigration,
-  grantExpiryMigration,
-  pageUnreadMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
