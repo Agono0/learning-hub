@@ -47,6 +47,7 @@ import { TemplateGalleryPanel } from './TemplateGallery'
 import { NewPageStarterPicker } from './NewPageStarterPicker'
 import { NewPageSettingsPanel } from './NewPageSettingsPanel'
 import { PageIdentityPanel } from './PageIdentityPanel'
+import { ScreenFooterLine, ScreenHeaderLine } from './PageLinesMount'
 import { WorkspaceBackupPanel } from './WorkspaceBackupPanel'
 import { BackupHealthPanel } from './BackupHealth'
 import { A11yPanel } from './A11yPanel'
@@ -910,6 +911,11 @@ export function PageWorkspace() {
                       setDirty(true)
                     }}
                   />
+                  <ScreenHeaderLine
+                    title={title}
+                    headerDate={detail.page.headerDate}
+                    locale={uiLocale ?? 'en'}
+                  />
                   <PageWorkflow
                     workspaceId={workspaceId}
                     pageId={detail.page.id}
@@ -981,6 +987,7 @@ export function PageWorkspace() {
                       {menus.menu}
                     </>
                   )}
+                  <ScreenFooterLine footer={detail.page.footer} locale={uiLocale ?? 'en'} />
                   <AttachmentStrip workspaceId={workspaceId} markdown={markdown} />
                   {!detail.legacyNoteId && (
                     <TemplatePicker
@@ -1277,6 +1284,7 @@ export function PageWorkspace() {
                     workspaceId={workspaceId}
                     page={detail.page}
                     onSaved={(page) => setDetail({ ...detail, page: { ...detail.page, ...page } })}
+                    locale={uiLocale ?? 'en'}
                     t={(key, params) => translator.t(key, params)}
                   />
                   <LinkTypesPanel
