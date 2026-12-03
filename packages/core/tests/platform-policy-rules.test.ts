@@ -22,6 +22,7 @@ import {
   policyApplyTiming,
   policyEventFields,
   resolveBooleanConflict,
+  signOutEnforced,
   unenrollSetting,
 } from '../src/platform-policy/policy'
 import {
@@ -101,7 +102,7 @@ describe('a pushed policy payload', () => {
   })
 
   it('reports a payload of nothing as nothing, not as a failure', () => {
-    expect(parsePolicyPayload({})).toEqual({ values: {}, rejected: [] })
+    expect(parsePolicyPayload({})).toEqual({ values: {}, rejected: [], dropped: [] })
   })
 })
 
@@ -282,17 +283,52 @@ describe('managed update policy', () => {
   })
 })
 
-describe('a pushed key the schema does not carry', () => {
-  it('drops sign-out.enforced as unknown, so the last good value stays', () => {
-    const lastGood: Record<string, boolean | string> = { 'local-sync.disabled': false }
-    const { values, rejected } = parsePolicyPayload({ 'sign-out.enforced': true })
+describe('a pushed sign-out.enforced', () => {
+  it('is accepted as a boolean and kept among the values that apply', () => {
+    const { values, rejected, dropped } = parsePolicyPayload({ 'sign-out.enforced': true })
+
+    expect(values).toEqual({ 'sign-out.enforced': true })
+    expect(rejected).toEqual([])
+    expect(dropped).toEqual([])
+  })
+
+  it('is enforced, at the next safe boundary rather than mid-session', () => {
+    const { values } = parsePolicyPayload({ 'sign-out.enforced': true })
+
+    expect(signOutEnforced(values)).toBe(true)
+    expect(policyApplyTiming('sign-out.enforced')).toBe('next-safe-boundary')
+  })
+
+  it('is not enforced when the payload turns it off or leaves it out', () => {
+    expect(signOutEnforced(parsePolicyPayload({ 'sign-out.enforced': false }).values)).toBe(false)
+    expect(signOutEnforced(parsePolicyPayload({}).values)).toBe(false)
+  })
+
+  it('is rejected when it is not a boolean, so the last good value keeps enforcing', () => {
+    const lastGood = parsePolicyPayload({ 'sign-out.enforced': true }).values
+    const { values, rejected } = parsePolicyPayload({ 'sign-out.enforced': 'yes' })
+
+    expect(rejected).toEqual(['sign-out.enforced'])
+    expect(signOutEnforced({ ...lastGood, ...values })).toBe(true)
+  })
+})
+
+describe('a key this build does not carry', () => {
+  it('applies nothing and is reported as dropped, not as rejected', () => {
+    const { values, rejected, dropped } = parsePolicyPayload({ 'not-a-policy': true })
 
     expect(values).toEqual({})
     expect(rejected).toEqual([])
-    expect({ ...lastGood, ...values }).toEqual({ 'local-sync.disabled': false })
+    expect(dropped).toEqual(['not-a-policy'])
   })
 
-  it('still reports the apply timing the policy module keeps for that key', () => {
-    expect(policyApplyTiming('sign-out.enforced')).toBe('next-safe-boundary')
+  it('leaves the keys it does carry applying beside the dropped ones', () => {
+    const { values, dropped } = parsePolicyPayload({
+      'export.disabled': true,
+      'future.switch': 'on',
+    })
+
+    expect(values).toEqual({ 'export.disabled': true })
+    expect(dropped).toEqual(['future.switch'])
   })
 })
