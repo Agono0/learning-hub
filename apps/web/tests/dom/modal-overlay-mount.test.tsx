@@ -18,6 +18,7 @@ import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { DeletePageDialog } from '@/components/pages/designer/DeletePageDialog'
 import { FirstRunScreen } from '@/components/FirstRunGate'
 import { ShortcutHelpOverlayView } from '@/components/pages/ShortcutHelpOverlay'
+import { WorkspaceRegionDialog } from '@/components/WorkspaceRegionDialog'
 import type { HelpOverlay } from '@learning-hub/core/pages/shortcut-help'
 
 const OVERLAY: HelpOverlay = {
@@ -105,6 +106,20 @@ describe('a converted dialog at mount', () => {
         onClose={onClose}
       />,
     )
+    await settle()
+    const dialog = screen.getByRole('dialog')
+    expectBackgroundInert(page, opener)
+    expectFocusInside(dialog)
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(onClose).toHaveBeenCalledTimes(1)
+    view.unmount()
+    expectRestored(page, opener)
+  })
+
+  it('WorkspaceRegionDialog: Escape closes it, so a form is never a keyboard dead end', async () => {
+    const { opener, page } = stage()
+    const onClose = vi.fn()
+    const view = render(<WorkspaceRegionDialog onCreated={vi.fn()} onClose={onClose} />)
     await settle()
     const dialog = screen.getByRole('dialog')
     expectBackgroundInert(page, opener)

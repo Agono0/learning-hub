@@ -275,7 +275,7 @@ export function TagPane() {
           aria-modal="true"
           className="fixed inset-0 z-50 grid place-items-center bg-black/40"
         >
-          <FocusTrap className="contents">
+          <FocusTrap className="contents" onEscape={() => setDialog(null)}>
             <div className="w-96 rounded-lg border border-border bg-surface p-4 shadow-lg">
               {dialog.kind === 'rename' ? (
                 <>

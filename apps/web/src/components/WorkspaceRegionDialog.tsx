@@ -8,7 +8,7 @@
  * permanent for the life of the workspace, and sends the choice with the name so the route records
  * it. The rules come from `@learning-hub/core/regions`, not from a copy here.
  */
-import { useRef, useState } from 'react'
+import React, { useRef, useState } from 'react'
 import { createTranslator } from '@learning-hub/core'
 import {
   choosableRegions,
@@ -62,6 +62,9 @@ export function WorkspaceRegionDialog({ locale = 'en', onCreated, onClose }: Pro
   return (
     <FocusTrap
       nodeRef={rootRef}
+      // Escape keeps the dialog open while a create is in flight: the Cancel button is disabled
+      // then too, and closing mid-request would leave the person without the answer.
+      onEscape={busy ? undefined : onClose}
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm"
     >
       <div

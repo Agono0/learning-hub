@@ -72,7 +72,7 @@ export function ConfigInspector({
       aria-label={t('designer.inspector.title')}
       className="panel flex w-full max-w-lg flex-col gap-2 rounded-2xl p-3"
     >
-      <FocusTrap className="contents">
+      <FocusTrap className="contents" onEscape={onClose}>
         <header className="flex items-center gap-2">
           <h2 className="min-w-0 flex-1 text-sm font-medium text-body">
             {t('designer.inspector.title')}
