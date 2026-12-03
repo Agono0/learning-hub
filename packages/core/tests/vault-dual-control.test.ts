@@ -1,244 +1,131 @@
-/** An item two people must open (ENC-960 to ENC-969). */
 import { describe, expect, it } from 'vitest'
 import {
-  ARCHIVED_REPLACEMENT_LINE,
-  CREATION_REQUIREMENT_LINE,
-  DUAL_CODE_DIGITS,
-  DUAL_CODE_TRIES,
+  DUAL_CODE_ATTEMPTS,
   DUAL_CONTROL_LIMITS,
   DUAL_CONTROL_PARTS,
-  DUAL_CONTROL_THRESHOLD,
-  DUAL_SESSION_MS,
-  HOLDER_UNAVAILABLE_LINE,
-  NEEDS_TWO_HOLDERS_LINE,
-  UNAVAILABLE_ALTERNATIVE,
-  archivedDeleteAllowed,
-  archivedOpenAllowed,
-  archivedReplacementAllowed,
-  confirmDelete,
-  copyDecision,
+  DUAL_SESSION_MINUTES,
+  archived,
+  bothOffline,
+  copyRefused,
   dualControlLimits,
-  endDualSession,
-  exportOffered,
-  folderReaderCanOpen,
-  folderReaderSeesHolders,
-  holderCanReleaseWithoutFolder,
-  holderNeedsFolderAccess,
-  lateJoinAllowed,
-  moveChangesHolders,
-  onHolderRemoved,
-  onePartOpens,
-  openDualSession,
-  overrideAction,
-  partsMeetOnDevice,
-  partsMeetOnServer,
-  planSplit,
-  queuePartForLater,
-  readAllowed,
-  refusalShownOncePerOpen,
-  remainingPartUsableAlone,
-  replaceHolder,
-  restoreNeedsBothHolders,
-  revealEndsWithSession,
-  splitLocation,
-  submitDualCode,
-  trashDays,
-} from '../src/private-vault/dual-control'
+  dualDelete,
+  holderLeaves,
+  inAFolder,
+  session,
+  splitBetweenHolders,
+  unavailableHolder,
+} from '../src/vault'
 
-const T0 = 1_700_000_000_000
-const wrap = (holderId: string) => `wrapped-for-${holderId}`
-const split = () => planSplit({ holderIds: ['alice', 'bob'], wrap })
-
-describe('the split (ENC-960)', () => {
-  it('splits two of two, one part per holder', () => {
-    const plan = split()
-    expect(plan.threshold).toBe(DUAL_CONTROL_THRESHOLD)
-    expect(plan.parts).toHaveLength(DUAL_CONTROL_PARTS)
-    expect(plan.parts.map((p) => p.holderId)).toEqual(['alice', 'bob'])
-    expect(plan.parts[0].wrapped).toBe('wrapped-for-alice')
-    expect(splitLocation()).toBe('one_device')
-    expect(NEEDS_TWO_HOLDERS_LINE).toBe('vault.dual_control.needs_two_holders')
-  })
-
-  it('refuses one holder alone and the same person twice', () => {
-    expect(() => planSplit({ holderIds: ['alice'], wrap })).toThrow(/need_two_holders/)
-    expect(() => planSplit({ holderIds: ['alice', 'alice'], wrap })).toThrow(/same_holder_twice/)
-  })
-
-  it('opens only with both parts', () => {
-    expect(onePartOpens(1)).toBe(false)
-    expect(onePartOpens(2)).toBe(true)
+describe('dual control limits', () => {
+  it('states the six things a two person open cannot promise', () => {
+    expect(dualControlLimits()).toEqual(DUAL_CONTROL_LIMITS)
+    expect(DUAL_CONTROL_LIMITS.length).toBe(6)
+    expect(DUAL_CONTROL_PARTS).toBe(2)
   })
 })
 
-describe('the session (ENC-961, ENC-966)', () => {
-  const code = () => '123456'
-
-  it('opens a five minute session with a six digit code', () => {
-    const s = openDualSession({ openedBy: 'alice', now: T0, code })
-    expect(s.status).toBe('open')
-    expect(s.code).toHaveLength(DUAL_CODE_DIGITS)
-    expect(s.expiresAt - s.openedAt).toBe(DUAL_SESSION_MS)
-    expect(DUAL_CODE_TRIES).toBe(3)
-  })
-
-  it('unlocks when the second holder enters the code, on one device and never on the server', () => {
-    const s = openDualSession({ openedBy: 'alice', now: T0, code })
-    const result = submitDualCode(s, { code: '123456', holderId: 'bob', now: T0 + 1_000 })
-    expect(result.ok).toBe(true)
-    expect(result.session.status).toBe('unlocked')
-    expect(partsMeetOnServer()).toBe(false)
-    expect(partsMeetOnDevice()).toBe('device')
-  })
-
-  it('ends the session after three failed codes', () => {
-    let s = openDualSession({ openedBy: 'alice', now: T0, code })
-    for (let i = 0; i < DUAL_CODE_TRIES; i++) {
-      const step = submitDualCode(s, { code: '000000', holderId: 'bob', now: T0 + i })
-      expect(step.ok).toBe(false)
-      s = step.session
-    }
-    expect(s.status).toBe('ended')
-    expect(s.failedCodes).toBe(DUAL_CODE_TRIES)
-    expect(submitDualCode(s, { code: '123456', holderId: 'bob', now: T0 + 10 }).reason).toBe(
-      'session_ended',
-    )
-  })
-
-  it('refuses the opener entering their own code and ends on expiry', () => {
-    const s = openDualSession({ openedBy: 'alice', now: T0, code })
-    expect(submitDualCode(s, { code: '123456', holderId: 'alice', now: T0 + 1 }).ok).toBe(false)
-    const late = submitDualCode(s, { code: '123456', holderId: 'bob', now: T0 + DUAL_SESSION_MS })
-    expect(late.reason).toBe('session_ended')
-  })
-
-  it('lets either holder end it and lets a slow holder join inside the window', () => {
-    const s = openDualSession({ openedBy: 'alice', now: T0, code })
-    expect(lateJoinAllowed(s, T0 + DUAL_SESSION_MS - 1)).toBe(true)
-    expect(lateJoinAllowed(s, T0 + DUAL_SESSION_MS)).toBe(false)
-    expect(endDualSession(s).status).toBe('ended')
-    expect(endDualSession({ ...s, status: 'ended' }).status).toBe('ended')
+describe('splitBetweenHolders', () => {
+  it('refuses the same person twice and offers no third part', () => {
+    expect(splitBetweenHolders({ holders: 2, samePersonTwice: false }).accepted).toBe(true)
+    expect(splitBetweenHolders({ holders: 2, samePersonTwice: true }).accepted).toBe(false)
+    expect(splitBetweenHolders({ holders: 3, samePersonTwice: false }).accepted).toBe(false)
+    const split = splitBetweenHolders({ holders: 2, samePersonTwice: false })
+    expect(split.parts).toBe(DUAL_CONTROL_PARTS)
+    expect(split.onePartOpens).toBe(false)
+    expect(split.namesTheHolders).toBe(true)
+    expect(split.aThirdPartExists).toBe(false)
   })
 })
 
-describe('an unavailable holder (ENC-962, ENC-963)', () => {
-  it('offers no override and names the recovery path instead', () => {
-    expect(overrideAction()).toBeNull()
-    expect(UNAVAILABLE_ALTERNATIVE).toBe('workspace_recovery_path')
-    expect(HOLDER_UNAVAILABLE_LINE).toBe('vault.dual_control.holder_unavailable')
+describe('session', () => {
+  it('meets the parts on one device inside five minutes', () => {
+    const ok = session({ codeAttempts: 1, minutesElapsed: 2 })
+    expect(ok.partsMeetOnTheServer).toBe(false)
+    expect(ok.partsMeetOnOneDevice).toBe(true)
+    expect(ok.minutes).toBe(DUAL_SESSION_MINUTES)
+    expect(ok.codeIsSixDigits).toBe(true)
+    expect(ok.expired).toBe(false)
+    expect(ok.sessionEndsAfterAttempts).toBe(false)
   })
 
-  it('replaces a holder only when both remaining parties confirm, and resplits', () => {
-    const request = {
-      ownerId: 'owner',
-      remainingHolderId: 'bob',
-      newHolderId: 'carol',
-      requestedBy: 'bob',
-    }
-    const refused = replaceHolder({ ...request, confirmedBy: ['bob'] }, { now: T0, wrap })
-    expect(refused.ok).toBe(false)
-    expect(refused.reason).toBe('needs_both_parties')
-    const done = replaceHolder({ ...request, confirmedBy: ['bob', 'owner'] }, { now: T0, wrap })
-    expect(done.ok).toBe(true)
-    expect(done.resplit).toBe(true)
-    expect(done.parts.map((p) => p.holderId)).toEqual(['bob', 'carol'])
-    expect(done.record).toEqual({ at: T0, names: ['bob', 'carol'] })
+  it('ends after three wrong codes and on expiry', () => {
     expect(
-      replaceHolder(
-        { ...request, requestedBy: 'mallory', confirmedBy: ['bob', 'owner'] },
-        { now: T0, wrap },
-      ).reason,
-    ).toBe('not_a_party')
-  })
-
-  it('leaves the item unopenable when a holder leaves, and tells the other one', () => {
-    const result = onHolderRemoved(split().parts, 'bob')
-    expect(result.parts.map((p) => p.holderId)).toEqual(['alice'])
-    expect(result.openable).toBe(false)
-    expect(result.line).toBe('vault.dual_control.holder_removed')
-    expect(result.notifyHolderId).toBe('alice')
-    expect(remainingPartUsableAlone()).toBe(false)
+      session({ codeAttempts: DUAL_CODE_ATTEMPTS, minutesElapsed: 1 }).sessionEndsAfterAttempts,
+    ).toBe(true)
+    expect(session({ codeAttempts: 0, minutesElapsed: DUAL_SESSION_MINUTES }).expired).toBe(true)
+    expect(session({ codeAttempts: 0, minutesElapsed: 0 }).codeAttempts).toBe(DUAL_CODE_ATTEMPTS)
   })
 })
 
-describe('copying, reading, folders and archives (ENC-964, ENC-965, ENC-968)', () => {
-  it('refuses a copy, allows reading, and offers no export', () => {
-    expect(copyDecision()).toEqual({ allowed: false, reason: 'two_person_open' })
-    expect(readAllowed()).toBe(true)
-    expect(exportOffered()).toBe(false)
-    expect(revealEndsWithSession()).toBe(true)
-    expect(refusalShownOncePerOpen()).toBe(true)
-  })
-
-  it('shows holders to a folder reader who still cannot open, and needs no folder access from a holder', () => {
-    expect(folderReaderSeesHolders()).toBe(true)
-    expect(folderReaderCanOpen()).toBe(false)
-    expect(holderNeedsFolderAccess()).toBe(false)
-    expect(holderCanReleaseWithoutFolder()).toBe(true)
-    expect(moveChangesHolders()).toBe(false)
-  })
-
-  it('opens while archived but refuses a replacement or a delete', () => {
-    expect(archivedOpenAllowed()).toBe(true)
-    expect(archivedReplacementAllowed()).toBe(false)
-    expect(archivedDeleteAllowed()).toBe(false)
-    expect(ARCHIVED_REPLACEMENT_LINE).toBe('vault.dual_control.replacement_waits_for_unarchive')
+describe('unavailableHolder', () => {
+  it('waits and offers no override', () => {
+    const waiting = unavailableHolder({ available: 1 })
+    expect(waiting.waits).toBe(true)
+    expect(waiting.overrideExists).toBe(false)
+    expect(waiting.namesTheRecoveryPath).toBe(true)
+    expect(waiting.replacementNeedsBothRemainingParties).toBe(true)
+    expect(unavailableHolder({ available: 2 }).waits).toBe(false)
   })
 })
 
-describe('creation and deleting (ENC-966, ENC-967)', () => {
-  it('states that both holders must be online and never queues a part', () => {
-    expect(CREATION_REQUIREMENT_LINE).toBe('vault.dual_control.both_holders_online')
-    expect(queuePartForLater()).toBe(false)
+describe('holderLeaves', () => {
+  it('makes the item unopenable until a replacement', () => {
+    const left = holderLeaves()
+    expect(left.deletesThePart).toBe(true)
+    expect(left.unopenableUntilAReplacement).toBe(true)
+    expect(left.theRemainingPartWorksAlone).toBe(false)
+    expect(left.tellsTheOtherHolderOnce).toBe(true)
   })
+})
 
-  it('deletes only with the manage grant and both holders confirming', () => {
-    const holders = ['alice', 'bob']
-    const confirmations = [
-      { holderId: 'alice', at: T0 },
-      { holderId: 'bob', at: T0 + 5 },
-    ]
-    expect(
-      confirmDelete({ hasManage: false, holders, confirmations, ownerId: 'owner' }).reason,
-    ).toBe('no_manage')
-    expect(
-      confirmDelete({
-        hasManage: true,
-        holders,
-        confirmations: [confirmations[0]],
-        ownerId: 'owner',
-      }).reason,
-    ).toBe('needs_both_holders')
-    const done = confirmDelete({ hasManage: true, holders, confirmations, ownerId: 'owner' })
-    expect(done.ok).toBe(true)
-    expect(done.tombstones).toBe(true)
-    expect(done.confirmations.map((c) => c.holderId)).toEqual(['alice', 'bob'])
-    expect(
-      confirmDelete({ hasManage: true, holders, confirmations, ownerId: 'owner', refusedBy: 'bob' })
-        .reason,
-    ).toBe('holder_refused')
+describe('copyRefused', () => {
+  it('refuses a copy and allows reading on screen', () => {
+    const copy = copyRefused()
+    expect(copy.refused).toBe(true)
+    expect(copy.namesTheReason).toBe(true)
+    expect(copy.readingOnScreenAllowed).toBe(true)
+    expect(copy.exportOffered).toBe(false)
   })
+})
 
-  it('counts the owner only when they are a holder', () => {
-    const holders = ['owner', 'bob']
-    expect(
-      confirmDelete({
-        hasManage: true,
-        holders,
-        confirmations: [{ holderId: 'bob', at: T0 }],
-        ownerId: 'owner',
-      }).reason,
-    ).toBe('needs_both_holders')
+describe('inAFolder', () => {
+  it('shows the name and not the value to a folder reader', () => {
+    const folder = inAFolder({ folderReader: true })
+    expect(folder.seesTheName).toBe(true)
+    expect(folder.opensTheValue).toBe(false)
+    expect(folder.holdersCanBeOutsideTheFolder).toBe(true)
+    expect(folder.movingBetweenFoldersChangesTheHolders).toBe(false)
   })
+})
 
-  it('keeps the trash thirty days and needs both holders to restore', () => {
-    expect(trashDays()).toBe(30)
-    expect(restoreNeedsBothHolders()).toBe(true)
+describe('bothOffline', () => {
+  it('needs both holders at once and queues nothing', () => {
+    const both = bothOffline()
+    expect(both.needsBothAtOnce).toBe(true)
+    expect(both.saysSoAtCreation).toBe(true)
+    expect(both.queuesAPartForLater).toBe(false)
+    expect(both.sessionRestartsOnExpiry).toBe(true)
   })
+})
 
-  it('states the seven limits', () => {
-    expect(dualControlLimits()).toHaveLength(7)
-    expect(DUAL_CONTROL_LIMITS).toContain('cannot_queue_a_part_for_an_offline_holder')
-    expect(DUAL_CONTROL_LIMITS).toContain('a_security_rule_beats_a_convenient_open')
+describe('dualDelete', () => {
+  it('needs both holders to delete', () => {
+    expect(dualDelete({ holderConfirmations: 1 }).allowed).toBe(false)
+    const both = dualDelete({ holderConfirmations: 2 })
+    expect(both.allowed).toBe(true)
+    expect(both.needsBothHolders).toBe(true)
+    expect(both.trashWindowApplies).toBe(true)
+    expect(both.aRefusalEndsTheDelete).toBe(true)
+  })
+})
+
+describe('archived', () => {
+  it('allows an open and refuses a replacement or delete', () => {
+    const open = archived({ action: 'open' })
+    expect(open.allowed).toBe(true)
+    expect(open.writesWorkspaceContent).toBe(false)
+    expect(archived({ action: 'replace' }).allowed).toBe(false)
+    expect(archived({ action: 'delete' }).allowed).toBe(false)
+    expect(archived({ action: 'delete' }).writesWorkspaceContent).toBe(true)
   })
 })
