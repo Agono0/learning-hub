@@ -53,6 +53,8 @@ import { Badge, Button, Markdown, PageHeader, Sheet, Slider, Tabs } from '@/ui'
 import { queryKeys } from '@/lib/query-keys'
 import { ClayIn, Reveal } from '@/lib/motion'
 import { ReadingLibraryPanel } from '@/components/reading/ReadingLibraryPanel'
+import { LibraryProgressPanel } from '@/components/reading/LibraryProgressPanel'
+import { ReadingPrivacyPanel } from '@/components/reading/ReadingPrivacyPanel'
 import {
   libraryRequestUrl,
   mergeLibraryPages,
@@ -1408,6 +1410,11 @@ export default function ReadingPage() {
           </section>
         </div>
       </Reveal>
+
+      {/* 18/30 PRG-001 + PRG-008: how far each source got, and the progress export built from the
+          same rows. 18/09 RDX-002 + RDX-005: the statistics and retention policies behind them. */}
+      <LibraryProgressPanel className="panel p-4" />
+      <ReadingPrivacyPanel className="panel p-4" />
 
       {/* Multi-Format Ingestion Sheet */}
       <Sheet

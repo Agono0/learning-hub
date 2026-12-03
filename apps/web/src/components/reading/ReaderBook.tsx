@@ -28,7 +28,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { BookOpen, List, Search, Settings2, X } from 'lucide-react'
+import { BookOpen, List, Search, Settings2, Share2, SlidersHorizontal, X } from 'lucide-react'
 import {
   applyType,
   createTranslator,
@@ -76,6 +76,21 @@ import {
 } from '@learning-hub/core/reading/cockpit'
 import { PAGE_FLOW_MODES, type PageFlowMode } from '@learning-hub/core/reading/flow'
 import { ReaderCockpit } from '@/components/reading/ReaderCockpit'
+import { ReaderToolsSheet } from '@/components/reading/ReaderToolsSheet'
+import { ReaderNavigator } from '@/components/reading/ReaderNavigator'
+import { ReaderShareDialog } from '@/components/reading/ReaderShareDialog'
+import { ReaderSelectionBar } from '@/components/reading/ReaderSelectionBar'
+import { ReaderResumeMarker } from '@/components/reading/ReaderResumeMarker'
+import { ReaderPaceLine } from '@/components/reading/ReaderPaceLine'
+import { DEFAULT_LAYOUT, resolveLayout, type LayoutPrefs } from '@learning-hub/core/reading/margins'
+import { initialMode, modeView, type ModeState } from '@learning-hub/core/reading/modes'
+import {
+  DEFAULT_TAP_ZONES,
+  tapTarget,
+  type TapZoneSettings,
+} from '@learning-hub/core/reading/tap-zones'
+import { addSession, type ReadingSession } from '@learning-hub/core/reading/pace'
+import { marksForQuotes } from '@learning-hub/core/reading/library-view'
 import {
   ReaderContentsSheet,
   ReaderSettingsSheet,
@@ -109,6 +124,21 @@ interface ReaderBookPayload {
     mediaType: string
     text: string | null
   }[]
+}
+
+/** White space separated words, for the pace estimate and the session record. */
+function countWords(text: string): number {
+  const trimmed = text.trim()
+  return trimmed === '' ? 0 : trimmed.split(/\s+/).length
+}
+
+/** The offsets where a chapter's own text wraps, so a selection segment never spans a line. */
+function lineBreaksOf(markdown: string): number[] {
+  const breaks: number[] = []
+  for (let index = 0; index < markdown.length; index += 1) {
+    if (markdown[index] === '\n') breaks.push(index)
+  }
+  return breaks
 }
 
 /** A fixed book shows two finished pages at once, so a turn is two pages, not one. */
@@ -212,10 +242,24 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
   const [heldNotice, setHeldNotice] = useState<string | null>(null)
   const [scrollPercent, setScrollPercent] = useState(0)
   const [lastTouchAt, setLastTouchAt] = useState(() => Date.now())
+  // 18/42 PTN-005, PTN-002, 18/30 PRG-005: the choices that change what the page looks like.
+  const [toolsOpen, setToolsOpen] = useState(false)
+  const [shareOpen, setShareOpen] = useState(false)
+  const [layout, setLayout] = useState<LayoutPrefs>(DEFAULT_LAYOUT)
+  const [mode, setMode] = useState<ModeState>(() => initialMode('study'))
+  const [zones, setZones] = useState<TapZoneSettings>(DEFAULT_TAP_ZONES)
+  const [paceEnabled, setPaceEnabled] = useState(true)
+  const [markerOn, setMarkerOn] = useState(true)
+  const [sessions, setSessions] = useState<ReadingSession[]>([])
+  const [panelWidth, setPanelWidth] = useState(0)
   const dragStart = useRef<number | null>(null)
   const scrollRef = useRef<HTMLDivElement | null>(null)
   const surfaceRef = useRef<HTMLDivElement | null>(null)
   const wakeLock = useRef<WakeLockSentinelLike | null>(null)
+  const panelRef = useRef<HTMLDivElement | null>(null)
+  const sessionsRef = useRef<ReadingSession[]>([])
+  const ordinalRef = useRef(0)
+  ordinalRef.current = ordinal
   const width = useViewportWidth()
   const insets = useSafeAreaInsets()
 
@@ -359,6 +403,106 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
     [count, savePosition],
   )
 
+  // The layout resolves against the reading surface's real width, so "two columns only when the
+  // screen is wide enough for both" is measured rather than assumed.
+  useEffect(() => {
+    const element = panelRef.current
+    if (!element) return
+    const update = () => setPanelWidth(element.clientWidth)
+    update()
+    if (typeof ResizeObserver === 'undefined') return
+    const observer = new ResizeObserver(update)
+    observer.observe(element)
+    return () => observer.disconnect()
+  }, [book])
+
+  // The reader's own choices come back with the next book, not only with the next render.
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    try {
+      const raw = window.localStorage.getItem('reading.reader-tools')
+      if (!raw) return
+      const saved = JSON.parse(raw) as {
+        layout?: LayoutPrefs
+        mode?: ModeState['mode']
+        zones?: TapZoneSettings
+        pace?: boolean
+        marker?: boolean
+      }
+      if (saved.layout) setLayout({ ...DEFAULT_LAYOUT, ...saved.layout })
+      if (saved.zones) setZones({ ...DEFAULT_TAP_ZONES, ...saved.zones })
+      if (saved.mode) setMode(initialMode(saved.mode))
+      if (typeof saved.pace === 'boolean') setPaceEnabled(saved.pace)
+      if (typeof saved.marker === 'boolean') setMarkerOn(saved.marker)
+    } catch {
+      // A corrupt entry falls back to the defaults rather than breaking the reader.
+    }
+  }, [])
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    window.localStorage.setItem(
+      'reading.reader-tools',
+      JSON.stringify({ layout, mode: mode.mode, zones, pace: paceEnabled, marker: markerOn }),
+    )
+  }, [layout, mode.mode, zones, paceEnabled, markerOn])
+
+  // 18/30 PRG-002: a session is the time between two page turns and the words that crossed it.
+  // Under thirty seconds it is a glance, and `addSession` drops it rather than averaging it in.
+  useEffect(() => {
+    if (!book) return
+    const startAt = Date.now()
+    const startOrdinal = ordinal
+    return () => {
+      const seconds = Math.round((Date.now() - startAt) / 1000)
+      const from = Math.min(startOrdinal, ordinalRef.current)
+      const to = Math.max(startOrdinal, ordinalRef.current)
+      const words = book.chapters
+        .slice(from, to + 1)
+        .reduce((sum, item) => sum + countWords(item.markdown), 0)
+      const next = addSession(sessionsRef.current, { words, seconds })
+      if (next === sessionsRef.current) return
+      sessionsRef.current = next
+      setSessions(next)
+    }
+  }, [book, ordinal])
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    try {
+      const raw = window.localStorage.getItem('reading.pace-sessions')
+      if (!raw) return
+      const saved = JSON.parse(raw) as ReadingSession[]
+      if (Array.isArray(saved)) {
+        sessionsRef.current = saved
+        setSessions(saved)
+      }
+    } catch {
+      // No stored sessions means the estimate is labelled as an average, which is honest.
+    }
+  }, [])
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    window.localStorage.setItem('reading.pace-sessions', JSON.stringify(sessions))
+  }, [sessions])
+
+  // 18/30 PRG-007: the annotation map is built from this book's own highlights, placed by where
+  // their text sits in the chapter it came from.
+  const marksQuery = useQuery({
+    queryKey: ['reading-marks', sourceId],
+    queryFn: () =>
+      apiGet<{ highlights?: { id: number; text: string }[] }>('/api/highlights', { sourceId }),
+  })
+  const marks = useMemo(
+    () =>
+      marksForQuotes(
+        (marksQuery.data?.highlights ?? []).map((row) => row.text),
+        (book?.chapters ?? []).map((entry) => entry.markdown),
+      ),
+    [marksQuery.data, book],
+  )
+
   // A turn in a right-to-left document runs the other way, and reduced motion turns instantly.
   const onKeyTurn = useCallback(
     (event: KeyboardEvent) => {
@@ -461,7 +605,21 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
     if (dragStart.current === null) return
     const dx = event.clientX - dragStart.current
     dragStart.current = null
-    if (cockpit.flow === 'scroll' || fixed) return
+    if (cockpit.flow === 'scroll') return
+    const rect = (event.currentTarget as HTMLElement).getBoundingClientRect()
+    // 18/42 PTN-002: a tap is not a swipe. The edges turn the page, the middle shows the tools.
+    if (Math.abs(dx) < 8) {
+      const target = tapTarget(event.clientX - rect.left, rect.width, {
+        rtl: direction === 'rtl',
+        zones,
+        inkPage: fixed,
+      })
+      if (target === 'next') go('next')
+      else if (target === 'previous') go('previous')
+      else if (target === 'toolbars') setToolsOpen((open) => !open)
+      return
+    }
+    if (fixed) return
     const action = swipeTurn(direction, dx)
     if (action) go(action)
   }
@@ -528,6 +686,31 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
       : 0
   const chrome = chromeVisible(cockpit)
   const padding = readerPadding(cockpit, insets)
+  // 18/42 PTN-005: the line cap and the column count come from the rules module, not from this file.
+  const resolvedLayout = resolveLayout(
+    panelWidth > 0 ? panelWidth : width > 0 ? width : 720,
+    layout,
+  )
+  const layoutStyle = {
+    maxWidth: `${resolvedLayout.maxTextWidthPx}px`,
+    textAlign: resolvedLayout.justify ? ('justify' as const) : undefined,
+    hyphens: resolvedLayout.hyphenate ? ('auto' as const) : undefined,
+  }
+  // 18/30 PRG-005: skim keeps headings and folds the body away; the position is untouched.
+  const modeState = modeView(mode)
+  const bodyLines = modeState.showBody ? lines : lines.filter((line) => line.kind === 'heading')
+  const secondBodyLines = modeState.showBody
+    ? secondLines
+    : secondLines.filter((line) => line.kind === 'heading')
+  const remainingWords = (book?.chapters ?? [])
+    .slice(ordinal)
+    .reduce((sum, item) => sum + countWords(item.markdown), 0)
+  const lineBreaks = lineBreaksOf(chapter?.markdown ?? '')
+  // 18/42 PTN-006: the marker only points at the paragraph the reader actually resumed on.
+  const resumeMarker =
+    resumed && payload?.position
+      ? { paragraphId: chapter?.title ?? null, page: payload.position.ordinal }
+      : null
 
   const renderLines = (chapterLines: ReturnType<typeof renderChapter>, keyPrefix: string) =>
     chapterLines.map((line, index) => {
@@ -587,6 +770,12 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
               <Button variant="ghost" className="text-sm" onClick={() => setSettingsOpen(true)}>
                 <Settings2 className="h-4 w-4" /> {t('l6.reader.settings')}
               </Button>
+              <Button variant="ghost" className="text-sm" onClick={() => setToolsOpen(true)}>
+                <SlidersHorizontal className="h-4 w-4" /> Reading tools
+              </Button>
+              <Button variant="ghost" className="text-sm" onClick={() => setShareOpen(true)}>
+                <Share2 className="h-4 w-4" /> Share
+              </Button>
             </>
           }
         />
@@ -597,6 +786,17 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
           {t('l6.reader.resumed')}
         </p>
       )}
+
+      {/* 18/42 PTN-006: the bar and its word, at the page the reader came back to. */}
+      <ReaderResumeMarker stored={resumeMarker} currentPage={ordinal} enabled={markerOn} />
+
+      {/* 18/30 PRG-002: time left, labelled as your pace or as an average, never in an exam. */}
+      <ReaderPaceLine
+        className="text-xs text-secondary"
+        remainingWords={remainingWords}
+        sessions={sessions}
+        enabled={paceEnabled}
+      />
 
       {heldNotice && (
         <p className="panel text-sm" role="status" data-held-notice>
@@ -683,6 +883,7 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
           dir={direction}
           data-reader-direction={direction}
           style={padding}
+          ref={panelRef}
           onPointerDown={onPointerDown}
           onPointerUp={onPointerUp}
         >
@@ -705,7 +906,7 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
             <div
               ref={scrollRef}
               className="mx-auto mt-5 max-h-[70vh] max-w-[68ch] overflow-y-auto"
-              style={pageStyle(type)}
+              style={{ ...pageStyle(type), ...layoutStyle }}
               onScroll={onScroll}
               data-reader-scroll
             >
@@ -721,7 +922,14 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
                     <h2 className="mb-2 text-lg font-bold text-strong">{each.title}</h2>
                   )}
                   <article data-font={type.font.id}>
-                    {renderLines(renderChapter(each.markdown, direction), `c${index}`)}
+                    {renderLines(
+                      modeState.showBody
+                        ? renderChapter(each.markdown, direction)
+                        : renderChapter(each.markdown, direction).filter(
+                            (line) => line.kind === 'heading',
+                          ),
+                      `c${index}`,
+                    )}
                   </article>
                 </section>
               ))}
@@ -731,14 +939,20 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
               className={`mx-auto mt-5 grid max-w-[68ch] gap-6 ${
                 step === 2 ? 'md:max-w-none md:grid-cols-2' : ''
               }`}
-              style={pageStyle(type)}
+              style={{
+                ...pageStyle(type),
+                ...layoutStyle,
+                columnCount: step === 2 ? undefined : resolvedLayout.columns,
+                columnGap: resolvedLayout.columns === 2 ? '2.5rem' : undefined,
+              }}
+              data-layout-columns={step === 2 ? 2 : resolvedLayout.columns}
             >
               <article data-font={type.font.id} data-page-slot="first">
-                {renderLines(lines, 'a')}
+                {renderLines(bodyLines, 'a')}
               </article>
               {spreadSecond && (
                 <article data-font={type.font.id} data-page-slot="second">
-                  {renderLines(secondLines, 'b')}
+                  {renderLines(secondBodyLines, 'b')}
                 </article>
               )}
             </div>
@@ -759,6 +973,28 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
               onTurn={go}
             />
           )}
+
+          {/* 18/37 VRT-002: select a passage and the bar offers the logical text and a highlight. */}
+          <ReaderSelectionBar
+            className="mt-3"
+            text={chapter?.markdown ?? ''}
+            breaks={lineBreaks}
+            onHighlight={(text) => {
+              void apiSend('/api/reading/highlights', 'POST', { sourceId, manual: { text } })
+              void marksQuery.refetch()
+            }}
+          />
+
+          {/* 18/30 PRG-007 + 18/42 PTN-003: the annotation map and the scrubber. */}
+          <ReaderNavigator
+            className="mt-4"
+            count={count}
+            ordinal={ordinal}
+            headings={(book.chapters ?? []).map((entry) => entry.title)}
+            marks={marks}
+            direction={direction}
+            onJump={(unit) => landOn(unit)}
+          />
         </div>
       )}
 
@@ -839,6 +1075,34 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
           directionNote: t('l6.reader.directionNote'),
           savedEverywhere: t('l6.reader.savedEverywhere'),
         }}
+      />
+
+      <ReaderToolsSheet
+        open={toolsOpen}
+        onClose={() => setToolsOpen(false)}
+        widthPx={panelWidth > 0 ? panelWidth : width}
+        // A book's own language is not in the reader payload, so the only thing this build can
+        // honestly say is that an Arabic book is Arabic. Anything else is unknown, and an unknown
+        // language is left unhyphenated rather than broken in the wrong place.
+        language={direction === 'rtl' ? 'ar' : null}
+        layout={layout}
+        onLayout={setLayout}
+        mode={mode}
+        onMode={setMode}
+        zones={zones}
+        onZones={setZones}
+        paceEnabled={paceEnabled}
+        onPaceEnabled={setPaceEnabled}
+        markerEnabled={markerOn}
+        onMarkerEnabled={setMarkerOn}
+      />
+
+      {/* 18/09 RDX-004: the file and the marginalia are separate decisions. */}
+      <ReaderShareDialog
+        open={shareOpen}
+        onClose={() => setShareOpen(false)}
+        title={book.title}
+        storageKey={`reading.share.${sourceId}`}
       />
 
       <Link className="inline-flex items-center gap-1 text-sm underline" href="/reading">
