@@ -6,12 +6,13 @@
  * coarse pointer. Compares per-file counts with
  * scripts/touch-targets-baseline.json: a file may not get worse, and a new file
  * starts at 0. Fewer is fine: run with --update to lower the baseline.
- * Rules live in packages/core/src/touch-targets.
+ * Rules live in scripts/touch-targets-rules.ts; the floors they apply are product code, at
+ * packages/core/src/touch-targets.
  */
 import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs'
 import { join, dirname, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { findSmallTouchTargets } from '../packages/core/src/touch-targets/index.ts'
+import { findSmallTouchTargets } from './touch-targets-rules.ts'
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const BASELINE = join(root, 'scripts', 'touch-targets-baseline.json')

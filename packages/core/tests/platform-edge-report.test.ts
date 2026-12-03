@@ -139,3 +139,11 @@ describe('connection state', () => {
     expect(sections[0].id).toBe('connection')
   })
 })
+
+describe('the touch-target floors', () => {
+  it('reports the two floors the app holds its own controls to, read from the module that declares them', () => {
+    const sections = buildDeviceReport(snapshot())
+    expect(valueOf(sections, 'input.coarse-target')).toBe('44px')
+    expect(valueOf(sections, 'input.wcag-target')).toBe('24px')
+  })
+})

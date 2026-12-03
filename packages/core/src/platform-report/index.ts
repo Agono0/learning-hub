@@ -202,6 +202,7 @@ import {
   FLAP_LIMIT,
   type ConnectivityState,
 } from '../platform-network/network'
+import { COARSE_TARGET_PX, WCAG_MIN_TARGET_PX } from '../touch-targets'
 import { findInBlocks, nextMatch, type FindResult } from '../search/page-find'
 import { visibleResults, type ReadAccess } from '../search/visibility'
 import { coldLaunchAction, uriActionAllowed } from '../platform-automation-edge'
@@ -558,6 +559,10 @@ function inputSection(s: DeviceSnapshot): DeviceSection {
         unqueryableStatus(s.shell === 'android' ? 'android' : 'other'),
       ),
       row('input.checkpoint', 'platform.device.row.checkpoint', `${INPUT_CHECKPOINT_BOUND_MS}ms`),
+      // The two floors the app holds its own hand-written controls to. They are read from the
+      // module that declares them, which is what makes this a reader surface rather than a copy.
+      row('input.coarse-target', 'platform.device.row.coarseTargetFloor', `${COARSE_TARGET_PX}px`),
+      row('input.wcag-target', 'platform.device.row.wcagTargetFloor', `${WCAG_MIN_TARGET_PX}px`),
     ],
   }
 }

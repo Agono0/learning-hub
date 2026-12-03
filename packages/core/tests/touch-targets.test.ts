@@ -1,10 +1,23 @@
 import { describe, expect, it } from 'vitest'
+// The analyzer moved to scripts/touch-targets-rules.ts, beside the only thing that consumes it
+// (scripts/check-touch-targets.mjs). It is imported from here rather than tested in scripts/ so it
+// runs under the suite `npm test` already runs; the alternative is a node:test file in a suite
+// nothing in the check chain invokes.
 import {
   classTargetSize,
   findSmallTouchTargets,
   reachesCoarseTarget,
   sizeTokenPx,
-} from '../src/touch-targets'
+} from '../../../scripts/touch-targets-rules'
+import { COARSE_TARGET_PX, WCAG_MIN_TARGET_PX } from '../src/touch-targets'
+
+describe('the floors', () => {
+  it('keeps the coarse target and the WCAG minimum as product rules', () => {
+    expect(COARSE_TARGET_PX).toBe(44)
+    expect(WCAG_MIN_TARGET_PX).toBe(24)
+    expect(COARSE_TARGET_PX).toBeGreaterThan(WCAG_MIN_TARGET_PX)
+  })
+})
 
 describe('sizeTokenPx', () => {
   it('reads spacing, px and rem tokens', () => {
