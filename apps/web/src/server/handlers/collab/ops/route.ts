@@ -62,7 +62,15 @@ export const GET = withRoute(async (req: Request) => {
     return Response.json(
       {
         ok: true,
-        ops: page.map((r) => ({ seq: r.id, replica: r.replica, op: JSON.parse(r.opJson) as Op })),
+        // The actor travels with the op (COL-010 rule 5): an activity entry that names nobody is not
+        // an activity entry, and a client showing "who changed this" cannot recover the person from
+        // the replica, which is a browser. Null on ops written before migration 540.
+        ops: page.map((r) => ({
+          seq: r.id,
+          replica: r.replica,
+          actor: r.actorId ?? null,
+          op: JSON.parse(r.opJson) as Op,
+        })),
         lastSeq: collabOpsRepo.lastSeq(query.pageId),
         nextAfter: page.length ? page[page.length - 1]!.id : query.after,
         hasMore,
@@ -91,6 +99,9 @@ export const POST = withRoute(async (req: Request) => {
       opKey: opStorageKey(op as Op),
       replica: body.replica,
       opJson: JSON.stringify(op),
+      // The principal settled above is the author of every op in this batch: a replica posts only its
+      // own (checked immediately above), so the batch has one person behind it.
+      actorId: principal.actorId,
     }))
     const result = collabOpsRepo.appendOps(body.pageId, stored)
     // LH-AUTH: appending ops is a page edit, and the caller settled above is the author of the ops

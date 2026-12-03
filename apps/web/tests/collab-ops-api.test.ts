@@ -32,7 +32,7 @@ const read = async (after = 0, limit?: number) =>
       ),
     )
   ).json()) as {
-    ops: { seq: number; replica: string; op: Op }[]
+    ops: { seq: number; replica: string; actor: string | null; op: Op }[]
     lastSeq: number
     nextAfter: number
     hasMore: boolean
@@ -177,5 +177,36 @@ describe('/api/collab/ops', () => {
     const edit = db.listPageAudit(pageId).find((row) => row.detail === 'ops: 2 ops')
     expect(edit?.action).toBe('edit')
     expect(edit?.actorId).toBe(db.getOwnerActorId())
+  })
+
+  it('names the settled principal on every op it returns, not the replica (COL-010 rule 5)', async () => {
+    const db = await import('@learning-hub/db')
+    const start = (await read()).lastSeq
+    const mine = { k: 'bi', id: { c: 700, r: 'A' }, after: null, block: 'attributed' }
+    expect((await append([mine])).status).toBe(201)
+    const first = await read(start)
+    expect(first.ops).toHaveLength(1)
+    expect(first.ops[0]!.actor).toBe(db.getOwnerActorId())
+
+    // A member's op carries the member, not the workspace owner, and not the replica: the replica id
+    // names a browser, and every client of a shared page posts with replica 'A'.
+    const workspaceId = new URLSearchParams(scope).get('workspaceId')!
+    const writer = db.createVerifiedSession({
+      actorId: 'a-writer',
+      kind: 'browser',
+      deviceLabel: 'w',
+    })
+    db.addPageWorkspaceMember({ workspaceId, principalId: 'a-writer', role: 'editor' })
+    const headers = {
+      cookie: `lh_session=${encodeURIComponent(writer.token)}`,
+      host: 'localhost',
+      'sec-fetch-site': 'same-origin',
+    }
+    const theirs = { k: 'bi', id: { c: 701, r: 'A' }, after: null, block: 'member' }
+    const res = await H.POST(req(`?${scope}`, 'POST', { pageId, replica: 'A', ops: [theirs] }, headers))
+    expect(res.status).toBe(201)
+    const all = await read(start)
+    expect(all.ops.find((o) => o.op.k === 'bi' && o.op.id.c === 701)?.actor).toBe('a-writer')
+    expect(all.ops.every((o) => o.actor !== 'A')).toBe(true)
   })
 })
