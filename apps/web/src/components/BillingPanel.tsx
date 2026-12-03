@@ -61,6 +61,8 @@ interface InvoiceView {
   status: 'issued' | 'void'
   issuedAt: string
   currency: string
+  /** Decimal places the amounts are stored in; absent until the invoice payload carries it. */
+  currencyExponent?: number
   subtotalMinor: number
   taxMinor: number
   totalMinor: number
@@ -85,6 +87,8 @@ interface Overview {
   }
   profile: {
     currency: string
+    /** Decimal places planAmountMinor is stored in; absent until the profile payload carries it. */
+    currencyExponent?: number
     period: 'monthly' | 'annual'
     planAmountMinor: number
     pausedUntil: string | null
@@ -161,13 +165,20 @@ function day(iso: string): string {
   return iso.slice(0, 10)
 }
 
-export function BillingPanel({ locale: fixedLocale }: { locale?: string }) {
+export function BillingPanel({
+  locale: fixedLocale,
+  initial,
+}: {
+  locale?: string
+  /** Fixed payload, so a behaviour test mounts the panel with the props the page passes. */
+  initial?: Overview
+}) {
   const stored = useStoredSetting<string>('language.locale')
   const locale = fixedLocale ?? stored
   const { t } = createTranslator(locale)
 
   const [workspaceId, setWorkspaceId] = useState('')
-  const [data, setData] = useState<Overview | null>(null)
+  const [data, setData] = useState<Overview | null>(initial ?? null)
   const [failed, setFailed] = useState<string | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
@@ -186,14 +197,14 @@ export function BillingPanel({ locale: fixedLocale }: { locale?: string }) {
   }, [t])
 
   const load = useCallback(() => {
-    if (!workspaceId) return
+    if (initial || !workspaceId) return
     apiGet<Overview>(`/api/billing/overview?workspaceId=${encodeURIComponent(workspaceId)}`)
       .then((body) => {
         setData(body)
         setFailed(null)
       })
       .catch((err: Error) => setFailed(err.message))
-  }, [workspaceId])
+  }, [workspaceId, initial])
 
   useEffect(() => {
     load()
@@ -271,7 +282,7 @@ export function BillingPanel({ locale: fixedLocale }: { locale?: string }) {
           <div>
             <dt className="text-tertiary">{t('billing.plan.price')}</dt>
             <dd className="font-semibold text-strong">
-              {money(data.profile.planAmountMinor, data.profile.currency)}
+              {money(data.profile.planAmountMinor, data.profile.currency, data.profile.currencyExponent)}
             </dd>
           </div>
         </dl>
@@ -372,9 +383,9 @@ export function BillingPanel({ locale: fixedLocale }: { locale?: string }) {
                     ) : null}
                   </td>
                   <td className="py-1">{line.issuedOn}</td>
-                  <td className="py-1 text-end">{money(line.netMinor, line.currency)}</td>
-                  <td className="py-1 text-end">{money(line.taxMinor, line.currency)}</td>
-                  <td className="py-1 text-end">{money(line.grossMinor, line.currency)}</td>
+                  <td className="py-1 text-end">{money(line.netMinor, line.currency, invoice.currencyExponent)}</td>
+                  <td className="py-1 text-end">{money(line.taxMinor, line.currency, invoice.currencyExponent)}</td>
+                  <td className="py-1 text-end">{money(line.grossMinor, line.currency, invoice.currencyExponent)}</td>
                 </tr>
               ))}
             </tbody>
@@ -971,12 +982,12 @@ function InvoiceRow({
           </p>
         </div>
         <div className="text-end">
-          <p className="font-semibold text-strong">{money(invoice.totalMinor, invoice.currency)}</p>
+          <p className="font-semibold text-strong">{money(invoice.totalMinor, invoice.currency, invoice.currencyExponent)}</p>
           <p className="text-xs text-tertiary">
             {invoice.taxAssessed
               ? t('billing.invoices.taxLine', {
                   rate: invoice.taxRatePercent ?? 0,
-                  amount: money(invoice.taxMinor, invoice.currency),
+                  amount: money(invoice.taxMinor, invoice.currency, invoice.currencyExponent),
                 })
               : t('billing.invoices.notAssessed')}
           </p>
@@ -1002,13 +1013,13 @@ function InvoiceRow({
                       : `${line.period.start} → ${line.period.end}`}
                   </span>
                 </span>
-                <span>{money(line.amountMinor, invoice.currency)}</span>
+                <span>{money(line.amountMinor, invoice.currency, invoice.currencyExponent)}</span>
               </li>
             ))}
           </ul>
           <p className="flex justify-between gap-3 border-t border-[var(--border)] pt-2">
             <span>{t('billing.invoices.subtotal')}</span>
-            <span>{money(invoice.subtotalMinor, invoice.currency)}</span>
+            <span>{money(invoice.subtotalMinor, invoice.currency, invoice.currencyExponent)}</span>
           </p>
 
           {invoice.status === 'issued' ? (
@@ -1060,7 +1071,7 @@ function InvoiceRow({
                 {t('billing.invoices.disputeOpen', {
                   category: invoice.dispute.reasonCategory,
                   deadline: invoice.dispute.deadlineOn,
-                  amount: money(invoice.dispute.amountMinor, invoice.currency),
+                  amount: money(invoice.dispute.amountMinor, invoice.currency, invoice.currencyExponent),
                 })}
               </p>
               {invoice.dispute.state === 'open' ? (
