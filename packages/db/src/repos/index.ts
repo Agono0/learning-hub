@@ -10,6 +10,7 @@ export * from './template-packs'
 export * from './curriculum'
 export * from './cognitive-trials'
 export * from './cards'
+export * from './card-browser'
 export * from './workload'
 export * from './stats'
 export * from './delayed-feedback'
@@ -104,6 +105,7 @@ export * from './scenes'
 
 export * from './databases'
 export * from './database-rows'
+export * from './database-relations'
 export * from './database-views'
 export * from './forms'
 
@@ -315,9 +317,6 @@ export * from './page-duplicate'
 // ==== lane 11b / spec 10.47: a personal note on a card (append-only region) ==================
 export * from './card-note'
 // ==== end lane 11b / spec 10.47 additions ===================================================
-export * from './comment-moderation'
-export * from './page-workflow'
-export * from './page-duplicate'
 
 // ==== lane 11b / spec 10.99: find and replace across cards (append-only region) ==============
 export * from './card-replace'
@@ -343,12 +342,14 @@ export * as pageNoCopyRepo from './page-no-copy'
 export * from './card-history'
 // ==== end L6 lane / spec 10.14 additions ===================================================
 export * from './share-links'
+export * from './page-unread'
 
 // ==== lane L26 / spec 26 discovery additions (append-only region) ================
 export * as discoveredPeersRepo from './discovered-peers'
 export * as peerIdentityRepo from './peer-identity'
 export * as syncSessionsRepo from './sync-sessions'
 export * as syncEventsRepo from './sync-events'
+export * as syncCursorsRepo from './sync-cursors'
 // ==== end lane L26 / spec 26 discovery additions ================================
 
 // ==== lane L5e / spec 11 principal additions ====================================

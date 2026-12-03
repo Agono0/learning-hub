@@ -22,10 +22,12 @@ import {
 } from '../../_collab'
 
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
-  // LH-AUTH: a member reads the guest list with their page role; nothing here is written as them.
+  // LH-AUTH: the guest list describes the page's access state, so it is gated at the capability
+  // that governs granting access to the page, not at a read. Whoever can share the page can see
+  // who is on it; a viewer or commenter cannot, and the list is not theirs to read.
   requirePrincipal(req, { allowMember: true })
   const pageId = await routeId(ctx)
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'sharing.invite')
   return pageAction(() => {
     scopedPage(pageId, workspaceId)
     return Response.json({
