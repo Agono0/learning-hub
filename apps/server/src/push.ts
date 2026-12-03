@@ -12,7 +12,7 @@
  * Delivery is best-effort: failures are logged, never thrown, and stale
  * (410 Gone) subscriptions are removed.
  */
-import webpush from 'web-push'
+import { sendNotification, setVapidDetails } from 'web-push'
 import { deletePushSubscription, listPushSubscriptions } from '@learning-hub/db'
 import {
   ENDPOINT_LOG_PREFIX,
@@ -31,7 +31,7 @@ function ensureConfigured(): boolean {
   // one address here and another in the digest.
   if (!pushConfigured(process.env) || !publicKey || !privateKey) return false
   if (!configured) {
-    webpush.setVapidDetails(vapidSubject(process.env), publicKey, privateKey)
+    setVapidDetails(vapidSubject(process.env), publicKey, privateKey)
     configured = true
   }
   return true
@@ -59,7 +59,7 @@ export async function sendPushToAll(
   let pruned = 0
   for (const sub of subs) {
     try {
-      await webpush.sendNotification(
+      await sendNotification(
         {
           endpoint: sub.endpoint,
           keys: sub.keys as { p256dh: string; auth: string },
