@@ -12,7 +12,7 @@
  * write, so it inherits the grid's validation and history rather than adding a second path.
  */
 import { z } from 'zod'
-import { relationSourcesFor, repairStoredRelation } from '@learning-hub/db'
+import { relationSourcesFor, repairStoredRelation, setStoredRelation } from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { databaseAction, databaseScope, entityId, type DatabaseContext } from '../../route'
 
@@ -59,4 +59,40 @@ export const POST = withRoute(async (req: Request, ctx: DatabaseContext) => {
       }),
     }),
   )
+})
+
+export const PUT = withRoute(async (req: Request, ctx: DatabaseContext) => {
+  const { id } = await ctx.params
+  const input = await readJson(
+    req,
+    z
+      .object({
+        propertyId: entityId,
+        rowId: entityId,
+        targetIds: z.array(entityId).max(100),
+      })
+      .strict(),
+  )
+  return databaseAction(() => {
+    try {
+      return Response.json({
+        value: setStoredRelation({
+          databaseId: id,
+          workspaceId: databaseScope(req),
+          rowId: input.rowId,
+          propertyId: input.propertyId,
+          targetIds: input.targetIds,
+        }),
+      })
+    } catch (error) {
+      // A target that is not a live row of the target database is refused, never saved dangling.
+      const message = error instanceof Error ? error.message : ''
+      if (message.startsWith('not_a_live_row:'))
+        throw new ApiError(400, 'A relation can only point at a live row', {
+          code: 'not_a_live_row',
+          ids: message.slice('not_a_live_row:'.length).split(','),
+        })
+      throw error
+    }
+  })
 })

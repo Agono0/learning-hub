@@ -59,3 +59,40 @@ export function repairStoredRelation(
   )
   return repaired
 }
+
+/**
+ * Write a relation cell (DBS-120 rule 5), refusing a target that is not a live row of the
+ * database the property points at. The badge exists for references that broke after they were
+ * made, never for ones a writer knowingly saved, so the picker's write goes through here and the
+ * ordinary cell write underneath still runs the core value validation.
+ */
+export function setStoredRelation(
+  input: {
+    databaseId: string
+    workspaceId: string
+    rowId: string
+    propertyId: string
+    targetIds: readonly string[]
+  },
+  opts: { db?: LearningHubDB } = {},
+): string[] {
+  const db = opts.db ?? getDb()
+  const state = getStoredDatabase(input.databaseId, input.workspaceId, db)
+  const property = state.properties.find((candidate) => candidate.id === input.propertyId)
+  if (property?.type !== 'relation') throw new Error('That property is not a relation')
+  const relationId = property.config.relationId
+  if (!relationId) throw new Error('That relation has no target database')
+  const targets = getStoredDatabase(relationId, input.workspaceId, db)
+  const live = new Set(targets.rows.filter((row) => row.deletedAt === null).map((row) => row.id))
+  const missing = input.targetIds.filter((id) => !live.has(id))
+  if (missing.length > 0) throw new Error(`not_a_live_row:${missing.join(',')}`)
+  updateStoredDatabaseCell(
+    input.databaseId,
+    input.workspaceId,
+    input.rowId,
+    input.propertyId,
+    [...input.targetIds],
+    db,
+  )
+  return [...input.targetIds]
+}

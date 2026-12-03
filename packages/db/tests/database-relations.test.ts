@@ -9,7 +9,7 @@ import { beforeAll, expect, it } from 'vitest'
 import { initDb, type LearningHubDB } from '../src/index'
 import { changeStoredProperty, createStoredDatabase, getStoredDatabase } from '../src/repos/databases'
 import { createStoredDatabaseRow, updateStoredDatabaseCell } from '../src/repos/database-rows'
-import { relationSourcesFor, repairStoredRelation } from '../src/repos/database-relations'
+import { relationSourcesFor, repairStoredRelation, setStoredRelation } from '../src/repos/database-relations'
 import { createPageWorkspace } from '../src/repos/workspaces'
 
 let db: LearningHubDB
@@ -64,4 +64,54 @@ it('names the rows that point at a target, and repairs a dangling reference', ()
       { db },
     ),
   ).toEqual([alice.id, bob.id])
+})
+
+it('writes a relation cell but refuses a target that is not a live row', () => {
+  const w = createPageWorkspace('Relations write', db)
+  const targets = createStoredDatabase({ workspaceId: w.id, title: 'People' }, db)
+  let sources = createStoredDatabase({ workspaceId: w.id, title: 'Projects' }, db)
+  sources = changeStoredProperty(
+    sources.id,
+    w.id,
+    {
+      action: 'add',
+      name: 'People',
+      type: 'relation',
+      config: { relationId: targets.id, cardinality: 'many' },
+    },
+    db,
+  )
+  const propertyId = sources.properties.find((p) => p.type === 'relation')!.id
+  const alice = createStoredDatabaseRow(targets.id, w.id, { title: 'Alice' }, db)
+  const site = createStoredDatabaseRow(sources.id, w.id, { title: 'Site' }, db)
+
+  expect(
+    setStoredRelation(
+      {
+        databaseId: sources.id,
+        workspaceId: w.id,
+        rowId: site.id,
+        propertyId,
+        targetIds: [alice.id],
+      },
+      { db },
+    ),
+  ).toEqual([alice.id])
+
+  // A row that is not in the target database is refused rather than saved as a dangling cell.
+  expect(() =>
+    setStoredRelation(
+      {
+        databaseId: sources.id,
+        workspaceId: w.id,
+        rowId: site.id,
+        propertyId,
+        targetIds: ['01M8ZZZZZZZZZZZZZZZZZZZZZZ'],
+      },
+      { db },
+    ),
+  ).toThrow(/not_a_live_row/)
+  expect(
+    getStoredDatabase(sources.id, w.id, db).rows.find((r) => r.id === site.id)!.values[propertyId],
+  ).toEqual([alice.id])
 })
