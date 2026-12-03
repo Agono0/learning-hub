@@ -10,7 +10,9 @@
  */
 import { useCallback, useEffect, useState } from 'react'
 import { createTranslator } from '@learning-hub/core'
-import { Badge, Button, Callout, EmptyState, SelectField, Skeleton, TextField } from '@/ui'
+import { Callout, EmptyState, Skeleton } from '@/ui/Feedback'
+import { Button } from '@/ui/Button'
+import { SelectField, TextField } from '@/ui/Field'
 import { formatAppMoney } from '@/lib/format'
 import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet, apiSend } from '@/lib/transport'
@@ -101,6 +103,16 @@ export function SettlementsSection({ locale: fixedLocale }: { locale?: string })
       </section>
     )
   }
+
+  // A greyed-out destructive control with no explanation is a dead end: say which requirement it is
+  // waiting for, in the order the form asks for them.
+  const reverseBlocked = busy !== null || !reauthenticated || reason.trim() === '' || invoiceId === ''
+  const reverseHint =
+    invoiceId === ''
+      ? t('billing.c5b.settle.reverse.needInvoice')
+      : !reauthenticated
+        ? t('billing.c5b.settle.reverse.needReauth')
+        : t('billing.c5b.settle.reverse.needReason')
 
   return (
     <section className="card space-y-3 p-4" aria-labelledby="billing-c5b-settle">
@@ -201,9 +213,7 @@ export function SettlementsSection({ locale: fixedLocale }: { locale?: string })
             />
             <Button
               variant="secondary"
-              disabled={
-                busy !== null || !reauthenticated || reason.trim() === '' || invoiceId === ''
-              }
+              disabled={reverseBlocked}
               onClick={() =>
                 act(
                   'reverse',
@@ -220,10 +230,12 @@ export function SettlementsSection({ locale: fixedLocale }: { locale?: string })
             >
               {t('billing.c5b.settle.reverse')}
             </Button>
+            {reverseBlocked && busy === null ? (
+              <p className="text-xs text-tertiary">{reverseHint}</p>
+            ) : null}
           </div>
         </>
       )}
-      <Badge tone="neutral">{t('billing.c5b.settle.state')}</Badge>
     </section>
   )
 }

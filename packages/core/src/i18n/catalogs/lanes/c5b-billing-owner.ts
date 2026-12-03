@@ -74,6 +74,12 @@ export const en: Record<string, string> = {
   'billing.c5b.settle.reverse': 'Remove the mark',
   'billing.c5b.settle.reversed': 'The mark is removed and both events stay on the record.',
   'billing.c5b.settle.reason': 'Why the mark is being removed',
+  'billing.c5b.settle.reverse.needInvoice':
+    'Choose the invoice first: the mark belongs to one invoice.',
+  'billing.c5b.settle.reverse.needReauth':
+    'Sign in again above to confirm this billing change, then this button works.',
+  'billing.c5b.settle.reverse.needReason':
+    'Write why the mark is being removed: that reason is what enables this button.',
   'billing.c5b.settle.state': 'Payment state',
   'billing.c5b.settle.unpaid': 'Unpaid',
   'billing.c5b.settle.handSettled': 'Settled by hand',
@@ -177,6 +183,9 @@ export const ar: Record<string, string> = {
   'billing.c5b.settle.reverse': 'أزل التعليم',
   'billing.c5b.settle.reversed': 'أُزيل التعليم وبقي الحدثان على السجل.',
   'billing.c5b.settle.reason': 'سبب إزالة التعليم',
+  'billing.c5b.settle.reverse.needInvoice': 'اختر الفاتورة أولاً: فالتعليم يخص فاتورة واحدة.',
+  'billing.c5b.settle.reverse.needReauth': 'سجل الدخول من جديد أعلاه لتأكيد هذا التغيير في الفوترة، ثم يعمل هذا الزر.',
+  'billing.c5b.settle.reverse.needReason': 'اكتب سبب إزالة التعليم: هذا السبب هو ما يفعّل هذا الزر.',
   'billing.c5b.settle.state': 'حالة السداد',
   'billing.c5b.settle.unpaid': 'غير مسددة',
   'billing.c5b.settle.handSettled': 'مسددة يدويًا',
