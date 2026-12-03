@@ -65,7 +65,7 @@ export interface CreateExamPackInput {
 }
 
 /** Seal a built paper into a pack row. */
-export function createExamPack(input: CreateExamPackInput, opts: ExamPackOptions = {}): ExamPack {
+export function createExamPack(input: CreateExamPackInput, opts: ExamPackOptions): ExamPack {
   const db = opts.db ?? getDb()
   const at = nowIso(opts)
   const row = db
@@ -95,7 +95,7 @@ export function createExamPack(input: CreateExamPackInput, opts: ExamPackOptions
  * when the profile moved past the pack's version (ARE-090 rule 2).
  */
 export function listExamPacks(
-  opts: ExamPackOptions = {},
+  opts: ExamPackOptions,
 ): Array<Omit<ExamPack, 'paper'> & { stale: boolean }> {
   const db = opts.db ?? getDb()
   const nowMs = (opts.now ?? new Date()).getTime()
@@ -126,7 +126,7 @@ export function listExamPacks(
 }
 
 /** One pack with its sealed paper, for an offline start or a sync. */
-export function getExamPack(id: number, opts: ExamPackOptions = {}): ExamPack | null {
+export function getExamPack(id: number, opts: ExamPackOptions): ExamPack | null {
   const db = opts.db ?? getDb()
   const row = db
     .select()
@@ -137,7 +137,7 @@ export function getExamPack(id: number, opts: ExamPackOptions = {}): ExamPack | 
 }
 
 /** Mark a pack started (an offline run began). Returns false when missing. */
-export function markExamPackStarted(id: number, opts: ExamPackOptions = {}): boolean {
+export function markExamPackStarted(id: number, opts: ExamPackOptions): boolean {
   const db = opts.db ?? getDb()
   return (
     db
@@ -153,7 +153,7 @@ export function markExamPackStarted(id: number, opts: ExamPackOptions = {}): boo
  * Mark a pack synced and empty its question content (ARE-088 rule 1): the
  * result lives on the attempt; the sealed paper deletes locally.
  */
-export function markExamPackSynced(id: number, opts: ExamPackOptions = {}): boolean {
+export function markExamPackSynced(id: number, opts: ExamPackOptions): boolean {
   const db = opts.db ?? getDb()
   return (
     db
@@ -165,7 +165,7 @@ export function markExamPackSynced(id: number, opts: ExamPackOptions = {}): bool
   )
 }
 
-export function deleteExamPack(id: number, opts: ExamPackOptions = {}): boolean {
+export function deleteExamPack(id: number, opts: ExamPackOptions): boolean {
   const db = opts.db ?? getDb()
   return (
     db
@@ -181,7 +181,7 @@ export function deleteExamPack(id: number, opts: ExamPackOptions = {}): boolean 
  * started. Returns the deleted ids; the caller logs the line, nobody prompts.
  * A started pack is never swept.
  */
-export function sweepExpiredExamPacks(opts: ExamPackOptions = {}): number[] {
+export function sweepExpiredExamPacks(opts: ExamPackOptions): number[] {
   const db = opts.db ?? getDb()
   const nowMs = (opts.now ?? new Date()).getTime()
   const rows = db
