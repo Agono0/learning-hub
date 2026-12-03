@@ -63,6 +63,11 @@ function offlineRun(seed: number, scale = 1) {
  * "with two and three clients"). Three is not two plus one: with three, a block can be deleted by one
  * replica while the other two are editing it, and two replicas can insert at the same anchor while the
  * third moves the block between them - the cases a pairwise test cannot produce.
+ *
+ * What this does not prove: it is order-sensitive, not loss-sensitive. Each replica's log carries the
+ * operations it received, so the union below holds most operations more than once, and dropping a
+ * single operation from one delivery order still converges (measured: one op dropped, all 100 seeds
+ * pass; five dropped, seed 1 fails). Do not read "duplicated" in the name above as "loss-proof".
  */
 function offlineRunThree(seed: number, scale = 1) {
   const rand = rng(seed)
