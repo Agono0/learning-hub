@@ -16,7 +16,6 @@ import {
   PRACTICE_METHODS,
   SETTINGS_REGISTRY,
   findCity,
-  formatNumber,
   formatPrayerMinutes,
   prayerTimes,
   PRAYER_NAMES,
@@ -79,7 +78,7 @@ export function PracticeSection() {
       try {
         const res = await apiSend<{ count: number }>('/api/habits/practice-off', 'POST', {})
         if (res.count > 0) {
-          setNote(t('habits.practice.removed', { count: formatNumber(res.count, locale) }))
+          setNote(t('habits.practice.removed', { count: res.count }))
         }
       } catch {
         // The switch is already off; the anchors are cleaned on the next try.

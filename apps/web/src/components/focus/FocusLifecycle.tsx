@@ -759,7 +759,7 @@ export function FocusLifecycle({
   if (interruptions.count > 0) {
     wrapNotes.push(
       t('focus.wrapup.away', {
-        count: formatNumber(interruptions.count, locale),
+        count: interruptions.count,
         time: minutesLabel(interruptions.totalAwaySeconds),
       }),
     )

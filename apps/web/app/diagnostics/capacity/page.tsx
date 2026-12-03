@@ -17,6 +17,7 @@ import { measuredAtText } from '@/lib/measurement-time'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Badge, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { formatAppNumber } from '@/lib/format'
 
 interface Capacity {
   measuredAt: string
@@ -239,7 +240,7 @@ export default function CapacityPage() {
                     >
                       <td className="px-3 py-2 font-mono text-xs text-strong">{row.table}</td>
                       <td className="px-3 py-2 text-secondary">
-                        {row.rowEstimate.toLocaleString()}
+                        {formatAppNumber(row.rowEstimate)}
                       </td>
                       <td className="px-3 py-2 text-secondary">{bytes(row.sizeBytes, t)}</td>
                     </tr>

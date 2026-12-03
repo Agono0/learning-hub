@@ -15,6 +15,7 @@ import { Copy, Download } from 'lucide-react'
 import { apiGet } from '@/lib/transport'
 import { Skeleton } from '@/ui'
 import { SectionHeader } from '@/components/ui/section-header'
+import { formatAppDateTime } from '@/lib/format'
 
 interface SyncErrorEntry {
   at: string
@@ -89,7 +90,7 @@ function Time({ iso }: { iso: string | null }) {
   const d = new Date(iso)
   return (
     <time className="tabular-nums" dateTime={d.toISOString()}>
-      {d.toLocaleString()}
+      {formatAppDateTime(d, { dateStyle: 'medium', timeStyle: 'short' })}
     </time>
   )
 }

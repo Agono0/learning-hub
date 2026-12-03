@@ -146,7 +146,7 @@ export function WrapUpPanel({
         {wrapUp.breaks > 0 && (
           <div className="col-span-2 text-xs text-tertiary">
             {t('focus.wrapup.breaksLine', {
-              count: formatNumber(wrapUp.breaks, locale),
+              count: wrapUp.breaks,
               minutes: minutes(wrapUp.breakSeconds),
             })}
           </div>
