@@ -315,6 +315,7 @@ import { highlightTrashMigration } from './512-highlight-trash'
 import { highlightShownSnoozeMigration } from './513-highlight-shown-snooze'
 import { sourcePositionWordMigration } from './514-source-position-word'
 import { revlogZoneMigration } from './486-revlog-zone'
+import { manifestUpdateNotesMigration } from './488-manifest-update-notes'
 import { peerSyncModeMigration } from './490-peer-sync-mode'
 import { auditChainMigration } from './491-audit-chain'
 import { accessGrantsMigration } from './492-access-grants'
@@ -625,6 +626,8 @@ export const MIGRATIONS: readonly Migration[] = [
   formEmbedsMigration,
   embedSingleQuestionMigration,
   revlogZoneMigration,
+  // UPN-001 publisher update note (spec 10.112), number 488, free on main.
+  manifestUpdateNotesMigration,
   peerSyncModeMigration,
   auditChainMigration,
   accessGrantsMigration,
