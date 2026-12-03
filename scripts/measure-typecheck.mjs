@@ -45,6 +45,7 @@
  */
 import { execFileSync, spawn } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { cpus, totalmem } from 'node:os'
 
 const DEFAULT_INTERVAL_MS = 50
 const DEFAULT_MAX_WALL_S = 600
@@ -171,9 +172,25 @@ export function measure(command, options = {}) {
       else if (signal !== null) verdict = 'did-not-fit'
       else if (exitCode === 0) verdict = 'pass'
       else verdict = 'failed'
+      // A JavaScript-compiler run that exhausts its heap and a native one the kernel kills both
+      // arrive as a signal, and they call for different next steps: the first is a heap setting or
+      // a smaller scope, the second is a box that is too small for the program. Keep them apart.
+      const failure =
+        spawnError !== null
+          ? 'not-run'
+          : timedOut
+            ? 'wall-cap'
+            : signal === 'SIGKILL'
+              ? 'kernel-kill'
+              : signal === 'SIGABRT'
+                ? 'heap-abort'
+                : signal !== null
+                  ? 'signal'
+                  : 'none'
       resolve({
         command,
         verdict,
+        failure,
         exitCode,
         signal,
         wallSeconds: Number(wallSeconds.toFixed(1)),
@@ -207,7 +224,22 @@ export function format(result) {
       : result.exitCode !== null
         ? `exit ${result.exitCode}`
         : 'not started'
-  return `${result.verdict}: ${ending}, ${result.wallSeconds}s wall, ${result.peakMb} MB peak across the process tree`
+  return `${result.verdict} (${result.failure}): ${ending}, ${result.wallSeconds}s wall, ${result.peakMb} MB peak across the process tree`
+}
+
+/**
+ * The box this ran on. Printed with every measurement, because it decides what a result can mean: a
+ * 1993 MB single-core machine cannot produce a whole-tree typecheck verdict by construction, and a
+ * lane that does not know that spends runs trying to make one appear.
+ */
+export function box() {
+  const totalMb = Math.round(totalmem() / (1024 * 1024))
+  const cores = cpus().length
+  return {
+    totalMb,
+    cores,
+    note: `a ${totalMb} MB ${cores}-core box cannot produce a whole-tree typecheck verdict by construction; a kill near the ceiling is a capacity wall, not a code problem`,
+  }
 }
 
 /**
@@ -234,6 +266,18 @@ async function selfTest() {
 
   const failed = await measure([process.execPath, '-e', 'process.exit(3)'], { quiet: true })
   check('a nonzero exit is failed with that code', failed.verdict === 'failed' && failed.exitCode === 3)
+
+  const aborted = await measure([process.execPath, '-e', 'process.kill(process.pid, "SIGABRT")'], {
+    quiet: true,
+  })
+  check(
+    'a heap-style abort is did-not-fit classified heap-abort, not kernel-kill',
+    aborted.verdict === 'did-not-fit' && aborted.failure === 'heap-abort',
+  )
+  check('a SIGKILL is classified kernel-kill, not heap-abort', killed.failure === 'kernel-kill')
+
+  const capacity = box()
+  check('the box line carries a total memory and a core count', capacity.totalMb > 0 && capacity.cores > 0)
 
   const capped = await measure([process.execPath, '-e', 'setTimeout(() => {}, 30000)'], {
     quiet: true,
@@ -345,14 +389,17 @@ async function main(argv) {
 
   const compiler = probeCompiler(command[0])
   const result = await measure(command, { maxWallSeconds, intervalMs, compiler })
-  if (json) console.log(JSON.stringify(result, null, 2))
+  const machine = box()
+  if (json) console.log(JSON.stringify({ box: machine, result }, null, 2))
   else {
+    console.log(`box: ${machine.totalMb} MB, ${machine.cores} core(s)`)
     if (compiler !== null) {
       console.log(
         `compiler: ${compiler.path} (${compiler.kind}) ${compiler.version ?? 'version unavailable'}`,
       )
     }
     console.log(format(result))
+    if (result.verdict !== 'pass') console.log(`note: ${machine.note}`)
   }
 
   if (result.verdict === 'pass') process.exit(0)
