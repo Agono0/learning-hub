@@ -80,6 +80,7 @@ import * as l11cap from './l11c-ambient-presets'
 import * as l11sr from './l11-share-reader'
 import * as l4d from './l4d-p10-collab'
 import * as l11bpd from './l11b-planner-day'
+import * as axsPk from './axs-planner-keyboard'
 import * as a4 from './a4-links-mentions'
 import * as a16captureclipper from './a16-capture-clipper'
 import * as a16captureocr from './a16-capture-ocr'
@@ -149,6 +150,7 @@ export const LANE_FILES = {
   'l11b-card-note': l11bn,
   'l11b-card-replace': l11br,
   'l11b-planner-day': l11bpd,
+  'axs-planner-keyboard': axsPk,
   'l11b-card-versions': l11bv,
   'l11b-deck-color': l11bdc,
   'l11b-deck-presets': l11bdp,

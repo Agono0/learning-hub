@@ -189,3 +189,7 @@ Spec boxes are ticked in the spec branch (`docs/product-spec-1`) when an impleme
 ## Spec entry claim: SCH-003 (implementer D, lh-impl-4, PR #1492)
 
 - SCH-003 Desired retention setting per deck (spec 10, file 02-scheduling-comparison): claimed by implementer D (lh-impl-4), PR #1492, branch feat/sch-003-deck-retention-setting. Status `[~]`: the range, default and validation rules are pure and tested, and an invalid stored deck value is reported (`invalidDeckValue`) instead of silently falling back; the deck route, settings form and EN/AR screen are not done. SCH-003.2 (workload preview) and SCH-003.3 (planner) are untouched.
+
+## Spec entry claim: AXS-101..104 (big lane, planner keyboard route, draft PR)
+
+- AXS-104 rule 4 (planner day column and tray as real controls) and AXS-102 rules 6 and 7 (tab order asserted, Shift+Tab reverse pass): claimed by the big-lane worker (lh-big-6b), branch feat/axs-planner-keyboard, draft PR. Status `[~]`: the day column is a labelled group with a real "Schedule here" button, the tray chips are real buttons, and the keyboard test gains an order check and a reverse pass. Not run in a browser; the RTL run (AXS-101 rule 9) and the AXS-103 anchor rule (rule 2) are untouched.
