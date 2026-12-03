@@ -54,27 +54,28 @@ Header: read on branch `docs/product-spec-1`, code read at `main`. Template: `..
 - **Baseline:** [x] `packages/core/src/metacognition/hypercorrection-engine.ts` implements the profile.
 - **Arabic and RTL:** Gamma, the Brier decomposition and the calibration index are numeric; the profile statuses are English labels.
 
-### MTC-203 AS-BUILT: empty history reports expertly calibrated with MCI 100
+### MTC-203 Empty history and thin history report no evidence
 
 - **Parent / sub-features:** gap for 46.02.
 - **What it does:** AS-BUILT: diverges from a sibling in the same module. With no trials the calibration profile returns status `expertly_calibrated` and MCI 100 together with one recommendation to complete calibration trials. The hypercorrection evaluation in the same package returns `no_evidence` for the same empty state, so the two disagree. A new learner is shown the best possible label.
 - **Rules and edge cases:**
-  - 1. The empty branch is a literal object: `sampleSize` 0, accuracy 0, Brier 0, gamma 0, `metacognitiveCalibrationIndex` 100 and status `expertly_calibrated`, so the 100 is not derived from the formula in MTC-202.
-  - 2. The only signal of the empty state is the recommendation text; no `sampleSize` check gates the status.
-  - 3. `GET /api/cognitive/metacognition` does return `sampleSize`, so a client can detect the empty case.
-  - 4. Fix options: return `no_evidence` for fewer than a minimum trial count, or keep 100 and add a flag. The spec target is `no_evidence`.
+  - 1. Below `METACOGNITION_MIN_TRIALS` (4) the profile is built by one `noEvidenceProfile` helper: accuracy 0, Brier 0, gamma 0, `metacognitiveCalibrationIndex` 0 and status `no_evidence`, with the real `sampleSize` kept, so the score is never derived from too few trials.
+  - 2. The status itself carries the empty state now; the recommendation text is no longer the only signal.
+  - 3. `GET /api/cognitive/metacognition` returns `sampleSize` and `profile.status`, so a client can show a not-enough-data state.
+  - 4. Four is the minimum because gamma needs pairs to rank and the confidence bins need trials to fill; at four the profile grades normally.
 - **Data:** no storage.
 - **API and events:** `GET /api/cognitive/metacognition` returns `profile.status` and `sampleSize`.
 - **UI:** any future UI must treat `sampleSize` below the minimum as no data.
 - **Repo placement:** `packages/core/src/metacognition/hypercorrection-engine.ts`; `apps/web/src/server/handlers/cognitive/metacognition/route.ts`.
 - **Dependencies:** MTC-202.
 - **Acceptance:**
-  - [ ] With zero trials the profile status is `no_evidence` (target) and not `expertly_calibrated`.
-  - [ ] With a sample below the minimum the UI shows a not-enough-data state instead of a score.
-  - [ ] `sampleSize` is present in every GET response.
+  - [x] With zero trials the profile status is `no_evidence` and not `expertly_calibrated`.
+  - [x] With one to three trials the status is still `no_evidence` and the index is 0, with `sampleSize` reporting how short the history was.
+  - [x] `sampleSize` is present in every response, including the below-minimum one.
 - **Test plan:** unit test on the empty and on the one-trial input.
 - **Sources:** `packages/core/src/metacognition/hypercorrection-engine.ts`, `apps/web/src/server/handlers/cognitive/metacognition/route.ts`; read.
 - **Baseline:** [x] built: the empty branch in `hypercorrection-engine.ts` returns `no_evidence` and `sampleSize` 0 (the old `expertly_calibrated` / MCI 100 literal is gone); the panel in MTC-206 shows no score below `MIN_CALIBRATION_SAMPLE`.
+- **Baseline:** [x] `packages/core/src/metacognition/hypercorrection-engine.ts`: empty and below-minimum histories report `no_evidence` with their sample size; four trials grade. Still open: the studio does not yet render the not-enough-data state (MTC-206).
 - **Arabic and RTL:** The empty-history status 'expertly_calibrated' and its recommendation are English strings; the MCI value is numeric.
 
 ### MTC-204 Correction trials, the crucible and the relearning queue

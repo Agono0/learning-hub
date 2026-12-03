@@ -258,7 +258,7 @@ export const en: Record<string, string> = {
   'exam.review.practiceUnavailable':
     '{count} missed questions cannot be reviewed now: suspended or buried.',
   'exam.review.practiceCapped':
-    'The review queue takes 100 cards at a time: this is the first {count} of {total}.',
+    'The review queue takes {limit} cards at a time: this is the first {count} of {total}.',
   'exam.review.practiceWrong': '{count} wrong',
   'exam.review.practiceBlank': '{count} not answered',
   'exam.review.practiceLate': '{count} answered too late',
@@ -525,7 +525,7 @@ export const ar: Record<string, string> = {
   'exam.review.practiceUnavailable':
     '{count} من الأسئلة المفقودة لا يمكن مراجعتها الآن: موقوفة أو مدفونة.',
   'exam.review.practiceCapped':
-    'قائمة المراجعة تقبل 100 بطاقة في المرة: هذه أول {count} من {total}.',
+    'قائمة المراجعة تقبل {limit} بطاقة في المرة: هذه أول {count} من {total}.',
   'exam.review.practiceWrong': '{count} خاطئة',
   'exam.review.practiceBlank': '{count} بلا إجابة',
   'exam.review.practiceLate': '{count} إجابة متأخرة',

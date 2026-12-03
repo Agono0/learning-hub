@@ -1,0 +1,291 @@
+# Working on this repo: the commands that work, and the files that bite
+
+Written for a lane, human or agent, that is about to open a PR on this tree. It is the
+practical companion to [`AGENTS.md`](../AGENTS.md) (the rules) and
+[`CONTRIBUTING.md`](../CONTRIBUTING.md) (the setup and the standards). Read those first; this
+page exists because three things about this repo are not obvious from them:
+
+> **There is no CI on a pull request in this repository.** `ci.yml` and `native-check.yml` both
+> trigger on a push to `main` only, so "a green CI run" is not a gate that exists for any branch.
+> Waiting for checks that are never going to start is the most expensive mistake a lane makes
+> here. What to run instead, and what to say in the PR body, is [section 2](#2-what-verifies-your-work-now).
+
+1. **A branch gets no CI.** The `on:` block of `.github/workflows/ci.yml` has
+   `push: branches: [main]` and `workflow_dispatch`, and no `pull_request` trigger; the decision
+   is recorded in `DECISIONS.md` under `2026-12-02 - CI runs on main only`. So nothing verifies a
+   PR head but the person who opened it, and what a PR body says it ran is the only evidence of
+   what was checked.
+2. **The typecheck is the part that does not fit on a small box.** A whole-project run dies at
+   around 1.7 GB on a 2 GB machine, and a killed compiler is not a red branch. There is a
+   measured way to run a scoped one, below.
+3. **Several files are generated or append-only, and getting one wrong fails a test on `main`
+   later rather than on your branch.** They are listed with the exact symptom in
+   [the files that bite](#4-the-files-that-bite).
+
+Everything here was read out of the tree, and every command names a script that exists in a
+`package.json`. Where a number is quoted (peak memory, timeouts, counts) it comes from the file
+named next to it, not from memory.
+
+## 1. First install
+
+Requirements: **Node ≥ 24** (root `package.json` `engines`, and CI runs `node-version: 24`) and
+npm 11.
+
+```bash
+npm install
+npm run db:push    # creates the SQLite schema at data/learning-hub.db
+npm run db:seed    # quotes, achievements, defaults — idempotent
+npm run dev        # http://localhost:3000
+```
+
+`data/learning-hub.db` is your dev database. The test suites never touch it: each E2E file clones
+it into `data/test-dbs/` before module imports run (`tests/e2e/helpers/setup.ts`), and deletes
+the clone afterwards.
+
+## 2. What verifies your work now
+
+| Command                                                        | What it covers                                                          | Notes                                                                                      |
+| -------------------------------------------------------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+| `npm run verify:changed`                                       | the typecheck and the tests that cover what the branch changed          | The one command to run before a PR body. See below for what it refuses to call green.      |
+| `npm run typecheck`                                            | every workspace's own `tsc -p tsconfig.json --noEmit`, then `tests/e2e` | The whole tree in one go. `apps/web` alone is 3273 files by its own resolved list.         |
+| `npm run typecheck --workspace @learning-hub/web`              | `apps/web` only                                                         | `tsc -p tsconfig.json --noEmit --incremental false`, from that package's manifest.         |
+| `bash scripts/project-partition-tsc.sh <dir> <name=pattern> …` | one partition of one project's own resolved file list                   | The scoped gate. Prints `files=` (what it listed) and `program=` (what the compiler read). |
+| `npm run lint`                                                 | ESLint over the tree                                                    | No type graph; cheap.                                                                      |
+| `npm run format:check`                                         | Prettier (`printWidth` 100)                                             | Also cheap, and the usual reason a docs-only PR is red.                                    |
+| `npm run gate:project -- <dir> <name=pattern> …`               | the same script, through npm                                            | The `--` is what passes the project and partitions through to the script.                  |
+
+### `npm run verify:changed` — the one command, and what it will not claim
+
+`scripts/verify-changed.mjs` reads the files the branch changed (merge-base against `--base`,
+default `origin/main`, plus uncommitted work), groups them by workspace, runs
+`scripts/project-partition-tsc.sh` once per partition, finds the test files that cover those files
+and runs them through the workspace's own vitest, then prints one table: file, partition, exit,
+peak RSS, verdict. It also writes `.verify-changed/report.json` (gitignored).
+
+It is built to refuse a false green, which is the part to read before quoting it:
+
+- A run the box killed (exit 137, 134 or 135) is `did-not-fit`; a run that never finished is
+  `timed-out`; a test command that could not start is `not-run`. None of those exits 0, and the
+  report carries `verified: false`.
+- It does not trust the partition script's exit code. A changed-file run is always a partial run,
+  and that script exits 1 on a partial run by design, because its union line reports the project
+  files no partition covered. The per-partition `exit=` lines are the verdict.
+
+### The scoped typecheck, and how to report it
+
+`scripts/project-partition-tsc.sh` builds a files-only config from the project's own
+`tsc --showConfig` list, runs one program per partition, and then reports coverage: files in two
+partitions, and project files no partition matched, both make it exit non-zero. Read its header
+before using it — it is the measured record, and it is longer than this page for a reason.
+
+```bash
+# one component of a package, on a box that cannot take the whole project
+bash scripts/project-partition-tsc.sh packages/core/src practice=src/practice/ ai=src/ai/
+
+# prove the compiler is reading your worktree and not a symlinked main checkout
+bash scripts/project-partition-tsc.sh packages/core/src practice=src/practice/ --probe
+```
+
+What the header measures on a 1993 MiB box, and the reason to partition at all:
+
+- `apps/web`, whole project, files-only config: completes, peak ~1517 MB.
+- `packages/core/src/**` (1489 files): killed, exit 137, peak 1689 MB — does not fit.
+- `packages/core/tests/**` (887 files): killed, exit 137, peak 1692 MB — does not fit.
+- One core source file and its closure: exit 0, program 2911, peak 1672 MB — fits.
+
+The rules that follow, and they are the house standard (both recorded in `DECISIONS.md`):
+
+- **A kill is `did-not-fit`, never red.** Exit 137 with zero diagnostics is the kernel killing
+  the compiler. Report the box's RAM, the peak RSS and the program count, and say the cell is
+  unverified. Do not retry until something exits 0.
+- **Say which number you mean.** `files` is what the partition asked for; `program` is what the
+  compiler actually read once imports were followed. Two lanes quoting different ones look like
+  a contradiction and are not.
+- **The heap flag is inert on the native compiler.** `--max-old-space-size` is never read by an
+  ELF binary. If you want the flag to do anything, use the JS compiler:
+  `NODE_OPTIONS=--max-old-space-size=1600 node node_modules/typescript/lib/tsc.js -p <project> --noEmit`,
+  which completes the db projects in 48-60 s at 1.54 GB peak on a 2 GB box.
+- **A green run has to prove it measured your worktree.** Print
+  `require.resolve('@learning-hub/core/package.json')` from inside the worktree under test, and
+  plant a deliberate type error in one of its files and see the compiler name it. A worktree
+  whose `node_modules` symlinks to the main checkout measures `main`'s code, not yours.
+
+## 3. Tests that actually run
+
+There is **no root vitest config**. `npx vitest run <file>` from the repo root therefore runs
+with vitest's 5000 ms default and without the package's path aliases — that is the "flake" that
+has cost lanes an evening more than once (`DECISIONS.md`, `2026-12-02 - A bare vitest run from
+the repo root uses the 5 s default`). Always go through the package's own script.
+
+| Command                                                                   | Suite                           | Timeout |
+| ------------------------------------------------------------------------- | ------------------------------- | ------- |
+| `npm test --workspace @learning-hub/core`                                 | `packages/core/tests`           | 30 s    |
+| `npm test --workspace @learning-hub/db`                                   | `packages/db/tests`             | 30 s    |
+| `npm test --workspace @learning-hub/worker`                               | `apps/worker`                   | 30 s    |
+| `npm test --workspace @learning-hub/web`                                  | `apps/web/tests`, node env      | 120 s   |
+| `npm run test:dom --workspace @learning-hub/web`                          | `apps/web/tests/dom`, happy-dom | 120 s   |
+| `npm test --workspace @learning-hub/cli`                                  | `apps/cli`                      | 60 s    |
+| `npm test --workspace @learning-hub/mcp`                                  | `apps/mcp`                      | 60 s    |
+| `npm run test:e2e -- tests/e2e/tier1-features/api-review.test.ts`         | one E2E file                    | 30 s    |
+| `npm run test:ui --workspace @learning-hub/web -- tests/ui/smoke.spec.ts` | one Playwright spec             | —       |
+
+One file, through the package script (`--` passes the path to vitest):
+
+```bash
+npm test --workspace @learning-hub/web -- tests/route-access.test.ts
+```
+
+Notes that save a wrong conclusion:
+
+- **A skipped test file is a failure.** A suite that cannot load reports its files as skipped,
+  which reads as green at a glance and covers nothing. Say how many files failed to load.
+- **E2E runs one file at a time** (`fileParallelism: false` in `vitest.e2e.config.mjs`) so SQLite
+  file locks cannot collide. That is why the suite is slow, not a symptom.
+- **The two accessibility fixture specs need a dev server.** Their `/dev/accessibility-*` routes
+  return 404 in the production bundle the Playwright shards serve, so CI runs them in the
+  `ui-dev-a11y` job; in a production run only `accessibility-fixture-production.spec.ts` applies.
+- **[`known-red-baseline.md`](known-red-baseline.md) is a snapshot, not a standing exemption.**
+  It records the failures of one full run (2026-12-02, main `99533427c`, run 46782138836). With
+  no PR CI nothing refreshes it, so treat it as history and check the current run.
+
+## 4. The files that bite
+
+Each of these has already cost someone a red `main`, a duplicated entry, or a route that worked in
+the browser and 404'd in the native hub. [`guards-not-in-the-merge-path.md`](guards-not-in-the-merge-path.md)
+tells that story once, properly.
+
+### `apps/web/tests/fixtures/undeclared-routes.json` — the route-access baseline
+
+`public` (31 routes today) and `undeclared` (820 today). It is **generated: never hand-edit it.**
+`npm run gen:route-baseline` rewrites it from the real route tree, using `PUBLIC_ROUTES` and
+`GUARDED_ROUTES` in `packages/core/src/permissions/guard.ts`.
+
+`npm run check:route-baseline` runs that generator in `--check` mode and fails when the fixture no
+longer matches the tree; it is part of `npm run check`.
+
+`apps/web/tests/route-access.test.ts` fails both ways: for a route that is neither public nor
+listed, and for a listed route that has since become public, because the list may only shrink. A
+route that exists only on your branch is red until the baseline is regenerated on `main` after
+your merge — say that in the PR instead of adding the route by hand.
+
+The `_comment` field inside the fixture is copied through by the generator, so it still names open
+PRs 351-387 and is stale.
+
+### `apps/web/src/hub/handlers-registry.ts` — every route, or the native app 404s
+
+Each API route is registered with `add()`, and `apps/web/tests/hub-registry.test.ts` enforces it.
+An unregistered route answers in the browser and 404s in the native hub, which is the same code
+path. On a merge, a registry entry whose route file is not in the tree still looks implemented:
+after any union-resolve of this file, check that every added path exists in the merged tree
+(`DECISIONS.md`, `2026-12-02 - After any union-resolve of a shared file, check the tree`).
+
+Two newer checks cover the other direction, and both are in `npm run check`:
+`npm run check:handler-reachability` fails on a handler module that no app route imports, and on an
+exemption in `scripts/handler-reachability-exemptions.json` that has no reason or no longer
+applies; `npm run check:route-handlers` loads every route's handler module and asserts that each
+name the route re-exports is a function, public routes included, so a route over a stale import
+fails here instead of at the first request.
+
+### `packages/db/src/migrations/` and its `index.ts` — numbers are assigned at merge
+
+One file per migration, `NNN-name.ts`, exporting `<name>Migration`, appended to `MIGRATIONS` with
+its number in a comment. The number is **provisional until merge**: it is assigned as `main`'s
+max + 1 (532 as of this writing), and a renumber commit in your history comes out in the rebase. A
+head never renumbers a migration, because a rename of a file that is already on `main` is a schema
+rollback that passes every gate. `npm run check:migration-order` checks the order.
+
+### `packages/core/src/i18n/catalogs/en.ts` and `ar.ts` (plus `lanes/`) — parity is a gate
+
+`npm run check:i18n` fails on a key in one catalogue and not the other, an empty value, unbalanced
+braces or a bad plural block (Arabic needs all six categories), and `{name}` placeholders that
+differ between `en` and `ar`. `npm run check:numbers` and `npm run check:arabic` cover numerals and
+Arabic text quality.
+
+### `AI_FEATURES` + `MANUAL_MODES` — a pair, not two lists
+
+`packages/core/src/ai/transport.ts` (`AI_FEATURES`) and `packages/core/src/ai/manual.ts`
+(`MANUAL_MODES`). A new AI feature is added to both, or the manual-mode test fails: the app has to
+work with `provider: 'none'`.
+
+### `docs/decisions/DECISIONS.md` — append-only
+
+Append at the end, four fields (Decision, Why, Scope, Status), never edit or delete a block. A
+decision that changes gets a new block that says which one it supersedes. Conflicts are certain
+and are resolved by keeping both, ordered by date. The file says of itself that it records
+decisions and does not confer authority.
+
+### `docs/ui-design-signature.md` and `.claude/skills/ui-signature/SKILL.md` — the design law
+
+Load it before any UI work. Danger is rose through the `--danger-*` tokens: `bg-red-100
+dark:bg-red-900` fails the design-law test.
+
+### `tests/quarantine.json` and `npm run check:tests` — a quarantine is a promise
+
+An entry needs an owner, a reason worth reading, a deadline that has not passed, and a file that
+still exists. The same check fails on a fixture that carries a real mail-provider address.
+
+### `docs/product-spec/**` and `npm run check:spec` — counts have to be real
+
+An entry id is defined once across the whole tree, and a folder README that states its file and
+entry counts states the real ones.
+
+### `.github/pull_request_template.md` — the merge path a lane actually walks
+
+The checklist is the only place the route baseline, the hub registry and the design law meet a
+change before the merge. Skipping it is what `guards-not-in-the-merge-path.md` records.
+
+## 5. Conventions in force today
+
+- **Branches and PRs only.** No merging, no deploying, no force-push. Merging is the owner's side.
+- **Say what you ran and what you did not.** A typecheck that died is `did-not-fit` with its peak
+  and closure, not a pass. A route-access failure on a route that exists only on your branch is
+  expected and says so. The PR template's first checkbox is this rule.
+- **A migration is either absent or exactly named** in the PR body ("Migrations: none").
+- **A conflict in a file you do not own stops the work** and gets reported, rather than resolved.
+- **Do not weaken a test to pass it.** Assert the property the code owes — a refusal, an error
+  code, a structure, a token — not the literal the code currently prints. A test written from the
+  current output cannot catch the defect it was added for.
+- **Docs are part of the change.** A command that no longer works, in a doc someone will follow,
+  is worse than no doc: it costs the next person the hour it saved you. If you change a command,
+  change the page that names it in the same PR.
+
+## 6. Docs that no longer match the tree
+
+Each entry says what the doc says, what the tree shows instead, and where that was checked. Four
+are corrected in the same change that added this page. The two `AGENTS.md` entries are left as
+they are, because they are written as owner rules and editing them is not a lane's decision.
+
+- **`AGENTS.md` rule 17** says "ALL tests and builds run in CI/CD on GitHub… a green CI run is the
+  only test gate". `ci.yml` has `on: push: branches: [main]` and `workflow_dispatch`, with no
+  `pull_request` trigger, and `native-check.yml` the same, so no branch has a CI run to be green.
+  The PR template's first checkbox says "There is no branch CI here" and asks for a scoped
+  typecheck result instead.
+- **`AGENTS.md` rule 15** says "Before merging any pull request, wait for all GitHub Actions CI
+  checks to finish". With no `pull_request` trigger a PR has no checks to wait for; the first run
+  over a merged head is `main`'s push run (`ci.yml`, `on:` block).
+- **`CONTRIBUTING.md`** said "the CI runs exactly these" on every PR, and ended by calling the
+  licence MIT. Corrected here: `LICENSE` is an all-rights-reserved notice, the manifests say
+  `SEE LICENSE IN LICENSE`, and `DECISIONS.md` records the change under
+  `2026-12-02 - Proprietary licence`.
+- **`CONTRIBUTING.md`** said `apps/mcp` is "14 agent-accessible tools + resources". Corrected
+  here: `apps/mcp/src/tools/*` declares 274 `tool()` entries, and `README.md` advertises 273 MCP
+  tools.
+- **`docs/ci.md`** said the planner "reads the files a push or pull request changed". Corrected
+  here: `ci.yml` has no pull-request trigger.
+- **`docs/TEST_INFRA.md`** put the Playwright suite in a `ui-smoke` job. Corrected here: the jobs
+  in `ci.yml` are `ui`, `ui-dev-share` and `ui-dev-a11y`.
+- **`docs/TEST_INFRA.md`** lists the `tests/e2e/` layout as if it were the suite. The listing shows
+  9 tier1 files, 4 tier2, 6 tier3 and 2 tier4; the directories hold 27, 8, 11 and 3. The tiers and
+  the harness description match the code; the file list is a sample.
+- **`docs/known-red-baseline.md`** reads as a standing gate ("no new failures beyond this list").
+  The list is one full run (2026-12-02, main `99533427c`, run 46782138836), and nothing
+  re-measures it on a branch.
+- **`README.md`** says "94 tables, 29 idempotent migrations". `packages/db/src/schema.ts` declares
+  490 tables through the drizzle alias, and `packages/db/src/migrations/` holds 306 numbered files
+  with the counter at 532.
+- **`docs/README.md`** said the mega-run docs "landed on `feature/mega-run`". Corrected here: that
+  branch is not on `origin`, and the docs are on `main`.
+- **`docs/guards-not-in-the-merge-path.md`** leaves its fix open between "the PR template, a
+  checklist, or a check in the merge gate". Checks now cover two of its three failures:
+  `check:route-baseline`, `check:handler-reachability` and `check:route-handlers`, all in
+  `npm run check`. The PR template names none of them, and not the design-law token test either.

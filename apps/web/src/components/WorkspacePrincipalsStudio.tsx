@@ -17,12 +17,14 @@
  * Like the other admin screens it asks which workspace is being managed; the
  * API enforces the capability on the signed-in member.
  */
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { createTranslator } from '@learning-hub/core'
 import { grantableRoles } from '@learning-hub/core/access'
 import { type BuiltinRole, type PrincipalState } from '@learning-hub/core/workspace'
-import { Badge, Button, Callout, EmptyState, Modal, PageHeader, Skeleton } from '@/ui'
+import { Badge, Button, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
 import { PrincipalChip } from '@/components/PrincipalChip'
+import { FocusTrap } from '@/ui/FocusTrap'
+import { useModalOverlay } from '@/lib/modal-overlay'
 import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet, apiSend } from '@/lib/transport'
 
@@ -61,6 +63,11 @@ export function WorkspacePrincipalsStudio() {
   // PRM-103 rule 1: the removal dialog needs a target before confirm enables.
   const [removing, setRemoving] = useState<PrincipalRow | null>(null)
   const [reassignTo, setReassignTo] = useState('')
+  // Removing someone's access is a modal confirmation: the trap contains the keyboard, and the
+  // overlay takes body scroll and marks the members list behind it inert so a screen reader
+  // cannot read or tab into it mid-grant.
+  const removalRef = useRef<HTMLDivElement | null>(null)
+  useModalOverlay(removalRef, removing !== null)
   const [branch, setBranch] = useState<'transfer' | 'archive' | 'delete'>('transfer')
 
   useEffect(() => {
@@ -234,63 +241,56 @@ export function WorkspacePrincipalsStudio() {
           ))}
         </ul>
       )}
-      {/* Removing a person's access is a destructive confirmation, so it is a real dialog: the kit
-          `Modal` contains focus, restores it to the button that opened it, closes on Escape, locks
-          the page and makes the background inert. Before this it was an inline card that merely
-          claimed `aria-modal`, so a keyboard user could tab out of it into the members list
-          mid-grant and a screen reader was told the rest of the page was unavailable while it
-          plainly was not. The confirm button stays disabled until a reassignment target is picked,
-          which is why initial focus lands on the dialog's own close control and not on it. */}
-      <Modal
-        open={removing !== null}
-        onClose={() => setRemoving(null)}
-        role="alertdialog"
-        title={removing ? t('principals.remove.title', { name: removing.displayName }) : ''}
-        description={t('principals.remove.body')}
-        closeLabel={t('principals.remove.cancel')}
-        footer={
-          <>
-            <Button variant="ghost" onClick={() => setRemoving(null)}>
-              {t('principals.remove.cancel')}
-            </Button>
-            <Button onClick={() => void remove()} disabled={!reassignTo}>
-              {t('principals.remove.confirm')}
-            </Button>
-          </>
-        }
-      >
-        <div className="grid gap-3">
-          <label className="grid gap-1 text-sm">
-            <span>{t('principals.remove.target')}</span>
-            <select value={reassignTo} onChange={(event) => setReassignTo(event.target.value)}>
-              <option value="">—</option>
-              {(principals ?? [])
-                .filter((row) => row.id !== removing?.id && row.state === 'active')
-                .map((row) => (
-                  <option key={row.id} value={row.id}>
-                    {row.displayName}
-                  </option>
-                ))}
-            </select>
-          </label>
-          <label className="grid gap-1 text-sm">
-            <span>{t('principals.remove.branch')}</span>
-            <select
-              value={branch}
-              onChange={(event) => setBranch(event.target.value as typeof branch)}
-            >
-              <option value="transfer">{t('principals.remove.branch.transfer')}</option>
-              <option value="archive">{t('principals.remove.branch.archive')}</option>
-              <option value="delete">{t('principals.remove.branch.delete')}</option>
-            </select>
-          </label>
-          {!reassignTo ? (
-            <p className="text-sm text-secondary" role="status">
-              {t('principals.remove.needTarget')}
-            </p>
-          ) : null}
-        </div>
-      </Modal>
+      {removing ? (
+        <FocusTrap nodeRef={removalRef} onEscape={() => setRemoving(null)}>
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={t('principals.remove.title', { name: removing.displayName })}
+            className="grid gap-3 rounded-xl border p-4"
+          >
+            <h3 className="font-medium">
+              {t('principals.remove.title', { name: removing.displayName })}
+            </h3>
+            <p className="text-sm text-secondary">{t('principals.remove.body')}</p>
+            <label className="grid gap-1 text-sm">
+              <span>{t('principals.remove.target')}</span>
+              <select value={reassignTo} onChange={(event) => setReassignTo(event.target.value)}>
+                <option value="">—</option>
+                {(principals ?? [])
+                  .filter((row) => row.id !== removing.id && row.state === 'active')
+                  .map((row) => (
+                    <option key={row.id} value={row.id}>
+                      {row.displayName}
+                    </option>
+                  ))}
+              </select>
+            </label>
+            <label className="grid gap-1 text-sm">
+              <span>{t('principals.remove.branch')}</span>
+              <select
+                value={branch}
+                onChange={(event) => setBranch(event.target.value as typeof branch)}
+              >
+                <option value="transfer">{t('principals.remove.branch.transfer')}</option>
+                <option value="archive">{t('principals.remove.branch.archive')}</option>
+                <option value="delete">{t('principals.remove.branch.delete')}</option>
+              </select>
+            </label>
+            <div className="flex items-center gap-2">
+              <Button onClick={() => void remove()} disabled={!reassignTo}>
+                {t('principals.remove.confirm')}
+              </Button>
+              <Button variant="ghost" onClick={() => setRemoving(null)}>
+                {t('principals.remove.cancel')}
+              </Button>
+            </div>
+            {!reassignTo ? (
+              <p className="text-sm text-secondary">{t('principals.remove.needTarget')}</p>
+            ) : null}
+          </div>
+        </FocusTrap>
+      ) : null}
       {workspaces === null ? <Skeleton className="h-6" /> : null}
     </section>
   )

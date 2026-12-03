@@ -14,7 +14,7 @@ type IdContext = { params: Promise<{ id: string }> }
 
 export const DELETE = withRoute(async (req: Request, ctx: IdContext) => {
   const workspaceId = pageScope(req)
-  const principal = requirePrincipal(req, { workspaceId })
+  const principal = requirePrincipal(req, { allowMember: true, workspaceId })
   const id = (await ctx.params).id
   const keep = new URL(req.url).searchParams.get('keep') !== '0'
   const result = bookmarksRepo.deleteGroup({ workspaceId, userId: principal.actorId }, id, { keep })

@@ -101,7 +101,9 @@ function date(value: unknown) {
   }
 }
 const specs: PropertySpec[] = [
-  ...(['title', 'text'] as const).map((type) => ({
+  // A URL or email cell holds the typed string as it is. An unsafe or malformed value is kept as
+  // plain text and never becomes a link (link-values.ts, DBS-016), so writing it is not refused.
+  ...(['title', 'text', 'url', 'email'] as const).map((type) => ({
     type,
     computed: false,
     operators: textOps,

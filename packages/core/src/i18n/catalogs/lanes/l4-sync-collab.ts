@@ -25,6 +25,10 @@ export const en: Record<string, string> = {
   'deletions.type.note': 'Note',
   'deletions.type.canvas': 'Canvas',
   'nearby.title': 'Nearby devices',
+  // A device that fell behind the stream missed changes from the other device. Said as what
+  // happened to the reader's data, not as a cursor problem.
+  'nearby.held.gap':
+    'Some changes from your other devices did not arrive. This device will pick them up the next time it syncs.',
   'nearby.subtitle':
     'Pair another device to sync content directly over your local network. Nothing leaves your home network.',
   'nearby.loading': 'Loading devices',
@@ -153,6 +157,8 @@ export const ar: Record<string, string> = {
   'deletions.type.note': 'ملاحظة',
   'deletions.type.canvas': 'لوحة',
   'nearby.title': 'الأجهزة القريبة',
+  'nearby.held.gap':
+    'لم تصل بعض التغييرات من أجهزتك الأخرى. سيلتقطها هذا الجهاز في المرة القادمة التي يزامن فيها.',
   'nearby.subtitle':
     'اقرن جهازًا آخر لمزامنة المحتوى مباشرة عبر شبكتك المحلية. لا شيء يخرج من شبكة المنزل.',
   'nearby.loading': 'جارٍ تحميل الأجهزة',
