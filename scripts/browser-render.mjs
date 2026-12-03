@@ -23,6 +23,8 @@
  * Environment: BROWSER_RENDER_CHROME=/path/to/chrome overrides the browser binary; unset, the
  * Playwright-managed Chromium is used.
  *
+ * A step also receives `outDir`, the folder its screenshots go to, for files it writes itself.
+ *
  * `check(condition, message)` records a failure and keeps going, so one run reports every broken
  * assertion instead of the first. Screenshots land in <out>/<spec>/<step>.png (default out:
  * .artifacts/browser-render) whether the step passed or failed.
@@ -120,7 +122,7 @@ try {
       const problems = []
       const check = (condition, message) => { if (!condition) problems.push(message) }
       try {
-        await step.run({ page, check })
+        await step.run({ page, check, outDir })
       } catch (error) {
         problems.push(`threw: ${error instanceof Error ? error.message : String(error)}`)
       }
