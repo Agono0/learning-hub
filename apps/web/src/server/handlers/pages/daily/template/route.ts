@@ -11,14 +11,15 @@ import { pageAction, pageScope } from '../../route'
  * PUT { markdown }  create or edit the single daily template page
  * Editing the template never rewrites notes that already exist.
  */
-export const GET = withRoute(async (req: Request) =>
-  pageAction(() =>
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
+  return pageAction(() =>
     Response.json({
       template: getDailyTemplate(pageScope(req)),
       variables: TEMPLATE_VARIABLE_NAMES,
     }),
-  ),
-)
+  )
+})
 export const PUT = withRoute(async (req: Request) => {
   requirePrincipal(req)
   const body = await readJson(
