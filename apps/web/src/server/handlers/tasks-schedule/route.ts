@@ -20,7 +20,12 @@
  * only in a separate list.
  */
 import { cards, listTaskItems, sumTimeLogs, userSettings } from '@learning-hub/db'
-import { addDaysToDayKey, clampDayStartHour, resolveZone } from '@learning-hub/core/time-prefs/zone'
+import {
+  addDaysToDayKey,
+  clampDayStartHour,
+  diffDayKeys,
+  resolveZone,
+} from '@learning-hub/core/time-prefs/zone'
 import {
   BACKLOG_HORIZON_DAYS,
   buildStudyCalendar,
@@ -124,13 +129,28 @@ export const GET = withRoute(async (req: Request) => {
   // PLN-135 rule 1: minutes older than 14 days are history, not work, so they are
   // not part of the plan. Reviews are never in `days[].sessions`, so catch-up
   // cannot move a review card (rule 5).
+  //
+  // The plan gets its own calendar, because the display window is the caller's
+  // choice: with `lookback` 0 the days before today are not in `calendar` at all,
+  // and a plan built from that window sees nothing missed. This one runs from the
+  // 14 day floor to the end of the search, whatever the caller asked to see.
   const backlogFloor = addDaysToDayKey(calendar.today, -BACKLOG_HORIZON_DAYS)
-  const missedSessions = calendar.days
-    .filter((d) => d.day >= backlogFloor)
-    .flatMap((d) => d.sessions.filter((session) => d.states[session.id] === 'missed'))
+  const planDays = diffDayKeys(backlogFloor, calendar.today) + 1 + BACKLOG_HORIZON_DAYS
+  const planCalendar = buildStudyCalendar({
+    now,
+    zone,
+    dayStartHour,
+    days: planDays,
+    from: backlogFloor,
+    tasks: open,
+    dueAt,
+  })
+  const missedSessions = planCalendar.days.flatMap((d) =>
+    d.sessions.filter((session) => d.states[session.id] === 'missed'),
+  )
   const backlogPlan = planBacklog({
     missed: missedSessions,
-    sessions: calendar.days.flatMap((d) => d.sessions),
+    sessions: planCalendar.days.flatMap((d) => d.sessions),
     capacity,
     today: calendar.today,
     zone,
