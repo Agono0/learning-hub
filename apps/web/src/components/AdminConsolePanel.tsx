@@ -644,7 +644,10 @@ function AdminSessionSummaryPanel({ locale }: { locale: string }) {
                   <span className="text-start">{row.displayName}</span>
                   <span className="text-neutral-600 dark:text-neutral-300">
                     {t('admin.sessions.active')}: {row.activeCount} ·{' '}
-                    {t('admin.sessions.lastActive')}: {row.lastActiveAt ?? '—'}
+                    {t('admin.sessions.lastActive')}:{' '}
+                    {row.lastActiveAt
+                      ? formatMoment(row.lastActiveAt, locale, 'date-time', { numerals: 'latn' })
+                      : '—'}
                   </span>
                 </div>
                 <EndSessionsControl

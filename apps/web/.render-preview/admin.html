@@ -32,7 +32,11 @@
           ],
           viewer: { canEndSessions: true },
         })
-        if (/\/api\/workspace\/region/.test(href)) return json({ region: 'eu-west', line: 'Data stays in the EU.', choices: ['eu-west', 'us-east'], canChange: true })
+        if (/\/api\/workspace\/region/.test(href)) return json({ region: 'eu-west', labelKey: 'region.euWest', assigned: true,
+          regions: [
+            { code: 'eu-west', labelKey: 'region.euWest', status: 'current' },
+            { code: 'us-east', labelKey: 'region.usEast', status: 'available' },
+          ], movePath: true })
         if (/\/api\/admin\/agreements/.test(href)) return json({
           row: { accepted: true, version: 3, line: 'Accepted on 1 November 2026.', versionLink: '/legal/dpa', history: [{ version: 3, date: '2026-11-01', isCurrent: true }] },
           latest: 3, versions: [{ version: 3, date: '2026-11-01' }],

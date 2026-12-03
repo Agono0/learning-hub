@@ -142139,8 +142139,9 @@ ${stack}`;
                 " \xB7",
                 " ",
                 t("admin.sessions.lastActive"),
-                ": ",
-                row2.lastActiveAt ?? "\u2014"
+                ":",
+                " ",
+                row2.lastActiveAt ? formatMoment(row2.lastActiveAt, locale, "date-time", { numerals: "latn" }) : "\u2014"
               ] })
             ] }),
             /* @__PURE__ */ (0, import_jsx_runtime98.jsx)(
