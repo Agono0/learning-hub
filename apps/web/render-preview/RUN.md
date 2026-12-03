@@ -51,6 +51,51 @@ npx esbuild render-preview/capacity-entry.tsx --bundle --outfile=render-preview/
 node render-preview/shoot-billing.cjs         # copy it for your own paths and selectors
 ```
 
+### A whole route in its states, styled
+
+`billing-screen-entry.tsx` mounts `/billing` and `/settings/billing` and picks the state from the
+query string, so one build covers all of them:
+
+```bash
+cd apps/web
+node render-preview/build-css.mjs
+npx esbuild render-preview/billing-screen-entry.tsx --bundle --outfile=render-preview/billing-screen-bundle.js \
+  --tsconfig=render-preview/tsconfig.json --jsx=automatic --format=iife \
+  --define:process.env.NODE_ENV='"development"' \
+  --banner:js='var process={env:{NODE_ENV:"development"},platform:"browser",version:"",cwd:function(){return "/"}};var global=globalThis;' \
+  --alias:next/link=./render-preview/stub-link.tsx \
+  --alias:@/lib/transport=./render-preview/stub-transport.ts \
+  --external:node:* --external:fs --external:path --external:url --external:better-sqlite3 \
+  --loader:.svg=dataurl
+BROWSER_RENDER_CHROME=/usr/bin/google-chrome node render-preview/shoot-billing-screen.cjs --out /downloads
+```
+
+States: `?screen=billing&state=empty|populated|refused`, `?screen=settings&state=locked|editable`.
+The runner shoots each at 360 and 1280 in both modes and prints what decides the layout: whether the
+document scrolls sideways, the table's width, whether the table scrolls inside its own panel, the gap
+between the currency field and its explanation, and the `--hub-bg`/`--hub-panel` the palette resolved
+to. It exits non-zero on a sideways scroll or a table that does not scroll when it should.
+
+### A published page, as a stranger sees it
+
+`public-reader-entry.tsx` mounts `/p/<token>` and picks the state from the query string:
+`?state=guest-off` (the workspace has not opened pages to guests), `?state=guest-live` (the guest
+banner over the page) and `?state=guest-ended` (the two hours are up, the ended notice). Build it the
+same way as the billing entry, into `public-reader-bundle.js`, then:
+
+```bash
+BROWSER_RENDER_CHROME=/usr/bin/google-chrome node render-preview/shoot-public-reader.cjs --out /downloads
+```
+
+It prints sideways scroll, the guest-session state the DOM reports, and the contrast of the refusal's
+heading and hint, with element opacity composited in and colours resolved through a canvas (computed
+colours come back as `oklch()` in this Chrome, which no naive parser handles).
+
+Mode note: dark is the app's real default (`class="dark" data-theme="atelier"`, as `app/layout.tsx`
+sets it). Light here means no `.dark` and no `data-theme`, which falls back to the `calm` palette -
+and every palette in `theme-palettes.css` defines dark surfaces, so a "light" shot is still a dark
+surface. Colour work for a light theme has to come after a light palette exists.
+
 ## What is in here
 
 - `build-css.mjs` — compiles the app's real Tailwind/PostCSS output to `panel.css`.

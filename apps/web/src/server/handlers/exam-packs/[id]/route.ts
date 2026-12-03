@@ -7,25 +7,25 @@
  */
 import { examPacksRepo } from '@learning-hub/db'
 import { withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { examRequest } from '../../exam-profiles/_shared'
 import { routeId, type IdContext } from '../../exam-dates/_shared'
 
 /** GET /api/exam-packs/[id]. */
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
-  requirePrincipal(req)
+  const { workspaceId } = await examRequest(req)
   const id = await routeId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
-  const pack = examPacksRepo.getExamPack(id)
+  const pack = examPacksRepo.getExamPack(id, { workspaceId })
   if (!pack) return Response.json({ error: 'Exam pack not found' }, { status: 404 })
   return Response.json({ pack })
 })
 
 /** DELETE /api/exam-packs/[id]. */
 export const DELETE = withRoute(async (req: Request, ctx: IdContext) => {
-  requirePrincipal(req)
+  const { workspaceId } = await examRequest(req)
   const id = await routeId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
-  if (!examPacksRepo.deleteExamPack(id)) {
+  if (!examPacksRepo.deleteExamPack(id, { workspaceId })) {
     return Response.json({ error: 'Exam pack not found' }, { status: 404 })
   }
   return Response.json({ deleted: true })

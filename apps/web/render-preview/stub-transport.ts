@@ -1,6 +1,21 @@
 /** Stand-in for @/lib/transport in the browser harness: plain fetch, no hub worker, no db. */
 export const isTauri = false
 
+/** The real transport's error type, so a component that branches on `status` behaves as it does. */
+export class HubApiError extends Error {
+  status: number
+  detail?: unknown
+  code?: string
+
+  constructor(status: number, message: string, detail?: unknown, code?: string) {
+    super(message)
+    this.name = 'HubApiError'
+    this.status = status
+    this.detail = detail
+    this.code = code
+  }
+}
+
 function withQuery(path: string, params?: Record<string, unknown>): string {
   if (!params) return path
   const q = new URLSearchParams()
@@ -10,7 +25,7 @@ function withQuery(path: string, params?: Record<string, unknown>): string {
 }
 
 async function read<T>(res: any): Promise<T> {
-  if (!res.ok) throw new Error(`request failed: ${res.status}`)
+  if (!res.ok) throw new HubApiError(res.status, `request failed: ${res.status}`)
   return (await res.json()) as T
 }
 

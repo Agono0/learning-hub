@@ -7,6 +7,7 @@
 import * as c3pc from './c3-page-canvas'
 import * as proGuest from './pro-guest-reader'
 import * as l1 from './l1-editor-databases'
+import * as t1StudySync from './t1-study-sync'
 import * as l18 from './l18-terms-glossary'
 import * as l19 from './l19-vault-shred'
 import * as l20 from './l20-billing'
@@ -107,6 +108,7 @@ import * as a16d from './a16-destructive'
 import * as a16t from './a16-time-limits'
 import * as a16p from './a16-privacy-lock'
 import * as a16c from './a16-cognitive'
+import * as a16b from './a16b-cognitive-forms'
 import * as l5e from './l5e-principals'
 import * as l5d from './l5d-invites'
 import * as a16 from './a16-offline-stale'
@@ -184,6 +186,9 @@ import * as a18fg from './a18-fragments'
 import * as a18ol from './a18-outline'
 import * as a18qt from './a18-quotes'
 import * as a18rs from './a18-resume'
+import * as c4b from './c4b-focus-long'
+import * as c4Scene from './c4-focus-scene'
+import * as a4KnowledgeLinks from './a4-knowledge-links'
 
 export const LANE_FILES = {
   't7-ambient-resurface': t7,
@@ -366,9 +371,14 @@ export const LANE_FILES = {
   'a18-outline': a18ol,
   'a18-quotes': a18qt,
   'a18-resume': a18rs,
+  'c4b-focus-long': c4b,
+  'c4-focus-scene': c4Scene,
+  'a4-knowledge-links': a4KnowledgeLinks,
+  'a16b-cognitive-forms': a16b,
   'l7c-chunks-notices': l7cChunksNotices,
   'l5v-vault-erase': l5v,
   'l5v-billing-tax': l5vBillingTax,
+  't1-study-sync': t1StudySync,
 } as const
 
 export const LANE_EN: Record<string, string> = Object.assign(

@@ -21,14 +21,14 @@ import {
   type ExamProfileDraft,
 } from '@learning-hub/core/exam-profiles'
 import { ApiError, readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
 import { createExamProfileSchema } from './schema'
+import { examRequest } from './_shared'
 
 /** GET /api/exam-profiles. */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const { workspaceId } = await examRequest(req)
   const archived = new URL(req.url).searchParams.get('archived') === '1'
-  const profiles = examProfilesRepo.listExamProfiles({ archivedOnly: archived }).map((profile) => {
+  const profiles = examProfilesRepo.listExamProfiles({ workspaceId, archivedOnly: archived }).map((profile) => {
     const references = examProfilesRepo.examProfileReferenceCounts(profile.id)
     return { ...profile, references, deletable: canHardDelete(references) }
   })
@@ -55,7 +55,7 @@ function draftFromPreset(presetId: string): ExamProfileDraft {
 
 /** POST /api/exam-profiles { presetId } | { draft }. */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const { workspaceId } = await examRequest(req)
   const body = await readJson(req, createExamProfileSchema)
   const fromPreset = 'presetId' in body
   const draft = fromPreset ? draftFromPreset(body.presetId) : body.draft
@@ -64,7 +64,11 @@ export const POST = withRoute(async (req: Request) => {
     return Response.json({ error: 'Invalid exam profile', violations }, { status: 400 })
   }
   const profile = fromPreset
-    ? examProfilesRepo.createExamProfile(draft, { origin: 'preset', presetId: body.presetId })
-    : examProfilesRepo.createExamProfile(draft)
+    ? examProfilesRepo.createExamProfile(draft, {
+        workspaceId,
+        origin: 'preset',
+        presetId: body.presetId,
+      })
+    : examProfilesRepo.createExamProfile(draft, { workspaceId })
   return Response.json({ profile }, { status: 201 })
 })

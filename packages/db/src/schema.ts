@@ -8680,6 +8680,8 @@ export const examProfiles = table(
   'exam_profiles',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
+    /** The workspace this profile belongs to. Every read and write names it. */
+    workspaceId: text('workspace_id').notNull().default('local'),
     nameEn: text('name_en').notNull(),
     nameAr: text('name_ar').notNull(),
     /** Free text on purpose: a new region never needs a code change. */
@@ -8699,7 +8701,10 @@ export const examProfiles = table(
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
   },
-  (t) => [index('exam_profiles_archived_idx').on(t.archivedAt)],
+  (t) => [
+    index('exam_profiles_archived_idx').on(t.archivedAt),
+    index('exam_profiles_workspace_idx').on(t.workspaceId, t.archivedAt),
+  ],
 )
 export type ExamProfileRow = typeof examProfiles.$inferSelect
 
@@ -8744,6 +8749,8 @@ export const examAttempts = table(
   'exam_attempts',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
+    /** The workspace this sitting belongs to, taken from the profile it was opened against. */
+    workspaceId: text('workspace_id').notNull().default('local'),
     profileId: integer('profile_id')
       .notNull()
       .references(() => examProfiles.id),
@@ -8782,6 +8789,8 @@ export const examAttempts = table(
   (t) => [
     index('exam_attempts_profile_idx').on(t.profileId),
     index('exam_attempts_status_idx').on(t.status),
+    index('exam_attempts_workspace_profile_idx').on(t.workspaceId, t.profileId),
+    index('exam_attempts_workspace_status_idx').on(t.workspaceId, t.status),
   ],
 )
 export type ExamAttemptRow = typeof examAttempts.$inferSelect
@@ -9771,6 +9780,8 @@ export const examPacks = table(
   'exam_packs',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
+    /** The workspace the pack was downloaded in, taken from its profile. */
+    workspaceId: text('workspace_id').notNull().default('local'),
     profileId: integer('profile_id')
       .notNull()
       .references(() => examProfiles.id),
@@ -9791,6 +9802,7 @@ export const examPacks = table(
   (t) => [
     index('exam_packs_profile_idx').on(t.profileId),
     index('exam_packs_state_idx').on(t.state),
+    index('exam_packs_workspace_idx').on(t.workspaceId, t.state),
   ],
 )
 
@@ -11593,3 +11605,20 @@ export const notificationRoutes = table(
     index('notification_routes_owner_idx').on(t.ownerId, t.updatedAt),
   ],
 )
+
+/**
+ * A learner's study-surface state (Chunks, Resurface): one JSON record per learner and surface, with a
+ * revision a write must name so two devices cannot overwrite each other. Migration 607.
+ */
+export const learnerStudyState = table(
+  'learner_study_state',
+  {
+    actorId: text('actor_id').notNull(),
+    surface: text('surface').$type<'chunks' | 'resurface'>().notNull(),
+    stateJson: text('state_json').notNull(),
+    revision: integer('revision').notNull(),
+    updatedAt: text('updated_at').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.actorId, t.surface] })],
+)
+export type LearnerStudyStateRow = typeof learnerStudyState.$inferSelect

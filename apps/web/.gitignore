@@ -4,3 +4,5 @@ render-preview/panel.css
 render-preview/bundle.js
 render-preview/admin-bundle.js
 render-preview/capacity-bundle.js
+render-preview/billing-screen-bundle.js
+render-preview/public-reader-bundle.js
