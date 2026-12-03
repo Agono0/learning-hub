@@ -533,7 +533,7 @@ export function OntologicalShiftStudio() {
 
             <Button variant="primary" onClick={() => setTab('tree_remapping')}>
               Continue to Tree Re-Mapping
-              <ChevronRight className="w-4 h-4 ms-1 inline" />
+              <ChevronRight className="w-4 h-4 ms-1 inline rtl:-scale-x-100" />
             </Button>
           </div>
 
@@ -672,7 +672,7 @@ export function OntologicalShiftStudio() {
               </Button>
               <Button variant="primary" onClick={() => setTab('posner_refutation')}>
                 Inspect Posner Refutations
-                <ChevronRight className="w-4 h-4 ms-1 inline" />
+                <ChevronRight className="w-4 h-4 ms-1 inline rtl:-scale-x-100" />
               </Button>
             </div>
           </div>
@@ -888,7 +888,7 @@ export function OntologicalShiftStudio() {
               </Button>
               <Button variant="primary" onClick={() => setTab('fsrs_deck')}>
                 View FSRS Shift Deck
-                <ChevronRight className="w-4 h-4 ms-1 inline" />
+                <ChevronRight className="w-4 h-4 ms-1 inline rtl:-scale-x-100" />
               </Button>
             </div>
           </div>
@@ -1005,7 +1005,7 @@ export function OntologicalShiftStudio() {
                 }}
               >
                 Next Misconception Scenario
-                <ArrowRight className="w-4 h-4 ms-1 inline" />
+                <ArrowRight className="w-4 h-4 ms-1 inline rtl:-scale-x-100" />
               </Button>
             </div>
           </div>

@@ -966,7 +966,7 @@ export function WorkedExampleStudio({
                                 <button
                                   key={optIdx}
                                   onClick={() => setSelectedChoiceIndex(optIdx)}
-                                  className={`flex items-start gap-3 rounded-xl border p-3 text-left font-mono text-xs transition-all ${
+                                  className={`flex items-start gap-3 rounded-xl border p-3 text-start font-mono text-xs transition-all ${
                                     isSelected
                                       ? 'border-indigo-500 bg-indigo-500/20 text-white font-bold shadow-md shadow-indigo-500/20'
                                       : 'border-white/10 bg-slate-900/60 text-slate-300 hover:bg-white/5 hover:text-white'
@@ -1059,7 +1059,7 @@ export function WorkedExampleStudio({
                             className="flex items-center gap-2 rounded-xl bg-indigo-600 px-5 py-2 text-xs font-bold text-white shadow-lg shadow-indigo-600/30 hover:bg-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all"
                           >
                             <span>{stepPending ? 'Verifying…' : 'Verify Step'}</span>
-                            <ArrowRight className="h-3.5 w-3.5" />
+                            <ArrowRight className="h-3.5 w-3.5 rtl:-scale-x-100" />
                           </button>
                         </div>
                       </div>

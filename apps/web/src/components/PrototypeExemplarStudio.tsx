@@ -462,7 +462,7 @@ export function PrototypeExemplarStudio() {
             </div>
             <div className="flex justify-end">
               <Button variant="primary" onClick={() => setActivePhase('rate')}>
-                Next: Rate Typicality <ChevronRight className="ms-1 h-3.5 w-3.5" />
+                Next: Rate Typicality <ChevronRight className="ms-1 h-3.5 w-3.5 rtl:-scale-x-100" />
               </Button>
             </div>
           </Panel>
@@ -524,7 +524,7 @@ export function PrototypeExemplarStudio() {
           </div>
           <div className="flex justify-end">
             <Button variant="primary" onClick={() => setActivePhase('classify')}>
-              Next: Classify Items <ChevronRight className="ms-1 h-3.5 w-3.5" />
+              Next: Classify Items <ChevronRight className="ms-1 h-3.5 w-3.5 rtl:-scale-x-100" />
             </Button>
           </div>
         </Panel>
@@ -603,7 +603,7 @@ export function PrototypeExemplarStudio() {
               disabled={evaluateMutation.isPending || classifiedCount === 0}
             >
               {evaluateMutation.isPending ? 'Analyzing…' : 'Submit & Analyze'}
-              <ChevronRight className="ms-1 h-3.5 w-3.5" />
+              <ChevronRight className="ms-1 h-3.5 w-3.5 rtl:-scale-x-100" />
             </Button>
           </div>
         </Panel>

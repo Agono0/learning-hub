@@ -120,7 +120,7 @@ export function TodayHeroTile({ data: d }: { data: DashboardData }) {
           {a.kind === 'review' ? (
             <Repeat2 className="h-5 w-5" aria-hidden="true" />
           ) : (
-            <ArrowRight className="h-5 w-5" aria-hidden="true" />
+            <ArrowRight className="h-5 w-5 rtl:-scale-x-100" aria-hidden="true" />
           )}
           {a.cta}
         </Link>

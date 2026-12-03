@@ -194,7 +194,7 @@ export function CollectionDetail({ id }: { id: string }) {
       <main className="mx-auto w-full max-w-3xl px-4 py-6">
         <Callout tone="danger">
           {t('collections.error')}
-          <button type="button" onClick={refresh} className="ml-2 font-medium underline">
+          <button type="button" onClick={refresh} className="ms-2 font-medium underline">
             {t('collections.retry')}
           </button>
         </Callout>
@@ -217,7 +217,7 @@ export function CollectionDetail({ id }: { id: string }) {
   return (
     <main className="mx-auto w-full max-w-3xl px-4 py-6">
       <Link href="/collections" className="inline-flex items-center gap-1 text-sm text-tertiary">
-        <ArrowLeft className="h-4 w-4" />
+        <ArrowLeft className="h-4 w-4 rtl:-scale-x-100" />
         {t('collections.title')}
       </Link>
       <PageHeader
@@ -242,7 +242,7 @@ export function CollectionDetail({ id }: { id: string }) {
                 <button
                   type="button"
                   onClick={() => void addNote(page.id)}
-                  className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-left text-sm hover:bg-neutral-100 dark:hover:bg-neutral-800"
+                  className="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-start text-sm hover:bg-neutral-100 dark:hover:bg-neutral-800"
                 >
                   <Plus className="h-4 w-4 text-tertiary" />
                   <span className="truncate">{page.title}</span>
@@ -326,7 +326,7 @@ export function CollectionDetail({ id }: { id: string }) {
             <button
               type="button"
               onClick={() => void cleanup()}
-              className="ml-2 font-medium underline"
+              className="ms-2 font-medium underline"
             >
               {t('collections.cleanup')}
             </button>

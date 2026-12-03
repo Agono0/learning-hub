@@ -445,7 +445,8 @@ export function SelfExplanationStudio({
                 {/* Advance Step Button */}
                 {sessionState.currentStepIndex < currentProblem.steps.length - 1 && (
                   <Button variant="primary" className="w-full mt-2" onClick={handleAdvanceStep}>
-                    Advance to Next Derivation Step <ChevronRight className="ms-1.5 h-4 w-4" />
+                    Advance to Next Derivation Step{' '}
+                    <ChevronRight className="ms-1.5 h-4 w-4 rtl:-scale-x-100" />
                   </Button>
                 )}
               </Panel>
@@ -715,7 +716,8 @@ export function SelfExplanationStudio({
                     setActiveTab('derivation_workbench')
                   }}
                 >
-                  Start First Derivation Step <ArrowRight className="ms-1.5 h-4 w-4" />
+                  Start First Derivation Step{' '}
+                  <ArrowRight className="ms-1.5 h-4 w-4 rtl:-scale-x-100" />
                 </Button>
               </div>
             ) : (

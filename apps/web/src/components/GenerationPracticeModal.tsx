@@ -524,7 +524,7 @@ export function GenerationPracticeModal({
                   disabled={isSubmitting}
                   className="w-full rounded-xl p-3.5 text-sm bg-neutral-50 dark:bg-neutral-800/80 border border-neutral-300 dark:border-neutral-700 text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition resize-none"
                 />
-                <div className="absolute right-2.5 bottom-2.5 text-[11px] text-faint font-mono flex items-center gap-1">
+                <div className="absolute end-2.5 bottom-2.5 text-[11px] text-faint font-mono flex items-center gap-1">
                   <Keyboard className="h-3 w-3" />
                   <span>Ctrl+Enter</span>
                 </div>
@@ -578,7 +578,7 @@ export function GenerationPracticeModal({
                     </div>
                   </div>
 
-                  <div className="text-right shrink-0">
+                  <div className="text-end shrink-0">
                     <div className="text-xs font-mono font-bold">
                       {Math.round(evaluation.similarityScore * 100)}% match
                     </div>
@@ -607,7 +607,7 @@ export function GenerationPracticeModal({
                     className="px-3 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs flex items-center gap-1.5 transition"
                   >
                     <span>Advance to Next Tier</span>
-                    <ArrowRight className="h-3.5 w-3.5" />
+                    <ArrowRight className="h-3.5 w-3.5 rtl:-scale-x-100" />
                   </button>
                 </div>
               </div>

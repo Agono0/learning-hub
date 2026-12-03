@@ -298,7 +298,7 @@ export function PeerInstructionStudio() {
                   className="text-xs px-4 py-2 flex items-center gap-1.5"
                 >
                   Submit Vote &amp; View Classroom Polling
-                  <ArrowRight className="w-3.5 h-3.5" />
+                  <ArrowRight className="w-3.5 h-3.5 rtl:-scale-x-100" />
                 </Button>
               </div>
             ) : (
@@ -313,7 +313,7 @@ export function PeerInstructionStudio() {
                   className="text-xs px-4 py-2 flex items-center gap-1.5"
                 >
                   Proceed to Peer Deliberation
-                  <ArrowRight className="w-3.5 h-3.5" />
+                  <ArrowRight className="w-3.5 h-3.5 rtl:-scale-x-100" />
                 </Button>
               </div>
             )}
@@ -510,7 +510,7 @@ export function PeerInstructionStudio() {
                   className="w-full text-xs py-2 flex items-center justify-center gap-1.5"
                 >
                   Proceed to Post-Discussion Revote (Q1&apos;)
-                  <ArrowRight className="w-3.5 h-3.5" />
+                  <ArrowRight className="w-3.5 h-3.5 rtl:-scale-x-100" />
                 </Button>
               </div>
             </Panel>
@@ -624,7 +624,7 @@ export function PeerInstructionStudio() {
                   className="text-xs px-4 py-2 flex items-center gap-1.5"
                 >
                   Confirm Revote &amp; Reveal Invariant
-                  <ArrowRight className="w-3.5 h-3.5" />
+                  <ArrowRight className="w-3.5 h-3.5 rtl:-scale-x-100" />
                 </Button>
               </div>
             ) : (
@@ -656,7 +656,7 @@ export function PeerInstructionStudio() {
                     className="text-xs px-4 py-2 flex items-center gap-1.5"
                   >
                     Proceed to Isomorphic Transfer Test (Q2)
-                    <ArrowRight className="w-3.5 h-3.5" />
+                    <ArrowRight className="w-3.5 h-3.5 rtl:-scale-x-100" />
                   </Button>
                 </div>
               </div>
@@ -753,7 +753,7 @@ export function PeerInstructionStudio() {
                   className="text-xs px-4 py-2 flex items-center gap-1.5"
                 >
                   Submit Transfer Answer
-                  <ArrowRight className="w-3.5 h-3.5" />
+                  <ArrowRight className="w-3.5 h-3.5 rtl:-scale-x-100" />
                 </Button>
               </div>
             ) : (

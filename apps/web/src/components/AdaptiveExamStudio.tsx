@@ -373,7 +373,7 @@ export function AdaptiveExamStudio({
               </p>
             </div>
 
-            <div className="grid grid-cols-3 gap-3 text-left">
+            <div className="grid grid-cols-3 gap-3 text-start">
               <div className="rounded-2xl border border-white/5 bg-slate-900/60 p-4">
                 <span className="text-[10px] font-bold uppercase tracking-wider text-faint block mb-1">
                   Stopping Rule
@@ -536,7 +536,7 @@ export function AdaptiveExamStudio({
                   className="flex items-center gap-2 rounded-xl border border-indigo-500/30 bg-indigo-600/30 px-6 py-2.5 text-xs font-bold text-white hover:bg-indigo-600/50 disabled:opacity-40 transition-all shadow-sm"
                 >
                   <span>Submit & Route Next</span>
-                  <ArrowRight className="h-3.5 w-3.5" />
+                  <ArrowRight className="h-3.5 w-3.5 rtl:-scale-x-100" />
                 </button>
               </div>
             </div>

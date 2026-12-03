@@ -246,7 +246,8 @@ export function SkillsStudio() {
                 <div className="mt-3 flex items-center justify-between border-t border-white/5 pt-2 text-[10px] text-tertiary">
                   <span>v{s.meta.version}</span>
                   <span className="flex items-center gap-1 font-semibold text-indigo-400">
-                    {isSelected ? 'Active' : 'Run Skill'} <ArrowRight className="h-2.5 w-2.5" />
+                    {isSelected ? 'Active' : 'Run Skill'}{' '}
+                    <ArrowRight className="h-2.5 w-2.5 rtl:-scale-x-100" />
                   </span>
                 </div>
               </button>

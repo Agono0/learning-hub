@@ -583,7 +583,7 @@ export function ProductiveFailureStudio() {
               className="text-xs px-4 py-2 flex items-center gap-1.5"
             >
               Proceed to Impasse Crucible
-              <ArrowRight className="w-3.5 h-3.5" />
+              <ArrowRight className="w-3.5 h-3.5 rtl:-scale-x-100" />
             </Button>
           </div>
         </div>
@@ -670,7 +670,7 @@ export function ProductiveFailureStudio() {
                       key={boundary}
                       type="button"
                       onClick={() => handleToggleBoundary(boundary)}
-                      className={`p-2.5 rounded-lg border text-left text-xs transition-colors flex items-center gap-2 ${
+                      className={`p-2.5 rounded-lg border text-start text-xs transition-colors flex items-center gap-2 ${
                         isChecked
                           ? 'border-rose-500/50 bg-rose-50/30 dark:bg-rose-950/20 text-strong font-medium'
                           : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) text-secondary hover:border-neutral-300'
@@ -779,7 +779,7 @@ export function ProductiveFailureStudio() {
               className="text-xs px-4 py-2 flex items-center gap-1.5"
             >
               Reveal Canonical Consolidation
-              <ArrowRight className="w-3.5 h-3.5" />
+              <ArrowRight className="w-3.5 h-3.5 rtl:-scale-x-100" />
             </Button>
           </div>
         </div>
@@ -1038,7 +1038,7 @@ export function ProductiveFailureStudio() {
                   className="text-xs px-4 py-2 flex items-center gap-1.5"
                 >
                   Test Adaptive Transfer Probes
-                  <ArrowRight className="w-3.5 h-3.5" />
+                  <ArrowRight className="w-3.5 h-3.5 rtl:-scale-x-100" />
                 </Button>
               </div>
             </>
