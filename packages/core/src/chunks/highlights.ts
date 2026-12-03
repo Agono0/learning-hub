@@ -98,3 +98,17 @@ export function highlightCounts(
 export function flatOrder(groups: readonly HighlightGroup[]): PartHighlight[] {
   return groups.flatMap((group) => group.items)
 }
+
+/** The rows an export writes, one per highlight with its part name, in page order. */
+export function exportRows(
+  parts: readonly PageRange[],
+  highlights: readonly PartHighlight[],
+): Array<{ part: string; page: number; id: string }> {
+  return highlights
+    .map((highlight) => ({
+      part: partAt(parts, highlight.page)?.name ?? '',
+      page: highlight.page,
+      id: highlight.id,
+    }))
+    .sort((a, b) => a.page - b.page || a.id.localeCompare(b.id))
+}

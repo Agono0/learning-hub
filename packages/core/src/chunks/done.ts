@@ -118,3 +118,14 @@ export function currentPart(
     null
   )
 }
+
+/** How much of the reading is finished, for the list header: parts done, of parts, as a percent. */
+export function completion(
+  parts: readonly PageRange[],
+  list: readonly PartDone[],
+  page: number,
+): { done: number; total: number; percent: number } {
+  const done = parts.filter((part) => partState(part, page, list) === 'done').length
+  const total = parts.length
+  return { done, total, percent: total === 0 ? 0 : (done / total) * 100 }
+}
