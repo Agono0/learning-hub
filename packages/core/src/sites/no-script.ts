@@ -162,6 +162,13 @@ function inline(text: string): string {
   return html
 }
 
+/**
+ * Text normalized for search. The one implementation lives in ./search so the
+ * no-script floor and the search box cannot drift; re-exported here because the
+ * floor's own callers and tests read it from this module.
+ */
+import { normalizeSearchText } from './search'
+export { normalizeSearchText }
 
 /**
  * The no-script search floor: a direct scan of the published pages. Title
