@@ -268,8 +268,6 @@
   "l7d.resurface.suggestCount": "count-not-plural: {n} reads as a fixed form",
   "l7f.resurface.repaired": "count-not-plural: {n} reads as a fixed form",
   "l7g.exposure.tooShort": "count-not-plural: {n} reads as a fixed form",
-  "l8e.perf.debt.routes": "count-not-plural: {count} reads as a fixed form",
-  "l8e.perf.thisPage.requests": "count-not-plural: {count} reads as a fixed form",
   "l9.ask.err.paused": "count-not-plural: {count} reads as a fixed form",
   "l9.community.cards": "count-not-plural: {n} reads as a fixed form",
   "l9.community.reportCount": "count-not-plural: {n} reads as a fixed form",
