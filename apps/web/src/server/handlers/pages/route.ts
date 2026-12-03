@@ -6,6 +6,7 @@ import {
   getStoredPage,
   listStoredPages,
   pageAccessFor,
+  pageWorkspaceRole,
   resolvePageId,
   searchStoredPages,
 } from '@learning-hub/db'
@@ -16,8 +17,20 @@ import {
   type NewPageSettings,
 } from '@learning-hub/core/pages/new-page'
 import { createTranslator } from '@learning-hub/core/i18n'
+import { roleCan } from '@learning-hub/core/workspace/capabilities'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
+
+/**
+ * LH-AUTH: what a caller must be allowed to DO on the page, not merely that they hold a role on it.
+ *
+ * `pageAccessFor` answers a role; a role is a capability set (`BUILTIN_ROLE_CAPABILITIES`), and a
+ * viewer's set is `content.read` alone. Before this, `requirePageAccess` accepted any non-null role,
+ * so a viewer could PATCH a page title and markdown: the check proved a seat, not a permission.
+ * A refusal is the same 404 an unavailable page answers with, so a probe still cannot map a
+ * workspace by status (PRM-085).
+ */
+export type PageNeed = 'content.read' | 'content.comment' | 'content.edit'
 
 /** Page contracts fail closed and do not reveal targets outside the requested scope. */
 export async function pageAction<T>(fn: () => T | Promise<T>): Promise<T> {
@@ -45,13 +58,16 @@ export async function pageAction<T>(fn: () => T | Promise<T>): Promise<T> {
  * (401, before the parameter is judged), then the ULID shape (400), then a real seat in that
  * workspace (403 `wrong_workspace`). A key pinned elsewhere is refused by `requirePrincipal`.
  *
+ * `need` is the capability this route requires of the caller on that page (`content.read` unless
+ * the route says otherwise), so a viewer cannot reach a route that writes.
+ *
  * The last step is the page itself. A seat in the workspace is not access to a page in it: the
  * effective role comes from `pageAccessFor`, which is the resolver in
  * `@learning-hub/core/access/effective-role` fed from the grant table, so a share row and a deny
  * row decide what a person can open. A refusal is the same 404 the missing page already answers
  * with (PRM-085: a refusal never confirms that the target exists).
  */
-export function pageScope(req: Request): string {
+export function pageScope(req: Request, need: PageNeed = 'content.read'): string {
   // A member may reach this far: the seat check below and the page check after it are what decide,
   // which is the whole point of the grant table.
   const principal = requirePrincipal(req, { allowMember: true })
@@ -60,7 +76,7 @@ export function pageScope(req: Request): string {
   if (!id || !/^[0-9A-HJKMNP-TV-Z]{26}$/.test(id))
     throw new ApiError(400, 'A valid workspaceId is required')
   requireWorkspaceMember(principal, id)
-  requirePageAccess(principal.actorId, id, pageIdFromPath(url.pathname))
+  requirePageAccess(principal.actorId, id, pageIdFromPath(url.pathname), need)
   return id
 }
 
@@ -95,14 +111,32 @@ export const PAGES_LITERAL_SEGMENTS: ReadonlySet<string> = new Set([
   'statuses',
 ])
 
-/** Refuse a page the principal cannot open, in the shape a missing page already uses. */
-export function requirePageAccess(actorId: string, workspaceId: string, pageId: string | null): void {
-  if (pageId === null) return
+/**
+ * Refuse a page the principal cannot open, in the shape a missing page already uses.
+ *
+ * `need` is the capability the request itself requires: a read, a comment, or a write. A role the
+ * resolver returns is only a seat; whether that seat may do this is `roleCan`'s answer.
+ */
+export function requirePageAccess(
+  actorId: string,
+  workspaceId: string,
+  pageId: string | null,
+  need: PageNeed = 'content.read',
+): void {
+  // A collection route (`/api/pages`) names no page, so there is no page role to read: the
+  // workspace role is the seat that decides, and a viewer still may not create.
+  if (pageId === null) {
+    const workspaceRole = pageWorkspaceRole({ workspaceId, principalId: actorId })
+    if (workspaceRole === null || !roleCan({ baseRole: workspaceRole }, need))
+      throw pageUnavailable()
+    return
+  }
   // An alias resolves to the page it names, so an old link is judged on that page.
   const resolved = resolvePageId(pageId, workspaceId)
   if (resolved === null) throw pageUnavailable()
   const access = pageAccessFor({ pageId: resolved, workspaceId, principalId: actorId })
   if (typeof access === 'string' || access.role === null) throw pageUnavailable()
+  if (!roleCan({ baseRole: access.role }, need)) throw pageUnavailable()
 }
 
 /**
@@ -178,7 +212,7 @@ export const POST = withRoute(async (req: Request) => {
   requirePrincipal(req, { allowMember: true })
   const body = await readJson(req, schema)
   return pageAction(() => {
-    const workspaceId = pageScope(req)
+    const workspaceId = pageScope(req, 'content.edit')
     const locale = new URL(req.url).searchParams.get('locale') ?? 'en'
     // A page made from an unresolved link is created and linked in one transaction; the new page
     // rules above do not apply, because the title is the text the user already wrote.
