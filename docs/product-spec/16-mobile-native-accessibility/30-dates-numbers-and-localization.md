@@ -16,7 +16,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** none.
 - **API and events:** none.
 - **UI:** date components.
-- **Repo placement:** `packages/core/src/i18n/dates.ts` (new), tests `packages/core/tests/dates.test.ts` (new)
+- **Repo placement:** `packages/core/src/i18n/dates.ts` (built), tests `packages/core/tests/dates.test.ts` (built)
 - **Dependencies:** STL-007, AXR-007
 - **Acceptance:**
   - [ ] Locale format used.
@@ -25,7 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Spoken full date.
 - **Test plan:** unit with three zones.
 - **Sources:** `packages/core/src/reminders/index.ts` (verified) for time handling.
-- **Baseline:** `[~]` `apps/web/src/lib/app-locale.ts` with `apps/web/tests/app-locale.test.ts` (9 cases, verified by running) reads the locale the page is actually in from `<html lang>` and formats a moment with the existing core owners `formatDate` and `formatTime`, returning null for a value that is not a moment so no screen prints Invalid Date. Two surfaces now use it: the response inbox and the sync activity card, which previously called `toLocaleString()` with no argument and therefore formatted in the device's language beside Arabic labels. Still open: 51 other `toLocaleString()`, `toLocaleDateString()` and `toLocaleTimeString()` calls with no locale argument across `apps/web/src`, and the relative day wording, dual zone times and spoken date still have no view calling them.
+- **Baseline:** `[~]` built in `packages/core/src/i18n/dates.ts` with `packages/core/tests/dates.test.ts` (18 cases, verified by running): calendar day keys read and diffed at UTC so a due date never shifts with a zone, relative day wording from `Intl.RelativeTimeFormat` inside a seven day window and null beyond it so the caller shows the date, the full spoken date with weekday, month, time and zone name, and both times with each zone named for an event in another zone. Still open: no view calls these yet. The agenda rows, the database calendar and the form response list still format their own dates, and `apps/web/src/components/forms/FormResponses.tsx` formats with the device locale rather than the app locale. Plain header dates and times stay with the existing owner `packages/core/src/i18n/index.ts` (`formatDate`, `formatTime`), and the designer date block keeps its own stricter year window in `packages/core/src/blocks/date.ts`; neither was forked. The same read also covers `apps/web/src/lib/app-locale.ts` with `apps/web/tests/app-locale.test.ts` (9 cases, verified by running): it reads the locale the page is actually in from `<html lang>` and formats a moment with the existing core owners `formatDate` and `formatTime`, returning null for a value that is not a moment so no screen prints Invalid Date. Two surfaces use it, the response inbox and the sync activity card, which previously formatted in the device's language beside Arabic labels; 51 other `toLocaleString()`, `toLocaleDateString()` and `toLocaleTimeString()` calls with no locale argument remain across `apps/web/src`.
 - **Arabic and RTL:** Arabic dates use the chosen digit set; Hijri display is optional and unverified.
 
 ### TZN-002 Week start and calendar views
