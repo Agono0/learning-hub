@@ -166,13 +166,17 @@ export function ExamProfilesStudio() {
   })
 
   const archive = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your exam profile'),
     mutationFn: (id: number) => apiSend(`/api/exam-profiles/${id}`, 'DELETE'),
     onSuccess: () => {
       setActionError(null)
       void qc.invalidateQueries({ queryKey: ['exam-profiles'] })
     },
-    onError: () => setActionError(t('exam.profiles.archive.failed')),
+    // One handler: the inline error the row shows, and the shared write-failure report the other
+    // writes raise. Two onError keys would have silently dropped one of them.
+    onError: (err) => {
+      reportWriteFailure(err, 'your exam profile')
+      setActionError(t('exam.profiles.archive.failed'))
+    },
   })
 
   const restore = useMutation({
