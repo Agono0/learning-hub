@@ -1,0 +1,111 @@
+/**
+ * Data residency (DRS-001 and DRS-002, spec 15.25).
+ *
+ * Where a workspace's data actually lives, stated in words an owner can act on,
+ * with the exceptions named on the same screen.
+ *
+ * The rules this module holds:
+ *
+ * - The region is chosen at creation from the regions the deployment runs, never an
+ *   aspirational map (DRS-001 rule 1), and the settings row states it with its
+ *   jurisdiction, the date it was pinned and what the pin covers (rule 2).
+ * - The region is a fact the API returns, so an owner's own tooling can check it
+ *   (rule 3), and a workspace from before regions shows its measured region labelled
+ *   as assigned with the date (rule 4).
+ * - The statement never overclaims: what stays in the region and the named
+ *   exceptions sit together (rule 5), because a half-stated residency is worse than
+ *   none.
+ */
+
+export const LIVE_REGIONS = ['eu-central', 'us-east', 'uk-south'] as const
+export type Region = (typeof LIVE_REGIONS)[number]
+
+export const REGION_JURISDICTION: Record<Region, string> = {
+  'eu-central': 'European Union',
+  'us-east': 'United States',
+  'uk-south': 'United Kingdom',
+}
+
+/** DRS-002 rule 1: what the pin covers. */
+export const RESIDENCY_COVERED = [
+  'database rows',
+  'uploaded files and images',
+  'backups and snapshots',
+  'exports while they wait for download',
+] as const
+
+/** DRS-002 rules 2 and 3: the exceptions, each with its reason. */
+export const RESIDENCY_EXCEPTIONS = [
+  {
+    what: 'email delivery',
+    why: 'mail transits our mail provider, which answers to its own region',
+  },
+  { what: 'payment details', why: 'card data lives with the payment provider and never with us' },
+  {
+    what: 'connected integrations',
+    why: 'a third-party integration the owner connected answers to its own region',
+  },
+  { what: 'operational metrics', why: 'aggregated telemetry contains no workspace content' },
+] as const
+
+export interface ResidencyRecord {
+  region: Region
+  chosen: boolean
+  pinnedOn: string
+}
+
+export type RegionChoice = { ok: true; record: ResidencyRecord } | { ok: false; reason: string }
+
+/** DRS-001 rule 1: only a region the deployment actually runs may be chosen. */
+export function chooseRegion(input: { region: string; chosenOn: string }): RegionChoice {
+  if (!LIVE_REGIONS.includes(input.region as Region)) {
+    return {
+      ok: false,
+      reason: `This deployment runs in ${LIVE_REGIONS.join(', ')}. A region we do not run in would be a promise we cannot keep.`,
+    }
+  }
+  return {
+    ok: true,
+    record: { region: input.region as Region, chosen: true, pinnedOn: input.chosenOn },
+  }
+}
+
+/** DRS-001 rule 4: a pre-regions workspace shows the measured region, labelled as assigned. */
+export function assignedRegion(input: { measured: Region; assignedOn: string }): ResidencyRecord {
+  return { region: input.measured, chosen: false, pinnedOn: input.assignedOn }
+}
+
+/** DRS-001 rules 2, 3 and 5: the settings row and the API field, from one record. */
+export function residencyRow(record: ResidencyRecord): {
+  region: Region
+  apiValue: Region
+  line: string
+  covered: readonly string[]
+  exceptions: readonly { what: string; why: string }[]
+} {
+  const jurisdiction = REGION_JURISDICTION[record.region]
+  const line = record.chosen
+    ? `This workspace is pinned to ${record.region} (${jurisdiction}) since ${record.pinnedOn}.`
+    : `This workspace was assigned to ${record.region} (${jurisdiction}) on ${record.pinnedOn}, before regions were chosen at creation.`
+  return {
+    region: record.region,
+    apiValue: record.region,
+    line,
+    covered: RESIDENCY_COVERED,
+    exceptions: RESIDENCY_EXCEPTIONS,
+  }
+}
+
+/** DRS-002 rule 4: access from outside the region is an access event, not a residency claim. */
+export function supportAccessEvent(input: {
+  operatorId: string
+  operatorRegion: string
+  workspaceRegion: Region
+  at: string
+}): { logged: true; outsideRegion: boolean; note: string } {
+  return {
+    logged: true,
+    outsideRegion: input.operatorRegion !== input.workspaceRegion,
+    note: 'Residency is about where data is stored. Access is recorded as its own event, with the operator location.',
+  }
+}

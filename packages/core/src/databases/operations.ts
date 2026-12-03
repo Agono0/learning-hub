@@ -1,6 +1,6 @@
 import { assertNoFormulaCycles, renameFormulaReferences } from './formula-bridge'
 import { validateRollup, validateRollupAggregation } from './rollup'
-import { between, rebalancedPositions } from '../blocks/order'
+import { between, compareSiblings, rebalancedPositions } from '../blocks/order'
 import { propertySpec, validateCell } from './properties'
 import { defaultViewConfig, validateView } from './views'
 import {
@@ -258,7 +258,7 @@ export function addRow(
     'row_limit',
     'Row limit reached',
   )
-  const rows = [...state.rows].sort((a, b) => (a.position < b.position ? -1 : 1))
+  const rows = [...state.rows].sort(compareSiblings)
   const row: DatabaseRow = {
     id: input.id,
     pageId: input.pageId,

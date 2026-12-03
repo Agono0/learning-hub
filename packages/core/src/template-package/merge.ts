@@ -6,6 +6,7 @@
 import { validateTemplateDocument, type TemplateDocument, type TemplateNode } from '../template-doc'
 import { canonical, diffReleases } from './diff'
 import { computeLevel, type ReleaseLevel } from './version'
+import type { RecipientChoice } from './install-plan'
 
 export interface InstalledTemplate {
   templateId: string
@@ -24,6 +25,8 @@ export interface InstalledTemplate {
   backups: { nodeId: string; node: TemplateNode }[]
   /** Learner additions the update had to move to the page root. */
   movedByUpdate: string[]
+  /** The level and licence line the recipient saw when the copy was installed (VTB-435, VTB-440). */
+  recipient?: RecipientChoice
 }
 
 export interface MergeConflict {

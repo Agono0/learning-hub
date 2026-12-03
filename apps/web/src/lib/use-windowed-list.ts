@@ -51,6 +51,18 @@ export function windowRange(opts: {
   return { startIndex, endIndex, offsetY, totalHeight }
 }
 
+/**
+ * What the list says it is showing, for the reader who cannot see the scroll position:
+ * "Showing 1 to 20 of 1200". It is a statement of fact, not an announcement, so it does not live
+ * in a live region: announcing every scroll would talk over the list itself.
+ */
+export function windowCountText(startIndex: number, endIndex: number, itemCount: number): string {
+  if (itemCount <= 0) return 'No items'
+  const first = Math.max(0, Math.min(startIndex, itemCount - 1)) + 1
+  const last = Math.max(first, Math.min(endIndex, itemCount))
+  return `Showing ${first} to ${last} of ${itemCount}`
+}
+
 /** Result of {@link useWindowedList} — spread onto the two container divs. */
 export interface WindowedListApi {
   startIndex: number

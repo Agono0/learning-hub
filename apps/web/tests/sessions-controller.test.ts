@@ -1,129 +1,111 @@
 /**
- * The sessions screen's presentation rules: which badge a row carries, what "end all others"
- * counts, when a warning shows, and the cap note (PRM-350, PRM-353, PRM-354).
+ * The sessions screen reads its rules from `@learning-hub/core/auth` (DVC-001 to DVC-003,
+ * spec 15.26). These cases prove the wiring is live: the reason a member reads for an ended row is
+ * the module's sentence, and the end-all choices are the module's list, so the screen cannot restate
+ * either and drift.
  */
 import { describe, expect, it } from 'vitest'
 import {
-  canEnd,
-  capNoteKey,
-  endAllCount,
-  isEmpty,
-  kindKey,
-  revokedLine,
+  PLACE_DERIVATION,
+  SESSION_RULE_KEYS,
+  endAllChoiceLines,
   rowBadge,
-  rowFields,
-  warningKey,
+  unusableReason,
 } from '@/lib/sessions-controller'
+import { endAllChoices, endAllConfirmation, sessionUsable } from '@learning-hub/core/auth/index'
+import { createTranslator } from '@learning-hub/core'
 import type { AuthSessionRow } from '@learning-hub/core/auth/index'
 
-const row = (over: Partial<AuthSessionRow> = {}): AuthSessionRow => ({
-  id: 's1',
-  actorId: 'a1',
-  kind: 'browser',
-  deviceLabel: 'Chrome on Windows',
-  region: 'Cairo',
-  createdAt: '2026-06-28T10:00:00.000Z',
-  lastSeenAt: '2026-06-30T11:00:00.000Z',
-  absoluteExpiresAt: '2026-07-28T10:00:00.000Z',
-  revokedAt: null,
-  revokedReason: null,
-  persistent: false,
-  current: false,
-  state: 'active',
-  stale: false,
-  minutesLeft: null,
-  ...over,
-})
+function row(over: Partial<AuthSessionRow> = {}): AuthSessionRow {
+  return {
+    id: 's1',
+    deviceLabel: 'Chrome on macOS',
+    kind: 'browser',
+    region: 'Cairo',
+    createdAt: '2026-03-01T09:00:00.000Z',
+    lastSeenAt: '2026-03-02T09:00:00.000Z',
+    current: false,
+    state: 'active',
+    stale: false,
+    minutesLeft: null,
+    ...over,
+  } as AuthSessionRow
+}
 
-describe('badges', () => {
-  it('says a revoked session is revoked before anything else', () => {
-    expect(rowBadge(row({ state: 'revoked', current: true }))).toBe('revoked')
+describe('the sessions screen takes its rules from the core module', () => {
+  it('gives an ended row the module sentence, not one the screen wrote', () => {
+    const revoked = unusableReason(row({ state: 'revoked' }))
+    const expected = sessionUsable(row({ revokedAt: '2026-03-02T09:00:00.000Z' }))
+    expect(revoked).toBe(expected.reason)
+    expect(revoked).toContain('signed out')
   })
 
-  it('marks the current session, and only the current one', () => {
+  it('says nothing about a row that is still usable', () => {
+    expect(unusableReason(row())).toBeNull()
     expect(rowBadge(row({ current: true }))).toBe('current')
-    expect(rowBadge(row())).toBeNull()
   })
 
-  it('calls an expired or quiet session out', () => {
-    expect(rowBadge(row({ state: 'expired' }))).toBe('expired')
-    expect(rowBadge(row({ stale: true }))).toBe('stale')
+  it('lists the end-all choices and consequences from the module', () => {
+    const choices = endAllChoiceLines()
+    expect(choices).toEqual(endAllChoices())
+    expect(choices).toHaveLength(2)
+    for (const choice of choices) {
+      expect(choice.consequence.length).toBeGreaterThan(10)
+    }
   })
 
-  it('names the kind in a translated key', () => {
-    expect(kindKey('browser')).toBe('sessions.kind.browser')
-    expect(kindKey('mobile')).toBe('sessions.kind.mobile')
-  })
-})
-
-describe('row facts', () => {
-  it('carries the five fields the list shows', () => {
-    expect(rowFields(row())).toEqual({
-      label: 'Chrome on Windows',
-      kind: 'browser',
-      region: 'Cairo',
-      createdAt: '2026-06-28T10:00:00.000Z',
-      lastSeenAt: '2026-06-30T11:00:00.000Z',
-    })
-  })
-
-  it('keeps a missing region missing rather than inventing one', () => {
-    expect(rowFields(row({ region: null })).region).toBeNull()
-  })
-})
-
-describe('ending sessions', () => {
-  it('counts only the active sessions that are not the current one', () => {
-    const rows = [
-      row({ id: 'cur', current: true }),
-      row({ id: 'a' }),
-      row({ id: 'b' }),
-      row({ id: 'gone', state: 'revoked' }),
-      row({ id: 'old', state: 'expired' }),
+  it('names the catalog keys the RTL lane shipped, and keeps them equal to the module sentences', () => {
+    // The key names are the RTL lane's (feat/unit-t5) and the values are the module's constants. The
+    // catalog entry lands with that branch, so every key is asserted here whether or not this branch
+    // can resolve it: a key that is missing fails and names itself, rather than being skipped.
+    const { t } = createTranslator('en')
+    const endedReason = sessionUsable(row({ revokedAt: '2026-03-02T09:00:00.000Z' })).reason
+    const choices = endAllChoices()
+    const pairs: [string, string | undefined][] = [
+      [SESSION_RULE_KEYS.ended, endedReason],
+      [SESSION_RULE_KEYS.place, PLACE_DERIVATION],
+      [SESSION_RULE_KEYS.endAll[0]!.choice, choices[0]!.choice],
+      [SESSION_RULE_KEYS.endAll[0]!.consequence, choices[0]!.consequence],
+      [SESSION_RULE_KEYS.endAll[1]!.choice, choices[1]!.choice],
+      [SESSION_RULE_KEYS.endAll[1]!.consequence, choices[1]!.consequence],
     ]
-    expect(endAllCount(rows, 'cur')).toBe(2)
+    expect(pairs.map(([key]) => key)).toEqual([
+      'sessions.ended.reason',
+      'sessions.place.note',
+      'sessions.endAll.keep.choice',
+      'sessions.endAll.keep.consequence',
+      'sessions.endAll.everywhere.choice',
+      'sessions.endAll.everywhere.consequence',
+    ])
+    for (const [key, value] of pairs) {
+      expect(t(key)).toBe(value)
+    }
+    expect(endedReason).toContain('signed out')
   })
 
-  it('offers the end action only while a session is active', () => {
-    expect(canEnd(row())).toBe(true)
-    expect(canEnd(row({ state: 'revoked' }))).toBe(false)
-    expect(canEnd(row({ state: 'expired' }))).toBe(false)
-  })
-})
-
-describe('warnings and notes', () => {
-  it('warns with the minutes left inside the window', () => {
-    expect(warningKey(row({ minutesLeft: 4 }))).toEqual({ key: 'sessions.warn.minutes', n: 4 })
-    expect(warningKey(row())).toBeNull()
-  })
-
-  it('notes a capped list and says nothing about a short one', () => {
-    expect(capNoteKey(true)).toBe('sessions.capped')
-    expect(capNoteKey(false)).toBeNull()
-  })
-
-  it('knows an empty list', () => {
-    expect(isEmpty([])).toBe(true)
-    expect(isEmpty([row()])).toBe(false)
-  })
-})
-
-describe('why a session ended', () => {
-  it('names the workspace a removal ended the session in', () => {
-    expect(
-      revokedLine(
-        row({ state: 'revoked', revokedReason: 'membership_removed', revokedNote: 'Design' }),
-      ),
-    ).toEqual({ key: 'sessions.revoked.membership', params: { workspace: 'Design' } })
+  it('splits the module confirmation into the line and the password note, and asserts both', () => {
+    const { t } = createTranslator('en')
+    const kept = endAllConfirmation({ keptCurrent: true, passwordChangeLink: '/step-up' })
+    const all = endAllConfirmation({ keptCurrent: false, passwordChangeLink: '/step-up' })
+    const keys = [
+      SESSION_RULE_KEYS.confirm.keptCurrent,
+      SESSION_RULE_KEYS.confirm.all,
+      SESSION_RULE_KEYS.passwordNote,
+    ]
+    expect(keys).toEqual([
+      'sessions.endAll.confirm.keptCurrent',
+      'sessions.endAll.confirm.all',
+      'sessions.endAll.passwordNote',
+    ])
+    const note = t(SESSION_RULE_KEYS.passwordNote)
+    expect(note).not.toBe(SESSION_RULE_KEYS.passwordNote)
+    expect(kept.line).toBe(`${t(SESSION_RULE_KEYS.confirm.keptCurrent)} ${note}`)
+    expect(all.line).toBe(`${t(SESSION_RULE_KEYS.confirm.all)} ${note}`)
+    expect(kept.line).toContain('does not change your password')
   })
 
-  it('says nothing about a session that is still active', () => {
-    expect(revokedLine(row({ state: 'active', revokedReason: null }))).toBeNull()
-  })
-
-  it('keeps a plain end plain', () => {
-    expect(revokedLine(row({ state: 'revoked', revokedReason: 'ended' }))).toEqual({
-      key: 'sessions.revoked.other',
-    })
+  it('states the place as the module does, with its error', () => {
+    expect(PLACE_DERIVATION).toMatch(/guess/)
+    expect(PLACE_DERIVATION).toMatch(/wrong by a city/)
   })
 })

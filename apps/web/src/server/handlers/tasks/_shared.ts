@@ -15,6 +15,7 @@
 import { errorJson, safeMessage } from '../errors'
 import { z } from 'zod'
 import { TaskDomainError } from '@learning-hub/core'
+import { INVALID_BODY_MESSAGE } from '@learning-hub/core/platform-server/http'
 
 /** Route context for `[id]` handlers (Next passes params as a Promise). */
 export type IdContext = { params: Promise<{ id: string }> }
@@ -36,7 +37,7 @@ export function taskErrorResponse(err: unknown): Response {
   if (err instanceof z.ZodError) {
     return Response.json(
       {
-        error: 'Invalid request body',
+        error: INVALID_BODY_MESSAGE,
         detail: err.issues.map((i) => ({
           path: i.path.map(String).join('.'),
           message: i.message,

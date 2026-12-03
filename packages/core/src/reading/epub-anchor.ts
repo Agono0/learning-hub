@@ -60,3 +60,32 @@ export function sameAnchor(a: EpubAnchor, b: EpubAnchor): boolean {
 export function onFontChange(anchor: EpubAnchor): EpubAnchor {
   return anchor
 }
+
+export interface BookHit {
+  chapterId: string
+  start: number
+  end: number
+}
+
+/**
+ * Find a quote anywhere in a book, for a mark the block-level resolver could not place.
+ *
+ * Only `detached` and `ambiguous` marks get here. An `ok` mark is where it says it is, and a `moved` one already
+ * knows where it went; searching the whole book for either would find a plausible wrong sentence and call it
+ * recovered. This reads and returns a place. It never writes: a recovery that rewrote the stored anchor would move
+ * a person's highlight without them noticing, which is worse than a mark that says it is lost.
+ */
+export function recoverInBook(
+  quote: string,
+  chapters: readonly { id: string; text: string }[],
+): BookHit | null {
+  const wanted = quote.trim()
+  if (wanted === '') return null
+  for (const chapter of chapters) {
+    const resolved = resolveAnchor({ chapterId: chapter.id, quote: wanted, start: 0, end: 0 }, chapter.text)
+    if (resolved.status === 'quote') {
+      return { chapterId: chapter.id, start: resolved.start, end: resolved.end }
+    }
+  }
+  return null
+}
