@@ -277,6 +277,13 @@ they are, because they are written as owner rules and editing them is not a lane
   `pull_request` trigger, and `native-check.yml` the same, so no branch has a CI run to be green.
   The PR template's first checkbox says "There is no branch CI here" and asks for a scoped
   typecheck result instead.
+
+  `ci.yml` also carries `LH_CI_TYPE_CHECK_ONLY` at the top of the file. It is `'true'` at the
+  moment, which gates the `unit`, `e2e` and `build` jobs off and leaves the typecheck job running,
+  so a green run means the tree compiles and says nothing about tests. Read that line before you
+  read a green run as a test gate. Do not change it; if you need tests to run, ask and we will raise
+  it with the owner.
+
 - **`AGENTS.md` rule 15** says "Before merging any pull request, wait for all GitHub Actions CI
   checks to finish". With no `pull_request` trigger a PR has no checks to wait for; the first run
   over a merged head is `main`'s push run (`ci.yml`, `on:` block).
