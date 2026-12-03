@@ -5,12 +5,12 @@ import type { Migration } from './runner'
  * package, with the manifest kept whole and the version an update replaced kept beside it, so an
  * update can be diffed and a rollback inside the window is possible.
  *
- * Number 536, not 535: another lane took 535 for feature_flags on the same night, and 534 was the
- * highest on origin/main when this was written. Additive and idempotent - a database created from
- * schema.ts already has the table.
+ * Number 537: 534 was the highest on origin/main when this was written, 535 went to feature_flags
+ * and 536 to a member end date on parallel lanes the same night. Additive and idempotent - a
+ * database created from schema.ts already has the table.
  */
 export const onlineThemesMigration: Migration = {
-  id: 536,
+  id: 537,
   name: 'online-themes',
   up(ctx) {
     ctx.raw.exec(`

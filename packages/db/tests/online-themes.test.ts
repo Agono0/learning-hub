@@ -1,5 +1,5 @@
 /**
- * Installed themes (spec 07.03 MKT-701): migration 536 and the repo behind it.
+ * Installed themes (spec 07.03 MKT-701): migration 537 and the repo behind it.
  *
  * What this covers: the migration is registered in order and idempotent, a first install keeps no
  * previous version, an update keeps the one it replaced, and a rollback restores exactly that once -
@@ -10,7 +10,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { MIGRATIONS, assertMigrationOrder } from '../src/migrations'
-import { onlineThemesMigration } from '../src/migrations/536-online-themes'
+import { onlineThemesMigration } from '../src/migrations/537-online-themes'
 import { createMigrationContext } from '../src/migrations/runner'
 
 let repo: typeof import('../src/repos/online-themes')
@@ -21,11 +21,11 @@ beforeAll(async () => {
   repo = await import('../src/repos/online-themes')
 })
 
-describe('migration 536', () => {
+describe('migration 537', () => {
   it('is registered, in order, and above the highest one it follows', () => {
     expect(() => assertMigrationOrder(MIGRATIONS)).not.toThrow()
     expect(MIGRATIONS).toContain(onlineThemesMigration)
-    expect(onlineThemesMigration.id).toBe(536)
+    expect(onlineThemesMigration.id).toBe(537)
   })
 
   it('is idempotent on a database that already has the table', async () => {
