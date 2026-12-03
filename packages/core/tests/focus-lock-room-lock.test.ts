@@ -74,8 +74,10 @@ describe('focus lock in a room (AMB-1304)', () => {
     expect(guest.guestSessionContinues).toBe(true)
   })
 
-  it('shows the room chip only inside a room', () => {
+  it('shows the room chip only inside a room, and names the room state', () => {
     expect(roomChip(true)).toEqual({ show: true, key: 'ambient.room.chip' })
     expect(roomChip(false).show).toBe(false)
+    // The chip must not say "in a room" on a screen whose notice says the room ended.
+    expect(roomChip(true, true)).toEqual({ show: true, key: 'ambient.room.chip-ended' })
   })
 })

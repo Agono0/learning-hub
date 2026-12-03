@@ -222,7 +222,7 @@ export function FocusLockPanel({
     hostLocked: room.host && running,
     roomEnded: room.ended,
   })
-  const chip = roomChip(room.inRoom)
+  const chip = roomChip(room.inRoom, room.ended)
 
   // The exit control is one key, shown on screen, and it never needs a countdown,
   // a hold or a typed phrase. The same key closes the question again.
@@ -309,6 +309,12 @@ export function FocusLockPanel({
           <span className="text-base text-tertiary">{t('c4.lock.offline')}</span>
         </div>
       </header>
+
+      {/* The room's state sits next to the chip that names it, not at the bottom of
+          the card where a footer of things nobody has to act on would go. */}
+      {roomModel.roomEndNoticeKey !== null && (
+        <p className="text-base text-secondary">{t(roomModel.roomEndNoticeKey)}</p>
+      )}
 
       {banner.show && (
         <p className="rounded-lg bg-neutral-100 px-3 py-2 text-base text-secondary dark:bg-(--hub-panel-2)">
@@ -399,12 +405,6 @@ export function FocusLockPanel({
           </div>
         </div>
       )}
-
-      <div className="flex flex-wrap items-center gap-2">
-        {roomModel.roomEndNoticeKey !== null && (
-          <p className="text-base text-secondary">{t(roomModel.roomEndNoticeKey)}</p>
-        )}
-      </div>
 
       <p className="sr-only" aria-live={layout.announcements.politeness}>
         {announcement === null ? '' : t(announce(announcement).key)}

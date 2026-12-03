@@ -62,9 +62,13 @@ export function roomExitPlan(choice: 'end' | 'end-and-keep'): RoomExitPlan {
   }
 }
 
-/** The room chip is the only presence indicator on the locked screen (rule 5). */
-export function roomChip(inRoom: boolean): { show: boolean; key: string } {
-  return { show: inRoom, key: 'ambient.room.chip' }
+/**
+ * The room chip is the only presence indicator on the locked screen (rule 5). It
+ * names the room's state, not the membership alone: a chip reading "in a room" over
+ * a notice reading "the room ended" tells the person two different things.
+ */
+export function roomChip(inRoom: boolean, ended = false): { show: boolean; key: string } {
+  return { show: inRoom, key: ended ? 'ambient.room.chip-ended' : 'ambient.room.chip' }
 }
 
 export interface RoomMembership {
