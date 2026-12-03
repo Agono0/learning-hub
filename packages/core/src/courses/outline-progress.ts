@@ -32,8 +32,11 @@ const percentOf = (part: number, whole: number): number | null =>
   whole === 0 ? null : Math.round((part / whole) * 100)
 
 /**
- * Summarises progress across the outline. The next lesson is the first one not completed, in course
- * order, which is the order the outline already fixed.
+ * Summarises progress across the outline. The next lesson follows the same rule the lesson
+ * player uses (`nextLessonId` in curriculum/progress): an in-progress lesson first, then the
+ * first not-started lesson the caller did not mark locked, then the first one not completed.
+ * A soft-locked lesson is never skipped entirely — it stays the fallback, because the course
+ * rule is "recommended later", not "closed".
  */
 export function summariseOutlineProgress(outline: CourseOutline): OutlineProgress {
   const modules: ModuleProgress[] = outline.modules.map((module) => {
@@ -59,7 +62,11 @@ export function summariseOutlineProgress(outline: CourseOutline): OutlineProgres
   )
   const completed = lessons.filter(({ lesson }) => lesson.status === 'completed').length
   const inProgress = lessons.filter(({ lesson }) => lesson.status === 'in_progress').length
-  const next = lessons.find(({ lesson }) => lesson.status !== 'completed')
+  const pending = lessons.filter(({ lesson }) => lesson.status !== 'completed')
+  const next =
+    pending.find(({ lesson }) => lesson.status === 'in_progress') ??
+    pending.find(({ lesson }) => !lesson.locked) ??
+    pending[0]
 
   return {
     completed,
