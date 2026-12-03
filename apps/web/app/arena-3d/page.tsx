@@ -840,7 +840,7 @@ export default function Arena3DPage() {
                 onClick={() => void startSession()}
                 disabled={phase === 'loading'}
               >
-                <Swords className="mr-2 h-4 w-4" aria-hidden="true" />
+                <Swords className="me-2 h-4 w-4" aria-hidden="true" />
                 {tr(phase === 'loading' ? 'arena.setup.entering' : 'arena.setup.enter')}
               </Button>
               <p className="text-xs text-faint">{tr('arena.setup.gradesNote')}</p>
@@ -1026,7 +1026,7 @@ export default function Arena3DPage() {
               <li key={run.id} data-testid="arena-run-row">
                 <button
                   type="button"
-                  className="flex w-full flex-wrap items-center gap-2 text-left text-sm"
+                  className="flex w-full flex-wrap items-center gap-2 text-start text-sm"
                   onClick={() => toggleRunDetail(run.id)}
                   aria-expanded={expandedRunId === run.id}
                   data-testid={`arena-run-toggle-${run.id}`}
@@ -1043,12 +1043,12 @@ export default function Arena3DPage() {
                   <span className="text-faint">
                     {tr('arena.record.score', { score: run.score })}
                   </span>
-                  <span className="ml-auto text-xs text-faint">
+                  <span className="ms-auto text-xs text-faint">
                     {new Date(run.createdAt).toLocaleDateString()}
                   </span>
                 </button>
                 {expandedRunId === run.id ? (
-                  <div className="mt-1.5 pl-4" data-testid="arena-run-detail">
+                  <div className="mt-1.5 ps-4" data-testid="arena-run-detail">
                     {runDetailLoading ? (
                       <p className="text-xs text-faint">{tr('arena.record.loadingLog')}</p>
                     ) : runDetail && runDetail.rounds.length > 0 ? (
@@ -1066,11 +1066,11 @@ export default function Arena3DPage() {
                                 {contentFront(entry?.content ?? null)}
                               </span>
                               <Badge tone={GRADE_TONE[round.grade] ?? 'neutral'}>
-                                {GRADE_LABEL[round.grade]
+                                {round.grade in GRADE_LABEL
                                   ? tr(GRADE_LABEL[round.grade]!)
                                   : round.grade}
                               </Badge>
-                              <span className="ml-auto text-faint">
+                              <span className="ms-auto text-faint">
                                 {(round.timeMs / 1000).toFixed(1)}s
                               </span>
                             </li>
@@ -1207,7 +1207,7 @@ export default function Arena3DPage() {
                 {floater ? (
                   <span
                     key={floater.id}
-                    className={`absolute right-0 text-sm font-bold ${
+                    className={`absolute end-0 text-sm font-bold ${
                       floater.tone === 'crit'
                         ? 'text-amber-500'
                         : floater.tone === 'counter'
@@ -1289,7 +1289,7 @@ export default function Arena3DPage() {
                     >
                       {tr(g.labelKey)}
                       {currentCard.previews?.[g.grade] ? (
-                        <span className="ml-2 text-xs opacity-70">
+                        <span className="ms-2 text-xs opacity-70">
                           {currentCard.previews[g.grade]}
                         </span>
                       ) : null}
@@ -1475,7 +1475,7 @@ export default function Arena3DPage() {
                             {ex.counterTaken > 0 ? (
                               <span className="text-xs text-rose-500">-{ex.counterTaken} HP</span>
                             ) : null}
-                            <span className="ml-auto text-xs text-faint">
+                            <span className="ms-auto text-xs text-faint">
                               +{ex.scoreDelta} · {(ex.timeMs / 1000).toFixed(1)}s
                             </span>
                             {sched ? (
@@ -1523,7 +1523,7 @@ export default function Arena3DPage() {
             )}
             <div className="flex flex-wrap items-center gap-3">
               <Button onClick={playAgain} data-testid="arena-play-again">
-                <RotateCcw className="mr-2 h-4 w-4" aria-hidden="true" />
+                <RotateCcw className="me-2 h-4 w-4" aria-hidden="true" />
                 {tr('arena.settlement.backToGate')}
               </Button>
               {settlement && settledRunId && weakCount > 0 ? (
@@ -1532,7 +1532,7 @@ export default function Arena3DPage() {
                   onClick={() => void startDrill()}
                   data-testid="arena-drill-weak"
                 >
-                  <Swords className="mr-2 h-4 w-4" aria-hidden="true" />
+                  <Swords className="me-2 h-4 w-4" aria-hidden="true" />
                   Drill the {weakCount} weak card{weakCount === 1 ? '' : 's'}
                 </Button>
               ) : null}

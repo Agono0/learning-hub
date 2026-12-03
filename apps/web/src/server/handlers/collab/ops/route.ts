@@ -47,6 +47,7 @@ function scoped(req: Request, principal: Caller, pageId: string) {
 }
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const principal = requirePrincipal(req, { capability: READ_CAPABILITY })
   const query = readQuery(req, getQuery)
   return pageAction(() => {
@@ -68,6 +69,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const principal = requirePrincipal(req, { capability: EDIT_CAPABILITY })
   readQuery(req, postQuery)
   const body = await readJson(req, opsBatchSchema)

@@ -1,0 +1,10 @@
+{
+  "_comment": "Three dispositions for a route that does not refuse an unauthenticated caller. `open` served a 200 with no credentials: a leak or a mis-declared public route. `parameter_first` answered 400/404 before identity: reachable but not serving data, and the guard belongs ahead of the parse. `owner_scoped` resolves an owner without a session principal through a documented seam, and each entry names the seam and the test that pins it. The third kind of exception is not in this file on purpose: public-by-design lives in core `PUBLIC_ROUTES`, one reason per route, and the tree test reads it from there so there is one source of truth. `open` and `parameter_first` can only shrink: fixing a route means deleting its line, and adding one is refused by the test.",
+  "open": [],
+  "parameter_first": [],
+  "owner_scoped": {
+    "api/nearby/pairing": "resolves the owner through src/server/handlers/nearby/access.ts, which answers with the local owner instead of a session principal: single-user per device (spec 26-local-sync), with the swap point for lane L8. Not public and not a hole - tests/nearby-access.test.ts asserts every nearby route calls that seam.",
+    "api/nearby/peers": "resolves the owner through src/server/handlers/nearby/access.ts, which answers with the local owner instead of a session principal: single-user per device (spec 26-local-sync), with the swap point for lane L8. Not public and not a hole - tests/nearby-access.test.ts asserts every nearby route calls that seam.",
+    "api/nearby/session": "resolves the owner through src/server/handlers/nearby/access.ts, which answers with the local owner instead of a session principal: single-user per device (spec 26-local-sync), with the swap point for lane L8. Not public and not a hole - tests/nearby-access.test.ts asserts every nearby route calls that seam."
+  }
+}

@@ -8,6 +8,7 @@
 import { calendarDay } from '@/lib/query-params'
 import { listTimeLogs, sumTimeLogs } from '@learning-hub/db'
 import { readQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { z } from 'zod'
 
 const querySchema = z.object({
@@ -18,6 +19,7 @@ const querySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const q = readQuery(req, querySchema)
   const filter = { taskId: q.taskId, day: q.day, from: q.from, to: q.to }
   return Response.json({ logs: listTimeLogs(filter), totalMs: sumTimeLogs(filter) })

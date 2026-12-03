@@ -1,0 +1,52 @@
+/**
+ * POST /api/comments/inbox/read?workspaceId= — mark inbox threads read (spec 09 COL-029):
+ * `{ threadIds: [...] }` for the entries the reader opened, `{ all: true }` for "clear the
+ * inbox", which marks everything read and deletes nothing. A thread id outside the caller's
+ * workspace answers 404 rather than leaking that it exists.
+ */
+import { z } from 'zod'
+import { and, eq, inArray, isNull } from 'drizzle-orm'
+import {
+  commentThreads,
+  getDb,
+  markCommentInboxRead,
+  markCommentThreadsRead,
+} from '@learning-hub/db'
+import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
+import { LOCAL_ACTOR_ID, notFound, pageScope } from '../../../pages/_collab'
+
+const bodySchema = z
+  .object({
+    threadIds: z.array(z.string().min(1)).max(200).optional(),
+    all: z.literal(true).optional(),
+  })
+  .strict()
+  .refine((body) => body.all === true || (body.threadIds?.length ?? 0) > 0, {
+    message: 'threadIds or all is required',
+  })
+
+export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
+  const workspaceId = pageScope(req)
+  const body = await readJson(req, bodySchema)
+  if (body.all === true) {
+    const marked = markCommentInboxRead(LOCAL_ACTOR_ID, workspaceId)
+    return Response.json({ ok: true, marked })
+  }
+  const threadIds = body.threadIds ?? []
+  const known = getDb()
+    .select({ id: commentThreads.id })
+    .from(commentThreads)
+    .where(
+      and(
+        inArray(commentThreads.id, threadIds),
+        eq(commentThreads.workspaceId, workspaceId),
+        isNull(commentThreads.deletedAt),
+      ),
+    )
+    .all()
+  if (known.length !== new Set(threadIds).size) notFound('Thread')
+  const marked = markCommentThreadsRead(LOCAL_ACTOR_ID, threadIds)
+  return Response.json({ ok: true, marked })
+})
