@@ -22,13 +22,19 @@
 /** Actions this slice records. Stable strings, never reused (same rule as capability names). */
 export const WORKSPACE_AUDIT_ACTIONS = [
   'workspace.created',
+  'grant.created',
+  'grant.removed',
+  'link.created',
+  'link.revoked',
   'workspace.slug.changed',
+  'workspace.identity.changed',
   'workspace.settings.changed',
   'workspace.delete.scheduled',
   'workspace.delete.canceled',
   'workspace.delete.completed',
   'workspace.deleted',
   'member.role.changed',
+  'member.self_demoted',
   'member.removed',
   'member.joined',
   'member.content.transferred',
@@ -48,6 +54,12 @@ export const WORKSPACE_AUDIT_ACTIONS = [
   'domain.join_enabled',
   'domain.join_disabled',
   'audit.exported',
+  'audit.chain_broken',
+  'audit.retention_run',
+  'audit.reads_enabled',
+  'page.read',
+  'denied',
+  'denials.repeated',
   // PRM-100: a share read is sampled (one row per window, never one per request), so the
   // log can show a link was used without becoming a request log.
   'share_link.used',
@@ -59,6 +71,16 @@ export const WORKSPACE_AUDIT_ACTIONS = [
   'plan_request.moot',
   'usage.members.read',
   'usage.members.exported',
+  // Spec 11 PRM-101, PRM-102, PRM-106, PRM-107 and PRM-108 (lane L5e).
+  'principal.email.changed',
+  'principal.handle.changed',
+  'principal.merged',
+  'principal.suspended',
+  'principal.restored',
+  'workspace.access.changed',
+  'workspace.limit.reached',
+  'grant.refused',
+  'member.self_demoted',
 ] as const
 
 export type WorkspaceAuditAction = (typeof WORKSPACE_AUDIT_ACTIONS)[number]

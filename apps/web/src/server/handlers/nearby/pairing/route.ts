@@ -18,6 +18,7 @@ import { PAIRING_CODE_TTL_MS, PairingSession, guidanceFor, isRetryable } from '@
 import { trustedPeersRepo } from '@learning-hub/db'
 import { ApiError, jsonError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '../access'
+import { storePairKey } from '@/server/nearby/pair-keys'
 
 /**
  * Live sessions for this process. Cleared on restart by design: a restart invalidates every
@@ -112,7 +113,10 @@ export const POST = withRoute(async (req: Request) => {
     keyRef: pairId,
     pairedAt: now,
   })
-  session.takePairSecret()
+  const pairSecret = session.takePairSecret()
+  // The passphrase stays in this process under the row's opaque reference; the row keeps only
+  // the reference, so a session proof can be derived later without anything travelling.
+  if (pairSecret) storePairKey(pairId, pairSecret)
   sessions.delete(body.sessionId)
 
   return Response.json({

@@ -12,6 +12,7 @@
 import { z } from 'zod'
 import { captureAutoTagsRepo } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const postSchema = z.object({
   tag: z.string().max(200),
@@ -22,11 +23,13 @@ const deleteSchema = z.object({ patternKey: z.string().min(1).max(64) })
 
 const notFound = () => Response.json({ error: 'not-found', code: 'not-found' }, { status: 404 })
 
-export const GET = withRoute(async () =>
-  Response.json({ patterns: captureAutoTagsRepo.listPatterns() }),
-)
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
+  return Response.json({ patterns: captureAutoTagsRepo.listPatterns() })
+})
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, postSchema)
   const result = captureAutoTagsRepo.addPattern(body)
   if (!result.ok) return Response.json({ error: result.error, code: result.error }, { status: 400 })
@@ -34,12 +37,14 @@ export const POST = withRoute(async (req: Request) => {
 })
 
 export const PATCH = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, patchSchema)
   if (!captureAutoTagsRepo.setPatternEnabled(body.patternKey, body.enabled)) return notFound()
   return Response.json({ ok: true })
 })
 
 export const DELETE = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, deleteSchema)
   if (!captureAutoTagsRepo.removePattern(body.patternKey)) return notFound()
   return Response.json({ ok: true })

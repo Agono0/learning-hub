@@ -66,6 +66,8 @@ export const WRITABLE_PROPERTY_TYPES = [
   'multi_select',
   'date',
   'checkbox',
+  'url',
+  'email',
 ] as const
 
 export type WritablePropertyType = (typeof WRITABLE_PROPERTY_TYPES)[number]
@@ -102,6 +104,12 @@ export interface Form {
   publicId: string | null
   /** Set when the owner rotates the link (FRS-005 rule 9). */
   publicIdRotatedAt: string | null
+  /** Scheduled opening (SOP-001, spec 14.50): the instant the form starts
+   * accepting responses (ISO UTC) and the zone the owner stated for it, so the
+   * moment reads back in the zone they chose. Null opens on publish. Closing
+   * rules stay independent of this one (rule 4). */
+  opensAt: string | null
+  opensAtTz: string | null
   /** Closing rules (FRS-008): independent, any one closes the form. */
   closesAt: string | null
   maxResponses: number | null

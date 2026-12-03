@@ -51,8 +51,11 @@ export const PUBLIC_ROUTES: Readonly<Record<string, string>> = {
   'api/calendar.ics/[token]':
     'a calendar app subscribes by address; it cannot send a session cookie, so the address is the credential',
   'api/f/[publicId]': 'a published form, opened by whoever holds the link',
+  'api/hooks/[pathToken]': 'an inbound webhook call, verified by its path token or signature',
   'api/f/[publicId]/submit':
     "PUBLIC_BY_DESIGN: a submission to a published form, sent by whoever holds the form link; the form's own schema decides what it accepts",
+  'api/f/[publicId]/start':
+    'PUBLIC_BY_DESIGN: a respondent begins a timed attempt on a published form, sent by whoever holds the form link and before they have any session; the publicId is the only credential. The handler reads nothing but that form, records one attempt row (only the hash of the attempt token is stored) and returns the token, deadline and time disclosure, never form content or other respondents data. It answers the same 404 for a draft or unknown form, 400 for an untimed form and 409 for a closed one.',
   'api/f/[publicId]/upload':
     'PUBLIC_BY_DESIGN: an upload attached to a published form submission, by whoever holds the form link',
   'api/forms/draft/[token]':
@@ -63,22 +66,44 @@ export const PUBLIC_ROUTES: Readonly<Record<string, string>> = {
     'PUBLIC_BY_DESIGN: the same confirmation token; a submitter asks the owner to delete their submission without an account',
   'api/forms/uploads/[hash]':
     'PUBLIC_BY_DESIGN: content-addressed by the sha256 of the bytes, served as an attachment with nosniff and the stored signed mime - knowing the hash means having the bytes',
+  'api/f/[publicId]/plain':
+    'PUBLIC_BY_DESIGN: a published form opened as plain HTML when JavaScript is off, read by whoever holds the form link',
+  'api/f/[publicId]/submit-plain':
+    "PUBLIC_BY_DESIGN: a plain-HTML submission to a published form, sent by whoever holds the form link; the form's own schema decides what it accepts",
+  'api/f/[publicId]/embed':
+    'PUBLIC_BY_DESIGN: a published form inside a frame the owner allowed, read by whoever holds the form link',
+  'api/f/[publicId]/q/[fieldId]':
+    'PUBLIC_BY_DESIGN: one question of a published form, embedded alone on a site the owner allowed',
+  'api/embed/client.js':
+    'PUBLIC_BY_DESIGN: the static script an embed loads from this origin; it carries no data',
   'api/auth/pair': 'redeems a one-time pairing secret; there is no session yet',
+  'api/one-time/[id]/open':
+    'a one time secret, opened by whoever holds the link and never linked to an account',
   'api/s/[publicId]': 'a published site page, opened by whoever holds the site link',
+  'api/s/[publicId]/assets/[path]':
+    'the address is the capability, a revocable random publicId, same as api/s/[publicId]',
+  'api/s/[publicId]/databases/[databaseId]':
+    'the address is the capability, a revocable random publicId, same as api/s/[publicId]',
   'api/share/[token]':
     'a share link is its own credential; an anonymous visitor has no session to present',
+  'api/s/[publicId]/plain':
+    'PUBLIC_BY_DESIGN: a published site page, read as plain HTML when JavaScript is off',
+  'api/s/[publicId]/plain/search':
+    'PUBLIC_BY_DESIGN: a published site search, answered as a plain page',
   'api/s/[publicId]/sitemap.xml': 'a published site sitemap, served only when indexing is on',
   'api/s/[publicId]/robots.txt': 'the crawling rule for a published site, read by any crawler',
   'api/s/[publicId]/search':
     'a published site search, typed by whoever holds the site link; the answer holds published pages only',
   'api/verify/certificate':
     'a certificate check by code, opened without an account; it returns only the title, state, dates and an opted-in name, and is rate limited',
-  'api/vault/log-policy':
-    'PUBLIC_BY_DESIGN: a static policy constant read by the security note, no user data, and the note is readable before sign-in',
-  'api/vault/metadata-policy':
-    'PUBLIC_BY_DESIGN: a static policy constant read by the security note, no user data, and the note is readable before sign-in',
   'api/auth/setup':
     'native first-run set-up; the handler itself refuses anything but an in-process call',
+  'api/public/pages/[token]':
+    'PUBLIC_BY_DESIGN: a published page read by whoever holds its address; the address is the whole credential (random, validated, expires and can be taken down), the response is only what buildPublicView produced with no comments, history or backlinks, a wrong, expired or taken-down address answers the same neutral 404, and reads are rate limited per client',
+  'api/public/pages/[token]/report':
+    'PUBLIC_BY_DESIGN: a visitor reports a published page without an account; the body is capped at 4 KB before it is read, three per-address and per-page rate caps apply, the reporter is stored only as a non-reversible key, and an unknown, expired or revoked address answers the same 404 as the reader',
+  'api/invites/[token]':
+    'PUBLIC_BY_DESIGN: an invitee opens the invite link before they have an account or a session; the token is the credential (random, stored only as a sha256 hash), and the answer is the link state, workspace name, role, inviter name, the invited email and the expiry, never page content; accepting the invite is a separate route that does require a principal',
 }
 
 /**
@@ -96,8 +121,24 @@ export const PUBLIC_ROUTES: Readonly<Record<string, string>> = {
  * still to be built.
  */
 export const GUARDED_ROUTES: Readonly<Record<string, string>> = {
+  'api/admin/health':
+    'admin-only: the workspace health summary reads meters, retention, webhook deliveries and the last backup across the workspace, so it requires a session and the members.read capability for that workspace',
+  'api/admin/agreements':
+    'admin-only: reading the accepted agreement version names who accepted it, so the read requires members.read; accepting one writes the workspace setting, so it requires settings.workspace for that workspace',
+  'api/admin/members/import':
+    'admin-only: the dry run classifies every address in a CSV against this workspace and creates nothing, but the classification names existing members and pending invites, so it requires the members.read capability for that workspace',
+  'api/admin/members/import/commit':
+    'admin-only: the commit sends invitations with roles, so it requires the members.read capability for that workspace and refuses rows the dry run classified as refusals',
   'api/marketplace/moderators':
     'owner-only (workspace rule 11): the handler refuses any principal that is not the install owner with a 403 owner_required, because this route grants and revokes the moderator allowlist and the allowlist cannot bootstrap itself',
+  'api/nearby/conflicts':
+    'owner-only: the handler calls requirePrincipal before it reads a body, which refuses a caller with no principal (401) and any principal that is not the owner (403 actor_not_owner); a sync conflict names this device\'s own prose disagreements with the peers it paired, and settling one chooses which side of this device\'s data won',
+  'api/nearby/history':
+    'owner-only: the handler calls requirePrincipal before it answers, which refuses a caller with no principal (401) and any principal that is not the owner (403 actor_not_owner); the sync history is this device\'s own record of what it sent and received, and POST prunes or clears it',
+  'api/nearby/history/search':
+    'owner-only: the handler calls requirePrincipal before it answers, which refuses a caller with no principal (401) and any principal that is not the owner (403 actor_not_owner); searching the sync history reads the same this-device record the list route reads',
+  'api/nearby/preview':
+    'owner-only: the handler calls requirePrincipal before it answers, which refuses a caller with no principal (401) and any principal that is not the owner (403 actor_not_owner); the preview reports what this device would send and predicts a merge against a change set, so it reads this device\'s own sync state',
 }
 
 /** True when a route path is declared, either public or guarded with a named rule. */

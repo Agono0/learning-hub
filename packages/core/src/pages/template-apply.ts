@@ -73,6 +73,15 @@ export function dedupeTemplateName(name: string, existing: readonly string[]): s
   }
 }
 
+/** The message key for an apply the server refused, from its machine-readable code and status. */
+export function applyFailureKey(status: number, code?: string): string {
+  if (code === 'locked') return 'pagesWs.apply.locked'
+  if (code === 'not-empty') return 'pagesWs.apply.notEmpty'
+  if (status === 404) return 'pagesWs.apply.missing'
+  if (status === 400) return 'pagesWs.apply.needsValues'
+  return 'pagesWs.apply.failed'
+}
+
 /** A property value counts as empty when it is missing, blank text, or an empty list. */
 export function isEmptyPropertyValue(value: unknown): boolean {
   if (value === null || value === undefined) return true

@@ -181,6 +181,39 @@ export const en: Record<string, string> = {
   'diagnostics.common.bytes.mb': 'MB',
   'diagnostics.common.bytes.kb': 'KB',
   'diagnostics.common.bytes.bytes': 'bytes',
+  // verify-changed: the report `npm run verify:changed` writes. A run the box killed has its own
+  // word here, because a screen that shows it as anything like a pass is the failure this tool is for.
+  'diagnostics.verify.title': 'Verify changed',
+  'diagnostics.verify.subtitle':
+    'The typecheck and the tests that cover the files a branch changed, run in one go.',
+  'diagnostics.verify.unmeasured':
+    'No verification report in this build. Run npm run verify:changed to write one.',
+  'diagnostics.verify.verified': 'Verified',
+  'diagnostics.verify.notVerified': 'Not verified',
+  'diagnostics.verify.notVerifiedHint':
+    'At least one run did not finish, so nothing is known about those files. A run the box killed is not a pass, and it is not a failure of the code either.',
+  'diagnostics.verify.verdict.pass': 'pass',
+  'diagnostics.verify.verdict.fail': 'fail',
+  'diagnostics.verify.verdict.didNotFit': 'did not fit',
+  'diagnostics.verify.verdict.timedOut': 'timed out',
+  'diagnostics.verify.verdict.notRun': 'not run',
+  'diagnostics.verify.column.file': 'file',
+  'diagnostics.verify.column.partition': 'partition',
+  'diagnostics.verify.column.exit': 'exit',
+  'diagnostics.verify.column.peak': 'peak',
+  'diagnostics.verify.column.verdict': 'verdict',
+  'diagnostics.verify.peak': '{megabytes} MB',
+  'diagnostics.verify.summary': '{passed} passed, {failed} failed, {unverified} did not finish',
+  'diagnostics.verify.tests.title': 'Tests',
+  'diagnostics.verify.tests.notRun': 'Not run in {workspace}: {why}',
+  'diagnostics.verify.union':
+    'Covered {covered} of {project} project files; {missing} were outside this run by design. Highest peak {peak} MB on a {box} box.',
+  'diagnostics.verify.limits.title': 'What a pass here does not mean',
+  'diagnostics.verify.skipped.title': 'Skipped',
+  'diagnostics.verify.skipped.row': '{file} - {why}',
+  'diagnostics.verify.empty.title': 'Nothing to verify',
+  'diagnostics.verify.empty.body':
+    'No changed file is a typecheck input: the change is documentation, configuration or a dotfile.',
   'diagnostics.spec.title': 'Spec honesty',
   'diagnostics.spec.subtitle':
     'What the specification cites, what it defines, and where the two disagree.',
@@ -263,7 +296,7 @@ export const en: Record<string, string> = {
     'How big the database is, which tables grew past the share, and the limits the worker runs under.',
   'diagnostics.hub.open': 'Open',
   'diagnostics.hub.note':
-    'Both screens read a written measurement rather than computing one, so the number is tied to the run that produced it and opening a screen costs a file read.',
+    'The first two screens read a written measurement rather than computing one, so the number is tied to the run that produced it and opening a screen costs a file read. The link screen runs its own bounded check when it opens, and says when.',
   'diagnostics.hub.unmeasured': 'no measurement written yet',
   'diagnostics.hub.reading': 'reading the last measurement',
   'diagnostics.hub.summary.specHonesty':
@@ -276,6 +309,82 @@ export const en: Record<string, string> = {
   'diagnostics.hub.when.hours': 'measured {count, plural, one {# hour} other {# hours}} ago',
   'diagnostics.hub.when.days': 'measured {count, plural, one {# day} other {# days}} ago',
   'diagnostics.hub.when.never': 'never measured',
+  'diagnostics.hub.links.title': 'Note and card links',
+  'diagnostics.hub.links.body':
+    'Cards that name a note you deleted, and note bullets that name a card you deleted.',
+  'diagnostics.hub.summary.links':
+    '{cards, plural, zero {no card names a deleted note} one {# card names a deleted note} other {# cards name a deleted note}}, {bullets, plural, zero {no bullet names a deleted card} one {# bullet names a deleted card} other {# bullets name a deleted card}}',
+  'diagnostics.links.title': 'Note and card links',
+  'diagnostics.links.subtitle':
+    'Cards and note bullets that still point at a row you deleted. Clearing a link keeps the row and removes only the pointer.',
+  'diagnostics.links.state.clean': 'nothing to fix',
+  'diagnostics.links.state.dirty': 'links to fix',
+  'diagnostics.links.checkedAt': 'checked {when}',
+  'diagnostics.links.limit': 'up to {count, plural, one {# row} other {# rows}} per run',
+  'diagnostics.links.reachedLimit':
+    'The read stopped at the limit, so the counts are floors. Clear what is listed, then check again.',
+  'diagnostics.links.cards': 'Cards naming a deleted note',
+  'diagnostics.links.cards.body':
+    'The card keeps its text and its schedule. Only the note it came from is gone.',
+  'diagnostics.links.bullets': 'Note bullets naming a deleted card',
+  'diagnostics.links.bullets.body': 'The bullet prints a card number that opens nothing.',
+  'diagnostics.links.why':
+    'Clearing a link never deletes a card or a note. It removes the pointer, so the row stops claiming something that is not there. Deleting a note, a card or a deck now clears the other side itself; this screen is for the rows that were left behind before that.',
+  'diagnostics.links.fix': 'Clear the dead links',
+  'diagnostics.links.fixing': 'Clearing',
+  'diagnostics.links.recheck': 'Check again',
+  'diagnostics.links.fixed': 'What the fix did',
+  'diagnostics.links.fixed.body':
+    'Cleared {cards, plural, one {# card link} other {# card links}} and {bullets, plural, one {# bullet link} other {# bullet links}}. {left, plural, zero {Nothing is left.} one {# row is left.} other {# rows are left.}}',
+  'diagnostics.links.deferred':
+    '{count, plural, one {# row} other {# rows}} left for the next run, because one run is capped.',
+  'diagnostics.links.clean.title': 'Nothing points at a deleted row',
+  'diagnostics.links.clean.body':
+    'Every card that names a note names one that exists, and every note bullet that names a card names one that exists.',
+  'diagnostics.links.error': 'The check could not run, so this screen knows nothing yet.',
+  'diagnostics.links.failed': 'The fix did not run. Nothing was changed.',
+  'diagnostics.duplicates.title': 'Duplicate rows',
+  'diagnostics.duplicates.subtitle':
+    'Rows that break a uniqueness rule this app relies on: two certificates for one course, two enrolments for one learner, two leaders in one guild. It also says whether the index that should have prevented it is still there.',
+  'diagnostics.duplicates.state.clean': 'nothing repeated',
+  'diagnostics.duplicates.state.dirty': 'rows repeat',
+  'diagnostics.duplicates.error': 'The check could not run, so this screen knows nothing yet.',
+  'diagnostics.duplicates.checkedAt': 'checked {when}',
+  'diagnostics.duplicates.clean.title': 'No key repeats',
+  'diagnostics.duplicates.clean.body':
+    'Every uniqueness rule this screen checks holds in the data, and the indexes that enforce them are in place.',
+  'diagnostics.duplicates.set.certificate.title': 'One certificate per course',
+  'diagnostics.duplicates.set.certificate.body':
+    'A certificate is a claim to a third party, so two of them for one course is a claim problem before it is a data problem.',
+  'diagnostics.duplicates.set.enrolment.title': 'One enrolment per learner per course',
+  'diagnostics.duplicates.set.enrolment.body':
+    'Two enrolment rows for one learner on one course, whatever state they carry.',
+  'diagnostics.duplicates.set.guild.title': 'One leader per guild',
+  'diagnostics.duplicates.set.guild.body':
+    'A guild with two leaders cannot decide who speaks for it. Nothing in the schema prevents this one.',
+  'diagnostics.duplicates.group': '{count, plural, one {# row} other {# rows}}',
+  'diagnostics.duplicates.severity.s2': 'claim problem',
+  'diagnostics.duplicates.severity.ticket': 'to fix',
+  'diagnostics.duplicates.constraint.present': 'the index is in place',
+  'diagnostics.duplicates.constraint.absent': 'the index is not there',
+  'diagnostics.duplicates.constraint.none': 'nothing enforces this',
+  'diagnostics.duplicates.liveIndex': 'enforced here by {index}',
+  'diagnostics.duplicates.age': 'first {earliest}, last {latest}',
+  'diagnostics.duplicates.unchecked.title': 'Not checked',
+  'diagnostics.duplicates.unchecked.body':
+    'What this screen could not check, and why. Nothing here is a pass.',
+  'diagnostics.duplicates.unchecked.index': 'a unique index with no check behind it: {index}',
+  'diagnostics.duplicates.reachedLimit':
+    'A read hit its row cap, so a count on this screen is a floor, not a total.',
+  'diagnostics.duplicates.why':
+    'Nothing here deletes anything: which row is the real one is a decision, not a repair.',
+  'diagnostics.duplicates.recheck': 'Check again',
+  'diagnostics.hub.duplicates.title': 'Duplicate rows',
+  'diagnostics.hub.duplicates.body':
+    'Rows that break a uniqueness rule, and whether the index behind it is still there.',
+  'diagnostics.hub.outbound.title': 'Outbound requests',
+  'diagnostics.hub.outbound.body':
+    'The checks a request leaving the app passes first: refused addresses, unfollowed redirects, no fallback.',
   'shell.navShort.diagnostics': 'Diag',
   'shell.nav.vault-health': 'Secrets health',
   'shell.nav.private-vault': 'Private vault',
@@ -285,6 +394,7 @@ export const en: Record<string, string> = {
   'shell.nav.step-up': 'Proof of identity',
   'shell.nav.file-quarantine': 'Held files',
   'shell.nav.settings': 'Settings',
+  'shell.nav.settings-sub-processors': 'Sub-processors',
   'shell.nav.settings-developer': 'API tokens',
   'shell.nav.settings-residency': 'Data residency',
   'shell.nav.settings-log-redaction': 'Log contents',
@@ -769,6 +879,17 @@ export const en: Record<string, string> = {
   'settings.appearance.fontScale.option.default': 'Default',
   'settings.appearance.fontScale.option.large': 'Large',
   'settings.appearance.fontScale.option.xlarge': 'Extra large',
+  'settings.appearance.arabicFace.label': 'Arabic font',
+  'settings.appearance.arabicFace.description':
+    'The face Arabic text renders in. Bundled with the app, so it works offline. Applies to this device only.',
+  'settings.appearance.arabicFace.option.plex': 'Plex Sans Arabic',
+  'settings.appearance.arabicFace.option.naskh': 'Noto Naskh Arabic',
+  'settings.appearance.arabicFace.option.system': 'System font',
+  'settings.appearance.arabicFace.systemWarning':
+    'The system font differs from device to device, and its diacritics sit differently. Marks may look crowded or clipped on some devices.',
+  'settings.appearance.arabicFace.previewLabel': 'Preview at 150% text size',
+  'settings.appearance.arabicFace.reset': 'Reset to the default font',
+  'settings.appearance.arabicFace.attribution': '{family}, {license}',
   'settings.appearance.editorWidth.label': 'Editor width',
   'settings.appearance.editorWidth.description':
     'How wide a line of text can get while you write. Printing and export keep their own widths.',
@@ -836,6 +957,41 @@ export const en: Record<string, string> = {
   'notifications.channel.max_focus.description': 'Tells you a maximum focus limit was reached',
   'notifications.channel.max_focus.maxFrequency': 'Once per session',
   'notifications.channel.max_focus.offConsequence': 'No alert when you reach your focus limit',
+  'notifications.channel.collab_mention.description':
+    'Tells you when someone mentions you in a comment on a page you can read',
+  'notifications.channel.collab_mention.maxFrequency': 'Once per mention',
+  'notifications.channel.collab_mention.offConsequence':
+    'You will not be told when someone mentions you',
+  'notifications.channel.collab_reply.description':
+    'Tells you when someone replies in a comment thread you are part of',
+  'notifications.channel.collab_reply.maxFrequency': 'Once per reply',
+  'notifications.channel.collab_reply.offConsequence':
+    'You will not be told about replies in your comment threads',
+  'notifications.channel.collab_resolution.description':
+    'Tells you when a comment thread you are part of is resolved or reopened',
+  'notifications.channel.collab_resolution.maxFrequency': 'Once per resolution or reopening',
+  'notifications.channel.collab_resolution.offConsequence':
+    'You will not be told when your comment threads are resolved or reopened',
+  'notifications.channel.collab_access_granted.description':
+    'Tells you when you are given access to a page or workspace',
+  'notifications.channel.collab_access_granted.maxFrequency': 'Once per grant of access',
+  'notifications.channel.collab_access_granted.offConsequence':
+    'You will not be told when you are given access',
+  'notifications.channel.collab_access_removed.description':
+    'Tells you when your access to a page or workspace is removed',
+  'notifications.channel.collab_access_removed.maxFrequency': 'Once per removal of access',
+  'notifications.channel.collab_access_removed.offConsequence':
+    'You will not be told when your access is removed',
+  'notifications.channel.collab_assignment.description':
+    'Tells you when a comment assigns you something to do',
+  'notifications.channel.collab_assignment.maxFrequency': 'Once per assignment',
+  'notifications.channel.collab_assignment.offConsequence':
+    'You will not be told when a comment assigns you a task',
+  'notifications.channel.collab_review_request.description':
+    'Tells you when someone asks you to review a page',
+  'notifications.channel.collab_review_request.maxFrequency': 'Once per request',
+  'notifications.channel.collab_review_request.offConsequence':
+    'You will not be told when someone asks you to review a page',
   'notifications.channel.achievement.description': 'Announces an achievement you earned',
   'notifications.channel.achievement.maxFrequency': 'Once per achievement',
   'notifications.channel.achievement.offConsequence': 'Achievements show only inside the app',
@@ -1069,6 +1225,8 @@ export const en: Record<string, string> = {
   'pagesWs.untitledPage': 'Untitled page',
   'pagesWs.copied': 'Page link copied.',
   'pagesWs.saved': 'Page saved.',
+  'pagesWs.savedQueued':
+    'No connection. The page is kept on this device and sent when the server answers.',
   'pagesWs.moved': 'Page moved.',
   'pagesWs.restored': 'Page restored.',
   'pagesWs.restoredRoot': 'Restored at root because the old parent is unavailable.',
@@ -1099,6 +1257,7 @@ export const en: Record<string, string> = {
   'designer.footer.limit': 'Stopped at {max} characters.',
   'designer.footer.help': 'A footer is one short line at the end of a page.',
   'designer.header.help': "The header line shows the page's name and its date.",
+  'designer.header.dateLabel': 'Header date',
   'designer.steps.label': 'Steps',
   'designer.steps.add': 'Add a step',
   'designer.steps.remove': 'Remove this step',
@@ -1237,12 +1396,10 @@ export const en: Record<string, string> = {
   'rooms.join.checking': 'Checking the room...',
   'rooms.create.creating': 'Creating the room...',
   'settings.section.studyDefaults': 'Study defaults',
+  'settings.section.backup': 'Backup',
   'settings.study.newCards.label': 'New cards per day',
   'settings.study.newCards.description':
     'The most new cards introduced each day. A deck can set its own number, and the deck number wins.',
-  'settings.study.reviewCap.label': 'Reviews per day',
-  'settings.study.reviewCap.description':
-    'The most due reviews served each day. Cram and exam-prep sessions you start yourself ignore it.',
   'settings.study.retention.label': 'Desired retention',
   'settings.study.retention.description':
     'The share of cards you want to still remember when they come back.',
@@ -1263,8 +1420,6 @@ export const en: Record<string, string> = {
   'settings.backup.reminder.label': 'Backup reminders',
   'settings.backup.reminder.description':
     'A quiet notification when you have not exported a backup for a while.',
-  'settings.backup.interval.label': 'Remind me every (days)',
-  'settings.backup.interval.description': 'From 7 to 180 days.',
   'settings.calendar.feeds.error.too-large': 'The feed is larger than the 5 MB limit.',
   'settings.calendar.feeds.error.unavailable':
     'Feeds cannot be refreshed in this build on this device, because it cannot check the address it connects to.',
@@ -1696,7 +1851,7 @@ export const en: Record<string, string> = {
   'dash.timeline.analytics': 'analytics →',
   'dash.timeline.error': "Couldn't load your activity — {reason}",
   'dash.timeline.empty':
-    'Nothing logged in the last 7 days — your reviews, focus sessions and planted trees will appear here.',
+    'Nothing logged in the last {days} days — your reviews, focus sessions and planted trees will appear here.',
   'dash.timeline.showLess': 'Show less',
   'dash.timeline.showAll': 'Show all {count}',
   'dash.time.justNow': 'just now',
@@ -1704,7 +1859,7 @@ export const en: Record<string, string> = {
   'dash.time.hourAgo': '{count}h ago',
   'dash.time.minutesAgo': '{count, plural, one {# minute ago} other {# minutes ago}}',
   'dash.time.hoursAgo': '{count, plural, one {# hour ago} other {# hours ago}}',
-  'dash.time.daysAgo': '{count} days ago',
+  'dash.time.daysAgo': '{count, plural, one {# day ago} other {# days ago}}',
   'dash.common.tryAgainLower': 'try again',
   'dash.insights.title': 'What helps you',
   'dash.insights.all': 'all insights →',
@@ -1718,7 +1873,8 @@ export const en: Record<string, string> = {
   'dash.untested.opened': 'opened {date}',
   'dash.untested.open': 'Open',
   'dash.untested.mine': 'Mine cards',
-  'dash.untested.more': 'and {count} more read-but-untested items.',
+  'dash.untested.more':
+    'and {count, plural, one {# more read-but-untested item.} other {# more read-but-untested items.}}',
   'dash.cat.title': 'Categorization',
   'dash.cat.studio': 'studio →',
   'dash.cat.error': "Couldn't load your categorization history — {reason}",
@@ -1771,7 +1927,7 @@ export const en: Record<string, string> = {
   'dash.glimpse.overdueLower': 'overdue',
   'dash.glimpse.today': 'today',
   'dash.glimpse.plus7': '+{days}d',
-  'dash.quick.title': '60-second review',
+  'dash.quick.title': '{seconds}-second review',
   'dash.quick.graded': '{count} graded',
   'dash.quick.error': 'Could not load due cards.',
   'dash.quick.allDone': 'All done for this minute. Check back after your next session.',
@@ -1906,7 +2062,7 @@ export const ar: Record<string, string> = {
   'shell.navShort.model-inquiry': 'النماذج',
   'shell.nav.complex-problem-solving': 'حل المشكلات المعقدة',
   'shell.navShort.complex-problem-solving': 'الحل',
-  'shell.nav.embodied-learning': 'التعلّم المتجسّد واستوديو الإيماءات',
+  'shell.nav.embodied-learning': 'التعلّم المتجسّد',
   'shell.nav.retrieval-forgetting': 'حارس نسيان الاسترجاع',
   'shell.nav.interference': 'التداخل والمتشابهات',
   'shell.nav.context-variability': 'تنوّع السياق',
@@ -1979,6 +2135,37 @@ export const ar: Record<string, string> = {
   'diagnostics.common.bytes.mb': 'ميغابايت',
   'diagnostics.common.bytes.kb': 'كيلوبايت',
   'diagnostics.common.bytes.bytes': 'بايت',
+  'diagnostics.verify.title': 'تحقّق من التغييرات',
+  'diagnostics.verify.subtitle':
+    'فحص الأنواع والاختبارات التي تغطي الملفات التي غيّرها الفرع، في أمر واحد.',
+  'diagnostics.verify.unmeasured':
+    'لا يوجد تقرير تحقّق في هذه النسخة. شغّل npm run verify:changed لكتابة تقرير.',
+  'diagnostics.verify.verified': 'تم التحقّق',
+  'diagnostics.verify.notVerified': 'لم يتم التحقّق',
+  'diagnostics.verify.notVerifiedHint':
+    'لم يكتمل أحد الفحوص، فلا يُعرف شيء عن تلك الملفات. الفحص الذي أوقفه الجهاز ليس نجاحًا، وليس عيبًا في الشيفرة.',
+  'diagnostics.verify.verdict.pass': 'نجح',
+  'diagnostics.verify.verdict.fail': 'فشل',
+  'diagnostics.verify.verdict.didNotFit': 'لم يتّسع له الجهاز',
+  'diagnostics.verify.verdict.timedOut': 'انتهت المدة',
+  'diagnostics.verify.verdict.notRun': 'لم يُشغّل',
+  'diagnostics.verify.column.file': 'الملف',
+  'diagnostics.verify.column.partition': 'المجموعة',
+  'diagnostics.verify.column.exit': 'رمز الخروج',
+  'diagnostics.verify.column.peak': 'الذروة',
+  'diagnostics.verify.column.verdict': 'النتيجة',
+  'diagnostics.verify.peak': '{megabytes} ميغابايت',
+  'diagnostics.verify.summary': '{passed} ناجح، {failed} فاشل، {unverified} لم يكتمل',
+  'diagnostics.verify.tests.title': 'الاختبارات',
+  'diagnostics.verify.tests.notRun': 'لم يُشغّل في {workspace}: {why}',
+  'diagnostics.verify.union':
+    'غُطّي {covered} من {project} ملفًا في المشروع، وبقي {missing} خارج هذا الفحص بحكم التصميم. أعلى ذروة {peak} ميغابايت على جهاز بسعة {box}.',
+  'diagnostics.verify.limits.title': 'ما لا يعنيه النجاح هنا',
+  'diagnostics.verify.skipped.title': 'مستبعد',
+  'diagnostics.verify.skipped.row': '{file} - {why}',
+  'diagnostics.verify.empty.title': 'لا شيء للتحقّق منه',
+  'diagnostics.verify.empty.body':
+    'لا يوجد ملف متغيّر يدخل في فحص الأنواع: التغيير في التوثيق أو الإعدادات أو ملف مخفي.',
   'diagnostics.spec.title': 'صدق المواصفة',
   'diagnostics.spec.subtitle': 'ما تستشهده المواصفة، وما تعرّفه، وأين يختلف الاثنان.',
   'diagnostics.spec.unmeasured':
@@ -2054,7 +2241,7 @@ export const ar: Record<string, string> = {
     'حجم قاعدة البيانات، والجداول التي تجاوزت حصتها، والحدود التي يعمل تحتها العامل.',
   'diagnostics.hub.open': 'افتح',
   'diagnostics.hub.note':
-    'الشاشتان تقرآن قياسا مكتوبا ولا تحسبانه، فالرقم مربوط بالتشغيل الذي أنتجه، وفتح الشاشة يكلف قراءة ملف.',
+    'الشاشتان الأوليان تقرآن قياسا مكتوبا ولا تحسبانه، فالرقم مربوط بالتشغيل الذي أنتجه، وفتح الشاشة يكلف قراءة ملف. شاشة الروابط تجري فحصها المحدود عند الفتح وتقول متى.',
   'diagnostics.hub.unmeasured': 'لا يوجد قياس مكتوب بعد',
   'diagnostics.hub.reading': 'جار قراءة آخر قياس',
   'diagnostics.hub.summary.specHonesty':
@@ -2063,10 +2250,89 @@ export const ar: Record<string, string> = {
     '{tables, plural, zero {لا جداول} one {جدول واحد} two {جدولان} few {# جداول} many {# جدولا} other {# جدول}}، {growing, plural, zero {لا شيء في نمو} one {واحد في نمو} two {اثنان في نمو} few {# في نمو} many {# في نمو} other {# في نمو}}، {when}',
   'diagnostics.hub.summary.fixture': '، أرقام تجريبية',
   'diagnostics.hub.when.justNow': 'قيس الآن',
-  'diagnostics.hub.when.minutes': 'قيس قبل {count} دقيقة',
-  'diagnostics.hub.when.hours': 'قيس قبل {count} ساعة',
-  'diagnostics.hub.when.days': 'قيس قبل {count} يوم',
+  'diagnostics.hub.when.minutes':
+    'قيس قبل {count, plural, zero {أقل من دقيقة} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
+  'diagnostics.hub.when.hours':
+    'قيس قبل {count, plural, zero {أقل من ساعة} one {ساعة واحدة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}}',
+  'diagnostics.hub.when.days':
+    'قيس قبل {count, plural, zero {أقل من يوم} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}',
   'diagnostics.hub.when.never': 'لم يقس قط',
+  'diagnostics.hub.links.title': 'روابط الملاحظات والبطاقات',
+  'diagnostics.hub.links.body':
+    'بطاقات تشير إلى ملاحظة حذفتها، ونقاط ملاحظات تشير إلى بطاقة حذفتها.',
+  'diagnostics.hub.summary.links':
+    '{cards, plural, zero {لا بطاقة تشير إلى ملاحظة محذوفة} one {بطاقة واحدة تشير إلى ملاحظة محذوفة} two {بطاقتان تشيران إلى ملاحظة محذوفة} few {# بطاقات تشير إلى ملاحظة محذوفة} many {# بطاقة تشير إلى ملاحظة محذوفة} other {# بطاقة تشير إلى ملاحظة محذوفة}}، {bullets, plural, zero {لا نقطة تشير إلى بطاقة محذوفة} one {نقطة واحدة تشير إلى بطاقة محذوفة} two {نقطتان تشيران إلى بطاقة محذوفة} few {# نقاط تشير إلى بطاقة محذوفة} many {# نقطة تشير إلى بطاقة محذوفة} other {# نقطة تشير إلى بطاقة محذوفة}}',
+  'diagnostics.links.title': 'روابط الملاحظات والبطاقات',
+  'diagnostics.links.subtitle':
+    'بطاقات ونقاط ملاحظات ما زالت تشير إلى صف حذفته. مسح الرابط يبقي الصف ويزيل المؤشر وحده.',
+  'diagnostics.links.state.clean': 'لا شيء يحتاج إصلاحا',
+  'diagnostics.links.state.dirty': 'روابط تحتاج إصلاحا',
+  'diagnostics.links.checkedAt': 'فُحص {when}',
+  'diagnostics.links.limit':
+    'حتى {count, plural, zero {لا صفوف} one {صف واحد} two {صفان} few {# صفوف} many {# صفا} other {# صف}} في التشغيل الواحد',
+  'diagnostics.links.reachedLimit':
+    'توقف الفحص عند الحد، فالأعداد حد أدنى. امسح ما هو مدرج ثم افحص مرة أخرى.',
+  'diagnostics.links.cards': 'بطاقات تشير إلى ملاحظة محذوفة',
+  'diagnostics.links.cards.body':
+    'البطاقة تحتفظ بنصها وجدولها. الملاحظة التي جاءت منها فقط هي التي ذهبت.',
+  'diagnostics.links.bullets': 'نقاط ملاحظات تشير إلى بطاقة محذوفة',
+  'diagnostics.links.bullets.body': 'النقطة تعرض رقم بطاقة لا يفتح شيئا.',
+  'diagnostics.links.why':
+    'مسح الرابط لا يحذف بطاقة ولا ملاحظة. يزيل المؤشر فقط، فيتوقف الصف عن ادعاء شيء غير موجود. حذف ملاحظة أو بطاقة أو مجموعة صار يمسح الجهة الأخرى بنفسه؛ هذه الشاشة للصفوف التي بقيت من قبل ذلك.',
+  'diagnostics.links.fix': 'امسح الروابط الميتة',
+  'diagnostics.links.fixing': 'جار المسح',
+  'diagnostics.links.recheck': 'افحص مرة أخرى',
+  'diagnostics.links.fixed': 'ما فعله الإصلاح',
+  'diagnostics.links.fixed.body':
+    'مُسح {cards, plural, zero {لا رابط بطاقة} one {رابط بطاقة واحد} two {رابطا بطاقة} few {# روابط بطاقة} many {# رابط بطاقة} other {# رابط بطاقة}} و{bullets, plural, zero {لا رابط نقطة} one {رابط نقطة واحد} two {رابطا نقطة} few {# روابط نقطة} many {# رابط نقطة} other {# رابط نقطة}}. {left, plural, zero {لم يبق شيء.} one {بقي صف واحد.} two {بقي صفان.} few {بقيت # صفوف.} many {بقي # صفا.} other {بقي # صف.}}',
+  'diagnostics.links.deferred':
+    'بقي {count, plural, zero {لا صفوف} one {صف واحد} two {صفان} few {# صفوف} many {# صفا} other {# صف}} للتشغيل التالي، لأن التشغيل الواحد محدود.',
+  'diagnostics.links.clean.title': 'لا شيء يشير إلى صف محذوف',
+  'diagnostics.links.clean.body':
+    'كل بطاقة تسمي ملاحظة تسمي واحدة موجودة، وكل نقطة ملاحظة تسمي بطاقة تسمي واحدة موجودة.',
+  'diagnostics.links.error': 'تعذر تشغيل الفحص، فهذه الشاشة لا تعرف شيئا بعد.',
+  'diagnostics.links.failed': 'لم يعمل الإصلاح. لم يتغير شيء.',
+  'diagnostics.duplicates.title': 'صفوف مكررة',
+  'diagnostics.duplicates.subtitle':
+    'صفوف تخالف قاعدة تفرد يعتمد عليها التطبيق: شهادتان لمقرر واحد، وتسجيلان لمتعلم واحد، وقائدان لنقابة واحدة. وتقول أيضا هل الفهرس الذي كان يجب أن يمنع ذلك ما زال موجودا.',
+  'diagnostics.duplicates.state.clean': 'لا تكرار',
+  'diagnostics.duplicates.state.dirty': 'توجد صفوف مكررة',
+  'diagnostics.duplicates.error': 'تعذر تشغيل الفحص، فهذه الشاشة لا تعرف شيئا بعد.',
+  'diagnostics.duplicates.checkedAt': 'فُحص {when}',
+  'diagnostics.duplicates.clean.title': 'لا مفتاح يتكرر',
+  'diagnostics.duplicates.clean.body':
+    'كل قاعدة تفرد تفحصها هذه الشاشة سليمة في البيانات، والفهارس التي تفرضها موجودة.',
+  'diagnostics.duplicates.set.certificate.title': 'شهادة واحدة لكل مقرر',
+  'diagnostics.duplicates.set.certificate.body':
+    'الشهادة ادعاء أمام طرف ثالث، فشهادتان لمقرر واحد مشكلة ادعاء قبل أن تكون مشكلة بيانات.',
+  'diagnostics.duplicates.set.enrolment.title': 'تسجيل واحد لكل متعلم في كل مقرر',
+  'diagnostics.duplicates.set.enrolment.body':
+    'صفا تسجيل لمتعلم واحد في مقرر واحد، أيا كانت حالتهما.',
+  'diagnostics.duplicates.set.guild.title': 'قائد واحد لكل نقابة',
+  'diagnostics.duplicates.set.guild.body':
+    'النقابة بقائدين لا تستطيع أن تحدد من يتحدث باسمها. ولا شيء في المخطط يمنع ذلك.',
+  'diagnostics.duplicates.group':
+    '{count, plural, zero {لا صفوف} one {صف واحد} two {صفان} few {# صفوف} many {# صفا} other {# صف}}',
+  'diagnostics.duplicates.severity.s2': 'مشكلة ادعاء',
+  'diagnostics.duplicates.severity.ticket': 'للإصلاح',
+  'diagnostics.duplicates.constraint.present': 'الفهرس موجود',
+  'diagnostics.duplicates.constraint.absent': 'الفهرس غير موجود',
+  'diagnostics.duplicates.constraint.none': 'لا شيء يفرض ذلك',
+  'diagnostics.duplicates.liveIndex': 'يفرضه هنا {index}',
+  'diagnostics.duplicates.age': 'الأول {earliest}، والأخير {latest}',
+  'diagnostics.duplicates.unchecked.title': 'لم يُفحص',
+  'diagnostics.duplicates.unchecked.body':
+    'ما لم تستطع هذه الشاشة فحصه، ولماذا. لا شيء هنا يعني النجاح.',
+  'diagnostics.duplicates.unchecked.index': 'فهرس تفرد بلا فحص خلفه: {index}',
+  'diagnostics.duplicates.reachedLimit':
+    'قراءة وصلت إلى حد الصفوف، فالعدد في هذه الشاشة حد أدنى لا مجموع.',
+  'diagnostics.duplicates.why': 'لا شيء هنا يحذف شيئا: أي صف هو الصحيح قرار، وليس إصلاحا.',
+  'diagnostics.duplicates.recheck': 'افحص مرة أخرى',
+  'diagnostics.hub.duplicates.title': 'صفوف مكررة',
+  'diagnostics.hub.duplicates.body': 'صفوف تخالف قاعدة تفرد، وهل الفهرس الذي يفرضها ما زال موجودا.',
+  'diagnostics.hub.outbound.title': 'الطلبات الصادرة',
+  'diagnostics.hub.outbound.body':
+    'الفحوص التي يجتازها أي طلب يخرج من التطبيق: عناوين مرفوضة، وإعادة توجيه لا تُتبع، ولا رجوع إلى مسار بديل.',
   'shell.navShort.diagnostics': 'تشخيص',
   'shell.nav.vault-health': 'سلامة الأسرار',
   'shell.nav.private-vault': 'الخزنة الخاصة',
@@ -2076,6 +2342,7 @@ export const ar: Record<string, string> = {
   'shell.nav.step-up': 'إثبات الهوية',
   'shell.nav.file-quarantine': 'الملفات المحتجزة',
   'shell.nav.settings': 'الإعدادات',
+  'shell.nav.settings-sub-processors': 'المعالجون الفرعيون',
   'shell.nav.settings-developer': 'رموز واجهة البرمجة',
   'shell.nav.settings-residency': 'موقع تخزين البيانات',
   'shell.nav.settings-log-redaction': 'محتوى السجلات',
@@ -2544,6 +2811,17 @@ export const ar: Record<string, string> = {
   'settings.appearance.fontScale.option.default': 'افتراضي',
   'settings.appearance.fontScale.option.large': 'كبير',
   'settings.appearance.fontScale.option.xlarge': 'كبير جدًا',
+  'settings.appearance.arabicFace.label': 'الخط العربي',
+  'settings.appearance.arabicFace.description':
+    'الخط الذي يُعرض به النص العربي. مضمَّن مع التطبيق، فيعمل دون إنترنت. يخص هذا الجهاز فقط.',
+  'settings.appearance.arabicFace.option.plex': 'بلكس سانس عربي',
+  'settings.appearance.arabicFace.option.naskh': 'نوتو نسخ عربي',
+  'settings.appearance.arabicFace.option.system': 'خط النظام',
+  'settings.appearance.arabicFace.systemWarning':
+    'خط النظام يختلف من جهاز لآخر، وتشكيله يجلس على غير ما اعتدته. قد تظهر الحركات متزاحمة أو مقصوصة على بعض الأجهزة.',
+  'settings.appearance.arabicFace.previewLabel': 'معاينة بحجم نص ١٥٠٪',
+  'settings.appearance.arabicFace.reset': 'العودة إلى الخط الافتراضي',
+  'settings.appearance.arabicFace.attribution': '{family}، {license}',
   'settings.appearance.editorWidth.label': 'عرض المحرر',
   'settings.appearance.editorWidth.description':
     'أقصى عرض لسطر النص أثناء الكتابة. للطباعة والتصدير عروضهما الخاصة.',
@@ -2607,6 +2885,34 @@ export const ar: Record<string, string> = {
   'notifications.channel.max_focus.description': 'يخبرك ببلوغ حد التركيز الأقصى',
   'notifications.channel.max_focus.maxFrequency': 'مرة لكل جلسة',
   'notifications.channel.max_focus.offConsequence': 'لا تنبيه عند بلوغ حد التركيز',
+  'notifications.channel.collab_mention.description':
+    'يخبرك عندما يشير إليك أحد في تعليق على صفحة يمكنك قراءتها',
+  'notifications.channel.collab_mention.maxFrequency': 'مرة لكل إشارة',
+  'notifications.channel.collab_mention.offConsequence': 'لن يتم إبلاغك عندما يشير إليك أحد',
+  'notifications.channel.collab_reply.description':
+    'يخبرك عندما يرد أحد في سلسلة تعليقات أنت طرف فيها',
+  'notifications.channel.collab_reply.maxFrequency': 'مرة لكل رد',
+  'notifications.channel.collab_reply.offConsequence': 'لن يتم إبلاغك بالردود في سلاسل تعليقاتك',
+  'notifications.channel.collab_resolution.description':
+    'يخبرك عندما تُحل سلسلة تعليقات أنت طرف فيها أو يُعاد فتحها',
+  'notifications.channel.collab_resolution.maxFrequency': 'مرة لكل حل أو إعادة فتح',
+  'notifications.channel.collab_resolution.offConsequence':
+    'لن يتم إبلاغك عندما تُحل سلاسل تعليقاتك أو يُعاد فتحها',
+  'notifications.channel.collab_access_granted.description':
+    'يخبرك عندما تُمنح الوصول إلى صفحة أو مساحة عمل',
+  'notifications.channel.collab_access_granted.maxFrequency': 'مرة لكل منح وصول',
+  'notifications.channel.collab_access_granted.offConsequence': 'لن يتم إبلاغك عندما تُمنح الوصول',
+  'notifications.channel.collab_access_removed.description':
+    'يخبرك عندما يُزال وصولك إلى صفحة أو مساحة عمل',
+  'notifications.channel.collab_access_removed.maxFrequency': 'مرة لكل إزالة وصول',
+  'notifications.channel.collab_access_removed.offConsequence': 'لن يتم إبلاغك عندما يُزال وصولك',
+  'notifications.channel.collab_assignment.description': 'يخبرك عندما يكلّفك تعليق بمهمة',
+  'notifications.channel.collab_assignment.maxFrequency': 'مرة لكل تكليف',
+  'notifications.channel.collab_assignment.offConsequence': 'لن يتم إبلاغك عندما يكلّفك تعليق بمهمة',
+  'notifications.channel.collab_review_request.description': 'يخبرك عندما يطلب منك أحد مراجعة صفحة',
+  'notifications.channel.collab_review_request.maxFrequency': 'مرة لكل طلب',
+  'notifications.channel.collab_review_request.offConsequence':
+    'لن يتم إبلاغك عندما يطلب منك أحد مراجعة صفحة',
   'notifications.channel.achievement.description': 'يعلن عن إنجاز حققته',
   'notifications.channel.achievement.maxFrequency': 'مرة لكل إنجاز',
   'notifications.channel.achievement.offConsequence': 'تظهر الإنجازات داخل التطبيق فقط',
@@ -2833,6 +3139,7 @@ export const ar: Record<string, string> = {
   'pagesWs.untitledPage': 'صفحة بلا عنوان',
   'pagesWs.copied': 'تم نسخ رابط الصفحة.',
   'pagesWs.saved': 'تم حفظ الصفحة.',
+  'pagesWs.savedQueued': 'لا يوجد اتصال. الصفحة محفوظة على هذا الجهاز وستُرسل عند عودة الخادم.',
   'pagesWs.moved': 'تم نقل الصفحة.',
   'pagesWs.restored': 'تمت استعادة الصفحة.',
   'pagesWs.restoredRoot': 'تمت الاستعادة في الجذر لأن الصفحة الأصلية غير متاحة.',
@@ -2863,6 +3170,7 @@ export const ar: Record<string, string> = {
   'designer.footer.limit': 'توقف عند {max} حرفًا.',
   'designer.footer.help': 'التذييل سطر قصير واحد في نهاية الصفحة.',
   'designer.header.help': 'سطر العنوان يعرض اسم الصفحة وتاريخها.',
+  'designer.header.dateLabel': 'تاريخ الترويسة',
   'designer.steps.label': 'خطوات',
   'designer.steps.add': 'أضف خطوة',
   'designer.steps.remove': 'أزل هذه الخطوة',
@@ -2996,12 +3304,10 @@ export const ar: Record<string, string> = {
   'rooms.join.checking': 'جارٍ التحقق من الغرفة...',
   'rooms.create.creating': 'جارٍ إنشاء الغرفة...',
   'settings.section.studyDefaults': 'الإعدادات الافتراضية للدراسة',
+  'settings.section.backup': 'النسخ الاحتياطي',
   'settings.study.newCards.label': 'البطاقات الجديدة يوميًا',
   'settings.study.newCards.description':
     'أقصى عدد من البطاقات الجديدة كل يوم. يمكن لكل مجموعة تحديد رقمها، ورقم المجموعة هو الذي يسري.',
-  'settings.study.reviewCap.label': 'المراجعات يوميًا',
-  'settings.study.reviewCap.description':
-    'أقصى عدد من المراجعات المستحقة كل يوم. جلسات الحفظ المكثف والتحضير للاختبار التي تبدؤها بنفسك لا تتقيد به.',
   'settings.study.retention.label': 'نسبة الاستبقاء المطلوبة',
   'settings.study.retention.description': 'نسبة البطاقات التي تريد أن تظل تتذكرها عند عودتها.',
   'settings.study.retention.tradeoff': 'كلما زادت النسبة زادت المراجعات.',
@@ -3019,8 +3325,6 @@ export const ar: Record<string, string> = {
     'ما يُحصى: الميزات المستخدمة ومدة الإجراءات. لا محتوى بطاقات ولا ملاحظات ولا أسماء ولا أي شيء تكتبه.',
   'settings.backup.reminder.label': 'تذكير بالنسخ الاحتياطي',
   'settings.backup.reminder.description': 'إشعار هادئ عندما لا تصدّر نسخة احتياطية منذ فترة.',
-  'settings.backup.interval.label': 'ذكّرني كل (يوم)',
-  'settings.backup.interval.description': 'من 7 إلى 180 يومًا.',
   'settings.calendar.feeds.error.too-large': 'الخلاصة أكبر من الحد المسموح (5 ميغابايت).',
   'settings.calendar.feeds.error.unavailable':
     'لا يمكن تحديث الخلاصات في هذا الإصدار على هذا الجهاز لأنه لا يستطيع التحقق من العنوان المتصل به.',
@@ -3445,7 +3749,7 @@ export const ar: Record<string, string> = {
   'dash.timeline.analytics': 'التحليلات ←',
   'dash.timeline.error': 'تعذّر تحميل نشاطك — {reason}',
   'dash.timeline.empty':
-    'لا نشاط مسجّلًا خلال آخر 7 أيام. ستظهر هنا مراجعاتك وجلسات تركيزك وأشجارك المزروعة.',
+    'لا نشاط مسجّلًا خلال آخر {days} أيام. ستظهر هنا مراجعاتك وجلسات تركيزك وأشجارك المزروعة.',
   'dash.timeline.showLess': 'عرض أقل',
   'dash.timeline.showAll': 'عرض الكل ({count})',
   'dash.time.justNow': 'الآن',
@@ -3522,7 +3826,7 @@ export const ar: Record<string, string> = {
   'dash.glimpse.overdueLower': 'متأخرة',
   'dash.glimpse.today': 'اليوم',
   'dash.glimpse.plus7': '+{days} أيام',
-  'dash.quick.title': 'مراجعة في 60 ثانية',
+  'dash.quick.title': 'مراجعة في {seconds} ثانية',
   'dash.quick.graded': 'تم تقييم {count}',
   'dash.quick.error': 'تعذّر تحميل البطاقات المستحقة.',
   'dash.quick.allDone': 'انتهيت من هذه الدقيقة. عُد بعد جلستك القادمة.',
