@@ -346,4 +346,9 @@ export * from './share-links'
 export * as discoveredPeersRepo from './discovered-peers'
 export * as peerIdentityRepo from './peer-identity'
 export * as syncSessionsRepo from './sync-sessions'
+export * as syncEventsRepo from './sync-events'
 // ==== end lane L26 / spec 26 discovery additions ================================
+
+// ==== lane L5e / spec 11 principal additions ====================================
+export * from './principals'
+// ==== end lane L5e / spec 11 principal additions ================================

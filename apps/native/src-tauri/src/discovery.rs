@@ -37,6 +37,9 @@ const MAX_PACKET: usize = 9000;
 struct OpenSocket {
     socket: Arc<UdpSocket>,
     stop: Arc<AtomicBool>,
+    /// How many webview callers hold this socket open. Two panels can both ask for discovery, and
+    /// whichever closes first must not take the socket away from the other one.
+    holders: usize,
 }
 
 static OPEN: Mutex<Option<OpenSocket>> = Mutex::new(None);
@@ -47,6 +50,12 @@ pub struct DiscoveryPacket {
     pub bytes: Vec<u8>,
     /// The sender's address, for diagnostics only. It is never used as identity (DISC-073 rule 3).
     pub from: String,
+}
+
+/// What a close does to the holder count. The socket closes only when the last holder leaves, so one
+/// panel unmounting never stops discovery for the other.
+fn holders_after_close(holders: usize) -> usize {
+    holders.saturating_sub(1)
 }
 
 fn check_packet(len: usize) -> Result<(), String> {
@@ -62,7 +71,10 @@ fn check_packet(len: usize) -> Result<(), String> {
 #[tauri::command]
 pub fn discovery_open(app: AppHandle) -> Result<(), String> {
     let mut open = OPEN.lock().map_err(|_| "discovery state is poisoned".to_string())?;
-    if open.is_some() {
+    if let Some(current) = open.as_mut() {
+        // A second caller joins the socket the first one opened and gets the same one back, which is
+        // what makes two mounted panels harmless: one reader, one port, one stop flag.
+        current.holders += 1;
         return Ok(());
     }
     let socket = UdpSocket::bind((Ipv4Addr::UNSPECIFIED, 0))
@@ -94,30 +106,60 @@ pub fn discovery_open(app: AppHandle) -> Result<(), String> {
             }
         }
     });
-    *open = Some(OpenSocket { socket, stop });
+    *open = Some(OpenSocket {
+        socket,
+        stop,
+        holders: 1,
+    });
     Ok(())
 }
 
 /// Sends one datagram to the mDNS group. The destination is not a parameter: there is no way to
 /// make this socket talk to anywhere else.
-#[tauri::command]
-pub fn discovery_send(packet: Vec<u8>) -> Result<(), String> {
+fn send_to_group(packet: &[u8]) -> Result<(), String> {
     check_packet(packet.len())?;
     let open = OPEN.lock().map_err(|_| "discovery state is poisoned".to_string())?;
     let open = open
         .as_ref()
         .ok_or_else(|| "discovery is not open".to_string())?;
     open.socket
-        .send_to(&packet, SocketAddr::from((MDNS_GROUP, MDNS_PORT)))
+        .send_to(packet, SocketAddr::from((MDNS_GROUP, MDNS_PORT)))
         .map(|_| ())
         .map_err(|err| format!("discovery send: {err}"))
+}
+
+/// Sends one datagram to the mDNS group. The destination is not a parameter: there is no way to
+/// make this socket talk to anywhere else.
+#[tauri::command]
+pub fn discovery_send(packet: Vec<u8>) -> Result<(), String> {
+    send_to_group(&packet)
+}
+
+/// Announces a service this device is serving (LSYN-017 rule 1: bind first, advertise second).
+///
+/// The packet is built in `packages/core/src/discovery`, which owns the wire codec and its tests, so
+/// this command carries bytes rather than building a second encoder. It exists beside
+/// `discovery_send` because the panel's host side asks for it by name, and it goes out through the
+/// same single send path: same group, same port, same size cap.
+#[tauri::command]
+pub fn discovery_announce(packet: Vec<u8>) -> Result<(), String> {
+    send_to_group(&packet)
 }
 
 #[tauri::command]
 pub fn discovery_close() -> Result<(), String> {
     let mut open = OPEN.lock().map_err(|_| "discovery state is poisoned".to_string())?;
-    if let Some(current) = open.take() {
-        current.stop.store(true, Ordering::Relaxed);
+    let Some(current) = open.as_mut() else {
+        // Closing something that is not open is not an error: a panel that unmounts twice is fine.
+        return Ok(());
+    };
+    current.holders = holders_after_close(current.holders);
+    if current.holders > 0 {
+        // Another caller still holds it: discovery keeps running and this one just stops listening.
+        return Ok(());
+    }
+    if let Some(closing) = open.take() {
+        closing.stop.store(true, Ordering::Relaxed);
     }
     Ok(())
 }
@@ -135,6 +177,22 @@ mod tests {
     fn a_packet_over_the_limit_is_refused() {
         assert!(check_packet(MAX_PACKET).is_ok());
         assert!(check_packet(MAX_PACKET + 1).is_err());
+    }
+
+    #[test]
+    fn a_holder_count_never_closes_a_socket_another_caller_still_holds() {
+        // Two opens then one close leaves a holder, which is the case two mounted panels create.
+        assert_eq!(holders_after_close(2), 1);
+        // The last close ends it, and closing more times than opened cannot underflow.
+        assert_eq!(holders_after_close(1), 0);
+        assert_eq!(holders_after_close(0), 0);
+    }
+
+    #[test]
+    fn an_announcement_is_held_to_the_same_caps_as_a_query() {
+        assert!(check_packet(0).is_err());
+        assert!(check_packet(MAX_PACKET + 1).is_err());
+        assert!(check_packet(MAX_PACKET).is_ok());
     }
 
     #[test]
