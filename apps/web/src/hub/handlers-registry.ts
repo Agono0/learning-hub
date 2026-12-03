@@ -2059,7 +2059,7 @@ add('themes/harness/run', themesHarnessRunRoute)
 // #1438's handler modules had a route shim and no registry entry (check:route-wiring,
 // notRegistered after the merge), so the native webview worker never saw the raids, the shared
 // course links, the catalogue, the course preview or the exam drill.
-import * as coursesSlugPreviewRoute from '../server/handlers/courses/[slug]/preview/route'
+import * as coursesSlugPreviewRoute from '../server/handlers/courses/[id]/preview/route'
 import * as coursesSharedTokenEnrolRoute from '../server/handlers/courses/shared/[token]/enrol/route'
 import * as coursesSharedTokenRoute from '../server/handlers/courses/shared/[token]/route'
 import * as coursesSharedTokenWithdrawRoute from '../server/handlers/courses/shared/[token]/withdraw/route'
@@ -2072,7 +2072,7 @@ import * as raidsIdLeaveRoute from '../server/handlers/raids/[id]/leave/route'
 import * as raidsIdResultRoute from '../server/handlers/raids/[id]/result/route'
 import * as raidsIdRoute from '../server/handlers/raids/[id]/route'
 import * as raidsRoute from '../server/handlers/raids/route'
-add('courses/[slug]/preview', coursesSlugPreviewRoute)
+add('courses/[id]/preview', coursesSlugPreviewRoute)
 add('courses/shared/[token]/enrol', coursesSharedTokenEnrolRoute)
 add('courses/shared/[token]', coursesSharedTokenRoute)
 add('courses/shared/[token]/withdraw', coursesSharedTokenWithdrawRoute)
