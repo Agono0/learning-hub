@@ -14,6 +14,7 @@ import {
   parsePageIcon,
 } from '@learning-hub/core/pages/identity'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageScope } from '../route'
 const patch = z
   .object({
@@ -32,14 +33,16 @@ const patch = z
   .strict()
 type Context = { params: Promise<{ id: string }> }
 export const GET = withRoute(async (req: Request, ctx: Context) => {
+  requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params
   return pageAction(() => Response.json(getStoredPage(id, pageScope(req))))
 })
 export const PATCH = withRoute(async (req: Request, ctx: Context) => {
+  const principal = requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params,
     body = await readJson(req, patch)
   return pageAction(() => {
-    const workspaceId = pageScope(req)
+    const workspaceId = pageScope(req, 'content.edit')
     // An icon or a cover that cannot be painted is refused, never quietly stored as nothing.
     if (body.icon != null && parsePageIcon(body.icon) === null)
       return Response.json({ error: 'invalid-icon' }, { status: 400 })
@@ -51,17 +54,19 @@ export const PATCH = withRoute(async (req: Request, ctx: Context) => {
       workspaceId,
       pageId: id,
       action: auditActionFor(body),
+      actorId: principal.actorId,
       detail: body.title ?? Object.keys(body).join(', '),
     })
     return Response.json({ page })
   })
 })
 export const DELETE = withRoute(async (req: Request, ctx: Context) => {
+  const principal = requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params
   return pageAction(() => {
-    const workspaceId = pageScope(req)
+    const workspaceId = pageScope(req, 'content.delete')
     const result = changeStoredPageTree(id, workspaceId, { kind: 'trash' })
-    appendPageAudit({ workspaceId, pageId: id, action: 'trash' })
+    appendPageAudit({ workspaceId, pageId: id, action: 'trash', actorId: principal.actorId })
     // HIS-073: a trashed page stays restorable, so the log row points at it and is not permanent.
     logDeletion({
       itemType: 'page',

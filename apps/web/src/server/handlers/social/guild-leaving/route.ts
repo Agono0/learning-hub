@@ -7,7 +7,7 @@
 import { z } from 'zod'
 import { closureOf, leaveAsLeader, leavingState } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
-import { bindCaller, withSessionAlias } from '@/server/social/identity'
+import { bindCaller, callerAlias, withSessionAlias } from '@/server/social/identity'
 import { suspensionRefusal } from '@/server/social/write-guard'
 
 const alias = z.string().trim().min(1).max(60)
@@ -28,6 +28,7 @@ const STATUS: Record<string, number> = {
 }
 
 export const GET = withRoute(async (req: Request) => {
+  await callerAlias(req)
   const url = new URL(req.url)
   const gid = Number(url.searchParams.get('guildId'))
   if (!Number.isInteger(gid) || gid <= 0) {

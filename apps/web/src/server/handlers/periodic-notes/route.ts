@@ -14,6 +14,7 @@ import {
 } from '@learning-hub/core/note-system/index'
 import { isDailyDate } from '@learning-hub/core/pages/index'
 import { ApiError, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageScope } from '../pages/route'
 
 /**
@@ -41,7 +42,7 @@ const open = z
 
 export const GET = withRoute(async (req: Request) =>
   pageAction(() => {
-    const scope = pageScope(req)
+    const scope = pageScope(req, 'content.edit')
     const url = new URL(req.url)
     const kind = z.enum(PERIODIC_KINDS).safeParse(url.searchParams.get('kind'))
     if (!kind.success) throw new ApiError(400, 'kind must be weekly, monthly, quarterly or yearly')
@@ -62,9 +63,10 @@ export const GET = withRoute(async (req: Request) =>
   }),
 )
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req, { allowMember: true })
   const body = await readJson(req, open)
   return pageAction(() => {
-    const scope = pageScope(req)
+    const scope = pageScope(req, 'content.edit')
     const weekStart = getWeekStart(scope)
     let key = body.key
     if (key === undefined) {
@@ -87,8 +89,9 @@ export const POST = withRoute(async (req: Request) => {
   })
 })
 export const PUT = withRoute(async (req: Request) => {
+  requirePrincipal(req, { allowMember: true })
   const body = await readJson(req, z.object({ weekStart: z.enum(WEEK_STARTS) }).strict())
   return pageAction(() =>
-    Response.json({ weekStart: setWeekStart(pageScope(req), body.weekStart) }),
+    Response.json({ weekStart: setWeekStart(pageScope(req, 'content.edit'), body.weekStart) }),
   )
 })

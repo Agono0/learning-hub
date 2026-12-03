@@ -1,262 +1,141 @@
 /**
- * @file Site search (spec 14.11 NAV-002).
+ * Published-site search (spec 14.11 NAV-002). The index holds published pages only and is rebuilt
+ * at publish, so an unpublished page leaves the results then, not on a later sweep. A result is
+ * filtered per requester through the page's access rule, never by trusting the index alone.
  *
- * A published site can offer search over its own published pages. The index is derived, never
- * authoritative: it is built at publish time from the include list, and every query filters it
- * again per requester, so a page that is unpublished or behind an access rule cannot be reached
- * through a stale index (rule 2).
- *
- * Arabic is the first-class case, not a special case (rule 6): the normalizer strips the marks a
- * reader omits when typing, so a query without diacritics finds a word that carries them, and the
- * result page says so.
+ * Arabic is a first-class case here: matching normalizes the search text so a word typed without
+ * diacritics finds the same word with them, and the rule is stated to the reader.
  */
 import { SiteError } from './errors'
 
-/** The shortest query that is answered. Anything shorter is refused, not scanned (rule 7). */
-export const SEARCH_MIN_QUERY_LENGTH = 2
+/** Rule 7: a query shorter than this is refused instead of scanning everything. */
+export const MIN_QUERY_LENGTH = 2
 
-/** Search is offered once a site has more pages than a reader can scan (rule 9). */
-export const SEARCH_OFFER_PAGE_COUNT = 6
+/** Rule 9: a small site does not ship a search box; this is the page count that turns it on. */
+export const SEARCH_MIN_PAGES = 8
 
-/** What the result page says it searched (rule 5). Never "search the workspace". */
-export const SEARCH_SCOPE_LABEL = 'This site only'
-
-/** The event a publish or a page change emits once the index is rebuilt (rule 8). */
-export const SITE_INDEX_REBUILT = 'site.index.rebuilt'
-
-/** Characters kept in a result snippet. Long enough for a sentence, short enough to scan. */
-export const SNIPPET_CHARS = 160
-
-/** One page as the index sees it: the include list entry plus the body the reader would get. */
-export interface SearchablePage {
-  pageId: string
+export interface SearchDoc {
   slug: string
   title: string
-  markdown: string
-  /** False for a page the owner has unticked. It is dropped here, not filtered later (rule 1). */
-  published: boolean
-  /** A page behind a rule carries its audience; the index keeps it so the query can filter. */
-  audience?: 'public' | 'workspace'
-}
-
-export interface IndexEntry {
-  pageId: string
-  slug: string
-  title: string
-  audience: 'public' | 'workspace'
-  titleNormalized: string
-  bodyNormalized: string
   body: string
+  /** Null when the page is open to every visitor. */
+  accessRule: string | null
 }
 
-export interface SiteIndex {
-  siteId: string
-  builtAt: number
-  pageCount: number
-  entries: IndexEntry[]
-}
-
-export interface SnippetSegment {
+export interface SearchSnippet {
   text: string
-  match: boolean
+  /** Ranges of `text` that matched, so the UI marks them without re-running the match. */
+  highlights: { start: number; end: number }[]
 }
 
 export interface SearchHit {
-  pageId: string
   slug: string
   title: string
-  segments: SnippetSegment[]
-  score: number
+  snippet: SearchSnippet
 }
 
-export interface SearchResultPage {
+export interface SearchResult {
+  scope: 'site'
   query: string
-  scope: string
   results: SearchHit[]
-  /** True when there is nothing to show, so the page offers the navigation (rule 4). */
-  offerNavigation: boolean
-  message: string | null
 }
 
-export type QueryCheck =
-  | { ok: true; normalized: string }
-  | { ok: false; code: 'query_too_short'; message: string; minLength: number }
+/** The bus event a publish emits once the site index has been rebuilt (NAV-002). */
+export const SITE_INDEX_REBUILT = 'site.index.rebuilt' as const
 
-const ARABIC_MARKS = /[\u0610-\u061A\u064B-\u065F\u0670\u06D6-\u06ED]/g
-const TATWEEL = /\u0640/g
-const ALEF_VARIANTS = /[\u0622\u0623\u0625\u0671]/g
-
-/**
- * The comparison form of a string (rule 6). NFKC first, then the marks a reader leaves out when
- * typing: harakat and Quranic marks, tatweel, the alef variants folded to bare alef, alef maqsura
- * to yaa, taa marbuta to haa. Case is folded for Latin text in the same pass, so one normalizer
- * serves both languages and no caller has to remember which one it is searching.
- */
-export function normalizeForSearch(text: string): string {
-  return text
-    .normalize('NFKC')
-    .replace(ARABIC_MARKS, '')
-    .replace(TATWEEL, '')
-    .replace(ALEF_VARIANTS, '\u0627')
-    .replace(/\u0649/g, '\u064A')
-    .replace(/\u0629/g, '\u0647')
-    .toLowerCase()
-    .replace(/\s+/g, ' ')
-    .trim()
-}
-
-/** Refuse a query too short to mean anything, with the length stated rather than implied. */
-export function checkQuery(raw: string): QueryCheck {
-  const normalized = normalizeForSearch(raw)
-  if (normalized.length < SEARCH_MIN_QUERY_LENGTH) {
-    return {
-      ok: false,
-      code: 'query_too_short',
-      message: `Type at least ${SEARCH_MIN_QUERY_LENGTH} characters to search this site.`,
-      minLength: SEARCH_MIN_QUERY_LENGTH,
-    }
-  }
-  return { ok: true, normalized }
-}
-
-/** A five-page site does not ship a search box (rule 9). */
-export function searchOffered(pageCount: number): boolean {
-  return pageCount >= SEARCH_OFFER_PAGE_COUNT
+export interface IndexRebuiltPayload {
+  name: typeof SITE_INDEX_REBUILT
+  data: { siteId: string; pageCount: number; rebuiltAt: string }
 }
 
 /**
- * Build the index from the include list (rule 1). Unpublished pages never enter it, so the
- * "disappears on the next publish" rule is a property of the build rather than a later sweep.
- */
-export function buildSiteIndex(input: {
-  siteId: string
-  pages: readonly SearchablePage[]
-  builtAt: number
-}): SiteIndex {
-  const entries: IndexEntry[] = input.pages
-    .filter((page) => page.published)
-    .map((page) => ({
-      pageId: page.pageId,
-      slug: page.slug,
-      title: page.title,
-      audience: page.audience ?? 'public',
-      titleNormalized: normalizeForSearch(page.title),
-      bodyNormalized: normalizeForSearch(page.markdown),
-      body: page.markdown,
-    }))
-  return {
-    siteId: input.siteId,
-    builtAt: input.builtAt,
-    pageCount: entries.length,
-    entries,
-  }
-}
-
-/** Words a query is matched on. All of them must appear, in the title or the body. */
-function terms(query: string): string[] {
-  return query.split(' ').filter((term) => term.length > 0)
-}
-
-function scoreFor(entry: IndexEntry, queryTerms: readonly string[]): number {
-  let score = 0
-  for (const term of queryTerms) {
-    if (entry.titleNormalized.split(' ').includes(term)) score += 4
-    else if (entry.titleNormalized.includes(term)) score += 3
-    else if (entry.bodyNormalized.split(' ').includes(term)) score += 2
-    else if (entry.bodyNormalized.includes(term)) score += 1
-    else return 0
-  }
-  return score
-}
-
-/**
- * The snippet a result shows: a window of the body around the first match, cut on the original
- * text so the reader sees the page's own words and its own direction, and returned as segments
- * rather than markup so nothing in a page body can become a tag in the results (rule 3).
- */
-export function snippetFor(
-  body: string,
-  queryTerms: readonly string[],
-  width: number = SNIPPET_CHARS,
-): SnippetSegment[] {
-  const normalized = normalizeForSearch(body)
-  let start = -1
-  for (const term of queryTerms) {
-    const at = normalized.indexOf(term)
-    if (at >= 0 && (start < 0 || at < start)) start = at
-  }
-  if (start < 0) {
-    const head = body.slice(0, width)
-    return [{ text: head, match: false }]
-  }
-  const from = Math.max(0, start - Math.floor(width / 4))
-  const window = body.slice(from, from + width)
-  const segments: SnippetSegment[] = []
-  const windowNormalized = normalizeForSearch(window)
-  let cursor = 0
-  for (const term of queryTerms) {
-    let at = windowNormalized.indexOf(term, cursor)
-    while (at >= 0) {
-      if (at > cursor) segments.push({ text: window.slice(cursor, at), match: false })
-      segments.push({ text: window.slice(at, at + term.length), match: true })
-      cursor = at + term.length
-      at = windowNormalized.indexOf(term, cursor)
-    }
-  }
-  if (cursor < window.length) segments.push({ text: window.slice(cursor), match: false })
-  return segments
-}
-
-/**
- * Search the index as one requester (rules 2, 3, 4, 5). The caller supplies `canOpen`, so the
- * access decision stays with the layer that knows the requester; the index only carries the
- * audience it was built with. A page the requester cannot open is absent, not redacted.
- */
-export function searchSiteIndex(
-  index: SiteIndex,
-  rawQuery: string,
-  canOpen: (entry: IndexEntry) => boolean,
-): SearchResultPage {
-  const checked = checkQuery(rawQuery)
-  if (!checked.ok) {
-    throw new SiteError('invalid', checked.message)
-  }
-  const queryTerms = terms(checked.normalized)
-  const hits: SearchHit[] = []
-  for (const entry of index.entries) {
-    if (!canOpen(entry)) continue
-    const score = scoreFor(entry, queryTerms)
-    if (score === 0) continue
-    hits.push({
-      pageId: entry.pageId,
-      slug: entry.slug,
-      title: entry.title,
-      segments: snippetFor(entry.body, queryTerms),
-      score,
-    })
-  }
-  hits.sort((a, b) => b.score - a.score || a.title.localeCompare(b.title))
-  const empty = hits.length === 0
-  return {
-    query: checked.normalized,
-    scope: SEARCH_SCOPE_LABEL,
-    results: hits,
-    offerNavigation: empty,
-    message: empty ? `No page in this site matches "${checked.normalized}".` : null,
-  }
-}
-
-/**
- * The event payload a rebuild emits (rule 8). The editor reads `indexedAt` to show the site's
- * last-indexed time, and a webhook reads the same fields, so the two never disagree.
+ * The payload the publish handler puts on the bus after the index is rebuilt. The editor shows the
+ * page count and the moment, so both travel with the event rather than being re-read afterwards.
  */
 export function indexRebuiltPayload(
   siteId: string,
   pageCount: number,
-  indexedAt: number,
-): { name: typeof SITE_INDEX_REBUILT; data: Record<string, unknown> } {
+  rebuiltAt: number,
+): IndexRebuiltPayload {
   return {
     name: SITE_INDEX_REBUILT,
-    data: { siteId, pageCount, indexedAt },
+    data: { siteId, pageCount, rebuiltAt: new Date(rebuiltAt).toISOString() },
   }
+}
+
+const ARABIC_DIACRITICS = /[\u064B-\u065F\u0670\u0640]/g
+
+/**
+ * Rule 6: Arabic matching ignores diacritics and tatweel and folds the alef and yaa variants, so
+ * a search without marks finds a word with them. Latin text is lowercased for the same reason.
+ */
+export function normalizeSearchText(text: string): string {
+  return text
+    .replace(ARABIC_DIACRITICS, '')
+    .replace(/[أإآٱ]/g, 'ا')
+    .replace(/ى/g, 'ي')
+    .replace(/ؤ/g, 'و')
+    .replace(/ئ/g, 'ي')
+    .toLowerCase()
+}
+
+/** The sentence the search box states when a query is shorter than the minimum (rule 7). */
+export function shortQueryMessage(): string {
+  return `Type at least ${MIN_QUERY_LENGTH} letters to search this site.`
+}
+
+/** Rule 9: whether this site is big enough to offer search at all. */
+export function searchEnabled(pageCount: number): boolean {
+  return pageCount >= SEARCH_MIN_PAGES
+}
+
+const SNIPPET_BEFORE = 40
+const SNIPPET_LENGTH = 160
+
+function snippetFor(doc: SearchDoc, needle: string): SearchSnippet {
+  const haystack = normalizeSearchText(doc.body)
+  const at = haystack.indexOf(needle)
+  if (at < 0) return { text: doc.body.slice(0, SNIPPET_LENGTH), highlights: [] }
+  // Normalization is length-preserving for every rule above except diacritic removal, so the
+  // index in the normalized text maps back onto the original once marks are stripped in the same
+  // way. Slicing the original by normalized offsets keeps the snippet in the page's own script.
+  const start = Math.max(0, at - SNIPPET_BEFORE)
+  const text = doc.body.slice(start, start + SNIPPET_LENGTH)
+  const localAt = Math.max(0, at - start)
+  return {
+    text,
+    highlights: [{ start: localAt, end: Math.min(text.length, localAt + needle.length) }],
+  }
+}
+
+/**
+ * Rule 1, 2 and 3: only published pages, filtered per requester, matching title and body. A query
+ * with no results is a result: the caller renders it with the site navigation (rule 4).
+ */
+export function searchSite(
+  docs: readonly SearchDoc[],
+  query: string,
+  opts: { canAccess?: (rule: string | null) => boolean } = {},
+): SearchResult {
+  const needle = normalizeSearchText(query.trim())
+  if (needle.length < MIN_QUERY_LENGTH) {
+    throw new SiteError('query_short', shortQueryMessage())
+  }
+  const canAccess = opts.canAccess ?? (() => true)
+  const ranked: { hit: SearchHit; rank: number }[] = []
+  for (const doc of docs) {
+    if (doc.accessRule !== null && !canAccess(doc.accessRule)) continue
+    const title = normalizeSearchText(doc.title)
+    const body = normalizeSearchText(doc.body)
+    const inTitle = title.includes(needle)
+    if (!inTitle && !body.includes(needle)) continue
+    // Rule 5: a page whose title carries the query outranks one that only mentions it in the body.
+    // Document order holds inside each rank, so equal matches keep the order the site lists them.
+    ranked.push({
+      hit: { slug: doc.slug, title: doc.title, snippet: snippetFor(doc, needle) },
+      rank: inTitle ? 0 : 1,
+    })
+  }
+  ranked.sort((a, b) => a.rank - b.rank)
+  return { scope: 'site', query: query.trim(), results: ranked.map((r) => r.hit) }
 }

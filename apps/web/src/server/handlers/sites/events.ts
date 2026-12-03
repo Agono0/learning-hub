@@ -3,17 +3,29 @@
  * (spec 14.6 WHK-003). A delivery failure never fails the publish: the site is already readable,
  * and the endpoint's own health records the failure.
  *
- * The sender is the runtime's `fetch`, pinned by `ownHosts` in the delivery layer, so a site event
- * can never be pointed back at our own API.
+ * Two guards, in this order, and neither replaces the other:
+ * - the delivery layer re-checks the endpoint URL with the host policy before every send, which is
+ *   a cheap string refusal;
+ * - the send itself goes through the registered address-pinned transport, so the socket opens only
+ *   to an address that was resolved and checked. A hostname that answers with a private address is
+ *   refused at connect time, which the string check cannot see.
+ *
+ * With no transport registered the send is refused, never sent with the global `fetch`.
  */
 import { publishEvent, type Sender } from '@learning-hub/db'
+import { getPinnedSender } from '@/server/pinned-sender'
 
-const send: Sender = async (req) => {
+/** The sender `emitSiteEvent` delivers through. Exported so tests can drive it directly. */
+export const siteEventSender: Sender = async (req) => {
   const started = Date.now()
+  const send = getPinnedSender()
+  if (!send) {
+    return { error: 'blocked', durationMs: Date.now() - started }
+  }
   const controller = new AbortController()
   const timer = setTimeout(() => controller.abort(), req.timeoutMs)
   try {
-    const res = await fetch(req.url, {
+    const res = await send(req.url, {
       method: 'POST',
       headers: req.headers,
       body: req.body,
@@ -22,8 +34,9 @@ const send: Sender = async (req) => {
     })
     return { status: res.status, durationMs: Date.now() - started }
   } catch (error) {
+    const name = error instanceof Error ? error.name : 'network'
     return {
-      error: error instanceof Error ? error.name : 'network',
+      error: name === 'AddressRefusedError' ? 'blocked' : name,
       durationMs: Date.now() - started,
     }
   } finally {
@@ -43,7 +56,7 @@ export async function emitSiteEvent(
   ownHosts: string[],
 ): Promise<void> {
   try {
-    await publishEvent({ workspaceId, type, data }, { send, ownHosts })
+    await publishEvent({ workspaceId, type, data }, { send: siteEventSender, ownHosts })
   } catch {
     // The event stream is best effort for the caller; the site action already committed.
   }
