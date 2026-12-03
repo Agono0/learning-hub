@@ -56,6 +56,16 @@ describe('text size', () => {
     expect(container.querySelector('p')?.style.fontSize).toBe('2em')
   })
 
+  it('reads the text size the appearance applier writes, not a prop of its own', () => {
+    // The page passes no textScale, so the size comes from `--lh-font-scale` on the root, which is
+    // what AppearanceApplier writes. Faking only the prop would leave that read unproven: a wrong
+    // property name would keep every other case green.
+    document.documentElement.style.setProperty('--lh-font-scale', '1.5')
+    const { container } = render(<FocusClock secondsLeft={60} locale="en" />)
+    expect(container.querySelector('p')?.style.fontSize).toBe('1.5em')
+    document.documentElement.style.removeProperty('--lh-font-scale')
+  })
+
   it('never shrinks below 100%', () => {
     const { container } = render(<FocusClock secondsLeft={60} locale="en" textScale={0.4} />)
     expect(container.querySelector('p')?.style.fontSize).toBe('1em')
