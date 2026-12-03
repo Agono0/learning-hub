@@ -84,9 +84,13 @@ export function assertWebhookCatalogBoundary(events: readonly string[]): void {
   }
 }
 
-/** True when every name the platform's own catalog carries is webhook-safe.
+/** True when every name the platform's own catalog offers to webhooks is webhook-safe.
+ * The webhook system's own events (WEBHOOK_SELF_EVENTS, endpoints.ts) are left out of the offer on
+ * purpose. That is a scope decision, not a belief that they are uninteresting: the better
+ * long-term shape is "subscribable, but never to itself", since `webhook.disabled` delivered to a
+ * different endpoint is useful and only self-delivery is a loop.
  * The boundary test calls this, so a future catalog addition that lands on the
  * far side fails loudly rather than quietly. */
 export function catalogIsWebhookSafe(): boolean {
-  return CATALOG_EVENTS.every((name) => classifyWebhookEvent(name) !== 'excluded')
+  return subscribableEvents().every((name) => classifyWebhookEvent(name) !== 'excluded')
 }

@@ -17,9 +17,9 @@ import { pageAction, pageScope } from '../pages/route'
  * DELETE ?name=            remove a declaration (values on notes are untouched)
  */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { allowMember: true })
   return pageAction(() => {
-    const scope = pageScope(req)
+    const scope = pageScope(req, 'content.read')
     return Response.json({
       defs: listPropertyDefs(scope),
       usage: listPropertyUsage(scope),
@@ -28,19 +28,19 @@ export const GET = withRoute(async (req: Request) => {
   })
 })
 export const PUT = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { allowMember: true })
   const body = await readJson(
     req,
     z.object({ name: z.string().max(200), type: z.enum(PROPERTY_TYPES) }).strict(),
   )
   return pageAction(() =>
-    Response.json({ def: setPropertyDef(pageScope(req), body.name, body.type) }),
+    Response.json({ def: setPropertyDef(pageScope(req, 'content.edit'), body.name, body.type) }),
   )
 })
 export const DELETE = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { allowMember: true })
   return pageAction(() => {
     const name = new URL(req.url).searchParams.get('name') ?? ''
-    return Response.json({ deleted: deletePropertyDef(pageScope(req), name) })
+    return Response.json({ deleted: deletePropertyDef(pageScope(req, 'content.delete'), name) })
   })
 })

@@ -106,7 +106,7 @@ export function NoteGraphView() {
   }
 
   return (
-    <main className="mx-auto max-w-4xl p-4" data-testid="note-graph">
+    <div className="mx-auto max-w-4xl p-4" data-testid="note-graph">
       <h1 className="text-xl font-semibold">Graph view</h1>
       <div className="mt-3 flex flex-wrap items-center gap-4">
         <div className="flex items-center gap-1" role="group" aria-label={t('graph.local.title')}>
@@ -247,7 +247,7 @@ export function NoteGraphView() {
           })}
         </svg>
       )}
-    </main>
+    </div>
   )
 }
 

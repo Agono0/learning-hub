@@ -46,6 +46,7 @@ import {
   transferOwnership,
   workspaceEmptinessCounts,
   workspaces,
+  workspaceAuditLog,
   workspaceMembers,
   type LearningHubDB,
 } from '../src/index'
@@ -161,6 +162,37 @@ describe('slugs (WCR-002)', () => {
 })
 
 describe('member admin (ADX-001/003/004)', () => {
+  it('lets an admin lower their own role only while another admin remains (PRM-105)', () => {
+    const { created, owner } = setup()
+    const join = (email: string) => {
+      const inv = createInvite(
+        { workspaceId: created.workspaceId, actorId: owner.id, email, role: 'admin' },
+        { db, now: NOW },
+      )
+      return acceptInvite(
+        { token: inv.token, signedInEmail: email, acceptedBy: email },
+        { db, now: NOW },
+      ).memberId
+    }
+    const first = join('a1@x.com')
+    const self = (memberId: string, newRole: string) =>
+      changeMemberRole(
+        { workspaceId: created.workspaceId, actorId: memberId, memberId, newRole },
+        { db },
+      )
+    expect(() => self(first, 'editor')).toThrow(/last admin/)
+    const second = join('a2@x.com')
+    expect(() => self(first, 'owner')).toThrow(/lower your own role/)
+    expect(self(first, 'editor')).toEqual({ memberId: first, role: 'editor' })
+    expect(() => self(second, 'editor')).toThrow(/last admin/)
+    const events = db
+      .select()
+      .from(workspaceAuditLog)
+      .all()
+      .filter((e) => e.workspaceId === created.workspaceId && e.action === 'member.self_demoted')
+    expect(events).toHaveLength(1)
+  })
+
   it('refuses self role change and last-owner demotion (ADX-001 rules 4 and 6)', () => {
     const { created, owner } = setup()
     expect(() =>
@@ -478,6 +510,50 @@ describe('invites (INV-001/002/003)', () => {
   })
 })
 
+describe('recording a domain verification (INV-004 rule 2)', () => {
+  it('refuses a member whose role does not include settings.domains', () => {
+    const { created, owner } = setup()
+    const { domainId } = registerDomain(
+      { workspaceId: created.workspaceId, actorId: owner.id, domain: 'team.com' },
+      { db },
+    )
+    const editorId = 'member-editor'
+    db.insert(workspaceMembers)
+      .values({
+        id: editorId,
+        workspaceId: created.workspaceId,
+        email: 'e@team.com',
+        displayName: 'Editor',
+        role: 'editor',
+        state: 'active',
+        joinedAt: NOW,
+      })
+      .run()
+    expect(() =>
+      markDomainVerified(
+        {
+          workspaceId: created.workspaceId,
+          actorId: editorId,
+          domainId,
+          method: 'dns-txt',
+          ok: true,
+        },
+        { db },
+      ),
+    ).toThrow(/settings.domains/)
+    markDomainVerified(
+      {
+        workspaceId: created.workspaceId,
+        actorId: owner.id,
+        domainId,
+        method: 'dns-txt',
+        ok: true,
+      },
+      { db },
+    )
+  })
+})
+
 describe('custom roles and domains (ADX-002, INV-004)', () => {
   it('creates a custom role capped by the creator (ADX-002 rule 2)', () => {
     const { created, owner } = setup()
@@ -531,7 +607,13 @@ describe('custom roles and domains (ADX-002, INV-004)', () => {
       ),
     ).toThrow(/verify the domain/)
     markDomainVerified(
-      { workspaceId: created.workspaceId, domainId, method: 'dns-txt', ok: true },
+      {
+        workspaceId: created.workspaceId,
+        actorId: owner.id,
+        domainId,
+        method: 'dns-txt',
+        ok: true,
+      },
       { db },
     )
     setDomainJoinEnabled(

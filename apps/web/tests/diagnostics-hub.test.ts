@@ -73,6 +73,9 @@ describe('diagnostics entry point', () => {
     const html = render()
     expect(html).toContain('href="/diagnostics/spec-honesty"')
     expect(html).toContain('href="/diagnostics/capacity"')
+    // The verify-changed screen had no link anywhere; the hub is where it is reached.
+    expect(html).toContain('href="/diagnostics/verify"')
+    expect(html).toContain(en.t('diagnostics.verify.title'))
     expect(html).toContain(en.t('diagnostics.hub.title'))
     // With no measurement loaded yet the cards say so instead of showing a blank number.
     expect(html).toContain(en.t('diagnostics.hub.reading'))

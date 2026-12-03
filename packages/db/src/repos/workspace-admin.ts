@@ -20,7 +20,7 @@
  * - seat-affecting actions (accept, revoke, domain join) go through the one
  *   seat counter in core (ENT-004 rule 1), never a local re-count.
  */
-import { and, desc, eq, gt, isNull } from 'drizzle-orm'
+import { and, desc, eq, gt, isNull, ne } from 'drizzle-orm'
 import { bumpWorkspaceAccessRevision } from './workspace-access'
 import {
   decideCustomRoleCreate,
@@ -37,6 +37,7 @@ import {
   decideMemberRemoval,
   decideOwnershipTransfer,
   decideRoleChange,
+  decideSelfDemotion,
   decideSettingWrite,
   decideSlugChange,
   decideWorkspaceDeleteConfirm,
@@ -50,7 +51,10 @@ import {
   type InviteListRow,
   type WorkspaceAuditAction,
 } from '@learning-hub/core/workspace'
+import { planReassignment, reassignmentSummary } from '@learning-hub/core/access/index'
 import { countSeats, type SeatSubject } from '@learning-hub/core/plans'
+import { limitsForPlan } from '@learning-hub/core/workspace'
+import { checkGrantCeiling } from '@learning-hub/core/access/index'
 import { sha256Hex } from '@learning-hub/core/crypto-sync'
 import { getDb, type LearningHubDB } from '../index'
 import {
@@ -60,17 +64,22 @@ import {
   inviteHourWindow,
 } from './invites'
 import { ValidationError } from '../review-service'
+import { appendAuditEvent, loadMemberCapabilities } from './workspace-audit-trail'
 import {
+  pageShareGrants,
   workspaceAuditLog,
   workspaceDeletions,
   workspaceDomains,
   workspaceInvites,
   workspaceMembers,
+  workspacePages,
   workspaceRoles,
   workspaceSettings,
   workspaceSlugRedirects,
   workspaces,
+  accessGrants,
 } from '../schema'
+import { revokeMemberSessions } from './member-sessions'
 
 /** id helper: url-safe, unguessable enough for registry rows. */
 function newId(): string {
@@ -88,7 +97,7 @@ function hashInviteToken(token: string): string {
 }
 
 /** Write one audit entry. Always called inside the change's transaction. */
-function writeAudit(
+export function writeAudit(
   tx: LearningHubDB,
   entry: {
     workspaceId: string
@@ -100,21 +109,37 @@ function writeAudit(
     at?: string
   },
 ): void {
-  tx.insert(workspaceAuditLog)
-    .values({
-      workspaceId: entry.workspaceId,
-      actor: entry.actor,
-      action: entry.action,
-      target: entry.target,
-      oldValue: entry.oldValue ?? null,
-      newValue: entry.newValue ?? null,
-      at: entry.at ?? new Date().toISOString(),
-    })
-    .run()
+  appendAuditEvent(tx, {
+    workspaceId: entry.workspaceId,
+    actor: entry.actor,
+    action: entry.action,
+    target: entry.target,
+    oldValue: entry.oldValue ?? null,
+    newValue: entry.newValue ?? null,
+    at: entry.at,
+    // A system actor names the job it ran as (PRM-044 rule 4); the action is the job's name here.
+    surfaceDetail: entry.actor === 'system' ? entry.action : undefined,
+  })
 }
 
 /** Active owner count inside a transaction (the last-owner guards read this). */
-function ownerCount(tx: LearningHubDB, workspaceId: string): number {
+function adminCountExcept(tx: LearningHubDB, workspaceId: string, exceptId: string): number {
+  return tx
+    .select({ id: workspaceMembers.id })
+    .from(workspaceMembers)
+    .where(
+      and(
+        eq(workspaceMembers.workspaceId, workspaceId),
+        eq(workspaceMembers.role, 'admin'),
+        eq(workspaceMembers.state, 'active'),
+        isNull(workspaceMembers.removedAt),
+        ne(workspaceMembers.id, exceptId),
+      ),
+    )
+    .all().length
+}
+
+export function ownerCount(tx: LearningHubDB, workspaceId: string): number {
   return tx
     .select({ id: workspaceMembers.id })
     .from(workspaceMembers)
@@ -122,6 +147,22 @@ function ownerCount(tx: LearningHubDB, workspaceId: string): number {
       and(
         eq(workspaceMembers.workspaceId, workspaceId),
         eq(workspaceMembers.role, 'owner'),
+        eq(workspaceMembers.state, 'active'),
+        isNull(workspaceMembers.removedAt),
+      ),
+    )
+    .all().length
+}
+
+/** Active admin count inside a transaction (PRM-104 rule 5: the last admin stays). */
+export function adminCount(tx: LearningHubDB, workspaceId: string): number {
+  return tx
+    .select({ id: workspaceMembers.id })
+    .from(workspaceMembers)
+    .where(
+      and(
+        eq(workspaceMembers.workspaceId, workspaceId),
+        eq(workspaceMembers.role, 'admin'),
         eq(workspaceMembers.state, 'active'),
         isNull(workspaceMembers.removedAt),
       ),
@@ -137,14 +178,14 @@ function getMember(tx: LearningHubDB, workspaceId: string, memberId: string) {
     .get()
 }
 
-function requireMember(tx: LearningHubDB, workspaceId: string, memberId: string) {
+export function requireMember(tx: LearningHubDB, workspaceId: string, memberId: string) {
   const member = getMember(tx as unknown as LearningHubDB, workspaceId, memberId)
   if (!member) throw new ValidationError(`no member ${memberId} in workspace ${workspaceId}`)
   return member
 }
 
 /** Capability gate: the actor must hold the capability through their role. */
-function requireCapability(
+export function requireCapability(
   tx: LearningHubDB,
   workspaceId: string,
   actorId: string,
@@ -153,7 +194,9 @@ function requireCapability(
   const actor = requireMember(tx as unknown as LearningHubDB, workspaceId, actorId)
   if (actor.state !== 'active')
     throw new ValidationError('a suspended or removed member cannot act')
-  if (!roleCan({ baseRole: actor.role as never }, capability)) {
+  // Built-in and custom roles resolve the same way (ADX-002): a custom role id is not a base role.
+  const held = loadMemberCapabilities(workspaceId, actorId, { db: tx }).capabilities
+  if (!held.includes(capability)) {
     throw new ValidationError(`your role does not include "${capability}"`)
   }
   return actor
@@ -420,7 +463,14 @@ export function listMembers(workspaceId: string, opts: { db?: LearningHubDB } = 
 
 /** Change a member's role (ADX-001 rules 4 and 6): never your own, never the last owner. */
 export function changeMemberRole(
-  input: { workspaceId: string; actorId: string; memberId: string; newRole: string },
+  input: {
+    workspaceId: string
+    actorId: string
+    memberId: string
+    newRole: string
+    /** PRM-105 rule 1: an open ownership transfer freezes the owner's own role. */
+    transferPending?: boolean
+  },
   opts: { db?: LearningHubDB; now?: string } = {},
 ) {
   const db = opts.db ?? getDb()
@@ -438,8 +488,56 @@ export function changeMemberRole(
       target: { ...target, lastActivityDate: target.lastActivityDate, joinedAt: target.joinedAt },
       newRole: input.newRole,
       ownerCount: ownerCount(tx as unknown as LearningHubDB, input.workspaceId),
+      otherAdminCount: adminCountExcept(
+        tx as unknown as LearningHubDB,
+        input.workspaceId,
+        input.memberId,
+      ),
     })
     if (!decision.ok) throw new ValidationError(decision.reason)
+    // PRM-105: lowering your OWN role has two extra guards the plain role change
+    // does not carry — the last admin cannot step down, and an open ownership
+    // transfer freezes the owner's role. The audit names the self case so the
+    // log can tell "an admin demoted someone" from "an admin demoted themselves".
+    const selfDemotion =
+      input.actorId === input.memberId
+        ? decideSelfDemotion({
+            actorId: input.actorId,
+            targetId: input.memberId,
+            currentRole: target.role,
+            newRole: input.newRole,
+            adminCount: adminCount(tx as unknown as LearningHubDB, input.workspaceId),
+            ownerCount: ownerCount(tx as unknown as LearningHubDB, input.workspaceId),
+            transferPending: input.transferPending ?? false,
+          })
+        : null
+    if (selfDemotion && !selfDemotion.ok) throw new ValidationError(selfDemotion.reason)
+    // PRM-107: nobody grants above their own role, and the owner role never
+    // moves through a role change (it moves through a transfer).
+    const ceiling = checkGrantCeiling({
+      actorRole: actor.role as never,
+      actorCapabilities: resolveRoleCapabilities({ baseRole: actor.role as never }) as string[],
+      actorIsServiceToken: false,
+      targetRole: input.newRole as never,
+      existingRole: target.role as never,
+    })
+    if (!ceiling.ok) {
+      writeAudit(tx as unknown as LearningHubDB, {
+        workspaceId: input.workspaceId,
+        actor: input.actorId,
+        action: 'grant.refused',
+        target: input.memberId,
+        newValue: { reason: ceiling.reason, role: input.newRole },
+        at: now,
+      })
+      throw new ValidationError(
+        ceiling.reason === 'grant_ceiling'
+          ? `you can grant up to ${actor.role}, not ${input.newRole}`
+          : ceiling.reason === 'owner_not_grantable'
+            ? 'ownership moves by transfer, not by a role change'
+            : 'your role cannot change roles',
+      )
+    }
     tx.update(workspaceMembers)
       .set({ role: input.newRole, updatedAt: Date.now() })
       .where(eq(workspaceMembers.id, input.memberId))
@@ -448,7 +546,7 @@ export function changeMemberRole(
     writeAudit(tx as unknown as LearningHubDB, {
       workspaceId: input.workspaceId,
       actor: input.actorId,
-      action: 'member.role.changed',
+      action: decision.audit.action,
       target: input.memberId,
       oldValue: decision.audit.oldRole,
       newValue: decision.audit.newRole,
@@ -471,6 +569,8 @@ export function removeMember(
     memberId: string
     branch: 'transfer' | 'archive' | 'delete' | null
     transferRecipientId?: string
+    /** PRM-103: the principal that takes over the member's content. */
+    reassignTo?: string
   },
   opts: { db?: LearningHubDB; now?: string } = {},
 ) {
@@ -491,15 +591,107 @@ export function removeMember(
       actor: { ...actor, lastActivityDate: actor.lastActivityDate, joinedAt: actor.joinedAt },
       target: { ...target, lastActivityDate: target.lastActivityDate, joinedAt: target.joinedAt },
       branch: input.branch,
-      transferRecipientId: input.transferRecipientId,
+      // PRM-103's target IS the transfer recipient: one principal takes over the
+      // member's content, and the transfer branch needs that name to be valid.
+      transferRecipientId: input.transferRecipientId ?? input.reassignTo,
       ownerCount: ownerCount(tx as unknown as LearningHubDB, input.workspaceId),
       recipientIsMember: recipient ? !recipient.removedAt : undefined,
     })
     if (!decision.ok) throw new ValidationError(decision.reason)
+    // PRM-104 rule 5: the last admin cannot be removed, and the owner never can.
+    if (
+      target.role === 'admin' &&
+      adminCount(tx as unknown as LearningHubDB, input.workspaceId) <= 1
+    ) {
+      throw new ValidationError('this is the last admin; another admin must stay to restore access')
+    }
+    // PRM-103: their content moves in the SAME transaction as the removal, so a
+    // failure leaves nobody's pages owned by a principal without access. The
+    // target defaults to the transfer recipient when the branch is transfer.
+    const reassignTarget = input.reassignTo ?? input.transferRecipientId ?? null
+    const owned = tx
+      .select({ id: workspacePages.id })
+      .from(workspacePages)
+      .where(
+        and(
+          eq(workspacePages.workspaceId, input.workspaceId),
+          eq(workspacePages.ownerPrincipalId, input.memberId),
+        ),
+      )
+      .all()
+    // A member who owns nothing has nothing to move, so the target gate (rule 1)
+    // has nothing to refuse; the dialog still requires one.
+    let reassigned: Record<string, number> = { pages: 0, decks: 0, courses: 0, blocked: 0 }
+    if (owned.length > 0) {
+      const plan = planReassignment({
+        removedPrincipalId: input.memberId,
+        targetPrincipalId: reassignTarget,
+        candidates: owned.map((row) => ({ kind: 'pages' as const, id: row.id })),
+      })
+      if (!plan.ok) throw new ValidationError(plan.reason)
+      for (const move of plan.plan.moves) {
+        tx.update(workspacePages)
+          .set({ ownerPrincipalId: reassignTarget, updatedAt: Date.parse(now) })
+          .where(eq(workspacePages.id, move.id))
+          .run()
+      }
+      reassigned = reassignmentSummary(plan.plan)
+    }
     tx.update(workspaceMembers)
-      .set({ removedAt: now, removalBranch: input.branch, state: 'active', updatedAt: Date.now() })
+      .set({
+        removedAt: now,
+        removalBranch: input.branch,
+        state: 'deleted',
+        deactivatedAt: now,
+        updatedAt: Date.now(),
+      })
       .where(eq(workspaceMembers.id, input.memberId))
       .run()
+    // PRM-104 rule 2: pending invites for the address go in the same transaction,
+    // so a removed person cannot join through a link that was already sent.
+    const revokedInvites = tx
+      .select({ id: workspaceInvites.id })
+      .from(workspaceInvites)
+      .where(
+        and(
+          eq(workspaceInvites.workspaceId, input.workspaceId),
+          eq(workspaceInvites.email, target.email),
+          isNull(workspaceInvites.acceptedAt),
+          isNull(workspaceInvites.revokedAt),
+        ),
+      )
+      .all()
+    if (revokedInvites.length > 0) {
+      tx.update(workspaceInvites)
+        .set({ revokedAt: now })
+        .where(
+          and(
+            eq(workspaceInvites.workspaceId, input.workspaceId),
+            eq(workspaceInvites.email, target.email),
+            isNull(workspaceInvites.acceptedAt),
+            isNull(workspaceInvites.revokedAt),
+          ),
+        )
+        .run()
+    }
+    // PRM-104 rule 2: the person's page grants go in the same transaction, so a rejoin starts
+    // from no access. Their audit events stay.
+    tx.delete(accessGrants)
+      .where(
+        and(
+          eq(accessGrants.workspaceId, input.workspaceId),
+          eq(accessGrants.principalKind, 'user'),
+          eq(accessGrants.principalId, input.memberId),
+        ),
+      )
+      .run()
+    // PRM-102 rule 4: the removal is immediate for authentication, so the revision moves too.
+    // A removed member's sessions stop being accepted at all, not one seat check at a time.
+    if (target.actorId)
+      revokeMemberSessions(
+        { workspaceId: input.workspaceId, actorId: target.actorId },
+        { db: tx as unknown as LearningHubDB, now: Date.parse(now) },
+      )
     bumpAccess(tx, input.workspaceId)
     writeAudit(tx as unknown as LearningHubDB, {
       workspaceId: input.workspaceId,
@@ -507,10 +699,23 @@ export function removeMember(
       action: 'member.removed',
       target: input.memberId,
       oldValue: { role: target.role, state: target.state },
-      newValue: { branch: input.branch, transferRecipientId: input.transferRecipientId ?? null },
+      newValue: {
+        branch: input.branch,
+        transferRecipientId: input.transferRecipientId ?? null,
+        // Rule 5: counts per content type, never every id.
+        reassigned,
+        reassignTo: reassignTarget,
+        blocked: reassigned.blocked,
+        invitesRevoked: revokedInvites.length,
+      },
       at: now,
     })
-    return { memberId: input.memberId, branch: input.branch }
+    return {
+      memberId: input.memberId,
+      branch: input.branch,
+      reassigned,
+      invitesRevoked: revokedInvites.length,
+    }
   })
 }
 
@@ -663,12 +868,16 @@ export function setWorkspaceSetting(
   const db = opts.db ?? getDb()
   const now = opts.now ?? new Date().toISOString()
   return db.transaction((tx) => {
-    requireCapability(
+    const settingActor = requireCapability(
       tx as unknown as LearningHubDB,
       input.workspaceId,
       input.actorId,
       'settings.workspace',
     )
+    // PRM-039 rule 1: read auditing changes what people expect, so only an owner turns it on or off.
+    if (input.key === 'auditReads' && settingActor.role !== 'owner') {
+      throw new ValidationError('only the workspace owner can change read auditing')
+    }
     const ws = tx.select().from(workspaces).where(eq(workspaces.id, input.workspaceId)).get()
     if (!ws) throw new ValidationError(`no workspace ${input.workspaceId}`)
     const current = tx
@@ -715,6 +924,17 @@ export function setWorkspaceSetting(
       newValue: input.value,
       at: now,
     })
+    if (input.key === 'auditReads' && input.value === true && current?.value !== true) {
+      writeAudit(tx as unknown as LearningHubDB, {
+        workspaceId: input.workspaceId,
+        actor: input.actorId,
+        action: 'audit.reads_enabled',
+        target: input.workspaceId,
+        oldValue: current?.value ?? false,
+        newValue: true,
+        at: now,
+      })
+    }
     return { key: input.key, value: input.value }
   })
 }
@@ -943,6 +1163,62 @@ export function deleteEmptyWorkspace(
 }
 
 // ─── Invites (INV-001/002/003) ──────────────────────────────────────────────
+
+/**
+ * The member cap and the current usage (PRM-106 rule 6, "3 of 5"): active
+ * members never count the owner (rule 5) and pending invites do count (rule 2).
+ *
+ * This is data for the screen, not a guard. The one seat limit that refuses an invite is
+ * `assertInviteSeat` (repos/invites.ts), which takes the cap from the caller; `caps.members` here
+ * is the workspace's own `member_limit`, the number a caller passes to it.
+ */
+export function memberLimitState(tx: LearningHubDB, workspaceId: string) {
+  const ws = tx
+    .select({
+      planId: workspaces.planId,
+      memberLimit: workspaces.memberLimit,
+      guestLimit: workspaces.guestLimit,
+    })
+    .from(workspaces)
+    .where(eq(workspaces.id, workspaceId))
+    .get()
+  const plan = limitsForPlan(ws?.planId ?? 'free')
+  const caps = {
+    members: ws?.memberLimit ?? plan.members,
+    guests: ws?.guestLimit ?? plan.guests,
+  }
+  const members = tx
+    .select({
+      role: workspaceMembers.role,
+      state: workspaceMembers.state,
+      removedAt: workspaceMembers.removedAt,
+    })
+    .from(workspaceMembers)
+    .where(eq(workspaceMembers.workspaceId, workspaceId))
+    .all()
+  const pendingInvites = tx
+    .select({ id: workspaceInvites.id })
+    .from(workspaceInvites)
+    .where(
+      and(
+        eq(workspaceInvites.workspaceId, workspaceId),
+        isNull(workspaceInvites.acceptedAt),
+        isNull(workspaceInvites.revokedAt),
+      ),
+    )
+    .all().length
+  return {
+    usage: {
+      members: members.filter(
+        (row) => row.state === 'active' && !row.removedAt && row.role !== 'owner',
+      ).length,
+      pendingInvites,
+      guests: 0,
+      caps,
+    },
+    caps,
+  }
+}
 
 /**
  * Create an invite (INV-001). Returns the minted token ONCE for the email
@@ -1175,7 +1451,13 @@ export function revokeInvite(
  * (INV-001 rule 2).
  */
 export function acceptInvite(
-  input: { token: string; signedInEmail: string | null; acceptedBy: string },
+  input: {
+    token: string
+    signedInEmail: string | null
+    acceptedBy: string
+    /** The account accepting the invite. The seat is bound to it so a session can speak for it. */
+    actorId?: string | null
+  },
   opts: { db?: LearningHubDB; now?: string; seatLimit?: number | null } = {},
 ) {
   const db = opts.db ?? getDb()
@@ -1188,6 +1470,8 @@ export function acceptInvite(
       .get()
     if (!invite) throw new ValidationError('this invite link is not valid')
     const ws = tx.select().from(workspaces).where(eq(workspaces.id, invite.workspaceId)).get()
+    // PRM-108 rule 6: a suspended principal is not "already a member under
+    // another address" for this invite; acceptance restores its own row.
     const already = tx
       .select({ id: workspaceMembers.id })
       .from(workspaceMembers)
@@ -1196,6 +1480,7 @@ export function acceptInvite(
           eq(workspaceMembers.workspaceId, invite.workspaceId),
           eq(workspaceMembers.email, invite.email),
           isNull(workspaceMembers.removedAt),
+          ne(workspaceMembers.state, 'suspended'),
         ),
       )
       .get()
@@ -1241,20 +1526,64 @@ export function acceptInvite(
         outcome: decision.outcome,
       }
     }
-    const memberId = newId()
-    tx.insert(workspaceMembers)
-      .values({
-        id: memberId,
-        workspaceId: invite.workspaceId,
-        email: invite.email,
-        displayName: invite.email,
-        role: invite.role,
-        state: 'active',
-        joinedAt: now,
-        invitedBy: invite.invitedBy,
-        updatedAt: Date.now(),
-      })
-      .run()
+    // PRM-104 rule 4: a re-invite REUSES the principal id, so the history stays
+    // continuous. It also has to: the unique (workspace_id, email) index keeps
+    // the removed row's address, so a second row for the same person would be
+    // refused by the database anyway.
+    const previous = tx
+      .select()
+      .from(workspaceMembers)
+      .where(
+        and(
+          eq(workspaceMembers.workspaceId, invite.workspaceId),
+          eq(workspaceMembers.email, invite.email),
+        ),
+      )
+      .get()
+    const memberId = previous?.id ?? newId()
+    if (previous) {
+      tx.update(workspaceMembers)
+        .set({
+          displayName: previous.displayName || invite.email,
+          role: invite.role,
+          state: 'active',
+          removedAt: null,
+          removalBranch: null,
+          deactivatedAt: null,
+          joinedAt: now,
+          invitedBy: invite.invitedBy,
+          // The account this seat belongs to (PRM-002 rule 5); a returning member keeps the one it had
+          // when this accept names none.
+          actorId: input.actorId ?? previous.actorId ?? null,
+          updatedAt: Date.now(),
+        })
+        .where(eq(workspaceMembers.id, memberId))
+        .run()
+      // PRM-104 rule 4: a removed principal comes back with NO access, so the
+      // grants its old row still carried go. PRM-108 rule 6 is the exception
+      // that must not be broken here: a SUSPENDED principal keeps its grants,
+      // so a re-invite restores the access it had.
+      if (previous.removedAt) {
+        tx.delete(pageShareGrants).where(eq(pageShareGrants.principalId, memberId)).run()
+      }
+    } else {
+      tx.insert(workspaceMembers)
+        .values({
+          id: memberId,
+          workspaceId: invite.workspaceId,
+          email: invite.email,
+          displayName: invite.email,
+          role: invite.role,
+          state: 'active',
+          joinedAt: now,
+          invitedBy: invite.invitedBy,
+          // The account this seat belongs to. Without it the row can never be assumed by a session,
+          // which is what made "member" a label with nobody behind it (PRM-002 rule 5).
+          actorId: input.actorId ?? null,
+          updatedAt: Date.now(),
+        })
+        .run()
+    }
     tx.update(workspaceInvites)
       .set({ acceptedAt: now, acceptedBy: input.acceptedBy })
       .where(eq(workspaceInvites.id, invite.id))
@@ -1321,10 +1650,18 @@ export function registerDomain(
  * Record a verification result (INV-004 rule 2). The DNS/file proof itself
  * is hosted work; this stores the outcome with its date and method so the
  * admin screen can show it and the join switch can read it.
+ *
+ * The capability check is the same one registerDomain and setDomainJoinEnabled
+ * make (settings.domains, through requireCapability), because recording a
+ * domain as verified is what lets an unverified domain start admitting people:
+ * without it any signed-in principal could vouch for any workspace's domain.
+ * The audit row names the member who recorded it rather than "system", since a
+ * person is now the one asserting it.
  */
 export function markDomainVerified(
   input: {
     workspaceId: string
+    actorId: string
     domainId: string
     method: 'dns-txt' | 'well-known-file'
     ok: boolean
@@ -1334,6 +1671,12 @@ export function markDomainVerified(
   const db = opts.db ?? getDb()
   const now = opts.now ?? new Date().toISOString()
   return db.transaction((tx) => {
+    requireCapability(
+      tx as unknown as LearningHubDB,
+      input.workspaceId,
+      input.actorId,
+      'settings.domains',
+    )
     const row = tx
       .select()
       .from(workspaceDomains)
@@ -1356,7 +1699,7 @@ export function markDomainVerified(
     if (input.ok) {
       writeAudit(tx as unknown as LearningHubDB, {
         workspaceId: input.workspaceId,
-        actor: 'system',
+        actor: input.actorId,
         action: 'domain.verified',
         target: input.domainId,
         newValue: { method: input.method },
