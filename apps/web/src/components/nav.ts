@@ -538,8 +538,13 @@ export const NAV: NavGroup[] = [
       { href: '/vault-health', label: 'Secrets health', icon: HeartPulse },
       { href: '/private-vault', label: 'Private vault', icon: KeyRound },
       { href: '/workspace-audit', label: 'Audit log', icon: ScrollText },
+      // MXP-001 and 15.09: the members screen and the settings admin console were reachable only
+      // by typing the path. Both are entries now, and AppShell expands the group that holds the
+      // active route, so neither is behind a collapsed group when a person is on it.
+      { href: '/workspace-members', label: 'Members', icon: Users },
       { href: '/workspace-roles', label: 'Roles', icon: UserCog },
       { href: '/workspace-admin', label: 'Workspace admin', icon: Building2 },
+      { href: '/settings/admin', label: 'Admin settings', icon: ShieldCheck },
       { href: '/sessions', label: 'Sessions', icon: MonitorSmartphone },
       { href: '/step-up', label: 'Proof of identity', icon: KeyRound },
       { href: '/file-quarantine', label: 'Held files', icon: FileWarning },
@@ -564,6 +569,25 @@ export const NAV: NavGroup[] = [
 export const DEFAULT_COLLAPSED_GROUPS: string[] = NAV.filter((g) => g.defaultCollapsed).map(
   (g) => g.group,
 )
+
+/** The group whose item is the route a person is on, if any. */
+export function activeNavGroup(pathname: string | null): NavGroup | undefined {
+  return NAV.find((group) => group.items.some((item) => isActive(pathname, item.href)))
+}
+
+/**
+ * `collapsed` with the active route's group taken out of it.
+ *
+ * A group can be collapsed by default and still hold the screen a person is looking at - the
+ * workspace admin console sat inside "Create & Analyze" that way. The nav should never hide the
+ * page it is showing, so the group that holds the active route is expanded on arrival. Pure, so
+ * the rule can be tested without a DOM; `AppShell` calls it for the sidebar and the rail.
+ */
+export function expandActiveGroup(collapsed: string[], pathname: string | null): string[] {
+  const active = activeNavGroup(pathname)
+  if (!active || !collapsed.includes(active.group)) return collapsed
+  return collapsed.filter((group) => group !== active.group)
+}
 
 export const ALL_NAV_ITEMS: NavItem[] = NAV.flatMap((g) => g.items)
 export const PRIMARY_NAV_ITEMS: NavItem[] = ALL_NAV_ITEMS.filter((i) => i.primary)

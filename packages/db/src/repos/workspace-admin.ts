@@ -20,7 +20,7 @@
  * - seat-affecting actions (accept, revoke, domain join) go through the one
  *   seat counter in core (ENT-004 rule 1), never a local re-count.
  */
-import { and, desc, eq, gt, isNull, ne } from 'drizzle-orm'
+import { and, desc, eq, gt, isNotNull, isNull, lte, ne } from 'drizzle-orm'
 import { bumpWorkspaceAccessRevision } from './workspace-access'
 import {
   decideCustomRoleCreate,
@@ -462,6 +462,57 @@ export function listMembers(workspaceId: string, opts: { db?: LearningHubDB } = 
   }))
 }
 
+/**
+ * MXP-001's sweep: end the live sessions of every member whose end date has arrived.
+ *
+ * The gate already refuses a lapsed member on their next request, so this is not what makes the
+ * lapse hold - it is what stops a session that was already live from being presentable at all,
+ * and it is idempotent: a member with no live session writes nothing. There is no job runner in
+ * this tree, so it runs where a person is already looking at members (the admin members read),
+ * and it is exported so a job can call it when one exists.
+ *
+ * The member row stays: this ends access, it does not remove anyone. Removing a member is ADX-003
+ * and keeps their work under that rule; a lapse is a date passing.
+ */
+export function sweepLapsedMembers(opts: { db?: LearningHubDB; now?: string } = {}) {
+  const db = opts.db ?? getDb()
+  const now = opts.now ?? new Date().toISOString()
+  const today = now.slice(0, 10)
+  return db.transaction((tx) => {
+    const due = tx
+      .select()
+      .from(workspaceMembers)
+      .where(
+        and(
+          isNull(workspaceMembers.removedAt),
+          isNotNull(workspaceMembers.endsAt),
+          lte(workspaceMembers.endsAt, today),
+        ),
+      )
+      .all()
+    const ended: Array<{ memberId: string; workspaceId: string; sessionsEnded: number }> = []
+    for (const member of due) {
+      if (member.actorId === null) continue
+      const sessionsEnded = revokeMemberSessions(
+        { workspaceId: member.workspaceId, actorId: member.actorId },
+        { db: tx as unknown as LearningHubDB, now: Date.parse(now) },
+      )
+      if (sessionsEnded === 0) continue
+      writeAudit(tx as unknown as LearningHubDB, {
+        workspaceId: member.workspaceId,
+        actor: 'system',
+        action: 'workspace.access.changed',
+        target: member.id,
+        oldValue: { endsAt: member.endsAt },
+        newValue: { cause: 'end-date', sessionsEnded },
+        at: now,
+      })
+      ended.push({ memberId: member.id, workspaceId: member.workspaceId, sessionsEnded })
+    }
+    return ended
+  })
+}
+
 /** Change a member's role (ADX-001 rules 4 and 6): never your own, never the last owner. */
 export function changeMemberRole(
   input: {
@@ -601,13 +652,28 @@ export function setMemberEndDate(
       .where(eq(workspaceMembers.id, input.memberId))
       .run()
     bumpAccess(tx, input.workspaceId)
+    // MXP-001: the date ends access at the gate (owner-auth `principalActive`), and the sessions
+    // that were live when it was set end here, in the same transaction, so a session issued
+    // before the date cannot outlive it. A member row with no actor holds no sessions.
+    const sessionsEnded =
+      target.actorId === null
+        ? 0
+        : revokeMemberSessions(
+            { workspaceId: input.workspaceId, actorId: target.actorId },
+            { db: tx as unknown as LearningHubDB, now: Date.parse(now) },
+          )
     writeAudit(tx as unknown as LearningHubDB, {
       workspaceId: input.workspaceId,
       actor: input.actorId,
       action: decision.audit.action,
       target: input.memberId,
       oldValue: decision.audit.from,
-      newValue: { to: decision.audit.to, change: decision.change, cause: decision.audit.cause },
+      newValue: {
+        to: decision.audit.to,
+        change: decision.change,
+        cause: decision.audit.cause,
+        sessionsEnded,
+      },
       at: now,
     })
     return {
@@ -617,6 +683,7 @@ export function setMemberEndDate(
       warnsMember: decision.warnsMember,
       warnings: decision.warnings,
       audit: decision.audit,
+      sessionsEnded,
     }
   })
 }

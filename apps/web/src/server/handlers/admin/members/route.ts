@@ -9,7 +9,12 @@
  * audit line come back with the write.
  */
 import { z } from 'zod'
-import { listMembers, memberIdForActor, setMemberEndDate } from '@learning-hub/db'
+import {
+  listMembers,
+  memberIdForActor,
+  setMemberEndDate,
+  sweepLapsedMembers,
+} from '@learning-hub/db'
 import { compareMembers, paginateMembers } from '@learning-hub/core/workspace'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { assertMemberClaim, requirePrincipal } from '@/lib/auth'
@@ -34,6 +39,10 @@ const endDateSchema = z.object({
 export const GET = withRoute(async (req: Request) => {
   // Refuse an anonymous caller for its identity before its parameters are judged.
   requirePrincipal(req)
+  // MXP-001: end the sessions of members whose end date has arrived. The gate refuses them on
+  // their next request anyway; this stops a session that was already live from being presentable,
+  // and this read is where a person looks at members. Idempotent, and a no-op when nothing lapsed.
+  sweepLapsedMembers()
   const { workspaceId, cursor, limit } = readQuery(req, querySchema)
   // members.read, not just a session: the list names every member's role and address.
   const principal = requirePrincipal(req, { capability: 'members.read', workspaceId })

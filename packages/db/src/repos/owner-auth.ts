@@ -361,10 +361,19 @@ function principalActive(
         or(eq(workspaceMembers.actorId, principalId), eq(workspaceMembers.id, principalId)),
         eq(workspaceMembers.state, 'active'),
         isNull(workspaceMembers.removedAt),
+        // MXP-001: an end date that has arrived ends the seat, and it does so here, at the gate,
+        // rather than depending on a sweep having run. The column is a calendar day, so the
+        // comparison is a day comparison: a member is seated while their end date is still ahead.
+        or(isNull(workspaceMembers.endsAt), gt(workspaceMembers.endsAt, todayUtc())),
       ),
     )
     .get()
   return m !== undefined
+}
+
+/** Today as the `YYYY-MM-DD` day key the membership columns use (UTC day). */
+function todayUtc(): string {
+  return new Date().toISOString().slice(0, 10)
 }
 
 /** Tables whose rows mean "this install already holds the person's own data". */
