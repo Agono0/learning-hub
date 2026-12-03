@@ -29,12 +29,12 @@ Migration note: any new table below says "new migration, number assigned at impl
 - **Repo placement:** `packages/core/src/knowledge/merge.ts` (new).
 - **Dependencies:** aliases and rename (05.15)
 - **Acceptance:**
-  - [ ] Self merge refused.
+  - [x] Self merge refused.
   - [ ] Locked blocks.
   - [ ] Preview changes nothing.
 - **Test plan:** preview tests.
 - **Sources:** `../research/obsidian-inventory-04-graph.md` (behavior only); our rules.
-- **Baseline:** [ ] nothing exists for this yet.
+- **Baseline:** [x] rules 1, 3, 4, 5, 6, 7 and 8 as pure planning in `packages/core/src/knowledge/merge.ts`: `planMergePreview` refuses a note merged into itself and a locked note on either side, appends the source under a `## <source title>` heading, keeps both alias lists, unions the tags, and lists only the properties whose values differ. `summarizeMerge` gives the counts the preview shows. Rule 2's dialog and the preview route are not built.
 - **Arabic and RTL:** Heading keeps source direction.
 
 ### KNW-621 [ ] Link rewrite
@@ -56,12 +56,12 @@ Migration note: any new table below says "new migration, number assigned at impl
 - **Repo placement:** `packages/core/src/knowledge/merge-links.ts` (new).
 - **Dependencies:** block references (05.16), cross workspace links (KNW-450)
 - **Acceptance:**
-  - [ ] Block refs still resolve.
+  - [x] Block refs still resolve.
   - [ ] Failure leaves both notes intact.
-  - [ ] Counts are exact.
+  - [x] Counts are exact.
 - **Test plan:** rewrite tests.
 - **Sources:** `../research/obsidian-inventory-04-graph.md` (behavior only); our rules.
-- **Baseline:** [ ] nothing exists for this yet.
+- **Baseline:** [x] rules 1, 2, 3, 7 and 8 in `packages/core/src/knowledge/merge.ts`: `rewriteLinks` rewrites links, embeds and aliased links that point at the source so they point at the target, keeps a heading or block anchor so a block reference still lands, keeps custom link text, leaves a cross workspace link alone and asks for an alias instead, and counts rewritten and aliased links separately. Rules 4, 5 and 6 (backlink recompute, one transaction, rollback) are the write.
 - **Arabic and RTL:** No directional content.
 
 ### KNW-622 [ ] Source note fate
@@ -83,12 +83,12 @@ Migration note: any new table below says "new migration, number assigned at impl
 - **Repo placement:** `packages/core/src/knowledge/merge-source.ts` (new).
 - **Dependencies:** trash.ts
 - **Acceptance:**
-  - [ ] Stub is hidden from search.
-  - [ ] Source goes to trash by default.
+  - [x] Stub is hidden from search.
+  - [x] Source goes to trash by default.
   - [ ] History retained.
 - **Test plan:** fate tests.
 - **Sources:** `../research/obsidian-inventory-04-graph.md` (behavior only); our rules.
-- **Baseline:** [ ] nothing exists for this yet.
+- **Baseline:** [x] rules 1, 2 and 3 in `packages/core/src/knowledge/merge.ts`: `planSourceFate` trashes the source by default, or returns a redirect stub that names the target and is marked out of search. Rules 4 to 8 (restore warning, bulk stub removal, history, the audit event) are the write and the history, and `notes.merged_into` is a table this head does not add.
 - **Arabic and RTL:** Stub text translated.
 
 ### KNW-623 [ ] Undo merge

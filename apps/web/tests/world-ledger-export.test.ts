@@ -8,6 +8,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { ownerInit } from './helpers/principal'
 
 const tempDbFile = join(mkdtempSync(join(tmpdir(), 'lh-world-ledger-test-')), 'ledger.db')
 process.env.LEARNING_HUB_DB = tempDbFile
@@ -37,12 +38,14 @@ type PagePayload = {
 }
 
 async function get(): Promise<{ status: number; body: Payload }> {
-  const res = await M.ledger.GET(new Request('http://localhost/api/world/ledger'))
+  const res = await M.ledger.GET(new Request('http://localhost/api/world/ledger', ownerInit()))
   return { status: res.status, body: (await res.json()) as Payload }
 }
 
 async function getPage(query: string): Promise<{ status: number; body: PagePayload }> {
-  const res = await M.ledger.GET(new Request(`http://localhost/api/world/ledger${query}`))
+  const res = await M.ledger.GET(
+    new Request(`http://localhost/api/world/ledger${query}`, ownerInit()),
+  )
   return { status: res.status, body: (await res.json()) as PagePayload }
 }
 

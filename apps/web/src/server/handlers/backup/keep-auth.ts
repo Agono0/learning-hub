@@ -1,0 +1,52 @@
+/**
+ * A Full Replace must not change who can sign in to this install.
+ *
+ * Seven tables decide that and every one is device-local by design (`sync.ts` SKIP_TABLES says
+ * so), but the backup list (`DEVICE_LOCAL_TABLES`) does not name them, so a replace deleted this
+ * device's rows and inserted the file's:
+ * - `user_sessions`: a session in the file authenticated here (the lookup is by token hash alone),
+ *   an ended session came back, and a file with no session for this device signed the learner out.
+ * - `owner_identity`: the file chose which actor owns the install.
+ * - `owner_pairings`, `owner_pairing_failures`: the file could carry a pairing code hash that
+ *   makes an owner, or clear the lockout.
+ * - `api_keys`: key hashes and scopes came from the file, and revoked keys came back.
+ * - `install_secrets`: signing secrets came from the file.
+ * This wrapper keeps this device's rows in those tables exactly as they were and drops what the
+ * file carried for them. A restore never changes who can sign in.
+ */
+import { getRawDb, restoreAll } from '@learning-hub/db'
+
+type Row = Record<string, unknown>
+
+/** Tables a restore must leave alone. Each is in `sync.ts` SKIP_TABLES for the same reason. */
+export const RESTORE_KEEPS_TABLES = [
+  'user_sessions',
+  'owner_identity',
+  'owner_pairings',
+  'owner_pairing_failures',
+  'api_keys',
+  'install_secrets',
+] as const
+
+export function restoreKeepingAuth(payload: unknown): ReturnType<typeof restoreAll> {
+  const raw = getRawDb()
+  const present = RESTORE_KEEPS_TABLES.filter(
+    (t) => raw.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = ?").get(t) !== undefined,
+  )
+  const kept = new Map<string, Row[]>(
+    present.map((t) => [t, raw.prepare(`SELECT * FROM "${t}"`).all() as Row[]]),
+  )
+  const result = restoreAll(payload)
+  raw.transaction(() => {
+    raw.pragma('defer_foreign_keys = ON')
+    for (const t of present) {
+      raw.prepare(`DELETE FROM "${t}"`).run()
+      const cols = (raw.pragma(`table_info("${t}")`) as { name: string }[]).map((c) => c.name)
+      const insert = raw.prepare(
+        `INSERT INTO "${t}" (${cols.map((c) => `"${c}"`).join(', ')}) VALUES (${cols.map(() => '?').join(', ')})`,
+      )
+      for (const row of kept.get(t)!) insert.run(...cols.map((c) => row[c] ?? null))
+    }
+  })()
+  return result
+}

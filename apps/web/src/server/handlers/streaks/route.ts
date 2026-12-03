@@ -3,6 +3,7 @@ import { db } from '@/lib/db'
 import { streaks, xpEvents, withTransaction, updateStreakInTx } from '@learning-hub/db'
 import { computeLevel, isFreshStartMoment, dayKey } from '@learning-hub/core'
 import { withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 function getStreakRow() {
   const [row] = db.select().from(streaks).limit(1).all()
@@ -13,7 +14,8 @@ function getStreakRow() {
 }
 
 /** GET /api/streaks — streak state + XP/level summary + fresh-start banner info. */
-export async function GET() {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const row = getStreakRow()
   const [xpRow] = db
     .select({ total: sql<number>`coalesce(sum(${xpEvents.amount}), 0)` })
@@ -38,14 +40,15 @@ export async function GET() {
     freshStart: isFreshStartMoment(dayKey(new Date())),
     todayDone: row.lastActiveDate === dayKey(new Date()),
   })
-}
+})
 
 /**
  * POST /api/streaks — record today's activity. The duplicated read-modify-write
  * of the streaks table is replaced by the shared updateStreakInTx helper inside
  * one transaction (read + write + row-creation are now atomic).
  */
-export const POST = withRoute(async () => {
+export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const next = withTransaction((tx) => {
     const existing = tx.select().from(streaks).limit(1).get()
     if (!existing) {

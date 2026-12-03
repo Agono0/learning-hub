@@ -2,31 +2,73 @@
  * /api/templates/installs: the installed copies of released templates (spec 49, VTB-450).
  *
  * GET                  lists every installed copy.
- * POST `{ id, install }`  saves (upserts) one installed copy and answers 201.
+ * POST `{ id, install, recipient? }`  saves (upserts) one installed copy and answers 201.
+ *                      A brand-new copy id sent with `recipient` (`{ level, licence }`, the licence
+ *                      line as it was shown) must pass the install rules: 403 for a view-only
+ *                      recipient, 409 when the template is already installed on this device
+ *                      (the body names the existing copy), 400 for a malformed choice. Updates to
+ *                      an existing copy id, and device copies synced without a recipient, skip
+ *                      these checks (VTB-435, VTB-440).
  * DELETE `?id=`        removes the copy and its update history, 404 when it is gone.
  */
 import { z } from 'zod'
 import { listTemplateInstalls, removeTemplateInstall, saveTemplateInstall } from '@learning-hub/db'
-import type { InstalledTemplate } from '@learning-hub/core/template-package'
+import { planInstall, type InstalledTemplate } from '@learning-hub/core/template-package'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const deleteSchema = z.object({ id: z.string().min(1).max(120) })
 const bodySchema = z.object({
   id: z.string().min(1).max(120),
   install: z.unknown(),
+  recipient: z.unknown().optional(),
 })
 
-export const GET = withRoute(async () => {
+const REFUSAL_STATUS: Record<string, number> = {
+  'view-only': 403,
+  duplicate: 409,
+}
+
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   return Response.json({ installs: listTemplateInstalls() })
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, bodySchema)
-  const record = saveTemplateInstall(body.id, body.install as InstalledTemplate)
-  return Response.json({ ok: true, install: record }, { status: 201 })
+  const install = body.install as InstalledTemplate
+  const existing = listTemplateInstalls()
+  const isNewCopy = !existing.some((r) => r.id === body.id)
+
+  let toSave: InstalledTemplate = install
+  // A new copy sent with a recipient choice goes through the install rules. A new copy without one
+  // is a device copy being synced (saveServerInstall in TemplateStudio), kept as before.
+  if (isNewCopy && body.recipient !== undefined) {
+    const plan = planInstall({
+      copyId: body.id,
+      templateId: install.templateId,
+      recipient: body.recipient,
+      existing: existing.map((r) => ({ id: r.id, templateId: r.install.templateId })),
+    })
+    if (!plan.ok) {
+      const status = REFUSAL_STATUS[plan.code] ?? 400
+      throw new ApiError(
+        status,
+        'install refused',
+        plan.existingId ? { existingId: plan.existingId } : undefined,
+        plan.code,
+      )
+    }
+    toSave = { ...install, recipient: { level: plan.level, licence: plan.licence } }
+  }
+
+  const record = saveTemplateInstall(body.id, toSave)
+  return Response.json({ ok: true, install: record }, { status: isNewCopy ? 201 : 200 })
 })
 
 export const DELETE = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const { id } = readQuery(req, deleteSchema)
   if (!removeTemplateInstall(id)) throw new ApiError(404, 'installed copy not found')
   return Response.json({ ok: true })

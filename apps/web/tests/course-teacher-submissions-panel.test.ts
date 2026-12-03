@@ -31,18 +31,19 @@ describe('teacherErrorKey', () => {
 
 describe('LatePolicyLine', () => {
   it('states the line and the lock from the server', () => {
+    const lockedStatement = 'The late policy is fixed once the first submission exists.'
     const out = html(
       React.createElement(LatePolicyLine, {
         policy: {
           kind: 'deduct_per_day',
           line: 'Late work loses 2 points for each day late.',
           locked: true,
-          lockedStatement: 'The late policy is fixed once the first submission exists.',
+          lockedStatement,
         },
       }),
     )
     expect(out).toContain('2 points')
-    expect(out).toContain('fixed once the first submission exists')
+    expect(out).toContain(lockedStatement)
   })
 })
 
