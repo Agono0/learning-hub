@@ -4,7 +4,7 @@
  * (SIT-002 rule 6: edit access is named accounts, never the link). DELETE — soft delete, which
  * also drops the address so a deleted site stops resolving.
  */
-import { pagesNeedingReview } from '@learning-hub/core/sites'
+import { DEFAULT_REVIEW_INTERVAL_DAYS, pagesNeedingReview } from '@learning-hub/core/sites'
 import { z } from 'zod'
 import { siteNavRepo, sitesRepo } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
@@ -37,11 +37,18 @@ export const GET = withRoute(async (req: Request) => {
   // SIT-008: the pages whose check is owed, oldest first, so the owner sees the same queue the
   // reader's badge already reflects instead of pressing "checked" without knowing what is owed.
   const marks = sitesRepo.siteReviewMarks(id)
-  const titles = new Map(marks.map((mark) => [mark.pageId, mark.title]))
+  const byPage = new Map(marks.map((mark) => [mark.pageId, mark]))
   const review = pagesNeedingReview(
     marks.map((mark) => ({ pageId: mark.pageId, mark })),
     Date.now(),
-  ).map((row) => ({ ...row, title: titles.get(row.pageId) ?? '' }))
+  ).map((row) => {
+    const mark = byPage.get(row.pageId)
+    return {
+      ...row,
+      title: mark?.title ?? '',
+      intervalDays: mark?.intervalDays ?? DEFAULT_REVIEW_INTERVAL_DAYS,
+    }
+  })
   return Response.json({
     site: sitesRepo.getSiteDetail(id),
     index: siteNavRepo.siteIndexSummary(id),

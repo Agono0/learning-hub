@@ -8,7 +8,7 @@
  * disagree with the badge a reader sees. Each row carries the check itself, because a queue
  * nobody can act on is a nag rather than a list.
  */
-import React from 'react'
+import React, { useState } from 'react'
 import type { Translator } from '@learning-hub/core/i18n/index'
 import { Button } from '@/ui'
 import type { SiteReviewRowView } from '@/lib/sites-api'
@@ -17,9 +17,13 @@ export interface SiteReviewQueueProps {
   rows: readonly SiteReviewRowView[]
   t: Translator['t']
   onVerify: (pageId: string) => void
+  /** Set the days a page's checks are judged against; core decides what a real interval is. */
+  onSetInterval: (pageId: string, days: number) => void
 }
 
-export function SiteReviewQueue({ rows, t, onVerify }: SiteReviewQueueProps) {
+export function SiteReviewQueue({ rows, t, onVerify, onSetInterval }: SiteReviewQueueProps) {
+  // What the owner has typed, before it is saved. The server's number is the one that counts.
+  const [draft, setDraft] = useState<Record<string, string>>({})
   return (
     <section className="space-y-2" data-testid="site-review-queue">
       <h3 className="text-sm font-medium">{t('l7.siteReview.title')}</h3>
@@ -44,6 +48,28 @@ export function SiteReviewQueue({ rows, t, onVerify }: SiteReviewQueueProps) {
                     ? t('l7.siteReview.never')
                     : t('l7.siteReview.age', { days: row.ageDays })}
                 </span>
+                <label className="text-xs text-tertiary">
+                  {t('l7.siteReview.interval')}
+                  <input
+                    type="number"
+                    min={1}
+                    max={3650}
+                    className="ms-1 w-16 rounded border border-subtle px-1"
+                    aria-label={t('l7.siteReview.interval')}
+                    value={draft[row.pageId] ?? String(row.intervalDays)}
+                    onChange={(e) =>
+                      setDraft((current) => ({ ...current, [row.pageId]: e.target.value }))
+                    }
+                  />
+                </label>
+                <Button
+                  variant="ghost"
+                  onClick={() =>
+                    onSetInterval(row.pageId, Number(draft[row.pageId] ?? String(row.intervalDays)))
+                  }
+                >
+                  {t('l7.siteReview.intervalSave')}
+                </Button>
                 <Button variant="ghost" onClick={() => onVerify(row.pageId)}>
                   {t('l7.siteReview.verify')}
                 </Button>
