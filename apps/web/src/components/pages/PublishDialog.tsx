@@ -267,7 +267,7 @@ export function PublishDialog({
                 } disabled:opacity-50`}
               >
                 <span
-                  className={`absolute top-1 h-5 w-5 rounded-full bg-white transition-all ${
+                  className={`absolute top-1 h-5 w-5 rounded-full bg-white transition-[transform,opacity,box-shadow] ${
                     live ? 'start-6' : 'start-1'
                   }`}
                 />
