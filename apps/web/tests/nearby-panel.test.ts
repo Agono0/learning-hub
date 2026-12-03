@@ -287,3 +287,39 @@ describe('hosting and history', () => {
     expect(empty).toBe('')
   })
 })
+
+describe('joining a hosted session (guest side)', () => {
+  const renderJoin = (locale: string, hosted: string[]) => {
+    const { t } = createTranslator(locale)
+    return renderToStaticMarkup(
+      React.createElement(TrustedDevicesList, {
+        peers,
+        t,
+        formatTime: (at: number) => `time:${at}`,
+        onRename: () => undefined,
+        onRevoke: () => undefined,
+        onSync: () => undefined,
+        hostedPairIds: new Set(hosted),
+        onJoin: () => undefined,
+      }),
+    )
+  }
+
+  it('offers Join only on a paired device that is announcing a session', () => {
+    const html = renderJoin('en', ['pair-a'])
+    expect(html).toContain('>Join<')
+    expect(html.match(/>Join</g)).toHaveLength(1)
+    expect(renderJoin('en', [])).not.toContain('>Join<')
+  })
+
+  it('never offers Join on a revoked device, even if something announces for it', () => {
+    const revoked = peers.find((row) => !row.active)
+    expect(revoked).toBeDefined()
+    const html = renderJoin('en', [revoked!.pairId])
+    expect(html).not.toContain('>Join<')
+  })
+
+  it('renders the Arabic label', () => {
+    expect(renderJoin('ar', ['pair-a'])).toContain('>انضم<')
+  })
+})
