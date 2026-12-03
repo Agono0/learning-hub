@@ -11,11 +11,10 @@ import { Bell } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
 import { isPushSubscribed, isPushSupported, subscribeToPush } from '@/platform/pwa'
 import { PermissionGate } from '@/ui'
-import { createTranslator } from '@learning-hub/core'
-import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function PushSettingsPanel() {
-  const { t } = createTranslator(useStoredSetting<string>('language.locale'))
+  const { t } = useAppTranslator()
   const vapid = useQuery<{ vapidPublicKey: string | null }>({
     queryKey: ['push-vapid'],
     queryFn: () => apiGet('/api/push'),

@@ -15,6 +15,8 @@
  *
  * Pure: no clock, no IO, no storage.
  */
+import type { ExamQuestionProvenance } from '../exam-attribution'
+import type { ExamPassageAtVersion } from './passages'
 
 /** Question types the first slice of the corpus supports (ARE-128 rule 1). */
 export type ExamQuestionType = 'choice' | 'typed'
@@ -31,12 +33,40 @@ export interface ExamChoiceOption {
   text: string
   /** Exactly one option is correct on a single-answer question. */
   correct: boolean
+  /**
+   * Shown only when the learner picked this option (ARE-132 rule 2). Missing
+   * feedback is a quality hint, never a reason to refuse the question.
+   */
+  feedback?: string
+}
+
+/**
+ * One image or audio reference on a question or passage (ARE-131). The bytes
+ * live in the app's existing attachment path, so its size limits apply here
+ * unchanged (rule 1); this is only the reference and its accessibility text.
+ */
+export interface ExamMediaRef {
+  /** Stable inside the question or passage, so an edit keeps the same media. */
+  id: string
+  kind: 'image' | 'audio'
+  /** Attachment id or path from the attachment path (ARE-131 rule 1). */
+  source: string
+  /**
+   * Required on images and checked by the corpus health check (ARE-131 rule 2);
+   * audio carries a transcript instead (ARE-125 rule 3). Keeps its own content
+   * language, which is why `language` is separate from the profile's.
+   */
+  alt: string
+  /** Content language of the alt text or the audio transcript (ARE-131 RTL). */
+  language: string
 }
 
 /** A question answered by picking one option (ARE-128 rule 4). */
 export interface ExamChoicePayload {
   kind: 'choice'
   options: readonly ExamChoiceOption[]
+  /** Images and audio shown with the question (ARE-131); none by default. */
+  media?: readonly ExamMediaRef[]
 }
 
 /** A question answered by typing, with every accepted answer listed. */
@@ -46,6 +76,8 @@ export interface ExamTypedPayload {
   accepted: readonly string[]
   /** Off by default: an Arabic answer should not fail on case (ARE-040). */
   caseSensitive: boolean
+  /** Images and audio shown with the question (ARE-131); none by default. */
+  media?: readonly ExamMediaRef[]
 }
 
 export type ExamQuestionPayload = ExamChoicePayload | ExamTypedPayload
@@ -61,12 +93,21 @@ export interface ExamQuestionDraft {
   payload: ExamQuestionPayload
   /** Shown after grading, never before (ARE-128 rule 1). */
   explanation: string
+  /**
+   * The passage this question reads from, by its stable id (ARE-129). Null on a
+   * standalone question; a reference to a retired passage is refused.
+   */
+  passageStableId?: string | null
+  /** Where it came from (ARE-186); absent is stored and shown as `unknown`. */
+  provenance?: Partial<ExamQuestionProvenance> | null
 }
 
 /** A stored question, at its newest revision. */
 export interface ExamQuestion extends ExamQuestionDraft {
   id: number
   profileId: number
+  /** Always complete once stored; absent input is stored as `unknown` (ARE-186). */
+  provenance: ExamQuestionProvenance
   /** Newest revision number; matches the last row in `exam_question_revisions`. */
   revision: number
   /** Retired questions keep their history and are omitted from new versions. */
@@ -101,6 +142,8 @@ export interface ExamCorpusVersion {
   version: number
   /** The question revisions this version was published with, in author order. */
   questions: readonly ExamQuestionAtVersion[]
+  /** The passages those questions read from, as they stood (ARE-129 rule 4). */
+  passages: readonly ExamPassageAtVersion[]
   /** Author's line for this publish; empty is allowed (ARE-210 rule 2). */
   changelog: string
   createdAt: string
@@ -116,4 +159,12 @@ export interface ExamQuestionAtVersion {
   promptDirection: ExamTextDirection
   payload: ExamQuestionPayload
   explanation: string
+  /**
+   * The passage the question read from when this version was published
+   * (ARE-129). Kept on the snapshot so a past attempt resolves the passage it
+   * actually showed, even after the question is re-pointed at another one.
+   */
+  passageStableId?: string | null
+  /** Its provenance as it stood at publish, so exports state it (ARE-186). */
+  provenance?: ExamQuestionProvenance
 }

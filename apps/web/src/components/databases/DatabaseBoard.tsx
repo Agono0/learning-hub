@@ -11,9 +11,9 @@ import {
   type DatabaseView,
   type QueryResult,
 } from '@learning-hub/core/databases/index'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import { DatabaseCheckbox } from './DatabaseCheckbox'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 const control =
   'min-h-11 w-full min-w-28 rounded border border-neutral-300 bg-transparent px-2 py-2 text-sm dark:border-neutral-600'
@@ -42,7 +42,7 @@ export function DatabaseBoard({
   selectionLabel?: string
 }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const [dragging, setDragging] = useState<string[]>([])
   const [over, setOver] = useState<string | null | undefined>(undefined)
   const [error, setError] = useState('')

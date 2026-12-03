@@ -1,5 +1,17 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { formatLeft, timerFromRoom, timerRefusalKey } from '@/lib/shared-timer-view'
+
+const store = new Map<string, string>()
+beforeEach(() => {
+  store.clear()
+  ;(globalThis as unknown as { window: unknown }).window = {
+    localStorage: { getItem: (k: string) => store.get(k) ?? null },
+  }
+})
+afterEach(() => {
+  delete (globalThis as unknown as { window?: unknown }).window
+})
+const stored = (id: string, value: string) => store.set(id, JSON.stringify(value))
 
 const room = {
   isBreak: false,
@@ -24,11 +36,22 @@ describe('shared timer view', () => {
     ).toBe(5 * 60_000)
     expect(timerFromRoom({ ...room, timerExpiresAt: 'junk' }).status).toBe('idle')
   })
-  it('formats time left with locale digits', () => {
-    expect(formatLeft(65_000, 'en')).toBe('1:05')
-    expect(formatLeft(3_661_000, 'en')).toBe('1:01:01')
-    expect(formatLeft(-5, 'en')).toBe('0:00')
-    expect(formatLeft(65_000, 'ar-EG')).toBe('١:٠٥')
+  it('formats time left in Latin digits by default', () => {
+    expect(formatLeft(65_000)).toBe('1:05')
+    expect(formatLeft(3_661_000)).toBe('1:01:01')
+    expect(formatLeft(-5)).toBe('0:00')
+  })
+  it('keeps Latin digits on the Arabic locales, including ar-EG', () => {
+    for (const locale of ['ar', 'ar-EG']) {
+      stored('language.locale', locale)
+      expect(formatLeft(65_000)).toBe('1:05')
+      expect(formatLeft(3_661_000)).toBe('1:01:01')
+    }
+  })
+  it('switches digits only through the stored numerals setting', () => {
+    stored('language.locale', 'ar')
+    stored('language.numerals', 'arab')
+    expect(formatLeft(65_000)).toBe('١:٠٥')
   })
 })
 

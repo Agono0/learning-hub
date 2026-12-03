@@ -1,8 +1,15 @@
 import { formatDate, formatTime } from '../i18n/index'
 import { withNumberingSystem, type NumeralPreference } from '../i18n/format-options'
 import { operatorsFor } from './operators'
+import {
+  formatAutoNumber,
+  isIdProperty,
+  validateAutoNumberConfig,
+  validateAutoNumberValue,
+} from './autonumber'
+import { supportsUnique } from './uniqueness'
 import { validateRelationConfig, validateRelationValue } from './relation'
-import { ROLLUP_AGGREGATIONS } from './types'
+import { BUTTON_ACTIONS, ROLLUP_AGGREGATIONS } from './types'
 import {
   DATABASE_LIMITS,
   DatabaseError,
@@ -18,6 +25,8 @@ import {
 export interface PropertySpec {
   type: PropertyType
   computed: boolean
+  /** Stored, but assigned by the server rather than typed into a cell (DBS-191). */
+  readOnly?: boolean
   operators: readonly FilterOperator[]
   validate(value: unknown, config: PropertyConfig): void
 }
@@ -92,7 +101,9 @@ function date(value: unknown) {
   }
 }
 const specs: PropertySpec[] = [
-  ...(['title', 'text'] as const).map((type) => ({
+  // A URL or email cell holds the typed string as it is. An unsafe or malformed value is kept as
+  // plain text and never becomes a link (link-values.ts, DBS-016), so writing it is not refused.
+  ...(['title', 'text', 'url', 'email'] as const).map((type) => ({
     type,
     computed: false,
     operators: textOps,
@@ -161,6 +172,27 @@ const specs: PropertySpec[] = [
       invalid('A rollup is computed and cannot be written as a cell')
     },
   },
+  ...(['unique_id', 'auto_number'] as const).map((type) => ({
+    type,
+    // The value is stored per row and assigned by the server, so it is not computed on read.
+    computed: false,
+    readOnly: true,
+    operators: operatorsFor(type),
+    validate(value: unknown, config: PropertyConfig) {
+      validateAutoNumberValue(value)
+      validateAutoNumberConfig(config)
+    },
+  })),
+  {
+    type: 'button',
+    // A button holds no value: it runs an action, so it is never a cell anyone writes (DBS-190).
+    computed: true,
+    readOnly: true,
+    operators: [],
+    validate() {
+      invalid('A button holds no value')
+    },
+  },
   ...(['created_time', 'edited_time'] as const).map((type) => ({
     type,
     computed: true,
@@ -177,22 +209,42 @@ export function propertySpec(type: PropertyType): PropertySpec {
   if (!found) throw new DatabaseError('unknown_type', 'Unknown database property type')
   return { ...found, operators: [...found.operators] }
 }
-export function validatePropertyConfig(type: PropertyType, config: PropertyConfig): void {
+export interface PropertyConfigOptions {
+  /** A stored config can name an aggregation this build does not know; loading tolerates it. */
+  tolerateUnknownAggregation?: boolean
+}
+
+export function validatePropertyConfig(
+  type: PropertyType,
+  config: PropertyConfig,
+  options: PropertyConfigOptions = {},
+): void {
   propertySpec(type)
   if (!config || typeof config !== 'object' || Array.isArray(config))
     invalid('Property config must be an object')
+  // `required` and `rules` are write-path policy (DBS-464, DBS-466) and belong to every type that
+  // a person can write, which excludes the computed ones: a formula cannot be required, because
+  // there is nothing to fill in.
+  const common = ['required', 'rules']
+  // `unique` is a constraint, so only the types that hold one comparable value take it (DBS-465
+  // rule 1). Multi-value types are excluded: a set has no single value to compare.
+  const uniqueKey = supportsUnique(type) ? ['unique'] : []
   const allowed =
     type === 'number'
-      ? ['format', 'decimals', 'currency']
+      ? [...common, ...uniqueKey, 'format', 'decimals', 'currency']
       : ['select', 'multi_select'].includes(type)
-        ? ['options']
+        ? [...common, ...uniqueKey, 'options']
         : type === 'formula'
           ? ['formula']
           : type === 'relation'
-            ? ['relationId', 'cardinality']
+            ? [...common, ...uniqueKey, 'relationId', 'cardinality']
             : type === 'rollup'
               ? ['relationId', 'targetPropertyId', 'aggregation']
-              : []
+              : isIdProperty(type)
+                ? [...common, ...uniqueKey, 'prefix', 'digits']
+                : type === 'button'
+                  ? ['label', 'action', 'urlTemplate', 'automationId', 'templateId', 'confirm']
+                  : [...common, ...uniqueKey]
   if (Object.keys(config).some((k) => !allowed.includes(k)))
     invalid('Config is not valid for this property type')
   if (type === 'select' || type === 'multi_select') {
@@ -224,9 +276,10 @@ export function validatePropertyConfig(type: PropertyType, config: PropertyConfi
   if (type === 'rollup') {
     if (typeof config.relationId !== 'string' || !config.relationId)
       invalid('A rollup needs a relation property')
-    if (config.aggregation === undefined || !ROLLUP_AGGREGATIONS.includes(config.aggregation))
-      invalid('Unknown aggregation')
-    if (config.aggregation !== 'count_all' && typeof config.targetPropertyId !== 'string')
+    if (config.aggregation === undefined) invalid('Unknown aggregation')
+    if (!ROLLUP_AGGREGATIONS.includes(config.aggregation)) {
+      if (!options.tolerateUnknownAggregation) invalid('Unknown aggregation')
+    } else if (config.aggregation !== 'count_all' && typeof config.targetPropertyId !== 'string')
       invalid('This aggregation needs a target property')
   }
   if (type === 'number') {
@@ -241,6 +294,35 @@ export function validatePropertyConfig(type: PropertyType, config: PropertyConfi
       invalid('Currency must be a three-letter ISO code')
     if (config.format === 'currency' && !config.currency) invalid('Currency format requires a code')
   }
+  if (type === 'button') validateButtonConfig(config)
+}
+
+/** A button's config is its action (DBS-190 rule 1): every action needs its own target. */
+function validateButtonConfig(config: PropertyConfig): void {
+  if (typeof config.label !== 'string' || !config.label.trim() || config.label.length > 100)
+    invalid('A button needs a label of at most 100 characters')
+  if (config.action === undefined || !BUTTON_ACTIONS.includes(config.action))
+    invalid('A button needs a known action')
+  if (config.action === 'open_url') {
+    if (typeof config.urlTemplate !== 'string' || !config.urlTemplate.trim())
+      invalid('An open-url button needs a URL template')
+    if (config.urlTemplate.length > 2000) invalid('URL template is too long')
+  }
+  if (
+    config.action === 'run_automation' &&
+    (typeof config.automationId !== 'string' || !config.automationId)
+  )
+    invalid('A run-automation button needs an automation')
+  if (
+    config.action === 'create_row' &&
+    (typeof config.templateId !== 'string' || !config.templateId)
+  )
+    invalid('A create-row button needs a template')
+  if (
+    config.confirm !== undefined &&
+    (typeof config.confirm !== 'string' || config.confirm.length > 300)
+  )
+    invalid('Confirm text must be at most 300 characters')
 }
 export function validateCell(
   property: DatabaseProperty,
@@ -343,6 +425,8 @@ export function cellText(
     const ids = Array.isArray(value) ? value : []
     return ids.join(', ')
   }
+  if (isIdProperty(p.type))
+    return typeof value === 'number' ? formatAutoNumber(value, p.config) : ''
   if (p.type === 'select' || p.type === 'multi_select')
     return (Array.isArray(value) ? value : [value])
       .map((id) => p.config.options?.find((o) => o.id === id)?.label ?? '')

@@ -22,11 +22,12 @@ describe('dragging an item (DSG-9703 rule 6)', () => {
         type: 'to_do',
         text: [{ t: `item ${index}` }],
       })
+    const { compareSiblings } = await import('@learning-hub/core/blocks/index')
     const order = () =>
       store
         .readPageBlocks(page.id)
         .filter((block) => block.parentId === listId)
-        .sort((a, b) => a.position.localeCompare(b.position))
+        .sort(compareSiblings)
         .map((block) => block.id)
     expect(order()).toEqual(ids)
 

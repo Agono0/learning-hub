@@ -19,7 +19,7 @@ Neither theme has a web route: `apps/web/src/server/handlers` holds no interacti
 - **Repo placement:** `packages/core/src/interactivity/element-interactivity-engine.ts`, `apps/web/src/components/ElementInteractivityStudio.tsx`, test `packages/core/tests/element-interactivity-engine.test.ts`.
 - **Dependencies:** CLO-103 for the load vocabulary.
 - **Acceptance:**
-  - [ ] Two elements with one edge each way report a density of at most 1 (fails today, reports 2).
+  - [x] Two elements with one edge each way report a density of at most 1; `couplingDensity` counts unordered pairs in a `Set` (`packages/core/src/interactivity/element-interactivity-engine.ts:184`) against `n(n-1)/2`, so a pair linked both ways counts once and the value cannot exceed 1.
   - [ ] A suite of 12 fully linked elements is analysed within a time budget the test sets.
   - [ ] The comment and the code state the same intrinsic-load formula.
 - **Test plan:** Engine tests for the three checks; the first and second need the fix and a measured budget.

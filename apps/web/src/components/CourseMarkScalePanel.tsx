@@ -7,9 +7,10 @@
  * refusal names how many released marks would be affected.
  */
 import React, { useCallback, useEffect, useState } from 'react'
-import { createTranslator, type Translator } from '@learning-hub/core/i18n/index'
+import { type Translator } from '@learning-hub/core/i18n/index'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface Band {
   from: number
@@ -64,7 +65,7 @@ export function CourseMarkScalePanel({
   assignmentId?: number | null
   locale?: string
 }) {
-  const t = createTranslator(locale)
+  const t = useAppTranslator(locale)
   const [view, setView] = useState<ScaleView | null>(null)
   const [kind, setKind] = useState<string>('percentage')
   const [rounding, setRounding] = useState<string>('half_up')
