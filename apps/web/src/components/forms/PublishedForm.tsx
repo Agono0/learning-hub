@@ -420,6 +420,13 @@ export function PublishedForm({
   return (
     <main dir={dir} lang={t.lang} className="mx-auto max-w-xl space-y-4 p-4">
       <h1 className="text-xl font-semibold">{form.title}</h1>
+      {/* NJS-001 (spec 14.122): a reader with scripts off gets this page's HTML
+          and nothing else, so the way to answer is a link they can follow. */}
+      <noscript>
+        <p>
+          <a href={`/api/f/${linkId}/plain`}>{formStrings(form.language).noScriptLink}</a>
+        </p>
+      </noscript>
       {form.description ? <p dir="auto">{form.description}</p> : null}
       {form.sensitiveDataWarning ? <Callout tone="warning">{t.sensitive}</Callout> : null}
       {timed ? (

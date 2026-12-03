@@ -13,6 +13,7 @@ import {
 import {
   DUPLICATE_COPIED,
   DUPLICATE_NOT_COPIED,
+  DUPLICATE_PAGE_LIMIT,
   duplicateHelpKey,
 } from '@learning-hub/core/pages/duplicate'
 import { MotionSurface } from '@/motion'
@@ -85,7 +86,11 @@ export function PageCopyMenu({
       onDuplicated(done.pageId)
     } catch (err) {
       const code = err instanceof HubApiError ? err.code : undefined
-      setError(code ? t(`duplicate.error.${code}`) : t('duplicate.error.generic'))
+      setError(
+        code
+          ? t(`duplicate.error.${code}`, { limit: DUPLICATE_PAGE_LIMIT })
+          : t('duplicate.error.generic'),
+      )
     } finally {
       setBusy(false)
     }

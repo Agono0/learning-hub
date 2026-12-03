@@ -41,7 +41,8 @@ describe('a rendered table is readable by a screen reader', () => {
   it('gives header cells a column scope', () => {
     const table = '| Name | Age |\n| --- | --- |\n| Ann | 31 |'
     const html = renderToStaticMarkup(createElement(Markdown, { children: table }))
-    expect(html).toContain('<th scope="col"')
+    // Order independent: the header cell also carries dir="auto", and the next attribute added must not break this.
+    expect(html).toMatch(/<th\b[^>]*\sscope="col"/)
     expect(html).toContain('<td')
   })
 })

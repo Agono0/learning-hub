@@ -43,6 +43,8 @@ export interface AdmissionOptions {
   peers: AdmissionPeers
   /** Called when a session reaches a terminal state, so the runtime can close what it hosted. */
   onSessionEnded?: (sessionId: string) => void
+  /** Called once per terminal session with its record and completion counts, to persist them. */
+  onRecord?: (record: SyncSessionRecord, summary: SessionSummary | undefined) => void
 }
 
 export interface StartRequest {
@@ -83,6 +85,7 @@ export class SessionAdmission {
   private readonly recentRecords: PresentedRecord[] = []
   private readonly peers: AdmissionPeers
   private readonly onSessionEnded: (sessionId: string) => void
+  private readonly onRecord: (record: SyncSessionRecord, summary: SessionSummary | undefined) => void
 
   private readonly recorder: SessionRecorder = {
     record: (entry) => {
@@ -102,6 +105,7 @@ export class SessionAdmission {
       const presented: PresentedRecord = { ...entry, peerLabel: this.peers.label(entry.peerId) }
       const summary = this.doneSummaries.get(entry.id)
       if (summary) presented.summary = summary
+      this.onRecord(entry, summary)
       this.recentRecords.unshift(presented)
       if (this.recentRecords.length > RECENT_RECORDS_LIMIT) this.recentRecords.pop()
       // The session is over, so whatever it hosted goes with it.
@@ -114,6 +118,7 @@ export class SessionAdmission {
   constructor(options: AdmissionOptions) {
     this.peers = options.peers
     this.onSessionEnded = options.onSessionEnded ?? (() => undefined)
+    this.onRecord = options.onRecord ?? (() => undefined)
   }
 
   /** The single admission path. */

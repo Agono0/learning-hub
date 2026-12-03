@@ -1,9 +1,5 @@
 [
   "src/components/AppShell.tsx",
-  "src/components/FirstRunGate.tsx",
   "src/components/InterleavingSchedulerModal.tsx",
-  "src/components/TagPane.tsx",
-  "src/components/cards/BulkReplaceDialog.tsx",
-  "src/components/designer/ConfigInspector.tsx",
-  "src/components/pages/ShareDialog.tsx"
+  "src/components/cards/BulkReplaceDialog.tsx"
 ]
