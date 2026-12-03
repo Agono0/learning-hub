@@ -27,6 +27,7 @@ import {
   chooseSessionBudgetBytes,
   checkInstanceName,
   createTranslator,
+  formatNumber,
   parseWholeNumber,
   resolveDiscoverySettings,
   type BudgetNotice,
@@ -127,11 +128,11 @@ function BudgetRow({ t, locale }: { t: T; locale: string }) {
 
   const minMb = toMb(def.min ?? 0)
   const maxMb = toMb(def.max ?? 0)
-  const fmt = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 })
+  const fmt = (n: number) => formatNumber(n, locale, { maximumFractionDigits: 1 })
   const readout =
     bytes >= 1024 * MB
-      ? t('settings.sync.sessionBudget.readoutGb', { gb: fmt.format(bytes / (1024 * MB)) })
-      : t('settings.sync.sessionBudget.readoutMb', { mb: fmt.format(toMb(bytes)) })
+      ? t('settings.sync.sessionBudget.readoutGb', { gb: fmt(bytes / (1024 * MB)) })
+      : t('settings.sync.sessionBudget.readoutMb', { mb: fmt(toMb(bytes)) })
 
   const commit = () => {
     const n = parseWholeNumber(text)
