@@ -80,10 +80,13 @@ beforeAll(async () => {
   addPageWorkspaceMember({ workspaceId: W, principalId: 'actor-edit', role: 'editor' })
   addPageWorkspaceMember({ workspaceId: W, principalId: 'actor-view', role: 'viewer' })
   addPageWorkspaceMember({ workspaceId: W, principalId: 'actor-ok', role: 'editor' })
-  for (const who of ['actor-edit', 'actor-view', 'actor-ok'])
+  addPageWorkspaceMember({ workspaceId: W, principalId: 'actor-owner-denied', role: 'owner' })
+  addPageWorkspaceMember({ workspaceId: W, principalId: 'actor-owner-ok', role: 'owner' })
+  for (const who of ['actor-edit', 'actor-view', 'actor-ok', 'actor-owner-denied', 'actor-owner-ok'])
     tokens[who] = issueMemberSession({ workspaceId: W, principalId: who }).token
   setPageGrant({ pageId: denied, principalId: 'actor-edit', level: 'view', effect: 'deny' })
   setPageGrant({ pageId: denied, principalId: 'actor-view', level: 'view', effect: 'deny' })
+  setPageGrant({ pageId: denied, principalId: 'actor-owner-denied', level: 'view', effect: 'deny' })
   // A vault file and a canvas, to see what the export carries.
   storeWorkspaceFile(W, { name: 'f.txt', bytes: new TextEncoder().encode('FILEMARK') })
   createWorkspaceCanvas(W, { title: 'CANVASMARK' })
@@ -111,8 +114,14 @@ describe.each(['actor-edit', 'actor-view'])('denied principal %s', (who) => {
     const open = await (await H.search.GET(as(who, `note-search?workspaceId=${W}&q=${OPEN}`))).text()
     expect(open).toContain('Open page')
   })
+})
+
+// The zips are owner-only (a seat that reads every page may not export), so the member who can
+// reach them and is denied a page is an owner-role member with a deny row. The install owner is
+// exempt from a deny, so it is a member seat, not the install owner.
+describe('a denied owner-role member', () => {
   it('does not get the page in the backup zip', async () => {
-    const res = await H.backup.GET(as(who, `backup/workspace?workspaceId=${W}`))
+    const res = await H.backup.GET(as('actor-owner-denied', `backup/workspace?workspaceId=${W}`))
     expect(res.status).toBe(200)
     const text = await zipText(res)
     expect(text).not.toContain(SECRET)
@@ -120,7 +129,7 @@ describe.each(['actor-edit', 'actor-view'])('denied principal %s', (who) => {
     expect(text).toContain(OPEN)
   })
   it('does not get the page in the vault export zip', async () => {
-    const res = await H.vault.GET(as(who, `vault/export?workspaceId=${W}`))
+    const res = await H.vault.GET(as('actor-owner-denied', `vault/export?workspaceId=${W}`))
     expect(res.status).toBe(200)
     const text = await zipText(res)
     expect(text).not.toContain(SECRET)
@@ -130,7 +139,7 @@ describe.each(['actor-edit', 'actor-view'])('denied principal %s', (who) => {
 })
 
 describe('principals who may open the page', () => {
-  it.each(['actor-ok', 'owner'])('%s still gets it on all five surfaces', async (who) => {
+  it.each(['actor-owner-ok', 'owner'])('%s still gets it on all five surfaces', async (who) => {
     const list = await (await H.pages.GET(as(who, `pages?workspaceId=${W}`))).text()
     expect(list).toContain('Hidden page')
     expect(await (await H.graph.GET(as(who, `pages/graph?workspaceId=${W}`))).text()).toContain('Hidden page')
@@ -141,7 +150,7 @@ describe('principals who may open the page', () => {
     expect(await zipText(await H.vault.GET(as(who, `vault/export?workspaceId=${W}`)))).toContain(SECRET)
   })
   it('the vault export carries workspace files and canvases (no per-item access exists for them)', async () => {
-    const text = await zipText(await H.vault.GET(as('actor-edit', `vault/export?workspaceId=${W}`)))
-    console.log('S4 vault export for denied actor-edit has FILEMARK:', text.includes('FILEMARK'), 'CANVASMARK:', text.includes('CANVASMARK'))
+    const text = await zipText(await H.vault.GET(as('actor-owner-denied', `vault/export?workspaceId=${W}`)))
+    console.log('S4 vault export for denied owner-role member has FILEMARK:', text.includes('FILEMARK'), 'CANVASMARK:', text.includes('CANVASMARK'))
   })
 })
