@@ -233,3 +233,42 @@ describe('Cognitive Load & Element Interactivity Engine', () => {
     }
   })
 })
+
+describe('Novice intrinsic load formula', () => {
+  const base = CALIBRATED_INTERACTIVITY_SUITES.raft_consensus_protocol
+  const withElements = (complexities: readonly number[], coupling?: number) => ({
+    ...base,
+    id: 'pin-novice-intrinsic',
+    elements: complexities.map((intrinsicComplexity, i) => ({
+      ...(base.elements[i] ?? base.elements[0]),
+      id: `pin-e${i}`,
+      intrinsicComplexity,
+    })),
+    edges:
+      coupling === undefined
+        ? []
+        : [
+            {
+              ...base.edges[0],
+              sourceElementId: 'pin-e0',
+              targetElementId: 'pin-e1',
+              couplingStrength: coupling,
+            },
+          ],
+    cascadeScenarios: [],
+  })
+
+  it('weights element complexity 0.35 and coupling 0.65, as shipped', () => {
+    // sum(c) = 5, sum(w) = 0.5  ->  0.35*5 + 0.65*0.5 = 2.075 -> 2.1
+    const analysis = analyzeElementInteractivity(withElements([2, 3], 0.5))
+    expect(analysis.estimatedNoviceLoad.intrinsicLoad).toBe(2.1)
+    // Expert chunking keeps a flat 0.28 of the novice estimate: 2.1 * 0.28 = 0.588 -> 0.6
+    expect(analysis.estimatedExpertChunkedLoad.intrinsicLoad).toBe(0.6)
+  })
+
+  it('drops the coupling term when nothing couples', () => {
+    // sum(c) = 5, no edges  ->  0.35*5 = 1.75 -> 1.8
+    const analysis = analyzeElementInteractivity(withElements([2, 3]))
+    expect(analysis.estimatedNoviceLoad.intrinsicLoad).toBe(1.8)
+  })
+})

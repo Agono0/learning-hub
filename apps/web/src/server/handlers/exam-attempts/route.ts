@@ -177,6 +177,9 @@ export const POST = withRoute(async (req: Request) => {
     },
     lines: graded.lines,
     excludedCardIds: graded.excludedCardIds,
+    // A question with no key is refused, not scored: the result names it so the
+    // learner and the editor both see which question could not be graded.
+    refused: graded.refused,
   })
 })
 

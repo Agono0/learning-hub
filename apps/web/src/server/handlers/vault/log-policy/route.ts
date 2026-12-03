@@ -11,5 +11,9 @@
  */
 import { logPolicy } from '@learning-hub/core/vault/logs'
 import { withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
-export const GET = withRoute(async () => Response.json(logPolicy()))
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
+  return Response.json(logPolicy())
+})

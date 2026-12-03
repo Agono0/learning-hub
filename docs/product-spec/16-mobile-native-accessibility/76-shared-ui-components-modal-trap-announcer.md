@@ -67,7 +67,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Rules and edge cases:**
   1. Verified in `apps/web/src/ui/LiveAnnouncer.tsx`: `LiveAnnouncerProvider` renders two hidden regions, `#a11y-live-polite` with role status and `aria-live=polite`, and `#a11y-live-assertive` with role alert; both are `aria-atomic=true`; `announce(message, priority = 'polite')` trims the text, ignores empty text, clears the region and sets the text 20 ms later so the same message twice is read twice.
   2. Verified: `useAnnounce()` outside the provider falls back to a single `#a11y-live-fallback` polite element added to the body; `LiveRegion` announces its `message` on change.
-  3. Gap: this provider has no queue, no dedupe window and no cap, unlike the core queue in `packages/core/src/a11y/wcag.ts` (dedupe window 1500 ms, max queue 20, history 50); proposal: the provider calls the core queue functions so rules are the same on every surface.
+  3. Closed: the provider announces through the core queue in `packages/core/src/a11y/wcag.ts` with the numbers spec 16/52 rules 2 to 4 name (dedupe window 1500 ms, max queue 20, history 50), so the rules are the same on every surface. `apps/web/src/ui/live-announcer-queue.ts` is the seam and `apps/web/tests/live-announcer-queue.test.ts` pins the numbers.
   4. Verified in `apps/web/src/ui/OfflineBanner.tsx`: renders nothing online; offline shows a `role="status"` banner with the text 'You're offline. Saved data still works, changes that need the server will show an error until you reconnect.' and a 44 pixel dismiss button labelled 'Dismiss offline notice'; dismissal lasts until the next online transition.
   5. Verified: it follows `navigator.onLine` plus the `online` and `offline` events and mounts after hydration.
   6. Gap: the text is English only and hard coded; `navigator.onLine` can be true on a network without internet, so the banner is shown only for the offline state and API failures still need PWS-004.
@@ -78,7 +78,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Repo placement:** apps/web/src/ui/LiveAnnouncer.tsx, apps/web/src/ui/OfflineBanner.tsx (exist)
 - **Dependencies:** PWS-004, LNS-001
 - **Acceptance:**
-  - [ ] Announcing the same text twice in a row is read twice.
+  - [ ] The same text sent twice inside the dedupe window is spoken once, and again after the window. If a repeat must reach the user inside the window, the message has to differ or the queue has to escalate it; silently speaking it twice is not the mechanism.
   - [ ] Empty or space only text is ignored.
   - [ ] Going offline shows the banner and one announcement; dismissing hides it until the next drop.
   - [ ] Coming online hides the banner and resets dismissal.

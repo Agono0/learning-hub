@@ -25,10 +25,11 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { hapticHeavy, hapticLight } from '@/platform/haptics'
 import { AdaptiveExamStudio } from '@/components/AdaptiveExamStudio'
 import { Button, Callout, PageHeader, Panel, Sheet, Skeleton, useToast } from '@/ui'
-import { motion, useAnimationControls } from 'framer-motion'
+import { motion, useAnimationControls, isRtlDocument } from '@/motion'
 import { ClayIn, Stagger, StaggerItem, clayPopVariants, motionOK, staggerDelay } from '@/lib/motion'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import { paceHint } from '@/lib/exam-pace'
+import { examResultEffects, isNotGraded, passedScore } from '@/lib/exam-result'
 
 /**
  * Clay pop-in for CLIENT-STATE-triggered surfaces: scale 0.96 → 1 + fade on the
@@ -212,14 +213,19 @@ export default function ExamSimulatorPage() {
       setInExam(false)
       setGradedReport(report)
       // Haptic texture on the exam boundary: heavy beat for a miss-heavy
-      // submission (attention), light for a pass (F-06 wiring parity).
-      if (report.score >= 50) hapticLight()
-      else hapticHeavy()
-      toast({
-        title: 'Exam submitted',
-        description: `Your score: ${report.score}%. Delayed feedback is ready to review.`,
-        tone: 'success',
-      })
+      // submission (attention), light for a pass (F-06 wiring parity). A sitting
+      // with no questions produces neither: examResultEffects returns no haptic
+      // and no notification for it, so an empty sitting cannot announce a score.
+      const effects = examResultEffects(report)
+      if (effects.haptic === 'light') hapticLight()
+      else if (effects.haptic === 'heavy') hapticHeavy()
+      if (effects.notification) {
+        toast({
+          title: 'Exam submitted',
+          description: `Your score: ${report.score}%. Delayed feedback is ready to review.`,
+          tone: 'success',
+        })
+      }
     },
     onError: (err) => {
       toast({
@@ -471,7 +477,7 @@ export default function ExamSimulatorPage() {
                     onClick={() => startExamMutation.mutate()}
                     disabled={startExamMutation.isPending}
                   >
-                    <Timer className="h-4 w-4 mr-2" />
+                    <Timer className="h-4 w-4 me-2" />
                     Begin Timed Exam
                   </Button>
                 </div>
@@ -559,7 +565,7 @@ export default function ExamSimulatorPage() {
                   onClick={() => setCurrentIndex(idx)}
                   onKeyDown={(e) => {
                     // Arrow keys move along the map; in Arabic (rtl) left goes forward.
-                    const rtl = document.documentElement.dir === 'rtl'
+                    const rtl = isRtlDocument()
                     const fwd = rtl ? 'ArrowLeft' : 'ArrowRight'
                     const back = rtl ? 'ArrowRight' : 'ArrowLeft'
                     const last = examData.questions.length - 1
@@ -716,7 +722,8 @@ export default function ExamSimulatorPage() {
 
   // ── VIEW 3: POST-EXAM SCORE & DELAYED FEEDBACK REPORT ─────────────────────
   if (gradedReport) {
-    const passed = gradedReport.score >= 70
+    const notGraded = isNotGraded(gradedReport)
+    const passed = passedScore(gradedReport)
 
     return (
       // Report choreography: header rises (ClayIn, beat 0), the score banner
@@ -738,22 +745,36 @@ export default function ExamSimulatorPage() {
             `motionOK`; see the component note) */}
         <ClayPop>
           <Panel className="p-6 text-center space-y-3">
-            <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-neutral-100 dark:bg-neutral-800">
-              <Award
-                className={`h-10 w-10 ${passed ? 'text-status-success-text' : 'text-status-warning-text'}`}
-              />
-            </div>
-            <div>
-              <div
-                className={`text-4xl font-extrabold ${passed ? 'text-status-success-text dark:text-status-success-text' : 'text-status-warning-text dark:text-status-warning-text'}`}
-              >
-                <CountUp value={gradedReport.score} />%
+            {notGraded ? (
+              // Not-graded state: a sitting with no questions has no score, so
+              // the banner shows the absence rather than 0%, and the pass
+              // styling below is never reached.
+              <div>
+                <div className="text-xl font-bold text-tertiary">Not graded</div>
+                <div className="text-sm font-medium text-tertiary">
+                  This sitting had no questions, so there is no score to show.
+                </div>
               </div>
-              <div className="text-sm font-medium text-tertiary">
-                {gradedReport.correctCount} of {gradedReport.totalQuestions} Questions Correct
-              </div>
-            </div>
-            <p className="text-xs text-faint max-w-md mx-auto">{gradedReport.feedbackSummary}</p>
+            ) : (
+              <>
+                <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-neutral-100 dark:bg-neutral-800">
+                  <Award
+                    className={`h-10 w-10 ${passed ? 'text-status-success-text' : 'text-status-warning-text'}`}
+                  />
+                </div>
+                <div>
+                  <div
+                    className={`text-4xl font-extrabold ${passed ? 'text-status-success-text dark:text-status-success-text' : 'text-status-warning-text dark:text-status-warning-text'}`}
+                  >
+                    <CountUp value={gradedReport.score} />%
+                  </div>
+                  <div className="text-sm font-medium text-tertiary">
+                    {gradedReport.correctCount} of {gradedReport.totalQuestions} Questions Correct
+                  </div>
+                </div>
+                <p className="text-xs text-faint max-w-md mx-auto">{gradedReport.feedbackSummary}</p>
+              </>
+            )}
           </Panel>
         </ClayPop>
 
@@ -808,7 +829,7 @@ export default function ExamSimulatorPage() {
                       onClick={() => addMissesMutation.mutate()}
                       disabled={addMissesMutation.isPending}
                     >
-                      <PlusCircle className="h-4 w-4 mr-1.5" />
+                      <PlusCircle className="h-4 w-4 me-1.5" />
                       Add {gradedReport.missedCards.length} Misses to Review
                     </Button>
                   )}
@@ -892,7 +913,7 @@ export default function ExamSimulatorPage() {
               setInExam(false)
             }}
           >
-            <RefreshCw className="h-4 w-4 mr-2" />
+            <RefreshCw className="h-4 w-4 me-2" />
             Take Another Exam
           </Button>
         </ClayIn>
