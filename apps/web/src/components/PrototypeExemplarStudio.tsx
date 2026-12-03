@@ -986,7 +986,7 @@ export function CategoryMapChart({ map }: { map: CategorizationMap }) {
                 r={wrong ? 6 : 4.5}
                 className={point.category === 'A' ? 'fill-sky-500' : 'fill-indigo-500'}
                 fillOpacity={0.85}
-                stroke={wrong ? '#f59e0b' : 'transparent'}
+                stroke={wrong ? 'var(--status-warning-text)' : 'transparent'}
                 strokeWidth={wrong ? 2 : 0}
               />
               <title>

@@ -831,7 +831,9 @@ export function OntologicalShiftStudio() {
                       cx={seedX}
                       cy={seedY}
                       r="3.5"
-                      fill={isEquilibrated ? '#10b981' : '#f59e0b'}
+                      fill={
+                        isEquilibrated ? 'var(--status-success-text)' : 'var(--status-warning-text)'
+                      }
                       opacity="0.85"
                     />
                   )
@@ -843,7 +845,7 @@ export function OntologicalShiftStudio() {
                   y1={60 + Math.sin(simStep * 0.05) * 8}
                   x2="380"
                   y2={60 - Math.sin(simStep * 0.05) * 8}
-                  stroke="#818cf8"
+                  stroke="var(--ac-text)"
                   strokeWidth="2"
                   strokeDasharray="4 4"
                 />

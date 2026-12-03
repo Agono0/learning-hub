@@ -242,7 +242,7 @@ export function InteractiveMindmapStudio({
                   key={`edge_${parent.id}_${node.id}`}
                   d={`M ${parent.x} ${parent.y} C ${cx1} ${cy1}, ${cx2} ${cy2}, ${node.x} ${node.y}`}
                   fill="none"
-                  stroke={node.color || '#6366f1'}
+                  stroke={node.color || 'var(--ac-text)'}
                   strokeWidth="2"
                   strokeOpacity="0.4"
                   strokeLinecap="round"

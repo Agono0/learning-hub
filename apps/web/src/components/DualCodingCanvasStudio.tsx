@@ -803,7 +803,7 @@ export function DualCodingCanvasStudio({
                   height="20"
                   patternUnits="userSpaceOnUse"
                 >
-                  <circle cx="2" cy="2" r="1" fill="#3f3f46" />
+                  <circle cx="2" cy="2" r="1" fill="var(--text-secondary)" />
                 </pattern>
               </defs>
               <rect width="600" height="400" fill="url(#dot-grid)" />

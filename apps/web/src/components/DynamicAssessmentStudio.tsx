@@ -836,17 +836,25 @@ export function DynamicAssessmentStudio() {
               >
                 <defs>
                   <linearGradient id={`zpdGradient-${uniqueId}`} x1="0" y1="0" x2="1" y2="0">
-                    <stop offset="0%" stopColor="#6366f1" stopOpacity="0.25" />
-                    <stop offset="100%" stopColor="#10b981" stopOpacity="0.45" />
+                    <stop offset="0%" stopColor="var(--ac-text)" stopOpacity="0.25" />
+                    <stop offset="100%" stopColor="var(--status-success-text)" stopOpacity="0.45" />
                   </linearGradient>
                   <linearGradient id={`frustGradient-${uniqueId}`} x1="0" y1="0" x2="1" y2="0">
-                    <stop offset="0%" stopColor="#f43f5e" stopOpacity="0.2" />
-                    <stop offset="100%" stopColor="#f43f5e" stopOpacity="0.4" />
+                    <stop offset="0%" stopColor="var(--danger-text)" stopOpacity="0.2" />
+                    <stop offset="100%" stopColor="var(--danger-text)" stopOpacity="0.4" />
                   </linearGradient>
                 </defs>
 
                 {/* Background Axis Track */}
-                <rect x="50" y="80" width="500" height="40" rx="8" fill="#e2e8f0" opacity="0.4" />
+                <rect
+                  x="50"
+                  y="80"
+                  width="500"
+                  height="40"
+                  rx="8"
+                  fill="var(--heat-0)"
+                  opacity="0.4"
+                />
 
                 {/* 1. Comfort Zone [0 .. ADL] */}
                 <rect
@@ -855,7 +863,7 @@ export function DynamicAssessmentStudio() {
                   width={Math.max(10, metrics.actualDevelopmentalLevel * 5)}
                   height="40"
                   rx="6"
-                  fill="#94a3b8"
+                  fill="var(--text-tertiary)"
                   opacity="0.5"
                 />
 
@@ -870,7 +878,7 @@ export function DynamicAssessmentStudio() {
                   height="52"
                   rx="8"
                   fill={`url(#zpdGradient-${uniqueId})`}
-                  stroke="#6366f1"
+                  stroke="var(--ac-text)"
                   strokeWidth="2"
                   strokeDasharray="4 2"
                 />
@@ -892,20 +900,20 @@ export function DynamicAssessmentStudio() {
                   y1="50"
                   x2={50 + metrics.actualDevelopmentalLevel * 5}
                   y2="145"
-                  stroke="#475569"
+                  stroke="var(--text-secondary)"
                   strokeWidth="2"
                 />
                 <circle
                   cx={50 + metrics.actualDevelopmentalLevel * 5}
                   cy="50"
                   r="5"
-                  fill="#475569"
+                  fill="var(--text-secondary)"
                 />
                 <text
                   x={50 + metrics.actualDevelopmentalLevel * 5}
                   y="40"
                   textAnchor="middle"
-                  fill="#475569"
+                  fill="var(--text-secondary)"
                   fontSize="11"
                   fontWeight="bold"
                 >
@@ -918,20 +926,20 @@ export function DynamicAssessmentStudio() {
                   y1="40"
                   x2={50 + metrics.potentialDevelopmentalLevel * 5}
                   y2="155"
-                  stroke="#10b981"
+                  stroke="var(--status-success-text)"
                   strokeWidth="2.5"
                 />
                 <circle
                   cx={50 + metrics.potentialDevelopmentalLevel * 5}
                   cy="40"
                   r="6"
-                  fill="#10b981"
+                  fill="var(--status-success-text)"
                 />
                 <text
                   x={50 + metrics.potentialDevelopmentalLevel * 5}
                   y="30"
                   textAnchor="middle"
-                  fill="#10b981"
+                  fill="var(--status-success-text)"
                   fontSize="12"
                   fontWeight="bold"
                 >
@@ -944,7 +952,7 @@ export function DynamicAssessmentStudio() {
                   y1="55"
                   x2={50 + metrics.frustrationHorizon * 5}
                   y2="145"
-                  stroke="#f43f5e"
+                  stroke="var(--danger-text)"
                   strokeWidth="2"
                   strokeDasharray="2 2"
                 />
@@ -952,7 +960,7 @@ export function DynamicAssessmentStudio() {
                   x={50 + metrics.frustrationHorizon * 5}
                   y="45"
                   textAnchor="middle"
-                  fill="#f43f5e"
+                  fill="var(--danger-text)"
                   fontSize="11"
                   fontWeight="bold"
                 >
@@ -964,7 +972,7 @@ export function DynamicAssessmentStudio() {
                   x={50 + metrics.actualDevelopmentalLevel * 2.5}
                   y="165"
                   textAnchor="middle"
-                  fill="#64748b"
+                  fill="var(--text-tertiary)"
                   fontSize="10"
                 >
                   Comfort Zone (Autonomous)
@@ -976,7 +984,7 @@ export function DynamicAssessmentStudio() {
                   }
                   y="180"
                   textAnchor="middle"
-                  fill="#6366f1"
+                  fill="var(--ac-text)"
                   fontSize="12"
                   fontWeight="bold"
                 >
@@ -986,7 +994,7 @@ export function DynamicAssessmentStudio() {
                   x={50 + (metrics.frustrationHorizon + 100) * 2.5}
                   y="165"
                   textAnchor="middle"
-                  fill="#f43f5e"
+                  fill="var(--danger-text)"
                   fontSize="10"
                 >
                   Frustration Horizon
