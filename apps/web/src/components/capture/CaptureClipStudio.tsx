@@ -368,8 +368,8 @@ export function CaptureClipStudio() {
           </p>
           <p className="text-xs text-tertiary">
             {hasPreviewPermissions(EXTENSION_PERMISSIONS.map((line) => line.name))
-              ? 'A preview permission is declared.'
-              : 'No scripting or activeTab permission is declared, because no feature reads the page yet.'}
+              ? 'A page-reading permission is described in this table.'
+              : 'This table describes no page-reading permission, so nothing here needs the page body. The manifest still declares scripting, which is a gap between the two.'}
           </p>
           <p className="text-xs text-tertiary">
             Default access is {defaultAccess().hostAccess};{' '}
