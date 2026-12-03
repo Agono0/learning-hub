@@ -75,6 +75,7 @@ export const en: Record<string, string> = {
   'c4.lock.joinRoom': 'I am in a study room',
   'c4.lock.leaveRoom': 'Leave the room',
   'c4.lock.guestContinues': 'The room ended. Your own session keeps running.',
+  'c4.lock.keepBoth': 'Both sessions keep running, and their time is never added together.',
   'c4.lock.floors':
     'Focus ring at least {px} px and {contrast} to 1, body text at least {body} px.',
   'ambient.lock.exit-question': 'End this session?',
@@ -177,6 +178,7 @@ export const ar: Record<string, string> = {
   'c4.lock.joinRoom': 'أنا داخل غرفة دراسة',
   'c4.lock.leaveRoom': 'اترك الغرفة',
   'c4.lock.guestContinues': 'انتهت الغرفة. جلستك أنت تستمر.',
+  'c4.lock.keepBoth': 'تستمر الجلستان معًا، ولا يُجمع وقتهما أبدًا.',
   'c4.lock.floors':
     'حلقة التركيز {px} بكسل على الأقل وبتباين {contrast} إلى ١، ونص المتن {body} بكسل على الأقل.',
   'ambient.lock.exit-question': 'أنهِ هذه الجلسة؟',

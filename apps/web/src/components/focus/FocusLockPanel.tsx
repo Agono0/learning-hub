@@ -312,7 +312,12 @@ export function FocusLockPanel({ session, secondsLeft, onEnd, phase }: FocusLock
       )}
 
       {second.ask && second.messageKey !== null && (
-        <p className="text-base text-secondary">{t(second.messageKey)}</p>
+        <div className="space-y-1">
+          <p className="text-base text-secondary">{t(second.messageKey)}</p>
+          {/* The default is stated, not hidden behind a control: the spec says both
+              sessions are kept and never merged. */}
+          <p className="text-base text-tertiary">{t('c4.lock.keepBoth')}</p>
+        </div>
       )}
 
       {/* The five elements, in the order the layout contract names. */}
@@ -353,9 +358,12 @@ export function FocusLockPanel({ session, secondsLeft, onEnd, phase }: FocusLock
           ) : (
             <span className="text-base text-tertiary">{t('c4.lock.noExitHere')}</span>
           )}
-          <span className="text-base text-tertiary">
-            {t('c4.lock.shortcut', { key: prompt.shortcut })}
-          </span>
+          {/* A shortcut that does nothing on this device must not be advertised here. */}
+          {mayExit && (
+            <span className="text-base text-tertiary">
+              {t('c4.lock.shortcut', { key: prompt.shortcut })}
+            </span>
+          )}
         </li>
       </ol>
 
