@@ -7,6 +7,7 @@
  * than green, because this route does not read them.
  */
 import { z } from 'zod'
+import { memberIdForActor } from '@learning-hub/db'
 import { healthSummary } from '@learning-hub/core/reporting/health'
 import { adminReadings } from '@/server/admin-console'
 import { readQuery, withRoute } from '@/lib/api'
@@ -23,7 +24,14 @@ export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req)
   const { workspaceId, tz } = readQuery(req, querySchema)
   // members.read, not just a session: these rows count seats and name meter states.
-  requirePrincipal(req, { capability: 'members.read', workspaceId })
+  const principal = requirePrincipal(req, { capability: 'members.read', workspaceId })
+  // A capability on this install is not a seat in this workspace: without a live member row there
+  // is nobody to show the workspace's numbers to.
+  if (!memberIdForActor(workspaceId, principal.actorId))
+    return Response.json(
+      { error: 'You hold no seat in this workspace, so its health summary is not yours to read.' },
+      { status: 403 },
+    )
   const now = new Date().toISOString()
   const { readings, plan, details } = adminReadings({ workspaceId, tz, now })
   return Response.json({

@@ -125,20 +125,20 @@ function panel(cat, locale, sec) {
   ).join('')
   const importRows = IMPORT_ROWS.map(
     (row) =>
-      `<tr><td>${row.line}</td><td class="mono" dir="ltr">${row.address}</td><td>${row.role}</td><td>${t(cat, `admin.import.rowClass.${row.verdict}`, null, locale)}</td></tr>`,
+      `<tr><td>${row.line}</td><td class="mono"><bdi dir="ltr">${row.address}</bdi></td><td>${row.role}</td><td>${t(cat, `admin.import.rowClass.${row.verdict}`, null, locale)}</td></tr>`,
   ).join('')
   const meterRows = DETAILS.meters
     .map(
       (meter) =>
-        `<li>${t(cat, `admin.meter.${meter.limitKey}`, null, locale)} <span dir="ltr">${meter.value} / ${meter.limit}</span></li>`,
+        `<li>${t(cat, `admin.meter.${meter.limitKey}`, null, locale)}: <bdi dir="ltr">${meter.value} / ${meter.limit}</bdi></li>`,
     )
     .join('')
   const sentRows = `<ul class="space-y-1"><li><span class="hint">${t(
     cat,
     'admin.import.copyHint',
-    { address: 'sam@example.com' },
+    null,
     locale,
-  )}</span><code class="mono block" dir="ltr">/invite/2f8c1a9e4b</code></li></ul>`
+  )} <bdi dir="ltr">sam@example.com</bdi></span><code class="mono block" dir="ltr">/invite/2f8c1a9e4b</code></li></ul>`
 
   return `<div class="panel">
     <p class="hint">${t(cat, 'admin.intro', null, locale)}</p>
@@ -224,7 +224,8 @@ body{margin:0;padding:24px;font:14px/1.55 'IBM Plex Sans Arabic',system-ui,sans-
 .btn-ghost{color:var(--accent);font-size:13px;white-space:nowrap}
 .callout{border-radius:16px;padding:8px 12px;font-size:13px;background:rgba(79,70,229,.14);color:var(--fg)}
 table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{text-align:start;padding:6px 4px;border-top:1px solid var(--bd)}
+th,td{text-align:start;padding:6px 8px;border-top:1px solid var(--bd)}
+th+th,td+td{border-inline-start:1px solid var(--bd)}
 ul.space-y-1{margin:0;padding:0;list-style:none}
 </style></head><body>
 <div class="panel"><h1 class="page-title">${t(cat, 'admin.title', null, locale)}</h1>${panel(cat, locale, sec)}</div>

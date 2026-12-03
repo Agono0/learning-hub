@@ -67,7 +67,7 @@ export const en: Record<string, string> = {
   'admin.import.noEmail':
     'Invitations are created here and are not emailed. Copy each link and share it yourself; until it is accepted the person sees the invitation page for this workspace.',
   'admin.import.link': 'Invitation link',
-  'admin.import.copyHint': 'Copy this link and send it to {address}.',
+  'admin.import.copyHint': 'Copy this link and send it to:',
 
   'admin.health.row.plan_and_trial': 'Plan and trial',
   'admin.health.row.meters': 'Meters',
@@ -113,9 +113,9 @@ export const ar: Record<string, string> = {
   'admin.health.refused': 'هذا الملخص لمشرفي مساحة العمل. استهلاكك الخاص في شاشة الاستهلاك.',
   'admin.health.computedAt': 'حُسبت في',
   'admin.health.unread': 'لم تقرأها هذه الشاشة بعد، لذلك تظهر غير متاحة بدل أن تظهر سليمة:',
-  'admin.health.state.healthy': 'سليمة',
-  'admin.health.state.attention': 'تحتاج انتباهًا',
-  'admin.health.state.unavailable': 'غير متاحة',
+  'admin.health.state.healthy': 'لا مشكلة',
+  'admin.health.state.attention': 'بحاجة إلى انتباه',
+  'admin.health.state.unavailable': 'تعذّرت القراءة',
 
   'admin.residency.title': 'أين يعيش محتواك',
   'admin.residency.refused': 'تعذّرت قراءة المنطقة لهذه المساحة.',
@@ -135,7 +135,7 @@ export const ar: Record<string, string> = {
   'admin.agreements.history': 'الإصدارات',
   'admin.agreements.current': 'الحالي',
   'admin.agreements.once':
-    'يُسجَّل القبول مرة واحدة، ولا يُعاد تأريخه ولا يُنسب إلى شخص آخر. القبول يسجّل من فعله ومتى وأي إصدار.',
+    'يسجل القبول مرة واحدة، ولا يمكن تغيير تاريخه ولا نسبته إلى شخص آخر. والقبول يسجل من فعله ومتى وأي إصدار.',
   'admin.agreements.accept': 'اقبل الإصدار',
   'admin.agreements.confirm': 'أكّد الإصدار',
   'admin.agreements.cancel': 'إلغاء',
@@ -151,7 +151,7 @@ export const ar: Record<string, string> = {
   'admin.import.address': 'العنوان',
   'admin.import.role': 'الدور',
   'admin.import.verdict': 'النتيجة',
-  'admin.import.sent': 'انتهى الاستيراد',
+  'admin.import.sent': 'اكتمل الاستيراد',
   'admin.import.sentCount':
     '{count, plural, zero {لم تُنشأ أي دعوة} one {أُنشئت دعوة واحدة} two {أُنشئت دعوتان} few {أُنشئت # دعوات} many {أُنشئت # دعوة} other {أُنشئت # دعوة}}',
   'admin.import.failedCount':
@@ -163,11 +163,11 @@ export const ar: Record<string, string> = {
   'admin.import.rowClass.already_invited': 'مدعو بالفعل',
   'admin.import.rowClass.invalid_address': 'ليس عنوان بريد',
   'admin.import.rowClass.unknown_role': 'دور غير معروف',
-  'admin.import.create': 'أنشئ الدعوات',
+  'admin.import.create': 'إنشاء الدعوات',
   'admin.import.noEmail':
     'تُنشأ الدعوات هنا ولا تُرسَل بالبريد. انسخ كل رابط وشاركه بنفسك؛ وإلى أن تُقبل الدعوة، يرى الشخص صفحة الدعوة لهذه المساحة.',
   'admin.import.link': 'رابط الدعوة',
-  'admin.import.copyHint': 'انسخ هذا الرابط وأرسله إلى {address}.',
+  'admin.import.copyHint': 'انسخ هذا الرابط وأرسله إلى:',
 
   'admin.health.row.plan_and_trial': 'الخطة والتجربة',
   'admin.health.row.meters': 'العدّادات',

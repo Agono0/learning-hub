@@ -20,6 +20,7 @@ import {
   workspaceMembers,
 } from '@learning-hub/db'
 import { eq } from 'drizzle-orm'
+import { GUARDED_ROUTES } from '@learning-hub/core'
 import { makeTestOwner } from './helpers/principal'
 
 const tempDbFile = join(mkdtempSync(join(tmpdir(), 'lh-admin-console-')), 'console.db')
@@ -146,6 +147,53 @@ describe('admin console agreement', () => {
     )
     expect(res.status).toBe(400)
     expect(storedAgreement(workspaceId)).toBeUndefined()
+  })
+})
+
+describe('admin console permissions', () => {
+  const ROUTES = [
+    'api/admin/health',
+    'api/admin/agreements',
+    'api/admin/members/import',
+    'api/admin/members/import/commit',
+  ]
+
+  it('declares every new route as guarded, with a stated reason', () => {
+    for (const path of ROUTES) {
+      const reason = GUARDED_ROUTES[path]
+      expect(typeof reason, path).toBe('string')
+      // A reason that says nothing is not a reason: each one names the capability it needs.
+      expect(reason.length, path).toBeGreaterThan(40)
+      expect(reason, path).toMatch(/members\.read|settings\.workspace|members\.invite/)
+    }
+  })
+
+  it('refuses a signed-in caller who holds no seat in the workspace', async () => {
+    // A workspace this owner is not a member of: the session is real, the seat is not.
+    seq += 1
+    const foreign = createWorkspace({
+      name: `Foreign ${seq}`,
+      slug: `console-foreign-${seq}-${Math.random().toString(36).slice(2, 6)}`,
+      creatorId: `u-foreign-${seq}`,
+      creatorEmail: 'owner@foreign.com',
+      creatorLanguage: 'en',
+    })
+    const workspaceId = foreign.workspaceId as string
+    const refused = await commit.POST(
+      Req(
+        url('/api/admin/members/import/commit'),
+        post({ workspaceId, csv: 'address,role\nstranger@example.com,viewer\n' }),
+      ),
+    )
+    expect([401, 403]).toContain(refused.status)
+    // Nothing was created for a caller with no seat.
+    expect(invitesFor(workspaceId)).toHaveLength(0)
+    const healthRefused = await health.GET(Req(url(`/api/admin/health?workspaceId=${workspaceId}`)))
+    expect([401, 403]).toContain(healthRefused.status)
+    const agreementsRefused = await agreements.POST(
+      Req(url('/api/admin/agreements'), post({ workspaceId, version: 4 })),
+    )
+    expect([401, 403]).toContain(agreementsRefused.status)
   })
 })
 

@@ -139,10 +139,10 @@ export function AdminHealthPanel({ locale = 'en' }: { locale?: string }) {
             <ul className="list-disc space-y-1 ps-5">
               {overLimit.map((meter) => (
                 <li key={meter.limitKey}>
-                  {t(`admin.meter.${meter.limitKey}`)}{' '}
-                  <span dir="ltr">
+                  {t(`admin.meter.${meter.limitKey}`)}:{' '}
+                  <bdi dir="ltr">
                     {meter.value} / {meter.limit}
-                  </span>
+                  </bdi>
                 </li>
               ))}
             </ul>
@@ -429,19 +429,29 @@ export function AdminMemberImportPanel({ locale = 'en' }: { locale?: string }) {
             <table className="w-full text-sm">
               <thead>
                 <tr>
-                  <th className="py-1 text-start">{t('admin.import.line')}</th>
-                  <th className="py-1 text-start">{t('admin.import.address')}</th>
-                  <th className="py-1 text-start">{t('admin.import.role')}</th>
-                  <th className="py-1 text-start">{t('admin.import.verdict')}</th>
+                  <th className="px-2 py-1 text-start">{t('admin.import.line')}</th>
+                  <th className="border-s border-neutral-200 px-2 py-1 text-start dark:border-neutral-800">
+                    {t('admin.import.address')}
+                  </th>
+                  <th className="border-s border-neutral-200 px-2 py-1 text-start dark:border-neutral-800">
+                    {t('admin.import.role')}
+                  </th>
+                  <th className="border-s border-neutral-200 px-2 py-1 text-start dark:border-neutral-800">
+                    {t('admin.import.verdict')}
+                  </th>
                 </tr>
               </thead>
               <tbody>
                 {dryRun.rows.map((row) => (
                   <tr key={row.line} className="border-t border-neutral-200 dark:border-neutral-800">
-                    <td className="py-1 text-start">{row.line}</td>
-                    <td className="py-1 text-start">{row.address}</td>
-                    <td className="py-1 text-start">{row.role ?? ''}</td>
-                    <td className="py-1 text-start">
+                    <td className="px-2 py-1 text-start">{row.line}</td>
+                    <td className="border-s border-neutral-200 px-2 py-1 text-start dark:border-neutral-800">
+                      <bdi dir="ltr">{row.address}</bdi>
+                    </td>
+                    <td className="border-s border-neutral-200 px-2 py-1 text-start dark:border-neutral-800">
+                      {row.role ?? ''}
+                    </td>
+                    <td className="border-s border-neutral-200 px-2 py-1 text-start dark:border-neutral-800">
                       {t(`admin.import.rowClass.${row.rowClass}`)}
                     </td>
                   </tr>
@@ -463,7 +473,9 @@ export function AdminMemberImportPanel({ locale = 'en' }: { locale?: string }) {
                 {committed.sent.map((row) => (
                   <li key={row.invitationId}>
                     <span className="text-start">
-                      {t('admin.import.copyHint', { address: row.address })}
+                      {t('admin.import.copyHint')}{' '}
+                      {/* Isolation, so the address and anything after it keep their own direction. */}
+                      <bdi dir="ltr">{row.address}</bdi>
                     </span>
                     {row.link ? (
                       <code className="mt-1 block break-all text-xs" dir="ltr">
