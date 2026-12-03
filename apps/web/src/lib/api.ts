@@ -12,10 +12,12 @@
  * `{ error: string, detail?: unknown }` JSON shape.
  */
 import { z, ZodError } from 'zod'
-// Catalogs are synchronous on the server: an Arabic response must not come back English. Every
-// handler goes through this module, so registering the rest of the catalogs here is the one place
-// that covers all of them without putting them back in the browser graph (i18n/catalogs/eager.ts).
-import '@learning-hub/core/i18n/catalogs/eager'
+// Catalogs are synchronous on the server: an Arabic response must not come back English, and a
+// handler never boots a locale. Every handler goes through this module, so registering the Arabic
+// catalog here is the one place that covers all of them, and it stays out of the browser graph
+// because nothing a page imports reaches this file (i18n/catalogs/registry.ts explains the split).
+import { ar as arabicCatalog } from '@learning-hub/core/i18n/catalogs/ar'
+import { registerCatalog } from '@learning-hub/core/i18n/catalogs/registry'
 import { errorCode, logLine } from '@learning-hub/core/vault/logs'
 import {
   CardNotFoundError,
@@ -27,6 +29,8 @@ import {
   ValidationError,
 } from '@learning-hub/db'
 import { recordRouteTiming } from '@/server/route-timing'
+
+registerCatalog('ar', arabicCatalog)
 
 /**
  * Timezone offset in `Date#getTimezoneOffset()` semantics — the client sends

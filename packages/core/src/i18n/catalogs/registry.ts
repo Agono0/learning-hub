@@ -17,9 +17,11 @@
  * throws and never shows an empty string.
  *
  * Server code and tests need every catalog synchronously, because an Arabic API response must not
- * come back English. They import `./eager`, which registers the rest up front. That module is
- * deliberately not exported from `i18n/index` or the core barrel: an import there would put every
- * catalog back into the browser graph and undo the split.
+ * come back English. They register the rest themselves, at the one place each of them already goes
+ * through: `apps/web/src/lib/api.ts` for the API layer, the vitest setups for the suite, and the
+ * parity script for the whole-catalog check. It is done there and not in a module of its own
+ * because a module whose only job is that side effect reads as unreachable to the caller gate,
+ * which counts name-level imports.
  */
 import { en } from './en'
 

@@ -2,7 +2,10 @@
  * Every catalog registered for the suite, the way the server has them.
  *
  * The browser loads a non-English catalog on demand (see packages/core/src/i18n/catalogs/registry.ts),
- * so a test that reads `CATALOGS.ar` would otherwise see the empty placeholder. Production code does
- * the same registration through `catalogs/eager`, imported once by the API layer.
+ * so a test that reads `CATALOGS.ar` would otherwise see the empty placeholder. The API layer
+ * registers the same way, once, in apps/web/src/lib/api.ts.
  */
-import '@learning-hub/core/i18n/catalogs/eager'
+import { ar } from '@learning-hub/core/i18n/catalogs/ar'
+import { registerCatalog } from '@learning-hub/core/i18n/catalogs/registry'
+
+registerCatalog('ar', ar)
