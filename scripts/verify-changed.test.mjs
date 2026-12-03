@@ -13,7 +13,7 @@
 // the point: the parser is the contract between the two.
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync, utimesSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { test } from 'node:test'
@@ -536,4 +536,22 @@ test('end to end: a failed partition shows the compiler errors, not the tail of 
   assert.match(stdout, /error TS2308: dup name/)
   assert.doesNotMatch(stdout, /z\.d\.ts/)
   assert.equal(errorLinesFrom('a\nb.ts(1,1): error TS1: x\nc').length, 1)
+  rmSync('/tmp/part-core_src_observability.log', { force: true })
+})
+
+test('end to end: errors from an older run of the same partition are never shown', () => {
+  const log = '/tmp/part-core_src_observability.log'
+  writeFileSync(log, 'src/old.ts(1,1): error TS9999: from an earlier run\n')
+  const old = new Date(Date.now() - 3600_000)
+  utimesSync(log, old, old)
+  const fake = fakeScript(`echo 'partition=core_src_observability files=1 program=3 exit=1 wall=0.1s peakRSS=9MB'\necho 'real diagnostic line'`)
+  const report = join(mkdtempSync(join(tmpdir(), 'verify-changed-report-')), 'report.json')
+  let stdout = ''
+  try {
+    runCli(['--files', 'packages/core/src/observability/spec-honesty.ts', '--tsc-script', fake.file, '--skip-tests', '--no-uncommitted', '--report', report])
+  } catch (error) {
+    stdout = error.stdout
+  }
+  assert.doesNotMatch(stdout, /TS9999/)
+  rmSync(log, { force: true })
 })
