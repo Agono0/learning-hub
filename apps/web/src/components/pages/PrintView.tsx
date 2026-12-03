@@ -147,7 +147,7 @@ export function PrintView() {
         renderBody={(p) => {
           const blocks = blockBodies[p.id] ?? []
           return blocks.length > 0 ? (
-            <PrintBlocks blocks={blocks} />
+            <PrintBlocks blocks={blocks} locale={locale} />
           ) : (
             <LivePreviewEditor
               id={`print-${p.id}`}

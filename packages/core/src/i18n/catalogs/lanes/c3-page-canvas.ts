@@ -82,6 +82,9 @@ export const en: Record<string, string> = {
   'pageCanvas.type.equation': 'Equation',
   'pageCanvas.type.flashcard': 'Flashcard',
   'pageCanvas.type.toggle': 'Toggle',
+  'pageCanvas.type.counter': 'Counter',
+  'pageCanvas.type.steps': 'Steps',
+  'pageCanvas.type.link_list': 'Link list',
   'publish.reader.widget': 'This part of the page is not shown to visitors.',
 }
 
@@ -164,5 +167,8 @@ export const ar: Record<string, string> = {
   'pageCanvas.type.equation': 'معادلة',
   'pageCanvas.type.flashcard': 'بطاقة',
   'pageCanvas.type.toggle': 'طيّ',
+  'pageCanvas.type.counter': 'عداد',
+  'pageCanvas.type.steps': 'خطوات',
+  'pageCanvas.type.link_list': 'قائمة روابط',
   'publish.reader.widget': 'هذا الجزء من الصفحة لا يظهر للزوار.',
 }

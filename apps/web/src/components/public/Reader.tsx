@@ -14,6 +14,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { HubApiError, apiGet, apiSend } from '@/lib/transport'
 import { Equation } from '@/ui/Equation'
+import { counterProps, linkRowsProps, stepsProps } from '@learning-hub/core/blocks/designer-page'
+import { counterView } from '@learning-hub/core/blocks/counter'
+import { linkListView } from '@learning-hub/core/blocks/link-list'
+import { stepPrintLines } from '@learning-hub/core/blocks/steps'
 import {
   WIDGET_KIND,
   messageFor,
@@ -160,10 +164,12 @@ function Blocks({
   blocks,
   address,
   t,
+  locale,
 }: {
   blocks: ReaderBlock[]
   address: string
   t: (k: string) => string
+  locale: string
 }) {
   return (
     <>
@@ -225,7 +231,7 @@ function Blocks({
                   <Span key={i} span={span} />
                 ))}
               </p>
-              <Blocks blocks={block.children} address={address} t={t} />
+              <Blocks blocks={block.children} address={address} t={t} locale={locale} />
             </blockquote>
           )
         if (block.type === 'callout')
@@ -239,7 +245,7 @@ function Blocks({
                   <Span key={i} span={span} />
                 ))}
               </p>
-              <Blocks blocks={block.children} address={address} t={t} />
+              <Blocks blocks={block.children} address={address} t={t} locale={locale} />
             </aside>
           )
         if (block.type === 'bulleted_list_item' || block.type === 'numbered_list_item') {
@@ -254,7 +260,7 @@ function Blocks({
                 {block.spans.map((span, i) => (
                   <Span key={i} span={span} />
                 ))}
-                <Blocks blocks={block.children} address={address} t={t} />
+                <Blocks blocks={block.children} address={address} t={t} locale={locale} />
               </Item>
             </ul>
           )
@@ -275,7 +281,7 @@ function Blocks({
         if (block.type === 'checklist')
           return (
             <ul key={block.id} className="my-2 list-none ps-0">
-              <Blocks blocks={block.children} address={address} t={t} />
+              <Blocks blocks={block.children} address={address} t={t} locale={locale} />
             </ul>
           )
         if (block.type === 'toggle') {
@@ -288,7 +294,7 @@ function Blocks({
                 ))}
               </summary>
               <div className="ps-4">
-                <Blocks blocks={block.children} address={address} t={t} />
+                <Blocks blocks={block.children} address={address} t={t} locale={locale} />
               </div>
             </details>
           )
@@ -355,6 +361,65 @@ function Blocks({
             </ul>
           )
         }
+        if (block.type === 'counter') {
+          // The visitor reads the number and its label; stepping is the designer's own control.
+          const view = counterView(counterProps(block), locale)
+          return (
+            <p key={block.id} className="my-4 flex items-baseline gap-2" dir="auto">
+              <span className="text-xl font-semibold tabular-nums">{view.text}</span>
+              {view.label ? <span className="text-sm opacity-80">{view.label}</span> : null}
+            </p>
+          )
+        }
+        if (block.type === 'steps') {
+          const lines = stepPrintLines(stepsProps(block), locale)
+          if (lines.length === 0) return null
+          return (
+            <ol key={block.id} className="my-4 list-decimal space-y-1 ps-6">
+              {lines.map((line, i) => (
+                <li
+                  key={i}
+                  dir="auto"
+                  className={line.done ? 'line-through opacity-70' : undefined}
+                >
+                  {line.text}
+                </li>
+              ))}
+            </ol>
+          )
+        }
+        if (block.type === 'link_list') {
+          const rows = linkListView(linkRowsProps(block)).rows.filter(
+            (row) => row.label.length > 0 || row.address.length > 0,
+          )
+          if (rows.length === 0) return null
+          return (
+            <ul key={block.id} className="my-4 space-y-1 text-sm">
+              {rows.map((row, i) => (
+                <li key={i} className="flex flex-wrap items-baseline gap-2">
+                  {row.href ? (
+                    <a
+                      href={row.href}
+                      rel="noopener noreferrer nofollow"
+                      target="_blank"
+                      dir="auto"
+                      className="font-medium underline decoration-neutral-400 underline-offset-2"
+                    >
+                      {row.label}
+                    </a>
+                  ) : (
+                    <span dir="auto" className="font-medium">
+                      {row.label}
+                    </span>
+                  )}
+                  <span dir="ltr" className="text-xs opacity-70">
+                    {row.address}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          )
+        }
         return (
           <div key={block.id} className="my-2">
             {text.length > 0 ? (
@@ -364,7 +429,7 @@ function Blocks({
                 ))}
               </p>
             ) : null}
-            <Blocks blocks={block.children} address={address} t={t} />
+            <Blocks blocks={block.children} address={address} t={t} locale={locale} />
           </div>
         )
       })}
@@ -499,7 +564,7 @@ export function PublicReader({
             {t('publish.reader.empty')}
           </p>
         ) : (
-          <Blocks blocks={data.page.blocks} address={address} t={t} />
+          <Blocks blocks={data.page.blocks} address={address} t={t} locale={locale} />
         )}
         {data.children.length > 0 ? (
           <nav className="mt-10 border-t border-neutral-300/60 pt-4 text-sm dark:border-neutral-700/60">

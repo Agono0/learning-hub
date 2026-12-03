@@ -10,6 +10,10 @@
  */
 import React from 'react'
 import { toPlainText, type Block } from '@learning-hub/core/blocks/index'
+import { counterProps, linkRowsProps, stepsProps } from '@learning-hub/core/blocks/designer-page'
+import { counterView } from '@learning-hub/core/blocks/counter'
+import { linkListView } from '@learning-hub/core/blocks/link-list'
+import { stepPrintLines } from '@learning-hub/core/blocks/steps'
 import { printSheetBlocks, type PrintSheetBlock } from '@learning-hub/core/pages/index'
 import { Equation } from '@/ui/Equation'
 
@@ -17,7 +21,7 @@ function words(block: Block): string {
   return toPlainText(block.text)
 }
 
-function BlockBody({ block }: { block: Block }) {
+function BlockBody({ block, locale }: { block: Block; locale: string }) {
   const text = words(block)
   const level =
     typeof block.props.level === 'number' ? Math.min(Math.max(block.props.level, 1), 6) : 1
@@ -150,6 +154,51 @@ function BlockBody({ block }: { block: Block }) {
         </ul>
       )
     }
+    case 'counter': {
+      // One number the person steps themselves, and its own label, on paper (DSG-13900..13904).
+      const view = counterView(counterProps(block), locale)
+      return (
+        <p className="my-2 flex items-baseline gap-2" dir="auto">
+          <span className="text-lg font-semibold tabular-nums">{view.text}</span>
+          {view.label ? <span className="text-sm">{view.label}</span> : null}
+        </p>
+      )
+    }
+    case 'steps': {
+      // Numbered by place, done marks kept, an empty step left out (DSG-15103).
+      const lines = stepPrintLines(stepsProps(block), locale)
+      if (lines.length === 0) return null
+      return (
+        <ol className="my-2 list-decimal space-y-1 ps-6">
+          {lines.map((line, i) => (
+            <li key={i} dir="auto" className={line.done ? 'line-through opacity-70' : undefined}>
+              {line.text}
+            </li>
+          ))}
+        </ol>
+      )
+    }
+    case 'link_list': {
+      // Each row keeps its name and its address; paper opens nothing (DSG-14003).
+      const rows = linkListView(linkRowsProps(block)).rows.filter(
+        (row) => row.label.length > 0 || row.address.length > 0,
+      )
+      if (rows.length === 0) return null
+      return (
+        <ul className="my-2 space-y-1 text-sm">
+          {rows.map((row, i) => (
+            <li key={i} className="flex flex-wrap items-baseline gap-2">
+              <span dir="auto" className="font-medium">
+                {row.label}
+              </span>
+              <span dir="ltr" className="text-xs opacity-70">
+                {row.address}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )
+    }
     default:
       return (
         <p className="my-1 whitespace-pre-wrap" dir="auto">
@@ -159,7 +208,7 @@ function BlockBody({ block }: { block: Block }) {
   }
 }
 
-function SheetBlocks({ sheet }: { sheet: readonly PrintSheetBlock[] }) {
+function SheetBlocks({ sheet, locale }: { sheet: readonly PrintSheetBlock[]; locale: string }) {
   return (
     <>
       {sheet.map((entry) => (
@@ -170,10 +219,10 @@ function SheetBlocks({ sheet }: { sheet: readonly PrintSheetBlock[] }) {
           // A block up to the short line count is kept whole across a sheet break (DSG-9501.1).
           className={entry.short ? 'break-inside-avoid' : undefined}
         >
-          <BlockBody block={entry.block} />
+          <BlockBody block={entry.block} locale={locale} />
           {entry.children.length > 0 ? (
             <div className="ps-4">
-              <SheetBlocks sheet={entry.children} />
+              <SheetBlocks sheet={entry.children} locale={locale} />
             </div>
           ) : null}
         </div>
@@ -183,12 +232,18 @@ function SheetBlocks({ sheet }: { sheet: readonly PrintSheetBlock[] }) {
 }
 
 /** One page's printed body: visible blocks in their own order, nothing invented. */
-export function PrintBlocks({ blocks }: { blocks: readonly Block[] }) {
+export function PrintBlocks({
+  blocks,
+  locale = 'en',
+}: {
+  blocks: readonly Block[]
+  locale?: string
+}) {
   const sheet = printSheetBlocks(blocks)
   if (sheet.length === 0) return null
   return (
     <div data-testid="print-blocks">
-      <SheetBlocks sheet={sheet} />
+      <SheetBlocks sheet={sheet} locale={locale} />
     </div>
   )
 }

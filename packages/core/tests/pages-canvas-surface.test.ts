@@ -1,5 +1,13 @@
+import { readFileSync } from 'node:fs'
+import { dirname, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import type { Block } from '../src/blocks/tree'
+import { BUILTIN_SPECS } from '../src/blocks/specs'
+import { counterProps, linkRowsProps, stepsProps } from '../src/blocks/designer-page'
+import { counterView } from '../src/blocks/counter'
+import { linkListView } from '../src/blocks/link-list'
+import { stepPrintLines } from '../src/blocks/steps'
 import {
   PAGE_BLOCK_BOX,
   PAGE_WIDTH_DEFAULT,
@@ -585,5 +593,84 @@ describe('the pages barrel the canvas imports', () => {
     expect(typeof pageRules.applyStarter).toBe('function')
     expect(typeof pageRules.messageFor).toBe('function')
     expect(typeof pageRules.publicRender).toBe('function')
+  })
+})
+
+describe('the block kinds a page reaches on paper and on the public link', () => {
+  const here = dirname(fileURLToPath(import.meta.url))
+  const reader = readFileSync(
+    resolve(here, '../../../apps/web/src/components/public/Reader.tsx'),
+    'utf8',
+  )
+  const paper = readFileSync(
+    resolve(here, '../../../apps/web/src/components/pages/PrintBlocks.tsx'),
+    'utf8',
+  )
+  const kinds = BUILTIN_SPECS.map((spec) => spec.type).filter((type) => type !== 'paragraph')
+
+  it('names every kind a page can hold in both renderers, so none falls back by accident', () => {
+    for (const type of kinds) {
+      expect(reader, `the public reader has no branch for ${type}`).toContain(
+        `block.type === '${type}'`,
+      )
+      expect(paper, `the printed sheet has no branch for ${type}`).toContain(`case '${type}':`)
+    }
+    expect(kinds).toHaveLength(17)
+  })
+
+  it('keeps the plain paragraph as the one kind drawn by the fallback', () => {
+    expect(reader).not.toContain("block.type === 'paragraph'")
+    expect(paper).not.toContain("case 'paragraph':")
+  })
+})
+
+describe('a counter, a steps block and a link list read the same off the canvas', () => {
+  const counterBlock = {
+    id: 'c1',
+    type: 'counter',
+    props: { value: 7, label: 'Cups', top: null },
+  } as unknown as Block
+
+  it('draws the counter number and the label the person typed', () => {
+    const view = counterView(counterProps(counterBlock), 'en')
+    expect(view.text).toBe('7')
+    expect(view.label).toBe('Cups')
+  })
+
+  it('keeps each step in its own place number and leaves an empty step off the sheet', () => {
+    const block = {
+      id: 's1',
+      type: 'steps',
+      props: {
+        steps: [
+          { text: 'Boil water', done: true },
+          { text: '   ', done: false },
+          { text: 'Add tea', done: false },
+        ],
+      },
+    } as unknown as Block
+    const lines = stepPrintLines(stepsProps(block), 'en')
+    expect(lines.map((line) => [line.number, line.text, line.done])).toEqual([
+      ['1', 'Boil water', true],
+      ['3', 'Add tea', false],
+    ])
+  })
+
+  it('keeps a link row name and address and opens only a web address', () => {
+    const block = {
+      id: 'l1',
+      type: 'link_list',
+      props: {
+        rows: [
+          { name: 'Docs', address: 'https://example.com/docs', touched: true },
+          { name: '', address: 'not a link', touched: true },
+        ],
+      },
+    } as unknown as Block
+    const view = linkListView(linkRowsProps(block))
+    expect(view.rows.map((row) => [row.label, row.href])).toEqual([
+      ['Docs', 'https://example.com/docs'],
+      ['not a link', null],
+    ])
   })
 })
