@@ -1,6 +1,6 @@
 # 12.35 History of the app's own background jobs
 
-Repo facts checked at commit 37105ab against `packages/db/src/migrations/runner.ts` (`MigrationReport`, `schema_migrations`), `apps/worker/src/` (worker entry points), HIS-205 (auditing that retention actually runs), HIS-074 (storage use and purge), HIS-055 (backup verification). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
+Repo facts checked at commit 9e1c04be4 (origin/main, read 02:07:17 EET, 2026-12-02) against `packages/db/src/migrations/runner.ts` (`MigrationReport` at :52, `runMigrations` at :119), the link-index queue and its storage (`packages/core/src/link-index/schedule.ts` `enqueueJob` at :121, `canStartNow` at :162, `queueView` at :184, `finishJob` at :197; `packages/core/src/link-index/storage.ts` `diagnostics` at :182), the import job rows (`packages/db/src/repos/notes-import.ts` `createImportJob` at :68, `failImportJob` at :104, `confirmImportJob` at :144), `apps/worker/src/` (the Cloudflare worker entry points, which serve live rooms rather than scheduled jobs), `exportStoredVault` (`packages/db/src/repos/vault.ts:425`), HIS-205 (auditing that retention actually runs), HIS-074 (storage use and purge), HIS-055 (backup verification). The absence of a job table is a grep result, not an impression: `git grep -n 'job_runs\|jobRun\|JobRun'` over `packages/db/src`, `packages/core/src` and `apps/worker/src` returns nothing, and the same grep over the pattern `enqueueJob` finds `packages/core/src/link-index/schedule.ts:121`, so the search can find something. Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 Jobs run on their own: retention, cleanup, samples, expiry. Each logs to a console and leaves nothing a member or an owner can read. When a job stops running, nobody finds out until something fills a disk. These entries record job runs in a form the app can show.
 
@@ -15,7 +15,7 @@ Jobs run on their own: retention, cleanup, samples, expiry. Each logs to a conso
   4. A failed run records the error code and no message text from user content.
   5. A row is written even when the job changes nothing, so a quiet job is visible as running.
   6. A test asserts one row per run and the four outcomes.
-- **Data:** `job_runs` (id, job, started_at, ended_at, outcome, changed, reason, error_code); migration: new migration, number assigned at implementation.
+- **Data:** `job_runs` (id, job, started_at, ended_at, outcome, changed, reason, error_code); migration: `job_runs` created; number assigned at merge as main max+1; file name, object id and array position set then; no number stated here.
 - **API and events:** written by a shared job wrapper; event `job.failed` only on failure.
 - **UI:** none of its own; feeds HIS-411.
 - **Repo placement:** `packages/core/src/jobs/record.ts` (new); `apps/worker/src/`.
@@ -27,7 +27,7 @@ Jobs run on their own: retention, cleanup, samples, expiry. Each logs to a conso
   - [ ] A failure records a code and no content.
 - **Test plan:** unit tests per outcome; a quiet-run test; a redaction test.
 - **Sources:** none external.
-- **Baseline:** [ ] Jobs log to the console and leave no record.
+- **Baseline:** [~] Two subsystems record their work and the rest leave nothing. The link-index queue keeps jobs through `enqueueJob` (`packages/core/src/link-index/schedule.ts:121`), `canStartNow` (`:162`), `queueView` (`:184`) and `finishJob` (`:197`), and imports keep rows through `createImportJob` (`packages/db/src/repos/notes-import.ts:68`), `failImportJob` (`:104`) and `confirmImportJob` (`:144`). The retention, cleanup, sample and expiry jobs named above have no record function, and no `job_runs` table exists (grep over the three source trees, control above).
 - **Arabic and RTL:** No direction-specific behavior; nothing from a job row is shown to a learner except counts.
 
 ### HIS-411 A job that has stopped
@@ -53,7 +53,7 @@ Jobs run on their own: retention, cleanup, samples, expiry. Each logs to a conso
   - [ ] Nothing else is blocked.
 - **Test plan:** unit tests with fixed clocks; a resume test.
 - **Sources:** none external.
-- **Baseline:** [ ] No job status exists.
+- **Baseline:** [ ] No job status exists for those jobs. The nearest is `queueView` (`packages/core/src/link-index/schedule.ts:184`), which is the link index's own queue and says nothing about retention or cleanup.
 - **Arabic and RTL:** Job names stay Latin; times follow the learner's calendar setting.
 
 ### HIS-412 A partial run
@@ -79,7 +79,7 @@ Jobs run on their own: retention, cleanup, samples, expiry. Each logs to a conso
   - [ ] Left-over work is counted.
 - **Test plan:** unit tests over resumption; a three-partial test.
 - **Sources:** none external.
-- **Baseline:** [ ] No partial-run handling exists.
+- **Baseline:** [ ] No partial-run handling exists: `finishJob` (`packages/core/src/link-index/schedule.ts:197`) closes a link-index job, and nothing marks a retention or cleanup run as interrupted, so a killed run leaves no trace at all.
 - **Arabic and RTL:** Counts use Western digits.
 
 ### HIS-413 Job history for a learner
@@ -105,7 +105,7 @@ Jobs run on their own: retention, cleanup, samples, expiry. Each logs to a conso
   - [ ] Nothing is triggerable from the list.
 - **Test plan:** unit tests over filtering; a label test; a negative test.
 - **Sources:** none external.
-- **Baseline:** [ ] No member-facing job view exists.
+- **Baseline:** [ ] No member-facing job view exists. `queueView` (`packages/core/src/link-index/schedule.ts:184`) is the only view in the tree, and it is the index queue, not a history of jobs.
 - **Arabic and RTL:** The plain-word labels are Arabic-ready.
 
 ### HIS-414 Job runs in export and audit
@@ -131,7 +131,7 @@ Jobs run on their own: retention, cleanup, samples, expiry. Each logs to a conso
   - [ ] The cap is stated.
 - **Test plan:** export tests; a scoping test; a restore test.
 - **Sources:** none external; the 20,000 cap is our proposal.
-- **Baseline:** [ ] Job runs are absent from export and backup because they are not recorded.
+- **Baseline:** [ ] Job runs are absent from export and backup because they are not recorded: `exportStoredVault` (`packages/db/src/repos/vault.ts:425`) exports pages, files and canvases, and there is no job row to carry.
 - **Arabic and RTL:** Section headings are Arabic-ready.
 
 ### HIS-415 How long job history lives
@@ -157,5 +157,5 @@ Jobs run on their own: retention, cleanup, samples, expiry. Each logs to a conso
   - [ ] Summaries carry no error code.
 - **Test plan:** unit tests with fixed clocks; a failure-retention test; a transaction test.
 - **Sources:** none external; the 30 and 180 day windows are our proposals.
-- **Baseline:** [ ] No job retention exists because no job record exists.
+- **Baseline:** [ ] No job retention exists because no job record exists beyond the link-index queue and the import rows, and neither `finishJob` (`packages/core/src/link-index/schedule.ts:197`) nor the import repo has a retention rule.
 - **Arabic and RTL:** Counts use Western digits.

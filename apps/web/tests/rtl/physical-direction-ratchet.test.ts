@@ -50,4 +50,21 @@ describe('physical direction ratchet (spec 22/06 REL-706)', () => {
     }
     expect(over).toEqual([])
   })
+
+  it('no baseline entry holds slack, and no entry names a file that is gone', () => {
+    const slack: string[] = []
+    for (const [key, allowed] of Object.entries(BASELINE)) {
+      const path = join(WEB, key)
+      if (!existsSync(path)) {
+        slack.push(`${key}: no such file. Remove the entry from physical-direction-baseline.json.`)
+        continue
+      }
+      const n = countPhysicalDirection(readFileSync(path, 'utf8'))
+      if (n < allowed)
+        slack.push(
+          `${key}: ${n} physical classes, baseline still allows ${allowed}. Lower the number in physical-direction-baseline.json.`,
+        )
+    }
+    expect(slack).toEqual([])
+  })
 })

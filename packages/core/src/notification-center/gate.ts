@@ -93,6 +93,14 @@ export const CHANNEL_DEEP_LINK: Readonly<Record<NotificationChannelId, string>> 
   achievement: '/metrics',
   league: '/leagues',
   form_responses: '/forms',
+  // Collaboration channels (spec 09 COL-021) all open the comment inbox, which groups them.
+  collab_mention: '/comments',
+  collab_reply: '/comments',
+  collab_resolution: '/comments',
+  collab_access_granted: '/comments',
+  collab_access_removed: '/comments',
+  collab_assignment: '/comments',
+  collab_review_request: '/comments',
 }
 
 /** A deep link for a channel, with an optional target id carried as a query parameter. */

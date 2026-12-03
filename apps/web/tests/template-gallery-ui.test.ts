@@ -13,6 +13,8 @@ import {
   type TemplateFormState,
 } from '@/components/pages/TemplateGallery'
 import type { TemplateCard } from '@learning-hub/core/templates/gallery'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+const en = createTranslator('en').t
 
 const card = (over: Partial<TemplateCard> = {}): TemplateCard => ({
   id: 'tpl-1',
@@ -75,7 +77,7 @@ describe('template gallery grid', () => {
     expect(render({ cards: [], category: 'reading' })).toContain(
       'No template in this category yet.',
     )
-    expect(render({ cards: [] })).toContain('Save a page as a template to start.')
+    expect(render({ cards: [] })).toContain(en('template.gallery.empty'))
   })
 })
 

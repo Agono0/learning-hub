@@ -11,6 +11,7 @@
  * - Unified XP rewards and Elo/BKT skill tree progression (DEF-005)
  * - 100% atomic synchronous transactions with rollback on failure
  */
+import { effectiveDeckOptions } from './repos/deck-presets'
 import { eq, inArray, sql } from 'drizzle-orm'
 import { DefaultScheduler, type Grade as FsrsGrade } from 'ts-fsrs'
 import {
@@ -39,6 +40,8 @@ export interface ReviewPayload {
   confidence?: Confidence // 0 (Uncertain) | 1 (Confident) - defaults to 1
   timeMs?: number // Milliseconds spent on review - defaults to 5000
   today?: string | Date // Review timestamp - defaults to new Date()
+  /** `new Date().getTimezoneOffset()` at review time; recorded so the day is auditable (TZX-001.6). */
+  zoneOffsetMinutes?: number
   desiredRetention?: number // Override deck/user setting (0.9)
   fsrsWeights?: readonly number[] | null // Override deck/user FSRS-6 weights
 }
@@ -212,16 +215,15 @@ function executeReviewInTx(
   // Deck options (spec 10, 95 and 113): clamp the interval to the deck's maximum and move a
   // review date off an easy weekday inside its slack. Only scheduledDays and due change; stability
   // and difficulty keep the values FSRS computed, so the optimizer's input is not distorted.
-  const deckOpts = tx
-    .select({ maxIntervalDays: decks.maxIntervalDays, easyWeekdays: decks.easyWeekdays })
-    .from(decks)
-    .where(eq(decks.id, card.deckId))
-    .get()
-  if (deckOpts) {
+  // A deck attached to a preset schedules by the preset, so a reset that re-points it also changes
+  // what the next review does (RSD-001.1). A detached deck keeps its own columns.
+  const deckRow = tx.select().from(decks).where(eq(decks.id, card.deckId)).get()
+  if (deckRow) {
+    const effective = effectiveDeckOptions(deckRow, tx)
     const adjusted = adjustScheduledInterval(
       {
-        maxIntervalDays: deckOpts.maxIntervalDays ?? null,
-        easyWeekdays: deckOpts.easyWeekdays ?? 0,
+        maxIntervalDays: effective.maxIntervalDays,
+        easyWeekdays: effective.easyWeekdays,
       },
       patch,
       now.toISOString(),
@@ -260,6 +262,10 @@ function executeReviewInTx(
     confidence,
     retrievability,
     reviewedAt: now.toISOString(),
+    zoneOffsetMinutes:
+      typeof payload.zoneOffsetMinutes === 'number' && Number.isFinite(payload.zoneOffsetMinutes)
+        ? Math.trunc(payload.zoneOffsetMinutes)
+        : null,
   }
   const [revlogEntry] = tx.insert(revlog).values(revlogValues).returning().all()
 

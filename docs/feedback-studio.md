@@ -1,6 +1,6 @@
 # Feedback Studio — Feedback Literacy & Formative Assessment
 
-Route: `/feedback-studio` · API: `/api/feedback-studio` · Core: `@learning-hub/core/feedback-studio`
+Route: `/feedback-studio` · Core: `@learning-hub/core/feedback-studio` (computed in the browser; no API route)
 
 ## What it is
 
@@ -54,13 +54,13 @@ confidence 0.
 
 ## Multi-host parity
 
-| Host   | Surface                                                                                                                                  |
-| ------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| Web    | `/feedback-studio` page; `GET/POST /api/feedback-studio` (actions: `classify`, `grade_response`, `generate_deck`, `audit`)               |
-| Native | same handlers through the hub registry (`handlers-registry.ts`)                                                                          |
-| MCP    | `feedback_list_scenarios`, `feedback_classify`, `feedback_audit`, `feedback_grade_response`, `feedback_generate_deck`, `feedback_timing` |
-| CLI    | `feedback-scenarios`, `feedback-classify`, `feedback-audit`, `feedback-grade`, `feedback-deck`, `feedback-timing`                        |
-| Server | `GET /cognitive/feedback/scenarios`, `POST /cognitive/feedback/{classify,audit,grade,deck,timing}`                                       |
+| Host   | Surface                                                                                                                                                                                                   |
+| ------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Web    | `/feedback-studio` page; the component runs `classify`, `grade_response`, `generate_deck` and `audit` from `@learning-hub/core/feedback-studio` in the browser — there is no `/api/feedback-studio` route |
+| Native | same handlers through the hub registry (`handlers-registry.ts`)                                                                                                                                           |
+| MCP    | `feedback_list_scenarios`, `feedback_classify`, `feedback_audit`, `feedback_grade_response`, `feedback_generate_deck`, `feedback_timing`                                                                  |
+| CLI    | `feedback-scenarios`, `feedback-classify`, `feedback-audit`, `feedback-grade`, `feedback-deck`, `feedback-timing`                                                                                         |
+| Server | `GET /cognitive/feedback/scenarios`, `POST /cognitive/feedback/{classify,audit,grade,deck,timing}`                                                                                                        |
 
 ## Honest limits
 
