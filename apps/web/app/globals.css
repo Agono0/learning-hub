@@ -24,6 +24,12 @@
   --color-hub-accent: var(--ac-strong);
   --color-hub-accent-soft: var(--ac-soft);
 
+  /* border-subtle / border-border-subtle / ring-border-subtle / divide-subtle: about 35 call sites
+     name the subtle border and nothing defined the utility, so they drew the default colour. These
+     alias the same --border-subtle ramp as the :root and .dark aliases, not a new colour. */
+  --color-subtle: var(--border-subtle);
+  --color-border-subtle: var(--border-subtle);
+
   /* Neutral + slate follow the palette tint (color-mix ramps below). */
   --color-neutral-50: var(--n-50);
   --color-neutral-100: var(--n-100);
