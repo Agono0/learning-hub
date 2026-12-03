@@ -7,7 +7,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { ownerHeaders } from './helpers/principal'
+import { ownerActorId, ownerHeaders } from './helpers/principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'digest-settings-')), 'digest.db')
 
@@ -98,7 +98,7 @@ describe('POST /api/notifications/digest/due', () => {
     })
     const now = Date.now()
     store.createCommentThread(
-      { id: 'thread-due', workspaceId: workspace.id, pageId: page.id, createdBy: 'local' },
+      { id: 'thread-due', workspaceId: workspace.id, pageId: page.id, createdBy: ownerActorId() },
       { now: now - 2_000 },
     )
     store.addThreadComment(
@@ -107,7 +107,7 @@ describe('POST /api/notifications/digest/due', () => {
         threadId: 'thread-due',
         body: 'Do we ship the migration on Thursday?',
         authorId: 'nour',
-        mentionedUserIds: ['local'],
+        mentionedUserIds: [ownerActorId()],
       },
       { now: now - 1_000 },
     )
