@@ -7,7 +7,7 @@ import React from 'react'
  * into review cards. Preview first, curate and edit cards, then save to any deck.
  */
 import { Sparkles } from 'lucide-react'
-import { PageHeader } from '@/ui'
+import { PageHeader } from '@/ui/PageHeader'
 import { UniversalIngestStudio } from '@/components/UniversalIngestStudio'
 import { ScanToCards } from '@/components/capture/ScanToCards'
 import { IntakeHub } from '@/components/capture/intake/IntakeHub'

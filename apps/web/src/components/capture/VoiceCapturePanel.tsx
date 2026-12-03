@@ -40,7 +40,10 @@ import {
   transcriptsKeptOnOff,
 } from '@learning-hub/core/capture/transcription-policy'
 import { OUTBOX_ACCOUNT, drainLocalOutbox, localOutboxStore } from '@/lib/capture-outbox-store'
-import { Badge, Button, Callout, Panel, TextArea, TextField } from '@/ui'
+import { Button } from '@/ui/Button'
+import { Badge, Callout } from '@/ui/Feedback'
+import { TextArea, TextField } from '@/ui/Field'
+import { Panel } from '@/ui/Panel'
 
 const CAPTURE_PATH = '/api/hud/capture'
 
@@ -54,7 +57,7 @@ export function VoiceCapturePanel() {
   const [audioUrl, setAudioUrl] = useState<string | null>(null)
   const [note, setNote] = useState<VoiceNote | null>(null)
   const [transcript, setTranscript] = useState('')
-  const [cloudEnabled, setCloudEnabled] = useState(cloudDefault().enabled)
+  const [cloudEnabled, setCloudEnabled] = useState<boolean>(cloudDefault().enabled)
   const [provider, setProvider] = useState('transcribe.example')
   const [capMinutes, setCapMinutes] = useState(0)
   const [usedMinutes, setUsedMinutes] = useState(0)

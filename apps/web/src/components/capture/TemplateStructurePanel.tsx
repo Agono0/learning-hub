@@ -41,7 +41,10 @@ import {
   orphanDefault,
   type PropertyDefault,
 } from '@learning-hub/core/capture/template-defaults'
-import { Badge, Button, Callout, Panel, TextArea, TextField } from '@/ui'
+import { Button } from '@/ui/Button'
+import { Badge, Callout } from '@/ui/Feedback'
+import { TextArea, TextField } from '@/ui/Field'
+import { Panel } from '@/ui/Panel'
 
 const SCHEMA: SchemaShape = {
   properties: ['title', 'author', 'topic'],

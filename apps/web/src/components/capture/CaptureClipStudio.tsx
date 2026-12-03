@@ -56,7 +56,10 @@ import {
   hasPreviewPermissions,
 } from '@learning-hub/core/capture/permissions'
 import { HubApiError, apiSend } from '@/lib/transport'
-import { Badge, Button, Callout, Panel, TextArea, TextField } from '@/ui'
+import { Button } from '@/ui/Button'
+import { Badge, Callout } from '@/ui/Feedback'
+import { TextArea, TextField } from '@/ui/Field'
+import { Panel } from '@/ui/Panel'
 
 const INGEST_PATH = '/api/reading/ingest'
 const EXISTING_TAGS = ['reading', 'lecture', 'exam', 'biology']

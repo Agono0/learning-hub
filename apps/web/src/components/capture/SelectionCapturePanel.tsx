@@ -24,7 +24,11 @@ import {
 } from '@learning-hub/core/capture/selection-capture'
 import { selectionFront, selectionHasStructure } from '@learning-hub/core/capture/selection'
 import { OUTBOX_ACCOUNT, drainLocalOutbox, localOutboxStore } from '@/lib/capture-outbox-store'
-import { Badge, Button, Callout, Panel, TextArea, TextField, useToast } from '@/ui'
+import { Button } from '@/ui/Button'
+import { Badge, Callout } from '@/ui/Feedback'
+import { TextArea, TextField } from '@/ui/Field'
+import { Panel } from '@/ui/Panel'
+import { useToast } from '@/ui/Toast'
 
 const CAPTURE_PATH = '/api/hud/capture'
 

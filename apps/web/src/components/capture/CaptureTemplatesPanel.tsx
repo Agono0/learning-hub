@@ -59,7 +59,10 @@ import {
   renamedCopy,
   type TemplateFile,
 } from '@learning-hub/core/capture/template-file'
-import { Badge, Button, Callout, Panel, SelectField, TextArea, TextField } from '@/ui'
+import { Button } from '@/ui/Button'
+import { Badge, Callout } from '@/ui/Feedback'
+import { SelectField, TextArea, TextField } from '@/ui/Field'
+import { Panel } from '@/ui/Panel'
 
 const GALLERY: GalleryEntry[] = [
   {
@@ -94,6 +97,11 @@ export function CaptureTemplatesPanel() {
   const [imported, setImported] = useState<TemplateFile | null>(null)
   const lastPreviewAt = useRef(0)
   const fileInput = useRef<HTMLInputElement | null>(null)
+  // An installed copy records the gallery entry it came from, not the name: the name lives in the
+  // gallery entry, so a collision is checked against the entries these copies were installed from.
+  const installedNames = installed
+    .map((t) => GALLERY.find((entry) => entry.id === t.galleryId)?.name)
+    .filter((n): n is string => Boolean(n))
 
   const template: CaptureTemplate = useMemo(
     () => ({
@@ -173,16 +181,13 @@ export function CaptureTemplatesPanel() {
       const target = { schemaName: 'capture', properties: ['title', 'site'] }
       const result = importTemplate(parsed, target)
       setImported(parsed)
-      const collision = nameCollision(
-        parsed,
-        installed.map((t) => t.name),
-      )
+      const collision = nameCollision(parsed, installedNames)
       setStatus(
         `Imported ${parsed.name}: ${result.mapped.length} properties mapped, ${result.unmapped.length} could not be mapped.` +
           (collision.collision
             ? ` A template called ${parsed.name} exists; rename to ${renamedCopy(
                 parsed.name,
-                installed.map((t) => t.name),
+                installedNames,
               )} or replace it.`
             : ''),
       )

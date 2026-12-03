@@ -19,7 +19,11 @@ import {
   type ScanCandidate,
 } from '@learning-hub/core/capture/scan-to-card'
 import { apiGet, apiSend } from '@/lib/transport'
-import { Badge, Button, Callout, Panel, SelectField, TextArea, TextField, useToast } from '@/ui'
+import { Button } from '@/ui/Button'
+import { Badge, Callout } from '@/ui/Feedback'
+import { SelectField, TextArea, TextField } from '@/ui/Field'
+import { Panel } from '@/ui/Panel'
+import { useToast } from '@/ui/Toast'
 
 interface Card {
   front: string

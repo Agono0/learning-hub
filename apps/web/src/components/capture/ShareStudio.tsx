@@ -80,7 +80,11 @@ import {
 } from '@learning-hub/core/capture/share-performance'
 import { OUTBOX_ACCOUNT, drainLocalOutbox, localOutboxStore } from '@/lib/capture-outbox-store'
 import { apiGet } from '@/lib/transport'
-import { Badge, Button, Callout, Panel, TextArea, useToast } from '@/ui'
+import { Badge, Callout } from '@/ui/Feedback'
+import { Button } from '@/ui/Button'
+import { Panel } from '@/ui/Panel'
+import { TextArea } from '@/ui/Field'
+import { useToast } from '@/ui/Toast'
 
 const CAPTURE_PATH = '/api/hud/capture'
 /** The share target refuses a payload over 25 MB rather than holding it (SHR-010 rule 5). */

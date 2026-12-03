@@ -6,7 +6,7 @@
  * only decides which one is on screen, so a person meets one job at a time.
  */
 import { useState } from 'react'
-import { Tabs } from '@/ui'
+import { Tabs } from '@/ui/Tabs'
 import { CaptureClipStudio } from './CaptureClipStudio'
 import { SelectionCapturePanel } from './SelectionCapturePanel'
 import { CaptureTemplatesPanel } from './CaptureTemplatesPanel'

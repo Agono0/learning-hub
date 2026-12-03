@@ -28,7 +28,11 @@ import {
   drainLocalOutbox,
   localOutboxStore,
 } from '@/lib/capture-outbox-store'
-import { Badge, Button, Callout, PageHeader, Panel, TextArea, TextField } from '@/ui'
+import { Button } from '@/ui/Button'
+import { Badge, Callout } from '@/ui/Feedback'
+import { TextArea, TextField } from '@/ui/Field'
+import { PageHeader } from '@/ui/PageHeader'
+import { Panel } from '@/ui/Panel'
 
 const CAPTURE_PATH = '/api/hud/capture'
 const DRAIN_MS = 30_000

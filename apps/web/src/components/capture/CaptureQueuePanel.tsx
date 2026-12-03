@@ -38,7 +38,10 @@ import {
 } from '@learning-hub/core/capture/retry'
 import type { AppError } from '@learning-hub/core/errors/index'
 import { apiSend } from '@/lib/transport'
-import { Badge, Button, Callout, Panel, TextField } from '@/ui'
+import { Button } from '@/ui/Button'
+import { Badge, Callout } from '@/ui/Feedback'
+import { TextField } from '@/ui/Field'
+import { Panel } from '@/ui/Panel'
 
 const QUEUE_KEY = 'lh.clip.queue.v1'
 const UPLOADS_KEY = 'lh.clip.uploads.v1'

@@ -21,7 +21,11 @@ import {
   type QuickBox,
 } from '@learning-hub/core/capture/quick'
 import { OUTBOX_ACCOUNT, drainLocalOutbox, localOutboxStore } from '@/lib/capture-outbox-store'
-import { Badge, Button, Callout, Panel, TextField, useToast } from '@/ui'
+import { Button } from '@/ui/Button'
+import { Badge, Callout } from '@/ui/Feedback'
+import { TextField } from '@/ui/Field'
+import { Panel } from '@/ui/Panel'
+import { useToast } from '@/ui/Toast'
 
 const CAPTURE_PATH = '/api/hud/capture'
 const DRAFT_KEY = 'lh.quick.draft.v1'
@@ -60,6 +64,8 @@ export function QuickCaptureBox() {
       setBox({ ...box, state: 'failed', reason: action.reason })
       return
     }
+    // A save only ever proceeds on save-local-first; escape's draft branch is not a save.
+    if (action.kind !== 'save-local-first') return
     // The local write is the save. The network comes after, and the box never waits for it.
     let localOk = true
     try {
