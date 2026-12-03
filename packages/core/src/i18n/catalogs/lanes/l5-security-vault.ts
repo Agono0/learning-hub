@@ -378,7 +378,7 @@ export const en: Record<string, string> = {
   'health.subtitle':
     'Paste one secret per line and the check tells you which ones are reused, weak or old. It runs in this browser, and nothing about a secret is sent anywhere.',
   'health.pick.workspace': 'Workspace',
-  'health.marks': '{n} groups accepted',
+  'health.marks': '{n, plural, one {# group accepted} other {# groups accepted}}',
   'health.field.list': 'Your secrets',
   'health.field.listHint':
     'One line per item, like "Bank: my long value". A name, a colon, then the value. Nothing leaves this page.',
@@ -391,14 +391,16 @@ export const en: Record<string, string> = {
   'health.empty.body':
     'The check flags values shorter than {length} characters, values on a bundled list of common ones, runs and keyboard rows, and items not changed in {days} days.',
   'health.clean.title': 'Nothing to flag',
-  'health.clean.body': '{n} values compared, and none of them is reused, weak or old.',
-  'health.summary': '{n} things to look at',
+  'health.clean.body':
+    '{n, plural, one {# value compared, and none of them is reused, weak or old.} other {# values compared, and none of them is reused, weak or old.}}',
+  'health.summary': '{n, plural, one {# thing to look at} other {# things to look at}}',
   'health.count.reused': '{n} reused',
   'health.count.weak': '{n} weak',
   'health.count.old': '{n} old',
-  'health.skipped': '{n} items had no value to compare.',
+  'health.skipped':
+    '{n, plural, one {# item had no value to compare.} other {# items had no value to compare.}}',
   'health.groups.title': 'Items that share a secret',
-  'health.groups.share': '{n} items, one secret',
+  'health.groups.share': '{n, plural, one {# item, one secret} other {# items, one secret}}',
   'health.groups.accept': 'I know, accept',
   'health.flags.title': 'Findings',
   'health.reason.reused': 'Shared with another item',
@@ -1000,7 +1002,8 @@ export const ar: Record<string, string> = {
   'health.subtitle':
     'ألصق سرًّا واحدًا في كل سطر، يخبرك الفحص أيّها مكرّر أو ضعيف أو قديم. يعمل في هذا المتصفح، ولا يُرسل أي شيء عن أي سر إلى أي مكان.',
   'health.pick.workspace': 'مساحة العمل',
-  'health.marks': '{n} مجموعات مقبولة',
+  'health.marks':
+    '{n, plural, zero {لا مجموعات مقبولة} one {مجموعة واحدة مقبولة} two {مجموعتان مقبولتان} few {# مجموعات مقبولة} many {# مجموعة مقبولة} other {# مجموعة مقبولة}}',
   'health.field.list': 'أسرارك',
   'health.field.listHint':
     'سطر لكل عنصر، مثل "البنك: قيمتي الطويلة". اسم، ثم نقطتان، ثم القيمة. لا شيء يغادر هذه الصفحة.',
@@ -1013,14 +1016,18 @@ export const ar: Record<string, string> = {
   'health.empty.body':
     'يعلّم الفحص القيم الأقصر من {length} حرفًا، والقيم الموجودة في قائمة شائعة مضمّنة، والتكرارات وصفوف لوحة المفاتيح، والعناصر التي لم تتغيّر منذ {days} يومًا.',
   'health.clean.title': 'لا شيء يستحق التنبيه',
-  'health.clean.body': 'قُورنت {n} قيمة، ولا واحدة منها مكرّرة أو ضعيفة أو قديمة.',
-  'health.summary': '{n} أمور للنظر فيها',
+  'health.clean.body':
+    '{n, plural, zero {لم تُقارن أي قيمة.} one {قُورنت قيمة واحدة، ولا واحدة منها مكرّرة أو ضعيفة أو قديمة.} two {قُورنت قيمتان، ولا واحدة منهما مكرّرة أو ضعيفة أو قديمة.} few {قُورنت # قيم، ولا واحدة منها مكرّرة أو ضعيفة أو قديمة.} many {قُورنت # قيمة، ولا واحدة منها مكرّرة أو ضعيفة أو قديمة.} other {قُورنت # قيمة، ولا واحدة منها مكرّرة أو ضعيفة أو قديمة.}}',
+  'health.summary':
+    '{n, plural, zero {لا أمور للنظر فيها} one {أمر واحد للنظر فيه} two {أمران للنظر فيهما} few {# أمور للنظر فيها} many {# أمرًا للنظر فيه} other {# أمر للنظر فيه}}',
   'health.count.reused': '{n} مكرّر',
   'health.count.weak': '{n} ضعيف',
   'health.count.old': '{n} قديم',
-  'health.skipped': '{n} عناصر بلا قيمة للمقارنة.',
+  'health.skipped':
+    '{n, plural, zero {لا عناصر بلا قيمة للمقارنة.} one {عنصر واحد بلا قيمة للمقارنة.} two {عنصران بلا قيمة للمقارنة.} few {# عناصر بلا قيمة للمقارنة.} many {# عنصرًا بلا قيمة للمقارنة.} other {# عنصر بلا قيمة للمقارنة.}}',
   'health.groups.title': 'عناصر تشترك في سر واحد',
-  'health.groups.share': '{n} عناصر، سر واحد',
+  'health.groups.share':
+    '{n, plural, zero {لا عناصر، سر واحد} one {عنصر واحد، سر واحد} two {عنصران، سر واحد} few {# عناصر، سر واحد} many {# عنصرًا، سر واحد} other {# عنصر، سر واحد}}',
   'health.groups.accept': 'أعرف، اقبل',
   'health.flags.title': 'النتائج',
   'health.reason.reused': 'مشترك مع عنصر آخر',

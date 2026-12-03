@@ -15,10 +15,29 @@ const KEYS = [
   'database.mapping.mapped',
   'database.timeline.truncated',
   'database.transfer.undoEdited',
+  'graph.common.neighbours.count',
+  'graph.common.tags.count',
+  'graph.filter.matched-nothing',
+  'graph.groups.legend-count',
+  'graph.history.speed-days',
+  'graph.local.degree',
+  'graph.local.group-count',
+  'graph.local.hidden-neighbors',
+  'graph.path.alternatives',
+  'graph.path.steps',
+  'health.clean.body',
+  'health.groups.share',
+  'health.marks',
+  'health.skipped',
+  'health.summary',
 ]
 
 const render = (key: string, count: number) =>
-  formatMessage(CATALOGS.ar[key]!, { count, hidden: 4, minutes: 5, refused: 2, pages: 3 }, 'ar')
+  formatMessage(
+    CATALOGS.ar[key]!,
+    { count, n: count, name: 'x', hidden: 4, minutes: 5, refused: 2, pages: 3 },
+    'ar',
+  )
 
 describe('Arabic count messages', () => {
   it('carries all six categories in every converted key', () => {
@@ -45,6 +64,11 @@ describe('Arabic count messages', () => {
     expect(render('database.grid.rowsAdded', 3)).toBe('أُضيفت 3 صفوف.')
     expect(render('database.chart.otherDetails', 1)).toBe('تحتوي أخرى على مجموعة واحدة')
     expect(render('database.chart.otherDetails', 2)).toBe('تحتوي أخرى على مجموعتين')
+    expect(render('graph.local.degree', 1)).toBe('رابط واحد')
+    expect(render('graph.local.degree', 2)).toBe('رابطان')
+    expect(render('graph.local.degree', 11)).toBe('11 رابطًا')
+    expect(render('health.summary', 2)).toBe('أمران للنظر فيهما')
+    expect(render('graph.local.group-count', 3)).toBe('x: 3 ملاحظات')
   })
 
   it('English no longer reads "1 groups"', () => {
