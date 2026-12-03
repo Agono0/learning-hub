@@ -8,8 +8,9 @@
  * is the replay check; the two-device half is not done here).
  *
  * Rules:
- * 1. Intervals under 3 days get no jitter. Rounding runs first (rule 5), so a
- *    fractional interval below 3 rounds to a whole day below 3 and stays there.
+ * 1. Intervals under 3 days get no jitter. With fuzz on, rounding runs first
+ *    (rule 5), so a fractional interval below 3 rounds to a whole day below 3
+ *    and stays there.
  * 2. The jitter window (how far the interval may move either way) depends on
  *    the interval: 1 day under 7 days, 15% from 7 to 29 days, 5% from 30 days
  *    up. The window is at least 1 day. These bands are a choice made here,
@@ -18,8 +19,8 @@
  *    3-day floor: an interval of 3 can move to 4 but never to 2.
  * 4. A disabled fuzz returns the interval unchanged, fractions included (the
  *    test and export toggle must leave the schedule as it was).
- * 5. With fuzz on, an interval is rounded to whole days before anything else,
- *    so a fuzzed or unfuzzed interval that comes back is always whole days.
+ * 5. With fuzz on, an interval is rounded to whole days before the floor check,
+ *    so the result is always a whole number of days. Rule 4 covers the off case.
  */
 
 export const FUZZ_MIN_INTERVAL_DAYS = 3
