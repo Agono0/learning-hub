@@ -167,6 +167,11 @@ import * as transportPanel from './transport-panel'
 import * as a16pvo from './a16-private-vault-offline'
 import * as fpf from './fpf-forms-prefill'
 import * as l15c8 from './l15c-c8-workspace-admin'
+import * as a18fn from './a18-footnotes'
+import * as a18fg from './a18-fragments'
+import * as a18ol from './a18-outline'
+import * as a18qt from './a18-quotes'
+import * as a18rs from './a18-resume'
 
 export const LANE_FILES = {
   't7-ambient-resurface': t7,
@@ -336,6 +341,11 @@ export const LANE_FILES = {
   'a16-private-vault-offline': a16pvo,
   'fpf-forms-prefill': fpf,
   'l15c-c8-workspace-admin': l15c8,
+  'a18-footnotes': a18fn,
+  'a18-fragments': a18fg,
+  'a18-outline': a18ol,
+  'a18-quotes': a18qt,
+  'a18-resume': a18rs,
 } as const
 
 export const LANE_EN: Record<string, string> = Object.assign(

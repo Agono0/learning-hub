@@ -271,7 +271,6 @@ import * as widgetPresetsRoute from '../server/handlers/widget-presets/route'
 import * as marketplaceReportsRoute from '../server/handlers/marketplace/reports/route'
 import * as marketplaceModeratorsRoute from '../server/handlers/marketplace/moderators/route'
 import * as marketplaceModerateRoute from '../server/handlers/marketplace/moderate/route'
-import * as marketplaceModeratorsRoute from '../server/handlers/marketplace/moderators/route'
 import * as widgetPresetsArchiveRoute from '../server/handlers/widget-presets/archive/route'
 import * as savedSearchesNameRoute from '../server/handlers/saved-searches/[name]/route'
 import * as hudQuickReview from '../server/handlers/hud/quick-review/route'
@@ -939,7 +938,6 @@ add('widget-presets', widgetPresetsRoute)
 add('marketplace/reports', marketplaceReportsRoute)
 add('marketplace/moderators', marketplaceModeratorsRoute)
 add('marketplace/moderate', marketplaceModerateRoute)
-add('marketplace/moderators', marketplaceModeratorsRoute)
 add('widget-presets/archive', widgetPresetsArchiveRoute)
 add('saved-searches/[name]', savedSearchesNameRoute)
 add('hud/quick-review', hudQuickReview)
@@ -1775,8 +1773,6 @@ add('notifications/digest/due', a4NotificationsDigestDue)
 add('notifications/digest/settings', a4NotificationsDigestSettings)
 import * as a4ReviewsRules from '../server/handlers/reviews/rules/route'
 import * as a4ReviewsApprovals from '../server/handlers/reviews/approvals/route'
-add('links/ambiguous', a4LinksAmbiguous)
-add('links/ambiguous/resolve', a4LinksAmbiguousResolve)
 import * as reviewsRoute from '../server/handlers/reviews/route'
 add('reviews', reviewsRoute)
 import * as reviewsIdRoute from '../server/handlers/reviews/[id]/route'
@@ -2018,6 +2014,8 @@ add('platform/server-surface', platformServerSurfaceRoute)
 // `apps/web/tests/route-safety.test.ts`, which reported the UI calls to them as
 // "do not match any registered API route" - the calls were right and the table
 // was short. Registering them is the fix; the calls were not touched.
+import * as decksIdHistoryReg from '../server/handlers/decks/[id]/history/route'
+add('decks/[id]/history', decksIdHistoryReg)
 
 // ─── The rest of the handler tree, registered at the path its Next.js shim
 // actually serves ───────────────────────────────────────────────────────────
