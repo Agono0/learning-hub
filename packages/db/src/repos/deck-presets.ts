@@ -9,6 +9,10 @@ import { asc, eq } from 'drizzle-orm'
 import { DEFAULT_DECK_OPTIONS, type DeckOptions } from '@learning-hub/core/deck-options/index'
 import { getDb, type LearningHubDB } from '../index'
 import { deckPresets, decks } from '../schema'
+import type { Transaction } from '../transaction'
+
+/** Every function here accepts the shared handle or an open transaction. */
+type Db = LearningHubDB | Transaction
 
 export type DeckPresetRow = typeof deckPresets.$inferSelect
 
@@ -36,24 +40,24 @@ export function deckOwnOptions(row: typeof decks.$inferSelect): DeckOptions {
   }
 }
 
-export function listDeckPresets(db: LearningHubDB = getDb()): DeckPresetRow[] {
+export function listDeckPresets(db: Db = getDb()): DeckPresetRow[] {
   return db.select().from(deckPresets).orderBy(asc(deckPresets.id)).all()
 }
 
 /** The preset a reset points at: the one marked default, else the oldest, else null. */
-export function defaultDeckPreset(db: LearningHubDB = getDb()): DeckPresetRow | null {
+export function defaultDeckPreset(db: Db = getDb()): DeckPresetRow | null {
   const rows = listDeckPresets(db)
   return rows.find((row) => row.isDefault) ?? rows[0] ?? null
 }
 
-export function deckPresetById(id: number, db: LearningHubDB = getDb()): DeckPresetRow | null {
+export function deckPresetById(id: number, db: Db = getDb()): DeckPresetRow | null {
   return db.select().from(deckPresets).where(eq(deckPresets.id, id)).get() ?? null
 }
 
 export function createDeckPreset(
   name: string,
   options: DeckOptions,
-  db: LearningHubDB = getDb(),
+  db: Db = getDb(),
 ): DeckPresetRow {
   const now = new Date().toISOString()
   return db
@@ -78,7 +82,7 @@ export function createDeckPreset(
 export function attachDeckToPreset(
   deckId: number,
   presetId: number | null,
-  db: LearningHubDB = getDb(),
+  db: Db = getDb(),
 ): void {
   db.update(decks).set({ presetId }).where(eq(decks.id, deckId)).run()
 }
@@ -86,7 +90,7 @@ export function attachDeckToPreset(
 /** The options a deck actually schedules by: its preset when attached, its own values otherwise. */
 export function effectiveDeckOptions(
   row: typeof decks.$inferSelect,
-  db: LearningHubDB = getDb(),
+  db: Db = getDb(),
 ): DeckOptions {
   const preset = row.presetId == null ? null : deckPresetById(row.presetId, db)
   return preset ? presetOptions(preset) : (deckOwnOptions(row) ?? DEFAULT_DECK_OPTIONS)
@@ -97,7 +101,7 @@ export function updateDeckPreset(
   id: number,
   name: string,
   options: DeckOptions,
-  db: LearningHubDB = getDb(),
+  db: Db = getDb(),
 ): DeckPresetRow | null {
   const existing = deckPresetById(id, db)
   if (!existing || existing.isDefault) return null
