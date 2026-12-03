@@ -100,17 +100,34 @@ pub fn discovery_open(app: AppHandle) -> Result<(), String> {
 
 /// Sends one datagram to the mDNS group. The destination is not a parameter: there is no way to
 /// make this socket talk to anywhere else.
-#[tauri::command]
-pub fn discovery_send(packet: Vec<u8>) -> Result<(), String> {
+fn send_to_group(packet: &[u8]) -> Result<(), String> {
     check_packet(packet.len())?;
     let open = OPEN.lock().map_err(|_| "discovery state is poisoned".to_string())?;
     let open = open
         .as_ref()
         .ok_or_else(|| "discovery is not open".to_string())?;
     open.socket
-        .send_to(&packet, SocketAddr::from((MDNS_GROUP, MDNS_PORT)))
+        .send_to(packet, SocketAddr::from((MDNS_GROUP, MDNS_PORT)))
         .map(|_| ())
         .map_err(|err| format!("discovery send: {err}"))
+}
+
+/// Sends one datagram to the mDNS group. The destination is not a parameter: there is no way to
+/// make this socket talk to anywhere else.
+#[tauri::command]
+pub fn discovery_send(packet: Vec<u8>) -> Result<(), String> {
+    send_to_group(&packet)
+}
+
+/// Announces a service this device is serving (LSYN-017 rule 1: bind first, advertise second).
+///
+/// The packet is built in `packages/core/src/discovery`, which owns the wire codec and its tests, so
+/// this command carries bytes rather than building a second encoder. It exists beside
+/// `discovery_send` because the panel's host side asks for it by name, and it goes out through the
+/// same single send path: same group, same port, same size cap.
+#[tauri::command]
+pub fn discovery_announce(packet: Vec<u8>) -> Result<(), String> {
+    send_to_group(&packet)
 }
 
 #[tauri::command]
@@ -135,6 +152,13 @@ mod tests {
     fn a_packet_over_the_limit_is_refused() {
         assert!(check_packet(MAX_PACKET).is_ok());
         assert!(check_packet(MAX_PACKET + 1).is_err());
+    }
+
+    #[test]
+    fn an_announcement_is_held_to_the_same_caps_as_a_query() {
+        assert!(check_packet(0).is_err());
+        assert!(check_packet(MAX_PACKET + 1).is_err());
+        assert!(check_packet(MAX_PACKET).is_ok());
     }
 
     #[test]
