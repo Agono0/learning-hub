@@ -158,7 +158,14 @@ export function recordUpgradeOffered(appVersion: string, now?: string, opts: Opt
 }
 
 export function appendShredLog(
-  entry: { scope: string; at: string; result: 'done' | 'failed'; failedStep?: string },
+  entry: {
+    scope: string
+    at: string
+    result: 'done' | 'failed'
+    failedStep?: string
+    vaultId?: string | null
+    vaultName?: string | null
+  },
   opts: Opts = {},
 ): VaultShredLogRow {
   const db = opts.db ?? getDb()
@@ -169,6 +176,8 @@ export function appendShredLog(
       at: entry.at,
       result: entry.result,
       failedStep: entry.failedStep ?? null,
+      vaultId: entry.vaultId ?? null,
+      vaultName: entry.vaultName ?? null,
     })
     .returning()
     .all()
@@ -184,6 +193,20 @@ export function listShredLog(opts: Opts = {}): VaultShredLogRow[] {
 export function shredVaultKeys(vaultId: string, opts: Opts = {}): number {
   const db = opts.db ?? getDb()
   const res = db.delete(vaultKeyRecords).where(eq(vaultKeyRecords.vaultId, vaultId)).run()
+  return Number(res.changes ?? 0)
+}
+
+/** The distinct vault ids the key rows belong to, read before a shred so the log can name them. */
+export function listKeyRingVaultIds(opts: Opts = {}): string[] {
+  const db = opts.db ?? getDb()
+  const rows = db.selectDistinct({ vaultId: vaultKeyRecords.vaultId }).from(vaultKeyRecords).all()
+  return rows.map((row) => row.vaultId)
+}
+
+/** Delete every key row on this device. A device holds one vault, so a reset has no vault id to name. */
+export function shredEveryVaultKey(opts: Opts = {}): number {
+  const db = opts.db ?? getDb()
+  const res = db.delete(vaultKeyRecords).run()
   return Number(res.changes ?? 0)
 }
 

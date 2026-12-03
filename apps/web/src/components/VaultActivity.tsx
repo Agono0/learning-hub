@@ -26,6 +26,7 @@ const LABEL: Record<AccessAction, string> = {
   export: 'privatevault.activity.export',
   import: 'privatevault.activity.import',
   reveal: 'privatevault.activity.reveal',
+  recovery_confirmed: 'privatevault.activity.recoveryConfirmed',
 }
 
 export function VaultActivity({ ctl, t }: { ctl: PrivateVaultController; t: T }) {
