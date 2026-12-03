@@ -1,4 +1,8 @@
 import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
+import { mkdtempSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { test } from 'node:test'
 import {
   FLAKY_PCT,
@@ -158,4 +162,35 @@ test('the printed comparison names the verdict and the delta for every row', () 
   assert.match(printed, /aaaaaaa -> bbbbbbb/)
   assert.match(printed, /regressed durationMs: 100 -> 110 \(\+10%\)/)
   assert.match(printed, /confidence:/)
+})
+
+// The command this PR publishes is part of the deliverable, so it gets run rather than reasoned about: a
+// comparison that exits 0 on a regression is the one failure nobody would notice from the unit tests.
+test('the published command exits 1 on a regression, 0 when the rows hold, 2 with no arguments', () => {
+  const dir = mkdtempSync(join(tmpdir(), 'perf-compare-'))
+  const base = join(dir, 'base.json')
+  const current = join(dir, 'current.json')
+  const artifact = (commit, median) =>
+    JSON.stringify({
+      commit,
+      summary: [{ name: 'durationMs', runs: 5, median, spreadPct: 1, flaky: false }],
+    })
+  writeFileSync(base, artifact('aaaaaaa', 100))
+
+  writeFileSync(current, artifact('bbbbbbb', 120))
+  const regressed = spawnSync(process.execPath, ['scripts/perf/compare.mjs', base, current], {
+    encoding: 'utf8',
+  })
+  assert.equal(regressed.status, 1)
+  assert.match(regressed.stdout, /FAIL 1 row above \+15%/)
+
+  writeFileSync(current, artifact('bbbbbbb', 105))
+  const ok = spawnSync(process.execPath, ['scripts/perf/compare.mjs', base, current], {
+    encoding: 'utf8',
+  })
+  assert.equal(ok.status, 0)
+  assert.doesNotMatch(ok.stdout, /FAIL/)
+
+  const missing = spawnSync(process.execPath, ['scripts/perf/compare.mjs'], { encoding: 'utf8' })
+  assert.equal(missing.status, 2)
 })
