@@ -282,7 +282,7 @@ export function WorkloadBalancerModal({ isOpen, onClose, deckId }: WorkloadBalan
           </div>
         </div>
 
-        <div className="text-right pt-2 border-t border-neutral-800">
+        <div className="text-end pt-2 border-t border-neutral-800">
           <button
             type="button"
             onClick={onClose}

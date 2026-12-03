@@ -379,7 +379,7 @@ export function AnalogicalTransferStudio({
                         <div className="flex items-center justify-between">
                           <div>
                             <span className="text-xs font-bold text-slate-100">{baseEnt.name}</span>
-                            <span className="ml-2 text-[10px] text-status-info-text">
+                            <span className="ms-2 text-[10px] text-status-info-text">
                               ({baseEnt.role})
                             </span>
                           </div>

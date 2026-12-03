@@ -725,7 +725,7 @@ export function ConstellationStudio({
 
         {/* Floating Concept Inspector HUD */}
         {selectedNode && (
-          <div className="absolute top-4 right-4 z-30 w-80 max-w-[calc(100%-2rem)]">
+          <div className="absolute top-4 end-4 z-30 w-80 max-w-[calc(100%-2rem)]">
             <ConceptInspectorHUD
               conceptId={selectedNode.id}
               title={selectedNode.title}
@@ -743,7 +743,7 @@ export function ConstellationStudio({
 
         {/* Physics Tuning Controls Overlay */}
         {showControls && (
-          <div className="absolute top-4 left-4 z-30 w-72 rounded-2xl border border-white/10 bg-slate-900/90 p-4 shadow-2xl backdrop-blur-xl text-xs space-y-3">
+          <div className="absolute top-4 start-4 z-30 w-72 rounded-2xl border border-white/10 bg-slate-900/90 p-4 shadow-2xl backdrop-blur-xl text-xs space-y-3">
             <div className="flex items-center justify-between border-b border-white/5 pb-2">
               <span className="font-bold text-white flex items-center gap-1.5">
                 <Sliders className="h-3.5 w-3.5 text-indigo-400" /> Physics Tuning
@@ -825,7 +825,7 @@ export function ConstellationStudio({
 
         {/* Bottom Path Simulator Panel */}
         {activeLearningPath && (
-          <div className="absolute bottom-4 left-4 right-4 z-30 rounded-2xl border border-white/10 bg-slate-900/90 p-4 shadow-2xl backdrop-blur-xl">
+          <div className="absolute bottom-4 start-4 end-4 z-30 rounded-2xl border border-white/10 bg-slate-900/90 p-4 shadow-2xl backdrop-blur-xl">
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
                 <Compass className="h-4 w-4 text-status-info-text" />

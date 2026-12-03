@@ -307,7 +307,7 @@ export default function IdeasPage() {
         >
           <GitMerge className="h-4 w-4" /> {evolve.isPending ? 'Evolving…' : 'Evolve into hybrid'}
         </button>
-        <span className="ml-auto flex flex-wrap gap-1">
+        <span className="ms-auto flex flex-wrap gap-1">
           {scamperLenses.map((l, i) => (
             <button
               key={l.key}
@@ -587,7 +587,7 @@ export default function IdeasPage() {
           {brainwrite && (
             <div className="space-y-2 text-sm">
               <div className="label">Merged list ({brainwrite.merged.length})</div>
-              <ul className="list-disc space-y-1 pl-5">
+              <ul className="list-disc space-y-1 ps-5">
                 {brainwrite.merged.map((m, i) => (
                   <li key={i}>{m}</li>
                 ))}

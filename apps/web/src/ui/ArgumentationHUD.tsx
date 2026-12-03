@@ -213,7 +213,7 @@ export function ArgumentationHUD({
                 <div className="font-medium text-status-success-text dark:text-status-success-text flex items-center gap-1.5">
                   <CheckCircle2 className="h-3.5 w-3.5" /> Epistemic Strengths
                 </div>
-                <ul className="list-disc pl-4 space-y-0.5 text-secondary">
+                <ul className="list-disc ps-4 space-y-0.5 text-secondary">
                   {evaluation.epistemicStrengths.map((str, idx) => (
                     <li key={`str-${idx}`}>{str}</li>
                   ))}
@@ -226,7 +226,7 @@ export function ArgumentationHUD({
                 <div className="font-medium text-status-warning-text dark:text-status-warning-text flex items-center gap-1.5">
                   <ShieldAlert className="h-3.5 w-3.5" /> Epistemic Vulnerabilities
                 </div>
-                <ul className="list-disc pl-4 space-y-0.5 text-secondary">
+                <ul className="list-disc ps-4 space-y-0.5 text-secondary">
                   {evaluation.vulnerabilities.map((vuln, idx) => (
                     <li key={`vuln-${idx}`}>{vuln}</li>
                   ))}

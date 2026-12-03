@@ -456,7 +456,7 @@ export default function MotivationPage() {
                 {/* Transform-only motion law: progress scales along X instead
                     of animating layout width. */}
                 <div
-                  className="h-full w-full origin-left rounded-full bg-gradient-to-r from-indigo-500 to-emerald-500 transition-transform"
+                  className="h-full w-full origin-left rtl:origin-right rounded-full bg-gradient-to-r rtl:bg-gradient-to-l from-indigo-500 to-emerald-500 transition-transform"
                   style={{
                     transform: `scaleX(${Math.min(100, Math.max(0, g.progressPct)) / 100})`,
                   }}
@@ -698,7 +698,7 @@ function SeasonalStudyPassSection() {
       <div className="h-2 w-full rounded-full bg-(--hub-border) overflow-hidden">
         {/* Transform-only motion law: the tier bar scales along X. */}
         <div
-          className="h-full w-full origin-left bg-gradient-to-r from-amber-500 to-indigo-500 transition-transform duration-500"
+          className="h-full w-full origin-left rtl:origin-right bg-gradient-to-r rtl:bg-gradient-to-l from-amber-500 to-indigo-500 transition-transform duration-500"
           style={{ transform: `scaleX(${Math.min(100, Math.max(0, percentToNext)) / 100})` }}
         />
       </div>

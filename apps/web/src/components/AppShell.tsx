@@ -550,7 +550,7 @@ function PhoneChrome({ pathname }: { pathname: string | null }) {
       <header className="sticky top-0 z-30 flex print:hidden items-center gap-2.5 border-b border-neutral-200 bg-white/85 px-4 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))] backdrop-blur md:hidden dark:border-(--hub-border) dark:bg-(--hub-sunken)/85">
         <Brand compact />
         <span className="text-sm font-semibold tracking-tight">Learning HUB</span>
-        <span className="ml-auto flex items-center gap-1">
+        <span className="ms-auto flex items-center gap-1">
           <IconButton
             label={t('shell.search.label')}
             onClick={openCommandPalette}

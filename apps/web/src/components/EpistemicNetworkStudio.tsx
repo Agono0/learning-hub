@@ -707,7 +707,7 @@ export function EpistemicNetworkStudio() {
               {/* 2D Coordinate Grid Visualizer */}
               <div className="relative h-64 w-full rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-neutral-50 dark:bg-(--hub-sunken) p-4 flex items-center justify-center overflow-hidden">
                 {/* Axes */}
-                <div className="absolute inset-y-0 left-1/2 w-px bg-neutral-300 dark:bg-neutral-700" />
+                <div className="absolute inset-y-0 start-1/2 w-px bg-neutral-300 dark:bg-neutral-700" />
                 <div className="absolute inset-x-0 top-1/2 h-px bg-neutral-300 dark:bg-neutral-700" />
 
                 {/* Axis Labels */}
@@ -717,10 +717,10 @@ export function EpistemicNetworkStudio() {
                 <div className="absolute bottom-2 left-1/2 -translate-x-1/2 text-[10px] font-semibold text-secondary">
                   - Habitual Routine
                 </div>
-                <div className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-semibold text-secondary">
+                <div className="absolute end-2 top-1/2 -translate-y-1/2 text-[10px] font-semibold text-secondary">
                   + Formal Theory (Dim 1)
                 </div>
-                <div className="absolute left-2 top-1/2 -translate-y-1/2 text-[10px] font-semibold text-secondary">
+                <div className="absolute start-2 top-1/2 -translate-y-1/2 text-[10px] font-semibold text-secondary">
                   - Empirical Execution
                 </div>
 

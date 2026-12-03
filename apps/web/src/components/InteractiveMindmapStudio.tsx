@@ -304,7 +304,7 @@ export function InteractiveMindmapStudio({
           </svg>
 
           {/* Canvas Floating Controls */}
-          <div className="absolute bottom-4 left-4 z-20 flex items-center gap-1.5 rounded-xl border border-white/10 bg-slate-900/80 p-1 backdrop-blur-md text-xs text-slate-300">
+          <div className="absolute bottom-4 start-4 z-20 flex items-center gap-1.5 rounded-xl border border-white/10 bg-slate-900/80 p-1 backdrop-blur-md text-xs text-slate-300">
             <button
               type="button"
               onClick={() => setZoomLevel((z) => Math.min(2.0, z + 0.15))}
@@ -336,7 +336,7 @@ export function InteractiveMindmapStudio({
         </div>
 
         {/* Right Sidebar: Markdown Outline & Card Miner */}
-        <div className="w-full lg:w-96 border-t lg:border-t-0 lg:border-l border-white/10 bg-slate-900/90 p-5 flex flex-col gap-4 backdrop-blur-xl">
+        <div className="w-full lg:w-96 border-t lg:border-t-0 lg:border-s border-white/10 bg-slate-900/90 p-5 flex flex-col gap-4 backdrop-blur-xl">
           {/* Node Actions Toolbar */}
           {selectedNode && (
             <div className="panel p-4 space-y-3">
@@ -389,7 +389,7 @@ export function InteractiveMindmapStudio({
                 )}
               </div>
 
-              <div className="flex-1 space-y-2 overflow-y-auto max-h-56 pr-1">
+              <div className="flex-1 space-y-2 overflow-y-auto max-h-56 pe-1">
                 {minedCards.map((card: { front: string; back: string }, idx: number) => (
                   <div
                     key={idx}

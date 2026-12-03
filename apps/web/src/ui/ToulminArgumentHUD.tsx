@@ -127,7 +127,7 @@ export function ToulminArgumentHUD({
         {/* Epistemic Rigor Score Meter */}
         <div className="flex items-center gap-3">
           <div className={cx('flex items-center gap-2 rounded-xl border px-3 py-1.5', rigorColor)}>
-            <div className="text-right">
+            <div className="text-end">
               <span className="text-[10px] uppercase font-semibold block leading-none opacity-80">
                 Epistemic Rigor
               </span>

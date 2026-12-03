@@ -253,7 +253,7 @@ export function TransportPanel({
             <div className="space-y-1 text-xs text-faint">
               <div className="font-medium text-secondary">{t.manual.title}</div>
               <p>{t.manual.summary}</p>
-              <ol className="list-decimal space-y-1 pl-5">
+              <ol className="list-decimal space-y-1 ps-5">
                 {t.manual.steps.map((s, i) => (
                   <li key={i}>{s}</li>
                 ))}
