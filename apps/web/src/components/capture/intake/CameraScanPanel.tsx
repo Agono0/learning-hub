@@ -199,7 +199,7 @@ export function CameraScanPanel({ onCaptured }: { onCaptured?: () => void }) {
     <div className="space-y-3">
       <p className="text-sm opacity-80">{t('capture.camera.hint')}</p>
 
-      <div className="flex flex-wrap items-end gap-3">
+      <div className="flex flex-wrap items-center gap-3">
         <Button variant="secondary" onClick={() => inputRef.current?.click()}>
           {t('capture.camera.add')}
         </Button>
@@ -212,6 +212,11 @@ export function CameraScanPanel({ onCaptured }: { onCaptured?: () => void }) {
           className="sr-only"
           onChange={(e) => void addFiles(e.target.files)}
         />
+      </div>
+
+      {/* The language control gets its own row so its label starts where the row starts, lined up
+          with the button above rather than floating over the middle of the card. */}
+      <div className="max-w-sm text-start">
         <SelectField
           label={t('capture.camera.text')}
           value={language}
@@ -223,6 +228,11 @@ export function CameraScanPanel({ onCaptured }: { onCaptured?: () => void }) {
             </option>
           ))}
         </SelectField>
+      </div>
+
+      {/* Both switches sit on one column: label from the left, state word and switch at the same
+          right edge, so the card reads as one form rather than two rows that happen to be here. */}
+      <div className="space-y-2">
         <Toggle
           checked={uploadOptIn}
           onChange={setUploadOptIn}
