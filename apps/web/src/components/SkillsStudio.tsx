@@ -633,13 +633,13 @@ export function SkillsStudio() {
                         <span className="text-10 text-indigo-400 font-mono uppercase block">
                           Question (Front):
                         </span>
-                        {card.front}
+                        <MathText text={card.front} />
                       </div>
                       <div className="text-xs text-neutral-300 border-t border-white/5 pt-2">
                         <span className="text-10 text-status-success-text font-mono uppercase block">
                           Answer (Back):
                         </span>
-                        {card.back}
+                        <MathText text={card.back} />
                       </div>
                     </div>
                   ))}

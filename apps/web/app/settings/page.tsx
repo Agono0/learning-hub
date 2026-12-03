@@ -129,6 +129,7 @@ import { OfflineQueueSection } from './sections/OfflineQueueSection'
 import { PerformanceSection } from './sections/PerformanceSection'
 import { CachedReadsSection } from './sections/CachedReadsSection'
 import { PlaybackSection } from './sections/PlaybackSection'
+import { MotionSection } from './sections/MotionSection'
 import { CalendarSection } from './sections/CalendarSection'
 import { AppearanceSection } from './sections/AppearanceSection'
 import { InAppNotices } from '@/components/settings/InAppNotices'
@@ -951,6 +952,8 @@ export default function SettingsPage() {
             <PaletteContrastMarks />
           </div>
         </section>
+
+        <MotionSection />
       </Reveal>
 
       <Reveal>

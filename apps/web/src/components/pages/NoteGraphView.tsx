@@ -255,6 +255,10 @@ export function NoteGraphView() {
           })}
         </svg>
       )}
+
+      <div className="mt-6">
+        <AlternateRoutesPanel graph={graph} />
+      </div>
     </div>
   )
 }

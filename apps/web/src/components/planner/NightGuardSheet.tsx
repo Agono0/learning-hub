@@ -44,6 +44,16 @@ export function NightGuardSheet({
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useAppTranslator(locale)
   const [prefs, setPrefs] = useState<NightGuardPrefs>(() => readGuardPrefs())
+  // A guard time set on another device arrives through the server row, not localStorage.
+  useEffect(() => {
+    let alive = true
+    void hydratePlannerDay().then(() => {
+      if (alive) setPrefs(readGuardPrefs())
+    })
+    return () => {
+      alive = false
+    }
+  }, [])
   const [askedTonight, setAskedTonight] = useState(false)
   const [moved, setMoved] = useState<string | null>(null)
 
