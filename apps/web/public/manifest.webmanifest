@@ -28,6 +28,18 @@
       "purpose": "any"
     }
   ],
+  "lang": "en",
+  "dir": "ltr",
+  "shortcuts": [
+    {
+      "name": "New capture",
+      "url": "/capture/new"
+    },
+    {
+      "name": "Continue reading",
+      "url": "/reading/continue"
+    }
+  ]
   "share_target": {
     "action": "/capture/share",
     "method": "GET",

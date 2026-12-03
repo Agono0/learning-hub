@@ -556,7 +556,7 @@ export function ThresholdStudio() {
                       {`${Math.round(curriculumBridge.originalMastery * 100)}%`}
                     </div>
                   </div>
-                  <ArrowRight className="h-4 w-4 text-secondary rtl:-scale-x-100" />
+                  <ArrowRight className="h-4 w-4 text-secondary" />
                   <div>
                     <div className="text-xs text-secondary">Modulated Gateway Mastery</div>
                     <div className="text-lg font-bold text-status-success-text dark:text-status-success-text">

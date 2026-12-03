@@ -626,7 +626,7 @@ function PhoneChrome({ pathname }: { pathname: string | null }) {
         )}
         <Brand compact />
         <span className="text-sm font-semibold tracking-tight">Learning HUB</span>
-        <span className="ms-auto flex items-center gap-1">
+        <span className="ml-auto flex items-center gap-1">
           <IconButton
             label={t('shell.search.label')}
             onClick={openCommandPalette}

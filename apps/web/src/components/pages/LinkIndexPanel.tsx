@@ -1,6 +1,5 @@
 'use client'
 import React, { useCallback, useEffect, useState } from 'react'
-import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { pagesRequest } from '@/lib/pages-api'
 import {
   actionName,
@@ -122,11 +121,7 @@ function countKinds(findings: readonly { kind: string }[]): { kind: string; coun
 /** A timestamp in a short readable form, or the unavailable word when there is none. */
 export function diagnosticsStamp(value: number | null, t: Translate = t0): string {
   if (value === null) return t('diagnostics.unavailable')
-  return (
-    formatMoment(value, currentAppLocale(), 'date', {
-      format: { dateStyle: 'medium', timeStyle: 'short' },
-    }) ?? ''
-  )
+  return new Date(value).toLocaleString('en', { dateStyle: 'medium', timeStyle: 'short' })
 }
 
 /**

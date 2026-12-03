@@ -34,7 +34,7 @@ export function ReadinessGauge({ baseline, planned, target, unseen, cards }: Pro
         />
         <div
           className="absolute inset-y-0 w-0.5 bg-neutral-900 dark:bg-neutral-100"
-          style={{ insetInlineStart: `${Math.round(target * 100)}%` }}
+          style={{ left: `${Math.round(target * 100)}%` }}
           aria-hidden
         />
       </div>

@@ -696,7 +696,7 @@ export function CognitiveApprenticeshipStudio() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
                 {currentTrace.tradeoffsConsidered.map((t, i) => (
                   <div key={i} className="panel-inset p-2.5 text-tertiary flex items-start gap-2">
-                    <ArrowRight className="h-3.5 w-3.5 text-ac-text dark:text-indigo-400 shrink-0 mt-0.5 rtl:-scale-x-100" />
+                    <ArrowRight className="h-3.5 w-3.5 text-ac-text dark:text-indigo-400 shrink-0 mt-0.5" />
                     <span>{t}</span>
                   </div>
                 ))}

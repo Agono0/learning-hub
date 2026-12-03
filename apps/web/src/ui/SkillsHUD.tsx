@@ -222,7 +222,7 @@ export function SkillsHUD({
               onClick={() => onSelectNextSkill(lastResult.suggestedNextSkill!)}
               className="flex items-center gap-1 text-11 font-semibold hover:text-white"
             >
-              Activate <ArrowRight className="h-3 w-3 rtl:-scale-x-100" />
+              Activate <ArrowRight className="h-3 w-3" />
             </button>
           )}
         </div>

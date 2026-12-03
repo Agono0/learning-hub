@@ -15,6 +15,7 @@
  *
  * Pure: no clock, no IO, no storage.
  */
+import type { ExamQuestionProvenance } from '../exam-attribution'
 import type { ExamPassageAtVersion } from './passages'
 
 /** Question types the first slice of the corpus supports (ARE-128 rule 1). */
@@ -97,12 +98,16 @@ export interface ExamQuestionDraft {
    * standalone question; a reference to a retired passage is refused.
    */
   passageStableId?: string | null
+  /** Where it came from (ARE-186); absent is stored and shown as `unknown`. */
+  provenance?: Partial<ExamQuestionProvenance> | null
 }
 
 /** A stored question, at its newest revision. */
 export interface ExamQuestion extends ExamQuestionDraft {
   id: number
   profileId: number
+  /** Always complete once stored; absent input is stored as `unknown` (ARE-186). */
+  provenance: ExamQuestionProvenance
   /** Newest revision number; matches the last row in `exam_question_revisions`. */
   revision: number
   /** Retired questions keep their history and are omitted from new versions. */
@@ -160,4 +165,6 @@ export interface ExamQuestionAtVersion {
    * actually showed, even after the question is re-pointed at another one.
    */
   passageStableId?: string | null
+  /** Its provenance as it stood at publish, so exports state it (ARE-186). */
+  provenance?: ExamQuestionProvenance
 }

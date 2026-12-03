@@ -37,7 +37,6 @@ export const en: Record<string, string> = {
   'l8e.perf.debt.indirect': 'through a barrel',
   'l8e.perf.debt.routes': '{count, plural, one {# route} other {# routes}}',
   'l8e.perf.debt.via': 'via {file}',
-  'l8e.perf.debt.viaLabel': 'via',
   'l8e.perf.heavy.heading': 'Heavy packages and where they may load',
   'l8e.perf.heavy.column.package': 'Package',
   'l8e.perf.heavy.column.weight': 'Published size',
@@ -121,7 +120,6 @@ export const ar: Record<string, string> = {
   'l8e.perf.debt.routes':
     '{count, plural, zero {لا مسارات} one {مسار واحد} two {مساران} few {# مسارات} many {# مسارًا} other {# مسار}}',
   'l8e.perf.debt.via': 'عبر {file}',
-  'l8e.perf.debt.viaLabel': 'عبر',
   'l8e.perf.heavy.heading': 'الحزم الثقيلة وأين يُسمح بتحميلها',
   'l8e.perf.heavy.column.package': 'الحزمة',
   'l8e.perf.heavy.column.weight': 'الحجم المنشور',

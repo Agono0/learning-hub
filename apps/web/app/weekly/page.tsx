@@ -8,7 +8,6 @@
  * chatbot → paste the reply → validated via /api/ai/transport).
  */
 import { useState } from 'react'
-import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { apiGet, apiSend } from '@/lib/transport'
 import {
@@ -78,17 +77,10 @@ function pct(x: number | null): string {
 
 function dayLabel(date: string): string {
   // weekday short name in the user's locale, from the YYYY-MM-DD key
-  return (
-    formatMoment(date + 'T00:00:00Z', currentAppLocale(), 'date', {
-      format: {
-        weekday: 'short',
-        timeZone: 'UTC',
-        year: undefined,
-        month: undefined,
-        day: undefined,
-      },
-    }) ?? ''
-  )
+  return new Date(date + 'T00:00:00Z').toLocaleDateString(undefined, {
+    weekday: 'short',
+    timeZone: 'UTC',
+  })
 }
 
 const TILES: Record<string, typeof Zap> = {

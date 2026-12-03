@@ -101,7 +101,7 @@ export function ProductiveFailureHUD({
 
         <div className="flex items-center gap-2">
           <Badge tone={currentMastery.tone} className="text-xs font-medium">
-            <Award className="w-3.5 h-3.5 me-1" />
+            <Award className="w-3.5 h-3.5 mr-1" />
             {currentMastery.label}
           </Badge>
         </div>

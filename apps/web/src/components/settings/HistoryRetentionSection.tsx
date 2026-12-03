@@ -13,7 +13,6 @@
  */
 
 import React, { useEffect, useMemo, useState } from 'react'
-import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { apiGet } from '@/lib/transport'
 import {
   confirmationRequired,
@@ -268,12 +267,7 @@ export function HistoryRetentionView({
               {t('history.retention.last-purge', {
                 count: view.lastPurge.removedCount,
                 bytes: formatBytes(view.lastPurge.bytesFreed),
-                date:
-                  formatMoment(
-                    new Date(view.lastPurge.createdAt),
-                    currentAppLocale(),
-                    'date-time',
-                  ) ?? '',
+                date: new Date(view.lastPurge.createdAt).toLocaleString(),
               })}
             </p>
           )}

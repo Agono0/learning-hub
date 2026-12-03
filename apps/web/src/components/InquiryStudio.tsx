@@ -462,7 +462,7 @@ export function InquiryStudio() {
                 className="text-xs px-4 py-2 flex items-center gap-1.5 bg-teal-600 hover:bg-teal-700 text-white"
               >
                 Advance to Anomalous Crucible
-                <ArrowRight className="w-3.5 h-3.5 rtl:-scale-x-100" />
+                <ArrowRight className="w-3.5 h-3.5" />
               </Button>
             </div>
           </Panel>
@@ -581,7 +581,7 @@ export function InquiryStudio() {
                 className="text-xs px-4 py-2 flex items-center gap-1.5 bg-teal-600 hover:bg-teal-700 text-white"
               >
                 Submit Epistemic Resolution &amp; View Synthesis
-                <ArrowRight className="w-3.5 h-3.5 rtl:-scale-x-100" />
+                <ArrowRight className="w-3.5 h-3.5" />
               </Button>
             </div>
           </Panel>

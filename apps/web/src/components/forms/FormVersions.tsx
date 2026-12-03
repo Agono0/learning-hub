@@ -7,7 +7,6 @@
  * property is gone, which move the form to broken until fixed.
  */
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
-import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { diffVersions, type FormField, type VersionDefinition } from '@learning-hub/core/forms'
 import { apiGet, apiSend } from '@/lib/transport'
 import { describeDiff } from '@/lib/form-owner'
@@ -118,10 +117,8 @@ export function FormVersions({
             <li key={v.id} className="panel space-y-2">
               <p>
                 <strong>{i === 0 ? 'Latest' : `Version ${versions.length - i}`}</strong>{' '}
-                <time dateTime={v.createdAt}>
-                  {formatMoment(new Date(v.createdAt), currentAppLocale(), 'date-time') ?? ''}
-                </time>
-                , {fieldCount} {fieldCount === 1 ? 'field' : 'fields'}
+                <time dateTime={v.createdAt}>{new Date(v.createdAt).toLocaleString()}</time>,{' '}
+                {fieldCount} {fieldCount === 1 ? 'field' : 'fields'}
               </p>
               <div className="flex flex-wrap gap-2">
                 <Button

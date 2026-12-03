@@ -51,8 +51,7 @@ export function LogEntryRow({ row, t }: { row: LogRow; t: Translator }) {
     >
       <span className="text-sm">{t.t(`l9.modlog.kind.${row.kind}`)}</span>
       <span className="text-xs text-faint">
-        {row.actorId} · {row.targetId} ·{' '}
-        {formatMoment(new Date(row.at), currentAppLocale(), 'date-time') ?? ''}
+        {row.actorId} · {row.targetId} · {new Date(row.at).toLocaleString()}
       </span>
       <span className="w-full text-xs text-faint">{row.reason}</span>
     </li>
@@ -193,8 +192,7 @@ export function ModerationLogPanel({
                 >
                   <span className="text-sm">{t.t(`l9.modlog.kind.${row.kind}`)}</span>
                   <span className="text-xs text-faint">
-                    {row.actorRole} · {row.actorRef} ·{' '}
-                    {formatMoment(new Date(row.at), currentAppLocale(), 'date-time') ?? ''}
+                    {row.actorRole} · {row.actorRef} · {new Date(row.at).toLocaleString()}
                   </span>
                   <span className="w-full text-xs text-faint">{row.reason}</span>
                 </li>

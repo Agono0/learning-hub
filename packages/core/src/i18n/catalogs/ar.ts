@@ -33,8 +33,7 @@ export const ar: Record<string, string> = {
   'database.timeline.noValue': 'بدون قيمة مجموعة',
   'database.timeline.milestone': 'نقطة زمنية',
   'database.timeline.loading': 'تحميل المخطط',
-  'database.timeline.truncated':
-    'عرض أول 1000 من {count, plural, zero {لا أحداث متقاطعة} one {حدث واحد متقاطع} two {حدثين متقاطعين} few {# أحداث متقاطعة} many {# حدثًا متقاطعًا} other {# حدث متقاطع}}. قلل النطاق أو المرشحات.',
+  'database.timeline.truncated': 'عرض أول 1000 من {count} حدث متقاطع. قلل النطاق أو المرشحات.',
   'database.timeline.empty': 'لا توجد صفوف مؤرخة في هذه النافذة. اختر فترة أخرى أو حدد تاريخ صف.',
   'database.timeline.noMatches': 'لا توجد صفوف مؤرخة تطابق البحث والنافذة.',
   'database.timeline.undated': 'صفوف بلا موعد: {count}',
@@ -77,14 +76,12 @@ export const ar: Record<string, string> = {
   'database.calendar.today': 'اليوم',
   'database.calendar.next': 'الفترة التالية',
   'database.calendar.focus': 'اليوم المحدد للتقويم',
-  'database.calendar.truncated':
-    'عرض أول ١٠٠٠ من {count, plural, zero {لا أحداث مطابقة} one {حدث واحد مطابق} two {حدثين مطابقين} few {# أحداث مطابقة} many {# حدثًا مطابقًا} other {# حدث مطابق}}. ضيق الفترة أو المرشحات.',
+  'database.calendar.truncated': 'عرض أول ١٠٠٠ من {count} حدث مطابق. ضيق الفترة أو المرشحات.',
   'database.calendar.loading': 'جار تحميل التقويم',
   'database.calendar.empty': 'لا توجد صفوف مؤرخة في هذه الفترة.',
   'database.calendar.grid': 'شبكة تقويم الشهر',
   'database.calendar.day': 'يوم التقويم',
-  'database.calendar.more':
-    '{count, plural, zero {لا مزيد} one {+واحدة أخرى} two {+اثنتان أخريان} few {+# أخرى} many {+# أخرى} other {+# أخرى}}',
+  'database.calendar.more': '+{count} أخرى',
   'database.calendar.close': 'إغلاق تفاصيل اليوم',
   'database.calendar.undated': 'الصفوف بلا تاريخ: {count}',
   'database.calendar.undatedLimit': 'أول ١٠٠ صف بلا تاريخ في المجموعة المصفاة.',
@@ -502,10 +499,8 @@ export const ar: Record<string, string> = {
   'database.grid.nothing': 'لم يُكتب شيء. تعذّرت قراءة أي خلية ملصوقة.',
   'database.grid.pasted': 'تم لصق {cells} خلية.',
   'database.grid.filled': 'تمت تعبئة {cells} خلية.',
-  'database.grid.rowsAdded':
-    '{count, plural, zero {لم تُضف أي صفوف.} one {أُضيف صف واحد.} two {أُضيف صفان.} few {أُضيفت # صفوف.} many {أُضيف # صفًا.} other {أُضيف # صف.}}',
-  'database.grid.issues':
-    '{count, plural, zero {لم تتعذر قراءة أي خلية.} one {تعذّرت قراءة خلية واحدة وتُركت دون تغيير.} two {تعذّرت قراءة خليتين وتُركتا دون تغيير.} few {تعذّرت قراءة # خلايا وتُركت دون تغيير.} many {تعذّرت قراءة # خلية وتُركت دون تغيير.} other {تعذّرت قراءة # خلية وتُركت دون تغيير.}}',
+  'database.grid.rowsAdded': 'أُضيف {count} صفًا.',
+  'database.grid.issues': 'تعذّرت قراءة {count} خلية وتُركت دون تغيير.',
   'database.grid.undo': 'تراجع',
   'database.grid.undone': 'تم التراجع.',
   'database.grid.report': 'تنزيل الخلايا التي لم تُقرأ',
@@ -528,8 +523,7 @@ export const ar: Record<string, string> = {
   'database.mapping.title': 'الارتباطات المحفوظة ({count})',
   'database.mapping.help':
     'الاستيراد بالأعمدة نفسها يعيد استخدام آخر ربط. احذف واحدًا لتربطه يدويًا من جديد.',
-  'database.mapping.mapped':
-    '{count, plural, zero {لا أعمدة مربوطة} one {عمود واحد مربوط} two {عمودان مربوطان} few {# أعمدة مربوطة} many {# عمودًا مربوطًا} other {# عمود مربوط}}',
+  'database.mapping.mapped': '{count} أعمدة مربوطة',
   'database.mapping.clear': 'نسيان',
   'database.mapping.clearAll': 'نسيان الكل',
   'database.notion.zip': 'تصدير Notion (‎.zip)',
@@ -568,8 +562,7 @@ export const ar: Record<string, string> = {
     'يحتوي JSON على كل الخصائص والعروض والصفوف وصفحات الصفوف. يتجاهل العرض المحفوظ وأي صفوف محددة.',
   'database.transfer.undo': 'التراجع عن هذا الاستيراد',
   'database.transfer.undone': 'تم التراجع عن الاستيراد. أُزيل {rows} صفًا.',
-  'database.transfer.undoEdited':
-    'عُدّل {count, plural, zero {لا صفوف} one {صف واحد} two {صفان} few {# صفوف} many {# صفًا} other {# صف}} من الصفوف المستوردة بعد الاستيراد، لذلك لم يُزل شيء.',
+  'database.transfer.undoEdited': 'عُدّل {count} من الصفوف المستوردة بعد الاستيراد، لذلك لم يُزل شيء.',
   'database.transfer.undoSkip': 'التراجع عن الباقي مع إبقاء الصفوف المعدّلة',
   'database.transfer.undoExpired': 'التراجع متاح لمدة 7 أيام فقط بعد الاستيراد.',
   'database.transfer.paste': 'لصق من جدول بيانات',
@@ -718,8 +711,7 @@ export const ar: Record<string, string> = {
   'database.chart.linePlot': 'رسم خطي مرتب بفجوات غير متصلة',
   'database.chart.donutPlot': 'رسم حلقي',
   'database.chart.zeroDonut': 'كل القيم صفر أو فارغة. لا نسب للرسم.',
-  'database.chart.otherDetails':
-    'تحتوي أخرى على {count, plural, zero {لا مجموعات} one {مجموعة واحدة} two {مجموعتين} few {# مجموعات} many {# مجموعة} other {# مجموعة}}',
+  'database.chart.otherDetails': 'تحتوي أخرى على {count} مجموعة',
   'database.chart.loading': 'جار تحميل الرسم…',
   'database.chart.limits':
     'نطاق محدود: حتى ٥٠٬٠٠٠ صف مصدر و١٬٠٠٠ مجموعة. أعلى ١٢ مجموعة وأخرى. الجدول يعرض كل المجموعات ضمن الحد. تعيد أخرى الحساب من الصفوف الفريدة. قراءة فقط، سلسلة واحدة.',

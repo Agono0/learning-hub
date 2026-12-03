@@ -594,6 +594,7 @@ export default function DecksPage() {
                 )}
                 {d.dailyGoal ? (
                   <span
+                    className="ml-1.5 rounded bg-amber-500/15 px-1.5 py-0.5 text-xs text-status-warning-text"
                     className="ms-1.5 rounded bg-amber-500/15 px-1.5 py-0.5 text-xs text-status-warning-text"
                     title={t('l11b.goal.rowTitle')}
                   >
@@ -689,6 +690,7 @@ export default function DecksPage() {
                 </option>
               ))}
             </SelectField>
+            <DeckResetSettings deckId={selectedDeckObj.id} onChanged={invalidate} />
             <DeckColorPicker
               deckId={selectedDeckObj.id}
               color={selectedDeckObj.color ?? null}

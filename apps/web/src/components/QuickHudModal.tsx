@@ -288,7 +288,7 @@ export function QuickHudModal() {
     hudStyle === 'spotlight'
       ? 'fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4'
       : hudStyle === 'tray'
-        ? 'fixed bottom-5 end-5 z-50 w-full max-w-md shadow-2xl'
+        ? 'fixed bottom-5 right-5 z-50 w-full max-w-md shadow-2xl'
         : 'fixed top-12 left-1/2 -translate-x-1/2 z-50 w-full max-w-xl shadow-2xl'
 
   // Theme-following surface (was dark-hardcoded and leaked into light mode):

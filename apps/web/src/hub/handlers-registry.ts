@@ -346,6 +346,7 @@ import * as diagnosticsSpecHonesty from '../server/handlers/diagnostics/spec-hon
 import * as diagnosticsCapacity from '../server/handlers/diagnostics/capacity/route'
 import * as diagnosticsVerify from '../server/handlers/diagnostics/verify/route'
 import * as diagnosticsNoteCardLinks from '../server/handlers/diagnostics/note-card-links/route'
+import * as diagnosticsDataIntegrity from '../server/handlers/diagnostics/data-integrity/route'
 import * as diagnosticsDuplicates from '../server/handlers/diagnostics/duplicates/route'
 // L2: saved page templates (spec 04 PGS-006, PGS-123).
 import * as pagesNewSettings from '../server/handlers/pages/new-settings/route'
@@ -1430,6 +1431,7 @@ add('diagnostics/spec-honesty', diagnosticsSpecHonesty)
 add('diagnostics/capacity', diagnosticsCapacity)
 add('diagnostics/verify', diagnosticsVerify)
 add('diagnostics/note-card-links', diagnosticsNoteCardLinks)
+add('diagnostics/data-integrity', diagnosticsDataIntegrity)
 add('diagnostics/duplicates', diagnosticsDuplicates)
 add('pages/new-settings', pagesNewSettings)
 add('pages/graph/path', pagesGraphPath)
@@ -1736,6 +1738,14 @@ add('ambient/presets/[id]', ambientPresetsId)
 // A4: ambiguous link list and pick (spec 05 KNW-247).
 import * as a4LinksAmbiguous from '../server/handlers/links/ambiguous/route'
 import * as a4LinksAmbiguousResolve from '../server/handlers/links/ambiguous/resolve/route'
+import * as a4NotificationsDigest from '../server/handlers/notifications/digest/route'
+import * as a4NotificationsDigestDue from '../server/handlers/notifications/digest/due/route'
+import * as a4NotificationsDigestSettings from '../server/handlers/notifications/digest/settings/route'
+add('links/ambiguous', a4LinksAmbiguous)
+add('links/ambiguous/resolve', a4LinksAmbiguousResolve)
+add('notifications/digest', a4NotificationsDigest)
+add('notifications/digest/due', a4NotificationsDigestDue)
+add('notifications/digest/settings', a4NotificationsDigestSettings)
 import * as a4ReviewsRules from '../server/handlers/reviews/rules/route'
 import * as a4ReviewsApprovals from '../server/handlers/reviews/approvals/route'
 add('links/ambiguous', a4LinksAmbiguous)

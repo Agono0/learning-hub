@@ -1,6 +1,5 @@
 'use client'
 import React, { useCallback, useEffect, useState } from 'react'
-import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { apiGet } from '@/lib/transport'
 import { AUDIT_ACTIONS, type AuditAction } from '@learning-hub/core/pages/audit'
 import type { Translate } from './SuggestionPanel'
@@ -42,17 +41,12 @@ export interface AuditEntryRow {
 }
 
 export function auditTime(createdAt: number): string {
-  return (
-    formatMoment(createdAt, currentAppLocale(), 'date', {
-      format: {
-        day: 'numeric',
-        month: 'short',
-        hour: '2-digit',
-        minute: '2-digit',
-        year: undefined,
-      },
-    }) ?? ''
-  )
+  return new Date(createdAt).toLocaleString('en', {
+    day: 'numeric',
+    month: 'short',
+    hour: '2-digit',
+    minute: '2-digit',
+  })
 }
 
 export interface AuditLogViewProps {

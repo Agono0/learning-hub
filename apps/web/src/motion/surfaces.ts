@@ -127,6 +127,11 @@ export const MOTION_SURFACES = {
     purpose: 'static',
     note: 'Scheduling options and a reset preview must be read before a change is confirmed.',
   },
+  'decks.weeklyPattern': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'A week of marks and the two-week preview must be read before a change is saved; motion would rush a schedule decision.',
+  },
   'decks.reset': {
     archetype: 'static',
     purpose: 'static',

@@ -238,7 +238,7 @@ export function ModelInquiryStudio() {
           activePhase={activePhase}
         />
       ) : (
-        <Panel className="border-s-4 border-s-indigo-500/60 p-4">
+        <Panel className="border-l-4 border-l-indigo-500/60 p-4">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div>
               <div className="text-xs uppercase font-semibold text-tertiary">
@@ -369,7 +369,7 @@ export function ModelInquiryStudio() {
                 className="flex items-center gap-1.5"
               >
                 Proceed to Extreme Cases
-                <ChevronRight className="h-4 w-4 rtl:-scale-x-100" />
+                <ChevronRight className="h-4 w-4" />
               </Button>
             </div>
           </Panel>
@@ -431,7 +431,7 @@ export function ModelInquiryStudio() {
 
           {/* Active Extreme Case Detail & Prediction */}
           {selectedCaseId && (
-            <Panel className="space-y-4 border-s-4 border-s-amber-500">
+            <Panel className="space-y-4 border-l-4 border-l-amber-500">
               {(() => {
                 const ec = activeScenario.extremeCases.find((e) => e.id === selectedCaseId)
                 if (!ec) return null
@@ -510,7 +510,7 @@ export function ModelInquiryStudio() {
               className="flex items-center gap-1.5 text-xs"
             >
               Proceed to Simulative Animation
-              <ChevronRight className="h-4 w-4 rtl:-scale-x-100" />
+              <ChevronRight className="h-4 w-4" />
             </Button>
           </div>
         </div>
@@ -613,7 +613,7 @@ export function ModelInquiryStudio() {
               className="flex items-center gap-1.5 text-xs"
             >
               Proceed to Bridging & Canonical Model
-              <ChevronRight className="h-4 w-4 rtl:-scale-x-100" />
+              <ChevronRight className="h-4 w-4" />
             </Button>
           </div>
         </div>
@@ -700,7 +700,7 @@ export function ModelInquiryStudio() {
 
           {/* Canonical Resolution & Revised Model Hypothesis */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <Panel className="space-y-4 border-s-4 border-s-emerald-500">
+            <Panel className="space-y-4 border-l-4 border-l-emerald-500">
               <h3 className="text-base font-bold text-strong flex items-center gap-2">
                 <TrendingUp className="h-4 w-4 text-emerald-500" />
                 Canonical Resolution: {activeScenario.canonicalResolution.title}
@@ -758,7 +758,7 @@ export function ModelInquiryStudio() {
 
           {/* Generated FSRS-6 Deck Preview */}
           {generatedDeck && (
-            <Panel className="space-y-4 border-s-4 border-s-indigo-500">
+            <Panel className="space-y-4 border-l-4 border-l-indigo-500">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <h3 className="text-base font-bold text-strong flex items-center gap-2">

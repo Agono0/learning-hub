@@ -6,7 +6,6 @@
  * with a stale banner and a Retry, and install buttons are disabled while it is not live.
  */
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
-import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { RefreshCw, Search, WifiOff, X } from 'lucide-react'
 import { Button, Callout, EmptyState, SelectField, Skeleton, TextField, Toggle } from '@/ui'
 import { apiGet } from '@/lib/transport'
@@ -132,10 +131,7 @@ export function MarketplaceBrowse({ t, onOpen }: { t: T; onOpen: (id: string) =>
           <span className="inline-flex items-center gap-2">
             <WifiOff size={16} aria-hidden />
             {data
-              ? t('marketplace.stale.banner', {
-                  time:
-                    formatMoment(new Date(data.fetchedAt), currentAppLocale(), 'date-time') ?? '',
-                })
+              ? t('marketplace.stale.banner', { time: new Date(data.fetchedAt).toLocaleString() })
               : t('marketplace.stale.none')}
           </span>
           <Button

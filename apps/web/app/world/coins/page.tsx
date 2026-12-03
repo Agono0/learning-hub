@@ -6,7 +6,6 @@
  * only reads it (ECO-309 paging wired to the product surface).
  */
 import React, { useCallback, useEffect, useState } from 'react'
-import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import Link from 'next/link'
 import { ArrowLeft, Coins } from 'lucide-react'
 import { apiGet } from '@/lib/transport'
@@ -159,15 +158,13 @@ export default function WorldCoinsPage() {
                 <div className="min-w-0">
                   <div className="font-medium text-strong">{ledgerReasonLabel(row.reason)}</div>
                   <div className="text-xs text-tertiary">
-                    {formatMoment(row.createdAt, currentAppLocale(), 'date', {
-                      format: {
-                        year: 'numeric',
-                        month: 'short',
-                        day: 'numeric',
-                        hour: '2-digit',
-                        minute: '2-digit',
-                      },
-                    }) ?? ''}
+                    {new Date(row.createdAt).toLocaleString(undefined, {
+                      year: 'numeric',
+                      month: 'short',
+                      day: 'numeric',
+                      hour: '2-digit',
+                      minute: '2-digit',
+                    })}
                   </div>
                 </div>
                 <div className="text-end">

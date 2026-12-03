@@ -352,7 +352,7 @@ export function AudioCommuteStudio({
 
           {/* Spoken Answer Recognition Transcript */}
           {transcript && (
-            <div className="mt-4 rounded-xl border border-indigo-500/20 bg-indigo-950/40 p-3 text-start">
+            <div className="mt-4 rounded-xl border border-indigo-500/20 bg-indigo-950/40 p-3 text-left">
               <span className="text-10 uppercase font-bold text-indigo-400 tracking-wider block mb-1">
                 Heard Voice Answer:
               </span>

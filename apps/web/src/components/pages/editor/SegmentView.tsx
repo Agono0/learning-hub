@@ -63,6 +63,7 @@ function EmbedView({ span }: { span: RefSpan }) {
           <SegmentView
             key={seg.index}
             segment={seg}
+            dir="ltr"
             readOnly
             placeholder=""
             taskLabel=""

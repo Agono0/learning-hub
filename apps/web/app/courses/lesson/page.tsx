@@ -436,18 +436,18 @@ function Lesson() {
         <div className="flex items-center justify-between gap-2">
           {data.prevLessonId ? (
             <Link href={`/courses/lesson?id=${data.prevLessonId}`} className="btn-ghost">
-              <ChevronLeft className="h-4 w-4 rtl:-scale-x-100" /> Previous
+              <ChevronLeft className="h-4 w-4" /> Previous
             </Link>
           ) : (
             <span />
           )}
           {data.nextLessonId ? (
             <Link href={`/courses/lesson?id=${data.nextLessonId}`} className="btn-ghost">
-              Next lesson <ChevronRight className="h-4 w-4 rtl:-scale-x-100" />
+              Next lesson <ChevronRight className="h-4 w-4" />
             </Link>
           ) : (
             <Link href={`/courses/course?id=${course.id}`} className="btn-ghost">
-              Back to course <ChevronRight className="h-4 w-4 rtl:-scale-x-100" />
+              Back to course <ChevronRight className="h-4 w-4" />
             </Link>
           )}
         </div>

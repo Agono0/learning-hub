@@ -39,6 +39,7 @@ import type {
 import type { LhcfCourse, LhcfLesson } from '@learning-hub/core/curriculum'
 import type { MergeRecord } from '@learning-hub/core/capture/merge'
 import type { RememberedColumn } from '@learning-hub/core/databases/import-mapping-memory'
+import type { ExamQuestionSource } from '@learning-hub/core/exam-attribution'
 import type { ExamBlueprintProvenance } from '@learning-hub/core/exam-blueprints'
 import type {
   ExamPassageAtVersion,
@@ -158,6 +159,11 @@ export const decks = table(
      * deck has none. Aspirational: it never raises the day's work and missing it changes nothing.
      */
     dailyGoal: integer('daily_goal'),
+    /**
+     * The deck's weekly pattern of normal, lighter and rest days (spec 10.84 LWD-001), as seven JSON
+     * marks, or null for the default (every day normal). Pacing only: no card row changes.
+     */
+    weeklyPattern: text('weekly_pattern'),
     /** A palette id from `@learning-hub/core/decks/color`, or null for none (spec 10.100 DCL-001). */
     color: text('color'),
     createdAt: text('created_at')
@@ -9377,6 +9383,9 @@ export const vaultShredLog = table(
     at: text('at').notNull(),
     result: text('result').notNull(),
     failedStep: text('failed_step'),
+    // Which vault a run destroyed, and the name the person saw at the time (migration 509).
+    vaultId: text('vault_id'),
+    vaultName: text('vault_name'),
   },
   (t) => [index('vault_shred_log_at_idx').on(t.at)],
 )
@@ -9970,6 +9979,13 @@ export const examQuestions = table(
     payload: text('payload', { mode: 'json' }).$type<ExamQuestionPayload>().notNull(),
     /** The passage this question reads from, by stable id (ARE-129). */
     passageStableId: text('passage_stable_id'),
+    /** Where it came from (ARE-186); `unknown` on rows written before this. */
+    provenanceSource: text('provenance_source')
+      .$type<ExamQuestionSource>()
+      .notNull()
+      .default('unknown'),
+    provenanceRef: text('provenance_ref'),
+    licenseNote: text('license_note').notNull().default(''),
     /** Shown only after grading (ARE-128 rule 1). */
     explanation: text('explanation').notNull().default(''),
     /** Newest revision; matches the last row written for this question. */

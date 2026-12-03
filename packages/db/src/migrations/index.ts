@@ -223,6 +223,7 @@ import { captureClientIdMigration } from './379-capture-client-id'
 import { collabSeedsMigration } from './393-collab-seeds'
 import { collabFlagsMigration } from './394-collab-flags'
 import { searchIndexMigration } from './506-search-index'
+import { vaultShredLogVaultMigration } from './509-vault-shred-log-vault'
 import { plannedBlockZoneMigration } from './516-planned-block-zone'
 import { searchIndexScopeMigration } from './510-search-index-scope'
 import { trustedPeersMigration } from './219-trusted-peers'
@@ -288,6 +289,7 @@ import { examProfileVersionPassagesMigration } from './370-exam-profile-version-
 import { publishToWebMigration } from './427-publish-to-web'
 import { calendarFeedTokensMigration } from './428-calendar-feed-tokens'
 import { examBlueprintsMigration } from './371-exam-blueprints'
+import { examAttributionMigration } from './372-exam-attribution'
 import { discoveredPeersMigration } from './421-discovered-peers'
 import { peerIdentityMigration } from './422-peer-identity'
 import { syncSessionsMigration } from './423-sync-sessions'
@@ -349,12 +351,14 @@ import { savedSearchScopeMigration } from './507-saved-search-scope'
 import { pagesNoCopyMigration } from './508-pages-no-copy'
 import { shareLinksMigration } from './517-share-links'
 import { deckExportableMigration } from './518-deck-exportable'
+import { digestSettingsMigration } from './477-digest-settings'
 import { grantExpiryMigration } from './478-grant-expiry'
 import { pageUnreadMigration } from './479-page-unread'
 import { pageOwnershipMigration } from './435-page-ownership'
 import { reviewRequestsMigration } from './473-review-requests'
 import { formPrefillMigration } from './544-form-prefill'
 import { memberEndDateMigration } from './545-member-end-date'
+import { deckWeeklyPatternMigration } from './547-deck-weekly-pattern'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -603,6 +607,7 @@ export const MIGRATIONS: readonly Migration[] = [
   examPassagesMigration,
   examProfileVersionPassagesMigration,
   examBlueprintsMigration,
+  examAttributionMigration,
   captureClientIdMigration,
   inkPagesMigration,
   inkPresetsMigration,
@@ -662,6 +667,8 @@ export const MIGRATIONS: readonly Migration[] = [
   formEmbedsMigration,
   embedSingleQuestionMigration,
   reviewRequestsMigration,
+  // Digest settings (spec 09 COL-039), number 477.
+  digestSettingsMigration,
   grantExpiryMigration,
   pageUnreadMigration,
   // A text direction per block (spec 09 COL-1210), number 483, free on main. The column is
@@ -686,6 +693,8 @@ export const MIGRATIONS: readonly Migration[] = [
   searchIndexMigration,
   savedSearchScopeMigration,
   pagesNoCopyMigration,
+  // Which vault an erase destroyed. Reserved number 509 (docs/migrations/reserved.md).
+  vaultShredLogVaultMigration,
   searchIndexScopeMigration,
   // Lane L6 (spec 18.51, 18.75). Renumbered 460-463 -> 511-514 at merge (docs/migrations/reserved.md).
   annotationLogMigration,
@@ -730,6 +739,8 @@ export const MIGRATIONS: readonly Migration[] = [
   formPrefillMigration,
   // A member's access that lapses on a stated date (MXP-001, spec 15.107), number 545 (renumbered from 536 on merge: 536 is certificate-learner-key).
   memberEndDateMigration,
+  // Deck weekly pattern of normal, lighter and rest days (spec 10.84 LWD-001), number 547.
+  deckWeeklyPatternMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

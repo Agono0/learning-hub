@@ -11,7 +11,6 @@
  * CLIENT component — talks exclusively via `@/lib/transport` (Hard Rule #1).
  */
 import { useEffect, useRef, useState } from 'react'
-import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import Link from 'next/link'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiDownload, apiGet, apiSend } from '@/lib/transport'
@@ -589,7 +588,7 @@ export default function BackupPage() {
           </div>
           <span className="text-xs text-tertiary">
             {lastSynced
-              ? `Last synced ${formatMoment(new Date(lastSynced), currentAppLocale(), 'date-time') ?? ''}`
+              ? `Last synced ${new Date(lastSynced).toLocaleString()}`
               : 'Not synced yet — choose a free provider below'}
           </span>
         </div>
@@ -621,9 +620,9 @@ export default function BackupPage() {
                   </span>
                   <span className="text-xs text-tertiary">
                     {d.lastPushAt
-                      ? `pushed ${formatMoment(new Date(d.lastPushAt), currentAppLocale(), 'date-time') ?? ''}`
+                      ? `pushed ${new Date(d.lastPushAt).toLocaleString()}`
                       : d.lastPullAt
-                        ? `pulled ${formatMoment(new Date(d.lastPullAt), currentAppLocale(), 'date-time') ?? ''}`
+                        ? `pulled ${new Date(d.lastPullAt).toLocaleString()}`
                         : 'registered'}
                   </span>
                 </li>

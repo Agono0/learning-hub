@@ -9,7 +9,6 @@
  * the lifetime of the sheet.
  */
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
-import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import type { Translator } from '@learning-hub/core/i18n/index'
 import { generateExportPassword, MIN_EXPORT_PASSWORD_LENGTH } from '@learning-hub/core/admin-export'
 import { Badge, Button, Callout, EmptyState, SelectField, Sheet, TextField, Toggle } from '@/ui'
@@ -260,7 +259,7 @@ function AuditCard({
               <Badge tone="neutral">{h.actor}</Badge>
               <span>
                 {t('l7.export.history.row', {
-                  when: formatMoment(new Date(h.at), currentAppLocale(), 'date-time') ?? '',
+                  when: new Date(h.at).toLocaleString(),
                   from: h.range?.from ?? '-',
                   to: h.range?.to ?? '-',
                   rows: String(h.range?.rows ?? 0),

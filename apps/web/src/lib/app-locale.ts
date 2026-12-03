@@ -43,15 +43,6 @@ export interface MomentOptions {
   timeZone?: string
   /** Digits to use, when the screen has already decided them. */
   numerals?: string | null
-  /**
-   * The shape, when the screen already decided one - `{ weekday: 'short' }`, a
-   * `dateStyle`/`timeStyle` preset, or a date and a clock in one line.
-   *
-   * With a shape the moment is formatted in a single Intl pass, so a field the
-   * shape leaves out is out: `{ weekday: 'long', year: undefined }` prints the
-   * weekday alone. Without one, the defaults below apply.
-   */
-  format?: Intl.DateTimeFormatOptions
 }
 
 /**
@@ -70,15 +61,6 @@ export function formatMoment(
   const date = value instanceof Date ? value : new Date(value)
   if (Number.isNaN(date.getTime())) return null
   const zone = options.timeZone ? { timeZone: options.timeZone } : undefined
-  if (options.format) {
-    // One Intl pass with the shape the screen decided. A clock-only shape goes through
-    // formatTime: formatDate fills in year, month and day, which would put a date in
-    // front of a time.
-    const shape = { ...zone, ...options.format }
-    return kind === 'time'
-      ? formatTime(date, locale, shape, options.numerals)
-      : formatDate(date, locale, shape, options.numerals)
-  }
   if (kind === 'date') return formatDate(date, locale, zone, options.numerals)
   if (kind === 'time') return formatTime(date, locale, zone, options.numerals)
   return `${formatDate(date, locale, zone, options.numerals)}, ${formatTime(date, locale, zone, options.numerals)}`

@@ -9,7 +9,6 @@
  * Mount: one line in app/settings/developer/page.tsx.
  */
 import React, { useCallback, useEffect, useState } from 'react'
-import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import { ROTATION_OVERLAP_MS } from '@learning-hub/core/webhooks/endpoints'
 import { DELIVERY_BODY_RETENTION_DAYS } from '@learning-hub/core/webhooks/manage'
@@ -109,7 +108,7 @@ function DeliveryLog({
                   {t('l7.wmg.delivery.response')} {d.responseStatus ?? '—'}
                 </span>
                 <time dateTime={new Date(d.createdAt).toISOString()}>
-                  {formatMoment(new Date(d.createdAt), currentAppLocale(), 'date-time') ?? ''}
+                  {new Date(d.createdAt).toLocaleString()}
                 </time>
                 {d.isTest ? <Badge tone="cyan">{t('l7.wmg.delivery.test')}</Badge> : null}
                 {d.body !== null ? (
@@ -145,8 +144,8 @@ function DeliveryLog({
         </ul>
       )}
       {replayed ? (
-        <p role="status" dir="auto" className="mt-1 text-xs opacity-80">
-          {t('l7.wmg.delivery.replayed')} <bdi dir="ltr">{replayed}</bdi>
+        <p role="status" dir="ltr" className="mt-1 text-xs opacity-80">
+          {t('l7.wmg.delivery.replayed')} {replayed}
         </p>
       ) : null}
     </MotionSurface>
@@ -287,18 +286,12 @@ export function WebhookSubscriptionsPanel() {
                 <p className="text-xs opacity-70">
                   {ep.events.join(', ')} · {t('l7.wmg.lastDelivery')}:{' '}
                   {ep.lastDeliveryAt
-                    ? (formatMoment(new Date(ep.lastDeliveryAt), currentAppLocale(), 'date-time') ??
-                      '')
+                    ? new Date(ep.lastDeliveryAt).toLocaleString()
                     : t('l7.wmg.never')}
                 </p>
                 {ep.rotating && ep.secretPrevExpiresAt ? (
                   <p className="text-xs text-amber-600 dark:text-amber-400">
-                    {t('l7.wmg.rotating')}{' '}
-                    {formatMoment(
-                      new Date(ep.secretPrevExpiresAt),
-                      currentAppLocale(),
-                      'date-time',
-                    ) ?? ''}
+                    {t('l7.wmg.rotating')} {new Date(ep.secretPrevExpiresAt).toLocaleString()}
                   </p>
                 ) : null}
 

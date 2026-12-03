@@ -7,7 +7,6 @@
  * storage against the daily cap (FFM-006 rule 10, builder only).
  */
 import React, { useCallback, useEffect, useState } from 'react'
-import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { apiGet, apiSend } from '@/lib/transport'
 import { abuseTotals, storageLine } from '@/lib/form-owner'
 import { Button, Callout } from '@/ui'
@@ -188,9 +187,7 @@ export function FormAbusePanel({ formId, ownerId }: { formId: string; ownerId: s
             {data.log.map((l) => (
               <li key={l.id}>
                 {l.action.replace(/_/g, ' ')},{' '}
-                <time dateTime={l.createdAt}>
-                  {formatMoment(new Date(l.createdAt), currentAppLocale(), 'date-time') ?? ''}
-                </time>
+                <time dateTime={l.createdAt}>{new Date(l.createdAt).toLocaleString()}</time>
               </li>
             ))}
           </ul>

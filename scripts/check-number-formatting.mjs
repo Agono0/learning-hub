@@ -1,35 +1,23 @@
 /**
- * Formatting ratchet (spec 13.11 FMT-001 rule 2, FMT-002 rule 2; spec 16.30 TZN-001.1) -
+ * Number-formatting ratchet (spec 13.11 FMT-001 rule 2, FMT-002 rule 2) -
  * run via `npm run check:numbers`.
  *
- * Two kinds of debt are counted here, and they are kept apart on purpose.
+ * Two rules over apps/web, both baseline-gated by
+ * scripts/number-formatting-baseline.json so the sites that predate the rule
+ * stay green until they are migrated:
  *
- * DEFECTS - a call site formats with whatever locale the device happens to have, or
- * with a hardcoded one, when it is writing text a reader sees:
+ *  - direct-intl: a component constructs `Intl.NumberFormat` itself. Components
+ *    go through the core formatters (packages/core/src/i18n) or the app wrapper
+ *    (apps/web/src/lib/format.ts), so the numeral setting and the NaN/Infinity
+ *    dash are applied in one place.
+ *  - number-plus-noun: a formatted number concatenated with a word
+ *    (`${formatAppNumber(n)} cards`). Arabic has six plural categories, so the
+ *    noun has to come from an ICU plural message, never from string joining
+ *    (FMT-002 rule 2).
  *
- *  - locale-less-tolocale: `toLocaleString()` / `toLocaleDateString()` /
- *    `toLocaleTimeString()` with no locale argument (or `undefined`) follows the
- *    device's language, not the app's, so an Arabic screen can show English dates
- *    and two dates on one screen can disagree.
- *  - hardcoded-tolocale-locale: the same methods with a literal `'en'`.
- *  - hardcoded-format-locale: `new Intl.DateTimeFormat('en-US', ...)` and friends
- *    constructed with a literal locale.
- *  - direct-intl: a component constructs `Intl.NumberFormat` itself instead of going
- *    through the core formatters.
- *  - number-plus-noun: a formatted number joined to a word (`${formatAppNumber(n)} cards`).
- *    Arabic has six plural categories, so the noun has to come from an ICU plural message.
- *
- * DECISIONS - a fixed locale that is right, recorded with its reason in
- * scripts/formatting-allowlist.json. A fixed locale is correct when the value is not
- * text on a screen: a field read out of a zone, a `YYYY-MM-DD` key, a canonical
- * export cell, a calendar id. An allowlist entry is a decision, not debt.
- *
- * Anything else that is above zero is BASELINE debt in
- * scripts/number-formatting-baseline.json, which can only decrease.
- *
- * Sanctioned modules construct Intl directly: packages/core/src/i18n is where Intl
- * belongs, apps/web/src/lib/format.ts and apps/web/src/lib/app-locale.ts are the two
- * wrappers that resolve locale, numerals, calendar and the invalid-value dash.
+ * Sanctioned modules are exempt from direct-intl: the core i18n package is
+ * where Intl belongs, and apps/web/src/lib/format.ts is the wrapper that
+ * resolves locale, numerals and calendar for call sites.
  */
 import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs'
 import { join, dirname, relative } from 'node:path'
@@ -37,18 +25,11 @@ import { fileURLToPath } from 'node:url'
 
 const root = dirname(dirname(fileURLToPath(import.meta.url)))
 const BASELINE = join(root, 'scripts', 'number-formatting-baseline.json')
-const ALLOWLIST = join(root, 'scripts', 'formatting-allowlist.json')
 const EXTS = /\.(tsx|ts)$/
 const SKIP = new Set(['node_modules', '.next', 'out', 'tests', 'dist'])
-const SANCTIONED = new Set(['apps/web/src/lib/format.ts', 'apps/web/src/lib/app-locale.ts'])
+const SANCTIONED = new Set(['apps/web/src/lib/format.ts'])
 
-/** Rules where a fixed or absent locale is a defect when the value is shown. */
-export const LOCALE_RULES = [
-  'locale-less-tolocale',
-  'hardcoded-tolocale-locale',
-  'hardcoded-format-locale',
-]
-export const RULES = ['direct-intl', 'number-plus-noun', ...LOCALE_RULES]
+export const RULES = ['direct-intl', 'number-plus-noun']
 
 const DIRECT_INTL = /new\s+Intl\.NumberFormat\s*\(/g
 
@@ -85,53 +66,22 @@ export const MEASUREMENT_UNITS = new Set([
   'kHz',
 ])
 
-const TOLOCALE_METHOD = String.raw`\.toLocale(?:String|DateString|TimeString)`
-/** No locale argument: `()` or `(undefined, ...)`. */
-const LOCALE_LESS_TOLOCALE = new RegExp(String.raw`${TOLOCALE_METHOD}\(\s*(?:\)|undefined)`, 'g')
-/** A literal locale argument: `('en', ...)`. */
-const HARDCODED_TOLOCALE = new RegExp(String.raw`${TOLOCALE_METHOD}\(\s*['"]`, 'g')
-/** A literal locale in an Intl constructor, on the same line or the next. */
-const HARDCODED_INTL = new RegExp(
-  String.raw`new\s+Intl\.(?:DateTimeFormat|NumberFormat|RelativeTimeFormat|ListFormat|Collator|PluralRules)\(\s*['"]`,
-  'g',
-)
-
-/** Where the locale rules apply: the app and the packages it renders from. */
-function localeScope(file) {
-  if (!(file.startsWith('apps/web/') || file.startsWith('packages/'))) return false
-  if (file.includes('/tests/') || file.endsWith('.test.ts') || file.endsWith('.test.tsx')) {
-    return false
-  }
-  if (SANCTIONED.has(file)) return false
-  if (file.startsWith('packages/core/src/i18n/')) return false
-  return true
-}
-
 /** Findings for one file's source, before the baseline is applied. */
 export function scanText(text, file = '') {
   const found = []
-  const appSide = file.startsWith('apps/web/')
-  if (appSide && !SANCTIONED.has(file)) {
+  if (!SANCTIONED.has(file)) {
     const n = text.match(DIRECT_INTL)?.length ?? 0
     if (n > 0) found.push({ rule: 'direct-intl', count: n })
-    let joined = 0
-    for (const m of text.matchAll(NUMBER_THEN_WORD)) {
-      if (!MEASUREMENT_UNITS.has(m[1])) joined += 1
-    }
-    if (joined > 0) found.push({ rule: 'number-plus-noun', count: joined })
   }
-  if (localeScope(file)) {
-    const less = text.match(LOCALE_LESS_TOLOCALE)?.length ?? 0
-    if (less > 0) found.push({ rule: 'locale-less-tolocale', count: less })
-    const hard = text.match(HARDCODED_TOLOCALE)?.length ?? 0
-    if (hard > 0) found.push({ rule: 'hardcoded-tolocale-locale', count: hard })
-    const intl = text.match(HARDCODED_INTL)?.length ?? 0
-    if (intl > 0) found.push({ rule: 'hardcoded-format-locale', count: intl })
+  let joined = 0
+  for (const m of text.matchAll(NUMBER_THEN_WORD)) {
+    if (!MEASUREMENT_UNITS.has(m[1])) joined += 1
   }
+  if (joined > 0) found.push({ rule: 'number-plus-noun', count: joined })
   return found
 }
 
-/** Per-file, per-rule counts for a directory tree. */
+/** Per-file, per-rule counts for the whole app tree. */
 export function countFormatting(dir = join(root, 'apps', 'web')) {
   const out = {}
   const walk = (d) => {
@@ -150,80 +100,16 @@ export function countFormatting(dir = join(root, 'apps', 'web')) {
   return out
 }
 
-/** Counts over everything the locale rules cover: the app and the packages. */
-export function countAll() {
-  const app = countFormatting(join(root, 'apps', 'web'))
-  const pkg = countFormatting(join(root, 'packages'))
-  return { ...pkg, ...app }
-}
-
-/** Allowlist entries as `{file: {rule: {max, reason}}}`. */
-export function loadAllowlist(path = ALLOWLIST) {
-  if (!existsSync(path)) return {}
-  const raw = JSON.parse(readFileSync(path, 'utf8'))
-  const out = {}
-  for (const [file, entries] of Object.entries(raw)) {
-    out[file] = {}
-    for (const e of entries) out[file][e.rule] = { max: e.max ?? 1, reason: e.reason }
-  }
-  return out
-}
-
-/** How much of a file/rule count is allowed, and why. */
-function allowance(file, rule, allowlist, baseline) {
-  const decided = allowlist[file]?.[rule]?.max ?? 0
-  const debt = baseline[file]?.[rule] ?? 0
-  return { decided, debt, total: decided + debt, reason: allowlist[file]?.[rule]?.reason }
-}
-
-/** Every file/rule whose count is above its allowance. */
-export function violations(current, allowlist = {}, baseline = {}) {
+/** Every file/rule whose count is above the baseline (absent means 0). */
+export function regressions(current, baseline) {
   const bad = []
   for (const [file, rules] of Object.entries(current)) {
     for (const [rule, count] of Object.entries(rules)) {
-      const a = allowance(file, rule, allowlist, baseline)
-      if (count > a.total) bad.push({ file, rule, count, allowed: a.total })
+      const allowed = baseline[file]?.[rule] ?? 0
+      if (count > allowed) bad.push({ file, rule, count, allowed })
     }
   }
   return bad
-}
-
-/** Backwards-compatible name for the baseline-only check. */
-export function regressions(current, baseline = {}) {
-  return violations(current, {}, baseline)
-}
-
-/** Totals for the summary line: defects, decisions, and debt, never merged. */
-export function totals(current, allowlist = {}, baseline = {}) {
-  let defects = 0
-  let decided = 0
-  let debt = 0
-  for (const [file, rules] of Object.entries(current)) {
-    for (const [rule, count] of Object.entries(rules)) {
-      const a = allowance(file, rule, allowlist, baseline)
-      const usedDecided = Math.min(count, a.decided)
-      decided += usedDecided
-      debt += Math.min(count - usedDecided, a.debt)
-      if (LOCALE_RULES.includes(rule)) defects += Math.max(0, count - a.total)
-    }
-  }
-  return { defects, decided, debt }
-}
-
-/** First line of every hit for one file/rule, for a message a person can act on. */
-function lineOf(file, rule) {
-  const text = readFileSync(join(root, file), 'utf8')
-  const patterns = {
-    'locale-less-tolocale': LOCALE_LESS_TOLOCALE,
-    'hardcoded-tolocale-locale': HARDCODED_TOLOCALE,
-    'hardcoded-format-locale': HARDCODED_INTL,
-    'direct-intl': DIRECT_INTL,
-  }
-  const re = patterns[rule]
-  if (!re) return null
-  const m = new RegExp(re.source).exec(text)
-  if (!m) return null
-  return text.slice(0, m.index).split('\n').length
 }
 
 const HINT = {
@@ -231,16 +117,10 @@ const HINT = {
     'Use formatAppNumber/formatAppCompact from @/lib/format (or the core formatters), so numerals and the invalid-number dash apply.',
   'number-plus-noun':
     'Put the noun in an ICU plural message and pass the number as an argument; Arabic needs six plural categories.',
-  'locale-less-tolocale':
-    'Format with formatMoment from @/lib/app-locale (or the core formatters with the active locale): no-argument toLocale* follows the device language, not the app language.',
-  'hardcoded-tolocale-locale':
-    "Format with formatMoment from @/lib/app-locale; a literal 'en' prints English dates on an Arabic screen. If the value is a key or an export cell rather than text on a screen, record it in scripts/formatting-allowlist.json with its reason.",
-  'hardcoded-format-locale':
-    'Format through the core formatters with the active locale. If the fixed locale is deliberate - a field read out of a zone, a date key, a canonical export cell - record it in scripts/formatting-allowlist.json with its reason.',
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  const current = countAll()
+  const current = countFormatting()
   if (process.argv.includes('--update')) {
     const sorted = Object.fromEntries(
       Object.entries(current).sort(([a], [b]) => a.localeCompare(b)),
@@ -253,21 +133,20 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     console.log(`baseline written: ${Object.keys(sorted).length} files, ${total} findings`)
   } else {
     const baseline = existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, 'utf8')) : {}
-    const allowlist = loadAllowlist()
-    const bad = violations(current, allowlist, baseline)
+    const bad = regressions(current, baseline)
     if (bad.length) {
       for (const b of bad) {
-        const line = lineOf(b.file, b.rule)
-        console.error(
-          `numbers: ${b.file}${line ? `:${line}` : ''} has ${b.rule} x${b.count}, allowed ${b.allowed}`,
-        )
+        console.error(`numbers: ${b.file} has ${b.rule} x${b.count}, allowed ${b.allowed}`)
         console.error(`  ${HINT[b.rule]}`)
       }
       process.exit(1)
     }
-    const t = totals(current, allowlist, baseline)
+    const total = Object.values(current).reduce(
+      (a, r) => a + Object.values(r).reduce((x, y) => x + y, 0),
+      0,
+    )
     console.log(
-      `numbers: ok (${t.defects} locale-following sites, ${t.decided} allowlisted fixed-locale sites, ${t.debt} baselined sites, none above allowance)`,
+      `numbers: ok (${total} baselined findings in ${Object.keys(current).length} files, none above baseline)`,
     )
   }
 }

@@ -10,7 +10,6 @@
  */
 
 import { useState } from 'react'
-import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   MAX_FEEDS,
@@ -279,10 +278,10 @@ export function FeedsPanel({ t }: { t: T }) {
                   <p>
                     {f.lastOkAt
                       ? t('settings.calendar.feeds.lastOk', {
-                          time:
-                            formatMoment(f.lastOkAt, currentAppLocale(), 'date', {
-                              format: { dateStyle: 'medium', timeStyle: 'short' },
-                            }) ?? '',
+                          time: new Date(f.lastOkAt).toLocaleString(undefined, {
+                            dateStyle: 'medium',
+                            timeStyle: 'short',
+                          }),
                         })
                       : t('settings.calendar.feeds.never')}
                   </p>

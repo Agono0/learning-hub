@@ -8,7 +8,6 @@ import { nextAction } from '../src/components/dashboard/TodayHero'
 import { dataAgeLabel } from '../src/components/dashboard/layout'
 import { focusBadgeLabel } from '../src/components/dashboard/momentum-model'
 import type { DashboardData } from '../src/server/handlers/dashboard/route'
-import { stripIsolates } from '@learning-hub/core/i18n/isolate'
 
 /**
  * The Today dashboard under Arabic. Two guards:
@@ -210,10 +209,7 @@ describe('other dashboard labels under ar', () => {
   it('plurals use the Arabic categories', () => {
     expect(ar.c('dash.loop.cardsDue', 'x', { count: 1 })).toBe('بطاقة واحدة مستحقة')
     expect(ar.c('dash.loop.cardsDue', 'x', { count: 2 })).toBe('بطاقتان مستحقتان')
-    // The counted number is bidi-isolated in Arabic (LAN-003 rule 2); the case
-    // is read through stripIsolates, and the isolates are pinned in
-    // packages/core/tests/i18n-bidi-isolation.test.ts.
-    expect(stripIsolates(ar.c('dash.loop.cardsDue', 'x', { count: 5 }))).toBe('5 بطاقات مستحقة')
-    expect(stripIsolates(ar.c('dash.loop.cardsDue', 'x', { count: 11 }))).toBe('11 بطاقة مستحقة')
+    expect(ar.c('dash.loop.cardsDue', 'x', { count: 5 })).toBe('5 بطاقات مستحقة')
+    expect(ar.c('dash.loop.cardsDue', 'x', { count: 11 })).toBe('11 بطاقة مستحقة')
   })
 })
