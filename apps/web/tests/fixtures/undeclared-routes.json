@@ -36,7 +36,6 @@
   "undeclared": [
     "api/academic-calendars",
     "api/academic-calendars/[id]",
-    "api/access/grants",
     "api/access/links",
     "api/achievements",
     "api/admin/audit",
