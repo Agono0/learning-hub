@@ -10,7 +10,8 @@ import {
   resolveBlueprintDir,
 } from '../../../plugins/study-blueprints/node-source'
 import studyBlueprints from '../../../plugins/study-blueprints/index'
-import { loadPlugins, listPlugins, resetPlugins } from '../src/plugin-loader'
+import { loadPlugins, listPlugins, resetPlugins, setPluginSourceStorage } from '../src/plugin-loader'
+import { createNodeSourceStorage } from '../src/node/plugin-source'
 import { resetBlueprintCounters } from '../src/blueprint'
 
 const valid = JSON.stringify({
@@ -31,6 +32,8 @@ beforeAll(() => {
 })
 afterAll(() => rmSync(root, { recursive: true, force: true }))
 beforeEach(() => {
+  // The filesystem scan is a registered Node capability, not a default import.
+  setPluginSourceStorage(createNodeSourceStorage())
   rmSync(path.join(root, 'bp'), { recursive: true, force: true })
   rmSync(path.join(root, 'outside'), { recursive: true, force: true })
   dir = path.join(root, 'bp')

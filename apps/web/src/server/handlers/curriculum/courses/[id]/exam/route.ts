@@ -13,10 +13,13 @@
  */
 import { z } from 'zod'
 import { gradeExercise } from '@learning-hub/core/practice'
+import type { Exercise } from '@learning-hub/core/practice'
 import type { LhcfCourse } from '@learning-hub/core/curriculum'
 import {
   courses,
+  effectivePassMark,
   examDates,
+  examItemsForCourse,
   getCourseOverview,
   getExamAttempts,
   recordExamAttempt,
@@ -25,6 +28,7 @@ import { eq } from 'drizzle-orm'
 import { db } from '@/lib/db'
 import { readJson, withRoute } from '@/lib/api'
 import { notFound, routeId, type IdContext } from '../../../_shared'
+import { requirePrincipal } from '@/lib/auth'
 
 /** Exam-date row ids tied to a course, ascending. Empty when none were scheduled. */
 function examIdsOf(courseId: number): number[] {
@@ -37,29 +41,48 @@ function examIdsOf(courseId: number): number[] {
     .sort((a, b) => a - b)
 }
 
+/**
+ * The exam a learner sits. A course that pins a question bank (LMS-210 rule 4) draws its questions
+ * from the frozen version it pinned, so a later bank edit never reaches it; the pass mark and the
+ * time limit stay the course's own. A course with no bank reads the questions in its document.
+ */
 function examOf(courseId: number) {
   const row = db.select({ spec: courses.spec }).from(courses).where(eq(courses.id, courseId)).get()
-  return (row?.spec as LhcfCourse | null)?.finalExam ?? null
+  const spec = (row?.spec as LhcfCourse | null)?.finalExam ?? null
+  const bank = examItemsForCourse(courseId)
+  if (bank && bank.items.length > 0) {
+    return {
+      passScore: spec?.passScore ?? 0.8,
+      minutes: spec?.minutes,
+      exercises: bank.items.map((i) => i.exercise) as unknown as Exercise[],
+      bank: { bankId: bank.bankId, bankVersion: bank.bankVersion },
+    }
+  }
+  return spec ? { ...spec, bank: null } : null
 }
 
-export const GET = withRoute(async (_req: Request, ctx: IdContext) => {
+export const GET = withRoute(async (req: Request, ctx: IdContext) => {
+  const { actorId } = requirePrincipal(req)
   const id = await routeId(ctx)
   const exam = id ? examOf(id) : null
   if (!id || !exam) return notFound('exam')
-  const overview = getCourseOverview(id)
+  const overview = getCourseOverview(id, actorId)
   return Response.json({
     exercises: exam.exercises,
-    passScore: exam.passScore,
+    passScore: effectivePassMark(id, exam.passScore) ?? exam.passScore,
     minutes: exam.minutes ?? null,
     bestScore: overview?.exam?.bestScore ?? null,
     attempts: overview?.exam?.attempts ?? 0,
     examIds: examIdsOf(id),
+    /** The bank version the questions came from, so the page can say which one (LMS-210). */
+    bank: exam.bank,
   })
 })
 
 const submitSchema = z.object({ answers: z.array(z.unknown()).max(200) })
 
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
+  const { actorId } = requirePrincipal(req)
   const id = await routeId(ctx)
   const exam = id ? examOf(id) : null
   if (!id || !exam) return notFound('exam')
@@ -73,16 +96,19 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
     )
   }
   const graded = exam.exercises.map((exercise, i) => gradeExercise(exercise, answers[i]))
+  const passScore = effectivePassMark(id, exam.passScore) ?? exam.passScore
   const { score, passed } = recordExamAttempt(
     id,
     graded.map((g) => g.score),
-    exam.passScore,
+    passScore,
+    undefined,
+    exam.bank,
   )
-  const certificate = getCourseOverview(id)?.certificate
+  const certificate = getCourseOverview(id, actorId)?.certificate
   return Response.json({
     score,
     passed,
-    passScore: exam.passScore,
+    passScore,
     results: graded.map((g) => ({
       score: g.score,
       correct: g.correct,

@@ -10,6 +10,21 @@ vi.mock('@/server/curriculum-identity', () => ({
   courseActor: async () => ({ principal: {}, actorId: 'learner-1', role: 'learner' }),
 }))
 
+// The lifecycle actions, replaced by spies. A refused request must not reach one of them at all, which
+// is a different claim from "it answered 403": a handler that resolved the learner first and checked
+// afterwards would still answer 403, and this is what catches that reordering.
+const actions = vi.hoisted(() => ({
+  reissue: vi.fn(() => ({ ok: false, error: { code: 'no_certificate' } })),
+  recertify: vi.fn(() => ({ ok: false, error: { code: 'no_certificate' } })),
+  revoke: vi.fn(() => ({ ok: false, error: { code: 'no_certificate' } })),
+  setHolderName: vi.fn(() => ({ ok: false, error: { code: 'no_certificate' } })),
+}))
+
+vi.mock('@learning-hub/db', async (orig) => {
+  const actual = await orig<typeof import('@learning-hub/db')>()
+  return { ...actual, ...actions }
+})
+
 let L: typeof import('../src/server/handlers/curriculum/certificate-lifecycle/route')
 const post = (body: Record<string, unknown>) =>
   new Request('http://x/api/curriculum/certificate-lifecycle', {
@@ -28,6 +43,48 @@ describe('learner permissions', () => {
     expect(revoke.status).toBe(403)
     const validity = await L.POST(post({ action: 'validity', courseId: 1, months: 12 }))
     expect(validity.status).toBe(403)
+  })
+
+  // The refusal this route has always given for another id, byte for byte: status 403, error text and
+  // code unchanged. A learner aiming the filter at someone else gets exactly this, nothing new.
+  const OLD_REFUSAL = '{"error":"The certificate is always read as you","code":"actor_mismatch"}'
+
+  it('answers another learner id with the refusal this route always gave', async () => {
+    const read = await L.GET(
+      new Request(
+        'http://x/api/curriculum/certificate-lifecycle?courseId=1&learnerId=someone-else',
+      ),
+    )
+    expect(read.status).toBe(403)
+    expect(await read.text()).toBe(OLD_REFUSAL)
+  })
+
+  it('refuses a POST that names another learner, with the same refusal', async () => {
+    const act = await L.POST(post({ action: 'holder', courseId: 1, name: 'Sam', learnerId: 'x' }))
+    expect(act.status).toBe(403)
+    expect(await act.text()).toBe(OLD_REFUSAL)
+  })
+
+  it('never reaches the certificate action when the POST names another learner', async () => {
+    for (const key of Object.keys(actions) as (keyof typeof actions)[]) actions[key].mockClear()
+    const act = await L.POST(post({ action: 'holder', courseId: 1, name: 'Sam', learnerId: 'x' }))
+    expect(act.status).toBe(403)
+    expect(actions.setHolderName).not.toHaveBeenCalled()
+    expect(actions.reissue).not.toHaveBeenCalled()
+    expect(actions.recertify).not.toHaveBeenCalled()
+    expect(actions.revoke).not.toHaveBeenCalled()
+  })
+
+  it('reads the caller own certificate when the filter names them', async () => {
+    const read = await L.GET(
+      new Request(
+        'http://x/api/curriculum/certificate-lifecycle?courseId=1&learnerId=learner-1',
+      ),
+    )
+    expect(read.status).toBe(200)
+    const body = (await read.json()) as { certificate: unknown; staff: boolean }
+    expect(body.staff).toBe(false)
+    expect(body.certificate).toBeNull()
   })
 
   it('lets a learner act on their own certificate, here reaching the not-found answer', async () => {

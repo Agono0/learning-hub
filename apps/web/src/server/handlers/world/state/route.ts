@@ -3,8 +3,10 @@
  */
 import { getCoinBalance, getForestPlots, getUserAvatar, getWorldSettings } from '@learning-hub/db'
 import { withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
-export const GET = withRoute(async () => {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const avatar = getUserAvatar('default')
   const balance = getCoinBalance('default')
   const plots = getForestPlots('default', 100)
