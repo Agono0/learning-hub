@@ -1,0 +1,150 @@
+'use client'
+
+/**
+ * The handle and the address, on the account screen (spec 11 PRM-101).
+ *
+ * Two fields on one principal row. The handle is checked as the person types
+ * (the API answers 409 with `handle_taken`), so the uniqueness rule is felt
+ * before the save rather than after it. The handle field is `dir="ltr"` with
+ * `unicode-bidi: isolate`, so it reads left to right inside an Arabic page
+ * and never reorders the sentence around it.
+ */
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { createTranslator } from '@learning-hub/core'
+import { Button, Callout, TextField } from '@/ui'
+import { useStoredSetting } from '@/lib/settings-store'
+import { apiGet, apiSend } from '@/lib/transport'
+
+type HandleState = 'idle' | 'checking' | 'available' | 'taken'
+
+export function AccountPrincipalSection({ workspaceId }: { workspaceId?: string }) {
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = createTranslator(locale)
+  // The page is a server component with no session read, so the section asks
+  // for the caller's first workspace the way the admin studios do.
+  const [resolvedWorkspaceId, setResolvedWorkspaceId] = useState(workspaceId ?? '')
+  useEffect(() => {
+    if (workspaceId) return
+    let alive = true
+    apiGet<{ workspaces?: { id: string }[] }>('/api/admin/workspaces')
+      .then((body) => {
+        if (alive) setResolvedWorkspaceId(body.workspaces?.[0]?.id ?? '')
+      })
+      .catch(() => undefined)
+    return () => {
+      alive = false
+    }
+  }, [workspaceId])
+  const scope = workspaceId ?? resolvedWorkspaceId
+  const [handle, setHandle] = useState('')
+  const [email, setEmail] = useState('')
+  const [handleState, setHandleState] = useState<HandleState>('idle')
+  const [saved, setSaved] = useState<'handle' | 'email' | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
+
+  const check = useCallback(
+    (value: string) => {
+      if (timer.current) clearTimeout(timer.current)
+      if (value.trim().length < 3) {
+        setHandleState('idle')
+        return
+      }
+      setHandleState('checking')
+      // A short debounce keeps a typed word from becoming five requests.
+      timer.current = setTimeout(() => {
+        void apiGet<{ available?: boolean }>(
+          `/api/me/handle-available?handle=${encodeURIComponent(value)}&workspaceId=${encodeURIComponent(scope)}`,
+        )
+          .then((body) => setHandleState(body.available === false ? 'taken' : 'available'))
+          .catch(() => setHandleState('idle'))
+      }, 300)
+    },
+    [workspaceId],
+  )
+
+  useEffect(
+    () => () => {
+      if (timer.current) clearTimeout(timer.current)
+    },
+    [],
+  )
+
+  const saveHandle = async () => {
+    setError(null)
+    try {
+      await apiSend('/api/me', 'PATCH', { workspaceId: scope, handle })
+      setSaved('handle')
+    } catch {
+      setError(t('principal.handle.taken'))
+    }
+  }
+
+  const saveEmail = async () => {
+    setError(null)
+    try {
+      await apiSend('/api/me', 'PATCH', { workspaceId: scope, email })
+      setSaved('email')
+    } catch {
+      setError(t('principal.email.help'))
+    }
+  }
+
+  const handleHint =
+    handleState === 'checking'
+      ? t('principal.handle.checking')
+      : handleState === 'taken'
+        ? t('principal.handle.taken')
+        : handleState === 'available'
+          ? t('principal.handle.available')
+          : t('principal.handle.help')
+
+  return (
+    <section data-motion-surface="account.principal" className="grid gap-6">
+      <div className="grid gap-2">
+        <TextField
+          label={t('principal.handle.label')}
+          hint={handleHint}
+          error={handleState === 'taken' ? t('principal.handle.taken') : undefined}
+          value={handle}
+          dir="ltr"
+          style={{ unicodeBidi: 'isolate' }}
+          autoCapitalize="none"
+          spellCheck={false}
+          onChange={(event) => {
+            setHandle(event.target.value)
+            setSaved(null)
+            check(event.target.value)
+          }}
+        />
+        <div className="flex items-center gap-3">
+          <Button onClick={() => void saveHandle()} disabled={handleState === 'taken' || !handle}>
+            {t('principal.handle.save')}
+          </Button>
+          {saved === 'handle' ? <span role="status">{t('principal.handle.saved')}</span> : null}
+        </div>
+      </div>
+      <div className="grid gap-2">
+        <TextField
+          label={t('principal.email.label')}
+          hint={t('principal.email.help')}
+          type="email"
+          dir="ltr"
+          style={{ unicodeBidi: 'isolate' }}
+          value={email}
+          onChange={(event) => {
+            setEmail(event.target.value)
+            setSaved(null)
+          }}
+        />
+        <div className="flex items-center gap-3">
+          <Button onClick={() => void saveEmail()} disabled={!email.includes('@')}>
+            {t('principal.email.save')}
+          </Button>
+          {saved === 'email' ? <span role="status">{t('principal.email.unverified')}</span> : null}
+        </div>
+      </div>
+      {error ? <Callout tone="warning">{error}</Callout> : null}
+    </section>
+  )
+}

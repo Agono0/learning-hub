@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { createChannel, publishUpdate, type ChannelManifest } from '@learning-hub/core'
+import { ownerHeaders } from './helpers/principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-sc-sync-')), 'a.db')
 
@@ -19,7 +20,7 @@ async function post(body: unknown): Promise<{ status: number; json: any }> {
   const res = await route.POST(
     new Request('http://localhost/api/share-channels', {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      headers: { 'content-type': 'application/json', ...ownerHeaders() },
       body: JSON.stringify(body),
     }),
   )
@@ -63,7 +64,7 @@ describe('channel sync', () => {
       seen.push(String(url))
       return new Response(JSON.stringify(v2), {
         status: 200,
-        headers: { 'content-type': 'application/json' },
+        headers: { 'content-type': 'application/json', ...ownerHeaders() },
       })
     })
 

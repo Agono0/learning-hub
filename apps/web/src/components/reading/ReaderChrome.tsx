@@ -1,0 +1,267 @@
+'use client'
+
+/**
+ * The reader's chrome: the turn controls, the contents sheet and the settings sheet (18/30 RDM-005, 18/37 VRT-001).
+ *
+ * Every piece here takes what to draw as props and reports what a person did as a callback. None of them reads a query,
+ * runs a mutation or looks up a translation on its own, so each can be rendered with nothing around it and looked at.
+ * That is not tidiness: the turn controls were putting the forward control on the wrong side of an RTL page while the
+ * comment above them said left, and a screen that can only be checked by hand is a screen nobody checks.
+ */
+import React from 'react'
+import { ArrowLeft, ArrowRight } from 'lucide-react'
+import {
+  turnEdge,
+  type BookDirection,
+  type DirectionPreference,
+  type ReaderSettings,
+  type TurnAction,
+} from '@learning-hub/core'
+import { Sheet } from '@/ui/Sheet'
+
+/** The six size steps, from the smallest to the largest. */
+export const SIZE_STEPS = [0, 1, 2, 3, 4, 5]
+
+export interface ReaderTurnLabels {
+  next: string
+  previous: string
+}
+
+/**
+ * The two turn controls. The forward control sits on the edge the book turns toward: the left in an RTL book, the right
+ * in an LTR one. This sits inside the element that carries the book's direction, so its first child lands on the START
+ * edge (right in RTL, left in LTR). Source order is therefore previous then next in both directions, which puts the
+ * forward control at the end edge without either screen choosing a side, and each arrow points outward at its own edge.
+ */
+export function ReaderTurnControls({
+  direction,
+  canPrevious,
+  canNext,
+  labels,
+  onTurn,
+}: {
+  direction: BookDirection
+  canPrevious: boolean
+  canNext: boolean
+  labels: ReaderTurnLabels
+  onTurn: (action: TurnAction) => void
+}) {
+  const previousEdge = turnEdge(direction, 'prev')
+  const nextEdge = turnEdge(direction, 'next')
+
+  const button = (action: TurnAction) => {
+    const disabled = action === 'next' ? !canNext : !canPrevious
+    const label = action === 'next' ? labels.next : labels.previous
+    const Icon = (action === 'next' ? nextEdge : previousEdge) === 'left' ? ArrowLeft : ArrowRight
+    return (
+      <button
+        type="button"
+        className="btn-ghost inline-flex items-center gap-1.5 px-3 py-2 text-sm disabled:opacity-40"
+        onClick={() => onTurn(action)}
+        disabled={disabled}
+        aria-label={label}
+      >
+        {action === 'prev' ? <Icon className="h-4 w-4" /> : null}
+        <span className="hidden sm:inline">{label}</span>
+        {action === 'next' ? <Icon className="h-4 w-4" /> : null}
+      </button>
+    )
+  }
+
+  return (
+    <div
+      className="mt-6 flex items-center justify-between border-t border-black/5 pt-3 dark:border-white/10"
+      data-prev-edge={previousEdge}
+      data-next-edge={nextEdge}
+    >
+      {button('prev')}
+      {button('next')}
+    </div>
+  )
+}
+
+export interface ContentsEntry {
+  ordinal: number
+  title: string
+  /** How deep the entry sits under its parent heading, from 0. */
+  depth: number
+}
+
+/** The contents sheet: the spine in reading order, the current chapter marked. */
+export function ReaderContentsSheet({
+  open,
+  onClose,
+  direction,
+  entries,
+  currentOrdinal,
+  onJump,
+  labels,
+}: {
+  open: boolean
+  onClose: () => void
+  direction: BookDirection
+  entries: readonly ContentsEntry[]
+  currentOrdinal: number
+  onJump: (ordinal: number) => void
+  labels: { title: string }
+}) {
+  return (
+    <Sheet open={open} onClose={onClose} title={labels.title} dir={direction}>
+      <ol className="space-y-1">
+        {entries.map((entry) => (
+          <li key={entry.ordinal} style={{ paddingInlineStart: `${entry.depth * 12}px` }}>
+            <button
+              type="button"
+              className={`w-full rounded px-2 py-1.5 text-start text-sm ${
+                entry.ordinal === currentOrdinal ? 'bg-black/5 font-semibold dark:bg-white/10' : ''
+              }`}
+              onClick={() => onJump(entry.ordinal)}
+            >
+              {entry.title}
+            </button>
+          </li>
+        ))}
+      </ol>
+    </Sheet>
+  )
+}
+
+export interface ReaderSettingsLabels {
+  title: string
+  font: string
+  size: string
+  lineHeight: (value: string) => string
+  direction: string
+  directionChoices: Record<DirectionPreference, string>
+  directionNote: string
+  savedEverywhere: string
+}
+
+/**
+ * The settings sheet: font, size, line height and direction, each one reporting the change instead of making it.
+ *
+ * It carries the book's direction like the contents sheet does, because it is a sheet about this book opened over this
+ * book: it reads the way the book reads even when the page around it does not. Without it, an LTR page showing an RTL
+ * book put two sheets of the same reader in opposite directions.
+ */
+export function ReaderSettingsSheet({
+  open,
+  onClose,
+  direction,
+  settings,
+  directionPreference,
+  fonts,
+  onFont,
+  onSize,
+  onLineHeight,
+  onDirection,
+  typeControls = true,
+  note,
+  savedNote,
+  labels,
+}: {
+  open: boolean
+  onClose: () => void
+  direction: BookDirection
+  settings: ReaderSettings
+  directionPreference: DirectionPreference
+  /**
+   * False for a fixed-layout book: its pages are finished, so font, size and spacing change nothing on screen and the
+   * panel says so instead of offering controls that do not work.
+   */
+  typeControls?: boolean
+  note?: string
+  /** The footer line; a fixed book has less to save, and says only what it saves. */
+  savedNote?: string
+  fonts: readonly { id: string; label: string }[]
+  onFont: (fontId: string) => void
+  onSize: (sizeLevel: number) => void
+  onLineHeight: (lineHeight: number) => void
+  onDirection: (preference: DirectionPreference) => void
+  labels: ReaderSettingsLabels
+}) {
+  return (
+    <Sheet open={open} onClose={onClose} title={labels.title} dir={direction}>
+      <div className="space-y-4 text-sm">
+        {!typeControls && note && (
+          <p className="text-xs text-secondary" role="note">
+            {note}
+          </p>
+        )}
+
+        {typeControls && (
+          <label className="block">
+            {labels.font}
+          <select
+            className="input mt-1 w-full"
+            value={settings.fontId}
+            onChange={(event) => onFont(event.target.value)}
+          >
+            {fonts.map((font) => (
+              <option key={font.id} value={font.id}>
+                {font.label}
+              </option>
+            ))}
+            </select>
+          </label>
+        )}
+
+        {typeControls && (
+          <>
+            <div>
+              <div className="label mb-1">{labels.size}</div>
+              <div className="flex flex-wrap gap-1">
+                {SIZE_STEPS.map((step) => (
+                  <button
+                    key={step}
+                    type="button"
+                    className={`btn-ghost px-3 py-1 text-sm ${settings.sizeLevel === step ? 'font-bold underline' : ''}`}
+                    onClick={() => onSize(step)}
+                    aria-pressed={settings.sizeLevel === step}
+                  >
+                    {step + 1}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <label className="block">
+              {labels.lineHeight(settings.lineHeight.toFixed(1))}
+              <input
+                className="mt-1 w-full"
+                type="range"
+                min={1.4}
+                max={2.2}
+                step={0.1}
+                value={settings.lineHeight}
+                onChange={(event) => onLineHeight(Number(event.target.value))}
+              />
+            </label>
+          </>
+        )}
+
+        <div>
+          <div className="label mb-1">{labels.direction}</div>
+          <div className="flex flex-wrap gap-1">
+            {(['auto', 'rtl', 'ltr'] as const).map((preference) => (
+              <button
+                key={preference}
+                type="button"
+                className={`btn-ghost px-3 py-1 text-sm ${
+                  directionPreference === preference ? 'font-bold underline' : ''
+                }`}
+                aria-pressed={directionPreference === preference}
+                onClick={() => onDirection(preference)}
+              >
+                {labels.directionChoices[preference]}
+              </button>
+            ))}
+          </div>
+          <p className="mt-1 text-xs text-secondary">{labels.directionNote}</p>
+        </div>
+
+        <p className="text-xs text-secondary">{savedNote ?? labels.savedEverywhere}</p>
+      </div>
+    </Sheet>
+  )
+}

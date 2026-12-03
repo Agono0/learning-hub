@@ -1,6 +1,6 @@
 # 12.30 History of notification preferences
 
-Repo facts checked at commit 37105ab against `apps/web/src/server/handlers/notifications/prefs/route.ts` (preference write path), `apps/web/src/server/handlers/notifications/log/route.ts` (`queryLimit(url.searchParams, 50, 200)`), `apps/web/public/sw.js` (push handling), COL-091 (default channel per class), COL-092 (daily cap and quiet hours), COL-099 (mute scope and inheritance), HIS-220 (every workspace setting change is recorded). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
+Repo facts checked at commit 37105ab against `apps/web/src/server/handlers/notifications/prefs/route.ts` (preference write path: GET merges the stored policy with catalog defaults, PUT replaces the policy wholesale from the client's editor state), `apps/web/src/server/handlers/notifications/log/route.ts` (`queryLimit(url.searchParams, 50, 200)`), `packages/db/src/repos/notification-center.ts` (`updateNotificationPrefs` merges the partial input over the stored policy and writes the whole JSON column `user_settings.notification_prefs`), `packages/core/src/notification-center/index.ts` (the policy is nested: masterEnabled, channels, quietHours, channelHours, dailyCap, snooze; `DELIVERY_DECISIONS` and `DELIVERY_DECISION_REASON` name seven outcomes with human-readable sentences "for the history feed", and `evaluateDelivery` is the pure gate that returns them in a fixed order: master, do-not-disturb, channel, quiet hours, cap), `packages/core/src/notification-center/gate.ts` (the caller that attaches `DELIVERY_DECISION_REASON[decision]` as a `reason` at :185, :237 and :415, so a decision already travels with a sentence), `apps/web/public/sw.js` (push handling), COL-091 (default channel per class), COL-092 (daily cap and quiet hours), COL-099 (mute scope and inheritance), HIS-220 (every workspace setting change is recorded). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 A member who stops receiving notifications has no way to see why. The preference write path changes values and leaves nothing behind, so a missing notification cannot be explained afterwards. These entries record preference changes with enough context to answer that question.
 
@@ -16,7 +16,7 @@ A member who stops receiving notifications has no way to see why. The preference
   5. The record is written in the same transaction as the value change.
   6. Records follow the settings history retention (HIS-220).
   7. A test asserts one record per change, none for a no-op, and the bulk id on a bulk change.
-- **Data:** `notification_pref_changes` (id, member_id, workspace_id, key, value_before, value_after, actor, bulk_id, at); migration: new migration, number assigned at implementation.
+- **Data:** `notification_pref_changes` (id, member_id, workspace_id, key, value_before, value_after, actor, bulk_id, at); migration: `notification_pref_changes` created; number assigned at merge as main max+1; file name, object id and array position set then; no number stated here.
 - **API and events:** written by the prefs route; event `notification_prefs.changed`.
 - **UI:** a preferences history section in member settings.
 - **Repo placement:** `packages/core/src/notifications/history.ts` (new); `apps/web/src/server/handlers/notifications/prefs/route.ts`.
@@ -28,7 +28,7 @@ A member who stops receiving notifications has no way to see why. The preference
   - [ ] The record shares the transaction.
 - **Test plan:** unit tests over the write path; a no-op test; a bulk test.
 - **Sources:** none external.
-- **Baseline:** [ ] Preference writes leave no record.
+- **Baseline:** [ ] Preference writes leave no record. The write is one JSON column (`user_settings.notification_prefs`): `updateNotificationPrefs` merges the partial input over the stored policy and replaces the whole value, and the route sends the client's full editor state, so a per-key record has to be derived by diffing stored against merged inside that function. There is no per-key row to hang a record on.
 - **Arabic and RTL:** Preference labels are Arabic-ready; the record sentence uses Western digits for times.
 
 ### HIS-361 Explaining a missing notification
@@ -54,7 +54,7 @@ A member who stops receiving notifications has no way to see why. The preference
   - [ ] A never-generated case is distinguished.
 - **Test plan:** unit tests per case; a privacy test; a component test.
 - **Sources:** none external.
-- **Baseline:** [ ] No explanation path exists; the log shows what was sent, not why something was not.
+- **Baseline:** [~] The decision and its sentence already exist; what is missing is retrieval. `evaluateDelivery` returns one of seven outcomes and `DELIVERY_DECISION_REASON` turns each into a plain sentence ("Quiet hours (sleep protected)", "Daily notification cap reached"), and `gate.ts` attaches that sentence to what it builds. So the answer to "why not" is computed at send time and never stored against the notification: there is no per-notification explanation, no `why` route, and no mute scope to name because no mute implementation exists in the notification center.
 - **Arabic and RTL:** The panel copy is Arabic-ready; class and channel labels are translatable.
 
 ### HIS-362 Quiet hours changes

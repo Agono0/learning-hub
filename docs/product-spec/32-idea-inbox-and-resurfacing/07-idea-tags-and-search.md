@@ -24,7 +24,7 @@ Header: repo checked at commit 57ec4eb of `docs/product-spec-1`. Template: `../0
   - [ ] The spec records the missing UI as a gap rather than implying one exists.
 - **Test plan:** repository test for tag persistence; manual check that the page renders no tag UI.
 - **Sources:** repo verified at 57ec4eb: `packages/db/src/schema.ts`, `packages/db/src/repos/ideas.ts`, `apps/web/app/ideas/page.tsx`.
-- **Baseline:** [~] storage and API implemented; no UI surface and no search coverage.
+- **Baseline:** [x] implemented: storage and API, tag chips and the exact-tag board filter (`listIdeas` `tag`), and `ideaSearch` now matches tags (tests in `packages/db/tests/idea-links-projects.test.ts`). Unified-search FTS over tags stays with IDE-113.
 - **Arabic and RTL:** tags are free Unicode strings with no normalization or direction handling.
 
 ### IDE-113 Finding ideas: keyword search, FTS and unified search
