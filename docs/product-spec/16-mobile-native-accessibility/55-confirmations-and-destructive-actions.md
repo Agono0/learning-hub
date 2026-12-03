@@ -21,7 +21,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Every delete maps to a class.
 - **Test plan:** Review of action table.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` the table and the patterns are now owned by `packages/core/src/destructive/classes.ts` (verified by running, 6 cases in `packages/core/tests/classes.test.ts`): `ACTION_CLASSES` sorts the actions the app performs into reversible, recoverable and permanent; `classFor` treats an action nobody classified as permanent, which is the safe answer; `patternFor` gives each class its pattern (undo toast, trash, typed confirm); `needsConfirmation` is true whenever there is no undo; and `shortcutMaySkipPattern` is false for every action, so a keyboard shortcut asks the same question. Still open: no call site asks this module yet, so the dialogs and the undo toasts are still hand written per screen.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CNF-002 Confirm dialog wording
@@ -43,7 +43,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Buttons carry verbs.
 - **Test plan:** Copy lint.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` the labels are now owned by `packages/core/src/destructive/wording.ts` (verified by running, 5 cases in `packages/core/tests/wording.test.ts`): `confirmWording` builds the button from the verb and the thing ("Delete note", "Delete 12 notes") with Cancel as the default focus, and `isWeakConfirmLabel` catches the labels that name nothing, so a copy check can fail a button that says OK or Yes. The wording is catalog keys in `packages/core/src/i18n/catalogs/lanes/a16-destructive.ts`, English and Arabic. Still open: no dialog calls it, and the copy check is not wired into lint.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CNF-003 Bulk actions safety
@@ -65,7 +65,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Undo present.
 - **Test plan:** UI test.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` the safety checks are now owned by `packages/core/src/destructive/bulk.ts` (verified by running, 6 cases in `packages/core/tests/bulk.test.ts`): `bulkSummary` shows the count and the first `BULK_SAMPLE_SIZE` (5) names with how many are unnamed, `bulkAllowed` refuses an empty selection and anything past `BULK_LIMIT` (500) with a line that says how to do it in groups, `canUndo` keeps undo for `BULK_UNDO_MS` (30 s), and `bulkProgress` is a count. Still open: no bulk action on a screen uses it, so nothing yet shows the count or offers the undo.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### CNF-004 Account and data deletion

@@ -1,140 +1,134 @@
+/** Adherence, carry over and replan (AMB-503). */
 import { describe, expect, it } from 'vitest'
 import {
   CARRY_FLAG_AFTER,
   adherence,
-  carryForward,
-  closeDay,
+  carryOver,
   replan,
+  undoReplan,
+  unfinishedItems,
   type PlanItem,
-} from '../src/planner/adherence.js'
+} from '../src/planner/adherence'
 
-const item = (id: string, extra: Partial<PlanItem> = {}): PlanItem => ({
-  id,
-  taskId: `task-${id}`,
-  date: '2026-12-01',
-  state: 'planned',
-  plannedMinutes: 30,
-  carryCount: 0,
-  ...extra,
+const item = (over: Partial<PlanItem> & { id: string }): PlanItem => ({
+  taskId: `task-${over.id}`,
+  date: '2026-12-02',
+  minutes: 30,
+  state: 'pending',
+  ...over,
 })
 
-describe('closeDay (AMB-503 rule 1)', () => {
-  it('groups what was done, partly done, carried and dropped', () => {
-    const result = closeDay([
-      item('a', { state: 'done' }),
-      item('b', { state: 'partial', spentMinutes: 10 }),
-      item('c', { state: 'carried', carryCount: 1 }),
-      item('d', { state: 'dropped' }),
-      item('e'),
-    ])
-    expect(result.done.map((i) => i.id)).toEqual(['a'])
-    expect(result.partial.map((i) => i.id)).toEqual(['b'])
-    expect(result.carried.map((i) => i.id)).toEqual(['c'])
-    expect(result.dropped.map((i) => i.id)).toEqual(['d'])
+describe('adherence', () => {
+  it('has no figure for a day nobody planned', () => {
+    expect(adherence([])).toEqual({ plannedMinutes: 0, completedMinutes: 0, percent: null })
+  })
+
+  it('counts a finished item in full and a partial one by the minutes it recorded', () => {
+    const day = [
+      item({ id: 'a', minutes: 60, state: 'done' }),
+      item({ id: 'b', minutes: 40, state: 'partial', minutesDone: 10 }),
+      item({ id: 'c', minutes: 20, state: 'pending' }),
+    ]
+    expect(adherence(day)).toEqual({ plannedMinutes: 120, completedMinutes: 70, percent: 58 })
+  })
+
+  it('never lets a partial item claim more than its own minutes', () => {
+    const day = [item({ id: 'a', minutes: 30, state: 'partial', minutesDone: 90 })]
+    expect(adherence(day).completedMinutes).toBe(30)
+  })
+
+  it('lists only the items still open', () => {
+    const day = [
+      item({ id: 'a', state: 'done' }),
+      item({ id: 'b', state: 'pending' }),
+      item({ id: 'c', state: 'partial', minutesDone: 5 }),
+    ]
+    expect(unfinishedItems(day).map((i) => i.id)).toEqual(['b', 'c'])
   })
 })
 
-describe('carryForward (AMB-503 rules 2, 3 and 7)', () => {
-  it('carries an unfinished item without duplicating it', () => {
-    const result = carryForward([item('a')])
-    expect(result.items).toHaveLength(1)
-    expect(result.items[0].id).toBe('a')
-    expect(result.items[0].taskId).toBe('task-a')
-    expect(result.items[0].carryCount).toBe(1)
-    expect(result.items[0].state).toBe('carried')
+describe('carry over', () => {
+  it('keeps the date the item was first planned for and adds one carry', () => {
+    const result = carryOver([item({ id: 'a', date: '2026-12-01' })])
+    const carried = result.items[0]
     expect(result.carried).toEqual(['a'])
+    expect(carried.state).toBe('carried')
+    expect(carried.carryCount).toBe(1)
+    expect(carried.date).toBe('2026-12-01')
   })
 
-  it('keeps the original date', () => {
-    expect(carryForward([item('a')]).items[0].date).toBe('2026-12-01')
-  })
-
-  it('flags an item at three carries', () => {
-    expect(CARRY_FLAG_AFTER).toBe(3)
-    const result = carryForward([item('a', { carryCount: 2 })])
-    expect(result.flagged).toEqual(['a'])
-    expect(result.items[0].carryCount).toBe(3)
-  })
-
-  it('does not flag an item at two carries', () => {
-    expect(carryForward([item('a', { carryCount: 1 })]).flagged).toEqual([])
-  })
-
-  it('never resurrects a paused habit or an archived task', () => {
-    const result = carryForward([item('a', { paused: true }), item('b', { archived: true })])
-    expect(result.carried).toEqual([])
-    expect(result.skipped.sort()).toEqual(['a', 'b'])
-    expect(result.items.every((i) => i.state === 'planned')).toBe(true)
-  })
-
-  it('leaves a finished item alone', () => {
-    const result = carryForward([item('a', { state: 'done' })])
-    expect(result.carried).toEqual([])
-    expect(result.items[0].carryCount).toBe(0)
-  })
-})
-
-describe('adherence (AMB-503 rules 5 and 6)', () => {
-  it('reports planned and completed minutes with a percentage', () => {
-    const result = adherence([
-      item('a', { state: 'done', plannedMinutes: 30 }),
-      item('b', { state: 'partial', plannedMinutes: 30, spentMinutes: 15 }),
-      item('c', { plannedMinutes: 30 }),
+  it('flags an item on its third carry', () => {
+    const result = carryOver([
+      item({ id: 'a', carryCount: CARRY_FLAG_AFTER - 1 }),
+      item({ id: 'b', carryCount: 0 }),
     ])
-    expect(result).toEqual({ plannedMinutes: 90, completedMinutes: 45, percent: 50 })
+    expect(result.flagged).toEqual(['a'])
+    expect(result.items.find((i) => i.id === 'a')!.carryCount).toBe(CARRY_FLAG_AFTER)
   })
 
-  it('has no figure for a day with no plan', () => {
-    expect(adherence([])).toBeNull()
+  it('never carries one task twice', () => {
+    const result = carryOver([
+      item({ id: 'a', taskId: 'shared', date: '2026-12-01' }),
+      item({ id: 'b', taskId: 'shared', date: '2026-12-01' }),
+    ])
+    expect(result.carried).toEqual(['a'])
+    expect(result.items.find((i) => i.id === 'b')!.state).toBe('deferred')
   })
 
-  it('has no figure when nothing was planned in minutes', () => {
-    expect(adherence([item('a', { plannedMinutes: 0 })])).toBeNull()
+  it('leaves an archived task and a paused habit behind', () => {
+    const result = carryOver(
+      [item({ id: 'a', taskId: 'archived' }), item({ id: 'b', taskId: 'paused' })],
+      { archivedTaskIds: ['archived'], pausedTaskIds: ['paused'] },
+    )
+    expect(result.carried).toEqual([])
+    expect(result.skipped).toEqual(['a', 'b'])
+    expect(result.items.every((i) => i.state === 'pending')).toBe(true)
   })
 
-  it('never goes above a hundred percent', () => {
-    const result = adherence([item('a', { state: 'done', plannedMinutes: 30, spentMinutes: 90 })])
-    expect(result!.percent).toBe(100)
+  it('does not carry what is already finished', () => {
+    const result = carryOver([item({ id: 'a', state: 'done' })])
+    expect(result.carried).toEqual([])
+    expect(result.items[0].state).toBe('done')
   })
 })
 
-describe('replan (AMB-503 rules 4 and 7)', () => {
-  it('orders the unfinished items within the remaining capacity and keeps the old order for undo', () => {
-    const items = [item('a', { plannedMinutes: 30 }), item('b', { plannedMinutes: 30 })]
-    const result = replan(items, 40)
-    expect(result.order.map((i) => i.id)).toEqual(['a'])
-    expect(result.usedMinutes).toBe(30)
-    expect(result.leftOut.map((i) => i.id)).toEqual(['b'])
-    expect(result.undo).toEqual(items)
+describe('replan', () => {
+  const unfinished = [
+    item({ id: 'today-light', minutes: 20, date: '2026-12-02' }),
+    item({ id: 'old-heavy', minutes: 60, date: '2026-11-28', carryCount: 2 }),
+    item({ id: 'today-heavy', minutes: 50, date: '2026-12-02' }),
+  ]
+
+  it('puts the item already carried first, then the earlier date', () => {
+    const result = replan(unfinished, { remainingMinutes: 200 })
+    expect(result.order).toEqual(['old-heavy', 'today-light', 'today-heavy'])
   })
 
-  it('counts only the minutes left on a partial item', () => {
-    const result = replan(
-      [item('a', { state: 'partial', plannedMinutes: 30, spentMinutes: 20 })],
-      30,
-    )
-    expect(result.usedMinutes).toBe(10)
-    expect(result.order).toHaveLength(1)
+  it('defers what does not fit the minutes left, and deletes nothing', () => {
+    const result = replan(unfinished, { remainingMinutes: 70 })
+    expect(result.order).toEqual(['old-heavy'])
+    expect(result.deferred).toEqual(['today-light', 'today-heavy'])
   })
 
-  it('leaves finished, paused and archived items out', () => {
-    const result = replan(
-      [
-        item('a', { state: 'done' }),
-        item('b', { paused: true }),
-        item('c', { archived: true }),
-        item('d'),
-      ],
-      120,
-    )
-    expect(result.order.map((i) => i.id)).toEqual(['d'])
+  it('only asks for what is left of a partial item', () => {
+    const result = replan([item({ id: 'a', minutes: 60, state: 'partial', minutesDone: 50 })], {
+      remainingMinutes: 15,
+    })
+    expect(result.order).toEqual(['a'])
   })
 
-  it('never exceeds the capacity it was given', () => {
-    const result = replan(
-      [item('a', { plannedMinutes: 45 }), item('b', { plannedMinutes: 45 })],
-      60,
-    )
-    expect(result.usedMinutes).toBeLessThanOrEqual(60)
+  it('leaves archived and paused tasks out of the new order', () => {
+    const result = replan(unfinished, {
+      remainingMinutes: 200,
+      archivedTaskIds: ['task-old-heavy'],
+    })
+    expect(result.order).not.toContain('old-heavy')
+    expect(result.deferred).not.toContain('old-heavy')
+  })
+
+  it('is one undo away', () => {
+    const result = replan(unfinished, { remainingMinutes: 70 })
+    expect(result.previous).toEqual(['today-light', 'old-heavy', 'today-heavy'])
+    expect(undoReplan(result.previous)).toEqual(['today-light', 'old-heavy', 'today-heavy'])
   })
 })

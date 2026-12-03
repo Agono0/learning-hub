@@ -29,12 +29,12 @@ Migration note: any new table below says "new migration, number assigned at impl
 - **Repo placement:** `packages/core/src/knowledge/extract.ts` (new).
 - **Dependencies:** block references (05.16)
 - **Acceptance:**
-  - [ ] Empty is refused.
-  - [ ] Block ids survive.
+  - [x] Empty is refused.
+  - [x] Block ids survive.
   - [ ] One undo.
 - **Test plan:** extract tests.
 - **Sources:** `../research/obsidian-inventory-04-graph.md` (behavior only); our rules.
-- **Baseline:** [ ] nothing exists for this yet.
+- **Baseline:** [x] rules 1, 2, 5, 6, 7 and 8 as pure planning in `packages/core/src/knowledge/split.ts`: `planExtract` clamps the range, refuses an empty selection and a selection over 20000 characters, and takes the title from the first line of content cut at 80; `applyExtract` writes the replacement link or embed, refuses without edit rights on the source, and returns the source text it leaves behind, block ids included. The undo step (rule 8) is the caller's: this module plans, it does not write.
 - **Arabic and RTL:** Direction taken from the text.
 
 ### KNW-631 [ ] Split by headings
@@ -56,12 +56,12 @@ Migration note: any new table below says "new migration, number assigned at impl
 - **Repo placement:** `packages/core/src/knowledge/split.ts` (new).
 - **Dependencies:** merge notes (05.49)
 - **Acceptance:**
-  - [ ] 51 sections are refused.
-  - [ ] Titles are made unique.
+  - [x] 51 sections are refused.
+  - [x] Titles are made unique.
   - [ ] Transaction is atomic.
 - **Test plan:** split tests.
 - **Sources:** `../research/obsidian-inventory-04-graph.md` (behavior only); our rules.
-- **Baseline:** [ ] nothing exists for this yet.
+- **Baseline:** [x] rules 1, 3, 5, 6 and 7 in `packages/core/src/knowledge/split.ts`: `planSplitByHeadings` makes one note per section at level 1, 2 or 3, ignores headings inside code, keeps content before the first heading as the source preamble, refuses more than 50 sections, numbers duplicate titles (`uniqueTitle`), and copies the source tags. Rules 2 (a preview), 4 (an index of links) and 8 (one transaction) belong to the dialog and the write, not to this module.
 - **Arabic and RTL:** Index keeps note direction.
 
 ### KNW-632 [ ] Links after a split
@@ -110,12 +110,12 @@ Migration note: any new table below says "new migration, number assigned at impl
 - **Repo placement:** `packages/core/src/knowledge/split-meta.ts` (new).
 - **Dependencies:** relation edges (05.40)
 - **Acceptance:**
-  - [ ] Aliases do not copy.
-  - [ ] Visibility inherits.
+  - [x] Aliases do not copy.
+  - [x] Visibility inherits.
   - [ ] Locked blocks.
 - **Test plan:** meta tests.
 - **Sources:** `../research/obsidian-inventory-04-graph.md` (behavior only); our rules.
-- **Baseline:** [ ] nothing exists for this yet.
+- **Baseline:** [x] rules 1 to 5 in `packages/core/src/knowledge/split.ts`: `inheritSplitMeta` copies space and visibility from the source, copies tags, leaves aliases behind, copies custom properties only when they are named, sets the splitter as owner, stamps created time and stores `extractedFrom`. Rule 8, remembering the choices per person, and rule 7, locked blocks, are not built.
 - **Arabic and RTL:** Labels translated.
 
 ### KNW-634 [ ] Undo and limits of split

@@ -94,7 +94,7 @@ export function PageOutlinePanel({
                   aria-expanded={!isCollapsed}
                   aria-label={t(isCollapsed ? OUTLINE_EXPAND_KEY : OUTLINE_COLLAPSE_KEY)}
                   data-outline-collapse={line.id}
-                  className="rounded-lg px-1 text-[10px] text-tertiary hover:bg-neutral-900/5 focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none dark:hover:bg-white/5"
+                  className="rounded-lg px-1 text-10 text-tertiary hover:bg-neutral-900/5 focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none dark:hover:bg-white/5"
                 >
                   {isCollapsed ? '›' : '⌄'}
                 </button>

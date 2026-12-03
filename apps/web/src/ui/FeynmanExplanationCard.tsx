@@ -15,6 +15,7 @@ import {
 import { Badge } from './Feedback'
 import { StatCard } from './StatCard'
 import { cx } from './cx'
+import { MotionSurface } from '@/motion'
 
 export interface FeynmanExplanationCardProps {
   report: FeynmanDiagnosticReport
@@ -55,7 +56,8 @@ export function FeynmanExplanationCard({
   }[report.summaryVerdict]
 
   return (
-    <div
+    <MotionSurface
+      id="hud.feynman-explanation"
       className={cx(
         'panel relative overflow-hidden p-5 transition-[background-color,border-color,box-shadow,opacity]',
         className,
@@ -184,7 +186,7 @@ export function FeynmanExplanationCard({
               <div
                 key={probe.id}
                 onClick={() => onSelectProbe?.(probe)}
-                className="group flex cursor-pointer flex-col justify-between rounded-xl border border-neutral-200/80 bg-neutral-50/60 p-3 text-xs transition-all hover:border-indigo-400 hover:bg-indigo-50/40 dark:border-(--hub-border) dark:bg-(--hub-panel-2)/60 dark:hover:border-indigo-500/50 dark:hover:bg-indigo-950/20"
+                className="group flex cursor-pointer flex-col justify-between rounded-xl border border-neutral-200/80 bg-neutral-50/60 p-3 text-xs transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] hover:border-indigo-400 hover:bg-indigo-50/40 dark:border-(--hub-border) dark:bg-(--hub-panel-2)/60 dark:hover:border-indigo-500/50 dark:hover:bg-indigo-950/20"
               >
                 <div className="flex items-start justify-between gap-2">
                   <p className="font-medium text-neutral-800 dark:text-neutral-200">
@@ -192,7 +194,7 @@ export function FeynmanExplanationCard({
                   </p>
                   <ArrowRight className="h-3.5 w-3.5 shrink-0 text-faint transition-transform group-hover:translate-x-0.5 group-hover:text-ac-text dark:text-tertiary dark:group-hover:text-indigo-400" />
                 </div>
-                <div className="mt-2 flex items-center justify-between text-[11px] text-faint dark:text-tertiary">
+                <div className="mt-2 flex items-center justify-between text-11 text-faint dark:text-tertiary">
                   <span className="capitalize">{probe.type.replace('_', ' ')}</span>
                   <span className="font-medium text-ac-text opacity-0 group-hover:opacity-100 dark:text-indigo-400">
                     Click to probe
@@ -248,6 +250,6 @@ export function FeynmanExplanationCard({
           </div>
         </div>
       )}
-    </div>
+    </MotionSurface>
   )
 }
