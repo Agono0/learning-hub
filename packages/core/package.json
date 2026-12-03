@@ -62,6 +62,10 @@
       "types": "./src/index.ts",
       "default": "./src/index.ts"
     },
+    "./blocks": {
+      "types": "./src/blocks/index.ts",
+      "default": "./src/blocks/index.ts"
+    },
     "./*": {
       "types": "./src/*.ts",
       "default": "./src/*.ts"

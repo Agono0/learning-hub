@@ -37,6 +37,7 @@ import * as l9d from './l9d-tutor-lifecycle'
 import * as l10A from './l10a-arena-economy'
 import * as l10B from './l10b-inbox-insights'
 import * as l10C from './l10c-studios'
+import * as tutorPage from './tutor-page'
 import * as l11 from './l11-template-builder'
 import * as l12 from './l12-device-discovery'
 import * as l13 from './l13-a2-databases'
@@ -105,8 +106,10 @@ import * as remedial from './remedial-panel'
 import * as rfgRetrieval from './rfg-retrieval-page'
 import * as quotesLib from './quotes-library'
 import * as l6b from './l6b-reading-panels'
+import * as t5 from './t5-platform-edges'
 
 export const LANE_FILES = {
+  'tutor-page': tutorPage,
   'l11b-share-reach': l11bsr,
   'l15-security-settings': l15sec,
   'l15b-admin-console': l15badm,
@@ -207,6 +210,7 @@ export const LANE_FILES = {
   'rfg-retrieval-page': rfgRetrieval,
   'quotes-library': quotesLib,
   'l6b-reading-panels': l6b,
+  't5-platform-edges': t5,
 } as const
 
 export const LANE_EN: Record<string, string> = Object.assign(

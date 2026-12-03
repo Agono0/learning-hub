@@ -17,7 +17,7 @@ export const en: Record<string, string> = {
   'vaultkeys.recovery.cardTitle': 'Private vault recovery key',
   'vaultkeys.recovery.warning.title': 'Recovery key not confirmed',
   'vaultkeys.recovery.warning.body':
-    'You closed the key dialog without saying you saved the key. Make a new key from the vault settings and keep it somewhere safe.',
+    'You closed the key dialog without saying you saved the key. It is shown once and never stored, so if it is lost this vault opens only with the passphrase.',
   'vaultkeys.atrest.title': 'Encrypt the database on this device',
   'vaultkeys.atrest.switch': 'Encrypt the local database with a passphrase',
   'vaultkeys.atrest.limit1':
@@ -57,7 +57,7 @@ export const ar: Record<string, string> = {
   'vaultkeys.recovery.cardTitle': 'مفتاح استرداد الخزنة الخاصة',
   'vaultkeys.recovery.warning.title': 'لم يتم تأكيد مفتاح الاسترداد',
   'vaultkeys.recovery.warning.body':
-    'أغلقت نافذة المفتاح دون أن تؤكد أنك حفظته. أنشئ مفتاحًا جديدًا من إعدادات الخزنة واحتفظ به في مكان آمن.',
+    'أغلقت نافذة المفتاح دون أن تؤكد أنك حفظته. يظهر مرة واحدة ولا يُخزَّن، فإن فُقد فلن تُفتح هذه الخزنة إلا بعبارة المرور.',
   'vaultkeys.atrest.title': 'تشفير قاعدة البيانات على هذا الجهاز',
   'vaultkeys.atrest.switch': 'تشفير قاعدة البيانات المحلية بعبارة مرور',
   'vaultkeys.atrest.limit1': 'هذا يحمي نسخة من ملف قاعدة البيانات أُخذت دون عبارة المرور.',

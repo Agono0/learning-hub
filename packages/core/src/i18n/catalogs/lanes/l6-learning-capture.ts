@@ -994,7 +994,7 @@ export const ar: Record<string, string> = {
   'l6.reader.annotationsHidden': 'التعليقات مخفية. لم يُحذف شيء.',
   'l6.reader.pages': 'الصفحات',
   // التراجع عن الاستيراد (المواصفة 17.70 IRS-002)
-  'l6.importUndo.last': 'آخر استيراد: {name}، {n} بطاقة.',
+  'l6.importUndo.last': 'آخر استيراد: {name}، {n, plural, zero {بدون بطاقات} one {بطاقة واحدة} two {بطاقتين} few {# بطاقات} many {# بطاقة} other {# بطاقة}}.',
   'l6.importUndo.button': 'تراجع عن الاستيراد',
   'l6.importUndo.confirmTitle': 'التراجع عن هذا الاستيراد؟',
   'l6.importUndo.confirm': 'هل تحذف المجموعة {name} وبطاقاتها وعددها {n}؟',
@@ -1005,9 +1005,10 @@ export const ar: Record<string, string> = {
   'l6.importUndo.delete': 'احذف المجموعة',
   'l6.importUndo.cancel': 'إلغاء',
   'l6.importUndo.working': 'جارٍ التراجع…',
-  'l6.importUndo.done': 'تم التراجع عن الاستيراد. حُذفت {n} بطاقة.',
+  'l6.importUndo.done':
+    'تم التراجع عن الاستيراد. {n, plural, zero {لم تُحذف أي بطاقة} one {حُذفت بطاقة واحدة} two {حُذفت بطاقتان} few {حُذفت # بطاقات} many {حُذفت # بطاقة} other {حُذفت # بطاقة}}.',
   'l6.importUndo.doneKept':
-    'تم التراجع عن الاستيراد. حُذفت {n} بطاقة وبقيت {k} في “Kept from import”.',
+    'تم التراجع عن الاستيراد. {n, plural, zero {لم تُحذف أي بطاقة} one {حُذفت بطاقة واحدة} two {حُذفت بطاقتان} few {حُذفت # بطاقات} many {حُذفت # بطاقة} other {حُذفت # بطاقة}} وبقيت {k} في “Kept from import”.',
   'l6.importUndo.errClosed': 'انتهت مهلة التراجع عن هذا الاستيراد (7 أيام).',
   'l6.importUndo.errEdited': 'تغيّرت هذه المجموعة بعد الاستيراد، لذا لا يمكن التراجع عنه من هنا.',
   'l6.importUndo.errGone': 'هذه المجموعة لم تعد موجودة.',
@@ -1018,8 +1019,10 @@ export const ar: Record<string, string> = {
   'l6.importPreview.title': 'راجع قبل الاستيراد',
   'l6.importPreview.file': 'الملف: {name}',
   'l6.importPreview.loading': 'جارٍ قراءة الملف…',
-  'l6.importPreview.willImport': 'سيتم استيراد {n} بطاقة.',
-  'l6.importPreview.willReject': 'سيتم تخطي {n} بطاقة لأنها لا تجتاز التحقق.',
+  'l6.importPreview.willImport':
+    '{n, plural, zero {لن تُستورد أي بطاقة} one {سيُستورد بطاقة واحدة} two {سيُستورد بطاقتان} few {سيُستورد # بطاقات} many {سيُستورد # بطاقة} other {سيُستورد # بطاقة}}.',
+  'l6.importPreview.willReject':
+    '{n, plural, zero {لن تُخطّى أي بطاقة} one {ستُخطّى بطاقة واحدة} two {ستُخطّى بطاقتان} few {ستُخطّى # بطاقات} many {ستُخطّى # بطاقة} other {ستُخطّى # بطاقة}} لأنها لا تجتاز التحقق.',
   'l6.importPreview.willSkipModels': '{n} من أنواع الملاحظات غير مدعومة: {names}.',
   'l6.importPreview.newDeck': 'ستُنشأ مجموعة جديدة: {name}',
   'l6.importPreview.samples': 'أول البطاقات في الملف',
