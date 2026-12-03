@@ -7,7 +7,7 @@
  */
 import { and, asc, desc, eq, inArray, isNotNull, isNull } from 'drizzle-orm'
 import { getDb, type LearningHubDB } from '../index'
-import { commentComments, commentMentions, commentThreads } from '../schema'
+import { commentComments, commentMentions, commentThreads, workspacePages } from '../schema'
 
 export interface CommentThreadRecord {
   id: string
@@ -245,6 +245,40 @@ export function reanchorCommentThread(
     .returning()
     .all()
   return row ? toThread(row) : null
+}
+
+export interface OrphanedThreadRecord extends CommentThreadRecord {
+  /** The page title, so the review list can name where the thread lives. */
+  pageTitle: string
+}
+
+/**
+ * Threads that lost their anchor (spec PGS-311), newest first, across one workspace.
+ *
+ * An orphan is never deleted on its own: it waits with its quote until a reader reanchors it or
+ * removes it, so this list is what the review surface reads. Threads already deleted and threads
+ * that never had an anchor (the page discussion) are not in it.
+ */
+export function listOrphanedThreads(
+  input: { workspaceId: string; limit?: number },
+  opts: { db?: LearningHubDB } = {},
+): OrphanedThreadRecord[] {
+  const db = opts.db ?? getDb()
+  const rows = db
+    .select({ thread: commentThreads, pageTitle: workspacePages.title })
+    .from(commentThreads)
+    .innerJoin(workspacePages, eq(workspacePages.id, commentThreads.pageId))
+    .where(
+      and(
+        eq(commentThreads.workspaceId, input.workspaceId),
+        isNotNull(commentThreads.orphanedAt),
+        isNull(commentThreads.deletedAt),
+      ),
+    )
+    .orderBy(desc(commentThreads.orphanedAt))
+    .limit(input.limit ?? 50)
+    .all()
+  return rows.map((row) => ({ ...toThread(row.thread), pageTitle: row.pageTitle }))
 }
 
 export interface AddCommentInput {
