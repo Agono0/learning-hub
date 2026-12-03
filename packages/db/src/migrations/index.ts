@@ -282,6 +282,7 @@ import { deckPauseMigration } from './429-deck-pause'
 import { vacationMigration } from './430-vacation-mode'
 import { reviewApprovalsMigration } from './527-review-approvals'
 import { digestRunsMigration } from './526-digest-runs'
+import { digestDeliveriesMigration } from './529-digest-deliveries'
 import { oneResponsePerMigration } from './493-one-response-per'
 import { sitePageLanguagesMigration } from './466-site-page-languages'
 import { formAttemptsMigration } from './494-form-attempts'
@@ -648,6 +649,8 @@ export const MIGRATIONS: readonly Migration[] = [
   reviewApprovalsMigration,
   // Exam sitting diacritics policy (spec 24 ARE-041), renumbered 526 -> 528 at merge: 526 is digest runs.
   examAttemptDiacriticsPolicyMigration,
+  // Digest deliveries (spec 09 COL-039 rule 5), number 529.
+  digestDeliveriesMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
