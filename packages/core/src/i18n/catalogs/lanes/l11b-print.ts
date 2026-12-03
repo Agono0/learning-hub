@@ -23,6 +23,13 @@ export const en: Record<string, string> = {
   'l11b.print.longcard':
     '{count, plural, one {one card is longer than a sheet and prints on a sheet of its own} other {# cards are longer than a sheet and print on sheets of their own}}',
   'l11b.print.image': 'image',
+  'l11b.print.range.from': 'from sheet',
+  'l11b.print.range.to': 'to sheet',
+  'l11b.print.range.number': 'Sheet numbers are whole numbers.',
+  'l11b.print.range.invalid':
+    'The document has {pages, plural, one {# sheet} other {# sheets}}; that range is not on it.',
+  'l11b.print.range.passes':
+    '{sheets, plural, one {# sheet} other {# sheets}} in {passes, plural, one {# pass} other {# passes}} of up to {perPass} sheets each.',
 }
 
 export const ar: Record<string, string> = {
@@ -47,4 +54,11 @@ export const ar: Record<string, string> = {
   'l11b.print.longcard':
     '{count, plural, zero {لا بطاقات أطول من صفحة} one {بطاقة واحدة أطول من صفحة وتُطبع على صفحة خاصة} two {بطاقتان أطول من صفحة وتُطبعان على صفحتين خاصتين} few {# بطاقات أطول من صفحة وتُطبع كل واحدة على صفحة خاصة} many {# بطاقة أطول من صفحة وتُطبع كل واحدة على صفحة خاصة} other {# بطاقة أطول من صفحة وتُطبع كل واحدة على صفحة خاصة}}',
   'l11b.print.image': 'صورة',
+  'l11b.print.range.from': 'من الورقة',
+  'l11b.print.range.to': 'إلى الورقة',
+  'l11b.print.range.number': 'أرقام الأوراق أعداد صحيحة.',
+  'l11b.print.range.invalid':
+    'المستند يحمل {pages, plural, zero {لا أوراق} one {ورقة واحدة} two {ورقتين} few {# أوراق} many {# ورقة} other {# ورقة}}؛ هذا النطاق ليس عليه.',
+  'l11b.print.range.passes':
+    '{sheets, plural, zero {لا أوراق} one {ورقة واحدة} two {ورقتان} few {# أوراق} many {# ورقة} other {# ورقة}} في {passes} دفعات، في كل دفعة {perPass} ورقة كحد أقصى.',
 }
