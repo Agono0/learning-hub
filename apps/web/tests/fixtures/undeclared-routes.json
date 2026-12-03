@@ -122,6 +122,7 @@
     "api/backup/legacy-scan",
     "api/backup/restore-plan",
     "api/backup/run",
+    "api/backup/safety",
     "api/backup/schedule",
     "api/backup/workspace",
     "api/blocks/[id]",
