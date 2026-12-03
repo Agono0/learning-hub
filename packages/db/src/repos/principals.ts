@@ -34,20 +34,10 @@ import {
 } from '@learning-hub/core/workspace'
 import { getDb, type LearningHubDB } from '../index'
 import { ValidationError } from '../review-service'
-import {
-  pageShareGrants,
-  workspaceAuditLog,
-  workspaceInvites,
-  workspaceMembers,
-} from '../schema'
+import { pageShareGrants, workspaceAuditLog, workspaceInvites, workspaceMembers } from '../schema'
 import { EmailTakenError, HandleTakenError, MergeRefusedError } from './principal-errors'
 
-export {
-  EmailTakenError,
-  HandleTakenError,
-  MergeRefusedError,
-  LimitReachedError,
-} from './principal-errors'
+export { EmailTakenError, HandleTakenError, MergeRefusedError } from './principal-errors'
 import { bumpWorkspaceAccessRevision } from './workspace-access'
 import { ownerCount, requireCapability, requireMember, writeAudit } from './workspace-admin'
 

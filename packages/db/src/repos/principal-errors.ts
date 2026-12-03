@@ -45,16 +45,3 @@ export class MergeRefusedError extends Error {
     this.name = 'MergeRefusedError'
   }
 }
-
-/** A seat cap that is already full (PRM-106 rule 3). 409 with the cap's name. */
-export class LimitReachedError extends Error {
-  readonly code = 'limit_reached'
-  constructor(
-    readonly limit: 'members' | 'guests',
-    readonly count: number,
-    readonly cap: number,
-  ) {
-    super(`The ${limit} limit is reached (${count} of ${cap})`)
-    this.name = 'LimitReachedError'
-  }
-}

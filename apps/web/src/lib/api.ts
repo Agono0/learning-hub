@@ -17,7 +17,6 @@ import {
   CardNotFoundError,
   EmailTakenError,
   HandleTakenError,
-  LimitReachedError,
   MergeRefusedError,
   NoSeatError,
   RateLimitedError,
@@ -296,16 +295,6 @@ export function withRoute<C = unknown>(
         err instanceof MergeRefusedError
       ) {
         return finish(jsonError(409, err.message, undefined, err.code))
-      }
-      if (err instanceof LimitReachedError) {
-        return finish(
-          jsonError(
-            409,
-            err.message,
-            { limit: err.limit, count: err.count, cap: err.cap },
-            err.code,
-          ),
-        )
       }
       // Spec 27.101: a route failure is logged as the five fields and a result code, never as the
       // error message, because a message can echo a request body.
