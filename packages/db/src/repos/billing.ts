@@ -61,6 +61,8 @@ type Opts = { db?: LearningHubDB; now?: string }
 export interface BillingProfile {
   workspaceId: string
   currency: string
+  /** Decimal places `planAmountMinor` is stored in: 2 for USD, 0 for JPY, 3 for BHD. */
+  currencyExponent: number
   period: 'monthly' | 'annual'
   /** What the current period costs, in minor units, from the price book. */
   planAmountMinor: number
@@ -125,6 +127,7 @@ function profileFromRow(row: typeof billingProfiles.$inferSelect): BillingProfil
   return {
     workspaceId: row.workspaceId,
     currency: row.currency,
+    currencyExponent: row.currencyExponent,
     period: row.period,
     planAmountMinor: row.planAmountMinor,
     payment: (row.payment as MethodDisplay | null) ?? null,
@@ -177,6 +180,7 @@ export function getBillingProfile(workspaceId: string, opts: Opts = {}): Billing
   return {
     workspaceId,
     currency: DEFAULT_CURRENCY,
+    currencyExponent: 2,
     period: 'monthly',
     planAmountMinor: 0,
     payment: null,
@@ -203,6 +207,7 @@ export function saveBillingProfile(
       Pick<
         BillingProfile,
         | 'currency'
+        | 'currencyExponent'
         | 'period'
         | 'planAmountMinor'
         | 'payment'
@@ -228,6 +233,7 @@ export function saveBillingProfile(
     const values = {
       workspaceId: input.workspaceId,
       currency: next.currency,
+      currencyExponent: next.currencyExponent,
       period: next.period,
       planAmountMinor: next.planAmountMinor,
       payment: next.payment,

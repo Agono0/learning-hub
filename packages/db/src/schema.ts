@@ -10872,6 +10872,8 @@ export type SyncListenerCursorRow = typeof syncListenerCursors.$inferSelect
 export const billingProfiles = table('billing_profiles', {
   workspaceId: text('workspace_id').primaryKey(),
   currency: text('currency').notNull().default('USD'),
+  /** Decimal places `plan_amount_minor` is stored in (2 for USD, 0 for JPY): the price is money, so its unit is stored with it. */
+  currencyExponent: integer('currency_exponent').notNull().default(2),
   period: text('period').$type<'monthly' | 'annual'>().notNull().default('monthly'),
   planAmountMinor: integer('plan_amount_minor').notNull().default(0),
   /** The provider's own description: brand, last four digits and expiry. Never a full number. */
