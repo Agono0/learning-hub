@@ -1,6 +1,6 @@
 # 08.10 Ambient focus: platform shells
 
-Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/web/app/focus/page.tsx`, `apps/web/src/lib/audio-engine.ts`, `apps/web/src/lib/audio-graph.ts` and `apps/web/src/components/focus/SoundscapeBar.tsx`. The web app is the only shell in the repo today; native and desktop shells below are our design and are marked unverified where they depend on platform behavior we have not tested. Nothing here assumes a paid developer program, store listing or paid service.
+Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/web/app/focus/page.tsx`, `apps/web/src/lib/audio-engine.ts`, `apps/web/src/lib/audio-graph.ts` and `apps/web/src/components/ambient/SceneAudioControl.tsx`. The web app is the only shell in the repo today; native and desktop shells below are our design and are marked unverified where they depend on platform behavior we have not tested. Nothing here assumes a paid developer program, store listing or paid service.
 
 ### AMB-1000 Desktop tray and mini window
 
@@ -17,7 +17,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
 - **Data:** local session state, window bounds per monitor in local settings.
 - **API and events:** internal state channel; no network events.
 - **UI:** tray menu with timer and actions, mini window with timer, task and soundscape bar.
-- **Repo placement:** shell package (new), reuse of `apps/web/src/components/focus/SoundscapeBar.tsx` and the session store.
+- **Repo placement:** shell package (new), reuse of `apps/web/src/components/ambient/SceneAudioControl.tsx` and the session store.
 - **Dependencies:** AMB-001, AMB-030, AMB-100.
 - **Acceptance:**
   - [ ] One timer owns the state across all windows.
@@ -26,7 +26,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Tray never badges a running session.
 - **Test plan:** manual script (close main window, reopen, quit with a running session), UI (mini window on two monitors).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no desktop shell; the web app has no tray concept.
+- **Baseline:** `[x]` `packages/core/src/shell/tray.ts` holds the tray model (remaining time in the locale's digits, task title cut at 24 characters, pause or resume, no badge for a running session), the mini window minimum and the rule that one window owns the timer; the desktop shell itself is not built.
 - **Arabic and RTL:** Tray and mini window mirror their layout in RTL; the timer digits follow the locale setting.
 
 ### AMB-1001 Home screen widget for phones
@@ -53,7 +53,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Start opens the session screen.
 - **Test plan:** manual script (leave the app closed for a day, then check the widget), UI (both sizes in light and dark).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no phone widget.
+- **Baseline:** `[x]` `packages/core/src/shell/home-widget.ts` builds both widget sizes from a cached snapshot, mutes a snapshot older than a day and drops its streak, and holds the refresh cadence; the widget and its snapshot writer are not built.
 - **Arabic and RTL:** Both sizes mirror and use locale digits; the streak label is translated, not abbreviated by hand.
 
 ### AMB-1002 Lock screen and live session surface
@@ -80,7 +80,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Missing platform surface degrades to a notice.
 - **Test plan:** manual script (start, lock, pause, stop, focus lock session), privacy check on the lock screen.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no lock screen surface.
+- **Baseline:** `[x]` `packages/core/src/shell/lock-surface.ts` shows the time, the state and two actions with the task title hidden by default, offers no stop action in a focus lock session, disappears when the session ends and degrades to a notice when the platform has no surface; the platform surface itself is not built.
 - **Arabic and RTL:** Times use locale digits; text mirrors; the privacy default is the same in every locale.
 
 ### AMB-1003 Background audio continuity
@@ -134,7 +134,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Idle detection is off in focus lock.
 - **Test plan:** manual script (10 minutes idle, low battery simulation), unit (snooze timer).
 - **Sources:** our design.
-- **Baseline:** `[x]` `packages/core/src/focus-lock/battery.ts` exists for battery gating; screen awake handling does not.
+- **Baseline:** `[x]` `packages/core/src/focus-lock/battery.ts` gates on battery, and `packages/core/src/shell/keep-awake.ts` holds the screen awake decision (opt in, dropped below 15 percent with a reason), the ten minute idle offer with its fifteen minute snooze, and the rule that idle detection is off in a focus lock session; the platform wake lock call is not built.
 - **Arabic and RTL:** The prompt mirrors and its buttons keep the order start to end.
 
 ### AMB-1005 Multiple windows and monitors
@@ -161,7 +161,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Placement never syncs.
 - **Test plan:** manual script (unplug a monitor, open two windows, start focus lock in one).
 - **Sources:** our design.
-- **Baseline:** `[ ]` single window web app only.
+- **Baseline:** `[x]` `packages/core/src/shell/window-bounds.ts` stores bounds per monitor, falls back to the primary monitor at the default size when a monitor is gone, joins a second window to the running session and keeps a focus lock to the window that started it; the multi window shell is not built.
 - **Arabic and RTL:** The monitor picker mirrors; the ambient view keeps the user's direction setting on every monitor.
 
 ### AMB-1006 Installable app shell
@@ -188,5 +188,5 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Dismissing the hint is permanent.
 - **Test plan:** manual script (install, go offline, start a session, release an update mid session), cache inspection.
 - **Sources:** our design.
-- **Baseline:** `[~]` a Next.js web app exists; a service worker and install path are not in the repo.
+- **Baseline:** `[~]` a Next.js web app exists and `packages/core/src/shell/install-shell.ts` holds the cache allowlist, the update decision (never during a running session) and the offline start plan; no service worker or install path exists in the repo yet.
 - **Arabic and RTL:** The install hint and offline notices are translated and mirror; the offline snapshot respects locale digits.

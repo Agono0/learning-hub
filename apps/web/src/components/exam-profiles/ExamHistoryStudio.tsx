@@ -1,0 +1,246 @@
+'use client'
+
+/**
+ * /exam-sim/history: every sitting on a timeline, and a year heatmap with a
+ * table twin (spec 24/31 ARE-282, ARE-283). Days follow the reader's clock
+ * (`tzOffset`), the same rule the other handlers use. The heatmap carries its
+ * numbers in a table and each cell's count in its label, so nothing depends on
+ * colour or on hovering.
+ */
+import React, { useMemo, useState } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import Link from 'next/link'
+import { createTranslator } from '@learning-hub/core'
+import {
+  heatmapWeeks,
+  type ExamEventKind,
+  type ExamHeatmap,
+  type ExamTimelineMonth,
+} from '@learning-hub/core/exam-profiles'
+import { apiGet } from '@/lib/transport'
+import { useStoredSetting } from '@/lib/settings-store'
+import { Callout, EmptyState, PageHeader, Panel, Skeleton } from '@/ui'
+import { ExamResumeBanner } from './ExamResumeBanner'
+
+export interface HistoryResponse {
+  timeline: ExamTimelineMonth[]
+  heatmap: ExamHeatmap
+  count: number
+}
+
+const KINDS: ExamEventKind[] = ['started', 'submitted', 'expired']
+const SHADE = [
+  'bg-black/5 dark:bg-white/10',
+  'bg-indigo-200 dark:bg-indigo-900',
+  'bg-indigo-300 dark:bg-indigo-700',
+  'bg-indigo-400 dark:bg-indigo-500',
+  'bg-indigo-600 dark:bg-indigo-300',
+]
+
+type T = (key: string, vars?: Record<string, string | number>) => string
+
+/** The loaded history: heatmap with its table twin, then the filtered timeline. */
+export function ExamHistoryView({ data, t }: { data: HistoryResponse; t: T }) {
+  const [kind, setKind] = useState<ExamEventKind | 'all'>('all')
+  const [showTable, setShowTable] = useState(false)
+  const months = useMemo(() => {
+    const all = data.timeline
+    if (kind === 'all') return all
+    return all
+      .map((m) => ({ ...m, events: m.events.filter((e) => e.kind === kind) }))
+      .filter((m) => m.events.length > 0)
+  }, [data, kind])
+  const { heatmap } = data
+  const weeks = heatmapWeeks(heatmap.cells, 0)
+  const marked = new Set(heatmap.examDays)
+  const label = (day: string, count: number) =>
+    `${day}: ${t('exam.history.sittings', { count })}${marked.has(day) ? ` · ${t('exam.history.examDay')}` : ''}`
+
+  return (
+    <div className="space-y-5">
+      <Panel className="space-y-3 p-5">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-sm font-semibold">{t('exam.history.heatmap')}</h2>
+          <button
+            type="button"
+            className="text-xs font-medium text-ac-text underline"
+            aria-pressed={showTable}
+            onClick={() => setShowTable((v) => !v)}
+          >
+            {showTable ? t('exam.history.showMap') : t('exam.history.showTable')}
+          </button>
+        </div>
+        {showTable ? (
+          <table className="w-full text-sm" data-testid="exam-heatmap-table">
+            <thead>
+              <tr className="text-start text-xs text-tertiary">
+                <th className="text-start font-medium">{t('exam.history.day')}</th>
+                <th className="text-start font-medium">{t('exam.history.count')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {heatmap.table.map((row) => (
+                <tr key={row.day}>
+                  <td className="tabular-nums">{row.day}</td>
+                  <td className="tabular-nums">{row.count}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        ) : (
+          <div className="overflow-x-auto" dir="ltr">
+            <div className="flex gap-1" role="list" aria-label={t('exam.history.heatmap')}>
+              {weeks.map((week, w) => (
+                <div key={w} className="flex flex-col gap-1" role="presentation">
+                  {week.map((cell, d) =>
+                    cell === null ? (
+                      <span key={d} className="size-3" aria-hidden />
+                    ) : (
+                      <span
+                        key={d}
+                        role="listitem"
+                        title={label(cell.day, cell.count)}
+                        aria-label={label(cell.day, cell.count)}
+                        className={`size-3 rounded-sm ${SHADE[cell.level]} ${
+                          marked.has(cell.day) ? 'ring-2 ring-amber-500' : ''
+                        }`}
+                      />
+                    ),
+                  )}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+        <p className="text-xs text-tertiary">
+          {t('exam.history.scale', {
+            a: heatmap.levels[0],
+            b: heatmap.levels[1],
+            c: heatmap.levels[2],
+            d: heatmap.levels[3],
+          })}{' '}
+          · {t('exam.history.total', { count: heatmap.total })}
+        </p>
+      </Panel>
+
+      <div className="flex flex-wrap gap-2" role="group" aria-label={t('exam.history.filter')}>
+        {(['all', ...KINDS] as const).map((k) => (
+          <button
+            key={k}
+            type="button"
+            aria-pressed={kind === k}
+            onClick={() => setKind(k)}
+            className={`rounded-full border px-3 py-1 text-xs font-medium ${
+              kind === k ? 'border-ac-text text-ac-text' : 'border-subtle text-secondary'
+            }`}
+          >
+            {t(`exam.history.kind.${k}`)}
+          </button>
+        ))}
+      </div>
+
+      {months.length === 0 ? (
+        <EmptyState title={t('exam.history.noneForFilter')} />
+      ) : (
+        months.map((m) => (
+          <Panel key={m.month} className="space-y-2 p-5">
+            <h2 className="text-sm font-semibold tabular-nums">{m.month}</h2>
+            <ul className="space-y-1.5">
+              {m.events.map((e) => (
+                <li
+                  key={`${e.attemptId}-${e.kind}`}
+                  className="flex items-center justify-between gap-3 text-sm"
+                >
+                  <Link
+                    href={`/exam-sim/sitting?attempt=${e.attemptId}`}
+                    className="font-medium text-ac-text underline"
+                  >
+                    {t(`exam.history.kind.${e.kind}`)} · #{e.attemptId}
+                  </Link>
+                  <span className="tabular-nums text-tertiary">
+                    {e.day}
+                    {e.fraction !== null ? ` · ${Math.round(e.fraction * 100)}%` : ''}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </Panel>
+        ))
+      )}
+    </div>
+  )
+}
+
+interface ProfileOption {
+  id: number
+  nameEn: string
+  nameAr: string
+}
+
+export function ExamHistoryStudio() {
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const arabic = locale.startsWith('ar')
+  const offset = useMemo(() => new Date().getTimezoneOffset(), [])
+  const [profileId, setProfileId] = useState<number | null>(null)
+  const q = useQuery({
+    queryKey: ['exam-history', offset, profileId],
+    queryFn: () =>
+      apiGet<HistoryResponse>(
+        `/api/exam-attempts?tzOffset=${offset}${profileId === null ? '' : `&profileId=${profileId}`}`,
+      ),
+    refetchOnWindowFocus: false,
+  })
+  const profilesQ = useQuery({
+    queryKey: ['exam-profiles-options'],
+    queryFn: () => apiGet<{ profiles: ProfileOption[] }>('/api/exam-profiles'),
+    refetchOnWindowFocus: false,
+  })
+  const header = (
+    <PageHeader title={t('exam.history.title')} subtitle={t('exam.history.subtitle')} />
+  )
+  const frame = (child: React.ReactNode) => (
+    <div className="container max-w-3xl space-y-4 py-6">
+      {header}
+      <ExamResumeBanner />
+      {child}
+    </div>
+  )
+  if (q.isLoading) return frame(<Skeleton className="h-40" />)
+  if (q.isError || !q.data)
+    return frame(<Callout tone="warning">{t('exam.history.failed')}</Callout>)
+  if (q.data.count === 0 && profileId === null) {
+    return frame(
+      <EmptyState title={t('exam.history.empty')}>
+        <Link href="/exam-sim/profiles" className="text-sm font-medium text-ac-text underline">
+          {t('exam.profiles.title')}
+        </Link>
+      </EmptyState>,
+    )
+  }
+  const profiles = profilesQ.data?.profiles ?? []
+  return (
+    <div className="container max-w-3xl space-y-5 py-6" data-testid="exam-history">
+      {header}
+      <ExamResumeBanner />
+      {profiles.length > 1 && (
+        <label className="flex items-center gap-2 text-sm">
+          <span className="text-secondary">{t('exam.history.profile')}</span>
+          <select
+            className="rounded-md border border-subtle bg-transparent px-2 py-1"
+            value={profileId ?? ''}
+            onChange={(e) => setProfileId(e.target.value === '' ? null : Number(e.target.value))}
+          >
+            <option value="">{t('exam.history.allProfiles')}</option>
+            {profiles.map((p) => (
+              <option key={p.id} value={p.id}>
+                {(arabic ? p.nameAr : p.nameEn) || p.nameEn || p.nameAr}
+              </option>
+            ))}
+          </select>
+        </label>
+      )}
+      <ExamHistoryView data={q.data} t={t} />
+    </div>
+  )
+}

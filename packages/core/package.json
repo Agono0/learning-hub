@@ -3,8 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "type": "module",
+  "sideEffects": false,
   "description": "Learning HUB learning engine: FSRS-6 scheduling, Elo/BKT, streaks, XP and pure subsystem logic (zod-validated)",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "keywords": [
     "fsrs",
     "spaced-repetition",
@@ -60,6 +61,10 @@
     ".": {
       "types": "./src/index.ts",
       "default": "./src/index.ts"
+    },
+    "./blocks": {
+      "types": "./src/blocks/index.ts",
+      "default": "./src/blocks/index.ts"
     },
     "./*": {
       "types": "./src/*.ts",

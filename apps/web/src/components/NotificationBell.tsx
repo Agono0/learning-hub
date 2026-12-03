@@ -7,7 +7,7 @@
  * adapter (`@/platform/permissions`), state kept in localStorage. The plugin
  * import stays DYNAMIC: browser bundles never load it.
  */
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useQuery } from '@tanstack/react-query'
 import { Bell, BellOff } from 'lucide-react'
@@ -31,6 +31,7 @@ import {
   writeDismissed,
   type NotificationItem,
 } from '@learning-hub/core/notifications'
+import { dismissFocusIndex } from '@/lib/dismiss-focus'
 
 const REMINDERS_KEY = 'lh-reminders-enabled'
 const DISMISSED_KEY = 'lh-notifications-dismissed'
@@ -54,6 +55,11 @@ export function NotificationBell({ align = 'end' }: { align?: 'start' | 'end' } 
   // Why the OS reminder did not go out, when the shared delivery gate stopped it (NTI-151).
   const [reminderReason, setReminderReason] = useState<ReminderReason | null>(null)
   const wrapRef = useRef<HTMLDivElement | null>(null)
+  const triggerRef = useRef<HTMLButtonElement | null>(null)
+  const panelRef = useRef<HTMLDivElement | null>(null)
+  /** Index of the dismiss button the keyboard was on, re-applied once its row has left the DOM. */
+  const focusAfterDismiss = useRef<number | null>(null)
+  const panelId = useId()
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useMemo(() => createTranslator(locale), [locale])
   const today = new Date().toISOString().slice(0, 10)
@@ -77,11 +83,28 @@ export function NotificationBell({ align = 'end' }: { align?: 'start' | 'end' } 
   const title = (n: NotificationItem) => (n.titleKey ? t(n.titleKey, n.titleParams) : n.title)
   const detail = (n: NotificationItem) =>
     n.detailKey ? t(n.detailKey, n.detailParams) : (n.detail ?? '')
-  const dismiss = (id: string) => {
+  const dismiss = (id: string, index: number) => {
     const next = [...dismissed, id]
+    // The pressed button leaves the DOM with its row, which would drop focus to <body> and send the
+    // next Tab back to the top of the page. Remember where it was and land on the row that takes
+    // its place once React has re-rendered.
+    focusAfterDismiss.current = index
     setDismissed(next)
     localStorage.setItem(DISMISSED_KEY, writeDismissed(next, today))
   }
+
+  useEffect(() => {
+    const index = focusAfterDismiss.current
+    if (index === null) return
+    focusAfterDismiss.current = null
+    const buttons = panelRef.current?.querySelectorAll<HTMLElement>('[data-notification-dismiss]')
+    const target = dismissFocusIndex(index, buttons?.length ?? 0)
+    if (target === null || !buttons) {
+      triggerRef.current?.focus()
+      return
+    }
+    buttons[target]?.focus()
+  }, [dismissed])
 
   // load the reminder opt-in once
   useEffect(() => {
@@ -134,14 +157,25 @@ export function NotificationBell({ align = 'end' }: { align?: 'start' | 'end' } 
     })()
   }, [reminders, data, prefsQ.data])
 
-  // close on outside click
+  // Close on outside click, and on Escape the way every other overlay in the shell closes: the
+  // keyboard goes back to the button that opened the panel instead of staying on a hidden control.
   useEffect(() => {
     if (!open) return
     const onDown = (e: MouseEvent) => {
       if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) setOpen(false)
     }
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      e.preventDefault()
+      setOpen(false)
+      triggerRef.current?.focus()
+    }
     document.addEventListener('mousedown', onDown)
-    return () => document.removeEventListener('mousedown', onDown)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      document.removeEventListener('mousedown', onDown)
+      document.removeEventListener('keydown', onKey)
+    }
   }, [open])
 
   const toggleReminders = async () => {
@@ -167,8 +201,10 @@ export function NotificationBell({ align = 'end' }: { align?: 'start' | 'end' } 
   return (
     <div ref={wrapRef} className="relative">
       <IconButton
+        ref={triggerRef}
         label={count ? t('notifications.label.count', { n: count }) : t('notifications.label')}
         aria-expanded={open}
+        aria-controls={open ? panelId : undefined}
         onClick={() => setOpen((o) => !o)}
         className="relative rounded-lg"
       >
@@ -182,6 +218,10 @@ export function NotificationBell({ align = 'end' }: { align?: 'start' | 'end' } 
 
       {open && (
         <div
+          ref={panelRef}
+          id={panelId}
+          role="group"
+          aria-label={t('notifications.title')}
           className={`absolute ${align === 'start' ? 'left-0' : 'right-0'} z-50 mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-xl border border-neutral-200 bg-white p-2 shadow-xl dark:border-(--hub-border) dark:bg-(--hub-panel)`}
         >
           <div className="flex items-center justify-between px-2 pb-2">
@@ -223,7 +263,7 @@ export function NotificationBell({ align = 'end' }: { align?: 'start' | 'end' } 
             <p className="px-2 pb-2 text-sm text-tertiary">{t('notifications.quiet')}</p>
           ) : (
             <ul className="space-y-0.5">
-              {items.map((n) => (
+              {items.map((n, index) => (
                 <li key={n.id} className="flex items-start gap-1">
                   <Link
                     href={n.href}
@@ -245,7 +285,8 @@ export function NotificationBell({ align = 'end' }: { align?: 'start' | 'end' } 
                   {n.dismissible !== false && !dismissed.includes(n.id) && (
                     <button
                       type="button"
-                      onClick={() => dismiss(n.id)}
+                      data-notification-dismiss=""
+                      onClick={() => dismiss(n.id, index)}
                       className="min-h-11 px-2 text-xs text-tertiary hover:underline"
                     >
                       {t('notifications.dismiss')}

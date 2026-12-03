@@ -148,7 +148,15 @@ export function ideaSearch(
   return db
     .select()
     .from(ideas)
-    .where(or(like(ideas.title, pattern), like(ideas.content, pattern)))
+    .where(
+      or(
+        like(ideas.title, pattern),
+        like(ideas.content, pattern),
+        // Tags are searchable, not write-only metadata (IDE-112 rule 4): any tag containing
+        // the query matches. json_each walks the stored array, so a quote in a tag is safe.
+        sql`exists (select 1 from json_each(${ideas.tags}) where json_each.value like ${pattern})`,
+      ),
+    )
     .orderBy(desc(ideas.updatedAt))
     .limit(rowLimit(limit))
     .all()
@@ -271,7 +279,7 @@ export function updateIdea(
  * Delete an idea and cascade all incoming and outgoing idea_links atomically.
  */
 export function deleteIdea(id: number, opts: { db?: LearningHubDB } = {}): boolean {
-  const commit = pendingTombstone('ideas', id, Boolean(opts.db))
+  const commit = pendingTombstone('ideas', id, opts.db)
   const ok = withTransaction((tx) => {
     tx.delete(ideaLinks)
       .where(or(eq(ideaLinks.fromIdeaId, id), eq(ideaLinks.toIdeaId, id)))
@@ -308,8 +316,24 @@ export function listIdeaLinks(
   return db.select().from(ideaLinks).limit(rowLimit(limit)).all()
 }
 
+/** Why a link was refused. `missing` names an endpoint that is not an idea. */
+export class IdeaLinkError extends Error {
+  constructor(
+    readonly code: 'self' | 'missing',
+    message: string,
+  ) {
+    super(message)
+    this.name = 'IdeaLinkError'
+  }
+}
+
 /**
- * Create a directed link between two ideas.
+ * Create a directed link between two ideas (IDE-106).
+ *
+ * Refuses a link from an idea to itself and a link to an idea that does not exist, both with an
+ * {@link IdeaLinkError}. Linking the same pair with the same type again is idempotent: the
+ * existing row comes back and nothing is inserted (migration 361 enforces the same rule in the
+ * table, so two racing callers cannot both win).
  */
 export function createIdeaLink(
   input: {
@@ -320,19 +344,40 @@ export function createIdeaLink(
   },
   opts: { db?: LearningHubDB } = {},
 ): IdeaLinkRow {
-  const db = opts.db ?? getDb()
-  const [created] = db
-    .insert(ideaLinks)
-    .values({
-      fromIdeaId: input.fromIdeaId,
-      toIdeaId: input.toIdeaId,
-      type: input.type ?? 'related',
-      context: input.context ?? null,
-    })
-    .returning()
-    .all()
-
-  return created!
+  if (input.fromIdeaId === input.toIdeaId) {
+    throw new IdeaLinkError('self', 'an idea cannot link to itself')
+  }
+  return withTransaction((tx) => {
+    for (const id of [input.fromIdeaId, input.toIdeaId]) {
+      if (!tx.select({ id: ideas.id }).from(ideas).where(eq(ideas.id, id)).get()) {
+        throw new IdeaLinkError('missing', `idea ${id} not found`)
+      }
+    }
+    const type = input.type ?? 'related'
+    const existing = tx
+      .select()
+      .from(ideaLinks)
+      .where(
+        and(
+          eq(ideaLinks.fromIdeaId, input.fromIdeaId),
+          eq(ideaLinks.toIdeaId, input.toIdeaId),
+          eq(ideaLinks.type, type),
+        ),
+      )
+      .get()
+    if (existing) return existing
+    const [created] = tx
+      .insert(ideaLinks)
+      .values({
+        fromIdeaId: input.fromIdeaId,
+        toIdeaId: input.toIdeaId,
+        type,
+        context: input.context ?? null,
+      })
+      .returning()
+      .all()
+    return created!
+  }, opts.db)
 }
 
 /**
@@ -397,4 +442,39 @@ export function createHybridIdea(
       mode: input.mode,
     }
   }, opts.db)
+}
+
+export interface PromotedProject {
+  project: ProjectRow
+  /** The idea it grew from, or null when that idea has since been deleted. */
+  idea: Pick<IdeaRow, 'id' | 'title' | 'tags'> | null
+}
+
+/**
+ * Projects that were promoted from an idea, newest first, each with its source idea (IDE-121).
+ * The promotion wrote a `projects` row nothing could read back; this is the read side. A project
+ * whose idea was deleted is still listed, with `idea: null`.
+ */
+export function listPromotedProjects(
+  opts: { limit?: number; db?: LearningHubDB } = {},
+): PromotedProject[] {
+  const db = opts.db ?? getDb()
+  const rows = db
+    .select({
+      project: projects,
+      ideaId: ideas.id,
+      ideaTitle: ideas.title,
+      ideaTags: ideas.tags,
+    })
+    .from(projects)
+    .leftJoin(ideas, eq(ideas.id, projects.ideaId))
+    .where(sql`${projects.ideaId} is not null`)
+    .orderBy(desc(projects.createdAt), desc(projects.id))
+    .limit(rowLimit(opts.limit ?? 100))
+    .all()
+  return rows.map((r) => ({
+    project: r.project,
+    idea:
+      r.ideaId == null ? null : { id: r.ideaId, title: r.ideaTitle ?? '', tags: r.ideaTags ?? [] },
+  }))
 }

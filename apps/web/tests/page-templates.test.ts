@@ -8,6 +8,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, expect, it } from 'vitest'
+import { OwnerRequest as Request } from './helpers/principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'templates-')), 'db.sqlite')
 
@@ -59,8 +60,10 @@ it('saves a template from a page and lists it', async () => {
   ).json()
   expect(saved.template.title).toBe('Lecture note')
   const list = await (await H.templates.GET(req(`templates?${scope}`))).json()
-  expect(list.templates).toHaveLength(1)
+  // The workspace's own template first, then the built-in starters the app ships (PGS-124 rule 1).
+  expect(list.templates.filter((t: { builtIn?: boolean }) => !t.builtIn)).toHaveLength(1)
   expect(list.templates[0].workspaceId).toBe(id)
+  expect(list.templates.filter((t: { builtIn?: boolean }) => t.builtIn).length).toBeGreaterThan(0)
 })
 
 it('creates a page from a template with its variables filled', async () => {
@@ -171,5 +174,61 @@ it('deletes a template', async () => {
   const res = await H.templates.DELETE(req(`templates?${scope}&id=${saved.template.id}`, 'DELETE'))
   expect(res.status).toBe(200)
   const list = await (await H.templates.GET(req(`templates?${scope}`))).json()
-  expect(list.templates).toHaveLength(0)
+  expect(list.templates.filter((t: { builtIn?: boolean }) => !t.builtIn)).toHaveLength(0)
+})
+
+it('creates a page from a built-in starter, in one action, with its body written', async () => {
+  const { id, scope } = await workspace('BuiltIn')
+  const made = await (
+    await H.templates.POST(
+      req(`templates?${scope}&locale=en`, 'POST', {
+        action: 'create-page',
+        templateId: 'builtin:cornell-note',
+      }),
+    )
+  ).json()
+  expect(made.builtIn).toBe(true)
+  expect(made.page.title).toBe('Cornell note')
+  // The body is really stored, not only echoed: the page's markdown is what a reader opens.
+  const stored = H.repo.getStoredPage(made.page.id, id)
+  expect(stored.markdown).toContain('## Cues')
+  expect(stored.markdown).toContain('## Recall')
+  // Nothing was required, so the page was created; the unfilled names stay visible as placeholders.
+  expect(made.unfilled).toContain('topic')
+  // The block importer escapes the brackets, so the reader sees the placeholder as text.
+  expect(stored.markdown).toContain('\\[topic\\]')
+})
+
+it('creates the Arabic starter when the interface is Arabic', async () => {
+  const { id, scope } = await workspace('BuiltInAr')
+  const made = await (
+    await H.templates.POST(
+      req(`templates?${scope}&locale=ar`, 'POST', {
+        action: 'create-page',
+        templateId: 'builtin:weekly-review',
+      }),
+    )
+  ).json()
+  expect(made.page.title).toBe('مراجعة الأسبوع')
+  expect(H.repo.getStoredPage(made.page.id, id).markdown).toContain('## ما تحرّك')
+})
+
+it('refuses to delete a built-in starter, and says why', async () => {
+  const { scope } = await workspace('BuiltInDelete')
+  const res = await H.templates.DELETE(
+    req(`templates?${scope}&id=${encodeURIComponent('builtin:exam-plan')}`, 'DELETE'),
+  )
+  expect(res.status).toBe(409)
+  expect((await res.json()).code).toBe('built_in')
+})
+
+it('answers not found for a starter id that does not exist', async () => {
+  const { scope } = await workspace('BuiltInMissing')
+  const res = await H.templates.POST(
+    req(`templates?${scope}`, 'POST', {
+      action: 'create-page',
+      templateId: 'builtin:no-such-starter',
+    }),
+  )
+  expect(res.status).toBe(404)
 })

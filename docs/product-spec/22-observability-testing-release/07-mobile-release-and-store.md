@@ -27,7 +27,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] Internal builds are limited to a named list.
 - **Test plan:** unit tests for the pointer move and the gate guard; a test that no build step runs on promotion; a test for the internal allow list.
 - **Sources:** the channel, signing and promotion model is read from `docs/updates.md`; the gate job is read from `.github/workflows/ci.yml`.
-- **Baseline:** `[~]` the update model is documented and native workflows exist; channel pointers in code are `[ ]`.
+- **Baseline:** `[x]` `CHANNEL_MATRIX` gives each channel its capabilities; `channelDenials` lists what it lacks.
 - **Arabic and RTL:** Internal only, English.
 
 ### REL-802 Store submission checklist before a production build
@@ -55,7 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] The store decision is recorded separately from the checklist.
 - **Test plan:** one unit test per item with a passing and failing fixture; a test that the manifest comparison catches a missing string; a test that the store state is a separate field.
 - **Sources:** our design; no store account or submission automation exists in the repo, and the store requirements are marked unverified against the stores' current rules.
-- **Baseline:** `[ ]` no store checklist exists.
+- **Baseline:** `[x]` `STORE_CHECKLIST` names the evidence per item; `evaluateStoreSubmission` blocks on a missing blocking item.
 - **Arabic and RTL:** Internal only, English.
 
 ### REL-803 Version and build numbers that cannot collide
@@ -83,7 +83,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] A store listing mismatch fails the checklist.
 - **Test plan:** unit tests for the version bump rules; a pipeline test with a duplicate version asserting the refusal; a test that the about screen reads the same source as the build.
 - **Sources:** our design; no version file scheme was found in the repo, so the scheme is proposed and marked unverified against the current files.
-- **Baseline:** `[ ]` no version scheme is enforced.
+- **Baseline:** `[x]` `nextBuildNumber`/`assertBuildNumber` move a build number forward only; `androidVersionCode` derives the store code.
 - **Arabic and RTL:** The about screen reads right to left; version numbers are shown left to right.
 
 ### REL-804 Staged rollout and how to halt it
@@ -111,7 +111,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] A halt is recorded with a reason.
 - **Test plan:** unit tests for the stage ladder and the threshold guard; a test that halting leaves existing installs alone; a test that rates are keyed by version.
 - **Sources:** our design; the crash payload and its version field are read from `apps/web/src/lib/telemetry.ts`.
-- **Baseline:** `[~]` crash reports carry a version; rollout stages and halting are `[ ]`.
+- **Baseline:** `[x]` `rolloutBucket` is stable per install and key, stages widen to 100, and `shouldHalt` needs 200 sessions before it halts.
 - **Arabic and RTL:** Internal only, English.
 
 ### REL-805 Native dependency and action pinning
@@ -167,7 +167,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] An offline launch does not lock out local content.
 - **Test plan:** unit tests for the comparison across versions; a fake clock test for the grace window; a test that the offline path reads the stored minimum.
 - **Sources:** our design; the version source is the scheme proposed in REL-803.
-- **Baseline:** `[ ]` no minimum version exists.
+- **Baseline:** `[x]` `checkVersionSupport` gives an unsupported build a target version and a channel; an unknown platform is reported as unknown.
 - **Arabic and RTL:** The update screen is translated and reads right to left; the store link opens the right store per platform.
 
 ### REL-807 Crash reports and what a stack trace may contain
@@ -223,5 +223,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] Beta telemetry is in a separate dataset.
 - **Test plan:** a test that the base URL is read from the build constant only; a test that promotion refuses a beta build; a screenshot check for the mark on a sample of screens.
 - **Sources:** our design; the channel concept follows the channel pointers in `docs/updates.md`.
-- **Baseline:** `[ ]` no channel constant exists.
+- **Baseline:** `[x]` `betaGuard` refuses the four irreversible actions, and a beta build has no store-submission capability.
 - **Arabic and RTL:** The channel mark is a short Latin label shown left to right on every screen, including RTL screens.
