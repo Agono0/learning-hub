@@ -30,6 +30,24 @@ function focusable(container: HTMLElement): HTMLElement[] {
       getComputedStyle(element).visibility !== 'hidden',
   )
 }
+/**
+ * The opener was taken out of the page while its dialog was open. Focus goes to the nearest ancestor
+ * of the opener that is still in the page, and failing that to the page's main landmark, so it does
+ * not fall to `<body>` and leave a keyboard user at the top of the document. Neither target is a
+ * control, so it is made programmatically focusable for the moment and put back when focus leaves.
+ */
+function focusNearestSurvivor(doc: Document, ancestors: HTMLElement[]): void {
+  const target =
+    ancestors.find((a) => a.isConnected && a !== doc.body && a !== doc.documentElement) ??
+    doc.querySelector<HTMLElement>('main, [role="main"]')
+  if (!target) return
+  const had = target.hasAttribute('tabindex')
+  if (!had) {
+    target.tabIndex = -1
+    target.addEventListener('blur', () => target.removeAttribute('tabindex'), { once: true })
+  }
+  target.focus()
+}
 /** Stable nested focus boundary. Callback changes do not replay initial focus while a user edits. */
 export function FocusTrap({
   children,
@@ -78,6 +96,10 @@ export function FocusTrap({
     const openerWasInert = opener
       ? opener.closest('[inert], [hidden]') !== null || opener.matches(':disabled')
       : false
+    // The opener's ancestors, taken now. If the opener is removed while the dialog is open, the
+    // nearest ancestor that is still in the page is where focus goes back to.
+    const openerAncestors: HTMLElement[] = []
+    for (let a = opener?.parentElement ?? null; a; a = a.parentElement) openerAncestors.push(a)
     const owner = ownFocusTrap(doc)
     const focusStart = () => {
       const initial = latest.current.initialFocusRef?.current
@@ -137,8 +159,9 @@ export function FocusTrap({
       owner.release()
       doc.removeEventListener('keydown', onKey, true)
       doc.removeEventListener('focusin', onFocus)
-      if (wasTop && latest.current.restoreFocus && opener?.isConnected && !openerWasInert)
-        opener.focus()
+      if (!wasTop || !latest.current.restoreFocus || openerWasInert) return
+      if (opener?.isConnected) opener.focus()
+      else if (opener) focusNearestSurvivor(doc, openerAncestors)
     }
   }, [active])
   // Hand the element to the caller. Child effects run before the parent's, so a parent's

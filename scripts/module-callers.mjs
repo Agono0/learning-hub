@@ -207,6 +207,25 @@ for (const [f, text] of src) {
       for (const n of names) usedNames.get(target).add(n)
     }
   }
+  // A dynamic import is a reader edge too: a lazily loaded module is reached even when nothing
+  // statically names it, and a repo that code-splits has many of those. Only a specifier known at
+  // build time counts - a string literal, or a template literal with no ${...} in it. A specifier
+  // computed at run time names nothing this pass can follow, and counting it would credit a module
+  // with a reader that may never ask for it; over-crediting shortens the queue silently.
+  for (const m of text.matchAll(/\bimport\s*\(\s*(?:'([^']+)'|"([^"]+)"|`([^`$]*)`)\s*\)/g)) {
+    const spec = m[1] ?? m[2] ?? m[3]
+    if (!spec) continue
+    const t = resolveSpec(spec, f)
+    if (!t) continue
+    // The namespace is what a dynamic import binds, so any name the target provides is taken.
+    list.push({ target: t, names: new Set(), ns: '*' })
+    if (isTest(f)) continue
+    for (const target of closure(t)) {
+      if (!calledBy.has(target)) calledBy.set(target, new Set())
+      calledBy.get(target).add(f)
+      if (!usedNames.has(target)) usedNames.set(target, new Set())
+    }
+  }
   importsOf.set(f, list)
 }
 
@@ -351,6 +370,12 @@ if (ratchet) {
     } else if (strict) {
       console.log(`current: ${unreachable.length}, baseline: ${baseline.unreachable}, new: 0`)
       console.log('ratchet holds')
+      // A pass has to carry its own meaning: this gate is not a claim that nothing is left, only
+      // that nothing new arrived. Printed on every pass so a green line cannot be read as "the
+      // wiring is done" without the backlog being visible in the same breath.
+      console.log(
+        `${unreachable.length} modules have no reader surface; this gate fails if that rises, it does not pass when that reaches zero`,
+      )
     }
   } else if (strict) {
     process.exit(unreachable.length ? 1 : 0)
