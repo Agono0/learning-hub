@@ -9,6 +9,7 @@
 import { z } from 'zod'
 import { diagnoseBottlenecks } from '@learning-hub/core/pages/learning-path'
 import { readQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../_collab'
 import { pageConcepts } from '../route'
 
@@ -17,7 +18,8 @@ const querySchema = z
   .strict()
 
 export const GET = withRoute(async (req: Request) => {
-  const workspaceId = pageScope(req)
+  requirePrincipal(req, { allowMember: true })
+  const workspaceId = pageScope(req, 'content.read')
   const { threshold } = readQuery(req, querySchema)
   const { concepts, edges } = pageConcepts(workspaceId)
   const report = diagnoseBottlenecks({ concepts, prereqEdges: edges, threshold })

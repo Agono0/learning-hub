@@ -80,7 +80,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Search works across languages.
 - **Test plan:** unit (catalogue validation), UI (search in both languages), manual script (add a generator without an entry).
 - **Sources:** our design.
-- **Baseline:** `[~]` sound presets exist in `focus-soundscape.ts` without catalogue metadata.
+- **Baseline:** `[x]` corrected 2026-12-02: sound presets exist in `packages/core/src/audio/generators/` with families and ids but without the catalogue metadata this entry asks for.
 - **Arabic and RTL:** Arabic names are written by reviewers, not transliterated; the picker mirrors and the hint has a text label.
 
 ### AMB-953 User images: provenance and takedown
@@ -161,7 +161,15 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Animated images keep the first frame with a note.
 - **Test plan:** unit (conversion hashes on fixtures), UI (upload a HEIC), manual script (check output sizes).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no image pipeline.
+- **Baseline:** `[~]` the decision layer is built in `packages/core/src/ambient/image-rules.ts`,
+  the conversion is not. Built there: `bundledImageVerdict` accepts WebP and AVIF as they are,
+  keeps PNG only for transparency under 100 KB and converts JPEG, HEIC and TIFF into the bundle
+  format; `fitsLongEdge` enforces the 2560 px background cap; `uploadPlan` always stores WebP at
+  quality 82, keeps the first frame of an animated file with a note, and applies the size cap
+  after conversion, showing the resulting size when it refuses. `IMAGE_RULES` holds the numbers
+  once. Tests: `packages/core/tests/ambient-image-rules.test.ts`. Open:
+  `apps/web/src/lib/image-pipeline.ts`, the actual byte conversion, and the determinism hash test
+  on fixtures, which needs that pipeline to exist.
 - **Arabic and RTL:** No direction specific behavior; size text uses locale number formatting.
 
 ### AMB-956 Localizing bundled content names
@@ -188,5 +196,8 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Ids are stable across renames.
 - **Test plan:** build report check, visual (Arabic picker), manual script (rename and confirm scenes still load).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no Arabic names for ambient content.
+- **Baseline:** `[x]` `packages/core/src/ambient/content-names.ts`: `contentName` returns the
+  locale's name with a `translated` flag and falls back to English, `contentNameReport` counts what
+  is missing, ids stay the key across renames, and `CONTENT_NAME_MAX` holds the 90 character picker
+  limit. Pinned by `packages/core/tests/ambient-content-names.test.ts`.
 - **Arabic and RTL:** This entry defines Arabic naming; the picker mirrors and names render right to left.

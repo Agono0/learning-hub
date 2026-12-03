@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { getStoredDatabase, mutateStoredDatabase } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { databaseAction, databaseScope, name, type DatabaseContext } from '../route'
 export const GET = withRoute(async (req: Request, ctx: DatabaseContext) => {
   const { id } = await ctx.params
@@ -14,6 +15,7 @@ export const GET = withRoute(async (req: Request, ctx: DatabaseContext) => {
   })
 })
 export const PATCH = withRoute(async (req: Request, ctx: DatabaseContext) => {
+  requirePrincipal(req)
   const { id } = await ctx.params
   const input = await readJson(req, z.object({ title: name }).strict())
   return databaseAction(() =>

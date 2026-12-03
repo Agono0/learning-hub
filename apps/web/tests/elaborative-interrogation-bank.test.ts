@@ -5,6 +5,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { ownerHeaders } from './helpers/principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-ei-bank-')), 'b.db')
 
@@ -20,12 +21,16 @@ const post = (body: unknown) =>
   route.POST(
     new Request('http://localhost/api/elaborative-interrogation/bank', {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
+      headers: { 'content-type': 'application/json', ...ownerHeaders() },
       body: JSON.stringify(body),
     }),
   )
 const get = (qs = '') =>
-  route.GET(new Request(`http://localhost/api/elaborative-interrogation/bank${qs}`))
+  route.GET(
+    new Request(`http://localhost/api/elaborative-interrogation/bank${qs}`, {
+      headers: ownerHeaders(),
+    }),
+  )
 
 beforeAll(async () => {
   route = await import('../src/server/handlers/elaborative-interrogation/bank/route')

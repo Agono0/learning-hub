@@ -5,6 +5,7 @@
 import { and, eq, gte, sql } from 'drizzle-orm'
 import { db } from '@learning-hub/db'
 import {
+  LEECH_LAPSE_THRESHOLD,
   cardPreviewText,
   masteryLevel,
   recommendNextSkills,
@@ -54,7 +55,8 @@ export const GET = withRoute(async (req: Request) => {
   const leechRows = await db
     .select({ id: cards.id, lapses: cards.lapses, type: cards.type, content: cards.content })
     .from(cards)
-    .where(gte(cards.lapses, 8))
+    // One leech threshold for every surface (spec 46.06 MTC-605): the same constant weakness-v2 uses.
+    .where(gte(cards.lapses, LEECH_LAPSE_THRESHOLD))
     .limit(10)
   const [overconfident] = await db
     .select({ n: sql<number>`count(distinct ${revlog.cardId})` })

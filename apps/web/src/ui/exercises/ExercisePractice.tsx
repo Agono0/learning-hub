@@ -147,7 +147,7 @@ export function ExercisePractice({
             aria-label="How sure are you?"
             className="flex items-center gap-1 text-xs"
           >
-            <span className="mr-1 text-tertiary">How sure?</span>
+            <span className="me-1 text-tertiary">How sure?</span>
             {([1, 0] as const).map((c) => (
               <button
                 key={c}
@@ -196,11 +196,11 @@ export function ExercisePractice({
                   ? `Partly right (${Math.round(result.score * 100)}%)`
                   : 'Not yet'}
             {response.review ? (
-              <span className="ml-auto text-xs font-normal text-tertiary">
+              <span className="ms-auto text-xs font-normal text-tertiary">
                 Next review {dueLabel(response.review.due)}
               </span>
             ) : isPretest ? (
-              <span className="ml-auto text-xs font-medium text-indigo-400">
+              <span className="ms-auto text-xs font-medium text-indigo-400">
                 Mind primed for study (Excluded from Elo/BKT)
               </span>
             ) : null}

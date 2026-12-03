@@ -14,7 +14,7 @@
  */
 import { z } from 'zod'
 import { captureRulesRepo } from '@learning-hub/db'
-import { detectConflicts } from '@learning-hub/core/capture/rules'
+import { detectCaptureConflicts } from '@learning-hub/core/capture/rules'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -34,7 +34,7 @@ const deleteSchema = z.object({ ruleKey: z.string().min(1).max(64) })
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req, { capability: 'capture.rules' })
   const rules = captureRulesRepo.listRules()
-  return Response.json({ rules, conflicts: detectConflicts(rules) })
+  return Response.json({ rules, conflicts: detectCaptureConflicts(rules) })
 })
 
 export const POST = withRoute(async (req: Request) => {

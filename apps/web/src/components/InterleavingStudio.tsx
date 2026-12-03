@@ -101,6 +101,7 @@ export function InterleavingStudio({
 
   // Deck list for persisting the FSRS deck through the canonical bulk card path.
   const [decks, setDecks] = useState<Array<{ id: number; name: string }>>([])
+  const [decksFailed, setDecksFailed] = useState(false)
   const [selectedDeckId, setSelectedDeckId] = useState<number | ''>('')
   const [isSaving, setIsSaving] = useState(false)
   const [savedCardIds, setSavedCardIds] = useState<Set<string>>(new Set())
@@ -112,7 +113,9 @@ export function InterleavingStudio({
         if (!cancelled) setDecks(data.decks ?? [])
       })
       .catch(() => {
-        // offline fallback: copy-to-clipboard export still works
+        // offline fallback: copy-to-clipboard export still works, but saving must not
+        // guess a deck id, so the save path is disabled until the list loads.
+        if (!cancelled) setDecksFailed(true)
       })
     return () => {
       cancelled = true
@@ -210,7 +213,7 @@ export function InterleavingStudio({
   /** Persists the identify-the-invariant deck through `PUT /api/cards?bulk=1`. */
   const handleSaveDeck = async () => {
     const pending = deckCards.filter((c) => !savedCardIds.has(c.id))
-    if (pending.length === 0 || isSaving) return
+    if (pending.length === 0 || isSaving || decksFailed) return
     setIsSaving(true)
     hapticLight()
 
@@ -243,7 +246,7 @@ export function InterleavingStudio({
       key: 'drill' as const,
       label: (
         <>
-          <Shuffle className="mr-1.5 h-4 w-4 text-ac-text" /> Discrimination Drill
+          <Shuffle className="me-1.5 h-4 w-4 text-ac-text" /> Discrimination Drill
         </>
       ),
     },
@@ -251,7 +254,7 @@ export function InterleavingStudio({
       key: 'contrast' as const,
       label: (
         <>
-          <Grid3X3 className="mr-1.5 h-4 w-4 text-status-info-text" /> Contrast Matrix
+          <Grid3X3 className="me-1.5 h-4 w-4 text-status-info-text" /> Contrast Matrix
         </>
       ),
     },
@@ -259,7 +262,7 @@ export function InterleavingStudio({
       key: 'deck' as const,
       label: (
         <>
-          <Download className="mr-1.5 h-4 w-4 text-ac-text" /> FSRS Deck ({deckCards.length})
+          <Download className="me-1.5 h-4 w-4 text-ac-text" /> FSRS Deck ({deckCards.length})
         </>
       ),
     },
@@ -361,7 +364,7 @@ export function InterleavingStudio({
                         type="button"
                         disabled={feedback !== null}
                         onClick={() => handleAnswer(cat.id)}
-                        className={`flex min-h-11 flex-col items-start gap-0.5 rounded-xl border p-3 text-left transition-colors ${
+                        className={`flex min-h-11 flex-col items-start gap-0.5 rounded-xl border p-3 text-start transition-colors ${
                           feedback
                             ? isTrue
                               ? 'border-emerald-500/60 bg-emerald-500/10'
@@ -505,7 +508,7 @@ export function InterleavingStudio({
               differently: exactly the pairs shuffled practice must force together.
             </p>
             <div className="overflow-x-auto scroll-x">
-              <table className="min-w-full text-left text-xs">
+              <table className="min-w-full text-start text-xs">
                 <thead>
                   <tr className="text-[10px] uppercase tracking-wide text-tertiary">
                     <th className="px-2 py-1.5">Pair</th>
@@ -580,6 +583,7 @@ export function InterleavingStudio({
                   icon={<Save className="h-4 w-4" />}
                   onClick={() => void handleSaveDeck()}
                   loading={isSaving}
+                  disabled={decksFailed}
                 >
                   {savedCardIds.size >= deckCards.length
                     ? 'Saved ✓'
