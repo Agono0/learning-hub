@@ -6,15 +6,15 @@
  * first letters of its name, never an empty square. This module is pure; the repo writes and audits.
  */
 
-export const DISPLAY_NAME_MAX = 80
+export const CAPTURE_DISPLAY_NAME_MAX = 80
 
 /** Bidi override and isolate controls would make a name render in a direction the reader did not choose. */
 const BIDI_CONTROLS = /[\u202A-\u202E\u2066-\u2069]/
 const CONTROL_CHARS = /\p{Cc}/u
 
-export type DisplayNameCheck = { ok: true; name: string } | { ok: false; reason: string }
+export type CaptureDisplayNameCheck = { ok: true; name: string } | { ok: false; reason: string }
 
-export function checkDisplayName(raw: unknown): DisplayNameCheck {
+export function captureCheckDisplayName(raw: unknown): CaptureDisplayNameCheck {
   if (typeof raw !== 'string') return { ok: false, reason: 'the display name must be text' }
   const name = raw.normalize('NFC').replace(/\s+/g, ' ').trim()
   if (name.length === 0) return { ok: false, reason: 'the display name cannot be empty' }
@@ -24,13 +24,13 @@ export function checkDisplayName(raw: unknown): DisplayNameCheck {
   if (BIDI_CONTROLS.test(name)) {
     return { ok: false, reason: 'the display name cannot force a text direction' }
   }
-  if ([...name].length > DISPLAY_NAME_MAX) {
-    return { ok: false, reason: `the display name is at most ${DISPLAY_NAME_MAX} characters` }
+  if ([...name].length > CAPTURE_DISPLAY_NAME_MAX) {
+    return { ok: false, reason: `the display name is at most ${CAPTURE_DISPLAY_NAME_MAX} characters` }
   }
   return { ok: true, name }
 }
 
-export interface GeneratedMark {
+export interface CaptureGeneratedMark {
   /** One or two letters taken from the name. */
   text: string
   /** The script direction of the first letter, so the mark lays out in the name's own direction. */
@@ -52,7 +52,7 @@ function firstLetter(rawWord: string): string | null {
  * The mark for a name: the first letter of its first two words, or of the one word it has. Latin letters
  * are upper-cased; scripts without case are left as written. A name with no letter at all gets a bullet.
  */
-export function generatedMark(name: string): GeneratedMark {
+export function captureGeneratedMark(name: string): CaptureGeneratedMark {
   const letters = name
     .normalize('NFC')
     .split(/\s+/)
@@ -64,24 +64,24 @@ export function generatedMark(name: string): GeneratedMark {
   return { text, dir: RTL_LETTER.test(letters[0]!) ? 'rtl' : 'ltr' }
 }
 
-export interface WorkspaceIdentity {
+export interface CaptureWorkspaceIdentity {
   displayName: string
   /** The address, shown as its own field; a rename never touches it. */
   slug: string
   /** No icon exists yet; the generated mark is always the fallback. */
   iconId: string | null
-  mark: GeneratedMark
+  mark: CaptureGeneratedMark
 }
 
-export function workspaceIdentity(input: {
+export function captureWorkspaceIdentity(input: {
   name: string
   slug: string
   iconId?: string | null
-}): WorkspaceIdentity {
+}): CaptureWorkspaceIdentity {
   return {
     displayName: input.name,
     slug: input.slug,
     iconId: input.iconId ?? null,
-    mark: generatedMark(input.name),
+    mark: captureGeneratedMark(input.name),
   }
 }
