@@ -54,6 +54,27 @@ export const en: Record<string, string> = {
   'capacity.featureFlags.unavailable': 'Not read: the flag readout could not be loaded.',
   'capacity.featureFlags.storeUnreachable':
     'The flag store could not be read, so this is not a list of flags that are off - it is a list nobody could read. Nothing has been decided from it.',
+
+  'nav.diagnostics': 'Diagnostics',
+  'nav.diagnostics.short': 'Diag',
+  'nav.ideas': 'Ideas',
+  'nav.group.learn': 'Learn',
+
+  'shell.nav.study-session-timer': 'Study timer',
+  'shell.navShort.study-session-timer': 'Timer',
+  'shell.nav.collections': 'Collections',
+  'shell.nav.inbox-rules': 'Inbox rules',
+  'shell.nav.inbox-organize': 'Organize captures',
+  'shell.nav.inbox-digest': 'Capture digest',
+  'shell.navShort.inbox-digest': 'Digest',
+  'shell.nav.sources': 'Source library',
+  'shell.navShort.sources': 'Sources',
+  'shell.nav.capture-share': 'Share and scan',
+  'shell.nav.inbox-automation': 'Inbox automation',
+  'shell.nav.sites': 'Sites',
+  'shell.navShort.sites': 'Sites',
+  'shell.nav.workspace-admin': 'Workspace admin',
+  'shell.nav.settings-platform-runtime': 'Platform runtime',
 }
 
 export const ar: Record<string, string> = {
@@ -107,4 +128,25 @@ export const ar: Record<string, string> = {
   'capacity.featureFlags.unavailable': 'لم يُقرأ: تعذّر تحميل حالة المفاتيح.',
   'capacity.featureFlags.storeUnreachable':
     'تعذّرت قراءة مخزن المفاتيح، فهذه ليست قائمة مفاتيح متوقفة - بل قائمة لم يستطع أحد قراءتها. ولم يُحكم بشيء منها.',
+
+  'nav.diagnostics': 'التشخيص',
+  'nav.diagnostics.short': 'تشخيص',
+  'nav.ideas': 'الأفكار',
+  'nav.group.learn': 'التعلّم',
+
+  'shell.nav.study-session-timer': 'مؤقت الدراسة',
+  'shell.navShort.study-session-timer': 'مؤقت',
+  'shell.nav.collections': 'المجموعات',
+  'shell.nav.inbox-rules': 'قواعد الوارد',
+  'shell.nav.inbox-organize': 'تنظيم المقتنيات',
+  'shell.nav.inbox-digest': 'ملخّص الالتقاط',
+  'shell.navShort.inbox-digest': 'ملخّص',
+  'shell.nav.sources': 'مكتبة المصادر',
+  'shell.navShort.sources': 'المصادر',
+  'shell.nav.capture-share': 'المشاركة والمسح',
+  'shell.nav.inbox-automation': 'أتمتة الوارد',
+  'shell.nav.sites': 'المواقع',
+  'shell.navShort.sites': 'المواقع',
+  'shell.nav.workspace-admin': 'إدارة مساحة العمل',
+  'shell.nav.settings-platform-runtime': 'بيئة تشغيل المنصة',
 }
