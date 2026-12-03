@@ -389,10 +389,32 @@ jobs:
             nextjs-${{ runner.os }}-build-
 
       - name: Build
-        run: npm run build
+        id: build
+        # This is `next build` of apps/web, the production target, not a typecheck: a page that does not
+        # compile fails here. The log is kept so the next step can name the files, and pipefail keeps
+        # next's exit code instead of tee's.
+        run: |
+          set -o pipefail
+          npm run build 2>&1 | tee "$RUNNER_TEMP/next-build.log"
         env:
           # next build aborts with exit 134 (heap OOM) on the 7 GB runner as the app grows.
           NODE_OPTIONS: --max-old-space-size=6144
+
+      # "exit 1" in a monorepo gets ignored. Name the package and every file next printed an error for,
+      # as annotations and in the run summary. The only workspace built here is @learning-hub/web.
+      - name: Name the files that failed to build
+        if: failure() && steps.build.outcome == 'failure'
+        run: |
+          files=$(grep -oE '^\./[^ :]+\.(tsx?|jsx?|mjs|css)' "$RUNNER_TEMP/next-build.log" | sort -u || true)
+          {
+            echo "### Production build failed: @learning-hub/web (apps/web)"
+            if [ -n "$files" ]; then
+              echo "$files" | sed 's/^/- apps\/web\//'
+            else
+              echo "next printed no file path; read the Build step log."
+            fi
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          for f in $files; do echo "::error file=apps/web/${f#./},title=@learning-hub/web build failed::this file did not compile"; done
 
       # Performance gate: first-load JS per route, from the manifest the build just wrote.
       # Advisory shape (the script exits 0 when no manifest exists), hard on a route that
