@@ -208,3 +208,77 @@ export function livePageOnly(
     )
     .get()
 }
+
+/**
+ * True when any grant row in this workspace can change what a page resolves to (PRM-004).
+ *
+ * With no row at all, `effectiveRole` has nothing to decide at the page or tree level, so every page
+ * in the workspace resolves to the principal's workspace role. That is the reading
+ * {@link readablePageIds} uses to answer a whole backlink list without asking the resolver once per
+ * page, which on a personal vault is the only case there is.
+ */
+function workspaceHasPageGrants(
+  workspaceId: string,
+  opts: { db?: LearningHubDB } = {},
+): boolean {
+  const db = opts.db ?? getDb()
+  const row = db
+    .select({ pageId: pageShareGrants.pageId })
+    .from(pageShareGrants)
+    .innerJoin(workspacePages, eq(workspacePages.id, pageShareGrants.pageId))
+    .where(eq(workspacePages.workspaceId, workspaceId))
+    .limit(1)
+    .get()
+  return row !== undefined
+}
+
+/**
+ * The pages of `pageIds` this principal may open, decided by the same resolver every route uses
+ * (PRM-037 rule 1). A backlink list is the one surface that hands a reader ids and titles of pages
+ * they never asked for, so it asks this rather than trusting the workspace seat that got the reader
+ * to the page it is about.
+ *
+ * The resolver reads several rows per page, and a backlink list can name hundreds, so a workspace
+ * with no grant row is answered from one read: every page there resolves to the workspace role, so
+ * the set is all of them or none of them. A deny row, a share row or an expiry puts the workspace on
+ * the per-page path, and a page that is missing, trashed or denied is simply not in the result.
+ */
+export function readablePageIds(
+  input: {
+    workspaceId: string
+    pageIds: readonly string[]
+    principalId: string
+    /** Groups the principal belongs to, as the resolver takes them. Empty until PRM-008. */
+    groupIds?: readonly string[]
+    nowMs?: number
+  },
+  opts: Opts = {},
+): Set<string> {
+  const db = opts.db ?? getDb()
+  const wanted = [...new Set(input.pageIds)]
+  const readable = new Set<string>()
+  if (wanted.length === 0) return readable
+  if (!workspaceHasPageGrants(input.workspaceId, { db })) {
+    const role = pageWorkspaceRole(
+      { workspaceId: input.workspaceId, principalId: input.principalId },
+      { db },
+    )
+    if (role !== null) for (const pageId of wanted) readable.add(pageId)
+    return readable
+  }
+  for (const pageId of wanted) {
+    const access = pageAccessFor(
+      {
+        pageId,
+        workspaceId: input.workspaceId,
+        principalId: input.principalId,
+        groupIds: input.groupIds,
+        nowMs: input.nowMs,
+      },
+      { db, now: opts.now },
+    )
+    // A resolver error is no access, never a guess (PRM-085: a refusal does not confirm a target).
+    if (typeof access !== 'string' && access.role !== null) readable.add(pageId)
+  }
+  return readable
+}

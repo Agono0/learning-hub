@@ -100,7 +100,18 @@ export function pageExists(pageId: string, db: LearningHubDB = getDb()): boolean
   return row !== undefined
 }
 
-export function getStoredPage(id: string, workspaceId: string, db: LearningHubDB = getDb()) {
+/**
+ * One page with its body and its backlinks. `opts.readerId` is the person the answer is for: the
+ * backlink list is filtered to the source pages they may open, so a shared workspace never names a
+ * page the reader cannot see (PRM-037 rule 1). Callers that answer nobody - a template read, an
+ * export - leave it out and get the stored rows.
+ */
+export function getStoredPage(
+  id: string,
+  workspaceId: string,
+  db: LearningHubDB = getDb(),
+  opts: { readerId?: string; nowMs?: number } = {},
+) {
   const pages = pageMap(db, workspaceId)
   let resolved = id
   if (!pages.has(resolved)) {
@@ -149,7 +160,7 @@ export function getStoredPage(id: string, workspaceId: string, db: LearningHubDB
     bodyError,
     legacyContent: row?.legacyContent ?? null,
     legacyNoteId: alias?.legacyNoteId ?? null,
-    backlinks: storedPageBacklinks(page.id, workspaceId, db),
+    backlinks: storedPageBacklinks(page.id, workspaceId, db, opts),
   }
 }
 /** Headings and text blocks a link to this page can point at (read only). */

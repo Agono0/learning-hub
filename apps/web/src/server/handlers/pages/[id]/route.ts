@@ -33,9 +33,14 @@ const patch = z
   .strict()
 type Context = { params: Promise<{ id: string }> }
 export const GET = withRoute(async (req: Request, ctx: Context) => {
-  requirePrincipal(req, { allowMember: true })
+  // The reader is named, not just admitted: the backlink list is filtered to the source pages this
+  // person may open, so a page shared with a guest cannot be used to read the titles of the pages
+  // that link to it (PRM-037 rule 1).
+  const principal = requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params
-  return pageAction(() => Response.json(getStoredPage(id, pageScope(req))))
+  return pageAction(() =>
+    Response.json(getStoredPage(id, pageScope(req), undefined, { readerId: principal.actorId })),
+  )
 })
 export const PATCH = withRoute(async (req: Request, ctx: Context) => {
   requirePrincipal(req, { allowMember: true })
