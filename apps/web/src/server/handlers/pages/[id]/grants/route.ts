@@ -16,8 +16,6 @@
  * and both keep the old and the new end in the page's change log.
  */
 import { z } from 'zod'
-import { listPageGrants, removePageGrant, setPageGrant } from '@learning-hub/db'
-import { readJson, readQuery, withRoute } from '@/lib/api'
 import {
   changePageGrant,
   countActiveGrantsForPrincipal,

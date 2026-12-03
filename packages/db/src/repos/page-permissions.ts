@@ -3,10 +3,16 @@
  * live in `@learning-hub/core/pages/share-inheritance` and `link-access`; this file stores them.
  */
 import { grantRoleForLevel, type GrantRole } from '@learning-hub/core/access/grant-role'
-import { and, asc, eq } from 'drizzle-orm'
+import { and, asc, desc, eq } from 'drizzle-orm'
 import { getDb, type LearningHubDB } from '../index'
 import { getOwnerActorId } from './owner-auth'
-import { pagePermissionSettings, pageShareGrants } from '../schema'
+import {
+  pageGrantChanges,
+  pagePermissionSettings,
+  pageShareGrants,
+  workspacePages,
+  type PageGrantChangeRow,
+} from '../schema'
 
 export interface PagePermissionRecord {
   pageId: string
@@ -125,11 +131,9 @@ export interface PageGrantRecord {
   scope: 'page' | 'tree'
   effect: 'allow' | 'deny'
   principalKind: 'user' | 'group'
-  /** Absolute epoch ms, or null for no expiry. */
-  expiresAt: number | null
-  createdAt: number
   /** Epoch ms when a temporary grant ends; null on a permanent one (spec 09 COL-1170). */
   expiresAt: number | null
+  createdAt: number
 }
 
 const toGrant = (row: typeof pageShareGrants.$inferSelect): PageGrantRecord => ({
@@ -142,7 +146,6 @@ const toGrant = (row: typeof pageShareGrants.$inferSelect): PageGrantRecord => (
   principalKind: row.principalKind,
   expiresAt: row.expiresAt ?? null,
   createdAt: row.createdAt,
-  expiresAt: row.expiresAt ?? null,
 })
 
 /** Direct rows of a page, oldest first so the dialog keeps a stable order. */
