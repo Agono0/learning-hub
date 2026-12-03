@@ -634,6 +634,8 @@ export const SETTINGS_REGISTRY = defineRegistry([
   },
   ...L3_SETTING_DEFS,
   ...STUDY_DEFAULT_DEFS,
+  // Lane L26: discovery and local sync settings (see local-sync-defaults.ts).
+  // Device scope throughout, so SET-004 keeps them out of sync payloads.
   // Lane L12: discovery and local sync (spec 26, LSYN-021 to LSYN-028). Declared in
   // local-sync-defaults.ts, and spread here so the ids the settings page reads are registered.
   ...LOCAL_SYNC_SETTING_DEFS,
