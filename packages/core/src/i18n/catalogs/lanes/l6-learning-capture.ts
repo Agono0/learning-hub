@@ -355,7 +355,6 @@ export const en: Record<string, string> = {
   'l6.importUndo.retry': 'Try again',
   'l6.display.fixedNote':
     'Display options apply to reflowable text. This PDF keeps its own layout.',
-}
   'l6.cite.format.plain': 'Plain',
   'l6.cite.format.apaLike': 'APA-like',
   'l6.cite.format.mlaLike': 'MLA-like',
@@ -703,6 +702,7 @@ export const en: Record<string, string> = {
   'l6.reader.finish.reading': 'Reading',
   'l6.reader.home.continue': 'Continue reading',
   'l6.reader.conflict.choice': 'Two places in this document. Where do you want to go?',
+}
 export const ar: Record<string, string> = {
   'l6.inboxEmpty.filtered.title': 'لا شيء يطابق عوامل التصفية هذه.',
   'l6.inboxEmpty.filtered.body': 'الوارد ليس فارغًا؛ هذا العرض منه هو الفارغ.',
