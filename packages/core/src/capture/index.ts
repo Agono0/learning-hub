@@ -81,10 +81,27 @@ export * from './audio-retention'
 export * from './audio-share'
 export * from './dictation'
 
+export * from './pipeline'
+export * from './normalize-input'
+export * from './dedupe'
+export * from './queue-durability'
+export * from './provenance'
+export * from './privacy-at-rest'
+export * from './shared-device'
+export * from './capture-consent'
+export * from './abuse'
+export * from './diagnostics'
+export * from './qr'
+export * from './policy'
+
 // Two modules in this family export the same name, so the barrel names the one that had it first and
 // leaves the other reachable through its own module path. `AuditRow` is the contrast audit row
 // (spec 17.10) rather than the capability audit row (spec 17.11); `refusalMessage` is the draft
 // refusal (spec 17.01-17.04) rather than the site-access verdict message (spec 17.11).
+// The routing, queue and privacy modules added with the capture routing spec export names that the
+// detection and queue modules already had; those keep the name and stay the ones the barrel exposes.
+export { type CaptureKind } from './detect'
+export { type QueueState, QUEUE_MAX_BYTES, QUEUE_MAX_ITEMS } from './queue'
 export { type AuditRow } from './a11y/contrast-audit'
 export { refusalMessage } from './card-draft'
 
