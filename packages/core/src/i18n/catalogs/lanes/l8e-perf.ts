@@ -103,7 +103,7 @@ export const ar: Record<string, string> = {
   'l8e.perf.thisPage.measured':
     'نزّلت هذه الصفحة {kb} من جافاسكربت، مقابل ميزانية {budget} لنوع «{surface}».',
   'l8e.perf.thisPage.requests':
-    '{count, plural, zero {لا ملفات سكربت} one {ملف سكربت واحد} two {ملفا سكربت} few {# ملفات سكربت} many {# ملفًا من السكربت} other {# ملف سكربت}}، مقيسة في هذا المتصفح الآن.',
+    '{count, plural, zero {لا ملفات سكربت} one {ملف سكربت واحد} two {ملفا سكربت} few {# ملفات سكربت} many {# ملف سكربت} other {# ملف سكربت}} - قياس هذا المتصفح الآن.',
   'l8e.perf.thisPage.unmeasured':
     'هذه الصفحة غير مقيسة. ميزانيتها {budget} لنوع «{surface}»، والرقم لا يأتي إلا من متصفح يبلّغ بما نزّله.',
   'l8e.perf.thisPage.noTiming':

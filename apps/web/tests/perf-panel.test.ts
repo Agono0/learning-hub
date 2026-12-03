@@ -297,6 +297,39 @@ describe('a count in Arabic', () => {
     expect(t('l8e.perf.thisPage.requests', { count: 14 })).toContain('14')
   })
 
+  // Exact output per category, because "no placeholder left" passes on a wrong branch form: the
+  // wrong form renders cleanly and reads wrong. A plural test that cannot fail on a wrong category
+  // is not testing the plural.
+  it('renders the route count exactly, category by category', () => {
+    const t = translator('ar')
+    const exact: Array<[number, string]> = [
+      [0, 'لا مسارات'],
+      [1, 'مسار واحد'],
+      [2, 'مساران'],
+      [5, '5 مسارات'],
+      [40, '40 مسارًا'],
+      [100, '100 مسار'],
+    ]
+    for (const [count, expected] of exact) {
+      expect(t('l8e.perf.debt.routes', { count }), `count ${count}`).toBe(expected)
+    }
+  })
+
+  it('renders the script-file count exactly, category by category', () => {
+    const t = translator('ar')
+    const exact: Array<[number, string]> = [
+      [0, 'لا ملفات سكربت - قياس هذا المتصفح الآن.'],
+      [1, 'ملف سكربت واحد - قياس هذا المتصفح الآن.'],
+      [2, 'ملفا سكربت - قياس هذا المتصفح الآن.'],
+      [5, '5 ملفات سكربت - قياس هذا المتصفح الآن.'],
+      [40, '40 ملف سكربت - قياس هذا المتصفح الآن.'],
+      [100, '100 ملف سكربت - قياس هذا المتصفح الآن.'],
+    ]
+    for (const [count, expected] of exact) {
+      expect(t('l8e.perf.thisPage.requests', { count }), `count ${count}`).toBe(expected)
+    }
+  })
+
   it('still reads correctly in English', () => {
     const t = translator('en')
     expect(t('l8e.perf.debt.routes', { count: 1 })).toBe('1 route')
