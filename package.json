@@ -76,7 +76,8 @@
     "check:unused": "knip --production",
     "check:deps": "depcruise apps packages --config .dependency-cruiser.cjs",
     "check:spec-map": "node scripts/spec-map.mjs",
-    "check:workflow-routing": "node scripts/check-workflow-routing.mjs"
+    "check:workflow-routing": "node scripts/check-workflow-routing.mjs",
+    "browser:render": "node scripts/browser-render.mjs"
   },
   "lint-staged": {
     "*.{ts,tsx,js,jsx,mjs,cjs}": [
