@@ -49,6 +49,7 @@ export async function emitSiteEvent(
     | 'site.published'
     | 'site.unpublished'
     | 'site.link.rotated'
+    | 'site.mode.changed'
     | 'site.pages.changed'
     | 'site.index.rebuilt'
     | 'site.database.published'

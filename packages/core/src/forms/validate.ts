@@ -8,6 +8,7 @@
  * path only (FRM-020). A failed submission writes no row, no partial row
  * (rule 10) — the caller writes only on `ok`.
  */
+import { checkLinkValue, linkWarningMessage } from '../databases/link-values'
 import { validateCell } from '../databases/properties'
 import type { DatabaseProperty } from '../databases/types'
 import { evaluateCondition, visibleFieldIds } from './conditions'
@@ -46,6 +47,16 @@ function validateValue(field: FormField, value: unknown): FieldError | null {
         return { code: 'too_long', message: `At most ${rules.maxChars} characters` }
       if (rules.pattern && !new RegExp(rules.pattern).test(value))
         return { code: 'pattern', message: 'The value does not match the required format' }
+      return null
+    }
+    case 'url':
+    case 'email': {
+      if (typeof value !== 'string') return { code: 'not_text', message: 'Enter text' }
+      // The same rules the database cell uses (DBS-016). A cell keeps a bad value as text with a
+      // warning; a public form refuses it, so a link field never collects an unsafe address.
+      const check = checkLinkValue(field.propertyType, value)
+      if (check.status === 'text')
+        return { code: check.warning, message: linkWarningMessage(check.warning, 'en') }
       return null
     }
     case 'number': {
