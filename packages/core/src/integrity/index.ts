@@ -226,3 +226,5 @@ export const INTEGRITY_POLICY = {
   emptyResultIsNotAPass: true,
   neverDeletesOutsideATransaction: true,
 } as const
+
+export * from './duplicates'
