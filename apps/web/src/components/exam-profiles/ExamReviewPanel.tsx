@@ -51,8 +51,13 @@ export function ReviewLineView({
       data-state={state}
     >
       <div className="flex items-start justify-between gap-3">
-        <p className="text-sm font-medium" dir="auto">
-          {index}. {line.prompt}
+        <p className="text-sm font-medium">
+          <span dir="ltr" className="tabular-nums">
+            {index}.
+          </span>{' '}
+          {/* `<bdi>`: the question keeps its own direction, so an English
+              question quoting Arabic is not reordered by the Arabic page. */}
+          <bdi>{line.prompt}</bdi>
         </p>
         <span className="shrink-0 text-xs font-semibold">{t(`exam.review.${state}`)}</span>
       </div>
@@ -62,7 +67,7 @@ export function ReviewLineView({
             const picked = Number(line.given) === i && line.given !== null
             const key = i === line.correctIndex
             return (
-              <li key={i} className="flex items-center gap-2" dir="auto">
+              <li key={i} className="flex items-center gap-2">
                 <span className="w-24 shrink-0 text-xs text-tertiary">
                   {[
                     picked ? t('exam.review.yourAnswer') : '',
@@ -71,7 +76,7 @@ export function ReviewLineView({
                     .filter(Boolean)
                     .join(' · ')}
                 </span>
-                <span className={key ? 'font-semibold' : 'text-secondary'}>{option}</span>
+                <bdi className={key ? 'font-semibold' : 'text-secondary'}>{option}</bdi>
               </li>
             )
           })}
