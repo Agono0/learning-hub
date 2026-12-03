@@ -89,13 +89,13 @@ export const ar: Record<string, string> = {
   'capture.undo.merged': 'نُسخ إلى الصفحة. تراجع لفصله من جديد.',
   'capture.voice.machineMade': 'النص منسوخ آليًا. راجعه قبل الاعتماد عليه.',
   'capture.speech.consentDownload':
-    'يحتاج الإملاء على هذا الجهاز إلى تنزيل لمرة واحدة: {model}، بنحو {sizeMb} MB. لا يُنزَّل شيء قبل موافقتك.',
-  'capture.speech.downloading': 'جارٍ تنزيل النموذج: {percent}%.',
+    'يحتاج الإملاء على هذا الجهاز إلى تنزيل لمرة واحدة: {model}، بنحو {sizeMb} ميغابايت. لا يُنزَّل شيء قبل موافقتك.',
+  'capture.speech.downloading': 'تنزيل النموذج: {percent}%.',
   'capture.speech.engineBrowser': 'خدمة التعرّف الصوتي في هذا المتصفح',
-  'capture.speech.engineNone': 'لا يوجد محرّك تعرّف في هذا المتصفح',
+  'capture.speech.engineNone': 'لا يوجد محرّك تعرّف صوتي في هذا المتصفح',
   'capture.speech.engineNotReady':
-    'تعذّر تحميل النموذج على هذا الجهاز. حاول مرة أخرى، أو اكتب بدلًا من ذلك.',
-  'capture.speech.engineWhisper': 'نموذج التعرّف على الجهاز (whisper-tiny.en)',
+    'تعذّر تحميل النموذج على هذا الجهاز. حاول مرة أخرى، أو اكتب بدلًا من الإملاء.',
+  'capture.speech.engineWhisper': 'نموذج التعرّف المحلي (whisper-tiny.en)',
   'capture.speech.unsupportedLanguage':
     'لا يتعرّف whisper-tiny.en إلا على الإنجليزية. أملِ بالإنجليزية، أو اكتب بالعربية.',
 }
