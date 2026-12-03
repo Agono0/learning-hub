@@ -92,7 +92,16 @@ describe('no vault value reaches a notification (ENC-215)', () => {
     // The whole push payload surface: a title, a body, a tag, a url and the two fields the click
     // log needs. If a field is ever added here, this fails and someone has to justify it against
     // this entry, which is the point.
-    const readKeys = [...sw.matchAll(/data\.(\w+)/g)]
+    //
+    // The scan starts at the push listener on purpose. `event.data.type` in the message listener is
+    // the page's message (SKIP_WAITING, lh-clear-caches), not the push payload: a scan over the
+    // whole file reads it as a payload field, and `buildPushPayload` never sends one.
+    const messageAt = sw.indexOf("addEventListener('message'")
+    const pushAt = sw.indexOf("addEventListener('push'")
+    expect(messageAt).toBeGreaterThan(-1)
+    expect(pushAt).toBeGreaterThan(messageAt)
+    const pushSurface = sw.slice(pushAt)
+    const readKeys = [...pushSurface.matchAll(/data\.(\w+)/g)]
       .map((m) => m[1])
       .filter((k) => k !== 'json' && k !== 'text')
     expect([...new Set(readKeys)].sort()).toEqual([
