@@ -1,5 +1,5 @@
 /** POST /api/threads/[id]/resolve — resolve a thread and hide its marker (PGS-313). */
-import { getCommentThread, resolveCommentThread } from '@learning-hub/db'
+import { findCommentThreadAnywhere, resolveCommentThread } from '@learning-hub/db'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 import { notFound, routeId, type IdContext } from '../../../pages/_collab'
@@ -9,7 +9,7 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
   const id = await routeId(ctx)
   // LH-AUTH: the thread is read first so the seat is checked on the workspace the thread lives in.
   // Resolving is a write to that workspace's page, and knowing a thread id is not a seat in it.
-  const existing = getCommentThread(id)
+  const existing = findCommentThreadAnywhere(id)
   if (!existing) notFound('Open thread')
   requireWorkspaceMember(principal, existing.workspaceId)
   const thread = resolveCommentThread({
