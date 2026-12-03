@@ -29,7 +29,7 @@ The vault can hold something meant for one reading, such as a password handed to
   - [ ] The search test exists.
 - **Test plan:** a search test, a listing test, an offline count test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no one time item type exists.
+- **Baseline:** `[ ]` no one-time item exists on main: neither `packages/core/src/vault/one-time.ts` nor `packages/core/src/private-vault/one-time.ts` exists at 9e1c04be41. One is proposed on another head: branch `a8/spec-27-one-time` (PR #619, unmerged) adds `packages/core/src/private-vault/one-time.ts`, so an implementation head should extend that module rather than add a second one under `vault/`.
 - **Arabic and RTL:** The placeholder name is Arabic and the secret content keeps its own script.
 
 ### ENC-541 Creating a secret and handing over the link
@@ -59,7 +59,7 @@ The vault can hold something meant for one reading, such as a password handed to
   - [ ] The log scan test exists.
 - **Test plan:** a fragment log scan test, a revoke test, an expiry choice test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists on main: no link format and no one-time item.
 - **Arabic and RTL:** The two lines are Arabic and the link itself stays in Latin characters.
 
 ### ENC-542 Opening a secret for the first time
@@ -89,7 +89,7 @@ The vault can hold something meant for one reading, such as a password handed to
   - [ ] A reload after the last read shows used.
 - **Test plan:** a parallel request test, a reload test, an abandon test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists on main: no read-once path and no last-read warning.
 - **Arabic and RTL:** The button and the used message are Arabic.
 
 ### ENC-543 When the reader has no account
@@ -119,7 +119,7 @@ The vault can hold something meant for one reading, such as a password handed to
   - [ ] The limit is stated.
 - **Test plan:** a read record test, a signed in reader test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists on main: no anonymous read route for a secret.
 - **Arabic and RTL:** The read page is Arabic.
 
 ### ENC-544 Expiry
@@ -149,7 +149,7 @@ The vault can hold something meant for one reading, such as a password handed to
   - [ ] The admin export test exists.
 - **Test plan:** an expiry test, a job timing test, an export test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists on main: no expiry and no delete-on-expiry for a one-time item.
 - **Arabic and RTL:** The expired message is one Arabic sentence.
 
 ### ENC-545 The creator's own view after a read
@@ -179,7 +179,7 @@ The vault can hold something meant for one reading, such as a password handed to
   - [ ] The keep it elsewhere advice is stated.
 - **Test plan:** a creator refusal test, an admin read test, a delete test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists on main: no creator view of a read.
 - **Arabic and RTL:** The creator view is Arabic with the time in Arabic digits.
 
 ### ENC-546 A secret created on one device and opened on another
@@ -209,7 +209,7 @@ The vault can hold something meant for one reading, such as a password handed to
   - [ ] The offline limit is stated.
 - **Test plan:** an offline create test, a browser read test, a fragment retention test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists on main: no link-carried key.
 - **Arabic and RTL:** The offline refusal is one Arabic sentence.
 
 ### ENC-547 A secret in a workspace that is later archived or deleted
@@ -239,7 +239,7 @@ The vault can hold something meant for one reading, such as a password handed to
   - [ ] The hold interaction is stated.
 - **Test plan:** an archive expiry test, a restore test, a deletion record test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists on main: no archive or delete path reaches a one-time item.
 - **Arabic and RTL:** The archive line is one Arabic sentence.
 
 ### ENC-548 The audit row for a secret
@@ -269,7 +269,7 @@ The vault can hold something meant for one reading, such as a password handed to
   - [ ] The canary test exists.
 - **Test plan:** a canary test, a filter test, a retention test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no such audit class exists.
+- **Baseline:** `[ ]` no such audit class exists: `packages/core/src/permissions/audit-events.ts` is absent and no `AuditEvent` type exists in apps/web/src, packages/core/src or packages/db/src; audit rows are literal action strings passed to `writeAudit`.
 - **Arabic and RTL:** The filter label is Arabic and times use Arabic digits.
 
 ### ENC-549 What a one time secret cannot promise
@@ -299,5 +299,5 @@ The vault can hold something meant for one reading, such as a password handed to
   - [ ] Security wins with a recorded decision.
 - **Test plan:** a copy review of the limits text, a help render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists on main.
 - **Arabic and RTL:** Each limit is its own Arabic sentence so the list survives translation in order.

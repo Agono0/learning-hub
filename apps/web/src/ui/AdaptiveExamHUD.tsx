@@ -9,6 +9,7 @@ import {
   type MasteryDecision,
 } from '@learning-hub/core/practice'
 import { cx } from './cx'
+import { MotionSurface } from '@/motion'
 
 export interface AdaptiveExamHUDProps {
   currentTheta: number
@@ -69,9 +70,10 @@ export function AdaptiveExamHUD({
         : 'border-amber-500/30 bg-amber-500/10 text-status-warning-text'
 
   return (
-    <div
+    <MotionSurface
+      id="hud.adaptive-exam"
       className={cx(
-        'relative flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-slate-900/90 shadow-2xl backdrop-blur-xl transition-all',
+        'relative flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-slate-900/90 shadow-2xl backdrop-blur-xl transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
         className,
       )}
     >
@@ -165,7 +167,7 @@ export function AdaptiveExamHUD({
             </span>
             <div className="h-1.5 w-24 overflow-hidden rounded-full bg-white/10">
               <div
-                className="h-full bg-indigo-500 transition-all duration-500"
+                className="h-full bg-indigo-500 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-500"
                 style={{ width: `${semProgress}%` }}
               />
             </div>
@@ -191,6 +193,6 @@ export function AdaptiveExamHUD({
           </div>
         </div>
       </div>
-    </div>
+    </MotionSurface>
   )
 }

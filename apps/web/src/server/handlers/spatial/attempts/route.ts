@@ -8,6 +8,7 @@
 import { z } from 'zod'
 import { listSpatialAttempts, recordSpatialAttempt, SPATIAL_HISTORY_LIMIT } from '@learning-hub/db'
 import { readJson, readQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const querySchema = z.object({
   limit: z.coerce.number().int().min(1).max(200).default(SPATIAL_HISTORY_LIMIT),
@@ -35,11 +36,13 @@ const toWire = (r: ReturnType<typeof recordSpatialAttempt>) => ({
 })
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const { limit } = readQuery(req, querySchema)
   return Response.json({ attempts: listSpatialAttempts(limit).map(toWire) })
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, bodySchema)
   return Response.json({ ok: true, attempt: toWire(recordSpatialAttempt(body)) }, { status: 201 })
 })

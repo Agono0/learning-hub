@@ -29,7 +29,7 @@ Keys have lifetimes, and lifetimes need a clock. These entries say what the vaul
   - [ ] The reference limit is stated.
 - **Test plan:** an offset test, a window test, a banner test.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/identity-crypto.ts` uses ECDSA P-256 signatures with five minute windows.
+- **Baseline:** `[~]` a signed window exists and nothing compares clocks: `SIGNED_REQUEST_WINDOW_MS = 5 * 60_000` (`packages/core/src/identity-crypto.ts:114`) and `JOIN_ASSERTION_MAX_TTL_MS` (117) over the payload builders at 130 and 148. A local-versus-reference comparison does not exist.
 - **Arabic and RTL:** The banner is Arabic and the offset uses Arabic digits.
 
 ### ENC-681 A clock that is far ahead
@@ -59,7 +59,7 @@ Keys have lifetimes, and lifetimes need a clock. These entries say what the vaul
   - [ ] The export path is stated.
 - **Test plan:** a read test, a sign refusal test, an export test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: nothing refuses signing on a clock that runs ahead.
 - **Arabic and RTL:** The refusal is Arabic and the direction is stated in words.
 
 ### ENC-682 A clock that is far behind
@@ -89,7 +89,7 @@ Keys have lifetimes, and lifetimes need a clock. These entries say what the vaul
   - [ ] The never synced limit is stated.
 - **Test plan:** an expiry test, an order test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: nothing handles a clock that runs behind, and no separate message exists.
 - **Arabic and RTL:** The message is Arabic with the offset in Arabic digits.
 
 ### ENC-683 A key window that expires while the device is offline
@@ -119,7 +119,7 @@ Keys have lifetimes, and lifetimes need a clock. These entries say what the vaul
   - [ ] The months offline limit is stated.
 - **Test plan:** an offline test, an extension test, a long offline test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` the window exists (`packages/core/src/identity-crypto.ts:114`); reading with an expired window offline and the ban on extending it are not written anywhere.
 - **Arabic and RTL:** The waiting line is Arabic.
 
 ### ENC-684 A clock changed backwards on purpose
@@ -149,7 +149,7 @@ Keys have lifetimes, and lifetimes need a clock. These entries say what the vaul
   - [ ] The owner control limit is stated.
 - **Test plan:** a clock back test, a counter reset test, a lock test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no monotonic counter for vault timers (a grep for performance.now and monotonic returns no helper).
 - **Arabic and RTL:** No user facing text beyond the help, which is Arabic.
 
 ### ENC-685 Two devices with clocks that disagree
@@ -179,7 +179,7 @@ Keys have lifetimes, and lifetimes need a clock. These entries say what the vaul
   - [ ] The local time limit is stated.
 - **Test plan:** an ordering test, a tie test, a history test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` ordering uses sequence numbers in the sync envelope (`EncryptedSyncEnvelope`, `packages/core/src/sync-crypto.ts:22`); a per-device clock disagreement path does not exist.
 - **Arabic and RTL:** The history is Arabic and device names keep their direction.
 
 ### ENC-686 A time stamp that a person cannot edit
@@ -209,7 +209,7 @@ Keys have lifetimes, and lifetimes need a clock. These entries say what the vaul
   - [ ] The claim versus fact limit is stated.
 - **Test plan:** a tamper test, a merge test, a re-sign test.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/identity-crypto.ts` signs with ECDSA P-256 and covers no change time today.
+- **Baseline:** `[~]` the time is inside the signed payload: `identityChallenge(userId, timestamp)` (`packages/core/src/identity-crypto.ts:98`) and `identitySigningPayload` (107), so an edited time breaks the signature.
 - **Arabic and RTL:** The integrity message is Arabic.
 
 ### ENC-687 A person who travels and changes their clock
@@ -239,7 +239,7 @@ Keys have lifetimes, and lifetimes need a clock. These entries say what the vaul
   - [ ] The time server limit is stated.
 - **Test plan:** a zone test, a manual change test, a render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: nothing tells a time zone change from a clock error.
 - **Arabic and RTL:** The banner is Arabic and the zone name stays Latin.
 
 ### ENC-688 A key window on a device with no clock
@@ -269,7 +269,7 @@ Keys have lifetimes, and lifetimes need a clock. These entries say what the vaul
   - [ ] The export path is stated.
 - **Test plan:** a grace test, a signing test, a reinstall test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no grace window for a device with no clock.
 - **Arabic and RTL:** The message is Arabic.
 
 ### ENC-689 What a correct clock cannot promise
@@ -299,5 +299,5 @@ Keys have lifetimes, and lifetimes need a clock. These entries say what the vaul
   - [ ] Security wins with a recorded decision.
 - **Test plan:** a copy review of the limits text, a help render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no limits text for this area.
 - **Arabic and RTL:** Each limit is its own Arabic sentence so the list survives translation in order.
