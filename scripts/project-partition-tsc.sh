@@ -57,6 +57,18 @@
 # file intends. That exit is the file's assertion, not the branch's state. Partitions here are built
 # from the resolved list, so this script cannot fail on it; only a hand-built changed-file list can.
 #
+# Exit codes, because one code was carrying three meanings and lanes read the wrong one: exit 1 used
+# to mean "type errors", "the partitions did not cover the project" and "a partition was killed"
+# alike, so a run whose only fault was an uncovered file looked identical to a red tree. Now:
+#   0  every partition compiled with no errors and the union covers the project
+#   1  at least one partition reported type errors (the tree is red)
+#   2  the union did not cover the project, or two partitions listed the same file, with no type
+#      errors: the run does not speak for the tree, which is not the same as the tree being broken
+#   3  at least one partition was killed (137) or hit a V8 heap OOM (134): did-not-fit, and the peak
+#      RSS is the finding, not a code failure. Never report this as red.
+# When several apply the code is the first of 1, 3, 2 in that order, and the `verdict:` line printed
+# before exit names every meaning that applied, so nothing is lost by the single number.
+#
 # Coverage: files come from the project's OWN resolved list (`tsc -p tsconfig.json --showConfig`),
 # never a glob written here, and the union line reports the summed partition files against that
 # count, any file appearing in two partitions (which would inflate the union), and any project file
@@ -137,7 +149,9 @@ if [ "$total" -eq 0 ]; then
 fi
 
 covered=$(mktemp); : > "$covered"
-fail=0
+fail_types=0
+fail_killed=0
+fail_coverage=0
 maxpeak=0
 
 for spec in "${args[@]:1}"; do
@@ -147,7 +161,7 @@ for spec in "${args[@]:1}"; do
   count=$(grep -c . "$list" || true)
   if [ "$count" -eq 0 ]; then
     echo "partition=$name files=0 MATCHED-NOTHING pattern=$pattern"
-    fail=1; rm -f "$list"; continue
+    fail_coverage=1; rm -f "$list"; continue
   fi
   cat "$list" >> "$covered"
   if [ "$probe" -eq 1 ]; then
@@ -225,7 +239,10 @@ PY
   [ "$code" = "137" ] && note=" (kernel kill: report did-not-fit with this peak)"
   echo "partition=$name files=$count program=$program $stats$note"
   if [ "$code" != "0" ]; then
-    fail=1
+    case "$code" in
+      134|137) fail_killed=1 ;;
+      *) fail_types=1 ;;
+    esac
     echo "--- $name diagnostics (last 15 lines of $out) ---"
     tail -15 "$out"
   fi
@@ -240,7 +257,17 @@ boxram=$(awk '/MemTotal/ {printf "%dMB", $2/1024}' /proc/meminfo)
 echo "union: partitions_sum=$(grep -c . "$covered") distinct=$uniquecovered project=$total missing=$misscount duplicate_files=$dupcount max_peak=${maxpeak}MB compiler=$compiler_label heap=$heap_label box_ram=$boxram"
 [ "$dupcount" -gt 0 ] && { echo "files in two partitions (the union is inflated by these):"; printf '%s\n' "$dupes"; }
 if [ "$misscount" -gt 0 ]; then
-  echo "project files no partition covered:"; printf '%s\n' "$missing"; fail=1
+  echo "project files no partition covered:"; printf '%s\n' "$missing"; fail_coverage=1
 fi
+[ "$dupcount" -gt 0 ] && fail_coverage=1
+verdict=""
+[ "$fail_types" -eq 1 ] && verdict="$verdict type-errors"
+[ "$fail_killed" -eq 1 ] && verdict="$verdict did-not-fit"
+[ "$fail_coverage" -eq 1 ] && verdict="$verdict coverage-shortfall"
+[ -z "$verdict" ] && verdict=" ok"
+echo "verdict:$verdict"
 rm -f "$covered" "$showconfig"
-exit "$fail"
+if [ "$fail_types" -eq 1 ]; then exit 1; fi
+if [ "$fail_killed" -eq 1 ]; then exit 3; fi
+if [ "$fail_coverage" -eq 1 ]; then exit 2; fi
+exit 0
