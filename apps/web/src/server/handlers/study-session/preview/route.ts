@@ -13,6 +13,7 @@
 import { runStudySession } from '@learning-hub/db'
 import { db } from '@/lib/db'
 import { withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const NUMERIC = ['minLapses', 'maxLapses', 'recallBelow', 'dueByDays', 'limit'] as const
 const LISTS = ['deckIds', 'tags', 'states'] as const
@@ -39,6 +40,7 @@ export function filterFromParams(params: URLSearchParams): Record<string, unknow
 }
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const url = new URL(req.url)
   const run = await runStudySession(filterFromParams(url.searchParams), { db })
   if (!run.ok) return Response.json({ ok: false, error: run.error }, { status: run.status })

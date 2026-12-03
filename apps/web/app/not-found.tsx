@@ -4,6 +4,7 @@
 import Link from 'next/link'
 import { Compass, Home } from 'lucide-react'
 import { ClayIn } from '@/lib/motion'
+import { ClearLandingTarget } from '@/components/ClearLandingTarget'
 
 export default function NotFound() {
   return (
@@ -12,6 +13,9 @@ export default function NotFound() {
     // the visible content area (safe at 360px — the card shrinks, never
     // overflows horizontally).
     <div className="grid min-h-[70dvh] place-items-center px-4">
+      {/* A remembered landing path that no longer resolves is forgotten here, so the
+          next launch lands on Today instead of missing again (appearance.landing-page). */}
+      <ClearLandingTarget />
       {/* Gentle pop: the celebrate card rises 8px + fades once on mount. SSR-safe —
           ClayIn renders the final state server-side and animates client-side only
           when motionOK() allows (reduced-motion / e-ink users never see it). */}

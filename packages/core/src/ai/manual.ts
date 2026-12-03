@@ -137,7 +137,7 @@ const COACH_MANUAL: ManualMode = {
     'SUGGESTION 2 — name the metric that dropped (if any) and the smallest intervention that could move it.',
     'SUGGESTION 3 — one "keep doing": a metric that is working and deserves to be protected.',
     'Rule the AI follows that you should too: no generic advice — every suggestion must cite a specific number.',
-    'Write the three suggestions into today’s journal entry; they are stored as the reflection for the week.',
+    'Write the three suggestions as answers on the journal’s Weekly tab (/journal?tab=weekly); each answer is stored against this week and its prompt, not in the day’s entry.',
   ],
 }
 

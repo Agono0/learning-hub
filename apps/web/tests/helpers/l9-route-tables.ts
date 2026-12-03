@@ -141,6 +141,11 @@ export const POSTS: [string, () => Promise<RouteModule>, unknown][] = [
     () => import('../../src/server/handlers/curriculum/enrolments/route'),
     { action: 'enrol', courseId: 1 },
   ],
+  [
+    'curriculum/teaching',
+    () => import('../../src/server/handlers/curriculum/teaching/route'),
+    { action: 'remove', courseId: 1, teacherId: 'someone' },
+  ],
 ]
 
 export const GETS: [string, () => Promise<RouteModule>, string][] = [
@@ -224,5 +229,10 @@ export const GETS: [string, () => Promise<RouteModule>, string][] = [
     'curriculum/enrolments',
     () => import('../../src/server/handlers/curriculum/enrolments/route'),
     '?courseId=c1',
+  ],
+  [
+    'curriculum/teaching',
+    () => import('../../src/server/handlers/curriculum/teaching/route'),
+    '?courseId=1',
   ],
 ]

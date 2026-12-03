@@ -80,6 +80,22 @@
         "maxLength": 300
       }
     },
+    "requiresCourses": {
+      "default": [],
+      "maxItems": 20,
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 80,
+        "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+      }
+    },
+    "questionBankRef": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 120
+    },
     "audience": {
       "type": "string",
       "maxLength": 500

@@ -61,7 +61,7 @@ Repo facts checked at commit 37105ab against packages/db/src/sync.ts. Marks: `[x
   4. Offline entries keep their device time as a note.
   5. The flag shows a clock warning to the member.
   6. A test asserts that server time wins.
-- **Data:** server time column; new migration, number assigned at implementation.
+- **Data:** server time column; migration: created at merge; number assigned then as main max+1; file name, object id and array position set then; no number stated here. number assigned at merge as main max+1; file name, object id and array position set then; no number stated here.
 - **API and events:** none.
 - **UI:** a clock warning.
 - **Repo placement:** `packages/core/src/history/skew.ts` (new)
