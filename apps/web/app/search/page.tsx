@@ -129,13 +129,13 @@ function SearchResultRow({ hit, query }: { hit: SearchHit; query: string }) {
   return (
     <Link
       href={resultHref(hit.href, query)}
-      className="panel block w-full text-left transition-colors hover:border-indigo-400/60"
+      className="panel block w-full text-start transition-colors hover:border-indigo-400/60"
     >
       <div className="flex items-center justify-between gap-2">
         <span className="font-medium text-sm">
           {hit.title || '(untitled)'}
           {hit.kind === 'task' && hit.done ? (
-            <Badge tone="neutral" className="ml-2 align-middle">
+            <Badge tone="neutral" className="ms-2 align-middle">
               done
             </Badge>
           ) : null}
