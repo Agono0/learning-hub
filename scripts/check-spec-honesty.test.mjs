@@ -50,6 +50,14 @@ describe('checkSpec', () => {
     assert.deepEqual(counts.get('01-a'), { files: 2, entries: 3 })
   })
 
+  it('reads a dotted sub-entry id as its own id, not as its parent', () => {
+    const root = tree({
+      'docs/product-spec/01-a/01-file.md': entry('ABC-1') + '\n' + entry('ABC-1.1'),
+    })
+    const { violations } = checkSpec(root)
+    assert.equal(violations.length, 0)
+  })
+
   it('fails an id defined in two files', () => {
     const root = tree({
       'docs/product-spec/01-a/01-file.md': entry('ABC-1'),

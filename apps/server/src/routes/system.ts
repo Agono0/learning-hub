@@ -21,7 +21,11 @@ import type { Route } from './shared'
  * names a person's home directory.
  */
 async function health(_req: IncomingMessage, res: ServerResponse): Promise<void> {
-  sendJson(res, 200, livenessPayload(resolveBuildInfo(process.env), process.uptime()))
+  // `ok: true` stays: monitors and the guard suite read it, and the build identity rides beside it.
+  sendJson(res, 200, {
+    ok: true,
+    ...livenessPayload(resolveBuildInfo(process.env), process.uptime()),
+  })
 }
 
 /**
@@ -43,6 +47,26 @@ async function ready(_req: IncomingMessage, res: ServerResponse): Promise<void> 
     resolveBuildInfo(process.env),
   )
   sendJson(res, readinessHttpStatus(payload.status), payload)
+}
+
+/**
+ * GET /readyz — the unauthenticated readiness probe (see guard.ts). The same checks as /ready, but the
+ * body is only `{"ok":true|false}` and the status code is the answer, so it names no dependency and
+ * carries no version.
+ */
+async function readyz(_req: IncomingMessage, res: ServerResponse): Promise<void> {
+  const payload = await runReadiness(
+    [
+      {
+        name: 'database',
+        required: true,
+        run: () => Boolean(getRawDb().prepare('SELECT 1 AS ok').get()),
+      },
+    ],
+    resolveBuildInfo(process.env),
+  )
+  const code = readinessHttpStatus(payload.status)
+  sendJson(res, code, { ok: code === 200 })
 }
 
 /** GET /healthz — unauthenticated liveness probe (see guard.ts). Exactly `{"ok":true}`, nothing else. */
@@ -79,6 +103,12 @@ export const systemRoutes: Route[] = [
     path: '/ready',
     summary: 'readiness: database required, plugins optional; 503 when a required check fails',
     handler: ready,
+  },
+  {
+    method: 'GET',
+    path: '/readyz',
+    summary: 'unauthenticated readiness probe, returns only {"ok":true|false}; 503 when not ready',
+    handler: readyz,
   },
   {
     method: 'GET',

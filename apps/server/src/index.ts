@@ -6,6 +6,7 @@
  *
  *   GET  /health          liveness (version from the build, no paths)
  *   GET  /ready           readiness (database required, plugins optional)
+ *   GET  /readyz          readiness probe without a token, {"ok":true|false} only
  *   GET  /decks           decks with card/due/new counts
  *   GET  /cards           browse cards (?deckId=&due=1&limit=)
  *   POST /review          grade one card (executeReview)

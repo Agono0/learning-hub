@@ -208,8 +208,25 @@ export function colourWithoutPair(
 
 export type Catalog = Readonly<Record<string, string>>
 
+/**
+ * The argument names a message takes. Only top-level `{name}` and `{name, plural|select, ...}` count:
+ * the words inside a plural branch (`{nothing}`, `{# part}`) are text, and a translation is free to
+ * word them differently, so reading them as arguments reported a false mismatch.
+ */
 function placeholders(text: string): string[] {
-  return [...text.matchAll(/\{([a-zA-Z0-9_]+)\s*[,}]/g)].map((m) => m[1]).sort()
+  const names: string[] = []
+  let depth = 0
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i]
+    if (ch === '{') {
+      if (depth === 0) {
+        const m = /^\{([a-zA-Z0-9_]+)\s*[,}]/.exec(text.slice(i))
+        if (m) names.push(m[1]!)
+      }
+      depth++
+    } else if (ch === '}' && depth > 0) depth--
+  }
+  return names.sort()
 }
 
 export interface CoverageReport {

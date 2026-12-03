@@ -142,6 +142,14 @@ describe('localisation coverage (REL-705)', () => {
     expect(coverageProblems(report, null).length).toBe(5)
   })
 
+  it('reads a plural message by its argument, not by the words in its branches', () => {
+    const en = { n: '{count, plural, =0 {nothing} one {# part} other {# parts}}' }
+    const ar = { n: '{count, plural, zero {لا شيء} one {جزء واحد} other {# جزء}}' }
+    expect(coverageReport('ar', en, ar).placeholderMismatches).toEqual([])
+    const wrong = { n: '{total, plural, other {# جزء}}' }
+    expect(coverageReport('ar', en, wrong).placeholderMismatches).toEqual(['n'])
+  })
+
   it('asserts the stated number matches the computed one', () => {
     const report = coverageReport('ar', { a: 'x', b: 'y' }, { a: 'س' })
     expect(coverageProblems(report, 50)).toEqual(['ar: missing b'])

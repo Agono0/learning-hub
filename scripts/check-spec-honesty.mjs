@@ -27,7 +27,7 @@ import { join, relative } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const SPEC_DIR = 'docs/product-spec'
-const ENTRY_RE = /^###\s+([A-Za-z][A-Za-z0-9]{1,10}-\d+)\b/
+const ENTRY_RE = /^###\s+([A-Za-z][A-Za-z0-9]{1,10}-\d+(?:\.\d+)*)\b/
 const HEADER_COMMIT_RE = /repo checked at commit ([^\s.,)]+)/
 const COUNT_RE = /(\d+)\s+files?,\s*(\d+)\s+distinct entries/
 
