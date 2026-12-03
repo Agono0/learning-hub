@@ -106,7 +106,13 @@ describe('title and version', () => {
 
   it('is migration 538 and keeps the order', async () => {
     const { MIGRATIONS, assertMigrationOrder } = await import('../src/migrations')
-    expect(MIGRATIONS.at(-1)?.id).toBe(538)
+    /**
+     * 538 is registered, and the registry is in order. This asserted that 538 was the LAST entry
+     * until 543 landed, which made it a test that fails on someone else's correct change - and the
+     * next migration would break it again. "Last" is not a property of 538; being present and the
+     * order holding is what the case is about.
+     */
+    expect(MIGRATIONS.map((migration) => migration.id)).toContain(538)
     expect(() => assertMigrationOrder(MIGRATIONS)).not.toThrow()
   })
 })
