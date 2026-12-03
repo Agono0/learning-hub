@@ -918,8 +918,27 @@ export async function mergeBackup(
         name: string
         type: string
         pk: number
+        notnull: number
+        dflt_value: string | null
       }[]
       const columns = tableInfo.map((c) => c.name)
+      // A backup written before a column existed cannot carry it. When that column is NOT NULL the
+      // insert dies on the constraint (decks.exportable was the first to bite), so the merge fills
+      // the column's own default, and a type-appropriate empty value when it has none.
+      const columnDefaults = new Map<string, unknown>()
+      for (const c of tableInfo) {
+        if (c.dflt_value !== null && c.dflt_value !== undefined) {
+          const unquoted = String(c.dflt_value).replace(/^'(.*)'$/s, '$1')
+          columnDefaults.set(
+            c.name,
+            /^(INT|REAL|NUM|BOOL)/i.test(c.type) && Number.isFinite(Number(unquoted))
+              ? Number(unquoted)
+              : unquoted,
+          )
+        } else if (c.notnull) {
+          columnDefaults.set(c.name, /^(INT|REAL|NUM|BOOL)/i.test(c.type) ? 0 : '')
+        }
+      }
       const columnSet = new Set(columns)
       const pkCols = tableInfo.filter((c) => c.pk > 0)
       const singleIntPk =
@@ -1150,6 +1169,9 @@ export async function mergeBackup(
       for (const rawInc of incomingRows) {
         // 1. Remap foreign keys using parent idMaps
         const remapped: Record<string, unknown> = { ...rawInc }
+        for (const [col, value] of columnDefaults) {
+          if (remapped[col] === undefined) remapped[col] = value
+        }
         let missingParent = false
         for (const fk of fks) {
           const val = remapped[fk.fromCol]
