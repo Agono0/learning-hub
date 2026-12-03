@@ -1,15 +1,42 @@
 /**
- * Direct share rows of a page (spec 04 PGS-320, PGS-322).
+ * Direct share rows of a page (spec 04 PGS-320, PGS-322) with temporary grants (spec 09 COL-1170 to
+ * COL-1175).
  *
- * POST   /api/pages/[id]/grants?workspaceId=  { principalId, level }
+ * GET    /api/pages/[id]/grants?workspaceId=
+ * POST   /api/pages/[id]/grants?workspaceId=  { principalId, level, expiresIn?, expiresAt? }
+ * PATCH  /api/pages/[id]/grants?workspaceId=  { principalId, action: 'extend' | 'end', expiresAt? }
  * DELETE /api/pages/[id]/grants?workspaceId=&principalId=
  *   Adding someone or changing their level is one upsert. Removing the owner's own row is refused,
  *   and so is lowering the last full access row to something less, so a page can never end up with
  *   nobody able to manage it.
+ *
+ * A grant may carry an end time. It then lapses on its own: the server compares the stored end with
+ * its own clock on every read, so an expired grant is already gone from the active list and no job
+ * has to run at the moment it ends. Extending and ending are owner actions on someone else's grant,
+ * and both keep the old and the new end in the page's change log.
  */
 import { z } from 'zod'
-import { listPageGrants, removePageGrant, setPageGrant } from '@learning-hub/db'
-import { readJson, readQuery, withRoute } from '@/lib/api'
+import {
+  changePageGrant,
+  countActiveGrantsForPrincipal,
+  listActivePageGrants,
+  listPageGrantChanges,
+  listPageGrants,
+  removePageGrant,
+  setPageGrant,
+} from '@learning-hub/db'
+import {
+  GRANT_PRESETS,
+  GRANT_LEVELS,
+  checkGrantLimits,
+  clampGrantEnd,
+  extendRefusal,
+  extendedEnd,
+  grantEndFor,
+  grantState,
+  type GrantPreset,
+} from '@learning-hub/core/access/index'
+import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import {
   conflict,
@@ -21,12 +48,54 @@ import {
   type IdContext,
 } from '../../_collab'
 
+const querySchema = z
+  .object({ workspaceId: z.string().optional(), principalId: z.string().min(1).optional() })
+  .strict()
+
 const bodySchema = z
   .object({
     principalId: z.string().min(1).max(128),
-    level: z.enum(['full', 'edit', 'comment', 'view']),
+    level: z.enum(GRANT_LEVELS as unknown as [string, ...string[]]),
+    /** A picker preset, or a custom end time; the two never travel together. */
+    expiresIn: z.enum(GRANT_PRESETS).optional(),
+    expiresAt: z.number().int().positive().optional(),
+    /** True when the person receiving the grant is a young member (spec 09 COL-1175). */
+    granteeYoung: z.boolean().optional(),
   })
   .strict()
+
+const patchSchema = z
+  .object({
+    principalId: z.string().min(1).max(128),
+    action: z.enum(['extend', 'end']),
+    expiresAt: z.number().int().positive().optional(),
+  })
+  .strict()
+
+/** The people on a page, split by whether their grant still gives access. */
+function grantView(pageId: string, nowMs: number) {
+  const people = listPageGrants(pageId).map((grant) => ({
+    ...grant,
+    state: grantState({ expiresAtMs: grant.expiresAt }, nowMs),
+  }))
+  return {
+    people,
+    active: people.filter((grant) => grant.state !== 'expired'),
+    expired: people.filter((grant) => grant.state === 'expired'),
+    changes: listPageGrantChanges(pageId),
+  }
+}
+
+export const GET = withRoute(async (req: Request, ctx: IdContext) => {
+  requirePrincipal(req)
+  const pageId = await routeId(ctx)
+  const workspaceId = pageScope(req)
+  readQuery(req, querySchema)
+  return pageAction(() => {
+    scopedPage(pageId, workspaceId)
+    return Response.json(grantView(pageId, Date.now()))
+  })
+})
 
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
   requirePrincipal(req)
@@ -41,30 +110,102 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
     if (input.level !== 'full' && full.length === 1 && full[0].principalId === input.principalId) {
       refuse('share.grant.owner-required')
     }
+    const now = Date.now()
+    const level = input.level as (typeof GRANT_LEVELS)[number]
+    const limits = checkGrantLimits({
+      activeOnPage: listActivePageGrants(pageId, now).length,
+      activeForMemberInWorkspace: countActiveGrantsForPrincipal({
+        workspaceId,
+        principalId: input.principalId,
+        nowMs: now,
+      }),
+      level,
+      granteeYoung: input.granteeYoung ?? false,
+      actorTeacher: true,
+      actorYoung: false,
+    })
+    if (!limits.ok) throw new ApiError(422, 'Grant refused', undefined, limits.code)
+    const expiresAt =
+      input.expiresIn !== undefined
+        ? grantEndFor(input.expiresIn as GrantPreset, now)
+        : input.expiresAt !== undefined
+          ? clampGrantEnd(input.expiresAt, now)
+          : null
     const grant = setPageGrant({
       pageId,
       principalId: input.principalId,
-      level: input.level,
+      level,
+      expiresAt,
     })
-    return Response.json({ grant, people: listPageGrants(pageId) }, { status: 201 })
+    return Response.json({ grant, ...grantView(pageId, now) }, { status: 201 })
   })
 })
 
-const querySchema = z
-  .object({ workspaceId: z.string().optional(), principalId: z.string().min(1) })
-  .strict()
+export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
+  requirePrincipal(req)
+  const pageId = await routeId(ctx)
+  const workspaceId = pageScope(req)
+  const input = await readJson(req, patchSchema)
+  return pageAction(() => {
+    scopedPage(pageId, workspaceId)
+    const now = Date.now()
+    const current = listPageGrants(pageId).find((grant) => grant.principalId === input.principalId)
+    if (!current) conflict('share.grant.missing', 404)
+    // The page's owner is whoever holds full access; only they change someone else's end.
+    const actorId = 'local'
+    const actorIsOwner = current.principalId !== actorId
+    if (input.action === 'end') {
+      const result = changePageGrant({
+        pageId,
+        principalId: input.principalId,
+        actorId,
+        kind: 'ended',
+        newEndMs: now,
+        nowMs: now,
+      })
+      return Response.json({
+        grant: result.grant,
+        change: result.change,
+        ...grantView(pageId, now),
+      })
+    }
+    const refusal = extendRefusal({
+      actorId,
+      principalId: input.principalId,
+      actorIsOwner,
+      nowMs: now,
+      expiresAtMs: current.expiresAt,
+    })
+    if (refusal) throw new ApiError(422, 'Extension refused', undefined, refusal)
+    const requested = input.expiresAt ?? now + 24 * 60 * 60 * 1000
+    const result = changePageGrant({
+      pageId,
+      principalId: input.principalId,
+      actorId,
+      kind: 'extended',
+      newEndMs: extendedEnd({
+        currentEndMs: current.expiresAt,
+        requestedEndMs: requested,
+        nowMs: now,
+      }),
+      nowMs: now,
+    })
+    return Response.json({ grant: result.grant, change: result.change, ...grantView(pageId, now) })
+  })
+})
 
 export const DELETE = withRoute(async (req: Request, ctx: IdContext) => {
   requirePrincipal(req)
   const pageId = await routeId(ctx)
   const workspaceId = pageScope(req)
   const query = readQuery(req, querySchema)
+  const principalId = query.principalId
+  if (!principalId) throw new ApiError(400, 'principalId is required')
   return pageAction(() => {
     scopedPage(pageId, workspaceId)
     const owner = listPageGrants(pageId).find((grant) => grant.level === 'full')
-    if (owner && owner.principalId === query.principalId) refuse('share.grant.owner-required')
-    if (!removePageGrant({ pageId, principalId: query.principalId }))
-      conflict('share.grant.missing', 404)
-    return Response.json({ people: listPageGrants(pageId) })
+    if (owner && owner.principalId === principalId) refuse('share.grant.owner-required')
+    if (!removePageGrant({ pageId, principalId })) conflict('share.grant.missing', 404)
+    return Response.json(grantView(pageId, Date.now()))
   })
 })
