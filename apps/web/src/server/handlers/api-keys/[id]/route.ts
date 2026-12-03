@@ -6,7 +6,7 @@
 import { z } from 'zod'
 import { apiKeysRepo } from '@learning-hub/db'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { assertClaim, requirePrincipal } from '@/lib/auth'
 import { l7Guard } from '../../l7-errors'
 
 type Ctx = { params: Promise<{ id: string }> }
@@ -17,7 +17,9 @@ const patchSchema = z.object({
 })
 const rotateSchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),
-  actorId: z.string().trim().min(1).max(200),
+  // A claim, not a field: the owner is the verified principal. Sent only by callers that
+  // still assert it; absent means the route uses the session's actor.
+  actorId: z.string().trim().min(1).max(200).optional(),
 })
 
 export const PATCH = withRoute(async (req: Request, ctx: Ctx) => {
@@ -33,10 +35,12 @@ export const PATCH = withRoute(async (req: Request, ctx: Ctx) => {
 
 /** Rotation: one action that makes the replacement and revokes the old key (rule 9). */
 export const POST = withRoute(async (req: Request, ctx: Ctx) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   const { id } = await ctx.params
   const b = await readJson(req, rotateSchema)
-  const out = l7Guard(() => apiKeysRepo.rotateApiKey(id, b.workspaceId, b.actorId))
+  assertClaim(principal, b.actorId)
+  const actorId = principal.actorId
+  const out = l7Guard(() => apiKeysRepo.rotateApiKey(id, b.workspaceId, actorId))
   if (!out) throw new ApiError(404, 'Key not found')
   return Response.json(out, { status: 201 })
 })

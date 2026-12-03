@@ -22,11 +22,11 @@ Header: spec read on `pr/206` at 8232eca1, code read at `origin/main` 16a06ea13e
 - **Repo placement:** `packages/core/src/blocks/markdown-inline.ts` (`wikilinkTarget`, `BLOCK_ID_TOKEN`), `packages/core/src/blocks/text.ts` (ref schema), test `packages/core/tests/obsidian-links.test.ts` ("round-trips heading, block anchor, alias and embed wikilinks").
 - **Dependencies:** block and inline model in folder 60 (`02-block-markdown-as-built.md`); entry numbers there are not repeated.
 - **Acceptance:**
-  - [ ] `[[Plan#^01ARZ3NDEKTSV4RRFFQ69G5FAV|see]]` parses to a block id, an alias and no heading, and writes back unchanged.
-  - [ ] `[[Plan#^SHORT]]` parses as heading text `^SHORT`.
-  - [ ] A title containing `#` is not written as a wikilink.
-  - [ ] `![[Plan]]` round trips with `embed` true.
-- **Test plan:** the existing round trip test; add cases for rules 2 (wrong length), 4 and 5.
+  - [x] `[[Plan#^01ARZ3NDEKTSV4RRFFQ69G5FAV|see]]` parses to a block id, an alias and no heading, and writes back unchanged.
+  - [x] `[[Plan#^SHORT]]` parses as heading text `^SHORT`.
+  - [x] A title containing `#` is not written as a wikilink.
+  - [x] `![[Plan]]` round trips with `embed` true.
+- **Test plan:** the existing round trip test; `packages/core/tests/obsidian-link-syntax.test.ts` adds cases for rules 1 to 7 (wrong-length and non-base32 block fragments, lower-case ids, empty alias, `#` and `|` splitting, line break and unclosed `[[` as literal text, each write refusal in rule 5, the page-id branch, and the ref schema). Ran locally with vitest, eslint, prettier and a targeted tsc. Not run: the db-level cross-workspace check (OLG-003) and any browser check.
 - **Sources:** `packages/core/src/blocks/markdown-inline.ts`, `packages/core/src/blocks/text.ts`, commit 91b9747b; read.
 - **Baseline:** `[x]` parse and write. `[ ]` no escaping form for a title that holds `#` (rule 5 makes it fall to the other write branch).
 - **Arabic and RTL:** titles, headings and aliases are carried as Unicode text with no direction work. Fragment matching is in OLG-002.
@@ -130,7 +130,7 @@ Header: spec read on `pr/206` at 8232eca1, code read at `origin/main` 16a06ea13e
   - [ ] A failed request shows the rose notice.
 - **Test plan:** the layout unit test exists. Rendering, RTL and click behavior have no test; they need a Playwright spec in `apps/web/tests/ui` (CI only).
 - **Sources:** `apps/web/src/components/pages/LinksPanel.tsx`; read in full.
-- **Baseline:** `[x]` layout. `[ ]` the graph nodes are click targets on SVG `g` with no keyboard access or role; `[unverified]` against the accessibility entries.
+- **Baseline:** `[x]` layout. `[x]` graph nodes other than the centre are `role=button` with a title label, `tabIndex` 0 and Enter or Space to open (a4/spec-05-graph-a11y); the centre is not a control. `[ ]` no Playwright keyboard spec yet.
 - **Arabic and RTL:** `dir="auto"` per row; the SVG labels are not direction aware.
 
 ### OLG-006 Anchor list for the link menu

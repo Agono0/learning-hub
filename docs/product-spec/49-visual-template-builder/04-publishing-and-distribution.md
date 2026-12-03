@@ -148,9 +148,9 @@ Terms used here: a **draft** is the creator's working copy. A **release** is an 
 - **Repo placement:** `packages/core/src/share-channels/engine.ts` (token claims, extend, `unknown` how best to version the token without breaking `lh2.` tokens).
 - **Dependencies:** VTB-410.
 - **Acceptance:**
-  - [ ] View never installs anything.
-  - [ ] Remix off by default and credits the original when on.
-  - [ ] Rotating the secret refuses old tokens.
+  - [x] View never installs anything.
+  - [x] Remix off by default and credits the original when on.
+  - [x] Rotating the secret refuses old tokens.
 - **Test plan:** unit (token levels), handler.
 - **Sources:** Webstudio share link types (view, content, build, admin) and clone permission, with a note that a Pro tier can disable copying: https://docs.webstudio.is/university/foundations/share-links (verified). Our levels and defaults differ and the paid gating is not adopted.
 - **Baseline:** `[~]` invite and link visibility exist; recipient levels do not.
@@ -176,7 +176,7 @@ Terms used here: a **draft** is the creator's working copy. A **release** is an 
 - **Acceptance:**
   - [ ] Install creates pages and a subscription and nothing else.
   - [ ] Removal defaults to keeping learner data.
-  - [ ] Duplicate install refused.
+  - [x] Duplicate install refused.
 - **Test plan:** handler, UI, manual (file import offline).
 - **Sources:** our design.
 - **Baseline:** `[ ]`.

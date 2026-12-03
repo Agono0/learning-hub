@@ -72,7 +72,7 @@ function Field({
         </p>
       )}
       {hasError && (
-        <p id={`${id}-error`} dir="auto" className="text-xs text-danger-text">
+        <p id={`${id}-error`} role="alert" dir="auto" className="text-xs text-danger-text">
           {error}
         </p>
       )}

@@ -203,7 +203,7 @@ export function SelfExplanationStudio({
               setActiveTab('derivation_workbench')
             }}
           >
-            <Brain className="mr-1.5 h-4 w-4 text-ac-text" /> Derivation Workbench
+            <Brain className="me-1.5 h-4 w-4 text-ac-text" /> Derivation Workbench
           </Button>
 
           <Button
@@ -213,7 +213,7 @@ export function SelfExplanationStudio({
               setActiveTab('schema_inversion')
             }}
           >
-            <Zap className="mr-1.5 h-4 w-4 text-status-warning-text" /> Boundary Inversion
+            <Zap className="me-1.5 h-4 w-4 text-status-warning-text" /> Boundary Inversion
           </Button>
 
           <Button
@@ -223,7 +223,7 @@ export function SelfExplanationStudio({
               setActiveTab('proof_chain')
             }}
           >
-            <Layers className="mr-1.5 h-4 w-4 text-status-success-text" /> Proof Chain
+            <Layers className="me-1.5 h-4 w-4 text-status-success-text" /> Proof Chain
           </Button>
 
           <Button
@@ -233,7 +233,7 @@ export function SelfExplanationStudio({
               setActiveTab('fsrs_deck')
             }}
           >
-            <Sparkles className="mr-1.5 h-4 w-4 text-ac-text" /> FSRS Deck ({fsrsCards.length})
+            <Sparkles className="me-1.5 h-4 w-4 text-ac-text" /> FSRS Deck ({fsrsCards.length})
           </Button>
         </div>
 
@@ -324,7 +324,7 @@ export function SelfExplanationStudio({
                         key={rule}
                         type="button"
                         onClick={() => handleRuleClick(rule)}
-                        className={`rounded-lg border p-2.5 text-left text-xs transition-all ${
+                        className={`rounded-lg border p-2.5 text-start text-xs transition-all ${
                           isSelected
                             ? 'border-(--ac-strong) bg-indigo-600/10 text-ac-text font-bold shadow-xs ring-1 ring-(--ac-strong)/40'
                             : 'border-neutral-200/60 dark:border-(--hub-border)/60 bg-white dark:bg-(--hub-panel) text-strong bg-neutral-100/30 dark:bg-(--hub-panel-2)/30'
@@ -363,7 +363,7 @@ export function SelfExplanationStudio({
                     setSelectedRule(null)
                   }}
                 >
-                  <RotateCcw className="mr-1.5 h-3.5 w-3.5" /> Clear
+                  <RotateCcw className="me-1.5 h-3.5 w-3.5" /> Clear
                 </Button>
 
                 <Button
@@ -371,7 +371,7 @@ export function SelfExplanationStudio({
                   disabled={!userText.trim() || !selectedRule}
                   onClick={handleEvaluateAttempt}
                 >
-                  <Sparkles className="mr-1.5 h-4 w-4" /> Evaluate Justification
+                  <Sparkles className="me-1.5 h-4 w-4" /> Evaluate Justification
                 </Button>
               </div>
             </Panel>
@@ -380,7 +380,7 @@ export function SelfExplanationStudio({
           {/* Right Column: Feedback, Canonical Comparison & Deficiencies (5 cols) */}
           <div className="lg:col-span-5 flex flex-col gap-4">
             {currentTelemetry ? (
-              <Panel className="p-5 border-l-4 border-l-primary space-y-4">
+              <Panel className="p-5 border-s-4 border-l-primary space-y-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     {currentTelemetry.justificationType === 'principle_based' ? (
@@ -445,7 +445,7 @@ export function SelfExplanationStudio({
                 {/* Advance Step Button */}
                 {sessionState.currentStepIndex < currentProblem.steps.length - 1 && (
                   <Button variant="primary" className="w-full mt-2" onClick={handleAdvanceStep}>
-                    Advance to Next Derivation Step <ChevronRight className="ml-1.5 h-4 w-4" />
+                    Advance to Next Derivation Step <ChevronRight className="ms-1.5 h-4 w-4" />
                   </Button>
                 )}
               </Panel>
@@ -679,14 +679,14 @@ export function SelfExplanationStudio({
 
               <div className="flex items-center gap-2">
                 <Button variant="ghost" onClick={handleCopyCards} disabled={fsrsCards.length === 0}>
-                  <Copy className="mr-1.5 h-3.5 w-3.5" /> Copy JSON
+                  <Copy className="me-1.5 h-3.5 w-3.5" /> Copy JSON
                 </Button>
                 <Button
                   variant="primary"
                   onClick={handleExportDeck}
                   disabled={fsrsCards.length === 0}
                 >
-                  <Download className="mr-1.5 h-3.5 w-3.5" /> Export to Review Engine
+                  <Download className="me-1.5 h-3.5 w-3.5" /> Export to Review Engine
                 </Button>
               </div>
             </div>
@@ -715,7 +715,7 @@ export function SelfExplanationStudio({
                     setActiveTab('derivation_workbench')
                   }}
                 >
-                  Start First Derivation Step <ArrowRight className="ml-1.5 h-4 w-4" />
+                  Start First Derivation Step <ArrowRight className="ms-1.5 h-4 w-4" />
                 </Button>
               </div>
             ) : (
