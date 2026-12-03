@@ -28,6 +28,7 @@ import type {
 } from '@/hub/protocol'
 import { serializeFormBody, serializeJsonBody, takeTransferables } from '@/hub/protocol'
 import { handleNetMessage } from './net-host'
+import { handleLanMessage } from './lan-host'
 import { recordRequest, scrubPath } from './request-timing'
 import { readThrough, type ReadResult } from './read-cache'
 
@@ -271,6 +272,8 @@ function handleWorkerMessage(worker: Worker, message: HubFromWorker): void {
     // Outbound network bridge (AI providers) — executed natively, streamed back.
     if (handleNetMessage(message, (reply, transfer) => worker.postMessage(reply, transfer ?? [])))
       return
+    if (handleLanMessage(message, (reply, transfer) => worker.postMessage(reply, transfer ?? [])))
+      return
     switch (message.type) {
       case 'ready': {
         if (message.persistent === false) {
@@ -310,7 +313,10 @@ function handleWorkerMessage(worker: Worker, message: HubFromWorker): void {
   }
 
   // Complete response (no `type` field — the protocol's bare reply shape).
-  if ('status' in message) {
+  // `'status' in message` is not enough: a `lan-write` frame carries status, headers and
+  // body too, and it is an outbound request rather than a reply. The bare reply shape is
+  // the only one without a `type` discriminant.
+  if (!('type' in message) && 'status' in message) {
     const res: HubResponseMessage = message
     const entry = pending.get(res.id)
     if (!entry) return

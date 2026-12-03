@@ -425,8 +425,8 @@ export default function Arena3DPage() {
     if (!record) return null
     const archetype = guardianForRun(record.stats.runs)
     return {
-      name: GUARDIANS[archetype].name,
-      tagline: GUARDIANS[archetype].tagline,
+      nameKey: GUARDIANS[archetype].nameKey,
+      taglineKey: GUARDIANS[archetype].taglineKey,
       boss: Number(challengeCount) >= BOSS_CHALLENGE_THRESHOLD,
     }
   }, [record, challengeCount])
@@ -435,7 +435,7 @@ export default function Arena3DPage() {
   // applies when it issues the run, so the gate announces the twist the
   // duel will actually get.
   const todayModifier = useMemo(
-    () => ARENA_MODIFIER_INFO[arenaModifierForDate(new Date().toISOString().slice(0, 10))],
+    () => arenaModifierForDate(new Date().toISOString().slice(0, 10)),
     [],
   )
 
@@ -698,7 +698,7 @@ export default function Arena3DPage() {
   const guardianProgress = arena ? 1 - arena.guardianHp / Math.max(1, arena.guardianMaxHp) : 0
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-6xl flex-col gap-6 px-4 pb-16 pt-6">
+    <div className="mx-auto flex min-h-dvh w-full max-w-6xl flex-col gap-6 px-4 pb-16 pt-6">
       <PageHeader title={tr('arena.page.title')} subtitle={tr('arena.page.subtitle')} />
 
       {/* 3D stage — decorative; never mounted for reduced motion. */}
@@ -786,9 +786,9 @@ export default function Arena3DPage() {
                 data-testid="guardian-preview"
               >
                 <Badge tone={guardianPreview.boss ? 'violet' : 'neutral'}>
-                  {guardianPreview.name}
+                  {tr(guardianPreview.nameKey)}
                 </Badge>
-                <span className="text-faint">{guardianPreview.tagline}</span>
+                <span className="text-faint">{tr(guardianPreview.taglineKey)}</span>
               </div>
             ) : null}
 
@@ -797,9 +797,11 @@ export default function Arena3DPage() {
               data-testid="modifier-preview"
             >
               <Badge tone="cyan">
-                {'\u2726'} {todayModifier.name}
+                {'\u2726'} {tr(ARENA_MODIFIER_INFO[todayModifier].nameKey)}
               </Badge>
-              <span className="text-faint">{todayModifier.description}</span>
+              <span className="text-faint">
+                {tr(ARENA_MODIFIER_INFO[todayModifier].descriptionKey)}
+              </span>
             </div>
 
             {record?.trial ? (
@@ -867,8 +869,8 @@ export default function Arena3DPage() {
                   className="rounded-lg border border-(--glass-border) p-3"
                   data-testid={`arena-bestiary-${key}`}
                 >
-                  <p className="text-sm font-semibold">{info.name}</p>
-                  <p className="mt-1 text-xs text-faint">{info.tagline}</p>
+                  <p className="text-sm font-semibold">{tr(info.nameKey)}</p>
+                  <p className="mt-1 text-xs text-faint">{tr(info.taglineKey)}</p>
                   {stats && stats.runs > 0 ? (
                     <div
                       className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-secondary"
@@ -1167,11 +1169,13 @@ export default function Arena3DPage() {
               <div className="flex items-center justify-between text-xs text-faint">
                 <span className="flex flex-wrap items-center gap-2">
                   <span data-testid="guardian-name">
-                    {guardian?.name ?? tr('arena.hud.guardianFallback')}
+                    {guardian
+                      ? tr(GUARDIANS[guardian.archetype].nameKey)
+                      : tr('arena.hud.guardianFallback')}
                   </span>
                   {modifier ? (
                     <Badge tone="cyan" data-testid="guardian-modifier-badge">
-                      {'\u2726'} {modifier.name}
+                      {'\u2726'} {tr(ARENA_MODIFIER_INFO[modifier.key].nameKey)}
                     </Badge>
                   ) : null}
                   {arena.boss ? (
@@ -1341,7 +1345,7 @@ export default function Arena3DPage() {
                     <CopyRunSummary
                       run={{
                         result: settlement.summary.result,
-                        guardianName: guardian.name,
+                        guardianName: tr(GUARDIANS[guardian.archetype].nameKey),
                         boss: guardian.boss,
                         rounds: settlement.summary.rounds,
                         correct: settlement.summary.correct,
@@ -1349,14 +1353,17 @@ export default function Arena3DPage() {
                         bestCombo: settlement.summary.bestCombo,
                         crits: settlement.summary.crits,
                         score: settlement.summary.score,
-                        modifierName: modifier?.name ?? null,
+                        modifierName: modifier
+                          ? tr(ARENA_MODIFIER_INFO[modifier.key].nameKey)
+                          : null,
                       }}
                     />
                   </div>
                 ) : null}
                 {modifier ? (
                   <p className="text-sm text-faint" data-testid="results-modifier">
-                    {'\u2726'} {modifier.name}: {modifier.description}
+                    {'\u2726'} {tr(ARENA_MODIFIER_INFO[modifier.key].nameKey)}:{' '}
+                    {tr(ARENA_MODIFIER_INFO[modifier.key].descriptionKey)}
                   </p>
                 ) : null}
                 {settlement.drill && settlement.drill.compared > 0 ? (
@@ -1540,6 +1547,6 @@ export default function Arena3DPage() {
           </div>
         </Panel>
       ) : null}
-    </main>
+    </div>
   )
 }

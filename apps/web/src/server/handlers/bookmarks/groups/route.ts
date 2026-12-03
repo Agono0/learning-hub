@@ -10,15 +10,13 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../pages/route'
 
-const LOCAL_ACTOR_ID = 'local'
-
 const postSchema = z.object({ name: z.string().min(1).max(200) })
 
 export const POST = withRoute(async (req: Request) => {
   const workspaceId = pageScope(req)
-  requirePrincipal(req, { workspaceId })
+  const principal = requirePrincipal(req, { allowMember: true, workspaceId })
   const body = await readJson(req, postSchema)
-  const result = bookmarksRepo.createGroup({ workspaceId, userId: LOCAL_ACTOR_ID }, body.name)
+  const result = bookmarksRepo.createGroup({ workspaceId, userId: principal.actorId }, body.name)
   if (!result.ok) return Response.json({ ok: false, error: result.error }, { status: 400 })
   return Response.json({ ok: true, group: result.group }, { status: 201 })
 })

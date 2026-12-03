@@ -361,7 +361,7 @@ export default function InboxOrganizePage() {
   })
 
   return (
-    <main dir={dir} className="mx-auto max-w-3xl space-y-4 p-4">
+    <div dir={dir} className="mx-auto max-w-3xl space-y-4 p-4">
       <PageHeader title={t('caporg.title')} subtitle={t('caporg.subtitle')} />
 
       {error && <Callout tone="danger">{error}</Callout>}
@@ -757,6 +757,6 @@ export default function InboxOrganizePage() {
           </ul>
         )}
       </section>
-    </main>
+    </div>
   )
 }

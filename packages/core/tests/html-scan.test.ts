@@ -24,7 +24,8 @@ import {
 /**
  * Known-fixture goldens: the expected values below were produced by the regex-based
  * implementation this scanner replaces (packages/core/src/ingest.ts at #147 head d271174),
- * so a mismatch means behavior changed.
+ * so a mismatch means behavior changed. One golden was updated on purpose: `<pre>` content now
+ * keeps its whitespace inside the fence (#1428, preToFence), where the regex version collapsed it.
  */
 const CORPUS = {
   frag: [
@@ -58,7 +59,7 @@ const CORPUS = {
 }
 const LEGACY = {
   frag: [
-    '# Title & One\n\nHello world — text.\n\n## Sub\n\n- a\n- b `x`\n\n```\ncode here\nline\n```\n\n> Quote\n\nend',
+    '# Title & One\n\nHello world — text.\n\n## Sub\n\n- a\n- b `x`\n\n```\ncode  here\n  line\n```\n\n> Quote\n\nend',
     '# Upper\n\n## Mixed\n\nnot headinga\nb\nc\n\nx',
     '# onenested\n\nafter tail\n\n### three\n\n#### four',
     'unclosed\n\n## closed\n\ntext',

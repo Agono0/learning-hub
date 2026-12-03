@@ -220,6 +220,11 @@ export * from './access'
 export * from './auth'
 export * from './security'
 export * from './private-vault'
+// The vault's conflict module repeats names other modules already own. The existing owner keeps the
+// package-level name; the vault's versions stay reachable as '@learning-hub/core/private-vault'.
+export { type Conflict } from './planner'
+export { type ConflictLogEntry, conflictLogEntry } from './local-sync/conflicts'
+export { findPlaintextColumns } from './vault/metadata'
 export * from './regions'
 export * from './vault/logs'
 export * from './vault/metadata'
@@ -301,6 +306,13 @@ export * from './reading/reader-line'
 export * from './reading/reader-settings'
 export * from './reading/reader-typography'
 export * from './reading/reader-position'
+export * from './reading/reader-fixed'
+// epub-fixed was the one reading module the barrel did not carry: ReaderBook imports imageOnlyNotice
+// from '@learning-hub/core' (since #1669), and without this line that import names a member the barrel
+// does not export, which is a compile error in apps/web that nothing on main could see.
+export * from './reading/epub-fixed'
+export * from './reading/reader-zoom'
+export * from './reading/book-search'
 export * as observabilityEvents from './observability/events'
 export * as observabilityCounts from './observability/counts'
 export * as observabilityReasons from './observability/reasons'
@@ -317,3 +329,11 @@ export * from './local-sync/lan-session-host'
 export * from './local-sync/session-runner'
 export * from './local-sync/pair-keys'
 export * from './local-sync/session-admission'
+// Both the study-session module and the local-sync admission module name a StartRequest
+// and a StartRefusal. The study-session pair keeps the plain names in the barrel and the
+// admission pair is namespaced, so neither module loses a symbol to the star exports.
+export type { StartRequest, StartRefusal } from './study-session'
+export type {
+  StartRequest as SessionStartRequest,
+  StartRefusal as SessionStartRefusal,
+} from './local-sync/session-admission'

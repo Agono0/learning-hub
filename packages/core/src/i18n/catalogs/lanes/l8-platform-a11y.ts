@@ -215,7 +215,7 @@ export const en: Record<string, string> = {
   'exam.retake.cooldown': 'Wait between sittings',
   'exam.retake.maxPerDay': 'Sittings per day',
   'exam.retake.hours': 'Hours to wait',
-  'exam.retake.perDay': 'Sittings in 24 hours',
+  'exam.retake.perDay': 'Sittings in {hours} hours',
   'exam.retake.wait.minutes': '{minutes} min',
   'exam.retake.wait.hours': '{hours} h {minutes} min',
   'exam.retake.blocked': 'You can sit this paper again in {wait}.',
@@ -251,6 +251,17 @@ export const en: Record<string, string> = {
   'exam.review.late': 'This answer arrived after the end and was not graded.',
   'exam.review.failed': 'The review did not load.',
   'exam.review.empty': 'This paper had no questions.',
+  'exam.review.practice': 'Practise {count} missed questions',
+  'exam.review.practiceNote':
+    'These are the same cards in your review queue, so each answer is a real review.',
+  'exam.review.practiceNone': 'None of the missed questions can be reviewed right now.',
+  'exam.review.practiceUnavailable':
+    '{count} missed questions cannot be reviewed now: suspended or buried.',
+  'exam.review.practiceCapped':
+    'The review queue takes {limit} cards at a time: this is the first {count} of {total}.',
+  'exam.review.practiceWrong': '{count} wrong',
+  'exam.review.practiceBlank': '{count} not answered',
+  'exam.review.practiceLate': '{count} answered too late',
   'exam.history.profile': 'Paper',
   'exam.history.allProfiles': 'All papers',
   'exam.resume.title': 'Sittings you left open',
@@ -471,7 +482,7 @@ export const ar: Record<string, string> = {
   'exam.retake.cooldown': 'انتظار بين الجلسات',
   'exam.retake.maxPerDay': 'جلسات في اليوم',
   'exam.retake.hours': 'ساعات الانتظار',
-  'exam.retake.perDay': 'جلسات خلال 24 ساعة',
+  'exam.retake.perDay': 'جلسات خلال {hours} ساعة',
   'exam.retake.wait.minutes': '{minutes} د',
   'exam.retake.wait.hours': '{hours} س {minutes} د',
   'exam.retake.blocked': 'يمكنك أداء هذه الورقة مرة أخرى بعد {wait}.',
@@ -507,6 +518,17 @@ export const ar: Record<string, string> = {
   'exam.review.late': 'وصلت هذه الإجابة بعد النهاية ولم تُحتسب.',
   'exam.review.failed': 'تعذّر تحميل المراجعة.',
   'exam.review.empty': 'لم تكن في هذه الورقة أسئلة.',
+  'exam.review.practice': 'تدرّب على {count} سؤالا أخطأت فيه',
+  'exam.review.practiceNote':
+    'هذه البطاقات نفسها في قائمة مراجعتك، فكل إجابة مراجعة حقيقية.',
+  'exam.review.practiceNone': 'لا يمكن مراجعة أي من الأسئلة المفقودة الآن.',
+  'exam.review.practiceUnavailable':
+    '{count} من الأسئلة المفقودة لا يمكن مراجعتها الآن: موقوفة أو مدفونة.',
+  'exam.review.practiceCapped':
+    'قائمة المراجعة تقبل {limit} بطاقة في المرة: هذه أول {count} من {total}.',
+  'exam.review.practiceWrong': '{count} خاطئة',
+  'exam.review.practiceBlank': '{count} بلا إجابة',
+  'exam.review.practiceLate': '{count} إجابة متأخرة',
   'exam.history.profile': 'الورقة',
   'exam.history.allProfiles': 'كل الأوراق',
   'exam.resume.title': 'جلسات تركتها مفتوحة',
