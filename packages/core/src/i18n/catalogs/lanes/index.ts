@@ -37,6 +37,7 @@ import * as l9d from './l9d-tutor-lifecycle'
 import * as l10A from './l10a-arena-economy'
 import * as l10B from './l10b-inbox-insights'
 import * as l10C from './l10c-studios'
+import * as t7 from './t7-ambient-resurface'
 import * as tutorPage from './tutor-page'
 import * as l11 from './l11-template-builder'
 import * as l12 from './l12-device-discovery'
@@ -113,6 +114,7 @@ import * as t5 from './t5-platform-edges'
 import * as transportPanel from './transport-panel'
 
 export const LANE_FILES = {
+  't7-ambient-resurface': t7,
   'tutor-page': tutorPage,
   'l11b-share-reach': l11bsr,
   'l15-security-settings': l15sec,
