@@ -19,7 +19,7 @@
  */
 
 import { useEffect, useState } from 'react'
-import { SETTINGS_REGISTRY, loadSetting } from '@learning-hub/core'
+import { SETTINGS_REGISTRY, loadSetting } from '@learning-hub/core/settings/registry'
 import type { SettingValue } from '@learning-hub/core'
 
 /** Custom event name broadcast on every write (same-tab storage events). */

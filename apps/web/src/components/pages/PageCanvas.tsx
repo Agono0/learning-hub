@@ -19,7 +19,9 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import * as pageRules from '@learning-hub/core/pages/index'
 import * as shareSurface from '@learning-hub/core/pages/share-surface'
-import { BUILTIN_SPECS, toPlainText, type Block } from '@learning-hub/core/blocks/index'
+import { toPlainText } from '@learning-hub/core/blocks/text'
+import { BLOCK_KIND_TYPES } from '@learning-hub/core/blocks/kinds'
+import type { Block } from '@learning-hub/core/blocks/tree'
 import type { Page } from '@learning-hub/core/pages/index'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
@@ -716,9 +718,9 @@ export function PageCanvas() {
                       value={blockType}
                       onChange={(e) => setBlockType(e.target.value)}
                     >
-                      {BUILTIN_SPECS.map((spec) => (
-                        <option key={spec.type} value={spec.type}>
-                          {t(`pageCanvas.type.${spec.type}`)}
+                      {BLOCK_KIND_TYPES.map((kind) => (
+                        <option key={kind} value={kind}>
+                          {t(`pageCanvas.type.${kind}`)}
                         </option>
                       ))}
                     </select>

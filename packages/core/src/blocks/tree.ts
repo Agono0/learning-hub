@@ -23,7 +23,8 @@ import {
   rebalancedPositions,
   sortSiblings,
 } from './order'
-import { normalizeRuns, runsSchema, type Runs } from './text'
+import { normalizeRuns, type Runs } from './text'
+import { runsSchema } from './text-schema'
 
 export interface Block {
   id: string
