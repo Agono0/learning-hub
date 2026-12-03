@@ -14,8 +14,12 @@ const t0: Translate = (key) => key
 
 /**
  * The review surface for co-editing (COL-010, COL-011 UI): the conflicts a merge kept, and the local
- * undo groups, in the page panel. The host supplies the facts. Until the conflict store and the undo
- * stack are wired to a page, both sections say plainly that there is nothing to review.
+ * undo groups, in the page panel. The host supplies the facts.
+ *
+ * The undo groups come from the page's own session today. The conflicts section has no page
+ * producer yet: its producer is the database row merge (`mergeField`, COL-011), so the section is
+ * left out of the layout until that path has something to put in it. An always-empty Conflicts box
+ * reads to a person as a broken feature, which it is not.
  */
 export function CollabReviewPanel({
   facts,
@@ -38,9 +42,11 @@ export function CollabReviewPanel({
       <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
         {t('collab.review.hint')}
       </p>
-      <div className="mt-3">
-        <ConflictLog conflicts={conflicts} t={t} />
-      </div>
+      {conflicts.length > 0 ? (
+        <div className="mt-3">
+          <ConflictLog conflicts={conflicts} t={t} />
+        </div>
+      ) : null}
       <div className="mt-3">
         <UndoGroups entries={undo} t={t} />
       </div>
