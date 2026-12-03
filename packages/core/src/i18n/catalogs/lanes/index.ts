@@ -158,6 +158,8 @@ import * as a16ib from './a16-idea-inbox'
 import * as l7d from './l7d-resurface'
 import * as l13b from './l13b-reminders-catchup'
 import * as l7f from './l7f-observed'
+
+import * as a16eg from './a16-exam-grading'
 import * as l5ao from './l5-access-overview'
 import * as a16n from './a16-nav'
 import * as l14b from './l14b-graph-history-empty'
@@ -330,6 +332,7 @@ export const LANE_FILES = {
   'l7f-observed': l7f,
   'l5-access-overview': l5ao,
   'a16-maint': a16m,
+  'a16-exam-grading': a16eg,
   'a16-arabic-input': a16ai,
   'a16-capture-accessibility': a16ca,
   'a16-capture-reliability': a16cr,
