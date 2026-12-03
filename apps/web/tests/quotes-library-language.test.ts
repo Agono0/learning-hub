@@ -33,7 +33,9 @@ beforeAll(async () => {
   item = await import('../src/server/handlers/quotes/[id]/route')
   // lang=all needs a row in more than one language; the Arabic row is created by the first test
   // below, so seed the English one here.
-  await quotes.POST(req('POST', { text: 'Knowledge is light', author: 'Sample Writer', language: 'en' }))
+  await quotes.POST(
+    req('POST', { text: 'Knowledge is light', author: 'Sample Writer', language: 'en' }),
+  )
 })
 
 describe('POST /api/quotes language', () => {
