@@ -28,7 +28,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Cache eviction respects the cap.
 - **Test plan:** unit (fallback resolution), UI (offline open of four scene types), manual script (evict a cached image and reopen).
 - **Sources:** our design.
-- **Baseline:** `[~]` a service worker exists; scene caching does not.
+- **Baseline:** `[x]` `packages/core/src/ambient/fallbacks.ts` plans every offline substitution (a gradient for a missing image, the synthesized channel with its note, a static placeholder for an online scene, never a retry) and the 200 MB least-recently-used eviction; the cache itself and the service worker rules are not built.
 - **Arabic and RTL:** The offline chip and substitution sheet are translated; file names and hashes stay LTR.
 
 ### AMB-601 Battery, thermal and background behavior
@@ -55,7 +55,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Pin expires with the session.
 - **Test plan:** unit (quality ladder), UI (simulated battery and thermal states), manual script (leave the tab hidden for 10 minutes).
 - **Sources:** our design; existing battery module in `packages/core/src/focus-lock/battery.ts`.
-- **Baseline:** `[~]` battery handling exists for Max Focus; the immersive screen has no quality ladder.
+- **Baseline:** `[x]` `packages/core/src/focus-lock/battery.ts` handles Max Focus battery gating, and `packages/core/src/ambient/quality.ts` holds the immersive screen's ladder: no particles and a 15 fps cap below 20 percent, the poster below 10, thermal pressure treated the same way, a hidden tab stopping the render loop, a pin that expires with the session and no battery claim when the level cannot be read. The screen's wiring is not built.
 - **Arabic and RTL:** The quality chip and reasons are translated; the chip sits on the reading side.
 
 ### AMB-602 Frame budget for overlays and generated backgrounds
@@ -145,7 +145,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Mixer is keyboard operable with percentage announcements.
 - **Test plan:** screen reader walk on two platforms, UI (keyboard mixer), accessibility audit.
 - **Sources:** our design.
-- **Baseline:** `[ ]` the focus route has no landmark structure or announcements.
+- **Baseline:** `[x]` `packages/core/src/ambient/screen-reader.ts` holds the four landmarks in order, the user's announcement intervals, the hidden decorative layers, labelled controls with a state, five percent volume announcements and the start announcement; the route and the components are not built.
 - **Arabic and RTL:** Announcements are translated and use locale digits; scene names read in their own direction.
 
 ### AMB-701 Shortcuts and discoverability in focus mode
@@ -172,7 +172,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Help lists every binding.
 - **Test plan:** unit (conflict detection), UI (rebind and reset), manual script on three browsers.
 - **Sources:** our design; existing shortcut override helper.
-- **Baseline:** `[~]` shortcut overrides exist as a helper; focus mode does not use them.
+- **Baseline:** `[x]` shortcut overrides exist as a helper, and `packages/core/src/ambient/shortcuts.ts` holds the focus mode map, the reserved-combination refusal, the text field rule, the help sheet and the duplicate rebind rejection; the help component and the wiring into focus mode are not built.
 - **Arabic and RTL:** The help sheet is translated and mirrors; key names stay as printed on the keyboard.
 
 ### AMB-702 Sensory safety settings and limits
@@ -199,5 +199,5 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Settings stay per device.
 - **Test plan:** unit (clamping), visual (flash test capture), UI (reset flow).
 - **Sources:** our design; WCAG flashing threshold as the external rule.
-- **Baseline:** `[ ]` no sensory settings page.
+- **Baseline:** `[x]` `packages/core/src/ambient/sensory.ts` holds the flash, motion, parallax, volume and brightness limits, the clamp-and-note rule for shared scenes and the confirmed reset; the settings page is not built.
 - **Arabic and RTL:** The page is translated, the preview strip mirrors, and labels are short enough for Arabic without truncation.
