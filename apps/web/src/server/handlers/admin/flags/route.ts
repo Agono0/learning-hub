@@ -34,6 +34,9 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const PATCH = withRoute(async (req: Request) => {
+  // The caller is settled before the body is read. Parsing first would answer an anonymous request
+  // with a 400 that describes the schema, which is a refusal every route here has to avoid.
+  requirePrincipal(req)
   const body = await readJson(req, patchSchema)
   // The same capability the admin settings route asks for: a flag flip changes what everyone in
   // the workspace can reach, so it is a workspace settings write, not a personal preference.
