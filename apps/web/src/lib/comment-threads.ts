@@ -13,9 +13,9 @@ import {
   recallFilter,
   rememberFilter,
   type FilterMemory,
-  type Thread,
   type ThreadFilter,
 } from '@learning-hub/core/comments/thread-state'
+import type { Thread } from '@learning-hub/core/comments/anchor'
 
 export { DEFAULT_THREAD_FILTER, THREAD_FILTERS }
 export type { ThreadFilter }
