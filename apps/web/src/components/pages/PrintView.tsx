@@ -17,8 +17,8 @@ import {
   pageExportFile,
   pageSheetAddress,
   pageSheetDirection,
-  type Block,
 } from '@learning-hub/core/pages/index'
+import type { Block } from '@learning-hub/core/blocks/index'
 import { fetchPageBlocks } from '@/lib/blocks-api'
 import { PrintBlocks } from './PrintBlocks'
 import { PagePrintSheet } from './PagePrintSheet'
