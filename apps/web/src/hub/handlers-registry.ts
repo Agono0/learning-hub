@@ -559,7 +559,6 @@ import * as threshold from '../server/handlers/threshold/route'
 import * as zpd from '../server/handlers/zpd/route'
 import * as productiveFailure from '../server/handlers/productive-failure/route'
 import * as peerInstruction from '../server/handlers/peer-instruction/route'
-import * as inquiry from '../server/handlers/inquiry/route'
 import * as reciprocalTeaching from '../server/handlers/reciprocal-teaching/route'
 import * as argumentation from '../server/handlers/argumentation/route'
 import * as anchored from '../server/handlers/anchored/route'
@@ -1187,7 +1186,6 @@ add('threshold', threshold)
 add('zpd', zpd)
 add('productive-failure', productiveFailure)
 add('peer-instruction', peerInstruction)
-add('inquiry', inquiry)
 add('reciprocal-teaching', reciprocalTeaching)
 add('argumentation', argumentation)
 add('anchored', anchored)
