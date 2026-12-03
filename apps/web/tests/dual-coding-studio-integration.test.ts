@@ -13,6 +13,8 @@ import {
   calculateDualCodingMetrics,
   CALIBRATED_DUAL_CODING_SCHEMATA,
 } from '@learning-hub/core/multimodal/dual-coding-engine'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+const en = createTranslator('en').t
 
 describe('Dual-Coding & Visuospatial Schematization Web Integration', () => {
   const schema = CALIBRATED_DUAL_CODING_SCHEMATA['bft_consensus_quorum']!
@@ -31,7 +33,7 @@ describe('Dual-Coding & Visuospatial Schematization Web Integration', () => {
       )
 
       expect(html).toContain('Dual-Coding &amp; Mayer CTML HUD')
-      expect(html).toContain('Paivio (1971) Additive Dual-Channel Model')
+      expect(html).toContain(en('studios.dual.paivio_1971_additive_dual'))
       expect(html).toContain('Verbal (Logogens)')
       expect(html).toContain('Visual (Imagens)')
       expect(html).toContain('Mayer CTML Compliance Score')

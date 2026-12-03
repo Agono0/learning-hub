@@ -6,6 +6,14 @@
  * module returns and never sends anything off the device.
  */
 import type { TemplateDocument } from '../template-doc/schema'
+import {
+  checkTemplateLink,
+  hasTemplateLinkConfirmation,
+  type TemplateLinkCheck,
+  type TemplateLinkProblem,
+} from './link-rules'
+
+export * from './link-rules'
 
 export const ACTION_EVENTS = ['tap', 'submit', 'open'] as const
 export type ActionEvent = (typeof ACTION_EVENTS)[number]
@@ -40,12 +48,14 @@ export interface ActionIssue {
   message: string
   path: string
   nodeId?: string
+  /** Set when a link was refused, so the host can show the matching translated text. */
+  reason?: TemplateLinkProblem
 }
 
 /** What the runner should do; produced only after validation passed. */
 export type ActionPlan =
   | { kind: 'navigate'; pageId: string }
-  | { kind: 'open-link'; url: string; needsConfirmation: boolean }
+  | { kind: 'open-link'; url: string; needsConfirmation: boolean; templateId: string }
   | { kind: 'start-review'; scope: string }
   | { kind: 'start-focus'; minutes: number }
   | { kind: 'set-variable'; id: string; value: unknown }
@@ -62,14 +72,10 @@ export interface ActionDependencies {
 
 const MAX_FOCUS_MINUTES = 240
 
-function readUrl(value: unknown): string | null {
-  if (typeof value !== 'string') return null
-  try {
-    const url = new URL(value)
-    return url.protocol === 'https:' || url.protocol === 'http:' ? url.toString() : null
-  } catch {
-    return null
-  }
+const LINK_REFUSALS: Record<TemplateLinkProblem, string> = {
+  invalid: 'openLink needs a readable https address',
+  'not-https': 'openLink only opens https addresses',
+  'query-too-long': 'openLink refuses a query string that is too long',
 }
 
 /** Check one action against the document. Returns an issue, or the plan to run it. */
@@ -96,9 +102,26 @@ export function checkAction(
       return { plan: { kind: 'navigate', pageId } }
     }
     case 'openLink': {
-      const url = readUrl(action.args.url)
-      if (!url) return bad('openLink needs an http(s) url')
-      return { plan: { kind: 'open-link', url, needsConfirmation: true } }
+      const raw = action.args.url
+      const checked: TemplateLinkCheck =
+        typeof raw === 'string' ? checkTemplateLink(raw) : { ok: false, reason: 'invalid' }
+      if (!checked.ok)
+        return {
+          issue: {
+            code: 'action-arg-invalid',
+            message: LINK_REFUSALS[checked.reason],
+            path: 'args',
+            reason: checked.reason,
+          },
+        }
+      return {
+        plan: {
+          kind: 'open-link',
+          url: checked.url,
+          needsConfirmation: true,
+          templateId: doc.templateId,
+        },
+      }
     }
     case 'startReview': {
       const scope = action.args.scope
@@ -241,7 +264,24 @@ export function validateActions(
   return issues
 }
 
-/** External links are confirmed once per address, on this device (VTB-320 rule 3). */
-export function needsLinkConfirmation(url: string, confirmed: ReadonlySet<string>): boolean {
-  return !confirmed.has(url)
+/** External links are confirmed once per template and address, on this device (VTB-320 rule 3). */
+export function needsLinkConfirmation(
+  templateId: string,
+  url: string,
+  confirmed: ReadonlySet<string>,
+): boolean {
+  return !hasTemplateLinkConfirmation(templateId, url, confirmed)
+}
+
+/** Every address the template can open from a tap, normalized and deduplicated, in node order. */
+export function templateLinkUrls(doc: TemplateDocument): string[] {
+  const urls = new Set<string>()
+  for (const node of Object.values(doc.nodes)) {
+    for (const action of readNodeActions(node.actions)) {
+      if (action.action !== 'openLink' || typeof action.args.url !== 'string') continue
+      const checked = checkTemplateLink(action.args.url)
+      if (checked.ok) urls.add(checked.url)
+    }
+  }
+  return [...urls]
 }

@@ -21,6 +21,7 @@ import {
   type CardArenaStats,
 } from '@learning-hub/core'
 import { withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const FRONT_MAX = 140
 
@@ -40,6 +41,7 @@ function frontOf(content: unknown): string {
 }
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const url = new URL(req.url)
   const limit = queryLimit(url.searchParams, 5, 20)
 

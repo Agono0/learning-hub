@@ -10,11 +10,13 @@ import { z } from 'zod'
 import { createTaskTag, listTaskTags } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
 import { taskErrorResponse } from '../tasks/_shared'
+import { requirePrincipal } from '@/lib/auth'
 
 /** GET /api/tasks-tags. */
-export async function GET() {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   return Response.json({ tags: listTaskTags() })
-}
+})
 
 const createSchema = z.object({
   name: z.string().min(1).max(100),
@@ -23,6 +25,7 @@ const createSchema = z.object({
 
 /** POST /api/tasks-tags — 201 with the row. */
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   try {
     const body = await readJson(req, createSchema)
     const tag = createTaskTag(body)

@@ -6,6 +6,9 @@
 import { parseTemplateDocument } from '../template-doc'
 import type { InstalledTemplate, MergeConflict } from './merge'
 import { parseVersion } from './version'
+import { checkLicence } from './licence'
+import { RECIPIENT_LEVELS, type RecipientLevel } from './recipient'
+import type { RecipientChoice } from './install-plan'
 
 export const INSTALLS_VERSION = 1 as const
 export const MAX_INSTALLS = 50
@@ -40,6 +43,18 @@ export function serializeInstalls(installs: readonly StoredInstall[]): string {
   return JSON.stringify({ version: INSTALLS_VERSION, installs: installs.slice(0, MAX_INSTALLS) })
 }
 
+/** A stored recipient choice that still passes the level and licence rules; anything else is dropped. */
+function readRecipient(v: unknown): RecipientChoice | undefined {
+  if (!isRecord(v)) return undefined
+  const level = v.level
+  if (typeof level !== 'string' || !(RECIPIENT_LEVELS as readonly string[]).includes(level))
+    return undefined
+  if (v.licence === null || v.licence === undefined)
+    return { level: level as RecipientLevel, licence: null }
+  const licence = checkLicence(v.licence)
+  return licence.ok ? { level: level as RecipientLevel, licence: licence.licence } : undefined
+}
+
 function readInstall(raw: unknown): StoredInstall | null {
   if (!isRecord(raw) || typeof raw.id !== 'string' || typeof raw.installedAt !== 'number')
     return null
@@ -52,6 +67,7 @@ function readInstall(raw: unknown): StoredInstall | null {
   for (const k of ['nodeState', 'varValues', 'fromRemoved'] as const)
     if (!isRecord(i[k])) return null
   if (!Array.isArray(i.backups) || !Array.isArray(i.movedByUpdate)) return null
+  const recipient = readRecipient(i.recipient)
   const updates = Array.isArray(raw.updates)
     ? raw.updates
         .filter(
@@ -78,6 +94,7 @@ function readInstall(raw: unknown): StoredInstall | null {
       fromRemoved: i.fromRemoved as Record<string, unknown>,
       backups: i.backups as InstalledTemplate['backups'],
       movedByUpdate: i.movedByUpdate as string[],
+      ...(recipient ? { recipient } : {}),
     },
   }
 }

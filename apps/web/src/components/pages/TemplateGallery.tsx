@@ -14,6 +14,7 @@ import {
   type VariableField,
 } from '@learning-hub/core/templates/gallery'
 import { templateFormVariables } from '@learning-hub/core/templates/variables'
+import { starterValues } from '@learning-hub/core/templates/builtins/index'
 import type { Translate } from './SuggestionPanel'
 
 const FALLBACK: Record<string, string> = {
@@ -284,13 +285,15 @@ export function TemplateGalleryView({
                         {t('template.gallery.disabled', { reason: card.disabledReason })}
                       </p>
                     ) : null}
-                    <button
-                      type="button"
-                      className="mt-1 min-h-11 rounded border px-3 text-xs"
-                      onClick={() => onDelete?.(card.id)}
-                    >
-                      {t('template.gallery.delete')}
-                    </button>
+                    {card.builtIn ? null : (
+                      <button
+                        type="button"
+                        className="mt-1 min-h-11 rounded border px-3 text-xs"
+                        onClick={() => onDelete?.(card.id)}
+                      >
+                        {t('template.gallery.delete')}
+                      </button>
+                    )}
                   </div>
                 )
               })}
@@ -578,11 +581,13 @@ export function TemplateGalleryPanel({
     const template = templates.find((item) => item.id === id)
     if (!template) return
     const variables = templateFormVariables(template.body, template.variables ?? [])
-    setForm({
-      templateId: id,
-      title: template.title,
-      fields: variableFields(variables, readRemembered(id)),
-    })
+    // A starter's date is today unless the learner changes it, so a dated review log arrives dated
+    // rather than with an empty placeholder in it.
+    const remembered = readRemembered(id)
+    const values = template.builtIn
+      ? { ...remembered, ...starterValues(variables, Date.now()) }
+      : remembered
+    setForm({ templateId: id, title: template.title, fields: variableFields(variables, values) })
     setNotice(null)
   }
 
