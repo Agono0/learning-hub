@@ -2205,9 +2205,12 @@ export const ar: Record<string, string> = {
     '{tables, plural, zero {لا جداول} one {جدول واحد} two {جدولان} few {# جداول} many {# جدولا} other {# جدول}}، {growing, plural, zero {لا شيء في نمو} one {واحد في نمو} two {اثنان في نمو} few {# في نمو} many {# في نمو} other {# في نمو}}، {when}',
   'diagnostics.hub.summary.fixture': '، أرقام تجريبية',
   'diagnostics.hub.when.justNow': 'قيس الآن',
-  'diagnostics.hub.when.minutes': 'قيس قبل {count} دقيقة',
-  'diagnostics.hub.when.hours': 'قيس قبل {count} ساعة',
-  'diagnostics.hub.when.days': 'قيس قبل {count} يوم',
+  'diagnostics.hub.when.minutes':
+    'قيس قبل {count, plural, zero {أقل من دقيقة} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
+  'diagnostics.hub.when.hours':
+    'قيس قبل {count, plural, zero {أقل من ساعة} one {ساعة واحدة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}}',
+  'diagnostics.hub.when.days':
+    'قيس قبل {count, plural, zero {أقل من يوم} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}',
   'diagnostics.hub.when.never': 'لم يقس قط',
   'diagnostics.hub.links.title': 'روابط الملاحظات والبطاقات',
   'diagnostics.hub.links.body':
