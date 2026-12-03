@@ -9,8 +9,9 @@
  * needs zero/one/two/few/many/other where English needs one/other, and a singular/plural ternary
  * cannot express a dual, so the words have to live in a catalog rather than in a conditional.
  *
- * The Arabic here was read by the lead under delegation, not by a native reviewer of the owner's
- * choosing. It is pinned by tests so a change to it is visible, not because those tests make it right.
+ * Read by the lead of the peer Instinct under delegation, not by a native Arabic reviewer chosen by the repo owner.
+ * The strings are pinned by tests so a change to them is visible, not because those tests make them
+ * right.
  */
 export const en: Record<string, string> = {
   'reachabilityBanner.offline':

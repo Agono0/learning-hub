@@ -60,7 +60,9 @@ describe('the pill speaks into the live region', () => {
     await waitFor(() => expect(spoken.join(' | ')).toContain(SERVER_LINE))
     const before = spoken.length
     window.dispatchEvent(new Event(REACHABLE_EVENT))
-    await waitFor(() => expect(document.querySelector('[data-testid="reachability-banner"]')).toBeNull())
+    await waitFor(() =>
+      expect(document.querySelector('[data-testid="reachability-banner"]')).toBeNull(),
+    )
     // The announce-once rule speaks when the pill appears, not when it leaves. Recorded rather than
     // asserted as desirable: a recovery announcement would be a new rule, not this one.
     expect(spoken.length).toBe(before)

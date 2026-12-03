@@ -49,10 +49,7 @@ describe('the pill can be dismissed for the session', () => {
 })
 
 describe('the pill uses that rule and has a way to dismiss it', () => {
-  const source = readFileSync(
-    join(process.cwd(), 'src/components/ReachabilityBanner.tsx'),
-    'utf8',
-  )
+  const source = readFileSync(join(process.cwd(), 'src/components/ReachabilityBanner.tsx'), 'utf8')
 
   it('decides visibility with the rule, not inline', () => {
     expect(source).toContain('bannerVisible(')

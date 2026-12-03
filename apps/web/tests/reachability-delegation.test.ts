@@ -49,7 +49,7 @@ const TABLE: [Reachability, ReachabilityEvent, Reachability][] = [
   ['offline', { type: 'request-succeeded' }, 'online'],
 ]
 
-describe('the connection state is the connectivity module\'s', () => {
+describe("the connection state is the connectivity module's", () => {
   it('answers all twelve state-and-event pairs exactly as the store did', () => {
     for (const [from, event, to] of TABLE) {
       expect(nextReachability(from, event), `${from} + ${event.type}`).toBe(to)

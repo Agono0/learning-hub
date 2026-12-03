@@ -2,11 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { REACHABLE_EVENT, UNREACHABLE_EVENT } from './transport'
-import {
-  observeConnection,
-  type ConnectivityState,
-  type FlapState,
-} from '../platform/connectivity'
+import { observeConnection, type ConnectivityState, type FlapState } from '../platform/connectivity'
 
 /**
  * Whether the app can reach its own backend.

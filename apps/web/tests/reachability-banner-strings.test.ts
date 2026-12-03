@@ -7,8 +7,8 @@
  * And the counted lines must be plurals in the catalog, because Arabic has a dual and a ternary
  * cannot produce one - the failure this catches is a line that is right for one and wrong for two.
  *
- * The Arabic was read by the lead under delegation, not by a native reviewer of the owner's choosing.
- * These assertions pin it so a change is visible; they do not make it correct.
+ * Read by the lead of the peer Instinct under delegation, not by a native Arabic reviewer chosen by the repo owner.
+ * These assertions pin the strings so a change is visible; they do not make them correct.
  */
 import { describe, expect, it } from 'vitest'
 import { createTranslator } from '@learning-hub/core/i18n/index'
