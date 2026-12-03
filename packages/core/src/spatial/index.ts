@@ -109,6 +109,37 @@ function linkedCardId(src: LocusSource): number | undefined {
 }
 
 /**
+ * Turns placed loci back into layout sources, so a palace can be re-arranged into another room
+ * archetype without losing its own places. The id is the number a generated locus id ends in
+ * (`locus-villa-7` gives 7); a locus whose id carries no usable number, or repeats one, gets the
+ * next free number. The card link is kept, and a locus without a card stays without one.
+ */
+export function lociToSources(
+  loci: ReadonlyArray<{ id: string; title: string; cardId?: number | undefined }>,
+): LocusSource[] {
+  const used = new Set<number>()
+  const numbered = loci.map((l) => {
+    const tail = /-(\d+)$/.exec(l.id)?.[1]
+    const n = tail === undefined ? NaN : Number(tail)
+    if (Number.isSafeInteger(n) && !used.has(n)) {
+      used.add(n)
+      return n
+    }
+    return null
+  })
+  let next = 1
+  return loci.map((l, i) => {
+    let id = numbered[i]
+    if (id === null || id === undefined) {
+      while (used.has(next)) next++
+      id = next
+      used.add(id)
+    }
+    return { id, title: l.title, cardId: l.cardId ?? null }
+  })
+}
+
+/**
  * Generates an architectural 3D spatial loci layout for cards in a room archetype.
  * Deterministic: same archetype + sources → same coordinates (loci never jump
  * between visits, which would break the spatial memory they exist to build).

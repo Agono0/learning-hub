@@ -235,8 +235,13 @@ The single place decisions live. Both sides of the push read and append here.
 - **Scope:** Deletion checks and audits.
 - **Status:** Decided.
 
-## 2026-12-02 - Proprietary licence, all rights reserved
+## 2026-12-02 - A test names the collection, not its members
 
+- **Decision:** A test that names two members of a collection is a hand-counted number wearing a test's clothes; the collection is the fixture, so the test iterates it.
+- **Why:** A named instance rots the moment a member is added, renamed or removed. The test keeps passing while covering less than it claims, and the number it encodes is never checked against the collection again.
+- **Scope:** Exam partial-credit refusal and its tests.
+- **Status:** Decided.
+## 2026-12-02 - Proprietary licence, all rights reserved
 - **Decision:** The repository is proprietary. `LICENSE` is replaced by an all-rights-reserved notice, copyright Abdelrhman Mohamed 2026, that grants no licence to anyone and names the prohibitions one per line: no copying, no modification, no redistribution, no derivative works, no commercial use, no sublicensing, no removing notices, and no use of the software or its source to train, fine-tune, distil, evaluate or benchmark machine-learning models or to build a dataset for that. It also states that no right is granted in the ideas, concepts, methods or designs described in the software. All 17 `package.json` files carry `"license": "SEE LICENSE IN LICENSE"` — chosen over `"UNLICENSED"` because it names the file that carries the terms, so npm and SPDX scanners read "proprietary, see LICENSE" rather than "unlicensed", and it stays correct if the terms are ever tightened. `THIRD-PARTY-NOTICES.md` is added and lists every LGPL, MPL and custom-licence dependency with its version. The README badge and its License section are updated to match.
 - **Why:** The user asked (WhatsApp, 2026-12-02 02:25 EET) that nobody be able to steal the code, modify the project, republish it or take the ideas. On visibility he reversed inside a minute: private at 02:26:31, then "طب خلاص" at 02:27:08, then public at 02:27:12, then the strictest licence at 02:27:23. The last instruction wins and it is public plus the strictest licence, and this block records the reversal rather than a settled preference, because it is not one. MIT granted everyone everything, which is the opposite of what he wants.
 - **Scope:** The whole `Agono0/learning-hub` tree: the licence text, every `package.json` license field, the third-party notices, and the README's licence statements. No product code changes.

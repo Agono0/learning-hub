@@ -18,6 +18,7 @@ import {
   CalendarRange,
   CalendarClock,
   ListFilter,
+  ListOrdered,
   Columns3,
   Compass,
   Cpu,
@@ -70,6 +71,7 @@ import {
   Scale,
   Search as SearchIcon,
   Share2,
+  ServerCog,
   Settings,
   Shapes,
   ShieldCheck,
@@ -87,6 +89,7 @@ import {
   Zap,
   MapPin,
   HeartPulse,
+  Building2,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
@@ -188,6 +191,7 @@ export const NAV: NavGroup[] = [
       { href: '/readiness', label: 'Exam readiness', icon: Target, shortLabel: 'Readiness' },
       { href: '/exam-prep', label: 'Exam prep', icon: CalendarClock, shortLabel: 'Prep' },
       { href: '/study-session', label: 'Study session', icon: ListFilter, shortLabel: 'Session' },
+      { href: '/study-session/timer', label: 'Study timer', icon: ListFilter, shortLabel: 'Timer' },
       { href: '/elaborative-interrogation', label: 'Elaborative Interrogation', icon: Sparkles },
       { href: '/free-recall', label: 'Free Recall', icon: Sparkles },
     ],
@@ -401,9 +405,12 @@ export const NAV: NavGroup[] = [
     defaultCollapsed: true,
     items: [
       { href: '/search', label: 'Search', icon: SearchIcon },
+      { href: '/collections', label: 'Collections', icon: ListOrdered },
       { href: '/notes', label: 'Notes', icon: PenTool },
       { href: '/inbox', label: 'Inbox', icon: Inbox },
       { href: '/inbox/rules', label: 'Inbox rules', icon: ListFilter },
+      { href: '/capture/share', label: 'Share and scan', icon: Share2 },
+      { href: '/inbox/automation', label: 'Inbox automation', icon: ListFilter },
       { href: '/ink', label: 'Ink', icon: PenTool },
       { href: '/shared', label: 'Shared Materials', icon: Share2, shortLabel: 'Shared' },
       { href: '/graph', label: 'Graph', icon: Network },
@@ -524,11 +531,13 @@ export const NAV: NavGroup[] = [
       { href: '/private-vault', label: 'Private vault', icon: KeyRound },
       { href: '/workspace-audit', label: 'Audit log', icon: ScrollText },
       { href: '/workspace-roles', label: 'Roles', icon: UserCog },
+      { href: '/workspace-admin', label: 'Workspace admin', icon: Building2 },
       { href: '/sessions', label: 'Sessions', icon: MonitorSmartphone },
       { href: '/step-up', label: 'Proof of identity', icon: KeyRound },
       { href: '/file-quarantine', label: 'Held files', icon: FileWarning },
       { href: '/settings', label: 'Settings', icon: Settings },
       { href: '/settings/developer', label: 'API tokens', icon: KeyRound },
+      { href: '/settings/platform-runtime', label: 'Platform runtime', icon: ServerCog },
       { href: '/settings/residency', label: 'Data residency', icon: Globe2 },
       { href: '/settings/log-redaction', label: 'Log contents', icon: ScrollText },
       { href: '/settings/vault-metadata', label: 'Vault metadata', icon: Eye },
@@ -563,10 +572,28 @@ export function isActive(pathname: string | null, href: string): boolean {
   return href === '/' ? path === '/' : path === href || path.startsWith(`${href}/`)
 }
 
+/**
+ * The nav item that owns a path: the most specific one that matches.
+ *
+ * Longest prefix, not first match. `/settings/platform-runtime` is inside
+ * `/settings`, and the flat list has `/settings` earlier, so a first-match scan
+ * answered `/settings` for every settings subpage - the nav told a reader they
+ * were on the Settings index while they were three levels down. Ties cannot
+ * happen (two items with the same href would be the same item), and the root item
+ * only ever matches the root.
+ */
 export function currentItem(pathname: string | null): NavItem | undefined {
-  return ALL_NAV_ITEMS.find(
-    (i) => isActive(pathname, i.href) && (i.href !== '/' || normalizePath(pathname) === '/'),
-  )
+  const path = normalizePath(pathname)
+  let match: NavItem | undefined
+  for (const item of ALL_NAV_ITEMS) {
+    if (item.href === '/') {
+      if (path === '/' && match === undefined) match = item
+      continue
+    }
+    if (path !== item.href && !path.startsWith(`${item.href}/`)) continue
+    if (match === undefined || item.href.length > match.href.length) match = item
+  }
+  return match
 }
 
 /** A translate function in the shape `createTranslator(locale).t` returns. */

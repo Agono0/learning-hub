@@ -21,6 +21,7 @@ import {
   type ToulminNodeType,
 } from '@learning-hub/core/dialectic'
 import { cx } from './cx'
+import { MotionSurface } from '@/motion'
 
 export interface ToulminArgumentHUDProps {
   graph: ToulminArgumentGraph
@@ -98,9 +99,10 @@ export function ToulminArgumentHUD({
         : 'text-danger-text border-rose-500/30 bg-rose-500/10'
 
   return (
-    <div
+    <MotionSurface
+      id="hud.toulmin-argument"
       className={cx(
-        'relative flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-slate-900/90 shadow-2xl backdrop-blur-xl transition-all',
+        'relative flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-slate-900/90 shadow-2xl backdrop-blur-xl transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
         className,
       )}
     >
@@ -147,7 +149,7 @@ export function ToulminArgumentHUD({
             <button
               type="button"
               onClick={onExportCards}
-              className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-white hover:bg-white/10 transition-all shadow-sm"
+              className="flex items-center gap-1.5 rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs font-semibold text-slate-200 hover:text-white hover:bg-white/10 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] shadow-sm"
               title="Convert Argument Elements into Spaced Retrieval Cards"
             >
               <FileText className="h-3.5 w-3.5 text-indigo-400" />
@@ -196,21 +198,21 @@ export function ToulminArgumentHUD({
               <button
                 type="button"
                 onClick={() => onAddNode('ground')}
-                className="flex items-center gap-1 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2 py-1 text-[11px] font-semibold text-status-success-text hover:bg-emerald-500/20 transition-all"
+                className="flex items-center gap-1 rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-2 py-1 text-[11px] font-semibold text-status-success-text hover:bg-emerald-500/20 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
               >
                 <Plus className="h-3 w-3" /> Ground
               </button>
               <button
                 type="button"
                 onClick={() => onAddNode('warrant')}
-                className="flex items-center gap-1 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2 py-1 text-[11px] font-semibold text-status-warning-text hover:bg-amber-500/20 transition-all"
+                className="flex items-center gap-1 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2 py-1 text-[11px] font-semibold text-status-warning-text hover:bg-amber-500/20 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
               >
                 <Plus className="h-3 w-3" /> Warrant
               </button>
               <button
                 type="button"
                 onClick={() => onAddNode('rebuttal')}
-                className="flex items-center gap-1 rounded-lg border border-rose-500/30 bg-rose-500/10 px-2 py-1 text-[11px] font-semibold text-danger-text hover:bg-rose-500/20 transition-all"
+                className="flex items-center gap-1 rounded-lg border border-rose-500/30 bg-rose-500/10 px-2 py-1 text-[11px] font-semibold text-danger-text hover:bg-rose-500/20 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
               >
                 <Plus className="h-3 w-3" /> Rebuttal
               </button>
@@ -227,7 +229,7 @@ export function ToulminArgumentHUD({
                 key={node.id}
                 onClick={() => setSelectedNodeId(isSelected ? null : node.id)}
                 className={cx(
-                  'cursor-pointer rounded-xl border p-3 transition-all relative overflow-hidden group',
+                  'cursor-pointer rounded-xl border p-3 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] relative overflow-hidden group',
                   meta.color,
                   isSelected
                     ? 'ring-2 ring-white/40 shadow-lg'
@@ -270,7 +272,7 @@ export function ToulminArgumentHUD({
                           e.stopPropagation()
                           onChallengeNode(node.id)
                         }}
-                        className="flex items-center gap-1 rounded-md bg-white/10 px-2 py-1 font-semibold text-white hover:bg-white/20 transition-all"
+                        className="flex items-center gap-1 rounded-md bg-white/10 px-2 py-1 font-semibold text-white hover:bg-white/20 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
                       >
                         <Flame className="h-3 w-3 text-status-warning-text" /> Challenge Node
                       </button>
@@ -319,6 +321,6 @@ export function ToulminArgumentHUD({
           )}
         </div>
       )}
-    </div>
+    </MotionSurface>
   )
 }

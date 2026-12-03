@@ -3,6 +3,7 @@
  * Real handlers against a temp SQLite file seeded with synthetic data only.
  */
 import { beforeAll, describe, expect, it } from 'vitest'
+import { makeTestOwner, type TestOwner } from './helpers/principal'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -15,11 +16,13 @@ type Modules = {
 }
 let M: Modules
 let sessionId: number
+let owner: TestOwner
 
 beforeAll(async () => {
   const db = await import('@learning-hub/db')
   const transport = await import('../src/server/handlers/ai/transport/route')
   M = { db, transport }
+  owner = await makeTestOwner()
   sessionId = db.createChatSession({
     kind: 'feynman',
     title: 'Synthetic concept: tides',
@@ -31,16 +34,10 @@ beforeAll(async () => {
 })
 
 const get = (qs: string): Promise<Response> =>
-  Promise.resolve(M.transport.GET(new Request(`http://localhost/api/ai/transport${qs}`)))
+  Promise.resolve(M.transport.GET(owner.request(`/api/ai/transport${qs}`)))
 const post = (body: unknown): Promise<Response> =>
   Promise.resolve(
-    M.transport.POST(
-      new Request('http://localhost/api/ai/transport', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(body),
-      }),
-    ),
+    M.transport.POST(owner.request('/api/ai/transport', { method: 'POST', json: body })),
   )
 
 type Info = {

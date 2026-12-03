@@ -24,6 +24,7 @@ import {
   updateNotificationPrefs,
 } from '@learning-hub/db'
 import { readJson, withRoute, tzOffsetFromQuery } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 /** Every reason code with its words, in one language. `delivery-error` has no row yet and is included. */
 function reasonMap(language: 'en' | 'ar'): Record<DeliveryReason, string> {
@@ -33,6 +34,7 @@ function reasonMap(language: 'en' | 'ar'): Record<DeliveryReason, string> {
 }
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const prefs = getNotificationPrefs()
   // The daily-cap counter uses the CLIENT's calendar day (its tz offset), so
   // "8 notifications today" always matches what the user experiences.
@@ -52,6 +54,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const PUT = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, notificationPrefsSchema)
   const prefs = updateNotificationPrefs(body)
   return Response.json({ ok: true, prefs })
