@@ -1,7 +1,9 @@
 /**
- * `pageRoleFor` (spec 04 PGS-320, used by spec 09 COL-431 and COL-433): who may do what on a page.
+ * `pageAccessFor` (spec 04 PGS-320, used by spec 09 COL-431 and COL-433): who may do what on a page.
+ * It replaced `pageRoleFor`, a second resolver that read every grant row as an allow, so a deny never
+ * applied. These tests were `pageRoleFor`'s and now pin the one resolver.
  *
- * The function is new, so these tests are the definition: owner, each grant level, a grant on an
+ * They are the definition: owner, each grant level, a grant on an
  * ancestor, a grant on the page itself, and an actor with no relationship at all.
  */
 import { mkdtempSync } from 'node:fs'
@@ -12,7 +14,6 @@ import { beforeAll, describe, expect, it } from 'vitest'
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-page-role-')), 'db.sqlite')
 
 let db: typeof import('@learning-hub/db')
-let pageRoleFor: typeof import('@/server/handlers/pages/_collab').pageRoleFor
 let workspaceId: string
 let rootId: string
 let childId: string
@@ -20,7 +21,6 @@ let grandchildId: string
 
 beforeAll(async () => {
   db = await import('@learning-hub/db')
-  ;({ pageRoleFor } = await import('@/server/handlers/pages/_collab'))
   // A fresh test database has no owner yet; the owner test needs one to mean anything.
   db.db
     .insert(db.ownerIdentity)
@@ -39,12 +39,12 @@ beforeAll(async () => {
 })
 
 const role = (pageId: string, actorId: string) => {
-  const out = pageRoleFor(pageId, workspaceId, actorId)
-  if (out === 'ancestor_depth_exceeded') throw new Error('unexpected depth error')
+  const out = db.pageAccessFor({ pageId, workspaceId, principalId: actorId })
+  if (typeof out === 'string') throw new Error('unexpected depth error')
   return out
 }
 
-describe('pageRoleFor', () => {
+describe('pageAccessFor', () => {
   it('gives the owner the widest role on any page', () => {
     const owner = db.getOwnerActorId({ db: db.db })
     expect(owner).toBe('owner-actor')
@@ -60,7 +60,8 @@ describe('pageRoleFor', () => {
   })
 
   it.each([
-    ['full', 'owner'],
+    // `pageRoleFor` said owner for a full grant; the resolver every page route uses says admin.
+    ['full', 'admin'],
     ['edit', 'editor'],
     ['comment', 'commenter'],
     ['view', 'viewer'],
@@ -73,7 +74,7 @@ describe('pageRoleFor', () => {
   })
 
   it('lets a grant on an ancestor reach a page below it', () => {
-    db.setPageGrant({ pageId: rootId, principalId: 'actor-tree', level: 'edit' })
+    db.setPageGrant({ pageId: rootId, principalId: 'actor-tree', level: 'edit', scope: 'tree' })
     const out = role(grandchildId, 'actor-tree')
     expect(out.role).toBe('editor')
     // The grant that decided is the ancestor's, and the source says it was inherited from the tree.
@@ -93,8 +94,19 @@ describe('pageRoleFor', () => {
     expect(role(childId, 'actor-b').role).toBeNull()
   })
 
-  it('answers a page in another workspace as a refusal, not a role', () => {
+  it('answers a page in another workspace with no role', () => {
     const other = db.createPageWorkspace('Other', db.db).id
-    expect(() => pageRoleFor(childId, other, 'stranger')).toThrow()
+    expect(db.pageAccessFor({ pageId: childId, workspaceId: other, principalId: 'stranger' }).role).toBeNull()
+  })
+
+  it('lets a deny on the page beat a grant on an ancestor', () => {
+    db.setPageGrant({ pageId: rootId, principalId: 'actor-deny', level: 'edit' })
+    db.setPageGrant({ pageId: childId, principalId: 'actor-deny', level: 'view', effect: 'deny' })
+    const out = db.pageAccessFor({
+      pageId: childId,
+      workspaceId,
+      principalId: 'actor-deny',
+    })
+    expect(typeof out === 'string' ? out : out.role).toBeNull()
   })
 })
