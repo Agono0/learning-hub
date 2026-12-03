@@ -38,7 +38,7 @@ import {
 } from '@learning-hub/core/focus-lock/locked-layout'
 import { roomChip, roomExitPlan, roomLockModel } from '@learning-hub/core/focus-lock/room-lock'
 import type { LifecyclePhase } from '@/components/focus/FocusLifecycle'
-import { formatAppMinutes, formatAppNumber } from '@/lib/format'
+import { formatAppMinutes } from '@/lib/format'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button } from '@/ui'
 
@@ -311,14 +311,9 @@ export function FocusLockPanel({ session, secondsLeft, onEnd, phase }: FocusLock
         </p>
       )}
 
-      {second.ask && second.messageKey !== null && (
-        <div className="space-y-1">
-          <p className="text-base text-secondary">{t(second.messageKey)}</p>
-          {/* The default is stated, not hidden behind a control: the spec says both
-              sessions are kept and never merged. */}
-          <p className="text-base text-tertiary">{t('c4.lock.keepBoth')}</p>
-        </div>
-      )}
+      {/* A second device already running is a fact to state, not a question with no
+          control under it: both sessions keep running and their time is never merged. */}
+      {second.ask && <p className="text-base text-secondary">{t('c4.lock.keepBoth')}</p>}
 
       {/* The five elements, in the order the layout contract names. */}
       <ol className="space-y-2" aria-label={t('c4.lock.elements')}>
@@ -331,10 +326,7 @@ export function FocusLockPanel({ session, secondsLeft, onEnd, phase }: FocusLock
         <li className="truncate text-base text-secondary" title={layout.taskTitle ?? undefined}>
           {layout.taskTitle ?? t('c4.lock.noTask')}
         </li>
-        <li className="flex items-center gap-2">
-          <span className="text-base text-tertiary">{t('c4.lock.soundscape')}</span>
-          <span className="text-base text-tertiary">{t('c4.lock.soundscapeValue')}</span>
-        </li>
+        <li className="text-base text-secondary">{t('c4.lock.soundscapeLine')}</li>
         <li>
           <label className="block text-base text-tertiary" htmlFor="focus-lock-note">
             {t('c4.lock.note')}
@@ -411,14 +403,6 @@ export function FocusLockPanel({ session, secondsLeft, onEnd, phase }: FocusLock
 
       <p className="sr-only" aria-live={layout.announcements.politeness}>
         {announcement === null ? '' : t(announce(announcement).key)}
-      </p>
-
-      <p className="text-base text-tertiary">
-        {t('c4.lock.floors', {
-          px: formatAppNumber(layout.focusRing.minPx),
-          contrast: formatAppNumber(layout.focusRing.minContrast),
-          body: formatAppNumber(layout.bodyMinPx),
-        })}
       </p>
     </section>
   )
