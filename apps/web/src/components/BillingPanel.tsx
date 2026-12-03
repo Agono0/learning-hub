@@ -380,10 +380,10 @@ export function BillingPanel({
                       <Badge tone="warning">{t('billing.year.disputed')}</Badge>
                     ) : null}
                   </td>
-                  <td className="py-1">{line.issuedOn}</td>
-                  <td className="py-1 text-end">{money(line.netMinor, line.currency, line.currencyExponent)}</td>
-                  <td className="py-1 text-end">{money(line.taxMinor, line.currency, line.currencyExponent)}</td>
-                  <td className="py-1 text-end">{money(line.grossMinor, line.currency, line.currencyExponent)}</td>
+                  <td className="py-1 whitespace-nowrap">{line.issuedOn}</td>
+                  <td className="py-1 ps-2 text-end whitespace-nowrap">{money(line.netMinor, line.currency, line.currencyExponent)}</td>
+                  <td className="py-1 ps-2 text-end whitespace-nowrap">{money(line.taxMinor, line.currency, line.currencyExponent)}</td>
+                  <td className="py-1 ps-2 text-end whitespace-nowrap">{money(line.grossMinor, line.currency, line.currencyExponent)}</td>
                 </tr>
               ))}
             </tbody>
@@ -424,7 +424,8 @@ export function BillingPanel({
             {data.retention.years > 0
               ? t('billing.retention.current', {
                   years: data.retention.years,
-                  source: data.retention.sourceNote,
+                  // The note is a sentence of its own and the template ends with a period.
+                  source: data.retention.sourceNote.replace(/\.\s*$/, ''),
                 })
               : t('billing.retention.unset')}
           </li>
