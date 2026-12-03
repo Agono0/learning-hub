@@ -47,16 +47,19 @@ export function workspaceNameOf(workspaceId: string): string {
 export function adminReadings(input: { workspaceId: string; tz: string; now: string }): {
   readings: HealthReading[]
   plan: { plan: string; source: string; warnings: string[] } | null
+  details: HealthDetails
 } {
   const readings: HealthReading[] = []
   let plan: { plan: string; source: string; warnings: string[] } | null = null
   let limits: Record<string, number> = {}
+  const details: HealthDetails = { plan: null, meters: null, members: null }
 
   try {
     const resolved = resolveWorkspaceEntitlements(input.now, { workspaceId: input.workspaceId })
     limits = resolved.set.limits
     const warnings = [...resolved.set.warnings]
     plan = { plan: resolved.set.plan, source: resolved.source, warnings }
+    details.plan = { plan: resolved.set.plan, source: resolved.source, warnings: warnings.length }
     readings.push({
       key: 'plan_and_trial',
       ok: true,
@@ -71,7 +74,7 @@ export function adminReadings(input: { workspaceId: string; tz: string; now: str
   }
 
   try {
-    const over: string[] = []
+    const over: { limitKey: string; value: number; limit: number }[] = []
     for (const spec of METERS) {
       const window = windowFor(
         { kind: spec.window, rollingDays: spec.rollingDays },
@@ -87,8 +90,9 @@ export function adminReadings(input: { workspaceId: string; tz: string; now: str
       if (!stored) continue
       const limit = limits[spec.limitKey]
       if (typeof limit === 'number' && Number.isFinite(limit) && stored.value >= limit)
-        over.push(`${spec.limitKey} is at ${stored.value} of ${limit}`)
+        over.push({ limitKey: spec.limitKey, value: stored.value, limit })
     }
+    details.meters = over
     readings.push({
       key: 'meters',
       ok: true,
@@ -96,7 +100,9 @@ export function adminReadings(input: { workspaceId: string; tz: string; now: str
       line:
         over.length === 0
           ? 'No meter is at or over its limit.'
-          : `${over.length} meters need attention: ${over.join('; ')}.`,
+          : `${over.length} meters need attention: ${over
+              .map((m) => `${m.limitKey} is at ${m.value} of ${m.limit}`)
+              .join('; ')}.`,
     })
   } catch {
     readings.push({ key: 'meters', ok: false, healthy: false, line: '' })
@@ -106,6 +112,7 @@ export function adminReadings(input: { workspaceId: string; tz: string; now: str
     const members = listMembers(input.workspaceId)
     const seats = members.filter((m) => m.countsAsSeat).length
     const invited = members.filter((m) => m.state === 'invited').length
+    details.members = { seats, invited }
     readings.push({
       key: 'members',
       ok: true,
@@ -116,7 +123,17 @@ export function adminReadings(input: { workspaceId: string; tz: string; now: str
     readings.push({ key: 'members', ok: false, healthy: false, line: '' })
   }
 
-  return { readings, plan }
+  return { readings, plan, details }
+}
+
+/**
+ * The facts behind the health rows, so the screen can say them in the reader's language
+ * instead of rendering the API's English prose. The prose stays in `readings` for API callers.
+ */
+export interface HealthDetails {
+  plan: { plan: string; source: string; warnings: number } | null
+  meters: { limitKey: string; value: number; limit: number }[] | null
+  members: { seats: number; invited: number } | null
 }
 
 /** The workspace's own role names plus the built-in ladder, which is what a CSV row may name. */
@@ -178,14 +195,18 @@ export function csvDataRows(csv: string): string[] {
 
 /**
  * CSV-002: one invitation per row, the same invitation a hand-sent invite creates.
- * The invitation token is a secret and this surface sends no email, so the token is
- * dropped here rather than returned to the browser.
+ *
+ * This surface sends no email, so the token comes back as the invitation link the admin shares
+ * themselves. The link is the only place the token appears; nothing here logs it.
  */
 export function sendImportInvite(input: {
   workspaceId: string
   actorId: string
   seatLimit: number | null
-}): (address: string, role: string) => { ok: boolean; invitationId: string | null; reason: string } {
+}): (
+  address: string,
+  role: string,
+) => { ok: boolean; invitationId: string | null; link: string | null; reason: string } {
   return (address, role) => {
     try {
       const created = createInvite(
@@ -197,11 +218,17 @@ export function sendImportInvite(input: {
         },
         { seatLimit: input.seatLimit },
       )
-      return { ok: true, invitationId: created.inviteId, reason: '' }
+      return {
+        ok: true,
+        invitationId: created.inviteId,
+        link: `/invite/${created.token}`,
+        reason: '',
+      }
     } catch (error) {
       return {
         ok: false,
         invitationId: null,
+        link: null,
         reason: error instanceof Error ? error.message : 'refused',
       }
     }

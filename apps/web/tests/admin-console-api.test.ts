@@ -174,9 +174,11 @@ describe('admin console member import', () => {
     )
     expect(res.status).toBe(200)
     const body = await readJson(res)
-    const sent = body.sent as { address: string; invitationId: string }[]
+    const sent = body.sent as { address: string; invitationId: string; link: string | null }[]
     expect(sent).toHaveLength(1)
     expect(sent[0].address).toBe('new-one@example.com')
+    // The invitation link is the only way the admin can hand this invitation over.
+    expect(sent[0].link).toMatch(/^\/invite\//)
     expect(body.skipped).toBe(2)
     const invites = invitesFor(workspaceId)
     expect(invites).toHaveLength(1)

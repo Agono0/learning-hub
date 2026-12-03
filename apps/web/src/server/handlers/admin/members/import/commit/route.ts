@@ -39,13 +39,26 @@ export const POST = withRoute(async (req: Request) => {
     rows: csvDataRows(body.csv),
     ...importInputs({ workspaceId: body.workspaceId, actorId: memberId, now }),
   })
+  // The invitation link is the only way an admin can hand this invitation over, because this
+  // surface sends no email, so each sent row keeps its own link.
+  const links = new Map<string, string>()
+  const send = sendImportInvite({
+    workspaceId: body.workspaceId,
+    actorId: memberId,
+    seatLimit: seatLimit(body.workspaceId, now),
+  })
   const result = runImport({
     dryRun,
-    send: sendImportInvite({
-      workspaceId: body.workspaceId,
-      actorId: memberId,
-      seatLimit: seatLimit(body.workspaceId, now),
-    }),
+    send: (address, role) => {
+      const outcome = send(address, role)
+      if (outcome.ok && outcome.link) links.set(address, outcome.link)
+      return { ok: outcome.ok, invitationId: outcome.invitationId, reason: outcome.reason }
+    },
   })
-  return Response.json({ ...result, counts: dryRun.counts, seatNote: dryRun.seatNote })
+  return Response.json({
+    ...result,
+    sent: result.sent.map((row) => ({ ...row, link: links.get(row.address) ?? null })),
+    counts: dryRun.counts,
+    seatNote: dryRun.seatNote,
+  })
 })

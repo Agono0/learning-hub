@@ -25,10 +25,11 @@ export const GET = withRoute(async (req: Request) => {
   // members.read, not just a session: these rows count seats and name meter states.
   requirePrincipal(req, { capability: 'members.read', workspaceId })
   const now = new Date().toISOString()
-  const { readings, plan } = adminReadings({ workspaceId, tz, now })
+  const { readings, plan, details } = adminReadings({ workspaceId, tz, now })
   return Response.json({
     ...healthSummary({ computedAt: now, viewerIsAdmin: true, readings }),
     plan,
+    details,
     unreadSources: ['retention', 'webhooks', 'backup'],
   })
 })

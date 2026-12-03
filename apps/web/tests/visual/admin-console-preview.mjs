@@ -6,7 +6,10 @@
  * The page is a client component that reads four APIs, so this renders the panel's real markup
  * shapes and class names with the real catalog strings (read out of the l15b lane file) in EN and
  * AR, light and dark, and fails non-zero if anything overflows its row or the theme and direction
- * do not apply. Stand-in, stated plainly: it does not run through the app.
+ * do not apply. Plural messages go through the same CLDR categories the translator uses, so the
+ * Arabic plural text is what the reader would see.
+ *
+ * Stand-in, stated plainly: it does not run through the app.
  *
  * Usage, from the repo root: node apps/web/tests/visual/admin-console-preview.mjs
  */
@@ -36,76 +39,151 @@ function catalog(locale) {
   return out
 }
 
-const HEALTH = [
-  ['plan_and_trial', 'healthy', 'The paid plan resolved from billing, with no warnings.'],
-  ['meters', 'attention', '1 meters need attention: hosted_storage_bytes is at 5 of 5.'],
-  ['retention', 'unavailable', 'This source could not be read.'],
-  ['members', 'healthy', '3 billable seats in use and 1 pending invitation.'],
+/** CLDR plural category, the same choice `formatMessage` makes per locale. */
+function category(locale, count) {
+  if (locale === 'ar') {
+    if (count === 0) return 'zero'
+    if (count === 1) return 'one'
+    if (count === 2) return 'two'
+    const n = count % 100
+    if (n >= 3 && n <= 10) return 'few'
+    if (n >= 11) return 'many'
+    return 'other'
+  }
+  return count === 1 ? 'one' : 'other'
+}
+
+/** One MF1 plural message, the two-argument form the catalog uses. */
+function plural(template, count, locale) {
+  const open = template.indexOf('{count, plural,')
+  if (open < 0) return template
+  const body = template.slice(open + '{count, plural,'.length)
+  const cases = {}
+  const re = /(zero|one|two|few|many|other|=?\d+)\s*\{([^{}]*)\}/g
+  let m
+  while ((m = re.exec(body))) cases[m[1]] = m[2]
+  const chosen = cases[category(locale, count)] ?? cases.other ?? ''
+  return template.slice(0, open) + chosen.replace(/#/g, String(count))
+}
+
+function t(cat, key, params, locale) {
+  let text = cat[key]
+  if (text === undefined) throw new Error(`missing catalog key: ${key}`)
+  if (params && params.count !== undefined) text = plural(text, params.count, locale)
+  return text.replace(/\{(\w+)\}/g, (whole, name) =>
+    params && params[name] !== undefined ? String(params[name]) : whole,
+  )
+}
+
+const STATE_TONE = { healthy: 'healthy', attention: 'attention', unavailable: 'unavailable' }
+
+const ROWS = [
+  { key: 'plan_and_trial', state: 'healthy' },
+  { key: 'meters', state: 'attention' },
+  { key: 'retention', state: 'unavailable' },
+  { key: 'webhooks', state: 'unavailable' },
+  { key: 'backup', state: 'unavailable' },
+  { key: 'members', state: 'healthy' },
 ]
+
+const DETAILS = {
+  plan: { plan: 'paid', source: 'billing', warnings: 1 },
+  meters: [{ limitKey: 'hosted_storage_bytes', value: 5, limit: 5 }],
+  members: { seats: 3, invited: 1 },
+}
+
+const MOMENT = { en: 'Dec 3, 2026, 3:00 AM', ar: '٣ ديسمبر ٢٠٢٦، ٣:٠٠ ص' }
 
 const REGIONS = ['eu-central', 'us-east', 'uk-south']
 
-const ROWS = [
-  { line: 1, address: 'sam@example.com', role: 'viewer', verdict: 'would_invite', detail: 'Will be invited with this role.' },
-  { line: 2, address: 'not-an-address', role: 'viewer', verdict: 'invalid_address', detail: 'This is not an email address.' },
-  { line: 3, address: 'owner@console.com', role: 'owner', verdict: 'already_member', detail: 'Already a member of this workspace.' },
+const IMPORT_ROWS = [
+  { line: 1, address: 'sam@example.com', role: 'viewer', verdict: 'would_invite' },
+  { line: 2, address: 'not-an-address', role: 'viewer', verdict: 'invalid_address' },
+  { line: 3, address: 'owner@console.com', role: 'owner', verdict: 'already_member' },
 ]
 
 function section(title, inner, body) {
   return `<section class="sec"><h2>${title}</h2>${body ? `<p class="hint">${body}</p>` : ''}${inner}</section>`
 }
 
-function panel(t) {
-  const healthRows = HEALTH.map(
+function panel(cat, locale) {
+  const healthRows = ROWS.map(
     (row) =>
-      `<li class="hrow"><span class="lbl">${row[0]}</span><span class="state ${row[1]}">${t[`admin.health.state.${row[1]}`]}: ${row[2]}</span><span class="btn-ghost">${t['admin.health.open']}</span></li>`,
+      `<li class="hrow"><span class="lbl">${t(cat, `admin.health.row.${row.key}`, null, locale)}</span><span class="state ${STATE_TONE[row.state]}">${t(cat, `admin.health.state.${row.state}`, null, locale)}</span></li>`,
   ).join('')
   const regionRows = REGIONS.map(
     (r) =>
-      `<li><span class="mono" dir="ltr">${r}</span><span class="hint">${t['admin.residency.status']}: live</span></li>`,
+      `<li><span class="mono" dir="ltr">${r}</span> — <span class="hint">${t(cat, 'admin.residency.state.live', null, locale)}</span></li>`,
   ).join('')
-  const importRows = ROWS.map(
+  const importRows = IMPORT_ROWS.map(
     (row) =>
-      `<tr><td>${row.line}</td><td class="mono" dir="ltr">${row.address}</td><td>${row.role}</td><td>${t[`admin.import.rowClass.${row.verdict}`]} — ${row.detail}</td></tr>`,
+      `<tr><td>${row.line}</td><td class="mono" dir="ltr">${row.address}</td><td>${row.role}</td><td>${t(cat, `admin.import.rowClass.${row.verdict}`, null, locale)}</td></tr>`,
   ).join('')
+  const meterRows = DETAILS.meters
+    .map(
+      (meter) =>
+        `<li>${t(cat, `admin.meter.${meter.limitKey}`, null, locale)} <span dir="ltr">${meter.value} / ${meter.limit}</span></li>`,
+    )
+    .join('')
+  const sentRows = `<ul class="space-y-1"><li><span class="hint">${t(
+    cat,
+    'admin.import.copyHint',
+    { address: 'sam@example.com' },
+    locale,
+  )}</span><code class="mono block" dir="ltr">/invite/2f8c1a9e4b</code></li></ul>`
+
   return `<div class="panel">
-    <p class="hint">${t['admin.intro']}</p>
+    <p class="hint">${t(cat, 'admin.intro', null, locale)}</p>
     ${section(
-      t['admin.health.title'],
+      t(cat, 'admin.health.title', null, locale),
       `<ul class="hrows">${healthRows}</ul>
-       <p class="hint">${t['admin.health.computedAt']} 2026-12-03T01:00:00.000Z</p>
-       <div class="callout">${t['admin.health.unread']} retention, webhooks, backup</div>`,
-      'Every number is read from the source that owns it.',
+       <div class="lines">
+         <p>${t(cat, 'admin.health.plan.line', { plan: t(cat, `admin.plan.${DETAILS.plan.plan}`, null, locale), source: t(cat, `admin.health.source.${DETAILS.plan.source}`, null, locale) }, locale)} ${t(cat, 'admin.health.plan.warnings', { count: DETAILS.plan.warnings }, locale)}</p>
+         <p>${t(cat, 'admin.health.meters.some', { count: DETAILS.meters.length }, locale)}</p>
+         <ul class="ranges">${meterRows}</ul>
+         <p>${t(cat, 'admin.health.members.seats', { count: DETAILS.members.seats }, locale)}, ${t(cat, 'admin.health.members.invited', { count: DETAILS.members.invited }, locale)}</p>
+       </div>
+       <p class="hint">${t(cat, 'admin.health.computedAt', null, locale)} ${MOMENT[locale]}</p>
+       <div class="callout">${t(cat, 'admin.health.unread', null, locale)} ${['retention', 'webhooks', 'backup']
+         .map((key) => t(cat, `admin.health.row.${key}`, null, locale))
+         .join(', ')}</div>`,
     )}
     ${section(
-      t['admin.residency.title'],
-      `<p class="hint">${t['admin.residency.current']} <strong>eu-central</strong></p>
+      t(cat, 'admin.residency.title', null, locale),
+      `<p class="hint">${t(cat, 'admin.residency.current', null, locale)} <strong>eu-central</strong></p>
        <ul class="ranges">${regionRows}</ul>
-       <p class="hint">${t['admin.residency.fixed']}</p>
-       <p class="hint">${t['admin.residency.noMovePath']}</p>`,
+       <p class="hint">${t(cat, 'admin.residency.fixed', null, locale)}</p>
+       <p class="hint">${t(cat, 'admin.residency.noMovePath', null, locale)}</p>`,
     )}
     ${section(
-      t['admin.agreements.title'],
-      `<p class="hint">Version 4 of 2026-04-15 was accepted by Sam Rivera on 2026-05-01.</p>
-       <span class="btn-ghost">${t['admin.agreements.signedCopy']}</span>
-       <p class="hint">${t['admin.agreements.once']}</p>
-       <span class="btn">${t['admin.agreements.accept']} 4</span>`,
+      t(cat, 'admin.agreements.title', null, locale),
+      `<p class="hint">${t(cat, 'admin.agreements.history', null, locale)}: 3, 4 (${t(cat, 'admin.agreements.current', null, locale)})</p>
+       <span class="btn-ghost">${t(cat, 'admin.agreements.signedCopy', null, locale)}</span>
+       <p class="hint">${t(cat, 'admin.agreements.once', null, locale)}</p>
+       <span class="btn">${t(cat, 'admin.agreements.accept', null, locale)} 4</span>`,
     )}
     ${section(
-      t['admin.import.title'],
-      `<p class="hint">${t['admin.import.example']} <span class="mono" dir="ltr">address,role</span></p>
+      t(cat, 'admin.import.title', null, locale),
+      `<p class="hint">${t(cat, 'admin.import.example', null, locale)} <span class="mono" dir="ltr">address,role</span></p>
+       <div class="callout">${t(cat, 'admin.import.noEmail', null, locale)}</div>
        <div class="ctl mono" dir="ltr">sam@example.com,viewer</div>
-       <div class="inline"><span class="btn">${t['admin.import.check']}</span><span class="btn">${t['admin.import.send']}</span></div>
-       <p class="hint">${t['admin.import.createsNothing']}</p>
-       <table><thead><tr><th>${t['admin.import.line']}</th><th>${t['admin.import.address']}</th><th>${t['admin.import.role']}</th><th>${t['admin.import.verdict']}</th></tr></thead><tbody>${importRows}</tbody></table>`,
-      t['admin.import.body'],
+       <div class="inline"><span class="btn">${t(cat, 'admin.import.check', null, locale)}</span><span class="btn">${t(cat, 'admin.import.create', null, locale)}</span></div>
+       <p class="hint">${t(cat, 'admin.import.createsNothing', null, locale)}</p>
+       <table><thead><tr><th>${t(cat, 'admin.import.line', null, locale)}</th><th>${t(cat, 'admin.import.address', null, locale)}</th><th>${t(cat, 'admin.import.role', null, locale)}</th><th>${t(cat, 'admin.import.verdict', null, locale)}</th></tr></thead><tbody>${importRows}</tbody></table>
+       <p class="lbl">${t(cat, 'admin.import.sent', null, locale)}</p>
+       <p class="hint">${t(cat, 'admin.import.sentCount', { count: 1 }, locale)}, ${t(cat, 'admin.import.failedCount', { count: 0 }, locale)}, ${t(cat, 'admin.import.skippedCount', { count: 2 }, locale)}</p>
+       ${sentRows}`,
+      t(cat, 'admin.import.body', null, locale),
     )}
-    ${section(t['admin.security.title'], `<div class="callout">${t['admin.security.body']}</div>`)}
+    ${section(
+      t(cat, 'admin.security.title', null, locale),
+      `<div class="callout">${t(cat, 'admin.security.body', null, locale)}</div>`,
+    )}
   </div>`
 }
 
 function page(locale, dark) {
-  const t = catalog(locale)
+  const cat = catalog(locale)
   const dir = locale === 'ar' ? 'rtl' : 'ltr'
   return `<!doctype html><html class="${dark ? 'dark' : ''}" lang="${locale}" dir="${dir}"><head><meta charset="utf-8"><style>
 @font-face{font-family:'IBM Plex Sans Arabic';src:url('file://${FONTS}/IBM-Plex-Sans-Arabic.woff2') format('woff2');font-weight:400 700;font-display:block}
@@ -117,23 +195,26 @@ body{margin:0;padding:24px;font:14px/1.55 'IBM Plex Sans Arabic',system-ui,sans-
 .hint{font-size:13px;color:var(--muted);margin:0}
 .sec{border:1px solid var(--bd);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px;background:var(--panel)}
 .sec h2{font-size:16px;font-weight:600;margin:0}
-.hrows{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:10px}
-.hrow{display:flex;flex-direction:column;gap:4px}
-.lbl{font-size:14px;font-weight:500}
-.state{font-size:13px}
+.hrows{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
+.hrow{display:flex;align-items:baseline;justify-content:space-between;gap:12px;border-bottom:1px solid var(--bd);padding-bottom:6px}
+.lines{margin:0;display:flex;flex-direction:column;gap:6px}
+.lines p{margin:0}
+.lbl{font-size:14px;font-weight:500;margin:0}
+.state{font-size:13px;white-space:nowrap}
 .state.healthy{color:#047857}.state.attention{color:#b45309}.state.unavailable{color:var(--muted)}
-.ranges{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:8px}
-.ranges li{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.ranges{margin:0;padding-inline-start:20px;display:flex;flex-direction:column;gap:6px}
 .inline{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap}
 .ctl{border:1px solid var(--bd);border-radius:8px;padding:8px 10px;font-size:14px;background:var(--bg)}
 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
+.block{display:block;margin:4px 0 0}
 .btn{background:var(--btn-bg);color:#fff;border-radius:8px;padding:8px 12px;font-size:14px;white-space:nowrap}
 .btn-ghost{color:var(--accent);font-size:13px;white-space:nowrap}
 .callout{border-radius:16px;padding:8px 12px;font-size:13px;background:rgba(79,70,229,.14);color:var(--fg)}
 table{width:100%;border-collapse:collapse;font-size:13px}
 th,td{text-align:start;padding:6px 4px;border-top:1px solid var(--bd)}
+ul.space-y-1{margin:0;padding:0;list-style:none}
 </style></head><body>
-<div class="panel"><h1 class="page-title">${t['admin.title']}</h1>${panel(t)}</div>
+<div class="panel"><h1 class="page-title">${t(cat, 'admin.title', null, locale)}</h1>${panel(cat, locale)}</div>
 </body></html>`
 }
 
@@ -168,7 +249,7 @@ async function main() {
       const htmlPath = join(ARTIFACTS, `admin-console-${locale}-${dark ? 'dark' : 'light'}.html`)
       writeFileSync(htmlPath, page(locale, dark))
       const ctx = await browser.newContext({
-        viewport: { width: 820, height: 1200 },
+        viewport: { width: 820, height: 1400 },
         deviceScaleFactor: 2,
         colorScheme: dark ? 'dark' : 'light',
       })
@@ -179,7 +260,7 @@ async function main() {
       const measured = await p.evaluate(() => {
         const overflows = []
         for (const el of document.querySelectorAll(
-          '.hint, .lbl, .state, .ctl, .mono, h1, h2, .callout, .btn, .btn-ghost, td, th',
+          '.hint, .lbl, .state, .ctl, .mono, h1, h2, .callout, .btn, .btn-ghost, td, th, .lines p, li',
         )) {
           if (el.scrollWidth > el.clientWidth + 1) overflows.push(el.textContent.trim().slice(0, 40))
         }
