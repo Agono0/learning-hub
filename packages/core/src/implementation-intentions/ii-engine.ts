@@ -37,7 +37,6 @@
  */
 
 import { z } from 'zod'
-import { hashString } from '../math'
 import {
   AUTOMATICITY_CURVE_DEFAULTS,
   CANONICAL_PLAN_TEMPLATES,
@@ -356,6 +355,16 @@ export function getCanonicalPlanTemplates(): readonly PlanTemplate[] {
 
 export { getPlanTemplateById, OBSTACLE_LIBRARY }
 
+/** Short stable key for a goal (FNV-1a, 8 hex digits), so two goals from one template get two plan ids. */
+function goalKey(goal: string): string {
+  let h = 0x811c9dc5
+  for (const ch of goal.trim().replace(/\s+/g, ' ').toLowerCase()) {
+    h ^= ch.codePointAt(0)!
+    h = Math.imul(h, 0x01000193) >>> 0
+  }
+  return h.toString(16).padStart(8, '0')
+}
+
 /**
  * Instantiate a template into a draft plan. The learner's own words should
  * replace the bracketed slots; the returned plan is a scaffold, not a
@@ -366,10 +375,10 @@ export function instantiateTemplate(templateId: string, goal: string): IfThenPla
   if (!template) throw new Error(`Unknown plan template: ${templateId}`)
   // Two goals built from one template are two different plans, so the goal is
   // part of the id (IMI-103). FNV-1a keeps it stable for the same goal and
-  // dependency-free, which the CLI, MCP and web surfaces all share.
-  const goalKey = hashString(goal).toString(36)
+  // dependency-free, which the CLI, MCP and web surfaces all share. The key ignores case and
+  // spacing, so the same goal typed twice is one plan.
   return IfThenPlanSchema.parse({
-    id: `plan-${templateId}-${goalKey}`,
+    id: `plan-${templateId}-${goalKey(goal)}`,
     goal,
     trigger: template.triggerFrame,
     triggerKind: template.triggerKind,

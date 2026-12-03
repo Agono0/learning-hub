@@ -84,6 +84,46 @@ export const en: Record<string, string> = {
   'comments.inbox.comments': '{count} comments',
   'comments.inbox.load-more': 'Load more',
   'comments.inbox.failed': 'The inbox did not load. Try again.',
+  'notif.digest.title': 'Collaboration digest',
+  'notif.digest.description':
+    'One summary of mentions, replies and resolutions on your pages, instead of a ping for each.',
+  'notif.digest.frequency': 'How often',
+  'notif.digest.off': 'Off',
+  'notif.digest.hourly': 'Every hour',
+  'notif.digest.daily': 'Once a day',
+  'notif.digest.hour': 'Arrives at',
+  'notif.digest.sendNow': 'Send now',
+  'notif.digest.next': 'Next digest: {when}',
+  'notif.digest.nextNone': 'No digest is scheduled.',
+  'notif.digest.last': 'Last sent {when}',
+  'notif.digest.held': 'On hold',
+  'notif.digest.heldWhy':
+    'Quiet hours, Do not disturb or the master switch are holding the digest. It goes out when they end.',
+  'notif.digest.nothingSent': 'Nothing was waiting, so no digest went out.',
+  'notif.digest.preview': 'Waiting for the next digest ({count})',
+  'notif.digest.empty': 'Nothing is waiting for the next digest.',
+
+  'collab.queue.title': 'Offline edits',
+  'collab.queue.chip':
+    '{count, plural, =0 {All edits are synced} one {1 edit waiting to sync} other {# edits waiting to sync}}',
+  'collab.queue.empty': 'All edits are synced.',
+  'collab.queue.stale':
+    '{count, plural, one {1 edit is over a week old. Review it before it syncs.} other {# edits are over a week old. Review them before they sync.}}',
+  'collab.queue.readonly-ops':
+    'Read-only here: the offline queue holds its maximum number of edits. Sync or export to keep editing.',
+  'collab.queue.readonly-bytes':
+    'Read-only here: the offline queue is at its size limit. Sync or export to keep editing.',
+  'collab.queue.dropped':
+    '{count, plural, one {1 edit was dropped because its block no longer exists.} other {# edits were dropped because their block no longer exists.}}',
+  'collab.queue.review': 'Review',
+  'collab.presence.privacy.title': 'What others can see',
+  'collab.presence.privacy.hint': 'Edits still sync when you hide.',
+  'collab.presence.privacy.visible': 'Show me in the people list',
+  'collab.presence.privacy.cursor': 'Share my cursor position',
+  'collab.presence.privacy.block': 'Share the block I am working in',
+  'collab.presence.privacy.readonly':
+    'A read-only page never shares your cursor or current block.',
+  'collab.presence.hidden-note': 'Your presence is hidden on this page.',
 }
 
 export const ar: Record<string, string> = {
@@ -165,4 +205,43 @@ export const ar: Record<string, string> = {
   'comments.inbox.comments': '{count} تعليقات',
   'comments.inbox.load-more': 'تحميل المزيد',
   'comments.inbox.failed': 'لم يُحمَّل البريد. حاول مجددًا.',
+  'notif.digest.title': 'ملخص التعاون',
+  'notif.digest.description': 'ملخص واحد للإشارات والردود والحلول على صفحاتك بدل تنبيه لكل واحد.',
+  'notif.digest.frequency': 'عدد المرات',
+  'notif.digest.off': 'متوقف',
+  'notif.digest.hourly': 'كل ساعة',
+  'notif.digest.daily': 'مرة في اليوم',
+  'notif.digest.hour': 'يصل الساعة',
+  'notif.digest.sendNow': 'أرسل الآن',
+  'notif.digest.next': 'الملخص التالي: {when}',
+  'notif.digest.nextNone': 'لا يوجد ملخص مجدول.',
+  'notif.digest.last': 'آخر إرسال {when}',
+  'notif.digest.held': 'معلّق',
+  'notif.digest.heldWhy':
+    'ساعات الهدوء أو عدم الإزعاج أو المفتاح الرئيسي تمنع الملخص. سيصل عندما تنتهي.',
+  'notif.digest.nothingSent': 'لم يكن هناك شيء بانتظارك، فلم يُرسل ملخص.',
+  'notif.digest.preview': 'بانتظار الملخص التالي ({count})',
+  'notif.digest.empty': 'لا شيء بانتظار الملخص التالي.',
+
+  'collab.queue.title': 'تعديلات دون اتصال',
+  'collab.queue.chip':
+    '{count, plural, zero {كل التعديلات متزامنة} one {تعديل واحد بانتظار المزامنة} two {تعديلان بانتظار المزامنة} few {# تعديلات بانتظار المزامنة} many {# تعديلًا بانتظار المزامنة} other {# تعديل بانتظار المزامنة}}',
+  'collab.queue.empty': 'كل التعديلات متزامنة.',
+  'collab.queue.stale':
+    '{count, plural, zero {لا تعديلات قديمة} one {تعديل واحد أقدم من أسبوع. راجعه قبل المزامنة.} two {تعديلان أقدمان من أسبوع. راجعهما قبل المزامنة.} few {# تعديلات أقدم من أسبوع. راجعها قبل المزامنة.} many {# تعديلًا أقدم من أسبوع. راجعها قبل المزامنة.} other {# تعديل أقدم من أسبوع. راجعه قبل المزامنة.}}',
+  'collab.queue.readonly-ops':
+    'للقراءة فقط هنا: قائمة الانتظار بلغت الحد الأقصى لعدد التعديلات. زامن أو صدّر لتواصل التحرير.',
+  'collab.queue.readonly-bytes':
+    'للقراءة فقط هنا: قائمة الانتظار بلغت حد الحجم. زامن أو صدّر لتواصل التحرير.',
+  'collab.queue.dropped':
+    '{count, plural, zero {لم يُحذف أي تعديل.} one {حُذف تعديل واحد لأن فقرته لم تعد موجودة.} two {حُذف تعديلان لأن فقرتهما لم تعد موجودة.} few {حُذفت # تعديلات لأن فقراتها لم تعد موجودة.} many {حُذف # تعديلًا لأن فقراته لم تعد موجودة.} other {حُذف # تعديل لأن فقرته لم تعد موجودة.}}',
+  'collab.queue.review': 'مراجعة',
+  'collab.presence.privacy.title': 'ما يمكن للآخرين رؤيته',
+  'collab.presence.privacy.hint': 'التعديلات تُزامَن حتى عندما تخفي وجودك.',
+  'collab.presence.privacy.visible': 'أظهرني في قائمة الموجودين',
+  'collab.presence.privacy.cursor': 'شارك موضع المؤشر',
+  'collab.presence.privacy.block': 'شارك الفقرة التي أعمل فيها',
+  'collab.presence.privacy.readonly':
+    'الصفحة للقراءة فقط، فلا يُشارك مؤشرك ولا فقرتك الحالية.',
+  'collab.presence.hidden-note': 'وجودك مخفي في هذه الصفحة.',
 }

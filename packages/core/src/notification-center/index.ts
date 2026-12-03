@@ -301,6 +301,14 @@ export const notificationPrefsSchema = z.object({
     .refine((v) => Number.isFinite(new Date(v).getTime()), 'Must be an ISO timestamp')
     .nullable()
     .default(null),
+  /** The collaboration digest (spec 09 COL-039): off until the person turns it on. */
+  digest: z
+    .object({
+      frequency: z.enum(['off', 'hourly', 'daily']).default('off'),
+      /** Local hour a daily digest lands at. */
+      hour: z.number().int().min(0).max(23).default(9),
+    })
+    .default({ frequency: 'off', hour: 9 }),
 })
 
 export type NotificationPrefs = z.infer<typeof notificationPrefsSchema>

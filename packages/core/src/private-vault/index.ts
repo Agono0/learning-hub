@@ -10,6 +10,7 @@ export * from './recovery-key'
 export * from './key-ring'
 export * from './shred'
 export * from './at-rest'
+export * from './device-move'
 export * from './invite-wrap'
 export * from './secret-shares'
 export * from './support-access'
@@ -47,3 +48,30 @@ export {
   requestReadReport,
 } from './inbox'
 export { DAY_MS } from './script-secret'
+export * from './kdf-cost'
+export * from './chain'
+export * from './conflicts'
+export * from './never-store'
+export * from './payload-version'
+
+// The key-cost and history-chain modules carry their own copies of two names the barrel already
+// exposes. Main's versions keep the package-level names (ReadResult from the payload version rules,
+// enqueue from the offline module); the chain's versions stay reachable from './kdf-cost' and
+// './conflicts'.
+export { type ReadResult } from './payload-version'
+export { enqueue } from './offline'
+export * from './key-destroy'
+export * from './deletion-record'
+export * from './data-export'
+export * from './account-deletion'
+export * from './transfer'
+export * from './backup-code'
+
+// The destruction, export and transfer modules repeat a few names the barrel already exposes. The
+// names that were here first keep their meaning (Tombstone from the conflicts module, the export
+// record names from the form response, resumeFrom from the offline queue, destroyVersion from the
+// secret field); this lane's versions stay reachable from './key-destroy' and './data-export'.
+export { type Tombstone } from './conflicts'
+export { EXPORT_BATCH_SIZE, type ExportRecord, exportRecord } from './form-response'
+export { resumeFrom } from './offline'
+export { destroyVersion } from './secret-field'

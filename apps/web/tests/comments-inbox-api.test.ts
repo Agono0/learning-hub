@@ -7,7 +7,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { ownerHeaders } from './helpers/principal'
+import { ownerActorId, ownerHeaders } from './helpers/principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'cinbox-api-')), 'api.db')
 
@@ -101,7 +101,7 @@ describe('/api/comments/inbox', () => {
   it('lists threads that concern the reader with counts per filter', async () => {
     const { scope, makeThread, say } = await setup()
     const mentioned = await makeThread()
-    await say(mentioned.id, 'hello @local', ['local'])
+    await say(mentioned.id, 'hello @me', [ownerActorId()])
     const mine = await makeThread()
     await say(mine.id, 'my own note')
     const res = await H.inbox.GET(req(`comments/inbox?${scope}`))
@@ -121,15 +121,15 @@ describe('/api/comments/inbox', () => {
     expect(onlyMentions.entries).toHaveLength(1)
     expect(onlyMentions.entries[0].threadId).toBe(mentioned.id)
     expect(onlyMentions.entries[0].pageTitle).toBe('Plans')
-    expect(onlyMentions.entries[0].preview).toBe('hello @local')
+    expect(onlyMentions.entries[0].preview).toBe('hello @me')
   })
 
   it('marks one thread read and clears the inbox', async () => {
     const { scope, makeThread, say } = await setup()
     const a = await makeThread()
     const b = await makeThread()
-    await say(a.id, 'ping @local', ['local'])
-    await say(b.id, 'pong @local', ['local'])
+    await say(a.id, 'ping @me', [ownerActorId()])
+    await say(b.id, 'pong @me', [ownerActorId()])
     // The reader's own replies above are by someone else from the inbox's view: the local
     // actor commented, so unread is about someone else's newer comment. Mark one read.
     const marked = await (
@@ -149,7 +149,7 @@ describe('/api/comments/inbox', () => {
     const first = await setup()
     const second = await setup()
     const foreign = await first.makeThread()
-    await first.say(foreign.id, 'hi @local', ['local'])
+    await first.say(foreign.id, 'hi @me', [ownerActorId()])
     const res = await H.read.POST(
       req(`comments/inbox/read?${second.scope}`, 'POST', { threadIds: [foreign.id] }),
     )

@@ -29,6 +29,7 @@ async function main() {
     )
     token = s.token
     expiresAt = s.expiresAt
+    actorId = existing
   } else {
     const issued = issuePairing({ owner: { mode: 'fresh' }, issuedVia: 'cli' }, { db })
     const r = redeemPairing(
@@ -56,6 +57,7 @@ async function main() {
     origins: [],
   }
   writeFileSync(out, JSON.stringify(state))
+  // A spec that has to name the acting account in a body reads it from here.
   writeFileSync(`${out}.actor`, actorId)
 }
 void main()

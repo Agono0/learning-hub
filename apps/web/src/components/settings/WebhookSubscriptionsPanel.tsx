@@ -10,6 +10,8 @@
  */
 import React, { useCallback, useEffect, useState } from 'react'
 import { createTranslator } from '@learning-hub/core/i18n/index'
+import { ROTATION_OVERLAP_MS } from '@learning-hub/core/webhooks/endpoints'
+import { DELIVERY_BODY_RETENTION_DAYS } from '@learning-hub/core/webhooks/manage'
 import { MotionItem, MotionSurface } from '@/motion'
 import { Badge, Button, Callout, SelectField, TextField } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
@@ -126,7 +128,7 @@ function DeliveryLog({
                 ) : null}
               </div>
               {d.body === null ? (
-                <p className="mt-1 opacity-70">{t('l7.wmg.delivery.trimmed')}</p>
+                <p className="mt-1 opacity-70">{t('l7.wmg.delivery.trimmed', { days: DELIVERY_BODY_RETENTION_DAYS })}</p>
               ) : (
                 <pre
                   dir="ltr"
@@ -300,7 +302,7 @@ export function WebhookSubscriptionsPanel() {
                   </Button>
                   {asking(ep.id, 'rotate') ? (
                     <>
-                      <span className="text-xs">{t('l7.wmg.rotate.confirm')}</span>
+                      <span className="text-xs">{t('l7.wmg.rotate.confirm', { hours: ROTATION_OVERLAP_MS / 3_600_000 })}</span>
                       <Button
                         loading={busy}
                         onClick={() =>
