@@ -37,12 +37,60 @@ function walkFiles(dir: string): string[] {
 }
 
 /**
+ * Remove `//` and block comments, leaving string and template literal contents
+ * alone, so a comment that quotes a specifier is not read as an import. A guard
+ * that reads raw source cannot tell a real violation from an explanatory
+ * comment, and a failure with two meanings gets misread: the barrel comment
+ * above the epub-fixed re-export quoted the specifier it was describing and
+ * failed this guard for a year.
+ */
+function stripComments(content: string): string {
+  let out = ''
+  let i = 0
+  while (i < content.length) {
+    const c = content[i]!
+    const next = content[i + 1]
+    if (c === '/' && next === '/') {
+      while (i < content.length && content[i] !== '\n') i++
+      continue
+    }
+    if (c === '/' && next === '*') {
+      i += 2
+      while (i < content.length && !(content[i] === '*' && content[i + 1] === '/')) i++
+      i += 2
+      out += ' '
+      continue
+    }
+    if (c === '"' || c === "'" || c === '`') {
+      const quote = c
+      out += c
+      i++
+      while (i < content.length) {
+        if (content[i] === '\\') {
+          out += content[i]! + (content[i + 1] ?? '')
+          i += 2
+          continue
+        }
+        out += content[i]!
+        const done = content[i] === quote
+        i++
+        if (done) break
+      }
+      continue
+    }
+    out += c
+    i++
+  }
+  return out
+}
+
+/**
  * Strip type-only import/export statements (`import type … from`,
  * `export type … from`) — they are erased at runtime and never create an
  * edge. Non-greedy to the closing specifier keeps multi-line statements whole.
  */
 function stripTypeOnlyStatements(content: string): string {
-  return content.replace(
+  return stripComments(content).replace(
     /(?:^|\n)\s*(?:import|export)\s+type\b[\s\S]*?from\s*['"][^'"]*['"]/g,
     '\n',
   )
@@ -186,7 +234,9 @@ describe('Core architecture guard', () => {
     const violations: string[] = []
     for (const f of walkFiles(srcDir)) {
       const specs = [
-        ...readFileSync(f, 'utf8').matchAll(/(?:from|import)\s*['"]([^'"]+)['"]/g),
+        ...stripTypeOnlyStatements(readFileSync(f, 'utf8')).matchAll(
+          /(?:from|import)\s*['"]([^'"]+)['"]/g,
+        ),
       ].map((m) => m[1]!)
       for (const spec of specs) {
         if (forbidden.some((re) => re.test(spec))) {
