@@ -70,6 +70,17 @@ const SERVER_ONLY = [
   /\.server\.ts$/,
 ]
 
+/**
+ * How many routes may sit in the baseline's `accepted` map at once.
+ *
+ * One. An accepted map that grows is a re-baseline with extra steps: each entry is a route nobody
+ * has to fix, and three entries with no cap is just a slower way of accepting every number. So a
+ * second entry needs a decision, not an edit: remove an existing one, or set `acceptedCapReason` in
+ * the baseline saying why two are unavoidable right now. The count prints on every run so nobody has
+ * to open the file to know where it stands.
+ */
+export const ACCEPTED_CAP = 1
+
 /** Route path a page file serves, with route groups removed and dynamic segments kept. */
 export function routePathOf(pageFile, appDir = APP) {
   const relPath = relative(appDir, pageFile).split(sep).join('/')
@@ -161,6 +172,15 @@ export function regressions(
   { pct = 2, kb = 8, newRouteKb = null, accepted = baseline.accepted ?? {} } = {},
 ) {
   const failures = []
+  const acceptedNames = Object.keys(accepted)
+  if (acceptedNames.length > ACCEPTED_CAP && !baseline.acceptedCapReason) {
+    failures.push({
+      route: acceptedNames.join(', '),
+      kind: 'accepted-cap-exceeded',
+      count: acceptedNames.length,
+      limit: ACCEPTED_CAP,
+    })
+  }
   const sorted = rows.map((row) => row.bytes).sort((a, b) => a - b)
   const median = sorted.length ? sorted[Math.floor(sorted.length / 2)] : 0
   const newLimit = newRouteKb === null ? median * (1 + pct / 100) : newRouteKb * 1024
@@ -178,6 +198,7 @@ export function regressions(
           bytes: row.bytes,
           was: waiver.bytes,
           growth: row.bytes - waiver.bytes,
+          removal: waiver.removal ?? waiver.reason,
         })
       }
       continue
@@ -338,6 +359,7 @@ function main(argv) {
       console.log(`  ${kbf(row.bytes).padStart(9)}  ${row.route}  (${packages})`)
     }
     const accepted = baseline.accepted ?? {}
+    console.log(`accepted entries: ${Object.keys(accepted).length} of a cap of ${ACCEPTED_CAP}`)
     for (const [route, waiver] of Object.entries(accepted)) {
       console.log(`accepted ${route} at ${kbf(waiver.bytes)} (${waiver.reason})`)
     }
@@ -352,8 +374,10 @@ function main(argv) {
         failure.kind === 'grew'
           ? `grew ${kbf(failure.growth)} (${kbf(failure.was)} -> ${kbf(failure.bytes)})`
           : failure.kind === 'accepted-route-grew'
-            ? `grew past its accepted bytes ${kbf(failure.growth)} (${kbf(failure.was)} -> ${kbf(failure.bytes)})`
-            : `is a new route at ${kbf(failure.bytes)} (over ${kbf(failure.limit)})`
+            ? `grew past its accepted bytes ${kbf(failure.growth)} (${kbf(failure.was)} -> ${kbf(failure.bytes)}). What pays this entry down: ${failure.removal}`
+            : failure.kind === 'accepted-cap-exceeded'
+              ? `has ${failure.count} accepted entries and the cap is ${failure.limit}. A PR adding one must remove another, or set acceptedCapReason in the baseline saying why two are unavoidable.`
+              : `is a new route at ${kbf(failure.bytes)} (over ${kbf(failure.limit)})`
       console.log(`FAIL ${failure.route} ${detail}`)
     }
     if (failures.length) {

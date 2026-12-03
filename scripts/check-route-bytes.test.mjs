@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { firstLoadBytes, regressions, routePathOf } from './check-route-bytes.mjs'
+import { ACCEPTED_CAP, firstLoadBytes, regressions, routePathOf } from './check-route-bytes.mjs'
 
 test('routePathOf drops route groups and keeps dynamic segments', () => {
   assert.equal(routePathOf('/app/page.tsx', '/app'), '/')
@@ -90,6 +90,8 @@ test('an accepted route is held to its own accepted bytes and still fails past t
       '/accepted': { bytes: 2400 * 1024, reason: 'stated debt' },
       '/accepted-grown': { bytes: 2400 * 1024, reason: 'stated debt' },
     },
+    // Two entries here on purpose, so the cap does not mask what this test is about.
+    acceptedCapReason: 'this fixture exercises two waivers at once',
   }
   // The accepted route sits at its own accepted number -> not a failure, and it does not
   // inherit its old recorded bytes. The one that grew past its accepted number fails.
@@ -97,4 +99,50 @@ test('an accepted route is held to its own accepted bytes and still fails past t
     regressions(rows, baseline, { pct: 2, kb: 8 }).map((failure) => failure.route),
     ['/accepted-grown'],
   )
+})
+
+test('the accepted map is capped, and the cap is one', () => {
+  assert.equal(ACCEPTED_CAP, 1)
+  const rows = [
+    { route: '/a', bytes: 1000 * 1024 },
+    { route: '/b', bytes: 1000 * 1024 },
+  ]
+  const twoAccepted = {
+    routes: { '/a': 1000 * 1024, '/b': 1000 * 1024 },
+    accepted: {
+      '/a': { bytes: 1000 * 1024, reason: 'one' },
+      '/b': { bytes: 1000 * 1024, reason: 'two' },
+    },
+  }
+  // Two entries with no stated reason is a re-baseline with extra steps -> a failure.
+  assert.deepEqual(
+    regressions(rows, twoAccepted, { pct: 2, kb: 8 }).map((failure) => failure.kind),
+    ['accepted-cap-exceeded'],
+  )
+  // The same two entries pass once the baseline says why they are unavoidable.
+  assert.deepEqual(
+    regressions(
+      rows,
+      { ...twoAccepted, acceptedCapReason: 'two routes share one cause and land in different PRs' },
+      { pct: 2, kb: 8 },
+    ),
+    [],
+  )
+})
+
+test('a route that outgrows its accepted bytes names what pays the entry down', () => {
+  const rows = [{ route: '/debt', bytes: 2600 * 1024 }]
+  const baseline = {
+    routes: { '/debt': 2400 * 1024 },
+    accepted: {
+      '/debt': {
+        bytes: 2400 * 1024,
+        reason: 'catalog tail',
+        removal: 'the i18n split',
+      },
+    },
+  }
+  const [failure] = regressions(rows, baseline, { pct: 2, kb: 8 })
+  assert.equal(failure.kind, 'accepted-route-grew')
+  assert.equal(failure.removal, 'the i18n split')
 })
