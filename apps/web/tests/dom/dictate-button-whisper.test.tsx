@@ -106,6 +106,29 @@ describe('DictateButton, on-device engine', () => {
     expect(engine.transcribe).toHaveBeenCalledWith(expect.any(Float32Array), { lang: 'en' })
   })
 
+  it('disables the control, with its reason, when the model cannot load and no recogniser exists', async () => {
+    mocks.getWhisperEngine.mockResolvedValue({
+      model: 'onnx-community/whisper-tiny.en',
+      ready: false,
+      unavailableReason: 'load-failed',
+      transcribe: vi.fn(),
+    })
+    render(<Harness />)
+
+    fireEvent.click(screen.getByRole('button', { name: 'Dictate' }))
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Use the microphone' }))
+    })
+
+    // Disabled, not gone: the person can still see what is missing and why.
+    await waitFor(() =>
+      expect((screen.getByRole('button', { name: 'Dictate' }) as HTMLButtonElement).disabled).toBe(
+        true,
+      ),
+    )
+    expect(screen.getByText('No speech engine in this browser')).toBeTruthy()
+  })
+
   it('names the language the model cannot do instead of returning wrong words', async () => {
     mocks.getWhisperEngine.mockResolvedValue(
       readyEngine({ ok: false, reason: 'unsupported-language' }),

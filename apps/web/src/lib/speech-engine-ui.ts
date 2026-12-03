@@ -37,13 +37,22 @@ export function parseConsent(
  * the only path there is - so the engine is `whisper` and its consent question is the download,
  * rather than a dead end that never offers the one thing that could work. A model that is not
  * downloaded never wins over a recogniser that does.
+ *
+ * `none` is for the case where that offer is spent: no recogniser, and a load that already failed
+ * on this device, so the model is not merely unloaded - it is unavailable. Not while a download is
+ * running, and never just because nothing is loaded yet: both of those are still the download.
  */
 export function pickEngine(input: {
   whisperReady: boolean
   browserSpeechAvailable: boolean
+  /** A load already failed here. Unloaded is not unavailable. */
+  whisperUnavailable?: boolean
+  /** A download is in flight: the model is neither absent nor ready. */
+  downloadInFlight?: boolean
 }): SpeechEngine {
   if (input.whisperReady) return 'whisper'
   if (input.browserSpeechAvailable) return 'webspeech'
+  if (input.whisperUnavailable && !input.downloadInFlight) return 'none'
   return 'whisper'
 }
 

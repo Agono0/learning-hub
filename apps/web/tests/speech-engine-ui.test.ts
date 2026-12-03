@@ -44,6 +44,35 @@ describe('pickEngine', () => {
     // could work, so that is the engine whose question the learner is asked.
     expect(pickEngine({ whisperReady: false, browserSpeechAvailable: false })).toBe('whisper')
   })
+
+  it('returns none only when the download is spent as well', () => {
+    // No recogniser, and a load that already failed here: unloaded is not unavailable, but a
+    // failed load with nothing else left is no engine at all.
+    expect(
+      pickEngine({ whisperReady: false, browserSpeechAvailable: false, whisperUnavailable: true }),
+    ).toBe('none')
+    // A download in flight is still the download, not an absent model.
+    expect(
+      pickEngine({
+        whisperReady: false,
+        browserSpeechAvailable: false,
+        whisperUnavailable: true,
+        downloadInFlight: true,
+      }),
+    ).toBe('whisper')
+    // A recogniser that exists outranks a model that failed.
+    expect(
+      pickEngine({ whisperReady: false, browserSpeechAvailable: true, whisperUnavailable: true }),
+    ).toBe('webspeech')
+    // A model that is merely not loaded yet is never none.
+    expect(
+      pickEngine({ whisperReady: false, browserSpeechAvailable: false, whisperUnavailable: false }),
+    ).toBe('whisper')
+  })
+
+  it('names the no-engine state instead of leaving it blank', () => {
+    expect(engineLabelKey('none')).toBe('capture.speech.engineNone')
+  })
 })
 
 describe('consent sentences follow the engine', () => {

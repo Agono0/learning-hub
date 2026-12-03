@@ -78,9 +78,15 @@ export function DictateButton({ value, onChange }: DictateButtonProps) {
 
   const [whisperReady, setWhisperReady] = useState(false)
   const [downloading, setDownloading] = useState<number | null>(null)
+  // A load that failed on this device. It is what separates "not downloaded yet" - still the
+  // download, still offered - from "cannot be downloaded here", which is the one case with no
+  // engine left.
+  const [whisperUnavailable, setWhisperUnavailable] = useState(false)
   const engine = pickEngine({
     whisperReady,
     browserSpeechAvailable: browserSpeechAvailable(),
+    whisperUnavailable,
+    downloadInFlight: downloading !== null,
   })
 
   const [listening, setListening] = useState(false)
@@ -143,11 +149,14 @@ export function DictateButton({ value, onChange }: DictateButtonProps) {
         })
       } catch {
         setDownloading(null)
+        setWhisperUnavailable(true)
         setRefusal('engine-not-ready')
         return
       }
       setDownloading(null)
       if (!loaded.ready) {
+        // A missing yes is not a failure: the download is still on offer next time.
+        if (loaded.unavailableReason !== 'consent-required') setWhisperUnavailable(true)
         setRefusal(
           loaded.unavailableReason === 'consent-required' ? 'consent-required' : 'engine-not-ready',
         )
@@ -216,7 +225,10 @@ export function DictateButton({ value, onChange }: DictateButtonProps) {
         <button
           type="button"
           aria-pressed={listening}
-          className="inline-flex items-center gap-1.5 rounded-md border border-neutral-300 px-3 py-1.5 text-sm dark:border-(--hub-border)"
+          // Disabled, not hidden: a control that vanishes tells the person nothing about why,
+          // and "this device cannot" has to be readable from "this app is broken".
+          disabled={engine === 'none'}
+          className="inline-flex items-center gap-1.5 rounded-md border border-neutral-300 px-3 py-1.5 text-sm disabled:cursor-not-allowed disabled:opacity-50 dark:border-(--hub-border)"
           onClick={press}
         >
           {listening ? <Square className="h-3.5 w-3.5" /> : <Mic className="h-3.5 w-3.5" />}
