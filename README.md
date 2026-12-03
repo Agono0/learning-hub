@@ -12,10 +12,9 @@ calibration training · AI-generated curricula · motivation & habit science · 
 so any AI agent can run your study session.
 
 [![CI](https://github.com/Agono0/learning-hub/actions/workflows/ci.yml/badge.svg 'CI status')](https://github.com/Agono0/learning-hub/actions/workflows/ci.yml)
-[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg 'MIT license')](./LICENSE)
+[![License: Proprietary](https://img.shields.io/badge/License-Proprietary-red.svg 'Proprietary, all rights reserved')](./LICENSE)
 [![Node](https://img.shields.io/badge/node-%E2%89%A524-blue 'Node 24+')](https://nodejs.org)
-[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg 'PRs welcome')](./CONTRIBUTING.md)
-[![MCP](https://img.shields.io/badge/MCP-128%20tools-8a2be2 'Model Context Protocol server')](#connect-any-ai-agent-mcp)
+[![MCP](https://img.shields.io/badge/MCP-273%20tools-8a2be2 'Model Context Protocol server')](#connect-any-ai-agent-mcp)
 
 [Quickstart](#quick-start) · [Screenshots](#-see-it) · [Learning science](#-built-on-learning-science) ·
 [For AI agents](#connect-any-ai-agent-mcp) · [Contributing](#-contributing) · [Docs](#-documentation)
@@ -36,7 +35,7 @@ idempotent migrations) powers every surface: the web app, Windows/Android native
 REST server, and the MCP server. No accounts, no cloud, no telemetry. (Optional end-to-end-encrypted sync is a
 module you can turn on.)
 
-**Agent-native.** 128 MCP tools mean Claude, Cursor, Cline or any MCP client can list what's due, run a review
+**Agent-native.** 273 built-in MCP tools mean Claude, Cursor, Cline or any MCP client can list what's due, run a review
 session, grade it, plan your curriculum, or audit your calibration — the same engine, the same DB, the same
 canonical grading path as the UI.
 
@@ -128,7 +127,7 @@ your clone of this repo:
 
 (On Windows never spawn bare `npx` — use `node --import tsx <abs path>`.)
 
-128 built-in tools across 15 knowledge, review, focus, and cognitive domains + dynamic plugin contributions ·
+273 built-in tools across 15 knowledge, review, focus, and cognitive domains + dynamic plugin contributions · (counted from the arrays registered in `apps/mcp/src/index.ts`)
 Resources: `idea://{id}`, `note://{id}`, `graph://overview`. Inspect with
 `npx @modelcontextprotocol/inspector node --import tsx apps/mcp/src/index.ts`.
 
@@ -208,7 +207,7 @@ flowchart LR
     subgraph surfaces ["Surfaces — one brain, many doors"]
         WEB["apps/web<br/>Next.js 16 · React 19<br/>Tailwind 4"]
         SERVE["apps/server<br/>headless REST<br/>(node:http)"]
-        MCP["apps/mcp<br/>MCP stdio server<br/>128 tools"]
+        MCP["apps/mcp<br/>MCP stdio server<br/>273 tools"]
         CLI["apps/cli<br/>terminal adapter<br/>58 commands"]
     end
 
@@ -340,4 +339,15 @@ Elmes) whose scheduling concepts informed the review pipeline, **Tauri**, **Next
 
 ## 📄 License
 
-Released under the [MIT License](./LICENSE). © 2026 Learning HUB contributors.
+Copyright © 2026 Abdelrhman Mohamed. All rights reserved.
+
+This repository is **proprietary**. No licence is granted to anyone: no copying, no
+modification, no redistribution, no derivative works, no commercial use, no
+sublicensing, and no use of the source to train, fine-tune or evaluate machine-learning
+models. The full terms are in [LICENSE](./LICENSE). Third-party components keep their own
+licences; see [THIRD-PARTY-NOTICES.md](./THIRD-PARTY-NOTICES.md).
+
+This repository is public, and GitHub's terms let anyone fork a public repository
+regardless of its licence. The licence governs what a person may do with the code; it
+does not stop a fork existing on GitHub, and it cannot withdraw rights already granted
+on earlier versions published under MIT.

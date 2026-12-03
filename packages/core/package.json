@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "description": "Learning HUB learning engine: FSRS-6 scheduling, Elo/BKT, streaks, XP and pure subsystem logic (zod-validated)",
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "keywords": [
     "fsrs",
     "spaced-repetition",

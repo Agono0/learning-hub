@@ -1,6 +1,6 @@
 # 12.38 Restoring a backup into a new account
 
-Repo facts checked at commit 37105ab against `packages/db/src/backup.ts`, `packages/db/src/sync.ts` (`mergeBackup`), HIS-050 (a backup contains everything needed to rebuild), HIS-051 (backup file version and restore chain), HIS-053 (restore preview), HIS-075 (first sync or restore is a one-way choice). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
+Repo facts checked at commit 9e1c04be4 (origin/main, read 02:07:17 EET, 2026-12-02) against `BackupFile` (`packages/db/src/backup.ts:29`), `backupAll` (:213), `inspectBackup` (:260), `restoreAll` (:313), `WholeBackupManifest` (`packages/db/src/backup-manifest.ts:31`), `IDENTIFYING_KEYS` and `findIdentifiers` (`packages/db/src/backup-file.ts:45` and :56, with ENC-050 rule 3 in its header), `mergeBackup` (`packages/db/src/sync.ts:725`) and the device-local table list at :233-240, `mergeBackupLogged` and `MergeReport` (`packages/db/src/sync-report.ts:214` and :14), the restore route (`apps/web/src/server/handlers/backup/route.ts`), HIS-050 (a backup contains everything needed to rebuild), HIS-051 (backup file version and restore chain), HIS-053 (restore preview), HIS-075 (first sync or restore is a one-way choice). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 A member with a broken device and no signed-in account, or someone moving from a trial account, restores a backup file into a fresh account. Nothing states what a restore into a different account does to authorship, workspace membership or shared content. These entries state it.
 
@@ -27,7 +27,7 @@ A member with a broken device and no signed-in account, or someone moving from a
   - [ ] A missing header is treated as different.
 - **Test plan:** unit tests per path; a header test; a missing-header test.
 - **Sources:** none external.
-- **Baseline:** [~] A backup exists; it does not record the account, so a cross-account restore cannot be detected.
+- **Baseline:** [~] The envelope records a version, a time, the tables and a checksum, and nothing that identifies the account, deliberately. `BackupFile` (`packages/db/src/backup.ts:29`) has `version`, `exportedAt`, `tables` and an optional `checksum`; `WholeBackupManifest` (`packages/db/src/backup-manifest.ts:31`) adds `schemaVersion`, `createdAt` and `tableCounts`. ENC-050 rule 3, stated in the header of `packages/db/src/backup-file.ts`, says the document carries no device id, account id or host name, and `findIdentifiers` (:56) reports any top-level or manifest key that would identify the author, with `IDENTIFYING_KEYS` (:45) naming `deviceId`, `accountId`, `host`, `userId` and `email`. This entry's rule 1 asks for the account and the device in the header, which contradicts that rule. **Decision owed, not resolved here:** the conflict between this entry's rule 1 and ENC-050 rule 3 stands in both directions and is left to the lead.
 - **Arabic and RTL:** Device labels keep their own direction; times follow the learner's calendar setting.
 
 ### HIS-441 Workspaces in a backup from another account
@@ -53,7 +53,7 @@ A member with a broken device and no signed-in account, or someone moving from a
   - [ ] Guest access is not restored.
 - **Test plan:** unit tests over the restore; a member-count test; a link test.
 - **Sources:** none external.
-- **Baseline:** [ ] No rule exists for restoring another account's workspace.
+- **Baseline:** [ ] No rule exists, and the two restore modes differ. `restoreAll` (`packages/db/src/backup.ts:313`) reinserts every row with its explicit id, so a file from another account brings its own `workspace_members` rows verbatim. Merge mode skips those tables: the device-local list in `packages/db/src/sync.ts:233-240` names `workspaces`, `workspace_members`, `workspace_roles` and `workspace_invites`, with the comment that mirroring membership from another device would double-seat a person or resurrect a revoked invite. Neither mode produces a one-member workspace. **Owed, not built:** the one-member-workspace rule in this entry has no implementation in either mode, and it is listed as owed rather than assumed.
 - **Arabic and RTL:** Author names keep their own direction.
 
 ### HIS-442 Content that cannot move accounts
@@ -79,7 +79,7 @@ A member with a broken device and no signed-in account, or someone moving from a
   - [ ] Dropped counts appear in the summary.
 - **Test plan:** unit tests per group; a summary test.
 - **Sources:** none external.
-- **Baseline:** [ ] No remapping rules exist for a cross-account restore.
+- **Baseline:** [ ] No remapping rules exist, and no function in the tree rewrites an author reference. A grep for `function remap|reattribute|rewriteAuthor` over `packages` and `apps` returns `remapAnchor` and `remapAnchors` (`packages/core/src/comments/anchor-remap.ts:45`, :79), `remapFilter` (`packages/core/src/databases/json-transfer.ts:243`) and `remapShortcut` (`packages/core/src/platform-input/shortcuts.ts:55`), none of them about authors (control: the same kind of grep finds `MergeReport` twelve times in `packages/db/src/sync-report.ts`).
 - **Arabic and RTL:** Attribution names keep their own direction; counts use Western digits.
 
 ### HIS-443 A cross-account restore is one-way
@@ -105,7 +105,7 @@ A member with a broken device and no signed-in account, or someone moving from a
   - [ ] The sync-or-restore choice is shown once.
 - **Test plan:** unit tests per rule; a collision test; a repeat test.
 - **Sources:** none external.
-- **Baseline:** [ ] No one-way rule exists for a cross-account restore.
+- **Baseline:** [ ] No one-way rule exists, and the default restore is the opposite of rule 1. `restoreAll` (`packages/db/src/backup.ts:313`) truncates every schema table and reinserts the file's rows, and tables missing from the file are emptied, so the default `mode=replace` deletes and overwrites by design. The non-destructive path is separate and must be asked for: `?mode=merge` runs `mergeBackupLogged` (`packages/db/src/sync-report.ts:214`) over `mergeBackup` (`packages/db/src/sync.ts:725`). This entry's rule 1 describes merge mode, not restore mode, so the file has to say which one it means. **Behaviour stands as it is:** the destructive default is recorded, not changed, and the choice between a destructive restore and a non-destructive merge is the lead's.
 - **Arabic and RTL:** The confirmation sentence is Arabic-ready.
 
 ### HIS-444 Telling the member what the restore produced
@@ -131,7 +131,7 @@ A member with a broken device and no signed-in account, or someone moving from a
   - [ ] A partial restore says which kinds completed.
 - **Test plan:** unit tests over the summary; a partial test; a retention test.
 - **Sources:** none external; the 30-day window is our proposal.
-- **Baseline:** [ ] A restore produces no summary and keeps no record of what it created.
+- **Baseline:** [~] A summary exists for merges and not for restores. `MergeReport` (`packages/db/src/sync-report.ts:14`) holds `tablesProcessed`, `inserted`, `updated`, `tombstoned`, `rescheduledCards` and a per-table `details`, written by `recordMergeReport` (:78) and read by `listMergeReports` (:133), with `MERGE_REPORT_KEEP = 200` rows kept (:31). A restore returns `RestoreResult` (`packages/db/src/backup.ts:301`), which is only `{ tables, rows }`: no counts by kind, no renames, no dropped records, and no retention rule for a restore.
 - **Arabic and RTL:** Counts use Western digits; names keep their own direction.
 
 ### HIS-445 Restoring into an account that already has content
@@ -157,5 +157,5 @@ A member with a broken device and no signed-in account, or someone moving from a
   - [ ] Duplicates are listed and not merged.
 - **Test plan:** unit tests per rule; a link test; an index statement test.
 - **Sources:** none external.
-- **Baseline:** [ ] No rule exists for restoring into an account with content.
+- **Baseline:** [ ] No rule exists for restoring into an account that already holds content. The tree has a preview, `inspectBackup` (`packages/db/src/backup.ts:260`), served by `?action=inspect` in `apps/web/src/server/handlers/backup/route.ts`, and the two modes. Neither compares restored content with existing content, and nothing states that indexing is pending.
 - **Arabic and RTL:** The pending-index statement is Arabic-ready.

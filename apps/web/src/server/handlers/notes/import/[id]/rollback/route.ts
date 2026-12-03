@@ -7,8 +7,10 @@
  */
 import { rollbackImportJob } from '@learning-hub/db'
 import { ApiError, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
-export const POST = withRoute(async (_req: Request, ctx: { params: Promise<{ id: string }> }) => {
+export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
+  requirePrincipal(req)
   const { id } = await ctx.params
   const jobId = Number(id)
   if (!Number.isInteger(jobId) || jobId <= 0) {
