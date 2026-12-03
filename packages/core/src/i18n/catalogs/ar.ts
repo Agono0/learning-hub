@@ -220,6 +220,8 @@ export const ar: Record<string, string> = {
   'settings.language.direction.ltr': 'من اليسار إلى اليمين',
   'settings.language.direction.rtl': 'من اليمين إلى اليسار',
   'settings.language.preview': 'معاينة',
+  'settings.language.preview.count':
+    '{count, plural, zero {لا بطاقات في هذه المجموعة} one {بطاقة واحدة في هذه المجموعة} two {بطاقتان في هذه المجموعة} few {# بطاقات في هذه المجموعة} many {# بطاقة في هذه المجموعة} other {# بطاقة في هذه المجموعة}}',
   'settings.section.audio': 'الصوت والتشغيل',
   'settings.audio.playbackSpeed.label': 'سرعة التشغيل',
   'settings.audio.playbackSpeed.description':

@@ -235,6 +235,8 @@ export const LEGACY_EN: Record<string, string> = {
   'settings.language.direction.ltr': 'Left to right',
   'settings.language.direction.rtl': 'Right to left',
   'settings.language.preview': 'Preview',
+  'settings.language.preview.count':
+    '{count, plural, =0 {no cards in this deck} one {# card in this deck} other {# cards in this deck}}',
   'settings.section.audio': 'Audio and playback',
   'settings.audio.playbackSpeed.label': 'Playback speed',
   'settings.audio.playbackSpeed.description': 'Default speed for card audio and speech, 1x to 2x.',
