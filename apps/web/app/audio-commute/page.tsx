@@ -24,6 +24,7 @@ import { AudioDigestCard } from '@/components/AudioDigestCard'
 import { ClayIn, staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { ChipPicker } from '@/components/ui/chip-picker'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 interface AudioCue {
   cardId: number
@@ -117,6 +118,7 @@ export default function AudioCommutePage() {
   const isCompleted = cues.length > 0 && currentIndex >= cues.length
 
   const saveSession = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your commute session'),
     mutationFn: (graded: GradedInput[]) =>
       apiSend<SaveResponse>('/api/audio/circadian/commute', 'POST', {
         sessionMode: 'commute',

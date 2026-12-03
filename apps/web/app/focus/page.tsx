@@ -78,6 +78,7 @@ import { SiteBlockList } from '@/components/focus/SiteBlockList'
 import { copyToClipboard } from '@/lib/share-links'
 import { MaxFocusSessionHistory } from '@/components/MaxFocusSessionHistory'
 import { MaxFocusReportCard } from '@/components/MaxFocusReportCard'
+import { reportWriteFailure } from '@/lib/write-failure'
 import {
   DEVICE_OWNER_ADB_COMMAND,
   deviceOwnerStatus,
@@ -256,6 +257,7 @@ function DistractionAppsPanel() {
     },
   })
   const remove = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your focus session'),
     mutationFn: (id: number) => apiSend(`/api/distractions?id=${id}`, 'DELETE'),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['distractions'] }),
   })
@@ -517,6 +519,7 @@ export default function FocusPage() {
   }, [gate])
 
   const startSession = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your focus session'),
     mutationFn: () =>
       apiSend<{ session: FocusSession }>('/api/focus', 'POST', {
         plannedMinutes: minutes,
@@ -675,6 +678,7 @@ export default function FocusPage() {
   }, [history.data, session, armTimer])
 
   const detoxStep = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your focus session'),
     mutationFn: (step: string) =>
       apiSend<{ state: Record<string, boolean> }>('/api/onboarding/detox', 'POST', {
         step,

@@ -69,6 +69,7 @@ import {
   type SuccessiveState,
 } from '@learning-hub/core/practice'
 import { apiGet, apiSend } from '@/lib/transport'
+import { reportWriteFailure } from '@/lib/write-failure'
 import { CardNoteDisclosure } from '@/components/cards/CardNote'
 import { ReviewCapNotice } from '@/components/ReviewCapNotice'
 import { ExercisePractice, type PracticeResponse } from '@/ui/exercises'
@@ -622,9 +623,11 @@ function ReviewPageInner() {
         tzOffset: new Date().getTimezoneOffset(),
       })
     },
-    onError: () => {
-      // A failed grade leaves the same card on screen, which looks like nothing happened at all.
+    onError: (err) => {
+      // A failed grade leaves the same card on screen, which looks like nothing happened at all:
+      // the person hears it (assertive) and sees it (the reported failure).
       announce(keys.t('l7.review.announce.failed'), 'assertive')
+      reportWriteFailure(err, 'your grade')
     },
     onSuccess: (data, variables) => {
       if (!data.ok || !current) return
@@ -766,6 +769,9 @@ function ReviewPageInner() {
       // must refetch alongside the deck list.
       void qc.invalidateQueries({ queryKey: queryKeys.dashboard })
     },
+    // The undo did not land, so the grade is still committed: say so instead of
+    // letting the button look like it worked.
+    onError: (err) => reportWriteFailure(err, 'that undo'),
   })
 
   const handleOralRecall = useCallback(async () => {

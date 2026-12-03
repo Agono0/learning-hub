@@ -20,6 +20,7 @@ import {
   wizardProgress,
 } from '@/lib/detox-status'
 import { cx } from '@/ui/cx'
+import { reportWriteFailure } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface DetoxWizardProps {
@@ -61,6 +62,7 @@ export function DetoxWizard({ className }: DetoxWizardProps) {
   })
 
   const toggle = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your detox setup'),
     mutationFn: (step: string) =>
       apiSend<{ ok: boolean; state: Record<string, boolean>; done: boolean }>(
         '/api/onboarding/detox',

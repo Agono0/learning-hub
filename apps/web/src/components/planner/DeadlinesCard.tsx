@@ -13,6 +13,7 @@ import { createTranslator } from '@learning-hub/core'
 import { apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, SelectField, TextField } from '@/ui'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 interface Deadline {
   id: string
@@ -59,6 +60,7 @@ export function DeadlinesCard() {
   }, [zoneSetting])
 
   const check = useMutation({
+    onError: (err) => reportWriteFailure(err, 'that deadline'),
     mutationFn: (d: Deadline[]) => apiSend<Response>('/api/planner/deadlines', 'POST', { zone, deadlines: d }),
   })
   const { mutate } = check

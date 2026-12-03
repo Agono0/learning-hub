@@ -26,6 +26,7 @@ import {
   useToast,
 } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
+import { reportWriteFailure } from '@/lib/write-failure'
 import { PublishPreviewPanel, type PublishPreviewFacts } from './PublishPreviewPanel'
 import { ExportMetaPanel, type ExportFacts } from './ExportMetaPanel'
 import { GrayscalePanel, type GrayscaleFacts } from './GrayscalePanel'
@@ -144,10 +145,16 @@ export function DesignEditor({ t }: { t: T }) {
       setDoc(duplicateDesignSystem(src, copyId, t('design.copyName', { name: src.name })))
       return
     }
-    const res = await apiSend<{ document: DesignSystem }>('/api/designs', 'POST', {
-      action: 'export',
-      id,
-    })
+    let res: { document: DesignSystem }
+    try {
+      res = await apiSend<{ document: DesignSystem }>('/api/designs', 'POST', {
+        action: 'export',
+        id,
+      })
+    } catch (err) {
+      reportWriteFailure(err, 'that design')
+      return
+    }
     dirty.current = false
     setSaved(id)
     setDoc(res.document)
@@ -189,11 +196,17 @@ export function DesignEditor({ t }: { t: T }) {
 
   async function autoFix() {
     if (!doc) return
-    const res = await apiSend<{ design: DesignSystem; adjustments: unknown[] }>(
-      '/api/designs',
-      'POST',
-      { action: 'fix', doc },
-    )
+    let res: { design: DesignSystem; adjustments: unknown[] }
+    try {
+      res = await apiSend<{ design: DesignSystem; adjustments: unknown[] }>(
+        '/api/designs',
+        'POST',
+        { action: 'fix', doc },
+      )
+    } catch (err) {
+      reportWriteFailure(err, 'that design fix')
+      return
+    }
     edit(res.design)
     toast({ tone: 'neutral', title: t('design.fixed', { n: res.adjustments.length }) })
   }
@@ -240,14 +253,20 @@ export function DesignEditor({ t }: { t: T }) {
 
   async function share() {
     if (!saved) return
-    const res = await apiSend<ExportFacts & { shareString: string | null }>(
-      '/api/designs',
-      'POST',
-      {
-        action: 'export',
-        id: saved,
-      },
-    )
+    let res: ExportFacts & { shareString: string | null }
+    try {
+      res = await apiSend<ExportFacts & { shareString: string | null }>(
+        '/api/designs',
+        'POST',
+        {
+          action: 'export',
+          id: saved,
+        },
+      )
+    } catch (err) {
+      reportWriteFailure(err, 'that share link')
+      return
+    }
     setShareText(res.shareString ?? '')
     setExportFacts(res)
   }

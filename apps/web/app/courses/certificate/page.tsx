@@ -16,6 +16,7 @@ import { useIdParam } from '@/lib/use-id-param'
 import { Button, Callout, EmptyState, PageHeader, Panel, Skeleton } from '@/ui'
 import { ClayIn, staggerDelay } from '@/lib/motion'
 import { PartyPopper } from 'lucide-react'
+import { reportWriteFailure } from '@/lib/write-failure'
 import { sheetFacts, type SheetSnapshot } from '@learning-hub/core/courses'
 import { CertificateSheet, SheetControls } from '@/components/CertificateSheet'
 import { CertificatePrintControls } from '@/components/CertificatePrintControls'
@@ -43,6 +44,7 @@ function Certificate() {
     enabled: id !== null,
   })
   const claim = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your certificate'),
     mutationFn: () => curriculumApi.issueCertificate(id!),
     onSuccess: () => qc.invalidateQueries({ queryKey: curriculumKeys.all }),
   })

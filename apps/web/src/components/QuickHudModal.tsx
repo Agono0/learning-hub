@@ -22,6 +22,7 @@ import { createDictation, type DictationSession } from '@/lib/dictation'
 import { VoiceConsentDialog } from './capture/VoiceConsentDialog'
 import { readStoredSetting, useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { IconButton } from '@/ui'
+import { reportWriteFailure } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
 export type HudStyle = 'spotlight' | 'tray' | 'palette'
@@ -150,7 +151,7 @@ export function QuickHudModal() {
             confidence: 1,
             timeMs: 2500,
             tzOffset: new Date().getTimezoneOffset(),
-          })
+          }).catch((err) => reportWriteFailure(err, 'that grade'))
           if (cardIdx + 1 < dueCards.length) {
             setCardIdx((i) => i + 1)
             setRevealed(false)
@@ -415,7 +416,7 @@ export function QuickHudModal() {
                                   confidence: 1,
                                   timeMs: 2000,
                                   tzOffset: new Date().getTimezoneOffset(),
-                                })
+                                }).catch((err) => reportWriteFailure(err, 'that grade'))
                                 if (cardIdx + 1 < dueCards.length) {
                                   setCardIdx((i) => i + 1)
                                   setRevealed(false)

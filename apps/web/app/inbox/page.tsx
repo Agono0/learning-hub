@@ -26,6 +26,7 @@ import {
   useToast,
 } from '@/ui'
 import { ClayIn } from '@/lib/motion'
+import { reportWriteFailure } from '@/lib/write-failure'
 import { InboxEmpty } from '@/components/capture/InboxEmpty'
 import { QuickCapturePanel, captureEntryFromUrl } from '@/components/capture/QuickCapturePanel'
 import { InboxFilterBar } from '@/components/capture/inbox/InboxFilterBar'
@@ -336,6 +337,7 @@ export default function InboxPage() {
   })
 
   const undo = useMutation({
+    onError: (err) => reportWriteFailure(err, 'that restore'),
     mutationFn: (id: number) =>
       apiSend(`/api/capture/items/${id}/restore`, 'POST', { today: localDate() }),
     onSuccess: () => {

@@ -103,6 +103,7 @@ import {
 import { FixedLayoutSpread } from '@/components/reading/FixedLayoutSpread'
 import { ReaderSearchSheet } from '@/components/reading/ReaderSearchSheet'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 interface ReaderBookPayload {
   sourceId: number
@@ -318,6 +319,7 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
   )
 
   const savePosition = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your reading progress'),
     mutationFn: (stop: { ordinal: number; charOffset: number }) =>
       guest
         ? Promise.resolve(null)
@@ -328,6 +330,7 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
   })
 
   const saveSettings = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your reading progress'),
     mutationFn: (change: Partial<ReaderSettings>) =>
       guest
         ? Promise.resolve(null)
@@ -338,6 +341,7 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
   })
 
   const saveDirection = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your reading progress'),
     mutationFn: (preference: DirectionPreference) =>
       apiSend(`/api/reading/${sourceId}/book`, 'PATCH', { direction: preference }),
     onSuccess: () => void bookQuery.refetch(),

@@ -14,6 +14,7 @@ import { createTranslator } from '@learning-hub/core'
 import { GUEST_SESSION_MS, guestBanner } from '@learning-hub/core/privacy/guest'
 import { Callout, Skeleton, Toggle } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 interface WorkspaceList {
   workspaces: { id: string }[]
@@ -43,6 +44,7 @@ export function GuestModePanel({ locale = 'en' }: { locale?: string }) {
     enabled: workspaceId !== null,
   })
   const save = useMutation({
+    onError: (err) => reportWriteFailure(err, 'that guest-mode change'),
     mutationFn: (value: boolean) =>
       apiSend<SettingsPayload>('/api/admin/settings', 'PATCH', {
         workspaceId,

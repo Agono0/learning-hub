@@ -18,6 +18,7 @@ import {
   NOTE_UNDO_SECONDS,
 } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
+import { reportWriteFailure } from '@/lib/write-failure'
 import {
   createAutosaver,
   noteLimitState,
@@ -325,7 +326,13 @@ export function SessionNotesList({ locale }: { locale: string }) {
   )
 
   const remove = async (id: string) => {
-    await apiSend(`/api/session-notes/${id}`, 'DELETE')
+    try {
+      await apiSend(`/api/session-notes/${id}`, 'DELETE')
+    } catch (err) {
+      // The note is still there, so offering undo would be a lie.
+      reportWriteFailure(err, 'that note delete')
+      return
+    }
     setUndo(id)
     if (undoTimer.current) clearTimeout(undoTimer.current)
     undoTimer.current = setTimeout(() => setUndo(null), NOTE_UNDO_SECONDS * 1000)
@@ -334,7 +341,12 @@ export function SessionNotesList({ locale }: { locale: string }) {
 
   const restore = async () => {
     if (!undo) return
-    await apiSend(`/api/session-notes/${undo}`, 'PATCH', { restore: true })
+    try {
+      await apiSend(`/api/session-notes/${undo}`, 'PATCH', { restore: true })
+    } catch (err) {
+      reportWriteFailure(err, 'that note restore')
+      return
+    }
     setUndo(null)
     await load(query)
   }

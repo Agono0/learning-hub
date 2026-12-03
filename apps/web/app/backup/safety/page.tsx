@@ -12,6 +12,7 @@ import { ClayIn } from '@/lib/motion'
 import { useStoredSetting } from '@/lib/settings-store'
 import { SafetyCopiesPanel } from '@/components/backup/SafetyCopiesPanel'
 import { SAFETY_STRINGS, type SafetyLocale } from '@/components/backup/safety-strings'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 export default function BackupSafetyPage() {
   const raw = useStoredSetting<string>('language.locale')
@@ -24,6 +25,7 @@ export default function BackupSafetyPage() {
     queryFn: () => apiGet<{ snapshots: SafetySnapshot[] }>('/api/backup/safety'),
   })
   const restore = useMutation({
+    onError: (err) => reportWriteFailure(err, 'that backup setting'),
     mutationFn: (v: { id: string; confirm: string }) => apiSend('/api/backup/safety', 'POST', v),
     onSuccess: () => {
       setDone(s.done)

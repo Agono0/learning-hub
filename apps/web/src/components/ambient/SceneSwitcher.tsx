@@ -15,6 +15,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { SceneBackgroundView } from './SceneBackground'
 import { sceneLabel } from '@/lib/scene-labels'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 interface SceneRow {
   id: string
@@ -48,6 +49,7 @@ export function SceneSwitcher({
   const [hiddenOpen, setHiddenOpen] = useState(false)
   const queryClient = useQueryClient()
   const show = useMutation({
+    onError: (err) => reportWriteFailure(err, 'that scene'),
     mutationFn: (id: string) =>
       apiSend<{ ok: boolean }>(`/api/scenes/${encodeURIComponent(id)}`, 'PATCH', { hidden: false }),
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['scenes'] }),

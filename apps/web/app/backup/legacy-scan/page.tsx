@@ -12,6 +12,7 @@ import { ClayIn } from '@/lib/motion'
 import { useStoredSetting } from '@/lib/settings-store'
 import { LegacyScanPanel } from '@/components/backup/LegacyScanPanel'
 import type { LegacyScanLocale } from '@/components/backup/legacy-scan-strings'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 export default function BackupLegacyScanPage() {
   const raw = useStoredSetting<string>('language.locale')
@@ -23,6 +24,7 @@ export default function BackupLegacyScanPage() {
       apiGet<{ cloud: { state: CloudCopyState; lastSyncedAt: string | null } }>('/api/backup/legacy-scan'),
   })
   const check = useMutation({
+    onError: (err) => reportWriteFailure(err, 'that legacy scan'),
     mutationFn: async (f: File) => {
       const body: unknown = JSON.parse(await f.text())
       return apiSend<{ scan: LegacyScanResult }>('/api/backup/legacy-scan', 'POST', body)

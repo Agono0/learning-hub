@@ -15,6 +15,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { cx } from '@/ui/cx'
 import { MathText } from '@/ui/MathText'
 import { queryKeys } from '@/lib/query-keys'
+import { reportWriteFailure } from '@/lib/write-failure'
 import { useDashCopy } from '@/lib/dashboard-copy'
 
 export interface QuickReviewWidgetProps {
@@ -76,6 +77,7 @@ export function QuickReviewWidget({ className }: QuickReviewWidgetProps) {
   })
 
   const gradeMutation = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your review'),
     mutationFn: (input: { cardId: number; grade: Grade; timeMs: number }) =>
       apiSend('/api/review', 'POST', {
         cardId: input.cardId,

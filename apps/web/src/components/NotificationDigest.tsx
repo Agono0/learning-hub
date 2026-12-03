@@ -19,6 +19,7 @@ import { pagesRequest } from '@/lib/pages-api'
 import { deliverLocalNotification } from '@/platform/permissions'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 /**
  * The digest's "next run" label, formatted the way the rest of the app formats dates.
@@ -99,6 +100,7 @@ export function DigestPanel({
   })
   const status = statusQ.data?.digest ?? undefined
   const sendNow = useMutation({
+    onError: (err) => reportWriteFailure(err, 'that digest setting'),
     mutationFn: () =>
       apiSend<DigestRunPayload>(digestUrl(ws.data as string), 'POST', { action: 'send-now' }),
     onSuccess: (res) => {

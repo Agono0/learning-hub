@@ -34,6 +34,7 @@ import {
 import { Badge, EmptyState, LoadFailure, PageHeader, Skeleton } from '@/ui'
 import { NextSessionCard } from '@/components/schedule/NextSessionCard'
 import { cx } from '@/ui/cx'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 /** One timed session on a day, as the server places it (minutes from the study-day start). */
 interface DaySession {
@@ -183,6 +184,7 @@ export default function SchedulePage() {
   }
 
   const scheduleM = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your schedule change'),
     mutationFn: (args: { id: number; due: string }) =>
       apiSend(`/api/tasks/${args.id}`, 'PATCH', { due: args.due, dueWithTime: false }),
     onSuccess: invalidate,
@@ -193,6 +195,7 @@ export default function SchedulePage() {
   // The plan for the sessions that never happened. Sequential on purpose: it is a
   // handful of task updates, and firing them together buys nothing.
   const applyBacklogM = useMutation({
+    onError: (err) => reportWriteFailure(err, 'that schedule change'),
     mutationFn: async (moves: Array<{ id: number; due: string }>) => {
       for (const move of moves) {
         await apiSend(`/api/tasks/${move.id}`, 'PATCH', { due: move.due, dueWithTime: true })
@@ -202,6 +205,7 @@ export default function SchedulePage() {
   })
 
   const moveSessionM = useMutation({
+    onError: (err) => reportWriteFailure(err, 'that schedule change'),
     mutationFn: (args: { id: number; due: string }) =>
       apiSend(`/api/tasks/${args.id}`, 'PATCH', { due: args.due, dueWithTime: true }),
     onSuccess: invalidate,

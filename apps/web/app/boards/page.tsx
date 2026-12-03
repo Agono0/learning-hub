@@ -35,6 +35,7 @@ import {
   type BoardView,
 } from '@learning-hub/core/boards'
 import { priorityBadge, type TaskItem } from '@learning-hub/core/tasks'
+import { reportWriteFailure } from '@/lib/write-failure'
 import {
   loadBoardViews,
   putBoardView,
@@ -182,6 +183,7 @@ export default function BoardsPage() {
 
   /** Apply a chip and PATCH the row — optimistic core patch first. */
   const applyMove = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your board change'),
     mutationFn: async ({ task, chip }: { task: TaskItem; chip: BoardRuleChip }) => {
       const patched = applyChip(task, chip, today)
       await apiSend(`/api/tasks/${task.id}`, 'PATCH', {

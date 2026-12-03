@@ -21,6 +21,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { measuredAtText } from '@/lib/measurement-time'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Badge, Button, Callout, PageHeader, Skeleton } from '@/ui'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 type CheckId =
   | 'orphan-bytes'
@@ -112,6 +113,7 @@ export default function DataIntegrityPage() {
   })
 
   const repair = useMutation({
+    onError: (err) => reportWriteFailure(err, 'that integrity check'),
     mutationFn: (check: CheckId | 'all') =>
       apiSend<RepairResponse>('/api/diagnostics/data-integrity', 'POST', { confirm: true, check }),
     onSuccess: (result) => {

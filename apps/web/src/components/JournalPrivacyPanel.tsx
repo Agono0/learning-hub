@@ -9,6 +9,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Callout, Skeleton, Toggle } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 interface JournalPrivacyState {
   searchEnabled: boolean
@@ -25,6 +26,7 @@ export function JournalPrivacyPanel({ locale = 'en' }: { locale?: string }) {
     queryFn: () => apiGet<JournalPrivacyState>('/api/journal/privacy'),
   })
   const save = useMutation({
+    onError: (err) => reportWriteFailure(err, 'that privacy setting'),
     mutationFn: (searchEnabled: boolean) =>
       apiSend<JournalPrivacyState>('/api/journal/privacy', 'POST', { searchEnabled }),
     onSuccess: (state) => client.setQueryData(JOURNAL_PRIVACY_KEY, state),

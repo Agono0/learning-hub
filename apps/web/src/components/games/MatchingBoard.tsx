@@ -30,6 +30,7 @@ import { PartyPopper, RotateCcw, Timer, Trophy } from 'lucide-react'
 import { evaluateMatchingGame } from '@learning-hub/core/games'
 import { apiSend } from '@/lib/transport'
 import { Button, Panel } from '@/ui'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 export interface MatchingPair {
   cardId: number
@@ -80,6 +81,7 @@ export default function MatchingBoard({
   }, [done])
 
   const submit = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your game result'),
     mutationFn: async () => {
       const evaluation = evaluateMatchingGame({
         pairs: game.pairs.length,

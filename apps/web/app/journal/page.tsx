@@ -9,6 +9,7 @@ import { mondayOf } from '@learning-hub/core/src/journal/week-start'
 import { journalRollover } from '@learning-hub/core/src/journal'
 import { useAiStatus } from '@/components/TransportPanel'
 import { apiGet, apiSend } from '@/lib/transport'
+import { writeFailureNotice } from '@/lib/write-failure'
 import { PageHeader } from '@/ui'
 import { ClayIn } from '@/lib/motion'
 import { MetacognitiveJournalStudio } from '@/components/MetacognitiveJournalStudio'
@@ -251,6 +252,16 @@ function JournalPageInner() {
     mutationFn: (input: { promptIndex: number; promptText: string; answer: string }) =>
       apiSend('/api/journal/reflections', 'PUT', { weekStart, ...input }),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['journal', 'reflections'] }),
+    onError: (err) => {
+      // A reflection that did not save must say so instead of looking stored.
+      const notice = writeFailureNotice(err, {
+        what: 'this reflection',
+        online: typeof navigator === 'undefined' ? true : navigator.onLine,
+      })
+      setSaveFailed(true)
+      setSavedMsg(`${notice.title} ${notice.description}`)
+      setTimeout(() => setSavedMsg(null), 5000)
+    },
   })
 
   const aiCoach = useMutation({

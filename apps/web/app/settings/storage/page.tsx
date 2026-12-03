@@ -33,6 +33,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { importPackUnpacked, importPackZip } from '@/lib/pack-import'
 import { createPackImportAdapters, readInstalledPacks, writeInstalledPacks } from '@/lib/pack-store'
 import { useStoredSetting } from '@/lib/settings-store'
+import { reportWriteFailure } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface SceneRow {
@@ -129,6 +130,7 @@ export default function StorageSettingsPage() {
     )
 
   const remove = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your storage change'),
     mutationFn: async (packId: string) => {
       // Return every affected scene to synthesized equivalents (rule 4),
       // then drop the local pack record. Built-in scenes are left alone:

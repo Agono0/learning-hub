@@ -17,6 +17,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Pencil, Plus, Trash2 } from 'lucide-react'
 import { secondsToDisplayMinutes } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 interface SessionRow {
   id: string
@@ -85,6 +86,7 @@ export function StudyLogPanel() {
   })
 
   const remove = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your study log'),
     mutationFn: (id: string) => apiSend(`/api/sessions/${id}`, 'DELETE'),
     onSuccess: invalidate,
   })

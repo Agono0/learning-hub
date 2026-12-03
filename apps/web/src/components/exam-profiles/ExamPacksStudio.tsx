@@ -20,6 +20,8 @@ import type { ExamPackState, ExamPackSummary } from '@learning-hub/core/exam-pac
 import type { ExamProfile } from '@learning-hub/core/exam-profiles'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
+import { Button, Callout, EmptyState, IconButton, PageHeader, Panel, Sheet, Skeleton } from '@/ui'
+import { reportWriteFailure } from '@/lib/write-failure'
 import {
   Button,
   Callout,
@@ -69,6 +71,7 @@ export function ExamPacksStudio() {
   })
 
   const deletePack = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your exam pack'),
     mutationFn: (id: number) => apiSend(`/api/exam-packs/${id}`, 'DELETE'),
     onSuccess: () => {
       setDeleting(null)

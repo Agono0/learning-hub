@@ -19,6 +19,7 @@ import { measuredAtText } from '@/lib/measurement-time'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Badge, Button, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 interface LinkSummary {
   cards: number
@@ -59,6 +60,7 @@ export default function NoteCardLinksPage() {
   })
 
   const repair = useMutation({
+    onError: (err) => reportWriteFailure(err, 'that note link'),
     mutationFn: () =>
       apiSend<RepairResult>('/api/diagnostics/note-card-links', 'POST', { confirm: true }),
     onSuccess: (result) => {

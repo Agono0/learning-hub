@@ -14,6 +14,7 @@ import { useMutation, useQuery } from '@tanstack/react-query'
 import { ClipboardCopy, ClipboardPaste, Check } from 'lucide-react'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import { apiGet, apiSend } from '@/lib/transport'
+import { reportWriteFailure } from '@/lib/write-failure'
 import { useStoredSetting } from '@/lib/settings-store'
 import {
   COPIED_TEXT_MS,
@@ -128,8 +129,11 @@ export function TransportPanel({
     onSuccess: (r) => {
       if (r.ok && onValidated) onValidated(r.data ?? r.result, r.kind ?? 'text')
     },
-    // A schema failure keeps the pasted text in the box and puts the cursor back in it (TRP-002).
-    onError: () => pasteRef.current?.focus(),
+    onError: (err) => {
+      reportWriteFailure(err, 'your transport setting')
+      // A schema failure keeps the pasted text in the box and puts the cursor back in it (TRP-002).
+      pasteRef.current?.focus()
+    },
   })
 
   // The server's own sentence, which names the field and the problem, not "network error".

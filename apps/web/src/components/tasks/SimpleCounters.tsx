@@ -23,6 +23,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { Badge, Button, EmptyState, Skeleton, TextField } from '@/ui'
 import { cx } from '@/ui/cx'
 import { SectionHeader } from '@/components/ui/section-header'
+import { reportWriteFailure } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface CounterRow {
@@ -70,20 +71,24 @@ function CounterCard({
     queryFn: () => apiGet<CounterDetailResponse>(`/api/tasks-counters/${counter.id}`),
   })
   const tapM = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your counter'),
     mutationFn: () =>
       apiSend(`/api/tasks-counters/${counter.id}/increment`, 'POST', { day: today }),
     onSuccess: onChanged,
   })
   const undoM = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your counter'),
     mutationFn: () =>
       apiSend(`/api/tasks-counters/${counter.id}/increment`, 'POST', { day: today, by: -1 }),
     onSuccess: onChanged,
   })
   const archiveM = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your counter'),
     mutationFn: () => apiSend(`/api/tasks-counters/${counter.id}`, 'PATCH', { archived: true }),
     onSuccess: onChanged,
   })
   const deleteM = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your counter'),
     mutationFn: () => apiSend(`/api/tasks-counters/${counter.id}`, 'DELETE'),
     onSuccess: onChanged,
   })

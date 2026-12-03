@@ -41,6 +41,7 @@ import { queryKeys } from '@/lib/query-keys'
 import { ClayIn, Stagger, StaggerItem, staggerDelay } from '@/lib/motion'
 import { SectionHeader } from '@/components/ui/section-header'
 import { useGsapReveal } from '@/lib/useGsapReveal'
+import { reportWriteFailure } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface StarterCourseItem {
@@ -273,6 +274,7 @@ export default function CoursesPage() {
   })
 
   const installMutation = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your starter courses'),
     mutationFn: (courseSlugs: string[]) =>
       apiSend('/api/starter', 'POST', { seedCore: true, courseSlugs }),
     onSuccess: () => {

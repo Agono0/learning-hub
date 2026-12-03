@@ -11,6 +11,9 @@ import { Bell } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
 import { isPushSubscribed, isPushSupported, subscribeToPush } from '@/platform/pwa'
 import { PermissionGate } from '@/ui'
+import { createTranslator } from '@learning-hub/core'
+import { useStoredSetting } from '@/lib/settings-store'
+import { reportWriteFailure } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function PushSettingsPanel() {
@@ -26,6 +29,7 @@ export function PushSettingsPanel() {
   }, [])
 
   const enable = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your push settings'),
     mutationFn: async () => {
       const publicKey = vapid.data?.vapidPublicKey
       if (!publicKey) throw new Error(t('push.error.notConfigured'))

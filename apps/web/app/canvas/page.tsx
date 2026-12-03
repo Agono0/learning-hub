@@ -27,6 +27,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { DualCodingAnalyzer } from '@/components/DualCodingAnalyzer'
 import { Minimap } from '@/components/canvas/Minimap'
 import { cycleResult, findNodes, viewportToNode } from '@/components/canvas/find'
+import { reportWriteFailure } from '@/lib/write-failure'
 import {
   clampZoom,
   contentBounds,
@@ -141,6 +142,7 @@ export default function CanvasPage() {
   }, [active])
 
   const createCanvas = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your canvas'),
     mutationFn: () =>
       apiSend<{ canvas: CanvasRow }>('/api/canvas', 'POST', {
         title: `Canvas ${new Date().toLocaleDateString()}`,
@@ -152,6 +154,7 @@ export default function CanvasPage() {
   })
 
   const save = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your canvas'),
     mutationFn: async () => {
       if (!activeId) return
       await apiSend(`/api/canvas/${activeId}`, 'PATCH', { items, edges })
@@ -160,6 +163,7 @@ export default function CanvasPage() {
   })
 
   const deleteCanvas = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your canvas'),
     mutationFn: async (id: number) => apiSend(`/api/canvas/${id}`, 'DELETE'),
     onSuccess: () => {
       setActiveId(null)

@@ -18,6 +18,7 @@ import type {
 } from '@learning-hub/core/capture/rules'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
+import { reportWriteFailure } from '@/lib/write-failure'
 import {
   Button,
   Callout,
@@ -117,17 +118,20 @@ export default function InboxRulesPage() {
   })
 
   const toggle = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your rule'),
     mutationFn: (input: { ruleKey: string; enabled: boolean }) =>
       apiSend('/api/capture/rules', 'PATCH', input),
     onSuccess: refresh,
   })
 
   const remove = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your rule'),
     mutationFn: (ruleKey: string) => apiSend('/api/capture/rules', 'DELETE', { ruleKey }),
     onSuccess: refresh,
   })
 
   const undo = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your rule'),
     mutationFn: (ruleKey: string) =>
       apiSend<{ ok: true; reverted: number }>('/api/capture/rules/undo', 'POST', { ruleKey }),
     onSuccess: (r) => {
@@ -155,6 +159,7 @@ export default function InboxRulesPage() {
   }
 
   const preview = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your rule'),
     mutationFn: () =>
       apiGet<{ preview: PreviewHit[]; captures: PreviewCapture[] }>(
         `/api/capture/rules/preview?stopOnFirstMatch=${stop ? '1' : '0'}`,

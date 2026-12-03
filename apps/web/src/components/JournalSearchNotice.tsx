@@ -11,6 +11,7 @@ import { Callout } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { JOURNAL_PRIVACY_KEY } from './JournalPrivacyPanel'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 interface JournalPrivacyState {
   searchEnabled: boolean
@@ -25,6 +26,7 @@ export function JournalSearchNotice({ locale = 'en' }: { locale?: string }) {
     queryFn: () => apiGet<JournalPrivacyState>('/api/journal/privacy'),
   })
   const dismiss = useMutation({
+    onError: (err) => reportWriteFailure(err, 'that journal search'),
     mutationFn: () =>
       apiSend<JournalPrivacyState>('/api/journal/privacy', 'POST', { noticeSeen: true }),
     onSuccess: (state) => client.setQueryData(JOURNAL_PRIVACY_KEY, state),

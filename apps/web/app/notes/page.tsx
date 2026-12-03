@@ -32,6 +32,7 @@ import { ClayIn, Reveal, Stagger, StaggerItem } from '@/lib/motion'
 import { useNoteEditorSession } from '@/lib/use-note-editor-session'
 import { UnsavedNoteDialog } from '@/components/notes/UnsavedNoteDialog'
 import type { NoteDestination } from '@/lib/note-editor-session'
+import { reportWriteFailure } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface Note {
@@ -103,6 +104,7 @@ export default function NotesPage() {
     setDeleteId(null)
   }
   const createNote = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your note'),
     mutationFn: () => apiSend<{ note: Note }>('/api/notes', 'POST', { title: 'Untitled note' }),
     onSuccess: (result) => {
       void qc.invalidateQueries({ queryKey: queryKeys.notes })
@@ -152,6 +154,7 @@ export default function NotesPage() {
   }, [activeId, !!editor.state.baseline])
 
   const deleteNote = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your note'),
     mutationFn: (id: number) => apiSend(`/api/notes/${id}`, 'DELETE'),
     onSuccess: (_result, id) => {
       editor.clearIfSelected(id)
@@ -161,6 +164,7 @@ export default function NotesPage() {
   })
 
   const bulletToCard = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your note'),
     mutationFn: (bullet: Bullet) =>
       apiSend('/api/cards/bullet', 'POST', {
         noteId: bullet.noteId,

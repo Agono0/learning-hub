@@ -17,6 +17,7 @@ import React, { useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Button, Callout, PageHeader, Panel, Skeleton } from '@/ui'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 interface ExamProfileRow {
   id: number
@@ -63,6 +64,7 @@ export default function ExamProfilesPage() {
   })
 
   const create = useMutation({
+    onError: (err) => reportWriteFailure(err, 'that exam profile'),
     mutationFn: (presetId: string) =>
       apiSend<{ profile: ExamProfileRow }>('/api/exam-profiles', 'POST', { presetId }),
     onSuccess: () => {

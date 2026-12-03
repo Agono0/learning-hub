@@ -15,6 +15,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 interface BrowserCard {
   id: number
@@ -168,6 +169,7 @@ export function CardBrowser() {
   const visible = rows.map((row) => String(row.id))
 
   const preview = useMutation({
+    onError: (err) => reportWriteFailure(err, 'that card change'),
     mutationFn: (action: ActionDraft) =>
       apiSend<PreviewResponse>('/api/cards/bulk', 'POST', {
         mode: 'preview',
@@ -200,6 +202,7 @@ export function CardBrowser() {
   })
 
   const undoMutation = useMutation({
+    onError: (err) => reportWriteFailure(err, 'that card change'),
     mutationFn: (record: BulkUndo) =>
       apiSend<UndoResponse>('/api/cards/bulk', 'POST', { mode: 'undo', undo: record }),
     onSuccess: (result) => {

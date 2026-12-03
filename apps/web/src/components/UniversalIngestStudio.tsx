@@ -19,6 +19,7 @@ import {
   Video,
 } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
+import { reportWriteFailure } from '@/lib/write-failure'
 import {
   Badge,
   Button,
@@ -147,6 +148,7 @@ export function UniversalIngestStudio() {
   }, [decks.data, deckId])
 
   const ingestMutation = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your import'),
     mutationFn: () =>
       apiSend<IngestResponse>('/api/ingest/multimodal', 'POST', {
         kind: KIND_MAP[media],
@@ -169,6 +171,7 @@ export function UniversalIngestStudio() {
   })
 
   const saveMutation = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your import'),
     mutationFn: (cardsToSave: EditableIngestedCard[]) => {
       const tagList = customTags
         .split(',')

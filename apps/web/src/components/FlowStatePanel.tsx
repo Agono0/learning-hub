@@ -13,6 +13,7 @@ import { useState } from 'react'
 import type { FlowStateEvaluation } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
 import { cx } from '@/ui/cx'
+import { reportWriteFailure } from '@/lib/write-failure'
 import { MotionSurface } from '@/motion'
 
 export interface FlowStatePanelProps {
@@ -53,6 +54,7 @@ export function FlowStatePanel({
   })
 
   const gradeMutation = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your focus state'),
     mutationFn: (input: { strain: number }) =>
       apiSend<{ ok: boolean; flow: FlowStateEvaluation }>('/api/cognitive/flow-state', 'POST', {
         accuracy: lastAccuracy / 100,

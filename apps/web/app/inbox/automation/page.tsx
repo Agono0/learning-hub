@@ -25,6 +25,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { MotionSurface } from '@/motion'
 import { Button, Callout, EmptyState, PageHeader, TextField, Toggle } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 /** The rounded glass surface the rest of the hub uses, with its dark-mode counterpart. */
 const GLASS =
@@ -103,11 +104,13 @@ export default function InboxAutomationPage() {
     onError: (e) => setError(errorText(e instanceof Error ? e.message : '')),
   })
   const toggle = useMutation({
+    onError: (err) => reportWriteFailure(err, 'that automation rule'),
     mutationFn: (input: { patternKey: string; enabled: boolean }) =>
       apiSend('/api/capture/auto-tags', 'PATCH', input),
     onSuccess: refresh,
   })
   const remove = useMutation({
+    onError: (err) => reportWriteFailure(err, 'that automation rule'),
     mutationFn: (patternKey: string) => apiSend('/api/capture/auto-tags', 'DELETE', { patternKey }),
     onSuccess: refresh,
   })

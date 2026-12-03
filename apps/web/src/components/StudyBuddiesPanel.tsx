@@ -11,6 +11,7 @@ import { type Translator } from '@learning-hub/core/i18n/index'
 import { PEER_VERDICTS, PEER_CHECK_TEXT_MAX } from '@learning-hub/core/buddies'
 import { Button, Panel, TextField } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
+import { reportWriteFailure } from '@/lib/write-failure'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
@@ -187,11 +188,17 @@ function PairingDetail({
 
   const saveShare = async (next: ShareView) => {
     setShare(next)
-    await apiSend('/api/social/buddies', 'POST', {
-      action: 'share',
-      pairingId: pairing.id,
-      ...next,
-    })
+    try {
+      await apiSend('/api/social/buddies', 'POST', {
+        action: 'share',
+        pairingId: pairing.id,
+        ...next,
+      })
+    } catch (err) {
+      // The share looked saved because the toggle moved; put it back and say why.
+      setShare(share)
+      reportWriteFailure(err, 'your share settings')
+    }
   }
 
   const send = async (e: React.FormEvent) => {
@@ -212,12 +219,17 @@ function PairingDetail({
   }
 
   const reply = async (checkId: string, verdict: string, comment: string) => {
-    await apiSend('/api/social/buddies', 'POST', {
-      action: 'reply',
-      checkId,
-      verdict,
-      comment,
-    })
+    try {
+      await apiSend('/api/social/buddies', 'POST', {
+        action: 'reply',
+        checkId,
+        verdict,
+        comment,
+      })
+    } catch (err) {
+      reportWriteFailure(err, 'your reply')
+      return
+    }
     await load()
   }
 

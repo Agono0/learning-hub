@@ -144,6 +144,7 @@ import { SettingsSearchBar } from '@/components/settings/SettingsSearchBar'
 import { HistoryRetentionSection } from '@/components/settings/HistoryRetentionSection'
 import { DetoxWizard } from '@/components/DetoxWizard'
 import { queryKeys } from '@/lib/query-keys'
+import { reportWriteFailure } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** One-line live summary of device permission status (linked center holds the detail). */
@@ -616,6 +617,7 @@ export default function SettingsPage() {
   })
 
   const test = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your settings'),
     mutationFn: () =>
       apiSend<{ ok: boolean; reply?: string; error?: string; latencyMs?: number }>(
         '/api/settings',

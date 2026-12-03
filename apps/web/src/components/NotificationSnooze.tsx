@@ -25,6 +25,7 @@ import { Button } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { deliverLocalNotification } from '@/platform/permissions'
 import { useStoredSetting } from '@/lib/settings-store'
+import { reportWriteFailure } from '@/lib/write-failure'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface Snooze {
@@ -103,6 +104,7 @@ export function SnoozedPanel() {
     queryFn: () => apiGet<{ snoozes: Snooze[] }>('/api/notifications/snooze'),
   })
   const cancel = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your snooze'),
     mutationFn: (id: number) => apiSend(`/api/notifications/snooze?id=${id}`, 'DELETE'),
     onSuccess: () => void qc.invalidateQueries({ queryKey: KEY }),
   })

@@ -42,6 +42,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { useConfirm } from '@/components/ui/use-confirm'
 import { ExamRetakeField, retakeWaitMinutes, retakeWaitText } from './ExamRetakeField'
 import { useStoredSetting } from '@/lib/settings-store'
+import { reportWriteFailure } from '@/lib/write-failure'
 import {
   Button,
   Callout,
@@ -147,6 +148,7 @@ export function ExamProfilesStudio() {
   })
 
   const save = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your exam profile'),
     mutationFn: (input: { id: number | null; draft: ExamProfileDraft }) =>
       input.id === null
         ? apiSend('/api/exam-profiles', 'POST', { draft: input.draft })
@@ -158,11 +160,13 @@ export function ExamProfilesStudio() {
   })
 
   const usePreset = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your exam profile'),
     mutationFn: (presetId: string) => apiSend('/api/exam-profiles', 'POST', { presetId }),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['exam-profiles'] }),
   })
 
   const archive = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your exam profile'),
     mutationFn: (id: number) => apiSend(`/api/exam-profiles/${id}`, 'DELETE'),
     onSuccess: () => {
       setActionError(null)

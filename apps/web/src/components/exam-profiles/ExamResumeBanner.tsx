@@ -15,6 +15,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, Panel } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 export type ResumeSitting = ResumeOffer & { profileNameEn: string; profileNameAr: string }
 type T = (key: string, vars?: Record<string, string | number>) => string
@@ -102,6 +103,7 @@ export function ExamResumeBanner() {
     refetchOnWindowFocus: false,
   })
   const discard = useMutation({
+    onError: (err) => reportWriteFailure(err, 'that resume'),
     mutationFn: (id: number) => apiSend(`/api/exam-attempts?id=${id}`, 'DELETE'),
     onSettled: () => void qc.invalidateQueries({ queryKey: ['exam-resume'] }),
   })

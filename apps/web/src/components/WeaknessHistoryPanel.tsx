@@ -17,6 +17,7 @@ import { Button, Panel } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 /** One stored snapshot as the route returns it: the trend fields plus the counts it was taken with. */
 export interface WeaknessSnapshotRow extends WeaknessSnapshotPoint {
@@ -136,6 +137,7 @@ export function WeaknessHistoryPanel({ locale }: { locale?: string }) {
     queryFn: () => apiGet('/api/curriculum/skills/weakness-history'),
   })
   const record = useMutation({
+    onError: (err) => reportWriteFailure(err, 'that weakness history'),
     mutationFn: () => apiSend('/api/curriculum/skills/weakness-history', 'POST', {}),
     onSuccess: () => {
       void queryClient.invalidateQueries({ queryKey: QUERY_KEY })
