@@ -10,6 +10,7 @@ import { DatabasePresentationSettings } from './DatabasePresentationSettings'
 import { DatabaseFilterBuilder } from './DatabaseFilterBuilder'
 import { DatabaseSortEditor } from './DatabaseSortEditor'
 import { DatabasePropertyVisibility } from './DatabasePropertyVisibility'
+import { useRelationChoices } from './useRelationChoices'
 type Translate = (key: string, vars?: Record<string, string | number>) => string
 const control =
   'min-h-11 min-w-0 rounded border border-neutral-300 bg-transparent px-3 py-2 text-sm dark:border-neutral-600'
@@ -36,6 +37,9 @@ export function DatabaseViewSettings({
   onReset: () => void
   t: Translate
 }) {
+  // The filter builder names a related row by title, so it reads the same live rows the cell
+  // picker does instead of asking for a row id (DBS-121).
+  const relationChoices = useRelationChoices(state)
   // The database provides the "missing required values" preset (DBS-464 rule 3); it is a normal
   // filter once applied, so the user can edit or clear it like any other.
   const incomplete = missingRequiredFilter(state.properties)
@@ -89,6 +93,7 @@ export function DatabaseViewSettings({
           state={state}
           filter={config.filter}
           t={t}
+          relationChoices={relationChoices}
           onChange={(filter) => onChange({ ...config, filter })}
         />
         <DatabaseSortEditor

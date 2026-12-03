@@ -1,5 +1,6 @@
 'use client'
 import React, { useEffect, useMemo, useState } from 'react'
+import { formatNumber } from '@learning-hub/core'
 import { countText, type PageCounts } from '@learning-hub/core/pages/counts'
 import {
   STALE_DAYS_DEFAULT,
@@ -81,7 +82,7 @@ export function PageInsightsPanel({
     [ran, markdown, staleDays, dismissed],
   )
 
-  const num = (n: number) => new Intl.NumberFormat(locale).format(n)
+  const num = (n: number) => formatNumber(n, locale)
 
   function dismiss(f: HealthFinding) {
     const next = new Set(dismissed).add(f.key)

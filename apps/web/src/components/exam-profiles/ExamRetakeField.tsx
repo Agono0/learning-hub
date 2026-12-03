@@ -14,6 +14,9 @@ import {
 } from '@learning-hub/core/exam-profiles'
 import { SelectField, TextField } from '@/ui'
 
+/** The window a per-day limit counts over, named in the field label. */
+const RETAKE_DAY_HOURS = 24
+
 type Translate = (key: string, params?: Record<string, string | number>) => string
 
 /** "2 h 5 min" style wait from whole minutes, in the learner's language. */
@@ -64,7 +67,7 @@ export function ExamRetakeField({
       )}
       {current.kind === 'max_per_day' && (
         <TextField
-          label={t('exam.retake.perDay')}
+          label={t('exam.retake.perDay', { hours: RETAKE_DAY_HOURS })}
           type="number"
           min={MIN_RETAKES_PER_DAY}
           max={MAX_RETAKES_PER_DAY}

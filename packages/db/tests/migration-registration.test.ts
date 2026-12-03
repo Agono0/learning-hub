@@ -8,6 +8,23 @@ import { MIGRATIONS } from '../src/migrations'
  * otherwise the migration never runs (the 199-201 exam migrations shipped
  * unregistered). Ordering is enforced separately by assertMigrationOrder.
  */
+/**
+ * Drop the comments from a migration source before reading its DDL out of it.
+ *
+ * A migration's header comment explains what it does, and it says things like
+ * `CREATE TABLE IF NOT EXISTS` in prose. Read as source, the phrase is not DDL, and the
+ * optional IF-clause in the table pattern cannot match it (the phrase is followed by a
+ * backtick), so the regex backtracks, skips that clause and captures "IF" as a table name.
+ * Two comments like that and the gate reports a collision between a table called "IF".
+ * Stripping comments first means a claim is only ever read from real statements.
+ */
+function withoutComments(source: string): string {
+  return source
+    .replace(/\/\*[\s\S]*?\*\//g, ' ')
+    .replace(/(^|[^:])\/\/[^\n]*/g, '$1 ')
+    .replace(/--[^\n]*/g, ' ')
+}
+
 describe('migration registration', () => {
   it('registers every migration file', () => {
     const dir = fileURLToPath(new URL('../src/migrations', import.meta.url))
@@ -103,7 +120,9 @@ describe('migration collisions', () => {
     const claim = (target: string, file: string) =>
       claims.set(target, [...(claims.get(target) ?? []), file])
     for (const file of files) {
-      const source = readFileSync(new URL(`../src/migrations/${file}`, import.meta.url), 'utf8')
+      const source = withoutComments(
+        readFileSync(new URL(`../src/migrations/${file}`, import.meta.url), 'utf8'),
+      )
       for (const match of source.matchAll(
         /CREATE\s+TABLE(?:\s+IF\s+NOT\s+EXISTS)?\s+"?([A-Za-z0-9_]+)"?/gi,
       )) {
@@ -119,5 +138,25 @@ describe('migration collisions', () => {
       .filter(([, owners]) => owners.length > 1)
       .map(([target, owners]) => `${target} is claimed by ${owners.join(' and ')}`)
     expect(collisions).toEqual([])
+  })
+
+  it('does not read a CREATE TABLE phrase out of a comment as a claim', () => {
+    // The shape that produced a phantom "IF" table: prose in a header comment quoting the
+    // phrase, which the old pattern backtracked into a table name.
+    const source = [
+      '/**',
+      ' * 999, an example. The earlier lane used `CREATE TABLE IF NOT EXISTS` and a no-op ALTER.',
+      ' */',
+      'export const m: Migration = { id: 999, name: "example", up(ctx) {',
+      '  ctx.raw.exec(`CREATE TABLE IF NOT EXISTS "real_table" (id INTEGER PRIMARY KEY)`)',
+      '} }',
+    ].join('\n')
+    const claims: string[] = []
+    for (const match of withoutComments(source).matchAll(
+      /CREATE\s+TABLE(?:\s+IF\s+NOT\s+EXISTS)?\s+"?([A-Za-z0-9_]+)"?/gi,
+    )) {
+      claims.push(match[1]!)
+    }
+    expect(claims).toEqual(['real_table'])
   })
 })

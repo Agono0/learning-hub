@@ -25,6 +25,10 @@ export const DIRECT_BUCKET = 'direct'
 export const PUBLIC_LIMITS = {
   /** Reads of a published page, per address, per minute. */
   readsPerAddressPerMinute: 120,
+  /** Site searches (each scans every published page), per address, per minute. */
+  searchesPerAddressPerMinute: 20,
+  /** Site searches, across the whole install, per minute, with no proxy configured. */
+  directSearchesPerMinute: 60,
   /** Reports, per address, per hour. */
   reportsPerAddressPerHour: 10,
   /** Unauthenticated writes, across the whole install, per hour, when addresses are known. */
@@ -153,6 +157,21 @@ export function allowRead(key: string, nowMs: number): boolean {
   if (!perAddress) return false
   if (key === DIRECT_BUCKET) {
     return allow('read|*', nowMs, 60_000, PUBLIC_LIMITS.directReadsPerMinute)
+  }
+  return true
+}
+
+/** Count one site search and say whether it may proceed; a search scans every published page. */
+export function allowSearch(key: string, nowMs: number): boolean {
+  const perAddress = allow(
+    `search|${key}`,
+    nowMs,
+    60_000,
+    PUBLIC_LIMITS.searchesPerAddressPerMinute,
+  )
+  if (!perAddress) return false
+  if (key === DIRECT_BUCKET) {
+    return allow('search|*', nowMs, 60_000, PUBLIC_LIMITS.directSearchesPerMinute)
   }
   return true
 }

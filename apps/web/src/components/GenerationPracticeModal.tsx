@@ -13,6 +13,7 @@
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { FocusTrap } from '@/ui/FocusTrap'
+import { useModalOverlay } from '@/lib/modal-overlay'
 import {
   AlertCircle,
   ArrowRight,
@@ -316,12 +317,15 @@ export function GenerationPracticeModal({
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [isOpen, onClose, userAttempt, isSubmitting, resetAttemptForTier])
 
+  const rootRef = useRef<HTMLDivElement | null>(null)
+  useModalOverlay(rootRef, true)
   if (!isOpen) return null
 
   const activeTierConfig = TIER_CONFIG[currentTier]
 
   return (
     <div
+      ref={rootRef}
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs animate-fade-in"
       role="dialog"
       aria-modal="true"

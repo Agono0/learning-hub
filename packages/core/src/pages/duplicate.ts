@@ -15,6 +15,8 @@ export const DUPLICATE_COPIED = [
   'icon',
   'cover',
   'width',
+  'footer',
+  'header-date',
   'attachments',
 ] as const
 

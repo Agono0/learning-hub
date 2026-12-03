@@ -30,7 +30,11 @@ describe('route change focus (16.53 TRF-003)', () => {
     expect(shell).toContain('<RouteFocus />')
     expect(shell).toContain("<SkipToNavigation label={t('shell.skipNav')} />")
     expect(shell).not.toContain('focus-visible:left-4')
-    expect(shell.indexOf('<SkipToNavigation')).toBeLessThan(shell.indexOf('<Sidebar'))
+    const skipNav = shell.indexOf('<SkipToNavigation')
+    const sidebar = shell.indexOf('<Sidebar')
+    expect(skipNav).toBeGreaterThan(-1)
+    expect(sidebar).toBeGreaterThan(-1)
+    expect(skipNav).toBeLessThan(sidebar)
     expect(read('src/components/SkipToNavigation.tsx')).toContain('focus-visible:start-4')
   })
 

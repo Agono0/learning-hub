@@ -273,7 +273,9 @@ export function StepUpStudio() {
                       />
                     </label>
                     {formError ? (
-                      <p className="text-xs text-rose-600 dark:text-rose-400">{t(formError)}</p>
+                      <p role="alert" className="text-xs text-rose-600 dark:text-rose-400">
+                        {t(formError)}
+                      </p>
                     ) : null}
                     <div className="flex items-center gap-2">
                       <Button type="submit" disabled={busy}>
