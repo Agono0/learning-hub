@@ -163,6 +163,7 @@ export const ROUTE_TITLE_KEYS: Readonly<Record<string, string>> = {
   '/srl': 'shell.nav.srl',
   '/step-up': 'shell.nav.step-up',
   '/study-session': 'shell.nav.study-session',
+  '/study-session/timer': 'l6.studyTimer.title',
   '/successive-relearning': 'shell.nav.successive-relearning',
   '/system-dynamics': 'shell.nav.system-dynamics',
   '/tags': 'route.title.tags',

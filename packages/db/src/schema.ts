@@ -9188,6 +9188,52 @@ export const bookmarks = table(
 export type BookmarkRow = typeof bookmarks.$inferSelect
 
 /**
+ * Study sessions (migration 325, PLN-132). One row per sitting. `blockId` is the planner block it
+ * started from (no foreign key, blocks live in another lane), null for a queue or unlinked start.
+ * `minutes` is tracked work time only, breaks never count. `corrected` marks a time correction.
+ * Soft delete through `deletedAt` so the audit rows stay readable. Device-local (sync.ts SKIP_TABLES).
+ */
+export const studySessions = table(
+  'study_sessions',
+  {
+    id: text('id').primaryKey(),
+    blockId: text('block_id'),
+    courseId: integer('course_id'),
+    deckId: integer('deck_id'),
+    startedAt: text('started_at').notNull(),
+    endedAt: text('ended_at'),
+    plannedMinutes: integer('planned_minutes').notNull().default(0),
+    minutes: integer('minutes').notNull().default(0),
+    cardsDone: integer('cards_done').notNull().default(0),
+    intervalCount: integer('interval_count').notNull().default(0),
+    corrected: integer('corrected', { mode: 'boolean' }).notNull().default(false),
+    createdAt: text('created_at').notNull(),
+    deletedAt: text('deleted_at'),
+  },
+  (t) => [
+    index('study_sessions_started_idx').on(t.startedAt),
+    index('study_sessions_block_idx').on(t.blockId),
+  ],
+)
+export type StudySessionRow = typeof studySessions.$inferSelect
+
+/** Audit row for a study time correction (migration 326, PLN-133). Append-only. Device-local. */
+export const studySessionEdits = table(
+  'study_session_edits',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    sessionId: text('session_id').notNull(),
+    beforeJson: text('before_json').notNull(),
+    afterJson: text('after_json').notNull(),
+    reason: text('reason').notNull(),
+    note: text('note').notNull().default(''),
+    at: text('at').notNull(),
+  },
+  (t) => [index('study_session_edits_session_idx').on(t.sessionId)],
+)
+export type StudySessionEditRow = typeof studySessionEdits.$inferSelect
+
+/**
  * Course import runs (migration 349, spec 20.6 LMS-070): one row per confirmed bundle import.
  * It records which manifest was read, which course it became, how many units and lessons were
  * created, how many files the manifest did not name, the bundle's size and who confirmed it. The

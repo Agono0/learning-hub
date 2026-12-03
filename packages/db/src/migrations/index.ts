@@ -183,6 +183,8 @@ import { vaultKeyRecordsMigration } from './313-vault-key-records'
 import { vaultSecuritySettingsMigration } from './314-vault-security-settings'
 import { vaultShredLogMigration } from './315-vault-shred-log'
 import { planChangeRequestsMigration } from './319-plan-change-requests'
+import { studySessionsMigration } from './325-study-sessions'
+import { studySessionEditsMigration } from './326-study-session-edits'
 import { captureAutoTagPatternsMigration } from './327-capture-auto-tag-patterns'
 import { quickCapturesAutoTagsMigration } from './328-quick-captures-auto-tags'
 import { oneTimeSecretsMigration } from './329-one-time-secrets'
@@ -518,6 +520,8 @@ export const MIGRATIONS: readonly Migration[] = [
   vaultSecuritySettingsMigration,
   vaultShredLogMigration,
   planChangeRequestsMigration,
+  studySessionsMigration,
+  studySessionEditsMigration,
   captureAutoTagPatternsMigration,
   quickCapturesAutoTagsMigration,
   oneTimeSecretsMigration,
@@ -547,9 +551,9 @@ export const MIGRATIONS: readonly Migration[] = [
   quoteOfDayMigration,
   examCorpusMigration,
   examProfileVersionCorpusMigration,
-  captureClientIdMigration,
   examPassagesMigration,
   examProfileVersionPassagesMigration,
+  captureClientIdMigration,
   inkPagesMigration,
   inkPresetsMigration,
   readerHighlightsMigration,
@@ -571,7 +575,6 @@ export const MIGRATIONS: readonly Migration[] = [
   calendarFeedTokensMigration,
   deckPauseMigration,
   vacationMigration,
-  formAttemptsMigration,
   workspaceMemberActorMigration,
   inviteStatesAndCountersMigration,
   // Lane L12 (spec 20 courses, LMS-205). Reserved block 441-448; 441 is the pass mark and
@@ -591,6 +594,7 @@ export const MIGRATIONS: readonly Migration[] = [
 
   revlogZoneMigration,
   peerSyncModeMigration,
+  formAttemptsMigration,
   accessRevisionMigration,
   // Lane 11b (spec 10.108, RCE-001/RCE-002): reports a subscriber files against a shared card.
   // Reserved number 501 (docs/migrations/reserved.md).
