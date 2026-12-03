@@ -410,23 +410,88 @@ for (const file of files) {
 }
 
 /**
+ * A JSX tag with no binding at all: not imported, not declared in the file, not an intrinsic.
+ *
+ * This is the cheapest available proxy for "does it build" on a box that cannot run `next build`:
+ * `<Highlight />` in a page that never imports Highlight is a hard compile error, and every page
+ * with one is a deployment that fails for a reason nobody would guess from the diff.
+ */
+const unbound = []
+for (const file of files) {
+  if (!file.endsWith('.tsx')) continue
+  const source = sf(file)
+  const imported = new Set()
+  const declared = new Set()
+  const collect = (node) => {
+    if (ts.isImportDeclaration(node) && node.importClause) {
+      if (node.importClause.name) imported.add(node.importClause.name.getText())
+      const named = node.importClause.namedBindings
+      if (named && ts.isNamedImports(named))
+        for (const el of named.elements) imported.add(el.name.getText())
+      if (named && ts.isNamespaceImport(named)) imported.add(named.name.getText())
+    }
+    if (ts.isFunctionDeclaration(node) && node.name) declared.add(node.name.getText())
+    if (ts.isClassDeclaration(node) && node.name) declared.add(node.name.getText())
+    // Destructuring binds too: `{ icon: Icon }` in a parameter and `const { as: Component = 'div' }`
+    // both make <Icon /> and <Component /> bound names, which is most of what a naive scan calls
+    // unbound.
+    if (ts.isBindingElement(node) && ts.isIdentifier(node.name)) declared.add(node.name.getText())
+    if (ts.isVariableDeclaration(node)) {
+      const names = (n) => {
+        if (ts.isIdentifier(n)) declared.add(n.getText())
+        else if (ts.isObjectBindingPattern(n) || ts.isArrayBindingPattern(n))
+          for (const el of n.elements) if (ts.isBindingElement(el)) names(el.name)
+      }
+      names(node.name)
+    }
+    if (ts.isTypeAliasDeclaration(node)) declared.add(node.name.getText())
+    if (ts.isInterfaceDeclaration(node)) declared.add(node.name.getText())
+    ts.forEachChild(node, collect)
+  }
+  collect(source)
+  const visit = (node) => {
+    if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
+      const tag = node.tagName
+      if (ts.isIdentifier(tag)) {
+        const name = tag.getText()
+        // A lowercase tag is an intrinsic; an uppercase one has to be bound somewhere.
+        if (/^[A-Z]/.test(name) && !imported.has(name) && !declared.has(name)) {
+          unbound.push({
+            file: relative(ROOT, file),
+            line: source.getLineAndCharacterOfPosition(node.getStart()).line + 1,
+            tag: name,
+          })
+        }
+      }
+    }
+    ts.forEachChild(node, visit)
+  }
+  visit(source)
+}
+
+/**
  * Entries that are known and not this check's to report, each with the reason it is not a props
  * defect. Keep this list empty of anything unvalidated: an allow entry without a reason is the
  * amnesty that makes a check worthless.
  */
-const ALLOW = new Map([
+const ALLOW = new Map()
+
+/**
+ * Unbound JSX tags that are known and owned elsewhere. A tag with no binding does not compile, so
+ * an entry here is a defect recorded rather than a false positive: it stays until its owner fixes
+ * it, and it is printed on every run.
+ */
+const ALLOW_UNBOUND = new Map([
   [
-    'apps/web/app/search/page.tsx:490:Highlight.terms',
-    'Highlight has no import and no local declaration in that page, so this is a missing binding (a compile error) rather than a prop the type does not declare. Reported separately.',
-  ],
-  [
-    'apps/web/app/search/page.tsx:502:Highlight.terms',
-    'Same as line 490: the component is unbound, so its props type is not the question.',
+    'apps/web/src/components/forms/FormsWorkspace.tsx:150:FormPublishBar',
+    'Real: the file neither imports nor declares FormPublishBar, so that route does not compile. Not this branch and not fixed here; recorded so the check can be green while naming it.',
   ],
 ])
 
 const key = (f) => `${f.file}:${f.line}:${f.component}.${f.prop}`
 const unexpected = findings.filter((f) => !ALLOW.has(key(f)))
+const unboundKey = (u) => `${u.file}:${u.line}:${u.tag}`
+const unexpectedUnbound = unbound.filter((u) => !ALLOW_UNBOUND.has(unboundKey(u)))
 const bySeverity = findings.reduce((acc, f) => {
   acc[f.severity] = (acc[f.severity] ?? 0) + 1
   return acc
@@ -452,3 +517,18 @@ if (unexpected.length > 0) {
   process.exit(1)
 }
 console.log('ok: every call site passes props its component declares, or an allowed exception')
+
+console.log(
+  `\nunbound jsx tags: ${unbound.length} in ${new Set(unbound.map((u) => u.file)).size} file(s), ` +
+    `${ALLOW_UNBOUND.size} recorded`,
+)
+for (const u of unbound) {
+  const known = ALLOW_UNBOUND.get(unboundKey(u))
+  console.log(
+    `  ${known ? 'RECORDED' : 'UNBOUND'} ${u.file}:${u.line} <${u.tag}>${known ? ` - ${known}` : ''}`,
+  )
+}
+if (unexpectedUnbound.length > 0) {
+  console.log('\nA JSX tag with no import and no declaration does not compile.')
+  process.exit(1)
+}
