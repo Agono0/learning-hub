@@ -24,6 +24,14 @@ export interface SettingsSearchResult {
   section: string
 }
 
+/** Fills `{name}` placeholders from the setting's params, so the index holds the text a row shows. */
+function fillParams(text: string, params: SettingDef['descriptionParams']): string {
+  if (!params) return text
+  return text.replace(/\{(\w+)\}/g, (m, name: string) =>
+    name in params ? String(params[name]) : m,
+  )
+}
+
 /**
  * Builds the search entries for a registry. Translation happens at index
  * time; queries then match any locale regardless of the active one.
@@ -39,7 +47,8 @@ export function buildSettingsSearchIndex(
       const catalog = catalogs[locale as SupportedLocale]
       if (!catalog) continue
       const label = catalog[def.labelKey]
-      const description = catalog[def.descriptionKey]
+      const rawDescription = catalog[def.descriptionKey]
+      const description = rawDescription && fillParams(rawDescription, def.descriptionParams)
       if (label) parts.push(label)
       if (description) parts.push(description)
       for (const kw of def.keywords?.[locale as SupportedLocale] ?? []) parts.push(kw)

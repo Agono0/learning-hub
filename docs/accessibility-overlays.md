@@ -1,8 +1,10 @@
 # Shared overlay accessibility, bundle 10b
 
 This slice covers Menu, FocusTrap, Modal and Sheet only. It does not claim a full
-component audit, screen-reader certification, inert background semantics or an
-entire application translation.
+component audit, screen-reader certification or an entire application translation.
+Inert background semantics were Modal-only in this slice; the kit Sheet now marks
+the page behind it inert too (`src/lib/overlay-inert.ts`, covered by
+`tests/modal-inert-mount.test.ts`).
 
 Menus focus the first enabled item on open, the last on ArrowUp from the trigger.
 Up/Down wrap through enabled items, Home/End choose logical boundaries, and a

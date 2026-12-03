@@ -70,7 +70,7 @@ export function DeckPicker({
                 role="option"
                 aria-selected={active}
                 onClick={() => onSelect(deck)}
-                className={`flex w-full items-center justify-between gap-3 rounded-[16px] border p-3 text-left ${
+                className={`flex w-full items-center justify-between gap-3 rounded-[16px] border p-3 text-start ${
                   active
                     ? 'border-(--ac-strong) bg-(--ac-strong)/5'
                     : 'border-neutral-200 hover:bg-neutral-50 dark:border-(--hub-border) dark:hover:bg-(--hub-panel-2)'
