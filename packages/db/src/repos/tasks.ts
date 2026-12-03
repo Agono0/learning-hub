@@ -236,6 +236,17 @@ function txRun<T>(fn: (conn: DbOrTx) => T, database?: DbOrTx): T {
   return withTransaction(fn as never) as T
 }
 
+/**
+ * The handle {@link pendingTombstone} takes. It reads `$client` for the raw
+ * SQLite handle, and a transaction carries no `$client` — so a transaction
+ * produces no tombstone, which is what these deletes already did before the
+ * types said so. Stated here instead of widening `pendingTombstone`'s
+ * signature, which would let a transaction reach that `$client` read.
+ */
+function tombstoneDb(database: DbOrTx | undefined): LearningHubDB | undefined {
+  return database as LearningHubDB | undefined
+}
+
 // ── Referential integrity ───────────────────────────────────────────────────
 
 /** Throw when a referenced row is missing (SQLite FKs are off; repos own it). */
@@ -696,7 +707,7 @@ export function deleteTaskItem(id: number, database?: DbOrTx): boolean {
       .map((r) => r.id)
     const doomed = [id, ...subIds]
     const commits = doomed.map((taskId) =>
-      pendingTombstone('task_items', taskId, database),
+      pendingTombstone('task_items', taskId, tombstoneDb(database)),
     )
     for (const taskId of doomed) {
       conn.delete(taskItemTags).where(eq(taskItemTags.itemId, taskId)).run()
@@ -829,7 +840,7 @@ export function deleteTaskTag(id: number, database?: DbOrTx): boolean {
   return txRun((conn) => {
     const existing = conn.select().from(taskTags).where(eq(taskTags.id, id)).get()
     if (!existing) return false
-    const commit = pendingTombstone('task_tags', id, database)
+    const commit = pendingTombstone('task_tags', id, tombstoneDb(database))
     conn.delete(taskItemTags).where(eq(taskItemTags.tagId, id)).run()
     conn.delete(taskTags).where(eq(taskTags.id, id)).run()
     commit()
@@ -962,7 +973,7 @@ export function deleteTaskProjectRow(id: number, database?: DbOrTx): boolean {
     const existing = conn.select().from(taskProjects).where(eq(taskProjects.id, id)).get()
     if (!existing) return false
     const now = new Date().toISOString()
-    const commit = pendingTombstone('task_projects', id, database)
+    const commit = pendingTombstone('task_projects', id, tombstoneDb(database))
     conn
       .update(taskItems)
       .set({ projectId: null, updatedAt: now })
@@ -1467,7 +1478,7 @@ export function deleteSection(id: number, database?: DbOrTx): boolean {
   return txRun((conn) => {
     const existing = conn.select().from(taskSections).where(eq(taskSections.id, id)).get()
     if (!existing) return false
-    const commit = pendingTombstone('task_sections', id, database)
+    const commit = pendingTombstone('task_sections', id, tombstoneDb(database))
     conn.update(taskItems).set({ sectionId: null }).where(eq(taskItems.sectionId, id)).run()
     conn.delete(taskSections).where(eq(taskSections.id, id)).run()
     commit()
@@ -1803,7 +1814,7 @@ export function deleteTaskViewRow(id: number, database?: DbOrTx): boolean {
   return txRun((conn) => {
     const existing = conn.select().from(taskViews).where(eq(taskViews.id, id)).get()
     if (!existing) return false
-    const commit = pendingTombstone('task_views', id, database)
+    const commit = pendingTombstone('task_views', id, tombstoneDb(database))
     conn.delete(taskViews).where(eq(taskViews.id, id)).run()
     commit()
     return true
@@ -1867,7 +1878,7 @@ export function deleteCounterRow(id: number, database?: DbOrTx): boolean {
   return txRun((conn) => {
     const existing = conn.select().from(simpleCounters).where(eq(simpleCounters.id, id)).get()
     if (!existing) return false
-    const commit = pendingTombstone('simple_counters', id, database)
+    const commit = pendingTombstone('simple_counters', id, tombstoneDb(database))
     conn.delete(simpleCounterLogs).where(eq(simpleCounterLogs.counterId, id)).run()
     conn.delete(simpleCounters).where(eq(simpleCounters.id, id)).run()
     commit()
