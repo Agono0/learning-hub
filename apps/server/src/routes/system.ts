@@ -12,6 +12,14 @@ import {
   resolveBuildInfo,
   runReadiness,
 } from '@learning-hub/core/health'
+import { HEALTH_PATH } from '@learning-hub/core/platform-server/entry'
+import { READINESS_PATH } from '@learning-hub/core/platform-server/guard'
+import {
+  HEALTHZ_PATH,
+  PLUGINS_PATH,
+  READY_PATH,
+  SYSTEM_ROUTES,
+} from '@learning-hub/core/platform-server/system'
 import { sendJson } from '../http'
 import type { Route } from './shared'
 
@@ -90,36 +98,25 @@ async function plugins(_req: IncomingMessage, res: ServerResponse): Promise<void
 
 /** POST /cognitive/generation/challenge — creates a 4-tier generation challenge. */
 
-/** Route table for this area — concatenated in ./index.ts in the original routes.ts order. */
-export const systemRoutes: Route[] = [
-  {
-    method: 'GET',
-    path: '/health',
-    summary: 'liveness: version, build, channel and uptime; no paths or environment values',
-    handler: health,
-  },
-  {
-    method: 'GET',
-    path: '/ready',
-    summary: 'readiness: database required, plugins optional; 503 when a required check fails',
-    handler: ready,
-  },
-  {
-    method: 'GET',
-    path: '/readyz',
-    summary: 'unauthenticated readiness probe, returns only {"ok":true|false}; 503 when not ready',
-    handler: readyz,
-  },
-  {
-    method: 'GET',
-    path: '/healthz',
-    summary: 'unauthenticated liveness probe, returns only {"ok":true}',
-    handler: healthz,
-  },
-  {
-    method: 'GET',
-    path: '/plugins',
-    summary: 'loaded plugin names + versions',
-    handler: plugins,
-  },
-]
+/** The handler for each route in the stated system surface. */
+const HANDLERS: Record<string, Route['handler']> = {
+  [HEALTH_PATH]: health,
+  [READY_PATH]: ready,
+  [READINESS_PATH]: readyz,
+  [HEALTHZ_PATH]: healthz,
+  [PLUGINS_PATH]: plugins,
+}
+
+/**
+ * Route table for this area: the served rows of the stated surface, in its order.
+ *
+ * The rows are core's (`SYSTEM_ROUTES`), so this file cannot serve a system route the product does
+ * not state and cannot quietly stop serving one it does. A stated route with no handler here throws
+ * at load rather than dropping off the surface, which is what happened to this table once already:
+ * `/ready` and `/readyz` shipped here and the stated table kept saying three routes.
+ */
+export const systemRoutes: Route[] = SYSTEM_ROUTES.map((route) => {
+  const handler = HANDLERS[route.path]
+  if (!handler) throw new Error(`no handler for system route ${route.method} ${route.path}`)
+  return { method: route.method, path: route.path, summary: route.summary, handler }
+})

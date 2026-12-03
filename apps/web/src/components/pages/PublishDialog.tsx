@@ -262,7 +262,7 @@ export function PublishDialog({
                     ? void run('DELETE', {})
                     : void run('POST', { includeChildren: page?.hasChildren ? true : undefined })
                 }
-                className={`relative h-7 w-12 shrink-0 rounded-full transition-colors ${
+                className={`relative h-7 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 w-12 shrink-0 rounded-full transition-colors ${
                   live ? 'bg-emerald-500' : 'bg-neutral-300 dark:bg-neutral-700'
                 } disabled:opacity-50`}
               >
