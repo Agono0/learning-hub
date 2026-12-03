@@ -15,6 +15,7 @@ import { pageLink } from '@/lib/page-navigation'
 import { resolveWorkspaceId } from '@/lib/notes-actions'
 import { useStoredSetting } from '@/lib/settings-store'
 import { LocalGraph } from '@/components/knowledge/LocalGraph'
+import { AlternateRoutesPanel } from '@/components/knowledge/AlternateRoutesPanel'
 
 interface GraphNode {
   id: string
@@ -247,6 +248,10 @@ export function NoteGraphView() {
           })}
         </svg>
       )}
+
+      <div className="mt-6">
+        <AlternateRoutesPanel graph={graph} />
+      </div>
     </div>
   )
 }

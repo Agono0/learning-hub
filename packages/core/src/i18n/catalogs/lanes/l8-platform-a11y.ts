@@ -367,6 +367,25 @@ export const en: Record<string, string> = {
     'No transition runs longer than {max} ms, and every one has a reduced version.',
   'settings.motion.budgetBad': 'Over the budget or missing a reduced version: {ids}',
   'settings.motion.noParallax': 'The app never uses parallax.',
+  'note-graph.alt.title': 'Alternate routes',
+  'note-graph.alt.hint':
+    'The shortest route between two notes, then up to three other ways that share no note in the middle with it.',
+  'note-graph.alt.fromLabel': 'From',
+  'note-graph.alt.toLabel': 'To',
+  'note-graph.alt.choose': 'Choose a note',
+  'note-graph.alt.untitled': 'Untitled',
+  'note-graph.alt.shortest': 'Shortest route',
+  'note-graph.alt.alternate': 'Alternate {n}',
+  'note-graph.alt.hops': '{count} hops',
+  'note-graph.alt.reason.pick': 'Choose two notes to see the routes between them.',
+  'note-graph.alt.reason.ok': 'These are the routes between the two notes.',
+  'note-graph.alt.reason.none': 'No further route was asked for.',
+  'note-graph.alt.reason.unreachable': 'No route joins these two notes.',
+  'note-graph.alt.reason.depth': 'A route exists, but it runs further than eight hops.',
+  'note-graph.alt.reason.limit':
+    'The search stopped after 5000 notes before it could answer. Try two notes that are closer together.',
+  'note-graph.alt.reason.no-disjoint':
+    'Every other route reuses a note from a route above, so there is no separate way through.',
   'route.title.notes.paths': 'Note paths',
   'notes.paths.title': 'Note paths',
   'notes.paths.subtitle':
@@ -760,6 +779,25 @@ export const ar: Record<string, string> = {
   'settings.motion.budgetOk': 'لا يتجاوز أي انتقال {max} مِللي ثانية، ولكل انتقال نسخة مخففة.',
   'settings.motion.budgetBad': 'تجاوز الحد أو تنقصه نسخة مخففة: {ids}',
   'settings.motion.noParallax': 'لا يستخدم التطبيق تأثير المنظور المتوازي أبدا.',
+  'note-graph.alt.title': 'مسارات بديلة',
+  'note-graph.alt.hint':
+    'أقصر مسار بين ملاحظتين، ثم ما يصل إلى ثلاثة مسارات أخرى لا تشترك معه في أي ملاحظة في الوسط.',
+  'note-graph.alt.fromLabel': 'من',
+  'note-graph.alt.toLabel': 'إلى',
+  'note-graph.alt.choose': 'اختر ملاحظة',
+  'note-graph.alt.untitled': 'بلا عنوان',
+  'note-graph.alt.shortest': 'أقصر مسار',
+  'note-graph.alt.alternate': 'المسار البديل {n}',
+  'note-graph.alt.hops': '{count} خطوة',
+  'note-graph.alt.reason.pick': 'اختر ملاحظتين لترى المسارات بينهما.',
+  'note-graph.alt.reason.ok': 'هذه هي المسارات بين الملاحظتين.',
+  'note-graph.alt.reason.none': 'لم يُطلب مسار إضافي.',
+  'note-graph.alt.reason.unreachable': 'لا يوجد مسار يصل بين هاتين الملاحظتين.',
+  'note-graph.alt.reason.depth': 'المسار موجود لكنه يتجاوز ثماني خطوات.',
+  'note-graph.alt.reason.limit':
+    'توقف البحث بعد 5000 ملاحظة قبل أن يجيب. جرّب ملاحظتين أقرب إلى بعضهما.',
+  'note-graph.alt.reason.no-disjoint':
+    'كل مسار آخر يعيد استخدام ملاحظة من مسار أعلاه، فلا يوجد طريق منفصل.',
   'route.title.notes.paths': 'مسارات الملاحظات',
   'notes.paths.title': 'مسارات الملاحظات',
   'notes.paths.subtitle':
