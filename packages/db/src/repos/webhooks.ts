@@ -421,11 +421,11 @@ export function dueDeliveries(now: number, db: LearningHubDB = getDb()): Webhook
 // ─── The event stream (pull side) ────────────────────────────────────────────
 
 export function appendEvent(
-  input: { workspaceId: string; type: string; data: unknown; now?: number },
+  input: { workspaceId: string; type: string; data: unknown; now?: number; id?: string },
   db: LearningHubDB = getDb(),
 ): HubEventRow {
   const row: HubEventRow = {
-    id: newId('evt'),
+    id: input.id ?? newId('evt'),
     workspaceId: input.workspaceId,
     type: input.type,
     data: input.data,
