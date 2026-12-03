@@ -156,7 +156,7 @@ tells that story once, properly.
 
 ### `apps/web/tests/fixtures/undeclared-routes.json` — the route-access baseline
 
-`public` (22 routes today) and `undeclared` (790 today). It is **generated: never hand-edit it.**
+`public` (31 routes today) and `undeclared` (820 today). It is **generated: never hand-edit it.**
 `npm run gen:route-baseline` rewrites it from the real route tree, using `PUBLIC_ROUTES` and
 `GUARDED_ROUTES` in `packages/core/src/permissions/guard.ts`.
 
@@ -190,7 +190,7 @@ fails here instead of at the first request.
 
 One file per migration, `NNN-name.ts`, exporting `<name>Migration`, appended to `MIGRATIONS` with
 its number in a comment. The number is **provisional until merge**: it is assigned as `main`'s
-max + 1 (529 as of this writing), and a renumber commit in your history comes out in the rebase. A
+max + 1 (532 as of this writing), and a renumber commit in your history comes out in the rebase. A
 head never renumbers a migration, because a rename of a file that is already on `main` is a schema
 rollback that passes every gate. `npm run check:migration-order` checks the order.
 
@@ -282,7 +282,7 @@ they are, because they are written as owner rules and editing them is not a lane
   re-measures it on a branch.
 - **`README.md`** says "94 tables, 29 idempotent migrations". `packages/db/src/schema.ts` declares
   490 tables through the drizzle alias, and `packages/db/src/migrations/` holds 306 numbered files
-  with the counter at 529.
+  with the counter at 532.
 - **`docs/README.md`** said the mega-run docs "landed on `feature/mega-run`". Corrected here: that
   branch is not on `origin`, and the docs are on `main`.
 - **`docs/guards-not-in-the-merge-path.md`** leaves its fix open between "the PR template, a
