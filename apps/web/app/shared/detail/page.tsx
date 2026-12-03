@@ -193,7 +193,7 @@ function ChannelDetail() {
               <li key={v.version} className="rounded-lg border border-neutral-200 p-3">
                 <button
                   type="button"
-                  className="flex w-full items-center justify-between gap-3 text-left"
+                  className="flex w-full items-center justify-between gap-3 text-start"
                   onClick={() => setExpandedVersion(expanded ? null : v.version)}
                   data-testid={`version-toggle-${v.version}`}
                 >

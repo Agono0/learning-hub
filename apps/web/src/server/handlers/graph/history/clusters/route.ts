@@ -10,7 +10,7 @@ import { detectClusters, buildClusters } from '@learning-hub/core/pages/graph-cl
 import { backfillLinkEvents, listLinkEvents } from '@learning-hub/db'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { LOCAL_ACTOR_ID, pageScope } from '../../../pages/_collab'
+import { pageScope } from '../../../pages/_collab'
 import { graphAt } from '@learning-hub/core/knowledge-graph/index'
 import { getDb, workspacePages } from '@learning-hub/db'
 import { eq } from 'drizzle-orm'
@@ -26,13 +26,13 @@ const querySchema = z
   .strict()
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req, { allowMember: true })
   const workspaceId = pageScope(req)
   const query = readQuery(req, querySchema)
   const at = Number(query.date) || Date.parse(query.date)
   if (!Number.isFinite(at) || at <= 0)
     return Response.json({ error: 'Invalid date' }, { status: 400 })
-  backfillLinkEvents(workspaceId, LOCAL_ACTOR_ID)
+  backfillLinkEvents(workspaceId, principal.actorId)
   const historical = graphAt(listLinkEvents(workspaceId), at)
   const titles = new Map(
     getDb()

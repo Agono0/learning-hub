@@ -73,7 +73,7 @@ export function ComplexProblemSolvingHUD({
   return (
     <div className="space-y-4">
       {/* Top Banner: Composite Index & Cognitive Control Tier */}
-      <Panel className="space-y-4 border-l-4 border-l-cyan-500">
+      <Panel className="space-y-4 border-s-4 border-s-cyan-500">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
@@ -91,7 +91,7 @@ export function ComplexProblemSolvingHUD({
           </div>
 
           <div className="flex items-center gap-3">
-            <div className="text-right">
+            <div className="text-end">
               <div className="text-3xl font-extrabold text-strong tracking-tight">
                 {evaluation.compositeCPSIndex}
                 <span className="text-sm font-medium text-tertiary">/100</span>
