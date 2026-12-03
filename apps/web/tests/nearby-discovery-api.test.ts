@@ -38,6 +38,28 @@ vi.mock('@/server/nearby/discovery-singleton', async () => {
   }
 })
 
+/**
+ * A principal, mocked at the seam the nearby routes share: `server/handlers/nearby/access.ts` calls
+ * lib/auth's requirePrincipal, and since #1663 that resolves a real session or key rather than
+ * treating "no credentials" as the local owner. The success cases below therefore carry a session
+ * cookie; a request without one is refused with the same 401 the real resolver throws, so the
+ * refusal case still exercises the guard instead of a mock's default.
+ */
+const SESSION_COOKIE = 'lh_session=test'
+vi.mock('@/lib/auth', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/auth')>()
+  const { ApiError } = await import('@/lib/api')
+  return {
+    ...actual,
+    requirePrincipal: (req: Request) => {
+      if (!(req.headers.get('cookie') ?? '').includes(SESSION_COOKIE)) {
+        throw new ApiError(401, 'Sign in to continue', undefined, 'auth_required')
+      }
+      return { actorId: 'member-1', isOwner: true, via: 'session', workspaceId: null, role: 'owner' }
+    },
+  }
+})
+
 type Route = typeof import('@/server/handlers/nearby/discovery/route')
 const URL_BASE = 'http://localhost/api/nearby/discovery'
 let route: Route
@@ -52,7 +74,7 @@ function post(body: unknown, headers: Record<string, string> = {}) {
     H.POST(
       new Request(URL_BASE, {
         method: 'POST',
-        headers: { 'content-type': 'application/json', ...headers },
+        headers: { 'content-type': 'application/json', cookie: SESSION_COOKIE, ...headers },
         body: JSON.stringify(body),
       }),
     ),
@@ -78,7 +100,7 @@ describe('POST /api/nearby/discovery', () => {
     const res = await H.POST(
       new Request(URL_BASE, {
         method: 'POST',
-        headers: { 'content-type': 'application/json' },
+        headers: { 'content-type': 'application/json', cookie: SESSION_COOKIE },
         body: JSON.stringify({ action: 'start', instanceName: 'Study desktop' }),
       }),
     )
@@ -99,7 +121,9 @@ describe('POST /api/nearby/discovery', () => {
     expect(h.inbound).toBeTruthy()
     h.inbound?.(peerAnswer('Kitchen laptop'))
 
-    const list = (await (await H.GET(new Request(URL_BASE))).json()) as {
+    const list = (await (
+      await H.GET(new Request(URL_BASE, { headers: { cookie: SESSION_COOKIE } }))
+    ).json()) as {
       discovery: { peers: { instanceName: string; state: string; port?: number }[] }
     }
     const peer = list.discovery.peers.find((entry) => entry.instanceName === 'Kitchen laptop')
@@ -115,11 +139,14 @@ describe('POST /api/nearby/discovery', () => {
 
   it('answers 503 when the socket cannot open, and says why', async () => {
     const H = await load()
+    // A scan left running by an earlier case would be restarted rather than opened, and a restart
+    // cannot fail on the socket, so stop first and make this case start from idle.
+    await post({ action: 'stop' })
     h.failNext = true
     const res = await H.POST(
       new Request(URL_BASE, {
         method: 'POST',
-        headers: { 'content-type': 'application/json' },
+        headers: { 'content-type': 'application/json', cookie: SESSION_COOKIE },
         body: JSON.stringify({ action: 'start', instanceName: 'Study desktop' }),
       }),
     )
