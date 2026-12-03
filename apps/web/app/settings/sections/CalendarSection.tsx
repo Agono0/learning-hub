@@ -31,6 +31,7 @@ import { Button, Callout, SelectField, Toggle } from '@/ui'
 import { SectionHeader } from '@/components/ui/section-header'
 import { FeedsPanel, PausesPanel } from './PausesAndFeeds'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
+import { writeDeviceStorage } from '@/lib/device-storage'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
 const WEEKDAYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const
@@ -132,7 +133,7 @@ export function CalendarSection() {
               variant="secondary"
               onClick={() => {
                 const next = [...dismissed, prompt.to]
-                window.localStorage.setItem(DISMISS_KEY, JSON.stringify(next))
+                writeDeviceStorage(DISMISS_KEY, JSON.stringify(next))
                 setDismissed(next)
               }}
             >

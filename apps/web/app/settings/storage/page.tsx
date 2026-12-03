@@ -58,6 +58,7 @@ export default function StorageSettingsPage() {
   const [confirmRemove, setConfirmRemove] = useState<string | null>(null)
   const [report, setReport] = useState<PackImportReport | null>(null)
   const [importing, setImporting] = useState(false)
+  const [removeNotStored, setRemoveNotStored] = useState(false)
   // Pending manifest for the unpacked form: the manifest is picked first,
   // then the audio files it lists (matched by file name).
   const pendingManifest = useRef<unknown>(null)
@@ -141,7 +142,10 @@ export default function StorageSettingsPage() {
         })
       }
       const next = (packs ?? []).filter((p) => p.id !== packId)
-      writeInstalledPacks(next)
+      // The record is gone from this device for the visit either way. If the write failed, the page
+      // says so rather than letting the list look saved; the import report would be the wrong place,
+      // because its failure heading is about an import.
+      setRemoveNotStored(!writeInstalledPacks(next))
       return next
     },
     onSuccess: (next) => {
@@ -262,6 +266,12 @@ export default function StorageSettingsPage() {
           )}
         </div>
       )}
+
+      {removeNotStored ? (
+        <p role="status" className="text-sm text-tertiary">
+          {t('storage.failure.write')}
+        </p>
+      ) : null}
 
       {list.length === 0 ? (
         <p className="panel p-4 text-sm text-tertiary">{t('settings.packs.empty')}</p>

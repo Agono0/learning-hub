@@ -107,6 +107,14 @@ const isTest = (f) =>
   /(^|\/)tests?\//.test(relative(ROOT, f)) || /\.test\.(ts|tsx)$/.test(relative(ROOT, f))
 const isRoute = (f) => /\/route\.ts$/.test(f)
 const isPage = (f) => /\/page\.tsx$/.test(f)
+/**
+ * Next.js special files that render and can import a module: layout, template, loading, error,
+ * global-error, not-found and default. Leaving them out of the entry set hid a real path - a module
+ * imported only by a layout was reported as having no reader - so they count as readers.
+ */
+const SPECIAL_ENTRY = /\/(?:layout|template|loading|error|global-error|not-found|default)\.tsx$/
+const isSpecialEntry = (f) => SPECIAL_ENTRY.test(f)
+const isEntry = (f) => isRoute(f) || isPage(f) || isSpecialEntry(f)
 
 // Every shipped surface seeds reachability, not only the web app's routes and pages. The headless
 // server, the worker, the CLI, the MCP server and the extension each start at an entry file that no
@@ -376,7 +384,7 @@ if (process.env.DEBUG_CALLERS)
     'nameEdges files:',
     nameEdges.size,
     'routes:',
-    files.filter((f) => isRoute(f) || isPage(f)).length,
+    files.filter((f) => isEntry(f)).length,
   )
 {
   const queue = files.filter(isSurface)
@@ -394,7 +402,7 @@ if (process.env.DEBUG_CALLERS)
 if (process.env.DEBUG_CALLERS) console.error('readerReachable:', readerReachable.size)
 const unusedFile = new Set(
   files
-    .filter((f) => !isRoute(f) && !isPage(f) && !isTest(f) && !calledBy.get(f)?.size)
+    .filter((f) => !isEntry(f) && !isTest(f) && !calledBy.get(f)?.size)
     .map((f) => relative(ROOT, f)),
 )
 

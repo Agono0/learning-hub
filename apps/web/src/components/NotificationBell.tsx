@@ -30,6 +30,7 @@ import {
   writeDismissed,
   type NotificationItem,
 } from '@learning-hub/core/notifications'
+import { writeDeviceStorage } from '@/lib/device-storage'
 import { dismissFocusIndex } from '@/lib/dismiss-focus'
 
 const REMINDERS_KEY = 'lh-reminders-enabled'
@@ -89,7 +90,7 @@ export function NotificationBell({ align = 'end' }: { align?: 'start' | 'end' } 
     // its place once React has re-rendered.
     focusAfterDismiss.current = index
     setDismissed(next)
-    localStorage.setItem(DISMISSED_KEY, writeDismissed(next, today))
+    writeDeviceStorage(DISMISSED_KEY, writeDismissed(next, today))
   }
 
   useEffect(() => {
@@ -179,7 +180,7 @@ export function NotificationBell({ align = 'end' }: { align?: 'start' | 'end' } 
 
   const toggleReminders = async () => {
     if (reminders) {
-      localStorage.setItem(REMINDERS_KEY, '0')
+      writeDeviceStorage(REMINDERS_KEY, '0')
       setReminders(false)
       return
     }
@@ -187,11 +188,11 @@ export function NotificationBell({ align = 'end' }: { align?: 'start' | 'end' } 
     const granted = (await requestPermission('notifications')) === 'granted'
     if (!granted && typeof window !== 'undefined' && !('Notification' in window)) {
       // No notification API at all: keep the in-app list only.
-      localStorage.setItem(REMINDERS_KEY, '1')
+      writeDeviceStorage(REMINDERS_KEY, '1')
       setReminders(true)
       return
     }
-    localStorage.setItem(REMINDERS_KEY, granted ? '1' : '0')
+    writeDeviceStorage(REMINDERS_KEY, granted ? '1' : '0')
     setReminders(granted)
     if (granted)
       void deliverLocalNotification('Learning HUB', 'Reminders are on — see you at review time.')

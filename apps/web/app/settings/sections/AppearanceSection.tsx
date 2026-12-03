@@ -21,6 +21,8 @@ import { AccentPicker } from '@/components/settings/AccentPicker'
 import { ArabicFontPicker } from '@/components/settings/ArabicFontPicker'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { MathText } from '@/ui/MathText'
+import { ContrastLevelRow } from '@/components/settings/ContrastLevelRow'
+import { DarkScheduleRows } from '@/components/settings/DarkScheduleRows'
 
 /** Enum rows in display order. */
 const ROWS = [

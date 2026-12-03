@@ -55,7 +55,17 @@ import {
 import { dirname, join, relative, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+/**
+ * Where the script measures. The repo, unless ROUTE_BYTES_ROOT names a fixture tree.
+ *
+ * The override exists for one reason: a gate nobody has seen fail is a gate nobody should trust, and
+ * the only honest way to see this one fail is to point it at a tree where a route really is too big.
+ * Every path below derives from ROOT, so a fixture needs nothing but `apps/web/app` and a
+ * `tsconfig.json`. Unset, the value is exactly the repo root it always was.
+ */
+const ROOT = process.env.ROUTE_BYTES_ROOT
+  ? resolve(process.env.ROUTE_BYTES_ROOT)
+  : resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const WEB = join(ROOT, 'apps/web')
 const APP = join(WEB, 'app')
 const BASELINE = join(ROOT, 'scripts/route-bytes-baseline.json')

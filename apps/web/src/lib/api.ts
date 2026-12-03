@@ -258,6 +258,55 @@ export type WrappedRoute<C> = unknown extends C
   ? (req: Request, context?: unknown) => Promise<Response>
   : (req: Request, context: C) => Promise<Response>
 
+/**
+ * The seam every handler in the app is created through (T4). A handler made by a factory at
+ * runtime - `withRoute` inside a loop, a helper that returns a route, a module that builds its
+ * handlers from a table - has no route file of its own to read, so a sweep that walks `app/api`
+ * cannot see it. It is still reachable and still answers requests, so it needs to be findable by
+ * something other than its filename.
+ *
+ * The marker is a `Symbol.for` key, the same convention as the pinned-fetch and pinned-sender
+ * marks, so a sweep can import a module, look at each exported function, and ask
+ * `isRouteHandler` without the module cooperating: the symbol is global, and the property is
+ * non-enumerable so it never shows up in a spread, a JSON body or a `for..in`.
+ */
+const ROUTE_HANDLER = Symbol.for('learning-hub.route-handler')
+
+export interface RouteHandlerMark {
+  /** The factory that created this function. */
+  factory: 'withRoute' | 'withRoute-adapter'
+}
+
+/** True for any function created by `withRoute`, wherever it was created and whatever exports it. */
+export function isRouteHandler(value: unknown): value is WrappedRoute<unknown> {
+  return typeof value === 'function' && (value as Record<symbol, unknown>)[ROUTE_HANDLER] !== undefined
+}
+
+/**
+ * Mark a function that adapts a handler without being created by `withRoute` - the thin wrappers
+ * that add a header or reshape the context around an already-wrapped handler. They answer requests
+ * like any other route, so a sweep has to find them too, and they must say plainly that they are an
+ * adapter rather than the factory, because an adapter is the one place a method can be dropped.
+ */
+export function markRouteHandler<T extends (...args: never[]) => unknown>(
+  fn: T,
+  factory: RouteHandlerMark['factory'] = 'withRoute-adapter',
+): T {
+  Object.defineProperty(fn, ROUTE_HANDLER, {
+    value: { factory } satisfies RouteHandlerMark,
+    enumerable: false,
+    configurable: false,
+    writable: false,
+  })
+  return fn
+}
+
+/** The mark on a handler, or null for a function that did not come from a factory. */
+export function routeHandlerMark(value: unknown): RouteHandlerMark | null {
+  if (!isRouteHandler(value)) return null
+  return (value as unknown as Record<symbol, RouteHandlerMark>)[ROUTE_HANDLER] ?? null
+}
+
 export function withRoute<C = unknown>(
   handler: (req: Request, context: C) => Promise<Response>,
 ): WrappedRoute<C> {
@@ -317,6 +366,13 @@ export function withRoute<C = unknown>(
       return finish(jsonError(500, 'Internal error'))
     }
   }
+  // The mark that makes a factory-created handler findable without a route file of its own.
+  Object.defineProperty(wrapped, ROUTE_HANDLER, {
+    value: { factory: 'withRoute' } satisfies RouteHandlerMark,
+    enumerable: false,
+    configurable: false,
+    writable: false,
+  })
   // Both branches of WrappedRoute accept (req, context: C); TS can't narrow a
   // conditional return type inside the body, hence the one assertion.
   return wrapped as WrappedRoute<C>

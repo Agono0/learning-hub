@@ -17,6 +17,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { LocalGraph } from '@/components/knowledge/LocalGraph'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { MathText } from '@/ui/MathText'
+import { AlternateRoutesPanel } from '@/components/knowledge/AlternateRoutesPanel'
 
 interface GraphNode {
   id: string

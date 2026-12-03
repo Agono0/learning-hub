@@ -3,6 +3,7 @@ import React, { useEffect, useMemo, useState } from 'react'
 import type { Page } from '@learning-hub/core/pages/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import type { PinRow } from './usePins'
+import { writeDeviceStorage } from '@/lib/device-storage'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface FavoritesProps {
@@ -39,7 +40,7 @@ export function Favorites({
   }, [key])
   function toggle(next: boolean) {
     setCollapsed(next)
-    localStorage.setItem(key, next ? '1' : '0')
+    writeDeviceStorage(key, next ? '1' : '0')
   }
   const byId = useMemo(() => new Map(pages.map((p) => [p.id, p])), [pages])
   const shown = pins.filter((p) => byId.has(p.pageId))

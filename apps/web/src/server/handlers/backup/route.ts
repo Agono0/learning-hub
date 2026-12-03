@@ -13,7 +13,7 @@ import {
   inspectBackup,
   mergeBackupLogged,
 } from '@learning-hub/db'
-import { ApiError, withRoute } from '@/lib/api'
+import { ApiError, markRouteHandler, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { readBoundedJson } from './bounded-json'
 import { exportableBackup } from './export-filter'
@@ -102,13 +102,16 @@ export function createBackupPost(maxBytes: number) {
     const result = restoreKeepingAuth(payload)
     return Response.json({ ok: true, mode: 'replace', safetyCopy: safety.id, ...result })
   })
-  return async (req: Request, context?: unknown) => {
+  // An adapter around an already-wrapped handler: it adds the no-store header the inspect action
+  // needs and changes nothing else. Marked as an adapter so the handler seam finds it and so it is
+  // clear it is not the factory - the error envelope and the timing come from `handler` inside.
+  return markRouteHandler(async (req: Request, context?: unknown) => {
     const response = await handler(req, context)
     if (new URL(req.url).searchParams.get('action') === 'inspect') {
       response.headers.set('cache-control', 'no-store')
     }
     return response
-  }
+  })
 }
 
 export const POST = createBackupPost(MAX_BACKUP_BODY_BYTES)

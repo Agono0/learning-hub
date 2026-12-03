@@ -492,7 +492,7 @@ function SearchPageInner() {
                 )}
               </div>
             )}
-            <Stagger key={`${debounced}|${activeKind}`} className="space-y-2">
+            <Stagger key={`${debounced}|${activeScope}`} className="space-y-2">
               {shown.map((hit, i) => (
                 <StaggerItem key={`${hit.kind}:${hit.id}`} index={i}>
                   <Link
@@ -503,7 +503,7 @@ function SearchPageInner() {
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-medium text-sm">
-                        <Highlight text={hit.title || '(untitled)'} terms={terms} />
+                        <Marked text={hit.title || '(untitled)'} />
                         {hit.kind === 'task' && hit.done ? (
                           <Badge tone="neutral" className="ms-2 align-middle">
                             done
@@ -515,7 +515,7 @@ function SearchPageInner() {
                       </span>
                     </div>
                     <p className="mt-1 text-sm text-tertiary leading-relaxed">
-                      <Highlight text={hit.snippet} terms={terms} />
+                      <Marked text={hit.snippet} ranges={hit.snippetRanges} />
                     </p>
                   </Link>
                 </StaggerItem>

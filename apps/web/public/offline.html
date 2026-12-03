@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Learning HUB — offline</title>
     <style>
       body {
@@ -13,7 +13,10 @@
         background: #0e120f;
         color: #d6ded7;
         font-family: ui-sans-serif, system-ui, sans-serif;
-        padding: 24px;
+        /* max(design, inset): on a notched phone the card must clear the cutout
+           and the home indicator in either orientation, not just in portrait. */
+        padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right))
+          max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
       }
       main {
         max-width: 420px;
@@ -59,8 +62,9 @@
   </head>
   <body>
     <main>
-      <h1>You're offline</h1>
+      <h1>Learning HUB — offline</h1>
       <section lang="en" dir="ltr">
+        <h2>You're offline</h2>
         <p>
           Learning HUB is local-first, but this page has not been cached yet. Reconnect once and it
           will open without a network from then on.

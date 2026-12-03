@@ -92,6 +92,7 @@ import { savePageFile } from './designer/savePageFile'
 import { pageExportFile } from '@learning-hub/core/pages/export'
 import { fetchPageBlocks } from '@/lib/blocks-api'
 import { useStoredSetting } from '@/lib/settings-store'
+import { writeDeviceStorage } from '@/lib/device-storage'
 import { VersionList } from '@/components/history/VersionList'
 import {
   pageLink,
@@ -391,7 +392,7 @@ export function PageWorkspace() {
   const loadedId = detail?.page.id
   function storeRecents(next: RecentPage[]) {
     setRecents(next)
-    localStorage.setItem(`pages-recents:${workspaceId}`, JSON.stringify(next))
+    writeDeviceStorage(`pages-recents:${workspaceId}`, JSON.stringify(next))
   }
   // A page counts as opened after it has been in view for 3 seconds (spec 04 PGS-271 rule 1).
   useEffect(() => {
@@ -404,7 +405,7 @@ export function PageWorkspace() {
         Date.now(),
       )
       setRecents(next)
-      localStorage.setItem(key, JSON.stringify(next))
+      writeDeviceStorage(key, JSON.stringify(next))
     }, RECENT_DWELL_MS)
     return () => clearTimeout(timer)
   }, [loadedId, workspaceId])
@@ -455,7 +456,7 @@ export function PageWorkspace() {
   }, [])
   useEffect(() => {
     if (!workspaceId) return
-    localStorage.setItem('pages-active-workspace', workspaceId)
+    writeDeviceStorage('pages-active-workspace', workspaceId)
     setPagesReady(false)
     setTabsState(parseTabs(localStorage.getItem(tabsStorageKey(workspaceId))))
     setTabsFor(workspaceId)
@@ -515,7 +516,7 @@ export function PageWorkspace() {
   }, [dirty])
   useEffect(() => {
     if (tabsFor && tabsFor === workspaceId)
-      localStorage.setItem(tabsStorageKey(workspaceId), serializeTabs(tabsState))
+      writeDeviceStorage(tabsStorageKey(workspaceId), serializeTabs(tabsState))
   }, [tabsState, tabsFor, workspaceId])
   useEffect(() => {
     if (pagesReady) setTabsState((s) => pruneTabs(s, (id) => pages.some((p) => p.id === id)))

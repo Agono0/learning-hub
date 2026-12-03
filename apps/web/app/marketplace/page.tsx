@@ -14,6 +14,7 @@ import { MarketplaceDetail } from '@/components/marketplace/MarketplaceDetail'
 import { CacheControlsPanel } from '@/components/marketplace/CacheControlsPanel'
 import { InstallQueuePanel } from '@/components/marketplace/InstallQueuePanel'
 import { ReportQueuePanel } from '@/components/marketplace/ReportQueuePanel'
+import { writeSessionStorage } from '@/lib/device-storage'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
 export default function MarketplacePage() {
@@ -37,7 +38,7 @@ export default function MarketplacePage() {
         window.scrollTo({ top: Number(sessionStorage.getItem('lh.market.scroll') ?? 0) }),
       )
     else {
-      sessionStorage.setItem('lh.market.scroll', String(window.scrollY))
+      writeSessionStorage('lh.market.scroll', String(window.scrollY))
       window.scrollTo({ top: 0 })
     }
   }

@@ -11,6 +11,7 @@ import {
   type OutputKind,
   type OutputProfiles,
 } from '@learning-hub/core'
+import { writeDeviceStorage } from '@/lib/device-storage'
 
 const KEY = 'ambient.output-profiles.v1'
 
@@ -21,8 +22,8 @@ export function loadOutputProfiles(): OutputProfiles | null {
   return raw ? parseOutputProfiles(raw) : null
 }
 
-export function saveOutputProfiles(profiles: OutputProfiles): void {
-  window.localStorage.setItem(KEY, JSON.stringify(profiles))
+export function saveOutputProfiles(profiles: OutputProfiles): boolean {
+  return writeDeviceStorage(KEY, JSON.stringify(profiles))
 }
 
 /**

@@ -68,7 +68,7 @@ export const metadata: Metadata = {
   title: 'Learning HUB',
   description: 'The research-backed self-learning system',
   applicationName: 'Learning HUB',
-  manifest: '/manifest.webmanifest',
+  manifest: '/api/platform/manifest',
   icons: {
     icon: '/icon.svg',
     // iOS ignores an SVG here and falls back to a screenshot of the page, so

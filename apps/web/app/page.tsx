@@ -26,6 +26,7 @@ import { LayoutSwitcher } from '@/components/dashboard/layout/LayoutSwitcher'
 import { useDashboardLayout } from '@/lib/dashboard-layout'
 import { useStoredSetting } from '@/lib/settings-store'
 import { ErrorBoundary } from '@/ui'
+import { InstallAffordance } from '@/ui/InstallAffordance'
 import { classifyRequestError } from '@/lib/use-api-error'
 import { QuickReviewWidget } from '@/components/QuickReviewWidget'
 import { ProfileTunedBanner } from '@/components/dashboard/ProfileTunedBanner'
@@ -224,6 +225,9 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-5">
+      {/* The install offer: this page is the only place it appears, so it is
+          mounted here rather than in the shell and hidden there. */}
+      <InstallAffordance />
       {/* Header first (audit L3): the page opens with its title and the one
           primary action, then the quick-review strip. */}
       <Entrance step={ENTRANCE_SLOT.header}>

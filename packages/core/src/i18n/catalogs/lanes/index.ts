@@ -68,6 +68,9 @@ import * as a4g from './a4-graph-edges'
 import * as a4r from './a4-link-relations'
 import * as a15n from './a15-announce'
 import * as a17 from './a17-shell-mobile'
+import * as a18 from './a18-install-affordance'
+import * as a18b from './a18b-sw-update'
+import * as t4Reachability from './t4-reachability'
 import * as a4d from './a4-link-display'
 import * as a15f from './a15-route-focus'
 import * as a4h from './a4-heading-anchors'
@@ -178,6 +181,8 @@ export const LANE_FILES = {
   'l15-security-settings': l15sec,
   'l15b-admin-console': l15badm,
   'a17-shell-mobile': a17,
+  'a18-install-affordance': a18,
+  'a18b-sw-update': a18b,
   'l1-editor-databases': l1,
   'l2-pages-graph': l2,
   'l2-pages-collab': l2c,
@@ -330,6 +335,7 @@ export const LANE_FILES = {
   'c6-platform-server': c6,
   'c1-capture-intake': c1,
   'l6b-reading-panels': l6b,
+  't4-reachability': t4Reachability,
   't5-platform-edges': t5,
   'transport-panel': transportPanel,
   'a16-private-vault-offline': a16pvo,
