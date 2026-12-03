@@ -37,6 +37,7 @@ import {
 } from '@/ui'
 import { ClayIn, Reveal, staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 interface TmrCueItem {
   cardId: number
@@ -62,6 +63,8 @@ interface TmrPlanResponse {
 export default function SleepTmrPage() {
   // GSAP reveal ref for the tonight-queue rows (see the list below).
   const queueRevealRef = useGsapReveal<HTMLUListElement>()
+  // The acoustic ceiling the planner panel holds; the player's audition follows it.
+  const [acousticCeilingDba, setAcousticCeilingDba] = useState(35)
   const [nightMode, setNightMode] = useState(false)
   const [playedCount, setPlayedCount] = useState(0)
   const [currentFreq, setCurrentFreq] = useState<number | null>(null)
@@ -89,6 +92,7 @@ export default function SleepTmrPage() {
   const earconGain = earconGainForAcousticLevel(planData?.plan?.targetAcousticDba)
 
   const mintRecent = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your TMR cues'),
     mutationFn: () =>
       apiSend<{ ok: boolean; minted: number }>('/api/audio/tmr/cues', 'POST', {
         action: 'mint_recent',
@@ -261,7 +265,7 @@ export default function SleepTmrPage() {
       </ClayIn>
 
       <ClayIn delayS={staggerDelay(1)}>
-        <TonightConsolidationPanel className="mt-2" />
+        <TonightConsolidationPanel className="mt-2" onCeilingChange={setAcousticCeilingDba} />
       </ClayIn>
 
       <ClayIn delayS={staggerDelay(2)}>
@@ -274,6 +278,7 @@ export default function SleepTmrPage() {
             replaysToday: c.timesCuedSleep,
           }))}
           sleepHours={8}
+          maxAcousticDba={acousticCeilingDba}
           onRecordSleepPlayback={(ids) => {
             void apiSend('/api/audio/tmr/cues', 'POST', {
               action: 'record_sleep_playback',

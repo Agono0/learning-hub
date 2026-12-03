@@ -64,7 +64,7 @@ export function ModelInquiryHUD({
   return (
     <div className="space-y-4">
       {/* Top Banner: Composite Index & Maturity Tier */}
-      <Panel className="space-y-4 border-l-4 border-l-indigo-500">
+      <Panel className="space-y-4 border-s-4 border-s-indigo-500">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
@@ -77,7 +77,7 @@ export function ModelInquiryHUD({
           </div>
 
           <div className="flex items-center gap-3">
-            <div className="text-right">
+            <div className="text-end">
               <div className="text-3xl font-extrabold text-strong tracking-tight">
                 {evaluation.compositeIndex}
                 <span className="text-sm font-medium text-tertiary">/100</span>
@@ -93,7 +93,7 @@ export function ModelInquiryHUD({
         </div>
 
         {/* Clement 4-Phase Progress Cycle */}
-        <div className="pt-2 border-t border-[var(--border-subtle)]">
+        <div className="pt-2 border-t border-[var(--hub-border)]">
           <div className="text-xs font-semibold text-tertiary uppercase tracking-wider mb-2">
             Clement Model Construction Cycle (Clement 2008)
           </div>
@@ -106,11 +106,11 @@ export function ModelInquiryHUD({
                   className={`p-2.5 rounded-lg border transition-colors ${
                     isCurrent
                       ? 'border-indigo-500/50 bg-indigo-500/10 text-strong'
-                      : 'border-[var(--border-subtle)] bg-[var(--bg-subtle)]/50 text-secondary'
+                      : 'border-[var(--hub-border)] bg-[var(--hub-sunken)]/50 text-secondary'
                   }`}
                 >
                   <div className="text-xs font-medium">{phase.title}</div>
-                  <div className="text-[11px] text-tertiary">{phase.shortDesc}</div>
+                  <div className="text-11 text-tertiary">{phase.shortDesc}</div>
                 </div>
               )
             })}
@@ -120,7 +120,7 @@ export function ModelInquiryHUD({
         {/* 4 Quantitative Dimensions */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2">
           {/* 1. Extreme Case Diagnostic */}
-          <div className="p-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-1.5">
+          <div className="p-3 rounded-lg border border-[var(--hub-border)] bg-[var(--hub-panel)] space-y-1.5">
             <div className="flex items-center justify-between text-xs font-medium text-secondary">
               <span className="flex items-center gap-1.5">
                 <Maximize2 className="h-3.5 w-3.5 text-amber-500" />
@@ -129,11 +129,11 @@ export function ModelInquiryHUD({
               <span className="font-bold text-strong">{evaluation.extremeCaseScore}%</span>
             </div>
             <ProgressBar value={evaluation.extremeCaseScore} />
-            <p className="text-[11px] text-tertiary">Asymptotic limit testing</p>
+            <p className="text-11 text-tertiary">Asymptotic limit testing</p>
           </div>
 
           {/* 2. Simulative Animation Fidelity */}
-          <div className="p-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-1.5">
+          <div className="p-3 rounded-lg border border-[var(--hub-border)] bg-[var(--hub-panel)] space-y-1.5">
             <div className="flex items-center justify-between text-xs font-medium text-secondary">
               <span className="flex items-center gap-1.5">
                 <PlayCircle className="h-3.5 w-3.5 text-sky-500" />
@@ -142,11 +142,11 @@ export function ModelInquiryHUD({
               <span className="font-bold text-strong">{evaluation.animationFidelityScore}%</span>
             </div>
             <ProgressBar value={evaluation.animationFidelityScore} />
-            <p className="text-[11px] text-tertiary">Mental kinetic animation</p>
+            <p className="text-11 text-tertiary">Mental kinetic animation</p>
           </div>
 
           {/* 3. Bridging Analogy */}
-          <div className="p-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-1.5">
+          <div className="p-3 rounded-lg border border-[var(--hub-border)] bg-[var(--hub-panel)] space-y-1.5">
             <div className="flex items-center justify-between text-xs font-medium text-secondary">
               <span className="flex items-center gap-1.5">
                 <GitBranch className="h-3.5 w-3.5 text-purple-500" />
@@ -155,11 +155,11 @@ export function ModelInquiryHUD({
               <span className="font-bold text-strong">{evaluation.bridgingAnalogyScore}%</span>
             </div>
             <ProgressBar value={evaluation.bridgingAnalogyScore} />
-            <p className="text-[11px] text-tertiary">Anchor-to-target transfer</p>
+            <p className="text-11 text-tertiary">Anchor-to-target transfer</p>
           </div>
 
           {/* 4. Model Modification */}
-          <div className="p-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-1.5">
+          <div className="p-3 rounded-lg border border-[var(--hub-border)] bg-[var(--hub-panel)] space-y-1.5">
             <div className="flex items-center justify-between text-xs font-medium text-secondary">
               <span className="flex items-center gap-1.5">
                 <TrendingUp className="h-3.5 w-3.5 text-emerald-500" />
@@ -168,12 +168,12 @@ export function ModelInquiryHUD({
               <span className="font-bold text-strong">{evaluation.modelModificationScore}%</span>
             </div>
             <ProgressBar value={evaluation.modelModificationScore} />
-            <p className="text-[11px] text-tertiary">Canonical invariant synthesis</p>
+            <p className="text-11 text-tertiary">Canonical invariant synthesis</p>
           </div>
         </div>
 
         {/* Qualitative Maturity Summary */}
-        <div className="p-3 rounded-lg bg-[var(--bg-subtle)] border border-[var(--border-subtle)] text-xs text-secondary leading-relaxed">
+        <div className="p-3 rounded-lg bg-[var(--hub-sunken)] border border-[var(--hub-border)] text-xs text-secondary leading-relaxed">
           <span className="font-semibold text-strong">Diagnostic Profile: </span>
           {maturity.description}
         </div>

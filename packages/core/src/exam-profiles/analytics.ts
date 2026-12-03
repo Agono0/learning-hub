@@ -1,0 +1,260 @@
+/**
+ * Where a sitting's time and answers actually went (spec 24/31 ARE-145,
+ * ARE-407, ARE-409, ARE-412). Pure: every instant is read from the stored
+ * attempt, nothing here calls a clock.
+ *
+ * A sitting stores, per answer, the moment the question first appeared and how
+ * many times the answer was changed after it was first saved. From those two
+ * numbers and the review's grading this module answers the questions a learner
+ * asks after a mock: which section ate the clock, which questions were slow,
+ * how much of the sitting has a time against it at all, and how many answers
+ * were changed and how they ended.
+ *
+ * What it deliberately does not claim:
+ * - A question time is the gap between two readings of the same device clock,
+ *   so clock skew cancels out, but time spent away from the screen while a
+ *   question was open counts as time on that question. There is no idle
+ *   detection during a timed sitting and none is implied.
+ * - The intermediate value of a changed answer is not stored, only that a
+ *   change happened, so a change is reported as "ended right" or "ended wrong",
+ *   never as "this change helped".
+ * - A sitting saved before these fields existed reports `recorded: false`
+ *   instead of a zero, so an old attempt never looks like a fast one.
+ */
+import type { ExamAnswerRecord, ExamPaper } from './paper'
+import type { AttemptReview, ReviewLine } from './review'
+import type { ExamProfileConfig } from './types'
+
+/** One answer's timing, as stored. */
+export interface AnswerTiming {
+  cardId: number
+  /** Milliseconds between the question first appearing and its last save. */
+  ms: number
+  /** Times the answer was changed after the first save. */
+  changes: number
+}
+
+/**
+ * The timings a sitting actually recorded. An answer with no first-seen
+ * instant, or one saved before it appeared (a clock that moved backwards), is
+ * left out rather than counted as zero: a missing time and a fast one are
+ * different facts.
+ */
+export function answerTimings(answers: readonly ExamAnswerRecord[]): Map<number, AnswerTiming> {
+  const out = new Map<number, AnswerTiming>()
+  for (const answer of answers) {
+    const seen = answer.firstSeenAtMs
+    if (typeof seen !== 'number' || !Number.isFinite(seen)) continue
+    const saved = answer.savedAtMs
+    if (!Number.isFinite(saved)) continue
+    const ms = saved - seen
+    if (ms < 0) continue
+    const changes = typeof answer.changes === 'number' && answer.changes > 0 ? answer.changes : 0
+    out.set(answer.cardId, { cardId: answer.cardId, ms, changes })
+  }
+  return out
+}
+
+/** One question in the time report. `ms` is null when the sitting did not record it. */
+export interface QuestionTimeLine {
+  cardId: number
+  sectionId: string
+  prompt: string
+  ms: number | null
+  changes: number | null
+  answered: boolean
+  correct: boolean
+  /** The answer arrived after the end instant: kept, never graded. */
+  excluded: boolean
+}
+
+/** One section's share of the clock. */
+export interface SectionTimeLine {
+  id: string
+  nameEn: string
+  nameAr: string
+  questions: number
+  /** Questions with a recorded time. */
+  timed: number
+  answered: number
+  correct: number
+  /** Sum of the recorded question times in this section. */
+  recordedMs: number
+  /** Recorded time on questions answered wrong, and on ones answered right. */
+  wrongMs: number
+  rightMs: number
+  /** The section's own clock in ms, or null when it draws on the total clock. */
+  clockMs: number | null
+  /**
+   * True only when the section has its own clock, every question in it carries a
+   * time, and the recorded time is past that clock. A partial recording never
+   * claims an overrun.
+   */
+  overrun: boolean
+  /** Mean recorded time per timed question, null when none was recorded. */
+  averageMs: number | null
+}
+
+export interface AttemptTimeUse {
+  /** False when no answer in this sitting carries a first-seen instant. */
+  recorded: boolean
+  timedQuestions: number
+  totalQuestions: number
+  recordedMs: number
+  /** Wall-clock length of the sitting on the server clock, when both ends are known. */
+  elapsedMs: number | null
+  /**
+   * Recorded time divided by elapsed time, 0 to 1, or null when either is
+   * unknown. Below 1 means part of the sitting has no question time against it
+   * (reviewing, re-reading the instructions, or time on a question never saved).
+   */
+  accountedShare: number | null
+  sections: SectionTimeLine[]
+  /** The five slowest timed questions, slowest first. */
+  slowest: QuestionTimeLine[]
+}
+
+export interface TimeUseInput {
+  review: AttemptReview
+  config: ExamProfileConfig
+  paper: ExamPaper
+  answers: readonly ExamAnswerRecord[]
+  startedAtMs: number
+  /** When the sitting closed: the submit instant, or the end instant for an expired one. */
+  closedAtMs: number
+}
+
+const roundMs = (ms: number) => Math.round(ms)
+
+/** Time per question and per section for one closed sitting. */
+export function buildAttemptTimeUse(input: TimeUseInput): AttemptTimeUse {
+  const timings = answerTimings(input.answers)
+  const sectionById = new Map(input.config.sections.map((s) => [s.id, s]))
+  const lines: QuestionTimeLine[] = []
+  for (const section of input.review.sections) {
+    for (const line of section.lines) {
+      const timing = timings.get(line.cardId)
+      lines.push({
+        cardId: line.cardId,
+        sectionId: line.sectionId,
+        prompt: line.prompt,
+        ms: timing ? timing.ms : null,
+        changes: timing ? timing.changes : null,
+        answered: line.answered,
+        correct: line.correct,
+        excluded: line.excluded,
+      })
+    }
+  }
+
+  const sections: SectionTimeLine[] = input.review.sections.map((section) => {
+    const own = sectionById.get(section.id)
+    const ownLines = lines.filter((l) => l.sectionId === section.id)
+    const timed = ownLines.filter((l) => l.ms !== null)
+    const recordedMs = timed.reduce((acc, l) => acc + (l.ms ?? 0), 0)
+    const clockMs = own && typeof own.minutes === 'number' ? own.minutes * 60_000 : null
+    const overrun =
+      clockMs !== null && timed.length === ownLines.length && ownLines.length > 0
+        ? recordedMs > clockMs
+        : false
+    return {
+      id: section.id,
+      nameEn: own?.nameEn ?? section.id,
+      nameAr: own?.nameAr ?? own?.nameEn ?? section.id,
+      questions: ownLines.length,
+      timed: timed.length,
+      answered: section.answered,
+      correct: section.correct,
+      recordedMs: roundMs(recordedMs),
+      wrongMs: roundMs(
+        timed.reduce((acc, l) => acc + (l.correct || l.excluded ? 0 : (l.ms ?? 0)), 0),
+      ),
+      rightMs: roundMs(timed.reduce((acc, l) => acc + (l.correct ? (l.ms ?? 0) : 0), 0)),
+      clockMs,
+      overrun,
+      averageMs: timed.length > 0 ? roundMs(recordedMs / timed.length) : null,
+    }
+  })
+
+  const recordedMs = roundMs(lines.reduce((acc, l) => acc + (l.ms ?? 0), 0))
+  const timedQuestions = lines.filter((l) => l.ms !== null).length
+  const elapsed =
+    Number.isFinite(input.startedAtMs) && Number.isFinite(input.closedAtMs)
+      ? input.closedAtMs - input.startedAtMs
+      : NaN
+  const elapsedMs = Number.isFinite(elapsed) && elapsed > 0 ? roundMs(elapsed) : null
+  const slowest = lines
+    .filter((l): l is QuestionTimeLine & { ms: number } => l.ms !== null)
+    .sort((a, b) => b.ms - a.ms || a.cardId - b.cardId)
+    .slice(0, 5)
+
+  return {
+    recorded: timedQuestions > 0,
+    timedQuestions,
+    totalQuestions: lines.length,
+    recordedMs,
+    elapsedMs,
+    accountedShare:
+      elapsedMs !== null && elapsedMs > 0 ? Math.min(1, recordedMs / elapsedMs) : null,
+    sections,
+    slowest,
+  }
+}
+
+/** How the changed answers ended. Intermediate values are not stored, so this says that much only. */
+export interface AnswerChangeSummary {
+  /** False when no answer in the sitting carries a change count. */
+  recorded: boolean
+  /** Answers that were changed at least once. */
+  changedAnswers: number
+  /** Of those, the ones that ended right. */
+  endedRight: number
+  /** Of those, the ones that ended wrong. */
+  endedWrong: number
+  /** Of those, the ones that ended blank (cleared after being written). */
+  endedBlank: number
+  /** Of those, the ones whose answer arrived late and was never graded. */
+  endedExcluded: number
+  /** Answers that were never changed. */
+  untouched: number
+}
+
+/** What the sitting recorded about changed answers. */
+export function buildAnswerChangeSummary(
+  answers: readonly ExamAnswerRecord[],
+  review: AttemptReview,
+): AnswerChangeSummary {
+  const timings = answerTimings(answers)
+  const lineByCard = new Map<number, ReviewLine>()
+  for (const section of review.sections) {
+    for (const line of section.lines) lineByCard.set(line.cardId, line)
+  }
+  let changedAnswers = 0
+  let endedRight = 0
+  let endedWrong = 0
+  let endedBlank = 0
+  let endedExcluded = 0
+  let untouched = 0
+  for (const [cardId, timing] of timings) {
+    if (timing.changes === 0) {
+      untouched += 1
+      continue
+    }
+    changedAnswers += 1
+    const line = lineByCard.get(cardId)
+    if (!line) continue
+    if (line.excluded) endedExcluded += 1
+    else if (!line.answered) endedBlank += 1
+    else if (line.correct) endedRight += 1
+    else endedWrong += 1
+  }
+  return {
+    recorded: timings.size > 0,
+    changedAnswers,
+    endedRight,
+    endedWrong,
+    endedBlank,
+    endedExcluded,
+    untouched,
+  }
+}

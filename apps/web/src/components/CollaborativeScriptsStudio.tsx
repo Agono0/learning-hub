@@ -29,6 +29,8 @@ import {
   ChevronRight,
   CheckCircle2,
 } from 'lucide-react'
+import { MotionSurface } from '@/motion'
+import { MathText } from '@/ui/MathText'
 
 export function CollaborativeScriptsStudio() {
   const [selectedScenarioId, setSelectedScenarioId] = useState<string>(
@@ -202,13 +204,13 @@ export function CollaborativeScriptsStudio() {
   }
 
   return (
-    <div className="space-y-6">
+    <MotionSurface id="studio.collaborative-scripts" className="space-y-6">
       {/* Header Info Panel */}
       <Panel className="space-y-3">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
-              <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-indigo-500/15 text-indigo-800 dark:text-indigo-300 border border-indigo-500/30">
+              <span className="px-2 py-0.5 rounded text-11 font-semibold bg-indigo-500/15 text-indigo-800 dark:text-indigo-300 border border-indigo-500/30">
                 King (1997, 1999) · Weinberger &amp; Fischer (2006) · Berkowitz &amp; Gibbs (1983)
               </span>
               <span className="text-xs text-tertiary">CSCL Collaborative Scripts Studio</span>
@@ -241,13 +243,13 @@ export function CollaborativeScriptsStudio() {
             <div
               key={scenario.id}
               onClick={() => handleSelectScenario(scenario)}
-              className={`cursor-pointer rounded-lg border p-3 transition-all ${
+              className={`cursor-pointer rounded-lg border p-3 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                 isSelected
                   ? 'border-indigo-500 bg-indigo-50/40 dark:bg-indigo-950/20 shadow-xs'
                   : 'border-neutral-200 dark:border-(--hub-border) bg-surface hover:bg-surface-elevated'
               }`}
             >
-              <div className="flex items-center justify-between text-[11px] font-medium text-tertiary">
+              <div className="flex items-center justify-between text-11 font-medium text-tertiary">
                 <span className="uppercase">{scenario.difficulty}</span>
                 <span>{scenario.invariantsForSynthesis.length} Invariants</span>
               </div>
@@ -333,10 +335,10 @@ export function CollaborativeScriptsStudio() {
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-strong">{persp.label}</span>
-                    <span className="text-[11px] text-tertiary">{persp.advocate}</span>
+                    <span className="text-11 text-tertiary">{persp.advocate}</span>
                   </div>
                   <p className="text-xs text-secondary">{persp.corePremise}</p>
-                  <div className="text-[11px] space-y-1 pt-1 border-t border-neutral-200 dark:border-(--hub-border)">
+                  <div className="text-11 space-y-1 pt-1 border-t border-neutral-200 dark:border-(--hub-border)">
                     <div className="text-status-success-text dark:text-status-success-text">
                       <strong>Key Evidence:</strong> {persp.primaryEvidence}
                     </div>
@@ -395,7 +397,7 @@ export function CollaborativeScriptsStudio() {
 
             {/* King Stems Toolbar */}
             <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface p-2.5 space-y-2">
-              <span className="text-[11px] font-semibold uppercase tracking-wider text-tertiary flex items-center gap-1">
+              <span className="text-11 font-semibold uppercase tracking-wider text-tertiary flex items-center gap-1">
                 <HelpCircle className="h-3 w-3 text-ac-text" />
                 Alison King (1997) &quot;ASK to THINK - TEL WHY&quot; Question Stems
               </span>
@@ -425,12 +427,12 @@ export function CollaborativeScriptsStudio() {
                     key={turn.id || idx}
                     className={`flex flex-col ${isLearner ? 'items-end' : 'items-start'}`}
                   >
-                    <div className="flex items-center gap-1.5 text-[11px] text-tertiary mb-1 px-1">
+                    <div className="flex items-center gap-1.5 text-11 text-tertiary mb-1 px-1">
                       <span className="font-semibold text-strong">
                         {isLearner ? 'You (Learner)' : activeScenario.simulatedPeer.name}
                       </span>
                       <span>·</span>
-                      <span className="uppercase text-[10px] px-1 rounded bg-neutral-100 dark:bg-neutral-800">
+                      <span className="uppercase text-10 px-1 rounded bg-neutral-100 dark:bg-neutral-800">
                         {turn.speechAct.replace('_', ' ')}
                       </span>
                     </div>
@@ -452,7 +454,7 @@ export function CollaborativeScriptsStudio() {
             {/* Message Input & Speech Act Selector */}
             <div className="space-y-2 pt-2 border-t border-neutral-200 dark:border-(--hub-border)">
               <div className="flex flex-wrap items-center gap-2 max-w-full">
-                <span className="text-[11px] font-medium text-tertiary">Tag Transactive Act:</span>
+                <span className="text-11 font-medium text-tertiary">Tag Transactive Act:</span>
                 <select
                   value={selectedSpeechAct}
                   onChange={(e) => setSelectedSpeechAct(e.target.value as TransactiveAct)}
@@ -630,7 +632,7 @@ export function CollaborativeScriptsStudio() {
                       key={card.id}
                       className="rounded border border-neutral-200 dark:border-(--hub-border) bg-surface p-2.5 text-xs space-y-1"
                     >
-                      <div className="flex items-center justify-between text-[11px] font-medium text-tertiary">
+                      <div className="flex items-center justify-between text-11 font-medium text-tertiary">
                         <span className="uppercase text-ac-text">
                           {card.cardType.replace('_', ' ')}
                         </span>
@@ -638,9 +640,11 @@ export function CollaborativeScriptsStudio() {
                           S: {card.fsrsParameters.stability}d · D: {card.fsrsParameters.difficulty}
                         </span>
                       </div>
-                      <p className="text-strong font-medium whitespace-pre-line">{card.front}</p>
+                      <p className="text-strong font-medium whitespace-pre-line">
+                        <MathText text={card.front} />
+                      </p>
                       <p className="text-secondary whitespace-pre-line pt-1 border-t border-neutral-200 dark:border-(--hub-border)">
-                        {card.back}
+                        <MathText text={card.back} />
                       </p>
                     </div>
                   ))}
@@ -650,6 +654,6 @@ export function CollaborativeScriptsStudio() {
           </Panel>
         </div>
       )}
-    </div>
+    </MotionSurface>
   )
 }

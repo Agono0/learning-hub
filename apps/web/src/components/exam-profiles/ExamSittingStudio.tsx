@@ -21,11 +21,14 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import Link from 'next/link'
 import { Check, ChevronLeft, ChevronRight, Clock, Flag, Send, ShieldAlert } from 'lucide-react'
-import { createTranslator, timerView } from '@learning-hub/core'
+import { timerView } from '@learning-hub/core'
 import type { ExamAnswerRecord, PaperScore } from '@learning-hub/core/exam-profiles'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, EmptyState, PageHeader, Panel, Sheet, Skeleton } from '@/ui'
+import { ExamReviewPanel } from './ExamReviewPanel'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import { MathText } from '@/ui/MathText'
 
 interface PublicQuestion {
   cardId: number
@@ -97,16 +100,53 @@ function formatClock(ms: number): string {
   return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`
 }
 
+/** What the history endpoint returns, narrowed to what this screen reads. */
+interface HistoryResponse {
+  timeline: Array<{
+    month: string
+    events: Array<{ attemptId: number; kind: string; day: string; fraction: number | null }>
+  }>
+}
+
+/**
+ * The sittings a learner can still open a review for, newest first. A review
+ * exists for a closed sitting that has a score, so a `started` event and a
+ * sitting with no fraction are both left out: linking to one of those would be a
+ * link to a screen that cannot show it.
+ */
+export function reviewableSittings(
+  data: HistoryResponse | undefined,
+  limit = 5,
+): Array<{ attemptId: number; day: string; fraction: number | null }> {
+  const events = (data?.timeline ?? []).flatMap((month) => month.events ?? [])
+  return events
+    .filter((event) => event.kind !== 'started' && event.fraction !== null)
+    .sort((a, b) => (a.day < b.day ? 1 : a.day > b.day ? -1 : b.attemptId - a.attemptId))
+    .slice(0, limit)
+    .map(({ attemptId, day, fraction }) => ({ attemptId, day, fraction }))
+}
+
 export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
   const qc = useQueryClient()
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const arabicUi = locale.startsWith('ar')
 
   const sittingQ = useQuery({
     queryKey: ['exam-attempt', attemptId],
     queryFn: () => apiGet<SittingResponse>(`/api/exam-attempts?id=${attemptId}`),
     enabled: attemptId !== null,
+    refetchOnWindowFocus: false,
+  })
+
+  // The bare screen used to say "not found" and nothing else, so a learner who
+  // had just sat a paper had no path back to its review unless they went through
+  // history. The sitting screen now offers the sittings they can still review.
+  const tzOffset = useMemo(() => new Date().getTimezoneOffset(), [])
+  const recentQ = useQuery({
+    queryKey: ['exam-recent-sittings', tzOffset],
+    queryFn: () => apiGet<HistoryResponse>(`/api/exam-attempts?tzOffset=${tzOffset}`),
+    enabled: attemptId === null,
     refetchOnWindowFocus: false,
   })
 
@@ -121,6 +161,15 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
 
   const answersRef = useRef(answers)
   answersRef.current = answers
+  // When each question first appeared on screen, on this device's clock, and the
+  // value the server last had for each answer. A question's time is the gap
+  // between the two, so clock skew cancels; a question never opened keeps no
+  // time at all rather than a zero (ARE-407). A change is counted once per save
+  // when the saved value differs from what the server had, so typing a word does
+  // not read as twenty changed answers (ARE-409).
+  const firstSeen = useRef<Map<number, number>>(new Map())
+  const savedValues = useRef<Map<number, string | number | null>>(new Map())
+  const changeCounts = useRef<Map<number, number>>(new Map())
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const submittedRef = useRef(false)
 
@@ -133,7 +182,14 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
     if (restored.current || !sitting) return
     restored.current = true
     const stored: Record<number, ExamAnswerRecord> = {}
-    for (const record of sitting.attempt.answers ?? []) stored[record.cardId] = record
+    for (const record of sitting.attempt.answers ?? []) {
+      stored[record.cardId] = record
+      savedValues.current.set(record.cardId, record.value)
+      changeCounts.current.set(record.cardId, record.changes ?? 0)
+      if (typeof record.firstSeenAtMs === 'number') {
+        firstSeen.current.set(record.cardId, record.firstSeenAtMs)
+      }
+    }
     if (Object.keys(stored).length > 0) setAnswers(stored)
   }, [sitting])
 
@@ -152,7 +208,15 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
         answers: records,
       }),
     onMutate: () => setSaveState('saving'),
-    onSuccess: () => setSaveState('saved'),
+    onSuccess: (_res, records) => {
+      // What the server now holds: the next save compares against this, not
+      // against the value the previous save replaced.
+      for (const record of records) {
+        savedValues.current.set(record.cardId, record.value)
+        changeCounts.current.set(record.cardId, record.changes ?? 0)
+      }
+      setSaveState('saved')
+    },
     onError: () => setSaveState('failed'),
   })
   const saveRef = useRef(save.mutate)
@@ -161,7 +225,7 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
   const submit = useMutation({
     mutationFn: () =>
       apiSend<SubmitResponse>(`/api/exam-attempts?id=${attemptId}`, 'POST', {
-        answers: Object.values(answersRef.current),
+        answers: decorate(Object.values(answersRef.current)),
         // Arabic papers grade with diacritics and hamza folded (ARE-041); the
         // server records the policy that decided each typed answer.
         diacriticsPolicy:
@@ -181,11 +245,28 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
   const submitRef = useRef(submit.mutate)
   submitRef.current = submit.mutate
 
+  /** Stamp the timing fields on the way out: they are recorded, never invented later. */
+  const decorate = useCallback((records: ExamAnswerRecord[]): ExamAnswerRecord[] => {
+    return records.map((record) => {
+      const last = savedValues.current.get(record.cardId)
+      const changed =
+        last !== undefined && last !== null && record.value !== null && last !== record.value
+      const changes =
+        (changeCounts.current.get(record.cardId) ?? record.changes ?? 0) + (changed ? 1 : 0)
+      const seenAt = record.firstSeenAtMs ?? firstSeen.current.get(record.cardId)
+      return {
+        ...record,
+        changes,
+        ...(typeof seenAt === 'number' ? { firstSeenAtMs: seenAt } : {}),
+      }
+    })
+  }, [])
+
   const scheduleSave = useCallback(() => {
     if (saveTimer.current) clearTimeout(saveTimer.current)
     saveTimer.current = setTimeout(() => {
       saveTimer.current = null
-      saveRef.current(Object.values(answersRef.current))
+      saveRef.current(decorate(Object.values(answersRef.current)))
     }, 1200)
   }, [])
 
@@ -197,7 +278,12 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
   )
 
   const setAnswer = (cardId: number, value: string | number | null) => {
-    setAnswers((prev) => ({ ...prev, [cardId]: { cardId, value, savedAtMs: Date.now() } }))
+    const now = Date.now()
+    const seenAt = firstSeen.current.get(cardId) ?? now
+    setAnswers((prev) => ({
+      ...prev,
+      [cardId]: { cardId, value, savedAtMs: now, firstSeenAtMs: seenAt },
+    }))
     setSaveState('idle')
     scheduleSave()
   }
@@ -243,6 +329,13 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
   const current = questions[index]
   const currentSection = current?.sectionId ?? null
 
+  // The question on screen now is the one whose clock starts.
+  const currentCardId = current?.cardId ?? null
+  useEffect(() => {
+    if (currentCardId === null) return
+    if (!firstSeen.current.has(currentCardId)) firstSeen.current.set(currentCardId, Date.now())
+  }, [currentCardId])
+
   const goTo = (next: number) => {
     if (!current) return
     const target = questions[next]
@@ -267,10 +360,39 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
   const flaggedCount = flagged.size
 
   if (attemptId === null) {
+    const reviewable = reviewableSittings(recentQ.data)
     return (
       <div className="container max-w-3xl space-y-6 py-6">
         <PageHeader title={t('exam.sitting.title')} />
-        <EmptyState title={t('exam.sitting.notFound')} />
+        {reviewable.length > 0 ? (
+          <Panel className="space-y-3 p-5">
+            <div>
+              <h2 className="text-sm font-semibold">{t('exam.sitting.recentTitle')}</h2>
+              <p className="text-xs text-tertiary">{t('exam.sitting.recentHint')}</p>
+            </div>
+            <ul className="space-y-1.5">
+              {reviewable.map((sitting) => (
+                <li
+                  key={sitting.attemptId}
+                  className="flex items-center justify-between gap-3 text-sm"
+                >
+                  <Link
+                    href={`/exam-sim/sitting?attempt=${sitting.attemptId}`}
+                    className="font-medium text-ac-text underline"
+                  >
+                    {t('exam.sitting.recentReview', { id: sitting.attemptId })}
+                  </Link>
+                  <span className="tabular-nums text-tertiary">
+                    {sitting.day}
+                    {sitting.fraction === null ? '' : ` · ${Math.round(sitting.fraction * 100)}%`}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </Panel>
+        ) : (
+          <EmptyState title={t('exam.sitting.notFound')} />
+        )}
       </div>
     )
   }
@@ -378,6 +500,8 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
             </ul>
           </Panel>
         )}
+
+        {attemptId !== null && <ExamReviewPanel attemptId={attemptId} />}
 
         <div className="flex flex-wrap items-center gap-3">
           <Link href="/exam-sim/profiles">
@@ -538,10 +662,16 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
           </button>
         </div>
 
-        <p className="text-base font-medium leading-relaxed text-strong">{current.prompt}</p>
+        <p className="text-base font-medium leading-relaxed text-strong">
+          <MathText text={current.prompt} />
+        </p>
 
         {current.options && current.options.length > 0 ? (
-          <div className="space-y-2 pt-1" role="radiogroup" aria-label={current.prompt}>
+          <div
+            className="space-y-2 pt-1"
+            role="radiogroup"
+            aria-label={plainMathText(current.prompt)}
+          >
             {current.options.map((option, optionIndex) => (
               <label
                 key={optionIndex}

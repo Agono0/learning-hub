@@ -82,6 +82,8 @@ export const ChannelVersionSchema = z.object({
   version: z.number().int().positive(),
   publishedAt: z.string(),
   changelog: z.string().max(500).default(''),
+  /** The publisher's one-line note for this update (spec 10.112 UPN-001), capped and link-free. */
+  updateNote: z.string().max(140).optional(),
   /** Checksum over this version's items, for integrity verification. */
   checksum: z.string().min(4),
   items: z.array(ChannelItemSchema).max(MAX_ITEMS_PER_VERSION),
@@ -101,6 +103,12 @@ export const ChannelManifestSchema = z
     authorHandle: z.string().min(1).max(50),
     visibility: ChannelVisibilitySchema,
     createdAt: z.string(),
+    /**
+     * When the publisher took the channel down (spec 10.109, WDN-001). A closed
+     * channel still answers — honestly, and with none of its content — while the
+     * people already subscribed keep exactly what they have.
+     */
+    closedAt: z.string().nullable().optional(),
     currentVersion: z.number().int().positive(),
     versions: z.array(ChannelVersionSchema).min(1).max(MAX_VERSIONS_PER_MANIFEST),
   })
@@ -126,6 +134,12 @@ export const SubscriptionSchema = z.object({
   localVersion: z.number().int().nonnegative(),
   subscribedAt: z.string(),
   lastSyncAt: z.string().nullable(),
+  /**
+   * Set when the learner unsubscribed (spec 10.70 USB-001 rule 4): the subscription is over, and
+   * the row keeps when it ended and what they chose for the cards rather than disappearing.
+   */
+  endedAt: z.string().nullable().optional(),
+  endOutcome: z.enum(['keep', 'remove']).nullable().optional(),
 })
 export type Subscription = z.infer<typeof SubscriptionSchema>
 
@@ -211,6 +225,7 @@ export function publishUpdate(
   changes: { id: string; content: Record<string, unknown> }[],
   changelog: string,
   now?: string,
+  note?: string | null,
 ): ChannelManifest {
   const latest = manifest.versions[manifest.versions.length - 1]
   const prevById = new Map(latest.items.map((i) => [i.id, i]))
@@ -227,6 +242,9 @@ export function publishUpdate(
     version: manifest.currentVersion + 1,
     publishedAt: now ?? new Date().toISOString(),
     changelog: changelog.slice(0, 500),
+    /* The publisher's one line, when there is one: a version without a note carries no key at all,
+       so a reader can tell "no note" from "an empty note" (UPN-001.2). */
+    ...(note ? { updateNote: note } : {}),
     checksum: computeEnvelopeChecksum(items),
     items,
   }

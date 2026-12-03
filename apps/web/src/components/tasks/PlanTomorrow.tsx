@@ -18,6 +18,7 @@ import { parseShortSyntax, type TaskItem } from '@learning-hub/core'
 import { tomorrowsTasks } from '@learning-hub/core'
 import { apiSend } from '@/lib/transport'
 import { Button, TextField } from '@/ui'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 export interface PlanTomorrowProps {
   /** Client `today` day-key (null until mounted — SSR-safe). */
@@ -59,6 +60,7 @@ export function PlanTomorrow({ today, tasks, tagNames, onAdded }: PlanTomorrowPr
   const planned = today !== null ? tomorrowsTasks(tasks, today) : []
 
   const add = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your plan for tomorrow'),
     mutationFn: async () => {
       if (!parsed || !tomorrow) return
       // #tag +project names are created on submit (SP behavior, S3-20).
@@ -94,6 +96,7 @@ export function PlanTomorrow({ today, tasks, tagNames, onAdded }: PlanTomorrowPr
   })
 
   const moveToToday = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your plan for tomorrow'),
     mutationFn: (id: number) => apiSend(`/api/tasks/${id}`, 'PATCH', { due: today }),
     onSuccess: onAdded,
   })
@@ -152,7 +155,7 @@ export function PlanTomorrow({ today, tasks, tagNames, onAdded }: PlanTomorrowPr
               <span className="min-w-0 truncate text-neutral-700 dark:text-neutral-200">
                 {t.title}
                 {t.tagIds.length > 0 && (
-                  <span className="ml-2 text-xs text-tertiary">
+                  <span className="ms-2 text-xs text-tertiary">
                     {t.tagIds.map((id) => `#${tagNames.get(id) ?? id}`).join(' ')}
                   </span>
                 )}

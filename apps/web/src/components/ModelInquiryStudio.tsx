@@ -30,6 +30,8 @@ import {
   Telescope,
   TrendingUp,
 } from 'lucide-react'
+import { MotionSurface } from '@/motion'
+import { MathText } from '@/ui/MathText'
 
 export function ModelInquiryStudio() {
   const [activeScenario, setActiveScenario] = useState<GedankenScenario>(GEDANKEN_SCENARIOS[0]!)
@@ -192,7 +194,7 @@ export function ModelInquiryStudio() {
   }
 
   return (
-    <div className="max-w-7xl mx-auto space-y-6 pb-12">
+    <MotionSurface id="studio.model-inquiry" className="max-w-7xl mx-auto space-y-6 pb-12">
       {/* Studio Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
@@ -218,7 +220,7 @@ export function ModelInquiryStudio() {
               const found = getGedankenScenario(e.target.value)
               if (found) handleSelectScenario(found)
             }}
-            className="px-3 py-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-sm font-semibold text-strong focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+            className="px-3 py-2 rounded-lg border border-[var(--hub-border)] bg-[var(--hub-panel)] text-sm font-semibold text-strong focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
           >
             {GEDANKEN_SCENARIOS.map((s) => (
               <option key={s.id} value={s.id}>
@@ -263,7 +265,7 @@ export function ModelInquiryStudio() {
       )}
 
       {/* 4-Phase Interactive Tabs */}
-      <div className="flex items-center gap-2 border-b border-[var(--border-subtle)] pb-2 overflow-x-auto">
+      <div className="flex items-center gap-2 border-b border-[var(--hub-border)] pb-2 overflow-x-auto">
         <button
           onClick={() => setActivePhase('initial_model')}
           className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors flex items-center gap-2 whitespace-nowrap ${
@@ -330,7 +332,7 @@ export function ModelInquiryStudio() {
               {activeScenario.initialModelAssumptions.map((assumption, idx) => (
                 <div
                   key={idx}
-                  className="p-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-xs text-secondary flex items-start gap-2.5"
+                  className="p-3 rounded-lg border border-[var(--hub-border)] bg-[var(--hub-sunken)] text-xs text-secondary flex items-start gap-2.5"
                 >
                   <span className="font-bold text-tertiary">#{idx + 1}</span>
                   <span>{assumption}</span>
@@ -401,17 +403,17 @@ export function ModelInquiryStudio() {
                   <div
                     key={ec.id}
                     onClick={() => setSelectedCaseId(ec.id)}
-                    className={`p-4 rounded-xl border cursor-pointer transition-all ${
+                    className={`p-4 rounded-xl border cursor-pointer transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                       isSelected
                         ? 'border-indigo-500 bg-indigo-500/10 shadow-sm'
-                        : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-indigo-500/50'
+                        : 'border-[var(--hub-border)] bg-[var(--hub-panel)] hover:border-indigo-500/50'
                     }`}
                   >
                     <div className="flex items-center justify-between">
                       <span className="text-xs font-bold text-strong">{ec.name}</span>
                       {hasRun && <CheckCircle2 className="h-4 w-4 text-emerald-500" />}
                     </div>
-                    <div className="text-[11px] text-tertiary mt-1">Unit: {ec.unit}</div>
+                    <div className="text-11 text-tertiary mt-1">Unit: {ec.unit}</div>
                     <div className="mt-2 text-xs space-y-1">
                       <div className="text-secondary">
                         <span className="text-tertiary">Baseline: </span>
@@ -483,7 +485,7 @@ export function ModelInquiryStudio() {
                           </span>
                           {result.consequence}
                         </div>
-                        <div className="text-[11px] text-tertiary">
+                        <div className="text-11 text-tertiary">
                           <span className="font-semibold">Explanation: </span>
                           {ec.scientificExplanation}
                         </div>
@@ -544,17 +546,17 @@ export function ModelInquiryStudio() {
               {activeScenario.simulativeSteps.map((step, idx) => (
                 <div
                   key={step.id}
-                  className="p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-2"
+                  className="p-3.5 rounded-xl border border-[var(--hub-border)] bg-[var(--hub-panel)] space-y-2"
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-ac-text flex items-center gap-1.5">
-                      <span className="h-5 w-5 rounded-full bg-indigo-500/10 text-ac-text dark:text-indigo-400 flex items-center justify-center text-[11px] font-bold">
+                      <span className="h-5 w-5 rounded-full bg-indigo-500/10 text-ac-text dark:text-indigo-400 flex items-center justify-center text-11 font-bold">
                         {idx + 1}
                       </span>
                       Step {step.stepOrder}
                     </span>
                     {step.revealedContradiction && (
-                      <span className="px-2 py-0.5 rounded text-[10px] font-semibold bg-rose-500/10 text-rose-700 dark:text-rose-400 border border-rose-500/30 flex items-center gap-1">
+                      <span className="px-2 py-0.5 rounded text-10 font-semibold bg-rose-500/10 text-rose-700 dark:text-rose-400 border border-rose-500/30 flex items-center gap-1">
                         <AlertTriangle className="h-3 w-3 text-rose-500" />
                         Crucible Step
                       </span>
@@ -563,12 +565,12 @@ export function ModelInquiryStudio() {
 
                   <div className="text-xs font-semibold text-strong">{step.action}</div>
 
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] pt-1">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-11 pt-1">
                     <div className="p-2 rounded bg-[var(--bg-subtle)] text-secondary">
                       <span className="font-semibold text-tertiary">Causal Mechanism: </span>
                       {step.causalMechanism}
                     </div>
-                    <div className="p-2 rounded bg-[var(--bg-subtle)] text-secondary">
+                    <div className="p-2 rounded bg-[var(--hub-sunken)] text-secondary">
                       <span className="font-semibold text-tertiary">Expected Observation: </span>
                       {step.expectedObservation}
                     </div>
@@ -639,10 +641,10 @@ export function ModelInquiryStudio() {
                   <div
                     key={bridge.id}
                     onClick={() => setSelectedBridgeId(bridge.id)}
-                    className={`p-4 rounded-xl border cursor-pointer transition-all space-y-3 ${
+                    className={`p-4 rounded-xl border cursor-pointer transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] space-y-3 ${
                       isSelected
                         ? 'border-purple-500 bg-purple-500/10'
-                        : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-purple-500/40'
+                        : 'border-[var(--hub-border)] bg-[var(--hub-panel)] hover:border-purple-500/40'
                     }`}
                   >
                     <div className="flex items-center justify-between">
@@ -652,7 +654,7 @@ export function ModelInquiryStudio() {
 
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
                       <div className="p-2.5 rounded-lg bg-[var(--bg-subtle)] space-y-1">
-                        <div className="text-[10px] uppercase font-bold text-tertiary">
+                        <div className="text-10 uppercase font-bold text-tertiary">
                           Anchor Intuition
                         </div>
                         <div className="text-secondary leading-relaxed">
@@ -660,7 +662,7 @@ export function ModelInquiryStudio() {
                         </div>
                       </div>
                       <div className="p-2.5 rounded-lg bg-indigo-500/10 border border-indigo-500/20 space-y-1">
-                        <div className="text-[10px] uppercase font-bold text-ac-text">
+                        <div className="text-10 uppercase font-bold text-ac-text">
                           Intermediate Stepping-Stone
                         </div>
                         <div className="text-strong leading-relaxed font-medium">
@@ -668,14 +670,14 @@ export function ModelInquiryStudio() {
                         </div>
                       </div>
                       <div className="p-2.5 rounded-lg bg-[var(--bg-subtle)] space-y-1">
-                        <div className="text-[10px] uppercase font-bold text-tertiary">
+                        <div className="text-10 uppercase font-bold text-tertiary">
                           Target System
                         </div>
                         <div className="text-secondary leading-relaxed">{bridge.targetSystem}</div>
                       </div>
                     </div>
 
-                    <div className="p-2.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs text-secondary">
+                    <div className="p-2.5 rounded-lg bg-[var(--hub-panel)] border border-[var(--hub-border)] text-xs text-secondary">
                       <span className="font-semibold text-strong">
                         Resolving Structural Insight:{' '}
                       </span>
@@ -715,7 +717,7 @@ export function ModelInquiryStudio() {
                 {activeScenario.canonicalResolution.keyPrinciples.map((prin, i) => (
                   <div
                     key={i}
-                    className="p-2.5 rounded-lg bg-[var(--bg-subtle)] border border-[var(--border-subtle)] text-xs text-secondary flex items-start gap-2"
+                    className="p-2.5 rounded-lg bg-[var(--hub-sunken)] border border-[var(--hub-border)] text-xs text-secondary flex items-start gap-2"
                   >
                     <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0 mt-0.5" />
                     <span>{prin}</span>
@@ -775,26 +777,28 @@ export function ModelInquiryStudio() {
                 {generatedDeck.map((card) => (
                   <div
                     key={card.id}
-                    className="p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-2.5"
+                    className="p-4 rounded-xl border border-[var(--hub-border)] bg-[var(--hub-panel)] space-y-2.5"
                   >
-                    <div className="flex items-center justify-between text-[11px] text-tertiary">
+                    <div className="flex items-center justify-between text-11 text-tertiary">
                       <span className="font-mono">{card.id}</span>
                       <span className="px-2 py-0.5 rounded bg-indigo-500/10 text-ac-text dark:text-indigo-400 font-semibold">
                         Difficulty: {card.initialDifficulty}/10
                       </span>
                     </div>
 
-                    <div className="text-xs font-semibold text-strong">{card.front}</div>
+                    <div className="text-xs font-semibold text-strong">
+                      <MathText text={card.front} />
+                    </div>
 
                     <div className="p-2.5 rounded bg-[var(--bg-subtle)] text-xs text-secondary leading-relaxed border border-[var(--border-subtle)]">
-                      {card.back}
+                      <MathText text={card.back} />
                     </div>
 
                     <div className="flex flex-wrap gap-1 pt-1">
                       {card.tags.map((tag) => (
                         <span
                           key={tag}
-                          className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-[var(--bg-subtle)] text-tertiary"
+                          className="px-1.5 py-0.5 rounded text-10 font-medium bg-[var(--bg-subtle)] text-tertiary"
                         >
                           #{tag}
                         </span>
@@ -817,6 +821,6 @@ export function ModelInquiryStudio() {
           </div>
         </div>
       )}
-    </div>
+    </MotionSurface>
   )
 }

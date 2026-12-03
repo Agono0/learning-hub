@@ -7,6 +7,7 @@
  */
 import { z } from 'zod'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import {
   analyzeMismatch,
   EnactmentSessionSchema,
@@ -20,9 +21,11 @@ import {
   STUDIO_PHASE_ORDER,
   validateFadingLadder,
 } from '@learning-hub/core/embodied-learning'
+import { requirePrincipal } from '@/lib/auth'
 
 /** GET /api/embodied-learning — the scenario library plus studio phase order. */
-export const GET = withRoute(async () => {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   return Response.json({ scenarios: listEmbodiedScenarios(), phases: STUDIO_PHASE_ORDER })
 })
 
@@ -52,6 +55,7 @@ const postSchema = z.discriminatedUnion('action', [
 
 /** POST /api/embodied-learning { action, ... } — run one engine step. */
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, postSchema)
   switch (body.action) {
     case 'evaluate-plan':

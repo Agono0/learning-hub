@@ -1,11 +1,25 @@
 import { SEARCH_KIND_LABELS } from './search-kinds'
 
+/** The selector's words (QRY-006 rule 5): the scope names the group, not a kind. */
+export const SCOPE_LABELS: Record<string, string> = {
+  all: 'All',
+  captures: 'Captures',
+  notes: 'Notes',
+  reading: 'Reading',
+  cards: 'Cards',
+}
+
+/** Hits a scoped page holds. Mirrors SCOPE_PAGE_SIZE in core (one number, kept in step by test). */
+export const SCOPE_PAGE_SIZE = 25
+
 export interface ScopedSearchHit {
   kind: string
   id: number
   title: string
   snippet: string
   href: string
+  snippetRanges?: { start: number; end: number }[]
+  matchCount?: number
   done?: boolean
 }
 /** PGS-041: one parse problem with its span in the typed query, for the underline UI. */
@@ -28,6 +42,10 @@ export interface ScopedSearchResponse {
   hasMore?: boolean
   nextOffset?: number | null
   scope?: string
+  /** QRY-006: the kinds a scope asked for, when it asked for them by name. */
+  kinds?: string[] | null
+  /** QRY-006 rule 7: one count label per group for the `All` overview, capped at '100+'. */
+  counts?: Record<string, string> | null
   limitedOverview?: boolean
   taskCap?: number | null
   errors?: ScopedSearchError[]
@@ -46,14 +64,23 @@ export interface SearchPageState {
   error: string | null
   offset: number
 }
-export function searchKey(query: string, kind: string): string {
-  return JSON.stringify([query.trim().slice(0, 200), kind])
+export function searchKey(query: string, scope: string): string {
+  return JSON.stringify([query.trim().slice(0, 200), scope])
 }
-export function searchScopeLabel(kind: string): string {
-  return kind === 'all' ? 'All kinds overview' : (SEARCH_KIND_LABELS[kind] ?? kind)
+export function searchScopeLabel(scope: string): string {
+  return scope === 'all' ? 'All kinds overview' : (SCOPE_LABELS[scope] ?? SEARCH_KIND_LABELS[scope] ?? scope)
 }
-export function searchRequest(query: string, kind: string, offset = 0) {
-  return { q: query.trim().slice(0, 200), kind, limit: 24, offset }
+/**
+ * A scoped request (QRY-006 rule 6): the scope names a group of kinds, the server answers 25 hits a
+ * page and says whether there is another page. `All` keeps the capped overview.
+ */
+export function searchRequest(query: string, scope: string, offset = 0) {
+  return {
+    q: query.trim().slice(0, 200),
+    scope,
+    limit: scope === 'all' ? 24 : SCOPE_PAGE_SIZE,
+    offset,
+  }
 }
 export function beginSearch(key: string, state?: SearchPageState, append = false): SearchPageState {
   return {

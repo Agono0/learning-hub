@@ -3,6 +3,8 @@ import { useConfirm } from '@/components/ui/use-confirm'
 import React, { useEffect, useRef, useState } from 'react'
 import type { Page } from '@learning-hub/core/pages/index'
 import { PageTree } from './PageTree'
+import { ArchivedPageList } from './designer/ArchivedPageList'
+import { activePageList, archivedPageList } from '@learning-hub/core/pages/archive'
 import { Breadcrumbs } from './Breadcrumbs'
 import { pageTreeActions } from './usePageTreeActions'
 import { DailyNotes } from './DailyNotes'
@@ -13,15 +15,24 @@ import { NoteSearch } from './NoteSearch'
 import { PeriodicNotes } from './PeriodicNotes'
 import { PropertiesPanel } from './PropertiesPanel'
 import { TemplatePicker } from './TemplatePicker'
+import { Favorites } from './Favorites'
+import { usePins } from './usePins'
 import { commandBus } from '@/lib/command-bus'
-import { acknowledgeEdit, queueEdit, saveFailed } from '@/lib/sync-state'
+import { acknowledgeEdit, noteSaveFailure, queueEdit } from '@/lib/sync-state'
+import { sendOrQueue } from '@/lib/offline-writes'
 import { LinksPanel } from './LinksPanel'
+import { RelatedPanel } from './RelatedPanel'
+import { PageWorkflow } from './PageWorkflow'
+import { PageApprovals } from './PageApprovals'
+import { PageCopyMenu } from './PageCopyMenu'
+import { PageInsightsPanel } from './PageInsightsPanel'
 import { DiscussionFooter } from './DiscussionFooter'
 import { ShareDialog } from './ShareDialog'
 import { SuggestionPanel } from './SuggestionPanel'
 import { ThreadPanel } from './ThreadPanel'
 import { AccessRequestPanel } from './AccessRequestPanel'
 import { PagePresencePanel } from '../collab/PresencePanel'
+import { LiveEditingSwitch } from '../collab/LiveEditingSwitch'
 import { GuestPanel } from './GuestPanel'
 import { ShortcutHelpOverlay } from './ShortcutHelpOverlay'
 import { BackupPlanPanel } from './BackupPlanPanel'
@@ -36,8 +47,10 @@ import { WorkspaceHomePanel } from './WorkspaceHomePanel'
 import { AuditLogPanel } from './AuditLogPanel'
 import { LinkTypesPanel } from './LinkTypesPanel'
 import { TemplateGalleryPanel } from './TemplateGallery'
+import { NewPageStarterPicker } from './NewPageStarterPicker'
 import { NewPageSettingsPanel } from './NewPageSettingsPanel'
 import { PageIdentityPanel } from './PageIdentityPanel'
+import { ScreenFooterLine, ScreenHeaderLine } from './PageLinesMount'
 import { WorkspaceBackupPanel } from './WorkspaceBackupPanel'
 import { BackupHealthPanel } from './BackupHealth'
 import { A11yPanel } from './A11yPanel'
@@ -69,12 +82,88 @@ import {
   tabsStorageKey,
   type TabsState,
 } from '@/lib/page-tabs'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { PageLockEntry } from './designer/PageLockEntry'
+import { PageCover } from './designer/PageCover'
+import { PageHeaderLine } from './designer/PageHeaderLine'
+import { PageWidthControl } from './designer/PageWidthControl'
+import { DesignerPageMenu } from './designer/DesignerPageMenu'
+import { DeletePageUndo } from './designer/DeletePageUndo'
+import { savePageFile } from './designer/savePageFile'
+import { pageExportFile } from '@learning-hub/core/pages/export'
+import { fetchPageBlocks } from '@/lib/blocks-api'
 import { useStoredSetting } from '@/lib/settings-store'
+import { writeDeviceStorage } from '@/lib/device-storage'
 import { VersionList } from '@/components/history/VersionList'
-import { pageLink, readRecentPages, recordRecentPage, type RecentPage } from '@/lib/page-navigation'
+import {
+  pageLink,
+  readRecentPages,
+  recordRecentPage,
+  RECENT_DWELL_MS,
+  type RecentPage,
+} from '@/lib/page-navigation'
+import { RecentsList } from './RecentsList'
 import { pagesRequest, type StoredPageDetail, type WorkspaceSummary } from '@/lib/pages-api'
+import { requireWorkspace } from '@learning-hub/core/workspaces'
+import { useAppTranslator } from '@/lib/use-app-translator'
+
+/**
+ * The empty backlink line (PRM-037 rule 6). It says what the reader can see, never that nothing
+ * exists: the list is already filtered by the grant check, so "none" and "none you can see" are the
+ * same set and only the second is honest about why.
+ */
+export const BACKLINK_EMPTY_KEY = 'pagesWs.noBacklinksYouCanSee'
+
+/**
+ * The workspace this tab opens on.
+ *
+ * A remembered id is not a hint to fall back from: `find(remembered) ?? workspaces[0]` can land a
+ * person in a different workspace than the one they think they are in, and then they write there.
+ * So a remembered workspace that is deleted, or that is not in the list at all, resolves to nothing
+ * and the screen says which of the two it is. Only a first visit, with no remembered id, opens the
+ * first live workspace.
+ */
+export type RememberedWorkspace =
+  | { kind: 'resolved'; id: string }
+  | { kind: 'first'; id: string }
+  | { kind: 'deleted' }
+  | { kind: 'unavailable' }
+  | { kind: 'none' }
+
+export function resolveRememberedWorkspace(
+  rows: { id: string; deletedAt: number | null }[],
+  rememberedId: string | null,
+): RememberedWorkspace {
+  const live = rows.filter((row) => row.deletedAt === null)
+  if (!rememberedId) return live[0] ? { kind: 'first', id: live[0].id } : { kind: 'none' }
+  const byId = new Map(rows.map((row) => [row.id, row]))
+  if (!byId.has(rememberedId)) return { kind: 'unavailable' }
+  try {
+    return { kind: 'resolved', id: requireWorkspace(byId, rememberedId).id }
+  } catch (error) {
+    // The row is there and it is deleted: restoring it is a real next step, so say that. Anything
+    // else (an id that is not a workspace id at all) names no workspace, so it is unavailable.
+    return (error as { code?: string }).code === 'workspace_unavailable'
+      ? { kind: 'deleted' }
+      : { kind: 'unavailable' }
+  }
+}
+
+/**
+ * A stored cover is `{ kind, value }`; the cover band draws from `cover.url`. The adapter lives here,
+ * at the call site, so the component keeps expecting the shape it was written for.
+ */
+function coverForView(cover: Record<string, unknown> | null | undefined) {
+  if (!cover) return null
+  const value = typeof cover.value === 'string' ? cover.value : ''
+  if (cover.kind === 'image' && value.startsWith('http')) return { url: value }
+  return null
+}
+
+/** The day a page shows under its name, when it holds one. */
+function pageDate(page: Page): string | null {
+  const date = page.properties?.date
+  return typeof date === 'string' && date.trim().length > 0 ? date : null
+}
 
 export function PageWorkspace() {
   const { ask, confirmDialog } = useConfirm()
@@ -88,7 +177,11 @@ export function PageWorkspace() {
   const [routePageId, setRoutePageId] = useState<string | null>(null)
   // The share dialog stays closed until the reader asks for it, so opening a page never fetches it.
   const [shareOpen, setShareOpen] = useState(false)
+  const [coverDraft, setCoverDraft] = useState<string | null>(null)
+  const [trashed, setTrashed] = useState<{ id: string; name: string } | null>(null)
   const [helpOpen, setHelpOpen] = useState(false)
+  // The starter picker replaces the old one-click empty page; it closes as soon as a card is chosen.
+  const [starterOpen, setStarterOpen] = useState(false)
   useEffect(() => {
     const readRoute = async () => {
       if (dirtyRef.current) {
@@ -119,6 +212,8 @@ export function PageWorkspace() {
   }
   const [workspaces, setWorkspaces] = useState<WorkspaceSummary[]>([]),
     [workspaceId, setWorkspaceId] = useState('')
+  // A remembered workspace that is gone: nothing resolves, and the screen says why.
+  const [workspaceGone, setWorkspaceGone] = useState<'deleted' | 'unavailable' | null>(null)
   const [pages, setPages] = useState<Page[]>([]),
     [trash, setTrash] = useState<Page[]>([]),
     [detail, setDetail] = useState<StoredPageDetail | null>(null)
@@ -137,6 +232,8 @@ export function PageWorkspace() {
   // Note system: a counter that reloads the tag pane after changes, and the query the properties
   // panel or tag pane hands to the search box.
   const [tagVersion, setTagVersion] = useState(0)
+  const [propsVersion, setPropsVersion] = useState(0)
+  const favorites = usePins(workspaceId)
   const [searchSeed, setSearchSeed] = useState<{ query: string; n: number } | null>(null)
   const [templateSignal, setTemplateSignal] = useState(0)
   const seedSearch = (query: string) => setSearchSeed((s) => ({ query, n: (s?.n ?? 0) + 1 }))
@@ -209,8 +306,11 @@ export function PageWorkspace() {
   const [tabsState, setTabsState] = useState<TabsState>(EMPTY_TABS)
   const [tabsFor, setTabsFor] = useState('')
   const [pagesReady, setPagesReady] = useState(false)
+  // An archived page keeps its row and its blocks; it leaves the tree and waits in the list below.
+  const livePages = activePageList(pages)
+  const archivedPages = archivedPageList(pages)
   const uiLocale = useStoredSetting<string>('language.locale')
-  const translator = createTranslator(uiLocale)
+  const translator = useAppTranslator(uiLocale)
   // "?" opens the shortcut sheet from anywhere in the page workspace, the way the command says.
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -291,6 +391,25 @@ export function PageWorkspace() {
     },
   }
   const loadedId = detail?.page.id
+  function storeRecents(next: RecentPage[]) {
+    setRecents(next)
+    writeDeviceStorage(`pages-recents:${workspaceId}`, JSON.stringify(next))
+  }
+  // A page counts as opened after it has been in view for 3 seconds (spec 04 PGS-271 rule 1).
+  useEffect(() => {
+    if (!loadedId || !workspaceId) return
+    const timer = setTimeout(() => {
+      const key = `pages-recents:${workspaceId}`
+      const next = recordRecentPage(
+        readRecentPages(localStorage.getItem(key)),
+        loadedId,
+        Date.now(),
+      )
+      setRecents(next)
+      writeDeviceStorage(key, JSON.stringify(next))
+    }, RECENT_DWELL_MS)
+    return () => clearTimeout(timer)
+  }, [loadedId, workspaceId])
   useEffect(() => {
     const p = pendingScroll.current
     if (!p || !loadedId || p.pageId !== loadedId) return
@@ -307,22 +426,26 @@ export function PageWorkspace() {
   }
   useEffect(() => {
     let current = true
-    pagesRequest<{ workspaces: WorkspaceSummary[] }>('workspaces')
+    pagesRequest<{ workspaces: WorkspaceSummary[] }>('workspaces?includeDeleted=1')
       .then((r) => {
         if (current) {
+          // The picker shows live workspaces only; the deleted rows are here to be named, not offered.
+          const live = r.workspaces.filter((w) => w.deletedAt === null)
           // A workspace created while this first list was loading must survive it.
           setWorkspaces((prev) => [
-            ...r.workspaces,
-            ...prev.filter((w) => !r.workspaces.some((x) => x.id === w.id)),
+            ...live,
+            ...prev.filter((w) => !live.some((x) => x.id === w.id)),
           ])
-          setWorkspaceId(
-            (prev) =>
-              prev ||
-              (r.workspaces.find((w) => w.id === localStorage.getItem('pages-active-workspace'))
-                ?.id ??
-                r.workspaces[0]?.id ??
-                ''),
+          const remembered = resolveRememberedWorkspace(
+            r.workspaces,
+            localStorage.getItem('pages-active-workspace'),
           )
+          if (remembered.kind === 'deleted' || remembered.kind === 'unavailable') {
+            setWorkspaceGone(remembered.kind)
+            return
+          }
+          if (remembered.kind === 'resolved' || remembered.kind === 'first')
+            setWorkspaceId((prev) => prev || remembered.id)
         }
       })
       .catch((e) => {
@@ -334,7 +457,7 @@ export function PageWorkspace() {
   }, [])
   useEffect(() => {
     if (!workspaceId) return
-    localStorage.setItem('pages-active-workspace', workspaceId)
+    writeDeviceStorage('pages-active-workspace', workspaceId)
     setPagesReady(false)
     setTabsState(parseTabs(localStorage.getItem(tabsStorageKey(workspaceId))))
     setTabsFor(workspaceId)
@@ -376,13 +499,6 @@ export function PageWorkspace() {
           setMarkdown(r.markdown)
           setParentId(r.page.parentId ?? '')
           setDirty(false)
-          const recent = recordRecentPage(
-            readRecentPages(localStorage.getItem(`pages-recents:${workspaceId}`)),
-            r.page.id,
-            Date.now(),
-          )
-          setRecents(recent)
-          localStorage.setItem(`pages-recents:${workspaceId}`, JSON.stringify(recent))
         }
       })
       .catch((e) => {
@@ -401,7 +517,7 @@ export function PageWorkspace() {
   }, [dirty])
   useEffect(() => {
     if (tabsFor && tabsFor === workspaceId)
-      localStorage.setItem(tabsStorageKey(workspaceId), serializeTabs(tabsState))
+      writeDeviceStorage(tabsStorageKey(workspaceId), serializeTabs(tabsState))
   }, [tabsState, tabsFor, workspaceId])
   useEffect(() => {
     if (pagesReady) setTabsState((s) => pruneTabs(s, (id) => pages.some((p) => p.id === id)))
@@ -447,6 +563,43 @@ export function PageWorkspace() {
       setBusy(false)
     }
   }
+  /** Trash the open page, keeping the row it deleted so the undo bar can bring it back. */
+  async function trashPage() {
+    if (!detail) return
+    const id = detail.page.id
+    const name = detail.page.title
+    if (!(await mayLeave())) return
+    if (
+      !(await ask({
+        title: tr('pagesWs.trashTitle'),
+        confirmLabel: tr('pagesWs.trash'),
+        destructive: true,
+      }))
+    )
+      return
+    await action(async () => {
+      await pagesRequest(`pages/${id}`, workspaceId, 'DELETE')
+      setDetail(null)
+      setDirty(false)
+      navigatePage(null)
+      await refresh(workspaceId)
+      navigatePage(null)
+      setTrashed({ id, name })
+    })
+  }
+
+  /** Bring back the page the bar is offering, while its ten seconds last. */
+  async function undoTrash() {
+    if (!trashed) return
+    const target = trashed
+    setTrashed(null)
+    await action(async () => {
+      await pagesRequest(`pages/${target.id}/restore`, workspaceId, 'POST')
+      await refresh(workspaceId)
+      navigatePage(target.id)
+    })
+  }
+
   /** Reload the open page after a restore from history replaced its body and fields. */
   async function reloadAfterRestore(pageId: string) {
     const r = await pagesRequest<StoredPageDetail>(
@@ -467,7 +620,7 @@ export function PageWorkspace() {
   const blocksOn = blocksEditorEnabled() && !readOnly
   bodyRef.current = { markdown, caret, readOnly }
   return (
-    <main
+    <div
       dir={translator.dir}
       className="mx-auto max-w-7xl px-4 pt-8 pb-28 text-neutral-900 sm:px-6 dark:text-neutral-100"
     >
@@ -483,15 +636,26 @@ export function PageWorkspace() {
           {error}
         </p>
       )}
+      {workspaceGone && (
+        <p
+          role="alert"
+          data-testid="workspace-gone"
+          className="mb-4 rounded-xl border border-amber-400 p-3 text-sm"
+        >
+          {workspaceGone === 'deleted'
+            ? tr('pagesWs.workspaceDeleted')
+            : tr('pagesWs.workspaceUnavailable')}
+        </p>
+      )}
       {notice && (
         <p role="status" data-testid="page-notice" className="mb-4 rounded-xl border p-3 text-sm">
           {notice}
         </p>
       )}
       <div className="grid gap-6 md:grid-cols-[260px_minmax(0,1fr)]">
-        <aside className="rounded-2xl border border-neutral-200 p-3 dark:border-neutral-700">
+        <aside className="order-2 rounded-2xl border border-neutral-200 p-3 md:order-1 dark:border-neutral-700">
           <label className="mb-2 block text-sm font-medium" htmlFor="page-workspace">
-            Workspace
+            {tr('pagesWs.workspace')}
           </label>
           <select
             id="page-workspace"
@@ -541,19 +705,33 @@ export function PageWorkspace() {
               className={classes}
               disabled={busy || !workspaceId}
               onClick={async () => {
-                if (await mayLeave())
-                  void action(async () => {
-                    const r = await pagesRequest<{ page: Page }>('pages', workspaceId, 'POST', {
-                      title: 'Untitled page',
-                    })
-                    await refresh(workspaceId)
-                    navigatePage(r.page.id)
-                  })
+                // The new page button asks what to start from before it creates anything, so a
+                // learner is not dropped into an empty body with only a title (PGS-124 rule 5).
+                if (await mayLeave()) setStarterOpen(true)
               }}
             >
               {tr('pagesWs.newPage')}
             </button>
           </div>
+          <NewPageStarterPicker
+            open={starterOpen}
+            disabled={busy || !workspaceId}
+            locale={typeof navigator === 'undefined' ? 'en' : navigator.language}
+            onClose={() => setStarterOpen(false)}
+            onPick={(starterId) => {
+              setStarterOpen(false)
+              void action(async () => {
+                const r = await pagesRequest<{ page: Page }>(
+                  'pages',
+                  workspaceId,
+                  'POST',
+                  starterId ? { starterId } : { title: 'Untitled page' },
+                )
+                await refresh(workspaceId)
+                navigatePage(r.page.id)
+              })
+            }}
+          />
           <VaultPanel
             workspaceId={workspaceId}
             pages={pages}
@@ -633,8 +811,21 @@ export function PageWorkspace() {
             onChange={(e) => setSearch(e.target.value)}
             placeholder={tr('pagesWs.searchPh')}
           />
+          <Favorites
+            pages={pages}
+            workspaceId={workspaceId}
+            pins={favorites.pins}
+            failure={favorites.failure}
+            onOpen={async (id) => {
+              if (await mayLeave()) openPage(id)
+            }}
+            onUnpin={(id) => void favorites.unpin(id)}
+            onMove={(id, index) => void favorites.move(id, index)}
+          />
           <PageTree
             search={search}
+            pinnedIds={new Set(favorites.pins.map((p) => p.pageId))}
+            onTogglePin={(id, pinned) => void (pinned ? favorites.unpin(id) : favorites.pin(id))}
             pages={pages}
             workspaceId={workspaceId}
             selectedId={detail?.page.id}
@@ -659,29 +850,16 @@ export function PageWorkspace() {
               tr,
             })}
           />
-          {recents.some((r) => pages.some((p) => p.id === r.id)) && (
-            <details className="mt-4 border-t pt-3">
-              <summary className="min-h-11 cursor-pointer py-2 text-sm">
-                {tr('pagesWs.recent')}
-              </summary>
-              {recents
-                .filter((r) => pages.some((p) => p.id === r.id))
-                .map((r) => {
-                  const p = pages.find((p) => p.id === r.id)!
-                  return (
-                    <button
-                      key={r.id}
-                      className={`${classes} mt-1 w-full truncate text-start`}
-                      onClick={async () => {
-                        if (await mayLeave()) openPage(r.id)
-                      }}
-                    >
-                      <span dir="auto">{p.title || tr('pagesWs.untitledPage')}</span>
-                    </button>
-                  )
-                })}
-            </details>
-          )}
+          <RecentsList
+            recents={recents}
+            pages={pages}
+            classes={classes}
+            tr={tr}
+            onChange={storeRecents}
+            onOpen={async (id) => {
+              if (await mayLeave()) openPage(id)
+            }}
+          />
           <details className="mt-5 border-t pt-3">
             <summary className="min-h-11 cursor-pointer py-2 text-sm">
               {tr('pagesWs.trashCount', { count: trash.length })}
@@ -713,6 +891,24 @@ export function PageWorkspace() {
               </div>
             ))}
           </details>
+          {archivedPages.length > 0 && (
+            // The list draws its own heading and help line, so it stands as the section itself.
+            <div className="mt-5 border-t pt-3">
+              <ArchivedPageList
+                pages={archivedPages}
+                onOpen={async (id) => {
+                  if (await mayLeave()) openPage(id)
+                }}
+                onRestore={async (id) => {
+                  await pagesRequest(`pages/${encodeURIComponent(id)}/archive`, workspaceId, 'POST', {
+                    archived: false,
+                  })
+                  await refresh(workspaceId)
+                  setNotice(tr('pagesWs.unarchived'))
+                }}
+              />
+            </div>
+          )}
           <button
             className={`${classes} mt-4 w-full`}
             disabled={busy}
@@ -745,7 +941,7 @@ export function PageWorkspace() {
         </aside>
         <section
           aria-label={tr('pagesWs.editorLabel')}
-          className="min-w-0 rounded-2xl border border-neutral-200 p-5 sm:p-7 dark:border-neutral-700"
+          className="order-1 min-w-0 rounded-2xl border border-neutral-200 p-5 sm:p-7 md:order-2 dark:border-neutral-700"
         >
           <PageTabs
             tabs={tabItems}
@@ -843,6 +1039,117 @@ export function PageWorkspace() {
                       if (await mayLeave()) openPage(id)
                     }}
                   />
+                  <PageCover
+                    cover={coverForView(detail.page.cover)}
+                    locale={uiLocale}
+                    surface="page"
+                    onAdd={readOnly ? undefined : () => setCoverDraft('')}
+                    onRemove={
+                      readOnly
+                        ? undefined
+                        : () =>
+                            void action(async () => {
+                              const r = await pagesRequest<{ page: Page }>(
+                                `pages/${detail.page.id}`,
+                                workspaceId,
+                                'PATCH',
+                                { cover: null },
+                              )
+                              setDetail({ ...detail, page: r.page })
+                              await refresh(workspaceId)
+                            })
+                    }
+                  />
+                  {coverDraft !== null && !readOnly && (
+                    <div className="mt-3 flex flex-wrap items-end gap-2">
+                      <label className="min-w-0 flex-1 text-xs text-secondary">
+                        {tr('pagesWs.coverUrl')}
+                        <input
+                          dir="ltr"
+                          className={`${classes} mt-1 w-full text-sm`}
+                          value={coverDraft}
+                          onChange={(e) => setCoverDraft(e.target.value)}
+                        />
+                      </label>
+                      <button
+                        className={classes}
+                        disabled={busy || !coverDraft.trim().startsWith('http')}
+                        onClick={() =>
+                          void action(async () => {
+                            const r = await pagesRequest<{ page: Page }>(
+                              `pages/${detail.page.id}`,
+                              workspaceId,
+                              'PATCH',
+                              { cover: { kind: 'image', value: coverDraft.trim() } },
+                            )
+                            setDetail({ ...detail, page: r.page })
+                            setCoverDraft(null)
+                            await refresh(workspaceId)
+                          })
+                        }
+                      >
+                        {tr('pagesWs.save')}
+                      </button>
+                      <button className={classes} onClick={() => setCoverDraft(null)}>
+                        {tr('pagesWs.cancel')}
+                      </button>
+                    </div>
+                  )}
+                  <div className="mt-2 flex items-center justify-end">
+                    <DesignerPageMenu
+                      pageName={detail.page.title}
+                      actions={{
+                        rename: () => {
+                          const input = document.getElementById('page-title')
+                          input?.focus()
+                          if (input instanceof HTMLInputElement) input.select()
+                        },
+                        share: () => setShareOpen(true),
+                        archive: () =>
+                          void action(async () => {
+                            await pagesRequest(
+                              `pages/${encodeURIComponent(detail.page.id)}/archive`,
+                              workspaceId,
+                              'POST',
+                              { archived: true },
+                            )
+                            setDetail(null)
+                            setDirty(false)
+                            navigatePage(null)
+                            await refresh(workspaceId)
+                          }),
+                        export: () =>
+                          void action(async () => {
+                            try {
+                              const blocks = await fetchPageBlocks(detail.page.id, workspaceId)
+                              savePageFile(
+                                pageExportFile(
+                                  { id: detail.page.id, title: detail.page.title },
+                                  blocks,
+                                ),
+                              )
+                              setNotice(tr('pagesWs.exportDone'))
+                            } catch {
+                              setNotice(tr('pagesWs.exportFailed'))
+                            }
+                          }),
+                        delete: () => void trashPage(),
+                      }}
+                    />
+                  </div>
+                  {trashed && (
+                    <div className="mt-3">
+                      <DeletePageUndo onUndo={() => void undoTrash()} onExpire={() => setTrashed(null)} />
+                    </div>
+                  )}
+                  {readOnly && (
+                    <PageHeaderLine
+                      title={title}
+                      date={pageDate(detail.page)}
+                      locale={uiLocale}
+                      className="mt-4"
+                    />
+                  )}
                   <label htmlFor="page-title" className="block text-sm font-medium">
                     {tr('pagesWs.titleLabel')}
                   </label>
@@ -856,6 +1163,45 @@ export function PageWorkspace() {
                       setTitle(e.target.value)
                       setDirty(true)
                     }}
+                  />
+                  <ScreenHeaderLine
+                    title={title}
+                    headerDate={detail.page.headerDate}
+                    locale={uiLocale ?? 'en'}
+                  />
+                  <PageWorkflow
+                    workspaceId={workspaceId}
+                    pageId={detail.page.id}
+                    readOnly={readOnly}
+                    locale={uiLocale ?? 'en'}
+                    t={(key, params) => translator.t(key, params)}
+                  />
+                  <PageApprovals
+                    workspaceId={workspaceId}
+                    pageId={detail.page.id}
+                    readOnly={readOnly}
+                    t={(key, params) => translator.t(key, params)}
+                  />
+                  <PageCopyMenu
+                    workspaceId={workspaceId}
+                    pageId={detail.page.id}
+                    title={title}
+                    kind={detail.page.kind}
+                    markdown={markdown}
+                    t={(key, params) => translator.t(key, params)}
+                    onDuplicated={(id) => {
+                      void (async () => {
+                        await refresh(workspaceId)
+                        if (await mayLeave()) void openPage(id)
+                      })()
+                    }}
+                  />
+                  <PageInsightsPanel
+                    pageId={detail.page.id}
+                    markdown={markdown}
+                    locale={uiLocale ?? 'en'}
+                    t={(key, params) => translator.t(key, params)}
+                    onJump={(from, to) => editorRef.current?.scrollToOffset(from, to)}
                   />
                   <PageOutline
                     className="mt-5 rounded-xl border border-neutral-200 p-3 dark:border-neutral-700"
@@ -894,10 +1240,19 @@ export function PageWorkspace() {
                       {menus.menu}
                     </>
                   )}
+                  <ScreenFooterLine footer={detail.page.footer} locale={uiLocale ?? 'en'} />
                   <AttachmentStrip workspaceId={workspaceId} markdown={markdown} />
                   {!detail.legacyNoteId && (
                     <TemplatePicker
                       workspaceId={workspaceId}
+                      pageId={detail.page.id}
+                      onApplied={reloadAfterRestore}
+                      onRestore={(before) => {
+                        setMarkdown(before)
+                        setMarkdownTouched(true)
+                        setDirty(true)
+                      }}
+                      onPropertiesChanged={() => setPropsVersion((v) => v + 1)}
                       disabled={busy || readOnly}
                       classes={classes}
                       title={title}
@@ -916,7 +1271,7 @@ export function PageWorkspace() {
                   )}
                   {!detail.legacyNoteId && (
                     <PropertiesPanel
-                      key={detail.page.id}
+                      key={`${detail.page.id}:${propsVersion}`}
                       workspaceId={workspaceId}
                       pageId={detail.page.id}
                       readOnly={readOnly}
@@ -936,29 +1291,59 @@ export function PageWorkspace() {
                       onClick={() =>
                         void action(async () => {
                           const seq = queueEdit(detail.page.id, markdown)
+                          // The page body is the one save that survives a dead connection: it is a
+                          // whole-value PATCH, so a later retry writes the same body rather than
+                          // replaying an effect. Creates and every other write still fail loudly.
+                          const target = `/api/pages/${detail.page.id}?workspaceId=${encodeURIComponent(workspaceId)}`
+                          let queued = false
                           try {
-                            await pagesRequest(`pages/${detail.page.id}`, workspaceId, 'PATCH', {
-                              title,
-                              icon: icon || null,
-                              ...(blocksOn && !markdownTouched ? {} : { markdown }),
-                            })
+                            const outcome = await sendOrQueue<unknown>(
+                              target,
+                              'PATCH',
+                              {
+                                title,
+                                icon: icon || null,
+                                ...(blocksOn && !markdownTouched ? {} : { markdown }),
+                              },
+                              `page:${detail.page.id}`,
+                            )
+                            queued = outcome.queued
                           } catch (err) {
-                            saveFailed()
+                            noteSaveFailure(err)
                             throw err
                           }
                           acknowledgeEdit(seq)
                           setDirty(false)
                           setMarkdownTouched(false)
                           // A saved markdown body rewrites the block tree; the surface follows it.
-                          setBodyRevision((n) => n + 1)
-                          await refresh(workspaceId)
+                          // A queued one is not on the server yet, so the surface keeps what the
+                          // person typed instead of re-reading a body that does not have it.
+                          if (!queued) setBodyRevision((n) => n + 1)
+                          if (!queued) await refresh(workspaceId)
                           setTagVersion((v) => v + 1)
-                          setNotice(tr('pagesWs.saved'))
+                          setNotice(queued ? tr('pagesWs.savedQueued') : tr('pagesWs.saved'))
                         })
                       }
                     >
                       {tr('pagesWs.save')}
                     </button>
+                    <PageWidthControl
+                      width={detail.page.width ?? 720}
+                      locale={uiLocale}
+                      saving={busy}
+                      onChange={(width) =>
+                        void action(async () => {
+                          const r = await pagesRequest<{ page: Page }>(
+                            `pages/${detail.page.id}`,
+                            workspaceId,
+                            'PATCH',
+                            { width },
+                          )
+                          setDetail({ ...detail, page: r.page })
+                          await refresh(workspaceId)
+                        })
+                      }
+                    />
                     {!detail.legacyNoteId && (
                       <PageLockEntry
                         locked={detail.page.locked}
@@ -991,24 +1376,7 @@ export function PageWorkspace() {
                     <button
                       className={classes}
                       disabled={busy || detail.page.locked}
-                      onClick={async () => {
-                        if (
-                          (await mayLeave()) &&
-                          (await ask({
-                            title: tr('pagesWs.trashTitle'),
-                            confirmLabel: tr('pagesWs.trash'),
-                            destructive: true,
-                          }))
-                        )
-                          void action(async () => {
-                            await pagesRequest(`pages/${detail.page.id}`, workspaceId, 'DELETE')
-                            setDetail(null)
-                            setDirty(false)
-                            navigatePage(null)
-                            await refresh(workspaceId)
-                            navigatePage(null)
-                          })
-                      }}
+                      onClick={() => void trashPage()}
                     >
                       {tr('pagesWs.trash')}
                     </button>
@@ -1021,6 +1389,7 @@ export function PageWorkspace() {
                       restoreBlocked={Boolean(detail.legacyNoteId || detail.page.locked)}
                       hasUnsavedChanges={dirty}
                       onRestored={() => reloadAfterRestore(detail.page.id)}
+                      t={tr}
                     />
                   )}
                   <div className="mt-6 border-t pt-4">
@@ -1090,7 +1459,7 @@ export function PageWorkspace() {
                         ))}
                       </ul>
                     ) : (
-                      <p className="mt-2 text-sm opacity-60">{tr('pagesWs.noBacklinks')}</p>
+                      <p className="mt-2 text-sm opacity-60">{tr(BACKLINK_EMPTY_KEY)}</p>
                     )}
                   </div>
                   <div className="mt-6 flex justify-end">
@@ -1099,7 +1468,7 @@ export function PageWorkspace() {
                       onClick={() => setShareOpen(true)}
                       className="min-h-11 rounded-xl border border-neutral-300/80 px-4 text-sm text-neutral-800 transition-colors hover:bg-neutral-900/5 dark:border-neutral-600/80 dark:text-neutral-200 dark:hover:bg-white/10"
                     >
-                      Share
+                      {tr('pagesWs.share')}
                     </button>
                   </div>
                   <ShareDialog
@@ -1107,6 +1476,10 @@ export function PageWorkspace() {
                     pageId={detail.page.id}
                     open={shareOpen}
                     onClose={() => setShareOpen(false)}
+                    onOpenParent={(id) => {
+                      setShareOpen(false)
+                      void openPage(id)
+                    }}
                   />
                   <ShortcutHelpOverlay
                     open={helpOpen}
@@ -1177,6 +1550,7 @@ export function PageWorkspace() {
                     workspaceId={workspaceId}
                     page={detail.page}
                     onSaved={(page) => setDetail({ ...detail, page: { ...detail.page, ...page } })}
+                    locale={uiLocale ?? 'en'}
                     t={(key, params) => translator.t(key, params)}
                   />
                   <LinkTypesPanel
@@ -1210,6 +1584,11 @@ export function PageWorkspace() {
                     canEdit={!readOnly}
                     t={(key, params) => translator.t(key, params)}
                   />
+                  <LiveEditingSwitch
+                    workspaceId={workspaceId}
+                    canChange={!readOnly}
+                    t={(key, params) => translator.t(key, params)}
+                  />
                   <AccessRequestPanel
                     workspaceId={workspaceId}
                     pageId={detail.page.id}
@@ -1233,6 +1612,16 @@ export function PageWorkspace() {
                       if (await mayLeave()) void openPage(id)
                     }}
                   />
+                  <RelatedPanel
+                    workspaceId={workspaceId}
+                    pageId={detail.page.id}
+                    t={(key, params) => translator.t(key, params)}
+                    onOpen={(id) => {
+                      void (async () => {
+                        if (await mayLeave()) void openPage(id)
+                      })()
+                    }}
+                  />
                 </>
               )}
             </div>
@@ -1254,6 +1643,6 @@ export function PageWorkspace() {
         </section>
       </div>
       {confirmDialog}
-    </main>
+    </div>
   )
 }

@@ -63,6 +63,8 @@ export type TransportErrorCode =
   | 'unauthorized'
   /** The channel id is unknown to the host. */
   | 'not-found'
+  /** The publisher took the channel down (410). Not retryable. */
+  | 'closed'
   /** The host did not answer within the configured timeout. */
   | 'timeout'
   /** The destination or a redirect was refused by the host URL policy. Never retried. */
@@ -92,6 +94,7 @@ export class TransportError extends Error {
 export function codeForStatus(status: number): TransportErrorCode {
   if (status === 401 || status === 403) return 'unauthorized'
   if (status === 404) return 'not-found'
+  if (status === 410) return 'closed'
   return 'http'
 }
 
@@ -102,6 +105,11 @@ export function codeForStatus(status: number): TransportErrorCode {
 export interface FetchManifestOptions {
   /** Invite token for invite-only channels. */
   inviteToken?: string
+  /**
+   * This subscriber's opaque install id (spec 10.109 WDN-002). Hosts use it to
+   * count reach without learning who anyone is; it never carries a handle.
+   */
+  subscriberId?: string
   /**
    * Checksum of the subscriber's current version. Hosts that support
    * conditional requests answer 304 when their current version still has
@@ -428,6 +436,7 @@ export class HttpChannelTransport implements ChannelTransport {
       try {
         const headers: Record<string, string> = { accept: 'application/json' }
         if (opts.inviteToken) headers['x-lh-invite-token'] = opts.inviteToken
+        if (opts.subscriberId) headers['x-lh-subscriber'] = opts.subscriberId
         if (opts.ifNoneMatch) headers['if-none-match'] = opts.ifNoneMatch
         // Fetch AND body read share one timeout so a host cannot drip bytes forever.
         const body = await this.withTimeout(async (signal) => {
@@ -530,7 +539,11 @@ export interface SyncRecord {
   at: string
   fromVersion: number
   toVersion: number
-  outcome: 'updated' | 'already-current' | 'failed'
+  /**
+   * 'ended' is a subscription the learner unsubscribed from: nothing was fetched, and recording it
+   * as a failure would report their own decision as a broken connection.
+   */
+  outcome: 'updated' | 'already-current' | 'failed' | 'ended'
   merge?: MergeResult
   appliedVersions?: number[]
   errorCode?: TransportErrorCode
@@ -543,6 +556,8 @@ export interface SyncSummary {
   updated: number
   alreadyCurrent: number
   failed: number
+  /** Subscriptions the learner has left: skipped, never fetched (spec 10.70 USB-001 rule 3). */
+  ended: number
   records: SyncRecord[]
 }
 
@@ -696,6 +711,7 @@ export class SyncCoordinator {
       checked: records.length,
       updated: records.filter((r) => r.outcome === 'updated').length,
       alreadyCurrent: records.filter((r) => r.outcome === 'already-current').length,
+      ended: records.filter((r) => r.outcome === 'ended').length,
       failed: records.filter((r) => r.outcome === 'failed').length,
       records,
     }

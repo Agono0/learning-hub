@@ -9,11 +9,12 @@
  * The rules live in `@learning-hub/core/regions`; the API answers with the region and the list.
  */
 import { useCallback, useEffect, useState } from 'react'
-import { createTranslator } from '@learning-hub/core'
 import { Globe2, Lock } from 'lucide-react'
 import { Badge, Button, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
 import { WorkspaceRegionDialog } from '@/components/WorkspaceRegionDialog'
+import { RESIDENCY_COVERED_IDS, RESIDENCY_EXCEPTIONS } from '@learning-hub/core/admin/residency'
 import { apiGet } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface RegionRow {
   code: string
@@ -32,7 +33,7 @@ interface RegionBody {
 }
 
 export function ResidencyPanel({ locale = 'en' }: { locale?: string }) {
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const [body, setBody] = useState<RegionBody | null>(null)
   const [failed, setFailed] = useState(false)
   const [workspaceId, setWorkspaceId] = useState<string | null>(null)
@@ -59,7 +60,7 @@ export function ResidencyPanel({ locale = 'en' }: { locale?: string }) {
   }, [])
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-6">
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-6">
       <PageHeader
         title={t('residency.title')}
         subtitle={t('residency.subtitle')}
@@ -81,32 +82,60 @@ export function ResidencyPanel({ locale = 'en' }: { locale?: string }) {
         <Skeleton className="h-40 w-full rounded-2xl" />
       ) : (
         <>
-          <section className="rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur">
-            <p className="text-xs uppercase tracking-wide text-white/50">
-              {t('residency.row.label')}
-            </p>
-            <p className="mt-2 flex items-center gap-2 text-lg font-medium text-white">
-              <Lock className="h-4 w-4 text-white/60" aria-hidden />
+          <section className="rounded-2xl border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/60 dark:bg-(--hub-panel)/40 p-5 backdrop-blur">
+            <p className="text-xs uppercase tracking-wide text-faint">{t('residency.row.label')}</p>
+            <p className="mt-2 flex items-center gap-2 text-lg font-medium text-neutral-900 dark:text-neutral-100">
+              <Lock className="h-4 w-4 text-tertiary" aria-hidden />
               {t(body.labelKey)}
-              <span className="font-mono text-sm text-white/50">({body.region})</span>
+              <span className="font-mono text-sm text-faint">({body.region})</span>
             </p>
-            <p className="mt-2 text-sm text-white/60">
+            <p className="mt-1 text-sm text-tertiary">
+              {t(`residency.jurisdiction.${body.region}`)}
+            </p>
+            <p className="mt-2 text-sm text-tertiary">
               {body.assigned ? t('residency.row.assigned') : t('residency.row.chosen')}
             </p>
           </section>
 
-          <section className="rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur">
-            <h2 className="text-sm font-medium text-white">{t('residency.list.title')}</h2>
+          {/* DRS-002: what the pin covers, and what leaves the region with the reason, from the
+              module that owns the lists rather than a second copy in this file. */}
+          <section className="rounded-2xl border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/60 dark:bg-(--hub-panel)/40 p-5 backdrop-blur">
+            <h2 className="text-sm font-medium text-neutral-900 dark:text-neutral-100">
+              {t('residency.covered.title')}
+            </h2>
+            <ul className="mt-2 list-disc ps-5 text-sm text-secondary">
+              {RESIDENCY_COVERED_IDS.map((id) => (
+                <li key={id}>{t(`residency.covered.${id}`)}</li>
+              ))}
+            </ul>
+            <h2 className="mt-4 text-sm font-medium text-neutral-900 dark:text-neutral-100">
+              {t('residency.exceptions.title')}
+            </h2>
+            <ul className="mt-2 space-y-1 text-sm text-secondary">
+              {RESIDENCY_EXCEPTIONS.map((entry) => (
+                <li key={entry.id}>
+                  <span className="font-medium">{t(`residency.exception.${entry.id}.what`)}</span>
+                  {' - '}
+                  <span className="text-tertiary">{t(`residency.exception.${entry.id}.why`)}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+
+          <section className="rounded-2xl border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/60 dark:bg-(--hub-panel)/40 p-5 backdrop-blur">
+            <h2 className="text-sm font-medium text-neutral-900 dark:text-neutral-100">
+              {t('residency.list.title')}
+            </h2>
             <ul className="mt-3 flex flex-col gap-2">
               {body.regions.map((r) => {
                 const allowed = body.choosable.find((c) => c.code === r.code)?.allowed ?? false
                 return (
                   <li
                     key={r.code}
-                    className="flex items-center justify-between rounded-xl border border-white/10 px-3 py-2 text-sm text-white/80"
+                    className="flex items-center justify-between rounded-xl border border-neutral-200 dark:border-(--hub-border) px-3 py-2 text-sm text-secondary"
                   >
                     <span>
-                      {t(r.labelKey)} <span className="font-mono text-white/50">({r.code})</span>
+                      {t(r.labelKey)} <span className="font-mono text-faint">({r.code})</span>
                     </span>
                     <span className="flex items-center gap-2">
                       {r.code === body.region ? (
@@ -132,6 +161,6 @@ export function ResidencyPanel({ locale = 'en' }: { locale?: string }) {
           </Callout>
         </>
       )}
-    </main>
+    </div>
   )
 }

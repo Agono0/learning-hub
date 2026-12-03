@@ -1,6 +1,7 @@
 'use client'
 
 import React from 'react'
+import Link from 'next/link'
 
 /**
  * Decks & Cards: deck management, card browser with filters, a
@@ -11,14 +12,21 @@ import React from 'react'
  * CLIENT component — core imports via SUBPATHS only (never the barrel: it
  * drags ai.ts/better-sqlite3 into the client bundle).
  */
-import { useMemo, useRef, useState } from 'react'
-import { createTranslator } from '@learning-hub/core'
+import { DeckExportToggle } from '@/components/decks/DeckExportToggle'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { DeckOptions } from '@learning-hub/core/deck-options/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import { VacationSwitch } from '@/components/decks/VacationSwitch'
+import { CardNoteEditor, CardNoteMark } from '@/components/cards/CardNote'
 import { BulkReplaceDialog } from '@/components/cards/BulkReplaceDialog'
 import { CardVersions } from '@/components/cards/CardVersions'
+import { DeckResetSettings } from '@/components/decks/DeckResetSettings'
+import { CardDraftBar } from '@/components/cards/CardDraftBar'
+import { CardHistory } from '@/components/cards/CardHistory'
 import { DeckColorPicker } from '@/components/decks/DeckColorPicker'
+import { DeckPresetControls } from '@/components/decks/DeckPresetControls'
+import { GoalRing } from '@/components/decks/GoalRing'
+import { clearDraft, draftKey, draftOffer, saveDraft, type CardDraft } from '@/lib/card-draft'
 import { deckColorChip } from '@learning-hub/core/decks/color'
 import { useRouter } from 'next/navigation'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -67,6 +75,7 @@ import {
 import { queryKeys } from '@/lib/query-keys'
 import { ClayIn, Stagger, StaggerItem, staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
+import { reportWriteFailure } from '@/lib/write-failure'
 import {
   AlertDialog,
   AlertDialogAction,
@@ -77,6 +86,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface DeckInfo {
   id: number
@@ -94,6 +104,7 @@ interface DeckInfo {
   newCardOrder?: string | null
   siblingHoldDays?: number | null
   easyWeekdays?: number | null
+  presetId?: number | null
   /** The day a pause ends (spec 10.35): null or absent means the deck is not paused. */
   pausedUntil?: string | null
   total: number
@@ -121,6 +132,8 @@ interface CardRow {
   type: CardFormat
   content: CardContent
   tags: string[]
+  /** The learner's private note (spec 10.47 PNT-001); the list marks cards that have one. */
+  note?: string | null
   source: string | null
   state: number
   reps: number
@@ -171,16 +184,24 @@ function BoxChip({ box }: { box: 1 | 2 | 3 | 4 | 5 }) {
 
 /** Translator bound to the stored locale, for the editor components below that render copy. */
 function useT() {
-  return createTranslator(useStoredSetting<string>('language.locale')).t
+  return useAppTranslator().t
 }
 
 export default function DecksPage() {
   const qc = useQueryClient()
   const router = useRouter()
+  // First hook of the body, so every use below is after the declaration: the share mutation, the
+  // Leitner memo and the deck rows all call it, and a const declared after its first use is a TDZ
+  // error even when the use sits inside a callback that runs later.
+  const t = useT()
   const [activeDeck, setActiveDeck] = useState<number | null>(null)
   const [newDeckName, setNewDeckName] = useState('')
   const [filterTags, setFilterTags] = useState('')
   const [filterState, setFilterState] = useState('')
+  // Text order (spec 10.40 LCL-001/LCL-003): the list route sorts with the reader's collation,
+  // so the same deck reads the same way on every device. `created` keeps the newest-first list.
+  const [sortOrder, setSortOrder] = useState<'created' | 'text-asc' | 'text-desc'>('created')
+  const sortLocale = useStoredSetting<string>('language.locale')
   const [editing, setEditing] = useState<CardRow | 'new' | null>(null)
   const [bulkOpen, setBulkOpen] = useState(false)
   const [replaceOpen, setReplaceOpen] = useState(false)
@@ -233,12 +254,17 @@ export default function DecksPage() {
       }),
   })
   const cards = useQuery<{ cards: CardRow[] }>({
-    queryKey: ['cards', activeDeck, filterTags, filterState],
+    queryKey: ['cards', activeDeck, filterTags, filterState, sortOrder, sortLocale],
     queryFn: () => {
       const params = new URLSearchParams()
       if (activeDeck) params.set('deckId', String(activeDeck))
       if (filterTags) params.set('tags', filterTags)
       if (filterState !== '') params.set('state', filterState)
+      if (sortOrder !== 'created') {
+        params.set('sort', 'text')
+        params.set('dir', sortOrder === 'text-desc' ? 'desc' : 'asc')
+        params.set('locale', sortLocale || 'en')
+      }
       return apiGet<{ cards: CardRow[] }>(`/api/cards?${params}`)
     },
   })
@@ -279,6 +305,7 @@ export default function DecksPage() {
   }, [cards.data?.cards, selectedBox])
 
   const createDeck = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your deck'),
     mutationFn: () => apiSend('/api/decks', 'POST', { name: newDeckName }),
     onSuccess: () => {
       setNewDeckName('')
@@ -287,15 +314,15 @@ export default function DecksPage() {
   })
   const [optionsDeckId, setOptionsDeckId] = useState<number | null>(null)
   const locale = useStoredSetting<string>('language.locale')
-  const t = useMemo(() => createTranslator(locale), [locale])
   // Pausing a deck until a day (spec 10.35 CFD-001): the dialog names the deck and asks for the day
   // it comes back. The pause writes nothing to a card, so there is no confirmation for a data change.
   const [pauseFor, setPauseFor] = useState<{ id: number; name: string } | null>(null)
   const [pauseUntil, setPauseUntil] = useState('')
   const [pauseNote, setPauseNote] = useState<string | null>(null)
-  const optionsLabel = useMemo(() => createTranslator(locale).t('l6.deckOptions.button'), [locale])
+  const optionsLabel = useAppTranslator(locale).t('l6.deckOptions.button')
   const optionsDeck = decks.data?.decks.find((d) => d.id === optionsDeckId) ?? null
   const patchDeck = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your deck'),
     mutationFn: (payload: {
       id: number
       desiredRetention?: number | null
@@ -310,6 +337,7 @@ export default function DecksPage() {
     },
   })
   const optimizeDeck = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your deck'),
     mutationFn: (payload: { deckId: number; mode: 'optimize' | 'reset' }) =>
       apiSend<{
         ok: boolean
@@ -338,6 +366,7 @@ export default function DecksPage() {
     [decks.data, activeDeck],
   )
   const deleteDeck = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your deck'),
     mutationFn: (id: number) => apiSend(`/api/decks/${id}`, 'DELETE'),
     onSuccess: () => {
       setActiveDeck(null)
@@ -345,6 +374,7 @@ export default function DecksPage() {
     },
   })
   const deleteCard = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your deck'),
     mutationFn: (id: number) => apiSend(`/api/cards/${id}`, 'DELETE'),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['cards'] }),
   })
@@ -362,12 +392,12 @@ export default function DecksPage() {
       setPauseNote(null)
       void qc.invalidateQueries({ queryKey: queryKeys.decks })
     },
-    onError: () => setPauseNote(t.t('l11b.pause.failed')),
+    onError: () => setPauseNote(t('l11b.pause.failed')),
   })
   const endPause = useMutation({
     mutationFn: (id: number) => apiSend(`/api/decks/${id}/pause`, 'DELETE'),
     onSuccess: () => void qc.invalidateQueries({ queryKey: queryKeys.decks }),
-    onError: () => setPauseNote(t.t('l11b.pause.endFailed')),
+    onError: () => setPauseNote(t('l11b.pause.endFailed')),
   })
 
   const deckName = (id: number) => decks.data?.decks.find((d) => d.id === id)?.name ?? `deck ${id}`
@@ -426,6 +456,13 @@ export default function DecksPage() {
           title={t('l7.decks.title')}
           actions={
             <div className="flex flex-wrap items-center gap-2">
+              {/* The card browser (spec 10.17) is reached from here, not from the nav. */}
+              <Link
+                className="btn-ghost border border-neutral-700 px-3 py-2 text-sm rounded-lg"
+                href="/cards"
+              >
+                {t('cards.browser.title')}
+              </Link>
               <Button
                 variant="primary"
                 onClick={() => setEditing('new')}
@@ -447,7 +484,7 @@ export default function DecksPage() {
                 disabled={!activeDeck}
                 items={[
                   {
-                    label: t.t('l11b.replace.menu'),
+                    label: t('l11b.replace.menu'),
                     icon: <Replace className="h-4 w-4" />,
                     onSelect: () => setReplaceOpen(true),
                   },
@@ -467,7 +504,7 @@ export default function DecksPage() {
                     onSelect: () => setInterleaveOpen(true),
                   },
                   {
-                    label: t.t('l11b.print.menu'),
+                    label: t('l11b.print.menu'),
                     icon: <Printer className="h-4 w-4" />,
                     onSelect: () => router.push(`/print?deckId=${activeDeck}`),
                   },
@@ -564,8 +601,14 @@ export default function DecksPage() {
                 {d.dailyGoal ? (
                   <span
                     className="ml-1.5 rounded bg-amber-500/15 px-1.5 py-0.5 text-xs text-status-warning-text"
-                    title={t.t('l11b.goal.rowTitle')}
+                    className="ms-1.5 rounded bg-amber-500/15 px-1.5 py-0.5 text-xs text-status-warning-text"
+                    title={t('l11b.goal.rowTitle')}
                   >
+                    <GoalRing
+                      done={d.reviewsToday ?? 0}
+                      goal={d.dailyGoal}
+                      label={t('l11b.goal.rowTitle')}
+                    />
                     {d.reviewsToday ?? 0}/{d.dailyGoal}
                   </span>
                 ) : null}
@@ -585,15 +628,15 @@ export default function DecksPage() {
                 {d.pausedUntil && (
                   <span
                     className="ms-1 rounded bg-sky-500/15 px-1.5 py-0.5 text-xs text-status-info-text"
-                    title={t.t('l11b.pause.body')}
+                    title={t('l11b.pause.body')}
                   >
                     <Pause className="h-3.5 w-3.5" aria-hidden />{' '}
-                    {t.t('l11b.pause.badge', { date: d.pausedUntil })}
+                    {t('l11b.pause.badge', { date: d.pausedUntil })}
                   </span>
                 )}
               </button>
               <IconButton
-                label={d.pausedUntil ? t.t('l11b.pause.end') : t.t('l11b.pause.button')}
+                label={d.pausedUntil ? t('l11b.pause.end') : t('l11b.pause.button')}
                 onClick={() => {
                   setPauseNote(null)
                   if (d.pausedUntil) endPause.mutate(d.id)
@@ -623,6 +666,11 @@ export default function DecksPage() {
 
         {selectedDeckObj && (
           <div className="flex flex-wrap items-center gap-3 rounded-lg border border-neutral-200 p-2.5 text-xs dark:border-(--hub-border)">
+            <DeckExportToggle
+              deckId={selectedDeckObj.id}
+              exportable={(selectedDeckObj as { exportable?: boolean }).exportable !== false}
+              onChanged={() => void decks.refetch()}
+            />
             <span className="font-medium text-secondary">{t('l7.decks.fsrsPreset')}</span>
             <SelectField
               label={t('l7.decks.retention')}
@@ -648,11 +696,19 @@ export default function DecksPage() {
                 </option>
               ))}
             </SelectField>
+            <DeckResetSettings deckId={selectedDeckObj.id} onChanged={invalidate} />
             <DeckColorPicker
               deckId={selectedDeckObj.id}
               color={selectedDeckObj.color ?? null}
               onChanged={invalidate}
             />
+            <DeckPresetControls
+              deckId={selectedDeckObj.id}
+              deckOptions={deckOptionsOf(selectedDeckObj)}
+              presetId={selectedDeckObj.presetId ?? null}
+              onChanged={invalidate}
+            />
+            <DeckResetSettings deckId={selectedDeckObj.id} onChanged={() => void decks.refetch()} />
             <Button variant="secondary" onClick={() => setOptionsDeckId(selectedDeckObj.id)}>
               <SlidersHorizontal className="h-4 w-4" aria-hidden /> {optionsLabel}
             </Button>
@@ -729,6 +785,20 @@ export default function DecksPage() {
             <option value="2">{t('l7.decks.state.review')}</option>
             <option value="3">{t('l7.decks.state.relearning')}</option>
           </SelectField>
+          {/* The ordering rule is stated here, not left invisible: an order nobody can explain
+              reads as a bug (spec 10.40 LCL-001 rule 1). */}
+          <SelectField
+            label={t('l7.decks.sort')}
+            hint={t('l7.decks.sort.rule')}
+            className="max-w-[240px]"
+            title={t('l7.decks.sort.rule')}
+            value={sortOrder}
+            onChange={(e) => setSortOrder(e.target.value as 'created' | 'text-asc' | 'text-desc')}
+          >
+            <option value="created">{t('l7.decks.sort.newest')}</option>
+            <option value="text-asc">{t('l7.decks.sort.textAsc')}</option>
+            <option value="text-desc">{t('l7.decks.sort.textDesc')}</option>
+          </SelectField>
           <span className="ms-auto text-xs text-tertiary">
             {selectedBox
               ? t('l7.decks.count.box', {
@@ -764,6 +834,7 @@ export default function DecksPage() {
                 <span className="rounded bg-neutral-100 px-1.5 py-0.5 text-xs uppercase tracking-wide text-tertiary dark:bg-(--hub-panel-2)">
                   {card.type}
                 </span>
+                <CardNoteMark has={Boolean(card.note)} />
                 <span className="text-xs text-tertiary sm:hidden">
                   {card.suspended ? 'suspended' : `due ${card.due.slice(0, 10)}`}
                 </span>
@@ -881,13 +952,13 @@ export default function DecksPage() {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
-              {t.t('l11b.pause.title', { name: pauseFor?.name ?? '' })}
+              {t('l11b.pause.title', { name: pauseFor?.name ?? '' })}
             </AlertDialogTitle>
-            <AlertDialogDescription>{t.t('l11b.pause.body')}</AlertDialogDescription>
+            <AlertDialogDescription>{t('l11b.pause.body')}</AlertDialogDescription>
           </AlertDialogHeader>
           <div className="space-y-1 py-2">
             <label className="text-sm text-secondary" htmlFor="deck-pause-until">
-              {t.t('l11b.pause.until')}
+              {t('l11b.pause.until')}
             </label>
             <input
               id="deck-pause-until"
@@ -896,7 +967,7 @@ export default function DecksPage() {
               value={pauseUntil}
               onChange={(e) => setPauseUntil(e.target.value)}
             />
-            <p className="text-xs text-faint">{t.t('l11b.pause.openEnded')}</p>
+            <p className="text-xs text-faint">{t('l11b.pause.openEnded')}</p>
             {pauseNote ? (
               <p role="alert" className="text-sm text-danger-text">
                 {pauseNote}
@@ -904,19 +975,19 @@ export default function DecksPage() {
             ) : null}
           </div>
           <AlertDialogFooter>
-            <AlertDialogCancel>{t.t('l11b.pause.cancel')}</AlertDialogCancel>
+            <AlertDialogCancel>{t('l11b.pause.cancel')}</AlertDialogCancel>
             <AlertDialogAction
               onClick={(e) => {
                 if (!pauseFor) return
                 if (!pauseUntil) {
                   e.preventDefault()
-                  setPauseNote(t.t('l11b.pause.needDate'))
+                  setPauseNote(t('l11b.pause.needDate'))
                   return
                 }
                 pauseDeck.mutate({ id: pauseFor.id, until: pauseUntil })
               }}
             >
-              {t.t('l11b.pause.confirm')}
+              {t('l11b.pause.confirm')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -1010,8 +1081,37 @@ function CardEditorModal({
   const [source, setSource] = useState(existing?.source ?? '')
   const [lint, setLint] = useState<LintResult[] | null>(null)
   const [errors, setErrors] = useState<string[]>([])
+  // The draft's key is per card, or per new-card session, so two open cards never share one
+  // (CEU-001.1). The saved state is remembered as a fingerprint so an edit from another device
+  // surfaces as a choice instead of a silent overwrite (CEU-001.3).
+  const storageKey = draftKey(existing ? existing.id : 'new', deckId)
+  const savedState = existing ? JSON.stringify(existing.content) : null
+  const [offer, setOffer] = useState<{
+    offer: 'none' | 'restore' | 'conflict'
+    draft: CardDraft | null
+  }>({ offer: 'none', draft: null })
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    setOffer(draftOffer(window.localStorage, storageKey, savedState))
+  }, [storageKey, savedState])
+
+  // A draft exists only once the learner has written something. Saving on mount would leave a draft
+  // behind just for opening a card, and the bar would then offer "unsaved work" that nobody wrote.
+  const initialSnapshot = useRef<string | null>(null)
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    const snapshot = JSON.stringify({ type, content: draft, tags, source })
+    if (initialSnapshot.current === null) {
+      initialSnapshot.current = snapshot
+      return
+    }
+    if (snapshot === initialSnapshot.current) return
+    saveDraft(window.localStorage, storageKey, { type, content: draft, tags, source }, savedState)
+  }, [storageKey, savedState, type, draft, tags, source])
 
   const save = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your deck'),
     mutationFn: async () => {
       const payload = {
         deckId,
@@ -1039,6 +1139,8 @@ function CardEditorModal({
       if (data.ok) {
         setLint(data.lint ?? [])
         setErrors([])
+        if (typeof window !== 'undefined') clearDraft(window.localStorage, storageKey)
+        setOffer({ offer: 'none', draft: null })
         onSaved()
       } else {
         setErrors(data.issues ?? [data.error ?? 'save failed'])
@@ -1083,6 +1185,27 @@ function CardEditorModal({
           ))}
         </div>
 
+        {offer.offer !== 'none' && offer.draft ? (
+          <CardDraftBar
+            takenAt={offer.draft.takenAt}
+            conflict={offer.offer === 'conflict'}
+            onRestore={() => {
+              const saved = offer.draft?.content as
+                | { type?: CardFormat; content?: CardContent; tags?: string[]; source?: string }
+                | undefined
+              if (saved?.content) setDraft(saved.content)
+              if (saved?.type) setType(saved.type)
+              if (Array.isArray(saved?.tags)) setTags(saved.tags.join(', '))
+              if (typeof saved?.source === 'string') setSource(saved.source)
+              setOffer({ offer: 'none', draft: null })
+            }}
+            onDiscard={() => {
+              if (typeof window !== 'undefined') clearDraft(window.localStorage, storageKey)
+              setOffer({ offer: 'none', draft: null })
+            }}
+          />
+        ) : null}
+
         <FormatEditor type={type} draft={draft} setDraft={setDraft} />
 
         <div className="grid gap-3 sm:grid-cols-2">
@@ -1114,9 +1237,12 @@ function CardEditorModal({
           </div>
         )}
 
+        {existing ? <CardNoteEditor cardId={existing.id} /> : null}
+
         {lint && <LintPanel lint={lint} />}
 
         {existing ? <CardVersions cardId={existing.id} onRestored={onSaved} /> : null}
+        {existing ? <CardHistory cardId={existing.id} /> : null}
 
         <div className="flex justify-end gap-2">
           <Button variant="ghost" onClick={onClose}>
@@ -1767,6 +1893,7 @@ function BulkImportModal({
   }, [text])
 
   const importMutation = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your deck'),
     mutationFn: () =>
       apiSend<{ ok?: boolean; created?: number; rejected?: { index: number; issues: string[] }[] }>(
         '/api/cards?bulk=1',

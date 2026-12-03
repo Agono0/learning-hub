@@ -9,9 +9,9 @@ import React from 'react'
  *   self-explanation effects) → key terms hidden until tapped (retrieval, not
  *   re-reading) → practice (every exercise is a scheduled review card) →
  *   reflection prompts (elaboration) → complete.
- * Study time is counted only while the page is visible.
+ * No study time is counted or sent: a lesson view is a completion event (LMS-206 rule 1).
  */
-import { Suspense, useEffect, useRef, useState } from 'react'
+import { Suspense, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
@@ -32,35 +32,19 @@ import { ExercisePractice } from '@/ui/exercises'
 import { ContentBlock, ContentText } from '@/components/ContentText'
 import { ClayIn, staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 type Content = NonNullable<LessonView['lesson']['content']>
 
-/** Report visible study time every minute (and on leave) while the lesson is open. */
-function useStudyTimer(lessonId: number | null) {
-  const pending = useRef(0)
+/**
+ * Opening a lesson reports that it started, and nothing else: no timer, no time on page, no scroll
+ * depth (LMS-206 rule 1). A lesson view is a completion event, not a recording of the session.
+ */
+function useLessonStart(lessonId: number | null) {
   useEffect(() => {
     if (lessonId === null) return
     void curriculumApi.lessonAction(lessonId, { action: 'start' })
-    const tick = setInterval(() => {
-      if (document.visibilityState === 'visible') pending.current += 1
-    }, 1000)
-    const flush = () => {
-      if (pending.current > 0) {
-        const seconds = pending.current
-        pending.current = 0
-        void curriculumApi
-          .lessonAction(lessonId, { action: 'time', timeSpentSec: seconds })
-          .catch(() => undefined)
-      }
-    }
-    const report = setInterval(flush, 60_000)
-    return () => {
-      clearInterval(tick)
-      clearInterval(report)
-      flush()
-    }
   }, [lessonId])
-  return pending
 }
 
 function WorkedExample({
@@ -139,7 +123,7 @@ function KeyTerms({ terms }: { terms: NonNullable<Content['keyTerms']> }) {
               onClick={() =>
                 setOpen((s) => new Set(s.has(i) ? [...s].filter((x) => x !== i) : [...s, i]))
               }
-              className="rounded-xl border border-neutral-200 p-3 text-left dark:border-(--hub-border)"
+              className="rounded-xl border border-neutral-200 p-3 text-start dark:border-(--hub-border)"
             >
               <dt className="font-medium">{t.term}</dt>
               <dd
@@ -195,7 +179,7 @@ function PracticeSection({
 function Lesson() {
   const id = useIdParam()
   const qc = useQueryClient()
-  const pending = useStudyTimer(id)
+  useLessonStart(id)
   const [reflections, setReflections] = useState<string[]>([])
   const [answered, setAnswered] = useState(0)
   const [pretestOpen, setPretestOpen] = useState(false)
@@ -207,15 +191,8 @@ function Lesson() {
   })
 
   const complete = useMutation({
-    mutationFn: () => {
-      const seconds = pending.current
-      pending.current = 0
-      return curriculumApi.lessonAction(id!, {
-        action: 'complete',
-        reflections,
-        timeSpentSec: seconds,
-      })
-    },
+    onError: (err) => reportWriteFailure(err, 'your lesson progress'),
+    mutationFn: () => curriculumApi.lessonAction(id!, { action: 'complete', reflections }),
     onSuccess: () => qc.invalidateQueries({ queryKey: curriculumKeys.all }),
   })
 
@@ -434,7 +411,7 @@ function Lesson() {
                   >
                     {r.title} <ExternalLink className="h-3 w-3" />
                   </a>
-                  {r.kind && <span className="ml-1 text-xs text-tertiary">({r.kind})</span>}
+                  {r.kind && <span className="ms-1 text-xs text-tertiary">({r.kind})</span>}
                 </li>
               ))}
             </ul>

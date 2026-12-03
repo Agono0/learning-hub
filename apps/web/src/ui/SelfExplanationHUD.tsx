@@ -120,7 +120,7 @@ export function SelfExplanationHUD({
 
           {/* Retention Multiplier Display */}
           <div className="panel-inset p-2.5 flex items-center justify-between">
-            <div className="text-[11px] text-tertiary">
+            <div className="text-11 text-tertiary">
               <span className="block font-medium text-strong">FSRS Retention Multiplier:</span>
               <span>Chi (1989) Additive Potentiation</span>
             </div>
@@ -129,7 +129,7 @@ export function SelfExplanationHUD({
             </span>
           </div>
 
-          <p className="text-[11px] text-tertiary leading-tight">{config.description}</p>
+          <p className="text-11 text-tertiary leading-tight">{config.description}</p>
         </div>
 
         {/* Right Column: Rule-Naming & Schema Inversion Verification (7 cols) */}
@@ -139,14 +139,14 @@ export function SelfExplanationHUD({
               <Award className="h-4 w-4 text-status-success-text" /> Cognitive Dual-Check
               Verifications
             </span>
-            <span className="text-[10px] text-tertiary">Aleven (2002) • Renkl (2002)</span>
+            <span className="text-10 text-tertiary">Aleven (2002) • Renkl (2002)</span>
           </div>
 
           {/* Dual Check Cards: Rule Naming & Schema Inversion */}
           <div className="grid grid-cols-2 gap-2 text-xs">
             {/* Rule Naming Verification */}
             <div className="panel-inset p-2.5 space-y-1">
-              <div className="flex items-center justify-between text-[11px] text-tertiary">
+              <div className="flex items-center justify-between text-11 text-tertiary">
                 <span className="flex items-center gap-1 font-medium">
                   <Target className="h-3.5 w-3.5 text-ac-text" /> Rule Naming
                 </span>
@@ -160,10 +160,10 @@ export function SelfExplanationHUD({
                   <HelpCircle className="h-3.5 w-3.5 text-tertiary" />
                 )}
               </div>
-              <div className="text-[11px] font-semibold text-strong truncate">
+              <div className="text-11 font-semibold text-strong truncate">
                 {activeRuleName ?? 'Select Governing Rule'}
               </div>
-              <span className="text-[10px] text-tertiary block">
+              <span className="text-10 text-tertiary block">
                 {telemetry?.ruleNamingAccuracy
                   ? 'Axiom accurately articulated'
                   : 'Requires governing theorem'}
@@ -172,7 +172,7 @@ export function SelfExplanationHUD({
 
             {/* Schema Inversion Verification */}
             <div className="panel-inset p-2.5 space-y-1">
-              <div className="flex items-center justify-between text-[11px] text-tertiary">
+              <div className="flex items-center justify-between text-11 text-tertiary">
                 <span className="flex items-center gap-1 font-medium">
                   <Zap className="h-3.5 w-3.5 text-status-warning-text" /> Schema Inversion
                 </span>
@@ -186,12 +186,12 @@ export function SelfExplanationHUD({
                   <HelpCircle className="h-3.5 w-3.5 text-tertiary" />
                 )}
               </div>
-              <div className="text-[11px] font-semibold text-strong truncate">
+              <div className="text-11 font-semibold text-strong truncate">
                 {telemetry?.inversionMastery
                   ? 'Boundary Invariant Verified'
                   : 'Counterfactual Pending'}
               </div>
-              <span className="text-[10px] text-tertiary block">
+              <span className="text-10 text-tertiary block">
                 {telemetry?.inversionMastery
                   ? 'Diagnosed failure consequence'
                   : 'Test boundary conditions'}
@@ -201,7 +201,7 @@ export function SelfExplanationHUD({
 
           {/* Keyword Coverage Meter */}
           <div>
-            <div className="flex items-center justify-between text-[11px] text-tertiary mb-1">
+            <div className="flex items-center justify-between text-11 text-tertiary mb-1">
               <span>Mechanistic Keyword Alignment:</span>
               <span className="font-mono font-semibold text-strong">
                 {telemetry ? `${Math.round(telemetry.mechanisticKeywordCoverage * 100)}%` : '0%'}

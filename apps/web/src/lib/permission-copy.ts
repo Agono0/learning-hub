@@ -1,18 +1,13 @@
-/**
- * Localized permission copy. The core catalog stays the English source of truth (and the fallback
- * for any id or step without a catalog key), so a permission added later still renders.
- */
-import { createTranslator } from '@learning-hub/core'
 import {
   PERMISSION_CATALOG,
   type PermissionId,
   type PermissionPlatform,
   type PermissionStatus,
 } from '@learning-hub/core/permissions'
-import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function usePermissionCopy() {
-  const { t } = createTranslator(useStoredSetting<string>('language.locale'))
+  const { t } = useAppTranslator()
   const copy = (key: string, fallback: string, params?: Record<string, string | number>) => {
     const v = t(key, params)
     return v === key ? fallback : v

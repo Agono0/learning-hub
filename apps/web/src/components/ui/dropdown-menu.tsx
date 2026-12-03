@@ -31,7 +31,7 @@
  * `data-highlighted` attributes are preserved for styling and tests.
  *
  * Motion law: a single entrance — fade + scale 0.97 on the kit clay spring
- * (`claySpring` from `@/lib/motion`), transform/opacity only, gated by
+ * (the settle transition from `@/motion`), transform/opacity only, gated by
  * {@link motionOK} (reduced-motion / e-ink renders instantly). There is no
  * exit animation by design: Radix unmounts the menu content on close (its
  * presence logic only defers removal for CSS keyframe animations, which
@@ -41,13 +41,19 @@
  * server-side.
  */
 
-import { motion } from 'framer-motion'
+import { duration, ease, motion } from '@/motion'
+
 import { Check, ChevronRight, Circle } from 'lucide-react'
 import { DropdownMenu as DropdownMenuPrimitive } from 'radix-ui'
 import React, { type ComponentProps } from 'react'
-import { claySpring, motionOK } from '@/lib/motion'
+import { motionOK } from '@/lib/motion'
 import { cn } from './lib'
 
+/** Physics contract (blueprint §3): tokens only, never ad-hoc numbers. */
+const settleEase: [number, number, number, number] = [...ease.settle]
+const enterEase: [number, number, number, number] = [...ease.enter]
+const exitEase: [number, number, number, number] = [...ease.exit]
+const popTransition = { duration: duration.instant / 1000, ease: settleEase }
 /** Props of the dropdown root (Radix `DropdownMenu.Root`). */
 export type DropdownMenuProps = ComponentProps<typeof DropdownMenuPrimitive.Root>
 
@@ -89,7 +95,7 @@ const PANEL_CLASSES =
 
 /** Item base shared by items, sub-triggers and the selectable item kinds. */
 const ITEM_CLASSES =
-  "relative flex cursor-pointer select-none items-center gap-2 rounded-lg px-2 py-2 text-sm text-body outline-none transition-colors data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [@media(pointer:coarse)]:min-h-11"
+  "relative flex cursor-pointer select-none items-center gap-2 rounded-lg px-2 py-2 text-sm text-body outline-none transition-colors data-disabled:pointer-events-none data-disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4 [@media(pointer:coarse)]:min-h-11 focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)"
 
 // Created once at module scope — recreating motion components per render would
 // remount the underlying element and kill the entrance animation.
@@ -134,7 +140,7 @@ export function DropdownMenuContent({
         className={cn(PANEL_CLASSES, className)}
         initial={animated ? { opacity: 0, scale: 0.97 } : false}
         animate={{ opacity: 1, scale: 1 }}
-        transition={claySpring}
+        transition={popTransition}
       />
     </DropdownMenuPrimitive.Portal>
   )
@@ -169,7 +175,7 @@ export function DropdownMenuItem({
       data-variant={variant}
       className={cn(
         ITEM_CLASSES,
-        inset && 'pl-8',
+        inset && 'ps-8',
         'focus:bg-hub-accent/10 focus:text-strong',
         variant === 'destructive' &&
           'text-rose-400 focus:bg-rose-500/10 focus:text-rose-400 [&_svg]:text-rose-400',
@@ -191,10 +197,10 @@ export function DropdownMenuCheckboxItem({
     <DropdownMenuPrimitive.CheckboxItem
       data-slot="dropdown-menu-checkbox-item"
       data-inset={inset}
-      className={cn(ITEM_CLASSES, 'pl-8', 'focus:bg-hub-accent/10 focus:text-strong', className)}
+      className={cn(ITEM_CLASSES, 'ps-8', 'focus:bg-hub-accent/10 focus:text-strong', className)}
       {...props}
     >
-      <span className="pointer-events-none absolute left-2 flex h-3.5 w-3.5 items-center justify-center">
+      <span className="pointer-events-none absolute start-2 flex h-3.5 w-3.5 items-center justify-center">
         <DropdownMenuPrimitive.ItemIndicator>
           <Check className="h-4 w-4" aria-hidden />
         </DropdownMenuPrimitive.ItemIndicator>
@@ -215,10 +221,10 @@ export function DropdownMenuRadioItem({
     <DropdownMenuPrimitive.RadioItem
       data-slot="dropdown-menu-radio-item"
       data-inset={inset}
-      className={cn(ITEM_CLASSES, 'pl-8', 'focus:bg-hub-accent/10 focus:text-strong', className)}
+      className={cn(ITEM_CLASSES, 'ps-8', 'focus:bg-hub-accent/10 focus:text-strong', className)}
       {...props}
     >
-      <span className="pointer-events-none absolute left-2 flex h-3.5 w-3.5 items-center justify-center">
+      <span className="pointer-events-none absolute start-2 flex h-3.5 w-3.5 items-center justify-center">
         <DropdownMenuPrimitive.ItemIndicator>
           <Circle className="h-2 w-2 fill-current" aria-hidden />
         </DropdownMenuPrimitive.ItemIndicator>
@@ -240,7 +246,7 @@ export function DropdownMenuLabel({
       data-inset={inset}
       className={cn(
         'px-2 py-1.5 text-xs font-semibold tracking-wide uppercase text-tertiary',
-        inset && 'pl-8',
+        inset && 'ps-8',
         className,
       )}
       {...props}
@@ -268,7 +274,7 @@ export function DropdownMenuShortcut(props: ComponentProps<'span'>) {
   return (
     <span
       data-slot="dropdown-menu-shortcut"
-      className={cn('ml-auto text-xs tracking-widest text-faint', className)}
+      className={cn('ms-auto text-xs tracking-widest text-faint', className)}
       {...rest}
     />
   )
@@ -294,7 +300,7 @@ export function DropdownMenuSubTrigger(
       {...rest}
     >
       {children}
-      <ChevronRight className="ml-auto h-4 w-4" aria-hidden />
+      <ChevronRight className="ms-auto h-4 w-4" aria-hidden />
     </DropdownMenuPrimitive.SubTrigger>
   )
 }
@@ -318,7 +324,7 @@ export function DropdownMenuSubContent({
       className={cn(PANEL_CLASSES, className)}
       initial={animated ? { opacity: 0, scale: 0.97 } : false}
       animate={{ opacity: 1, scale: 1 }}
-      transition={claySpring}
+      transition={popTransition}
     />
   )
 }

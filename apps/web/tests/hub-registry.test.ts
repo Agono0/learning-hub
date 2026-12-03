@@ -8,9 +8,11 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative, resolve, sep } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { findProblems, loadTree } from '../../../scripts/check-hub-registry.mjs'
 import { HUB_METHODS, matchRoute, registeredRoutes } from '@/hub/handlers-registry'
 
 const API_DIR = resolve(__dirname, '../app/api')
+const HANDLERS_DIR = resolve(__dirname, '../src/server/handlers')
 
 function routeFiles(dir: string): string[] {
   const out: string[] = []
@@ -64,6 +66,33 @@ describe('hub handler registry', () => {
       .map((r) => `${r.method} ${r.path}`)
       .filter((key) => !shimmed.has(key))
     expect(missing).toEqual([])
+  })
+
+  /**
+   * The direction that was missing, and the one that let `tasks/trash/restore` ship unreachable: a
+   * handler file under `src/server/handlers/**` that the registry never imports, or imports and
+   * never adds, exists, typechecks and passes its own test while no request can reach it in either
+   * runtime. The two tests above walk `app/api`; a handler with no shim is invisible to both.
+   */
+  /**
+   * The direction that was missing, and the one that let `tasks/trash/restore` ship unreachable: a
+   * handler module under `src/server/handlers/**` that the registry never imports, or imports and
+   * never adds, exists, typechecks and passes its own test while no request can reach it in either
+   * runtime. The two tests above walk `app/api`; a handler with no shim is invisible to both.
+   *
+   * This runs the same code as `scripts/check-hub-registry.mjs` rather than a second copy of the
+   * rule, so the two cannot drift: a handler is any module exporting an HTTP method (not only a
+   * file called route.ts), and a handler whose route file lives outside `app/api` is a category
+   * (`non-api-route`), not an exemption.
+   */
+  it('imports every handler module and registers every import', () => {
+    const tree = loadTree(resolve(__dirname, '../../..'))
+    expect(tree.handlers.length).toBeGreaterThan(0)
+    expect(findProblems(tree)).toEqual([])
+    const unregistered = tree.handlers.filter(
+      (h) => !tree.nonApiRouted.has(h.rel) && !tree.registry.includes(`/server/handlers/${h.rel}`),
+    )
+    expect(unregistered.map((h) => h.rel)).toEqual([])
   })
 
   it('prefers literal segments over dynamic ones', () => {
