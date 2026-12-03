@@ -5,7 +5,7 @@ Header: code read on branch docs/product-spec-1 (head 001cacf429b46026bbbd65e1d3
 ### JRA-201 The unique date index and the select-then-insert upsert
 
 - **Parent / sub-features:** area 33. Siblings JRA-202 (which day is today), JRA-203 (back and future dates), JRA-204 (consumers that count days).
-- **What it does:** AS-BUILT: there is at most one journal row per date, enforced by the unique index `journal_date_idx`. The upsert reads the row for the date first, then updates or inserts. DISC-392 in `../26-local-sync-device-discovery/102-db-repos-planning-focus.md` says journal writes run inside `withTransaction`; in the shipped code only `setJournalAiInsight` does. The divergence stays open for reconciliation.
+- **What it does:** AS-BUILT: there is at most one journal row per date, enforced by the unique index `journal_date_idx`. The upsert reads the row for the date first, then updates or inserts. DISC-392 in `../26-local-sync-device-discovery/102-db-repos-planning-focus.md` says journal writes run inside `withTransaction`, and every write path now does: the upsert opens one at `packages/db/src/repos/journal.ts:108`, the delete at line 166, and `setJournalAiInsight` at line 186. The earlier reading that only the insight write was transactional is out of date.
 - **Rules and edge cases:**
   - 1. `upsertJournalEntry` runs a select and then an insert as separate statements on the plain handle, with no `ON CONFLICT` clause. Two writers that both see no row for a date race, and the second insert fails on the unique index.
   - 2. The failure surfaces as a thrown error from the route handler. The person sees no message on the page because the save mutation has no error handler.

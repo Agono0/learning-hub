@@ -14,7 +14,12 @@
  * which is the one legitimate place to read it).
  */
 import { useEffect } from 'react'
-import { trackedTitle, workContextTotals, type WorkContextTask } from '@learning-hub/core'
+import {
+  DEFAULT_TAB_TITLE,
+  trackedTitle,
+  workContextTotals,
+  type WorkContextTask,
+} from '@learning-hub/core'
 import { trackedOnDay } from '@learning-hub/core'
 
 export interface TrackedTitleTask extends WorkContextTask {
@@ -63,7 +68,7 @@ export function useTrackedTitle({
   // the tab bar after unmount).
   useEffect(() => {
     return () => {
-      if (typeof document !== 'undefined') document.title = 'Learning HUB'
+      if (typeof document !== 'undefined') document.title = DEFAULT_TAB_TITLE
     }
   }, [])
 }

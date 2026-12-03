@@ -15,6 +15,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { updateSettingsSchema } from '@learning-hub/core/update'
 import { UpdatesSettingsSection } from '../src/components/UpdatesSettingsSection'
 import { loadUpdateSettings, saveUpdateSettings } from '../src/lib/updates'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+const en = createTranslator('en').t
 
 /**
  * The lib guards on `window` (hydration safety), so the stub has to provide
@@ -52,7 +54,7 @@ describe('UpdatesSettingsSection (SSR-safe)', () => {
     expect(html).toContain('Check interval')
     expect(html).toContain('Every 6 hours')
     expect(html).toContain('Check now')
-    expect(html).toContain('Stored on this device only')
+    expect(html).toContain(en('updates.intro'))
     // Play-store callout must NOT render for the default (self-update on) build.
     expect(html).not.toContain('App store build')
     // Android-only toggle stays hidden until platform detection runs client-side.
@@ -66,7 +68,7 @@ describe('UpdatesSettingsSection (SSR-safe)', () => {
       (await import('../src/components/UpdatesSettingsSection')) as typeof import('../src/components/UpdatesSettingsSection')
     const html = renderToString(React.createElement(FreshSection))
     expect(html).toContain('App store build')
-    expect(html).toContain('updates arrive through the store')
+    expect(html).toContain(en('updates.store.body'))
     // Controls are disabled when self-update is off (baked at build time).
     expect(html).toContain('disabled')
   })

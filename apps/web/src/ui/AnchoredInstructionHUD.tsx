@@ -105,7 +105,7 @@ export function AnchoredInstructionHUD({
             <span className="font-semibold text-strong">{evaluation.ikrs}/100</span>
           </div>
           <ProgressBar value={evaluation.ikrs} className="h-2" />
-          <p className="text-[11px] text-secondary leading-tight">
+          <p className="text-11 text-secondary leading-tight">
             Composite situated mastery overcoming abstract formula inertia (CTGV 1990).
           </p>
         </div>
@@ -120,7 +120,7 @@ export function AnchoredInstructionHUD({
             <span className="font-semibold text-strong">{evaluation.sgai}/100</span>
           </div>
           <ProgressBar value={evaluation.sgai} className="h-2" />
-          <p className="text-[11px] text-secondary leading-tight">
+          <p className="text-11 text-secondary leading-tight">
             Prerequisite dependency DAG sequencing and mathematical chunking (Catrambone 1998).
           </p>
         </div>
@@ -138,7 +138,7 @@ export function AnchoredInstructionHUD({
             value={evaluation.eier}
             className={`h-2 ${evaluation.eier < 50 ? 'accent-rose-500' : ''}`}
           />
-          <p className="text-[11px] text-secondary leading-tight">
+          <p className="text-11 text-secondary leading-tight">
             Signal discrimination vs narrative distractor rejection from story anchor.
           </p>
         </div>
@@ -153,7 +153,7 @@ export function AnchoredInstructionHUD({
             <span className="font-semibold text-strong">{evaluation.cpr}/100</span>
           </div>
           <ProgressBar value={evaluation.cpr} className="h-2" />
-          <p className="text-[11px] text-secondary leading-tight">
+          <p className="text-11 text-secondary leading-tight">
             Boundary condition adherence, safety reserves, and trade-off calculation.
           </p>
         </div>
@@ -164,7 +164,7 @@ export function AnchoredInstructionHUD({
         <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface p-3 space-y-2">
           <div className="text-xs font-semibold text-strong flex items-center justify-between">
             <span>Sub-Goal Execution Status &amp; Dependency Verification:</span>
-            <span className="text-[11px] text-secondary">
+            <span className="text-11 text-secondary">
               {evaluation.subGoalFeedback.filter((f) => f.status === 'optimal').length} /{' '}
               {evaluation.subGoalFeedback.length} Optimal
             </span>
@@ -195,7 +195,7 @@ export function AnchoredInstructionHUD({
                       {fb.status}
                     </Badge>
                   </div>
-                  <p className="text-[11px] text-secondary leading-snug">{fb.message}</p>
+                  <p className="text-11 text-secondary leading-snug">{fb.message}</p>
                 </div>
               </div>
             ))}

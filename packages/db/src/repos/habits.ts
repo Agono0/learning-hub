@@ -170,7 +170,7 @@ export function deleteHabit(
   opts: { db?: LearningHubDB } = {},
 ): { ok: boolean; archived: boolean } {
   const db = opts.db ?? getDb()
-  const commit = pendingTombstone('habits', id, Boolean(opts.db))
+  const commit = pendingTombstone('habits', id, opts.db)
   try {
     db.delete(habits).where(eq(habits.id, id)).run()
     commit()

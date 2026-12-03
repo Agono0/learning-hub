@@ -21,7 +21,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Each has reduced version.
 - **Test plan:** Review.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` the catalog is now owned by `packages/core/src/transitions/catalog.ts` (verified by running, 4 cases in `packages/core/tests/catalog.test.ts`): `TRANSITIONS` holds one row per transition with its duration and its reduced version, `overBudgetIds` is empty because `MAX_TRANSITION_MS` (300) is checked over the table, `durationFor` gives a fade a short 120 ms and a `none` zero so reduced motion means less motion rather than a faster animation, and `NO_PARALLAX` records that the app uses none. Still open: no surface reads the catalog, so the durations in the screens are still their own.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TRN-002 Screen change focus rules
@@ -65,7 +65,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Reduced forces none.
 - **Test plan:** UI test.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` the page turn is now owned by `packages/core/src/transitions/page.ts` (verified by running, 3 cases in `packages/core/tests/page.test.ts`): `PAGE_TURN_STYLES` is slide, fade and none with `DEFAULT_PAGE_TURN` a fade, `pageTurnStyle` uses the reader's choice and forces `none` when motion is reduced, and `pageTurnMs` is zero for an instant turn. Still open: the reader is not built and no screen uses the style.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TRN-004 Modal and sheet motion
@@ -87,7 +87,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Fade alt works.
 - **Test plan:** UI test.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` the sheet motion is now owned by `packages/core/src/transitions/sheets.ts` (verified by running, 4 cases in `packages/core/tests/sheets.test.ts`): `sheetDistance` caps the travel at `SHEET_DISTANCE_CAP_PX` (24), `sheetMotion` fades when motion is reduced, `dismissalRoutes` always includes a button and Escape as well as the gesture, and `SHEET_HAS_SCRIM` records the scrim. Still open: no sheet uses it, so nothing caps the distance on a real screen yet.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TRN-005 Loading and progress motion

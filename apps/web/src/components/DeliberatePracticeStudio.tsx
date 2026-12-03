@@ -45,6 +45,7 @@ import {
   Target,
   Wrench,
 } from 'lucide-react'
+import { MotionSurface } from '@/motion'
 
 type StudioTab = 'drills' | 'impasse' | 'taxonomy' | 'deck'
 
@@ -362,9 +363,10 @@ export function DeliberatePracticeStudio() {
 
   return (
     <div className="space-y-6">
+      <MotionSurface id="studio.deliberate-practice" className="space-y-6">
       {/* Toast alert */}
       {toastMessage && (
-        <div className="fixed bottom-5 right-5 z-50 rounded-lg bg-neutral-900 dark:bg-neutral-100 px-4 py-2.5 text-xs text-white dark:text-neutral-900 shadow-lg transition-all">
+        <div className="fixed bottom-5 end-5 z-50 rounded-lg bg-neutral-900 dark:bg-neutral-100 px-4 py-2.5 text-xs text-white dark:text-neutral-900 shadow-lg transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]">
           {toastMessage}
         </div>
       )}
@@ -533,7 +535,7 @@ export function DeliberatePracticeStudio() {
                             key={opt.id}
                             type="button"
                             onClick={() => handleAnswerSelect(drill.id, opt.id)}
-                            className={`w-full text-left rounded-md px-3.5 py-2.5 text-xs transition-colors border ${optionStyle}`}
+                            className={`w-full text-start rounded-md px-3.5 py-2.5 text-xs transition-colors border ${optionStyle}`}
                           >
                             {opt.text}
                           </button>
@@ -566,13 +568,13 @@ export function DeliberatePracticeStudio() {
                                 if (matched) setActiveImpasseId(matched.id)
                                 setActiveTab('impasse')
                               }}
-                              className="underline hover:text-strong text-[11px]"
+                              className="underline hover:text-strong text-11"
                             >
                               Resolve in Impasse Crucible →
                             </button>
                           )}
                         </div>
-                        <p className="text-[11px] leading-relaxed">
+                        <p className="text-11 leading-relaxed">
                           {drill.options.find((o) => o.id === answer.optionId)?.diagnosticFeedback}
                         </p>
                       </div>
@@ -609,7 +611,7 @@ export function DeliberatePracticeStudio() {
                 return (
                   <div
                     key={checkpoint.id}
-                    className={`rounded-xl border p-5 space-y-4 text-xs transition-all ${
+                    className={`rounded-xl border p-5 space-y-4 text-xs transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                       isRepaired
                         ? 'border-emerald-500/40 bg-emerald-500/5'
                         : activeImpasseId === checkpoint.id
@@ -670,7 +672,7 @@ export function DeliberatePracticeStudio() {
                       <span className="font-semibold text-strong block">
                         Metacognitive Invariant Prompts:
                       </span>
-                      <ul className="list-disc pl-4 space-y-1 text-secondary">
+                      <ul className="list-disc ps-4 space-y-1 text-secondary">
                         {checkpoint.reflectionQuestions.map((q, qIdx) => (
                           <li key={qIdx}>{q}</li>
                         ))}
@@ -685,12 +687,12 @@ export function DeliberatePracticeStudio() {
                       >
                         {isRepaired ? (
                           <>
-                            <CheckCircle2 className="h-4 w-4 mr-1.5 text-status-success-text" />
+                            <CheckCircle2 className="h-4 w-4 me-1.5 text-status-success-text" />
                             Impasse Consolidated
                           </>
                         ) : (
                           <>
-                            <Wrench className="h-4 w-4 mr-1.5" />
+                            <Wrench className="h-4 w-4 me-1.5" />
                             Consolidate Schema Repair
                           </>
                         )}
@@ -809,7 +811,7 @@ export function DeliberatePracticeStudio() {
             </div>
 
             <Button variant="ghost" onClick={handleCopyDeck}>
-              <Copy className="h-4 w-4 mr-1.5" />
+              <Copy className="h-4 w-4 me-1.5" />
               Copy Deck JSON
             </Button>
           </div>
@@ -842,10 +844,10 @@ export function DeliberatePracticeStudio() {
                 </div>
 
                 <div className="pt-2 border-t border-neutral-200 dark:border-(--hub-border) space-y-1.5 text-secondary">
-                  <div className="rounded bg-rose-500/10 p-2 text-danger-text text-[11px]">
+                  <div className="rounded bg-rose-500/10 p-2 text-danger-text text-11">
                     {card.erroneousImpasse}
                   </div>
-                  <div className="rounded bg-emerald-500/10 p-2 text-status-success-text dark:text-status-success-text text-[11px]">
+                  <div className="rounded bg-emerald-500/10 p-2 text-status-success-text dark:text-status-success-text text-11">
                     <span className="font-semibold block">Repair Invariant:</span>
                     {card.schemaRepairSolution}
                   </div>
@@ -855,6 +857,7 @@ export function DeliberatePracticeStudio() {
           </div>
         </div>
       )}
+      </MotionSurface>
     </div>
   )
 }

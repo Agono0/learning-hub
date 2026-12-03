@@ -22,6 +22,7 @@ export function PageFooterLine({
   locale,
   editable = false,
   onChange,
+  surface = 'page',
   className,
 }: {
   /** The line the page holds, or null. */
@@ -30,10 +31,12 @@ export function PageFooterLine({
   /** The page menu writes the line; the page's end only reads it. */
   editable?: boolean
   onChange?: (footer: string) => void
+  /** 'print' draws the paper form, in the page's own text size (DSG-14602.5). */
+  surface?: 'page' | 'print'
   className?: string
 }) {
   const { t, dir } = useMemo(() => createTranslator(locale), [locale])
-  const view = footerLineView({ footer })
+  const view = footerLineView({ footer, surface })
   const limit = footerLimitNotice(footer ?? '')
 
   if (editable) {
@@ -47,7 +50,7 @@ export function PageFooterLine({
           className="w-full rounded-xl bg-transparent px-1 py-1 text-xs text-secondary hover:bg-neutral-900/[0.03] focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none dark:hover:bg-white/[0.04]"
         />
         {limit && (
-          <p data-footer-limit className="text-[11px] text-tertiary">
+          <p data-footer-limit className="text-11 text-tertiary">
             {t(FOOTER_LIMIT_KEY, { max: FOOTER_MAX_CHARS })}
           </p>
         )}
@@ -61,7 +64,12 @@ export function PageFooterLine({
     <footer
       dir={dir}
       data-page-footer
-      className={cx('mt-6 truncate text-xs whitespace-nowrap text-tertiary', className)}
+      data-surface={surface}
+      className={cx(
+        'mt-6 truncate whitespace-nowrap text-tertiary',
+        surface === 'print' ? 'text-base' : 'text-xs',
+        className,
+      )}
     >
       {clampFooter(view.text)}
     </footer>

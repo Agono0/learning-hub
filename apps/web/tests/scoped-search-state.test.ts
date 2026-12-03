@@ -17,16 +17,18 @@ const response = {
 }
 describe('query-scoped result state', () => {
   it('normalizes keys and keeps query/scope separate without serializing SQL', () => {
-    expect(searchKey('  a b  ', 'note')).toBe(searchKey('a b', 'note'))
-    expect(searchKey('a', 'note')).not.toBe(searchKey('a', 'card'))
-    expect(searchRequest(' x ', 'quote', 24)).toEqual({
+    expect(searchKey('  a b  ', 'notes')).toBe(searchKey('a b', 'notes'))
+    expect(searchKey('a', 'notes')).not.toBe(searchKey('a', 'cards'))
+    // QRY-006: a scope asks for a group of kinds, 25 to a page; `All` keeps the capped overview.
+    expect(searchRequest(' x ', 'notes', 25)).toEqual({
       q: 'x',
-      kind: 'quote',
-      limit: 24,
-      offset: 24,
+      scope: 'notes',
+      limit: 25,
+      offset: 25,
     })
+    expect(searchRequest('x', 'all').limit).toBe(24)
     expect(searchScopeLabel('all')).toContain('overview')
-    expect(searchScopeLabel('quote')).toBe('Quotes')
+    expect(searchScopeLabel('notes')).toBe('Notes')
   })
   it('clears data on a fresh scope and rejects late responses/errors', () => {
     const old = finishSearch(beginSearch('old'), 'old', response, 0)
