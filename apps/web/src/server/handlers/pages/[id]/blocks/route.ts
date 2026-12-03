@@ -33,6 +33,7 @@ import {
 } from '@learning-hub/core/blocks/index'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { appendPageAudit } from '@learning-hub/db'
 import { pageAction, pageScope } from '../../route'
 
 type Context = { params: Promise<{ id: string }> }
@@ -135,7 +136,8 @@ function blockError(error: unknown): never {
 }
 
 export const GET = withRoute(async (req: Request, ctx: Context) => {
-  requirePrincipal(req)
+  // LH-AUTH: a reader with any page role reads the blocks; pageScope decides.
+  requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params
   const workspaceId = pageScope(req)
   return pageAction(() => {
@@ -146,9 +148,10 @@ export const GET = withRoute(async (req: Request, ctx: Context) => {
 })
 
 export const POST = withRoute(async (req: Request, ctx: Context) => {
-  requirePrincipal(req)
+  // LH-AUTH: an editor writes blocks, and the audit row carries the editor's own actor id.
+  const principal = requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.edit')
   const input = await readJson(req, body)
   return pageAction(() => {
     const detail = getStoredPage(id, workspaceId)
@@ -244,6 +247,17 @@ export const POST = withRoute(async (req: Request, ctx: Context) => {
     } catch (error) {
       blockError(error)
     }
+  }).then((response) => {
+    // LH-AUTH: the write succeeded, so the page audit log records who made it. Blocks carry no
+    // author of their own, and the audit row is the one place a member's edit is attributed.
+    appendPageAudit({
+      workspaceId,
+      pageId: id,
+      action: 'edit',
+      actorId: principal.actorId,
+      detail: 'blocks',
+    })
+    return response
   })
 })
 
@@ -306,9 +320,10 @@ const opsBody = z.object({ ops: z.array(blockOpSchema).min(1).max(200) }).strict
 
 /** PATCH: `{ ops: [...] }` applied in order, answering with the resulting tree. */
 export const PATCH = withRoute(async (req: Request, ctx: Context) => {
-  requirePrincipal(req)
+  // LH-AUTH: an editor writes blocks, and the audit row carries the editor's own actor id.
+  const principal = requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.edit')
   const input = await readJson(req, opsBody)
   return pageAction(() => {
     const detail = getStoredPage(id, workspaceId)
@@ -324,5 +339,16 @@ export const PATCH = withRoute(async (req: Request, ctx: Context) => {
     } catch (error) {
       blockError(error)
     }
+  }).then((response) => {
+    // LH-AUTH: the write succeeded, so the page audit log records who made it. Blocks carry no
+    // author of their own, and the audit row is the one place a member's edit is attributed.
+    appendPageAudit({
+      workspaceId,
+      pageId: id,
+      action: 'edit',
+      actorId: principal.actorId,
+      detail: 'blocks',
+    })
+    return response
   })
 })

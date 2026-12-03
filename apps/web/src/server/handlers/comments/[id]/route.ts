@@ -27,10 +27,13 @@ async function scopedCommentId(req: Request, ctx: Context): Promise<string> {
 const editSchema = z.object({ body: z.string().min(1).max(4000) }).strict()
 
 export const PATCH = withRoute(async (req: Request, ctx: Context) => {
-  requirePrincipal(req)
+  // LH-AUTH: a member who wrote a comment edits it as themselves. The author is the verified
+  // principal, so the edit window and the author rule in `checkCommentEdit` judge the person who
+  // actually wrote it instead of the local-user constant every comment used to carry.
+  const principal = requirePrincipal(req, { allowMember: true })
   const id = await scopedCommentId(req, ctx)
   const input = await readJson(req, editSchema)
-  const outcome = editCommentBody({ id, actorId: LOCAL_ACTOR_ID, body: input.body })
+  const outcome = editCommentBody({ id, actorId: principal.actorId, body: input.body })
   if (!outcome.ok) refuse(outcome.key)
   return Response.json({ ok: true, comment: outcome.comment })
 })
