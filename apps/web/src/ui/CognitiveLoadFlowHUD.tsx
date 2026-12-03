@@ -111,7 +111,7 @@ export function CognitiveLoadFlowHUD({
               <span className="text-xs font-semibold uppercase tracking-wider text-secondary">
                 Cognitive Load & Flow State Telemetry
               </span>
-              <span className="text-[10px] px-1.5 py-0.5 rounded bg-neutral-100 dark:bg-(--hub-panel-2) text-secondary font-mono">
+              <span className="text-10 px-1.5 py-0.5 rounded bg-neutral-100 dark:bg-(--hub-panel-2) text-secondary font-mono">
                 Sweller-Paas-Csikszentmihalyi Engine
               </span>
             </div>
@@ -123,11 +123,11 @@ export function CognitiveLoadFlowHUD({
 
         <div className="flex flex-wrap items-center gap-2">
           <Badge tone={currentZone.tone} className="text-xs font-medium">
-            <Flame className="w-3.5 h-3.5 mr-1" />
+            <Flame className="w-3.5 h-3.5 me-1" />
             {currentZone.label}
           </Badge>
           <Badge tone={currentQuadrant.tone} className="text-xs font-medium">
-            <Award className="w-3.5 h-3.5 mr-1" />
+            <Award className="w-3.5 h-3.5 me-1" />
             {currentQuadrant.label}
           </Badge>
         </div>
@@ -195,7 +195,7 @@ export function CognitiveLoadFlowHUD({
             </span>
             <span className="text-xs text-secondary">E score</span>
           </div>
-          <p className="text-[10px] text-secondary truncate">
+          <p className="text-10 text-secondary truncate">
             z(P)={paasEfficiency.performanceZ.toFixed(1)} | z(R)=
             {paasEfficiency.mentalEffortZ.toFixed(1)}
           </p>
@@ -233,12 +233,12 @@ export function CognitiveLoadFlowHUD({
               Sweller Tripartite Load Decomposition (Cowan 4-Chunk Limit)
             </span>
             {tripartiteLoad.isOverloaded ? (
-              <span className="flex items-center gap-1 text-[11px] font-semibold text-danger">
+              <span className="flex items-center gap-1 text-11 font-semibold text-danger">
                 <AlertTriangle className="w-3 h-3" />
                 Overload (-{Math.abs(tripartiteLoad.freeWorkingMemoryHeadroom).toFixed(1)} ch)
               </span>
             ) : (
-              <span className="flex items-center gap-1 text-[11px] font-semibold text-success">
+              <span className="flex items-center gap-1 text-11 font-semibold text-success">
                 <CheckCircle2 className="w-3 h-3" />+
                 {tripartiteLoad.freeWorkingMemoryHeadroom.toFixed(1)} ch headroom
               </span>
@@ -290,7 +290,7 @@ export function CognitiveLoadFlowHUD({
                     ? 'danger'
                     : 'warning'
               }
-              className="text-[10px]"
+              className="text-10"
             >
               Intervention: {recommendedIntervention.replace('_', ' ')}
             </Badge>
@@ -298,27 +298,27 @@ export function CognitiveLoadFlowHUD({
 
           <div className="grid grid-cols-3 gap-2 pt-1">
             <div className="panel-inset p-2 text-center">
-              <span className="block text-[10px] text-secondary">Stability</span>
+              <span className="block text-10 text-secondary">Stability</span>
               <span className="text-xs font-bold font-mono text-strong">
                 {fsrsModulation.stabilityMultiplier.toFixed(2)}x
               </span>
             </div>
             <div className="panel-inset p-2 text-center">
-              <span className="block text-[10px] text-secondary">Difficulty Δ</span>
+              <span className="block text-10 text-secondary">Difficulty Δ</span>
               <span className="text-xs font-bold font-mono text-strong">
                 {fsrsModulation.difficultyDelta > 0 ? '+' : ''}
                 {fsrsModulation.difficultyDelta.toFixed(1)}
               </span>
             </div>
             <div className="panel-inset p-2 text-center">
-              <span className="block text-[10px] text-secondary">Interval Mult</span>
+              <span className="block text-10 text-secondary">Interval Mult</span>
               <span className="text-xs font-bold font-mono text-strong">
                 {fsrsModulation.recommendedIntervalFactor.toFixed(2)}x
               </span>
             </div>
           </div>
 
-          <p className="text-[11px] text-secondary leading-tight line-clamp-1">
+          <p className="text-11 text-secondary leading-tight line-clamp-1">
             {evaluation.recommendedScaffoldStage.instruction}
           </p>
         </div>

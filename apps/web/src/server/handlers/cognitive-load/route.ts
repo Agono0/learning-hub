@@ -17,6 +17,7 @@ import {
   evaluateComprehensiveCognitiveLoad,
 } from '@learning-hub/core/cognitive-load'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const TelemetrySchema = z.object({
   responseLatencyMs: z.number().min(0).max(3_600_000).default(3500),
@@ -39,7 +40,8 @@ const CognitiveLoadRequestSchema = z.object({
   stageIndex: z.number().int().min(1).max(3).optional(),
 })
 
-export const GET = withRoute(async () => {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   return Response.json({
     success: true,
     capacityLimit: 4.0, // Cowan (2001) working memory chunk capacity
@@ -85,7 +87,8 @@ export const GET = withRoute(async () => {
   })
 })
 
-export const POST = withRoute(async (req) => {
+export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, CognitiveLoadRequestSchema)
   const scenario =
     CALIBRATED_COGNITIVE_LOAD_SCENARIOS[body.scenarioId] ??

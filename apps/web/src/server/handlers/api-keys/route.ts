@@ -8,13 +8,15 @@
 import { z } from 'zod'
 import { apiKeysRepo } from '@learning-hub/db'
 import { readJson, readQuery, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { assertClaim, requirePrincipal } from '@/lib/auth'
 import { l7Guard } from '../l7-errors'
 
 const querySchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
 const postSchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),
-  actorId: z.string().trim().min(1).max(200),
+  // A claim, not a field: the owner is the verified principal. Sent only by callers that
+  // still assert it; absent means the route uses the session's actor.
+  actorId: z.string().trim().min(1).max(200).optional(),
   label: z.string().max(200),
   scopes: z.array(z.string().max(50)).max(50),
   expiresAt: z.number().int().positive().nullable().optional(),
@@ -27,12 +29,14 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   const b = await readJson(req, postSchema)
+  assertClaim(principal, b.actorId)
+  const actorId = principal.actorId
   const out = l7Guard(() =>
     apiKeysRepo.createApiKey({
       workspaceId: b.workspaceId,
-      principalId: b.actorId,
+      principalId: actorId,
       label: b.label,
       scopes: b.scopes,
       expiresAt: b.expiresAt ?? null,
