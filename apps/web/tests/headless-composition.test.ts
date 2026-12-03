@@ -11,7 +11,13 @@
  * composition: every area table contributes, nothing is duplicated, and the
  * parity domains shipped in TD-11 are actually reachable.
  */
+import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import {
+  analyseCompositionRoot,
+  describeCompositionFailure,
+} from '@learning-hub/core/platform-server/composition'
+import { crossAreaShadows, type AreaTable } from '@learning-hub/core/platform-server/route-areas'
 import { dispatch, prototypeExemplarRouteJson, routes } from '../../../apps/server/src/routes'
 import { advancedRoutes } from '../../../apps/server/src/routes/advanced'
 import { cognitiveRoutes } from '../../../apps/server/src/routes/cognitive'
@@ -59,7 +65,28 @@ const AREA_TABLES = [
   ['platform', platformRoutes],
 ] as const
 
+/** The same tables, in the shape the route-area analysis reads. */
+const TABLES: AreaTable[] = AREA_TABLES.map(([area, table]) => ({ area, routes: table }))
+
+/** The composition root as source, which is what the purity law is about. */
+const compositionSource = readFileSync(
+  new URL('../../../apps/server/src/routes.ts', import.meta.url),
+  'utf8',
+)
+
 describe('headless server route composition (TD-11 guard)', () => {
+  it('routes.ts is still a pure re-export, read as source', () => {
+    // The law, from the module that states it: the split only works while this file re-exports and
+    // does nothing else. Read as text because that is the property - a handler added here would
+    // compile and pass every functional test while shadowing the split.
+    const report = analyseCompositionRoot(compositionSource)
+    expect(report.pure, describeCompositionFailure(report)).toBe(true)
+  })
+
+  it('has no method+path claimed by two areas', () => {
+    expect(crossAreaShadows(TABLES)).toEqual([])
+  })
+
   it('routes.ts re-exports the real dispatcher surface', () => {
     expect(typeof dispatch).toBe('function')
     expect(typeof prototypeExemplarRouteJson).toBe('function')
