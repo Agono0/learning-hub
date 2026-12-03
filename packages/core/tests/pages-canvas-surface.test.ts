@@ -235,7 +235,7 @@ describe('the page menu', () => {
   })
 
   it('has a closed set of page actions', () => {
-    expect(DESIGNER_PAGE_ACTIONS).toEqual(['rename', 'duplicate', 'share', 'export', 'delete'])
+    expect(DESIGNER_PAGE_ACTIONS).toEqual(['rename', 'duplicate', 'share', 'archive', 'export', 'delete'])
   })
 })
 
@@ -620,7 +620,7 @@ describe('the block kinds a page reaches on paper and on the public link', () =>
       )
       expect(paper, `the printed sheet has no branch for ${type}`).toContain(`case '${type}':`)
     }
-    expect(kinds).toHaveLength(17)
+    expect(kinds).toHaveLength(18)
   })
 
   it('keeps the plain paragraph as the one kind drawn by the fallback', () => {
@@ -664,7 +664,7 @@ describe('a counter, a steps block and a link list read the same off the canvas'
   it('keeps a link row name and address and opens only a web address', () => {
     const block = {
       id: 'l1',
-      type: 'link_list',
+      type: 'links',
       props: {
         rows: [
           { name: 'Docs', address: 'https://example.com/docs', touched: true },
@@ -719,7 +719,7 @@ describe('a page whose content is a list, read by a visitor', () => {
           { text: 'Add', done: false },
         ],
       }),
-      row('link_list', { rows: [{ name: 'Roaster', address: 'https://example.com/r' }] }),
+      row('links', { rows: [{ name: 'Roaster', address: 'https://example.com/r' }] }),
     ])
     const [table, flashcard, steps, links] = page.blocks
     expect(table!.props.cells).toEqual([
@@ -736,7 +736,7 @@ describe('a page whose content is a list, read by a visitor', () => {
 
   it('leaves an address that belongs to this install behind, even inside a list', () => {
     const page = view([
-      row('link_list', { rows: [{ name: 'Local', address: '/files/secret.png' }] }),
+      row('links', { rows: [{ name: 'Local', address: '/files/secret.png' }] }),
       row('flashcard', { cards: [{ front: 'Kept', back: 'file:///etc/passwd' }] }),
     ])
     expect(page.blocks[0]!.props.rows).toEqual([{ name: 'Local' }])

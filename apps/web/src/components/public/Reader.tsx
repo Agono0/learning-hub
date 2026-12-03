@@ -19,6 +19,7 @@ import { GUEST_THEME_KEY, useGuestSession } from './use-guest-session'
 import { Equation } from '@/ui/Equation'
 import { counterProps, linkRowsProps, stepsProps } from '@learning-hub/core/blocks/designer-page'
 import { counterView } from '@learning-hub/core/blocks/counter'
+import { formatDay } from '@learning-hub/core/blocks/date'
 import { linkListView } from '@learning-hub/core/blocks/link-list'
 import { stepPrintLines } from '@learning-hub/core/blocks/steps'
 import {
@@ -397,6 +398,16 @@ export function ReaderBlocks({
             </ul>
           )
         }
+        if (block.type === 'date') {
+          // One day, drawn in the page's language; an empty date block shows nothing (DSG-14300).
+          const day = typeof block.props.day === 'string' ? formatDay(block.props.day, locale) : null
+          if (!day) return null
+          return (
+            <p id={block.id} key={block.id} className="my-2" dir="auto">
+              {day}
+            </p>
+          )
+        }
         if (block.type === 'counter') {
           // The visitor reads the number and its label; stepping is the designer's own control.
           const view = counterView(counterProps(block), locale)
@@ -430,7 +441,7 @@ export function ReaderBlocks({
             </ol>
           )
         }
-        if (block.type === 'link_list') {
+        if (block.type === 'links') {
           const rows = linkListView(linkRowsProps(block)).rows.filter(
             (row) => row.label.length > 0 || row.address.length > 0,
           )

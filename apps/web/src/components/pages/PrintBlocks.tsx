@@ -12,6 +12,7 @@ import React from 'react'
 import { toPlainText, type Block } from '@learning-hub/core/blocks/index'
 import { counterProps, linkRowsProps, stepsProps } from '@learning-hub/core/blocks/designer-page'
 import { counterView } from '@learning-hub/core/blocks/counter'
+import { formatDay } from '@learning-hub/core/blocks/date'
 import { linkListView } from '@learning-hub/core/blocks/link-list'
 import { stepPrintLines } from '@learning-hub/core/blocks/steps'
 import { printSheetBlocks, type PrintSheetBlock } from '@learning-hub/core/pages/index'
@@ -180,6 +181,16 @@ function BlockBody({ block, locale }: { block: Block; locale: string }) {
         </p>
       )
     }
+    case 'date': {
+      // One day in the page's language, no time of day (DSG-14300); an empty block prints nothing.
+      const day = typeof block.props.day === 'string' ? formatDay(block.props.day, locale) : null
+      if (!day) return null
+      return (
+        <p className="my-1" dir="auto">
+          {day}
+        </p>
+      )
+    }
     case 'steps': {
       // Numbered by place, done marks kept, an empty step left out (DSG-15103).
       const lines = stepPrintLines(stepsProps(block), locale)
@@ -194,7 +205,7 @@ function BlockBody({ block, locale }: { block: Block; locale: string }) {
         </ol>
       )
     }
-    case 'link_list': {
+    case 'links': {
       // Each row keeps its name and its address; paper opens nothing (DSG-14003).
       const rows = linkListView(linkRowsProps(block)).rows.filter(
         (row) => row.label.length > 0 || row.address.length > 0,

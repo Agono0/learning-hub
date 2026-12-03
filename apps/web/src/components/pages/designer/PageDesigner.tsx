@@ -53,6 +53,7 @@ import { CodeBlock } from './CodeBlock'
 import { CounterBlock } from './CounterBlock'
 import { DesignerPageMenu } from './DesignerPageMenu'
 import { DesignerPrintSheet } from './DesignerPrintSheet'
+import { DateBlock } from './DateBlock'
 import { DividerBlock } from './DividerBlock'
 import { HiddenBlocksBar } from './HiddenBlocksBar'
 import { LinkListBlock } from './LinkListBlock'
@@ -326,6 +327,12 @@ export function PageDesigner() {
                 locked={locked}
                 onChange={(next) => updateProps(block, { ...next })}
               />
+            ) : block.type === 'date' ? (
+              <DateBlock
+                day={typeof props.day === 'string' ? props.day : null}
+                locale={locale}
+                onChange={(day) => updateProps(block, { day })}
+              />
             ) : block.type === 'steps' ? (
               <StepsBlock
                 steps={stepsProps(block)}
@@ -333,7 +340,7 @@ export function PageDesigner() {
                 editable={editable && !locked}
                 onChange={(steps) => updateProps(block, { steps })}
               />
-            ) : block.type === 'link_list' ? (
+            ) : block.type === 'links' ? (
               <LinkListBlock
                 rows={linkRowsProps(block)}
                 locale={locale}

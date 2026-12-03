@@ -36,7 +36,7 @@ afterEach(() => {
 describe('the guest banner', () => {
   it('says what the session is, how long it lasts and what it will not do', () => {
     render(<GuestBanner view={guestView(startGuest(Date.now()), Date.now())} t={t} />)
-    expect(screen.getByRole('status')).toHaveAttribute('data-guest-session', 'active')
+    expect(screen.getByRole('status').getAttribute('data-guest-session')).toBe('active')
     expect(screen.getByText('Guest mode. Nothing is saved on this device.')).toBeTruthy()
     expect(screen.getByText(/lasts 2 hours/)).toBeTruthy()
     expect(screen.getByText(/no highlight, no note and no card is saved/)).toBeTruthy()
@@ -50,7 +50,7 @@ describe('the guest banner', () => {
     // The ended state is the notice's surface: the banner that starts a session says nothing here.
     expect(renderToStaticMarkup(<GuestBanner view={view} t={t} />)).toBe('')
     render(<GuestEndedNotice t={t} onRestart={onRestart} />)
-    expect(screen.getByRole('status')).toHaveAttribute('data-guest-session', 'expired')
+    expect(screen.getByRole('status').getAttribute('data-guest-session')).toBe('expired')
     expect(screen.getByText('Your guest session has ended.')).toBeTruthy()
     expect(
       screen.getByText('Nothing you read here was saved: no highlight, no note and no card.'),

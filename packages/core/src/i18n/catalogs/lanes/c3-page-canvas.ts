@@ -84,7 +84,8 @@ export const en: Record<string, string> = {
   'pageCanvas.type.toggle': 'Toggle',
   'pageCanvas.type.counter': 'Counter',
   'pageCanvas.type.steps': 'Steps',
-  'pageCanvas.type.link_list': 'Link list',
+  'pageCanvas.type.date': 'Date',
+  'pageCanvas.type.links': 'Link list',
   'publish.reader.widget': 'This part of the page is not shown to visitors.',
 }
 
@@ -169,6 +170,7 @@ export const ar: Record<string, string> = {
   'pageCanvas.type.toggle': 'طيّ',
   'pageCanvas.type.counter': 'عداد',
   'pageCanvas.type.steps': 'خطوات',
-  'pageCanvas.type.link_list': 'قائمة روابط',
+  'pageCanvas.type.date': 'تاريخ',
+  'pageCanvas.type.links': 'قائمة روابط',
   'publish.reader.widget': 'هذا الجزء من الصفحة لا يظهر للزوار.',
 }

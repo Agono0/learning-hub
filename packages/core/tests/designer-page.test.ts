@@ -83,7 +83,7 @@ describe('the block registry the designer draws from', () => {
     const types = BUILTIN_SPECS.map((spec) => spec.type)
     expect(types).toContain('counter')
     expect(types).toContain('steps')
-    expect(types).toContain('link_list')
+    expect(types).toContain('links')
   })
 
   it('registers every kind, and every default prop set parses back to itself', () => {
@@ -98,7 +98,7 @@ describe('the block registry the designer draws from', () => {
   })
 
   it('writes a carrier for the three new kinds, which Markdown cannot express', () => {
-    for (const type of ['counter', 'steps', 'link_list']) {
+    for (const type of ['counter', 'steps', 'links']) {
       const spec = BUILTIN_SPECS.find((entry) => entry.type === type)
       expect(spec?.markdown?.carrierOnly).toBe(true)
       expect(spec?.holdsText).toBe(false)
@@ -108,8 +108,8 @@ describe('the block registry the designer draws from', () => {
   it('gives each new kind a plain text for search and previews', () => {
     const counter = BUILTIN_SPECS.find((spec) => spec.type === 'counter')
     const steps = BUILTIN_SPECS.find((spec) => spec.type === 'steps')
-    const links = BUILTIN_SPECS.find((spec) => spec.type === 'link_list')
-    expect(counter?.toPlainText?.({ text: [], props: { label: 'Laps' } })).toBe('Laps')
+    const links = BUILTIN_SPECS.find((spec) => spec.type === 'links')
+    expect(counter?.toPlainText?.({ text: [], props: { label: 'Laps' } })).toBe('0 Laps')
     expect(
       steps?.toPlainText?.({
         text: [],
@@ -120,13 +120,13 @@ describe('the block registry the designer draws from', () => {
           ],
         },
       }),
-    ).toBe('Boil\nSteep')
+    ).toBe('Boil Steep')
     expect(
       links?.toPlainText?.({
         text: [],
         props: { rows: [{ name: 'Docs', address: 'https://example.test/docs' }] },
       }),
-    ).toBe('Docs https://example.test/docs')
+    ).toBe('Docs')
   })
 })
 

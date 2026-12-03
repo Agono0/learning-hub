@@ -105,7 +105,7 @@ row('steps', '', {
     { text: 'Wait four minutes', done: false },
   ],
 })
-row('link_list', '', {
+row('links', '', {
   rows: [
     { name: 'Roaster', address: 'https://example.com/roaster', touched: true },
     { name: 'Note to self', address: 'the blue tin', touched: true },

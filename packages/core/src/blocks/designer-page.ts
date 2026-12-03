@@ -52,7 +52,7 @@ export interface DeletePlan {
 export type DesignerKindProps =
   | { kind: 'counter'; counter: CounterState }
   | { kind: 'steps'; steps: Step[] }
-  | { kind: 'link_list'; rows: LinkRow[] }
+  | { kind: 'links'; rows: LinkRow[] }
 
 function live(blocks: readonly Block[]): Block[] {
   return blocks.filter((block) => block.deletedAt === null)

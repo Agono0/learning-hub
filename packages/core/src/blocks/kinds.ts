@@ -24,12 +24,13 @@ export const BLOCK_KIND_TYPES = [
   'divider',
   'equation',
   'checklist',
+  'counter',
+  'links',
+  'date',
+  'steps',
   'image',
   'table',
   'flashcard',
-  'counter',
-  'steps',
-  'link_list',
 ] as const
 
 export type BlockKindType = (typeof BLOCK_KIND_TYPES)[number]

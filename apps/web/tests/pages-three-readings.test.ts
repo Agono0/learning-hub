@@ -112,10 +112,17 @@ const ROWS: Row[] = [
     structural: true,
   },
   {
-    type: 'link_list',
+    type: 'links',
     text: '',
     props: { rows: [{ name: 'Roaster', address: 'https://example.com/roaster', touched: true }] },
     shows: 'Roaster',
+    structural: true,
+  },
+  {
+    type: 'date',
+    text: '',
+    props: { day: '2026-03-14' },
+    shows: '2026',
     structural: true,
   },
   {
