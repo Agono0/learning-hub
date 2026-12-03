@@ -194,6 +194,9 @@ jobs:
         if: needs.changes.outputs.check_api == 'true'
         run: npm run check:api
 
+      - name: Rule modules reach a reader surface (ratchet, shrink-only)
+        if: needs.changes.outputs.code == 'true'
+        run: npm run check:callers
       # The Arabic quality ratchet earns its keep on full runs, and a manual run is never a
       # merge gate, so a finding here is visible on every full run without blocking anyone.
       # Push runs stay exactly as they were. A ref that predates the script skips instead of
