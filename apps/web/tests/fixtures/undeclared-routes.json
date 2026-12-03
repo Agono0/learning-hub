@@ -817,7 +817,6 @@
     "api/widget-presets",
     "api/widget-presets/archive",
     "api/workload",
-    "api/workspace/members/[id]",
     "api/workspace/principals",
     "api/workspace/principals/merge",
     "api/workspace/principals/restore",
