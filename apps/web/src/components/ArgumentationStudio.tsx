@@ -307,7 +307,7 @@ export function ArgumentationStudio() {
                           {isSelected && <Badge tone="accent">Selected</Badge>}
                         </div>
                         <p className="text-xs text-strong leading-snug">"{claim.claim}"</p>
-                        <p className="text-[11px] text-secondary">{claim.summary}</p>
+                        <p className="text-11 text-secondary">{claim.summary}</p>
                       </div>
                     )
                   })}
@@ -404,17 +404,17 @@ export function ArgumentationStudio() {
                         >
                           {ev.type.replace('_', ' ')}
                         </Badge>
-                        <span className="font-mono text-[11px] text-secondary">
+                        <span className="font-mono text-11 text-secondary">
                           Reliability: {ev.reliabilityScore}%
                         </span>
                       </div>
                       <p className="text-xs text-strong leading-snug">{ev.description}</p>
-                      <p className="text-[11px] text-secondary italic">
+                      <p className="text-11 text-secondary italic">
                         Methodology: {ev.methodologicalNote}
                       </p>
                     </div>
 
-                    <div className="flex items-center justify-between pt-2 border-t border-neutral-200 dark:border-(--hub-border) text-[11px]">
+                    <div className="flex items-center justify-between pt-2 border-t border-neutral-200 dark:border-(--hub-border) text-11">
                       <span
                         className={
                           ev.isGenuine
@@ -500,7 +500,7 @@ export function ArgumentationStudio() {
                         {isSelected && <Badge tone="accent">Active Warrant</Badge>}
                       </div>
                       <p className="text-xs text-secondary font-mono">{pr.domainAxiom}</p>
-                      <p className="text-[11px] text-secondary">
+                      <p className="text-11 text-secondary">
                         <span className="font-medium text-strong">Mechanism: </span>
                         {pr.connectsMechanism}
                       </p>
@@ -514,7 +514,7 @@ export function ArgumentationStudio() {
             <div className="space-y-2 pt-2 border-t border-neutral-200 dark:border-(--hub-border)">
               <div className="flex items-center justify-between text-xs">
                 <span className="font-medium text-strong">Causal Connectors:</span>
-                <span className="text-secondary text-[11px]">
+                <span className="text-secondary text-11">
                   Click to insert into your reasoning statement
                 </span>
               </div>
@@ -639,7 +639,7 @@ export function ArgumentationStudio() {
                         <Badge tone="accent" className="capitalize">
                           {card.cardType.replace('_', ' ')}
                         </Badge>
-                        <span className="font-mono text-[10px] text-secondary">
+                        <span className="font-mono text-10 text-secondary">
                           S: {card.fsrsParameters.stability}d • D: {card.fsrsParameters.difficulty}
                         </span>
                       </div>
@@ -653,7 +653,7 @@ export function ArgumentationStudio() {
                       </div>
                     </div>
 
-                    <div className="text-[11px] text-secondary italic">{card.rationale}</div>
+                    <div className="text-11 text-secondary italic">{card.rationale}</div>
                   </div>
                 ))}
               </div>

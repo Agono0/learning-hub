@@ -308,11 +308,11 @@ export function AdaptiveExamStudio({
           <div>
             <div className="flex items-center gap-2">
               <h2 className="text-sm font-bold text-white tracking-tight">{examConfig.title}</h2>
-              <span className="rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[10px] font-semibold text-secondary">
+              <span className="rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-10 font-semibold text-secondary">
                 Item Response Theory
               </span>
             </div>
-            <p className="text-[11px] text-faint">
+            <p className="text-11 text-faint">
               Computerized Adaptive Testing & Successive Relearning Remediation (Rawson & Dunlosky
               2011)
             </p>
@@ -377,7 +377,7 @@ export function AdaptiveExamStudio({
 
             <div className="grid grid-cols-3 gap-3 text-left">
               <div className="rounded-2xl border border-white/5 bg-slate-900/60 p-4">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-faint block mb-1">
+                <span className="text-10 font-bold uppercase tracking-wider text-faint block mb-1">
                   Stopping Rule
                 </span>
                 <span className="text-xs font-semibold text-slate-200">
@@ -385,7 +385,7 @@ export function AdaptiveExamStudio({
                 </span>
               </div>
               <div className="rounded-2xl border border-white/5 bg-slate-900/60 p-4">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-faint block mb-1">
+                <span className="text-10 font-bold uppercase tracking-wider text-faint block mb-1">
                   Time Budget
                 </span>
                 <span className="text-xs font-semibold text-slate-200">
@@ -393,7 +393,7 @@ export function AdaptiveExamStudio({
                 </span>
               </div>
               <div className="rounded-2xl border border-white/5 bg-slate-900/60 p-4">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-faint block mb-1">
+                <span className="text-10 font-bold uppercase tracking-wider text-faint block mb-1">
                   Pass Standard
                 </span>
                 <span className="text-xs font-semibold text-slate-200">
@@ -432,7 +432,7 @@ export function AdaptiveExamStudio({
             <div className="rounded-2xl border border-white/10 bg-slate-900/80 p-6 space-y-4">
               <div className="flex items-center justify-between gap-3 border-b border-white/5 pb-3">
                 <div className="flex items-center gap-2">
-                  <span className="rounded-lg border border-indigo-500/30 bg-indigo-500/10 px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider text-indigo-300">
+                  <span className="rounded-lg border border-indigo-500/30 bg-indigo-500/10 px-2 py-0.5 text-10 font-bold uppercase tracking-wider text-indigo-300">
                     Bloom: {currentItem.bloomLevel}
                   </span>
                   <span className="text-xs text-faint font-medium">
@@ -469,7 +469,7 @@ export function AdaptiveExamStudio({
               </h3>
 
               {/* Distractor Elimination Hint */}
-              <p className="text-[11px] text-faint italic">
+              <p className="text-11 text-faint italic">
                 Tip: Click the cross icon to strike through distractors you have ruled out.
               </p>
 
@@ -517,7 +517,7 @@ export function AdaptiveExamStudio({
                         variant="bare"
                         onClick={(e) => handleToggleEliminate(e, i)}
                         className={cx(
-                          'rounded-md text-faint hover:text-danger-text hover:bg-rose-500/10 text-[11px]',
+                          'rounded-md text-faint hover:text-danger-text hover:bg-rose-500/10 text-11',
                           isEliminated ? 'text-danger-text' : '',
                         )}
                         title={isEliminated ? 'Restore option' : 'Eliminate distractor'}
@@ -551,7 +551,7 @@ export function AdaptiveExamStudio({
             <div className="rounded-2xl border border-white/10 bg-slate-900/80 p-6 space-y-4">
               <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/5 pb-4">
                 <div className="space-y-1">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-faint block">
+                  <span className="text-10 font-bold uppercase tracking-wider text-faint block">
                     Diagnostic Autopsy & Mastery Verdict
                   </span>
                   <h3 className="text-lg font-bold text-white tracking-tight">
@@ -595,7 +595,7 @@ export function AdaptiveExamStudio({
               {/* High-level stats */}
               <div className="grid grid-cols-3 gap-3 text-center">
                 <div className="rounded-xl border border-white/5 bg-slate-950 p-3">
-                  <span className="text-[10px] font-bold uppercase text-faint block mb-0.5">
+                  <span className="text-10 font-bold uppercase text-faint block mb-0.5">
                     Percentile Rank
                   </span>
                   <span className="font-mono text-base font-black text-indigo-300">
@@ -603,7 +603,7 @@ export function AdaptiveExamStudio({
                   </span>
                 </div>
                 <div className="rounded-xl border border-white/5 bg-slate-950 p-3">
-                  <span className="text-[10px] font-bold uppercase text-faint block mb-0.5">
+                  <span className="text-10 font-bold uppercase text-faint block mb-0.5">
                     Raw Accuracy
                   </span>
                   <span className="font-mono text-base font-black text-white">
@@ -611,7 +611,7 @@ export function AdaptiveExamStudio({
                   </span>
                 </div>
                 <div className="rounded-xl border border-white/5 bg-slate-950 p-3">
-                  <span className="text-[10px] font-bold uppercase text-faint block mb-0.5">
+                  <span className="text-10 font-bold uppercase text-faint block mb-0.5">
                     Administered Items
                   </span>
                   <span className="font-mono text-base font-black text-white">
@@ -635,7 +635,7 @@ export function AdaptiveExamStudio({
                           key={level}
                           className="rounded-xl border border-white/5 bg-slate-950 p-2.5 text-center"
                         >
-                          <span className="text-[10px] font-bold uppercase text-faint block mb-1">
+                          <span className="text-10 font-bold uppercase text-faint block mb-1">
                             {level}
                           </span>
                           <span className="font-mono font-bold text-white">
@@ -690,7 +690,7 @@ export function AdaptiveExamStudio({
                 {activeRelearningItem ? (
                   <div className="rounded-xl border border-white/10 bg-slate-900/90 p-5 space-y-3">
                     <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-faint">
+                      <span className="text-10 font-bold uppercase tracking-wider text-faint">
                         Pending Items: {pendingRelearning.length} | Consecutive Streaks:{' '}
                         {activeRelearningItem.criterionConsecutiveSuccesses}/
                         {activeRelearningItem.targetCriterion}

@@ -223,7 +223,7 @@ export function InquiryStudio() {
           <Panel className="p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div>
-                <span className="text-[10px] font-semibold tracking-wider uppercase text-status-success-text dark:text-status-success-text">
+                <span className="text-10 font-semibold tracking-wider uppercase text-status-success-text dark:text-status-success-text">
                   Step 1: Hypothesis Space Search (Klahr &amp; Dunbar 1988)
                 </span>
                 <h2 className="text-base font-bold text-strong">{currentLab.title}</h2>
@@ -261,7 +261,7 @@ export function InquiryStudio() {
                   <Target className="w-3.5 h-3.5 text-status-success-text" />
                   Independent Variables Calibration (VOTAT Parameter Control):
                 </span>
-                <span className="text-[11px] text-tertiary">
+                <span className="text-11 text-tertiary">
                   Vary ONE variable at a time relative to prior run
                 </span>
               </div>
@@ -288,7 +288,7 @@ export function InquiryStudio() {
                         onChange={(e) => handleVariableChange(v.id, parseFloat(e.target.value))}
                         className="w-full accent-(--ac-strong) cursor-pointer"
                       />
-                      <p className="text-[11px] text-tertiary">{v.description}</p>
+                      <p className="text-11 text-tertiary">{v.description}</p>
                     </div>
                   )
                 })}
@@ -347,7 +347,7 @@ export function InquiryStudio() {
           <Panel className="p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div>
-                <span className="text-[10px] font-semibold tracking-wider uppercase text-status-success-text dark:text-status-success-text">
+                <span className="text-10 font-semibold tracking-wider uppercase text-status-success-text dark:text-status-success-text">
                   Step 2: Experiment Space Search (Chen &amp; Klahr 1999)
                 </span>
                 <h2 className="text-base font-bold text-strong">
@@ -432,7 +432,7 @@ export function InquiryStudio() {
                         return (
                           <span
                             key={vId}
-                            className={`px-2 py-0.5 rounded text-[11px] font-mono ${
+                            className={`px-2 py-0.5 rounded text-11 font-mono ${
                               isVaried
                                 ? 'bg-teal-500/20 text-status-success-text dark:text-status-success-text font-bold border border-teal-500/30'
                                 : 'bg-neutral-100 dark:bg-(--hub-panel-2) text-secondary'
@@ -475,7 +475,7 @@ export function InquiryStudio() {
           <Panel className="p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div>
-                <span className="text-[10px] font-semibold tracking-wider uppercase text-status-warning-text dark:text-status-warning-text">
+                <span className="text-10 font-semibold tracking-wider uppercase text-status-warning-text dark:text-status-warning-text">
                   Step 3: Anomalous Evidence Crucible (Chinn &amp; Brewer 1993)
                 </span>
                 <h2 className="text-base font-bold text-strong">
@@ -554,7 +554,7 @@ export function InquiryStudio() {
                     }`}
                   >
                     <div className="font-bold text-strong">{item.label}</div>
-                    <div className="text-[11px] text-secondary mt-0.5">{item.desc}</div>
+                    <div className="text-11 text-secondary mt-0.5">{item.desc}</div>
                   </div>
                 ))}
               </div>
@@ -594,7 +594,7 @@ export function InquiryStudio() {
           <Panel className="p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div>
-                <span className="text-[10px] font-semibold tracking-wider uppercase text-status-success-text dark:text-status-success-text">
+                <span className="text-10 font-semibold tracking-wider uppercase text-status-success-text dark:text-status-success-text">
                   Step 4: Canonical Consolidation &amp; FSRS Scheduling
                 </span>
                 <h2 className="text-base font-bold text-strong">
@@ -630,7 +630,7 @@ export function InquiryStudio() {
                     <BookOpen className="w-3.5 h-3.5 text-status-success-text" />
                     Calibrated FSRS-6 Review Cards ({calibratedCards.length})
                   </h3>
-                  <p className="text-[11px] text-secondary">
+                  <p className="text-11 text-secondary">
                     Initial stability and difficulty scaled by Scientific Discovery Index (
                     {metrics.scientificDiscoveryIndex} SDI)
                   </p>
@@ -653,22 +653,22 @@ export function InquiryStudio() {
                       <span className="font-semibold text-strong truncate">
                         {card.targetFactor}
                       </span>
-                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-neutral-200/60 dark:bg-(--hub-panel) font-mono text-secondary">
+                      <span className="text-10 px-1.5 py-0.5 rounded bg-neutral-200/60 dark:bg-(--hub-panel) font-mono text-secondary">
                         {card.cardDepth}
                       </span>
                     </div>
 
                     <div className="space-y-1">
-                      <span className="text-[10px] font-bold uppercase text-secondary">Front:</span>
+                      <span className="text-10 font-bold uppercase text-secondary">Front:</span>
                       <p className="text-strong font-medium leading-relaxed">{card.front}</p>
                     </div>
 
                     <div className="space-y-1 pt-1 border-t border-neutral-200 dark:border-(--hub-border)">
-                      <span className="text-[10px] font-bold uppercase text-secondary">Back:</span>
+                      <span className="text-10 font-bold uppercase text-secondary">Back:</span>
                       <p className="text-secondary leading-relaxed">{card.back}</p>
                     </div>
 
-                    <div className="flex items-center justify-between text-[10px] text-tertiary pt-2 border-t border-neutral-200 dark:border-(--hub-border) font-mono">
+                    <div className="flex items-center justify-between text-10 text-tertiary pt-2 border-t border-neutral-200 dark:border-(--hub-border) font-mono">
                       <span>Stability: {card.initialStabilityDays}d</span>
                       <span>Difficulty: {card.initialDifficulty}</span>
                     </div>

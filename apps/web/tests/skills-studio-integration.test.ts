@@ -9,10 +9,11 @@ import { describe, expect, it } from 'vitest'
 import { CANONICAL_SKILLS, executeSkillSimulation } from '@learning-hub/core/skills'
 import { GET, POST } from '../src/server/handlers/skills/route'
 import { SkillsHUD } from '../src/ui/SkillsHUD'
+import { OwnerRequest as Request } from './helpers/principal'
 
 describe('Agent Skills & Autonomous Engineering Suite', () => {
   it('GET /api/skills returns the complete canonical skills catalog', async () => {
-    const res = await GET()
+    const res = await GET(new Request('http://localhost/api/skills'))
     expect(res.status).toBe(200)
 
     const data = (await res.json()) as { ok: boolean; total: number; skills: unknown[] }

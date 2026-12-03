@@ -17,6 +17,7 @@ describe('wire error code set (LSYN-070 rule 1)', () => {
       'version_mismatch',
       'busy',
       'cancelled',
+      'pair_revoked',
     ])
   })
 

@@ -5,6 +5,7 @@ import { Car, Headphones, Mic, MicOff, Play, SkipForward, Square } from 'lucide-
 import { IconButton } from '@/ui'
 import { hapticLight, hapticWarning } from '../platform/haptics'
 import { cx } from '../ui/cx'
+import { parseSpeechCommand } from '@/lib/speech-command'
 import { detectSpeechLang, spokenMatchPercent } from '@/lib/speech-text'
 import { MotionSurface } from '@/motion'
 
@@ -116,21 +117,29 @@ export function AudioCommuteStudio({
         }
         setTranscript(currentText.trim())
 
-        const lower = currentText.toLowerCase().trim()
-
-        // Voice Command Recognition
-        if (lower.includes('reveal') || lower.includes('flip') || lower.includes('show')) {
-          handleReveal()
-        } else if (lower.includes('easy')) {
-          handleGrade(4)
-        } else if (lower.includes('good')) {
-          handleGrade(3)
-        } else if (lower.includes('hard')) {
-          handleGrade(2)
-        } else if (lower.includes('again') || lower.includes('repeat')) {
-          handleGrade(1)
-        } else if (lower.includes('skip')) {
-          handleNextCard()
+        // Voice Command Recognition: whole words at the start only, so a spoken answer
+        // that contains "good" or "show" grades nothing (MTC-405).
+        switch (parseSpeechCommand(currentText)) {
+          case 'reveal':
+            handleReveal()
+            break
+          case 'grade_easy':
+            handleGrade(4)
+            break
+          case 'grade_good':
+            handleGrade(3)
+            break
+          case 'grade_hard':
+            handleGrade(2)
+            break
+          case 'grade_again':
+            handleGrade(1)
+            break
+          case 'skip':
+            handleNextCard()
+            break
+          default:
+            break
         }
       }
 
@@ -261,10 +270,10 @@ export function AudioCommuteStudio({
   return (
     <MotionSurface
       id="studio.audio-commute"
-      className="cx(
+      className={cx(
         'relative flex flex-col justify-between overflow-hidden rounded-3xl border border-white/10 bg-slate-950 p-6 text-white shadow-2xl backdrop-blur-2xl min-h-[580px]',
         className,
-      )"
+      )}
     >
       {/* Top Bar: Progress & Audio Rate */}
       <div className="relative z-10 flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-4">
@@ -275,7 +284,7 @@ export function AudioCommuteStudio({
           <div>
             <h2 className="text-base font-bold tracking-tight flex items-center gap-2">
               Hands-Free Commute Audio Studio
-              <span className="rounded-full bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-semibold text-status-success-text">
+              <span className="rounded-full bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 text-10 font-semibold text-status-success-text">
                 Voice & Earcon Engine
               </span>
             </h2>
@@ -296,8 +305,7 @@ export function AudioCommuteStudio({
                 type="button"
                 onClick={() => setSpeechRate(rate)}
                 className={cx(
-                  'rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
-                  speechRate === rate ? 'bg-indigo-600 text-white' : 'text-faint hover:text-white',
+                  'rounded-lg px-2.5 py-1 text-11 font-semibold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',                  speechRate === rate ? 'bg-indigo-600 text-white' : 'text-faint hover:text-white',
                 )}
               >
                 {rate}x
@@ -325,7 +333,7 @@ export function AudioCommuteStudio({
       <div className="relative z-10 my-auto flex flex-col items-center justify-center py-6 text-center">
         {/* Card Metadata */}
         <div className="flex items-center gap-2 mb-4">
-          <span className="rounded-full bg-indigo-500/10 border border-indigo-500/30 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-400">
+          <span className="rounded-full bg-indigo-500/10 border border-indigo-500/30 px-2.5 py-0.5 text-11 font-semibold text-indigo-400">
             {currentCard.deckName || 'Deck Review'}
           </span>
           <span className="text-xs text-faint">
@@ -345,7 +353,7 @@ export function AudioCommuteStudio({
           {/* Spoken Answer Recognition Transcript */}
           {transcript && (
             <div className="mt-4 rounded-xl border border-indigo-500/20 bg-indigo-950/40 p-3 text-left">
-              <span className="text-[10px] uppercase font-bold text-indigo-400 tracking-wider block mb-1">
+              <span className="text-10 uppercase font-bold text-indigo-400 tracking-wider block mb-1">
                 Heard Voice Answer:
               </span>
               <p className="text-xs text-slate-200 italic">&ldquo;{transcript}&rdquo;</p>
@@ -360,7 +368,7 @@ export function AudioCommuteStudio({
                   Target Answer (Back)
                 </span>
                 {spokenMatchPct !== null && (
-                  <span className="rounded-md bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 text-[10px] font-semibold text-status-success-text">
+                  <span className="rounded-md bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 text-10 font-semibold text-status-success-text">
                     {spokenMatchPct}% Spoken Recall Match
                   </span>
                 )}
@@ -383,7 +391,7 @@ export function AudioCommuteStudio({
               className="flex flex-col items-center justify-center rounded-2xl border border-rose-500/30 bg-rose-500/10 py-3 text-xs font-bold text-danger-text hover:bg-rose-500/20 active:scale-95 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
             >
               <span className="text-base font-black">Again</span>
-              <span className="text-[10px] opacity-75 mt-0.5">&quot;Again&quot;</span>
+              <span className="text-10 opacity-75 mt-0.5">&quot;Again&quot;</span>
             </button>
             <button
               type="button"
@@ -391,7 +399,7 @@ export function AudioCommuteStudio({
               className="flex flex-col items-center justify-center rounded-2xl border border-amber-500/30 bg-amber-500/10 py-3 text-xs font-bold text-status-warning-text hover:bg-amber-500/20 active:scale-95 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
             >
               <span className="text-base font-black">Hard</span>
-              <span className="text-[10px] opacity-75 mt-0.5">&quot;Hard&quot;</span>
+              <span className="text-10 opacity-75 mt-0.5">&quot;Hard&quot;</span>
             </button>
             <button
               type="button"
@@ -399,7 +407,7 @@ export function AudioCommuteStudio({
               className="flex flex-col items-center justify-center rounded-2xl border border-sky-500/30 bg-sky-500/10 py-3 text-xs font-bold text-status-info-text hover:bg-sky-500/20 active:scale-95 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
             >
               <span className="text-base font-black">Good</span>
-              <span className="text-[10px] opacity-75 mt-0.5">&quot;Good&quot;</span>
+              <span className="text-10 opacity-75 mt-0.5">&quot;Good&quot;</span>
             </button>
             <button
               type="button"
@@ -407,7 +415,7 @@ export function AudioCommuteStudio({
               className="flex flex-col items-center justify-center rounded-2xl border border-emerald-500/30 bg-emerald-500/10 py-3 text-xs font-bold text-status-success-text hover:bg-emerald-500/20 active:scale-95 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
             >
               <span className="text-base font-black">Easy</span>
-              <span className="text-[10px] opacity-75 mt-0.5">&quot;Easy&quot;</span>
+              <span className="text-10 opacity-75 mt-0.5">&quot;Easy&quot;</span>
             </button>
           </div>
         ) : (

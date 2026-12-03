@@ -439,7 +439,7 @@ export function InformationGapStudio() {
           <Panel className="p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-neutral-200/80 dark:border-(--hub-border)/80 pb-3">
               <div className="space-y-0.5">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-ac-text dark:text-indigo-400">
+                <span className="text-11 font-bold uppercase tracking-wider text-ac-text dark:text-indigo-400">
                   Loewenstein Epistemic Deprivation Hook
                 </span>
                 <h3 className="text-base font-bold text-strong">{mystery.title}</h3>
@@ -515,7 +515,7 @@ export function InformationGapStudio() {
                   <Panel key={clue.id} className="p-4 space-y-3 text-xs">
                     <div className="flex items-center justify-between border-b border-neutral-200/80 dark:border-(--hub-border)/80 pb-2">
                       <div className="flex items-center gap-2">
-                        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-indigo-500/10 text-[11px] font-bold text-ac-text dark:text-indigo-400">
+                        <span className="flex h-5 w-5 items-center justify-center rounded-full bg-indigo-500/10 text-11 font-bold text-ac-text dark:text-indigo-400">
                           {clue.order}
                         </span>
                         <span className="font-bold text-strong">{clue.title}</span>
@@ -680,7 +680,7 @@ export function InformationGapStudio() {
                     <p className="text-secondary leading-relaxed">
                       {mystery.deepScientificExplanation}
                     </p>
-                    <div className="rounded bg-indigo-500/10 p-2.5 font-mono text-[11px] text-strong">
+                    <div className="rounded bg-indigo-500/10 p-2.5 font-mono text-11 text-strong">
                       Target Invariant Insight: {mystery.targetResolutionInsight}
                     </div>
                   </div>
@@ -874,7 +874,7 @@ export function InformationGapStudio() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {exportedCards.map((card) => (
               <Panel key={card.id} className="p-4 space-y-2.5 text-xs">
-                <div className="flex items-center justify-between text-[10px] text-tertiary border-b border-neutral-200/80 dark:border-(--hub-border)/80 pb-1.5">
+                <div className="flex items-center justify-between text-10 text-tertiary border-b border-neutral-200/80 dark:border-(--hub-border)/80 pb-1.5">
                   <span className="font-mono">{card.id}</span>
                   <Badge tone="accent">
                     S₀ Multiplier: {card.recommendedStabilityMultiplier.toFixed(2)}x
@@ -883,7 +883,7 @@ export function InformationGapStudio() {
 
                 <div className="space-y-1">
                   <span className="font-semibold text-strong">Information Gap Front Prompt:</span>
-                  <p className="panel-inset text-secondary p-2.5 whitespace-pre-line font-mono text-[11px]">
+                  <p className="panel-inset text-secondary p-2.5 whitespace-pre-line font-mono text-11">
                     {card.informationGapPrompt}
                   </p>
                 </div>
@@ -901,10 +901,10 @@ export function InformationGapStudio() {
                   <span className="font-semibold text-danger-text dark:text-danger-text">
                     Initial Folk Intuition Trap:
                   </span>
-                  <p className="text-secondary text-[11px]">{card.counterIntuitiveTwist}</p>
+                  <p className="text-secondary text-11">{card.counterIntuitiveTwist}</p>
                 </div>
 
-                <div className="pt-1 text-[10px] text-tertiary border-t border-neutral-200/60 dark:border-(--hub-border)/60">
+                <div className="pt-1 text-10 text-tertiary border-t border-neutral-200/60 dark:border-(--hub-border)/60">
                   {card.kangDopamineRetentionNote}
                 </div>
               </Panel>

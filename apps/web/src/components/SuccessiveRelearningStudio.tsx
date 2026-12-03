@@ -415,7 +415,7 @@ export function SuccessiveRelearningStudio() {
             <div className="overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
-                  <tr className="border-b border-neutral-200 dark:border-(--hub-border) text-secondary uppercase tracking-wider text-[11px]">
+                  <tr className="border-b border-neutral-200 dark:border-(--hub-border) text-secondary uppercase tracking-wider text-11">
                     <th className="py-2.5 px-3">Wave Index</th>
                     <th className="py-2.5 px-3">Spacing Interval</th>
                     <th className="py-2.5 px-3">Mean Trials to Criterion</th>
@@ -561,10 +561,10 @@ export function SuccessiveRelearningStudio() {
                 </div>
 
                 <div className="pt-2 border-t border-neutral-200 dark:border-(--hub-border) space-y-1 text-secondary">
-                  <span className="text-[11px] font-semibold text-status-success-text dark:text-status-success-text block">
+                  <span className="text-11 font-semibold text-status-success-text dark:text-status-success-text block">
                     Answer:
                   </span>
-                  <p className="text-[11px] leading-relaxed">{card.targetAnswer}</p>
+                  <p className="text-11 leading-relaxed">{card.targetAnswer}</p>
                 </div>
               </div>
             ))}

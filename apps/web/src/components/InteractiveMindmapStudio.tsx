@@ -143,10 +143,10 @@ export function InteractiveMindmapStudio({
   return (
     <MotionSurface
       id="studio.interactive-mindmap"
-      className="cx(
+      className={cx(
         'relative flex flex-col overflow-hidden rounded-3xl border border-white/10 bg-slate-950 shadow-2xl transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
         className,
-      )"
+      )}
     >
       {/* Mindmap Studio Header */}
       <div className="relative z-20 flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-slate-900/80 px-6 py-4 backdrop-blur-md">
@@ -161,7 +161,7 @@ export function InteractiveMindmapStudio({
               onChange={(e) => setTitle(e.target.value)}
               className="bg-transparent text-sm font-bold text-white tracking-tight outline-none focus:border-b focus:border-sky-400"
             />
-            <p className="text-[11px] text-faint">
+            <p className="text-11 text-faint">
               Interactive radial concept editor with automated flashcard mining
             </p>
           </div>
@@ -244,7 +244,7 @@ export function InteractiveMindmapStudio({
                   key={`edge_${parent.id}_${node.id}`}
                   d={`M ${parent.x} ${parent.y} C ${cx1} ${cy1}, ${cx2} ${cy2}, ${node.x} ${node.y}`}
                   fill="none"
-                  stroke={node.color || '#6366f1'}
+                  stroke={node.color || 'var(--ac-text)'}
                   strokeWidth="2"
                   strokeOpacity="0.4"
                   strokeLinecap="round"
@@ -295,7 +295,7 @@ export function InteractiveMindmapStudio({
                     dy="4"
                     className={cx(
                       'font-sans font-semibold tracking-tight',
-                      isRoot ? 'fill-white text-xs' : 'fill-slate-200 text-[11px]',
+                      isRoot ? 'fill-white text-xs' : 'fill-slate-200 text-11',
                     )}
                   >
                     {node.text.length > 18 ? node.text.slice(0, 16) + '…' : node.text}
@@ -314,7 +314,7 @@ export function InteractiveMindmapStudio({
             >
               +
             </button>
-            <span className="px-1 text-[11px] font-mono text-faint">
+            <span className="px-1 text-11 font-mono text-faint">
               {Math.round(zoomLevel * 100)}%
             </span>
             <button
@@ -330,7 +330,7 @@ export function InteractiveMindmapStudio({
                 setZoomLevel(1.0)
                 setPanOffset({ x: 0, y: 0 })
               }}
-              className="px-2 h-7 rounded-lg hover:bg-white/10 text-[11px]"
+              className="px-2 h-7 rounded-lg hover:bg-white/10 text-11"
             >
               Reset
             </button>
@@ -344,7 +344,7 @@ export function InteractiveMindmapStudio({
             <div className="panel p-4 space-y-3">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-white tracking-tight">Active Node</span>
-                <span className="text-[10px] text-faint font-mono">{selectedNode.id}</span>
+                <span className="text-10 text-faint font-mono">{selectedNode.id}</span>
               </div>
               <input
                 type="text"
@@ -384,8 +384,7 @@ export function InteractiveMindmapStudio({
                         })),
                       )
                     }
-                    className="rounded-lg bg-indigo-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-indigo-500 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] shadow-sm"
-                  >
+                    className="rounded-lg bg-indigo-600 px-2.5 py-1 text-11 font-semibold text-white hover:bg-indigo-500 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] shadow-sm"                  >
                     Export to Deck
                   </button>
                 )}
@@ -398,7 +397,7 @@ export function InteractiveMindmapStudio({
                     className="rounded-xl border border-white/5 bg-slate-900/80 p-3 text-xs space-y-1"
                   >
                     <p className="font-semibold text-slate-200">Q: {card.front}</p>
-                    <p className="text-indigo-300 text-[11px]">A: {card.back}</p>
+                    <p className="text-indigo-300 text-11">A: {card.back}</p>
                   </div>
                 ))}
               </div>
@@ -411,7 +410,7 @@ export function InteractiveMindmapStudio({
               <span className="flex items-center gap-1.5 font-semibold text-secondary">
                 <FileText className="h-3.5 w-3.5 text-indigo-400" /> Outline Source
               </span>
-              <span className="text-[11px]">Markdown format</span>
+              <span className="text-11">Markdown format</span>
             </div>
             <textarea
               value={markdown}
