@@ -530,12 +530,39 @@ export class PrivateVaultController {
     })
   }
 
-  /** Delete the whole local vault. The screen asks for a typed confirmation first. */
-  destroy() {
+  /**
+   * Destroy the key material first (ENC-1204 rule 1): the vault key goes out of memory and the
+   * wrapped copy leaves storage, so every item sealed with it is unreadable from this moment even
+   * if its ciphertext is still on the device. `shredItems` is what deletes that ciphertext, and the
+   * order between the two is what `runShred` enforces.
+   */
+  shredKey(): void {
+    const raw = this.deps.storage.getItem(VAULT_STORAGE_KEY)
+    if (raw) {
+      try {
+        const parsed = JSON.parse(raw) as Record<string, unknown>
+        delete parsed.wrapped
+        this.deps.storage.setItem(VAULT_STORAGE_KEY, JSON.stringify(parsed))
+      } catch {
+        this.deps.storage.removeItem(VAULT_STORAGE_KEY)
+      }
+    }
+    this.key = null
+    this.emit()
+  }
+
+  /** Delete the ciphertext and the access log, after the key is already gone (ENC-1204 rule 2). */
+  shredItems(): void {
     this.deps.storage.removeItem(VAULT_STORAGE_KEY)
     this.deps.storage.removeItem(ACCESS_LOG_KEY)
     this.key = null
     this.emit()
+  }
+
+  /** Delete the whole local vault, key first. The screen asks for a typed confirmation first. */
+  destroy() {
+    this.shredKey()
+    this.shredItems()
   }
 }
 

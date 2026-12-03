@@ -47,7 +47,7 @@ import { Button, IconButton, PageHeader, SelectField, Toggle, useToast } from '@
 import { FocusTrap } from '@/ui/FocusTrap'
 import { useModalOverlay } from '@/lib/modal-overlay'
 import { Callout, EmptyState, Skeleton } from '@/ui'
-import { motion } from 'framer-motion'
+import { motion } from '@/motion'
 import { ClayIn, Reveal, motionOK } from '@/lib/motion'
 import { KeyMetricRow } from '@/components/ui/key-metric-row'
 import { SectionHeader } from '@/components/ui/section-header'
@@ -736,7 +736,6 @@ export default function FocusPage() {
         .filter(Boolean),
     ),
   )
-
 
   // GSAP count-up (per-page motion mandate): the honest leak counter ticks up
   // when a tab switch is caught. The hook rewrites textContent in a client

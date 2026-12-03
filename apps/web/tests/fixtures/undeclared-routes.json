@@ -846,6 +846,7 @@
     "api/templates/pack/export",
     "api/templates/pack/import",
     "api/templates/releases",
+    "api/terms",
     "api/themes/collections",
     "api/themes/collections/[id]/install",
     "api/themes/harness/run",

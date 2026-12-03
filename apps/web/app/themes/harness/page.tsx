@@ -66,7 +66,7 @@ function Harness() {
         onChange={(event) => setTokens(event.target.value)}
       />
       {problem ? (
-        <p role="alert" className="mt-2 text-sm text-red-700">
+        <p role="alert" className="mt-2 text-sm text-danger-text">
           {problem}
         </p>
       ) : null}

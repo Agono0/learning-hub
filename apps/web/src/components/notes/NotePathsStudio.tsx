@@ -181,7 +181,7 @@ export function NotePathsStudio() {
                 aria-pressed={sort === option}
                 onClick={() => setSort(option)}
                 className={`rounded-lg border px-2.5 py-1 text-xs font-medium ${
-                  sort === option ? 'border-accent text-accent' : 'border-subtle text-secondary'
+                  sort === option ? 'border-hub-accent text-ac-text' : 'border-hub-border text-secondary'
                 }`}
               >
                 {t(`notes.paths.sort.${option}`)}
@@ -194,7 +194,7 @@ export function NotePathsStudio() {
           <button
             type="button"
             onClick={() => setNamespace(parentNotePath(namespace) ?? '')}
-            className="text-xs text-accent"
+            className="text-xs text-ac-text"
           >
             {t('notes.paths.up')}
           </button>
@@ -248,7 +248,7 @@ export function NotePathsStudio() {
               aria-pressed={display.mode === mode}
               onClick={() => setDisplay(setMode(display, mode))}
               className={`rounded-lg border px-2.5 py-1 text-xs font-medium ${
-                display.mode === mode ? 'border-accent text-accent' : 'border-subtle text-secondary'
+                display.mode === mode ? 'border-hub-accent text-ac-text' : 'border-hub-border text-secondary'
               }`}
             >
               {t(displayModeLabelKey(mode))}

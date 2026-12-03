@@ -73,9 +73,9 @@ function FactList({ facts }: { facts: SurfaceFact[] }) {
     <dl className="grid gap-2 text-sm sm:grid-cols-2">
       {facts.map((fact) => (
         <div key={fact.key} className="flex flex-col gap-0.5">
-          <dt className="text-muted-foreground">{fact.label}</dt>
+          <dt className="text-tertiary">{fact.label}</dt>
           <dd>{fact.value}</dd>
-          <dd className="text-xs text-muted-foreground">{fact.rule}</dd>
+          <dd className="text-xs text-tertiary">{fact.rule}</dd>
         </div>
       ))}
     </dl>
@@ -108,7 +108,7 @@ export function PlatformSurfacePanel() {
         </Button>
       }
     >
-      <p className="text-sm text-muted-foreground">
+      <p className="text-sm text-tertiary">
         What the platform layer does with the screen it is on, the window it is in, and the shell
         around the page. Set the case below; nothing here is stored, sent, or changed.
       </p>
@@ -116,7 +116,7 @@ export function PlatformSurfacePanel() {
       <div className="grid gap-3 text-sm sm:grid-cols-3">
         {NUMBERS.map((field) => (
           <label key={field.key} className="flex flex-col gap-1">
-            <span className="text-muted-foreground">{field.label}</span>
+            <span className="text-tertiary">{field.label}</span>
             <input
               className="rounded border px-2 py-1"
               type="number"
@@ -133,7 +133,7 @@ export function PlatformSurfacePanel() {
           </label>
         ))}
         <label className="flex flex-col gap-1">
-          <span className="text-muted-foreground">Build</span>
+          <span className="text-tertiary">Build</span>
           <select
             className="rounded border px-2 py-1"
             value={input.platform}
@@ -152,7 +152,7 @@ export function PlatformSurfacePanel() {
           </select>
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-muted-foreground">Second launch</span>
+          <span className="text-tertiary">Second launch</span>
           <select
             className="rounded border px-2 py-1"
             value={input.secondLaunchState}
@@ -171,7 +171,7 @@ export function PlatformSurfacePanel() {
           </select>
         </label>
         <label className="flex flex-col gap-1 sm:col-span-2">
-          <span className="text-muted-foreground">A link to open</span>
+          <span className="text-tertiary">A link to open</span>
           <input
             className="rounded border px-2 py-1"
             type="url"
@@ -200,7 +200,7 @@ export function PlatformSurfacePanel() {
 
       {GROUPS.map((group) => (
         <div key={group.id} className="space-y-2">
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          <h3 className="text-xs font-semibold uppercase tracking-wide text-tertiary">
             {group.title}
           </h3>
           <FactList facts={facts.filter((fact) => fact.group === group.id)} />
@@ -208,7 +208,7 @@ export function PlatformSurfacePanel() {
       ))}
 
       <div className="space-y-2">
-        <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+        <h3 className="text-xs font-semibold uppercase tracking-wide text-tertiary">
           Whatever the case is
         </h3>
         <FactList facts={standing} />

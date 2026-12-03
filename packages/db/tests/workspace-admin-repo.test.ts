@@ -309,7 +309,7 @@ describe('member admin (ADX-001/003/004)', () => {
     expect(row).toMatchObject({ removedAt: expect.any(String), removalBranch: 'archive' })
   })
 
-  it('records the removal as deleted rather than restoring a suspended member to active', () => {
+  it('removal never writes a state that would un-suspend someone on the way out', () => {
     const { created, owner } = setup()
     const invite = createInvite(
       { workspaceId: created.workspaceId, actorId: owner.id, email: 's@x.com', role: 'editor' },
@@ -337,10 +337,11 @@ describe('member admin (ADX-001/003/004)', () => {
       .from(workspaceMembers)
       .all()
       .find((m) => m.id === joined.memberId)!
-    // The state column's domain gained 'deleted' after this test was written, so removal records it
-    // there; what must never happen is the old behaviour of writing 'active', which un-suspended
-    // someone on the way out.
+    // This path used to write `state: 'active'`, which quietly restored a suspended member's state
+    // as they were removed. Removal ends access through `removedAt` and the session revocation; the
+    // state it leaves is `deleted`, and it is never `active` (PRM-101 rule 1).
     expect(row.state).toBe('deleted')
+    expect(row.state).not.toBe('active')
     expect(row.removedAt).toEqual(expect.any(String))
   })
 })

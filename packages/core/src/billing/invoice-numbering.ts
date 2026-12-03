@@ -85,3 +85,18 @@ export function erasureGap(
 ): GapRecord & { keepsContent: false } {
   return { number, recordedOn, reason: 'erasure', keepsContent: false }
 }
+
+/**
+ * The ledger export's gap lines (NUM-003 rules 3 and 4): every gap the record already explains,
+ * written where the owner reads it. A gap the ledger states is a fact; a gap it leaves out is a
+ * hole someone finds later and cannot account for.
+ */
+export function gapsInLedger(input: { gaps: readonly { number: string; reason: string }[] }): {
+  lines: readonly string[]
+  ownerVisible: true
+} {
+  return {
+    lines: input.gaps.map((gap) => `${gap.number}: gap, ${gap.reason}`),
+    ownerVisible: true,
+  }
+}

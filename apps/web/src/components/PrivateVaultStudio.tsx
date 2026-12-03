@@ -18,6 +18,7 @@ import {
   type AccessRow,
 } from '@learning-hub/core'
 import { Copy, KeyRound, Lock, LockOpen, Plus, Settings2, ShieldAlert, Trash2 } from 'lucide-react'
+import { VaultShredDialog } from './VaultShredDialog'
 import {
   Button,
   Callout,
@@ -820,6 +821,7 @@ function SettingsPanel({ ctl, t }: { ctl: PrivateVaultController; t: T }) {
   const [confirmPw, setConfirmPw] = useState('')
   const [msg, setMsg] = useState<{ tone: 'ok' | 'err'; text: string } | null>(null)
   const [ack, setAck] = useState(false)
+  const [shredOpen, setShredOpen] = useState(false)
   const { watermarkEnabled: watermarkOn, watermarkHandle: storedHandle } = ctl.settings()
   const [handle, setHandle] = useState(storedHandle)
 
@@ -944,9 +946,15 @@ function SettingsPanel({ ctl, t }: { ctl: PrivateVaultController; t: T }) {
           <input type="checkbox" checked={ack} onChange={(e) => setAck(e.target.checked)} />
           {t('privatevault.settings.destroyAck')}
         </label>
-        <Button variant="danger" disabled={!ack} onClick={() => ctl.destroy()}>
+        <Button variant="danger" disabled={!ack} onClick={() => setShredOpen(true)}>
           {t('privatevault.settings.destroyAction')}
         </Button>
+        <VaultShredDialog
+          open={shredOpen}
+          ctl={ctl}
+          onClose={() => setShredOpen(false)}
+          onErased={() => force((n) => n + 1)}
+        />
       </div>
       <section className="space-y-2" aria-labelledby="pv-mark-h">
         <h4 id="pv-mark-h" className="text-sm font-semibold text-strong">

@@ -18,15 +18,17 @@ import { apiGet, apiSend } from '@/lib/transport'
 interface ShredEntry {
   id: number
   scope: string
-  /** The vault this device holds, resolved by the route; null when it no longer resolves. */
+  /** The name the person saw when the run happened; null when the row has none. */
   vaultName: string | null
   at: string
   result: 'done' | 'failed'
-  failedStep: string | null
 }
 
-/** The word from `SHRED_CONFIRM_WORD`; the screen never pre-fills it. */
-const CONFIRM_WORD = 'delete'
+interface ShredView {
+  /** The word the route asks for (`SHRED_CONFIRM_WORD`); the screen never pre-fills it. */
+  confirmWord: string
+  record: ShredEntry[]
+}
 
 export function VaultErasurePanel({ locale = 'en' }: { locale?: string }) {
   const { t } = createTranslator(locale)
@@ -36,10 +38,14 @@ export function VaultErasurePanel({ locale = 'en' }: { locale?: string }) {
   const [busy, setBusy] = useState(false)
   const [removed, setRemoved] = useState<number | null>(null)
   const [eraseFailed, setEraseFailed] = useState(false)
+  const [confirmWord, setConfirmWord] = useState('')
 
   const load = useCallback(() => {
-    apiGet<{ entries: ShredEntry[] }>('/api/vault/shred')
-      .then((body) => setEntries(body.entries))
+    apiGet<ShredView>('/api/vault/shred')
+      .then((body) => {
+        setEntries(body.record)
+        setConfirmWord(body.confirmWord)
+      })
       .catch(() => setReadFailed(true))
   }, [])
 
@@ -52,7 +58,7 @@ export function VaultErasurePanel({ locale = 'en' }: { locale?: string }) {
       const body = await apiSend<{ result: { keysDestroyed: string[] } }>(
         '/api/vault/shred',
         'POST',
-        { confirm: word },
+        { scope: 'vault_reset', confirmation: word },
       )
       setRemoved(body.result.keysDestroyed.length)
       setWord('')
@@ -64,7 +70,7 @@ export function VaultErasurePanel({ locale = 'en' }: { locale?: string }) {
     }
   }
 
-  const ready = word.trim().toLowerCase() === CONFIRM_WORD && !busy
+  const ready = confirmWord !== '' && word.trim().toLowerCase() === confirmWord && !busy
 
   return (
     <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-6">
@@ -84,7 +90,7 @@ export function VaultErasurePanel({ locale = 'en' }: { locale?: string }) {
           </div>
           <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-end">
             <TextField
-              label={t('vault.erase.field', { word: CONFIRM_WORD })}
+              label={t('vault.erase.field', { word: confirmWord || 'delete' })}
               value={word}
               dir="ltr"
               autoComplete="off"
@@ -132,12 +138,7 @@ export function VaultErasurePanel({ locale = 'en' }: { locale?: string }) {
                       ? t('vault.erase.log.done')
                       : t('vault.erase.log.failed')}
                   </Badge>
-                  <span className="text-tertiary">
-                    {entry.at}
-                    {entry.result === 'failed' && entry.failedStep
-                      ? ` · ${t('vault.erase.log.step', { step: entry.failedStep })}`
-                      : null}
-                  </span>
+                  <span className="text-tertiary">{entry.at}</span>
                 </li>
               ))}
             </ul>
