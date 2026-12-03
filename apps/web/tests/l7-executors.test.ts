@@ -48,7 +48,9 @@ it('lists the session owner’s messages, hides others, and only the owner dismi
 })
 
 it('refuses a request with no session (401) and a claim for someone else (403)', async () => {
-  const res = await route.GET(req('automation-messages'))
-  expect(res.status).toBe(401)
+  // The file's Request is OwnerRequest, which always attaches the owner's session headers, so an
+  // anonymous request has to come from globalThis.Request (see the helper's note).
+  const anon = (path: string) => new globalThis.Request(`http://localhost/api/${path}`)
+  expect((await route.GET(anon('automation-messages'))).status).toBe(401)
   expect((await route.GET(sreq('automation-messages?ownerId=b'))).status).toBe(403)
 })
