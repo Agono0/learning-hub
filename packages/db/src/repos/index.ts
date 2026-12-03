@@ -386,3 +386,4 @@ export * as accessOverviewRepo from './access-overview'
 // ==== lane A9 / spec 15 deactivation ============================================
 export * from './member-deactivation'
 // ==== end lane A9 / spec 15 deactivation ========================================
+export * from './terms'

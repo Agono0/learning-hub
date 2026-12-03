@@ -5,6 +5,7 @@
  * adds up the legacy total and these. To add a lane, add a file and one line in each list below.
  */
 import * as l1 from './l1-editor-databases'
+import * as l18 from './l18-terms-glossary'
 import * as l26 from './l26-timezone'
 import * as l2 from './l2-pages-graph'
 import * as l2c from './l2-pages-collab'
@@ -175,6 +176,7 @@ import * as a18rs from './a18-resume'
 
 export const LANE_FILES = {
   't7-ambient-resurface': t7,
+  'l18-terms-glossary': l18,
   'tutor-page': tutorPage,
   'l11b-share-reach': l11bsr,
   'l11b-consistency': l11bConsistency,
