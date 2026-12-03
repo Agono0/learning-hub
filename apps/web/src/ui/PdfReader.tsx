@@ -498,7 +498,7 @@ export function PdfReader({ documentId, title }: PdfReaderProps) {
                       onClick={() => setColor(c)}
                       aria-pressed={color === c}
                       aria-label={t(`l6.reader.color.${c}`)}
-                      className={`h-5 w-5 rounded-full border ${color === c ? 'ring-2 ring-offset-1' : ''}`}
+                      className={`h-5 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 w-5 rounded-full border ${color === c ? 'ring-2 ring-offset-1' : ''}`}
                       data-color={c}
                     />
                   ))}

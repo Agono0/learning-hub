@@ -22,9 +22,18 @@
  *   - where two modules export the same name, a closure-based match cannot tell which one an
  *     import resolves to, so a shared name can make one module look reached when the other is.
  *   - a barrel provides the names it re-exports, so `import { x } from '@learning-hub/core/a'`
- *     reaches `a` and, through it, the module that declares `x`. The edge exists only when some
- *     file imports the barrel: a barrel nobody imports provides nothing to nobody and its targets
- *     stay unreachable, which is why a pass for a barrel proves an importer, not a reader.
+ *     reaches `a` and the module that declares `x`. The edge exists only when some file imports the
+ *     barrel: a barrel nobody imports provides nothing to nobody and its targets stay unreachable,
+ *     which is why a pass for a barrel proves an importer, not a reader.
+ *   - an `export * from './x'` line inside a barrel is not a reader edge of its own. Treating it as
+ *     one credited every module a barrel re-exports the moment the barrel became reachable, which
+ *     was measured at 97 modules on the 2026-12-03 tree and is why the rule is name-level all the
+ *     way down.
+ *   - a namespace import (`import * as ns from './m'`) takes the members the file reads off the
+ *     alias. If the alias is also used whole - passed on, spread, iterated - it takes the whole
+ *     namespace, because a static pass cannot see which member the callee reaches for, and
+ *     under-crediting a real surface is the failure that wastes a lane's time.
+ *   - `export * as ns from './m'` reaches `m` only for a file that takes `ns` by name.
  * A double-mounted component and a value that is imported but never passed are outside both
  * questions and need their own checks.
  *
@@ -121,6 +130,10 @@ function closure(f) {
   return seen
 }
 
+// `export * as ns from './m'`: taking `ns` from the barrel reaches m. Recorded per barrel so an
+// importer that takes `ns` can be credited to m, and an importer that takes something else cannot.
+const nsReexport = new Map()
+
 const exportCache = new Map()
 function exportNames(f) {
   if (exportCache.has(f)) return exportCache.get(f)
@@ -130,6 +143,8 @@ function exportNames(f) {
     /^export\s+(?:declare\s+)?(?:async\s+)?(?:const|let|var|function|class|type|interface|enum)\s+([A-Za-z_$][\w$]*)/gm,
   ))
     names.add(m[1])
+  // `export * as name from './x'` provides `name`: a namespace an importer can take by name.
+  for (const m of s.matchAll(/^export\s+\*\s+as\s+([A-Za-z_$][\w$]*)\s+from/gm)) names.add(m[1])
   for (const m of s.matchAll(/^export\s*\{([^}]*)\}/gm)) {
     for (const part of m[1].split(',')) {
       const n = part
@@ -169,7 +184,25 @@ for (const [f, text] of src) {
         : [],
     )
     const ns = /\*\s+as\s+([A-Za-z_$][\w$]*)/.exec(m[1])
-    list.push({ target: t, names, ns: ns ? ns[1] : null })
+    // A namespace import takes no named specifier, so the names it takes are the properties the
+    // file actually reads off the alias (`ns.name`, `ns['name']`). Reading the alias and never
+    // touching it takes nothing, which is the honest answer for a barrel import nobody uses.
+    let nsProps = new Set()
+    if (ns) {
+      const alias = ns[1].replace(/[$]/g, '\\$&')
+      for (const hit of text.matchAll(new RegExp(`\\b${alias}\\.([A-Za-z_$][\\w$]*)`, 'g')))
+        nsProps.add(hit[1])
+      for (const hit of text.matchAll(new RegExp(`\\b${alias}\\[['"]([^'"]+)['"]\\]`, 'g')))
+        nsProps.add(hit[1])
+      // The alias also used on its own - passed on, spread, iterated - takes the whole namespace,
+      // because a static pass cannot see which member the callee reaches for. Counting only the
+      // property reads would report a real surface as none.
+      const body = text.replace(/import[^;]*from\s*['"][^'"]+['"]/g, '')
+      const mentions = (body.match(new RegExp(`\\b${alias}\\b`, 'g')) ?? []).length
+      const reads = (body.match(new RegExp(`\\b${alias}\\s*[.\\[]`, 'g')) ?? []).length
+      if (mentions > reads) nsProps = null
+    }
+    list.push({ target: t, names, ns: ns ? ns[1] : null, nsProps })
     if (isTest(f)) continue
     for (const target of closure(t)) {
       if (!calledBy.has(target)) calledBy.set(target, new Set())
@@ -202,7 +235,12 @@ for (const [f, text] of src) {
     )
     // `export *` carries no names, so it is recorded the way a namespace import is: any name the
     // target provides counts as taken.
-    list.push({ target: t, names, ns: m[1] ? null : '*' })
+    const alias = /\*\s+as\s+([A-Za-z_$][\w$]*)/.exec(m[1] ?? '')
+    if (!m[1] && alias) {
+      if (!nsReexport.has(f)) nsReexport.set(f, new Map())
+      nsReexport.get(f).set(alias[1], t)
+    }
+    list.push({ target: t, names, ns: m[1] ? null : 'reexport-star', nsProps: new Set() })
     if (isTest(f)) continue
     for (const target of closure(t)) {
       if (!calledBy.has(target)) calledBy.set(target, new Set())
@@ -222,7 +260,7 @@ for (const [f, text] of src) {
     const t = resolveSpec(spec, f)
     if (!t) continue
     // The namespace is what a dynamic import binds, so any name the target provides is taken.
-    list.push({ target: t, names: new Set(), ns: '*' })
+    list.push({ target: t, names: new Set(), ns: '*', nsProps: new Set() })
     if (isTest(f)) continue
     for (const target of closure(t)) {
       if (!calledBy.has(target)) calledBy.set(target, new Set())
@@ -258,13 +296,34 @@ const revName = new Map()
 for (const [f, list] of importsOf) {
   if (isTest(f)) continue
   for (const imp of list) {
-    for (const target of closure(imp.target)) {
-      const provided = providedNames(target)
-      if (!(imp.ns || [...imp.names].some((n) => provided.has(n)))) continue
+    // A `export * from './x'` line inside a barrel is not a reader edge of its own. Recording it as
+    // one credited every module a barrel re-exports the moment the barrel itself became reachable.
+    if (imp.ns === 'reexport-star') continue
+    const taken =
+      imp.ns === '*' ? null : imp.ns ? (imp.nsProps ? [...imp.nsProps] : null) : [...imp.names]
+    const edge = (target) => {
       if (!nameEdges.has(f)) nameEdges.set(f, new Set())
       nameEdges.get(f).add(target)
       if (!revName.has(target)) revName.set(target, new Set())
       revName.get(target).add(f)
+    }
+    // The barrel itself, when a name it provides is taken from it.
+    if (taken && taken.length > 0 && taken.some((n) => providedNames(imp.target).has(n)))
+      edge(imp.target)
+    for (const target of closure(imp.target)) {
+      if (imp.ns === '*' || taken === null) {
+        edge(target)
+        continue
+      }
+      for (const [alias, behind] of nsReexport.get(target) ?? []) {
+        if (taken && taken.includes(alias)) edge(behind)
+      }
+      // providedNames, not exportNames: an intermediate barrel re-exports the name without
+      // declaring it, and it is a real hop on the path. The fan-out above is what used to make
+      // this credit unrelated modules; without it this credits only the files the name passes
+      // through.
+      if (!taken.some((n) => providedNames(target).has(n))) continue
+      edge(target)
     }
   }
 }
@@ -319,8 +378,27 @@ function readerPath(target) {
       if (f === cur || isTest(f) || seen.has(f)) continue
       let hit = false
       for (const imp of list) {
-        if (!closure(imp.target).has(cur)) continue
-        if (imp.ns || [...imp.names].some((n) => provided.has(n))) {
+        if (imp.ns === 'reexport-star') continue
+        if (imp.ns === '*' || (imp.ns && imp.nsProps === null)) {
+          if (closure(imp.target).has(cur)) {
+            hit = true
+            break
+          }
+          continue
+        }
+        const taken = imp.ns ? [...imp.nsProps] : [...imp.names]
+        if (taken.length === 0) continue
+        if (imp.target === cur && taken.some((n) => provided.has(n))) {
+          hit = true
+          break
+        }
+        if (closure(imp.target).has(cur) && taken.some((n) => providedNames(cur).has(n))) {
+          hit = true
+          break
+        }
+        if (
+          taken.some((n) => [...closure(imp.target)].some((t) => nsReexport.get(t)?.get(n) === cur))
+        ) {
           hit = true
           break
         }

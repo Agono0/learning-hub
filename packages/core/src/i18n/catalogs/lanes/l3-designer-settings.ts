@@ -1857,7 +1857,7 @@ export const en: Record<string, string> = {
   'dash.time.hourAgo': '{count}h ago',
   'dash.time.minutesAgo': '{count, plural, one {# minute ago} other {# minutes ago}}',
   'dash.time.hoursAgo': '{count, plural, one {# hour ago} other {# hours ago}}',
-  'dash.time.daysAgo': '{count} days ago',
+  'dash.time.daysAgo': '{count, plural, one {# day ago} other {# days ago}}',
   'dash.common.tryAgainLower': 'try again',
   'dash.insights.title': 'What helps you',
   'dash.insights.all': 'all insights →',
@@ -1871,7 +1871,8 @@ export const en: Record<string, string> = {
   'dash.untested.opened': 'opened {date}',
   'dash.untested.open': 'Open',
   'dash.untested.mine': 'Mine cards',
-  'dash.untested.more': 'and {count} more read-but-untested items.',
+  'dash.untested.more':
+    'and {count, plural, one {# more read-but-untested item.} other {# more read-but-untested items.}}',
   'dash.cat.title': 'Categorization',
   'dash.cat.studio': 'studio →',
   'dash.cat.error': "Couldn't load your categorization history — {reason}",
@@ -2247,9 +2248,12 @@ export const ar: Record<string, string> = {
     '{tables, plural, zero {لا جداول} one {جدول واحد} two {جدولان} few {# جداول} many {# جدولا} other {# جدول}}، {growing, plural, zero {لا شيء في نمو} one {واحد في نمو} two {اثنان في نمو} few {# في نمو} many {# في نمو} other {# في نمو}}، {when}',
   'diagnostics.hub.summary.fixture': '، أرقام تجريبية',
   'diagnostics.hub.when.justNow': 'قيس الآن',
-  'diagnostics.hub.when.minutes': 'قيس قبل {count} دقيقة',
-  'diagnostics.hub.when.hours': 'قيس قبل {count} ساعة',
-  'diagnostics.hub.when.days': 'قيس قبل {count} يوم',
+  'diagnostics.hub.when.minutes':
+    'قيس قبل {count, plural, zero {أقل من دقيقة} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
+  'diagnostics.hub.when.hours':
+    'قيس قبل {count, plural, zero {أقل من ساعة} one {ساعة واحدة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}}',
+  'diagnostics.hub.when.days':
+    'قيس قبل {count, plural, zero {أقل من يوم} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}',
   'diagnostics.hub.when.never': 'لم يقس قط',
   'diagnostics.hub.links.title': 'روابط الملاحظات والبطاقات',
   'diagnostics.hub.links.body':
