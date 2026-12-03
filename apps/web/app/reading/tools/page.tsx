@@ -39,6 +39,8 @@ const INK_STROKES: InkStroke[] = [
   {
     id: 's1',
     kind: 'pen',
+    color: '#e2e8f0',
+    width: 3,
     points: [
       { x: 40, y: 60 },
       { x: 320, y: 70 },
@@ -47,6 +49,8 @@ const INK_STROKES: InkStroke[] = [
   {
     id: 's2',
     kind: 'highlighter',
+    color: '#fbbf24',
+    width: 14,
     points: [
       { x: 40, y: 210 },
       { x: 300, y: 215 },
@@ -55,6 +59,8 @@ const INK_STROKES: InkStroke[] = [
   {
     id: 's3',
     kind: 'pen',
+    color: '#e2e8f0',
+    width: 3,
     points: [
       { x: 45, y: 340 },
       { x: 260, y: 350 },
@@ -126,6 +132,7 @@ export default function ReaderToolsPage() {
           kind: 'text',
           text: input.text,
           tags: input.tags,
+          source: { docId: 'doc-rivers', start: 0, end: input.text.length, location: 'p. 4' },
           now: new Date(Date.UTC(2026, 0, 1, 0, i)),
         })
         return r.ok ? r.fragment : null
@@ -149,7 +156,7 @@ export default function ReaderToolsPage() {
         }
       />
 
-      <p className="mt-2 text-sm text-neutral-600">
+      <p className="mt-2 text-sm text-tertiary">
         <Link href="/reading/tools?state=empty" className="underline">
           See the empty state
         </Link>{' '}
@@ -161,10 +168,10 @@ export default function ReaderToolsPage() {
 
       {/* Ink regions */}
       <section className="mt-8 rounded-xl border border-hub-border bg-hub-panel p-5">
-        <h2 className="flex items-center gap-2 text-lg font-semibold text-neutral-900">
+        <h2 className="flex items-center gap-2 text-lg font-semibold text-strong">
           <Highlighter className="size-5" aria-hidden /> Ink regions, in reading order
         </h2>
-        <p className="mt-1 text-sm text-neutral-600">
+        <p className="mt-1 text-sm text-tertiary">
           Three strokes on page 4, grouped into regions and ordered for the page direction. Arabic
           pages start at the right edge, so the order is mirrored.
         </p>
@@ -180,15 +187,15 @@ export default function ReaderToolsPage() {
             {regions.map((r) => (
               <li key={r.index} className="rounded-lg border border-hub-border bg-hub-panel-2 p-3">
                 <div className="flex items-center justify-between">
-                  <span className="text-sm font-medium text-neutral-900">Region {r.index}</span>
-                  <span className="text-xs text-neutral-500">p. 4</span>
+                  <span className="text-sm font-medium text-strong">Region {r.index}</span>
+                  <span className="text-xs text-faint">p. 4</span>
                 </div>
-                <p className="mt-1 text-xs text-neutral-600" dir="rtl" lang="ar">
+                <p className="mt-1 text-xs text-tertiary" dir="rtl" lang="ar">
                   المنطقة {r.index}
                 </p>
-                <p className="mt-1 text-xs text-neutral-500">
-                  x {Math.round(r.box.x)}–{Math.round(r.box.x + r.box.width)}, y{' '}
-                  {Math.round(r.box.y)}
+                <p className="mt-1 text-xs text-faint">
+                  x {Math.round(r.box.x0)}–{Math.round(r.box.x1)}, y {Math.round(r.box.y0)}–
+                  {Math.round(r.box.y1)}
                 </p>
               </li>
             ))}
@@ -199,18 +206,18 @@ export default function ReaderToolsPage() {
       {/* Footnotes and quotes */}
       <section className="mt-6 grid gap-6 lg:grid-cols-2">
         <div className="rounded-xl border border-hub-border bg-hub-panel p-5">
-          <h2 className="flex items-center gap-2 text-lg font-semibold text-neutral-900">
+          <h2 className="flex items-center gap-2 text-lg font-semibold text-strong">
             <StickyNote className="size-5" aria-hidden /> Footnotes in the passage
           </h2>
-          <p className="mt-3 text-sm leading-6 text-neutral-800">{markdown}</p>
-          <ul className="mt-3 space-y-1 text-xs text-neutral-600">
+          <p className="mt-3 text-sm leading-6 text-secondary">{markdown}</p>
+          <ul className="mt-3 space-y-1 text-xs text-tertiary">
             {notes.map((n) => (
               <li key={n.label}>
                 <span className="font-medium">{n.label}.</span> {n.text}
               </li>
             ))}
             {endnoteList.length > 0 && (
-              <li className="pt-1 text-neutral-500">
+              <li className="pt-1 text-faint">
                 {endnoteList.length} notes would move to the end of the document.
               </li>
             )}
@@ -218,7 +225,7 @@ export default function ReaderToolsPage() {
         </div>
 
         <div className="rounded-xl border border-hub-border bg-hub-panel p-5">
-          <h2 className="flex items-center gap-2 text-lg font-semibold text-neutral-900">
+          <h2 className="flex items-center gap-2 text-lg font-semibold text-strong">
             <QuoteIcon className="size-5" aria-hidden /> A quote taken from the passage
           </h2>
           {empty || !quote.ok ? (
@@ -230,8 +237,8 @@ export default function ReaderToolsPage() {
             </div>
           ) : (
             <blockquote className="mt-3 border-s-4 border-hub-accent ps-3">
-              <p className="text-sm text-neutral-900">{quote.quote.text}</p>
-              <footer className="mt-2 text-xs text-neutral-600">
+              <p className="text-sm text-strong">{quote.quote.text}</p>
+              <footer className="mt-2 text-xs text-tertiary">
                 {quoteHeading(quote.quote)} · {quote.quote.source.pageLabel} ·{' '}
                 {quote.quote.tags.join(', ')}
               </footer>
@@ -242,10 +249,10 @@ export default function ReaderToolsPage() {
 
       {/* Fragment library */}
       <section className="mt-6 rounded-xl border border-hub-border bg-hub-panel p-5">
-        <h2 className="flex items-center gap-2 text-lg font-semibold text-neutral-900">
+        <h2 className="flex items-center gap-2 text-lg font-semibold text-strong">
           <BookOpen className="size-5" aria-hidden /> Fragment library
         </h2>
-        <p className="mt-1 text-sm text-neutral-600">
+        <p className="mt-1 text-sm text-tertiary">
           {empty
             ? 'Nothing saved yet.'
             : `${counts.all ?? 0} fragments: ${Object.entries(counts)
@@ -264,11 +271,11 @@ export default function ReaderToolsPage() {
           <ul className="mt-4 space-y-2">
             {fragments.map((f) => (
               <li key={f.id} className="rounded-lg border border-hub-border bg-hub-panel-2 p-3">
-                <p className="text-sm font-medium text-neutral-900">
+                <p className="text-sm font-medium text-strong">
                   {f.title || defaultTitle(f.text)}
                 </p>
-                <p className="mt-1 text-xs text-neutral-600">{previewOf(f)}</p>
-                <p className="mt-1 text-xs text-neutral-500">{f.tags.join(' · ')}</p>
+                <p className="mt-1 text-xs text-tertiary">{previewOf(f)}</p>
+                <p className="mt-1 text-xs text-faint">{f.tags.join(' · ')}</p>
               </li>
             ))}
           </ul>
