@@ -24,6 +24,7 @@ import {
 } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
 import { pageScope } from '../../pages/_collab'
+import { readableForCaller, requireWorkspaceOwner } from '../../pages/route'
 
 /** The schema number a backup records: bump when a restore would need a migration. */
 export const BACKUP_SCHEMA_VERSION = 1
@@ -39,7 +40,15 @@ const body = z.discriminatedUnion('action', [
 
 export const GET = withRoute(async (req: Request) => {
   const workspaceId = pageScope(req)
-  const pages = listStoredPages(workspaceId)
+  requireWorkspaceOwner(req, workspaceId)
+  // Only the pages this caller may open go in the archive (the page resolver's answer).
+  const all = listStoredPages(workspaceId)
+  const readable = readableForCaller(
+    req,
+    workspaceId,
+    all.map((p) => p.id),
+  )
+  const pages = all.filter((p) => readable.has(p.id))
   const taken = new Set<string>()
   const documents = pages.map((page) => {
     const stored = getStoredPage(page.id, workspaceId)
@@ -54,7 +63,7 @@ export const GET = withRoute(async (req: Request) => {
       position: page.position,
       icon: page.icon,
     })),
-    links: storedLinkGraph(workspaceId),
+    links: storedLinkGraph(workspaceId, undefined, readable),
   }
   const { bytes, manifest } = buildWorkspaceArchive({
     appVersion: 'learning-hub',

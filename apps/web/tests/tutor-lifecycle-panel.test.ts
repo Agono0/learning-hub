@@ -9,6 +9,8 @@ import {
   TutorLifecycle,
   lifecycleErrorKey,
 } from '../src/components/TutorLifecyclePanel'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+const en = createTranslator('en').t
 
 const html = (el: React.ReactElement) => renderToString(el).replace(/<!-- -->/g, '')
 
@@ -39,7 +41,7 @@ describe('TutorLifecycle', () => {
   it('offers the stop action while the tutor is listed', () => {
     const out = html(panel())
     expect(out).toContain('Stop tutoring')
-    expect(out).not.toContain('You are not tutoring right now')
+    expect(out).not.toContain(en('l9.lifecycle.stopped', { count: 0 }))
     expect(out).toContain('dir="ltr"')
   })
 
@@ -47,7 +49,7 @@ describe('TutorLifecycle', () => {
     const out = html(panel({ paused: true, declinedCount: 3 }))
     expect(out).toContain('3 open requests were declined')
     expect(out).toContain('Return to tutoring')
-    expect(out).toContain('Set at least one window first')
+    expect(out).toContain(en('l9.lifecycle.resumeHint'))
   })
 
   it('reads right to left in Arabic', () => {
@@ -78,6 +80,6 @@ describe('blocked learners', () => {
     const out = html(panel({ blocked: ['bob'] }))
     expect(out).toContain('bob')
     expect(out).toContain('Lift')
-    expect(out).toContain('A blocked learner is not told')
+    expect(out).toContain(en('l9.lifecycle.blockHint'))
   })
 })

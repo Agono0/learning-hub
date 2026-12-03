@@ -16,6 +16,7 @@ import { apiGet } from '@/lib/transport'
 import { measuredAtText } from '@/lib/measurement-time'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Badge, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
+import { CapacityFeatureFlags } from '@/components/CapacityFeatureFlags'
 
 interface Capacity {
   measuredAt: string
@@ -28,7 +29,35 @@ interface Capacity {
   jobLimits: Array<{ kind: string; concurrency: number; batchSize: number; timeoutMs: number }>
   retentionDays: number
   backlogAlertDepth: number
+  observability: {
+    families: Array<{
+      key: string
+      days: number | null
+      source: 'configuration' | 'platform' | 'person-history'
+      notAnObservabilityRecord: boolean
+    }>
+    dimensions: Array<{ key: string; values: number }>
+    refusedDimensions: string[]
+    notRecorded: Array<{
+      key: string
+      why: 'privacy' | 'cost' | 'answerable-from-the-person-record'
+    }>
+  }
 }
+
+/** A period's owner, as a catalog key rather than a sentence built here. */
+const SOURCE_KEY = {
+  configuration: 'diagnostics.capacity.contract.source.configuration',
+  platform: 'diagnostics.capacity.contract.source.platform',
+  'person-history': 'diagnostics.capacity.contract.source.personHistory',
+} as const
+
+/** Why something is absent, as a catalog key. */
+const WHY_KEY = {
+  privacy: 'diagnostics.capacity.contract.why.privacy',
+  cost: 'diagnostics.capacity.contract.why.cost',
+  'answerable-from-the-person-record': 'diagnostics.capacity.contract.why.personRecord',
+} as const
 
 type Translate = ReturnType<typeof createTranslator>['t']
 
@@ -99,6 +128,64 @@ export default function CapacityPage() {
           </div>
 
           <section className="flex flex-col gap-2">
+            <h2 className="text-sm font-semibold text-strong">
+              {t('diagnostics.capacity.contract.title')}
+            </h2>
+            <div className="grid gap-2 sm:grid-cols-3">
+              <div className="rounded-2xl border border-neutral-200 p-3 dark:border-(--hub-border)">
+                <div className="text-xs text-tertiary">
+                  {t('diagnostics.capacity.contract.families')}
+                </div>
+                <ul className="mt-1 flex flex-col gap-1 text-xs text-secondary">
+                  {data.observability.families.map((family) => (
+                    <li key={family.key} className="flex flex-wrap items-baseline gap-x-2">
+                      <span className="font-mono text-[11px] text-strong">{family.key}</span>
+                      <span>
+                        {family.days === null
+                          ? t(SOURCE_KEY[family.source])
+                          : t('diagnostics.capacity.contract.kept', { days: family.days })}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div className="rounded-2xl border border-neutral-200 p-3 dark:border-(--hub-border)">
+                <div className="text-xs text-tertiary">
+                  {t('diagnostics.capacity.contract.dimensions')}
+                </div>
+                <ul className="mt-1 flex flex-col gap-1 text-xs text-secondary">
+                  {data.observability.dimensions.map((dimension) => (
+                    <li key={dimension.key} className="flex flex-wrap items-baseline gap-x-2">
+                      <span className="font-mono text-[11px] text-strong">{dimension.key}</span>
+                      <span>
+                        {t('diagnostics.capacity.contract.values', { count: dimension.values })}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+                <div className="mt-2 text-xs text-tertiary">
+                  {t('diagnostics.capacity.contract.refused')}
+                </div>
+                <p className="mt-1 font-mono text-[11px] text-tertiary">
+                  {data.observability.refusedDimensions.join(', ')}
+                </p>
+              </div>
+              <div className="rounded-2xl border border-neutral-200 p-3 dark:border-(--hub-border)">
+                <div className="text-xs text-tertiary">
+                  {t('diagnostics.capacity.contract.notRecorded')}
+                </div>
+                <ul className="mt-1 flex flex-col gap-1 text-xs text-secondary">
+                  {data.observability.notRecorded.map((absence) => (
+                    <li key={absence.key} className="flex flex-wrap items-baseline gap-x-2">
+                      <span className="font-mono text-[11px] text-strong">{absence.key}</span>
+                      <span>{t(WHY_KEY[absence.why])}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          </section>
+          <section className="flex flex-col gap-2">
             <h2 className="flex items-center gap-2 text-sm font-semibold text-strong">
               <Database className="h-4 w-4 text-tertiary" aria-hidden />
               {t('diagnostics.capacity.flags.title')}
@@ -130,7 +217,7 @@ export default function CapacityPage() {
               {t('diagnostics.capacity.tables.title')}
             </h2>
             <div className="overflow-x-auto rounded-2xl border border-neutral-200 dark:border-(--hub-border)">
-              <table className="w-full min-w-[21rem] text-left text-xs sm:text-sm">
+              <table className="w-full min-w-[21rem] text-start text-xs sm:text-sm">
                 <thead className="bg-neutral-50 text-xs text-tertiary dark:bg-(--hub-panel-2)">
                   <tr>
                     <th className="px-3 py-2 font-medium">
@@ -197,7 +284,7 @@ export default function CapacityPage() {
               </div>
             </div>
             <div className="overflow-x-auto rounded-2xl border border-neutral-200 dark:border-(--hub-border)">
-              <table className="w-full min-w-[21rem] text-left text-xs sm:text-sm">
+              <table className="w-full min-w-[21rem] text-start text-xs sm:text-sm">
                 <thead className="bg-neutral-50 text-xs text-tertiary dark:bg-(--hub-panel-2)">
                   <tr>
                     <th className="px-3 py-2 font-medium">
@@ -234,6 +321,7 @@ export default function CapacityPage() {
               </table>
             </div>
           </section>
+          <CapacityFeatureFlags />
         </>
       )}
     </div>

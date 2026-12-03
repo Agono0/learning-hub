@@ -12,8 +12,8 @@ import { guard, pageIdParam, pageScope } from '../_shared'
 const types = z.array(z.enum(['link', 'embed', 'mention']))
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
-  const workspaceId = pageScope(req)
+  requirePrincipal(req, { allowMember: true })
+  const workspaceId = pageScope(req, 'content.read')
   const from = pageIdParam(req)
   const params = new URL(req.url).searchParams
   const depth = Number(params.get('depth') ?? '1')
