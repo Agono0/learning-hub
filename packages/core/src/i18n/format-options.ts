@@ -26,10 +26,11 @@ export function resolveNumberingSystem(
 }
 
 /**
- * The numbering system CLDR gives a locale when the user has chosen none:
- * `ar` resolves to latn, `ar-EG` to arab. Callers that must keep a locale's own
- * digits (the shared timer chip, form strings) pass this as the preference, so
- * they still go through one formatter instead of constructing Intl themselves.
+ * The numbering system CLDR gives a locale on its own: `ar` resolves to latn, `ar-EG` to arab.
+ * This reports what a locale would do untouched. It is not a way for a call site to choose its
+ * digits. Digits come from the stored `language.numerals` preference, through formatAppNumber
+ * (or the core formatters given that preference), and no call site passes a numbering system of
+ * its own. Digits and separators always come from the same numbering system.
  */
 export function localeNumberingSystem(locale: string): NumberingSystem {
   try {

@@ -2,13 +2,14 @@
  * The marketplace's saved item pages and queued installs (MKT-900, MKT-901): storage round trip, the
  * flush order and pacing, and what each kind of answer does to the queue.
  */
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import {
   cacheDetail,
   cacheSizes,
   clearQueuedInstalls,
   clearSavedDetails,
   formatCacheBytes,
+  formatCacheNumber,
   dropCachedDetail,
   flushInstallQueue,
   loadCachedDetail,
@@ -282,12 +283,39 @@ describe('cache size and clearing (MKT-906)', () => {
     expect(clearQueuedInstalls(DEVICE, store)).toBe(0)
   })
 
-  it('says a small cache in KB, a big one in MB, with Arabic digits in Arabic', () => {
-    expect(formatCacheBytes(0, 'en')).toBe('0 KB')
-    expect(formatCacheBytes(300, 'en')).toBe('1 KB')
-    expect(formatCacheBytes(5 * 1024, 'en')).toBe('5 KB')
-    expect(formatCacheBytes(1.5 * 1024 * 1024, 'en')).toBe('1.5 MB')
-    expect(formatCacheBytes(5 * 1024, 'ar')).toMatch(/^[٠-٩]+ ك\.ب$/)
+  describe('digits', () => {
+    const prefs = new Map<string, string>()
+    beforeEach(() => {
+      prefs.clear()
+      ;(globalThis as unknown as { window: unknown }).window = {
+        localStorage: { getItem: (k: string) => prefs.get(k) ?? null },
+      }
+    })
+    afterEach(() => {
+      delete (globalThis as unknown as { window?: unknown }).window
+    })
+    const stored = (id: string, value: string) => prefs.set(id, JSON.stringify(value))
+
+    it('says a small cache in KB, a big one in MB', () => {
+      expect(formatCacheBytes(0, 'en')).toBe('0 KB')
+      expect(formatCacheBytes(300, 'en')).toBe('1 KB')
+      expect(formatCacheBytes(5 * 1024, 'en')).toBe('5 KB')
+      expect(formatCacheBytes(1.5 * 1024 * 1024, 'en')).toBe('1.5 MB')
+    })
+
+    it('keeps Latin digits and Latin separators in Arabic, with the Arabic unit', () => {
+      stored('language.locale', 'ar-EG')
+      expect(formatCacheBytes(5 * 1024, 'ar')).toBe('5 ك.ب')
+      expect(formatCacheBytes(1.5 * 1024 * 1024, 'ar')).toBe('1.5 م.ب')
+      expect(formatCacheNumber(1290.5, { maximumFractionDigits: 1 })).toBe('1,290.5')
+      expect(formatCacheNumber(5000)).toBe('5,000')
+    })
+
+    it('switches digits and separators together, and only through the stored setting', () => {
+      stored('language.locale', 'ar')
+      stored('language.numerals', 'arab')
+      expect(formatCacheNumber(5000)).toBe('٥٬٠٠٠')
+    })
   })
 })
 

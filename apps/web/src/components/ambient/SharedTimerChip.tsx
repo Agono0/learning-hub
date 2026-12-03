@@ -55,7 +55,7 @@ export function SharedTimerChip({
       ? t('rooms.timer.personal')
       : timer.status === 'paused'
         ? t('rooms.timer.paused')
-        : formatLeft(left, locale)
+        : formatLeft(left)
 
   return (
     <div
