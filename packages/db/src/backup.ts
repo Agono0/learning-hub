@@ -103,6 +103,8 @@ export const DEVICE_LOCAL_TABLES: ReadonlySet<string> = new Set([
   'peer_identity',
   // Session records describe this device's own exchanges; another device keeps its own.
   'sync_sessions',
+  // The history-event stream is this device's own log of what changed on it.
+  'sync_events',
   'published_pages',
   'published_page_tokens',
   'page_reports',

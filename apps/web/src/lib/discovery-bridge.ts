@@ -30,6 +30,12 @@ const PACKET_EVENT = 'discovery://packet'
 export interface NativeDiscovery {
   /** Fed by the shell's packets; its peers and state are what the panel renders. */
   controller: DiscoveryController
+  /**
+   * The IPv4 address the newest packet from this service instance came from, when the shell passed
+   * one. An announcement carries no A record, so this datagram source is the only address a guest
+   * can dial. Undefined until a packet from that instance arrives, and for IPv6 senders.
+   */
+  sourceOf(instanceName: string): string | undefined
   /** Closes the shell's socket and detaches the listener. Safe to call twice. */
   close(): Promise<void>
 }
@@ -37,6 +43,14 @@ export interface NativeDiscovery {
 interface PacketPayload {
   bytes?: number[]
   from?: string
+}
+
+/** The shell's `from` as a dialable IPv4 address, or undefined (IPv6, empty, or not an address). */
+export function ipv4FromSource(from: string | undefined): string | undefined {
+  if (!from) return undefined
+  const m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(from.trim())
+  if (!m) return undefined
+  return m.slice(1).every((part) => Number(part) <= 255) ? from.trim() : undefined
 }
 
 /**
@@ -69,15 +83,24 @@ export async function openNativeDiscovery(
     transport,
     interfaces: () => ['wifi'],
   })
+  const sources = new Map<string, string>()
   const unlisten = await listen<PacketPayload>(PACKET_EVENT, (event) => {
     const bytes = event.payload?.bytes
     if (!Array.isArray(bytes) || bytes.length === 0) return
+    const seen = new Map(controller.peers.map((peer) => [peer.instanceName, peer.lastSeenMs]))
     controller.handleMessage(Uint8Array.from(bytes))
+    const from = ipv4FromSource(event.payload?.from)
+    if (!from) return
+    // The packet belongs to whichever instances it just created or refreshed.
+    for (const peer of controller.peers) {
+      if (seen.get(peer.instanceName) !== peer.lastSeenMs) sources.set(peer.instanceName, from)
+    }
   })
   await invoke('discovery_open')
   let closed = false
   return {
     controller,
+    sourceOf: (instanceName) => sources.get(instanceName),
     async close() {
       if (closed) return
       closed = true
