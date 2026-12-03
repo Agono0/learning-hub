@@ -10,7 +10,7 @@ import React from 'react'
 import { Suspense, useState } from 'react'
 import Link from 'next/link'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Award, Printer } from 'lucide-react'
+import { Award } from 'lucide-react'
 import { curriculumApi, curriculumKeys } from '@/lib/curriculum-api'
 import { useIdParam } from '@/lib/use-id-param'
 import { Button, Callout, EmptyState, PageHeader, Panel, Skeleton } from '@/ui'
@@ -19,6 +19,8 @@ import { PartyPopper } from 'lucide-react'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import { sheetFacts, type SheetSnapshot } from '@learning-hub/core/courses'
 import { CertificateSheet, SheetControls } from '@/components/CertificateSheet'
+import { CertificatePrintControls } from '@/components/CertificatePrintControls'
+import { planCertificateExport } from '@/lib/certificate-export'
 import { useStoredSetting } from '@/lib/settings-store'
 
 function displayExpiry(expiresAt: string | null): 'issued' | 'expired' {
@@ -31,6 +33,9 @@ function Certificate() {
   const locale = useStoredSetting<string>('language.locale')
   const t = createTranslator(locale)
   const [includeScore, setIncludeScore] = useState(false)
+  // Rule 7 of the print check: the acknowledgement belongs to this copy, so it is
+  // component state and never a stored setting.
+  const [acknowledged, setAcknowledged] = useState(false)
   const { data, isLoading, error } = useQuery({
     queryKey: curriculumKeys.certificate(id ?? 0),
     queryFn: () => curriculumApi.certificate(id!),
@@ -72,6 +77,12 @@ function Certificate() {
         state: issued.state === 'revoked' ? 'revoked' : displayExpiry(issued.expiresAt),
         includeScore,
       })
+    : null
+  // The print set is neutral: the sheet prints on white paper, and a theme supplies
+  // its own set only through the print tokens. What the plan adds is the check that
+  // those tokens clear the print contrast minimum, and the file name the save takes.
+  const plan = facts
+    ? planCertificateExport({ title: facts.title, issuedAt: facts.issuedAt, acknowledged })
     : null
 
   return (
@@ -143,14 +154,14 @@ function Certificate() {
           >
             {t.t('l9.sheet.listTitle')}
           </Link>
-          <Button
-            className="print:hidden"
-            variant="ghost"
-            icon={<Printer className="h-4 w-4" />}
-            onClick={() => window.print()}
-          >
-            {t.t('l9.sheet.print')}
-          </Button>
+          {plan ? (
+            <CertificatePrintControls
+              plan={plan}
+              acknowledged={acknowledged}
+              onAcknowledge={setAcknowledged}
+              label={t.t('l9.sheet.print')}
+            />
+          ) : null}
         </>
       )}
     </div>
