@@ -6,6 +6,7 @@
  * The paragraph stays with the switch: it is the only thing on the page that says what "usage
  * counts" means, and it used to sit several sections below the control it explains.
  */
+import React from 'react'
 import { createTranslator } from '@learning-hub/core'
 import { SectionHeader } from '@/components/ui/section-header'
 import { SETTINGS_REGISTRY, type SettingDef } from '@learning-hub/core'
