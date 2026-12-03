@@ -79,6 +79,7 @@ export const en: Record<string, string> = {
   'database.views.filterHelp':
     'Empty cells never match a value filter. Add "is empty" to include them.',
   'database.views.relationMissing': 'Missing row',
+  'database.views.relationDangling': '{count} missing',
   'database.views.rollupError': 'Rollup error',
   'database.views.formSubmit': 'Add row',
   'database.views.formRequired': 'Required',
@@ -104,6 +105,7 @@ export const en: Record<string, string> = {
   'database.merge.similarTitle': 'Similar title',
   'database.button.unavailable': 'This button action is not available yet',
   'database.button.unsafe': 'This button has no usable web address',
+  'database.filters.either': 'Either',
 }
 export const ar: Record<string, string> = {
   ...Object.fromEntries(
@@ -125,6 +127,7 @@ export const ar: Record<string, string> = {
   'database.views.arabicLoose': 'تجاهل التشكيل العربي',
   'database.views.filterHelp': 'الخلايا الفارغة لا تطابق أي مرشّح قيمي. أضف "فارغ" لتضمينها.',
   'database.views.relationMissing': 'صف مفقود',
+  'database.views.relationDangling': '{count} مفقود',
   'database.views.rollupError': 'خطأ في التجميع',
   'database.views.formSubmit': 'إضافة صف',
   'database.views.formRequired': 'مطلوب',
@@ -150,4 +153,5 @@ export const ar: Record<string, string> = {
   'database.merge.similarTitle': 'عنوان مشابه',
   'database.button.unavailable': 'إجراء هذا الزر غير متاح بعد',
   'database.button.unsafe': 'لا يحتوي هذا الزر على عنوان ويب صالح',
+  'database.filters.either': 'أي منهما',
 }

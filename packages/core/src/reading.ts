@@ -18,6 +18,8 @@ export interface ReadingSource {
   content: string
   /** reading position, 0-100 (% of words already read) */
   position?: number
+  /** The exact word the next fragment starts at, when the caller has it; it beats the rounded percent. */
+  positionWord?: number | null
 }
 
 /** One day's incremental-reading chunk with position bookkeeping. */
@@ -74,8 +76,13 @@ export function nextFragment(
       messageKey: 'l7f.reading.empty',
     }
   }
-  const position = clampPct(source.position ?? 0)
-  const fromWord = Math.min(total, Math.floor((position / 100) * total))
+  const position = Number.isFinite(source.position) ? clampPct(source.position as number) : 0
+  const exact = source.positionWord
+  const fromWord =
+    typeof exact === 'number' && Number.isInteger(exact) && exact >= 0
+      ? Math.min(total, exact)
+      : // A tiny epsilon keeps 40 percent of 2000 words at word 800 despite float rounding.
+        Math.min(total, Math.floor((position / 100) * total + 1e-9))
   const size = clampWordsPerDay(wordsPerDay)
   const toWord = Math.min(total, fromWord + size)
   const nextPosition = Math.min(100, (toWord / total) * 100)
@@ -155,6 +162,24 @@ export interface HighlightRow {
   strength: number
   lastReviewedAt?: string | null
   triaged: HighlightTriageState
+  /** UTC date (YYYY-MM-DD) the highlight was last shown on; it does not come back the same day. */
+  lastShownOn?: string | null
+  /** UTC date (YYYY-MM-DD) until which the learner snoozed it. Not in the queue before that day. */
+  snoozedUntil?: string | null
+}
+
+/** Snooze lengths the learner can pick, in days (HRS-002 rule 14). */
+export const SNOOZE_DAYS = [7, 30, 90] as const
+
+/** The UTC calendar day of a date, as YYYY-MM-DD. */
+export function readingDayKey(d: Date): string {
+  return d.toISOString().slice(0, 10)
+}
+
+/** The day a snooze of `days` days ends, as YYYY-MM-DD. Only 7, 30 and 90 are accepted. */
+export function highlightSnoozeUntil(today: Date, days: number): string | null {
+  if (!(SNOOZE_DAYS as readonly number[]).includes(days)) return null
+  return readingDayKey(new Date(today.getTime() + days * DAY_MS))
 }
 
 const RESURFACE_HALF_LIFE_DAYS = 14
@@ -218,8 +243,13 @@ export function resurfaceQueue(
 ): ResurfaceQueue {
   let repairedDates = 0
   let futureDates = 0
+  const todayKey = readingDayKey(today)
   const scored = highlights
     .filter((h) => h.triaged !== 2)
+    // A highlight shown today does not come back today (HRS-002 rule 10), and a snoozed one stays
+    // out until its day (rule 14).
+    .filter((h) => h.lastShownOn !== todayKey)
+    .filter((h) => !h.snoozedUntil || h.snoozedUntil <= todayKey)
     .map((h) => {
       const { days, repaired, future } = reviewDays(h, today)
       if (repaired) repairedDates += 1
@@ -290,6 +320,7 @@ export interface TriageUpdate {
   triaged: HighlightTriageState
   strength: number
   lastReviewedAt: string
+  lastShownOn?: string
 }
 
 /**
@@ -314,10 +345,13 @@ export function triageUpdate(
  * without triage — Readwise's passive resurfacing effect.
  */
 export function resurfaceSeen(h: HighlightRow, today: Date): TriageUpdate {
+  const todayKey = readingDayKey(today)
   return {
     triaged: h.triaged,
-    strength: Math.min(1, h.strength + 0.05),
+    // Seen twice on the same day counts once.
+    strength: h.lastShownOn === todayKey ? h.strength : Math.min(1, h.strength + 0.05),
     lastReviewedAt: today.toISOString(),
+    lastShownOn: todayKey,
   }
 }
 

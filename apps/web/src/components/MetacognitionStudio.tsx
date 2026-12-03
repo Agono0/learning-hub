@@ -279,7 +279,7 @@ export function MetacognitionStudio({
           >
             <Target className="h-4 w-4" />
             <span>Epistemic Crucible</span>
-            <Badge tone="neutral" className="ml-1 px-1.5 py-0 text-[10px]">
+            <Badge tone="neutral" className="ms-1 px-1.5 py-0 text-10">
               {state.currentProblemIndex + 1}/{state.problemIds.length}
             </Badge>
           </button>
@@ -309,7 +309,7 @@ export function MetacognitionStudio({
             <Flame className="h-4 w-4 text-status-warning-text" />
             <span>Hypercorrection Lab</span>
             {profile.hypercorrectionCount > 0 && (
-              <Badge tone="warning" className="ml-1 px-1.5 py-0 text-[10px]">
+              <Badge tone="warning" className="ms-1 px-1.5 py-0 text-10">
                 {profile.hypercorrectionCount}
               </Badge>
             )}
@@ -327,7 +327,7 @@ export function MetacognitionStudio({
             <Layers className="h-4 w-4" />
             <span>FSRS Flashcards</span>
             {generatedCards.length > 0 && (
-              <Badge tone="neutral" className="ml-1 px-1.5 py-0 text-[10px]">
+              <Badge tone="neutral" className="ms-1 px-1.5 py-0 text-10">
                 {generatedCards.length}
               </Badge>
             )}
@@ -404,7 +404,7 @@ export function MetacognitionStudio({
                   onChange={(e) => setProspectiveJOL(parseFloat(e.target.value))}
                   className="w-full accent-primary"
                 />
-                <div className="flex justify-between text-[10px] text-tertiary">
+                <div className="flex justify-between text-10 text-tertiary">
                   <span>0% (No Idea)</span>
                   <span>50% (Unsure)</span>
                   <span>100% (Certain)</span>
@@ -450,7 +450,7 @@ export function MetacognitionStudio({
                         type="button"
                         disabled={isPhaseFeedback}
                         onClick={() => handleOptionSelect(opt.id)}
-                        className={`w-full text-left rounded-lg border p-3 text-xs transition-all ${optionBorder} ${optionBg}`}
+                        className={`w-full text-start rounded-lg border p-3 text-xs transition-all ${optionBorder} ${optionBg}`}
                       >
                         <div className="flex items-start gap-2.5">
                           <div className="mt-0.5 shrink-0">
@@ -504,7 +504,7 @@ export function MetacognitionStudio({
                   onChange={(e) => setRetrospectiveConfidence(parseFloat(e.target.value))}
                   className="w-full accent-(--ac-strong)"
                 />
-                <div className="flex justify-between text-[10px] text-tertiary">
+                <div className="flex justify-between text-10 text-tertiary">
                   <button
                     type="button"
                     onClick={() => setRetrospectiveConfidence(0.25)}
@@ -568,7 +568,7 @@ export function MetacognitionStudio({
                           ? 'Hypercorrection Event: High-Confidence Epistemic Prediction Error!'
                           : 'Incorrect Intuition'}
                     </div>
-                    <div className="text-[11px] opacity-90">
+                    <div className="text-11 opacity-90">
                       Reported Confidence: {Math.round(retrospectiveConfidence * 100)}% | Epistemic
                       Surprise: {Math.round(lastFeedback.surpriseScore * 100)}%
                     </div>
@@ -664,7 +664,7 @@ export function MetacognitionStudio({
 
                     <div className="grid grid-cols-2 gap-3">
                       <div>
-                        <div className="flex justify-between text-[10px] text-tertiary mb-1">
+                        <div className="flex justify-between text-10 text-tertiary mb-1">
                           <span>Mean Confidence</span>
                           <span className="font-bold text-strong">{confPercent}%</span>
                         </div>
@@ -672,7 +672,7 @@ export function MetacognitionStudio({
                       </div>
 
                       <div>
-                        <div className="flex justify-between text-[10px] text-tertiary mb-1">
+                        <div className="flex justify-between text-10 text-tertiary mb-1">
                           <span>Observed Accuracy</span>
                           <span className="font-bold text-strong">{accPercent}%</span>
                         </div>
@@ -681,7 +681,7 @@ export function MetacognitionStudio({
                     </div>
 
                     {bin.trialCount > 0 && (
-                      <div className="text-[10px] text-tertiary">
+                      <div className="text-10 text-tertiary">
                         Calibration Gap:{' '}
                         <span
                           className={
@@ -708,7 +708,7 @@ export function MetacognitionStudio({
                 <div className="text-sm font-bold text-strong mt-0.5">
                   {profile.murphyDecomposition.reliability.toFixed(3)}
                 </div>
-                <p className="text-[10px] text-tertiary mt-0.5">Lower is better (0 = ideal)</p>
+                <p className="text-10 text-tertiary mt-0.5">Lower is better (0 = ideal)</p>
               </div>
 
               <div className="panel-inset p-3 text-xs">
@@ -716,7 +716,7 @@ export function MetacognitionStudio({
                 <div className="text-sm font-bold text-strong mt-0.5">
                   {profile.murphyDecomposition.resolution.toFixed(3)}
                 </div>
-                <p className="text-[10px] text-tertiary mt-0.5">Higher is better</p>
+                <p className="text-10 text-tertiary mt-0.5">Higher is better</p>
               </div>
 
               <div className="panel-inset p-3 text-xs">
@@ -724,7 +724,7 @@ export function MetacognitionStudio({
                 <div className="text-sm font-bold text-strong mt-0.5">
                   {profile.murphyDecomposition.uncertainty.toFixed(3)}
                 </div>
-                <p className="text-[10px] text-tertiary mt-0.5">Task inherent variance</p>
+                <p className="text-10 text-tertiary mt-0.5">Task inherent variance</p>
               </div>
             </div>
 
@@ -734,7 +734,7 @@ export function MetacognitionStudio({
                 <Brain className="h-4 w-4" />
                 <span>Metacognitive Recommendations:</span>
               </div>
-              <ul className="list-disc pl-4 space-y-1 text-xs text-tertiary">
+              <ul className="list-disc ps-4 space-y-1 text-xs text-tertiary">
                 {profile.recommendations.map((rec, i) => (
                   <li key={i}>{rec}</li>
                 ))}
@@ -856,12 +856,12 @@ export function MetacognitionStudio({
                     <div className="flex items-center justify-between">
                       <div className="flex flex-wrap gap-1">
                         {card.tags.map((tag) => (
-                          <Badge key={tag} tone="neutral" className="px-1.5 py-0 text-[10px]">
+                          <Badge key={tag} tone="neutral" className="px-1.5 py-0 text-10">
                             #{tag}
                           </Badge>
                         ))}
                       </div>
-                      <Badge tone="success" className="text-[10px]">
+                      <Badge tone="success" className="text-10">
                         Initial Stability: {card.suggestedInitialStability}d
                       </Badge>
                     </div>

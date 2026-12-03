@@ -54,6 +54,7 @@ import { clearRecentSearches, getRecentSearches, rememberSearch } from '@/lib/re
 import { cutSearchQuery, searchOutcomeText, truncationNotice } from '@/lib/palette-search'
 import { useAnnounce } from '@/ui/LiveAnnouncer'
 import { SEARCH_KIND_LABELS, type SearchHitKind } from '@/lib/search-kinds'
+import { Marked, type SearchMarkRange } from './SearchMarks'
 
 interface SearchHit {
   kind: SearchHitKind
@@ -61,6 +62,8 @@ interface SearchHit {
   title: string
   snippet: string
   href: string
+  /** QRY-005: the engine's match ranges inside `snippet`; the palette marks these, not the words. */
+  snippetRanges?: SearchMarkRange[]
 }
 
 const KIND_LABEL = SEARCH_KIND_LABELS
@@ -219,8 +222,8 @@ export function CommandPalette() {
           placeholder="Search or jump to… (⌘K)"
           className="w-full border-b border-neutral-200 bg-transparent px-4 py-3 text-sm outline-none dark:border-(--hub-border)"
         />
-        <p className="px-4 pt-2 text-[11px] text-tertiary">{t('palette.commandsHint')}</p>
-        {cutNotice && <p className="px-4 pt-1 text-[11px] text-tertiary">{cutNotice}</p>}
+        <p className="px-4 pt-2 text-11 text-tertiary">{t('palette.commandsHint')}</p>
+        {cutNotice && <p className="px-4 pt-1 text-11 text-tertiary">{cutNotice}</p>}
         <Command.List className="max-h-[50dvh] overflow-y-auto p-2">
           <Command.Empty className="px-3 py-6 text-center text-sm text-tertiary">
             {isFetching
@@ -235,7 +238,7 @@ export function CommandPalette() {
           {parsed.query === '' && recentCommandIds.length > 0 && (
             <Command.Group
               heading={
-                <span className="px-2 text-[10px] uppercase tracking-widest text-faint">
+                <span className="px-2 text-10 uppercase tracking-widest text-faint">
                   {t('palette.recentCommands')}
                 </span>
               }
@@ -264,7 +267,7 @@ export function CommandPalette() {
             <Command.Group
               key={`cmd-${g.group}`}
               heading={
-                <span className="px-2 text-[10px] uppercase tracking-widest text-faint">
+                <span className="px-2 text-10 uppercase tracking-widest text-faint">
                   {t(g.headingKey)}
                 </span>
               }
@@ -285,7 +288,7 @@ export function CommandPalette() {
                     <Highlight text={row.title} indices={row.indices} />
                   </span>
                   {row.hotkey && (
-                    <kbd className="ms-2 shrink-0 rounded border border-neutral-200 px-1.5 py-0.5 font-mono text-[10px] text-tertiary dark:border-(--hub-border)">
+                    <kbd className="ms-2 shrink-0 rounded border border-neutral-200 px-1.5 py-0.5 font-mono text-10 text-tertiary dark:border-(--hub-border)">
                       {row.hotkey}
                     </kbd>
                   )}
@@ -300,7 +303,7 @@ export function CommandPalette() {
           {debounced && !parsed.commandsOnly && (
             <Command.Group
               heading={
-                <span className="px-2 text-[10px] uppercase tracking-widest text-faint">
+                <span className="px-2 text-10 uppercase tracking-widest text-faint">
                   Search
                 </span>
               }
@@ -322,7 +325,7 @@ export function CommandPalette() {
           {!parsed.commandsOnly && (data?.hits.length ?? 0) > 0 && (
             <Command.Group
               heading={
-                <span className="px-2 text-[10px] uppercase tracking-widest text-faint">
+                <span className="px-2 text-10 uppercase tracking-widest text-faint">
                   Results · {data!.mode === 'fts5' ? 'full-text' : 'substring'}
                 </span>
               }
@@ -333,17 +336,20 @@ export function CommandPalette() {
                   value={`${KIND_LABEL[hit.kind]} ${hit.title} ${hit.snippet}`}
                   onSelect={() => {
                     setRecents(rememberSearch(cut.query))
-                    go(hit.href)
+                    // The opened page answers `?q=`: it marks the words and scrolls to the first.
+                    go(`${hit.href}${hit.href.includes('?') ? '&' : '?'}q=${encodeURIComponent(cut.query)}`)
                   }}
                   className="cursor-pointer rounded-lg px-3 py-2 text-sm data-[selected=true]:bg-indigo-600/10 data-[selected=true]:text-ac-text dark:data-[selected=true]:text-indigo-300"
                 >
                   <span className="min-w-0 flex-1">
                     <span className="block truncate">{hit.title}</span>
                     {hit.snippet && hit.snippet !== hit.title && (
-                      <span className="block truncate text-xs text-tertiary">{hit.snippet}</span>
+                      <span className="block truncate text-xs text-tertiary">
+                        <Marked text={hit.snippet} ranges={hit.snippetRanges} />
+                      </span>
                     )}
                   </span>
-                  <span className="ms-2 shrink-0 text-[10px] uppercase text-faint">
+                  <span className="ms-2 shrink-0 text-10 uppercase text-faint">
                     {KIND_LABEL[hit.kind]}
                   </span>
                 </Command.Item>
@@ -354,7 +360,7 @@ export function CommandPalette() {
           {!parsed.commandsOnly && savedFilters.length > 0 && !debounced.startsWith('>') && (
             <Command.Group
               heading={
-                <span className="px-2 text-[10px] uppercase tracking-widest text-faint">
+                <span className="px-2 text-10 uppercase tracking-widest text-faint">
                   {t('search.saved-filters.title')}
                 </span>
               }
@@ -393,7 +399,7 @@ export function CommandPalette() {
           {debounced.length === 0 && !parsed.commandsOnly && recents.length > 0 && (
             <Command.Group
               heading={
-                <span className="px-2 text-[10px] uppercase tracking-widest text-faint">
+                <span className="px-2 text-10 uppercase tracking-widest text-faint">
                   Recent
                 </span>
               }
@@ -428,7 +434,7 @@ export function CommandPalette() {
           {debounced.length === 0 && !parsed.commandsOnly && (
             <Command.Group
               heading={
-                <span className="px-2 text-[10px] uppercase tracking-widest text-faint">
+                <span className="px-2 text-10 uppercase tracking-widest text-faint">
                   Actions
                 </span>
               }
@@ -551,7 +557,7 @@ export function CommandPalette() {
               <Command.Group
                 key={section.group}
                 heading={
-                  <span className="px-2 text-[10px] uppercase tracking-widest text-faint">
+                  <span className="px-2 text-10 uppercase tracking-widest text-faint">
                     {section.group}
                   </span>
                 }

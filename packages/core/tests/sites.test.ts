@@ -16,7 +16,12 @@ import {
   type SitePageLike,
 } from '../src/sites/model'
 import { SiteError } from '../src/sites/errors'
-import { filterUrl, switchingToViewWarns, visitorMay } from '../src/sites/modes'
+import {
+  filterUrl,
+  modeChangedEventData,
+  switchingToViewWarns,
+  visitorMay,
+} from '../src/sites/modes'
 import {
   canUnpublish,
   isStaleUnpublished,
@@ -313,5 +318,13 @@ describe('SIT-008 wiki markers', () => {
       200 * day,
     )
     expect(listed.map((p) => p.pageId)).toEqual(['a', 'b'])
+  })
+})
+
+describe('the mode change event (SIT-002 rule 6)', () => {
+  it('carries the site and the two modes, and nothing that names an editor', () => {
+    const data = modeChangedEventData('site_1', 'edit', 'view')
+    expect(data).toEqual({ siteId: 'site_1', previousMode: 'edit', mode: 'view' })
+    expect(Object.keys(data).sort()).toEqual(['mode', 'previousMode', 'siteId'])
   })
 })

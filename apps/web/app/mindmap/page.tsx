@@ -554,7 +554,7 @@ export default function MindmapPage() {
                     })}
                   </svg>
 
-                  <div className="absolute bottom-3 right-3 rounded bg-(--hub-panel-2) px-2.5 py-1 text-xs text-tertiary border border-(--glass-border)">
+                  <div className="absolute bottom-3 end-3 rounded bg-(--hub-panel-2) px-2.5 py-1 text-xs text-tertiary border border-(--glass-border)">
                     {mindmap.nodes.length} nodes · Radial layout
                   </div>
                 </div>
