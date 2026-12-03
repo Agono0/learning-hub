@@ -6,8 +6,8 @@
  * moment its work was at risk. The provider's own announcement was localized the whole time, so a
  * screen-reader user heard Arabic while a sighted Arabic user read English.
  *
- * The Arabic below is written, not reviewed by a native speaker. It is pinned here so a change to it
- * is visible, not because it is right.
+ * The Arabic below was read by the lead under delegation, not by a native reviewer of the owner's
+ * choosing. It is pinned here so a change to it is visible, not because it is right.
  */
 import React from 'react'
 import { afterEach, describe, expect, it } from 'vitest'
