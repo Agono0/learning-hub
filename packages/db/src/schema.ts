@@ -11539,3 +11539,20 @@ export const invoiceLines = table(
   (t) => [primaryKey({ columns: [t.invoiceId, t.position] })],
 )
 export type TermRow = typeof terms.$inferSelect
+
+/**
+ * A learner's study-surface state (Chunks, Resurface): one JSON record per learner and surface, with a
+ * revision a write must name so two devices cannot overwrite each other. Migration 607.
+ */
+export const learnerStudyState = table(
+  'learner_study_state',
+  {
+    actorId: text('actor_id').notNull(),
+    surface: text('surface').$type<'chunks' | 'resurface'>().notNull(),
+    stateJson: text('state_json').notNull(),
+    revision: integer('revision').notNull(),
+    updatedAt: text('updated_at').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.actorId, t.surface] })],
+)
+export type LearnerStudyStateRow = typeof learnerStudyState.$inferSelect

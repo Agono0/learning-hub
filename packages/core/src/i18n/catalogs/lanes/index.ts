@@ -7,6 +7,7 @@
 import * as c3pc from './c3-page-canvas'
 import * as proGuest from './pro-guest-reader'
 import * as l1 from './l1-editor-databases'
+import * as t1StudySync from './t1-study-sync'
 import * as l18 from './l18-terms-glossary'
 import * as l19 from './l19-vault-shred'
 import * as l20 from './l20-billing'
@@ -369,6 +370,7 @@ export const LANE_FILES = {
   'l7c-chunks-notices': l7cChunksNotices,
   'l5v-vault-erase': l5v,
   'l5v-billing-tax': l5vBillingTax,
+  't1-study-sync': t1StudySync,
 } as const
 
 export const LANE_EN: Record<string, string> = Object.assign(

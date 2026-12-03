@@ -19,22 +19,25 @@
  *   - spread the parts across days and see what is overdue — `spreadEvenly`, `overdue`, `reminderFor`;
  *   - take the plan out as text or as one file per part — `planText`, `exportFiles`, `sharePreview`.
  *
- * State is per device (localStorage), like the planner: the page is usable signed out, and nothing
- * here is shared. Every value round-trips through the core modules rather than through ad-hoc
- * arithmetic in the component, so the tests that cover those modules cover this screen's rules.
+ * The plan belongs to the learner, not to the browser: it is saved to the server (`/api/chunks`) and
+ * follows them to another device and through a cleared browser. This device keeps a cache so the
+ * screen opens at once and keeps working offline; the cache is reconciled against the server on
+ * every open and is never the record. The line under the title says honestly which of those states
+ * the plan is in (saving, saved, waiting on a connection, signed out). Every value round-trips
+ * through the core modules rather than through ad-hoc arithmetic in the component, so the tests that
+ * cover those modules cover this screen's rules.
  */
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
 import { BookOpen, Download, Plus } from 'lucide-react'
 import {
-  describeError,
   partAt,
   partProgress,
   gaps,
-  gapNotice,
   splitDocument,
   validateRanges,
   type PageRange,
 } from '@learning-hub/core/chunks/split'
+import { gapNotices, problemNotice } from '@learning-hub/core/chunks/notices'
 import {
   emptyDone,
   markDone,
@@ -42,7 +45,6 @@ import {
   stateKey,
   undoDone,
   currentPart,
-  type PartDone,
 } from '@learning-hub/core/chunks/done'
 import { keyAction, nextPart, previousPart, skipPart } from '@learning-hub/core/chunks/next'
 import {
@@ -52,66 +54,38 @@ import {
   setTarget,
   spreadEvenly,
   todayKey,
-  type PartGoal,
 } from '@learning-hub/core/chunks/schedule'
 import { exportFiles, partFilename, planText, sharePreview } from '@learning-hub/core/chunks/export'
-import {
-  groupByPart,
-  highlightCounts,
-  type PartHighlight,
-} from '@learning-hub/core/chunks/highlights'
+import { groupByPart, highlightCounts } from '@learning-hub/core/chunks/highlights'
 import {
   searchSummaries,
   setSummary,
   summaryLine,
   summariesInOrder,
-  type PartSummary,
 } from '@learning-hub/core/chunks/summary'
-import { Button, Callout, EmptyState, PageHeader } from '@/ui'
+import {
+  EMPTY_CHUNK_PLAN,
+  parseChunkPlan,
+  reconcileChunkPlan,
+  type ChunkPlanState as Saved,
+} from '@learning-hub/core/study-sync/chunks-state'
+import { Button, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
+import { MotionSurface } from '@/motion'
+import { SyncStatusLine } from '@/components/study-sync/SyncStatusLine'
+import { useSurfaceSync } from '@/lib/use-surface-sync'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
-const STORE = 'lh.chunks.reader.v1'
+/** The key this screen kept its whole state under before it was saved to the server. */
+const LEGACY_STORE = 'lh.chunks.reader.v1'
+const CACHE_KEY = 'lh.chunks.cache.v2'
 
-interface Saved {
-  title: string
-  pageCount: number
-  parts: PageRange[]
-  done: PartDone[]
-  summaries: PartSummary[]
-  highlights: PartHighlight[]
-  goals: PartGoal[]
-  page: number
-}
-
-const EMPTY: Saved = {
-  title: 'Untitled document',
-  pageCount: 120,
-  parts: [],
-  done: [],
-  summaries: [],
-  highlights: [],
-  goals: [],
-  page: 1,
-}
-
-function load(): Saved {
-  if (typeof window === 'undefined') return EMPTY
-  try {
-    const raw = window.localStorage.getItem(STORE)
-    if (!raw) return EMPTY
-    const parsed = JSON.parse(raw) as Partial<Saved>
-    return { ...EMPTY, ...parsed }
-  } catch {
-    return EMPTY
-  }
-}
-
-function save(state: Saved): void {
-  if (typeof window === 'undefined') return
-  try {
-    window.localStorage.setItem(STORE, JSON.stringify(state))
-  } catch {
-    // A blocked store keeps the session working; the reader just does not survive a reload.
-  }
+const SYNC = {
+  path: '/api/chunks',
+  cacheKey: CACHE_KEY,
+  legacyKey: LEGACY_STORE,
+  empty: EMPTY_CHUNK_PLAN as Saved,
+  parse: parseChunkPlan,
+  reconcile: reconcileChunkPlan,
 }
 
 /** `YYYY-MM-DD` plus n days, in UTC so a DST edge cannot shift the plan by one. */
@@ -136,27 +110,21 @@ function evenRanges(pageCount: number, count: number): PageRange[] {
   return out
 }
 
+/** A highlight id no other device can also make: two devices adding at the same millisecond must not collide. */
+function newHighlightId(): string {
+  const bytes = new Uint8Array(6)
+  globalThis.crypto.getRandomValues(bytes)
+  return `h-${Date.now().toString(36)}-${Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('')}`
+}
+
 export default function ChunksPage() {
-  const [state, setState] = useState<Saved>(EMPTY)
-  const [hydrated, setHydrated] = useState(false)
+  const { t } = useAppTranslator()
+  const { state, status, hydrated, update, retry } = useSurfaceSync<Saved>(SYNC)
   const [count, setCount] = useState(6)
-  const [error, setError] = useState<string | null>(null)
+  const [problems, setProblems] = useState<string | null>(null)
   const [query, setQuery] = useState('')
   const [highlightText, setHighlightText] = useState('')
   const [dayStart, setDayStart] = useState(() => todayKey(new Date(), 'Africa/Cairo'))
-
-  useEffect(() => {
-    setState(load())
-    setHydrated(true)
-  }, [])
-
-  const update = useCallback((next: Partial<Saved>) => {
-    setState((prev) => {
-      const merged = { ...prev, ...next }
-      save(merged)
-      return merged
-    })
-  }, [])
 
   const parts = state.parts
   const progress = useMemo(
@@ -167,30 +135,41 @@ export default function ChunksPage() {
     () => parts.filter((part) => partState(part, state.page, state.done) === 'done').length,
     [parts, state.page, state.done],
   )
-  const current = useMemo(() => (parts.length ? currentPart(parts, state.page, state.done) : null), [parts, state.page, state.done])
-  const gapsFound = useMemo(() => (parts.length ? gaps(parts, state.pageCount) : []), [parts, state.pageCount])
-  const notice = gapsFound.length ? gapNotice(gapsFound) : null
+  const current = useMemo(
+    () => (parts.length ? currentPart(parts, state.page, state.done) : null),
+    [parts, state.page, state.done],
+  )
+  const gapsFound = useMemo(
+    () => (parts.length ? gaps(parts, state.pageCount) : []),
+    [parts, state.pageCount],
+  )
   const groups = useMemo(() => groupByPart(parts, state.highlights), [parts, state.highlights])
-  const counts = useMemo(() => highlightCounts(groups), [groups])
+  const counts = useMemo(() => highlightCounts(parts, state.highlights), [parts, state.highlights])
   const today = todayKey(new Date(), 'Africa/Cairo')
   const late = overdue(state.goals, today)
   const lateNotice = late.length ? overdueNotice(late, today) : null
-  const summaries = useMemo(() => summariesInOrder(parts, state.summaries), [parts, state.summaries])
+  const summaries = useMemo(
+    () => summariesInOrder(parts, state.summaries),
+    [parts, state.summaries],
+  )
   const found = useMemo(() => searchSummaries(state.summaries, query), [state.summaries, query])
+
+  const say = (notice: { key: string; params: Record<string, string> }) =>
+    t(notice.key, notice.params)
 
   const cut = () => {
     const ranges = evenRanges(state.pageCount, count)
     const errors = validateRanges(ranges, state.pageCount)
     if (errors.length) {
-      setError(errors.map(describeError).join(', '))
+      setProblems(errors.map((e) => say(problemNotice(e, state.pageCount))).join(' '))
       return
     }
     const result = splitDocument(state.pageCount, ranges)
     if (!result.ok) {
-      setError(result.errors.map(describeError).join(', '))
+      setProblems(result.errors.map((e) => say(problemNotice(e, state.pageCount))).join(' '))
       return
     }
-    setError(null)
+    setProblems(null)
     update({
       parts: result.parts,
       done: emptyDone(result.parts),
@@ -200,8 +179,10 @@ export default function ChunksPage() {
     })
   }
 
-  const mark = (id: string) => update({ done: markDone(state.done, id, 'manual', new Date()) })
-  const unmark = (id: string) => update({ done: undoDone(state.done, id, new Date()) })
+  const mark = (id: string) =>
+    update((prev) => ({ ...prev, done: markDone(prev.done, id, 'manual', new Date()) }))
+  const unmark = (id: string) =>
+    update((prev) => ({ ...prev, done: undoDone(prev.done, id, new Date()) }))
   const go = (page: number) => update({ page })
 
   useEffect(() => {
@@ -219,12 +200,14 @@ export default function ChunksPage() {
         const to = previousPart(parts, state.page)
         if (to) go(to.start)
       } else if (action === 'skip') {
-        const skipped = skipPart(parts, state.page, state.done)
+        const here = currentPart(parts, state.page, state.done)
+        const skipped = here ? skipPart(parts, here.id) : null
         if (skipped) go(skipped.to?.start ?? skipped.skipped.end)
       }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
+    // `go` only calls `update`, which is stable.
   }, [parts, state.page, state.done])
 
   const download = () => {
@@ -239,98 +222,123 @@ export default function ChunksPage() {
     URL.revokeObjectURL(url)
   }
 
-  const files = parts.length ? exportFiles(parts, state.summaries, 'md') : []
-  const preview = parts.length ? sharePreview(parts, state.summaries, state.highlights.length) : null
+  const files = parts.length
+    ? exportFiles(parts, { title: state.title, goals: state.goals, extension: 'md' })
+    : []
+  const preview = parts.length
+    ? sharePreview(parts, { title: state.title, goals: state.goals })
+    : null
+  const field =
+    'mt-1 block rounded-lg border border-neutral-300 bg-transparent px-2 py-1 text-sm dark:border-(--hub-border)'
 
   return (
-    <div className="mx-auto w-full max-w-4xl px-4 pb-24 pt-4">
-      <PageHeader title="Chunks" subtitle="Read one long document as parts you can finish" />
+    <MotionSurface id="chunks.reader" as="div" className="mx-auto w-full max-w-4xl px-4 pb-24 pt-4">
+      <PageHeader title={t('chunks.title')} subtitle={t('chunks.subtitle')} />
 
-      {!hydrated && <p className="text-sm text-tertiary">Loading…</p>}
+      <SyncStatusLine status={status} t={t} onRetry={retry} />
+
+      {!hydrated && <Skeleton className="h-40 w-full rounded-xl" />}
 
       {hydrated && (
         <>
           <section className="panel mb-4 rounded-xl p-3" aria-labelledby="cut-title">
             <h2 id="cut-title" className="text-sm font-semibold text-strong">
-              The document
+              {t('chunks.cut.heading')}
             </h2>
             <div className="mt-2 flex flex-wrap items-end gap-2">
               <label className="text-xs text-secondary">
-                Title
+                {t('chunks.cut.titleLabel')}
                 <input
-                  className="mt-1 block w-56 rounded-lg border border-neutral-300 bg-transparent px-2 py-1 text-sm dark:border-(--hub-border)"
+                  className={`${field} w-56`}
                   value={state.title}
+                  maxLength={300}
                   onChange={(e) => update({ title: e.target.value })}
                 />
               </label>
               <label className="text-xs text-secondary">
-                Pages
+                {t('chunks.cut.pagesLabel')}
                 <input
                   type="number"
                   min={1}
-                  className="mt-1 block w-24 rounded-lg border border-neutral-300 bg-transparent px-2 py-1 text-sm dark:border-(--hub-border)"
+                  className={`${field} w-24`}
                   value={state.pageCount}
-                  onChange={(e) => update({ pageCount: Math.max(1, Number(e.target.value) || 1) })}
+                  onChange={(e) =>
+                    update({
+                      pageCount: Math.min(100_000, Math.max(1, Number(e.target.value) || 1)),
+                    })
+                  }
                 />
               </label>
               <label className="text-xs text-secondary">
-                Parts
+                {t('chunks.cut.partsLabel')}
                 <input
                   type="number"
                   min={1}
-                  className="mt-1 block w-20 rounded-lg border border-neutral-300 bg-transparent px-2 py-1 text-sm dark:border-(--hub-border)"
+                  className={`${field} w-20`}
                   value={count}
                   onChange={(e) => setCount(Math.max(1, Number(e.target.value) || 1))}
                 />
               </label>
               <Button onClick={cut}>
-                <BookOpen className="size-4" aria-hidden /> Cut into parts
+                <BookOpen className="size-4" aria-hidden /> {t('chunks.cut.action')}
               </Button>
             </div>
-            {error && (
+            {problems && (
               <Callout tone="danger" className="mt-2">
-                That cut does not fit the document: {error}
+                {t('chunks.cut.failed', { problems })}
               </Callout>
             )}
-            {notice && (
-              <Callout tone="warning" className="mt-2">
-                Pages {notice.from}–{notice.to} are in no part.
+            {gapNotices(gapsFound).map((notice) => (
+              <Callout
+                key={`${notice.key}-${notice.params.from ?? notice.params.page}`}
+                tone="warning"
+                className="mt-2"
+              >
+                {say(notice)}
               </Callout>
-            )}
+            ))}
           </section>
 
           {parts.length === 0 ? (
-            <EmptyState
-              title="No parts yet"
-              description="Set a page count and cut the document. Every part then tracks its own progress, summary and highlights."
-            />
+            <EmptyState title={t('chunks.empty.title')} description={t('chunks.empty.body')} />
           ) : (
             <>
               <section className="panel mb-4 rounded-xl p-3" aria-labelledby="progress-title">
                 <h2 id="progress-title" className="text-sm font-semibold text-strong">
-                  Progress
+                  {t('chunks.progress.heading')}
                 </h2>
                 {progress && (
                   <p className="mt-1 text-sm text-secondary">
-                    {doneCount} of {parts.length} parts done · {progress.total.percent}% of the pages read
+                    {t('chunks.progress.line', {
+                      done: doneCount,
+                      total: parts.length,
+                      percent: progress.total.percent,
+                    })}
                   </p>
                 )}
                 {current && (
                   <p className="mt-1 text-xs text-tertiary">
-                    The next part to read is {current.name} (pp. {current.start}–{current.end}).
+                    {t('chunks.progress.next', {
+                      name: current.name,
+                      start: current.start,
+                      end: current.end,
+                    })}
                   </p>
                 )}
                 <div className="mt-2 flex flex-wrap gap-2">
                   <Button variant="secondary" onClick={() => go(parts[0].start)}>
-                    First part
+                    {t('chunks.progress.first')}
                   </Button>
                   <Button variant="secondary" onClick={download}>
-                    <Download className="size-4" aria-hidden /> Plan as text
+                    <Download className="size-4" aria-hidden /> {t('chunks.progress.planText')}
                   </Button>
                 </div>
                 {preview && (
                   <p className="mt-2 text-xs text-tertiary">
-                    {preview.fileCount} files · {preview.names.join(', ')}
+                    {t('chunks.progress.files', {
+                      count: preview.fileCount,
+                      names: preview.names.join(', '),
+                    })}
                   </p>
                 )}
               </section>
@@ -354,51 +362,65 @@ export default function ChunksPage() {
                           {part.name}
                         </button>
                         <span className="text-xs text-tertiary">
-                          pp. {part.start}–{part.end}
+                          {t('chunks.part.pages', { start: part.start, end: part.end })}
                         </span>
                         <span className="rounded-full bg-neutral-200 px-2 py-0.5 text-[11px] text-secondary dark:bg-neutral-700">
-                          {stateKey(kind, record?.source ?? null)}
+                          {t(stateKey(kind, record?.source ?? null))}
                         </span>
                         {goal && (
-                          <span className={`text-[11px] ${isLate ? 'text-danger' : 'text-tertiary'}`}>
-                            due {goal.dayKey}
-                            {isLate ? ' (late)' : ''}
+                          <span
+                            className={`text-[11px] ${isLate ? 'text-danger' : 'text-tertiary'}`}
+                          >
+                            {t('chunks.part.due', { day: goal.dayKey })}
+                            {isLate ? ` (${t('chunks.part.late')})` : ''}
                           </span>
                         )}
                         {kind === 'done' ? (
                           <Button variant="ghost" onClick={() => unmark(part.id)}>
-                            Undo
+                            {t('chunks.part.undo')}
                           </Button>
                         ) : (
                           <Button variant="secondary" onClick={() => mark(part.id)}>
-                            Mark done
+                            {t('chunks.part.markDone')}
                           </Button>
                         )}
                         <Button
                           variant="ghost"
-                          onClick={() => update({ goals: setTarget(state.goals, part.id, today) })}
+                          onClick={() =>
+                            update((prev) => ({
+                              ...prev,
+                              goals: setTarget(prev.goals, part.id, today),
+                            }))
+                          }
                         >
-                          Due today
+                          {t('chunks.part.dueToday')}
                         </Button>
                         {goal && (
                           <span className="text-[11px] text-tertiary">
-                            reminder {reminderFor(goal).key} {reminderFor(goal).dayKey}
+                            {t(reminderFor(goal).key, { dayKey: reminderFor(goal).dayKey })}
                           </span>
                         )}
                       </div>
 
                       <p className="mt-1 text-xs text-secondary">
-                        {summaryLine(summary) ?? 'No summary yet.'}
+                        {summaryLine(summary) ?? t('chunks.part.noSummary')}
                       </p>
                       <input
                         className="mt-1 w-full rounded-lg border border-neutral-300 bg-transparent px-2 py-1 text-sm dark:border-(--hub-border)"
-                        placeholder={`One line about ${part.name}`}
+                        placeholder={t('l6.chunks.summaryPrompt', { name: part.name })}
                         value={summary?.text ?? ''}
-                        onChange={(e) => update({ summaries: setSummary(state.summaries, part.id, e.target.value) })}
+                        onChange={(e) =>
+                          update((prev) => ({
+                            ...prev,
+                            summaries: setSummary(prev.summaries, part.id, e.target.value),
+                          }))
+                        }
                       />
                       <p className="mt-1 text-[11px] text-tertiary">
-                        {partHighlights?.count ?? 0} highlight{(partHighlights?.count ?? 0) === 1 ? '' : 's'} ·
-                        export name {partFilename(part)}
+                        {t('chunks.part.highlights', {
+                          count: partHighlights?.count ?? 0,
+                          file: partFilename(part),
+                        })}
                       </p>
                     </li>
                   )
@@ -407,61 +429,67 @@ export default function ChunksPage() {
 
               <section className="panel mb-4 rounded-xl p-3" aria-labelledby="highlights-title">
                 <h2 id="highlights-title" className="text-sm font-semibold text-strong">
-                  Highlights ({counts.total})
+                  {t('chunks.highlights.heading', { count: counts.total })}
                 </h2>
                 <div className="mt-2 flex flex-wrap items-end gap-2">
                   <label className="text-xs text-secondary">
-                    Page
+                    {t('chunks.highlights.page')}
                     <input
                       type="number"
                       min={1}
                       max={state.pageCount}
-                      className="mt-1 block w-24 rounded-lg border border-neutral-300 bg-transparent px-2 py-1 text-sm dark:border-(--hub-border)"
+                      className={`${field} w-24`}
                       value={state.page}
-                      onChange={(e) => go(Math.max(1, Math.min(state.pageCount, Number(e.target.value) || 1)))}
+                      onChange={(e) =>
+                        go(Math.max(1, Math.min(state.pageCount, Number(e.target.value) || 1)))
+                      }
                     />
                   </label>
                   <label className="flex-1 text-xs text-secondary">
-                    Passage
+                    {t('chunks.highlights.passage')}
                     <input
-                      className="mt-1 block w-full rounded-lg border border-neutral-300 bg-transparent px-2 py-1 text-sm dark:border-(--hub-border)"
+                      className={`${field} w-full`}
                       value={highlightText}
+                      maxLength={5000}
                       onChange={(e) => setHighlightText(e.target.value)}
-                      placeholder="What you want to keep"
+                      placeholder={t('chunks.highlights.passagePlaceholder')}
                     />
                   </label>
                   <Button
                     onClick={() => {
                       const text = highlightText.trim()
                       if (!text) return
-                      update({
+                      update((prev) => ({
+                        ...prev,
                         highlights: [
-                          ...state.highlights,
+                          ...prev.highlights,
                           {
-                            id: `h-${Date.now()}`,
-                            page: state.page,
+                            id: newHighlightId(),
+                            page: prev.page,
                             text,
                             createdAt: new Date().toISOString(),
                           },
                         ],
-                      })
+                      }))
                       setHighlightText('')
                     }}
                   >
-                    <Plus className="size-4" aria-hidden /> Add
+                    <Plus className="size-4" aria-hidden /> {t('chunks.highlights.add')}
                   </Button>
                 </div>
                 <div className="mt-2">
-                  {groups.length === 0 && <p className="text-xs text-tertiary">Nothing kept yet.</p>}
+                  {groups.length === 0 && (
+                    <p className="text-xs text-tertiary">{t('chunks.highlights.none')}</p>
+                  )}
                   {groups.map((group) => (
                     <div key={group.partId ?? 'unfiled'} className="mt-2">
                       <p className="text-xs font-semibold text-secondary">
-                        {group.name} ({group.count})
+                        {t('chunks.highlights.group', { name: group.name, count: group.count })}
                       </p>
                       <ul className="list-disc ps-5 text-xs text-secondary">
                         {group.items.map((item) => (
                           <li key={item.id}>
-                            p. {item.page} — {item.text}
+                            {t('chunks.highlights.item', { page: item.page, text: item.text })}
                           </li>
                         ))}
                       </ul>
@@ -470,68 +498,79 @@ export default function ChunksPage() {
                 </div>
                 {partAt(parts, state.page) && (
                   <p className="mt-2 text-[11px] text-tertiary">
-                    Page {state.page} belongs to {partAt(parts, state.page)?.name}.
+                    {t('chunks.highlights.belongs', {
+                      page: state.page,
+                      name: partAt(parts, state.page)?.name ?? '',
+                    })}
                   </p>
                 )}
               </section>
 
               <section className="panel mb-4 rounded-xl p-3" aria-labelledby="summaries-title">
                 <h2 id="summaries-title" className="text-sm font-semibold text-strong">
-                  Summaries
+                  {t('chunks.summaries.heading')}
                 </h2>
                 <input
                   className="mt-2 w-full rounded-lg border border-neutral-300 bg-transparent px-2 py-1 text-sm dark:border-(--hub-border)"
-                  placeholder="Search what you wrote"
+                  placeholder={t('chunks.summaries.search')}
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                 />
                 <ul className="mt-2 space-y-1 text-xs text-secondary">
-                  {(query ? found : summaries.map((s) => ({ id: s.part.id, text: s.text }))).map((row) => (
-                    <li key={row.id}>
-                      <span className="font-semibold">{parts.find((p) => p.id === row.id)?.name ?? row.id}:</span>{' '}
-                      {row.text ?? '—'}
-                    </li>
-                  ))}
+                  {(query ? found : summaries.map((s) => ({ id: s.part.id, text: s.text }))).map(
+                    (row) => (
+                      <li key={row.id}>
+                        <span className="font-semibold">
+                          {parts.find((p) => p.id === row.id)?.name ?? row.id}:
+                        </span>{' '}
+                        {row.text ?? '-'}
+                      </li>
+                    ),
+                  )}
                 </ul>
               </section>
 
               <section className="panel rounded-xl p-3" aria-labelledby="plan-title">
                 <h2 id="plan-title" className="text-sm font-semibold text-strong">
-                  Reading plan
+                  {t('chunks.plan.heading')}
                 </h2>
                 <label className="mt-2 block text-xs text-secondary">
-                  Start day
+                  {t('chunks.plan.startDay')}
                   <input
                     type="date"
-                    className="mt-1 block rounded-lg border border-neutral-300 bg-transparent px-2 py-1 text-sm dark:border-(--hub-border)"
+                    className={field}
                     value={dayStart}
                     onChange={(e) => {
                       const day = e.target.value
+                      if (!day) return
                       setDayStart(day)
-                      update({ goals: spreadEvenly(parts, day, addDays(day, 6)) })
+                      update((prev) => ({
+                        ...prev,
+                        goals: spreadEvenly(prev.parts, day, addDays(day, 6)),
+                      }))
                     }}
                   />
                 </label>
                 {lateNotice && (
                   <Callout tone="warning" className="mt-2">
-                    {lateNotice.count} part{lateNotice.count === 1 ? ' is' : 's are'} past their day.
+                    {t(lateNotice.key, { count: lateNotice.count, dayKey: lateNotice.dayKey })}
                   </Callout>
                 )}
                 <ul className="mt-2 space-y-1 text-xs text-secondary">
                   {state.goals.map((goal) => (
                     <li key={goal.id}>
-                      {goal.name} — {goal.dayKey}
+                      {t('chunks.plan.goal', { name: goal.name, day: goal.dayKey })}
                     </li>
                   ))}
                 </ul>
                 <p className="mt-2 text-[11px] text-tertiary">
-                  {files.length} exportable file{files.length === 1 ? '' : 's'} when you are done.
+                  {t('chunks.plan.files', { count: files.length })}
                 </p>
               </section>
             </>
           )}
         </>
       )}
-    </div>
+    </MotionSurface>
   )
 }
