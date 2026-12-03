@@ -36,7 +36,7 @@ Repo read on branch `docs/product-spec-1`. Template: `../00-entry-template.md`. 
 - **What it does:** One pair of functions decides what a typed entry means and whether a hostname is allowed. The extension, the friction decision and the web start form all rely on the same matching so they cannot disagree about what is blocked.
 - **Rules and edge cases:**
   1. `normalizeDomain` lowercases, trims, strips the scheme, the path, query and fragment, the port, and a leading `www.`.
-  2. Credentials in the input (`user@host`) are not stripped. `normalizeDomain('user:pw@site.com')` cuts at the first colon and yields `user`. Entries with credentials should be rejected at input time (not built).
+  2. Credentials in the input (`user@host`) are stripped, not rejected: `normalizeDomain` drops everything up to the last `@` of the authority, so `user:pw@site.com` and `https://user:pw@www.Site.com:8443/a` both normalize to `site.com` (`packages/core/tests/focus-lock.test.ts`, "normalizes IPv6 literals and credentials"). Rejecting them at input time instead is still open and would be a copy decision, not a security one.
   3. `isDomainAllowed` matches an exact host or a host that ends in `.` plus an allowed entry, so the match respects label boundaries.
   4. Empty or whitespace entries in the allowlist are skipped, and an empty host is never allowed.
   5. Loopback (`localhost`, `127.0.0.1`, `*.localhost`) is allowed regardless of the list.
@@ -53,7 +53,12 @@ Repo read on branch `docs/product-spec-1`. Template: `../00-entry-template.md`. 
   - [ ] Entries with credentials are rejected or stripped to the host (currently not met).
 - **Test plan:** unit table of inputs and outputs, including the credential and `::1` cases; the table doubles as a regression list for LOK-901.
 - **Sources:** `packages/core/src/focus-lock/index.ts` (read, verified); a dedicated core test file was not located, path `unknown`.
-- **Baseline:** [~] `packages/core/src/focus-lock/index.ts` implements the matching; credential and IPv6 handling are not right.
+- **Baseline:** [x] `packages/core/src/focus-lock/index.ts` `normalizeDomain` and
+  `isDomainAllowed`. Credential and IPv6 handling, which this baseline used to call wrong, are
+  both correct and pinned by tests: `packages/core/tests/focus-lock.test.ts` covers `::1`,
+  `[::1]:3000` and `http://[::1]:3000/x`, and `packages/core/tests/focus-blocklist.test.ts`
+  covers the credential refusal (`parseBlockEntry('user:pw@site.com')` is refused with
+  `credentials`). LOK-901 in `09-lock-gaps.md` records the same finding.
 - **Arabic and RTL:** domain text stays left to right. When shown inside Arabic text, wrap in a `bdi` element so punctuation does not reorder.
 
 ### LOK-103 Session allowlist presets and start limits

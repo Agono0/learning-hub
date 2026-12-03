@@ -11,6 +11,8 @@ export interface HistoryVersion {
   title: string
   bytes: number
   authorId: string
+  /** False when the stored chain is damaged: the row is listed but cannot be restored. */
+  restorable: boolean
 }
 
 export interface HistoryPreview {
@@ -25,10 +27,25 @@ export interface HistoryPreview {
   notice?: string
 }
 
+export interface HistoryDiffSummary {
+  added: number
+  removed: number
+  moved: number
+  changed: number
+  unchanged: number
+  formattingOnly: number
+  /** Added + removed + changed: every block the two versions do not share. */
+  touched: number
+}
+
 export interface HistoryDiffResult {
   from: number
   to: number | null
   diff: VersionDiff
+  /** Counts for the whole diff. Complete even when `truncated` (HIS-025 rule 7). */
+  summary: HistoryDiffSummary
+  /** True when the diff was over the render limit, so the entries above were left out. */
+  truncated: boolean
   notice?: string
 }
 
@@ -56,6 +73,17 @@ export const diffHistory = (pageId: string, workspaceId: string, from: number, t
     `${base(pageId)}/diff?from=${from}${to === undefined ? '' : `&to=${to}`}`,
     workspaceId,
   )
+
+/** The same diff as a file, for a diff too big to render (HIS-025 rule 7). */
+export const diffHistoryDownloadUrl = (
+  pageId: string,
+  workspaceId: string,
+  from: number,
+  to?: number,
+) =>
+  `${base(pageId)}/diff?workspaceId=${encodeURIComponent(workspaceId)}&from=${from}${
+    to === undefined ? '' : `&to=${to}`
+  }&download=1`
 
 export const restoreHistoryVersion = (pageId: string, workspaceId: string, version: number) =>
   pagesRequest<HistoryRestoreResult>(`${base(pageId)}/${version}/restore`, workspaceId, 'POST', {})

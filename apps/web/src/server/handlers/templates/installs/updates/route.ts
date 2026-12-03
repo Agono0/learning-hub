@@ -7,10 +7,12 @@
 import { z } from 'zod'
 import { listInstallUpdates } from '@learning-hub/db'
 import { readQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const querySchema = z.object({ installId: z.string().min(1).max(120) })
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const { installId } = readQuery(req, querySchema)
   return Response.json({ updates: listInstallUpdates(installId) })
 })
