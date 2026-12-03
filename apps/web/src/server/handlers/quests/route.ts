@@ -3,9 +3,11 @@ import { ensurePluginsLoaded } from '@/lib/plugins'
 import { completeQuestItem, getOrCreateDailyQuests } from '@learning-hub/db'
 import { eventBus } from '@learning-hub/core'
 import { readJson, tzOffsetFromQuery, tzOffsetSchema, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 /** GET /api/quests?tzOffset=N — today's quests with live progress from real data. */
-export async function GET(req: Request) {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const tz = tzOffsetFromQuery(req)
   const result = getOrCreateDailyQuests({ tzOffset: tz })
 
@@ -16,7 +18,7 @@ export async function GET(req: Request) {
     completed: result.completed,
     xpReward: result.xpReward,
   })
-}
+})
 
 const questPostSchema = z.object({
   index: z.number().int().min(0, 'Invalid quest index'),
@@ -25,6 +27,7 @@ const questPostSchema = z.object({
 
 /** POST /api/quests { index, tzOffset? } — mark quest item done; completing ALL pays the quest XP once. */
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   await ensurePluginsLoaded() // plugins must be registered before events can fire
   const body = await readJson(req, questPostSchema)
 

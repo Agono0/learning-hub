@@ -18,9 +18,11 @@ describe('Markdown blocks follow the direction of their text', () => {
     '<li dir="auto">',
     '<h1 dir="auto">',
     '<blockquote dir="auto">',
-    '<th dir="auto">',
     '<td dir="auto">',
   ])('renders %s', (tag) => expect(html).toContain(tag))
+  // Header cells also carry scope="col" (TXD-002), so the attribute order is not part of the contract:
+  // what matters is that dir="auto" is on the th, wherever it sits among the other attributes.
+  it('renders <th> with dir="auto"', () => expect(html).toMatch(/<th\b[^>]*\sdir="auto"/))
   it('keeps the Arabic text intact', () => {
     expect(html).toContain('مرحبا بالعالم')
   })

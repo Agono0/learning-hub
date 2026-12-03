@@ -24,13 +24,19 @@ import {
   type PageKind,
 } from '@learning-hub/core/pages/index'
 import { getDb, type LearningHubDB } from '../index'
-import { workspacePages, workspacePageBodies, workspacePageAliases } from '../schema'
+import {
+  workspaceFiles,
+  workspacePages,
+  workspacePageBodies,
+  workspacePageAliases,
+} from '../schema'
 import { withTransaction } from '../transaction'
 import { assertStoredWorkspace } from './workspaces'
 import { rebuildWorkspacePageLinks, storedPageBacklinks } from './page-links'
 import { renameLinksInWorkspace } from './page-graph'
 import { reindexPageTags } from './note-tag-index'
 import { getPageTree, invalidatePageBlocks, readPageBlocks, reuseBlockIds } from './blocks'
+import { orphanCommentThreadsForMissingBlocks } from './comments'
 import {
   readHistoryVersion,
   recordPageBodySnapshot,
@@ -80,7 +86,32 @@ export function searchStoredPages(workspaceId: string, query: string, db: Learni
     .filter((p) => p.title.normalize('NFC').toLocaleLowerCase().includes(term))
     .slice(0, 200)
 }
-export function getStoredPage(id: string, workspaceId: string, db: LearningHubDB = getDb()) {
+/**
+ * Does this page id exist at all? The access route asks about a page from inside a workspace, and
+ * the page itself lives in a page workspace, so the route cannot name that workspace to look it up.
+ * A page that does not exist answers no role, which is a 404 rather than a workspace-level answer.
+ */
+export function pageExists(pageId: string, db: LearningHubDB = getDb()): boolean {
+  const row = db
+    .select({ id: workspacePages.id })
+    .from(workspacePages)
+    .where(eq(workspacePages.id, pageId))
+    .get()
+  return row !== undefined
+}
+
+/**
+ * One page with its body and its backlinks. `opts.readerId` is the person the answer is for: the
+ * backlink list is filtered to the source pages they may open, so a shared workspace never names a
+ * page the reader cannot see (PRM-037 rule 1). With no reader the list is EMPTY. A caller that answers
+ * nobody and needs the raw rows (an export, a test) passes `unfilteredBacklinks: true`.
+ */
+export function getStoredPage(
+  id: string,
+  workspaceId: string,
+  db: LearningHubDB = getDb(),
+  opts: { readerId?: string; nowMs?: number; unfilteredBacklinks?: true } = {},
+) {
   const pages = pageMap(db, workspaceId)
   let resolved = id
   if (!pages.has(resolved)) {
@@ -129,7 +160,13 @@ export function getStoredPage(id: string, workspaceId: string, db: LearningHubDB
     bodyError,
     legacyContent: row?.legacyContent ?? null,
     legacyNoteId: alias?.legacyNoteId ?? null,
-    backlinks: storedPageBacklinks(page.id, workspaceId, db),
+    // Fail closed: with no named reader the list is empty. Only a caller that answers nobody and
+    // says so (`unfilteredBacklinks`, an export or a test) gets the raw rows, so a new caller
+    // cannot leak a source page's title by forgetting the reader.
+    backlinks:
+      opts.readerId !== undefined || opts.unfilteredBacklinks
+        ? storedPageBacklinks(page.id, workspaceId, db, opts)
+        : [],
   }
 }
 /** Headings and text blocks a link to this page can point at (read only). */
@@ -418,6 +455,13 @@ export function restoreStoredPageVersion(
       })
       .run()
     invalidatePageBlocks(handle, id)
+    // A restore replaces the body, so the block a comment was anchored to can be gone. Keep the
+    // thread and mark it as orphaned rather than leave it pointing at a block id that no longer
+    // exists; a reanchor clears the mark when the thread finds a new home.
+    orphanCommentThreadsForMissingBlocks(
+      { pageId: id, liveBlockIds: restored.map((b) => b.id) },
+      { db: handle, now },
+    )
     rebuildWorkspacePageLinks(handle, workspaceId)
     reindexPageTags(handle, workspaceId, id)
     const newVersion = recordPageRestore(handle, {
@@ -452,8 +496,43 @@ export function restoreStoredPageVersion(
       blocksAdded: diff.added.length,
       blocksReplaced: diff.changed.length,
       blocksRemoved: diff.removed.length,
+      // HIS-026 rule 6: a restored body can point at attachments deleted since that version was
+      // saved. The embeds stay in the body (the page view renders its missing state for each), and
+      // the result names them so the restore dialog can list what did not come back.
+      missingAttachments: missingAttachmentsIn(handle, workspaceId, restored),
     }
   }, db)
+}
+
+/** Attachments a restored body points at that the workspace no longer has. */
+function missingAttachmentsIn(
+  handle: LearningHubDB,
+  workspaceId: string,
+  blocks: readonly StoredBlock[],
+): { id: string; name: string }[] {
+  // An attachment is an image block whose src is `lh-file:<id>` (see core/vault/embeds), so the
+  // ids come straight from the stored blocks; the body itself is never rewritten.
+  const wanted: { id: string; name: string }[] = []
+  const seen = new Set<string>()
+  for (const block of blocks) {
+    const props = (block.props ?? {}) as { src?: unknown; alt?: unknown }
+    const src = typeof props.src === 'string' ? props.src : ''
+    if (!src.startsWith('lh-file:')) continue
+    const id = src.slice('lh-file:'.length)
+    if (!id || seen.has(id)) continue
+    seen.add(id)
+    wanted.push({ id, name: typeof props.alt === 'string' ? props.alt : '' })
+  }
+  if (wanted.length === 0) return []
+  const present = new Set(
+    handle
+      .select({ id: workspaceFiles.id })
+      .from(workspaceFiles)
+      .where(eq(workspaceFiles.workspaceId, workspaceId))
+      .all()
+      .map((f) => f.id),
+  )
+  return wanted.filter((w) => !present.has(w.id))
 }
 export function changeStoredPageTree(
   id: string,

@@ -9,6 +9,7 @@ import {
 } from '@learning-hub/core'
 import { deleteQuote, findDuplicateQuote, getQuote, updateQuote } from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 type Params = { params: Promise<{ id: string }> }
 
@@ -51,6 +52,7 @@ async function quoteId(params: Params['params']): Promise<number> {
  * would make the next seed add the original back.
  */
 export const PUT = withRoute(async (req: Request, { params }: Params) => {
+  requirePrincipal(req)
   const id = await quoteId(params)
   const existing = getQuote(id)
   if (!existing) throw new ApiError(404, 'Quote not found')
@@ -82,7 +84,8 @@ export const PUT = withRoute(async (req: Request, { params }: Params) => {
  * DELETE /api/quotes/[id] removes one of your own quotes with its goal pins and a sync tombstone
  * (QTS-303, QTS-403). A curated quote is refused: the seed would add it back, so hide it instead.
  */
-export const DELETE = withRoute(async (_req: Request, { params }: Params) => {
+export const DELETE = withRoute(async (req: Request, { params }: Params) => {
+  requirePrincipal(req)
   const id = await quoteId(params)
   const existing = getQuote(id)
   if (!existing) throw new ApiError(404, 'Quote not found')

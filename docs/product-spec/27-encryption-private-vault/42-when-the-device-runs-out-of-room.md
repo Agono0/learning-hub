@@ -28,7 +28,7 @@ Storage fills on the worst day. These entries say what the vault does before, du
   - [ ] Nothing is auto deleted.
 - **Test plan:** a floor test with a mocked free space value, a stale value test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no storage floor exists.
+- **Baseline:** `[~]` a quota module exists and no vault storage floor does: `packages/core/src/platform-storage/quota.ts` assesses pressure (`QUOTA_SHED_RATIO` at `:10`, `QUOTA_NOTICE_RATIO` at `:12`, `assessQuota` at `:28`) and `packages/core/src/vault/storage-floor.ts` is absent.
 - **Arabic and RTL:** The state gives the megabytes needed in Arabic digits with the unit spelled out.
 
 ### ENC-411 When a save fails for space
@@ -58,7 +58,7 @@ Storage fills on the worst day. These entries say what the vault does before, du
   - [ ] Only sizes are logged.
 - **Test plan:** a save failure test with a mocked file system, a retry test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no save failure path exists.
+- **Baseline:** `[ ]` no save failure path exists: `packages/core/src/vault/save.ts` is absent, so nothing handles a failed save for space.
 - **Arabic and RTL:** The error sentence gives the number in Arabic digits and names the copy action.
 
 ### ENC-412 Making room without losing data
@@ -88,7 +88,7 @@ Storage fills on the worst day. These entries say what the vault does before, du
   - [ ] The freed space is reported.
 - **Test plan:** a test per option asserting the estimate and the freed amount, a hold test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no make room path exists.
+- **Baseline:** `[ ]` no make room path exists: `packages/core/src/vault/make-room.ts` is absent. Nothing sheds vault data to free space.
 - **Arabic and RTL:** Each option is a short Arabic phrase with the number and unit spelled out.
 
 ### ENC-413 Sync when the local store is full
@@ -118,7 +118,7 @@ Storage fills on the worst day. These entries say what the vault does before, du
   - [ ] The horizon rule applies to a long stop.
 - **Test plan:** a catch up test with a small store, a resume test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no sync behaviour when the local store is full, and `packages/core/src/vault/catch-up.ts` is absent.
 - **Arabic and RTL:** The behind count uses Arabic digits and the plural form for its band.
 
 ### ENC-414 What the encrypted store does when it cannot grow
@@ -148,7 +148,7 @@ Storage fills on the worst day. These entries say what the vault does before, du
   - [ ] No bodies are decrypted by the check.
 - **Test plan:** a journal replay test, a broken journal test, a timing test on a generated store.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no vault store module exists.
+- **Baseline:** `[ ]` no vault store module exists: `packages/core/src/vault/store.ts` is absent.
 - **Arabic and RTL:** The discarded notice gives the count in Arabic digits with the plural form for its band.
 
 ### ENC-415 A full device during a resync
@@ -178,7 +178,7 @@ Storage fills on the worst day. These entries say what the vault does before, du
   - [ ] Both sizes are shown.
 - **Test plan:** a resync test with a limited store, a crash during swap test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no resync path, so a full device during one is unhandled.
 - **Arabic and RTL:** The two sizes use Arabic digits with the unit spelled out.
 
 ### ENC-416 Explaining the space to the person
@@ -208,7 +208,7 @@ Storage fills on the worst day. These entries say what the vault does before, du
   - [ ] The 5 percent gap rule is enforced.
 - **Test plan:** a usage computation test, a copy review of the cost lines.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no usage view exists.
+- **Baseline:** `[~]` a space view exists and it is not the vault's: `apps/web/src/components/pages/StoragePressurePanel.tsx` and `apps/web/src/platform/storage-health.ts` (`readStorageHealth` at `:38`) report device storage; `packages/core/src/vault/usage-view.ts` is absent.
 - **Arabic and RTL:** Sizes use Arabic digits and the titles keep their own direction inside the rows.
 
 ### ENC-417 Space and the write queue
@@ -238,7 +238,7 @@ Storage fills on the worst day. These entries say what the vault does before, du
   - [ ] The notice is once per session.
 - **Test plan:** a queue add failure test, a notice frequency test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no write queue is persisted, so space and the queue are not connected.
 - **Arabic and RTL:** The unsent write error is one Arabic sentence with the reason.
 
 ### ENC-418 Space on a device with several accounts
@@ -268,7 +268,7 @@ Storage fills on the worst day. These entries say what the vault does before, du
   - [ ] No cross account deletion.
 - **Test plan:** a two account fixture test, a switch test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no per-account space accounting.
 - **Arabic and RTL:** The shared space line is one Arabic sentence with the number and unit spelled out.
 
 ### ENC-419 What the vault cannot do about space
@@ -298,5 +298,5 @@ Storage fills on the worst day. These entries say what the vault does before, du
   - [ ] Security wins with a recorded decision.
 - **Test plan:** a copy review of the limits text, a history marker test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no storage floor is set, so none is qualified.
 - **Arabic and RTL:** Each limit is its own Arabic sentence so the list survives translation in order.

@@ -123,11 +123,11 @@ export function CognitiveLoadFlowHUD({
 
         <div className="flex flex-wrap items-center gap-2">
           <Badge tone={currentZone.tone} className="text-xs font-medium">
-            <Flame className="w-3.5 h-3.5 mr-1" />
+            <Flame className="w-3.5 h-3.5 me-1" />
             {currentZone.label}
           </Badge>
           <Badge tone={currentQuadrant.tone} className="text-xs font-medium">
-            <Award className="w-3.5 h-3.5 mr-1" />
+            <Award className="w-3.5 h-3.5 me-1" />
             {currentQuadrant.label}
           </Badge>
         </div>

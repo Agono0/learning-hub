@@ -236,4 +236,22 @@ describe('Reflective Equilibrium & Epistemic Calibration Engine', () => {
       'suiteId',
     ])
   })
+
+  it('has no confidence-adjustment input: the session contract carries triad resolutions only', () => {
+    // The old input is now refused as an unknown key, where it used to be dropped silently.
+    const withOldInput = equilibriumSessionStateSchema.safeParse({
+      suiteId: 'distributed_consensus_wre',
+      resolvedTriadStrategies: {},
+      activeAdjustments: { node_principle_serializability: { adjustedConfidence: 0.8 } },
+    })
+    expect(withOldInput.success).toBe(false)
+    if (!withOldInput.success) {
+      expect(JSON.stringify(withOldInput.error.issues)).toContain('activeAdjustments')
+    }
+    expect(typeof new ReflectiveEquilibriumSession().evaluateProgress).toBe('function')
+    expect(
+      (new ReflectiveEquilibriumSession() as unknown as Record<string, unknown>)
+        .adjustNodeConfidence,
+    ).toBeUndefined()
+  })
 })
