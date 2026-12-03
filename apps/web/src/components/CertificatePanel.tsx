@@ -153,12 +153,9 @@ const REASONS = ['issued_in_error', 'course_withdrawn', 'integrity_finding'] as 
 export function CertificatePanel({
   courseId,
   locale = 'en',
-  learnerId,
 }: {
   courseId: number
   locale?: string
-  /** Course staff may look at and act on one learner's certificate; everyone else reads their own. */
-  learnerId?: string
 }) {
   const t = createTranslator(locale)
   const [cert, setCert] = useState<CertificateRow | null>(null)
@@ -175,9 +172,8 @@ export function CertificatePanel({
 
   const refresh = useCallback(async () => {
     try {
-      const target = learnerId ? `&learnerId=${encodeURIComponent(learnerId)}` : ''
       const res = await apiGet<{ staff: boolean; certificate: CertificateRow | null }>(
-        `/api/curriculum/certificate-lifecycle?courseId=${courseId}${target}`,
+        `/api/curriculum/certificate-lifecycle?courseId=${courseId}`,
       )
       setCert(res.certificate)
       setStaff(Boolean(res.staff))
@@ -187,7 +183,7 @@ export function CertificatePanel({
     } catch {
       setLoad('error')
     }
-  }, [courseId, learnerId])
+  }, [courseId])
 
   useEffect(() => {
     setLoad('loading')
@@ -204,11 +200,7 @@ export function CertificatePanel({
   const send = async (payload: Record<string, unknown>, done: string) => {
     setBusy(true)
     try {
-      await apiSend('/api/curriculum/certificate-lifecycle', 'POST', {
-        courseId,
-        ...(learnerId ? { learnerId } : {}),
-        ...payload,
-      })
+      await apiSend('/api/curriculum/certificate-lifecycle', 'POST', { courseId, ...payload })
       setNote(t.t(done))
       await refresh()
     } catch (e) {
