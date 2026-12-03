@@ -18,7 +18,7 @@ import {
   type PrincipalRefusal,
 } from '@learning-hub/core/auth/index'
 import { memberActorId, principalLookup } from '@learning-hub/db'
-import { ApiError } from './api'
+import { ApiError, jsonError } from './api'
 import { isInProcess } from './in-process-mark'
 
 export const SESSION_COOKIE = 'lh_session'
@@ -176,6 +176,18 @@ export function requireWorkspaceMember(principal: Principal, workspaceId: string
   if (!principalLookup().actorOwnsOrBelongs(principal.actorId, workspaceId))
     throw new ApiError(403, 'Not allowed', undefined, 'wrong_workspace')
   return principal
+}
+
+/**
+ * For handlers that are not wrapped in `withRoute` (a bare `export async function GET`): the same
+ * check as `requirePrincipal`, answered as a 401/403 Response instead of a throw, so the handler
+ * keeps its shape. Returns null when a principal is present.
+ */
+export function principalRefusal(req: Request): Response | null {
+  const r = resolvePrincipal(req)
+  if (r.ok) return null
+  const s = STATUS[r.refusal]
+  return jsonError(s.status, s.text, undefined, s.code)
 }
 
 /**

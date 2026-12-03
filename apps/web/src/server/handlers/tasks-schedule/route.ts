@@ -41,6 +41,7 @@ import { db } from '@/lib/db'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { z } from 'zod'
+import { requirePrincipal } from '@/lib/auth'
 
 const querySchema = z.object({
   days: z.coerce.number().int().min(1).max(90).default(30),

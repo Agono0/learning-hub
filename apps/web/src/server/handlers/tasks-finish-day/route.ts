@@ -14,6 +14,7 @@ import { listTaskItems, runArchivePass, sumTimeLogs } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { taskErrorResponse } from '../tasks/_shared'
+import { requirePrincipal } from '@/lib/auth'
 
 const bodySchema = z.object({
   day: calendarDay.optional(),
