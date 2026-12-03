@@ -90,11 +90,6 @@ export function SceneSwitcher({
             onSelect={() => onSelect(row.document)}
           />
         ))}
-                </p>
-              </div>
-            </button>
-          )
-        })}
       </div>
       {hidden.length > 0 ? (
         <div className="mt-2">

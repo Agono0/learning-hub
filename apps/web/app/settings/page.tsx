@@ -134,6 +134,7 @@ import { AppearanceSection } from './sections/AppearanceSection'
 import { InAppNotices } from '@/components/settings/InAppNotices'
 import { StudyDefaultsSection } from './sections/StudyDefaultsSection'
 import { SettingsSearchBar } from '@/components/settings/SettingsSearchBar'
+import { HistoryRetentionSection } from '@/components/settings/HistoryRetentionSection'
 import { DetoxWizard } from '@/components/DetoxWizard'
 import { queryKeys } from '@/lib/query-keys'
 
@@ -359,11 +360,11 @@ function SectionJumpNav({ onJump }: { onJump: (id: string) => void }) {
           (11 chips), so a static fade is safe at every width: it dissolves
           into the surrounding surface (the pill's own white/85 in light mode,
           the body's --hub-bg in dark) and the row's trailing ghost padding
-          (pr-8) lets the final chip scroll fully clear of the fade zone.
+          (pe-8) lets the final chip scroll fully clear of the fade zone.
           pointer-events-none keeps every chip tappable beneath the overlay. */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-1.5 right-px w-10 rounded-e-2xl bg-gradient-to-l from-white via-white/80 to-transparent dark:from-(--hub-sunken) dark:via-(--hub-sunken)/80 dark:to-transparent"
+        className="pointer-events-none absolute inset-y-1.5 end-px w-10 rounded-e-2xl bg-gradient-to-l from-white via-white/80 to-transparent dark:from-(--hub-sunken) dark:via-(--hub-sunken)/80 dark:to-transparent"
       />
     </nav>
   )
@@ -942,6 +943,13 @@ export default function SettingsPage() {
         <CalendarSection />
         <AppearanceSection />
         <StudyDefaultsSection />
+      </Reveal>
+
+      {/* Page history retention: the window, the storage each choice keeps (spec 12 HIS-022). */}
+      <Reveal>
+        <section className="panel scroll-mt-32 space-y-4 md:scroll-mt-24">
+          <HistoryRetentionSection t={t} />
+        </section>
       </Reveal>
 
       {/* Command hotkeys: remap, chords, conflicts, import/export (PR E). */}

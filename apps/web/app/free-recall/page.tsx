@@ -8,6 +8,7 @@
 import React, { useState } from 'react'
 import { Brain } from 'lucide-react'
 import { apiSend } from '@/lib/transport'
+import { handoffState, scoreBody, suggestedWaitLabel } from '@/lib/free-recall-round'
 import { canStartStudy, MIN_PASSAGE_LENGTH } from '@/lib/free-recall-passage'
 import { EmptyState, PageHeader, Panel } from '@/ui'
 import type { EiFact } from '@learning-hub/core/elaborative-interrogation'
@@ -40,12 +41,7 @@ export default function FreeRecallPage() {
     setBusy(true)
     setError(null)
     try {
-      const r = await apiSend<ScoreResponse>(API, 'POST', {
-        action: 'score',
-        passage: { text: passage },
-        recall,
-        history,
-      })
+      const r = await apiSend<ScoreResponse>(API, 'POST', scoreBody(passage, recall, history))
       setResult(r)
       setHistory((h) => [...h, r.report.recallScore])
       setPhase('result')
@@ -78,6 +74,7 @@ export default function FreeRecallPage() {
   }
 
   const btn = 'rounded bg-neutral-900 px-3 py-1.5 text-sm text-white disabled:opacity-50'
+  const handoff = handoffState({ gapCount: result?.eiFacts.length ?? 0, sent, busy })
 
   return (
     <div className="space-y-4">
@@ -185,10 +182,7 @@ export default function FreeRecallPage() {
             </ul>
             <p className="text-sm text-neutral-500">
               Next: {result.next.action}. {result.next.reason} Suggested wait:{' '}
-              {result.delayMinutes >= 60
-                ? `${Math.round(result.delayMinutes / 60)} h`
-                : `${result.delayMinutes} min`}
-              .
+              {suggestedWaitLabel(result.delayMinutes)}.
             </p>
             <div className="flex gap-2">
               <button
@@ -198,16 +192,14 @@ export default function FreeRecallPage() {
               >
                 Re-read and try again
               </button>
-              {result.eiFacts.length > 0 ? (
+              {handoff.visible ? (
                 <button
                   type="button"
                   className="rounded border px-3 py-1.5 text-sm disabled:opacity-50"
-                  disabled={busy || sent}
+                  disabled={handoff.disabled}
                   onClick={() => void sendGaps()}
                 >
-                  {sent
-                    ? 'Added to Elaborative Interrogation'
-                    : `Explain the ${result.eiFacts.length} gap(s) (add to Elaborative Interrogation)`}
+                  {handoff.label}
                 </button>
               ) : null}
             </div>

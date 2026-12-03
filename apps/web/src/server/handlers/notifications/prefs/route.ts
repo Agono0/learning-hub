@@ -23,7 +23,10 @@ import {
   getNotificationPrefs,
   updateNotificationPrefs,
 } from '@learning-hub/db'
+import { z } from 'zod'
 import { readJson, withRoute, tzOffsetFromQuery } from '@/lib/api'
+import { digestStatus, runDigest } from '@/server/digest-run'
+import { LOCAL_ACTOR_ID, pageScope } from '../../pages/_collab'
 import { requirePrincipal } from '@/lib/auth'
 
 /** Every reason code with its words, in one language. `delivery-error` has no row yet and is included. */
@@ -32,6 +35,9 @@ function reasonMap(language: 'en' | 'ar'): Record<DeliveryReason, string> {
   for (const reason of DELIVERY_REASONS) map[reason] = REASON_WORDS[reason][language]
   return map
 }
+
+/** The digest needs a workspace; a caller that sends none (the policy editor) gets no digest status. */
+const hasScope = (req: Request) => new URL(req.url).searchParams.has('workspaceId')
 
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req)
@@ -50,6 +56,8 @@ export const GET = withRoute(async (req: Request) => {
     decisionReasons: reasonMap('en'),
     decisionReasonsAr: reasonMap('ar'),
     deliveredToday,
+    // The collaboration digest: schedule, holds and what the next one would carry (COL-039).
+    digest: hasScope(req) ? digestStatus(pageScope(req), LOCAL_ACTOR_ID) : null,
   })
 })
 
@@ -58,4 +66,25 @@ export const PUT = withRoute(async (req: Request) => {
   const body = await readJson(req, notificationPrefsSchema)
   const prefs = updateNotificationPrefs(body)
   return Response.json({ ok: true, prefs })
+})
+
+const digestActionSchema = z.object({ action: z.enum(['run-if-due', 'send-now']) }).strict()
+
+/**
+ * POST /api/notifications/prefs { action } — the collaboration digest (COL-039).
+ * `run-if-due` is what the scheduler calls; `send-now` is the button in the center.
+ * Both answer with the notice to show, or `delivered: false` when nothing was due,
+ * nothing was waiting, or quiet hours or Do-Not-Disturb are holding it back.
+ */
+export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
+  const body = await readJson(req, digestActionSchema)
+  const result = runDigest(pageScope(req), LOCAL_ACTOR_ID, { force: body.action === 'send-now' })
+  return Response.json({
+    ok: true,
+    delivered: result !== null,
+    notice: result?.notice ?? null,
+    eventCount: result?.eventCount ?? 0,
+    digest: digestStatus(pageScope(req), LOCAL_ACTOR_ID),
+  })
 })

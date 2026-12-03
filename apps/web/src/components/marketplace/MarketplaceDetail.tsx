@@ -22,7 +22,7 @@ import { REPORT_REASONS, REPORT_REASON_LABEL_KEY } from '@learning-hub/core/onli
 import { ageParts, pendingFor, queueInstall, cancelQueued } from '@learning-hub/core/marketplace'
 import { apiGet, apiSend } from '@/lib/transport'
 import { getDeviceIdentity } from '@/lib/device'
-import { readCatalogCache, type DetailResponse } from '@/lib/marketplace-client'
+import { readCatalogCache, removalBodyKey, type DetailResponse } from '@/lib/marketplace-client'
 import {
   cacheDetail,
   dropCachedDetail,
@@ -605,7 +605,7 @@ export function MarketplaceDetail({
           </>
         }
       >
-        <p className="text-sm text-secondary">{t('marketplace.remove.body')}</p>
+        <p className="text-sm text-secondary">{t(removalBodyKey(withdrawn))}</p>
       </Modal>
 
       <Modal
