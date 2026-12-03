@@ -120,16 +120,19 @@ Simulates realistic end-to-end user workflows:
 
 ```bash
 # Run the entire E2E test suite (all tiers)
+npm run test:e2e
+
+# Or through vitest directly, with the same config
 npx vitest run --config vitest.e2e.config.mjs
 
-# Run a specific tier
-npx vitest run --config vitest.e2e.config.mjs tests/e2e/tier1-features/
+# Run a specific tier (the path is passed through the npm script)
+npm run test:e2e -- tests/e2e/tier1-features/
 npx vitest run --config vitest.e2e.config.mjs tests/e2e/tier2-boundaries/
 npx vitest run --config vitest.e2e.config.mjs tests/e2e/tier3-combinations/
 npx vitest run --config vitest.e2e.config.mjs tests/e2e/tier4-scenarios/
 
 # Run a specific test suite
-npx vitest run --config vitest.e2e.config.mjs tests/e2e/tier1-features/api-review.test.ts
+npm run test:e2e -- tests/e2e/tier1-features/api-review.test.ts
 
 # Run the Playwright browser UI smoke suite
 npm run test:ui
@@ -144,4 +147,7 @@ The browser-level UI smoke suite tests high-level page navigation, shell loading
 - **Location**: `apps/web/tests/ui/smoke.spec.ts`
 - **Execution Script**: `npm run test:ui` (delegated via root `package.json` to `@learning-hub/web`)
 - **Server Lifecycle**: Playwright config automatically launches the Next.js production build (`next start -p 3000`) or development server, waiting on `http://localhost:3000` readiness before running tests.
-- **CI Integration**: Wired into GitHub Actions workflow (`.github/workflows/ci.yml`) under the `ui-smoke` job, installing the Chromium browser binary and archiving test artifacts/screenshots on failure.
+- **CI Integration**: Wired into `.github/workflows/ci.yml` under three jobs — `ui` (four
+  Playwright shards), `ui-dev-share` and `ui-dev-a11y` — installing the Chromium browser binary and
+  archiving test artifacts and screenshots on failure. CI runs on a push to `main` and on manual
+  dispatch only, so this suite does not run on a pull request; see [`ci.md`](ci.md).

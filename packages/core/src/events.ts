@@ -32,6 +32,12 @@ export type HubEventMap = {
   'streak.broken': Record<never, never>
   /** Cards were created into a deck (batch generators emit once per batch). */
   'card.created': { deckId: number; count: number }
+  /**
+   * One card-browser bulk action committed (CBR-003). `changed` is the number of rows the action
+   * really changed, which is not the selection size: a card already in the target state is counted
+   * as unchanged and never appears here.
+   */
+  'cards.bulk.changed': { action: string; changed: number; unchanged: number }
   /** A focus session completed; `durationMs` is the actual focused time. */
   'focus.completed': { durationMs: number }
   /** A quest (daily set or a named quest) reached completion. */

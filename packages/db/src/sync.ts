@@ -32,7 +32,7 @@ import {
   topologicalOrder,
   assertBackupChecksum,
 } from './backup'
-import { getRawDb, type RawSqliteHandle } from './index'
+import { getRawDb, type LearningHubDB, type RawSqliteHandle } from './index'
 import { ValidationError } from './review-service'
 import { recordDeletionTombstone } from './repos/sync-meta'
 
@@ -127,6 +127,10 @@ export const SKIP_TABLES = new Set([
   // Local sync session records (lane L26, migration 423): this device's own account of each
   // exchange; a peer's record of the same session is its own and must not overwrite it.
   'sync_sessions',
+  'sync_events',
+  // A listener's place in the stream, per device (LSYN-030).
+  'sync_listener_cursors',
+  'sync_conflicts',
   // Local page projection is not enrolled in synchronization (bundle 2b).
   'page_workspaces',
   'workspace_pages',
@@ -487,6 +491,11 @@ export function computeRecordNaturalKey(
       return `id:${str(row['id'])}`
     case 'concept_dag_edges':
       return `prereq:${str(row['prerequisite_id'])}:dep:${str(row['dependent_id'])}`
+    case 'deck_presets':
+      // Presets travel between devices, so identity cannot be the per-install timestamps that made
+      // every merge insert another "Default". `default` is the same on every install; the rest are
+      // keyed by the name the learner sees (migration 533 backfills both).
+      return `preset:${str(row['preset_key']) || `name:${str(row['name']).trim().toLowerCase()}`}`
     case 'tmr_cues':
       return `card:${str(row['card_id'])}`
     case 'palace_3d_scenes':
@@ -575,6 +584,7 @@ export function computeRecordNaturalKey(
       return `hl:${str(row['highlight_key'])}`
     case 'reading_bookmarks':
       return `bm:${str(row['bookmark_key'])}`
+    case 'reading_doc_positions':
     case 'reading_positions':
       return `rp:${str(row['document_id'])}:${str(row['actor_id'])}`
     case 'pdf_pages':
@@ -1634,14 +1644,28 @@ export async function mergeBackup(
  * Snapshot a row's natural key BEFORE it is deleted and return a function that records
  * its deletion tombstone. Call the returned function only after the delete succeeded.
  * Without a tombstone, a delete on one device is undone by the next sync from another
- * device that still holds the row. A caller-supplied `db` (tests) is a different
- * database from the global one the tombstone would be written to, so it is skipped.
+ * device that still holds the row.
+ *
+ * The tombstone belongs to the database the caller wrote through, so `db` is that handle:
+ * the key is read from it and the tombstone is recorded in it. Passing a handle used to
+ * mean "skip the tombstone entirely", which silently lost the deletion for any caller that
+ * worked on a database other than the ambient one - tests, and any future code that opens
+ * its own. Omitting it keeps the ambient database, which is what every route uses.
  */
-export function pendingTombstone(table: string, id: number, customDb = false): () => void {
-  if (customDb) return () => {}
+export function pendingTombstone(
+  table: string,
+  id: number,
+  db?: LearningHubDB,
+): () => void {
+  let raw: RawSqliteHandle
+  try {
+    raw = db ? (db.$client as unknown as RawSqliteHandle) : getRawDb()
+  } catch {
+    return () => {}
+  }
   let key: string | null = null
   try {
-    const row = getRawDb().prepare(`SELECT * FROM "${table}" WHERE id = ?`).get(id) as
+    const row = raw.prepare(`SELECT * FROM "${table}" WHERE id = ?`).get(id) as
       Record<string, unknown> | undefined
     key = row ? computeRecordNaturalKey(table, row) : null
   } catch {
@@ -1651,7 +1675,7 @@ export function pendingTombstone(table: string, id: number, customDb = false): (
   const k = key
   return () => {
     try {
-      recordDeletionTombstone(table, k)
+      recordDeletionTombstone(table, k, raw)
     } catch {
       // best effort: a failed tombstone must never fail the user's delete
     }

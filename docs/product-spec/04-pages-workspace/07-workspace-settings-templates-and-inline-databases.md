@@ -144,7 +144,7 @@ Migration note: any new table below says "new migration, number assigned at impl
   - [ ] Cards state their category in the accessible name.
 - **Test plan:** search ranking test; keyboard grid test; failed pack test.
 - **Sources:** `../research/appflowy-inventory-05-templates.md` (template gallery, verified at the claim level).
-- **Baseline:** [ ] no gallery exists.
+- **Baseline:** [~] The gallery exists (`apps/web/src/components/pages/TemplateGallery.tsx`): search, the fixed categories with counts, previews, the variable form and create-from-template. It listed only workspace templates, so `page_templates.builtIn` was always false and a new workspace opened on "No templates yet"; the built-in starter set now ships as package data and is listed after the workspace's own templates. Not yet: the gallery is reachable from the page workspace panels only, not from the workspace settings page, and rule 6's empty-state copy is one generic line.
 - **Arabic and RTL:** The grid runs in the interface direction, cards render titles in their own direction, and category names are localized.
 
 ### PGS-125 [ ] Template packs

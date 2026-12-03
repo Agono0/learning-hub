@@ -23,6 +23,7 @@
  *   leaves a hole in someone else's page with no explanation.
  */
 
+import { normalizeSearchText } from './search'
 import { escapeHtml, plainDirection } from '../forms/no-script'
 
 /** One navigation entry as the plain render needs it. */
@@ -162,18 +163,11 @@ function inline(text: string): string {
 }
 
 /**
- * Text normalized for search: case-folded, Arabic diacritics and tatweel
- * stripped, and the alef family folded to one letter, so a search without
- * vowel marks finds a word written with them (NAV-002 rule 6's stance, kept
- * here for the floor).
+ * Text normalized for search. The one implementation lives in ./search so the
+ * no-script floor and the search box cannot drift; re-exported here because the
+ * floor's own callers and tests read it from this module.
  */
-export function normalizeSearchText(text: string): string {
-  return String(text ?? '')
-    .toLowerCase()
-    .replace(/[ً-ْٰـ]/g, '')
-    .replace(/[أإآٱ]/g, 'ا')
-    .replace(/ى/g, 'ي')
-}
+export { normalizeSearchText }
 
 /**
  * The no-script search floor: a direct scan of the published pages. Title
@@ -342,6 +336,8 @@ export function plainSiteSearchHtml(input: {
   hits: readonly SiteSearchHit[]
   /** True when the query was refused for being under the minimum length. */
   tooShort: boolean
+  /** Said under the results when the scan stopped at its page cap. */
+  partialNote?: string
   nav: readonly PlainNavItem[]
   basePath: string
   searchAction: string
@@ -367,9 +363,10 @@ export function plainSiteSearchHtml(input: {
     ? `<p>${escapeHtml(input.words.tooShort.replace('{min}', String(SITE_SEARCH_MIN_QUERY)))}</p>`
     : input.hits.length === 0
       ? // No results says so and offers the navigation, never an empty page.
-        `<p>${escapeHtml(input.words.noResults)}</p><nav>${plainSiteNavHtml(input.nav, null, input.basePath)}</nav>`
+        `<p>${escapeHtml(input.words.noResults)}</p>${input.partialNote ? `<p class="hint">${escapeHtml(input.partialNote)}</p>` : ''}<nav>${plainSiteNavHtml(input.nav, null, input.basePath)}</nav>`
       : `<p>${escapeHtml(input.words.resultsFor.replace('{query}', input.query))}</p>
 <p class="hint">${escapeHtml(input.words.scope)}</p>
+${input.partialNote ? `<p class="hint">${escapeHtml(input.partialNote)}</p>` : ''}
 <ul>${input.hits
           .map(
             (hit) =>

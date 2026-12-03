@@ -16,10 +16,11 @@
 import Link from 'next/link'
 import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
-import { BookOpen, List, Settings2, X } from 'lucide-react'
+import { BookOpen, List, Search, Settings2, X } from 'lucide-react'
 import {
   applyType,
   createTranslator,
+  imageOnlyNotice,
   pageStyle,
   renderChapter,
   swipeTurn,
@@ -28,6 +29,7 @@ import {
   DEFAULT_READER_SETTINGS,
   type Book,
   type DirectionPreference,
+  type FixedPage,
   type ReaderSettings,
   type TurnAction,
   type TurnKey,
@@ -36,6 +38,8 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { Badge, Button, PageHeader } from '@/ui'
 import { ARABIC_FONTS } from '@learning-hub/core/reading/arabic-fonts'
 import { ReaderContentsSheet, ReaderSettingsSheet, ReaderTurnControls } from '@/components/reading/ReaderChrome'
+import { FixedLayoutSpread } from '@/components/reading/FixedLayoutSpread'
+import { ReaderSearchSheet } from '@/components/reading/ReaderSearchSheet'
 
 interface ReaderBookPayload {
   sourceId: number
@@ -52,7 +56,20 @@ interface ReaderBookPayload {
     updatedAt: string
   } | null
   settings: ReaderSettings
+  /** `fixed` is a book of finished pages: it is drawn as a spread, never reflowed. */
+  layout: 'reflow' | 'fixed'
+  /** The page list of a fixed book, in reading order, without the image bytes. */
+  pages: {
+    ordinal: number
+    href: string
+    byteLength: number
+    mediaType: string
+    text: string | null
+  }[]
 }
+
+/** A fixed book shows two finished pages at once, so a turn is two pages, not one. */
+const PAGES_PER_SPREAD = 2
 
 /** The locale the app is rendering in, read once on the client so the reader speaks the interface's language. */
 function useTranslator() {
@@ -74,6 +91,7 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
   const [ordinal, setOrdinal] = useState(0)
   const [resumed, setResumed] = useState(false)
   const [tocOpen, setTocOpen] = useState(false)
+  const [searchOpen, setSearchOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [settings, setSettings] = useState<ReaderSettings | null>(null)
   const [directionPreference, setDirectionPreference] = useState<DirectionPreference>('auto')
@@ -81,6 +99,20 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
 
   const payload = bookQuery.data
   const book = payload?.book
+
+  // A fixed book has no chapters to reflow: its unit is the page, and the page list is the whole of it.
+  const fixed = payload?.layout === 'fixed'
+  const fixedPages = useMemo<FixedPage[]>(
+    () =>
+      (payload?.pages ?? []).map((page) => ({
+        index: page.ordinal,
+        href: page.href,
+        text: page.text,
+      })),
+    [payload?.pages],
+  )
+  /** How many turns the book has: chapters in a reflowed book, pages in a fixed one. */
+  const count = fixed ? fixedPages.length : (book?.chapters.length ?? 0)
 
   // Open where the reader left off, once. A resumed book says so instead of silently jumping.
   useEffect(() => {
@@ -129,11 +161,11 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
     (action: TurnAction) => {
       if (!book) return
       const next = action === 'next' ? ordinal + 1 : ordinal - 1
-      if (next < 0 || next >= book.chapters.length) return
+      if (next < 0 || next >= count) return
       setOrdinal(next)
       savePosition.mutate({ ordinal: next, charOffset: 0 })
     },
-    [book, ordinal, savePosition],
+    [book, count, ordinal, savePosition],
   )
 
   // Keyboard: the arrow that points at the next page is the one that goes there.
@@ -174,9 +206,7 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
     )
   }
 
-  const percent = book.chapters.length
-    ? Math.round(((ordinal + 1) / book.chapters.length) * 1000) / 10
-    : 0
+  const percent = count ? Math.round(((ordinal + 1) / count) * 1000) / 10 : 0
 
   return (
     <div className="space-y-4">
@@ -185,12 +215,17 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
         title={book.title}
         subtitle={
           book.author
-            ? `${book.author} · ${t('l6.reader.chapterCount', { count: book.chapters.length })}`
-            : t('l6.reader.chapterCount', { count: book.chapters.length })
+            ? `${book.author} · ${fixed ? t('l6.reader.pageCount', { count }) : t('l6.reader.chapterCount', { count })}`
+            : fixed
+              ? t('l6.reader.pageCount', { count })
+              : t('l6.reader.chapterCount', { count })
         }
         actions={
           <>
             <Badge>{direction === 'rtl' ? t('l6.reader.direction.rtl') : t('l6.reader.direction.ltr')}</Badge>
+            <Button variant="ghost" className="text-sm" onClick={() => setSearchOpen(true)}>
+              <Search className="h-4 w-4" /> {t('l6.reader.search.title')}
+            </Button>
             <Button variant="ghost" className="text-sm" onClick={() => setTocOpen(true)}>
               <List className="h-4 w-4" /> {t('l6.reader.contents')}
             </Button>
@@ -207,6 +242,39 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
         </p>
       )}
 
+      {fixed && imageOnlyNotice(fixedPages.some((page) => Boolean(page.text))) && (
+        <p role="note" className="panel text-sm text-secondary" data-image-only-notice>
+          {t('l6.epub.noText')}
+        </p>
+      )}
+
+      {fixed ? (
+        <FixedLayoutSpread
+          title={book.title}
+          pages={fixedPages}
+          index={ordinal}
+          direction={direction}
+          srcFor={(page) => `/api/reading/${sourceId}/page/${page.index}`}
+          onTurn={go}
+          pagesPerSpread={PAGES_PER_SPREAD}
+          showHeader={false}
+          labels={{
+            next: t('l6.reader.next'),
+            previous: t('l6.reader.previous'),
+            contents: t('l6.reader.contents'),
+            settings: t('l6.reader.settings'),
+            direction: direction === 'rtl' ? t('l6.reader.direction.rtl') : t('l6.reader.direction.ltr'),
+            spreadSingle: t('l6.reader.spread.single'),
+            spreadDouble: t('l6.reader.spread.double'),
+            pageFirst: t('l6.reader.page.first'),
+            pageSecond: t('l6.reader.page.second'),
+            pageAlone: t('l6.reader.page.alone'),
+            pageAlt: (number) => t('l6.reader.pageNumber', { number }),
+            zoomReset: t('l6.reader.zoom.reset'),
+            zoomLevel: (percent) => t('l6.reader.zoom.level', { percent }),
+          }}
+        />
+      ) : (
       <div className="panel" dir={direction} data-reader-direction={direction}>
         <div className="mb-3 flex items-center justify-between gap-2 text-xs text-secondary">
           <span>
@@ -266,17 +334,26 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
         <ReaderTurnControls
           direction={direction}
           canPrevious={ordinal > 0}
-          canNext={ordinal < book.chapters.length - 1}
+          canNext={ordinal < count - 1}
           labels={{ next: t('l6.reader.next'), previous: t('l6.reader.previous') }}
           onTurn={go}
         />
       </div>
+      )}
 
       <ReaderContentsSheet
         open={tocOpen}
         onClose={() => setTocOpen(false)}
         direction={direction}
-        entries={book.toc}
+        entries={
+          fixed
+            ? fixedPages.map((page) => ({
+                ordinal: page.index,
+                title: t('l6.reader.pageNumber', { number: page.index + 1 }),
+                depth: 0,
+              }))
+            : book.toc
+        }
         currentOrdinal={ordinal}
         onJump={(target) => {
           setOrdinal(target)
@@ -286,12 +363,40 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
         labels={{ title: t('l6.reader.contents') }}
       />
 
+      <ReaderSearchSheet
+        open={searchOpen}
+        onClose={() => setSearchOpen(false)}
+        direction={direction}
+        sourceId={sourceId}
+        fixed={fixed}
+        onJump={(target, hit) => {
+          setOrdinal(target)
+          setSearchOpen(false)
+          savePosition.mutate({ ordinal: target, charOffset: hit && !fixed ? hit.start : 0 })
+        }}
+        labels={{
+          title: t('l6.reader.search.title'),
+          placeholder: t('l6.reader.search.placeholder'),
+          hint: t('l6.reader.search.hint'),
+          loading: t('l6.reader.search.loading'),
+          error: t('l6.reader.search.error'),
+          retry: t('l6.reader.search.retry'),
+          empty: t('l6.reader.search.empty'),
+          count: (found) => t('l6.reader.search.count', { count: found }),
+          truncated: t('l6.reader.search.truncated'),
+          page: (number) => t('l6.reader.pageNumber', { number }),
+        }}
+      />
+
       <ReaderSettingsSheet
         open={settingsOpen}
         onClose={() => setSettingsOpen(false)}
         direction={direction}
         settings={settings ?? payload.settings}
         directionPreference={directionPreference}
+        typeControls={!fixed}
+        note={fixed ? t('l6.reader.fixedNote') : undefined}
+        savedNote={fixed ? t('l6.reader.savedEverywhereFixed') : undefined}
         fonts={ARABIC_FONTS.map((font) => ({ id: font.id, label: t(font.labelKey) }))}
         onFont={(fontId) => saveSettings.mutate({ fontId })}
         onSize={(sizeLevel) => saveSettings.mutate({ sizeLevel })}

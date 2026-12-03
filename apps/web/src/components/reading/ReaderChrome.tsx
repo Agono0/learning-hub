@@ -8,6 +8,7 @@
  * That is not tidiness: the turn controls were putting the forward control on the wrong side of an RTL page while the
  * comment above them said left, and a screen that can only be checked by hand is a screen nobody checks.
  */
+import React from 'react'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import {
   turnEdge,
@@ -154,6 +155,9 @@ export function ReaderSettingsSheet({
   onSize,
   onLineHeight,
   onDirection,
+  typeControls = true,
+  note,
+  savedNote,
   labels,
 }: {
   open: boolean
@@ -161,6 +165,14 @@ export function ReaderSettingsSheet({
   direction: BookDirection
   settings: ReaderSettings
   directionPreference: DirectionPreference
+  /**
+   * False for a fixed-layout book: its pages are finished, so font, size and spacing change nothing on screen and the
+   * panel says so instead of offering controls that do not work.
+   */
+  typeControls?: boolean
+  note?: string
+  /** The footer line; a fixed book has less to save, and says only what it saves. */
+  savedNote?: string
   fonts: readonly { id: string; label: string }[]
   onFont: (fontId: string) => void
   onSize: (sizeLevel: number) => void
@@ -171,8 +183,15 @@ export function ReaderSettingsSheet({
   return (
     <Sheet open={open} onClose={onClose} title={labels.title} dir={direction}>
       <div className="space-y-4 text-sm">
-        <label className="block">
-          {labels.font}
+        {!typeControls && note && (
+          <p className="text-xs text-secondary" role="note">
+            {note}
+          </p>
+        )}
+
+        {typeControls && (
+          <label className="block">
+            {labels.font}
           <select
             className="input mt-1 w-full"
             value={settings.fontId}
@@ -183,38 +202,43 @@ export function ReaderSettingsSheet({
                 {font.label}
               </option>
             ))}
-          </select>
-        </label>
+            </select>
+          </label>
+        )}
 
-        <div>
-          <div className="label mb-1">{labels.size}</div>
-          <div className="flex flex-wrap gap-1">
-            {SIZE_STEPS.map((step) => (
-              <button
-                key={step}
-                type="button"
-                className={`btn-ghost px-3 py-1 text-sm ${settings.sizeLevel === step ? 'font-bold underline' : ''}`}
-                onClick={() => onSize(step)}
-                aria-pressed={settings.sizeLevel === step}
-              >
-                {step + 1}
-              </button>
-            ))}
-          </div>
-        </div>
+        {typeControls && (
+          <>
+            <div>
+              <div className="label mb-1">{labels.size}</div>
+              <div className="flex flex-wrap gap-1">
+                {SIZE_STEPS.map((step) => (
+                  <button
+                    key={step}
+                    type="button"
+                    className={`btn-ghost px-3 py-1 text-sm ${settings.sizeLevel === step ? 'font-bold underline' : ''}`}
+                    onClick={() => onSize(step)}
+                    aria-pressed={settings.sizeLevel === step}
+                  >
+                    {step + 1}
+                  </button>
+                ))}
+              </div>
+            </div>
 
-        <label className="block">
-          {labels.lineHeight(settings.lineHeight.toFixed(1))}
-          <input
-            className="mt-1 w-full"
-            type="range"
-            min={1.4}
-            max={2.2}
-            step={0.1}
-            value={settings.lineHeight}
-            onChange={(event) => onLineHeight(Number(event.target.value))}
-          />
-        </label>
+            <label className="block">
+              {labels.lineHeight(settings.lineHeight.toFixed(1))}
+              <input
+                className="mt-1 w-full"
+                type="range"
+                min={1.4}
+                max={2.2}
+                step={0.1}
+                value={settings.lineHeight}
+                onChange={(event) => onLineHeight(Number(event.target.value))}
+              />
+            </label>
+          </>
+        )}
 
         <div>
           <div className="label mb-1">{labels.direction}</div>
@@ -236,7 +260,7 @@ export function ReaderSettingsSheet({
           <p className="mt-1 text-xs text-secondary">{labels.directionNote}</p>
         </div>
 
-        <p className="text-xs text-secondary">{labels.savedEverywhere}</p>
+        <p className="text-xs text-secondary">{savedNote ?? labels.savedEverywhere}</p>
       </div>
     </Sheet>
   )

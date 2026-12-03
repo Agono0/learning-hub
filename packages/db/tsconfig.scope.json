@@ -1,0 +1,5 @@
+{
+  "extends": "./tsconfig.json",
+  "include": [],
+  "files": ["src/repos/page-permissions.ts", "src/repos/page-unread.ts", "src/migrations/478-grant-expiry.ts", "src/migrations/479-page-unread.ts"]
+}
