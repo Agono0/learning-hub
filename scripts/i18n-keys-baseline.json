@@ -1,0 +1,4 @@
+{
+  "note": "Keys used in a component but defined in no catalog when check:i18n learned to look for them. The list only shrinks: fix a key and delete its line. Empty on Dec 2 07:00: the last 20 (l9.reports.*) were written into l9-courses-social.ts.",
+  "missing": []
+}

@@ -10,6 +10,7 @@ import { z } from 'zod'
 import { db, cards, decks } from '@learning-hub/db'
 import { exportDeckToJSON, formatAnkiTxt } from '@learning-hub/core'
 import { ApiError, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const querySchema = z.object({
   deckId: z.coerce.number().int().positive('deckId must be a positive integer'),
@@ -27,6 +28,7 @@ function safeFileName(name: string): string {
 }
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const params = Object.fromEntries(new URL(req.url).searchParams)
   const parsed = querySchema.safeParse(params)
   if (!parsed.success) {

@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { getStoredPage, renderStoredTemplate } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageScope } from '../../pages/route'
 
 /**
@@ -25,6 +26,7 @@ const schema = z
 type Context = { params: Promise<{ id: string }> }
 
 export const GET = withRoute(async (req: Request, ctx: Context) => {
+  requirePrincipal(req)
   const { id } = await ctx.params
   return pageAction(() => {
     const found = getStoredPage(id, pageScope(req))
@@ -32,6 +34,7 @@ export const GET = withRoute(async (req: Request, ctx: Context) => {
   })
 })
 export const POST = withRoute(async (req: Request, ctx: Context) => {
+  requirePrincipal(req)
   const { id } = await ctx.params
   const body = await readJson(req, schema)
   return pageAction(() => {

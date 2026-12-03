@@ -8,6 +8,7 @@ import { z } from 'zod'
 import { evaluateRemedialPause, type ConceptNode } from '@learning-hub/core/knowledge-graph'
 import { db, listConceptDependencies, mastery, skills } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const checkRemedialSchema = z.object({
   conceptId: z.string().min(1),
@@ -25,6 +26,7 @@ const checkRemedialSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, checkRemedialSchema)
 
   const edges = listConceptDependencies().map((d) => ({
@@ -46,6 +48,7 @@ export const POST = withRoute(async (req: Request) => {
 })
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const url = new URL(req.url)
   const conceptId = url.searchParams.get('conceptId')
   if (!conceptId) {
@@ -68,9 +71,11 @@ export const GET = withRoute(async (req: Request) => {
       .from(skills)
       .leftJoin(mastery, eq(mastery.skillId, skills.id)),
   ])
-  const masteryByName = new Map(skillRows.map((r) => [r.name, r]))
+  // Names are matched trimmed and case-insensitively: a skill stored as "Recursion " is the same
+  // prerequisite as the graph's "recursion", and an exact match would silently report no data.
+  const masteryByName = new Map(skillRows.map((r) => [r.name.trim().toLowerCase(), r]))
   const prereqs = directPrereqs.map((name) => {
-    const m = masteryByName.get(name)
+    const m = masteryByName.get(name.trim().toLowerCase())
     return {
       name,
       masteryPct: m?.pKnown != null ? Math.round(m.pKnown * 100) / 100 : null,
@@ -89,11 +94,13 @@ export const GET = withRoute(async (req: Request) => {
   const withData = prereqs.filter(
     (p): p is { name: string; masteryPct: number; attempts: number } => p.masteryPct !== null,
   )
+  const coverage = { withData: withData.length, total: prereqs.length }
   if (withData.length === 0) {
     return Response.json({
       ok: true,
       result: null,
       prereqs,
+      coverage,
       message: 'No mastery data yet for these prerequisites — verdicts need practice data.',
     })
   }
@@ -110,5 +117,6 @@ export const GET = withRoute(async (req: Request) => {
     ok: true,
     result,
     prereqs,
+    coverage,
   })
 })
