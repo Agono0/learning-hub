@@ -4,6 +4,7 @@ import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import type { Block } from '../src/blocks/tree'
 import { BUILTIN_SPECS } from '../src/blocks/specs'
+import { buildPublicView } from '../src/pages/public-render'
 import { counterProps, linkRowsProps, stepsProps } from '../src/blocks/designer-page'
 import { counterView } from '../src/blocks/counter'
 import { linkListView } from '../src/blocks/link-list'
@@ -672,5 +673,76 @@ describe('a counter, a steps block and a link list read the same off the canvas'
       ['Docs', 'https://example.com/docs'],
       ['not a link', null],
     ])
+  })
+})
+
+describe('a page whose content is a list, read by a visitor', () => {
+  const view = (blocks: unknown[]) =>
+    buildPublicView({
+      token: 'ABCDEFGHJKMNPQRSTVWXYZ0123',
+      page: { id: 'page-1', title: 'Page', icon: null, cover: null, properties: {} },
+      blocks: blocks as never,
+      publishedTokens: new Map(),
+    })
+
+  const row = (type: string, props: Record<string, unknown>) => ({
+    id: `b-${type}`,
+    parentId: null,
+    type,
+    props,
+    text: [],
+    position: 'a0',
+  })
+
+  it('carries a table, a flashcard, a step list and a link list to the visitor', () => {
+    const page = view([
+      row('table', {
+        headerRow: true,
+        cells: [
+          ['Bean', 'Grams'],
+          ['Ethiopia', 18],
+        ],
+      }),
+      row('flashcard', { cards: [{ id: 'c1', front: 'Ratio?', back: 'One to sixteen' }] }),
+      row('steps', {
+        steps: [
+          { text: 'Boil', done: true },
+          { text: 'Add', done: false },
+        ],
+      }),
+      row('link_list', { rows: [{ name: 'Roaster', address: 'https://example.com/r' }] }),
+    ])
+    const [table, flashcard, steps, links] = page.blocks
+    expect(table!.props.cells).toEqual([
+      ['Bean', 'Grams'],
+      ['Ethiopia', 18],
+    ])
+    expect(flashcard!.props.cards).toEqual([{ id: 'c1', front: 'Ratio?', back: 'One to sixteen' }])
+    expect(steps!.props.steps).toEqual([
+      { text: 'Boil', done: true },
+      { text: 'Add', done: false },
+    ])
+    expect(links!.props.rows).toEqual([{ name: 'Roaster', address: 'https://example.com/r' }])
+  })
+
+  it('leaves an address that belongs to this install behind, even inside a list', () => {
+    const page = view([
+      row('link_list', { rows: [{ name: 'Local', address: '/files/secret.png' }] }),
+      row('flashcard', { cards: [{ front: 'Kept', back: 'file:///etc/passwd' }] }),
+    ])
+    expect(page.blocks[0]!.props.rows).toEqual([{ name: 'Local' }])
+    expect(page.blocks[1]!.props.cards).toEqual([{ front: 'Kept' }])
+  })
+
+  it('keeps a file id and a private mark out of a visitor list', () => {
+    const page = view([
+      row('flashcard', { cards: [{ front: 'A', fileId: 'file_1', private: true }] }),
+    ])
+    expect(page.blocks[0]!.props.cards).toEqual([{ front: 'A' }])
+  })
+
+  it('keeps a top level object out, the way it always has', () => {
+    const page = view([row('callout', { person: { principalId: 'user_1' }, tone: 'info' })])
+    expect(page.blocks[0]!.props).toEqual({ tone: 'info' })
   })
 })

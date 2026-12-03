@@ -70,13 +70,19 @@ function BlockBody({ block, locale }: { block: Block; locale: string }) {
         </p>
       )
     case 'to_do':
-    case 'checklist':
       return (
         <p className="my-0.5 flex items-start gap-2" dir="auto">
           <input type="checkbox" checked={block.props.checked === true} readOnly aria-hidden />
           <span>{text}</span>
         </p>
       )
+    case 'checklist':
+      // The list's own line is a label, not an item: its items are the children under it.
+      return text.length > 0 ? (
+        <p className="my-1 font-medium" dir="auto">
+          {text}
+        </p>
+      ) : null
     case 'image': {
       const src = typeof block.props.src === 'string' ? block.props.src : null
       if (!src) return null

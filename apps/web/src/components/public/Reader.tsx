@@ -160,7 +160,11 @@ function Heading({
   )
 }
 
-function Blocks({
+/**
+ * The page's blocks as a visitor reads them. Exported on its own so a render harness can draw the
+ * public body from the same fixture the printed sheet is drawn from, without a route or a database.
+ */
+export function ReaderBlocks({
   blocks,
   address,
   t,
@@ -231,7 +235,7 @@ function Blocks({
                   <Span key={i} span={span} />
                 ))}
               </p>
-              <Blocks blocks={block.children} address={address} t={t} locale={locale} />
+              <ReaderBlocks blocks={block.children} address={address} t={t} locale={locale} />
             </blockquote>
           )
         if (block.type === 'callout')
@@ -245,7 +249,7 @@ function Blocks({
                   <Span key={i} span={span} />
                 ))}
               </p>
-              <Blocks blocks={block.children} address={address} t={t} locale={locale} />
+              <ReaderBlocks blocks={block.children} address={address} t={t} locale={locale} />
             </aside>
           )
         if (block.type === 'bulleted_list_item' || block.type === 'numbered_list_item') {
@@ -260,7 +264,7 @@ function Blocks({
                 {block.spans.map((span, i) => (
                   <Span key={i} span={span} />
                 ))}
-                <Blocks blocks={block.children} address={address} t={t} locale={locale} />
+                <ReaderBlocks blocks={block.children} address={address} t={t} locale={locale} />
               </Item>
             </ul>
           )
@@ -280,9 +284,16 @@ function Blocks({
         }
         if (block.type === 'checklist')
           return (
-            <ul key={block.id} className="my-2 list-none ps-0">
-              <Blocks blocks={block.children} address={address} t={t} locale={locale} />
-            </ul>
+            <div key={block.id} className="my-2">
+              {text.length > 0 ? (
+                <p dir="auto" className="font-medium">
+                  {text}
+                </p>
+              ) : null}
+              <ul className="list-none ps-0">
+                <ReaderBlocks blocks={block.children} address={address} t={t} locale={locale} />
+              </ul>
+            </div>
           )
         if (block.type === 'toggle') {
           const open = block.props.open === true
@@ -294,7 +305,7 @@ function Blocks({
                 ))}
               </summary>
               <div className="ps-4">
-                <Blocks blocks={block.children} address={address} t={t} locale={locale} />
+                <ReaderBlocks blocks={block.children} address={address} t={t} locale={locale} />
               </div>
             </details>
           )
@@ -429,7 +440,7 @@ function Blocks({
                 ))}
               </p>
             ) : null}
-            <Blocks blocks={block.children} address={address} t={t} locale={locale} />
+            <ReaderBlocks blocks={block.children} address={address} t={t} locale={locale} />
           </div>
         )
       })}
@@ -564,7 +575,7 @@ export function PublicReader({
             {t('publish.reader.empty')}
           </p>
         ) : (
-          <Blocks blocks={data.page.blocks} address={address} t={t} locale={locale} />
+          <ReaderBlocks blocks={data.page.blocks} address={address} t={t} locale={locale} />
         )}
         {data.children.length > 0 ? (
           <nav className="mt-10 border-t border-neutral-300/60 pt-4 text-sm dark:border-neutral-700/60">
