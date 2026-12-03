@@ -11,7 +11,9 @@ export default function SecuritySettingsPage() {
   const { t } = createTranslator(locale)
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-6">
-      <PageHeader title={t('security.title')} subtitle={t('security.intro')} />
+      {/* The panel renders `security.intro` itself, because it is also embedded in the admin console
+          where there is no page subtitle. Passing it here as well printed it twice. */}
+      <PageHeader title={t('security.title')} />
       <SecurityPolicyPanel locale={locale} />
     </div>
   )

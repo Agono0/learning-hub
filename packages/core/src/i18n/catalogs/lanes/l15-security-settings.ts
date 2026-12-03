@@ -55,7 +55,8 @@ export const ar: Record<string, string> = {
     'اطلب عاملًا ثانيًا من كل عضو. يحتفظ الأعضاء الحاليون بمهلة السماح التي تختارها قبل أن يرفض تسجيل الدخول.',
   'security.twoFactor.required': 'اطلب عاملًا ثانيًا',
   'security.twoFactor.grace': 'مهلة السماح',
-  'security.twoFactor.days': '{days} يومًا',
+  'security.twoFactor.days':
+    '{days, plural, zero {# يوم} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}',
   'security.sso.title': 'الدخول الموحّد',
   'security.sso.body':
     'يسجّل الأعضاء الدخول عبر مزوّد الهوية لديك. الاتصال غير المفعّل لا يعيد توجيه أحد.',
@@ -72,7 +73,8 @@ export const ar: Record<string, string> = {
   'security.session.body':
     'كم تدوم الجلسة قبل أن يلزم تجديدها. إغلاق المتصفح ينهي الجلسة عندما تكون المدة صفرًا.',
   'security.session.window': 'تدوم الجلسة',
-  'security.session.hours': '{hours} ساعة',
+  'security.session.hours':
+    '{hours, plural, zero {# ساعة} one {ساعة واحدة} two {ساعتان} few {# ساعات} many {# ساعة} other {# ساعة}}',
   'security.session.browser': 'حتى إغلاق المتصفح',
   'security.password.title': 'قواعد كلمة المرور',
   'security.password.body':
