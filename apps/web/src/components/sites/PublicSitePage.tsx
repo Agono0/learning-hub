@@ -11,13 +11,19 @@
  */
 import React, { useEffect, useRef, useState } from 'react'
 import { useParams } from 'next/navigation'
-import { createTranslator } from '@learning-hub/core/i18n/index'
-import { Button, Callout, Markdown, Skeleton } from '@/ui'
+import { createTranslator, type Translator } from '@learning-hub/core/i18n/index'
+import { Button, Callout, Markdown, Skeleton, TextField } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
-import { sitesApi, type PublicMissView, type PublicSiteView } from '@/lib/sites-api'
+import {
+  sitesApi,
+  type PublicMissView,
+  type PublicSiteTable,
+  type PublicSiteView,
+} from '@/lib/sites-api'
 import { SiteNotFound } from './SiteNotFound'
 import { SiteSearch } from './SiteSearch'
 import { readSnapshot, saveSnapshot, type SiteSnapshot } from '@/lib/site-snapshots'
+import { MotionSurface } from '@/motion'
 import '../../../app/s/[publicId]/print.css'
 
 export function PublicSitePage() {
@@ -224,11 +230,115 @@ export function PublicSitePage() {
           </p>
         )}
         <Markdown>{site.page.markdown}</Markdown>
+        {site.database && (
+          <PublicDatabaseTable
+            t={t}
+            publicId={site.publicId}
+            mode={site.mode}
+            database={site.database}
+          />
+        )}
       </article>
       <footer className="site-banner border-t border-subtle pt-3 text-xs text-tertiary">
         {banner}
       </footer>
       <p className="site-banner text-xs text-tertiary">{t('l7.sites.print.note')}</p>
     </div>
+  )
+}
+
+/**
+ * SIT-003: the published database renders as a plain table of the ticked columns. Search works
+ * when the mode allows reading everything ('play' and 'edit'); 'view' mode hides the box. The
+ * "show more" button walks the capped pagination the server offers, so a reader can never pull
+ * the full table in one request.
+ */
+function PublicDatabaseTable({
+  t,
+  publicId,
+  mode,
+  database,
+}: {
+  t: Translator['t']
+  publicId: string
+  mode: 'view' | 'play' | 'edit'
+  database: { databaseId: string; table: PublicSiteTable }
+}) {
+  const [table, setTable] = useState<PublicSiteTable>(database.table)
+  const [search, setSearch] = useState('')
+  const [loading, setLoading] = useState(false)
+  const loadPage = (offset: number, term: string) => {
+    setLoading(true)
+    sitesApi.publicDatabase(publicId, database.databaseId, { offset, search: term }).then(
+      (page) => {
+        setTable((current) =>
+          offset === 0 ? page : { ...page, rows: [...current.rows, ...page.rows] },
+        )
+        setLoading(false)
+      },
+      () => setLoading(false),
+    )
+  }
+  return (
+    <MotionSurface id="sites.public-table" as="section" className="space-y-2">
+      {mode !== 'view' && (
+        <form
+          className="flex items-end gap-2"
+          onSubmit={(e) => {
+            e.preventDefault()
+            loadPage(0, search)
+          }}
+        >
+          <TextField
+            label={t('l7.sites.table.search')}
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+          />
+          <Button type="submit" disabled={loading}>
+            {t('l7.sites.table.search')}
+          </Button>
+        </form>
+      )}
+      {table.rows.length === 0 ? (
+        <p className="text-xs text-secondary">{t('l7.sites.table.empty')}</p>
+      ) : (
+        <table className="w-full text-sm">
+          <thead>
+            <tr>
+              {table.columns.map((column) => (
+                <th key={column.id} className="py-1 pr-2 text-start font-medium">
+                  {column.name}
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {table.rows.map((row, rowIndex) => (
+              <tr key={rowIndex}>
+                {row.map((cell, cellIndex) => (
+                  <td key={cellIndex} className="border-t border-subtle py-1 pr-2 align-top">
+                    {cell}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+      {table.capped && (
+        <p className="text-xs text-tertiary">
+          {t('l7.sites.table.limit', { maxRows: table.maxRows })}
+        </p>
+      )}
+      {table.nextOffset !== null && (
+        <Button
+          variant="ghost"
+          disabled={loading}
+          onClick={() => loadPage(table.nextOffset as number, search)}
+        >
+          {t('l7.sites.table.more')}
+        </Button>
+      )}
+    </MotionSurface>
   )
 }

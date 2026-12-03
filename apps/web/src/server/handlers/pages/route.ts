@@ -30,7 +30,7 @@ import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
  * A refusal is the same 404 an unavailable page answers with, so a probe still cannot map a
  * workspace by status (PRM-085).
  */
-export type PageNeed = 'content.read' | 'content.comment' | 'content.edit'
+export type PageNeed = 'content.read' | 'content.comment' | 'content.edit' | 'content.delete'
 
 /** Page contracts fail closed and do not reveal targets outside the requested scope. */
 export async function pageAction<T>(fn: () => T | Promise<T>): Promise<T> {
