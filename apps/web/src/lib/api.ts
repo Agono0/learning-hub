@@ -129,6 +129,14 @@ async function readBodyText(req: Request, limit: number): Promise<string> {
 }
 
 /**
+ * Read the body as text under a byte cap, for routes whose signature covers the raw bytes
+ * (WHK-007): the exact text is the thing verified, so no JSON round-trip may touch it first.
+ */
+export async function readBoundedBodyText(req: Request, maxBytes: number): Promise<string> {
+  return readBodyText(req, maxBytes)
+}
+
+/**
  * Parse a request body as JSON and validate it with the given zod schema.
  * Throws ApiError(400) with flattened issues as `detail` on a malformed or invalid body, and
  * ApiError(413) when the body is over `maxBytes` (default {@link DEFAULT_JSON_BODY_BYTES}).
