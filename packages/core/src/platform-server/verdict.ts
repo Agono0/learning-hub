@@ -14,6 +14,7 @@ import {
   isHostAllowed,
   LIVENESS_PATH,
   NATIVE_ORIGINS,
+  READINESS_PATH,
   parseHost,
   requiresToken,
   SAFE_METHODS,
@@ -36,9 +37,15 @@ export interface GuardRequestLike {
 
 export type Verdict = { ok: true } | { ok: false; status: 401 | 403 | 415 | 421; reason: string }
 
-/** The one unauthenticated route: GET /healthz answers `{"ok":true}` and nothing else. */
+/**
+ * The two probes that answer without a token: GET /healthz (`{"ok":true}`) and GET /readyz
+ * (`{"ok":true|false}` with the status as the answer). Both bodies carry nothing but `ok`, which is
+ * what makes them safe to open; a probe that needed a token could not tell a load balancer anything.
+ */
 export function isLivenessProbe(request: Pick<GuardRequestLike, 'method' | 'url'>): boolean {
-  return request.method === 'GET' && (request.url ?? '').split(/[?#]/)[0] === LIVENESS_PATH
+  if (request.method !== 'GET') return false
+  const path = (request.url ?? '').split(/[?#]/)[0]
+  return path === LIVENESS_PATH || path === READINESS_PATH
 }
 
 /**
@@ -82,8 +89,8 @@ export function sameOrigin(origin: string, host: { hostname: string; port: strin
  * Order, and why:
  * 1. Host first (421): a rebinding page must be refused before anything else
  *    is looked at, and the answer does not depend on any other header.
- * 2. Liveness (allow): GET /healthz carries no data, so Origin and token are
- *    moot. The Host check above still applied.
+ * 2. Probes (allow): GET /healthz and GET /readyz carry no data beyond `ok`, so
+ *    Origin and token are moot. The Host check above still applied.
  * 3. Exposed with no token (401 token-not-configured): an Origin header is
  *    text any client can send, so nothing distinguishes a trusted caller from
  *    an attacker. Refuse everything unless the operator opted out.

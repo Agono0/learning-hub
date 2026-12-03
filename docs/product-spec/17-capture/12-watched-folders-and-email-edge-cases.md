@@ -26,7 +26,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] An unavailable folder is reported once.
 - **Test plan:** manual with a temp folder, a subfolder and an unmounted volume, unit on the scan scope.
 - **Sources:** `apps/native/src-tauri/capabilities/default.json` (verified: no folder read grant today).
-- **Baseline:** `[ ]` new; no existing code was checked for this entry (unverified).
+- **Baseline:** `[~]` new. Checked on main: nothing at `packages/core/src/watch/` or `apps/web/src/platform/watch.ts`, and `apps/native/src-tauri/capabilities/default.json` grants `dialog:default`, `dialog:allow-save` and `fs:allow-write-file` with no folder read grant, so the spec's anchor still holds. Built in `packages/core/src/watch/folder.ts` with `packages/core/tests/capture-watch.test.ts` (handle only, off by default, direct children only, read only, removal, one report). Not built: the narrow folder read grant and scan command in `apps/native/src-tauri/src/lib.rs`, `apps/web/src/platform/watch.ts`, and the settings section.
 - **Arabic and RTL:** Arabic folder and file names are shown as given; the settings section follows interface direction.
 
 ### WFD-002 What gets read, and what is skipped
@@ -53,7 +53,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] The summary lists reasons with counts.
 - **Test plan:** unit on the skip rules with a fixture folder, manual copy of a large file in progress, check of the summary.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no watch exists.
+- **Baseline:** `[~]` no watch existed. Built in `packages/core/src/watch/scan.ts` with `packages/core/tests/capture-watch.test.ts` (accepted types, hidden and temporary and partial downloads, the ten second stability window, size cap, damaged, counts by reason, ten most recent names, five minute cadence). Not built: the scan summary UI.
 - **Arabic and RTL:** skip reasons are localized; filenames show as given.
 
 ### WFD-003 Naming, titles and destination
@@ -80,7 +80,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] The original filename stays visible.
 - **Test plan:** unit on the naming rules with ten sample names, manual preview against a real import.
 - **Sources:** our design; template application per TPL-001.
-- **Baseline:** `[ ]` no naming rules exist.
+- **Baseline:** `[~]` no naming rules existed. Built in `packages/core/src/watch/naming.ts` with `packages/core/tests/capture-watch.test.ts` (metadata title first, prefix to tag, per file destination override, leading date only when unambiguous, original filename kept, preview matches import). Not built: the rules block with its preview in the watch settings, and template application per TPL-001.
 - **Arabic and RTL:** Arabic filenames are parsed and displayed as given, and a date prefix in Arabic-Indic digits is recognized only when the user chose that pattern.
 
 ### WFD-004 Never import the same file twice
@@ -107,7 +107,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Deleting a file deletes no item.
 - **Test plan:** unit on the four cases, manual move and edit of a watched file, check of the revision.
 - **Sources:** our design; idempotency rules from INX-007.
-- **Baseline:** `[ ]` no watch exists.
+- **Baseline:** `[~]` no watch existed. Built in `packages/core/src/watch/dedupe.ts` with `packages/core/tests/capture-watch.test.ts` (path and hash records, silent skip, update with revision, move by hash, no delete on file removal, two paths on one document, records kept on re-add). Not built: `watch_file_records` persistence (migration 049 is a placeholder and this change takes no migration number) and the source path list UI.
 - **Arabic and RTL:** paths compare exactly; no normalization that could merge two Arabic names.
 
 ### WFD-005 When the watch cannot work
@@ -134,7 +134,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Seven days of failure turns the watch off.
 - **Test plan:** unit on the state machine, manual unmount and remount of a volume.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no watch exists.
+- **Baseline:** `[~]` no watch existed. Built in `packages/core/src/watch/health.ts` with `packages/core/tests/capture-watch.test.ts` (four failure lines with one action each, backoff to one retry per hour after three failures, first failure notifies once, seven days turns the watch off, resume without reimporting). Not built: the state row and the notification.
 - **Arabic and RTL:** messages follow interface language.
 
 ### WFD-006 Removing a watch and cleaning up after it
@@ -161,7 +161,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Other sources are untouched.
 - **Test plan:** handler test on both choices, manual removal and re-add of the folder.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no watch exists.
+- **Baseline:** `[~]` no watch existed. Built in `packages/core/src/watch/removal.ts` with `packages/core/tests/capture-watch.test.ts` (keep or remove, counts with edited named separately, edited documents kept, records deleted with the watch, other sources untouched). Not built: the route at `apps/web/src/server/handlers/capture/watches/route.ts` (that directory holds `items/` and `rules/` only today) and the removal dialog.
 - **Arabic and RTL:** the dialog follows interface direction.
 
 ### WFD-007 Email-in addresses and aliases
@@ -188,7 +188,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] The address is never exported.
 - **Test plan:** unit on generation and revocation, manual send to a revoked alias, check of an export.
 - **Sources:** our design; base email-in rules in EML-001.
-- **Baseline:** `[~]` email-in exists per EML-001; aliases and revocation do not.
+- **Baseline:** `[~]` corrected on reading: email-in does not exist on main, despite what this line said. Searched `apps/server/src/routes` (20 route files, none for mail), `apps/web/src/server/handlers/capture` (`items/` and `rules/` only) and `packages/core/src` for message id and address handling, and found no inbound mail handler and no address generation; the email-in rules are spec 17.04 and are not merged. Built here: `packages/core/src/capture/addresses.ts` with `packages/core/tests/capture-watch.test.ts` (random local part with a name-derived check, ten alias cap, revocation with no account hint, alias filing, one change per day, export strip, display warning). Not built: the inbound mail handler, `capture_addresses` persistence, and the addresses UI.
 - **Arabic and RTL:** labels accept Arabic text; addresses are Latin and shown left to right inside an RTL page.
 
 ### WFD-008 The email edge cases that break intake
@@ -217,5 +217,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] An empty body with attachments creates a parent and children.
 - **Test plan:** unit with eight fixture emails, manual send of a newsletter and a forwarded thread, check of the duplicate case.
 - **Sources:** our design; conversion loss reporting per CNV-001.
-- **Baseline:** `[~]` email-in exists; these edge cases are not specified.
+- **Baseline:** `[~]` corrected as in WFD-007: no email intake exists on main. Built here in `packages/core/src/capture/email-rules.ts` with `packages/core/tests/capture-watch.test.ts` (forwarded history kept apart, HTML-only through the converter, plain text untouched, attachments split under a parent, duplicate message id, remote images blocked with a count, unsubscribe footer stripped from the body, oversize refused without a reply, signature-only creates nothing). Placement deviates from this entry: `packages/core/src/ingest.ts` already exists, so a sibling `ingest/` directory would shadow it, and the module lives at `packages/core/src/capture/email-rules.ts`. Not built: the inbound handler and the remote image action.
 - **Arabic and RTL:** an Arabic email body is stored with its own direction and renders right to left inside the item regardless of interface language.

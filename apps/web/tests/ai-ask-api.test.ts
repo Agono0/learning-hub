@@ -4,6 +4,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { ownerHeaders } from './helpers/principal'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+const en = createTranslator('en').t
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-ai-ask-')), 'db.sqlite')
 
@@ -112,7 +114,7 @@ describe('the boundary', () => {
     const body = (await res.json()) as { ok: boolean; refused: string; message: string }
     expect(body.ok).toBe(false)
     expect(body.refused).toBe('nothing-readable')
-    expect(body.message).toContain('nothing to answer from')
+    expect(body.message).toContain(en('collab.search.ask.nothing-readable'))
   })
 
   it('refuses an empty set the same way', async () => {

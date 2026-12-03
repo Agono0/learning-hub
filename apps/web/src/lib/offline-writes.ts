@@ -13,6 +13,7 @@ import {
   loadQueue,
   subscribeQueue,
 } from './offline-queue'
+import { startQueuePump } from './offline-queue-pump'
 import { useReachability } from './reachability'
 
 /**
@@ -36,6 +37,13 @@ function isUnreachable(err: unknown): boolean {
 
 export type SendOutcome<T> = { queued: false; result: T } | { queued: true; entry: QueuedWrite }
 
+/** The call this module makes to the server; injectable so a test can fail it on purpose. */
+export type QueueTransport = (
+  path: string,
+  method: QueuedWrite['method'],
+  body?: unknown,
+) => Promise<unknown>
+
 /**
  * Try the write now; if the server cannot be reached, keep it instead of losing it.
  *
@@ -47,9 +55,10 @@ export async function sendOrQueue<T>(
   method: QueuedWrite['method'],
   body?: unknown,
   label?: string,
+  send: QueueTransport = (p, m, b) => apiSend<T>(p, m, b),
 ): Promise<SendOutcome<T>> {
   try {
-    const result = await apiSend<T>(path, method, body)
+    const result = (await send(path, method, body)) as T
     return { queued: false, result }
   } catch (err) {
     if (!isUnreachable(err)) throw err
@@ -77,20 +86,38 @@ export async function sendQueuedWrite(id: string): Promise<SingleFlushOutcome> {
   return outcome
 }
 
+function defaultQueueSend(entry: QueuedWrite): Promise<unknown> {
+  return apiSend(entry.path, entry.method, entry.body, { timeoutMs: QUEUED_WRITE_TIMEOUT_MS })
+}
+
+let flushInFlight: Promise<FlushResult> | null = null
+
 /**
  * Replays everything queued, in order, through the normal transport.
+ *
+ * Two screens can ask at the same time — the pump waking a due entry and the settings
+ * button — and two concurrent flushes read the same head entry and send it twice. The
+ * second caller waits on the first caller's result instead of starting its own.
  *
  * `send` exists for tests: the default is the real transport with the bounded deadline
  * above, and a test that needs to prove the flush stops on a dead server should not have
  * to fake a network.
  */
 export async function flushQueuedWrites(
-  send: (entry: QueuedWrite) => Promise<unknown> = (entry) =>
-    apiSend(entry.path, entry.method, entry.body, { timeoutMs: QUEUED_WRITE_TIMEOUT_MS }),
+  send: (entry: QueuedWrite) => Promise<unknown> = defaultQueueSend,
 ): Promise<FlushResult> {
-  const result = await flushQueue(send)
-  announceQueueChange()
-  return result
+  if (flushInFlight) return flushInFlight
+  const run = (async () => {
+    const result = await flushQueue(send)
+    announceQueueChange()
+    return result
+  })()
+  flushInFlight = run
+  try {
+    return await run
+  } finally {
+    if (flushInFlight === run) flushInFlight = null
+  }
 }
 
 export interface PendingWrites {
@@ -120,9 +147,15 @@ export function usePendingWrites(): PendingWrites {
 
   useEffect(() => {
     if (reachability !== 'online') return
-    if (loadQueue().length === 0) return
-    void flush()
-  }, [reachability, flush])
+    // The pump owns the retries from here: it arms a timer for the head entry's next
+    // attempt time, so a backoff can no longer park the queue until the next reload.
+    const pump = startQueuePump({ load: loadQueue, flush: () => flushQueuedWrites() })
+    const unsubscribe = subscribeQueue(pump.kick)
+    return () => {
+      unsubscribe()
+      pump.stop()
+    }
+  }, [reachability])
 
   return { entries, count: entries.length, flush }
 }

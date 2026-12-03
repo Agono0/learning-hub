@@ -171,3 +171,48 @@ describe('an anonymous caller', () => {
     for (const res of await Promise.all(calls)) expect(res.status).toBe(401)
   })
 })
+
+describe('a signed-in member who is not the owner', () => {
+  it('is refused with 403 actor_not_owner on every study-sessions method', async () => {
+    // Study sessions have no actor or workspace column: they are the install owner's own record,
+    // so no seat can grant a member access. This pins that, so a later allowMember sweep cannot
+    // open them quietly.
+    const db = await import('@learning-hub/db')
+    ownerHeaders()
+    const foreign = db.createVerifiedSession({
+      actorId: 'someone-else',
+      kind: 'browser',
+      deviceLabel: 'member',
+    })
+    const headers = {
+      cookie: `lh_session=${encodeURIComponent(foreign.token)}`,
+      host: 'localhost',
+      'sec-fetch-site': 'same-origin',
+      'content-type': 'application/json',
+    }
+    const as = (u: string, method: string, body?: unknown) =>
+      new Request(u, {
+        method,
+        headers,
+        body: body === undefined ? undefined : JSON.stringify(body),
+      })
+    const calls = [
+      list.POST(as('http://localhost/api/study-sessions', 'POST', {})),
+      list.GET(
+        as(
+          'http://localhost/api/study-sessions?from=2026-01-01T00:00:00Z&to=2026-01-02T00:00:00Z',
+          'GET',
+        ),
+      ),
+      one.PATCH(as('http://localhost/x', 'PATCH', { reason: 'other' }), ctx('s1')),
+      one.DELETE(as('http://localhost/x', 'DELETE', { reason: 'other' }), ctx('s1')),
+      end.POST(as('http://localhost/x', 'POST', {}), ctx('s1')),
+    ]
+    for (const res of await Promise.all(calls)) {
+      expect(res.status).toBe(403)
+      // requirePrincipal refuses a session that is not the owner with the internal
+      // `actor_not_owner` refusal, which the route layer reports as 403 `not_owner`.
+      expect(((await res.json()) as { code?: string }).code).toBe('not_owner')
+    }
+  })
+})

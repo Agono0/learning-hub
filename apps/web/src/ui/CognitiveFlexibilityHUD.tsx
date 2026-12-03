@@ -145,7 +145,7 @@ export function CognitiveFlexibilityHUD({
             <span className="font-mono text-status-info-text">{pdiPercentage}%</span>
           </div>
           <ProgressBar value={evaluation.perspectiveDispersionIndex} />
-          <span className="text-[10px] text-tertiary">
+          <span className="text-10 text-tertiary">
             H(P) = {evaluation.perspectiveDispersionIndex.toFixed(2)} / 1.00
           </span>
         </div>
@@ -160,7 +160,7 @@ export function CognitiveFlexibilityHUD({
             <span className="font-mono text-indigo-300">{crissCrossPercentage}%</span>
           </div>
           <ProgressBar value={evaluation.crissCrossDensity} />
-          <span className="text-[10px] text-tertiary">Thematic node coverage across cases</span>
+          <span className="text-10 text-tertiary">Thematic node coverage across cases</span>
         </div>
 
         {/* Metric 3: Reductive Bias Immunity */}
@@ -175,7 +175,7 @@ export function CognitiveFlexibilityHUD({
             </span>
           </div>
           <ProgressBar value={evaluation.reductiveBiasMastery / 100} />
-          <span className="text-[10px] text-tertiary">Oversimplification traps disproven</span>
+          <span className="text-10 text-tertiary">Oversimplification traps disproven</span>
         </div>
 
         {/* Metric 4: Composite Flexibility Score */}
@@ -190,7 +190,7 @@ export function CognitiveFlexibilityHUD({
             </span>
           </div>
           <ProgressBar value={evaluation.cognitiveFlexibilityScore / 100} />
-          <span className="text-[10px] text-tertiary">
+          <span className="text-10 text-tertiary">
             {evaluation.hatCoverageCount}/6 Hats · {evaluation.lensCoverageCount}/4 Lenses
           </span>
         </div>
@@ -216,7 +216,7 @@ export function CognitiveFlexibilityHUD({
           <span className="text-xs font-bold uppercase tracking-wider text-secondary">
             De Bono Parallel Thinking Modalities (Six Hats)
           </span>
-          <Badge tone="neutral" className="text-[10px]">
+          <Badge tone="neutral" className="text-10">
             Active Hat Mode
           </Badge>
         </div>
@@ -255,7 +255,7 @@ export function CognitiveFlexibilityHUD({
           <span className="text-xs font-bold uppercase tracking-wider text-secondary">
             Spiro CFT Interpretive Lenses
           </span>
-          <Badge tone="neutral" className="text-[10px]">
+          <Badge tone="neutral" className="text-10">
             Re-Representation Lenses
           </Badge>
         </div>
@@ -286,7 +286,7 @@ export function CognitiveFlexibilityHUD({
                     {config.label}
                   </span>
                 </div>
-                <span className="text-[10px] leading-tight text-faint truncate">{config.desc}</span>
+                <span className="text-10 leading-tight text-faint truncate">{config.desc}</span>
               </button>
             )
           })}

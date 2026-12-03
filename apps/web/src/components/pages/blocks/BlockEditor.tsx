@@ -94,6 +94,11 @@ const FALLS_BACK = new Set([
 ])
 const LIST_TYPES = new Set(['bulleted_list_item', 'numbered_list_item', 'to_do'])
 
+/** `h1`..`h3` carry their level as a placeholder, so the digit follows the reader's numeral setting. */
+function headingParams(id: string): { level: number } | undefined {
+  return /^h\d$/.test(id) ? { level: Number(id.slice(1)) } : undefined
+}
+
 function asArea(el: HTMLElement | null | undefined): HTMLTextAreaElement | null {
   return el instanceof HTMLTextAreaElement ? el : null
 }
@@ -444,7 +449,7 @@ export function BlockEditor({
   const menuItems = useMemo(() => {
     if (menu === null) return []
     return filterBlockMenu(menu.query, BLOCK_MENU_ITEMS, (item) =>
-      t(`editor.block.menu.${item.id}`),
+      t(`editor.block.menu.${item.id}`, headingParams(item.id)),
     )
   }, [menu, locale])
 
@@ -967,7 +972,7 @@ export function BlockEditor({
               aria-label={
                 props.open === true ? t('editor.block.toggle.open') : t('editor.block.toggle.close')
               }
-              className={`${iconButton} mt-0.5 h-6 w-6`}
+              className={`${iconButton} mt-0.5 h-6 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 w-6`}
               onClick={() => {
                 if (!block) return
                 void save([{ kind: 'update', id: block.id, props: { open: props.open !== true } }])
@@ -1120,7 +1125,7 @@ export function BlockEditor({
                           )
                         }}
                       >
-                        {t(`editor.block.turn.${option.id}`)}
+                        {t(`editor.block.turn.${option.id}`, headingParams(option.id))}
                       </button>
                     ))}
                     <hr className="my-1 border-neutral-200 dark:border-(--hub-border)" />
@@ -1267,7 +1272,7 @@ export function BlockEditor({
           title={t('editor.block.menu.title')}
           rows={menuItems.map((item) => ({
             id: item.id,
-            label: t(`editor.block.menu.${item.id}`),
+            label: t(`editor.block.menu.${item.id}`, headingParams(item.id)),
           }))}
           activeIndex={menu.active}
           anchor={menuAnchor}

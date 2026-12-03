@@ -13,6 +13,7 @@
 import { and, eq, isNull } from 'drizzle-orm'
 import { getDb, type LearningHubDB } from '../index'
 import { pageWorkspaceMembers, pageWorkspaces } from '../schema'
+import { revokeMemberSessions } from './member-sessions'
 
 export type PageWorkspaceRole = 'admin' | 'editor' | 'commenter' | 'viewer'
 
@@ -103,7 +104,7 @@ export function listPageWorkspaceMembers(
 
 export function removePageWorkspaceMember(
   input: { workspaceId: string; principalId: string },
-  opts: { db?: LearningHubDB } = {},
+  opts: { db?: LearningHubDB; now?: number } = {},
 ): boolean {
   const db = opts.db ?? getDb()
   const before = pageWorkspaceMember(input, { db })
@@ -116,6 +117,11 @@ export function removePageWorkspaceMember(
       ),
     )
     .run()
+  // The seat is gone, so the sessions it justified are revoked as well as refused by the seat check.
+  revokeMemberSessions(
+    { workspaceId: input.workspaceId, actorId: input.principalId },
+    { db, now: opts.now },
+  )
   return true
 }
 

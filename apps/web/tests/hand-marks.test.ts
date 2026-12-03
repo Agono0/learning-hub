@@ -29,6 +29,7 @@ import {
   withMarks,
   writeHandMarks,
 } from '../src/components/course-authoring/hand-marks-state'
+const en = createTranslator('en').t
 
 const stored = (source: string) => serializeState({ ...defaultState(), source })
 
@@ -155,7 +156,7 @@ describe('MergeAck panel', () => {
     renderToString(React.createElement(MergeAck, { t, impact, ack, setAck: () => {} }))
 
   it('says nothing blocks when no lesson is touched', () => {
-    expect(render([])).toContain('does not remove or move any lesson')
+    expect(render([])).toContain(en('a14.hand.merge.none'))
   })
 
   it('lists the impact and asks for the acknowledgement', () => {

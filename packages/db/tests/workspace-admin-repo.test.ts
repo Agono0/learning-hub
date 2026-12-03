@@ -18,7 +18,9 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
+import { eq } from 'drizzle-orm'
 import { isWorkspaceEmpty } from '@learning-hub/core/workspace'
+import { workspaceDomains } from '../src/schema'
 import {
   acceptInvite,
   cancelWorkspaceDelete,
@@ -46,6 +48,7 @@ import {
   transferOwnership,
   workspaceEmptinessCounts,
   workspaces,
+  workspaceAuditLog,
   workspaceMembers,
   type LearningHubDB,
 } from '../src/index'
@@ -161,6 +164,37 @@ describe('slugs (WCR-002)', () => {
 })
 
 describe('member admin (ADX-001/003/004)', () => {
+  it('lets an admin lower their own role only while another admin remains (PRM-105)', () => {
+    const { created, owner } = setup()
+    const join = (email: string) => {
+      const inv = createInvite(
+        { workspaceId: created.workspaceId, actorId: owner.id, email, role: 'admin' },
+        { db, now: NOW },
+      )
+      return acceptInvite(
+        { token: inv.token, signedInEmail: email, acceptedBy: email },
+        { db, now: NOW },
+      ).memberId
+    }
+    const first = join('a1@x.com')
+    const self = (memberId: string, newRole: string) =>
+      changeMemberRole(
+        { workspaceId: created.workspaceId, actorId: memberId, memberId, newRole },
+        { db },
+      )
+    expect(() => self(first, 'editor')).toThrow(/last admin/)
+    const second = join('a2@x.com')
+    expect(() => self(first, 'owner')).toThrow(/lower your own role/)
+    expect(self(first, 'editor')).toEqual({ memberId: first, role: 'editor' })
+    expect(() => self(second, 'editor')).toThrow(/last admin/)
+    const events = db
+      .select()
+      .from(workspaceAuditLog)
+      .all()
+      .filter((e) => e.workspaceId === created.workspaceId && e.action === 'member.self_demoted')
+    expect(events).toHaveLength(1)
+  })
+
   it('refuses self role change and last-owner demotion (ADX-001 rules 4 and 6)', () => {
     const { created, owner } = setup()
     expect(() =>
@@ -475,6 +509,25 @@ describe('invites (INV-001/002/003)', () => {
         { db, now: NOW },
       ),
     ).toThrow(/already pending/)
+  })
+})
+
+describe('a pasted web address is read as its domain (VRY-001 rule 4)', () => {
+  it('stores the canonical name and audits the same one', () => {
+    const { created, owner } = setup()
+    const { domainId } = registerDomain(
+      { workspaceId: created.workspaceId, actorId: owner.id, domain: 'https://Example.COM./' },
+      { db },
+    )
+    // Not refused for being pasted from a browser, and not stored as typed either: the row the
+    // domain list reads is keyed by the id the register returned.
+    const listed = db
+      .select()
+      .from(workspaceDomains)
+      .where(eq(workspaceDomains.workspaceId, created.workspaceId))
+      .all()
+    const row = listed.find((entry) => entry.id === domainId)
+    expect(row?.domain).toBe('example.com')
   })
 })
 
