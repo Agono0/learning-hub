@@ -94,6 +94,11 @@ export const GET = withRoute(async (req: Request, ctx: TokenContext) => {
   // A trashed page answers nothing; `deletedAt` is absent on some reads, so it is normalised here.
   if ((page.deletedAt ?? null) !== null) return gone()
 
+  // A workspace that has not opened its pages to guests does not serve this link at all (PRO-002,
+  // rule 1). The answer is the same neutral one a wrong address gets: naming the reason would confirm
+  // that the page exists, which is what the address itself is supposed to be the only proof of.
+  if (!allowsGuestSessions(record.workspaceId)) return gone()
+
   const pages = listStoredPages(record.workspaceId)
   const live = listLivePublishedPages(record.workspaceId, now)
   const tokens = resolvePublicTokens({
@@ -142,9 +147,9 @@ export const GET = withRoute(async (req: Request, ctx: TokenContext) => {
       meta,
       children,
       searchIndex: record.searchIndex,
-      // A reader here has no principal: the address is the whole credential, so the link opens a
-      // guest session (spec 16.46 PRO-002) only when the workspace allows guests.
-      guest: { allows: allowsGuestSessions(record.workspaceId) },
+      // A reader here has no principal: the address is the whole credential, and this link only
+      // answered at all because the workspace allows guests (spec 16.46 PRO-002, rule 1).
+      guest: { allows: true },
     },
     {
       headers: {

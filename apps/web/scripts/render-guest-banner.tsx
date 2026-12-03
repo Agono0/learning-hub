@@ -17,11 +17,13 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { GUEST_SESSION_MS, guestView, startGuest } from '@learning-hub/core/privacy/guest'
 import { en as guestWords } from '@learning-hub/core/i18n/catalogs/lanes/pro-guest-reader'
 import { en as sharedDeviceWords } from '@learning-hub/core/i18n/catalogs/lanes/a16-shared-device'
+import { en as publishWords } from '@learning-hub/core/i18n/catalogs/lanes/l11b-publish'
 import { GuestBanner, GuestEndedNotice } from '@/components/public/GuestBanner'
+import { ReaderRefusal } from '@/components/public/Reader'
 
 const out = process.argv[2] ?? '/tmp/guest-banner.html'
 
-const words: Record<string, string> = { ...sharedDeviceWords, ...guestWords }
+const words: Record<string, string> = { ...sharedDeviceWords, ...publishWords, ...guestWords }
 
 /** The catalog's own words, with `{hours}` filled in the way the app fills it. */
 function t(key: string, values?: Record<string, string | number>): string {
@@ -50,7 +52,13 @@ const column = (label: string, view: typeof live | null, title: string) =>
     h('h2', { className: 'label' }, label),
     view ? h(GuestBanner, { view, t, onRestart: () => {} }) : null,
     // A session that has ended does not leave the page readable behind it.
-    view?.state === 'expired' ? h(GuestEndedNotice, { t }) : article(title),
+    view?.state === 'expired'
+      ? h(GuestEndedNotice, { t })
+      : view
+        ? article(title)
+        : // No guest session allowed: the route refuses the link, so a visitor gets the neutral answer
+          // a wrong address gets, not the page.
+          h(ReaderRefusal, { t }),
   )
 
 const body = renderToStaticMarkup(
@@ -63,8 +71,8 @@ const body = renderToStaticMarkup(
       { className: 'pair' },
       column('guests allowed, a live session', live, 'Brewing notes'),
       column('guests allowed, after two hours', over, 'Brewing notes'),
-      // The workspace switch off: no banner, no gate, just the page a visitor would always get.
-      column('guests not allowed', null, 'Brewing notes'),
+      // The workspace switch off: the link does not answer at all, so there is no page to read.
+      column('guests not allowed: the link refuses', null, 'Brewing notes'),
     ),
   ),
 )

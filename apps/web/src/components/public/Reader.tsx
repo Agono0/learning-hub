@@ -11,6 +11,7 @@
  * are a static export with no server to read a database. The address is therefore fetched from the
  * public route, and the route sends `X-Robots-Tag` for crawlers that never run this code.
  */
+import React from 'react'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { HubApiError, apiGet, apiSend } from '@/lib/transport'
 import { GuestBanner, GuestEndedNotice } from './GuestBanner'
@@ -474,6 +475,20 @@ export function ReaderBlocks({
 
 const REASONS = ['spam', 'abuse', 'private', 'wrong', 'other'] as const
 
+/**
+ * The one neutral answer a visitor gets for a page they may not read: a wrong address, a taken down
+ * page, or a workspace that has not opened its pages to guests. It names no reason, because a reason
+ * would confirm that the page exists.
+ */
+export function ReaderRefusal({ t }: { t: (key: string) => string }) {
+  return (
+    <div className="mx-auto max-w-lg px-6 py-24 text-center" data-public-refusal="true">
+      <h1 className="text-xl font-semibold">{t('publish.reader.gone')}</h1>
+      <p className="mt-2 text-sm opacity-70">{t('publish.reader.goneHint')}</p>
+    </div>
+  )
+}
+
 /** The reader. `t` is the translator the public layout provides. */
 export function PublicReader({
   token,
@@ -532,6 +547,12 @@ export function PublicReader({
         // than leaking what the owner keeps in their own session.
         if (!publicPayloadCheck(payload.page as unknown as Record<string, unknown>).ok) {
           setRefused('leak')
+          return
+        }
+        // The route refuses a link whose workspace has not allowed guests, so a payload that says
+        // anything other than yes is a second lock, not a state: it draws the same neutral answer.
+        if (payload.guest?.allows !== true) {
+          setRefused('gone')
           return
         }
         setData(payload)
@@ -626,13 +647,7 @@ export function PublicReader({
   }, [address, data, t])
 
   if (refused) {
-    if (refused === 'gone')
-      return (
-        <div className="mx-auto max-w-lg px-6 py-24 text-center">
-          <h1 className="text-xl font-semibold">{t('publish.reader.gone')}</h1>
-          <p className="mt-2 text-sm opacity-70">{t('publish.reader.goneHint')}</p>
-        </div>
-      )
+    if (refused === 'gone') return <ReaderRefusal t={t} />
     const message = messageFor({
       id: refused === 'denied' ? 'page.denied.view' : 'page.denied.view',
       language: locale === 'ar' ? 'ar' : 'en',
