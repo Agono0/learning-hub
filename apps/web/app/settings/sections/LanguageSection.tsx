@@ -129,8 +129,15 @@ export function LanguageSection() {
       >
         <span className="label me-2">{t('settings.language.preview')}</span>
         <span dir="auto">
-          {fmt.date(now)} · {fmt.time(now)} · {fmt.number(12345.6, { maximumFractionDigits: 1 })} ·{' '}
-          {fmt.minutes(95)} · {t('settings.language.preview.count', { count: 5000 })}
+          <span data-preview-part="date">{fmt.date(now)}</span> ·{' '}
+          <span data-preview-part="time">{fmt.time(now)}</span> ·{' '}
+          <span data-preview-part="number">
+            {fmt.number(12345.6, { maximumFractionDigits: 1 })}
+          </span>{' '}
+          · <span data-preview-part="duration">{fmt.minutes(95)}</span> ·{' '}
+          <span data-preview-part="count">
+            {t('settings.language.preview.count', { count: 5000 })}
+          </span>
         </span>
       </div>
     </section>

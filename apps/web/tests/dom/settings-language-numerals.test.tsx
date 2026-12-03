@@ -51,3 +51,65 @@ describe('the language section preview shows the numerals choice', () => {
     expect(preview()).not.toContain('٥٬٠٠٠')
   })
 })
+
+/**
+ * The row's clock, not only its digits.
+ *
+ * The row renders a fixed reference instant (LanguageSection.tsx:74), so these
+ * assertions are about the rendering path and never about today's date. Each
+ * expected string is computed here with an explicit timeZone read from the
+ * environment: the assertion pins the zone it expects instead of leaning on a
+ * suite-wide default that every other dom test would then inherit.
+ */
+describe('the preview row renders the reference instant, not just its digits', () => {
+  const ZONE = Intl.DateTimeFormat().resolvedOptions().timeZone
+  const REF = new Date(2026, 0, 15, 9, 30)
+  const part = (name: string) =>
+    document.querySelector(`[data-preview-part="${name}"]`)?.textContent ?? ''
+
+  it('renders the reference date and time through the formatter, in the zone the test names', () => {
+    mount()
+    const expectedDate = new Intl.DateTimeFormat('en-u-nu-latn', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+      timeZone: ZONE,
+    }).format(REF)
+    const expectedTime = new Intl.DateTimeFormat('en-u-nu-latn', {
+      hour: '2-digit',
+      minute: '2-digit',
+      timeZone: ZONE,
+    }).format(REF)
+    expect(part('date')).toBe(expectedDate)
+    expect(part('time')).toBe(expectedTime)
+    expect(part('time')).toContain('09:30')
+  })
+
+  it('moves the clock and the duration to Arabic-Indic digits under arab', () => {
+    mount()
+    fireEvent.change(document.getElementById('language-numerals')!, { target: { value: 'arab' } })
+    const expectedTime = new Intl.DateTimeFormat('en-u-nu-arab', {
+      hour: '2-digit',
+      minute: '2-digit',
+      timeZone: ZONE,
+    }).format(REF)
+    expect(part('time')).toBe(expectedTime)
+    expect(part('time')).toMatch(/[\u0660-\u0669]/)
+    expect(part('duration')).toBe('\u0661:\u0663\u0665')
+  })
+
+  it('renders the date in Arabic, with Arabic-Indic digits, under ar', () => {
+    mount()
+    fireEvent.change(document.getElementById('language-locale')!, { target: { value: 'ar' } })
+    fireEvent.change(document.getElementById('language-numerals')!, { target: { value: 'arab' } })
+    expect(part('date')).toContain('\u064a\u0646\u0627\u064a\u0631')
+    expect(part('date')).toMatch(/[\u0660-\u0669]/)
+  })
+
+  it('keeps the duration in Western digits when latn overrides an Arabic locale', () => {
+    mount()
+    fireEvent.change(document.getElementById('language-locale')!, { target: { value: 'ar' } })
+    fireEvent.change(document.getElementById('language-numerals')!, { target: { value: 'latn' } })
+    expect(part('duration')).toBe('1:35')
+  })
+})
