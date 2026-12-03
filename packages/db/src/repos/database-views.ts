@@ -2,12 +2,11 @@ import { newBlockId } from '@learning-hub/core/blocks/index'
 import { between } from '@learning-hub/core/blocks/order'
 import {
   putView,
-  defaultListPresentation,
-  defaultTablePresentation,
   defaultViewConfig,
   deleteView,
   duplicateView,
   convertView,
+  layoutDefaults,
   dbAssert,
   type DatabaseView,
 } from '@learning-hub/core/databases/index'
@@ -38,31 +37,12 @@ export function changeStoredView(
               [...state.views].sort((a, b) => (a.position < b.position ? -1 : 1)).at(-1)!.position,
               null,
             ),
-            config: {
+            config: layoutDefaults(state, input.layout, {
               ...defaultViewConfig(
                 state.properties.filter((p) => p.deletedAt === null).map((p) => p.id),
               ),
               groupBy: input.groupBy ?? null,
-              ...(input.layout === 'list' ? { list: defaultListPresentation(state) } : {}),
-              ...(input.layout === 'table' ? { table: defaultTablePresentation() } : {}),
-              ...(input.layout === 'timeline'
-                ? { timeline: { datePropertyId: null, zoom: 'week' as const, showToday: true } }
-                : {}),
-              ...(input.layout === 'chart'
-                ? {
-                    chart: {
-                      chartType: 'bar' as const,
-                      groupPropertyId: null,
-                      metricPropertyId: null,
-                      aggregation: 'count' as const,
-                      dateGranularity: 'month' as const,
-                    },
-                  }
-                : {}),
-              ...(input.layout === 'calendar'
-                ? { calendar: { datePropertyId: null, mode: 'month' as const } }
-                : {}),
-            },
+            }),
           }
           return putView(state, view)
         }

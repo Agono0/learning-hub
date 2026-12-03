@@ -144,11 +144,11 @@ export function InterleavingHUD({
             <table className="min-w-full border-separate border-spacing-0.5 text-center text-xs">
               <thead>
                 <tr>
-                  <th className="px-1.5 py-1 text-left text-[10px] font-medium text-tertiary">
+                  <th className="px-1.5 py-1 text-start text-10 font-medium text-tertiary">
                     true ↓ / chose →
                   </th>
                   {categories.map((c) => (
-                    <th key={c.id} className="px-1.5 py-1 text-[10px] font-medium text-tertiary">
+                    <th key={c.id} className="px-1.5 py-1 text-10 font-medium text-tertiary">
                       {labelFor(c.id)}
                     </th>
                   ))}
@@ -161,7 +161,7 @@ export function InterleavingHUD({
                   )
                   return (
                     <tr key={rowCat.id}>
-                      <th className="px-1.5 py-1 text-left text-[10px] font-medium text-tertiary">
+                      <th className="px-1.5 py-1 text-start text-10 font-medium text-tertiary">
                         {labelFor(rowCat.id)}
                       </th>
                       {categories.map((colCat) => {
@@ -187,7 +187,7 @@ export function InterleavingHUD({
                           </td>
                         )
                       })}
-                      <td className="px-1.5 pl-2 text-[10px] text-tertiary tabular-nums">
+                      <td className="px-1.5 ps-2 text-10 text-tertiary tabular-nums">
                         {rowTotal ? `${Math.round(rowTotal.recall * 100)}%` : '—'}
                       </td>
                     </tr>
@@ -239,7 +239,7 @@ export function InterleavingHUD({
               <p>
                 {labelFor(topContrast.categoryA)} vs {labelFor(topContrast.categoryB)}
               </p>
-              <p className="text-[10px]">
+              <p className="text-10">
                 surface distance {topContrast.surfaceDistance.toFixed(2)} · structural distance{' '}
                 {topContrast.structuralDistance.toFixed(2)} · utility{' '}
                 <span className="font-semibold text-strong">
@@ -274,11 +274,11 @@ function HudStat({
     <div className="panel-inset p-2.5">
       <div className="flex items-center gap-1.5 text-tertiary">
         <span className="text-ac-text/80">{icon}</span>
-        <span className="text-[10px] font-medium uppercase tracking-wide">{label}</span>
+        <span className="text-10 font-medium uppercase tracking-wide">{label}</span>
       </div>
       <p className="mt-1 text-lg font-bold tabular-nums text-strong">{value}</p>
       <ProgressBar value={Math.max(0, Math.min(1, bar))} label={label} />
-      {hint && <p className="mt-1 text-[10px] text-tertiary">{hint}</p>}
+      {hint && <p className="mt-1 text-10 text-tertiary">{hint}</p>}
     </div>
   )
 }

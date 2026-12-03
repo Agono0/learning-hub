@@ -108,7 +108,8 @@ export const SESSION_NOTE_MAX = 500
 export const MISSED_WINDOW_MS = 48 * 3_600_000
 export const SESSION_RETENTION_MS = 365 * 86_400_000
 
-export type SessionState = 'scheduled' | 'held' | 'missed'
+/** `cancelled` is set by a tutor's stop and outranks every other state (SOC-1106 rule 2). */
+export type SessionState = 'scheduled' | 'held' | 'missed' | 'cancelled'
 
 export interface SessionRecord {
   startsAt: number
@@ -121,10 +122,13 @@ export interface SessionRecord {
   sharedNotes: { tutor: boolean; learner: boolean }
   markedMissedBy: string | null
   confirmedBy: string[]
+  /** Set when a tutor's stop cancelled this session. Optional so older records still fit. */
+  cancelledBy?: string | null
 }
 
 /** Held when both sides confirm, or when the end time passes and nobody marked it missed. */
 export function sessionState(s: SessionRecord, now: number): SessionState {
+  if (s.cancelledBy) return 'cancelled'
   if (s.markedMissedBy) return 'missed'
   if (s.confirmedBy.includes(s.tutorId) && s.confirmedBy.includes(s.learnerId)) return 'held'
   return now >= s.endsAt ? 'held' : 'scheduled'

@@ -122,3 +122,43 @@ describe('scoping and revert', () => {
     expect(isDesignResetRequested('')).toBe(false)
   })
 })
+
+describe('the header comment', () => {
+  it('names the design on one line, before the rules', () => {
+    const lines = generateDesignCss(design).split('\n')
+    expect(lines[0]).toBe(
+      `/* Learning HUB design "${design.name}" (${design.id}) — generated, do not edit */`,
+    )
+    expect(lines[1]).toBe(`${designSelector(design.id)} {`)
+  })
+
+  it('keeps a hostile name and id inside the comment', () => {
+    const hostile = {
+      ...design,
+      id: 'x*/ body{background:red} /*',
+      name: 'ok */ bad',
+    } as unknown as DesignSystem
+    const css = generateDesignCss(hostile)
+    expect(css).not.toContain('background:red')
+    expect(css.split('\n')[0]).toBe(
+      '/* Learning HUB design "ok  bad" (xbodybackgroundred) — generated, do not edit */',
+    )
+    // The header names the same design the selector scopes.
+    expect(css).toContain('[data-design="xbodybackgroundred"] {')
+  })
+})
+
+describe('the edges of a declaration', () => {
+  it('refuses an empty value and a value over 200 characters', () => {
+    expect(isSafeDeclaration('--hub-bg', '')).toBe(false)
+    expect(isSafeDeclaration('--hub-bg', 'a'.repeat(200))).toBe(true)
+    expect(isSafeDeclaration('--hub-bg', 'a'.repeat(201))).toBe(false)
+  })
+
+  it('writes one line per registered token and nothing for a block it refuses', () => {
+    expect(generateTokensCss({ '--hub-bg': '#ffffff' }, '[data-design="x"]')).toBe(
+      '[data-design="x"] {\n  --hub-bg: #ffffff;\n}\n',
+    )
+    expect(generateTokensCss({ '--evil': 'red' }, '[data-design="x"]')).toBe('')
+  })
+})

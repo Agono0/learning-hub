@@ -1,0 +1,113 @@
+{
+  "version": 1,
+  "spec": "docs/product-spec/16-mobile-native-accessibility/40-performance-budgets.md",
+  "entries": "SPD-003 rules 2 and 4",
+  "rule": "A package listed here may not be imported statically by a module the root layout or a page reaches eagerly. It has to sit behind next/dynamic or an import() so a route that never opens it never downloads it. `eagerOn` names the routes where a static import is accepted, and every entry there is a stated exception with a reason, not an oversight.",
+  "weights": {
+    "note": "publishedUnpackedKb is npm's dist.unpackedSize for the whole published tarball at the version in apps/web/package.json. It is a weight indicator for ranking, not the bundled cost: a package's tarball carries docs, types and several entry points. The budget itself is compared against measured bytes in the browser, never against these numbers.",
+    "source": "https://registry.npmjs.org/<package>, dist.unpackedSize, read 2026-12-03"
+  },
+  "packages": [
+    {
+      "pkg": "three",
+      "publishedUnpackedKb": 20538,
+      "why": "A WebGL engine. Only a 3D route needs it, and only once that route is opened. /palace-3d is the single stated exception: that page builds its scene directly, so the engine is its content and the route carries the scene budget instead of the studio one.",
+      "eagerOn": [
+        "/palace-3d"
+      ]
+    },
+    {
+      "pkg": "react-force-graph-2d",
+      "publishedUnpackedKb": 1799,
+      "why": "A canvas force simulation with a physics engine under it. The graph and course-outline routes already load it through next/dynamic.",
+      "eagerOn": []
+    },
+    {
+      "pkg": "cmdk",
+      "publishedUnpackedKb": 80,
+      "why": "The command palette. It opens on a keypress or a click and never on first paint, so it belongs behind next/dynamic.",
+      "eagerOn": []
+    },
+    {
+      "pkg": "react-markdown",
+      "publishedUnpackedKb": 51,
+      "why": "A markdown renderer with a remark/rehype pipeline. Only a surface that renders stored markdown needs it.",
+      "eagerOn": []
+    },
+    {
+      "pkg": "remark-math",
+      "publishedUnpackedKb": 13,
+      "why": "Part of the math pipeline behind react-markdown. It is only needed where a document can hold a formula.",
+      "eagerOn": []
+    },
+    {
+      "pkg": "rehype-katex",
+      "publishedUnpackedKb": 16,
+      "why": "Renders math through KaTeX at parse time. Only a surface that shows a formula needs it.",
+      "eagerOn": []
+    },
+    {
+      "pkg": "katex",
+      "publishedUnpackedKb": 3950,
+      "why": "The math typesetter plus its fonts. Only the editor's math block and a rendered formula need it.",
+      "eagerOn": []
+    },
+    {
+      "pkg": "gsap",
+      "publishedUnpackedKb": 6127,
+      "why": "The scroll and timeline engine. src/lib/gsap.ts already loads it through a cached import(); anything that imports it statically defeats that.",
+      "eagerOn": []
+    },
+    {
+      "pkg": "@gsap/react",
+      "publishedUnpackedKb": 120,
+      "why": "The React binding for GSAP, only needed beside the engine itself.",
+      "eagerOn": []
+    },
+    {
+      "pkg": "lenis",
+      "publishedUnpackedKb": 520,
+      "why": "Smooth scrolling. Only the motion story module needs it, and that module is loaded on demand.",
+      "eagerOn": []
+    },
+    {
+      "pkg": "@huggingface/transformers",
+      "publishedUnpackedKb": 9757,
+      "why": "On-device model runtime for embeddings and speech. Only the two clients that call it need it, and both load it through import().",
+      "eagerOn": []
+    },
+    {
+      "pkg": "unpdf",
+      "publishedUnpackedKb": 3069,
+      "why": "PDF text extraction. It runs on the server, so it may only appear behind a route handler or a server module.",
+      "eagerOn": []
+    },
+    {
+      "pkg": "@dnd-kit/core",
+      "publishedUnpackedKb": 1041,
+      "why": "Drag and drop. Only a surface that actually drags something needs it, and only while it drags.",
+      "eagerOn": []
+    }
+  ],
+  "alwaysEagerAllowed": [
+    {
+      "pkg": "framer-motion",
+      "why": "The motion system is the app's own animation layer and every shell surface uses it on first paint. It is budgeted through the route budgets rather than lazy-loaded, because a deferred motion layer would animate after the first frame, which the motion law forbids."
+    },
+    {
+      "pkg": "radix-ui",
+      "why": "The component kit. Dialogs, menus and popovers sit in the shell, and deferring the kit would mean a control that cannot open on its first click."
+    }
+  ],
+  "serverOnly": {
+    "note": "These paths never reach the browser bundle, so a heavy import inside them is not an eager-reach finding.",
+    "globs": [
+      "apps/web/app/**/route.ts",
+      "apps/web/src/server/**",
+      "apps/web/src/instrumentation.ts",
+      "apps/web/**/*.server.ts",
+      "apps/web/proxy.ts",
+      "apps/web/next.config.ts"
+    ]
+  }
+}

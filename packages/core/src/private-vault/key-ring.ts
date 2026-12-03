@@ -12,24 +12,24 @@
  * Rows are plain data (`WrappedSlot`); persistence is the caller's job (db `vault_key_records`).
  * A missing or unparsable slot is "not set up", never a half-open vault (ENC-032 rule 5).
  */
-import { NONCE_BYTES, SALT_BYTES, VAULT_KEY_BYTES } from './vault-key'
+import { DEFAULT_PBKDF2_ITERATIONS } from '../sync-crypto'
+import {
+  MAX_ITERATIONS,
+  MIN_ITERATIONS,
+  NONCE_BYTES,
+  SALT_BYTES,
+  VAULT_KEY_BYTES,
+} from './vault-key'
 import { generateRecoveryKey, parseRecoveryKey } from './recovery-key'
 
 export type KeyMethod = 'passphrase' | 'recovery'
 
-/** Highest iteration count a stored row may carry (ENC-003 / ENC-066 rule 6). */
-export const MAX_ITERATIONS = 2_000_000
-
 /**
- * The key ring's own derivation cost: 600,000 PBKDF2-SHA256 rounds, which is also the floor a stored
- * slot must reach to be opened at all. A slot that claims fewer rounds is refused on read instead of
- * being derived, so a tampered row cannot quietly weaken the guess cost.
- *
- * The v1 single-key path keeps its own floor in `vault-key.ts`, so an existing v1 vault is read
- * exactly as before and this constant never touches it.
+ * Highest iteration count a stored row may carry (ENC-003 / ENC-066 rule 6). Declared once in
+ * ./vault-key and re-exported here: the passphrase path there and the slot path here must refuse
+ * the same ceiling, and two literals would drift.
  */
-export const MIN_RING_ITERATIONS = 600_000
-export const DEFAULT_RING_ITERATIONS = 600_000
+export { MAX_ITERATIONS }
 
 export interface WrappedSlot {
   v: 1
@@ -95,11 +95,7 @@ function slotAad(vaultId: string, method: KeyMethod): Bytes {
 export const MIN_PASSPHRASE_LENGTH = 12
 
 function checkParams(iterations: number): void {
-  if (
-    !Number.isInteger(iterations) ||
-    iterations < MIN_RING_ITERATIONS ||
-    iterations > MAX_ITERATIONS
-  ) {
+  if (!Number.isInteger(iterations) || iterations < MIN_ITERATIONS || iterations > MAX_ITERATIONS) {
     throw new KeyRingError('bad_params')
   }
 }
@@ -160,7 +156,7 @@ export function isWellFormedSlot(slot: unknown, method?: KeyMethod): slot is Wra
   if (method && s.method !== method) return false
   if (typeof s.vaultId !== 'string' || s.vaultId.length === 0) return false
   if (typeof s.iterations !== 'number' || !Number.isInteger(s.iterations)) return false
-  if (s.iterations < MIN_RING_ITERATIONS || s.iterations > MAX_ITERATIONS) return false
+  if (s.iterations < MIN_ITERATIONS || s.iterations > MAX_ITERATIONS) return false
   for (const f of [s.salt, s.iv, s.wrapped]) {
     if (typeof f !== 'string' || f.length === 0) return false
     try {
@@ -216,7 +212,7 @@ export async function createKeyRing(
   opts: CreateKeyRingOptions = {},
 ): Promise<CreatedKeyRing> {
   if (passphrase.length < MIN_PASSPHRASE_LENGTH) throw new KeyRingError('weak_passphrase')
-  const iterations = opts.iterations ?? DEFAULT_RING_ITERATIONS
+  const iterations = opts.iterations ?? DEFAULT_PBKDF2_ITERATIONS
   checkParams(iterations)
   const now = (opts.now ?? (() => new Date().toISOString()))()
   const raw = random(VAULT_KEY_BYTES)
@@ -281,7 +277,7 @@ export async function changePassphrase(
   const raw = await unwrapRaw(ring.passphrase, enc.encode(oldPassphrase))
   try {
     const iterations =
-      opts.iterations ?? Math.max(ring.passphrase.iterations, DEFAULT_RING_ITERATIONS)
+      opts.iterations ?? Math.max(ring.passphrase.iterations, DEFAULT_PBKDF2_ITERATIONS)
     const now = (opts.now ?? (() => new Date().toISOString()))()
     const slot = await wrapRaw(
       raw,
@@ -314,7 +310,7 @@ export async function resetPassphraseWithRecovery(
   secret.fill(0)
   try {
     const iterations =
-      opts.iterations ?? Math.max(ring.passphrase?.iterations ?? 0, DEFAULT_RING_ITERATIONS)
+      opts.iterations ?? Math.max(ring.passphrase?.iterations ?? 0, DEFAULT_PBKDF2_ITERATIONS)
     const now = (opts.now ?? (() => new Date().toISOString()))()
     const slot = await wrapRaw(
       raw,
@@ -344,7 +340,7 @@ export async function rotateRecoveryKey(
   const recovery = generateRecoveryKey()
   try {
     const iterations =
-      opts.iterations ?? Math.max(ring.recovery.iterations, DEFAULT_RING_ITERATIONS)
+      opts.iterations ?? Math.max(ring.recovery.iterations, DEFAULT_PBKDF2_ITERATIONS)
     const now = (opts.now ?? (() => new Date().toISOString()))()
     const slot = await wrapRaw(
       raw,
@@ -377,7 +373,7 @@ async function verifySlot(slot: WrappedSlot, secret: Uint8Array, expected: Bytes
 }
 
 /** ENC-066: is a stored slot below the current default? An outdated slot still opens. */
-export function isOutdated(slot: WrappedSlot, current = DEFAULT_RING_ITERATIONS): boolean {
+export function isOutdated(slot: WrappedSlot, current = DEFAULT_PBKDF2_ITERATIONS): boolean {
   return slot.iterations < current
 }
 
@@ -392,7 +388,7 @@ export function upgradeOffer(
   ring: KeyRing,
   appVersion: string,
   lastOfferedVersion: string | null,
-  current = DEFAULT_RING_ITERATIONS,
+  current = DEFAULT_PBKDF2_ITERATIONS,
 ): UpgradeOffer {
   const outdated: UpgradeOffer['outdated'] = []
   if (isOutdated(ring.passphrase, current)) outdated.push('passphrase')
@@ -411,7 +407,7 @@ export async function upgradePassphraseSlot(
   passphrase: string,
   opts: CreateKeyRingOptions = {},
 ): Promise<KeyRing> {
-  const iterations = opts.iterations ?? DEFAULT_RING_ITERATIONS
+  const iterations = opts.iterations ?? DEFAULT_PBKDF2_ITERATIONS
   checkParams(iterations)
   if (ring.passphrase.iterations >= iterations) return ring
   const raw = await unwrapRaw(ring.passphrase, enc.encode(passphrase))

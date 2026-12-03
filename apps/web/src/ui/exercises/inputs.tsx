@@ -108,7 +108,7 @@ function MultiInput({ exercise, value, onChange, disabled }: InputProps<'multi'>
               chosen.has(i) ? 'border-indigo-500 bg-indigo-500 text-white' : 'border-neutral-400',
             )}
           >
-            {chosen.has(i) && <span className="text-[10px] leading-none">✓</span>}
+            {chosen.has(i) && <span className="text-10 leading-none">✓</span>}
           </span>
           <Markdown className="min-w-0 flex-1">{exercise.options[i]!}</Markdown>
         </button>
@@ -182,7 +182,7 @@ function ClozeInput({ exercise, value, onChange, disabled }: InputProps<'cloze'>
   const parts = exercise.text.split(/\{\{[^{}]+\}\}/g)
   const answers = value?.blanks ?? blanks.map(() => '')
   return (
-    <p className="leading-[2.6] text-[15px]">
+    <p className="leading-[2.6] text-15">
       {parts.map((part, i) => (
         <span key={i}>
           {part}
@@ -231,7 +231,7 @@ function Reorder({
         >
           <span className="w-5 text-xs tabular-nums text-faint">{pos + 1}</span>
           <span
-            className={cx('min-w-0 flex-1 text-sm', mono && 'whitespace-pre font-mono text-[13px]')}
+            className={cx('min-w-0 flex-1 text-sm', mono && 'whitespace-pre font-mono text-13')}
           >
             {items[itemIndex]}
           </span>
@@ -301,7 +301,7 @@ function ParsonsInput({ exercise, value, onChange, disabled }: InputProps<'parso
             type="button"
             disabled={disabled}
             onClick={() => onChange({ lines: [...chosen, line] })}
-            className={cx(optionClass(false, disabled), 'whitespace-pre font-mono text-[13px]')}
+            className={cx(optionClass(false, disabled), 'whitespace-pre font-mono text-13')}
           >
             {line || ' '}
           </button>
@@ -584,7 +584,7 @@ function CodeInput({ exercise, value, onChange, disabled }: InputProps<'code'>) 
           {sqlMode && runnable ? ' · Live SQLite Sandbox' : ''}
         </span>
         <textarea
-          className="input min-h-44 font-mono text-[13px] leading-6"
+          className="input min-h-44 font-mono text-13 leading-6"
           spellCheck={false}
           autoCapitalize="off"
           autoCorrect="off"
@@ -632,14 +632,14 @@ function CodeInput({ exercise, value, onChange, disabled }: InputProps<'code'>) 
                     ) : (
                       <XCircle className="mt-0.5 h-4 w-4 shrink-0 text-danger-text" />
                     )}
-                    <code className="text-[12px]">
+                    <code className="text-xs">
                       {r.call} → {r.error ? `error: ${r.error}` : JSON.stringify(r.actual)}
                       {!r.passed && !r.error && ` (expected ${JSON.stringify(r.expected)})`}
                     </code>
                   </div>
                   {r.columns && r.columns.length > 0 && r.rows && (
                     <div className="scroll-x rounded-lg border border-neutral-200 dark:border-(--hub-border)">
-                      <table className="w-full text-left font-mono text-xs">
+                      <table className="w-full text-start font-mono text-xs">
                         <thead className="bg-neutral-100/80 dark:bg-(--hub-panel-2)">
                           <tr>
                             {r.columns.map((col, ci) => (
@@ -697,7 +697,7 @@ function CodeInput({ exercise, value, onChange, disabled }: InputProps<'code'>) 
             </button>
           )}
           {showSolution && exercise.solution && (
-            <pre className="overflow-x-auto rounded-xl bg-neutral-100 p-3 text-[13px] dark:bg-(--hub-sunken)">
+            <pre className="overflow-x-auto rounded-xl bg-neutral-100 p-3 text-13 dark:bg-(--hub-sunken)">
               {exercise.solution}
             </pre>
           )}

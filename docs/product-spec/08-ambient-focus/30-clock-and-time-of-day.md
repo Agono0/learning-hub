@@ -26,7 +26,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] No seconds unless chosen.
 - **Test plan:** UI (each clock form and digit style), unit (missing device time).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no clock element.
+- **Baseline:** `[x]` `packages/core/src/focus/clock/clock-display.ts` holds the four formats with off by default, the workspace language format with a per device override, the user's numeral preference, the device as the only source, nothing at all when the device time cannot be read, the refusal to show remaining time and the once-a-minute update with a seconds hand only when chosen; the clock element is not built.
 - **Arabic and RTL:** Analogue clock mirrored so the numerals run in the page direction; digital clock right aligned in RTL.
 
 ### AMB-3001 Time of day as a scene hint
@@ -53,7 +53,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Local only, never in statistics.
 - **Test plan:** unit (window resolution at boundaries), time travel test (cross a boundary during a session).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no time of day variants.
+- **Baseline:** `[x]` `packages/core/src/focus/clock/day-windows.ts` holds the four windows with the user's own boundaries, the wrap past midnight, boundary validation, variants only where a scene declares them, the standard scene transition, local-only time of day, no correction of the device clock and no effect on the timer, the record or the break rhythm; the scene variant rendering is not built.
 - **Arabic and RTL:** Window labels translated; times shown in the user's format.
 
 ### AMB-3002 A scene that dims over the session
@@ -80,7 +80,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Never touches system brightness.
 - **Test plan:** unit (curve and floor), visual check of a dimmed scene, manual script (interact and watch it resume).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no dimming.
+- **Baseline:** `[x]` `packages/core/src/focus/clock/dimming.ts` holds the two rates with dimming off by default, the 60 percent floor, the thirty second restore after an interaction, break time excluded from the curve, pinning for the session, no system brightness change and the manifest check on rate and floor; the renderer is not built.
 - **Arabic and RTL:** Not applicable; dimming carries no text.
 
 ### AMB-3003 When the device clock changes
@@ -107,7 +107,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Never negative or extended.
 - **Test plan:** unit (clock jump simulation), manual script (change the device clock mid session).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no clock jump handling.
+- **Baseline:** `[x]` `packages/core/src/focus/clock/clock-change.ts` holds the monotonic timer, the displayed clock free to jump, the note over two minutes with no cause named, the start zone kept for timestamps, one window re-evaluation after a jump, no negative or extended timer and no discarded session; the jump detection is not wired.
 - **Arabic and RTL:** The record note is translated; timestamps keep their original format.
 
 ### AMB-3004 A clock in a room and on a shared display
@@ -134,7 +134,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] No time zone text anywhere.
 - **Test plan:** manual script (two devices in different zones), visual check of a shared display.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no room clock.
+- **Baseline:** `[x]` `packages/core/src/focus/clock/room-clock.ts` holds the host's clock labelled as the room's time, no participant's local time shown, the display device's own time on a shared display, no wall clock synchronisation, no reconciliation of a differing device time, the host's format and no zone on a shared display; the room client is not built.
 - **Arabic and RTL:** Room clock format follows the room language; the label is translated.
 
 ### AMB-3005 Clock accessibility
@@ -161,7 +161,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Scales to 200 percent without overlap.
 - **Test plan:** contrast measurement on the darkest and lightest frames, a11y pass, visual check at 200 percent text size.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no clock accessibility rules.
+- **Baseline:** `[x]` `packages/core/src/focus/clock/clock-a11y.ts` holds the 4.5 to 1 contrast held at the darkest and lightest frame, text with a label and no live announcements, the time read on demand once, the clock never the only state indicator, scaling to 200 percent, the analogue text alternative and stepped seconds under reduced motion; the accessible action is not wired.
 - **Arabic and RTL:** Contrast rules are direction neutral; the label and text alternative are translated.
 
 ### AMB-3006 What time of day is not
@@ -188,5 +188,5 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Described as a display setting.
 - **Test plan:** copy review, unit (wording test), review (no usage time aggregation).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no statement.
+- **Baseline:** `[x]` `packages/core/src/focus/clock/time-claims.ts` holds the prohibited time copy list, the refusal to infer a routine or chronotype, the scene name benefit check, only session start and end recorded, the display-setting label for a window and the shared prohibited terms test; the settings copy is not written.
 - **Arabic and RTL:** Wording translated with the same restraint; no advice is added in translation.

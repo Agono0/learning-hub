@@ -12,12 +12,13 @@
 import { z } from 'zod'
 import { listSessionRecords } from '@learning-hub/db'
 import {
-  computeStreak,
+  computeDayStreak,
   dayKey,
   weeklyGoalProgress,
   STREAK_MINIMUM_MINUTES_DEFAULT,
 } from '@learning-hub/core'
 import { readQuery, tzOffsetFromQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const querySchema = z.object({
   minimumMinutes: z.coerce
@@ -38,6 +39,7 @@ const querySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const q = readQuery(req, querySchema)
   const tz = tzOffsetFromQuery(req)
   const todayKey = dayKey(new Date(), tz)
@@ -45,7 +47,7 @@ export const GET = withRoute(async (req: Request) => {
   const restDays = q.restDays ? q.restDays.split(',').map((d) => Number(d)) : []
   const records = listSessionRecords()
   return Response.json({
-    streak: computeStreak(records, {
+    streak: computeDayStreak(records, {
       todayKey,
       minimumMinutes: q.minimumMinutes ?? STREAK_MINIMUM_MINUTES_DEFAULT,
       restDays,

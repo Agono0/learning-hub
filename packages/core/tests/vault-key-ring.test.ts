@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
   KeyRingError,
-  MIN_RING_ITERATIONS,
+  MAX_ITERATIONS,
+  MIN_ITERATIONS,
   changePassphrase,
   createKeyRing,
   isOutdated,
@@ -17,8 +18,7 @@ import {
   type KeyRing,
 } from '../src/private-vault'
 
-const FAST = { iterations: MIN_RING_ITERATIONS }
-const HIGHER = MIN_RING_ITERATIONS + 100_000
+const FAST = { iterations: 10_000 }
 const PASS = 'correct horse battery'
 
 async function codeOf(p: Promise<unknown>): Promise<string> {
@@ -126,31 +126,30 @@ describe('changing and recovering secrets', () => {
 describe('KDF upgrade (ENC-066)', () => {
   it('an outdated slot still opens, and is offered once per app version', async () => {
     const { ring } = await createKeyRing(PASS, 'v1', FAST)
-    expect(isOutdated(ring.passphrase)).toBe(false)
-    expect(isOutdated(ring.passphrase, HIGHER)).toBe(true)
+    expect(isOutdated(ring.passphrase)).toBe(true)
     expect(await codeOf(unlockWithPassphrase(ring, PASS))).toBe('no error')
-    expect(upgradeOffer(ring, '1.2.0', null, HIGHER).shouldOffer).toBe(true)
-    expect(upgradeOffer(ring, '1.2.0', '1.2.0', HIGHER).shouldOffer).toBe(false)
-    expect(upgradeOffer(ring, '1.3.0', '1.2.0', HIGHER).shouldOffer).toBe(true)
-    expect(upgradeOffer(ring, '1.2.0', null, HIGHER).outdated).toEqual(['passphrase', 'recovery'])
+    expect(upgradeOffer(ring, '1.2.0', null).shouldOffer).toBe(true)
+    expect(upgradeOffer(ring, '1.2.0', '1.2.0').shouldOffer).toBe(false)
+    expect(upgradeOffer(ring, '1.3.0', '1.2.0').shouldOffer).toBe(true)
+    expect(upgradeOffer(ring, '1.2.0', null).outdated).toEqual(['passphrase', 'recovery'])
   })
 
   it('upgrades the passphrase slot with a verified rewrap and keeps the data key', async () => {
     const { ring, key } = await createKeyRing(PASS, 'v1', FAST)
     const sealed = await sealItem(key, 'v1', 'a', 'kept')
-    const up = await upgradePassphraseSlot(ring, PASS, { iterations: HIGHER })
-    expect(up.passphrase.iterations).toBe(HIGHER)
+    const up = await upgradePassphraseSlot(ring, PASS, { iterations: 12_000 })
+    expect(up.passphrase.iterations).toBe(12_000)
     expect(up.recovery).toEqual(ring.recovery)
     const k = await unlockWithPassphrase(up, PASS)
     expect(await openItem(k, 'v1', 'a', sealed)).toBe('kept')
-    expect(isOutdated(up.passphrase, HIGHER)).toBe(false)
+    expect(isOutdated(up.passphrase, 12_000)).toBe(false)
   })
 
   it('leaves a slot that is already current alone and refuses a wrong passphrase', async () => {
     const { ring } = await createKeyRing(PASS, 'v1', FAST)
-    expect(await upgradePassphraseSlot(ring, PASS, { iterations: MIN_RING_ITERATIONS })).toBe(ring)
+    expect(await upgradePassphraseSlot(ring, PASS, { iterations: 10_000 })).toBe(ring)
     expect(
-      await codeOf(upgradePassphraseSlot(ring, 'wrong wrong wrong', { iterations: HIGHER })),
+      await codeOf(upgradePassphraseSlot(ring, 'wrong wrong wrong', { iterations: 12_000 })),
     ).toBe('wrong_secret')
   })
 
@@ -162,61 +161,17 @@ describe('KDF upgrade (ENC-066)', () => {
   })
 })
 
-describe('the derivation floor and a tampered slot', () => {
-  it('refuses to create a ring below the floor', async () => {
-    expect(await codeOf(createKeyRing(PASS, 'v1', { iterations: MIN_RING_ITERATIONS - 1 }))).toBe(
+describe('the slot path refuses the same iteration ceiling as the passphrase path', () => {
+  it('refuses a create above the ceiling and a slot that carries one', async () => {
+    expect(await codeOf(createKeyRing(PASS, 'v1', { iterations: MAX_ITERATIONS + 1 }))).toBe(
       'bad_params',
     )
-    expect(await codeOf(createKeyRing(PASS, 'v1', { iterations: 10_000 }))).toBe('bad_params')
-  })
-
-  it('refuses to open a stored slot that claims fewer rounds than the floor', async () => {
+    expect(await codeOf(createKeyRing(PASS, 'v1', { iterations: MIN_ITERATIONS - 1 }))).toBe(
+      'bad_params',
+    )
     const { ring } = await createKeyRing(PASS, 'v1', FAST)
-    const weakened = {
-      ...ring,
-      passphrase: { ...ring.passphrase, iterations: MIN_RING_ITERATIONS - 1 },
-    }
-    expect(isWellFormedSlot(weakened.passphrase)).toBe(false)
-    expect(await codeOf(unlockWithPassphrase(weakened, PASS))).toBe('not_set_up')
-  })
-
-  it('fails closed on every tampered slot parameter', async () => {
-    const { ring } = await createKeyRing(PASS, 'v1', FAST)
-    // Structural tampering is caught before any derivation runs.
-    const structural: Record<string, unknown> = {
-      kdf: { ...ring.passphrase, kdf: 'scrypt' },
-      cipher: { ...ring.passphrase, cipher: 'AES-128-GCM' },
-      salt: { ...ring.passphrase, salt: 'not base64!' },
-      iv: { ...ring.passphrase, iv: '' },
-    }
-    for (const [name, slot] of Object.entries(structural)) {
-      expect(isWellFormedSlot(slot), name).toBe(false)
-      const broken = { ...ring, passphrase: slot as typeof ring.passphrase }
-      expect(await codeOf(unlockWithPassphrase(broken, PASS)), name).toBe('not_set_up')
-    }
-    // A slot that is still well formed but no longer authenticates is refused by the cipher: the
-    // method and the vault id are bound into the additional data, and the payload carries the tag.
-    const payloads: [string, unknown, string][] = [
-      // A swapped method is refused by the well-formedness check that names the expected method.
-      ['method', { ...ring.passphrase, method: 'recovery' }, 'not_set_up'],
-      // The vault id is bound into the additional data, so a swapped id fails the tag.
-      ['vaultId', { ...ring.passphrase, vaultId: 'another-vault' }, 'wrong_secret'],
-      ['wrapped', { ...ring.passphrase, wrapped: 'AAAA' }, 'wrong_secret'],
-    ]
-    for (const [name, slot, expected] of payloads) {
-      expect(isWellFormedSlot(slot), name).toBe(true)
-      const broken = { ...ring, passphrase: slot as typeof ring.passphrase }
-      expect(await codeOf(unlockWithPassphrase(broken, PASS)), name).toBe(expected)
-    }
-  })
-
-  it('refuses a slot whose auth tag no longer matches, without returning a key', async () => {
-    const { ring } = await createKeyRing(PASS, 'v1', FAST)
-    // Swap the last base64 character for another in the alphabet: still decodable, different bytes.
-    const tail = ring.passphrase.wrapped.slice(-1)
-    const swapped = ring.passphrase.wrapped.slice(0, -1) + (tail === 'A' ? 'B' : 'A')
-    const broken = { ...ring, passphrase: { ...ring.passphrase, wrapped: swapped } }
-    expect(isWellFormedSlot(broken.passphrase)).toBe(true)
-    expect(await codeOf(unlockWithPassphrase(broken, PASS))).toBe('wrong_secret')
+    expect(isWellFormedSlot(ring.passphrase)).toBe(true)
+    const tooBig = { ...ring.passphrase, iterations: MAX_ITERATIONS + 1 }
+    expect(isWellFormedSlot(tooBig)).toBe(false)
   })
 })

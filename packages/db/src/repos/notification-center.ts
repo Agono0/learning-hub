@@ -7,7 +7,7 @@
  * The policy is a single JSON column on purpose: adding channels later needs
  * no migration, and unknown ids are dropped by the core parser.
  */
-import { and, desc, eq, gte, lt } from 'drizzle-orm'
+import { and, desc, eq, gte, inArray, lt } from 'drizzle-orm'
 import {
   notificationLogEntrySchema,
   parseNotificationPrefs,
@@ -66,11 +66,17 @@ export function logNotification(entry: NotificationLogEntry, database?: Learning
 }
 
 /** Recent ledger rows, newest first (history feed; capped for calm). */
-export function listNotificationLog(limit = 50, database?: LearningHubDB): NotificationLogEntry[] {
+export function listNotificationLog(
+  limit = 50,
+  database?: LearningHubDB,
+  /** When set, only these channels come back (the category filter of the log route). */
+  channels?: readonly string[],
+): NotificationLogEntry[] {
   const conn = database ?? getDb()
   const rows = conn
     .select()
     .from(notificationLog)
+    .where(channels && channels.length > 0 ? inArray(notificationLog.channel, channels) : undefined)
     .orderBy(desc(notificationLog.createdAt), desc(notificationLog.id))
     .limit(Math.min(Math.max(limit, 1), 200))
     .all()
