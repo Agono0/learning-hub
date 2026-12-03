@@ -14,8 +14,10 @@ import { and, asc, desc, eq, inArray, isNull } from 'drizzle-orm'
 import {
   buildPaper,
   configHash,
+  deriveDrillPlan,
   snapshotFor,
   validateExamProfile,
+  type DrillPlan,
   type ExamAnswerRecord,
   type ExamPaper,
   type ExamPoolCard,
@@ -327,7 +329,9 @@ export function startExamAttempt(
       profileId: profile.id,
       profileVersion: profile.version,
       configSnapshot: profile.config,
-      paper,
+      // The decks are recorded with the paper so a drill of one section can use
+      // the same pool the sitting drew on (ARE-316).
+      paper: { ...paper, sourceDeckIds: [...input.deckIds] },
       answers: [],
       status: 'running',
       startedAt: at,
@@ -387,6 +391,121 @@ export function submitExamAttempt(
     .returning({ id: examAttempts.id })
     .all()
   return changed.length > 0
+}
+
+/** What a drill needs: the sitting it practises, the section, and the pool. */
+export interface StartDrillInput {
+  /** The closed sitting whose section is drilled. */
+  fromAttemptId: number
+  sectionId: string
+  /** The decks to draw the drill from. Empty is refused, never filled in. */
+  deckIds: readonly number[]
+  seed: number
+  /** A clock the learner picked; the plan's own clock is used when absent. */
+  minutes?: number
+}
+
+export type DrillStartFailure =
+  | 'source_not_found'
+  | 'source_running'
+  | 'decks_required'
+  | 'pool_empty'
+  | 'section_unknown'
+  | 'section_empty'
+  | 'assembly_failed'
+
+export type StartDrillResult =
+  | { ok: true; attempt: typeof examAttempts.$inferSelect; paper: ExamPaper; plan: DrillPlan }
+  | { ok: false; code: DrillStartFailure; message: string }
+
+/**
+ * Open a timed drill on one section of a closed sitting (ARE-316, ARE-230).
+ *
+ * The drill is stored as an ordinary attempt whose config snapshot is the
+ * single-section plan, marked with `drill`, so the sitting screen, the clock,
+ * grading, the review and the resume offer all work on it unchanged. Nothing
+ * is created when the pool cannot fill the section: the refusal names why.
+ */
+export function startDrillAttempt(
+  input: StartDrillInput,
+  opts: ExamProfileOptions = {},
+): StartDrillResult {
+  const db = opts.db ?? getDb()
+  const source = db.select().from(examAttempts).where(eq(examAttempts.id, input.fromAttemptId)).get()
+  if (!source) {
+    return { ok: false, code: 'source_not_found', message: 'That sitting is not here any more.' }
+  }
+  if (source.status === 'running') {
+    return {
+      ok: false,
+      code: 'source_running',
+      message: 'That sitting is still open. Finish it before drilling a section.',
+    }
+  }
+  const planned = deriveDrillPlan({
+    config: source.configSnapshot,
+    paper: source.paper,
+    sectionId: input.sectionId,
+    ...(typeof input.minutes === 'number' ? { minutes: input.minutes } : {}),
+  })
+  if (!planned.ok) {
+    return { ok: false, code: planned.refusal.code, message: planned.refusal.message }
+  }
+  if (input.deckIds.length === 0) {
+    return {
+      ok: false,
+      code: 'decks_required',
+      message: 'Choose the decks to drill from: the sitting did not record its own.',
+    }
+  }
+  const pool = examPoolForDecks(input.deckIds, { db })
+  if (pool.length === 0) {
+    return {
+      ok: false,
+      code: 'pool_empty',
+      message: 'Those decks have no questions this paper can grade.',
+    }
+  }
+  const plan = planned.plan
+  const config: ExamProfileConfig = {
+    ...plan.config,
+    drill: { sectionId: plan.sectionId, fromAttemptId: source.id },
+  }
+  let paper: ExamPaper
+  try {
+    paper = buildPaper(config, pool, {
+      seed: input.seed,
+      sourceCount: input.deckIds.length,
+      // A short pool shrinks the drill instead of refusing it: a drill of twelve
+      // questions is still a drill, and the assembly report says it shrank.
+      smallPool: 'scale',
+    })
+  } catch (err) {
+    return {
+      ok: false,
+      code: 'assembly_failed',
+      message: err instanceof Error ? err.message : 'The drill could not be assembled.',
+    }
+  }
+  const at = nowIso(opts)
+  const endsAtMs = (opts.now ?? new Date()).getTime() + plan.minutes * 60_000
+  const attempt = db
+    .insert(examAttempts)
+    .values({
+      profileId: source.profileId,
+      profileVersion: source.profileVersion,
+      configSnapshot: config,
+      paper: { ...paper, sourceDeckIds: [...input.deckIds] },
+      answers: [],
+      status: 'running',
+      startedAt: at,
+      endsAt: new Date(endsAtMs).toISOString(),
+      createdAt: at,
+      updatedAt: at,
+    })
+    .returning()
+    .get()
+  return { ok: true, attempt, paper, plan }
 }
 
 /** One attempt by id. */

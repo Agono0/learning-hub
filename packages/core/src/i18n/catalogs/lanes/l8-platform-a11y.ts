@@ -275,6 +275,47 @@ export const en: Record<string, string> = {
   'exam.resume.discardYes': 'Discard sitting',
   'exam.resume.keep': 'Keep it',
   'exam.resume.discardFailed': 'That sitting could not be discarded. It may already be closed.',
+  'exam.insights.timeTitle': 'Where the time went',
+  'exam.insights.timeCovered':
+    '{timed} of {total} questions carry a time: {recorded} of the {elapsed} the sitting lasted.',
+  'exam.insights.timeCaveat':
+    'Question times come from this device: the gap between a question appearing and your last save on it. Time away from the screen still counts as time on the question, and a question you never opened has no time.',
+  'exam.insights.timeMissing':
+    'This sitting was saved before question times were recorded, so there is no time breakdown. Times start with your next sitting.',
+  'exam.insights.section': 'Section',
+  'exam.insights.time': 'Time',
+  'exam.insights.perQuestion': 'Per question',
+  'exam.insights.timed': 'Timed',
+  'exam.insights.clock': 'Clock',
+  'exam.insights.sectionOverrun': 'Over its clock',
+  'exam.insights.sectionWithin': 'Within its clock',
+  'exam.insights.slowest': 'Slowest questions',
+  'exam.insights.changesTitle': 'Answers you changed',
+  'exam.insights.changesNone': 'You did not change any answer after it was saved.',
+  'exam.insights.changesSummary': '{count} answers changed: {right} ended right, {wrong} wrong.',
+  'exam.insights.changesMissing': 'This sitting did not record answer changes.',
+  'exam.insights.changesLimit':
+    'Only the number of changes is kept, not what you changed from, so a change is never counted as a fix.',
+  'exam.insights.trendTitle': 'This paper over time',
+  'exam.insights.trendFirst':
+    'This is the first closed sitting of this paper, so there is nothing to compare yet.',
+  'exam.insights.trendDelta':
+    '{sign}{points} points since the sitting before, over {sittings} sittings.',
+  'exam.insights.trendNoDelta': '-',
+  'exam.insights.trendDrills':
+    '{count} drills left out of this trend: a drill is one section, not the paper.',
+  'exam.insights.trendTimed': '{count} sittings carry question times.',
+  'exam.insights.now': 'Now',
+  'exam.insights.sinceLast': 'Since last time',
+  'exam.insights.weakest': 'lowest now',
+  'exam.insights.drillTitle': 'Drill the section that costs you most',
+  'exam.insights.drillIntro':
+    'A drill asks this section again, on its own clock, and is graded like a sitting. It never counts as a sitting of the paper.',
+  'exam.insights.drillStart': 'Drill {name}',
+  'exam.insights.drillDeckPrompt':
+    'Choose the decks to drill from: this sitting did not record them.',
+  'exam.insights.drillGo': 'Start the drill',
+  'exam.insights.drillFailed': 'The drill did not start. Try again.',
 }
 
 export const ar: Record<string, string> = {
@@ -541,4 +582,41 @@ export const ar: Record<string, string> = {
   'exam.resume.discardYes': 'تجاهل الجلسة',
   'exam.resume.keep': 'أبقِها',
   'exam.resume.discardFailed': 'تعذّر تجاهل هذه الجلسة. ربما أُغلقت بالفعل.',
+  'exam.insights.timeTitle': 'أين ذهب الوقت',
+  'exam.insights.timeCovered':
+    '{timed} من {total} سؤالا لها وقت مسجل: {recorded} من {elapsed} مدة الجلسة.',
+  'exam.insights.timeCaveat':
+    'أوقات الأسئلة من هذا الجهاز: الفرق بين ظهور السؤال وآخر حفظ لك عليه. الوقت بعيدا عن الشاشة يظل محسوبا على السؤال، والسؤال الذي لم تفتحه ليس له وقت.',
+  'exam.insights.timeMissing':
+    'حُفظت هذه الجلسة قبل تسجيل أوقات الأسئلة، لذلك لا يوجد تفصيل للوقت. يبدأ التسجيل من جلستك القادمة.',
+  'exam.insights.section': 'القسم',
+  'exam.insights.time': 'الوقت',
+  'exam.insights.perQuestion': 'لكل سؤال',
+  'exam.insights.timed': 'مسجل',
+  'exam.insights.clock': 'الساعة',
+  'exam.insights.sectionOverrun': 'تجاوز ساعته',
+  'exam.insights.sectionWithin': 'داخل ساعته',
+  'exam.insights.slowest': 'أبطأ الأسئلة',
+  'exam.insights.changesTitle': 'إجابات غيرتها',
+  'exam.insights.changesNone': 'لم تغير أي إجابة بعد حفظها.',
+  'exam.insights.changesSummary': '{count} إجابة تغيرت: {right} انتهت صحيحة و{wrong} خاطئة.',
+  'exam.insights.changesMissing': 'لم تسجل هذه الجلسة تغييرات الإجابات.',
+  'exam.insights.changesLimit':
+    'يُحفظ عدد التغييرات فقط، لا القيمة التي غيرت منها، لذلك لا يُحسب تغيير على أنه إصلاح.',
+  'exam.insights.trendTitle': 'هذه الورقة مع الوقت',
+  'exam.insights.trendFirst': 'هذه أول جلسة مكتملة لهذه الورقة، لذلك لا يوجد ما يُقارن بعد.',
+  'exam.insights.trendDelta': '{sign}{points} نقطة منذ الجلسة السابقة، خلال {sittings} جلسات.',
+  'exam.insights.trendNoDelta': '-',
+  'exam.insights.trendDrills': '{count} تدريب مستبعد من هذا الاتجاه: التدريب قسم واحد وليس الورقة.',
+  'exam.insights.trendTimed': '{count} جلسة فيها أوقات أسئلة.',
+  'exam.insights.now': 'الآن',
+  'exam.insights.sinceLast': 'منذ المرة السابقة',
+  'exam.insights.weakest': 'الأدنى الآن',
+  'exam.insights.drillTitle': 'تدرب على القسم الذي يكلفك أكثر',
+  'exam.insights.drillIntro':
+    'التدريب يعيد أسئلة هذا القسم بساعته، ويُصحح مثل الجلسة. لا يُحسب أبدا جلسة للورقة.',
+  'exam.insights.drillStart': 'تدرب على {name}',
+  'exam.insights.drillDeckPrompt': 'اختر المجموعات للتدريب: هذه الجلسة لم تسجل مجموعاتها.',
+  'exam.insights.drillGo': 'ابدأ التدريب',
+  'exam.insights.drillFailed': 'لم يبدأ التدريب. حاول مرة أخرى.',
 }
