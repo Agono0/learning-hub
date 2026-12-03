@@ -47,7 +47,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** Proposed capture field `has_structure` (boolean) and notes `tables`, `code_blocks` counts (migration 089 placeholder); no change to stored Markdown beyond the converter output.
 - **API and events:** `htmlFragmentToMarkdown` (exists, to be extended); `buildCardCreate` and the context menu capture (exist; to send html).
 - **UI:** Rendered table with header, scroll inside its box, code block with a copy button, large table note.
-- **Repo placement:** `packages/core/src/capture/tables.ts` (new), tests `packages/core/tests/tables.test.ts` (new)
+- **Repo placement:** Real: `htmlFragmentToMarkdown` in `packages/core/src/ingest.ts` and the `MAX_CARD_FRONT` cut in `buildCardCreate` in `apps/extension/src/capture.ts`. Not built: the structure-aware conversion of tables and code, and the copy button.
 - **Dependencies:** TXD-001
 - **Acceptance:**
   - [ ] The sample table gives a Markdown table with a header row and the cells Ann and 31 in separate columns.

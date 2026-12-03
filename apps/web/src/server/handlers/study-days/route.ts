@@ -28,6 +28,7 @@ import { totalsByStudyDay, studyDayInZone } from '@learning-hub/core/planner/stu
 import { buildLedger } from '@learning-hub/core/planner/day-ledger'
 import { MAX_ANSWER_LENGTH } from '@learning-hub/core/planner/close-out'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const WINDOW_DAYS = 60
 
@@ -97,6 +98,7 @@ async function ledgerFor(zone: string, dayStartHour: number) {
 }
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const parsed = querySchema.safeParse(Object.fromEntries(new URL(req.url).searchParams))
   if (!parsed.success) {
     return Response.json(
@@ -110,6 +112,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, postSchema)
   if (!isValidZone(body.zone)) return Response.json({ error: 'unknown time zone' }, { status: 400 })
   const ledger = await ledgerFor(body.zone, body.dayStartHour)

@@ -1,0 +1,118 @@
+/** /api/reader/highlights against an isolated temp database (spec 18/03 ANN-001, ANN-002). CI only. */
+import { mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { beforeAll, describe, expect, it } from 'vitest'
+import { ownerHeaders } from './helpers/principal'
+
+process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-hl-')), 'api.db')
+
+type Route = typeof import('@/server/handlers/reader/highlights/route')
+let R: Route
+
+beforeAll(async () => {
+  R = await import('@/server/handlers/reader/highlights/route')
+})
+
+const url = (q = '') => `http://localhost/api/reader/highlights${q}`
+const body = (method: string, json: unknown, headers: Record<string, string> = ownerHeaders()) =>
+  new Request(url(), {
+    method,
+    headers: { 'content-type': 'application/json', ...headers },
+    body: JSON.stringify(json),
+  })
+const block = 'Reading is a conversation. Reading is a conversation with a book.'
+const create = (key: string, start: number, end: number, extra: Record<string, unknown> = {}) => ({
+  key,
+  sourceId: 7,
+  blockPath: 'p1',
+  blockText: block,
+  start,
+  end,
+  ...extra,
+})
+const list = (q = '?sourceId=7') => R.GET(new Request(url(q), { headers: ownerHeaders() }))
+const readList = async (q = '?sourceId=7') =>
+  (await (await list(q)).json()) as {
+    highlights: { key: string; quote: string; note: string | null; color: string }[]
+  }
+
+describe('owner gate', () => {
+  it('401s every method without credentials', async () => {
+    expect((await R.GET(new Request(url('?sourceId=7')))).status).toBe(401)
+    expect((await R.POST(body('POST', create('h1', 0, 7), {}))).status).toBe(401)
+    expect((await R.PATCH(body('PATCH', { key: 'h1' }, {}))).status).toBe(401)
+    expect((await R.DELETE(body('DELETE', { key: 'h1' }, {}))).status).toBe(401)
+  })
+
+  it('403s a cross-site write', async () => {
+    const res = await R.POST(
+      body('POST', create('h1', 0, 7), { ...ownerHeaders(), 'sec-fetch-site': 'cross-site' }),
+    )
+    expect(res.status).toBe(403)
+  })
+
+  it('400s a missing or malformed sourceId', async () => {
+    expect((await list('')).status).toBe(400)
+    expect((await list('?sourceId=abc')).status).toBe(400)
+    expect((await list('?sourceId=-2')).status).toBe(400)
+  })
+})
+
+describe('highlights', () => {
+  it('creates one and lists it back', async () => {
+    const res = await R.POST(body('POST', create('h1', 0, 7, { note: 'first' })))
+    expect(res.status).toBe(201)
+    const created = (await res.json()) as { highlight: { quote: string; note: string } }
+    expect(created.highlight.quote).toBe('Reading')
+    expect(created.highlight.note).toBe('first')
+    const { highlights } = await readList()
+    expect(highlights.map((h) => h.key)).toEqual(['h1'])
+  })
+
+  it('refuses a selection under three characters with a reason', async () => {
+    const res = await R.POST(body('POST', create('h2', 0, 2)))
+    expect(res.status).toBe(400)
+    expect(((await res.json()) as { error: string }).error).toBe('too-short')
+  })
+
+  it('refuses rectangles it cannot place on the page', async () => {
+    const res = await R.POST(
+      body('POST', create('h3', 0, 7, { rects: [{ x: 0.9, y: 0, w: 0.4, h: 0.1 }] })),
+    )
+    expect(res.status).toBe(400)
+    expect(((await res.json()) as { code: string }).code).toBe('bad_rects')
+  })
+
+  it('answers 200 for a repeated key instead of creating a second row', async () => {
+    const res = await R.POST(body('POST', create('h1', 0, 7)))
+    expect(res.status).toBe(200)
+    expect(((await res.json()) as { created: boolean }).created).toBe(false)
+    expect((await readList()).highlights).toHaveLength(1)
+  })
+
+  it('merges an overlapping highlight and keeps both notes', async () => {
+    const res = await R.POST(body('POST', create('h4', 5, 20, { note: 'second', color: 'green' })))
+    expect(res.status).toBe(200)
+    const out = (await res.json()) as { highlight: { key: string; quote: string; note: string } }
+    expect(out.highlight.key).toBe('h1')
+    expect(out.highlight.quote).toBe(block.slice(0, 20))
+    expect(out.highlight.note).toBe('first\nsecond')
+    expect((await readList()).highlights).toHaveLength(1)
+  })
+
+  it('changes the color and note, and 404s an unknown key', async () => {
+    const res = await R.PATCH(body('PATCH', { key: 'h1', color: 'blue', note: null }))
+    expect(res.status).toBe(200)
+    const out = (await res.json()) as { highlight: { color: string; note: string | null } }
+    expect(out.highlight.color).toBe('blue')
+    expect(out.highlight.note).toBeNull()
+    expect((await R.PATCH(body('PATCH', { key: 'nope', color: 'pink' }))).status).toBe(404)
+  })
+
+  it('removes once, then 404s', async () => {
+    expect((await R.DELETE(body('DELETE', { key: 'h1' }))).status).toBe(200)
+    expect((await readList()).highlights).toHaveLength(0)
+    expect((await R.DELETE(body('DELETE', { key: 'h1' }))).status).toBe(404)
+  })
+})

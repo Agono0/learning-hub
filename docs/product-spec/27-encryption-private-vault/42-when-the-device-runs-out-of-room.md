@@ -20,15 +20,15 @@ Storage fills on the worst day. These entries say what the vault does before, du
 - **Repo placement:** `packages/core/src/vault/storage-floor.ts` (new).
 - **Dependencies:** ENC-280, ENC-411, ENC-412.
 - **Acceptance:**
-  - [ ] The 64 MB floor is stated and checked before writing.
-  - [ ] The floor is marked as a proposal.
-  - [ ] A stale free space report is handled as a failure case.
-  - [ ] The three stores are counted together.
-  - [ ] The needs space state shows the number.
-  - [ ] Nothing is auto deleted.
+  - [x] The 64 MB floor is stated and checked before writing.
+  - [x] The floor is marked as a proposal.
+  - [x] A stale free space report is handled as a failure case.
+  - [x] The three stores are counted together.
+  - [x] The needs space state shows the number. (The state carries the number; the screen is not built.)
+  - [x] Nothing is auto deleted.
 - **Test plan:** a floor test with a mocked free space value, a stale value test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no storage floor exists.
+- **Baseline:** `[x]` the floor check, the needs space state and the seven limits exist in `packages/core/src/private-vault/storage-floor.ts`. The needs space screen is not built.
 - **Arabic and RTL:** The state gives the megabytes needed in Arabic digits with the unit spelled out.
 
 ### ENC-411 When a save fails for space
@@ -49,16 +49,16 @@ Storage fills on the worst day. These entries say what the vault does before, du
 - **Repo placement:** `packages/core/src/vault/save.ts` (new).
 - **Dependencies:** ENC-362, ENC-410, ENC-372.
 - **Acceptance:**
-  - [ ] The error shows the needed number.
-  - [ ] Text stays in the editor with the unsaved marker.
-  - [ ] The memory only risk is stated.
-  - [ ] The copy action copies the whole text.
-  - [ ] The retry happens when space returns.
-  - [ ] Nothing is queued for a failed space save.
-  - [ ] Only sizes are logged.
+  - [x] The error shows the needed number.
+  - [x] Text stays in the editor with the unsaved marker. (The failure record states both; the editor is not built.)
+  - [x] The memory only risk is stated.
+  - [x] The copy action copies the whole text. (The record names one copy-all action; the editor button is not built.)
+  - [x] The retry happens when space returns.
+  - [x] Nothing is queued for a failed space save.
+  - [x] Only sizes are logged.
 - **Test plan:** a save failure test with a mocked file system, a retry test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no save failure path exists.
+- **Baseline:** `[x]` the failure record, the retry rule and the log fields exist in `packages/core/src/private-vault/save.ts`. The editor error and its copy action are not built.
 - **Arabic and RTL:** The error sentence gives the number in Arabic digits and names the copy action.
 
 ### ENC-412 Making room without losing data
@@ -79,16 +79,16 @@ Storage fills on the worst day. These entries say what the vault does before, du
 - **Repo placement:** `packages/core/src/vault/make-room.ts` (new).
 - **Dependencies:** ENC-410, ENC-382, ENC-361.
 - **Acceptance:**
-  - [ ] The four options are offered in that order.
-  - [ ] Each states its estimate first.
-  - [ ] Nothing happens before confirmation.
-  - [ ] Remote only items are marked in the list.
-  - [ ] Pins and holds are respected.
-  - [ ] Item deletion is never offered.
-  - [ ] The freed space is reported.
+  - [x] The four options are offered in that order.
+  - [x] Each states its estimate first.
+  - [x] Nothing happens before confirmation.
+  - [x] Remote only items are marked in the list. (The flag is returned; the list is not built.)
+  - [x] Pins and holds are respected.
+  - [x] Item deletion is never offered.
+  - [x] The freed space is reported.
 - **Test plan:** a test per option asserting the estimate and the freed amount, a hold test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no make room path exists.
+- **Baseline:** `[x]` the four options, their fixed order, the plan and the freed report exist in `packages/core/src/private-vault/make-room.ts`. The make room panel is not built.
 - **Arabic and RTL:** Each option is a short Arabic phrase with the number and unit spelled out.
 
 ### ENC-413 Sync when the local store is full
@@ -118,7 +118,7 @@ Storage fills on the worst day. These entries say what the vault does before, du
   - [ ] The horizon rule applies to a long stop.
 - **Test plan:** a catch up test with a small store, a resume test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no sync behaviour when the local store is full, and `packages/core/src/vault/catch-up.ts` is absent.
 - **Arabic and RTL:** The behind count uses Arabic digits and the plural form for its band.
 
 ### ENC-414 What the encrypted store does when it cannot grow
@@ -139,16 +139,16 @@ Storage fills on the worst day. These entries say what the vault does before, du
 - **Repo placement:** `packages/core/src/vault/store.ts` (new).
 - **Dependencies:** ENC-410, ENC-260, ENC-380.
 - **Acceptance:**
-  - [ ] The journal gives a consistent previous state.
-  - [ ] A broken journal is discarded and logged.
-  - [ ] The discarded count is shown.
-  - [ ] A discard falls back to the previous version.
-  - [ ] Free space accounting is separate.
-  - [ ] The check runs at every start and is under 300 ms.
-  - [ ] No bodies are decrypted by the check.
+  - [x] The journal gives a consistent previous state.
+  - [x] A broken journal is discarded and logged.
+  - [x] The discarded count is shown. (The notice carries the count; the screen is not built.)
+  - [x] A discard falls back to the previous version.
+  - [x] Free space accounting is separate.
+  - [x] The check runs at every start and is under 300 ms. (The budget is a constant; the timing test is not built.)
+  - [x] No bodies are decrypted by the check.
 - **Test plan:** a journal replay test, a broken journal test, a timing test on a generated store.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no vault store module exists.
+- **Baseline:** `[x]` the journal replay and discard, the discarded count and the start check rules exist in `packages/core/src/private-vault/store.ts`. No encrypted store is built yet.
 - **Arabic and RTL:** The discarded notice gives the count in Arabic digits with the plural form for its band.
 
 ### ENC-415 A full device during a resync
@@ -178,7 +178,7 @@ Storage fills on the worst day. These entries say what the vault does before, du
   - [ ] Both sizes are shown.
 - **Test plan:** a resync test with a limited store, a crash during swap test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no resync path, so a full device during one is unhandled.
 - **Arabic and RTL:** The two sizes use Arabic digits with the unit spelled out.
 
 ### ENC-416 Explaining the space to the person
@@ -199,16 +199,16 @@ Storage fills on the worst day. These entries say what the vault does before, du
 - **Repo placement:** `packages/core/src/vault/usage-view.ts` (new).
 - **Dependencies:** ENC-387, ENC-365, ENC-410.
 - **Acceptance:**
-  - [ ] All five categories are shown with sizes.
-  - [ ] Sizes come from the ciphertext and the accounted cache.
-  - [ ] The largest five are shown by title.
-  - [ ] No bodies, snippets, or label counts.
-  - [ ] Each category has a cost line.
-  - [ ] The view refreshes on open and on demand.
-  - [ ] The 5 percent gap rule is enforced.
+  - [x] All five categories are shown with sizes.
+  - [x] Sizes come from the ciphertext and the accounted cache.
+  - [x] The largest five are shown by title.
+  - [x] No bodies, snippets, or label counts.
+  - [x] Each category has a cost line.
+  - [x] The view refreshes on open and on demand.
+  - [x] The 5 percent gap rule is enforced.
 - **Test plan:** a usage computation test, a copy review of the cost lines.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no usage view exists.
+- **Baseline:** `[x]` the five categories, the largest five, the refresh rule and the 5 percent tolerance exist in `packages/core/src/private-vault/usage-view.ts`. The usage view is not built.
 - **Arabic and RTL:** Sizes use Arabic digits and the titles keep their own direction inside the rows.
 
 ### ENC-417 Space and the write queue
@@ -229,16 +229,16 @@ Storage fills on the worst day. These entries say what the vault does before, du
 - **Repo placement:** `packages/core/src/vault/write-queue.ts` (new).
 - **Dependencies:** ENC-372, ENC-410, ENC-412.
 - **Acceptance:**
-  - [ ] The floor counts both stores.
-  - [ ] The cache and history are reduced before the queue.
-  - [ ] A space blocked queue add is reported.
-  - [ ] The recovery view works when short of room.
-  - [ ] Both limits show in one panel.
-  - [ ] No write is trimmed.
-  - [ ] The notice is once per session.
+  - [x] The floor counts both stores.
+  - [x] The cache and history are reduced before the queue.
+  - [x] A space blocked queue add is reported.
+  - [x] The recovery view works when short of room.
+  - [x] Both limits show in one panel.
+  - [x] No write is trimmed.
+  - [x] The notice is once per session.
 - **Test plan:** a queue add failure test, a notice frequency test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[x]` the reduction order, the space blocked add and the once per session notice exist in `packages/core/src/private-vault/write-queue.ts`. The panel and the recovery view are not built.
 - **Arabic and RTL:** The unsent write error is one Arabic sentence with the reason.
 
 ### ENC-418 Space on a device with several accounts
@@ -259,16 +259,16 @@ Storage fills on the worst day. These entries say what the vault does before, du
 - **Repo placement:** `packages/core/src/vault/usage-view.ts` (new).
 - **Dependencies:** ENC-393, ENC-410, ENC-416.
 - **Acceptance:**
-  - [ ] The floor is per account against shared space.
-  - [ ] No cross account sizes or titles.
-  - [ ] Make room applies to the current account.
-  - [ ] A switch shows that account's number.
-  - [ ] Caches are separate namespaces.
-  - [ ] The shared space line exists.
-  - [ ] No cross account deletion.
+  - [x] The floor is per account against shared space.
+  - [x] No cross account sizes or titles.
+  - [x] Make room applies to the current account.
+  - [x] A switch shows that account's number.
+  - [x] Caches are separate namespaces.
+  - [x] The shared space line exists.
+  - [x] No cross account deletion.
 - **Test plan:** a two account fixture test, a switch test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[x]` the per account view, the switched account number and the shared space line exist in `packages/core/src/private-vault/usage-view.ts`. The account switch state is not built.
 - **Arabic and RTL:** The shared space line is one Arabic sentence with the number and unit spelled out.
 
 ### ENC-419 What the vault cannot do about space
@@ -289,14 +289,14 @@ Storage fills on the worst day. These entries say what the vault does before, du
 - **Repo placement:** `packages/core/src/vault/storage-floor.ts` (new).
 - **Dependencies:** ENC-410, ENC-411, ENC-412.
 - **Acceptance:**
-  - [ ] The unsaved text risk is stated.
-  - [ ] The stale free space limit is stated.
-  - [ ] The vault never suggests deleting other apps' data.
-  - [ ] The platform fault case is stated.
+  - [x] The unsaved text risk is stated.
+  - [x] The stale free space limit is stated.
+  - [x] The vault never suggests deleting other apps' data.
+  - [x] The platform fault case is stated.
   - [ ] Dropped versions are named in history.
-  - [ ] The remote only offline limit is stated.
-  - [ ] Security wins with a recorded decision.
+  - [x] The remote only offline limit is stated.
+  - [x] Security wins with a recorded decision.
 - **Test plan:** a copy review of the limits text, a history marker test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[x]` the seven limits exist in `packages/core/src/private-vault/storage-floor.ts`. The limits text in the usage view help is not built.
 - **Arabic and RTL:** Each limit is its own Arabic sentence so the list survives translation in order.

@@ -1,1 +1,6 @@
 visual-out/
+.render-preview/
+render-preview/panel.css
+render-preview/bundle.js
+render-preview/admin-bundle.js
+render-preview/capacity-bundle.js
