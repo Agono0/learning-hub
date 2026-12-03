@@ -8,6 +8,18 @@ export const en: Record<string, string> = {
   'privacy.notify.generic': 'Learning HUB has something for you',
   'privacy.notify.titlesRisk':
     'On a shared device anyone holding it can read a notification title, so titles are off unless you turn them on.',
+
+  'privacy.notify.heading': 'Notifications',
+  'privacy.notify.intro':
+    'What a notification says when the app has something for you. The quieter choice is the default: it says something arrived, not what it is.',
+  'privacy.notify.sampleTitle': 'Your daily review is ready',
+  'privacy.notify.quietNow': 'quiet hours are on right now',
+  'settings.privacy.notifyTitles.label': 'Show titles in notifications',
+  'settings.privacy.notifyTitles.description':
+    'Off means a notification says the app has something for you. On means it names it, which anyone looking at the screen can read.',
+  'settings.privacy.quietHours.label': 'Quiet hours',
+  'settings.privacy.quietHours.description':
+    'A period like 22-7 in your own time, when no notification is sent. Empty means none.',
 }
 
 export const ar: Record<string, string> = {
@@ -16,4 +28,16 @@ export const ar: Record<string, string> = {
   'privacy.notify.generic': 'لدى Learning HUB شيء لك',
   'privacy.notify.titlesRisk':
     'على جهاز مشترك يستطيع أي شخص يحمله قراءة عنوان الإشعار، لذا العناوين مغلقة ما لم تُشغّلها.',
+
+  'privacy.notify.heading': 'الإشعارات',
+  'privacy.notify.intro':
+    'ما يقوله الإشعار عندما يكون لدى التطبيق شيء لك. الخيار الأهدأ هو الافتراضي: يقول إن شيئًا وصل، لا ما هو.',
+  'privacy.notify.sampleTitle': 'مراجعتك اليومية جاهزة',
+  'privacy.notify.quietNow': 'ساعات الهدوء مفعّلة الآن',
+  'settings.privacy.notifyTitles.label': 'إظهار العناوين في الإشعارات',
+  'settings.privacy.notifyTitles.description':
+    'إيقافها يعني أن الإشعار يقول إن لدى التطبيق شيئًا لك. تشغيلها يعني أنه يسمّيه، ويقرأه من ينظر إلى الشاشة.',
+  'settings.privacy.quietHours.label': 'ساعات الهدوء',
+  'settings.privacy.quietHours.description':
+    'فترة مثل 22-7 بتوقيتك، لا يُرسل فيها إشعار. فارغة تعني لا شيء.',
 }

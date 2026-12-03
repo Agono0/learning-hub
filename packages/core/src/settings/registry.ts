@@ -433,6 +433,29 @@ export const SETTINGS_REGISTRY = defineRegistry([
     apply: 'live',
   },
   {
+    // The quieter default is the safe one (privacy/notify-shared rule 1): a notification says the
+    // app has something rather than what it is, until the person asks for titles.
+    id: 'privacy.notify.show-titles',
+    section: 'account',
+    labelKey: 'settings.privacy.notifyTitles.label',
+    descriptionKey: 'settings.privacy.notifyTitles.description',
+    type: 'boolean',
+    default: false,
+    scope: 'account',
+    apply: 'live',
+  },
+  {
+    // Quiet hours as "from-to" in the person's own time, empty when there are none.
+    id: 'privacy.notify.quiet-hours',
+    section: 'account',
+    labelKey: 'settings.privacy.quietHours.label',
+    descriptionKey: 'settings.privacy.quietHours.description',
+    type: 'string',
+    default: '',
+    scope: 'account',
+    apply: 'live',
+  },
+  {
     id: 'voice.speech-consent',
     section: 'study',
     labelKey: 'capture.dictation.consentTitle',
