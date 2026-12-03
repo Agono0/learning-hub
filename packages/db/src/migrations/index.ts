@@ -638,8 +638,8 @@ export const MIGRATIONS: readonly Migration[] = [
   savedSelectionsMigration,
   deckColorMigration,
   tutorStopNoticesMigration,
-  tutorSessionRatingsMigration,
   deckPresetsMigration,
+  tutorSessionRatingsMigration,
   formOpeningScheduleMigration,
 
   sitePageLanguagesMigration,
