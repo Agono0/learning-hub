@@ -30,7 +30,6 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { BookOpen, Download, Plus } from 'lucide-react'
 import {
-  describeError,
   partAt,
   partProgress,
   gaps,
@@ -46,7 +45,6 @@ import {
   stateKey,
   undoDone,
   currentPart,
-  type PartDone,
 } from '@learning-hub/core/chunks/done'
 import { keyAction, nextPart, previousPart, skipPart } from '@learning-hub/core/chunks/next'
 import {
@@ -56,7 +54,6 @@ import {
   setTarget,
   spreadEvenly,
   todayKey,
-  type PartGoal,
 } from '@learning-hub/core/chunks/schedule'
 import { exportFiles, partFilename, planText, sharePreview } from '@learning-hub/core/chunks/export'
 import { groupByPart, highlightCounts } from '@learning-hub/core/chunks/highlights'
@@ -147,7 +144,7 @@ export default function ChunksPage() {
     [parts, state.pageCount],
   )
   const groups = useMemo(() => groupByPart(parts, state.highlights), [parts, state.highlights])
-  const counts = useMemo(() => highlightCounts(groups), [groups])
+  const counts = useMemo(() => highlightCounts(parts, state.highlights), [parts, state.highlights])
   const today = todayKey(new Date(), 'Africa/Cairo')
   const late = overdue(state.goals, today)
   const lateNotice = late.length ? overdueNotice(late, today) : null
@@ -203,14 +200,14 @@ export default function ChunksPage() {
         const to = previousPart(parts, state.page)
         if (to) go(to.start)
       } else if (action === 'skip') {
-        const skipped = skipPart(parts, state.page, state.done)
+        const here = currentPart(parts, state.page, state.done)
+        const skipped = here ? skipPart(parts, here.id) : null
         if (skipped) go(skipped.to?.start ?? skipped.skipped.end)
       }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
     // `go` only calls `update`, which is stable.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [parts, state.page, state.done])
 
   const download = () => {
@@ -225,8 +222,12 @@ export default function ChunksPage() {
     URL.revokeObjectURL(url)
   }
 
-  const files = parts.length ? exportFiles(parts, state.summaries, 'md') : []
-  const preview = parts.length ? sharePreview(parts, state.summaries, state.highlights.length) : null
+  const files = parts.length
+    ? exportFiles(parts, { title: state.title, goals: state.goals, extension: 'md' })
+    : []
+  const preview = parts.length
+    ? sharePreview(parts, { title: state.title, goals: state.goals })
+    : null
   const field =
     'mt-1 block rounded-lg border border-neutral-300 bg-transparent px-2 py-1 text-sm dark:border-(--hub-border)'
 
@@ -262,7 +263,9 @@ export default function ChunksPage() {
                   className={`${field} w-24`}
                   value={state.pageCount}
                   onChange={(e) =>
-                    update({ pageCount: Math.min(100_000, Math.max(1, Number(e.target.value) || 1)) })
+                    update({
+                      pageCount: Math.min(100_000, Math.max(1, Number(e.target.value) || 1)),
+                    })
                   }
                 />
               </label>
@@ -286,7 +289,11 @@ export default function ChunksPage() {
               </Callout>
             )}
             {gapNotices(gapsFound).map((notice) => (
-              <Callout key={`${notice.key}-${notice.params.from ?? notice.params.page}`} tone="warning" className="mt-2">
+              <Callout
+                key={`${notice.key}-${notice.params.from ?? notice.params.page}`}
+                tone="warning"
+                className="mt-2"
+              >
                 {say(notice)}
               </Callout>
             ))}
@@ -361,7 +368,9 @@ export default function ChunksPage() {
                           {t(stateKey(kind, record?.source ?? null))}
                         </span>
                         {goal && (
-                          <span className={`text-[11px] ${isLate ? 'text-danger' : 'text-tertiary'}`}>
+                          <span
+                            className={`text-[11px] ${isLate ? 'text-danger' : 'text-tertiary'}`}
+                          >
                             {t('chunks.part.due', { day: goal.dayKey })}
                             {isLate ? ` (${t('chunks.part.late')})` : ''}
                           </span>
@@ -378,7 +387,10 @@ export default function ChunksPage() {
                         <Button
                           variant="ghost"
                           onClick={() =>
-                            update((prev) => ({ ...prev, goals: setTarget(prev.goals, part.id, today) }))
+                            update((prev) => ({
+                              ...prev,
+                              goals: setTarget(prev.goals, part.id, today),
+                            }))
                           }
                         >
                           {t('chunks.part.dueToday')}
@@ -546,7 +558,9 @@ export default function ChunksPage() {
                 )}
                 <ul className="mt-2 space-y-1 text-xs text-secondary">
                   {state.goals.map((goal) => (
-                    <li key={goal.id}>{t('chunks.plan.goal', { name: goal.name, day: goal.dayKey })}</li>
+                    <li key={goal.id}>
+                      {t('chunks.plan.goal', { name: goal.name, day: goal.dayKey })}
+                    </li>
                   ))}
                 </ul>
                 <p className="mt-2 text-[11px] text-tertiary">

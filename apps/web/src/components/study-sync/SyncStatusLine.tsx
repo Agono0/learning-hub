@@ -23,9 +23,7 @@ export function syncStatusKey(status: SyncStatus): string {
     case 'checking':
       return 'studysync.status.checking'
     case 'synced':
-      return status.adopted.length
-        ? 'studysync.status.syncedAdopted'
-        : 'studysync.status.synced'
+      return status.adopted.length ? 'studysync.status.syncedAdopted' : 'studysync.status.synced'
     case 'pending':
       return 'studysync.status.pending'
     case 'saving':
@@ -37,9 +35,7 @@ export function syncStatusKey(status: SyncStatus): string {
           ? 'studysync.status.offlineUnsaved'
           : 'studysync.status.offline'
     case 'signed-out':
-      return status.unsaved
-        ? 'studysync.status.signedOutUnsaved'
-        : 'studysync.status.signedOut'
+      return status.unsaved ? 'studysync.status.signedOutUnsaved' : 'studysync.status.signedOut'
     case 'refused':
       return status.reason === 'not-allowed'
         ? 'studysync.status.notAllowed'
@@ -60,7 +56,12 @@ function iconFor(status: SyncStatus): React.ReactElement {
     case 'loading':
     case 'checking':
     case 'pending':
-      return <Loader2 className={`${cls} ${status.kind === 'pending' ? '' : 'animate-spin'}`} aria-hidden />
+      return (
+        <Loader2
+          className={`${cls} ${status.kind === 'pending' ? '' : 'animate-spin'}`}
+          aria-hidden
+        />
+      )
     case 'offline':
       return <CloudOff className={cls} aria-hidden />
     case 'signed-out':
@@ -96,7 +97,12 @@ export function SyncStatusLine({
         attention ? 'text-warning' : 'text-tertiary'
       }`}
     >
-      <MotionSurface key={syncStatusKey(status)} id="studysync.status" as="div" className="flex items-center gap-1.5">
+      <MotionSurface
+        key={syncStatusKey(status)}
+        id="studysync.status"
+        as="div"
+        className="flex items-center gap-1.5"
+      >
         {iconFor(status)}
         <span>{text}</span>
       </MotionSurface>

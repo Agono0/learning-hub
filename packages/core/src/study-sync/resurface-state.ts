@@ -65,10 +65,7 @@ export function parseResurface(raw: unknown): ResurfaceState | null {
  * is this device's items that the server's queue still has. A null queue (an excerpt was added,
  * so the next open rebuilds) stays null: the rebuild already skips what was shown today.
  */
-function resolveQueue(
-  local: DailyQueue | null,
-  server: DailyQueue | null,
-): DailyQueue | null {
+function resolveQueue(local: DailyQueue | null, server: DailyQueue | null): DailyQueue | null {
   if (!local || !server) return null
   if (local.day !== server.day) return local.day > server.day ? local : server
   const keep = new Set(server.items.map((i) => i.id))

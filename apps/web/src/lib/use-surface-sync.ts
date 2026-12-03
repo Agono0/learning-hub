@@ -8,7 +8,12 @@
  * server render and the first client render both see the empty state and match.
  */
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
-import { SurfaceSync, safeStorage, type SurfaceSnapshot, type SurfaceSyncConfig } from '@/lib/surface-sync'
+import {
+  SurfaceSync,
+  safeStorage,
+  type SurfaceSnapshot,
+  type SurfaceSyncConfig,
+} from '@/lib/surface-sync'
 
 /** Do not re-ask the server on focus more often than this. */
 const FOCUS_REFRESH_MIN_MS = 15_000
@@ -57,5 +62,11 @@ export function useSurfaceSync<T extends object>(
     void engine.flush().then(() => engine.refresh())
   }, [engine])
 
-  return { state: snap.state, status: snap.status, hydrated: snap.hydrated, update: engine.update.bind(engine), retry }
+  return {
+    state: snap.state,
+    status: snap.status,
+    hydrated: snap.hydrated,
+    update: engine.update.bind(engine),
+    retry,
+  }
 }

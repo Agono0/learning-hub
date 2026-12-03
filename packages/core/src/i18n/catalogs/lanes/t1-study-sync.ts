@@ -22,8 +22,10 @@ export const en: Record<string, string> = {
     'You are signed out. Your changes are kept on this device. Sign in to save them to your account.',
   'studysync.status.notAllowed':
     'This account cannot save a plan to the server, so it stays on this device only.',
-  'studysync.status.invalid': 'The server did not accept this plan, so it is kept on this device only.',
-  'studysync.status.tooLarge': 'This plan is too large to save to the server. It stays on this device.',
+  'studysync.status.invalid':
+    'The server did not accept this plan, so it is kept on this device only.',
+  'studysync.status.tooLarge':
+    'This plan is too large to save to the server. It stays on this device.',
   'studysync.status.conflictLoop':
     'Another device keeps changing this plan, so it could not be saved. Try again in a moment.',
   'studysync.saveNow': 'Save now',
@@ -121,7 +123,8 @@ export const ar: Record<string, string> = {
   'studysync.status.signedOut': 'أنت غير مسجّل الدخول. سجّل الدخول لحفظ هذا في حسابك.',
   'studysync.status.signedOutUnsaved':
     'أنت غير مسجّل الدخول. تغييراتك محفوظة على هذا الجهاز. سجّل الدخول لحفظها في حسابك.',
-  'studysync.status.notAllowed': 'لا يمكن لهذا الحساب حفظ الخطة على الخادم، فتبقى على هذا الجهاز فقط.',
+  'studysync.status.notAllowed':
+    'لا يمكن لهذا الحساب حفظ الخطة على الخادم، فتبقى على هذا الجهاز فقط.',
   'studysync.status.invalid': 'لم يقبل الخادم هذه الخطة، فتبقى على هذا الجهاز فقط.',
   'studysync.status.tooLarge': 'هذه الخطة أكبر من أن تُحفظ على الخادم. تبقى على هذا الجهاز.',
   'studysync.status.conflictLoop':
@@ -137,8 +140,7 @@ export const ar: Record<string, string> = {
   'chunks.cut.action': 'قسّم إلى أجزاء',
   'chunks.cut.failed': 'هذا التقسيم لا يناسب المستند: {problems}',
   'chunks.empty.title': 'لا أجزاء بعد',
-  'chunks.empty.body':
-    'حدّد عدد الصفحات ثم قسّم المستند. سيتتبع كل جزء تقدّمه وملخصه وتظليلاته.',
+  'chunks.empty.body': 'حدّد عدد الصفحات ثم قسّم المستند. سيتتبع كل جزء تقدّمه وملخصه وتظليلاته.',
   'chunks.progress.heading': 'التقدّم',
   'chunks.progress.line': 'اكتمل {done} من {total} أجزاء، وقُرئ {percent}% من الصفحات',
   'chunks.progress.next': 'الجزء التالي للقراءة هو {name} (الصفحات {start} إلى {end}).',
@@ -184,7 +186,8 @@ export const ar: Record<string, string> = {
   'resurface.undo.expired': 'انتهت مهلة التراجع، ويبقى المقتطف مستبعدًا.',
   'resurface.empty.body': 'أضف مقتطفًا، أو عُد غدًا: يظهر كل عنصر مرة واحدة في اليوم على الأكثر.',
   'resurface.item.heading': 'عنصر اليوم: {why}',
-  'resurface.item.line': 'تبقّى {left} اليوم، القوة {strength}، يُحسب كمرئي بعد {seconds} ثوانٍ على الشاشة',
+  'resurface.item.line':
+    'تبقّى {left} اليوم، القوة {strength}، يُحسب كمرئي بعد {seconds} ثوانٍ على الشاشة',
   'resurface.keep': 'احتفظ',
   'resurface.discard': 'استبعد',
   'resurface.suggest.label': '{label}: {count}',
@@ -199,6 +202,5 @@ export const ar: Record<string, string> = {
   'resurface.cloze.make': 'أنشئ البطاقة',
   'resurface.cloze.tooShort': 'هذا المقتطف أقصر من أن تُصنع منه بطاقة فراغ.',
   'resurface.cloze.dropped': 'استُبعدت: هذه الكلمة ليست في المقتطف كما كُتب.',
-  'resurface.cloze.check':
-    'بقيت {kept} واستُبعدت {dropped} مقارنةً بالمقتطف الذي صُنعت منه البطاقة.',
+  'resurface.cloze.check': 'بقيت {kept} واستُبعدت {dropped} مقارنةً بالمقتطف الذي صُنعت منه البطاقة.',
 }

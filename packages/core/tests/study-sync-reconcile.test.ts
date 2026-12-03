@@ -79,11 +79,15 @@ describe('reconcile (three way)', () => {
     expect(reconcile(base, local, server, RULES).merged.items[0]!.text).toBe('mine')
     const longer: ReconcileRules<Doc> = {
       ...RULES,
-      items: { kind: 'list', idOf: (e) => e.id, resolve: (l, s) => (l.text.length >= s.text.length ? l : s) },
+      items: {
+        kind: 'list',
+        idOf: (e) => e.id,
+        resolve: (l, s) => (l.text.length >= s.text.length ? l : s),
+      },
     }
-    expect(reconcile(base, local, doc('Book', ['a', 'theirs!!']), longer).merged.items[0]!.text).toBe(
-      'theirs!!',
-    )
+    expect(
+      reconcile(base, local, doc('Book', ['a', 'theirs!!']), longer).merged.items[0]!.text,
+    ).toBe('theirs!!')
   })
 
   it('with no base, differing scalars are a conflict and lists are unioned', () => {
@@ -116,19 +120,29 @@ describe('chunks plan state', () => {
   it('parses a stored plan and refuses one that is not a plan', () => {
     expect(parseChunkPlan(plan())).toEqual(plan())
     expect(parseChunkPlan({ ...plan(), pageCount: 0 })).toBeNull()
-    expect(parseChunkPlan({ ...plan(), parts: [{ id: '', name: 'x', start: 1, end: 2 }] })).toBeNull()
+    expect(
+      parseChunkPlan({ ...plan(), parts: [{ id: '', name: 'x', start: 1, end: 2 }] }),
+    ).toBeNull()
     expect(parseChunkPlan('nope')).toBeNull()
   })
 
   it('fills fields an older cache lacked from the empty plan', () => {
-    expect(parseChunkPlan({ title: 'Only a title' })).toEqual({ ...EMPTY_CHUNK_PLAN, title: 'Only a title' })
+    expect(parseChunkPlan({ title: 'Only a title' })).toEqual({
+      ...EMPTY_CHUNK_PLAN,
+      title: 'Only a title',
+    })
   })
 
   it('part 1 done on the phone and a summary typed on the laptop both survive', () => {
     const base = plan()
     const phone = plan({
       done: [
-        { id: 'part-1', doneAt: '2026-12-04T10:00:00.000Z', source: 'manual', updatedAt: '2026-12-04T10:00:00.000Z' },
+        {
+          id: 'part-1',
+          doneAt: '2026-12-04T10:00:00.000Z',
+          source: 'manual',
+          updatedAt: '2026-12-04T10:00:00.000Z',
+        },
         base.done[1]!,
       ],
     })
@@ -142,7 +156,12 @@ describe('chunks plan state', () => {
   it('an undo made later beats a done made earlier on the other device', () => {
     const base = plan({
       done: [
-        { id: 'part-1', doneAt: '2026-12-04T09:00:00.000Z', source: 'manual', updatedAt: '2026-12-04T09:00:00.000Z' },
+        {
+          id: 'part-1',
+          doneAt: '2026-12-04T09:00:00.000Z',
+          source: 'manual',
+          updatedAt: '2026-12-04T09:00:00.000Z',
+        },
         { id: 'part-2', doneAt: null, source: null, updatedAt: null },
       ],
     })
@@ -154,7 +173,12 @@ describe('chunks plan state', () => {
     })
     const redone = plan({
       done: [
-        { id: 'part-1', doneAt: '2026-12-04T10:00:00.000Z', source: 'manual', updatedAt: '2026-12-04T10:00:00.000Z' },
+        {
+          id: 'part-1',
+          doneAt: '2026-12-04T10:00:00.000Z',
+          source: 'manual',
+          updatedAt: '2026-12-04T10:00:00.000Z',
+        },
         base.done[1]!,
       ],
     })
@@ -193,7 +217,10 @@ const row = (id: number, text: string, over: Partial<ResurfaceState['rows'][numb
 
 describe('resurface state', () => {
   it('parses and refuses', () => {
-    expect(parseResurface({ rows: [row(1, 'a')], queue: null })).toEqual({ rows: [row(1, 'a')], queue: null })
+    expect(parseResurface({ rows: [row(1, 'a')], queue: null })).toEqual({
+      rows: [row(1, 'a')],
+      queue: null,
+    })
     expect(parseResurface({ rows: [row(1, 'a', { strength: 3 })], queue: null })).toBeNull()
     expect(parseResurface({})).toEqual(EMPTY_RESURFACE)
   })
@@ -210,9 +237,15 @@ describe('resurface state', () => {
 
   it('an item decided on one device is gone from the shared queue of the day', () => {
     const items = [1, 2, 3].map((id) => ({ id, text: `t${id}`, sourceId: 0, weight: 1 }))
-    const base: ResurfaceState = { rows: [row(1, 'a'), row(2, 'b'), row(3, 'c')], queue: { day: '2026-12-04', items } }
+    const base: ResurfaceState = {
+      rows: [row(1, 'a'), row(2, 'b'), row(3, 'c')],
+      queue: { day: '2026-12-04', items },
+    }
     const phone: ResurfaceState = { ...base, queue: { day: '2026-12-04', items: items.slice(1) } }
-    const laptop: ResurfaceState = { ...base, queue: { day: '2026-12-04', items: [items[0]!, items[1]!] } }
+    const laptop: ResurfaceState = {
+      ...base,
+      queue: { day: '2026-12-04', items: [items[0]!, items[1]!] },
+    }
     const r = reconcileResurface(base, phone, laptop)
     expect(r.merged.queue!.items.map((i) => i.id)).toEqual([2])
   })
@@ -220,7 +253,11 @@ describe('resurface state', () => {
   it('a newer day replaces an older queue', () => {
     const q = (day: string) => ({ day, items: [{ id: 1, text: 't', sourceId: 0, weight: 1 }] })
     const base: ResurfaceState = { rows: [row(1, 'a')], queue: q('2026-12-02') }
-    const r = reconcileResurface(base, { ...base, queue: q('2026-12-03') }, { ...base, queue: q('2026-12-04') })
+    const r = reconcileResurface(
+      base,
+      { ...base, queue: q('2026-12-03') },
+      { ...base, queue: q('2026-12-04') },
+    )
     expect(r.merged.queue!.day).toBe('2026-12-04')
   })
 })

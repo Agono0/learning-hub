@@ -94,7 +94,9 @@ export class SurfaceSync<T extends object> {
   private stopped = false
   private hadLocalWork = false
   private adoptedNote: string[] = []
-  private readonly cfg: Required<Pick<SurfaceSyncConfig<T>, 'debounceMs' | 'retryMs' | 'maxConflictRounds'>> &
+  private readonly cfg: Required<
+    Pick<SurfaceSyncConfig<T>, 'debounceMs' | 'retryMs' | 'maxConflictRounds'>
+  > &
     SurfaceSyncConfig<T>
 
   constructor(config: SurfaceSyncConfig<T>) {
@@ -161,7 +163,8 @@ export class SurfaceSync<T extends object> {
   /** Edit the state. The change is cached at once and written after a short pause. */
   update(change: Partial<T> | ((prev: T) => T)): void {
     if (!this.snap.hydrated) return
-    const next = typeof change === 'function' ? change(this.snap.state) : { ...this.snap.state, ...change }
+    const next =
+      typeof change === 'function' ? change(this.snap.state) : { ...this.snap.state, ...change }
     if (sameJson(next, this.snap.state)) return
     this.dirty = true
     this.hadLocalWork = true
@@ -315,7 +318,10 @@ export class SurfaceSync<T extends object> {
       this.base = null
       this.dirty = this.dirty || (!sameJson(local, this.cfg.empty) && this.hadLocalWork)
       this.writeCache(local)
-      this.emit({ hydrated: true, status: this.dirty ? this.snap.status : { kind: 'synced', adopted: [] } })
+      this.emit({
+        hydrated: true,
+        status: this.dirty ? this.snap.status : { kind: 'synced', adopted: [] },
+      })
       return this.dirty
     }
     const result = this.cfg.reconcile(this.base, local, serverState)

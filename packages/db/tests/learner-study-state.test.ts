@@ -46,8 +46,13 @@ describe('study state compare-and-set', () => {
   })
 
   it('a first write names revision 0 and lands at revision 1; the next names 1', () => {
-    const one = putStudyState('actor-a', 'chunks', '{"n":1}', 0, '2026-12-04T10:00:00.000Z', { database: db })
-    expect(one).toEqual({ ok: true, row: { state: { n: 1 }, revision: 1, updatedAt: '2026-12-04T10:00:00.000Z' } })
+    const one = putStudyState('actor-a', 'chunks', '{"n":1}', 0, '2026-12-04T10:00:00.000Z', {
+      database: db,
+    })
+    expect(one).toEqual({
+      ok: true,
+      row: { state: { n: 1 }, revision: 1, updatedAt: '2026-12-04T10:00:00.000Z' },
+    })
     const two = putStudyState('actor-a', 'chunks', '{"n":2}', 1, undefined, { database: db })
     expect(two.ok && two.row.revision).toBe(2)
     expect(getStudyState('actor-a', 'chunks', { database: db }).state).toEqual({ n: 2 })
@@ -77,7 +82,13 @@ describe('study state compare-and-set', () => {
     db.$client
       .prepare("INSERT INTO learner_study_state VALUES ('actor-c','resurface','not json',3,'t')")
       .run()
-    expect(getStudyState('actor-c', 'resurface', { database: db })).toEqual({ state: null, revision: 3, updatedAt: 't' })
-    expect(putStudyState('actor-c', 'resurface', '{}', 3, undefined, { database: db }).ok).toBe(true)
+    expect(getStudyState('actor-c', 'resurface', { database: db })).toEqual({
+      state: null,
+      revision: 3,
+      updatedAt: 't',
+    })
+    expect(putStudyState('actor-c', 'resurface', '{}', 3, undefined, { database: db }).ok).toBe(
+      true,
+    )
   })
 })

@@ -6,7 +6,6 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { OwnerRequest } from './helpers/principal'
 import { makeTestOwner, type TestOwner } from './helpers/principal'
 import { SurfaceSync } from '@/lib/surface-sync'
 import { HubApiError } from '@/lib/transport'
@@ -57,11 +56,11 @@ function device(store = memory(), online = { up: true }) {
     reconcile: reconcileChunkPlan,
     storage: store,
     debounceMs: 0,
-    get: async <R,>() => {
+    get: async <R>() => {
       if (!online.up) throw new TypeError('offline')
       return asClient<R>(await chunksH.GET(owner.request('/api/chunks')))
     },
-    put: async <R,>(_p: string, body: unknown) => {
+    put: async <R>(_p: string, body: unknown) => {
       if (!online.up) throw new TypeError('offline')
       return asClient<R>(await chunksH.PUT(put('/api/chunks', body)))
     },
@@ -87,7 +86,9 @@ describe('/api/chunks', () => {
     expect(saved.revision).toBe(1)
     expect(saved.state.title).toBe('Atlas')
 
-    const stale = await chunksH.PUT(put('/api/chunks', { baseRevision: 0, state: { title: 'Other' } }))
+    const stale = await chunksH.PUT(
+      put('/api/chunks', { baseRevision: 0, state: { title: 'Other' } }),
+    )
     expect(stale.status).toBe(409)
     const body = await stale.json()
     expect(body.code).toBe('revision_conflict')
@@ -108,7 +109,9 @@ describe('/api/resurface', () => {
   it('round-trips the owner record', async () => {
     const get = await (await resurfaceH.GET(owner.request('/api/resurface'))).json()
     expect(get.learnerId).toBe(owner.actorId)
-    const res = await resurfaceH.PUT(put('/api/resurface', { baseRevision: get.revision, state: {} }))
+    const res = await resurfaceH.PUT(
+      put('/api/resurface', { baseRevision: get.revision, state: {} }),
+    )
     expect(res.status).toBe(200)
     const again = await (await resurfaceH.GET(owner.request('/api/resurface'))).json()
     expect(again.revision).toBe(get.revision + 1)

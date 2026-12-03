@@ -121,9 +121,12 @@ export default function ResurfacePage() {
 
   const day = todayKey()
   const rows = state.rows
-  const queue = useMemo(() => buildDailyQueue(state.queue, day, rows, new Date(), 10), [state.queue, day, rows])
+  const queue = useMemo(
+    () => buildDailyQueue(state.queue, day, rows, new Date(), 10),
+    [state.queue, day, rows],
+  )
   const current = queue.items[0] ?? null
-  const currentRow = current ? rows.find((row) => row.id === current.id) ?? null : null
+  const currentRow = current ? (rows.find((row) => row.id === current.id) ?? null) : null
 
   // The queue is fixed for the day: store the first build so later opens return it untouched. Not
   // before the server has answered: another device may already have built today's queue, and two
@@ -133,7 +136,6 @@ export default function ResurfacePage() {
     if (!hydrated || !heard) return
     if (!state.queue || state.queue.day !== day) update({ queue })
     // `update` is stable; `queue` is derived from the state and day it is compared to.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hydrated, heard, day, queue])
 
   useEffect(() => {
@@ -152,7 +154,9 @@ export default function ResurfacePage() {
             ...row,
             strength: result === 'keep' ? Math.min(1, row.strength + 0.2) : 0,
             triaged: (result === 'keep' ? 1 : 2) as HighlightRow['triaged'],
-            lastReviewedAt: countsAsSeen(visibleMs) ? new Date().toISOString() : row.lastReviewedAt ?? null,
+            lastReviewedAt: countsAsSeen(visibleMs)
+              ? new Date().toISOString()
+              : (row.lastReviewedAt ?? null),
             lastShownOn: day,
           }
         : row,
@@ -229,7 +233,11 @@ export default function ResurfacePage() {
   const why = current ? explain(currentRow ?? {}, new Date()) : null
 
   return (
-    <MotionSurface id="resurface.queue" as="div" className="mx-auto w-full max-w-3xl px-4 pb-24 pt-4">
+    <MotionSurface
+      id="resurface.queue"
+      as="div"
+      className="mx-auto w-full max-w-3xl px-4 pb-24 pt-4"
+    >
       <PageHeader title={t('resurface.title')} subtitle={t('resurface.subtitle')} />
 
       <SyncStatusLine status={status} t={t} onRetry={retry} />
@@ -256,7 +264,10 @@ export default function ResurfacePage() {
                   if (!text) return
                   const id = newRowId(new Set(rows.map((row) => row.id)))
                   update({
-                    rows: [...rows, { id, sourceId: 0, text, strength: 0.3, triaged: 0, lastReviewedAt: null }],
+                    rows: [
+                      ...rows,
+                      { id, sourceId: 0, text, strength: 0.3, triaged: 0, lastReviewedAt: null },
+                    ],
                     queue: null,
                   })
                   setDraft('')
@@ -291,7 +302,10 @@ export default function ResurfacePage() {
             <EmptyState title={t('l7d.resurface.empty')} description={t('resurface.empty.body')} />
           ) : (
             <section className="panel rounded-xl p-4" aria-labelledby="item-title">
-              <h2 id="item-title" className="text-xs font-semibold uppercase tracking-wide text-tertiary">
+              <h2
+                id="item-title"
+                className="text-xs font-semibold uppercase tracking-wide text-tertiary"
+              >
                 {t('resurface.item.heading', { why: why ? t(why.key, why.params) : '' })}
               </h2>
               <blockquote className="mt-2 border-s-2 border-neutral-300 ps-3 text-base text-strong dark:border-(--hub-border)">
@@ -319,7 +333,10 @@ export default function ResurfacePage() {
                   <Sparkles className="me-1 inline size-3" aria-hidden />
                   {t('resurface.suggest.label', {
                     label: t(suggestLabel().key),
-                    count: t(suggestCountText(suggestionList).key, suggestCountText(suggestionList).params),
+                    count: t(
+                      suggestCountText(suggestionList).key,
+                      suggestCountText(suggestionList).params,
+                    ),
                   })}
                 </p>
                 <ul className="mt-1 space-y-1">
@@ -344,7 +361,9 @@ export default function ResurfacePage() {
               </div>
 
               <div className="mt-4 border-t border-neutral-200 pt-3 dark:border-(--hub-border)">
-                <p className="text-xs font-semibold text-secondary">{t('resurface.cloze.heading')}</p>
+                <p className="text-xs font-semibold text-secondary">
+                  {t('resurface.cloze.heading')}
+                </p>
                 <div className="mt-1 flex gap-2">
                   <input
                     className={`${field} flex-1`}

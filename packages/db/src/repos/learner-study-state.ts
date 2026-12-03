@@ -51,8 +51,7 @@ export function getStudyState(
 }
 
 export type PutStudyStateResult =
-  | { ok: true; row: StudyStateRow }
-  | { ok: false; current: StudyStateRow }
+  { ok: true; row: StudyStateRow } | { ok: false; current: StudyStateRow }
 
 /** Store `stateJson` when `baseRevision` is the stored revision; otherwise return the stored row. */
 export function putStudyState(
