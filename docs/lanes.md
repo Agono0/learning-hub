@@ -146,3 +146,42 @@ Eight of the sixteen carry more than one commit on their branch:
 `apps/web/public/sw.js`. On none of them do all of those commits carry a lane tag, so this file does
 not state that two lanes edited the path in different commits; the commits are named in the
 shared-path list so the other half can settle it.
+
+### Formatting-only debt on `l3-design-marketplace.ts`
+
+`packages/core/src/i18n/catalogs/lanes/l3-design-marketplace.ts` is the one shared path here with
+formatting-only debt. Formatting-only means the change touches no catalog key, sentence or order:
+each entry is a single line broken after its key, so a formatting commit moves line breaks and
+nothing else.
+
+The count is 14 source lines, not 42. Fourteen lines are rewrapped into 28, and the diff is 42
+changed lines, because a removed line and its replacement each count. Four of the 14 are the
+theming lane's, added in `9ab482d5b`: lines 137, 139, 141 and 398. The other ten are foreign: all
+ten blame to one merged commit, `c58cc5b4cb49ef83fef22d225d29d32f32931b18`
+("feat(web): show what leaves the device before publishing (MKT-021.1, MKT-204) (#1375)"). Those
+ten are merged history, not lines on `feat/unit-t2` or on any lane branch. At base `13a7b0d84` the
+same command gives the same ten lines.
+
+The command and both shas, as the line list prints them (that list is sha256
+`5121a57ff086880ae55e48105b30fa02a38570bfcf3f6e29ac35c4b8610ed208`):
+
+```
+F=packages/core/src/i18n/catalogs/lanes/l3-design-marketplace.ts
+npx prettier "$F" > /tmp/pc/pretty.ts
+diff -U0 "$F" /tmp/pc/pretty.ts
+```
+
+- HEAD `9ab482d5baded4f4c1eef2fef1c5725fdc8ecfe1` (`feat/unit-t3`): 8 hunks, 14 source lines
+  rewrapped into 28, 42 changed lines.
+- Base `13a7b0d84f1d8d18f0d7197eb5edfd4a866ec07f` (`origin/main`): 4 hunks, 10 source lines
+  rewrapped into 20, 30 changed lines, and they are the same ten that are not the theming lane's.
+
+Rule: whichever of `feat/unit-t2` or the formatting sweep lands second formats this file in one
+commit. Until then this half leaves the file alone.
+
+Correction, appended: an earlier paragraph in this section says that on none of the eight
+multi-commit paths do all of their commits carry a lane tag. That is wrong for two of them. On
+`apps/web/public/sw.js` all three commits carry `AHMED-L32`, and on
+`apps/web/src/server/handlers/s/[publicId]/search/route.ts` both carry `AHMED-L37`. The point that
+paragraph makes still stands: on neither path do the tags show two lanes editing the file in
+different commits.
