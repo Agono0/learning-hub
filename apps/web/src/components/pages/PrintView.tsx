@@ -2,22 +2,29 @@
 /**
  * Print view: a page (optionally with its sub-pages) laid out for paper or "Save as PDF".
  *
- * It reuses the read-only editor, so headings, callouts, math, diagrams and images look the
- * way they do on screen. The controls carry `print:hidden`; the browser's print dialog is
- * the only export step, so there is no second renderer to keep in step with the editor.
- * Each sub-page starts on a new sheet.
+ * A page that has blocks prints the block tree the canvas shows (`PrintBlocks`), so what a person
+ * hid on screen is hidden on paper. A page that only has Markdown prints the planned sheet
+ * (`PagePrintSheet`), which counts each block's lines so a break never cuts a short block in half
+ * (DSG-9500 to DSG-9501). The controls carry `print:hidden`; the browser's print dialog is the only
+ * export step, so there is no second renderer to keep in step with the editor.
+ * Each sub-page starts on a new sheet, and the sheet numbers run through the whole document.
  */
 import React, { useEffect, useMemo, useState } from 'react'
-import type { Page } from '@learning-hub/core/pages/index'
+import type { Page, SheetNumerals } from '@learning-hub/core/pages/index'
 import { printOrder } from '@learning-hub/core/vault/index'
-import { canSavePageFile, pageExportFile, type Block } from '@learning-hub/core/pages/index'
+import {
+  canSavePageFile,
+  pageExportFile,
+  pageSheetAddress,
+  pageSheetDirection,
+  type Block,
+} from '@learning-hub/core/pages/index'
 import { fetchPageBlocks } from '@/lib/blocks-api'
 import { PrintBlocks } from './PrintBlocks'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+import { PagePrintSheet } from './PagePrintSheet'
+import { createTranslator, resolveNumberingSystem } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import { pagesRequest, type StoredPageDetail } from '@/lib/pages-api'
-import { LivePreviewEditor } from './editor/LivePreviewEditor'
-import { editorRenderers } from './editor/renderers'
 import { PrintSheets, loadedFromStored, type Loaded } from './PrintSheets'
 
 const btn = 'min-h-11 rounded-lg border border-neutral-300 px-3 py-2 dark:border-neutral-600'
@@ -26,6 +33,12 @@ const field =
 
 export function PrintView() {
   const locale = useStoredSetting<string>('language.locale')
+  // DSG-2803 rule 4: the sheet's digits come from the app's number formatter, so the reader's own
+  // numeral setting is resolved by the one seam that owns it rather than decided again here.
+  const numerals: SheetNumerals = resolveNumberingSystem(
+    locale,
+    useStoredSetting<string>('language.numerals'),
+  )
   const { t } = createTranslator(locale)
   const [workspaceId, setWorkspaceId] = useState('')
   const [pages, setPages] = useState<Page[]>([])
@@ -60,7 +73,7 @@ export function PrintView() {
         const [detail, blocks] = await Promise.all([
           pagesRequest<StoredPageDetail>(`pages/${encodeURIComponent(id)}`, workspaceId),
           // The sheet is built from the page's own blocks, so a page with blocks prints what the
-          // canvas shows; a page that only has Markdown keeps the read-only editor below.
+          // canvas shows; a page that only has Markdown gets the planned sheet below.
           fetchPageBlocks(id, workspaceId).catch(() => [] as Block[]),
         ])
         return { detail: loadedFromStored(id, detail), blocks }
@@ -76,6 +89,10 @@ export function PrintView() {
       alive = false
     }
   }, [ids, workspaceId])
+
+  // A document where no page has blocks is planned whole by PrintSheets, so it is passed no
+  // `renderBody` at all: that prop is the test hook, and with it the planner is skipped.
+  const anyBlocks = loaded.some((p) => (blockBodies[p.id] ?? []).length > 0)
 
   return (
     <div className="mx-auto max-w-3xl p-4">
@@ -144,22 +161,28 @@ export function PrintView() {
       <PrintSheets
         pages={loaded}
         locale={locale}
-        renderBody={(p) => {
-          const blocks = blockBodies[p.id] ?? []
-          return blocks.length > 0 ? (
-            <PrintBlocks blocks={blocks} locale={locale} />
-          ) : (
-            <LivePreviewEditor
-              id={`print-${p.id}`}
-              label={p.title || t('vault.untitled')}
-              renderers={editorRenderers}
-              dir="auto"
-              value={p.markdown}
-              readOnly
-              onChange={() => undefined}
-            />
-          )
-        }}
+        links={pages}
+        numerals={numerals}
+        renderBody={
+          anyBlocks
+            ? (p: Loaded) => {
+                const blocks = blockBodies[p.id] ?? []
+                if (blocks.length > 0) return <PrintBlocks blocks={blocks} locale={locale} />
+                // The sheet's index is the page's place in the whole printed stack, not among the
+                // Markdown-only pages: the counter names the sheet, so a filtered index would lie.
+                return (
+                  <PagePrintSheet
+                    bare
+                    index={loaded.findIndex((entry) => entry.id === p.id)}
+                    title=""
+                    address={pageSheetAddress(pages, p.id)}
+                    dir={pageSheetDirection(p.title, p.markdown)}
+                    markdown={p.markdown}
+                  />
+                )
+              }
+            : undefined
+        }
       />
     </div>
   )
