@@ -55,7 +55,7 @@ import type {
   ExamProfileConfig,
   PaperScore,
 } from '@learning-hub/core/exam-profiles'
-import type { DiacriticsPolicy as ExamDiacriticsPolicy } from '@learning-hub/core/exam-sim'
+import type { DiacriticsPolicy as ExamDiacriticsPolicy } from '@learning-hub/core/exam-sim/answer-policy'
 import type { ExamPackState } from '@learning-hub/core/exam-packs'
 import type { AcademicPeriodDraft } from '@learning-hub/core/exam-dates'
 
@@ -185,6 +185,20 @@ export const savedSelections = table(
  * A named set of deck options a deck can point at (spec 10.101 RSD-001, DKC-002). One row is the
  * default, seeded by migration 456; a deck that points at a preset follows its later edits.
  */
+/**
+ * The way back from a settings reset (spec 10.101 RSD-001.7): the option values and preset pointer a
+ * deck had before the reset, so the undo restores the prior detached state. Deletes with the deck.
+ */
+export const deckSettingsUndos = table('deck_settings_undos', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  deckId: integer('deck_id')
+    .notNull()
+    .references(() => decks.id, { onDelete: 'cascade' }),
+  previous: text('previous', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
+  presetIdBefore: integer('preset_id_before'),
+  createdAt: text('created_at').notNull(),
+})
+
 export const deckPresets = table('deck_presets', {
   id: integer('id').primaryKey({ autoIncrement: true }),
   name: text('name').notNull(),
@@ -543,6 +557,37 @@ export const readingBookChapters = table(
   },
   (t) => [uniqueIndex('reading_book_chapters_ordinal_idx').on(t.sourceId, t.ordinal)],
 )
+
+/**
+ * A fixed-layout book's pages (18/25 EPB-004): the image a person sees, one row each, in reading order.
+ *
+ * A page is stored whole rather than as a link to the file it came from, because the file is not kept: an import that
+ * only remembered the path would have nothing to serve on the next visit. The bytes are bounded before they arrive
+ * here (`planPages`: 400 pages, 8 MB each, 200 MB in total), so this table cannot be filled by a book that should have
+ * been refused, and `text_layer` keeps whatever text the page document carried so search and listening still have
+ * words. The bytes are base64 text for the reason `workspace_file_blobs` is: the schema has no blob column type, and a
+ * row that sync and backup serialise as JSON has to survive the round trip.
+ */
+export const readingBookPages = table(
+  'reading_book_pages',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    sourceId: integer('source_id')
+      .notNull()
+      .references(() => sources.id, { onDelete: 'cascade' }),
+    /** Position in reading order, from 0. A turn moves this number, never a scroll position. */
+    ordinal: integer('ordinal').notNull(),
+    /** The page's path inside the archive, kept so a re-import can match pages. */
+    href: text('href').notNull(),
+    mediaType: text('media_type').notNull(),
+    byteLength: integer('byte_length').notNull(),
+    /** The page image, exactly as the archive held it, base64. */
+    dataBase64: text('data_base64').notNull(),
+    textLayer: text('text_layer'),
+  },
+  (t) => [uniqueIndex('reading_book_pages_ordinal_idx').on(t.sourceId, t.ordinal)],
+)
+export type ReadingBookPageRow = typeof readingBookPages.$inferSelect
 
 /**
  * Where the reader left off in a *source*, one row per source (18/30 RDM-006): a spine ordinal plus a
@@ -2966,6 +3011,8 @@ export const shareChannelManifests = table('share_channel_manifests', {
   channelId: text('channel_id').primaryKey(),
   /** JSON-encoded ChannelManifest (validated on read). */
   manifestJson: text('manifest_json').notNull(),
+  /** 1 = written before publisher update notes existed, 2 = may carry them (spec 10.112). */
+  manifestVersion: integer('manifest_version').notNull().default(1),
   hostedAt: text('hosted_at')
     .notNull()
     .$defaultFn(() => new Date().toISOString()),
@@ -3851,6 +3898,11 @@ export const workspacePages = table(
      * showed the reader.
      */
     noCopy: integer('no_copy', { mode: 'boolean' }).notNull().default(false),
+    /**
+     * PRM-103: the principal a page belongs to, so a member removal has somewhere
+     * to move it. Null means the page belongs to the workspace, not to a person.
+     */
+    ownerPrincipalId: text('owner_principal_id'),
     createdAt: integer('created_at').notNull(),
     updatedAt: integer('updated_at').notNull(),
     deletedAt: integer('deleted_at'),
@@ -5246,9 +5298,11 @@ export const pageSuggestions = table(
       .notNull()
       .references(() => workspacePages.id),
     blockId: text('block_id').notNull(),
-    kind: text('kind').$type<'insert' | 'delete'>().notNull(),
+    // The suggestion model (core `collaboration/suggesting`) carries a replace as well as an
+    // insert and a delete, and a replace names the text that takes the struck range's place.
+    kind: text('kind').$type<'insert' | 'delete' | 'replace'>().notNull(),
     payload: text('payload', { mode: 'json' })
-      .$type<{ startOffset: number; endOffset: number; text: string }>()
+      .$type<{ startOffset: number; endOffset: number; text: string; replacement?: string }>()
       .notNull(),
     createdBy: text('created_by').notNull(),
     createdAt: integer('created_at').notNull(),
@@ -5261,6 +5315,67 @@ export const pageSuggestions = table(
   (t) => [index('page_suggestions_page_idx').on(t.pageId, t.state)],
 )
 export type PageSuggestionRow = typeof pageSuggestions.$inferSelect
+
+// ─── Publishing a page to the web (PGS-290 to PGS-295, migration 427) ───────
+
+/**
+ * One row per page that has ever been published. A taken down row keeps its token hash, so
+ * turning publish back on restores the same address and an address is never handed to a second
+ * page. `parentPublication` records the page whose "children publish too" created this row.
+ */
+export const publishedPages = table(
+  'published_pages',
+  {
+    pageId: text('page_id').primaryKey(),
+    workspaceId: text('workspace_id').notNull(),
+    tokenHash: text('token_hash').notNull(),
+    includeChildren: integer('include_children', { mode: 'boolean' }).notNull().default(false),
+    searchIndex: integer('search_index', { mode: 'boolean' }).notNull().default(false),
+    visibleProperties: text('visible_properties', { mode: 'json' })
+      .$type<string[]>()
+      .notNull()
+      .default([]),
+    parentPublication: text('parent_publication'),
+    publishedBy: text('published_by').notNull(),
+    publishedAt: integer('published_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+    expiresAt: integer('expires_at'),
+    revokedAt: integer('revoked_at'),
+    revokedBy: text('revoked_by'),
+    revokedReason: text('revoked_reason'),
+    reminderSentAt: integer('reminder_sent_at'),
+  },
+  (t) => [
+    uniqueIndex('published_pages_token_hash_uq').on(t.tokenHash),
+    index('published_pages_workspace_idx').on(t.workspaceId, t.revokedAt),
+    index('published_pages_parent_idx').on(t.parentPublication),
+  ],
+)
+
+/** The addresses this install has retired; a token can never come back on another page. */
+export const publishedPageTokens = table('published_page_tokens', {
+  tokenHash: text('token_hash').primaryKey(),
+  pageId: text('page_id').notNull(),
+  retiredAt: integer('retired_at').notNull(),
+})
+
+/** What a visitor reported about a published page, keyed by a reporter key, never an address. */
+export const pageReports = table(
+  'page_reports',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    pageId: text('page_id').notNull(),
+    tokenHash: text('token_hash').notNull(),
+    reason: text('reason').notNull(),
+    detail: text('detail'),
+    reporterKey: text('reporter_key').notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    index('page_reports_token_time_idx').on(t.tokenHash, t.createdAt),
+    index('page_reports_page_idx').on(t.pageId),
+  ],
+)
 
 /** A request to open a page, with the level asked for and the note that came with it. */
 export const accessRequests = table(
@@ -5436,6 +5551,45 @@ export const searchIndexState = table('search_index_state', {
   lastError: text('last_error'),
 })
 export type SearchIndexStateRow = typeof searchIndexState.$inferSelect
+export const pageGrantChanges = table('page_grant_changes', {
+  id: text('id').primaryKey(),
+  pageId: text('page_id').notNull(),
+  principalId: text('principal_id').notNull(),
+  actorId: text('actor_id').notNull(),
+  kind: text('kind').$type<'extended' | 'ended'>().notNull(),
+  oldEnd: integer('old_end'),
+  newEnd: integer('new_end'),
+  at: integer('at').notNull(),
+})
+
+export type PageGrantChangeRow = typeof pageGrantChanges.$inferSelect
+
+export const pageSeenState = table(
+  'page_seen_state',
+  {
+    pageId: text('page_id').notNull(),
+    principalId: text('principal_id').notNull(),
+    seenAt: integer('seen_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.pageId, t.principalId] })],
+)
+
+export type PageSeenStateRow = typeof pageSeenState.$inferSelect
+
+export const pageBlockEdits = table(
+  'page_block_edits',
+  {
+    id: text('id').primaryKey(),
+    pageId: text('page_id').notNull(),
+    blockId: text('block_id').notNull(),
+    principalId: text('principal_id').notNull(),
+    at: integer('at').notNull(),
+  },
+  (t) => [index('page_block_edits_page_idx').on(t.pageId, t.at)],
+)
+
+export type PageBlockEditRow = typeof pageBlockEdits.$inferSelect
 
 export const pageShareGrants = table(
   'page_share_grants',
@@ -5456,7 +5610,10 @@ export const pageShareGrants = table(
     effect: text('effect').$type<'allow' | 'deny'>().notNull().default('allow'),
     /** 'user' or 'group'. Only 'user' is written today; PRM-008 has no group table yet. */
     principalKind: text('principal_kind').$type<'user' | 'group'>().notNull().default('user'),
-    /** Absolute epoch ms, or null for no expiry. An expired row is ignored at read (PRM-004 rule 6). */
+    /**
+     * Absolute epoch ms, or null for a permanent grant. An expired row is ignored at read
+     * (PRM-004 rule 6); a grant that ends on its own carries the epoch ms it ends at (COL-1170).
+     */
     expiresAt: integer('expires_at'),
     createdAt: integer('created_at').notNull(),
   },
@@ -8943,9 +9100,9 @@ export const readerHighlights = table(
 )
 export type ReaderHighlightRow = typeof readerHighlights.$inferSelect
 
-/** Reading positions (migration 388, spec 18/02): where each reader stopped in a document, page plus fraction. */
+/** Reading positions (migration 530; 388 assumed a table 155 had already made differently, spec 18/02): where each reader stopped in a document, page plus fraction. */
 export const readingPositions = table(
-  'reading_positions',
+  'reading_doc_positions',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
     documentId: integer('document_id').notNull(),
@@ -8957,8 +9114,8 @@ export const readingPositions = table(
     updatedAt: text('updated_at').notNull(),
   },
   (t) => [
-    uniqueIndex('reading_positions_doc_actor_uq').on(t.documentId, t.actorId),
-    index('reading_positions_updated_idx').on(t.actorId, t.updatedAt),
+    uniqueIndex('reading_doc_positions_doc_actor_uq').on(t.documentId, t.actorId),
+    index('reading_doc_positions_actor_updated_idx').on(t.actorId, t.updatedAt),
   ],
 )
 export type ReadingPositionRow = typeof readingPositions.$inferSelect
@@ -9840,6 +9997,8 @@ export const sites = table(
     /** Review markers on the pages, which is what makes a site a wiki (SIT-008). */
     wiki: integer('wiki', { mode: 'boolean' }).notNull().default(false),
     theme: text('theme', { mode: 'json' }).$type<Record<string, unknown> | null>(),
+    /** Third-party origins the owner opted into, as JSON string[] (SIT-004 rule 5, migration 398). */
+    embedDomains: text('embed_domains', { mode: 'json' }).$type<string[] | null>(),
     /** MSL-001 (spec 14.121): the languages this site publishes in, primary
      * first. Empty means the owner never declared any, and the site reads as
      * its single theme language. */
@@ -10137,6 +10296,69 @@ export const collabOps = table(
   ],
 )
 export type CollabOpRow = typeof collabOps.$inferSelect
+
+/**
+ * One published database on a site (migration 398, spec 14.4 SIT-003): the view the owner named
+ * (one per database, rule 1), the ticked column ids as JSON, and the row cap. The public read
+ * applies the view's filter and sort before any column leaves the server, and an unticked column
+ * is never sent (rule 3).
+ */
+export const siteDatabases = table(
+  'site_databases',
+  {
+    siteId: text('site_id')
+      .notNull()
+      .references(() => sites.id),
+    databaseId: text('database_id').notNull(),
+    viewId: text('view_id').notNull(),
+    columns: text('columns', { mode: 'json' }).$type<string[]>().notNull(),
+    maxRows: integer('max_rows').notNull().default(5000),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.siteId, t.databaseId] })],
+)
+export type SiteDatabaseRow = typeof siteDatabases.$inferSelect
+
+/**
+ * One file a site serves from its own address (migration 399, spec 14.4 SIT-004). `path` carries
+ * the content hash, so the cache header can allow a year (rule 1); `licence` is the line a font
+ * must carry (rule 3); `source` records where the bytes came from (an upload or a workspace
+ * image id), for the asset list in the settings.
+ */
+export const siteAssets = table(
+  'site_assets',
+  {
+    siteId: text('site_id')
+      .notNull()
+      .references(() => sites.id),
+    assetId: text('asset_id').notNull(),
+    kind: text('kind').$type<'image' | 'font' | 'media'>().notNull(),
+    path: text('path').notNull(),
+    filename: text('filename').notNull(),
+    mime: text('mime').notNull(),
+    bytes: integer('bytes').notNull(),
+    hash: text('hash').notNull(),
+    licence: text('licence'),
+    source: text('source'),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.siteId, t.assetId] }),
+    uniqueIndex('site_assets_path_uq').on(t.siteId, t.path),
+  ],
+)
+export type SiteAssetRow = typeof siteAssets.$inferSelect
+
+/** Asset bytes by content hash: an asset used by two sites is stored once (rule 9). */
+export const siteAssetBlobs = table('site_asset_blobs', {
+  hash: text('hash').primaryKey(),
+  mime: text('mime').notNull(),
+  bytes: integer('bytes').notNull(),
+  dataBase64: text('data_base64').notNull(),
+  createdAt: integer('created_at').notNull(),
+})
+export type SiteAssetBlobRow = typeof siteAssetBlobs.$inferSelect
 
 /**
  * Collab seed marker (migration 393, spec 09 COL-001). One row per page whose blocks were turned into
@@ -10574,4 +10796,30 @@ export const syncSessions = table(
   ],
 )
 export type SyncSessionRow = typeof syncSessions.$inferSelect
+
+/**
+ * The local sync history-event stream (migration 424, spec 26 LSYN-030): an append-only log of
+ * what changed, read with a cursor. It names the table, the row and the columns; the record stays
+ * the only source of truth for the values.
+ */
+export const syncEvents = table(
+  'sync_events',
+  {
+    seq: integer('seq').primaryKey({ autoIncrement: true }),
+    id: text('id').notNull().unique(),
+    kind: text('kind').notNull(),
+    subjectTable: text('subject_table').notNull(),
+    subjectId: text('subject_id').notNull(),
+    /** JSON array of the column names that changed; empty when the event is "this row arrived". */
+    changed: text('changed').notNull().default('[]'),
+    peerId: text('peer_id'),
+    hlc: integer('hlc').notNull(),
+    at: integer('at').notNull(),
+  },
+  (t) => [
+    index('sync_events_at_idx').on(t.at),
+    index('sync_events_subject_idx').on(t.subjectTable, t.subjectId),
+  ],
+)
+export type SyncEventRow = typeof syncEvents.$inferSelect
 // ==== end lane L26 / spec 26 discovery additions ===============================
