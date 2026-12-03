@@ -1879,6 +1879,7 @@ import * as workspacePrincipalsRestoreReg from '../server/handlers/workspace/pri
 import * as workspacePrincipalsSuspendReg from '../server/handlers/workspace/principals/suspend/route'
 import * as readingIdPageOrdinalRoute from '../server/handlers/reading/page/route'
 import * as readingIdSearchRoute from '../server/handlers/reading/search/route'
+import * as plannerDayStoreReg from '../server/handlers/planner/day-store/route'
 add('first-run', firstRunRoute)
 
 // T4: handlers whose app/api route already exists but which were never registered here, so the
@@ -1916,3 +1917,4 @@ add('workspace/principals/restore', workspacePrincipalsRestoreReg)
 add('workspace/principals/suspend', workspacePrincipalsSuspendReg)
 add('reading/[id]/page/[ordinal]', readingIdPageOrdinalRoute)
 add('reading/[id]/search', readingIdSearchRoute)
+add('planner/day-store', plannerDayStoreReg)
