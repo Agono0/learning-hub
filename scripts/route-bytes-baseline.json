@@ -1,6 +1,12 @@
 {
   "generatedAt": "2026-12-03T02:51:13.895Z",
   "note": "Per-route bytes from scripts/check-route-bytes.mjs: esbuild static eager-reach, an upper bound on first-load JS, not a browser measurement. Regenerate with --write-baseline when a change legitimately moves a route, and say why in the PR. An entry under \"accepted\" is a stated debt, not a re-baseline: it carries a number and a reason, it prints on every run, and it still fails if the route grows past its own accepted bytes.",
+  "measurement": {
+    "command": "node scripts/check-route-bytes.mjs --write-baseline",
+    "read": "node scripts/check-route-bytes.mjs --strict --json",
+    "unit": "bytes: the sum of esbuild bytesInOutput over the route's static eager import graph, an upper bound on first-load JS. Reports print KB as bytes/1024.",
+    "setOn": "c32c12b4f for every route unchanged here; /notes/graph/history re-recorded at 13a7b0d84 (origin/main), the sha its 31,850 B was measured at"
+  },
   "esbuild": "0.28.2",
   "routes": {
     "/scene": 7075089,
@@ -215,7 +221,7 @@
     "/system-dynamics": 774137,
     "/complex-problem-solving": 762369,
     "/dev/accessibility-controls": 695813,
-    "/notes/graph/history": 550308,
+    "/notes/graph/history": 31850,
     "/settings/platform-runtime": 139964,
     "/dev/accessibility-overlays": 116823
   },
