@@ -3,11 +3,35 @@
  */
 import { z } from 'zod'
 import { communityItemSchema } from '@learning-hub/core/online'
+import {
+  LICENSES,
+  creditLine,
+  offerLocalDuplicate,
+  provenanceProblem,
+  type LicenseRefusal,
+} from '@learning-hub/core/online/license'
+import {
+  acceptNonce,
+  canonicalRequest,
+  isFresh,
+  receipt,
+  refusalMessage,
+} from '@learning-hub/core/online/publish'
+import { digestHex } from '@learning-hub/core/identity-crypto'
 import { getDefaultOnlineServer, getOnlineIdentity } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { remoteFetch } from '@/server/net'
 import { signWorkerRequest } from '@/server/online-signing'
+
+/** A remix names the item and version it came from; an original omits it. */
+const originSchema = z.object({
+  itemId: z.string().min(1),
+  version: z.number().int().min(1),
+  license: z.enum(LICENSES),
+  authorKey: z.string().min(1),
+  authorName: z.string().max(80).optional(),
+})
 
 const publishSchema = z.object({
   type: z.enum(['deck', 'course']),
@@ -15,7 +39,33 @@ const publishSchema = z.object({
   description: z.string().max(1000).optional(),
   tags: z.array(z.string()).default([]),
   shareString: z.string().min(1),
+  /** Rule 1 (MKT-206): every item declares a licence from the fixed list. */
+  license: z.enum(LICENSES),
+  derivedFrom: originSchema.optional(),
+  /** Rule 1 (MKT-200): the moment the publish was signed, and a single-use nonce. */
+  timestamp: z.number().int(),
+  nonce: z.string().min(8).max(80),
 })
+
+/** Plain words per licence refusal, so the publish form can say what to change. */
+const LICENSE_REFUSAL: Readonly<Record<LicenseRefusal, string>> = {
+  license_required: 'Choose a licence before publishing.',
+  unknown_license: 'That licence is not one this library accepts.',
+  origin_not_remixable: 'The item this was remixed from does not allow republication.',
+  more_restrictive: 'A remix cannot be more restrictive than the item it came from.',
+}
+
+/**
+ * Requests already accepted, keyed by the canonical string their signature covers. A repeat of
+ * the same request (same method, path, body digest, timestamp and nonce) is refused, so a double
+ * submit cannot publish twice. Process-local, capped: the worker keeps the durable ledger.
+ */
+const acceptedRequests = new Set<string>()
+function claimRequest(key: string): boolean {
+  if (!acceptNonce(acceptedRequests, key)) return false
+  if (acceptedRequests.size > 1000) acceptedRequests.clear()
+  return true
+}
 
 const FEATURED_ITEMS = [
   {
@@ -26,6 +76,7 @@ const FEATURED_ITEMS = [
     author: 'Curator',
     downloads: 142,
     rating: 4.9,
+    license: 'CC-BY-4.0',
     tags: ['psychology', 'biases'],
     shareString: 'LH1_featured_cognitive_deck',
     publishedAt: '2026-01-01T00:00:00.000Z',
@@ -38,6 +89,7 @@ const FEATURED_ITEMS = [
     author: 'Curator',
     downloads: 98,
     rating: 4.8,
+    license: 'CC0',
     tags: ['sql', 'database'],
     shareString: 'LH1_featured_sql_course',
     publishedAt: '2026-01-01T00:00:00.000Z',
@@ -99,19 +151,72 @@ export function publishRefusalMessage(status: number): string {
 export const POST = withRoute(async (req: Request) => {
   requirePrincipal(req)
   const body = await readJson(req, publishSchema)
+  const { license, derivedFrom, timestamp, nonce, ...item } = body
+
+  // MKT-200 rule 1: refuse a stale or repeated publish with the one generic message, so a client
+  // cannot tell which check failed. The cause is deliberately not echoed back.
+  const bodyHash = await digestHex(JSON.stringify(item))
+  const requestKey = canonicalRequest({
+    method: 'POST',
+    path: '/api/v1/library/publish',
+    bodyHash,
+    timestamp,
+    nonce,
+  })
+  if (!isFresh(timestamp, Date.now()) || !claimRequest(requestKey)) {
+    return Response.json(
+      { ok: false, code: 'refused', error: refusalMessage('stale') },
+      { status: 400 },
+    )
+  }
+
+  // MKT-206 rules 1 and 2: a licence is required, and a remix may not restrict further.
+  const provenance = provenanceProblem({ license, derivedFrom })
+  if (provenance) {
+    return Response.json(
+      { ok: false, code: provenance, error: LICENSE_REFUSAL[provenance] },
+      { status: 422 },
+    )
+  }
+  const credit = derivedFrom ? creditLine(derivedFrom) : null
+
   const server = getDefaultOnlineServer()
   const identity = getOnlineIdentity()
 
   const payload = {
-    ...body,
+    ...item,
     author: identity.alias,
+    license,
+    derivedFrom,
+    creditLine: credit,
+  }
+
+  // MKT-206 rule 3: an all-rights item is never uploaded. The honest alternative is a local
+  // duplicate, which the person keeps and which never reaches the community library.
+  if (offerLocalDuplicate(license)) {
+    const local = communityItemSchema.parse({
+      id: `item_local_${Date.now()}`,
+      ...payload,
+      downloads: 0,
+      rating: 0,
+      publishedAt: new Date().toISOString(),
+    })
+    return Response.json({
+      ok: true,
+      item: local,
+      localOnly: true,
+      localDuplicate: true,
+      license,
+      creditLine: credit,
+      receipt: receipt(local.id, 1, bodyHash),
+    })
   }
 
   try {
     // The worker decides author, id and counters itself; only these fields are sent. A device
     // with a registered key signs the exact body bytes so the worker can attribute the item.
     const publishPath = '/api/v1/library/publish'
-    const bodyText = JSON.stringify(body)
+    const bodyText = JSON.stringify({ ...item, license, derivedFrom })
     const signed = await signWorkerRequest(server, publishPath, bodyText)
     const res = await remoteFetch(`${server}${publishPath}`, {
       method: 'POST',
@@ -122,7 +227,15 @@ export const POST = withRoute(async (req: Request) => {
 
     if (res.ok) {
       const data = await res.json()
-      return Response.json(data)
+      // MKT-200 rule 7: the answer names the item and version, so a person can quote them.
+      const itemId = typeof data?.item?.id === 'string' ? data.item.id : null
+      const version = Number.isInteger(data?.item?.version) ? data.item.version : 1
+      return Response.json({
+        ...data,
+        license,
+        creditLine: credit,
+        receipt: itemId ? receipt(itemId, version, bodyHash) : null,
+      })
     }
     // A device with a key always publishes as itself. If the server cannot verify that, say
     // so; never fall back to publishing anonymously (that would silently drop the identity).
@@ -146,9 +259,16 @@ export const POST = withRoute(async (req: Request) => {
     id: `item_local_${Date.now()}`,
     ...payload,
     downloads: 0,
-    rating: 5.0,
+    rating: 0,
     publishedAt: new Date().toISOString(),
   })
 
-  return Response.json({ ok: true, item: simulated, localOnly: true })
+  return Response.json({
+    ok: true,
+    item: simulated,
+    localOnly: true,
+    license,
+    creditLine: credit,
+    receipt: receipt(simulated.id, 1, bodyHash),
+  })
 })
