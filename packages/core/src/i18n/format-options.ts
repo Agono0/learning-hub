@@ -25,10 +25,43 @@ export function resolveNumberingSystem(
   return preference === 'arab' ? 'arab' : 'latn'
 }
 
+/**
+ * The numbering system CLDR gives a locale when the user has chosen none:
+ * `ar` resolves to latn, `ar-EG` to arab. Callers that must keep a locale's own
+ * digits (the shared timer chip, form strings) pass this as the preference, so
+ * they still go through one formatter instead of constructing Intl themselves.
+ */
+export function localeNumberingSystem(locale: string): NumberingSystem {
+  try {
+    return new Intl.NumberFormat(locale).resolvedOptions().numberingSystem === 'arab'
+      ? 'arab'
+      : 'latn'
+  } catch {
+    return 'latn'
+  }
+}
+
 /** Appends the numbering-system extension used by every core formatter. */
 export function withNumberingSystem(
   locale: string,
   preference?: NumeralPreference | string | null,
 ): string {
   return `${locale}-u-nu-${resolveNumberingSystem(locale, preference)}`
+}
+
+/** A missing or non-finite number renders as a dash, never as "NaN" (FMT-001 rule 4). */
+export const INVALID_NUMBER_DASH = '\u2014'
+
+/**
+ * The app's one number formatter. Digits come from the numeral preference and
+ * never from the locale's own CLDR choice, so the stored setting wins.
+ */
+export function formatNumber(
+  value: number,
+  locale: string,
+  options?: Intl.NumberFormatOptions,
+  numerals?: NumeralPreference | string | null,
+): string {
+  if (!Number.isFinite(value)) return INVALID_NUMBER_DASH
+  return new Intl.NumberFormat(withNumberingSystem(locale, numerals), options).format(value)
 }

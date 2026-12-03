@@ -1,5 +1,7 @@
 import { newBlockId } from '../blocks/ids'
+import { parseDay } from '../blocks/date'
 import { between, rebalancedPositions } from '../blocks/order'
+import { clampFooter, footerText } from './footer-line'
 import {
   assertPageDestination,
   pageAncestors,
@@ -74,6 +76,8 @@ export function createPage(pages: PageMap, input: CreatePage, now = Date.now()):
     position: between(siblings.at(-1)?.position ?? null, null),
     locked: false,
     width: null,
+    footer: null,
+    headerDate: null,
     createdAt: now,
     updatedAt: now,
     deletedAt: null,
@@ -82,7 +86,10 @@ export function createPage(pages: PageMap, input: CreatePage, now = Date.now()):
   return result(pages, [page])
 }
 export type PagePatch = Partial<
-  Pick<Page, 'title' | 'icon' | 'cover' | 'properties' | 'locked' | 'width'>
+  Pick<
+    Page,
+    'title' | 'icon' | 'cover' | 'properties' | 'locked' | 'width' | 'footer' | 'headerDate'
+  >
 >
 export function patchPage(
   pages: PageMap,
@@ -94,14 +101,36 @@ export function patchPage(
   const page = pageInWorkspace(pages, id, workspaceId)
   // A locked page can only be unlocked, never edited through an unlock patch.
   const keys = Object.keys(patch)
-  if (keys.some((k) => !['title', 'icon', 'cover', 'properties', 'locked', 'width'].includes(k)))
+  if (
+    keys.some(
+      (k) =>
+        ![
+          'title',
+          'icon',
+          'cover',
+          'properties',
+          'locked',
+          'width',
+          'footer',
+          'headerDate',
+        ].includes(k),
+    )
+  )
     throw new PageError('immutable_field', 'Page identity, kind and ownership are immutable')
+  // The footer is kept as one line (cut at the limit, empty means none); a header day must be a real day.
+  const clean: PagePatch = { ...patch }
+  if ('footer' in clean)
+    clean.footer = footerText(clean.footer) === null ? null : clampFooter(clean.footer!)
+  if ('headerDate' in clean && clean.headerDate !== null) {
+    if (parseDay(clean.headerDate) === null)
+      throw new PageError('invalid_date', 'A header date must be a real day written YYYY-MM-DD')
+  }
   const unlockOnly = keys.length === 1 && patch.locked === false
   if (!unlockOnly) editable(pages, id, workspaceId)
   else if (pageAncestors(pages, id, workspaceId).some((p) => p.locked || p.deletedAt !== null))
     throw new PageError('locked', 'A locked ancestor prevents unlocking')
   clock(now, [page])
-  return result(pages, [{ ...page, ...structuredClone(patch), updatedAt: now }])
+  return result(pages, [{ ...page, ...structuredClone(clean), updatedAt: now }])
 }
 export function movePage(
   pages: PageMap,

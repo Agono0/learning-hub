@@ -24,6 +24,16 @@ export type PackLicense = (typeof ALLOWED_PACK_LICENSES)[number]
 /** A pack zip must stay under 8 MB (AMB-1904 rule 1). */
 export const PACK_MAX_BYTES = 8 * 1024 * 1024
 
+/**
+ * Cap on how many bytes an archive may inflate to (4x the archive cap).
+ *
+ * The archive cap alone does not bound memory: deflate expands about 1000:1,
+ * so an 8 MB archive can declare gigabytes. Pack audio is already compressed
+ * (ogg/mp3) or barely compressible (wav), so 4x leaves ample headroom for a
+ * legitimate pack while refusing a bomb instead of buffering it.
+ */
+export const PACK_MAX_UNCOMPRESSED_BYTES = PACK_MAX_BYTES * 4
+
 export interface PackFileEntry {
   /** Path inside the pack archive, e.g. "rain/loop.ogg". */
   path: string
