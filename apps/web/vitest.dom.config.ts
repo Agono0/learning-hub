@@ -13,6 +13,12 @@ import { defineConfig } from 'vitest/config'
 const here = dirname(fileURLToPath(import.meta.url))
 
 export default defineConfig({
+  // The app's tsconfig keeps `jsx: preserve` because Next compiles the JSX itself, so a component
+  // written for the Next build has no `React` binding in the file. Without this, every dom test that
+  // mounts such a component dies with "React is not defined" before it reaches its assertion, which
+  // reads as a broken test rather than a broken harness. This is the same setting vitest.config.ts
+  // already carries, so the DOM project transforms JSX the way the app is built.
+  esbuild: { jsx: 'automatic' },
   resolve: {
     alias: [
       {
