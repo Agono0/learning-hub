@@ -81,6 +81,34 @@ describe('the platform server screen', () => {
     expect([401, 403]).toContain(crossSite?.verdict.status)
   })
 
+  it('finds the surface this build serves and names the one it does not', async () => {
+    // The route table is the app's own, read from the files this build ships. A probe that answered
+    // "match" for everything would be worse than no probe: it would tell a maintainer a declared
+    // path is served when the app would 404 it.
+    const served = await readJson(
+      await route.GET(
+        asOwner.request('/api/diagnostics/platform-server?path=/api/platform/deliveries'),
+      ),
+    )
+    const absent = await readJson(
+      await route.GET(asOwner.request('/api/diagnostics/platform-server?path=/api/not-a-surface')),
+    )
+    expect(served.probes.route.kind).toBe('match')
+    expect(absent.probes.route.kind).toBe('miss')
+    expect(String(absent.probes.route.line)).toMatch(/not found|404/i)
+  })
+
+  it('counts the fragments it withholds for each subscriber instead of printing them', async () => {
+    const report = await readJson(
+      await route.GET(asOwner.request('/api/diagnostics/platform-server')),
+    )
+    const counts = report.redaction.fragmentsPerSubscriber as number[]
+    expect(counts).toHaveLength(report.digest.plan.subscriberCount)
+    expect(counts.every((count) => count > 0)).toBe(true)
+    // The subscriber with the secret in its path withholds strictly more than the plain one.
+    expect(counts[0]).toBeGreaterThan(counts[1])
+  })
+
   it('never returns a webhook URL, only the prefix that is safe to log', async () => {
     const res = await route.GET(asOwner.request('/api/diagnostics/platform-server'))
     const body = JSON.stringify(await res.json())
