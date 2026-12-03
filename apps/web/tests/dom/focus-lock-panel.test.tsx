@@ -203,8 +203,9 @@ describe('the locked screen', () => {
   it('shows the room chip and the room-end notice when the membership says so', () => {
     mount({ room: { inRoom: true, host: false, ended: true } })
     expect(screen.getByText(t('ambient.room.chip'))).toBeTruthy()
+    // One sentence about the ending, not two: the notice already says the session
+    // keeps running, so a second line saying it again is the same fact twice.
     expect(screen.getByText(t('ambient.room.ended-while-locked'))).toBeTruthy()
-    expect(screen.getByText(t('c4.lock.guestContinues'))).toBeTruthy()
   })
 
   it('renders one control and no room control in every room state', () => {

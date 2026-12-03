@@ -383,10 +383,13 @@ export function FocusLockPanel({
           <p id="focus-lock-question" className="text-base text-body">
             {t(prompt.questionKey)}
           </p>
+          {/* Neither answer is the screen's main action: a locked screen that
+              styles one of them as the primary button is nudging the person out. */}
           <div className="flex flex-wrap gap-2">
             {prompt.choices.map((choice) => (
               <Button
                 key={choice.choice}
+                variant="secondary"
                 className="text-base"
                 onClick={() => choose(choice.choice)}
               >
@@ -400,9 +403,6 @@ export function FocusLockPanel({
       <div className="flex flex-wrap items-center gap-2">
         {roomModel.roomEndNoticeKey !== null && (
           <p className="text-base text-secondary">{t(roomModel.roomEndNoticeKey)}</p>
-        )}
-        {roomModel.guestSessionContinues && (
-          <p className="text-base text-tertiary">{t('c4.lock.guestContinues')}</p>
         )}
       </div>
 
