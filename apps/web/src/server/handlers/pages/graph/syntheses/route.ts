@@ -24,6 +24,7 @@ import {
 } from '@learning-hub/db'
 import { MAX_LINK_CONTEXT, detectClusters, synthesisPairs } from '@learning-hub/core/pages/index'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../_collab'
 import { linkTypeMap, typeOfStep } from '../../_link-types'
 
@@ -97,13 +98,15 @@ function synthesisView(workspaceId: string) {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  const workspaceId = pageScope(req)
+  requirePrincipal(req, { allowMember: true })
+  const workspaceId = pageScope(req, 'content.edit')
   readQuery(req, querySchema)
   return Response.json(synthesisView(workspaceId))
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const workspaceId = pageScope(req)
+  requirePrincipal(req, { allowMember: true })
+  const workspaceId = pageScope(req, 'content.edit')
   const body = await readJson(req, bodySchema)
   if (body.action === 'dismiss') {
     if (body.from === body.to) throw new ApiError(400, 'A pair needs two different pages')
