@@ -109,6 +109,7 @@ describe('root state', () => {
   it('maps defaults to a neutral page', () => {
     const s = resolveRootState({}, NO_OS_PREFERENCES)
     expect(s.attributes).toEqual({
+      'data-lh-arabic-face': 'plex',
       'data-lh-font-scale': 'default',
       'data-lh-editor-width': 'default',
       'data-lh-motion': 'full',
@@ -156,7 +157,7 @@ describe('root state', () => {
       attributes: { 'data-lh-motion': 'reduce' },
       properties: {},
     })
-    expect(Object.keys(diffRootState(null, a).attributes)).toHaveLength(5)
+    expect(Object.keys(diffRootState(null, a).attributes)).toHaveLength(6)
     expect(diffRootState(a, a)).toEqual({ attributes: {}, properties: {} })
   })
 })
