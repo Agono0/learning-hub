@@ -39,7 +39,7 @@
  *                                        still on screen (idempotent on a terminal session).
  */
 import { z } from 'zod'
-import { LanSessionServer, SessionAdmission, peerLabel } from '@learning-hub/core'
+import { LanSessionServer, SessionAdmission, negotiateProtocol, peerLabel } from '@learning-hub/core'
 import type { SessionSummary, SyncSessionRecord } from '@learning-hub/core'
 import {
   backupAll,
@@ -58,6 +58,9 @@ import { pairProofFor } from '@/server/nearby/pair-keys'
 import { lastAddressForDevice } from '@/server/nearby/peer-address'
 import { ApiError, jsonError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '../access'
+
+/** The protocol versions this build speaks (DISC-054). A range, so a newer peer can still agree. */
+const LOCAL_PROTOCOL_RANGE = { min: 1, max: 1 } as const
 
 function labelFor(pairId: string): string {
   const peer = trustedPeersRepo.getTrustedPeer(pairId)
@@ -310,6 +313,21 @@ export const POST = withRoute(async (req: Request) => {
       )
     }
     if (!isLocalNetworkHost(address.host)) throw new ApiError(422, 'host is not on the local network')
+    // Version first, before a byte moves (DISC-054): an older peer would otherwise fail deep in
+    // the manifest with an error that tells nobody which side is behind.
+    if ('version' in address && address.version !== undefined) {
+      const negotiation = negotiateProtocol(LOCAL_PROTOCOL_RANGE, address.version)
+      if (!negotiation.ok) {
+        return jsonError(
+          409,
+          negotiation.behind === 'remote'
+            ? 'that device runs an older version; update it to sync'
+            : 'this device runs an older version than that one; update this app to sync',
+          { pairId: session.snapshot().peerId, behind: negotiation.behind, version: address.version },
+          'version_mismatch',
+        )
+      }
+    }
     const proof = pairProofFor(session.snapshot().peerId)
     if (!proof) {
       // This process does not hold the pair key (a restart forgets it); a proof cannot be

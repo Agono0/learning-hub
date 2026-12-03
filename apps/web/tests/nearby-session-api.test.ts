@@ -264,6 +264,32 @@ describe('GET /api/nearby/session', () => {
     expect(stop.status).toBe(200)
   })
 
+  it('refuses a session with a peer whose advertised version cannot be met (DISC-054)', async () => {
+    const { storePairKey } = await import('@/server/nearby/pair-keys')
+    const { discoveredPeersRepo } = await import('@learning-hub/db')
+    const { SERVICE_TYPE } = await import('@learning-hub/core')
+    pairDevice('dev-old', 'Old phone')
+    storePairKey('key-dev-old', 'pair-passphrase-for-the-old-one')
+    discoveredPeersRepo.upsertDiscoveredPeer({
+      instanceName: 'old-phone',
+      serviceType: SERVICE_TYPE,
+      transport: 'lan',
+      host: '127.0.0.1',
+      port: 4598,
+      txt: JSON.stringify({ did: 'dev-old', version: 0 }),
+      firstSeen: Date.now() - 60_000,
+      lastSeen: Date.now() - 30_000,
+      state: 'resolved',
+    })
+    const started = await post({ action: 'start', pairId: 'pair-dev-old', role: 'guest' })
+    const { session } = (await started.json()) as { session: { id: string } }
+    const res = await post({ action: 'run', sessionId: session.id })
+    expect(res.status).toBe(409)
+    const body = (await res.json()) as { code?: string; detail?: { behind?: string } }
+    expect(body.code).toBe('version_mismatch')
+    expect(body.detail?.behind).toBe('remote')
+  })
+
   it('answers pair_key_unavailable when this process does not hold the pair key', async () => {
     pairDevice('dev-nokey', 'No key phone')
     const res = await post({ action: 'start', pairId: 'pair-dev-nokey', role: 'guest' })
