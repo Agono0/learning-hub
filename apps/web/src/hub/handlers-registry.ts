@@ -1840,15 +1840,20 @@ import * as readerHighlightsRoute from '../server/handlers/reader/highlights/rou
 add('reader/highlights', readerHighlightsRoute)
 
 // L6d: reading state and the page text layer for the reader (spec 18/02 PDF-001, PDF-002, PDF-004).
-import * as readerPositionRoute from '../server/handlers/reader/documents/[documentId]/position/route'
-import * as readerBookmarksRoute from '../server/handlers/reader/documents/[documentId]/bookmarks/route'
-import * as readerPagesRoute from '../server/handlers/reader/documents/[documentId]/pages/route'
-add('reader/documents/[documentId]/position', readerPositionRoute)
-add('reader/documents/[documentId]/bookmarks', readerBookmarksRoute)
-add('reader/documents/[documentId]/pages', readerPagesRoute)
+import * as readerPositionRoute from '../server/handlers/reader/documents/[id]/position/route'
+import * as readerBookmarksRoute from '../server/handlers/reader/documents/[id]/bookmarks/route'
+import * as readerPagesRoute from '../server/handlers/reader/documents/[id]/pages/route'
+add('reader/documents/[id]/position', readerPositionRoute)
+add('reader/documents/[id]/bookmarks', readerBookmarksRoute)
+add('reader/documents/[id]/pages', readerPagesRoute)
 // L6d: the file's own outline, copied in at ingest (spec 18/02 PDF-004; migration 411).
-import * as readerOutlineRoute from '../server/handlers/reader/documents/[documentId]/outline/route'
-add('reader/documents/[documentId]/outline', readerOutlineRoute)
+import * as readerOutlineRoute from '../server/handlers/reader/documents/[id]/outline/route'
+add('reader/documents/[id]/outline', readerOutlineRoute)
+// Studio routes the auth batch 4 kept handlers for: reachable again, both require a principal.
+import * as feedbackStudioRoute from '../server/handlers/feedback-studio/route'
+import * as inquiryRoute from '../server/handlers/inquiry/route'
+add('feedback-studio', feedbackStudioRoute)
+add('inquiry', inquiryRoute)
 // L5d: invite expiry extension and the public invite-link state view (spec 11 PRM-021, 024).
 import * as l5dInvitesExtend from '../server/handlers/workspaces/invites/extend/route'
 import * as l5dInviteLink from '../server/handlers/invites/[token]/route'
