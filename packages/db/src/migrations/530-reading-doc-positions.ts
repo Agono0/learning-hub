@@ -52,7 +52,15 @@ export const readingDocPositionsMigration: Migration = {
         (c) => c.name,
       ),
     )
-    const shaped = ['document_id', 'actor_id', 'page', 'fraction', 'page_count', 'mode', 'updated_at']
+    const shaped = [
+      'document_id',
+      'actor_id',
+      'page',
+      'fraction',
+      'page_count',
+      'mode',
+      'updated_at',
+    ]
     if (shaped.every((c) => columns.has(c))) {
       ctx.raw.exec(`INSERT OR IGNORE INTO "reading_doc_positions"
         ("document_id", "actor_id", "page", "fraction", "page_count", "mode", "updated_at")
