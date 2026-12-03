@@ -1,20 +1,32 @@
 #!/usr/bin/env node
 /**
- * The commit identity a clone must carry before it commits.
+ * The commit identity a clone must carry before it commits, and the one every commit in a range
+ * must already carry.
  *
- * Every lane commits as `Agono-TOKENMAXXING <Agono0@users.noreply.github.com>`. A clone that never
- * ran `git config` picks up the box's system identity instead, and this repo has commits authored
- * "Instinct Agent" at two different addresses because of it. That name does not exist, and it
- * becomes permanent in main's history whenever a PR is merged with a merge commit rather than
- * squashed - main contains both shapes, so the identity is not cosmetic.
+ * Every lane commits as `Agono-TOKENMAXXING <Agono0@users.noreply.github.com>`. Two different things
+ * get that wrong, and they need different answers:
  *
- * Asking every lane to run two commands once is what produced those commits, so the check runs on
- * every commit through `.husky/pre-commit`: an unconfigured clone fails here instead of writing a
- * commit nobody can attribute.
+ * - a clone that never ran `git config` picks up the box's system identity, so `user.name` and
+ *   `user.email` are wrong;
+ * - a shell that exports `GIT_AUTHOR_NAME`/`GIT_AUTHOR_EMAIL` (or the GIT_COMMITTER_ pair) commits
+ *   under that identity even though the clone's config is right, because git reads the environment
+ *   before the config.
  *
- * Exit 0 when both fields match. Exit 1 otherwise, printing what is set, what is required, and the
- * two commands that fix it. `LH_ALLOW_ANY_IDENTITY=1` skips the check, for the owner committing as
- * himself.
+ * Reading `git config` catches only the first. The identity git will actually write comes from
+ * `git var GIT_AUTHOR_IDENT` and `git var GIT_COMMITTER_IDENT`, which apply git's real precedence -
+ * GIT_AUTHOR_NAME/GIT_AUTHOR_EMAIL, then EMAIL, then user.name/user.email - so this check asks git
+ * instead of asking
+ * the config. It then names which source won, because the fix differs: `git config` when the clone
+ * is unset, unsetting the exported variable when the environment is.
+ *
+ * `.husky/pre-commit` runs it before a commit, and `.husky/pre-push` runs it with `--range
+ * origin/main..HEAD`, because a pre-commit hook is bypassed by `git commit --no-verify`, by a tool
+ * that commits without hooks, and by a clone where husky was never installed - and this repo has no
+ * CI to catch what the hook misses.
+ *
+ * Exit 0 when every identity matches. Exit 1 otherwise, printing what git would write, what is
+ * required, which source set it, and the command that fixes that source. `LH_ALLOW_ANY_IDENTITY=1`
+ * skips the check, for the owner committing as himself.
  */
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
@@ -23,6 +35,15 @@ export const REQUIRED = {
   name: 'Agono-TOKENMAXXING',
   email: 'Agono0@users.noreply.github.com',
 }
+
+/** The variables git reads before the config, per identity. */
+export const ENV_VARS = {
+  author: ['GIT_AUTHOR_NAME', 'GIT_AUTHOR_EMAIL'],
+  committer: ['GIT_COMMITTER_NAME', 'GIT_COMMITTER_EMAIL'],
+}
+
+/** The `git var` name that reports what git would actually write, per identity. */
+const IDENT_VAR = { author: 'GIT_AUTHOR_IDENT', committer: 'GIT_COMMITTER_IDENT' }
 
 /**
  * The problem with one identity, or null when it is the one this repo commits as.
@@ -46,6 +67,51 @@ export function identityProblem(identity) {
   ].join('\n')
 }
 
+/**
+ * `Name <email> 1796280677 +0200` -> `{name, email}`, or null when the line is not that shape.
+ * This is the format `git var` prints and the format a commit records.
+ */
+export function parseIdent(line) {
+  if (typeof line !== 'string') return null
+  const match = /^(.*?) <([^<>]*)> \d+ [+-]\d{4}$/.exec(line.trim())
+  if (!match) return null
+  return { name: match[1], email: match[2] }
+}
+
+/** Which of this identity's variables are set in `env`. Empty means the config is what decides. */
+export function identitySource(kind, env = process.env) {
+  return ENV_VARS[kind].filter((key) => (env[key] ?? '') !== '')
+}
+
+/**
+ * The message for one identity: what git would write, what is required, which source won, and the
+ * command that fixes that source. Null when the identity is right.
+ */
+export function identityReport(kind, ident, source, configured) {
+  if (!identityProblem(ident ?? { name: '', email: '' })) return null
+  const required = `"${REQUIRED.name} <${REQUIRED.email}>"`
+  const written = ident ? `"${ident.name} <${ident.email}>"` : 'nothing - git cannot work one out'
+  const lines = [
+    `This commit would be recorded with ${kind === 'author' ? 'an' : 'a'} ${kind} that is not the repo's, so it would credit a name nobody owns.`,
+    `  ${kind} would be ${written}, must be ${required}.`,
+  ]
+  if (source.length > 0) {
+    lines.push(
+      `  source: ${source.join(' and ')} ${source.length === 1 ? 'is' : 'are'} set in this shell, and git reads ${source.length === 1 ? 'it' : 'them'} before the clone's config, which already has ${required}.`,
+      `  fix: unset ${source.length === 1 ? 'it' : 'them'} for the command, e.g.  ${source.map((key) => `${key}=`).join(' ')} git commit ...`,
+    )
+  } else {
+    lines.push(
+      `  source: this clone's git config, which is ${configured && (configured.name || configured.email) ? `"${configured.name} <${configured.email}>"` : 'unset'}.`,
+      '  fix: run these once in this clone:',
+      `    git config user.name "${REQUIRED.name}"`,
+      `    git config user.email "${REQUIRED.email}"`,
+    )
+  }
+  lines.push('The owner committing as himself can bypass this once with LH_ALLOW_ANY_IDENTITY=1.')
+  return lines.join('\n')
+}
+
 /** The clone's configured identity, read from git. Empty strings when a field is unset. */
 export function configuredIdentity(cwd = process.cwd()) {
   const read = (key) => {
@@ -58,14 +124,80 @@ export function configuredIdentity(cwd = process.cwd()) {
   return { name: read('user.name'), email: read('user.email') }
 }
 
+function git(args, cwd) {
+  try {
+    return execFileSync('git', args, { cwd, encoding: 'utf8' }).trim()
+  } catch {
+    return null
+  }
+}
+
+/** The identity git will actually write for `kind`, or null when git cannot work one out. */
+export function effectiveIdent(kind, cwd = process.cwd()) {
+  const out = git(['var', IDENT_VAR[kind]], cwd)
+  return out === null ? null : parseIdent(out)
+}
+
+/**
+ * Every commit in `range` whose author or committer is not the repo identity, or null when the
+ * range cannot be read. An empty array means the range is clean, including an empty range.
+ */
+export function commitsWithWrongIdentity(range, cwd = process.cwd()) {
+  const out = git(['log', '--format=%H%x09%an%x09%ae%x09%cn%x09%ce', range, '--'], cwd)
+  if (out === null) return null
+  return out
+    .split('\n')
+    .filter(Boolean)
+    .map((line) => {
+      const [sha, an, ae, cn, ce] = line.split('\t')
+      return { sha, author: { name: an, email: ae }, committer: { name: cn, email: ce } }
+    })
+    .filter((commit) => identityProblem(commit.author) || identityProblem(commit.committer))
+}
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (process.env.LH_ALLOW_ANY_IDENTITY === '1') {
     console.log('commit identity: skipped (LH_ALLOW_ANY_IDENTITY=1)')
     process.exit(0)
   }
-  const problem = identityProblem(configuredIdentity())
-  if (problem) {
-    console.error(problem)
+
+  const rangeFlag = process.argv.indexOf('--range')
+  if (rangeFlag >= 0) {
+    const range = process.argv[rangeFlag + 1]
+    if (!range) {
+      console.error('commit identity: --range needs a rev-list range, e.g. origin/main..HEAD')
+      process.exit(1)
+    }
+    const wrong = commitsWithWrongIdentity(range)
+    if (wrong === null) {
+      console.error(
+        `commit identity: cannot read the commits in ${range}. Fetch first (git fetch origin main), then retry.`,
+      )
+      process.exit(1)
+    }
+    if (wrong.length === 0) {
+      console.log(`commit identity: every commit in ${range} carries ${REQUIRED.name} <${REQUIRED.email}>`)
+      process.exit(0)
+    }
+    console.error(
+      [
+        `commit identity: ${wrong.length} commit(s) in ${range} carry an identity that is not ${REQUIRED.name} <${REQUIRED.email}>:`,
+        ...wrong.map(
+          (commit) =>
+            `  ${commit.sha.slice(0, 8)} author "${commit.author.name} <${commit.author.email}>", committer "${commit.committer.name} <${commit.committer.email}>"`,
+        ),
+        'These are already in the branch. Correcting them rewrites pushed history, so this check reports them and does not decide for you; the rule from here is one identity.',
+      ].join('\n'),
+    )
+    process.exit(1)
+  }
+
+  const configured = configuredIdentity()
+  const problems = ['author', 'committer']
+    .map((kind) => identityReport(kind, effectiveIdent(kind), identitySource(kind), configured))
+    .filter(Boolean)
+  if (problems.length > 0) {
+    console.error(problems.join('\n\n'))
     process.exit(1)
   }
   console.log(`commit identity: ${REQUIRED.name} <${REQUIRED.email}>`)
