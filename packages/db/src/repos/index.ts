@@ -322,6 +322,7 @@ export * from './page-duplicate'
 // ==== lane 11b / spec 10.99: find and replace across cards (append-only region) ==============
 export * from './card-replace'
 export * from './deck-daily-goal'
+export * from './deck-weekly-pattern'
 export * from './card-versions'
 export * from './saved-selections'
 // ==== lane 11 / spec 11: workspace access revision (append-only region) ======================

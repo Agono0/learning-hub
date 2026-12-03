@@ -290,6 +290,7 @@ import { embedSingleQuestionMigration } from './469-embed-single-question'
 import { reviewApprovalsMigration } from './527-review-approvals'
 import { digestRunsMigration } from './526-digest-runs'
 import { digestDeliveriesMigration } from './529-digest-deliveries'
+import { deckWeeklyPatternMigration } from './530-deck-weekly-pattern'
 import { oneResponsePerMigration } from './493-one-response-per'
 import { sitePageLanguagesMigration } from './466-site-page-languages'
 import { formAttemptsMigration } from './494-form-attempts'
@@ -670,6 +671,8 @@ export const MIGRATIONS: readonly Migration[] = [
   examAttemptDiacriticsPolicyMigration,
   // Digest deliveries (spec 09 COL-039 rule 5), number 529.
   digestDeliveriesMigration,
+  // Deck weekly pattern of normal, lighter and rest days (spec 10.84 LWD-001), number 530.
+  deckWeeklyPatternMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
