@@ -379,7 +379,10 @@ export function computeRecordNaturalKey(
     case 'mastery':
       return `skill:${str(row['skill_id'])}`
     case 'lesson_progress':
-      return `lesson:${str(row['lesson_id'])}`
+      // A completion belongs to a learner. Keyed on the lesson alone, two learners' rows on
+      // different devices collapsed onto one synced row: whichever synced last overwrote the
+      // other learner's completion.
+      return `lesson:${str(row['lesson_id'])}:learner:${str(row['user_id'])}`
     case 'course_project_stages':
       return `course:${str(row['course_id'])}:proj:${str(row['project_slug'])}:stage:${str(row['stage_slug'])}`
     case 'certificates':
