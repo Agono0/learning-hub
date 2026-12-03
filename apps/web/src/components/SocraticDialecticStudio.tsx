@@ -311,11 +311,11 @@ export function SocraticDialecticStudio({
           <div>
             <div className="flex items-center gap-2">
               <h2 className="text-sm font-bold text-white tracking-tight">{activeCase.title}</h2>
-              <span className="rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-[10px] font-semibold text-secondary">
+              <span className="rounded-full border border-white/10 bg-white/5 px-2 py-0.5 text-10 font-semibold text-secondary">
                 {activeCase.domain}
               </span>
             </div>
-            <p className="text-[11px] text-faint">
+            <p className="text-11 text-faint">
               Socratic Dialectic Arena & Toulmin Argumentation Model (Lakatos Heuristic Lifecycle)
             </p>
           </div>
@@ -424,7 +424,7 @@ export function SocraticDialecticStudio({
                 <span className="text-xs font-bold uppercase tracking-wider text-faint">
                   Dialectic Turns ({activeCase.plantedFallacies.length})
                 </span>
-                <span className="text-[11px] text-tertiary">
+                <span className="text-11 text-tertiary">
                   Select a turn to inspect argumentation warrants and flag logical fallacies
                 </span>
               </div>
@@ -453,7 +453,7 @@ export function SocraticDialecticStudio({
                         <div className="flex items-center gap-2">
                           <span
                             className={cx(
-                              'inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider',
+                              'inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-10 font-bold uppercase tracking-wider',
                               isThesis
                                 ? 'bg-sky-500/20 text-status-info-text border border-sky-500/30'
                                 : 'bg-indigo-500/20 text-indigo-300 border border-indigo-500/30',
@@ -463,13 +463,13 @@ export function SocraticDialecticStudio({
                               ? activeCase.thesisAgent.name
                               : activeCase.antithesisAgent.name}
                           </span>
-                          <span className="text-[11px] text-faint font-medium">
+                          <span className="text-11 text-faint font-medium">
                             {isThesis
                               ? activeCase.thesisAgent.role
                               : activeCase.antithesisAgent.role}
                           </span>
                         </div>
-                        <span className="text-[10px] font-mono text-tertiary">Turn #{i + 1}</span>
+                        <span className="text-10 font-mono text-tertiary">Turn #{i + 1}</span>
                       </div>
 
                       <p className="text-sm font-medium text-slate-200 leading-relaxed">
@@ -490,7 +490,7 @@ export function SocraticDialecticStudio({
                     Fallacy Spotter Radar
                   </h3>
                 </div>
-                <span className="text-[10px] font-semibold text-faint">12 Formal Types</span>
+                <span className="text-10 font-semibold text-faint">12 Formal Types</span>
               </div>
 
               <p className="text-xs text-secondary">
@@ -512,13 +512,13 @@ export function SocraticDialecticStudio({
 
               {flaggedFallacyKey && (
                 <div className="rounded-xl border border-white/5 bg-slate-950/70 p-3 text-xs space-y-1.5 animate-fade-in">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-400 block">
+                  <span className="text-10 font-bold uppercase tracking-wider text-indigo-400 block">
                     Fallacy Definition
                   </span>
                   <p className="text-secondary">
                     {COMPREHENSIVE_FALLACY_CATALOG[flaggedFallacyKey].description}
                   </p>
-                  <p className="text-[11px] text-faint italic">
+                  <p className="text-11 text-faint italic">
                     Trap: {COMPREHENSIVE_FALLACY_CATALOG[flaggedFallacyKey].cognitiveTrap}
                   </p>
                 </div>
@@ -554,7 +554,7 @@ export function SocraticDialecticStudio({
                       {fallacyFlagFeedback.awardedXp} XP)
                     </span>
                   </div>
-                  <p className="text-[11px] leading-relaxed opacity-90">
+                  <p className="text-11 leading-relaxed opacity-90">
                     {fallacyFlagFeedback.explanation}
                   </p>
                 </div>
@@ -644,14 +644,14 @@ export function SocraticDialecticStudio({
             <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
               {/* Challenge Box */}
               <div className="space-y-4 rounded-2xl border border-white/10 bg-slate-900/60 p-5">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-faint block">
+                <span className="text-10 font-bold uppercase tracking-wider text-faint block">
                   Step 1: Primitive Conjecture
                 </span>
                 <div className="rounded-xl border border-white/5 bg-slate-950 p-4 text-xs font-semibold text-slate-200">
                   "{activeCase.lakatosChallenge.primitiveConjecture}"
                 </div>
 
-                <span className="text-[10px] font-bold uppercase tracking-wider text-danger-text block">
+                <span className="text-10 font-bold uppercase tracking-wider text-danger-text block">
                   Step 2: The Socratic Refutation (Counterexample)
                 </span>
                 <div className="rounded-xl border border-rose-500/20 bg-rose-500/10 p-4 text-xs text-rose-200 leading-relaxed">
@@ -661,7 +661,7 @@ export function SocraticDialecticStudio({
                   </div>
                 </div>
 
-                <div className="panel-inset p-3 text-[11px] text-faint space-y-1">
+                <div className="panel-inset p-3 text-11 text-faint space-y-1">
                   <span className="font-bold text-secondary">Implicit Target Lemmas:</span>
                   <ul className="list-disc list-inside space-y-0.5 text-faint">
                     {activeCase.lakatosChallenge.targetLemmas.map((l, idx) => (
@@ -673,7 +673,7 @@ export function SocraticDialecticStudio({
 
               {/* Tactic & Refinement Box */}
               <div className="space-y-4 rounded-2xl border border-white/10 bg-slate-900/60 p-5">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-faint block">
+                <span className="text-10 font-bold uppercase tracking-wider text-faint block">
                   Step 3: Select Your Dialectical Tactic
                 </span>
 
@@ -702,17 +702,17 @@ export function SocraticDialecticStudio({
                             : 'border-white/5 bg-slate-950 text-tertiary hover:text-slate-200',
                         )}
                       >
-                        <span className="text-[10px] font-bold uppercase tracking-wider block mb-1">
+                        <span className="text-10 font-bold uppercase tracking-wider block mb-1">
                           {meta.label.split(' ')[0]}
                         </span>
-                        <p className="text-[10px] line-clamp-2">{meta.heuristicValue}</p>
+                        <p className="text-10 line-clamp-2">{meta.heuristicValue}</p>
                       </button>
                     )
                   })}
                 </div>
 
                 <div className="space-y-1.5">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-faint block">
+                  <span className="text-10 font-bold uppercase tracking-wider text-faint block">
                     Step 4: Formulate Your Refined Conjecture
                   </span>
                   <textarea
@@ -747,7 +747,7 @@ export function SocraticDialecticStudio({
                       <span>Score: {lakatosFeedback.score}%</span>
                       <span>+{lakatosFeedback.awardedXp} XP</span>
                     </div>
-                    <p className="text-[11px] leading-relaxed">{lakatosFeedback.feedback}</p>
+                    <p className="text-11 leading-relaxed">{lakatosFeedback.feedback}</p>
                   </div>
                 )}
               </div>
@@ -774,7 +774,7 @@ export function SocraticDialecticStudio({
             </div>
 
             <div className="space-y-3 rounded-2xl border border-white/10 bg-slate-900/60 p-5">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-faint block">
+              <span className="text-11 font-bold uppercase tracking-wider text-faint block">
                 Alex's Inquiry:
               </span>
               <div className="rounded-xl border border-white/5 bg-slate-950 p-4 text-xs font-semibold text-status-info-text leading-relaxed">
@@ -783,7 +783,7 @@ export function SocraticDialecticStudio({
               </div>
 
               <div className="space-y-1.5 pt-2">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-faint block">
+                <span className="text-10 font-bold uppercase tracking-wider text-faint block">
                   Your Explanation to Alex:
                 </span>
                 <textarea
@@ -809,13 +809,13 @@ export function SocraticDialecticStudio({
                 <div className="mt-4 rounded-xl border border-sky-500/30 bg-slate-950 p-4 space-y-2 animate-fade-in text-xs">
                   <div className="flex items-center justify-between">
                     <span className="font-bold text-status-info-text">Alex's Reaction:</span>
-                    <span className="font-mono text-[11px] text-faint">
+                    <span className="font-mono text-11 text-faint">
                       Concept Coverage: {Math.round(protegeReply.coverage * 100)}%
                     </span>
                   </div>
                   <p className="text-slate-200 leading-relaxed">"{protegeReply.reply}"</p>
                   {protegeReply.missingConcepts.length > 0 && (
-                    <p className="text-[11px] text-faint">
+                    <p className="text-11 text-faint">
                       Unaddressed core ideas: {protegeReply.missingConcepts.join(', ')}
                     </p>
                   )}

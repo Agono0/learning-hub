@@ -34,6 +34,8 @@ export const POST = withRoute(async (req: Request) => {
  * emptiness counts the one-step delete judges. Read only.
  */
 export const GET = withRoute(async (req: Request) => {
+  // Refuse an anonymous caller for its identity before its parameters are judged.
+  requirePrincipal(req)
   const { workspaceId } = readQuery(req, querySchema)
   // danger.delete-workspace, not just a session: this read names the workspace and its pending delete.
   requirePrincipal(req, { capability: 'danger.delete-workspace', workspaceId })

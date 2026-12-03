@@ -15,6 +15,7 @@ import {
   unknownBaseAnalogError,
   exportAnalogicalToFSRSCards,
   SCHEMA_MATCH_TERM_CAP,
+  structureMappingAttemptSchema,
   type StructureMappingAttempt,
 } from '../src/analogy/structure-mapping-engine'
 
@@ -428,5 +429,55 @@ describe('APT-306 one pass mark and APT-602 one attempt schema', () => {
         },
       }).success,
     ).toBe(true)
+  })
+})
+
+describe('APT-302 attempt schema rejects repeated base entity ids', () => {
+  const attemptWith = (entityMappings: { baseEntityId: string; targetEntityId: string }[]) => ({
+    suiteId: 'convergence_radiation_oncology',
+    selectedBaseAnalogId: 'base_1',
+    entityMappings,
+    predicateMappings: [],
+    articulatedConvergenceSchema: '',
+    confidenceScore: 3,
+    timeSpentMs: 1000,
+  })
+
+  it('rejects the same correct pair sent twice', () => {
+    const pair = { baseEntityId: 'ent_fortress', targetEntityId: 'ent_tumor' }
+    const result = structureMappingAttemptSchema.safeParse(attemptWith([pair, pair]))
+    expect(result.success).toBe(false)
+    if (!result.success) {
+      expect(result.error.issues[0]?.path).toEqual(['entityMappings', 1, 'baseEntityId'])
+    }
+  })
+
+  it('rejects one base entity mapped to two different targets', () => {
+    const result = structureMappingAttemptSchema.safeParse(
+      attemptWith([
+        { baseEntityId: 'ent_fortress', targetEntityId: 'ent_tumor' },
+        { baseEntityId: 'ent_fortress', targetEntityId: 'ent_dose' },
+      ]),
+    )
+    expect(result.success).toBe(false)
+  })
+
+  it('still accepts distinct base entity ids, and the nested evaluate input inherits the rule', () => {
+    expect(
+      structureMappingAttemptSchema.safeParse(
+        attemptWith([
+          { baseEntityId: 'ent_fortress', targetEntityId: 'ent_tumor' },
+          { baseEntityId: 'ent_army', targetEntityId: 'ent_dose' },
+        ]),
+      ).success,
+    ).toBe(true)
+    expect(
+      analogyEvaluateInputSchema.safeParse({
+        attempt: attemptWith([
+          { baseEntityId: 'ent_fortress', targetEntityId: 'ent_tumor' },
+          { baseEntityId: 'ent_fortress', targetEntityId: 'ent_tumor' },
+        ]),
+      }).success,
+    ).toBe(false)
   })
 })

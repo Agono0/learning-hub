@@ -31,6 +31,11 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { Button, Sheet, useToast } from '@/ui'
 import { summarizeImport, summarizePreview } from '@/lib/import-summary'
 import { ImportPreview } from '@/components/ImportPreview'
+import {
+  ImportDependencyReport,
+  type ImportDependenciesView,
+} from '@/components/ImportDependencyReport'
+import { createTranslator } from '@learning-hub/core/i18n/index'
 import { queryKeys } from '@/lib/query-keys'
 
 const DISMISSED_KEY = 'lh-onboarding-dismissed'
@@ -162,6 +167,9 @@ export function OnboardingWizard() {
   // "Bring your own content" — existing users can move in during first-run.
   const ankiFileRef = useRef<HTMLInputElement | null>(null)
   const courseFileRef = useRef<HTMLInputElement | null>(null)
+  /** LMS-213: what the last imported course needed and this app did not have. */
+  const [importDeps, setImportDeps] = useState<ImportDependenciesView | null>(null)
+  const depsT = createTranslator('en')
 
   /** The picked deck file waits for a preview; onboarding does not import a file nobody has seen (IRS-003). */
   const [pendingAnki, setPendingAnki] = useState<{
@@ -247,14 +255,16 @@ export function OnboardingWizard() {
   const importCourseMutation = useMutation({
     mutationFn: async (file: File) => {
       const text = await file.text()
-      return apiSend<{ ok?: boolean; courseId?: number; title?: string }>(
-        '/api/curriculum/import',
-        'POST',
-        { text, filename: file.name },
-      )
+      return apiSend<{
+        ok?: boolean
+        courseId?: number
+        title?: string
+        dependencies?: ImportDependenciesView
+      }>('/api/curriculum/import', 'POST', { text, filename: file.name })
     },
     onSuccess: (res) => {
       void qc.invalidateQueries({ queryKey: ['courses'] })
+      setImportDeps(res.dependencies ?? null)
       toast({
         title: `Imported “${res.title ?? 'course'}”`,
         description: 'Find it under Courses — progress is kept on re-import.',
@@ -487,7 +497,7 @@ export function OnboardingWizard() {
                       }`}
                     >
                       <div className="text-sm font-semibold">{opt.label}</div>
-                      <div className="text-[11px] text-tertiary">{opt.hint}</div>
+                      <div className="text-11 text-tertiary">{opt.hint}</div>
                     </button>
                   )
                 })}
@@ -675,7 +685,7 @@ export function OnboardingWizard() {
                     <div className="min-w-0 flex-1">
                       <div className="flex flex-wrap items-center justify-between gap-1">
                         <span className="text-sm font-medium">{course.title}</span>
-                        <span className="text-[11px] text-tertiary">{course.lessons}</span>
+                        <span className="text-11 text-tertiary">{course.lessons}</span>
                       </div>
                       <p className="mt-0.5 text-xs text-tertiary">{course.tagline}</p>
                     </div>
@@ -775,6 +785,7 @@ export function OnboardingWizard() {
                 }}
               />
             </div>
+            {importDeps ? <ImportDependencyReport deps={importDeps} t={depsT} /> : null}
           </div>
         )}
 
@@ -824,7 +835,7 @@ export function OnboardingWizard() {
                 <div className="flex items-center gap-2 text-sm font-medium">
                   <BookOpen className="h-4 w-4 text-ac-text" />
                   Tip: Press{' '}
-                  <kbd className="rounded bg-neutral-200 px-1.5 py-0.5 text-[11px] dark:bg-(--hub-border)">
+                  <kbd className="rounded bg-neutral-200 px-1.5 py-0.5 text-11 dark:bg-(--hub-border)">
                     ⌘K
                   </kbd>{' '}
                   anytime

@@ -6,22 +6,26 @@
 import { z } from 'zod'
 import { automationHealthRepo } from '@learning-hub/db'
 import { readJson, readQuery, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { assertClaim, requirePrincipal } from '@/lib/auth'
 
-const getSchema = z.object({ ownerId: z.string().trim().min(1).max(200) })
+const getSchema = z.object({ ownerId: z.string().trim().min(1).max(200).optional() })
 const postSchema = z.object({
   id: z.string().trim().min(1).max(200),
-  ownerId: z.string().trim().min(1).max(200),
+  ownerId: z.string().trim().min(1).max(200).optional(),
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
-  const { ownerId } = readQuery(req, getSchema)
+  const principal = requirePrincipal(req)
+  const { ownerId: claimed } = readQuery(req, getSchema)
+  assertClaim(principal, claimed)
+  const ownerId = principal.actorId
   return Response.json({ notices: automationHealthRepo.listNotices(ownerId) })
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
-  const { id, ownerId } = await readJson(req, postSchema)
+  const principal = requirePrincipal(req)
+  const { id, ownerId: claimed } = await readJson(req, postSchema)
+  assertClaim(principal, claimed)
+  const ownerId = principal.actorId
   return Response.json({ dismissed: automationHealthRepo.dismissNotice(id, ownerId) })
 })

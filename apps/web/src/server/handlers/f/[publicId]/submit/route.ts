@@ -12,23 +12,32 @@
 import { z } from 'zod'
 import {
   countAbuseEvent,
+  getAttempt,
+  markAttemptSubmitted,
   createStoredExecutor,
   dispatchFormSubmission,
   claimUploads,
   countSubmissions,
+  findResponseByIdentity,
   findStagedUploads,
   deleteFormDraft,
   getFormByPublicId,
   latestFormVersionId,
   listFormFields,
   mirrorSubmissionToDatabase,
+  recordResponseIdentity,
   recordSubmission,
   updateForm,
 } from '@learning-hub/db'
 import {
+  attemptState,
   bodyKey,
-  formPhase,
+  identityKey,
+  identityVerdict,
   issueChallenge,
+  parseOneResponseMode,
+  formPhase,
+  submittedBy as sentBy,
   validateSubmission,
   verifyChallenge,
 } from '@learning-hub/core/forms'
@@ -62,8 +71,17 @@ const bodySchema = z.object({
     })
     .optional(),
   solution: z.string().max(100).optional(),
+  /** The timed attempt this submission belongs to (TMF-001 rule 2). */
+  attemptToken: z.string().max(200).optional(),
   /** Staged uploads to attach (FFM-006); any bad id refuses the whole submission. */
   uploadIds: z.array(z.string().max(100)).max(25).optional(),
+  /**
+   * EMB-004 rule 2: a single-question embed answers one question. The id names
+   * that question, validation is narrowed to it, and the stored response
+   * carries the partial marker so analytics can count it apart. Set by the
+   * server-side plain post from the URL it rendered, never by the page itself.
+   */
+  partialOnly: z.string().max(100).optional(),
 })
 
 const today = () => new Date().toISOString().slice(0, 10)
@@ -99,6 +117,43 @@ export const POST = withRoute(async (req: Request) => {
       { status: 410 },
     )
   }
+
+  // ORP-001: one response per respondent, checked before anything is written.
+  // The closure check above ran first, so a closed form's message wins over
+  // "you already answered" (rule 4). A second attempt hears the fact and
+  // nothing else: no copy of the old answers goes back at this door (rule 2).
+  const oneResponsePer = parseOneResponseMode((form as { oneResponsePer?: string }).oneResponsePer)
+  // `account` is the strength this path can honour today: the surface carries
+  // the signed-in account. `email` needs the verification link, so an attempt
+  // without a proven identity is refused as needing one rather than accepted
+  // unrecorded.
+  // The verified address of an email-mode form lives in the form's settings
+  // until the verification flow stores it per attempt.
+  const formSettings = form.settings as { verifiedRespondentEmail?: string | null }
+  const respondentIdentity =
+    oneResponsePer === 'account'
+      ? (body.submitterAccountId ?? null)
+      : oneResponsePer === 'email'
+        ? (formSettings.verifiedRespondentEmail ?? null)
+        : null
+  const identityVerdictResult = identityVerdict({
+    mode: oneResponsePer,
+    identity: respondentIdentity,
+    alreadyAnswered:
+      oneResponsePer === 'off' || !respondentIdentity
+        ? false
+        : findResponseByIdentity(form.id, identityKey(oneResponsePer, respondentIdentity)) !== null,
+  })
+  if (identityVerdictResult.kind === 'refuse_identity_required')
+    return Response.json(
+      { error: 'This form accepts one response per respondent', reason: 'identity_required' },
+      { status: 401 },
+    )
+  if (identityVerdictResult.kind === 'refuse_already_answered')
+    return Response.json(
+      { error: 'You have already answered this form', reason: 'already_answered' },
+      { status: 409 },
+    )
 
   // FRS-005 rules 2 to 6 and 10: per-link and per-client limits, a duplicate
   // burst rule, and a local challenge offered BEFORE the hard limit. Generic
@@ -142,7 +197,20 @@ export const POST = withRoute(async (req: Request) => {
 
   const settings = form.settings as { properties?: DatabaseProperty[]; identity?: string }
   const fields = listFormFields(form.id) as unknown as FormField[]
-  const result = validateSubmission(fields, settings.properties ?? [], body.answers)
+  // EMB-004 rules 1 and 3: a single-question answer validates only its own
+  // question, and the required questions it never asked are not enforced.
+  // The body may carry no other question's answer, so the narrowed validation
+  // cannot be widened from outside.
+  let asked = fields
+  if (body.partialOnly) {
+    const only = fields.find((field) => field.id === body.partialOnly)
+    if (!only)
+      return Response.json({ error: 'This question is no longer on the form' }, { status: 410 })
+    if (Object.keys(body.answers).some((key) => key !== only.id))
+      return Response.json({ error: 'This answer does not match the question' }, { status: 400 })
+    asked = [only]
+  }
+  const result = validateSubmission(asked, settings.properties ?? [], body.answers)
   if (!result.ok) {
     countAbuseEvent(form.id, 'validation', today())
     return Response.json(
@@ -158,28 +226,76 @@ export const POST = withRoute(async (req: Request) => {
     )
   }
 
+  // TMF-001 rules 2 to 4: a timed attempt's clock is read from the record, and
+  // the response is marked as a timeout when the clock got there first. The
+  // attempt is spent only once the row exists, so a validation error never
+  // costs the respondent their window.
+  let timing: {
+    startedAt: string
+    submittedBy: 'person' | 'timeout'
+    extensionMinutes: number
+  } | null = null
+  if (body.attemptToken) {
+    const attempt = getAttempt(body.attemptToken)
+    if (!attempt)
+      return Response.json(
+        { error: 'This attempt is no longer open', code: 'attempt_spent' },
+        { status: 409 },
+      )
+    const state = attemptState(
+      {
+        minutes: attempt.minutes,
+        startedAt: attempt.startedAt,
+        extensionMinutes: attempt.extensionMinutes,
+      },
+      new Date().toISOString(),
+    )
+    timing = {
+      startedAt: attempt.startedAt,
+      submittedBy: sentBy(state),
+      extensionMinutes: attempt.extensionMinutes,
+    }
+  }
+
   const outcome = recordSubmission({
     formId: form.id,
     // FFM-008 rule 3: the submission records the version it was made against.
     formVersionId: latestFormVersionId(form.id),
     databaseId: form.databaseId,
     values: result.values,
+    // The marker lives on the row, because analytics reads rows, not requests.
+    partial: Boolean(body.partialOnly),
     idempotencyKey: body.idempotencyKey,
     // FRS-006 rule 3: an anonymous submission records no account id.
     submitterAccountId:
       settings.identity === 'signed-in' ? (body.submitterAccountId ?? null) : null,
+    startedAt: timing?.startedAt ?? null,
+    submittedBy: timing?.submittedBy ?? null,
+    extensionMinutes: timing?.extensionMinutes ?? null,
   })
+  if (body.attemptToken && outcome.kind === 'created')
+    markAttemptSubmitted(body.attemptToken, new Date().toISOString())
   if (outcome.kind === 'conflict')
     return Response.json(
       { error: 'This submission conflicts with an earlier one' },
       { status: 409 },
     )
+  if (outcome.kind === 'created' && respondentIdentity)
+    // Only a written response claims the identity, so a refused or failed
+    // submit never locks the respondent out of their one chance.
+    recordResponseIdentity(
+      form.id,
+      identityKey(oneResponsePer, respondentIdentity),
+      outcome.submission.id,
+    )
   if (body.draftToken) deleteFormDraft(body.draftToken)
   if (outcome.kind === 'created' && uploadIds.length > 0)
     claimUploads(outcome.submission.id, uploadIds)
   // Second write: a real database row via the row store (best effort, the
-  // response record above is already safe).
-  if (outcome.kind === 'created')
+  // response record above is already safe). A single-question answer is not a
+  // row of the database: it answered one question and left the rest blank, so
+  // it stays in the response inbox and never becomes a half-empty record.
+  if (outcome.kind === 'created' && !body.partialOnly)
     mirrorSubmissionToDatabase(form.id, form.databaseId, result.values)
   // AUE-002's form trigger: a recorded response fires the workspace's matching
   // form-submission rules. Best effort like the mirror above: a rule's failure
@@ -195,6 +311,9 @@ export const POST = withRoute(async (req: Request) => {
             id: outcome.submission.id,
             createdAt: outcome.submission.createdAt,
             values: result.values,
+            // EMB-004 rule 2: the event says a single question was answered,
+            // so a rule that wants a whole response can skip it.
+            partial: Boolean(body.partialOnly),
           },
         },
         { executor: createStoredExecutor() },
@@ -210,6 +329,9 @@ export const POST = withRoute(async (req: Request) => {
       duplicate: outcome.kind === 'duplicate',
       reference: submission.id,
       submittedAt: submission.createdAt,
+      // TMF-001 rule 4: the page tells a respondent when the clock, not the
+      // person, sent the answers they had written.
+      submittedBy: outcome.submission.submittedBy ?? null,
       token: outcome.kind === 'created' ? outcome.token : undefined,
     },
     { status: outcome.kind === 'created' ? 201 : 200 },

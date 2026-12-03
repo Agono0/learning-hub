@@ -217,3 +217,18 @@ export const LOG_LIMITS = [
 export function logLimits(): readonly string[] {
   return LOG_LIMITS
 }
+
+/**
+ * ENC-460 rule 7: a URL reaches a line only without a query. A query is where a value, a note or a
+ * body travels, and `REDACTED_FIELDS` is the list of what a line may never hold, so the check
+ * refuses the whole query rather than trying to recognise one of those names inside it.
+ */
+export function urlIsLoggable(url: string): boolean {
+  let parsed: URL
+  try {
+    parsed = new URL(url, 'http://vault.invalid')
+  } catch {
+    return false
+  }
+  return parsed.search === '' || parsed.search === '?'
+}

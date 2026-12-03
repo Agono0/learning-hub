@@ -204,7 +204,7 @@ export function CourseOutlinePanel({
                 aria-valuemax={100}
               >
                 <div
-                  className="h-full bg-accent"
+                  className="h-full bg-hub-accent"
                   style={{ width: `${data.progress.percent ?? 0}%` }}
                 />
               </div>

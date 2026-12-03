@@ -17,7 +17,7 @@ A vault needs to be diagnosable without becoming a transcript. These entries set
 - **Data:** a typed logger and an allow list of event codes.
 - **API and events:** none.
 - **UI:** none.
-- **Repo placement:** `packages/core/src/vault/log.ts` (new).
+- **Repo placement:** `packages/core/src/vault/logs.ts` (existing).
 - **Dependencies:** ENC-170, ENC-461.
 - **Acceptance:**
   - [ ] The six allowed fields are the only ones.
@@ -29,7 +29,7 @@ A vault needs to be diagnosable without becoming a transcript. These entries set
   - [ ] No query strings are logged.
 - **Test plan:** a type level test, a scan test over a generated log for forbidden patterns.
 - **Sources:** our design.
-- **Baseline:** `[~]` the line shape is built and nothing persists it: `packages/core/src/vault/logs.ts` holds `LOG_FIELDS` (item id, action, actor id, time, result code) at `:16`, `logLine` at `:53`, which takes those five and drops any other key a caller passes, `errorCode` at `:74`, which logs a code and never a message, and `REDACTED_FIELDS` at `:39`, naming value, file name, note, body and message with a reason key for each. `logPolicy` at `:94` serves all of it at `GET /api/vault/log-policy` (`apps/web/src/server/handlers/vault/log-policy/route.ts`). There is no writer and no storage, so no line is ever written. This line replaces one that said no vault logger exists.
+- **Baseline:** `[~]` the line shape is built and nothing persists it: `packages/core/src/vault/logs.ts` holds `LOG_FIELDS` (item id, action, actor id, time, result code) at `:16`, `logLine` at `:53`, which takes those five and drops any other key a caller passes, `errorCode` at `:74`, which logs a code and never a message, and `REDACTED_FIELDS` at `:39`, naming value, file name, note, body and message with a reason key for each. `logPolicy` at `:94` serves all of it at `GET /api/vault/log-policy` (`apps/web/src/server/handlers/vault/log-policy/route.ts`), and `urlIsLoggable` at `:226` refuses a URL that carries a query, because a query is where a value or a note travels. There is no writer and no storage, so no line is ever written. This line replaces one that said no vault logger exists.
 - **Arabic and RTL:** Developer facing, English only, and the codes are not translated.
 
 ### ENC-461 Redaction at the edge
@@ -47,7 +47,7 @@ A vault needs to be diagnosable without becoming a transcript. These entries set
 - **Data:** a filter rule list and a per session hit counter.
 - **API and events:** none.
 - **UI:** none.
-- **Repo placement:** `packages/core/src/vault/log-redact.ts` (new).
+- **Repo placement:** none yet for the edge filter; `packages/core/src/vault/logs.ts` holds the structural side and `packages/core/src/logging/scrub.ts` the crash-text side.
 - **Dependencies:** ENC-460, ENC-463.
 - **Acceptance:**
   - [ ] The three pattern classes are dropped.
@@ -77,7 +77,7 @@ A vault needs to be diagnosable without becoming a transcript. These entries set
 - **Data:** rotation files with a size cap and a time cap.
 - **API and events:** none.
 - **UI:** The clear action and the two caps on the settings page.
-- **Repo placement:** `packages/core/src/vault/log.ts` (new).
+- **Repo placement:** `packages/core/src/vault/logs.ts` (existing).
 - **Dependencies:** ENC-460, ENC-450, ENC-392.
 - **Acceptance:**
   - [ ] Seven days is enforced.
@@ -119,7 +119,7 @@ A vault needs to be diagnosable without becoming a transcript. These entries set
   - [ ] The temporary file is deleted.
 - **Test plan:** an export content test, an offline test, a cleanup test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: there is no log export. `buildVaultArchive` at `packages/core/src/vault/export.ts:130` writes pages and attachments and no log path, so there is nothing a person could review and send.
+- **Baseline:** `[x]` in `packages/core/src/vault/log-export.ts`: `exportManifest` (the four included fields, and the excluded list in the same words as `LOG_KEEPS_OUT`), `exportText` (version, platform, device label and the lines, every line rebuilt through `logLine` so a value, a file name, a note, a body or a message a line reached the file with is dropped again on the way out, with the count and size) and `exportCleanup` (a temporary file deleted when the share sheet returns). Four tests. `[~]` the export screen is not built, so nothing shows the count and size to a person yet.
 - **Arabic and RTL:** The two lists are Arabic and the log lines stay English.
 
 ### ENC-464 Logs and the app's own crash reports
@@ -149,7 +149,7 @@ A vault needs to be diagnosable without becoming a transcript. These entries set
   - [ ] No workspace id at all.
 - **Test plan:** a report content test, a truncation test.
 - **Sources:** our design.
-- **Baseline:** `[~]` the crash text rules exist and the vault report does not: `CRASH_REDACTION_RULES` at `packages/core/src/logging/scrub.ts:14` and `redactCrashText` at `:42` replace long base64, known item ids and known titles. No vault crash report exists, and nothing states the no memory snapshot rule the entry asks for.
+- **Baseline:** `[x]` in `packages/core/src/vault/crash-report.ts`: `crashReport` (version, platform, event codes and a stack filtered through `redactCrashText` in `packages/core/src/logging/scrub.ts`, with `carriesASnapshot` and `carriesTheWorkspaceId` both false), `truncateFromMiddle` (256 KB cap, drops from the middle, keeps the last events) and `crashReportConsent` (opt in per device, the review and automatic choices, the one-line settings text). Three tests. `[~]` there is no crash handler calling it, so no report is produced or sent today.
 - **Arabic and RTL:** The one line is a single Arabic sentence.
 
 ### ENC-465 Logs and a support session
@@ -197,7 +197,7 @@ A vault needs to be diagnosable without becoming a transcript. These entries set
 - **Data:** a pre unlock logger path.
 - **API and events:** none.
 - **UI:** The export action available on the unlock screen.
-- **Repo placement:** `packages/core/src/vault/log.ts` (new).
+- **Repo placement:** `packages/core/src/vault/logs.ts` (existing).
 - **Dependencies:** ENC-460, ENC-451, ENC-438.
 - **Acceptance:**
   - [ ] The five pre unlock event kinds are logged.
@@ -227,7 +227,7 @@ A vault needs to be diagnosable without becoming a transcript. These entries set
 - **Data:** none new.
 - **API and events:** none.
 - **UI:** The one line in the log settings and in the history help.
-- **Repo placement:** `packages/core/src/vault/log.ts` (new).
+- **Repo placement:** `packages/core/src/vault/logs.ts` (existing).
 - **Dependencies:** ENC-260, ENC-460, ENC-462.
 - **Acceptance:**
   - [ ] The two purposes are stated.
@@ -257,7 +257,7 @@ A vault needs to be diagnosable without becoming a transcript. These entries set
 - **Data:** a per account log namespace and a per account salt.
 - **API and events:** none.
 - **UI:** The clear and export actions with the account named.
-- **Repo placement:** `packages/core/src/vault/log.ts` (new).
+- **Repo placement:** `packages/core/src/vault/logs.ts` (existing).
 - **Dependencies:** ENC-393, ENC-460, ENC-462.
 - **Acceptance:**
   - [ ] Logs are namespaced per account.
@@ -287,7 +287,7 @@ A vault needs to be diagnosable without becoming a transcript. These entries set
 - **Data:** none new.
 - **API and events:** none.
 - **UI:** The limits text on the log settings page.
-- **Repo placement:** `packages/core/src/vault/log.ts` (new).
+- **Repo placement:** `packages/core/src/vault/logs.ts` (existing).
 - **Dependencies:** ENC-460, ENC-467.
 - **Acceptance:**
   - [ ] The history distinction is stated.
