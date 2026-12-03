@@ -52,7 +52,7 @@ Repo read on branch `docs/product-spec-1`. Template: `../00-entry-template.md`. 
 - **Test plan:** handler tests for each status; unit on the schema; manual: wrong PIN five times, then correct after the window.
 - **Sources:** `apps/web/src/server/handlers/focus/max/exit/route.ts`, `packages/core/src/focus-lock/index.ts`, `packages/core/src/focus-lock/pin.ts` (read, verified).
 - **Baseline:** [x] `apps/web/src/server/handlers/focus/max/exit/route.ts`.
-- **Arabic and RTL:** the reflection may be Arabic; the 20 character count is on UTF-16 code units, so combining marks count. The PIN accepts ASCII digits only, so Arabic-Indic digits must be converted before submit (not built).
+- **Arabic and RTL:** the reflection may be Arabic; the 20 character count is on UTF-16 code units, so combining marks count. The PIN stays ASCII, and the exit gate converts Arabic-Indic and Persian digits to ASCII as they are typed (`toAsciiDigits` in `packages/core/src/focus-lock/pin.ts`, covered by `packages/core/tests/focus-lock-pin.test.ts`), so a PIN typed on an Arabic or Persian keyboard is accepted instead of being silently emptied by the field.
 
 ### LOK-203 PIN vault creation and recovery
 

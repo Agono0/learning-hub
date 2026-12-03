@@ -1,5 +1,8 @@
 import { expect, test } from '@playwright/test'
 
+/** Owner-session writes must look same-origin; the API request context sends neither Origin nor Sec-Fetch-Site. */
+const SAME_ORIGIN = { Origin: `http://localhost:${process.env.UI_SMOKE_PORT ?? 3100}` }
+
 /**
  * Competitive leagues e2e (lh-leagues/v1): drives the /leagues UI through a
  * full season lifecycle — create, join, log points, close a round
@@ -309,6 +312,7 @@ test.describe('leagues season lifecycle', () => {
     // closes is past its current round's calendar end
     const past = new Date(Date.now() - 14 * 86_400_000).toISOString().slice(0, 10)
     const res = await page.request.post('/api/leagues', {
+      headers: SAME_ORIGIN,
       data: { action: 'create', slug: 'due-e2e', title: 'Due E2E', seasonStart: past },
     })
     expect(res.ok()).toBeTruthy()
