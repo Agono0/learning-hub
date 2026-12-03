@@ -91,6 +91,20 @@ It prints sideways scroll, the guest-session state the DOM reports, and the cont
 heading and hint, with element opacity composited in and colours resolved through a canvas (computed
 colours come back as `oklch()` in this Chrome, which no naive parser handles).
 
+### /practice, in the states #1318 ships
+
+`practice-entry.tsx` mounts the route's own default export, inside a QueryClientProvider, with
+`next/navigation` answered from the URL (`stub-navigation.ts`). States: `?state=card`,
+`?state=suspended`, `?state=empty`. Build into `practice-bundle.js` with the same esbuild line as the
+billing entry plus `--alias:next/navigation=./render-preview/stub-navigation.ts`, then:
+
+```bash
+BROWSER_RENDER_CHROME=/usr/bin/google-chrome node render-preview/shoot-practice.cjs --out /downloads
+```
+
+It prints sideways scroll, the Practice badge, and - after clicking "Show the answer" - the grade row
+with its pretend markers, which is the only place PRC-002 rule 2 can be checked.
+
 Mode note: dark is the app's real default (`class="dark" data-theme="atelier"`, as `app/layout.tsx`
 sets it). Light here means no `.dark` and no `data-theme`, which falls back to the `calm` palette -
 and every palette in `theme-palettes.css` defines dark surfaces, so a "light" shot is still a dark
