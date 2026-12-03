@@ -1629,6 +1629,9 @@ add('platform/intake', platformIntakeRoute)
 import * as platformCapabilitiesRoute from '../server/handlers/platform/capabilities/route'
 // T4: the platform capability report and the intake what-if previews (spec 25).
 add('platform/capabilities', platformCapabilitiesRoute)
+import * as platformRuntimeRoute from '../server/handlers/platform/runtime/route'
+// T4: the runtime report and the outbox questions behind Settings > Platform runtime (spec 25).
+add('platform/runtime', platformRuntimeRoute)
 // L7c: public sites (spec 14.4 SIT-001 to SIT-008, migration 397).
 import * as sitesRoute from '../server/handlers/sites/route'
 import * as sitesIdRoute from '../server/handlers/sites/[id]/route'

@@ -40,6 +40,7 @@
  */
 import { z } from 'zod'
 import { LanSessionServer, SessionAdmission, negotiateProtocol, peerLabel } from '@learning-hub/core'
+import { createStaleSweeper, type StaleSweeper } from '@learning-hub/core/local-sync/stale-sweep'
 import type { SessionSummary, SyncSessionRecord } from '@learning-hub/core'
 import {
   backupAll,
@@ -156,6 +157,35 @@ const admission = new SessionAdmission({
     })
   },
 })
+
+/**
+ * Prune on a timer, not only when a request happens to arrive (LSYN-004 rule 5).
+ *
+ * `admission.prune` already runs on the reads below, but a session that ends while nobody is polling
+ * keeps its summary and its record in this process until someone asks. A device that pairs and walks
+ * away should not leave that behind, so the sweep runs on its own interval. `createStaleSweeper`
+ * owns the timer and swallows a failing sweep, so a broken registry cannot take the route down.
+ *
+ * One sweeper per process: Next evaluates a route module more than once in development, and two
+ * intervals over the same admission would only duplicate the work.
+ */
+const sweeperHost = globalThis as { __lhNearbyStaleSweeper?: StaleSweeper }
+if (!sweeperHost.__lhNearbyStaleSweeper) {
+  const sweeper = createStaleSweeper({
+    registry: {
+      sweepStale: (now) => {
+        admission.prune(now ?? Date.now())
+        return 0
+      },
+    },
+    intervalMs: 60_000,
+    onError: () => {
+      // A failed sweep is retried on the next interval; it never fails a request.
+    },
+  })
+  sweeper.start()
+  sweeperHost.__lhNearbyStaleSweeper = sweeper
+}
 
 const REFUSAL_STATUS = {
   no_such_peer: 404,
