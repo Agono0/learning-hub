@@ -14,9 +14,17 @@ process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-vault-family-'
 
 type Handler = (req: Request, ctx?: unknown) => Promise<Response>
 
-// GET vault/log-policy and GET vault/metadata-policy are not in this list because they are
-// declared public by design in the core PUBLIC_ROUTES table, with the reason, and asserted below.
+// GET vault/log-policy and GET vault/metadata-policy used to be excluded here: they were declared
+// public in the core PUBLIC_ROUTES table with a reason saying the security note reads them before
+// sign-in. That reason was stale. The only consumers are two authenticated settings pages
+// (LogRedactionAudit on /settings/log-redaction, VaultMetadataNote on /settings/vault-metadata),
+// nothing pre-auth fetches either, and the handlers already called requirePrincipal - so the
+// declaration was removed (2de7e1b9) and both routes are listed like the rest of the family.
+// If the security note ever does need these constants before sign-in, it takes a static copy of
+// them rather than a public endpoint.
 const ROUTES: [string, string][] = [
+  ['vault/log-policy', 'GET'],
+  ['vault/metadata-policy', 'GET'],
   ['vault/health/marks', 'GET'],
   ['vault/health/marks', 'POST'],
   ['vault/canvases', 'GET'],
@@ -44,12 +52,12 @@ beforeAll(async () => {
   await dbm.initDb({ path: process.env.LEARNING_HUB_DB })
 })
 
-describe('the two policy reads are public on purpose', () => {
-  it('is declared in the core table with a reason, not merely unguarded', async () => {
+describe('the two policy reads are not public', () => {
+  it('is absent from the core public table, so it needs a principal like the rest', async () => {
     const core = await import('@learning-hub/core')
     for (const path of ['api/vault/log-policy', 'api/vault/metadata-policy']) {
-      expect(core.isPublicRoute(path), `${path} is declared public`).toBe(true)
-      expect(core.PUBLIC_ROUTES[path]).toContain('PUBLIC_BY_DESIGN')
+      expect(core.isPublicRoute(path), `${path} is not declared public`).toBe(false)
+      expect(core.PUBLIC_ROUTES[path]).toBeUndefined()
     }
   })
 })

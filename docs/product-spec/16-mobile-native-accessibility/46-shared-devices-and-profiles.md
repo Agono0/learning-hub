@@ -25,7 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] No crossing.
 - **Test plan:** unit with two profiles.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` the profile rules are now owned by `packages/core/src/privacy/profiles.ts` (verified by running, 7 cases in `packages/core/tests/profiles.test.ts`): `switchProfile` keeps one profile active and locks the one it leaves, `unlockProfile` opens a locked profile after its own sign in, `storageKeyFor` keys every local entry by profile and `crossesProfiles` refuses a key from another profile, and `clearsCacheOnSignOut` clears only when the reader chose it. Still open: no profile switcher screen and no local store keyed this way yet.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PRO-002 Guest mode
@@ -51,7 +51,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Expiry.
 - **Test plan:** manual.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` the session rules are now owned by `packages/core/src/privacy/guest.ts` (verified by running, 5 cases in `packages/core/tests/guest.test.ts`): `canStartGuest` needs the link to allow guests, `guestExpired` ends the session at `GUEST_SESSION_MS` (two hours), `guestCanCapture` is false and `guestClearsOnExit` is true, and `guestBanner` is the line that says it, in `packages/core/src/i18n/catalogs/lanes/a16-shared-device.ts` in English and Arabic. Still open: no guest route and no banner on a screen.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PRO-003 Public computer safety
@@ -155,7 +155,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Two profile test.
 - **Test plan:** manual.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` the rules are now owned by `packages/core/src/privacy/notify-shared.ts` (verified by running, 6 cases in `packages/core/tests/notify-shared.test.ts`): `DEFAULT_NOTIFICATION_PRIVACY` shows generic text, `notificationText` shows the title only when the profile asked for it, `privacyForProfile` keeps the choice per profile and defaults one that never chose, `inQuietHours` handles a period that runs past midnight, `FOLLOWS_OS_LOCK_SCREEN` leaves the locked screen to the operating system, and `titlesRiskNote` is the sentence that explains the risk. Still open: no notification is sent through it, and the setting screen is not built.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### PRO-007 Session security basics

@@ -26,7 +26,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] No empty soundscape saved.
 - **Test plan:** audio (mix measurement with each layer), failure test (missing layer file).
 - **Sources:** our design.
-- **Baseline:** `[~]` `audio-graph.ts` builds a gain graph; named layers are not confirmed.
+- **Baseline:** `[x]` `packages/core/src/audio/layering/layers.ts` holds the four layer kinds and their fixed graph order, the mix as the sum of the layers under the ceiling, no automatic compensation when a layer is removed, a failed layer skipped with its name in a note, and the refusal to save an empty or oversized soundscape; `apps/web/src/lib/audio-graph.ts` still builds only a gain graph and the layer list panel is not built.
 - **Arabic and RTL:** Layer names translated; the panel mirrors; gain values use locale digits.
 
 ### AMB-201 Mixing levels between layers
@@ -53,7 +53,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Measured loudness per layer stored.
 - **Test plan:** audio (measure sum at extremes), unit (gain range enforcement).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no relative gain model.
+- **Baseline:** `[x]` `packages/core/src/audio/layering/levels.ts` holds relative gains against the pack reference with one master gain after them, the minus 24 to 0 dB layer range, one layer raised without touching another, the limiter acting rather than layer gains being pulled down, two layers allowed at full gain, and measured loudness stored with the pack; the engine does not read these yet.
 - **Arabic and RTL:** Gain labels translated; values use locale digits.
 
 ### AMB-202 Switching a layer during a session
@@ -80,7 +80,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] One change per second.
 - **Test plan:** audio (record a layer change and inspect for clicks), unit (rate limit).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no layer switching.
+- **Baseline:** `[x]` `packages/core/src/audio/layering/layer-switch.ts` holds the 800 ms fade both ways with no immediate node stop, the rest of the mix untouched, one change per second, a layer re-enabled within 2 seconds continuing from its position, the timer and dimming untouched, and the change kept for the session unless saved as the default; the toggles are not built.
 - **Arabic and RTL:** Toggle labels translated; the list mirrors.
 
 ### AMB-203 Ducking for chimes and speech
@@ -107,7 +107,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Measured by the pack test.
 - **Test plan:** audio (measure duck depth and release), unit (overlap handling).
 - **Sources:** our design.
-- **Baseline:** `[~]` `audio-engine.ts` has gain control; ducking depth is not confirmed.
+- **Baseline:** `[x]` `packages/core/src/audio/layering/ducking.ts` holds the 9 dB chime duck with a 100 ms attack and 500 ms release, the 12 dB speech duck held until speech ends plus 300 ms, a floor so the mix never falls silent, two overlapping prompts ducking once to the deeper, recordings and other apps never ducked, and the measurement left to the pack test; the graph nodes are not built.
 - **Arabic and RTL:** Not applicable; ducking carries no text.
 
 ### AMB-204 Layering across a session boundary
@@ -134,7 +134,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] App close leaves no stuck layer.
 - **Test plan:** audio (record a session with a break), failure test (kill the app during a break).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no break layer rules.
+- **Baseline:** `[x]` `packages/core/src/audio/layering/boundary.ts` holds every layer fading in at the start, the base bed six decibels lower on a break by default with the other layers faded out, the previous gains restored with an 800 ms fade on resume, a one second fade at the end with nothing continuing, no fade when the app closed and a clean next start, layer state carried only when the default was saved, and the break panel line; the session state wiring is not built.
 - **Arabic and RTL:** The break section is translated; the panel mirrors.
 
 ### AMB-205 Layer presets the user makes
@@ -161,7 +161,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Missing layers skipped and named.
 - **Test plan:** unit (cap and storage), audio (apply and measure the fade).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no saved mixes.
+- **Baseline:** `[x]` `packages/core/src/audio/layering/presets.ts` holds a saved mix of layers, gains and states only, the ten mix cap with its stated refusal, an 800 ms fade on apply, a missing layer skipped and named once, no change to the ceiling or the volume profile, per device storage with no sync, and a delete that asks once and says it cannot be recovered; the saved mixes list is not built.
 - **Arabic and RTL:** Mix names are user text and keep their direction; labels translated.
 
 ### AMB-206 What layering does not promise
@@ -188,5 +188,5 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] No environment measurement.
 - **Test plan:** copy review, unit (wording test), review (pack description check).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no statement.
+- **Baseline:** `[x]` `packages/core/src/audio/layering/layering-statement.ts` holds the prohibited claims list, the review that rejects a pack description naming one and returns the failing sentence, the plain description rule, and the sentence that the app cannot hear the room and does not adapt to it; the help text placement is not built.
 - **Arabic and RTL:** The sentences are translated with the same restraint; no benefit is added in translation.

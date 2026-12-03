@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { LEECH_LAPSE_THRESHOLD } from '../src/doctor'
-import { candidateKeys, partitionDuplicateCandidates, weaknessRadar } from '../src/weakness'
+import {
+  candidateKeys,
+  partitionDuplicateCandidates,
+  weaknessRadar,
+  weaknessTrend,
+} from '../src/weakness'
 
 describe('weaknessRadar', () => {
   it('ranks skills weakest-first and ignores unattempted ones', () => {
@@ -35,6 +40,34 @@ describe('weaknessRadar', () => {
   it('stays calm when there is nothing to report', () => {
     const radar = weaknessRadar({ skills: [], leeches: [], overconfidentCards: 0 })
     expect(radar.summary).toMatch(/keep reviewing/i)
+  })
+})
+
+describe('weaknessTrend', () => {
+  const p = (day: string, leechCount: number, overconfidentCards: number) => ({
+    day,
+    leechCount,
+    overconfidentCards,
+  })
+
+  it('is unknown with no snapshot and with only one', () => {
+    expect(weaknessTrend([]).leechCount.direction).toBe('unknown')
+    const one = weaknessTrend([p('2026-12-02', 4, 2)])
+    expect(one.leechCount).toEqual({ latest: 4, previous: null, delta: null, direction: 'unknown' })
+    expect(one.lastChecked).toBe('2026-12-02')
+  })
+
+  it('reads a lower count as improving and a higher one as worsening', () => {
+    const t = weaknessTrend([p('2026-12-02', 3, 5), p('2026-12-01', 6, 2)])
+    expect(t.leechCount).toMatchObject({ delta: -3, direction: 'improving' })
+    expect(t.overconfidentCards).toMatchObject({ delta: 3, direction: 'worsening' })
+    expect(t.points).toBe(2)
+  })
+
+  it('is steady when the two newest are equal and ignores older snapshots', () => {
+    const t = weaknessTrend([p('2026-12-03', 4, 1), p('2026-12-02', 4, 1), p('2026-12-01', 9, 9)])
+    expect(t.leechCount.direction).toBe('steady')
+    expect(t.overconfidentCards.delta).toBe(0)
   })
 })
 

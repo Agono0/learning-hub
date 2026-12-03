@@ -12,8 +12,10 @@
  * bytes for non-ASCII content (two-byte strings), so these are upper bounds, not guarantees.
  */
 import { ApiError } from '@/lib/api'
+import { INVALID_JSON_MESSAGE } from '@learning-hub/core/platform-server/http'
 
-const INVALID_JSON = 'Request body must be valid JSON'
+// One name for one sentence: the message itself lives in core, beside the status it goes with.
+const INVALID_JSON = INVALID_JSON_MESSAGE
 
 export async function readBoundedJson(req: Request, maxBytes: number): Promise<unknown> {
   const body = req.body

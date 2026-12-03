@@ -251,7 +251,7 @@ export function CircadianAlertnessStudio({
                   })
                 }
               >
-                <Sparkles className="h-4 w-4 mr-1.5" />
+                <Sparkles className="h-4 w-4 me-1.5" />
                 Sync with Study Planner
               </Button>
             )}
@@ -273,7 +273,7 @@ export function CircadianAlertnessStudio({
             <button
               type="button"
               onClick={() => setChronotype('morning_lark')}
-              className={`rounded-xl border p-3.5 text-left transition ${
+              className={`rounded-xl border p-3.5 text-start transition ${
                 chronotype === 'morning_lark'
                   ? 'border-amber-400 bg-amber-500/10 text-white shadow-sm ring-1 ring-amber-400'
                   : 'border-white/10 bg-white/5 text-faint hover:bg-white/10 hover:text-white'
@@ -294,7 +294,7 @@ export function CircadianAlertnessStudio({
             <button
               type="button"
               onClick={() => setChronotype('intermediate')}
-              className={`rounded-xl border p-3.5 text-left transition ${
+              className={`rounded-xl border p-3.5 text-start transition ${
                 chronotype === 'intermediate'
                   ? 'border-indigo-400 bg-indigo-500/10 text-white shadow-sm ring-1 ring-indigo-400'
                   : 'border-white/10 bg-white/5 text-faint hover:bg-white/10 hover:text-white'
@@ -316,7 +316,7 @@ export function CircadianAlertnessStudio({
             <button
               type="button"
               onClick={() => setChronotype('night_owl')}
-              className={`rounded-xl border p-3.5 text-left transition ${
+              className={`rounded-xl border p-3.5 text-start transition ${
                 chronotype === 'night_owl'
                   ? 'border-indigo-400 bg-indigo-500/10 text-white shadow-sm ring-1 ring-indigo-400'
                   : 'border-white/10 bg-white/5 text-faint hover:bg-white/10 hover:text-white'
@@ -412,7 +412,7 @@ export function CircadianAlertnessStudio({
                       className="flex flex-col items-center justify-end h-full group relative"
                     >
                       {/* Tooltip */}
-                      <div className="absolute -top-12 z-20 hidden group-hover:flex flex-col items-center bg-neutral-900 border border-white/20 text-[10px] text-white px-2 py-1 rounded shadow-xl pointer-events-none whitespace-nowrap">
+                      <div className="absolute -top-12 z-20 hidden group-hover:flex flex-col items-center bg-neutral-900 border border-white/20 text-10 text-white px-2 py-1 rounded shadow-xl pointer-events-none whitespace-nowrap">
                         <span className="font-bold">
                           {point.hour}:00 · {point.alertness}%
                         </span>
@@ -434,7 +434,7 @@ export function CircadianAlertnessStudio({
                         }`}
                       />
                       <span
-                        className={`text-[9px] mt-1 font-mono ${
+                        className={`text-9 mt-1 font-mono ${
                           isCurrent ? 'font-bold text-white' : 'text-tertiary'
                         }`}
                       >
@@ -566,7 +566,7 @@ export function CircadianAlertnessStudio({
                   </div>
                 </div>
 
-                <div className="text-right">
+                <div className="text-end">
                   <span className="text-xs text-faint">Recommended Cutoff:</span>
                   <div className="text-lg font-bold font-mono text-status-warning-text">
                     {caffeineResult.recommendedCutoffHour}:00
@@ -609,7 +609,7 @@ export function CircadianAlertnessStudio({
                       <button
                         type="button"
                         onClick={() => removeDose(idx)}
-                        className="text-tertiary hover:text-danger-text ml-1 font-bold"
+                        className="text-tertiary hover:text-danger-text ms-1 font-bold"
                         title="Remove dose"
                       >
                         ×
@@ -635,12 +635,12 @@ export function CircadianAlertnessStudio({
                     key={p.label}
                     type="button"
                     onClick={() => addDose(p.mg, currentHour ?? new Date().getHours())}
-                    className="flex items-center justify-between rounded-lg border border-white/10 bg-white/5 p-2 text-left hover:bg-white/10 transition text-xs"
+                    className="flex items-center justify-between rounded-lg border border-white/10 bg-white/5 p-2 text-start hover:bg-white/10 transition text-xs"
                   >
                     <span>
                       {p.icon} {p.label}
                     </span>
-                    <span className="text-[10px] font-mono text-faint">{p.mg}mg</span>
+                    <span className="text-10 font-mono text-faint">{p.mg}mg</span>
                   </button>
                 ))}
               </div>
@@ -648,7 +648,7 @@ export function CircadianAlertnessStudio({
               <div className="space-y-2 pt-2 border-t border-white/5">
                 <div className="flex gap-2">
                   <div className="flex-1">
-                    <label htmlFor={customDoseMgId} className="text-[10px] text-faint block mb-1">
+                    <label htmlFor={customDoseMgId} className="text-10 text-faint block mb-1">
                       Custom mg
                     </label>
                     <input
@@ -662,7 +662,7 @@ export function CircadianAlertnessStudio({
                     />
                   </div>
                   <div className="flex-1">
-                    <label htmlFor={customDoseHourId} className="text-[10px] text-faint block mb-1">
+                    <label htmlFor={customDoseHourId} className="text-10 text-faint block mb-1">
                       Hour (0-23)
                     </label>
                     <input
@@ -705,7 +705,7 @@ export function CircadianAlertnessStudio({
             <button
               type="button"
               onClick={() => startBinauralAudio('gamma_40hz')}
-              className={`rounded-xl border p-3.5 text-left transition ${
+              className={`rounded-xl border p-3.5 text-start transition ${
                 binauralMode === 'gamma_40hz' && isPlayingAudio
                   ? 'border-amber-400 bg-amber-500/10 text-white shadow-sm ring-1 ring-amber-400'
                   : 'border-white/10 bg-white/5 text-faint hover:bg-white/10 hover:text-white'
@@ -728,7 +728,7 @@ export function CircadianAlertnessStudio({
             <button
               type="button"
               onClick={() => startBinauralAudio('alpha_10hz')}
-              className={`rounded-xl border p-3.5 text-left transition ${
+              className={`rounded-xl border p-3.5 text-start transition ${
                 binauralMode === 'alpha_10hz' && isPlayingAudio
                   ? 'border-indigo-400 bg-indigo-500/10 text-white shadow-sm ring-1 ring-indigo-400'
                   : 'border-white/10 bg-white/5 text-faint hover:bg-white/10 hover:text-white'
@@ -751,7 +751,7 @@ export function CircadianAlertnessStudio({
             <button
               type="button"
               onClick={() => startBinauralAudio('delta_2hz')}
-              className={`rounded-xl border p-3.5 text-left transition ${
+              className={`rounded-xl border p-3.5 text-start transition ${
                 binauralMode === 'delta_2hz' && isPlayingAudio
                   ? 'border-indigo-400 bg-indigo-500/10 text-white shadow-sm ring-1 ring-indigo-400'
                   : 'border-white/10 bg-white/5 text-faint hover:bg-white/10 hover:text-white'
@@ -778,7 +778,7 @@ export function CircadianAlertnessStudio({
                 {/* Stopping the audio is a quiet control, not a destructive act: restarting the
                     session is one click back. */}
                 <Button variant="secondary" onClick={stopAudio}>
-                  <VolumeX className="h-4 w-4 mr-1.5" />
+                  <VolumeX className="h-4 w-4 me-1.5" />
                   Stop Entrainment
                 </Button>
                 <span className="text-xs text-faint">

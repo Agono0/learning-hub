@@ -804,7 +804,7 @@ export function WorkedExampleStudio({
           <Brain className="h-4 w-4" />
           <span>Self-Explanation Lab (Chi 1989)</span>
           {Object.keys(sessionState.selfExplanationScores).length > 0 && (
-            <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-[10px] text-status-success-text font-bold">
+            <span className="rounded-full bg-emerald-500/20 px-2 py-0.5 text-10 text-status-success-text font-bold">
               {Object.keys(sessionState.selfExplanationScores).length} done
             </span>
           )}
@@ -846,7 +846,7 @@ export function WorkedExampleStudio({
         <div className="flex flex-col gap-5">
           {/* Problem Statement Card */}
           <div className="rounded-2xl border border-white/10 bg-slate-900/80 p-5 shadow-xl backdrop-blur-md">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-400 block mb-1">
+            <span className="text-10 font-bold uppercase tracking-wider text-indigo-400 block mb-1">
               Problem Statement
             </span>
             <p className="text-sm font-medium text-slate-200 leading-relaxed">
@@ -857,7 +857,7 @@ export function WorkedExampleStudio({
               {currentProblem.prerequisites.map((pre, idx) => (
                 <span
                   key={idx}
-                  className="rounded-md border border-white/10 bg-white/5 px-2 py-0.5 text-[11px] text-secondary"
+                  className="rounded-md border border-white/10 bg-white/5 px-2 py-0.5 text-11 text-secondary"
                 >
                   {pre}
                 </span>
@@ -907,7 +907,7 @@ export function WorkedExampleStudio({
                         {isCompleted ? <CheckCircle2 className="h-4 w-4" /> : step.stepIndex}
                       </span>
                       <div>
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-faint block">
+                        <span className="text-10 font-bold uppercase tracking-wider text-faint block">
                           Sub-Goal Chunk
                         </span>
                         <h4 className="text-xs font-bold text-white">{step.subgoalLabel}</h4>
@@ -915,7 +915,7 @@ export function WorkedExampleStudio({
                     </div>
 
                     <div className="flex items-center gap-2">
-                      <span className="rounded-md border border-indigo-500/20 bg-indigo-500/10 px-2 py-0.5 text-[10px] font-semibold text-indigo-300">
+                      <span className="rounded-md border border-indigo-500/20 bg-indigo-500/10 px-2 py-0.5 text-10 font-semibold text-indigo-300">
                         {step.governingPrinciple}
                       </span>
                       {/* One-click Export to FSRS */}
@@ -973,7 +973,7 @@ export function WorkedExampleStudio({
                                   }`}
                                 >
                                   <span
-                                    className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold ${
+                                    className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-10 font-bold ${
                                       isSelected
                                         ? 'bg-indigo-500 text-white'
                                         : 'bg-white/10 text-faint'
@@ -1112,7 +1112,7 @@ export function WorkedExampleStudio({
       {activeTab === 'self_explanation' && (
         <div className="flex flex-col gap-5">
           <div className="rounded-2xl border border-white/10 bg-slate-900/80 p-5 shadow-xl backdrop-blur-md">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-400 block mb-1">
+            <span className="text-10 font-bold uppercase tracking-wider text-indigo-400 block mb-1">
               Chi et al. (1989) Principle-Based Self-Explanation
             </span>
             <p className="text-xs text-secondary leading-relaxed">
@@ -1151,7 +1151,7 @@ export function WorkedExampleStudio({
                 <h4 className="text-sm font-bold text-white">
                   {currentProblem.selfExplanationPrompts[activePromptIndex].promptText}
                 </h4>
-                <span className="rounded-md border border-indigo-500/30 bg-indigo-500/10 px-2 py-0.5 text-[10px] font-mono text-indigo-300">
+                <span className="rounded-md border border-indigo-500/30 bg-indigo-500/10 px-2 py-0.5 text-10 font-mono text-indigo-300">
                   Target: Step{' '}
                   {currentProblem.selfExplanationPrompts[activePromptIndex].targetStepIndex}
                 </span>
@@ -1162,7 +1162,7 @@ export function WorkedExampleStudio({
                 <span className="font-semibold text-secondary block mb-1">
                   Required Rubric Coverage:
                 </span>
-                <ul className="list-disc list-inside space-y-0.5 text-[11px]">
+                <ul className="list-disc list-inside space-y-0.5 text-11">
                   {currentProblem.selfExplanationPrompts[activePromptIndex].guidingRubric.map(
                     (r, rIdx) => (
                       <li key={rIdx}>{r}</li>
@@ -1200,7 +1200,7 @@ export function WorkedExampleStudio({
                       Rigor Score: {Math.round(selfExplanationResult.score * 100)}%
                     </span>
                     <span
-                      className={`rounded-md px-2 py-0.5 text-[10px] font-extrabold ${
+                      className={`rounded-md px-2 py-0.5 text-10 font-extrabold ${
                         selfExplanationResult.score >= 0.75
                           ? 'bg-emerald-500/20 text-status-success-text'
                           : 'bg-amber-500/20 text-status-warning-text'
@@ -1234,7 +1234,7 @@ export function WorkedExampleStudio({
       {activeTab === 'erroneous_crucible' && (
         <div className="flex flex-col gap-5">
           <div className="rounded-2xl border border-amber-500/30 bg-amber-950/20 p-5 shadow-xl backdrop-blur-md">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-status-warning-text block mb-1">
+            <span className="text-10 font-bold uppercase tracking-wider text-status-warning-text block mb-1">
               Große & Renkl (2007) Erroneous Example Diagnostic Lab
             </span>
             <p className="text-xs text-secondary leading-relaxed">
@@ -1315,7 +1315,7 @@ export function WorkedExampleStudio({
                   <button
                     key={cat}
                     onClick={() => setSelectedMisconception(cat)}
-                    className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition-all ${
+                    className={`rounded-lg px-2.5 py-1 text-11 font-bold transition-all ${
                       selectedMisconception === cat
                         ? 'bg-amber-600 text-white'
                         : 'bg-white/5 text-faint hover:bg-white/10 hover:text-white'
@@ -1354,7 +1354,7 @@ export function WorkedExampleStudio({
                       Diagnostic Rigor: {Math.round(erroneousResult.compositeScore * 100)}%
                     </span>
                     <span
-                      className={`rounded-md px-2 py-0.5 text-[10px] font-extrabold ${
+                      className={`rounded-md px-2 py-0.5 text-10 font-extrabold ${
                         erroneousResult.compositeScore >= 0.7
                           ? 'bg-emerald-500/20 text-status-success-text'
                           : 'bg-rose-500/20 text-danger-text'
@@ -1378,7 +1378,7 @@ export function WorkedExampleStudio({
       {activeTab === 'fsrs_export' && (
         <div className="flex flex-col gap-5">
           <div className="rounded-2xl border border-white/10 bg-slate-900/80 p-5 shadow-xl backdrop-blur-md">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-status-success-text block mb-1">
+            <span className="text-10 font-bold uppercase tracking-wider text-status-success-text block mb-1">
               FSRS v5 Spaced Repetition Flashcard Bridge
             </span>
             <p className="text-xs text-secondary leading-relaxed">
@@ -1405,22 +1405,22 @@ export function WorkedExampleStudio({
                 >
                   <div className="flex flex-col gap-2">
                     <div className="flex items-center justify-between">
-                      <span className="text-[10px] font-mono uppercase text-indigo-400 font-bold">
+                      <span className="text-10 font-mono uppercase text-indigo-400 font-bold">
                         Step {step.stepIndex} • {step.subgoalLabel}
                       </span>
-                      <span className="rounded-md border border-white/10 bg-white/5 px-2 py-0.5 text-[10px] text-secondary font-mono">
+                      <span className="rounded-md border border-white/10 bg-white/5 px-2 py-0.5 text-10 text-secondary font-mono">
                         Diff: {card.suggestedDifficulty}/10
                       </span>
                     </div>
 
                     <div className="rounded-xl border border-white/5 bg-slate-950/80 p-3 text-xs text-slate-300">
                       <strong>Card Front:</strong>
-                      <p className="mt-1 text-[11px] text-faint line-clamp-3">{card.front}</p>
+                      <p className="mt-1 text-11 text-faint line-clamp-3">{card.front}</p>
                     </div>
 
                     <div className="rounded-xl border border-white/5 bg-slate-950/80 p-3 text-xs text-slate-300">
                       <strong>Card Back:</strong>
-                      <p className="mt-1 text-[11px] text-status-success-text/90 line-clamp-3">
+                      <p className="mt-1 text-11 text-status-success-text/90 line-clamp-3">
                         {card.back}
                       </p>
                     </div>
@@ -1429,7 +1429,7 @@ export function WorkedExampleStudio({
                   <div className="mt-4 flex items-center justify-between pt-3 border-t border-white/5">
                     <div className="flex gap-1">
                       {card.tags.map((t, tIdx) => (
-                        <span key={tIdx} className="text-[10px] text-tertiary">
+                        <span key={tIdx} className="text-10 text-tertiary">
                           #{t}
                         </span>
                       ))}

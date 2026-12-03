@@ -21,7 +21,7 @@ const FALLBACK: Record<string, string> = {
   'storage.categories': 'What takes the space',
   'storage.category-row': '{category}: {size}',
   'storage.cleanup': 'Clear cached files',
-  'storage.freed': 'This frees {size}.',
+  'storage.clear-total': 'The cached files to clear total {size}.',
   'storage.nothing-to-clear': 'There is nothing cached to clear.',
   'storage.offline-limit': 'A space can be kept offline up to {size}.',
   'storage.failed': 'The storage figures could not be read.',
@@ -104,7 +104,7 @@ export function StoragePressureView({ usage, quota, entries, t = t0 }: StoragePr
       <p className="mt-3 text-xs opacity-70">
         {plan.clear.length === 0
           ? t('storage.nothing-to-clear')
-          : t('storage.freed', { size: formatBytes(plan.freedBytes) })}
+          : t('storage.clear-total', { size: formatBytes(plan.freedBytes) })}
       </p>
       <p className="mt-1 text-xs opacity-70">
         {t('storage.offline-limit', { size: formatBytes(OFFLINE_SPACE_MAX_BYTES) })}

@@ -8,6 +8,7 @@
  * 4. Ambient Glance & In-Context Glossing helpers (Krashen i+1, Bakker 2016).
  */
 import { z } from 'zod'
+import { normalizeForSearch } from '../i18n/normalize'
 
 // ─── Auditory Spaced Repetition Pacing ───────────────────────────────────────
 
@@ -282,9 +283,16 @@ export function extractIncidentalGlossTokens(
 /** Whitespace runs plus Latin and Arabic sentence punctuation, kept as tokens. */
 const GLOSS_SEPARATOR_PATTERN = /(\s+|[.,!?;:()[\]{}"]|[\u060C\u061B\u061F\u00AB\u00BB])/
 
-/** Trim and lower-case one token for lookup. Diacritics are NOT folded (MTC-701 rule 5). */
+/**
+ * Normalize one token or card front for gloss lookup (MTC-701 rule 5).
+ *
+ * Uses the shared search normalizer, so a vocalised word in the text matches an
+ * unvocalised card front: Arabic harakat, tatweel and alef variants are folded, and
+ * Latin accents drop. The same function normalizes both sides of the lookup, so the
+ * map key and the token can never disagree.
+ */
 export function normalizeGlossWord(token: string): string {
-  return token.trim().toLowerCase()
+  return normalizeForSearch(token)
 }
 
 /** How many cards the reader's gloss list considers (MTC-701 rule 2). */

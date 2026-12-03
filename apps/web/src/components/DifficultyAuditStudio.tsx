@@ -205,14 +205,14 @@ export function DifficultyAuditStudio({
                         <span className="text-xs font-semibold text-slate-200">{p.question}</span>
                         <span
                           className={cx(
-                            'rounded-full border px-1.5 py-0.5 text-[9px] font-black uppercase',
+                            'rounded-full border px-1.5 py-0.5 text-9 font-black uppercase',
                             UTILITY_BADGE[profile.utility],
                           )}
                         >
                           {profile.utility}
                         </span>
                       </span>
-                      <span className="mt-0.5 block text-[10px] leading-snug text-tertiary">
+                      <span className="mt-0.5 block text-10 leading-snug text-tertiary">
                         {p.helper}
                       </span>
                       <span className="mt-2 flex items-center gap-2">
@@ -229,7 +229,7 @@ export function DifficultyAuditStudio({
                           aria-label={`Minutes of ${p.question}`}
                           className="w-20 rounded-lg border border-slate-700 bg-slate-900 px-2 py-1.5 text-xs font-mono text-white"
                         />
-                        <span className="text-[10px] text-tertiary">min / week</span>
+                        <span className="text-10 text-tertiary">min / week</span>
                       </span>
                     </span>
                   </label>
@@ -256,7 +256,11 @@ export function DifficultyAuditStudio({
                 {submitting ? 'Auditing…' : 'Run the audit'}
               </button>
             </div>
-            {submitError && <p className="mt-2 text-xs text-danger-text">{submitError}</p>}
+            {submitError && (
+              <p role="alert" className="mt-2 text-xs text-danger-text">
+                {submitError}
+              </p>
+            )}
           </div>
         </div>
       )}
@@ -275,7 +279,7 @@ export function DifficultyAuditStudio({
                     <span className="flex items-center gap-2 text-xs">
                       <span
                         className={cx(
-                          'rounded-full border px-1.5 py-0.5 text-[9px] font-black uppercase',
+                          'rounded-full border px-1.5 py-0.5 text-9 font-black uppercase',
                           UTILITY_BADGE[s.utility],
                         )}
                       >
@@ -302,7 +306,7 @@ export function DifficultyAuditStudio({
                 </li>
               ))}
             </ul>
-            <p className="panel-inset mt-3 p-2.5 text-[11px] leading-relaxed text-secondary">
+            <p className="panel-inset mt-3 p-2.5 text-11 leading-relaxed text-secondary">
               <strong className="text-white">
                 Difficulty Dividend {report.mix.difficultyDividend}:
               </strong>{' '}
@@ -338,7 +342,7 @@ export function DifficultyAuditStudio({
               </h3>
               <span
                 className={cx(
-                  'rounded-full border px-2 py-0.5 text-[10px] font-bold',
+                  'rounded-full border px-2 py-0.5 text-10 font-bold',
                   VERDICT_PILL(spacingVerdict),
                 )}
               >
@@ -355,13 +359,13 @@ export function DifficultyAuditStudio({
                       height: `${Math.max(3, Math.min(48, (m / Math.max(1, Math.max(...measured.retrievalMinutesByDay))) * 48))}px`,
                     }}
                   />
-                  <span className="mt-1 block text-center text-[9px] text-tertiary">
+                  <span className="mt-1 block text-center text-9 text-tertiary">
                     {['S', 'M', 'T', 'W', 'T', 'F', 'S'][i]}
                   </span>
                 </div>
               ))}
             </div>
-            <p className="mt-2 text-[11px] text-tertiary">
+            <p className="mt-2 text-11 text-tertiary">
               {measured.retrievalMinutes} retrieval minutes · {measured.sessionCount} day-deck
               sessions (from your review log)
             </p>
@@ -374,7 +378,7 @@ export function DifficultyAuditStudio({
               </h3>
               <span
                 className={cx(
-                  'rounded-full border px-2 py-0.5 text-[10px] font-bold',
+                  'rounded-full border px-2 py-0.5 text-10 font-bold',
                   VERDICT_PILL(interleavingVerdict),
                 )}
               >
@@ -382,7 +386,7 @@ export function DifficultyAuditStudio({
               </span>
             </div>
             <p className="mt-2 text-xs leading-relaxed text-faint">{interleavingGuidance}</p>
-            <p className="mt-2 text-[11px] text-tertiary">
+            <p className="mt-2 text-11 text-tertiary">
               {measured.totalReviews} reviews across {measured.distinctDecks} decks
             </p>
           </div>
@@ -421,9 +425,7 @@ export function DifficultyAuditStudio({
                 </span>
               </div>
               <p className="mt-2 text-xs leading-relaxed text-secondary">{s.how}</p>
-              <p className="mt-1 text-[10px] text-tertiary">
-                {s.minutesToMove} min/week reallocated
-              </p>
+              <p className="mt-1 text-10 text-tertiary">{s.minutesToMove} min/week reallocated</p>
             </div>
           ))}
         </div>

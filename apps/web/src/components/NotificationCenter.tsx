@@ -32,6 +32,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { deliverLocalNotification } from '@/platform/permissions'
 import { ChannelDetails, SuppressionFeed } from './NotificationExtras'
 import { SnoozeButtons, SnoozedPanel } from './NotificationSnooze'
+import { DigestPanel } from './NotificationDigest'
 import { createTranslator, detectDeviceZone, type NotificationLogEntry } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
 
@@ -442,6 +443,7 @@ export function NotificationCenter() {
           </p>
         )}
       </div>
+      {prefs ? <DigestPanel prefs={prefs} onChange={(digest) => patch({ digest })} /> : null}
       {prefs ? (
         <ChannelDetails
           prefs={prefs}

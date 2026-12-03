@@ -307,6 +307,62 @@ export function decomposeLeechCard(card: {
   }
 }
 
+// ─── Weakness history: trend over daily snapshots ───────────────────────────
+
+/** The counts a daily snapshot keeps (migration 334). Fewer is better for both measures. */
+export interface WeaknessSnapshotPoint {
+  day: string
+  leechCount: number
+  overconfidentCards: number
+}
+
+export type WeaknessTrendDirection = 'improving' | 'worsening' | 'steady' | 'unknown'
+
+export interface WeaknessMeasureTrend {
+  latest: number | null
+  previous: number | null
+  delta: number | null
+  direction: WeaknessTrendDirection
+}
+
+export interface WeaknessTrend {
+  /** Snapshots used, at most. */
+  points: number
+  /** Day of the newest snapshot, or null with none. */
+  lastChecked: string | null
+  leechCount: WeaknessMeasureTrend
+  overconfidentCards: WeaknessMeasureTrend
+}
+
+function measureTrend(values: readonly number[]): WeaknessMeasureTrend {
+  const latest = values[0]
+  const previous = values[1]
+  if (latest === undefined)
+    return { latest: null, previous: null, delta: null, direction: 'unknown' }
+  if (previous === undefined) return { latest, previous: null, delta: null, direction: 'unknown' }
+  const delta = latest - previous
+  return {
+    latest,
+    previous,
+    delta,
+    direction: delta < 0 ? 'improving' : delta > 0 ? 'worsening' : 'steady',
+  }
+}
+
+/**
+ * Compares the newest snapshot with the one before it. `snapshots` are newest first, as the repo
+ * returns them. With fewer than two there is nothing to compare, so the direction is 'unknown'
+ * rather than a guess. A lower count is an improvement for both measures.
+ */
+export function weaknessTrend(snapshots: readonly WeaknessSnapshotPoint[]): WeaknessTrend {
+  return {
+    points: snapshots.length,
+    lastChecked: snapshots[0]?.day ?? null,
+    leechCount: measureTrend(snapshots.map((s) => s.leechCount)),
+    overconfidentCards: measureTrend(snapshots.map((s) => s.overconfidentCards)),
+  }
+}
+
 /**
  * One decomposition candidate: the front and back a learner would see, and the card type it becomes.
  * `apply_decomposition` writes exactly these, so two requests carrying the same candidate must not

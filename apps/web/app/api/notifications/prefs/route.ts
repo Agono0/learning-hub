@@ -1,1 +1,1 @@
-export { GET, PUT } from '@/server/handlers/notifications/prefs/route'
+export { GET, PUT, POST } from '@/server/handlers/notifications/prefs/route'

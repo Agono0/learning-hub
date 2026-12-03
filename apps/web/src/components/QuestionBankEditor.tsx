@@ -262,11 +262,12 @@ export function QuestionBankEditor({
                   className="flex flex-wrap items-center justify-between gap-2 py-2"
                 >
                   <div>
-                    <p className="text-sm font-medium">
+                    <p className="text-sm font-medium" dir="auto">
                       {item.key} · {String(item.exercise.prompt ?? '')}
                     </p>
                     <p className="text-xs text-faint">
-                      {t.t('l9.bank.version')} {item.version} · {String(item.exercise.type ?? '')}
+                      {t.t('l9.bank.version')} {item.version}
+                      {item.exercise.type ? ` · ${String(item.exercise.type)}` : ''}
                     </p>
                   </div>
                   <Button variant="ghost" onClick={() => pickItem(item)}>
