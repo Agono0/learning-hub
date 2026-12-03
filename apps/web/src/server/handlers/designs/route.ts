@@ -25,6 +25,18 @@ import {
   type DesignSystem,
 } from '@learning-hub/core/design-systems'
 import { classifyImportFailure } from '@learning-hub/core/design-systems/import-errors'
+import {
+  exportMetadata,
+  roundTrip,
+  stripDeviceState,
+} from '@learning-hub/core/design-systems/export-meta'
+import {
+  grayscaleToggle,
+  markOptions,
+  statusAdvisories,
+  type StatusToken,
+} from '@learning-hub/core/design-systems/grayscale'
+import { contrastRatio, requireColor } from '@learning-hub/core/design-systems/color'
 import { requirePrincipal } from '@/lib/auth'
 import {
   DesignConflictError,
@@ -40,6 +52,12 @@ import {
   setActiveDesign,
   updateDesign,
 } from '@learning-hub/db'
+
+/**
+ * The version an exported file declares. Designs carry no separate item version, so the metadata
+ * block reports the document version the file itself states (MKT-306 rule 3).
+ */
+const APP_VERSION = '0.1.0'
 
 /** Summaries only: the built-ins are code, and the list screen never needs their full documents. */
 const builtinSummaries = BUILTIN_DESIGNS.map((d) => ({
@@ -80,6 +98,8 @@ const postSchema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('import'), doc: docInput, activate: z.boolean().optional() }),
   /** Derive both modes and measure them without saving: the editor's live panel. */
   z.object({ action: z.literal('preview'), doc: docInput }),
+  /** The status colours that stay apart without hue, and the mark's non colour emphasis. */
+  z.object({ action: z.literal('grayscale'), doc: docInput }),
   /** Fold auto-fix moves into the document as explicit overrides (MKT-002.3). */
   z.object({ action: z.literal('fix'), doc: docInput }),
   /** The three export carriers for one saved design. */
@@ -135,6 +155,57 @@ function measure(doc: DesignSystem) {
     pass: derived.pass,
     light: { tokens: derived.light.tokens, report: derived.light.report },
     dark: { tokens: derived.dark.tokens, report: derived.dark.report },
+  }
+}
+
+/**
+ * The four status colours a reader has to tell apart, by the token name the theme writes. The
+ * strong and soft steps of one family sit close on purpose, so only the text steps are compared.
+ */
+const STATUS_TOKEN_IDS = [
+  '--status-success-text',
+  '--status-warning-text',
+  '--status-info-text',
+  '--danger-text',
+] as const
+
+/** WCAG 1.4.11: a mark is a non text cue behind text, so 3:1 is the floor, not 4.5:1. */
+const MARK_MIN_RATIO = 3
+
+/**
+ * MKT-401: what a person would lose if hue were removed. An advisory per status pair that is too
+ * close once both are gray, whether the mark colour survives on its own, and the toggle's state.
+ * Nothing here blocks an install: the advisory is advice and says so in its own shape.
+ */
+function grayscaleFacts(doc: DesignSystem) {
+  const derived = deriveDesign(doc)
+  const mode = (tokens: Record<string, string>) => {
+    const statuses: StatusToken[] = STATUS_TOKEN_IDS.filter((id) => id in tokens).map((id) => ({
+      id,
+      value: tokens[id],
+    }))
+    return statusAdvisories(statuses)
+  }
+  const light = mode(derived.light.tokens)
+  const dark = mode(derived.dark.tokens)
+  const highlight = doc.marks?.highlight
+  let markFails = false
+  if (highlight) {
+    try {
+      const against = contrastRatio(
+        requireColor(highlight),
+        requireColor(derived.light.tokens['--text-body']),
+      )
+      markFails = against < MARK_MIN_RATIO
+    } catch {
+      markFails = true
+    }
+  }
+  return {
+    light: { advisories: light },
+    dark: { advisories: dark },
+    mark: { present: Boolean(highlight), fails: markFails, options: markOptions(markFails) },
+    toggle: grayscaleToggle(),
   }
 }
 
@@ -225,6 +296,10 @@ export const POST = withRoute(async (request: Request) => {
         const doc = importTextOrDoc(body.doc)
         return Response.json(measure(doc))
       }
+      case 'grayscale': {
+        const doc = importTextOrDoc(body.doc)
+        return Response.json(grayscaleFacts(doc))
+      }
       case 'fix': {
         const doc = importTextOrDoc(body.doc)
         const fixed = fixDesign(doc)
@@ -240,11 +315,18 @@ export const POST = withRoute(async (request: Request) => {
         if (!doc)
           return Response.json({ error: `No design with id "${body.id}".` }, { status: 404 })
         const share = encodeShareString(doc)
+        const stripped = stripDeviceState(doc)
         return Response.json({
           file: exportDesignFile(doc),
           shareString: share.ok ? share.value : null,
           shareStringError: share.ok ? null : share.message,
           document: doc,
+          /** MKT-306 rule 3: what the file says about itself, so a receiver knows its origin. */
+          metadata: exportMetadata(doc, APP_VERSION, doc.v),
+          /** Rule 5: any device state a caller smuggled in, named so the panel can report it. */
+          deviceState: stripped.removed,
+          /** Rules 1 and 4: two exports of one design are byte identical. */
+          identical: roundTrip(doc).ok,
         })
       }
     }
