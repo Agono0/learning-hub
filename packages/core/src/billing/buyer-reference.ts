@@ -103,3 +103,22 @@ export function referenceOnDocument(input: { stored: string | null; copy: 'mail'
   const value = input.stored?.trim() ?? ''
   return { present: value !== '', value, position: BUYER_REFERENCE_POSITION }
 }
+
+/**
+ * The mailed invoice and the downloaded copy carry the same reference (PON-001 rule 5). Both copies
+ * read one stored value, so this is the check that the rendering did not drift: a reference printed
+ * on one copy and missing from the other is worse than none, because the buyer matches their books
+ * against a document the other copy does not show.
+ */
+export function sameOnBothCopies(input: { mail: string | null; download: string | null }): {
+  identical: boolean
+  line: string
+} {
+  const identical = input.mail === input.download
+  return {
+    identical,
+    line: identical
+      ? 'The mailed invoice and the downloaded copy carry the same reference.'
+      : 'The two copies disagree on the reference. A reference that exists on one copy exists nowhere.',
+  }
+}
