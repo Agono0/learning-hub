@@ -151,6 +151,24 @@ describe('/api/billing/plan-change', () => {
     expect(body.request.decisionFacts.priceDifferenceMinor).toBe(1200)
   })
 
+  it('refuses a session that names a workspace it holds no seat in', async () => {
+    // A second workspace this owner never joined: the read is a membership rule, so the seat is the
+    // check, not the workspace id the caller typed.
+    const other = createWorkspace({
+      name: 'Not my workspace',
+      slug: `billing-c5bpc-other-${Math.random().toString(36).slice(2, 8)}`,
+      creatorId: 'someone-else',
+      creatorEmail: 'other@plan-change.test',
+      creatorLanguage: 'en',
+    })
+    const res = await planChange.GET(
+      owner.request(`/api/billing/plan-change?workspaceId=${other.workspaceId}`),
+    )
+    // Refused, not read: the seat check refuses a session naming a workspace it does not belong to,
+    // and the store refuses again because there is no active member row for this actor there.
+    expect([400, 403]).toContain(res.status)
+  })
+
   it('registers the route for the hub runtime', () => {
     expect(matchRoute('POST', '/api/billing/plan-change')).not.toBeNull()
     expect(matchRoute('GET', '/api/billing/plan-change')).not.toBeNull()

@@ -35,7 +35,7 @@ import {
   resolveWorkspaceEntitlements,
 } from '@learning-hub/db'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 
 const idPart = z.string().trim().min(1).max(200)
 const noStore = { 'cache-control': 'no-store' }
@@ -68,6 +68,10 @@ export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
   const { workspaceId } = readQuery(req, z.object({ workspaceId: idPart }))
   requirePrincipal(req, { workspaceId })
+  // A member who cannot change the plan still has to read the answer, so the read is a membership
+  // rule, not a capability. Stating it is what keeps a session from naming a workspace it has no seat
+  // in: a member who asked still belongs here, so the ask and its answer stay visible to them.
+  requireWorkspaceMember(principal, workspaceId)
 
   const requests = planRequestsRepo.listPlanRequests({ workspaceId, viewerId: principal.actorId })
   const asks = requests.map((request) => {
@@ -112,6 +116,8 @@ export const POST = withRoute(async (req: Request) => {
   if (body.action === 'ask') {
     // PLC-001 rule 1: any active member may ask; the repo is the one that checks they are active.
     requirePrincipal(req, { workspaceId: body.workspaceId, allowMember: true })
+    // allowMember only lets a member session through; the seat is the route's own check to make.
+    requireWorkspaceMember(principal, body.workspaceId)
     const facts = priceFacts(body.workspaceId, body.planTo)
     const open = planRequestsRepo
       .listPlanRequests({ workspaceId: body.workspaceId, viewerId: principal.actorId })
