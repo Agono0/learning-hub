@@ -165,3 +165,6 @@ export * from './storage-guard'
 export * from './failure-taxonomy'
 export * from './queue-order'
 export * from './reconcile'
+
+// MERGE_UNDO_MS is declared by more than one module; the barrel names the module that had it first.
+export { MERGE_UNDO_MS } from './inbox-undo'
