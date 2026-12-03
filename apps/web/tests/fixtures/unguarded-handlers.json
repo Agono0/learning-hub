@@ -7,7 +7,6 @@
   "backup/workspace",
   "courses/[id]",
   "databases/[id]/export-audit",
-  "databases/[id]/merge",
   "databases/[id]/rows",
   "databases/import",
   "home",
