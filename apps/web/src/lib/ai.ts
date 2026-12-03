@@ -10,7 +10,16 @@
  * mode instead (see docs/ai-providers.md).
  */
 import '@learning-hub/ai-adapters'
-import { getActiveAIClientFromDb, getAISettingsFromDb, type AIClient } from '@learning-hub/core/ai'
+import { getActiveAIClientFromDb, getAISettingsFromDb, setAISettingsStore, type AIClient } from '@learning-hub/core/ai'
+import { createDbAISettingsStore } from '@learning-hub/core/node/ai-settings'
+
+/**
+ * THE SETTINGS REGISTRATION STEP: core's ai/settings.ts holds no db import of its own — it takes the
+ * reader from a registration (the same shape as setPinnedFetch). The db-backed reader lives in the
+ * Node entry, and this server-only module registers it, so the browser graph never reaches
+ * @learning-hub/db through the core barrel.
+ */
+setAISettingsStore(createDbAISettingsStore())
 
 export { getActiveAIClientFromDb, getAISettingsFromDb }
 /** Re-export of the pinned AI client interface from @learning-hub/core/ai. */

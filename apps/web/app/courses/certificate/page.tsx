@@ -7,30 +7,36 @@ import React from 'react'
  * then print it or save it as PDF (the app chrome is hidden when printing).
  * It is a personal record of completion — not an accredited credential.
  */
-import { Suspense } from 'react'
+import { Suspense, useState } from 'react'
 import Link from 'next/link'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Award, Printer } from 'lucide-react'
+import { Award } from 'lucide-react'
 import { curriculumApi, curriculumKeys } from '@/lib/curriculum-api'
 import { useIdParam } from '@/lib/use-id-param'
 import { Button, Callout, EmptyState, PageHeader, Panel, Skeleton } from '@/ui'
 import { ClayIn, staggerDelay } from '@/lib/motion'
-import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import { PartyPopper } from 'lucide-react'
+import { sheetFacts, type SheetSnapshot } from '@learning-hub/core/courses'
+import { CertificateSheet, SheetControls } from '@/components/CertificateSheet'
+import { CertificatePrintControls } from '@/components/CertificatePrintControls'
+import { planCertificateExport, printSetFromDesignsRoute } from '@/lib/certificate-export'
+import { apiGet } from '@/lib/transport'
+import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
-/**
- * GSAP moment for this page: the lessons count on the issued certificate
- * counts up to its final value. SSR and reduced-motion render the final
- * number (the hook only rewrites textContent client-side when motionOK()).
- */
-function CountUp({ value }: { value: number }) {
-  const ref = useGsapCountUp(value)
-  return <span ref={ref}>{value}</span>
+function displayExpiry(expiresAt: string | null): 'issued' | 'expired' {
+  return expiresAt !== null && Date.parse(expiresAt) <= Date.now() ? 'expired' : 'issued'
 }
 
 function Certificate() {
   const id = useIdParam()
   const qc = useQueryClient()
+  const locale = useStoredSetting<string>('language.locale')
+  const t = useAppTranslator(locale)
+  const [includeScore, setIncludeScore] = useState(false)
+  // Rule 7 of the print check: the acknowledgement belongs to this copy, so it is
+  // component state and never a stored setting.
+  const [acknowledged, setAcknowledged] = useState(false)
   const { data, isLoading, error } = useQuery({
     queryKey: curriculumKeys.certificate(id ?? 0),
     queryFn: () => curriculumApi.certificate(id!),
@@ -39,6 +45,14 @@ function Certificate() {
   const claim = useMutation({
     mutationFn: () => curriculumApi.issueCertificate(id!),
     onSuccess: () => qc.invalidateQueries({ queryKey: curriculumKeys.all }),
+  })
+  // The print set the sheet is judged against comes from the applied design, not from a
+  // constant here: a theme stores its own six roles when it is installed, and reading them
+  // is what lets the check below fail on a theme whose text is too light for paper.
+  const appliedPrint = useQuery({
+    queryKey: ['designs', 'applied-print-set'],
+    queryFn: () => apiGet<unknown>('/api/designs'),
+    staleTime: 60_000,
   })
 
   if (id === null)
@@ -62,14 +76,30 @@ function Certificate() {
   if (error || !data) return <Callout tone="danger">{error?.message ?? 'Course not found'}</Callout>
 
   const issued = data.issued ?? claim.data?.issued ?? null
-  const snap = (issued?.snapshot ?? {}) as {
-    title?: string
-    lessons?: number
-    estHours?: number | null
-    examScore?: number | null
-    projects?: string[]
-    level?: string | null
-  }
+  const snap = (issued?.snapshot ?? {}) as SheetSnapshot
+  const facts = issued
+    ? sheetFacts({
+        snapshot: snap,
+        fallbackTitle: data.course.title,
+        issuedAt: issued.reissuedAt ?? issued.issuedAt,
+        code: issued.code,
+        state: issued.state === 'revoked' ? 'revoked' : displayExpiry(issued.expiresAt),
+        includeScore,
+      })
+    : null
+  // The plan judges the print set the applied design stores. With no design applied, the
+  // route says the neutral set is standing in, and the sheet says so rather than passing
+  // itself off as checked against a theme.
+  const applied = printSetFromDesignsRoute(appliedPrint.data)
+  const plan = facts
+    ? planCertificateExport({
+        title: facts.title,
+        issuedAt: facts.issuedAt,
+        acknowledged,
+        print: applied.print ?? undefined,
+        printInherited: applied.inherited,
+      })
+    : null
 
   return (
     <div className="mx-auto max-w-3xl space-y-4">
@@ -93,7 +123,7 @@ function Certificate() {
       {!issued && !data.eligible && (
         <ClayIn delayS={staggerDelay(1)}>
           <Panel title="Almost there">
-            <ul className="list-disc space-y-1 pl-5 text-sm">
+            <ul className="list-disc space-y-1 ps-5 text-sm">
               {data.missing.map((m, i) => (
                 <li key={i}>{m}</li>
               ))}
@@ -125,60 +155,29 @@ function Certificate() {
 
       {issued && (
         <>
-          {/* The certificate card rises in gently once claimed/issued — a calm
-              celebration (transform/opacity only, motionOK-gated). */}
           <ClayIn delayS={staggerDelay(1)} y={10}>
-            <section
-              aria-label="Certificate of completion"
-              className="relative overflow-hidden rounded-2xl border-4 border-double border-amber-500/60 bg-white px-6 py-10 text-center text-neutral-900 shadow-sm sm:px-12"
-            >
-              <div className="text-xs font-semibold uppercase tracking-[0.3em] text-status-warning-text">
-                Certificate of completion
-              </div>
-              <div className="mt-6 text-4xl" aria-hidden>
-                {data.course.emoji ?? '🎓'}
-              </div>
-              <h2 className="mt-3 text-2xl font-bold sm:text-3xl">
-                {snap.title ?? data.course.title}
-              </h2>
-              <p className="mt-4 text-sm text-neutral-600">
-                completed in Learning HUB —{' '}
-                {typeof snap.lessons === 'number' ? <CountUp value={snap.lessons} /> : '—'} lessons
-                {snap.estHours ? `, ~${snap.estHours} hours of study` : ''}
-                {typeof snap.examScore === 'number'
-                  ? `, final exam ${Math.round(snap.examScore * 100)}%`
-                  : ''}
-                {snap.projects?.length ? `, projects: ${snap.projects.join(', ')}` : ''}.
-              </p>
-              <div className="mt-8 flex flex-wrap items-end justify-center gap-10 text-xs text-tertiary">
-                <div>
-                  <div className="font-medium text-neutral-800">
-                    {new Date(issued.issuedAt).toLocaleDateString(undefined, {
-                      year: 'numeric',
-                      month: 'long',
-                      day: 'numeric',
-                    })}
-                  </div>
-                  <div>Date</div>
-                </div>
-                <div>
-                  <div className="font-mono font-medium text-neutral-800">{issued.code}</div>
-                  <div>Certificate code</div>
-                </div>
-              </div>
-              <p className="mt-8 text-xs text-faint">
-                A personal record of self-directed study, not an accredited qualification.
-              </p>
-            </section>
+            {facts ? <CertificateSheet facts={facts} t={t} locale={locale} /> : null}
           </ClayIn>
-          <Button
-            className="print:hidden"
-            variant="ghost"
-            icon={<Printer className="h-4 w-4" />}
-            onClick={() => window.print()}
+          <SheetControls
+            includeScore={includeScore}
+            onIncludeScore={setIncludeScore}
+            hasScore={typeof snap.examScore === 'number'}
+            t={t}
+          />
+          <Link
+            href="/courses/certificates"
+            className="text-sm text-tertiary hover:underline print:hidden"
           >
-            Print or save as PDF
-          </Button>
+            {t.t('l9.sheet.listTitle')}
+          </Link>
+          {plan ? (
+            <CertificatePrintControls
+              plan={plan}
+              acknowledged={acknowledged}
+              onAcknowledge={setAcknowledged}
+              label={t.t('l9.sheet.print')}
+            />
+          ) : null}
         </>
       )}
     </div>

@@ -17,10 +17,10 @@ import {
   BREAK_INTERVALS_MIN,
   BREAK_LENGTHS_MIN,
   COUNTDOWN_OPTIONS,
-  createTranslator,
   dndStatementKey,
   type SessionDraft,
 } from '@learning-hub/core'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface Props {
   draft: SessionDraft
@@ -43,7 +43,7 @@ export function SessionStartSummary({
   starting,
   locale,
 }: Props) {
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   // Focus the start control after mount (no autoFocus attribute; the
   // server HTML must match).
   const startRef = useRef<HTMLButtonElement | null>(null)

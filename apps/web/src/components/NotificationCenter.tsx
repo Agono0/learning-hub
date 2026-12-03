@@ -32,8 +32,10 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { deliverLocalNotification } from '@/platform/permissions'
 import { ChannelDetails, SuppressionFeed } from './NotificationExtras'
 import { SnoozeButtons, SnoozedPanel } from './NotificationSnooze'
-import { createTranslator, detectDeviceZone, type NotificationLogEntry } from '@learning-hub/core'
+import { DigestPanel } from './NotificationDigest'
+import { detectDeviceZone, type NotificationLogEntry } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface PrefsPayload {
   ok: boolean
@@ -44,6 +46,16 @@ interface PrefsPayload {
 
 interface LogPayload {
   ok: boolean
+  /** The counts the delivery promise depends on, small samples kept as numbers. */
+  counts?: {
+    delivered?: { display: string; small: boolean; asOf: string }
+    suppressed?: { display: string; small: boolean }
+    byKey?: Record<string, { display: string; small: boolean }>
+    sampleMinimum?: number
+    boundary?: string
+  }
+  /** The words for each decision, in both app languages, from the one source the server reads. */
+  reasons?: { en: Record<string, string>; ar: Record<string, string> }
   entries: Array<{
     channel: NotificationChannelId
     title: string
@@ -54,7 +66,8 @@ interface LogPayload {
 }
 
 export function NotificationCenter() {
-  const { t } = createTranslator(useStoredSetting<string>('language.locale'))
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = useAppTranslator(locale)
   /** Catalog copy when a key exists; the core English text otherwise. */
   const copy = (key: string, fallback: string) => {
     const v = t(key)
@@ -65,6 +78,8 @@ export function NotificationCenter() {
   const channelDescription = (id: NotificationChannelId) =>
     copy(`notif.channel.${id}.description`, NOTIFICATION_CHANNELS[id].description)
   const formatDecision = (decision: string): string => {
+    const fromServer = reasonWords(decision)
+    if (fromServer) return fromServer
     const key = `notif.decision.${decision}`
     const v = t(key)
     if (v !== key) return v
@@ -84,6 +99,36 @@ export function NotificationCenter() {
     queryKey: ['notifications', 'log'],
     queryFn: () => apiGet<LogPayload>('/api/notifications/log?limit=50'),
   })
+
+  /**
+   * How the delivery promise stands over the rows this feed just read. Below the stated sample
+   * minimum a count stays a count, so a two-row day cannot read as a fifty percent failure rate.
+   */
+  const countsLine = (() => {
+    const counts = logQ.data?.counts
+    if (!counts) return ''
+    const delivered = counts.delivered?.display
+    const suppressed = counts.suppressed?.display
+    if (!delivered || !suppressed) return ''
+    const asOf = counts.delivered?.asOf
+    const when = asOf
+      ? new Date(asOf).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      : ''
+    return `${delivered} delivered, ${suppressed} held${when ? ` as of ${when}` : ''}`
+  })()
+
+  /**
+   * The words a suppressed notification is explained with, in the reader's language. The server
+   * sends them keyed by the decision it recorded, so the history feed and the settings copy cannot
+   * say different things about the same decision, and an Arabic reader never sees the English
+   * fallback below.
+   */
+  const reasonWords = (decision: string): string | undefined => {
+    const reasons = logQ.data?.reasons
+    if (!reasons) return undefined
+    const words = (locale ?? 'en').startsWith('ar') ? reasons.ar : reasons.en
+    return words[decision]
+  }
 
   const [draft, setDraft] = useState<NotificationPrefs | null>(null)
   const [announce, setAnnounce] = useState('')
@@ -346,10 +391,13 @@ export function NotificationCenter() {
 
       {/* History */}
       <div className="panel space-y-2">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <Timer className="h-4 w-4 text-indigo-400" aria-hidden />
           <h3 className="text-sm font-semibold">{t('notif.history.title')}</h3>
           <span className="text-xs text-tertiary">{t('notif.history.sub')}</span>
+          {countsLine && (
+            <span className="basis-full text-xs text-tertiary sm:basis-auto">{countsLine}</span>
+          )}
         </div>
         {logQ.isLoading ? (
           <div aria-hidden className="animate-pulse space-y-2">
@@ -396,6 +444,7 @@ export function NotificationCenter() {
           </p>
         )}
       </div>
+      {prefs ? <DigestPanel prefs={prefs} onChange={(digest) => patch({ digest })} /> : null}
       {prefs ? (
         <ChannelDetails
           prefs={prefs}

@@ -24,15 +24,35 @@ export const ROTATION_OVERLAP_MS = 24 * 3_600_000
 
 export const WEBHOOK_LIMITS = { endpointsPerWorkspace: 20, urlChars: 2000 } as const
 
-/** Event names an endpoint may subscribe to: the catalog minus billing, identity, audit. */
+/**
+ * Events about the webhook system itself. Automations may listen to them; a webhook endpoint may
+ * not subscribe to them today. This is a scope decision, not a belief that they are uninteresting:
+ * the better long-term shape is "subscribable, but never delivered to the endpoint they are about".
+ * `webhook.disabled` sent to a different endpoint is useful; sent to itself it is a loop, and
+ * `webhook.secret.rotated` is private to the owner. Until delivery can tell the two apart, they
+ * stay off the webhook catalog.
+ */
+export const WEBHOOK_SELF_EVENTS: readonly string[] = [
+  'webhook.received',
+  'webhook.secret.rotated',
+  'webhook.disabled',
+  'webhook.enabled',
+  'webhook.delivery.replayed',
+]
+
+/** Event names an endpoint may subscribe to: the catalog minus billing, identity, audit and the webhook system's own events. */
 export function subscribableEvents(): readonly string[] {
-  return CATALOG_EVENTS.filter((e) => !isExcludedEvent(e))
+  return CATALOG_EVENTS.filter((e) => !isExcludedEvent(e) && !WEBHOOK_SELF_EVENTS.includes(e))
 }
 
 /**
  * Validate a URL at save time (rules 1, 2, 9, 10). Delivery re-runs this: a hostname can
- * change its DNS answer, and the host policy documents that a string check alone cannot
- * see that, so the server also pins the connect address (see WHK-003 rule 10).
+ * change its DNS answer, and the host policy documents that a string check alone cannot see
+ * that. The connect-time check is not in this function and cannot be: it lives in the sender
+ * each runtime delivers through, which must go through the address-pinned transport
+ * (`apps/server/src/delivery-sender.ts`, `apps/web/src/server/handlers/sites/events.ts`, both
+ * over `createPinnedNodePost`). A caller that sends with the global fetch gets only this
+ * string check, so it is not protected against a hostname that resolves privately.
  * `ownHosts` are our public hosts, refused to avoid a loop through our own API.
  */
 export function validateEndpointUrl(

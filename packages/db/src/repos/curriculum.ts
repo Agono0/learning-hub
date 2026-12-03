@@ -23,9 +23,11 @@ import {
   type LhcfLesson,
 } from '@learning-hub/core/curriculum'
 import { canDeleteCourse, deleteGuard } from '@learning-hub/core/courses'
+import { diffCourseItems } from '@learning-hub/core/authoring/item-diff'
 import { courseRecords } from './lifecycle'
 import type { LearningHubDB } from '../index'
 import {
+  authoringLog,
   cards,
   courseProjectStages,
   coursePrerequisites,
@@ -124,6 +126,8 @@ function ensureDeck(tx: Transaction, course: LhcfCourse, existingDeckId: number 
 export function importCurriculum(
   course: LhcfCourse,
   database?: LearningHubDB,
+  /** Who imported it, for the change log (LMS-167). Omitted by callers that have no actor. */
+  actorId?: string,
 ): CurriculumImportReport {
   return withTransaction((tx) => {
     const stamp = now()
@@ -176,6 +180,40 @@ export function importCurriculum(
     const deckId = ensureDeck(tx, course, existing?.deckId ?? null)
     if (existing?.deckId !== deckId)
       tx.update(courses).set({ deckId }).where(eq(courses.id, courseId)).run()
+
+    // LMS-167: an import is an authoring change, so it leaves one row: created or updated,
+    // whichever the upsert did. Written inside the same transaction as the import itself, so a
+    // rolled-back import leaves no row behind.
+    if (actorId) {
+      const version = course.version ?? null
+      // Rule 8: one row per changed item next to the row for the change itself. The items come
+      // from the stored document against the incoming one, so the log names the lesson that
+      // changed rather than only the course. A legacy course with no stored document has nothing
+      // to compare, and then only the course row is written.
+      const items = existing ? diffCourseItems(existing.spec ?? null, course) : []
+      tx.insert(authoringLog)
+        .values([
+          {
+            courseId,
+            version,
+            actorId,
+            action: existing ? 'updated' : 'created',
+            targetKind: 'course',
+            targetId: String(courseId),
+            at: stamp,
+          },
+          ...items.map((item) => ({
+            courseId,
+            version,
+            actorId,
+            action: item.action,
+            targetKind: item.kind,
+            targetId: item.id,
+            at: stamp,
+          })),
+        ])
+        .run()
+    }
 
     // ── skills (global by name — knowledge is shared across courses) ──
     const skillIdBySlug = new Map<string, number>()
@@ -493,6 +531,9 @@ export function exportCurriculum(courseId: number, database?: LearningHubDB): Lh
       tags: [],
       outcomes: [],
       prerequisites: [],
+      // A course rebuilt from stored rows names no prerequisites by slug and no bank reference
+      // (LMS-213); those live on the imported document, not on the rebuilt one.
+      requiresCourses: [],
       skills: [],
       modules: modules.length ? modules : [{ slug: 'lessons', title: 'Lessons', lessons: [] }],
       projects: [],

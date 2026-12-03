@@ -13,8 +13,10 @@ import React, { useState, type ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Copy, Download } from 'lucide-react'
 import { apiGet } from '@/lib/transport'
+import { formatAppDateTime, formatAppTime } from '@/lib/format'
 import { Skeleton } from '@/ui'
 import { SectionHeader } from '@/components/ui/section-header'
+import { formatAppDateTime } from '@/lib/format'
 
 interface SyncErrorEntry {
   at: string
@@ -65,6 +67,16 @@ interface SyncDiagnosticsView {
     details: MergeTableStat[] | null
   } | null
   mergeTotals: { reports: number; failures: number; conflicts: number }
+  /** Newest settled conflicts: table, winner, differing column names and both timestamps. */
+  recentConflicts: {
+    id: string
+    at: number
+    table: string
+    winner: 'incoming' | 'local'
+    columns: string[]
+    incomingAt: string
+    localAt: string
+  }[]
 }
 
 function formatBytes(bytes: number | null): string {
@@ -75,11 +87,15 @@ function formatBytes(bytes: number | null): string {
 }
 
 function Time({ iso }: { iso: string | null }) {
+  // The learner's numerals and calendar, not the device's (HIS-049, LAN-004): a raw
+  // toLocaleString() here printed Western digits and a Gregorian date on a screen that exists
+  // to tell an Arabic or Hijri reader what their sync did.
   if (!iso) return <span className="text-tertiary">never</span>
   const d = new Date(iso)
+  if (Number.isNaN(d.getTime())) return <span className="text-tertiary">unknown</span>
   return (
     <time className="tabular-nums" dateTime={d.toISOString()}>
-      {d.toLocaleString()}
+      {`${formatAppDateTime(d)}, ${formatAppTime(d)}`}
     </time>
   )
 }
@@ -278,6 +294,32 @@ export function SyncDiagnosticsPanel() {
                         <span className="font-mono text-xs">{e.code}</span>
                         <span className="text-secondary flex-1 break-words">{e.message}</span>
                         <Time iso={e.at} />
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {d.recentConflicts.length > 0 && (
+                <div className="space-y-1.5" aria-label="Recent conflicts">
+                  <h3 className="font-medium">
+                    Recent conflicts ({d.recentConflicts.length}
+                    {d.mergeTotals.conflicts > d.recentConflicts.length
+                      ? ` of ${d.mergeTotals.conflicts}`
+                      : ''}
+                    )
+                  </h3>
+                  <ul className="space-y-1">
+                    {d.recentConflicts.map((c) => (
+                      <li key={c.id} className="flex flex-wrap gap-x-2">
+                        <span className="font-mono text-xs">{c.table}</span>
+                        <span className="text-secondary flex-1 break-words">
+                          {c.columns.join(', ')}
+                        </span>
+                        <span className="text-xs">
+                          {c.winner === 'incoming' ? 'this device won' : 'the incoming copy won'}
+                        </span>
+                        <Time iso={new Date(c.at).toISOString()} />
                       </li>
                     ))}
                   </ul>

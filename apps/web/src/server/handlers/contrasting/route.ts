@@ -19,6 +19,7 @@ import {
   generateContrastingFSRSDeck,
 } from '@learning-hub/core/contrasting'
 import { ApiError, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const ContrastingActionSchema = z.object({
   action: z.enum(['evaluate_invention', 'generate_deck']).default('evaluate_invention'),
@@ -34,14 +35,16 @@ const ContrastingActionSchema = z.object({
   cdtsBaseline: z.number().min(0).max(100).optional(),
 })
 
-export const GET = withRoute(async () => {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   return Response.json({
     success: true,
     sets: CANONICAL_CONTRASTING_SETS,
   })
 })
 
-export const POST = withRoute(async (req) => {
+export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, ContrastingActionSchema)
   const caseSet = CANONICAL_CONTRASTING_SETS.find((s) => s.id === body.setId)
   if (!caseSet) throw new ApiError(404, `Unknown contrasting set: ${body.setId}`)
@@ -53,6 +56,24 @@ export const POST = withRoute(async (req) => {
       `submission.setId ${body.submission.setId} does not match setId ${body.setId}`,
     )
   }
+
+  // Learner fields the caller left out are filled with a model answer below. Name them in the
+  // response so a request with no learner input is not read as a learner result (RSN-151).
+  const defaulted =
+    body.submission !== undefined
+      ? []
+      : (
+          [
+            ['inventedMetricName', body.inventedMetricName],
+            ['formulaDescription', body.formulaDescription],
+            ['selectedDimensionIds', body.selectedDimensionIds],
+            ['variantRankings', body.variantRankings],
+            ['impasseEncountered', body.impasseEncountered],
+            ['reflectionNotes', body.reflectionNotes],
+          ] as const
+        )
+          .filter(([, value]) => value === undefined)
+          .map(([name]) => name)
 
   const submission = body.submission ?? {
     setId: caseSet.id,
@@ -76,7 +97,7 @@ export const POST = withRoute(async (req) => {
     const scaled =
       body.cdtsBaseline === undefined ? evaluation : { ...evaluation, cdts: body.cdtsBaseline }
     const deck = generateContrastingFSRSDeck(caseSet, scaled)
-    return Response.json(deck)
+    return Response.json({ ...deck, defaulted })
   }
 
   // Default: evaluate_invention
@@ -84,6 +105,7 @@ export const POST = withRoute(async (req) => {
     success: true,
     action: body.action,
     setId: caseSet.id,
+    defaulted,
     evaluation,
   })
 })

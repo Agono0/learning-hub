@@ -13,7 +13,7 @@ Repo facts checked at commit 37105ab against packages/core/src/share-channels/en
   4. Suspect versions are never deleted by verify.
   5. Verify is read only.
   6. A test asserts that mismatch marks suspect.
-- **Data:** suspect flag; new migration, number assigned at implementation.
+- **Data:** suspect flag; migration: created at merge; number assigned then as main max+1; file name, object id and array position set then; no number stated here. number assigned at merge as main max+1; file name, object id and array position set then; no number stated here.
 - **API and events:** `POST /api/history/versions/:id/verify`.
 - **UI:** a verify action.
 - **Repo placement:** `packages/core/src/history/verify.ts` (new)
@@ -37,7 +37,7 @@ Repo facts checked at commit 37105ab against packages/core/src/share-channels/en
   4. Progress is kept so a pass resumes.
   5. Results are listed in settings.
   6. A test asserts the 200 version cap.
-- **Data:** progress row; new migration, number assigned at implementation.
+- **Data:** progress row; migration: created at merge; number assigned then as main max+1; file name, object id and array position set then; no number stated here. number assigned at merge as main max+1; file name, object id and array position set then; no number stated here.
 - **API and events:** none.
 - **UI:** a results list.
 - **Repo placement:** `packages/core/src/history/verify-schedule.ts` (new)
@@ -85,7 +85,7 @@ Repo facts checked at commit 37105ab against packages/core/src/share-channels/en
   4. An unknown algorithm gives an unverifiable status, not suspect.
   5. Unverifiable versions are listed apart.
   6. A test asserts that unknown is not suspect.
-- **Data:** algorithm column; new migration, number assigned at implementation.
+- **Data:** algorithm column; migration: created at merge; number assigned then as main max+1; file name, object id and array position set then; no number stated here. number assigned at merge as main max+1; file name, object id and array position set then; no number stated here.
 - **API and events:** none.
 - **UI:** a status label.
 - **Repo placement:** `packages/core/src/history/checksum-algo.ts` (new)
@@ -133,7 +133,7 @@ Repo facts checked at commit 37105ab against packages/core/src/share-channels/en
   4. It holds no page content, only ids and times.
   5. Reports are kept 90 days (proposal).
   6. A test asserts that no content is in the report.
-- **Data:** report rows; new migration, number assigned at implementation.
+- **Data:** report rows; migration: created at merge; number assigned then as main max+1; file name, object id and array position set then; no number stated here. number assigned at merge as main max+1; file name, object id and array position set then; no number stated here.
 - **API and events:** `GET /api/history/verify-reports`.
 - **UI:** a report view.
 - **Repo placement:** `packages/core/src/history/verify-report.ts` (new)

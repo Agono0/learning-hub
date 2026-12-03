@@ -7,9 +7,10 @@
  * keeps their value hidden while the rest release.
  */
 import React, { useCallback, useEffect, useState } from 'react'
-import { createTranslator, type Translator } from '@learning-hub/core/i18n/index'
+import { type Translator } from '@learning-hub/core/i18n/index'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface MarkView {
   markerId: string
@@ -80,7 +81,7 @@ const input =
  * mark, hold, release or schedule control at all.
  */
 export function ModerationBoundary({ locale = 'en' }: { locale?: string }) {
-  const t = createTranslator(locale)
+  const t = useAppTranslator(locale)
   return (
     <Panel className="space-y-2 rounded-3xl" dir={t.dir}>
       <h2 className="text-base font-semibold">{t.t('l9.mod.title')}</h2>
@@ -100,7 +101,7 @@ export function CourseModerationPanel({
   assignmentId: number | null
   locale?: string
 }) {
-  const t = createTranslator(locale)
+  const t = useAppTranslator(locale)
   /**
    * Moderation needs a verified course-staff session. The server refuses everyone else, and the
    * panel then offers nothing and says why.

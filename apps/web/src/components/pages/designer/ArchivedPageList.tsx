@@ -1,9 +1,9 @@
 'use client'
-import React, { useMemo, useState } from 'react'
+import React, { useState } from 'react'
 import { archivedPageList, pageArchive } from '@learning-hub/core/pages/archive'
 import type { Page } from '@learning-hub/core/pages/types'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** No main-screen count; archived search is by name, newest archive day first. */
 export function ArchivedPageList({
@@ -16,7 +16,7 @@ export function ArchivedPageList({
   onRestore: (id: string) => Promise<void>
 }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t, dir } = useMemo(() => createTranslator(locale), [locale])
+  const { t, dir } = useAppTranslator(locale)
   const [query, setQuery] = useState('')
   const [pending, setPending] = useState<string | null>(null)
   const [failed, setFailed] = useState(false)

@@ -5,10 +5,10 @@
  * line afterwards. While the save is in flight the entry shows its new state, and offline it keeps
  * the lock locally and sends it later, so it never reports a failure.
  */
-import React, { useMemo } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+import React from 'react'
 import { BLOCK_LOCK_KEY, BLOCK_UNLOCK_KEY } from '@learning-hub/core/blocks/locked'
 import { cx } from '@/ui/cx'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function BlockLockEntry({
   locked,
@@ -29,7 +29,7 @@ export function BlockLockEntry({
   /** Replaces the menu look when the host row has its own button style. */
   className?: string
 }) {
-  const { t, dir } = useMemo(() => createTranslator(locale), [locale])
+  const { t, dir } = useAppTranslator(locale)
   return (
     <button
       type="button"
