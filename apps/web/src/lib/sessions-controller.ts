@@ -6,6 +6,65 @@
  * touch before the person confirms it.
  */
 import type { AuthSessionRow } from '@learning-hub/core/auth/index'
+import {
+  PLACE_DERIVATION,
+  UNFAMILIAR_SESSION_ACTIONS,
+  endAllChoices,
+  sessionUsable,
+} from '@learning-hub/core/auth/sessions'
+
+export { PLACE_DERIVATION, UNFAMILIAR_SESSION_ACTIONS, endAllChoices }
+
+/**
+ * The core module's own reason a row can no longer be used (DVC-001), or null while it can.
+ *
+ * The screen used to answer this itself from `state`; asking `sessionUsable` is what makes the
+ * module a reader surface rather than a type import, and it keeps the sentence a member reads in
+ * one place.
+ */
+export function unusableReason(row: AuthSessionRow): string | null {
+  const ended = row.state === 'revoked' || row.state === 'expired'
+  const answer = sessionUsable({
+    id: row.id,
+    memberId: (row as { memberId?: string }).memberId ?? '',
+    deviceDesc: row.deviceLabel,
+    approxPlace: row.region ?? '',
+    signedInAt: row.createdAt,
+    lastActiveAt: row.lastSeenAt,
+    endedAt: ended ? row.lastSeenAt : null,
+  })
+  return answer.usable ? null : (answer.reason ?? null)
+}
+
+/**
+ * Catalog keys for the module's own sentences (spec 13.05). The module stays the source: the test
+ * asserts each key's English value equals what the module returns, so a reworded rule fails a test
+ * rather than silently leaving the screen saying the old thing.
+ */
+export const SESSION_RULE_KEYS = {
+  ended: 'sessions.ended.reason',
+  place: 'sessions.place.note',
+  confirm: {
+    keptCurrent: 'sessions.endAll.confirm.keptCurrent',
+    all: 'sessions.endAll.confirm.all',
+  },
+  passwordNote: 'sessions.endAll.passwordNote',
+  endAll: [
+    {
+      choice: 'sessions.endAll.keep.choice',
+      consequence: 'sessions.endAll.keep.consequence',
+    },
+    {
+      choice: 'sessions.endAll.everywhere.choice',
+      consequence: 'sessions.endAll.everywhere.consequence',
+    },
+  ],
+} as const
+
+/** The end-all choices with the module's consequences, so the screen cannot restate them. */
+export function endAllChoiceLines(): readonly { choice: string; consequence: string }[] {
+  return endAllChoices()
+}
 
 export type SessionBadge = 'current' | 'revoked' | 'expired' | 'stale' | null
 

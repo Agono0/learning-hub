@@ -343,6 +343,45 @@ export const en: Record<string, string> = {
     'Every card that names a note names one that exists, and every note bullet that names a card names one that exists.',
   'diagnostics.links.error': 'The check could not run, so this screen knows nothing yet.',
   'diagnostics.links.failed': 'The fix did not run. Nothing was changed.',
+  'diagnostics.duplicates.title': 'Duplicate rows',
+  'diagnostics.duplicates.subtitle':
+    'Rows that break a uniqueness rule this app relies on: two certificates for one course, two enrolments for one learner, two leaders in one guild. It also says whether the index that should have prevented it is still there.',
+  'diagnostics.duplicates.state.clean': 'nothing repeated',
+  'diagnostics.duplicates.state.dirty': 'rows repeat',
+  'diagnostics.duplicates.error': 'The check could not run, so this screen knows nothing yet.',
+  'diagnostics.duplicates.checkedAt': 'checked {when}',
+  'diagnostics.duplicates.clean.title': 'No key repeats',
+  'diagnostics.duplicates.clean.body':
+    'Every uniqueness rule this screen checks holds in the data, and the indexes that enforce them are in place.',
+  'diagnostics.duplicates.set.certificate.title': 'One certificate per course',
+  'diagnostics.duplicates.set.certificate.body':
+    'A certificate is a claim to a third party, so two of them for one course is a claim problem before it is a data problem.',
+  'diagnostics.duplicates.set.enrolment.title': 'One enrolment per learner per course',
+  'diagnostics.duplicates.set.enrolment.body':
+    'Two enrolment rows for one learner on one course, whatever state they carry.',
+  'diagnostics.duplicates.set.guild.title': 'One leader per guild',
+  'diagnostics.duplicates.set.guild.body':
+    'A guild with two leaders cannot decide who speaks for it. Nothing in the schema prevents this one.',
+  'diagnostics.duplicates.group': '{count, plural, one {# row} other {# rows}}',
+  'diagnostics.duplicates.severity.s2': 'claim problem',
+  'diagnostics.duplicates.severity.ticket': 'to fix',
+  'diagnostics.duplicates.constraint.present': 'the index is in place',
+  'diagnostics.duplicates.constraint.absent': 'the index is not there',
+  'diagnostics.duplicates.constraint.none': 'nothing enforces this',
+  'diagnostics.duplicates.liveIndex': 'enforced here by {index}',
+  'diagnostics.duplicates.age': 'first {earliest}, last {latest}',
+  'diagnostics.duplicates.unchecked.title': 'Not checked',
+  'diagnostics.duplicates.unchecked.body':
+    'What this screen could not check, and why. Nothing here is a pass.',
+  'diagnostics.duplicates.unchecked.index': 'a unique index with no check behind it: {index}',
+  'diagnostics.duplicates.reachedLimit':
+    'A read hit its row cap, so a count on this screen is a floor, not a total.',
+  'diagnostics.duplicates.why':
+    'Nothing here deletes anything: which row is the real one is a decision, not a repair.',
+  'diagnostics.duplicates.recheck': 'Check again',
+  'diagnostics.hub.duplicates.title': 'Duplicate rows',
+  'diagnostics.hub.duplicates.body':
+    'Rows that break a uniqueness rule, and whether the index behind it is still there.',
   'shell.navShort.diagnostics': 'Diag',
   'shell.nav.vault-health': 'Secrets health',
   'shell.nav.private-vault': 'Private vault',
@@ -2243,6 +2282,44 @@ export const ar: Record<string, string> = {
     'كل بطاقة تسمي ملاحظة تسمي واحدة موجودة، وكل نقطة ملاحظة تسمي بطاقة تسمي واحدة موجودة.',
   'diagnostics.links.error': 'تعذر تشغيل الفحص، فهذه الشاشة لا تعرف شيئا بعد.',
   'diagnostics.links.failed': 'لم يعمل الإصلاح. لم يتغير شيء.',
+  'diagnostics.duplicates.title': 'صفوف مكررة',
+  'diagnostics.duplicates.subtitle':
+    'صفوف تخالف قاعدة تفرد يعتمد عليها التطبيق: شهادتان لمقرر واحد، وتسجيلان لمتعلم واحد، وقائدان لنقابة واحدة. وتقول أيضا هل الفهرس الذي كان يجب أن يمنع ذلك ما زال موجودا.',
+  'diagnostics.duplicates.state.clean': 'لا تكرار',
+  'diagnostics.duplicates.state.dirty': 'توجد صفوف مكررة',
+  'diagnostics.duplicates.error': 'تعذر تشغيل الفحص، فهذه الشاشة لا تعرف شيئا بعد.',
+  'diagnostics.duplicates.checkedAt': 'فُحص {when}',
+  'diagnostics.duplicates.clean.title': 'لا مفتاح يتكرر',
+  'diagnostics.duplicates.clean.body':
+    'كل قاعدة تفرد تفحصها هذه الشاشة سليمة في البيانات، والفهارس التي تفرضها موجودة.',
+  'diagnostics.duplicates.set.certificate.title': 'شهادة واحدة لكل مقرر',
+  'diagnostics.duplicates.set.certificate.body':
+    'الشهادة ادعاء أمام طرف ثالث، فشهادتان لمقرر واحد مشكلة ادعاء قبل أن تكون مشكلة بيانات.',
+  'diagnostics.duplicates.set.enrolment.title': 'تسجيل واحد لكل متعلم في كل مقرر',
+  'diagnostics.duplicates.set.enrolment.body':
+    'صفا تسجيل لمتعلم واحد في مقرر واحد، أيا كانت حالتهما.',
+  'diagnostics.duplicates.set.guild.title': 'قائد واحد لكل نقابة',
+  'diagnostics.duplicates.set.guild.body':
+    'النقابة بقائدين لا تستطيع أن تحدد من يتحدث باسمها. ولا شيء في المخطط يمنع ذلك.',
+  'diagnostics.duplicates.group':
+    '{count, plural, zero {لا صفوف} one {صف واحد} two {صفان} few {# صفوف} many {# صفا} other {# صف}}',
+  'diagnostics.duplicates.severity.s2': 'مشكلة ادعاء',
+  'diagnostics.duplicates.severity.ticket': 'للإصلاح',
+  'diagnostics.duplicates.constraint.present': 'الفهرس موجود',
+  'diagnostics.duplicates.constraint.absent': 'الفهرس غير موجود',
+  'diagnostics.duplicates.constraint.none': 'لا شيء يفرض ذلك',
+  'diagnostics.duplicates.liveIndex': 'يفرضه هنا {index}',
+  'diagnostics.duplicates.age': 'الأول {earliest}، والأخير {latest}',
+  'diagnostics.duplicates.unchecked.title': 'لم يُفحص',
+  'diagnostics.duplicates.unchecked.body':
+    'ما لم تستطع هذه الشاشة فحصه، ولماذا. لا شيء هنا يعني النجاح.',
+  'diagnostics.duplicates.unchecked.index': 'فهرس تفرد بلا فحص خلفه: {index}',
+  'diagnostics.duplicates.reachedLimit':
+    'قراءة وصلت إلى حد الصفوف، فالعدد في هذه الشاشة حد أدنى لا مجموع.',
+  'diagnostics.duplicates.why': 'لا شيء هنا يحذف شيئا: أي صف هو الصحيح قرار، وليس إصلاحا.',
+  'diagnostics.duplicates.recheck': 'افحص مرة أخرى',
+  'diagnostics.hub.duplicates.title': 'صفوف مكررة',
+  'diagnostics.hub.duplicates.body': 'صفوف تخالف قاعدة تفرد، وهل الفهرس الذي يفرضها ما زال موجودا.',
   'shell.navShort.diagnostics': 'تشخيص',
   'shell.nav.vault-health': 'سلامة الأسرار',
   'shell.nav.private-vault': 'الخزنة الخاصة',
