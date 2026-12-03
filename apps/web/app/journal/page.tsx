@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Bot, Calendar, PenLine, Sparkles } from 'lucide-react'
 import { dayKey } from '@learning-hub/core/src/streaks'
+import { mondayOf } from '@learning-hub/core/src/journal/week-start'
 import { journalRollover } from '@learning-hub/core/src/journal'
 import { useAiStatus } from '@/components/TransportPanel'
 import { apiGet, apiSend } from '@/lib/transport'
@@ -59,12 +60,6 @@ interface ReflectionsResponse {
 }
 
 const MOODS = ['😞', '🙁', '😐', '🙂', '😄'] as const
-
-function mondayOf(d: Date, tzOffsetMinutes = 0): string {
-  const key = dayKey(d, tzOffsetMinutes)
-  const dt = new Date(key + 'T00:00:00Z')
-  return dayKey(new Date(dt.getTime() - ((dt.getUTCDay() + 6) % 7) * 86_400_000), tzOffsetMinutes)
-}
 
 const VIEW_MODES = ['metacognitive', 'daily', 'weekly', 'history', 'log'] as const
 type ViewMode = (typeof VIEW_MODES)[number]
