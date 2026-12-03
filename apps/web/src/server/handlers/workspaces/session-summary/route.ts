@@ -21,8 +21,11 @@ const querySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
+  /* Anonymous first: a route that answers an unauthenticated caller with a validation error has
+     told them the route exists and what it wants, which is not a refusal. */
+  const principal = requirePrincipal(req)
   const q = readQuery(req, querySchema)
-  const principal = requirePrincipal(req, { workspaceId: q.workspaceId })
+  requirePrincipal(req, { workspaceId: q.workspaceId })
   // Whether the viewer may end sessions is decided here, from their own seat, and sent with the
   // counts so the console can show the control with its refusal next to it rather than hide it.
   // It is not the gate: the POST route decides again for itself before anything is ended.

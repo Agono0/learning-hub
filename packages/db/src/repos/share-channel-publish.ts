@@ -120,6 +120,8 @@ export function publishDeckUpdateFromLibrary(input: {
   manifest: ChannelManifest
   changelog: string
   now?: string
+  /** The publisher's one-line update note (UPN-001), already prepared by the caller. */
+  note?: string | null
   database?: LearningHubDB
 }): PublishFromLibraryResult {
   const database = input.database ?? getDb()
@@ -136,6 +138,6 @@ export function publishDeckUpdateFromLibrary(input: {
   }
   const latest = input.manifest.versions[input.manifest.versions.length - 1]
   const changeSummary = diffPublishableItems(latest.items, items)
-  const manifest = publishUpdate(input.manifest, items, input.changelog, input.now)
+  const manifest = publishUpdate(input.manifest, items, input.changelog, input.now, input.note ?? null)
   return { ok: true, manifest, skipped, changeSummary }
 }
