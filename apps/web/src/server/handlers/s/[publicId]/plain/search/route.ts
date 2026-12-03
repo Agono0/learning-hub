@@ -23,6 +23,11 @@ import {
 } from '@learning-hub/core/sites'
 import { withRoute } from '@/lib/api'
 import { publicSiteIdParam } from '../../../../sites/guard'
+import { allowSearch } from '../../../../../public-limits'
+import { clientHashOf } from '../../../../forms/guard'
+
+/** The most pages one search scans. A site past it gets the first pages and a line saying so. */
+const SEARCH_MAX_PAGES = 200
 
 /** The results page is a document, not data, and it is never indexed or cached. */
 const pageHeaders = {
@@ -48,6 +53,12 @@ function plainNav(items: { slug: string; title: string; children: unknown[] }[])
 }
 
 export const GET = withRoute(async (req: Request) => {
+  // Each search reads every published page, so it is counted per visitor before any read.
+  if (!allowSearch(clientHashOf(req) ?? 'direct', Date.now()))
+    return new Response('Too many searches. Try again in a minute.', {
+      status: 429,
+      headers: { ...pageHeaders, 'content-type': 'text/plain; charset=utf-8', 'retry-after': '60' },
+    })
   const publicId = publicSiteIdParam(req)
   const url = new URL(req.url)
   const query = url.searchParams.get('q') ?? ''
@@ -72,7 +83,9 @@ export const GET = withRoute(async (req: Request) => {
   // Every published page's text, gathered through the same public read the
   // pages themselves use, so the floor can never show what a page would not.
   const pages: PlainSitePageText[] = []
-  for (const slug of sitesRepo.publicSlugs(row.id)) {
+  const allSlugs = sitesRepo.publicSlugs(row.id)
+  const partial = allSlugs.length > SEARCH_MAX_PAGES
+  for (const slug of allSlugs.slice(0, SEARCH_MAX_PAGES)) {
     const read = sitesRepo.readPublicSite(publicId, slug, now)
     if (read)
       pages.push({ slug: read.page.slug, title: read.page.title, markdown: read.page.markdown })
@@ -83,6 +96,9 @@ export const GET = withRoute(async (req: Request) => {
     query,
     hits: tooShort ? [] : searchSitePages(pages, query),
     tooShort,
+    partialNote: partial
+      ? t('l7.noscript.site.search.partial').replace('{n}', String(SEARCH_MAX_PAGES))
+      : undefined,
     nav: plainNav(home.nav),
     basePath: `/api/s/${publicId}/plain`,
     searchAction: `/api/s/${publicId}/plain/search`,
