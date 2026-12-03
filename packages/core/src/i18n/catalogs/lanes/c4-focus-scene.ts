@@ -86,7 +86,7 @@ export const en: Record<string, string> = {
   'ambient.lock.announce.end': 'Session ended',
   'ambient.room.chip-ended': 'Room ended',
   'ambient.room.chip': 'In a room',
-  'ambient.room.ended-while-locked': 'The room ended. Your own session is still running.',
+  'ambient.room.ended-while-locked': 'Your own session is still running.',
   'settings.focus.scene.clock.label': 'Clock on the focus scene',
   'settings.focus.scene.clock.description':
     'Off by default. The device time only, in the format you pick, and never the time left in the session.',
@@ -186,7 +186,7 @@ export const ar: Record<string, string> = {
   'ambient.lock.announce.end': 'انتهت الجلسة',
   'ambient.room.chip-ended': 'انتهت الغرفة',
   'ambient.room.chip': 'داخل غرفة',
-  'ambient.room.ended-while-locked': 'انتهت الغرفة. جلستك أنت ما زالت تعمل.',
+  'ambient.room.ended-while-locked': 'جلستك أنت ما زالت تعمل.',
   'settings.focus.scene.clock.label': 'الساعة على مشهد التركيز',
   'settings.focus.scene.clock.description':
     'مغلقة افتراضيًا. وقت الجهاز فقط، بالتنسيق الذي تختاره، وليس الوقت المتبقي في الجلسة أبدًا.',
