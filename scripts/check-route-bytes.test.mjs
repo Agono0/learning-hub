@@ -1,6 +1,13 @@
 import assert from 'node:assert/strict'
+import { spawnSync } from 'node:child_process'
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { dirname, join } from 'node:path'
 import { test } from 'node:test'
+import { fileURLToPath } from 'node:url'
 import { ACCEPTED_CAP, firstLoadBytes, regressions, routePathOf } from './check-route-bytes.mjs'
+
+const GATE = join(dirname(fileURLToPath(import.meta.url)), 'check-route-bytes.mjs')
 
 test('routePathOf drops route groups and keeps dynamic segments', () => {
   assert.equal(routePathOf('/app/page.tsx', '/app'), '/')
@@ -162,4 +169,70 @@ test('a route that outgrows its accepted bytes names what pays the entry down', 
   const [failure] = regressions(rows, baseline, { pct: 2, kb: 8 })
   assert.equal(failure.kind, 'accepted-route-grew')
   assert.equal(failure.removal, 'the i18n split')
+})
+
+/**
+ * The gate has to be seen to fail. Every case above tests `regressions()` as a pure function, and a
+ * pure function returning a list says nothing about whether the script exits non-zero, names the
+ * route, or reads the baseline it claims to read. These run the real script, with the real bundler,
+ * against a throwaway fixture app: grow a route past its recorded bytes and the gate must go red;
+ * put the fixture back and the same command must go green again.
+ */
+function fixtureApp() {
+  const root = mkdtempSync(join(tmpdir(), 'route-bytes-gate-'))
+  const web = join(root, 'apps', 'web')
+  const app = join(web, 'app')
+  mkdirSync(join(app, 'heavy'), { recursive: true })
+  mkdirSync(join(root, 'scripts'), { recursive: true })
+  writeFileSync(
+    join(web, 'tsconfig.json'),
+    JSON.stringify({ compilerOptions: { jsx: 'react-jsx', target: 'ES2022', module: 'ESNext' } }),
+  )
+  writeFileSync(join(app, 'page.tsx'), 'export default function Page() {\n  return null\n}\n')
+  writeFileSync(
+    join(app, 'heavy', 'page.tsx'),
+    "import { weight } from './weights'\n\nexport default function Page() {\n  return weight\n}\n",
+  )
+  return { root, weights: join(app, 'heavy', 'weights.ts') }
+}
+
+/** Real bytes: `weight` reads the string, so esbuild keeps it through minification. */
+function writeWeights(path, kilobytes) {
+  writeFileSync(
+    path,
+    `export const bulk = '${'x'.repeat(kilobytes * 1024)}'\nexport const weight = bulk.length\n`,
+  )
+}
+
+function runGate(root, ...args) {
+  return spawnSync(process.execPath, [GATE, ...args], {
+    cwd: root,
+    encoding: 'utf8',
+    env: { ...process.env, ROUTE_BYTES_ROOT: root },
+  })
+}
+
+test('the gate goes red on a route that grows past its recorded bytes, and green when it is restored', () => {
+  const { root, weights } = fixtureApp()
+  try {
+    writeWeights(weights, 1)
+    const recorded = runGate(root, '--write-baseline')
+    assert.equal(recorded.status, 0, recorded.stderr)
+    assert.match(recorded.stdout, /wrote .*route-bytes-baseline\.json with 2 route\(s\)/)
+
+    // The change under review: one fixture route gets heavier.
+    writeWeights(weights, 48)
+    const red = runGate(root, '--strict')
+    assert.equal(red.status, 1, `expected the gate to fail\n${red.stdout}`)
+    assert.match(red.stdout, /FAIL \/heavy grew/)
+    assert.match(red.stdout, /1 route\(s\) regressed/)
+
+    // The fixture restored: same command, same baseline, must pass.
+    writeWeights(weights, 1)
+    const green = runGate(root, '--strict')
+    assert.equal(green.status, 0, `expected the gate to pass\n${green.stdout}`)
+    assert.match(green.stdout, /ok: no route grew past its recorded bytes/)
+  } finally {
+    rmSync(root, { recursive: true, force: true })
+  }
 })

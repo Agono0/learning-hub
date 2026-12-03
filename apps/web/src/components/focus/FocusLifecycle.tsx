@@ -51,6 +51,7 @@ import {
 import { minuteOfDay, noticeDueNow } from '@/lib/notice-policy'
 import { useMinuteOfDay, useNoticeSettings, useQuietWindow } from '@/lib/use-notice-policy'
 import { apiGet, apiSend } from '@/lib/transport'
+import { writeDeviceStorage } from '@/lib/device-storage'
 import {
   createFocusSessionController,
   type FinishExtra,
@@ -253,7 +254,7 @@ export function FocusLifecycle({
     if (document.visibilityState !== 'hidden') return
     if (draftRef.current.dnd === true || noticeSessionEnd === false) return
     const seconds = wrapUpRef.current?.focusedSeconds ?? 0
-    window.localStorage.setItem(AWAY_KEY, JSON.stringify({ minutes: seconds / 60 }))
+    writeDeviceStorage(AWAY_KEY, JSON.stringify({ minutes: seconds / 60 }))
   }, [phase, noticeSessionEnd])
   useEffect(() => {
     const show = () => {

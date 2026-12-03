@@ -48,6 +48,8 @@ export function resolveWorkspace(
 
 /** Routes that answer without a principal, each with the reason it is public. */
 export const PUBLIC_ROUTES: Readonly<Record<string, string>> = {
+  'api/platform/manifest':
+    'PUBLIC_BY_DESIGN: the web app manifest is fetched by the browser and by an install prompt before any session exists, and it answers the same document to everyone - the app name, icons, start URL, scope and the two launcher shortcuts, never workspace or learner data',
   'api/calendar.ics/[token]':
     'a calendar app subscribes by address; it cannot send a session cookie, so the address is the credential',
   'api/f/[publicId]': 'a published form, opened by whoever holds the link',
@@ -131,6 +133,10 @@ export const GUARDED_ROUTES: Readonly<Record<string, string>> = {
     'admin-only: the dry run classifies every address in a CSV against this workspace and creates nothing, but the classification names existing members and pending invites, so it requires the members.read capability for that workspace',
   'api/admin/members/import/commit':
     'admin-only: the commit sends invitations with roles, so it requires the members.read capability for that workspace and refuses rows the dry run classified as refusals',
+  'api/platform/runtime':
+    'owner-only: the report states what this device will do from the readings the browser sends and the queue it holds, and the outbox answers echo the writes back, so it requires a signed-in owner session (401 without a credential, 403 for any other principal) and writes nothing',
+  'api/platform/capabilities':
+    "owner-only: the report reads this device's platform facts, the due-card count and the settings the browser reports, and every preview echoes text the person typed, so it requires a signed-in owner session (401 without a credential, 403 for any other principal) and writes nothing",
   'api/marketplace/moderators':
     'owner-only (workspace rule 11): the handler refuses any principal that is not the install owner with a 403 owner_required, because this route grants and revokes the moderator allowlist and the allowlist cannot bootstrap itself',
   'api/nearby/conflicts':

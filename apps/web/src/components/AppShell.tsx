@@ -35,6 +35,7 @@ import {
 } from './nav'
 import { BranchedNav } from './nav/BranchedNav'
 import { PermissionNudge } from './PermissionNudge'
+import { StorageFailureNotice } from './StorageFailureNotice'
 import { TimerChip } from './TimerChip'
 import { NotificationBell } from './NotificationBell'
 import { OnDemandDialogs } from './OnDemandDialogs'
@@ -52,6 +53,7 @@ import { IconButton } from '@/ui/IconButton'
 import { LiveAnnouncerProvider } from '@/ui/LiveAnnouncer'
 import { useModalOverlay } from '@/lib/modal-overlay'
 import { OfflineBanner } from '@/ui/OfflineBanner'
+import { UpdateReadyBanner } from '@/ui/UpdateReadyBanner'
 import { useToast } from '@/ui/Toast'
 import { queryKeys } from '@/lib/query-keys'
 import { claySpring } from '@/lib/motion'
@@ -773,8 +775,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         >
           <div className="mx-auto max-w-6xl py-4 ps-[max(1rem,env(safe-area-inset-left))] pe-[max(1rem,env(safe-area-inset-right))] sm:py-6 sm:ps-[max(1.5rem,env(safe-area-inset-left))] sm:pe-[max(1.5rem,env(safe-area-inset-right))]">
             <OfflineBanner />
+            <UpdateReadyBanner />
             <UpdateController />
             <StorageWarning />
+            <StorageFailureNotice />
             <PermissionNudge />
             <NavHistoryBar />
             {children}

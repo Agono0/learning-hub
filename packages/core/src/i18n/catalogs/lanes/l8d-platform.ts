@@ -75,6 +75,11 @@ export const en: Record<string, string> = {
   'platform.shortcuts.conflicts.none': 'No two actions share a combo.',
   'platform.shortcuts.conflicts.row': '{combo} is used by {first} and {second}.',
   'platform.shortcuts.keyLanguage': 'Key names stay in English in every language.',
+  'storage.failure.title': 'This device is not saving changes',
+  'storage.failure.read':
+    'Storage is blocked, so this screen shows defaults rather than the values you saved.',
+  'storage.failure.write':
+    'Storage is full or blocked, so the change you just made applies to this visit only and will not survive a reload.',
   'route.title.settings.shortcuts': 'Shortcuts',
   'platform.storage.title': 'Storage on this device',
   'platform.storage.usage': '{used} of about {quota} used',
@@ -394,6 +399,11 @@ export const ar: Record<string, string> = {
   'platform.shortcuts.conflicts.none': 'لا يوجد اختصاران يستخدمان المفاتيح نفسها.',
   'platform.shortcuts.conflicts.row': '{combo} يستخدمه {first} و{second}.',
   'platform.shortcuts.keyLanguage': 'تبقى أسماء المفاتيح بالإنجليزية في كل اللغات.',
+  'storage.failure.title': 'هذا الجهاز لا يحفظ التغييرات',
+  'storage.failure.read':
+    'مساحة التخزين محجوبة، لذا تعرض هذه الشاشة القيم الافتراضية بدلًا من القيم التي حفظتها.',
+  'storage.failure.write':
+    'المساحة ممتلئة أو محجوبة، لذا يسري التغيير الذي أجريته الآن في هذه الزيارة فقط ولن يبقى بعد إعادة التحميل.',
   'route.title.settings.shortcuts': 'الاختصارات',
   'platform.storage.title': 'التخزين على هذا الجهاز',
   'platform.storage.usage': 'استُخدم {used} من نحو {quota}',

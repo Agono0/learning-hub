@@ -19,6 +19,7 @@ import { BackgroundPicker } from '@/components/ambient/BackgroundPicker'
 import { AmbientFace } from '@/components/ambient/AmbientFace'
 import { RoomScenePanel } from '@/components/ambient/RoomScenePanel'
 import { useStoredSetting } from '@/lib/settings-store'
+import { writeDeviceStorage } from '@/lib/device-storage'
 import { useAppTranslator } from '@/lib/use-app-translator'
 
 const CURRENT_SCENE_KEY = 'ambient.current-scene'
@@ -57,7 +58,7 @@ export default function ScenePage() {
 
   const select = (scene: Scene) => {
     setCurrent(scene)
-    window.localStorage.setItem(CURRENT_SCENE_KEY, scene.id)
+    writeDeviceStorage(CURRENT_SCENE_KEY, scene.id)
     setSwitching(false)
   }
 

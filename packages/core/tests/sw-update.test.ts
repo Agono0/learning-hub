@@ -47,9 +47,18 @@ describe('service worker update', () => {
   })
 
   it('deletes every cache that does not belong to the current version', () => {
-    const names = ['lh-sw-v1-static', 'lh-sw-v1-pages', 'lh-sw-v0-static', 'other-cache']
+    // Built from the constant, not from a literal: the point of this case is the
+    // rule, and a hardcoded version turns every bump into a false failure.
+    const names = [
+      `${CACHE_PREFIX}-static`,
+      `${CACHE_PREFIX}-pages`,
+      'lh-sw-v0-static',
+      'other-cache',
+    ]
     expect(cachesToDelete(names)).toEqual(['lh-sw-v0-static', 'other-cache'])
     expect(cachesToDelete(names, CACHE_PREFIX)).toHaveLength(2)
+    // A cache from another version is deletable, whichever version it is.
+    expect(cachesToDelete(['lh-sw-v0-static'], CACHE_PREFIX)).toEqual(['lh-sw-v0-static'])
   })
 
   it('surfaces a failed registration in settings, not only in the console', () => {

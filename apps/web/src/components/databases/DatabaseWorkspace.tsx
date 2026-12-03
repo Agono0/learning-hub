@@ -16,6 +16,7 @@ import {
 import { apiGet, apiSend } from '@/lib/transport'
 import { PropertyTypeOptions } from './PropertyTypeOptions'
 import { useStoredSetting } from '@/lib/settings-store'
+import { writeDeviceStorage } from '@/lib/device-storage'
 import {
   readViewDraft,
   viewDraftKey,
@@ -115,7 +116,7 @@ export function DatabaseWorkspace() {
     setOffset(0)
     setSearch('')
     if (!scope) return
-    localStorage.setItem('databases-active-workspace', scope)
+    writeDeviceStorage('databases-active-workspace', scope)
     let alive = true
     databaseRequest<{ databases: Summary[] }>('databases', scope)
       .then((r) => {
@@ -283,7 +284,7 @@ export function DatabaseWorkspace() {
   function carryPageScope(event: React.MouseEvent<HTMLElement>) {
     const target = event.target instanceof Element ? event.target.closest('a[href]') : null
     if (scope && target?.getAttribute('href')?.startsWith('/p?pageId='))
-      localStorage.setItem('pages-active-workspace', scope)
+      writeDeviceStorage('pages-active-workspace', scope)
   }
 
   return (
