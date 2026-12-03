@@ -12,17 +12,19 @@
  * Resolves blocked massed practice by shuffling cross-domain candidate items,
  * maximizing category entropy, and injecting contrastive discrimination cues.
  */
-import React, { useMemo, useState } from 'react'
+import React, { useMemo, useRef, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { useQuery } from '@tanstack/react-query'
 import { AlertTriangle, CheckCircle2, Layers, Play, Shuffle, Sparkles, X } from 'lucide-react'
 import { IconButton } from '@/ui'
+import { FocusTrap } from '@/ui/FocusTrap'
 import {
   computeInterleavingSchedule,
   type InterleavingItem,
   type InterleavingResult,
 } from '@learning-hub/core/interleaving'
 import { apiGet } from '@/lib/transport'
+import { useModalOverlay } from '@/lib/modal-overlay'
 import { hapticLight, hapticMedium } from '@/platform/haptics'
 import { Badge } from '@/ui/Feedback'
 
@@ -83,6 +85,11 @@ export function InterleavingSchedulerModal({
   const [sessionSize, setSessionSize] = useState<number>(18)
   const urgencyWeight = 0.6
   const [strategy, setStrategy] = useState<'interleaved' | 'blocked'>('interleaved')
+
+  // The trap is the dialog's own root: `useModalOverlay` takes body scroll and marks the page behind
+  // it inert, which `FocusTrap` alone does not do (src/lib/modal-overlay.ts).
+  const rootRef = useRef<HTMLElement | null>(null)
+  useModalOverlay(rootRef, isOpen)
 
   // Fetch available decks
   const {
@@ -183,7 +190,10 @@ export function InterleavingSchedulerModal({
   if (!isOpen) return null
 
   return (
-    <div
+    <FocusTrap
+      active
+      onEscape={onClose}
+      nodeRef={rootRef}
       className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs animate-fade-in"
       role="dialog"
       aria-modal="true"
@@ -459,6 +469,6 @@ export function InterleavingSchedulerModal({
           </button>
         </div>
       </div>
-    </div>
+    </FocusTrap>
   )
 }
