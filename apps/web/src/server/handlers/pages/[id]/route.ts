@@ -38,7 +38,7 @@ export const GET = withRoute(async (req: Request, ctx: Context) => {
   return pageAction(() => Response.json(getStoredPage(id, pageScope(req))))
 })
 export const PATCH = withRoute(async (req: Request, ctx: Context) => {
-  requirePrincipal(req, { allowMember: true })
+  const principal = requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params,
     body = await readJson(req, patch)
   return pageAction(() => {
@@ -54,18 +54,19 @@ export const PATCH = withRoute(async (req: Request, ctx: Context) => {
       workspaceId,
       pageId: id,
       action: auditActionFor(body),
+      actorId: principal.actorId,
       detail: body.title ?? Object.keys(body).join(', '),
     })
     return Response.json({ page })
   })
 })
 export const DELETE = withRoute(async (req: Request, ctx: Context) => {
-  requirePrincipal(req, { allowMember: true })
+  const principal = requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params
   return pageAction(() => {
     const workspaceId = pageScope(req, 'content.delete')
     const result = changeStoredPageTree(id, workspaceId, { kind: 'trash' })
-    appendPageAudit({ workspaceId, pageId: id, action: 'trash' })
+    appendPageAudit({ workspaceId, pageId: id, action: 'trash', actorId: principal.actorId })
     // HIS-073: a trashed page stays restorable, so the log row points at it and is not permanent.
     logDeletion({
       itemType: 'page',
