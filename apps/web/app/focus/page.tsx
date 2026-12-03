@@ -54,6 +54,14 @@ import { KeyMetricRow } from '@/components/ui/key-metric-row'
 import { SectionHeader } from '@/components/ui/section-header'
 import { IconTile } from '@/components/ui/icon-tile'
 import { ChipPicker } from '@/components/ui/chip-picker'
+import { LongSessionStudio } from '@/components/focus/LongSessionStudio'
+import { SessionReportPanel } from '@/components/focus/SessionReportPanel'
+import { FocusDayTotals, FocusScenePanel } from '@/components/focus/FocusScenePanel'
+import { FocusLockPanel, type RoomRecord } from '@/components/focus/FocusLockPanel'
+import { endRoom, joinRoom, leaveRoom } from '@learning-hub/core/focus-lock/room-lock'
+
+/** Where the study-room membership is kept, shared with any room surface. */
+const ROOM_KEY = 'focus.lock.room'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import { MixerPanel } from '@/components/ambient/MixerPanel'
@@ -383,6 +391,22 @@ export default function FocusPage() {
   const hideTitleOn = useStoredSetting<boolean>('focus.shared.hide-title') === true
   const privacy: DisplayPrivacy = { shared: sharedOn, hideTitle: hideTitleOn }
   const { t: tShared } = useAppTranslator(locale ?? 'en')
+  // Study-room membership (spec 08 file 13, AMB-1304). The locked screen renders
+  // five elements and nothing else, so the control that changes membership lives
+  // here on the page and the locked screen only shows the chip and the notices.
+  const [room, setRoom] = useState<RoomRecord>({ inRoom: false, host: false, ended: false })
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(ROOM_KEY)
+      if (raw !== null) setRoom(JSON.parse(raw) as RoomRecord)
+    } catch {
+      // A record that cannot be read means no membership, not a broken page.
+    }
+  }, [])
+  const writeRoom = useCallback((next: RoomRecord) => {
+    setRoom(next)
+    window.localStorage.setItem(ROOM_KEY, JSON.stringify(next))
+  }, [])
   const [quick, setQuick] = useState<QuickExit>(QUICK_EXIT_OFF)
 
   // The quick-exit cover is a modal takeover: it exists to hide the session from whoever walks past,
@@ -463,12 +487,13 @@ export default function FocusPage() {
   }, [])
 
   const endSession = useCallback(
-    async (completed: boolean, leakCount: number) => {
+    async (completed: boolean, leakCount: number, keepElapsed = true) => {
       if (!session || endingRef.current) return
       endingRef.current = true
       const startedAt = startedAtMs.current
       const spentMinutes = startedAt !== null ? (Date.now() - startedAt) / 60_000 : 0
-      const actualMinutes = Math.max(1, Math.round(spentMinutes * 10) / 10)
+      // "End" leaves the elapsed time out of the record; "end and keep" keeps it.
+      const actualMinutes = keepElapsed ? Math.max(1, Math.round(spentMinutes * 10) / 10) : 0
       try {
         const res = await apiSend<{ session: FocusSession; xpAwarded: number }>(
           `/api/focus/${session.id}`,
@@ -791,6 +816,48 @@ export default function FocusPage() {
         }
       />
       <FlowStatePanel />
+
+      {/* Focus scene (spec 08 file 30): the clock of the day, the dimming, the
+          time-of-day window, the room clock and the extensions. */}
+      <FocusScenePanel session={session} secondsLeft={secondsLeft} />
+
+      {/* The locked screen (spec 08 file 13): five elements, one shown shortcut, and
+          an exit that asks a two-answer question. */}
+      <div className="flex flex-wrap items-center gap-2">
+        {room.inRoom ? (
+          <>
+            <button
+              type="button"
+              onClick={() => writeRoom(endRoom(room))}
+              className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-base text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-neutral-800"
+            >
+              {tShared('c4.lock.endRoom')}
+            </button>
+            <button
+              type="button"
+              onClick={() => writeRoom(leaveRoom())}
+              className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-base text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-neutral-800"
+            >
+              {tShared('c4.lock.leaveRoom')}
+            </button>
+          </>
+        ) : (
+          <button
+            type="button"
+            onClick={() => writeRoom(joinRoom())}
+            className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-base text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-neutral-800"
+          >
+            {tShared('c4.lock.joinRoom')}
+          </button>
+        )}
+      </div>
+      <FocusLockPanel
+        session={session}
+        secondsLeft={secondsLeft}
+        phase={lifecyclePhase}
+        room={room}
+        onEnd={(keepTime) => void endSession(false, leaksRef.current, keepTime)}
+      />
 
       {xpToast && (
         <div className="celebrate rounded-xl border border-indigo-500/40 bg-indigo-500/10 px-4 py-2 text-sm text-indigo-300">
@@ -1413,6 +1480,13 @@ export default function FocusPage() {
                 hideTitles={sharedOn || hideTitleOn}
                 hiddenLabel={tShared('focus.shared.titleHidden')}
               />
+              <FocusDayTotals
+                sessions={sessions.map((row) => ({
+                  id: row.id,
+                  startedAt: row.startedAt,
+                  minutes: row.actualMinutes ?? row.plannedMinutes,
+                }))}
+              />
             </>
           )}
         </div>
@@ -1440,6 +1514,14 @@ export default function FocusPage() {
 
       {/* ─── SESSION REPORT CARD (M2-34) ─────────────────────────────────── */}
       <MaxFocusReportCard />
+
+      {/* ─── LONG SESSIONS (C4 lane B: length, overtime, extensions, the split) ── */}
+      <Reveal>
+        <LongSessionStudio />
+      </Reveal>
+      <Reveal>
+        <SessionReportPanel />
+      </Reveal>
 
       {/* ─── DETOX WIZARD (One-Time) ──────────────────────────────────────── */}
       {detox.data && !detox.data.done && (
