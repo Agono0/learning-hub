@@ -32,6 +32,7 @@ import {
   type BlockMenuItem,
 } from '@learning-hub/core/blocks/index'
 import { codePointOffset, diffText, mapOffset, utf16Offset } from '@learning-hub/core/collab-merge'
+import { EditHintChip, editHintsForCursors } from '../../collab/EditHint'
 import { RowCursors } from '../../collab/RowCursors'
 import { useCollabSession } from '../../collab/useCollabSession'
 import { useLiveFlag } from '../../collab/useLiveFlag'
@@ -751,6 +752,11 @@ export function BlockEditor({
     onRemoteText,
   })
   const cursors = useRemoteCursors({ workspaceId, pageId, enabled: liveFlag.live && loaded })
+  // COL-006 rule 8: one hint per block, from the cursors the editor already polls.
+  const editHints = useMemo(
+    () => editHintsForCursors(cursors.cursors, cursors.self, Date.now()),
+    [cursors.cursors, cursors.self],
+  )
   useEffect(
     () => () => {
       Object.values(persistTimers.current).forEach((id) => window.clearTimeout(id))
@@ -1054,6 +1060,14 @@ export function BlockEditor({
             cursors={cursors.cursors.filter((c) => c.blockId === block.id)}
             self={cursors.self}
             rowWidthPx={refs.current[block.id]?.clientWidth ?? 320}
+            t={t}
+          />
+        ) : null}
+        {block ? (
+          // COL-006 rule 8: the chip while the block is open, the margin dot once it is collapsed.
+          <EditHintChip
+            hint={editHints.get(block.id) ?? null}
+            collapsed={type === 'toggle' && props.open !== true}
             t={t}
           />
         ) : null}

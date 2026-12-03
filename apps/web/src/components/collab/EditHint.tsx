@@ -1,7 +1,34 @@
 'use client'
 import React from 'react'
-import type { EditHint } from '@learning-hub/core/collaborative'
+import { aggregateHints, type EditHint } from '@learning-hub/core/collaborative'
 import type { Translate } from './PresenceStack'
+import type { RemoteCursor } from './useRemoteCursors'
+
+/**
+ * The hints the editor should show, from the cursors it already polls (COL-006 rule 8).
+ *
+ * A cursor is the liveness signal here: the server stops returning one seconds after a person
+ * leaves a block, so a cursor in this list is a participant whose focus is fresh. Names are the
+ * handles the presence snapshot carries; the chip puts them in its tooltip and translates the
+ * count. This is the producer `aggregateHints` never had.
+ */
+export function editHintsForCursors(
+  cursors: readonly RemoteCursor[],
+  self: string,
+  now: number,
+): Map<string, EditHint> {
+  const hints = aggregateHints(
+    cursors.map((cursor) => ({
+      userId: cursor.userId,
+      name: cursor.userId,
+      blockId: cursor.blockId,
+      lastRefreshAt: now,
+      canEdit: true,
+    })),
+    { now, selfUserId: self },
+  )
+  return new Map(hints.map((hint) => [hint.blockId, hint]))
+}
 
 const t0: Translate = (key) => key
 

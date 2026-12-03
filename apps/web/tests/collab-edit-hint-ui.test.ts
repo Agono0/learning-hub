@@ -85,3 +85,47 @@ describe('EditHintChip', () => {
     expect(out).not.toContain('collab.hint')
   })
 })
+
+describe('editHintsForCursors', () => {
+  const cursor = (userId: string, blockId: string) => ({
+    userId,
+    blockId,
+    anchor: 0,
+    head: 0,
+    color: '#fff',
+  })
+
+  it('gives one hint per block and never lists the local user', async () => {
+    const { editHintsForCursors } = await import('../src/components/collab/EditHint')
+    const hints = editHintsForCursors(
+      [cursor('ann', 'b1'), cursor('nour', 'b1'), cursor('me', 'b1'), cursor('sam', 'b2')],
+      'me',
+      1_000,
+    )
+    expect(hints.size).toBe(2)
+    expect(hints.get('b1')?.names).toEqual(['ann', 'nour'])
+    expect(hints.get('b1')?.plural).toBe(true)
+    expect(hints.get('b2')?.names).toEqual(['sam'])
+  })
+
+  it('gives no hint when only the local user is in the block', async () => {
+    const { editHintsForCursors } = await import('../src/components/collab/EditHint')
+    expect(editHintsForCursors([cursor('me', 'b1')], 'me', 1_000).size).toBe(0)
+  })
+
+  it('renders the margin dot for a collapsed block and the chip otherwise', async () => {
+    const React = (await import('react')).default
+    const { renderToString } = await import('react-dom/server')
+    const { EditHintChip, editHintsForCursors } = await import('../src/components/collab/EditHint')
+    const hint = editHintsForCursors([cursor('ann', 'b1')], 'me', 1_000).get('b1') ?? null
+    const chip = renderToString(React.createElement(EditHintChip, { hint })).replace(
+      /<!-- -->/g,
+      '',
+    )
+    const dot = renderToString(
+      React.createElement(EditHintChip, { hint, collapsed: true }),
+    ).replace(/<!-- -->/g, '')
+    expect(chip).toContain('data-testid="edit-hint"')
+    expect(dot).toContain('data-testid="edit-hint-dot"')
+  })
+})
