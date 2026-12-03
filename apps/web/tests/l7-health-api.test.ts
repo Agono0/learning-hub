@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, expect, it } from 'vitest'
 import { ownerActorId, ownerHeaders } from './helpers/principal'
+import { OwnerRequest as Request } from './helpers/principal'
 
 const Req = (u: string | URL, init: RequestInit = {}) =>
   new Request(u, {
@@ -75,9 +76,12 @@ it('lists rules with state and the no-runs flag, scoped to the viewer on request
 })
 
 it('lists no notices for a quiet owner and refuses to dismiss one that is not theirs', async () => {
-  expect(
-    (await (await H.notices.GET(req('automation-notices?ownerId=u1'))).json()).notices,
-  ).toEqual([])
-  const res = await H.notices.POST(req('automation-notices', 'POST', { id: 'nope', ownerId: 'u1' }))
+  expect((await (await H.notices.GET(req('automation-notices'))).json()).notices).toEqual([])
+  const res = await H.notices.POST(req('automation-notices', 'POST', { id: 'nope' }))
   expect((await res.json()).dismissed).toBe(false)
+})
+
+it('takes the owner from the session: another ownerId is a 403', async () => {
+  const res = await H.notices.GET(req('automation-notices?ownerId=u1'))
+  expect(res.status).toBe(403)
 })

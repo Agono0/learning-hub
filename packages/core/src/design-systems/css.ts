@@ -18,7 +18,7 @@
  * Removal is the revert path: delete the `<style id="lh-design">` element and
  * the app falls back to the built-in palette (MKT-003 rule 4).
  */
-import { designSelector, DESIGN_STYLE_ELEMENT_ID } from './selector'
+import { designSelector, sanitizeDesignId, DESIGN_STYLE_ELEMENT_ID } from './selector'
 import { deriveTokens } from './derive'
 import { HUB_TOKEN_NAMES, tokenSpec } from './registry'
 import type { DesignMode, DesignSystem } from './schema'
@@ -76,7 +76,10 @@ export function generateDesignCss(doc: DesignSystem): string {
   const selector = designSelector(doc.id)
   const light = deriveTokens(doc, 'light')
   const dark = deriveTokens(doc, 'dark')
-  const header = `/* Learning HUB design "${doc.name.replace(/[*/]/g, '')}" (${doc.id}) — generated, do not edit */\n`
+  // Both halves of the header are comment-safe: the name drops comment markers and
+  // the id goes through the same sanitiser the selector uses, so header and
+  // selector always name the same design.
+  const header = `/* Learning HUB design "${doc.name.replace(/[*/]/g, '')}" (${sanitizeDesignId(doc.id)}) — generated, do not edit */\n`
   return (
     header + generateTokensCss(light, selector, 'light') + generateTokensCss(dark, selector, 'dark')
   )

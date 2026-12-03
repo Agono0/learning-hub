@@ -18,7 +18,16 @@ Acceptance:
 - The chart has a text table alternative and meets contrast rules in both modes.
   Sub-features:
 - [ ] STS-001.1 Aggregation functions in core with tests.
-- [ ] STS-001.2 Breakdown by page, tag, course, hour.
+- [~] STS-001.2 Breakdown by page, tag, course, hour. Built in
+  `packages/core/src/focus/stats-breakdown.ts`: `breakdownByPage`, `breakdownByCourse` and
+  `breakdownByTag` sum stored seconds and round once per bucket, so a breakdown cannot disagree
+  with the header above it; a session with no page or course lands in a named `none` bucket instead
+  of disappearing; a session under the minimum (five minutes by default) is counted and flagged
+  with `isShortSession`, never silently dropped; a tag bucket counts a session once per distinct
+  tag, so tag buckets can add up to more than the total and page and course buckets cannot. Hours
+  are already served by `bestHours` in `stats.ts`. Tests:
+  `packages/core/tests/focus-stats-breakdown.test.ts`. Open: the chart components and their data
+  table toggle (STS-001.3).
 - [ ] STS-001.3 Chart components with a data table toggle.
 - [ ] STS-001.4 Hijri and Gregorian month boundaries (Hijri optional).
 
@@ -45,10 +54,20 @@ Acceptance:
 
 - Changing timezone never breaks a streak by itself (day boundaries are evaluated in the timezone each session was recorded in).
 - Manual session edits are logged with before and after values and are excluded from league points.
+- **Baseline:** `[x]` `packages/core/src/focus/audit/edit-audit.ts` holds the append-only log (a duplicate id is refused, so an earlier entry cannot be rewritten), the before and after value of every field that actually changed with an unchanged edit producing no entry, the chain check that catches an edit made off the log, the league exclusion for a hand edit and for a correction while an import does not exclude, the summary of count, fields and edit window, and the notice carrying a count and field names rather than a sentence so the copy stays in the catalog; the note is referenced by id and never copied into the log. The record screen, the league read and the strings are not built.
   Sub-features:
 - [ ] STS-003.1 Rest day tokens.
+- [~] STS-003.2 Timezone-aware day boundaries. Core rules are built in
+  `packages/core/src/focus/session-integrity.ts`: `recordedDayKeys` reads each session's day in
+  the zone it was recorded in and leaves out a record whose zone cannot be known, so a move
+  between zones cannot break a streak by itself, and `streakLength` counts the run back from a
+  given day. Open: the timezone-change prompt and the streak card that reads it.
+- [~] STS-003.3 Audit log for manual edits. `manualEditAudit` builds the audit row with the
+  before and after values and marks the session `excludedFromLeague`, and `leagueSeconds` leaves
+  those sessions out of league points. Open: the stored audit table and the edit screen that
+  writes it.
 - [ ] STS-003.2 Timezone-aware day boundaries.
-- [ ] STS-003.3 Audit log for manual edits.
+- [x] STS-003.3 Audit log for manual edits.
 
 ### STS-004 [ ] Study journal
 
