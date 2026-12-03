@@ -123,13 +123,17 @@ describe('migration collisions', () => {
       const source = withoutComments(
         readFileSync(new URL(`../src/migrations/${file}`, import.meta.url), 'utf8'),
       )
+      // Backtick-quoted identifiers are legal SQLite and `schemaTableSql` emits them, so a migration
+      // generated from schema.ts quotes its tables that way. Without the backtick alternative this
+      // pattern did not match them at all - and on a backtick file it matched "IF" as the table name,
+      // so the gate reported one file colliding with itself instead of a missing claim.
       for (const match of source.matchAll(
-        /CREATE\s+TABLE(?:\s+IF\s+NOT\s+EXISTS)?\s+"?([A-Za-z0-9_]+)"?/gi,
+        /CREATE\s+TABLE(?:\s+IF\s+NOT\s+EXISTS)?\s+\\?["`]?([A-Za-z0-9_]+)\\?["`]?/gi,
       )) {
         claim(`table ${match[1]}`, file)
       }
       for (const match of source.matchAll(
-        /ALTER\s+TABLE\s+"?([A-Za-z0-9_]+)"?\s+ADD\s+COLUMN\s+"?([A-Za-z0-9_]+)"?/gi,
+        /ALTER\s+TABLE\s+\\?["`]?([A-Za-z0-9_]+)\\?["`]?\s+ADD\s+COLUMN\s+\\?["`]?([A-Za-z0-9_]+)\\?["`]?/gi,
       )) {
         claim(`column ${match[1]}.${match[2]}`, file)
       }

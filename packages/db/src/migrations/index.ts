@@ -1,5 +1,7 @@
 import { communityItemTitleVersionMigration } from './538-community-item-title-version'
+import { billingTablesMigration } from './539-billing-tables'
 import { readingBookMigration } from './541-reading-book'
+import { certificateLearnerKeyMigration } from './542-certificate-learner-key'
 /**
  * The ordered migration registry. To change the schema of EXISTING databases:
  *
@@ -700,9 +702,16 @@ export const MIGRATIONS: readonly Migration[] = [
   // A community item's title and version (SOC-701), number 538: 535 feature_flags, 536 member-end-date
   // and 537 online_themes were taken or claimed first.
   communityItemTitleVersionMigration,
+  // The six billing tables (unit C5), number 539, generated from schema.ts so the migration and the
+  // runtime create the same shape. Written on feat/unit-c5; registered here because index.ts has one
+  // writer, and a migration with no entry here never runs.
+  billingTablesMigration,
   // The book an imported EPUB becomes, its position and reader settings (18/25 EPB-002, 18/30 RDM-005/006),
   // number 541 (arrived unnumbered from feat/unit-t6; 539 billing tables and 540 collab_ops actor_id came first).
   readingBookMigration,
+  // A certificate names its learner (spec 22.9 REL-1003), number 542: the same migration feat/unit-t6
+  // carried as 536, where 536 belongs to member-end-date. One migration, one number.
+  certificateLearnerKeyMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
