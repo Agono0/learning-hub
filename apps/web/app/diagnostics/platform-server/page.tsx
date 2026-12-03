@@ -19,6 +19,7 @@
 import React from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { PageHeader } from '@/ui/PageHeader'
+import { PlatformProbePanel } from '@/components/PlatformProbePanel'
 import { apiGet } from '@/lib/transport'
 import { useAppFormatters } from '@/lib/format'
 
@@ -198,6 +199,13 @@ export default function PlatformServerDiagnosticsPage() {
           <Sections data={data} when={when} />
         </SectionBoundary>
       ) : null}
+
+      {/* The rules answered as questions, with inputs a maintainer chooses. Its own boundary: the
+          panel asks a second question of the same endpoint, and a failure there must not cost the
+          report above it. */}
+      <SectionBoundary message="The probe could not be drawn. The report above is unaffected.">
+        <PlatformProbePanel />
+      </SectionBoundary>
     </div>
   )
 }
