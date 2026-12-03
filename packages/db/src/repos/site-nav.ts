@@ -18,6 +18,7 @@ import {
 } from '@learning-hub/core/sites'
 import { getDb, type LearningHubDB } from '../index'
 import {
+  pageSearchIndex,
   siteNavItems,
   siteNotFoundPages,
   sitePages,
@@ -190,9 +191,62 @@ export function deleteRedirect(
 }
 
 /**
+ * The separator an attachment document's slug uses: `<page-slug>#<block-id>`. A site slug is
+ * lowercased ASCII with a hash suffix, so `#` cannot occur in one and the split is unambiguous.
+ */
+const ATTACHMENT_SLUG_SEPARATOR = '#'
+
+/**
+ * The rule every page the site already indexes carries, by slug. A rebuild carries a page's rule
+ * onto the files attached to it; it never supplies one of its own, because a default here would
+ * show a visitor a file the page's own rule keeps back.
+ */
+function storedAccessRules(siteId: string, db: LearningHubDB): Map<string, string | null> {
+  const rules = new Map<string, string | null>()
+  for (const row of db
+    .select()
+    .from(siteSearchDocs)
+    .where(eq(siteSearchDocs.siteId, siteId))
+    .all()) {
+    if (row.slug.includes(ATTACHMENT_SLUG_SEPARATOR)) continue
+    rules.set(row.slug, row.accessRule)
+  }
+  return rules
+}
+
+/**
+ * The indexed text of the files one page embeds, in block order. The row text starts with the file
+ * name, so a reader can find a page by the handout it carries as well as by a word inside it.
+ */
+function attachmentRows(
+  input: { pageId: string; workspaceId: string },
+  db: LearningHubDB,
+): { blockId: string; text: string }[] {
+  return db
+    .select()
+    .from(pageSearchIndex)
+    .where(
+      and(
+        eq(pageSearchIndex.pageId, input.pageId),
+        eq(pageSearchIndex.workspaceId, input.workspaceId),
+        eq(pageSearchIndex.kind, 'attachment'),
+        eq(pageSearchIndex.trashed, false),
+      ),
+    )
+    .orderBy(asc(pageSearchIndex.blockId))
+    .all()
+    .map((row) => ({ blockId: row.blockId, text: row.text }))
+}
+
+/**
  * Rebuilds the search index from the pages the site publishes now (NAV-002 rules 1 and 8): an
  * unpublished page leaves the index at publish time, not on a later sweep. Returns the page count
- * the index holds, which is what decides whether the site offers a search box.
+ * the index holds, which is what decides whether the site offers a search box; the files attached
+ * to those pages ride in the same write but do not count as pages.
+ *
+ * A page's files are rewritten in the same transaction as the page, so a page that leaves the site
+ * takes its file rows with it and a page whose rule tightens carries the new rule to them. There is
+ * no second write that could leave a file behind on the old rule.
  */
 export function rebuildSearchIndex(
   siteId: string,
@@ -208,7 +262,10 @@ export function rebuildSearchIndex(
     .orderBy(asc(sitePages.position))
     .all()
   const stored = new Map(listStoredPages(site.workspaceId, true, db).map((p) => [p.id, p]))
-  const docs = rows.map((row) => {
+  const rules = storedAccessRules(siteId, db)
+  const docs: (typeof siteSearchDocs.$inferInsert)[] = []
+  let pageCount = 0
+  for (const row of rows) {
     const page = stored.get(row.pageId)
     const title = page?.title ?? ''
     let body = ''
@@ -218,34 +275,84 @@ export function rebuildSearchIndex(
     } catch {
       body = ''
     }
-    return {
-      siteId,
-      slug: siteSlug(title, row.pageId),
-      title,
-      body,
-      accessRule: null as string | null,
-      updatedAt: now,
+    const slug = siteSlug(title, row.pageId)
+    // Copied from the page's own stored rule, never defaulted here.
+    const accessRule = rules.get(slug) ?? null
+    docs.push({ siteId, slug, title, body, accessRule, updatedAt: now })
+    pageCount += 1
+    for (const attached of attachmentRows(
+      { pageId: row.pageId, workspaceId: site.workspaceId },
+      db,
+    )) {
+      docs.push({
+        siteId,
+        slug: `${slug}${ATTACHMENT_SLUG_SEPARATOR}${attached.blockId}`,
+        title,
+        body: attached.text,
+        accessRule,
+        updatedAt: now,
+      })
     }
-  })
+  }
   db.transaction((tx) => {
     tx.delete(siteSearchDocs).where(eq(siteSearchDocs.siteId, siteId)).run()
     for (const doc of docs) tx.insert(siteSearchDocs).values(doc).run()
   })
-  return docs.length
+  return pageCount
 }
 
+/** What the index holds: pages, and the files whose text it carries beside them. */
+export function siteSearchCounts(
+  siteId: string,
+  db: LearningHubDB = getDb(),
+): { pageCount: number; attachmentCount: number } {
+  let pageCount = 0
+  let attachmentCount = 0
+  for (const row of db
+    .select()
+    .from(siteSearchDocs)
+    .where(eq(siteSearchDocs.siteId, siteId))
+    .all()) {
+    if (row.slug.includes(ATTACHMENT_SLUG_SEPARATOR)) attachmentCount += 1
+    else pageCount += 1
+  }
+  return { pageCount, attachmentCount }
+}
+
+/** The first line of an attachment row's text, which is the file name the row was written with. */
+function attachmentNameOf(body: string): string {
+  const end = body.indexOf('\n')
+  const name = (end < 0 ? body : body.slice(0, end)).trim()
+  return name.length > 0 ? name : body.slice(0, 80).trim()
+}
+
+/**
+ * The documents the site search answers from: one per published page, and one per file attached to
+ * one. The attachment's slug names its page and the block it is shown in, so a result can open the
+ * page at the file rather than at the top.
+ */
 export function listSearchDocs(siteId: string, db: LearningHubDB = getDb()): SearchDoc[] {
   return db
     .select()
     .from(siteSearchDocs)
     .where(eq(siteSearchDocs.siteId, siteId))
     .all()
-    .map((row) => ({
-      slug: row.slug,
-      title: row.title,
-      body: row.body,
-      accessRule: row.accessRule,
-    }))
+    .map((row) => {
+      const at = row.slug.indexOf(ATTACHMENT_SLUG_SEPARATOR)
+      if (at < 0) {
+        return { slug: row.slug, title: row.title, body: row.body, accessRule: row.accessRule }
+      }
+      return {
+        slug: row.slug,
+        title: row.title,
+        body: row.body,
+        accessRule: row.accessRule,
+        kind: 'attachment' as const,
+        pageSlug: row.slug.slice(0, at),
+        anchor: row.slug.slice(at + 1),
+        attachmentName: attachmentNameOf(row.body),
+      }
+    })
 }
 
 /** The owner-written text a missing path shows, or null when the owner never wrote one. */

@@ -6,11 +6,12 @@
  */
 import { and, asc, eq, notInArray } from 'drizzle-orm'
 import { toPlainText, type Runs } from '@learning-hub/core/blocks/text'
+import { normalizeSearchText } from '@learning-hub/core/sites'
 import { readPageBlocks } from './blocks'
 import { attachmentTextByBlock } from './attachment-text'
 import { listStoredPages } from './pages'
 import { getDb, type LearningHubDB } from '../index'
-import { pageSearchIndex, searchIndexState } from '../schema'
+import { pageSearchIndex, searchIndexState, sitePages } from '../schema'
 import {
   INDEX_SCHEMA_VERSION,
   type FreshnessLine,
@@ -187,7 +188,13 @@ export function readPageIndex(
     }))
 }
 
-/** The indexed rows in one workspace, which is what a workspace-scoped search reads. */
+/**
+ * The indexed rows in one workspace, which is what a workspace-scoped search reads.
+ *
+ * Matching runs through `normalizeSearchText`, the same normalizer the site search uses, on the
+ * query and on the row text: an Arabic query typed without harakat finds a word written with them,
+ * and there is one rule rather than a second copy that could drift from it.
+ */
 export function searchIndex(
   input: {
     workspaceId: string
@@ -197,12 +204,28 @@ export function searchIndex(
     /** The trash toggle: off by default, and the rows say so when on. */
     includeTrash?: boolean
     limit?: number
+    /** Only these row kinds; omitted or empty means every kind. */
+    kinds?: readonly IndexKind[]
+    /** Only pages published on this site, for a search narrowed to one site. */
+    siteId?: string
   },
   db: LearningHubDB = getDb(),
 ): IndexDumpRow[] {
-  const needle = input.query.trim().toLowerCase()
+  const needle = normalizeSearchText(input.query.trim())
   if (needle.length === 0) return []
   const scope = input.scope ?? 'all'
+  const kinds = input.kinds !== undefined && input.kinds.length > 0 ? new Set(input.kinds) : null
+  const sitePageIds =
+    input.siteId === undefined
+      ? null
+      : new Set(
+          db
+            .select({ pageId: sitePages.pageId })
+            .from(sitePages)
+            .where(eq(sitePages.siteId, input.siteId))
+            .all()
+            .map((row) => row.pageId),
+        )
   return db
     .select()
     .from(pageSearchIndex)
@@ -210,7 +233,9 @@ export function searchIndex(
     .all()
     .filter((row) => (scope === 'all' ? true : row.visibilityScope === scope))
     .filter((row) => (input.includeTrash ? true : !row.trashed))
-    .filter((row) => row.text.toLowerCase().includes(needle))
+    .filter((row) => (kinds === null ? true : kinds.has(row.kind)))
+    .filter((row) => (sitePageIds === null ? true : sitePageIds.has(row.pageId)))
+    .filter((row) => normalizeSearchText(row.text).includes(needle))
     .slice(0, Math.max(0, input.limit ?? 200))
     .map((row) => ({
       pageId: row.pageId,
