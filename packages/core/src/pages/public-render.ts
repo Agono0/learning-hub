@@ -188,6 +188,45 @@ function spansFromRuns(runs: Runs, publishedTokens: ReadonlyMap<string, string>)
  * path when this page may serve it, and a database block keeps only its visible property labels:
  * its rows belong to the view filter the databases lane owns and are not read here.
  */
+/** Keys a block keeps for the app alone: a principal, a revision, the file it points at. */
+const PRIVATE_PROP_KEYS = new Set(['private', '_v', 'fileId', 'databaseId'])
+
+/** How deep a block's own list may nest before the rest is left behind, and how long it may be. */
+const PUBLIC_LIST_DEPTH = 2
+const PUBLIC_LIST_MAX = 500
+
+/**
+ * One value from a block's own list - a table cell, a flashcard card, a step, a link row.
+ *
+ * A block's words live in `text`, but the kinds whose content is a list (table, flashcard, steps,
+ * link list, checklist) keep it in `props`, and a visitor reads the same list the page shows. So a
+ * list travels, one level of plain fields deep: words (never an address that belongs to this
+ * install), numbers, flags and nested lists to `PUBLIC_LIST_DEPTH`. Anything else stays behind.
+ */
+function publicListItem(value: unknown, depth: number): unknown {
+  if (typeof value === 'string') return isInternalAddress(value) ? undefined : value
+  if (value === null || typeof value === 'number' || typeof value === 'boolean') return value
+  if (depth >= PUBLIC_LIST_DEPTH) return undefined
+  if (Array.isArray(value)) {
+    const out: unknown[] = []
+    for (const item of value.slice(0, PUBLIC_LIST_MAX)) {
+      const kept = publicListItem(item, depth + 1)
+      if (kept !== undefined) out.push(kept)
+    }
+    return out
+  }
+  if (typeof value === 'object') {
+    const out: Record<string, unknown> = {}
+    for (const [key, inner] of Object.entries(value as Record<string, unknown>)) {
+      if (PRIVATE_PROP_KEYS.has(key)) continue
+      const kept = publicListItem(inner, depth + 1)
+      if (kept !== undefined) out[key] = kept
+    }
+    return out
+  }
+  return undefined
+}
+
 function publicProps(block: PublicBlockSource, input: PublicRenderInput): Record<string, unknown> {
   const out: Record<string, unknown> = {}
   const isDatabase = block.type.startsWith('database') || block.props.databaseId !== undefined
@@ -205,6 +244,11 @@ function publicProps(block: PublicBlockSource, input: PublicRenderInput): Record
       continue
     }
     if (value === null || typeof value === 'number' || typeof value === 'boolean') out[key] = value
+    if (Array.isArray(value)) {
+      // A block whose content is a list keeps it here: a visitor reads the same rows the page does.
+      const kept = publicListItem(value, 0)
+      if (Array.isArray(kept) && kept.length > 0) out[key] = kept
+    }
   }
   if (isDatabase) {
     delete out.databaseId
@@ -224,6 +268,9 @@ function buildTree(
     list.push(block)
     byParent.set(block.parentId, list)
   }
+  // The same order the editor and the printed sheet use (BLK-004.3): code-unit keys, then id.
+  // `localeCompare` is not that order - it collates case-insensitively, so a key like `I` and one
+  // like `a01` swap places between the canvas and the public link.
   for (const list of byParent.values()) list.sort(compareSiblings)
 
   let privateCount = 0

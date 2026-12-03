@@ -31,20 +31,20 @@ function compareCodePoints(a: string, b: string): number {
 }
 
 /** Sort rows. Name is code point order after case folding (rule 2); ties fall back to name. */
-export function sortTags(rows: readonly TagRow[], by: TagSort = 'name'): TagRow[] {
+export function sortTags<T extends TagRow>(rows: readonly T[], by: TagSort = 'name'): T[] {
   const byName = (a: TagRow, b: TagRow) => compareCodePoints(tagNameKey(a.name), tagNameKey(b.name))
-  const out = [...rows]
+  const out: T[] = [...rows]
   if (by === 'name') return out.sort(byName)
   if (by === 'count') return out.sort((a, b) => tagTotal(b) - tagTotal(a) || byName(a, b))
   return out.sort((a, b) => b.lastUsedAt - a.lastUsedAt || byName(a, b))
 }
 
 /** Filter: names that start with the text first, then names that contain it (rule 3). */
-export function filterTags(rows: readonly TagRow[], text: string): TagRow[] {
+export function filterTags<T extends TagRow>(rows: readonly T[], text: string): T[] {
   const q = tagNameKey(text.trim())
   if (q.length === 0) return [...rows]
-  const starts: TagRow[] = []
-  const contains: TagRow[] = []
+  const starts: T[] = []
+  const contains: T[] = []
   for (const r of rows) {
     const k = tagNameKey(r.name)
     if (k.startsWith(q)) starts.push(r)

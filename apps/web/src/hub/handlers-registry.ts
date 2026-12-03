@@ -361,7 +361,7 @@ import * as diagnosticsDataIntegrity from '../server/handlers/diagnostics/data-i
 import * as diagnosticsDuplicates from '../server/handlers/diagnostics/duplicates/route'
 // L2: saved page templates (spec 04 PGS-006, PGS-123).
 import * as pagesNewSettings from '../server/handlers/pages/new-settings/route'
-import * as pagesGraphPath from '../server/handlers/pages/graph/shortest-path/route'
+import * as pagesGraphPath from '../server/handlers/pages/graph/path/route'
 import * as pagesGraphCommon from '../server/handlers/pages/graph/common/route'
 import * as pagesGraphSyntheses from '../server/handlers/pages/graph/syntheses/route'
 import * as templatesRoute from '../server/handlers/templates/route'
