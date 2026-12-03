@@ -353,11 +353,13 @@ export const en: Record<string, string> = {
   'l6.importUndo.errGeneric': 'Could not undo the import. Try again in a moment.',
   'l6.importUndo.loadError': 'Could not check this import. Try again in a moment.',
   'l6.importUndo.retry': 'Try again',
+  'l6.display.fixedNote':
+    'Display options apply to reflowable text. This PDF keeps its own layout.',
+}
   'l6.cite.format.plain': 'Plain',
   'l6.cite.format.apaLike': 'APA-like',
   'l6.cite.format.mlaLike': 'MLA-like',
   'l6.meta.detected': 'Detected',
-}
   // 18.16 shelf state, filters and sort (SHE-002 to SHE-005).
   'l6.shelf.state.unread': 'Unread',
   'l6.shelf.state.reading': 'Reading',
@@ -1040,6 +1042,7 @@ export const ar: Record<string, string> = {
   'l6.importUndo.errGeneric': 'تعذّر التراجع عن الاستيراد. حاول مرة أخرى بعد قليل.',
   'l6.importUndo.loadError': 'تعذّر فحص هذا الاستيراد. حاول مرة أخرى بعد قليل.',
   'l6.importUndo.retry': 'حاول مجددًا',
+  'l6.display.fixedNote': 'خيارات العرض تنطبق على النص المتدفّق. هذا الملف يحتفظ بتنسيقه الأصلي.',
   'l6.cite.format.plain': 'بسيط',
   'l6.cite.format.apaLike': 'على نمط APA',
   'l6.cite.format.mlaLike': 'على نمط MLA',
