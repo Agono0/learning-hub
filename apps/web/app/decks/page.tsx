@@ -1,6 +1,7 @@
 'use client'
 
 import React from 'react'
+import Link from 'next/link'
 
 /**
  * Decks & Cards: deck management, card browser with filters, a
@@ -20,9 +21,11 @@ import { VacationSwitch } from '@/components/decks/VacationSwitch'
 import { CardNoteEditor, CardNoteMark } from '@/components/cards/CardNote'
 import { BulkReplaceDialog } from '@/components/cards/BulkReplaceDialog'
 import { CardVersions } from '@/components/cards/CardVersions'
+import { DeckResetSettings } from '@/components/decks/DeckResetSettings'
 import { CardDraftBar } from '@/components/cards/CardDraftBar'
 import { CardHistory } from '@/components/cards/CardHistory'
 import { DeckColorPicker } from '@/components/decks/DeckColorPicker'
+import { DeckPresetControls } from '@/components/decks/DeckPresetControls'
 import { GoalRing } from '@/components/decks/GoalRing'
 import { clearDraft, draftKey, draftOffer, saveDraft, type CardDraft } from '@/lib/card-draft'
 import { deckColorChip } from '@learning-hub/core/decks/color'
@@ -100,6 +103,7 @@ interface DeckInfo {
   newCardOrder?: string | null
   siblingHoldDays?: number | null
   easyWeekdays?: number | null
+  presetId?: number | null
   /** The day a pause ends (spec 10.35): null or absent means the deck is not paused. */
   pausedUntil?: string | null
   total: number
@@ -446,6 +450,13 @@ export default function DecksPage() {
           title={t('l7.decks.title')}
           actions={
             <div className="flex flex-wrap items-center gap-2">
+              {/* The card browser (spec 10.17) is reached from here, not from the nav. */}
+              <Link
+                className="btn-ghost border border-neutral-700 px-3 py-2 text-sm rounded-lg"
+                href="/cards"
+              >
+                {t('cards.browser.title')}
+              </Link>
               <Button
                 variant="primary"
                 onClick={() => setEditing('new')}
@@ -683,6 +694,13 @@ export default function DecksPage() {
               color={selectedDeckObj.color ?? null}
               onChanged={invalidate}
             />
+            <DeckPresetControls
+              deckId={selectedDeckObj.id}
+              deckOptions={deckOptionsOf(selectedDeckObj)}
+              presetId={selectedDeckObj.presetId ?? null}
+              onChanged={invalidate}
+            />
+            <DeckResetSettings deckId={selectedDeckObj.id} onChanged={() => void decks.refetch()} />
             <Button variant="secondary" onClick={() => setOptionsDeckId(selectedDeckObj.id)}>
               <SlidersHorizontal className="h-4 w-4" aria-hidden /> {optionsLabel}
             </Button>

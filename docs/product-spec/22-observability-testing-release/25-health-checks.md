@@ -51,7 +51,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
   - [ ] A mismatch fails the check.
 - **Test plan:** a two-build test; a mismatch test; a no-secret test.
 - **Sources:** `apps/worker/src/index.ts:117`.
-- **Baseline:** `[ ]` literal in place.
+- **Baseline:** `[x]` `resolveBuildInfo` reads `APP_VERSION`/`APP_BUILD`/`APP_CHANNEL`; the worker's `1.0.0` literal and the server's `0.1.0` literal are gone.
 - **Arabic and RTL:** Not applicable.
 
 ### REL-2609 The local server health route
@@ -103,7 +103,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
   - [ ] A down DB gives 503.
 - **Test plan:** a down-DB test; a migration-head test; a rate test.
 - **Sources:** `apps/server/src/index.ts:7`, `apps/worker/src/index.ts:113`.
-- **Baseline:** `[ ]` absent.
+- **Baseline:** `[x]` `/healthz` and `/health` are liveness; `/ready` runs the checks and answers 503 when a required one fails (REST server and worker).
 - **Arabic and RTL:** Not applicable.
 
 ### REL-2611 Health in the release check
@@ -129,7 +129,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
   - [ ] A temp DB is used.
 - **Test plan:** a wrong-version test; a timeout test; a temp-DB test.
 - **Sources:** `apps/server/src/index.ts:7`.
-- **Baseline:** `[ ]` no release check found.
+- **Baseline:** `[ ]` no release check calls readiness yet; the check scripts do not talk to a running host.
 - **Arabic and RTL:** Not applicable.
 
 ### REL-2612 What health must never expose
@@ -155,5 +155,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
   - [ ] No stack trace appears.
 - **Test plan:** a key-list test; a stack-trace test; a banner test.
 - **Sources:** `apps/worker/src/index.ts:113`.
-- **Baseline:** `[~]` worker tests exist for health `[unverified]` content.
+- **Baseline:** `[x]` `findHealthLeaks` fails a payload with a path, environment value or connection string; `/health` no longer returns the database path.
 - **Arabic and RTL:** Not applicable.

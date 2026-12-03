@@ -18,8 +18,8 @@ const querySchema = z
   .strict()
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
-  const workspaceId = pageScope(req)
+  requirePrincipal(req, { allowMember: true })
+  const workspaceId = pageScope(req, 'content.read')
   const { threshold } = readQuery(req, querySchema)
   const { concepts, edges } = pageConcepts(workspaceId)
   const report = diagnoseBottlenecks({ concepts, prereqEdges: edges, threshold })

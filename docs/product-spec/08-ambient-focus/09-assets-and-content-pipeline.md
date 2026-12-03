@@ -161,7 +161,15 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Animated images keep the first frame with a note.
 - **Test plan:** unit (conversion hashes on fixtures), UI (upload a HEIC), manual script (check output sizes).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no image pipeline.
+- **Baseline:** `[~]` the decision layer is built in `packages/core/src/ambient/image-rules.ts`,
+  the conversion is not. Built there: `bundledImageVerdict` accepts WebP and AVIF as they are,
+  keeps PNG only for transparency under 100 KB and converts JPEG, HEIC and TIFF into the bundle
+  format; `fitsLongEdge` enforces the 2560 px background cap; `uploadPlan` always stores WebP at
+  quality 82, keeps the first frame of an animated file with a note, and applies the size cap
+  after conversion, showing the resulting size when it refuses. `IMAGE_RULES` holds the numbers
+  once. Tests: `packages/core/tests/ambient-image-rules.test.ts`. Open:
+  `apps/web/src/lib/image-pipeline.ts`, the actual byte conversion, and the determinism hash test
+  on fixtures, which needs that pipeline to exist.
 - **Arabic and RTL:** No direction specific behavior; size text uses locale number formatting.
 
 ### AMB-956 Localizing bundled content names

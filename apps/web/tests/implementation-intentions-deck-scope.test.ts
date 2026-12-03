@@ -6,6 +6,7 @@
  */
 
 import { describe, expect, it } from 'vitest'
+import { OwnerRequest as Request } from './helpers/principal'
 import {
   getCanonicalPlanTemplates,
   OBSTACLE_LIBRARY,

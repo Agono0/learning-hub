@@ -59,10 +59,11 @@ beforeAll(async () => {
 
 describe('GET /api/review reads only what it needs', () => {
   it('names the candidate columns instead of selecting whole rows', () => {
-    const candidates = routeSource.slice(
-      routeSource.indexOf('const candidateRows'),
-      routeSource.indexOf('// Most recent active revlog entry'),
-    )
+    const from = routeSource.indexOf('const candidateRows')
+    const to = routeSource.indexOf('const recentByCard')
+    expect(from).toBeGreaterThan(-1)
+    expect(to).toBeGreaterThan(from)
+    const candidates = routeSource.slice(from, to)
     expect(candidates).toContain('.select({')
     for (const column of [
       'id: cards.id',
@@ -76,16 +77,15 @@ describe('GET /api/review reads only what it needs', () => {
   })
 
   it('scopes the latest-review query to the candidates', () => {
-    const recent = routeSource.slice(
-      routeSource.indexOf('const recent ='),
-      routeSource.indexOf('const recentByCard'),
-    )
-    expect(recent).toContain('card_id IN')
-    expect(recent).toContain('candidateIds')
+    // The query itself lives in latestActiveRevlogByCard (packages/db, with its own test for the
+    // SQL scoping). What the route owns is which ids it hands over: the candidates, not every card.
+    expect(routeSource).toContain('latestActiveRevlogByCard(candidateRows.map((row) => row.id))')
   })
 
   it('reads the full rows for the kept cards only', () => {
-    const after = routeSource.slice(routeSource.indexOf('const sessionIds'))
+    const sessionIdsAt = routeSource.indexOf('const sessionIds')
+    expect(sessionIdsAt).toBeGreaterThan(-1)
+    const after = routeSource.slice(sessionIdsAt)
     expect(after).toContain('inArray(cards.id, sessionIds)')
   })
 

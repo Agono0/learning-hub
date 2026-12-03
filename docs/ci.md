@@ -3,11 +3,17 @@
 CI tests the code. It never builds the Windows or Android apps and never
 publishes anything. Releases are built only when someone asks for one.
 
+**It runs on a push to `main` and on manual dispatch, and on nothing else.** `ci.yml` has no
+`pull_request` trigger, so a pull request gets no CI at all: a head is unverified until it is on
+`main`, and `main`'s run after the merge is the first one that measures it. That is a recorded
+decision (`decisions/DECISIONS.md`, `2026-12-02 - CI runs on main only`), not an accident, and
+adding a trigger is a change of that decision rather than a detail of this page. What a lane runs
+on its own branch, and how to report it, is in [`working-on-this-repo.md`](working-on-this-repo.md).
+
 ## What runs when
 
 `ci.yml` starts with a `changes` job. It runs `scripts/ci-changes.mjs`, which
-reads the files a push or pull request changed and turns them into a list of
-jobs. The rules are unit-tested in `scripts/ci-changes.test.mjs` (the `changes`
+reads the files the push changed and turns them into a list of jobs. The rules are unit-tested in `scripts/ci-changes.test.mjs` (the `changes`
 job runs that test first).
 
 | Change                                                     | What runs                                                               |
@@ -39,6 +45,19 @@ Rules that keep it safe:
   there runs the whole e2e suite.
 - An unknown file at the repo root counts as a global change and runs everything.
 - A missing or unusable diff base runs everything.
+
+## Checks that hold the docs and the suite to their word
+
+The `static` job also runs these checks that are cheap and catch drift:
+
+- `npm run check:spec` (`scripts/check-spec-honesty.mjs`): every spec entry id is
+  defined once across the whole spec tree, a folder README that states its file
+  and entry counts states the real ones, and a pinned commit is sha-shaped.
+- `npm run check:tests` (`scripts/check-test-hygiene.mjs`): a quarantined test has
+  an owner, a reason and a deadline that has not passed, and no fixture carries a
+  real mail provider address. It also prints, without failing, the files that use
+  the real clock or `Math.random`.
+- `npm run check:tooling`: the unit tests for those scripts.
 
 ## The gate
 
@@ -123,4 +142,6 @@ not build the apps and it does not trigger any release.
 ## Cost knobs
 
 - `UI_SHARDS` in `scripts/ci-changes.mjs` sets the Playwright shard count for a full run.
-- A pull request cancels its own older runs (`concurrency`).
+- `concurrency` groups by ref and never cancels a push run: while merges stream in, a cancelled
+  main run meant nothing could say whether `main` was green. Manual runs get their own group so a
+  push cannot cancel them.

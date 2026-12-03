@@ -66,6 +66,8 @@ export const WRITABLE_PROPERTY_TYPES = [
   'multi_select',
   'date',
   'checkbox',
+  'url',
+  'email',
 ] as const
 
 export type WritablePropertyType = (typeof WRITABLE_PROPERTY_TYPES)[number]
