@@ -46,6 +46,22 @@ export interface MotionSurfaceSpec {
 }
 
 export const MOTION_SURFACES = {
+  'pages.canvas': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'The page canvas is a dense reading and editing surface (blocks at their page width, an outline, a menu); blocks that slide in while a person is placing a cursor read as lag.',
+  },
+  'pages.designer': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'The page designer is a block editor with selection and drag; nothing moves except what the person moves.',
+  },
+  'public.guest-banner': {
+    archetype: 'entrance',
+    purpose: 'guide attention',
+    note: 'The guest banner settles in once on arrival so a reader sees what the session is before reading; opacity and a short rise only, instant under reduced motion.',
+    reduced: 'fade',
+  },
   'shell.route': {
     archetype: 'entrance',
     purpose: 'guide attention',

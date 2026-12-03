@@ -1,4 +1,5 @@
 'use client'
+// Motion: print-only renderer, nothing on a sheet animates, so it registers no @/motion surface.
 /**
  * A page on paper, built from its blocks (DSG-9500..DSG-9504).
  *

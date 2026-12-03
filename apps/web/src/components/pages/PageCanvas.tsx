@@ -17,6 +17,7 @@
  * `POST /api/pages/:id/restore`.
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { MotionSurface } from '@/motion'
 import * as pageRules from '@learning-hub/core/pages/index'
 import * as shareSurface from '@learning-hub/core/pages/share-surface'
 import { toPlainText } from '@learning-hub/core/blocks/text'
@@ -445,519 +446,521 @@ export function PageCanvas() {
   const canUndo = deleted ? pageRules.canUndoPageDelete(now - deleted.at) : false
 
   return (
-    <div className="mx-auto max-w-7xl p-4 sm:p-6" data-testid="page-canvas">
-      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-semibold">{t('pageCanvas.title')}</h1>
-        <div className="flex flex-wrap gap-2">
-          <a className={btn} href={`/pages/print?pageId=${encodeURIComponent(pageId)}`}>
-            {t('pageCanvas.printLink')}
-          </a>
-          <a className={btn} href="/p">
-            {t('vault.canvas.back')}
-          </a>
+    <MotionSurface id="pages.canvas">
+      <div className="mx-auto max-w-7xl p-4 sm:p-6" data-testid="page-canvas">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <h1 className="text-2xl font-semibold">{t('pageCanvas.title')}</h1>
+          <div className="flex flex-wrap gap-2">
+            <a className={btn} href={`/pages/print?pageId=${encodeURIComponent(pageId)}`}>
+              {t('pageCanvas.printLink')}
+            </a>
+            <a className={btn} href="/p">
+              {t('vault.canvas.back')}
+            </a>
+          </div>
         </div>
-      </div>
 
-      {msg && (
-        <p
-          role={msg.error ? 'alert' : 'status'}
-          className={`mb-3 break-words rounded-xl border p-3 text-sm ${msg.error ? 'border-rose-400' : ''}`}
-        >
-          {msg.text}
-        </p>
-      )}
-
-      {deleted && (
-        <div
-          role="status"
-          className="mb-3 flex flex-wrap items-center gap-3 rounded-xl border border-amber-400 p-3 text-sm"
-        >
-          <span>{t('pageCanvas.deletePending', { title: deleted.title })}</span>
-          <span
-            aria-hidden="true"
-            className="h-1 w-32 overflow-hidden rounded bg-neutral-300 dark:bg-neutral-700"
+        {msg && (
+          <p
+            role={msg.error ? 'alert' : 'status'}
+            className={`mb-3 break-words rounded-xl border p-3 text-sm ${msg.error ? 'border-rose-400' : ''}`}
           >
+            {msg.text}
+          </p>
+        )}
+
+        {deleted && (
+          <div
+            role="status"
+            className="mb-3 flex flex-wrap items-center gap-3 rounded-xl border border-amber-400 p-3 text-sm"
+          >
+            <span>{t('pageCanvas.deletePending', { title: deleted.title })}</span>
             <span
-              className="block h-full bg-amber-500"
-              style={{ width: `${Math.round(undoLeft * 100)}%` }}
+              aria-hidden="true"
+              className="h-1 w-32 overflow-hidden rounded bg-neutral-300 dark:bg-neutral-700"
+            >
+              <span
+                className="block h-full bg-amber-500"
+                style={{ width: `${Math.round(undoLeft * 100)}%` }}
+              />
+            </span>
+            {canUndo ? (
+              <button type="button" className={btn} onClick={() => void undoDelete()}>
+                {t('pageCanvas.deleteUndo')}
+              </button>
+            ) : null}
+          </div>
+        )}
+
+        <div className="mb-3 flex flex-wrap items-center gap-2">
+          <label className="flex min-w-0 flex-1 items-center gap-2 text-sm">
+            {t('pageCanvas.pages')}
+            <select
+              className={field}
+              value={pageId}
+              onChange={(e) => setPageId(e.target.value)}
+              aria-label={t('pageCanvas.pickPage')}
+            >
+              <option value="">{t('pageCanvas.pickPage')}</option>
+              {pages.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.title || t('vault.untitled')}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex min-w-0 flex-1 items-center gap-2 text-sm">
+            {t('pageCanvas.switch')}
+            <input
+              className={field}
+              value={switchQuery}
+              placeholder={t('pageCanvas.switchPlaceholder')}
+              onChange={(e) => setSwitchQuery(e.target.value)}
             />
-          </span>
-          {canUndo ? (
-            <button type="button" className={btn} onClick={() => void undoDelete()}>
-              {t('pageCanvas.deleteUndo')}
-            </button>
-          ) : null}
+          </label>
         </div>
-      )}
 
-      <div className="mb-3 flex flex-wrap items-center gap-2">
-        <label className="flex min-w-0 flex-1 items-center gap-2 text-sm">
-          {t('pageCanvas.pages')}
-          <select
-            className={field}
-            value={pageId}
-            onChange={(e) => setPageId(e.target.value)}
-            aria-label={t('pageCanvas.pickPage')}
-          >
-            <option value="">{t('pageCanvas.pickPage')}</option>
-            {pages.map((p) => (
-              <option key={p.id} value={p.id}>
-                {p.title || t('vault.untitled')}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="flex min-w-0 flex-1 items-center gap-2 text-sm">
-          {t('pageCanvas.switch')}
-          <input
-            className={field}
-            value={switchQuery}
-            placeholder={t('pageCanvas.switchPlaceholder')}
-            onChange={(e) => setSwitchQuery(e.target.value)}
-          />
-        </label>
-      </div>
-
-      {switchQuery.trim() !== '' && (
-        <ul className="mb-3 space-y-1" data-testid="page-canvas-switch">
-          {switchRows.length === 0 ? (
-            <li className="text-sm opacity-70">{t('pageCanvas.noMatches')}</li>
-          ) : (
-            switchRows.map((row) => (
-              <li key={row.id}>
-                <button
-                  type="button"
-                  className={`${btn} w-full text-start`}
-                  onClick={() => {
-                    setPageId(row.id)
-                    setSwitchQuery('')
-                  }}
-                >
-                  <span dir="auto">{row.title || t('vault.untitled')}</span>
-                  {row.path.length > 0 && (
-                    <span className="ms-2 text-xs opacity-70">{row.path.join(' / ')}</span>
-                  )}
-                </button>
-              </li>
-            ))
-          )}
-        </ul>
-      )}
-
-      {!detail ? (
-        <p className="text-sm opacity-70">{t('pageCanvas.needPage')}</p>
-      ) : (
-        <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
-          <div>
-            <div
-              className="mb-3 flex flex-wrap items-center gap-2"
-              role="toolbar"
-              aria-label={t('pageCanvas.menu')}
-            >
-              {actions.includes('rename') && (
-                <label className="flex min-w-0 items-center gap-2 text-sm">
-                  {t('vault.canvas.titleLabel')}
-                  <input
-                    className={field}
-                    value={renaming}
-                    onChange={(e) => setRenaming(e.target.value)}
-                    onBlur={() => void renamePage()}
-                  />
-                </label>
-              )}
-              {actions.includes('duplicate') && (
-                <button type="button" className={btn} onClick={() => void duplicatePage()}>
-                  {t('pageCanvas.action.duplicate')}
-                </button>
-              )}
-              {actions.includes('export') && (
-                <button type="button" className={btn} onClick={exportPage}>
-                  {t('pageCanvas.action.export')}
-                </button>
-              )}
-              {actions.includes('delete') && (
-                <button type="button" className={btn} onClick={() => void deletePage()}>
-                  {t('pageCanvas.action.delete')}
-                </button>
-              )}
-            </div>
-
-            <div className="mb-3 flex flex-wrap items-end gap-3 text-sm">
-              <div
-                role="group"
-                aria-label={t('pageCanvas.width')}
-                className="flex items-center gap-1"
-              >
-                <span className="me-1">{t('pageCanvas.width')}</span>
-                {pageRules.PAGE_WIDTH_STEPS.map((step) => (
-                  <button
-                    key={step.id}
-                    type="button"
-                    className={chip}
-                    aria-pressed={pageRules.activeStep(chosenWidth) === step.id}
-                    onClick={() => void setWidth(step.width)}
-                  >
-                    {t(`pageCanvas.width.${step.id}`)}
-                  </button>
-                ))}
-                <input
-                  type="number"
-                  min={pageRules.PAGE_WIDTH_MIN}
-                  max={pageRules.PAGE_WIDTH_MAX}
-                  className={field}
-                  aria-label={t('pageCanvas.widthCustom')}
-                  value={chosenWidth}
-                  onChange={(e) => void setWidth(Number(e.target.value))}
-                />
-              </div>
-              <label className="flex items-center gap-2">
-                {t('pageCanvas.direction')}
-                <select
-                  className={field}
-                  value={directionSetting}
-                  onChange={(e) => setDirection(e.target.value as pageRules.DirectionSetting)}
-                >
-                  <option value="auto">{t('pageCanvas.direction.auto')}</option>
-                  <option value="ltr">{t('pageCanvas.direction.ltr')}</option>
-                  <option value="rtl">{t('pageCanvas.direction.rtl')}</option>
-                </select>
-              </label>
-              <label className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  checked={singleKey}
-                  onChange={(e) => setSingleKey(e.target.checked)}
-                />
-                {t('pageCanvas.singleKey')}
-              </label>
-            </div>
-
-            <section
-              className="rounded-2xl border border-neutral-200 p-4 dark:border-neutral-700"
-              style={{ width: layout, maxWidth: '100%' }}
-              dir={direction}
-              data-testid="page-canvas-surface"
-              data-direction={direction}
-            >
-              <h2 className="mb-2 text-lg font-semibold" dir="auto">
-                {detail.page.title || t('vault.untitled')}
-              </h2>
-              {ordered.length === 0 ? (
-                <p className="text-sm opacity-70">{t('pageCanvas.blocksEmpty')}</p>
-              ) : (
-                <ul ref={blockList} className="space-y-1">
-                  {ordered.map((block, index) => (
-                    <li
-                      key={block.id}
-                      data-block={block.id}
-                      className={`flex items-start gap-2 rounded-lg p-1 ${
-                        focusedBlock === block.id ? 'ring-2 ring-sky-500' : ''
-                      }`}
-                      style={{
-                        ...pageRules.PAGE_BLOCK_BOX,
-                        marginInlineStart: block.parentId ? 16 : 0,
-                      }}
-                    >
-                      <span className={`${chip} shrink-0`}>
-                        {t(`pageCanvas.type.${block.type}`)}
-                      </span>
-                      <input
-                        className={`${field} min-w-0 flex-1`}
-                        aria-label={t('pageCanvas.blockText')}
-                        dir="auto"
-                        value={blockWords(block)}
-                        onKeyDown={(e) => onBlockKey(e, index)}
-                        onChange={(e) =>
-                          setBlocks((current) =>
-                            current.map((b) =>
-                              b.id === block.id ? { ...b, text: [{ t: e.target.value }] } : b,
-                            ),
-                          )
-                        }
-                        onBlur={(e) =>
-                          void applyOps([
-                            { kind: 'update', id: block.id, text: [{ t: e.target.value }] },
-                          ])
-                        }
-                      />
-                      <button
-                        type="button"
-                        className={chip}
-                        aria-label={t('pageCanvas.moveUp')}
-                        onClick={() => moveBlock(block, -1)}
-                      >
-                        ↑
-                      </button>
-                      <button
-                        type="button"
-                        className={chip}
-                        aria-label={t('pageCanvas.moveDown')}
-                        onClick={() => moveBlock(block, 1)}
-                      >
-                        ↓
-                      </button>
-                      <button
-                        type="button"
-                        className={chip}
-                        aria-label={t('pageCanvas.removeBlock')}
-                        onClick={() => void deleteBlock(block)}
-                      >
-                        ×
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-
-              <div className="mt-4 space-y-2 border-t border-neutral-200 pt-3 dark:border-neutral-700">
-                <div className="flex flex-wrap items-center gap-2 text-sm">
-                  <label className="flex items-center gap-2">
-                    {t('pageCanvas.blockType')}
-                    <select
-                      className={field}
-                      value={blockType}
-                      onChange={(e) => setBlockType(e.target.value)}
-                    >
-                      {BLOCK_KIND_TYPES.map((kind) => (
-                        <option key={kind} value={kind}>
-                          {t(`pageCanvas.type.${kind}`)}
-                        </option>
-                      ))}
-                    </select>
-                  </label>
-                  <input
-                    className={`${field} min-w-0 flex-1`}
-                    aria-label={t('pageCanvas.blockText')}
-                    value={blockText}
-                    onChange={(e) => setBlockText(e.target.value)}
-                  />
+        {switchQuery.trim() !== '' && (
+          <ul className="mb-3 space-y-1" data-testid="page-canvas-switch">
+            {switchRows.length === 0 ? (
+              <li className="text-sm opacity-70">{t('pageCanvas.noMatches')}</li>
+            ) : (
+              switchRows.map((row) => (
+                <li key={row.id}>
                   <button
                     type="button"
-                    className={btn}
+                    className={`${btn} w-full text-start`}
                     onClick={() => {
-                      void insertBlock(blockType, blockText)
-                      setBlockText('')
+                      setPageId(row.id)
+                      setSwitchQuery('')
                     }}
                   >
-                    {t('pageCanvas.add')}
+                    <span dir="auto">{row.title || t('vault.untitled')}</span>
+                    {row.path.length > 0 && (
+                      <span className="ms-2 text-xs opacity-70">{row.path.join(' / ')}</span>
+                    )}
                   </button>
-                </div>
-                <div className="flex flex-wrap items-center gap-2 text-sm">
-                  <input
-                    className={`${field} min-w-0 flex-1`}
-                    aria-label={t('pageCanvas.template')}
-                    placeholder={t('pageCanvas.templatePlaceholder')}
-                    value={templateText}
-                    onChange={(e) => setTemplateText(e.target.value)}
-                  />
-                  <button
-                    type="button"
-                    className={btn}
-                    disabled={templateText.trim() === ''}
-                    onClick={insertTemplate}
-                  >
-                    {t('pageCanvas.templateInsert')}
-                  </button>
-                </div>
-              </div>
-            </section>
-          </div>
+                </li>
+              ))
+            )}
+          </ul>
+        )}
 
-          <aside className="space-y-4">
-            <section
-              className="rounded-2xl border border-neutral-200 p-3 text-sm dark:border-neutral-700"
-              aria-label={t('pageCanvas.outline')}
-            >
-              <h2 className="mb-2 font-medium">{t('pageCanvas.outline')}</h2>
-              {!outline.shown ? (
-                <p className="opacity-70">{t('pageCanvas.outlineEmpty')}</p>
-              ) : (
-                <ul className="space-y-1">
-                  {outline.lines.map((line) => (
-                    <li key={line.id} style={{ marginInlineStart: (line.depth - 1) * 12 }}>
-                      <button
-                        type="button"
-                        className="w-full text-start underline-offset-2 hover:underline"
-                        aria-label={t('pageCanvas.outlineJump', { heading: line.text })}
-                        onClick={() => {
-                          const target = pageRules.outlineJump(outline.lines, line.id)
-                          if (!target) return
-                          blockList.current
-                            ?.querySelector<HTMLElement>(`[data-block="${target}"]`)
-                            ?.scrollIntoView({ block: 'center' })
-                          setFocusedBlock(target)
+        {!detail ? (
+          <p className="text-sm opacity-70">{t('pageCanvas.needPage')}</p>
+        ) : (
+          <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
+            <div>
+              <div
+                className="mb-3 flex flex-wrap items-center gap-2"
+                role="toolbar"
+                aria-label={t('pageCanvas.menu')}
+              >
+                {actions.includes('rename') && (
+                  <label className="flex min-w-0 items-center gap-2 text-sm">
+                    {t('vault.canvas.titleLabel')}
+                    <input
+                      className={field}
+                      value={renaming}
+                      onChange={(e) => setRenaming(e.target.value)}
+                      onBlur={() => void renamePage()}
+                    />
+                  </label>
+                )}
+                {actions.includes('duplicate') && (
+                  <button type="button" className={btn} onClick={() => void duplicatePage()}>
+                    {t('pageCanvas.action.duplicate')}
+                  </button>
+                )}
+                {actions.includes('export') && (
+                  <button type="button" className={btn} onClick={exportPage}>
+                    {t('pageCanvas.action.export')}
+                  </button>
+                )}
+                {actions.includes('delete') && (
+                  <button type="button" className={btn} onClick={() => void deletePage()}>
+                    {t('pageCanvas.action.delete')}
+                  </button>
+                )}
+              </div>
+
+              <div className="mb-3 flex flex-wrap items-end gap-3 text-sm">
+                <div
+                  role="group"
+                  aria-label={t('pageCanvas.width')}
+                  className="flex items-center gap-1"
+                >
+                  <span className="me-1">{t('pageCanvas.width')}</span>
+                  {pageRules.PAGE_WIDTH_STEPS.map((step) => (
+                    <button
+                      key={step.id}
+                      type="button"
+                      className={chip}
+                      aria-pressed={pageRules.activeStep(chosenWidth) === step.id}
+                      onClick={() => void setWidth(step.width)}
+                    >
+                      {t(`pageCanvas.width.${step.id}`)}
+                    </button>
+                  ))}
+                  <input
+                    type="number"
+                    min={pageRules.PAGE_WIDTH_MIN}
+                    max={pageRules.PAGE_WIDTH_MAX}
+                    className={field}
+                    aria-label={t('pageCanvas.widthCustom')}
+                    value={chosenWidth}
+                    onChange={(e) => void setWidth(Number(e.target.value))}
+                  />
+                </div>
+                <label className="flex items-center gap-2">
+                  {t('pageCanvas.direction')}
+                  <select
+                    className={field}
+                    value={directionSetting}
+                    onChange={(e) => setDirection(e.target.value as pageRules.DirectionSetting)}
+                  >
+                    <option value="auto">{t('pageCanvas.direction.auto')}</option>
+                    <option value="ltr">{t('pageCanvas.direction.ltr')}</option>
+                    <option value="rtl">{t('pageCanvas.direction.rtl')}</option>
+                  </select>
+                </label>
+                <label className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    checked={singleKey}
+                    onChange={(e) => setSingleKey(e.target.checked)}
+                  />
+                  {t('pageCanvas.singleKey')}
+                </label>
+              </div>
+
+              <section
+                className="rounded-2xl border border-neutral-200 p-4 dark:border-neutral-700"
+                style={{ width: layout, maxWidth: '100%' }}
+                dir={direction}
+                data-testid="page-canvas-surface"
+                data-direction={direction}
+              >
+                <h2 className="mb-2 text-lg font-semibold" dir="auto">
+                  {detail.page.title || t('vault.untitled')}
+                </h2>
+                {ordered.length === 0 ? (
+                  <p className="text-sm opacity-70">{t('pageCanvas.blocksEmpty')}</p>
+                ) : (
+                  <ul ref={blockList} className="space-y-1">
+                    {ordered.map((block, index) => (
+                      <li
+                        key={block.id}
+                        data-block={block.id}
+                        className={`flex items-start gap-2 rounded-lg p-1 ${
+                          focusedBlock === block.id ? 'ring-2 ring-sky-500' : ''
+                        }`}
+                        style={{
+                          ...pageRules.PAGE_BLOCK_BOX,
+                          marginInlineStart: block.parentId ? 16 : 0,
                         }}
                       >
-                        {line.text || t('pageCanvas.outlineUntitled')}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
-
-            <section
-              className="rounded-2xl border border-neutral-200 p-3 text-sm dark:border-neutral-700"
-              aria-label={t('pageCanvas.share')}
-            >
-              <h2 className="mb-2 font-medium">{t('pageCanvas.share')}</h2>
-              <ul className="mb-2 space-y-1">
-                {shareSurface.SHARE_LEVELS.map((level) => (
-                  <li key={level.level} className="flex justify-between gap-2">
-                    <span>{t(shareSurface.levelDescriptionKey(level.level))}</span>
-                    <span className="opacity-70">{level.level}</span>
-                  </li>
-                ))}
-              </ul>
-              <label className="flex items-center gap-2">
-                {t('pageCanvas.shareLink')}
-                <select
-                  className={field}
-                  value={link?.state ?? 'off'}
-                  onChange={(e) => void setLinkState(e.target.value)}
-                >
-                  {shareSurface.LINK_STATES.map((state) => (
-                    <option key={state} value={state}>
-                      {t(`pageCanvas.linkState.${state}`)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            </section>
-
-            <section
-              className="rounded-2xl border border-neutral-200 p-3 text-sm dark:border-neutral-700"
-              aria-label={t('pageCanvas.tags')}
-            >
-              <h2 className="mb-2 font-medium">{t('pageCanvas.tags')}</h2>
-              <div className="mb-2 flex flex-wrap items-center gap-2">
-                <input
-                  className={`${field} min-w-0 flex-1`}
-                  aria-label={t('pageCanvas.tagFilter')}
-                  value={tagNeedle}
-                  onChange={(e) => setTagNeedle(e.target.value)}
-                />
-                <select
-                  className={field}
-                  aria-label={t('pageCanvas.tagSort')}
-                  value={tagBy}
-                  onChange={(e) => setTagBy(e.target.value as 'name' | 'count' | 'last-used')}
-                >
-                  <option value="count">{t('pageCanvas.tagSort.count')}</option>
-                  <option value="name">{t('pageCanvas.tagSort.name')}</option>
-                  <option value="last-used">{t('pageCanvas.tagSort.lastUsed')}</option>
-                </select>
-              </div>
-              {sortedTags.length === 0 ? (
-                <p className="opacity-70">{t('pageCanvas.tagsEmpty')}</p>
-              ) : (
-                <ul className="max-h-64 space-y-1 overflow-auto">
-                  {sortedTags.map((row) => (
-                    <li key={row.key} className="flex items-center justify-between gap-2">
-                      <button
-                        type="button"
-                        className="min-w-0 truncate text-start underline-offset-2 hover:underline"
-                        onClick={() =>
-                          run(async () => {
-                            const r = await noteTags.pages(workspaceId, row.key)
-                            setPages(
-                              r.pages
-                                .map((p) => pages.find((x) => x.id === p.id) ?? null)
-                                .filter((p): p is Page => p !== null),
-                            )
-                          })
-                        }
-                      >
-                        #{row.key}
-                      </button>
-                      <span className="shrink-0 opacity-70">
-                        {pageRules.isCleanupCandidate(row)
-                          ? t('pageCanvas.tagUnused')
-                          : String(pageRules.tagTotal(row))}
-                      </span>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
-
-            <section
-              className="rounded-2xl border border-neutral-200 p-3 text-sm dark:border-neutral-700"
-              aria-label={t('pageCanvas.hub')}
-            >
-              <h2 className="mb-2 font-medium">{t('pageCanvas.hub')}</h2>
-              <p className="mb-2 opacity-70">
-                {hub.isHub
-                  ? t('pageCanvas.hubOn', {
-                      pages: String(
-                        pageRules.hubCounts(
-                          { id: detail.page.id, isHub: true, sections: hub.sections },
-                          {},
-                        ).pages,
-                      ),
-                      sections: String(hub.sections.length),
-                    })
-                  : t('pageCanvas.hubOff')}
-              </p>
-              <div className="mb-2 flex flex-wrap gap-1">
-                {pageRules.HUB_STARTERS[language].map((starter) => (
-                  <button
-                    key={starter.id}
-                    type="button"
-                    className={chip}
-                    onClick={() => startHub(starter.id)}
-                  >
-                    {starter.label}
-                  </button>
-                ))}
-              </div>
-              {hub.isHub && (
-                <ul className="space-y-1">
-                  {hubCandidates.items.length === 0 ? (
-                    <li className="opacity-70">{t('pageCanvas.hubEmpty')}</li>
-                  ) : (
-                    hubCandidates.items.slice(0, 5).map((candidate) => (
-                      <li key={candidate.id} className="flex items-center justify-between gap-2">
-                        <span className="min-w-0 truncate" dir="auto">
-                          {candidate.title || t('vault.untitled')}
+                        <span className={`${chip} shrink-0`}>
+                          {t(`pageCanvas.type.${block.type}`)}
                         </span>
+                        <input
+                          className={`${field} min-w-0 flex-1`}
+                          aria-label={t('pageCanvas.blockText')}
+                          dir="auto"
+                          value={blockWords(block)}
+                          onKeyDown={(e) => onBlockKey(e, index)}
+                          onChange={(e) =>
+                            setBlocks((current) =>
+                              current.map((b) =>
+                                b.id === block.id ? { ...b, text: [{ t: e.target.value }] } : b,
+                              ),
+                            )
+                          }
+                          onBlur={(e) =>
+                            void applyOps([
+                              { kind: 'update', id: block.id, text: [{ t: e.target.value }] },
+                            ])
+                          }
+                        />
                         <button
                           type="button"
                           className={chip}
-                          onClick={() => addCandidate(candidate.id)}
+                          aria-label={t('pageCanvas.moveUp')}
+                          onClick={() => moveBlock(block, -1)}
                         >
-                          {t('pageCanvas.hubAdd')}
+                          ↑
+                        </button>
+                        <button
+                          type="button"
+                          className={chip}
+                          aria-label={t('pageCanvas.moveDown')}
+                          onClick={() => moveBlock(block, 1)}
+                        >
+                          ↓
+                        </button>
+                        <button
+                          type="button"
+                          className={chip}
+                          aria-label={t('pageCanvas.removeBlock')}
+                          onClick={() => void deleteBlock(block)}
+                        >
+                          ×
                         </button>
                       </li>
-                    ))
-                  )}
+                    ))}
+                  </ul>
+                )}
+
+                <div className="mt-4 space-y-2 border-t border-neutral-200 pt-3 dark:border-neutral-700">
+                  <div className="flex flex-wrap items-center gap-2 text-sm">
+                    <label className="flex items-center gap-2">
+                      {t('pageCanvas.blockType')}
+                      <select
+                        className={field}
+                        value={blockType}
+                        onChange={(e) => setBlockType(e.target.value)}
+                      >
+                        {BLOCK_KIND_TYPES.map((kind) => (
+                          <option key={kind} value={kind}>
+                            {t(`pageCanvas.type.${kind}`)}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <input
+                      className={`${field} min-w-0 flex-1`}
+                      aria-label={t('pageCanvas.blockText')}
+                      value={blockText}
+                      onChange={(e) => setBlockText(e.target.value)}
+                    />
+                    <button
+                      type="button"
+                      className={btn}
+                      onClick={() => {
+                        void insertBlock(blockType, blockText)
+                        setBlockText('')
+                      }}
+                    >
+                      {t('pageCanvas.add')}
+                    </button>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-2 text-sm">
+                    <input
+                      className={`${field} min-w-0 flex-1`}
+                      aria-label={t('pageCanvas.template')}
+                      placeholder={t('pageCanvas.templatePlaceholder')}
+                      value={templateText}
+                      onChange={(e) => setTemplateText(e.target.value)}
+                    />
+                    <button
+                      type="button"
+                      className={btn}
+                      disabled={templateText.trim() === ''}
+                      onClick={insertTemplate}
+                    >
+                      {t('pageCanvas.templateInsert')}
+                    </button>
+                  </div>
+                </div>
+              </section>
+            </div>
+
+            <aside className="space-y-4">
+              <section
+                className="rounded-2xl border border-neutral-200 p-3 text-sm dark:border-neutral-700"
+                aria-label={t('pageCanvas.outline')}
+              >
+                <h2 className="mb-2 font-medium">{t('pageCanvas.outline')}</h2>
+                {!outline.shown ? (
+                  <p className="opacity-70">{t('pageCanvas.outlineEmpty')}</p>
+                ) : (
+                  <ul className="space-y-1">
+                    {outline.lines.map((line) => (
+                      <li key={line.id} style={{ marginInlineStart: (line.depth - 1) * 12 }}>
+                        <button
+                          type="button"
+                          className="w-full text-start underline-offset-2 hover:underline"
+                          aria-label={t('pageCanvas.outlineJump', { heading: line.text })}
+                          onClick={() => {
+                            const target = pageRules.outlineJump(outline.lines, line.id)
+                            if (!target) return
+                            blockList.current
+                              ?.querySelector<HTMLElement>(`[data-block="${target}"]`)
+                              ?.scrollIntoView({ block: 'center' })
+                            setFocusedBlock(target)
+                          }}
+                        >
+                          {line.text || t('pageCanvas.outlineUntitled')}
+                        </button>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+
+              <section
+                className="rounded-2xl border border-neutral-200 p-3 text-sm dark:border-neutral-700"
+                aria-label={t('pageCanvas.share')}
+              >
+                <h2 className="mb-2 font-medium">{t('pageCanvas.share')}</h2>
+                <ul className="mb-2 space-y-1">
+                  {shareSurface.SHARE_LEVELS.map((level) => (
+                    <li key={level.level} className="flex justify-between gap-2">
+                      <span>{t(shareSurface.levelDescriptionKey(level.level))}</span>
+                      <span className="opacity-70">{level.level}</span>
+                    </li>
+                  ))}
                 </ul>
-              )}
-              {hub.isHub && (
-                <button
-                  type="button"
-                  className={`${chip} mt-2`}
-                  onClick={() =>
-                    saveHub(
-                      readHub({
-                        hub: JSON.stringify(
-                          pageRules.clearHubFlag({
-                            id: detail.page.id,
-                            isHub: true,
-                            sections: hub.sections,
-                          }),
+                <label className="flex items-center gap-2">
+                  {t('pageCanvas.shareLink')}
+                  <select
+                    className={field}
+                    value={link?.state ?? 'off'}
+                    onChange={(e) => void setLinkState(e.target.value)}
+                  >
+                    {shareSurface.LINK_STATES.map((state) => (
+                      <option key={state} value={state}>
+                        {t(`pageCanvas.linkState.${state}`)}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </section>
+
+              <section
+                className="rounded-2xl border border-neutral-200 p-3 text-sm dark:border-neutral-700"
+                aria-label={t('pageCanvas.tags')}
+              >
+                <h2 className="mb-2 font-medium">{t('pageCanvas.tags')}</h2>
+                <div className="mb-2 flex flex-wrap items-center gap-2">
+                  <input
+                    className={`${field} min-w-0 flex-1`}
+                    aria-label={t('pageCanvas.tagFilter')}
+                    value={tagNeedle}
+                    onChange={(e) => setTagNeedle(e.target.value)}
+                  />
+                  <select
+                    className={field}
+                    aria-label={t('pageCanvas.tagSort')}
+                    value={tagBy}
+                    onChange={(e) => setTagBy(e.target.value as 'name' | 'count' | 'last-used')}
+                  >
+                    <option value="count">{t('pageCanvas.tagSort.count')}</option>
+                    <option value="name">{t('pageCanvas.tagSort.name')}</option>
+                    <option value="last-used">{t('pageCanvas.tagSort.lastUsed')}</option>
+                  </select>
+                </div>
+                {sortedTags.length === 0 ? (
+                  <p className="opacity-70">{t('pageCanvas.tagsEmpty')}</p>
+                ) : (
+                  <ul className="max-h-64 space-y-1 overflow-auto">
+                    {sortedTags.map((row) => (
+                      <li key={row.key} className="flex items-center justify-between gap-2">
+                        <button
+                          type="button"
+                          className="min-w-0 truncate text-start underline-offset-2 hover:underline"
+                          onClick={() =>
+                            run(async () => {
+                              const r = await noteTags.pages(workspaceId, row.key)
+                              setPages(
+                                r.pages
+                                  .map((p) => pages.find((x) => x.id === p.id) ?? null)
+                                  .filter((p): p is Page => p !== null),
+                              )
+                            })
+                          }
+                        >
+                          #{row.key}
+                        </button>
+                        <span className="shrink-0 opacity-70">
+                          {pageRules.isCleanupCandidate(row)
+                            ? t('pageCanvas.tagUnused')
+                            : String(pageRules.tagTotal(row))}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </section>
+
+              <section
+                className="rounded-2xl border border-neutral-200 p-3 text-sm dark:border-neutral-700"
+                aria-label={t('pageCanvas.hub')}
+              >
+                <h2 className="mb-2 font-medium">{t('pageCanvas.hub')}</h2>
+                <p className="mb-2 opacity-70">
+                  {hub.isHub
+                    ? t('pageCanvas.hubOn', {
+                        pages: String(
+                          pageRules.hubCounts(
+                            { id: detail.page.id, isHub: true, sections: hub.sections },
+                            {},
+                          ).pages,
                         ),
-                      }),
-                    )
-                  }
-                >
-                  {t('pageCanvas.hubClear')}
-                </button>
-              )}
-            </section>
-          </aside>
-        </div>
-      )}
-    </div>
+                        sections: String(hub.sections.length),
+                      })
+                    : t('pageCanvas.hubOff')}
+                </p>
+                <div className="mb-2 flex flex-wrap gap-1">
+                  {pageRules.HUB_STARTERS[language].map((starter) => (
+                    <button
+                      key={starter.id}
+                      type="button"
+                      className={chip}
+                      onClick={() => startHub(starter.id)}
+                    >
+                      {starter.label}
+                    </button>
+                  ))}
+                </div>
+                {hub.isHub && (
+                  <ul className="space-y-1">
+                    {hubCandidates.items.length === 0 ? (
+                      <li className="opacity-70">{t('pageCanvas.hubEmpty')}</li>
+                    ) : (
+                      hubCandidates.items.slice(0, 5).map((candidate) => (
+                        <li key={candidate.id} className="flex items-center justify-between gap-2">
+                          <span className="min-w-0 truncate" dir="auto">
+                            {candidate.title || t('vault.untitled')}
+                          </span>
+                          <button
+                            type="button"
+                            className={chip}
+                            onClick={() => addCandidate(candidate.id)}
+                          >
+                            {t('pageCanvas.hubAdd')}
+                          </button>
+                        </li>
+                      ))
+                    )}
+                  </ul>
+                )}
+                {hub.isHub && (
+                  <button
+                    type="button"
+                    className={`${chip} mt-2`}
+                    onClick={() =>
+                      saveHub(
+                        readHub({
+                          hub: JSON.stringify(
+                            pageRules.clearHubFlag({
+                              id: detail.page.id,
+                              isHub: true,
+                              sections: hub.sections,
+                            }),
+                          ),
+                        }),
+                      )
+                    }
+                  >
+                    {t('pageCanvas.hubClear')}
+                  </button>
+                )}
+              </section>
+            </aside>
+          </div>
+        )}
+      </div>
+    </MotionSurface>
   )
 }

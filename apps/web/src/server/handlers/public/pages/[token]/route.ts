@@ -25,8 +25,7 @@ import {
   listStoredPages,
   readPageBlocks,
 } from '@learning-hub/db'
-import { resolveWorkspaceSetting } from '@learning-hub/core/workspace/settings'
-import { getWorkspaceSettings } from '@learning-hub/db'
+import { pageWorkspaceAllowsGuests } from '@learning-hub/db'
 import {
   isPublishedLive,
   isValidPublishToken,
@@ -199,25 +198,12 @@ function readsAsMember(req: Request, workspaceId: string): boolean {
   }
 }
 
-/** The workspace setting that decides whether a shared link opens a guest session. */
-export const GUEST_SESSIONS_KEY = 'guestSessions'
-
 /**
- * Whether this workspace allows guest sessions on a shared link, read through the settings registry
- * every other workspace setting is read through. A key that is not declared yet, or a stored value
- * that is not a boolean, reads as off: a privacy switch that cannot be read must never open a
- * session, so the failure goes the safe way.
+ * Whether this page workspace allows guest sessions on a shared link: the `guestSessionsEnabled`
+ * column on the page workspace itself, the one place a page workspace can keep it. The admin
+ * `workspace_settings` table is keyed by the admin workspace, which a page workspace is not.
+ * A workspace that cannot be read reads as off, so a failure never opens a session.
  */
 function allowsGuestSessions(workspaceId: string): boolean {
-  try {
-    const stored = getWorkspaceSettings(workspaceId).find((row) => row.key === GUEST_SESSIONS_KEY)
-    const value = resolveWorkspaceSetting<boolean>({
-      key: GUEST_SESSIONS_KEY,
-      workspaceValue: typeof stored?.value === 'boolean' ? stored.value : undefined,
-      memberValue: undefined,
-    })
-    return value === true
-  } catch {
-    return false
-  }
+  return pageWorkspaceAllowsGuests(workspaceId)
 }

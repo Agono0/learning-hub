@@ -186,14 +186,6 @@ export const WORKSPACE_SETTINGS: readonly WorkspaceSettingDef[] = [
     minPlan: null,
   },
   {
-    key: 'guestSessions',
-    type: 'boolean',
-    default: false,
-    effect:
-      'Whether a shared page link opens a guest session for a reader with no seat in this workspace (PRO-002). Off means that reader gets the same neutral 404 as a wrong address; a member of the workspace reads the link either way, and nothing about the switch changes what a member can see.',
-    minPlan: null,
-  },
-  {
     key: 'retentionTrashDays',
     type: 'retention-days',
     default: 90,

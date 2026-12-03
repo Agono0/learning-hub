@@ -1,3 +1,4 @@
+// Motion: route wrapper only; PageCanvas registers pages.canvas through @/motion.
 import { CanvasWorkspace } from '@/components/pages/CanvasWorkspace'
 import { PageCanvas } from '@/components/pages/PageCanvas'
 

@@ -1,4 +1,5 @@
 'use client'
+// Motion: a hook with no markup; the surface it feeds (public.guest-banner) registers through @/motion.
 /**
  * The guest session a shared link opens in (spec 16.46 PRO-002), kept in the tab and nowhere else.
  *

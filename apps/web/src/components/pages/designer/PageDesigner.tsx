@@ -17,6 +17,7 @@
  * code, divider and picture-caption blocks with their own controls.
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { MotionSurface } from '@/motion'
 import type { Page } from '@learning-hub/core/pages/index'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import { BUILTIN_SPECS, textToRuns, toPlainText, type Block } from '@learning-hub/core/blocks/index'
@@ -504,226 +505,228 @@ export function PageDesigner() {
   }
 
   return (
-    <div dir={dir} className="mx-auto flex max-w-5xl flex-col gap-3 p-4">
-      <div className="flex flex-wrap items-center gap-2 print:hidden">
-        <h1 className="text-xl font-semibold">{page?.title || t('vault.untitled')}</h1>
-        {pages.length > 1 ? (
-          <select
-            className={btn}
-            aria-label={t('vault.print.page')}
-            value={pageId}
-            onChange={(event) => setPageId(event.target.value)}
-          >
-            {pages.map((entry) => (
-              <option key={entry.id} value={entry.id}>
-                {entry.title || t('vault.untitled')}
-              </option>
-            ))}
-          </select>
-        ) : null}
-        <button type="button" className={btn} onClick={() => setFindOpen((open) => !open)}>
-          {t('designer.find.open')}
-        </button>
-        <button type="button" className={btn} onClick={() => setOutlineOpen((open) => !open)}>
-          {t('designer.outline.title')}
-        </button>
-        {page ? (
-          <button
-            type="button"
-            className={btn}
-            title={t('designer.print.help')}
-            onClick={() => window.print()}
-          >
-            {t('designer.print.button')}
+    <MotionSurface id="pages.designer">
+      <div dir={dir} className="mx-auto flex max-w-5xl flex-col gap-3 p-4">
+        <div className="flex flex-wrap items-center gap-2 print:hidden">
+          <h1 className="text-xl font-semibold">{page?.title || t('vault.untitled')}</h1>
+          {pages.length > 1 ? (
+            <select
+              className={btn}
+              aria-label={t('vault.print.page')}
+              value={pageId}
+              onChange={(event) => setPageId(event.target.value)}
+            >
+              {pages.map((entry) => (
+                <option key={entry.id} value={entry.id}>
+                  {entry.title || t('vault.untitled')}
+                </option>
+              ))}
+            </select>
+          ) : null}
+          <button type="button" className={btn} onClick={() => setFindOpen((open) => !open)}>
+            {t('designer.find.open')}
           </button>
+          <button type="button" className={btn} onClick={() => setOutlineOpen((open) => !open)}>
+            {t('designer.outline.title')}
+          </button>
+          {page ? (
+            <button
+              type="button"
+              className={btn}
+              title={t('designer.print.help')}
+              onClick={() => window.print()}
+            >
+              {t('designer.print.button')}
+            </button>
+          ) : null}
+          {page ? (
+            <DesignerPageMenu
+              pageName={page.title || t('vault.untitled')}
+              actions={{
+                export: () => {
+                  window.open(
+                    `/pages/print?pageId=${encodeURIComponent(page.id)}&workspaceId=${encodeURIComponent(workspaceId)}`,
+                    '_blank',
+                  )
+                },
+              }}
+            />
+          ) : null}
+          <a className={btn} href="/p">
+            {t('vault.canvas.back')}
+          </a>
+        </div>
+
+        {error !== null ? (
+          <p role="alert" className="rounded border border-rose-300 p-2 text-sm">
+            {error}
+          </p>
         ) : null}
+        {stayed !== null ? <LockedStayedLine noticeKey={stayed} locale={locale} /> : null}
+
         {page ? (
-          <DesignerPageMenu
-            pageName={page.title || t('vault.untitled')}
-            actions={{
-              export: () => {
-                window.open(
-                  `/pages/print?pageId=${encodeURIComponent(page.id)}&workspaceId=${encodeURIComponent(workspaceId)}`,
-                  '_blank',
-                )
-              },
+          <>
+            <PageCover
+              cover={page.cover}
+              locale={locale}
+              onAdd={
+                editable
+                  ? () => {
+                      const src = window.prompt(t('designer.cover.address'), '')
+                      if (src) void patchPage({ cover: { ...(page.cover ?? {}), src } })
+                    }
+                  : undefined
+              }
+              onRemove={editable ? () => void patchPage({ cover: null }) : undefined}
+            />
+            <div className="flex flex-wrap items-center gap-2 print:hidden">
+              <PageAccentPicker
+                value={typeof page.properties?.accent === 'string' ? page.properties.accent : null}
+                surface="page"
+                onChange={(name) =>
+                  void patchPage({ properties: { ...page.properties, accent: name } })
+                }
+              />
+              <PageWidthControl
+                width={page.width ?? DEFAULT_WIDTH}
+                locale={locale}
+                saving={saving}
+                onChange={(width) => void patchPage({ width })}
+              />
+            </div>
+          </>
+        ) : null}
+
+        {hidden !== null ? (
+          <HiddenBlocksBar
+            blocks={blocks}
+            locale={locale}
+            onShow={(blockId) => {
+              const block = blocks.find((b) => b.id === blockId)
+              if (block) void save([{ kind: 'update', id: blockId, props: showBlock(block).props }])
             }}
           />
         ) : null}
-        <a className={btn} href="/p">
-          {t('vault.canvas.back')}
-        </a>
-      </div>
 
-      {error !== null ? (
-        <p role="alert" className="rounded border border-rose-300 p-2 text-sm">
-          {error}
-        </p>
-      ) : null}
-      {stayed !== null ? <LockedStayedLine noticeKey={stayed} locale={locale} /> : null}
-
-      {page ? (
-        <>
-          <PageCover
-            cover={page.cover}
+        {pinned !== null ? (
+          <PinnedBlockStrip
             locale={locale}
-            onAdd={
-              editable
-                ? () => {
-                    const src = window.prompt(t('designer.cover.address'), '')
-                    if (src) void patchPage({ cover: { ...(page.cover ?? {}), src } })
-                  }
-                : undefined
-            }
-            onRemove={editable ? () => void patchPage({ cover: null }) : undefined}
+            blockId={pinned.id}
+            onUnpin={(blockId) => {
+              const next = unpinBlock(blocks, blockId)
+              const patched = next.find((b) => b.id === blockId)
+              if (patched) void save([{ kind: 'update', id: blockId, props: patched.props }])
+            }}
+          >
+            <p className="text-sm">{textOf(pinned)}</p>
+          </PinnedBlockStrip>
+        ) : null}
+
+        {findOpen ? (
+          <PageFindBox
+            blocks={blocks}
+            onJump={(match, found) => {
+              setFind(found)
+              jumpTo(match.blockId)
+            }}
+            onClose={() => {
+              setFindOpen(false)
+              setFind(null)
+            }}
           />
-          <div className="flex flex-wrap items-center gap-2 print:hidden">
-            <PageAccentPicker
-              value={typeof page.properties?.accent === 'string' ? page.properties.accent : null}
-              surface="page"
-              onChange={(name) =>
-                void patchPage({ properties: { ...page.properties, accent: name } })
-              }
-            />
-            <PageWidthControl
-              width={page.width ?? DEFAULT_WIDTH}
-              locale={locale}
-              saving={saving}
-              onChange={(width) => void patchPage({ width })}
-            />
-          </div>
-        </>
-      ) : null}
+        ) : null}
 
-      {hidden !== null ? (
-        <HiddenBlocksBar
-          blocks={blocks}
-          locale={locale}
-          onShow={(blockId) => {
-            const block = blocks.find((b) => b.id === blockId)
-            if (block) void save([{ kind: 'update', id: blockId, props: showBlock(block).props }])
-          }}
-        />
-      ) : null}
-
-      {pinned !== null ? (
-        <PinnedBlockStrip
-          locale={locale}
-          blockId={pinned.id}
-          onUnpin={(blockId) => {
-            const next = unpinBlock(blocks, blockId)
-            const patched = next.find((b) => b.id === blockId)
-            if (patched) void save([{ kind: 'update', id: blockId, props: patched.props }])
-          }}
-        >
-          <p className="text-sm">{textOf(pinned)}</p>
-        </PinnedBlockStrip>
-      ) : null}
-
-      {findOpen ? (
-        <PageFindBox
-          blocks={blocks}
-          onJump={(match, found) => {
-            setFind(found)
-            jumpTo(match.blockId)
-          }}
-          onClose={() => {
-            setFindOpen(false)
-            setFind(null)
-          }}
-        />
-      ) : null}
-
-      {find !== null && find.matches.length > 0 ? (
-        <p role="status" className="text-xs opacity-70">
-          {t('designer.find.results', { count: find.matches.length })}
-        </p>
-      ) : null}
-
-      {outlineOpen ? (
-        <PageOutlinePanel
-          blocks={blocks}
-          locale={locale}
-          activeId={activeId}
-          onJump={jumpTo}
-          className="rounded border border-neutral-200 p-2 dark:border-neutral-700"
-        />
-      ) : null}
-
-      <div
-        onKeyDown={(event) => {
-          if (event.key === 'Escape') {
-            setSelected([])
-            return
-          }
-          if (event.key === 'Delete' && selected.length > 0) {
-            event.preventDefault()
-            deleteSelected()
-            return
-          }
-          arrows.onKeyDown(event)
-        }}
-        tabIndex={-1}
-      >
-        {!loaded ? (
-          <p role="status" className="text-sm">
-            {t('blocks.loading')}
+        {find !== null && find.matches.length > 0 ? (
+          <p role="status" className="text-xs opacity-70">
+            {t('designer.find.results', { count: find.matches.length })}
           </p>
-        ) : rows.length === 0 ? (
-          <p className="text-sm opacity-70">{t('blocks.start')}</p>
-        ) : (
-          <LongBlockPage
-            blocks={rows.map((row) => row.block)}
-            targetId={activeId ?? undefined}
-            marks={find?.byBlock}
-            renderBlock={(block, marks) => renderBlock(block, marks)}
+        ) : null}
+
+        {outlineOpen ? (
+          <PageOutlinePanel
+            blocks={blocks}
+            locale={locale}
+            activeId={activeId}
+            onJump={jumpTo}
+            className="rounded border border-neutral-200 p-2 dark:border-neutral-700"
           />
-        )}
-      </div>
+        ) : null}
 
-      {footnotes.length > 0 ? (
-        <section aria-label={t('designer.footnotes.title')} className="mt-4 border-t pt-2">
-          <h2 className="text-sm font-medium">{t('designer.footnotes.title')}</h2>
-          <ol className="mt-1 space-y-1 text-sm">
-            {footnotes.map((entry) => (
-              <li key={entry.label} data-footnote={entry.label}>
-                <span className="tabular-nums opacity-70">{entry.n}.</span> {entry.body ?? ''}
-              </li>
-            ))}
-          </ol>
-        </section>
-      ) : null}
+        <div
+          onKeyDown={(event) => {
+            if (event.key === 'Escape') {
+              setSelected([])
+              return
+            }
+            if (event.key === 'Delete' && selected.length > 0) {
+              event.preventDefault()
+              deleteSelected()
+              return
+            }
+            arrows.onKeyDown(event)
+          }}
+          tabIndex={-1}
+        >
+          {!loaded ? (
+            <p role="status" className="text-sm">
+              {t('blocks.loading')}
+            </p>
+          ) : rows.length === 0 ? (
+            <p className="text-sm opacity-70">{t('blocks.start')}</p>
+          ) : (
+            <LongBlockPage
+              blocks={rows.map((row) => row.block)}
+              targetId={activeId ?? undefined}
+              marks={find?.byBlock}
+              renderBlock={(block, marks) => renderBlock(block, marks)}
+            />
+          )}
+        </div>
 
-      {arrows.announcement !== null ? (
-        <span role="status" className="sr-only">
-          {t(arrows.announcement.key, arrows.announcement.params)}
-        </span>
-      ) : null}
+        {footnotes.length > 0 ? (
+          <section aria-label={t('designer.footnotes.title')} className="mt-4 border-t pt-2">
+            <h2 className="text-sm font-medium">{t('designer.footnotes.title')}</h2>
+            <ol className="mt-1 space-y-1 text-sm">
+              {footnotes.map((entry) => (
+                <li key={entry.label} data-footnote={entry.label}>
+                  <span className="tabular-nums opacity-70">{entry.n}.</span> {entry.body ?? ''}
+                </li>
+              ))}
+            </ol>
+          </section>
+        ) : null}
 
-      {/*
+        {arrows.announcement !== null ? (
+          <span role="status" className="sr-only">
+            {t(arrows.announcement.key, arrows.announcement.params)}
+          </span>
+        ) : null}
+
+        {/*
         The designer's own sheet (DSG-9500..9504). It stands in a portal under <body>, hidden on
         screen, and the stylesheet draws it for the browser's print and hides the editing surface,
         so pressing Print above (or Ctrl+P) puts the page's words on paper, not its controls.
       */}
-      {page ? (
-        <DesignerPrintSheet
-          title={page.title || t('vault.untitled')}
-          address={printAddress}
-          blocks={blocks}
-          dir={dir}
-        />
-      ) : null}
-
-      {editable ? (
-        <div className="print:hidden">
-          <BlockKindPicker
-            choices={kindChoices(t)}
-            onAdd={async (type) => {
-              await save([{ kind: 'insert', type, parentId: null, index: topLevel.length }])
-            }}
+        {page ? (
+          <DesignerPrintSheet
+            title={page.title || t('vault.untitled')}
+            address={printAddress}
+            blocks={blocks}
+            dir={dir}
           />
-        </div>
-      ) : null}
-    </div>
+        ) : null}
+
+        {editable ? (
+          <div className="print:hidden">
+            <BlockKindPicker
+              choices={kindChoices(t)}
+              onAdd={async (type) => {
+                await save([{ kind: 'insert', type, parentId: null, index: topLevel.length }])
+              }}
+            />
+          </div>
+        ) : null}
+      </div>
+    </MotionSurface>
   )
 }

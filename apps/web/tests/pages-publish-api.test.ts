@@ -217,13 +217,13 @@ it('publishes a page, serves it, and takes it down', async () => {
   expect(await expired.text()).toBe(await missing.text())
 })
 
-it('serves a member and refuses a stranger when guest sessions are off', async () => {
+it('serves a member and refuses a stranger when the owner turns guest sessions off', async () => {
   const pages = await import('@/server/handlers/pages/route')
   const linkAccess = await import('@/server/handlers/pages/[id]/link-access/route')
   const publish = await import('@/server/handlers/pages/[id]/publish/route')
   const publicPages = await import('@/server/handlers/public/pages/[token]/route')
   const workspaces = await import('@/server/handlers/workspaces/route')
-  const db = await import('@learning-hub/db')
+  const workspace = await import('@/server/handlers/workspaces/[id]/route')
 
   const w = await (
     await workspaces.POST(req('workspaces', 'POST', { action: 'create', name: 'Guestless' }))
@@ -250,8 +250,16 @@ it('serves a member and refuses a stranger when guest sessions are off', async (
   ).publish
   const token = state.token as string
 
-  // 1. Guest sessions are off in a fresh workspace, so a reader with no seat gets the neutral 404 -
-  // and it is the same answer, byte for byte, that a wrong address gets.
+  // 1. A fresh workspace serves its links (the switch starts on, so existing links keep working).
+  // The owner turns it off: a reader with no seat then gets the neutral 404, and it is the same
+  // answer, byte for byte, that a wrong address gets.
+  const open = await publicPages.GET(publicReq(`public/pages/${token}`), tokenCtx(token))
+  expect(open.status).toBe(200)
+  const off = await workspace.PATCH(
+    req(`workspaces/${w.workspace.id}`, 'PATCH', { guestSessions: false }),
+    ctx(w.workspace.id),
+  )
+  expect(off.status).toBe(200)
   const stranger = await publicPages.GET(publicReq(`public/pages/${token}`), tokenCtx(token))
   expect(stranger.status).toBe(404)
   const strangerBody = await stranger.text()
@@ -273,13 +281,12 @@ it('serves a member and refuses a stranger when guest sessions are off', async (
   expect(memberPayload.guest.allows).toBe(false)
   expect(JSON.stringify(memberPayload.page)).toContain('Public line')
 
-  // 3. Turning the switch on serves the stranger as a guest, and the payload says so.
-  db.setWorkspaceSetting({
-    workspaceId: w.workspace.id,
-    actorId: db.getOwnerActorId({ db: db.getDb() })!,
-    key: 'guestSessions',
-    value: true,
-  })
+  // 3. Turning the switch back on serves the stranger as a guest, and the payload says so.
+  const on = await workspace.PATCH(
+    req(`workspaces/${w.workspace.id}`, 'PATCH', { guestSessions: true }),
+    ctx(w.workspace.id),
+  )
+  expect(on.status).toBe(200)
   const guest = await publicPages.GET(publicReq(`public/pages/${token}`), tokenCtx(token))
   expect(guest.status).toBe(200)
   const guestPayload = await guest.json()

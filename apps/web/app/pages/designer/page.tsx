@@ -1,3 +1,4 @@
+// Motion: route wrapper only; PageDesigner registers pages.designer through @/motion.
 import { PageDesigner } from '@/components/pages/designer/PageDesigner'
 
 /**
