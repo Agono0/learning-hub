@@ -24,13 +24,14 @@ const schema = z
   })
   .strict()
 
-export const GET = withRoute(async (req: Request) =>
-  pageAction(() => {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
+  return pageAction(() => {
     const scope = pageScope(req)
     const month = new URL(req.url).searchParams.get('month') ?? ''
     return Response.json({ pages: dailyPagesInMonth(listStoredPages(scope), scope, month) })
-  }),
-)
+  })
+})
 export const POST = withRoute(async (req: Request) => {
   requirePrincipal(req)
   const body = await readJson(req, schema)
