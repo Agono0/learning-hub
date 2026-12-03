@@ -300,6 +300,7 @@ export * as shortcutBindings from './settings/shortcut-bindings'
 export * as reminderSchedule from './reminders/schedule'
 export * as localeNegotiation from './i18n/locale-negotiation'
 export * as messageLint from './i18n/message-lint'
+export * as teaching from './teaching'
 
 export * as linkTypes from './knowledge-graph/link-types'
 export * as wikiGrammar from './links/wiki-grammar'
