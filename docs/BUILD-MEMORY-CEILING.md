@@ -1,0 +1,84 @@
+# Building and rendering this app on a small machine
+
+Measured on 2026-12-03 on a 2 GB RAM / 1 CPU container with no swap and no root (so no swapfile).
+Every number below is an `anon-rss` figure from the kernel's OOM killer in `dmesg`, not an estimate.
+
+## The ceiling
+
+A production build of `apps/web` needs about **1.72 GB of resident memory**, held for the whole
+build (it reaches that within ~30 seconds and stays there). On a 2 GB box that leaves under 100 MB
+free, so any other process on the machine kills it. The build itself was killed twice this way:
+
+| attempt | command | outcome |
+| --- | --- | --- |
+| dev, Turbopack | `next dev` (heap 3000 / 1200 / 700) | OOM-killed while compiling the first route, `anon-rss` 1,596,632 kB |
+| dev, webpack | `next dev --webpack --disable-source-maps`, heap 900 | `FATAL ERROR: Reached heap limit` at 889 MB, ~70 s in |
+| build, Turbopack | `next build`, heap 1400 | killed at 20 min, `anon-rss` 1,716,996 kB |
+| build, Turbopack | `next build`, heap 1200 | killed at ~10 min, `anon-rss` 1,719,308 kB |
+
+**A 4 GB box (or a build run somewhere else and the output copied in) is the practical requirement.**
+This is not a flag that can be tuned down.
+
+## What one file actually costs
+
+A single `apps/web` route file run through `scripts/project-partition-tsc.sh` reports `files=1` and
+`program=2657`: the closure is 2657 files, 61% of the project's 4321 resolved files, at a 1633 MB
+peak on this 1993 MB box. The cost is not the file. It is the whole-package index behind
+`@learning-hub/db` and `@learning-hub/core` - importing either one from a route pulls the package's
+entire exported surface into the program.
+
+That is also why the numbers sit so close together. Independent runs on 2026-12-03 measured 1636 MB
+for `apps/web/src/server/admin-console.ts` (program 2639), 1661-1673 MB for three admin route
+handlers (program 2645-2646), and kills at 1691-1746 MB for five other changed files and for a
+four-file group. Same closure, different entry point.
+
+The fix is a bigger box, or declarations built elsewhere and cached: `tsc --emitDeclarationOnly`
+once, then run against the emitted `.d.ts`. No tsconfig on this box gets a web file under 1.2 GB,
+and no flag in this repository's build changes that.
+
+### A live defect this run surfaces, not a ceiling fact
+
+The same one-file run exits 1 on `packages/core/src/access/expiry-notice.ts(38,13)` with `TS18047`
+(a possibly-null value used where a non-null one is required). That is a real type error in
+`packages/core`, not a memory limit, and PR #1682 in the queue fixes it. Until it lands, any
+partition that reaches the access module reports that error before a web file is compiled.
+
+## Two things that look like fixes and are not
+
+- **Raising or lowering `--max-old-space-size` does not help.** The build reaches the same ~1.72 GB
+  with a 1200 MB cap as with a 1400 MB cap, and the dev server dies at the same point with a 700 MB
+  cap. Most of the footprint is Turbopack's native side, not the V8 heap, so GC settings never reach it.
+- **`--webpack` is not a fallback.** It dies on its own terms before memory matters:
+  `UnhandledSchemeError: Reading from "node:dns" is not handled by plugins`, with the import trace
+  `node:dns` -> `packages/core/src/node/pinned-fetch.ts` -> `src/server/pinned-fetch-node.ts`.
+  The app is Turbopack-only.
+
+## Running a server across shell calls
+
+A backgrounded process started with a plain `cmd &` is killed when the shell call that started it
+returns. Use `setsid` and give it its own log, then poll the log in later calls:
+
+```sh
+cd apps/web && NEXT_TELEMETRY_DISABLED=1 NODE_OPTIONS='--max-old-space-size=1400' \
+  setsid bash -c 'npx next build > /tmp/build.log 2>&1; echo EXIT=$? >> /tmp/build.log' \
+  </dev/null >/dev/null 2>&1 &
+```
+
+## What a render lane needs once it has a 4 GB box
+
+1. `npm ci` at the repo root, then `npm run db:push` (creates `data/learning-hub.db`).
+2. A real owner session through the repo's own pairing path, not a bypass:
+   `LEARNING_HUB_DB=<abs path> npx tsx apps/web/tests/ui/setup/pair-owner.ts /tmp/owner.json`
+   writes a Playwright `storageState` holding the `lh_session` cookie.
+3. A page workspace, or `/api/workspaces` answers empty and the security panel sits on its skeleton:
+   `POST /api/workspaces` with `{"action":"create","name":"Personal"}` and the session cookie
+   (plus `Origin` and `Sec-Fetch-Site: same-origin`, which a cookie-authenticated write requires).
+4. `next start` (a few hundred MB) and drive it with Playwright, `storageState: /tmp/owner.json`,
+   seeding `language.locale` (JSON string), `lh-theme` and `lh-onboarding-dismissed` in
+   `localStorage` before first paint.
+
+## What this means for CI
+
+CI runners have more memory, so this only bites local and agent-side verification. Any lane that
+needs to look at a page should either run on a 4 GB machine or reuse a build produced elsewhere;
+building on a 2 GB box will fail, and it will fail as a kill with no Next.js error in the log.

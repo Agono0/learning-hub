@@ -24,7 +24,7 @@ Header: derived from `packages/core/src/notification-center/index.ts`, `packages
   - [ ] The bell switch and the settings page agree after a reload.
 - **Test plan:** component test with mocked prefs and clock; manual: master off, open the app, confirm silence.
 - **Sources:** `apps/web/src/components/NotificationBell.tsx` and `packages/core/src/notification-center/index.ts` (read), folder 13 files listed above (read).
-- **Baseline:** [ ] gate integration not built; the bell does not import `evaluateDelivery`.
+- **Baseline:** [x] built: the bell's reminder runs through `planDailyReminder` in `daily-reminder.ts`, which calls `evaluateDelivery` and returns the reason it stopped. The bell imports the wrapper, not the gate, so a grep for the gate name in the bell still finds nothing.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### NTI-152 Mapping derived items to notification channels
@@ -47,5 +47,5 @@ Header: derived from `packages/core/src/notification-center/index.ts`, `packages
   - [ ] A unit test fails when a new id kind lacks a mapping.
 - **Test plan:** table test over all emitted ids.
 - **Sources:** `packages/core/src/notification-center/index.ts` (`NOTIFICATION_CHANNEL_IDS`, `REMINDER_KIND_TO_CHANNEL`, read), `packages/core/src/notifications.ts` (read).
-- **Baseline:** [ ] not built.
+- **Baseline:** [x] built: `notificationChannelFor(id)` in `packages/core/src/notifications.ts` maps `due`, `streak`, `exam:*` and `lesson:*` to their channels and returns null for an unknown kind.
 - **Arabic and RTL:** no direction-specific behavior.

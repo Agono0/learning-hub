@@ -31,12 +31,15 @@ export {
   readMotionCapability,
   useMotionCapability,
   prefersStillness,
+  useStillness,
   motionAllowed,
   richMotionAllowed,
 } from './capability'
 export type { MotionTier, MotionCapability } from './capability'
 
 export { MOTION_SURFACES, motionSurfaceSpec } from './surfaces'
+export { isRtlDocument, turnOffsets } from './direction'
+export type { TurnOffsets } from './direction'
 export type { MotionArchetype, MotionPurpose, MotionSurfaceId, MotionSurfaceSpec } from './surfaces'
 
 export {
@@ -55,4 +58,10 @@ export type { MagneticPressProps } from './primitives'
  * Re-exported so the `framer-motion` -> `motion` migration (blueprint §8, batch 7) is a
  * one-file change here plus a codemod of the existing direct imports.
  */
-export { motion, AnimatePresence, MotionConfig, useReducedMotion } from 'framer-motion'
+export {
+  motion,
+  AnimatePresence,
+  MotionConfig,
+  useReducedMotion,
+  useAnimationControls,
+} from 'framer-motion'

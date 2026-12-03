@@ -1,6 +1,10 @@
 import { withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../_collab'
 import { orphanReport } from '../_reports'
 
 /** GET /api/pages/graph/orphans?workspaceId=  pages with no links in or out. */
-export const GET = withRoute(async (req: Request) => Response.json(orphanReport(pageScope(req))))
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req, { allowMember: true })
+  return Response.json(orphanReport(pageScope(req, 'content.read')))
+})

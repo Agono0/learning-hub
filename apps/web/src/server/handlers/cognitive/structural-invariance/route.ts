@@ -17,6 +17,7 @@ import {
   generateContrastSchedule,
 } from '@learning-hub/core'
 import { readJson, readQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const planQuerySchema = z.object({
   mode: z.enum(['interleaved', 'blocked']).default('interleaved'),
@@ -90,11 +91,13 @@ function buildPlan(
 }
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const q = readQuery(req, planQuerySchema)
   return Response.json({ ok: true, plan: buildPlan(q.mode, q) })
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, planBodySchema)
   const plan = buildPlan(body.mode, body)
 
