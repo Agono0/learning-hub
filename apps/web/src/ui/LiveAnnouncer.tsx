@@ -17,6 +17,7 @@ import {
 } from './live-announcer-queue'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import { clampAnnouncement } from '@learning-hub/core/announce/policy'
+import { announcementPriority } from '@learning-hub/core/platform-accessibility'
 import { createConnectivityGate } from '@learning-hub/core/announce/save'
 import { useStoredSetting } from '@/lib/settings-store'
 
@@ -93,6 +94,11 @@ export function LiveAnnouncerProvider({ children }: LiveAnnouncerProviderProps) 
     [],
   )
 
+  // PLAT-763 rule 1: polite unless the message reports a blocking error. The region roles come
+  // from the platform rule, so a status message can never be handed the alert role by hand.
+  const polite = announcementPriority(false)
+  const assertive = announcementPriority(true)
+
   return (
     <LiveAnnouncerContext.Provider value={{ announce }}>
       {children}
@@ -100,8 +106,8 @@ export function LiveAnnouncerProvider({ children }: LiveAnnouncerProviderProps) 
       {/* Visually hidden live regions */}
       <div
         id="a11y-live-polite"
-        role="status"
-        aria-live="polite"
+        role={polite === 'assertive' ? 'alert' : 'status'}
+        aria-live={polite}
         aria-atomic="true"
         className="sr-only fixed pointer-events-none"
       >
@@ -109,8 +115,8 @@ export function LiveAnnouncerProvider({ children }: LiveAnnouncerProviderProps) 
       </div>
       <div
         id="a11y-live-assertive"
-        role="alert"
-        aria-live="assertive"
+        role={assertive === 'assertive' ? 'alert' : 'status'}
+        aria-live={assertive}
         aria-atomic="true"
         className="sr-only fixed pointer-events-none"
       >
@@ -134,7 +140,7 @@ export function useAnnounce(): (message: string, priority?: LivePriority) => voi
         if (!fallback) {
           fallback = document.createElement('div')
           fallback.id = fallbackId
-          fallback.setAttribute('aria-live', 'polite')
+          fallback.setAttribute('aria-live', announcementPriority(false))
           fallback.setAttribute('aria-atomic', 'true')
           fallback.className = 'sr-only'
           document.body.appendChild(fallback)

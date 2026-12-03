@@ -309,7 +309,7 @@ export * from './reading/reader-typography'
 export * from './reading/reader-position'
 export * from './reading/reader-fixed'
 // epub-fixed was the one reading module the barrel did not carry: ReaderBook imports imageOnlyNotice
-// from '@learning-hub/core' (since #1669), and without this line that import names a member the barrel
+// from the package root (since #1669), and without this line that import names a member the barrel
 // does not export, which is a compile error in apps/web that nothing on main could see.
 export * from './reading/epub-fixed'
 export * from './reading/reader-zoom'

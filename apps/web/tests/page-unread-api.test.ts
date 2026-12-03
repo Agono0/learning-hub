@@ -155,4 +155,60 @@ describe('unread markers', () => {
     ).json()
     expect(wrapped.nextBlockId).toBe(target.first.id)
   })
+
+  it('lists the unread blocks in page order, where a01 comes after I', async () => {
+    // Page order compares base-62 positions as plain strings, so the block at 'I' (73) is before
+    // the block at 'a01' (97). A collator puts 'a01' first, which sent the jump to the wrong block.
+    const target = page('order')
+    store.insertPageBlock({ id: 'ord-a', pageId: target.id, type: 'paragraph' })
+    store.insertPageBlock({ id: 'ord-b', pageId: target.id, type: 'paragraph' })
+    // The key is written straight into the block row: the store only generates keys like V, W, X,
+    // so a key past 'Z' has to be placed, and the row is what the unread read reads.
+    const { eq } = await import('drizzle-orm')
+    const { workspaceBlocks } = store
+    store
+      .getDb()
+      .update(workspaceBlocks)
+      .set({ position: 'a01' })
+      .where(eq(workspaceBlocks.id, 'ord-a'))
+      .run()
+    const seenAt = Date.now()
+    store.markPageSeen({ pageId: target.id, principalId: ownerActorId() }, { now: seenAt })
+    store.recordBlockEdits(
+      { pageId: target.id, blockIds: ['ord-a', 'ord-b'], principalId: 'nour' },
+      { now: seenAt + 1000 },
+    )
+    const view = await (
+      await H.unread.GET(req(`pages/${target.id}/unread?${target.scope}`), ctx(target.id))
+    ).json()
+    expect(view.blockIds).toEqual(['ord-b', 'ord-a'])
+    expect(view.firstBlockId).toBe('ord-b')
+  })
+
+  it('lists two blocks that share a position in block-id order', async () => {
+    // A merge can leave two blocks at one key (BLK-004). The tie-break is the block id, so the
+    // markers come back in the same order however the two blocks arrived.
+    const target = page('tie')
+    store.insertPageBlock({ id: 'tie-b', pageId: target.id, type: 'paragraph' })
+    store.insertPageBlock({ id: 'tie-a', pageId: target.id, type: 'paragraph' })
+    const { eq } = await import('drizzle-orm')
+    const { workspaceBlocks } = store
+    store
+      .getDb()
+      .update(workspaceBlocks)
+      .set({ position: 'a0' })
+      .where(eq(workspaceBlocks.pageId, target.id))
+      .run()
+    const seenAt = Date.now()
+    store.markPageSeen({ pageId: target.id, principalId: ownerActorId() }, { now: seenAt })
+    store.recordBlockEdits(
+      { pageId: target.id, blockIds: ['tie-a', 'tie-b'], principalId: 'nour' },
+      { now: seenAt + 1000 },
+    )
+    const view = await (
+      await H.unread.GET(req(`pages/${target.id}/unread?${target.scope}`), ctx(target.id))
+    ).json()
+    expect(view.blockIds).toEqual(['tie-a', 'tie-b'])
+    expect(view.firstBlockId).toBe('tie-a')
+  })
 })
