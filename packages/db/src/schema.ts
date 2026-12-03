@@ -4980,6 +4980,51 @@ export const commentMentions = table(
 )
 export type CommentMentionRow = typeof commentMentions.$inferSelect
 
+/** One approval rule per page (spec 09 COL-038). */
+export const reviewRules = table(
+  'review_rules',
+  {
+    id: text('id').primaryKey(),
+    pageId: text('page_id')
+      .notNull()
+      .references(() => workspacePages.id),
+    requiredApprovals: integer('required_approvals').notNull(),
+    /** JSON array of reviewer ids. */
+    reviewerIds: text('reviewer_ids').notNull(),
+    selfApproval: integer('self_approval').notNull().default(0),
+    createdBy: text('created_by').notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [index('review_rules_page_idx').on(t.pageId)],
+)
+
+export type ReviewRuleRow = typeof reviewRules.$inferSelect
+
+/** One decision on one page version (spec 09 COL-038). */
+export const reviewApprovals = table(
+  'review_approvals',
+  {
+    id: text('id').primaryKey(),
+    ruleId: text('rule_id')
+      .notNull()
+      .references(() => reviewRules.id),
+    pageId: text('page_id')
+      .notNull()
+      .references(() => workspacePages.id),
+    versionHash: text('version_hash').notNull(),
+    reviewerId: text('reviewer_id').notNull(),
+    /** approved or rejected. */
+    decision: text('decision').notNull(),
+    comment: text('comment'),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    index('review_approvals_page_idx').on(t.pageId, t.versionHash),
+    index('review_approvals_rule_idx').on(t.ruleId, t.reviewerId),
+  ],
+)
+
+export type ReviewApprovalRow = typeof reviewApprovals.$inferSelect
 /** One collaboration digest that went out (spec 09 COL-039). */
 export const digestRuns = table(
   'digest_runs',

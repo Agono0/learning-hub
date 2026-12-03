@@ -279,6 +279,7 @@ import { discoveredPeersMigration } from './421-discovered-peers'
 import { peerIdentityMigration } from './422-peer-identity'
 import { deckPauseMigration } from './429-deck-pause'
 import { vacationMigration } from './430-vacation-mode'
+import { reviewApprovalsMigration } from './527-review-approvals'
 import { digestRunsMigration } from './526-digest-runs'
 import { oneResponsePerMigration } from './493-one-response-per'
 import { sitePageLanguagesMigration } from './466-site-page-languages'
@@ -633,6 +634,8 @@ export const MIGRATIONS: readonly Migration[] = [
   plannerDayStoreMigration,
   // Collaboration digest runs (spec 09 COL-039), number 526.
   digestRunsMigration,
+  // Review rules and version-bound approvals (spec 09 COL-038), number 527.
+  reviewApprovalsMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
