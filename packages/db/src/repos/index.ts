@@ -291,6 +291,7 @@ export * as tutorPracticeSessionsRepo from './tutor-practice-sessions'
 // ==== lane A17 / spec 24 corpus additions (append-only region) ==================
 export * from './exam-corpus'
 export * from './exam-passages'
+export * from './exam-blueprints'
 // ==== end lane A17 / spec 24 corpus additions ==================================
 export * as sitesRepo from './sites'
 export * as siteNavRepo from './site-nav'

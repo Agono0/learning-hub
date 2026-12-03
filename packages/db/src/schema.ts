@@ -38,6 +38,7 @@ import type {
 import type { LhcfCourse, LhcfLesson } from '@learning-hub/core/curriculum'
 import type { MergeRecord } from '@learning-hub/core/capture/merge'
 import type { RememberedColumn } from '@learning-hub/core/databases/import-mapping-memory'
+import type { ExamBlueprintProvenance } from '@learning-hub/core/exam-blueprints'
 import type {
   ExamPassageAtVersion,
   ExamPassageFootnote,
@@ -10036,6 +10037,35 @@ export const examPassages = table(
   ],
 )
 export type ExamPassageRow = typeof examPassages.$inferSelect
+
+/**
+ * A reusable exam blueprint (spec 24/22 ARE-222): the structure of an exam
+ * without its questions, stored as the same config the simulator assembles
+ * from so applying one can never produce a format the assembly does not
+ * understand. `provenance` records where it was saved from (ARE-186) and
+ * `authorCredit` is the line shown when it is shared (ARE-195).
+ */
+export const examBlueprints = table(
+  'exam_blueprints',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    nameEn: text('name_en').notNull(),
+    nameAr: text('name_ar').notNull(),
+    /** Sections, timing and scoring exactly as the profile config holds them. */
+    config: text('config', { mode: 'json' }).$type<ExamProfileConfig>().notNull(),
+    provenance: text('provenance', { mode: 'json' }).$type<ExamBlueprintProvenance | null>(),
+    authorCredit: text('author_credit').notNull().default(''),
+    retiredAt: text('retired_at'),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [index('exam_blueprints_name_idx').on(t.nameEn)],
+)
+export type ExamBlueprintRow = typeof examBlueprints.$inferSelect
 
 // ==== end lane A17 / spec 24 corpus additions ==================================
 
