@@ -10,6 +10,7 @@
 import { z } from 'zod'
 import { confirmImportJob, getImportJob } from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const confirmSchema = z.object({
   fingerprint: z.string().min(1, 'fingerprint required'),
@@ -27,6 +28,7 @@ interface StoredPayload {
 }
 
 export const POST = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
+  requirePrincipal(req)
   const { id } = await ctx.params
   const jobId = Number(id)
   if (!Number.isInteger(jobId) || jobId <= 0) {

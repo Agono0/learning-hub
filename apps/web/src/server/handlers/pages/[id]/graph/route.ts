@@ -7,7 +7,7 @@ type Context = { params: Promise<{ id: string }> }
 
 /** GET /api/pages/:id/graph?workspaceId=&depth=1..5  the neighbourhood of one page, links followed both ways. */
 export const GET = withRoute(async (req: Request, ctx: Context) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params
   const depth = Number(new URL(req.url).searchParams.get('depth') ?? '1')
   return pageAction(() =>

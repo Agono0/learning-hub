@@ -6,16 +6,23 @@ import { historyAction } from '../route'
 
 type Context = { params: Promise<{ id: string }> }
 
+/** Both verbs act on the page's stored history, so both need the caller's identity. */
+function identify(req: Request): void {
+  requirePrincipal(req, {
+    workspaceId: new URL(req.url).searchParams.get('workspaceId') ?? undefined,
+  })
+}
+
 /** What the retention rules would delete now. */
 export const GET = withRoute(async (req: Request, ctx: Context) => {
-  requirePrincipal(req)
+  identify(req)
   const { id } = await ctx.params
   return historyAction(() => Response.json(planStoredPageRetention(id, pageScope(req))))
 })
 
 /** Delete them. */
 export const POST = withRoute(async (req: Request, ctx: Context) => {
-  requirePrincipal(req)
+  identify(req)
   const { id } = await ctx.params
   return historyAction(() => Response.json(applyStoredPageRetention(id, pageScope(req))))
 })

@@ -77,10 +77,11 @@ export const PATCH = withRoute(async (req: Request, { params }: Params) => {
 })
 
 /** DELETE /api/goals/[id] */
-export async function DELETE(_req: Request, { params }: Params) {
+export const DELETE = withRoute(async (req: Request, { params }: Params) => {
+  requirePrincipal(req)
   const { id } = await params
   const goalId = Number.parseInt(id, 10)
   if (!Number.isInteger(goalId)) return Response.json({ error: 'Invalid id' }, { status: 400 })
   deleteGoal(goalId)
   return Response.json({ ok: true })
-}
+})

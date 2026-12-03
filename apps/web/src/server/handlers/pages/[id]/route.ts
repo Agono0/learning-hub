@@ -33,12 +33,12 @@ const patch = z
   .strict()
 type Context = { params: Promise<{ id: string }> }
 export const GET = withRoute(async (req: Request, ctx: Context) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params
   return pageAction(() => Response.json(getStoredPage(id, pageScope(req))))
 })
 export const PATCH = withRoute(async (req: Request, ctx: Context) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params,
     body = await readJson(req, patch)
   return pageAction(() => {
@@ -60,7 +60,7 @@ export const PATCH = withRoute(async (req: Request, ctx: Context) => {
   })
 })
 export const DELETE = withRoute(async (req: Request, ctx: Context) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params
   return pageAction(() => {
     const workspaceId = pageScope(req)

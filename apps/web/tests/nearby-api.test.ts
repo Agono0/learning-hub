@@ -106,10 +106,19 @@ describe('POST /api/nearby/pairing', () => {
       })
       expect(res.status).toBe(422)
       const body = (await res.json()) as {
-        detail: { reason: string; session: { attemptsRemaining: number } }
+        detail: {
+          reason: string
+          session: { attemptsRemaining: number }
+          guidance: { retry: string; fallback: string | null; copyKey: string }
+          retryable: boolean
+        }
       }
       expect(body.detail.reason).toBe('mismatch')
       expect(body.detail.session.attemptsRemaining).toBe(5 - attempt)
+      // DISC-036: the failure carries its next action, so the client does not invent one.
+      expect(body.detail.guidance.retry).toBe('same_code')
+      expect(body.detail.guidance.copyKey).toBe('pairing.failed.mismatch')
+      expect(body.detail.retryable).toBe(true)
     }
     const locked = await post({
       action: 'confirm',
@@ -119,7 +128,13 @@ describe('POST /api/nearby/pairing', () => {
       peerName: 'Attic box',
     })
     expect(locked.status).toBe(429)
-    expect(((await locked.json()) as { detail: { reason: string } }).detail.reason).toBe('locked')
+    const lockedBody = (await locked.json()) as {
+      detail: { reason: string; guidance: { retry: string; fallback: string | null } }
+    }
+    expect(lockedBody.detail.reason).toBe('locked')
+    // A locked entry needs a fresh code and has nowhere else to send the user.
+    expect(lockedBody.detail.guidance.retry).toBe('new_code')
+    expect(lockedBody.detail.guidance.fallback).toBeNull()
 
     // The locked session is gone, so even the right code cannot rescue it.
     const late = await post({
@@ -145,7 +160,13 @@ describe('POST /api/nearby/pairing', () => {
       peerName: 'Late phone',
     })
     expect(res.status).toBe(410)
-    expect(((await res.json()) as { detail: { reason: string } }).detail.reason).toBe('expired')
+    const expiredBody = (await res.json()) as {
+      detail: { reason: string; guidance: { retry: string; fallback: string | null } }
+    }
+    expect(expiredBody.detail.reason).toBe('expired')
+    // An expired code is replaced, and the sheet can offer the QR path instead of retyping.
+    expect(expiredBody.detail.guidance.retry).toBe('new_code')
+    expect(expiredBody.detail.guidance.fallback).toBe('qr')
   })
 
   it('reports the open session and drops it on cancel', async () => {
