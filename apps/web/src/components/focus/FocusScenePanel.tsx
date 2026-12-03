@@ -57,6 +57,7 @@ export function FocusScenePanel({ session, secondsLeft }: FocusScenePanelProps) 
   const afternoon = useStoredSetting<number>('focus.scene.window-afternoon')
   const evening = useStoredSetting<number>('focus.scene.window-evening')
   const night = useStoredSetting<number>('focus.scene.window-night')
+  const sceneName = useStoredSetting<string>('focus.scene.name')
   const sharedOn = useStoredSetting<boolean>('focus.shared.enabled') === true
 
   const [mounted, setMounted] = useState(false)
@@ -126,7 +127,7 @@ export function FocusScenePanel({ session, secondsLeft }: FocusScenePanelProps) 
     sceneSupportsVariants: true,
     hostClockOn: sharedOn,
     wallJumpMinutes,
-    sceneName: null,
+    sceneName: sceneName.trim().length === 0 ? null : sceneName.trim(),
     clockContrastRatio: contrastRatio(CLOCK_TEXT, SCENE_BG),
   })
 
@@ -272,6 +273,29 @@ export function FocusScenePanel({ session, secondsLeft }: FocusScenePanelProps) 
           {t('c4.scene.dim.floor', { floor: formatAppNumber(Math.round(DIM_FLOOR * 100)) })}{' '}
           {t('c4.scene.dim.restored', { seconds: formatAppNumber(RESTORE_SECONDS) })}
         </p>
+      </div>
+
+      {/* The scene's name, held to the no-claim rule: a name that promises a benefit
+          or advises a time is not printed at all. */}
+      <div className="space-y-1.5">
+        <label className="flex items-center gap-2 text-xs font-medium text-secondary">
+          {t('c4.scene.name.label')}
+          <input
+            type="text"
+            className="input w-56"
+            value={sceneName}
+            maxLength={80}
+            onChange={(event) => writeStoredSetting('focus.scene.name', event.target.value)}
+          />
+        </label>
+        {!scene.sceneNameAllowed && (
+          <p className="text-[11px] text-status-warning-text">{t('c4.scene.name.refused')}</p>
+        )}
+        {scene.sceneNameAllowed && scene.copyWarnings.length > 0 && (
+          <p className="text-[11px] text-status-warning-text">
+            {t('c4.scene.name.prohibited', { phrases: scene.copyWarnings.join(', ') })}
+          </p>
+        )}
       </div>
 
       {/* Time of day: a display setting, with the four hours the person chose. */}

@@ -391,6 +391,16 @@ export const SETTINGS_REGISTRY = defineRegistry([
     apply: 'live',
   },
   {
+    id: 'focus.scene.name',
+    section: 'study',
+    labelKey: 'settings.focus.scene.name.label',
+    descriptionKey: 'settings.focus.scene.name.description',
+    type: 'string',
+    default: '',
+    scope: 'device',
+    apply: 'live',
+  },
+  {
     id: 'focus.scene.window-morning',
     section: 'study',
     labelKey: 'settings.focus.scene.window-morning.label',

@@ -26,6 +26,10 @@ export const en: Record<string, string> = {
   'c4.scene.dim.restored': 'Brightness restored for {seconds} seconds after the last touch.',
   'c4.scene.dim.floor':
     'It never goes below {floor} of where it started, so the text stays readable.',
+  'c4.scene.name.label': 'Name of the scene',
+  'c4.scene.name.refused':
+    'This name is not shown: a scene name cannot claim a benefit, and the time rules do not allow advice about when to work or sleep.',
+  'c4.scene.name.prohibited': 'This name is not shown: {phrases}.',
   'c4.scene.window.now': 'Now: {window}',
   'c4.scene.window.morning': 'Morning',
   'c4.scene.window.afternoon': 'Afternoon',
@@ -57,6 +61,9 @@ export const en: Record<string, string> = {
   'settings.focus.scene.dim.label': 'Focus scene dimming',
   'settings.focus.scene.dim.description':
     'Off by default. The scene dims as the session runs, stops at a readable floor, and a touch restores it for a moment.',
+  'settings.focus.scene.name.label': 'Name of the focus scene',
+  'settings.focus.scene.name.description':
+    'What this scene is called on the session screen. A name that claims a benefit, or advises a time to work or sleep, is not shown.',
   'settings.focus.scene.window-morning.label': 'Morning starts at',
   'settings.focus.scene.window-morning.description':
     'The local hour the morning window begins. A display setting only: it changes nothing about the session.',
@@ -90,6 +97,10 @@ export const ar: Record<string, string> = {
   'c4.scene.dim.pin': 'ثبّت السطوع لهذه الجلسة',
   'c4.scene.dim.restored': 'يعود السطوع لمدة {seconds} ثانية بعد آخر لمسة.',
   'c4.scene.dim.floor': 'لا ينزل أبدًا تحت {floor} من قيمته الأولى، فيبقى النص مقروءًا.',
+  'c4.scene.name.label': 'اسم المشهد',
+  'c4.scene.name.refused':
+    'هذا الاسم لا يُعرض: اسم المشهد لا يجوز أن يدّعي فائدة، وقواعد الوقت لا تسمح بنصيحة عن وقت العمل أو النوم.',
+  'c4.scene.name.prohibited': 'هذا الاسم لا يُعرض: {phrases}.',
   'c4.scene.window.now': 'الآن: {window}',
   'c4.scene.window.morning': 'صباح',
   'c4.scene.window.afternoon': 'ظهر',
@@ -120,6 +131,9 @@ export const ar: Record<string, string> = {
   'settings.focus.scene.dim.label': 'تعتيم مشهد التركيز',
   'settings.focus.scene.dim.description':
     'مغلق افتراضيًا. يخفت المشهد مع تقدّم الجلسة، ويتوقف عند حد مقروء، وتعيده اللمسة لحظة.',
+  'settings.focus.scene.name.label': 'اسم مشهد التركيز',
+  'settings.focus.scene.name.description':
+    'ما يُسمى به هذا المشهد على شاشة الجلسة. الاسم الذي يدّعي فائدة، أو ينصح بوقت للعمل أو النوم، لا يُعرض.',
   'settings.focus.scene.window-morning.label': 'يبدأ الصباح عند',
   'settings.focus.scene.window-morning.description':
     'الساعة المحلية التي تبدأ عندها نافذة الصباح. إعداد عرض فقط: لا يغيّر شيئًا في الجلسة.',
