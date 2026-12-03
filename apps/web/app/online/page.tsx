@@ -1025,20 +1025,20 @@ function CommunityLibrarySection() {
                   <span className="flex items-center gap-1 text-xs text-tertiary">
                     <Download className="h-3.5 w-3.5" /> {item.downloads} downloads
                   </span>
-                <Button
-                  variant={importedId === item.id ? 'ghost' : 'primary'}
-                  disabled={importMutation.isPending}
-                  onClick={() => importMutation.mutate(item)}
-                >
-                  {importedId === item.id ? (
-                    <>
-                      <Check className="h-4 w-4 text-status-success-text" /> Imported!
-                    </>
-                  ) : (
-                    <>
-                      <Download className="h-4 w-4" /> Import to Library
-                    </>
-                  )}
+                  <Button
+                    variant={importedId === item.id ? 'ghost' : 'primary'}
+                    disabled={importMutation.isPending}
+                    onClick={() => importMutation.mutate(item)}
+                  >
+                    {importedId === item.id ? (
+                      <>
+                        <Check className="h-4 w-4 text-status-success-text" /> Imported!
+                      </>
+                    ) : (
+                      <>
+                        <Download className="h-4 w-4" /> Import to Library
+                      </>
+                    )}
                   </Button>
                 </div>
               </div>
@@ -1142,7 +1142,11 @@ function LibraryPublishPanel({ onPublished }: { onPublished: () => void }) {
           onChange={(e) => setTitle(e.target.value)}
           placeholder="What the deck or course is about"
         />
-        <SelectField label="Type" value={type} onChange={(e) => setType(e.target.value as 'deck' | 'course')}>
+        <SelectField
+          label="Type"
+          value={type}
+          onChange={(e) => setType(e.target.value as 'deck' | 'course')}
+        >
           <option value="deck">Flashcard deck</option>
           <option value="course">Course</option>
         </SelectField>
@@ -1214,8 +1218,7 @@ function LibraryRating({
 
   const ratingQuery = useQuery<RatingAnswer>({
     queryKey: ['library-rating', itemId],
-    queryFn: () =>
-      apiGet(`/api/online/library/ratings?itemId=${encodeURIComponent(itemId)}`),
+    queryFn: () => apiGet(`/api/online/library/ratings?itemId=${encodeURIComponent(itemId)}`),
   })
 
   const rate = useMutation({

@@ -218,7 +218,7 @@ describe('ratings', () => {
     expect(((await res.json()) as RatingAnswer).code).toBe('own_item')
   })
 
-  it('shows a Bayesian average, then replaces the same key\'s rating instead of adding one', async () => {
+  it("shows a Bayesian average, then replaces the same key's rating instead of adding one", async () => {
     const first = await post(ratings, { itemId: item, value: 5, installed: true, authorKey: 'k1' })
     expect(first.status).toBe(200)
     const one = (await first.json()) as RatingAnswer
