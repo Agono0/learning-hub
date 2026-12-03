@@ -186,6 +186,9 @@ Evidence levels, kept apart:
 
 Spec boxes are ticked in the spec branch (`docs/product-spec-1`) when an implementation PR for them merges. See the 2026-11-30 snapshot above for what the counts do not measure. Counts of ticked boxes per folder are regenerated in `docs/product-spec/99-traceability.md`.
 
+## Claims from implementer H (lh-impl-8), 2026-12-03
+
+- HDF-001 (folder 14, spec 84, hidden fields from the link): claimed by implementer H (lh-impl-8), in the draft PR on branch `feat/hdf-001-hidden-fields`. Scope: core module `packages/core/src/forms/hidden-fields.ts` (declare, capture, split) and its tests. Acceptance: two boxes ticked, "Capped, no steering" marked partial. Not in this PR: the public submit wiring, the settings editor, HDF-002 and HDF-003, and any Arabic or RTL text.
 ## Claim: TRW-103 (implementer F, lh-impl-6), 2026-12-03
 
 - TRW-103 (folder 64, the bulk-action bar announces its count): claimed by implementer F (lh-impl-6), in this PR. Scope: the count change is announced once through the shared polite announcer; the bar stays unmounted at zero. Spec boxes are not ticked here: the test and the Playwright case run in CI only and have not run.
@@ -194,6 +197,9 @@ Spec boxes are ticked in the spec branch (`docs/product-spec-1`) when an impleme
 
 - OLG-001 (folder 70, wikilink syntax as built): claimed by implementer F (lh-impl-6), in this PR. Scope: edge-case tests for rules 1 to 7 in `packages/core/tests/obsidian-link-syntax.test.ts`, plus the four acceptance boxes that pass. No change to parse or write code. The title-with-`#` escaping gap stays open as stated in the entry.
 
+## Claims from implementer L (lh-impl-12), 2026-12-03
+
+- LSA-202 (folder 74, session registry as built): claimed by implementer L (lh-impl-12), in this PR. Scope: a timer module `packages/core/src/local-sync/stale-sweep.ts` that runs `sweepStale` on a fixed interval, with tests in `packages/core/tests/local-sync-stale-sweep.test.ts`, and the baseline line updated. Not in scope: starting the timer in the server or any UI; that is a later slice.
 ## Spec entry claim: SCH-003 (implementer D, lh-impl-4, PR #1492)
 
 - SCH-003 Desired retention setting per deck (spec 10, file 02-scheduling-comparison): claimed by implementer D (lh-impl-4), PR #1492, branch feat/sch-003-deck-retention-setting. Status `[~]`: the range, default and validation rules are pure and tested, and an invalid stored deck value is reported (`invalidDeckValue`) instead of silently falling back; the deck route, settings form and EN/AR screen are not done. SCH-003.2 (workload preview) and SCH-003.3 (planner) are untouched.

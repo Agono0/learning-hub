@@ -24,7 +24,7 @@ import {
 } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
 import { pageScope } from '../../pages/_collab'
-import { readableForCaller } from '../../pages/route'
+import { readableForCaller, requireWorkspaceOwner } from '../../pages/route'
 
 /** The schema number a backup records: bump when a restore would need a migration. */
 export const BACKUP_SCHEMA_VERSION = 1
@@ -40,6 +40,7 @@ const body = z.discriminatedUnion('action', [
 
 export const GET = withRoute(async (req: Request) => {
   const workspaceId = pageScope(req)
+  requireWorkspaceOwner(req, workspaceId)
   // Only the pages this caller may open go in the archive (the page resolver's answer).
   const all = listStoredPages(workspaceId)
   const readable = readableForCaller(
