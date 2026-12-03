@@ -43,5 +43,20 @@ export function inkResumeAfterCrash(stored: Partial<InkResume> | null | undefine
   return inkResumeFor(stored)
 }
 
+/**
+ * What a notebook opens with when the document's length is known: the same record, with the page
+ * clamped to the last page that exists rather than only to 1. `pageClamped` is set when the stored
+ * page no longer exists, so the caller can say so instead of landing the reader on a blank page.
+ */
+export function inkResumeInDocument(
+  stored: Partial<InkResume> | null | undefined,
+  pageCount: number,
+): InkResume & { pageClamped: boolean } {
+  const base = inkResumeFor(stored)
+  const last = Math.max(1, Math.floor(pageCount))
+  const page = Math.min(base.page, last)
+  return { ...base, page, pageClamped: page !== base.page }
+}
+
 /** The keys a notebook writes, so a reader can see what is remembered. */
 export const INK_RESUME_KEYS = ['page', 'zoom', 'toolId'] as const

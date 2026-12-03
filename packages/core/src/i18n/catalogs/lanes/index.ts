@@ -41,6 +41,7 @@ import * as l6c from './l6c-capture-surfaces'
 import * as l6x from './l6x-excerpts'
 import * as l6xAhead from './l6x-review-ahead'
 import * as l7 from './l7-forms-export'
+import * as l7cChunksNotices from './l7c-chunks-notices'
 import * as a28 from './a28-notes-transfer'
 import * as l8 from './l8-platform-a11y'
 import * as l8e from './l8e-perf'
@@ -351,6 +352,7 @@ export const LANE_FILES = {
   'a18-outline': a18ol,
   'a18-quotes': a18qt,
   'a18-resume': a18rs,
+  'l7c-chunks-notices': l7cChunksNotices,
   'l5v-vault-erase': l5v,
 } as const
 
