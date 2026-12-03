@@ -185,3 +185,7 @@ Spec boxes are ticked in the spec branch (`docs/product-spec-1`) when an impleme
 ## Claims from implementer F (lh-impl-6), 2026-12-03
 
 - OLG-001 (folder 70, wikilink syntax as built): claimed by implementer F (lh-impl-6), in this PR. Scope: edge-case tests for rules 1 to 7 in `packages/core/tests/obsidian-link-syntax.test.ts`, plus the four acceptance boxes that pass. No change to parse or write code. The title-with-`#` escaping gap stays open as stated in the entry.
+
+## Claims from lane 2 (forms, big-lane worker), 2026-12-03
+
+- FPF-001, FPF-002, FPF-003 (folder 14, entry 15, prefill from a link): claimed and in PR #1651 (draft). Built: allow-list and key rule in core, prefill marks on responses and the CSV, the public-page reader, the field editor switch and link builder (loading, empty, error, unpublished states, EN and AR), the inbox marker, and the no-referrer meta. Still open: the analytics-property and server access-log rules of FPF-003. Tests written, not run locally (AGENTS rule 17).
