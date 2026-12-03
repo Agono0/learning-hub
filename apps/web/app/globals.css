@@ -314,6 +314,31 @@
   --ease-move: cubic-bezier(0.25, 1, 0.5, 1); /* slides, drawers */
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1); /* iOS-like sheet feel */
   --ease-exit: cubic-bezier(0.4, 0, 1, 1); /* ease-in — motivated exits only */
+
+  /* ── Alias tokens: the names the studio/HUD surfaces already paint with ──
+     Reciprocal teaching, contrasting cases, argumentation, anchored instruction, epistemic
+     network, counterfactual and threshold panels colour themselves through `--hub-primary`,
+     `--hub-primary-soft`, `--hub-accent`, `--hub-success`, `--hub-warning`, `--hub-danger`,
+     `--hub-surface` and `--hub-surface-hover`. Nothing ever defined those eight names, so every
+     one of those utilities fell through to its inline light-mode hex: the panels ignored the
+     palette, kept a blue/violet/emerald that belongs to no palette in dark mode, and painted a
+     `dark:bg-(--hub-surface)` progress track with no background at all (an unresolvable var() in
+     a colour slot is invalid at computed-value time, not a fallback). Defining them here, once,
+     puts every one of those surfaces back on the theme without editing twenty components.
+     Each maps onto the semantic role it was standing in for: the accent as TEXT (`--ac-text`, the
+     mode-aware accent ink, not `--ac-strong`, which is a fill), the status hues onto their
+     mode-aware text steps, and the surfaces onto the raised neutral. The two places that use
+     `--hub-primary` as a solid fill behind white text keep `--ac-strong` instead.
+     Measured with OKLab mixing + WCAG across all seven palettes: the accent ink clears 7.1:1 on
+     `--n-50` (light) and 10.2:1 on `--hub-panel` (dark); the status inks clear 5.9:1. */
+  --hub-primary: var(--ac-text);
+  --hub-primary-soft: color-mix(in oklab, var(--ac-mid) 14%, transparent);
+  --hub-accent: var(--ac-text);
+  --hub-success: var(--status-success-text);
+  --hub-warning: var(--status-warning-text);
+  --hub-danger: var(--danger-text);
+  --hub-surface: var(--n-100);
+  --hub-surface-hover: var(--n-200);
 }
 
 /* Semantic text tokens — DARK values (on the --hub-* surfaces). */
@@ -350,6 +375,16 @@
   --status-warning-strong: #f59e0b; /* amber-500 */
   --status-info-strong: #0ea5e9; /* sky-500 */
   --danger-text: #fb7185; /* rose-400 */
+  /* Alias tokens, dark side (see the light block above). `--hub-surface` is the raised surface a
+     track or a hover sits on, so it is `--hub-panel-2` and not a wash of the panel it covers. */
+  --hub-primary: var(--ac-text);
+  --hub-primary-soft: color-mix(in oklab, var(--ac-mid) 22%, transparent);
+  --hub-accent: var(--ac-text);
+  --hub-success: var(--status-success-text);
+  --hub-warning: var(--status-warning-text);
+  --hub-danger: var(--danger-text);
+  --hub-surface: var(--hub-panel-2);
+  --hub-surface-hover: var(--hub-panel-2);
 }
 
 html,
@@ -1627,9 +1662,28 @@ html[data-lh-transparency='solid'] {
   --glass-bg-strong: rgb(from var(--glass-bg-strong) r g b / 1);
 }
 
-/* Increased contrast: stronger borders and visible focus. */
+/* Increased contrast: stronger borders, visible focus, and text that stops whispering.
+   Before this, the setting swapped one glass hairline and thickened the focus outline, so a reader
+   who asked for more contrast still read `--text-faint` at its normal step (8.2:1 in calm dark,
+   but 5.2:1 in ocean light) and every hairline stayed a hairline. The muted steps now reach WCAG
+   AAA (7:1) on their own surface: the light ramp collapses the three muted steps onto `--n-900`
+   (measured 8.0:1 on `--n-50` at its lowest, across the seven palettes) and the dark ramp walks
+   `--n-100`/`--n-200`/`--n-300` (12.0:1 at its lowest, on `--hub-panel-2`). Hierarchy survives
+   through weight and size, which is what a high-contrast mode is for. The dark values need their
+   own selector: `html[data-lh-contrast]` outranks `.dark` on specificity, so the light block alone
+   would win in dark mode. */
 html[data-lh-contrast='more'] {
   --glass-border: var(--hub-border-strong);
+  --hub-border: var(--hub-border-strong);
+  --text-secondary: var(--n-900);
+  --text-tertiary: var(--n-900);
+  --text-faint: var(--n-900);
+}
+html.dark[data-lh-contrast='more'] {
+  --hub-border: var(--hub-border-strong);
+  --text-secondary: var(--n-100);
+  --text-tertiary: var(--n-200);
+  --text-faint: var(--n-300);
 }
 html[data-lh-contrast='more'] :focus-visible {
   outline-width: 3px;
