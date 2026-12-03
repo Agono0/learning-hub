@@ -95,6 +95,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   4. In that state the UI shows one offline notice per screen (not per request) and announces it once through the announcer queue (dedupe window 1500 ms, verified in LNS entries).
   5. A cached copy served offline is marked stale: the screen shows 'Showing saved data' with the time it was cached when the header `date` is known.
   6. Writes that fail while offline are offered to the capture retry queue (EXN-004, OFL-001) when they are captures, and show a plain failure for anything else.
+     - **Carve-out, ruled:** settling a focus interval whose time has already elapsed counts as a capture for this rule, because the person cannot re-create the interval once the session has ended and a plain failure would drop the minutes they did. The settlement is queued and shown as pending, not failed. Two conditions hold: **(a)** the write goes through the app's single durable offline write queue, the same queue captures use, and is drained by that queue's pump, not an ad-hoc retry of its own; **(b)** the pending state is visible to the person on the screen that shows the session, not held only in memory.
   7. No fake success is ever shown for an offline write.
 - **Data:** No table. Response shape `{ok:false, error:'offline'}`.
 - **API and events:** Helper `isOfflineError(resOrError)`; event `net.offline_detected` once per transition.
