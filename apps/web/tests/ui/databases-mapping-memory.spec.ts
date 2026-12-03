@@ -1,4 +1,7 @@
 import { expect, test } from '@playwright/test'
+
+/** Owner-session writes must look same-origin; the API request context sends neither Origin nor Sec-Fetch-Site. */
+const SAME_ORIGIN = { Origin: `http://localhost:${process.env.UI_SMOKE_PORT ?? 3100}` }
 /** DBS-312: a manual mapping is remembered, reapplied, and not applied once it goes stale. */
 test('remembers a mapping, then flags it stale after the property is trashed', async ({ page }) => {
   test.setTimeout(150000)
@@ -14,6 +17,7 @@ test('remembers a mapping, then flags it stale after the property is trashed', a
     path = `/api/databases/${did}`,
     scope = `?workspaceId=${wid}`
   const added = await page.request.post(path + '/properties' + scope, {
+    headers: SAME_ORIGIN,
     data: { action: 'add', name: 'Qty', type: 'number' },
   })
   const qty = (await added.json()).database.properties.find(
@@ -46,7 +50,10 @@ test('remembers a mapping, then flags it stale after the property is trashed', a
   // Trash the property: the next import must not reuse the mapping.
   expect(
     (
-      await page.request.post(path + '/properties' + scope, { data: { action: 'trash', id: qty } })
+      await page.request.post(path + '/properties' + scope, {
+        headers: SAME_ORIGIN,
+        data: { action: 'trash', id: qty },
+      })
     ).ok(),
   ).toBe(true)
   await page.reload({ waitUntil: 'domcontentloaded' })

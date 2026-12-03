@@ -48,5 +48,5 @@ Header: derived from `packages/core/src/notifications.ts` and the `inProgress` q
   - [ ] Progress status is unchanged by hiding.
 - **Test plan:** unit for the threshold edge; handler test for the hide action.
 - **Sources:** `apps/web/src/server/handlers/dashboard/route.ts` (selects `startedAt` today, read), `packages/core/src/notifications.ts` (no age field, read).
-- **Baseline:** [ ] not built; `notifications.ts` has no age or hide logic.
+- **Baseline:** [~] built: `ageInDays` ages a lesson from its `startedAt`, and dismissal goes through the shared dismissed list (`applyDismissed`); no test of the age phrase past the threshold.
 - **Arabic and RTL:** age phrases need Arabic plural forms. No direction-specific behavior.

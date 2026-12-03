@@ -64,6 +64,33 @@ describe('local sync merge over two devices', () => {
     expect(rows(b, 'quotes')).toBe(1)
   })
 
+  it('a delete through a caller-supplied handle records a tombstone the other side applies', async () => {
+    const a = device()
+    const b = device()
+    const quote = createQuote({ text: 'Gone by handle', author: 'Anon' }, { db: a.db })
+    const before = await applyRemoteChangeSet(createMergeBackupExecutor(b.raw), backupAll(a.raw))
+    expect(before.ok).toBe(true)
+    expect(rows(b, 'quotes')).toBe(1)
+
+    deleteQuote(quote.id, { db: a.db })
+    const after = await applyRemoteChangeSet(createMergeBackupExecutor(b.raw), backupAll(a.raw))
+    expect(after.ok).toBe(true)
+    // Before pendingTombstone honoured the handle, this row came back: the delete was never
+    // recorded, so the other device still had it and the merge restored it.
+    expect(rows(b, 'quotes')).toBe(0)
+  })
+
+  it('a delete with no handle still records its tombstone in the ambient database', async () => {
+    const a = device()
+    setDb(a.db)
+    const quote = createQuote({ text: 'Gone ambiently', author: 'Anon' })
+    expect(deleteQuote(quote.id)).toBe(true)
+    const tomb = a.sqlite
+      .prepare("SELECT count(*) c FROM sync_tombstones WHERE table_name = 'quotes'")
+      .get() as { c: number }
+    expect(tomb.c).toBe(1)
+  })
+
   it('aborts on unknown tables with the names listed and no writes', async () => {
     const a = device()
     const b = device()
@@ -92,5 +119,26 @@ describe('local sync merge over two devices', () => {
     const result = await applyRemoteChangeSet(createMergeBackupExecutor(b.raw), backupAll(a.raw))
     expect(result.ok).toBe(true)
     expect(rows(b, 'quotes')).toBe(0)
+  })
+})
+
+describe('local sync merge logging', () => {
+  it('leaves a merge report for a session merge, so it is not a silent path', async () => {
+    const a = device()
+    const b = device()
+    setDb(a.db)
+    createQuote({ text: 'Recorded merge', author: 'Anon' })
+    await applyRemoteChangeSet(createMergeBackupExecutor(b.raw), backupAll(a.raw))
+    const report = b.sqlite
+      .prepare(
+        `SELECT "source", "ok", "inserted" FROM "sync_merge_reports" ORDER BY "at" DESC, "rowid" DESC LIMIT 1`,
+      )
+      .get() as { source: string; ok: number; inserted: number } | undefined
+    expect(report).toBeDefined()
+    expect(report!.source).toBe('local-session')
+    expect(report!.ok).toBe(1)
+    expect(report!.inserted).toBeGreaterThanOrEqual(1)
+    b.sqlite.close()
+    a.sqlite.close()
   })
 })
