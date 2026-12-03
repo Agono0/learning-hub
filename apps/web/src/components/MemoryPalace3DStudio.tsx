@@ -27,7 +27,10 @@ import {
   buildLociWalkthroughTour,
   calculateSpatialAudioAttenuation,
   evaluateMnemonicStrength,
+  measureAverageNearestLocusDistance,
+  measureLocusDistinctiveness,
   generateArchetypeLoci,
+  lociToSources,
   generateRoomBoundaries,
   generateRoomDecorations,
   moveAlongYaw,
@@ -95,6 +98,8 @@ export function MemoryPalace3DStudio({
   // Review Session State Machine
   const [isReviewActive, setIsReviewActive] = useState(true)
   const reviewSessionRef = useRef<PalaceReviewSession>(new PalaceReviewSession(loci))
+  // When the open locus was selected, so a rating can carry the real time to answer.
+  const locusSelectedAtRef = useRef<number>(0)
   const [sessionStats, setSessionStats] = useState({
     reviewed: 0,
     total: loci.length,
@@ -119,16 +124,18 @@ export function MemoryPalace3DStudio({
   // Tour waypoints
   const tourWaypoints = useMemo(() => buildLociWalkthroughTour(loci, [0, 1.6, 5]), [loci])
 
-  // Mnemonic strength evaluation
+  // Mnemonic strength evaluation. Spacing and distinctiveness are measured on the loci on screen
+  // (SPR-204 rule 5). With fewer than two loci there is nothing to measure, so the earlier
+  // constants stay as the fallback.
   const mnemonicStats = useMemo(() => {
     return evaluateMnemonicStrength({
       lociCount: loci.length,
-      averageInterLocusDistance: 3.2,
+      averageInterLocusDistance: measureAverageNearestLocusDistance(loci) ?? 3.2,
       theme: archetype,
-      distinctivenessScore: 0.88,
+      distinctivenessScore: measureLocusDistinctiveness(loci) ?? 0.88,
       bizarrenessRating: 4,
     })
-  }, [loci.length, archetype])
+  }, [loci, archetype])
 
   // Spatial Audio Synthesizer (harmonic earcon when approaching or reviewing)
   const playSpatialEarcon = useCallback(
@@ -548,7 +555,9 @@ export function MemoryPalace3DStudio({
   // Archetype Switcher
   const handleSwitchArchetype = (newArchetype: EnvironmentArchetype) => {
     setArchetype(newArchetype)
-    const newLoci = generateArchetypeLoci(newArchetype, DEFAULT_SOURCES)
+    // Re-arrange the palace's own loci. The demo titles are only the starting point for a palace
+    // that has none (SPR-204 rule 6).
+    const newLoci = generateArchetypeLoci(newArchetype, lociToSources(loci))
     setLoci(newLoci)
     reviewSessionRef.current = new PalaceReviewSession(newLoci)
     setSelectedLocusId(null)
@@ -561,7 +570,16 @@ export function MemoryPalace3DStudio({
   const handleRecordRecall = (rating: 1 | 2 | 3 | 4) => {
     if (!selectedLocusId) return
     const current = loci.find((l) => l.id === selectedLocusId)
-    reviewSessionRef.current.recordRecall(selectedLocusId, rating, 1200, 1.5)
+    const latencyMs =
+      locusSelectedAtRef.current > 0 ? Math.max(0, Date.now() - locusSelectedAtRef.current) : 0
+    const distanceAtReview = current
+      ? Math.hypot(
+          cameraPos[0] - current.position[0],
+          cameraPos[1] - current.position[1],
+          cameraPos[2] - current.position[2],
+        )
+      : 0
+    reviewSessionRef.current.recordRecall(selectedLocusId, rating, latencyMs, distanceAtReview)
 
     const summary = reviewSessionRef.current.getSummary()
     setSessionStats({
@@ -577,6 +595,10 @@ export function MemoryPalace3DStudio({
     hapticMedium()
     playSpatialEarcon(0.8, 0, rating >= 3 ? 880 : 330)
   }
+
+  useEffect(() => {
+    locusSelectedAtRef.current = selectedLocusId ? Date.now() : 0
+  }, [selectedLocusId])
 
   const selectedLocus = loci.find((l) => l.id === selectedLocusId) || null
   const selectedLocusDistance = selectedLocus

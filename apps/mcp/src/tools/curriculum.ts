@@ -59,14 +59,14 @@ export const curriculumTools: RegisteredTool[] = [
     'curriculum_list',
     'List all courses with progress, next lesson and certificate status.',
     {},
-    () => json({ courses: listCourses() }),
+    () => json({ courses: listCourses(LOCAL_LEARNER) }),
   ),
   tool(
     'curriculum_course',
     'Course overview: syllabus with lesson statuses and soft prerequisite locks, projects, final exam, certificate requirements.',
     { courseId: z.number().int().positive() },
     ({ courseId }) => {
-      const overview = getCourseOverview(courseId)
+      const overview = getCourseOverview(courseId, LOCAL_LEARNER)
       return json(overview ?? { error: 'course not found' })
     },
   ),
@@ -75,7 +75,7 @@ export const curriculumTools: RegisteredTool[] = [
     'The lesson the learner should study next (full theory, worked examples, key terms and exercises) — use it to tutor them. Without courseId, picks the most recently active course.',
     { courseId: z.number().int().positive().optional() },
     ({ courseId }) => {
-      const courses = listCourses()
+      const courses = listCourses(LOCAL_LEARNER)
       const course = courseId
         ? courses.find((c) => c.id === courseId)
         : courses
@@ -86,7 +86,7 @@ export const curriculumTools: RegisteredTool[] = [
         return json({ course: course.title, done: true, certified: course.certified })
       return json({
         course: { id: course.id, title: course.title, progress: course.progress },
-        lesson: getLessonView(course.nextLesson.id),
+        lesson: getLessonView(course.nextLesson.id, LOCAL_LEARNER),
       })
     },
   ),

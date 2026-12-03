@@ -1,55 +1,38 @@
 'use client'
 
-import React from 'react'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
-import remarkMath from 'remark-math'
-import rehypeKatex from 'rehype-katex'
+import dynamic from 'next/dynamic'
 import { cx } from './cx'
+import { MARKDOWN_COMPONENTS } from './markdown-components'
+import { hasMath } from './has-math'
 
 /**
- * Each block takes its own direction from its first strong character (`dir="auto"`), so Arabic or
- * Hebrew paragraphs, list items and headings render right-to-left and align to the right even
- * inside an LTR page, while English blocks beside them stay left-to-right.
+ * KaTeX, remark-math and rehype-katex live in their own module and arrive only for text that has
+ * something to typeset: they were 297 KB of every route's first load (esbuild static upper bound)
+ * because this component is re-exported from the `@/ui` barrel that the root layout's error boundary
+ * imports. `ssr: true` keeps the typeset markup in the server HTML, which the public share pages and
+ * print need; the cost is that a client-side navigation into a page with a formula shows nothing for
+ * the moment the chunk takes to arrive.
  */
-const AUTO_DIR_BLOCKS = [
-  'p',
-  'li',
-  'h1',
-  'h2',
-  'h3',
-  'h4',
-  'h5',
-  'h6',
-  'blockquote',
-  'td',
-  'th',
-] as const
-
-const autoDirComponents = Object.fromEntries(
-  AUTO_DIR_BLOCKS.map((tag) => [
-    tag,
-    ({ node: _node, ...props }: { node?: unknown } & React.HTMLAttributes<HTMLElement>) =>
-      React.createElement(tag, { ...props, dir: props.dir ?? 'auto' }),
-  ]),
-)
+const MarkdownMath = dynamic(() => import('./MarkdownMath'), { ssr: true })
 
 /**
  * Renders lesson theory, notes and AI output: GFM (tables, task lists,
- * strikethrough, autolinks) + `$math$` / `$$math$$` via KaTeX. Raw HTML is NOT
- * rendered (react-markdown's default), so imported curricula from any AI
- * cannot inject markup or scripts.
+ * strikethrough, autolinks), plus `$math$` / `$$math$$` via KaTeX when the text
+ * has any. Raw HTML is NOT rendered (react-markdown's default), so imported
+ * curricula from any AI cannot inject markup or scripts.
  */
 export function Markdown({ children, className }: { children: string; className?: string }) {
   return (
     <div className={cx('prose-hub', className)}>
-      <ReactMarkdown
-        remarkPlugins={[remarkGfm, remarkMath]}
-        rehypePlugins={[rehypeKatex]}
-        components={autoDirComponents}
-      >
-        {children}
-      </ReactMarkdown>
+      {hasMath(children) ? (
+        <MarkdownMath>{children}</MarkdownMath>
+      ) : (
+        <ReactMarkdown remarkPlugins={[remarkGfm]} components={MARKDOWN_COMPONENTS}>
+          {children}
+        </ReactMarkdown>
+      )}
     </div>
   )
 }

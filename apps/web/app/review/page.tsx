@@ -11,7 +11,10 @@
 import { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import { useSearchParams } from 'next/navigation'
+import Link from 'next/link'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+import { useStoredSetting } from '@/lib/settings-store'
 import {
   ArrowRight,
   Battery,
@@ -40,6 +43,8 @@ import {
   pickCardPrompt,
 } from '@learning-hub/core/cards'
 import { isSpeechAvailable, speak } from '@/lib/speech'
+import { plainMathText } from '@learning-hub/core/notation'
+import { MathText } from '@/ui/MathText'
 import {
   hapticLight,
   hapticMedium,
@@ -65,6 +70,7 @@ import {
   type SuccessiveState,
 } from '@learning-hub/core/practice'
 import { apiGet, apiSend } from '@/lib/transport'
+import { CardNoteDisclosure } from '@/components/cards/CardNote'
 import { ReviewCapNotice } from '@/components/ReviewCapNotice'
 import { ExercisePractice, type PracticeResponse } from '@/ui/exercises'
 import {
@@ -76,9 +82,12 @@ import {
   MetacognitiveCalibrationCard,
   PageHeader,
   SelectField,
+  LoadFailure,
   Skeleton,
 } from '@/ui'
 import { Dialog, DialogContent, DialogFooter } from '@/components/ui/dialog'
+import { CardExplanation } from '@/components/cards/CardExplanation'
+import { resolveReviewKey, REVIEW_KEY_ROWS } from './keymap'
 import { SectionHeader } from '@/components/ui/section-header'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import { useGsapReveal } from '@/lib/useGsapReveal'
@@ -94,13 +103,27 @@ import {
   stopSpeaking,
 } from '@/lib/audio-engine'
 import { queryKeys } from '@/lib/query-keys'
-import { AnimatePresence, motion, useAnimationControls } from 'framer-motion'
-import { ClayIn, Stagger, StaggerItem, clayPopVariants, motionOK, staggerDelay } from '@/lib/motion'
+import {
+  AnimatePresence,
+  motion,
+  useAnimationControls,
+  MotionSurface,
+  duration,
+  ease,
+  isRtlDocument,
+  scale,
+  turnOffsets,
+} from '@/motion'
+import { ClayIn, Stagger, StaggerItem, motionOK, staggerDelay } from '@/lib/motion'
+
+/** Physics contract (blueprint §3): the signature moments read tokens, never ad-hoc numbers. */
+const settleEase: [number, number, number, number] = [...ease.settle]
+const moveEase: [number, number, number, number] = [...ease.move]
 
 /**
- * Clay pop-in for CLIENT-STATE-triggered surfaces: scale 0.96 → 1 + fade on the
- * clay spring (`clayPopVariants` — transform/opacity only, stagger law N/A since
- * it is a single beat).
+ * Clay pop-in for CLIENT-STATE-triggered surfaces: scale 0.97 → 1 + fade on the
+ * settle curve (`duration.base` / `ease.settle` from `@/motion` — transform and
+ * opacity only; one beat, so the stagger law does not apply).
  *
  * Gating: JS animations bypass the CSS `prefers-reduced-motion` / e-ink
  * kill-switches, so the pop only runs when `motionOK()` is true — otherwise the
@@ -122,8 +145,17 @@ function ClayPop({ children, className }: { children: ReactNode; className?: str
     controls.set('hidden')
     controls.start('visible')
   }, [controls])
+  // The Settle, on the registry numbers: scale.enterFrom -> 1 at duration.base.
+  const variants = {
+    hidden: { opacity: 0, scale: scale.enterFrom },
+    visible: {
+      opacity: 1,
+      scale: 1,
+      transition: { duration: duration.base / 1000, ease: settleEase },
+    },
+  }
   return (
-    <motion.div initial={false} animate={controls} variants={clayPopVariants} className={className}>
+    <motion.div initial={false} animate={controls} variants={variants} className={className}>
       {children}
     </motion.div>
   )
@@ -225,11 +257,14 @@ interface SettingsProfilePayload {
  * `bg-rose-600`+`hover:bg-rose-500` pair both resolving to the same token,
  * hover was a no-op.
  */
-const GRADES: { grade: Grade; label: string; color: string }[] = [
-  { grade: 1, label: 'Again', color: 'bg-rose-500 hover:bg-rose-400' },
-  { grade: 2, label: 'Hard', color: 'bg-amber-500 hover:bg-amber-400' },
-  { grade: 3, label: 'Good', color: 'bg-indigo-600 hover:bg-indigo-500' },
-  { grade: 4, label: 'Easy', color: 'bg-emerald-500 hover:bg-emerald-400' },
+/** Device-local dismissal of the on-button key hints (RVK-001.5). Never synced, never disables keys. */
+const KEY_HINT_KEY = 'lh-review-key-hints-hidden'
+
+const GRADES: { grade: Grade; labelKey: string; color: string }[] = [
+  { grade: 1, labelKey: 'l7.review.grade.again', color: 'bg-rose-500 hover:bg-rose-400' },
+  { grade: 2, labelKey: 'l7.review.grade.hard', color: 'bg-amber-500 hover:bg-amber-400' },
+  { grade: 3, labelKey: 'l7.review.grade.good', color: 'bg-indigo-600 hover:bg-indigo-500' },
+  { grade: 4, labelKey: 'l7.review.grade.easy', color: 'bg-emerald-500 hover:bg-emerald-400' },
 ]
 
 /** Front/prompt text of a card (voice review + the corrections restudy list). */
@@ -272,7 +307,14 @@ export default function ReviewPage() {
   )
 }
 
+/** Translator bound to the stored locale, for the small components below that render copy. */
+function useT() {
+  return createTranslator(useStoredSetting<string>('language.locale')).t
+}
+
 function ReviewPageInner() {
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = createTranslator(locale)
   const qc = useQueryClient()
   // ?courseId=<id> → mixed practice across the whole course (auto-starts)
   const searchParams = useSearchParams()
@@ -302,6 +344,8 @@ function ReviewPageInner() {
   // reduced-motion / e-ink users get instant card swaps instead of the
   // slide transition (motion law gating).
   const motionAllowed = useMemo(() => motionOK(), [])
+  // The Turn mirrors in Arabic: the card that leaves left in English leaves right in RTL.
+  const turn = useMemo(() => turnOffsets(isRtlDocument()), [])
 
   const { data: decksData } = useQuery<{ decks: DeckInfo[] }>({
     queryKey: queryKeys.decks,
@@ -364,6 +408,8 @@ function ReviewPageInner() {
   const [idx, setIdx] = useState(0)
   const [revealed, setRevealed] = useState(false)
   const [confidence, setConfidence] = useState<Confidence>(1)
+  /** Spec 10.36 DBG-003: the explanation panel for the card on screen. */
+  const [whyDueOpen, setWhyDueOpen] = useState(false)
   const [energy, setEnergy] = useState(initialEnergy)
   const [results, setResults] = useState<SessionResult[]>([])
   /** Study Coins minted by /api/world/verify/review during this session. */
@@ -413,6 +459,29 @@ function ReviewPageInner() {
   const [showWorkloadModal, setShowWorkloadModal] = useState(false)
   const [generationModalOpen, setGenerationModalOpen] = useState(false)
   const [coherenceModalOpen, setCoherenceModalOpen] = useState(false)
+  // Spec 10.93: the key reference overlay, and the per-device dismissal of the on-button hints.
+  const [keyReferenceOpen, setKeyReferenceOpen] = useState(false)
+  const [keyHintsDismissed, setKeyHintsDismissed] = useState(false)
+  const keys = useMemo(() => createTranslator(locale ?? 'en'), [locale])
+  // A blocking notice means the learner cannot see the card, so no key may act on it (RVK-001.7).
+  const keysBlocked = showWorkloadModal || generationModalOpen || coherenceModalOpen
+
+  useEffect(() => {
+    try {
+      setKeyHintsDismissed(window.localStorage.getItem(KEY_HINT_KEY) === '1')
+    } catch {
+      /* storage refused: the hints simply stay, and the keys keep working */
+    }
+  }, [])
+
+  const hideKeyHints = useCallback(() => {
+    setKeyHintsDismissed(true)
+    try {
+      window.localStorage.setItem(KEY_HINT_KEY, '1')
+    } catch {
+      /* device-local only, so a refusal costs nothing */
+    }
+  }, [])
   const [generationTargetCard, setGenerationTargetCard] = useState<{
     concept: string
     explanation: string
@@ -880,51 +949,70 @@ function ReviewPageInner() {
 
   const reveal = useCallback(() => setRevealed(true), [])
 
-  // keyboard: 1-4 grade · space reveal/Good · e undo
+  // keyboard (spec 10.93): the fixed set lives in ./keymap, so the keys and the buttons run the same
+  // handlers and cannot drift. A text field keeps its own Enter; the resolver stands down there.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (!current) return
       if (current.type === 'exercise') return // the exercise owns its own controls
-      if (correctionsPending) return // the corrections screen owns the keyboard
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) {
-        if (e.key === 'Enter') {
-          e.preventDefault()
-          if (!revealed) {
-            // delayed feedback: no reveal — the learner commits a grade blind
-            if (!current.blind) reveal()
-          } else {
-            // Enter commits the typed answer for typein AND cloze/multi-blank
-            // cards — the shared core evaluator decides, never a hardcoded
-            // Again. Committing stays disabled while the input is empty.
-            const input = current.content.cloze ? clozeInput : typeinValue
-            if (!answerInputHasText(input)) return
-            commit(isCardAnswerCorrect(current.content, input) ? 3 : 1)
-          }
+      const inTextField =
+        e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement
+      if (inTextField && e.key === 'Enter') {
+        e.preventDefault()
+        if (!revealed) {
+          // delayed feedback: no reveal — the learner commits a grade blind
+          if (!current.blind) reveal()
+        } else {
+          // Enter commits the typed answer for typein AND cloze/multi-blank
+          // cards — the shared core evaluator decides, never a hardcoded
+          // Again. Committing stays disabled while the input is empty.
+          const input = current.content.cloze ? clozeInput : typeinValue
+          if (!answerInputHasText(input)) return
+          commit(isCardAnswerCorrect(current.content, input) ? 3 : 1)
         }
         return
       }
-      if (e.key === ' ') {
-        e.preventDefault()
-        if (!revealed && !current.blind) reveal()
-        else commit(3)
-      } else if (['1', '2', '3', '4'].includes(e.key)) {
-        e.preventDefault()
-        if (revealed || current.blind) commit(Number(e.key) as Grade)
-      } else if (e.key === 'e') {
-        e.preventDefault()
-        if (undoStack.length > 0) {
-          const last = undoStack[undoStack.length - 1]!
-          undoMutation.mutate({
-            cardId: last.card.id,
-            revlogId: last.revlogId,
-            preReview: last.preReview,
-          })
-        }
+      const action = resolveReviewKey({
+        key: e.key,
+        revealed,
+        blind: Boolean(current.blind),
+        exerciseCard: Boolean(current.content.exercise),
+        correctionsPending: Boolean(correctionsPending),
+        blocked: keysBlocked,
+        referenceOpen: keyReferenceOpen,
+        hasUndo: undoStack.length > 0,
+        target: inTextField ? 'text' : 'other',
+      })
+      if (!action) return
+      e.preventDefault()
+      if (action.kind === 'reveal') reveal()
+      else if (action.kind === 'grade') commit(action.grade)
+      else if (action.kind === 'reference') setKeyReferenceOpen(action.open)
+      else if (action.kind === 'undo') {
+        const last = undoStack[undoStack.length - 1]
+        if (!last) return
+        undoMutation.mutate({
+          cardId: last.card.id,
+          revlogId: last.revlogId,
+          preReview: last.preReview,
+        })
       }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [current, revealed, correctionsPending, commit, reveal, undoStack, typeinValue, clozeInput])
+  }, [
+    current,
+    revealed,
+    correctionsPending,
+    commit,
+    reveal,
+    undoStack,
+    typeinValue,
+    clozeInput,
+    keysBlocked,
+    keyReferenceOpen,
+    undoMutation,
+  ])
 
   useEffect(() => {
     if (revealed) inputRef.current?.blur()
@@ -1026,6 +1114,7 @@ function ReviewPageInner() {
   }, [results])
 
   // ─── Setup screen ───
+  const deckCount = (decksData?.decks ?? []).length
   const setupDue = (decksData?.decks ?? [])
     .filter((d) =>
       multiDeckMode ? selectedDeckIds.includes(d.id) : deckId === null || d.id === deckId,
@@ -1040,7 +1129,7 @@ function ReviewPageInner() {
       // never a hidden initial state.
       <div className="space-y-4">
         <ClayIn>
-          <PageHeader title="Review" />
+          <PageHeader title={t('l7.review.title')} />
         </ClayIn>
         {/* Audit R-setup: the dense one-panel mix is now three labeled groups
             (deck selection → session mode → length & options) with the primary
@@ -1050,26 +1139,35 @@ function ReviewPageInner() {
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div>
               <p className="text-lg font-semibold">
-                {setupDue > 0 ? `${setupDue} cards due` : 'Nothing due right now'}
+                {deckCount === 0
+                  ? t('l7.review.setup.noDecks.title')
+                  : t('l7.review.setup.due', { count: setupDue })}
               </p>
               <p className="text-sm text-secondary">
-                {setupDue > 0
-                  ? 'Pick a deck below, or just start. You can stop any time.'
-                  : 'You can still practice ahead. Pick a deck below.'}
+                {deckCount === 0
+                  ? t('l7.review.setup.noDecks.body')
+                  : setupDue > 0
+                    ? t('l7.review.setup.pick')
+                    : t('l7.review.setup.practiceAhead')}
               </p>
             </div>
-            <Button
-              variant="primary"
-              disabled={(decksData?.decks ?? []).length === 0}
-              onClick={() => setStarted(true)}
-            >
-              <Zap className="h-4 w-4" /> Start session
-            </Button>
+            {deckCount === 0 ? (
+              <Link
+                href="/decks"
+                className="btn inline-flex items-center [@media(pointer:coarse)]:min-h-11"
+              >
+                {t('l7.review.setup.goToDecks')}
+              </Link>
+            ) : (
+              <Button variant="primary" onClick={() => setStarted(true)}>
+                <Zap className="h-4 w-4" /> {t('l7.review.start')}
+              </Button>
+            )}
           </div>
-          <section className="space-y-3" aria-label="Deck selection">
+          <section className="space-y-3" aria-label={t('l7.review.deckSelection')}>
             <SectionHeader
               icon={Layers}
-              title="Deck selection"
+              title={t('l7.review.deckSelection')}
               action={
                 <button
                   type="button"
@@ -1081,7 +1179,7 @@ function ReviewPageInner() {
                   }}
                   className="inline-flex min-h-6 items-center text-xs font-medium text-ac-text hover:underline focus-visible:ring-2 focus-visible:ring-(--ac-strong) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg) focus-visible:outline-none rounded [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:px-2"
                 >
-                  {multiDeckMode ? '← Back to single deck' : '⇄ Interleave multiple decks'}
+                  {multiDeckMode ? t('l7.review.interleave.off') : t('l7.review.interleave.on')}
                 </button>
               }
             />
@@ -1096,9 +1194,11 @@ function ReviewPageInner() {
                       : 'border-neutral-200 text-neutral-600 hover:bg-neutral-100 dark:border-(--hub-border) dark:text-secondary dark:hover:bg-(--hub-panel-2)'
                   }`}
                 >
-                  📚 All decks
-                  <span className="ml-2 text-xs text-tertiary">
-                    {(decksData?.decks ?? []).reduce((acc, d) => acc + d.due, 0)} due
+                  📚 {t('l7.review.allDecks')}
+                  <span className="ms-2 text-xs text-tertiary">
+                    {t('l7.review.dueCount', {
+                      count: (decksData?.decks ?? []).reduce((acc, d) => acc + d.due, 0),
+                    })}
                   </span>
                 </button>
                 {(decksData?.decks ?? []).map((d) => (
@@ -1113,7 +1213,7 @@ function ReviewPageInner() {
                     }`}
                   >
                     {d.emoji} {d.name}
-                    <span className="ml-2 text-xs text-tertiary">{d.due} due</span>
+                    <span className="ms-2 text-xs text-tertiary">{d.due} due</span>
                   </button>
                 ))}
               </div>
@@ -1140,15 +1240,15 @@ function ReviewPageInner() {
                       >
                         {isSelected ? '✓ ' : ''}
                         {d.emoji} {d.name}
-                        <span className="ml-2 text-xs text-tertiary">{d.due} due</span>
+                        <span className="ms-2 text-xs text-tertiary">{d.due} due</span>
                       </button>
                     )
                   })}
                 </div>
                 <p className="text-xs text-tertiary">
                   {selectedDeckIds.length > 1
-                    ? `Interleaving ${selectedDeckIds.length} decks with round-robin subject rotation (Rohrer 2020: d=0.83 over blocked practice).`
-                    : 'Select 2 or more decks to blend into an interleaved study session.'}
+                    ? t('l7.review.interleave.many', { count: selectedDeckIds.length })
+                    : t('l7.review.interleave.hint')}
                 </p>
               </div>
             )}
@@ -1160,16 +1260,20 @@ function ReviewPageInner() {
             <summary className="[@media(pointer:coarse)]:min-h-11 flex cursor-pointer list-none items-center justify-between gap-3 rounded-xl px-4 py-3 text-sm font-semibold [&::-webkit-details-marker]:hidden">
               <span className="flex items-center gap-2">
                 <Sliders className="h-4 w-4" aria-hidden />
-                Session options
+                {t('l7.review.options')}
               </span>
               <span className="text-xs font-normal text-tertiary">
-                {mode} · {limit} cards{speedDrillActive ? ` · speed drill ${speedLimitSec}s` : ''}
+                {t('l7.review.options.summary', {
+                  mode: t(`l7.review.mode.${mode}`),
+                  limit,
+                })}
+                {speedDrillActive ? ` · ${t('l7.review.speedDrill')} ${speedLimitSec}s` : ''}
               </span>
             </summary>
             <div className="space-y-6 px-4 pb-4 pt-2">
               {/* Group 2 — session mode (audit R-setup) */}
-              <section className="space-y-3" aria-label="Session mode">
-                <SectionHeader icon={Compass} title="Session mode" />
+              <section className="space-y-3" aria-label={t('l7.review.mode.section')}>
+                <SectionHeader icon={Compass} title={t('l7.review.mode.section')} />
                 <div className="flex flex-wrap gap-2">
                   {(['normal', 'pretest', 'cram', 'commute'] as const).map((m) => (
                     <Button
@@ -1178,33 +1282,31 @@ function ReviewPageInner() {
                       aria-pressed={mode === m}
                       variant={mode === m ? 'secondary' : 'ghost'}
                     >
-                      {m === 'commute' ? '🎧 commute' : m}
+                      {t(`l7.review.mode.${m}`)}
                     </Button>
                   ))}
                 </div>
                 <p className="text-xs text-tertiary">
-                  {mode === 'normal' &&
-                    'Due cards, most overdue first. Confident-wrong answers retry first (hypercorrection).'}
-                  {mode === 'pretest' && 'Test before study: never-reviewed cards surface first.'}
-                  {mode === 'cram' && 'Ignore due dates — weakest memories first.'}
-                  {mode === 'commute' &&
-                    'Hands-free audio loop: prompts read aloud, voice answer recognized & fuzzy graded.'}
+                  {mode === 'normal' && t('l7.review.mode.normal.hint')}
+                  {mode === 'pretest' && t('l7.review.mode.pretest.hint')}
+                  {mode === 'cram' && t('l7.review.mode.cram.hint')}
+                  {mode === 'commute' && t('l7.review.mode.commute.hint')}
                 </p>
               </section>
 
               {/* Group 3 — length & options: session size, retrieval criterion, speed drill */}
-              <section className="space-y-3" aria-label="Session length and options">
-                <SectionHeader icon={Sliders} title="Length &amp; options" />
+              <section className="space-y-3" aria-label={t('l7.review.length.aria')}>
+                <SectionHeader icon={Sliders} title={t('l7.review.length.section')} />
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div>
-                    <div className="label mb-2">Session size</div>
+                    <div className="label mb-2">{t('l7.review.size')}</div>
                     <input
                       type="number"
                       min={1}
                       max={100}
                       value={limit}
                       onChange={(e) => setLimit(Number(e.target.value))}
-                      aria-label="Session size (cards)"
+                      aria-label={t('l7.review.size.label')}
                       className="input"
                     />
                   </div>
@@ -1250,7 +1352,7 @@ function ReviewPageInner() {
                           : 'border-neutral-300 dark:border-neutral-700 text-tertiary hover:text-secondary'
                       }`}
                     >
-                      {speedDrillActive ? 'Enabled' : 'Disabled'}
+                      {speedDrillActive ? t('l7.review.enabled') : t('l7.review.disabled')}
                     </button>
                   </div>
                   <p className="text-xs text-tertiary mb-2">
@@ -1259,7 +1361,7 @@ function ReviewPageInner() {
                   </p>
                   {speedDrillActive && (
                     <div className="flex items-center gap-2 pt-1 border-t border-neutral-200 dark:border-(--hub-border) text-xs">
-                      <span className="text-faint">Time per card:</span>
+                      <span className="text-faint">{t('l7.review.timePerCard')}</span>
                       {[5, 8, 10, 15].map((s) => (
                         <button
                           key={s}
@@ -1289,14 +1391,14 @@ function ReviewPageInner() {
               disabled={isPlayingDigest}
               onClick={async () => {
                 setIsPlayingDigest(true)
-                setDigestStatus('Generating commute podcast script…')
+                setDigestStatus(t('l7.review.digest.generating'))
                 try {
                   const data = await apiGet<{
                     ok: boolean
                     script: { cues: Array<{ text: string; pauseMs: number }> }
                   }>(`/api/audio/digest?limit=15&minutes=5&deckId=${deckId ?? ''}`)
                   if (data.ok && data.script.cues.length > 0) {
-                    setDigestStatus('Playing hands-free audio review…')
+                    setDigestStatus(t('l7.review.commute.playing'))
                     for (const cue of data.script.cues) {
                       if (cue.text && cue.text !== '...') {
                         await speakText(cue.text)
@@ -1305,19 +1407,19 @@ function ReviewPageInner() {
                         await new Promise((r) => setTimeout(r, cue.pauseMs))
                       }
                     }
-                    setDigestStatus('Commute audio digest complete!')
+                    setDigestStatus(t('l7.review.digest.complete'))
                   } else {
-                    setDigestStatus('No due cards found for audio digest.')
+                    setDigestStatus(t('l7.review.digest.empty'))
                   }
                 } catch {
-                  setDigestStatus('Could not play audio digest.')
+                  setDigestStatus(t('l7.review.digest.failed'))
                 } finally {
                   setIsPlayingDigest(false)
                 }
               }}
             >
               <Headphones className="h-4 w-4 text-indigo-400" />
-              {isPlayingDigest ? 'Playing Audio Digest…' : 'Generate 5m Commute Digest'}
+              {isPlayingDigest ? t('l7.review.digest.playing') : t('l7.review.digest.generate')}
             </Button>
             <Button
               variant="ghost"
@@ -1348,7 +1450,7 @@ function ReviewPageInner() {
       // state), so the pop cannot mismatch SSR output.
       <div className="space-y-4">
         <ClayIn>
-          <PageHeader title="Session complete" />
+          <PageHeader title={t('l7.review.summary.title')} />
         </ClayIn>
         <ReviewCapNotice remainder={session.data?.cappedRemainder} />
         <ClayPop className="panel celebrate space-y-3">
@@ -1359,28 +1461,32 @@ function ReviewPageInner() {
                   renders ONLY its number; the hook rewrites textContent
                   client-side (motionOK-gated), SSR keeps the static values. */}
               <div className="text-lg font-bold">
-                {stats.correct} / <span ref={reviewedCountRef}>{stats.total}</span> recalled (
+                {stats.correct} / <span ref={reviewedCountRef}>{stats.total}</span>{' '}
+                {t('l7.review.summary.recalled')} (
                 <span ref={accuracyCountRef}>{stats.accuracy}</span>%)
               </div>
               <div className="text-sm text-tertiary">
-                +<span ref={xpCountRef}>{stats.xp}</span> XP earned
+                +<span ref={xpCountRef}>{stats.xp}</span> {t('l7.review.summary.xp')}
               </div>
               {worldCoins > 0 && (
                 <div className="text-xs text-status-warning-text">
-                  +{worldCoins} Study Coins from verified reviews (anti-cheat checked)
+                  +{worldCoins} {t('l7.review.summary.coins')}
                 </div>
               )}
               {blindGraded.length > 0 && (
                 <div className="text-xs text-status-warning-text">
-                  {blindGraded.length} graded blind — corrections surface at your next session.
+                  {t('l7.review.summary.blindGraded', { count: blindGraded.length })}
                 </div>
               )}
               {speedDrillActive && stats.total > 0 && (
                 <div className="mt-2 inline-flex items-center gap-1.5 rounded-lg border border-amber-500/30 bg-amber-500/10 px-2.5 py-1 text-xs font-semibold text-status-warning-text">
                   <Zap className="h-3.5 w-3.5 text-status-warning-text" />
                   <span>
-                    Speed Drill Sprint: {stats.total} cards · {stats.accuracy}% accuracy under{' '}
-                    {speedLimitSec}s pressure
+                    {t('l7.review.summary.speedSprint', {
+                      cards: stats.total,
+                      accuracy: stats.accuracy,
+                      secs: speedLimitSec,
+                    })}
                   </span>
                 </div>
               )}
@@ -1396,20 +1502,20 @@ function ReviewPageInner() {
                 setExerciseResult(null)
               }}
             >
-              <RotateCcw className="h-4 w-4" /> New session
+              <RotateCcw className="h-4 w-4" /> {t('l7.review.summary.newSession')}
             </Button>
             <Button
               variant="ghost"
               className="flex items-center gap-1.5"
               onClick={() => setShowWorkloadModal(true)}
             >
-              <Sliders className="h-4 w-4" /> Workload &amp; Forecast
+              <Sliders className="h-4 w-4" /> {t('l7.review.summary.workloadForecast')}
             </Button>
             <a
               href="/"
               className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-100 dark:text-secondary dark:hover:bg-(--hub-panel-2) [@media(pointer:coarse)]:min-h-11"
             >
-              <Home className="h-4 w-4" /> Dashboard
+              <Home className="h-4 w-4" /> {t('l7.review.dashboard')}
             </a>
           </div>
         </ClayPop>
@@ -1442,10 +1548,10 @@ function ReviewPageInner() {
               extraneousLoad={loadReadout.extraneousLoad}
               recommendation={
                 stats.accuracy >= 80
-                  ? 'High schema integration achieved. Your working memory was in an optimal consolidation window.'
+                  ? t('l7.review.load.optimal')
                   : stats.accuracy <= 55
-                    ? 'High cognitive friction detected. Consider taking a 10-minute restorative pause before continuing.'
-                    : 'Moderate friction. Target retrieval cues for lapsed cards in your next session.'
+                    ? t('l7.review.load.overload')
+                    : t('l7.review.load.moderate')
               }
             />
           </ClayIn>
@@ -1481,7 +1587,7 @@ function ReviewPageInner() {
 
   if (session.isLoading) {
     return (
-      <div className="space-y-4" aria-busy="true" aria-label="Building session">
+      <div className="space-y-4" aria-busy="true" aria-label={t('l7.review.session.building')}>
         <Skeleton className="h-9 w-48" />
         <div className="panel space-y-3">
           <Skeleton className="h-16 w-full" />
@@ -1502,6 +1608,18 @@ function ReviewPageInner() {
     return <CorrectionsScreen corrections={corrections} onDone={() => setCorrectionsSeen(true)} />
   }
 
+  // A session that failed to load is not an empty deck: saying "no cards due" here
+  // tells someone with hundreds of cards they are done for the day.
+  if (session.isError) {
+    return (
+      <LoadFailure
+        error={session.error}
+        what="this review session"
+        onRetry={() => void session.refetch()}
+      />
+    )
+  }
+
   if (!current) {
     return (
       <div className="space-y-3">
@@ -1516,14 +1634,14 @@ function ReviewPageInner() {
     <div className="space-y-4">
       <ClayIn>
         <PageHeader
-          title={session.data?.course ? 'Mixed practice' : 'Review'}
+          title={session.data?.course ? t('l7.review.session.mixed') : t('l7.review.title')}
           subtitle={
             session.data?.course
               ? session.data.course.title
               : session.data?.explicit
-                ? `Your chosen cards, in the planned order.${
+                ? `${t('l7.review.session.chosenCards')}${
                     session.data.earlyCount
-                      ? ` ${session.data.earlyCount} of them are not due yet. Reviewing early is allowed and changes their schedule like any review.`
+                      ? ` ${t('l7.review.session.early', { count: session.data.earlyCount })}`
                       : ''
                   }`
                 : undefined
@@ -1546,8 +1664,8 @@ function ReviewPageInner() {
           <div className="flex items-center gap-2">
             <Headphones className="h-4 w-4 animate-pulse" />
             <span>
-              <strong>Commute Mode:</strong>{' '}
-              {speechFeedback || 'Prompt spoken & voice evaluation ready.'}
+              <strong>{t('l7.review.commute.label')}</strong>{' '}
+              {speechFeedback || t('l7.review.commute.ready')}
             </span>
           </div>
           <div className="flex items-center gap-2">
@@ -1573,7 +1691,7 @@ function ReviewPageInner() {
               onClick={() => setCommuteAutoPlay(!commuteAutoPlay)}
               className="text-xs py-1 px-2 border border-indigo-400/30"
             >
-              {commuteAutoPlay ? 'Pause Loop' : 'Resume Loop'}
+              {commuteAutoPlay ? t('l7.review.commute.pause') : t('l7.review.commute.resume')}
             </Button>
           </div>
         </ClayIn>
@@ -1591,10 +1709,10 @@ function ReviewPageInner() {
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={current.id}
-          initial={motionAllowed ? { opacity: 0, x: 16 } : false}
+          initial={motionAllowed ? { opacity: 0, x: turn.enter } : false}
           animate={motionAllowed ? { opacity: 1, x: 0 } : undefined}
-          exit={motionAllowed ? { opacity: 0, x: -16 } : undefined}
-          transition={{ duration: 0.16, ease: 'easeOut' }}
+          exit={motionAllowed ? { opacity: 0, x: turn.exit } : undefined}
+          transition={{ duration: duration.micro / 1000, ease: moveEase }}
         >
           <div className="panel min-h-[280px] space-y-4">
             <div className="flex gap-2 text-xs uppercase tracking-widest text-tertiary">
@@ -1619,7 +1737,7 @@ function ReviewPageInner() {
                 />
                 {exerciseResult && (
                   <Button variant="primary" onClick={advanceAfterExercise}>
-                    Next card <ArrowRight className="h-4 w-4" />
+                    {t('l7.review.session.nextCard')} <ArrowRight className="h-4 w-4" />
                   </Button>
                 )}
               </div>
@@ -1631,7 +1749,7 @@ function ReviewPageInner() {
                       <Zap className="h-4 w-4 text-status-info-text shrink-0" />
                       <div>
                         <span className="font-semibold text-status-info-text">
-                          Flow Pacing Intervention
+                          {t('l7.review.flowPacing')}
                         </span>
                         <p className="mt-0.5 text-xs text-sky-200/90">{flowAlert.message}</p>
                       </div>
@@ -1648,7 +1766,7 @@ function ReviewPageInner() {
                 {hyperNotice && (
                   <div className="mb-3 rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm">
                     <div className="flex items-center justify-between font-semibold text-status-warning-text">
-                      <span>Metacognitive Hypercorrection (Butterfield &amp; Metcalfe)</span>
+                      <span>{t('l7.review.hypercorrection')}</span>
                       <button
                         onClick={() => setHyperNotice(null)}
                         className="text-xs text-status-warning-text hover:text-amber-200 focus-visible:ring-2 focus-visible:ring-(--ac-strong) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg) focus-visible:outline-none rounded [@media(pointer:coarse)]:min-h-11 inline-flex items-center [@media(pointer:coarse)]:px-2"
@@ -1686,6 +1804,10 @@ function ReviewPageInner() {
                     </div>
                   </div>
                 )}
+                {/* PNT-001.2: the note is on demand and only after the answer. It is not
+                    mounted at all in the question phase, so it cannot leak. */}
+                {revealed ? <CardNoteDisclosure cardId={current.id} /> : null}
+
                 <CardFront
                   card={current}
                   revealed={revealed}
@@ -1703,15 +1825,17 @@ function ReviewPageInner() {
                     <>
                       <Button variant="primary" onClick={reveal}>
                         <Eye className="h-4 w-4" /> Reveal{' '}
-                        <span className="text-xs opacity-70">space</span>
+                        {!keyHintsDismissed && <span className="text-xs opacity-70">space</span>}
                       </Button>
                       <Button
                         variant={oralListening ? 'danger' : 'ghost'}
                         onClick={() => void handleOralRecall()}
-                        title="Speak your answer aloud (Oral retrieval practice, generation effect)"
+                        title={t('l7.review.oral.title')}
                       >
                         <Mic className="h-4 w-4" />
-                        {oralListening ? 'Listening…' : 'Say aloud'}
+                        {oralListening
+                          ? t('l7.review.oral.listening')
+                          : t('l7.review.oral.sayAloud')}
                       </Button>
                     </>
                   ) : (
@@ -1731,49 +1855,62 @@ function ReviewPageInner() {
                               onClick={() => commit(g.grade)}
                               disabled={gradeMutation.isPending}
                             >
-                              <span>{g.label}</span>
+                              <span>{t(g.labelKey)}</span>
                               {nextLabel && !current.blind && (
                                 <span className="rounded bg-black/20 px-1.5 py-0.5 font-mono text-xs opacity-90">
                                   {nextLabel}
                                 </span>
                               )}
-                              <span className="text-xs opacity-65">{g.grade}</span>
+                              {!keyHintsDismissed && (
+                                <span className="text-xs opacity-65">{g.grade}</span>
+                              )}
                             </Button>
                           </StaggerItem>
                         )
                       })}
                     </Stagger>
                   )}
+                  <Button variant="ghost" onClick={() => setWhyDueOpen(true)}>
+                    {t('l6.explain.open')}
+                  </Button>
                   {suggestedOralGrade && (
                     <div className="mt-1 flex w-full items-center gap-1.5 text-xs text-status-warning-text">
                       <Sparkles className="h-3.5 w-3.5" />
                       <span>
-                        Spoken: &ldquo;{suggestedOralGrade.spoken}&rdquo; — suggested grade
-                        highlighted above.
+                        {t('l7.review.oral.spoken', { spoken: suggestedOralGrade.spoken })}
                       </span>
                     </div>
                   )}
                   {current.blind && !revealed && (
                     <span
                       className="text-xs text-status-warning-text"
-                      title="Delayed feedback (Butler & Roediger 2008): committing a grade before seeing the answer beat immediate feedback on a final test. Your misses (rating 1–2) surface for restudy at the start of the next session."
+                      title={t('l7.review.blind.title')}
                     >
-                      graded blind — corrections at your next session
+                      {t('l7.review.blind.chip')}
                     </span>
                   )}
-                  <div className="ml-auto flex items-center gap-1 text-xs">
-                    <span className="text-tertiary">confidence</span>
+                  <button
+                    type="button"
+                    onClick={() => setKeyReferenceOpen(true)}
+                    aria-label={keys.t('l6.reviewKeys.open')}
+                    title={keys.t('l6.reviewKeys.open')}
+                    className="rounded-md border border-subtle px-1.5 py-0.5 font-mono text-xs text-tertiary transition hover:text-primary"
+                  >
+                    ?
+                  </button>
+                  <div className="ms-auto flex items-center gap-1 text-xs">
+                    <span className="text-tertiary">{t('l7.review.confidence')}</span>
                     <button
                       onClick={() => setConfidence(1)}
                       className={`rounded px-2 py-1 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:px-3 ${confidence === 1 ? 'bg-emerald-600/20 text-status-success-text' : 'text-tertiary hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)'}`}
                     >
-                      <Check className="inline h-3 w-3" /> sure
+                      <Check className="inline h-3 w-3" /> {t('l7.review.sure')}
                     </button>
                     <button
                       onClick={() => setConfidence(0)}
                       className={`rounded px-2 py-1 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:px-3 ${confidence === 0 ? 'bg-amber-600/20 text-status-warning-text' : 'text-tertiary hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)'}`}
                     >
-                      <X className="inline h-3 w-3" /> unsure
+                      <X className="inline h-3 w-3" /> {t('l7.review.unsure')}
                     </button>
                   </div>
                   {revealed && (
@@ -1793,7 +1930,7 @@ function ReviewPageInner() {
                         setGenerationModalOpen(true)
                       }}
                       className="flex items-center gap-1.5 text-xs text-indigo-400 hover:text-indigo-300"
-                      title="Practice 4-tier active generation ladder (Slamecka & Graf 1978)"
+                      title={t('l7.review.ladder.title')}
                     >
                       <Sparkles className="h-3.5 w-3.5" /> Generation Practice
                     </Button>
@@ -1827,27 +1964,26 @@ function ReviewPageInner() {
             }
           }}
         >
-          <Undo2 className="h-3.5 w-3.5" /> Undo <span className="opacity-70">e</span>
+          <Undo2 className="h-3.5 w-3.5" /> {t('l7.review.undo')}{' '}
+          <span className="opacity-70">e</span>
         </Button>
         {current.type !== 'exercise' && (
           <span className="text-xs text-tertiary">
-            {current.blind
-              ? 'keys: 1-4 grade blind · e undo (delayed feedback — no reveal)'
-              : 'keys: 1-4 grade · space reveal/Good · e undo'}
+            {current.blind ? t('l7.review.keys.blind') : t('l7.review.keys.normal')}
           </span>
         )}
         <Button
           variant="ghost"
           onClick={() => setCoherenceModalOpen(true)}
           className="flex items-center gap-1.5 text-xs text-status-info-text hover:text-status-info-text"
-          title="0.1 Hz Baroreflex Resonance Breathing Priming"
+          title={t('l7.review.breathing.title')}
         >
           <Wind className="h-3.5 w-3.5" />
-          <span>Coherence Priming</span>
+          <span>{t('l7.review.breathing.priming')}</span>
         </Button>
         <Button
           variant="secondary"
-          className="ml-auto"
+          className="ms-auto"
           onClick={() => {
             setStarted(false)
             setFinishedAt(null)
@@ -1857,7 +1993,7 @@ function ReviewPageInner() {
             void qc.invalidateQueries({ queryKey: ['timeline', 7] })
           }}
         >
-          End session <ArrowRight className="h-3.5 w-3.5" />
+          {t('l7.review.endSession')} <ArrowRight className="h-3.5 w-3.5" />
         </Button>
       </div>
 
@@ -1882,8 +2018,8 @@ function ReviewPageInner() {
           mounts nothing (portal output is empty), so SSR is unaffected. */}
       <Dialog open={coherenceModalOpen} onOpenChange={setCoherenceModalOpen}>
         <DialogContent
-          title="Coherence priming"
-          description="0.1 Hz baroreflex resonance breathing before or between reviews"
+          title={t('l7.review.breathing.dialogTitle')}
+          description={t('l7.review.breathing.dialogDesc')}
           className="max-w-2xl"
         >
           <BreathingCoherenceStudio
@@ -1892,7 +2028,49 @@ function ReviewPageInner() {
           />
           <DialogFooter>
             <Button variant="secondary" onClick={() => setCoherenceModalOpen(false)}>
-              Close and return to review
+              {t('l7.review.breathing.close')}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={whyDueOpen} onOpenChange={setWhyDueOpen}>
+        <DialogContent
+          title={t('l6.explain.title')}
+          description={t('l6.explain.subtitle')}
+          className="max-w-md"
+        >
+          {current && <CardExplanation cardId={current.id} />}
+          <DialogFooter>
+            <Button variant="secondary" onClick={() => setWhyDueOpen(false)}>
+              {t('l6.explain.close')}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Spec 10.93 RVK-001.6: the whole key set in one small overlay, closable by the same key. */}
+      <Dialog open={keyReferenceOpen} onOpenChange={setKeyReferenceOpen}>
+        <DialogContent
+          title={keys.t('l6.reviewKeys.title')}
+          description={keys.t('l6.reviewKeys.subtitle')}
+          className="max-w-md"
+        >
+          <div dir={keys.dir} className="space-y-1.5">
+            {REVIEW_KEY_ROWS.map((row) => (
+              <div key={row.keys} className="flex items-center justify-between gap-3 text-sm">
+                <span className="font-mono text-xs text-secondary">{row.keys}</span>
+                <span>{keys.t(row.labelKey)}</span>
+              </div>
+            ))}
+          </div>
+          <DialogFooter>
+            {!keyHintsDismissed && (
+              <Button variant="ghost" onClick={hideKeyHints}>
+                {keys.t('l6.reviewKeys.hideHints')}
+              </Button>
+            )}
+            <Button variant="secondary" onClick={() => setKeyReferenceOpen(false)}>
+              {keys.t('l6.reviewKeys.close')}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -1924,6 +2102,7 @@ function CorrectionsScreen({
   corrections: CorrectionCard[]
   onDone: () => void
 }) {
+  const t = useT()
   return (
     // Entrance: header (beat 0) and restudy panel (beat 1) rise in on the clay
     // spring (ClayIn — SSR-safe pattern, gated by `motionOK`; transform/opacity
@@ -1932,15 +2111,12 @@ function CorrectionsScreen({
     <div className="space-y-4">
       <ClayIn>
         <PageHeader
-          title="Correct these first"
-          subtitle="blind-graded misses from your last session"
+          title={t('l7.review.corrections.title')}
+          subtitle={t('l7.review.corrections.subtitle')}
         />
       </ClayIn>
       <ClayIn delayS={staggerDelay(1)} className="panel space-y-3">
-        <p className="text-xs text-tertiary">
-          You committed these blind — read question and answer together now. Butler &amp; Roediger
-          (2008): feedback after the attempt sticks better than feedback during it.
-        </p>
+        <p className="text-xs text-tertiary">{t('l7.review.corrections.body')}</p>
         {/* Audit R-corrections: the restudy list is unbounded — cap it so the
             CTA stays reachable without scrolling past every row. */}
         <ul className="max-h-80 divide-y divide-neutral-100 overflow-y-auto dark:divide-(--hub-panel-2)">
@@ -1953,7 +2129,9 @@ function CorrectionsScreen({
                 <span
                   className={`text-xs ${c.rating === 1 ? 'text-danger-text' : 'text-status-warning-text'}`}
                 >
-                  {c.rating === 1 ? 'graded again' : 'graded hard'}
+                  {c.rating === 1
+                    ? t('l7.review.corrections.again')
+                    : t('l7.review.corrections.hard')}
                 </span>
               </div>
               <div className="font-medium">{getCardVoicePrompt(c)}</div>
@@ -1962,7 +2140,7 @@ function CorrectionsScreen({
           ))}
         </ul>
         <Button variant="primary" onClick={onDone}>
-          Got it — start the session <ArrowRight className="h-4 w-4" />
+          {t('l7.review.corrections.done')} <ArrowRight className="h-4 w-4" />
         </Button>
       </ClayIn>
     </div>
@@ -1970,11 +2148,11 @@ function CorrectionsScreen({
 }
 
 /** Per-grade recap chip text/tone (status-hue text tokens, AA mode-aware). */
-const RECAP_GRADE: Record<Grade, { label: string; tone: string }> = {
-  1: { label: 'Again', tone: 'text-danger-text' },
-  2: { label: 'Hard', tone: 'text-status-warning-text' },
-  3: { label: 'Good', tone: 'text-secondary' },
-  4: { label: 'Easy', tone: 'text-status-success-text' },
+const RECAP_GRADE: Record<Grade, { labelKey: string; tone: string }> = {
+  1: { labelKey: 'l7.review.grade.again', tone: 'text-danger-text' },
+  2: { labelKey: 'l7.review.grade.hard', tone: 'text-status-warning-text' },
+  3: { labelKey: 'l7.review.grade.good', tone: 'text-secondary' },
+  4: { labelKey: 'l7.review.grade.easy', tone: 'text-status-success-text' },
 }
 
 /**
@@ -1996,22 +2174,27 @@ function SessionRecap({
   recap: { rows: SessionResult[]; hidden: number; missedCount: number }
   cardsById: Map<number, CardRow>
 }) {
+  const t = useT()
   const listRef = useGsapReveal<HTMLUListElement>({ stagger: 0.04 })
   const { rows, hidden, missedCount } = recap
   return (
     <div className="panel space-y-3">
-      <SectionHeader icon={ListChecks} title="This session's cards" count={rows.length + hidden} />
+      <SectionHeader
+        icon={ListChecks}
+        title={t('l7.review.recap.title')}
+        count={rows.length + hidden}
+      />
       {missedCount === 0 ? (
         <EmptyState
           icon={<Check className="h-6 w-6" aria-hidden />}
-          title="Nothing missed this session"
+          title={t('l7.review.recap.empty.title')}
         >
-          Every card was recalled — no restudy list to carry forward.
+          {t('l7.review.recap.empty.body')}
         </EmptyState>
       ) : (
         <>
           <p className="text-xs text-tertiary">
-            {missedCount} missed — shown first, with the grade you gave. Clean recalls follow.
+            {t('l7.review.recap.missed', { count: missedCount })}
           </p>
           <ul className="divide-y divide-neutral-100 dark:divide-(--hub-panel-2)" ref={listRef}>
             {rows.map((r) => {
@@ -2021,15 +2204,17 @@ function SessionRecap({
                   <span className="min-w-0 flex-1 truncate">
                     {frontSnippet(cardsById.get(r.cardId))}
                   </span>
-                  <span className={`shrink-0 text-xs font-medium ${g.tone}`}>{g.label}</span>
+                  <span className={`shrink-0 text-xs font-medium ${g.tone}`}>{t(g.labelKey)}</span>
                   <span className="shrink-0 text-xs text-faint tabular-nums">
-                    {r.intervalDays > 0 ? `${r.intervalDays}d` : 'relearn'}
+                    {r.intervalDays > 0 ? `${r.intervalDays}d` : t('l7.review.recap.relearn')}
                   </span>
                 </li>
               )
             })}
           </ul>
-          {hidden > 0 && <p className="text-xs text-tertiary">+{hidden} more cards this session</p>}
+          {hidden > 0 && (
+            <p className="text-xs text-tertiary">{t('l7.review.recap.more', { count: hidden })}</p>
+          )}
         </>
       )}
     </div>
@@ -2044,14 +2229,15 @@ function SessionRecap({
  * assistive tech gets the state, not a row of unnamed dots.
  */
 function EnergyBar({ energy }: { energy: number }) {
+  const t = useT()
   const low = energy <= 1
   const Icon = low ? BatteryLow : Battery
   return (
     <span
       className={`flex items-center gap-1 ${low ? 'text-danger-text' : 'text-status-success-text'}`}
-      title="session energy — mistakes drain it"
+      title={t('l7.review.energy.title')}
       role="img"
-      aria-label={`Energy: ${energy} of ${MAX_ENERGY} — mistakes drain it`}
+      aria-label={t('l7.review.energy.aria', { energy, max: MAX_ENERGY })}
     >
       <Icon className="h-4 w-4" aria-hidden />
       {Array.from({ length: MAX_ENERGY }, (_, i) => (
@@ -2089,6 +2275,7 @@ function CardFront(props: {
   setClozeInput: (v: Record<number, string>) => void
   inputRef: React.RefObject<HTMLInputElement | null>
 }) {
+  const t = useT()
   const { card, revealed } = props
   const content = card.content
 
@@ -2102,7 +2289,10 @@ function CardFront(props: {
           <div className="inline-flex items-center gap-1.5 rounded-full border border-indigo-500/20 bg-indigo-500/10 px-2.5 py-0.5 text-xs font-medium text-indigo-400">
             <Sparkles className="h-3 w-3" />
             <span>
-              Alternate phrasing ({promptInfo.variantIndex + 1}/{promptInfo.totalVariants + 1})
+              {t('l7.review.alternate', {
+                index: promptInfo.variantIndex + 1,
+                total: promptInfo.totalVariants + 1,
+              })}
             </span>
           </div>
         )}
@@ -2116,28 +2306,33 @@ function CardFront(props: {
         )}
         <div className="flex items-start justify-between gap-2">
           <div dir="auto" className="text-xl font-medium">
-            {front}
+            <MathText text={front} />
           </div>
           {isSpeechAvailable() && (
             <Button
               variant="ghost"
               className="shrink-0 border p-2"
-              aria-label="Read card aloud"
-              title="Read aloud"
-              onClick={() => speak(front)}
+              aria-label={t('l7.review.readAloud.aria')}
+              title={t('l7.review.readAloud')}
+              onClick={() => speak(plainMathText(front))}
             >
               <Volume2 className="h-4 w-4" />
             </Button>
           )}
         </div>
         {revealed && (
-          // Signature moment — the answer lands: pop-in on the clay spring
-          // (ClayPop; mounts only after the user reveals, so it never renders
-          // on the server; gated by `motionOK`). Replaces the old CSS
-          // `animate-fade-in-up` so the entrance has exactly one owner.
-          <ClayPop className="border-t border-neutral-200 pt-4 text-lg text-ac-text dark:border-(--hub-border)">
-            <div dir="auto">{content.basic.back}</div>
-          </ClayPop>
+          // Signature moment 1 - the answer is uncovered along one axis
+          // (`review.card-reveal`: masked-reveal, duration.base / ease.enter;
+          // mounts only after the user reveals, so it never renders on the
+          // server; instant under reduced motion).
+          <MotionSurface
+            id="review.card-reveal"
+            className="border-t border-neutral-200 pt-4 text-lg text-ac-text dark:border-(--hub-border)"
+          >
+            <div dir="auto">
+              <MathText text={content.basic.back} />
+            </div>
+          </MotionSurface>
         )}
       </div>
     )
@@ -2153,13 +2348,18 @@ function CardFront(props: {
           {/* segments are a pure function of the card's immutable content —
               they never reorder or grow, so index keys are stable per card */}
           {segments.map((seg, i) => {
-            if (seg.kind === 'text') return <span key={i}>{seg.text}</span>
+            if (seg.kind === 'text')
+              return (
+                <span key={i}>
+                  <MathText text={seg.text} />
+                </span>
+              )
             const typed = props.clozeInput[seg.index] ?? ''
             return (
               <span key={i} className="mx-1 inline-block align-baseline">
                 {revealed ? (
                   <span className="rounded bg-indigo-600/20 px-2 py-0.5 font-medium text-indigo-300">
-                    {seg.answer}
+                    <MathText text={seg.answer} />
                   </span>
                 ) : content.cloze?.mode === 'typein' ? (
                   <input
@@ -2181,14 +2381,22 @@ function CardFront(props: {
           })}
         </div>
         {content.cloze.hint && !revealed && (
-          <div className="text-xs text-tertiary">hint: {content.cloze.hint}</div>
+          <div className="text-xs text-tertiary">
+            hint: <MathText text={content.cloze.hint} />
+          </div>
         )}
         {revealed && content.cloze.mode === 'typein' && (
           // Answer lands (see ClayPop at the basic back) — one pop owner.
           <ClayPop
             className={`text-sm ${clozeCorrect ? 'text-status-success-text' : 'text-danger-text'}`}
           >
-            {clozeCorrect ? 'correct' : `answer: ${content.cloze.answers.join(', ')}`}
+            {clozeCorrect ? (
+              'correct'
+            ) : (
+              <>
+                answer: <MathText text={content.cloze.answers.join(', ')} />
+              </>
+            )}
           </ClayPop>
         )}
       </div>
@@ -2204,12 +2412,15 @@ function CardFront(props: {
           <div className="inline-flex items-center gap-1.5 rounded-full border border-indigo-500/20 bg-indigo-500/10 px-2.5 py-0.5 text-xs font-medium text-indigo-400">
             <Sparkles className="h-3 w-3" />
             <span>
-              Alternate phrasing ({promptInfo.variantIndex + 1}/{promptInfo.totalVariants + 1})
+              {t('l7.review.alternate', {
+                index: promptInfo.variantIndex + 1,
+                total: promptInfo.totalVariants + 1,
+              })}
             </span>
           </div>
         )}
         <div dir="auto" className="text-xl font-medium">
-          {question}
+          <MathText text={question} />
         </div>
         <input
           ref={props.inputRef}
@@ -2217,16 +2428,18 @@ function CardFront(props: {
           onChange={(e) => props.setTypeinValue(e.target.value)}
           disabled={revealed}
           className="input max-w-md"
-          placeholder="type the answer, Enter to grade"
+          placeholder={t('l7.review.answerPlaceholder')}
         />
         {revealed && (
           // Answer lands (see ClayPop at the basic back) — one pop owner.
           <ClayPop
             className={`text-lg font-medium ${typeinCorrect(props.typeinValue, content) ? 'text-status-success-text' : 'text-danger-text'}`}
           >
-            {typeinCorrect(props.typeinValue, content)
-              ? 'correct'
-              : content.typein.acceptedAnswers.join(' · ')}
+            {typeinCorrect(props.typeinValue, content) ? (
+              'correct'
+            ) : (
+              <MathText text={content.typein.acceptedAnswers.join(' · ')} />
+            )}
           </ClayPop>
         )}
       </div>
@@ -2242,18 +2455,17 @@ function CardFront(props: {
           <div className="inline-flex items-center gap-1.5 rounded-full border border-indigo-500/20 bg-indigo-500/10 px-2.5 py-0.5 text-xs font-medium text-indigo-400">
             <Sparkles className="h-3 w-3" />
             <span>
-              Alternate phrasing ({promptInfo.variantIndex + 1}/{promptInfo.totalVariants + 1})
+              {t('l7.review.alternate', {
+                index: promptInfo.variantIndex + 1,
+                total: promptInfo.totalVariants + 1,
+              })}
             </span>
           </div>
         )}
         <div dir="auto" className="text-xl font-medium">
-          {question}
+          <MathText text={question} />
         </div>
-        {!revealed && (
-          <div className="text-sm text-tertiary">
-            options appear after you commit — recall first (stepwise MCQ)
-          </div>
-        )}
+        {!revealed && <div className="text-sm text-tertiary">{t('l7.review.mcq.hint')}</div>}
         {revealed && (
           // Answer lands (see ClayPop at the basic back) — options pop as one
           // group; per-option stagger would slow the reveal past the motion
@@ -2267,7 +2479,7 @@ function CardFront(props: {
                 <button
                   key={i}
                   onClick={() => props.setMcqPick(i)}
-                  className={`block w-full rounded-lg border px-3 py-2 text-left text-sm transition-colors ${
+                  className={`block w-full rounded-lg border px-3 py-2 text-start text-sm transition-colors ${
                     show && isCorrect
                       ? 'border-emerald-600 bg-emerald-600/10 text-status-success-text'
                       : picked
@@ -2275,12 +2487,14 @@ function CardFront(props: {
                         : 'border-neutral-200 text-neutral-700 hover:bg-neutral-100 dark:border-(--hub-border) dark:text-secondary dark:hover:bg-(--hub-panel-2)'
                   }`}
                 >
-                  {String.fromCharCode(65 + i)}. {opt}
+                  {String.fromCharCode(65 + i)}. <MathText text={opt} />
                 </button>
               )
             })}
             {props.mcqPick !== null && content.mcq.rationale && (
-              <div className="text-xs text-tertiary">{content.mcq.rationale}</div>
+              <div className="text-xs text-tertiary">
+                <MathText text={content.mcq.rationale} />
+              </div>
             )}
           </ClayPop>
         )}
@@ -2302,7 +2516,9 @@ function CardFront(props: {
     const visibleCount = Math.max(1, stepsToShow(1, ps.proofSteps.length))
     return (
       <div className="space-y-3">
-        <div className="text-lg font-medium">{ps.theorem}</div>
+        <div className="text-lg font-medium">
+          <MathText text={ps.theorem} />
+        </div>
         <ol className="space-y-1.5 text-sm">
           {/* static slice of the card's immutable proof steps — items never
               reorder or drop, so index keys are safe */}
@@ -2312,7 +2528,7 @@ function CardFront(props: {
             return (
               <li key={i} className={`flex gap-2 ${isTarget ? 'font-medium text-indigo-300' : ''}`}>
                 <span className="text-tertiary">{i + 1}.</span>
-                <span>{visible ? step : '•••'}</span>
+                <span>{visible ? <MathText text={step} /> : '•••'}</span>
               </li>
             )
           })}
@@ -2320,11 +2536,16 @@ function CardFront(props: {
         <div className="text-sm text-tertiary">
           {revealed ? (
             <span className="text-base text-status-success-text">
-              justified by: {ps.justification}
-              {ps.sourceLemma ? ` (lemma: ${ps.sourceLemma})` : ''}
+              <MathText text={t('l7.review.proof.justified', { lemma: ps.justification })} />
+              {ps.sourceLemma ? (
+                <>
+                  {' ('}
+                  lemma: <MathText text={ps.sourceLemma} />)
+                </>
+              ) : null}
             </span>
           ) : (
-            <>What justifies step {ps.stepIndex + 1}?</>
+            <>{t('l7.review.proof.whatJustifies', { step: ps.stepIndex + 1 })}</>
           )}
         </div>
         <div className="text-xs uppercase tracking-widest text-neutral-600">{fade.label}</div>
@@ -2368,7 +2589,7 @@ function CardFront(props: {
   if (content.matching) {
     return (
       <div className="space-y-2">
-        <div className="label">matching set (play it in Games)</div>
+        <div className="label">{t('l7.review.matching')}</div>
         {revealed && (
           // Answer lands (see ClayPop at the basic back). ClayPop wraps the ul
           // from outside — a motion.div is never a direct child of a list.
@@ -2386,11 +2607,12 @@ function CardFront(props: {
     )
   }
 
-  return <div className="text-sm text-tertiary">Unsupported card format.</div>
+  return <div className="text-sm text-tertiary">{t('l7.review.unsupported')}</div>
 }
 
 /** Image occlusion: absolutely-positioned normalized-rect overlays, labels on reveal. */
 function OcclusionView({ card, revealed }: { card: CardRow; revealed: boolean }) {
+  const t = useT()
   const occ = card.content.occlusion
   const [size, setSize] = useState<{ w: number; h: number } | null>(null)
   if (!occ) return null
@@ -2406,7 +2628,7 @@ function OcclusionView({ card, revealed }: { card: CardRow; revealed: boolean })
       >
         <img
           src={`/api/images/${occ.imageId}`}
-          alt="occlusion card"
+          alt={t('l7.review.occlusion.alt')}
           className="block w-full"
           onLoad={(e) => {
             const img = e.currentTarget
@@ -2456,15 +2678,15 @@ function OcclusionView({ card, revealed }: { card: CardRow; revealed: boolean })
         })}
         {size === null && (
           <div className="absolute inset-0 grid place-items-center text-xs text-tertiary">
-            loading image…
+            {t('l7.review.occlusion.loading')}
           </div>
         )}
       </div>
       {!revealed && (
         <div className="text-center text-xs text-faint">
           {mode === 'hide-all-guess-one'
-            ? 'Identify the highlighted blue region'
-            : 'Identify the occluded region'}
+            ? t('l7.review.occlusion.identifyBlue')
+            : t('l7.review.occlusion.identifyOccluded')}
         </div>
       )}
     </div>
@@ -2473,6 +2695,7 @@ function OcclusionView({ card, revealed }: { card: CardRow; revealed: boolean })
 
 /** Sketch-from-memory card view with InkPad and solution reveal. */
 function SketchView({ card, revealed }: { card: CardRow; revealed: boolean }) {
+  const t = useT()
   const sketch = card.content.sketch
   if (!sketch) return null
 
@@ -2481,7 +2704,7 @@ function SketchView({ card, revealed }: { card: CardRow; revealed: boolean }) {
       <div className="text-base font-medium text-neutral-100">{sketch.prompt}</div>
 
       <div className="space-y-1.5">
-        <div className="text-xs text-faint">Draw or write your answer:</div>
+        <div className="text-xs text-faint">{t('l7.review.occlusion.draw')}</div>
         <InkPad
           height={220}
           readOnly={revealed}
@@ -2500,13 +2723,13 @@ function SketchView({ card, revealed }: { card: CardRow; revealed: boolean }) {
         <ClayPop className="rounded-xl border border-neutral-700/80 bg-neutral-900/80 p-4 space-y-3">
           <div className="text-xs font-bold uppercase tracking-wider text-status-success-text flex items-center gap-1.5">
             <Check className="h-4 w-4" />
-            Reference Solution
+            {t('l7.review.occlusion.reference')}
           </div>
 
           {sketch.referenceImageId && (
             <img
               src={`/api/images/${sketch.referenceImageId}`}
-              alt="Reference solution"
+              alt={t('l7.review.occlusion.reference')}
               className="max-h-60 rounded-lg mx-auto border border-neutral-800"
             />
           )}
@@ -2517,8 +2740,10 @@ function SketchView({ card, revealed }: { card: CardRow; revealed: boolean }) {
 
           {sketch.rubric && sketch.rubric.length > 0 && (
             <div className="space-y-1 pt-1">
-              <div className="text-xs font-medium text-faint">Recall check:</div>
-              <ul className="list-disc pl-5 text-xs text-secondary space-y-0.5">
+              <div className="text-xs font-medium text-faint">
+                {t('l7.review.occlusion.recallCheck')}
+              </div>
+              <ul className="list-disc ps-5 text-xs text-secondary space-y-0.5">
                 {sketch.rubric.map((item, i) => (
                   <li key={i}>{item}</li>
                 ))}

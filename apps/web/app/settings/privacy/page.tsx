@@ -4,6 +4,7 @@
 import { PageHeader } from '@/ui'
 import { createTranslator } from '@learning-hub/core'
 import { PrivacyNetworkPanel } from '@/components/PrivacyNetworkPanel'
+import { JournalPrivacyPanel } from '@/components/JournalPrivacyPanel'
 import { useStoredSetting } from '@/lib/settings-store'
 
 export default function PrivacySettingsPage() {
@@ -13,6 +14,7 @@ export default function PrivacySettingsPage() {
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-6">
       <PageHeader title={t('privacy.title')} subtitle={t('privacy.subtitle')} />
       <PrivacyNetworkPanel locale={locale} />
+      <JournalPrivacyPanel locale={locale} />
     </div>
   )
 }

@@ -10,8 +10,8 @@ import { z } from 'zod'
 import { createAccessRequest, listAccessRequests } from '@learning-hub/db'
 import { REQUEST_NOTE_MAX, createRequest } from '@learning-hub/core/pages/access-request'
 import { readJson, readQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import {
-  LOCAL_ACTOR_ID,
   conflict,
   newId,
   pageAction,
@@ -29,6 +29,8 @@ const querySchema = z
   .strict()
 
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
+  // LH-AUTH: a member reaches this list with their page role; nothing here is written as them.
+  requirePrincipal(req, { allowMember: true })
   const pageId = await routeId(ctx)
   const workspaceId = pageScope(req)
   const query = readQuery(req, querySchema)
@@ -46,6 +48,7 @@ const bodySchema = z
   .strict()
 
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
+  const principal = requirePrincipal(req, { allowMember: true })
   const pageId = await routeId(ctx)
   const workspaceId = pageScope(req)
   const input = await readJson(req, bodySchema)
@@ -54,7 +57,7 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
     const result = createRequest({
       id: newId('req'),
       pageId,
-      userId: LOCAL_ACTOR_ID,
+      userId: principal.actorId,
       level: input.level,
       note: input.note,
       at: Date.now(),
@@ -64,7 +67,7 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
     const saved = createAccessRequest({
       id: result.request.id,
       pageId,
-      userId: LOCAL_ACTOR_ID,
+      userId: principal.actorId,
       level: result.request.level,
       note: result.request.note,
     })

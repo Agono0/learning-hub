@@ -1,4 +1,7 @@
 import { expect, test } from '@playwright/test'
+
+/** Owner-session writes must look same-origin; the API request context sends neither Origin nor Sec-Fetch-Site. */
+const SAME_ORIGIN = { Origin: `http://localhost:${process.env.UI_SMOKE_PORT ?? 3100}` }
 test('chart drafts, aggregates, table, negative refusal and narrow RTL rendering', async ({
   page,
 }) => {
@@ -37,6 +40,7 @@ test('chart drafts, aggregates, table, negative refusal and narrow RTL rendering
     expect(
       (
         await page.request.post(`/api/databases/${databaseId}/rows?workspaceId=${workspaceId}`, {
+          headers: SAME_ORIGIN,
           data: {
             title: i === 0 ? 'سالب / Negative' : `Category ${i}`,
             values: { [metric]: i === 0 ? -4 : i },
@@ -86,6 +90,7 @@ test('chart drafts, aggregates, table, negative refusal and narrow RTL rendering
   expect(independentlyExpectedOther).toBe(-1)
   const rawChart = await (
     await page.request.post(`/api/databases/${databaseId}/chart?workspaceId=${workspaceId}`, {
+      headers: SAME_ORIGIN,
       data: {
         viewId: saved.views[0].id,
         config: {
@@ -169,6 +174,7 @@ test('chart drafts, aggregates, table, negative refusal and narrow RTL rendering
     expect(
       (
         await page.request.post(`/api/databases/${databaseId}/rows?workspaceId=${workspaceId}`, {
+          headers: SAME_ORIGIN,
           data: { title, values: { [metric]: value } },
         })
       ).ok(),

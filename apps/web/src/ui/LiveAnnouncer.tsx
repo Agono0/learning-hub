@@ -10,17 +10,17 @@ import React, {
   type ReactNode,
 } from 'react'
 import {
-  createAnnouncerQueue,
-  dequeueAnnouncement,
-  enqueueAnnouncement,
-  type AnnouncerQueueState,
-} from '@learning-hub/core/a11y/wcag'
+  newAnnouncerQueue,
+  queueAnnouncement,
+  takeNextAnnouncement,
+  type LivePriority,
+} from './live-announcer-queue'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import { clampAnnouncement } from '@learning-hub/core/announce/policy'
 import { createConnectivityGate } from '@learning-hub/core/announce/save'
 import { useStoredSetting } from '@/lib/settings-store'
 
-export type LivePriority = 'polite' | 'assertive'
+export type { LivePriority }
 
 export interface LiveAnnouncerContextValue {
   /**
@@ -49,29 +49,49 @@ export function LiveAnnouncerProvider({ children }: LiveAnnouncerProviderProps) 
   const [politeMessage, setPoliteMessage] = useState('')
   const [assertiveMessage, setAssertiveMessage] = useState('')
 
-  // The shared queue drops the same text inside its dedupe window (1500 ms) and keeps history,
-  // so two components reporting one event are spoken once (spec 16.52 LNS-001).
-  const queue = useRef<AnnouncerQueueState>(createAnnouncerQueue())
+  // Announcements go through the core queue so repeats and floods follow the same rules on every
+  // surface (spec 16/52 rules 2 to 4): a repeat inside the 1500 ms dedupe window is spoken once, an
+  // assertive message goes first, and at most 20 wait. Each message clears its region first so a
+  // screen reader re-announces rather than treating it as unchanged text.
+  const queueRef = useRef(newAnnouncerQueue())
+  const timersRef = useRef<Array<ReturnType<typeof setTimeout>>>([])
 
-  const announce = useCallback((message: string, priority: LivePriority = 'polite') => {
-    const text = clampAnnouncement(message)
-    if (!text) return
-    const next = enqueueAnnouncement(queue.current, text, priority)
-    if (next === queue.current) return
-    // Speak at once: take the item straight back out so it moves to history for later dedupe.
-    const { state, item } = dequeueAnnouncement(next)
-    queue.current = state
+  const speak = useCallback(() => {
+    const { state, item } = takeNextAnnouncement(queueRef.current)
+    queueRef.current = state
     if (!item) return
-
-    if (priority === 'assertive') {
-      // Clear briefly first to force screen readers to re-announce identical consecutive strings
-      setAssertiveMessage('')
-      setTimeout(() => setAssertiveMessage(item.message), 20)
-    } else {
-      setPoliteMessage('')
-      setTimeout(() => setPoliteMessage(item.message), 20)
-    }
+    const set = item.priority === 'assertive' ? setAssertiveMessage : setPoliteMessage
+    set('')
+    timersRef.current.push(
+      setTimeout(() => {
+        set(item.message)
+        if (queueRef.current.queue.length > 0) {
+          timersRef.current.push(setTimeout(speak, 200))
+        }
+      }, 20),
+    )
   }, [])
+
+  const announce = useCallback(
+    (message: string, priority: LivePriority = 'polite') => {
+      // Clamp first (spec 16.52): an empty or oversize message never reaches the queue.
+      const text = clampAnnouncement(message)
+      if (!text) return
+      const result = queueAnnouncement(queueRef.current, text, priority, Date.now())
+      queueRef.current = result.state
+      if (!result.accepted) return
+      speak()
+    },
+    [speak],
+  )
+
+  useEffect(
+    () => () => {
+      for (const timer of timersRef.current) clearTimeout(timer)
+      timersRef.current = []
+    },
+    [],
+  )
 
   return (
     <LiveAnnouncerContext.Provider value={{ announce }}>
