@@ -65,8 +65,23 @@ describe('the update queue the app keeps', () => {
     expect(candidates.map((c) => [c.themeId, c.fromVersion, c.toVersion])).toEqual([
       ['dusk', '2', '3'],
     ])
-    // No listing in this catalog carries a major signal; see the module comment.
+    // A catalog that says nothing about majors reads as 1 on both sides, so this is ordinary.
     expect(candidates[0]!.major).toBe(false)
+  })
+
+  it('marks an entry major when the installed and published majors differ, and only then', () => {
+    const withMajors = (installedMajor: number, targetMajor: number): CatalogSnapshot => ({
+      items: [{ id: 'dusk', version: 4, major: targetMajor }],
+      installs: { dusk: 3 },
+      installMajors: { dusk: installedMajor },
+    })
+    const bumped = updateCandidates(withMajors(1, 2), 0)
+    expect(bumped).toHaveLength(1)
+    expect(bumped[0]!.major).toBe(true)
+
+    // A counter bump inside the same major is an ordinary update, whatever the numbers are.
+    expect(updateCandidates(withMajors(2, 2), 0)[0]!.major).toBe(false)
+    expect(updateCandidates(withMajors(2, 3), 0)[0]!.major).toBe(true)
   })
 
   it('keeps one entry per theme and version across two refreshes', () => {

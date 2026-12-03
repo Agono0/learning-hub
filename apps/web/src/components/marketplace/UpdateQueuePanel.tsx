@@ -82,6 +82,11 @@ export function UpdateQueueView({
                         to: row.update.toVersion,
                       })}
                     </span>
+                    {row.update.major && (
+                      <p className="mt-1 text-xs text-secondary">
+                        {t('marketplace.updates.major')}
+                      </p>
+                    )}
                   </span>
                   <span className="flex flex-wrap items-center gap-2">
                     {row.edited ? (

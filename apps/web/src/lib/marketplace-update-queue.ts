@@ -4,15 +4,16 @@
  * from the catalog page the app already fetches, and runs the steps core decides. Per device and
  * never synced, like the install queue beside it.
  *
- * No entry here is ever a major: `Listing.version` is an integer counter and carries no semver or
- * major flag, so this catalog has no major signal to read. Rule 3's path is covered by the core
- * tests and waits for a catalog that can say a version is major; the panel does not pretend
- * otherwise.
+ * Rule 3's signal comes from the catalog, not from the counter: each listing carries its publisher's
+ * `major`, and the response carries the major of each install beside its version. An entry is major
+ * when those two differ, which is `queuedUpdate`'s decision, never this file's. A catalog that says
+ * nothing about majors reads as 1 on both sides, so an update is not major by default.
  */
 import {
   MAX_QUEUED_UPDATES,
   dropRemovedTargets,
   enqueueUpdate,
+  queuedUpdate,
   rollbackClearsUpdate,
   updateApplyPlan,
   type ApplyPlan,
@@ -52,8 +53,10 @@ function write(store: Store | null, key: string, text: string): boolean {
 
 /** What the catalog page says, as far as the queue cares about it. */
 export interface CatalogSnapshot {
-  items: Array<{ id: string; version: number }>
+  items: Array<{ id: string; version: number; major?: number }>
   installs: Record<string, number>
+  /** The major of each installed listing; a missing entry reads as the first major. */
+  installMajors?: Record<string, number>
 }
 
 export function loadUpdates(store: Store | null = defaultStore()): QueuedUpdate[] {
@@ -89,20 +92,23 @@ export function updateCandidates(
   snapshot: CatalogSnapshot,
   nowMs: number = Date.now(),
 ): QueuedUpdate[] {
-  const byId = new Map(snapshot.items.map((item) => [item.id, item.version]))
+  const byId = new Map(snapshot.items.map((item) => [item.id, item]))
+  const majors = snapshot.installMajors ?? {}
   const queuedAt = new Date(nowMs).toISOString()
   const out: QueuedUpdate[] = []
   for (const [themeId, installedVersion] of Object.entries(snapshot.installs ?? {})) {
     const published = byId.get(themeId)
-    if (typeof published !== 'number' || published <= installedVersion) continue
-    out.push({
-      themeId,
-      fromVersion: String(installedVersion),
-      toVersion: String(published),
-      /** No major signal exists in this catalog; see the file comment. */
-      major: false,
-      queuedAt,
-    })
+    if (!published || published.version <= installedVersion) continue
+    out.push(
+      queuedUpdate({
+        themeId,
+        fromVersion: String(installedVersion),
+        toVersion: String(published.version),
+        installedMajor: majors[themeId],
+        targetMajor: published.major,
+        queuedAt,
+      }),
+    )
   }
   return out
 }

@@ -13,9 +13,11 @@ import {
   dropRemovedTargets,
   editedUpdateView,
   enqueueUpdate,
+  isMajorUpdate,
   offlineCopyIsSafe,
   offlineState,
   queueReinstall,
+  queuedUpdate,
   rollbackClearsUpdate,
   storagePressureNotice,
   themeRenderState,
@@ -317,6 +319,44 @@ describe("MKT-903 rule 8: an update over the person's own edits", () => {
     expect(plan.apply).toEqual([])
     expect(queue).toHaveLength(1)
     expect(queue[0]!.toVersion).toBe('1.1.0')
+  })
+
+  it('derives the major flag from the two majors, never from the version counter', () => {
+    expect(isMajorUpdate(1, 1)).toBe(false)
+    expect(isMajorUpdate(1, 2)).toBe(true)
+    const ordinary = queuedUpdate({
+      themeId: 'dusk',
+      fromVersion: '9',
+      toVersion: '10',
+      installedMajor: 2,
+      targetMajor: 2,
+      queuedAt: '2026-12-01T10:00:00Z',
+    })
+    expect(ordinary.major).toBe(false)
+    const major = queuedUpdate({
+      themeId: 'dawn',
+      fromVersion: '3',
+      toVersion: '4',
+      installedMajor: 1,
+      targetMajor: 2,
+      queuedAt: '2026-12-01T10:00:00Z',
+    })
+    expect(major.major).toBe(true)
+  })
+
+  it('fails if a major update is ever applied on its own', () => {
+    const major = queuedUpdate({
+      themeId: 'dawn',
+      fromVersion: '3',
+      toVersion: '4',
+      installedMajor: 1,
+      targetMajor: 2,
+      queuedAt: '2026-12-01T10:00:00Z',
+    })
+    const plan = updateApplyPlan([major], { online: true })
+    expect(plan.apply).toEqual([])
+    expect(plan.deferred).toEqual([])
+    expect(plan.waitingForUser.map((u) => u.themeId)).toEqual(['dawn'])
   })
 
   it('splits the queue by which themes carry edits, and nothing else', () => {

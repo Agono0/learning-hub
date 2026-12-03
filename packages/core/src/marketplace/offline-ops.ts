@@ -32,6 +32,39 @@ export interface QueuedUpdate {
   queuedAt: string
 }
 
+/** The major a listing was published under when the catalog says nothing; 1, as a row defaults to. */
+export const FIRST_MAJOR = 1
+
+/**
+ * Rule 3: a major version change is the person's decision, so the queue has to be able to see one.
+ * `Listing.version` is a counter and says nothing about compatibility, so the comparison is between
+ * the listing's own major and the major this device installed.
+ */
+export function isMajorUpdate(installedMajor: number, targetMajor: number): boolean {
+  return targetMajor !== installedMajor
+}
+
+/**
+ * Build a queue entry with its `major` flag derived, never passed in. Callers hand over the two majors
+ * the catalog reports and cannot accidentally mark a major as ordinary (or the reverse).
+ */
+export function queuedUpdate(input: {
+  themeId: string
+  fromVersion: string
+  toVersion: string
+  installedMajor?: number
+  targetMajor?: number
+  queuedAt: string
+}): QueuedUpdate {
+  return {
+    themeId: input.themeId,
+    fromVersion: input.fromVersion,
+    toVersion: input.toVersion,
+    major: isMajorUpdate(input.installedMajor ?? FIRST_MAJOR, input.targetMajor ?? FIRST_MAJOR),
+    queuedAt: input.queuedAt,
+  }
+}
+
 export interface UpdateQueueResult {
   queue: QueuedUpdate[]
   /** Entries dropped to honour the cap, oldest non-major first (rule 7). */
