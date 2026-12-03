@@ -169,5 +169,14 @@ describe('certificate and report layouts', () => {
     ])
     expect(passing.fellBack).toBe(false)
     expect(passing.note).toBeNull()
+
+    // A dark theme is a warning, not a block, but the sheet still moves onto white
+    // paper and that has to be reported as a fallback, not left to the caller.
+    const dark = resolveLayoutPrint(
+      { ...NEUTRAL_PRINT_SET, 'print.surface': '#12151d', 'print.text': '#f5f5f5' },
+      [{ token: 'print.text', fg: '#f5f5f5', bg: '#12151d' }],
+    )
+    expect(dark.print['print.surface']).toBe(NEUTRAL_PRINT_SET['print.surface'])
+    expect(dark.fellBack).toBe(true)
   })
 })

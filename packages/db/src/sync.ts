@@ -32,8 +32,9 @@ import {
   topologicalOrder,
   assertBackupChecksum,
 } from './backup'
-import { getRawDb, type RawSqliteHandle } from './index'
+import { getRawDb, type LearningHubDB, type RawSqliteHandle } from './index'
 import { ValidationError } from './review-service'
+import type { Transaction } from './transaction'
 import { recordDeletionTombstone } from './repos/sync-meta'
 
 /**
@@ -94,12 +95,20 @@ const APPEND_ONLY_TABLES = new Set([
 ])
 
 export const SKIP_TABLES = new Set([
+  // Annotation history and the highlight trash (lane L6, migrations 511 and 512): per device, and a note's old text must not travel.
+  'annotation_log',
+  'highlight_trash',
   // Design marketplace (lane L11b, migration 205): device-local catalog, install records and rollback history.
   'marketplace_listings',
   'marketplace_installs',
   'design_versions',
   // Inbox rules audit (lane L6): the before-state log is per device, so a remote device's undo history means nothing here.
   'capture_rule_log',
+  // Capture merge audit (migration 523): note ids are remapped per device, so a merge's undo is device-local.
+  'capture_merges',
+  // Study sessions and their correction audit (lane L6, migrations 325 and 326): per-device sittings, like the practice studio.
+  'study_sessions',
+  'study_session_edits',
   // Automations, webhooks and API keys (lane L7): server-local, and secrets never sync.
   'automation_rules',
   'automation_runs',
@@ -116,6 +125,13 @@ export const SKIP_TABLES = new Set([
   'api_keys',
   // Date watcher fire ledger (lane L7): server-local, composite key, no id column to merge on.
   'automation_date_fires',
+  // Local sync session records (lane L26, migration 423): this device's own account of each
+  // exchange; a peer's record of the same session is its own and must not overwrite it.
+  'sync_sessions',
+  'sync_events',
+  // A listener's place in the stream, per device (LSYN-030).
+  'sync_listener_cursors',
+  'sync_conflicts',
   // Local page projection is not enrolled in synchronization (bundle 2b).
   'page_workspaces',
   'workspace_pages',
@@ -131,9 +147,18 @@ export const SKIP_TABLES = new Set([
   'history_purges',
   // Template version history (lane A3, migration 283): composite key, per device like the bodies.
   'page_template_versions',
+  // Favorites (lane A3, migration 284): composite key, personal to the actor and device.
+  'nav_pins',
   'note_tag_index',
+  'page_relations',
+  'related_hidden',
   'note_property_defs',
   'note_system_settings',
+  'workspace_statuses',
+  'page_status',
+  'page_approval_requests',
+  'review_votes',
+  'page_freshness',
   'agenda_skips',
   'quote_of_day',
   'databases',
@@ -141,10 +166,13 @@ export const SKIP_TABLES = new Set([
   'db_rows',
   'db_values',
   'db_views',
+  'db_auto_counters',
   'schema_migrations',
   'sync_configs',
   // Paired devices (migration 241): a trust decision about one peer made on THIS device. Never merged in.
   'paired_devices',
+  // Journal privacy (migration 332): a privacy choice made on THIS device. Never merged in.
+  'journal_privacy',
   // Practice studio sessions and attempts (migrations 337, 338): a sitting belongs to the device it was done on.
   'practice_studio_sessions',
   'practice_studio_attempts',
@@ -174,6 +202,10 @@ export const SKIP_TABLES = new Set([
   'published_pages',
   'published_page_tokens',
   'page_reports',
+  // Collab seed marker (migration 393): whether a page's blocks were already turned into ops on this device.
+  'collab_seeds',
+  // Live editing switch (migration 394): per device, so turning it off here always stops live sync here.
+  'collab_flags',
   'focus_bridge',
   // Device-local key pair: never merged in from another device's snapshot.
   'online_identity',
@@ -234,10 +266,14 @@ export const SKIP_TABLES = new Set([
   'workspace_members',
   'workspace_roles',
   'workspace_invites',
+  'invite_rate_counters',
   'workspace_settings',
   'workspace_domains',
   'workspace_deletions',
   'workspace_audit_log',
+  'audit_saved_filters',
+  'access_grants',
+  'access_links',
   'workspace_entitlements',
   'usage_meters',
   'usage_corrections',
@@ -356,7 +392,10 @@ export function computeRecordNaturalKey(
     case 'mastery':
       return `skill:${str(row['skill_id'])}`
     case 'lesson_progress':
-      return `lesson:${str(row['lesson_id'])}`
+      // A completion belongs to a learner. Keyed on the lesson alone, two learners' rows on
+      // different devices collapsed onto one synced row: whichever synced last overwrote the
+      // other learner's completion.
+      return `lesson:${str(row['lesson_id'])}:learner:${str(row['user_id'])}`
     case 'course_project_stages':
       return `course:${str(row['course_id'])}:proj:${str(row['project_slug'])}:stage:${str(row['stage_slug'])}`
     case 'certificates':
@@ -453,6 +492,11 @@ export function computeRecordNaturalKey(
       return `id:${str(row['id'])}`
     case 'concept_dag_edges':
       return `prereq:${str(row['prerequisite_id'])}:dep:${str(row['dependent_id'])}`
+    case 'deck_presets':
+      // Presets travel between devices, so identity cannot be the per-install timestamps that made
+      // every merge insert another "Default". `default` is the same on every install; the rest are
+      // keyed by the name the learner sees (migration 533 backfills both).
+      return `preset:${str(row['preset_key']) || `name:${str(row['name']).trim().toLowerCase()}`}`
     case 'tmr_cues':
       return `card:${str(row['card_id'])}`
     case 'palace_3d_scenes':
@@ -529,6 +573,29 @@ export function computeRecordNaturalKey(
       return `name:${str(row['name_key'])}`
     case 'capture_rules':
       return `rule:${str(row['rule_key'])}`
+    // Source library (migration 523): created_at plus the title identifies one source across devices.
+    case 'capture_sources':
+      return `created:${str(row['created_at'])}:title:${str(row['title'])}`
+    // Lane L6d: ink pages by owner and page number, strokes by client id, presets by user and key.
+    case 'ink_pages':
+      return `page:${str(row['page_key'])}`
+    case 'ink_strokes':
+      return `page:${str(row['page_key'])}:stroke:${str(row['stroke_key'])}`
+    case 'reader_highlights':
+      return `hl:${str(row['highlight_key'])}`
+    case 'reading_bookmarks':
+      return `bm:${str(row['bookmark_key'])}`
+    case 'reading_doc_positions':
+    case 'reading_positions':
+      return `rp:${str(row['document_id'])}:${str(row['actor_id'])}`
+    case 'pdf_pages':
+      return `pp:${str(row['document_id'])}:${str(row['page'])}`
+    case 'pdf_outline':
+      return `po:${str(row['document_id'])}`
+    case 'ink_presets':
+      return `user:${str(row['user_id'])}:preset:${str(row['preset_key'])}`
+    case 'capture_auto_tag_patterns':
+      return `pat:${str(row['pattern_key'])}`
     case 'concept_dependencies':
       return `src:${str(row['source_concept'])}:tgt:${str(row['target_concept'])}`
     case 'seasonal_progress':
@@ -876,8 +943,27 @@ export async function mergeBackup(
         name: string
         type: string
         pk: number
+        notnull: number
+        dflt_value: string | null
       }[]
       const columns = tableInfo.map((c) => c.name)
+      // A backup written before a column existed cannot carry it. When that column is NOT NULL the
+      // insert dies on the constraint (decks.exportable was the first to bite), so the merge fills
+      // the column's own default, and a type-appropriate empty value when it has none.
+      const columnDefaults = new Map<string, unknown>()
+      for (const c of tableInfo) {
+        if (c.dflt_value !== null && c.dflt_value !== undefined) {
+          const unquoted = String(c.dflt_value).replace(/^'(.*)'$/s, '$1')
+          columnDefaults.set(
+            c.name,
+            /^(INT|REAL|NUM|BOOL)/i.test(c.type) && Number.isFinite(Number(unquoted))
+              ? Number(unquoted)
+              : unquoted,
+          )
+        } else if (c.notnull) {
+          columnDefaults.set(c.name, /^(INT|REAL|NUM|BOOL)/i.test(c.type) ? 0 : '')
+        }
+      }
       const columnSet = new Set(columns)
       const pkCols = tableInfo.filter((c) => c.pk > 0)
       const singleIntPk =
@@ -1108,6 +1194,9 @@ export async function mergeBackup(
       for (const rawInc of incomingRows) {
         // 1. Remap foreign keys using parent idMaps
         const remapped: Record<string, unknown> = { ...rawInc }
+        for (const [col, value] of columnDefaults) {
+          if (remapped[col] === undefined) remapped[col] = value
+        }
         let missingParent = false
         for (const fk of fks) {
           const val = remapped[fk.fromCol]
@@ -1556,14 +1645,34 @@ export async function mergeBackup(
  * Snapshot a row's natural key BEFORE it is deleted and return a function that records
  * its deletion tombstone. Call the returned function only after the delete succeeded.
  * Without a tombstone, a delete on one device is undone by the next sync from another
- * device that still holds the row. A caller-supplied `db` (tests) is a different
- * database from the global one the tombstone would be written to, so it is skipped.
+ * device that still holds the row.
+ *
+ * The tombstone belongs to the database the caller wrote through, so `db` is that handle:
+ * the key is read from it and the tombstone is recorded in it. Passing a handle used to
+ * mean "skip the tombstone entirely", which silently lost the deletion for any caller that
+ * worked on a database other than the ambient one - tests, and any future code that opens
+ * its own. Omitting it keeps the ambient database, which is what every route uses.
  */
-export function pendingTombstone(table: string, id: number, customDb = false): () => void {
-  if (customDb) return () => {}
+export function pendingTombstone(
+  table: string,
+  id: number,
+  /**
+   * The handle the write belongs to: a database or a transaction on one. A transaction is the same
+   * connection as the database it runs on, so when it carries no `$client` of its own the raw handle
+   * is still the right one. Narrowing this to `LearningHubDB` was the signature being smaller than
+   * its callers, and the six sites in `tasks.ts` that pass a transaction were the evidence.
+   */
+  db?: LearningHubDB | Transaction,
+): () => void {
+  let raw: RawSqliteHandle
+  try {
+    raw = db && '$client' in db ? (db.$client as unknown as RawSqliteHandle) : getRawDb()
+  } catch {
+    return () => {}
+  }
   let key: string | null = null
   try {
-    const row = getRawDb().prepare(`SELECT * FROM "${table}" WHERE id = ?`).get(id) as
+    const row = raw.prepare(`SELECT * FROM "${table}" WHERE id = ?`).get(id) as
       Record<string, unknown> | undefined
     key = row ? computeRecordNaturalKey(table, row) : null
   } catch {
@@ -1573,7 +1682,7 @@ export function pendingTombstone(table: string, id: number, customDb = false): (
   const k = key
   return () => {
     try {
-      recordDeletionTombstone(table, k)
+      recordDeletionTombstone(table, k, raw)
     } catch {
       // best effort: a failed tombstone must never fail the user's delete
     }

@@ -30,14 +30,18 @@ import {
 } from '../src/lib/calendar-feeds'
 import { CalendarSubscriptions } from '../src/components/CalendarSubscriptions'
 import PlannerPage from '../app/planner/page'
+import { ownerInit } from './helpers/principal'
 
 /** Invoke the handler exactly like the App Router would (async-params shape). */
 function postImport(body: unknown): Promise<Response> {
-  const req = new Request('http://localhost:3000/api/calendar/import', {
-    method: 'POST',
-    headers: { 'content-type': 'application/json' },
-    body: typeof body === 'string' ? body : JSON.stringify(body),
-  })
+  const req = new Request(
+    'http://localhost:3000/api/calendar/import',
+    ownerInit({
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: typeof body === 'string' ? body : JSON.stringify(body),
+    }),
+  )
   return importRoute.POST(req, undefined as never)
 }
 
@@ -131,7 +135,7 @@ describe('POST /api/calendar/import (handler)', () => {
     )
     const res = await postImport({ url: 'https://down.example/x.ics' })
     expect(res.status).toBe(502)
-    expect((await json<{ error: string }>(res)).error).toContain('could not be reached')
+    expect((await json<{ error: string }>(res)).error).toContain('The calendar feed could not be reached')
   })
 
   it('maps a non-ok feed status to the same honest 502', async () => {

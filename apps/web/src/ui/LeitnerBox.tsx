@@ -79,7 +79,7 @@ export function LeitnerProgression({
   const masteryPercentage = totalCards > 0 ? Math.round((masteredCount / totalCards) * 100) : 0
 
   return (
-    <MotionSurface id="hud.leitner" className="cx('panel-glass p-5 space-y-5', className)">
+    <MotionSurface id="hud.leitner" className={cx('panel-glass p-5 space-y-5', className)}>
       {/* Header bar */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
@@ -134,11 +134,9 @@ export function LeitnerProgression({
                 isSelected ? 'bg-neutral-900/10 dark:bg-neutral-100/15' : 'bg-neutral-500/5',
               )}
             >
-              <span className={cx('text-[11px] font-semibold', accent.text)}>B{box.level}</span>
+              <span className={cx('text-11 font-semibold', accent.text)}>B{box.level}</span>
               <span className="tnum text-base font-bold leading-tight">{box.count}</span>
-              <span className="text-[10px] text-danger-text">
-                {due > 0 ? `${due} due` : '\u00a0'}
-              </span>
+              <span className="text-10 text-danger-text">{due > 0 ? `${due} due` : '\u00a0'}</span>
             </button>
           )
         })}
@@ -158,7 +156,7 @@ export function LeitnerProgression({
               type="button"
               onClick={() => onSelectBox?.(box.level)}
               className={cx(
-                'relative flex flex-col justify-between rounded-xl p-3.5 text-left border transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-200 cursor-pointer',
+                'relative flex flex-col justify-between rounded-xl p-3.5 text-start border transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-200 cursor-pointer',
                 'focus:outline-none focus-visible:ring-2',
                 accent.ring,
                 isSelected
@@ -170,14 +168,14 @@ export function LeitnerProgression({
                 <div className="flex items-center justify-between gap-2 mb-2">
                   <span
                     className={cx(
-                      'inline-flex items-center justify-center px-2 py-0.5 rounded text-[11px] font-semibold border',
+                      'inline-flex items-center justify-center px-2 py-0.5 rounded text-11 font-semibold border',
                       accent.bg,
                       accent.text,
                     )}
                   >
                     Box {box.level}
                   </span>
-                  <span className="text-[11px] font-mono text-faint dark:text-tertiary">
+                  <span className="text-11 font-mono text-faint dark:text-tertiary">
                     {box.interval}
                   </span>
                 </div>
@@ -193,7 +191,7 @@ export function LeitnerProgression({
               </div>
 
               {/* Footer details */}
-              <div className="mt-3 pt-2.5 border-t border-neutral-200/40 dark:border-neutral-800/60 flex items-center justify-between text-[11px]">
+              <div className="mt-3 pt-2.5 border-t border-neutral-200/40 dark:border-neutral-800/60 flex items-center justify-between text-11">
                 {box.dueCount && box.dueCount > 0 ? (
                   <span className="text-danger-text dark:text-danger-text font-medium">
                     {box.dueCount} due
