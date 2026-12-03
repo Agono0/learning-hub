@@ -22,6 +22,8 @@ Closes #
 <!-- See CONTRIBUTING.md for details. Reviewers will ask for these. -->
 
 - [ ] `tsc --noEmit` passes in every touched workspace (strict TS)
+- [ ] A scoped typecheck that died is **did-not-fit, not red**: quote the peak RSS and the closure, and say in the PR body that the cell is did-not-fit and unverified before merge. There is no branch CI here, so what does not fit is covered only by the main-branch typecheck after the merge. The heap flag is inert on the native compiler (`--max-old-space-size` is never read), see the header of `scripts/project-partition-tsc.sh` before spending the hour on it.
+- [ ] Touched `apps/web`? `npm run check:scope-order` passes: a value read above its declaration in a component compiles locally and only fails the typecheck job after merge
 - [ ] New exported symbols carry JSDoc
 - [ ] Inputs crossing a trust boundary (HTTP body/query, MCP args, plugin/AI replies) are zod-validated
 - [ ] Multi-row writes go through `withTransaction` or the canonical review service
@@ -39,6 +41,7 @@ Closes #
 - [ ] E2E coverage added/updated (`tests/e2e/`) for new API/CLI/MCP surfaces
 - [ ] `npm run check` passes locally
 - [ ] `npm run lint` passes locally
+- [ ] Touched a page under `apps/web/app/**`? Rendered it inside the AppShell at 1280 and 390, light and dark, both languages, and looked at the pixels — see `docs/render-verification.md`
 - [ ] UI changes use logical direction utilities (`ms-`/`me-`/`ps-`/`pe-`, `text-start`/`text-end`); `npm run check:direction` passes
 
 ## Docs
