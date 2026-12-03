@@ -809,7 +809,6 @@ export function equilibriumCommand(args: string[]): void {
 
   const sessionState = {
     suiteId: suite.id,
-    activeAdjustments: {},
     resolvedTriadStrategies,
     recordedPredictions,
   }
@@ -822,8 +821,13 @@ export function equilibriumCommand(args: string[]): void {
    Coherence index:        ${evaluation.coherenceIndex}/100`)
   console.log(`   Composite epistemic:    ${evaluation.compositeEpistemicScore}/100`)
   console.log(
-    `   Triads resolved:        ${Object.keys(resolvedTriadStrategies).length}/${suite.dissonantTriads.length}`,
+    `   Triads resolved:        ${evaluation.resolvedTriadCount}/${suite.dissonantTriads.length}`,
   )
+  if (evaluation.skippedTriadIds.length > 0) {
+    console.log(
+      `   Ignored --resolve ids:  ${evaluation.skippedTriadIds.join(', ')} (not triads of ${suite.id})`,
+    )
+  }
   console.log(`   Unresolved contrad.:    ${evaluation.unresolvedContradictionCount}`)
   console.log(`   Equilibrium achieved:   ${evaluation.isEquilibriumAchieved ? 'YES' : 'not yet'}`)
   const brier = evaluation.brierMetrics

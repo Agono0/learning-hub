@@ -6,20 +6,38 @@
  * LSYN-002 rule 6), a cancel that stops the session immediately and records it (LSYN-002
  * acceptance), and a read model for the progress UI.
  *
- * Sessions live in memory while the LAN transport driver lands (slice 3): a restart ends
- * in-flight sessions rather than resuming them. Every terminal session still produces exactly
+ * Admission and execution are separate on purpose. `start` is the only way a session gets a slot:
+ * it passes the per-peer limiter, takes a place in the queue and the registry, and a freed slot
+ * starts the next waiting peer. `run` and `serve` do not admit anything; they execute a session
+ * that `start` already admitted, as its guest side (dial the peer's listener) or its host side
+ * (bind a listener and answer the peer). Both go through the same driver in
+ * `@/server/nearby/session-runner` over a real socket, with the session proof derived from the
+ * pair key so no token travels. Sessions live in memory: a restart ends in-flight sessions and
+ * forgets the pair keys, so a device pairs again. Every terminal session still produces exactly
  * one record through the core `SyncSession` state machine; the records are kept in a small
  * in-memory ring here and persistence to the `sync_sessions` table arrives with migration
- * 220. A completed session marks the peer's last sync time right away.
+ * 220. A completed session marks the peer's last sync time right away. A session that ends
+ * for any reason also closes the listener it was hosting.
  *
  * GET                                    active session snapshots plus recent session records.
  * POST { action: 'start', pairId, role?, transport? }
  *                                        starts a session with a paired, not-revoked device.
+ * POST { action: 'run', sessionId, host, port }
+ *                                        runs a started guest session against the peer's listener:
+ *                                        manifest, chunks, merge, and `done` with the merge counts.
+ *                                        Only loopback and private-network hosts are dialed. The
+ *                                        proof comes from the pair key, so neither it nor the wire
+ *                                        session id travels in the request.
+ * POST { action: 'serve', sessionId }    hosts a started host session: binds a listener on a port
+ *                                        the OS grants and answers only this pair's derived proof.
+ *                                        Returns the port. Advertising that port on the network is
+ *                                        the discovery service's job and is not done here.
  * POST { action: 'cancel', sessionId }   cancels the session; safe to repeat while it is
  *                                        still on screen (idempotent on a terminal session).
  */
 import { z } from 'zod'
 import {
+  LanSessionServer,
   PeerSessionLimiter,
   SessionQueue,
   SessionRegistry,
@@ -32,7 +50,14 @@ import type {
   SessionSummary,
   SyncSessionRecord,
 } from '@learning-hub/core'
-import { trustedPeersRepo } from '@learning-hub/db'
+import { createMergeBackupExecutor, backupAll, trustedPeersRepo } from '@learning-hub/db'
+import { createLanBridge, type LanBridge } from '@/server/nearby/lan-bridge'
+import {
+  createHostSession,
+  runGuestSession,
+  type ObservedConflict,
+} from '@/server/nearby/session-runner'
+import { pairProofFor } from '@/server/nearby/pair-keys'
 import { ApiError, jsonError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '../access'
 
@@ -104,6 +129,8 @@ const recorder: SessionRecorder = {
     if (summary) presented.summary = summary
     recentRecords.unshift(presented)
     if (recentRecords.length > RECENT_RECORDS_LIMIT) recentRecords.pop()
+    // The session is over, so the listener it hosted goes with it.
+    void stopServing(entry.id)
     // A slot just freed: the next waiting peer starts without another request from its device.
     startNextQueued(entry.endedAt)
   },
@@ -187,7 +214,51 @@ const cancelSchema = z.object({
   sessionId: z.string().min(1).max(64),
 })
 
-const bodySchema = z.discriminatedUnion('action', [startSchema, cancelSchema])
+const runSchema = z.object({
+  action: z.literal('run'),
+  sessionId: z.string().min(1).max(64),
+  host: z.string().min(1).max(64),
+  port: z.number().int().min(1024).max(65535),
+})
+
+const serveSchema = z.object({
+  action: z.literal('serve'),
+  sessionId: z.string().min(1).max(64),
+})
+
+const bodySchema = z.discriminatedUnion('action', [
+  startSchema,
+  runSchema,
+  serveSchema,
+  cancelSchema,
+])
+
+/** Listeners this process is hosting, by the session that owns each one. */
+const serving = new Map<string, { bridge: LanBridge; server: LanSessionServer }>()
+
+/** Stops the listener a session was hosting, if it had one. Safe to call twice. */
+async function stopServing(sessionId: string): Promise<void> {
+  const hosted = serving.get(sessionId)
+  if (!hosted) return
+  serving.delete(sessionId)
+  hosted.server.stop()
+  await hosted.bridge.close()
+}
+
+/** A session dials the local network only (DISC-009): loopback, RFC 1918 or link-local. */
+function isLocalNetworkHost(host: string): boolean {
+  if (host === 'localhost') return true
+  const m = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/.exec(host)
+  if (!m) return false
+  const [a, b] = [Number(m[1]), Number(m[2])]
+  return (
+    a === 127 ||
+    a === 10 ||
+    (a === 172 && b >= 16 && b <= 31) ||
+    (a === 192 && b === 168) ||
+    (a === 169 && b === 254)
+  )
+}
 
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req)
@@ -302,6 +373,74 @@ export const POST = withRoute(async (req: Request) => {
 
   const session = sessionsById.get(body.sessionId)
   if (!session) throw new ApiError(404, 'session not found or already closed')
+
+  if (body.action === 'run') {
+    if (session.isTerminal) throw new ApiError(409, 'session already finished')
+    if (session.role !== 'guest') throw new ApiError(422, 'only a guest session dials a peer')
+    if (!isLocalNetworkHost(body.host)) throw new ApiError(422, 'host is not on the local network')
+    const proof = pairProofFor(session.snapshot().peerId)
+    if (!proof) {
+      // This process does not hold the pair key (a restart forgets it); a proof cannot be
+      // invented without it, so the device has to pair again.
+      return jsonError(
+        409,
+        'this device does not hold the pair key for that device; pair again',
+        { pairId: session.snapshot().peerId },
+        'pair_key_unavailable',
+      )
+    }
+    const conflicts: ObservedConflict[] = []
+    const result = await runGuestSession({
+      session,
+      endpoint: { host: body.host, port: body.port, sessionId: proof.sessionId, token: proof.token },
+      executor: createMergeBackupExecutor(undefined, { onConflict: (c) => conflicts.push(c) }),
+      localChangeSet: backupAll(),
+      observedConflicts: () => conflicts,
+    })
+    return Response.json({
+      ok: result.ok,
+      session: present(session),
+      counts: result.counts,
+      surfaced: result.surfaced ?? [],
+      error: result.error ?? null,
+    })
+  }
+
+  if (body.action === 'serve') {
+    if (session.isTerminal) throw new ApiError(409, 'session already finished')
+    if (session.role !== 'host') throw new ApiError(422, 'only a host session serves a peer')
+    if (serving.has(session.id)) throw new ApiError(409, 'this session is already being served')
+    const proof = pairProofFor(session.snapshot().peerId)
+    if (!proof) {
+      return jsonError(
+        409,
+        'this device does not hold the pair key for that device; pair again',
+        { pairId: session.snapshot().peerId },
+        'pair_key_unavailable',
+      )
+    }
+    const host = createHostSession({
+      session,
+      changeSet: backupAll(),
+      executor: createMergeBackupExecutor(),
+    })
+    const held: { server?: LanSessionServer } = {}
+    const bridge = createLanBridge((connection) => held.server!.handleConnection(connection))
+    const port = await bridge.listen()
+    const server = new LanSessionServer({
+      sessionId: proof.sessionId,
+      sessionToken: proof.token,
+      handlers: host.handlers,
+      binder: bridge.binder,
+    })
+    held.server = server
+    server.start()
+    serving.set(session.id, { bridge, server })
+    return Response.json({ ok: true, session: present(session), port })
+  }
+
+  // cancel: stops whatever was started, frees the slot (the recorder starts the next peer).
+  await stopServing(session.id)
   if (!session.isTerminal) session.cancel()
   return Response.json({ ok: true, session: present(session) })
 })

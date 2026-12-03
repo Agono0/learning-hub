@@ -166,6 +166,117 @@ describe('GET /api/nearby/session', () => {
     expect(records[0]?.state).toBe('failed')
     expect(records[0]?.lastError?.code).toBe('cancelled')
   })
+
+  it('runs a guest session against a live listener and finishes done (run action)', async () => {
+    const core = await import('@learning-hub/core')
+    const db = await import('@learning-hub/db')
+    const { createLanBridge } = await import('@/server/nearby/lan-bridge')
+    const { createHostSession } = await import('@/server/nearby/session-runner')
+    const { storePairKey, pairProofFor, clearPairKeys } = await import('@/server/nearby/pair-keys')
+    pairDevice('dev-run', 'Runner phone')
+    storePairKey('key-dev-run', 'run-pair-key-0123456789')
+    const proof = pairProofFor('pair-dev-run')!
+    const guest = await (async () => {
+      const res = await post({ action: 'start', pairId: 'pair-dev-run', role: 'guest' })
+      return ((await res.json()) as { session: { id: string } }).session
+    })()
+    const hostSession = new core.SyncSession({
+      id: proof.sessionId,
+      peerId: 'peer-host-run',
+      transport: 'lan',
+      role: 'host',
+      recorder: { record: () => {} },
+    })
+    const host = createHostSession({
+      session: hostSession,
+      changeSet: db.backupAll(),
+      executor: db.createMergeBackupExecutor(),
+    })
+    const held: { server?: InstanceType<typeof core.LanSessionServer> } = {}
+    const bridge = createLanBridge((c) => held.server!.handleConnection(c))
+    const port = await bridge.listen()
+    held.server = new core.LanSessionServer({
+      sessionId: proof.sessionId,
+      sessionToken: proof.token,
+      handlers: host.handlers,
+      binder: bridge.binder,
+    })
+    held.server.start()
+    try {
+      const res = await post({ action: 'run', sessionId: guest.id, host: '127.0.0.1', port })
+      const body = (await res.json()) as { ok: boolean; session: { state: string } }
+      expect(body.ok).toBe(true)
+      expect(body.session.state).toBe('done')
+    } finally {
+      held.server.stop()
+      await bridge.close()
+      clearPairKeys()
+    }
+  })
+
+  it('refuses to dial a host outside the local network', async () => {
+    pairDevice('dev-far', 'Far phone')
+    const res = await post({ action: 'start', pairId: 'pair-dev-far', role: 'guest' })
+    const { session } = (await res.json()) as { session: { id: string } }
+    const run = await post({ action: 'run', sessionId: session.id, host: '8.8.8.8', port: 4000 })
+    expect(run.status).toBe(422)
+  })
+
+  it('answers pair_key_unavailable when this process does not hold the pair key', async () => {
+    pairDevice('dev-nokey', 'No key phone')
+    const res = await post({ action: 'start', pairId: 'pair-dev-nokey', role: 'guest' })
+    const { session } = (await res.json()) as { session: { id: string } }
+    const run = await post({ action: 'run', sessionId: session.id, host: '127.0.0.1', port: 4000 })
+    expect(run.status).toBe(409)
+    expect(((await run.json()) as { code?: string }).code).toBe('pair_key_unavailable')
+  })
+
+  it('serves only an admitted host session, and cancel closes the listener and frees the slot', async () => {
+    const { storePairKey, clearPairKeys } = await import('@/server/nearby/pair-keys')
+    const net = await import('node:net')
+    pairDevice('dev-serve', 'Serving phone')
+    storePairKey('key-dev-serve', 'serve-pair-key-0123456789')
+    try {
+      // Not admitted: no session id, no listener. There is no way to serve beside start.
+      const unknown = await post({ action: 'serve', sessionId: 'never-started' })
+      expect(unknown.status).toBe(404)
+
+      // A guest session is not served.
+      const guestRes = await post({ action: 'start', pairId: 'pair-dev-serve', role: 'guest' })
+      const guest = ((await guestRes.json()) as { session: { id: string } }).session
+      expect((await post({ action: 'serve', sessionId: guest.id })).status).toBe(422)
+      await post({ action: 'cancel', sessionId: guest.id })
+
+      const hostRes = await post({ action: 'start', pairId: 'pair-dev-serve', role: 'host' })
+      const hostSession = ((await hostRes.json()) as { session: { id: string } }).session
+      const served = await post({ action: 'serve', sessionId: hostSession.id })
+      expect(served.status).toBe(200)
+      const { port } = (await served.json()) as { port: number }
+      expect(port).toBeGreaterThan(0)
+      // Serving the same session twice is refused.
+      expect((await post({ action: 'serve', sessionId: hostSession.id })).status).toBe(409)
+
+      const canConnect = (p: number) =>
+        new Promise<boolean>((resolve) => {
+          const socket = net.connect(p, '127.0.0.1')
+          socket.once('connect', () => {
+            socket.destroy()
+            resolve(true)
+          })
+          socket.once('error', () => resolve(false))
+        })
+      expect(await canConnect(port)).toBe(true)
+      await post({ action: 'cancel', sessionId: hostSession.id })
+      expect(await canConnect(port)).toBe(false)
+      // The slot is free again: the same peer can start a new session.
+      const again = await post({ action: 'start', pairId: 'pair-dev-serve', role: 'host' })
+      expect(again.status).toBe(200)
+      const { session: next } = (await again.json()) as { session: { id: string } }
+      await post({ action: 'cancel', sessionId: next.id })
+    } finally {
+      clearPairKeys()
+    }
+  })
 })
 
 describe('session queue (LSYN-050, LSYN-052, LSYN-061)', () => {

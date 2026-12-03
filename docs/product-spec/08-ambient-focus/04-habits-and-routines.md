@@ -28,7 +28,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Week start follows the locale setting.
 - **Test plan:** unit (schedule matrix over 90 days for each type), UI (form and list), manual script (change schedule mid week).
 - **Sources:** our design; `../research/forest-inventory-03.md` (habit style focus streaks as an idea input only).
-- **Baseline:** `[x]` `packages/core/src/habits/schedule.ts` holds all four schedule types (daily, weekdays, times per week, every N days), the 1 to 1,000 target, paused days that are never missed, a locale week start and the due-day range; `packages/core/src/habits.ts` and the habits page exist, and the schedule form is not built.
+- **Baseline:** `[~]` `packages/core/src/habits.ts` and `apps/web/app/habits/page.tsx` exist; schedule types beyond daily are not confirmed.
 - **Arabic and RTL:** Weekday names and the week start follow the locale; the form mirrors, and the cue text accepts Arabic with its own direction.
 
 ### AMB-301 Check-in, streak rules and repairs
@@ -55,7 +55,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Uncheck within 24 hours is exact.
 - **Test plan:** unit (streak and repair over fixtures with time zones), handler (double check-in), UI (calendar strip), manual script (device clock change).
 - **Sources:** our design.
-- **Baseline:** `[x]` `packages/core/src/habits/checkin.ts` holds the late night window before 3 AM, the streak over scheduled days with a repaired day counted and marked repaired, the repair offer limited to two days once per 30 days, and the 24 hour uncheck window that reverts exactly and is an edit after that; the check route and the calendar strip are not built.
+- **Baseline:** `[~]` a habits page exists; repair and late night rules are not confirmed.
 - **Arabic and RTL:** Dates use the locale calendar and digits, the calendar strip runs right to left, and weekday letters are localized.
 
 ### AMB-302 Habit reminders and quiet hours
@@ -117,7 +117,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Deleting a parent leaves children usable.
 - **Test plan:** unit (cycle detection and ordering), UI (group move), manual script (three habit chain).
 - **Sources:** our design.
-- **Baseline:** `[x]` `packages/core/src/habits/stack.ts` holds the closed anchor list, cycle rejection that names both habits, the ready and later groups, the cue falling back to the schedule and re-parenting when a parent habit is removed; the form and the later-today group are not built.
+- **Baseline:** `[ ]` no stacking.
 - **Arabic and RTL:** Anchor names are translated; the cue line and the Later group mirror.
 
 ### AMB-304 Missed days, skip and pause semantics
@@ -143,7 +143,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Statistics separate skips, pauses and misses.
 - **Test plan:** unit (state machine over a month), UI (calendar marks), accessibility check (marks without color).
 - **Sources:** our design.
-- **Baseline:** `[x]` `packages/core/src/habits/states.ts` holds two skips per 30 days, inclusive pauses, the six day marks each with a letter and a shape so none is colour only, the past-day skip window and separate counts for done, repaired, skipped, missed and paused; the calendar strip is not built.
+- **Baseline:** `[ ]` no skip or pause states confirmed.
 - **Arabic and RTL:** Mark letters are localized (done, repaired, skipped, missed) and the calendar runs right to left.
 
 ### AMB-305 Adherence statistics and export
@@ -170,7 +170,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] CSV has one row per entry.
 - **Test plan:** unit (stats fixtures), UI (cards), manual script (export and reimport).
 - **Sources:** our design.
-- **Baseline:** `[x]` `packages/core/src/habits/stats.ts` holds adherence with paused days excluded and the counts behind the percentage, the not-enough-data message for a habit younger than a week, the five point noise threshold, the longest streak recomputed from entries, the one row per entry CSV and the rule that statistics stay on the device; the stats card is not built.
+- **Baseline:** `[ ]` no habit statistics.
 - **Arabic and RTL:** Percentages and counts use locale digits; the trend arrow direction follows the value, not the text direction, and is labelled.
 
 ### AMB-306 Optional practice aware profiles

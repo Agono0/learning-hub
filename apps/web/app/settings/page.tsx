@@ -133,7 +133,9 @@ import { CalendarSection } from './sections/CalendarSection'
 import { AppearanceSection } from './sections/AppearanceSection'
 import { InAppNotices } from '@/components/settings/InAppNotices'
 import { StudyDefaultsSection } from './sections/StudyDefaultsSection'
+import { DiscoverySyncSection } from './sections/DiscoverySyncSection'
 import { SettingsSearchBar } from '@/components/settings/SettingsSearchBar'
+import { HistoryRetentionSection } from '@/components/settings/HistoryRetentionSection'
 import { DetoxWizard } from '@/components/DetoxWizard'
 import { queryKeys } from '@/lib/query-keys'
 
@@ -284,6 +286,7 @@ const SECTION_ANCHORS = [
   { id: 'settings-permissions', labelKey: 'settings.section.permissions' },
   { id: 'settings-updates', labelKey: 'settings.section.updates' },
   { id: 'settings-shortcuts', labelKey: 'settings.pageSection.shortcuts' },
+  { id: 'settings-discovery-sync', labelKey: 'settings.section.discoverySync' },
   { id: 'settings-online', labelKey: 'settings.section.online' },
   { id: 'settings-power-tools', labelKey: 'settings.section.powerTools' },
   { id: 'settings-anki', labelKey: 'settings.section.anki' },
@@ -942,6 +945,18 @@ export default function SettingsPage() {
         <CalendarSection />
         <AppearanceSection />
         <StudyDefaultsSection />
+      </Reveal>
+
+      {/* Nearby devices and local sync (spec 26, LSYN-021 to LSYN-028). */}
+      <Reveal>
+        <DiscoverySyncSection />
+      </Reveal>
+
+      {/* Page history retention: the window, the storage each choice keeps (spec 12 HIS-022). */}
+      <Reveal>
+        <section className="panel scroll-mt-32 space-y-4 md:scroll-mt-24">
+          <HistoryRetentionSection t={t} />
+        </section>
       </Reveal>
 
       {/* Command hotkeys: remap, chords, conflicts, import/export (PR E). */}

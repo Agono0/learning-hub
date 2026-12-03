@@ -18,7 +18,9 @@ import { usePins } from './usePins'
 import { commandBus } from '@/lib/command-bus'
 import { acknowledgeEdit, noteSaveFailure, queueEdit } from '@/lib/sync-state'
 import { LinksPanel } from './LinksPanel'
+import { RelatedPanel } from './RelatedPanel'
 import { PageWorkflow } from './PageWorkflow'
+import { PageApprovals } from './PageApprovals'
 import { PageCopyMenu } from './PageCopyMenu'
 import { PageInsightsPanel } from './PageInsightsPanel'
 import { DiscussionFooter } from './DiscussionFooter'
@@ -27,6 +29,7 @@ import { SuggestionPanel } from './SuggestionPanel'
 import { ThreadPanel } from './ThreadPanel'
 import { AccessRequestPanel } from './AccessRequestPanel'
 import { PagePresencePanel } from '../collab/PresencePanel'
+import { LiveEditingSwitch } from '../collab/LiveEditingSwitch'
 import { PageCollabStatus } from '../collab/PageCollabStatus'
 import { GuestPanel } from './GuestPanel'
 import { ShortcutHelpOverlay } from './ShortcutHelpOverlay'
@@ -898,6 +901,12 @@ export function PageWorkspace() {
                     locale={uiLocale ?? 'en'}
                     t={(key, params) => translator.t(key, params)}
                   />
+                  <PageApprovals
+                    workspaceId={workspaceId}
+                    pageId={detail.page.id}
+                    readOnly={readOnly}
+                    t={(key, params) => translator.t(key, params)}
+                  />
                   <PageCopyMenu
                     workspaceId={workspaceId}
                     pageId={detail.page.id}
@@ -961,6 +970,7 @@ export function PageWorkspace() {
                     <TemplatePicker
                       workspaceId={workspaceId}
                       pageId={detail.page.id}
+                      onApplied={reloadAfterRestore}
                       onRestore={(before) => {
                         setMarkdown(before)
                         setMarkdownTouched(true)
@@ -1280,6 +1290,11 @@ export function PageWorkspace() {
                     canEdit={!readOnly}
                     t={(key, params) => translator.t(key, params)}
                   />
+                  <LiveEditingSwitch
+                    workspaceId={workspaceId}
+                    canChange={!readOnly}
+                    t={(key, params) => translator.t(key, params)}
+                  />
                   <PageCollabStatus
                     workspaceId={workspaceId}
                     pageId={detail.page.id}
@@ -1306,6 +1321,16 @@ export function PageWorkspace() {
                     pageId={detail.page.id}
                     onOpen={async (id) => {
                       if (await mayLeave()) void openPage(id)
+                    }}
+                  />
+                  <RelatedPanel
+                    workspaceId={workspaceId}
+                    pageId={detail.page.id}
+                    t={(key, params) => translator.t(key, params)}
+                    onOpen={(id) => {
+                      void (async () => {
+                        if (await mayLeave()) void openPage(id)
+                      })()
                     }}
                   />
                 </>
