@@ -223,6 +223,21 @@ jobs:
         if: needs.changes.outputs.code == 'true'
         run: npm run check:barrel-imports
 
+      # Two route-wide sweeps. Both walk app/api with readdirSync and import each route module at
+      # runtime, so the dependency graph never connects them to the route that breaks them and
+      # --changed never selects them - the same class as the route baseline and the architecture
+      # guard above. Measured here on a one-line change to a route handler: --changed selected 15
+      # test cases from 2 files, and neither sweep was among them. They run explicitly for that
+      # reason, and they run as a pair: wiring one and not its sibling is how a route that parses a
+      # body before it settles the caller stayed green.
+      - name: Every route refuses an anonymous caller
+        if: needs.changes.outputs.code == 'true'
+        run: npm run check:anonymous-refusal
+
+      - name: Every route refuses honestly
+        if: needs.changes.outputs.code == 'true'
+        run: npm run check:honest-refusal
+
       # Only the squash subject (the PR title) reaches main, so the title is the
       # required gate. Per-commit headers are linted by the non-blocking
       # commitlint-range job below. The title goes through env, never the shell line.
