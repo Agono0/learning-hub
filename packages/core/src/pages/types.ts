@@ -18,6 +18,10 @@ export interface Page {
   locked: boolean
   /** Chosen width in px, 480 to 1200; null means the default (DSG-13500). */
   width: number | null
+  /** The page's own footer line (DSG-14600); absent or null when there is none. */
+  footer?: string | null
+  /** The day under the header line, YYYY-MM-DD (DSG-14201); absent or null when there is none. */
+  headerDate?: string | null
   createdAt: number
   updatedAt: number
   deletedAt: number | null

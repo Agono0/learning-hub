@@ -70,3 +70,16 @@ export function assertSiteMode(mode: string): SiteMode {
   if ((SITE_MODES as readonly string[]).includes(mode)) return mode as SiteMode
   throw new SiteError('invalid', 'A site mode is view, play or edit')
 }
+
+/**
+ * What the `site.mode.changed` event carries: the site and the two modes, nothing else. The editor
+ * list is deliberately absent. It names who may write to the site, and an event is something any
+ * subscriber can receive (SIT-002 rule 6).
+ */
+export function modeChangedEventData(
+  siteId: string,
+  previous: SiteMode,
+  next: SiteMode,
+): { siteId: string; previousMode: SiteMode; mode: SiteMode } {
+  return { siteId, previousMode: previous, mode: next }
+}

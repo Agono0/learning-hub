@@ -10,7 +10,7 @@
 import { z } from 'zod'
 import { createGraphPreset, listGraphPresets } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
-import { GRAPH_ACTOR_ID, mapProblem, pageScope } from '../_shared'
+import { mapProblem, pageScope } from '../_shared'
 import { requirePrincipal } from '@/lib/auth'
 
 const bodySchema = z
@@ -27,19 +27,19 @@ const bodySchema = z
   .strict()
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req, { allowMember: true })
   const workspaceId = pageScope(req)
-  return Response.json({ presets: listGraphPresets(workspaceId, GRAPH_ACTOR_ID) })
+  return Response.json({ presets: listGraphPresets(workspaceId, principal.actorId) })
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req, { allowMember: true })
   const workspaceId = pageScope(req)
   const body = await readJson(req, bodySchema)
   try {
     const preset = createGraphPreset({
       workspaceId,
-      ownerId: GRAPH_ACTOR_ID,
+      ownerId: principal.actorId,
       name: body.name,
       filter: body.filter,
       groups: body.groups,

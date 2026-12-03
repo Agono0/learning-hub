@@ -5,6 +5,7 @@
  * Pure module — the handler gathers rows, the page renders a ranked list.
  */
 
+import { LEECH_LAPSE_THRESHOLD } from './doctor'
 import { calculateRetrievability } from './fsrs'
 
 /** One skill's mastery facts. */
@@ -59,7 +60,7 @@ export function weaknessRadar(input: {
   const top = skills[0]
   const leechTop = leeches[0]
   let summary = 'No clear weaknesses yet — keep reviewing and the radar fills in.'
-  if (leechTop && top && leechTop.lapses >= 8) {
+  if (leechTop && top && leechTop.lapses >= LEECH_LAPSE_THRESHOLD) {
     summary = `Weakest skill: ${top.name}. Worst leech: ${leechTop.preview ?? `card #${leechTop.cardId}`} (${leechTop.lapses} lapses).`
   } else if (top) {
     summary = `Weakest skill: ${top.name} (${Math.round(top.pKnown * 100)}% known). Practice it before new material.`
@@ -304,4 +305,105 @@ export function decomposeLeechCard(card: {
     originalBack: card.back,
     candidates,
   }
+}
+
+// ─── Weakness history: trend over daily snapshots ───────────────────────────
+
+/** The counts a daily snapshot keeps (migration 334). Fewer is better for both measures. */
+export interface WeaknessSnapshotPoint {
+  day: string
+  leechCount: number
+  overconfidentCards: number
+}
+
+export type WeaknessTrendDirection = 'improving' | 'worsening' | 'steady' | 'unknown'
+
+export interface WeaknessMeasureTrend {
+  latest: number | null
+  previous: number | null
+  delta: number | null
+  direction: WeaknessTrendDirection
+}
+
+export interface WeaknessTrend {
+  /** Snapshots used, at most. */
+  points: number
+  /** Day of the newest snapshot, or null with none. */
+  lastChecked: string | null
+  leechCount: WeaknessMeasureTrend
+  overconfidentCards: WeaknessMeasureTrend
+}
+
+function measureTrend(values: readonly number[]): WeaknessMeasureTrend {
+  const latest = values[0]
+  const previous = values[1]
+  if (latest === undefined)
+    return { latest: null, previous: null, delta: null, direction: 'unknown' }
+  if (previous === undefined) return { latest, previous: null, delta: null, direction: 'unknown' }
+  const delta = latest - previous
+  return {
+    latest,
+    previous,
+    delta,
+    direction: delta < 0 ? 'improving' : delta > 0 ? 'worsening' : 'steady',
+  }
+}
+
+/**
+ * Compares the newest snapshot with the one before it. `snapshots` are newest first, as the repo
+ * returns them. With fewer than two there is nothing to compare, so the direction is 'unknown'
+ * rather than a guess. A lower count is an improvement for both measures.
+ */
+export function weaknessTrend(snapshots: readonly WeaknessSnapshotPoint[]): WeaknessTrend {
+  return {
+    points: snapshots.length,
+    lastChecked: snapshots[0]?.day ?? null,
+    leechCount: measureTrend(snapshots.map((s) => s.leechCount)),
+    overconfidentCards: measureTrend(snapshots.map((s) => s.overconfidentCards)),
+  }
+}
+
+/**
+ * One decomposition candidate: the front and back a learner would see, and the card type it becomes.
+ * `apply_decomposition` writes exactly these, so two requests carrying the same candidate must not
+ * produce two cards (spec 46.06 MTC-605, third acceptance).
+ */
+export interface DecompositionCandidate {
+  front: string
+  back: string
+  format: 'basic' | 'cloze'
+}
+
+/** Whitespace and case do not make a candidate a different card. */
+function candidateKey(c: DecompositionCandidate): string {
+  const norm = (s: string) => s.replace(/\s+/g, ' ').trim().toLowerCase()
+  return `${c.format}\u0000${norm(c.front)}\u0000${norm(c.back)}`
+}
+
+/** Keys for cards already in a deck, so a second apply can be compared against them. */
+export function candidateKeys(candidates: readonly DecompositionCandidate[]): string[] {
+  return candidates.map(candidateKey)
+}
+
+/**
+ * Splits candidates into the ones that are new and the ones the deck already holds. Order is kept,
+ * so the first of two identical candidates in one request is the one that gets written.
+ */
+export function partitionDuplicateCandidates(
+  existingKeys: readonly string[],
+  candidates: readonly DecompositionCandidate[],
+): { fresh: DecompositionCandidate[]; duplicates: DecompositionCandidate[] } {
+  const seen = new Set(existingKeys)
+  const fresh: DecompositionCandidate[] = []
+  const duplicates: DecompositionCandidate[] = []
+  for (const candidate of candidates) {
+    const key = candidateKey(candidate)
+    if (seen.has(key)) {
+      duplicates.push(candidate)
+      continue
+    }
+    seen.add(key)
+    fresh.push(candidate)
+  }
+  return { fresh, duplicates }
 }
