@@ -37,3 +37,8 @@ export function gapNotices(gaps: readonly Gap[]): PartNotice[] {
       : { key: 'chunks.fold.gap', params: { from: String(gap.start), to: String(gap.end) } },
   )
 }
+
+/** The notice for parts a trim removed entirely, one per part, so the reader is not left missing a part. */
+export function trimmedNotices(names: readonly string[]): PartNotice[] {
+  return names.map((name) => ({ key: 'chunks.fold.trimmedAway', params: { name } }))
+}
