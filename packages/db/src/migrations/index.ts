@@ -357,6 +357,7 @@ import { pageOwnershipMigration } from './435-page-ownership'
 import { reviewRequestsMigration } from './473-review-requests'
 import { formPrefillMigration } from './544-form-prefill'
 import { memberEndDateMigration } from './545-member-end-date'
+import { deckWeeklyPatternMigration } from './547-deck-weekly-pattern'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -735,6 +736,8 @@ export const MIGRATIONS: readonly Migration[] = [
   formPrefillMigration,
   // A member's access that lapses on a stated date (MXP-001, spec 15.107), number 545 (renumbered from 536 on merge: 536 is certificate-learner-key).
   memberEndDateMigration,
+  // Deck weekly pattern of normal, lighter and rest days (spec 10.84 LWD-001), number 547.
+  deckWeeklyPatternMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

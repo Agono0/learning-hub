@@ -159,6 +159,11 @@ export const decks = table(
      * deck has none. Aspirational: it never raises the day's work and missing it changes nothing.
      */
     dailyGoal: integer('daily_goal'),
+    /**
+     * The deck's weekly pattern of normal, lighter and rest days (spec 10.84 LWD-001), as seven JSON
+     * marks, or null for the default (every day normal). Pacing only: no card row changes.
+     */
+    weeklyPattern: text('weekly_pattern'),
     /** A palette id from `@learning-hub/core/decks/color`, or null for none (spec 10.100 DCL-001). */
     color: text('color'),
     createdAt: text('created_at')
