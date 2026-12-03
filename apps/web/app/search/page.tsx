@@ -19,7 +19,12 @@ import { ChipPicker } from '@/components/ui/chip-picker'
 import { SEARCH_KIND_LABELS } from '@/lib/search-kinds'
 import { Marked, matchCountLabel, type SearchMarkRange } from '@/components/SearchMarks'
 import { SavedSearchesPanel } from '@/components/SavedSearchesPanel'
-import { SCOPE_KINDS, SEARCH_SCOPES, defaultScopeForArea, shouldOfferSeeAll } from '@learning-hub/core/capture/global-search'
+import {
+  SCOPE_KINDS,
+  SEARCH_SCOPES,
+  defaultScopeForArea,
+  shouldOfferSeeAll,
+} from '@learning-hub/core/capture/global-search'
 import {
   SCOPE_LABELS,
   beginSearch,
@@ -400,7 +405,10 @@ function SearchPageInner() {
           <ChipPicker
             className="mt-3"
             label="Search in"
-            items={SEARCH_SCOPES.map((scope) => ({ value: scope, label: SCOPE_LABELS[scope] ?? scope }))}
+            items={SEARCH_SCOPES.map((scope) => ({
+              value: scope,
+              label: SCOPE_LABELS[scope] ?? scope,
+            }))}
             value={activeScope}
             onChange={(scope) => {
               setActiveScope(scope)
@@ -454,15 +462,17 @@ function SearchPageInner() {
                         <h3 className="text-xs font-medium uppercase tracking-wide text-faint">
                           {SCOPE_LABELS[group]} {count ? `· ${count}` : ''}
                         </h3>
-                        {count && count !== '0' && shouldOfferSeeAll(Number(count.replace('+', ''))) && (
-                          <button
-                            type="button"
-                            className="text-xs underline text-tertiary"
-                            onClick={() => setActiveScope(group)}
-                          >
-                            See all {count} in {SCOPE_LABELS[group]}
-                          </button>
-                        )}
+                        {count &&
+                          count !== '0' &&
+                          shouldOfferSeeAll(Number(count.replace('+', ''))) && (
+                            <button
+                              type="button"
+                              className="text-xs underline text-tertiary"
+                              onClick={() => setActiveScope(group)}
+                            >
+                              See all {count} in {SCOPE_LABELS[group]}
+                            </button>
+                          )}
                       </div>
                       <ResultList hits={groupHits} query={debounced} />
                     </section>
@@ -470,13 +480,18 @@ function SearchPageInner() {
                 })}
                 {shown.some((hit) => hit.kind === 'task') && (
                   <section className="space-y-2">
-                    <h3 className="text-xs font-medium uppercase tracking-wide text-faint">Tasks</h3>
-                    <ResultList hits={shown.filter((hit) => hit.kind === 'task')} query={debounced} />
+                    <h3 className="text-xs font-medium uppercase tracking-wide text-faint">
+                      Tasks
+                    </h3>
+                    <ResultList
+                      hits={shown.filter((hit) => hit.kind === 'task')}
+                      query={debounced}
+                    />
                   </section>
                 )}
               </div>
             )}
-            <Stagger key={`${debounced}|${activeKind}`} className="space-y-2">
+            <Stagger key={`${debounced}|${activeScope}`} className="space-y-2">
               {shown.map((hit, i) => (
                 <StaggerItem key={`${hit.kind}:${hit.id}`} index={i}>
                   <Link
@@ -487,7 +502,7 @@ function SearchPageInner() {
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="font-medium text-sm">
-                        <Highlight text={hit.title || '(untitled)'} terms={terms} />
+                        <Marked text={hit.title || '(untitled)'} />
                         {hit.kind === 'task' && hit.done ? (
                           <Badge tone="neutral" className="ms-2 align-middle">
                             done
@@ -499,7 +514,7 @@ function SearchPageInner() {
                       </span>
                     </div>
                     <p className="mt-1 text-sm text-tertiary leading-relaxed">
-                      <Highlight text={hit.snippet} terms={terms} />
+                      <Marked text={hit.snippet} ranges={hit.snippetRanges} />
                     </p>
                   </Link>
                 </StaggerItem>
