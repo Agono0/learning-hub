@@ -8,7 +8,7 @@
  * 4. Free Spaced Repetition Scheduler (FSRS-6) spatial retention deck
  */
 
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useId, useMemo, useState } from 'react'
 import {
   calculateMentalRotationVelocity,
   calculateSpatialVisualizationMetrics,
@@ -1014,6 +1014,7 @@ interface PolycubeSVGViewerProps {
 }
 
 function PolycubeSVGViewer({ shape, euler, scale = 30 }: PolycubeSVGViewerProps) {
+  const gradientId = useId()
   const faces = useMemo(() => {
     return generateVoxelFaces(shape.voxels, euler, scale, { x: 140, y: 130 })
   }, [shape, euler, scale])
@@ -1025,6 +1026,16 @@ function PolycubeSVGViewer({ shape, euler, scale = 30 }: PolycubeSVGViewerProps)
       viewBox="0 0 280 260"
       className="overflow-visible select-none drop-shadow-md"
     >
+      {/* The depth wash the viewer was built with. Its stops paint from the theme's
+          text tokens instead of fixed white and black, so it follows the reader's
+          theme like every other stroke in this file. */}
+      <defs>
+        <radialGradient id={gradientId} cx="50%" cy="50%" r="50%">
+          <stop offset="0%" stopColor="var(--text-strong)" stopOpacity="0.25" />
+          <stop offset="100%" stopColor="var(--text-tertiary)" stopOpacity="0.4" />
+        </radialGradient>
+      </defs>
+
       {/* Render depth-sorted faces (Painter's algorithm) */}
       {faces.map((face, fIdx) => {
         const pointsStr = face.vertices.map((v) => `${v.x},${v.y}`).join(' ')
