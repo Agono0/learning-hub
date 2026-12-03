@@ -1,0 +1,209 @@
+/**
+ * The admin console's own readings (ADX-005, DRS-001, DPA-001, CSV-001, RPT-001).
+ *
+ * One module so the routes and the screen cannot disagree about a number, and so a
+ * source that cannot be read becomes an "unavailable" row instead of failing the page.
+ * Nothing here decides permission: every caller has already passed requirePrincipal.
+ */
+import { eq } from 'drizzle-orm'
+import {
+  createInvite,
+  getDb,
+  listCustomRoles,
+  listMembers,
+  listWorkspaceInvites,
+  readMeter,
+  resolveWorkspaceEntitlements,
+  workspaces,
+} from '@learning-hub/db'
+import { BUILTIN_ROLES } from '@learning-hub/core/workspace'
+import { METERS, windowFor } from '@learning-hub/core/usage'
+import type { HealthRowKey } from '@learning-hub/core/reporting/health'
+
+/** One row's reading, in the shape `healthSummary` takes. */
+export interface HealthReading {
+  key: HealthRowKey
+  ok: boolean
+  healthy: boolean
+  line: string
+}
+
+/** The workspace's display name, for the agreement record. Falls back to the id, never to a blank. */
+export function workspaceNameOf(workspaceId: string): string {
+  const row = getDb()
+    .select({ name: workspaces.name })
+    .from(workspaces)
+    .where(eq(workspaces.id, workspaceId))
+    .get()
+  return row?.name && row.name.trim() !== '' ? row.name : workspaceId
+}
+
+/**
+ * RPT-001 rules 1 to 3: every row read from its own source, computed on read, and a
+ * source that cannot be read reported as unavailable rather than thrown. The rows this
+ * module does not read (retention, webhooks, backup) are left out on purpose, and the
+ * summary marks them unavailable instead of inventing a green line for them.
+ */
+export function adminReadings(input: { workspaceId: string; tz: string; now: string }): {
+  readings: HealthReading[]
+  plan: { plan: string; source: string; warnings: string[] } | null
+} {
+  const readings: HealthReading[] = []
+  let plan: { plan: string; source: string; warnings: string[] } | null = null
+  let limits: Record<string, number> = {}
+
+  try {
+    const resolved = resolveWorkspaceEntitlements(input.now, { workspaceId: input.workspaceId })
+    limits = resolved.set.limits
+    const warnings = [...resolved.set.warnings]
+    plan = { plan: resolved.set.plan, source: resolved.source, warnings }
+    readings.push({
+      key: 'plan_and_trial',
+      ok: true,
+      healthy: warnings.length === 0,
+      line:
+        warnings.length === 0
+          ? `The ${resolved.set.plan} plan resolved from ${resolved.source}, with no warnings.`
+          : `The ${resolved.set.plan} plan resolved from ${resolved.source}: ${warnings.join(' ')}`,
+    })
+  } catch {
+    readings.push({ key: 'plan_and_trial', ok: false, healthy: false, line: '' })
+  }
+
+  try {
+    const over: string[] = []
+    for (const spec of METERS) {
+      const window = windowFor(
+        { kind: spec.window, rollingDays: spec.rollingDays },
+        input.tz,
+        input.now,
+      )
+      const stored = readMeter({
+        workspaceId: input.workspaceId,
+        limitKey: spec.limitKey,
+        windowStart: window.start,
+      })
+      // An unmeasured meter is skipped, not read as zero (USE-001 rule 5).
+      if (!stored) continue
+      const limit = limits[spec.limitKey]
+      if (typeof limit === 'number' && Number.isFinite(limit) && stored.value >= limit)
+        over.push(`${spec.limitKey} is at ${stored.value} of ${limit}`)
+    }
+    readings.push({
+      key: 'meters',
+      ok: true,
+      healthy: over.length === 0,
+      line:
+        over.length === 0
+          ? 'No meter is at or over its limit.'
+          : `${over.length} meters need attention: ${over.join('; ')}.`,
+    })
+  } catch {
+    readings.push({ key: 'meters', ok: false, healthy: false, line: '' })
+  }
+
+  try {
+    const members = listMembers(input.workspaceId)
+    const seats = members.filter((m) => m.countsAsSeat).length
+    const invited = members.filter((m) => m.state === 'invited').length
+    readings.push({
+      key: 'members',
+      ok: true,
+      healthy: true,
+      line: `${seats} billable ${seats === 1 ? 'seat' : 'seats'} in use and ${invited} pending ${invited === 1 ? 'invitation' : 'invitations'}.`,
+    })
+  } catch {
+    readings.push({ key: 'members', ok: false, healthy: false, line: '' })
+  }
+
+  return { readings, plan }
+}
+
+/** The workspace's own role names plus the built-in ladder, which is what a CSV row may name. */
+export function workspaceRoleNames(workspaceId: string): string[] {
+  const custom = listCustomRoles(workspaceId).map((r) => r.name)
+  return [...BUILTIN_ROLES, ...custom]
+}
+
+/** Seats left on the plan, or null when the plan has no seat limit. */
+export function seatsRemaining(workspaceId: string, now: string): number | null {
+  const resolved = resolveWorkspaceEntitlements(now, { workspaceId })
+  const limit = resolved.set.limits.workspace_seats
+  if (typeof limit !== 'number' || !Number.isFinite(limit)) return null
+  const used = listMembers(workspaceId).filter((m) => m.countsAsSeat).length
+  return Math.max(0, limit - used)
+}
+
+/** The seat cap to hand `createInvite`, which refuses past it (PRM-029). */
+export function seatLimit(workspaceId: string, now: string): number | null {
+  const resolved = resolveWorkspaceEntitlements(now, { workspaceId })
+  const limit = resolved.set.limits.workspace_seats
+  return typeof limit === 'number' && Number.isFinite(limit) ? limit : null
+}
+
+/**
+ * Everything a dry run classifies rows against, read once so the dry run and the commit
+ * see the same workspace. `listWorkspaceInvites` needs members.invite, which the import
+ * routes require as well, so an already-invited address is never reclassified as new.
+ */
+export function importInputs(input: { workspaceId: string; actorId: string; now: string }): {
+  workspaceRoles: string[]
+  memberAddresses: string[]
+  invitedAddresses: string[]
+  seatsRemaining: number | null
+} {
+  return {
+    workspaceRoles: workspaceRoleNames(input.workspaceId),
+    memberAddresses: listMembers(input.workspaceId).map((m) => m.email),
+    // Only a live pending invite counts as "already invited"; an expired one can be sent again,
+    // which is the same rule createInvite applies when it refuses a duplicate.
+    invitedAddresses: listWorkspaceInvites({
+      workspaceId: input.workspaceId,
+      viewerId: input.actorId,
+    }).pending.map((i) => i.email),
+    seatsRemaining: seatsRemaining(input.workspaceId, input.now),
+  }
+}
+
+/** The file's data rows, with the optional `address,role` header dropped. */
+export function csvDataRows(csv: string): string[] {
+  const rows = csv
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0 && !line.startsWith('#'))
+  const first = rows[0]
+  if (first && first.toLowerCase().replace(/\s+/g, '').startsWith('address')) return rows.slice(1)
+  return rows
+}
+
+/**
+ * CSV-002: one invitation per row, the same invitation a hand-sent invite creates.
+ * The invitation token is a secret and this surface sends no email, so the token is
+ * dropped here rather than returned to the browser.
+ */
+export function sendImportInvite(input: {
+  workspaceId: string
+  actorId: string
+  seatLimit: number | null
+}): (address: string, role: string) => { ok: boolean; invitationId: string | null; reason: string } {
+  return (address, role) => {
+    try {
+      const created = createInvite(
+        {
+          workspaceId: input.workspaceId,
+          actorId: input.actorId,
+          email: address,
+          role,
+        },
+        { seatLimit: input.seatLimit },
+      )
+      return { ok: true, invitationId: created.inviteId, reason: '' }
+    } catch (error) {
+      return {
+        ok: false,
+        invitationId: null,
+        reason: error instanceof Error ? error.message : 'refused',
+      }
+    }
+  }
+}
