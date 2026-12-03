@@ -147,7 +147,16 @@ const MAX_BODY_BYTES = 64 * 1024
 
 export const POST = withRoute(async (req: Request) => {
   requirePrincipal(req)
-  const body = (await readJson(req)) as Record<string, unknown> | null
+  let body: unknown
+  try {
+    body = await readJson(req)
+  } catch {
+    // An empty or unreadable body is input this route cannot use: a refusal, not a fault.
+    return Response.json(
+      { ok: false, error: 'a JSON object body is required' },
+      { status: 400, headers: noStore },
+    )
+  }
   if (!body || typeof body !== 'object') {
     return Response.json({ ok: false, error: 'a JSON object body is required' }, { status: 400, headers: noStore })
   }
