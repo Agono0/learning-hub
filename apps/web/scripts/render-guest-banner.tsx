@@ -49,21 +49,24 @@ const article = (title: string) =>
  * One reader's answer. `view` is the guest session the reader holds, or null when they hold none;
  * `member` marks the reader who reads with their own seat, so the page is served without a banner.
  */
-const column = (label: string, view: typeof live | null, title: string, member = false) =>
-  h(
+const column = (label: string, view: typeof live | null, title: string, member = false) => {
+  const ended = view?.state === 'expired'
+  return h(
     'section',
     null,
     h('h2', { className: 'label' }, label),
-    view ? h(GuestBanner, { view, t, onRestart: () => {} }) : null,
+    // A session that is over is not described by the line that starts one.
+    view && !ended ? h(GuestBanner, { view, t }) : null,
     // A session that has ended does not leave the page readable behind it.
-    view?.state === 'expired'
-      ? h(GuestEndedNotice, { t })
+    ended
+      ? h(GuestEndedNotice, { t, onRestart: () => {} })
       : view || member
         ? article(title)
         : // A reader with no seat, in a workspace that has not allowed guests: the route refuses the
           // link, so they get the neutral answer a wrong address gets, not the page.
           h(ReaderRefusal, { t }),
   )
+}
 
 const body = renderToStaticMarkup(
   h(
@@ -92,9 +95,11 @@ const sheet = `
   .pair { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; align-items: start; }
   .label { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #737373; margin: 0 0 8px; }
   section[role="status"] { background: #fff; border: 1px solid #d4d4d4; border-radius: 12px; padding: 12px 16px; font-size: 14px; }
-  section[role="status"] p { margin: 0; font-weight: 600; }
+  section[role="status"] p { margin: 0; }
+  section[role="status"] p + p { margin-top: 4px; }
+  section[role="status"] p:first-child { font-weight: 600; }
   section[role="status"] ul { margin: 6px 0 0; padding-inline-start: 20px; opacity: .85; }
-  section[role="status"] button { margin-top: 8px; padding: 6px 12px; border: 1px solid #a3a3a3; border-radius: 8px; background: #fff; font: inherit; }
+  section[role="status"] button { margin-top: 12px; padding: 6px 12px; border: 1px solid #a3a3a3; border-radius: 8px; background: #fff; font: inherit; }
   .article { background: #fff; border: 1px solid #e5e5e5; border-radius: 12px; padding: 24px; margin-top: 16px; }
   .article h1 { font-size: 24px; margin: 0 0 12px; }
   .article p { margin: 8px 0; }

@@ -680,7 +680,7 @@ export function PublicReader({
       <div className="min-h-dvh bg-neutral-50 text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100">
         {guest.view ? (
           <div className="px-4 pt-4">
-            <GuestBanner view={guest.view} t={t} onRestart={guest.restart} />
+            <GuestBanner view={guest.view} t={t} />
           </div>
         ) : null}
         <div className="flex items-center justify-end gap-2 px-4 pt-4 print:hidden">
@@ -709,7 +709,7 @@ export function PublicReader({
         </div>
         {guestEnded ? (
           <div className="px-4 pb-10">
-            <GuestEndedNotice t={t} />
+            <GuestEndedNotice t={t} onRestart={guest.restart} />
           </div>
         ) : (
           body

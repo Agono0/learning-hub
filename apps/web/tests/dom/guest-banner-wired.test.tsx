@@ -11,7 +11,8 @@ import { act, cleanup, fireEvent, render, renderHook, screen } from '@testing-li
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import { GUEST_SESSION_MS, guestView, startGuest } from '@learning-hub/core/privacy/guest'
-import { GuestBanner } from '../../src/components/public/GuestBanner'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { GuestBanner, GuestEndedNotice } from '../../src/components/public/GuestBanner'
 import {
   GUEST_SESSION_KEY,
   GUEST_THEME_KEY,
@@ -34,13 +35,7 @@ afterEach(() => {
 
 describe('the guest banner', () => {
   it('says what the session is, how long it lasts and what it will not do', () => {
-    render(
-      <GuestBanner
-        view={guestView(startGuest(Date.now()), Date.now())}
-        t={t}
-        onRestart={() => {}}
-      />,
-    )
+    render(<GuestBanner view={guestView(startGuest(Date.now()), Date.now())} t={t} />)
     expect(screen.getByRole('status')).toHaveAttribute('data-guest-session', 'active')
     expect(screen.getByText('Guest mode. Nothing is saved on this device.')).toBeTruthy()
     expect(screen.getByText(/lasts 2 hours/)).toBeTruthy()
@@ -52,10 +47,19 @@ describe('the guest banner', () => {
   it('asks a reader to start again once the two hours are up', () => {
     const onRestart = vi.fn()
     const view = guestView(startGuest(Date.now() - GUEST_SESSION_MS), Date.now())
-    render(<GuestBanner view={view} t={t} onRestart={onRestart} />)
+    // The ended state is the notice's surface: the banner that starts a session says nothing here.
+    expect(renderToStaticMarkup(<GuestBanner view={view} t={t} />)).toBe('')
+    render(<GuestEndedNotice t={t} onRestart={onRestart} />)
     expect(screen.getByRole('status')).toHaveAttribute('data-guest-session', 'expired')
     expect(screen.getByText('Your guest session has ended.')).toBeTruthy()
-    fireEvent.click(screen.getByRole('button', { name: 'Start a guest session again' }))
+    expect(
+      screen.getByText('Nothing you read here was saved: no highlight, no note and no card.'),
+    ).toBeTruthy()
+    // The reason comes before the action: the button is the last thing in the notice.
+    const button = screen.getByRole('button', { name: 'Start a guest session again' })
+    const reason = screen.getByText(/This page stays hidden until you start a guest session again/)
+    expect(reason.compareDocumentPosition(button) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    fireEvent.click(button)
     expect(onRestart).toHaveBeenCalledTimes(1)
   })
 })
