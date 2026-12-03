@@ -1,4 +1,0 @@
-{
-  "extends": "./tsconfig.json",
-  "include": ["src/capture/dictation.ts", "tests/dictation.test.ts"]
-}

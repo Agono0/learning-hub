@@ -30,6 +30,46 @@ function ToggleRow({ id, t, disabled }: { id: string; t: T; disabled?: boolean }
 }
 import { ToggleFrame } from './rows'
 
+/**
+ * The microphone consent lives here, not only inside the capture HUD: a learner who closed the HUD
+ * must still be able to see the stored answer and change it. The row reads the same setting the
+ * dictation start reads, so what it shows is what the gate will see on the next press.
+ */
+function MicrophoneRow({ t }: { t: T }) {
+  const def = SETTINGS_REGISTRY.get('voice.speech-consent') as SettingDef
+  const value = useStoredSetting<string>('voice.speech-consent')
+  const state =
+    value === 'granted'
+      ? t('capture.dictation.settingStateGranted')
+      : value === 'declined'
+        ? t('capture.dictation.settingStateDeclined')
+        : t('capture.dictation.settingStateUnasked')
+  return (
+    <div className="space-y-2" data-testid="settings-microphone-consent">
+      <p className="text-sm font-medium text-primary">{t(def.labelKey)}</p>
+      <p className="text-sm text-tertiary">{state}</p>
+      <div className="flex flex-wrap gap-2">
+        <button
+          type="button"
+          className="rounded-md border border-neutral-300 px-3 py-1.5 text-sm dark:border-(--hub-border)"
+          aria-pressed={value === 'granted'}
+          onClick={() => writeStoredSetting('voice.speech-consent', 'granted')}
+        >
+          {t('capture.dictation.settingAllow')}
+        </button>
+        <button
+          type="button"
+          className="rounded-md border border-neutral-300 px-3 py-1.5 text-sm dark:border-(--hub-border)"
+          aria-pressed={value === 'declined'}
+          onClick={() => writeStoredSetting('voice.speech-consent', 'declined')}
+        >
+          {t('capture.dictation.settingDeny')}
+        </button>
+      </div>
+    </div>
+  )
+}
+
 export function PrivacySection() {
   const locale = useStoredSetting<string>('language.locale')
   const { t } = createTranslator(locale)
@@ -39,6 +79,7 @@ export function PrivacySection() {
       <SectionHeader title={t('settings.section.privacy')} />
       <ToggleRow id="privacy.telemetry" t={t} />
       <p className="text-sm text-tertiary">{t('settings.privacy.telemetry.collected')}</p>
+      <MicrophoneRow t={t} />
     </section>
   )
 }
