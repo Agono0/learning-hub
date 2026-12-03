@@ -76676,6 +76676,8 @@ Prefer few kinds when the question clearly targets one collection (e.g. "what di
         "admin.sessions.endGo": "End sessions for {name}",
         "admin.sessions.endCancel": "Cancel",
         "admin.sessions.ended": "{count} sessions ended for {name}.",
+        "admin.residency.changeable": "This workspace can be moved to another region.",
+        "admin.import.createNeedsCheck": "Check the file first; invitations are created only for the rows the check would invite.",
         "admin.health.row.db": "Database",
         "admin.health.row.push": "Push notifications",
         "admin.health.source.seat": "the seat count",
@@ -76785,6 +76787,8 @@ Prefer few kinds when the question clearly targets one collection (e.g. "what di
         "admin.sessions.endGo": "\u0625\u0646\u0647\u0627\u0621 \u062C\u0644\u0633\u0627\u062A {name}",
         "admin.sessions.endCancel": "\u0625\u0644\u063A\u0627\u0621",
         "admin.sessions.ended": "\u062A\u0645 \u0625\u0646\u0647\u0627\u0621 {count} \u062C\u0644\u0633\u0629 \u0644\u0640 {name}.",
+        "admin.residency.changeable": "\u064A\u0645\u0643\u0646 \u0646\u0642\u0644 \u0647\u0630\u0647 \u0627\u0644\u0645\u0633\u0627\u062D\u0629 \u0625\u0644\u0649 \u0645\u0646\u0637\u0642\u0629 \u0623\u062E\u0631\u0649.",
+        "admin.import.createNeedsCheck": "\u0627\u0641\u062D\u0635 \u0627\u0644\u0645\u0644\u0641 \u0623\u0648\u0644\u064B\u0627\u061B \u0644\u0627 \u062A\u064F\u0646\u0634\u0623 \u0627\u0644\u062F\u0639\u0648\u0627\u062A \u0625\u0644\u0627 \u0644\u0644\u0635\u0641\u0648\u0641 \u0627\u0644\u062A\u064A \u064A\u0642\u0628\u0644\u0647\u0627 \u0627\u0644\u0641\u062D\u0635.",
         "admin.health.row.db": "\u0642\u0627\u0639\u062F\u0629 \u0627\u0644\u0628\u064A\u0627\u0646\u0627\u062A",
         "admin.health.row.push": "\u0627\u0644\u0625\u0634\u0639\u0627\u0631\u0627\u062A \u0627\u0644\u0641\u0648\u0631\u064A\u0629",
         "admin.health.source.seat": "\u0639\u062F\u062F \u0627\u0644\u0645\u0642\u0627\u0639\u062F",
@@ -141866,8 +141870,7 @@ ${stack}`;
         " \u2014 ",
         t(`admin.residency.state.${r.status}`)
       ] }, r.code)) }),
-      /* @__PURE__ */ (0, import_jsx_runtime98.jsx)("p", { className: "text-sm text-neutral-600 text-start dark:text-neutral-300", children: t("admin.residency.fixed") }),
-      /* @__PURE__ */ (0, import_jsx_runtime98.jsx)("p", { className: "text-sm text-neutral-600 text-start dark:text-neutral-300", children: data.movePath ? t("admin.residency.movePath") : t("admin.residency.noMovePath") })
+      /* @__PURE__ */ (0, import_jsx_runtime98.jsx)("p", { className: "text-sm text-neutral-600 text-start dark:text-neutral-300", children: data.movePath ? t("admin.residency.changeable") : t("admin.residency.fixed") })
     ] }) });
   }
   function AdminAgreementsPanel({ locale = "en" }) {
@@ -141996,7 +141999,8 @@ ${stack}`;
             disabled: commit.isPending || !dryRun || dryRun.wouldInvite === 0 || workspaceId === null,
             children: t("admin.import.create")
           }
-        )
+        ),
+        (!dryRun || dryRun.wouldInvite === 0) && /* @__PURE__ */ (0, import_jsx_runtime98.jsx)("span", { className: "text-xs text-neutral-700 dark:text-neutral-300", children: t("admin.import.createNeedsCheck") })
       ] }),
       dryRun ? /* @__PURE__ */ (0, import_jsx_runtime98.jsxs)("div", { className: "space-y-2", children: [
         /* @__PURE__ */ (0, import_jsx_runtime98.jsx)("p", { className: "text-sm font-medium text-start", children: t("admin.import.counts") }),

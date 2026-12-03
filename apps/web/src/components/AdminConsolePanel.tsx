@@ -202,11 +202,10 @@ export function AdminResidencyPanel({ locale = 'en' }: { locale?: string }) {
             </li>
           ))}
         </ul>
+        {/* One sentence, because two said opposite things: "the region is fixed" followed by
+            "a move path exists" left the reader to guess which was true. */}
         <p className="text-sm text-neutral-600 text-start dark:text-neutral-300">
-          {t('admin.residency.fixed')}
-        </p>
-        <p className="text-sm text-neutral-600 text-start dark:text-neutral-300">
-          {data.movePath ? t('admin.residency.movePath') : t('admin.residency.noMovePath')}
+          {data.movePath ? t('admin.residency.changeable') : t('admin.residency.fixed')}
         </p>
       </div>
     </Panel>
@@ -398,6 +397,14 @@ export function AdminMemberImportPanel({ locale = 'en' }: { locale?: string }) {
           >
             {t('admin.import.create')}
           </Button>
+          {/* A disabled button with no reason is a dead end: the reader cannot tell whether they
+              need to check the file first, whether the addresses are wrong, or whether they lack a
+              permission. The copy above says to check the file; this says it at the button. */}
+          {(!dryRun || dryRun.wouldInvite === 0) && (
+            <span className="text-xs text-neutral-700 dark:text-neutral-300">
+              {t('admin.import.createNeedsCheck')}
+            </span>
+          )}
         </div>
         {dryRun ? (
           <div className="space-y-2">
