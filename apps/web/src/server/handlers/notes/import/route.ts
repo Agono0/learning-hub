@@ -120,6 +120,12 @@ function planMarkdown(body: DryRunBody): {
     content: page.content,
     properties: page.properties,
     folderPath: page.folderPath,
+    // Only a page our own export wrote carries these; a page from the user's
+    // vault leaves them undefined and keeps every frontmatter key as a property.
+    status: page.metadata?.status,
+    supertag: page.metadata?.supertag,
+    createdAt: page.metadata?.createdAt,
+    updatedAt: page.metadata?.updatedAt,
   }))
   return { notes, report, fingerprint: report.fingerprint, mapping: null }
 }

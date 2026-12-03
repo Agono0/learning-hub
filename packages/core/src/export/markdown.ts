@@ -140,7 +140,10 @@ export function noteToMarkdown(note: ExportableNote, opts: NoteMarkdownOptions):
 
   const yaml = stringifyYaml(front, { lineWidth: 0 }).trimEnd()
   const body = note.content.replace(/\r\n/g, '\n')
-  return `---\n${yaml}\n---\n\n${body}${body.endsWith('\n') ? '' : '\n'}`
+  // No newline is appended to the body: the file ends exactly where the note
+  // ends, so import gives the stored text back byte for byte. A trailing
+  // newline added here came back as part of the body on every round trip.
+  return `---\n${yaml}\n---\n\n${body}`
 }
 
 /**
