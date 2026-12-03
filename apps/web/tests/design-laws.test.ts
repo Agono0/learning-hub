@@ -233,3 +233,88 @@ describe('design laws (ui-design-signature §3.4-3.6)', () => {
     expect(unknownAnimations('animate-in fade-in-0')).toEqual(['animate-in'])
   })
 })
+
+// --- token law: var(--x) has to resolve -----------------------------------------------------
+
+/**
+ * A `var(--token)` that nothing defines is not a style, it is a hole: the property falls back to
+ * its initial value, so a border draws nothing and a surface paints nothing. Six of them shipped in
+ * ten files and every test stayed green, because a missing custom property is invisible to a test
+ * and obvious on a screen.
+ *
+ * Resolution is checked against the two places a custom property can actually come from here: this
+ * app's own CSS, and Tailwind's theme. That second source is the whole point - a hardcoded allowlist
+ * of theme names would need a new entry for every Tailwind release, and a stale allowlist is the
+ * same failure as an exemption with a false reason. Namespaces Tailwind injects at build time
+ * (`--tw-*`) are excluded by prefix, which is a namespace test rather than a list.
+ */
+function cssFiles(dir: string, out: string[] = []): string[] {
+  for (const name of readdirSync(dir)) {
+    const p = join(dir, name)
+    const st = statSync(p)
+    if (st.isDirectory()) cssFiles(p, out)
+    else if (/\.css$/.test(name)) out.push(p)
+  }
+  return out
+}
+
+const TAILWIND_THEME = resolve(WEB, '../../node_modules/tailwindcss/theme.css')
+
+function definedCustomProperties(): Set<string> {
+  const defined = new Set<string>()
+  const sources = cssFiles(join(WEB, 'app'))
+    .concat(cssFiles(join(WEB, 'src')))
+    .concat([TAILWIND_THEME])
+  for (const file of sources) {
+    let css: string
+    try {
+      css = readFileSync(file, 'utf8')
+    } catch {
+      continue // Tailwind is absent in a tree without node_modules; the app's own CSS still counts.
+    }
+    for (const match of css.matchAll(/^\s*(--[a-zA-Z0-9-]+)\s*:/gm)) defined.add(match[1])
+  }
+  return defined
+}
+
+/** Every `var(--x)` a component uses that no CSS file defines, with one site for each. */
+function undefinedTokenUses(sources: Map<string, string>, defined: Set<string>): string[] {
+  const sites = new Map<string, string>()
+  for (const [file, raw] of sources) {
+    const src = stripComments(raw)
+    // `var(--x, fallback)` resolves to the fallback when the property is absent, so a name with a
+    // fallback is a deliberate default (a stored preference applied at runtime), not a hole. Only a
+    // bare `var(--x)` falls back to the property's initial value, which is the failure this catches.
+    for (const match of src.matchAll(/var\(\s*(--[a-zA-Z0-9-]+)\s*\)/g)) {
+      const name = match[1]
+      // `--tw-*` is injected by Tailwind's own utilities at build time, not written by this app.
+      if (name.startsWith('--tw-') || defined.has(name)) continue
+      if (!sites.has(name)) sites.set(name, file.startsWith(WEB) ? rel(file) : file)
+    }
+  }
+  return [...sites].map(([name, file]) => `${name} (first at ${file})`).sort()
+}
+
+describe('design laws: custom properties resolve', () => {
+  it('every var(--token) in a component is defined by the app CSS or the Tailwind theme', () => {
+    const missing = undefinedTokenUses(sourceOf, definedCustomProperties())
+    expect(missing, `var() names nothing defines:\n${missing.join('\n')}`).toEqual([])
+  })
+
+  it('the matcher still fires on a name nothing defines', () => {
+    // A gate that only ever reads code that passes is not a gate.
+    const planted = new Map([
+      ['src/planted.tsx', '<div className="border border-[var(--no-such-token)]" />'],
+    ])
+    expect(undefinedTokenUses(planted, definedCustomProperties())).toEqual([
+      '--no-such-token (first at src/planted.tsx)',
+    ])
+  })
+
+  it('a Tailwind theme name resolves without an entry in this app CSS', () => {
+    const planted = new Map([
+      ['src/planted.tsx', '<div className="text-[var(--color-amber-600)]" />'],
+    ])
+    expect(undefinedTokenUses(planted, definedCustomProperties())).toEqual([])
+  })
+})
