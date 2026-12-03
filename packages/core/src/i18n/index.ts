@@ -17,6 +17,7 @@ import { en } from './catalogs/en'
 import { withNumberingSystem, type NumeralPreference } from './format-options'
 import { formatMessage, hasPlural } from './plural'
 import { localeChain } from './fallback'
+import { isolate } from './isolate'
 
 export * from './format-options'
 export * from './plural'
@@ -67,6 +68,21 @@ export interface Translator {
 }
 
 /**
+ * A value placed inside a translated sentence (LAN-003 rule 2).
+ *
+ * The template's own direction decides the sentence; the value keeps its own.
+ * In Arabic a Latin name, a `50%`, a `3` or a path is a run of the opposite
+ * direction, and the bidi algorithm is free to move it across the surrounding
+ * words and punctuation - `50%` reads as `%50`, `{name} (3)` puts the bracket
+ * on the wrong side. Isolating the value pins it to its place in the sentence.
+ * Only RTL locales need it: in English the isolate is invisible, but it would
+ * still change every string a test compares, so it is not applied there.
+ */
+function interpolated(value: string, locale: SupportedLocale): string {
+  return locale === 'ar' ? isolate(value) : value
+}
+
+/**
  * Creates a translator for a locale. Unknown locales fall back to English
  * entirely (with the key visible on misses).
  */
@@ -89,9 +105,10 @@ export function createTranslator(
     t(key, params) {
       const template = lookup(key) ?? key
       if (!params) return template
-      if (hasPlural(template)) return formatMessage(template, params, resolved)
+      if (hasPlural(template))
+        return formatMessage(template, params, resolved, { isolate: resolved === 'ar' })
       return template.replace(/\{(\w+)\}/g, (m, name: string) =>
-        params[name] === undefined ? m : String(params[name]),
+        params[name] === undefined ? m : interpolated(String(params[name]), resolved),
       )
     },
     has: (key) => lookup(key) !== undefined,

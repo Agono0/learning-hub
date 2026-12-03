@@ -5,6 +5,7 @@
  * plural blocks: `{n, plural, one {# item} other {# items}}`. `#` stands for
  * the counted number. No dependency: categories come from Intl.PluralRules.
  */
+import { isolate } from './isolate'
 
 export type PluralCategory = 'zero' | 'one' | 'two' | 'few' | 'many' | 'other'
 
@@ -120,14 +121,16 @@ function render(
   params: Record<string, string | number>,
   locale: string,
   counted?: number,
+  isolateValues = false,
 ): string {
+  const value = (text: string): string => (isolateValues ? isolate(text) : text)
   let out = ''
   for (const piece of pieces) {
     if (piece.kind === 'text') {
-      out += counted === undefined ? piece.text : piece.text.replace(/#/g, String(counted))
+      out += counted === undefined ? piece.text : piece.text.replace(/#/g, value(String(counted)))
     } else if (piece.kind === 'arg') {
-      const value = params[piece.name]
-      out += value === undefined ? piece.raw : String(value)
+      const arg = params[piece.name]
+      out += arg === undefined ? piece.raw : value(String(arg))
     } else {
       const value = params[piece.name]
       const n = typeof value === 'number' ? value : Number(value)
@@ -139,7 +142,7 @@ function render(
         piece.cases.get(`=${n}`) ??
         piece.cases.get(pluralCategory(locale, n)) ??
         piece.cases.get('other')
-      out += chosen === undefined ? '' : render(parse(chosen), params, locale, n)
+      out += chosen === undefined ? '' : render(parse(chosen), params, locale, n, isolateValues)
     }
   }
   return out
@@ -150,6 +153,7 @@ export function formatMessage(
   template: string,
   params: Record<string, string | number>,
   locale: string,
+  options: { isolate?: boolean } = {},
 ): string {
   let pieces: Piece[]
   try {
@@ -157,7 +161,7 @@ export function formatMessage(
   } catch {
     return template
   }
-  return render(pieces, params, locale)
+  return render(pieces, params, locale, undefined, options.isolate === true)
 }
 
 /** True when the template contains an ICU-style plural block. */
