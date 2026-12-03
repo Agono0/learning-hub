@@ -17,7 +17,10 @@ const chunk = (bytes, inputs) => ({ bytes, imports: [], inputs })
 const outputsWith = (inputs) => ({ 'out/entry.js': chunk(1000, inputs) })
 
 test('a core module is attributed to its domain folder', () => {
-  assert.equal(coreDomainOf('../packages/core/src/dynamic-assessment/content.ts'), 'dynamic-assessment')
+  assert.equal(
+    coreDomainOf('../packages/core/src/dynamic-assessment/content.ts'),
+    'dynamic-assessment',
+  )
   assert.equal(coreDomainOf('../packages/core/src/i18n/catalogs/ar.ts'), CATALOG_DOMAIN)
 })
 
@@ -64,7 +67,10 @@ test('a planted core path outside src/ fails loudly instead of shrinking the tot
 
 test('a route with no attributable core bytes fails loudly instead of reporting zero', () => {
   assert.throws(
-    () => domainBreakdown(outputsWith({ '../apps/web/app/route.tsx': { bytesInOutput: 100 } }), START, { base: BASE }),
+    () =>
+      domainBreakdown(outputsWith({ '../apps/web/app/route.tsx': { bytesInOutput: 100 } }), START, {
+        base: BASE,
+      }),
     /no core bytes attributed/,
   )
 })
@@ -75,7 +81,10 @@ test('named imports resolve to the declaring domain and unknown names are counte
   const app = join(dir, 'app')
   mkdirSync(join(core, 'anchored'), { recursive: true })
   mkdirSync(app, { recursive: true })
-  writeFileSync(join(core, 'anchored', 'engine.ts'), 'export const anchoredThing = 1\nexport function otherThing() {}\n')
+  writeFileSync(
+    join(core, 'anchored', 'engine.ts'),
+    'export const anchoredThing = 1\nexport function otherThing() {}\n',
+  )
   writeFileSync(
     join(app, 'page.tsx'),
     [

@@ -261,9 +261,7 @@ async function measure() {
   }
   const result = await esbuild.build(bundleOptions(entryPoints, OUT_DIR))
   const outputs = result.metafile.outputs
-  const starts = new Map(
-    Object.keys(outputs).map((key) => [resolve(WEB, key), resolve(WEB, key)]),
-  )
+  const starts = new Map(Object.keys(outputs).map((key) => [resolve(WEB, key), resolve(WEB, key)]))
   const rows = []
   for (const [name, route] of Object.entries(routeOf)) {
     const start = [...starts.keys()].find((key) => key.endsWith(`/${name}.js`))
@@ -306,8 +304,9 @@ async function main(argv) {
   }
   const breakdown = domainBreakdown(outputs, target.start)
   const symbolMap = symbolDomains()
-  const samples = (args.samples ?? ['/contrasting', '/review', '/settings/privacy', '/p', '/notes'])
-    .filter((route) => rows.some((row) => row.route === route))
+  const samples = (
+    args.samples ?? ['/contrasting', '/review', '/settings/privacy', '/p', '/notes']
+  ).filter((route) => rows.some((row) => row.route === route))
   if (!samples.includes(target.route)) samples.unshift(target.route)
 
   const namedBy = new Map()
@@ -358,7 +357,9 @@ async function main(argv) {
     return
   }
 
-  console.log(`route ${target.route} ${kbf(target.bytes)} (${rows.length} routes measured, esbuild ${esbuildVersion})`)
+  console.log(
+    `route ${target.route} ${kbf(target.bytes)} (${rows.length} routes measured, esbuild ${esbuildVersion})`,
+  )
   console.log(
     `core on it ${kbf(breakdown.core)} across ${breakdown.domains.length} domains: catalogs ${kbf(
       breakdown.catalogs,
@@ -367,7 +368,9 @@ async function main(argv) {
   console.log(`--- core domains by client bytes on ${target.route} (top ${args.top})`)
   for (const [domain, bytes] of breakdown.domains.slice(0, args.top)) {
     const named = namedBy.get(domain)?.size ?? 0
-    console.log(`  ${kbf(bytes).padStart(9)}  ${domain}  named by ${named} of ${perRoute.length} sampled routes`)
+    console.log(
+      `  ${kbf(bytes).padStart(9)}  ${domain}  named by ${named} of ${perRoute.length} sampled routes`,
+    )
   }
   const tail = breakdown.domains.slice(args.top)
   if (tail.length) {
@@ -382,7 +385,8 @@ async function main(argv) {
   }
 }
 
-const invokedDirectly = process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)
+const invokedDirectly =
+  process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)
 if (invokedDirectly) {
   main(process.argv.slice(2)).catch((error) => {
     console.error(`route-bytes-domains: ${error.message}`)
