@@ -614,8 +614,6 @@ export const readingOffsets = table(
   (t) => [index('reading_positions_source_updated_idx').on(t.updatedAt)],
 )
 
-
-
 /**
  * The reader's own settings (18/30 RDM-005): font, size level, line height and direction preference, as one JSON
  * column so an older build can ignore fields it does not know instead of failing to read the row.
@@ -10861,3 +10859,42 @@ export const syncListenerCursors = table('sync_listener_cursors', {
 })
 export type SyncListenerCursorRow = typeof syncListenerCursors.$inferSelect
 // ==== end lane L26 / spec 26 discovery additions ===============================
+
+// ==== C7: installed themes from the community library (spec 07.03 MKT-701) ====================
+/**
+ * One row per installed theme package. The manifest is kept whole so an update can be compared
+ * against what was installed, and `previous_*` keeps the version an update replaced, which is what
+ * makes a rollback possible inside the window theme-lifecycle.ts sets.
+ */
+export const onlineThemes = table(
+  'online_themes',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    /** The manifest's own id, stable across versions of the same theme. */
+    themeId: text('theme_id').notNull(),
+    name: text('name').notNull(),
+    version: text('version').notNull(),
+    author: text('author').notNull().default(''),
+    license: text('license').notNull().default(''),
+    /** The whole manifest, so an update is diffed against what was installed, not a summary. */
+    manifest: text('manifest', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
+    /** The custom properties from tokens.json, name to value. */
+    tokens: text('tokens', { mode: 'json' }).$type<Record<string, string>>().notNull(),
+    /** True when the package ships an RTL variant. */
+    rtl: integer('rtl').notNull().default(0),
+    /** The version and manifest an update replaced; null on a first install. */
+    previousVersion: text('previous_version'),
+    previousManifest: text('previous_manifest', { mode: 'json' }).$type<Record<string, unknown>>(),
+    /** The palette that version shipped, so a rollback restores the colours and not only the number. */
+    previousTokens: text('previous_tokens', { mode: 'json' }).$type<Record<string, string>>(),
+    installedAt: text('installed_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [uniqueIndex('online_themes_theme_id_idx').on(t.themeId)],
+)
+export type OnlineThemeRow = typeof onlineThemes.$inferSelect
+// ==== end C7 ===================================================================================

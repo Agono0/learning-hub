@@ -362,3 +362,6 @@ export * from './principals'
 
 // ==== AHMED-L36: note <-> card links that outlived the deleted side (22.9 REL-1001) ====
 export * from './note-card-links'
+
+// ==== C7: installed community themes (spec 07.03 MKT-701) ====
+export * from './online-themes'
