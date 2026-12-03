@@ -26,9 +26,12 @@ export interface NoteSearchHit extends NoteHit {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { allowMember: true })
   return pageAction(() => {
-    const workspaceId = pageScope(req)
+    // LH-AUTH: a member reaches note search with their page role. 'content.read' is the
+    // workspace capability this surface asks for; the per-hit role check below decides what
+    // they actually see.
+    const workspaceId = pageScope(req, 'content.read')
     const url = new URL(req.url)
     const q = url.searchParams.get('q') ?? ''
     if (q.length > MAX_QUERY_LENGTH * 2) throw new ApiError(400, 'The search is too long')
