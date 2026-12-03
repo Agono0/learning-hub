@@ -1,0 +1,187 @@
+'use client'
+
+/**
+ * Outbound deliveries, on `/notifications` (unit C6, spec PLAT-1774).
+ *
+ * The Notification Center above this panel answers "what may reach me". This answers "what did the
+ * platform server send on my behalf, and what happened to it": every webhook attempt the weekly
+ * digest made, the verdict the retry policy gave it, and the digest decisions recorded in the
+ * notification log. A failed delivery is visible here with the reason and the next retry, which is
+ * what `/diagnostics` links to.
+ */
+import { useMemo } from 'react'
+import { useQuery } from '@tanstack/react-query'
+import { createTranslator } from '@learning-hub/core'
+import { apiGet } from '@/lib/transport'
+import { useAppFormatters } from '@/lib/format'
+import { useStoredSetting } from '@/lib/settings-store'
+import { Callout } from '@/ui'
+
+const GLASS =
+  'rounded-2xl border border-neutral-200/60 dark:border-(--hub-border)/60 bg-white/40 dark:bg-(--hub-panel)/40 backdrop-blur-md'
+
+interface DeliveryRecord {
+  id: string
+  at: string
+  target: string
+  attempt: number
+  status?: number
+  outcome: 'delivered' | 'retry' | 'give-up'
+  reason?: string
+  message?: string
+  redirectHost?: string
+  nextAttemptAt?: number
+}
+
+interface DeliveriesResponse {
+  ok: boolean
+  generatedAt: string
+  records: DeliveryRecord[]
+  dueRetries: string[]
+  push: {
+    devices: number
+    endpoints: string[]
+    notifications: Array<{ title: string; body: string; decision: string; createdAt: string }>
+  }
+}
+
+/**
+ * One shape for the decision column.
+ *
+ * The log stores the gate's own ids (`deliver`, `suppress_quiet_hours`, ...). Printed raw they mix a
+ * verb with compound adjectives, so each id gets a past-tense label here, and an id with no label
+ * still prints as itself rather than as a key.
+ */
+function decisionLabel(
+  t: (key: string) => string,
+  has: (key: string) => boolean,
+  decision: string,
+): string {
+  const key = `c6.delivery.decision.${decision}`
+  return has(key) ? t(key) : decision
+}
+
+export function PlatformDeliveryPanel() {
+  const locale = useStoredSetting<string>('language.locale')
+  const format = useAppFormatters()
+  const { t, has } = useMemo(() => createTranslator(locale), [locale])
+  const deliveries = useQuery({
+    queryKey: ['platform-deliveries'],
+    queryFn: () => apiGet<DeliveriesResponse>('/api/platform/deliveries'),
+  })
+
+  const data = deliveries.data
+
+  return (
+    <section className={`${GLASS} p-4`} aria-labelledby="platform-delivery-title">
+      <h2 id="platform-delivery-title" className="text-sm font-semibold">
+        {t('c6.delivery.title')}
+      </h2>
+      <p className="text-xs opacity-70">{t('c6.delivery.subtitle')}</p>
+
+      {deliveries.isError ? (
+        <Callout tone="danger">{t('diagnostics.hub.unmeasured')}</Callout>
+      ) : null}
+
+      {data ? (
+        <div className="mt-3 space-y-3 text-xs">
+          <p className="opacity-70">{t('c6.delivery.devices', { count: data.push.devices })}</p>
+          {data.push.endpoints.length > 0 ? (
+            <ul className="space-y-0.5">
+              {data.push.endpoints.map((endpoint) => (
+                <li key={endpoint}>
+                  <code className="break-all">{endpoint}</code>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+
+          {data.records.length === 0 ? (
+            <p className="opacity-70">{t('c6.delivery.empty')}</p>
+          ) : (
+            <div className="-mx-1 overflow-x-auto">
+              <table className="w-full text-start">
+                <thead className="opacity-60">
+                  <tr>
+                    <th className="whitespace-nowrap px-1 py-1 text-start">
+                      {t('c6.delivery.outcome')}
+                    </th>
+                    <th className="whitespace-nowrap px-1 text-start">{t('c6.delivery.status')}</th>
+                    <th className="whitespace-nowrap px-1 text-start">
+                      {t('c6.delivery.attemptHeader')}
+                    </th>
+                    <th className="px-1 text-start">{t('c6.delivery.reason')}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {data.records.map((record) => (
+                    <tr key={record.id} className="border-t border-black/5 dark:border-white/10">
+                      <td className="whitespace-nowrap px-1 py-1">{record.outcome}</td>
+                      <td className="whitespace-nowrap px-1">{record.status ?? '—'}</td>
+                      <td className="whitespace-nowrap px-1">{record.attempt}</td>
+                      <td className="break-words px-1 opacity-70">
+                        {record.reason ?? record.message ?? record.redirectHost ?? '—'}
+                        {record.nextAttemptAt
+                          ? ` · ${t('c6.delivery.nextRetry', {
+                              at: format.date(new Date(record.nextAttemptAt), {
+                                dateStyle: 'short',
+                                timeStyle: 'short',
+                              }),
+                            })}`
+                          : ''}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+
+          <div>
+            <p className="opacity-60">{t('c6.delivery.notifications')}</p>
+            {data.push.notifications.length === 0 ? (
+              <p className="opacity-70">{t('c6.delivery.notifications.empty')}</p>
+            ) : (
+              // The notification log carries no subscriber column, so the row is keyed by the two
+              // things it does carry that differ per entry: when it happened and what was decided.
+              <div className="-mx-1 overflow-x-auto">
+                <table className="w-full text-start">
+                  <thead className="opacity-60">
+                    <tr>
+                      <th className="whitespace-nowrap px-1 py-1 text-start">
+                        {t('c6.delivery.notifications.when')}
+                      </th>
+                      <th className="px-1 text-start">{t('c6.delivery.notifications.body')}</th>
+                      <th className="whitespace-nowrap px-1 text-start">
+                        {t('c6.delivery.notifications.decision')}
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {data.push.notifications.map((entry) => (
+                      <tr
+                        key={`${entry.createdAt}-${entry.decision}`}
+                        className="border-t border-black/5 dark:border-white/10"
+                      >
+                        <td className="whitespace-nowrap px-1 py-1 opacity-70">
+                          {format.date(new Date(entry.createdAt), {
+                            dateStyle: 'short',
+                            timeStyle: 'short',
+                          })}
+                        </td>
+                        <td className="break-words px-1">{entry.body}</td>
+                        <td className="whitespace-nowrap px-1 opacity-70">
+                          {decisionLabel(t, has, entry.decision)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        </div>
+      ) : null}
+    </section>
+  )
+}

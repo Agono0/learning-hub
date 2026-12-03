@@ -1020,11 +1020,17 @@ export const certificates = table(
     reissuedAt: text('reissued_at'),
     /** Fixed at issue from the course's validity period; null means it does not expire. */
     expiresAt: text('expires_at'),
-    /** A name the holder chose to show; null means the check hides it. */
+    /** A name the holder chose to show; null means the check hides it. Never an identity. */
     holderName: text('holder_name'),
+    /**
+     * The learner this certificate is for (22.9 REL-1003). Plain text with no foreign key, the same
+     * shape `enrollments.user_id` and `lesson_progress.user_id` use; `default` is the one learner of a
+     * single-learner database, which is also what every row that existed before this column carries.
+     */
+    userId: text('user_id').notNull().default('default'),
   },
   (t) => [
-    uniqueIndex('certificates_course_idx').on(t.courseId),
+    uniqueIndex('certificates_course_user_idx').on(t.courseId, t.userId),
     uniqueIndex('certificates_code_idx').on(t.code),
   ],
 )
@@ -3971,6 +3977,8 @@ export const workspaceBlocks = table(
     props: text('props', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
     text: text('text', { mode: 'json' }).$type<unknown[]>().notNull(),
     position: text('position').notNull(),
+    /** The block's text direction (spec 09 COL-1210); null reads as auto. */
+    dir: text('dir').$type<'auto' | 'ltr' | 'rtl' | null>(),
     createdAt: integer('created_at').notNull(),
     updatedAt: integer('updated_at').notNull(),
     deletedAt: integer('deleted_at'),
@@ -10861,3 +10869,17 @@ export const syncListenerCursors = table('sync_listener_cursors', {
 })
 export type SyncListenerCursorRow = typeof syncListenerCursors.$inferSelect
 // ==== end lane L26 / spec 26 discovery additions ===============================
+
+/**
+ * Feature flags and the surfaces they gate (spec FFL-001 / FFL-002, unit T6). The rows are the
+ * store `@learning-hub/core/flags/evaluate` reads a snapshot from; migration 535 creates the table
+ * on an existing database.
+ */
+export const featureFlags = table('feature_flags', {
+  name: text('name').primaryKey(),
+  gates: text('gates').notNull().default(''),
+  ownerId: text('owner_id').notNull(),
+  createdAt: text('created_at').notNull(),
+  surfaces: text('surfaces').notNull().default(''),
+  rolloutPercent: integer('rollout_percent').notNull().default(0),
+})

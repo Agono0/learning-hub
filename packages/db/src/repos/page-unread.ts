@@ -7,6 +7,7 @@ import { and, desc, eq } from 'drizzle-orm'
 import { getDb, type LearningHubDB } from '../index'
 import { pageBlockEdits, pageSeenState } from '../schema'
 import { readPageBlocks } from './blocks'
+import { compareSiblings } from '@learning-hub/core/blocks'
 import {
   unreadFor,
   type BlockEdit,
@@ -94,9 +95,7 @@ export function unreadForPage(
 ): UnreadResult {
   const db = opts.db ?? getDb()
   const seen = getSeenState(input, { db })
-  const blocks = readPageBlocks(input.pageId, db).sort((a, b) =>
-    a.position.localeCompare(b.position),
-  )
+  const blocks = readPageBlocks(input.pageId, db).sort(compareSiblings)
   return unreadFor({
     blocks,
     seenAt: seen?.seenAt ?? 0,

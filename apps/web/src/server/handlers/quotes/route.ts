@@ -5,6 +5,7 @@ import {
   QUOTE_ROTATIONS,
   QUOTE_SOURCE_MAX,
   QUOTE_TAGS_MAX,
+  isQuoteLanguage,
   normaliseQuoteTags,
 } from '@learning-hub/core'
 import {
@@ -56,7 +57,13 @@ export const GET = withRoute(async (req: Request) => {
   const mode = url.searchParams.get('mode') ?? 'daily'
   const tag = url.searchParams.get('tag')
   const q = url.searchParams.get('q')?.toLowerCase()
-  const language = url.searchParams.get('lang')
+  // QTS-603: `lang` is one of the three accepted languages or 'all'. Anything else is a 400, so a
+  // typo never silently empties the library.
+  const langParam = url.searchParams.get('lang')
+  if (langParam !== null && langParam !== 'all' && !isQuoteLanguage(langParam)) {
+    return Response.json({ error: 'lang must be en, ar, other or all' }, { status: 400 })
+  }
+  const language = langParam === 'all' ? null : langParam
   const dateParam = url.searchParams.get('date')
   // The browser sends its own local day so the pick follows the user's day, not the server's (QTS-506).
   if (dateParam !== null && !/^\d{4}-\d{2}-\d{2}$/.test(dateParam)) {

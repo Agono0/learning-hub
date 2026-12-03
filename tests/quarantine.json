@@ -1,4 +1,4 @@
 {
-  "note": "Quarantined tests (spec 22/12 REL-1403). A test is quarantined only with an owner, a reason and a deadline; scripts/check-test-hygiene.mjs fails when the deadline passes, the owner is missing, or the file no longer exists. Add an entry here only after the test has been reported flaky twice; a quarantine is a promise to fix, not a way to pass.",
+  "note": "Quarantined tests (spec 22/12 REL-1403, REL-1404). Each entry names the file, the owner (one person), the reason, the date it was added, the deadline (at most 30 days after `added`) and quarantine_count (3 or more means a rewrite is due, not a third quarantine). scripts/check-test-hygiene.mjs fails when the deadline passes, the owner is missing or a team, the file no longer exists, or the file is gate-required (tests/gate-required.json). Add an entry only after the test was reported flaky twice; a quarantine is a promise to fix, not a way to pass.",
   "quarantined": []
 }

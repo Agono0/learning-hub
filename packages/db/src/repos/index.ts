@@ -298,6 +298,7 @@ export * as pagePresenceRepo from './page-presence'
 export * as collabOpsRepo from './collab-ops'
 export * from './page-template-applications'
 export * from './link-ambiguity'
+export * as workspaceIdentityRepo from './workspace-identity'
 export * from './review-approvals'
 export * from './digest-runs'
 export * from './digest-deliveries'
@@ -316,7 +317,6 @@ export * from './page-duplicate'
 
 // ==== lane 11b / spec 10.47: a personal note on a card (append-only region) ==================
 export * from './card-note'
-// ==== end lane 11b / spec 10.47 additions ===================================================
 
 // ==== lane 11b / spec 10.99: find and replace across cards (append-only region) ==============
 export * from './card-replace'
@@ -362,3 +362,6 @@ export * from './principals'
 
 // ==== AHMED-L36: note <-> card links that outlived the deleted side (22.9 REL-1001) ====
 export * from './note-card-links'
+
+// ==== AHMED-L36: duplicate rows that should not exist (22.9 REL-1003) ====
+export * from './duplicates'

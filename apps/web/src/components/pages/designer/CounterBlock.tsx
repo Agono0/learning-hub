@@ -89,7 +89,7 @@ export function CounterBlock({
       onKeyDown={(event) => onStepKeyDown(event, delta)}
       data-counter-step={delta === 1 ? 'up' : 'down'}
       className={cx(
-        'h-7 w-7 shrink-0 rounded-full border border-black/10 text-sm leading-none text-secondary transition-colors focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none dark:border-white/15',
+        'h-7 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 w-7 shrink-0 rounded-full border border-black/10 text-sm leading-none text-secondary transition-colors focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none dark:border-white/15',
         locked || (delta === 1 ? view.atTop : view.atFloor)
           ? 'opacity-40'
           : 'hover:bg-neutral-900/5 dark:hover:bg-white/5',
