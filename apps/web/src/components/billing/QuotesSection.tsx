@@ -13,7 +13,7 @@ import { createTranslator } from '@learning-hub/core'
 import { Badge, Callout, EmptyState, Skeleton } from '@/ui/Feedback'
 import { Button } from '@/ui/Button'
 import { SelectField, TextField } from '@/ui/Field'
-import { formatAppDate } from '@/lib/format'
+import { formatAppDate, formatAppMoney } from '@/lib/format'
 import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useBillingWorkspace } from './useBillingWorkspace'
@@ -25,6 +25,8 @@ interface QuoteRow {
   seats: number
   period: 'monthly' | 'annual'
   currency: string
+  /** Decimal places the total is stored in: 2 for USD, 0 for JPY. Sent by the quotes route. */
+  currencyExponent: number
   totalMinor: number
   pricedOn: string
   issuedOn: string
@@ -139,7 +141,8 @@ export function QuotesSection({ locale: fixedLocale }: { locale?: string }) {
               </div>
               <p className="mt-1 text-secondary">
                 {q.plan} · {q.seats} {t('billing.c5b.quotes.seats')} · {q.period} ·{' '}
-                {t('billing.c5b.quotes.total')}: {(q.totalMinor / 100).toFixed(2)} {q.currency}
+                {t('billing.c5b.quotes.total')}:{' '}
+                {formatAppMoney(q.totalMinor, q.currency, q.currencyExponent)}
               </p>
               {q.state === 'open' ? (
                 <Button
