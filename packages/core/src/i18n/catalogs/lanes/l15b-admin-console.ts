@@ -102,6 +102,17 @@ export const en: Record<string, string> = {
   'admin.security.title': 'Security policies',
   'admin.security.body':
     'The five policies that apply to everyone in this workspace, on the same screen as the rest of its administration.',
+
+  'admin.runtime.title': 'Database and switches',
+  'admin.runtime.intro':
+    'What the database file has applied and what a seed would do to it, read from the rows the migration runner writes and from the seed guard itself.',
+  'admin.runtime.version': 'Schema version (file / this build)',
+  'admin.runtime.applied': 'Applied migrations',
+  'admin.runtime.pending': 'Registry steps not run',
+  'admin.runtime.none': 'None',
+  'admin.runtime.seed.allowed': 'A seed would run on this target.',
+  'admin.runtime.seed.refused': 'A seed would be refused on this target.',
+  'admin.runtime.unavailable': 'Not read: the database state could not be loaded.',
 }
 
 export const ar: Record<string, string> = {
@@ -202,4 +213,15 @@ export const ar: Record<string, string> = {
   'admin.security.title': 'السياسات الأمنية',
   'admin.security.body':
     'السياسات الخمس التي تنطبق على كل من في مساحة العمل، على الشاشة نفسها مع بقية إدارتها.',
+
+  'admin.runtime.title': 'قاعدة البيانات والمفاتيح',
+  'admin.runtime.intro':
+    'ما طبّقته قاعدة البيانات وما سيفعله البذر بها، مقروءًا من الصفوف التي يكتبها مشغّل الترحيلات ومن حارس البذر نفسه.',
+  'admin.runtime.version': 'إصدار المخطط (الملف / هذا البناء)',
+  'admin.runtime.applied': 'الترحيلات المطبّقة',
+  'admin.runtime.pending': 'خطوات السجل غير المنفّذة',
+  'admin.runtime.none': 'لا شيء',
+  'admin.runtime.seed.allowed': 'سيعمل البذر على هذا الهدف.',
+  'admin.runtime.seed.refused': 'سيُرفض البذر على هذا الهدف.',
+  'admin.runtime.unavailable': 'لم يُقرأ: تعذّر تحميل حالة قاعدة البيانات.',
 }
