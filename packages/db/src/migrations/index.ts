@@ -275,6 +275,8 @@ import { examPassagesMigration } from './369-exam-passages'
 import { examProfileVersionPassagesMigration } from './370-exam-profile-version-passages'
 import { publishToWebMigration } from './427-publish-to-web'
 import { calendarFeedTokensMigration } from './428-calendar-feed-tokens'
+import { discoveredPeersMigration } from './421-discovered-peers'
+import { peerIdentityMigration } from './422-peer-identity'
 import { deckPauseMigration } from './429-deck-pause'
 import { vacationMigration } from './430-vacation-mode'
 import { digestRunsMigration } from './526-digest-runs'
@@ -574,6 +576,8 @@ export const MIGRATIONS: readonly Migration[] = [
   platformIntakeLogMigration,
   importManifestsMigration,
   pdfOutlineMigration,
+  discoveredPeersMigration,
+  peerIdentityMigration,
   publishToWebMigration,
   calendarFeedTokensMigration,
   deckPauseMigration,

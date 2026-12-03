@@ -294,3 +294,6 @@ export * as perfReport from './perf/report'
 export * as perfRecord from './perf/record'
 export * as studyPlanRules from './study-plan-rules'
 
+export * from './discovery'
+export * from './local-sync/lan-server'
+export * from './local-sync/lan-session-host'
