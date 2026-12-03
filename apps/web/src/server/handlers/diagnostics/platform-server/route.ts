@@ -64,6 +64,16 @@ import {
   DELIVERY_TIMEOUT_MS,
   isRedirectStatus,
 } from '@learning-hub/core/platform-server/delivery'
+import {
+  probeLiveness,
+  probeOrigin,
+  probePolicy,
+  probePush,
+  probeRetry,
+  probeRoute,
+  refusalRows,
+} from '@learning-hub/core/platform-server/probes'
+import { appRouteTable } from '@/server/platform/app-route-table'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -138,6 +148,14 @@ export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req)
   const env = process.env
 
+  // The probe inputs. Each default answers a real question without the reader typing anything:
+  // this unit's own surface route, a transient failure, and this machine's own origin.
+  const asked = new URL(req.url).searchParams
+  const probePath = asked.get('path')?.trim() || '/api/platform/server-surface'
+  const probeMethod = (asked.get('method')?.trim() || 'GET').toUpperCase()
+  const askedStatus = Number.parseInt(asked.get('status')?.trim() || '503', 10)
+  const probeStatus = Number.isFinite(askedStatus) ? askedStatus : 503
+
   let config
   try {
     config = resolveServerConfig({
@@ -174,6 +192,11 @@ export const GET = withRoute(async (req: Request) => {
     path: route.path,
     auth: route.auth,
   }))
+
+  // The table the app actually serves, read from the route files this build ships. Null in a
+  // runtime with no filesystem, and the screen says so rather than claiming every path is a miss.
+  const table = await appRouteTable()
+  const probeOriginValue = asked.get('origin')?.trim() || `http://${guardHost}`
 
   return Response.json({
     measuredAt: now.toISOString(),
@@ -250,6 +273,24 @@ export const GET = withRoute(async (req: Request) => {
     http: {
       maxBodyBytes: MAX_BODY_BYTES,
       exampleError: errorEnvelope('request body too large', { maxBytes: MAX_BODY_BYTES }),
+    },
+    probes: {
+      route: table ? probeRoute(table.routes, probeMethod, probePath) : null,
+      routeTable: table
+        ? { files: table.files, entries: table.routes.length, dynamic: table.dynamic }
+        : null,
+      asked: { path: probePath, method: probeMethod, status: probeStatus, origin: probeOriginValue },
+      liveness: probeLiveness([
+        { method: 'GET', url: '/healthz' },
+        { method: 'GET', url: '/healthz?probe=1' },
+        { method: 'POST', url: '/healthz' },
+        { method: 'GET', url: '/health' },
+      ]),
+      origin: probeOrigin(probeOriginValue, guardHost),
+      retry: probeRetry(probeStatus),
+      refusals: refusalRows(),
+      push: probePush(),
+      policy: probePolicy(),
     },
     redaction: {
       // The screen never prints a webhook URL; this is the rule that keeps it that way.

@@ -19,6 +19,7 @@
 import React from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { PageHeader } from '@/ui'
+import { PlatformProbePanel } from '@/components/PlatformProbePanel'
 import { apiGet } from '@/lib/transport'
 import { useAppFormatters } from '@/lib/format'
 
@@ -326,6 +327,8 @@ export default function PlatformServerDiagnosticsPage() {
               }
             />
           </Section>
+
+          <PlatformProbePanel />
         </>
       ) : null}
     </div>
