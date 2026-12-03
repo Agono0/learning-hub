@@ -249,3 +249,5 @@ export function planReminders(facts: UserFacts, settings: ReminderSettings): Rem
   const remainingAllowance = settings.dailyCap - sentTodayCount
   return filtered.slice(0, remainingAllowance)
 }
+
+export * from './catchup'

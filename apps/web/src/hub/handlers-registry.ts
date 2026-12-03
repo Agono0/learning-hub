@@ -449,6 +449,7 @@ import * as remindersLog from '../server/handlers/reminders/log/route'
 import * as notificationsPrefs from '../server/handlers/notifications/prefs/route'
 import * as notificationsLog from '../server/handlers/notifications/log/route'
 import * as remindersPlan from '../server/handlers/reminders/plan/route'
+import * as remindersCatchup from '../server/handlers/reminders/catchup/route'
 import * as reviewAttemptImage from '../server/handlers/review/attempt-image/route'
 import * as reviewStats from '../server/handlers/review/stats/route'
 import * as reviewUndo from '../server/handlers/review/undo/route'
@@ -1107,6 +1108,8 @@ add('reminders/log', remindersLog)
 add('notifications/prefs', notificationsPrefs)
 add('notifications/log', notificationsLog)
 add('reminders/plan', remindersPlan)
+// RMD-005: reminders that came due while the app was closed (one grouped item, dismiss acknowledges).
+add('reminders/catchup', remindersCatchup)
 add('review', review)
 add('review/attempt-image', reviewAttemptImage)
 add('review/stats', reviewStats)

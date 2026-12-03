@@ -95,6 +95,8 @@ const APPEND_ONLY_TABLES = new Set([
 ])
 
 export const SKIP_TABLES = new Set([
+  // Reminder catch-up dismissals (RMD-005): a read marker on the device that showed the group.
+  'reminder_catchup_acks',
   // Annotation history and the highlight trash (lane L6, migrations 511 and 512): per device, and a note's old text must not travel.
   'annotation_log',
   'highlight_trash',
