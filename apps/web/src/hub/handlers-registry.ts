@@ -599,7 +599,6 @@ import * as skills from '../server/handlers/skills/route'
 import * as practiceSuccessiveRelearning from '../server/handlers/practice/successive-relearning/route'
 import * as epistemic from '../server/handlers/epistemic/route'
 import * as causal from '../server/handlers/causal/route'
-import * as threshold from '../server/handlers/threshold/route'
 import * as zpd from '../server/handlers/zpd/route'
 import * as productiveFailure from '../server/handlers/productive-failure/route'
 import * as peerInstruction from '../server/handlers/peer-instruction/route'
@@ -1270,7 +1269,6 @@ add('skills', skills)
 add('practice/successive-relearning', practiceSuccessiveRelearning)
 add('epistemic', epistemic)
 add('causal', causal)
-add('threshold', threshold)
 add('zpd', zpd)
 add('productive-failure', productiveFailure)
 add('peer-instruction', peerInstruction)
