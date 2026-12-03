@@ -166,6 +166,64 @@ describe('GET /api/nearby/session', () => {
     expect(records[0]?.state).toBe('failed')
     expect(records[0]?.lastError?.code).toBe('cancelled')
   })
+
+  it('runs a guest session against a live listener and finishes done (run action)', async () => {
+    const core = await import('@learning-hub/core')
+    const db = await import('@learning-hub/db')
+    const { createLanBridge } = await import('@/server/nearby/lan-bridge')
+    const { createHostSession } = await import('@/server/nearby/session-runner')
+    pairDevice('dev-run', 'Runner phone')
+    const guest = await (async () => {
+      const res = await post({ action: 'start', pairId: 'pair-dev-run', role: 'guest' })
+      return ((await res.json()) as { session: { id: string } }).session
+    })()
+    const token = 'run-token-0123456789abcdef'
+    const hostSession = new core.SyncSession({
+      id: guest.id,
+      peerId: 'peer-host-run',
+      transport: 'lan',
+      role: 'host',
+      recorder: { record: () => {} },
+    })
+    const host = createHostSession({
+      session: hostSession,
+      changeSet: db.backupAll(),
+      executor: db.createMergeBackupExecutor(),
+    })
+    const held: { server?: InstanceType<typeof core.LanSessionServer> } = {}
+    const bridge = createLanBridge((c) => held.server!.handleConnection(c))
+    const port = await bridge.listen()
+    held.server = new core.LanSessionServer({
+      sessionId: guest.id,
+      sessionToken: token,
+      handlers: host.handlers,
+      binder: bridge.binder,
+    })
+    held.server.start()
+    try {
+      const res = await post({ action: 'run', sessionId: guest.id, host: '127.0.0.1', port, token })
+      const body = (await res.json()) as { ok: boolean; session: { state: string } }
+      expect(body.ok).toBe(true)
+      expect(body.session.state).toBe('done')
+    } finally {
+      held.server.stop()
+      await bridge.close()
+    }
+  })
+
+  it('refuses to dial a host outside the local network', async () => {
+    pairDevice('dev-far', 'Far phone')
+    const res = await post({ action: 'start', pairId: 'pair-dev-far', role: 'guest' })
+    const { session } = (await res.json()) as { session: { id: string } }
+    const run = await post({
+      action: 'run',
+      sessionId: session.id,
+      host: '8.8.8.8',
+      port: 4000,
+      token: 'far-token-0123456789abcdef',
+    })
+    expect(run.status).toBe(422)
+  })
 })
 
 describe('session queue (LSYN-050, LSYN-052, LSYN-061)', () => {

@@ -59,7 +59,6 @@ describe('PageApprovals', () => {
     await waitFor(() =>
       expect(request).toHaveBeenCalledWith('reviews/approvals', 'w1', 'POST', {
         pageId: 'p1',
-        reviewerId: 'local',
         decision: 'approved',
         comment: null,
       }),

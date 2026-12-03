@@ -52,7 +52,8 @@ const saveRule = (scope: string, pageId: string, over: Record<string, unknown> =
     req(`reviews/rules?${scope}`, 'POST', {
       pageId,
       requiredApprovals: 1,
-      reviewerIds: ['nour'],
+      reviewerIds: ['local'],
+      selfApproval: true,
       ...over,
     }),
   )
@@ -67,12 +68,7 @@ describe('/api/reviews/rules and /api/reviews/approvals', () => {
     expect(
       (
         await H.approvals.POST(
-          req(
-            `reviews/approvals?${scope}`,
-            'POST',
-            { pageId: page.id, reviewerId: 'nour', decision: 'approved' },
-            {},
-          ),
+          req(`reviews/approvals?${scope}`, 'POST', { pageId: page.id, decision: 'approved' }, {}),
         )
       ).status,
     ).toBe(401)
@@ -82,13 +78,12 @@ describe('/api/reviews/rules and /api/reviews/approvals', () => {
     const { scope, page } = await setup()
     expect((await saveRule(scope, page.id)).status).toBe(201)
     const before = await (await H.rules.GET(req(`reviews/rules?${scope}&pageId=${page.id}`))).json()
-    expect(before.rule).toMatchObject({ requiredApprovals: 1, reviewerIds: ['nour'] })
+    expect(before.rule).toMatchObject({ requiredApprovals: 1, reviewerIds: ['local'] })
     expect(before.status).toMatchObject({ satisfied: false, blocksPublish: true })
 
     const approved = await H.approvals.POST(
       req(`reviews/approvals?${scope}`, 'POST', {
         pageId: page.id,
-        reviewerId: 'nour',
         decision: 'approved',
       }),
     )
@@ -110,17 +105,40 @@ describe('/api/reviews/rules and /api/reviews/approvals', () => {
     })
   })
 
-  it('refuses a stranger, the author without self approval, and a rejection with no comment', async () => {
+  it('refuses a signed-in person who is not a reviewer, and a rejection with no comment', async () => {
     const { scope, page } = await setup('Approvals refusals')
-    await saveRule(scope, page.id, { reviewerIds: ['nour', 'sam'] })
+    await saveRule(scope, page.id, { reviewerIds: ['nour', 'sam'], selfApproval: true })
     const post = (body: Record<string, unknown>) =>
       H.approvals.POST(req(`reviews/approvals?${scope}`, 'POST', { pageId: page.id, ...body }))
-    expect((await post({ reviewerId: 'stranger', decision: 'approved' })).status).toBe(403)
-    expect((await post({ reviewerId: 'local', decision: 'approved' })).status).toBe(403)
-    expect((await post({ reviewerId: 'nour', decision: 'rejected' })).status).toBe(403)
-    expect(
-      (await post({ reviewerId: 'nour', decision: 'rejected', comment: 'Needs a source' })).status,
-    ).toBe(201)
+    expect((await post({ decision: 'approved' })).status).toBe(403)
+    await saveRule(scope, page.id, { reviewerIds: ['local'], selfApproval: true })
+    expect((await post({ decision: 'rejected' })).status).toBe(403)
+    expect((await post({ decision: 'rejected', comment: 'Needs a source' })).status).toBe(201)
+  })
+
+  it('the author does not approve their own page unless the rule allows it', async () => {
+    const { scope, page } = await setup('Approvals self')
+    await saveRule(scope, page.id, { reviewerIds: ['local'], selfApproval: false })
+    const res = await H.approvals.POST(
+      req(`reviews/approvals?${scope}`, 'POST', { pageId: page.id, decision: 'approved' }),
+    )
+    expect(res.status).toBe(403)
+  })
+
+  it('records the signed-in reviewer, whatever name the body claims', async () => {
+    const { scope, page } = await setup('Approvals identity')
+    await saveRule(scope, page.id, { reviewerIds: ['local', 'nour'], selfApproval: true })
+    const res = await H.approvals.POST(
+      req(`reviews/approvals?${scope}`, 'POST', {
+        pageId: page.id,
+        reviewerId: 'nour',
+        decision: 'approved',
+      }),
+    )
+    expect(res.status).toBe(201)
+    const body = await res.json()
+    expect(body.approval.reviewerId).toBe('local')
+    expect(body.status.approved).toEqual(['local'])
   })
 
   it('answers 404 for a page in another workspace', async () => {

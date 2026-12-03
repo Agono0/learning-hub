@@ -330,6 +330,7 @@ export * from './prep-plan-versions'
 export * as weaknessSnapshotsRepo from './weakness-snapshots'
 export * from './card-reports'
 export * from './search-index'
+export * as captureOrganizeRepo from './capture-organize'
 export * as savedSearchScopeRepo from './saved-search-scope'
 export * as pageNoCopyRepo from './page-no-copy'
 
