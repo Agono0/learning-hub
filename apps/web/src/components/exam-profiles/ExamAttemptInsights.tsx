@@ -319,6 +319,31 @@ export function TrendPanel({
  * decks when it recorded them; otherwise the server refuses with the deck list
  * and the learner picks, because a deck is never chosen for them.
  */
+/**
+ * What the drill button sends, pulled out of the component so the payload is
+ * testable without a browser. `deckIds` is omitted rather than sent empty: the
+ * server reads a missing list as "choose for me" and an empty one as "no deck",
+ * which are different requests.
+ */
+export function drillRequest(
+  attemptId: number,
+  input: { sectionId: string; deckIds?: number[] },
+): {
+  url: string
+  method: 'POST'
+  body: { fromAttemptId: number; sectionId: string; deckIds?: number[] }
+} {
+  return {
+    url: '/api/exam-attempts/drill',
+    method: 'POST',
+    body: {
+      fromAttemptId: attemptId,
+      sectionId: input.sectionId,
+      ...(input.deckIds && input.deckIds.length > 0 ? { deckIds: input.deckIds } : {}),
+    },
+  }
+}
+
 export function DrillPanel({
   attemptId,
   sections,
@@ -335,12 +360,10 @@ export function DrillPanel({
   const [failed, setFailed] = useState(false)
 
   const drill = useMutation({
-    mutationFn: (input: { sectionId: string; deckIds?: number[] }) =>
-      apiSend<DrillResponse>('/api/exam-attempts/drill', 'POST', {
-        fromAttemptId: attemptId,
-        sectionId: input.sectionId,
-        ...(input.deckIds && input.deckIds.length > 0 ? { deckIds: input.deckIds } : {}),
-      }),
+    mutationFn: (input: { sectionId: string; deckIds?: number[] }) => {
+      const request = drillRequest(attemptId, input)
+      return apiSend<DrillResponse>(request.url, request.method, request.body)
+    },
     onSuccess: (res) => {
       router.push(`/exam-sim/sitting?attempt=${res.attempt.id}`)
     },
