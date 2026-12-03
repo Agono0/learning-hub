@@ -305,12 +305,12 @@ export function MetacognitiveCalibrationCard({
             <svg viewBox="0 0 320 240" className="w-full h-full overflow-visible">
               <defs>
                 <linearGradient id={`overconf-${gradientId}`} x1="0%" y1="100%" x2="100%" y2="100%">
-                  <stop offset="0%" stopColor="#f43f5e" stopOpacity="0.05" />
-                  <stop offset="100%" stopColor="#f43f5e" stopOpacity="0.15" />
+                  <stop offset="0%" stopColor="var(--danger-text)" stopOpacity="0.05" />
+                  <stop offset="100%" stopColor="var(--danger-text)" stopOpacity="0.15" />
                 </linearGradient>
                 <linearGradient id={`underconf-${gradientId}`} x1="0%" y1="0%" x2="0%" y2="100%">
-                  <stop offset="0%" stopColor="#06b6d4" stopOpacity="0.15" />
-                  <stop offset="100%" stopColor="#06b6d4" stopOpacity="0.05" />
+                  <stop offset="0%" stopColor="var(--status-info-text)" stopOpacity="0.15" />
+                  <stop offset="100%" stopColor="var(--status-info-text)" stopOpacity="0.05" />
                 </linearGradient>
               </defs>
 
@@ -393,7 +393,7 @@ export function MetacognitiveCalibrationCard({
                 y1="200"
                 x2="290"
                 y2="30"
-                stroke="#6366f1"
+                stroke="var(--ac-text)"
                 strokeWidth="2"
                 strokeDasharray="4 4"
                 className="opacity-70"

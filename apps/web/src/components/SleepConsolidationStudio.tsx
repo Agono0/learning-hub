@@ -294,7 +294,7 @@ export function SleepConsolidationStudio({
             <path
               d="M 0,20 Q 20,20 35,70 Q 55,95 85,90 Q 115,80 135,35 Q 155,30 170,85 Q 200,90 220,40 Q 250,30 280,75 Q 310,80 340,35 Q 380,25 420,50 Q 460,30 500,20"
               fill="none"
-              stroke="#6366f1"
+              stroke="var(--ac-text)"
               strokeWidth="2.5"
               strokeLinecap="round"
             />

@@ -675,8 +675,9 @@ export function VectorInkPad({
               width={selBox.x1 - selBox.x0 + 8}
               height={selBox.y1 - selBox.y0 + 8}
               rx={10}
-              fill="rgba(99,102,241,0.06)"
-              stroke="#6366f1"
+              fill="var(--ac-mid)"
+              fillOpacity={0.06}
+              stroke="var(--ac-text)"
               strokeWidth={1.5}
               strokeDasharray="6 5"
               pointerEvents="none"
@@ -689,8 +690,9 @@ export function VectorInkPad({
               width={band.x1 - band.x0}
               height={band.y1 - band.y0}
               rx={6}
-              fill="rgba(99,102,241,0.08)"
-              stroke="#6366f1"
+              fill="var(--ac-mid)"
+              fillOpacity={0.08}
+              stroke="var(--ac-text)"
               strokeWidth={1}
               pointerEvents="none"
             />

@@ -415,7 +415,13 @@ export function ElementInteractivityStudio() {
                         y1={sPos.cy}
                         x2={tPos.cx}
                         y2={tPos.cy}
-                        stroke={isSelected ? '#06b6d4' : isPairMastered ? '#10b981' : '#94a3b8'}
+                        stroke={
+                          isSelected
+                            ? 'var(--status-info-text)'
+                            : isPairMastered
+                              ? 'var(--status-success-text)'
+                              : 'var(--text-tertiary)'
+                        }
                         strokeWidth={isSelected ? 3 : Math.max(1.5, edge.couplingStrength * 2.5)}
                         strokeDasharray={
                           edge.interactionType === 'feedback_loop' ? '4 3' : undefined
