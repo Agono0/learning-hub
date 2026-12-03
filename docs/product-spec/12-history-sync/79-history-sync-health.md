@@ -13,7 +13,7 @@ Repo facts checked at commit 37105ab against packages/db/src/sync.ts. Marks: `[x
   4. Counters roll over by day for 30 days (proposal).
   5. A member can see their own counters.
   6. A test asserts that counters hold no ids.
-- **Data:** counter rows; new migration, number assigned at implementation.
+- **Data:** counter rows; migration: created at merge; number assigned then as main max+1; file name, object id and array position set then; no number stated here. number assigned at merge as main max+1; file name, object id and array position set then; no number stated here.
 - **API and events:** none.
 - **UI:** a sync health page.
 - **Repo placement:** `packages/core/src/history/health.ts` (new)
@@ -37,7 +37,7 @@ Repo facts checked at commit 37105ab against packages/db/src/sync.ts. Marks: `[x
   4. Young members are never asked.
   5. Consent state syncs across the member's devices.
   6. A test asserts that young members are never asked.
-- **Data:** consent flag; new migration, number assigned at implementation.
+- **Data:** consent flag; migration: created at merge; number assigned then as main max+1; file name, object id and array position set then; no number stated here. number assigned at merge as main max+1; file name, object id and array position set then; no number stated here.
 - **API and events:** none.
 - **UI:** a consent toggle.
 - **Repo placement:** `packages/core/src/history/telemetry-consent.ts` (new)

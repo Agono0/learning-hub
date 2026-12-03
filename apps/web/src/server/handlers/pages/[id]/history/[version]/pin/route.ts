@@ -1,6 +1,7 @@
 import { z } from 'zod'
 import { pinStoredPageVersion, unpinStoredPageVersion } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../../../route'
 import { historyAction, parseVersion } from '../../route'
 
@@ -8,6 +9,9 @@ const body = z.object({ name: z.string().max(60).nullable().optional() }).strict
 type Context = { params: Promise<{ id: string; version: string }> }
 
 export const POST = withRoute(async (req: Request, ctx: Context) => {
+  requirePrincipal(req, {
+    workspaceId: new URL(req.url).searchParams.get('workspaceId') ?? undefined,
+  })
   const { id, version } = await ctx.params
   const { name } = await readJson(req, body)
   return historyAction(() =>
@@ -15,6 +19,9 @@ export const POST = withRoute(async (req: Request, ctx: Context) => {
   )
 })
 export const DELETE = withRoute(async (req: Request, ctx: Context) => {
+  requirePrincipal(req, {
+    workspaceId: new URL(req.url).searchParams.get('workspaceId') ?? undefined,
+  })
   const { id, version } = await ctx.params
   return historyAction(() =>
     Response.json(unpinStoredPageVersion(id, pageScope(req), parseVersion(version))),

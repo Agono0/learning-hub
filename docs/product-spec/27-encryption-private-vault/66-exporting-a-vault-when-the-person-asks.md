@@ -29,7 +29,7 @@ A person can ask for a copy of their data. These entries say how that works when
   - [ ] Progress is shown.
 - **Test plan:** an egress test, a resume test, a progress test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no vault export exists.
+- **Baseline:** `[~]` a vault archive builder exists and is not the account-level export this entry describes: `packages/core/src/vault/export.ts` exports `VaultExportInput` (line 50), `VaultExportResult` (65), `pageFrontmatter` (77), `markdownAttachmentLinks` (115) and `buildVaultArchive` (130). `packages/core/src/vault/data-export.ts` is absent, and nothing states where the packing happens.
 - **Arabic and RTL:** The export screen is Arabic with counts in Arabic digits.
 
 ### ENC-651 What the export contains
@@ -59,7 +59,7 @@ A person can ask for a copy of their data. These entries say how that works when
   - [ ] The destroyed key case is stated.
 - **Test plan:** a contents test, a key absence test, a manifest test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists at account level: no export manifest and no statement of what it contains. The item-level builder is `buildVaultArchive` (`packages/core/src/vault/export.ts:130`).
 - **Arabic and RTL:** The summary is Arabic.
 
 ### ENC-652 An export when a device is unavailable
@@ -89,7 +89,7 @@ A person can ask for a copy of their data. These entries say how that works when
   - [ ] The impossibility limit is stated.
 - **Test plan:** a no device test, a closure test, a recovery test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no waiting state for a device that holds no keys.
 - **Arabic and RTL:** The waiting state is Arabic.
 
 ### ENC-653 An export that is interrupted
@@ -119,7 +119,7 @@ A person can ask for a copy of their data. These entries say how that works when
   - [ ] The multi session limit is stated.
 - **Test plan:** an interruption test, a manifest test, a cancel test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no batch resume for an export.
 - **Arabic and RTL:** The remaining count line is Arabic.
 
 ### ENC-654 A partial export the person accepts
@@ -149,7 +149,7 @@ A person can ask for a copy of their data. These entries say how that works when
   - [ ] The deliberate choice point is stated.
 - **Test plan:** a partial export test, a marker test, a refusal test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no manifest that lists what an export omitted.
 - **Arabic and RTL:** The option text is Arabic with the count in Arabic digits.
 
 ### ENC-655 An export that includes a workspace the person left
@@ -179,7 +179,7 @@ A person can ask for a copy of their data. These entries say how that works when
   - [ ] The ownership limit is stated.
 - **Test plan:** an exclusion test, a keep access test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no scope rule for content in workspaces a person left. Membership removal is a label rather than a revocation (`packages/db/src/repos/workspace-admin.ts:417`), so what a departed person can still read is not settled by code.
 - **Arabic and RTL:** The exclusion line is one Arabic sentence.
 
 ### ENC-656 How the export is delivered
@@ -209,7 +209,7 @@ A person can ask for a copy of their data. These entries say how that works when
   - [ ] The outside protection limit is stated.
 - **Test plan:** an expiry test, a step up test, a delivery test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` expiring delivery bundles already exist for other payloads: `packages/db/src/repos/export-bundles.ts` has `createBundle` (85), `expireBundles` (62), `getBundleBytes` (160) and `setSchedule` (218). No vault export is wired to them.
 - **Arabic and RTL:** The link screen is Arabic.
 
 ### ENC-657 An export requested by someone else
@@ -239,7 +239,7 @@ A person can ask for a copy of their data. These entries say how that works when
   - [ ] The decrypt limit is stated.
 - **Test plan:** an endpoint absence test, a workspace export test, a notice test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` an admin export path exists for a roster and an audit log, not for content: `exportRoster` (`packages/db/src/repos/admin-export.ts:46`), `exportAuditLog` (96) and `listAuditExports` (144). Nothing exports another person's vault content.
 - **Arabic and RTL:** The notice is Arabic.
 
 ### ENC-658 The record of an export
@@ -269,7 +269,7 @@ A person can ask for a copy of their data. These entries say how that works when
   - [ ] The copy limit is stated.
 - **Test plan:** a field scan test, a retention test, a cancellation test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no export audit class exists.
+- **Baseline:** `[ ]` no export audit class exists: `packages/core/src/permissions/audit-events.ts` is absent and no `AuditEvent` type exists in apps/web/src, packages/core/src or packages/db/src; audit rows are literal actions passed to `writeAudit`. The nearest record surface is `listAuditExports` (`packages/db/src/repos/admin-export.ts:144`), which lists export records for a workspace.
 - **Arabic and RTL:** The history is Arabic.
 
 ### ENC-659 What a vault export cannot promise

@@ -16,7 +16,7 @@ Unverified: how the focus safeguard works, exact sharing mechanics, journaling U
 ## What exists in Learning HUB
 
 - Focus timer and global chip (`packages/core/src/focus-timer`, `use-global-timer.tsx`, `TimerChip.tsx`, `app/focus`).
-- Synthesized soundscapes: white, pink, brown noise, rain, rain on window, thunderstorm, 40 Hz, 10 Hz, 6 Hz, cafe (`packages/core/src/focus-soundscape.ts`, `SoundscapeBar.tsx`, `lib/audio-engine.ts`). Because sounds are generated, there are no audio files and no licensing.
+- Synthesized soundscapes: white, pink, brown noise, rain, rain on window, thunderstorm, 40 Hz, 10 Hz, 6 Hz, cafe (`packages/core/src/audio/generators/`, `apps/web/src/components/ambient/SceneAudioControl.tsx`, `lib/audio-engine.ts`). Because sounds are generated, there are no audio files and no licensing.
 - Max Focus lock with allowlist and exit gate (`components/MaxFocus*.tsx`).
 - 3D world and arena (separate surfaces).
 - Not present: scene backgrounds, particle overlays, a multi-channel mixer with per-channel volume, shared scenes, live video, session journaling.
@@ -145,7 +145,7 @@ Acceptance:
 
 Source: WonderSpace (many ambient sounds with individual toggles, some paid; observed), Learning HUB (synthesized soundscapes exist)
 Priority: P0 Effort: L Depends on: existing audio engine
-Existing code: `packages/core/src/focus-soundscape.ts`, `apps/web/src/lib/audio-engine.ts`, `audio-graph.ts`, `SoundscapeBar.tsx`
+Existing code: `packages/core/src/audio/generators/`, `apps/web/src/lib/audio-engine.ts`, `audio-graph.ts`, `apps/web/src/components/ambient/SceneAudioControl.tsx`
 Summary: Replace the single soundscape selector with a mixer: any number of channels playing together, each with its own volume, plus a master volume and a fade on start and stop. Channels come from two sources: synthesized (existing generators plus new ones) and optional sample packs.
 New synthesized sounds: fireplace, campfire, waves, wind, wind chimes, crickets, birds, keyboard typing, pages turning, singing bowl, distant train, night forest, library hum.
 Acceptance:

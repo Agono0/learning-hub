@@ -2,11 +2,14 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, it } from 'vitest'
+import { ownerHeaders } from './helpers/principal'
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'bulk-api-')), 'db.sqlite')
+// The path names the page under test: pageScope judges the page in the URL, so it must be real.
+let pageId = 'unset'
 const request = (scope: string, body?: unknown) =>
-  new Request(`http://localhost/api/pages/test/blocks?workspaceId=${scope}`, {
+  new Request(`http://localhost/api/pages/${pageId}/blocks?workspaceId=${scope}`, {
     method: body === undefined ? 'GET' : 'POST',
-    headers: { 'content-type': 'application/json' },
+    headers: { ...ownerHeaders(), 'content-type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
   })
 
@@ -17,6 +20,7 @@ it('deletes a selection, keeps a locked block, and restores in place', async () 
   const workspace = store.createPageWorkspace('Bulk')
   const page = store.createStoredPage({ workspaceId: workspace.id, title: 'Bulk' })
   const context = { params: Promise.resolve({ id: page.id }) }
+  pageId = page.id
   const ids = [0, 1, 2, 3, 4].map(() => newBlockId())
   for (const id of ids) store.insertPageBlock({ id, pageId: page.id, type: 'paragraph' })
   const post = (body: unknown, scope = workspace.id) => api.POST(request(scope, body), context)
@@ -47,15 +51,18 @@ it('answers 404 before removing anything, refuses other workspaces and locked pa
   const workspace = store.createPageWorkspace('Bulk2')
   const page = store.createStoredPage({ workspaceId: workspace.id, title: 'Bulk2' })
   const context = { params: Promise.resolve({ id: page.id }) }
+  pageId = page.id
   const a = newBlockId()
   store.insertPageBlock({ id: a, pageId: page.id, type: 'paragraph' })
   const post = (body: unknown, scope = workspace.id) => api.POST(request(scope, body), context)
   expect((await post({ op: 'block.deleteMany', ids: [a, 'missing'] })).status).toBe(404)
   const state = await (await api.GET(request(workspace.id), context)).json()
   expect(state.blocks.map((b: { id: string }) => b.id)).toEqual([a])
+  // 403, not 404: the seat rule answers the same status for does-not-exist and not-yours,
+  // so 403 leaks nothing that 404 would hide, and the rest of this file flipped the same way.
   expect(
     (await post({ op: 'block.deleteMany', ids: [a] }, '00000000000000000000000009')).status,
-  ).toBe(404)
+  ).toBe(403)
   store.updateStoredPage(page.id, workspace.id, { locked: true })
   expect((await post({ op: 'block.deleteMany', ids: [a] })).status).toBe(409)
 })
@@ -67,6 +74,7 @@ it('handles empty and duplicate batches, and a failed batch changes nothing', as
   const workspace = store.createPageWorkspace('Bulk3')
   const page = store.createStoredPage({ workspaceId: workspace.id, title: 'Bulk3' })
   const context = { params: Promise.resolve({ id: page.id }) }
+  pageId = page.id
   const [a, b, c] = [newBlockId(), newBlockId(), newBlockId()]
   for (const id of [a, b, c]) store.insertPageBlock({ id, pageId: page.id, type: 'paragraph' })
   const post = (body: unknown) => api.POST(request(workspace.id, body), context)
@@ -103,6 +111,7 @@ it('refuses every other edit on a locked block with block_locked, and allows a b
   const workspace = store.createPageWorkspace('Bulk4')
   const page = store.createStoredPage({ workspaceId: workspace.id, title: 'Bulk4' })
   const context = { params: Promise.resolve({ id: page.id }) }
+  pageId = page.id
   const listId = newBlockId()
   const itemId = newBlockId()
   store.insertPageBlock({ id: listId, pageId: page.id, type: 'checklist' })
