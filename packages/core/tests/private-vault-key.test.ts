@@ -113,7 +113,8 @@ describe('sealed items', () => {
       ciphertext: sealed.ciphertext.replace(/^./, (c) => (c === 'A' ? 'B' : 'A')),
     }
     expect(await codeOf(openItem(key, 'v1', 'i1', bad))).toBe('bad_item')
-    expect(await codeOf(openItem(key, 'v1', 'i1', { ...sealed, v: 2 as unknown as 1 }))).toBe(
+    // 2 is the padded version now, so an unknown version has to be something else entirely.
+    expect(await codeOf(openItem(key, 'v1', 'i1', { ...sealed, v: 9 as unknown as 1 }))).toBe(
       'bad_item',
     )
   })

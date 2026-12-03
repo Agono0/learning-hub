@@ -124,14 +124,27 @@ export function SemanticIndexPanel() {
 
       {phase && <p className="text-xs text-tertiary">{phase}</p>}
 
-      {status && (
+      {statusQuery.isPending ? (
+        <p className="text-xs text-faint">{t('semantic.status.loading')}</p>
+      ) : statusQuery.isError ? (
+        <div role="alert" className="flex flex-wrap items-center gap-2 text-xs text-danger-text">
+          <span>{t('semantic.status.error')}</span>
+          <button
+            type="button"
+            onClick={() => void statusQuery.refetch()}
+            className="underline underline-offset-2"
+          >
+            {t('semantic.retry')}
+          </button>
+        </div>
+      ) : status ? (
         <div className="flex flex-wrap gap-1.5">
           {status.kinds
             .filter((k) => k.total > 0)
             .map((k) => (
               <span
                 key={k.kind}
-                className={`rounded-full px-2 py-0.5 text-[11px] ${
+                className={`rounded-full px-2 py-0.5 text-11 ${
                   k.indexed >= k.total
                     ? 'bg-emerald-600/10 text-status-success-text dark:text-status-success-text'
                     : 'bg-neutral-200/70 text-neutral-600 dark:bg-(--hub-border) dark:text-faint'
@@ -146,7 +159,7 @@ export function SemanticIndexPanel() {
             ))}
           {totalRows === 0 && <span className="text-xs text-faint">{t('semantic.nothing')}</span>}
         </div>
-      )}
+      ) : null}
     </section>
   )
 }
