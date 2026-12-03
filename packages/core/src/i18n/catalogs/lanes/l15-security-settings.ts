@@ -16,7 +16,7 @@ export const en: Record<string, string> = {
     'Require a second factor from every member. Existing members keep the grace window you choose before sign-in refuses them.',
   'security.twoFactor.required': 'Require a second factor',
   'security.twoFactor.grace': 'Grace window',
-  'security.twoFactor.days': '{days} days',
+  'security.twoFactor.days': '{days, plural, one {# day} other {# days}}',
   'security.sso.title': 'Single sign-on',
   'security.sso.body':
     'Members sign in through your identity provider. An inactive connection never redirects anyone.',
@@ -33,7 +33,7 @@ export const en: Record<string, string> = {
   'security.session.body':
     'How long a sign-in lasts before it must be renewed. Closing the browser ends a session when the length is zero.',
   'security.session.window': 'Sign-in lasts',
-  'security.session.hours': '{hours} hours',
+  'security.session.hours': '{hours, plural, one {# hour} other {# hours}}',
   'security.session.browser': 'Until the browser closes',
   'security.password.title': 'Password rules',
   'security.password.body':

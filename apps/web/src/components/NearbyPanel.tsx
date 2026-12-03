@@ -285,24 +285,24 @@ export function SyncHistorySection({ t }: { t: Translate }) {
       <h2 className="text-sm font-medium text-white">{t('nearby.historyStorage.title')}</h2>
       <p className="text-xs text-white/60">
         {t('nearby.historyStorage.line', {
-          events: String(storage.events.count),
-          sessions: String(storage.sessions.count),
+          events: storage.events.count,
+          sessions: storage.sessions.count,
         })}
       </p>
       <p className="text-xs text-white/50">
-        {t('nearby.historyStorage.recent', { count: String(recent), days: '14' })}
+        {t('nearby.historyStorage.recent', { count: recent, days: 14 })}
       </p>
       {preview ? (
         <p className="text-xs text-white/50">
           {t('nearby.preview.line', {
-            rows: String(preview.rows),
-            tables: String(preview.tables),
+            rows: preview.rows,
+            tables: preview.tables,
           })}
         </p>
       ) : null}
       {attention > 0 ? (
         <p className="text-xs text-white/60">
-          {t('nearby.historyStorage.attention', { count: String(attention) })}
+          {t('nearby.historyStorage.attention', { count: attention })}
         </p>
       ) : null}
       {gaps.length > 0 ? <Callout tone="warning">{t('nearby.historyStorage.gap')}</Callout> : null}
@@ -321,7 +321,7 @@ export function SyncHistorySection({ t }: { t: Translate }) {
       </div>
       {found !== null ? (
         <p className="text-xs text-white/60">
-          {t('nearby.historyStorage.search.found', { count: String(found) })}
+          {t('nearby.historyStorage.search.found', { count: found })}
         </p>
       ) : null}
       {confirming ? (
@@ -329,8 +329,8 @@ export function SyncHistorySection({ t }: { t: Translate }) {
           <p className="text-sm font-medium text-white">{t('nearby.historyStorage.clear.title')}</p>
           <p className="text-xs text-white/70">
             {t('nearby.historyStorage.clear.body', {
-              events: String(storage.events.count),
-              sessions: String(storage.sessions.count),
+              events: storage.events.count,
+              sessions: storage.sessions.count,
             })}
           </p>
           <div className="flex flex-wrap gap-2">
@@ -1177,7 +1177,7 @@ export function NearbyPanel({ locale }: { locale?: string }) {
           ) : null}
           {heldStream.stillHeld > 0 ? (
             <p className="text-xs text-white/60">
-              {t('nearby.held.waiting', { count: String(heldStream.stillHeld) })}
+              {t('nearby.held.waiting', { count: heldStream.stillHeld })}
             </p>
           ) : heldStream.gap ? null : (
             <p className="text-xs text-white/50">{t('nearby.held.none')}</p>

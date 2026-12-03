@@ -60,8 +60,9 @@ export function bootDbLine(dbPath: string): string {
 
 /**
  * The warning a widened bind prints when no token is configured. The two forms
- * differ: with the opt-out set the server serves everything and says so, without
- * it every request is refused with 401.
+ * differ: with the opt-out set and no token the server serves every request and
+ * says so; without it every request is refused with 401. A configured token
+ * returns null here because it is checked whatever the opt-out says.
  */
 export function exposedBindWarning(input: {
   allowUnauthenticated: boolean

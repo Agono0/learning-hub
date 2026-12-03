@@ -120,7 +120,7 @@ export function EnergyCurveCard() {
         {curve.points.map((point) => (
           <div
             key={point.hour}
-            className="flex-1 rounded-sm bg-accent/60"
+            className="flex-1 rounded-sm bg-hub-accent/60"
             style={{ height: `${Math.max(4, Math.round(point.value * 100))}%` }}
             title={`${formatMinuteOfDay(point.hour * 60)}`}
           />
