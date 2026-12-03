@@ -7,6 +7,11 @@
  * the prerequisite figures the route already sends. These helpers own the words and the counts.
  */
 
+import type { MessageParams } from '@learning-hub/core/i18n/index'
+
+/** The translator's `t`: the words come from the catalog, so the panel speaks the interface language. */
+export type Translate = (key: string, params?: MessageParams) => string
+
 export interface PrereqRow {
   name: string
   /** A fraction rounded to two decimals despite the name, or null when nothing was practiced. */
@@ -21,8 +26,8 @@ export interface PrereqCoverage {
 }
 
 /** "72%" for a real figure, "no data" when nothing has been practiced yet. */
-export function formatMastery(masteryPct: number | null): string {
-  if (masteryPct === null) return 'no data'
+export function formatMastery(masteryPct: number | null, t: Translate): string {
+  if (masteryPct === null) return t('curriculum.remedial.noData')
   return `${Math.round(masteryPct * 100)}%`
 }
 
@@ -36,16 +41,18 @@ export function prereqCoverage(prereqs: readonly PrereqRow[]): PrereqCoverage {
  * The verdict line. A clear verdict on a partial set says so, because "clear" from one practiced
  * prerequisite out of two would otherwise read as a full answer.
  */
-export function verdictSentence(input: { blocked: boolean; coverage: PrereqCoverage }): string {
-  if (input.blocked) return 'Pause recommended'
+export function verdictSentence(
+  input: { blocked: boolean; coverage: PrereqCoverage },
+  t: Translate,
+): string {
+  if (input.blocked) return t('curriculum.remedial.pause')
   const { withData, total, noData } = input.coverage
-  if (noData === 0) return 'Clear to proceed'
-  const verb = noData === 1 ? 'has' : 'have'
-  return `Clear on ${withData} of ${total} (${noData} ${verb} no data)`
+  if (noData === 0) return t('curriculum.remedial.clear')
+  return t('curriculum.remedial.partial', { withData, total, noData })
 }
 
 /** The one-line summary for a prerequisite row. */
-export function prereqLine(prereq: PrereqRow): string {
-  const attempts = prereq.attempts === 1 ? '1 attempt' : `${prereq.attempts} attempts`
-  return `${formatMastery(prereq.masteryPct)} · ${attempts}`
+export function prereqLine(prereq: PrereqRow, t: Translate): string {
+  const attempts = t('curriculum.remedial.attempts', { count: prereq.attempts })
+  return `${formatMastery(prereq.masteryPct, t)} · ${attempts}`
 }
