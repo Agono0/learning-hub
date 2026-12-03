@@ -123,3 +123,25 @@ describe('a day in a page printout (DSG-14302)', () => {
     expect(dateBlockView({ day: null, locale: 'en' }).text).toBeNull()
   })
 })
+
+describe('a calendar that reads right to left (DSG-14300)', () => {
+  it('walks forward with the left arrow and back with the right one', () => {
+    expect(moveDay('2021-03-04', 'ArrowLeft', 0, 'rtl')).toBe('2021-03-05')
+    expect(moveDay('2021-03-04', 'ArrowRight', 0, 'rtl')).toBe('2021-03-03')
+  })
+
+  it('keeps the vertical and paging keys where they were', () => {
+    expect(moveDay('2021-03-04', 'ArrowDown', 0, 'rtl')).toBe('2021-03-11')
+    expect(moveDay('2021-03-04', 'ArrowUp', 0, 'rtl')).toBe('2021-02-25')
+    expect(moveDay('2021-03-31', 'PageDown', 0, 'rtl')).toBe('2021-04-30')
+  })
+
+  it('starts and ends the week at the same cells in both directions', () => {
+    expect(moveDay('2021-03-04', 'Home', 0, 'rtl')).toBe('2021-02-28')
+    expect(moveDay('2021-03-04', 'End', 0, 'rtl')).toBe('2021-03-06')
+  })
+
+  it('defaults to left-to-right, so every existing caller is unchanged', () => {
+    expect(moveDay('2021-03-04', 'ArrowRight', 0)).toBe('2021-03-05')
+  })
+})

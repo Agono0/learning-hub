@@ -17,11 +17,11 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. One
 - **Repo placement:** CI workflow files (`.github/workflows`, `unknown`: confirm CI layout).
 - **Dependencies:** PLAT-190.
 - **Acceptance:**
-  - [ ] No keystore or password exists in the repo.
+  - [x] No keystore or password exists in the repo.
   - [ ] Version codes are monotonic across channels.
-- **Test plan:** Release pipeline audit.
+- **Test plan:** Release pipeline audit. Partly run: `npm run check:platform-mobile` (scripts/check-platform-mobile.mjs) checks signing hygiene, keystore ignore rules, tracked signing files and the release-signing guard. The CI release pipeline audit is not built.
 - **Sources:** Android signing conventions; rules are ours.
-- **Baseline:** [ ] New.
+- **Baseline:** [~] Signing guard and keystore hygiene checked by scripts/check-platform-mobile.mjs (H16). Version-code policy, CI audit and Play signing need a device or CI secrets.
 - **Arabic and RTL:** None.
 
 ### PLAT-231 iOS signing and distribution

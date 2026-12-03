@@ -34,9 +34,23 @@ import { BUILTIN_ROLES, type BuiltinRole } from './capabilities'
 export const INVITE_DEFAULT_EXPIRY_DAYS = 7
 export const INVITE_MAX_EXPIRY_DAYS = 30
 
-/** Resend limits (INV-003 rule 2). */
-export const INVITE_MAX_RESENDS_PER_INVITE = 5
+/**
+ * Resend limits (PRM-022 rule 3, PRM-024 rule 2): the SAME token is sent again,
+ * at most once per hour and twice per invite. Expiry still runs from the first
+ * send (PRM-024 rule 1), so a resend never buys time.
+ */
+export const INVITE_MAX_RESENDS_PER_INVITE = 2
 export const INVITE_MAX_RESENDS_PER_WORKSPACE_PER_DAY = 20
+export const INVITE_RESEND_MIN_INTERVAL_MINUTES = 60
+
+/** One extension per invite, seven days (PRM-024 rule 3). */
+export const INVITE_EXTEND_DAYS = 7
+
+/** Creation rate limits (PRM-025 rule 1, `proposal`). */
+export const INVITE_RATE_PER_PRINCIPAL_PER_HOUR = 20
+export const INVITE_RATE_PER_WORKSPACE_PER_DAY = 200
+/** An owner may raise the workspace daily limit to ten times the default (PRM-025 rule 5). */
+export const INVITE_RATE_WORKSPACE_MAX_MULTIPLIER = 10
 
 /** Token prefix for invite links; stored hashed, never logged (rule 8). */
 export const INVITE_TOKEN_PREFIX = 'lhi.'
@@ -118,18 +132,19 @@ export function decideInviteCreate(input: {
 }
 
 export type ResendDecision =
-  | { ok: true; newExpiresAt: string; audit: { action: 'invite.resent' } }
-  | { ok: false; reason: string }
+  { ok: true; audit: { action: 'invite.resent' } } | { ok: false; reason: string }
 
 /**
- * Decide a resend (INV-003): a new token replaces the old (the repo rotates
- * the hash), the limit is per invite and per workspace, and a resend after
- * expiry issues a FRESH expiry rather than reviving the old date (rule 6).
+ * Decide a resend (PRM-022 rule 3, PRM-024 rules 1 and 2). The SAME token goes
+ * out again, so the stored hash does not change; the send is at most once per
+ * hour per invite and twice per invite overall; and the expiry keeps running
+ * from the first send, so a resend never extends it.
  */
 export function decideInviteResend(input: {
   resendCount: number
   resendsTodayInWorkspace: number
   now: string
+  lastSentAt: string | null
   revokedAt: string | null
   acceptedAt: string | null
 }): ResendDecision {
@@ -145,16 +160,166 @@ export function decideInviteResend(input: {
       reason: `this invite was resent the maximum of ${INVITE_MAX_RESENDS_PER_INVITE} times`,
     }
   }
+  if (
+    input.lastSentAt &&
+    Date.parse(input.now) - Date.parse(input.lastSentAt) <
+      INVITE_RESEND_MIN_INTERVAL_MINUTES * 60 * 1000
+  ) {
+    return {
+      ok: false,
+      reason: `this invite was sent less than ${INVITE_RESEND_MIN_INTERVAL_MINUTES} minutes ago; wait before resending`,
+    }
+  }
   if (input.resendsTodayInWorkspace >= INVITE_MAX_RESENDS_PER_WORKSPACE_PER_DAY) {
     return {
       ok: false,
       reason: `this workspace resent ${INVITE_MAX_RESENDS_PER_WORKSPACE_PER_DAY} invites today; try again tomorrow`,
     }
   }
+  return { ok: true, audit: { action: 'invite.resent' } }
+}
+
+export type ExtendDecision =
+  | { ok: true; newExpiresAt: string; audit: { action: 'invite.extended' } }
+  | { ok: false; reason: string }
+
+/**
+ * Decide an expiry extension (PRM-024 rules 3 and 4): seven more days, once,
+ * and only while the invite still lives. An expired invite is revoked and
+ * reissued instead.
+ */
+export function decideInviteExtend(input: {
+  expiresAt: string
+  extendedAt: string | null
+  revokedAt: string | null
+  acceptedAt: string | null
+  now: string
+}): ExtendDecision {
+  if (input.revokedAt) {
+    return { ok: false, reason: 'this invite was revoked; create a new one instead' }
+  }
+  if (input.acceptedAt) {
+    return { ok: false, reason: 'this invite was already accepted; the person is a member' }
+  }
+  if (Date.parse(input.now) > Date.parse(input.expiresAt)) {
+    return { ok: false, reason: 'an expired invite cannot be extended; revoke it and invite again' }
+  }
+  if (input.extendedAt) {
+    return { ok: false, reason: 'this invite was already extended once' }
+  }
   const newExpiresAt = new Date(
-    Date.parse(input.now) + INVITE_DEFAULT_EXPIRY_DAYS * 24 * 60 * 60 * 1000,
+    Date.parse(input.expiresAt) + INVITE_EXTEND_DAYS * 24 * 60 * 60 * 1000,
   ).toISOString()
-  return { ok: true, newExpiresAt, audit: { action: 'invite.resent' } }
+  return { ok: true, newExpiresAt, audit: { action: 'invite.extended' } }
+}
+
+export type RateLimitDecision =
+  { ok: true } | { ok: false; retryAfterSeconds: number; audit: { action: 'denied' } }
+
+/**
+ * Decide whether an invite creation may proceed (PRM-025). The counts come
+ * from the database counters, attempts included (rule 2), and a refusal says
+ * nothing about which address or counter tripped (rule 3).
+ */
+export function decideInviteRateLimit(input: {
+  principalCountThisHour: number
+  workspaceCountToday: number
+  workspaceDailyLimit: number
+  secondsUntilHourReset: number
+  secondsUntilDayReset: number
+}): RateLimitDecision {
+  if (input.principalCountThisHour > INVITE_RATE_PER_PRINCIPAL_PER_HOUR) {
+    return {
+      ok: false,
+      retryAfterSeconds: Math.max(1, Math.ceil(input.secondsUntilHourReset)),
+      audit: { action: 'denied' },
+    }
+  }
+  if (input.workspaceCountToday > input.workspaceDailyLimit) {
+    return {
+      ok: false,
+      retryAfterSeconds: Math.max(1, Math.ceil(input.secondsUntilDayReset)),
+      audit: { action: 'denied' },
+    }
+  }
+  return { ok: true }
+}
+
+/** The effective workspace daily limit an owner setting can raise (PRM-025 rule 5). */
+export function workspaceInviteDailyLimit(setting: number | null | undefined): number {
+  if (setting == null) return INVITE_RATE_PER_WORKSPACE_PER_DAY
+  const cap = INVITE_RATE_PER_WORKSPACE_PER_DAY * INVITE_RATE_WORKSPACE_MAX_MULTIPLIER
+  return Math.max(1, Math.min(Math.floor(setting), cap))
+}
+
+/** One pending row as the list shows it (PRM-022 rules 1, 4 and 6). */
+export interface InviteListRow {
+  id: string
+  email: string
+  role: string
+  expiresAt: string
+  lastSentAt: string | null
+  resendCount: number
+  extendedAt: string | null
+  /** True once the invited address holds an active member row by any path. */
+  joined: boolean
+}
+
+export interface InviteListView {
+  /** Live invites, soonest expiry first (rule 1). */
+  pending: InviteListRow[]
+  /** Expired rows, kept apart and collapsed by the UI (rule 1). */
+  expired: InviteListRow[]
+}
+
+/**
+ * Split and order the invite list (PRM-022 rule 1): live rows by expiry,
+ * soonest first; expired rows in their own group. The token never appears
+ * here (rule 4) because the repo never selects the hash for this view.
+ */
+export function decideInviteList(rows: InviteListRow[], now: string): InviteListView {
+  const byExpiry = (a: InviteListRow, b: InviteListRow) =>
+    Date.parse(a.expiresAt) - Date.parse(b.expiresAt)
+  const pending = rows.filter((r) => Date.parse(r.expiresAt) > Date.parse(now)).sort(byExpiry)
+  const expired = rows.filter((r) => Date.parse(r.expiresAt) <= Date.parse(now)).sort(byExpiry)
+  return { pending, expired }
+}
+
+/** The four states an invite link can resolve to (PRM-021). */
+export type InviteViewState = 'acceptable' | 'expired' | 'revoked' | 'accepted'
+
+/**
+ * Resolve which screen an invite link shows (PRM-021): revoked and accepted
+ * outrank expiry, because they say what happened; none of the states leaks
+ * page content.
+ */
+export function resolveInviteViewState(
+  invite: { revokedAt: string | null; acceptedAt: string | null; expiresAt: string },
+  now: string,
+): InviteViewState {
+  if (invite.revokedAt) return 'revoked'
+  if (invite.acceptedAt) return 'accepted'
+  if (Date.parse(now) > Date.parse(invite.expiresAt)) return 'expired'
+  return 'acceptable'
+}
+
+/** The page audiences with catalog wording (PRM-020 rule 1). */
+export const AUDIENCE_KINDS = ['only_you', 'invited', 'link', 'workspace', 'internet'] as const
+export type AudienceKind = (typeof AUDIENCE_KINDS)[number]
+
+/**
+ * Join the audiences a page carries into one sentence of kinds (PRM-020 rule
+ * 2): two audiences sit side by side, never a merged phrase. The visible
+ * words come from the i18n catalog, keyed by kind; this only fixes the order
+ * and the join.
+ */
+export function audienceKindList(kinds: readonly AudienceKind[]): AudienceKind[] {
+  const seen = new Set<AudienceKind>()
+  for (const k of kinds) {
+    if (!AUDIENCE_KINDS.includes(k)) throw new Error(`unknown audience kind "${k}"`)
+    seen.add(k)
+  }
+  return AUDIENCE_KINDS.filter((k) => seen.has(k))
 }
 
 export type RevokeDecision =
