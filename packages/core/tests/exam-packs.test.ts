@@ -1,129 +1,158 @@
 import { describe, expect, it } from 'vitest'
 import {
-  PACK_TTL_DAYS_PROPOSAL,
-  offlineRefusalReason,
-  packExpiresAtMs,
-  packIsStale,
-  packSizeBytes,
-  packState,
-  sweepablePackIds,
-} from '../src/exam-packs'
-import type { ExamPaper } from '../src/exam-profiles/paper'
-import type { ExamProfileConfig } from '../src/exam-profiles/types'
+  STALE_ATTEMPT_MS,
+  canStart,
+  checkStorage,
+  mergeAutosaves,
+  nextDownloadAction,
+  resumeOnDevice,
+  storageRows,
+  sweepPacks,
+  verifyAtOpen,
+  versionVerdict,
+  type StoredPack,
+} from '../src/exam-rules/packs'
 
-const DAY = 86_400_000
-const NOW = Date.parse('2026-12-01T00:00:00.000Z')
-
-const config = (over: Partial<ExamProfileConfig> = {}): ExamProfileConfig => ({
-  timing: { totalMinutes: 30, allowPause: false, randomSectionOrder: false },
-  scoring: {
-    pointsPerQuestion: 1,
-    negativeFraction: 0,
-    partialCredit: 'none',
-    sectionWeights: null,
-    passFraction: null,
-    bands: [],
-  },
-  sections: [
-    {
-      id: 'mcq',
-      nameEn: 'Multiple choice',
-      nameAr: 'اختيار من متعدد',
-      count: 2,
-      minutes: null,
-      mix: [{ type: 'mcq', weight: 1 }],
-      lockOnLeave: false,
-    },
-  ],
-  ...over,
-})
-
-const paper: ExamPaper = {
-  seed: 1,
-  order: ['mcq'],
-  sections: [
-    {
-      id: 'mcq',
-      questions: [
-        {
-          cardId: 1,
-          sectionId: 'mcq',
-          type: 'mcq',
-          prompt: 'Q?',
-          options: ['a', 'b'],
-          answerIndex: 0,
-        },
-      ],
-    },
-  ],
-  report: { seed: 1, sections: [], clean: true, summary: 'fixture' },
-}
-
-describe('pack sealing (ARE-086)', () => {
-  it('a pack is startable for the proposal window, then expires', () => {
-    expect(packExpiresAtMs(NOW)).toBe(NOW + PACK_TTL_DAYS_PROPOSAL * DAY)
-    const fresh = {
-      state: 'downloaded' as const,
-      expiresAt: new Date(packExpiresAtMs(NOW)).toISOString(),
-    }
-    expect(packState(fresh, NOW + DAY)).toBe('downloaded')
-    expect(packState(fresh, NOW + PACK_TTL_DAYS_PROPOSAL * DAY + 1)).toBe('expired')
+describe('pack download (ARE-091)', () => {
+  it('names the needed size when storage is short', () => {
+    expect(checkStorage(500, 400)).toEqual({ ok: false, neededBytes: 500 })
+    expect(checkStorage(500, 500)).toEqual({ ok: true, neededBytes: 0 })
+    expect(checkStorage(500, 520, 50)).toEqual({ ok: false, neededBytes: 550 })
   })
 
-  it('a started or synced pack keeps its recorded state past expiry', () => {
-    const row = { state: 'started' as const, expiresAt: new Date(NOW).toISOString() }
-    expect(packState(row, NOW + 100 * DAY)).toBe('started')
-    expect(packState({ ...row, state: 'synced' as const }, NOW + 100 * DAY)).toBe('synced')
+  it('rejects a nonsense pack size', () => {
+    expect(checkStorage(Number.NaN, 1000).ok).toBe(false)
+    expect(checkStorage(-1, 1000).ok).toBe(false)
   })
 
-  it('reports the sealed payload size, paper plus config', () => {
-    const size = packSizeBytes(paper, config())
-    expect(size).toBeGreaterThan(0)
-    expect(size).toBe(new TextEncoder().encode(JSON.stringify({ paper, config: config() })).length)
+  it('resumes or restarts an interrupted download', () => {
+    expect(nextDownloadAction({ receivedBytes: 10, totalBytes: 100, resumable: true })).toBe(
+      'resume',
+    )
+    expect(nextDownloadAction({ receivedBytes: 10, totalBytes: 100, resumable: false })).toBe(
+      'restart',
+    )
+    expect(nextDownloadAction({ receivedBytes: 0, totalBytes: 100, resumable: true })).toBe(
+      'restart',
+    )
+    expect(nextDownloadAction({ receivedBytes: 100, totalBytes: 100, resumable: true })).toBe(
+      'none',
+    )
+  })
+
+  it('never starts a partial pack', () => {
+    expect(canStart('downloading')).toBe(false)
+    expect(canStart('interrupted')).toBe(false)
+    expect(canStart('corrupt')).toBe(false)
+    expect(canStart('ready')).toBe(true)
+    expect(canStart('in-progress')).toBe(true)
+  })
+
+  it('deletes a corrupt pack at open', () => {
+    expect(verifyAtOpen('abc', 'abc')).toEqual({ action: 'open' })
+    expect(verifyAtOpen('abc', 'abd')).toEqual({ action: 'delete-and-offer-download' })
   })
 })
 
-describe('storage sweep (ARE-088 rule 2)', () => {
-  it('sweeps expired packs that never started, and only those', () => {
-    const expired = new Date(NOW - DAY).toISOString()
-    const ids = sweepablePackIds(
+describe('pack version (ARE-090)', () => {
+  it('runs its own version and notes a newer one', () => {
+    expect(
+      versionVerdict({ downloadedVersion: 2, latestVersion: 3, profileArchived: false }),
+    ).toEqual({
+      runVersion: 2,
+      notice: 'newer-format-exists',
+      canRun: true,
+      resultLabelVersion: 2,
+    })
+  })
+
+  it('has no notice when current, and still runs an archived profile', () => {
+    const v = versionVerdict({ downloadedVersion: 3, latestVersion: 3, profileArchived: true })
+    expect(v.notice).toBeNull()
+    expect(v.canRun).toBe(true)
+  })
+})
+
+describe('pack storage (ARE-088)', () => {
+  const packs: StoredPack[] = [
+    { id: 'a', state: 'ready', sizeBytes: 10, expiresAt: 100 },
+    { id: 'b', state: 'ready', sizeBytes: 10, expiresAt: 900 },
+    { id: 'c', state: 'in-progress', sizeBytes: 10, expiresAt: 100 },
+    { id: 'd', state: 'synced', sizeBytes: 10, expiresAt: 900 },
+    { id: 'e', state: 'awaiting-sync', sizeBytes: 10, expiresAt: 100 },
+  ]
+
+  it('sweeps expired unstarted packs and synced content, never in-progress work', () => {
+    const r = sweepPacks(packs, 500)
+    expect(r.remove).toEqual(['a', 'd'])
+    expect(r.log).toHaveLength(2)
+  })
+
+  it('lists size and state and blocks deleting live attempts', () => {
+    const rows = storageRows(packs)
+    expect(rows.map((r) => [r.id, r.canDelete])).toEqual([
+      ['a', true],
+      ['b', true],
+      ['c', false],
+      ['d', true],
+      ['e', false],
+    ])
+  })
+})
+
+describe('multi-device attempts (ARE-093)', () => {
+  const now = 10_000_000
+  const att = { deviceId: 'phone', closed: false, lastSaveAt: now - 60_000, packBound: false }
+
+  it('lets the same device resume', () => {
+    expect(resumeOnDevice(att, 'phone', now)).toEqual({ canResume: true, stolen: false })
+  })
+
+  it('blocks a second device while the first is active', () => {
+    expect(resumeOnDevice(att, 'laptop', now)).toEqual({
+      canResume: false,
+      reason: 'active-elsewhere',
+    })
+  })
+
+  it('allows the takeover after 15 minutes without a save and marks it stolen', () => {
+    const stale = { ...att, lastSaveAt: now - STALE_ATTEMPT_MS }
+    expect(resumeOnDevice(stale, 'laptop', now)).toEqual({ canResume: true, stolen: true })
+    expect(
+      resumeOnDevice({ ...att, lastSaveAt: now - STALE_ATTEMPT_MS + 1 }, 'laptop', now).canResume,
+    ).toBe(false)
+  })
+
+  it('allows a resume after the first device closes, without a steal', () => {
+    expect(resumeOnDevice({ ...att, closed: true }, 'laptop', now)).toEqual({
+      canResume: true,
+      stolen: false,
+    })
+  })
+
+  it('never roams an open pack attempt', () => {
+    const pack = { ...att, packBound: true, lastSaveAt: 0 }
+    expect(resumeOnDevice(pack, 'laptop', now)).toEqual({
+      canResume: false,
+      reason: 'device-bound',
+    })
+  })
+
+  it('merges autosaves by latest acknowledged write per question', () => {
+    const merged = mergeAutosaves(
       [
-        { id: 1, state: 'downloaded', expiresAt: expired, startedAt: null },
-        {
-          id: 2,
-          state: 'downloaded',
-          expiresAt: new Date(NOW + DAY).toISOString(),
-          startedAt: null,
-        },
-        {
-          id: 3,
-          state: 'started',
-          expiresAt: expired,
-          startedAt: new Date(NOW - 2 * DAY).toISOString(),
-        },
-        { id: 4, state: 'synced', expiresAt: expired, startedAt: null },
+        { questionId: 'q1', value: 'a', ackSeq: 3 },
+        { questionId: 'q2', value: 'x', ackSeq: 1 },
       ],
-      NOW,
+      [
+        { questionId: 'q1', value: 'b', ackSeq: 5 },
+        { questionId: 'q3', value: 'z', ackSeq: 2 },
+      ],
     )
-    expect(ids).toEqual([1])
-  })
-})
-
-describe('staleness (ARE-090 rule 2)', () => {
-  it('a pack is stale only when the profile moved past its version', () => {
-    expect(packIsStale({ profileVersion: 2 }, { version: 3 })).toBe(true)
-    expect(packIsStale({ profileVersion: 3 }, { version: 3 })).toBe(false)
-    // An archived or deleted profile leaves the pack runnable (ARE-090 rule 4).
-    expect(packIsStale({ profileVersion: 2 }, null)).toBe(false)
-  })
-})
-
-describe('offline refusal (ARE-089 rule 4)', () => {
-  it('names the refusal only when the profile disallows offline runs', () => {
-    expect(offlineRefusalReason(config())).toBeNull()
-    expect(offlineRefusalReason(config({ offlineAllowed: true }))).toBeNull()
-    expect(offlineRefusalReason(config({ offlineAllowed: false }))).toBe(
-      'profile_disallows_offline',
-    )
+    expect(merged).toEqual([
+      { questionId: 'q1', value: 'b', ackSeq: 5 },
+      { questionId: 'q2', value: 'x', ackSeq: 1 },
+      { questionId: 'q3', value: 'z', ackSeq: 2 },
+    ])
   })
 })

@@ -98,5 +98,5 @@ Header: derived from `packages/core/src/notifications.ts`, `apps/web/src/server/
   - [ ] The panel stays inside the viewport on the rail.
 - **Test plan:** visual check at the three breakpoints; manual resize.
 - **Sources:** `apps/web/src/components/AppShell.tsx` (`Sidebar`, `Rail`, `PhoneChrome`, `AppShell`, read).
-- **Baseline:** [ ] not built for the rail.
+- **Baseline:** [x] built: `AppShell.tsx` renders the bell in the tablet rail with `align="start"`; no rail-specific viewport test found.
 - **Arabic and RTL:** the rail sits at the left edge in LTR and must move to the right edge in RTL; the panel anchor flips with it.

@@ -6,6 +6,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { JOURNAL_BACKDATE_WINDOW_DAYS, JOURNAL_FIELD_LIMITS } from '@learning-hub/core'
 import { ownerHeaders } from './helpers/principal'
 import { OwnerRequest as Request } from './helpers/principal'
 
@@ -75,20 +76,54 @@ describe('POST /api/journal', () => {
     expect(body.errors.join(' ')).toContain('Write something')
   })
 
-  it('accepts 2000/4000 characters and rejects one more with 400', async () => {
-    expect((await post({ date: D3, smallWins: 'a'.repeat(2001) })).status).toBe(400)
-    expect((await post({ date: D3, gratitude: 'a'.repeat(2001) })).status).toBe(400)
-    expect((await post({ date: D3, worryDump: 'a'.repeat(4001) })).status).toBe(400)
+  // The numbers come from the constant the handler validates against, so moving a limit moves
+  // the test with it and the boundary stays pinned instead of going stale at 2000/4000.
+  it('accepts exactly the field limits and rejects one character more with 400', async () => {
+    const short = JOURNAL_FIELD_LIMITS.smallWins
+    const long = JOURNAL_FIELD_LIMITS.worryDump
+    expect((await post({ date: D3, smallWins: 'a'.repeat(short + 1) })).status).toBe(400)
+    expect((await post({ date: D3, gratitude: 'a'.repeat(short + 1) })).status).toBe(400)
+    expect((await post({ date: D3, worryDump: 'a'.repeat(long + 1) })).status).toBe(400)
     const ok = await post({
       date: D3,
-      smallWins: 'a'.repeat(2000),
-      worryDump: 'a'.repeat(4000),
+      smallWins: 'a'.repeat(short),
+      worryDump: 'a'.repeat(long),
     })
     expect(ok.status).toBe(201)
+  })
+
+  it('names the field and the limit in the 400, so the message cannot drift from the constant', async () => {
+    const res = await post({ date: D3, worryDump: 'a'.repeat(JOURNAL_FIELD_LIMITS.worryDump + 1) })
+    expect(res.status).toBe(400)
+    const body = (await res.json()) as { errors: string[] }
+    expect(body.errors).toEqual([
+      `Worry dump must be at most ${JOURNAL_FIELD_LIMITS.worryDump} characters.`,
+    ])
   })
 })
 
 describe('DELETE /api/journal', () => {
+  it('refuses a future day, and the day past the window, with the constant in the message', async () => {
+    const future = await post({ date: daysAgo(-1), smallWins: 'x' })
+    expect(future.status).toBe(400)
+    const futureBody = (await future.json()) as { code: string; error: string }
+    expect(futureBody.code).toBe('journal.date.future')
+    expect(futureBody.error).toBe('You cannot write a journal entry for a future day.')
+
+    // The last day inside the window is accepted; the next one back is refused and says how far
+    // back the window reaches, read from the constant rather than repeated as 7.
+    expect(
+      (await post({ date: daysAgo(JOURNAL_BACKDATE_WINDOW_DAYS), smallWins: 'x' })).status,
+    ).toBe(201)
+    const past = await post({ date: daysAgo(JOURNAL_BACKDATE_WINDOW_DAYS + 1), smallWins: 'x' })
+    expect(past.status).toBe(400)
+    const pastBody = (await past.json()) as { code: string; error: string }
+    expect(pastBody.code).toBe('journal.date.too_old')
+    expect(pastBody.error).toBe(
+      `Journal entries can be written up to ${JOURNAL_BACKDATE_WINDOW_DAYS} days back.`,
+    )
+  })
+
   it('deletes an existing day: 200, row gone, tombstone recorded, XP kept', async () => {
     await post({ date: D0, smallWins: 'to delete' })
     const xpBefore = journalXp()

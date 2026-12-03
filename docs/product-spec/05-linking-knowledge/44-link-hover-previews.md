@@ -8,7 +8,8 @@ Migration note: any new table below says "new migration, number assigned at impl
 
 ## What exists
 
-- No preview exists.
+- The preview content, timing, settings and cache rules exist as pure modules with tests. The hover
+  card component itself does not exist yet.
 
 ### KNW-570 [ ] Preview content
 
@@ -34,7 +35,7 @@ Migration note: any new table below says "new migration, number assigned at impl
   - [ ] Preview text is plain with 300 characters at most.
 - **Test plan:** preview tests.
 - **Sources:** `../research/obsidian-inventory-04-graph.md` (behavior only); our rules.
-- **Baseline:** [ ] nothing exists for this yet.
+- **Baseline:** [x] rules 1 to 7 in `packages/core/src/knowledge/link-preview.ts` (`pagePreview`, `plainPreviewText`, `takeCharacters`) and `GET /api/pages/[id]/preview?workspaceId=` (the page projection: title, plain excerpt, up to 3 tags). A locked page answers `state: locked` with no title and no text, a missing or trashed page answers `state: missing`. Rule 8 is a client rule and the cache is `apps/web/src/lib/preview-cache.ts`. [ ] the card component and its one thumbnail rule (rule 2) are not built. The route is `/api/pages/[id]/preview`, not `/api/notes/[id]/preview`.
 - **Arabic and RTL:** Labels are translated and layout mirrors.
 
 ### KNW-571 [ ] Preview timing
@@ -61,7 +62,7 @@ Migration note: any new table below says "new migration, number assigned at impl
   - [ ] Reduced motion removes the fade.
 - **Test plan:** timing tests.
 - **Sources:** `../research/obsidian-inventory-04-graph.md` (behavior only); our rules.
-- **Baseline:** [ ] nothing exists for this yet.
+- **Baseline:** [x] every timing rule in `apps/web/src/lib/preview-timing.ts` (`PreviewTiming`): 400 ms open, 200 ms close, long press on touch, one card at a time, Escape closes at once, nothing opens while dragging, zero fade under reduced motion. [ ] the keyboard shortcut that opens a card (rule 5) belongs to the card component, which is not built. [ ] the settings surface that changes the delay is not built; `preview-settings.ts` holds the values.
 - **Arabic and RTL:** Labels are translated and layout mirrors.
 
 ### KNW-572 [ ] Preview actions
@@ -88,7 +89,7 @@ Migration note: any new table below says "new migration, number assigned at impl
   - [ ] Copy gives the wiki link form.
 - **Test plan:** action tests.
 - **Sources:** `../research/obsidian-inventory-04-graph.md` (behavior only); our rules.
-- **Baseline:** [ ] nothing exists for this yet.
+- **Baseline:** [ ] the action row is not built. The open note routes it needs exist, and the locked state the actions must respect is served by the preview route.
 - **Arabic and RTL:** Labels are translated and layout mirrors.
 
 ### KNW-573 [ ] Preview settings
@@ -115,7 +116,7 @@ Migration note: any new table below says "new migration, number assigned at impl
   - [ ] Disabled previews make no request.
 - **Test plan:** settings tests.
 - **Sources:** `../research/obsidian-inventory-04-graph.md` (behavior only); our rules.
-- **Baseline:** [ ] nothing exists for this yet.
+- **Baseline:** [x] rules 1, 2, 3, 5 and 8 in `apps/web/src/lib/preview-settings.ts` (`checkPreviewSettings`, `parseStoredPreviewSettings`, `resetPreviewSettings`, `shouldFetchPreview`): per device, delay 200 to 1000 ms, length 100 to 600, an out of range value refused, one action restores the defaults, a disabled preview never fetches. [ ] the settings section UI is not built. Rule 7 (apply without a reload) follows from the values being read per hover.
 - **Arabic and RTL:** Labels are translated and layout mirrors.
 
 ### KNW-574 [ ] Preview performance
@@ -142,5 +143,5 @@ Migration note: any new table below says "new migration, number assigned at impl
   - [ ] More than 2 parallel fetches are queued.
 - **Test plan:** cache tests.
 - **Sources:** `../research/obsidian-inventory-04-graph.md` (behavior only); our rules.
-- **Baseline:** [ ] nothing exists for this yet.
+- **Baseline:** [x] rules 1, 2, 3, 4 and 5 in `apps/web/src/lib/preview-cache.ts` (`PreviewCache`): a closed card aborts its fetch and its result is not stored, 200 entries with a 5 minute expiry, an edit drops the entry, at most 2 fetches at once with the rest queued. [x] rule 7: a rejected fetch rejects to the caller, which shows its retry. [ ] rule 6 (skeleton after 1 second) and rule 8 (offline reads the cache only) are card behaviour and are not built; `PREVIEW_SKELETON_MS` is exported for the card.
 - **Arabic and RTL:** Labels are translated and layout mirrors.

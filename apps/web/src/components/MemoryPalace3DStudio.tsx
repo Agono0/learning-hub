@@ -30,6 +30,7 @@ import {
   measureAverageNearestLocusDistance,
   measureLocusDistinctiveness,
   generateArchetypeLoci,
+  lociToSources,
   generateRoomBoundaries,
   generateRoomDecorations,
   moveAlongYaw,
@@ -554,7 +555,9 @@ export function MemoryPalace3DStudio({
   // Archetype Switcher
   const handleSwitchArchetype = (newArchetype: EnvironmentArchetype) => {
     setArchetype(newArchetype)
-    const newLoci = generateArchetypeLoci(newArchetype, DEFAULT_SOURCES)
+    // Re-arrange the palace's own loci. The demo titles are only the starting point for a palace
+    // that has none (SPR-204 rule 6).
+    const newLoci = generateArchetypeLoci(newArchetype, lociToSources(loci))
     setLoci(newLoci)
     reviewSessionRef.current = new PalaceReviewSession(newLoci)
     setSelectedLocusId(null)
@@ -633,7 +636,7 @@ export function MemoryPalace3DStudio({
           </div>
           <div>
             <h2 className="text-sm font-bold text-white tracking-tight">{palaceTitle}</h2>
-            <p className="text-[11px] text-faint">
+            <p className="text-11 text-faint">
               3D Spatial Memory Palace & WebXR Immersive Loci Walkthrough (Simonides 477 BC)
             </p>
           </div>
@@ -799,7 +802,7 @@ export function MemoryPalace3DStudio({
             <button
               type="button"
               onClick={() => setTourSpeed((s) => (s === 0.001 ? 0.002 : 0.001))}
-              className="text-[11px] font-semibold text-indigo-400 hover:underline"
+              className="text-11 font-semibold text-indigo-400 hover:underline"
             >
               {tourSpeed === 0.001 ? '1x' : '2x'}
             </button>

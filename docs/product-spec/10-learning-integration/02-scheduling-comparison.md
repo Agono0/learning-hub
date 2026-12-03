@@ -27,7 +27,7 @@ Sub-features:
 - [ ] SCH-002.3 One-click revert to the previous weights, with history.
 - [ ] SCH-002.4 Re-optimization reminder after N new reviews (default 500).
 
-### SCH-003 [ ] Desired retention setting per deck
+### SCH-003 [~] Desired retention setting per deck
 
 Source: Anki (desired retention in deck options, documented), Learning HUB (retention planner exists)
 Priority: P0 Effort: S Depends on: SCH-001
@@ -39,7 +39,7 @@ Acceptance:
 - Values outside the range are rejected, and the extremes carry a warning about workload.
 - The setting syncs and is part of deck export and import.
   Sub-features:
-- [ ] SCH-003.1 Setting and validation.
+- [~] SCH-003.1 Setting and validation. Range, default, rounding and end-of-range warning are in `packages/core/src/deck-options/retention.ts` (tests: `packages/core/tests/deck-retention.test.ts`). Not yet done: the deck route and the settings form do not read or write it, and no English or Arabic screen text exists yet.
 - [ ] SCH-003.2 Workload preview using `forecastNext30Days`.
 - [ ] SCH-003.3 Planner recommendation for a retention target from exam date and capacity (`retention-planner/recommend.ts`).
 

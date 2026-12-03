@@ -20,6 +20,7 @@ import {
 } from '@learning-hub/core/forms'
 import { readJson, withRoute } from '@/lib/api'
 import { clientHashOf, notFound, publicIdParam, rateTracker } from '../../../forms/guard'
+import { publicPhaseOf } from '../plain/questions'
 
 const MAX_BODY_BYTES = 15 * 1024 * 1024
 
@@ -32,6 +33,11 @@ const bodySchema = z.object({
 export const POST = withRoute(async (req: Request) => {
   const form = getFormByPublicId(publicIdParam(req))
   if (!form || form.state !== 'published') return notFound()
+  // The same phase the public read and submit decide with: nothing is staged for a form that is not
+  // open yet (it answers like an unknown link) or one already closed by date or count.
+  const phase = publicPhaseOf(form)
+  if (phase === 'scheduled') return notFound()
+  if (phase === 'closed') return Response.json({ error: 'This form is closed' }, { status: 410 })
   const body = await readJson(req, bodySchema, { maxBytes: MAX_BODY_BYTES })
   // Uploads share the per-link window so a flood of files is also slowed.
   if (

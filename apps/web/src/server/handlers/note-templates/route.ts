@@ -12,17 +12,17 @@ import { pageAction, pageScope } from '../pages/route'
  * POST { id?, title, markdown, properties? }  create a template page, or edit one by id
  */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { allowMember: true })
   return pageAction(() => {
     const q = new URL(req.url).searchParams.get('q') ?? ''
     return Response.json({
-      templates: listStoredTemplates(pageScope(req), q.slice(0, 200)),
+      templates: listStoredTemplates(pageScope(req, 'content.read'), q.slice(0, 200)),
       variables: NOTE_TEMPLATE_VARIABLES,
     })
   })
 })
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { allowMember: true })
   const body = await readJson(
     req,
     z
@@ -35,7 +35,7 @@ export const POST = withRoute(async (req: Request) => {
       .strict(),
   )
   return pageAction(() => {
-    const saved = saveStoredTemplate(pageScope(req), body)
+    const saved = saveStoredTemplate(pageScope(req, 'content.edit'), body)
     return Response.json(saved, { status: saved.created ? 201 : 200 })
   })
 })

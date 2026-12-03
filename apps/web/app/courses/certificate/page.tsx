@@ -10,7 +10,7 @@ import React from 'react'
 import { Suspense, useState } from 'react'
 import Link from 'next/link'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Award, Printer } from 'lucide-react'
+import { Award } from 'lucide-react'
 import { curriculumApi, curriculumKeys } from '@/lib/curriculum-api'
 import { useIdParam } from '@/lib/use-id-param'
 import { Button, Callout, EmptyState, PageHeader, Panel, Skeleton } from '@/ui'
@@ -19,6 +19,9 @@ import { PartyPopper } from 'lucide-react'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import { sheetFacts, type SheetSnapshot } from '@learning-hub/core/courses'
 import { CertificateSheet, SheetControls } from '@/components/CertificateSheet'
+import { CertificatePrintControls } from '@/components/CertificatePrintControls'
+import { planCertificateExport, printSetFromDesignsRoute } from '@/lib/certificate-export'
+import { apiGet } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 
 function displayExpiry(expiresAt: string | null): 'issued' | 'expired' {
@@ -31,6 +34,9 @@ function Certificate() {
   const locale = useStoredSetting<string>('language.locale')
   const t = createTranslator(locale)
   const [includeScore, setIncludeScore] = useState(false)
+  // Rule 7 of the print check: the acknowledgement belongs to this copy, so it is
+  // component state and never a stored setting.
+  const [acknowledged, setAcknowledged] = useState(false)
   const { data, isLoading, error } = useQuery({
     queryKey: curriculumKeys.certificate(id ?? 0),
     queryFn: () => curriculumApi.certificate(id!),
@@ -39,6 +45,14 @@ function Certificate() {
   const claim = useMutation({
     mutationFn: () => curriculumApi.issueCertificate(id!),
     onSuccess: () => qc.invalidateQueries({ queryKey: curriculumKeys.all }),
+  })
+  // The print set the sheet is judged against comes from the applied design, not from a
+  // constant here: a theme stores its own six roles when it is installed, and reading them
+  // is what lets the check below fail on a theme whose text is too light for paper.
+  const appliedPrint = useQuery({
+    queryKey: ['designs', 'applied-print-set'],
+    queryFn: () => apiGet<unknown>('/api/designs'),
+    staleTime: 60_000,
   })
 
   if (id === null)
@@ -71,6 +85,19 @@ function Certificate() {
         code: issued.code,
         state: issued.state === 'revoked' ? 'revoked' : displayExpiry(issued.expiresAt),
         includeScore,
+      })
+    : null
+  // The plan judges the print set the applied design stores. With no design applied, the
+  // route says the neutral set is standing in, and the sheet says so rather than passing
+  // itself off as checked against a theme.
+  const applied = printSetFromDesignsRoute(appliedPrint.data)
+  const plan = facts
+    ? planCertificateExport({
+        title: facts.title,
+        issuedAt: facts.issuedAt,
+        acknowledged,
+        print: applied.print ?? undefined,
+        printInherited: applied.inherited,
       })
     : null
 
@@ -143,14 +170,14 @@ function Certificate() {
           >
             {t.t('l9.sheet.listTitle')}
           </Link>
-          <Button
-            className="print:hidden"
-            variant="ghost"
-            icon={<Printer className="h-4 w-4" />}
-            onClick={() => window.print()}
-          >
-            {t.t('l9.sheet.print')}
-          </Button>
+          {plan ? (
+            <CertificatePrintControls
+              plan={plan}
+              acknowledged={acknowledged}
+              onAcknowledge={setAcknowledged}
+              label={t.t('l9.sheet.print')}
+            />
+          ) : null}
         </>
       )}
     </div>
