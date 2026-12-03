@@ -259,3 +259,54 @@ describe('fts ranking (bm25, per kind)', () => {
     }
   })
 })
+
+describe('engine-marked snippets (QRY-005)', () => {
+  it('marks the token the engine matched, not the letters the old client regex found', async () => {
+    const notesRepo = (await import('../src/index')).notes
+    db.insert(notesRepo)
+      .values({ title: 'Words that start alike', content: 'The concatenate helper runs before the cat naps.' })
+      .run()
+    const result = searchAll(db, 'cat', 24, { kind: 'note' })
+    const hit = result.hits.find((h) => h.title === 'Words that start alike')!
+    expect(hit).toBeTruthy()
+    // The engine marked the word `cat` and nothing inside `concatenate`: the old client regex
+    // marked the three letters `cat` inside it, which the engine never matched.
+    const marks = hit.snippetRanges.map((r) => hit.snippet.slice(r.start, r.end))
+    expect(marks).toEqual(['cat'])
+    expect(hit.snippet).toContain('concatenate')
+    // The text sent is the stored text: no marker characters leak to the client.
+    expect(hit.snippet).not.toMatch(/[\uE000\uE001]/u)
+    expect(hit.matchCount).toBe(marks.length)
+  })
+
+  it('counts every match in the window and keeps the snippet within 160 characters', async () => {
+    const notesRepo = (await import('../src/index')).notes
+    db.insert(notesRepo)
+      .values({ title: 'Repetition note', content: 'alpha beta alpha gamma alpha delta' })
+      .run()
+    const hit = searchAll(db, 'alpha', 24, { kind: 'note' }).hits.find((h) => h.title === 'Repetition note')!
+    expect(hit.matchCount).toBe(3)
+    expect(hit.snippet.length).toBeLessThanOrEqual(160)
+    expect(hit.snippetRanges.map((r) => hit.snippet.slice(r.start, r.end))).toEqual([
+      'alpha',
+      'alpha',
+      'alpha',
+    ])
+  })
+})
+
+describe('counts per kind (QRY-006)', () => {
+  it('counts what each kind would return for the query', async () => {
+    const { countAll } = await import('../src/index')
+    const counts = countAll(db, 'alpha')
+    expect(counts.note).toBeGreaterThanOrEqual(1)
+    expect(counts.card).toBe(0)
+    expect(Object.keys(counts).length).toBe(17)
+  })
+
+  it('counts nothing for an empty query', async () => {
+    const { countAll } = await import('../src/index')
+    const counts = countAll(db, '   ')
+    expect(Object.values(counts).every((n) => n === 0)).toBe(true)
+  })
+})

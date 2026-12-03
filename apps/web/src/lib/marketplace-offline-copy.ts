@@ -26,6 +26,29 @@ const EN = {
   reasonIntegrity: 'The package failed its integrity check.',
   reasonVersion: 'This version changed or cannot be installed on your app version.',
   reasonUnavailable: 'This theme is no longer available.',
+  detailNeedsConnection: '{name}: details need a connection.',
+  detailNeedsConnectionBare: 'Details need a connection.',
+  retry: 'Retry',
+  retryWaiting: 'Retry (available when you are online)',
+  storageTitle: 'Offline storage',
+  storageSavedPages: 'Saved pages',
+  storageQueued: 'Queued installs',
+  storageSavedPagesNote:
+    'Removes saved pages and the saved catalog. They download again when you browse online.',
+  storageQueuedNote: 'Cancels the queued installs. Nothing installed is removed.',
+  storageAllNote:
+    'Removes every saved page and cancels queued installs. Installed themes stay installed.',
+  storageClear: 'Clear',
+  storageClearAll: 'Clear all',
+  storageConfirmQueued: 'This cancels {n} queued installs. Continue?',
+  storageConfirmQueuedOne: 'This cancels 1 queued install. Continue?',
+  storageConfirm: 'Yes, clear',
+  storageBack: 'Keep',
+  storageCleared: 'Cleared.',
+  storageEmpty: 'Nothing is saved on this device.',
+  storageInstalledSafe:
+    'Your installed themes and your own pages are never counted or removed here.',
+  count: '{n}',
   unit: {
     minute: ['{n} minute ago', '{n} minutes ago'],
     hour: ['{n} hour ago', '{n} hours ago'],
@@ -52,6 +75,26 @@ const AR = {
   reasonIntegrity: 'فشلت حزمة التثبيت في فحص السلامة.',
   reasonVersion: 'تغيّر هذا الإصدار أو لا يمكن تثبيته على إصدار تطبيقك.',
   reasonUnavailable: 'لم يعد هذا التصميم متاحًا.',
+  detailNeedsConnection: '{name}: التفاصيل تحتاج إلى اتصال.',
+  detailNeedsConnectionBare: 'التفاصيل تحتاج إلى اتصال.',
+  retry: 'أعد المحاولة',
+  retryWaiting: 'أعد المحاولة (تتاح عند عودة الاتصال)',
+  storageTitle: 'التخزين دون اتصال',
+  storageSavedPages: 'الصفحات المحفوظة',
+  storageQueued: 'التثبيتات المنتظرة',
+  storageSavedPagesNote: 'يزيل الصفحات المحفوظة والفهرس المحفوظ. تُنزَّل من جديد عند التصفح متصلًا.',
+  storageQueuedNote: 'يلغي التثبيتات المنتظرة. لا يُزال شيء مثبَّت.',
+  storageAllNote: 'يزيل كل الصفحات المحفوظة ويلغي التثبيتات المنتظرة. تبقى التصاميم المثبَّتة مثبَّتة.',
+  storageClear: 'امسح',
+  storageClearAll: 'امسح الكل',
+  storageConfirmQueued: 'سيُلغى {n} تثبيتات منتظرة. هل تتابع؟',
+  storageConfirmQueuedOne: 'سيُلغى تثبيت واحد منتظر. هل تتابع؟',
+  storageConfirm: 'نعم، امسح',
+  storageBack: 'أبقِ',
+  storageCleared: 'تم المسح.',
+  storageEmpty: 'لا شيء محفوظ على هذا الجهاز.',
+  storageInstalledSafe: 'التصاميم المثبَّتة وصفحاتك لا تُحسب ولا تُزال هنا.',
+  count: '{n}',
   unit: {
     minute: ['قبل دقيقة', 'قبل {n} دقائق'],
     hour: ['قبل ساعة', 'قبل {n} ساعات'],
@@ -71,6 +114,14 @@ type Key = Exclude<keyof Copy, 'unit'>
 
 function fill(text: string, params?: Record<string, string | number>): string {
   return params ? text.replace(/\{(\w+)\}/g, (_, k: string) => String(params[k] ?? '')) : text
+}
+
+/** Every string, for the guard that offline copy never says "not found" (MKT-905 rule 7). */
+export function allOfflineStrings(lang: OfflineLang): string[] {
+  const table: Copy = lang === 'ar' ? AR : EN
+  return Object.entries(table).flatMap(([, v]) =>
+    typeof v === 'string' ? [v] : Object.values(v).flat(),
+  )
 }
 
 export function offlineCopy(lang: OfflineLang) {

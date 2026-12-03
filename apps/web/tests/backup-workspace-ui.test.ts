@@ -2,6 +2,8 @@ import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { WorkspaceBackupView, type VerifyReportRow } from '@/components/pages/WorkspaceBackupPanel'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+const en = createTranslator('en').t
 
 const render = (
   over: { report?: VerifyReportRow | null; busy?: boolean; error?: string | null } = {},
@@ -58,7 +60,7 @@ describe('restoring from a backup file', () => {
   it('offers the restore input with the merge note', () => {
     const html = render()
     expect(html).toContain('Restore pages from a backup file')
-    expect(html).toContain('Nothing already here is changed.')
+    expect(html).toContain(en('backup.workspace.restore-hint'))
   })
 
   it('says how many pages came back', () => {

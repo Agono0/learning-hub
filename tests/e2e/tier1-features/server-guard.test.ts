@@ -151,19 +151,23 @@ describe('server guard: pure decisions', () => {
     expect(checkRequest(req(), { ...base, exposed: false }).ok).toBe(true)
   })
 
-  it('GET /healthz is the one route open without a token; /health and other methods are not', () => {
+  it('GET /healthz and GET /readyz are the only routes open without a token; /health, /ready and other methods are not', () => {
     const exposed = { ...base, exposed: true }
     const tokened = { ...base, exposed: true, token: 'tok-123' }
     for (const cfg of [exposed, tokened, { ...base, token: 'tok-123' }]) {
       expect(checkRequest(req({ method: 'GET', url: '/healthz' }), cfg).ok).toBe(true)
       expect(checkRequest(req({ method: 'GET', url: '/healthz?x=1' }), cfg).ok).toBe(true)
+      expect(checkRequest(req({ method: 'GET', url: '/readyz' }), cfg).ok).toBe(true)
       expect(checkRequest(req({ method: 'GET', url: '/health' }), cfg).ok).toBe(false)
+      expect(checkRequest(req({ method: 'GET', url: '/ready' }), cfg).ok).toBe(false)
+      expect(checkRequest(req({ method: 'GET', url: '/readyz/' }), cfg).ok).toBe(false)
       expect(checkRequest(req({ method: 'GET', url: '/healthz/' }), cfg).ok).toBe(false)
       expect(checkRequest(req({ method: 'GET', url: '/healthzz' }), cfg).ok).toBe(false)
       expect(checkRequest(req({ method: 'GET', url: '/x/healthz' }), cfg).ok).toBe(false)
       expect(checkRequest(req({ method: 'GET', url: '/' }), cfg).ok).toBe(false)
       for (const method of ['HEAD', 'POST', 'PUT', 'DELETE', 'OPTIONS', 'get']) {
         expect(checkRequest(req({ method, url: '/healthz' }), cfg).ok, method).toBe(false)
+        expect(checkRequest(req({ method, url: '/readyz' }), cfg).ok, method).toBe(false)
       }
     }
     // the Host check still applies, so a rebinding hostname gets nothing, not even liveness

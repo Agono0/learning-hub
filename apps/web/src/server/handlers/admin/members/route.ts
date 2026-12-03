@@ -17,6 +17,8 @@ const querySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
+  // Refuse an anonymous caller for its identity before its parameters are judged.
+  requirePrincipal(req)
   const { workspaceId, cursor, limit } = readQuery(req, querySchema)
   // members.read, not just a session: the list names every member's role and address.
   const principal = requirePrincipal(req, { capability: 'members.read', workspaceId })

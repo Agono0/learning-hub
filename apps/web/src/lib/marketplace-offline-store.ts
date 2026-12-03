@@ -24,6 +24,7 @@ import {
   type QueuedInstall,
   type StepOutcome,
 } from '@learning-hub/core/marketplace'
+import { formatNumber, localeNumberingSystem } from '@learning-hub/core'
 
 const DETAIL_KEY = 'lh.marketplace.offline.v1'
 const QUEUE_KEY = 'lh.marketplace.installq.v1'
@@ -124,7 +125,10 @@ export function loadResults(store: Store | null = defaultStore()): InstallFlushR
   return Array.isArray(parsed) ? parsed : []
 }
 
-export function saveResults(results: readonly InstallFlushResult[], store: Store | null = defaultStore()) {
+export function saveResults(
+  results: readonly InstallFlushResult[],
+  store: Store | null = defaultStore(),
+) {
   if (results.length === 0) {
     try {
       store?.removeItem(RESULTS_KEY)
@@ -223,4 +227,63 @@ export async function flushInstallQueue(deps: FlushDeps): Promise<{
     if (settled.stop) break
   }
   return { queue, results: ran }
+}
+
+/* --------------------------- size and clearing (MKT-906) --------------------------- */
+
+export interface CacheSizes {
+  /** Saved item pages and the saved catalog page, in bytes. */
+  savedPages: number
+  /** Number of queued installs. They hold no files, so the byte count is not shown for them. */
+  queuedInstalls: number
+}
+
+/** What the marketplace keeps on this device. Installed themes and the reader's own pages are never counted. */
+export function cacheSizes(
+  deviceId: string,
+  catalogBytes: number,
+  store: Store | null = defaultStore(),
+): CacheSizes {
+  const detail = loadEntries(store).reduce((sum, e) => sum + (e.byteSize || 0), 0)
+  return {
+    savedPages: detail + catalogBytes,
+    queuedInstalls: loadQueue(deviceId, store).filter((q) => q.status === 'pending').length,
+  }
+}
+
+/** Clear saved pages (the item pages here; the caller clears the catalog page with its own helper). */
+export function clearSavedDetails(store: Store | null = defaultStore()): void {
+  try {
+    store?.removeItem(DETAIL_KEY)
+  } catch {
+    /* storage unavailable: nothing to clear */
+  }
+}
+
+/** Cancel every queued install. Returns how many were cancelled. */
+export function clearQueuedInstalls(
+  deviceId: string,
+  store: Store | null = defaultStore(),
+): number {
+  const n = loadQueue(deviceId, store).filter((q) => q.status === 'pending').length
+  saveQueue([], deviceId, store)
+  return n
+}
+
+/** A number in the reader's own digits for the panel's language, through the core formatter. */
+export function formatCacheNumber(
+  value: number,
+  lang: 'en' | 'ar',
+  options?: Intl.NumberFormatOptions,
+): string {
+  const locale = lang === 'ar' ? 'ar-EG' : 'en-US'
+  return formatNumber(value, locale, options, localeNumberingSystem(locale))
+}
+
+/** "12 KB" or "1.4 MB" in the reader's digits. Under 1 MB it says KB so a small cache does not read "0 MB". */
+export function formatCacheBytes(bytes: number, lang: 'en' | 'ar'): string {
+  const nf = { format: (n: number) => formatCacheNumber(n, lang, { maximumFractionDigits: 1 }) }
+  const mb = 1024 * 1024
+  if (bytes >= mb) return `${nf.format(bytes / mb)} ${lang === 'ar' ? 'م.ب' : 'MB'}`
+  return `${nf.format(Math.max(bytes > 0 ? 1 : 0, Math.round(bytes / 1024)))} ${lang === 'ar' ? 'ك.ب' : 'KB'}`
 }

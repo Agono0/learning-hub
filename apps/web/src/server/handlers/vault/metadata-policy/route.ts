@@ -19,9 +19,11 @@ import {
   REMAINING_INFERENCE_KEY,
 } from '@learning-hub/core/vault/sync'
 import { withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
-export const GET = withRoute(async () =>
-  Response.json({
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
+  return Response.json({
     ...metadataPolicy(),
     buckets: bucketSizes(),
     maxItemBytes: MAX_ITEM_BYTES,
@@ -32,5 +34,5 @@ export const GET = withRoute(async () =>
       remainingKey: REMAINING_INFERENCE_KEY,
       noCoverKey: NO_COVER_TRAFFIC_KEY,
     },
-  }),
-)
+  })
+})

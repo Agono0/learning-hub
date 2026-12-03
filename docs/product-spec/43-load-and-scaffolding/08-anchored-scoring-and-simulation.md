@@ -26,7 +26,7 @@ Existing coverage: DISC-609, DISC-949 and PLAT-1077 state the engine, route and 
   - [ ] A justification of constraint keywords with no sentence structure does not reach full CPR (proposed; fails today).
 - **Test plan:** Engine tests for the three checks; the second and third pin a decision when changed.
 - **Sources:** `packages/core/src/anchored/anchored-engine.ts` (read, lines 173 to 378), `packages/core/src/anchored/content.ts` (read, case ids and constraint ids only).
-- **Baseline:** [~] scoring works as coded in `anchored-engine.ts`; the decision is never compared with the case's best decision.
+- **Baseline:** [x] corrected Dec 2: `packages/core/src/anchored/anchored-engine.ts:356` compares the submission with the case's best decision through `decisionAgreesWithCase` (`:190`), so a wrong `finalDecisionChoice` is not approved.
 - **Arabic and RTL:** The keyword match splits constraint names on whitespace and lowercases them, and requires the English constraint words to appear in the justification, so an Arabic justification scores 0 on the constraint part.
 
 ### CLO-113 AS-BUILT: the sensitivity simulation is real for one case and invented for the other four
