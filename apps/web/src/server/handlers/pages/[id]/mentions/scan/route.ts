@@ -12,8 +12,8 @@ import { guard, pageScope } from '../../../../links/_shared'
 type Context = { params: Promise<{ id: string }> }
 
 export const POST = withRoute(async (req: Request, ctx: Context) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.edit')
   return Response.json(guard(() => scanPageMentions(workspaceId, id)))
 })

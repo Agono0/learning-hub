@@ -1,6 +1,6 @@
 # 12.29 History of a workspace archive
 
-Repo facts checked at commit 37105ab against `packages/db/src/schema.ts` (no archived state column on workspaces), COL-182 (archiving a workspace), COL-184 (deleting a workspace), COL-031 (roles and permission matrix), HIS-022 (history retention), HIS-203 (retention and export). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
+Repo facts checked at commit 37105ab against `packages/db/src/schema.ts`: `workspaces` has no archived state, only `state` ('active' | 'held-for-support' | 'read-only-deleting') and `deletedAt`; the word archive in the tree belongs to member removal, where `workspace_members.removal_branch` takes 'transfer' | 'archive' | 'delete' for what happens to a removed member's content (`removeMember`, `packages/db/src/repos/workspace-admin.ts`). The facts above come from the schema and the state type, not from a function: there is no `archiveWorkspace`, no `archivedAt` on `workspaces` and no archive route in `packages` or `apps`, so every baseline below is written from the table and the state union rather than from a code path. The only writer of a non-active state is `packages/db/src/repos/workspace-admin.ts:713`, which sets `read-only-deleting`, and `packages/db/src/repos/owner-auth.ts:316` states how `held-for-support` and `read-only-deleting` are treated when seating a session. Also checked: COL-182 (archiving a workspace), COL-184 (deleting a workspace), COL-031 (roles and permission matrix), HIS-022 (history retention), HIS-203 (retention and export). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 Archiving a workspace is a pause, not a delete. Today it is a state with no record and no stated effect on what a member sees or keeps. These entries state what archiving does to history, what a member keeps, and how an unarchive reads afterwards.
 
@@ -15,7 +15,7 @@ Archiving a workspace is a pause, not a delete. Today it is a state with no reco
   4. A second archive of an already archived workspace writes nothing.
   5. The record is written in the same transaction as the state change.
   6. A test asserts the counts are stored and a second archive writes nothing.
-- **Data:** `workspace_archive_events` (id, workspace_id, actor, at, member_count, page_count, storage_bytes); migration: new migration, number assigned at implementation.
+- **Data:** `workspace_archive_events` (id, workspace_id, actor, at, member_count, page_count, storage_bytes); migration: `workspace_archive_events` created; number assigned at merge as main max+1; file name, object id and array position set then; no number stated here.
 - **API and events:** archive path; event `workspace.archived`.
 - **UI:** an archive row in the workspace activity log with the counts.
 - **Repo placement:** `packages/core/src/archive/index.ts` (new); `packages/db/src/schema.ts`.
@@ -27,7 +27,7 @@ Archiving a workspace is a pause, not a delete. Today it is a state with no reco
   - [ ] The record shares the transaction.
 - **Test plan:** unit tests over the write; a counts-freeze test; a no-op test.
 - **Sources:** none external.
-- **Baseline:** [ ] No archived state or record exists on workspaces.
+- **Baseline:** [ ] No archived state or record exists on workspaces. `workspaces.state` offers 'active', 'held-for-support' and 'read-only-deleting' and nothing else, and the only 'archive' in the tree is a member-removal branch, so a reader looking for archive support will find the word in the wrong place. The state union is declared at `packages/db/src/schema.ts:3876-3878` with its rules (ADX-004 rule 5 for `held-for-support`, ADX-006 rule 2 for `read-only-deleting`), so a third state is a schema change with a rule behind it rather than a free string.
 - **Arabic and RTL:** Counts use Western digits; the archive sentence is Arabic-ready.
 
 ### HIS-351 What a member keeps after archiving
@@ -53,7 +53,7 @@ Archiving a workspace is a pause, not a delete. Today it is a state with no reco
   - [ ] Trash restore still works within the window.
 - **Test plan:** role tests per surface; an export test; a trash test.
 - **Sources:** none external.
-- **Baseline:** [ ] No stated effect exists for a member after archiving.
+- **Baseline:** [~] The only state effect that exists is about seating, not about reading: `owner-auth.ts:316` records that a `held-for-support` or `read-only-deleting` workspace still seats nobody, and `workspace-admin.ts:713` is where `read-only-deleting` is written. Nothing states what a member keeps in a paused workspace - readable content, absent edit controls, working export - because no archived state exists to attach it to.
 - **Arabic and RTL:** The banner sentence is Arabic-ready and the archive date follows the learner's calendar setting.
 
 ### HIS-352 History inside an archived workspace
@@ -79,7 +79,7 @@ Archiving a workspace is a pause, not a delete. Today it is a state with no reco
   - [ ] History export works.
 - **Test plan:** unit tests per surface; a retention test with a fixed clock; a restore refusal test.
 - **Sources:** none external.
-- **Baseline:** [ ] No stated history behaviour exists for an archived workspace.
+- **Baseline:** [ ] No stated history behaviour exists for an archived workspace. One half would hold by default rather than by design: retention runs from a per-workspace column (`historyRetentionDays`, spec 12 HIS-022) and checks no state, so rule 3's "retention keeps running" is already how the sweep behaves; what has no answer is rule 2, that no new history is written while archived, because no write path checks for a state at all.
 - **Arabic and RTL:** Read-only labels are Arabic-ready; dates follow the learner's calendar setting.
 
 ### HIS-353 Unarchiving
@@ -131,7 +131,7 @@ Archiving a workspace is a pause, not a delete. Today it is a state with no reco
   - [ ] Archived workspaces do not count toward the workspace count.
 - **Test plan:** unit tests over the counts; a delete test; a component test for the split.
 - **Sources:** none external; the workspace-count rule is our proposal.
-- **Baseline:** [ ] No archived state exists, so no quota split exists.
+- **Baseline:** [ ] No archived state exists, so no quota split exists, and there is no workspace quota read to split: `packages/db` holds no quota column or count for a workspace, so the two numbers and the total this entry asks for have nothing to read from today.
 - **Arabic and RTL:** Sizes use Western digits with localized units; labels are Arabic-ready.
 
 ### HIS-355 Archiving in export and in the audit trail
@@ -157,5 +157,5 @@ Archiving a workspace is a pause, not a delete. Today it is a state with no reco
   - [ ] Archive events are never compacted.
 - **Test plan:** unit tests over export and restore; a compaction test; a list-order test.
 - **Sources:** none external.
-- **Baseline:** [ ] Archive events are absent from export and backup.
+- **Baseline:** [~] The backup half would come for free and the export half would not: `backupAll` dumps every schema table with a per-table sha256 in a `tables` map, so an archive-events table rides into a backup as soon as it exists. Missing is everything else: no export carries archive rows, and there is no account-level audit list across workspaces.
 - **Arabic and RTL:** Rows are Arabic-ready; workspace names keep their own direction.

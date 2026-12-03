@@ -41,6 +41,8 @@ const STATUS: Record<string, number> = {
   already_requested: 409,
   not_active: 409,
   not_requested: 409,
+  // No teacher is left: the course is still listed and readable, and takes no new learner (LMS-205).
+  unstaffed: 409,
 }
 
 export const GET = withRoute(async (req: Request) => {
@@ -95,7 +97,11 @@ export const POST = withRoute(async (req: Request) => {
       const res = publishCourse(body.courseId, now, undefined, LEARNER)
       if (res.ok) return Response.json({ ok: true, publishedAt: res.publishedAt })
       return Response.json(
-        { ok: false, error: res.code, detail: { code: res.code, field: res.field } },
+        {
+          ok: false,
+          error: res.code,
+          detail: { code: res.code, field: res.field, missing: res.missing },
+        },
         { status: res.code === 'unknown_course' ? 404 : 400 },
       )
     }

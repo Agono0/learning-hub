@@ -26,7 +26,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Record schema has only a shell label.
 - **Test plan:** manual script (run a session in each shell), unit (schema test).
 - **Sources:** our design.
-- **Baseline:** `[~]` `apps/web/app/focus/page.tsx` is a web surface; installed and phone shells are not confirmed.
+- **Baseline:** `[x]` `packages/core/src/shells/shells.ts` holds the three shells, the four places they may differ, the session fields identical everywhere, the record carrying only a shell label, a missing capability stated where the user would look, and the one screen differences table; the help table itself is not built.
 - **Arabic and RTL:** The help table is translated and mirrors; shell names are not translated.
 
 ### AMB-3601 A session in a background tab
@@ -53,7 +53,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] No advance warning about throttling.
 - **Test plan:** manual script (background the tab for 10 minutes), unit (timestamp recomputation).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no background handling.
+- **Baseline:** `[x]` `packages/core/src/shells/background-tab.ts` holds the timer recomputed from timestamps, no claim that background audio continues, the audio paused mark with a line on return, animation resuming with no catch up frames, a due break or end recorded at its scheduled time, and no nagging about focus or throttling; the tab wiring is not built.
 - **Arabic and RTL:** The return line is translated; times locale formatted.
 
 ### AMB-3602 Shortcuts that differ per shell
@@ -80,7 +80,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Phone shows menu paths instead.
 - **Test plan:** unit (map completeness test), manual script (remap conflict).
 - **Sources:** our design.
-- **Baseline:** `[~]` `shortcut-overrides.ts` handles overrides; a shell column is not confirmed.
+- **Baseline:** `[x]` `packages/core/src/shells/shortcuts.ts` holds the one map with a shell column, entries filtered to what a shell can receive, a documented alternative where the browser reserves a combination, a conflicting remap refused with the conflict named, remaps local to the device, the phone menu path, and the consistency check; the shortcut help is not built.
 - **Arabic and RTL:** Key names stay Latin; the help list is translated and mirrors.
 
 ### AMB-3603 Audio differences between shells
@@ -107,7 +107,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Same mix in every shell.
 - **Test plan:** manual script per shell, review (permission flow), unit (gain parity test).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no shell audio rules.
+- **Baseline:** `[x]` `packages/core/src/shells/shell-audio.ts` holds the one line per shell about background audio with no promise beyond the platform, a pause rather than silence when a shell cannot continue, one line and a resume offer on return, a permission asked once at most in one sentence, and no shell specific gain; the help lines are not built.
 - **Arabic and RTL:** The help lines are translated; permission text uses the platform's own wording where required.
 
 ### AMB-3604 Window and screen behaviour per shell
@@ -134,7 +134,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] No session change from surface actions.
 - **Test plan:** manual script per shell, unit (widget control test).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no surface rules.
+- **Baseline:** `[x]` `packages/core/src/shells/window-behaviour.ts` holds full screen hiding chrome and leaving with escape or a corner control, a minimised desktop session running with a tray text, the browser owning escape in a tab, a widget showing text with no animation and no controls, no pause or brightness change on a full screen change, and no control calls on the widget surface; the shell surfaces are not built.
 - **Arabic and RTL:** Remaining time uses locale digits; widget text follows the workspace language.
 
 ### AMB-3605 When a shell cannot do something
@@ -161,7 +161,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Never blocks the session.
 - **Test plan:** unit (table completeness), copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no availability table.
+- **Baseline:** `[x]` `packages/core/src/shells/unavailable.ts` holds the per feature table of disabled or absent with the shells named, the help line naming the shells that have the feature, the prohibited coming soon wording, nothing blocked in the session, no shortcut entry for a shell that lacks the feature, and the table coverage check; the disabled controls are not built.
 - **Arabic and RTL:** The line is translated; shell names are not translated.
 
 ### AMB-3606 What parity does not mean
@@ -188,5 +188,5 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Phrase test enforces it.
 - **Test plan:** copy review, unit (phrase test).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no statement.
+- **Baseline:** `[x]` `packages/core/src/shells/parity-statement.ts` holds the statement that each shell is laid out for its screen while the session and record are the same, the prohibited phrases with their wording check, the single placement above the differences table, and the description of the table as a list of differences; the help screen is not built.
 - **Arabic and RTL:** The line is translated with the same limits.

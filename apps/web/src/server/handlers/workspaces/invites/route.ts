@@ -1,13 +1,18 @@
 /**
- * POST /api/workspaces/invites — create an invite (INV-001, spec 15.14).
+ * /api/workspaces/invites — create and list invites (INV-001, spec 15.14;
+ * PRM-012, 022, 025, 029).
  *
- * The five facts (workspace, address, role, inviter, expiry) are decided by
- * core; the token is returned ONCE for the email link and only its hash
- * persists (rule 8). The seat counts from acceptance, not from here
- * (ENT-004 rule 4).
+ * POST creates: the five facts (workspace, address, role, inviter, expiry)
+ * are decided by core; the token is returned ONCE for the email link and
+ * only its hash persists (rule 8). Every attempt counts against the rate
+ * counters (PRM-025 rule 2) and live pending invites hold seats (PRM-029
+ * rule 1).
+ *
+ * GET lists: live rows soonest-expiry first, expired rows apart (PRM-022
+ * rule 1), never the token (rule 4).
  */
 import { z } from 'zod'
-import { createInvite } from '@learning-hub/db'
+import { createInvite, listWorkspaceInvites } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
 import { assertMemberClaim, requirePrincipal } from '@/lib/auth'
 
@@ -17,11 +22,31 @@ const bodySchema = z.object({
   email: z.string().trim().email().max(320),
   role: z.string().trim().min(1).max(50),
   expiryDays: z.number().int().min(1).max(30).optional(),
+  seatLimit: z.number().int().min(1).nullable().optional(),
 })
 
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
   const body = await readJson(req, bodySchema)
+  // main's claim check first: the caller must be the member they say they are in
+  // that workspace, which is what makes the actorId in the body trustworthy.
   assertMemberClaim(principal, body.workspaceId, body.actorId)
-  return Response.json(createInvite(body), { status: 201 })
+  const { seatLimit, ...input } = body
+  return Response.json(createInvite(input, { seatLimit: seatLimit ?? null }), { status: 201 })
+})
+
+const listSchema = z.object({
+  workspaceId: z.string().trim().min(1).max(200),
+  viewerId: z.string().trim().min(1).max(200),
+})
+
+export const GET = withRoute(async (req: Request) => {
+  const principal = requirePrincipal(req)
+  const q = listSchema.parse({
+    workspaceId: new URL(req.url).searchParams.get('workspaceId'),
+    viewerId: new URL(req.url).searchParams.get('viewerId'),
+  })
+  // viewerId is a claim, not an identity: the caller must be that member (same check as POST).
+  assertMemberClaim(principal, q.workspaceId, q.viewerId)
+  return Response.json(listWorkspaceInvites(q))
 })

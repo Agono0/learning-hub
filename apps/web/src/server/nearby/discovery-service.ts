@@ -1,0 +1,141 @@
+/**
+ * The nearby discovery service (spec 26 DISC-001, DISC-004, DISC-010, DISC-039).
+ *
+ * One controller per process, wrapped so a route can ask it three questions: what is it doing,
+ * who has it found, and please scan. The peers come from the controller's events into a map here,
+ * which keeps the controller's own surface untouched and gives the sheet a stable list to read.
+ *
+ * Advertising stays off. Turning it on means announcing a service whose SRV record must carry the
+ * port of a listener that is actually running, and the LAN session listener is not started by any
+ * route yet, so a device that advertised now would publish a port nobody answers on. The sheet
+ * says so instead of pretending.
+ */
+import {
+  DiscoveryController,
+  type AdvertisedService,
+  type DiscoveredPeer,
+  type DiscoveryPacketTransport,
+  type DiscoveryState,
+} from '@learning-hub/core'
+import { createMdnsTransport } from './mdns-transport'
+
+export interface DiscoveryView {
+  state: DiscoveryState
+  /** False until a LAN listener exists to point the SRV record at. */
+  advertising: boolean
+  /** Why advertising cannot be turned on yet, or null once it can. */
+  advertisingUnavailable: string | null
+  /** Peers that answered and are not lost, best first. */
+  peers: DiscoveredPeer[]
+  /** The last transport failure, cleared by a successful scan. */
+  error: string | null
+}
+
+export interface DiscoveryServiceOptions {
+  /** Test seam: a transport built without a real socket. */
+  transportFactory?: (
+    onMessage: (bytes: Uint8Array) => void,
+    onError: (message: string) => void,
+  ) => DiscoveryPacketTransport
+  now?: () => number
+}
+
+const ADVERTISING_UNAVAILABLE = 'no LAN listener is running to advertise'
+
+export interface DiscoveryService {
+  view(): DiscoveryView
+  /** Starts a scan; a scan already running is restarted, never stacked (DISC-010 rule 6). */
+  start(instanceName: string): Promise<DiscoveryView>
+  stop(): DiscoveryView
+}
+
+/** Orders peers for display: resolved first, then by name, so a usable device is at the top. */
+export function sortDiscoveredPeers(peers: readonly DiscoveredPeer[]): DiscoveredPeer[] {
+  return [...peers].sort((a, b) => {
+    if (a.state !== b.state) {
+      if (a.state === 'resolved') return -1
+      if (b.state === 'resolved') return 1
+    }
+    return a.instanceName.localeCompare(b.instanceName)
+  })
+}
+
+export function createDiscoveryService(options: DiscoveryServiceOptions = {}): DiscoveryService {
+  const peers = new Map<string, DiscoveredPeer>()
+  let state: DiscoveryState = 'idle'
+  let error: string | null = null
+  let controller: DiscoveryController | null = null
+
+  const view = (): DiscoveryView => ({
+    state,
+    advertising: false,
+    advertisingUnavailable: ADVERTISING_UNAVAILABLE,
+    peers: sortDiscoveredPeers([...peers.values()].filter((peer) => peer.state !== 'lost')),
+    error,
+  })
+
+  const build = (instanceName: string): DiscoveryController => {
+    let inbound: (bytes: Uint8Array) => void = () => undefined
+    const transport = options.transportFactory
+      ? options.transportFactory(
+          (bytes) => inbound(bytes),
+          (message) => {
+            error = message
+          },
+        )
+      : createMdnsTransport({
+          onMessage: (bytes) => inbound(bytes),
+          onError: (message) => {
+            error = message
+          },
+        })
+
+    const service: AdvertisedService = {
+      instanceName: instanceName.trim().slice(0, 30) || 'this device',
+      // No listener is bound yet, so the port is a placeholder that advertising never publishes.
+      port: 0,
+      hostName: 'this-device.local.',
+      addresses: [],
+      txt: { version: 1, capabilities: [], deviceId: 'unadvertised' },
+    }
+
+    const next = new DiscoveryController({
+      service,
+      deviceId: 'unadvertised',
+      transport,
+      interfaces: () => ['wifi'],
+      now: options.now,
+    })
+    inbound = (bytes) => next.handleMessage(bytes, 'wifi')
+    next.onEvent((event) => {
+      if (event.type === 'found' || event.type === 'resolved') {
+        peers.set(event.peer.fqdn, event.peer)
+      } else if (event.type === 'lost') {
+        // The event carries the name, not the peer: drop every fqdn that showed that name.
+        for (const [key, peer] of peers) {
+          if (peer.instanceName === event.instanceName) peers.delete(key)
+        }
+      }
+      state = next.currentState
+    })
+    return next
+  }
+
+  return {
+    view,
+    async start(instanceName: string): Promise<DiscoveryView> {
+      error = null
+      if (!controller) controller = build(instanceName)
+      controller.start('continuous')
+      // A transport that could not open a socket leaves its message here: that is the honest state.
+      state = error ? 'error' : controller.currentState
+      return view()
+    },
+    stop(): DiscoveryView {
+      controller?.stop()
+      controller = null
+      state = 'idle'
+      return view()
+    },
+  }
+}
