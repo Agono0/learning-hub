@@ -1,0 +1,39 @@
+/**
+ * GET /api/reading/[id]/search?q= — search inside one book (18/25 EPB-005).
+ *
+ * Local: it reads the chapters or page text layers this device already stored for the book, and nothing leaves it. A
+ * reflowed book is searched chapter by chapter; a fixed book page by page, over the text layer each page carried at
+ * import, so a book of pure pictures answers with no hits rather than an error.
+ */
+import { chapterPlainText, searchBook, cleanBookQuery, type BookSearchUnit } from '@learning-hub/core'
+import { getBook, listBookPages } from '@learning-hub/db'
+import { ApiError, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
+
+function parseId(id: string): number {
+  const sourceId = Number(id)
+  if (!Number.isInteger(sourceId) || sourceId <= 0) throw new ApiError(400, 'invalid id')
+  return sourceId
+}
+
+export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
+  requirePrincipal(req)
+  const { id } = await ctx.params
+  const sourceId = parseId(id)
+  const stored = getBook(sourceId)
+  if (!stored) throw new ApiError(404, 'not a book')
+
+  const query = cleanBookQuery(new URL(req.url).searchParams.get('q') ?? '')
+  const pages = listBookPages(sourceId)
+  const fixed = pages.length > 0
+  const units: BookSearchUnit[] = fixed
+    ? pages.map((page) => ({ ordinal: page.ordinal, title: '', text: page.textLayer ?? '' }))
+    : stored.chapters.map((chapter) => ({
+        ordinal: chapter.ordinal,
+        title: chapter.title,
+        // The text the reader draws, so a hit's offsets count in what is on screen and not in the markdown behind it.
+        text: chapterPlainText(chapter.markdown),
+      }))
+
+  return Response.json({ sourceId, layout: fixed ? 'fixed' : 'reflow', ...searchBook(units, query) })
+})

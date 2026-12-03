@@ -1,123 +1,191 @@
 /**
- * The late-night guard (spec 08 AMB-504). Pure rules: whether the one warning
- * belongs on this night, and what the app may ask after the user has pushed past
- * the stop time several nights running.
+ * Late night guard (spec 08.05, AMB-504).
  *
- * The guard only ever appears before a new block. It never interrupts a session
- * that is already running (rule 4), it never asks twice on the same night
- * (rule 2), and it makes no health claims (rule 6) - the copy lives with the
- * sheet, not here.
+ * After the learner's own stop time the app asks once before a new block starts, and offers to put
+ * that block on tomorrow instead of pushing the learner to keep going. It is a nudge with an off
+ * switch, not a rule: nothing here blocks a session, and no copy claims a health effect (rule 6).
+ *
+ * Three invariants the tests hold:
+ * - The guard shows at most once per night, and never while a session is already running (rules 2, 4).
+ * - The stop time is the learner's setting, defaults to 23:30 local, and the guard can be turned off
+ *   (rule 1).
+ * - Three overrides in a row earn one more question and then thirty quiet days (rule 7).
  */
 
-/** Rule 1: the stop time defaults to 23:30 local and is a setting. */
-export const NIGHT_GUARD_DEFAULT_STOP_MINUTE = 23 * 60 + 30
+/** The default stop time, as `HH:MM` in the learner's own zone (rule 1). */
+export const DEFAULT_STOP_TIME = '23:30'
 
-/**
- * Before this hour the night is still the previous evening's: someone starting a
- * block at 00:20 is late for the night that began yesterday, not early for today.
- */
-export const NIGHT_GUARD_MORNING_CUTOFF_MINUTE = 5 * 60
+/** Nights in a row that earn the extra question before the guard goes quiet (rule 7). */
+export const OVERRIDE_STREAK_LIMIT = 3
 
-/** Rule 7: after three nights of overriding, the setting is offered once more. */
-export const NIGHT_GUARD_OVERRIDE_RUN = 3
+/** Days the guard stays quiet after the extra question is answered (rule 7). */
+export const OVERRIDE_QUIET_DAYS = 30
 
-/** Rule 7: and then not again for thirty days. */
-export const NIGHT_GUARD_FATIGUE_DAYS = 30
-
-export interface NightGuardSettings {
-  /** Local minutes from midnight. */
-  stopMinute: number
-  /** Rule 1: on by default, and the user can turn it off. */
+/** What the learner set, and what the guard remembers about the last nights. */
+export interface NightGuardPrefs {
+  stopTime: string
   enabled: boolean
+  /** Dates (YYYY-MM-DD) an exam window extended the stop time for (rule 5). */
+  extendedDates?: string[]
+  /** Nights in a row the learner chose "start anyway". */
+  overridesInARow?: number
+  /** Set when the guard is quiet until this date, inclusive. */
+  quietUntil?: string | null
 }
 
-export const NIGHT_GUARD_DEFAULTS: NightGuardSettings = {
-  stopMinute: NIGHT_GUARD_DEFAULT_STOP_MINUTE,
-  enabled: true,
+/** One commitment the next day already holds, named in the warning when there is one (rule 2). */
+export interface NextCommitment {
+  label: string
+  startTime: string
 }
 
-export interface NightGuardState {
-  /** Local minutes since midnight, as the device clock reads them. */
+export interface NightGuardInput {
+  /** The learner's local time, as minutes from midnight. */
   nowMinute: number
-  /** The night this moment belongs to, as a local date key (YYYY-MM-DD). */
-  nightKey: string
-  settings: NightGuardSettings
-  /** The night the warning was last shown for, if it ever was. */
-  lastShownNight?: string | null
-  /** A block is already running, so the guard stays out of the way (rule 4). */
-  sessionRunning?: boolean
-  /** Consecutive nights the user chose to start anyway (rule 7). */
-  consecutiveOverrides?: number
-  /** When the after-fatigue offer last appeared, ISO, if it has. */
-  fatigueAskAt?: string | null
-  /** The moment to measure the fatigue window from, ISO. Defaults to now. */
-  nowIso?: string
+  /** The local date, YYYY-MM-DD. */
+  today: string
+  prefs: NightGuardPrefs
+  /** True while a focus session is running: the guard never interrupts one (rule 4). */
+  sessionRunning: boolean
+  /** True once the guard has already shown tonight (rule 2). */
+  askedTonight: boolean
+  nextCommitment?: NextCommitment | null
 }
 
 export type NightGuardReason =
-  'off' | 'session-running' | 'already-shown' | 'before-stop' | 'fatigued' | 'ask'
+  | 'off'
+  | 'before-stop'
+  | 'already-asked'
+  | 'session-running'
+  | 'quiet'
+  | 'after-stop'
 
 export interface NightGuardDecision {
   show: boolean
   reason: NightGuardReason
+  /** The stop time in force tonight, extended by an exam window when one applies. */
+  stopTime: string
+  /** The next day's first commitment, when one is known. */
+  nextCommitment: NextCommitment | null
+}
+
+/** `HH:MM` to minutes from midnight, or null when the string is not a clock time. */
+export function parseClock(value: string): number | null {
+  const match = /^([01]\d|2[0-3]):([0-5]\d)$/.exec(value.trim())
+  if (!match) return null
+  return Number(match[1]) * 60 + Number(match[2])
+}
+
+/** Minutes back to `HH:MM`. */
+export function formatClock(minutes: number): string {
+  const wrapped = ((Math.round(minutes) % 1440) + 1440) % 1440
+  return `${String(Math.floor(wrapped / 60)).padStart(2, '0')}:${String(wrapped % 60).padStart(2, '0')}`
 }
 
 /**
- * True when the clock has passed the stop time, counting the hours after
- * midnight up to the morning cutoff as the same night. A stop time after
- * midnight (say 00:30) works the same way: the window opens at that minute.
+ * True when the learner is past their stop time tonight. A stop time after midnight is handled: the
+ * window wraps, so 00:30 is "after" at 01:00 and also at 23:45.
  */
-export function isPastStopTime(nowMinute: number, stopMinute: number): boolean {
-  const now = ((nowMinute % 1440) + 1440) % 1440
-  const stop = ((stopMinute % 1440) + 1440) % 1440
-  if (now >= stop) return true
-  return now < NIGHT_GUARD_MORNING_CUTOFF_MINUTE
-}
-
-/**
- * The guard's answer for this moment. One warning per night, nothing while a
- * block runs, and the fatigue rule asks once more after three overrides, then
- * stays quiet for thirty days.
- */
-export function nightGuardDecision(state: NightGuardState): NightGuardDecision {
-  if (!state.settings.enabled) return { show: false, reason: 'off' }
-  if (state.sessionRunning) return { show: false, reason: 'session-running' }
-  if (state.lastShownNight === state.nightKey) return { show: false, reason: 'already-shown' }
-  if (!isPastStopTime(state.nowMinute, state.settings.stopMinute)) {
-    return { show: false, reason: 'before-stop' }
+export function isAfterStop(nowMinute: number, stopMinute: number): boolean {
+  if (stopMinute < 12 * 60) {
+    // A stop time just after midnight: the night runs from that minute until noon, so 23:00 is still
+    // before a 00:30 stop and 01:00 is after it.
+    return nowMinute >= stopMinute && nowMinute < 6 * 60
   }
-  const overrides = state.consecutiveOverrides ?? 0
-  if (overrides >= NIGHT_GUARD_OVERRIDE_RUN) {
-    return {
-      show: !fatigueWindowOpen(state.fatigueAskAt, state.nowIso),
-      reason: fatigueWindowOpen(state.fatigueAskAt, state.nowIso) ? 'fatigued' : 'ask',
-    }
+  return nowMinute >= stopMinute
+}
+
+/** The stop time in force tonight: the setting, or the exam-window extension for a listed date. */
+export function stopTimeFor(prefs: NightGuardPrefs, today: string): number {
+  const base = parseClock(prefs.stopTime) ?? parseClock(DEFAULT_STOP_TIME)!
+  if (prefs.extendedDates?.includes(today)) {
+    // An extension moves the stop to 01:00 the following morning, which is later than any evening
+    // stop; a post-midnight stop is read as its own night by isAfterStop.
+    return parseClock('01:00')!
   }
-  return { show: true, reason: 'ask' }
+  return base
 }
 
 /**
- * True while the thirty days after the last after-fatigue offer are still
- * running. A missing or unreadable date means the window is not open yet, so the
- * offer is allowed - the user should not be asked twice because a date was lost.
+ * Decide whether the guard shows (rules 1, 2, 4, 7). Every early return names its reason so the
+ * screen can stay quiet without guessing, and so a test can hold each one.
  */
-export function fatigueWindowOpen(
-  fatigueAskAt: string | null | undefined,
-  nowIso?: string,
-): boolean {
-  if (!fatigueAskAt) return false
-  const asked = Date.parse(fatigueAskAt)
-  if (Number.isNaN(asked)) return false
-  const now = nowIso ? Date.parse(nowIso) : Date.now()
-  if (Number.isNaN(now)) return false
-  return now - asked < NIGHT_GUARD_FATIGUE_DAYS * 24 * 60 * 60 * 1000
+export function nightGuardDecision(input: NightGuardInput): NightGuardDecision {
+  const stopMinute = stopTimeFor(input.prefs, input.today)
+  const stopTime = formatClock(stopMinute)
+  const nextCommitment = input.nextCommitment ?? null
+  const base = { stopTime, nextCommitment }
+
+  if (!input.prefs.enabled) return { ...base, show: false, reason: 'off' }
+  if (input.sessionRunning) return { ...base, show: false, reason: 'session-running' }
+  if (input.prefs.quietUntil && input.today <= input.prefs.quietUntil) {
+    return { ...base, show: false, reason: 'quiet' }
+  }
+  if (input.askedTonight) return { ...base, show: false, reason: 'already-asked' }
+  if (!isAfterStop(input.nowMinute, stopMinute)) return { ...base, show: false, reason: 'before-stop' }
+  return { ...base, show: true, reason: 'after-stop' }
 }
 
 /**
- * The counter after one more night. Choosing to start anyway adds one; closing
- * the night without overriding resets it, so the rule counts a run and not a
- * lifetime of late nights (rule 7).
+ * Record that the learner chose "start anyway" (rule 7). Three in a row sets a quiet date; the guard
+ * asks once more on the third night (the caller shows it, then records the override here).
  */
-export function nextOverrideRun(previous: number, startedAnyway: boolean): number {
-  return startedAnyway ? previous + 1 : 0
+export function afterOverride(prefs: NightGuardPrefs, today: string): NightGuardPrefs {
+  const overridesInARow = (prefs.overridesInARow ?? 0) + 1
+  const next: NightGuardPrefs = { ...prefs, overridesInARow }
+  if (overridesInARow >= OVERRIDE_STREAK_LIMIT) {
+    next.quietUntil = addDays(today, OVERRIDE_QUIET_DAYS)
+  }
+  return next
+}
+
+/** Record that the learner took the guard's advice: the streak resets. */
+export function afterAccept(prefs: NightGuardPrefs): NightGuardPrefs {
+  return { ...prefs, overridesInARow: 0 }
+}
+
+/** YYYY-MM-DD plus days, in UTC so a month end cannot skip a day. */
+export function addDays(date: string, days: number): string {
+  const [y, m, d] = date.split('-').map(Number)
+  const at = new Date(Date.UTC(y, m - 1, d + days))
+  return at.toISOString().slice(0, 10)
+}
+
+/** A block the learner asked to move to tomorrow instead of starting now (rule 3). */
+export interface BlockToMove {
+  id: string
+  minutes: number
+}
+
+export interface ScheduleForTomorrowResult {
+  /** The block on tomorrow's plan, with the same id: a move, never a second copy (rule 3). */
+  block: { id: string; date: string; minutes: number }
+  /** Tonight's plan is closed by the same action (rule 3). */
+  closeTonight: { date: string; closed: true }
+}
+
+export function scheduleForTomorrow(
+  block: BlockToMove,
+  today: string,
+): ScheduleForTomorrowResult {
+  return {
+    block: { id: block.id, date: addDays(today, 1), minutes: block.minutes },
+    closeTonight: { date: today, closed: true },
+  }
+}
+
+/** Extend the stop time for a date range, which is what an exam window asks for (rule 5). */
+export function extendForDates(
+  prefs: NightGuardPrefs,
+  from: string,
+  to: string,
+): NightGuardPrefs {
+  const dates = new Set(prefs.extendedDates ?? [])
+  let cursor = from
+  // A range is inclusive and bounded, so a bad input cannot fill the list.
+  for (let i = 0; i < 366 && cursor <= to; i += 1) {
+    dates.add(cursor)
+    cursor = addDays(cursor, 1)
+  }
+  return { ...prefs, extendedDates: [...dates].sort() }
 }

@@ -2,7 +2,9 @@
  * /api/curriculum/lessons/:id — the lesson player.
  * GET  → theory, worked examples, key terms, resources, reflection prompts,
  *        the lesson's exercise cards, progress and prev/next lesson ids.
- * POST { action: 'start' | 'time' | 'complete' | 'reopen', timeSpentSec?, reflections? }
+ * POST { action: 'start' | 'time' | 'complete' | 'reopen', reflections? }
+ *      'time' is kept so an older client's report is accepted, and it records nothing: no study
+ *      time is stored (LMS-206 rule 1).
  *      'complete' awards lesson XP exactly once (first completion).
  */
 import { z } from 'zod'
@@ -14,42 +16,35 @@ import { notFound, routeId, type IdContext } from '../../_shared'
 import { requirePrincipal } from '@/lib/auth'
 
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
-  requirePrincipal(req)
+  const { actorId } = requirePrincipal(req)
   const id = await routeId(ctx)
-  const view = id ? getLessonView(id) : null
+  const view = id ? getLessonView(id, actorId) : null
   return view ? Response.json(view) : notFound('lesson')
 })
 
 const actionSchema = z.object({
   action: z.enum(['start', 'time', 'complete', 'reopen']),
-  /** Seconds studied since the last report (the player sends it periodically). */
-  timeSpentSec: z
-    .number()
-    .min(0)
-    .max(4 * 3600)
-    .optional(),
+  // No study time is accepted or stored: the field is not in the schema, so an older client that
+  // still sends it is ignored rather than refused (LMS-206 rule 1).
   reflections: z.array(z.string().max(5000)).max(10).optional(),
 })
 
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
-  requirePrincipal(req)
+  const { actorId } = requirePrincipal(req)
   const id = await routeId(ctx)
-  const view = id ? getLessonView(id) : null
+  const view = id ? getLessonView(id, actorId) : null
   if (!id || !view) return notFound('lesson')
   const body = await readJson(req, actionSchema)
 
   if (body.action === 'start' || body.action === 'time') {
-    startLesson(id, body.timeSpentSec ?? 0)
+    startLesson(id, actorId)
     return Response.json({ ok: true })
   }
   if (body.action === 'reopen') {
-    reopenLesson(id)
+    reopenLesson(id, actorId)
     return Response.json({ ok: true, status: 'in_progress' })
   }
-  const firstTime = completeLesson(id, {
-    reflections: body.reflections,
-    timeSpentSec: body.timeSpentSec,
-  })
+  const firstTime = completeLesson(id, actorId, { reflections: body.reflections })
   if (firstTime) {
     // Rule 7: XP via the canonical awardXp path (repos/xp.ts).
     awardXp(db, { source: 'lesson', meta: { lessonId: id, title: view.lesson.title } })

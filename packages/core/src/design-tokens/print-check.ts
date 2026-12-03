@@ -57,6 +57,29 @@ export interface PrintCheckResult {
   printAsSeen: boolean
 }
 
+/** The roles the sheet prints text with, so a fallback can keep the readable ones. */
+const TEXT_ROLES = ['print.text', 'print.muted', 'print.accent'] as const
+
+/**
+ * Rule 2, continued: the sheet moves onto white paper, and any text role that would be
+ * almost invisible there is replaced by the neutral one. A role that already clears the
+ * body minimum on white is kept, so a dark theme's readable accent survives the fallback
+ * instead of the whole set being thrown away. Before this, only the surface moved and a
+ * dark theme printed near-white text on white paper.
+ */
+function lightFallback(print: PrintSet): PrintSet {
+  const next: PrintSet = { ...print, 'print.surface': NEUTRAL_PRINT_SET['print.surface'] }
+  const surface = parseColor(NEUTRAL_PRINT_SET['print.surface'])
+  if (!surface) return next
+  for (const role of TEXT_ROLES) {
+    const fg = parseColor(print[role])
+    if (!fg || contrastRatio(fg, surface) < BODY_MIN_CONTRAST) {
+      next[role] = NEUTRAL_PRINT_SET[role]
+    }
+  }
+  return next
+}
+
 function surfaceLightness(surface: string): number | null {
   const rgb = parseColor(surface)
   if (!rgb) return null
@@ -100,7 +123,7 @@ export function checkPrintExport(input: PrintCheckInput): PrintCheckResult {
         message: 'Printing the dark surface as seen; ink use will be high.',
       })
     } else {
-      effectivePrint = { ...input.print, 'print.surface': NEUTRAL_PRINT_SET['print.surface'] }
+      effectivePrint = lightFallback(input.print)
       issues.push({
         code: 'dark-surface',
         severity: 'warn',
