@@ -150,3 +150,45 @@ export function milestoneQuote<T extends QuoteLike>(
   const from = pool.length > 0 ? pool : quotes
   return from[hashString('milestone:' + kind) % from.length]
 }
+
+/**
+ * The library filter the page and the GET route both apply (QTS-301, QTS-603). `language` is
+ * 'all' or one of QUOTE_LANGUAGES; a quote with no language counts as English, the column default.
+ * Search matches a lowercase substring over text and author, the same rule the repo uses.
+ */
+export interface QuoteFilter {
+  tag?: string | null
+  search?: string | null
+  favoritesOnly?: boolean
+  language?: string | null
+}
+
+export interface QuoteFilterable {
+  text: string
+  author: string
+  tags?: readonly string[] | null
+  favorite?: boolean
+  language?: string | null
+}
+
+/** Rows that pass the filter, in their given order. An unknown tag or language matches nothing. */
+export function filterQuotes<T extends QuoteFilterable>(
+  rows: readonly T[],
+  filter: QuoteFilter,
+): T[] {
+  const tag = filter.tag?.trim() || 'all'
+  const search = filter.search?.trim().toLowerCase() || ''
+  const language = filter.language?.trim().toLowerCase() || 'all'
+  return rows.filter((row) => {
+    if (filter.favoritesOnly && !row.favorite) return false
+    if (tag !== 'all' && !(row.tags ?? []).includes(tag)) return false
+    if (language !== 'all' && (row.language ?? 'en') !== language) return false
+    if (search && !`${row.text} ${row.author}`.toLowerCase().includes(search)) return false
+    return true
+  })
+}
+
+/** The language value a quote is shown with: its stored language, or English when unset. */
+export function quoteLanguageOf(row: { language?: string | null }): QuoteLanguage {
+  return isQuoteLanguage(row.language) ? row.language : 'en'
+}

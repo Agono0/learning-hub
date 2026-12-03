@@ -19,11 +19,17 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 import { courseActor } from '@/server/curriculum-identity'
 
 const courseId = z.number().int().positive()
+const learnerId = z.string().trim().min(1).max(200)
 const bodySchema = z.discriminatedUnion('action', [
-  z.object({ action: z.literal('reissue'), courseId }).strict(),
-  z.object({ action: z.literal('recertify'), courseId }).strict(),
+  z.object({ action: z.literal('reissue'), courseId, learnerId: learnerId.optional() }).strict(),
+  z.object({ action: z.literal('recertify'), courseId, learnerId: learnerId.optional() }).strict(),
   z
-    .object({ action: z.literal('holder'), courseId, name: z.string().max(200).nullable() })
+    .object({
+      action: z.literal('holder'),
+      courseId,
+      name: z.string().max(200).nullable(),
+      learnerId: learnerId.optional(),
+    })
     .strict(),
   z
     .object({
@@ -31,6 +37,7 @@ const bodySchema = z.discriminatedUnion('action', [
       courseId,
       reason: z.string().max(40),
       note: z.string().max(2000).default(''),
+      learnerId: learnerId.optional(),
     })
     .strict(),
   z
@@ -54,8 +61,8 @@ const STATUS: Record<string, number> = {
 export const GET = withRoute(async (req: Request) => {
   const actor = await courseActor(req)
   const url = new URL(req.url)
-  if (url.searchParams.has('userId') || url.searchParams.has('learnerId')) {
-    throw new ApiError(403, 'The certificate is always read as you', undefined, 'actor_mismatch')
+  if (url.searchParams.has('userId')) {
+    throw new ApiError(403, 'The certificate is read as you', undefined, 'actor_mismatch')
   }
   const raw = url.searchParams.get('courseId')
   const id = Number(raw)
@@ -63,7 +70,13 @@ export const GET = withRoute(async (req: Request) => {
     return Response.json({ ok: false, error: 'pass courseId' }, { status: 400 })
   }
   const staff = actor.role === 'publisher'
-  const certificate = getCertificateView(id, staff)
+  // Strict equality on the raw parameter: no trimming, no prefix match, no coercion. A caller who is
+  // neither staff nor this learner gets the refusal this route has always given for another id.
+  const named = url.searchParams.get('learnerId')
+  if (named !== null && named !== actor.actorId && !staff) {
+    throw new ApiError(403, 'The certificate is always read as you', undefined, 'actor_mismatch')
+  }
+  const certificate = getCertificateView(id, named ?? actor.actorId, staff)
   return Response.json({ ok: true, staff, certificate })
 })
 
@@ -75,15 +88,22 @@ export const POST = withRoute(async (req: Request) => {
   if (staffOnly && actor.role !== 'publisher') {
     throw new ApiError(403, 'Only course staff can do that', undefined, 'staff_only')
   }
+  // The check comes before the learner is resolved, so a handler that is not allowed to act for
+  // someone else never holds their id, not even for one statement.
+  const named = 'learnerId' in body ? body.learnerId : undefined
+  if (named !== undefined && named !== actor.actorId && actor.role !== 'publisher') {
+    throw new ApiError(403, 'The certificate is always read as you', undefined, 'actor_mismatch')
+  }
+  const learner = named ?? actor.actorId
   const res =
     body.action === 'reissue'
-      ? reissue(body.courseId, who)
+      ? reissue(body.courseId, who, Date.now(), undefined, learner)
       : body.action === 'recertify'
-        ? recertify(body.courseId, who)
+        ? recertify(body.courseId, who, Date.now(), undefined, learner)
         : body.action === 'holder'
-          ? setHolderName(body.courseId, body.name, who)
+          ? setHolderName(body.courseId, body.name, who, Date.now(), undefined, learner)
           : body.action === 'revoke'
-            ? revoke(body.courseId, { reason: body.reason, note: body.note }, who)
+            ? revoke(body.courseId, { reason: body.reason, note: body.note }, who, Date.now(), undefined, learner)
             : setValidity(body.courseId, body.months, who)
   if (res.ok) return Response.json({ ok: true, result: res.value })
   return Response.json(

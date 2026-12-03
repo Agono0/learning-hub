@@ -102,6 +102,19 @@ export function Callout({
   )
 }
 
+/**
+ * The words beside skeletons (WCAG 2.2 SC 4.1.3). A screen made only of `Skeleton` blocks says
+ * nothing to a screen reader, because the blocks are `aria-hidden`; this line is the sentence that
+ * tells the reader the screen is loading rather than empty, and it is announced when it appears.
+ */
+export function LoadingStatus({ label = 'Loading…' }: { label?: string }) {
+  return (
+    <span role="status" className="sr-only">
+      {label}
+    </span>
+  )
+}
+
 /** Calm loading placeholder block (replaces blank `return null` states). */
 export function Skeleton({ className }: { className?: string }) {
   return (

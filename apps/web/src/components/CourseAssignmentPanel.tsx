@@ -6,9 +6,10 @@
  * date or no maximum with both named. Logical CSS mirrors the panel in Arabic.
  */
 import React, { useCallback, useEffect, useState } from 'react'
-import { createTranslator, type Translator } from '@learning-hub/core/i18n/index'
+import { type Translator } from '@learning-hub/core/i18n/index'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface AssignmentView {
   id: number
@@ -99,7 +100,7 @@ export function CourseAssignmentPanel({
   courseId: number | null
   locale?: string
 }) {
-  const t = createTranslator(locale)
+  const t = useAppTranslator(locale)
   const [assignments, setAssignments] = useState<AssignmentView[]>([])
   const [title, setTitle] = useState('')
   const [instructions, setInstructions] = useState('')

@@ -15,6 +15,7 @@ import {
   logLine,
   logPolicy,
   revealLogLine,
+  urlIsLoggable,
 } from '../src/vault/logs'
 
 const base = {
@@ -76,5 +77,18 @@ describe('errors and the debug log', () => {
     expect(policy.allowed.map((a) => a.field)).toEqual([...LOG_FIELDS])
     expect(policy.redacted.map((r) => r.field)).toEqual(REDACTED_FIELDS.map((r) => r.field))
     expect(policy.reviewKey).toBe('logs.review.value')
+  })
+})
+
+describe('a URL on a log line', () => {
+  it('is loggable without a query and refused with one', () => {
+    expect(urlIsLoggable('/api/cards')).toBe(true)
+    expect(urlIsLoggable('https://hub.example/vault/item-1')).toBe(true)
+    expect(urlIsLoggable('/api/cards?tags=needle')).toBe(false)
+    expect(urlIsLoggable('/api/vault?value=the-secret')).toBe(false)
+  })
+
+  it('is refused when it cannot be read as a URL at all', () => {
+    expect(urlIsLoggable('http://[not a host')).toBe(false)
   })
 })

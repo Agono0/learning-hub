@@ -24,6 +24,17 @@ import {
   replaceTags,
 } from './html-scan'
 import { ArchiveLimitError, EPUB_LIMITS, openBoundedZip } from './archive-limits'
+import { htmlPreText, parseHtmlTable, preToFence, tableToMarkdown } from './capture/tables'
+import {
+  MAX_IMAGE_BYTES,
+  MAX_PAGES,
+  MAX_TOTAL_BYTES,
+  decodeHref,
+  MIN_CHAPTER_CHARS,
+  detectLayout,
+  imageOnlyNotice,
+  parseProgression,
+} from './reading/epub-fixed'
 
 export interface EpubChapter {
   id: string
@@ -31,11 +42,38 @@ export interface EpubChapter {
   content: string
 }
 
+/**
+ * One page of a fixed-layout book: the image a person sees, its bytes, and whatever text the page file carried.
+ * `bytes` is kept as the archive holds it; the bound in `planPages` is checked on the way out, before anything stores it.
+ */
+export interface EpubPageImage {
+  /** Path inside the archive, resolved against the OPF directory. */
+  href: string
+  mediaType: string
+  bytes: Uint8Array
+  byteLength: number
+  alt: string | null
+  textLayer: string | null
+}
+
+/** A page plan that was refused says which bound it hit and which page hit it. Nothing is kept when it is refused. */
+export type EpubPages =
+  | { ok: true; images: EpubPageImage[]; noticeKey: string | null }
+  | { ok: false; reasonKey: 'l6.epub.pagesOverLimit' | 'l6.epub.imageTooBig' | 'l6.epub.totalTooBig'; href: string | null }
+
 export interface EpubExtractResult {
   title: string
   author: string | null
   content: string
   chapters: EpubChapter[]
+  /** `fixed` means the book is finished pages, shown whole; `reflow` means its text is what the reader lays out. */
+  layout: 'reflow' | 'fixed'
+  /** Page images for a fixed-layout book, already checked against the bound. Empty for a reflowable one. */
+  pages: EpubPages
+  /** Reflowable sections shorter than the minimum, dropped from the import. Counted so the summary can say so. */
+  skippedSections: number
+  /** The spine's `page-progression-direction`, when the book declares one. Decides the spread order of a book with no text. */
+  progression: 'rtl' | 'ltr' | null
 }
 
 const NAMED_ENTITIES: Record<string, string> = {
@@ -45,29 +83,135 @@ const NAMED_ENTITIES: Record<string, string> = {
   quot: '"',
   apos: "'",
   nbsp: ' ',
-  mdash: '—',
-  ndash: '–',
-  hellip: '…',
-  lsquo: '‘',
-  rsquo: '’',
-  ldquo: '“',
-  rdquo: '”',
-  copy: '©',
+  mdash: '\u2014',
+  ndash: '\u2013',
+  hellip: '\u2026',
+  lsquo: '\u2018',
+  rsquo: '\u2019',
+  ldquo: '\u201c',
+  rdquo: '\u201d',
+  copy: '\u00a9',
+  reg: '\u00ae',
+  trade: '\u2122',
+  deg: '\u00b0',
+  plusmn: '\u00b1',
+  times: '\u00d7',
+  divide: '\u00f7',
+  laquo: '\u00ab',
+  raquo: '\u00bb',
+  bull: '\u2022',
+  dagger: '\u2020',
+  sect: '\u00a7',
+  para: '\u00b6',
+  euro: '\u20ac',
+  pound: '\u00a3',
+  yen: '\u00a5',
+  cent: '\u00a2',
+  frac12: '\u00bd',
+  frac14: '\u00bc',
+  frac34: '\u00be',
+  sup2: '\u00b2',
+  sup3: '\u00b3',
+  micro: '\u00b5',
+  middot: '\u00b7',
+  ensp: ' ',
+  emsp: ' ',
+  thinsp: ' ',
+  shy: '',
+  zwj: '',
+  zwnj: '',
+  acute: '\u00b4',
+  uml: '\u00a8',
+  cedil: '\u00b8',
+  iexcl: '\u00a1',
+  iquest: '\u00bf',
+  aacute: '\u00e1',
+  eacute: '\u00e9',
+  iacute: '\u00ed',
+  oacute: '\u00f3',
+  uacute: '\u00fa',
+  agrave: '\u00e0',
+  egrave: '\u00e8',
+  igrave: '\u00ec',
+  ograve: '\u00f2',
+  ugrave: '\u00f9',
+  acirc: '\u00e2',
+  ecirc: '\u00ea',
+  icirc: '\u00ee',
+  ocirc: '\u00f4',
+  ucirc: '\u00fb',
+  auml: '\u00e4',
+  euml: '\u00eb',
+  iuml: '\u00ef',
+  ouml: '\u00f6',
+  uuml: '\u00fc',
+  atilde: '\u00e3',
+  ntilde: '\u00f1',
+  otilde: '\u00f5',
+  ccedil: '\u00e7',
+  aring: '\u00e5',
+  oslash: '\u00f8',
+  aelig: '\u00e6',
+  szlig: '\u00df',
+  Aacute: '\u00c1',
+  Eacute: '\u00c9',
+  Iacute: '\u00cd',
+  Oacute: '\u00d3',
+  Uacute: '\u00da',
+  Agrave: '\u00c0',
+  Egrave: '\u00c8',
+  Auml: '\u00c4',
+  Ouml: '\u00d6',
+  Uuml: '\u00dc',
+  Ntilde: '\u00d1',
+  Ccedil: '\u00c7',
 }
 
-/** Decode standard XML/HTML named and numeric character entities. */
-export function decodeHtmlEntities(input: string): string {
+/**
+ * YTV-001 rule 5: a code point is only turned into a character when it is a
+ * character. An oversize numeric entity used to reach `String.fromCodePoint`
+ * and throw, which failed the whole extraction over one bad entity in a page or
+ * a caption; a lone surrogate came back as a character that later broke UTF-8.
+ * Anything outside the range is left as written.
+ */
+function codePointOrNull(code: number): string | null {
+  if (!Number.isFinite(code) || !Number.isInteger(code)) return null
+  if (code < 1 || code > 0x10ffff) return null
+  if (code >= 0xd800 && code <= 0xdfff) return null
+  const isControl = code < 0x20 || (code >= 0x7f && code <= 0x9f)
+  if (isControl && code !== 0x09 && code !== 0x0a && code !== 0x0d) return null
+  return String.fromCodePoint(code)
+}
+
+function decodeOnce(input: string): string {
   return input.replace(/&(#x?[0-9a-fA-F]+|[a-zA-Z]+);/g, (full, entity: string) => {
     if (entity.startsWith('#x') || entity.startsWith('#X')) {
-      const code = Number.parseInt(entity.slice(2), 16)
-      return Number.isFinite(code) && code > 0 ? String.fromCodePoint(code) : full
+      return codePointOrNull(Number.parseInt(entity.slice(2), 16)) ?? full
     }
     if (entity.startsWith('#')) {
-      const code = Number.parseInt(entity.slice(1), 10)
-      return Number.isFinite(code) && code > 0 ? String.fromCodePoint(code) : full
+      return codePointOrNull(Number.parseInt(entity.slice(1), 10)) ?? full
     }
-    return NAMED_ENTITIES[entity.toLowerCase()] ?? full
+    // Exact spelling first (HTML entity names are case sensitive, `&Eacute;` is not
+    // `&eacute;`), then the lower case fallback the old table relied on.
+    return NAMED_ENTITIES[entity] ?? NAMED_ENTITIES[entity.toLowerCase()] ?? full
   })
+}
+
+/** Decode standard XML/HTML named and numeric character entities, once. */
+export function decodeHtmlEntities(input: string): string {
+  return decodeOnce(input)
+}
+
+/**
+ * YTV-001 rule 7: caption services often encode twice, so a caption payload is
+ * decoded twice at most. A second pass runs only when the first left something
+ * that still looks like an entity, and a third pass never runs, so a text that
+ * literally contains `&amp;lt;` does not keep unravelling.
+ */
+export function decodeCaptionEntities(input: string): string {
+  const once = decodeOnce(input)
+  if (!/&(#x?[0-9a-fA-F]+|[a-zA-Z]+);/.test(once)) return once
+  return decodeOnce(once)
 }
 
 function getAttr(tagAttrs: string, attrName: string): string | null {
@@ -88,6 +232,18 @@ function stripNonContentBlocks(html: string): string {
 export function htmlFragmentToMarkdown(html: string): string {
   let s = stripNonContentBlocks(html)
 
+  // Structure first (TXD-002): a table and a code block are lifted out whole
+  // and put back after whitespace normalization, so their text survives it.
+  // Without this the `<pre>` went through the inline `<code>` rule (a stray
+  // backtick pair) and then lost its indentation to the collapse below.
+  const held: string[] = []
+  const hold = (markdown: string): string => `\u0001${held.push(markdown) - 1}\u0001`
+  s = s.replace(/<table\b[\s\S]*?<\/table>/gi, (block) => `\n\n${hold(tableToMarkdown(parseHtmlTable(block)))}\n\n`)
+  s = s.replace(/<pre\b[\s\S]*?<\/pre>/gi, (block) => {
+    const { text, language } = htmlPreText(block)
+    return `\n\n${hold(preToFence(text, language))}\n\n`
+  })
+
   // Convert headings <h1>..<h4>
   s = replaceElements(s, ['h1'], (_n, inner) => `\n\n# ${inner}\n\n`)
   s = replaceElements(s, ['h2'], (_n, inner) => `\n\n## ${inner}\n\n`)
@@ -95,7 +251,6 @@ export function htmlFragmentToMarkdown(html: string): string {
   s = replaceElements(s, ['h4'], (_n, inner) => `\n\n#### ${inner}\n\n`)
 
   // Convert code/pre, blockquotes, lists, line breaks, and block boundaries
-  s = replaceElements(s, ['pre'], (_n, inner) => `\n\n\`\`\`\n${inner}\n\`\`\`\n\n`)
   s = replaceElements(s, ['code'], (_n, inner) => `\`${inner}\``)
   s = replaceElements(s, ['blockquote'], (_n, inner) => `\n\n> ${inner}\n\n`)
   s = replaceElements(s, ['li'], (_n, inner) => `\n- ${inner}`)
@@ -107,10 +262,16 @@ export function htmlFragmentToMarkdown(html: string): string {
   s = decodeHtmlEntities(s)
 
   // Normalize horizontal whitespace & collapse excessive blank lines
-  return s
+  const normalized = s
     .split('\n')
     .map((line) => line.replace(/[ \t]+/g, ' ').trim())
     .join('\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
+
+  // Put the held tables and code blocks back exactly as they were built.
+  return normalized
+    .replace(/\u0001(\d+)\u0001/g, (_match, index: string) => `\n\n${held[Number(index)] ?? ''}\n\n`)
     .replace(/\n{3,}/g, '\n\n')
     .trim()
 }
@@ -128,10 +289,77 @@ function normalizeZipPath(baseDir: string, relativeHref: string): string {
   return resolved.join('/')
 }
 
+/** The media type of a page image, from its extension when the manifest does not name one. */
+function imageMediaType(path: string): string {
+  const ext = path.slice(path.lastIndexOf('.') + 1).toLowerCase()
+  switch (ext) {
+    case 'jpg':
+    case 'jpeg':
+      return 'image/jpeg'
+    case 'png':
+      return 'image/png'
+    case 'gif':
+      return 'image/gif'
+    case 'webp':
+      return 'image/webp'
+    case 'svg':
+      return 'image/svg+xml'
+    case 'avif':
+      return 'image/avif'
+    default:
+      return 'application/octet-stream'
+  }
+}
+
+/** The OPF says `pre-paginated` in a `<meta property="rendition:layout">` element when the book is pages. */
+function opfRenditionLayout(opfXml: string): string | null {
+  const match = /<meta\b[^>]*\bproperty\s*=\s*["']rendition:layout["'][^>]*>([\s\S]*?)<\/meta>/i.exec(opfXml)
+  if (!match) return null
+  const value = replaceTags(match[1], '').trim()
+  return value === '' ? null : value
+}
+
+/** The spine's declared page order, `rtl` or `ltr`; anything else, including `default`, is no declaration. */
+function spineProgression(opfXml: string): 'rtl' | 'ltr' | null {
+  const spine = allOpeningTags(opfXml, 'spine')[0]
+  return spine === undefined ? null : parseProgression(getAttr(spine, 'page-progression-direction'))
+}
+
+/** A page document that declares a viewport is drawn at that size, which is what makes it a page rather than prose. */
+function htmlViewport(html: string): string | null {
+  for (const attrs of allOpeningTags(html, 'meta')) {
+    if ((getAttr(attrs, 'name') ?? '').toLowerCase() !== 'viewport') continue
+    const content = getAttr(attrs, 'content')
+    if (content) return content
+  }
+  return null
+}
+
+/** The image a page document shows: an `<img src>` or an SVG `<image xlink:href>`. */
+function pageImageHref(html: string): string | null {
+  const img = allOpeningTags(html, 'img')[0]
+  if (img !== undefined) {
+    const src = getAttr(img, 'src')
+    if (src) return src
+  }
+  const image = allOpeningTags(html, 'image')[0]
+  if (image !== undefined) {
+    const href = getAttr(image, 'xlink:href') ?? getAttr(image, 'href')
+    if (href) return href
+  }
+  return null
+}
+
 /**
  * Extract structured Markdown text and chapter metadata from an `.epub` byte buffer.
  */
-export function extractEpubBytes(bytes: Uint8Array): EpubExtractResult {
+export function extractEpubBytes(
+  bytes: Uint8Array,
+  limits: { maxPages?: number; maxImageBytes?: number; maxTotalBytes?: number } = {},
+): EpubExtractResult {
+  const maxPages = limits.maxPages ?? MAX_PAGES
+  const maxImageBytes = limits.maxImageBytes ?? MAX_IMAGE_BYTES
+  const maxTotalBytes = limits.maxTotalBytes ?? MAX_TOTAL_BYTES
   let zip: ReturnType<typeof openBoundedZip>
   try {
     zip = openBoundedZip(bytes, EPUB_LIMITS)
@@ -216,7 +444,7 @@ export function extractEpubBytes(bytes: Uint8Array): EpubExtractResult {
     const href = getAttr(attrs, 'href')
     const mediaType = getAttr(attrs, 'media-type') ?? ''
     if (id && href) {
-      manifest.set(id, { href: decodeURIComponent(href), mediaType })
+      manifest.set(id, { href: decodeHref(href), mediaType })
     }
   }
 
@@ -237,8 +465,88 @@ export function extractEpubBytes(bytes: Uint8Array): EpubExtractResult {
           .filter(([, it]) => /html|xml/i.test(it.mediaType) && !/ncx|nav/i.test(it.href))
           .map(([id, item]) => ({ id, item }))
 
+  // 5. Layout. A pre-paginated book is finished pages, not chapters (18/25 EPB-004). The OPF says so when it says so;
+  // a spine document that declares a viewport says so when it does not.
+  const firstItem = orderedItems[0]?.item ?? null
+  const firstHtml =
+    firstItem && /html|xml/i.test(firstItem.mediaType)
+      ? readEntry(normalizeZipPath(opfDir, firstItem.href))
+      : null
+  const layout = detectLayout({
+    renditionLayout: opfRenditionLayout(opfXml),
+    viewport: firstHtml ? htmlViewport(firstHtml) : null,
+    spineIsImages:
+      orderedItems.length > 0 &&
+      orderedItems.every(({ item }) => item?.mediaType.toLowerCase().startsWith('image/') ?? false),
+  })
+
+  const readBytes = (path: string): Uint8Array => {
+    const key = fileMap.get(path) ?? lowerMap.get(path.toLowerCase())
+    if (!key) throw new Error(`Invalid EPUB file — page "${path}" listed in the OPF is missing`)
+    try {
+      return zip.read(key)
+    } catch (err) {
+      if (err instanceof ArchiveLimitError) throw new Error(`Invalid EPUB file — ${err.message}`)
+      throw err
+    }
+  }
+
+  // 6. Pages. The bound is checked as each page is read, not after the whole book is in memory: a limit that is only
+  // checked afterwards is not a limit. The three constants are the ones planPages enforces, so there is one set of
+  // numbers, and the test pins both paths to the same answer.
+  const planPages = (): EpubPages => {
+    if (orderedItems.length > maxPages) return { ok: false, reasonKey: 'l6.epub.pagesOverLimit', href: null }
+    const images: EpubPageImage[] = []
+    let total = 0
+    for (const { item } of orderedItems) {
+      if (!item) continue
+      const pagePath = normalizeZipPath(opfDir, item.href)
+      let imagePath = pagePath
+      let mediaType = item.mediaType
+      let alt: string | null = null
+      let textLayer: string | null = null
+
+      if (item.mediaType.toLowerCase().startsWith('image/')) {
+        // The spine item is the page image itself.
+        alt = item.href
+      } else {
+        const html = readEntry(pagePath)
+        if (html === null) {
+          throw new Error(`Invalid EPUB file — chapter "${item.href}" listed in the OPF is missing`)
+        }
+        assertHtmlWithinLimit(html, 'chapter')
+        const src = pageImageHref(html)
+        // A page document with no image is prose, not a page; the reflowable path keeps it.
+        if (!src) continue
+        const slash = pagePath.lastIndexOf('/')
+        imagePath = normalizeZipPath(slash >= 0 ? pagePath.slice(0, slash) : '', src)
+        mediaType = imageMediaType(imagePath)
+        const img = allOpeningTags(html, 'img')[0]
+        alt = img !== undefined ? (getAttr(img, 'alt') ?? null) : null
+        const body = firstElement(html, ['body'])
+        const text = htmlFragmentToMarkdown(body ? body.inner : html).trim()
+        textLayer = text.length > 0 ? text : null
+      }
+
+      const pageBytes = readBytes(imagePath)
+      if (pageBytes.byteLength > maxImageBytes) {
+        return { ok: false, reasonKey: 'l6.epub.imageTooBig', href: imagePath }
+      }
+      total += pageBytes.byteLength
+      if (total > maxTotalBytes) {
+        return { ok: false, reasonKey: 'l6.epub.totalTooBig', href: imagePath }
+      }
+      images.push({ href: imagePath, mediaType, bytes: pageBytes, byteLength: pageBytes.byteLength, alt, textLayer })
+    }
+    // A book of pictures with no text anywhere says so, instead of opening as if reading would find something.
+    return { ok: true, images, noticeKey: imageOnlyNotice(images.some((image) => image.textLayer !== null)) }
+  }
+
+  const pages: EpubPages = layout === 'fixed' ? planPages() : { ok: true, images: [], noticeKey: null }
+
   const chapters: EpubChapter[] = []
-  for (const { id, item } of orderedItems) {
+  let skippedSections = 0
+  for (const { id, item } of layout === 'reflow' ? orderedItems : []) {
     if (!item) continue
     const resolvedPath = normalizeZipPath(opfDir, item.href)
     const rawChapter = readEntry(resolvedPath)
@@ -251,7 +559,10 @@ export function extractEpubBytes(bytes: Uint8Array): EpubExtractResult {
     const bodyMatch = firstElement(rawChapter, ['body'])
     const bodyHtml = bodyMatch ? bodyMatch.inner : rawChapter
     const md = htmlFragmentToMarkdown(bodyHtml)
-    if (md.length < 20) continue
+    if (md.length < MIN_CHAPTER_CHARS) {
+      skippedSections += 1
+      continue
+    }
 
     const chHeadingMatch = /^#{1,3}\s+(.+)$/m.exec(md)
     const htmlTitleMatch = firstElement(rawChapter, ['title'])
@@ -263,16 +574,31 @@ export function extractEpubBytes(bytes: Uint8Array): EpubExtractResult {
     chapters.push({ id, title: chTitle, content: md })
   }
 
-  if (chapters.length === 0) {
+  const hasPages = layout === 'fixed' && pages.ok && pages.images.length > 0
+  // A refused page plan is not an unreadable book: it says which bound it hit, and that answer belongs to the caller.
+  const planRefused = !pages.ok
+  if (chapters.length === 0 && !hasPages && !planRefused) {
     throw new Error('EPUB contains no readable text chapters (DRM-protected or image-only)')
   }
 
-  const combined = chapters.map((c) => c.content).join('\n\n')
+  // A fixed-layout book's text is its pages' text layers, kept so search and listening still have something to work on.
+  const combined =
+    chapters.length > 0
+      ? chapters.map((c) => c.content).join('\n\n')
+      : (pages.ok ? pages.images : [])
+          .map((page) => page.textLayer ?? '')
+          .filter((text) => text.length > 0)
+          .join('\n\n')
+
   return {
     title: bookTitle,
     author,
     content: combined,
     chapters,
+    layout,
+    pages,
+    skippedSections,
+    progression: spineProgression(opfXml),
   }
 }
 
@@ -342,45 +668,134 @@ export function extractArticleFromHtml(
 }
 
 /** Parse a YouTube URL or 11-character ID into its canonical video ID. */
-export function extractYoutubeVideoId(urlOrId: string): string | null {
-  const trimmed = urlOrId.trim()
-  if (/^[a-zA-Z0-9_-]{11}$/.test(trimmed)) return trimmed
-  try {
-    const u = new URL(trimmed)
-    const host = u.hostname.replace(/^www\./, '').toLowerCase()
-    if (host === 'youtu.be') {
-      const id = u.pathname.split('/').filter(Boolean)[0] ?? ''
-      return /^[a-zA-Z0-9_-]{11}$/.test(id) ? id : null
-    }
-    if (host.endsWith('youtube.com') || host.endsWith('youtube-nocookie.com')) {
-      const v = u.searchParams.get('v')
-      if (v && /^[a-zA-Z0-9_-]{11}$/.test(v)) return v
-      const parts = u.pathname.split('/').filter(Boolean)
-      if ((parts[0] === 'embed' || parts[0] === 'shorts' || parts[0] === 'live') && parts[1]) {
-        return /^[a-zA-Z0-9_-]{11}$/.test(parts[1]) ? parts[1] : null
-      }
-    }
-  } catch {
-    return null
-  }
-  return null
+const VIDEO_ID = /^[a-zA-Z0-9_-]{11}$/
+const YOUTUBE_HOSTS = new Set([
+  'youtube.com',
+  'www.youtube.com',
+  'm.youtube.com',
+  'music.youtube.com',
+  'youtube-nocookie.com',
+  'www.youtube-nocookie.com',
+])
+
+export type YoutubeProblem = 'invalid' | 'playlist' | 'channel' | null
+
+export interface YoutubeSource {
+  videoId: string | null
+  /** YTV-002 rule 10: where the reader should open, from `t=` or `start=`. */
+  startSeconds: number
+  problem: YoutubeProblem
 }
 
+/** YTV-002 rule 6: an 11 letter word is not an id, so a bare id needs a digit or a symbol. */
+function looksLikeBareId(text: string): boolean {
+  if (!VIDEO_ID.test(text)) return false
+  if (/\s/.test(text)) return false
+  return /[0-9A-Z_-]/.test(text)
+}
+
+function startFromSearch(params: URLSearchParams): number {
+  const raw = (params.get('t') ?? params.get('start') ?? '').trim()
+  // YouTube writes `t=90`, `t=90s` and `t=1m30s`; a plain number is seconds.
+  const match = /^(?:(\d+)h)?(?:(\d+)m)?(?:(\d+)s)?$/.exec(raw)
+  if (!match || raw === '') {
+    const plain = Number(raw)
+    return Number.isFinite(plain) && plain > 0 ? Math.floor(plain) : 0
+  }
+  const seconds = Number(match[1] ?? 0) * 3600 + Number(match[2] ?? 0) * 60 + Number(match[3] ?? 0)
+  return Number.isFinite(seconds) && seconds > 0 ? seconds : 0
+}
+
+/**
+ * What a pasted address is (YTV-002). The old check accepted any 11 character
+ * word as an id and any host ending in `youtube.com`, so `programming` was taken
+ * as a video and failed later at the watch page with an error that named
+ * nothing. The problems are named instead, and a missing scheme is retried once.
+ */
+export function parseYoutubeSource(urlOrId: string): YoutubeSource {
+  const trimmed = urlOrId.trim()
+  if (trimmed === '') return { videoId: null, startSeconds: 0, problem: 'invalid' }
+  if (looksLikeBareId(trimmed)) return { videoId: trimmed, startSeconds: 0, problem: null }
+  if (VIDEO_ID.test(trimmed)) return { videoId: null, startSeconds: 0, problem: 'invalid' }
+
+  const candidates = /^[a-zA-Z][a-zA-Z0-9+.-]*:/.test(trimmed)
+    ? [trimmed]
+    : [trimmed, `https://${trimmed}`]
+
+  for (const candidate of candidates) {
+    let url: URL
+    try {
+      url = new URL(candidate)
+    } catch {
+      continue
+    }
+    const host = url.hostname.toLowerCase()
+    if (host === 'youtu.be') {
+      const id = url.pathname.split('/').filter(Boolean)[0] ?? ''
+      return VIDEO_ID.test(id)
+        ? { videoId: id, startSeconds: startFromSearch(url.searchParams), problem: null }
+        : { videoId: null, startSeconds: 0, problem: 'invalid' }
+    }
+    if (!YOUTUBE_HOSTS.has(host)) continue
+    const parts = url.pathname.split('/').filter(Boolean)
+    if (parts[0] === 'playlist') return { videoId: null, startSeconds: 0, problem: 'playlist' }
+    if (parts[0] === 'channel' || parts[0] === 'user' || parts[0]?.startsWith('@')) {
+      return { videoId: null, startSeconds: 0, problem: 'channel' }
+    }
+    const v = url.searchParams.get('v')
+    if (v !== null) {
+      return VIDEO_ID.test(v)
+        ? { videoId: v, startSeconds: startFromSearch(url.searchParams), problem: null }
+        : { videoId: null, startSeconds: 0, problem: 'invalid' }
+    }
+    if ((parts[0] === 'embed' || parts[0] === 'shorts' || parts[0] === 'live') && parts[1]) {
+      return VIDEO_ID.test(parts[1])
+        ? { videoId: parts[1], startSeconds: startFromSearch(url.searchParams), problem: null }
+        : { videoId: null, startSeconds: 0, problem: 'invalid' }
+    }
+    return { videoId: null, startSeconds: 0, problem: 'invalid' }
+  }
+  return { videoId: null, startSeconds: 0, problem: 'invalid' }
+}
+
+export function extractYoutubeVideoId(urlOrId: string): string | null {
+  return parseYoutubeSource(urlOrId).videoId
+}
+
+/** YTV-003 rule 9: past an hour the heading shows hours, so `[1:02:05]` rather than `[62:05]`. */
 function formatTimestamp(sec: number): string {
   const total = Math.max(0, Math.floor(sec))
-  const m = Math.floor(total / 60)
+  const h = Math.floor(total / 3600)
+  const m = Math.floor((total % 3600) / 60)
   const s = total % 60
-  return `[${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}]`
+  const mm = String(m).padStart(2, '0')
+  const ss = String(s).padStart(2, '0')
+  return h > 0 ? `[${h}:${mm}:${ss}]` : `[${mm}:${ss}]`
 }
 
 /**
  * Extract the video title and preferred `captionTracks` URL from a YouTube watch HTML page.
  */
-export function extractYoutubeCaptionTrackFromHtml(watchHtml: string): {
+export interface YoutubeCaptionTrack {
   title: string
   captionUrl: string | null
-} {
+  /** YTV-003 rule 8: the chosen track's language, so a Spanish transcript is not imported silently. */
+  languageCode: string | null
+  /** 'manual' or 'auto' (`kind: 'asr'`). */
+  kind: 'manual' | 'auto' | null
+  /** YTV-003 rule 10: automatic captions carry a warning, so the reader is not told they are exact. */
+  autoCaptions: boolean
+}
+
+export function extractYoutubeCaptionTrack(watchHtml: string): YoutubeCaptionTrack {
   let title = 'YouTube Video'
+  const none: YoutubeCaptionTrack = {
+    title,
+    captionUrl: null,
+    languageCode: null,
+    kind: null,
+    autoCaptions: false,
+  }
   const titleMatch = firstElement(watchHtml, ['title'])
   if (titleMatch?.inner) {
     title = decodeHtmlEntities(titleMatch.inner.replace(/\s*-\s*YouTube\s*$/i, '').trim()) || title
@@ -389,7 +804,7 @@ export function extractYoutubeCaptionTrackFromHtml(watchHtml: string): {
   // Locate `"captionTracks":[...]` inside ytInitialPlayerResponse
   const marker = '"captionTracks":['
   const idx = watchHtml.indexOf(marker)
-  if (idx === -1) return { title, captionUrl: null }
+  if (idx === -1) return { ...none, title }
 
   const arrayStart = idx + marker.length - 1
   let depth = 0
@@ -414,7 +829,7 @@ export function extractYoutubeCaptionTrackFromHtml(watchHtml: string): {
       }
     }
   }
-  if (end === -1) return { title, captionUrl: null }
+  if (end === -1) return { ...none, title }
 
   try {
     const tracks = JSON.parse(watchHtml.slice(arrayStart, end)) as {
@@ -422,16 +837,32 @@ export function extractYoutubeCaptionTrackFromHtml(watchHtml: string): {
       languageCode?: string
       kind?: string
     }[]
-    if (!Array.isArray(tracks) || tracks.length === 0) return { title, captionUrl: null }
+    if (!Array.isArray(tracks) || tracks.length === 0) return { ...none, title }
     // Prefer manual English -> auto English -> first available track
     const best =
       tracks.find((t) => t.languageCode?.startsWith('en') && t.kind !== 'asr') ??
       tracks.find((t) => t.languageCode?.startsWith('en')) ??
       tracks[0]
-    return { title, captionUrl: best?.baseUrl ?? null }
+    const kind = best?.kind === 'asr' ? 'auto' : 'manual'
+    return {
+      title,
+      captionUrl: best?.baseUrl ?? null,
+      languageCode: best?.languageCode ?? null,
+      kind: best?.baseUrl ? kind : null,
+      autoCaptions: Boolean(best?.baseUrl) && kind === 'auto',
+    }
   } catch {
-    return { title, captionUrl: null }
+    return { ...none, title }
   }
+}
+
+/** Title and caption address alone, for callers that do not read the language. */
+export function extractYoutubeCaptionTrackFromHtml(watchHtml: string): {
+  title: string
+  captionUrl: string | null
+} {
+  const { title, captionUrl } = extractYoutubeCaptionTrack(watchHtml)
+  return { title, captionUrl }
 }
 
 /**
@@ -467,13 +898,13 @@ export function parseYoutubeCaptionPayload(payload: string): string {
   } else {
     for (const el of allElements(trimmed, ['text'])) {
       const start = Number(getAttr(el.attrs, 'start') ?? 0)
-      const txt = decodeHtmlEntities(replaceTags(el.inner, ' ')).replace(/\s+/g, ' ').trim()
+      const txt = decodeCaptionEntities(replaceTags(el.inner, ' ')).replace(/\s+/g, ' ').trim()
       if (txt) cues.push({ sec: Number.isFinite(start) ? start : 0, text: txt })
     }
     if (cues.length === 0) {
       for (const el of allElements(trimmed, ['p'])) {
         const tMs = Number(getAttr(el.attrs, 't') ?? 0)
-        const txt = decodeHtmlEntities(replaceTags(el.inner, ' ')).replace(/\s+/g, ' ').trim()
+        const txt = decodeCaptionEntities(replaceTags(el.inner, ' ')).replace(/\s+/g, ' ').trim()
         if (txt) cues.push({ sec: Number.isFinite(tMs) ? tMs / 1000 : 0, text: txt })
       }
     }

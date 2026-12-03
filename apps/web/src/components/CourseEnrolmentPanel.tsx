@@ -6,10 +6,11 @@
  * Leaving states the 90 day window in the same words the server uses. Logical CSS mirrors in Arabic.
  */
 import React, { useCallback, useEffect, useState } from 'react'
-import { createTranslator, type Translator } from '@learning-hub/core/i18n/index'
+import { type Translator } from '@learning-hub/core/i18n/index'
 import { CourseLanguageLine } from '@/components/CourseLanguageLine'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export type EnrolmentAvailability =
   | { kind: 'enrolled' }
@@ -17,7 +18,7 @@ export type EnrolmentAvailability =
   | { kind: 'open' }
   | { kind: 'by_invite' }
   | { kind: 'by_approval' }
-  | { kind: 'closed'; reason: 'not_published' | 'archived' }
+  | { kind: 'closed'; reason: 'not_published' | 'archived' | 'unstaffed' }
 
 export interface EnrolmentRecordView {
   state: 'active' | 'requested' | 'left'
@@ -53,13 +54,16 @@ export function enrolmentErrorKey(code: unknown): string {
   if (code === 'already_enrolled') return 'l9.enrol.err.already'
   if (code === 'already_requested') return 'l9.enrol.err.pending'
   if (code === 'not_active') return 'l9.enrol.err.notActive'
+  if (code === 'unstaffed') return 'l9.enrol.err.unstaffed'
   return 'l9.enrol.err.generic'
 }
 
 /** The sentence the page shows before the action, from the availability the server reports. */
 export function availabilityKey(availability: EnrolmentAvailability): string {
   if (availability.kind === 'closed') {
-    return availability.reason === 'not_published' ? 'l9.enrol.draft' : 'l9.enrol.archived'
+    if (availability.reason === 'not_published') return 'l9.enrol.draft'
+    // No teacher is left: the course takes no new learner and says so (LMS-205).
+    return availability.reason === 'unstaffed' ? 'l9.enrol.unstaffed' : 'l9.enrol.archived'
   }
   if (availability.kind === 'by_invite') return 'l9.enrol.byInvite'
   if (availability.kind === 'by_approval') return 'l9.enrol.byApproval'
@@ -109,7 +113,7 @@ export function CourseEnrolmentPanel({
   courseId: number | null
   locale?: string
 }) {
-  const t = createTranslator(locale)
+  const t = useAppTranslator(locale)
   const [view, setView] = useState<CourseEnrolmentView | null>(null)
   const [courses, setCourses] = useState<LearnerCourseRow[]>([])
   const [inviteCode, setInviteCode] = useState('')

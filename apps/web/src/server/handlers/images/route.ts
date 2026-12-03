@@ -6,12 +6,14 @@
  * POST multipart/form-data: { file } → { id, filename, mime }
  */
 import { ApiError, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { getImageStore } from '@/server/storage'
 
 const MAX_BYTES = 8 * 1024 * 1024
 const ALLOWED = new Set(['image/png', 'image/jpeg', 'image/webp', 'image/gif'])
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   let form: FormData
   try {
     form = await req.formData()
