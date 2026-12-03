@@ -134,6 +134,13 @@ export const NAV: NavGroup[] = [
       },
       { href: '/reading', label: 'Reading', icon: BookOpen },
       {
+        href: '/notes/transfer',
+        label: 'Notes transfer',
+        icon: Import,
+        shortLabel: 'Transfer',
+      },
+
+      {
         href: '/decks',
         label: 'Decks & Cards',
         icon: Layers,
