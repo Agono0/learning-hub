@@ -108,6 +108,7 @@ import * as a16d from './a16-destructive'
 import * as a16t from './a16-time-limits'
 import * as a16p from './a16-privacy-lock'
 import * as a16c from './a16-cognitive'
+import * as a16b from './a16b-cognitive-forms'
 import * as l5e from './l5e-principals'
 import * as l5d from './l5d-invites'
 import * as a16 from './a16-offline-stale'
@@ -371,6 +372,7 @@ export const LANE_FILES = {
   'a18-resume': a18rs,
   'c4b-focus-long': c4b,
   'c4-focus-scene': c4Scene,
+  'a16b-cognitive-forms': a16b,
   'l7c-chunks-notices': l7cChunksNotices,
   'l5v-vault-erase': l5v,
   'l5v-billing-tax': l5vBillingTax,
