@@ -20,7 +20,8 @@ import {
 } from '@learning-hub/core'
 import { KeyRound, Pencil, Radar, RefreshCw, Trash2 } from 'lucide-react'
 import { Badge, Button, Callout, EmptyState, PageHeader, Sheet, Skeleton, TextField } from '@/ui'
-import { announceServedPort } from '@/lib/discovery-bridge'
+import { announceServedPort, openNativeDiscovery, type NativeDiscovery } from '@/lib/discovery-bridge'
+import { getDeviceIdentity } from '@/lib/device'
 import { apiGet, apiSend, HubApiError } from '@/lib/transport'
 import { useAppFormatters } from '@/lib/format'
 
@@ -200,6 +201,8 @@ export function TrustedDevicesList({
   onRename,
   onRevoke,
   onSync,
+  hostedPairIds,
+  onJoin,
 }: {
   peers: PeerRow[]
   t: Translate
@@ -207,6 +210,9 @@ export function TrustedDevicesList({
   onRename: (peer: PeerRow, alias: string) => void
   onRevoke: (peer: PeerRow) => void
   onSync: (peer: PeerRow) => void
+  /** Paired devices that are announcing a hosted session on this network right now. */
+  hostedPairIds?: ReadonlySet<string>
+  onJoin?: (peer: PeerRow) => void
 }) {
   const [editing, setEditing] = useState<string | null>(null)
   const [draft, setDraft] = useState('')
@@ -256,6 +262,9 @@ export function TrustedDevicesList({
               <div className="flex items-center gap-2">
                 {peer.active ? (
                   <>
+                    {onJoin && hostedPairIds?.has(peer.pairId) ? (
+                      <Button onClick={() => onJoin(peer)}>{t('nearby.session.join')}</Button>
+                    ) : null}
                     <Button variant="ghost" onClick={() => onSync(peer)}>
                       <RefreshCw className="h-4 w-4" aria-hidden />
                       <span className="sr-only">{t('nearby.session.start')}</span>
@@ -508,6 +517,140 @@ export function NearbyPanel({ locale }: { locale?: string }) {
     const timer = setInterval(loadSessions, 2000)
     return () => clearInterval(timer)
   }, [loadSessions])
+
+  // Read-only discovery: which paired devices are announcing a hosted session right now. The
+  // shell owns the socket; off the desktop build there is no bridge and no Join button appears.
+  const [hostedAddresses, setHostedAddresses] = useState<Record<string, { host: string; port: number }>>({})
+  useEffect(() => {
+    let opened: NativeDiscovery | null = null
+    let cancelled = false
+    let timer: ReturnType<typeof setInterval> | null = null
+    const identity = getDeviceIdentity()
+    openNativeDiscovery(
+      {
+        instanceName: identity.name,
+        port: 0,
+        hostName: `${identity.name}.local.`,
+        addresses: [],
+        txt: { version: 1, capabilities: ['lan'], deviceId: identity.deviceId },
+      },
+      identity.deviceId,
+    )
+      .then((bridge) => {
+        if (!bridge) return
+        if (cancelled) {
+          void bridge.close()
+          return
+        }
+        opened = bridge
+        const live = bridge.controller
+        const refresh = () => {
+          const next: Record<string, { host: string; port: number }> = {}
+          for (const found of live.peers) {
+            if (found.state === 'lost' || !found.deviceId || !found.port) continue
+            // An announcement has no A record, so the host is the datagram's source address.
+            const host = bridge.sourceOf(found.instanceName)
+            if (!host) continue
+            next[found.deviceId] = { host, port: found.port }
+          }
+          setHostedAddresses(next)
+        }
+        live.onEvent(() => refresh())
+        live.start('continuous')
+        timer = setInterval(() => live.pump(), 1000)
+        refresh()
+      })
+      .catch(() => undefined)
+    return () => {
+      cancelled = true
+      if (timer) clearInterval(timer)
+      if (opened) void opened.close()
+    }
+  }, [])
+
+  const hostedPairIds = useMemo(() => {
+    const ids = new Set<string>()
+    for (const peer of peers ?? []) {
+      if (peer.active && hostedAddresses[peer.deviceId]) ids.add(peer.pairId)
+    }
+    return ids
+  }, [peers, hostedAddresses])
+
+  /** The guest side: dial the session a paired device is hosting, with the address discovery gave. */
+  const joinSession = useCallback(
+    async (peer: PeerRow) => {
+      const address = hostedAddresses[peer.deviceId]
+      if (!address) return
+      setSyncBusy(true)
+      setSessionNotice(null)
+      try {
+        const started = await apiSend<{
+          queued?: boolean
+          position?: number | null
+          session?: { id: string } | null
+        }>('/api/nearby/session', 'POST', {
+          action: 'start',
+          pairId: peer.pairId,
+          role: 'guest',
+          manual: true,
+        })
+        if (started.queued || !started.session) {
+          setSessionNotice({
+            tone: 'cyan',
+            text: t('nearby.session.queued', { name: peer.label, n: started.position ?? 1 }),
+          })
+          return
+        }
+        const result = await apiSend<{
+          ok: boolean
+          counts?: { inserted: number; updated: number }
+          resumedChunks?: number
+          error?: { code: string } | null
+        }>('/api/nearby/session', 'POST', {
+          action: 'run',
+          sessionId: started.session.id,
+          host: address.host,
+          port: address.port,
+        })
+        if (result.ok) {
+          const resumed = result.resumedChunks ?? 0
+          const counts = {
+            inserted: String(result.counts?.inserted ?? 0),
+            updated: String(result.counts?.updated ?? 0),
+          }
+          setSessionNotice({
+            tone: 'success',
+            text:
+              resumed > 0
+                ? t('nearby.sync.resumed', { count: String(resumed), ...counts })
+                : t('nearby.sync.done', counts),
+          })
+        } else {
+          setSessionNotice({ tone: 'danger', text: t('nearby.sync.failed') })
+        }
+      } catch (err) {
+        if (err instanceof HubApiError && err.code === 'pair_key_unavailable') {
+          setSessionNotice({ tone: 'danger', text: t('nearby.sync.noKey') })
+        } else if (err instanceof HubApiError && err.code === 'version_mismatch') {
+          setSessionNotice({ tone: 'danger', text: t('nearby.sync.versionMismatch') })
+        } else if (err instanceof HubApiError && err.code === 'peer_address_unknown') {
+          setSessionNotice({ tone: 'danger', text: t('nearby.sync.noAddress') })
+        } else if (err instanceof HubApiError && err.status === 409) {
+          setSessionNotice({
+            tone: 'cyan',
+            text: t('nearby.session.alreadyActive', { name: peer.label }),
+          })
+        } else {
+          setSessionNotice({ tone: 'danger', text: t('nearby.sync.unreachable') })
+        }
+      } finally {
+        setSyncBusy(false)
+        loadSessions()
+        loadPeers()
+      }
+    },
+    [hostedAddresses, t, loadSessions, loadPeers],
+  )
 
   const startSync = useCallback(
     async (peer: PeerRow) => {
@@ -782,6 +925,8 @@ export function NearbyPanel({ locale }: { locale?: string }) {
             onRename={rename}
             onRevoke={(peer) => setRevoking(peer)}
             onSync={(peer) => void startSync(peer)}
+            hostedPairIds={hostedPairIds}
+            onJoin={(peer) => void joinSession(peer)}
           />
         )}
       </section>

@@ -127,6 +127,7 @@ export const SKIP_TABLES = new Set([
   // Local sync session records (lane L26, migration 423): this device's own account of each
   // exchange; a peer's record of the same session is its own and must not overwrite it.
   'sync_sessions',
+  'sync_events',
   // Local page projection is not enrolled in synchronization (bundle 2b).
   'page_workspaces',
   'workspace_pages',

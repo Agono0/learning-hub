@@ -6,6 +6,15 @@
 import { safeMessage } from '../errors'
 import { createRateTracker, FormError, hashClient } from '@learning-hub/core/forms'
 
+/** decodeURIComponent that answers the raw text for a malformed escape, so a bad id is a 404, not a 500. */
+function safeDecode(raw: string): string {
+  try {
+    return decodeURIComponent(raw)
+  } catch {
+    return raw
+  }
+}
+
 export function formParams(req: Request): { id: string } {
   const url = new URL(req.url)
   const segments = url.pathname.split('/').filter(Boolean)
@@ -18,7 +27,7 @@ export function formParams(req: Request): { id: string } {
 export function publicIdParam(req: Request): string {
   const url = new URL(req.url)
   const segments = url.pathname.split('/').filter(Boolean)
-  return decodeURIComponent(segments[segments.indexOf('f') + 1] ?? '')
+  return safeDecode(segments[segments.indexOf('f') + 1] ?? '')
 }
 
 /** Path helper for /api/forms/submission/:token and /api/forms/draft/:token. */
@@ -47,7 +56,7 @@ export function guardFormError(run: () => Response): Response {
 /** The path segment right after a literal one, e.g. the id after "versions". */
 export function segmentAfter(req: Request, literal: string): string {
   const segments = new URL(req.url).pathname.split('/').filter(Boolean)
-  return decodeURIComponent(segments[segments.lastIndexOf(literal) + 1] ?? '')
+  return safeDecode(segments[segments.lastIndexOf(literal) + 1] ?? '')
 }
 
 // ─── Abuse control state (FRS-005), per server process ──────────────────────
