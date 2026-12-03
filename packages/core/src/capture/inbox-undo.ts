@@ -14,7 +14,7 @@
 /** QCP-012 rules 1, 2 and 4: the three windows. */
 export const TOAST_MS = 5000
 export const TRASH_DAYS = 30
-export const MERGE_UNDO_MS = 10 * 60 * 1000
+export const INBOX_MERGE_UNDO_MS = 10 * 60 * 1000
 
 export type CaptureUndoAction =
   | { kind: 'delete'; itemId: string; at: number }
@@ -48,7 +48,7 @@ export function undoPlan(
     return { kind: 'refuse', reason: 'window-closed' }
   }
   if (action.kind === 'archive') return { kind: 'undo-now', itemId: action.itemId }
-  if (age > MERGE_UNDO_MS) return { kind: 'refuse', reason: 'window-closed' }
+  if (age > INBOX_MERGE_UNDO_MS) return { kind: 'refuse', reason: 'window-closed' }
   const edited = new Set(editedBlocks)
   return {
     kind: 'split-merge',
@@ -76,5 +76,5 @@ export function toastLine(action: CaptureUndoAction['kind']): {
       : action === 'archive'
         ? 'capture.undo.archived'
         : 'capture.undo.merged'
-  return { template, windowMs: action === 'merge' ? MERGE_UNDO_MS : TOAST_MS }
+  return { template, windowMs: action === 'merge' ? INBOX_MERGE_UNDO_MS : TOAST_MS }
 }

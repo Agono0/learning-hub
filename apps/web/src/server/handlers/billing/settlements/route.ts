@@ -1,0 +1,119 @@
+/**
+ * An invoice settled outside the provider (MKP-001 to MKP-003, spec 15.64).
+ *
+ * GET  /api/billing/settlements?workspaceId=&invoiceId=   the invoice's payment state, the
+ *                                                          reconciliation note and every event
+ * POST { action: 'mark' }                                  the owner says the money arrived: the
+ *                                                          method, the day and the actor go on record
+ * POST { action: 'reverse' }                               remove the mark; a reversing row is
+ *                                                          appended and the first row stays
+ *
+ * Only the owner of the workspace may write (MKP-001 rule 1). A mark ends overdue counting at the
+ * day given and touches nothing else: no provider call, no document change, no plan change, and no
+ * retraction of an overdue notice already sent.
+ *
+ * `confirmed` is the owner's explicit yes on the screen. It is not a proof of identity: the step-up
+ * gate (PRM-351) is not wired to any billing action yet, so this route does not claim it is.
+ */
+import { z } from 'zod'
+import { SETTLEMENT_METHODS } from '@learning-hub/core/billing/settle-by-hand'
+import {
+  invoiceSettlementState,
+  listInvoiceSettlements,
+  markInvoiceSettled,
+  reverseInvoiceSettlement,
+} from '@learning-hub/db'
+import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
+import { resolveBillingWorkspace } from '../workspace'
+
+const idPart = z.string().trim().min(1).max(200)
+const dayKey = z
+  .string()
+  .trim()
+  .regex(/^\d{4}-\d{2}-\d{2}$/)
+const noStore = { 'cache-control': 'no-store' }
+
+const querySchema = z.object({ workspaceId: idPart.optional(), invoiceId: idPart }).strict()
+
+const bodySchema = z.discriminatedUnion('action', [
+  z
+    .object({
+      action: z.literal('mark'),
+      workspaceId: idPart.optional(),
+      invoiceId: idPart,
+      method: z.enum(SETTLEMENT_METHODS),
+      settledOn: dayKey,
+      referenceNote: z.string().trim().max(500).optional(),
+      confirmed: z.boolean(),
+    })
+    .strict(),
+  z
+    .object({
+      action: z.literal('reverse'),
+      workspaceId: idPart.optional(),
+      invoiceId: idPart,
+      reason: z.string().trim().max(500),
+      confirmed: z.boolean(),
+    })
+    .strict(),
+])
+
+export const GET = withRoute(async (req: Request) => {
+  const principal = requirePrincipal(req)
+  const query = readQuery(req, querySchema)
+  const { workspaceId, role } = resolveBillingWorkspace(principal, query.workspaceId ?? null)
+  if (role !== 'owner')
+    throw new ApiError(403, 'Not allowed', undefined, 'billing.settlements.owner_only')
+  const state = invoiceSettlementState(workspaceId, query.invoiceId)
+  return Response.json(
+    {
+      workspaceId,
+      invoiceId: query.invoiceId,
+      ...state,
+      settlements: listInvoiceSettlements(workspaceId, query.invoiceId),
+      methods: SETTLEMENT_METHODS,
+    },
+    { headers: noStore },
+  )
+})
+
+export const POST = withRoute(async (req: Request) => {
+  const principal = requirePrincipal(req)
+  const body = await readJson(req, bodySchema)
+  const { workspaceId, memberId, role } = resolveBillingWorkspace(
+    principal,
+    body.workspaceId ?? null,
+  )
+  if (role !== 'owner')
+    throw new ApiError(403, 'Not allowed', undefined, 'billing.settlements.owner_only')
+
+  if (body.action === 'mark') {
+    const settlement = markInvoiceSettled({
+      workspaceId,
+      invoiceId: body.invoiceId,
+      actorId: memberId,
+      actorIsOwner: true,
+      confirmed: body.confirmed,
+      method: body.method,
+      settledOn: body.settledOn,
+      ...(body.referenceNote === undefined ? {} : { referenceNote: body.referenceNote }),
+    })
+    return Response.json(
+      { action: 'mark', settlement, state: invoiceSettlementState(workspaceId, body.invoiceId) },
+      { status: 201, headers: noStore },
+    )
+  }
+  const settlement = reverseInvoiceSettlement({
+    workspaceId,
+    invoiceId: body.invoiceId,
+    actorId: memberId,
+    actorIsOwner: true,
+    confirmed: body.confirmed,
+    reason: body.reason,
+  })
+  return Response.json(
+    { action: 'reverse', settlement, state: invoiceSettlementState(workspaceId, body.invoiceId) },
+    { headers: noStore },
+  )
+})

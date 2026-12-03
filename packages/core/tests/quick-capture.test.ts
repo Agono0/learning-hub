@@ -10,7 +10,7 @@ import {
   DRAFT_WRITE_INTERVAL_MS,
   ENRICH_MAX_RETRIES,
   LOW_STORAGE_FREE_BYTES,
-  MERGE_UNDO_MS,
+  INBOX_MERGE_UNDO_MS,
   OLDER_THAN_DAYS,
   OPEN_BUDGET_MS,
   SELECTION_MAX_CHARS,
@@ -581,7 +581,7 @@ describe('capture undo and the trash', () => {
       removeBlocks: ['b1', 'b3'],
       keepBlocks: ['b2'],
     })
-    expect(undoPlan(merge, T0 + MERGE_UNDO_MS + 1)).toEqual({
+    expect(undoPlan(merge, T0 + INBOX_MERGE_UNDO_MS + 1)).toEqual({
       kind: 'refuse',
       reason: 'window-closed',
     })
@@ -590,6 +590,6 @@ describe('capture undo and the trash', () => {
   it('never removes an edited block and names the window in the toast', () => {
     expect(removesEditedBlocks()).toBe(false)
     expect(toastLine('delete')).toEqual({ template: 'capture.undo.deleted', windowMs: TOAST_MS })
-    expect(toastLine('merge').windowMs).toBe(MERGE_UNDO_MS)
+    expect(toastLine('merge').windowMs).toBe(INBOX_MERGE_UNDO_MS)
   })
 })

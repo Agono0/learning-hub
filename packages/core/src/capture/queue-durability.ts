@@ -30,7 +30,7 @@ export function nextItem(items: QueueItem[]): QueueItem | null {
 }
 
 /** A failure parks the item at five attempts with its reason, and the queue continues (rule 4). */
-export function recordFailure(
+export function recordDurableFailure(
   item: QueueItem,
   reason: string,
 ): { item: QueueItem; parked: boolean } {

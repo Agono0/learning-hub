@@ -80,16 +80,16 @@ export interface IntegrityCheckFinding {
   readonly reasons: readonly IntegrityReasonCount[]
 }
 
-export interface IntegrityReport {
+export interface DataIntegrityReport {
   readonly checks: readonly IntegrityCheckFinding[]
   /** True when a read hit its row cap, so a check that depends on it cannot be trusted to repair. */
   readonly scanIncomplete: boolean
 }
 
-export const EMPTY_INTEGRITY_REPORT: IntegrityReport = { checks: [], scanIncomplete: false }
+export const EMPTY_INTEGRITY_REPORT: DataIntegrityReport = { checks: [], scanIncomplete: false }
 
 export function integrityCheck(
-  report: IntegrityReport,
+  report: DataIntegrityReport,
   id: IntegrityCheckId,
 ): IntegrityCheckFinding | undefined {
   return report.checks.find((check) => check.id === id)
@@ -109,7 +109,7 @@ export interface IntegritySummary {
   readonly scanIncomplete: boolean
 }
 
-export function summarizeIntegrity(report: IntegrityReport): IntegritySummary {
+export function summarizeIntegrity(report: DataIntegrityReport): IntegritySummary {
   let problems = 0
   let repairable = 0
   let reported = 0
@@ -140,7 +140,7 @@ export interface IntegrityRepairPlan {
  * it was, because "nothing to do" and "not allowed to do it" are different answers.
  */
 export function planIntegrityRepair(
-  report: IntegrityReport,
+  report: DataIntegrityReport,
   id: IntegrityCheckId,
   limit: number = DATA_INTEGRITY_LIMIT,
 ): IntegrityRepairPlan {

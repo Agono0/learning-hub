@@ -287,7 +287,7 @@ export interface RouteHandlerMark {
 
 /** True for any function created by `withRoute`, wherever it was created and whatever exports it. */
 export function isRouteHandler(value: unknown): value is WrappedRoute<unknown> {
-  return typeof value === 'function' && (value as Record<symbol, unknown>)[ROUTE_HANDLER] !== undefined
+  return typeof value === 'function' && Reflect.get(value, ROUTE_HANDLER) !== undefined
 }
 
 /**

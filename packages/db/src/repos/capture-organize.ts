@@ -32,7 +32,7 @@ import {
   type MergeInput,
   type MergeRecord,
   type SplitMode,
-} from '@learning-hub/core/capture/merge'
+} from '@learning-hub/core/capture/organize-merge'
 import {
   planBulkTagMove,
   type BulkCapture,

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { ignoredFilters, matchesCaptureItem, parseSearchQuery } from '../src/capture/filter-syntax'
-import { MERGE_UNDO_MS, TOAST_MS, TRASH_DAYS, toastLine, undoPlan } from '../src/capture/inbox-undo'
+import { INBOX_MERGE_UNDO_MS, TOAST_MS, TRASH_DAYS, toastLine, undoPlan } from '../src/capture/inbox-undo'
 
 const item = {
   text: 'Cell respiration notes',
@@ -96,9 +96,9 @@ describe('undoPlan windows', () => {
       at: 1_000,
       appendedBlocks: ['a', 'b'],
     } as const
-    const plan = undoPlan(merge, 1_000 + MERGE_UNDO_MS, ['b'])
+    const plan = undoPlan(merge, 1_000 + INBOX_MERGE_UNDO_MS, ['b'])
     expect(plan).toMatchObject({ kind: 'split-merge', removeBlocks: ['a'], keepBlocks: ['b'] })
-    expect(undoPlan(merge, 1_000 + MERGE_UNDO_MS + 1)).toEqual({
+    expect(undoPlan(merge, 1_000 + INBOX_MERGE_UNDO_MS + 1)).toEqual({
       kind: 'refuse',
       reason: 'window-closed',
     })
@@ -106,6 +106,6 @@ describe('undoPlan windows', () => {
 
   it('writes the toast line for the action that can be undone', () => {
     expect(toastLine('delete')).toEqual({ template: 'capture.undo.deleted', windowMs: TOAST_MS })
-    expect(toastLine('merge').windowMs).toBe(MERGE_UNDO_MS)
+    expect(toastLine('merge').windowMs).toBe(INBOX_MERGE_UNDO_MS)
   })
 })

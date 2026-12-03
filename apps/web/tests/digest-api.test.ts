@@ -6,7 +6,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { ownerHeaders } from './helpers/principal'
+import { ownerActorId, ownerHeaders } from './helpers/principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'digest-api-')), 'digest.db')
 
@@ -40,7 +40,7 @@ function seed(name: string) {
       id: threadId,
       workspaceId: workspace.id,
       pageId: page.id,
-      createdBy: 'local',
+      createdBy: ownerActorId(),
     },
     { now: now - 1_000 },
   )
@@ -79,7 +79,7 @@ describe('POST /api/notifications/digest', () => {
         threadId: `thread-Digest run`,
         body: 'Can you check the rollout numbers before Friday?',
         authorId: 'nour',
-        mentionedUserIds: ['local'],
+        mentionedUserIds: [ownerActorId()],
       },
       { now: now - 500 },
     )

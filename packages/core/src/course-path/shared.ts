@@ -12,8 +12,11 @@ export type ShareVisibility = 'link' | 'invite'
 export interface SharedCourseLink {
   token: string
   courseId: number
+  /** Who made the link; only that person may withdraw it. Never part of what a visitor is shown. */
+  sharedBy: string
   contentType: typeof SHARE_CONTENT_TYPE
   visibility: ShareVisibility
+  createdAt: string
   /** Set when the share was withdrawn; a withdrawn share returns not-found. */
   withdrawnAt: string | null
 }
