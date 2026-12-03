@@ -229,20 +229,21 @@ export function analyzeElementInteractivity(
   const rawIndex = couplingDensity * 40 + avgComplexity * 10 + maxDepth * 6 + n * 2
   const interactivityIndex = Math.min(100, Math.max(10, Math.round(rawIndex)))
 
-  // Estimate novice cognitive load (each element and interaction must be maintained concurrently)
-  // L_int(novice) = sum(c_i) * (1 + sum(w_ij) / n)
+  // Estimate novice cognitive load: a novice holds every element's complexity and every
+  // coupling weight at once, so the shipped estimate weights them 35/65.
+  // L_int(novice) = 0.35 * sum(c_i) + 0.65 * sum(w_ij)
   const sumComplexity = suite.elements.reduce((acc, el) => acc + el.intrinsicComplexity, 0)
   const totalCouplingWeight = suite.edges.reduce((acc, e) => acc + e.couplingStrength, 0)
   const noviceIntrinsic = Math.round((sumComplexity * 0.35 + totalCouplingWeight * 0.65) * 10) / 10
   const noviceExtraneous = Math.round(extraneousLoadFactor * 1.5 * 10) / 10
-  const noviceGermane = Math.max(
-    0.5,
-    Math.round((suite.workingMemoryThreshold - noviceIntrinsic - noviceExtraneous) * 10) / 10,
-  )
-  const noviceTotal =
+  // Germane load is the capacity left for schema building, so it cannot go below zero: an
+  // overloaded suite has nothing spare to reinvest. The old 0.5 floor pushed totalLoad past the
+  // working-memory limit by that floor even when intrinsic plus extraneous already saturated it.
+  const noviceGermane =
     Math.round(
-      (noviceIntrinsic + noviceExtraneous + (noviceGermane > 0 ? noviceGermane : 0)) * 10,
+      Math.max(0, suite.workingMemoryThreshold - noviceIntrinsic - noviceExtraneous) * 10,
     ) / 10
+  const noviceTotal = Math.round((noviceIntrinsic + noviceExtraneous + noviceGermane) * 10) / 10
 
   // Estimate expert chunked cognitive load (elements consolidated into 1-2 macro-chunks)
   const expertIntrinsic = Math.round(noviceIntrinsic * 0.28 * 10) / 10

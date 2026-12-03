@@ -17,7 +17,8 @@ export { Toggle } from './Toggle'
 export { Slider } from './Slider'
 export { Tabs, type TabItem, type TabsProps } from './Tabs'
 export { Sheet, type SheetProps } from './Sheet'
-export { EmptyState, Badge, Callout, Skeleton } from './Feedback'
+export { EmptyState, Badge, Callout, LoadingStatus, Skeleton } from './Feedback'
+export { LoadFailure } from './LoadFailure'
 export { StatCard, type StatCardProps } from './StatCard'
 export { LeitnerProgression, type LeitnerBoxData, type LeitnerProgressionProps } from './LeitnerBox'
 export { CognitiveLoadMeter, type CognitiveLoadMeterProps } from './CognitiveLoadMeter'
@@ -36,6 +37,11 @@ export {
   MetacognitiveCalibrationHUD,
   type MetacognitiveCalibrationHUDProps,
 } from './MetacognitiveCalibrationHUD'
+export {
+  MetacognitiveCalibrationLivePanel,
+  type MetacognitiveCalibrationLivePanelProps,
+  type LiveCalibrationState,
+} from './MetacognitiveCalibrationLivePanel'
 export { CardiacCoherenceHUD, type CardiacCoherenceHUDProps } from './CardiacCoherenceHUD'
 export { SleepConsolidationHUD, type SleepConsolidationHUDProps } from './SleepConsolidationHUD'
 export { FeynmanExplanationCard, type FeynmanExplanationCardProps } from './FeynmanExplanationCard'
