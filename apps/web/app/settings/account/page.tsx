@@ -1,5 +1,6 @@
 import type { Metadata } from 'next'
 import { AccountPrincipalSection } from '@/components/AccountPrincipalSection'
+import { BillingLinkRow } from '@/components/BillingPanel'
 
 export const metadata: Metadata = { title: 'Account' }
 
@@ -11,7 +12,10 @@ export const metadata: Metadata = { title: 'Account' }
 export default function AccountSettingsPage() {
   return (
     <div style={{ maxWidth: 720, margin: '0 auto', padding: '32px 20px 64px' }}>
-      <AccountPrincipalSection />
+      <div className="flex flex-col gap-4">
+        <AccountPrincipalSection />
+        <BillingLinkRow />
+      </div>
     </div>
   )
 }

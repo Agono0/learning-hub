@@ -614,8 +614,6 @@ export const readingOffsets = table(
   (t) => [index('reading_positions_source_updated_idx').on(t.updatedAt)],
 )
 
-
-
 /**
  * The reader's own settings (18/30 RDM-005): font, size level, line height and direction preference, as one JSON
  * column so an older build can ignore fields it does not know instead of failing to read the row.
@@ -10861,3 +10859,91 @@ export const syncListenerCursors = table('sync_listener_cursors', {
 })
 export type SyncListenerCursorRow = typeof syncListenerCursors.$inferSelect
 // ==== end lane L26 / spec 26 discovery additions ===============================
+
+// ==== lane C5 / billing and plans (spec 15.41-15.98) ===========================
+
+/**
+ * The billing profile a workspace reads on /settings/billing: the currency and period it is billed
+ * in, the payment description the provider gave us (never a card number, PMT-001 rule 5), whether the
+ * provider offers pausing and its own maximum, and the retention period chosen for billing records.
+ * One row per workspace, created on the first write; a workspace that never wrote one reads the
+ * stated defaults in the repository instead of a half-filled row.
+ */
+export const billingProfiles = table('billing_profiles', {
+  workspaceId: text('workspace_id').primaryKey(),
+  currency: text('currency').notNull().default('USD'),
+  period: text('period').$type<'monthly' | 'annual'>().notNull().default('monthly'),
+  planAmountMinor: integer('plan_amount_minor').notNull().default(0),
+  /** The provider's own description: brand, last four digits and expiry. Never a full number. */
+  payment: text('payment', { mode: 'json' }).$type<unknown>(),
+  providerSupportsPause: integer('provider_supports_pause', { mode: 'boolean' })
+    .notNull()
+    .default(false),
+  providerMaxPauseDays: integer('provider_max_pause_days'),
+  pausedUntil: text('paused_until'),
+  lastCurrencyChangeOn: text('last_currency_change_on'),
+  retentionYears: integer('retention_years').notNull().default(0),
+  retentionSourceNote: text('retention_source_note').notNull().default(''),
+  updatedAt: text('updated_at').notNull(),
+})
+export type BillingProfileRow = typeof billingProfiles.$inferSelect
+
+/**
+ * One issued invoice (NUM-001 to NUM-003, TAX-001 to TAX-003, VOD-001, DSP-001).
+ *
+ * The number is assigned inside the issuing transaction from the highest sequence the workspace ever
+ * used, so a deleted invoice never frees its number and two issues cannot collide. The tax figures are
+ * the provider's, stored as returned; `tax_assessed = false` is a different fact from a zero and says
+ * so in `tax_basis_note`. A void keeps the row and marks it. A dispute is the provider's event,
+ * recorded here with its evidence deadline.
+ */
+export const billingInvoices = table(
+  'billing_invoices',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id').notNull(),
+    number: text('number').notNull(),
+    prefix: text('prefix').notNull(),
+    year: integer('year').notNull(),
+    sequence: integer('sequence').notNull(),
+    kind: text('kind').$type<'invoice' | 'credit_note' | 'void'>().notNull().default('invoice'),
+    status: text('status').$type<'issued' | 'void'>().notNull().default('issued'),
+    issuedAt: text('issued_at').notNull(),
+    periodStart: text('period_start'),
+    periodEnd: text('period_end'),
+    currency: text('currency').notNull(),
+    subtotalMinor: integer('subtotal_minor').notNull(),
+    taxRatePercent: real('tax_rate_percent'),
+    taxBaseMinor: integer('tax_base_minor'),
+    taxAmountMinor: integer('tax_amount_minor').notNull().default(0),
+    taxAssessed: integer('tax_assessed', { mode: 'boolean' }).notNull().default(false),
+    taxBasisNote: text('tax_basis_note').notNull().default(''),
+    lines: text('lines', { mode: 'json' }).$type<unknown>().notNull(),
+    voidedAt: text('voided_at'),
+    voidReason: text('void_reason'),
+    dispute: text('dispute', { mode: 'json' }).$type<unknown>(),
+  },
+  (t) => [
+    uniqueIndex('billing_invoices_number_uq').on(t.workspaceId, t.number),
+    index('billing_invoices_ws_idx').on(t.workspaceId, t.issuedAt),
+  ],
+)
+export type BillingInvoiceRow = typeof billingInvoices.$inferSelect
+
+/**
+ * A recorded gap in an invoice number sequence (NUM-003): the number stays spent and the reason is
+ * kept, never the content of the erased invoice.
+ */
+export const billingNumberGaps = table(
+  'billing_number_gaps',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id').notNull(),
+    sequence: integer('sequence').notNull(),
+    number: text('number').notNull(),
+    reason: text('reason').$type<'rollback' | 'erasure'>().notNull(),
+    recordedOn: text('recorded_on').notNull(),
+  },
+  (t) => [uniqueIndex('billing_number_gaps_uq').on(t.workspaceId, t.sequence)],
+)
+export type BillingNumberGapRow = typeof billingNumberGaps.$inferSelect
