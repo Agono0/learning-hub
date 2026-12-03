@@ -23,6 +23,7 @@
  *   leaves a hole in someone else's page with no explanation.
  */
 
+import { normalizeSearchText } from './search'
 import { escapeHtml, plainDirection } from '../forms/no-script'
 
 /** One navigation entry as the plain render needs it. */
@@ -161,19 +162,6 @@ function inline(text: string): string {
   return html
 }
 
-/**
- * Text normalized for search: case-folded, Arabic diacritics and tatweel
- * stripped, and the alef family folded to one letter, so a search without
- * vowel marks finds a word written with them (NAV-002 rule 6's stance, kept
- * here for the floor).
- */
-export function normalizeSearchText(text: string): string {
-  return String(text ?? '')
-    .toLowerCase()
-    .replace(/[ً-ْٰـ]/g, '')
-    .replace(/[أإآٱ]/g, 'ا')
-    .replace(/ى/g, 'ي')
-}
 
 /**
  * The no-script search floor: a direct scan of the published pages. Title
