@@ -521,11 +521,12 @@ export const readingBookChapters = table(
 )
 
 /**
- * Where the reader left off, one row per source (18/30 RDM-006). A spine ordinal plus a character offset, never a
- * scroll pixel: pixels depend on the window, the font and the line height, so a pixel saved on a phone lands mid
- * sentence on a desktop. `updated_at` is what the sync merge compares, so the later write wins across devices.
+ * Where the reader left off in a *source*, one row per source (18/30 RDM-006): a spine ordinal plus a
+ * character offset, never a scroll pixel. Distinct accessor from the document-based `readingPositions`
+ * above (migration 388): the two lanes wrote the same table name with different shapes, and this one is
+ * the older contract still used by `repos/reading-book.ts`. Its lane has to move onto the document shape.
  */
-export const readingPositions = table(
+export const readingOffsets = table(
   'reading_positions',
   {
     sourceId: integer('source_id')
@@ -539,8 +540,10 @@ export const readingPositions = table(
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
   },
-  (t) => [index('reading_positions_updated_idx').on(t.updatedAt)],
+  (t) => [index('reading_positions_source_updated_idx').on(t.updatedAt)],
 )
+
+
 
 /**
  * The reader's own settings (18/30 RDM-005): font, size level, line height and direction preference, as one JSON
