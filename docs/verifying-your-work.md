@@ -81,14 +81,23 @@ about 1600 MB. `packages/core` is tighter still - a 1489-file `src/` partition i
 because `types: ["vitest/globals"]` pulls the vitest type graph into every partition, so there a
 partition has to be one component rather than a whole directory.
 
-## 3. The heap flag does not raise the ceiling
+## 3. There are two compilers, and only one of them reads the heap flag
 
-`--heap` on the partition script sets `NODE_OPTIONS=--max-old-space-size`, and the native compiler is
-an ELF binary that replaces the process image, not a node process, so the variable never reaches it:
-the same program at heap 1536, 2048 and 3072 was killed at the same point, peaking at 1799, 1807 and
-1802 MB. What bounds these runs is the memory the box has. The lever is a smaller program - a
-narrower pattern - not a larger ceiling. Report the peak, not the flag. The exception above stands:
-the JavaScript compiler at the tail of `npm run typecheck` does read the variable.
+Print the version before you conclude anything about a heap setting:
+
+```bash
+node_modules/.bin/tsc -v
+```
+
+- `6.0.3` is the JavaScript compiler. It reads `NODE_OPTIONS=--max-old-space-size`, so the setting
+  arrives and moves the wall.
+- `7.0.2` is the native one, reached through a launcher that replaces the process image with a Go
+  binary. The variable never arrives, so the setting changes nothing: the same program at heap 1536,
+  2048 and 3072 was killed at the same point, peaking at 1799, 1807 and 1802 MB.
+
+Quote the version with any claim about the flag, because the two behave differently and two lanes
+measuring opposite things about it are both right. On a 1993 MB box neither buys enough headroom,
+which is why the capacity wall in item 2 stands either way. Report the peak, not the flag.
 
 ## 4. Wall clock on this box is a shape, not a budget
 
