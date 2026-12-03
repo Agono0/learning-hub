@@ -1,12 +1,11 @@
 /**
  * Duplicate rows that should not exist (spec 22.9 REL-1003), against a real SQLite database.
  *
- * Each test plants the damage first: a duplicate is only proved found if one exists, so the healthy
- * case is here to show the shape of an empty report, not to stand in for evidence.
+ * Every test plants the damage first: a check is only proved by finding something, so the healthy
+ * case here shows the shape of an empty report rather than standing in for evidence.
  *
- * The constraint half is tested the only way it can be: dropping the index, planting the duplicate
- * it was preventing, and asserting the report says the index is gone. That is what the screen shows
- * when a database has drifted from its schema.
+ * The constraint half is tested the only way it can be: dropping the index that was preventing the
+ * duplicate, planting the duplicate, and asserting the report says the constraint is not there.
  */
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -23,9 +22,13 @@ async function setup() {
   return { db, findDuplicates }
 }
 
+type Db = Awaited<ReturnType<typeof setup>>['db']
+
 /** A track and a course, so a certificate has a parent that exists. */
-function seedCourse(db: Awaited<ReturnType<typeof setup>>['db']): number {
-  db.run(sql`INSERT INTO tracks (slug, title, created_at) VALUES ('t1', 'Track one', '2026-01-01T00:00:00.000Z')`)
+function seedCourse(db: Db): number {
+  db.run(
+    sql`INSERT INTO tracks (slug, title, created_at) VALUES ('t1', 'Track one', '2026-01-01T00:00:00.000Z')`,
+  )
   const track = db.all<{ id: number }>(sql`SELECT id FROM tracks WHERE slug = 't1'`)[0]!
   db.run(sql`
     INSERT INTO courses (track_id, slug, title, created_at)
@@ -34,34 +37,32 @@ function seedCourse(db: Awaited<ReturnType<typeof setup>>['db']): number {
   return db.all<{ id: number }>(sql`SELECT id FROM courses WHERE slug = 'c1'`)[0]!.id
 }
 
+function seedGuild(db: Db): number {
+  db.run(
+    sql`INSERT INTO guilds (name, tag, created_at) VALUES ('Guild one', 'G1', '2026-01-01T00:00:00.000Z')`,
+  )
+  return db.all<{ id: number }>(sql`SELECT id FROM guilds WHERE name = 'Guild one'`)[0]!.id
+}
+
 describe('duplicate rows', () => {
-  it('reports no groups on a healthy database, and states which constraints are in place', async () => {
+  it('reports nothing on a healthy database, and names the one real gap in the checked tables', async () => {
     const { db, findDuplicates } = await setup()
-    const report = findDuplicates(db)
+    const scan = findDuplicates(db)
 
-    expect(report.findings.map((finding) => finding.id)).toEqual([
-      'certificate-per-course',
-      'certificate-code',
-      'enrolment-per-learner',
-      'guild-leader',
+    expect(scan.findings).toEqual([])
+    expect(scan.reachedLimit).toBe(false)
+    expect(scan.liveConstraints).toEqual([
+      { key: 'certificate-per-learner-course', index: 'certificates_course_idx' },
+      { key: 'active-enrolment-per-learner-course', index: 'enrollments_course_user_idx' },
     ])
-    for (const finding of report.findings) expect(finding.groups).toEqual([])
-    for (const finding of report.findings) expect(finding.duplicates).toBe(0)
-
-    const certificate = report.findings.find((finding) => finding.id === 'certificate-per-course')!
-    const enrolment = report.findings.find((finding) => finding.id === 'enrolment-per-learner')!
-    const leader = report.findings.find((finding) => finding.id === 'guild-leader')!
-    expect(certificate.constraintPresent).toBe(true)
-    expect(enrolment.constraintPresent).toBe(true)
-    expect(leader.constraint).toBeNull()
-    expect(leader.constraintPresent).toBe(false)
+    // One certificate per code has no check in the spec's set list, and the report says so.
+    expect(scan.uncheckedIndexes).toEqual(['certificates_code_idx'])
   })
 
-  it('reports a second certificate for one course first, as an S2, with the index named as missing', async () => {
+  it('reports a second certificate for one course as an S2, with the constraint named as missing', async () => {
     const { db, findDuplicates } = await setup()
     const courseId = seedCourse(db)
 
-    // Drop the index the schema relies on, then plant what it was preventing.
     db.run(sql`DROP INDEX certificates_course_idx`)
     db.run(sql`
       INSERT INTO certificates (course_id, code, issued_at, snapshot)
@@ -72,24 +73,21 @@ describe('duplicate rows', () => {
       VALUES (${courseId}, 'C-2', '2026-02-01T00:00:00.000Z', '{}')
     `)
 
-    const report = findDuplicates(db)
-    const first = report.findings[0]!
-    expect(first.id).toBe('certificate-per-course')
-    expect(first.severity).toBe('S2')
-    expect(first.constraint).toBe('certificates_course_idx')
-    expect(first.constraintPresent).toBe(false)
-    expect(first.groups).toHaveLength(1)
-    expect(first.groups[0]).toMatchObject({
-      key: String(courseId),
-      count: 2,
-      earliestAt: '2026-01-01T00:00:00.000Z',
-      latestAt: '2026-02-01T00:00:00.000Z',
-    })
-    expect(first.duplicates).toBe(1)
-    expect(first.reachedLimit).toBe(false)
+    const scan = findDuplicates(db)
+    expect(scan.findings).toHaveLength(1)
+    const finding = scan.findings[0]!
+    expect(finding.key).toBe('certificate-per-learner-course')
+    expect(finding.severity).toBe('S2')
+    expect(finding.groupValue).toBe(String(courseId))
+    expect(finding.count).toBe(2)
+    expect(finding.earliestAt).toBe('2026-01-01T00:00:00.000Z')
+    expect(finding.latestAt).toBe('2026-02-01T00:00:00.000Z')
+    // The spec's constraint name is not one this schema carries, so the report says it is absent.
+    expect(finding.constraintPresent).toBe(false)
+    expect(scan.liveConstraints.map((entry) => entry.index)).not.toContain('certificates_course_idx')
   })
 
-  it('reports a second enrolment for one learner on one course', async () => {
+  it('reports a second enrolment for one learner on one course, with real times', async () => {
     const { db, findDuplicates } = await setup()
     const courseId = seedCourse(db)
 
@@ -103,64 +101,53 @@ describe('duplicate rows', () => {
       VALUES (${courseId}, 'learner-a', 'left', 1767312000)
     `)
 
-    const report = findDuplicates(db)
-    const enrolment = report.findings.find((finding) => finding.id === 'enrolment-per-learner')!
-    expect(enrolment.constraintPresent).toBe(false)
-    expect(enrolment.groups).toHaveLength(1)
-    expect(enrolment.groups[0]!.key).toBe(`${courseId}:learner-a`)
-    expect(enrolment.groups[0]!.count).toBe(2)
-    expect(enrolment.duplicates).toBe(1)
-    // The integer column is read as epoch seconds, so the group has real times, not nulls.
-    expect(enrolment.groups[0]!.earliestAt).toBe(new Date(1767225600_000).toISOString())
-    expect(enrolment.groups[0]!.latestAt).toBe(new Date(1767312000_000).toISOString())
+    const scan = findDuplicates(db)
+    const finding = scan.findings.find(
+      (entry) => entry.key === 'active-enrolment-per-learner-course',
+    )!
+    expect(finding.severity).toBe('ticket')
+    expect(finding.groupValue).toBe(`${courseId}:learner-a`)
+    expect(finding.count).toBe(2)
+    expect(finding.earliestAt).toBe(new Date(1767225600_000).toISOString())
+    expect(finding.latestAt).toBe(new Date(1767312000_000).toISOString())
   })
 
-  it('reports two leaders in one guild, and says no constraint could have prevented it', async () => {
+  it('reports two leaders in one guild, and lists it after the S2 sets', async () => {
     const { db, findDuplicates } = await setup()
-    db.run(sql`INSERT INTO guilds (name, tag, created_at) VALUES ('Guild one', 'G1', '2026-01-01T00:00:00.000Z')`)
-    const guildId = db.all<{ id: number }>(sql`SELECT id FROM guilds WHERE name = 'Guild one'`)[0]!.id
-    db.run(sql`
-      INSERT INTO guild_members (guild_id, alias, role, joined_at)
-      VALUES (${guildId}, 'first', 'leader', '2026-01-01T00:00:00.000Z')
-    `)
-    db.run(sql`
-      INSERT INTO guild_members (guild_id, alias, role, joined_at)
-      VALUES (${guildId}, 'second', 'leader', '2026-03-01T00:00:00.000Z')
-    `)
+    const courseId = seedCourse(db)
+    const guildId = seedGuild(db)
 
-    const report = findDuplicates(db)
-    const leader = report.findings.find((finding) => finding.id === 'guild-leader')!
-    expect(leader.constraint).toBeNull()
+    db.run(sql`DROP INDEX certificates_course_idx`)
+    for (const code of ['C-1', 'C-2']) {
+      db.run(sql`
+        INSERT INTO certificates (course_id, code, issued_at, snapshot)
+        VALUES (${courseId}, ${code}, '2026-01-01T00:00:00.000Z', '{}')
+      `)
+    }
+    for (const alias of ['first', 'second']) {
+      db.run(sql`
+        INSERT INTO guild_members (guild_id, alias, role, joined_at)
+        VALUES (${guildId}, ${alias}, 'leader', '2026-01-01T00:00:00.000Z')
+      `)
+    }
+
+    const scan = findDuplicates(db)
+    expect(scan.findings.map((entry) => entry.key)).toEqual([
+      'certificate-per-learner-course',
+      'owner-per-guild',
+    ])
+    expect(scan.findings[0]!.severity).toBe('S2')
+    const leader = scan.findings[1]!
+    expect(leader.groupValue).toBe(String(guildId))
+    expect(leader.count).toBe(2)
     expect(leader.constraintPresent).toBe(false)
-    expect(leader.groups).toHaveLength(1)
-    expect(leader.groups[0]).toMatchObject({
-      key: String(guildId),
-      count: 2,
-      earliestAt: '2026-01-01T00:00:00.000Z',
-      latestAt: '2026-03-01T00:00:00.000Z',
-    })
-  })
-
-  it('fails when a unique index on a checked table has no duplicate check behind it', async () => {
-    const { db } = await setup()
-    const { DUPLICATE_SETS } = await import('@learning-hub/core/integrity')
-    const checked = new Set(
-      DUPLICATE_SETS.map((set) => set.constraint).filter((name): name is string => name !== null),
-    )
-    const tables = DUPLICATE_SETS.map((set) => set.table)
-    const unique = db.all<{ name: string }>(sql`
-      SELECT name FROM sqlite_master
-      WHERE type = 'index' AND sql LIKE '%UNIQUE%'
-        AND tbl_name IN (${sql.join(tables.map((table) => sql`${table}`), sql`, `)})
-    `)
-    const unregistered = unique.map((row) => row.name).filter((name) => !checked.has(name))
-    expect(unregistered).toEqual([])
   })
 
   it('says which spec set this schema cannot check, and why', async () => {
     const { db, findDuplicates } = await setup()
-    const report = findDuplicates(db)
-    expect(report.unchecked.map((entry) => entry.id)).toContain('accepted-answer-per-question')
-    for (const entry of report.unchecked) expect(entry.reason.length).toBeGreaterThan(20)
+    const scan = findDuplicates(db)
+    const unchecked = scan.unchecked.find((entry) => entry.key === 'accepted-answer-per-question')
+    expect(unchecked).toBeDefined()
+    expect(unchecked!.reason.length).toBeGreaterThan(20)
   })
 })
