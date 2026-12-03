@@ -1,5 +1,5 @@
 /**
- * The sessions screen reads its rules from `@learning-hub/core/auth/sessions` (DVC-001 to DVC-003,
+ * The sessions screen reads its rules from `@learning-hub/core/auth` (DVC-001 to DVC-003,
  * spec 15.26). These cases prove the wiring is live: the reason a member reads for an ended row is
  * the module's sentence, and the end-all choices are the module's list, so the screen cannot restate
  * either and drift.
@@ -12,7 +12,7 @@ import {
   rowBadge,
   unusableReason,
 } from '@/lib/sessions-controller'
-import { endAllChoices, endAllConfirmation, sessionUsable } from '@learning-hub/core/auth/sessions'
+import { endAllChoices, endAllConfirmation, sessionUsable } from '@learning-hub/core/auth/index'
 import { createTranslator } from '@learning-hub/core'
 import type { AuthSessionRow } from '@learning-hub/core/auth/index'
 
@@ -35,15 +35,7 @@ function row(over: Partial<AuthSessionRow> = {}): AuthSessionRow {
 describe('the sessions screen takes its rules from the core module', () => {
   it('gives an ended row the module sentence, not one the screen wrote', () => {
     const revoked = unusableReason(row({ state: 'revoked' }))
-    const expected = sessionUsable({
-      id: 's1',
-      memberId: '',
-      deviceDesc: 'Chrome on macOS',
-      approxPlace: 'Cairo',
-      signedInAt: '2026-03-01T09:00:00.000Z',
-      lastActiveAt: '2026-03-02T09:00:00.000Z',
-      endedAt: '2026-03-02T09:00:00.000Z',
-    })
+    const expected = sessionUsable(row({ revokedAt: '2026-03-02T09:00:00.000Z' }))
     expect(revoked).toBe(expected.reason)
     expect(revoked).toContain('signed out')
   })
@@ -67,15 +59,7 @@ describe('the sessions screen takes its rules from the core module', () => {
     // catalog lands with that branch, so this asserts the equality as soon as the key resolves and
     // the constants themselves until then - so a reworded rule fails here rather than desyncing.
     const { t } = createTranslator('en')
-    const endedReason = sessionUsable({
-      id: 's1',
-      memberId: '',
-      deviceDesc: 'd',
-      approxPlace: 'p',
-      signedInAt: '2026-03-01T09:00:00.000Z',
-      lastActiveAt: '2026-03-02T09:00:00.000Z',
-      endedAt: '2026-03-02T09:00:00.000Z',
-    }).reason
+    const endedReason = sessionUsable(row({ revokedAt: '2026-03-02T09:00:00.000Z' })).reason
     const choices = endAllChoices()
     const pairs: [string, string | undefined][] = [
       [SESSION_RULE_KEYS.ended, endedReason],

@@ -11,7 +11,7 @@ import {
   UNFAMILIAR_SESSION_ACTIONS,
   endAllChoices,
   sessionUsable,
-} from '@learning-hub/core/auth/sessions'
+} from '@learning-hub/core/auth/index'
 
 export { PLACE_DERIVATION, UNFAMILIAR_SESSION_ACTIONS, endAllChoices }
 
@@ -23,16 +23,10 @@ export { PLACE_DERIVATION, UNFAMILIAR_SESSION_ACTIONS, endAllChoices }
  * one place.
  */
 export function unusableReason(row: AuthSessionRow): string | null {
+  // `state` is what the list already computed for the row; `sessionUsable` reads `revokedAt`.
+  // An ended row is handed over as revoked so the sentence stays the core module's.
   const ended = row.state === 'revoked' || row.state === 'expired'
-  const answer = sessionUsable({
-    id: row.id,
-    memberId: (row as { memberId?: string }).memberId ?? '',
-    deviceDesc: row.deviceLabel,
-    approxPlace: row.region ?? '',
-    signedInAt: row.createdAt,
-    lastActiveAt: row.lastSeenAt,
-    endedAt: ended ? row.lastSeenAt : null,
-  })
+  const answer = sessionUsable(ended ? { ...row, revokedAt: row.revokedAt ?? row.lastSeenAt } : row)
   return answer.usable ? null : (answer.reason ?? null)
 }
 
