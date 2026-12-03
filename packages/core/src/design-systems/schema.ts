@@ -7,8 +7,7 @@
  *
  * 1. **Shape.** Unknown top-level keys, unknown token names, unknown font keys
  *    and out-of-range numbers are rejected with the path that failed, so an
- *    import { PRINT_ROLES, validatePrintSet, type PrintSet } from '../design-tokens/print'
-import dialog can point at the exact field (MKT-001 acceptance 1).
+ *    import dialog can point at the exact field (MKT-001 acceptance 1).
  * 2. **Values.** Every value is parsed and re-serialized from its parsed form.
  *    Anything that could break out of a declaration — `;`, `}`, `/*`, `url(`,
  *    `expression(`, `@import` — is rejected before it is parsed (MKT-001
@@ -26,6 +25,7 @@ import { z } from 'zod'
 import { isColor, parseColor } from './color'
 import { isFontKey } from '../fonts/registry'
 import { EASING_KEYWORDS, THEMEABLE_TOKEN_NAMES, tokenSpec, type TokenSpec } from './registry'
+import { PRINT_ROLES, validatePrintSet, type PrintSet } from '../design-tokens/print'
 
 /** Document version. A bump means the migration chain in `migrations.ts` runs. */
 export const DESIGN_DOC_VERSION = 1 as const
