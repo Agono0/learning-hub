@@ -19,8 +19,8 @@ const bodySchema = z
   .strict()
 
 export const POST = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
-  const workspaceId = pageScope(req)
+  const principal = requirePrincipal(req, { allowMember: true })
+  const workspaceId = pageScope(req, 'content.edit')
   const body = await readJson(req, bodySchema)
   return Response.json(
     guard(() => ignoreMention({ workspaceId, actorId: principal.actorId, ...body })),
