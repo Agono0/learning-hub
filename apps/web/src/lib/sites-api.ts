@@ -2,7 +2,7 @@
  * Browser client for the public-site routes (spec 14.4). One small wrapper so the workspace and
  * the public page share the transport rules (no raw fetch) and the same error shape.
  */
-import { apiGet, apiSend, hubFetch } from './transport'
+import { apiGet, apiSend, apiUpload, hubFetch } from './transport'
 
 export interface SitePageView {
   pageId: string
@@ -43,6 +43,49 @@ export interface SiteView {
   broken: { pageId: string; title: string }[]
   newPages: number
   editors: string[]
+  /** Third-party origins the owner opted into (SIT-004 rule 5). */
+  embedDomains: string[]
+  /** Every third-party domain the included pages would contact, with its opt-in state. */
+  thirdParty: { domain: string; allowed: boolean }[]
+  /** One sheet entry per included database page (SIT-003). */
+  databases: SiteDatabaseSheetView[]
+  /** The site's own assets (SIT-004). */
+  assets: SiteAssetView[]
+}
+
+/** The publish sheet's view of one database page: the views to pick, the columns to tick. */
+export interface SiteDatabaseSheetView {
+  databaseId: string
+  pageId: string
+  title: string
+  views: { id: string; name: string }[]
+  columns: { id: string; name: string; type: string }[]
+  published: { viewId: string; columns: string[]; maxRows: number } | null
+  warnings: { code: string; detail?: string }[]
+}
+
+export interface SiteAssetView {
+  assetId: string
+  kind: 'image' | 'font' | 'media'
+  path: string
+  filename: string
+  mime: string
+  bytes: number
+  licence: string | null
+  source: string | null
+}
+
+/** The public table of a published database (SIT-003). */
+export interface PublicSiteTable {
+  viewId: string
+  viewName: string
+  columns: { id: string; name: string; type: string }[]
+  rows: string[][]
+  total: number
+  offset: number
+  nextOffset: number | null
+  maxRows: number
+  capped: boolean
 }
 
 export interface SiteSummaryView {
@@ -96,6 +139,9 @@ export interface PublicSiteView {
     wiki: boolean
     indexable: boolean
     nav: { pageId: string; title: string; slug: string; children: unknown[] }[]
+    embedDomains: string[]
+    blockedEmbeds: string[]
+    database: { databaseId: string; table: PublicSiteTable } | null
     page: {
       slug: string
       title: string
@@ -161,6 +207,7 @@ export const sitesApi = {
       indexable: boolean
       wiki: boolean
       editors: string[]
+      embedDomains: string[] | null
     }>,
   ) => apiSend<{ site: SiteView }>(`/api/sites/${id}`, 'PATCH', patch).then((r) => r.site),
   setPages: (id: string, pages: { pageId: string; includeChildren: boolean }[]) =>
@@ -204,6 +251,36 @@ export const sitesApi = {
       'PATCH',
       patch,
     ).then((r) => r.languages),
+  setDatabase: (id: string, databaseId: string, config: { viewId: string; columns: string[] }) =>
+    apiSend<{ site: SiteView }>(`/api/sites/${id}/databases/${databaseId}`, 'PATCH', config).then(
+      (r) => r.site,
+    ),
+  removeDatabase: (id: string, databaseId: string) =>
+    apiSend<{ site: SiteView }>(`/api/sites/${id}/databases/${databaseId}`, 'DELETE').then(
+      (r) => r.site,
+    ),
+  uploadAsset: (id: string, file: File, licence?: string) => {
+    const form = new FormData()
+    form.set('file', file)
+    if (licence) form.set('licence', licence)
+    return apiUpload<{ asset: SiteAssetView }>(`/api/sites/${id}/assets`, form).then((r) => r.asset)
+  },
+  removeAsset: (id: string, assetId: string) =>
+    apiSend<{ assets: SiteAssetView[] }>(`/api/sites/${id}/assets/${assetId}`, 'DELETE'),
+  publicDatabase: (
+    publicId: string,
+    databaseId: string,
+    opts: { offset?: number; search?: string } = {},
+  ) =>
+    apiGet<{ table: PublicSiteTable }>(
+      `/api/s/${publicId}/databases/${databaseId}`,
+      Object.fromEntries(
+        Object.entries({
+          ...(opts.offset !== undefined ? { offset: String(opts.offset) } : {}),
+          ...(opts.search !== undefined && opts.search !== '' ? { search: opts.search } : {}),
+        }),
+      ),
+    ).then((r) => r.table),
   /**
    * A visitor's search. The 400 for a short query arrives as a `HubApiError` with `code`, so the
    * box can state the minimum instead of drawing an empty list that looks like a broken index.
