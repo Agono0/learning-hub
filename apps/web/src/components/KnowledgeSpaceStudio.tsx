@@ -422,7 +422,7 @@ export function KnowledgeSpaceStudio() {
                 Markovian posterior mass across valid states K ∈ K:
               </p>
 
-              <div className="space-y-2 max-h-72 overflow-y-auto pr-1">
+              <div className="space-y-2 max-h-72 overflow-y-auto pe-1">
                 {activeStructure?.states.map((st) => {
                   const prob = session?.stateProbabilities[st.stateId] ?? 0
                   const pct = Math.round(prob * 100)
@@ -521,7 +521,7 @@ export function KnowledgeSpaceStudio() {
           </div>
 
           <div className="scroll-x">
-            <table className="w-full text-left text-xs border-collapse">
+            <table className="w-full text-start text-xs border-collapse">
               <thead>
                 <tr className="border-b border-neutral-200 dark:border-neutral-700 text-neutral-500 uppercase font-semibold">
                   <th className="py-2.5 px-3">State ID</th>

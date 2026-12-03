@@ -383,7 +383,7 @@ export default function DashboardPage() {
               {row.map((cell) => (
                 <div key={cell.id} className="group/widget relative">
                   {cell.chrome && (
-                    <div className="absolute -top-2 right-2 z-10 hidden gap-1 group-hover/widget:flex [@media(pointer:coarse)]:flex">
+                    <div className="absolute -top-2 end-2 z-10 hidden gap-1 group-hover/widget:flex [@media(pointer:coarse)]:flex">
                       <IconButton
                         label={c('dash.page.moveEarlier', `Move ${cell.title} earlier`, {
                           title: cell.title,

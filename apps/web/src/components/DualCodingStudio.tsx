@@ -527,7 +527,7 @@ export function DualCodingStudio({
                       >
                         {/* Pulsing indicator if signaled */}
                         {isSignaled && (
-                          <span dir="auto" className="absolute -top-1 -right-1 flex h-3 w-3">
+                          <span dir="auto" className="absolute -top-1 -end-1 flex h-3 w-3">
                             <span
                               dir="auto"
                               className="motion-safe:animate-ping absolute inline-flex h-full w-full rounded-lg bg-emerald-400 opacity-75"
@@ -759,7 +759,8 @@ export function DualCodingStudio({
               {/* Stepper Navigation Buttons */}
               <div className="flex items-center justify-between gap-3 pt-2">
                 <Button variant="ghost" disabled={currentStepIdx === 0} onClick={handlePrevStep}>
-                  <ChevronLeft className="me-1.5 h-4 w-4" /> {t('studios.dual.previous_step')}
+                  <ChevronLeft className="me-1.5 h-4 w-4 rtl:-scale-x-100" />{' '}
+                  {t('studios.dual.previous_step')}
                 </Button>
 
                 <div className="flex items-center gap-1">

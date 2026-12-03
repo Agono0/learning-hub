@@ -510,7 +510,7 @@ export function SelfRegulatedLearningStudio() {
                 className="px-3.5 py-1.5 text-xs"
               >
                 Advance to Performance Phase
-                <ArrowRight className="ms-1.5 h-3.5 w-3.5" />
+                <ArrowRight className="ms-1.5 h-3.5 w-3.5 rtl:-scale-x-100" />
               </Button>
             </div>
           </Panel>
@@ -626,7 +626,7 @@ export function SelfRegulatedLearningStudio() {
                 className="px-3.5 py-1.5 text-xs"
               >
                 Advance to Self-Reflection Phase
-                <ArrowRight className="ms-1.5 h-3.5 w-3.5" />
+                <ArrowRight className="ms-1.5 h-3.5 w-3.5 rtl:-scale-x-100" />
               </Button>
             </div>
           </Panel>

@@ -20,6 +20,7 @@
  * only.
  */
 import { DASHBOARD_ORDER_KEY, mergeWidgetOrder, parseSavedOrder } from './widget-order'
+import { formatAppNumber } from '@/lib/format'
 import React from 'react'
 import Link from 'next/link'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'

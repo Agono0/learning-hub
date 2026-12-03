@@ -439,7 +439,7 @@ export function ComplexProblemSolvingStudio() {
           {/* Last Decision Cycle Execution Feedback */}
           <Panel className="space-y-3">
             <h3 className="text-sm font-bold text-strong flex items-center gap-2 border-b border-[var(--border-subtle)] pb-2">
-              <ArrowRight className="h-4 w-4 text-cyan-500" />
+              <ArrowRight className="h-4 w-4 text-cyan-500 rtl:-scale-x-100" />
               Cycle Feedback Log
             </h3>
             {lastFeedback.length === 0 ? (

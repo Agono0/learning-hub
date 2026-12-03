@@ -363,7 +363,7 @@ export default function WeaknessRadarPage() {
                           href={`/review?deckId=${topic.deckId}`}
                           className="inline-flex items-center gap-1.5 text-xs font-medium text-ac-text hover:underline dark:text-indigo-400"
                         >
-                          Review Deck <ArrowRight className="h-3.5 w-3.5" />
+                          Review Deck <ArrowRight className="h-3.5 w-3.5 rtl:-scale-x-100" />
                         </Link>
                       </div>
                     </Panel>

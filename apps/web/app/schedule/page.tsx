@@ -244,7 +244,7 @@ export default function SchedulePage() {
           {trayOpen ? (
             <ChevronDown className="size-4" aria-hidden />
           ) : (
-            <ChevronRight className="size-4" aria-hidden />
+            <ChevronRight className="size-4 rtl:-scale-x-100" aria-hidden />
           )}
           Unscheduled ({tray.length}) — drag onto a day to schedule
         </button>

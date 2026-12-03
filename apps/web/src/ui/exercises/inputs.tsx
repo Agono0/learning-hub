@@ -38,7 +38,7 @@ interface InputProps<T extends ExerciseType> {
 
 const optionClass = (selected: boolean, disabled?: boolean) =>
   cx(
-    'flex w-full items-start gap-3 rounded-xl border px-3 py-3 text-left text-sm transition-colors',
+    'flex w-full items-start gap-3 rounded-xl border px-3 py-3 text-start text-sm transition-colors',
     selected
       ? 'border-indigo-500 bg-indigo-600/10'
       : 'border-neutral-200 hover:bg-neutral-50 dark:border-(--hub-border) dark:hover:bg-(--hub-panel-2)',

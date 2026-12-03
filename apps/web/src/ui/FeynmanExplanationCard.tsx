@@ -192,7 +192,7 @@ export function FeynmanExplanationCard({
                   <p className="font-medium text-neutral-800 dark:text-neutral-200">
                     {probe.prompt}
                   </p>
-                  <ArrowRight className="h-3.5 w-3.5 shrink-0 text-faint transition-transform group-hover:translate-x-0.5 group-hover:text-ac-text dark:text-tertiary dark:group-hover:text-indigo-400" />
+                  <ArrowRight className="h-3.5 w-3.5 shrink-0 text-faint transition-transform group-hover:translate-x-0.5 group-hover:text-ac-text dark:text-tertiary dark:group-hover:text-indigo-400 rtl:-scale-x-100" />
                 </div>
                 <div className="mt-2 flex items-center justify-between text-11 text-faint dark:text-tertiary">
                   <span className="capitalize">{probe.type.replace('_', ' ')}</span>

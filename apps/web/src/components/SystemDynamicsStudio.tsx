@@ -373,7 +373,8 @@ export function SystemDynamicsStudio() {
 
             <div className="flex justify-end pt-2">
               <Button onClick={() => setActiveTab('loops')} variant="primary">
-                Next: Causal Loops &amp; Delays <ChevronRight className="h-3.5 w-3.5 ms-1" />
+                Next: Causal Loops &amp; Delays{' '}
+                <ChevronRight className="h-3.5 w-3.5 ms-1 rtl:-scale-x-100" />
               </Button>
             </div>
           </Panel>
@@ -508,7 +509,8 @@ export function SystemDynamicsStudio() {
 
             <div className="flex justify-end pt-2">
               <Button onClick={() => setActiveTab('simulation')} variant="primary">
-                Next: Run Euler Dynamic Simulation <ChevronRight className="h-3.5 w-3.5 ms-1" />
+                Next: Run Euler Dynamic Simulation{' '}
+                <ChevronRight className="h-3.5 w-3.5 ms-1 rtl:-scale-x-100" />
               </Button>
             </div>
           </Panel>
@@ -629,7 +631,7 @@ export function SystemDynamicsStudio() {
             <div className="flex justify-end pt-2">
               <Button onClick={() => setActiveTab('consolidation')} variant="primary">
                 Next: Consolidate Leverage Points &amp; FSRS Deck{' '}
-                <ChevronRight className="h-3.5 w-3.5 ms-1" />
+                <ChevronRight className="h-3.5 w-3.5 ms-1 rtl:-scale-x-100" />
               </Button>
             </div>
           </Panel>

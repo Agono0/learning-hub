@@ -164,7 +164,7 @@ export function PlanTomorrow({ today, tasks, tagNames, onAdded }: PlanTomorrowPr
                 onClick={() => moveToToday.mutate(t.id)}
                 aria-label={`Move ${t.title} back to today`}
               >
-                <ChevronLeft className="size-3.5" aria-hidden /> Today
+                <ChevronLeft className="size-3.5 rtl:-scale-x-100" aria-hidden /> Today
               </Button>
             </li>
           ))}

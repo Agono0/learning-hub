@@ -332,7 +332,7 @@ export function SleepConsolidationStudio({
           <span className="text-11 text-faint">Click to preview soft partials</span>
         </div>
 
-        <div className="max-h-48 space-y-2 overflow-y-auto pr-1">
+        <div className="max-h-48 space-y-2 overflow-y-auto pe-1">
           {cues.length === 0 ? (
             <div className="panel p-4 text-center text-xs text-faint">
               No recent cards queued. Review items in the regular review session to mint nocturnal

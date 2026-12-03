@@ -288,7 +288,7 @@ export function DynamicAssessmentStudio() {
                 )}
               </button>
 
-              <ChevronRight className="w-4 h-4 text-tertiary shrink-0" />
+              <ChevronRight className="w-4 h-4 text-tertiary shrink-0 rtl:-scale-x-100" />
 
               <button
                 type="button"
@@ -308,7 +308,7 @@ export function DynamicAssessmentStudio() {
                 )}
               </button>
 
-              <ChevronRight className="w-4 h-4 text-tertiary shrink-0" />
+              <ChevronRight className="w-4 h-4 text-tertiary shrink-0 rtl:-scale-x-100" />
 
               <button
                 type="button"
@@ -468,7 +468,7 @@ export function DynamicAssessmentStudio() {
                       className="flex items-center gap-1.5"
                     >
                       <span>Proceed to Mediated Learning</span>
-                      <ArrowRight className="w-4 h-4" />
+                      <ArrowRight className="w-4 h-4 rtl:-scale-x-100" />
                     </Button>
                   </div>
                 )}
@@ -659,7 +659,7 @@ export function DynamicAssessmentStudio() {
                         className="flex items-center gap-1.5"
                       >
                         <span>Advance to Post-Test (PDL)</span>
-                        <ArrowRight className="w-4 h-4" />
+                        <ArrowRight className="w-4 h-4 rtl:-scale-x-100" />
                       </Button>
                     </div>
                   )}
@@ -786,7 +786,7 @@ export function DynamicAssessmentStudio() {
                       className="flex items-center gap-1.5"
                     >
                       <span>Advance to Transfer Crucible</span>
-                      <ArrowRight className="w-4 h-4" />
+                      <ArrowRight className="w-4 h-4 rtl:-scale-x-100" />
                     </Button>
                   </div>
                 )}

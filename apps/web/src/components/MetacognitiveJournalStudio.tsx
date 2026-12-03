@@ -529,7 +529,7 @@ export function MetacognitiveJournalStudio({
               onClick={handleCreateCard}
               disabled={!actionTakeaway.trim() || !actionRule.trim()}
             >
-              <Plus className="h-4 w-4 mr-1.5" />
+              <Plus className="h-4 w-4 me-1.5" />
               Create Flashcard
             </Button>
           </div>
@@ -547,7 +547,7 @@ export function MetacognitiveJournalStudio({
         </div>
 
         <Button variant="primary" onClick={handleSave} disabled={isSaving}>
-          <BookOpen className="h-4 w-4 mr-1.5" />
+          <BookOpen className="h-4 w-4 me-1.5" />
           {isSaving ? 'Saving...' : 'Save Reflection to Journal'}
         </Button>
       </div>

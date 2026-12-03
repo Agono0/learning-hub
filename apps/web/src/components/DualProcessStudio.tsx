@@ -681,7 +681,7 @@ export function DualProcessStudio() {
               <div className="flex justify-end pt-2">
                 <Button variant="primary" onClick={handleProceedToForcing}>
                   Engage Cognitive Forcing (Stage 2)
-                  <ArrowRight className="w-4 h-4 ms-1.5 inline" />
+                  <ArrowRight className="w-4 h-4 ms-1.5 inline rtl:-scale-x-100" />
                 </Button>
               </div>
             </div>
@@ -720,7 +720,7 @@ export function DualProcessStudio() {
                 onClick={handleProceedToReflective}
               >
                 Proceed to Reflective Audit
-                <ChevronRight className="w-4 h-4 ms-1 inline" />
+                <ChevronRight className="w-4 h-4 ms-1 inline rtl:-scale-x-100" />
               </Button>
             </div>
           </div>
@@ -883,7 +883,7 @@ export function DualProcessStudio() {
               </Button>
               <Button variant="primary" onClick={() => setStage('stage_4_deck')}>
                 View Spaced Debiasing Deck
-                <ChevronRight className="w-4 h-4 ms-1 inline" />
+                <ChevronRight className="w-4 h-4 ms-1 inline rtl:-scale-x-100" />
               </Button>
             </div>
           </div>
@@ -1027,7 +1027,7 @@ export function DualProcessStudio() {
                 }}
               >
                 Next Challenge Scenario
-                <ArrowRight className="w-4 h-4 ms-1 inline" />
+                <ArrowRight className="w-4 h-4 ms-1 inline rtl:-scale-x-100" />
               </Button>
             </div>
           </div>
