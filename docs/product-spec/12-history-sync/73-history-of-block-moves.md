@@ -13,7 +13,7 @@ Repo facts checked at commit 37105ab against packages/db/src/sync.ts. Marks: `[x
   4. A move of a block with children moves the children and records one entry.
   5. The entry shows titles, not ids.
   6. A test asserts that moves within 5 seconds group.
-- **Data:** move entry type; new migration, number assigned at implementation.
+- **Data:** move entry type; migration: created at merge; number assigned then as main max+1; file name, object id and array position set then; no number stated here. number assigned at merge as main max+1; file name, object id and array position set then; no number stated here.
 - **API and events:** none.
 - **UI:** a history row.
 - **Repo placement:** `packages/core/src/history/moves.ts` (new)
@@ -109,7 +109,7 @@ Repo facts checked at commit 37105ab against packages/db/src/sync.ts. Marks: `[x
   4. A rebalance is one logged entry.
   5. Offline moves queue in order.
   6. A test asserts the rebalance trigger.
-- **Data:** fractional key column; new migration, number assigned at implementation.
+- **Data:** fractional key column; migration: created at merge; number assigned then as main max+1; file name, object id and array position set then; no number stated here. number assigned at merge as main max+1; file name, object id and array position set then; no number stated here.
 - **API and events:** move ops in the sync batch.
 - **UI:** none.
 - **Repo placement:** `packages/core/src/history/move-sync.ts` (new)

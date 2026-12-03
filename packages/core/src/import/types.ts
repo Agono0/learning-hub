@@ -45,6 +45,19 @@ export interface ImportableNoteShape {
   content: string
   properties?: Record<string, string>
   folderPath?: string
+  /**
+   * Values a source can carry that a note has its own columns for.
+   *
+   * Only a notes CSV this app wrote fills these in (`readNotesCsv`); a Markdown
+   * page or a foreign spreadsheet leaves them undefined, and the writer falls
+   * back to its own defaults. The writer re-checks each one before it reaches a
+   * column, because a stored job payload is editable text.
+   */
+  status?: string
+  supertag?: string
+  /** ISO timestamps; the writer keeps them only when they are not in the future. */
+  createdAt?: string
+  updatedAt?: string
 }
 
 /** Count issues by severity, for the report header. */

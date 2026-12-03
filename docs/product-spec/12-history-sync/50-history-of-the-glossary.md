@@ -1,6 +1,6 @@
 # 12.50 History of the glossary and proposals
 
-Repo facts checked at commit 37105ab against `packages/db/src/sync.ts` (`mergeBackup`). Marks: `[x]` exists, `[~]` partial, `[ ]` not built. States how COL-650 proposals and COL-660 terms sync, restore and age.
+Repo facts checked at commit 9e1c04be4 (origin/main, read 02:07:17 EET, 2026-12-02) against the glossary route (`apps/web/src/server/handlers/curriculum/glossary/route.ts`), the only proposal table (`channelProposals`, `packages/db/src/schema.ts:2801`) and its one reader (`packages/db/src/repos/share-channel-analytics.ts`), the sync lists (`packages/db/src/sync.ts:81`-`:82`, `:99`-`:127`) and `mergeBackup` (`:725`). Marks: `[x]` exists, `[~]` partial, `[ ]` not built. States how COL-650 proposals and COL-660 terms sync, restore and age.
 
 ### HIS-560 Syncing a term
 
@@ -24,7 +24,7 @@ Repo facts checked at commit 37105ab against `packages/db/src/sync.ts` (`mergeBa
   - [ ] Tombstones win.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
-- **Baseline:** [~] Backup merge exists in `packages/db/src/sync.ts`; terms do not exist.
+- **Baseline:** [ ] There is no term record. The glossary is derived per request: `/api/curriculum/glossary` (`apps/web/src/server/handlers/curriculum/glossary/route.ts:22`) reads each lesson's `content.keyTerms` (`:44`) and joins a card that mentions the term, returning `term`, `definition`, `lessonId` and `cardId`. Nothing stores a term with a name, definition, alias set, folded-name uniqueness or tombstone, so none of rules 1 to 5 has a row to act on, and `shared_decks`-style sync never sees one (control: `glossary` across `packages` and `apps` finds this route and its panel at `apps/web/app/courses/course/page.tsx:545`-`:546`, and no table).
 - **Arabic and RTL:** None.
 
 ### HIS-561 Term edit history
@@ -49,7 +49,7 @@ Repo facts checked at commit 37105ab against `packages/db/src/sync.ts` (`mergeBa
   - [ ] Readers see none.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
-- **Baseline:** [ ] No term history exists.
+- **Baseline:** [ ] No term history exists, because there is no term row to edit: the glossary is rebuilt from `lessons.content.keyTerms` on every read (`apps/web/src/server/handlers/curriculum/glossary/route.ts:44`), so an edit to a lesson's key terms leaves the old text nowhere and no actor or time is recorded at all.
 - **Arabic and RTL:** Old and new text keep their direction.
 
 ### HIS-562 Restoring a term
@@ -73,7 +73,7 @@ Repo facts checked at commit 37105ab against `packages/db/src/sync.ts` (`mergeBa
   - [ ] Collisions are refused.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
-- **Baseline:** [ ] No term restore exists.
+- **Baseline:** [ ] No term restore exists. There is no stored term and no version of one, so there is nothing to restore from; the restore machinery that does exist covers cards (`restoreCardVersion`, `packages/db/src/repos/card-versions.ts:69`) and pages (`recordPageRestore`, `packages/db/src/repos/page-history.ts:757`), and the glossary is not one of them.
 - **Arabic and RTL:** The error is Arabic-ready.
 
 ### HIS-563 Proposal history
@@ -98,7 +98,7 @@ Repo facts checked at commit 37105ab against `packages/db/src/sync.ts` (`mergeBa
   - [ ] Deck removal clears rows.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
-- **Baseline:** [ ] No proposal history exists.
+- **Baseline:** [~] A proposal is a row with a decision time, not an action log. `channelProposals` (`packages/db/src/schema.ts:2801`) keeps `channelId`, `authorHandle`, `title`, `note`, `baseVersion`, `operationsJson`, `status`, `acceptedVersion`, `createdAt` and `decidedAt`, so a proposal's current state and when it was decided are recoverable. What is missing: create, withdraw and expire are not separate rows, nothing links an accepted proposal to a card edit row, and no retention applies. The only reader found is a status count by author (`packages/db/src/repos/share-channel-analytics.ts:32`-`:42`).
 - **Arabic and RTL:** Dates follow the calendar setting.
 
 ### HIS-564 Proposals while offline
@@ -123,7 +123,7 @@ Repo facts checked at commit 37105ab against `packages/db/src/sync.ts` (`mergeBa
   - [ ] Drops are counted.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
-- **Baseline:** [ ] No proposal queue exists.
+- **Baseline:** [ ] No proposal queue exists. Nothing persists a proposal written offline: the only `outbox` in `packages/core` is an in-memory operation buffer inside the collaboration session (`packages/core/src/collab-merge/session.ts:34`), which does not survive the process, and `channelProposals` has no pending or queued state (`status` defaults to `open` at `packages/db/src/schema.ts:2811`).
 - **Arabic and RTL:** The note is Arabic-ready.
 
 ### HIS-565 Cleanup of old rows
@@ -147,5 +147,5 @@ Repo facts checked at commit 37105ab against `packages/db/src/sync.ts` (`mergeBa
   - [ ] Current rows stay.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
-- **Baseline:** [ ] No cleanup exists.
+- **Baseline:** [ ] No cleanup exists for either family. There are no term edit rows to trim, since terms are derived from lesson content (`apps/web/src/server/handlers/curriculum/glossary/route.ts:44`), and proposals have no expiry path: `'expired'` appears for access requests, API tokens, certificates and import undo in `packages/db/src/repos` and `packages/core/src/share-channels`, never for a proposal, whose statuses are `open` and whatever a decision writes (`acceptedVersion`, `decidedAt`, `packages/db/src/schema.ts:2812`-`:2815`).
 - **Arabic and RTL:** None.

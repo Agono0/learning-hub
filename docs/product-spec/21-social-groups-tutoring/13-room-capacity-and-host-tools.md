@@ -130,7 +130,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Data:** no new table; the limit is enforced on the existing message shape.
 - **API and events:** `POST /api/rooms/:id/messages`. Events: `room.message.refused` with a reason code, no body (`new`).
 - **UI:** composer with a remaining count and a refusal line.
-- **Repo placement:** `packages/core/src/online/messages.ts` (`new`).
+- **Repo placement:** `MESSAGE_MAX_CHARS` in `packages/core/src/groups/messages.ts`, which returns `too_long` with the max and the length.
 - **Dependencies:** SOC-301, SOC-503.
 - **Acceptance:**
   - [ ] A 500 character message is accepted and 501 is refused.
@@ -138,7 +138,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] The server enforces the same limit.
   - [ ] A refused message is not stored.
 - **Test plan:** boundary tests at 499, 500 and 501; an Arabic 500 character test; a rate limit test with a fake clock.
-- **Sources:** the limit and the content shape are read from `packages/core/src/online/index.ts` (room message `content`, line 59); the safety filter is `filterContentSafety` in the same file.
+- **Sources:** the limit and the content shape are read from `packages/core/src/online/index.ts` (`roomMessageSchema` `content`, line 70); the safety filter is `filterContentSafety` in the same file.
 - **Baseline:** `[x]` the 500 character limit exists in the schema. `[ ]` no composer count and no stated refusal.
 - **Arabic and RTL:** The remaining count is placed on the reading side of the composer and uses the user's numerals; the count is by character, so Arabic text is not cut early.
 
@@ -158,7 +158,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Data:** `room_timer_state` (`new`): room_id, mode, phase, phase_started_at, phase_seconds, extended_seconds.
 - **API and events:** `POST /api/rooms/:id/timer` with an action. Events: `room.timer.phase`, `room.timer.extended` (`new`).
 - **UI:** timer bar in the room, host controls, break screen.
-- **Repo placement:** `packages/core/src/online/timer.ts` (`new`).
+- **Repo placement:** `TimerState`, `timerRemaining`, `pause`, `resume` and `extend` in `packages/core/src/groups/room-host.ts`.
 - **Dependencies:** SOC-302, SOC-1302.
 - **Acceptance:**
   - [ ] Only host and co-host can change the phase.
