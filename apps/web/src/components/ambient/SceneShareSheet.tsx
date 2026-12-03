@@ -17,7 +17,6 @@ import { useQueryClient } from '@tanstack/react-query'
 import {
   applyImport,
   buildShareString,
-  createTranslator,
   exportScene,
   readShareString,
   reviewImport,
@@ -28,6 +27,7 @@ import {
 import { Button, Sheet, Toggle } from '@/ui'
 import { apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function SceneShareSheet({
   scene,
@@ -39,7 +39,7 @@ export function SceneShareSheet({
   onClose: () => void
 }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const volumeCap = useStoredSetting<number>('ambient.volume-cap')
   const motionChoice = useStoredSetting<string>('appearance.reduced-motion')
   const qc = useQueryClient()

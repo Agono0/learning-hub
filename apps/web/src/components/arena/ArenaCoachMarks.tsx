@@ -14,6 +14,7 @@
 import { useEffect, useState } from 'react'
 import { Heart, Shield, Swords, Trophy, Zap } from 'lucide-react'
 import { Badge, Button, Panel } from '@/ui'
+import { writeDeviceStorage } from '@/lib/device-storage'
 
 const DISMISSED_KEY = 'lh-arena-coach-dismissed'
 
@@ -74,7 +75,7 @@ function useCoachDismissed(): [boolean | null, () => void] {
     setDismissed(window.localStorage.getItem(DISMISSED_KEY) === '1')
   }, [])
   const dismiss = () => {
-    window.localStorage.setItem(DISMISSED_KEY, '1')
+    writeDeviceStorage(DISMISSED_KEY, '1')
     setDismissed(true)
   }
   return [dismissed, dismiss]
@@ -140,7 +141,7 @@ export function ArenaCoachMarks({
             />
           ))}
         </div>
-        <div className="ml-auto flex gap-2">
+        <div className="ms-auto flex gap-2">
           {step > 0 ? (
             <Button variant="ghost" onClick={() => setStep(step - 1)}>
               Back

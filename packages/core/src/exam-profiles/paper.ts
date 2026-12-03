@@ -9,6 +9,12 @@
  * paper with the profile's rule, keeps answers saved after the end instant out
  * of the score, and returns the per-question lines the review screen needs.
  *
+ * A question with no key is refused in both places (ARE-056 rule 1). `buildPaper`
+ * will not build a paper around one, because a pack would seal it and the refusal
+ * would never reach anyone; `gradePaper` refuses it again for a paper that reached
+ * it another way. A refused question is never answered and never wrong, so it
+ * earns nothing and deducts nothing (ARE-042 rule 3).
+ *
  * The paper is stored with the attempt, so a resumed sitting and a later review
  * both see exactly the questions that were asked.
  */
@@ -56,6 +62,12 @@ export interface ExamPaper {
   order: string[]
   sections: ExamPaperSection[]
   report: AssemblyReport
+  /**
+   * The decks this paper drew on, when the sitting recorded them. A drill reads
+   * them so practising one section uses the pool the sitting actually used;
+   * sittings stored before this field existed have none.
+   */
+  sourceDeckIds?: number[]
 }
 
 export interface BuildPaperOptions {
@@ -72,6 +84,16 @@ export function buildPaper(
   pool: readonly ExamPoolCard[],
   opts: BuildPaperOptions,
 ): ExamPaper {
+  // Partial credit is NOT IMPLEMENTED for the paper: `gradePaper` emits one part
+  // per question, so a `per_part` profile would be graded all-or-nothing with no
+  // sign that its rule was ignored. A configuration that cannot be honoured is
+  // refused here, at the one gate every paper passes through, before any assembly
+  // work runs (ARE-042 rule 3).
+  if (config.scoring.partialCredit === 'per_part') {
+    throw new Error(
+      'Assembly failed: partial_credit_not_implemented (scoring.partialCredit is per_part; the paper grades each question whole)',
+    )
+  }
   const rand = examSeededRandom(opts.seed)
   const specs = sectionSpecs(config, rand)
   const { check, results, report } = assemblePaper(pool, specs, opts.seed, {
@@ -103,11 +125,32 @@ export function buildPaper(
       }),
     }
   })
+  // A keyless question is refused here, at build time, because this is the only
+  // moment every consumer passes through: a sitting opens through the attempt repo
+  // and a pack is sealed through the packs handler, and a sealed pack can never be
+  // graded correctly afterwards (ARE-056 rule 1). The refusal names the question.
+  for (const section of sections) {
+    const keyless = section.questions.find(isKeyless)
+    if (keyless) {
+      throw new Error(
+        `Assembly failed: keyless_question (card ${keyless.cardId} in ${section.id})`,
+      )
+    }
+  }
   return { seed: opts.seed, order: sectionOrder(config, rand), sections, report }
 }
 
 /** The question the sitting shows: no answer key. */
 export type ExamPublicQuestion = Omit<ExamPaperQuestion, 'answerIndex' | 'accepted'>
+
+/** A question the paper could not grade, named so the editor can find it. */
+export interface RefusedQuestion {
+  cardId: number
+  sectionId: string
+  /** The card type as it was asked, for the editor's search. */
+  type: string
+  reason: 'keyless_question'
+}
 
 /** One answer the learner saved. `value` is the option index for choices, text otherwise. */
 export interface ExamAnswerRecord {
@@ -115,6 +158,15 @@ export interface ExamAnswerRecord {
   value: string | number | null
   /** When the server stored the answer, epoch ms. */
   savedAtMs: number
+  /**
+   * When this question first appeared on the sitting screen, on the same device
+   * clock as `savedAtMs` (ARE-407). The difference is the time the learner had
+   * that question open. Absent on answers saved before it was recorded, so an
+   * old sitting reports no time rather than a zero.
+   */
+  firstSeenAtMs?: number
+  /** Times the answer was changed after the first save (ARE-409). Absent when unrecorded. */
+  changes?: number
 }
 
 export interface GradedQuestion {
@@ -124,6 +176,8 @@ export interface GradedQuestion {
   correct: boolean
   /** Policy that decided a typed answer, for the one-line note on review. */
   policyApplied?: DiacriticsPolicy
+  /** Set when the question carries no key: refused, so neither answered nor wrong. */
+  refused?: 'keyless_question'
 }
 
 export interface GradedPaper {
@@ -131,6 +185,8 @@ export interface GradedPaper {
   lines: GradedQuestion[]
   /** Questions whose answer arrived after the end instant: kept, never graded. */
   excludedCardIds: number[]
+  /** Questions refused for having no key, named. Empty on a clean paper. */
+  refused: RefusedQuestion[]
 }
 
 export interface GradePaperOptions {
@@ -166,6 +222,18 @@ export function publicPaper(paper: ExamPaper): {
   }
 }
 
+/**
+ * A question is keyless when the paper holds nothing to grade it against: a
+ * choice question with no option index, or a question with no accepted answers.
+ * No key is ever defaulted in its place, not an empty list and not the prompt.
+ */
+function isKeyless(question: ExamPaperQuestion): boolean {
+  if (question.options && question.options.length > 0) {
+    return typeof question.answerIndex !== 'number'
+  }
+  return !question.accepted || question.accepted.length === 0
+}
+
 function isCorrect(
   question: ExamPaperQuestion,
   value: string | number | null,
@@ -177,10 +245,30 @@ function isCorrect(
     const picked = typeof value === 'number' ? value : Number.parseInt(value, 10)
     return { correct: Number.isInteger(picked) && picked === question.answerIndex }
   }
-  const accepted = question.accepted ?? []
-  if (accepted.length === 0) return { correct: false }
+  // Keyless questions never reach this point: gradePaper refuses them first.
+  const accepted = question.accepted
+  if (!accepted) return { correct: false }
   const graded = gradeTypedAnswer(String(value), accepted, deckPolicy, task)
   return { correct: graded.correct, policyApplied: graded.policyApplied }
+}
+
+/**
+ * A profile that asks for credit per part, which the paper cannot apply.
+ *
+ * `buildPaper` refuses such a profile before it becomes a paper, so this is only
+ * reachable when something builds a paper itself and hands it to `gradePaper`: a
+ * fixture, a migration, a new caller. No production path does that, so this is a
+ * programming error rather than a user-facing refusal, and it is typed and named
+ * so it cannot be mistaken for a scoring result.
+ */
+export class PartialCreditNotImplementedError extends Error {
+  readonly code = 'partial_credit_not_implemented'
+  constructor() {
+    super(
+      'partial_credit_not_implemented: scoring.partialCredit is per_part; the paper grades each question whole',
+    )
+    this.name = 'PartialCreditNotImplementedError'
+  }
 }
 
 /** Grade every answer against the paper with the profile's rule. */
@@ -190,6 +278,9 @@ export function gradePaper(
   answers: readonly ExamAnswerRecord[],
   opts: GradePaperOptions,
 ): GradedPaper {
+  // Same rule as the build guard, at the second entrance: a hand-built paper under
+  // a per-part profile would otherwise be scored all-or-nothing and report nothing.
+  if (config.scoring.partialCredit === 'per_part') throw new PartialCreditNotImplementedError()
   // The card id is the question id in a sitting, so the expiry cutoff (ARE-026) applies unchanged.
   const cutoff = applyExpiryCutoff(
     answers.map((a) => ({ questionId: a.cardId, savedAtMs: a.savedAtMs })),
@@ -201,13 +292,27 @@ export function gradePaper(
   const byCard = new Map(graded.map((a) => [a.cardId, a]))
   const task = opts.task ?? 'meaning'
   const lines: GradedQuestion[] = []
+  const refused: RefusedQuestion[] = []
   const outcomes: Array<{ id: string; outcomes: ExamQuestionOutcome[] }> = []
 
   for (const section of paper.sections) {
     const sectionOutcomes: ExamQuestionOutcome[] = []
     for (const question of section.questions) {
+      const keyless = isKeyless(question)
+      if (keyless) {
+        refused.push({
+          cardId: question.cardId,
+          sectionId: question.sectionId,
+          type: question.type,
+          reason: 'keyless_question',
+        })
+      }
       const answer = byCard.get(question.cardId)
-      const answered = answer !== undefined && answer.value !== null && answer.value !== ''
+      // A refused question is never answered, whatever the learner wrote: it cannot
+      // be graded, so it must not earn points and must not be marked wrong, which
+      // is what carries the negative-marking deduction (ARE-042 rule 3).
+      const answered =
+        !keyless && answer !== undefined && answer.value !== null && answer.value !== ''
       const { correct, policyApplied } = answered
         ? isCorrect(question, answer.value, opts.deckPolicy, task)
         : { correct: false, policyApplied: undefined }
@@ -217,6 +322,7 @@ export function gradePaper(
         answered,
         correct,
         policyApplied,
+        ...(keyless ? { refused: 'keyless_question' as const } : {}),
       })
       sectionOutcomes.push({
         answered,
@@ -231,5 +337,6 @@ export function gradePaper(
     score: scorePaper(config, outcomes),
     lines,
     excludedCardIds: excluded.map((a) => a.questionId),
+    refused,
   }
 }

@@ -4,8 +4,8 @@
  * The one line a bulk delete may leave (DSG-15401.4): a locked block in the selection stayed. It
  * shows nothing at all when no locked block stayed, and nothing else follows a delete.
  */
-import React, { useMemo } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+import React from 'react'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function LockedStayedLine({
   noticeKey,
@@ -14,7 +14,7 @@ export function LockedStayedLine({
   noticeKey: string | null
   locale: string
 }) {
-  const { t, dir } = useMemo(() => createTranslator(locale), [locale])
+  const { t, dir } = useAppTranslator(locale)
   if (!noticeKey) return null
   return (
     <p

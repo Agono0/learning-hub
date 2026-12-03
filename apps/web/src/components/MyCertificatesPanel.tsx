@@ -6,9 +6,10 @@
  */
 import React, { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { createTranslator, type Translator } from '@learning-hub/core/i18n/index'
+import { type Translator } from '@learning-hub/core/i18n/index'
 import { Badge, EmptyState, Panel } from '@/ui'
 import { apiGet } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface MyCertRow {
   courseId: number
@@ -36,6 +37,7 @@ export function MyCertificatesList({
       {rows.map((r) => (
         <li key={r.courseId}>
           <Link
+            prefetch={false}
             href={`/courses/certificate?id=${r.courseId}`}
             className="flex min-h-11 flex-wrap items-center justify-between gap-2 rounded-2xl border border-white/10 p-3 text-sm"
           >
@@ -55,7 +57,7 @@ export function MyCertificatesList({
 }
 
 export function MyCertificatesPanel({ locale = 'en' }: { locale?: string }) {
-  const t = createTranslator(locale)
+  const t = useAppTranslator(locale)
   const [rows, setRows] = useState<MyCertRow[] | null>(null)
   const [error, setError] = useState(false)
   useEffect(() => {

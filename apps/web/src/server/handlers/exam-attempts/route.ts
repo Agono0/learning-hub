@@ -4,13 +4,52 @@
  *
  * GET   /api/exam-attempts?id=N - the sitting, its paper without the answer
  *       key, and the score once it is closed.
+ * GET   /api/exam-attempts?id=N&review=1 - a closed sitting's review: each
+ *       question, the answer given, what the grader accepted (ARE-040). A
+ *       running sitting answers 409, so the key never leaves early.
+ * GET   /api/exam-attempts?running=1 - sittings left open, with the time each
+ *       has left on the server clock (the resume offer, ARE-237).
+ * DELETE /api/exam-attempts?id=N - discard a sitting that is still open; a
+ *       closed one is history and answers 409 (ARE-237 rule 2).
+ * GET   /api/exam-attempts?tzOffset=M[&profileId=P] - history across sittings:
+ *       a timeline by month and a year heatmap on the reader's day (ARE-282,
+ *       ARE-283).
  * PATCH /api/exam-attempts?id=N - store the answers saved so far.
  * POST  /api/exam-attempts?id=N - submit: grade on the server with the profile
  *       snapshot the sitting was opened under, then close it.
+ *
+ * The review also carries `timeUse` (where the clock went, ARE-145/ARE-407),
+ * `changes` (how the changed answers ended, ARE-409), `trend` (this paper's
+ * sittings, ARE-146/ARE-408) and `drill` (the pool a one-section drill should
+ * draw on, ARE-316).
+ *
+ * The review of a closed sitting also carries `practice`: the questions the
+ * learner missed, resolved against the live cards so a practice link only names
+ * cards the review queue will accept. The queue rejects a whole `cardIds`
+ * request when any id is unknown, suspended or buried, so one card deleted
+ * since the sitting would otherwise turn the learner's practice set into a 400.
  */
-import { examProfilesRepo } from '@learning-hub/db'
-import { gradePaper, publicPaper } from '@learning-hub/core/exam-profiles'
-import { readJson, withRoute } from '@/lib/api'
+import { cards, db, examDatesRepo, examProfilesRepo } from '@learning-hub/db'
+import { inArray } from 'drizzle-orm'
+import {
+  buildAnswerChangeSummary,
+  buildAttemptReview,
+  buildAttemptTimeUse,
+  buildAttemptTrend,
+  buildExamHeatmap,
+  buildExamTimeline,
+  buildResumeOffers,
+  collectMissedPractice,
+  gradePaper,
+  partitionPracticeCards,
+  publicPaper,
+  type AttemptReview,
+  type ExamHistoryRow,
+  type MissedCard,
+  type MissedReason,
+  type PracticeUnavailableReason,
+} from '@learning-hub/core/exam-profiles'
+import { readJson, tzOffsetFromQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { answersSchema } from '../exam-profiles/schema'
 
@@ -19,13 +58,134 @@ function attemptId(req: Request): number | null {
   return Number.isInteger(id) && id > 0 ? id : null
 }
 
-/** GET /api/exam-attempts?id=N. */
+/** History across sittings, on the reader's day. */
+function history(req: Request): Response {
+  const params = new URL(req.url).searchParams
+  const offsetMinutes = tzOffsetFromQuery(req)
+  const rawProfile = params.get('profileId')
+  const profileId = rawProfile === null || rawProfile === '' ? null : Number(rawProfile)
+  if (profileId !== null && !(Number.isInteger(profileId) && profileId > 0)) {
+    return Response.json({ error: 'Invalid profileId' }, { status: 400 })
+  }
+  const rows: ExamHistoryRow[] = examProfilesRepo.listExamAttempts(profileId).map((a) => ({
+    id: a.id,
+    profileId: a.profileId,
+    status: a.status,
+    startedAt: a.startedAt,
+    submittedAt: a.submittedAt,
+    fraction: a.score?.fraction ?? null,
+    passed: a.passed,
+  }))
+  const examDays = examDatesRepo.listExamDates({ includeArchived: true }).map((d) => d.date)
+  return Response.json({
+    timeline: buildExamTimeline(rows, { offsetMinutes }),
+    heatmap: buildExamHeatmap(rows, { offsetMinutes, nowMs: Date.now(), examDays }),
+    count: rows.length,
+  })
+}
+
+/** What a review hands the practice link: the misses, split by what the queue will take. */
+interface ReviewPractice {
+  cards: MissedCard[]
+  cardIds: number[]
+  total: number
+  capped: boolean
+  counts: Record<MissedReason, number>
+  unavailable: Array<{ cardId: number; reason: PracticeUnavailableReason }>
+}
+
+/**
+ * The missed questions of a closed sitting, split into the cards the review
+ * queue can still take and the ones it would refuse, with why. A missing card
+ * row is `missing`: the card was deleted after the paper was drawn.
+ */
+async function practiceFromReview(review: AttemptReview): Promise<ReviewPractice> {
+  const missed = collectMissedPractice(review)
+  if (missed.cardIds.length === 0) return { ...missed, unavailable: [] }
+  const rows = await db
+    .select({ id: cards.id, suspended: cards.suspended, buryUntil: cards.buryUntil })
+    .from(cards)
+    .where(inArray(cards.id, missed.cardIds))
+  const resolved = partitionPracticeCards(missed.cardIds, rows, Date.now())
+  return { ...missed, cardIds: resolved.cardIds, unavailable: resolved.unavailable }
+}
+
+/** GET /api/exam-attempts?id=N, ?id=N&review=1, or no id for history. */
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req)
+  const params = new URL(req.url).searchParams
+  if (params.get('running') === '1') {
+    const offers = buildResumeOffers(examProfilesRepo.listRunningExamAttempts(), Date.now())
+    const names = new Map(
+      examProfilesRepo.listExamProfiles({ includeArchived: true }).map((p) => [p.id, p]),
+    )
+    return Response.json({
+      sittings: offers.map((o) => ({
+        ...o,
+        profileNameEn: names.get(o.profileId)?.nameEn ?? '',
+        profileNameAr: names.get(o.profileId)?.nameAr ?? '',
+      })),
+    })
+  }
+  if (!params.has('id')) return history(req)
   const id = attemptId(req)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   const attempt = examProfilesRepo.getExamAttempt(id)
   if (!attempt) return Response.json({ error: 'Sitting not found' }, { status: 404 })
+  if (params.get('review') === '1') {
+    if (attempt.status === 'running') {
+      return Response.json({ error: 'Sitting is still open' }, { status: 409 })
+    }
+    const endsAtMs = new Date(attempt.endsAt).getTime()
+    const review = buildAttemptReview({
+      status: attempt.status,
+      config: attempt.configSnapshot,
+      paper: attempt.paper,
+      answers: attempt.answers,
+      endsAtMs,
+      ...(attempt.diacriticsPolicy ? { deckPolicy: attempt.diacriticsPolicy } : {}),
+    })
+    // An expired sitting closed at its end instant; a submitted one at the moment
+    // it was submitted. Both are server instants, so the elapsed time is the real
+    // length of the sitting and not a client's idea of it.
+    const closedAtMs =
+      attempt.status === 'expired'
+        ? endsAtMs
+        : new Date(attempt.submittedAt ?? attempt.endsAt).getTime()
+    const timeUse = buildAttemptTimeUse({
+      review,
+      config: attempt.configSnapshot,
+      paper: attempt.paper,
+      answers: attempt.answers,
+      startedAtMs: new Date(attempt.startedAt).getTime(),
+      closedAtMs,
+    })
+    const changes = buildAnswerChangeSummary(attempt.answers, review)
+    // The paper's own series, up to and including this sitting. Drills are counted
+    // and left out, so a short practice run never shows up as a jump in the paper.
+    const trend = buildAttemptTrend(
+      examProfilesRepo.listExamAttempts(attempt.profileId).map((a) => ({
+        id: a.id,
+        startedAt: a.startedAt,
+        status: a.status,
+        config: a.configSnapshot,
+        fraction: a.score?.fraction ?? null,
+        passed: a.passed,
+        perSection: (a.score?.perSection ?? []).map((s) => ({ id: s.id, fraction: s.fraction })),
+        answers: a.answers,
+      })),
+    )
+    return Response.json({
+      review,
+      practice: await practiceFromReview(review),
+      timeUse,
+      changes,
+      trend,
+      // The decks this sitting drew on, so a drill of one section uses the same
+      // pool without asking. Null on sittings stored before the decks were kept.
+      drill: { poolDeckIds: attempt.paper.sourceDeckIds ?? null },
+    })
+  }
   // The sitting screen labels sections by name and honours `lockOnLeave`, so it
   // needs the profile's section list; the answer key stays behind (publicPaper).
   const profile = examProfilesRepo.getExamProfile(attempt.profileId)
@@ -80,15 +240,17 @@ export const POST = withRoute(async (req: Request) => {
   }
   const body = await readJson(req, answersSchema)
   const endsAtMs = new Date(attempt.endsAt).getTime()
+  const diacriticsPolicy = body.diacriticsPolicy ?? 'ignore-diacritics'
   const graded = gradePaper(attempt.configSnapshot, attempt.paper, body.answers, {
     endsAtMs,
-    deckPolicy: body.diacriticsPolicy ?? 'ignore-diacritics',
+    deckPolicy: diacriticsPolicy,
   })
   const status = Date.now() > endsAtMs ? 'expired' : 'submitted'
   examProfilesRepo.submitExamAttempt(id, {
     answers: body.answers,
     score: graded.score,
     status,
+    diacriticsPolicy,
   })
   return Response.json({
     attempt: {
@@ -101,5 +263,19 @@ export const POST = withRoute(async (req: Request) => {
     },
     lines: graded.lines,
     excludedCardIds: graded.excludedCardIds,
+    // A question with no key is refused, not scored: the result names it so the
+    // learner and the editor both see which question could not be graded.
+    refused: graded.refused,
   })
+})
+
+/** DELETE /api/exam-attempts?id=N - discard an open sitting. */
+export const DELETE = withRoute(async (req: Request) => {
+  requirePrincipal(req)
+  const id = attemptId(req)
+  if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
+  if (examProfilesRepo.discardRunningExamAttempt(id)) return Response.json({ discarded: id })
+  const attempt = examProfilesRepo.getExamAttempt(id)
+  if (!attempt) return Response.json({ error: 'Sitting not found' }, { status: 404 })
+  return Response.json({ error: 'Sitting is already closed' }, { status: 409 })
 })

@@ -16,6 +16,7 @@ import {
   LearnerModelHypothesisSchema,
 } from '@learning-hub/core/system-dynamics'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const postSystemDynamicsBodySchema = z.discriminatedUnion('action', [
   z.object({
@@ -36,14 +37,16 @@ const postSystemDynamicsBodySchema = z.discriminatedUnion('action', [
   }),
 ])
 
-export const GET = withRoute(async () => {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   return Response.json({
     ok: true,
     scenarios: CANONICAL_SYSTEM_DYNAMICS_SCENARIOS,
   })
 })
 
-export const POST = withRoute(async (req) => {
+export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, postSystemDynamicsBodySchema)
 
   if (body.action === 'evaluate') {

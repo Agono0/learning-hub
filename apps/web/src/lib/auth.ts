@@ -18,7 +18,7 @@ import {
   type PrincipalRefusal,
 } from '@learning-hub/core/auth/index'
 import { memberActorId, principalLookup } from '@learning-hub/db'
-import { ApiError } from './api'
+import { ApiError, jsonError } from './api'
 import { isInProcess } from './in-process-mark'
 
 export const SESSION_COOKIE = 'lh_session'
@@ -132,7 +132,7 @@ const STATUS: Record<PrincipalRefusal | 'csrf', { status: 401 | 403; code: strin
  */
 export function requirePrincipal(
   req: Request,
-  opts: { capability?: string; workspaceId?: string } = {},
+  opts: { capability?: string; workspaceId?: string; allowMember?: boolean } = {},
 ): Principal {
   const r = resolvePrincipal(req)
   if (!r.ok) {
@@ -140,6 +140,13 @@ export function requirePrincipal(
     throw new ApiError(s.status, s.text, undefined, s.code)
   }
   const p = r.principal
+  // A member may hold a session, but only a route that checks a seat for itself may act on one.
+  // Every other route was safe because nobody but the owner could hold a session at all, and it
+  // stays that way until it grows a check of its own.
+  if (!p.isOwner && opts.allowMember !== true) {
+    const s = STATUS.actor_not_owner
+    throw new ApiError(s.status, s.text, undefined, s.code)
+  }
   if (opts.capability && !hasCapability(p, opts.capability)) {
     throw new ApiError(403, 'Not allowed', undefined, 'capability_missing')
   }
@@ -169,6 +176,18 @@ export function requireWorkspaceMember(principal: Principal, workspaceId: string
   if (!principalLookup().actorOwnsOrBelongs(principal.actorId, workspaceId))
     throw new ApiError(403, 'Not allowed', undefined, 'wrong_workspace')
   return principal
+}
+
+/**
+ * For handlers that are not wrapped in `withRoute` (a bare `export async function GET`): the same
+ * check as `requirePrincipal`, answered as a 401/403 Response instead of a throw, so the handler
+ * keeps its shape. Returns null when a principal is present.
+ */
+export function principalRefusal(req: Request): Response | null {
+  const r = resolvePrincipal(req)
+  if (r.ok) return null
+  const s = STATUS[r.refusal]
+  return jsonError(s.status, s.text, undefined, s.code)
 }
 
 /**

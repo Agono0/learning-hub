@@ -17,19 +17,19 @@ import {
   BUILTIN_PRESETS,
   BUILTIN_SCENES,
   EMPTY_HABIT_LINK,
-  createTranslator,
   formatNumber,
   getHabitLink,
   setHabitLink,
   type HabitSceneLink,
 } from '@learning-hub/core'
 import { apiGet } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** One signed-in owner today; a shared device mode does not exist yet. */
 export const HABIT_LINK_OWNER = 'local'
 
 export function HabitSceneLinkPanel({ habitId, locale }: { habitId: number; locale: string }) {
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const [link, setLink] = useState<HabitSceneLink>(EMPTY_HABIT_LINK)
   const [seconds, setSeconds] = useState<number | null>(null)
 

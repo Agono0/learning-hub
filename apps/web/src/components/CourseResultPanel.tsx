@@ -6,10 +6,10 @@
  * learner with another, and a held mark says only that it is not released yet.
  */
 import React, { useCallback, useEffect, useState } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { resultFile, type LearnerResult } from '@learning-hub/core/grading'
 import { Button, Panel } from '@/ui'
 import { apiGet } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** One plain line for a refusal. */
 export function resultErrorKey(code: unknown): string {
@@ -18,7 +18,7 @@ export function resultErrorKey(code: unknown): string {
 }
 
 export function ResultCard({ result }: { result: LearnerResult }) {
-  const t = createTranslator('en')
+  const t = useAppTranslator('en')
   return (
     <div className="space-y-2" data-testid="result-card">
       <p className="text-sm">
@@ -73,7 +73,7 @@ export function CourseResultPanel({
   submissionId: number | null
   locale?: string
 }) {
-  const t = createTranslator(locale)
+  const t = useAppTranslator(locale)
   const [result, setResult] = useState<LearnerResult | null>(null)
   const [load, setLoad] = useState<'loading' | 'error' | 'ok'>('loading')
   const [note, setNote] = useState<string | null>(null)

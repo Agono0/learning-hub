@@ -30,6 +30,7 @@ import {
   SlidersHorizontal,
   Sparkles,
 } from 'lucide-react'
+import { MotionSurface } from '@/motion'
 
 export function ComplexProblemSolvingStudio() {
   const scenarios = useMemo(() => listMicroWorldScenarios(), [])
@@ -124,7 +125,7 @@ export function ComplexProblemSolvingStudio() {
   }
 
   return (
-    <div className="space-y-6">
+    <MotionSurface id="studio.complex-problem-solving" className="space-y-6">
       {/* Top Banner / Scenario Selector */}
       <Panel className="space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -152,7 +153,7 @@ export function ComplexProblemSolvingStudio() {
         </div>
 
         {/* Scenario Selection Tabs */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 pt-2 border-t border-[var(--border-subtle)]">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2 pt-2 border-t border-[var(--hub-border)]">
           {scenarios.map((sc) => {
             const isSelected = sc.id === activeScenario.id
             return (
@@ -160,17 +161,16 @@ export function ComplexProblemSolvingStudio() {
                 key={sc.id}
                 type="button"
                 onClick={() => handleSelectScenario(sc.id)}
-                className={`p-3 rounded-lg border text-left transition-all ${
-                  isSelected
+                className={`p-3 rounded-lg border text-start transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${                  isSelected
                     ? 'border-cyan-500 bg-cyan-500/10 text-strong shadow-sm'
-                    : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)] text-secondary'
+                    : 'border-[var(--hub-border)] bg-[var(--hub-panel)] hover:bg-[var(--hub-sunken)] text-secondary'
                 }`}
               >
                 <div className="text-xs font-semibold flex items-center justify-between">
                   <span className="truncate">{sc.domain}</span>
                   {isSelected && <CheckCircle2 className="h-3.5 w-3.5 text-cyan-500 shrink-0" />}
                 </div>
-                <div className="text-[11px] text-tertiary mt-1 line-clamp-2">{sc.title}</div>
+                <div className="text-11 text-tertiary mt-1 line-clamp-2">{sc.title}</div>
               </button>
             )
           })}
@@ -216,7 +216,7 @@ export function ComplexProblemSolvingStudio() {
         <div className="lg:col-span-2 space-y-6">
           {/* Micro-World Variables Monitor */}
           <Panel className="space-y-4">
-            <div className="flex items-center justify-between border-b border-[var(--border-subtle)] pb-3">
+            <div className="flex items-center justify-between border-b border-[var(--hub-border)] pb-3">
               <div>
                 <h3 className="text-sm font-bold text-strong flex items-center gap-2">
                   <Activity className="h-4 w-4 text-cyan-500" />
@@ -227,7 +227,7 @@ export function ComplexProblemSolvingStudio() {
                   triggers immediate systemic collapse.
                 </p>
               </div>
-              <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-[var(--bg-subtle)] border border-[var(--border-subtle)] text-secondary">
+              <span className="text-xs font-semibold px-2.5 py-1 rounded-full bg-[var(--hub-sunken)] border border-[var(--hub-border)] text-secondary">
                 Cycle #{state.currentCycle}
               </span>
             </div>
@@ -241,12 +241,12 @@ export function ComplexProblemSolvingStudio() {
                 return (
                   <div
                     key={variable.id}
-                    className={`p-3.5 rounded-lg border transition-all ${
+                    className={`p-3.5 rounded-lg border transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                       !isSafe
                         ? 'border-rose-500/50 bg-rose-500/5'
                         : isInspected
-                          ? 'border-[var(--border-subtle)] bg-[var(--bg-surface)]'
-                          : 'border-dashed border-[var(--border-subtle)] bg-[var(--bg-subtle)]/40'
+                          ? 'border-[var(--hub-border)] bg-[var(--hub-panel)]'
+                          : 'border-dashed border-[var(--hub-border)] bg-[var(--hub-sunken)]/40'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2">
@@ -254,22 +254,22 @@ export function ComplexProblemSolvingStudio() {
                         <div className="flex items-center gap-1.5 flex-wrap">
                           <span className="text-xs font-bold text-strong">{variable.name}</span>
                           {variable.isCritical && (
-                            <span className="px-1.5 py-0.5 text-[10px] font-semibold rounded bg-rose-500/10 text-rose-700 dark:text-rose-400 border border-rose-500/20">
+                            <span className="px-1.5 py-0.5 text-10 font-semibold rounded bg-rose-500/10 text-rose-700 dark:text-rose-400 border border-rose-500/20">
                               Critical
                             </span>
                           )}
                           {!variable.isObservable && (
-                            <span className="px-1.5 py-0.5 text-[10px] font-semibold rounded bg-amber-500/10 text-status-warning-text dark:text-amber-400 border border-amber-500/20">
+                            <span className="px-1.5 py-0.5 text-10 font-semibold rounded bg-amber-500/10 text-status-warning-text dark:text-amber-400 border border-amber-500/20">
                               Latent
                             </span>
                           )}
                         </div>
-                        <p className="text-[11px] text-tertiary mt-0.5 line-clamp-1">
+                        <p className="text-11 text-tertiary mt-0.5 line-clamp-1">
                           {variable.description}
                         </p>
                       </div>
 
-                      <div className="text-right shrink-0">
+                      <div className="text-end shrink-0">
                         <div
                           className={`text-base font-extrabold ${
                             isSafe
@@ -279,18 +279,16 @@ export function ComplexProblemSolvingStudio() {
                         >
                           {!isSafe && <AlertTriangle className="h-3.5 w-3.5 shrink-0" />}
                           {currentVal}{' '}
-                          <span className="text-[11px] font-normal text-tertiary">
-                            {variable.unit}
-                          </span>
+                          <span className="text-11 font-normal text-tertiary">{variable.unit}</span>
                         </div>
-                        <div className="text-[10px] text-tertiary">
+                        <div className="text-10 text-tertiary">
                           Safe: {variable.minSafe} – {variable.maxSafe}
                         </div>
                       </div>
                     </div>
 
                     {/* Inspection & Monitoring Action */}
-                    <div className="mt-2.5 pt-2 border-t border-[var(--border-subtle)] flex items-center justify-between text-[11px]">
+                    <div className="mt-2.5 pt-2 border-t border-[var(--border-subtle)] flex items-center justify-between text-11">
                       <span className="text-tertiary flex items-center gap-1">
                         <Eye className="h-3 w-3 text-cyan-500" />
                         {isInspected
@@ -315,7 +313,7 @@ export function ComplexProblemSolvingStudio() {
 
           {/* Policy Decision Interventions Dashboard */}
           <Panel className="space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--border-subtle)] pb-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[var(--hub-border)] pb-3">
               <div>
                 <h3 className="text-sm font-bold text-strong flex items-center gap-2">
                   <Layers className="h-4 w-4 text-cyan-500" />
@@ -345,10 +343,10 @@ export function ComplexProblemSolvingStudio() {
                   <div
                     key={policy.id}
                     onClick={() => handleTogglePolicy(policy.id)}
-                    className={`p-3.5 rounded-lg border transition-all cursor-pointer ${
+                    className={`p-3.5 rounded-lg border transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] cursor-pointer ${
                       isSelected
                         ? 'border-cyan-500 bg-cyan-500/10 shadow-sm'
-                        : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:bg-[var(--bg-subtle)]/50'
+                        : 'border-[var(--hub-border)] bg-[var(--hub-panel)] hover:bg-[var(--hub-sunken)]/50'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-3">
@@ -358,14 +356,14 @@ export function ComplexProblemSolvingStudio() {
                             type="checkbox"
                             checked={isSelected}
                             onChange={() => {}} // handled by parent onClick
-                            className="rounded border-[var(--border-subtle)] text-cyan-600 focus:ring-cyan-500 h-4 w-4"
+                            className="rounded border-[var(--hub-border)] text-cyan-600 focus:ring-cyan-500 h-4 w-4"
                           />
                           <span className="text-xs font-bold text-strong">{policy.name}</span>
-                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-[var(--bg-subtle)] text-secondary border border-[var(--border-subtle)] uppercase">
+                          <span className="text-10 px-1.5 py-0.5 rounded bg-[var(--bg-subtle)] text-secondary border border-[var(--border-subtle)] uppercase">
                             {policy.category}
                           </span>
                           {policy.isSustainable && (
-                            <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 font-semibold">
+                            <span className="text-10 px-1.5 py-0.5 rounded bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-500/20 font-semibold">
                               Sustainable Causal Remedy
                             </span>
                           )}
@@ -373,26 +371,24 @@ export function ComplexProblemSolvingStudio() {
                         <p className="text-xs text-secondary">{policy.rationalJustification}</p>
                       </div>
 
-                      <div className="text-right shrink-0">
+                      <div className="text-end shrink-0">
                         <div className="text-xs font-bold text-cyan-600 dark:text-cyan-400">
                           Direct:{' '}
                           {policy.directDelta > 0 ? `+${policy.directDelta}` : policy.directDelta}
                         </div>
-                        <div className="text-[11px] text-tertiary">
-                          Cost: {policy.costResource} pts
-                        </div>
+                        <div className="text-11 text-tertiary">Cost: {policy.costResource} pts</div>
                       </div>
                     </div>
 
                     {/* Delayed Side Effects Preview */}
                     {policy.delayedSideEffects.length > 0 && (
-                      <div className="mt-2.5 pt-2 border-t border-[var(--border-subtle)] space-y-1 text-[11px]">
+                      <div className="mt-2.5 pt-2 border-t border-[var(--border-subtle)] space-y-1 text-11">
                         <div className="font-semibold text-amber-600 dark:text-amber-400 flex items-center gap-1">
                           <Clock className="h-3 w-3" />
                           Delayed Cascades ({policy.delayedSideEffects.length}):
                         </div>
                         {policy.delayedSideEffects.map((se, idx) => (
-                          <div key={idx} className="text-secondary pl-4">
+                          <div key={idx} className="text-secondary ps-4">
                             • In +{se.delayPeriods} cycle(s): {se.description}
                           </div>
                         ))}
@@ -409,12 +405,12 @@ export function ComplexProblemSolvingStudio() {
         <div className="space-y-6">
           {/* Active Delayed Effects Queue */}
           <Panel className="space-y-3">
-            <h3 className="text-sm font-bold text-strong flex items-center gap-2 border-b border-[var(--border-subtle)] pb-2">
+            <h3 className="text-sm font-bold text-strong flex items-center gap-2 border-b border-[var(--hub-border)] pb-2">
               <Clock className="h-4 w-4 text-amber-500" />
               Active Delayed Side-Effects Queue
             </h3>
             {state.activeDelays.length === 0 ? (
-              <div className="p-4 rounded-lg bg-[var(--bg-subtle)]/50 border border-dashed border-[var(--border-subtle)] text-center text-xs text-tertiary">
+              <div className="p-4 rounded-lg bg-[var(--hub-sunken)]/50 border border-dashed border-[var(--hub-border)] text-center text-xs text-tertiary">
                 No delayed cascades currently queued. Future policy side-effects will appear here.
               </div>
             ) : (
@@ -433,7 +429,7 @@ export function ComplexProblemSolvingStudio() {
                         Delta: {delay.delta > 0 ? `+${delay.delta}` : delay.delta}
                       </span>
                     </div>
-                    <p className="text-[11px] text-secondary leading-normal">{delay.description}</p>
+                    <p className="text-11 text-secondary leading-normal">{delay.description}</p>
                   </div>
                 ))}
               </div>
@@ -442,16 +438,16 @@ export function ComplexProblemSolvingStudio() {
 
           {/* Last Decision Cycle Execution Feedback */}
           <Panel className="space-y-3">
-            <h3 className="text-sm font-bold text-strong flex items-center gap-2 border-b border-[var(--border-subtle)] pb-2">
+            <h3 className="text-sm font-bold text-strong flex items-center gap-2 border-b border-[var(--hub-border)] pb-2">
               <ArrowRight className="h-4 w-4 text-cyan-500" />
               Cycle Feedback Log
             </h3>
             {lastFeedback.length === 0 ? (
-              <div className="p-4 rounded-lg bg-[var(--bg-subtle)]/50 border border-dashed border-[var(--border-subtle)] text-center text-xs text-tertiary">
+              <div className="p-4 rounded-lg bg-[var(--hub-sunken)]/50 border border-dashed border-[var(--hub-border)] text-center text-xs text-tertiary">
                 Advance a decision cycle to inspect execution and delayed cascade resolution.
               </div>
             ) : (
-              <ul className="space-y-1.5 text-xs text-secondary pl-2">
+              <ul className="space-y-1.5 text-xs text-secondary ps-2">
                 {lastFeedback.map((fb, idx) => (
                   <li key={idx} className="flex items-start gap-1.5">
                     <span className="text-cyan-500 font-bold">•</span>
@@ -486,19 +482,19 @@ export function ComplexProblemSolvingStudio() {
             </p>
 
             {deck && (
-              <div className="space-y-2 pt-2 border-t border-[var(--border-subtle)]">
+              <div className="space-y-2 pt-2 border-t border-[var(--hub-border)]">
                 <div className="text-xs font-semibold text-strong flex items-center gap-1 text-emerald-600 dark:text-emerald-400">
                   <ShieldCheck className="h-3.5 w-3.5" />
                   {deck.length} Calibrated Cards Generated
                 </div>
-                <div className="max-h-60 overflow-y-auto space-y-2 pr-1">
+                <div className="max-h-60 overflow-y-auto space-y-2 pe-1">
                   {deck.map((card) => (
                     <div
                       key={card.id}
-                      className="p-2.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-1"
+                      className="p-2.5 rounded-lg border border-[var(--hub-border)] bg-[var(--hub-panel)] space-y-1"
                     >
                       <div className="text-xs font-semibold text-strong">{card.front}</div>
-                      <div className="text-[11px] text-secondary leading-normal">{card.back}</div>
+                      <div className="text-11 text-secondary leading-normal">{card.back}</div>
                     </div>
                   ))}
                 </div>
@@ -507,6 +503,6 @@ export function ComplexProblemSolvingStudio() {
           </Panel>
         </div>
       </div>
-    </div>
+    </MotionSurface>
   )
 }

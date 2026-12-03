@@ -2,7 +2,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { makeTestOwner, type TestOwner } from './helpers/principal'
+import { OwnerRequest as Request, makeTestOwner, type TestOwner } from './helpers/principal'
 
 // The metacognition GET reads the learner's own review history and now refuses an anonymous
 // caller, so this suite needs a real owner on an isolated database.
@@ -18,6 +18,7 @@ import {
   POST as metacognitionPost,
 } from '../src/server/handlers/cognitive/metacognition/route'
 import { POST as dualCodingPost } from '../src/server/handlers/cognitive/dual-coding/route'
+import { OwnerRequest as Request } from './helpers/principal'
 
 describe('Cognitive Science Interactive Studios API Suite', () => {
   let owner: TestOwner

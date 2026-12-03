@@ -39,13 +39,13 @@ import { PassMarkPanel } from '@/components/PassMarkPanel'
 import { CertificatePanel } from '@/components/CertificatePanel'
 import { RecertificationPanel } from '@/components/RecertificationPanel'
 import { CompletionAuditPanel } from '@/components/CompletionAuditPanel'
+import { CourseOutlinePanel } from '@/components/CourseOutlinePanel'
 import { LearnerExportPanel } from '@/components/LearnerExportPanel'
 import { LearnerRecordPanel } from '@/components/LearnerRecordPanel'
 import { CourseEnrolmentPanel } from '@/components/CourseEnrolmentPanel'
 import { CourseLifecyclePanel } from '@/components/CourseLifecyclePanel'
 import { AuthoringLogSection } from '@/components/AuthoringLogPanel'
 import { useStoredSetting } from '@/lib/settings-store'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { languageState } from '@learning-hub/core/courses'
 import { CoveragePaceCard } from '@/components/CoveragePaceCard'
 import { apiDownload, apiGet } from '@/lib/transport'
@@ -65,6 +65,8 @@ import {
 } from '@/ui'
 import { ClayIn, Reveal, staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
+import { reportWriteFailure } from '@/lib/write-failure'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 type Lesson = CourseOverview['modules'][number]['lessons'][number]
 
@@ -80,6 +82,8 @@ function LessonRow({ lesson }: { lesson: Lesson }) {
   return (
     <li>
       <Link
+        // A lesson row in a list of lessons: the next one is a click away, not a guess.
+        prefetch={false}
         href={`/courses/lesson?id=${lesson.id}`}
         className="flex items-center gap-3 rounded-xl px-2 py-2.5 hover:bg-neutral-50 dark:hover:bg-(--hub-panel-2)"
       >
@@ -113,7 +117,10 @@ function ImproveSheet({
 }) {
   const [request, setRequest] = useState('')
   const [copied, setCopied] = useState(false)
-  const build = useMutation({ mutationFn: () => curriculumApi.improvePrompt(courseId, request) })
+  const build = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your course'),
+    mutationFn: () => curriculumApi.improvePrompt(courseId, request),
+  })
   return (
     <Sheet
       open={open}
@@ -175,7 +182,7 @@ function ImproveSheet({
 function Course() {
   const id = useIdParam()
   const locale = useStoredSetting<string>('language.locale')
-  const t = createTranslator(locale)
+  const t = useAppTranslator(locale)
   const qc = useQueryClient()
   const [improveOpen, setImproveOpen] = useState(false)
   const { data, isLoading, error } = useQuery({
@@ -185,6 +192,7 @@ function Course() {
   })
   const refresh = () => qc.invalidateQueries({ queryKey: curriculumKeys.all })
   const stage = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your course'),
     mutationFn: (v: { id: number; checked: boolean[] }) =>
       curriculumApi.setStageChecks(v.id, v.checked),
     onSuccess: refresh,
@@ -551,6 +559,7 @@ function Course() {
 
       <CourseAnnouncementsPanel courseId={course.id} locale={locale} />
       <ExamAttemptsPanel courseId={course.id} locale={locale} />
+      <CourseOutlinePanel courseId={course.id} locale={locale} />
       <CourseBankPinPanel courseId={course.id} locale={locale} />
       <PassMarkPanel courseId={course.id} locale={locale} />
       <CompletionAuditPanel courseId={course.id} locale={locale} />

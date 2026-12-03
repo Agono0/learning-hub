@@ -7,19 +7,20 @@
  * label exactly as written, like Obsidian does for named notes.
  */
 import React from 'react'
-import { createTranslator } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Markdown } from '@/ui/Markdown'
 import type { BlockRenderProps } from '../contract'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function FootnoteBlock({ dir, meta, activate }: BlockRenderProps) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   if (meta.kind !== 'footnote') return null
   return (
     <div
       dir={dir}
       onClick={activate}
+      data-a11y-pointer-shortcut="the editor textarea is the keyboard path into this block"
       aria-label={t('editor.render.footnote.label', { label: meta.label })}
       className="flex cursor-text items-baseline gap-1.5 border-t border-neutral-200/70 pt-1 text-xs text-tertiary dark:border-(--hub-border)"
     >

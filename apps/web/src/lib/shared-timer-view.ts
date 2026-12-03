@@ -3,6 +3,7 @@
  * formats what the chip shows. Plain functions so they are unit tested.
  */
 import { IDLE_TIMER, type SharedTimer } from '@learning-hub/core'
+import { formatAppNumber } from '@/lib/format'
 
 interface RoomTimerFields {
   isBreak: boolean
@@ -39,15 +40,13 @@ export function timerRefusalKey(code: string): string {
   return 'rooms.timer.refused.notAllowed'
 }
 
-/** m:ss, or h:mm:ss from an hour up. Digits follow the locale. */
-export function formatLeft(ms: number, locale: string): string {
+/** m:ss, or h:mm:ss from an hour up. Digits follow the stored numerals setting, through the one formatter. */
+export function formatLeft(ms: number): string {
   const total = Math.max(0, Math.ceil(ms / 1000))
   const h = Math.floor(total / 3600)
   const m = Math.floor((total % 3600) / 60)
   const s = total % 60
-  const two = new Intl.NumberFormat(locale, { minimumIntegerDigits: 2, useGrouping: false })
-  const one = new Intl.NumberFormat(locale, { useGrouping: false })
-  return h > 0
-    ? `${one.format(h)}:${two.format(m)}:${two.format(s)}`
-    : `${one.format(m)}:${two.format(s)}`
+  const two = (n: number) => formatAppNumber(n, { minimumIntegerDigits: 2, useGrouping: false })
+  const one = (n: number) => formatAppNumber(n, { useGrouping: false })
+  return h > 0 ? `${one(h)}:${two(m)}:${two(s)}` : `${one(m)}:${two(s)}`
 }

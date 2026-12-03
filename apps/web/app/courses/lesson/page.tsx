@@ -32,6 +32,7 @@ import { ExercisePractice } from '@/ui/exercises'
 import { ContentBlock, ContentText } from '@/components/ContentText'
 import { ClayIn, staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 type Content = NonNullable<LessonView['lesson']['content']>
 
@@ -122,7 +123,7 @@ function KeyTerms({ terms }: { terms: NonNullable<Content['keyTerms']> }) {
               onClick={() =>
                 setOpen((s) => new Set(s.has(i) ? [...s].filter((x) => x !== i) : [...s, i]))
               }
-              className="rounded-xl border border-neutral-200 p-3 text-left dark:border-(--hub-border)"
+              className="rounded-xl border border-neutral-200 p-3 text-start dark:border-(--hub-border)"
             >
               <dt className="font-medium">{t.term}</dt>
               <dd
@@ -190,6 +191,7 @@ function Lesson() {
   })
 
   const complete = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your lesson progress'),
     mutationFn: () => curriculumApi.lessonAction(id!, { action: 'complete', reflections }),
     onSuccess: () => qc.invalidateQueries({ queryKey: curriculumKeys.all }),
   })
@@ -409,7 +411,7 @@ function Lesson() {
                   >
                     {r.title} <ExternalLink className="h-3 w-3" />
                   </a>
-                  {r.kind && <span className="ml-1 text-xs text-tertiary">({r.kind})</span>}
+                  {r.kind && <span className="ms-1 text-xs text-tertiary">({r.kind})</span>}
                 </li>
               ))}
             </ul>

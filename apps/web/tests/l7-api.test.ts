@@ -168,7 +168,9 @@ it('serves the catalog without billing, identity or audit events, and refuses a 
     false,
   )
   const page = await events.GET(req(`webhooks/events?workspaceId=${W}`))
-  expect((await page.json()).events).toEqual([])
+  // The rotation above published exactly one management event (WMG-003 rule 5).
+  const stream = (await page.json()).events as { type: string; data: unknown }[]
+  expect(stream.map((e) => e.type)).toEqual(['webhook.secret.rotated'])
   expect((await events.GET(req(`webhooks/events?workspaceId=${W}&cursor=%3F%3F`))).status).toBe(422)
 })
 

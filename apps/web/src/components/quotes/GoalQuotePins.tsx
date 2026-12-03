@@ -11,6 +11,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Pin, X } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Callout } from '@/ui'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 interface PinnedQuote {
   id: number
@@ -35,6 +36,7 @@ export function GoalQuotePins({ goalId }: { goalId: number }) {
   })
 
   const pin = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your pinned quote'),
     mutationFn: (quoteId: number) => apiSend(`/api/goals/${goalId}/quotes`, 'POST', { quoteId }),
     onSuccess: () => {
       setChoice('')
@@ -43,6 +45,7 @@ export function GoalQuotePins({ goalId }: { goalId: number }) {
     },
   })
   const unpin = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your pinned quote'),
     mutationFn: (quoteId: number) => apiSend(`/api/goals/${goalId}/quotes`, 'DELETE', { quoteId }),
     onSettled: () => void qc.invalidateQueries({ queryKey: pinsKey }),
   })

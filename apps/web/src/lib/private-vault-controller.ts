@@ -27,9 +27,8 @@ import {
   readAccessLog,
   type AccessAction,
   type AccessRow,
-  KeyRingError,
   VaultCryptoError,
-  createKeyRing,
+  createVaultKey,
   gateAttempt,
   initialAttemptState,
   normalizeRelock,
@@ -37,18 +36,14 @@ import {
   recordSuccess,
   recordWrong,
   relockReason,
-  changePassphrase as changeRingPassphrase,
   rewrapVaultKey,
   sealItem,
-  unlockWithPassphrase,
-  unlockWithRecovery,
   unlockVaultKey,
+  unlockVaultKeyWithRecovery,
   type AttemptState,
   type LockReason,
   type RelockSettings,
-  type KeyRing,
   type SealedItem,
-  type WrappedSlot,
   type WrappedVaultKey,
 } from '@learning-hub/core'
 
@@ -74,10 +69,10 @@ interface StoredVault {
   v: 1
   vaultId: string
   wrapped: WrappedVaultKey
-  /** The same data key wrapped by the recovery key (ENC-060). Absent on a vault made before it. */
-  recovery?: WrappedSlot
-  /** When the person proved they had written the recovery key down (ENC-060 rule 5). */
-  recoveryConfirmedAt?: number
+  /** The same data key wrapped by the recovery key (ENC-060). Absent on vaults made before it. */
+  recoveryWrapped?: WrappedVaultKey
+  /** Set when the person ticked "I saved this key" on the one-shot display. */
+  recoveryConfirmed?: boolean
   items: Record<string, StoredItem>
   attempts: AttemptState
   relock: RelockSettings
@@ -96,13 +91,14 @@ export interface VaultItem {
 export type VaultStatus = 'none' | 'locked' | 'unlocked'
 
 export type CreateResult =
-  { ok: true } | { ok: false; error: 'passphrase_short' | 'passphrase_mismatch' | 'exists' }
+  | { ok: true; recoveryDisplay: string }
+  | { ok: false; error: 'passphrase_short' | 'passphrase_mismatch' | 'exists' }
 
 export type UnlockResult =
   | { ok: true; notice: { wrongCount: number; lastWrongWallMs: number } | null }
   | { ok: false; error: 'wait'; waitMs: number }
   | { ok: false; error: 'wrong'; waitMs: number; wiped: boolean }
-  | { ok: false; error: 'no_vault' | 'unreadable' }
+  | { ok: false; error: 'no_vault' | 'unreadable' | 'no_recovery' }
 
 export type ItemResult =
   | { ok: true; item: VaultItem }
@@ -121,9 +117,6 @@ export interface ControllerDeps {
 }
 
 export class PrivateVaultController {
-  private pendingRecovery: string | null = null
-  private creating: Promise<CreateResult> | null = null
-
   private key: CryptoKey | null = null
   private lastInputMono = 0
   private backgroundSinceMono: number | null = null
@@ -148,7 +141,14 @@ export class PrivateVaultController {
     try {
       const parsed = JSON.parse(raw) as StoredVault
       if (parsed?.v !== 1 || !parsed.wrapped || !parsed.items) return null
-      return { ...parsed, relock: normalizeRelock(parsed.relock) }
+      // A row written before the sealed format carried a version has no `v` at all. It was never
+      // padded, so it is version 1. Filling it here, at the one place storage becomes a SealedItem,
+      // keeps the crypto from having to guess and keeps every such row opening after the upgrade.
+      const items: Record<string, StoredItem> = {}
+      for (const [id, stored] of Object.entries(parsed.items)) {
+        items[id] = { ...stored, sealed: { ...stored.sealed, v: stored.sealed.v ?? 1 } }
+      }
+      return { ...parsed, items, relock: normalizeRelock(parsed.relock) }
     } catch {
       return null
     }
@@ -192,90 +192,73 @@ export class PrivateVaultController {
   }
 
   async create(passphrase: string, confirm: string): Promise<CreateResult> {
-    // Two submits in the same tick (a double click, or Enter held down) must not make two vaults:
-    // the second write would replace the first, and the recovery key already on screen would open
-    // nothing. The second caller waits on the first and gets its answer.
-    if (this.creating) return this.creating
-    this.creating = this.doCreate(passphrase, confirm)
-    try {
-      return await this.creating
-    } finally {
-      this.creating = null
-    }
-  }
-
-  private async doCreate(passphrase: string, confirm: string): Promise<CreateResult> {
     if (this.read()) return { ok: false, error: 'exists' }
     if (passphrase.length < MIN_PASSPHRASE_LENGTH) return { ok: false, error: 'passphrase_short' }
     if (passphrase !== confirm) return { ok: false, error: 'passphrase_mismatch' }
     const vaultId = this.deps.newId()
-    // A key ring, not a single wrapped key: the same data key is wrapped twice, once by the
-    // passphrase and once by a recovery key, so losing the passphrase is survivable.
-    const { ring, key, recoveryDisplay } = await createKeyRing(passphrase, vaultId, {
-      iterations: this.deps.iterations,
-    })
+    const { wrapped, recoveryWrapped, recoveryDisplay, key } = await createVaultKey(
+      passphrase,
+      vaultId,
+      { iterations: this.deps.iterations },
+    )
     this.write({
       v: 1,
       vaultId,
-      wrapped: ring.passphrase,
-      recovery: ring.recovery,
+      wrapped,
+      recoveryWrapped,
+      recoveryConfirmed: false,
       items: {},
       attempts: initialAttemptState(this.deps.bootId),
       relock: DEFAULT_RELOCK,
       wipeEnabled: false,
     })
     this.key = key
-    // Shown once, by the screen that made the vault, and never stored (ENC-060 rule 4).
-    this.pendingRecovery = recoveryDisplay
     this.touch()
     this.emit()
-    return { ok: true }
+    return { ok: true, recoveryDisplay }
   }
 
   /**
-   * The recovery key text while it is on screen. It is never written to storage; it is dropped as
-   * soon as the person confirms they wrote it down, or the vault locks.
+   * Record that the person confirmed they saved the recovery key (ENC-060 rule 5). Kept on the
+   * vault record rather than in a settings row, because this vault lives on the device.
    */
-  recoveryDisplay(): string | null {
-    return this.pendingRecovery
-  }
-
-  /** Record that the person proved they had written the recovery key down. */
   confirmRecovery(): boolean {
     const v = this.read()
-    if (!v) return false
-    this.pendingRecovery = null
-    this.write({ ...v, recoveryConfirmedAt: this.deps.now() })
-    this.log('recovery_confirmed')
+    if (!v || !v.recoveryWrapped) return false
+    this.write({ ...v, recoveryConfirmed: true })
     this.emit()
     return true
   }
 
-  /** Whether a recovery key exists and the person has confirmed they wrote it down. */
-  recoveryState(): 'none' | 'unconfirmed' | 'confirmed' {
-    const v = this.read()
-    if (!v?.recovery) return 'none'
-    return v.recoveryConfirmedAt ? 'confirmed' : 'unconfirmed'
+  /** True when this vault has a recovery slot, so a screen only offers it when it exists. */
+  hasRecovery(): boolean {
+    return Boolean(this.read()?.recoveryWrapped)
+  }
+
+  /** True when the recovery key was shown and confirmed, so the screen can remind once. */
+  recoveryConfirmed(): boolean {
+    return this.read()?.recoveryConfirmed === true
   }
 
   /**
-   * Open the vault with the recovery key (ENC-060). The attempt gate is shared with the passphrase
-   * path, so a recovery key cannot be brute forced faster than a passphrase.
+   * Open the vault with the recovery key (ENC-060). It runs the same attempt gate and the same
+   * failure accounting as the passphrase path: a recovery key is another way in, not a way around
+   * the wait or the wipe-on-repeated-failure choice the person made beforehand.
    */
-  async unlockWithRecoveryKey(input: string): Promise<UnlockResult> {
+  async unlockWithRecovery(recoveryInput: string): Promise<UnlockResult> {
     if (this.isUnreadable()) return { ok: false, error: 'unreadable' }
     const v = this.read()
     if (!v) return { ok: false, error: 'no_vault' }
-    if (!v.recovery) return { ok: false, error: 'no_vault' }
-    const gate = gateAttempt(v.attempts, {
-      mono: this.deps.mono(),
-      bootId: this.deps.bootId,
-    })
+    if (!v.recoveryWrapped) return { ok: false, error: 'no_recovery' }
+    const now = { mono: this.deps.mono(), bootId: this.deps.bootId }
+    const gate = gateAttempt(v.attempts, now)
     if (!gate.allowed) return { ok: false, error: 'wait', waitMs: gate.waitMs }
-    const ring: KeyRing = { passphrase: v.wrapped as WrappedSlot, recovery: v.recovery }
     try {
-      this.key = await unlockWithRecovery(ring, input)
-    } catch {
+      this.key = await unlockVaultKeyWithRecovery(v.recoveryWrapped, recoveryInput)
+    } catch (e) {
+      if (!(e instanceof VaultCryptoError) || e.code === 'bad_params') {
+        return { ok: false, error: 'unreadable' }
+      }
       const wrong = recordWrong(
         v.attempts,
         { mono: this.deps.mono(), bootId: this.deps.bootId },
@@ -283,20 +266,17 @@ export class PrivateVaultController {
         { wipeEnabled: v.wipeEnabled },
       )
       this.log('unlock_failed')
-      this.write({ ...v, attempts: wrong.state })
       if (wrong.wipe) {
         this.deps.storage.removeItem(VAULT_STORAGE_KEY)
         this.key = null
         this.emit()
         return { ok: false, error: 'wrong', waitMs: 0, wiped: true }
       }
+      this.write({ ...v, attempts: wrong.state })
       this.emit()
       return { ok: false, error: 'wrong', waitMs: wrong.waitMs, wiped: false }
     }
-    const ok = recordSuccess(v.attempts, {
-      mono: this.deps.mono(),
-      bootId: this.deps.bootId,
-    })
+    const ok = recordSuccess(v.attempts, now)
     this.write({ ...v, attempts: ok.state })
     this.log('unlock')
     this.lastLockReason = null
@@ -314,22 +294,11 @@ export class PrivateVaultController {
     const gate = gateAttempt(v.attempts, now)
     if (!gate.allowed) return { ok: false, error: 'wait', waitMs: gate.waitMs }
     try {
-      // A vault made as a key ring wraps the same data key twice with its own AAD; a vault made
-      // before recovery keys existed has one slot and keeps the older path.
-      this.key = v.recovery
-        ? await unlockWithPassphrase(
-            { passphrase: v.wrapped as WrappedSlot, recovery: v.recovery },
-            passphrase,
-          )
-        : await unlockVaultKey(v.wrapped, passphrase)
+      this.key = await unlockVaultKey(v.wrapped, passphrase)
     } catch (e) {
-      // Two slot shapes throw two different errors: a vault from before recovery keys raises
-      // VaultCryptoError, a key ring raises KeyRingError. Only a structural failure means the
-      // stored vault cannot be read at all; a wrong secret counts against the gate either way.
-      const structural =
-        (e instanceof VaultCryptoError && e.code === 'bad_params') ||
-        (e instanceof KeyRingError && (e.code === 'bad_params' || e.code === 'not_set_up'))
-      if (structural) return { ok: false, error: 'unreadable' }
+      if (!(e instanceof VaultCryptoError) || e.code === 'bad_params') {
+        return { ok: false, error: 'unreadable' }
+      }
       // Measure the clock again after the slow derivation so its time counts toward the wait.
       const wrong = recordWrong(
         v.attempts,
@@ -359,8 +328,6 @@ export class PrivateVaultController {
   }
 
   lock(reason: LockReason = 'manual') {
-    // The recovery key text never outlives the unlocked screen it was shown on.
-    this.pendingRecovery = null
     if (!this.key) return
     this.log('lock')
     this.key = null
@@ -504,20 +471,9 @@ export class PrivateVaultController {
     if (next.length < MIN_PASSPHRASE_LENGTH) return { ok: false, error: 'passphrase_short' }
     if (next !== confirm) return { ok: false, error: 'passphrase_mismatch' }
     try {
-      // A key ring keeps the recovery slot as it is and rewraps only the passphrase slot; a vault
-      // from before recovery keys has the single slot the older helper expects.
-      const wrapped = v.recovery
-        ? (
-            await changeRingPassphrase(
-              { passphrase: v.wrapped as WrappedSlot, recovery: v.recovery },
-              oldPassphrase,
-              next,
-              { iterations: this.deps.iterations },
-            )
-          ).passphrase
-        : await rewrapVaultKey(v.wrapped, oldPassphrase, next, {
-            iterations: this.deps.iterations,
-          })
+      const wrapped = await rewrapVaultKey(v.wrapped, oldPassphrase, next, {
+        iterations: this.deps.iterations,
+      })
       this.write({ ...v, wrapped })
       this.touch()
       this.emit()

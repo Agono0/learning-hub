@@ -12,6 +12,7 @@ import { useState } from 'react'
 import type { DualCodingAnalysis } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
 import { cx } from '@/ui/cx'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 type Analysis = DualCodingAnalysis
 
@@ -39,6 +40,7 @@ export function DualCodingAnalyzer({ className }: DualCodingAnalyzerProps) {
   })
 
   const deep = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your analysis'),
     mutationFn: () =>
       apiSend<{ ok: boolean; analysis: Analysis }>('/api/cognitive/dual-coding', 'POST', {
         text: text.slice(0, 2000),

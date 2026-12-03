@@ -13,6 +13,7 @@ import { Flame } from 'lucide-react'
 import { counterStreak, type CounterLogDay } from '@learning-hub/core'
 import { apiSend } from '@/lib/transport'
 import { Badge, Button, EmptyState } from '@/ui'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 /** One active counter row (the GET /api/tasks-counters shape). */
 export interface CounterRow {
@@ -59,6 +60,7 @@ export function CounterStatsPanel({
   const [tapped, setTapped] = useState<number[]>([])
 
   const tap = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your counter'),
     mutationFn: (id: number) =>
       apiSend(`/api/tasks-counters/${id}/increment`, 'POST', { day: today, by: 1 }),
     onSuccess: (_res, id) => {
@@ -92,7 +94,7 @@ export function CounterStatsPanel({
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm text-neutral-700 dark:text-neutral-200">
                 <Flame
-                  className={`mr-1 inline size-3.5 ${streak.current > 0 ? 'text-status-warning-text' : 'text-tertiary'}`}
+                  className={`me-1 inline size-3.5 ${streak.current > 0 ? 'text-status-warning-text' : 'text-tertiary'}`}
                   aria-hidden
                 />
                 {c.label}

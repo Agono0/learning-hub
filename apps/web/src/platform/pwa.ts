@@ -8,6 +8,7 @@
  */
 
 import { appLog } from '@/lib/log'
+import { requestPermission } from './permissions'
 
 export interface SwRegisterDeps {
   /** Test seam; defaults to the real navigator.serviceWorker. */
@@ -70,8 +71,10 @@ export async function isPushSubscribed(): Promise<boolean> {
  */
 export async function subscribeToPush(vapidPublicKey: string): Promise<string | null> {
   if (!isPushSupported()) return null
-  const permission = await Notification.requestPermission()
-  if (permission !== 'granted') return null
+  // The ask goes through the platform adapter, the one module that talks to permission APIs (spec
+  // 100-permission-adapter rule 4); push rides on the notification permission.
+  const status = await requestPermission('notifications')
+  if (status !== 'granted') return null
   const reg = await navigator.serviceWorker.getRegistration()
   if (!reg) return null
   const existing = await reg.pushManager.getSubscription()

@@ -1,6 +1,6 @@
 # 08.03 Ambient focus: sound mixer and audio
 
-Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `packages/core/src/focus-soundscape.ts` (generated noise and tone presets), `apps/web/src/lib/audio-engine.ts`, `apps/web/src/lib/audio-graph.ts` and `apps/web/src/components/SoundscapeBar.tsx` (single selector, no mixer). Entries below are our design unless a Sources line says otherwise.
+Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `packages/core/src/audio/generators/` (generated noise and tone presets), `packages/core/src/audio/mixer.ts`, `apps/web/src/lib/audio-engine.ts`, `apps/web/src/lib/audio-graph.ts` and `apps/web/src/components/ambient/SceneAudioControl.tsx`. Corrected 2026-12-02: the `SoundscapeBar.tsx` this header used to name does not exist in this repo and never did. Entries below are our design unless a Sources line says otherwise.
 
 ## Channels
 
@@ -28,7 +28,17 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] A ninth channel asks before replacing.
 - **Test plan:** unit (gain curve and summing with an offline audio context), UI (toggles and meters), manual script (eight channels on a low power phone).
 - **Sources:** our design; existing generators in `packages/core/src/focus-soundscape.ts`.
-- **Baseline:** `[~]` one soundscape plays at a time through `apps/web/src/components/SoundscapeBar.tsx`; there is no channel model.
+- **Baseline:** `[~]` the channel model is built in `packages/core/src/audio/mixer.ts`, the UI is
+  not. Playback runs through `apps/web/src/components/ambient/SceneAudioControl.tsx` (mounted at
+  `apps/web/src/components/ambient/SceneScreen.tsx:226`); `SoundscapeBar.tsx` does not exist in this
+  repo and never did. Built in the channel model: eight channels with the master cap and limiter
+  headroom (`MIXER_LIMITS`, `headroomScale`, `estimatePeakGain`), the perceptual square gain curve,
+  the 80 ms minimum toggle ramp, per channel seeds with `reseedChannels`, stored pan with
+  `panGains` giving constant power left and right, `ChannelFailure` reasons so one failing channel
+  does not block the others, and `addChannel` answering that a ninth channel needs a replacement.
+  Tests: `packages/core/tests/audio-mixer.test.ts`. Open: `apps/web/src/components/ambient/Mixer.tsx`,
+  the `audio-graph.ts` wiring, the per channel level meters, and the replace prompt the ninth
+  channel asks for.
 - **Arabic and RTL:** Channel names are translated; the slider and meter mirror, so the loud end sits on the reading side.
 
 ### AMB-101 Generator contract for synthesized sounds
@@ -55,7 +65,11 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] No allocation inside the audio callback.
 - **Test plan:** unit (seam and determinism over 60 s), performance (four channels on a phone), UI (picker grouping).
 - **Sources:** our design.
-- **Baseline:** `[~]` single preset sounds exist; there is no generator contract.
+- **Baseline:** [x] `packages/core/src/audio/generators/` holds the contract (`SoundGenerator`,
+  `MAX_GENERATOR_NODES`, `LOOP_SEAM_MS`) and the registry enforces the node budget.
+  `packages/core/tests/audio-generators.test.ts` pins the seam test, determinism for a given seed,
+  the node count against `MAX_GENERATOR_NODES`, the translated name and description in every
+  locale, and the family grouping.
 - **Arabic and RTL:** Generator names and descriptions are translated; the battery hint uses an icon plus text, not color alone.
 
 ### AMB-102 Sample packs and license records
@@ -81,7 +95,9 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Shared scenes never force a pack install.
 - **Test plan:** unit (manifest validation, hash check), UI (download, remove), manual script (remove a pack used by a scene).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no packs; all sounds are synthesized.
+- **Baseline:** [x] `packages/core/src/audio/packs.ts` (`ALLOWED_PACK_LICENSES`, `PACK_MAX_BYTES`,
+  `PackManifest`, `InstalledPackRecord`) with `pack-import.ts`, pinned by
+  `packages/core/tests/audio-packs.test.ts` and `packages/core/tests/audio-pack-import.test.ts`.
 - **Arabic and RTL:** License text stays as published; pack names and descriptions are translated where the pack provides them.
 
 ### AMB-103 Mixer presets and scene binding
@@ -108,7 +124,10 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Search works in both languages.
 - **Test plan:** unit (preset diffing), UI (switch, edit, delete), manual script (two scenes sharing one preset).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no presets.
+- **Baseline:** [x] `packages/core/src/audio/presets.ts`: `presetFromMixer` stores channels only and
+  deep-copies them, `applyPreset` applies them to a mixer, `channelsEqual` compares audibly, and
+  `PRESET_MENU_LIMIT` with the edit-in-use decision are pinned by
+  `packages/core/tests/audio-presets.test.ts` and used by the mixer tests.
 - **Arabic and RTL:** Preset names accept Arabic, are displayed in their own direction, and the menu mirrors.
 
 ## Sessions and safety
@@ -163,7 +182,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Speaker use is labelled, not blocked.
 - **Test plan:** unit (cap enforcement), UI (first use disclosure), copy review for health claims.
 - **Sources:** our design; the existing safety notes on the 40 Hz, 10 Hz and 6 Hz presets.
-- **Baseline:** `[~]` the presets exist with safety notes in `focus-soundscape.ts`.
+- **Baseline:** `[x]` corrected 2026-12-02: the presets exist with safety notes in `packages/core/src/audio/generators/` and `packages/core/src/audio/safety.ts`; the module this line used to name is retired.
 - **Arabic and RTL:** The disclosure is translated with care and reviewed, and it avoids implying treatment in Arabic as well.
 
 ### AMB-106 Ducking for speech and announcements

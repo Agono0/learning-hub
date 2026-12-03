@@ -7,11 +7,40 @@
  */
 import React, { useCallback, useEffect, useState } from 'react'
 import { ArrowLeft, Download, History, ShieldAlert, ShieldCheck, Trash2 } from 'lucide-react'
-import { Badge, Button, Callout, Modal, Panel, SelectField, Skeleton, useToast } from '@/ui'
+import {
+  Badge,
+  Button,
+  Callout,
+  Modal,
+  Panel,
+  SelectField,
+  Skeleton,
+  TextArea,
+  useToast,
+} from '@/ui'
+import { REPORT_REASONS, REPORT_REASON_LABEL_KEY } from '@learning-hub/core/online/reports'
+import { ageParts, pendingFor, queueInstall, cancelQueued } from '@learning-hub/core/marketplace'
 import { apiGet, apiSend } from '@/lib/transport'
-import type { DetailResponse } from '@/lib/marketplace-client'
+import { getDeviceIdentity } from '@/lib/device'
+import { readCatalogCache, removalBodyKey, type DetailResponse } from '@/lib/marketplace-client'
+import {
+  cacheDetail,
+  dropCachedDetail,
+  loadCachedDetail,
+  loadQueue,
+  saveQueue,
+} from '@/lib/marketplace-offline-store'
+import { offlineCopy, type OfflineLang } from '@/lib/marketplace-offline-copy'
+import { QUEUE_CHANGED_EVENT, QUEUE_FLUSHED_EVENT } from './InstallQueuePanel'
+import { formatNumber } from '@learning-hub/core'
 
 type T = (key: string, params?: Record<string, string | number>) => string
+
+/** The item's name from the last catalog page the reader saw, so an unsaved page can still be named. */
+function nameFromSavedCatalog(id: string): string | null {
+  const saved = readCatalogCache()
+  return saved?.res.items.find((item) => item.id === id)?.name ?? null
+}
 
 function formatBytes(n: number): string {
   return n < 1024 ? `${n} B` : `${(n / 1024).toFixed(1)} KB`
@@ -40,8 +69,10 @@ function PreviewRoot({
   const style = tokens as React.CSSProperties
   const page = mode === 'light' ? 'var(--n-50)' : 'var(--hub-bg)'
   const card = mode === 'light' ? '#ffffff' : 'var(--hub-panel)'
+  // The preview's digit switch goes through the one formatter, so the marketplace
+  // stops carrying a second copy of the numeral rule (LAN-006, FMT-001).
   const num = (n: number) =>
-    new Intl.NumberFormat(digits === 'arab' ? 'ar-EG-u-nu-arab' : 'en-US-u-nu-latn').format(n)
+    formatNumber(n, digits === 'arab' ? 'ar-EG' : 'en-US', undefined, digits)
   return (
     <div
       dir={dir}
@@ -77,12 +108,27 @@ function PreviewRoot({
   )
 }
 
-export function MarketplaceDetail({ id, t, onBack }: { id: string; t: T; onBack: () => void }) {
+export function MarketplaceDetail({
+  id,
+  t,
+  onBack,
+  pageDir = 'ltr',
+}: {
+  id: string
+  t: T
+  onBack: () => void
+  pageDir?: 'ltr' | 'rtl'
+}) {
+  const copy = offlineCopy((pageDir === 'rtl' ? 'ar' : 'en') as OfflineLang)
   const { toast } = useToast()
   const [data, setData] = useState<DetailResponse | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [busy, setBusy] = useState(false)
-  const [dialog, setDialog] = useState<null | 'install' | 'update' | 'remove' | 'unpublish'>(null)
+  const [dialog, setDialog] = useState<
+    null | 'install' | 'update' | 'remove' | 'unpublish' | 'report'
+  >(null)
+  const [reportReason, setReportReason] = useState<string>(REPORT_REASONS[0])
+  const [reportNote, setReportNote] = useState('')
   // Default the preview to the app's current theme (lh-theme, see ThemeSync); the selector overrides it.
   const [mode, setMode] = useState<'light' | 'dark'>(() =>
     typeof window !== 'undefined' && window.localStorage.getItem('lh-theme') === 'dark'
@@ -93,21 +139,114 @@ export function MarketplaceDetail({ id, t, onBack }: { id: string; t: T; onBack:
   const [digits, setDigits] = useState<'latn' | 'arab'>('latn')
   const [rollback, setRollback] = useState('')
   const [offline, setOffline] = useState(false)
+  /** Set when the page on screen is the saved copy (MKT-900), with the time it was fetched. */
+  const [savedAt, setSavedAt] = useState<string | null>(null)
+  const [queuedVersion, setQueuedVersion] = useState<string | null>(null)
+
+  const syncQueued = useCallback(() => {
+    const device = getDeviceIdentity().deviceId
+    setQueuedVersion(pendingFor(loadQueue(device), id)?.version ?? null)
+  }, [id])
 
   const load = useCallback(async () => {
     try {
-      setData(await apiGet<DetailResponse>(`/api/marketplace?id=${encodeURIComponent(id)}`))
+      const fresh = await apiGet<DetailResponse>(`/api/marketplace?id=${encodeURIComponent(id)}`)
+      setData(fresh)
       setError(null)
       setOffline(false)
+      setSavedAt(null)
+      // MKT-900 rule 7: a withdrawn item leaves the saved pages on this successful refresh.
+      if (fresh.withdrawn) dropCachedDetail(id)
+      else cacheDetail(id, fresh as unknown as Record<string, unknown>)
     } catch (e) {
-      setOffline(typeof navigator !== 'undefined' && !navigator.onLine)
+      const status = (e as { status?: unknown } | null)?.status
+      if (status === 404) dropCachedDetail(id)
+      // No http answer at all means the network is down, whatever navigator.onLine says.
+      const down = (typeof navigator !== 'undefined' && !navigator.onLine) || status === undefined
+      const saved = down ? loadCachedDetail(id) : null
+      if (saved) {
+        setData(saved.response as unknown as DetailResponse)
+        setSavedAt(saved.fetchedAt)
+        setError(null)
+        setOffline(true)
+        return
+      }
+      setOffline(down)
       setError(e instanceof Error ? e.message : String(e))
     }
   }, [id])
 
   useEffect(() => {
     void load()
-  }, [load])
+    syncQueued()
+  }, [load, syncQueued])
+
+  useEffect(() => {
+    const again = () => {
+      syncQueued()
+      void load()
+    }
+    window.addEventListener('online', again)
+    window.addEventListener(QUEUE_CHANGED_EVENT, syncQueued)
+    window.addEventListener(QUEUE_FLUSHED_EVENT, again)
+    return () => {
+      window.removeEventListener('online', again)
+      window.removeEventListener(QUEUE_CHANGED_EVENT, syncQueued)
+      window.removeEventListener(QUEUE_FLUSHED_EVENT, again)
+    }
+  }, [load, syncQueued])
+
+  /** MKT-901: an install asked for offline waits in the queue and runs when the connection returns. */
+  function queueOffline(version: number) {
+    const device = getDeviceIdentity().deviceId
+    const next = queueInstall(loadQueue(device), id, String(version), Date.now())
+    if (!next.ok) {
+      toast({
+        tone: 'warning',
+        title: next.code === 'limit' ? copy.text('limit') : copy.text('duplicate'),
+      })
+      return
+    }
+    if (!saveQueue(next.queue, device)) {
+      toast({ tone: 'danger', title: copy.text('noStorage') })
+      return
+    }
+    window.dispatchEvent(new Event(QUEUE_CHANGED_EVENT))
+    toast({ tone: 'success', title: copy.text('queued') })
+  }
+
+  function cancelOffline() {
+    if (!queuedVersion) return
+    const device = getDeviceIdentity().deviceId
+    saveQueue(cancelQueued(loadQueue(device), id, queuedVersion), device)
+    window.dispatchEvent(new Event(QUEUE_CHANGED_EVENT))
+    toast({ tone: 'neutral', title: copy.text('cancelled') })
+  }
+
+  /** File one report for this listing (MKT-202). The server takes the reporter from the session. */
+  async function report() {
+    setBusy(true)
+    try {
+      await apiSend('/api/marketplace/reports', 'POST', {
+        reportId: `${id}-${Date.now()}`,
+        itemId: id,
+        reason: reportReason,
+        note: reportNote.trim() || undefined,
+        engaged: Boolean(installed),
+      })
+      setDialog(null)
+      setReportNote('')
+      toast({ tone: 'success', title: t('marketplace.report.done') })
+    } catch (e) {
+      toast({
+        tone: 'danger',
+        title: t('marketplace.report.failed'),
+        description: e instanceof Error ? e.message : String(e),
+      })
+    } finally {
+      setBusy(false)
+    }
+  }
 
   async function act(body: Record<string, unknown>, done: string) {
     setBusy(true)
@@ -138,12 +277,30 @@ export function MarketplaceDetail({ id, t, onBack }: { id: string; t: T; onBack:
   )
 
   if (error && !data) {
+    // MKT-905 rules 4 and 7: offline, with nothing saved, says the details need a connection and offers a
+    // retry that works once online. It never says the item was not found: offline is not the same as missing.
+    const listName = offline ? nameFromSavedCatalog(id) : null
     return (
       <div className="space-y-3">
         {back}
-        <Callout tone="warning" title={t('marketplace.detail.unavailable')}>
-          {offline ? t('marketplace.stale.installOff') : t('marketplace.detail.missing')}
+        <Callout tone="warning" title={offline ? undefined : t('marketplace.detail.unavailable')}>
+          {offline
+            ? listName
+              ? copy.text('detailNeedsConnection', { name: listName })
+              : copy.text('detailNeedsConnectionBare')
+            : t('marketplace.detail.missing')}
         </Callout>
+        {offline && (
+          <Button
+            variant="secondary"
+            disabled={typeof navigator !== 'undefined' && !navigator.onLine}
+            onClick={() => void load()}
+          >
+            {typeof navigator !== 'undefined' && !navigator.onLine
+              ? copy.text('retryWaiting')
+              : copy.text('retry')}
+          </Button>
+        )}
       </div>
     )
   }
@@ -161,6 +318,13 @@ export function MarketplaceDetail({ id, t, onBack }: { id: string; t: T; onBack:
   return (
     <div className="space-y-4">
       {back}
+      {savedAt && (
+        <div data-testid="marketplace-saved-line">
+          <Callout tone="neutral">
+            {copy.text('offlineLine', { age: copy.age(ageParts(savedAt, Date.now())) })}
+          </Callout>
+        </div>
+      )}
       {withdrawn && <Callout tone="warning">{t('marketplace.detail.withdrawn')}</Callout>}
       {state.notRecommended && (
         <Callout tone="danger" title={t('marketplace.detail.notRecommended')}>
@@ -222,8 +386,12 @@ export function MarketplaceDetail({ id, t, onBack }: { id: string; t: T; onBack:
             <dd dir="auto">{listing.author || t('marketplace.author.unknown')}</dd>
             <dt className="text-secondary">{t('marketplace.fact.source')}</dt>
             <dd>{t(`marketplace.source.${listing.source}`)}</dd>
-            <dt className="text-secondary">{t('marketplace.fact.installs')}</dt>
-            <dd>{listing.installCount}</dd>
+            {listing.installCount !== undefined && (
+              <>
+                <dt className="text-secondary">{t('marketplace.fact.installs')}</dt>
+                <dd>{listing.installCount}</dd>
+              </>
+            )}
           </dl>
           <div className="flex flex-wrap gap-1.5">
             {listing.passesAA ? (
@@ -254,14 +422,24 @@ export function MarketplaceDetail({ id, t, onBack }: { id: string; t: T; onBack:
           )}
           <p className="text-sm text-secondary">{t('marketplace.detail.changes.theme')}</p>
           <div className="flex flex-wrap items-center gap-2">
-            {state.primary === 'install' && (
+            {state.primary === 'install' && !queuedVersion && (
               <Button
                 icon={<Download size={16} aria-hidden />}
-                disabled={!canAct}
-                onClick={() => setDialog('install')}
+                disabled={offline ? withdrawn : !canAct}
+                onClick={() => (offline ? queueOffline(listing.version) : setDialog('install'))}
               >
-                {t('marketplace.action.install')}
+                {offline ? copy.text('queueInstall') : t('marketplace.action.install')}
               </Button>
+            )}
+            {queuedVersion && (
+              <>
+                <Badge tone="warning" data-testid="marketplace-pending-badge">
+                  {copy.text('pending')}
+                </Badge>
+                <Button variant="ghost" onClick={cancelOffline}>
+                  {copy.text('cancel')}
+                </Button>
+              </>
             )}
             {state.primary === 'update' && (
               <Button disabled={!canAct} onClick={() => setDialog('update')}>
@@ -286,8 +464,14 @@ export function MarketplaceDetail({ id, t, onBack }: { id: string; t: T; onBack:
                 {t('marketplace.action.unpublish')}
               </Button>
             )}
+            <Button variant="ghost" disabled={busy} onClick={() => setDialog('report')}>
+              {t('marketplace.report.button')}
+            </Button>
           </div>
-          {offline && <p className="text-xs text-secondary">{t('marketplace.stale.installOff')}</p>}
+          {queuedVersion && <p className="text-xs text-secondary">{copy.text('queuedHint')}</p>}
+          {offline && state.primary !== 'install' && (
+            <p className="text-xs text-secondary">{t('marketplace.stale.installOff')}</p>
+          )}
           {installed && history.length > 1 && (
             <div className="flex flex-wrap items-end gap-2">
               <SelectField
@@ -421,7 +605,41 @@ export function MarketplaceDetail({ id, t, onBack }: { id: string; t: T; onBack:
           </>
         }
       >
-        <p className="text-sm text-secondary">{t('marketplace.remove.body')}</p>
+        <p className="text-sm text-secondary">{t(removalBodyKey(withdrawn))}</p>
+      </Modal>
+
+      <Modal
+        open={dialog === 'report'}
+        onClose={() => setDialog(null)}
+        title={t('marketplace.report.title', { name: listing.name })}
+        footer={
+          <>
+            <Button variant="ghost" onClick={() => setDialog(null)}>
+              {t('marketplace.cancel')}
+            </Button>
+            <Button loading={busy} onClick={() => void report()}>
+              {t('marketplace.report.send')}
+            </Button>
+          </>
+        }
+      >
+        <SelectField
+          label={t('marketplace.report.reason')}
+          value={reportReason}
+          onChange={(e) => setReportReason(e.currentTarget.value)}
+        >
+          {REPORT_REASONS.map((reason) => (
+            <option key={reason} value={reason}>
+              {t(REPORT_REASON_LABEL_KEY[reason])}
+            </option>
+          ))}
+        </SelectField>
+        <TextArea
+          label={t('marketplace.report.note')}
+          value={reportNote}
+          onChange={(e) => setReportNote(e.currentTarget.value)}
+        />
+        <p className="mt-1 text-xs text-secondary">{t('marketplace.report.noteHint')}</p>
       </Modal>
 
       <Modal
@@ -434,8 +652,10 @@ export function MarketplaceDetail({ id, t, onBack }: { id: string; t: T; onBack:
             <Button variant="ghost" onClick={() => setDialog(null)}>
               {t('marketplace.cancel')}
             </Button>
+            {/* Unpublishing is one click back from republishing, so it is the affirmative of its
+                own confirmation, not a threat. Remove, in the dialog above, keeps the red. */}
             <Button
-              variant="danger"
+              variant="primary"
               loading={busy}
               onClick={() => void act({ action: 'unpublish', id }, t('marketplace.unpublish.done'))}
             >

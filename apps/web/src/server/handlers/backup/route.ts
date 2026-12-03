@@ -1,29 +1,31 @@
 /**
  * /api/backup — whole-database backup, destructive restore, and non-destructive Smart Merge.
- * GET  → sanitized backupAll() envelope as a JSON download (secrets stripped).
+ * GET  → backup envelope as a JSON download (AI keys and the auth tables are blank).
  * POST → `?mode=merge` runs non-destructive `mergeBackup()` (unioning append-only
- *        logs + FSRS history replay); default `?mode=replace` runs `restoreAll()`.
+ *        logs + FSRS history replay); default `?mode=replace` runs `restoreKeepingAuth()`.
  *        Accepts both plain `BackupFile` JSON and `EncryptedSyncEnvelope` (with
  *        `{ envelope, passphrase }` or stored sync passphrase).
+ *        A replace first writes a pre-restore copy (see ./safety-store.ts, GET/POST /api/backup/safety).
  */
 import { decryptSyncPayload, isEncryptedSyncEnvelope } from '@learning-hub/core'
 import {
-  backupAll,
   getSyncConfig,
   inspectBackup,
   mergeBackupLogged,
-  restoreAll,
 } from '@learning-hub/db'
-import { ApiError, withRoute } from '@/lib/api'
+import { ApiError, markRouteHandler, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { readBoundedJson } from './bounded-json'
+import { exportableBackup } from './export-filter'
+import { restoreKeepingAuth } from './keep-auth'
+import { SafetyRefusal, takeSafety } from './safety-store'
 
 /** Restore body cap — a full backup envelope for this app stays well below this. */
 const MAX_BACKUP_BODY_BYTES = 64 * 1024 * 1024
 
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req, { capability: 'backup.read' })
-  const backup = backupAll()
+  const backup = exportableBackup()
   return new Response(JSON.stringify(backup), {
     headers: {
       'content-type': 'application/json; charset=utf-8',
@@ -89,16 +91,27 @@ export function createBackupPost(maxBytes: number) {
     }
 
     // Default mode='replace' preserves backwards compatibility: zod-validates & replaces inside one tx.
-    const result = restoreAll(payload)
-    return Response.json({ ok: true, mode: 'replace', ...result })
+    // A Full Replace deletes everything first: keep a copy the learner can put back.
+    let safety
+    try {
+      safety = takeSafety('replace')
+    } catch (err) {
+      if (err instanceof SafetyRefusal) throw new ApiError(409, `${err.message}; nothing was changed`)
+      throw err
+    }
+    const result = restoreKeepingAuth(payload)
+    return Response.json({ ok: true, mode: 'replace', safetyCopy: safety.id, ...result })
   })
-  return async (req: Request, context?: unknown) => {
+  // An adapter around an already-wrapped handler: it adds the no-store header the inspect action
+  // needs and changes nothing else. Marked as an adapter so the handler seam finds it and so it is
+  // clear it is not the factory - the error envelope and the timing come from `handler` inside.
+  return markRouteHandler(async (req: Request, context?: unknown) => {
     const response = await handler(req, context)
     if (new URL(req.url).searchParams.get('action') === 'inspect') {
       response.headers.set('cache-control', 'no-store')
     }
     return response
-  }
+  })
 }
 
 export const POST = createBackupPost(MAX_BACKUP_BODY_BYTES)

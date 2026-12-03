@@ -17,7 +17,6 @@
 import { useConfirm } from '@/components/ui/use-confirm'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
-  createTranslator,
   dayKey,
   endedEarly,
   exportHistoryTable,
@@ -28,6 +27,8 @@ import {
   type FocusSessionRecord,
 } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
+import { reportWriteFailure } from '@/lib/write-failure'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 type Row = FocusSessionRecord & { deletedAt?: string | null }
 
@@ -37,7 +38,7 @@ function minutesOf(seconds: number): number {
 }
 
 export function SessionHistory({ locale }: { locale: string }) {
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const { ask, confirmDialog } = useConfirm()
   const [rows, setRows] = useState<Row[]>([])
   const [today, setToday] = useState<string | null>(null)
@@ -77,7 +78,13 @@ export function SessionHistory({ locale }: { locale: string }) {
       }))
     )
       return
-    await apiSend(`/api/sessions/${id}`, 'DELETE')
+    try {
+      await apiSend(`/api/sessions/${id}`, 'DELETE')
+    } catch (err) {
+      // A delete that did not land leaves the session in the list; say so.
+      reportWriteFailure(err, 'that session delete')
+      return
+    }
     await load()
   }
 
@@ -85,10 +92,14 @@ export function SessionHistory({ locale }: { locale: string }) {
     setMessage(null)
     if (!from || !to || from > to) return
     // The count comes from the range endpoint (a dry run), not the visible page.
-    const counted = await apiSend<{ count?: number }>(
-      `/api/sessions?from=${from}&to=${to}`,
-      'DELETE',
-    ).catch(() => null)
+    let counted: { count?: number } | null = null
+    try {
+      counted = await apiSend<{ count?: number }>(`/api/sessions?from=${from}&to=${to}`, 'DELETE')
+    } catch (err) {
+      // A failed delete is not an empty range: saying "nothing there" would be wrong.
+      reportWriteFailure(err, 'that range delete')
+      return
+    }
     const count = counted?.count ?? 0
     if (count === 0) {
       setMessage(t('focus.history.rangeNone'))

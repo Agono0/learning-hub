@@ -9,10 +9,21 @@
  * and validates the pasted reply with POST {feature, result}. Also renders the
  * feature's manual mode steps when the user prefers no AI at all.
  */
-import { useState } from 'react'
+import { useId, useMemo, useRef, useState } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { ClipboardCopy, ClipboardPaste, Check } from 'lucide-react'
+import { createTranslator } from '@learning-hub/core/i18n/index'
 import { apiGet, apiSend } from '@/lib/transport'
+import { reportWriteFailure } from '@/lib/write-failure'
+import { useStoredSetting } from '@/lib/settings-store'
+import {
+  COPIED_TEXT_MS,
+  copyStatusText,
+  moreProblemsText,
+  splitProblems,
+  validationFailure,
+  type CopyState,
+} from '@/lib/transport-feedback'
 
 interface AiStatus {
   provider: string
@@ -57,11 +68,20 @@ export function useAiStatus() {
   })
 }
 
-function copy(text: string, setCopied: (v: boolean) => void) {
-  void navigator.clipboard?.writeText(text).then(() => {
-    setCopied(true)
-    setTimeout(() => setCopied(false), 1500)
-  })
+/**
+ * Copy with an honest outcome (TRP-003): a browser without the clipboard API, or a rejected write,
+ * now says so instead of doing nothing at all.
+ */
+async function copyEnvelope(text: string, setState: (state: CopyState) => void): Promise<void> {
+  try {
+    const clipboard = typeof navigator === 'undefined' ? undefined : navigator.clipboard
+    if (!clipboard?.writeText) throw new Error('no clipboard API')
+    await clipboard.writeText(text)
+    setState('copied')
+    setTimeout(() => setState(null), COPIED_TEXT_MS)
+  } catch {
+    setState('failed')
+  }
 }
 
 export function TransportPanel({
@@ -77,6 +97,8 @@ export function TransportPanel({
   /** Start expanded (default) or collapsed to just the header row. */
   defaultOpen?: boolean
 }) {
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = useMemo(() => createTranslator(locale), [locale])
   const [open, setOpen] = useState(defaultOpen)
   const cleanParams: Record<string, string> = {}
   for (const [k, v] of Object.entries(params ?? {})) {
@@ -96,8 +118,10 @@ export function TransportPanel({
   })
 
   const [pasted, setPasted] = useState('')
-  const [copied, setCopied] = useState(false)
+  const [copyState, setCopyState] = useState<CopyState>(null)
   const [showSteps, setShowSteps] = useState(false)
+  const pasteId = useId()
+  const pasteRef = useRef<HTMLTextAreaElement>(null)
 
   const validate = useMutation({
     mutationFn: (result: string) =>
@@ -105,65 +129,97 @@ export function TransportPanel({
     onSuccess: (r) => {
       if (r.ok && onValidated) onValidated(r.data ?? r.result, r.kind ?? 'text')
     },
+    onError: (err) => {
+      reportWriteFailure(err, 'your transport setting')
+      // A schema failure keeps the pasted text in the box and puts the cursor back in it (TRP-002).
+      pasteRef.current?.focus()
+    },
   })
 
-  if (info.isLoading) return <div className="text-xs text-tertiary">Loading prompt…</div>
+  // The server's own sentence, which names the field and the problem, not "network error".
+  const failure = validate.isError ? validationFailure(validate.error, t) : null
+  const split = failure ? splitProblems(failure.text) : null
+
+  if (info.isLoading) {
+    return (
+      <div role="status" className="text-xs text-tertiary">
+        {t('transport.loading')}
+      </div>
+    )
+  }
   if (info.isError || !info.data?.ok) {
     return (
-      <div className="text-xs text-status-warning-text">
-        {info.data?.error ?? 'Failed to load the prompt envelope.'}
+      <div role="status" className="text-xs text-status-warning-text">
+        {info.data?.error ?? t('transport.loadFailed')}
       </div>
     )
   }
 
-  const t = info.data
+  const tp = info.data
 
   return (
     <div className="space-y-2 rounded-lg border border-neutral-200 p-3 text-sm dark:border-(--hub-border)">
       <div className="flex flex-wrap items-center gap-2">
-        <span className="label mb-0">Prompt transport — {t.title}</span>
+        <span className="label mb-0">{t('transport.title', { title: tp.title })}</span>
         <button
           className="btn-ghost text-xs"
-          onClick={() => copy(JSON.stringify(t.envelope, null, 2), setCopied)}
-          title="Copy the envelope JSON — paste it into any chatbot"
+          onClick={() => void copyEnvelope(JSON.stringify(tp.envelope, null, 2), setCopyState)}
+          title={t('transport.copyHint')}
         >
-          {copied ? (
+          {copyState === 'copied' ? (
             <Check className="h-3.5 w-3.5 text-status-success-text" />
           ) : (
             <ClipboardCopy className="h-3.5 w-3.5" />
           )}
-          Copy envelope
+          {t('transport.copy')}
         </button>
-        {open && t.manual && (
-          <button className="btn-ghost text-xs" onClick={() => setShowSteps((v) => !v)}>
-            {showSteps ? 'Hide' : 'Show'} manual mode
+        {open && tp.manual && (
+          <button
+            className="btn-ghost text-xs"
+            aria-expanded={showSteps}
+            onClick={() => setShowSteps((v) => !v)}
+          >
+            {showSteps ? t('transport.manual.hide') : t('transport.manual.show')}
           </button>
         )}
         <button
-          className="btn-ghost ml-auto text-xs"
+          className="btn-ghost ms-auto text-xs"
           aria-expanded={open}
           onClick={() => setOpen((v) => !v)}
         >
-          {open ? 'Hide' : 'Show'} prompt
+          {open ? t('transport.prompt.hide') : t('transport.prompt.show')}
         </button>
+      </div>
+
+      {/* Copy outcome as text, in a polite live region, so a screen reader hears it (TRP-003). */}
+      <div role="status" aria-live="polite" className="text-xs text-secondary">
+        {copyStatusText(copyState, t)}
       </div>
 
       {open && (
         <>
-          <pre className="max-h-40 overflow-y-auto rounded bg-neutral-100 p-2 text-[11px] whitespace-pre-wrap text-neutral-600 dark:bg-(--hub-sunken) dark:text-secondary">
-            {t.envelope.system}
+          <pre
+            aria-label={t('transport.promptLabel')}
+            className="max-h-40 overflow-y-auto rounded bg-neutral-100 p-2 text-11 whitespace-pre-wrap text-neutral-600 dark:bg-(--hub-sunken) dark:text-secondary"
+          >
+            {tp.envelope.system}
             {'\n\n── user ──\n'}
-            {t.envelope.prompt}
+            {tp.envelope.prompt}
           </pre>
-          {t.envelope.schema && (
-            <p className="text-[11px] text-tertiary">
-              Expected reply shape: <code>{t.envelope.schema}</code>
+          {tp.envelope.schema && (
+            <p className="text-11 text-tertiary">
+              {t('transport.schema')} <code>{tp.envelope.schema}</code>
             </p>
           )}
 
+          <label htmlFor={pasteId} className="label mb-0 block">
+            {t('transport.replyLabel')}
+          </label>
           <textarea
+            id={pasteId}
+            ref={pasteRef}
             className="input min-h-20 text-xs"
-            placeholder="Paste the chatbot's (or your own) reply here…"
+            placeholder={t('transport.pastePlaceholder')}
             value={pasted}
             onChange={(e) => setPasted(e.target.value)}
           />
@@ -174,27 +230,41 @@ export function TransportPanel({
               onClick={() => validate.mutate(pasted)}
             >
               <ClipboardPaste className="h-3.5 w-3.5" />{' '}
-              {validate.isPending ? 'Validating…' : 'Validate & use'}
+              {validate.isPending ? t('transport.validating') : t('transport.validate')}
             </button>
             {validate.data?.ok === true && (
               <span className="text-xs text-status-success-text">
-                Validated{validate.data.kind === 'json' ? ' JSON' : ''}.
+                {validate.data.kind === 'json'
+                  ? t('transport.validatedJson')
+                  : t('transport.validated')}
               </span>
-            )}
-            {validate.data?.ok === false && (
-              <span className="text-xs text-status-warning-text">{validate.data.error}</span>
-            )}
-            {validate.isError && (
-              <span className="text-xs text-status-warning-text">network error</span>
             )}
           </div>
 
-          {showSteps && t.manual && (
+          {/* Always in the DOM so the change is announced when it happens (TRP-002 rule 6). */}
+          <div
+            role="status"
+            aria-live="polite"
+            className="space-y-0.5 text-xs text-status-warning-text"
+          >
+            {failure ? (
+              <>
+                {split?.problems.map((problem) => (
+                  <div key={problem}>{problem}</div>
+                ))}
+                {split && split.more > 0 && <div>{moreProblemsText(split.more, t)}</div>}
+              </>
+            ) : validate.data?.ok === false ? (
+              <div>{validate.data.error}</div>
+            ) : null}
+          </div>
+
+          {showSteps && tp.manual && (
             <div className="space-y-1 text-xs text-faint">
-              <div className="font-medium text-secondary">{t.manual.title}</div>
-              <p>{t.manual.summary}</p>
+              <div className="font-medium text-secondary">{tp.manual.title}</div>
+              <p>{tp.manual.summary}</p>
               <ol className="list-decimal space-y-1 pl-5">
-                {t.manual.steps.map((s, i) => (
+                {tp.manual.steps.map((s, i) => (
                   <li key={i}>{s}</li>
                 ))}
               </ol>

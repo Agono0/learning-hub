@@ -2,7 +2,7 @@
 
 import { useStoredSetting } from '@/lib/settings-store'
 import { CourseLanguageFilter } from '@/components/CourseLanguageFilter'
-import { createTranslator, type Translator } from '@learning-hub/core/i18n/index'
+import { type Translator } from '@learning-hub/core/i18n/index'
 import { filterByLanguage, trackLanguageState } from '@learning-hub/core/courses'
 import React from 'react'
 
@@ -41,6 +41,8 @@ import { queryKeys } from '@/lib/query-keys'
 import { ClayIn, Stagger, StaggerItem, staggerDelay } from '@/lib/motion'
 import { SectionHeader } from '@/components/ui/section-header'
 import { useGsapReveal } from '@/lib/useGsapReveal'
+import { reportWriteFailure } from '@/lib/write-failure'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface StarterCourseItem {
   slug: string
@@ -66,6 +68,10 @@ interface StarterStatusResponse {
 function CourseCard({ course, t }: { course: CatalogCourse; t: Translator }) {
   return (
     <Link
+      // One card per course in a catalog that can run to dozens: prefetching every card would
+      // fetch a route per row for a visitor who opens one. The card is still a link, so a click
+      // works and hover-triggered prefetch is what the browser does anyway.
+      prefetch={false}
       href={`/courses/course?id=${course.id}`}
       className="panel flex min-w-0 items-center gap-3 overflow-hidden transition-colors hover:border-indigo-400/60"
     >
@@ -251,7 +257,7 @@ function CatalogSkeleton() {
 
 export default function CoursesPage() {
   const locale = useStoredSetting<string>('language.locale')
-  const t = createTranslator(locale)
+  const t = useAppTranslator(locale)
   const [languageFilter, setLanguageFilter] = useState('all')
   const qc = useQueryClient()
   const [starterOpen, setStarterOpen] = useState(false)
@@ -268,6 +274,7 @@ export default function CoursesPage() {
   })
 
   const installMutation = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your starter courses'),
     mutationFn: (courseSlugs: string[]) =>
       apiSend('/api/starter', 'POST', { seedCore: true, courseSlugs }),
     onSuccess: () => {
