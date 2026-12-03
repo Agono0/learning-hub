@@ -76,7 +76,11 @@ describe('the answer rows of one reviewed question', () => {
   it('takes the state from line.correct, not from whether the answers match', () => {
     // Matching after the fold, but the grader kept the full stop significant.
     const merged = render(
-      line({ given: 'The letter was written by her.', accepted: ['The letter was written by her'], correct: false }),
+      line({
+        given: 'The letter was written by her.',
+        accepted: ['The letter was written by her'],
+        correct: false,
+      }),
     )
     expect(rows(merged)).toBe(1)
     expect(merged).toContain('data-state="wrong"')

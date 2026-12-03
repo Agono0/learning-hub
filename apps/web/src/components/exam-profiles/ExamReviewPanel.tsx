@@ -221,10 +221,7 @@ export function ExamReviewPanel({ attemptId }: { attemptId: number }) {
         </div>
       )}
 
-      <ExamAttemptInsights
-        attemptId={attemptId}
-        insights={{ timeUse, changes, trend, drill }}
-      />
+      <ExamAttemptInsights attemptId={attemptId} insights={{ timeUse, changes, trend, drill }} />
 
       {review.sections.map((section) => (
         <section key={section.id} className="space-y-2">

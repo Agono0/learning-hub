@@ -59,10 +59,7 @@ vi.mock('@/lib/transport', () => ({ apiGet: async () => ({}), apiSend: async () 
 // "tag.split is not a function" - a red that looks like a component defect.
 vi.mock('@/lib/settings-store', () => ({ useStoredSetting: () => 'en' }))
 
-import {
-  ExamSittingStudio,
-  reviewableSittings,
-} from '@/components/exam-profiles/ExamSittingStudio'
+import { ExamSittingStudio, reviewableSittings } from '@/components/exam-profiles/ExamSittingStudio'
 
 describe('reviewableSittings', () => {
   it('keeps closed sittings that have a score, newest first', () => {
@@ -158,7 +155,9 @@ describe('reviewableSittings', () => {
         },
       ],
     }
-    expect(reviewableSittings(oldestFirst).map((s) => s.attemptId)).toEqual([106, 105, 104, 103, 102])
+    expect(reviewableSittings(oldestFirst).map((s) => s.attemptId)).toEqual([
+      106, 105, 104, 103, 102,
+    ])
   })
 
   it('has nothing to offer when there is no history', () => {
