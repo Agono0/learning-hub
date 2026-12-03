@@ -13,6 +13,12 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { createTranslator } from '@learning-hub/core'
 import {
+  INITIAL_CONNECTION,
+  connectionSignalsOf,
+  observeConnection,
+  shellSignals,
+} from '../platform/connectivity'
+import {
   buildDeviceReport,
   defaultDeviceSnapshot,
   deviceReportRowCount,
@@ -71,6 +77,16 @@ function storedChannel(): 'stable' | 'nightly' {
 /** Reads this device. Everything it cannot answer stays at the documented default. */
 export async function readDevice(locale: string): Promise<DeviceSnapshot> {
   const base = defaultDeviceSnapshot()
+  // One computation for the whole shell: the banner and this report both read their state from
+  // `observeConnection`, and this reader only hands it the signals. `navigator.onLine` is the one
+  // signal the shell measures today; the probe and the API answer have no producer yet.
+  const platformOnline = typeof navigator === 'undefined' ? true : navigator.onLine !== false
+  const signals = shellSignals(platformOnline)
+  const connection = observeConnection({
+    ...connectionSignalsOf(signals),
+    previous: INITIAL_CONNECTION,
+    nowMs: Date.now(),
+  })
   let quota: number | null = null
   try {
     const estimate = await navigator.storage?.estimate?.()
@@ -101,6 +117,15 @@ export async function readDevice(locale: string): Promise<DeviceSnapshot> {
     ],
     savedGeometry: null,
     nowMs: Date.now(),
+    connection: {
+      platformOnline,
+      probeReachable: signals.probeReachable,
+      apiReachable: signals.apiReachable,
+      state: connection.visible,
+      banner: connection.banner,
+      transitions: connection.next.transitions.length,
+      changed: connection.changed,
+    },
   }
 }
 

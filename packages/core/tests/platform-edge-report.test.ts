@@ -12,6 +12,7 @@ import {
   defaultDeviceSnapshot,
   deviceReportRowCount,
   deviceReportRowIds,
+  type ConnectionSnapshot,
   type DeviceSnapshot,
 } from '../src/platform-report'
 
@@ -62,5 +63,79 @@ describe('install floor and pairing socket', () => {
         expect(row.labelKey.startsWith('platform.device.row.')).toBe(true)
       }
     }
+  })
+})
+
+/**
+ * The connection section (T5): the report's most time-sensitive fact is whether this device can talk
+ * to us right now. The state and the banner are the engine's answer, passed in, so this section can
+ * never disagree with the banner the reader is looking at.
+ */
+function connection(overrides: Partial<ConnectionSnapshot> = {}): ConnectionSnapshot {
+  return {
+    platformOnline: true,
+    probeReachable: null,
+    apiReachable: null,
+    state: 'online',
+    banner: 'none',
+    transitions: 0,
+    changed: false,
+    ...overrides,
+  }
+}
+
+describe('connection state', () => {
+  it('reads a signal nothing measures as not measured, not as a state', () => {
+    const sections = buildDeviceReport(snapshot({ connection: connection() }))
+    expect(valueOf(sections, 'connection.probe')).toBe('not-measured')
+    expect(valueOf(sections, 'connection.api')).toBe('not-measured')
+  })
+
+  it('says how much of the state rests on measurement rather than on the platform claim', () => {
+    const platformOnly = buildDeviceReport(snapshot({ connection: connection() }))
+    expect(valueOf(platformOnly, 'connection.basis')).toBe('platform-only')
+    const measured = buildDeviceReport(
+      snapshot({ connection: connection({ probeReachable: true, apiReachable: false }) }),
+    )
+    expect(valueOf(measured, 'connection.basis')).toBe('all-signals')
+    expect(valueOf(measured, 'connection.api')).toBe('silent')
+  })
+
+  it('shows the state and the banner the engine computed, never a second opinion', () => {
+    const sections = buildDeviceReport(
+      snapshot({
+        connection: connection({
+          platformOnline: false,
+          state: 'offline',
+          banner: 'offline',
+          changed: true,
+          transitions: 1,
+        }),
+      }),
+    )
+    expect(valueOf(sections, 'connection.platform')).toBe('offline')
+    expect(valueOf(sections, 'connection.state')).toBe('offline')
+    expect(valueOf(sections, 'connection.banner')).toBe('offline')
+    expect(valueOf(sections, 'connection.flaps')).toBe('1/4')
+  })
+
+  it('reports a server that is not answering as a different state from an offline reader', () => {
+    const sections = buildDeviceReport(
+      snapshot({
+        connection: connection({
+          probeReachable: true,
+          apiReachable: false,
+          state: 'server_down',
+          banner: 'server',
+        }),
+      }),
+    )
+    expect(valueOf(sections, 'connection.state')).toBe('server-down')
+    expect(valueOf(sections, 'connection.banner')).toBe('server')
+  })
+
+  it('leads the report, because it is the only section about right now', () => {
+    const sections = buildDeviceReport(snapshot())
+    expect(sections[0].id).toBe('connection')
   })
 })

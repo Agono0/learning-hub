@@ -198,6 +198,10 @@ import {
   staggerWithinCeiling,
   staticContentIsFinal,
 } from '../platform-motion-law'
+import {
+  FLAP_LIMIT,
+  type ConnectivityState,
+} from '../platform-network/network'
 import { findInBlocks, nextMatch, type FindResult } from '../search/page-find'
 import { visibleResults, type ReadAccess } from '../search/visibility'
 import { coldLaunchAction, uriActionAllowed } from '../platform-automation-edge'
@@ -250,6 +254,31 @@ export interface DeviceSection {
 export type ShellKind = 'web' | 'android' | 'ios' | 'desktop'
 
 /**
+ * The connection state the shell computed, as `apps/web/src/platform/connectivity.ts` reports it.
+ *
+ * The report renders this and never derives a state of its own, so the screen and the banner cannot
+ * disagree about whether the reader is online: both come from `observeConnection`, and this section
+ * is a view of its answer. A signal nothing measures arrives as null, which the row reads as
+ * "not measured" rather than as a state.
+ */
+export interface ConnectionSnapshot {
+  /** `navigator.onLine !== false`, the one signal this shell measures today. */
+  platformOnline: boolean
+  /** Whether a reachability probe answered, or null when nothing produces one yet. */
+  probeReachable: boolean | null
+  /** Whether our own API answered, or null when nothing records that yet. */
+  apiReachable: boolean | null
+  /** The visible state the engine settled on, after the flap window. */
+  state: ConnectivityState
+  /** The banner the engine says the shell shows for that state (mirrors its `ConnectionBanner`). */
+  banner: 'none' | 'offline' | 'server'
+  /** How many state changes were recorded inside the flap window. */
+  transitions: number
+  /** True when this observation moved the visible state. */
+  changed: boolean
+}
+
+/**
  * Everything the report needs, as the device reported it. Optional fields fall back to the
  * documented default so a partial probe still produces an honest report instead of throwing.
  */
@@ -299,6 +328,8 @@ export interface DeviceSnapshot {
   savedGeometry: { x: number; y: number; width: number; height: number } | null
   /** The displays this device currently has attached. */
   displays: { x: number; y: number; width: number; height: number }[]
+  /** The connection state the shell computed, when the shell has one to report. */
+  connection?: ConnectionSnapshot
 }
 
 /** Defaults used when a probe cannot answer; each one is the documented platform behaviour. */
@@ -1117,6 +1148,78 @@ function motionSection(s: DeviceSnapshot): DeviceSection {
  * app's loopback socket listens. These are the rows a person checks when an install misbehaves, so
  * they sit together rather than scattered through the other sections.
  */
+/** A signal's value, given that nothing measuring it yet is a different answer from a false one. */
+function signalValue(value: boolean | null, whenTrue: string, whenFalse: string): string {
+  if (value === null) return 'not-measured'
+  return value ? whenTrue : whenFalse
+}
+
+/**
+ * Connection rows: the signals the shell has, what the engine made of them, and what the banner shows.
+ *
+ * This section exists because the report's most time-sensitive fact is "can this device talk to us
+ * right now". It restates no rule: the state and the banner are the engine's answer, passed in, and
+ * the basis row says how much of that answer rests on measurement rather than on the platform's own
+ * claim — which today is all of it, because nothing probes and nothing records an API answer.
+ */
+function connectionSection(s: DeviceSnapshot): DeviceSection {
+  const c = s.connection
+  const probe = c ? c.probeReachable : null
+  const api = c ? c.apiReachable : null
+  const state: ConnectivityState = c ? c.state : 'online'
+  const banner = c ? c.banner : 'none'
+  const measured = (probe === null ? 0 : 1) + (api === null ? 0 : 1)
+  const basis = measured === 2 ? 'all-signals' : measured === 1 ? 'partial' : 'platform-only'
+  return {
+    id: 'connection',
+    titleKey: 'platform.device.section.connection.title',
+    subtitleKey: 'platform.device.section.connection.subtitle',
+    rows: [
+      row(
+        'connection.platform',
+        'platform.device.row.connectionPlatform',
+        c ? (c.platformOnline ? 'online' : 'offline') : 'not-measured',
+        c && !c.platformOnline ? 'note' : 'ok',
+      ),
+      row(
+        'connection.probe',
+        'platform.device.row.connectionProbe',
+        signalValue(probe, 'reachable', 'unreachable'),
+        probe === null ? 'note' : 'ok',
+      ),
+      row(
+        'connection.api',
+        'platform.device.row.connectionApi',
+        signalValue(api, 'answers', 'silent'),
+        api === null ? 'note' : 'ok',
+      ),
+      row(
+        'connection.state',
+        'platform.device.row.connectionState',
+        state === 'server_down' ? 'server-down' : state,
+        state === 'online' ? 'ok' : state === 'server_down' ? 'note' : 'limit',
+      ),
+      row(
+        'connection.banner',
+        'platform.device.row.connectionBanner',
+        banner,
+        banner === 'none' ? 'ok' : 'note',
+      ),
+      row(
+        'connection.basis',
+        'platform.device.row.connectionBasis',
+        basis,
+        basis === 'all-signals' ? 'ok' : 'note',
+      ),
+      row(
+        'connection.flaps',
+        'platform.device.row.connectionFlaps',
+        `${c ? c.transitions : 0}/${FLAP_LIMIT}`,
+      ),
+    ],
+  }
+}
+
 function floorSection(s: DeviceSnapshot): DeviceSection {
   return {
     id: 'floor',
@@ -1151,6 +1254,7 @@ function floorSection(s: DeviceSnapshot): DeviceSection {
 
 export function buildDeviceReport(snapshot: DeviceSnapshot): DeviceSection[] {
   return [
+    connectionSection(snapshot),
     layoutSection(snapshot),
     motionSection(snapshot),
     inputSection(snapshot),
