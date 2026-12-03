@@ -1286,6 +1286,9 @@ add('workspaces/slug-available', workspacesSlugAvailableRoute)
 import * as workspacesUsageMembersRoute from '../server/handlers/workspaces/usage-members/route'
 add('workspaces/usage-members', workspacesUsageMembersRoute)
 add('workspaces/slug', workspacesSlugRoute)
+// A9: workspace display name and generated mark (spec 15.56).
+import * as workspacesIdentityRoute from '../server/handlers/workspaces/identity/route'
+add('workspaces/identity', workspacesIdentityRoute)
 add('workspaces/delete-empty', workspacesDeleteEmptyRoute)
 // A9: plan-change requests (spec 15.36).
 import * as workspacesPlanRequestsRoute from '../server/handlers/workspaces/plan-requests/route'
