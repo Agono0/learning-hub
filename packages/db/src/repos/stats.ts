@@ -223,6 +223,8 @@ export function getDeckSummaries(options: StatsQueryOptions = {}): DeckSummary[]
       easyWeekdays: decks.easyWeekdays,
       pausedUntil: decks.pausedUntil,
       dailyGoal: decks.dailyGoal,
+      color: decks.color,
+      exportable: decks.exportable,
       reviewsToday: sql<number>`(SELECT count(*) FROM revlog rv JOIN cards rc ON rc.id = rv.card_id
         WHERE rc.deck_id = ${decks.id}
           AND rv.reviewed_at >= ${dayStartIso} AND rv.reviewed_at < ${dayEndIso}

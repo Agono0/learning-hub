@@ -22,7 +22,7 @@ const SEVERITY_TONE: Record<FindingSeverity, 'warning' | 'accent' | 'neutral'> =
 export function ParseIssues({ errors }: { errors: Issue[] }) {
   return (
     <Callout tone="danger" title="This course could not be read">
-      <ul className="list-disc pl-5" data-testid="course-issues">
+      <ul className="list-disc ps-5" data-testid="course-issues">
         {errors.slice(0, 8).map((e, i) => (
           <li key={i}>
             {e.path ? `${e.path}: ` : ''}
@@ -179,7 +179,7 @@ export function AlignmentTable({ matrix }: { matrix: AlignmentMatrix }) {
   if (matrix.rows.length === 0) return <EmptyState title="No lessons" />
   return (
     <div className="overflow-x-auto" data-testid="alignment-table">
-      <table className="w-full min-w-[480px] text-left text-xs">
+      <table className="w-full min-w-[480px] text-start text-xs">
         <caption className="sr-only">
           Lesson objectives and how much each exercise overlaps them
         </caption>
@@ -286,7 +286,7 @@ export function TimeTable({ report }: { report: CourseReport }) {
         plus answering time). It is not measured learner time.
       </p>
       <div className="mt-2 overflow-x-auto">
-        <table className="w-full min-w-[360px] text-left text-xs">
+        <table className="w-full min-w-[360px] text-start text-xs">
           <thead>
             <tr>
               <th scope="col" className="p-1">

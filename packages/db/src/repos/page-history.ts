@@ -19,12 +19,18 @@ import {
 } from '@learning-hub/core/blocks/index'
 import { PageError, type Page } from '@learning-hub/core/pages/index'
 import {
+  DIFF_CACHE_TTL_MS,
+  DiffCache,
   HistoryError,
   MAX_NAME_CHARS,
   MAX_PINS,
   applySnapshot,
   contentHash,
+  diffCacheKey,
+  diffSummary,
   diffVersions,
+  isHugeDiff,
+  trimHugeDiff,
   documentOrder,
   encodeSnapshot,
   payloadChecksum,
@@ -37,9 +43,11 @@ import {
   type SnapshotPageProps,
   type SnapshotPayload,
   type SnapshotReason,
+  type DiffSummary,
   type StoredBlock,
   type VersionDiff,
 } from '@learning-hub/core/history/index'
+import { eventBus } from '@learning-hub/core/events'
 import { getDb, type LearningHubDB } from '../index'
 import {
   historyPurges,
@@ -226,7 +234,7 @@ function applyRetention(
       .delete(pageSnapshots)
       .where(and(eq(pageSnapshots.pageId, pageId), eq(pageSnapshots.version, version)))
       .run()
-  if (workspaceId)
+  if (workspaceId) {
     handle
       .insert(historyPurges)
       .values({
@@ -239,6 +247,18 @@ function applyRetention(
         createdAt: now,
       })
       .run()
+    // HIS-022 rule 4: a purge reports the count and bytes it freed. This is the single funnel
+    // every sweep goes through (the per-save sweep and the settings sweep), so one emit covers
+    // both with the right cause. It fires inside the caller's transaction: the purge rows above
+    // are the last writes of that transaction, and a listener exception never reaches the bus.
+    eventBus.emit('history.purged', {
+      workspaceId,
+      pageId,
+      removedCount: doomed.size,
+      bytesFreed,
+      cause,
+    })
+  }
   return { removed: doomed.size, bytesFreed }
 }
 
@@ -337,6 +357,7 @@ export function recordPageBodySnapshot(
     now: input.now,
   })
   applyRetention(handle, input.pageId, input.now)
+  diffCache.dropPage(input.pageId)
   return version
 }
 
@@ -412,6 +433,66 @@ export function readHistoryVersion(
     'unreadable',
     `Version ${version} is damaged and no earlier version can be read`,
   )
+}
+
+/**
+ * Repair a broken chain (HIS-024 rule 5): rewrite the nearest earlier readable version as a fresh
+ * full snapshot, then delete the unreadable rows. Readable versions are never touched, and a
+ * later full snapshot makes its descendants readable again, so only the damaged span is lost. A
+ * chain damaged from its first version has nothing to rebuild from and is refused.
+ */
+export function repairStoredPageHistory(
+  pageId: string,
+  workspaceId: string,
+  db: LearningHubDB = getDb(),
+): { repaired: boolean; baseVersion: number | null; removedVersions: number[] } {
+  return withTransaction((tx) => {
+    const handle = tx as unknown as LearningHubDB
+    assertHistoryPage(handle, pageId, workspaceId)
+    const rows = rowsOf(handle, pageId)
+    const states = loadStates(rows)
+    const removedVersions: number[] = []
+    let baseVersion: number | null = null
+    let i = 0
+    while (i < rows.length) {
+      if (states[i]) {
+        i++
+        continue
+      }
+      let end = i
+      while (end < rows.length && !states[end]) end++
+      const good = i - 1
+      const base = states[good]
+      if (good < 0 || !base)
+        throw new HistoryError(
+          'unrepairable',
+          'The chain is damaged from its first version and cannot be repaired',
+        )
+      const row = rows[good]
+      if (row.kind !== 'full') {
+        const blocksJson = JSON.stringify(documentOrder(base.values()))
+        const removedIdsJson = '[]'
+        handle
+          .update(pageSnapshots)
+          .set({
+            kind: 'full',
+            blocksJson,
+            removedIdsJson,
+            checksum: payloadChecksum(blocksJson, removedIdsJson, row.propsJson),
+            bytes: blocksJson.length + removedIdsJson.length + row.propsJson.length,
+          })
+          .where(eq(pageSnapshots.id, row.id))
+          .run()
+      }
+      if (baseVersion === null) baseVersion = row.version
+      for (const broken of rows.slice(i, end)) {
+        handle.delete(pageSnapshots).where(eq(pageSnapshots.id, broken.id)).run()
+        removedVersions.push(broken.version)
+      }
+      i = end
+    }
+    return { repaired: removedVersions.length > 0, baseVersion, removedVersions }
+  }, db)
 }
 
 export function listStoredPageHistory(
@@ -497,23 +578,63 @@ export function getStoredPageVersion(
 }
 
 /** Compare two versions by block id. Without `to`, `from` is compared with the page body now. */
+const diffCache = new DiffCache<{ diff: VersionDiff; notice?: string }>({
+  ttlMs: DIFF_CACHE_TTL_MS,
+})
+
+/** Drop the ten-minute diff cache. Tests call it between cases; nothing else needs to. */
+export function clearStoredPageDiffCache(): void {
+  diffCache.clear()
+}
+
+function renderedDiff(
+  diff: VersionDiff,
+  full = false,
+): { diff: VersionDiff; summary: DiffSummary; truncated: boolean } {
+  // A download asks for the entries a rendered diff would have left out.
+  return full
+    ? { diff, summary: diffSummary(diff), truncated: isHugeDiff(diff) }
+    : trimHugeDiff(diff)
+}
+
 export function diffStoredPageVersions(
   pageId: string,
   workspaceId: string,
   from: number,
   to: number | null,
   db: LearningHubDB = getDb(),
-): { from: number; to: number | null; diff: VersionDiff; notice?: string } {
+  opts: { full?: boolean } = {},
+): {
+  from: number
+  to: number | null
+  diff: VersionDiff
+  summary: DiffSummary
+  truncated: boolean
+  notice?: string
+} {
   assertHistoryPage(db, pageId, workspaceId)
+  // Only a pair of stored versions is cached: a diff against the body now changes on every save.
+  const key = to === null ? null : diffCacheKey({ pageId, from, to })
+  const cached = key === null ? undefined : diffCache.get(key)
+  if (cached)
+    return {
+      from,
+      to,
+      ...renderedDiff(cached.diff, opts.full),
+      ...(cached.notice === undefined ? {} : { notice: cached.notice }),
+    }
   const older = readHistoryVersion(db, pageId, from)
   const newer = to === null ? null : readHistoryVersion(db, pageId, to)
   const current =
     newer === null ? (readPageBlocks(pageId, db).map((b) => ({ ...b })) as StoredBlock[]) : null
+  const diff = diffVersions(older.blocks, newer ? newer.blocks : current!)
+  const notice = older.notice ?? newer?.notice
+  if (key !== null) diffCache.set(key, notice === undefined ? { diff } : { diff, notice })
   return {
     from: older.version,
     to: newer ? newer.version : null,
-    diff: diffVersions(older.blocks, newer ? newer.blocks : current!),
-    notice: older.notice ?? newer?.notice,
+    ...renderedDiff(diff, opts.full),
+    ...(notice === undefined ? {} : { notice }),
   }
 }
 
@@ -563,8 +684,73 @@ export function unpinStoredPageVersion(
       .set({ pinned: 0, name: null })
       .where(eq(pageSnapshots.id, row.id))
       .run()
-    return { version, pinned: false, name: null }
+    // Rule 6: unpinning returns the version to the normal retention rules, and the caller says
+    // when it will be purged. `eligibleNow` runs the real plan as if a sweep ran this moment;
+    // `purgeAt` is the age limit applied to this version, null when the workspace keeps forever.
+    const now = Date.now()
+    const policy = getHistoryPolicy(handle, workspaceId)
+    const rows = rowsOf(handle, pageId).map((r) => ({
+      version: r.version,
+      createdAt: r.createdAt,
+      pinned: r.pinned === 1,
+      reason: r.reason,
+    }))
+    const eligibleNow = planRetention(rows, now, policy).includes(version)
+    const purgeAt =
+      policy.maxAgeDays === null ? null : row.createdAt + policy.maxAgeDays * 86_400_000
+    return { version, pinned: false, name: null, purge: { eligibleNow, at: purgeAt } }
   }, db)
+}
+
+/** Export one version as JSON (full fidelity) or Markdown, without restoring it (HIS-027 rule 5). */
+export function exportStoredPageVersion(
+  pageId: string,
+  workspaceId: string,
+  version: number,
+  format: 'json' | 'markdown',
+  db: LearningHubDB = getDb(),
+): {
+  version: number
+  requested: number
+  format: 'json' | 'markdown'
+  content: string
+  notice?: string
+} {
+  assertHistoryPage(db, pageId, workspaceId)
+  const read = readHistoryVersion(db, pageId, version)
+  if (format === 'json')
+    return {
+      version: read.version,
+      requested: read.requested,
+      format,
+      content: JSON.stringify(
+        {
+          pageId,
+          version: read.version,
+          requested: read.requested,
+          reason: read.reason,
+          createdAt: read.createdAt,
+          pinned: read.pinned,
+          name: read.name,
+          props: read.props,
+          blocks: read.blocks,
+        },
+        null,
+        2,
+      ),
+      notice: read.notice,
+    }
+  let content = ''
+  let notice = read.notice
+  try {
+    content = exportMarkdown(
+      defaultRegistry,
+      toBlockMap(read.blocks.map((b) => parseBlock(defaultRegistry, b, pageId))),
+    )
+  } catch {
+    notice = notice ?? 'This version could not be rendered as text.'
+  }
+  return { version: read.version, requested: read.requested, format, content, notice }
 }
 
 /** Write the `restore` version and its log row. Used by restoreStoredPageVersion in repos/pages.ts. */
@@ -610,6 +796,7 @@ export function recordPageRestore(
     })
     .run()
   applyRetention(handle, input.pageId, input.now)
+  diffCache.dropPage(input.pageId)
   return version
 }
 
@@ -646,12 +833,15 @@ export function applyStoredPageRetention(
   db: LearningHubDB = getDb(),
 ): { removed: number[]; kept: number } {
   const plan = planStoredPageRetention(pageId, workspaceId, now, db)
-  if (plan.remove.length > 0)
+  if (plan.remove.length > 0) {
     withTransaction((tx) => {
-      for (const version of plan.remove)
-        tx.delete(pageSnapshots)
-          .where(and(eq(pageSnapshots.pageId, pageId), eq(pageSnapshots.version, version)))
-          .run()
+      // The same sweep the automatic and settings purges use: kept chains are rewritten so
+      // later versions still rebuild, the purge is logged to history_purges, and
+      // history.purged reports the count and bytes (HIS-022 rule 4).
+      applyRetention(tx as unknown as LearningHubDB, pageId, now, undefined, 'sweep')
     }, db)
+    // A purged version must not keep answering from the cache.
+    diffCache.dropPage(pageId)
+  }
   return { removed: plan.remove, kept: plan.kept }
 }
