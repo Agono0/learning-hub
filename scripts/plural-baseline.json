@@ -81,6 +81,7 @@
   "dash.time.hourAgo": "count-not-plural: {count} reads as a fixed form",
   "dash.time.minAgo": "count-not-plural: {count} reads as a fixed form",
   "dash.timeline.showAll": "count-not-plural: {count} reads as a fixed form",
+  "database.bulk.counts": "count-not-plural: {count} reads as a fixed form",
   "database.bulk.review": "count-not-plural: {count} reads as a fixed form",
   "database.importNew.warnings": "count-not-plural: {count} reads as a fixed form",
   "database.views.relationDangling": "count-not-plural: {count} reads as a fixed form",

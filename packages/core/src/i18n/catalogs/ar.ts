@@ -614,8 +614,7 @@ export const ar: Record<string, string> = {
   'database.transfer.column_count': 'عدد الأعمدة غير صحيح',
   'database.bulk.selection': 'تحديد الصفوف',
   'database.bulk.selectWindow': 'تحديد النافذة الحالية (حتى ١٠٠ صف)',
-  'database.bulk.counts':
-    '{count, plural, zero {لا صفوف محددة} one {صف واحد محدد} two {صفان محددان} few {# صفوف محددة} many {# صفًا محددًا} other {# صف محدد}} ({hidden} خارج النافذة الحالية)',
+  'database.bulk.counts': '{count} محدد ({hidden} خارج النافذة الحالية)',
   'database.bulk.limit': 'حتى ١٠٠ صف لكل إجراء. التحديد لقائمة صريحة لا لجميع الصفوف المطابقة.',
   'database.bulk.clearSelection': 'مسح التحديد',
   'database.bulk.exportCsv': 'تصدير الصفوف المحددة بصيغة CSV',

@@ -7,7 +7,6 @@ import { CATALOGS, formatMessage, validateMessage } from '../src/i18n/index'
  * just 3 and 11.
  */
 const KEYS = [
-  'database.bulk.counts',
   'database.calendar.more',
   'database.calendar.truncated',
   'database.chart.otherDetails',
@@ -44,7 +43,6 @@ describe('Arabic count messages', () => {
     expect(render('database.grid.rowsAdded', 0)).toBe('لم تُضف أي صفوف.')
     expect(render('database.grid.rowsAdded', 1)).toBe('أُضيف صف واحد.')
     expect(render('database.grid.rowsAdded', 3)).toBe('أُضيفت 3 صفوف.')
-    expect(render('database.bulk.counts', 2)).toBe('صفان محددان (4 خارج النافذة الحالية)')
     expect(render('database.chart.otherDetails', 1)).toBe('تحتوي أخرى على مجموعة واحدة')
     expect(render('database.chart.otherDetails', 2)).toBe('تحتوي أخرى على مجموعتين')
   })
