@@ -7,6 +7,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { ownerHeaders } from './helpers/principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-study-sessions-')), 'ss.db')
 
@@ -20,6 +21,13 @@ beforeAll(async () => {
   end = await import('../src/server/handlers/study-sessions/[id]/end/route')
 })
 
+/** Every call carries the owner's session, as the real client does. */
+const Req = (u: string | URL, init: RequestInit = {}) =>
+  new Request(u, {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
+
 const json = (method: string, body?: unknown) => ({
   method,
   headers: { 'content-type': 'application/json' },
@@ -27,7 +35,7 @@ const json = (method: string, body?: unknown) => ({
 })
 const ctx = (id: string) => ({ params: Promise.resolve({ id }) })
 const start = (body: unknown) =>
-  list.POST(new Request('http://localhost/api/study-sessions', json('POST', body)))
+  list.POST(Req('http://localhost/api/study-sessions', json('POST', body)))
 
 describe('POST /api/study-sessions', () => {
   it('starts from a block and records the block id', async () => {
@@ -75,7 +83,7 @@ describe('corrections', () => {
   async function ended(minutes: number) {
     const { session } = await (await start({ workMinutes: 25 })).json()
     const r = await end.POST(
-      new Request(
+      Req(
         'http://localhost/x',
         json('POST', { workMinutes: minutes, cardsDone: 3, intervalCount: 1 }),
       ),
@@ -94,7 +102,7 @@ describe('corrections', () => {
     // Move the start two hours earlier. Other sessions in this file are open or recent, so parallel work is on.
     const newStart = new Date(Date.parse(s.startedAt) - 2 * 3_600_000).toISOString()
     const res = await one.PATCH(
-      new Request(
+      Req(
         'http://localhost/x',
         json('PATCH', { startedAt: newStart, reason: 'forgot-timer', allowParallel: true }),
       ),
@@ -110,12 +118,12 @@ describe('corrections', () => {
   it('rejects an unknown reason and an unknown id', async () => {
     const s = await ended(10)
     const bad = await one.PATCH(
-      new Request('http://localhost/x', json('PATCH', { reason: 'because' })),
+      Req('http://localhost/x', json('PATCH', { reason: 'because' })),
       ctx(s.id),
     )
     expect(bad.status).toBe(400)
     const missing = await one.DELETE(
-      new Request('http://localhost/x', json('DELETE', { reason: 'other' })),
+      Req('http://localhost/x', json('DELETE', { reason: 'other' })),
       ctx('nope'),
     )
     expect(missing.status).toBe(404)
@@ -128,18 +136,38 @@ describe('corrections', () => {
       to: new Date(Date.now() + 3_600_000).toISOString(),
     })
     const read = async () =>
-      (await (
-        await list.GET(new Request(`http://localhost/api/study-sessions?${range}`))
-      ).json()) as { totalMinutes: number; sessions: { id: string }[] }
+      (await (await list.GET(Req(`http://localhost/api/study-sessions?${range}`))).json()) as {
+        totalMinutes: number
+        sessions: { id: string }[]
+      }
     const before = await read()
     expect(before.sessions.some((x) => x.id === s.id)).toBe(true)
     const del = await one.DELETE(
-      new Request('http://localhost/x', json('DELETE', { reason: 'wrong-session' })),
+      Req('http://localhost/x', json('DELETE', { reason: 'wrong-session' })),
       ctx(s.id),
     )
     expect(del.status).toBe(200)
     const after = await read()
     expect(after.sessions.some((x) => x.id === s.id)).toBe(false)
     expect(after.totalMinutes).toBe(before.totalMinutes - 45)
+  })
+})
+
+describe('an anonymous caller', () => {
+  it('is refused on every study-sessions method', async () => {
+    const anon = (u: string, init: RequestInit) => new Request(u, init)
+    const calls = [
+      list.POST(anon('http://localhost/api/study-sessions', json('POST', {}))),
+      list.GET(
+        anon(
+          'http://localhost/api/study-sessions?from=2026-01-01T00:00:00Z&to=2026-01-02T00:00:00Z',
+          json('GET'),
+        ),
+      ),
+      one.PATCH(anon('http://localhost/x', json('PATCH', { reason: 'other' })), ctx('s1')),
+      one.DELETE(anon('http://localhost/x', json('DELETE', { reason: 'other' })), ctx('s1')),
+      end.POST(anon('http://localhost/x', json('POST', {})), ctx('s1')),
+    ]
+    for (const res of await Promise.all(calls)) expect(res.status).toBe(401)
   })
 })
