@@ -100,9 +100,13 @@ export function partitionDirFor(file, workspace) {
  * The partition script takes `name=pattern`. The name becomes part of a file path, so it may not
  * carry a slash or a colon: `core:src/capture` made the script write to a directory that does not
  * exist, compile nothing, and print a partition line with no `exit=` in it.
+ *
+ * `runId` makes the name, and so the script's log file, unique to one run: two runs of one partition
+ * at the same time would otherwise write the same /tmp log and read each other's errors.
  */
-export function partitionSpec(partition) {
-  return `${partition.name.replace(/[^A-Za-z0-9._-]+/g, '_')}=${partition.pattern}`
+export function partitionSpec(partition, runId = '') {
+  const name = partition.name.replace(/[^A-Za-z0-9._-]+/g, '_') + (runId ? `-${runId}` : '')
+  return `${name}=${partition.pattern}`
 }
 
 /** The `include` globs a vitest config names, read as text. Empty when it names none. */
