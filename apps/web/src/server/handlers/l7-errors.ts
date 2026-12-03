@@ -7,6 +7,7 @@ import { AdminExportError } from '@learning-hub/core/admin-export'
 import { AutomationError } from '@learning-hub/core/automations'
 import { ApiKeyError, ScopeError } from '@learning-hub/core/publicapi'
 import { WebhookError } from '@learning-hub/core/webhooks'
+import { InboundWebhookError } from '@learning-hub/core/webhooks/inbound'
 import { ApiError } from '@/lib/api'
 
 /** Codes that mean "the thing is not there" or "already so", the rest are bad input. */
@@ -26,6 +27,7 @@ export function l7Guard<T>(fn: () => T): T {
     if (
       err instanceof AutomationError ||
       err instanceof WebhookError ||
+      err instanceof InboundWebhookError ||
       err instanceof ApiKeyError ||
       err instanceof ScopeError ||
       err instanceof AdminExportError
