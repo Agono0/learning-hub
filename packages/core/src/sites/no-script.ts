@@ -167,7 +167,6 @@ function inline(text: string): string {
  * no-script floor and the search box cannot drift; re-exported here because the
  * floor's own callers and tests read it from this module.
  */
-import { normalizeSearchText } from './search'
 export { normalizeSearchText }
 
 /**
