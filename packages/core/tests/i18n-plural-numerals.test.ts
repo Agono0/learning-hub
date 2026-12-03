@@ -6,6 +6,10 @@ const EN = '{count, plural, one {# card} other {# cards}}'
 const AR =
   '{count, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتان} few {# بطاقات} many {# بطاقة} other {# بطاقة}}'
 
+// An Arabic message isolates each value it interpolates by default (LAN-003 rule 2), so the
+// numbers below are wrapped in FSI/PDI.
+const iso = (text: string) => `\u2068${text}\u2069`
+
 describe('a counted number renders through the app formatter (FMT-004, FMT-007, LAN-006)', () => {
   it('groups the number in both locales under the default preference', () => {
     // The registry default is `auto`, and auto resolves to Latin digits: a reader
@@ -119,11 +123,11 @@ describe('a non-number in a plural argument fails loudly (FMT-004 rule 3)', () =
 describe('the print sheet numbers agree (the owner’s acceptance case)', () => {
   it('renders the footer page number and the header count in the same digits', () => {
     const arab = createTranslator('ar', CATALOGS, { numerals: 'arab' })
-    expect(arab.t('l11b.print.page', { page: 1, total: 2 })).toBe('صفحة ١ من ٢')
-    expect(arab.t('l11b.print.count', { count: 8 })).toBe('٨ بطاقات')
+    expect(arab.t('l11b.print.page', { page: 1, total: 2 })).toBe(`صفحة ${iso('١')} من ${iso('٢')}`)
+    expect(arab.t('l11b.print.count', { count: 8 })).toBe(`${iso('٨')} بطاقات`)
 
     const auto = createTranslator('ar', CATALOGS, { numerals: 'auto' })
-    expect(auto.t('l11b.print.page', { page: 1, total: 2 })).toBe('صفحة 1 من 2')
-    expect(auto.t('l11b.print.count', { count: 8 })).toBe('8 بطاقات')
+    expect(auto.t('l11b.print.page', { page: 1, total: 2 })).toBe(`صفحة ${iso('1')} من ${iso('2')}`)
+    expect(auto.t('l11b.print.count', { count: 8 })).toBe(`${iso('8')} بطاقات`)
   })
 })

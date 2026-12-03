@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   CheckCircle2,
@@ -1113,7 +1114,9 @@ export default function FocusPage() {
                     {activeLock.task || 'Deep Learning Lockdown'}
                   </h2>
                   <p className="text-sm text-secondary mt-1">
-                    Committed until {new Date(activeLock.endsAt ?? '').toLocaleTimeString()}
+                    Committed until{' '}
+                    {formatMoment(new Date(activeLock.endsAt ?? ''), currentAppLocale(), 'time') ??
+                      ''}
                   </p>
                 </div>
 
@@ -1514,8 +1517,8 @@ function SessionHistoryRows({
               {hideTitles ? hiddenLabel : (s.task ?? 'Focus session')}
             </p>
             <p className="text-xs text-tertiary">
-              {new Date(s.startedAt).toLocaleString()} · planned {s.plannedMinutes}m
-              {s.actualMinutes != null ? ` · actual ${s.actualMinutes}m` : ''}
+              {formatMoment(new Date(s.startedAt), currentAppLocale(), 'date-time') ?? ''} · planned{' '}
+              {s.plannedMinutes}m{s.actualMinutes != null ? ` · actual ${s.actualMinutes}m` : ''}
             </p>
           </div>
           <div className="flex shrink-0 items-center gap-3 text-xs">

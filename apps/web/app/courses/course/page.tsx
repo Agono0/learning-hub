@@ -100,7 +100,7 @@ function LessonRow({ lesson }: { lesson: Lesson }) {
           </span>
         </span>
         <span className="sr-only">{lesson.status.replace('_', ' ')}</span>
-        <ChevronRight className="h-4 w-4 text-faint" aria-hidden />
+        <ChevronRight className="h-4 w-4 text-faint rtl:-scale-x-100" aria-hidden />
       </Link>
     </li>
   )
@@ -324,7 +324,7 @@ function Course() {
             )}
             {course.prerequisites.length > 0 && (
               <Panel title="Before you start">
-                <ul className="list-disc space-y-1 pl-5 text-sm">
+                <ul className="list-disc space-y-1 ps-5 text-sm">
                   {course.prerequisites.map((p, i) => (
                     <li key={i}>{p}</li>
                   ))}
@@ -473,7 +473,7 @@ function Course() {
                 Claim your certificate
               </Link>
             ) : (
-              <ul className="list-disc space-y-1 pl-5 text-sm text-tertiary">
+              <ul className="list-disc space-y-1 ps-5 text-sm text-tertiary">
                 {certificate.missing.map((m, i) => (
                   <li key={i}>{m}</li>
                 ))}
@@ -600,7 +600,7 @@ function GlossaryPanel({ courseId }: { courseId: number }) {
             <div key={`${e.term}-${e.lessonId}`} className="text-sm">
               <dt className="font-medium">
                 {e.term}
-                <span className="ml-2 text-xs font-normal text-tertiary">
+                <span className="ms-2 text-xs font-normal text-tertiary">
                   <Link href={`/courses/lesson?id=${e.lessonId}`} className="hover:underline">
                     {e.lessonTitle}
                   </Link>

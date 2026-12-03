@@ -374,7 +374,7 @@ export function ReflectiveEquilibriumStudio({
                             key={res.strategy}
                             type="button"
                             onClick={() => handleResolveStrategy(triad.id, res.strategy)}
-                            className={`flex flex-col justify-between gap-2 rounded-lg border p-3 text-left transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
+                            className={`flex flex-col justify-between gap-2 rounded-lg border p-3 text-start transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                               isChosen
                                 ? 'border-emerald-500/50 bg-emerald-950/30 ring-1 ring-emerald-400/50'
                                 : 'border-slate-800 bg-slate-950/40 hover:border-slate-700'
@@ -611,11 +611,11 @@ export function ReflectiveEquilibriumStudio({
               </p>
               <div className="flex items-center gap-3">
                 <Button variant="primary" onClick={() => onExportCards?.(exportedCards)}>
-                  <Download className="mr-2 h-4 w-4" />
+                  <Download className="me-2 h-4 w-4" />
                   <span>Export {exportedCards.length} Cards to Review System</span>
                 </Button>
                 <Button variant="ghost" onClick={handleResetSession}>
-                  <RotateCcw className="mr-2 h-4 w-4" />
+                  <RotateCcw className="me-2 h-4 w-4" />
                   <span>Reset Session</span>
                 </Button>
               </div>
@@ -656,7 +656,7 @@ export function ReflectiveEquilibriumStudio({
                       className="text-xs px-2 py-1"
                       onClick={() => handleCopyCard(card)}
                     >
-                      <Copy className="mr-1.5 h-3.5 w-3.5" />
+                      <Copy className="me-1.5 h-3.5 w-3.5" />
                       <span>{isCopied ? 'Copied!' : 'Copy Card'}</span>
                     </Button>
                   </div>

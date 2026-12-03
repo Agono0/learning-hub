@@ -122,7 +122,7 @@ export function CollectionsIndex() {
         <div className="mt-4">
           <Callout tone="danger">
             {t('collections.error')}
-            <button type="button" onClick={refresh} className="ml-2 font-medium underline">
+            <button type="button" onClick={refresh} className="ms-2 font-medium underline">
               {t('collections.retry')}
             </button>
           </Callout>

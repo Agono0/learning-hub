@@ -466,7 +466,7 @@ export function DesirableDifficultyStudio({
           <div className="lg:col-span-5 flex flex-col gap-4">
             {/* Feedback / Evaluation Panel */}
             {sessionState.isEvaluated && sessionState.lastTelemetry ? (
-              <Panel className="p-5 border-s-4 border-l-primary space-y-4">
+              <Panel className="p-5 border-s-4 border-s-primary space-y-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     {sessionState.lastTelemetry.isCorrect ? (
@@ -531,7 +531,8 @@ export function DesirableDifficultyStudio({
                 {/* Advance Button */}
                 {sessionState.lastTelemetry.isCorrect && (
                   <Button variant="primary" className="w-full mt-2" onClick={handleAdvanceTier}>
-                    Advance to Next Rung <ChevronRight className="ms-1.5 h-4 w-4" />
+                    Advance to Next Rung{' '}
+                    <ChevronRight className="ms-1.5 h-4 w-4 rtl:-scale-x-100" />
                   </Button>
                 )}
               </Panel>
@@ -586,34 +587,34 @@ export function DesirableDifficultyStudio({
               {/* 2D Grid with all concepts plotted */}
               <div className="relative aspect-video w-full rounded-xl border border-neutral-200/80 dark:border-(--hub-border)/80 bg-white/60 dark:bg-(--hub-panel)/60 p-3 overflow-hidden shadow-inner">
                 {/* Axes */}
-                <div className="absolute top-2 left-3 text-10 font-bold uppercase text-faint tracking-wider">
+                <div className="absolute top-2 start-3 text-10 font-bold uppercase text-faint tracking-wider">
                   Storage Strength (SS: 0-100) ↑
                 </div>
-                <div className="absolute bottom-2 right-3 text-10 font-bold uppercase text-faint tracking-wider">
+                <div className="absolute bottom-2 end-3 text-10 font-bold uppercase text-faint tracking-wider">
                   Retrieval Strength (RS: 0-1.0) →
                 </div>
 
                 {/* Quadrant Lines */}
                 <div className="absolute inset-x-0 top-1/2 border-t border-dashed border-neutral-200/50 dark:border-(--hub-border)/50" />
-                <div className="absolute inset-y-0 left-1/2 border-s border-dashed border-neutral-200/50 dark:border-(--hub-border)/50" />
+                <div className="absolute inset-y-0 start-1/2 border-s border-dashed border-neutral-200/50 dark:border-(--hub-border)/50" />
 
                 {/* Quadrant Backdrops */}
-                <div className="absolute top-2 left-3 text-9 font-semibold text-status-success-text/70 dark:text-status-success-text/70">
+                <div className="absolute top-2 start-3 text-9 font-semibold text-status-success-text/70 dark:text-status-success-text/70">
                   DESIRABLE SWEET SPOT
                   <br />
                   (High SS / Low RS)
                 </div>
-                <div className="absolute top-2 right-3 text-end text-9 font-semibold text-status-info-text/70 dark:text-status-info-text/70">
+                <div className="absolute top-2 end-3 text-end text-9 font-semibold text-status-info-text/70 dark:text-status-info-text/70">
                   OVERLEARNED FLUENCY
                   <br />
                   (High SS / High RS)
                 </div>
-                <div className="absolute bottom-4 left-3 text-9 font-semibold text-faint">
+                <div className="absolute bottom-4 start-3 text-9 font-semibold text-faint">
                   EXTINCT TRACE
                   <br />
                   (Low SS / Low RS)
                 </div>
-                <div className="absolute bottom-4 right-3 text-end text-9 font-semibold text-status-warning-text/70 dark:text-status-warning-text/70">
+                <div className="absolute bottom-4 end-3 text-end text-9 font-semibold text-status-warning-text/70 dark:text-status-warning-text/70">
                   FLUENCY TRAP
                   <br />
                   (Low SS / High RS)
@@ -1006,7 +1007,8 @@ export function DesirableDifficultyStudio({
                     setActiveTab('generative_ladder')
                   }}
                 >
-                  Start First Generative Trial <ArrowRight className="ms-1.5 h-4 w-4" />
+                  Start First Generative Trial{' '}
+                  <ArrowRight className="ms-1.5 h-4 w-4 rtl:-scale-x-100" />
                 </Button>
               </div>
             ) : (
