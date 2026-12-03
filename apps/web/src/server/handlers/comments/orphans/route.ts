@@ -9,7 +9,11 @@
  */
 import { z } from 'zod'
 import { orphanView } from '@learning-hub/core/comments/index'
-import { getCommentThread, listOrphanedThreads, reanchorCommentThread } from '@learning-hub/db'
+import {
+  findCommentThreadAnywhere,
+  listOrphanedThreads,
+  reanchorCommentThread,
+} from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
 
@@ -65,7 +69,7 @@ export const POST = withRoute(async (req: Request) => {
   // answers a refusal question with a 400 about the shape of an unauthenticated request.
   const principal = requirePrincipal(req, { allowMember: true })
   const body = await readJson(req, bodySchema)
-  const existing = getCommentThread(body.threadId)
+  const existing = findCommentThreadAnywhere(body.threadId)
   if (!existing) return Response.json({ ok: false, error: 'thread not found' }, { status: 404 })
   // A thread of another workspace is not this caller's to move, and the seat check answers for it.
   requireWorkspaceMember(principal, existing.workspaceId)

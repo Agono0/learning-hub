@@ -168,13 +168,14 @@ describe('comments', () => {
         { db, now: 40 },
       ),
     ).toBeNull()
-    expect(getCommentThread(thread.id, { db })?.resolvedAt).toBeNull()
+    expect(getCommentThread({ id: thread.id, workspaceId: 'ws-1' }, { db })?.resolvedAt).toBeNull()
+    expect(getCommentThread({ id: thread.id, workspaceId: 'ws-other' }, { db })).toBeNull()
 
     expect(
       resolveCommentThread({ id: thread.id, workspaceId: 'ws-1', actorId: 'u2' }, { db, now: 50 }),
     ).toMatchObject({ resolvedAt: 50 })
     expect(reopenCommentThread({ id: thread.id, workspaceId: 'ws-other' }, { db })).toBeNull()
-    expect(getCommentThread(thread.id, { db })?.resolvedAt).toBe(50)
+    expect(getCommentThread({ id: thread.id, workspaceId: 'ws-1' }, { db })?.resolvedAt).toBe(50)
     expect(reopenCommentThread({ id: thread.id, workspaceId: 'ws-1' }, { db })).toMatchObject({
       resolvedAt: null,
     })

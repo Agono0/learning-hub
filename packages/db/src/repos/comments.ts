@@ -277,8 +277,39 @@ export interface OrphanedThreadRecord extends CommentThreadRecord {
   pageTitle: string
 }
 
-/** One thread by id, or null. Used by the reanchor panel to read the quote it searches for. */
+/**
+ * One thread of one workspace, or null. Used by the reanchor panel to read the quote it searches for.
+ *
+ * The workspace is required rather than left to the caller: a thread of another workspace answers
+ * null here, so a route that forgets to check cannot hand one out.
+ */
 export function getCommentThread(
+  input: { id: string; workspaceId: string },
+  opts: { db?: LearningHubDB } = {},
+): CommentThreadRecord | null {
+  const db = opts.db ?? getDb()
+  const row = db
+    .select()
+    .from(commentThreads)
+    .where(and(eq(commentThreads.id, input.id), eq(commentThreads.workspaceId, input.workspaceId)))
+    .get()
+  return row ? toThread(row) : null
+}
+
+/**
+ * One thread by id with no workspace predicate, or null.
+ *
+ * This is the narrow exception, and it exists for exactly one situation: a route that receives a
+ * thread id and must read the thread's workspace *in order to check the caller's seat on it*. It
+ * cannot name a workspace before it reads, so the scoped read above cannot serve it. Every caller
+ * must check `requireWorkspaceMember` on the returned workspace before acting, and no other caller
+ * may use this: the whole point of the scoped read is that this one stays short.
+ *
+ * Callers today: POST /api/threads/[id]/resolve, POST /api/threads/[id]/reopen, and
+ * POST /api/comments/orphans (whose thread id arrives in the body). A new caller here needs a
+ * reason as good as theirs.
+ */
+export function findCommentThreadAnywhere(
   id: string,
   opts: { db?: LearningHubDB } = {},
 ): CommentThreadRecord | null {

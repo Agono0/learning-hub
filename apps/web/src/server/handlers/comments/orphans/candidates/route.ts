@@ -21,10 +21,10 @@ export const GET = withRoute(async (req: Request) => {
   const threadId = url.searchParams.get('threadId')
   if (!threadId) throw new ApiError(400, 'threadId is required')
 
-  const thread = getCommentThread(threadId)
-  // A thread of another workspace is not found, not forbidden: the id alone must not confirm it.
-  if (!thread || thread.workspaceId !== workspaceId)
-    return Response.json({ ok: false, error: 'thread not found' }, { status: 404 })
+  // Scoped read: a thread of another workspace is not found, not forbidden, and the id alone must
+  // not confirm it.
+  const thread = getCommentThread({ id: threadId, workspaceId })
+  if (!thread) return Response.json({ ok: false, error: 'thread not found' }, { status: 404 })
   if (!thread.orphanedAt)
     return Response.json({ ok: false, error: 'thread is not orphaned' }, { status: 409 })
 

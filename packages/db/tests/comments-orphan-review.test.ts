@@ -103,7 +103,7 @@ describe('the orphaned-thread review list', () => {
       { db },
     )
     expect(moved).toBeNull()
-    const untouched = getCommentThread('t-orphan', { db })
+    const untouched = getCommentThread({ id: 't-orphan', workspaceId }, { db })
     expect(untouched?.orphanedAt).toBe(5_000)
     expect(untouched?.blockId).not.toBe('b9')
   })
