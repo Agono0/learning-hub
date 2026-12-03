@@ -405,6 +405,14 @@ export * from './tiers'
 export * from './pin'
 export * from './fallback-proof'
 
+// Scene-driven locked start (AMB-1301) — the flag lives in the user's own
+// per-scene settings, so an imported scene can never bring it on.
+export * from './scene-lock'
+
+// Honest lock reporting (AMB-1305) — no stat reads the lock, and the copy
+// checklist ships with the module.
+export * from './lock-reporting'
+
 /** Normalizes and de-duplicates block list domains, dropping empties. */
 function uniqueBlocked(domains: string[] | undefined): string[] {
   if (!domains || domains.length === 0) return []

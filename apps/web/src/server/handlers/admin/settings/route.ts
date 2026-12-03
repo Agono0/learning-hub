@@ -11,13 +11,14 @@ import { z } from 'zod'
 import { getWorkspaceSettings, setWorkspaceSetting } from '@learning-hub/db'
 import { WORKSPACE_SETTINGS } from '@learning-hub/core/workspace'
 import { readJson, readQuery, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { assertMemberClaim, requirePrincipal } from '@/lib/auth'
 
 const querySchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
 
 const patchSchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),
-  actorId: z.string().trim().min(1).max(200),
+  /** Optional: the caller's own actor id is used when the body omits it, which is what the screen does. */
+  actorId: z.string().trim().min(1).max(200).optional(),
   key: z.string().trim().min(1).max(100),
   value: z.unknown(),
   confirmed: z.boolean().optional(),
@@ -30,7 +31,10 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const PATCH = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   const body = await readJson(req, patchSchema)
-  return Response.json(setWorkspaceSetting(body))
+  // A body that names an actor must name the caller; one that does not gets the caller's own id,
+  // so a screen never has to guess who it is.
+  if (body.actorId) assertMemberClaim(principal, body.workspaceId, body.actorId)
+  return Response.json(setWorkspaceSetting({ ...body, actorId: body.actorId ?? principal.actorId }))
 })

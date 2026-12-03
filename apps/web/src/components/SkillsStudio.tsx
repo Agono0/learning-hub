@@ -118,7 +118,10 @@ export function SkillsStudio() {
     mutationFn: async (cards: Array<{ front: string; back: string; tags: string[] }>) => {
       // Fetch default deck or first available deck
       const decksRes = await apiGet<{ decks: Array<{ id: number; name: string }> }>('/api/decks')
-      const targetDeckId = decksRes.decks[0]?.id ?? 1
+      const targetDeckId = decksRes.decks[0]?.id
+      if (targetDeckId === undefined) {
+        throw new Error('No deck to save into: create a deck first, then save these cards.')
+      }
 
       for (const card of cards) {
         await apiSend('/api/cards', 'POST', {
@@ -219,7 +222,7 @@ export function SkillsStudio() {
                   setActiveSkillId(s.meta.name)
                   executeMutation.mutate({ skillId: s.meta.name, topic, context, filepath })
                 }}
-                className={`flex flex-col justify-between rounded-xl border p-3.5 text-left transition-all ${
+                className={`flex flex-col justify-between rounded-xl border p-3.5 text-start transition-all ${
                   isSelected
                     ? 'border-indigo-500 bg-indigo-500/15 shadow-md shadow-indigo-500/10 ring-1 ring-indigo-500/30'
                     : 'border-white/10 bg-white/5 hover:border-white/20 hover:bg-white/10'
@@ -345,7 +348,7 @@ export function SkillsStudio() {
                     setContext('')
                   }}
                 >
-                  <RotateCcw className="h-3.5 w-3.5 mr-1 text-tertiary" />
+                  <RotateCcw className="h-3.5 w-3.5 me-1 text-tertiary" />
                   Clear
                 </Button>
 
@@ -354,7 +357,7 @@ export function SkillsStudio() {
                   variant="primary"
                   disabled={executeMutation.isPending || !topic.trim()}
                 >
-                  <Play className="h-3.5 w-3.5 mr-1.5 text-status-warning-text" />
+                  <Play className="h-3.5 w-3.5 me-1.5 text-status-warning-text" />
                   {executeMutation.isPending
                     ? 'Executing Skill...'
                     : `Run /${activeSkill.meta.name}`}
@@ -496,9 +499,9 @@ export function SkillsStudio() {
                     </span>
                     <Button variant="ghost" onClick={() => handleCopy(currentResult.rawOutput)}>
                       {copied ? (
-                        <Check className="h-3.5 w-3.5 text-status-success-text mr-1" />
+                        <Check className="h-3.5 w-3.5 text-status-success-text me-1" />
                       ) : (
-                        <Copy className="h-3.5 w-3.5 mr-1" />
+                        <Copy className="h-3.5 w-3.5 me-1" />
                       )}
                       {copied ? 'Copied' : 'Copy Output'}
                     </Button>
@@ -532,7 +535,7 @@ export function SkillsStudio() {
 
                       <div className="space-y-1 text-[11px] text-tertiary">
                         <div className="font-semibold text-neutral-300">Files Affected:</div>
-                        <ul className="list-disc pl-4 space-y-0.5 font-mono text-[10px] text-status-info-text">
+                        <ul className="list-disc ps-4 space-y-0.5 font-mono text-[10px] text-status-info-text">
                           {ticket.filesAffected.map((f) => (
                             <li key={f}>{f}</li>
                           ))}
@@ -616,7 +619,7 @@ export function SkillsStudio() {
                       onClick={() => saveCardsMutation.mutate(currentResult.generatedCards!)}
                       disabled={saveCardsMutation.isPending}
                     >
-                      <BookOpen className="h-3.5 w-3.5 mr-1.5" />
+                      <BookOpen className="h-3.5 w-3.5 me-1.5" />
                       {saveCardsMutation.isPending ? 'Saving...' : 'Add All to Review Deck'}
                     </Button>
                   </div>
@@ -655,14 +658,14 @@ export function SkillsStudio() {
                       onClick={() => handleCopy(renderSkillMarkdown(activeSkill))}
                     >
                       {copied ? (
-                        <Check className="h-3.5 w-3.5 text-status-success-text mr-1" />
+                        <Check className="h-3.5 w-3.5 text-status-success-text me-1" />
                       ) : (
-                        <Copy className="h-3.5 w-3.5 mr-1" />
+                        <Copy className="h-3.5 w-3.5 me-1" />
                       )}
                       {copied ? 'Copied' : 'Copy SKILL.md'}
                     </Button>
                     <Button variant="primary" onClick={handleDownloadSkillMd}>
-                      <Download className="h-3.5 w-3.5 mr-1" />
+                      <Download className="h-3.5 w-3.5 me-1" />
                       Download
                     </Button>
                   </div>

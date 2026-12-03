@@ -79,3 +79,18 @@ export function headerExportLines(input: {
   if (view.title === null) return []
   return view.date ? [view.title, view.date] : [view.title]
 }
+
+/**
+ * DSG-2803 rule 5 against DSG-14202.1: the printout puts the page's name at the top of the first
+ * sheet (14202.1) and does not print the title twice when the page starts with its own title block
+ * (rule 5). Both hold when the body's first block is a heading whose text is the page's name: the
+ * header line then keeps only its date and the body's heading is the name.
+ */
+export function bodyOpensWithTitle(markdown: string, title: string): boolean {
+  const name = title.replace(/\s+/g, ' ').trim().toLowerCase()
+  if (name === '') return false
+  const first = markdown.split(/\r?\n/).find((line) => line.trim() !== '')
+  const match = first === undefined ? null : /^\s{0,3}#{1,6}\s+(.*?)(?:\s+#+)?\s*$/.exec(first)
+  if (!match) return false
+  return match[1]!.replace(/\s+/g, ' ').trim().toLowerCase() === name
+}
