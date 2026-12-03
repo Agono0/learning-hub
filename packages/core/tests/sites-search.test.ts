@@ -82,7 +82,7 @@ describe('site search ranking', () => {
   })
 })
 
-describe('snippets (rule 5)', () => {
+describe('snippets (NAV-002 rule 3)', () => {
   it('cuts a window around the term and reports its range in that window', () => {
     const body = `${'a'.repeat(200)} the mitochondrion is here ${'b'.repeat(200)}`
     const snippet = snippetAround(body, 'mitochondrion')
@@ -129,7 +129,7 @@ describe('snippets (rule 5)', () => {
   })
 })
 
-describe('counts and narrowing (rules 3 and 9)', () => {
+describe('counts and narrowing (NAV-002 rules 3, 5 and 9)', () => {
   const docs = [
     doc({ slug: 'page-a', title: 'Pricing', body: 'What each plan costs.' }),
     doc({ slug: 'page-b', title: 'Billing', body: 'Pricing questions go here.' }),
