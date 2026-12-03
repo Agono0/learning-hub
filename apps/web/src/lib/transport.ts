@@ -28,6 +28,7 @@ import type {
 } from '@/hub/protocol'
 import { serializeFormBody, serializeJsonBody, takeTransferables } from '@/hub/protocol'
 import { handleNetMessage } from './net-host'
+import { handleLanMessage } from './lan-host'
 import { recordRequest, scrubPath } from './request-timing'
 import { readThrough, type ReadResult } from './read-cache'
 
@@ -270,6 +271,8 @@ function handleWorkerMessage(worker: Worker, message: HubFromWorker): void {
   if ('type' in message) {
     // Outbound network bridge (AI providers) — executed natively, streamed back.
     if (handleNetMessage(message, (reply, transfer) => worker.postMessage(reply, transfer ?? [])))
+      return
+    if (handleLanMessage(message, (reply, transfer) => worker.postMessage(reply, transfer ?? [])))
       return
     switch (message.type) {
       case 'ready': {
