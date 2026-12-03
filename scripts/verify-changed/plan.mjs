@@ -405,6 +405,13 @@ export function parseUnionLine(line) {
     const value = field(key).replace(/[^0-9]/g, '')
     return value ? Number(value) : 0
   }
+  // A value with spaces in it: `compiler=native(Version 7.0.2)`. Splitting on whitespace cut it at
+  // the space and printed "compiler native(Version", so the gate named half a compiler. Take
+  // everything up to the next `key=` field instead.
+  const text = (key) => {
+    const match = trimmed.match(new RegExp(`${key}=(.+?)(?=\\s+[a-z_]+=|$)`))
+    return match ? match[1] : ''
+  }
   return {
     partitionsSum: number('partitions_sum'),
     distinct: number('distinct'),
@@ -412,7 +419,7 @@ export function parseUnionLine(line) {
     missing: number('missing'),
     duplicates: number('duplicate_files'),
     maxPeakMb: number('max_peak'),
-    compiler: field('compiler'),
+    compiler: text('compiler'),
     heap: field('heap'),
     boxRam: field('box_ram'),
   }
