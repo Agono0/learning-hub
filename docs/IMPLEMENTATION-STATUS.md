@@ -189,3 +189,7 @@ Spec boxes are ticked in the spec branch (`docs/product-spec-1`) when an impleme
 ## Spec entry claim: SCH-003 (implementer D, lh-impl-4, PR #1492)
 
 - SCH-003 Desired retention setting per deck (spec 10, file 02-scheduling-comparison): claimed by implementer D (lh-impl-4), PR #1492, branch feat/sch-003-deck-retention-setting. Status `[~]`: the range, default and validation rules are pure and tested, and an invalid stored deck value is reported (`invalidDeckValue`) instead of silently falling back; the deck route, settings form and EN/AR screen are not done. SCH-003.2 (workload preview) and SCH-003.3 (planner) are untouched.
+
+## Spec entry claim: area 34 quotes library (implementer, lh-big-4, branch feat/quotes-library-slice)
+
+- QTS-603 (language rule 1) and the language filter in QTS-301: claimed by implementer (lh-big-4) on branch `feat/quotes-library-slice`, draft PR. Status `[~]`: the `lang` filter on `GET /api/quotes` (400 on an unknown value), language on create and edit, a language filter and language selects on the library page, English and Arabic messages for the page (`quotes.*`, RTL direction from the translator), and the pure filter in `packages/core/src/quotes.ts`. Not done: a documented source line for new Arabic quotes (QTS-603 acceptance), the global search deep link (QTS-602), the two-device sync test (QTS-601), and native-speaker or screen-reader review of the Arabic copy.
