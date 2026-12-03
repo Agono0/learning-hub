@@ -40,6 +40,12 @@ export interface SanitizeOptions {
   fallbackBase?: string
   /** ISO timestamp used in the fallback name, so two empty titles still differ. */
   fallbackDate?: string
+  /**
+   * Text that must survive the cap, appended after truncation (" (2)"). Its length is
+   * reserved inside `maxChars`, so the finished name is at most the cap even when the title
+   * alone fills it. The suffix is never the part that gets cut.
+   */
+  suffix?: string
 }
 
 export interface SanitizedFileName {
@@ -97,10 +103,12 @@ export function sanitizeFileName(raw: string, opts: SanitizeOptions = {}): Sanit
     base = `${opts.fallbackBase ?? 'export'}${fallbackDate ? ` ${fallbackDate}` : ''}`.trim()
   }
 
-  const budget = Math.max(1, maxChars - extensionChars)
+  const suffix = opts.suffix ?? ''
+  const suffixChars = [...suffix].length
+  const budget = Math.max(1, maxChars - extensionChars - suffixChars)
   const truncated = truncateCodePoints(base, budget).trim() || (opts.fallbackBase ?? 'export')
 
-  const name = extension ? `${truncated}.${extension}` : truncated
+  const name = extension ? `${truncated}${suffix}.${extension}` : `${truncated}${suffix}`
   return { name, ascii: toAsciiFileName(name), changed: name !== raw }
 }
 
@@ -164,6 +172,11 @@ function splitExtension(fileName: string): { base: string; extension: string } {
  * Make a name distinct from every name already used in the same download set:
  * "Notes.md", "Notes (2).md", "Notes (3).md" … The comparison is
  * case-insensitive because macOS and Windows file systems are.
+ *
+ * This appends the suffix after whatever it is given, so the result can be longer than the
+ * cap. `buildExportFileName` therefore reserves the suffix inside the cap itself and only
+ * falls back to this function past ninety-nine collisions, where a timestamp replaces the
+ * suffix anyway.
  */
 export function uniqueFileName(fileName: string, taken: Iterable<string>): string {
   const used = new Set<string>()
@@ -210,7 +223,8 @@ export function buildExportFileName(input: ExportNameInput): SanitizedFileName {
     fallbackDate: input.at,
   })
   const taken = input.taken ? [...input.taken] : []
-  if (taken.length === 0 || !taken.some((t) => t.toLowerCase() === first.name.toLowerCase())) {
+  const isTaken = (name: string) => taken.some((t) => t.toLowerCase() === name.toLowerCase())
+  if (taken.length === 0 || !isTaken(first.name)) {
     return first
   }
   const dated = sanitizeFileName(`${base} ${dateStamp}`, {
@@ -218,5 +232,26 @@ export function buildExportFileName(input: ExportNameInput): SanitizedFileName {
     fallbackBase: input.kind,
     fallbackDate: input.at,
   })
-  return { ...dated, name: uniqueFileName(dated.name, taken), changed: true }
+  if (!isTaken(dated.name)) return { ...dated, changed: true }
+  // A repeat needs a suffix, and the suffix is reserved inside the cap rather than appended
+  // past it: the cap holds for every title, repeated or not (XAR-004 rule 6). The budget is
+  // recomputed per suffix, so " (99)" reserves one character more than " (2)".
+  for (let n = 2; n <= 999; n += 1) {
+    const candidate = sanitizeFileName(`${base} ${dateStamp}`, {
+      extension: input.extension,
+      fallbackBase: input.kind,
+      fallbackDate: input.at,
+      suffix: ` (${n})`,
+    })
+    if (!isTaken(candidate.name)) return { ...candidate, changed: true }
+  }
+  // A thousand exports of one title is not a real scenario. A clock keeps the function total,
+  // and it is reserved inside the cap like every other suffix, so no branch escapes the cap.
+  const stamped = sanitizeFileName(`${base} ${dateStamp}`, {
+    extension: input.extension,
+    fallbackBase: input.kind,
+    fallbackDate: input.at,
+    suffix: ` ${Date.now()}`,
+  })
+  return { ...stamped, changed: true }
 }

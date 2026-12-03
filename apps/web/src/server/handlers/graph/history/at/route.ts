@@ -10,7 +10,7 @@ import { getDb, workspacePages, backfillLinkEvents, storedGraphAt } from '@learn
 import { eq } from 'drizzle-orm'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { LOCAL_ACTOR_ID, pageScope } from '../../../pages/_collab'
+import { pageScope } from '../../../pages/_collab'
 
 const querySchema = z
   .object({
@@ -42,14 +42,14 @@ function pageTitles(workspaceId: string, at: number): Map<string, string> {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req, { allowMember: true })
   const workspaceId = pageScope(req)
   const query = readQuery(req, querySchema)
   const at = parseDate(query.date)
   if (at === null) return Response.json({ error: 'Invalid date' }, { status: 400 })
   // The log only knows links recorded since it exists; the one-time
   // backfill marks the older stored links (KNW-370 rule 3).
-  backfillLinkEvents(workspaceId, LOCAL_ACTOR_ID)
+  backfillLinkEvents(workspaceId, principal.actorId)
   const graph = storedGraphAt(workspaceId, at)
   const titles = pageTitles(workspaceId, at)
   const nodes = [...graph.nodeIds]

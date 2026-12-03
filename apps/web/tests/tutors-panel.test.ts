@@ -14,6 +14,7 @@ import {
   tutorErrorKey,
   weekdayName,
 } from '../src/components/TutorsPanel'
+const en = createTranslator('en').t
 
 const html = (el: React.ReactElement) => renderToString(el).replace(/<!-- -->/g, '')
 const t = createTranslator('en')
@@ -119,12 +120,49 @@ describe('tutor rows', () => {
     expect(out).toContain('Has taught this course before')
     expect(out).not.toMatch(/rating|price|\$/)
   })
+
+  it('reads a candidate window in the learner zone and names the tutor zone', () => {
+    const out = html(
+      React.createElement(TutorCandidateRow, {
+        candidate: {
+          tutorId: 'ann',
+          earliestStart: Date.UTC(2026, 11, 1, 16, 0),
+          taughtBefore: false,
+          tutorZone: 'Africa/Cairo',
+          windows: [
+            { startsAt: Date.UTC(2026, 11, 1, 16, 0), endsAt: Date.UTC(2026, 11, 1, 17, 0) },
+          ],
+        },
+        locale: 'en',
+        t,
+      }),
+    )
+    expect(out).toContain('tutor time')
+    expect(out).toContain('Africa/Cairo')
+    // The learner's clock and the tutor's clock differ, so both labels are on the line.
+    expect(out).toContain('your time')
+  })
+
+  it('leaves the window lines out when the API sends no zone', () => {
+    const out = html(
+      React.createElement(TutorCandidateRow, {
+        candidate: {
+          tutorId: 'ann',
+          earliestStart: Date.UTC(2026, 11, 1, 16, 0),
+          taughtBefore: false,
+        },
+        locale: 'en',
+        t,
+      }),
+    )
+    expect(out).not.toContain('tutor time')
+  })
 })
 
 describe('TutorsPanel', () => {
   it('opens with its intro and a real loading state', () => {
     const out = html(React.createElement(TutorsPanel, { alias: 'ann' }))
-    expect(out).toContain('Say when you can help')
+    expect(out).toContain(en('l9.tutor.intro'))
     expect(out).toContain('Loading your availability')
   })
 

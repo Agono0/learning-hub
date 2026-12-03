@@ -7,7 +7,8 @@
  * It is not rendered in any shared or public view of habits.
  */
 import Link from 'next/link'
-import { createTranslator, formatNumber, habitStartQuery } from '@learning-hub/core'
+import { formatNumber, habitStartQuery } from '@learning-hub/core'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function HabitStartOffer({
   habitId,
@@ -22,7 +23,7 @@ export function HabitStartOffer({
   locale: string
   onDismiss(): void
 }) {
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const href = `/focus?${habitStartQuery(habitId, minutes)}&name=${encodeURIComponent(habitName.slice(0, 200))}`
   return (
     <div className="flex flex-wrap items-center gap-3 text-sm" dir="auto">

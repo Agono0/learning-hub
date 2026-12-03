@@ -29,7 +29,7 @@ A generator makes secrets. These entries say where randomness comes from and wha
   - [ ] The trust limit is stated.
 - **Test plan:** a source test, a bias test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` has DEFAULT_PBKDF2_ITERATIONS at 210,000 and AES-256-GCM, and nothing else here exists.
+- **Baseline:** `[~]` the platform random source is the one already used, and there is a working precedent end to end: `getRandomValues` at `packages/core/src/focus-lock/pin.ts:95` behind `createPinVault` (149), mounted at `apps/web/src/components/MaxFocusExitGate.tsx:195`, and again at `packages/core/src/vault/ids.ts:38`. That covers randomness and one generated value stored by the app; the entry adds password and passphrase generation with its own rules. `packages/core/src/vault/generator.ts` is absent.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1213 Length and character sets
@@ -57,7 +57,7 @@ A generator makes secrets. These entries say where randomness comes from and wha
   - [ ] The odd rule limit is stated.
 - **Test plan:** a set test, a custom test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no password generator, so no length or character-set rules, no function, caller or screen.
 - **Arabic and RTL:** Generated values use Latin characters and the screen is Arabic.
 
 ### ENC-1214 Word based passphrases
@@ -85,7 +85,7 @@ A generator makes secrets. These entries say where randomness comes from and wha
   - [ ] The hand limit is stated.
 - **Test plan:** a bits test, a list test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no word list in the tree (a grep for wordlist and WORDLIST returns nothing).
 - **Arabic and RTL:** An Arabic word list is a separate list and shows right to left.
 
 ### ENC-1215 Checking a made value
@@ -113,7 +113,7 @@ A generator makes secrets. These entries say where randomness comes from and wha
   - [ ] The list limit is stated.
 - **Test plan:** a list test, a network test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no common-value check. `looksSecretShaped` (`packages/core/src/platform-security/secrets.ts:48`) and `redactSecrets` (52) classify text, they do not judge a new value.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1216 Saving to an item
@@ -141,7 +141,7 @@ A generator makes secrets. These entries say where randomness comes from and wha
   - [ ] The site limit is stated.
 - **Test plan:** a save test, a history test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no generated value saved into a field in one step.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1217 Old values and a changed site
@@ -169,7 +169,7 @@ A generator makes secrets. These entries say where randomness comes from and wha
   - [ ] The reject limit is stated.
 - **Test plan:** a pending test, a reminder test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no old-value record on a change.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1218 Keys for other uses
@@ -197,7 +197,7 @@ A generator makes secrets. These entries say where randomness comes from and wha
   - [ ] The use limit is stated.
 - **Test plan:** a key test, an export test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no key generation for a file or a device.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1219 What this cannot promise
@@ -227,5 +227,5 @@ A generator makes secrets. These entries say where randomness comes from and wha
   - [ ] Arabic is reviewed.
 - **Test plan:** a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no limits text for this area.
 - **Arabic and RTL:** The limits text is Arabic.

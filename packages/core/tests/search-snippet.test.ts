@@ -5,8 +5,12 @@
  */
 import { describe, expect, it } from 'vitest'
 import {
+  MARK_END,
+  MARK_START,
   SNIPPET_MAX_CHARS,
+  SNIPPET_TOKEN_WINDOW,
   buildSnippet,
+  parseMarkedSnippet,
   nearestSurvivingBlockId,
   resultLabel,
   sourceLabel,
@@ -116,5 +120,61 @@ describe('a block deleted after indexing', () => {
   it('falls back to the first surviving block, and to nothing when none survives', () => {
     expect(nearestSurvivingBlockId([{ id: 'a', deletedAt: 1 }, { id: 'b' }], 'a')).toBe('b')
     expect(nearestSurvivingBlockId([{ id: 'a', deletedAt: 1 }], 'a')).toBeNull()
+  })
+})
+
+/** The engine's marked window, built the way SQLite's snippet() sends it. */
+const marked = (parts: Array<string | { hit: string }>): string =>
+  parts.map((part) => (typeof part === 'string' ? part : `${MARK_START}${part.hit}${MARK_END}`)).join('')
+
+describe('the engine-marked snippet (QRY-005)', () => {
+  it('turns markers into ranges and leaves the text alone', () => {
+    const parsed = parseMarkedSnippet(marked(['The ', { hit: 'plan' }, ' covers the ', { hit: 'plan' }, ' line.']))!
+    expect(parsed.text).toBe('The plan covers the plan line.')
+    expect(parsed.text).not.toContain(MARK_START)
+    expect(parsed.ranges.map((r) => parsed.text.slice(r.start, r.end))).toEqual(['plan', 'plan'])
+    expect(parsed.matchCount).toBe(2)
+  })
+
+  it('marks what the engine matched, never a slice inside a word', () => {
+    // The engine matched the token `concatenate` (a prefix hit); the old client regex marked the
+    // three letters `cat` inside it. The engine's range covers the whole token.
+    const parsed = parseMarkedSnippet(marked(['concatenate and the ', { hit: 'concatenate' }, ' of cat']))!
+    for (const range of parsed.ranges)
+      expect(parsed.text.slice(range.start, range.end)).not.toBe('cat')
+  })
+
+  it('cuts the window to 160 characters on a word boundary, centred on the first match', () => {
+    const before = 'alpha '.repeat(60)
+    const after = ' omega'.repeat(60)
+    const parsed = parseMarkedSnippet(marked([before, { hit: 'vigintiquintal' }, after]))!
+    expect(parsed.text.length).toBeLessThanOrEqual(SNIPPET_MAX_CHARS)
+    expect(parsed.text).toContain('vigintiquintal')
+    expect(parsed.text.startsWith(' ')).toBe(false)
+    expect(parsed.ranges).toHaveLength(1)
+    expect(parsed.text.slice(parsed.ranges[0]!.start, parsed.ranges[0]!.end)).toBe('vigintiquintal')
+  })
+
+  it('says how many matches the window holds, and marks only the ones it kept', () => {
+    const parsed = parseMarkedSnippet(marked(['alpha beta ', { hit: 'alpha' }, ' gamma ', { hit: 'alpha' }, ' delta ', { hit: 'alpha' }]))!
+    expect(parsed.matchCount).toBe(3)
+    expect(parsed.ranges).toHaveLength(3)
+  })
+
+  it('returns nothing when the engine marked nothing (a title-only hit)', () => {
+    expect(parseMarkedSnippet('')).toBeNull()
+    expect(parseMarkedSnippet('no markers here')).toBeNull()
+  })
+
+  it('keeps Arabic text byte for byte around the marks', () => {
+    const arabic = 'خطة الربع تتضمن بند\u064B\u0627 مهم\u064B\u0627'
+    const parsed = parseMarkedSnippet(marked([arabic, ' ثم ', { hit: 'علامة' }]))!
+    expect(parsed.text).toBe(`${arabic} ثم علامة`)
+    const [range] = parsed.ranges
+    expect(parsed.text.slice(range!.start, range!.end)).toBe('علامة')
+  })
+
+  it('asks the engine for a 24-token window, not 12 (rule 7)', () => {
+    expect(SNIPPET_TOKEN_WINDOW).toBe(24)
   })
 })

@@ -23,6 +23,7 @@ import {
   Trash2,
 } from 'lucide-react'
 import { Badge, Button, IconButton, Panel } from '@/ui'
+import { MotionSurface } from '@/motion'
 
 export interface PlannerCourse {
   courseId: number
@@ -107,7 +108,7 @@ export function StudyPlannerMatrix({
   }
 
   return (
-    <div className="space-y-6">
+    <MotionSurface id="studio.study-planner-matrix" className="space-y-6">
       {/* Configuration & Quick Actions Panel */}
       <Panel>
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end justify-between">
@@ -233,7 +234,7 @@ export function StudyPlannerMatrix({
                       {isRest ? (
                         <Badge tone="neutral">REST</Badge>
                       ) : (
-                        <span className="text-[10px] font-mono font-semibold text-ac-text dark:text-indigo-400">
+                        <span className="text-10 font-mono font-semibold text-ac-text dark:text-indigo-400">
                           {effectiveMinutes}m
                         </span>
                       )}
@@ -241,7 +242,7 @@ export function StudyPlannerMatrix({
 
                     <div className="mt-2.5 space-y-1.5">
                       {isRest ? (
-                        <div className="text-center py-6 text-[11px] text-faint italic">
+                        <div className="text-center py-6 text-11 text-faint italic">
                           Cognitive rest & synaptic consolidation
                         </div>
                       ) : blocks.length > 0 ? (
@@ -253,7 +254,7 @@ export function StudyPlannerMatrix({
                             <div className="font-semibold text-indigo-950 dark:text-indigo-200 truncate">
                               {block.label}
                             </div>
-                            <div className="flex items-center justify-between mt-1 text-[10px] text-ac-text dark:text-indigo-400 font-mono">
+                            <div className="flex items-center justify-between mt-1 text-10 text-ac-text dark:text-indigo-400 font-mono">
                               <span className="flex items-center gap-1">
                                 <Clock className="h-3 w-3" />
                                 {block.minutes} min
@@ -263,13 +264,13 @@ export function StudyPlannerMatrix({
                           </div>
                         ))
                       ) : (
-                        <div className="text-center py-6 text-[11px] text-faint">Free Day</div>
+                        <div className="text-center py-6 text-11 text-faint">Free Day</div>
                       )}
                     </div>
                   </div>
 
                   {!isRest ? (
-                    <div className="pt-2 mt-2 border-t border-neutral-100 dark:border-neutral-800/80 flex items-center justify-between text-[10px] text-tertiary">
+                    <div className="pt-2 mt-2 border-t border-neutral-100 dark:border-neutral-800/80 flex items-center justify-between text-10 text-tertiary">
                       <span>Tune day:</span>
                       <div className="flex items-center gap-1">
                         <IconButton
@@ -360,7 +361,7 @@ export function StudyPlannerMatrix({
                     </div>
 
                     {isUrgent ? (
-                      <div className="mt-2 rounded-lg bg-rose-100/60 dark:bg-rose-900/30 p-2.5 text-[11px] text-rose-800 dark:text-rose-200 space-y-1">
+                      <div className="mt-2 rounded-lg bg-rose-100/60 dark:bg-rose-900/30 p-2.5 text-11 text-rose-800 dark:text-rose-200 space-y-1">
                         <div className="flex items-center gap-1 font-bold">
                           <AlertTriangle className="h-3.5 w-3.5" /> High Stakes Phase (Final Week)
                         </div>
@@ -395,13 +396,13 @@ export function StudyPlannerMatrix({
                 <div className="font-bold text-neutral-900 dark:text-neutral-100 truncate">
                   {c.title}
                 </div>
-                <div className="flex items-center justify-between text-tertiary font-mono text-[11px]">
+                <div className="flex items-center justify-between text-tertiary font-mono text-11">
                   <span>Workload: ~{c.estHours}h</span>
                   <span>{Math.round(c.progressFraction * 100)}% done</span>
                 </div>
                 <div className="w-full bg-neutral-200 dark:bg-neutral-800 rounded-full h-1.5 overflow-hidden">
                   <div
-                    className="bg-indigo-600 h-1.5 rounded-full transition-all"
+                    className="bg-indigo-600 h-1.5 rounded-full transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
                     style={{ width: `${Math.round(c.progressFraction * 100)}%` }}
                   />
                 </div>
@@ -410,6 +411,6 @@ export function StudyPlannerMatrix({
           </div>
         </Panel>
       ) : null}
-    </div>
+    </MotionSurface>
   )
 }

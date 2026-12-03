@@ -23,6 +23,7 @@ import {
   StudentGeneratedRepresentationSchema,
 } from '@learning-hub/core/productive-failure'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const PFActionSchema = z.object({
   action: z
@@ -57,7 +58,8 @@ const PFActionSchema = z.object({
     .optional(),
 })
 
-export const GET = withRoute(async () => {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const scenarios = getCanonicalPFScenarios()
   return Response.json({
     success: true,
@@ -65,7 +67,8 @@ export const GET = withRoute(async () => {
   })
 })
 
-export const POST = withRoute(async (req) => {
+export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, PFActionSchema)
   const scenario = getPFScenarioById(body.scenarioId) || getCanonicalPFScenarios()[0]
 

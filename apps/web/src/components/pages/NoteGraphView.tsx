@@ -7,14 +7,15 @@
  * links, and a click or Enter opens the page. The layout is the deterministic one from core.
  */
 import { useEffect, useMemo, useState } from 'react'
+import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { GRAPH_VIEW_LIMIT, layoutForceGraph } from '@learning-hub/core/pages/index'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { pagesRequest } from '@/lib/pages-api'
 import { pageLink } from '@/lib/page-navigation'
 import { resolveWorkspaceId } from '@/lib/notes-actions'
 import { useStoredSetting } from '@/lib/settings-store'
 import { LocalGraph } from '@/components/knowledge/LocalGraph'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface GraphNode {
   id: string
@@ -34,7 +35,7 @@ const PAD = 40
 export function NoteGraphView() {
   const router = useRouter()
   const uiLocale = useStoredSetting<string>('language.locale')
-  const translator = useMemo(() => createTranslator(uiLocale), [uiLocale])
+  const translator = useAppTranslator(uiLocale)
   const t = useMemo(
     () => (key: string, params?: Record<string, string | number>) => translator.t(key, params),
     [translator],
@@ -106,7 +107,7 @@ export function NoteGraphView() {
   }
 
   return (
-    <main className="mx-auto max-w-4xl p-4" data-testid="note-graph">
+    <div className="mx-auto max-w-4xl p-4" data-testid="note-graph">
       <h1 className="text-xl font-semibold">Graph view</h1>
       <div className="mt-3 flex flex-wrap items-center gap-4">
         <div className="flex items-center gap-1" role="group" aria-label={t('graph.local.title')}>
@@ -127,6 +128,13 @@ export function NoteGraphView() {
             {t('note-graph.mode.local')}
           </button>
         </div>
+        {/* The history of this graph: reachable from the graph itself, not only by its address. */}
+        <Link
+          href="/notes/graph/history"
+          className="rounded-full border border-gray-300 px-3 py-1 text-sm dark:border-gray-700"
+        >
+          {t('note-graph.history')}
+        </Link>
         <label className="text-sm">
           Find a page{' '}
           <input
@@ -247,7 +255,7 @@ export function NoteGraphView() {
           })}
         </svg>
       )}
-    </main>
+    </div>
   )
 }
 

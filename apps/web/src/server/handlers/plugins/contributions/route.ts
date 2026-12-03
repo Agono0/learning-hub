@@ -7,8 +7,10 @@ import { getPluginContributions } from '@learning-hub/core'
 import { ensurePluginsLoaded } from '@/lib/plugins'
 import { ensureEnginesLoaded } from '@/server/engine'
 import { withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
-export const GET = withRoute(async () => {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   await ensurePluginsLoaded()
   ensureEnginesLoaded()
   const { paletteActions, dashboardWidgets } = getPluginContributions()

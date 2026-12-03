@@ -6,9 +6,10 @@
  * and the short checksum the learner can quote. Logical CSS mirrors the panel in Arabic.
  */
 import React, { useCallback, useEffect, useState } from 'react'
-import { createTranslator, type Translator } from '@learning-hub/core/i18n/index'
+import { type Translator } from '@learning-hub/core/i18n/index'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface SubmissionView {
   id: number
@@ -98,7 +99,7 @@ export function CourseSubmissionPanel({
   assignmentId: number | null
   locale?: string
 }) {
-  const t = createTranslator(locale)
+  const t = useAppTranslator(locale)
   const [submission, setSubmission] = useState<SubmissionView | null>(null)
   const [receipt, setReceipt] = useState<ReceiptView | null>(null)
   const [versions, setVersions] = useState<VersionRow[]>([])

@@ -10,6 +10,7 @@
  */
 import { randomUUID } from 'node:crypto'
 import { and, eq, gt, isNull, or } from 'drizzle-orm'
+import { pageWorkspaceSeats } from './page-workspace-members'
 import {
   SESSION_ABSOLUTE_DAYS,
   decidePairing,
@@ -25,6 +26,7 @@ import {
   type SessionKind,
 } from '@learning-hub/core/auth/index'
 import { getDb, type LearningHubDB } from '../index'
+import { withTransaction } from '../transaction'
 import {
   apiKeys,
   ownerIdentity,
@@ -39,6 +41,15 @@ import { authenticateKey } from './api-keys'
 
 type Opts = { db?: LearningHubDB; now?: number }
 const DAY_MS = 86_400_000
+
+/**
+ * The calendar day in UTC, `YYYY-MM-DD`. One definition, imported by every door that has to agree
+ * about what "today" is - a second copy is how two doors come to disagree about the same member on
+ * the same day.
+ */
+export function todayUtc(now: Date | string = new Date()): string {
+  return new Date(now).toISOString().slice(0, 10)
+}
 
 export function getOwnerActorId(opts: Opts = {}): string | null {
   const db = opts.db ?? getDb()
@@ -140,7 +151,7 @@ export function redeemPairing(
 ): RedeemResult {
   const db = opts.db ?? getDb()
   const nowMs = opts.now ?? Date.now()
-  return db.transaction((tx) => {
+  return withTransaction((tx) => {
     const t = tx as unknown as LearningHubDB
     const failures = t
       .select()
@@ -234,7 +245,7 @@ export function redeemPairing(
       { db: t, now: nowMs },
     )
     return { ok: true, actorId, ...session }
-  })
+  }, db)
 }
 
 /** A session the client can present: returns the token once, stores only its hash. */
@@ -316,9 +327,9 @@ export function principalLookup(opts: Opts = {}): PrincipalLookup {
  * A deleted tenant workspace seats nobody. `held-for-support` and `read-only-deleting` still
  * seat, on purpose: they are states of a workspace that is not deleted.
  *
- * `allowPage` is true only for session lookups. A page workspace is a different table with no
- * member rows, the install owner alone uses it, and an API key belongs to a tenant workspace, so
- * the key path passes false and never authenticates against one.
+ * `allowPage` is true only for session lookups. A page workspace is a different table, its people
+ * live in `page_workspace_members` rather than `workspace_members`, and an API key belongs to a
+ * tenant workspace, so the key path passes false and never authenticates against one.
  */
 function principalActive(
   db: LearningHubDB,
@@ -340,7 +351,12 @@ function principalActive(
     const page = db.select().from(pageWorkspaces).where(eq(pageWorkspaces.id, workspaceId)).get()
     return page !== undefined && page.deletedAt === null
   }
-  if (live === undefined) return false
+  if (live === undefined) {
+    // A page workspace has no `workspace_members` rows; its people are in
+    // `page_workspace_members`, which only a session may authenticate against (PRM-004, PRM-006).
+    if (!allowPage) return false
+    return pageWorkspaceSeats({ workspaceId, principalId }, { db })
+  }
   // A member row is assumed by its `actorId` (migration 431); the row id still counts for the
   // callers that hold the member id, such as a key pinned to a member. `actor_id` is not unique
   // and a removed-then-reinvited member has two rows, so the live-row test is in the query: a
@@ -354,6 +370,10 @@ function principalActive(
         or(eq(workspaceMembers.actorId, principalId), eq(workspaceMembers.id, principalId)),
         eq(workspaceMembers.state, 'active'),
         isNull(workspaceMembers.removedAt),
+        // MXP-001: an end date that has arrived ends the seat, and it does so here, at the gate,
+        // rather than depending on a sweep having run. The column is a calendar day, so the
+        // comparison is a day comparison: a member is seated while their end date is still ahead.
+        or(isNull(workspaceMembers.endsAt), gt(workspaceMembers.endsAt, todayUtc())),
       ),
     )
     .get()

@@ -9,7 +9,6 @@
  * offerable set, and `@/lib/api-tokens-controller` writes the lines.
  */
 import { useCallback, useEffect, useState } from 'react'
-import { createTranslator } from '@learning-hub/core'
 import { TOKEN_MAX_DAYS, type TokenState } from '@learning-hub/core/permissions/tokens'
 import { Copy, KeyRound, RefreshCw, ShieldAlert, Trash2 } from 'lucide-react'
 import { Badge, Button, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
@@ -26,6 +25,7 @@ import {
   stateKey,
   stateTone,
 } from '@/lib/api-tokens-controller'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface WorkspaceRow {
   id: string
@@ -52,7 +52,7 @@ interface TokenRow {
 
 export function DeveloperTokensStudio() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const fmt = useAppFormatters()
 
   const [workspaces, setWorkspaces] = useState<WorkspaceRow[] | null>(null)
@@ -336,7 +336,11 @@ export function DeveloperTokensStudio() {
                 {t('tokens.field.expiryMax', { n: TOKEN_MAX_DAYS })}
               </span>
             </label>
-            {error ? <p className="text-xs text-rose-600 dark:text-rose-400">{t(error)}</p> : null}
+            {error ? (
+              <p role="alert" className="text-xs text-rose-600 dark:text-rose-400">
+                {t(error)}
+              </p>
+            ) : null}
             <div className="flex items-center gap-2">
               <Button
                 type="submit"
