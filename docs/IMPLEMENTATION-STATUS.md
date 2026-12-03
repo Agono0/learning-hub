@@ -16,6 +16,11 @@ Status values: `open`, `claimed by <who>`, `in PR #N`, `merged <sha>`.
 
 ## Spec entry claim: SCH-004 (implementer D, lh-impl-4, PR #1495)
 
+## Claims from implementer H (lh-impl-8), 2026-12-03
+
+- ANL-002 Analytics data retention window (folder 51, rule 1 and the rollup part of rule 2): claimed by implementer H (lh-impl-8), in a draft PR. Scope: the pure retention module `packages/core/src/analytics-retention.ts` (window cutoffs, monthly rollup, plan with counts) and its unit tests. Not in scope and still open: the retention picker UI, the cleanup action, the settings store entry, and wiring into the metrics module. The entry's Baseline stays `not built` until those land.
+
+
 - SCH-004 Interval fuzz (spec 10, file 02-scheduling-comparison): claimed by implementer D (lh-impl-4) in PR #1495, branch feat/sch-004-interval-fuzz. Status `[~]`: seeded jitter rules are pure and tested; the scheduler does not call them yet and the window bands are unconfirmed. SCH-004.2 (two-device replay) is not done.
 
 ## Claims from implementer G (lh-impl-7), 2026-12-03, checklist
