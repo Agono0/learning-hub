@@ -51,6 +51,7 @@ import { motion } from 'framer-motion'
 import { ClayIn, Reveal, motionOK } from '@/lib/motion'
 import { KeyMetricRow } from '@/components/ui/key-metric-row'
 import { SectionHeader } from '@/components/ui/section-header'
+import { LongSessionStudio } from '@/components/focus/LongSessionStudio'
 import { IconTile } from '@/components/ui/icon-tile'
 import { ChipPicker } from '@/components/ui/chip-picker'
 import { FocusDayTotals, FocusScenePanel } from '@/components/focus/FocusScenePanel'
@@ -1444,6 +1445,11 @@ export default function FocusPage() {
 
       {/* ─── SESSION REPORT CARD (M2-34) ─────────────────────────────────── */}
       <MaxFocusReportCard />
+
+      {/* ─── LONG SESSIONS (C4 lane B: length, overtime, extensions, the split) ── */}
+      <Reveal>
+        <LongSessionStudio />
+      </Reveal>
 
       {/* ─── DETOX WIZARD (One-Time) ──────────────────────────────────────── */}
       {detox.data && !detox.data.done && (
