@@ -21,9 +21,14 @@ export const certificateLearnerKeyMigration: Migration = {
     // The default is the backfill: every existing row belongs to the one learner of its own database,
     // which is the same placeholder `enrollments.user_id` and `lesson_progress.user_id` already use.
     ctx.addColumn('certificates', 'user_id', `TEXT NOT NULL DEFAULT 'default'`)
-    ctx.raw.exec(`DROP INDEX IF EXISTS "certificates_course_idx"`)
+    // The composite index is created before the course-only one is dropped, and the order matters:
+    // this way the table is never left without uniqueness. A failure at the create leaves the old
+    // index in place; a failure at the drop leaves the table over-constrained, which is the safe
+    // direction to fail. Dropping first would open a window with no uniqueness at all, and a failed
+    // create after the drop would leave the table less protected than before the migration ran.
     ctx.raw.exec(
       `CREATE UNIQUE INDEX IF NOT EXISTS "certificates_course_user_idx" ON "certificates" ("course_id", "user_id")`,
     )
+    ctx.raw.exec(`DROP INDEX IF EXISTS "certificates_course_idx"`)
   },
 }

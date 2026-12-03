@@ -22,7 +22,9 @@ async function setup() {
   const db = await initDb({
     path: join(mkdtempSync(join(tmpdir(), 'cert-learner-')), 'db.sqlite'),
   })
-  db.run(sql`INSERT INTO tracks (slug, title, created_at) VALUES ('t1', 'Track one', '2026-01-01T00:00:00.000Z')`)
+  db.run(
+    sql`INSERT INTO tracks (slug, title, created_at) VALUES ('t1', 'Track one', '2026-01-01T00:00:00.000Z')`,
+  )
   const track = db.all<{ id: number }>(sql`SELECT id FROM tracks WHERE slug = 't1'`)[0]!
   db.run(sql`
     INSERT INTO courses (track_id, slug, title, created_at)
@@ -76,7 +78,9 @@ describe('a certificate names its learner', () => {
   it('carries the composite unique index and no longer the course-only one', async () => {
     const { db } = await setup()
     const indexes = db
-      .all<{ name: string }>(sql`SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = 'certificates'`)
+      .all<{ name: string }>(
+        sql`SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = 'certificates'`,
+      )
       .map((row) => row.name)
     expect(indexes).toContain('certificates_course_user_idx')
     expect(indexes).not.toContain('certificates_course_idx')
@@ -99,6 +103,54 @@ describe('a certificate names its learner', () => {
     // The other learner's certificate is not the one read, so the answer is not "revoked".
     const other = reissue(courseId, actor, Date.now(), db, 'learner-b')
     expect(other.ok === false ? other.error.code : 'ok').not.toBe('revoked')
+  })
+  it('creates the composite index before it drops the course-only one, so the table is never unconstrained', () => {
+    const raw = new Database(':memory:')
+    const real = createMigrationContext(
+      raw as unknown as Parameters<typeof createMigrationContext>[0],
+    )
+    raw.exec(`CREATE TABLE "certificates" (
+      "id" INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+      "course_id" INTEGER NOT NULL,
+      "code" TEXT NOT NULL,
+      "issued_at" TEXT NOT NULL,
+      "snapshot" TEXT NOT NULL
+    )`)
+    raw.exec(`CREATE UNIQUE INDEX "certificates_course_idx" ON "certificates" ("course_id")`)
+
+    const statements: string[] = []
+    let indexesAtDrop: string[] | null = null
+    const indexNames = () =>
+      (
+        raw
+          .prepare(
+            `SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = 'certificates'`,
+          )
+          .all() as { name: string }[]
+      ).map((entry) => entry.name)
+    const ctx = {
+      ...real,
+      raw: {
+        exec(statement: string) {
+          statements.push(statement)
+          if (/DROP\s+INDEX[^;]*"certificates_course_idx"/i.test(statement))
+            indexesAtDrop = indexNames()
+          real.raw.exec(statement)
+        },
+      },
+    } as unknown as Parameters<typeof certificateLearnerKeyMigration.up>[0]
+
+    certificateLearnerKeyMigration.up(ctx)
+
+    const created = statements.findIndex((s) =>
+      /CREATE UNIQUE INDEX[^;]*certificates_course_user_idx/i.test(s),
+    )
+    const dropped = statements.findIndex((s) => /DROP INDEX[^;]*certificates_course_idx/i.test(s))
+    expect(created).toBeGreaterThanOrEqual(0)
+    expect(dropped).toBeGreaterThanOrEqual(0)
+    expect(created).toBeLessThan(dropped)
+    // The stronger claim: at the instant the old index goes, the composite one is already there.
+    expect(indexesAtDrop).toContain('certificates_course_user_idx')
   })
 })
 
@@ -132,7 +184,11 @@ describe('migration 535', () => {
     const row = raw.prepare(`SELECT user_id FROM certificates`).get() as { user_id: string }
     expect(row.user_id).toBe('default')
     const indexes = (
-      raw.prepare(`SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = 'certificates'`).all() as {
+      raw
+        .prepare(
+          `SELECT name FROM sqlite_master WHERE type = 'index' AND tbl_name = 'certificates'`,
+        )
+        .all() as {
         name: string
       }[]
     ).map((entry) => entry.name)
