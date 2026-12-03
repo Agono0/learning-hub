@@ -600,6 +600,15 @@ export const en: Record<string, string> = {
   'l6.modes.skim': 'Skim',
   'l6.modes.study': 'Study',
   'l6.focus.held': '{value} notifications were held while you were focused.',
+  // 18.22 annotation review filters (ARV-002).
+  'l6.annotations.state.new': 'New',
+  'l6.annotations.state.kept': 'Kept',
+  'l6.annotations.state.discarded': 'Discarded',
+  'l6.annotations.hasCard.yes': 'Has a card',
+  'l6.annotations.hasCard.no': 'No card',
+  'l6.annotations.hasNote.yes': 'Has a note',
+  'l6.annotations.hasNote.no': 'No note',
+  'l6.annotations.filter.clear': 'Clear filters',
 
   'l6.data.consequence.file': 'Deleting the file removes the item and everything below it.',
   'l6.data.consequence.extractedText':
@@ -1308,6 +1317,14 @@ export const ar: Record<string, string> = {
   'l6.chunks.doneAuto': 'قُرئ حتى النهاية',
   'l6.chunks.started': 'بدأت',
   'l6.chunks.notStarted': 'لم يبدأ',
+  'l6.annotations.state.new': 'جديد',
+  'l6.annotations.state.kept': 'محتفظ به',
+  'l6.annotations.state.discarded': 'مُستبعد',
+  'l6.annotations.hasCard.yes': 'له بطاقة',
+  'l6.annotations.hasCard.no': 'بلا بطاقة',
+  'l6.annotations.hasNote.yes': 'له ملاحظة',
+  'l6.annotations.hasNote.no': 'بلا ملاحظة',
+  'l6.annotations.filter.clear': 'امسح عوامل التصفية',
   // تدفّق الصفحات وتنسيق القراءة (المواصفة 18/42).
   'l6.reader.flow.scroll': 'تمرير متصل',
   'l6.reader.flow.scrollHint': 'يمضي النص دون صفحات.',
