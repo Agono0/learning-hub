@@ -23,28 +23,31 @@ request**: `ci.yml` triggers on a push to `main` and on manual dispatch only, so
 your branch for you and `main`'s run after the merge is the first one. The commands:
 
 ```bash
-npm run typecheck          # every workspace's tsc --noEmit, in a loop over nine package configs
+npm run typecheck          # every workspace's tsc --noEmit
 npm run lint               # ESLint
 npm run format:check       # Prettier
 ```
 
-Tests are run per workspace and per file, not from the root:
+Tests run per workspace and per file, not from the root:
 
 ```bash
 npm run test --workspace @learning-hub/web -- tests/<file>.test.ts
-npm run test:e2e -- tests/e2e/<file>.test.ts
 ```
 
-Do not run the all-tests, all-builds or `npm run check` invocations locally as your gate: they
-give no whole-tree verdict, and on a small box they are the slowest way to learn the least. What
-actually verifies a change here - the per-workspace typecheck, what a killed compiler means, and
-why a root `npx vitest run` on an `apps/web` file never loads the file - is in
-[`docs/verifying-your-work.md`](docs/verifying-your-work.md), and the full command set is in
-[`docs/working-on-this-repo.md`](docs/working-on-this-repo.md).
+The E2E suite has its own layout and its own per-file form; `docs/TEST_INFRA.md` and
+`docs/working-on-this-repo.md` carry both, and neither is run from the root as a whole suite.
 
-`npm run typecheck` is a loop over nine package configs, not one command, and `apps/web` does not
-fit on a 2 GB machine; `bash scripts/project-partition-tsc.sh` runs a measured scoped one, and a
-compiler killed at exit 137 is `did-not-fit`, never green. The
+What actually verifies a change here - the per-workspace typecheck, what a killed compiler means,
+and why a root `npx vitest run` on an `apps/web` file never loads that file - is in
+[`docs/verifying-your-work.md`](docs/verifying-your-work.md).
+
+The `check` script in `package.json` chains the whole static set — typecheck, lint, the repo's guard
+scripts, spec and test hygiene, supply chain — and then the unit tests. Read it there for the current
+list rather than a copy of it here; it grows. It is not the local gate: run the static three above
+plus the per-file tests that cover your change.
+
+A whole-tree typecheck does not fit on a 2 GB machine; `bash scripts/project-partition-tsc.sh`
+runs a measured scoped one, and a compiler killed at exit 137 is `did-not-fit`, never green. The
 exact commands, the timeouts, and the generated files that fail a test after the merge are in
 [`docs/working-on-this-repo.md`](docs/working-on-this-repo.md).
 
