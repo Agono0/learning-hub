@@ -6,13 +6,21 @@
  * visible.
  */
 import React, { useCallback, useEffect, useState } from 'react'
+import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import type { Translator } from '@learning-hub/core/i18n/index'
 import { Badge, Button, Callout, EmptyState, Sheet, TextField } from '@/ui'
 import { useConfirm } from '@/components/ui/use-confirm'
 import { l7, type KeyView, type ScopeView } from '@/lib/l7-api'
 import { SecretOnce } from './SecretOnce'
 
-export function KeysPanel({ t }: { t: Translator['t'] }) {
+export function KeysPanel({
+  t,
+  workspaceId,
+}: {
+  t: Translator['t']
+  /** The workspace whose rules, endpoints or keys this panel shows. */
+  workspaceId: string
+}) {
   const [list, setList] = useState<KeyView[] | null>(null)
   const [scopes, setScopes] = useState<ScopeView[]>([])
   const [error, setError] = useState(false)
@@ -21,11 +29,11 @@ export function KeysPanel({ t }: { t: Translator['t'] }) {
   const { ask, confirmDialog } = useConfirm()
 
   const load = useCallback(() => {
-    l7.keys().then(setList, () => setError(true))
+    l7.keys(workspaceId).then(setList, () => setError(true))
   }, [])
   useEffect(load, [load])
   useEffect(() => {
-    l7.scopes().then(setScopes, () => setError(true))
+    l7.scopes(workspaceId).then(setScopes, () => setError(true))
   }, [])
 
   const revoke = async (k: KeyView) => {
@@ -39,7 +47,7 @@ export function KeysPanel({ t }: { t: Translator['t'] }) {
       }))
     )
       return
-    await l7.revokeKey(k.id).catch(() => setError(true))
+    await l7.revokeKey(workspaceId, k.id).catch(() => setError(true))
     load()
   }
 
@@ -79,7 +87,7 @@ export function KeysPanel({ t }: { t: Translator['t'] }) {
                 when:
                   k.lastUsedAt === null
                     ? t('l7.hooks.never')
-                    : new Date(k.lastUsedAt).toLocaleString(),
+                    : (formatMoment(new Date(k.lastUsedAt), currentAppLocale(), 'date-time') ?? ''),
               })}
             </div>
             {k.revokedAt === null && (
@@ -87,7 +95,7 @@ export function KeysPanel({ t }: { t: Translator['t'] }) {
                 <Button
                   variant="secondary"
                   onClick={() =>
-                    void l7.rotateKey(k.id).then(
+                    void l7.rotateKey(workspaceId, k.id).then(
                       (r) => {
                         setValue(r.value)
                         load()
@@ -148,7 +156,7 @@ function KeySheet({
   const save = async () => {
     setError(null)
     try {
-      onCreated((await l7.createKey(label, picked)).value)
+      onCreated((await l7.createKey(workspaceId, label, picked)).value)
     } catch (err) {
       setError(err instanceof Error && err.message ? err.message : t('l7.common.error'))
     }

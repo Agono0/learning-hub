@@ -92,7 +92,7 @@ export function RelatedPanel({
                 className="block w-full rounded-lg px-2 py-1.5 text-start text-xs transition-colors hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)"
               >
                 <span className="block truncate font-medium">{h.title}</span>
-                <span className="text-[10px] uppercase tracking-wide text-faint">
+                <span className="text-10 uppercase tracking-wide text-faint">
                   {KIND_LABEL[h.kind] ?? h.kind} · {Math.round(h.score * 100)}%
                 </span>
               </button>

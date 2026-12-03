@@ -60,6 +60,7 @@ interface LessonRow {
 function courseLessons(
   db: LearningHubDB,
   courseId: number,
+  learner: string,
 ): { units: (typeof units.$inferSelect)[]; lessons: LessonRow[] } {
   const courseUnits = db
     .select()
@@ -83,9 +84,12 @@ function courseLessons(
         .select()
         .from(lessonProgress)
         .where(
-          inArray(
-            lessonProgress.lessonId,
-            rows.map((l) => l.id),
+          and(
+            eq(lessonProgress.userId, learner),
+            inArray(
+              lessonProgress.lessonId,
+              rows.map((l) => l.id),
+            ),
           ),
         )
         .all()
@@ -104,7 +108,9 @@ function courseLessons(
       order: l.order,
       // skill ids: the lesson's primary skill plus none else stored as rows (LHCF skills live in content)
       skillIds: l.skillId !== null ? [l.skillId] : [],
-      status: (l.completedAt ? 'completed' : (statusOf.get(l.id) ?? 'not_started')) as LessonStatus,
+      // The learner's own row decides their status. `lessons.completedAt` is a single per-lesson
+      // column that another learner's completion sets, so it cannot answer "did THIS learner finish".
+      status: (statusOf.get(l.id) ?? 'not_started') as LessonStatus,
     }))
     .sort((a, b) => unitOrder.get(a.unitId)! - unitOrder.get(b.unitId)! || a.order - b.order)
   return { units: courseUnits, lessons: ordered }
@@ -172,13 +178,14 @@ export interface CatalogCourse {
 }
 
 /** Every course with progress — the catalog / "continue learning" rail. */
-export function listCourses(database?: LearningHubDB): CatalogCourse[] {
+export function listCourses(learner: string, database?: LearningHubDB): CatalogCourse[] {
   const db = database ?? getDb()
   const locked = currentLockedSkills(db)
   const certified = new Set(
     db
       .select({ courseId: certificates.courseId })
       .from(certificates)
+      .where(eq(certificates.userId, learner))
       .all()
       .map((c) => c.courseId),
   )
@@ -189,7 +196,7 @@ export function listCourses(database?: LearningHubDB): CatalogCourse[] {
     .innerJoin(tracks, eq(courses.trackId, tracks.id))
     .all()
   return rows.map(({ course, track }) => {
-    const { lessons: ls } = courseLessons(db, course.id)
+    const { lessons: ls } = courseLessons(db, course.id, learner)
     const nextId = nextLessonId(ls as LessonFacts[], locked)
     const next = ls.find((l) => l.id === nextId)
     return {
@@ -263,15 +270,16 @@ export interface CourseOverview {
 /** Everything the course page shows. Null when the course does not exist. */
 export function getCourseOverview(
   courseId: number,
+  learner: string,
   database?: LearningHubDB,
 ): CourseOverview | null {
   const db = database ?? getDb()
-  const base = listCourses(db).find((c) => c.id === courseId)
+  const base = listCourses(learner, db).find((c) => c.id === courseId)
   if (!base) return null
   const row = db.select().from(courses).where(eq(courses.id, courseId)).get()!
   const spec = row.spec as LhcfCourse | null
   const locked = currentLockedSkills(db)
-  const { units: courseUnits, lessons: ls } = courseLessons(db, courseId)
+  const { units: courseUnits, lessons: ls } = courseLessons(db, courseId, learner)
   const exerciseCount = new Map(
     db
       .select({ id: lessons.id, content: lessons.content })
@@ -292,8 +300,14 @@ export function getCourseOverview(
     .where(eq(courseExamAttempts.courseId, courseId))
     .all().length
   const best = bestExamScore(db, courseId)
+  // Scoped by learner: a course can hold one certificate per learner, so a lookup by course alone
+  // would hand the first learner's certificate to the second (22.9 REL-1003).
   const issued =
-    db.select().from(certificates).where(eq(certificates.courseId, courseId)).get() ?? null
+    db
+      .select()
+      .from(certificates)
+      .where(and(eq(certificates.courseId, courseId), eq(certificates.userId, learner)))
+      .get() ?? null
   const rules = spec?.certificate ?? {
     minLessonCompletion: 1,
     requireFinalExam: true,
@@ -370,13 +384,17 @@ export interface LessonView {
 }
 
 /** Everything the lesson player needs. Null when the lesson does not exist. */
-export function getLessonView(lessonId: number, database?: LearningHubDB): LessonView | null {
+export function getLessonView(
+  lessonId: number,
+  learner: string,
+  database?: LearningHubDB,
+): LessonView | null {
   const db = database ?? getDb()
   const lesson = db.select().from(lessons).where(eq(lessons.id, lessonId)).get()
   if (!lesson) return null
   const unit = db.select().from(units).where(eq(units.id, lesson.unitId)).get()!
   const course = db.select().from(courses).where(eq(courses.id, unit.courseId)).get()!
-  const { lessons: ls } = courseLessons(db, course.id)
+  const { lessons: ls } = courseLessons(db, course.id, learner)
   const index = ls.findIndex((l) => l.id === lessonId)
   const cardIds = lesson.content?.cardIds ?? []
   const cardRows = cardIds.length
@@ -400,7 +418,11 @@ export function getLessonView(lessonId: number, database?: LearningHubDB): Lesso
       .filter((c): c is NonNullable<typeof c> => Boolean(c?.content.exercise) && !c!.suspended)
       .map((c) => ({ cardId: c.id, exercise: c.content.exercise!, due: c.due, reps: c.reps })),
     progress:
-      db.select().from(lessonProgress).where(eq(lessonProgress.lessonId, lessonId)).get() ?? null,
+      db
+        .select()
+        .from(lessonProgress)
+        .where(and(eq(lessonProgress.userId, learner), eq(lessonProgress.lessonId, lessonId)))
+        .get() ?? null,
     prevLessonId: ls[index - 1]?.id ?? null,
     nextLessonId: ls[index + 1]?.id ?? null,
   }
@@ -413,13 +435,13 @@ export function getLessonView(lessonId: number, database?: LearningHubDB): Lesso
  * event, not a recording of the session (LMS-206 rule 1). `lesson_progress.time_spent_sec` stays in
  * the schema so no stored row is lost, and nothing writes it any more.
  */
-export function startLesson(lessonId: number, database?: LearningHubDB): void {
+export function startLesson(lessonId: number, learner: string, database?: LearningHubDB): void {
   withTransaction((tx) => {
     const stamp = now()
     const existing = tx
       .select()
       .from(lessonProgress)
-      .where(eq(lessonProgress.lessonId, lessonId))
+      .where(and(eq(lessonProgress.userId, learner), eq(lessonProgress.lessonId, lessonId)))
       .get()
     if (existing) {
       tx.update(lessonProgress)
@@ -427,7 +449,9 @@ export function startLesson(lessonId: number, database?: LearningHubDB): void {
         .where(eq(lessonProgress.id, existing.id))
         .run()
     } else {
-      tx.insert(lessonProgress).values({ lessonId, startedAt: stamp, updatedAt: stamp }).run()
+      tx.insert(lessonProgress)
+        .values({ lessonId, userId: learner, startedAt: stamp, updatedAt: stamp })
+        .run()
     }
   }, database)
 }
@@ -438,6 +462,7 @@ export function startLesson(lessonId: number, database?: LearningHubDB): void {
  */
 export function completeLesson(
   lessonId: number,
+  learner: string,
   opts: { reflections?: string[] } = {},
   database?: LearningHubDB,
 ): boolean {
@@ -449,7 +474,7 @@ export function completeLesson(
     const existing = tx
       .select()
       .from(lessonProgress)
-      .where(eq(lessonProgress.lessonId, lessonId))
+      .where(and(eq(lessonProgress.userId, learner), eq(lessonProgress.lessonId, lessonId)))
       .get()
     const values = {
       status: 'completed' as const,
@@ -461,7 +486,7 @@ export function completeLesson(
       tx.update(lessonProgress).set(values).where(eq(lessonProgress.id, existing.id)).run()
     else
       tx.insert(lessonProgress)
-        .values({ ...values, lessonId, startedAt: stamp })
+        .values({ ...values, lessonId, userId: learner, startedAt: stamp })
         .run()
     if (firstTime)
       tx.update(lessons).set({ completedAt: stamp }).where(eq(lessons.id, lessonId)).run()
@@ -470,11 +495,11 @@ export function completeLesson(
 }
 
 /** Re-open a completed lesson (status back to in progress). */
-export function reopenLesson(lessonId: number, database?: LearningHubDB): void {
+export function reopenLesson(lessonId: number, learner: string, database?: LearningHubDB): void {
   withTransaction((tx) => {
     tx.update(lessonProgress)
       .set({ status: 'in_progress', completedAt: null, updatedAt: now() })
-      .where(eq(lessonProgress.lessonId, lessonId))
+      .where(and(eq(lessonProgress.userId, learner), eq(lessonProgress.lessonId, lessonId)))
       .run()
     tx.update(lessons).set({ completedAt: null }).where(eq(lessons.id, lessonId)).run()
   }, database)
@@ -505,6 +530,7 @@ export function lessonIdForCard(cardId: number, database?: LearningHubDB): numbe
 export function recordLessonAttempt(
   lessonId: number,
   correct: boolean,
+  learner: string,
   database?: LearningHubDB,
 ): void {
   withTransaction((tx) => {
@@ -512,7 +538,7 @@ export function recordLessonAttempt(
     const existing = tx
       .select()
       .from(lessonProgress)
-      .where(eq(lessonProgress.lessonId, lessonId))
+      .where(and(eq(lessonProgress.userId, learner), eq(lessonProgress.lessonId, lessonId)))
       .get()
     if (existing) {
       tx.update(lessonProgress)
@@ -527,6 +553,7 @@ export function recordLessonAttempt(
       tx.insert(lessonProgress)
         .values({
           lessonId,
+          userId: learner,
           startedAt: stamp,
           updatedAt: stamp,
           attempts: 1,
@@ -597,10 +624,11 @@ export function recordExamAttempt(
  */
 export function issueCertificate(
   courseId: number,
+  learner: string,
   database?: LearningHubDB,
 ): { issued: typeof certificates.$inferSelect | null; missing: string[] } {
   const db = database ?? getDb()
-  const overview = getCourseOverview(courseId, db)
+  const overview = getCourseOverview(courseId, learner, db)
   if (!overview) return { issued: null, missing: ['Course not found'] }
   if (overview.certificate.issued) return { issued: overview.certificate.issued, missing: [] }
   if (!overview.certificate.eligible) return { issued: null, missing: overview.certificate.missing }
@@ -615,6 +643,7 @@ export function issueCertificate(
       .insert(certificates)
       .values({
         courseId,
+        userId: learner,
         code: certificateCode(),
         issuedAt: issuedAtNow,
         expiresAt: expiryFrom(issuedAtNow, validity?.months ?? null),

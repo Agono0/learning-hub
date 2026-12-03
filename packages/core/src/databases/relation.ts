@@ -68,3 +68,61 @@ export function relatedRows(
     .map((id) => lookup(id))
     .filter((row): row is DatabaseRow => !!row && row.deletedAt === null)
 }
+
+// ─── The write side (DBS-120 rules 4 to 6) ──────────────────────────────────
+
+/**
+ * The reverse side of a relation: which rows point at `targetId`.
+ *
+ * A relation that only reads forwards is half a relation, so the grid needs to answer "what
+ * links here" from the same cells it already renders. `rows` is the caller's projection of the
+ * target database (row id and the relation cell's value), which keeps this layer free of the
+ * storage shape: the repo builds the pairs, this decides the answer.
+ */
+export function reverseRelations(input: {
+  rows: readonly { id: string; value: CellValue }[]
+  targetId: string
+}): string[] {
+  if (!input.targetId) return []
+  return input.rows
+    .filter(
+      (row) => row.id !== input.targetId && relationTargets(row.value).includes(input.targetId),
+    )
+    .map((row) => row.id)
+}
+
+/**
+ * Repair a dangling reference in place (DBS-120 rule 6).
+ *
+ * A dangling id stays in the cell until someone decides what it meant, so the repair is an
+ * explicit write: `replacement` points the cell at a live row, `null` drops the reference. Every
+ * other target is kept in order, and the result is deduplicated and bounded like any other
+ * relation write, so a repair can never produce a cell the normal write path would refuse.
+ */
+export function repairRelation(
+  value: CellValue,
+  danglingId: string,
+  replacement: string | null,
+): string[] {
+  if (!danglingId) return relationTargets(value)
+  const kept = relationTargets(value).filter((id) => id !== danglingId)
+  const next = replacement === null ? kept : [...kept, replacement]
+  return relationTargets(next)
+}
+
+/**
+ * Relation-aware filtering (DBS-121): whether a cell points at any of `wanted`, or at all of
+ * them. `all` is what makes a "linked to both" filter possible; the grid offers `any` because
+ * that is the one a saved view needs most.
+ */
+export function relationMatches(
+  value: CellValue,
+  wanted: readonly string[],
+  mode: 'any' | 'all' = 'any',
+): boolean {
+  const targets = relationTargets(value)
+  if (wanted.length === 0) return targets.length === 0
+  return mode === 'all'
+    ? wanted.every((id) => targets.includes(id))
+    : wanted.some((id) => targets.includes(id))
+}

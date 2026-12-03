@@ -4,19 +4,19 @@
  * lets the learner pick one, and runs the page through TemplateActionHost so tap actions and the
  * once-per-address link confirmation work outside the builder.
  */
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import Link from 'next/link'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { loadInstalls, type StoredInstall } from '@learning-hub/core/template-package'
 import { Badge, Button, Callout, EmptyState, Panel } from '@/ui'
 import { TemplateActionHost } from '@/components/template-runtime/TemplateActionHost'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 const INSTALLS_KEY = 'learning-hub.template-installs.v1'
 
 export default function LearnPage() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const [installs, setInstalls] = useState<StoredInstall[] | null>(null)
   const [unreadable, setUnreadable] = useState(false)
   const [openId, setOpenId] = useState<string | null>(null)

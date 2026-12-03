@@ -6,11 +6,11 @@
  * page's surface shows the app's pair instead, without a warning and without changing what the page
  * stored. The chosen step is written back as the token name, never as a colour.
  */
-import React, { useMemo } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+import React from 'react'
 import { PAGE_ACCENT_STEPS, pageAccent, type AccentStep } from '@learning-hub/core/pages/accent'
 import { useStoredSetting } from '@/lib/settings-store'
 import { cx } from '@/ui/cx'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function PageAccentPicker({
   value,
@@ -22,7 +22,7 @@ export function PageAccentPicker({
   onChange: (name: string | null) => void
 }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t, dir } = useMemo(() => createTranslator(locale), [locale])
+  const { t, dir } = useAppTranslator(locale)
   const accent = pageAccent(value, surface)
   return (
     <div dir={dir} className="flex flex-wrap items-center gap-2">
@@ -43,7 +43,7 @@ export function PageAccentPicker({
               aria-label={t(`designer.accent.${step.name}`)}
               onClick={() => onChange(step.name)}
               className={cx(
-                'h-7 w-7 rounded-full border transition-shadow focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none',
+                'h-7 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 w-7 rounded-full border transition-shadow focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none',
                 chosen ? 'border-transparent ring-2 ring-(--ac-mid)' : 'border-black/10',
               )}
               style={{ backgroundColor: painted }}
@@ -63,7 +63,7 @@ export function PageAccentPicker({
           {t('designer.accent.none')}
         </button>
       </div>
-      <span className="text-[11px] text-tertiary">
+      <span className="text-11 text-tertiary">
         {accent.fellBack ? t('designer.accent.pair') : t('designer.accent.headingsLinks')}
       </span>
     </div>

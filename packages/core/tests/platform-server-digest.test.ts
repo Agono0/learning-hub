@@ -3,9 +3,11 @@ import {
   buildDigestSummary,
   DIGEST_WINDOW_MS,
   digestPushBody,
+  digestNoticeLines,
   digestPushLogLine,
   digestWindow,
   NO_TARGETS_LINE,
+  NO_WEBHOOK_TARGETS_PUSH_LINE,
   planDigest,
   type WeeklyNumbers,
 } from '../src/platform-server/digest'
@@ -81,5 +83,26 @@ describe('weekly digest fan-out plan (PLAT-1772)', () => {
   it('reports the device count in the push log line', () => {
     expect(digestPushLogLine(2)).toBe('[digest] push sent to 2 device(s)')
     expect(digestPushLogLine(0)).toBe('[digest] push sent to 0 device(s)')
+  })
+})
+
+describe('what a digest run says it did (PLAT-1772)', () => {
+  it('says nothing was sent only when nothing is sent', () => {
+    expect(digestNoticeLines(planDigest({ webhookTargets: 0, pushConfigured: false }))).toEqual([
+      NO_TARGETS_LINE,
+    ])
+  })
+
+  it('does not say "nothing sent" on a run that pushes', () => {
+    // The line this replaces was printed for every run with no webhook targets, including one that
+    // then pushed to devices: a false record of what the run did.
+    const lines = digestNoticeLines(planDigest({ webhookTargets: 0, pushConfigured: true }))
+    expect(lines).toEqual([NO_WEBHOOK_TARGETS_PUSH_LINE])
+    expect(lines.join(' ')).not.toContain('nothing sent')
+  })
+
+  it('says nothing extra when it has webhook targets', () => {
+    expect(digestNoticeLines(planDigest({ webhookTargets: 2, pushConfigured: true }))).toEqual([])
+    expect(digestNoticeLines(planDigest({ webhookTargets: 1, pushConfigured: false }))).toEqual([])
   })
 })

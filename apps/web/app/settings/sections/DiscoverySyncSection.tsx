@@ -26,7 +26,7 @@ import {
   SETTINGS_REGISTRY,
   chooseSessionBudgetBytes,
   checkInstanceName,
-  createTranslator,
+  formatNumber,
   parseWholeNumber,
   resolveDiscoverySettings,
   type BudgetNotice,
@@ -35,6 +35,7 @@ import {
 import { SectionHeader } from '@/components/ui/section-header'
 import { Toggle } from '@/ui'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 type T = (key: string, params?: Record<string, string | number>) => string
 
@@ -127,11 +128,11 @@ function BudgetRow({ t, locale }: { t: T; locale: string }) {
 
   const minMb = toMb(def.min ?? 0)
   const maxMb = toMb(def.max ?? 0)
-  const fmt = new Intl.NumberFormat(locale, { maximumFractionDigits: 1 })
+  const fmt = (n: number) => formatNumber(n, locale, { maximumFractionDigits: 1 })
   const readout =
     bytes >= 1024 * MB
-      ? t('settings.sync.sessionBudget.readoutGb', { gb: fmt.format(bytes / (1024 * MB)) })
-      : t('settings.sync.sessionBudget.readoutMb', { mb: fmt.format(toMb(bytes)) })
+      ? t('settings.sync.sessionBudget.readoutGb', { gb: fmt(bytes / (1024 * MB)) })
+      : t('settings.sync.sessionBudget.readoutMb', { mb: fmt(toMb(bytes)) })
 
   const commit = () => {
     const n = parseWholeNumber(text)
@@ -202,7 +203,7 @@ function BudgetRow({ t, locale }: { t: T; locale: string }) {
 
 export function DiscoverySyncSection() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const enabled = useStoredSetting<boolean>('discovery.enabled')
   const advertise = useStoredSetting<boolean>('discovery.advertise')
   const backgroundScan = useStoredSetting<boolean>('discovery.background-scan')

@@ -433,6 +433,41 @@ describe('member list and role changes (ADX-001)', () => {
     })
   })
 
+  it('lets an admin lower their own role only while another admin remains (PRM-105)', () => {
+    const admin = member({ id: 'a', role: 'admin' })
+    const ok = decideRoleChange({
+      actor: admin,
+      target: admin,
+      newRole: 'editor',
+      ownerCount: 1,
+      otherAdminCount: 1,
+    })
+    expect(ok).toMatchObject({
+      ok: true,
+      audit: { action: 'member.self_demoted', self: true, oldRole: 'admin', newRole: 'editor' },
+    })
+    const last = decideRoleChange({ actor: admin, target: admin, newRole: 'editor', ownerCount: 1 })
+    expect(last).toMatchObject({ ok: false })
+    if (!last.ok) expect(last.reason).toMatch(/last admin/)
+  })
+
+  it('refuses self-promotion and an owner changing their own role (PRM-105)', () => {
+    const admin = member({ id: 'a', role: 'admin' })
+    expect(
+      decideRoleChange({
+        actor: admin,
+        target: admin,
+        newRole: 'owner',
+        ownerCount: 1,
+        otherAdminCount: 2,
+      }),
+    ).toMatchObject({ ok: false })
+    const editor = member({ id: 'e', role: 'editor' })
+    expect(
+      decideRoleChange({ actor: editor, target: editor, newRole: 'admin', ownerCount: 1 }),
+    ).toMatchObject({ ok: false })
+  })
+
   it('refuses a change that strips the last owner, naming the fix (rule 6)', () => {
     const owner = member({ id: 'o', role: 'owner' })
     const admin = member({ id: 'a', role: 'admin' })

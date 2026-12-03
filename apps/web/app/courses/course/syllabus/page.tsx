@@ -11,12 +11,12 @@
 import React, { Suspense, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import type { CourseOutline, OutlineFinding, OutlineProgress } from '@learning-hub/core/courses'
 import { OutlineListView } from '@/components/CourseOutlinePanel'
 import { useIdParam } from '@/lib/use-id-param'
 import { apiGet } from '@/lib/transport'
 import { Button } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface OutlineResponse {
   outline: CourseOutline
@@ -27,7 +27,7 @@ interface OutlineResponse {
 function PrintableSyllabus() {
   const courseId = useIdParam()
   const lang = useSearchParams().get('lang') === 'ar' ? 'ar' : 'en'
-  const t = createTranslator(lang)
+  const t = useAppTranslator(lang)
   const [status, setStatus] = useState<'loading' | 'ready' | 'error' | 'missing'>(
     courseId === null ? 'missing' : 'loading',
   )
@@ -55,7 +55,7 @@ function PrintableSyllabus() {
   }, [courseId])
 
   return (
-    <main className="mx-auto max-w-3xl space-y-4 p-6 print:p-0" dir={t.dir}>
+    <div className="mx-auto max-w-3xl space-y-4 p-6 print:p-0" dir={t.dir}>
       <div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
         <Link
           className="text-sm text-secondary underline"
@@ -102,7 +102,7 @@ function PrintableSyllabus() {
           <OutlineListView outline={data.outline} locale={lang} />
         </article>
       ) : null}
-    </main>
+    </div>
   )
 }
 

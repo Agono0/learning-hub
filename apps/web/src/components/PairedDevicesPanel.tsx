@@ -6,12 +6,12 @@
  * says so, because trust here is easy to mistake for sign-in.
  */
 import { useCallback, useEffect, useState } from 'react'
-import { createTranslator } from '@learning-hub/core'
 import { MonitorSmartphone, ShieldCheck } from 'lucide-react'
 import { Badge, Button, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { PairingFlow } from '@/components/PairingFlow'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface PairedDevice {
   deviceId: string
@@ -32,7 +32,7 @@ function formatWhen(iso: string, locale: string): string {
 export function PairedDevicesPanel({ locale: localeProp }: { locale?: string }) {
   const stored = useStoredSetting<string>('language.locale')
   const locale = localeProp ?? stored ?? 'en'
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const [devices, setDevices] = useState<PairedDevice[] | null>(null)
   const [failed, setFailed] = useState(false)
   const [revokeError, setRevokeError] = useState(false)
@@ -61,7 +61,7 @@ export function PairedDevicesPanel({ locale: localeProp }: { locale?: string }) 
   }
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-6">
+    <div className="flex flex-col gap-6">
       <PageHeader
         title={t('devices.title')}
         subtitle={t('devices.subtitle')}
@@ -139,6 +139,6 @@ export function PairedDevicesPanel({ locale: localeProp }: { locale?: string }) 
           </ul>
         </section>
       )}
-    </main>
+    </div>
   )
 }

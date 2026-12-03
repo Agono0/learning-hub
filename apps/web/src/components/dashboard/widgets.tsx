@@ -20,6 +20,7 @@
  * only.
  */
 import { DASHBOARD_ORDER_KEY, mergeWidgetOrder, parseSavedOrder } from './widget-order'
+import { formatAppNumber } from '@/lib/format'
 import React from 'react'
 import Link from 'next/link'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
@@ -62,6 +63,7 @@ import { queryKeys } from '@/lib/query-keys'
 import { useDashCopy, type DashCopy } from '@/lib/dashboard-copy'
 import { DailyLoopWidget } from './DailyLoopWidget'
 import { AnalyticsGlimpseWidget } from './AnalyticsGlimpseWidget'
+import { RecentPinnedWidget } from './RecentPinnedWidget'
 
 export interface WidgetProps {
   data: DashboardData
@@ -95,6 +97,9 @@ interface PluginWidgetDef {
  * the motion law (never animate box-shadow).
  */
 const TILE_LIFT: TargetAndTransition = { y: -2, transition: claySpring }
+
+/** How many days the timeline widget asks for and names in its empty message. */
+const TIMELINE_DAYS = 7
 
 /**
  * Root `<section>` for the half-width dashboard tiles with a shared hover
@@ -139,7 +144,7 @@ export function HoverLiftSection({
  */
 function CountUpValue({ value }: { value: number }) {
   const ref = useGsapCountUp(value)
-  return <span ref={ref}>{value.toLocaleString()}</span>
+  return <span ref={ref}>{formatAppNumber(value)}</span>
 }
 
 function StatsWidget({ data: d }: WidgetProps) {
@@ -533,7 +538,7 @@ function ActivityTimelineWidget(_props: WidgetProps) {
   const [expanded, setExpanded] = React.useState(false)
   const { data, isLoading, isError, error } = useQuery<{ entries: TimelineEntry[] }>({
     queryKey: ['timeline', 7],
-    queryFn: () => apiGet('/api/timeline?days=7'),
+    queryFn: () => apiGet(`/api/timeline?days=${TIMELINE_DAYS}`),
     staleTime: 30_000,
   })
   const entries = data?.entries ?? []
@@ -573,7 +578,8 @@ function ActivityTimelineWidget(_props: WidgetProps) {
         <p className="mt-3 text-sm text-tertiary">
           {c(
             'dash.timeline.empty',
-            'Nothing logged in the last 7 days — your reviews, focus sessions and planted trees will appear here.',
+            `Nothing logged in the last ${TIMELINE_DAYS} days — your reviews, focus sessions and planted trees will appear here.`,
+            { days: TIMELINE_DAYS },
           )}
         </p>
       ) : (
@@ -916,6 +922,7 @@ function PrototypeExemplarWidget(_props: WidgetProps) {
 /* ── registry ─────────────────────────────────────────────────────────────── */
 
 import { timerWidgetDef } from './TimerWidget'
+import { formatAppNumber } from '@/lib/format'
 
 export const BUILT_IN_WIDGETS: WidgetDef[] = [
   { id: 'daily-loop', title: 'Review loop', span: 'full', component: DailyLoopWidget },
@@ -923,6 +930,7 @@ export const BUILT_IN_WIDGETS: WidgetDef[] = [
   timerWidgetDef,
   { id: 'open-loops', title: 'Open loops', span: 'full', component: OpenLoopsWidget },
   { id: 'quote', title: 'Daily quote', span: 'half', component: QuoteWidget },
+  { id: 'recent-pinned', title: 'Recent and pinned', span: 'half', component: RecentPinnedWidget },
   { id: 'agenda', title: "Today's agenda", span: 'half', component: AgendaWidget },
   { id: 'timeline', title: 'Activity', span: 'half', component: ActivityTimelineWidget },
   { id: 'insights', title: 'Insights', span: 'half', component: InsightsWidget },

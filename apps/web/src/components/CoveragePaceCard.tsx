@@ -7,15 +7,15 @@
  * render) and sent to the server, so the count never depends on the server's UTC day. Loading, error and
  * "no exam" states all say what to do next.
  */
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { CalendarClock } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core'
 import { dayKeyInZone, dayLengthHours } from '@learning-hub/core/planning-zones/index'
 import { apiGet } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useCalendarPrefs } from '@/lib/use-calendar-prefs'
 import { Button, LoadingStatus, Skeleton, TextField } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 type Pace =
   | { kind: 'review-only' }
@@ -42,7 +42,7 @@ interface PaceResponse {
 
 export function CoveragePaceCard({ courseId }: { courseId: number }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t, dir } = useMemo(() => createTranslator(locale), [locale])
+  const { t, dir } = useAppTranslator(locale)
   // Read in an effect so server and first client render match (no hydration mismatch).
   // The resolver owns the zone and its device fallback.
   const { zone: savedZone } = useCalendarPrefs()

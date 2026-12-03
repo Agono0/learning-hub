@@ -151,6 +151,13 @@ The single place decisions live. Both sides of the push read and append here.
 - **Scope:** Every lane and every merger.
 - **Status:** Active.
 
+## 2026-12-02 - This file records decisions; it does not outrank a person
+
+- **Decision:** A ruling recorded here is the record of a decision, not a constitution. It does not outrank a current instruction from the user's channel or from the agent coordinating the work. When a block here conflicts with a current instruction, the block loses and is amended by appending a new block that names which one it supersedes.
+- **Why:** The header said a ruling here outranks a ruling in a chat, which would let a repo file grant itself authority over the people working in it. Authority comes from the person, not from the document that records what they decided.
+- **Scope:** Every lane and both integration sides.
+- **Status:** Active.
+
 ## 2026-12-02 - The i18n read-site sweep is per key, not per file
 
 - **Decision:** The read-site sweep is per key and checks every call site, not per file.
@@ -241,9 +248,26 @@ The single place decisions live. Both sides of the push read and append here.
 - **Why:** A named instance rots the moment a member is added, renamed or removed. The test keeps passing while covering less than it claims, and the number it encodes is never checked against the collection again.
 - **Scope:** Exam partial-credit refusal and its tests.
 - **Status:** Decided.
+
 ## 2026-12-02 - Proprietary licence, all rights reserved
+
 - **Decision:** The repository is proprietary. `LICENSE` is replaced by an all-rights-reserved notice, copyright Abdelrhman Mohamed 2026, that grants no licence to anyone and names the prohibitions one per line: no copying, no modification, no redistribution, no derivative works, no commercial use, no sublicensing, no removing notices, and no use of the software or its source to train, fine-tune, distil, evaluate or benchmark machine-learning models or to build a dataset for that. It also states that no right is granted in the ideas, concepts, methods or designs described in the software. All 17 `package.json` files carry `"license": "SEE LICENSE IN LICENSE"` — chosen over `"UNLICENSED"` because it names the file that carries the terms, so npm and SPDX scanners read "proprietary, see LICENSE" rather than "unlicensed", and it stays correct if the terms are ever tightened. `THIRD-PARTY-NOTICES.md` is added and lists every LGPL, MPL and custom-licence dependency with its version. The README badge and its License section are updated to match.
 - **Why:** The user asked (WhatsApp, 2026-12-02 02:25 EET) that nobody be able to steal the code, modify the project, republish it or take the ideas. On visibility he reversed inside a minute: private at 02:26:31, then "طب خلاص" at 02:27:08, then public at 02:27:12, then the strictest licence at 02:27:23. The last instruction wins and it is public plus the strictest licence, and this block records the reversal rather than a settled preference, because it is not one. MIT granted everyone everything, which is the opposite of what he wants.
 - **Scope:** The whole `Agono0/learning-hub` tree: the licence text, every `package.json` license field, the third-party notices, and the README's licence statements. No product code changes.
 - **Status:** Active.
 - **Limits recorded with the decision, because they are part of it:** MIT was already granted to everyone who received an earlier snapshot, and it cannot be withdrawn from them; the two existing forks (`star4droid/learning-hub`, `ahmgomaa/learning-hub`) keep their MIT rights to the code as it stood. Copyright protects the expression, not the idea, so no licence stops someone reimplementing the concept from what they read. A public repo can still be forked through GitHub regardless of licence, which is why the README says so rather than the licence implying otherwise. The LGPL (libvips via sharp) and MPL (axe-core, lightningcss, web-push) dependencies are accepted as they are and are not to be swapped, rewritten or vendored in a modified form. `Agono0/gym-management-system` is not covered by this block; it is a four-author team project under Apache-2.0 and needs its own decision.
+
+## 2026-12-03 - An arrow about reading order mirrors; a coordinate does not
+
+- **Decision:** An arrow or chevron that means "next", "back", "open", "previous" or "continue" carries `rtl:-scale-x-100` (or `rtl:rotate-180`) on the icon, because it points along the reading direction; an icon that names an object or a machine action (undo, redo, reply, a media transport control) does not mirror. A hand-placed inset in a style object uses `insetInlineStart`, not `left`, whenever the bar or track it sits on sizes itself with `width`. Physical coordinates stay physical where the coordinate _is_ the surface: a canvas node, a projected graph position, a time axis, a numeric chart axis, a virtualised row pinned to both edges, an offscreen a11y honeypot, and a transform-centering pair (`left-1/2 -translate-x-1/2`) whose container is the element it centres on.
+- **Why:** `<html dir>` follows the locale already, so flex, grid and logical utilities mirror by themselves; what stays broken in Arabic is exactly the physical residue a class ratchet counts plus the two things it cannot see - an arrow drawn pointing one way, and an inset written by hand. `left: 65%` on a bar that fills by `width` drifts to the far end in Arabic while the fill it annotates starts at the near end. The centering pair is the one physical inset that is correct in both directions: `left-1/2` with `-translate-x-1/2` measures from the same edge the transform pulls back toward, and converting only the inset would push the element a half-width the wrong way.
+- **Scope:** `apps/web` navigation icons and inline insets; `apps/web/tests/rtl/mirrored-navigation.test.ts` is the ratchet, and `physical-direction-baseline.json` falls from 120 occurrences in 54 files to 8 in 7, each named above.
+- **Status:** Active.
+
+## 2026-12-03 - Built-in page starters are package data, and the new page button uses them
+
+- **Decision:** The gallery's built-in starter set is static data in `packages/core/src/templates/builtins/` (six starters, English and Arabic, no artwork, no links out), addressed by an id prefixed `builtin:`. Three callers read it and none keeps its own copy: `GET /api/templates` lists the workspace's templates first and the starters after them, `POST /api/templates {action:'create-page'}` creates a page from a starter, and `POST /api/pages {starterId}` is the new page flow. A starter is never a `page_templates` row, so it cannot be saved over, versioned or deleted; delete answers 409 `built_in` rather than 404, because a caller was just shown the card.
+- **Why:** PGS-124 promises "built in, personal and imported templates", and `page_templates.builtIn` was always false: a new workspace opened the gallery on "No templates yet", and the new page button posted `{title:'Untitled page'}`, so a learner's first minute in the product was an empty editor. The starters give that button something to create: a Cornell note, a lecture capture, a course hub, an exam plan, a reading note, a weekly review, each with the sections, prompts and review steps already written.
+- **Scope:** `packages/core/src/templates/builtins/`, `apps/web/src/server/handlers/templates/route.ts`, `apps/web/src/server/handlers/pages/route.ts`, `apps/web/src/components/pages/NewPageStarterPicker.tsx`, `PageWorkspace.tsx`, `TemplateGallery.tsx`, their tests. No migration, no schema change, no new dependency.
+- **Status:** Active.
+- **Not decided here:** whether a starter may also create child pages or seed cards. It does neither; a starter writes one page body.

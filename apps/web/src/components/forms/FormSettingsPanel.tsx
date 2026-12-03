@@ -20,9 +20,9 @@ import {
 } from '@learning-hub/core/forms'
 import { apiSend } from '@/lib/transport'
 import { formatBytes } from '@/lib/form-fill'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { platformMarkState } from '@learning-hub/core/forms'
 import { Button, Callout, SelectField, TextField, Toggle } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 const MB = 1024 * 1024
 
@@ -48,7 +48,14 @@ export function FormSettingsPanel({
   /** The reader's locale for the timed copy; English until the workspace is. */
   locale?: string
 }) {
-  const tr = createTranslator(locale)
+  const tr = useAppTranslator(locale)
+  // ORP-001: the limit the owner chose, held in the panel until saved with the
+  // rest of the settings.
+  const [oneResponsePer, setOneResponsePer] = useState<'off' | 'account' | 'email'>(
+    settings.oneResponsePer === 'account' || settings.oneResponsePer === 'email'
+      ? settings.oneResponsePer
+      : 'off',
+  )
   // PMK-001: the mark's state, decided by the same function the public page
   // reads. No stored plan exists yet, so the resolver answers for the free
   // plan, which is also the default for an unknown plan (ENT-002 rule 8).
@@ -140,6 +147,24 @@ export function FormSettingsPanel({
           Delivery follows your Notification Center settings (channel: Form responses): quiet hours,
           do not disturb and the daily cap all apply.
         </p>
+      </fieldset>
+
+      {/* ORP-001: the limit, its two strengths named in words, and the stated
+          weakness beside it (ORP-002: the owner chooses the trade knowingly,
+          never by default). */}
+      <fieldset className="panel space-y-3">
+        <legend className="font-semibold">{tr.t('l7.forms.oneResponse.label')}</legend>
+        <SelectField
+          label={tr.t('l7.forms.oneResponse.label')}
+          hint={tr.t('l7.forms.oneResponse.help')}
+          value={oneResponsePer}
+          onChange={(e) => setOneResponsePer(e.target.value as 'off' | 'account' | 'email')}
+        >
+          <option value="off">{tr.t('l7.forms.oneResponse.off')}</option>
+          <option value="account">{tr.t('l7.forms.oneResponse.account')}</option>
+          <option value="email">{tr.t('l7.forms.oneResponse.email')}</option>
+        </SelectField>
+        <p className="text-xs text-tertiary">{tr.t('l7.forms.oneResponse.turnedOn')}</p>
       </fieldset>
 
       {/* PMK-001 rule 2: the mark's state, said plainly on every plan. On free

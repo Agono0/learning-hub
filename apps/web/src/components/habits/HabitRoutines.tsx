@@ -17,7 +17,6 @@ import {
   ROUTINE_MAX_STEPS,
   beginStep,
   closeIfStale,
-  createTranslator,
   endRoutineEarly,
   finishStep,
   formatNumber,
@@ -27,6 +26,7 @@ import {
   type Routine,
   type RoutineRun,
 } from '@learning-hub/core'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 const ROUTINES_KEY = 'habit.routines.v1'
 const RUN_KEY = 'habit.routine-run.v1'
@@ -48,7 +48,7 @@ function save(key: string, value: unknown) {
 }
 
 export function HabitRoutines({ locale }: { locale: string }) {
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const [routines, setRoutines] = useState<Routine[]>([])
   const [run, setRun] = useState<RoutineRun | null>(null)
   const [name, setName] = useState('')

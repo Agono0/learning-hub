@@ -31,6 +31,7 @@ import {
   Sparkles,
   Zap,
 } from 'lucide-react'
+import { MotionSurface } from '@/motion'
 
 export function SystemDynamicsStudio() {
   const [activeScenario, setActiveScenario] = useState<SystemDynamicsScenario>(
@@ -159,13 +160,13 @@ export function SystemDynamicsStudio() {
   }
 
   return (
-    <div className="space-y-6 max-w-6xl mx-auto pb-12">
+    <MotionSurface id="studio.system-dynamics" className="space-y-6 max-w-6xl mx-auto pb-12">
       {/* Studio Header Banner */}
       <Panel className="space-y-3 border-s-4 border-l-cyan-500">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
-              <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-cyan-500/15 text-cyan-800 dark:text-cyan-300 border border-cyan-500/30">
+              <span className="px-2 py-0.5 rounded text-11 font-semibold bg-cyan-500/15 text-cyan-800 dark:text-cyan-300 border border-cyan-500/30">
                 Forrester (1968) · Sterman (2000) · Meadows (2008) · Senge (1990)
               </span>
               <span className="text-xs text-tertiary">System Dynamics Studio</span>
@@ -199,13 +200,13 @@ export function SystemDynamicsStudio() {
             <div
               key={scenario.id}
               onClick={() => handleSelectScenario(scenario)}
-              className={`cursor-pointer rounded-lg border p-3 transition-all ${
+              className={`cursor-pointer rounded-lg border p-3 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                 isSelected
                   ? 'border-cyan-500 bg-cyan-50/40 dark:bg-cyan-950/20 shadow-xs'
                   : 'border-neutral-200 dark:border-(--hub-border) bg-surface hover:bg-surface-elevated'
               }`}
             >
-              <div className="flex items-center justify-between text-[11px] font-medium text-tertiary">
+              <div className="flex items-center justify-between text-11 font-medium text-tertiary">
                 <span className="uppercase">{scenario.difficulty}</span>
                 <span>{scenario.stocks.length} Stocks</span>
               </div>
@@ -327,7 +328,7 @@ export function SystemDynamicsStudio() {
                       </select>
                     </div>
                     <p className="text-xs text-secondary">{stock.description}</p>
-                    <div className="text-[11px] font-medium text-cyan-700 dark:text-cyan-400">
+                    <div className="text-11 font-medium text-cyan-700 dark:text-cyan-400">
                       Unit: {stock.unit} · Baseline Initial Value: {stock.initialValue}
                     </div>
                   </div>
@@ -362,7 +363,7 @@ export function SystemDynamicsStudio() {
                       </select>
                     </div>
                     <p className="text-xs text-secondary">{flow.formulaDescription}</p>
-                    <div className="text-[11px] font-medium text-emerald-700 dark:text-emerald-400">
+                    <div className="text-11 font-medium text-emerald-700 dark:text-emerald-400">
                       Rate: {flow.defaultRate} {flow.unit}
                     </div>
                   </div>
@@ -372,7 +373,8 @@ export function SystemDynamicsStudio() {
 
             <div className="flex justify-end pt-2">
               <Button onClick={() => setActiveTab('loops')} variant="primary">
-                Next: Causal Loops &amp; Delays <ChevronRight className="h-3.5 w-3.5 ms-1" />
+                Next: Causal Loops &amp; Delays{' '}
+                <ChevronRight className="h-3.5 w-3.5 ms-1 rtl:-scale-x-100" />
               </Button>
             </div>
           </Panel>
@@ -438,7 +440,7 @@ export function SystemDynamicsStudio() {
 
                   <p className="text-xs text-secondary">{loop.explanation}</p>
                   {loop.delayDescription && (
-                    <div className="text-[11px] text-status-warning-text dark:text-amber-400 font-medium">
+                    <div className="text-11 text-status-warning-text dark:text-amber-400 font-medium">
                       Latent Lag: {loop.delayDescription} ({loop.delaySteps} steps)
                     </div>
                   )}
@@ -507,7 +509,8 @@ export function SystemDynamicsStudio() {
 
             <div className="flex justify-end pt-2">
               <Button onClick={() => setActiveTab('simulation')} variant="primary">
-                Next: Run Euler Dynamic Simulation <ChevronRight className="h-3.5 w-3.5 ms-1" />
+                Next: Run Euler Dynamic Simulation{' '}
+                <ChevronRight className="h-3.5 w-3.5 ms-1 rtl:-scale-x-100" />
               </Button>
             </div>
           </Panel>
@@ -553,7 +556,7 @@ export function SystemDynamicsStudio() {
                   onChange={(e) => setPolicyMultiplier(parseFloat(e.target.value))}
                   className="w-full"
                 />
-                <span className="text-[11px] text-tertiary">
+                <span className="text-11 text-tertiary">
                   Scale rate of primary driver flow ({activeScenario.flows[0]?.name})
                 </span>
               </div>
@@ -572,7 +575,7 @@ export function SystemDynamicsStudio() {
                   onChange={(e) => setSimulationSteps(parseInt(e.target.value, 10))}
                   className="w-full"
                 />
-                <span className="text-[11px] text-tertiary">
+                <span className="text-11 text-tertiary">
                   Total time horizon simulated under discrete Euler integration
                 </span>
               </div>
@@ -614,7 +617,7 @@ export function SystemDynamicsStudio() {
                                 {Math.round((step.stocks[s.id] ?? 0) * 100) / 100}
                               </td>
                             ))}
-                            <td className="p-2 text-[11px] font-medium text-cyan-700 dark:text-cyan-400">
+                            <td className="p-2 text-11 font-medium text-cyan-700 dark:text-cyan-400">
                               {step.dominantLoopId ?? 'None'}
                             </td>
                           </tr>
@@ -628,7 +631,7 @@ export function SystemDynamicsStudio() {
             <div className="flex justify-end pt-2">
               <Button onClick={() => setActiveTab('consolidation')} variant="primary">
                 Next: Consolidate Leverage Points &amp; FSRS Deck{' '}
-                <ChevronRight className="h-3.5 w-3.5 ms-1" />
+                <ChevronRight className="h-3.5 w-3.5 ms-1 rtl:-scale-x-100" />
               </Button>
             </div>
           </Panel>
@@ -687,7 +690,7 @@ export function SystemDynamicsStudio() {
                     key={card.id}
                     className="rounded border border-neutral-200 dark:border-(--hub-border) bg-surface p-2.5 text-xs space-y-1"
                   >
-                    <div className="flex items-center justify-between text-[11px] font-medium text-tertiary">
+                    <div className="flex items-center justify-between text-11 font-medium text-tertiary">
                       <span className="uppercase text-cyan-600 dark:text-cyan-400">
                         {card.cardType.replace(/_/g, ' ')}
                       </span>
@@ -706,6 +709,6 @@ export function SystemDynamicsStudio() {
           )}
         </div>
       )}
-    </div>
+    </MotionSurface>
   )
 }

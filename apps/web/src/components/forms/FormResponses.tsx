@@ -5,8 +5,14 @@
  * triage (new, read, archived), delete with an archive-first confirm, and the
  * CSV export. Each response reads as a list of question and answer pairs,
  * labelled from the form's current fields (choice ids shown as labels).
+ *
+ * Single-question answers (EMB-004) are shown here like any other response,
+ * marked so nobody mistakes one for a whole one, and counted apart from the
+ * complete responses: the completion rate leaves them out, and the line above
+ * the list says so (rule 9).
  */
 import React, { useCallback, useEffect, useState } from 'react'
+import { ratingSpec, ratingSummary } from '@learning-hub/core/forms'
 import { apiGet, apiSend } from '@/lib/transport'
 import {
   displayValue,
@@ -16,14 +22,24 @@ import {
   type SnapshotProperty,
 } from '@/lib/form-editor'
 import { currentAppLocale, formatMoment } from '@/lib/app-locale'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { Badge, Button, Callout, SelectField } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface Row {
   id: string
   status: 'new' | 'read' | 'archived'
   values: Record<string, unknown>
   createdAt: string
+  /** FPF-002: the fields a link filled, and whether the person changed them. */
+  prefill?: Record<string, { changed: boolean }> | null
+  /** 1 when the response answered one question from a single-question embed. */
+  partial?: number
+}
+
+/** Complete and single-question counts, as the inbox reports them. */
+interface Counts {
+  complete: number
+  partial: number
 }
 
 type Filter = 'all' | 'new' | 'read' | 'archived'
@@ -37,10 +53,11 @@ export function FormResponses({
   properties: SnapshotProperty[]
   initialFilter?: Filter
 }) {
-  const tr = createTranslator(currentAppLocale())
+  const tr = useAppTranslator(currentAppLocale())
   const [fields, setFields] = useState<EditorField[]>([])
   const [rows, setRows] = useState<Row[]>([])
   const [cursor, setCursor] = useState<string | null>(null)
+  const [counts, setCounts] = useState<Counts | null>(null)
   const [filter, setFilter] = useState<Filter>(initialFilter)
   const [deleting, setDeleting] = useState<string | null>(null)
   const [error, setError] = useState('')
@@ -58,7 +75,7 @@ export function FormResponses({
       const q = new URLSearchParams({ limit: '25' })
       if (filter !== 'all') q.set('status', filter)
       if (after) q.set('cursor', after)
-      const r = await apiGet<{ rows: Row[]; nextCursor: string | null }>(
+      const r = await apiGet<{ rows: Row[]; nextCursor: string | null; counts: Counts }>(
         `/api/forms/${formId}/responses?${q}`,
       )
       return r
@@ -75,6 +92,7 @@ export function FormResponses({
       setFields(f.fields)
       setRows(r.rows)
       setCursor(r.nextCursor)
+      setCounts(r.counts)
       setError('')
     } catch (e) {
       setError(e instanceof Error ? e.message : 'The responses could not be loaded')
@@ -145,12 +163,24 @@ export function FormResponses({
     }
   }
 
+  // A number field with a stated scale is a rating (RSF-001).
+  const ratingFields = fields.filter(
+    (f) => f.propertyType === 'number' && typeof f.rules.scale === 'number',
+  )
   const exportUrl = `/api/forms/${formId}/export.csv${filter === 'all' ? '' : `?status=${filter}`}`
   return (
     <section aria-labelledby="fr-title" className="space-y-3">
       <h2 id="fr-title" className="text-lg font-semibold">
         Responses
       </h2>
+      {counts ? (
+        <p className="text-sm text-tertiary">
+          {counts.complete} {counts.complete === 1 ? 'complete response' : 'complete responses'}
+          {counts.partial > 0
+            ? ` · ${counts.partial} single-question ${counts.partial === 1 ? 'answer' : 'answers'}, counted separately and left out of the completion rate`
+            : ''}
+        </p>
+      ) : null}
       <div className="flex flex-wrap items-end gap-3">
         <SelectField
           label="Show"
@@ -171,13 +201,68 @@ export function FormResponses({
         </a>
       </div>
       {error ? <Callout tone="danger">{error}</Callout> : null}
+      {ratingFields.length > 0 ? (
+        <section aria-labelledby="fr-ratings" className="panel space-y-3">
+          <h3 id="fr-ratings" className="font-semibold">
+            {tr.t('l7.forms.rating.summary.title')}
+          </h3>
+          {ratingFields.map((f) => {
+            const spec = ratingSpec(f.rules as never)
+            if (!spec) return null
+            // RSF-001 rule 5: the average never travels alone. The count and the
+            // distribution sit beside it, because 4.9 over three answers is a
+            // different fact than 4.9 over three hundred.
+            const summary = ratingSummary(
+              spec,
+              rows.map((r) => r.values[f.id]),
+            )
+            return (
+              <div key={f.id} className="space-y-1">
+                <p className="text-sm font-medium" dir="auto">
+                  {f.label}
+                </p>
+                <p className="text-sm text-tertiary">
+                  {summary.average === null
+                    ? tr.t('l7.forms.rating.summary.empty')
+                    : tr.t('l7.forms.rating.summary.line', {
+                        average: summary.average.toFixed(1),
+                        count: String(summary.count),
+                      })}
+                </p>
+                <ul className="space-y-1" aria-label={f.label}>
+                  {summary.distribution.map((bucket) => (
+                    <li key={bucket.position} className="flex items-center gap-2 text-xs">
+                      <span className="w-6 shrink-0 text-end">{bucket.position}</span>
+                      {/* A bar, not a chart: the count is the number that matters. */}
+                      <span
+                        aria-hidden="true"
+                        className="h-2 rounded-full bg-hub-accent"
+                        style={{ inlineSize: `${Math.round(bucket.share * 100)}%` }}
+                      />
+                      <span className="text-tertiary">
+                        {tr.t('l7.forms.rating.summary.point', {
+                          point: String(bucket.position),
+                          count: String(bucket.count),
+                        })}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )
+          })}
+          <p className="text-xs text-tertiary">{tr.t('l7.forms.rating.summary.loaded')}</p>
+        </section>
+      ) : null}
       {linked ? (
         <section aria-labelledby="fr-linked" className="panel space-y-2">
           <h3 id="fr-linked" className="font-semibold">
             {tr.t('l7.forms.response.linked.title')}
           </h3>
           <p className="text-sm text-tertiary">
-            <time dateTime={linked.createdAt}>{new Date(linked.createdAt).toLocaleString()}</time>{' '}
+            <time dateTime={linked.createdAt}>
+              {formatMoment(new Date(linked.createdAt), currentAppLocale(), 'date-time') ?? ''}
+            </time>{' '}
             <Badge tone={linked.status === 'new' ? 'accent' : 'neutral'}>{linked.status}</Badge>
           </p>
           <dl className="space-y-1">
@@ -208,7 +293,13 @@ export function FormResponses({
             <p className="flex flex-wrap items-center gap-2">
               <time dateTime={r.createdAt}>{formatMoment(r.createdAt, currentAppLocale())}</time>
               <Badge tone={r.status === 'new' ? 'accent' : 'neutral'}>{r.status}</Badge>
+              {r.partial ? <Badge tone="neutral">One question</Badge> : null}
             </p>
+            {r.partial ? (
+              <p className="text-sm text-tertiary">
+                Answered from a single-question embed: the other questions were not asked.
+              </p>
+            ) : null}
             <dl className="space-y-1">
               {fields.map((f) => {
                 const text = displayValue(f, r.values[f.id], properties)
@@ -216,6 +307,18 @@ export function FormResponses({
                   <div key={f.id}>
                     <dt className="text-sm text-tertiary" dir="auto">
                       {f.label}
+                      {r.prefill?.[f.id] ? (
+                        <>
+                          {' '}
+                          <Badge tone="cyan">
+                            {tr.t(
+                              r.prefill[f.id].changed
+                                ? 'fpf.response.changed'
+                                : 'fpf.response.prefilled',
+                            )}
+                          </Badge>
+                        </>
+                      ) : null}
                     </dt>
                     <dd dir="auto" className="break-words">
                       {text}

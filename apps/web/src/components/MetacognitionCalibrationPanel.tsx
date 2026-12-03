@@ -7,7 +7,6 @@
  */
 import React, { useMemo } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { createTranslator } from '@learning-hub/core'
 import { MetacognitiveCalibrationHUD } from '@/ui/MetacognitiveCalibrationHUD'
 import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet } from '@/lib/transport'
@@ -16,6 +15,7 @@ import {
   type CalibrationViewState,
   type MetacognitionResponse,
 } from '@/lib/metacognition-view'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 type T = (key: string, params?: Record<string, string | number>) => string
 
@@ -59,7 +59,7 @@ export function CalibrationView({ state, t }: { state: CalibrationViewState; t: 
 
 export function MetacognitionCalibrationPanel() {
   const locale = useStoredSetting<string>('language.locale')
-  const t = useMemo(() => createTranslator(locale).t as T, [locale])
+  const t = useAppTranslator(locale).t as T
   const q = useQuery({
     queryKey: ['metacognition-profile'],
     queryFn: () => apiGet<MetacognitionResponse>('/api/cognitive/metacognition'),

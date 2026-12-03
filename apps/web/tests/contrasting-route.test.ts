@@ -92,3 +92,41 @@ describe('POST /api/contrasting', () => {
     expect(json.evaluation.superficialDistractorsChosen).toEqual([])
   })
 })
+
+describe('POST /api/contrasting defaulted', () => {
+  it('names every learner field an empty request filled with the model answer', async () => {
+    const res = await POST(post({ setId: caseSet.id }))
+    expect(res.status).toBe(200)
+    const json = (await res.json()) as { defaulted: string[] }
+    expect(json.defaulted).toEqual([
+      'inventedMetricName',
+      'formulaDescription',
+      'selectedDimensionIds',
+      'variantRankings',
+      'impasseEncountered',
+      'reflectionNotes',
+    ])
+  })
+
+  it('names only the fields a partial request left out', async () => {
+    const res = await POST(
+      post({
+        setId: caseSet.id,
+        inventedMetricName: 'Density',
+        formulaDescription: 'Mass divided by volume.',
+        selectedDimensionIds: [deepDimension.id],
+        variantRankings: caseSet.variants.map((v) => v.id),
+        impasseEncountered: false,
+      }),
+    )
+    const json = (await res.json()) as { defaulted: string[] }
+    expect(json.defaulted).toEqual(['reflectionNotes'])
+  })
+
+  it('defaults nothing when a full submission is sent, and the deck reports it too', async () => {
+    const full = await POST(post({ setId: caseSet.id, submission: submission() }))
+    expect(((await full.json()) as { defaulted: string[] }).defaulted).toEqual([])
+    const deck = await POST(post({ action: 'generate_deck', setId: caseSet.id }))
+    expect(((await deck.json()) as { defaulted: string[] }).defaulted).toHaveLength(6)
+  })
+})

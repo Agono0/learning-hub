@@ -7,7 +7,7 @@
  * secret is only ever rendered in the one-time panel right after a creation or a rotation.
  */
 import { useCallback, useEffect, useState } from 'react'
-import { createTranslator, type Translator } from '@learning-hub/core/i18n/index'
+import { type Translator } from '@learning-hub/core/i18n/index'
 import { Button, Callout, EmptyState, SelectField, Skeleton, TextField, Toggle } from '@/ui'
 import { MotionItem, MotionSurface } from '@/motion'
 import { useStoredSetting } from '@/lib/settings-store'
@@ -17,6 +17,7 @@ import {
   type InboundCreated,
   type InboundEndpointView,
 } from '@/lib/webhooks-api'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface WorkspaceRow {
   id: string
@@ -25,7 +26,7 @@ interface WorkspaceRow {
 
 export function InboundEndpointsPanel() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
 
   const [workspaceId, setWorkspaceId] = useState('')
   const [endpoints, setEndpoints] = useState<InboundEndpointView[] | null>(null)
@@ -204,7 +205,8 @@ function EndpointRow({
             {t(`l7.inbound.scheme.${ep.scheme}`)} ·{' '}
             {ep.lastCalledAt
               ? t('l7.inbound.last.called', {
-                  when: new Date(ep.lastCalledAt).toLocaleString(),
+                  when:
+                    formatMoment(new Date(ep.lastCalledAt), currentAppLocale(), 'date-time') ?? '',
                   status: ep.lastStatus ?? 'ok',
                 })
               : t('l7.inbound.last.never')}

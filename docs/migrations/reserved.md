@@ -35,10 +35,17 @@ This replaces the single-writer rule that used to stand here ("lanes read this f
 | 515    | #1400 `batch/l5-permissions`                  | `page-grants-and-members`                             |
 | 516    | #1426 `batch/rel-diagnostics-privacy` (draft) | `planned-block-zone`                                  |
 | 525    | #1465 `feat/planner-day-fit`                  | `planner-day-store`, claimed in #1456                 |
+| 528    | #1466 `feat/exam-recovery-history`             | `exam-attempt-diacritics-policy`, renumbered 526 -> 528 at merge: 526 is digest runs |
 | 517    | #1058 `feat/L5g`                              | anonymous share-link reads, allocated 03 Dec          |
 | 518    | #1238 `feat/rebuild-deck-export-policy`       | deck export permission, allocated 03 Dec              |
 | 519    | #1197 `feat/l7c-site-nav-embeds`              | `site-nav-redirects`, allocated 03 Dec (renumbered off 458) |
 | 520    | #1197 `feat/l7c-site-nav-embeds`              | `site-search-notfound`, allocated 03 Dec (renumbered off 459) |
+
+| 543    | #1352 `feat/l9d-tutor-notes`                  | `session-notes-followups`, renumbered off 456 at merge: 456 is deck-presets; 543 allocated 03 Dec |
+
+| 544    | #1651 `feat/fpf-forms-prefill`                | `form-prefill`, renumbered off 530 at merge: 530 is document positions; 544 allocated 03 Dec |
+
+| 545    | #1767 `a4/c8-workspace-admin`                | `member-end-date`, renumbered off 536 at merge: 536 is certificate-learner-key; 545 allocated 03 Dec |
 
 517 and 518 were allocated on 03 Dec to #1058 and #1238. 519 to 522 were allocated to #1318 the same night and released again before it merged: #1318 turned out to duplicate #1072's four tables, so #1072 keeps 511 to 514 and #1318 rebases with no migrations of its own, and 460 to 463 retire with the move it no longer needs. #1438 had claimed 518 to 522 on its head; 518 is #1238's now and 519 to 522 are free, so its five take 519 and up and it must renumber before it merges. The ceiling on main is 506, the allocated ceiling is 518, and the next number to hand out is 519. 508 is #1378's `pages-no-copy`. 509 was taken twice in one pass, by #1387's `509-vault-shred-log-vault` and #1393's `509-search-index-scope`, before either was in this table. It is resolved: #1387 keeps 509 and #1393 renamed to `510-search-index-scope.ts` with `id: 510` at `a35b665b8`, so 510 is theirs and nothing else takes it. Six numbers above the old ceiling were already on heads when these rows were written: 511 to 514 are one lane's four migrations on #1072, 515 is #1400, 516 is a draft. Each has a single owner and none collides with another head, so they are recorded rather than renumbered. Rows 503 and 506 are main's own, merged as #1360 and #1194. Two lanes picked a number off this file's stale row tonight: 504 before it was allocated, and 507 by slice 4 after, which is why this table is on main rather than only on a resolution map.
 

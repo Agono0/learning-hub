@@ -9,6 +9,7 @@
  * saying so is worse than no console.
  */
 import React from 'react'
+import { formatAppNumber } from '@/lib/format'
 import { useQuery } from '@tanstack/react-query'
 import { Database, Gauge, HardDrive } from 'lucide-react'
 import { createTranslator } from '@learning-hub/core'
@@ -16,6 +17,7 @@ import { apiGet } from '@/lib/transport'
 import { measuredAtText } from '@/lib/measurement-time'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Badge, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
+import { CapacityFeatureFlags } from '@/components/CapacityFeatureFlags'
 
 interface Capacity {
   measuredAt: string
@@ -73,7 +75,7 @@ function bytes(value: number, t: Translate): string {
 
 export default function CapacityPage() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const { data, isLoading, isError } = useQuery({
     queryKey: ['diagnostics', 'capacity'],
     queryFn: () => apiGet<Capacity>('/api/diagnostics/capacity'),
@@ -138,7 +140,7 @@ export default function CapacityPage() {
                 <ul className="mt-1 flex flex-col gap-1 text-xs text-secondary">
                   {data.observability.families.map((family) => (
                     <li key={family.key} className="flex flex-wrap items-baseline gap-x-2">
-                      <span className="font-mono text-[11px] text-strong">{family.key}</span>
+                      <span className="font-mono text-11 text-strong">{family.key}</span>
                       <span>
                         {family.days === null
                           ? t(SOURCE_KEY[family.source])
@@ -155,7 +157,7 @@ export default function CapacityPage() {
                 <ul className="mt-1 flex flex-col gap-1 text-xs text-secondary">
                   {data.observability.dimensions.map((dimension) => (
                     <li key={dimension.key} className="flex flex-wrap items-baseline gap-x-2">
-                      <span className="font-mono text-[11px] text-strong">{dimension.key}</span>
+                      <span className="font-mono text-11 text-strong">{dimension.key}</span>
                       <span>
                         {t('diagnostics.capacity.contract.values', { count: dimension.values })}
                       </span>
@@ -165,7 +167,7 @@ export default function CapacityPage() {
                 <div className="mt-2 text-xs text-tertiary">
                   {t('diagnostics.capacity.contract.refused')}
                 </div>
-                <p className="mt-1 font-mono text-[11px] text-tertiary">
+                <p className="mt-1 font-mono text-11 text-tertiary">
                   {data.observability.refusedDimensions.join(', ')}
                 </p>
               </div>
@@ -176,7 +178,7 @@ export default function CapacityPage() {
                 <ul className="mt-1 flex flex-col gap-1 text-xs text-secondary">
                   {data.observability.notRecorded.map((absence) => (
                     <li key={absence.key} className="flex flex-wrap items-baseline gap-x-2">
-                      <span className="font-mono text-[11px] text-strong">{absence.key}</span>
+                      <span className="font-mono text-11 text-strong">{absence.key}</span>
                       <span>{t(WHY_KEY[absence.why])}</span>
                     </li>
                   ))}
@@ -238,7 +240,7 @@ export default function CapacityPage() {
                     >
                       <td className="px-3 py-2 font-mono text-xs text-strong">{row.table}</td>
                       <td className="px-3 py-2 text-secondary">
-                        {row.rowEstimate.toLocaleString()}
+                        {formatAppNumber(row.rowEstimate)}
                       </td>
                       <td className="px-3 py-2 text-secondary">{bytes(row.sizeBytes, t)}</td>
                     </tr>
@@ -320,6 +322,7 @@ export default function CapacityPage() {
               </table>
             </div>
           </section>
+          <CapacityFeatureFlags />
         </>
       )}
     </div>

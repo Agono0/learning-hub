@@ -1,10 +1,10 @@
 'use client'
 import React, { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { toPlainText, type Block, type Run } from '@learning-hub/core/blocks'
 import { printSheetBlocks, type PrintSheetBlock } from '@learning-hub/core/pages/print-sheet'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /**
  * The page on paper (DSG-9500..9504). Rendered once beside the designer, hidden on screen
@@ -22,7 +22,7 @@ export function DesignerPrintSheet({
   dir?: 'auto' | 'ltr' | 'rtl'
 }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const [host, setHost] = useState<HTMLElement | null>(null)
   useEffect(() => setHost(document.body), [])
   const rows = useMemo(() => printSheetBlocks(blocks), [blocks])

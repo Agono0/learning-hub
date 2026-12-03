@@ -10,6 +10,7 @@ import type { StoredDraft, StoredRelease } from '@learning-hub/core/template-edi
 import type {
   InstalledTemplate,
   MergeConflict,
+  RecipientChoice,
   StoredInstall,
   UpdateRecord,
 } from '@learning-hub/core/template-package'
@@ -96,8 +97,21 @@ export function saveServerRelease(release: StoredRelease): Promise<unknown> {
   })
 }
 
-export function saveServerInstall(id: string, install: InstalledTemplate): Promise<unknown> {
-  return apiSend('/api/templates/installs', 'POST', { id, install })
+/**
+ * Save an installed copy. A brand-new copy made by the install sheet passes `recipient` (the level
+ * and the licence line as shown), so the server applies the install rules (VTB-440). Device sync
+ * sends no recipient and keeps the old behaviour.
+ */
+export function saveServerInstall(
+  id: string,
+  install: InstalledTemplate,
+  recipient?: RecipientChoice,
+): Promise<unknown> {
+  return apiSend(
+    '/api/templates/installs',
+    'POST',
+    recipient ? { id, install, recipient } : { id, install },
+  )
 }
 
 export function removeServerInstall(id: string): Promise<unknown> {

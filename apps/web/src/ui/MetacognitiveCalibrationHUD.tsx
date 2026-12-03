@@ -165,7 +165,7 @@ export function MetacognitiveCalibrationHUD({
           <div className="mt-1 text-lg font-bold text-strong">
             {goodmanKruskalGamma >= 0 ? `+${goodmanKruskalGamma}` : goodmanKruskalGamma}
           </div>
-          <p className="mt-1 text-[10px] text-tertiary">
+          <p className="mt-1 text-10 text-tertiary">
             {goodmanKruskalGamma >= 0.5
               ? 'High Discrimination'
               : goodmanKruskalGamma >= 0
@@ -181,7 +181,7 @@ export function MetacognitiveCalibrationHUD({
             <Brain className="h-3.5 w-3.5 text-ac-text" />
           </div>
           <div className={`mt-1 text-lg font-bold ${getBiasColor()}`}>{getBiasLabel()}</div>
-          <p className="mt-1 text-[10px] text-tertiary">
+          <p className="mt-1 text-10 text-tertiary">
             Conf {Math.round(meanConfidence * 100)}% vs Acc {Math.round(overallAccuracy * 100)}%
           </p>
         </div>
@@ -193,7 +193,7 @@ export function MetacognitiveCalibrationHUD({
             <Zap className="h-3.5 w-3.5 text-status-warning-text" />
           </div>
           <div className="mt-1 text-lg font-bold text-strong">{brierScore.toFixed(3)}</div>
-          <p className="mt-1 text-[10px] text-tertiary">
+          <p className="mt-1 text-10 text-tertiary">
             {brierScore < 0.15
               ? 'Pinpoint Accuracy'
               : brierScore < 0.3

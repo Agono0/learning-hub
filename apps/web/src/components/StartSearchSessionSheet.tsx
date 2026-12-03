@@ -17,9 +17,8 @@
  * Empty answers are honest (RQS-001 rule 5): an empty result offers to widen the search, and a set whose
  * cards are all suspended or buried offers practice instead of pretending a session exists.
  */
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import {
   SEARCH_SESSION_CAP,
   type SearchSessionOrder,
@@ -28,6 +27,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { apiSend } from '@/lib/transport'
 import { Button, EmptyState, Skeleton } from '@/ui'
 import { Sheet } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 type Mode = 'count' | 'practice'
 
@@ -67,7 +67,7 @@ export function StartSearchSessionSheet({
 }) {
   const router = useRouter()
   const locale = useStoredSetting<string>('language.locale')
-  const { t, dir } = useMemo(() => createTranslator(locale), [locale])
+  const { t, dir } = useAppTranslator(locale)
   const [mode, setMode] = useState<Mode>('count')
   const [order, setOrder] = useState<SearchSessionOrder>('stale')
   const [cap, setCap] = useState<number>(SEARCH_SESSION_CAP)

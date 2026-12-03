@@ -12,7 +12,7 @@ export interface ReleaseConfig {
   releaseAt?: number
 }
 
-export interface AttemptState {
+export interface ExamAttemptState {
   finishedAt: number | null
   sectionsFinished: number
   sectionsTotal: number
@@ -35,7 +35,7 @@ export type ReleaseVerdict =
  */
 export function releaseVerdict(
   config: ReleaseConfig,
-  attempt: AttemptState,
+  attempt: ExamAttemptState,
   now: number,
   teacherReleaseAt: number | null = null,
 ): ReleaseVerdict {

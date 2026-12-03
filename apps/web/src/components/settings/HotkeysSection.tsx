@@ -12,7 +12,6 @@ import React, { useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { RotateCcw, X } from 'lucide-react'
 import {
   checkBinding,
-  createTranslator,
   effectiveKeymap,
   findKeymapConflicts,
   HOTKEY_PRESETS,
@@ -38,12 +37,13 @@ import { detectPlatform } from '@/lib/platform'
 import { useOverrides } from '@/lib/use-hotkeys'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 type ProblemKey = 'invalid' | 'reserved' | 'bare-key-in-field' | 'too-long'
 
 export function HotkeysSection() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const overrides = useOverrides()
   const version = useSyncExternalStore(
     (l) => commandBus.subscribe(l),

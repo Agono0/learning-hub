@@ -16,6 +16,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Globe, ShieldCheck } from 'lucide-react'
 import { DOMAIN_VERIFICATION_METHODS } from '@learning-hub/core/workspace'
+import { normalizeDomain } from '@learning-hub/core/admin/domains'
 import {
   Badge,
   Button,
@@ -83,13 +84,20 @@ export function DomainPanel({ workspaceId, members, selfMemberId, t }: PanelProp
     setServerError(null)
     setNotice(null)
     try {
+      // VRY-001 rule 4: the server stores the canonical form, so the screen says what it read
+      // rather than letting a pasted web address look like a domain that was accepted as typed.
+      const { domain } = normalizeDomain(draft)
       await apiSend('/api/workspaces/domains', 'POST', {
         workspaceId,
         actorId: self.id,
-        domain: draft.trim(),
+        domain,
       })
       setDraft('')
-      setNotice(t('l7.admin.domain.registered'))
+      setNotice(
+        domain === draft.trim()
+          ? t('l7.admin.domain.registered')
+          : t('l7.admin.domain.normalized', { domain }),
+      )
       await load()
     } catch (error) {
       setServerError(error instanceof HubApiError ? error.message : t('l7.admin.common.error'))
@@ -228,12 +236,24 @@ export function DomainPanel({ workspaceId, members, selfMemberId, t }: PanelProp
                           )
                         })}
                       </ul>
+                      {/* What this record proves, and the name it used to have: a person who
+                          published the older one has to know it still counts. */}
+                      <p className="text-xs text-tertiary">
+                        {t('l7.admin.domain.proves', { domain: row.domain })}
+                      </p>
+                      {verificationRecord('dns-txt', row.domain, 'TOKEN').previousName ? (
+                        <p className="text-xs text-tertiary">
+                          {t('l7.admin.domain.previous', {
+                            name:
+                              verificationRecord('dns-txt', row.domain, 'TOKEN').previousName ?? '',
+                          })}
+                        </p>
+                      ) : null}
                       <p className="text-xs text-tertiary">{t('l7.admin.domain.attest')}</p>
                       <div className="flex flex-wrap gap-2">
                         {DOMAIN_VERIFICATION_METHODS.map((method) => (
                           <Button
                             key={method}
-                            size="sm"
                             variant="secondary"
                             disabled={busy !== null}
                             onClick={() => void recordVerification(row, method, true)}
@@ -245,7 +265,6 @@ export function DomainPanel({ workspaceId, members, selfMemberId, t }: PanelProp
                           </Button>
                         ))}
                         <Button
-                          size="sm"
                           variant="ghost"
                           disabled={busy !== null}
                           onClick={() => void recordVerification(row, 'dns-txt', false)}

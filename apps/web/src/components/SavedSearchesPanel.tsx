@@ -8,9 +8,8 @@
  * and can be turned off (rule: history never leaves the device). Rules live in core
  * `capture/saved-search`.
  */
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import { Bookmark, History, Play, Trash2, X } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core'
 import {
   MAX_SAVED_NAME,
   addSavedSearch,
@@ -28,6 +27,7 @@ import { TagChip } from '@/components/TagChip'
 import { Button } from '@/ui'
 import { cx } from '@/ui/cx'
 import { StartSearchSessionSheet } from '@/components/StartSearchSessionSheet'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 const HISTORY_KEY = 'lh.capture.searchHistory.v1'
 const HISTORY_OFF_KEY = 'lh.capture.searchHistoryOff.v1'
@@ -51,7 +51,7 @@ export function SavedSearchesPanel({
   onApply: (q: string) => void
 }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t, dir } = useMemo(() => createTranslator(locale), [locale])
+  const { t, dir } = useAppTranslator(locale)
   const [saved, setSaved] = useState<(SavedSearch & { tagChips?: TagChipModel[] })[]>([])
   const [history, setHistory] = useState<string[]>([])
   const [historyOff, setHistoryOff] = useState(false)

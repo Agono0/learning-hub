@@ -118,7 +118,7 @@ export function ComplexProblemSolvingHUD({
               <span className="font-bold text-strong">{evaluation.controlEfficiency}%</span>
             </div>
             <ProgressBar value={evaluation.controlEfficiency} />
-            <p className="text-[11px] text-tertiary">Safety envelope stability</p>
+            <p className="text-11 text-tertiary">Safety envelope stability</p>
           </div>
 
           {/* 2. Side-Effect Anticipation Index */}
@@ -131,7 +131,7 @@ export function ComplexProblemSolvingHUD({
               <span className="font-bold text-strong">{evaluation.sideEffectAnticipation}%</span>
             </div>
             <ProgressBar value={evaluation.sideEffectAnticipation} />
-            <p className="text-[11px] text-tertiary">2nd-order cascade mitigation</p>
+            <p className="text-11 text-tertiary">2nd-order cascade mitigation</p>
           </div>
 
           {/* 3. Thematic Focus Score */}
@@ -144,7 +144,7 @@ export function ComplexProblemSolvingHUD({
               <span className="font-bold text-strong">{evaluation.thematicFocus}%</span>
             </div>
             <ProgressBar value={evaluation.thematicFocus} />
-            <p className="text-[11px] text-tertiary">Polytelic consistency</p>
+            <p className="text-11 text-tertiary">Polytelic consistency</p>
           </div>
 
           {/* 4. Feedback Monitoring Ratio */}
@@ -157,7 +157,7 @@ export function ComplexProblemSolvingHUD({
               <span className="font-bold text-strong">{evaluation.feedbackMonitoring}%</span>
             </div>
             <ProgressBar value={evaluation.feedbackMonitoring} />
-            <p className="text-[11px] text-tertiary">Observable tracking fidelity</p>
+            <p className="text-11 text-tertiary">Observable tracking fidelity</p>
           </div>
         </div>
 
@@ -186,11 +186,11 @@ export function ComplexProblemSolvingHUD({
                       <Icon className="h-3.5 w-3.5 shrink-0" />
                       {pathology.title}
                     </div>
-                    <div className="text-[11px] text-secondary leading-normal">
+                    <div className="text-11 text-secondary leading-normal">
                       <span className="font-medium text-strong">Evidence: </span>
                       {pathology.evidence}
                     </div>
-                    <div className="text-[11px] text-tertiary leading-normal pt-0.5">
+                    <div className="text-11 text-tertiary leading-normal pt-0.5">
                       <span className="font-medium text-secondary">Remedy: </span>
                       {pathology.mitigation}
                     </div>

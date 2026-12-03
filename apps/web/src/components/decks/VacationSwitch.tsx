@@ -7,12 +7,12 @@
  * The switch shows what it will cover before it is taken, says that a deck already paused for longer
  * keeps its own day, and offers one way back: ending it early resumes exactly the decks it paused.
  */
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import { PlaneTakeoff, PlaneLanding } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { Button, Callout } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface VacationRow {
   id: number
@@ -29,7 +29,7 @@ interface VacationState {
 
 export function VacationSwitch(): React.ReactElement | null {
   const locale = useStoredSetting<string>('language.locale')
-  const t = useMemo(() => createTranslator(locale), [locale])
+  const t = useAppTranslator(locale)
   const [state, setState] = useState<VacationState | null>(null)
   const [date, setDate] = useState('')
   const [busy, setBusy] = useState(false)

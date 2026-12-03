@@ -2,7 +2,6 @@
 import { useConfirm } from '@/components/ui/use-confirm'
 import React, { useEffect, useRef, useState } from 'react'
 import {
-  PROPERTY_TYPES,
   findDuplicates,
   loadViewConfig,
   supportsUnique,
@@ -15,8 +14,7 @@ import {
   type QueryResult,
 } from '@learning-hub/core/databases/index'
 import { apiGet, apiSend } from '@/lib/transport'
-import { createTranslator } from '@learning-hub/core/i18n/index'
-import { useAppFormatters } from '@/lib/format'
+import { PropertyTypeOptions } from './PropertyTypeOptions'
 import { useStoredSetting } from '@/lib/settings-store'
 import {
   readViewDraft,
@@ -45,6 +43,7 @@ import {
   hiddenSelectedCount,
   type RowSelection,
 } from '@/lib/database-selection'
+import { useAppTranslator } from '@/lib/use-app-translator'
 const control =
   'min-h-11 min-w-0 rounded-lg border border-neutral-300 bg-transparent px-3 py-2 text-sm dark:border-neutral-600'
 type Summary = { id: string; title: string; pageId: string }
@@ -73,8 +72,7 @@ export function DatabaseWorkspace() {
   const [draft, setDraft] = useState<ViewDraft | null>(null),
     [revision, setRevision] = useState(0)
   const locale = useStoredSetting<string>('language.locale')
-  const fmt = useAppFormatters()
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const [selection, setSelection] = useState<RowSelection>({ ids: [], anchor: null })
   const sequence = useRef(0)
   useEffect(() => {
@@ -289,7 +287,7 @@ export function DatabaseWorkspace() {
   }
 
   return (
-    <main
+    <div
       className="mx-auto max-w-7xl px-4 pt-8 pb-28 text-neutral-900 sm:px-6 dark:text-neutral-100"
       onClickCapture={carryPageScope}
       onAuxClickCapture={carryPageScope}
@@ -827,12 +825,10 @@ export function DatabaseWorkspace() {
             <>
               <p role="status" className="text-sm">
                 {t('database.bulk.counts', {
-                  count: fmt.number(selection.ids.length),
-                  hidden: fmt.number(
-                    hiddenSelectedCount(
-                      selection.ids,
-                      result.rows.map((r) => r.id),
-                    ),
+                  count: selection.ids.length,
+                  hidden: hiddenSelectedCount(
+                    selection.ids,
+                    result.rows.map((r) => r.id),
                   ),
                 })}
               </p>
@@ -922,8 +918,12 @@ export function DatabaseWorkspace() {
             >
               {t('database.workspace.previousRows')}
             </button>
-            <span role="status" dir="ltr">
-              {result.total ? offset + 1 : 0} to {offset + result.rows.length} of {result.total}
+            <span role="status" dir="auto">
+              {t('database.workspace.rowRange', {
+                from: result.total ? offset + 1 : 0,
+                to: offset + result.rows.length,
+                total: result.total,
+              })}
             </span>
             <button
               className={control}
@@ -970,11 +970,7 @@ export function DatabaseWorkspace() {
                   value={propertyType}
                   onChange={(e) => setPropertyType(e.target.value as PropertyType)}
                 >
-                  {PROPERTY_TYPES.filter((t) => t !== 'title').map((t) => (
-                    <option key={t} value={t}>
-                      {t}
-                    </option>
-                  ))}
+                  <PropertyTypeOptions t={t} />
                 </select>
               </label>
               <button className={`${control} self-end`} disabled={busy}>
@@ -1113,6 +1109,6 @@ export function DatabaseWorkspace() {
         </p>
       )}
       {confirmDialog}
-    </main>
+    </div>
   )
 }

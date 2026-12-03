@@ -87,6 +87,20 @@ export interface ControlReading {
   planName?: string
 }
 
+
+/**
+ * The state of a control that can be stored and separately enforced.
+ *
+ * `on` needs both: a policy the workspace wrote, and an enforcement path that reads it. A policy
+ * that is stored and enforced by nothing is `partial`, with the gap named by the caller. This is a
+ * function rather than a literal so the answer follows the measurement
+ * (`enforcement-wiring.generated.ts`) instead of someone's memory of what is wired.
+ */
+export function controlState(input: { policyPresent: boolean; enforced: boolean }): ItemState {
+  if (!input.policyPresent) return 'off'
+  return input.enforced ? 'on' : 'partial'
+}
+
 export interface ChecklistRow {
   item: ChecklistItem
   title: string

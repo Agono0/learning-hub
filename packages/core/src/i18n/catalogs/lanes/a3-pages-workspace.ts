@@ -18,6 +18,15 @@ export const en: Record<string, string> = {
   'pagesWs.crumbs.gap': 'A page in this path is missing',
   'pagesWs.crumbs.shared': 'Shared with you',
   'pagesWs.crumbs.current': '{title} (current page)',
+  'pagesWs.apply.replace': 'Replace page with this template',
+  'pagesWs.apply.applied': 'Template applied.',
+  'pagesWs.apply.locked': 'This page is locked ({title}), so a template cannot be applied.',
+  'pagesWs.apply.notEmpty': 'Replace is only available on a blank page.',
+  'pagesWs.apply.missing': 'That template is no longer available.',
+  'pagesWs.apply.needsValues':
+    'This template needs values first. Insert it instead to fill them in.',
+  'pagesWs.apply.failed': 'The template could not be applied. The page is unchanged.',
+  'pagesWs.apply.retry': 'Try again',
   'pagesWs.tree.menu': 'Page actions',
   'pagesWs.tree.rename': 'Rename',
   'pagesWs.tree.copyLink': 'Copy link',
@@ -40,6 +49,10 @@ export const en: Record<string, string> = {
   'pagesWs.fav.collapse': 'Collapse favorites',
   'pagesWs.fav.expand': 'Expand favorites',
   'pagesWs.fav.manage': 'Manage favorites',
+  'pagesWs.workspaceDeleted':
+    'That workspace was deleted. Restore it from the workspace list, or open another one.',
+  'pagesWs.workspaceUnavailable':
+    'That workspace is not available to you. Open another one from the workspace list.',
 }
 export const ar: Record<string, string> = {
   'pagesWs.crumbs.label': 'مسار الصفحة',
@@ -57,6 +70,14 @@ export const ar: Record<string, string> = {
   'pagesWs.crumbs.gap': 'صفحة في هذا المسار غير موجودة',
   'pagesWs.crumbs.shared': 'تمت مشاركتها معك',
   'pagesWs.crumbs.current': '{title} (الصفحة الحالية)',
+  'pagesWs.apply.replace': 'استبدال الصفحة بهذا القالب',
+  'pagesWs.apply.applied': 'تم تطبيق القالب.',
+  'pagesWs.apply.locked': 'هذه الصفحة مقفلة ({title})، لذا لا يمكن تطبيق قالب عليها.',
+  'pagesWs.apply.notEmpty': 'الاستبدال متاح فقط للصفحة الفارغة.',
+  'pagesWs.apply.missing': 'هذا القالب لم يعد متاحًا.',
+  'pagesWs.apply.needsValues': 'يحتاج هذا القالب إلى قيم أولًا. أدرجه بدلًا من ذلك لتعبئتها.',
+  'pagesWs.apply.failed': 'تعذّر تطبيق القالب. الصفحة لم تتغير.',
+  'pagesWs.apply.retry': 'حاول مرة أخرى',
   'pagesWs.tree.menu': 'إجراءات الصفحة',
   'pagesWs.tree.rename': 'إعادة تسمية',
   'pagesWs.tree.copyLink': 'نسخ الرابط',
@@ -79,4 +100,8 @@ export const ar: Record<string, string> = {
   'pagesWs.fav.collapse': 'طيّ المفضلة',
   'pagesWs.fav.expand': 'توسيع المفضلة',
   'pagesWs.fav.manage': 'إدارة المفضلة',
+  'pagesWs.workspaceDeleted':
+    'حُذفت مساحة العمل هذه. استعدها من قائمة المساحات، أو افتح مساحة أخرى.',
+  'pagesWs.workspaceUnavailable':
+    'مساحة العمل هذه غير متاحة لك. افتح مساحة أخرى من قائمة المساحات.',
 }

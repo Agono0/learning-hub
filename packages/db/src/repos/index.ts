@@ -10,11 +10,13 @@ export * from './template-packs'
 export * from './curriculum'
 export * from './cognitive-trials'
 export * from './cards'
+export * from './card-browser'
 export * from './workload'
 export * from './stats'
 export * from './delayed-feedback'
 export * from './focus-lock'
 export * from './fsrs'
+export * from './review-recent'
 export * from './learning'
 export * from './reminders'
 export * from './search'
@@ -92,6 +94,7 @@ export * from './plan-lifecycle'
 export * from './workspace-admin'
 
 export * from './pages'
+export * from './published-pages'
 export * from './workspaces'
 export * from './workspace-region'
 export * from './page-links'
@@ -102,6 +105,7 @@ export * from './scenes'
 
 export * from './databases'
 export * from './database-rows'
+export * from './database-relations'
 export * from './database-views'
 export * from './forms'
 
@@ -131,12 +135,14 @@ export * from './page-suggestions'
 export * from './page-permissions'
 export * from './page-access'
 export * from './page-workspace-members'
+export * from './member-sessions'
 export * from './access-requests'
 export * from './page-guests'
 export * from './link-index'
 export * from './session-regions'
 export * from './vault-health'
 export * from './workspace-audit-read'
+export * from './workspace-audit-trail'
 export * from './auth-sessions'
 export * from './step-up'
 export * from './file-scans'
@@ -239,6 +245,7 @@ export * from './journal-reflections'
 export * from './insights'
 export * from './journal-ai-consent'
 // ==== end lane B3 / spec 33 additions ==========================================
+export * from './access-grants'
 export * as vaultKeysRepo from './vault-keys'
 // ==== lane A9 / spec 15 additions ================================================
 export * as memberUsageRepo from './member-usage'
@@ -284,6 +291,7 @@ export * as tutorPracticeSessionsRepo from './tutor-practice-sessions'
 // ==== lane A17 / spec 24 corpus additions (append-only region) ==================
 export * from './exam-corpus'
 export * from './exam-passages'
+export * from './exam-blueprints'
 // ==== end lane A17 / spec 24 corpus additions ==================================
 export * as sitesRepo from './sites'
 export * as siteNavRepo from './site-nav'
@@ -291,14 +299,21 @@ export * as pagePresenceRepo from './page-presence'
 export * as collabOpsRepo from './collab-ops'
 export * from './page-template-applications'
 export * from './link-ambiguity'
+export * from './reviews'
+export * as pdfReadingOrderRepo from './pdf-reading-order'
+export * from './tutor-notes'
+export * as workspaceIdentityRepo from './workspace-identity'
+export * from './review-approvals'
+export * from './digest-runs'
+export * from './digest-deliveries'
+export * from './digest-feed'
 export * as collabSeedRepo from './collab-seed'
 export * as collabFlagRepo from './collab-flag'
 export * from './comment-inbox'
 export * from './page-relations'
 export * from './invites'
 
-// ==== lane 11b / spec 10.47: a personal note on a card (append-only region) ==================
-export * from './card-note'
+// ==== lane 11b / spec 10.47: a personal note on a card (append-only region) ===========export * from './card-note'
 // ==== end lane 11b / spec 10.47 additions ===================================================
 export * from './comment-moderation'
 export * from './page-workflow'
@@ -306,11 +321,6 @@ export * from './page-duplicate'
 
 // ==== lane 11b / spec 10.47: a personal note on a card (append-only region) ==================
 export * from './card-note'
-// ==== end lane 11b / spec 10.47 additions ===================================================
-export * from './comment-moderation'
-export * from './page-workflow'
-export * from './page-duplicate'
-
 // ==== lane 11b / spec 10.99: find and replace across cards (append-only region) ==============
 export * from './card-replace'
 export * from './deck-daily-goal'
@@ -319,6 +329,7 @@ export * from './saved-selections'
 // ==== lane 11 / spec 11: workspace access revision (append-only region) ======================
 export * from './workspace-access'
 // ==== end lane 11b / spec 10.99 additions ===================================================
+export * from './deck-presets'
 
 export * from './one-time-secrets'
 export * from './prep-plan-versions'
@@ -326,6 +337,7 @@ export * from './prep-plan-versions'
 export * as weaknessSnapshotsRepo from './weakness-snapshots'
 export * from './card-reports'
 export * from './search-index'
+export * as captureOrganizeRepo from './capture-organize'
 export * as savedSearchScopeRepo from './saved-search-scope'
 export * as pageNoCopyRepo from './page-no-copy'
 
@@ -333,3 +345,32 @@ export * as pageNoCopyRepo from './page-no-copy'
 export * from './card-history'
 // ==== end L6 lane / spec 10.14 additions ===================================================
 export * from './share-links'
+export * from './page-unread'
+
+// ==== lane L26 / spec 26 discovery additions (append-only region) ================
+export * as discoveredPeersRepo from './discovered-peers'
+export * as peerIdentityRepo from './peer-identity'
+export * as syncSessionsRepo from './sync-sessions'
+export * as syncEventsRepo from './sync-events'
+export * as syncCursorsRepo from './sync-cursors'
+export * as syncRetentionRepo from './sync-retention'
+export * as peerHealthRepo from './peer-health'
+export * as syncConflictsRepo from './sync-conflicts'
+export * as syncHistorySearchRepo from './sync-history-search'
+// ==== end lane L26 / spec 26 discovery additions ================================
+
+// ==== lane L5e / spec 11 principal additions ====================================
+export * from './principals'
+// ==== end lane L5e / spec 11 principal additions ================================
+
+// ==== AHMED-L36: note <-> card links that outlived the deleted side (22.9 REL-1001) ====
+export * from './note-card-links'
+
+// ==== AHMED-L36: duplicate rows that should not exist (22.9 REL-1003) ====
+export * from './duplicates'
+export * as accessOverviewRepo from './access-overview'
+
+
+// ==== lane A9 / spec 15 deactivation ============================================
+export * from './member-deactivation'
+// ==== end lane A9 / spec 15 deactivation ========================================
