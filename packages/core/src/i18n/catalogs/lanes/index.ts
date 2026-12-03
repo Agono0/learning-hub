@@ -106,6 +106,7 @@ import * as l11an from './l11-access-notice'
 import * as quotesLib from './quotes-library'
 import * as remedial from './remedial-panel'
 import * as rfgRetrieval from './rfg-retrieval-page'
+import * as l6b from './l6b-reading-panels'
 import * as t5 from './t5-platform-edges'
 import * as transportPanel from './transport-panel'
 
@@ -211,6 +212,7 @@ export const LANE_FILES = {
   'quotes-library': quotesLib,
   'remedial-panel': remedial,
   'rfg-retrieval-page': rfgRetrieval,
+  'l6b-reading-panels': l6b,
   't5-platform-edges': t5,
   'transport-panel': transportPanel,
 } as const
