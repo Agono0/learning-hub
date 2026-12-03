@@ -248,13 +248,13 @@ function attachmentRows(
  * takes its file rows with it and a page whose rule tightens carries the new rule to them. There is
  * no second write that could leave a file behind on the old rule.
  */
-export function rebuildSearchIndex(
+/** The documents the site's published pages produce now, before any time is stamped on them. */
+function buildSearchDocs(
   siteId: string,
-  now: number,
-  db: LearningHubDB = getDb(),
-): number {
+  db: LearningHubDB,
+): { docs: Omit<typeof siteSearchDocs.$inferInsert, 'updatedAt'>[]; pageCount: number } {
   const site = db.select().from(sites).where(eq(sites.id, siteId)).get()
-  if (!site) return 0
+  if (!site) return { docs: [], pageCount: 0 }
   const rows = db
     .select()
     .from(sitePages)
@@ -263,7 +263,7 @@ export function rebuildSearchIndex(
     .all()
   const stored = new Map(listStoredPages(site.workspaceId, true, db).map((p) => [p.id, p]))
   const rules = storedAccessRules(siteId, db)
-  const docs: (typeof siteSearchDocs.$inferInsert)[] = []
+  const docs: Omit<typeof siteSearchDocs.$inferInsert, 'updatedAt'>[] = []
   let pageCount = 0
   for (const row of rows) {
     const page = stored.get(row.pageId)
@@ -278,7 +278,7 @@ export function rebuildSearchIndex(
     const slug = siteSlug(title, row.pageId)
     // Copied from the page's own stored rule, never defaulted here.
     const accessRule = rules.get(slug) ?? null
-    docs.push({ siteId, slug, title, body, accessRule, updatedAt: now })
+    docs.push({ siteId, slug, title, body, accessRule })
     pageCount += 1
     for (const attached of attachmentRows(
       { pageId: row.pageId, workspaceId: site.workspaceId },
@@ -290,15 +290,61 @@ export function rebuildSearchIndex(
         title,
         body: attached.text,
         accessRule,
-        updatedAt: now,
       })
     }
   }
+  return { docs, pageCount }
+}
+
+export function rebuildSearchIndex(
+  siteId: string,
+  now: number,
+  db: LearningHubDB = getDb(),
+): number {
+  const site = db.select().from(sites).where(eq(sites.id, siteId)).get()
+  if (!site) return 0
+  const { docs, pageCount } = buildSearchDocs(siteId, db)
   db.transaction((tx) => {
     tx.delete(siteSearchDocs).where(eq(siteSearchDocs.siteId, siteId)).run()
-    for (const doc of docs) tx.insert(siteSearchDocs).values(doc).run()
+    for (const doc of docs)
+      tx.insert(siteSearchDocs)
+        .values({ ...doc, updatedAt: now })
+        .run()
   })
   return pageCount
+}
+
+/**
+ * NAV-002 rule 8's second half: a page edited after it was published is searched as it reads now,
+ * not as it read at the last publish. The comparison is over the documents the site would produce
+ * now against the rows it holds - slug, title and text - and deliberately ignores the access rule
+ * and the timestamp: a rule is carried onto the index at publish time from the page's own stored
+ * rule, so comparing it here would rebuild on every request.
+ */
+export function searchIndexIsFresh(siteId: string, db: LearningHubDB = getDb()): boolean {
+  const { docs } = buildSearchDocs(siteId, db)
+  const stored = db.select().from(siteSearchDocs).where(eq(siteSearchDocs.siteId, siteId)).all()
+  if (stored.length !== docs.length) return false
+  const bySlug = new Map(stored.map((row) => [row.slug, row]))
+  for (const doc of docs) {
+    const row = bySlug.get(doc.slug)
+    if (!row || row.title !== doc.title || row.body !== doc.body) return false
+  }
+  return true
+}
+
+/**
+ * Rebuilds the index only when a document actually differs, so a search never answers from text a
+ * page no longer has, and never rewrites the index for nothing. Returns whether it rebuilt.
+ */
+export function ensureSearchIndexFresh(
+  siteId: string,
+  now: number,
+  db: LearningHubDB = getDb(),
+): boolean {
+  if (searchIndexIsFresh(siteId, db)) return false
+  rebuildSearchIndex(siteId, now, db)
+  return true
 }
 
 /** What the index holds: pages, and the files whose text it carries beside them. */

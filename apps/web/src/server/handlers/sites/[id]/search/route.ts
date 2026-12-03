@@ -25,6 +25,8 @@ export const GET = withRoute(async (req: Request) => {
   assertSiteWorkspace(principal, site.workspaceId)
   const url = new URL(req.url)
   const q = url.searchParams.get('q') ?? ''
+  // Rule 8: the owner's search answers from what the pages read now, not from the last publish.
+  siteNavRepo.ensureSearchIndexFresh(id, Date.now())
   const docs = siteNavRepo.listSearchDocs(id)
   const pageCount = pageDocCount(docs)
   const enabled = searchEnabled(pageCount)

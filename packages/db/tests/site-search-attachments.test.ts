@@ -30,6 +30,7 @@ import {
   siteSearchDocs,
   sites,
   storeWorkspaceFile,
+  updateStoredPage,
   type LearningHubDB,
 } from '../src/index'
 
@@ -210,5 +211,31 @@ describe('the workspace index matches Arabic the same way the site search does (
 
     // A different word is still not a match, so the normalization is not matching everything.
     expect(searchIndex({ workspaceId, query: 'الرياضيات' }, db)).toEqual([])
+  })
+})
+
+describe('the index follows a page edited after it was published (NAV-002 rule 8)', () => {
+  it('answers from what the page reads now, not from what it read at the last publish', () => {
+    siteNavRepo.rebuildSearchIndex(siteId, 10, db)
+    expect(siteNavRepo.searchIndexIsFresh(siteId, db)).toBe(true)
+    expect(
+      siteNavRepo.listSearchDocs(siteId, db).some((doc) => doc.body.includes('Reading notes')),
+    ).toBe(true)
+
+    updateStoredPage(pageId, workspaceId, { markdown: 'Revised notes.\n\nA quokka appears.' }, db)
+
+    // The page changed under the index, and the index knows it before anyone searches.
+    expect(siteNavRepo.searchIndexIsFresh(siteId, db)).toBe(false)
+    expect(siteNavRepo.ensureSearchIndexFresh(siteId, 20, db)).toBe(true)
+
+    const docs = siteNavRepo.listSearchDocs(siteId, db)
+    expect(docs.some((doc) => doc.body.includes('quokka'))).toBe(true)
+    expect(docs.some((doc) => doc.body.includes('Reading notes for week three'))).toBe(false)
+  })
+
+  it('does not rewrite an index that already matches the pages', () => {
+    siteNavRepo.rebuildSearchIndex(siteId, 10, db)
+    expect(siteNavRepo.ensureSearchIndexFresh(siteId, 20, db)).toBe(false)
+    expect(siteNavRepo.searchIndexIsFresh(siteId, db)).toBe(true)
   })
 })

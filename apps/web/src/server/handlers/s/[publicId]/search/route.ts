@@ -35,6 +35,9 @@ export const GET = withRoute(async (req: Request) => {
   // address that never existed.
   const row = sitesRepo.siteByPublicId(publicId)
   if (!row) return notFound()
+  // Rule 8: a page edited after it was published is searched as it reads now, not as it read at
+  // the last publish. An unchanged site pays a comparison, not a write.
+  siteNavRepo.ensureSearchIndexFresh(row.id, Date.now())
   const docs = siteNavRepo.listSearchDocs(row.id)
   const pageCount = pageDocCount(docs)
   // Rule 9: a five-page site does not ship a search box, so there is no search surface to answer.
