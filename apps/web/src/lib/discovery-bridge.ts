@@ -72,3 +72,21 @@ export async function openNativeDiscovery(
     },
   }
 }
+
+/**
+ * Tells the shell which port a hosted session is listening on, so it can advertise it on the
+ * network (the host side of a session; the guest learns the address from discovery). The webview
+ * still has no send path of its own: this asks the shell's `discovery_announce` command. Returns
+ * false off the desktop shell, or when the shell has no such command yet, so the caller can say
+ * that nothing is advertised instead of pretending it is.
+ */
+export async function announceServedPort(port: number): Promise<boolean> {
+  if (!isTauri) return false
+  try {
+    const { invoke } = await import('@tauri-apps/api/core')
+    await invoke('discovery_announce', { port })
+    return true
+  } catch {
+    return false
+  }
+}

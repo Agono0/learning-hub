@@ -51,6 +51,7 @@ import { createLanBridge, type LanBridge } from '@/server/nearby/lan-bridge'
 import {
   createHostSession,
   runGuestSession,
+  type ChunkCache,
   type ObservedConflict,
 } from '@/server/nearby/session-runner'
 import { pairProofFor } from '@/server/nearby/pair-keys'
@@ -194,6 +195,22 @@ const bodySchema = z.discriminatedUnion('action', [
   cancelSchema,
 ])
 
+/**
+ * Chunks this device already verified for a peer whose last transfer broke (LSYN-004 rule 4). The
+ * next run against the same device asks only for what is missing. In memory on purpose: a restart
+ * loses the cache and the transfer simply starts over, which is always correct.
+ */
+const resumeCaches = new Map<string, { cache: ChunkCache; at: number }>()
+
+/** A resume cache that has sat this long is dropped: the peer may have changed since. */
+const RESUME_CACHE_TTL_MS = 10 * 60_000
+
+function pruneResumeCaches(now: number): void {
+  for (const [pairId, entry] of resumeCaches) {
+    if (now - entry.at > RESUME_CACHE_TTL_MS) resumeCaches.delete(pairId)
+  }
+}
+
 /** Listeners this process is hosting, by the session that owns each one. */
 const serving = new Map<string, { bridge: LanBridge; server: LanSessionServer }>()
 
@@ -291,15 +308,22 @@ export const POST = withRoute(async (req: Request) => {
       )
     }
     const conflicts: ObservedConflict[] = []
+    const nowMs = Date.now()
+    pruneResumeCaches(nowMs)
+    const resume = resumeCaches.get(session.snapshot().peerId)?.cache ?? new Map<string, Uint8Array>()
     const result = await runGuestSession({
       session,
+      resume,
       endpoint: { host: address.host, port: address.port, sessionId: proof.sessionId, token: proof.token },
       executor: createMergeBackupExecutor(undefined, { onConflict: (c) => conflicts.push(c) }),
       localChangeSet: backupAll(),
       observedConflicts: () => conflicts,
     })
+    if (result.ok) resumeCaches.delete(session.snapshot().peerId)
+    else resumeCaches.set(session.snapshot().peerId, { cache: resume, at: nowMs })
     return Response.json({
       ok: result.ok,
+      resumedChunks: result.resumedChunks ?? 0,
       session: admission.present(session),
       counts: result.counts,
       surfaced: result.surfaced ?? [],

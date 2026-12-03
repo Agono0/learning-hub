@@ -20,6 +20,7 @@ import {
 } from '@learning-hub/core'
 import { KeyRound, Pencil, Radar, RefreshCw, Trash2 } from 'lucide-react'
 import { Badge, Button, Callout, EmptyState, PageHeader, Sheet, Skeleton, TextField } from '@/ui'
+import { announceServedPort } from '@/lib/discovery-bridge'
 import { apiGet, apiSend, HubApiError } from '@/lib/transport'
 import { useAppFormatters } from '@/lib/format'
 
@@ -420,16 +421,30 @@ export function NearbyPanel({ locale }: { locale?: string }) {
       setSyncBusy(true)
       setSessionNotice(null)
       try {
-        const res = await apiSend<{ queued?: boolean; position?: number | null }>(
-          '/api/nearby/session',
-          'POST',
-          { action: 'start', pairId: peer.pairId, manual: true },
-        )
+        const res = await apiSend<{
+          queued?: boolean
+          position?: number | null
+          session?: { id: string; role: 'host' | 'guest' } | null
+        }>('/api/nearby/session', 'POST', { action: 'start', pairId: peer.pairId, manual: true })
         if (res.queued) {
           // A slot is busy: the server took a place in the queue and starts it when one frees.
           setSessionNotice({
             tone: 'cyan',
             text: t('nearby.session.queued', { name: peer.label, n: res.position ?? 1 }),
+          })
+        } else if (res.session && res.session.role === 'host') {
+          // The presser hosts and waits: bind a listener for the admitted session, then tell the
+          // network which port it is on so the other device can dial it as the guest.
+          const served = await apiSend<{ port: number }>('/api/nearby/session', 'POST', {
+            action: 'serve',
+            sessionId: res.session.id,
+          })
+          const announced = await announceServedPort(served.port)
+          setSessionNotice({
+            tone: 'cyan',
+            text: t(announced ? 'nearby.session.hosting' : 'nearby.session.hostingNoAnnounce', {
+              name: peer.label,
+            }),
           })
         }
         loadSessions()
