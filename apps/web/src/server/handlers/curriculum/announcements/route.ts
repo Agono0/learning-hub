@@ -12,6 +12,7 @@ import {
 } from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { courseActor } from '@/server/curriculum-identity'
+import { requirePrincipal } from '@/lib/auth'
 
 const bodySchema = z.discriminatedUnion('action', [
   z.object({
@@ -31,6 +32,7 @@ const STATUS: Record<string, number> = {
 }
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const actor = await courseActor(req)
   const raw = new URL(req.url).searchParams.get('courseId')
   const courseId = Number(raw)
@@ -47,6 +49,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, bodySchema)
   const actor = await courseActor(req)
   if (actor.role !== 'publisher') {

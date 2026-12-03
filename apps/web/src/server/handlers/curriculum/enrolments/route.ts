@@ -19,6 +19,7 @@ import {
 } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
 import { courseActor } from '@/server/curriculum-identity'
+import { requirePrincipal } from '@/lib/auth'
 
 const courseId = z.number().int().positive()
 
@@ -40,9 +41,12 @@ const STATUS: Record<string, number> = {
   already_requested: 409,
   not_active: 409,
   not_requested: 409,
+  // No teacher is left: the course is still listed and readable, and takes no new learner (LMS-205).
+  unstaffed: 409,
 }
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const LEARNER = (await courseActor(req)).actorId
   const url = new URL(req.url)
   const raw = url.searchParams.get('courseId')
@@ -63,6 +67,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, bodySchema)
   const LEARNER = (await courseActor(req)).actorId
   const now = Date.now()
@@ -89,10 +94,14 @@ export const POST = withRoute(async (req: Request) => {
         ? Response.json({ ok: true, mode: body.mode })
         : fail('unknown_course')
     case 'publish': {
-      const res = publishCourse(body.courseId, now)
+      const res = publishCourse(body.courseId, now, undefined, LEARNER)
       if (res.ok) return Response.json({ ok: true, publishedAt: res.publishedAt })
       return Response.json(
-        { ok: false, error: res.code, detail: { code: res.code, field: res.field } },
+        {
+          ok: false,
+          error: res.code,
+          detail: { code: res.code, field: res.field, missing: res.missing },
+        },
         { status: res.code === 'unknown_course' ? 404 : 400 },
       )
     }

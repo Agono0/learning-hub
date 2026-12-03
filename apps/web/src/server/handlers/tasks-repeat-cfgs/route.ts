@@ -11,11 +11,13 @@ import { z } from 'zod'
 import { createRepeatCfgRow, listRepeatCfgs } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
 import { taskErrorResponse } from '../tasks/_shared'
+import { requirePrincipal } from '@/lib/auth'
 
 /** GET /api/tasks-repeat-cfgs. */
-export async function GET() {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   return Response.json({ repeatCfgs: listRepeatCfgs() })
-}
+})
 
 const createSchema = z.object({
   title: z.string().max(200).nullable().optional(),
@@ -29,6 +31,7 @@ const createSchema = z.object({
 
 /** POST /api/tasks-repeat-cfgs — 201 with the row (title persisted, 034). */
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   try {
     const body = await readJson(req, createSchema)
     const cfg = createRepeatCfgRow({

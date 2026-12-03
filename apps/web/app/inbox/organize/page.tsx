@@ -1,0 +1,762 @@
+'use client'
+
+/**
+ * /inbox/organize — the organize page (spec 17.26 MSC-001 to MSC-005, spec 17.53 RNW-001 and
+ * RNW-003, spec 17.57 PWR-001, PWR-002 and PWR-008). One working set of captures, selected with
+ * checkboxes, and the tools that act on it: merge with preview and a 30-day undo, split with
+ * preview, bulk tag/course/folder changes with undo, tag rename/merge/remove, folder move and
+ * dissolve, a pasted list of links, and the stale list with archive and restore. Nothing on this
+ * page deletes a capture: merges discard restorably, archive hides, and every bulk change returns
+ * its own undo. All reads and writes go through /api/capture/organize/*.
+ */
+import { useMemo, useState } from 'react'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { Archive, FolderTree, Link2, Merge, RotateCcw, Split, Tags } from 'lucide-react'
+import { createTranslator } from '@learning-hub/core'
+import { apiGet, apiSend } from '@/lib/transport'
+import { useStoredSetting } from '@/lib/settings-store'
+import {
+  Button,
+  Callout,
+  EmptyState,
+  PageHeader,
+  SelectField,
+  TextArea,
+  TextField,
+  useToast,
+} from '@/ui'
+
+interface OrganizeItem {
+  id: number
+  text: string
+  sourceTitle: string | null
+  sourceUrl: string | null
+  tags: string[]
+  createdAt: string
+  course: string | null
+  folder: string | null
+  state: 'new' | 'accepted' | 'deferred' | 'discarded'
+  archivedAt: string | null
+}
+interface MergePreview {
+  title: string
+  body: string
+  tags: string[]
+  sources: { id: number; label: string }[]
+}
+interface MergeEntry {
+  mergeKey: string
+  mergedAt: string
+  count: number
+  daysLeft: number
+  noteId: number | null
+}
+interface TagCount {
+  tag: string
+  count: number
+}
+interface FolderNode {
+  name: string
+  path: string
+  count: number
+  total: number
+  children: FolderNode[]
+}
+interface TagWrite {
+  id: number
+  before: string[]
+  after: string[]
+}
+interface BulkWrite {
+  id: number
+  before: { tags: string[]; course: string | null }
+}
+interface StaleItem {
+  id: number
+  ageDays: number
+}
+interface LinkSkip {
+  line: number
+  text: string
+  reason: string
+}
+
+const GLASS =
+  'rounded-2xl border border-neutral-200/60 dark:border-(--hub-border)/60 bg-white/40 dark:bg-(--hub-panel)/40 backdrop-blur-md'
+
+const parseTags = (raw: string) =>
+  raw
+    .split(/[،,]/)
+    .map((s) => s.trim())
+    .filter(Boolean)
+
+export default function InboxOrganizePage() {
+  const locale = useStoredSetting<string>('language.locale')
+  const { t, dir } = useMemo(() => createTranslator(locale), [locale])
+  const { toast } = useToast()
+  const qc = useQueryClient()
+
+  const [selected, setSelected] = useState<Set<number>>(new Set())
+  const [error, setError] = useState<string | null>(null)
+
+  const itemsQuery = useQuery({
+    queryKey: ['capture-organize-items'],
+    queryFn: () => apiGet<{ items: OrganizeItem[] }>('/api/capture/organize/items'),
+  })
+  const items = useMemo(() => itemsQuery.data?.items ?? [], [itemsQuery.data])
+
+  const refresh = () => {
+    void qc.invalidateQueries({ queryKey: ['capture-organize-items'] })
+    void qc.invalidateQueries({ queryKey: ['capture-organize-merges'] })
+    void qc.invalidateQueries({ queryKey: ['capture-organize-tags'] })
+    void qc.invalidateQueries({ queryKey: ['capture-organize-folders'] })
+    void qc.invalidateQueries({ queryKey: ['capture-organize-stale'] })
+    void qc.invalidateQueries({ queryKey: ['capture-organize-archived'] })
+  }
+  const fail = (e: unknown) => setError(e instanceof Error ? e.message : t('caporg.error'))
+
+  const toggle = (id: number) => {
+    setSelected((prev) => {
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  }
+  const picked = [...selected]
+
+  // ─── merge (MSC-001): preview first, then write, then 30 days of undo ────────────────────
+  const [mergePreview, setMergePreview] = useState<MergePreview | null>(null)
+  const previewMerge = useMutation({
+    mutationFn: () =>
+      apiSend<MergePreview>('/api/capture/organize/merge/preview', 'POST', { ids: picked }),
+    onSuccess: (p) => {
+      setMergePreview(p)
+      setError(null)
+    },
+    onError: fail,
+  })
+  const merge = useMutation({
+    mutationFn: () => apiSend<{ ok: true }>('/api/capture/organize/merge', 'POST', { ids: picked }),
+    onSuccess: () => {
+      toast({ title: t('caporg.mergeDone', { n: picked.length }) })
+      setMergePreview(null)
+      setSelected(new Set())
+      refresh()
+    },
+    onError: fail,
+  })
+  const mergesQuery = useQuery({
+    queryKey: ['capture-organize-merges'],
+    queryFn: () => apiGet<{ merges: MergeEntry[] }>('/api/capture/organize/merges'),
+  })
+  const undoMerge = useMutation({
+    mutationFn: (mergeKey: string) => apiSend('/api/capture/organize/merges', 'POST', { mergeKey }),
+    onSuccess: () => {
+      toast({ title: t('caporg.mergeUndone') })
+      refresh()
+    },
+    onError: fail,
+  })
+
+  // ─── split (MSC-002) ──────────────────────────────────────────────────────────────────────
+  const [splitId, setSplitId] = useState<number | null>(null)
+  const [splitMode, setSplitMode] = useState<'paragraph' | 'heading' | 'marker'>('paragraph')
+  const [splitParts, setSplitParts] = useState<{ text: string; preview: string }[] | null>(null)
+  const previewSplit = useMutation({
+    mutationFn: (id: number) =>
+      apiSend<{ parts: { text: string; preview: string }[] }>(
+        '/api/capture/organize/split/preview',
+        'POST',
+        { id, mode: splitMode },
+      ),
+    onSuccess: (r) => {
+      setSplitParts(r.parts)
+      setError(null)
+    },
+    onError: fail,
+  })
+  const split = useMutation({
+    mutationFn: (id: number) =>
+      apiSend<{ ok: true; ids: number[] }>('/api/capture/organize/split', 'POST', {
+        id,
+        mode: splitMode,
+      }),
+    onSuccess: (r) => {
+      toast({ title: t('caporg.splitDone', { n: r.ids.length }) })
+      setSplitId(null)
+      setSplitParts(null)
+      refresh()
+    },
+    onError: fail,
+  })
+
+  // ─── bulk (PWR-002, PWR-008) ────────────────────────────────────────────────────────────────
+  const [addTags, setAddTags] = useState('')
+  const [removeTags, setRemoveTags] = useState('')
+  const [course, setCourse] = useState('')
+  const [bulkUndo, setBulkUndo] = useState<BulkWrite[] | null>(null)
+  const bulk = useMutation({
+    mutationFn: () =>
+      apiSend<{ ok: true; changed: number; writes: BulkWrite[] }>(
+        '/api/capture/organize/bulk',
+        'POST',
+        {
+          ids: picked,
+          addTags: parseTags(addTags),
+          removeTags: parseTags(removeTags),
+          ...(course.trim() ? { course: course.trim() } : {}),
+        },
+      ),
+    onSuccess: (r) => {
+      toast({ title: t('caporg.bulkDone', { n: r.changed }) })
+      setBulkUndo(r.writes)
+      setSelected(new Set())
+      refresh()
+    },
+    onError: fail,
+  })
+  const undoBulk = useMutation({
+    mutationFn: (writes: BulkWrite[]) =>
+      apiSend('/api/capture/organize/bulk/undo', 'POST', { writes }),
+    onSuccess: () => {
+      toast({ title: t('caporg.changeUndone') })
+      setBulkUndo(null)
+      refresh()
+    },
+    onError: fail,
+  })
+
+  // ─── folders (MSC-003) ─────────────────────────────────────────────────────────────────────
+  const foldersQuery = useQuery({
+    queryKey: ['capture-organize-folders'],
+    queryFn: () => apiGet<{ root: FolderNode[]; unfiled: number }>('/api/capture/organize/folders'),
+  })
+  const [folderName, setFolderName] = useState('')
+  const [folderFrom, setFolderFrom] = useState('')
+  const [folderTo, setFolderTo] = useState('')
+  const setFolder = useMutation({
+    mutationFn: (folder: string | null) =>
+      apiSend('/api/capture/organize/folders', 'PATCH', { ids: picked, folder }),
+    onSuccess: () => {
+      setSelected(new Set())
+      refresh()
+    },
+    onError: fail,
+  })
+  const folderAction = useMutation({
+    mutationFn: (
+      action: { kind: 'move'; from: string; to: string } | { kind: 'dissolve'; folder: string },
+    ) =>
+      apiSend<{ ok: true; affected: number }>('/api/capture/organize/folders', 'POST', { action }),
+    onSuccess: (r) => {
+      toast({ title: t('caporg.folderDone', { n: r.affected }) })
+      refresh()
+    },
+    onError: fail,
+  })
+
+  // ─── tags (MSC-004) ─────────────────────────────────────────────────────────────────────────
+  const tagsQuery = useQuery({
+    queryKey: ['capture-organize-tags'],
+    queryFn: () => apiGet<{ tags: TagCount[] }>('/api/capture/organize/tags'),
+  })
+  const [tagFrom, setTagFrom] = useState('')
+  const [tagTo, setTagTo] = useState('')
+  const [tagUndo, setTagUndo] = useState<TagWrite[] | null>(null)
+  const tagAction = useMutation({
+    mutationFn: (
+      action: { kind: 'rename'; from: string; to: string } | { kind: 'remove'; tag: string },
+    ) =>
+      apiSend<{ ok: true; affected: number; writes: TagWrite[] }>(
+        '/api/capture/organize/tags',
+        'POST',
+        {
+          action,
+        },
+      ),
+    onSuccess: (r) => {
+      toast({ title: t('caporg.tagDone', { n: r.affected }) })
+      setTagUndo(r.writes)
+      refresh()
+    },
+    onError: fail,
+  })
+  const undoTags = useMutation({
+    mutationFn: (writes: TagWrite[]) =>
+      apiSend('/api/capture/organize/tags/undo', 'POST', {
+        writes: writes.map((w) => ({ id: w.id, tags: w.before })),
+      }),
+    onSuccess: () => {
+      toast({ title: t('caporg.changeUndone') })
+      setTagUndo(null)
+      refresh()
+    },
+    onError: fail,
+  })
+
+  // ─── stale and archive (RNW-001, RNW-003) ───────────────────────────────────────────────────
+  const [days, setDays] = useState(14)
+  const staleQuery = useQuery({
+    queryKey: ['capture-organize-stale', days],
+    queryFn: () =>
+      apiGet<{ days: number; items: StaleItem[] }>('/api/capture/organize/stale', { days }),
+  })
+  const archivedQuery = useQuery({
+    queryKey: ['capture-organize-archived'],
+    queryFn: () => apiGet<{ archived: OrganizeItem[] }>('/api/capture/organize/archive'),
+  })
+  const archiveStale = useMutation({
+    mutationFn: () =>
+      apiSend<{ ok: true; archived: number }>('/api/capture/organize/stale', 'POST', { days }),
+    onSuccess: (r) => {
+      toast({ title: t('caporg.archiveDone', { n: r.archived }) })
+      refresh()
+    },
+    onError: fail,
+  })
+  const restore = useMutation({
+    mutationFn: (ids: number[]) => apiSend('/api/capture/organize/archive', 'POST', { ids }),
+    onSuccess: (_data, ids) => {
+      toast({ title: t('caporg.restored', { n: ids.length }) })
+      refresh()
+    },
+    onError: fail,
+  })
+  const textOf = (id: number) =>
+    items.find((c) => c.id === id)?.text ??
+    archivedQuery.data?.archived.find((c) => c.id === id)?.text ??
+    ''
+
+  // ─── links (PWR-001) ────────────────────────────────────────────────────────────────────────
+  const [linksText, setLinksText] = useState('')
+  const [linksTags, setLinksTags] = useState('')
+  const [linkCheck, setLinkCheck] = useState<{ create: number; skipped: LinkSkip[] } | null>(null)
+  const checkLinks = useMutation({
+    mutationFn: () =>
+      apiSend<{ create: unknown[]; skipped: LinkSkip[] }>('/api/capture/organize/links', 'POST', {
+        text: linksText,
+        tags: parseTags(linksTags),
+        dryRun: true,
+      }),
+    onSuccess: (r) => {
+      setLinkCheck({ create: r.create.length, skipped: r.skipped })
+      setError(null)
+    },
+    onError: fail,
+  })
+  const addLinks = useMutation({
+    mutationFn: () =>
+      apiSend<{ created: number[]; skipped: LinkSkip[] }>('/api/capture/organize/links', 'POST', {
+        text: linksText,
+        tags: parseTags(linksTags),
+      }),
+    onSuccess: (r) => {
+      toast({ title: t('caporg.linksAdded', { n: r.created.length }) })
+      setLinksText('')
+      setLinkCheck(null)
+      refresh()
+    },
+    onError: fail,
+  })
+
+  return (
+    <div dir={dir} className="mx-auto max-w-3xl space-y-4 p-4">
+      <PageHeader title={t('caporg.title')} subtitle={t('caporg.subtitle')} />
+
+      {error && <Callout tone="danger">{error}</Callout>}
+
+      {itemsQuery.isLoading ? (
+        <p role="status" className="text-sm text-tertiary">
+          {t('caporg.loading')}
+        </p>
+      ) : itemsQuery.isError ? (
+        <Callout tone="danger">
+          <span>{t('caporg.loadError')}</span>{' '}
+          <Button variant="ghost" type="button" onClick={() => void itemsQuery.refetch()}>
+            {t('caporg.retry')}
+          </Button>
+        </Callout>
+      ) : items.length === 0 ? (
+        <EmptyState title={t('caporg.empty')} />
+      ) : (
+        <>
+          {/* Working set */}
+          <ul data-testid="organize-list" className="m-0 list-none space-y-2 p-0">
+            {items.map((c) => (
+              <li key={c.id} className={`flex items-start gap-2 p-3 ${GLASS}`}>
+                <input
+                  type="checkbox"
+                  className="mt-1"
+                  checked={selected.has(c.id)}
+                  onChange={() => toggle(c.id)}
+                  aria-label={`#${c.id}`}
+                />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm" dir="auto">
+                    {c.text}
+                  </p>
+                  <p className="text-xs text-tertiary">
+                    #{c.id} · {c.state}
+                    {c.course ? ` · ${c.course}` : ''}
+                    {c.folder ? ` · ${c.folder}` : ''}
+                    {c.tags.length > 0 ? ` · ${c.tags.map((tg) => `#${tg}`).join(' ')}` : ''}
+                  </p>
+                </div>
+                <Button
+                  variant="ghost"
+                  aria-label={t('caporg.split')}
+                  onClick={() => {
+                    setSplitId(splitId === c.id ? null : c.id)
+                    setSplitParts(null)
+                  }}
+                >
+                  <Split className="h-4 w-4" aria-hidden />
+                </Button>
+                {splitId === c.id && (
+                  <div className="flex flex-wrap items-center gap-2">
+                    <SelectField
+                      label={t('caporg.split')}
+                      value={splitMode}
+                      onChange={(e) => setSplitMode(e.target.value as typeof splitMode)}
+                    >
+                      <option value="paragraph">{t('caporg.splitModeParagraph')}</option>
+                      <option value="heading">{t('caporg.splitModeHeading')}</option>
+                      <option value="marker">{t('caporg.splitModeMarker')}</option>
+                    </SelectField>
+                    <Button variant="ghost" type="button" onClick={() => previewSplit.mutate(c.id)}>
+                      {t('caporg.splitPreview')}
+                    </Button>
+                    {splitParts && splitParts.length > 1 && (
+                      <Button type="button" onClick={() => split.mutate(c.id)}>
+                        {t('caporg.splitConfirm')} ({splitParts.length})
+                      </Button>
+                    )}
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+
+          {/* Selection actions: merge + bulk + folder */}
+          <section className={`space-y-3 p-4 ${GLASS}`}>
+            <p className="text-sm font-medium">{t('caporg.selected', { n: picked.length })}</p>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                type="button"
+                disabled={picked.length < 2}
+                onClick={() => previewMerge.mutate()}
+              >
+                <Merge className="h-4 w-4" aria-hidden /> {t('caporg.mergePreview')}
+              </Button>
+              {picked.length < 2 && (
+                <p className="text-xs text-tertiary">{t('caporg.mergePick')}</p>
+              )}
+              <Button variant="ghost" type="button" onClick={() => setSelected(new Set())}>
+                {t('caporg.clearSelection')}
+              </Button>
+            </div>
+
+            {mergePreview && (
+              <div className={`space-y-2 p-3 ${GLASS}`}>
+                <p className="text-sm font-medium" dir="auto">
+                  {mergePreview.title}
+                </p>
+                <p className="max-h-40 overflow-auto whitespace-pre-wrap text-xs" dir="auto">
+                  {mergePreview.body}
+                </p>
+                <div className="flex gap-2">
+                  <Button type="button" onClick={() => merge.mutate()}>
+                    {t('caporg.mergeConfirm')}
+                  </Button>
+                  <Button variant="ghost" type="button" onClick={() => setMergePreview(null)}>
+                    {t('caporg.mergeCancel')}
+                  </Button>
+                </div>
+              </div>
+            )}
+
+            <div className="grid gap-3 sm:grid-cols-3">
+              <TextField
+                label={t('caporg.bulkAddTags')}
+                dir="auto"
+                value={addTags}
+                onChange={(e) => setAddTags(e.target.value)}
+              />
+              <TextField
+                label={t('caporg.bulkRemoveTags')}
+                dir="auto"
+                value={removeTags}
+                onChange={(e) => setRemoveTags(e.target.value)}
+              />
+              <TextField
+                label={t('caporg.bulkCourse')}
+                dir="auto"
+                value={course}
+                onChange={(e) => setCourse(e.target.value)}
+              />
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Button type="button" disabled={picked.length === 0} onClick={() => bulk.mutate()}>
+                {t('caporg.bulkApply')}
+              </Button>
+              {bulkUndo && (
+                <Button variant="ghost" type="button" onClick={() => undoBulk.mutate(bulkUndo)}>
+                  <RotateCcw className="h-4 w-4" aria-hidden /> {t('caporg.undoChange')}
+                </Button>
+              )}
+            </div>
+
+            <div className="flex flex-wrap items-end gap-2">
+              <TextField
+                label={t('caporg.folderName')}
+                dir="auto"
+                value={folderName}
+                onChange={(e) => setFolderName(e.target.value)}
+              />
+              <Button
+                variant="ghost"
+                type="button"
+                disabled={picked.length === 0 || !folderName.trim()}
+                onClick={() => setFolder.mutate(folderName.trim())}
+              >
+                {t('caporg.setFolder')}
+              </Button>
+              <Button
+                variant="ghost"
+                type="button"
+                disabled={picked.length === 0}
+                onClick={() => setFolder.mutate(null)}
+              >
+                {t('caporg.unfile')}
+              </Button>
+            </div>
+          </section>
+        </>
+      )}
+
+      {/* Recent merges, undo window */}
+      <section className={`space-y-2 p-4 ${GLASS}`}>
+        <h2 className="flex items-center gap-2 text-sm font-medium">
+          <Merge className="h-4 w-4" aria-hidden /> {t('caporg.mergesTitle')}
+        </h2>
+        {(mergesQuery.data?.merges ?? []).length === 0 ? (
+          <p className="text-xs text-tertiary">{t('caporg.mergesEmpty')}</p>
+        ) : (
+          <ul className="m-0 list-none space-y-1 p-0">
+            {mergesQuery.data!.merges.map((m) => (
+              <li key={m.mergeKey} className="flex items-center gap-2 text-sm">
+                <span className="flex-1">
+                  {t('caporg.mergeCount', { n: m.count })} ·{' '}
+                  {t('caporg.mergeDaysLeft', { n: m.daysLeft })}
+                </span>
+                <Button variant="ghost" type="button" onClick={() => undoMerge.mutate(m.mergeKey)}>
+                  <RotateCcw className="h-4 w-4" aria-hidden /> {t('caporg.undo')}
+                </Button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+
+      {/* Tags */}
+      <section className={`space-y-3 p-4 ${GLASS}`}>
+        <h2 className="flex items-center gap-2 text-sm font-medium">
+          <Tags className="h-4 w-4" aria-hidden /> {t('caporg.tagsTitle')}
+        </h2>
+        {(tagsQuery.data?.tags ?? []).length === 0 ? (
+          <p className="text-xs text-tertiary">{t('caporg.tagsEmpty')}</p>
+        ) : (
+          <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
+            {tagsQuery.data!.tags.map((tg) => (
+              <li key={tg.tag} className="text-xs">
+                #{tg.tag} · {t('caporg.tagCount', { n: tg.count })}
+              </li>
+            ))}
+          </ul>
+        )}
+        <div className="grid gap-3 sm:grid-cols-2">
+          <TextField
+            label={t('caporg.tagFrom')}
+            dir="auto"
+            value={tagFrom}
+            onChange={(e) => setTagFrom(e.target.value)}
+          />
+          <TextField
+            label={t('caporg.tagTo')}
+            dir="auto"
+            value={tagTo}
+            onChange={(e) => setTagTo(e.target.value)}
+          />
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            variant="ghost"
+            type="button"
+            disabled={!tagFrom.trim() || !tagTo.trim()}
+            onClick={() =>
+              tagAction.mutate({ kind: 'rename', from: tagFrom.trim(), to: tagTo.trim() })
+            }
+          >
+            {t('caporg.tagRename')}
+          </Button>
+          <Button
+            variant="ghost"
+            type="button"
+            disabled={!tagFrom.trim()}
+            onClick={() => tagAction.mutate({ kind: 'remove', tag: tagFrom.trim() })}
+          >
+            {t('caporg.tagRemove')}
+          </Button>
+          {tagUndo && (
+            <Button variant="ghost" type="button" onClick={() => undoTags.mutate(tagUndo)}>
+              <RotateCcw className="h-4 w-4" aria-hidden /> {t('caporg.undoChange')}
+            </Button>
+          )}
+        </div>
+      </section>
+
+      {/* Folders */}
+      <section className={`space-y-3 p-4 ${GLASS}`}>
+        <h2 className="flex items-center gap-2 text-sm font-medium">
+          <FolderTree className="h-4 w-4" aria-hidden /> {t('caporg.foldersTitle')}
+        </h2>
+        {foldersQuery.data && (
+          <p className="text-xs text-tertiary">
+            {t('caporg.unfiled')}: {foldersQuery.data.unfiled}
+            {foldersQuery.data.root.map((f) => ` · ${f.path} (${f.total})`).join('')}
+          </p>
+        )}
+        <div className="grid gap-3 sm:grid-cols-2">
+          <TextField
+            label={t('caporg.folderFrom')}
+            dir="auto"
+            value={folderFrom}
+            onChange={(e) => setFolderFrom(e.target.value)}
+          />
+          <TextField
+            label={t('caporg.folderTo')}
+            dir="auto"
+            value={folderTo}
+            onChange={(e) => setFolderTo(e.target.value)}
+          />
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Button
+            variant="ghost"
+            type="button"
+            disabled={!folderFrom.trim() || !folderTo.trim()}
+            onClick={() =>
+              folderAction.mutate({ kind: 'move', from: folderFrom.trim(), to: folderTo.trim() })
+            }
+          >
+            {t('caporg.moveFolder')}
+          </Button>
+          <Button
+            variant="ghost"
+            type="button"
+            disabled={!folderFrom.trim()}
+            onClick={() => folderAction.mutate({ kind: 'dissolve', folder: folderFrom.trim() })}
+          >
+            {t('caporg.dissolveFolder')}
+          </Button>
+        </div>
+      </section>
+
+      {/* Links */}
+      <section className={`space-y-3 p-4 ${GLASS}`}>
+        <h2 className="flex items-center gap-2 text-sm font-medium">
+          <Link2 className="h-4 w-4" aria-hidden /> {t('caporg.linksTitle')}
+        </h2>
+        <p className="text-xs text-tertiary">{t('caporg.linksHint')}</p>
+        <TextArea
+          label={t('caporg.linksTitle')}
+          dir="auto"
+          rows={4}
+          value={linksText}
+          onChange={(e) => setLinksText(e.target.value)}
+        />
+        <TextField
+          label={t('caporg.linksTags')}
+          dir="auto"
+          value={linksTags}
+          onChange={(e) => setLinksTags(e.target.value)}
+        />
+        <div className="flex flex-wrap gap-2">
+          <Button
+            variant="ghost"
+            type="button"
+            disabled={!linksText.trim()}
+            onClick={() => checkLinks.mutate()}
+          >
+            {t('caporg.linksCheck')}
+          </Button>
+          {linkCheck && linkCheck.create > 0 && (
+            <Button type="button" onClick={() => addLinks.mutate()}>
+              {t('caporg.linksAdd', { n: linkCheck.create })}
+            </Button>
+          )}
+        </div>
+        {linkCheck && (
+          <p className="text-xs text-tertiary">
+            {linkCheck.create === 0
+              ? t('caporg.linksNone')
+              : linkCheck.skipped.length > 0
+                ? t('caporg.linksSkipped', { n: linkCheck.skipped.length })
+                : ''}
+          </p>
+        )}
+      </section>
+
+      {/* Stale and archive */}
+      <section className={`space-y-3 p-4 ${GLASS}`}>
+        <h2 className="flex items-center gap-2 text-sm font-medium">
+          <Archive className="h-4 w-4" aria-hidden /> {t('caporg.staleTitle')}
+        </h2>
+        <div className="flex flex-wrap items-end gap-2">
+          <TextField
+            label={t('caporg.staleDays')}
+            type="number"
+            min={3}
+            max={365}
+            value={String(days)}
+            onChange={(e) => setDays(Number(e.target.value) || 14)}
+          />
+          {(staleQuery.data?.items.length ?? 0) > 0 && (
+            <Button variant="ghost" type="button" onClick={() => archiveStale.mutate()}>
+              {t('caporg.archiveAll')} ({staleQuery.data!.items.length})
+            </Button>
+          )}
+        </div>
+        {staleQuery.data && staleQuery.data.items.length === 0 && (
+          <p className="text-xs text-tertiary">{t('caporg.staleEmpty')}</p>
+        )}
+        {(staleQuery.data?.items ?? []).map((s) => (
+          <p key={s.id} className="truncate text-xs" dir="auto">
+            #{s.id} · {t('caporg.ageDays', { n: s.ageDays })} · {textOf(s.id)}
+          </p>
+        ))}
+      </section>
+
+      <section className={`space-y-2 p-4 ${GLASS}`}>
+        <h2 className="text-sm font-medium">{t('caporg.archivedTitle')}</h2>
+        {(archivedQuery.data?.archived ?? []).length === 0 ? (
+          <p className="text-xs text-tertiary">{t('caporg.archivedEmpty')}</p>
+        ) : (
+          <ul className="m-0 list-none space-y-1 p-0">
+            {archivedQuery.data!.archived.map((c) => (
+              <li key={c.id} className="flex items-center gap-2 text-sm">
+                <span className="min-w-0 flex-1 truncate" dir="auto">
+                  #{c.id} · {c.text}
+                </span>
+                <Button variant="ghost" type="button" onClick={() => restore.mutate([c.id])}>
+                  {t('caporg.restore')}
+                </Button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </div>
+  )
+}

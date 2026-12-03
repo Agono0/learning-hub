@@ -13,6 +13,11 @@
  *   2. Zip integrity: no multi-disk archives, no encrypted entries, no
  *      zip64, no duplicate or unsafe entry names (traversal, absolute
  *      paths, backslashes) - unsafe archives are refused outright.
+ *      The archive cap does not bound memory on its own (deflate expands
+ *      about 1000:1), so an entry that declares or inflates past
+ *      PACK_MAX_UNCOMPRESSED_BYTES is refused before it is buffered, and
+ *      an entry whose data runs past the end of the archive is refused
+ *      rather than silently truncated.
  *   3. The manifest parses and passes validatePackManifest (licence
  *      required per file, allowlisted licences, credit lines, hashes).
  *   4. Every manifest file is present in the archive and matches its
@@ -35,6 +40,7 @@
 
 import {
   PACK_MAX_BYTES,
+  PACK_MAX_UNCOMPRESSED_BYTES,
   installRecordFor,
   validatePackManifest,
   verifyPackFile,
@@ -86,23 +92,63 @@ function findEndOfCentralDirectory(bytes: Uint8Array): number {
   throw new ZipFormatError('not a zip archive (no end of central directory)')
 }
 
-/** Inflates raw-deflate data; stored entries pass through unchanged. */
+/**
+ * Inflates raw-deflate data; stored entries pass through after a length check.
+ *
+ * The decompression is read in chunks and aborted the moment it passes
+ * `expectedSize` or the budget, so a bomb costs the budget rather than the
+ * expansion: an 8 MB archive of zeros would otherwise inflate to gigabytes
+ * inside the tab before any size check could run. `expectedSize` comes from the
+ * central directory, which an attacker writes, so the budget is the real bound.
+ */
 async function inflate(
   method: number,
   data: Uint8Array,
   expectedSize: number,
+  budget: number,
 ): Promise<Uint8Array> {
-  if (method === 0) return data
+  if (method === 0) {
+    if (data.length !== expectedSize) {
+      throw new ZipFormatError(
+        `stored entry carries ${data.length} bytes, the directory declares ${expectedSize}`,
+      )
+    }
+    return data
+  }
   if (method !== 8) throw new ZipFormatError(`unsupported compression method ${method}`)
   if (typeof DecompressionStream === 'undefined') {
     throw new ZipFormatError('this platform cannot inflate zip entries')
   }
+  const limit = Math.min(expectedSize, budget)
   const stream = new Blob([data.slice().buffer as ArrayBuffer])
     .stream()
     .pipeThrough(new DecompressionStream('deflate-raw'))
-  const out = new Uint8Array(await new Response(stream).arrayBuffer())
-  if (out.length !== expectedSize) {
+  const reader = stream.getReader()
+  const chunks: Uint8Array[] = []
+  let total = 0
+  try {
+    for (;;) {
+      const { done, value } = await reader.read()
+      if (done) break
+      total += value.length
+      if (total > limit) {
+        throw new ZipFormatError(
+          `entry inflates past its declared size (${expectedSize} bytes) or the ${budget} byte budget; refused rather than buffered`,
+        )
+      }
+      chunks.push(value)
+    }
+  } finally {
+    reader.releaseLock()
+  }
+  if (total !== expectedSize) {
     throw new ZipFormatError('inflated size does not match the central directory')
+  }
+  const out = new Uint8Array(total)
+  let at = 0
+  for (const chunk of chunks) {
+    out.set(chunk, at)
+    at += chunk.length
   }
   return out
 }
@@ -116,12 +162,31 @@ function isUnsafeEntryName(name: string): boolean {
   )
 }
 
+/** Bounds applied while reading an archive. */
+export interface ZipReadOptions {
+  /**
+   * Cap on the total bytes this archive may inflate to. Defaults to
+   * {@link PACK_MAX_UNCOMPRESSED_BYTES}; tests pass a small value so a bomb
+   * fixture stays cheap.
+   */
+  maxUncompressedBytes?: number
+}
+
 /**
  * Extracts every file entry from a zip archive. Directory entries (names
- * ending in "/") are skipped. Throws ZipFormatError on structural
- * problems; callers translate that into a refusal reason.
+ * ending in "/") are skipped. Throws ZipFormatError on structural problems,
+ * on an entry whose data runs past the end of the archive, and on an archive
+ * that would inflate past the uncompressed budget; callers translate that
+ * into a refusal reason.
  */
-export async function parseZipEntries(bytes: Uint8Array): Promise<ZipEntry[]> {
+export async function parseZipEntries(
+  bytes: Uint8Array,
+  options: ZipReadOptions = {},
+): Promise<ZipEntry[]> {
+  const budget = options.maxUncompressedBytes ?? PACK_MAX_UNCOMPRESSED_BYTES
+  if (!Number.isSafeInteger(budget) || budget <= 0) {
+    throw new ZipFormatError(`maxUncompressedBytes must be a positive integer, got ${budget}`)
+  }
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
   const eocd = findEndOfCentralDirectory(bytes)
   if (view.getUint16(eocd + 4, true) !== 0 || view.getUint16(eocd + 6, true) !== 0) {
@@ -131,6 +196,7 @@ export async function parseZipEntries(bytes: Uint8Array): Promise<ZipEntry[]> {
   let at = view.getUint32(eocd + 16, true)
   const entries: ZipEntry[] = []
   const seen = new Set<string>()
+  let totalUncompressed = 0
   for (let i = 0; i < count; i++) {
     if (view.getUint32(at, true) !== CENTRAL_SIG) {
       throw new ZipFormatError('corrupt central directory')
@@ -155,14 +221,30 @@ export async function parseZipEntries(bytes: Uint8Array): Promise<ZipEntry[]> {
     }
     if (seen.has(name)) throw new ZipFormatError(`duplicate entry: ${name}`)
     seen.add(name)
+    if (size > budget) {
+      throw new ZipFormatError(
+        `entry ${name} declares ${size} bytes, past the ${budget} byte budget; refused before inflating`,
+      )
+    }
+    totalUncompressed += size
+    if (totalUncompressed > budget) {
+      throw new ZipFormatError(
+        `archive declares ${totalUncompressed} bytes across its entries, past the ${budget} byte budget`,
+      )
+    }
     if (view.getUint32(localOffset, true) !== LOCAL_SIG) {
       throw new ZipFormatError('corrupt local header')
     }
     const localNameLen = view.getUint16(localOffset + 26, true)
     const localExtraLen = view.getUint16(localOffset + 28, true)
     const dataStart = localOffset + 30 + localNameLen + localExtraLen
+    if (dataStart + compressedSize > bytes.length) {
+      throw new ZipFormatError(
+        `entry ${name} data runs past the end of the archive (${dataStart + compressedSize} > ${bytes.length})`,
+      )
+    }
     const data = bytes.subarray(dataStart, dataStart + compressedSize)
-    entries.push({ name, data: await inflate(method, data, size) })
+    entries.push({ name, data: await inflate(method, data, size, budget) })
   }
   return entries
 }
