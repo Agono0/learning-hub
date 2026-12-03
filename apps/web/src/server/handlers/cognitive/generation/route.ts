@@ -12,6 +12,8 @@ import {
   generationTrialInputSchema,
 } from '@learning-hub/core'
 import { ApiError, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
+import { INVALID_BODY_MESSAGE } from '@learning-hub/core/platform-server/http'
 
 const createLadderInputSchema = z.object({
   concept: z.string().min(1),
@@ -22,7 +24,7 @@ const createLadderInputSchema = z.object({
 function invalidBody(error: z.ZodError): ApiError {
   return new ApiError(
     400,
-    'Invalid request body',
+    INVALID_BODY_MESSAGE,
     error.issues.map((issue) => ({
       path: issue.path.map(String).join('.'),
       message: issue.message,
@@ -30,7 +32,8 @@ function invalidBody(error: z.ZodError): ApiError {
   )
 }
 
-export const GET = withRoute(async () => {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const ladder = createGenerationLadder(
     'Active Recall',
     'Retrieving memories strengthens synaptic connections and reduces forgetting curve decay',
@@ -40,6 +43,7 @@ export const GET = withRoute(async () => {
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   // Read the body once through readJson (400 on malformed JSON), then pick the schema.
   const json = await readJson(req, z.record(z.string(), z.unknown()))
   const isTrial = 'userAttempt' in json && 'expectedAnswer' in json

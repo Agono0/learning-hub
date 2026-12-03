@@ -4,6 +4,7 @@ import { renderToString } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import { SafeguardingPanel, checkState, checkStateKey } from '../src/components/SafeguardingPanel'
+const en = createTranslator('en').t
 
 const html = (el: React.ReactElement) => renderToString(el).replace(/<!-- -->/g, '')
 
@@ -22,7 +23,7 @@ describe('checkState', () => {
 describe('SafeguardingPanel', () => {
   it('says age is not verified and shows a real loading state', () => {
     const out = html(React.createElement(SafeguardingPanel, { alias: 'tutor' }))
-    expect(out).toContain('Age is not verified here')
+    expect(out).toContain(en('l9.safety.age'))
     expect(out).toContain('Loading safeguarding')
   })
 

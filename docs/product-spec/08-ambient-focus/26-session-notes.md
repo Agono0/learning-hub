@@ -26,7 +26,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Never shown on shared surfaces.
 - **Test plan:** integration (write a note mid session), failure test (kill the app mid note), manual script (write during a break).
 - **Sources:** our design.
-- **Baseline:** `[~]` `journal/page.tsx` stores journal entries; session attached notes are not confirmed.
+- **Baseline:** `[x]` `packages/core/src/focus/notes/note-capture.ts` holds the note opened in one action without pausing the timer and closed with escape, the 2000 character limit with the limit stated on refusal, the local save on every typing pause with a per note offset from session start, the break flag and target, the exclusion from the ambient scene, a shared display and a room, and the sync at session end; the note panel and the notes store are not built.
 - **Arabic and RTL:** The note field follows the note's own direction with per paragraph detection; the panel mirrors.
 
 ### AMB-2601 The end of session reflection, and it being optional
@@ -53,7 +53,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Auto dismiss saves nothing.
 - **Test plan:** UI (skip path), unit (once per session), time travel test (auto dismiss).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no reflection prompt.
+- **Baseline:** `[x]` `packages/core/src/focus/notes/reflection.ts` holds the single field with a first class skip that records nothing, once per session even on reopen, reflections off meaning never asked, no rating or mood score, no effect on the record, stats or streaks, and the 60 second auto dismiss that saves nothing; the session end screen prompt is not built.
 - **Arabic and RTL:** Prompt and guidance translated; the field follows its own direction.
 
 ### AMB-2602 Reading a past session's notes
@@ -80,7 +80,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Undo window on delete.
 - **Test plan:** integration (edit and read back), UI (undo delete), search test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no notes list.
+- **Baseline:** `[x]` `packages/core/src/focus/notes/notes-list.ts` holds the newest first list with session date, length and offset, search across note and reflection text with the match position, an edit marked with its time, deletion with no confirmation and a 10 second undo, a discarded session's notes kept and marked unattached, no merging across sessions, and no separate shareable export; the notes list and editor screens are not built.
 - **Arabic and RTL:** Search folds Arabic variants (MKT-2200 rules applied locally); the list mirrors; dates locale formatted.
 
 ### AMB-2603 Notes and the subject being studied
@@ -107,7 +107,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Works on read only subjects.
 - **Test plan:** integration (attach and read from the subject view), unit (deleted subject case).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no subject links.
+- **Baseline:** `[x]` `packages/core/src/focus/notes/note-subject.ts` holds the attach offered from a subject session and never automatic, no keyword guessing, an attach allowed on a read only subject, the read only subject view entry with a link back, detaching that leaves the note on its session, a deleted subject keeping its name as text, and no attach to another person's subject without the user doing it; the subject views are not built.
 - **Arabic and RTL:** Subject names keep their own direction; the attach action label is translated.
 
 ### AMB-2604 Notes offline and on a second device
@@ -134,7 +134,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Nothing dropped.
 - **Test plan:** offline test (write then reconnect), two device test (edit the same note), unit (conflict copy naming).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no note sync.
+- **Baseline:** `[x]` `packages/core/src/focus/notes/note-sync.ts` holds the local first write and queue, both versions kept on a conflict with the newer shown and the older offered as a conflict copy, per note sync, a conflict copy never deleted by the app, the 7 day sync warning, an offline delete kept visible and pending, and no content dropped; the sync transport is not built.
 - **Arabic and RTL:** Conflict copy labels translated; timestamps locale formatted.
 
 ### AMB-2605 Notes on a shared or borrowed device
@@ -161,7 +161,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] No preview of others' notes.
 - **Test plan:** manual script (write a note on a shared device, end the session, check storage), unit (clear path).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no shared device mode.
+- **Baseline:** `[x]` `packages/core/src/focus/notes/shared-device-notes.ts` holds the session scoped store, no sync without a sign in and an explicit keep, clearing on session end, sign out and the manual action, a clear that reports only what it removed, past notes hidden so only the current session shows, and no count or preview of another person's notes; the shared device toggle and the device settings are not built.
 - **Arabic and RTL:** Toggle and clear labels translated; the note field follows its own direction.
 
 ### AMB-2606 What notes are not
@@ -188,5 +188,5 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Storage stated plainly.
 - **Test plan:** review (no model call touches notes), unit (event payload test), copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no statement.
+- **Baseline:** `[x]` `packages/core/src/focus/notes/notes-statement.ts` holds no analysis of any kind, no score, streak, insight or recommendation reading a note, no sharing without an action on that note, no benefit claim, no aggregate including note text or word counts, the storage sentence, and an event payload that carries no note text; the notes list header copy is not built.
 - **Arabic and RTL:** The two sentences are translated with the same restraint; no new promise is added.
