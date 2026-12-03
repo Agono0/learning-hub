@@ -16,16 +16,16 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** `prefs.haptics`.
 - **API and events:** none.
 - **UI:** a haptics setting.
-- **Repo placement:** `packages/core/src/feedback/haptics.ts` (new), tests `packages/core/tests/haptics.test.ts` (new)
+- **Repo placement:** the map is `apps/web/src/platform/haptic-patterns.ts` (built) beside its existing runtime owner `apps/web/src/platform/haptics.ts`, tests `apps/web/tests/haptic-patterns.test.ts` (built)
 - **Dependencies:** VCT-004
 - **Acceptance:**
-  - [ ] Table of five events.
-  - [ ] Twins exist.
-  - [ ] Master toggle.
-  - [ ] Silent skip.
+  - [x] Table of five events.
+  - [ ] Twins exist (the component's job; nothing checks it).
+  - [x] Master toggle (already shipped; the intensity option is built in the map but not yet stored).
+  - [x] Silent skip (both paths fall back to the web API and then to nothing).
 - **Test plan:** manual on device (unverified until run).
 - **Sources:** platform haptic APIs (unverified, not fetched).
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` built into the existing owner rather than a new file, because `apps/web/src/platform/haptics.ts` already carries every call site: the map itself lives in `apps/web/src/platform/haptic-patterns.ts` with `apps/web/tests/haptic-patterns.test.ts` (13 cases, verified by running). The five events the spec names are there, each with the platform's own feedback style or a vibration pattern; `resolveHapticIntensity` reads a stored light, medium or heavy choice and falls back to medium, and medium is exactly the behaviour the app shipped before, so nothing moves for a reader who never opens the setting. A device without haptics skips silently because both paths already fall back to the Vibration API and then to nothing. `hapticSelection`, `hapticDragSnap` and `hapticSuccess` are the new event helpers. Still open: no stored column holds the intensity yet, so `setHapticIntensity` has no boot caller and the setting has no switch in the settings screen; the visual or text twin of each haptic is the component's job and nothing checks it; and the feel on a real device is unverified until someone runs it there.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### HFB-002 Pencil and ink feedback

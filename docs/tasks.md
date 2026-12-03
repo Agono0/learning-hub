@@ -3,7 +3,7 @@
 > The Super Productivity-parity task domain (Epic 3). Every claim cites its
 > file; status markers cite the `TASKS.md` epic-3 IDs. Pair this doc with
 > [docs/SUPER_PRODUCTIVITY_FEATURE_MATRIX.md](SUPER_PRODUCTIVITY_FEATURE_MATRIX.md)
-> (the parity ledger) and [ARCHITECTURE.md](ARCHITECTURE.md) (the whole app).
+> (the parity ledger) and [ARCHITECTURE.md](../ARCHITECTURE.md) (the whole app).
 
 ## 1. Data model
 

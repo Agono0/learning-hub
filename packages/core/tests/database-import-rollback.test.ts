@@ -45,3 +45,15 @@ describe('paste analysis', () => {
     expect(analyzePaste('hello').isTable).toBe(false)
   })
 })
+
+describe('rollback window precedence', () => {
+  it('stays rolled back once the window has passed', () => {
+    const run = { createdAt: 1_000, stamp: 1_000, rolledBackAt: 5 }
+    expect(rollbackStatus(run, 1_000 + ROLLBACK_WINDOW_MS * 10)).toBe('rolled_back')
+  })
+  it('measures the window from createdAt, not from the row stamp', () => {
+    const run = { createdAt: 1_000, stamp: 5_000, rolledBackAt: null }
+    expect(rollbackStatus(run, 1_000 + ROLLBACK_WINDOW_MS)).toBe('available')
+    expect(rollbackStatus(run, 1_001 + ROLLBACK_WINDOW_MS)).toBe('expired')
+  })
+})

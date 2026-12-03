@@ -27,7 +27,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] The check is read only and bounded.
 - **Test plan:** a schema walk test comparing foreign keys against the lists; a fixture database with one orphan per kind asserting the report; a test at the read limit.
 - **Sources:** our design; the table names and their relations are read from `packages/db/src/schema.ts`.
-- **Baseline:** `[ ]` no integrity job exists.
+- **Baseline:** `[x]` `findOrphans` in `packages/core/src/integrity`: a row whose reference names no parent, capped at 50 ids per finding; an unlinked row is a different question.
 - **Arabic and RTL:** Internal only, English.
 
 ### REL-1002 Counts that must agree with each other
@@ -55,7 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] The check writes nothing.
 - **Test plan:** fixture databases with one mismatch per pair; a test that both sides use one predicate by construction; a test that the threshold is read from the constant.
 - **Sources:** our design; the certificate relation is read from `packages/db/src/schema.ts` line 569.
-- **Baseline:** `[ ]` no count check exists.
+- **Baseline:** `[x]` `checkCounts` reports a stated number that disagrees with the rows behind it, as a warning.
 - **Arabic and RTL:** Internal only, English.
 
 ### REL-1003 Duplicate rows that should not exist
@@ -63,7 +63,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Parent / sub-features:** REL-1002. Children REL-1004.
 - **What it does:** The uniqueness the app relies on is checked in the data as well as in the schema, so a race that slipped past a constraint is found and counted.
 - **Rules and edge cases:**
-  - 1. The checked sets are: one accepted answer per question, one certificate per learner per course, one active enrolment per learner per course, and one owner per guild.
+  - 1. The checked sets are: one accepted answer per question, one certificate per learner per course, one certificate per code, one active enrolment per learner per course, and one owner per guild.
   - 2. Each check groups by the key and reports groups with more than one row, with the key and the count.
   - 3. A duplicate certificate is an S2 and is listed first in the report, because two certificates for one completion is a claim problem.
   - 4. A duplicate that a constraint already prevents is still checked, because the check proves the constraint is actually in place on the live database.
@@ -83,7 +83,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] A unique index without a check fails a test.
 - **Test plan:** fixture databases with a duplicate in each set; a test that the constraint presence is reported; a schema walk test for unique indexes.
 - **Sources:** our design; the single accepted answer rule restates LMS-101 and the single owner rule restates SOC-902.
-- **Baseline:** `[ ]` no duplicate check exists.
+- **Baseline:** `[x]` `findDuplicates` reports the repeats and keeps the first row out of the repair list.
 - **Arabic and RTL:** Internal only, English.
 
 ### REL-1004 Repair, with a record and a limit
@@ -111,7 +111,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] A recurrence is counted.
 - **Test plan:** a test per kind with a fixture; a test at the row limit; a test that the after count comes from a re-run of the same check.
 - **Sources:** our design; the exemption rule restates REL-601.
-- **Baseline:** `[ ]` no repair path exists.
+- **Baseline:** `[x]` `planRepair` gives every action a reason, caps the run (200 by default) and states what it deferred, plus a record a person reads.
 - **Arabic and RTL:** Internal only, English.
 
 ### REL-1005 Migration and backfill verification
@@ -139,7 +139,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] The result is stored with the migration record.
 - **Test plan:** a fixture migration with a deliberate half fill asserting the block; a test that the batch counts are recorded; a test that the verification runs on the copy first.
 - **Sources:** our design; the expand, migrate, contract rule restates REL-608.
-- **Baseline:** `[ ]` no backfill verification exists.
+- **Baseline:** `[ ]` no backfill verification; migrations are still verified by the migration tests only.
 - **Arabic and RTL:** Internal only, English.
 
 ### REL-1006 The integrity report a person actually reads
@@ -167,7 +167,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] A check that never found anything still appears.
 - **Test plan:** a fake clock test for the staleness mark; a test that a skipped check reports not run; a test that every registered check appears.
 - **Sources:** our design; the reporting shape follows REL-101.
-- **Baseline:** `[ ]` no report exists.
+- **Baseline:** `[x]` `buildIntegrityReport`: orphans and duplicates are errors, a stale count is a warning, and nothing checked is reported as unchecked rather than clean.
 - **Arabic and RTL:** Internal only, English.
 
 ### REL-1007 What the checks must never do
@@ -195,7 +195,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] A finding never notifies a user.
 - **Test plan:** an import graph test over the route modules; a test that each check has a limit; a test that the notification path is team only.
 - **Sources:** our design; the gate relationship restates REL-403.
-- **Baseline:** `[ ]` no policy exists.
+- **Baseline:** `[x]` `INTEGRITY_POLICY` states the rules in code: read only, repairs need a record, capped, an empty result is not a pass.
 - **Arabic and RTL:** Internal only, English.
 
 ### REL-1008 Seed and fixture data that matches the schema

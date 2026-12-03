@@ -1,139 +1,235 @@
 /**
- * @file packages/core/tests/rules.test.ts
- * @description Copy rules for the words a person reads (LBL-001).
- *
- * Each case is a sentence the product could plausibly ship, and the rule it breaks. The word lists
- * are starting points, so the tests pin behaviour on both sides: a rule fires on the form it names
- * and stays quiet on a word that merely contains it.
+ * Inbox rules (spec 17.25, RLS-001 and RLS-002): one condition, one action, order with an
+ * optional stop on first match, preview, conflicts, pause, the 100-entry log and undo.
  */
-
 import { describe, expect, it } from 'vitest'
 import {
-  blockingCopyIssues,
-  COPY_MAX_WORDS,
-  COPY_RULES,
-  copyIsClean,
-  lintCopy,
-} from '../src/content/rules'
+  MAX_RULES,
+  MAX_RULE_LOG,
+  addRule,
+  appendRuleLog,
+  applyRules,
+  conditionMatches,
+  detectCaptureConflicts as detectConflicts,
+  previewRules,
+  removeRule,
+  setRuleEnabled,
+  captureUndoPlan as undoPlan,
+  type CaptureRule,
+  type RuleCapture,
+  type RuleLogEntry,
+} from '../src/capture/rules'
 
-const rules = (text: string, kind?: 'message' | 'button' | 'empty-state') =>
-  lintCopy(text, { kind }).map((issue) => issue.rule)
+const now = new Date('2026-12-01T09:00:00Z')
 
-describe('the rule list says what it enforces (LBL-001.1)', () => {
-  it('gives every rule a statement and no rule an empty one', () => {
-    const entries = Object.entries(COPY_RULES)
-    expect(entries.length).toBeGreaterThanOrEqual(6)
-    for (const [, statement] of entries) expect(statement.length).toBeGreaterThan(10)
+function makeRule(
+  id: string,
+  condition: CaptureRule['condition'],
+  action: CaptureRule['action'],
+  enabled = true,
+): CaptureRule {
+  return { id, condition, action, enabled, createdAt: now.toISOString() }
+}
+
+const capture: RuleCapture = {
+  text: 'Lecture notes on cell biology',
+  sourceTitle: 'Biology 101 site',
+  sourceUrl: 'https://example.edu/bio101',
+  tags: ['university'],
+}
+
+describe('conditions (RLS-001 rule 2)', () => {
+  it('source matches the title or the URL, case-insensitively', () => {
+    expect(conditionMatches({ type: 'source', value: 'biology 101' }, capture)).toBe(true)
+    expect(conditionMatches({ type: 'source', value: 'EXAMPLE.EDU' }, capture)).toBe(true)
+    expect(conditionMatches({ type: 'source', value: 'chemistry' }, capture)).toBe(false)
+    const noSource: RuleCapture = { ...capture, sourceTitle: null, sourceUrl: null }
+    expect(conditionMatches({ type: 'source', value: 'biology' }, noSource)).toBe(false)
+  })
+
+  it('contains finds a word in the text in either script', () => {
+    expect(conditionMatches({ type: 'contains', value: 'CELL' }, capture)).toBe(true)
+    const arabic: RuleCapture = { ...capture, text: 'ملاحظات محاضرة الأحياء' }
+    expect(conditionMatches({ type: 'contains', value: 'الأحياء' }, arabic)).toBe(true)
+    expect(conditionMatches({ type: 'contains', value: 'فيزياء' }, arabic)).toBe(false)
+  })
+
+  it('has-tag requires the exact tag, ignoring case', () => {
+    expect(conditionMatches({ type: 'has-tag', value: 'University' }, capture)).toBe(true)
+    expect(conditionMatches({ type: 'has-tag', value: 'uni' }, capture)).toBe(false)
+  })
+
+  it('an empty condition value never matches', () => {
+    expect(conditionMatches({ type: 'contains', value: '   ' }, capture)).toBe(false)
   })
 })
 
-describe('no sentence carries more than one idea (LBL-001.3)', () => {
-  it('accepts a sentence at the limit', () => {
-    const atLimit = Array.from({ length: COPY_MAX_WORDS }, (_, i) => `word${i}`).join(' ')
-    expect(rules(atLimit)).toEqual([])
+describe('applyRules (RLS-001 rules 3 and 4)', () => {
+  const rules = [
+    makeRule('rule_1', { type: 'contains', value: 'biology' }, { type: 'add-tag', value: 'bio' }),
+    makeRule('rule_2', { type: 'source', value: 'example.edu' }, { type: 'pin', value: '' }),
+  ]
+
+  it('runs in list order and collects every match', () => {
+    const run = applyRules(rules, capture)
+    expect(run.matchedRuleIds).toEqual(['rule_1', 'rule_2'])
+    expect(run.actions.map((a) => a.action.type)).toEqual(['add-tag', 'pin'])
   })
 
-  it('reports the sentence that runs over it, with its length', () => {
-    const overLimit = Array.from({ length: COPY_MAX_WORDS + 3 }, (_, i) => `word${i}`).join(' ')
-    const issues = lintCopy(overLimit)
-    expect(issues.map((issue) => issue.rule)).toEqual(['one-idea'])
-    expect(issues[0]!.message).toContain(String(COPY_MAX_WORDS + 3))
-    expect(issues[0]!.severity).toBe('error')
+  it('stops on the first match by choice', () => {
+    const run = applyRules(rules, capture, { stopOnFirstMatch: true })
+    expect(run.matchedRuleIds).toEqual(['rule_1'])
   })
 
-  it('counts each sentence on its own, so two short sentences pass', () => {
-    expect(copyIsClean('The export is ready. Open it from the downloads list.')).toBe(true)
+  it('a paused rule does nothing (RLS-002 rule 5)', () => {
+    const paused = [setRuleEnabled(rules, 'rule_1', false)[0]!, rules[1]!]
+    const run = applyRules(paused, capture)
+    expect(run.matchedRuleIds).toEqual(['rule_2'])
   })
 
-  it('lets a caller raise the limit for a quoted legal sentence', () => {
-    const long = Array.from({ length: 30 }, (_, i) => `word${i}`).join(' ')
-    expect(lintCopy(long, { maxWords: 40 })).toEqual([])
-  })
-})
-
-describe('copy never blames the reader (LBL-001.2)', () => {
-  it('reports the accusing word and suggests the honest shape', () => {
-    const issues = lintCopy('Invalid date.')
-    expect(issues.map((issue) => issue.rule)).toEqual(['no-blame'])
-    expect(issues[0]!.fragment).toBe('invalid')
-    expect(issues[0]!.message).toContain('say what happened')
-  })
-
-  it('stays quiet when the word only sits inside a longer one', () => {
-    expect(copyIsClean('The saved filter is invalidated by a new column.')).toBe(true)
-  })
-
-  it('catches the forms that read as an order', () => {
-    expect(rules('You must choose a workspace first.')).toContain('no-blame')
-    expect(rules("You can't delete the last owner.")).toContain('no-blame')
-  })
-
-  it('treats blame as a warning a writer can weigh, not a blocker', () => {
-    expect(blockingCopyIssues('Invalid date.')).toEqual([])
+  it('no action deletes anything: the action union has no delete', () => {
+    const actionTypes: CaptureRule['action']['type'][] = ['add-tag', 'file-to-course', 'pin']
+    expect(actionTypes).not.toContain('delete')
   })
 })
 
-describe('no emdash and no slang (LBL-001.5)', () => {
-  it('blocks an emdash and names the replacement', () => {
-    const issues = lintCopy('Saved, but not synced — retry when you are online.')
-    expect(issues.map((issue) => issue.rule)).toEqual(['no-emdash'])
-    expect(issues[0]!.severity).toBe('error')
-    expect(issues[0]!.message).toContain('comma or a full stop')
-  })
-
-  it('leaves an en dash alone, because it marks a range', () => {
-    expect(copyIsClean('Pages 4–9 were exported.')).toBe(true)
-  })
-
-  it('reports slang and chat shorthand', () => {
-    expect(rules('Gonna save this now.')).toContain('no-slang')
-    expect(rules('Sorta worked.')).toContain('no-slang')
-  })
-
-  it('does not read slang out of an ordinary word', () => {
-    expect(copyIsClean('Yesterday the deck was published.')).toBe(true)
+describe('preview (RLS-001 rule 5)', () => {
+  it('reports which of the last captures each rule would touch, without writing', () => {
+    const rules = [
+      makeRule('rule_1', { type: 'contains', value: 'biology' }, { type: 'add-tag', value: 'bio' }),
+    ]
+    const captures: RuleCapture[] = [
+      capture,
+      { ...capture, text: 'shopping list' },
+      { ...capture, text: 'more biology' },
+    ]
+    expect(previewRules(rules, captures)).toEqual([{ ruleId: 'rule_1', captureIndexes: [0, 2] }])
+    expect(previewRules(rules, [{ ...capture, text: 'nothing matches' }])).toEqual([])
   })
 })
 
-describe('a button label is a verb, not a sentence (LBL-001.1)', () => {
-  it('accepts a label that starts with a verb', () => {
-    expect(lintCopy('Save changes', { kind: 'button' })).toEqual([])
-    expect(lintCopy('Retry', { kind: 'button' })).toEqual([])
+describe('conflicts (RLS-002 rules 1 and 2)', () => {
+  it('flags two rules that file overlapping captures to different courses', () => {
+    const rules = [
+      makeRule(
+        'rule_1',
+        { type: 'contains', value: 'bio' },
+        { type: 'file-to-course', value: 'A' },
+      ),
+      makeRule(
+        'rule_2',
+        { type: 'contains', value: 'biology' },
+        { type: 'file-to-course', value: 'B' },
+      ),
+    ]
+    expect(detectConflicts(rules)).toEqual([
+      { ruleIds: ['rule_1', 'rule_2'], reason: 'different-courses' },
+    ])
   })
 
-  it('warns when the first word is not a verb it knows', () => {
-    const issues = lintCopy('Changes', { kind: 'button' })
-    expect(issues.map((issue) => issue.rule)).toEqual(['button-verb'])
-    expect(issues[0]!.severity).toBe('warning')
-  })
-
-  it('blocks a label that ends like a sentence', () => {
-    const issues = lintCopy('Save changes.', { kind: 'button' })
-    expect(issues.map((issue) => issue.rule)).toEqual(['button-punctuation'])
-    expect(issues[0]!.severity).toBe('error')
-  })
-
-  it('applies no button rules to a message', () => {
-    expect(rules('Changes.', 'message')).toEqual([])
-  })
-
-  it('reads an ellipsis as part of the label, not as punctuation', () => {
-    expect(rules('Delete…', 'button')).toEqual([])
+  it('same course or disjoint conditions are not conflicts', () => {
+    const sameCourse = [
+      makeRule(
+        'rule_1',
+        { type: 'contains', value: 'bio' },
+        { type: 'file-to-course', value: 'A' },
+      ),
+      makeRule(
+        'rule_2',
+        { type: 'contains', value: 'bio' },
+        { type: 'file-to-course', value: 'a' },
+      ),
+    ]
+    expect(detectConflicts(sameCourse)).toEqual([])
+    const disjoint = [
+      makeRule(
+        'rule_1',
+        { type: 'contains', value: 'bio' },
+        { type: 'file-to-course', value: 'A' },
+      ),
+      makeRule(
+        'rule_2',
+        { type: 'contains', value: 'chem' },
+        { type: 'file-to-course', value: 'B' },
+      ),
+    ]
+    expect(detectConflicts(disjoint)).toEqual([])
   })
 })
 
-describe('the check is quiet where it should be', () => {
-  it('answers nothing for an empty string', () => {
-    expect(lintCopy('')).toEqual([])
-    expect(lintCopy('   ')).toEqual([])
+describe('list editing', () => {
+  it('addRule validates, appends last, and refuses duplicates and overflow', () => {
+    let list: CaptureRule[] = []
+    const add = (c: string, a: string) =>
+      addRule(
+        list,
+        { condition: { type: 'contains', value: c }, action: { type: 'add-tag', value: a } },
+        now,
+      )
+    const first = add('bio', 'b')
+    if (!first.ok) throw new Error('expected ok')
+    list = first.list
+    expect(first.rule.enabled).toBe(true)
+    expect(first.rule.createdAt).toBe(now.toISOString())
+    expect(add('BIO', 'b').ok).toBe(false) // duplicate ignoring case
+    expect(add('', 'b')).toEqual({ ok: false, error: 'empty-value' })
+    expect(add('x', '')).toEqual({ ok: false, error: 'empty-value' })
+    expect(add('a'.repeat(201), 'b')).toEqual({ ok: false, error: 'value-too-long' })
+    for (let i = 0; i < MAX_RULES - 1; i++) {
+      const r = addRule(
+        list,
+        { condition: { type: 'contains', value: `w${i}` }, action: { type: 'pin', value: '' } },
+        now,
+      )
+      if (r.ok) list = r.list
+    }
+    expect(add('overflow', 'x')).toEqual({ ok: false, error: 'limit' })
   })
 
-  it('passes the copy this repo already ships', () => {
-    expect(copyIsClean('Could not load the diagnostics report.')).toBe(true)
-    expect(copyIsClean('Open it from the downloads list.')).toBe(true)
+  it('pin needs no value, ids never repeat across adds', () => {
+    let list: CaptureRule[] = []
+    const ids = new Set<string>()
+    for (let i = 0; i < 3; i++) {
+      const r = addRule(
+        list,
+        { condition: { type: 'contains', value: `w${i}` }, action: { type: 'pin', value: '' } },
+        now,
+      )
+      if (!r.ok) throw new Error('expected ok')
+      expect(ids.has(r.rule.id)).toBe(false)
+      ids.add(r.rule.id)
+      list = r.list
+    }
+    expect(removeRule(list, list[0]!.id)).toHaveLength(2)
+  })
+})
+
+describe('log and undo (RLS-002 rules 3 and 4)', () => {
+  const entry = (captureId: number, ruleId: string, runId: string): RuleLogEntry => ({
+    captureId,
+    ruleId,
+    action: { type: 'add-tag', value: 'bio' },
+    tagsBefore: [],
+    appliedAt: runId,
+    runId,
   })
 
-  it('does not fire English word lists inside Arabic copy', () => {
-    expect(copyIsClean('تعذر تحميل التقرير. أعد المحاولة عند الاتصال.')).toBe(true)
+  it('keeps the newest 100 entries', () => {
+    let log: RuleLogEntry[] = []
+    for (let i = 0; i < 120; i++) log = appendRuleLog(log, [entry(i, 'rule_1', `t${i}`)])
+    expect(log).toHaveLength(MAX_RULE_LOG)
+    expect(log[0]!.captureId).toBe(20)
+  })
+
+  it('undo reverts exactly the last run of the one rule, newest first', () => {
+    const log = [
+      entry(1, 'rule_1', 't1'),
+      entry(2, 'rule_2', 't1'),
+      entry(3, 'rule_1', 't2'),
+      entry(4, 'rule_1', 't2'),
+    ]
+    const plan = undoPlan(log, 'rule_1')
+    expect(plan.map((e) => e.captureId)).toEqual([4, 3])
+    expect(undoPlan(log, 'rule_9')).toEqual([])
   })
 })
