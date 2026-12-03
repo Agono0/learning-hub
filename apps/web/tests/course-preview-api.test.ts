@@ -9,7 +9,7 @@ process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-prevapi-')), '
 // The preview is behind a principal like every other course read: an anonymous caller gets 401 and
 // not a 404 that would say the course exists. See every-route-refuses-anonymous.
 vi.mock('@/lib/auth', async (orig) => (await import('./helpers/owner-auth')).ownerAuth(orig))
-let R: typeof import('../src/server/handlers/courses/[slug]/preview/route')
+let R: typeof import('../src/server/handlers/courses/[id]/preview/route')
 
 type Body = {
   preview?: {
@@ -31,7 +31,7 @@ type Body = {
 const get = async (slug: string) =>
   (await (
     await R.GET(new Request(`http://x/api/courses/${slug}/preview`), {
-      params: Promise.resolve({ slug }),
+      params: Promise.resolve({ id: slug }),
     })
   ).json()) as Body
 
@@ -67,7 +67,7 @@ beforeAll(async () => {
     })
     .run()
   db.insert(courses).values({ trackId: track.id, title: 'No spec course', slug: 'no-spec' }).run()
-  R = await import('../src/server/handlers/courses/[slug]/preview/route')
+  R = await import('../src/server/handlers/courses/[id]/preview/route')
 })
 
 describe('the preview', () => {

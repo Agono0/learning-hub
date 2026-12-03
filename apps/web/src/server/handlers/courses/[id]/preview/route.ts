@@ -1,5 +1,5 @@
 /**
- * GET /api/courses/:slug/preview — the course preview before enrolling (spec 20 LMS-141).
+ * GET /api/courses/:id/preview — the course preview before enrolling (spec 20 LMS-141).
  *
  * Readable with no account, and it stores nothing about the visit: there is no principal read here and
  * no write anywhere in this file. The rules live in `@learning-hub/core/course-path`; this handler maps
@@ -38,11 +38,11 @@ function completionRuleOf(spec: {
   return `${parts.join(', ')}.`
 }
 
-export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ slug: string }> }) => {
+export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
   await requirePrincipal(req)
-  const { slug } = await ctx.params
+  const { id } = await ctx.params
   const db = getDb()
-  const row = db.select().from(courses).where(eq(courses.slug, slug)).get()
+  const row = db.select().from(courses).where(eq(courses.slug, id)).get()
   if (!row) return Response.json({ error: 'not_found' }, { status: 404 })
 
   const spec = row.spec as {
@@ -56,7 +56,7 @@ export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ slug:
   } | null
 
   const input: PreviewInput = {
-    slug,
+    slug: id,
     title: row.title,
     subtitle: row.subtitle,
     description: row.description,
