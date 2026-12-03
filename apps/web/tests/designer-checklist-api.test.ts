@@ -4,8 +4,10 @@ import { join } from 'node:path'
 import { expect, it } from 'vitest'
 import { ownerHeaders } from './helpers/principal'
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'checklist-api-')), 'db.sqlite')
+// The path names the page under test: pageScope judges the page in the URL, so it must be real.
+let pageId = 'unset'
 const request = (scope: string, body?: unknown) =>
-  new Request(`http://localhost/api/pages/test/blocks?workspaceId=${scope}`, {
+  new Request(`http://localhost/api/pages/${pageId}/blocks?workspaceId=${scope}`, {
     method: body === undefined ? 'GET' : 'POST',
     headers: { ...ownerHeaders(), 'content-type': 'application/json' },
     body: body === undefined ? undefined : JSON.stringify(body),
@@ -18,6 +20,7 @@ it('scopes checklist writes and refuses locked pages and non-checklist items', a
   const workspace = store.createPageWorkspace('Checklists')
   const page = store.createStoredPage({ workspaceId: workspace.id, title: 'List' })
   const context = { params: Promise.resolve({ id: page.id }) }
+  pageId = page.id
   const listId = newBlockId()
   const itemId = newBlockId()
   store.insertPageBlock({ id: listId, pageId: page.id, type: 'checklist' })

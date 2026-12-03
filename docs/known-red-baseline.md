@@ -10,10 +10,12 @@ These failures predate the 2026-12-02 merges: the only difference between main `
 main `99533427c` is `docs/decisions/DECISIONS.md`, so every spec and source file below is
 byte-identical on both trees and fails identically on the earlier one.
 
-## Unit tests (affected workspaces) - 2 failed of 5323
+## Unit tests (affected workspaces) - 0 failed
 
-- `apps/web/tests/review-setup-a11y.test.ts` > review setup accessibility contract > names the session size input
-- `apps/web/tests/review-setup-a11y.test.ts` > review setup accessibility contract > keeps exactly one primary Start session button on the setup screen
+The two `review-setup-a11y` failures that used to be here are fixed: #1350 (2e215de90) pinned the
+catalog keys the page renders, and the unit job on `4c042394c` passed with 1909 and 3685 tests and
+zero failures. They are removed rather than kept "for safety": a baseline entry that no longer fails
+is a pre-excused red waiting to absorb a real one.
 
 ## Playwright UI smoke - four clusters
 
@@ -32,21 +34,23 @@ byte-identical on both trees and fails identically on the earlier one.
 - `tests/ui/l1-databases-screens.spec.ts:252:1 › row views render in Arabic RTL`
 
 ### Card replace (shard 1/4)
+
 - `tests/ui/card-replace-shots.spec.ts:85:3 › card replace, preview and run (dark en)`
 - `tests/ui/card-replace-shots.spec.ts:85:3 › card replace, preview and run (light ar)`
 - `tests/ui/card-replace-shots.spec.ts:85:3 › card replace, preview and run (dark ar)`
 
 ### Print (shard 3/4)
-- `tests/ui/print-shots.spec.ts:52:3 › print view, both layouts (light en)`
-- `tests/ui/print-shots.spec.ts:52:3 › print view, both layouts (dark en)`
-- `tests/ui/print-shots.spec.ts:52:3 › print view, both layouts (light ar)`
-- `tests/ui/print-shots.spec.ts:52:3 › print view, both layouts (dark ar)`
+
 - `tests/ui/print-shots.spec.ts:52:3 › print view, both layouts (light en)`
 - `tests/ui/print-shots.spec.ts:52:3 › print view, both layouts (dark en)`
 - `tests/ui/print-shots.spec.ts:52:3 › print view, both layouts (light ar)`
 - `tests/ui/print-shots.spec.ts:52:3 › print view, both layouts (dark ar)`
 
+Four specs, listed once. This block used to repeat all four, so the cluster read as eight and a shard
+failing eight times would have looked baseline-clean.
+
 ### Study session and sync diagnostics (shard 4/4)
+
 - `tests/ui/study-session.spec.ts:134:3 › study session renders cleanly (desktop)`
 - `tests/ui/study-session.spec.ts:134:3 › study session renders cleanly (narrow)`
 - `tests/ui/study-session.spec.ts:134:3 › study session renders cleanly (reduced-motion)`
@@ -58,6 +62,18 @@ byte-identical on both trees and fails identically on the earlier one.
 - `tests/ui/sync-diagnostics-panel.spec.ts:157:5 › sync diagnostics panel states › renders the error report in Arabic RTL`
 - `tests/ui/sync-diagnostics-panel.spec.ts:153:5 › sync diagnostics panel states › renders the empty report in English`
 - `tests/ui/sync-diagnostics-panel.spec.ts:157:5 › sync diagnostics panel states › renders the empty report in Arabic RTL`
+
+## Open defects (not baseline)
+
+An entry here is red on main and is not excused. It has an owner to find and it stays a failure.
+
+### Capacity screen: "capacity says it has no measurement instead of showing an empty one"
+
+`apps/web/tests/ui/diagnostics-shots.spec.ts:164`, Playwright shard 1/4. It has failed on every full run since #1353 added the spec and the page together (95f82fc4a); shard 1 went from 12 failed to 13 on run 46810739075. It is not one of the baseline failures and was never green.
+
+The spec stubs `/api/diagnostics/capacity` with a 404 and expects the sentence "No measurement has been written yet". The page does render that sentence on a failed query (`diagnostics.capacity.unmeasured`), so the behaviour the spec guards exists. The failure message was not recoverable from the CI annotations. Hypothesis, not verified: `Providers.tsx` builds the QueryClient with react-query's default of 3 retries, so `isError` only turns true after about 7 seconds of backoff, and the spec's `toBeVisible()` gives up after the default 5 seconds. If that is the cause, the page should stop retrying a 404 (`retry: false` on that query), not the spec lengthen its wait, and the fix must keep the honest-dash text: no fixture capacity.
+
+Left open because #1423 (`feat(diagnostics): the capacity screen shows the observability contract`) rewrites the same page, and a fix here would collide with it. Whoever resumes the diagnostics lane takes it with #1423.
 
 ## Shard results in the run that produced this baseline
 

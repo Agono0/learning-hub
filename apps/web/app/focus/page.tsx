@@ -71,6 +71,7 @@ import { MaxFocusExitGate } from '@/components/MaxFocusExitGate'
 import { FocusModePicker } from '@/components/tasks/FocusModePicker'
 import { MaxFocusPrecheck } from '@/components/MaxFocusPrecheck'
 import { MaxFocusAllowlistEditor } from '@/components/MaxFocusAllowlistEditor'
+import { SiteBlockList } from '@/components/focus/SiteBlockList'
 import { copyToClipboard } from '@/lib/share-links'
 import { MaxFocusSessionHistory } from '@/components/MaxFocusSessionHistory'
 import { MaxFocusReportCard } from '@/components/MaxFocusReportCard'
@@ -290,7 +291,7 @@ function DistractionAppsPanel() {
             <li key={r.id} className="flex items-center justify-between gap-3 text-sm">
               <span className="min-w-0 truncate text-neutral-700 dark:text-neutral-200">
                 {r.name}
-                <span className="ml-2 text-xs uppercase tracking-wide text-tertiary">{r.kind}</span>
+                <span className="ms-2 text-xs uppercase tracking-wide text-tertiary">{r.kind}</span>
               </span>
               <Button
                 variant="ghost"
@@ -853,7 +854,7 @@ export default function FocusPage() {
                       {p.label} {p.focus}/{p.breakMinutes}
                     </Button>
                   ))}
-                  <label className="ml-auto flex items-center gap-2 text-sm text-tertiary">
+                  <label className="ms-auto flex items-center gap-2 text-sm text-tertiary">
                     custom
                     <input
                       type="number"
@@ -941,7 +942,7 @@ export default function FocusPage() {
                       className="border border-emerald-500/30 text-status-success-text text-xs py-1 px-2.5 flex items-center"
                       onClick={() => setShow3DMode(!show3DMode)}
                     >
-                      <TreePine className="h-3.5 w-3.5 mr-1" />
+                      <TreePine className="h-3.5 w-3.5 me-1" />
                       {show3DMode ? '2D Calm' : '3D Forest'}
                     </Button>
                     <Link
@@ -1101,7 +1102,7 @@ export default function FocusPage() {
                 </div>
 
                 {/* Allowlist Snapshot Notice */}
-                <div className="mx-auto max-w-lg rounded-xl border border-(--glass-border) bg-(--hub-panel-2) p-3.5 text-left text-xs">
+                <div className="mx-auto max-w-lg rounded-xl border border-(--glass-border) bg-(--hub-panel-2) p-3.5 text-start text-xs">
                   <div className="font-semibold text-secondary mb-1 flex items-center gap-1.5">
                     <Globe className="h-3.5 w-3.5 text-indigo-400" />
                     Allowed Destinations:
@@ -1292,7 +1293,7 @@ export default function FocusPage() {
                     disabled={startMaxSessionMutation.isPending || !precheckConfirmed}
                     onClick={() => startMaxSessionMutation.mutate()}
                   >
-                    <Shield className="h-4 w-4 mr-1.5" />
+                    <Shield className="h-4 w-4 me-1.5" />
                     Engage Max Focus ({maxMinutes} min)
                   </Button>
                 </div>
@@ -1300,6 +1301,9 @@ export default function FocusPage() {
                 {/* Allowlist editor (M2-22): presets CRUD — a preset chosen
                     at start is frozen into the lock snapshot. */}
                 <MaxFocusAllowlistEditor />
+
+                {/* Site block list (spec 37): what blocks outside a session. */}
+                <SiteBlockList />
 
                 {/* Companion Chrome Extension Bridge Card */}
                 <div className="panel space-y-3 text-xs">
@@ -1332,7 +1336,7 @@ export default function FocusPage() {
                       value={bridge.data?.pairingToken ?? 'Loading token…'}
                     />
                     <Button variant="ghost" className="shrink-0 text-xs" onClick={copyToken}>
-                      <Copy className="h-3.5 w-3.5 mr-1" />
+                      <Copy className="h-3.5 w-3.5 me-1" />
                       {copiedToken ? 'Copied' : 'Copy'}
                     </Button>
                   </div>

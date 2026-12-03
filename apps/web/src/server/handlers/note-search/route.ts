@@ -5,7 +5,8 @@ import { roleRank } from '@learning-hub/core/access'
 import { roleCan } from '@learning-hub/core/workspace/capabilities'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { pageAction, pageRoleFor, pageScope } from '../pages/_collab'
+import { pageAction, pageScope } from '../pages/route'
+import { pageRoleFor } from '../pages/_collab'
 
 /**
  * /api/note-search?q=...  (workspace scoped)
@@ -24,10 +25,10 @@ export interface NoteSearchHit extends NoteHit {
   canShare: boolean
 }
 
-export const GET = withRoute(async (req: Request) =>
-  pageAction(() => {
+export const GET = withRoute(async (req: Request) => {
+  const principal = requirePrincipal(req)
+  return pageAction(() => {
     const workspaceId = pageScope(req)
-    const principal = requirePrincipal(req)
     const url = new URL(req.url)
     const q = url.searchParams.get('q') ?? ''
     if (q.length > MAX_QUERY_LENGTH * 2) throw new ApiError(400, 'The search is too long')
@@ -53,5 +54,5 @@ export const GET = withRoute(async (req: Request) =>
       truncated: found.truncated,
       leftOutCount: found.hits.length - hits.length,
     })
-  }),
-)
+  })
+})

@@ -95,6 +95,13 @@ The single place decisions live. Both sides of the push read and append here.
 - **Scope:** Every merge and every lane.
 - **Status:** Active.
 
+## 2026-12-02 - native-check is restored, on main pushes
+
+- **Decision:** `.github/workflows/native-check.yml` is restored with the body it had before it was parked, and one change: it triggers on a push to main that touches the native shell paths, plus manual dispatch. It has no pull_request trigger, because CI is main-push only (the entry above) and adding one is a change of that policy, not a detail of this one. The routing comment in `ci.yml`, the header of `native.yml`, `docs/ci.md` and the CI entry above are corrected to say the same thing, and `scripts/check-workflow-routing.mjs` fails when any of them names a workflow that is not in the tree.
+- **Why:** The workflow was deleted with the other five by `e0ee169d6` and never restored, while four documents kept routing Rust work to it. A Rust-only change was therefore checked by nothing that compiles Rust, and a green PR read as proof the shell was tested. It was not. The trade this decision accepts: a Rust break lands and is caught on main within minutes, after the merge rather than before it. That follows from main-only CI, and the cost is stated here so a later reader does not take a green PR for a compiled shell.
+- **Scope:** Every change under `apps/native`, `packages`, the tauri scripts, `apps/web/next.config.ts`, `package.json` or `package-lock.json`.
+- **Status:** Active.
+
 ## 2026-12-02 - What a green CI claim meant between 21:00 and 23:24
 
 - **Decision:** A green CI result from 21:00 to 23:24 on 2026-12-01 carries doubt and is not evidence that a head was verified.
@@ -227,3 +234,16 @@ The single place decisions live. Both sides of the push read and append here.
 - **Why:** A head cut before main's latest migrations reports each of those migrations as a deletion it never made. Three instrument failures tonight shared one root cause: a comparison against the wrong reference, read as a fact.
 - **Scope:** Deletion checks and audits.
 - **Status:** Decided.
+
+## 2026-12-02 - A test names the collection, not its members
+
+- **Decision:** A test that names two members of a collection is a hand-counted number wearing a test's clothes; the collection is the fixture, so the test iterates it.
+- **Why:** A named instance rots the moment a member is added, renamed or removed. The test keeps passing while covering less than it claims, and the number it encodes is never checked against the collection again.
+- **Scope:** Exam partial-credit refusal and its tests.
+- **Status:** Decided.
+## 2026-12-02 - Proprietary licence, all rights reserved
+- **Decision:** The repository is proprietary. `LICENSE` is replaced by an all-rights-reserved notice, copyright Abdelrhman Mohamed 2026, that grants no licence to anyone and names the prohibitions one per line: no copying, no modification, no redistribution, no derivative works, no commercial use, no sublicensing, no removing notices, and no use of the software or its source to train, fine-tune, distil, evaluate or benchmark machine-learning models or to build a dataset for that. It also states that no right is granted in the ideas, concepts, methods or designs described in the software. All 17 `package.json` files carry `"license": "SEE LICENSE IN LICENSE"` — chosen over `"UNLICENSED"` because it names the file that carries the terms, so npm and SPDX scanners read "proprietary, see LICENSE" rather than "unlicensed", and it stays correct if the terms are ever tightened. `THIRD-PARTY-NOTICES.md` is added and lists every LGPL, MPL and custom-licence dependency with its version. The README badge and its License section are updated to match.
+- **Why:** The user asked (WhatsApp, 2026-12-02 02:25 EET) that nobody be able to steal the code, modify the project, republish it or take the ideas. On visibility he reversed inside a minute: private at 02:26:31, then "طب خلاص" at 02:27:08, then public at 02:27:12, then the strictest licence at 02:27:23. The last instruction wins and it is public plus the strictest licence, and this block records the reversal rather than a settled preference, because it is not one. MIT granted everyone everything, which is the opposite of what he wants.
+- **Scope:** The whole `Agono0/learning-hub` tree: the licence text, every `package.json` license field, the third-party notices, and the README's licence statements. No product code changes.
+- **Status:** Active.
+- **Limits recorded with the decision, because they are part of it:** MIT was already granted to everyone who received an earlier snapshot, and it cannot be withdrawn from them; the two existing forks (`star4droid/learning-hub`, `ahmgomaa/learning-hub`) keep their MIT rights to the code as it stood. Copyright protects the expression, not the idea, so no licence stops someone reimplementing the concept from what they read. A public repo can still be forked through GitHub regardless of licence, which is why the README says so rather than the licence implying otherwise. The LGPL (libvips via sharp) and MPL (axe-core, lightningcss, web-push) dependencies are accepted as they are and are not to be swapped, rewritten or vendored in a modified form. `Agono0/gym-management-system` is not covered by this block; it is a four-author team project under Apache-2.0 and needs its own decision.

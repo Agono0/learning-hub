@@ -22,10 +22,16 @@
 import React, { useEffect, useLayoutEffect } from 'react'
 import { Accordion as AccordionPrimitive } from 'radix-ui'
 import { ChevronDown } from 'lucide-react'
-import { motion, useAnimationControls } from 'framer-motion'
-import { motionOK, claySpring } from '@/lib/motion'
+import { duration, ease, motion, useAnimationControls } from '@/motion'
+
+import { motionOK } from '@/lib/motion'
 import { cn } from './lib'
 
+/** Physics contract (blueprint §3): tokens only, never ad-hoc numbers. */
+const settleEase: [number, number, number, number] = [...ease.settle]
+const enterEase: [number, number, number, number] = [...ease.enter]
+const exitEase: [number, number, number, number] = [...ease.exit]
+const settleTransition = { duration: duration.base / 1000, ease: settleEase }
 /**
  * Isomorphic layout effect: `useLayoutEffect` on the client, `useEffect` on
  * the server (React warns about server-side `useLayoutEffect`). Mirrors the
@@ -99,7 +105,7 @@ export function AccordionTrigger({
       <AccordionPrimitive.Trigger
         className={cn(
           'group flex min-h-11 w-full flex-1 items-center justify-between gap-2 px-0 py-2',
-          'text-left text-sm font-semibold text-strong',
+          'text-start text-sm font-semibold text-strong',
           'transition-colors duration-(--duration-fast)',
           'focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-inset',
           'focus-visible:ring-(--ac-strong) [@media(pointer:coarse)]:min-h-11',
@@ -140,7 +146,7 @@ export function AccordionContent({
   useIsoLayoutEffect(() => {
     if (!motionOK()) return
     controls.set({ opacity: 0, y: 6 })
-    controls.start({ opacity: 1, y: 0, transition: claySpring })
+    controls.start({ opacity: 1, y: 0, transition: settleTransition })
   }, [controls])
 
   return (

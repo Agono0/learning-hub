@@ -144,7 +144,7 @@ export function InterleavingHUD({
             <table className="min-w-full border-separate border-spacing-0.5 text-center text-xs">
               <thead>
                 <tr>
-                  <th className="px-1.5 py-1 text-left text-[10px] font-medium text-tertiary">
+                  <th className="px-1.5 py-1 text-start text-[10px] font-medium text-tertiary">
                     true ↓ / chose →
                   </th>
                   {categories.map((c) => (
@@ -161,7 +161,7 @@ export function InterleavingHUD({
                   )
                   return (
                     <tr key={rowCat.id}>
-                      <th className="px-1.5 py-1 text-left text-[10px] font-medium text-tertiary">
+                      <th className="px-1.5 py-1 text-start text-[10px] font-medium text-tertiary">
                         {labelFor(rowCat.id)}
                       </th>
                       {categories.map((colCat) => {
@@ -187,7 +187,7 @@ export function InterleavingHUD({
                           </td>
                         )
                       })}
-                      <td className="px-1.5 pl-2 text-[10px] text-tertiary tabular-nums">
+                      <td className="px-1.5 ps-2 text-[10px] text-tertiary tabular-nums">
                         {rowTotal ? `${Math.round(rowTotal.recall * 100)}%` : '—'}
                       </td>
                     </tr>
