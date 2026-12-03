@@ -164,7 +164,7 @@ export function AdminHealthPanel({ locale = 'en' }: { locale?: string }) {
         {unreadSources.length > 0 ? (
           <Callout tone="info">
             {t('admin.health.unread')}{' '}
-            {unreadSources.map((key) => t(`admin.health.row.${key}`)).join(', ')}
+            {unreadSources.map((key) => t(`admin.health.row.${key}`)).join(dir === 'rtl' ? '، ' : ', ')}
           </Callout>
         ) : null}
       </div>
