@@ -18,7 +18,9 @@ vi.mock('@tanstack/react-query', () => ({
   useQuery: () => ({ data: undefined, isLoading: true, error: null }),
 }))
 vi.mock('@/lib/transport', () => ({ apiGet: async () => ({}) }))
-vi.mock('@/lib/settings-store', () => ({ useStoredSetting: () => [undefined, () => {}] }))
+// The hook returns the value itself, not a [value, setter] pair. Nothing here
+// reads it (ReviewLineView takes `t` as a prop), but a tuple would be a trap.
+vi.mock('@/lib/settings-store', () => ({ useStoredSetting: () => 'en' }))
 
 import { ReviewLineView } from '@/components/exam-profiles/ExamReviewPanel'
 import type { ReviewLine } from '@learning-hub/core/exam-profiles'

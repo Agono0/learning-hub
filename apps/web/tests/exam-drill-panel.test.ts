@@ -27,7 +27,8 @@ vi.mock('@/lib/transport', () => ({
     detail?: unknown
   },
 }))
-vi.mock('@/lib/settings-store', () => ({ useStoredSetting: () => [false, vi.fn()] }))
+// A value, not a [value, setter] pair - see the note in exam-recent-sittings.test.ts.
+vi.mock('@/lib/settings-store', () => ({ useStoredSetting: () => 'en' }))
 
 import {
   ChangesPanel,

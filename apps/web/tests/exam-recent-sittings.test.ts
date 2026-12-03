@@ -42,7 +42,11 @@ vi.mock('@tanstack/react-query', () => ({
   useMutation: () => ({ mutate: () => {}, isPending: false }),
 }))
 vi.mock('@/lib/transport', () => ({ apiGet: async () => ({}), apiSend: async () => ({}) }))
-vi.mock('@/lib/settings-store', () => ({ useStoredSetting: () => ['en', () => {}] }))
+// useStoredSetting returns the value itself, not a [value, setter] pair: the
+// component passes it straight into createTranslator, so a tuple here hands the
+// translator an array and the render dies in localeChain with
+// "tag.split is not a function" - a red that looks like a component defect.
+vi.mock('@/lib/settings-store', () => ({ useStoredSetting: () => 'en' }))
 
 import {
   ExamSittingStudio,
