@@ -7,7 +7,7 @@ import {
   pageSheetCss,
   pageSheetDirection,
   type PageSheetArticle,
-  type SheetNumerals,
+  type SheetNumeralsPreference,
 } from '@learning-hub/core/pages/index'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import { PagePrintSheet } from './PagePrintSheet'
@@ -62,8 +62,8 @@ export function PrintSheets({
   locale: string
   /** The page tree, so each page's sheets carry its own address at the foot. */
   links?: readonly PageLink[]
-  /** Digits for the sheet numbers (DSG-2803.4). Defaults to the interface's own. */
-  numerals?: SheetNumerals
+  /** The reader's stored digit preference, passed through as it is (DSG-2803.4). */
+  numerals?: SheetNumeralsPreference
   /**
    * Draws a page's body instead of the paginated sheet. PrintView leaves it out so paper gets the
    * planned sheet; tests and the browser spec pass a plain renderer to keep their fixture cheap.

@@ -242,6 +242,17 @@ describe('the sheet numbers (DSG-2803.2, DSG-2804.6)', () => {
     expect(sheetFooterContent('page {page} of {total}', 'latn')).not.toContain('arabic-indic')
   })
 
+  it('takes the stored preference as it is, and only arab asks for other digits', () => {
+    // The reader's setting is `auto`, `latn`, `arab` or unset; a surface passes it straight through.
+    expect(sheetFooterContent('page {page} of {total}', 'auto')).not.toContain('arabic-indic')
+    expect(sheetFooterContent('page {page} of {total}', null)).not.toContain('arabic-indic')
+    expect(sheetFooterContent('page {page} of {total}', undefined)).not.toContain('arabic-indic')
+    expect(sheetFooterContent('page {page} of {total}', 'arab')).toContain('arabic-indic')
+    expect(pageSheetCss([{ address: 'A', dir: 'ltr', numerals: 'auto' }])).not.toContain(
+      'arabic-indic',
+    )
+  })
+
   it('lets one page choose its own digits in a stack', () => {
     const css = pageSheetCss(
       [

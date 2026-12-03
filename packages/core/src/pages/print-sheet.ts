@@ -187,27 +187,41 @@ export function pageSheetDirection(title: string | null, markdown: string): Dire
   return detectDirection(`${title ?? ''}\n${markdown}`)
 }
 
-/** Which digits a sheet prints: the setting's own values, `latn` or `arab` (DSG-2803.4). */
+/**
+ * Which digits a sheet prints (DSG-2803.4). This takes the reader's stored preference as it is -
+ * `auto`, `latn`, `arab` or nothing at all - so a surface passes the setting through the one seam
+ * instead of deciding a numbering system at the call site. `arab` prints Arabic-Indic digits; every
+ * other value, including `auto` and absent, keeps the digits the app has always shown.
+ */
 export type SheetNumerals = 'latn' | 'arab'
+export type SheetNumeralsPreference = SheetNumerals | 'auto' | (string & {}) | null | undefined
 
 /** One page in the printed stack, with the address its own sheets carry and its own direction. */
 export interface PageSheetArticle {
   address: string
   dir: Direction
   /** Digits for this page's sheet numbers; the whole document's setting when left out. */
-  numerals?: SheetNumerals
+  numerals?: SheetNumeralsPreference
 }
 
 /** The counter style a numeral choice asks for. `arab` prints Arabic-Indic digits. */
 const COUNTER_STYLE: Record<SheetNumerals, string> = { latn: '', arab: ', arabic-indic' }
+
+/** The counter style for a stored preference: only `arab` asks for Arabic-Indic digits. */
+function counterStyle(numerals: SheetNumeralsPreference): string {
+  return COUNTER_STYLE[numerals === 'arab' ? 'arab' : 'latn']
+}
 
 /**
  * The footer's own value: the translated "page n of m" pattern with its two places filled by the
  * sheet counters, so the numbers run through the whole printed document rather than per page
  * (DSG-2803.2, DSG-2804.6) and use the locale's digits (DSG-2803.4).
  */
-export function sheetFooterContent(pattern: string, numerals: SheetNumerals = 'latn'): string {
-  const style = COUNTER_STYLE[numerals] ?? ''
+export function sheetFooterContent(
+  pattern: string,
+  numerals: SheetNumeralsPreference = 'latn',
+): string {
+  const style = counterStyle(numerals)
   return pattern
     .split(/(\{page\}|\{total\})/)
     .filter((part) => part.length > 0)
@@ -247,7 +261,7 @@ export interface PageSheetOptions {
   /** The translated "page n of m" pattern; `{page}` and `{total}` become the sheet counters. */
   pattern?: string
   /** Digits for the sheet numbers when an article does not choose its own (DSG-2803.4). */
-  numerals?: SheetNumerals
+  numerals?: SheetNumeralsPreference
   marginsMm?: { blockStart: number; inline: number; blockEnd: number }
 }
 
