@@ -3894,6 +3894,10 @@ export const workspacePages = table(
     locked: integer('locked', { mode: 'boolean' }).notNull().default(false),
     /** Chosen page width in px, 480 to 1200 (DSG-13500). Null means the default width. */
     width: integer('width'),
+    /** The page's own footer line, at most 140 characters; null when none (DSG-14600). */
+    footer: text('footer'),
+    /** The day under the header line, YYYY-MM-DD; null when none (DSG-14201). */
+    headerDate: text('header_date'),
     /**
      * An owner has marked this page no-copy (spec 09 COL-431 rule 4). Whole-page copy is blocked;
      * copying a search snippet of it stays allowed, because a snippet is what the search already

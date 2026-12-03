@@ -103,6 +103,7 @@ import { exportBundlesMigration } from './106-export-bundles'
 import { exportSchedulesMigration } from './107-export-schedules'
 import { exportScheduleRunsMigration } from './108-export-schedule-runs'
 import { pageWidthMigration } from './109-page-width'
+import { pageFooterHeaderDateMigration } from './534-page-footer-header-date'
 import { quoteLanguageHiddenMigration } from './118-quote-language-hidden'
 import { agendaSkipsMigration } from './119-agenda-skips'
 import { focusPinAttemptsMigration } from './124-focus-pin-attempts'
@@ -692,6 +693,8 @@ export const MIGRATIONS: readonly Migration[] = [
   readingBookPagesMigration,
   // Deck presets get an identity a sync recognises, number 533.
   deckPresetIdentityMigration,
+  // A page's own footer line and header date (spec 06 DSG-14600, DSG-14201), number 534 (renumbered from 533 on merge: main took 533).
+  pageFooterHeaderDateMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
