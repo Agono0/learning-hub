@@ -62,7 +62,7 @@ branch. A thin row that reads as solid is the same failure as a guessed row.
 
 ## Gate shapes we have found
 
-Nine ways a check was green tonight while the thing it was supposed to protect was broken, ordered
+Ten ways a check was green tonight while the thing it was supposed to protect was broken, ordered
 by what each one cost. Every shape names the instance it came from; a shape with no instance is a
 rumour.
 
@@ -109,6 +109,12 @@ HEAD` against `ls-remote` for the ref actually pushed; and state the scope a che
    a render crash three layers away, in the component's name. `as any` and `as unknown as T` are the
    same shape. Type the literal with the real type instead: a renamed field then fails TS2353
    (`chore/render-specs` `c6fe8a45f`).
+
+10. **An implementation of record that has never executed.** The weekly digest job had never run: two
+    import-time breaks, and nothing else in the tree loads the modules they broke, so no other test
+    could have noticed. It was reachable only from `digest.ts`, and its push leg never executed at all.
+    A job named in a spec reads as working to any audit that greps for it. Run it once, and make that
+    run something a later change cannot quietly skip.
 
 **Never repoint a branch.** Not with `--force`, not with `--force-with-lease`. If a branch is at the
 wrong commit, create a new branch at the right one and open the PR from that: an abandoned ref costs
