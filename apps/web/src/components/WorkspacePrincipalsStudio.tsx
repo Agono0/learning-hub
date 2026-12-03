@@ -120,7 +120,13 @@ export function WorkspacePrincipalsStudio() {
   const setState = async (memberId: string, action: 'suspend' | 'restore') => {
     setNotice(null)
     try {
-      await apiSend(`/api/workspace/principals/${action}`, 'POST', { workspaceId, memberId })
+      // Spelled per action rather than built from the action name: the path is then a
+      // literal a reader (and route-safety.test.ts) can check against a real route.
+      if (action === 'suspend') {
+        await apiSend('/api/workspace/principals/suspend', 'POST', { workspaceId, memberId })
+      } else {
+        await apiSend('/api/workspace/principals/restore', 'POST', { workspaceId, memberId })
+      }
       await load()
     } catch {
       setNotice(t('principals.role.readOnly'))

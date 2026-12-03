@@ -1857,3 +1857,42 @@ import * as platformDeliveriesRoute from '../server/handlers/platform/deliveries
 add('platform/deliveries', platformDeliveriesRoute)
 import * as platformServerSurfaceRoute from '../server/handlers/platform/server-surface/route'
 add('platform/server-surface', platformServerSurfaceRoute)
+
+// ─── Routes whose handler and Next.js shim existed, but whose registry line
+// was missing ──────────────────────────────────────────────────────────────
+// Each of these already had a module under `src/server/handlers/**` and a
+// re-exporting shim under `app/api/**`, so the web target served them while the
+// hub-worker target answered 404 for the same path. They were found by
+// `apps/web/tests/route-safety.test.ts`, which reported the UI calls to them as
+// "do not match any registered API route" - the calls were right and the table
+// was short. Registering them is the fix; the calls were not touched.
+import * as meRoute from '../server/handlers/me/route'
+add('me', meRoute)
+import * as nearbyHistoryRoute from '../server/handlers/nearby/history/route'
+add('nearby/history', nearbyHistoryRoute)
+import * as nearbyConflictsRoute from '../server/handlers/nearby/conflicts/route'
+add('nearby/conflicts', nearbyConflictsRoute)
+import * as platformRuntimeRoute from '../server/handlers/platform/runtime/route'
+add('platform/runtime', platformRuntimeRoute)
+import * as scenesIdRoute from '../server/handlers/scenes/[id]/route'
+add('scenes/[id]', scenesIdRoute)
+import * as cardsIdHistoryRoute from '../server/handlers/cards/[id]/history/route'
+add('cards/[id]/history', cardsIdHistoryRoute)
+import * as decksIdResetSettingsRoute from '../server/handlers/decks/[id]/reset-settings/route'
+add('decks/[id]/reset-settings', decksIdResetSettingsRoute)
+import * as decksIdResetSettingsUndoRoute from '../server/handlers/decks/[id]/reset-settings/undo/route'
+add('decks/[id]/reset-settings/undo', decksIdResetSettingsUndoRoute)
+import * as publicPagesTokenReportRoute from '../server/handlers/public/pages/[token]/report/route'
+add('public/pages/[token]/report', publicPagesTokenReportRoute)
+import * as databasesIdRelationsRoute from '../server/handlers/databases/[id]/relations/route'
+add('databases/[id]/relations', databasesIdRelationsRoute)
+import * as readingIdSearchRoute from '../server/handlers/reading/search/route'
+add('reading/[id]/search', readingIdSearchRoute)
+import * as workspacePrincipalsRoute from '../server/handlers/workspace/principals/route'
+add('workspace/principals', workspacePrincipalsRoute)
+import * as workspacePrincipalsMergeRoute from '../server/handlers/workspace/principals/merge/route'
+add('workspace/principals/merge', workspacePrincipalsMergeRoute)
+import * as workspacePrincipalsRestoreRoute from '../server/handlers/workspace/principals/restore/route'
+add('workspace/principals/restore', workspacePrincipalsRestoreRoute)
+import * as workspacePrincipalsSuspendRoute from '../server/handlers/workspace/principals/suspend/route'
+add('workspace/principals/suspend', workspacePrincipalsSuspendRoute)
