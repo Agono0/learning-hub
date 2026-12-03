@@ -1,0 +1,477 @@
+'use client'
+/**
+ * The public reader (spec 04 PGS-294, with PGS-291 and PGS-293 behind it).
+ *
+ * What a visitor gets at `/p/<address>`: the page as `buildPublicView` shaped it, a light or dark
+ * toggle they keep on their own device, a heading link they can copy, print, and a way to report the
+ * page. Nothing here asks for an account and nothing sets a tracking cookie: the only thing stored is
+ * the theme, in `localStorage`, because the spec asks for a cookie-less setting.
+ *
+ * The reader is a client component because the same UI ships in the desktop and mobile builds, which
+ * are a static export with no server to read a database. The address is therefore fetched from the
+ * public route, and the route sends `X-Robots-Tag` for crawlers that never run this code.
+ */
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { HubApiError, apiGet, apiSend } from '@/lib/transport'
+
+export interface ReaderSpan {
+  t: string
+  b?: true
+  i?: true
+  u?: true
+  s?: true
+  code?: true
+  sup?: true
+  sub?: true
+  lang?: string
+  href?: string
+}
+
+export interface ReaderBlock {
+  id: string
+  type: string
+  props: Record<string, unknown>
+  spans: ReaderSpan[]
+  children: ReaderBlock[]
+}
+
+export interface ReaderView {
+  title: string
+  icon: string | null
+  coverUrl: string | null
+  properties: { key: string; label: string; value: string }[]
+  blocks: ReaderBlock[]
+  privateBlockCount: number
+  empty: boolean
+}
+
+export interface ReaderPayload {
+  page: ReaderView
+  meta: { title: string; description: string; image: string | null; robots: string }
+  children: { title: string; address: string }[]
+  searchIndex: boolean
+  updatedAt: number
+}
+
+type Theme = 'light' | 'dark'
+const THEME_KEY = 'lh-public-theme'
+
+function blockText(block: ReaderBlock): string {
+  return block.spans.map((span) => span.t).join('')
+}
+
+/** The heading anchor a visitor copies: the page address plus the block id. */
+export function headingAnchor(address: string, blockId: string): string {
+  return `${address}#${blockId}`
+}
+
+function Span({ span }: { span: ReaderSpan }) {
+  let node: React.ReactNode = span.t
+  if (span.code) node = <code className="rounded bg-neutral-900/5 px-1 py-0.5">{node}</code>
+  if (span.b) node = <strong>{node}</strong>
+  if (span.i) node = <em>{node}</em>
+  if (span.u) node = <u>{node}</u>
+  if (span.s) node = <s>{node}</s>
+  if (span.sup) node = <sup>{node}</sup>
+  if (span.sub) node = <sub>{node}</sub>
+  if (span.href)
+    node = (
+      <a
+        href={span.href}
+        className="underline decoration-neutral-400 underline-offset-2"
+        rel="noopener noreferrer nofollow"
+        target={span.href.startsWith('/') ? undefined : '_blank'}
+      >
+        {node}
+      </a>
+    )
+  return (
+    <span lang={span.lang} dir="auto">
+      {node}
+    </span>
+  )
+}
+
+function Heading({
+  block,
+  address,
+  t,
+}: {
+  block: ReaderBlock
+  address: string
+  t: (k: string) => string
+}) {
+  const level = typeof block.props.level === 'number' ? block.props.level : 1
+  const size =
+    level <= 1 ? 'text-2xl' : level === 2 ? 'text-xl' : level === 3 ? 'text-lg' : 'text-base'
+  const Tag = `h${Math.min(Math.max(level, 1), 6)}` as unknown as 'h2'
+  return (
+    <Tag id={block.id} className={`group mt-6 flex items-baseline gap-2 font-semibold ${size}`}>
+      <span dir="auto">{blockText(block)}</span>
+      <a
+        href={headingAnchor(address, block.id)}
+        aria-label={t('publish.reader.copyHeading')}
+        className="text-xs opacity-0 transition-opacity group-hover:opacity-60 focus-visible:opacity-100 print:hidden"
+        onClick={(event) => {
+          event.preventDefault()
+          void navigator.clipboard?.writeText(headingAnchor(address, block.id))
+        }}
+      >
+        #
+      </a>
+    </Tag>
+  )
+}
+
+function Blocks({
+  blocks,
+  address,
+  t,
+}: {
+  blocks: ReaderBlock[]
+  address: string
+  t: (k: string) => string
+}) {
+  return (
+    <>
+      {blocks.map((block) => {
+        if (block.type === 'heading')
+          return <Heading key={block.id} block={block} address={address} t={t} />
+        if (block.type === 'divider')
+          return (
+            <hr key={block.id} className="my-6 border-neutral-300/60 dark:border-neutral-700/60" />
+          )
+        if (block.type === 'image') {
+          const src = typeof block.props.src === 'string' ? block.props.src : null
+          const alt = typeof block.props.alt === 'string' ? block.props.alt : ''
+          return src ? (
+            <figure key={block.id} className="my-4">
+              <img src={src} alt={alt} className="max-w-full rounded-xl" />
+            </figure>
+          ) : null
+        }
+        const text = blockText(block)
+        if (block.type === 'code')
+          return (
+            <pre
+              key={block.id}
+              className="my-4 overflow-x-auto rounded-xl bg-neutral-900/5 p-3 text-sm dark:bg-white/5"
+              dir="ltr"
+            >
+              <code>{text}</code>
+            </pre>
+          )
+        if (block.type === 'quote')
+          return (
+            <blockquote key={block.id} className="my-4 border-s-2 ps-3 opacity-80">
+              <p dir="auto">
+                {block.spans.map((span, i) => (
+                  <Span key={i} span={span} />
+                ))}
+              </p>
+              <Blocks blocks={block.children} address={address} t={t} />
+            </blockquote>
+          )
+        if (block.type === 'callout')
+          return (
+            <aside
+              key={block.id}
+              className="my-4 rounded-xl border border-neutral-300/70 p-3 dark:border-neutral-700/70"
+            >
+              <p dir="auto">
+                {block.spans.map((span, i) => (
+                  <Span key={i} span={span} />
+                ))}
+              </p>
+              <Blocks blocks={block.children} address={address} t={t} />
+            </aside>
+          )
+        if (block.type === 'bulleted_list_item' || block.type === 'numbered_list_item') {
+          const ordered = block.type === 'numbered_list_item'
+          const Item = ordered ? 'li' : 'li'
+          return (
+            <ul
+              key={block.id}
+              className={ordered ? 'my-2 list-decimal ps-6' : 'my-2 list-disc ps-6'}
+            >
+              <Item dir="auto">
+                {block.spans.map((span, i) => (
+                  <Span key={i} span={span} />
+                ))}
+                <Blocks blocks={block.children} address={address} t={t} />
+              </Item>
+            </ul>
+          )
+        }
+        if (block.type === 'to_do') {
+          const checked = block.props.checked === true
+          return (
+            <p key={block.id} className="my-1 flex items-start gap-2" dir="auto">
+              <input type="checkbox" checked={checked} readOnly aria-hidden className="mt-1" />
+              <span className={checked ? 'line-through opacity-70' : undefined}>
+                {block.spans.map((span, i) => (
+                  <Span key={i} span={span} />
+                ))}
+              </span>
+            </p>
+          )
+        }
+        return (
+          <div key={block.id} className="my-2">
+            {text.length > 0 ? (
+              <p dir="auto" className="whitespace-pre-wrap">
+                {block.spans.map((span, i) => (
+                  <Span key={i} span={span} />
+                ))}
+              </p>
+            ) : null}
+            <Blocks blocks={block.children} address={address} t={t} />
+          </div>
+        )
+      })}
+    </>
+  )
+}
+
+const REASONS = ['spam', 'abuse', 'private', 'wrong', 'other'] as const
+
+/** The reader. `t` is the translator the public layout provides. */
+export function PublicReader({
+  token,
+  t,
+  locale = 'en',
+}: {
+  token: string
+  t: (key: string, params?: Record<string, string | number>) => string
+  locale?: string
+}) {
+  const [data, setData] = useState<ReaderPayload | null>(null)
+  const [failed, setFailed] = useState(false)
+  const [theme, setTheme] = useState<Theme>('light')
+  const [reporting, setReporting] = useState(false)
+  const [reason, setReason] = useState<(typeof REASONS)[number]>('spam')
+  const [detail, setDetail] = useState('')
+  const [reported, setReported] = useState<'sent' | 'limited' | null>(null)
+  const address = `/p/${token}`
+  const article = useRef<HTMLElement | null>(null)
+
+  useEffect(() => {
+    try {
+      const stored = window.localStorage.getItem(THEME_KEY)
+      if (stored === 'light' || stored === 'dark') setTheme(stored)
+      else setTheme(window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light')
+    } catch {
+      /* a browser with storage turned off keeps the default */
+    }
+  }, [])
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(THEME_KEY, theme)
+    } catch {
+      /* nothing to remember, and nothing breaks */
+    }
+  }, [theme])
+
+  useEffect(() => {
+    let cancelled = false
+    void (async () => {
+      try {
+        const payload = await apiGet<ReaderPayload>(
+          `/api/public/pages/${encodeURIComponent(token)}`,
+        )
+        if (cancelled) return
+        setData(payload)
+        // The meta tag follows the publisher's indexing choice (PGS-293 rules 1 and 7).
+        let meta = document.querySelector('meta[name="robots"]')
+        if (!meta) {
+          meta = document.createElement('meta')
+          meta.setAttribute('name', 'robots')
+          document.head.appendChild(meta)
+        }
+        meta.setAttribute('content', payload.meta.robots)
+      } catch {
+        if (!cancelled) setFailed(true)
+      }
+    })()
+    return () => {
+      cancelled = true
+    }
+  }, [token])
+
+  const submitReport = useCallback(async () => {
+    setReported(null)
+    try {
+      await apiSend(`/api/public/pages/${token}/report`, 'POST', {
+        reason,
+        detail: detail.trim() || undefined,
+      })
+      setReported('sent')
+      setReporting(false)
+      setDetail('')
+    } catch (failure) {
+      if (failure instanceof HubApiError && failure.status === 429) setReported('limited')
+    }
+  }, [detail, reason, token])
+
+  const themeClass = theme === 'dark' ? 'dark' : ''
+
+  const body = useMemo(() => {
+    if (!data) return null
+    return (
+      <article ref={article} className="mx-auto w-full max-w-2xl px-4 py-10 print:max-w-none">
+        {data.page.coverUrl ? (
+          <img
+            src={data.page.coverUrl}
+            alt=""
+            className="mb-6 w-full rounded-2xl object-cover"
+            role="presentation"
+          />
+        ) : null}
+        <header className="mb-6">
+          <h1 className="flex items-baseline gap-2 text-3xl font-semibold" dir="auto">
+            {data.page.icon ? <span aria-hidden>{data.page.icon}</span> : null}
+            <span>{data.page.title}</span>
+          </h1>
+          {data.page.properties.length > 0 ? (
+            <dl className="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+              {data.page.properties.map((property) => (
+                <div key={property.key} className="contents">
+                  <dt className="opacity-60" dir="auto">
+                    {property.label}
+                  </dt>
+                  <dd dir="auto">{property.value}</dd>
+                </div>
+              ))}
+            </dl>
+          ) : null}
+        </header>
+        {data.page.empty ? (
+          <p className="rounded-xl border border-dashed border-neutral-300 p-6 text-sm opacity-70">
+            {t('publish.reader.empty')}
+          </p>
+        ) : (
+          <Blocks blocks={data.page.blocks} address={address} t={t} />
+        )}
+        {data.children.length > 0 ? (
+          <nav className="mt-10 border-t border-neutral-300/60 pt-4 text-sm dark:border-neutral-700/60">
+            <h2 className="mb-2 font-medium">{t('publish.reader.children')}</h2>
+            <ul className="space-y-1">
+              {data.children.map((child) => (
+                <li key={child.address}>
+                  <a className="underline underline-offset-2" href={child.address} dir="auto">
+                    {child.title}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        ) : null}
+      </article>
+    )
+  }, [address, data, t])
+
+  if (failed)
+    return (
+      <div className="mx-auto max-w-lg px-6 py-24 text-center">
+        <h1 className="text-xl font-semibold">{t('publish.reader.gone')}</h1>
+        <p className="mt-2 text-sm opacity-70">{t('publish.reader.goneHint')}</p>
+      </div>
+    )
+
+  return (
+    <div className={themeClass} lang={locale} data-public-reader="true">
+      <div className="min-h-dvh bg-neutral-50 text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100">
+        <div className="flex items-center justify-end gap-2 px-4 pt-4 print:hidden">
+          <button
+            type="button"
+            className="min-h-9 rounded-lg border border-neutral-300/80 px-3 text-sm dark:border-neutral-700/80"
+            onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+            aria-pressed={theme === 'dark'}
+          >
+            {theme === 'dark' ? t('publish.reader.themeLight') : t('publish.reader.themeDark')}
+          </button>
+          <button
+            type="button"
+            className="min-h-9 rounded-lg border border-neutral-300/80 px-3 text-sm dark:border-neutral-700/80"
+            onClick={() => window.print()}
+          >
+            {t('publish.reader.print')}
+          </button>
+          <button
+            type="button"
+            className="min-h-9 rounded-lg border border-neutral-300/80 px-3 text-sm dark:border-neutral-700/80"
+            onClick={() => void navigator.clipboard?.writeText(window.location.href)}
+          >
+            {t('publish.reader.copyLink')}
+          </button>
+        </div>
+        {body}
+        <footer className="mx-auto w-full max-w-2xl px-4 pb-10 text-sm print:hidden">
+          {reported === 'sent' ? (
+            <p className="mb-2 opacity-70">{t('publish.reader.reportThanks')}</p>
+          ) : null}
+          {reported === 'limited' ? (
+            <p className="mb-2 opacity-70">{t('publish.reader.reportLimited')}</p>
+          ) : null}
+          {reporting ? (
+            <form
+              className="mt-2 space-y-2 rounded-xl border border-neutral-300/70 p-3 dark:border-neutral-700/70"
+              onSubmit={(event) => {
+                event.preventDefault()
+                void submitReport()
+              }}
+            >
+              <label className="block text-sm">
+                {t('publish.reader.reportReason')}
+                <select
+                  className="mt-1 w-full rounded-lg border border-neutral-300 px-2 py-1.5 dark:border-neutral-700 dark:bg-neutral-900"
+                  value={reason}
+                  onChange={(event) => setReason(event.target.value as (typeof REASONS)[number])}
+                >
+                  {REASONS.map((value) => (
+                    <option key={value} value={value}>
+                      {t(`publish.reader.reason.${value}`)}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label className="block text-sm">
+                {t('publish.reader.reportDetail')}
+                <textarea
+                  className="mt-1 w-full rounded-lg border border-neutral-300 px-2 py-1.5 dark:border-neutral-700 dark:bg-neutral-900"
+                  rows={3}
+                  value={detail}
+                  onChange={(event) => setDetail(event.target.value)}
+                />
+              </label>
+              <div className="flex gap-2">
+                <button
+                  type="submit"
+                  className="min-h-9 rounded-lg bg-neutral-900 px-3 text-sm text-white dark:bg-white dark:text-neutral-900"
+                >
+                  {t('publish.reader.reportSend')}
+                </button>
+                <button
+                  type="button"
+                  className="min-h-9 rounded-lg border border-neutral-300/80 px-3 text-sm dark:border-neutral-700/80"
+                  onClick={() => setReporting(false)}
+                >
+                  {t('publish.reader.reportCancel')}
+                </button>
+              </div>
+            </form>
+          ) : (
+            <button
+              type="button"
+              className="underline underline-offset-2"
+              onClick={() => setReporting(true)}
+            >
+              {t('publish.reader.report')}
+            </button>
+          )}
+        </footer>
+      </div>
+    </div>
+  )
+}

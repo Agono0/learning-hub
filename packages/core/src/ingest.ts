@@ -24,6 +24,17 @@ import {
   replaceTags,
 } from './html-scan'
 import { ArchiveLimitError, EPUB_LIMITS, openBoundedZip } from './archive-limits'
+import { htmlPreText, parseHtmlTable, preToFence, tableToMarkdown } from './capture/tables'
+import {
+  MAX_IMAGE_BYTES,
+  MAX_PAGES,
+  MAX_TOTAL_BYTES,
+  decodeHref,
+  MIN_CHAPTER_CHARS,
+  detectLayout,
+  imageOnlyNotice,
+  parseProgression,
+} from './reading/epub-fixed'
 
 export interface EpubChapter {
   id: string
@@ -31,11 +42,38 @@ export interface EpubChapter {
   content: string
 }
 
+/**
+ * One page of a fixed-layout book: the image a person sees, its bytes, and whatever text the page file carried.
+ * `bytes` is kept as the archive holds it; the bound in `planPages` is checked on the way out, before anything stores it.
+ */
+export interface EpubPageImage {
+  /** Path inside the archive, resolved against the OPF directory. */
+  href: string
+  mediaType: string
+  bytes: Uint8Array
+  byteLength: number
+  alt: string | null
+  textLayer: string | null
+}
+
+/** A page plan that was refused says which bound it hit and which page hit it. Nothing is kept when it is refused. */
+export type EpubPages =
+  | { ok: true; images: EpubPageImage[]; noticeKey: string | null }
+  | { ok: false; reasonKey: 'l6.epub.pagesOverLimit' | 'l6.epub.imageTooBig' | 'l6.epub.totalTooBig'; href: string | null }
+
 export interface EpubExtractResult {
   title: string
   author: string | null
   content: string
   chapters: EpubChapter[]
+  /** `fixed` means the book is finished pages, shown whole; `reflow` means its text is what the reader lays out. */
+  layout: 'reflow' | 'fixed'
+  /** Page images for a fixed-layout book, already checked against the bound. Empty for a reflowable one. */
+  pages: EpubPages
+  /** Reflowable sections shorter than the minimum, dropped from the import. Counted so the summary can say so. */
+  skippedSections: number
+  /** The spine's `page-progression-direction`, when the book declares one. Decides the spread order of a book with no text. */
+  progression: 'rtl' | 'ltr' | null
 }
 
 const NAMED_ENTITIES: Record<string, string> = {
@@ -194,6 +232,18 @@ function stripNonContentBlocks(html: string): string {
 export function htmlFragmentToMarkdown(html: string): string {
   let s = stripNonContentBlocks(html)
 
+  // Structure first (TXD-002): a table and a code block are lifted out whole
+  // and put back after whitespace normalization, so their text survives it.
+  // Without this the `<pre>` went through the inline `<code>` rule (a stray
+  // backtick pair) and then lost its indentation to the collapse below.
+  const held: string[] = []
+  const hold = (markdown: string): string => `\u0001${held.push(markdown) - 1}\u0001`
+  s = s.replace(/<table\b[\s\S]*?<\/table>/gi, (block) => `\n\n${hold(tableToMarkdown(parseHtmlTable(block)))}\n\n`)
+  s = s.replace(/<pre\b[\s\S]*?<\/pre>/gi, (block) => {
+    const { text, language } = htmlPreText(block)
+    return `\n\n${hold(preToFence(text, language))}\n\n`
+  })
+
   // Convert headings <h1>..<h4>
   s = replaceElements(s, ['h1'], (_n, inner) => `\n\n# ${inner}\n\n`)
   s = replaceElements(s, ['h2'], (_n, inner) => `\n\n## ${inner}\n\n`)
@@ -201,7 +251,6 @@ export function htmlFragmentToMarkdown(html: string): string {
   s = replaceElements(s, ['h4'], (_n, inner) => `\n\n#### ${inner}\n\n`)
 
   // Convert code/pre, blockquotes, lists, line breaks, and block boundaries
-  s = replaceElements(s, ['pre'], (_n, inner) => `\n\n\`\`\`\n${inner}\n\`\`\`\n\n`)
   s = replaceElements(s, ['code'], (_n, inner) => `\`${inner}\``)
   s = replaceElements(s, ['blockquote'], (_n, inner) => `\n\n> ${inner}\n\n`)
   s = replaceElements(s, ['li'], (_n, inner) => `\n- ${inner}`)
@@ -213,10 +262,16 @@ export function htmlFragmentToMarkdown(html: string): string {
   s = decodeHtmlEntities(s)
 
   // Normalize horizontal whitespace & collapse excessive blank lines
-  return s
+  const normalized = s
     .split('\n')
     .map((line) => line.replace(/[ \t]+/g, ' ').trim())
     .join('\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim()
+
+  // Put the held tables and code blocks back exactly as they were built.
+  return normalized
+    .replace(/\u0001(\d+)\u0001/g, (_match, index: string) => `\n\n${held[Number(index)] ?? ''}\n\n`)
     .replace(/\n{3,}/g, '\n\n')
     .trim()
 }
@@ -234,10 +289,77 @@ function normalizeZipPath(baseDir: string, relativeHref: string): string {
   return resolved.join('/')
 }
 
+/** The media type of a page image, from its extension when the manifest does not name one. */
+function imageMediaType(path: string): string {
+  const ext = path.slice(path.lastIndexOf('.') + 1).toLowerCase()
+  switch (ext) {
+    case 'jpg':
+    case 'jpeg':
+      return 'image/jpeg'
+    case 'png':
+      return 'image/png'
+    case 'gif':
+      return 'image/gif'
+    case 'webp':
+      return 'image/webp'
+    case 'svg':
+      return 'image/svg+xml'
+    case 'avif':
+      return 'image/avif'
+    default:
+      return 'application/octet-stream'
+  }
+}
+
+/** The OPF says `pre-paginated` in a `<meta property="rendition:layout">` element when the book is pages. */
+function opfRenditionLayout(opfXml: string): string | null {
+  const match = /<meta\b[^>]*\bproperty\s*=\s*["']rendition:layout["'][^>]*>([\s\S]*?)<\/meta>/i.exec(opfXml)
+  if (!match) return null
+  const value = replaceTags(match[1], '').trim()
+  return value === '' ? null : value
+}
+
+/** The spine's declared page order, `rtl` or `ltr`; anything else, including `default`, is no declaration. */
+function spineProgression(opfXml: string): 'rtl' | 'ltr' | null {
+  const spine = allOpeningTags(opfXml, 'spine')[0]
+  return spine === undefined ? null : parseProgression(getAttr(spine, 'page-progression-direction'))
+}
+
+/** A page document that declares a viewport is drawn at that size, which is what makes it a page rather than prose. */
+function htmlViewport(html: string): string | null {
+  for (const attrs of allOpeningTags(html, 'meta')) {
+    if ((getAttr(attrs, 'name') ?? '').toLowerCase() !== 'viewport') continue
+    const content = getAttr(attrs, 'content')
+    if (content) return content
+  }
+  return null
+}
+
+/** The image a page document shows: an `<img src>` or an SVG `<image xlink:href>`. */
+function pageImageHref(html: string): string | null {
+  const img = allOpeningTags(html, 'img')[0]
+  if (img !== undefined) {
+    const src = getAttr(img, 'src')
+    if (src) return src
+  }
+  const image = allOpeningTags(html, 'image')[0]
+  if (image !== undefined) {
+    const href = getAttr(image, 'xlink:href') ?? getAttr(image, 'href')
+    if (href) return href
+  }
+  return null
+}
+
 /**
  * Extract structured Markdown text and chapter metadata from an `.epub` byte buffer.
  */
-export function extractEpubBytes(bytes: Uint8Array): EpubExtractResult {
+export function extractEpubBytes(
+  bytes: Uint8Array,
+  limits: { maxPages?: number; maxImageBytes?: number; maxTotalBytes?: number } = {},
+): EpubExtractResult {
+  const maxPages = limits.maxPages ?? MAX_PAGES
+  const maxImageBytes = limits.maxImageBytes ?? MAX_IMAGE_BYTES
+  const maxTotalBytes = limits.maxTotalBytes ?? MAX_TOTAL_BYTES
   let zip: ReturnType<typeof openBoundedZip>
   try {
     zip = openBoundedZip(bytes, EPUB_LIMITS)
@@ -322,7 +444,7 @@ export function extractEpubBytes(bytes: Uint8Array): EpubExtractResult {
     const href = getAttr(attrs, 'href')
     const mediaType = getAttr(attrs, 'media-type') ?? ''
     if (id && href) {
-      manifest.set(id, { href: decodeURIComponent(href), mediaType })
+      manifest.set(id, { href: decodeHref(href), mediaType })
     }
   }
 
@@ -343,8 +465,88 @@ export function extractEpubBytes(bytes: Uint8Array): EpubExtractResult {
           .filter(([, it]) => /html|xml/i.test(it.mediaType) && !/ncx|nav/i.test(it.href))
           .map(([id, item]) => ({ id, item }))
 
+  // 5. Layout. A pre-paginated book is finished pages, not chapters (18/25 EPB-004). The OPF says so when it says so;
+  // a spine document that declares a viewport says so when it does not.
+  const firstItem = orderedItems[0]?.item ?? null
+  const firstHtml =
+    firstItem && /html|xml/i.test(firstItem.mediaType)
+      ? readEntry(normalizeZipPath(opfDir, firstItem.href))
+      : null
+  const layout = detectLayout({
+    renditionLayout: opfRenditionLayout(opfXml),
+    viewport: firstHtml ? htmlViewport(firstHtml) : null,
+    spineIsImages:
+      orderedItems.length > 0 &&
+      orderedItems.every(({ item }) => item?.mediaType.toLowerCase().startsWith('image/') ?? false),
+  })
+
+  const readBytes = (path: string): Uint8Array => {
+    const key = fileMap.get(path) ?? lowerMap.get(path.toLowerCase())
+    if (!key) throw new Error(`Invalid EPUB file — page "${path}" listed in the OPF is missing`)
+    try {
+      return zip.read(key)
+    } catch (err) {
+      if (err instanceof ArchiveLimitError) throw new Error(`Invalid EPUB file — ${err.message}`)
+      throw err
+    }
+  }
+
+  // 6. Pages. The bound is checked as each page is read, not after the whole book is in memory: a limit that is only
+  // checked afterwards is not a limit. The three constants are the ones planPages enforces, so there is one set of
+  // numbers, and the test pins both paths to the same answer.
+  const planPages = (): EpubPages => {
+    if (orderedItems.length > maxPages) return { ok: false, reasonKey: 'l6.epub.pagesOverLimit', href: null }
+    const images: EpubPageImage[] = []
+    let total = 0
+    for (const { item } of orderedItems) {
+      if (!item) continue
+      const pagePath = normalizeZipPath(opfDir, item.href)
+      let imagePath = pagePath
+      let mediaType = item.mediaType
+      let alt: string | null = null
+      let textLayer: string | null = null
+
+      if (item.mediaType.toLowerCase().startsWith('image/')) {
+        // The spine item is the page image itself.
+        alt = item.href
+      } else {
+        const html = readEntry(pagePath)
+        if (html === null) {
+          throw new Error(`Invalid EPUB file — chapter "${item.href}" listed in the OPF is missing`)
+        }
+        assertHtmlWithinLimit(html, 'chapter')
+        const src = pageImageHref(html)
+        // A page document with no image is prose, not a page; the reflowable path keeps it.
+        if (!src) continue
+        const slash = pagePath.lastIndexOf('/')
+        imagePath = normalizeZipPath(slash >= 0 ? pagePath.slice(0, slash) : '', src)
+        mediaType = imageMediaType(imagePath)
+        const img = allOpeningTags(html, 'img')[0]
+        alt = img !== undefined ? (getAttr(img, 'alt') ?? null) : null
+        const body = firstElement(html, ['body'])
+        const text = htmlFragmentToMarkdown(body ? body.inner : html).trim()
+        textLayer = text.length > 0 ? text : null
+      }
+
+      const pageBytes = readBytes(imagePath)
+      if (pageBytes.byteLength > maxImageBytes) {
+        return { ok: false, reasonKey: 'l6.epub.imageTooBig', href: imagePath }
+      }
+      total += pageBytes.byteLength
+      if (total > maxTotalBytes) {
+        return { ok: false, reasonKey: 'l6.epub.totalTooBig', href: imagePath }
+      }
+      images.push({ href: imagePath, mediaType, bytes: pageBytes, byteLength: pageBytes.byteLength, alt, textLayer })
+    }
+    // A book of pictures with no text anywhere says so, instead of opening as if reading would find something.
+    return { ok: true, images, noticeKey: imageOnlyNotice(images.some((image) => image.textLayer !== null)) }
+  }
+
+  const pages: EpubPages = layout === 'fixed' ? planPages() : { ok: true, images: [], noticeKey: null }
+
   const chapters: EpubChapter[] = []
-  for (const { id, item } of orderedItems) {
+  let skippedSections = 0
+  for (const { id, item } of layout === 'reflow' ? orderedItems : []) {
     if (!item) continue
     const resolvedPath = normalizeZipPath(opfDir, item.href)
     const rawChapter = readEntry(resolvedPath)
@@ -357,7 +559,10 @@ export function extractEpubBytes(bytes: Uint8Array): EpubExtractResult {
     const bodyMatch = firstElement(rawChapter, ['body'])
     const bodyHtml = bodyMatch ? bodyMatch.inner : rawChapter
     const md = htmlFragmentToMarkdown(bodyHtml)
-    if (md.length < 20) continue
+    if (md.length < MIN_CHAPTER_CHARS) {
+      skippedSections += 1
+      continue
+    }
 
     const chHeadingMatch = /^#{1,3}\s+(.+)$/m.exec(md)
     const htmlTitleMatch = firstElement(rawChapter, ['title'])
@@ -369,16 +574,31 @@ export function extractEpubBytes(bytes: Uint8Array): EpubExtractResult {
     chapters.push({ id, title: chTitle, content: md })
   }
 
-  if (chapters.length === 0) {
+  const hasPages = layout === 'fixed' && pages.ok && pages.images.length > 0
+  // A refused page plan is not an unreadable book: it says which bound it hit, and that answer belongs to the caller.
+  const planRefused = !pages.ok
+  if (chapters.length === 0 && !hasPages && !planRefused) {
     throw new Error('EPUB contains no readable text chapters (DRM-protected or image-only)')
   }
 
-  const combined = chapters.map((c) => c.content).join('\n\n')
+  // A fixed-layout book's text is its pages' text layers, kept so search and listening still have something to work on.
+  const combined =
+    chapters.length > 0
+      ? chapters.map((c) => c.content).join('\n\n')
+      : (pages.ok ? pages.images : [])
+          .map((page) => page.textLayer ?? '')
+          .filter((text) => text.length > 0)
+          .join('\n\n')
+
   return {
     title: bookTitle,
     author,
     content: combined,
     chapters,
+    layout,
+    pages,
+    skippedSections,
+    progression: spineProgression(opfXml),
   }
 }
 

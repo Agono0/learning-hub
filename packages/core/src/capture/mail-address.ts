@@ -46,6 +46,11 @@ export function rotateAddress(
   }
 }
 
+/** The values the rotation notice names (the grace period, in hours). */
+export function rotationNoticeParams(): { hours: number } {
+  return { hours: MAIL_ROTATION_GRACE_MS / 3_600_000 }
+}
+
 /** Mail to a rotated address after the grace period is rejected with a bounce (rule 5). */
 export function afterGrace(
   previousExpiresAt: number,

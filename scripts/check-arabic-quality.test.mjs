@@ -70,3 +70,21 @@ test('an unchanged finding is not a regression', () => {
   const why = 'hardcoded-quantity: "7" written into the sentence'
   assert.deepEqual(regressions({ 'a.ts:k1': why }, { 'a.ts:k1': why }), [])
 })
+
+test('a standard name such as DOI or ISBN is not untranslated prose', () => {
+  assert.deepEqual(scanValue('k', 'DOI', 'DOI'), [])
+  assert.deepEqual(scanValue('k', 'ISBN', 'ISBN'), [])
+})
+
+test('the 404 status code is a name, not a quantity', () => {
+  assert.deepEqual(quantityDigits('تبقى الحالة 404'), [])
+})
+
+test('a numbered line inside sample input syntax is not a quantity', () => {
+  assert.deepEqual(quantityDigits('# عنوان\n## وحدة\n1. درس (12 بطاقة، 15 دقيقة)'), [])
+})
+
+test('a `.en` key is a deliberately English twin and is never scanned', () => {
+  assert.deepEqual(scanValue('l7.forms.estimate.five.en', 'About 5 minutes', 'About 5 minutes'), [])
+  assert.equal(scanValue('l7.forms.estimate.five', 'About 5 minutes', 'حوالي 5 دقائق').length, 1)
+})

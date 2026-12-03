@@ -22,9 +22,18 @@
  */
 
 import { isNamedZone } from './timezone'
+import { TWO_FACTOR_GRACE_DAYS_OPTIONS } from '../admin/two-factor'
+import { SSO_PROTOCOLS } from '../admin/sso'
+import { AGREEMENT_VERSIONS } from '../admin/agreements'
+
+/** The versions a workspace may accept, by number; the history carries a date beside each. */
+const AGREEMENT_VERSION_NUMBERS: readonly number[] = AGREEMENT_VERSIONS.map((v) => v.version)
+import { parseCidr } from '../admin/ip-allowlist'
+import { TIMEOUT_OPTIONS_HOURS } from '../admin/session-policy'
+import { POLICY_RULES } from '../admin/password-policy'
 
 export type WorkspaceSettingType =
-  'string' | 'locale' | 'weekday' | 'timezone' | 'iana-timezone' | 'boolean' | 'retention-days'
+  'string' | 'locale' | 'weekday' | 'timezone' | 'iana-timezone' | 'boolean' | 'retention-days' | 'json'
 
 export interface WorkspaceSettingDef {
   key: string
@@ -38,6 +47,20 @@ export interface WorkspaceSettingDef {
    * a setting the plan gates is shown disabled with the reason, not hidden).
    */
   minPlan: 'free' | 'pro' | null
+  /**
+   * For a `json` setting: the one check the value must pass, returning the refusal text or null.
+   * It lives on the definition so the write path and the screen validate the same shape (rule 9),
+   * and so a JSON value is never a place where a typo becomes a silent default.
+   */
+  validate?: (value: unknown) => string | null
+}
+
+/** Refuse a policy object that carries a key the policy does not have (a typo must not be stored). */
+function unknownPolicyKey(value: object, allowed: readonly string[]): string | null {
+  for (const key of Object.keys(value)) {
+    if (!allowed.includes(key)) return `unknown field "${key}"`
+  }
+  return null
 }
 
 export const WORKSPACE_SETTINGS: readonly WorkspaceSettingDef[] = [
@@ -103,6 +126,191 @@ export const WORKSPACE_SETTINGS: readonly WorkspaceSettingDef[] = [
       'Days an export archive is kept before it is deleted (RET-004); shortening deletes at the next run.',
     minPlan: 'pro',
   },
+  {
+    key: 'auditRetentionDays',
+    type: 'retention-days',
+    default: 90,
+    effect:
+      'Days audit events are kept, from 30 to 730; shortening deletes whole days at the next retention run (PRM-041).',
+    minPlan: null,
+  },
+  {
+    key: 'auditReads',
+    type: 'boolean',
+    default: false,
+    effect:
+      'Whether page reads by members are recorded with principal, page and time only. Owner only; anonymous link reads are never recorded (PRM-039).',
+    minPlan: null,
+  },
+  {
+    key: 'auditClientMeta',
+    type: 'boolean',
+    default: false,
+    effect:
+      'Whether events also keep a salted hash of the client address and browser. Only hashes are stored (PRM-040 rule 4).',
+    minPlan: null,
+  },
+  {
+    key: 'security.twoFactor',
+    type: 'json',
+    default: { required: false, graceDays: 14 },
+    effect:
+      'Whether members must hold a second factor, and how long an existing member has before it is enforced; sign-in refuses at the end of the grace window.',
+    minPlan: null,
+    validate: (value) => {
+      const v = value as { required?: unknown; graceDays?: unknown } | null
+      if (!v || typeof v !== 'object') return '"security.twoFactor" needs { required, graceDays }'
+      if (typeof v.required !== 'boolean') return '"security.twoFactor" needs required: true or false'
+      const stray = unknownPolicyKey(v, ['required', 'graceDays'])
+      if (stray) return `"security.twoFactor" ${stray}`
+      if (!(TWO_FACTOR_GRACE_DAYS_OPTIONS as readonly unknown[]).includes(v.graceDays))
+        return `"security.twoFactor" graceDays must be one of ${TWO_FACTOR_GRACE_DAYS_OPTIONS.join(', ')}`
+      return null
+    },
+  },
+  {
+    key: 'security.sso',
+    type: 'json',
+    default: { protocol: 'saml', active: false },
+    effect:
+      'The SSO connection members sign in through, and whether it is live; an inactive connection never redirects anyone.',
+    minPlan: 'pro',
+    validate: (value) => {
+      const v = value as { protocol?: unknown; active?: unknown } | null
+      if (!v || typeof v !== 'object') return '"security.sso" needs { protocol, active }'
+      if (!(SSO_PROTOCOLS as readonly unknown[]).includes(v.protocol))
+        return `"security.sso" protocol must be one of ${SSO_PROTOCOLS.join(', ')}`
+      if (typeof v.active !== 'boolean') return '"security.sso" needs active: true or false'
+      const stray = unknownPolicyKey(v, ['protocol', 'active'])
+      if (stray) return `"security.sso" ${stray}`
+      return null
+    },
+  },
+  {
+    key: 'security.ipAllowlist',
+    type: 'json',
+    default: { entries: [] },
+    effect:
+      'The addresses allowed to reach the workspace; an empty list allows everyone, and an entry that is not a valid CIDR is refused rather than stored.',
+    minPlan: 'pro',
+    validate: (value) => {
+      const v = value as { entries?: unknown } | null
+      if (!v || typeof v !== 'object' || !Array.isArray(v.entries))
+        return '"security.ipAllowlist" needs { entries: string[] }'
+      const stray = unknownPolicyKey(v, ['entries'])
+      if (stray) return `"security.ipAllowlist" ${stray}`
+      for (const entry of v.entries) {
+        if (typeof entry !== 'string') return 'every allow-list entry must be a CIDR string'
+        const parsed = parseCidr(entry)
+        if (!parsed.ok) return `"${entry}" is not a CIDR address: ${parsed.reason}`
+      }
+      return null
+    },
+  },
+  {
+    key: 'security.session',
+    type: 'json',
+    default: { maxAgeHours: 168 },
+    effect:
+      'How long a signed-in session lasts before it must be renewed; 0 means the session ends when the browser closes.',
+    minPlan: null,
+    validate: (value) => {
+      const v = value as { maxAgeHours?: unknown } | null
+      if (!v || typeof v !== 'object') return '"security.session" needs { maxAgeHours }'
+      const stray = unknownPolicyKey(v, ['maxAgeHours'])
+      if (stray) return `"security.session" ${stray}`
+      if (!(TIMEOUT_OPTIONS_HOURS as readonly unknown[]).includes(v.maxAgeHours))
+        return `"security.session" maxAgeHours must be one of ${TIMEOUT_OPTIONS_HOURS.join(', ')}`
+      return null
+    },
+  },
+  {
+    key: 'security.passwordPolicy',
+    type: 'json',
+    default: { minLength: 12, breachCheck: true, reuseHorizon: 5 },
+    effect:
+      'The rules a member password must pass: minimum length, the breached-password check and how many past passwords cannot be reused.',
+    minPlan: null,
+    validate: (value) => {
+      const v = value as
+        | { minLength?: unknown; breachCheck?: unknown; reuseHorizon?: unknown }
+        | null
+      if (!v || typeof v !== 'object')
+        return '"security.passwordPolicy" needs { minLength, breachCheck, reuseHorizon }'
+      for (const rule of POLICY_RULES) {
+        if (!(rule.key in v)) return `"security.passwordPolicy" is missing ${rule.key}`
+      }
+      for (const rule of POLICY_RULES) {
+        if (!(rule.key in v)) return `"security.passwordPolicy" is missing ${rule.key}`
+      }
+      const stray = unknownPolicyKey(v, POLICY_RULES.map((rule) => rule.key))
+      if (stray) return `"security.passwordPolicy" ${stray}`
+      if (
+        typeof v.minLength !== 'number' ||
+        !Number.isInteger(v.minLength) ||
+        v.minLength < 8 ||
+        v.minLength > 64
+      )
+        return '"security.passwordPolicy" minLength must be a whole number between 8 and 64'
+      if (typeof v.breachCheck !== 'boolean')
+        return '"security.passwordPolicy" needs breachCheck: true or false'
+      if (
+        typeof v.reuseHorizon !== 'number' ||
+        !Number.isInteger(v.reuseHorizon) ||
+        v.reuseHorizon < 0 ||
+        v.reuseHorizon > 24
+      )
+        return '"security.passwordPolicy" reuseHorizon must be a whole number between 0 and 24'
+      return null
+    },
+  },
+  {
+    key: 'admin.agreement',
+    type: 'json',
+    default: { version: 0, acceptedAt: null, acceptedBy: null, acceptedByName: null },
+    effect:
+      'Which version of the workspace agreement this workspace has accepted, when, and by whom. Version 0 means nothing has been accepted yet.',
+    minPlan: null,
+    validate: (value) => {
+      const v = value as
+        | {
+            version?: unknown
+            acceptedAt?: unknown
+            acceptedBy?: unknown
+            acceptedByName?: unknown
+          }
+        | null
+      if (!v || typeof v !== 'object')
+        return '"admin.agreement" needs { version, acceptedAt, acceptedBy }'
+      const stray = unknownPolicyKey(v, [
+        'version',
+        'acceptedAt',
+        'acceptedBy',
+        'acceptedByName',
+      ])
+      if (stray) return `"admin.agreement" ${stray}`
+      if (v.version === 0) {
+        if (
+          v.acceptedAt !== null &&
+          v.acceptedAt !== undefined
+        )
+          return '"admin.agreement" version 0 means nothing is accepted, so acceptedAt must be null'
+        if (v.acceptedBy !== null && v.acceptedBy !== undefined)
+          return '"admin.agreement" version 0 means nothing is accepted, so acceptedAt and acceptedBy must be null'
+        return null
+      }
+      if (!AGREEMENT_VERSION_NUMBERS.includes(v.version as number))
+        return `"admin.agreement" version must be one of ${AGREEMENT_VERSION_NUMBERS.join(', ')}`
+      if (typeof v.acceptedAt !== 'string' || Number.isNaN(Date.parse(v.acceptedAt)))
+        return '"admin.agreement" acceptedAt must be an ISO date string'
+      if (typeof v.acceptedBy !== 'string' || v.acceptedBy.trim() === '')
+        return '"admin.agreement" acceptedBy must name who accepted it'
+      // The id alone does not render on the signed copy, so the name is stored beside it.
+      if (typeof v.acceptedByName !== 'string' || v.acceptedByName.trim() === '')
+        return '"admin.agreement" acceptedByName must hold the accepting member\'s display name'
+      return null
+    },
+  },
 ] as const
 
 const REGISTRY: ReadonlyMap<string, WorkspaceSettingDef> = new Map(
@@ -158,7 +366,14 @@ export function validateSettingValue(key: string, value: unknown): string | null
         : `"${key}" needs a named IANA timezone like "Africa/Cairo", not an offset`
     case 'boolean':
       return typeof value === 'boolean' ? null : `"${key}" needs true or false`
+    case 'json':
+      return def.validate ? def.validate(value) : null
     case 'retention-days':
+      if (key === 'auditRetentionDays') {
+        return typeof value === 'number' && Number.isInteger(value) && value >= 30 && value <= 730
+          ? null
+          : `"${key}" needs a whole number of days between 30 and 730`
+      }
       return typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= 3650
         ? null
         : `"${key}" needs a whole number of days between 1 and 3650`

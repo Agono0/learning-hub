@@ -59,6 +59,91 @@ export const en: Record<string, string> = {
   'devices.pair.error.mismatch':
     'The fingerprint did not match what the other device announced. Nothing was paired.',
   'devices.pair.error.generic': 'Pairing failed. Nothing was paired.',
+  'devices.discovery.title': 'Nearby devices',
+  'devices.discovery.note':
+    'Discovery looks on this network only. A device that shows up here is a candidate: it is not paired, and it cannot sync until you pair it.',
+  'devices.discovery.toggle.label': 'Discovery',
+  'devices.discovery.toggle.description': 'Scan this network and let nearby installs see this device.',
+  'devices.discovery.status.idle': 'Discovery is off.',
+  'devices.discovery.status.scanning': 'Scanning this network.',
+  'devices.discovery.status.found': 'Found a device on this network.',
+  'devices.discovery.status.empty': 'No device answered. Check that the other device has discovery on.',
+  'devices.discovery.status.error':
+    'Discovery could not start on this connection. It needs Wi-Fi or Ethernet.',
+  'devices.discovery.status.denied': 'This device has not allowed local network access.',
+  'devices.discovery.peers.title': 'Seen on this network',
+  'devices.discovery.peers.empty.title': 'No devices seen yet',
+  'devices.discovery.peers.empty.body': 'Turn discovery on to look for nearby installs.',
+  'devices.discovery.peers.empty.scanning':
+    'Scanning. A device can take a few seconds to answer.',
+  'devices.discovery.peers.empty.unanswered':
+    'No device answered. This build can look for other devices, but it cannot answer a question yet, so the others cannot find it.',
+  'devices.discovery.peer.address': 'Address',
+  'devices.discovery.peer.unresolved': 'Not resolved yet',
+  'devices.discovery.peer.lastSeen': 'Last seen',
+  'devices.discovery.peer.ambiguous': 'Two devices claim this name',
+  'devices.discovery.session.title': 'Local session',
+  'devices.discovery.session.body':
+    'While a session is open, paired devices on this network can sync with this one. It ends when you stop it or close the app.',
+  'devices.discovery.session.start': 'Start a local session',
+  'devices.discovery.session.stop': 'Stop session',
+  'devices.discovery.session.address': 'Session address',
+  'devices.discovery.session.failed': 'Could not start a local session. Nothing was left open.',
+  'devices.discovery.unavailable':
+    'Local discovery needs the desktop app on this device. The web version has no network bridge to scan with.',
+  'settings.section.discoverySync': 'Nearby devices and local sync',
+  'settings.discovery.effective.scanning': 'Scanning for nearby devices now.',
+  'settings.discovery.effective.notScanning': 'Not scanning for nearby devices.',
+  'settings.discovery.effective.discoverable': 'Discoverable: other devices on this network can find this one.',
+  'settings.discovery.effective.hidden': 'Hidden: no other device can find this one right now.',
+  'settings.discovery.effective.stealthNote':
+    'Stealth mode is on, so advertising stays off until you turn stealth off.',
+  'settings.discovery.enabled.label': 'Discovery',
+  'settings.discovery.enabled.description':
+    'Look for nearby devices on this network, and let them see this one.',
+  'settings.discovery.advertise.label': 'Let nearby devices find this one',
+  'settings.discovery.advertise.description':
+    'Advertise this device on the local network. Off until you turn it on.',
+  'settings.discovery.advertise.blockedByStealth': 'Stealth mode keeps advertising off.',
+  'settings.discovery.instanceName.label': 'Device name on this network',
+  'settings.discovery.instanceName.description':
+    'The name other devices show for this one. Up to {max} characters, and the same limit in every script.',
+  'settings.discovery.instanceName.placeholder': 'Use this device label',
+  'settings.discovery.instanceName.saved': 'Saved.',
+  'settings.discovery.instanceName.tooLong': 'Too long: {chars} characters, and the limit is {max}.',
+  'settings.discovery.instanceName.tooManyBytes':
+    'Too long in this script: {bytes} bytes, and the limit is {max}.',
+  'settings.discovery.backgroundScan.label': 'Scan in the background',
+  'settings.discovery.backgroundScan.description':
+    'Keep looking for nearby devices on a low-duty cycle while the app runs.',
+  'settings.discovery.backgroundScan.blockedByBattery': 'Battery saver turns background scanning off.',
+  'settings.discovery.backgroundScan.blockedByDiscovery': 'Turn discovery on first.',
+  'settings.discovery.advertiseScreenOff.label': 'Stay findable with the screen off',
+  'settings.discovery.advertiseScreenOff.description': 'Keep advertising while the screen is off.',
+  'settings.discovery.advertiseScreenOff.blockedByBattery':
+    'Battery saver stops advertising with the screen off.',
+  'settings.discovery.advertiseScreenOff.blockedByAdvertise': 'Turn advertising on first.',
+  'settings.discovery.stealth.label': 'Stealth mode',
+  'settings.discovery.stealth.description':
+    'Hide this device from nearby discovery without erasing the switches above.',
+  'settings.discovery.stealth.audienceNote':
+    'Stealth hides this device from discovery. It does not stop a session you already started.',
+  'settings.sync.sessionBudget.label': 'Session budget',
+  'settings.sync.sessionBudget.description': 'The most data one sync session may move.',
+  'settings.sync.sessionBudget.readoutGb': 'About {gb} GB',
+  'settings.sync.sessionBudget.readoutMb': 'About {mb} MB',
+  'settings.sync.sessionBudget.unit': 'MB',
+  'settings.sync.sessionBudget.bad': 'Enter a number between {min} and {max} MB.',
+  'settings.sync.sessionBudget.notice.belowMinimum': 'Raised to the minimum of {min} MB.',
+  'settings.sync.sessionBudget.notice.aboveMaximum': 'Lowered to the maximum of {max} MB.',
+  'settings.sync.sessionBudget.notice.roundedDown': 'Rounded down to {value} MB.',
+  'settings.sync.attachmentsOnDemand.label': 'Attachments on demand',
+  'settings.sync.attachmentsOnDemand.description':
+    'Fetch file contents when they are opened instead of during the session.',
+  'settings.sync.attachmentsOnDemand.note':
+    'On demand keeps a session small. Turning it off moves every file the session can carry.',
+  'settings.discoverySync.deviceNote':
+    'These are device settings: they describe this device and never travel in a sync payload.',
 }
 
 export const ar: Record<string, string> = {
@@ -115,4 +200,86 @@ export const ar: Record<string, string> = {
   'devices.pair.error.expired': 'انتهى هذا الاقتران أو أُلغي. ابدأ من جديد.',
   'devices.pair.error.mismatch': 'لم تطابق البصمة ما أعلنه الجهاز الآخر. لم يتم أي اقتران.',
   'devices.pair.error.generic': 'فشل الاقتران. لم يتم أي اقتران.',
+  'devices.discovery.title': 'الأجهزة القريبة',
+  'devices.discovery.note':
+    'البحث يعمل على هذه الشبكة فقط. الجهاز الذي يظهر هنا مرشح: ليس مقترناً ولا يستطيع المزامنة حتى تقترن به.',
+  'devices.discovery.toggle.label': 'البحث عن الأجهزة',
+  'devices.discovery.toggle.description': 'افحص هذه الشبكة واسمح للنسخ القريبة برؤية هذا الجهاز.',
+  'devices.discovery.status.idle': 'البحث عن الأجهزة متوقف.',
+  'devices.discovery.status.scanning': 'جارٍ فحص هذه الشبكة.',
+  'devices.discovery.status.found': 'وُجد جهاز على هذه الشبكة.',
+  'devices.discovery.status.empty': 'لم يستجب أي جهاز. تأكد من أن البحث مفعّل على الجهاز الآخر.',
+  'devices.discovery.status.error': 'تعذر بدء البحث على هذا الاتصال. يحتاج Wi-Fi أو Ethernet.',
+  'devices.discovery.status.denied': 'هذا الجهاز لم يسمح بالوصول إلى الشبكة المحلية.',
+  'devices.discovery.peers.title': 'ظهرت على هذه الشبكة',
+  'devices.discovery.peers.empty.title': 'لم يظهر أي جهاز بعد',
+  'devices.discovery.peers.empty.body': 'فعّل البحث للعثور على النسخ القريبة.',
+  'devices.discovery.peers.empty.scanning': 'جارٍ الفحص. قد يحتاج الجهاز بضع ثوانٍ ليجيب.',
+  'devices.discovery.peers.empty.unanswered':
+    'لم يستجب أي جهاز. هذه النسخة تبحث عن الأجهزة الأخرى لكنها لا تستجيب بعد، لذلك لا يمكنها أن تُوجد.',
+  'devices.discovery.peer.address': 'العنوان',
+  'devices.discovery.peer.unresolved': 'لم يُحدد بعد',
+  'devices.discovery.peer.lastSeen': 'آخر ظهور',
+  'devices.discovery.peer.ambiguous': 'جهازان يدّعيان هذا الاسم',
+  'devices.discovery.session.title': 'جلسة محلية',
+  'devices.discovery.session.body':
+    'ما دامت الجلسة مفتوحة تستطيع الأجهزة المقترنة على هذه الشبكة المزامنة مع هذا الجهاز. تنتهي عند إيقافها أو إغلاق التطبيق.',
+  'devices.discovery.session.start': 'بدء جلسة محلية',
+  'devices.discovery.session.stop': 'إيقاف الجلسة',
+  'devices.discovery.session.address': 'عنوان الجلسة',
+  'devices.discovery.session.failed': 'تعذر بدء جلسة محلية. لم يبق شيء مفتوحاً.',
+  'devices.discovery.unavailable':
+    'البحث المحلي يحتاج تطبيق سطح المكتب على هذا الجهاز. نسخة الويب لا تملك جسر شبكة تفحص به.',
+  'settings.section.discoverySync': 'الأجهزة القريبة والمزامنة المحلية',
+  'settings.discovery.effective.scanning': 'جارٍ البحث عن أجهزة قريبة الآن.',
+  'settings.discovery.effective.notScanning': 'البحث عن الأجهزة القريبة متوقف.',
+  'settings.discovery.effective.discoverable': 'ظاهر: تستطيع الأجهزة الأخرى على هذه الشبكة إيجاد هذا الجهاز.',
+  'settings.discovery.effective.hidden': 'مخفي: لا يستطيع أي جهاز آخر إيجاد هذا الجهاز الآن.',
+  'settings.discovery.effective.stealthNote': 'وضع التخفي مفعّل، فيبقى الإعلان متوقفاً حتى توقف التخفي.',
+  'settings.discovery.enabled.label': 'البحث عن الأجهزة',
+  'settings.discovery.enabled.description':
+    'ابحث عن أجهزة قريبة على هذه الشبكة واسمح لها برؤية هذا الجهاز.',
+  'settings.discovery.advertise.label': 'اسمح للأجهزة القريبة بإيجاد هذا الجهاز',
+  'settings.discovery.advertise.description':
+    'أعلن عن هذا الجهاز على الشبكة المحلية. متوقف حتى تفعّله.',
+  'settings.discovery.advertise.blockedByStealth': 'وضع التخفي يبقي الإعلان متوقفاً.',
+  'settings.discovery.instanceName.label': 'اسم الجهاز على هذه الشبكة',
+  'settings.discovery.instanceName.description':
+    'الاسم الذي تعرضه الأجهزة الأخرى لهذا الجهاز. حتى {max} حرفًا، والحد نفسه في كل كتابة.',
+  'settings.discovery.instanceName.placeholder': 'استخدم اسم هذا الجهاز',
+  'settings.discovery.instanceName.saved': 'تم الحفظ.',
+  'settings.discovery.instanceName.tooLong': 'طويل جداً: {chars} حرفاً والحد {max}.',
+  'settings.discovery.instanceName.tooManyBytes':
+    'طويل جداً بهذه الكتابة: {bytes} بايت والحد {max}.',
+  'settings.discovery.backgroundScan.label': 'البحث في الخلفية',
+  'settings.discovery.backgroundScan.description':
+    'تابع البحث عن الأجهزة القريبة بمعدل منخفض ما دام التطبيق يعمل.',
+  'settings.discovery.backgroundScan.blockedByBattery': 'موفّر البطارية يوقف البحث في الخلفية.',
+  'settings.discovery.backgroundScan.blockedByDiscovery': 'فعّل البحث أولاً.',
+  'settings.discovery.advertiseScreenOff.label': 'ابق قابلاً للإيجاد والشاشة مطفأة',
+  'settings.discovery.advertiseScreenOff.description': 'تابع الإعلان والشاشة مطفأة.',
+  'settings.discovery.advertiseScreenOff.blockedByBattery':
+    'موفّر البطارية يوقف الإعلان والشاشة مطفأة.',
+  'settings.discovery.advertiseScreenOff.blockedByAdvertise': 'فعّل الإعلان أولاً.',
+  'settings.discovery.stealth.label': 'وضع التخفي',
+  'settings.discovery.stealth.description':
+    'أخفِ هذا الجهاز من البحث القريب دون محو المفاتيح أعلاه.',
+  'settings.discovery.stealth.audienceNote':
+    'التخفي يخفي هذا الجهاز من البحث، ولا يوقف جلسة بدأتها بالفعل.',
+  'settings.sync.sessionBudget.label': 'حد الجلسة',
+  'settings.sync.sessionBudget.description': 'أقصى حجم بيانات تنقله جلسة مزامنة واحدة.',
+  'settings.sync.sessionBudget.readoutGb': 'نحو {gb} غيغابايت',
+  'settings.sync.sessionBudget.readoutMb': 'نحو {mb} ميغابايت',
+  'settings.sync.sessionBudget.unit': 'ميغابايت',
+  'settings.sync.sessionBudget.bad': 'أدخل رقماً بين {min} و{max} ميغابايت.',
+  'settings.sync.sessionBudget.notice.belowMinimum': 'رُفع إلى الحد الأدنى {min} ميغابايت.',
+  'settings.sync.sessionBudget.notice.aboveMaximum': 'خُفّض إلى الحد الأقصى {max} ميغابايت.',
+  'settings.sync.sessionBudget.notice.roundedDown': 'قُرّب إلى {value} ميغابايت.',
+  'settings.sync.attachmentsOnDemand.label': 'المرفقات عند الطلب',
+  'settings.sync.attachmentsOnDemand.description':
+    'اجلب محتوى الملفات عند فتحها بدل نقلها أثناء الجلسة.',
+  'settings.sync.attachmentsOnDemand.note':
+    'الطلب عند الحاجة يبقي الجلسة صغيرة. إيقافه ينقل كل ملف تستطيع الجلسة حمله.',
+  'settings.discoverySync.deviceNote':
+    'هذه إعدادات جهاز: تصف هذا الجهاز ولا تنتقل أبداً في حمولة مزامنة.',
 }

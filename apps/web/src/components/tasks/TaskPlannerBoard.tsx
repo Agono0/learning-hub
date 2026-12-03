@@ -28,6 +28,15 @@ import { loadFeedCache, loadSubscriptions, type CalendarFeedCache } from '@/lib/
 import { Badge, Button, Skeleton } from '@/ui'
 import { cx } from '@/ui/cx'
 import { SectionHeader } from '@/components/ui/section-header'
+import { OvercommitDialog } from '@/components/planner/OvercommitDialog'
+import {
+  chosenDay,
+  overcommitInputFor,
+  overcommitView,
+  taskMinutes,
+  type OvercommitView,
+} from '@/lib/overcommit-view'
+import type { OvercommitAction, OvercommitInput } from '@learning-hub/core'
 
 interface PlannerColumnTask {
   id: number
@@ -93,6 +102,12 @@ export function TaskPlannerBoard() {
   const [draggingTaskId, setDraggingTaskId] = useState<number | null>(null)
   const [feedCache, setFeedCache] = useState<CalendarFeedCache[]>([])
   const [visibleSubIds, setVisibleSubIds] = useState<Set<string>>(new Set())
+  // PLN-111: a drop that the day cannot hold opens the dialog instead of scheduling silently.
+  const [overcommit, setOvercommit] = useState<{
+    taskId: number
+    input: OvercommitInput
+    view: OvercommitView
+  } | null>(null)
 
   // Device-local capacity + feed caches are browser-only reads (SSR-safe).
   useEffect(() => {
@@ -153,10 +168,45 @@ export function TaskPlannerBoard() {
   const loading = plannerQ.isLoading || tasksQ.isLoading
   const today = plannerQ.data?.start ?? ''
 
+  /** The task being dragged, from the tray or from another column. */
+  function findTask(id: number): { title: string; estimateMs: number | null } | null {
+    for (const col of columns) {
+      const hit = col.tasks.find((t) => t.id === id)
+      if (hit !== undefined) return hit
+    }
+    for (const t of tray) if (t.id === id) return t
+    return null
+  }
+
   function dropOn(day: string): void {
     if (draggingTaskId === null) return
+    const task = findTask(draggingTaskId)
+    const minutes = taskMinutes(task?.estimateMs)
+    if (task !== null && minutes > 0) {
+      const input = overcommitInputFor(
+        { day, estimatedMs: columns.find((c) => c.day === day)?.estimatedMs ?? 0 },
+        columns,
+        capacityMinutes ?? DEFAULT_CAPACITY_MINUTES,
+        minutes,
+      )
+      const view = overcommitView(input, task.title)
+      if (view.open) {
+        setOvercommit({ taskId: draggingTaskId, input, view })
+        setDraggingTaskId(null)
+        return
+      }
+    }
     scheduleM.mutate({ id: draggingTaskId, due: day })
     setDraggingTaskId(null)
+  }
+
+  /** Apply the learner's choice. Cancel (and dismissing the dialog) changes nothing. */
+  function chooseOvercommit(action: OvercommitAction): void {
+    if (overcommit === null) return
+    const day = chosenDay(action, overcommit.input)
+    const id = overcommit.taskId
+    setOvercommit(null)
+    if (day !== null) scheduleM.mutate({ id, due: day })
   }
 
   return (
@@ -327,6 +377,8 @@ export function TaskPlannerBoard() {
           })}
         </div>
       )}
+
+      <OvercommitDialog view={overcommit?.view ?? null} onChoose={chooseOvercommit} />
     </div>
   )
 }

@@ -26,6 +26,7 @@ import {
   BOSS_PHASE_INFO,
   GUARDIANS,
   applyGrade,
+  arenaAchievementLabelKey,
   arenaModifierForDate,
   buildArenaSummary,
   createArenaSession,
@@ -242,11 +243,11 @@ interface RunDetailPayload {
   scoreSeries: number[]
 }
 
-const GRADE_BUTTONS: { grade: Grade; label: string }[] = [
-  { grade: 1, label: 'Again' },
-  { grade: 2, label: 'Hard' },
-  { grade: 3, label: 'Good' },
-  { grade: 4, label: 'Easy' },
+const GRADE_BUTTONS: { grade: Grade; labelKey: string }[] = [
+  { grade: 1, labelKey: 'arena.grade.again' },
+  { grade: 2, labelKey: 'arena.grade.hard' },
+  { grade: 3, labelKey: 'arena.grade.good' },
+  { grade: 4, labelKey: 'arena.grade.easy' },
 ]
 
 const CHALLENGE_OPTIONS = ['5', '10', '15', '20'] as const
@@ -265,16 +266,15 @@ const GRADE_TONE: Record<number, 'danger' | 'warning' | 'accent' | 'success'> = 
   4: 'success',
 }
 
+function stateLabelKey(state: number): string {
+  return state in STATE_LABEL ? STATE_LABEL[state]! : 'arena.state.review'
+}
+
 const STATE_LABEL: Record<number, string> = {
   0: 'arena.state.new',
   1: 'arena.state.learning',
   2: 'arena.state.review',
   3: 'arena.state.relearning',
-}
-
-/** The key for a scheduling state, falling back to Review. */
-function stateLabelKey(state: number): string {
-  return state in STATE_LABEL ? STATE_LABEL[state]! : 'arena.state.review'
 }
 
 /** Compact "in 5m / in 2d" style label for a due timestamp. */
@@ -322,6 +322,9 @@ function cardBack(card: ArenaCard): string {
 // ─── Page ───────────────────────────────────────────────────────────────────
 
 export default function Arena3DPage() {
+  // Named `tr`, not `t`: this file already binds `t` three times (a timer handle at :367 and the
+  // two trend maps at :933 and :941), and renaming those to free a two-letter name is a riskier
+  // edit than picking a name the file does not use.
   const tr = createTranslator(useStoredSetting<string>('language.locale')).t
   const reducedMotion = useReducedMotion()
   const { toast } = useToast()
@@ -422,8 +425,8 @@ export default function Arena3DPage() {
     if (!record) return null
     const archetype = guardianForRun(record.stats.runs)
     return {
-      name: GUARDIANS[archetype].name,
-      tagline: GUARDIANS[archetype].tagline,
+      nameKey: GUARDIANS[archetype].nameKey,
+      taglineKey: GUARDIANS[archetype].taglineKey,
       boss: Number(challengeCount) >= BOSS_CHALLENGE_THRESHOLD,
     }
   }, [record, challengeCount])
@@ -432,7 +435,7 @@ export default function Arena3DPage() {
   // applies when it issues the run, so the gate announces the twist the
   // duel will actually get.
   const todayModifier = useMemo(
-    () => ARENA_MODIFIER_INFO[arenaModifierForDate(new Date().toISOString().slice(0, 10))],
+    () => arenaModifierForDate(new Date().toISOString().slice(0, 10)),
     [],
   )
 
@@ -501,7 +504,7 @@ export default function Arena3DPage() {
       const info = BOSS_PHASE_INFO[next.phase]
       setFloater({
         id: Date.now(),
-        text: `Phase ${next.phase} — ${info.name}!`,
+        text: tr('arena.boss.floater', { phase: next.phase, name: tr(info.nameKey) }),
         tone: 'counter',
       })
     } else if (last) {
@@ -571,9 +574,8 @@ export default function Arena3DPage() {
       // there is nothing to settle against. Do not invent a payload.
       toast({
         tone: 'danger',
-        title: 'Settlement unavailable',
-        description:
-          'This run has no server session. Start a new arena run to record your reviews.',
+        title: tr('arena.settlement.unavailable'),
+        description: tr('arena.settlement.unavailableBody'),
       })
       setSettlement(null)
       setPhase('results')
@@ -598,16 +600,20 @@ export default function Arena3DPage() {
       if (response.achievements.length > 0) {
         toast({
           tone: 'success',
-          title: `${response.achievements.length} badge${response.achievements.length > 1 ? 's' : ''} unlocked`,
+          title: tr(
+            response.achievements.length > 1
+              ? 'arena.settlement.badgesMany'
+              : 'arena.settlement.badgesOne',
+            { count: response.achievements.length },
+          ),
           description: response.achievements.join(', '),
         })
       }
     } catch {
       toast({
         tone: 'danger',
-        title: 'Settlement failed',
-        description:
-          'The settlement could not be completed. If this run was already settled, your grades are recorded; otherwise nothing was scheduled and you can retry from the arena.',
+        title: tr('arena.settlement.failed'),
+        description: tr('arena.settlement.failedBody'),
       })
       setSettlement(null)
     }
@@ -692,11 +698,8 @@ export default function Arena3DPage() {
   const guardianProgress = arena ? 1 - arena.guardianHp / Math.max(1, arena.guardianMaxHp) : 0
 
   return (
-    <main className="mx-auto flex min-h-dvh w-full max-w-6xl flex-col gap-6 px-4 pb-16 pt-6">
-      <PageHeader
-        title="Review Arena"
-        subtitle="A colosseum run over your real due cards. Every strike is a grade; every grade schedules."
-      />
+    <div className="mx-auto flex min-h-dvh w-full max-w-6xl flex-col gap-6 px-4 pb-16 pt-6">
+      <PageHeader title={tr('arena.page.title')} subtitle={tr('arena.page.subtitle')} />
 
       {/* 3D stage — decorative; never mounted for reduced motion. */}
       {canvasEnabled && phase !== 'setup' && phase !== 'loading' ? (
@@ -713,16 +716,16 @@ export default function Arena3DPage() {
         <Panel data-testid="arena-setup">
           <div className="flex flex-col gap-5 p-6">
             <div>
-              <h2 className="text-lg font-semibold">Choose your ground</h2>
-              <p className="mt-1 text-sm text-faint">
-                Pick decks for the run, or leave every deck unselected to duel across all due cards.
-                The queue is your normal weak-first review queue — the arena never changes what is
-                due.
-              </p>
+              <h2 className="text-lg font-semibold">{tr('arena.setup.chooseGround')}</h2>
+              <p className="mt-1 text-sm text-faint">{tr('arena.setup.chooseGroundHelp')}</p>
             </div>
 
             {decks.length ? (
-              <div className="flex flex-wrap gap-2" role="group" aria-label="Arena decks">
+              <div
+                className="flex flex-wrap gap-2"
+                role="group"
+                aria-label={tr('arena.setup.decksAria')}
+              >
                 {decks.map((d) => {
                   const active = selectedDeckIds.includes(d.id)
                   return (
@@ -742,7 +745,9 @@ export default function Arena3DPage() {
                       {d.emoji ? `${d.emoji} ` : ''}
                       {d.name}
                       {typeof d.due === 'number' ? (
-                        <span className="text-xs text-tertiary">{d.due} due</span>
+                        <span className="text-xs text-tertiary">
+                          {tr('arena.setup.deckDue', { count: d.due })}
+                        </span>
                       ) : null}
                     </button>
                   )
@@ -753,10 +758,13 @@ export default function Arena3DPage() {
             )}
 
             <div>
-              <p className="mb-2 text-sm font-medium">Run length</p>
+              <p className="mb-2 text-sm font-medium">{tr('arena.setup.runLength')}</p>
               <ChipPicker
-                label="Challenges per run"
-                items={CHALLENGE_OPTIONS.map((n) => ({ value: n, label: `${n} challenges` }))}
+                label={tr('arena.setup.challengesPerRun')}
+                items={CHALLENGE_OPTIONS.map((n) => ({
+                  value: n,
+                  label: tr('arena.setup.challengeCount', { count: n }),
+                }))}
                 value={challengeCount}
                 onChange={setChallengeCount}
               />
@@ -778,9 +786,9 @@ export default function Arena3DPage() {
                 data-testid="guardian-preview"
               >
                 <Badge tone={guardianPreview.boss ? 'violet' : 'neutral'}>
-                  {guardianPreview.name}
+                  {tr(guardianPreview.nameKey)}
                 </Badge>
-                <span className="text-faint">{guardianPreview.tagline}</span>
+                <span className="text-faint">{tr(guardianPreview.taglineKey)}</span>
               </div>
             ) : null}
 
@@ -789,9 +797,11 @@ export default function Arena3DPage() {
               data-testid="modifier-preview"
             >
               <Badge tone="cyan">
-                {'\u2726'} {todayModifier.name}
+                {'\u2726'} {tr(ARENA_MODIFIER_INFO[todayModifier].nameKey)}
               </Badge>
-              <span className="text-faint">{todayModifier.description}</span>
+              <span className="text-faint">
+                {tr(ARENA_MODIFIER_INFO[todayModifier].descriptionKey)}
+              </span>
             </div>
 
             {record?.trial ? (
@@ -801,7 +811,9 @@ export default function Arena3DPage() {
               >
                 <div className="flex flex-wrap items-center gap-2">
                   <Badge tone={record.trial.done ? 'success' : 'accent'}>
-                    {record.trial.done ? 'Trial complete' : 'This week’s trial'}
+                    {tr(
+                      record.trial.done ? 'arena.setup.trialComplete' : 'arena.setup.trialThisWeek',
+                    )}
                   </Badge>
                   <span className="text-sm font-semibold" data-testid="arena-trial-name">
                     {record.trial.name}
@@ -814,7 +826,7 @@ export default function Arena3DPage() {
                 <div className="mt-2">
                   <ProgressBar
                     value={(record.trial.progress / Math.max(1, record.trial.target)) * 100}
-                    label="Weekly trial progress"
+                    label={tr('arena.setup.trialProgressLabel')}
                   />
                 </div>
               </div>
@@ -831,11 +843,9 @@ export default function Arena3DPage() {
                 disabled={phase === 'loading'}
               >
                 <Swords className="me-2 h-4 w-4" aria-hidden="true" />
-                {phase === 'loading' ? 'Entering…' : 'Enter the arena'}
+                {tr(phase === 'loading' ? 'arena.setup.entering' : 'arena.setup.enter')}
               </Button>
-              <p className="text-xs text-faint">
-                Grades land in the same review log as a normal session.
-              </p>
+              <p className="text-xs text-faint">{tr('arena.setup.gradesNote')}</p>
               <ArenaCoachReopenButton onOpen={() => setCoachForced(true)} />
             </div>
           </div>
@@ -847,11 +857,8 @@ export default function Arena3DPage() {
       ) : null}
 
       {phase === 'setup' ? (
-        <Panel title="Guardians" data-testid="arena-bestiary">
-          <p className="mb-3 text-xs text-faint">
-            The guardians rotate with each run. Long runs (15+ challenges) turn any of them into a
-            three-phase boss.
-          </p>
+        <Panel title={tr('arena.bestiary.title')} data-testid="arena-bestiary">
+          <p className="mb-3 text-xs text-faint">{tr('arena.bestiary.help')}</p>
           <div className="grid gap-3 sm:grid-cols-3">
             {(['warden', 'colossus', 'shade'] as GuardianArchetype[]).map((key) => {
               const info = GUARDIANS[key]
@@ -862,21 +869,25 @@ export default function Arena3DPage() {
                   className="rounded-lg border border-(--glass-border) p-3"
                   data-testid={`arena-bestiary-${key}`}
                 >
-                  <p className="text-sm font-semibold">{info.name}</p>
-                  <p className="mt-1 text-xs text-faint">{info.tagline}</p>
+                  <p className="text-sm font-semibold">{tr(info.nameKey)}</p>
+                  <p className="mt-1 text-xs text-faint">{tr(info.taglineKey)}</p>
                   {stats && stats.runs > 0 ? (
                     <div
                       className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-xs text-secondary"
                       data-testid={`arena-bestiary-stats-${key}`}
                     >
-                      <span>{stats.runs} runs</span>
-                      <span>{Math.round(stats.winRate * 100)}% win</span>
-                      <span>best {stats.bestScore}</span>
-                      <span>combo ×{stats.bestCombo}</span>
-                      {stats.bossWins > 0 ? <span>{stats.bossWins} boss wins</span> : null}
+                      <span>{tr('arena.bestiary.runs', { count: stats.runs })}</span>
+                      <span>
+                        {tr('arena.bestiary.win', { percent: Math.round(stats.winRate * 100) })}
+                      </span>
+                      <span>{tr('arena.bestiary.best', { score: stats.bestScore })}</span>
+                      <span>{tr('arena.bestiary.combo', { count: stats.bestCombo })}</span>
+                      {stats.bossWins > 0 ? (
+                        <span>{tr('arena.bestiary.bossWins', { count: stats.bossWins })}</span>
+                      ) : null}
                     </div>
                   ) : (
-                    <p className="mt-2 text-xs text-faint">Not faced yet.</p>
+                    <p className="mt-2 text-xs text-faint">{tr('arena.bestiary.notFaced')}</p>
                   )}
                 </div>
               )
@@ -886,43 +897,43 @@ export default function Arena3DPage() {
       ) : null}
 
       {(phase === 'setup' || phase === 'loading') && record && record.stats.runs > 0 ? (
-        <Panel title="Your record" data-testid="arena-record">
+        <Panel title={tr('arena.record.title')} data-testid="arena-record">
           <div
             className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6"
             data-testid="arena-stats"
           >
             <div>
-              <p className="text-xs text-faint">Runs</p>
+              <p className="text-xs text-faint">{tr('arena.record.runs')}</p>
               <p className="mt-0.5 text-base font-semibold" data-testid="record-runs">
                 {record.stats.runs}
               </p>
             </div>
             <div>
-              <p className="text-xs text-faint">Win rate</p>
+              <p className="text-xs text-faint">{tr('arena.record.winRate')}</p>
               <p className="mt-0.5 text-base font-semibold" data-testid="record-winrate">
                 {Math.round(record.stats.winRate * 100)}%
               </p>
             </div>
             <div>
-              <p className="text-xs text-faint">Accuracy</p>
+              <p className="text-xs text-faint">{tr('arena.record.accuracy')}</p>
               <p className="mt-0.5 text-base font-semibold" data-testid="record-accuracy">
                 {Math.round(record.stats.accuracy * 100)}%
               </p>
             </div>
             <div>
-              <p className="text-xs text-faint">Best combo</p>
+              <p className="text-xs text-faint">{tr('arena.record.bestCombo')}</p>
               <p className="mt-0.5 text-base font-semibold" data-testid="record-best-combo">
                 ×{record.stats.bestCombo}
               </p>
             </div>
             <div>
-              <p className="text-xs text-faint">Best score</p>
+              <p className="text-xs text-faint">{tr('arena.record.bestScore')}</p>
               <p className="mt-0.5 text-base font-semibold" data-testid="record-best-score">
                 {record.stats.bestScore}
               </p>
             </div>
             <div>
-              <p className="text-xs text-faint">Win streak</p>
+              <p className="text-xs text-faint">{tr('arena.record.winStreak')}</p>
               <p className="mt-0.5 text-base font-semibold" data-testid="record-win-streak">
                 {record.stats.winStreak}
               </p>
@@ -930,12 +941,12 @@ export default function Arena3DPage() {
           </div>
           {record.trend && record.trend.length > 1 ? (
             <div className="mt-1" data-testid="arena-trend">
-              <p className="mb-1 text-xs font-medium text-faint">Accuracy, latest runs</p>
+              <p className="mb-1 text-xs font-medium text-faint">{tr('arena.record.trendTitle')}</p>
               <svg
                 viewBox="0 0 200 40"
                 className="h-10 w-full"
                 role="img"
-                aria-label="Accuracy trend over your latest arena runs"
+                aria-label={tr('arena.record.trendAria')}
               >
                 <polyline
                   fill="none"
@@ -968,18 +979,21 @@ export default function Arena3DPage() {
               </svg>
               {record.insight && record.insight.direction ? (
                 <p className="mt-1 text-xs text-faint" data-testid="arena-insight">
-                  {record.insight.direction === 'flat'
-                    ? 'Accuracy is holding steady across your last ten runs.'
-                    : record.insight.direction === 'up'
-                      ? `Accuracy is up ${record.insight.deltaPercent}% over your last five runs.`
-                      : `Accuracy is down ${record.insight.deltaPercent}% over your last five runs — a drill run might help.`}
+                  {tr(
+                    record.insight.direction === 'flat'
+                      ? 'arena.record.insightFlat'
+                      : record.insight.direction === 'up'
+                        ? 'arena.record.insightUp'
+                        : 'arena.record.insightDown',
+                    { percent: record.insight.deltaPercent },
+                  )}
                 </p>
               ) : null}
             </div>
           ) : null}
           {record.perDeck && record.perDeck.length > 0 ? (
             <div className="mt-1" data-testid="arena-perdeck">
-              <p className="mb-2 text-xs font-medium text-faint">By deck</p>
+              <p className="mb-2 text-xs font-medium text-faint">{tr('arena.record.byDeck')}</p>
               <ul className="flex flex-col gap-1.5">
                 {record.perDeck.map((deck) => (
                   <li
@@ -991,16 +1005,22 @@ export default function Arena3DPage() {
                       {deck.emoji ? `${deck.emoji} ` : ''}
                       {deck.name}
                     </span>
-                    <span className="text-faint">{deck.runs} runs</span>
-                    <span className="text-faint">{Math.round(deck.winRate * 100)}% win</span>
-                    <span className="text-faint">{Math.round(deck.accuracy * 100)}% acc</span>
-                    <span className="text-faint">combo ×{deck.bestCombo}</span>
+                    <span className="text-faint">
+                      {tr('arena.record.deckRuns', { count: deck.runs })}
+                    </span>
+                    <span className="text-faint">
+                      {tr('arena.record.deckWin', { percent: Math.round(deck.winRate * 100) })}
+                    </span>
+                    <span className="text-faint">
+                      {tr('arena.record.deckAcc', { percent: Math.round(deck.accuracy * 100) })}
+                    </span>
+                    <span className="text-faint">
+                      {tr('arena.record.deckCombo', { count: deck.bestCombo })}
+                    </span>
                   </li>
                 ))}
               </ul>
-              <p className="mt-1.5 text-xs text-faint">
-                A run counts toward every deck it drew cards from.
-              </p>
+              <p className="mt-1.5 text-xs text-faint">{tr('arena.record.perDeckNote')}</p>
             </div>
           ) : null}
           <ul className="flex flex-col gap-1.5" data-testid="arena-recent-runs">
@@ -1014,13 +1034,17 @@ export default function Arena3DPage() {
                   data-testid={`arena-run-toggle-${run.id}`}
                 >
                   <Badge tone={run.result === 'victory' ? 'success' : 'danger'}>
-                    {run.result === 'victory' ? 'Victory' : 'Defeat'}
+                    {tr(run.result === 'victory' ? 'arena.record.victory' : 'arena.record.defeat')}
                   </Badge>
                   <span>
-                    {run.correct}/{run.rounds} correct
+                    {tr('arena.record.correct', { correct: run.correct, rounds: run.rounds })}
                   </span>
-                  <span className="text-faint">combo ×{run.bestCombo}</span>
-                  <span className="text-faint">score {run.score}</span>
+                  <span className="text-faint">
+                    {tr('arena.record.deckCombo', { count: run.bestCombo })}
+                  </span>
+                  <span className="text-faint">
+                    {tr('arena.record.score', { score: run.score })}
+                  </span>
                   <span className="ms-auto text-xs text-faint">
                     {new Date(run.createdAt).toLocaleDateString()}
                   </span>
@@ -1028,7 +1052,7 @@ export default function Arena3DPage() {
                 {expandedRunId === run.id ? (
                   <div className="mt-1.5 ps-4" data-testid="arena-run-detail">
                     {runDetailLoading ? (
-                      <p className="text-xs text-faint">Loading the round log…</p>
+                      <p className="text-xs text-faint">{tr('arena.record.loadingLog')}</p>
                     ) : runDetail && runDetail.rounds.length > 0 ? (
                       <ul className="flex flex-col gap-1">
                         {runDetail.rounds.map((round) => {
@@ -1056,7 +1080,7 @@ export default function Arena3DPage() {
                         })}
                       </ul>
                     ) : (
-                      <p className="text-xs text-faint">No round log recorded for this run.</p>
+                      <p className="text-xs text-faint">{tr('arena.record.noLog')}</p>
                     )}
                   </div>
                 ) : null}
@@ -1073,12 +1097,12 @@ export default function Arena3DPage() {
             <div className="grid grid-cols-2 gap-3 sm:grid-cols-4" data-testid="arena-hud">
               <Panel className="p-3">
                 <div className="flex items-center gap-2 text-xs text-faint">
-                  <Heart className="h-3.5 w-3.5" aria-hidden="true" /> Your HP
+                  <Heart className="h-3.5 w-3.5" aria-hidden="true" /> {tr('arena.hud.yourHp')}
                 </div>
                 <div className="mt-1 flex items-center gap-2" data-testid="arena-hp-bar">
                   <ProgressBar
                     value={arena.hp / Math.max(1, arena.maxHp)}
-                    label="Your HP"
+                    label={tr('arena.hud.yourHp')}
                     className="flex-1"
                   />
                   <span className="text-xs font-semibold" data-testid="arena-hp">
@@ -1088,18 +1112,20 @@ export default function Arena3DPage() {
               </Panel>
               <Panel className="p-3">
                 <div className="flex items-center gap-2 text-xs text-faint">
-                  <Shield className="h-3.5 w-3.5" aria-hidden="true" /> Shield
+                  <Shield className="h-3.5 w-3.5" aria-hidden="true" /> {tr('arena.hud.shield')}
                 </div>
                 <div
                   className="mt-1 text-sm font-semibold text-secondary"
                   data-testid="arena-shield"
                 >
-                  {arena.shield > 0 ? `${arena.shield}/${arena.maxShield} charges` : 'down'}
+                  {arena.shield > 0
+                    ? tr('arena.hud.shieldCharges', { current: arena.shield, max: arena.maxShield })
+                    : tr('arena.hud.shieldDown')}
                 </div>
               </Panel>
               <Panel className="p-3">
                 <div className="flex items-center gap-2 text-xs text-faint">
-                  <Flame className="h-3.5 w-3.5" aria-hidden="true" /> Combo
+                  <Flame className="h-3.5 w-3.5" aria-hidden="true" /> {tr('arena.hud.combo')}
                 </div>
                 <div
                   className="mt-1 text-sm font-semibold text-secondary"
@@ -1110,7 +1136,7 @@ export default function Arena3DPage() {
               </Panel>
               <Panel className="p-3">
                 <div className="flex items-center gap-2 text-xs text-faint">
-                  <Trophy className="h-3.5 w-3.5" aria-hidden="true" /> Score
+                  <Trophy className="h-3.5 w-3.5" aria-hidden="true" /> {tr('arena.hud.score')}
                 </div>
                 <div
                   className="mt-1 text-sm font-semibold text-secondary"
@@ -1128,10 +1154,10 @@ export default function Arena3DPage() {
                           ? 0
                           : (ghostSeries[Math.min(arena.round - 1, ghostSeries.length - 1)] ?? 0)
                       const delta = arena.score - ghostAt
-                      if (delta === 0) return 'Dead even with your best run’s pace'
+                      if (delta === 0) return tr('arena.hud.ghostEven')
                       return delta > 0
-                        ? `Ahead of your best run’s pace by ${delta}`
-                        : `Behind your best run’s pace by ${-delta}`
+                        ? tr('arena.hud.ghostAhead', { delta })
+                        : tr('arena.hud.ghostBehind', { delta: -delta })
                     })()}
                   </p>
                 ) : null}
@@ -1142,15 +1168,19 @@ export default function Arena3DPage() {
             <Panel className="p-3" data-testid="guardian-panel">
               <div className="flex items-center justify-between text-xs text-faint">
                 <span className="flex flex-wrap items-center gap-2">
-                  <span data-testid="guardian-name">{guardian?.name ?? 'Guardian'}</span>
+                  <span data-testid="guardian-name">
+                    {guardian
+                      ? tr(GUARDIANS[guardian.archetype].nameKey)
+                      : tr('arena.hud.guardianFallback')}
+                  </span>
                   {modifier ? (
                     <Badge tone="cyan" data-testid="guardian-modifier-badge">
-                      {'\u2726'} {modifier.name}
+                      {'\u2726'} {tr(ARENA_MODIFIER_INFO[modifier.key].nameKey)}
                     </Badge>
                   ) : null}
                   {arena.boss ? (
                     <Badge tone="violet" data-testid="guardian-boss-badge">
-                      Boss
+                      {tr('arena.hud.boss')}
                     </Badge>
                   ) : null}
                   {arena.boss && arena.phase > 1 ? (
@@ -1158,21 +1188,24 @@ export default function Arena3DPage() {
                       tone={arena.phase === 3 ? 'danger' : 'warning'}
                       data-testid="guardian-phase-badge"
                     >
-                      Phase {arena.phase} · {BOSS_PHASE_INFO[arena.phase].name}
+                      {tr('arena.hud.phase', {
+                        phase: arena.phase,
+                        name: tr(BOSS_PHASE_INFO[arena.phase].nameKey),
+                      })}
                     </Badge>
                   ) : null}
                   {arena.enraged ? (
                     <Badge tone="danger" data-testid="guardian-enraged-badge">
-                      Enraged
+                      {tr('arena.hud.enraged')}
                     </Badge>
                   ) : null}
                 </span>
                 <span data-testid="guardian-progress-label">
-                  Round {arena.round + 1} of {challenges.length}
+                  {tr('arena.hud.roundOf', { current: arena.round + 1, total: challenges.length })}
                 </span>
               </div>
               <div className="mt-2" data-testid="guardian-progress">
-                <ProgressBar value={guardianProgress} label="Guardian progress" />
+                <ProgressBar value={guardianProgress} label={tr('arena.hud.guardianProgress')} />
               </div>
               <div className="relative h-5" aria-live="polite">
                 {floater ? (
@@ -1200,19 +1233,21 @@ export default function Arena3DPage() {
               <div data-testid="arena-exchange-feedback">
                 {lastExchange.flavor ? (
                   <p className="mb-1 text-xs text-faint" data-testid="arena-flavor-note">
-                    {lastExchange.flavor === 'typein_power'
-                      ? ARENA_FORMAT_INFO.typein.description
-                      : lastExchange.flavor === 'cloze_precision'
-                        ? ARENA_FORMAT_INFO.cloze.description
-                        : ARENA_FORMAT_INFO.occlusion.description}
+                    {tr(
+                      lastExchange.flavor === 'typein_power'
+                        ? ARENA_FORMAT_INFO.typein.descriptionKey
+                        : lastExchange.flavor === 'cloze_precision'
+                          ? ARENA_FORMAT_INFO.cloze.descriptionKey
+                          : ARENA_FORMAT_INFO.occlusion.descriptionKey,
+                    )}
                   </p>
                 ) : null}
                 {lastExchange.counterTaken > 0 ? (
-                  <Callout tone="danger">The guardian countered — that one slipped.</Callout>
+                  <Callout tone="danger">{tr('arena.hud.countered')}</Callout>
                 ) : lastExchange.counterShielded > 0 ? (
-                  <Callout tone="cyan">Your shield absorbed the counter.</Callout>
+                  <Callout tone="cyan">{tr('arena.hud.shieldAbsorbed')}</Callout>
                 ) : lastExchange.crit ? (
-                  <Callout tone="success">Critical strike — fast and sure.</Callout>
+                  <Callout tone="success">{tr('arena.hud.crit')}</Callout>
                 ) : null}
               </div>
             ) : null}
@@ -1237,17 +1272,15 @@ export default function Arena3DPage() {
               <div className="flex flex-col gap-3">
                 <div className="flex flex-wrap items-center gap-2">
                   <ChipPicker
-                    label="Confidence"
+                    label={tr('arena.hud.confidence')}
                     items={[
-                      { value: 'unsure', label: 'Not sure' },
-                      { value: 'sure', label: 'Sure' },
+                      { value: 'unsure', label: tr('arena.hud.notSure') },
+                      { value: 'sure', label: tr('arena.hud.sure') },
                     ]}
                     value={confident ? 'sure' : 'unsure'}
                     onChange={(v) => setConfident(v === 'sure')}
                   />
-                  <span className="text-xs text-faint">
-                    Confidence feeds hypercorrection tracking, same as the review queue.
-                  </span>
+                  <span className="text-xs text-faint">{tr('arena.hud.confidenceNote')}</span>
                 </div>
                 <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
                   {GRADE_BUTTONS.map((g) => (
@@ -1258,7 +1291,7 @@ export default function Arena3DPage() {
                       onClick={() => grade(g.grade)}
                       disabled={phase === 'settling'}
                     >
-                      {g.label}
+                      {tr(g.labelKey)}
                       {currentCard.previews?.[g.grade] ? (
                         <span className="ms-2 text-xs opacity-70">
                           {currentCard.previews[g.grade]}
@@ -1277,7 +1310,7 @@ export default function Arena3DPage() {
                   setShownAt(performance.now())
                 }}
               >
-                Show answer
+                {tr('arena.hud.showAnswer')}
               </Button>
             )}
           </div>
@@ -1292,12 +1325,19 @@ export default function Arena3DPage() {
                 <div className="flex flex-wrap items-center gap-3">
                   <span data-testid="arena-result-badge">
                     <Badge tone={settlement.summary.result === 'victory' ? 'success' : 'danger'}>
-                      {settlement.summary.result === 'victory' ? 'Victory' : 'Defeat'}
+                      {tr(
+                        settlement.summary.result === 'victory'
+                          ? 'arena.settlement.victory'
+                          : 'arena.settlement.defeat',
+                      )}
                     </Badge>
                   </span>
                   <h2 className="text-lg font-semibold">
-                    {settlement.summary.correct}/{settlement.summary.rounds} correct ·{' '}
-                    {Math.round(settlement.summary.accuracy * 100)}% accuracy
+                    {tr('arena.settlement.summary', {
+                      correct: settlement.summary.correct,
+                      rounds: settlement.summary.rounds,
+                      percent: Math.round(settlement.summary.accuracy * 100),
+                    })}
                   </h2>
                 </div>
                 {guardian ? (
@@ -1305,7 +1345,7 @@ export default function Arena3DPage() {
                     <CopyRunSummary
                       run={{
                         result: settlement.summary.result,
-                        guardianName: guardian.name,
+                        guardianName: tr(GUARDIANS[guardian.archetype].nameKey),
                         boss: guardian.boss,
                         rounds: settlement.summary.rounds,
                         correct: settlement.summary.correct,
@@ -1313,14 +1353,17 @@ export default function Arena3DPage() {
                         bestCombo: settlement.summary.bestCombo,
                         crits: settlement.summary.crits,
                         score: settlement.summary.score,
-                        modifierName: modifier?.name ?? null,
+                        modifierName: modifier
+                          ? tr(ARENA_MODIFIER_INFO[modifier.key].nameKey)
+                          : null,
                       }}
                     />
                   </div>
                 ) : null}
                 {modifier ? (
                   <p className="text-sm text-faint" data-testid="results-modifier">
-                    {'\u2726'} {modifier.name}: {modifier.description}
+                    {'\u2726'} {tr(ARENA_MODIFIER_INFO[modifier.key].nameKey)}:{' '}
+                    {tr(ARENA_MODIFIER_INFO[modifier.key].descriptionKey)}
                   </p>
                 ) : null}
                 {settlement.drill && settlement.drill.compared > 0 ? (
@@ -1330,42 +1373,53 @@ export default function Arena3DPage() {
                         settlement.drill.slipped > settlement.drill.improved ? 'warning' : 'success'
                       }
                     >
-                      Drill check: {settlement.drill.improved} of {settlement.drill.compared} weak
-                      cards improved
-                      {settlement.drill.steady > 0 ? `, ${settlement.drill.steady} steady` : ''}
-                      {settlement.drill.slipped > 0
-                        ? `, ${settlement.drill.slipped} slipped — another drill may help`
-                        : ''}
-                      .
+                      {tr(
+                        settlement.drill.steady > 0 && settlement.drill.slipped > 0
+                          ? 'arena.settlement.drillWithBoth'
+                          : settlement.drill.steady > 0
+                            ? 'arena.settlement.drillWithSteady'
+                            : settlement.drill.slipped > 0
+                              ? 'arena.settlement.drillWithSlipped'
+                              : 'arena.settlement.drillBase',
+                        {
+                          improved: settlement.drill.improved,
+                          compared: settlement.drill.compared,
+                          steady: settlement.drill.steady,
+                          slipped: settlement.drill.slipped,
+                        },
+                      )}
                     </Callout>
                   </div>
                 ) : null}
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
                   <Panel className="p-3">
-                    <p className="text-xs text-faint">Score</p>
+                    <p className="text-xs text-faint">{tr('arena.settlement.score')}</p>
                     <p className="mt-1 text-lg font-semibold" data-testid="results-score">
                       {settlement.summary.score}
                     </p>
                   </Panel>
                   <Panel className="p-3">
-                    <p className="text-xs text-faint">Best combo</p>
+                    <p className="text-xs text-faint">{tr('arena.settlement.bestCombo')}</p>
                     <p className="mt-1 text-lg font-semibold" data-testid="results-combo">
-                      ×{settlement.summary.bestCombo}
+                      {tr('arena.settlement.comboValue', { count: settlement.summary.bestCombo })}
                     </p>
                   </Panel>
                   <Panel className="p-3">
-                    <p className="text-xs text-faint">XP earned</p>
+                    <p className="text-xs text-faint">{tr('arena.settlement.xp')}</p>
                     <p className="mt-1 text-lg font-semibold" data-testid="results-xp">
-                      {settlement.reviewXp + settlement.summary.xp} XP
+                      {tr('arena.settlement.xpValue', {
+                        amount: settlement.reviewXp + settlement.summary.xp,
+                      })}
                     </p>
                   </Panel>
                   <Panel className="p-3">
-                    <p className="text-xs text-faint">Coins</p>
+                    <p className="text-xs text-faint">{tr('arena.settlement.coins')}</p>
                     <p
                       className="mt-1 flex items-center gap-1 text-lg font-semibold"
                       data-testid="results-coins"
                     >
-                      <Coins className="h-4 w-4" aria-hidden="true" />+{settlement.coinsAwarded}
+                      <Coins className="h-4 w-4" aria-hidden="true" />
+                      {tr('arena.settlement.coinsValue', { count: settlement.coinsAwarded })}
                     </p>
                   </Panel>
                 </div>
@@ -1374,10 +1428,10 @@ export default function Arena3DPage() {
                     className="flex flex-wrap items-center gap-2"
                     data-testid="results-achievements"
                   >
-                    <span className="text-xs text-faint">Unlocked:</span>
+                    <span className="text-xs text-faint">{tr('arena.settlement.unlocked')}</span>
                     {settlement.achievements.map((key) => (
                       <Badge key={key} tone="accent" data-testid={`achievement-${key}`}>
-                        {key.replace(/^arena_/, '').replaceAll('_', ' ')}
+                        {tr(arenaAchievementLabelKey(key) ?? 'arena.achievement.generic')}
                       </Badge>
                     ))}
                   </div>
@@ -1385,7 +1439,9 @@ export default function Arena3DPage() {
 
                 {arena && arena.exchanges.length > 0 ? (
                   <div>
-                    <h3 className="mb-2 text-sm font-semibold">Round by round</h3>
+                    <h3 className="mb-2 text-sm font-semibold">
+                      {tr('arena.settlement.roundByRound')}
+                    </h3>
                     <ul
                       className="flex max-h-64 flex-col gap-1.5 overflow-y-auto"
                       data-testid="results-recap"
@@ -1401,7 +1457,9 @@ export default function Arena3DPage() {
                           >
                             <span className="w-8 text-xs text-faint">#{i + 1}</span>
                             <span className="min-w-0 flex-1 truncate">
-                              {card ? cardFront(card) : `Card ${ex.cardId}`}
+                              {card
+                                ? cardFront(card)
+                                : tr('arena.settlement.cardFallback', { id: ex.cardId })}
                             </span>
                             <Badge tone={GRADE_TONE[ex.grade] ?? 'neutral'}>
                               {ex.grade in GRADE_LABEL ? tr(GRADE_LABEL[ex.grade]!) : ex.grade}
@@ -1448,8 +1506,7 @@ export default function Arena3DPage() {
                     </ul>
                     {arena.exchanges.some((e) => e.grade <= 2) ? (
                       <p className="mt-2 text-xs text-faint" data-testid="results-restudy-hint">
-                        Missed cards are already rescheduled by FSRS — the review queue will bring
-                        them back at the right time.
+                        {tr('arena.settlement.restudyHint')}
                       </p>
                     ) : null}
                   </div>
@@ -1457,22 +1514,24 @@ export default function Arena3DPage() {
 
                 {settlement.streak ? (
                   <p className="text-sm text-faint" data-testid="results-streak">
-                    Streak: {settlement.streak.current} day
-                    {settlement.streak.current === 1 ? '' : 's'}. Every card was scheduled by the
-                    same FSRS engine as the review queue.
+                    {tr(
+                      settlement.streak.current === 1
+                        ? 'arena.settlement.streakOne'
+                        : 'arena.settlement.streakMany',
+                      { days: settlement.streak.current },
+                    )}
                   </p>
                 ) : null}
               </>
             ) : (
-              <EmptyState title="Settlement did not complete">
-                The run finished locally but the grades were not recorded. Start a new run to review
-                those cards — they are still due.
+              <EmptyState title={tr('arena.settlement.emptyTitle')}>
+                {tr('arena.settlement.emptyBody')}
               </EmptyState>
             )}
             <div className="flex flex-wrap items-center gap-3">
               <Button onClick={playAgain} data-testid="arena-play-again">
                 <RotateCcw className="me-2 h-4 w-4" aria-hidden="true" />
-                Back to the gate
+                {tr('arena.settlement.backToGate')}
               </Button>
               {settlement && settledRunId && weakCount > 0 ? (
                 <Button
@@ -1488,6 +1547,6 @@ export default function Arena3DPage() {
           </div>
         </Panel>
       ) : null}
-    </main>
+    </div>
   )
 }

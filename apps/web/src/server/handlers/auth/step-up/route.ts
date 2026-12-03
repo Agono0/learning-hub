@@ -18,6 +18,7 @@ import {
 import { STEP_UP_ACTIONS, STEP_UP_MINUTES } from '@learning-hub/core/auth/index'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { requireSessionOwner } from '@/server/session-claim'
 
 const actionSchema = z.enum(STEP_UP_ACTIONS)
 
@@ -34,15 +35,19 @@ const bodySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   const { sessionId, action } = readQuery(req, querySchema)
+  requireSessionOwner(principal, sessionId)
   const decision = checkStepUp({ sessionId, action })
   return Response.json({ ...decision, windowMinutes: STEP_UP_MINUTES, actions: STEP_UP_ACTIONS })
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   const body = await readJson(req, bodySchema)
+  // A proof is a security fact the gate reads later: it is recorded for the caller's own session
+  // only, so one caller cannot arm it for another.
+  requireSessionOwner(principal, body.sessionId)
   if (body.outcome === 'success') {
     const proof = recordStepUpProof(body)
     clearStepUpFailures({ sessionId: body.sessionId, action: body.action })

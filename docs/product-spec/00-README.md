@@ -52,7 +52,7 @@ Effort: S is under a day for one agent, M is 1 to 3 days, L is a week or more an
 
 ## Entry template
 
-Most feature entries use this shape, so entries can be scanned and diffed.
+Every feature entry uses this shape, so entries can be scanned and diffed.
 
 ```
 ### BLK-014 [ ] Callout block
@@ -67,31 +67,6 @@ Acceptance:
 Sub-features:
 - [ ] BLK-014.1 ...
 ```
-
-## The second shape in use
-
-The folders `04-pages-workspace/` and `05-linking-knowledge/` (1,514 of the 1,699 entries at the
-2026-12-02 measurement) write their entries as bold bullet labels instead of the template above:
-
-```
-### KNW-1070 [ ] Incremental index build keeps its storage
-- **Parent / sub-features:** deepens KNW-240. Children .1 rules, .2 states, .3 errors.
-- **What it does:** one paragraph that says what it is for.
-- **Rules and edge cases:**
-  1. A rule, stated so it can be tested.
-```
-
-Both shapes are valid, and `packages/core/src/observability/spec-registry.ts` checks each against the
-fields its own shape requires (`Source`, `Priority`, `Effort`, `Existing code`, `Summary`, `Acceptance`
-for the template; `What it does` and `Rules and edge cases` for the bullet shape). A new entry uses the
-template above; converting an old one is welcome but not required, and nothing is renamed to fit.
-
-The registry check also holds the rules this page states: an id is defined once, an area prefix stays in
-its folder, a sub-feature names a parent that exists, a parent box is ticked only when every child is,
-a `Depends on:` names an entry that exists and never forms a cycle, and an ADR is numbered in order,
-carries its sections, and has a row in `docs/adr/README.md`. Run it with
-`UPDATE_SPEC_REGISTRY=1 npx vitest run packages/core/tests/spec-registry-ratchet.test.ts` to refresh the
-measurement, and read the panel at `/diagnostics/spec-registry`.
 
 ## Sources and licensing
 

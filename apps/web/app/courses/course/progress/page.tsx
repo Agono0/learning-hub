@@ -49,7 +49,7 @@ function CourseProgress() {
   }, [courseId])
 
   return (
-    <main className="mx-auto max-w-2xl space-y-4 p-6" dir={t.dir}>
+    <div className="mx-auto max-w-2xl space-y-4 p-6" dir={t.dir}>
       <header className="space-y-1">
         <h1 className="text-xl font-semibold">{t.t('l9.outline.progresspage.title')}</h1>
         {data ? <p className="text-sm text-tertiary">{data.outline.title}</p> : null}
@@ -81,7 +81,7 @@ function CourseProgress() {
           courseId={courseId ?? undefined}
         />
       ) : null}
-    </main>
+    </div>
   )
 }
 
