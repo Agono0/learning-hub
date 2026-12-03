@@ -154,7 +154,7 @@ function panel(cat, locale, sec) {
        <p class="hint">${t(cat, 'admin.health.computedAt', null, locale)} ${MOMENT[locale]}</p>
        <div class="callout">${t(cat, 'admin.health.unread', null, locale)} ${['retention', 'webhooks', 'backup']
          .map((key) => t(cat, `admin.health.row.${key}`, null, locale))
-         .join(', ')}</div>`,
+         .join(locale === 'ar' ? '، ' : ', ')}</div>`,
     )}
     ${section(
       t(cat, 'admin.residency.title', null, locale),
