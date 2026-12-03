@@ -847,7 +847,7 @@ export function CognitiveLoadStudio() {
                         setLearnerAnswerInput('')
                       }}
                     >
-                      Next Phase <ChevronRight className="w-3.5 h-3.5 ms-1" />
+                      Next Phase <ChevronRight className="w-3.5 h-3.5 ms-1 rtl:-scale-x-100" />
                     </Button>
                   )}
                 </div>

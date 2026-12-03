@@ -323,7 +323,7 @@ export function InformationGapStudio() {
     <MotionSurface id="studio.information-gap" className="space-y-6">
       {/* Toast Alert */}
       {toastMessage && (
-        <div className="fixed bottom-5 right-5 z-50 rounded-lg bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 px-4 py-2.5 text-xs shadow-lg transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] animate-fade-in">
+        <div className="fixed bottom-5 end-5 z-50 rounded-lg bg-neutral-900 text-white dark:bg-white dark:text-neutral-900 px-4 py-2.5 text-xs shadow-lg transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] animate-fade-in">
           {toastMessage}
         </div>
       )}
@@ -501,7 +501,7 @@ export function InformationGapStudio() {
                   }}
                   className="px-3 py-1.5 text-xs"
                 >
-                  <Eye className="mr-1.5 h-3.5 w-3.5" />
+                  <Eye className="me-1.5 h-3.5 w-3.5" />
                   Reveal Next Clue
                 </Button>
               )}
@@ -608,7 +608,7 @@ export function InformationGapStudio() {
                     key={opt.id}
                     type="button"
                     onClick={() => handleSelectResolver(opt.id)}
-                    className={`w-full text-left rounded-xl p-4 text-xs transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] border ${
+                    className={`w-full text-start rounded-xl p-4 text-xs transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] border ${
                       isSelected
                         ? opt.isAccurateResolution
                           ? 'border-emerald-500/50 bg-emerald-500/10 shadow-sm'
@@ -866,7 +866,7 @@ export function InformationGapStudio() {
             </div>
 
             <Button variant="secondary" onClick={handleCopyDeck} className="px-2.5 py-1 text-xs">
-              <Copy className="mr-1.5 h-3.5 w-3.5" />
+              <Copy className="me-1.5 h-3.5 w-3.5" />
               Copy Deck JSON
             </Button>
           </div>

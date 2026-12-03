@@ -300,7 +300,7 @@ export function DropdownMenuSubTrigger(
       {...rest}
     >
       {children}
-      <ChevronRight className="ms-auto h-4 w-4" aria-hidden />
+      <ChevronRight className="ms-auto h-4 w-4 rtl:-scale-x-100" aria-hidden />
     </DropdownMenuPrimitive.SubTrigger>
   )
 }

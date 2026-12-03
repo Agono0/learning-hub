@@ -119,7 +119,7 @@ export function DeliberatePracticeHUD({
             {/* Highlighted sweet-spot window [65%, 85%] */}
             <div
               className="absolute top-0 h-full bg-emerald-500/20 border-x border-emerald-500/50"
-              style={{ left: '65%', width: '20%' }}
+              style={{ insetInlineStart: '65%', width: '20%' }}
               title="Optimal Deliberate Zone: 65% - 85%"
             />
             {/* Current rolling accuracy */}

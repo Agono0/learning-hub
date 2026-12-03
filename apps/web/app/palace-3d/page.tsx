@@ -431,13 +431,13 @@ export default function Palace3dPage() {
                     <RotateCw className="h-4 w-4" />
                   </IconButton>
                   <IconButton label="Step left (A)" onClick={() => walk(0, -1)} className={padBtn}>
-                    <ArrowLeft className="h-4 w-4" />
+                    <ArrowLeft className="h-4 w-4 rtl:-scale-x-100" />
                   </IconButton>
                   <IconButton label="Step back (S)" onClick={() => walk(-1, 0)} className={padBtn}>
                     <ArrowDown className="h-4 w-4" />
                   </IconButton>
                   <IconButton label="Step right (D)" onClick={() => walk(0, 1)} className={padBtn}>
-                    <ArrowRight className="h-4 w-4" />
+                    <ArrowRight className="h-4 w-4 rtl:-scale-x-100" />
                   </IconButton>
                 </div>
               </div>

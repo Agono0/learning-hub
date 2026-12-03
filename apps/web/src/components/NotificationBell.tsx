@@ -211,7 +211,7 @@ export function NotificationBell({ align = 'end' }: { align?: 'start' | 'end' } 
       >
         {reminders ? <Bell className="h-5 w-5" /> : <BellOff className="h-5 w-5" />}
         {count > 0 && (
-          <span className="absolute right-1 top-1 grid h-4 w-4 place-items-center rounded-full bg-rose-500 text-9 font-bold text-white">
+          <span className="absolute end-1 top-1 grid h-4 w-4 place-items-center rounded-full bg-rose-500 text-9 font-bold text-white">
             {count}
           </span>
         )}
@@ -223,7 +223,7 @@ export function NotificationBell({ align = 'end' }: { align?: 'start' | 'end' } 
           id={panelId}
           role="group"
           aria-label={t('notifications.title')}
-          className={`absolute ${align === 'start' ? 'left-0' : 'right-0'} z-50 mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-xl border border-neutral-200 bg-white p-2 shadow-xl dark:border-(--hub-border) dark:bg-(--hub-panel)`}
+          className={`absolute ${align === 'start' ? 'start-0' : 'end-0'} z-50 mt-2 w-80 max-w-[calc(100vw-2rem)] rounded-xl border border-neutral-200 bg-white p-2 shadow-xl dark:border-(--hub-border) dark:bg-(--hub-panel)`}
         >
           <div className="flex items-center justify-between px-2 pb-2">
             <span className="text-xs font-semibold uppercase tracking-wide text-tertiary">
