@@ -141776,7 +141776,7 @@ ${stack}`;
   var STATE_TONE = {
     healthy: "text-emerald-700 dark:text-emerald-300",
     attention: "text-amber-700 dark:text-amber-300",
-    unavailable: "text-neutral-500 dark:text-neutral-400"
+    unavailable: "text-tertiary"
   };
   function AdminHealthPanel({ locale = "en" }) {
     const { t, dir } = createTranslator(locale);
