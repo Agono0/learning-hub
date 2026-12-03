@@ -103,10 +103,11 @@ import * as l11bsr from './l11b-share-reach'
 import * as l15sec from './l15-security-settings'
 import * as l15badm from './l15b-admin-console'
 import * as l11an from './l11-access-notice'
+import * as quotesLib from './quotes-library'
 import * as remedial from './remedial-panel'
 import * as rfgRetrieval from './rfg-retrieval-page'
-import * as quotesLib from './quotes-library'
 import * as t5 from './t5-platform-edges'
+import * as transportPanel from './transport-panel'
 
 export const LANE_FILES = {
   'tutor-page': tutorPage,
@@ -207,10 +208,11 @@ export const LANE_FILES = {
   'a16-offline-use': a16o,
   'l34-card-browser-bulk': l34,
   'l11-access-notice': l11an,
+  'quotes-library': quotesLib,
   'remedial-panel': remedial,
   'rfg-retrieval-page': rfgRetrieval,
-  'quotes-library': quotesLib,
   't5-platform-edges': t5,
+  'transport-panel': transportPanel,
 } as const
 
 export const LANE_EN: Record<string, string> = Object.assign(

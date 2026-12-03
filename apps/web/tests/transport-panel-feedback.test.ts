@@ -14,16 +14,18 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { beforeAll, describe, expect, it, vi } from 'vitest'
+import { createTranslator } from '@learning-hub/core/i18n/index'
 import {
-  COPY_FAILED_TEXT,
   COPIED_TEXT_MS,
   copyStatusText,
   MAX_SHOWN_PROBLEMS,
   moreProblemsText,
-  NETWORK_ERROR_TEXT,
   splitProblems,
   validationFailure,
 } from '../src/lib/transport-feedback'
+
+const { t } = createTranslator('en')
+const ar = createTranslator('ar').t
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-transport-')), 'a.db')
 vi.mock('@/lib/auth', async (orig) => (await import('./helpers/owner-auth')).ownerAuth(orig))
@@ -55,9 +57,16 @@ describe('schema problems are split and capped', () => {
   })
 
   it('words the tail in the singular and the plural', () => {
-    expect(moreProblemsText(1)).toBe('and 1 more problem')
-    expect(moreProblemsText(4)).toBe('and 4 more problems')
-    expect(moreProblemsText(0)).toBe('')
+    expect(moreProblemsText(1, t)).toBe('and 1 more problem')
+    expect(moreProblemsText(4, t)).toBe('and 4 more problems')
+    expect(moreProblemsText(0, t)).toBe('')
+  })
+
+  it('words the tail in Arabic with the right plural form', () => {
+    expect(moreProblemsText(1, ar)).toContain('مشكلة واحدة')
+    expect(moreProblemsText(2, ar)).toContain('مشكلتان')
+    expect(moreProblemsText(4, ar)).toContain('مشكلات')
+    expect(moreProblemsText(12, ar)).toContain('مشكلة')
   })
 })
 
@@ -66,26 +75,29 @@ describe('a thrown server error is shown, a real network failure is not', () => 
     const error = Object.assign(new Error('cloze-generator: cards.0.text: Too small'), {
       status: 400,
     })
-    expect(validationFailure(error)).toEqual({
+    expect(validationFailure(error, t)).toEqual({
       text: 'cloze-generator: cards.0.text: Too small',
       network: false,
     })
   })
 
   it('keeps the honest wording when nothing reached the server', () => {
-    expect(validationFailure(new TypeError('Failed to fetch'))).toEqual({
-      text: NETWORK_ERROR_TEXT,
+    expect(validationFailure(new TypeError('Failed to fetch'), t)).toEqual({
+      text: 'network error',
       network: true,
     })
-    expect(validationFailure(undefined)).toEqual({ text: '', network: false })
+    expect(validationFailure(new TypeError('Failed to fetch'), ar).text).toBe('خطأ في الشبكة')
+    expect(validationFailure(undefined, t)).toEqual({ text: '', network: false })
   })
 })
 
 describe('copy outcome is text', () => {
   it('says Copied, says how to recover, and says nothing before a copy', () => {
-    expect(copyStatusText('copied')).toBe('Copied')
-    expect(copyStatusText('failed')).toBe(COPY_FAILED_TEXT)
-    expect(copyStatusText(null)).toBe('')
+    expect(copyStatusText('copied', t)).toBe('Copied')
+    expect(copyStatusText('failed', t)).toBe('Copy failed. Select the text and copy it by hand')
+    expect(copyStatusText(null, t)).toBe('')
+    expect(copyStatusText('copied', ar)).toBe('تم النسخ')
+    expect(copyStatusText('failed', ar)).toContain('تعذّر النسخ')
   })
 
   it('keeps the confirmation up long enough to read', () => {
@@ -118,7 +130,7 @@ describe('the route sends the field path the panel now shows', () => {
 describe('panel markup carries the state', () => {
   it('labels the paste box and names the prompt preview', () => {
     expect(PANEL_SOURCE).toContain('htmlFor={pasteId}')
-    expect(PANEL_SOURCE).toContain('aria-label="Prompt to copy"')
+    expect(PANEL_SOURCE).toContain("aria-label={t('transport.promptLabel')}")
   })
 
   it('keeps a live region for the validation sentence and the copy outcome', () => {
