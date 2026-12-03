@@ -20,6 +20,25 @@ export const en: Record<string, string> = {
   'settings.privacy.quietHours.label': 'Quiet hours',
   'settings.privacy.quietHours.description':
     'A period like 22-7 in your own time, when no notification is sent. Empty means none.',
+
+  'privacy.profiles.heading': 'Profiles on this device',
+  'privacy.profiles.intro':
+    'A profile is who is using this device, not who is in the workspace: someone can be in the workspace without being a profile here, and a profile can exist for someone who never joins it. The list stays on this device.',
+  'privacy.profiles.empty': 'No profiles on this device yet.',
+  'privacy.profiles.active': 'in use',
+  'privacy.profiles.locked': 'locked',
+  'privacy.profiles.switch': 'Use',
+  'privacy.profiles.rename': 'Rename',
+  'privacy.profiles.remove': 'Remove',
+  'privacy.profiles.add': 'Add a profile',
+  'privacy.profiles.addPrompt': 'Name for the new profile',
+  'privacy.profiles.renamePrompt': 'New name',
+  'settings.device.profiles.label': 'Profiles on this device',
+  'settings.device.profiles.description':
+    'The people who use this device, each with a name of their own. Kept on this device and never synced.',
+  'settings.device.activeProfile.label': 'Profile in use',
+  'settings.device.activeProfile.description':
+    'Which profile a session on this device runs under.',
 }
 
 export const ar: Record<string, string> = {
@@ -40,4 +59,22 @@ export const ar: Record<string, string> = {
   'settings.privacy.quietHours.label': 'ساعات الهدوء',
   'settings.privacy.quietHours.description':
     'فترة مثل 22-7 بتوقيتك، لا يُرسل فيها إشعار. فارغة تعني لا شيء.',
+
+  'privacy.profiles.heading': 'الملفات الشخصية على هذا الجهاز',
+  'privacy.profiles.intro':
+    'الملف الشخصي هو من يستخدم هذا الجهاز، لا من في مساحة العمل: قد يكون أحدهم في مساحة العمل دون أن يكون ملفًا هنا، وقد يوجد ملف لمن لا ينضم إليها أبدًا. تبقى القائمة على هذا الجهاز.',
+  'privacy.profiles.empty': 'لا ملفات شخصية على هذا الجهاز بعد.',
+  'privacy.profiles.active': 'قيد الاستخدام',
+  'privacy.profiles.locked': 'مقفل',
+  'privacy.profiles.switch': 'استخدام',
+  'privacy.profiles.rename': 'إعادة تسمية',
+  'privacy.profiles.remove': 'إزالة',
+  'privacy.profiles.add': 'إضافة ملف شخصي',
+  'privacy.profiles.addPrompt': 'اسم الملف الشخصي الجديد',
+  'privacy.profiles.renamePrompt': 'الاسم الجديد',
+  'settings.device.profiles.label': 'الملفات الشخصية على هذا الجهاز',
+  'settings.device.profiles.description':
+    'من يستخدم هذا الجهاز، لكل منهم اسمه. تبقى على هذا الجهاز ولا تُزامَن.',
+  'settings.device.activeProfile.label': 'الملف الشخصي قيد الاستخدام',
+  'settings.device.activeProfile.description': 'الملف الذي تعمل به الجلسة على هذا الجهاز.',
 }

@@ -445,6 +445,30 @@ export const SETTINGS_REGISTRY = defineRegistry([
     apply: 'live',
   },
   {
+    // The profiles on THIS device, as JSON: [{ id, name }]. A profile is not a workspace member -
+    // someone can be a member without being a profile on this laptop, and a profile can exist for
+    // someone who is not a member at all - so this lives on the device and never syncs (SET-004).
+    id: 'device.profiles',
+    section: 'account',
+    labelKey: 'settings.device.profiles.label',
+    descriptionKey: 'settings.device.profiles.description',
+    type: 'string',
+    default: '[]',
+    scope: 'device',
+    apply: 'live',
+  },
+  {
+    // The profile a session on this device runs under, empty before anyone has chosen.
+    id: 'device.active-profile',
+    section: 'account',
+    labelKey: 'settings.device.activeProfile.label',
+    descriptionKey: 'settings.device.activeProfile.description',
+    type: 'string',
+    default: '',
+    scope: 'device',
+    apply: 'live',
+  },
+  {
     // Quiet hours as "from-to" in the person's own time, empty when there are none.
     id: 'privacy.notify.quiet-hours',
     section: 'account',
