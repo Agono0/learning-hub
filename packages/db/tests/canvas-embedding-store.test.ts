@@ -1,0 +1,41 @@
+/**
+ * Canvas content reaches the related-content index (spec 22.9 REL-1001).
+ *
+ * The kind-to-store derivation named a store that does not exist for the canvas kind, so the
+ * pending-embedding query threw and the status query caught it and reported the kind as 0 of 0. These
+ * tests run the real queries against a real database, because that is the only place the failure
+ * showed: it was a silent zero, not an error anyone saw.
+ */
+import { mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { describe, expect, it } from 'vitest'
+
+async function setup() {
+  const { initDb } = await import('../src/index')
+  const { canvases } = await import('../src/schema')
+  const { getPendingEmbeddingTexts, getEmbeddingStatus } = await import('../src/repos/power-tools')
+  const db = await initDb({
+    path: join(mkdtempSync(join(tmpdir(), 'canvas-embed-')), 'db.sqlite'),
+  })
+  db.insert(canvases)
+    .values({ title: 'Cell biology map', items: [{ id: 'n1', text: 'mitosis' }] })
+    .run()
+  return { db, getPendingEmbeddingTexts, getEmbeddingStatus }
+}
+
+describe('canvas embeddings', () => {
+  it('returns the canvas row from the pending-embedding query instead of throwing', async () => {
+    const { getPendingEmbeddingTexts } = await setup()
+    const pending = getPendingEmbeddingTexts(['canvas'], 10)
+    expect(pending).toHaveLength(1)
+    expect(pending[0]).toMatchObject({ kind: 'canvas' })
+    expect(pending[0]!.text).toContain('Cell biology map')
+  })
+
+  it('reports the canvas kind as one row to index, not as zero of zero', async () => {
+    const { getEmbeddingStatus } = await setup()
+    const canvas = getEmbeddingStatus().kinds.find((kind) => kind.kind === 'canvas')
+    expect(canvas).toMatchObject({ kind: 'canvas', total: 1, indexed: 0 })
+  })
+})

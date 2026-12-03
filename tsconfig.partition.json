@@ -1,0 +1,17 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "noEmit": true,
+    "target": "ES2022",
+    "module": "ESNext",
+    "moduleResolution": "bundler",
+    "skipLibCheck": true,
+    "esModuleInterop": true,
+    "types": [],
+    "paths": {
+      "@learning-hub/core/*": ["./packages/core/src/*"],
+      "@learning-hub/core": ["./packages/core/src/index.ts"]
+    }
+  },
+  "files": ["packages/db/src/repos/pages.ts"]
+}
