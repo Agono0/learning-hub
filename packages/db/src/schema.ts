@@ -614,8 +614,6 @@ export const readingOffsets = table(
   (t) => [index('reading_positions_source_updated_idx').on(t.updatedAt)],
 )
 
-
-
 /**
  * The reader's own settings (18/30 RDM-005): font, size level, line height and direction preference, as one JSON
  * column so an older build can ignore fields it does not know instead of failing to read the row.
@@ -4347,6 +4345,12 @@ export const workspaceMembers = table(
     removedAt: text('removed_at'),
     /** 'transfer' | 'archive' | 'delete' once removed (ADX-003). */
     removalBranch: text('removal_branch'),
+    /**
+     * MXP-001 (spec 15.107): the day this member's access lapses on its own, `YYYY-MM-DD` in the
+     * workspace's timezone. Null means access does not end by date. The rules live in
+     * `core/src/workspace/membership-end-date.ts`; this column only remembers the date.
+     */
+    endsAt: text('ends_at'),
     /**
      * The account actor this member row may be assumed by. NULL means no session can act as the
      * row (identity lane, migration 431).

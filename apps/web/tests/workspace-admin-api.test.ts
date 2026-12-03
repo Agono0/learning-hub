@@ -11,7 +11,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { createWorkspace } from '@learning-hub/db'
+import { createWorkspace, listWorkspaceAudit } from '@learning-hub/db'
 import { makeTestOwner } from './helpers/principal'
 import { eq } from 'drizzle-orm'
 import { OwnerRequest as Request } from './helpers/principal'
@@ -222,6 +222,114 @@ describe('member admin (ADX-001)', () => {
     )
     expect(self.status).toBe(400)
     expect((await readJson(self)).error).toMatch(/your own role/)
+  })
+})
+
+describe('membership end date (MXP-001)', () => {
+  it('sets, extends and shortens a date, refuses the last owner and the past, and writes the audit line', async () => {
+    const { workspaceId, ownerId } = await makeWorkspace()
+    // The second member comes through the real invite round trip, so the row under test is one the
+    // app created rather than one the test wrote.
+    const created = await H.invites.POST(
+      Req(
+        url('/api/workspaces/invites'),
+        post({ workspaceId, actorId: ownerId, email: 'contractor@x.com', role: 'editor' }),
+      ),
+    )
+    const { token } = await readJson(created)
+    await H.accept.POST(
+      Req(
+        url('/api/invites/accept'),
+        post({ token, signedInEmail: 'contractor@x.com', acceptedBy: 'contractor@x.com' }),
+      ),
+    )
+    const listed = await readJson(
+      await H.members.GET(Req(url(`/api/admin/members?workspaceId=${workspaceId}`))),
+    )
+    const contractor = (listed.members as { id: string; email: string }[]).find(
+      (m) => m.email === 'contractor@x.com',
+    )
+    expect(contractor).toBeTruthy()
+    const contractorId = contractor?.id ?? ''
+    const day = (offset: number) =>
+      new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10)
+
+    const set = await H.members.PATCH(
+      Req(
+        url('/api/admin/members'),
+        patch({ workspaceId, actorId: ownerId, memberId: contractorId, endsAt: day(30) }),
+      ),
+    )
+    expect(set.status).toBe(200)
+    const first = await readJson(set)
+    expect(first).toMatchObject({ change: 'set', endsAt: day(30), warnsMember: false })
+    // Rule 2: the warning lands seven days before the date, not on it.
+    expect(first.warnings).toMatchObject({ memberOn: day(23), ownerOn: day(23), daysBefore: 7 })
+    expect(first.audit).toMatchObject({
+      action: 'member.end_date.changed',
+      from: null,
+      to: day(30),
+    })
+
+    const extended = await readJson(
+      await H.members.PATCH(
+        Req(
+          url('/api/admin/members'),
+          patch({ workspaceId, actorId: ownerId, memberId: contractorId, endsAt: day(60) }),
+        ),
+      ),
+    )
+    expect(extended).toMatchObject({ change: 'extended', warnsMember: false })
+
+    const shortened = await readJson(
+      await H.members.PATCH(
+        Req(
+          url('/api/admin/members'),
+          patch({ workspaceId, actorId: ownerId, memberId: contractorId, endsAt: day(10) }),
+        ),
+      ),
+    )
+    // Rule 3: cutting access quietly is the ambush in the other direction, so a shortening warns.
+    expect(shortened).toMatchObject({ change: 'shortened', warnsMember: true })
+
+    const after = await readJson(
+      await H.members.GET(Req(url(`/api/admin/members?workspaceId=${workspaceId}`))),
+    )
+    const row = (after.members as { id: string; endsAt?: string | null }[]).find(
+      (m) => m.id === contractorId,
+    )
+    // The date the panel reads back is the date that was written.
+    expect(row?.endsAt).toBe(day(10))
+
+    const ownerRow = (after.members as { id: string; role: string }[]).find(
+      (m) => m.role === 'owner',
+    )
+    const lastOwner = await H.members.PATCH(
+      Req(
+        url('/api/admin/members'),
+        patch({ workspaceId, actorId: ownerId, memberId: ownerRow?.id ?? '', endsAt: day(30) }),
+      ),
+    )
+    expect(lastOwner.status).toBe(400)
+    expect((await readJson(lastOwner)).error).toMatch(/last owner/)
+
+    const past = await H.members.PATCH(
+      Req(
+        url('/api/admin/members'),
+        patch({ workspaceId, actorId: ownerId, memberId: contractorId, endsAt: day(-1) }),
+      ),
+    )
+    expect(past.status).toBe(400)
+    expect((await readJson(past)).error).toMatch(/future/)
+
+    const entries = listWorkspaceAudit(workspaceId).filter(
+      (entry) => entry.action === 'member.end_date.changed' && entry.target === contractorId,
+    )
+    // Three changes, three lines, and the newest carries the day it replaced.
+    expect(entries.length).toBe(3)
+    const newest = entries[0] as unknown as { oldValue: unknown; newValue: unknown }
+    const written = newest.newValue as { to: string; change: string; cause: string }
+    expect(written).toMatchObject({ to: day(10), change: 'shortened', cause: 'end-date' })
   })
 })
 

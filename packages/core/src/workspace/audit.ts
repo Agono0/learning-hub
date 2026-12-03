@@ -33,6 +33,9 @@ export const WORKSPACE_AUDIT_ACTIONS = [
   'workspace.delete.completed',
   'workspace.deleted',
   'member.role.changed',
+  // MXP-001 rule 3: the date access lapses on changed. The entry carries the old and new day and
+  // the cause ('end-date'), so the log can tell a date from a removal.
+  'member.end_date.changed',
   'member.self_demoted',
   'member.removed',
   'member.joined',

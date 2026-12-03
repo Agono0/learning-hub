@@ -22,7 +22,10 @@ import {
   decideMemberRemoval,
   decideOwnershipTransfer,
   decideRoleChange,
+  decideSetEndDate,
   decideWorkspaceDeleteSchedule,
+  END_DATE_WARNING_DAYS,
+  lapseWarnings,
   type BuiltinRole,
   type MemberListEntry,
   type MemberRow,
@@ -133,6 +136,38 @@ export function roleChangeProblem(input: {
   })
   return decision.ok ? null : decision.reason
 }
+
+/**
+ * Why this end date cannot be set, or null when it can (MXP-001). Runs core's own decision, so the
+ * panel's reason and the server's refusal are the same sentence and cannot drift.
+ */
+export function endDateProblem(input: {
+  actor: MemberListEntry
+  target: MemberListEntry
+  /** The day chosen in the control; '' when the field is empty. */
+  next: string
+  owners: number
+  /** Today, `YYYY-MM-DD`, in the workspace's zone. */
+  today: string
+}): string | null {
+  const decision = decideSetEndDate({
+    actorIsOwner: input.actor.role === 'owner',
+    targetIsOwner: input.target.role === 'owner',
+    ownerCount: input.owners,
+    targetEndsAt: input.target.endsAt ?? null,
+    nextEndsAt: input.next === '' ? null : input.next,
+    today: input.today,
+  })
+  return decision.ok ? null : decision.reason
+}
+
+/** MXP-001 rule 2: the day the member and the owner both hear about a coming lapse. */
+export function endDateWarnOn(endsAt: string, today: string): string {
+  return lapseWarnings({ endsAt, today }).memberOn
+}
+
+/** How many days before the lapse that warning lands (MXP-001 rule 2). */
+export const END_DATE_WARNING_DAYS_SHOWN = END_DATE_WARNING_DAYS
 
 /** Why this removal cannot happen, or null. A branch is never defaulted (ADX-003 rule 1). */
 export function removalProblem(input: {

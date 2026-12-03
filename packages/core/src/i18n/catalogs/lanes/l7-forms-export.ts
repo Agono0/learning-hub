@@ -687,6 +687,12 @@ export const en: Record<string, string> = {
   'l7.admin.members.remove.saved': '{name} was removed.',
   'l7.admin.members.remove.restore':
     'This cannot be undone here. Support can restore a removed member within {days} days.',
+  'l7.admin.members.endDate.label': 'Access ends',
+  'l7.admin.members.endDate.apply': 'Set end date',
+  'l7.admin.members.endDate.badge': 'ends {date}',
+  'l7.admin.members.endDate.saved': '{name} keeps access until {date}.',
+  'l7.admin.members.endDate.warn':
+    'Both of you hear {days} days before, on {date}, so a lapse is never a surprise.',
   'l7.admin.member.state.active': 'active',
   'l7.admin.member.state.invited': 'invited',
   'l7.admin.member.state.suspended': 'suspended',
@@ -1512,6 +1518,12 @@ export const ar: Record<string, string> = {
   'l7.admin.members.remove.saved': 'تمت إزالة {name}.',
   'l7.admin.members.remove.restore':
     'لا يمكن التراجع هنا. يمكن للدعم استعادة العضو المُزال خلال {days} يومًا.',
+  'l7.admin.members.endDate.label': 'ينتهي الوصول',
+  'l7.admin.members.endDate.apply': 'تحديد تاريخ الانتهاء',
+  'l7.admin.members.endDate.badge': 'ينتهي في {date}',
+  'l7.admin.members.endDate.saved': 'يستمر وصول {name} حتى {date}.',
+  'l7.admin.members.endDate.warn':
+    'يصلكما التنبيه قبل {days} أيام، في {date}، حتى لا يكون الانتهاء مفاجأة.',
   'l7.admin.member.state.active': 'نشط',
   'l7.admin.member.state.invited': 'مدعو',
   'l7.admin.member.state.suspended': 'موقوف',

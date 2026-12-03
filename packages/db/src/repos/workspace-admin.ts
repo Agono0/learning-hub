@@ -38,6 +38,7 @@ import {
   decideOwnershipTransfer,
   decideRoleChange,
   decideSelfDemotion,
+  decideSetEndDate,
   decideSettingWrite,
   decideSlugChange,
   decideWorkspaceDeleteConfirm,
@@ -553,6 +554,70 @@ export function changeMemberRole(
       at: now,
     })
     return { memberId: input.memberId, role: input.newRole }
+  })
+}
+
+/**
+ * Set, extend or shorten a member's end date (MXP-001, spec 15.107).
+ *
+ * The rules are core's (`decideSetEndDate`): owner only, a future calendar day, and never the last
+ * owner. The date and its audit entry write in ONE transaction like every other admin act here, so
+ * a change can never exist without the line that records it. Shortening warns the member; that is
+ * the decision's `warnsMember`, and the panel says so before the write.
+ */
+export function setMemberEndDate(
+  input: {
+    workspaceId: string
+    actorId: string
+    memberId: string
+    /** The new end date, `YYYY-MM-DD`. */
+    endsAt: string
+    /** The day the decision is made, `YYYY-MM-DD`; defaults to today in UTC. */
+    today?: string
+  },
+  opts: { db?: LearningHubDB; now?: string } = {},
+) {
+  const db = opts.db ?? getDb()
+  const now = opts.now ?? new Date().toISOString()
+  return db.transaction((tx) => {
+    const actor = requireCapability(
+      tx as unknown as LearningHubDB,
+      input.workspaceId,
+      input.actorId,
+      'members.role',
+    )
+    const target = requireMember(tx as unknown as LearningHubDB, input.workspaceId, input.memberId)
+    const decision = decideSetEndDate({
+      actorIsOwner: actor.role === 'owner',
+      targetIsOwner: target.role === 'owner',
+      ownerCount: ownerCount(tx as unknown as LearningHubDB, input.workspaceId),
+      targetEndsAt: target.endsAt ?? null,
+      nextEndsAt: input.endsAt,
+      today: input.today ?? now.slice(0, 10),
+    })
+    if (!decision.ok) throw new ValidationError(decision.reason)
+    tx.update(workspaceMembers)
+      .set({ endsAt: decision.endsAt, updatedAt: Date.now() })
+      .where(eq(workspaceMembers.id, input.memberId))
+      .run()
+    bumpAccess(tx, input.workspaceId)
+    writeAudit(tx as unknown as LearningHubDB, {
+      workspaceId: input.workspaceId,
+      actor: input.actorId,
+      action: decision.audit.action,
+      target: input.memberId,
+      oldValue: decision.audit.from,
+      newValue: { to: decision.audit.to, change: decision.change, cause: decision.audit.cause },
+      at: now,
+    })
+    return {
+      memberId: input.memberId,
+      endsAt: decision.endsAt,
+      change: decision.change,
+      warnsMember: decision.warnsMember,
+      warnings: decision.warnings,
+      audit: decision.audit,
+    }
   })
 }
 
