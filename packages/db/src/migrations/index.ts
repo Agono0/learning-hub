@@ -559,7 +559,6 @@ export const MIGRATIONS: readonly Migration[] = [
   calendarFeedTokensMigration,
   deckPauseMigration,
   vacationMigration,
-  formOpeningScheduleMigration,
   workspaceMemberActorMigration,
   inviteStatesAndCountersMigration,
   // Lane L12 (spec 20 courses, LMS-205). Reserved block 441-448; 441 is the pass mark and
@@ -575,6 +574,7 @@ export const MIGRATIONS: readonly Migration[] = [
   cardContentVersionsMigration,
   savedSelectionsMigration,
   deckColorMigration,
+  formOpeningScheduleMigration,
 
   revlogZoneMigration,
   accessRevisionMigration,
