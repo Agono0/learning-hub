@@ -103,3 +103,32 @@ describe('the plain post', () => {
     expect(await res.text()).toContain('/api/f/')
   })
 })
+
+describe('the plain post is rate limited (it shares the submit handler)', () => {
+  // submit-plain has no limiter of its own: it forwards to the submit route with the client's
+  // user-agent and x-forwarded-for, so the same per-form, per-client tracker counts it. This pins
+  // that claim, so a refactor that stops forwarding the client facts fails here. The limit is only
+  // as good as x-forwarded-for: behind a proxy that does not set it, every client shares one key.
+  const from = (address: string, n: number) =>
+    h.submitPlain.POST(
+      new Request(url(`/api/f/${publicId}/submit-plain`), {
+        method: 'POST',
+        headers: {
+          'content-type': 'application/x-www-form-urlencoded',
+          'x-forwarded-for': address,
+        },
+        body: new URLSearchParams({
+          [`q_${nameField}`]: `Rate ${n}`,
+          idempotencyKey: `rate-key-${address}-${n}`,
+        }).toString(),
+      }),
+    )
+
+  it('refuses a client that fills its window and still serves another client', async () => {
+    const statuses: number[] = []
+    for (let i = 0; i < 40; i += 1) statuses.push((await from('203.0.113.7', i)).status)
+    expect(statuses[0]).toBe(200)
+    expect(statuses).toContain(429)
+    expect((await from('203.0.113.99', 0)).status).toBe(200)
+  })
+})
