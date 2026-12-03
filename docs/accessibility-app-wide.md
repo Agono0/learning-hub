@@ -25,6 +25,11 @@ Two tests hold the line, both source-level and both shrinking-only:
 - `apps/web/tests/dialog-overlay.test.ts` with `dialog-overlay-baseline.json`: the same set also marks
   the background inert and locks scroll. Two entries remain: `AppShell.tsx` and `Sheet.tsx`.
 
+A third test proves the behaviour rather than the pattern: `apps/web/tests/dom/modal-overlay-mount.test.tsx`
+mounts two converted dialogs of different shapes and checks that the page behind them and the control
+that opened them go inert, that body scroll is taken, that focus starts inside, that Escape closes, and
+that unmounting restores inert, scroll and focus.
+
 Both remaining entries are fixed on the shell branch that owns those two files. On this branch they
 stay listed because that work is not merged here; when it lands, both baselines lose those lines and
 the tests stay green.
