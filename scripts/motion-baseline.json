@@ -1,14 +1,4 @@
 {
-  "generatedAt": "2026-12-02",
-  "files": [
-    "apps/web/app/focus/page.tsx",
-    "apps/web/src/components/AppShell.tsx",
-    "apps/web/src/components/MetacognitionStudio.tsx",
-    "apps/web/src/components/SelfRegulatedLearningStudio.tsx",
-    "apps/web/src/components/dashboard/AnalyticsGlimpseWidget.tsx",
-    "apps/web/src/components/dashboard/DailyLoopWidget.tsx",
-    "apps/web/src/components/dashboard/TimerWidget.tsx",
-    "apps/web/src/components/dashboard/widgets.tsx",
-    "apps/web/src/ui/CognitiveApprenticeshipHUD.tsx"
-  ]
+  "generatedAt": "2026-12-03",
+  "files": []
 }

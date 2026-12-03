@@ -17,6 +17,7 @@
  * Empty answers are honest (RQS-001 rule 5): an empty result offers to widen the search, and a set whose
  * cards are all suspended or buried offers practice instead of pretending a session exists.
  */
+import { MotionSurface } from '@/motion'
 import React, { useCallback, useEffect, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import {
@@ -123,150 +124,156 @@ export function StartSearchSessionSheet({
 
   return (
     <Sheet open={open} onClose={onClose} title={t('l6.searchSession.title')} dir={dir}>
-      {search && (
-        <p className="text-sm text-tertiary">{t('l6.searchSession.for', { name: search.name })}</p>
-      )}
-
-      <fieldset className="mt-3 space-y-2">
-        <legend className="text-sm font-medium">{t('l6.searchSession.mode.legend')}</legend>
-        {(['count', 'practice'] as Mode[]).map((value) => (
-          <label
-            key={value}
-            className={[
-              'flex cursor-pointer items-start gap-2 rounded-2xl border p-3 text-sm',
-              mode === value
-                ? 'border-rose-300 bg-rose-50/60 dark:border-rose-500/40 dark:bg-rose-500/10'
-                : 'border-neutral-200 dark:border-(--hub-border)',
-            ].join(' ')}
-          >
-            <input
-              type="radio"
-              name="session-mode"
-              value={value}
-              checked={mode === value}
-              onChange={() => setMode(value)}
-              className="mt-1 accent-rose-600"
-            />
-            <span>
-              <span className="block font-medium">{t(`l6.searchSession.mode.${value}`)}</span>
-              <span className="block text-xs text-tertiary">
-                {t(`l6.searchSession.mode.${value}.hint`)}
-              </span>
-            </span>
-          </label>
-        ))}
-      </fieldset>
-
-      <div className="mt-4 space-y-2">
-        <span className="text-sm font-medium">{t('l6.searchSession.order.legend')}</span>
-        <div className="flex flex-wrap gap-2">
-          {ORDERS.map((value) => (
-            <button
-              key={value}
-              type="button"
-              onClick={() => setOrder(value)}
-              aria-pressed={order === value}
-              className={[
-                'rounded-full border px-3 py-1 text-xs',
-                order === value
-                  ? 'border-rose-300 bg-rose-50/60 text-rose-700 dark:border-rose-500/40 dark:bg-rose-500/10 dark:text-rose-300'
-                  : 'border-neutral-200 text-secondary dark:border-(--hub-border)',
-              ].join(' ')}
-            >
-              {t(`l6.searchSession.order.${value}`)}
-            </button>
-          ))}
-        </div>
-      </div>
-
-      <div className="mt-4 space-y-1">
-        <label htmlFor="session-cap" className="text-sm font-medium">
-          {t('l6.searchSession.size.label', { cap: SEARCH_SESSION_CAP })}
-        </label>
-        <input
-          id="session-cap"
-          type="number"
-          min={1}
-          max={SEARCH_SESSION_CAP}
-          value={cap}
-          onChange={(event) => setCap(Number(event.target.value))}
-          className="w-24 rounded-xl border border-neutral-200 bg-white/70 px-2 py-1 text-sm tabular-nums dark:border-(--hub-border) dark:bg-(--hub-panel)/60"
-        />
-        {capTooHigh && (
-          <p className="text-xs text-rose-600 dark:text-rose-400">
-            {t('l6.searchSession.size.tooHigh', { cap: SEARCH_SESSION_CAP })}
+      <MotionSurface id="search.sessionSheet" className="contents">
+        {search && (
+          <p className="text-sm text-tertiary">
+            {t('l6.searchSession.for', { name: search.name })}
           </p>
         )}
-        <p className="text-xs text-tertiary">{t('l6.searchSession.size.hint')}</p>
-      </div>
 
-      <div className="mt-4">
-        {busy && !plan ? (
-          <Skeleton className="h-16 w-full" />
-        ) : error === 'empty-result' ? (
-          <EmptyState
-            title={t('l6.searchSession.empty.title')}
-            action={
+        <fieldset className="mt-3 space-y-2">
+          <legend className="text-sm font-medium">{t('l6.searchSession.mode.legend')}</legend>
+          {(['count', 'practice'] as Mode[]).map((value) => (
+            <label
+              key={value}
+              className={[
+                'flex cursor-pointer items-start gap-2 rounded-2xl border p-3 text-sm',
+                mode === value
+                  ? 'border-rose-300 bg-rose-50/60 dark:border-rose-500/40 dark:bg-rose-500/10'
+                  : 'border-neutral-200 dark:border-(--hub-border)',
+              ].join(' ')}
+            >
+              <input
+                type="radio"
+                name="session-mode"
+                value={value}
+                checked={mode === value}
+                onChange={() => setMode(value)}
+                className="mt-1 accent-rose-600"
+              />
+              <span>
+                <span className="block font-medium">{t(`l6.searchSession.mode.${value}`)}</span>
+                <span className="block text-xs text-tertiary">
+                  {t(`l6.searchSession.mode.${value}.hint`)}
+                </span>
+              </span>
+            </label>
+          ))}
+        </fieldset>
+
+        <div className="mt-4 space-y-2">
+          <span className="text-sm font-medium">{t('l6.searchSession.order.legend')}</span>
+          <div className="flex flex-wrap gap-2">
+            {ORDERS.map((value) => (
               <button
+                key={value}
                 type="button"
-                onClick={() => search && onWiden(search.query)}
-                className="text-sm font-medium text-rose-600 hover:underline dark:text-rose-400"
+                onClick={() => setOrder(value)}
+                aria-pressed={order === value}
+                className={[
+                  'rounded-full border px-3 py-1 text-xs',
+                  order === value
+                    ? 'border-rose-300 bg-rose-50/60 text-rose-700 dark:border-rose-500/40 dark:bg-rose-500/10 dark:text-rose-300'
+                    : 'border-neutral-200 text-secondary dark:border-(--hub-border)',
+                ].join(' ')}
               >
-                {t('l6.searchSession.empty.widen')}
+                {t(`l6.searchSession.order.${value}`)}
               </button>
-            }
-          >
-            {t('l6.searchSession.empty.body')}
-          </EmptyState>
-        ) : error === 'all-excluded' ? (
-          <EmptyState
-            title={t('l6.searchSession.excluded.title')}
-            action={
-              <button
-                type="button"
-                onClick={() => setMode('practice')}
-                className="text-sm font-medium text-rose-600 hover:underline dark:text-rose-400"
-              >
-                {t('l6.searchSession.excluded.practise')}
-              </button>
-            }
-          >
-            {t('l6.searchSession.excluded.body')}
-          </EmptyState>
-        ) : error ? (
-          <p className="text-sm text-rose-600 dark:text-rose-400">{t('l6.searchSession.error')}</p>
-        ) : plan ? (
-          <div className="space-y-1 text-sm">
-            <p className="font-medium">
-              {t('l6.searchSession.count', { n: plan.session.queue.length })}
-            </p>
-            {plan.session.excluded.total > 0 && (
-              <p className="text-xs text-tertiary">
-                {t('l6.searchSession.excluded.count', {
-                  n: plan.session.excluded.total,
-                  suspended: plan.session.excluded.suspended,
-                  buried: plan.session.excluded.buried,
-                  retired: plan.session.excluded.retired,
-                })}
-              </p>
-            )}
-            <p className="text-xs text-tertiary">
-              {plan.session.mode === 'count'
-                ? t('l6.searchSession.note.count')
-                : t('l6.searchSession.note.practice')}
-            </p>
+            ))}
           </div>
-        ) : null}
-      </div>
+        </div>
 
-      <div className="mt-4 flex items-center justify-end gap-2">
-        <Button variant="secondary" onClick={onClose}>
-          {t('l6.searchSession.cancel')}
-        </Button>
-        <Button onClick={start} disabled={!plan || busy}>
-          {t('l6.searchSession.start')}
-        </Button>
-      </div>
+        <div className="mt-4 space-y-1">
+          <label htmlFor="session-cap" className="text-sm font-medium">
+            {t('l6.searchSession.size.label', { cap: SEARCH_SESSION_CAP })}
+          </label>
+          <input
+            id="session-cap"
+            type="number"
+            min={1}
+            max={SEARCH_SESSION_CAP}
+            value={cap}
+            onChange={(event) => setCap(Number(event.target.value))}
+            className="w-24 rounded-xl border border-neutral-200 bg-white/70 px-2 py-1 text-sm tabular-nums dark:border-(--hub-border) dark:bg-(--hub-panel)/60"
+          />
+          {capTooHigh && (
+            <p className="text-xs text-rose-600 dark:text-rose-400">
+              {t('l6.searchSession.size.tooHigh', { cap: SEARCH_SESSION_CAP })}
+            </p>
+          )}
+          <p className="text-xs text-tertiary">{t('l6.searchSession.size.hint')}</p>
+        </div>
+
+        <div className="mt-4">
+          {busy && !plan ? (
+            <Skeleton className="h-16 w-full" />
+          ) : error === 'empty-result' ? (
+            <EmptyState
+              title={t('l6.searchSession.empty.title')}
+              action={
+                <button
+                  type="button"
+                  onClick={() => search && onWiden(search.query)}
+                  className="text-sm font-medium text-rose-600 hover:underline dark:text-rose-400"
+                >
+                  {t('l6.searchSession.empty.widen')}
+                </button>
+              }
+            >
+              {t('l6.searchSession.empty.body')}
+            </EmptyState>
+          ) : error === 'all-excluded' ? (
+            <EmptyState
+              title={t('l6.searchSession.excluded.title')}
+              action={
+                <button
+                  type="button"
+                  onClick={() => setMode('practice')}
+                  className="text-sm font-medium text-rose-600 hover:underline dark:text-rose-400"
+                >
+                  {t('l6.searchSession.excluded.practise')}
+                </button>
+              }
+            >
+              {t('l6.searchSession.excluded.body')}
+            </EmptyState>
+          ) : error ? (
+            <p className="text-sm text-rose-600 dark:text-rose-400">
+              {t('l6.searchSession.error')}
+            </p>
+          ) : plan ? (
+            <div className="space-y-1 text-sm">
+              <p className="font-medium">
+                {t('l6.searchSession.count', { n: plan.session.queue.length })}
+              </p>
+              {plan.session.excluded.total > 0 && (
+                <p className="text-xs text-tertiary">
+                  {t('l6.searchSession.excluded.count', {
+                    n: plan.session.excluded.total,
+                    suspended: plan.session.excluded.suspended,
+                    buried: plan.session.excluded.buried,
+                    retired: plan.session.excluded.retired,
+                  })}
+                </p>
+              )}
+              <p className="text-xs text-tertiary">
+                {plan.session.mode === 'count'
+                  ? t('l6.searchSession.note.count')
+                  : t('l6.searchSession.note.practice')}
+              </p>
+            </div>
+          ) : null}
+        </div>
+
+        <div className="mt-4 flex items-center justify-end gap-2">
+          <Button variant="secondary" onClick={onClose}>
+            {t('l6.searchSession.cancel')}
+          </Button>
+          <Button onClick={start} disabled={!plan || busy}>
+            {t('l6.searchSession.start')}
+          </Button>
+        </div>
+      </MotionSurface>
     </Sheet>
   )
 }

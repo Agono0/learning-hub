@@ -49,7 +49,7 @@ export const MOTION_SURFACES = {
   'shell.route': {
     archetype: 'entrance',
     purpose: 'guide attention',
-    note: 'The route transition: one short settle per navigation, opacity + 8px, never a slide.',
+    note: 'The route transition: one short opacity-only settle per navigation (app/template.tsx), never a slide or a transform, which would make every page a containing block.',
     reduced: 'fade',
   },
   'dashboard.today': {
