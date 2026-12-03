@@ -23,6 +23,7 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { remoteFetch } from '@/server/net'
 import { signWorkerRequest } from '@/server/online-signing'
+import { marketState } from '@/server/online-status'
 
 /** A remix names the item and version it came from; an original omits it. */
 const originSchema = z.object({
@@ -102,8 +103,13 @@ export const GET = withRoute(async (req: Request) => {
   const q = url.searchParams.get('q') ?? ''
   const type = url.searchParams.get('type') ?? ''
   const server = getDefaultOnlineServer()
+  // MKT-207 rules 1 and 2: a worker that is switched off, or that stopped answering, is not asked
+  // again for its cached window. The featured items below still answer, so browsing degrades
+  // rather than failing, and nothing installed is touched.
+  const market = marketState()
 
   try {
+    if (market.closed) throw new Error('marketplace closed')
     const targetUrl = new URL(`${server}/api/v1/library/search`)
     if (q) targetUrl.searchParams.set('q', q)
     if (type) targetUrl.searchParams.set('type', type)
@@ -128,7 +134,13 @@ export const GET = withRoute(async (req: Request) => {
     return true
   })
 
-  return Response.json({ ok: true, items: filtered, offlineFallback: true })
+  return Response.json({
+    ok: true,
+    items: filtered,
+    offlineFallback: true,
+    reason: market.closed ? market.reason : null,
+    installedItemsWork: market.installedItemsWork,
+  })
 })
 
 /** Stable machine-readable reason for a refused signed publish. */
@@ -179,6 +191,21 @@ export const POST = withRoute(async (req: Request) => {
     )
   }
   const credit = derivedFrom ? creditLine(derivedFrom) : null
+
+  const market = marketState()
+  if (market.closed) {
+    // Rule 4: the payload is not lost - the person can publish again when it is back.
+    return Response.json(
+      {
+        ok: false,
+        code: 'marketplace_closed',
+        error: market.stopAsking
+          ? 'The library server is not answering. Your item is ready to publish when it is back.'
+          : 'The community library is closed right now. Your item is ready to publish when it is back.',
+      },
+      { status: 503 },
+    )
+  }
 
   const server = getDefaultOnlineServer()
   const identity = getOnlineIdentity()
