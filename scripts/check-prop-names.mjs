@@ -27,6 +27,9 @@
  *      that is not exported: skipped, because the call site cannot mean another module's namesake.
  * Also skipped: `data-*` and `aria-*`, which are valid on any element, and `key`/`ref`/`children`.
  *
+ * Read its exit code without a pipe: `node scripts/check-prop-names.mjs | tail` reports tail's
+ * status, not this script's, which is how a failing run looks green.
+ *
  * Limits: syntactic, so it sees no type information beyond the interfaces it can read; props that
  * arrive through a spread (`{...props}`) are invisible; and a prop passed with the right name but
  * the wrong type is a typecheck's job, not this one's. A hit here is a candidate until a typecheck
