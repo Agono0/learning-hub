@@ -68,6 +68,16 @@ function save(db: LearningHubDB, change: PageChange) {
       .onConflictDoUpdate({ target: workspacePages.id, set: page })
       .run()
 }
+/**
+ * The owner is written after the row exists: the core page model has no owner field, and a page
+ * created without one stays NULL, which means workspace-owned rather than unknown.
+ */
+function setPageOwner(db: LearningHubDB, pageId: string, ownerPrincipalId: string | null) {
+  db.update(workspacePages)
+    .set({ ownerPrincipalId })
+    .where(eq(workspacePages.id, pageId))
+    .run()
+}
 export function listStoredPages(
   workspaceId: string,
   includeDeleted = false,
@@ -167,6 +177,7 @@ export function createStoredPage(
     markdown?: string
     kind?: PageKind
     properties?: Record<string, unknown>
+    ownerPrincipalId?: string | null
   },
   db: LearningHubDB = getDb(),
 ) {
@@ -175,6 +186,7 @@ export function createStoredPage(
     const change = createPage(pageMap(handle, input.workspaceId), input)
     save(handle, change)
     const page = change.changed[0]
+    if (input.ownerPrincipalId) setPageOwner(handle, page.id, input.ownerPrincipalId)
     const blocks = importMarkdown(defaultRegistry, input.markdown ?? '', {
       pageId: page.id,
       newId: newBlockId,
@@ -203,6 +215,7 @@ export function createStoredPageFromLink(
     index: number
     match: string
     parentId?: string | null
+    ownerPrincipalId?: string | null
   },
   db: LearningHubDB = getDb(),
 ): { page: Page; sourcePageId: string } {
@@ -251,6 +264,7 @@ export function createStoredPageFromLink(
     })
     save(handle, change)
     const page = change.changed[0]
+    if (input.ownerPrincipalId) setPageOwner(handle, page.id, input.ownerPrincipalId)
     handle
       .insert(workspacePageBodies)
       .values({ pageId: page.id, blocks: [], updatedAt: page.updatedAt })
