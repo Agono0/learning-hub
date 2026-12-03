@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   cancelScrub,
   pageFromInput,
+  pageOutOfRangeParams,
   releaseScrub,
   scrubLabel,
   scrubTo,
@@ -42,5 +43,12 @@ describe('the scrubber', () => {
     expect(pageFromInput('0', 10)).toBeNull()
     expect(pageFromInput('11', 10)).toBeNull()
     expect(pageFromInput('', 10)).toBeNull()
+  })
+})
+
+describe('the out-of-range message names its range as values', () => {
+  it('passes the first page and the last, never fewer than one page', () => {
+    expect(pageOutOfRangeParams(12)).toEqual({ first: 1, n: 12 })
+    expect(pageOutOfRangeParams(0)).toEqual({ first: 1, n: 1 })
   })
 })

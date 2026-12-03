@@ -114,14 +114,16 @@ export interface ReflectiveEquilibriumSuite {
   readonly predictionBank: readonly CalibratedProbabilityPrediction[]
 }
 
-export const equilibriumSessionStateSchema = z.object({
-  suiteId: z.string(),
-  resolvedTriadStrategies: z.record(
-    z.string(),
-    z.enum(['revise_principle', 'override_judgment', 'reformulate_theory']),
-  ),
-  recordedPredictions: z.array(calibratedProbabilityPredictionSchema).default([]),
-})
+export const equilibriumSessionStateSchema = z
+  .object({
+    suiteId: z.string(),
+    resolvedTriadStrategies: z.record(
+      z.string(),
+      z.enum(['revise_principle', 'override_judgment', 'reformulate_theory']),
+    ),
+    recordedPredictions: z.array(calibratedProbabilityPredictionSchema).default([]),
+  })
+  .strict()
 
 export interface EquilibriumSessionState {
   readonly suiteId: string

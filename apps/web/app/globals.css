@@ -707,6 +707,39 @@ html.theme-e-ink .panel-solid {
   --hub-border: rgba(196, 181, 253, 0.3);
 }
 
+/* ── Maths in a card's plain-text field ────────────────────────────────────
+   A card's front, back, cloze line and options are plain strings, so their formulas are rendered by
+   `ui/MathText.tsx` rather than by the markdown pipeline. Each formula is its own box: inline ones sit
+   on the text baseline so a sentence still wraps around them, and a display formula is centred and
+   scrolls inside itself when it is wider than a phone, the way `pre` does. */
+.math-inline {
+  display: inline-block;
+  vertical-align: baseline;
+  max-width: 100%;
+}
+.math-display {
+  display: block;
+  margin-block: 0.35rem;
+  text-align: center;
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+/* Paper: a formula is one object. It must not be split across a sheet break, and its scroll
+   container must not clip what it cannot scroll once there is no scrolling. */
+@media print {
+  .math-inline,
+  .math-display,
+  .katex,
+  .katex-display {
+    break-inside: avoid;
+  }
+  .math-display,
+  .katex-display {
+    overflow: visible;
+  }
+}
+
 /* Wide content (tables, code, long rows) scrolls inside itself, never the page. */
 .scroll-x {
   overflow-x: auto;

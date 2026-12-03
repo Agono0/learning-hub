@@ -7,6 +7,7 @@ export {
   createHostSession,
 } from '@learning-hub/core'
 export type {
+  ChunkCache,
   ObservedConflict,
   SurfacedConflict,
   SessionEndpoint,

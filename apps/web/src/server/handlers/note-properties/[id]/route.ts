@@ -42,16 +42,16 @@ function rows(id: string, scope: string) {
   return { page, rows: describeProperties(page.properties, listPropertyDefs(scope)) }
 }
 export const GET = withRoute(async (req: Request, ctx: Context) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params
-  return pageAction(() => Response.json(rows(id, pageScope(req))))
+  return pageAction(() => Response.json(rows(id, pageScope(req, 'content.edit'))))
 })
 export const PUT = withRoute(async (req: Request, ctx: Context) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params
   const body = await readJson(req, put)
   return pageAction(() => {
-    const scope = pageScope(req)
+    const scope = pageScope(req, 'content.edit')
     const { page } = getStoredPage(id, scope)
     const type =
       body.type ?? effectiveType(body.name, page.properties[body.name], listPropertyDefs(scope))
@@ -61,11 +61,11 @@ export const PUT = withRoute(async (req: Request, ctx: Context) => {
   })
 })
 export const PATCH = withRoute(async (req: Request, ctx: Context) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params
   const body = await readJson(req, rename)
   return pageAction(() => {
-    const scope = pageScope(req)
+    const scope = pageScope(req, 'content.edit')
     const { page } = getStoredPage(id, scope)
     updateStoredPage(id, scope, {
       properties: unwrap(renameProperty(page.properties, body.from, body.to)),
@@ -74,10 +74,10 @@ export const PATCH = withRoute(async (req: Request, ctx: Context) => {
   })
 })
 export const DELETE = withRoute(async (req: Request, ctx: Context) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params
   return pageAction(() => {
-    const scope = pageScope(req)
+    const scope = pageScope(req, 'content.delete')
     const name = new URL(req.url).searchParams.get('name') ?? ''
     const { page } = getStoredPage(id, scope)
     updateStoredPage(id, scope, { properties: removeProperty(page.properties, name) })
