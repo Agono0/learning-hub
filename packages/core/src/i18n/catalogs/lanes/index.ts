@@ -25,10 +25,17 @@ import * as l5o from './l5-owner-auth'
 import * as l5c from './l5c-permissions-audit'
 import * as a8 from './a8-vault-keys'
 import * as l6 from './l6-learning-capture'
+import * as l6z from './l6z-lookup'
+
+import * as l7b from './l7b-sessions'
+
+import * as l7a from './l7a-prompts'
+
 import * as l6y from './l6y-shelf'
 import * as l6u from './l6u-reading-lists'
 import * as l6c from './l6c-capture-surfaces'
 import * as l6x from './l6x-excerpts'
+import * as l6xAhead from './l6x-review-ahead'
 import * as l7 from './l7-forms-export'
 import * as l8 from './l8-platform-a11y'
 import * as l8e from './l8e-perf'
@@ -55,12 +62,15 @@ import * as a16w from './a16-watched-folders'
 import * as a6st from './a6-scene-tasks'
 import * as a15t from './a15-route-titles'
 import * as a4e from './a4-external-links'
+import * as a4r from './a4-link-relations'
 import * as a15n from './a15-announce'
 import * as a17 from './a17-shell-mobile'
 import * as a4d from './a4-link-display'
 import * as a15f from './a15-route-focus'
+import * as a4h from './a4-heading-anchors'
 import * as a4p from './a4-passage-links'
 import * as a6 from './a6-ambient-blocklist'
+import * as a6f from './a6f-focus-goal'
 import * as l11bg from './l11b-daily-goal'
 import * as l11bConsistency from './l11b-consistency'
 import * as l11bv from './l11b-card-versions'
@@ -74,6 +84,10 @@ import * as l11bdp from './l11b-deck-presets'
 import * as l11brs from './l11b-deck-reset'
 import * as l11brp from './l11b-card-reports'
 import * as l11bp from './l11b-deck-pause'
+import * as a16d from './a16-destructive'
+import * as a16t from './a16-time-limits'
+import * as a16p from './a16-privacy-lock'
+import * as a16c from './a16-cognitive'
 import * as l5e from './l5e-principals'
 import * as l5d from './l5d-invites'
 import * as a16 from './a16-offline-stale'
@@ -88,6 +102,9 @@ import * as a4lgf from './a4-local-graph-filters'
 import * as a16o from './a16-offline-use'
 import * as l34 from './l34-card-browser-bulk'
 import * as l11br from './l11b-card-replace'
+import * as l7h from './l7h-idle'
+
+import * as a16k from './a16-keyfirst'
 import * as a16ea from './a16-exam-a11y'
 import * as a16cs from './a16-capture-settings'
 import * as cap from './cap-capture-organize'
@@ -110,14 +127,12 @@ import * as a16ib from './a16-idea-inbox'
 import * as l7d from './l7d-resurface'
 import * as l7f from './l7f-observed'
 import * as l14b from './l14b-graph-history-empty'
-
 import * as a7 from './a7-history-settings'
 import * as l11bsr from './l11b-share-reach'
 import * as l15sec from './l15-security-settings'
 import * as l15badm from './l15b-admin-console'
 import * as l11an from './l11-access-notice'
 import * as rfgRetrieval from './rfg-retrieval-page'
-
 import * as quotesLib from './quotes-library'
 import * as remedial from './remedial-panel'
 import * as rfgRetrieval from './rfg-retrieval-page'
@@ -156,10 +171,17 @@ export const LANE_FILES = {
   'l5c-permissions-audit': l5c,
   'a8-vault-keys': a8,
   'l6-learning-capture': l6,
+  'l6z-lookup': l6z,
+
+  'l7b-sessions': l7b,
+
+  'l7a-prompts': l7a,
+
   'l6y-shelf': l6y,
   'l6u-reading-lists': l6u,
   'l6c-capture-surfaces': l6c,
   'l6x-excerpts': l6x,
+  'l6x-review-ahead': l6xAhead,
   'l7-forms-export': l7,
   'l14b-graph-history-empty': l14b,
   'l8-platform-a11y': l8,
@@ -185,11 +207,14 @@ export const LANE_FILES = {
   'a6-scene-tasks': a6st,
   'a15-route-titles': a15t,
   'a4-external-links': a4e,
+  'a4-link-relations': a4r,
   'a15-announce': a15n,
   'a4-link-display': a4d,
   'a15-route-focus': a15f,
+  'a4-heading-anchors': a4h,
   'a4-passage-links': a4p,
   'a6-ambient-blocklist': a6,
+  'a6f-focus-goal': a6f,
   'l11b-card-note': l11bn,
   'l11b-card-replace': l11br,
   'l11b-planner-day': l11bpd,
@@ -206,12 +231,19 @@ export const LANE_FILES = {
   'l11b-daily-goal': l11bg,
   'a11-calibration-panel': a11m,
   'l11b-deck-pause': l11bp,
+  'a16-destructive': a16d,
+  'a16-time-limits': a16t,
+  'a16-privacy-lock': a16p,
+  'a16-cognitive': a16c,
   'l5e-principals': l5e,
   'l5d-invites': l5d,
   'a16-offline-stale': a16,
   'a16-shared-device': a16s,
   'l7-review-flow': l7rf,
   'l11b-calendar-feed': l11b,
+  'l7h-idle': l7h,
+
+  'a16-keyfirst': a16k,
   'a16-exam-a11y': a16ea,
   'a16-capture-settings': a16cs,
   'cap-capture-organize': cap,
@@ -240,7 +272,6 @@ export const LANE_FILES = {
   'l34-card-browser-bulk': l34,
   'l11-access-notice': l11an,
   'rfg-retrieval-page': rfgRetrieval,
-
   'quotes-library': quotesLib,
   'remedial-panel': remedial,
   'rfg-retrieval-page': rfgRetrieval,

@@ -43,7 +43,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Draft kept on expiry.
 - **Test plan:** UI test.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` the decisions are now owned by `packages/core/src/time/session.ts` (verified by running, 10 cases in `packages/core/tests/session.test.ts`): `warningAtMs` puts the warning two minutes before the end, half way through a session shorter than four minutes, and at the start of one shorter than `MIN_WARNING_MS` (20 s); `sessionWarning` says whether it shows and how long is left; `continueSession` moves the end out by the session's own length; `isContinueKey` accepts Enter and Space; `expiryPlan` keeps a non-empty draft and remembers the page; `restoreAfterSignIn` only returns a path that is local; and `sessionWarningMessage`/`sessionExpiredMessage` are announced assertively, with the wording in `packages/core/src/i18n/catalogs/lanes/a16-time-limits.ts` in English and Arabic. Still open: nothing calls it, so no session warns, nothing continues by key and no draft is restored on a real expiry.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TMP-003 Toast and banner timing
@@ -65,7 +65,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Pause on focus works.
 - **Test plan:** UI test.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` the timing decisions are now owned by `packages/core/src/time/toasts.ts` (verified by running, 9 cases in `packages/core/tests/toasts.test.ts`): `toastTiming` sizes the time from the text through `readTimeMs` at a reading pace, clamps it between `TOAST_MIN_MS` (4 s) and `TOAST_MAX_MS` (15 s), multiplies it by `LONGER_FACTOR` for a reader who asked for longer times, and gives a `danger` toast no timer at all so an error persists; `pauseToast`/`resumeToast` count holds so focus and hover hold it and one ending does not restart the clock under the other; `elapseToast` never ages a held toast; and `isDismissKey` is Escape. The existing toast owner `apps/web/src/ui/Toast.tsx` still uses one fixed 4200 ms for every toast, does not pause on focus or hover, and times an error out like anything else, so the rules are built and not yet wired. Still open: the longer-times setting, and the component calling this module.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TMP-004 Auto lock and privacy timeout
@@ -87,7 +87,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Draft survives lock.
 - **Test plan:** Manual.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` the delay choice is owned by `packages/core/src/privacy/lock.ts`, the same module as LKS-001 (verified by running, 9 cases in `packages/core/tests/privacy-lock.test.ts`): the options are one, five and fifteen minutes plus immediately, off and never; `delayNote` explains what "never" means; `authRoute` falls back to the platform passcode when the biometric prompt fails; `lockState` keeps the draft whether or not the lock shows; and `LOCK_SETTING_SCOPE` keeps the choice per device. Still open: no setting screen shows the options or the note.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TMP-005 Timed one time codes

@@ -154,6 +154,7 @@ import * as focusMaxExit from '../server/handlers/focus/max/exit/route'
 import * as focusMaxHistory from '../server/handlers/focus/max/history/route'
 import * as focusMax from '../server/handlers/focus/max/route'
 import * as focus from '../server/handlers/focus/route'
+import * as focusGoal from '../server/handlers/focus/goal/route'
 import * as friction from '../server/handlers/friction/route'
 import * as fsrsOptimize from '../server/handlers/fsrs/optimize/route'
 import * as gamesBoss from '../server/handlers/games/boss/route'
@@ -827,6 +828,7 @@ add('focus/[id]', focusId)
 add('focus/allowlists', focusAllowlists)
 add('focus/allowlists/[id]', focusAllowlistsId)
 add('focus/bridge', focusBridge)
+add('focus/goal', focusGoal)
 add('focus/max', focusMax)
 add('focus/max/exit', focusMaxExit)
 add('focus/max/extend', focusMaxExtend)
@@ -1724,6 +1726,12 @@ import * as a4ReviewsRules from '../server/handlers/reviews/rules/route'
 import * as a4ReviewsApprovals from '../server/handlers/reviews/approvals/route'
 add('links/ambiguous', a4LinksAmbiguous)
 add('links/ambiguous/resolve', a4LinksAmbiguousResolve)
+// A4: link counters (spec 05 KNW-700, KNW-701).
+import * as a4LinksCounts from '../server/handlers/links/counts/route'
+add('links/counts', a4LinksCounts)
+// A4: link hover preview (spec 05 KNW-570).
+import * as a4PagePreview from '../server/handlers/pages/[id]/preview/route'
+add('pages/[id]/preview', a4PagePreview)
 
 import * as sitesIdDatabasesRoute from '../server/handlers/sites/[id]/databases/[databaseId]/route'
 import * as sitesIdAssetsRoute from '../server/handlers/sites/[id]/assets/route'
@@ -1845,6 +1853,9 @@ import * as l4cPageCopy from '../server/handlers/pages/[id]/copy/route'
 add('pages/[id]/copy', l4cPageCopy)
 import * as l4cAiAsk from '../server/handlers/ai/ask/route'
 add('ai/ask', l4cAiAsk)
+// Lane L4: reviewing ahead of schedule (spec 10.61 SAH-001).
+import * as l4ReviewAhead from '../server/handlers/review/ahead/route'
+add('review/ahead', l4ReviewAhead)
 import * as shareTokenRoute from '../server/handlers/share/[token]/route'
 add('share/[token]', shareTokenRoute)
 

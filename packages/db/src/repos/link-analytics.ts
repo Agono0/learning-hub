@@ -18,6 +18,7 @@ import {
   type StatPage,
   type VaultLinkStats,
 } from '@learning-hub/core/knowledge-graph/link-stats'
+import { computeLinkCounts, type LinkCounts } from '@learning-hub/core/knowledge/counts'
 import {
   commonNeighbours,
   runLinkQuery,
@@ -387,4 +388,19 @@ export function ignoreMention(
     .onConflictDoNothing()
     .run()
   return { created: result.changes > 0 }
+}
+
+export const LINK_COUNTS_MAX_IDS = 200
+
+/** Counts for up to 200 pages in one read (spec 05 KNW-700, KNW-701): lists load them with the rows. */
+export function storedLinkCounts(
+  workspaceId: string,
+  pageIds: readonly string[],
+  db: LearningHubDB = getDb(),
+): LinkCounts[] {
+  if (pageIds.length > LINK_COUNTS_MAX_IDS) {
+    throw new LinkAnalyticsError('bad-scope', `At most ${LINK_COUNTS_MAX_IDS} pages at a time`)
+  }
+  const inputs = loadInputs(db, workspaceId)
+  return computeLinkCounts(pageIds, inputs.pages, inputs.links)
 }
