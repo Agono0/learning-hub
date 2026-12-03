@@ -10,8 +10,12 @@ import { describe, expect, it } from 'vitest'
 import { workspaceSettingDef } from '../src/workspace/settings'
 import { AGREEMENT_LATEST_VERSION } from '../src/admin/agreements'
 
-const def = workspaceSettingDef('admin.agreement')!
-const check = (value: unknown) => def.validate(value)
+const def = workspaceSettingDef('admin.agreement')
+// `validate` is optional on the definition type; this setting is required to carry one, because the
+// whole point of the record is that a malformed one is refused rather than stored.
+if (!def?.validate) throw new Error('the admin.agreement setting must declare a validate function')
+const validate = def.validate
+const check = (value: unknown) => validate(value)
 
 describe('admin.agreement setting', () => {
   it('accepts its own default', () => {
