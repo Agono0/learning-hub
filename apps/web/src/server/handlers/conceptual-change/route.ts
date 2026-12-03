@@ -44,7 +44,8 @@ import {
   type MentalModelStage,
   type OntologicalDiagnosisResult,
 } from '@learning-hub/core/conceptual-change'
-import { readJson, withRoute } from '@/lib/api'
+import { ApiError, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const postConceptualChangeBodySchema = z.discriminatedUnion('action', [
   z.object({
@@ -67,15 +68,15 @@ const postConceptualChangeBodySchema = z.discriminatedUnion('action', [
 ])
 
 /**
- * Resolve a scenario id. Falls back to the first calibrated scenario — the
- * studio's own display default — so a stale id degrades to valid content
- * instead of a 404.
+ * Resolve a scenario id. An unknown id used to fall back to the first calibrated
+ * scenario, so a typo returned content for a phenomenon the caller never asked
+ * about with HTTP 200 and no signal. Both actions now name the id they could not
+ * find, like every other studio route (RSN-102).
  */
 function requireScenario(scenarioId: string): ConceptualMisconceptionScenario {
-  return (
-    CALIBRATED_MISCONCEPTION_SCENARIOS.find((s) => s.id === scenarioId) ??
-    CALIBRATED_MISCONCEPTION_SCENARIOS[0]
-  )
+  const scenario = CALIBRATED_MISCONCEPTION_SCENARIOS.find((s) => s.id === scenarioId)
+  if (!scenario) throw new ApiError(404, `Unknown misconception scenario: ${scenarioId}`)
+  return scenario
 }
 
 /**
@@ -104,7 +105,8 @@ function neutralDiagnosis(scenario: ConceptualMisconceptionScenario): Ontologica
  * the Chi (2013) process-attribute catalog and the diSessa (1993) p-prim
  * catalog (static content).
  */
-export const GET = withRoute(async () => {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   return Response.json({
     ok: true,
     scenarios: CALIBRATED_MISCONCEPTION_SCENARIOS,
@@ -118,7 +120,8 @@ export const GET = withRoute(async () => {
  * `diagnose` (full ontological diagnosis for a learner state) and `cards`
  * (FSRS-6 conceptual-shift flashcards for a scenario).
  */
-export const POST = withRoute(async (req) => {
+export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, postConceptualChangeBodySchema)
 
   if (body.action === 'diagnose') {
@@ -171,14 +174,22 @@ export const POST = withRoute(async (req) => {
       syntheticCompromiseRisk,
       conceptualShiftReadiness,
     }
-    return Response.json({ ok: true, diagnosis })
+    return Response.json({ ok: true, scenarioId: scenario.id, diagnosis })
   }
 
   // action === 'cards'
   const scenario = requireScenario(body.scenarioId)
+  // Every card answer quotes the scenario's first refutation. Without one the
+  // generator used to print the word "undefined" into the answer text, so a
+  // content edit could ship a broken card silently (RSN-102).
+  if (scenario.refutationalAnomalies.length === 0) {
+    throw new ApiError(422, `Scenario ${scenario.id} has no refutation to build cards from`)
+  }
   const cards = generateFSRSConceptualShiftCards(
     scenario,
     body.diagnosis ?? neutralDiagnosis(scenario),
   )
-  return Response.json({ ok: true, cards })
+  // The id is reported so a caller can tell which scenario answered, now that an unknown id is a
+  // 404 rather than a silent fallback to the display default.
+  return Response.json({ ok: true, scenarioId: scenario.id, cards })
 })

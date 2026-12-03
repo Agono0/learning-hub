@@ -18,6 +18,8 @@ export const CSV_BOM = '﻿'
 export interface ExportField {
   id: string
   label: string
+  /** FPF-001: an allow-listed field gets a column of its own for its prefill mark (FPF-002 rule 7). */
+  prefillable?: boolean
 }
 
 export interface ExportRow {
@@ -26,6 +28,8 @@ export interface ExportRow {
   status: string
   /** Included when the owner asks for it (rule 7). */
   formVersionId?: string | null
+  /** FPF-002 rule 3: marks for the prefilled fields of this response. */
+  prefill?: Record<string, { changed: boolean }> | null
 }
 
 /** RFC 4180 quoting (rule 4): a comma, a quote or a newline forces quoting,
@@ -35,6 +39,12 @@ function csvCell(value: unknown): string {
   const text = Array.isArray(value) ? value.map(String).join(MULTI_VALUE_SEPARATOR) : String(value)
   if (/[",\r\n]/.test(text)) return `"${text.replaceAll('"', '""')}"`
   return text
+}
+
+/** The text of one prefill mark: blank when the field was not prefilled. */
+export function prefillCell(mark: { changed: boolean } | undefined): string {
+  if (!mark) return ''
+  return mark.changed ? 'prefilled, changed' : 'prefilled'
 }
 
 /**
@@ -52,11 +62,19 @@ export function responsesToCsv(
   lines.push(
     `# multi-value separator: "${MULTI_VALUE_SEPARATOR}"${opts.filterNote ? `; filter: ${opts.filterNote}` : ''}`,
   )
-  const header = [...fields.map((f) => f.label), 'submitted_at', 'status']
+  const markFields = fields.filter((f) => f.prefillable)
+  const header = [
+    ...fields.map((f) => f.label),
+    ...markFields.map((f) => `${f.label} (prefilled)`),
+    'submitted_at',
+    'status',
+  ]
   if (opts.includeVersion) header.push('form_version')
   lines.push(header.map(csvCell).join(','))
   for (const row of rows) {
     const cells = fields.map((f) => csvCell(row.values[f.id]))
+    // FPF-002 rule 7: the prefill mark sits in its own column, never in the value.
+    for (const f of markFields) cells.push(csvCell(prefillCell(row.prefill?.[f.id])))
     cells.push(csvCell(row.createdAt), csvCell(row.status))
     if (opts.includeVersion) cells.push(csvCell(row.formVersionId ?? ''))
     lines.push(cells.join(','))

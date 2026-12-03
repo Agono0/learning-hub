@@ -17,7 +17,7 @@ import {
   publishCourse,
   setCourseEnrolmentMode,
 } from '@learning-hub/db'
-import { readJson, withRoute } from '@/lib/api'
+import { ApiError, readJson, withRoute } from '@/lib/api'
 import { courseActor } from '@/server/curriculum-identity'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -41,6 +41,8 @@ const STATUS: Record<string, number> = {
   already_requested: 409,
   not_active: 409,
   not_requested: 409,
+  // No teacher is left: the course is still listed and readable, and takes no new learner (LMS-205).
+  unstaffed: 409,
 }
 
 export const GET = withRoute(async (req: Request) => {
@@ -58,6 +60,15 @@ export const GET = withRoute(async (req: Request) => {
   const id = Number(raw)
   if (!Number.isInteger(id) || id <= 0) {
     return Response.json({ ok: false, error: 'pass courseId' }, { status: 400 })
+  }
+  // Who the course has, for course staff only: a learner reads their own view below and never the
+  // list of everybody else. The role is derived from the verified principal, never from the request.
+  if (url.searchParams.get('roster') === '1') {
+    const actor = await courseActor(req)
+    if (actor.role !== 'publisher') {
+      throw new ApiError(403, 'Only course staff can do that', undefined, 'staff_only')
+    }
+    return Response.json({ ok: true, learners: listCourseEnrolments(id) })
   }
   const view = courseEnrolmentView(id, LEARNER, now)
   if (!view) return Response.json({ ok: false, error: 'unknown_course' }, { status: 404 })
@@ -92,10 +103,14 @@ export const POST = withRoute(async (req: Request) => {
         ? Response.json({ ok: true, mode: body.mode })
         : fail('unknown_course')
     case 'publish': {
-      const res = publishCourse(body.courseId, now)
+      const res = publishCourse(body.courseId, now, undefined, LEARNER)
       if (res.ok) return Response.json({ ok: true, publishedAt: res.publishedAt })
       return Response.json(
-        { ok: false, error: res.code, detail: { code: res.code, field: res.field } },
+        {
+          ok: false,
+          error: res.code,
+          detail: { code: res.code, field: res.field, missing: res.missing },
+        },
         { status: res.code === 'unknown_course' ? 404 : 400 },
       )
     }

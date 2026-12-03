@@ -15,6 +15,7 @@ import React, { useEffect, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Flame, Timer } from 'lucide-react'
 import { apiGet } from '@/lib/transport'
+import { LoadFailure } from '@/ui'
 
 interface FocusMetrics {
   range: number
@@ -90,41 +91,53 @@ export function FocusMetricsSection() {
         <span className="text-xs text-tertiary">from session records</span>
       </div>
 
-      <div className="grid grid-cols-3 gap-2">
-        <Stat label="Today" value={fmtMin(data?.totals.todayMinutes ?? 0)} />
-        <Stat label="This week" value={fmtMin(data?.totals.weekMinutes ?? 0)} />
-        <Stat label="This month" value={fmtMin(data?.totals.monthMinutes ?? 0)} />
-      </div>
+      {focus.isError && (
+        <LoadFailure
+          error={focus.error}
+          what="your focus time"
+          onRetry={() => void focus.refetch()}
+        />
+      )}
 
-      {/* FocusChart: one bar per day, empty days stay visible at zero. */}
-      <div>
-        <div
-          className="flex h-24 items-end gap-1"
-          role="img"
-          aria-label="Focused minutes per day, last 7 days"
-        >
-          {(data?.series ?? []).map((p) => (
-            <div key={p.date} className="flex flex-1 flex-col items-center gap-1">
-              <div
-                className="w-full rounded-t bg-hub-accent/60"
-                style={{ height: `${Math.max(2, (p.minutes / maxMinutes) * 88)}px` }}
-                title={`${p.date}: ${fmtMin(p.minutes)}`}
-              />
-              <span className="text-[10px] text-tertiary">{p.date.slice(8)}</span>
+      {!focus.isError && (
+        <>
+          <div className="grid grid-cols-3 gap-2">
+            <Stat label="Today" value={fmtMin(data?.totals.todayMinutes ?? 0)} />
+            <Stat label="This week" value={fmtMin(data?.totals.weekMinutes ?? 0)} />
+            <Stat label="This month" value={fmtMin(data?.totals.monthMinutes ?? 0)} />
+          </div>
+
+          {/* FocusChart: one bar per day, empty days stay visible at zero. */}
+          <div>
+            <div
+              className="flex h-24 items-end gap-1"
+              role="img"
+              aria-label="Focused minutes per day, last 7 days"
+            >
+              {(data?.series ?? []).map((p) => (
+                <div key={p.date} className="flex flex-1 flex-col items-center gap-1">
+                  <div
+                    className="w-full rounded-t bg-hub-accent/60"
+                    style={{ height: `${Math.max(2, (p.minutes / maxMinutes) * 88)}px` }}
+                    title={`${p.date}: ${fmtMin(p.minutes)}`}
+                  />
+                  <span className="text-10 text-tertiary">{p.date.slice(8)}</span>
+                </div>
+              ))}
             </div>
-          ))}
-        </div>
-        {cmp && (
-          <p className="mt-1 text-xs text-tertiary">
-            vs previous {data?.range} days: {cmp.deltaMinutes >= 0 ? '+' : '-'}
-            {fmtMin(Math.abs(cmp.deltaMinutes))}
-            {cmp.deltaPercent != null
-              ? ` (${cmp.deltaPercent >= 0 ? '+' : ''}${cmp.deltaPercent}%)`
-              : ''}
-            {cmp.previousSparse ? ' · few sessions back then, so read this loosely' : ''}
-          </p>
-        )}
-      </div>
+            {cmp && (
+              <p className="mt-1 text-xs text-tertiary">
+                vs previous {data?.range} days: {cmp.deltaMinutes >= 0 ? '+' : '-'}
+                {fmtMin(Math.abs(cmp.deltaMinutes))}
+                {cmp.deltaPercent != null
+                  ? ` (${cmp.deltaPercent >= 0 ? '+' : ''}${cmp.deltaPercent}%)`
+                  : ''}
+                {cmp.previousSparse ? ' · few sessions back then, so read this loosely' : ''}
+              </p>
+            )}
+          </div>
+        </>
+      )}
 
       {data && data.bestHours.length > 0 && (
         <p className="text-xs text-tertiary">

@@ -25,7 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Every surface uses the single builder.
 - **Test plan:** unit on the builder for each target kind, manual open on three platforms with and without the app installed.
 - **Sources:** `packages/core/src/notification-center/index.ts` (verified), `research/gap6-notifications-reminders-calendar.md` (verified).
-- **Baseline:** `[ ]` no link builder exists.
+- **Baseline:** `[~]` the builder is now owned by `packages/core/src/deep-links/index.ts` (verified by running, 6 cases in `packages/core/tests/deep-links.test.ts`): `buildLink` is the one function every surface calls, it builds an ordinary https link on the base it is given (the app already owns the server address in `DEFAULT_ONLINE_SERVER`, so core does not hold a second copy), the path carries the target and nothing else, `carriesIdentifiers` fails a link with an email, a token or any query, and `parseLink` refuses a lookalike host or a path outside the map. Still open: no surface calls it yet, and the native universal-link and app-link registration is not written.
 - **Arabic and RTL:** the link path is Latin and direction neutral; the fallback line follows interface direction.
 
 ### DPL-002 A notification tap lands on the exact item
@@ -132,7 +132,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] A foreign host never opens in an in-app browser.
 - **Test plan:** unit on the validator, manual open of five bad links, visual check of the screen at 320 px.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no validation exists.
+- **Baseline:** `[~]` the classification is now owned by `packages/core/src/deep-links/validate.ts` (verified by running, 4 cases in `packages/core/tests/deep-link-validate.test.ts`): `validateLink` answers `ok`, `foreign` for another host (a real link, not a broken one), `malformed` for something that is not a web URL, and `unknown_target` for a path the map does not know, which is what a deleted item or an older route looks like. Still open: no landing route uses the verdict, so nothing yet lands on the nearest parent with a line of explanation.
 - **Arabic and RTL:** the screen follows interface direction; a searched Arabic term is passed through unchanged.
 
 ### DPL-006 Route map with a version
@@ -158,7 +158,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] A removed path redirects for two releases.
 - **Test plan:** unit on the coverage fixture and the fallback, review of the redirect list each release.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no map exists.
+- **Baseline:** `[~]` the map is now owned by `packages/core/src/deep-links/map.ts` (verified by running, 4 cases in `packages/core/tests/deep-link-map.test.ts`): `LINK_MAP_VERSION` versions the contract, `LINK_KINDS` and `LINK_ROUTES` give every kind its route, `routeFor` builds the route for an id, and an unknown kind resolves to null rather than a guess. The spec puts this in `packages/core/src/links/`, which is already the internal page-link owner (ambiguity and unlinked scan), so the deep-link work lives in `packages/core/src/deep-links/` instead of forking that name. Still open: native registration of the host, and the route map is not used by any route yet.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### DPL-007 Do not hijack a session in progress
