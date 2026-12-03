@@ -118,9 +118,13 @@ function SlowestList({ slowest, t }: { slowest: QuestionTimeLine[]; t: T }) {
       <ul className="space-y-1 text-sm">
         {slowest.slice(0, 3).map((line) => (
           <li key={line.cardId} className="flex items-start justify-between gap-3">
-            <span className="min-w-0 truncate" dir="auto" title={line.prompt}>
+            {/* `<bdi>` isolates the question and takes its direction from the
+                question itself, so an English question that quotes Arabic keeps
+                its word order inside an Arabic page, and an Arabic one keeps
+                its own inside an English page. */}
+            <bdi className="min-w-0 truncate" title={line.prompt}>
               {line.prompt}
-            </span>
+            </bdi>
             <span className="shrink-0 tabular-nums text-secondary">
               {line.ms === null ? '-' : formatClock(line.ms)}
               {' · '}
