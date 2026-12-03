@@ -1585,7 +1585,8 @@ export const ar: Record<string, string> = {
   'l6.reader.eink.switch': 'وضع الحبر الإلكتروني',
   'l6.reader.eink.switchHint': 'بلا حركة، أسود على أبيض، أنماط بدل الألوان.',
   'l6.reader.eink.dither': 'تنقيط الصور',
-  'l6.reader.a11y.count': '{n, plural, zero {لا تعليقات} one {تعليق واحد} other {# تعليقات}}',
+  'l6.reader.a11y.count':
+    '{n, plural, zero {لا تعليقات} one {تعليق واحد} two {تعليقان} few {# تعليقات} many {# تعليقًا} other {# تعليق}}',
   'l6.reader.a11y.deleted': 'حُذف التعليق.',
   'l6.reader.a11y.undoDelete': 'تراجع',
   'l6.reader.a11y.create': 'ظلّل التحديد',

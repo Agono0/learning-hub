@@ -40,18 +40,18 @@ export const ar: Record<string, string> = {
   'l6x.ahead.blocked':
     'يظهر عرض المراجعة المبكرة عندما لا يكون شيء مستحقًا اليوم. المراجعة المبكرة مع وجود بطاقات مستحقة التفاف على البطاقات الأهم.',
   'l6x.ahead.dueCount':
-    '{count, plural, one {بطاقة واحدة مستحقة اليوم} two {بطاقتان مستحقتان اليوم} few {# بطاقات مستحقة اليوم} other {# بطاقة مستحقة اليوم}}',
+    '{count, plural, zero {لا بطاقات مستحقة اليوم} one {بطاقة واحدة مستحقة اليوم} two {بطاقتان مستحقتان اليوم} few {# بطاقات مستحقة اليوم} many {# بطاقة مستحقة اليوم} other {# بطاقة مستحقة اليوم}}',
   'l6x.ahead.window': 'عدد الأيام',
   'l6x.ahead.windowHint': 'اختر عددًا صحيحًا من الأيام داخل الحدود المسموح بها.',
   'l6x.ahead.price':
     'تُقيَّم كل بطاقة الآن، فيُحسب فاصلها القادم من اليوم، ويكون الدليل خلفها أقصر بيوم عن كل يوم تُسحب فيه.',
   'l6x.ahead.days': 'الأيام المسحوبة',
   'l6x.ahead.dayCount':
-    '{count, plural, one {بطاقة واحدة} two {بطاقتان} few {# بطاقات} other {# بطاقة}}',
+    '{count, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتان} few {# بطاقات} many {# بطاقة} other {# بطاقة}}',
   'l6x.ahead.total':
-    '{count, plural, one {بطاقة واحدة} two {بطاقتان} few {# بطاقات} other {# بطاقة}} خلال {windowDays, plural, one {يوم واحد} two {يومين} few {# أيام} other {# يومًا}}',
+    '{count, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتان} few {# بطاقات} many {# بطاقة} other {# بطاقة}} خلال {windowDays, plural, zero {# يومًا} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يومًا}}',
   'l6x.ahead.none':
-    'لا شيء مستحق خلال {windowDays, plural, one {يوم واحد} two {يومين} few {# أيام} other {# يومًا}}.',
+    'لا شيء مستحق خلال {windowDays, plural, zero {# يومًا} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يومًا}}.',
   'l6x.ahead.loading': 'جارٍ فحص قائمة اليوم',
   'l6x.ahead.error': 'لم تُحمَّل القائمة. لم يتغيّر شيء.',
   'l6x.ahead.refused.queue_not_empty': 'لا تزال قائمة اليوم تحمل بطاقات.',
