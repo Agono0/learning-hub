@@ -35,7 +35,16 @@ const isTauri = process.env.LEARNING_HUB_TARGET === 'tauri'
  * RESOLVE in the browser even though they never execute there. See
  * src/platform/shims/*.
  */
-const NODE_BUILTINS = ['node:fs', 'node:fs/promises', 'node:path', 'node:module', 'node:url']
+const NODE_BUILTINS = [
+  'node:fs',
+  'node:fs/promises',
+  'node:path',
+  'node:module',
+  'node:url',
+  // The hub worker is in the web client bundle too, and its handler registry reaches the mDNS
+  // packet transport, so node:dgram must resolve for the browser even though it never runs there.
+  'node:dgram',
+]
 const browserAliases: Record<string, { browser: string }> = {
   'better-sqlite3': { browser: './src/platform/shims/better-sqlite3.ts' },
   '@sqlite.org/sqlite-wasm': { browser: './src/platform/shims/sqlite-wasm.ts' },

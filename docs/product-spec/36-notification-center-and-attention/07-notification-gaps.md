@@ -23,7 +23,7 @@ Header: collects what the shipped derivation does not cover, found by reading `p
   - [ ] The suite still passes with the existing five cases unchanged.
 - **Test plan:** add cases in the existing `describe('buildNotifications')` block using the `base` fixture.
 - **Sources:** `packages/core/tests/notifications.test.ts` and `packages/core/src/notifications.ts` (read).
-- **Baseline:** [~] five cases exist in `notifications.test.ts`; the six above are absent.
+- **Baseline:** [x] all six behaviours have named cases in `notifications.test.ts`: `tone boundary: 3 days is danger, 4 is warning`, `caps exams at two`, `uses the singular title for exactly one due card`, `streak edge cases give no item`, `orders items exam, due, streak, lesson` and `says the exam is today at zero days`. The "five cases exist" line this entry was written against is stale: the suite has grown to 35 cases across seven describe blocks.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### NTI-162 English-only strings and plural forms (gap)
@@ -48,5 +48,5 @@ Header: collects what the shipped derivation does not cover, found by reading `p
   - [ ] English output is byte-identical to today.
 - **Test plan:** unit tests per locale and count; visual check in RTL.
 - **Sources:** `packages/core/src/notifications.ts` and `apps/web/src/components/NotificationBell.tsx` (read; both hold English literals).
-- **Baseline:** [ ] not built; no locale handling in either file.
-- **Arabic and RTL:** this entry is the Arabic and RTL work for the folder: bidi isolation, plural categories, numerals and the physical `right-0` panel anchor from NTI-101.
+- **Baseline:** [x] built: items carry `titleKey`/`detailKey` with `titleParams`/`detailParams`, and the bell renders them through `createTranslator(locale)`; the message keys live in core and the EN/AR catalog (`l10b-inbox-insights.ts`, including the Arabic zero/one/two/few/many/other plural forms), and `NotificationBell` translates every key through `t()`. The "no locale handling in either file" line this entry was written against is stale. Rule 4 (bidi isolation) shipped in `isolateBidi` in `notifications.ts` with five tests. Still open: rule 5, the OS reminder string is still an English literal in `NotificationBell.tsx`, and rule 6, numerals do not yet follow the folder 13 setting.
+- **Arabic and RTL:** this entry is the Arabic and RTL work for the folder: bidi isolation (built, `isolateBidi`), plural categories (built, all six Arabic categories in the catalog), numerals (open) and the physical `right-0` panel anchor from NTI-101 (open).
