@@ -4354,6 +4354,11 @@ export const workspaceMembers = table(
     removedAt: text('removed_at'),
     /** 'transfer' | 'archive' | 'delete' once removed (ADX-003). */
     removalBranch: text('removal_branch'),
+    /** Set while the member is deactivated (DAC-001): state is 'suspended' and these say why and by whom. */
+    deactivatedAt: text('deactivated_at'),
+    deactivatedBy: text('deactivated_by'),
+    deactivationReason: text('deactivation_reason'),
+
     /**
      * MXP-001 (spec 15.107): the day this member's access lapses on its own, `YYYY-MM-DD` in the
      * workspace's timezone. Null means access does not end by date. The rules live in

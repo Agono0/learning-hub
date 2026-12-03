@@ -264,6 +264,7 @@ import { widgetPresetsMigration } from './295-widget-presets'
 import { libraryReportsMigration } from './296-library-reports'
 import { libraryActionsMigration } from './297-library-actions'
 import { templatePacksMigration } from './298-template-packs'
+import { memberDeactivationMigration } from './320-member-deactivation'
 import { tutorPracticeSessionsMigration } from './333-tutor-practice-sessions'
 import { weaknessSnapshotsMigration } from './334-weakness-snapshots'
 import { quoteOfDayMigration } from './363-quote-of-day'
@@ -559,6 +560,8 @@ export const MIGRATIONS: readonly Migration[] = [
   vaultSecuritySettingsMigration,
   vaultShredLogMigration,
   planChangeRequestsMigration,
+  // Deactivating a member (spec 15.55), number 320.
+  memberDeactivationMigration,
   studySessionsMigration,
   studySessionEditsMigration,
   captureAutoTagPatternsMigration,

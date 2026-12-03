@@ -1393,7 +1393,9 @@ export function createInvite(
     role: input.role,
     expiryDays: input.expiryDays,
     now,
-    existingMember: existing ? { state: existing.state } : null,
+    existingMember: existing
+      ? { state: existing.state, deactivated: existing.deactivatedAt != null }
+      : null,
     pendingInvite: !!pending,
   })
   if (!decision.ok) throw new ValidationError(decision.reason)
