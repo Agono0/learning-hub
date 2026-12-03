@@ -1,7 +1,8 @@
 /**
  * Exam system profiles (spec 24/01 to 24/05). Public surface of the domain:
  * the data model, validation, the assembly and timing bridge, paper scoring,
- * versioning and the bundled starting points.
+ * versioning, the bundled starting points and the portable export/import
+ * document (ARE-009).
  */
 export * from './types'
 export * from './validate'
@@ -11,3 +12,4 @@ export * from './versions'
 export * from './presets'
 export * from './paper'
 export * from './retake'
+export * from './portable'

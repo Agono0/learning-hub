@@ -1178,7 +1178,7 @@ export default function Arena3DPage() {
                 {floater ? (
                   <span
                     key={floater.id}
-                    className={`absolute right-0 text-sm font-bold ${
+                    className={`absolute end-0 text-sm font-bold ${
                       floater.tone === 'crit'
                         ? 'text-amber-500'
                         : floater.tone === 'counter'

@@ -478,6 +478,50 @@ describe('invites (INV-001/002/003)', () => {
   })
 })
 
+describe('recording a domain verification (INV-004 rule 2)', () => {
+  it('refuses a member whose role does not include settings.domains', () => {
+    const { created, owner } = setup()
+    const { domainId } = registerDomain(
+      { workspaceId: created.workspaceId, actorId: owner.id, domain: 'team.com' },
+      { db },
+    )
+    const editorId = 'member-editor'
+    db.insert(workspaceMembers)
+      .values({
+        id: editorId,
+        workspaceId: created.workspaceId,
+        email: 'e@team.com',
+        displayName: 'Editor',
+        role: 'editor',
+        state: 'active',
+        joinedAt: NOW,
+      })
+      .run()
+    expect(() =>
+      markDomainVerified(
+        {
+          workspaceId: created.workspaceId,
+          actorId: editorId,
+          domainId,
+          method: 'dns-txt',
+          ok: true,
+        },
+        { db },
+      ),
+    ).toThrow(/settings.domains/)
+    markDomainVerified(
+      {
+        workspaceId: created.workspaceId,
+        actorId: owner.id,
+        domainId,
+        method: 'dns-txt',
+        ok: true,
+      },
+      { db },
+    )
+  })
+})
+
 describe('custom roles and domains (ADX-002, INV-004)', () => {
   it('creates a custom role capped by the creator (ADX-002 rule 2)', () => {
     const { created, owner } = setup()
@@ -531,7 +575,13 @@ describe('custom roles and domains (ADX-002, INV-004)', () => {
       ),
     ).toThrow(/verify the domain/)
     markDomainVerified(
-      { workspaceId: created.workspaceId, domainId, method: 'dns-txt', ok: true },
+      {
+        workspaceId: created.workspaceId,
+        actorId: owner.id,
+        domainId,
+        method: 'dns-txt',
+        ok: true,
+      },
       { db },
     )
     setDomainJoinEnabled(

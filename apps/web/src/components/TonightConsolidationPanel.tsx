@@ -21,7 +21,7 @@ import {
   ShieldCheck,
   Waves,
 } from 'lucide-react'
-import { Button, Callout, EmptyState, Panel, Skeleton } from '@/ui'
+import { Button, Callout, EmptyState, LoadingStatus, Panel, Skeleton } from '@/ui'
 import { apiSend } from '@/lib/transport'
 
 interface HypnogramSegment {
@@ -222,7 +222,10 @@ export function TonightConsolidationPanel({
         ) : null}
 
         {planMutation.isPending ? (
-          <Skeleton className="h-40" />
+          <div>
+            <LoadingStatus label="Building the plan…" />
+            <Skeleton className="h-40" />
+          </div>
         ) : !plan ? (
           <EmptyState icon={<Moon className="h-6 w-6" />} title="No plan built yet">
             Set your sleep window above and press “Build plan” — the model fits a hypnogram, finds

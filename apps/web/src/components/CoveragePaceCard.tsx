@@ -15,7 +15,7 @@ import { dayKeyInZone, dayLengthHours } from '@learning-hub/core/planning-zones/
 import { apiGet } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useCalendarPrefs } from '@/lib/use-calendar-prefs'
-import { Button, Skeleton, TextField } from '@/ui'
+import { Button, LoadingStatus, Skeleton, TextField } from '@/ui'
 
 type Pace =
   | { kind: 'review-only' }
@@ -146,7 +146,10 @@ export function CoveragePaceCard({ courseId }: { courseId: number }) {
       ) : q.data ? (
         body(q.data)
       ) : (
-        <Skeleton className="h-12 w-full rounded-xl" />
+        <div>
+          <LoadingStatus label="Loading your pace…" />
+          <Skeleton className="h-12 w-full rounded-xl" />
+        </div>
       )}
     </section>
   )

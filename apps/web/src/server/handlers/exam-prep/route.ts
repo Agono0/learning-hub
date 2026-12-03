@@ -9,7 +9,8 @@
  *   GET /api/exam-prep?examId=3
  *   GET /api/exam-prep?date=2026-12-01&title=Final
  *   optional: target=0.85, perDay=30, minGain=0.01, maxReviewsPerCard=3,
- *             rest=0,6 (UTC weekdays, 0 = Sunday), deckIds=1,2
+ *             rest=0,6 (UTC weekdays, 0 = Sunday), deckIds=1,2,
+ *             mode=cram, cramWindow=3 (cram mode, PLN-124)
  */
 import { z } from 'zod'
 import { runExamPrep } from '@learning-hub/db'
@@ -39,6 +40,9 @@ const querySchema = z.object({
   maxReviewsPerCard: z.coerce.number().int().min(1).max(10).default(3),
   rest: csvInts(0, 6, 7).optional(),
   deckIds: csvInts(1, Number.MAX_SAFE_INTEGER, 200).optional(),
+  /** Cram mode (PLN-124): gain per minute instead of due order, only inside the window. */
+  mode: z.enum(['normal', 'cram']).default('normal'),
+  cramWindow: z.coerce.number().int().min(1).max(14).optional(),
 })
 
 function fail(status: number, error: string) {

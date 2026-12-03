@@ -33,13 +33,18 @@ import {
   type PublicUploadRules,
   type UploadItem,
 } from '@/lib/form-fill'
+import { MotionSurface } from '@/motion'
 import { Button, Callout, ErrorSummary, TextArea, TextField, SelectField } from '@/ui'
 import { useAnnounce } from '@/ui/LiveAnnouncer'
 
 interface PublicForm {
-  state: 'published' | 'closed'
+  state: 'published' | 'closed' | 'scheduled'
   title: string
   reason?: string
+  /** SOP-002: a scheduled form answers with the moment and no questions. */
+  opensAt?: string | null
+  timezone?: string
+  openingText?: string
   description?: string
   language?: string
   consentText?: string
@@ -199,6 +204,11 @@ export function PublishedForm({
           setErrors(list)
           setAttempt((n) => n + 1)
         } else setNotice(d.formError ?? t.checkAnswers)
+      } else if (e instanceof HubApiError && e.status === 409) {
+        // SOP-001 rule 2: the moment arrived late on this device's clock, or
+        // the owner set one while the page was open. The server is the truth.
+        const detail = e.detail as { opensAt?: string | null } | undefined
+        setForm((f) => (f ? { ...f, state: 'scheduled', opensAt: detail?.opensAt ?? null } : f))
       } else if (e instanceof HubApiError && e.status === 410) {
         setForm((f) => (f ? { ...f, state: 'closed', reason: 'switch' } : f))
       } else {
@@ -227,6 +237,19 @@ export function PublishedForm({
       <main className="mx-auto max-w-xl p-4">
         <h1 className="text-xl font-semibold">{t.notAvailable}</h1>
         <p>{t.notAvailableBody}</p>
+      </main>
+    )
+  if (form.state === 'scheduled')
+    return (
+      <main dir={dir} lang={t.lang} className="mx-auto max-w-xl p-4">
+        <MotionSurface id="forms.pre-open" as="section" className="space-y-2">
+          <h1 className="text-xl font-semibold">{form.title}</h1>
+          {form.description ? <p>{form.description}</p> : null}
+          <p role="status">
+            {t.opensAt(form.openingText || (form.opensAt ?? ''), form.timezone ?? '')}
+          </p>
+          <p className="text-sm text-tertiary">{t.opensAtHint}</p>
+        </MotionSurface>
       </main>
     )
   if (form.state === 'closed')

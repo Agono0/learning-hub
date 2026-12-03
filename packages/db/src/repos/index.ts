@@ -168,6 +168,7 @@ export * as studyDaysRepo from './study-days'
 export * as tagsRepo from './tags'
 export * from './link-events'
 export * as bookmarksRepo from './bookmarks'
+export * as collectionsRepo from './collections'
 export * from './canvas-views'
 export * from './graph-presets'
 export * from './graph-facts'
@@ -225,6 +226,9 @@ export * as planRequestsRepo from './plan-requests'
 export * as trustedPeersRepo from './trusted-peers'
 export * from './announcements'
 export * as captureRulesRepo from './capture-rules'
+export * as inkRepo from './ink'
+export * as readerHighlightsRepo from './reader-highlights'
+export * as readingStateRepo from './reading-state'
 export * as captureAutoTagsRepo from './capture-auto-tags'
 export * as captureUsageRepo from './capture-usage'
 
@@ -277,6 +281,7 @@ export * as tutorPracticeSessionsRepo from './tutor-practice-sessions'
 
 // ==== lane A17 / spec 24 corpus additions (append-only region) ==================
 export * from './exam-corpus'
+export * from './exam-passages'
 // ==== end lane A17 / spec 24 corpus additions ==================================
 export * as sitesRepo from './sites'
 export * as siteNavRepo from './site-nav'
@@ -284,6 +289,8 @@ export * as pagePresenceRepo from './page-presence'
 export * as collabOpsRepo from './collab-ops'
 export * from './page-template-applications'
 export * from './link-ambiguity'
+export * from './comment-inbox'
+export * from './page-relations'
 export * from './invites'
 
 // ==== lane 11b / spec 10.47: a personal note on a card (append-only region) ==================
@@ -308,6 +315,10 @@ export * from './saved-selections'
 // ==== lane 11 / spec 11: workspace access revision (append-only region) ======================
 export * from './workspace-access'
 // ==== end lane 11b / spec 10.99 additions ===================================================
+
+export * from './one-time-secrets'
+export * from './prep-plan-versions'
+
 export * as weaknessSnapshotsRepo from './weakness-snapshots'
 export * from './card-reports'
 export * from './search-index'
