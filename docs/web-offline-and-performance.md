@@ -60,10 +60,17 @@ does not:
 
 - `sendOrQueue` (`src/lib/offline-writes.ts:45`) has no production caller. It is referenced by this
   file and nowhere else in the tree.
-- `apiSend` sends and throws. It persists nothing, and roughly sixty components call it directly,
-  so a save attempted with the server down fails at the call site and the edit is lost. Whether the
-  person sees an error depends on whether that particular component catches the throw; either way
-  nothing keeps the write.
+- `apiSend` sends and throws. It persists nothing, and 412 call sites in 201 files call it
+  directly. Classified by what each site does with a failure: 256 show the person something (62%),
+  102 show nothing visible (25%), and 54 never handle the failure at all (13%). So a save attempted
+  with the server down fails at the call site and the edit is lost; whether the person sees an error
+  depends on whether that particular component catches the throw. The largest single group is 74
+  react-query mutations with no `onError` whose error is never read in the file, which is a
+  mechanical sweep; the 32 bare awaits with no catch in the chain need a decision per site. There is
+  no global net underneath them either: `Providers` sets query defaults and nothing else, so a
+  mutation without `onError` has nowhere to surface, and escaped rejections go to telemetry rather
+  than to the person. A failed write is therefore silent, and silent in a way that reports to a
+  dashboard rather than to the person who lost the edit.
 
 The two durable queues that do work are the capture outbox (`src/lib/capture-outbox-store.ts`,
 SWK-002) and marketplace installs. Neither of them carries an ordinary edit.
