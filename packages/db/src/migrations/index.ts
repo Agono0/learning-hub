@@ -200,6 +200,8 @@ import { readingPositionsMigration } from './388-reading-positions'
 import { readingBookmarksMigration } from './389-reading-bookmarks'
 import { pdfPagesMigration } from './390-pdf-pages'
 import { sitesMigration } from './397-sites'
+import { siteDatabasesMigration } from './398-site-databases'
+import { siteAssetsMigration } from './399-site-assets'
 import { mentionIgnoresMigration } from './289-mention-ignores'
 import { linkStatsCacheMigration } from './290-link-stats-cache'
 import { presenceSessionsMigration } from './391-presence-sessions'
@@ -585,6 +587,8 @@ export const MIGRATIONS: readonly Migration[] = [
   commentInboxMigration,
   commentModerationMigration,
   sitesMigration,
+  siteDatabasesMigration,
+  siteAssetsMigration,
   inboundEndpointsMigration,
   platformIntakeLogMigration,
   importManifestsMigration,
