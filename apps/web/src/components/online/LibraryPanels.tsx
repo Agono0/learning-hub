@@ -540,23 +540,42 @@ interface ChecklistAnswer {
   record?: { completedBy: string; completedAt: number }
 }
 
-const ROW_WORDS: Readonly<Record<string, string>> = {
-  default_design: 'A default design is set for this workspace',
-  policy_set: 'The design policy is in place',
-  member_theme_decided: 'You have decided whether members may pick their own theme',
-  contrast_minimum: 'You have chosen the contrast minimum',
-  audit_enabled: 'Audit is on, so every change is recorded',
-  exit_plan: 'You have written down how to switch shared designs off again',
+/** One line per checklist row: what it asks, and the control for the rows only a person can answer. */
+const ROWS: Readonly<Record<string, { words: string; answer: keyof AnswersView | null }>> = {
+  default_design: { words: 'A default design is set for this workspace', answer: null },
+  policy_set: { words: 'The design policy is in place', answer: null },
+  member_theme_decided: {
+    words: 'Members may choose their own theme',
+    answer: 'memberThemeDecided',
+  },
+  contrast_minimum: { words: 'We have chosen a contrast minimum', answer: 'contrastMinimumChosen' },
+  audit_enabled: { words: 'Audit is on, so every change is recorded', answer: null },
+  exit_plan: {
+    words: 'We have written down how to switch sharing off again',
+    answer: 'exitPlanStated',
+  },
+}
+
+interface AnswersView {
+  memberThemeDecided: boolean
+  contrastMinimumChosen: boolean
+  exitPlanStated: boolean
+}
+
+/** The state of one row, in words: a bare mark reads as uncertainty rather than as an answer. */
+function stateWords(row: ChecklistRowView): string {
+  if (row.verified) return row.satisfied ? 'checked by the app' : 'the app cannot see this yet'
+  return row.satisfied ? 'you answered this' : 'not answered yet'
 }
 
 /**
  * The checklist before a workspace turns shared designs on: three rows the app verifies itself and
- * three only an admin can answer. The route refuses a partial checklist, so this panel cannot
- * pretend the rollout is ready.
+ * three only an admin can answer, each with its control on the row it answers. The route refuses a
+ * partial checklist, so this panel cannot pretend the rollout is ready.
  */
 export function GovernanceChecklistPanel() {
   const qc = useQueryClient()
-  const [answers, setAnswers] = useState({
+  const [answers, setAnswers] = useState<AnswersView>({
     memberThemeDecided: false,
     contrastMinimumChosen: false,
     exitPlanStated: false,
@@ -596,47 +615,34 @@ export function GovernanceChecklistPanel() {
       <div>
         <h3 className="font-bold">Before your workspace shares designs</h3>
         <p className="text-xs text-tertiary">
-          Sharing stays off until every line is ticked. Three of these the app checks itself; the
-          other three are yours to answer.
+          Sharing stays off until every row is answered. Three of these the app checks itself; the
+          other three are yours to tick.
         </p>
       </div>
-      <ul className="space-y-1 text-sm">
-        {rows.map((row) => (
-          <li key={row.item} className="flex items-start gap-2">
-            <span aria-hidden="true">{row.verified ? (row.satisfied ? '✓' : '•') : '?'}</span>
-            <span>
-              {ROW_WORDS[row.item] ?? row.item}
-              {row.verified ? null : <em className="text-tertiary"> (you answer this one)</em>}
-            </span>
-          </li>
-        ))}
+      <ul className="space-y-2 text-sm">
+        {rows.map((row) => {
+          const entry = ROWS[row.item]
+          const answerKey = entry?.answer ?? null
+          return (
+            <li key={row.item} className="flex items-start justify-between gap-3">
+              <span className="flex items-start gap-2">
+                {answerKey === null ? (
+                  <span aria-hidden="true">{row.satisfied ? '✓' : '·'}</span>
+                ) : (
+                  <input
+                    type="checkbox"
+                    checked={answers[answerKey]}
+                    aria-label={entry?.words ?? row.item}
+                    onChange={(e) => setAnswers({ ...answers, [answerKey]: e.target.checked })}
+                  />
+                )}
+                <span>{entry?.words ?? row.item}</span>
+              </span>
+              <span className="shrink-0 text-xs text-tertiary">{stateWords(row)}</span>
+            </li>
+          )
+        })}
       </ul>
-      <div className="space-y-1 text-sm">
-        <label className="flex items-center gap-2">
-          <input
-            type="checkbox"
-            checked={answers.memberThemeDecided}
-            onChange={(e) => setAnswers({ ...answers, memberThemeDecided: e.target.checked })}
-          />
-          Members may choose their own theme
-        </label>
-        <label className="flex items-center gap-2">
-          <input
-            type="checkbox"
-            checked={answers.contrastMinimumChosen}
-            onChange={(e) => setAnswers({ ...answers, contrastMinimumChosen: e.target.checked })}
-          />
-          We have chosen a contrast minimum
-        </label>
-        <label className="flex items-center gap-2">
-          <input
-            type="checkbox"
-            checked={answers.exitPlanStated}
-            onChange={(e) => setAnswers({ ...answers, exitPlanStated: e.target.checked })}
-          />
-          We have written down how to switch sharing off
-        </label>
-      </div>
       <Button onClick={() => submit.mutate()} disabled={submit.isPending}>
         {submit.isPending ? 'Checking…' : 'Clear the checklist'}
       </Button>

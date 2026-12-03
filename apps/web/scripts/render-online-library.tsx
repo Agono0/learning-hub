@@ -78,7 +78,6 @@ client.setQueryData(['online-themes'], {
 
 const { t } = createTranslator('en')
 const explore = NAV.find((group) => group.group === 'Explore')
-const onlineItem = explore?.items.find((item) => item.href === '/online')
 
 // The real navigation model, so the shot shows the /online entry the app will show, with the label
 // it takes from the catalog rather than a word typed here.
@@ -111,11 +110,6 @@ const sidebar = h(
       ),
     ),
   ),
-  h(
-    'p',
-    { className: 'mt-2 text-[11px] text-faint' },
-    onlineItem ? '/online, from the nav model' : 'MISSING /online ENTRY',
-  ),
 )
 
 const body = renderToStaticMarkup(
@@ -129,7 +123,7 @@ const body = renderToStaticMarkup(
       h(
         'main',
         { className: 'mx-auto max-w-3xl space-y-6 p-8' },
-        h('h1', { className: 'text-xl font-bold' }, 'Community Library'),
+        h('h1', { className: 'text-xl font-bold' }, 'Online Hub'),
         h(LibraryStatusChip),
         // The listed item: its licence and its score, as the library card shows them.
         h(

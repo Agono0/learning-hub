@@ -143,7 +143,7 @@ export default function OnlinePage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Online Engagement Hub"
+        title="Online Hub"
         subtitle="Live study rooms, multiplayer boss raids, community deck & course library, and accountability buddies."
         actions={
           <div className="flex items-center gap-2">
