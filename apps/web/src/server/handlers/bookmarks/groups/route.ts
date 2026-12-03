@@ -14,7 +14,7 @@ const postSchema = z.object({ name: z.string().min(1).max(200) })
 
 export const POST = withRoute(async (req: Request) => {
   const workspaceId = pageScope(req)
-  const principal = requirePrincipal(req, { workspaceId })
+  const principal = requirePrincipal(req, { allowMember: true, workspaceId })
   const body = await readJson(req, postSchema)
   const result = bookmarksRepo.createGroup({ workspaceId, userId: principal.actorId }, body.name)
   if (!result.ok) return Response.json({ ok: false, error: result.error }, { status: 400 })

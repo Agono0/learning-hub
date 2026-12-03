@@ -25,6 +25,45 @@ export const en: Record<string, string> = {
   'deletions.type.note': 'Note',
   'deletions.type.canvas': 'Canvas',
   'nearby.title': 'Nearby devices',
+  // A device that fell behind the stream missed changes from the other device. Said as what
+  // happened to the reader's data, not as a cursor problem.
+  'nearby.held.gap':
+    'Some changes from your other devices did not arrive. This device will pick them up the next time it syncs.',
+  // The queue behind that warning: how much is still waiting, and a way to ask again now.
+  'nearby.held.title': 'History still arriving',
+  'nearby.held.waiting':
+    '{count, plural, one {Waiting on # item} other {Waiting on # items}}',
+  'nearby.held.none': 'Nothing is waiting.',
+  'nearby.held.check': 'Check now',
+  'nearby.held.reason': 'Reason: {reason}',
+  // What a merge decided, kept after the session that decided it (LSYN-033).
+  'nearby.conflicts.title': 'Merge conflicts',
+  'nearby.conflicts.line': '{table} · {field} · {time}',
+  'nearby.conflicts.keepLocal': 'Keep mine',
+  'nearby.conflicts.keepRemote': 'Keep theirs',
+  'nearby.conflicts.keepBoth': 'Keep both',
+  // What the sync history costs on this device, and what can be done about it (LSYN-030).
+  'nearby.historyStorage.title': 'Sync history',
+  'nearby.historyStorage.line':
+    '{events, plural, one {# event} other {# events}} and {sessions, plural, one {# session} other {# sessions}} kept on this device',
+  'nearby.historyStorage.recent':
+    '{count, plural, one {# history entry} other {# history entries}} added in the last {days, plural, one {# day} other {# days}}',
+  'nearby.historyStorage.attention':
+    '{count, plural, one {# paired device needs attention} other {# paired devices need attention}}',
+  'nearby.historyStorage.gap':
+    'A listener lost its place: the history was trimmed past its cursor.',
+  'nearby.historyStorage.search.label': 'Search the sync history',
+  'nearby.historyStorage.search.action': 'Search',
+  'nearby.historyStorage.search.found':
+    '{count, plural, one {# match in the sync history} other {# matches in the sync history}}',
+  'nearby.historyStorage.clear': 'Clear sync history',
+  'nearby.historyStorage.clear.title': 'Clear the sync history?',
+  'nearby.historyStorage.clear.body':
+    'This forgets {events, plural, one {# event} other {# events}} and {sessions, plural, one {# session} other {# sessions}} on this device. Your synced content is not touched.',
+  'nearby.historyStorage.clear.confirm': 'Clear it',
+  'nearby.historyStorage.clear.cancel': 'Keep it',
+  'nearby.preview.line':
+    'A sync now would offer {rows, plural, one {# row} other {# rows}} across {tables, plural, one {# table} other {# tables}}',
   'nearby.subtitle':
     'Pair another device to sync content directly over your local network. Nothing leaves your home network.',
   'nearby.loading': 'Loading devices',
@@ -86,6 +125,8 @@ export const en: Record<string, string> = {
   'nearby.error.body': 'Check the connection and try again.',
   'nearby.retry': 'Try again',
   'nearby.session.start': 'Sync now',
+  'nearby.session.join': 'Join',
+  'nearby.sync.versionMismatch': 'Those two versions cannot sync. Update the older one first.',
   'nearby.session.active.title': 'Sync in progress',
   'nearby.session.state.connecting': 'Connecting',
   'nearby.session.state.connected': 'Connected',
@@ -151,6 +192,39 @@ export const ar: Record<string, string> = {
   'deletions.type.note': 'ملاحظة',
   'deletions.type.canvas': 'لوحة',
   'nearby.title': 'الأجهزة القريبة',
+  'nearby.held.gap':
+    'لم تصل بعض التغييرات من أجهزتك الأخرى. سيلتقطها هذا الجهاز في المرة القادمة التي يزامن فيها.',
+  'nearby.held.title': 'سجل لم يصل بعد',
+  'nearby.held.waiting':
+    '{count, plural, zero {لا شيء بالانتظار} one {بانتظار عنصر واحد} two {بانتظار عنصرين} few {بانتظار # عناصر} many {بانتظار # عنصرٍ} other {بانتظار # عنصرٍ}}',
+  'nearby.held.none': 'لا شيء بالانتظار.',
+  'nearby.held.check': 'تحقق الآن',
+  'nearby.held.reason': 'السبب: {reason}',
+  'nearby.conflicts.title': 'تعارضات الدمج',
+  'nearby.conflicts.line': '{table} · {field} · {time}',
+  'nearby.conflicts.keepLocal': 'احتفظ بنسختي',
+  'nearby.conflicts.keepRemote': 'احتفظ بنسخة الجهاز الآخر',
+  'nearby.conflicts.keepBoth': 'احتفظ بالنسختين',
+  'nearby.historyStorage.title': 'سجل المزامنة',
+  'nearby.historyStorage.line':
+    '{events, plural, zero {لا أحداث} one {حدث واحد} two {حدثان} few {# أحداث} many {# حدثًا} other {# حدث}} و{sessions, plural, zero {لا جلسات} one {جلسة واحدة} two {جلستان} few {# جلسات} many {# جلسة} other {# جلسة}} محفوظة على هذا الجهاز',
+  'nearby.historyStorage.recent':
+    '{count, plural, zero {لا إدخالات في السجل} one {إدخال واحد في السجل} two {إدخالان في السجل} few {# إدخالات في السجل} many {# إدخالًا في السجل} other {# إدخال في السجل}} خلال آخر {days, plural, zero {# يوم} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}',
+  'nearby.historyStorage.attention':
+    '{count, plural, zero {لا أجهزة مقترنة تحتاج إلى انتباه} one {جهاز مقترن واحد يحتاج إلى انتباه} two {جهازان مقترنان يحتاجان إلى انتباه} few {# أجهزة مقترنة تحتاج إلى انتباه} many {# جهازًا مقترنًا يحتاج إلى انتباه} other {# جهاز مقترن يحتاج إلى انتباه}}',
+  'nearby.historyStorage.gap': 'فقد أحد المستمعين موضعه: تم تقليم السجل إلى ما بعد مؤشره.',
+  'nearby.historyStorage.search.label': 'ابحث في سجل المزامنة',
+  'nearby.historyStorage.search.action': 'بحث',
+  'nearby.historyStorage.search.found':
+    '{count, plural, zero {لا نتائج في سجل المزامنة} one {نتيجة واحدة في سجل المزامنة} two {نتيجتان في سجل المزامنة} few {# نتائج في سجل المزامنة} many {# نتيجة في سجل المزامنة} other {# نتيجة في سجل المزامنة}}',
+  'nearby.historyStorage.clear': 'مسح سجل المزامنة',
+  'nearby.historyStorage.clear.title': 'هل تريد مسح سجل المزامنة؟',
+  'nearby.historyStorage.clear.body':
+    'على هذا الجهاز {events, plural, zero {لا أحداث} one {حدث واحد} two {حدثان} few {# أحداث} many {# حدثًا} other {# حدث}} و{sessions, plural, zero {لا جلسات} one {جلسة واحدة} two {جلستان} few {# جلسات} many {# جلسة} other {# جلسة}} في سجل المزامنة. لن يُمس المحتوى المزامن.',
+  'nearby.historyStorage.clear.confirm': 'امسحه',
+  'nearby.historyStorage.clear.cancel': 'أبقه',
+  'nearby.preview.line':
+    'المزامنة الآن ستعرض {rows, plural, zero {لا صفوف} one {صفًا واحدًا} two {صفين} few {# صفوف} many {# صفًا} other {# صفٍّ}} في {tables, plural, zero {لا جداول} one {جدول واحد} two {جدولين} few {# جداول} many {# جدولٍ} other {# جدولٍ}}',
   'nearby.subtitle':
     'اقرن جهازًا آخر لمزامنة المحتوى مباشرة عبر شبكتك المحلية. لا شيء يخرج من شبكة المنزل.',
   'nearby.loading': 'جارٍ تحميل الأجهزة',
@@ -211,6 +285,8 @@ export const ar: Record<string, string> = {
   'nearby.error.body': 'تحقق من الاتصال وحاول مرة أخرى.',
   'nearby.retry': 'إعادة المحاولة',
   'nearby.session.start': 'زامن الآن',
+  'nearby.session.join': 'انضم',
+  'nearby.sync.versionMismatch': 'هاتان النسختان لا تتزامنان. حدّث الأقدم أولًا.',
   'nearby.session.active.title': 'جارٍ المزامنة',
   'nearby.session.state.connecting': 'جارٍ الاتصال',
   'nearby.session.state.connected': 'تم الاتصال',

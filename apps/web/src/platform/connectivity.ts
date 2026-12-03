@@ -56,6 +56,49 @@ export interface ConnectionResult {
 export const INITIAL_CONNECTION: FlapState = { stable: 'online', transitions: [] }
 
 /**
+ * The signals this shell can actually measure. `navigator.onLine` is the only one anything produces
+ * today: nothing probes a third party and nothing records whether our API answered, so those two
+ * arrive as null. A null means "not measured", never "false" — the shell does not invent evidence.
+ */
+export interface ShellSignals {
+  platformOnline: boolean
+  probeReachable: boolean | null
+  apiReachable: boolean | null
+}
+
+/** The signals the shell has today: the platform's own answer, and nothing else yet. */
+export function shellSignals(platformOnline: boolean): ShellSignals {
+  return { platformOnline, probeReachable: null, apiReachable: null }
+}
+
+/**
+ * The signals the engine reads, with each unmeasured one standing in as the platform's own answer.
+ *
+ * With no probe, `navigator.onLine` is the only evidence there is, so it stands for both: a device
+ * that says it is offline is offline, and a device that says it is online is online. That is exactly
+ * what the banner showed when it read `navigator.onLine` itself, which is why wiring it to this
+ * module changes nothing a reader sees until something produces a probe or an API answer.
+ */
+export function connectionSignalsOf(signals: ShellSignals): ConnectionSignals {
+  return {
+    platformOnline: signals.platformOnline,
+    probeReachable: signals.probeReachable ?? signals.platformOnline,
+    apiReachable: signals.apiReachable ?? signals.platformOnline,
+  }
+}
+
+/** How much of the state rests on measurement rather than on the platform's own claim. */
+export type ConnectionBasis = 'platform-only' | 'partial' | 'all-signals'
+
+/** Which signals were measured, so a reader can tell a state from evidence from a state from a default. */
+export function connectionBasisOf(signals: ShellSignals): ConnectionBasis {
+  const measured = (signals.probeReachable === null ? 0 : 1) + (signals.apiReachable === null ? 0 : 1)
+  if (measured === 2) return 'all-signals'
+  if (measured === 1) return 'partial'
+  return 'platform-only'
+}
+
+/**
  * Reads the signals, holds the state through a flap, and says what the reader should see.
  *
  * Offline needs the platform signal and the probe to agree, because a device that says it is online

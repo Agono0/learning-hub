@@ -354,6 +354,8 @@ export default function DashboardPage() {
           doc={layout.doc}
           bp={bp}
           unsupportedLabel={tr('designer.layout.unsupported')}
+          direction={textDir === 'rtl' ? 'rtl' : 'ltr'}
+          titles={Object.fromEntries(widgets.map((w) => [w.id, c(`dash.widget.${w.id}`, w.title)]))}
           render={(widgetId) => {
             const w = widgets.find((x) => x.id === widgetId)
             if (!w) return null

@@ -93,7 +93,7 @@ const GROUP_ORDER = ['captures', 'notes', 'reading', 'cards'] as const
  * shown alongside the keyword-split results when no AI planner is configured.
  * Guidance, never a gate — results stay visible above and below.
  */
-function SearchTipsStrip() {
+function SearchTipsStrip({ t }: { t: ReturnType<typeof createTranslator>['t'] }) {
   const { data } = useQuery<ManualEnvelope>({
     queryKey: ['ai-transport-manual', 'nl-search'],
     queryFn: () => apiGet<ManualEnvelope>('/api/ai/transport?feature=nl-search'),
@@ -104,7 +104,7 @@ function SearchTipsStrip() {
   return (
     <details className="mt-2 rounded-lg border border-neutral-200 p-2.5 text-xs dark:border-(--hub-border)">
       <summary className="cursor-pointer text-neutral-600 dark:text-secondary">
-        Search tips — {m.title}
+        {t('search.tips.heading', { title: m.title })}
       </summary>
       <p className="mt-1.5 text-tertiary">{m.summary}</p>
       <ol className="mt-1.5 list-decimal space-y-1 ps-5 text-tertiary">
@@ -393,7 +393,7 @@ function SearchPageInner() {
               )}
             </div>
           )}
-          {nl?.needsSetup && <SearchTipsStrip />}
+          {nl?.needsSetup && <SearchTipsStrip t={t} />}
 
           {/* Scope selector (QRY-006 rule 5): a scope is a group of kinds, and choosing one asks the
               server for that group only — 25 hits a page instead of the capped overview. */}

@@ -2,7 +2,6 @@
 import { useConfirm } from '@/components/ui/use-confirm'
 import React, { useEffect, useRef, useState } from 'react'
 import {
-  PROPERTY_TYPES,
   findDuplicates,
   loadViewConfig,
   supportsUnique,
@@ -16,6 +15,7 @@ import {
 } from '@learning-hub/core/databases/index'
 import { apiGet, apiSend } from '@/lib/transport'
 import { createTranslator } from '@learning-hub/core/i18n/index'
+import { PropertyTypeOptions } from './PropertyTypeOptions'
 import { useAppFormatters } from '@/lib/format'
 import { useStoredSetting } from '@/lib/settings-store'
 import {
@@ -289,7 +289,7 @@ export function DatabaseWorkspace() {
   }
 
   return (
-    <main
+    <div
       className="mx-auto max-w-7xl px-4 pt-8 pb-28 text-neutral-900 sm:px-6 dark:text-neutral-100"
       onClickCapture={carryPageScope}
       onAuxClickCapture={carryPageScope}
@@ -922,8 +922,12 @@ export function DatabaseWorkspace() {
             >
               {t('database.workspace.previousRows')}
             </button>
-            <span role="status" dir="ltr">
-              {result.total ? offset + 1 : 0} to {offset + result.rows.length} of {result.total}
+            <span role="status" dir="auto">
+              {t('database.workspace.rowRange', {
+                from: result.total ? offset + 1 : 0,
+                to: offset + result.rows.length,
+                total: result.total,
+              })}
             </span>
             <button
               className={control}
@@ -970,11 +974,7 @@ export function DatabaseWorkspace() {
                   value={propertyType}
                   onChange={(e) => setPropertyType(e.target.value as PropertyType)}
                 >
-                  {PROPERTY_TYPES.filter((t) => t !== 'title').map((t) => (
-                    <option key={t} value={t}>
-                      {t}
-                    </option>
-                  ))}
+                  <PropertyTypeOptions t={t} />
                 </select>
               </label>
               <button className={`${control} self-end`} disabled={busy}>
@@ -1113,6 +1113,6 @@ export function DatabaseWorkspace() {
         </p>
       )}
       {confirmDialog}
-    </main>
+    </div>
   )
 }

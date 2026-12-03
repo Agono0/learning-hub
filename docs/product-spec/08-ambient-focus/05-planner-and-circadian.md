@@ -28,7 +28,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Empty days show suggestions, not filler.
 - **Test plan:** unit (input assembly and capacity math), handler (generate twice), UI (capacity change).
 - **Sources:** our design; `../research/wonderspace-inventory-04-tasks.md` (task panel behavior as an idea input only).
-- **Baseline:** `[~]` `apps/web/app/planner/page.tsx` exists; the input model above is not confirmed.
+- **Baseline:** `[~]` partly built 2026-12-01. `apps/web/app/planner/page.tsx` exists, and `packages/core/src/planner/inputs.ts` now has the input model: `assemblePlan` takes the four inputs and counts each once (due reviews estimated at `REVIEW_ESTIMATE_MINUTES` each and labelled `estimated` when no card was loaded to measure them), `taskEntersPlan` takes a task marked today or due inside a seven day horizon, with overdue work still counted, `clampCapacity` keeps capacity between 30 and 600 minutes from a default of 120, `capacityVerdict` warns only past twenty percent over and never truncates, `inputsSummary` prints the arithmetic ("due 42, tasks 3, capacity 120 min, planned 118 min"), `emptyDaySuggestions` returns three actions for an empty day, and `regenerationNeedsConfirmation` asks before a plan the user started is reshuffled. Tests: `packages/core/tests/planner-inputs.test.ts`. What is still open: the `daily_plans` table, `POST /api/planner/generate`, the `plan.generated` and `plan.regenerated` events, the inputs summary and capacity control in the page.
 - **Arabic and RTL:** Times use the locale clock, the plan list mirrors, and mixed Arabic and English task titles keep their own direction.
 
 ### AMB-501 [~] Energy fit by time of day

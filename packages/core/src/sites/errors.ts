@@ -16,6 +16,7 @@ export type SiteErrorCode =
   | 'nav_depth'
   | 'redirect_loop'
   | 'query_short'
+  | 'confirm_required'
 
 export class SiteError extends Error {
   constructor(

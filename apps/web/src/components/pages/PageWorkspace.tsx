@@ -17,6 +17,7 @@ import { Favorites } from './Favorites'
 import { usePins } from './usePins'
 import { commandBus } from '@/lib/command-bus'
 import { acknowledgeEdit, noteSaveFailure, queueEdit } from '@/lib/sync-state'
+import { sendOrQueue } from '@/lib/offline-writes'
 import { LinksPanel } from './LinksPanel'
 import { RelatedPanel } from './RelatedPanel'
 import { PageWorkflow } from './PageWorkflow'
@@ -44,8 +45,10 @@ import { WorkspaceHomePanel } from './WorkspaceHomePanel'
 import { AuditLogPanel } from './AuditLogPanel'
 import { LinkTypesPanel } from './LinkTypesPanel'
 import { TemplateGalleryPanel } from './TemplateGallery'
+import { NewPageStarterPicker } from './NewPageStarterPicker'
 import { NewPageSettingsPanel } from './NewPageSettingsPanel'
 import { PageIdentityPanel } from './PageIdentityPanel'
+import { ScreenFooterLine, ScreenHeaderLine } from './PageLinesMount'
 import { WorkspaceBackupPanel } from './WorkspaceBackupPanel'
 import { BackupHealthPanel } from './BackupHealth'
 import { A11yPanel } from './A11yPanel'
@@ -111,6 +114,8 @@ export function PageWorkspace() {
   // The share dialog stays closed until the reader asks for it, so opening a page never fetches it.
   const [shareOpen, setShareOpen] = useState(false)
   const [helpOpen, setHelpOpen] = useState(false)
+  // The starter picker replaces the old one-click empty page; it closes as soon as a card is chosen.
+  const [starterOpen, setStarterOpen] = useState(false)
   useEffect(() => {
     const readRoute = async () => {
       if (dirtyRef.current) {
@@ -503,7 +508,7 @@ export function PageWorkspace() {
   const blocksOn = blocksEditorEnabled() && !readOnly
   bodyRef.current = { markdown, caret, readOnly }
   return (
-    <main
+    <div
       dir={translator.dir}
       className="mx-auto max-w-7xl px-4 pt-8 pb-28 text-neutral-900 sm:px-6 dark:text-neutral-100"
     >
@@ -577,19 +582,33 @@ export function PageWorkspace() {
               className={classes}
               disabled={busy || !workspaceId}
               onClick={async () => {
-                if (await mayLeave())
-                  void action(async () => {
-                    const r = await pagesRequest<{ page: Page }>('pages', workspaceId, 'POST', {
-                      title: 'Untitled page',
-                    })
-                    await refresh(workspaceId)
-                    navigatePage(r.page.id)
-                  })
+                // The new page button asks what to start from before it creates anything, so a
+                // learner is not dropped into an empty body with only a title (PGS-124 rule 5).
+                if (await mayLeave()) setStarterOpen(true)
               }}
             >
               {tr('pagesWs.newPage')}
             </button>
           </div>
+          <NewPageStarterPicker
+            open={starterOpen}
+            disabled={busy || !workspaceId}
+            locale={typeof navigator === 'undefined' ? 'en' : navigator.language}
+            onClose={() => setStarterOpen(false)}
+            onPick={(starterId) => {
+              setStarterOpen(false)
+              void action(async () => {
+                const r = await pagesRequest<{ page: Page }>(
+                  'pages',
+                  workspaceId,
+                  'POST',
+                  starterId ? { starterId } : { title: 'Untitled page' },
+                )
+                await refresh(workspaceId)
+                navigatePage(r.page.id)
+              })
+            }}
+          />
           <VaultPanel
             workspaceId={workspaceId}
             pages={pages}
@@ -893,6 +912,11 @@ export function PageWorkspace() {
                       setDirty(true)
                     }}
                   />
+                  <ScreenHeaderLine
+                    title={title}
+                    headerDate={detail.page.headerDate}
+                    locale={uiLocale ?? 'en'}
+                  />
                   <PageWorkflow
                     workspaceId={workspaceId}
                     pageId={detail.page.id}
@@ -964,6 +988,7 @@ export function PageWorkspace() {
                       {menus.menu}
                     </>
                   )}
+                  <ScreenFooterLine footer={detail.page.footer} locale={uiLocale ?? 'en'} />
                   <AttachmentStrip workspaceId={workspaceId} markdown={markdown} />
                   {!detail.legacyNoteId && (
                     <TemplatePicker
@@ -1014,12 +1039,23 @@ export function PageWorkspace() {
                       onClick={() =>
                         void action(async () => {
                           const seq = queueEdit(detail.page.id, markdown)
+                          // The page body is the one save that survives a dead connection: it is a
+                          // whole-value PATCH, so a later retry writes the same body rather than
+                          // replaying an effect. Creates and every other write still fail loudly.
+                          const target = `/api/pages/${detail.page.id}?workspaceId=${encodeURIComponent(workspaceId)}`
+                          let queued = false
                           try {
-                            await pagesRequest(`pages/${detail.page.id}`, workspaceId, 'PATCH', {
-                              title,
-                              icon: icon || null,
-                              ...(blocksOn && !markdownTouched ? {} : { markdown }),
-                            })
+                            const outcome = await sendOrQueue<unknown>(
+                              target,
+                              'PATCH',
+                              {
+                                title,
+                                icon: icon || null,
+                                ...(blocksOn && !markdownTouched ? {} : { markdown }),
+                              },
+                              `page:${detail.page.id}`,
+                            )
+                            queued = outcome.queued
                           } catch (err) {
                             noteSaveFailure(err)
                             throw err
@@ -1028,10 +1064,12 @@ export function PageWorkspace() {
                           setDirty(false)
                           setMarkdownTouched(false)
                           // A saved markdown body rewrites the block tree; the surface follows it.
-                          setBodyRevision((n) => n + 1)
-                          await refresh(workspaceId)
+                          // A queued one is not on the server yet, so the surface keeps what the
+                          // person typed instead of re-reading a body that does not have it.
+                          if (!queued) setBodyRevision((n) => n + 1)
+                          if (!queued) await refresh(workspaceId)
                           setTagVersion((v) => v + 1)
-                          setNotice(tr('pagesWs.saved'))
+                          setNotice(queued ? tr('pagesWs.savedQueued') : tr('pagesWs.saved'))
                         })
                       }
                     >
@@ -1186,6 +1224,10 @@ export function PageWorkspace() {
                     pageId={detail.page.id}
                     open={shareOpen}
                     onClose={() => setShareOpen(false)}
+                    onOpenParent={(id) => {
+                      setShareOpen(false)
+                      void openPage(id)
+                    }}
                   />
                   <ShortcutHelpOverlay
                     open={helpOpen}
@@ -1256,6 +1298,7 @@ export function PageWorkspace() {
                     workspaceId={workspaceId}
                     page={detail.page}
                     onSaved={(page) => setDetail({ ...detail, page: { ...detail.page, ...page } })}
+                    locale={uiLocale ?? 'en'}
                     t={(key, params) => translator.t(key, params)}
                   />
                   <LinkTypesPanel
@@ -1348,6 +1391,6 @@ export function PageWorkspace() {
         </section>
       </div>
       {confirmDialog}
-    </main>
+    </div>
   )
 }

@@ -24,14 +24,18 @@ const src = readFileSync(new URL('../public/sw.js', import.meta.url), 'utf8')
 function navigationBranch(): string {
   const start = src.indexOf("if (req.mode === 'navigate')")
   expect(start).toBeGreaterThan(-1)
-  return src.slice(start, src.indexOf('// Same-origin API GETs'))
+  const end = src.indexOf("if (url.pathname.startsWith('/api/'))")
+  expect(end).toBeGreaterThan(start)
+  return src.slice(start, end)
 }
 
-/** The API branch: everything from the API GET comment to the push handler. */
+/** The API branch: everything from the API path check to the push handler. */
 function apiBranch(): string {
-  const start = src.indexOf('// Same-origin API GETs')
+  const start = src.indexOf("if (url.pathname.startsWith('/api/'))")
+  const end = src.indexOf("self.addEventListener('push'")
   expect(start).toBeGreaterThan(-1)
-  return src.slice(start, src.indexOf("self.addEventListener('push'"))
+  expect(end).toBeGreaterThan(start)
+  return src.slice(start, end)
 }
 
 describe('the offline cache stays honest', () => {
@@ -80,7 +84,11 @@ describe('the offline cache stays honest', () => {
     expect(api).toContain("isStaleCopy(hit.headers.get('x-lh-cached-at'), Date.now())")
     expect(api).toContain('await cache.delete(req)')
     // The offline answer, not the stale copy, is what the page sees then.
-    expect(api.indexOf('await cache.delete(req)')).toBeLessThan(api.indexOf("error: 'offline'"))
+    const dropped = api.indexOf('await cache.delete(req)')
+    const offline = api.indexOf("error: 'offline'")
+    expect(dropped).toBeGreaterThan(-1)
+    expect(offline).toBeGreaterThan(-1)
+    expect(dropped).toBeLessThan(offline)
   })
 
   it('isStaleCopy treats a missing stamp as stale and one day as the edge', async () => {

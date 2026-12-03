@@ -16,7 +16,7 @@ export const en: Record<string, string> = {
     'Require a second factor from every member. Existing members keep the grace window you choose before sign-in refuses them.',
   'security.twoFactor.required': 'Require a second factor',
   'security.twoFactor.grace': 'Grace window',
-  'security.twoFactor.days': '{days} days',
+  'security.twoFactor.days': '{days, plural, one {# day} other {# days}}',
   'security.sso.title': 'Single sign-on',
   'security.sso.body':
     'Members sign in through your identity provider. An inactive connection never redirects anyone.',
@@ -33,7 +33,7 @@ export const en: Record<string, string> = {
   'security.session.body':
     'How long a sign-in lasts before it must be renewed. Closing the browser ends a session when the length is zero.',
   'security.session.window': 'Sign-in lasts',
-  'security.session.hours': '{hours} hours',
+  'security.session.hours': '{hours, plural, one {# hour} other {# hours}}',
   'security.session.browser': 'Until the browser closes',
   'security.password.title': 'Password rules',
   'security.password.body':
@@ -55,7 +55,8 @@ export const ar: Record<string, string> = {
     'اطلب عاملًا ثانيًا من كل عضو. يحتفظ الأعضاء الحاليون بمهلة السماح التي تختارها قبل أن يرفض تسجيل الدخول.',
   'security.twoFactor.required': 'اطلب عاملًا ثانيًا',
   'security.twoFactor.grace': 'مهلة السماح',
-  'security.twoFactor.days': '{days} يومًا',
+  'security.twoFactor.days':
+    '{days, plural, zero {# يوم} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}',
   'security.sso.title': 'الدخول الموحّد',
   'security.sso.body':
     'يسجّل الأعضاء الدخول عبر مزوّد الهوية لديك. الاتصال غير المفعّل لا يعيد توجيه أحد.',
@@ -72,7 +73,8 @@ export const ar: Record<string, string> = {
   'security.session.body':
     'كم تدوم الجلسة قبل أن يلزم تجديدها. إغلاق المتصفح ينهي الجلسة عندما تكون المدة صفرًا.',
   'security.session.window': 'تدوم الجلسة',
-  'security.session.hours': '{hours} ساعة',
+  'security.session.hours':
+    '{hours, plural, zero {# ساعة} one {ساعة واحدة} two {ساعتان} few {# ساعات} many {# ساعة} other {# ساعة}}',
   'security.session.browser': 'حتى إغلاق المتصفح',
   'security.password.title': 'قواعد كلمة المرور',
   'security.password.body':
