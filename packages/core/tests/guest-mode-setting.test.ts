@@ -3,7 +3,10 @@
  * guest rules it turns on are the module's own - a two-hour session that cannot capture.
  */
 import { describe, expect, it } from 'vitest'
-import { WORKSPACE_SETTINGS } from '@learning-hub/core/workspace/settings'
+import {
+  WORKSPACE_SETTINGS,
+  resolveWorkspaceSetting,
+} from '@learning-hub/core/workspace/settings'
 import {
   GUEST_SESSION_MS,
   canStartGuest,
@@ -19,6 +22,15 @@ describe('guest mode setting', () => {
     expect(setting?.type).toBe('boolean')
     expect(setting?.default).toBe(false)
     expect(setting?.effect).toContain('guest mode')
+    // Fail-closed: a workspace with no value, or one whose settings could not be read, refuses
+    // guests rather than admitting them.
+    expect(
+      resolveWorkspaceSetting<boolean>({
+        key: 'guestSessions',
+        workspaceValue: undefined,
+        memberValue: undefined,
+      }),
+    ).toBe(false)
   })
 
   it('refuses guests on a page that has not allowed them', () => {

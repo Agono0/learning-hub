@@ -86,7 +86,7 @@ export const WORKSPACE_SETTINGS: readonly WorkspaceSettingDef[] = [
     type: 'boolean',
     default: false,
     effect:
-      'Whether a published page may be opened in guest mode: a two-hour session that saves nothing on the device and cannot capture.',
+      'Whether a published page may be opened in guest mode: a two-hour session that saves nothing on the device and cannot capture. Off when the key is missing, so a workspace whose settings cannot be read refuses guests rather than admitting them.',
     minPlan: null,
   },
   {

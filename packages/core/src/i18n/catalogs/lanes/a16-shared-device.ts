@@ -44,6 +44,16 @@ export const en: Record<string, string> = {
     'Whether a published page may be opened in guest mode: a {hours}-hour session that saves nothing on the device and cannot capture. Off unless you turn it on.',
   'privacy.guest.toggle': 'Allow guest sessions on published pages',
   'privacy.guest.unavailable': 'Not read: this screen could not load the workspace setting.',
+
+  'capacity.featureFlags.heading': 'Feature flags',
+  'capacity.featureFlags.intro':
+    'What each flag evaluates to for this workspace, with the reason the gate gives. A flag that is off here is off everywhere it gates: no route, no affordance, no event.',
+  'capacity.featureFlags.on': 'On',
+  'capacity.featureFlags.off': 'Off',
+  'capacity.featureFlags.empty': 'No flags are defined on this install yet.',
+  'capacity.featureFlags.unavailable': 'Not read: the flag readout could not be loaded.',
+  'capacity.featureFlags.storeUnreachable':
+    'The flag store could not be read, so this is not a list of flags that are off - it is a list nobody could read. Nothing has been decided from it.',
 }
 
 export const ar: Record<string, string> = {
@@ -87,4 +97,14 @@ export const ar: Record<string, string> = {
     'هل يمكن فتح صفحة منشورة في وضع الزائر: جلسة {hours} ساعات لا تحفظ شيئًا على الجهاز ولا تلتقط. متوقف ما لم تشغّله.',
   'privacy.guest.toggle': 'السماح بجلسات الزائر على الصفحات المنشورة',
   'privacy.guest.unavailable': 'لم يُقرأ: تعذّر تحميل إعداد مساحة العمل.',
+
+  'capacity.featureFlags.heading': 'مفاتيح الميزات',
+  'capacity.featureFlags.intro':
+    'ما يقيّمه كل مفتاح لمساحة العمل هذه، مع السبب الذي يعطيه البوابة. المفتاح المتوقف هنا متوقف في كل ما يبوّبه: لا مسار ولا عنصر واجهة ولا حدث.',
+  'capacity.featureFlags.on': 'مفعّل',
+  'capacity.featureFlags.off': 'متوقف',
+  'capacity.featureFlags.empty': 'لا مفاتيح ميزات معرّفة على هذا التثبيت بعد.',
+  'capacity.featureFlags.unavailable': 'لم يُقرأ: تعذّر تحميل حالة المفاتيح.',
+  'capacity.featureFlags.storeUnreachable':
+    'تعذّرت قراءة مخزن المفاتيح، فهذه ليست قائمة مفاتيح متوقفة - بل قائمة لم يستطع أحد قراءتها. ولم يُحكم بشيء منها.',
 }
