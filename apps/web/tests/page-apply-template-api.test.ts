@@ -1,4 +1,4 @@
-import { ownerHeaders } from './helpers/principal'
+import { ownerHeaders, seatOwnerIn } from './helpers/principal'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -29,6 +29,7 @@ it('inserts, refuses replace on content and a locked page, and records the apply
   const w = await (
     await workspaces.POST(req('workspaces', 'POST', { action: 'create', name: 'Apply' }))
   ).json()
+  await seatOwnerIn(w.workspace.id)
   const scope = `workspaceId=${w.workspace.id}`
   const tpl = await (
     await templates.POST(
@@ -59,6 +60,7 @@ it('suffixes a template name that is already taken when saving from a page', asy
   const w = await (
     await workspaces.POST(req('workspaces', 'POST', { action: 'create', name: 'Names' }))
   ).json()
+  await seatOwnerIn(w.workspace.id)
   const scope = `workspaceId=${w.workspace.id}`
   const page = (
     await (await pages.POST(req(`pages?${scope}`, 'POST', { title: 'P', markdown: 'x' }))).json()

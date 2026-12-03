@@ -109,7 +109,7 @@ export function OntologicalShiftHUD({
         {/* Metric 1: Conceptual Shift Readiness */}
         <div className="panel-inset p-3 space-y-1.5">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold text-secondary flex items-center gap-1">
+            <span className="text-11 font-semibold text-secondary flex items-center gap-1">
               <Sparkles className="w-3.5 h-3.5 text-ac-text" />
               Shift Readiness
             </span>
@@ -118,13 +118,13 @@ export function OntologicalShiftHUD({
             </span>
           </div>
           <ProgressBar value={diagnosis.conceptualShiftReadiness} />
-          <p className="text-[10px] text-tertiary">Ontological branch reassignment probability</p>
+          <p className="text-10 text-tertiary">Ontological branch reassignment probability</p>
         </div>
 
         {/* Metric 2: Posner Accommodation Index */}
         <div className="panel-inset p-3 space-y-1.5">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold text-secondary flex items-center gap-1">
+            <span className="text-11 font-semibold text-secondary flex items-center gap-1">
               <Activity className="w-3.5 h-3.5 text-ac-text" />
               Posner Accommodation
             </span>
@@ -133,7 +133,7 @@ export function OntologicalShiftHUD({
             </span>
           </div>
           <ProgressBar value={diagnosis.posnerAccommodationIndex} />
-          <p className="text-[10px] text-tertiary">
+          <p className="text-10 text-tertiary">
             Dissatisfaction, Intelligibility &amp; Plausibility
           </p>
         </div>
@@ -141,7 +141,7 @@ export function OntologicalShiftHUD({
         {/* Metric 3: Ontological Discrepancy Gap */}
         <div className="panel-inset p-3 space-y-1.5">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold text-secondary flex items-center gap-1">
+            <span className="text-11 font-semibold text-secondary flex items-center gap-1">
               <Layers className="w-3.5 h-3.5 text-status-warning-text" />
               Discrepancy Gap
             </span>
@@ -150,13 +150,13 @@ export function OntologicalShiftHUD({
             </span>
           </div>
           <ProgressBar value={diagnosis.discrepancyGap} />
-          <p className="text-[10px] text-tertiary">Fraction of direct vs emergent attributes</p>
+          <p className="text-10 text-tertiary">Fraction of direct vs emergent attributes</p>
         </div>
 
         {/* Metric 4: Synthetic Model Compromise Risk */}
         <div className="panel-inset p-3 space-y-1.5">
           <div className="flex items-center justify-between">
-            <span className="text-[11px] font-semibold text-secondary flex items-center gap-1">
+            <span className="text-11 font-semibold text-secondary flex items-center gap-1">
               <AlertTriangle className="w-3.5 h-3.5 text-danger-text" />
               Synthetic Model Risk
             </span>
@@ -165,7 +165,7 @@ export function OntologicalShiftHUD({
             </span>
           </div>
           <ProgressBar value={diagnosis.syntheticCompromiseRisk} />
-          <p className="text-[10px] text-tertiary">Vosniadou hybrid compromise vulnerability</p>
+          <p className="text-10 text-tertiary">Vosniadou hybrid compromise vulnerability</p>
         </div>
       </div>
 
@@ -181,7 +181,7 @@ export function OntologicalShiftHUD({
             <Badge tone="warning">Intuitive Heuristic</Badge>
           </div>
           <p className="text-xs font-semibold text-strong">{pprim.name}</p>
-          <p className="text-[11px] text-secondary">{pprim.heuristicRule}</p>
+          <p className="text-11 text-secondary">{pprim.heuristicRule}</p>
         </div>
 
         {/* 4 Posner Conditions Breakdown */}
@@ -191,29 +191,29 @@ export function OntologicalShiftHUD({
               <CheckCircle2 className="w-3.5 h-3.5 text-status-success-text" />
               Posner Accommodation Sub-Scores
             </span>
-            <span className="text-[10px] text-tertiary">D · I · P · F</span>
+            <span className="text-10 text-tertiary">D · I · P · F</span>
           </div>
           <div className="grid grid-cols-4 gap-2 text-center">
             <div className="panel-inset p-1.5">
-              <span className="block text-[10px] text-tertiary">Dissatisfaction</span>
+              <span className="block text-10 text-tertiary">Dissatisfaction</span>
               <span className="text-xs font-bold text-strong">
                 {(posnerConditions.dissatisfaction * 100).toFixed(0)}%
               </span>
             </div>
             <div className="panel-inset p-1.5">
-              <span className="block text-[10px] text-tertiary">Intelligibility</span>
+              <span className="block text-10 text-tertiary">Intelligibility</span>
               <span className="text-xs font-bold text-strong">
                 {(posnerConditions.intelligibility * 100).toFixed(0)}%
               </span>
             </div>
             <div className="panel-inset p-1.5">
-              <span className="block text-[10px] text-tertiary">Plausibility</span>
+              <span className="block text-10 text-tertiary">Plausibility</span>
               <span className="text-xs font-bold text-strong">
                 {(posnerConditions.plausibility * 100).toFixed(0)}%
               </span>
             </div>
             <div className="panel-inset p-1.5">
-              <span className="block text-[10px] text-tertiary">Fruitfulness</span>
+              <span className="block text-10 text-tertiary">Fruitfulness</span>
               <span className="text-xs font-bold text-strong">
                 {(posnerConditions.fruitfulness * 100).toFixed(0)}%
               </span>
