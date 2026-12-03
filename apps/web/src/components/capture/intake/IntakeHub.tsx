@@ -16,6 +16,7 @@ import { CAPTURE_INTAKE_SOURCES, type CaptureIntakeSource } from '@learning-hub/
 import { useStoredSetting } from '@/lib/settings-store'
 import { Callout, Panel, Tabs } from '@/ui'
 import { CameraScanPanel } from './CameraScanPanel'
+import { ClipPlanPanel } from './ClipPlanPanel'
 import { DropZonePanel } from './DropZonePanel'
 import { FolderImportPanel } from './FolderImportPanel'
 
@@ -42,8 +43,9 @@ export function IntakeHub({ onCaptured }: { onCaptured?: () => void }) {
       {active !== undefined && <p className="text-xs opacity-60">{active.rules}</p>}
 
       {source === 'camera' && <CameraScanPanel onCaptured={onCaptured} />}
+      {source === 'clip' && <ClipPlanPanel onCaptured={onCaptured} />}
       {source === 'files' && <FolderImportPanel onCaptured={onCaptured} />}
-      {(source === 'clip' || source === 'mail' || source === 'audio') && (
+      {(source === 'mail' || source === 'audio') && (
         <Callout tone="neutral">{t('capture.intake.notYet')}</Callout>
       )}
 
