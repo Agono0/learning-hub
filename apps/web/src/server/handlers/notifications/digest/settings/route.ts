@@ -7,7 +7,7 @@ import { z } from 'zod'
 import { getDigestSettings, saveDigestSettings } from '@learning-hub/db'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { LOCAL_ACTOR_ID, pageScope } from '../../../pages/_collab'
+import { pageScope } from '../../../pages/_collab'
 
 const querySchema = z.object({ workspaceId: z.string().optional() }).strict()
 
@@ -31,16 +31,16 @@ const view = (settings: ReturnType<typeof getDigestSettings>) => ({
 })
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   pageScope(req)
   readQuery(req, querySchema)
-  return Response.json({ ok: true, settings: view(getDigestSettings(LOCAL_ACTOR_ID)) })
+  return Response.json({ ok: true, settings: view(getDigestSettings(principal.actorId)) })
 })
 
 export const PUT = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   pageScope(req)
   const input = await readJson(req, settingsSchema)
-  const settings = saveDigestSettings({ userId: LOCAL_ACTOR_ID, ...input })
+  const settings = saveDigestSettings({ userId: principal.actorId, ...input })
   return Response.json({ ok: true, settings: view(settings) })
 })

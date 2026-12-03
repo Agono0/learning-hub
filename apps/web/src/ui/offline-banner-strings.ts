@@ -58,7 +58,8 @@ export interface OfflineBannerTexts {
 export function offlineBannerTexts(
   locale: string,
   kind: OfflineBannerKind = 'offline',
-  numerals = 'latn',
+  /** The reader's numeral preference; 'auto' is the registry default (Latin digits). */
+  numerals = 'auto',
 ): OfflineBannerTexts {
   const { t, dir } = offlineBannerTranslator(locale, numerals)
   const title = kind === 'server' ? 'offlineBanner.serverTitle' : 'offlineBanner.title'
