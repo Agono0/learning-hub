@@ -21,6 +21,10 @@
  *     counts, whether or not the route exercises the rule, so a pass proves a path and not a use;
  *   - where two modules export the same name, a closure-based match cannot tell which one an
  *     import resolves to, so a shared name can make one module look reached when the other is.
+ *   - a barrel provides the names it re-exports, so `import { x } from '@learning-hub/core/a'`
+ *     reaches `a` and, through it, the module that declares `x`. The edge exists only when some
+ *     file imports the barrel: a barrel nobody imports provides nothing to nobody and its targets
+ *     stay unreachable, which is why a pass for a barrel proves an importer, not a reader.
  * A double-mounted component and a value that is imported but never passed are outside both
  * questions and need their own checks.
  *
@@ -229,6 +233,24 @@ for (const [f, text] of src) {
   importsOf.set(f, list)
 }
 
+// What a file provides to an importer: its own exports plus the names it re-exports, so an
+// `export *` barrel provides the names of the modules it re-exports. A barrel is a real public
+// entry point - `import { INBOX_FILTERS } from '@learning-hub/core/comments/index'` reaches the
+// barrel and, through it, the module that declares the name - and before this the barrel itself
+// could never be credited because `export *` carries no names of its own.
+//
+// This credits nothing on its own: the edges below are built only from imports that exist, so a
+// barrel nobody imports still provides nothing to nobody, and its targets stay unreachable. The
+// forward walk from the entry files is untouched, which is the property that keeps this honest.
+const providedCache = new Map()
+function providedNames(f) {
+  if (providedCache.has(f)) return providedCache.get(f)
+  const names = new Set()
+  for (const t of closure(f)) for (const n of exportNames(t)) names.add(n)
+  providedCache.set(f, names)
+  return names
+}
+
 // Name-level edges: U -> C when U imports a name C provides (directly or through a re-export).
 // Then reverse-reachability from every route and page marks every module a reader can reach.
 const nameEdges = new Map()
@@ -237,7 +259,7 @@ for (const [f, list] of importsOf) {
   if (isTest(f)) continue
   for (const imp of list) {
     for (const target of closure(imp.target)) {
-      const provided = exportNames(target)
+      const provided = providedNames(target)
       if (!(imp.ns || [...imp.names].some((n) => provided.has(n)))) continue
       if (!nameEdges.has(f)) nameEdges.set(f, new Set())
       nameEdges.get(f).add(target)
@@ -292,7 +314,7 @@ function readerPath(target) {
     const path = queue.shift()
     const cur = path[path.length - 1]
     if (path.length > MAX_DEPTH) continue
-    const provided = new Set(exportNames(cur))
+    const provided = providedNames(cur)
     for (const [f, list] of importsOf) {
       if (f === cur || isTest(f) || seen.has(f)) continue
       let hit = false
