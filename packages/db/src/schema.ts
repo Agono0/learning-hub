@@ -3977,6 +3977,8 @@ export const workspaceBlocks = table(
     props: text('props', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
     text: text('text', { mode: 'json' }).$type<unknown[]>().notNull(),
     position: text('position').notNull(),
+    /** The block's text direction (spec 09 COL-1210); null reads as auto. */
+    dir: text('dir').$type<'auto' | 'ltr' | 'rtl' | null>(),
     createdAt: integer('created_at').notNull(),
     updatedAt: integer('updated_at').notNull(),
     deletedAt: integer('deleted_at'),

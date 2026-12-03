@@ -124,6 +124,7 @@
     "api/backup/run",
     "api/backup/schedule",
     "api/backup/workspace",
+    "api/blocks/[id]",
     "api/bookmarks",
     "api/bookmarks/[id]",
     "api/bookmarks/groups",
