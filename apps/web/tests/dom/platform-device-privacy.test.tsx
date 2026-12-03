@@ -1,6 +1,12 @@
 /**
  * The "This device" privacy switch, rendered as markup.
  *
+ * It lives in `tests/dom/` because that is the only place this workspace collects `.tsx` tests.
+ * The node config takes the `.test.ts` files directly under `tests/`, and the dom config
+ * (`vitest.dom.config.ts`, run by `npm run test:dom`) takes the `.test.tsx` files under
+ * `tests/dom/`. An earlier copy sat at `tests/` root and was silently not collected, which looks
+ * exactly like a passing test - hence the placement.
+ *
  * The assertion that matters is absence, not invisibility: when the switch is on, the sign-in and
  * vault rows are dropped before the view renders, so they are not in the DOM at all. A filter that
  * only hides them afterwards would still ship the row text to the page, which is the difference
