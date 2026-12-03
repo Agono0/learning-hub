@@ -342,6 +342,8 @@ export function plainSiteSearchHtml(input: {
   hits: readonly SiteSearchHit[]
   /** True when the query was refused for being under the minimum length. */
   tooShort: boolean
+  /** Said under the results when the scan stopped at its page cap. */
+  partialNote?: string
   nav: readonly PlainNavItem[]
   basePath: string
   searchAction: string
@@ -367,9 +369,10 @@ export function plainSiteSearchHtml(input: {
     ? `<p>${escapeHtml(input.words.tooShort.replace('{min}', String(SITE_SEARCH_MIN_QUERY)))}</p>`
     : input.hits.length === 0
       ? // No results says so and offers the navigation, never an empty page.
-        `<p>${escapeHtml(input.words.noResults)}</p><nav>${plainSiteNavHtml(input.nav, null, input.basePath)}</nav>`
+        `<p>${escapeHtml(input.words.noResults)}</p>${input.partialNote ? `<p class="hint">${escapeHtml(input.partialNote)}</p>` : ''}<nav>${plainSiteNavHtml(input.nav, null, input.basePath)}</nav>`
       : `<p>${escapeHtml(input.words.resultsFor.replace('{query}', input.query))}</p>
 <p class="hint">${escapeHtml(input.words.scope)}</p>
+${input.partialNote ? `<p class="hint">${escapeHtml(input.partialNote)}</p>` : ''}
 <ul>${input.hits
           .map(
             (hit) =>
