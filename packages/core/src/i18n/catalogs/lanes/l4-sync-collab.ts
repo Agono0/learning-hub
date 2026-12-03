@@ -191,7 +191,7 @@ export const ar: Record<string, string> = {
     'لم تصل بعض التغييرات من أجهزتك الأخرى. سيلتقطها هذا الجهاز في المرة القادمة التي يزامن فيها.',
   'nearby.held.title': 'سجل لم يصل بعد',
   'nearby.held.waiting':
-    '{count, plural, zero {لا شيء بالانتظار} one {بانتظار عنصر واحد} two {بانتظار عنصرين} few {بانتظار # عناصر} many {بانتظار # عنصرٍ} other {بانتظار # عنصر}}',
+    '{count, plural, zero {لا شيء بالانتظار} one {بانتظار عنصر واحد} two {بانتظار عنصرين} few {بانتظار # عناصر} many {بانتظار # عنصرٍ} other {بانتظار # عنصرٍ}}',
   'nearby.held.none': 'لا شيء بالانتظار.',
   'nearby.held.check': 'تحقق الآن',
   'nearby.held.reason': 'السبب: {reason}',
@@ -219,7 +219,7 @@ export const ar: Record<string, string> = {
   'nearby.historyStorage.clear.confirm': 'امسحه',
   'nearby.historyStorage.clear.cancel': 'أبقه',
   'nearby.preview.line':
-    'المزامنة الآن ستعرض {rows, plural, zero {لا صفوف} one {صفًا واحدًا} two {صفين} few {# صفوف} many {# صفًا} other {# صف}} في {tables, plural, zero {لا جداول} one {جدول واحد} two {جدولين} few {# جداول} many {# جدولٍ} other {# جدولٍ}}',
+    'المزامنة الآن ستعرض {rows, plural, zero {لا صفوف} one {صفًا واحدًا} two {صفين} few {# صفوف} many {# صفًا} other {# صفٍّ}} في {tables, plural, zero {لا جداول} one {جدول واحد} two {جدولين} few {# جداول} many {# جدولٍ} other {# جدولٍ}}',
   'nearby.subtitle':
     'اقرن جهازًا آخر لمزامنة المحتوى مباشرة عبر شبكتك المحلية. لا شيء يخرج من شبكة المنزل.',
   'nearby.loading': 'جارٍ تحميل الأجهزة',
