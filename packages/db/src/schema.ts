@@ -5140,6 +5140,22 @@ export const digestRuns = table(
 )
 
 export type DigestRunRow = typeof digestRuns.$inferSelect
+
+/** One collaboration event a digest carried (spec 09 COL-039 rule 5). */
+export const digestDeliveries = table(
+  'digest_deliveries',
+  {
+    id: text('id').primaryKey(),
+    userId: text('user_id').notNull(),
+    /** The feed's key for the event, so any source table can supply one. */
+    eventKey: text('event_key').notNull(),
+    runId: text('run_id').notNull(),
+    deliveredAt: integer('delivered_at').notNull(),
+  },
+  (t) => [index('digest_deliveries_user_idx').on(t.userId, t.eventKey)],
+)
+
+export type DigestDeliveryRow = typeof digestDeliveries.$inferSelect
 /** A reader's mark on a thread: the newest activity they have seen (spec 09 COL-029). */
 export const commentInboxState = table(
   'comment_inbox_state',
