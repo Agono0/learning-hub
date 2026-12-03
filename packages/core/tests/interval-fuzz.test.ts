@@ -33,17 +33,44 @@ describe('fnv1a32 and fuzzSeed', () => {
 })
 
 describe('fuzzInterval (SCH-004.1)', () => {
-  it('gives no jitter under the minimum interval', () => {
+  it('gives no jitter under the minimum interval, and returns whole days', () => {
     expect(FUZZ_MIN_INTERVAL_DAYS).toBe(3)
-    for (const days of [0, 1, 2, 2.4]) {
+    for (const days of [0, 1, 2]) {
       for (let r = 1; r <= 20; r++) {
         expect(fuzzInterval(days, 99, r)).toEqual({ intervalDays: days, shiftDays: 0 })
       }
     }
+    for (let r = 1; r <= 20; r++) {
+      expect(fuzzInterval(2.4, 99, r)).toEqual({ intervalDays: 2, shiftDays: 0 })
+    }
   })
 
-  it('returns the interval unchanged when the toggle is off', () => {
+  it('never moves a 3-day interval below the floor', () => {
+    const seen = new Set<number>()
+    for (const days of [3, 3.4]) {
+      for (let card = 1; card <= 300; card++) {
+        for (let r = 1; r <= 10; r++) {
+          const out = fuzzInterval(days, card, r)
+          expect(out.intervalDays).toBeGreaterThanOrEqual(FUZZ_MIN_INTERVAL_DAYS)
+          expect([3, 4]).toContain(out.intervalDays)
+          seen.add(out.intervalDays)
+        }
+      }
+    }
+    expect([...seen].sort()).toEqual([3, 4])
+  })
+
+  it('rounds a sub-3 fraction that reaches 3 before deciding on jitter', () => {
+    for (let card = 1; card <= 50; card++) {
+      const out = fuzzInterval(2.6, card, 1)
+      expect([3, 4]).toContain(out.intervalDays)
+      expect(out.intervalDays - 3).toBe(out.shiftDays)
+    }
+  })
+
+  it('returns the interval unchanged when the toggle is off, fractions included', () => {
     expect(fuzzInterval(40, 5, 2, false)).toEqual({ intervalDays: 40, shiftDays: 0 })
+    expect(fuzzInterval(2.4, 5, 2, false)).toEqual({ intervalDays: 2.4, shiftDays: 0 })
   })
 
   it('stays inside the window for every card and review', () => {
@@ -54,7 +81,7 @@ describe('fuzzInterval (SCH-004.1)', () => {
           const out = fuzzInterval(days, card, r)
           expect(Math.abs(out.shiftDays)).toBeLessThanOrEqual(w)
           expect(out.intervalDays).toBe(days + out.shiftDays)
-          expect(out.intervalDays).toBeGreaterThanOrEqual(1)
+          expect(out.intervalDays).toBeGreaterThanOrEqual(FUZZ_MIN_INTERVAL_DAYS)
         }
       }
     }

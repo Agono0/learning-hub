@@ -14,9 +14,9 @@ Rules for every implementation PR:
 
 Status values: `open`, `claimed by <who>`, `in PR #N`, `merged <sha>`.
 
-## Claims from implementer D: SCH-004 (2026-12-03)
+## Spec entry claim: SCH-004 (implementer D, lh-impl-4, PR #1495)
 
-- SCH-004 Interval fuzz (spec 10, file 02-scheduling-comparison): claimed by feat/sch-004-interval-fuzz. Status `[~]`: seeded jitter rules are pure and tested; the scheduler does not call them yet and the window bands are unconfirmed. SCH-004.2 (two-device replay) is not done.
+- SCH-004 Interval fuzz (spec 10, file 02-scheduling-comparison): claimed by implementer D (lh-impl-4) in PR #1495, branch feat/sch-004-interval-fuzz. Status `[~]`: seeded jitter rules are pure and tested; the scheduler does not call them yet and the window bands are unconfirmed. SCH-004.2 (two-device replay) is not done.
 
 ## Bundles
 
