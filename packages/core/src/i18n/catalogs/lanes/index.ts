@@ -25,6 +25,7 @@ import * as l5o from './l5-owner-auth'
 import * as l5c from './l5c-permissions-audit'
 import * as a8 from './a8-vault-keys'
 import * as l6 from './l6-learning-capture'
+import * as l6u from './l6u-reading-lists'
 import * as l6c from './l6c-capture-surfaces'
 import * as l6x from './l6x-excerpts'
 import * as l7 from './l7-forms-export'
@@ -151,6 +152,7 @@ export const LANE_FILES = {
   'l5c-permissions-audit': l5c,
   'a8-vault-keys': a8,
   'l6-learning-capture': l6,
+  'l6u-reading-lists': l6u,
   'l6c-capture-surfaces': l6c,
   'l6x-excerpts': l6x,
   'l7-forms-export': l7,
