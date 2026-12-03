@@ -99,3 +99,23 @@ it('keeps one history version per changing save, none for an unchanged one, and 
   updateStoredPage(p.id, w.id, { markdown: 'After' }, db)
   expect(count()).toHaveLength(2)
 })
+it('records the creator as page owner and leaves a page with no creator workspace-owned', () => {
+  const w = createPageWorkspace('Ownership', db)
+  const owned = createStoredPage(
+    { workspaceId: w.id, title: 'Mine', ownerPrincipalId: 'user-1' },
+    db,
+  )
+  const shared = createStoredPage({ workspaceId: w.id, title: 'Ours' }, db)
+  const ownerOf = (id: string) =>
+    db
+      .select()
+      .from(workspacePages)
+      .all()
+      .find((row) => row.id === id)?.ownerPrincipalId ?? null
+  expect(ownerOf(owned.id)).toBe('user-1')
+  // NULL means the workspace owns the page, not that its owner is unknown.
+  expect(ownerOf(shared.id)).toBeNull()
+  // Editing a page never takes its owner away.
+  updateStoredPage(owned.id, w.id, { title: 'Mine, renamed' }, db)
+  expect(ownerOf(owned.id)).toBe('user-1')
+})

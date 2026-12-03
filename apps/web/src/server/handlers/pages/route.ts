@@ -235,7 +235,7 @@ function inboxPageId(
  * client that forgets them cannot bypass them. The locale query picks the localized Untitled word.
  */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { allowMember: true })
+  const principal = requirePrincipal(req, { allowMember: true })
   const body = await readJson(req, schema)
   return pageAction(() => {
     const workspaceId = pageScope(req, 'content.edit')
@@ -251,6 +251,7 @@ export const POST = withRoute(async (req: Request) => {
       const { page, sourcePageId } = createStoredPageFromLink(workspaceId, {
         title: body.title,
         parentId: body.parentId ?? null,
+        ownerPrincipalId: principal.actorId,
         ...body.fromLink,
       })
       return Response.json(
@@ -309,6 +310,8 @@ export const POST = withRoute(async (req: Request) => {
       title: plan.title,
       parentId: plan.parentId,
       markdown,
+      // New pages are owned by whoever created them; ownership never starts out unset.
+      ownerPrincipalId: principal.actorId,
     })
     return Response.json(
       {
