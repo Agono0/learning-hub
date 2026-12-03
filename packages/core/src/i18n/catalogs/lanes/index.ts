@@ -34,6 +34,7 @@ import * as l11bs from './l11b-saved-selections'
 import * as l11bpr from './l11b-print'
 import * as l11bcd from './l11b-card-draft'
 import * as l11bsr from './l11b-share-reach'
+import * as l11brs from './l11b-deck-reset'
 import * as l11bdc from './l11b-deck-color'
 import * as l11bp from './l11b-deck-pause'
 import * as l11br from './l11b-card-replace'
@@ -69,6 +70,7 @@ export const LANE_FILES = {
   'l11b-print': l11bpr,
   'l11b-card-draft': l11bcd,
   'l11b-share-reach': l11bsr,
+  'l11b-deck-reset': l11brs,
   'l11b-saved-selections': l11bs,
   'l11b-daily-goal': l11bg,
   'l11b-deck-pause': l11bp,

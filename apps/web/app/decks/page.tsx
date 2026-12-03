@@ -22,6 +22,7 @@ import { CardDraftBar } from '@/components/cards/CardDraftBar'
 import { DeckColorPicker } from '@/components/decks/DeckColorPicker'
 import { DeckExportToggle } from '@/components/decks/DeckExportToggle'
 import { GoalRing } from '@/components/decks/GoalRing'
+import { DeckResetSettings } from '@/components/decks/DeckResetSettings'
 import { clearDraft, draftKey, draftOffer, saveDraft, type CardDraft } from '@/lib/card-draft'
 import { deckColorChip } from '@learning-hub/core/decks/color'
 import { useRouter } from 'next/navigation'
@@ -655,6 +656,7 @@ export default function DecksPage() {
               exportable={selectedDeckObj.exportable !== false}
               onChanged={invalidate}
             />
+            <DeckResetSettings deckId={selectedDeckObj.id} onChanged={invalidate} />
             <Button variant="secondary" onClick={() => setOptionsDeckId(selectedDeckObj.id)}>
               <SlidersHorizontal className="h-4 w-4" aria-hidden /> {optionsLabel}
             </Button>

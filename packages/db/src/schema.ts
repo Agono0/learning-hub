@@ -126,6 +126,8 @@ export const decks = table(
      * start of the next session. Off by default.
      */
     delayedFeedback: integer('delayed_feedback', { mode: 'boolean' }).notNull().default(false),
+    // The preset this deck follows, or null when it carries its own values (RSD-001).
+    presetId: integer('preset_id'),
     // A deck that arrived from a channel forbidding re-export keeps that refusal here (PRK-002).
     exportable: integer('exportable', { mode: 'boolean' }).notNull().default(true),
     /** Optional per-deck 21-parameter FSRS-6 weight vector; null inherits global weights. */
@@ -173,6 +175,40 @@ export const savedSelections = table(
   },
   (t) => [uniqueIndex('saved_selections_name_idx').on(t.name)],
 )
+
+/**
+ * The way back from a settings reset (spec 10.101 RSD-001.7): the option values and preset pointer a
+ * deck had before the reset, so the undo restores the prior detached state. Deletes with the deck.
+ */
+export const deckSettingsUndos = table('deck_settings_undos', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  deckId: integer('deck_id')
+    .notNull()
+    .references(() => decks.id, { onDelete: 'cascade' }),
+  previous: text('previous', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
+  presetIdBefore: integer('preset_id_before'),
+  createdAt: text('created_at').notNull(),
+})
+
+/**
+ * A named set of deck options a deck can point at (spec 10.101 RSD-001, DKC-002). One row is the
+ * default, seeded by migration 456; a deck that points at a preset follows its later edits.
+ */
+export const deckPresets = table('deck_presets', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  name: text('name').notNull(),
+  isDefault: integer('is_default', { mode: 'boolean' }).notNull().default(false),
+  maxReviewsPerDay: integer('max_reviews_per_day'),
+  newCardsIgnoreReviewCap: integer('new_cards_ignore_review_cap', { mode: 'boolean' })
+    .notNull()
+    .default(false),
+  maxIntervalDays: integer('max_interval_days'),
+  newCardOrder: text('new_card_order').notNull().default('added'),
+  siblingHoldDays: integer('sibling_hold_days').notNull().default(1),
+  easyWeekdays: integer('easy_weekdays').notNull().default(0),
+  createdAt: text('created_at').notNull(),
+  updatedAt: text('updated_at').notNull(),
+})
 
 /**
  * What a card used to say (spec 10.106 CVH-001): the content an edit replaced, its format, who
