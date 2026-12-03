@@ -68,7 +68,7 @@ export function bulkCellValue(
   )
   let value: CellValue
   if (change.mode === 'clear')
-    value = property.type === 'title' || property.type === 'text' ? '' : null
+    value = ['title', 'text', 'url', 'email'].includes(property.type) ? '' : null
   else if (change.mode === 'set') {
     dbAssert(change.value !== undefined, 'invalid_value', 'Choose a value')
     value = change.value

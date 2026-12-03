@@ -12,6 +12,13 @@ import { join } from 'node:path'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-nearby-events-')), 't.db')
 
+import { ownerHeaders } from './helpers/principal'
+
+/** A request carrying the paired owner's session: the nearby routes resolve a real principal. */
+function ownerRequest(url: string, init: RequestInit = {}): Request {
+  return new Request(url, { ...init, headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) } })
+}
+
 type EventsRoute = typeof import('@/server/handlers/nearby/events/route')
 let H: EventsRoute
 const URL_BASE = 'http://localhost/api/nearby/events'
@@ -34,7 +41,7 @@ beforeAll(async () => {
 })
 
 function get(query = '') {
-  return H.GET(new Request(`${URL_BASE}${query}`))
+  return H.GET(ownerRequest(`${URL_BASE}${query}`))
 }
 
 describe('GET /api/nearby/events', () => {

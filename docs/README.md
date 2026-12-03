@@ -1,7 +1,9 @@
 # Docs index
 
 Everything worth reading, in one place. Start with [`AGENTS.md`](../AGENTS.md)
-(the operating manual) and [`ARCHITECTURE.md`](../ARCHITECTURE.md).
+(the operating manual) and [`ARCHITECTURE.md`](../ARCHITECTURE.md). If you are about to open a
+PR, read [`working-on-this-repo.md`](working-on-this-repo.md) first: it has the commands that
+work today and the generated files that fail a test after the merge.
 
 ## Product & research
 
@@ -14,27 +16,30 @@ Everything worth reading, in one place. Start with [`AGENTS.md`](../AGENTS.md)
 
 ## Curriculum
 
-| Doc                                                                        | What it is                                                               |
-| -------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| [curriculum/PROMPT.md](curriculum/PROMPT.md)                               | The copy-paste prompt that makes any AI write an LHCF course (generated) |
-| [curriculum/lhcf.schema.json](curriculum/lhcf.schema.json)                 | The LHCF v1 JSON schema (generated)                                      |
-| [adr/0003-curriculum-format-lhcf.md](adr/0003-curriculum-format-lhcf.md)   | Why the format is a public contract                                      |
-| Both curriculum docs are **generated** — `npm run docs:curriculum` — and a |
-| drift test fails if they go stale.                                         |
-| ------------------------------------------------------------------------   | ------------------------------------------------------------------------ |
+| Doc                                                                      | What it is                                                               |
+| ------------------------------------------------------------------------ | ------------------------------------------------------------------------ |
+| [curriculum/PROMPT.md](curriculum/PROMPT.md)                             | The copy-paste prompt that makes any AI write an LHCF course (generated) |
+| [curriculum/lhcf.schema.json](curriculum/lhcf.schema.json)               | The LHCF v1 JSON schema (generated)                                      |
+| [adr/0003-curriculum-format-lhcf.md](adr/0003-curriculum-format-lhcf.md) | Why the format is a public contract                                      |
+
+Both curriculum docs are **generated** — `npm run docs:curriculum` — and a drift test fails if
+they go stale.
 
 ## Engineering reference
 
-| Doc                                        | What it is                                                                     |
-| ------------------------------------------ | ------------------------------------------------------------------------------ |
-| [ENGINE-REFERENCE.md](ENGINE-REFERENCE.md) | API details: review pipeline, repos, event bus                                 |
-| [TEST_INFRA.md](TEST_INFRA.md)             | The test pyramid: unit, dual-driver DB, opaque-box E2E tiers                   |
-| [contracts.md](contracts.md)               | The stable interface contracts (deps, repos, handlers, transport, AI, plugins) |
-| [tech-debt.md](tech-debt.md)               | The Architect's prioritized, evidence-backed debt register                     |
-| [adr/](adr/README.md)                      | Architecture decision records (one codebase, migrations, LHCF)                 |
-| ------------------------------------------ | --------------------------------------------------------------                 |
-| [search.md](search.md)                     | Search: FTS5 surfaces, card corpus, LIKE fallback, ⌘K recents                  |
-| [accessibility.md](accessibility.md)       | The a11y standards: 44px law, focus ring, skip link, motion                    |
+| Doc                                                                | What it is                                                                                       |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ |
+| [working-on-this-repo.md](working-on-this-repo.md)                 | The commands that work today, the typecheck that fits a small box, the generated files that bite |
+| [ENGINE-REFERENCE.md](ENGINE-REFERENCE.md)                         | API details: review pipeline, repos, event bus                                                   |
+| [TEST_INFRA.md](TEST_INFRA.md)                                     | The test pyramid: unit, dual-driver DB, opaque-box E2E tiers                                     |
+| [contracts.md](contracts.md)                                       | The stable interface contracts (deps, repos, handlers, transport, AI, plugins)                   |
+| [tech-debt.md](tech-debt.md)                                       | The Architect's prioritized, evidence-backed debt register                                       |
+| [adr/](adr/README.md)                                              | Architecture decision records (one codebase, migrations, LHCF)                                   |
+| [search.md](search.md)                                             | Search: FTS5 surfaces, card corpus, LIKE fallback, ⌘K recents                                    |
+| [accessibility.md](accessibility.md)                               | The a11y standards: 44px law, focus ring, skip link, motion                                      |
+| [decisions/DECISIONS.md](decisions/DECISIONS.md)                   | The append-only decision record both sides write to                                              |
+| [guards-not-in-the-merge-path.md](guards-not-in-the-merge-path.md) | The night a feature shipped past every guard, and the rule that follows                          |
+| [known-red-baseline.md](known-red-baseline.md)                     | The failures one full run recorded, so a new one can be told apart                               |
 
 ## Plans
 
@@ -44,7 +49,7 @@ Everything worth reading, in one place. Start with [`AGENTS.md`](../AGENTS.md)
 
 ## Mega-run (delta OTA · Max Focus · Super Productivity)
 
-Landed on `feature/mega-run`; the run's working docs and the per-task
+Landed on `main` (built on `feature/mega-run`, which no longer exists); the run's working docs and the per-task
 handoffs (`handoffs/` — one per task) live here too.
 
 | Doc                                                                          | What it is                                                                                                                                  |
@@ -68,3 +73,4 @@ handoffs (`handoffs/` — one per task) live here too.
 | [plugins.md](plugins.md)                         | The plugin contract and event bus                                                            |
 | [api-server.md](api-server.md)                   | The headless REST server                                                                     |
 | [worker-self-hosting.md](worker-self-hosting.md) | Cloudflare Worker self-hosting: D1, Durable Objects, study rooms, boss raids, public library |
+| [verify-changed.md](verify-changed.md)           | The typecheck and tests for the files a branch changed, in one command                       |

@@ -20,7 +20,9 @@ export const access = { public: false, scope: 'workspace-member' } as const
 
 const postSchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),
-  actorId: z.string().trim().min(1).max(200),
+  // A claim, not a field: the owner is the verified principal. Sent only by callers that
+  // still assert it; absent means the route uses the session's actor.
+  actorId: z.string().trim().min(1).max(200).optional(),
   templateId: z.string().trim().min(1).max(100),
   fills: z.record(z.string(), z.string().max(200)).default({}),
 })
@@ -29,11 +31,12 @@ export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
   const body = await readJson(req, postSchema)
   assertClaim(principal, body.actorId)
+  const actorId = principal.actorId
   const { template, draft } = l7Guard(() => instantiateTemplate(body.templateId, body.fills))
   const rule = l7Guard(() =>
     automationsRepo.createRule({
       workspaceId: body.workspaceId,
-      ownerId: body.actorId,
+      ownerId: actorId,
       draft,
       template: { id: template.id, version: template.version },
     }),

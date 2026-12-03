@@ -9,8 +9,10 @@
  *
  * Every change reloads the saved state, so the dialog never shows a setting the server refused.
  */
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { pagesRequest } from '@/lib/pages-api'
+import { useModalOverlay } from '@/lib/modal-overlay'
+import { FocusTrap } from '@/ui/FocusTrap'
 
 export type PublishStatus = 'off' | 'live' | 'gone'
 
@@ -191,6 +193,9 @@ export function PublishDialog({
     [load, pageId, t, workspaceId],
   )
 
+  const rootRef = useRef<HTMLElement | null>(null)
+  useModalOverlay(rootRef, open)
+
   if (!open) return null
 
   const state = payload?.publish ?? null
@@ -206,13 +211,17 @@ export function PublishDialog({
   })()
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label={t('publish.title')}
+    <FocusTrap
+      onEscape={onClose}
+      nodeRef={rootRef}
       className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-0 sm:items-center sm:p-4"
     >
-      <div className="max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-t-2xl bg-white p-5 shadow-xl dark:bg-neutral-900 sm:rounded-2xl">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={t('publish.title')}
+        className="max-h-[90dvh] w-full max-w-lg overflow-y-auto rounded-t-2xl bg-white p-5 shadow-xl dark:bg-neutral-900 sm:rounded-2xl"
+      >
         <div className="mb-3 flex items-start justify-between gap-3">
           <h2 className="text-lg font-semibold">{t('publish.title')}</h2>
           <button type="button" className={btn} onClick={onClose}>
@@ -422,6 +431,6 @@ export function PublishDialog({
           </div>
         ) : null}
       </div>
-    </div>
+    </FocusTrap>
   )
 }

@@ -72,6 +72,16 @@ function resolveSpec(spec, from) {
       return null
     }
   }
+  // The web app imports itself through its own alias (`@/components/...`). Without this branch
+  // every edge below a page or route that uses it resolves to nothing, and a module reached only
+  // through the app is counted as unwired. Measured: adding it moved "no reader surface" from 1192
+  // to 577 on the 2026-12-03 tree, and brought the whole discovery subsystem back into view.
+  if (spec.startsWith('@/')) {
+    const base = join(ROOT, 'apps/web/src', spec.slice(2))
+    for (const c of [base + '.ts', base + '.tsx', join(base, 'index.ts'), join(base, 'index.tsx')])
+      if (existsSync(c)) return c
+    return null
+  }
   if (spec.startsWith('.')) {
     const base = resolve(dirname(from), spec)
     for (const c of [base + '.ts', base + '.tsx', join(base, 'index.ts'), join(base, 'index.tsx')])
@@ -162,6 +172,58 @@ for (const [f, text] of src) {
       calledBy.get(target).add(f)
       if (!usedNames.has(target)) usedNames.set(target, new Set())
       for (const n of names) usedNames.get(target).add(n)
+    }
+  }
+  // A route that re-exports its handler (`export { GET } from '@/server/handlers/...'`) is the
+  // majority pattern here - 856 route and page files - and it is a reader edge. Built from
+  // `import` alone, the gate could not see any of them.
+  for (const m of text.matchAll(
+    /export\s+(?:type\s+)?(?:\*|\{([^}]*)\})\s*(?:as\s+\w+\s*)?from\s*['"]([^'"]+)['"]/g,
+  )) {
+    const t = resolveSpec(m[2], f)
+    if (!t) continue
+    const names = new Set(
+      m[1]
+        ? m[1]
+            .split(',')
+            .map((x) =>
+              x
+                .trim()
+                .replace(/^type\s+/, '')
+                .split(/\s+as\s+/)[0]
+                .trim(),
+            )
+            .filter(Boolean)
+        : [],
+    )
+    // `export *` carries no names, so it is recorded the way a namespace import is: any name the
+    // target provides counts as taken.
+    list.push({ target: t, names, ns: m[1] ? null : '*' })
+    if (isTest(f)) continue
+    for (const target of closure(t)) {
+      if (!calledBy.has(target)) calledBy.set(target, new Set())
+      calledBy.get(target).add(f)
+      if (!usedNames.has(target)) usedNames.set(target, new Set())
+      for (const n of names) usedNames.get(target).add(n)
+    }
+  }
+  // A dynamic import is a reader edge too: a lazily loaded module is reached even when nothing
+  // statically names it, and a repo that code-splits has many of those. Only a specifier known at
+  // build time counts - a string literal, or a template literal with no ${...} in it. A specifier
+  // computed at run time names nothing this pass can follow, and counting it would credit a module
+  // with a reader that may never ask for it; over-crediting shortens the queue silently.
+  for (const m of text.matchAll(/\bimport\s*\(\s*(?:'([^']+)'|"([^"]+)"|`([^`$]*)`)\s*\)/g)) {
+    const spec = m[1] ?? m[2] ?? m[3]
+    if (!spec) continue
+    const t = resolveSpec(spec, f)
+    if (!t) continue
+    // The namespace is what a dynamic import binds, so any name the target provides is taken.
+    list.push({ target: t, names: new Set(), ns: '*' })
+    if (isTest(f)) continue
+    for (const target of closure(t)) {
+      if (!calledBy.has(target)) calledBy.set(target, new Set())
+      calledBy.get(target).add(f)
+      if (!usedNames.has(target)) usedNames.set(target, new Set())
     }
   }
   importsOf.set(f, list)

@@ -28,14 +28,27 @@ const patch = z
       .optional(),
     locked: z.boolean().optional(),
     width: z.number().int().min(480).max(1200).nullable().optional(),
+    // The footer is cut to the app's limit in the core patch; the schema only bounds what is read.
+    footer: z.string().max(2000).nullable().optional(),
+    // A header day is YYYY-MM-DD or null; the core patch refuses a day that is not a real one.
+    headerDate: z
+      .string()
+      .regex(/^\d{4}-\d{2}-\d{2}$/)
+      .nullable()
+      .optional(),
     markdown: z.string().max(500000).optional(),
   })
   .strict()
 type Context = { params: Promise<{ id: string }> }
 export const GET = withRoute(async (req: Request, ctx: Context) => {
-  requirePrincipal(req, { allowMember: true })
+  // The reader is named, not just admitted: the backlink list is filtered to the source pages this
+  // person may open, so a page shared with a guest cannot be used to read the titles of the pages
+  // that link to it (PRM-037 rule 1).
+  const principal = requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params
-  return pageAction(() => Response.json(getStoredPage(id, pageScope(req))))
+  return pageAction(() =>
+    Response.json(getStoredPage(id, pageScope(req), undefined, { readerId: principal.actorId })),
+  )
 })
 export const PATCH = withRoute(async (req: Request, ctx: Context) => {
   const principal = requirePrincipal(req, { allowMember: true })

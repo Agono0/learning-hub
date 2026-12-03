@@ -5,16 +5,23 @@
  * The question this answers is narrow and it answers it without a build: **which heavy packages does a
  * route download before the person has asked for them?** A package is a finding when a static import
  * chain from the root layout or a page reaches it, because that chain is the path the route takes. A
- * chain that goes through a barrel (`index.ts` re-exports) is reported as `indirect`: a bundler may
- * tree-shake an unused re-export away, so the check must not claim the bytes are shipped, and it must
- * not stay silent either.
+ * chain that goes through a barrel (`index.ts` re-exports) is reported as `indirect` only when every
+ * package that owns a barrel on that chain declares `"sideEffects": false`. That declaration is what
+ * licenses a bundler to drop a re-export nobody uses: without it the module is evaluated and the bytes
+ * are really shipped, so the chain is `direct`. Assuming tree-shaking instead of reading the
+ * declaration is what made this check under-report every barrel chain in the app (2026-12-03: the
+ * `@learning-hub/core` barrel cost 3,222,306 B of eager reach for a one-symbol import against
+ * 2,382,816 B for the deep import of the same module, esbuild 0.28.2, and this check called it
+ * `indirect`).
  *
  * Why not just read the build output: `next build` does not complete on a 2 GB box, and CI builds only
  * on main. A check that needs a build is a check that never runs on the branch where the regression is
  * introduced. This one needs nothing but the source tree, so it runs on every PR.
  *
- * What it does not model, said plainly: tree shaking, `sideEffects`, the server/client boundary inside
- * a file that has no `'use client'`, and conditional imports behind a runtime flag. Server-only files
+ * What it does not model, said plainly: the server/client boundary inside a file that has no
+ * `'use client'`, and conditional imports behind a runtime flag. It reads `sideEffects` as the
+ * package-level boolean only, so a package that declares an array of side-effectful files is treated
+ * as not declared, which is the conservative reading: the bytes are claimed. Server-only files
  * (route handlers, `src/server/**`, `instrumentation.ts`) are excluded, because nothing in them reaches
  * a browser bundle.
  *
@@ -37,7 +44,8 @@ const HEAVY_TABLE = join(ROOT, 'packages/core/src/perf/heavy-modules.json')
 const strict = process.argv.includes('--strict')
 const writeBaseline = process.argv.includes('--write-baseline')
 const artifactIndex = process.argv.indexOf('--write-artifact')
-const artifactPath = artifactIndex >= 0 ? resolve(ROOT, process.argv[artifactIndex + 1] ?? '') : null
+const artifactPath =
+  artifactIndex >= 0 ? resolve(ROOT, process.argv[artifactIndex + 1] ?? '') : null
 
 const heavyTable = JSON.parse(readFileSync(HEAVY_TABLE, 'utf8'))
 const HEAVY = heavyTable.packages.map((entry) => entry.pkg)
@@ -151,9 +159,12 @@ function resolveFile(base) {
 function resolveSpecifier(from, specifier) {
   if (specifier.startsWith('@/')) return resolveFile(join(SRC, specifier.slice(2)))
   if (specifier.startsWith('.')) return resolveFile(resolve(dirname(from), specifier))
-  if (specifier === '@learning-hub/core') return resolveFile(join(ROOT, 'packages/core/src/index.ts'))
+  if (specifier === '@learning-hub/core')
+    return resolveFile(join(ROOT, 'packages/core/src/index.ts'))
   if (specifier.startsWith('@learning-hub/core/'))
-    return resolveFile(join(ROOT, 'packages/core/src', specifier.slice('@learning-hub/core/'.length)))
+    return resolveFile(
+      join(ROOT, 'packages/core/src', specifier.slice('@learning-hub/core/'.length)),
+    )
   return null
 }
 
@@ -180,9 +191,38 @@ function eagerAccepted(pkg, routePath) {
   )
 }
 
-/** A barrel is a re-export module: `index.ts` / `index.tsx`. Passing through one is tree-shakeable. */
+/** A barrel is a re-export module: `index.ts` / `index.tsx`. */
 function isBarrel(file) {
   return /\/(index)\.tsx?$/.test(rel(file))
+}
+
+const sideEffectsByDir = new Map()
+/**
+ * True when the nearest package.json above `file` declares `"sideEffects": false`. A barrel chain is
+ * only droppable when every package it passes through has said so; an undeclared package is the ESM
+ * default, which is "may have side effects", and then the module is kept and its bytes ship.
+ */
+function ownsSideEffectFreePackage(file) {
+  const start = dirname(file)
+  if (sideEffectsByDir.has(start)) return sideEffectsByDir.get(start)
+  let dir = start
+  let declared = false
+  for (;;) {
+    const pkgPath = join(dir, 'package.json')
+    if (existsSync(pkgPath)) {
+      try {
+        declared = JSON.parse(readFileSync(pkgPath, 'utf8')).sideEffects === false
+      } catch {
+        declared = false
+      }
+      break
+    }
+    const parent = dirname(dir)
+    if (parent === dir) break
+    dir = parent
+  }
+  sideEffectsByDir.set(start, declared)
+  return declared
 }
 
 /** Route path a page file serves, with route groups removed and dynamic segments kept. */
@@ -195,9 +235,10 @@ function routePathOf(pageFile) {
   return `/${segments.join('/')}`.replace(/\/$/, '') || '/'
 }
 
-const ENTRIES = [join(APP, 'layout.tsx'), ...FILES.filter((f) => /\/app\/.*page\.tsx$/.test(f))].filter(
-  (file) => existsSync(file) && !isServerOnly(file),
-)
+const ENTRIES = [
+  join(APP, 'layout.tsx'),
+  ...FILES.filter((f) => /\/app\/.*page\.tsx$/.test(f)),
+].filter((file) => existsSync(file) && !isServerOnly(file))
 
 /**
  * Breadth-first walk over static edges. The first time a heavy package is reached, the path to it is
@@ -242,8 +283,12 @@ for (const entry of ENTRIES) {
   const route = /\/page\.tsx$/.test(entry) ? routePathOf(entry) : '(layout)'
   for (const hit of scanEntry(entry)) {
     if (eagerAccepted(hit.pkg, route)) continue
-    const viaBarrel = hit.via.slice(1).some((file) => /(^|\/)index\.tsx?$/.test(file))
-    const kind = viaBarrel ? 'indirect' : 'direct'
+    // `indirect` claims "a bundler may drop this". Only a declared side-effect-free package makes that
+    // true, so read the declaration instead of assuming it.
+    const barrels = hit.via.slice(1).filter((file) => isBarrel(join(ROOT, file)))
+    const treeShakeable =
+      barrels.length > 0 && barrels.every((file) => ownsSideEffectFreePackage(join(ROOT, file)))
+    const kind = treeShakeable ? 'indirect' : 'direct'
     const key = `${hit.pkg}|${kind}`
     if (!findings.has(key)) {
       findings.set(key, {
@@ -294,7 +339,10 @@ const stale = (baseline.accepted ?? []).filter(
 
 const commit = (() => {
   try {
-    return execFileSync('git', ['rev-parse', '--short', 'HEAD'], { cwd: ROOT, encoding: 'utf8' }).trim()
+    return execFileSync('git', ['rev-parse', '--short', 'HEAD'], {
+      cwd: ROOT,
+      encoding: 'utf8',
+    }).trim()
   } catch {
     return null
   }
@@ -325,8 +373,8 @@ if (writeBaseline) {
     kind: finding.kind,
     importedBy: finding.importedBy,
     why:
-      baseline.accepted?.find((entry) => entry.pkg === finding.pkg && entry.kind === finding.kind)?.why ??
-      'accepted on the day the check landed; replace with a reason and a plan',
+      baseline.accepted?.find((entry) => entry.pkg === finding.pkg && entry.kind === finding.kind)
+        ?.why ?? 'accepted on the day the check landed; replace with a reason and a plan',
   }))
   writeFileSync(
     BASELINE,
@@ -388,7 +436,9 @@ for (const finding of list) {
   if (finding.kind === 'direct') lines.push(`      ${finding.via.join(' -> ')}`)
 }
 if (stale.length) {
-  lines.push(`  ${stale.length} baseline entr${stale.length === 1 ? 'y is' : 'ies are'} no longer found; drop them with --write-baseline`)
+  lines.push(
+    `  ${stale.length} baseline entr${stale.length === 1 ? 'y is' : 'ies are'} no longer found; drop them with --write-baseline`,
+  )
 }
 if (fresh.length) {
   lines.push('')

@@ -164,6 +164,13 @@ fn serve_slot_protocol(
 pub fn run() {
     let builder = tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![
+            // LAN listener (spec 26 LSYN-017): the relay in the hub worker reaches these through the
+            // main thread. Without them here nothing it calls can be invoked at all.
+            lan_listen::lan_listen_start,
+            lan_listen::lan_read,
+            lan_listen::lan_write,
+            lan_listen::lan_close,
+            lan_listen::lan_listen_stop,
             discovery::discovery_open,
             discovery::discovery_send,
             discovery::discovery_announce,
