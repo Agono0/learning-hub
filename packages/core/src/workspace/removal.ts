@@ -60,6 +60,12 @@ export function decideMemberRemoval(input: {
   if (input.target.role === 'owner' && input.ownerCount <= 1) {
     return { ok: false, reason: 'this is the last owner; transfer ownership first, then remove' }
   }
+  // PRM-104 rule 6: the owner is never removed, not even when a second owner
+  // exists — ownership has to move first (PRM-001), so the workspace always has
+  // a person who can restore access.
+  if (input.target.role === 'owner') {
+    return { ok: false, reason: 'the owner cannot be removed; transfer ownership first' }
+  }
   if (input.branch === 'transfer') {
     if (!input.transferRecipientId) {
       return {
@@ -75,38 +81,4 @@ export function decideMemberRemoval(input: {
     }
   }
   return { ok: true, audit: { action: 'member.removed', branch: input.branch } }
-}
-
-export type DeleteContentDecision =
-  { ok: true; audit: { action: 'member.content.deleted' } } | { ok: false; reason: string }
-
-/**
- * Decide the delete branch's second step (rule 4): the member must already
- * be removed, and the confirmation is the member's handle TYPED, compared
- * exactly, so a misclick cannot erase work.
- */
-export function decideContentDelete(input: {
-  targetRemoved: boolean
-  typedHandle: string
-  memberHandle: string
-}): DeleteContentDecision {
-  if (!input.targetRemoved) {
-    return { ok: false, reason: 'content deletion is offered only after the member is removed' }
-  }
-  if (input.typedHandle !== input.memberHandle) {
-    return {
-      ok: false,
-      reason: 'type the member’s handle exactly to confirm deleting their private pages',
-    }
-  }
-  return { ok: true, audit: { action: 'member.content.deleted' } }
-}
-
-/**
- * The label a removed member's comments and mentions render under (rule 6):
- * the name is retained for archives, but live surfaces show a removed-member
- * label so no link points at a missing profile.
- */
-export function removedMemberLabel(displayName: string): string {
-  return `${displayName} (removed member)`
 }

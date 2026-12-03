@@ -7,11 +7,18 @@ import { AdminExportError } from '@learning-hub/core/admin-export'
 import { AutomationError } from '@learning-hub/core/automations'
 import { ApiKeyError, ScopeError } from '@learning-hub/core/publicapi'
 import { WebhookError } from '@learning-hub/core/webhooks'
+import { InboundWebhookError } from '@learning-hub/core/webhooks/inbound'
 import { ApiError } from '@/lib/api'
 
 /** Codes that mean "the thing is not there" or "already so", the rest are bad input. */
-const NOT_FOUND = new Set(['endpoint_missing', 'not_found'])
-const CONFLICT = new Set(['rule_limit', 'endpoint_limit', 'key_limit', 'pin_limit'])
+const NOT_FOUND = new Set(['endpoint_missing', 'not_found', 'delivery_missing'])
+const CONFLICT = new Set([
+  'rule_limit',
+  'endpoint_limit',
+  'key_limit',
+  'pin_limit',
+  'payload_trimmed',
+])
 
 export function l7Guard<T>(fn: () => T): T {
   try {
@@ -20,6 +27,7 @@ export function l7Guard<T>(fn: () => T): T {
     if (
       err instanceof AutomationError ||
       err instanceof WebhookError ||
+      err instanceof InboundWebhookError ||
       err instanceof ApiKeyError ||
       err instanceof ScopeError ||
       err instanceof AdminExportError

@@ -5,9 +5,11 @@
  */
 import { z } from 'zod'
 import { sitesRepo } from '@learning-hub/db'
+import { indexRebuiltPayload } from '@learning-hub/core/sites'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { assertSiteWorkspace, guardSiteError, notFound, siteIdParam } from '../../guard'
+import { emitSiteEvent } from '../../events'
 
 const bodySchema = z.object({
   pages: z
@@ -27,5 +29,11 @@ export const POST = withRoute(async (req: Request) => {
   if (!site) return notFound()
   assertSiteWorkspace(principal, site.workspaceId)
   const body = await readJson(req, bodySchema)
-  return guardSiteError(() => Response.json({ site: sitesRepo.setSitePages(id, body.pages) }))
+  return guardSiteError(() => {
+    const detail = sitesRepo.setSitePages(id, body.pages)
+    // NAV-002 rule 8: the index is rebuilt when a page changes, not on a later sweep.
+    const rebuilt = indexRebuiltPayload(id, sitesRepo.siteIndexPages(id).length, Date.now())
+    void emitSiteEvent(rebuilt.name, site.workspaceId, rebuilt.data, [new URL(req.url).hostname])
+    return Response.json({ site: detail })
+  })
 })
