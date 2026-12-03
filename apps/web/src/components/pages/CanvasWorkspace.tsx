@@ -260,7 +260,7 @@ export function CanvasWorkspace() {
   const sel = selected ? nodeById.get(selected) : undefined
 
   return (
-    <main className="mx-auto max-w-7xl p-4 sm:p-6" data-testid="canvas-workspace">
+    <div className="mx-auto max-w-7xl p-4 sm:p-6" data-testid="canvas-workspace">
       <h1 className="mb-3 text-2xl font-semibold">{t('vault.canvases.link')}</h1>
       <p className="mb-3 text-sm">
         <a className="underline" href="/p">
@@ -688,7 +688,7 @@ export function CanvasWorkspace() {
         </div>
       )}
       {confirmDialog}
-    </main>
+    </div>
   )
 }
 

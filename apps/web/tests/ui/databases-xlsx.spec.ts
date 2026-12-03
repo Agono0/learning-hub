@@ -1,5 +1,8 @@
 import { expect, test } from '@playwright/test'
 import { join } from 'node:path'
+
+/** Owner-session writes must look same-origin; the API request context sends neither Origin nor Sec-Fetch-Site. */
+const SAME_ORIGIN = { Origin: `http://localhost:${process.env.UI_SMOKE_PORT ?? 3100}` }
 /** DBS-309: an .xlsx file (1904 date system, two sheets) goes through the normal import steps. */
 test('imports an Excel sheet with typed dates and a sheet picker', async ({ page }) => {
   test.setTimeout(120000)
@@ -15,6 +18,7 @@ test('imports an Excel sheet with typed dates and a sheet picker', async ({ page
   expect(
     (
       await page.request.post(`/api/databases/${did}/properties?workspaceId=${wid}`, {
+        headers: SAME_ORIGIN,
         data: { action: 'add', name: 'Due', type: 'date' },
       })
     ).ok(),

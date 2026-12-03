@@ -1,82 +1,50 @@
+/** Layer presets the user makes (AMB-205). */
 import { describe, expect, it } from 'vitest'
 import {
-  BUILTIN_PRESETS,
-  PRESET_MENU_LIMIT,
-  applyPreset,
-  channelsEqual,
-  deletePresetOutcome,
-  editInUsePrompt,
-  presetFromMixer,
-  searchPresets,
-  type MixerPreset,
-} from '../src/audio/presets'
-import { createMixerState } from '../src/audio/mixer'
+  APPLY_FADE_MS,
+  MAX_SAVED_MIXES,
+  apply,
+  applyWithMissing,
+  canSaveAnother,
+  changesCeilingOrProfile,
+  deleteMix,
+  save,
+  syncsAcrossDevices,
+} from '../src/audio/layering/presets'
 
-describe('mixer presets (AMB-103)', () => {
-  const mixer = () => ({
-    ...createMixerState(),
-    masterVolume: 0.5,
-    channels: [
-      { sound: 'rain_ambience', volume: 0.4, on: true, seed: 3 },
-      { sound: 'cafe_ambience', volume: 0.2, on: false },
-    ],
+describe('AMB-205 saved mixes', () => {
+  it('stores layers, gains and states only', () => {
+    const mix = save('Rainy', [{ kind: 'base', gain: 0.3, on: true }])
+    expect(mix).toEqual({ name: 'Rainy', layers: [{ kind: 'base', gain: 0.3, on: true }] })
   })
 
-  it('stores channels only — never background or timer (rule 1)', () => {
-    const preset = presetFromMixer('p', 'Focus', mixer(), 't')
-    expect(Object.keys(preset).sort()).toEqual(['channels', 'createdAt', 'id', 'name'])
-    expect(preset.channels).toHaveLength(2)
+  it('caps at ten mixes and says so', () => {
+    expect(canSaveAnother(MAX_SAVED_MIXES - 1).allowed).toBe(true)
+    const refused = canSaveAnother(MAX_SAVED_MIXES)
+    expect(refused.allowed).toBe(false)
+    expect(refused.reason).toContain(String(MAX_SAVED_MIXES))
   })
 
-  it('deep-copies channels so later edits do not mutate the preset', () => {
-    const state = mixer()
-    const preset = presetFromMixer('p', 'Focus', state, 't')
-    state.channels[0]!.volume = 0.99
-    expect(preset.channels[0]!.volume).toBe(0.4)
+  it('fades when applying rather than switching instantly', () => {
+    expect(apply()).toEqual({ fadeMs: APPLY_FADE_MS, instant: false })
   })
 
-  it('compares channel lists audibly (order-insensitive)', () => {
-    const [a, b] = mixer().channels
-    expect(channelsEqual([a!, b!], [b!, a!])).toBe(true)
-    expect(channelsEqual([a!], [b!])).toBe(false)
-    expect(channelsEqual([{ ...a!, seed: 999 }], [{ ...a!, seed: 1 }])).toBe(true)
+  it('skips a layer the pack does not have and names it once', () => {
+    const result = applyWithMissing({
+      mix: save('Mixed', [
+        { kind: 'base', gain: 0.3, on: true },
+        { kind: 'tonal', gain: 0.1, on: true },
+      ]),
+      available: ['base'],
+    })
+    expect(result.applied).toHaveLength(1)
+    expect(result.missing).toEqual(['tonal'])
+    expect(result.note).toContain('tonal')
   })
 
-  it('edit-in-use asks only when scenes use the preset (rule 5)', () => {
-    expect(editInUsePrompt(0).needsChoice).toBe(false)
-    expect(editInUsePrompt(3)).toEqual({ needsChoice: true, sceneCount: 3 })
-  })
-
-  it('deleting an in-use preset keeps scene channels and marks removal (rule 6)', () => {
-    expect(deletePresetOutcome()).toEqual({ scenesKeepChannels: true, markRemoved: true })
-  })
-
-  it('searches names in English and Arabic (rule 7)', () => {
-    const presets: MixerPreset[] = [
-      { id: '1', name: 'Rainy cafe', channels: [], createdAt: 't' },
-      { id: '2', name: 'مذاكرة الليل', channels: [], createdAt: 't' },
-    ]
-    expect(searchPresets(presets, 'rainy').map((p) => p.id)).toEqual(['1'])
-    expect(searchPresets(presets, 'مذاكره').map((p) => p.id)).toEqual(['2'])
-    expect(searchPresets(presets, '')).toHaveLength(2)
-  })
-
-  it('menus cap at the preset limit, then search takes over (rule 2)', () => {
-    const many: MixerPreset[] = Array.from({ length: 20 }, (_, i) => ({
-      id: `p${i}`,
-      name: `Preset ${i}`,
-      channels: [],
-      createdAt: 't',
-    }))
-    expect(searchPresets(many, '')).toHaveLength(PRESET_MENU_LIMIT)
-    expect(searchPresets(many, 'Preset 19').map((p) => p.id)).toEqual(['p19'])
-  })
-
-  it('built-in presets apply cleanly and keep the master volume', () => {
-    for (const preset of BUILTIN_PRESETS) {
-      const state = applyPreset({ ...createMixerState(), masterVolume: 0.42 }, preset)
-      expect(state.masterVolume).toBe(0.42)
-      expect(state.channels.length).toBeGreaterThan(0)
-    }
+  it('never changes the ceiling or the profile, never syncs, and warns on delete', () => {
+    expect(changesCeilingOrProfile()).toBe(false)
+    expect(syncsAcrossDevices()).toBe(false)
+    expect(deleteMix()).toEqual({ asksOnce: true, saysIrrecoverable: true })
   })
 })

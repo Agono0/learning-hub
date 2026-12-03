@@ -37,7 +37,7 @@ const courseIdQuerySchema = z.object({
 /** GET /curriculum/courses — courses with progress, next lesson and certificate status. */
 async function listCatalog(_req: IncomingMessage, res: ServerResponse): Promise<void> {
   // Shared catalog repo — identical rows to the web catalog and MCP curriculum_list.
-  sendJson(res, 200, { courses: listCourses() })
+  sendJson(res, 200, { courses: listCourses(LOCAL_LEARNER) })
 }
 
 /**
@@ -62,7 +62,7 @@ async function postImport(req: IncomingMessage, res: ServerResponse): Promise<vo
 /** GET /curriculum/course?id= — full course overview: syllabus with lesson statuses and soft prerequisite locks, projects, exam, certificate status. */
 async function getCourse(req: IncomingMessage, res: ServerResponse, url: URL): Promise<void> {
   const q = readQuery(url, courseIdQuerySchema)
-  const overview = getCourseOverview(q.id)
+  const overview = getCourseOverview(q.id, LOCAL_LEARNER)
   if (!overview) throw new ApiError(404, 'course not found')
   sendJson(res, 200, overview)
 }

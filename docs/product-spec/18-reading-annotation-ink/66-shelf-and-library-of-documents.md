@@ -141,7 +141,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Rules and edge cases:**
   1. Verified approach to reuse: `packages/core/src/tasks/search.ts` folds with Unicode NFD and a combining mark strip, ranks title prefix above title substring above notes, breaks ties by `updatedAt` descending then id, and returns nothing for an empty or whitespace query.
   2. The shelf search reuses that fold function and ranking shape: title prefix, then title substring, then author, then tag.
-  3. NFD strips Arabic diacritics (tashkeel) but does not unify letter variants; the shelf fold also maps alef variants (أ إ آ) to ا, ta marbuta ة to ه and alef maqsura ى to ي for matching only (proposal; display text is never changed).
+  3. The tasks fold is NFD plus a strip of the Latin combining block (U+0300 to U+036F), so it does **not** strip Arabic tashkeel, which lives in U+064B to U+065F; NFD also turns a hamza-carrying alef into ا plus a combining hamza in that range. The shelf fold therefore runs that shared fold, then drops Arabic combining marks through the platform mark predicate, then maps alef variants (أ إ آ) to ا, ta marbuta ة to ه and alef maqsura ى to ي. Matching only; display text is never changed.
   4. Results update after 150 ms of no typing (proposal) and are capped at 50.
   5. The matched part is highlighted with a background and an underline, never color alone, and the result count is announced politely ('7 results').
   6. Up and Down move through results and Enter opens; Escape clears the field first, then leaves the field.
