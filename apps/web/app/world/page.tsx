@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useEffect, useMemo, useRef, useState } from 'react'
+import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import dynamic from 'next/dynamic'
 import {
   Coins,
@@ -44,7 +45,6 @@ import type { WorldCanvasHandle } from '@/ui/WorldCanvas'
 import { WorldExplorerPanel } from '@/components/world/WorldExplorerPanel'
 import { WorldLedgerExport } from '@/components/world/WorldLedgerExport'
 import type { LandmarkId } from '@/lib/three/WorldLandmarkModel'
-import { ItemPreviewModal } from '@/ui/ItemPreviewModal'
 import { showStillWorld, useEInk } from '@/lib/use-e-ink'
 
 // three.js is heavy — load the canvas chunk after first paint (same pattern as
@@ -55,6 +55,16 @@ const WorldCanvas = dynamic(() => import('@/ui/WorldCanvas').then((m) => m.World
     <div className="grid h-full w-full place-items-center text-sm text-faint">Loading world…</div>
   ),
 })
+
+// The preview modal brings the three.js item stage with it. It opens on a click, so the
+// route should not pay for the library on load: same pattern as the canvas above.
+const ItemPreviewModal = dynamic(
+  () => import('@/ui/ItemPreviewModal').then((m) => m.ItemPreviewModal),
+  {
+    ssr: false,
+    loading: () => null,
+  },
+)
 
 interface WorldState {
   avatar: {
@@ -946,7 +956,8 @@ export default function WorldPage() {
                   </div>
                   <div className="text-xs text-faint">Duration: {plot.durationMinutes} mins</div>
                   <div className="text-xs text-tertiary">
-                    Planted: {new Date(plot.createdAt).toLocaleDateString()}
+                    Planted:{' '}
+                    {formatMoment(new Date(plot.createdAt), currentAppLocale(), 'date') ?? ''}
                   </div>
                 </div>
               ))}

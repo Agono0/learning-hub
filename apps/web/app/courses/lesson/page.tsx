@@ -122,7 +122,7 @@ function KeyTerms({ terms }: { terms: NonNullable<Content['keyTerms']> }) {
               onClick={() =>
                 setOpen((s) => new Set(s.has(i) ? [...s].filter((x) => x !== i) : [...s, i]))
               }
-              className="rounded-xl border border-neutral-200 p-3 text-left dark:border-(--hub-border)"
+              className="rounded-xl border border-neutral-200 p-3 text-start dark:border-(--hub-border)"
             >
               <dt className="font-medium">{t.term}</dt>
               <dd
@@ -409,7 +409,7 @@ function Lesson() {
                   >
                     {r.title} <ExternalLink className="h-3 w-3" />
                   </a>
-                  {r.kind && <span className="ml-1 text-xs text-tertiary">({r.kind})</span>}
+                  {r.kind && <span className="ms-1 text-xs text-tertiary">({r.kind})</span>}
                 </li>
               ))}
             </ul>
@@ -436,18 +436,18 @@ function Lesson() {
         <div className="flex items-center justify-between gap-2">
           {data.prevLessonId ? (
             <Link href={`/courses/lesson?id=${data.prevLessonId}`} className="btn-ghost">
-              <ChevronLeft className="h-4 w-4" /> Previous
+              <ChevronLeft className="h-4 w-4 rtl:-scale-x-100" /> Previous
             </Link>
           ) : (
             <span />
           )}
           {data.nextLessonId ? (
             <Link href={`/courses/lesson?id=${data.nextLessonId}`} className="btn-ghost">
-              Next lesson <ChevronRight className="h-4 w-4" />
+              Next lesson <ChevronRight className="h-4 w-4 rtl:-scale-x-100" />
             </Link>
           ) : (
             <Link href={`/courses/course?id=${course.id}`} className="btn-ghost">
-              Back to course <ChevronRight className="h-4 w-4" />
+              Back to course <ChevronRight className="h-4 w-4 rtl:-scale-x-100" />
             </Link>
           )}
         </div>

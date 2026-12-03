@@ -250,7 +250,7 @@ export function updatePalace(
  * Delete a memory palace and all its loci.
  */
 export function deletePalace(palaceId: number, opts: { db?: LearningHubDB } = {}): boolean {
-  const commit = pendingTombstone('palaces', palaceId, Boolean(opts.db))
+  const commit = pendingTombstone('palaces', palaceId, opts.db)
   const ok = withTransaction((tx) => {
     tx.delete(palaceItems).where(eq(palaceItems.palaceId, palaceId)).run()
     const res = tx.delete(palaces).where(eq(palaces.id, palaceId)).run()

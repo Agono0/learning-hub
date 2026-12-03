@@ -8,10 +8,11 @@
  * checks is stated when it is hit.
  */
 import React, { useState } from 'react'
-import { createTranslator, type Translator } from '@learning-hub/core/i18n/index'
+import { type Translator } from '@learning-hub/core/i18n/index'
 import type { PublicVerifyBody } from '@learning-hub/core/courses'
 import { Button, Panel } from '@/ui'
 import { HubApiError, apiGet } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function VerifyResult({
   check,
@@ -47,7 +48,7 @@ export function VerifyResult({
 }
 
 export function CertificateVerify({ locale = 'en' }: { locale?: string }) {
-  const t = createTranslator(locale)
+  const t = useAppTranslator(locale)
   const [code, setCode] = useState('')
   const [check, setCheck] = useState<PublicVerifyBody | null>(null)
   const [limited, setLimited] = useState<string | null>(null)

@@ -26,6 +26,7 @@ import {
 } from '@learning-hub/core/designer/validation'
 import { useStoredSetting } from '@/lib/settings-store'
 import { cx } from '@/ui/cx'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function SettingsForm({
   schema,
@@ -44,7 +45,7 @@ export function SettingsForm({
   bare?: boolean
 }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t, dir } = useMemo(() => createTranslator(locale), [locale])
+  const { t, dir } = useAppTranslator(locale)
   const [openAdvanced, setOpenAdvanced] = useState(false)
   const [afterSave, setAfterSave] = useState(false)
   const formRef = useRef<HTMLElement>(null)
@@ -101,7 +102,7 @@ export function SettingsForm({
             ) : (
               group.section && (
                 <h3 className="px-2 py-1 text-xs font-medium tracking-wide text-tertiary uppercase">
-                  {group.section}
+                  {t(group.section)}
                 </h3>
               )
             )}

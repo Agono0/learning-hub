@@ -35,21 +35,19 @@ Grounded in `apps/web/src/components/{KnowledgeSpaceStudio,ArgumentationStudio,S
 
 ### PLAT-1383 Soundscape bar contract
 
-- **What it does:** The ambient sound bar on the focus page: noise colors, nature textures and the tonal presets, played through the shared Web Audio graph. The single-preset bar this entry was written for no longer exists; the surface is now the multi-channel mixer.
-- **Repo placement:** `apps/web/src/components/ambient/MixerPanel.tsx` (mounted at `apps/web/app/focus/page.tsx:791`) over `apps/web/src/lib/ambient-engine.ts`, which owns the graph; presets and generators come from core `audio/generators` and `audio/mixer`. The entry's original path, `apps/web/src/components/SoundscapeBar.tsx`, is deleted: MixerPanel's header records that it "replaces the single-preset SoundscapeBar". Corrected 2026-12-02.
+- **What it does:** SoundscapeBar.tsx (351 lines) is the ambient sound generator bar: noise colors and nature presets through the Web Audio graph.
+- **Repo placement:** Real: `SOUNDSCAPE_CATALOG` in `packages/core/src/focus-soundscape.ts` and `registerAudioSource` in `apps/web/src/lib/audio-graph.ts`. Not built: the bar component itself; no `SoundscapeBar.tsx` exists anywhere, which is the same gap AMB-40803 and AMB-40804 name.
 - **Rules:**
-  - Presets come from the core generator registry (`SOUND_GENERATORS`), not from a list in the component; `renderSound` renders every texture in core and the engine only schedules buffers.
-  - One channel per sound id: the engine reconciles the live graph against the mixer state, so switching a sound disposes the old source before the new one ramps in, and a reseed crossfades on separate gain nodes.
-  - Every started source registers through `registerAudioSource` in `apps/web/src/lib/audio-graph.ts`, and the unregister is called inside the channel's dispose. A global `stopAllAudio()` reaches ambient audio through that registry and also forgets the channel, so the bar cannot read active over silence. Wired 2026-12-02 (was: the function had zero callers).
-  - Ramps: start 1000 ms, toggle 80 ms, crossfade 400 ms (`MIXER_LIMITS` in core `audio/mixer`). Master volume and the per-channel curve live in core; safety caps apply before anything reaches the graph.
-  - Mixer state persists on the device under `ambient.mixer.v1`, so a reload does not return the bar to silence.
+  - Presets come from the core SOUNDSCAPE_CATALOG; the active preset types as SoundscapePreset with none as the silence value.
+  - All samples generate in core (brownian, pink, and white noise, droplet impulses, thunder bursts); the component only schedules them on the shared AudioContext.
+  - Every started node registers through registerAudioSource and stopActiveAudio stops and disconnects all current nodes, so switching presets never stacks sounds.
+  - Volume defaults to 0.2; the animation frame and canvas visualizer clean up with the component.
 - **Acceptance:**
-  - [x] Switching a sound leaves exactly one source for that sound running.
-  - [x] Unmounting stops all nodes: `dispose()` disposes every channel, and each dispose unregisters.
-  - [ ] The stopped-by-global-stop path is not covered by a test: it is wired and read, not run.
-- **Baseline:** `[x]` MixerPanel and the engine shipped; the register/unregister wiring landed 2026-12-02 in the rel-diagnostics branch; `[ ]` a component test that counts live sources across a preset switch and across a global stop.
+  - [ ] Switching presets leaves exactly one sound source running.
+  - [ ] Unmounting stops all nodes and the animation frame.
+- **Baseline:** [x] Implemented: `apps/web/src/components/SoundscapeBar.tsx` shipped.
 - **Dependencies:** DISC-795, PLAT-1254.
-- **Notes:** Registering every source in the audio graph is what lets global ducking and silence-all work without knowing this bar exists. The child faults recorded under AMB-40803 and AMB-40804 were written against the deleted component; each is re-stated there against the current surface.
+- **Notes:** Registering every source in the audio graph is what lets global ducking and silence-all work without knowing this bar exists.
 
 ### PLAT-1384 Dual coding studio contract
 

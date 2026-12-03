@@ -2,7 +2,9 @@
  * Exam profiles (spec 24/01 ARE-001).
  *
  * GET  /api/exam-profiles - active profiles, the bundled starting points and
- *      the catalog key for their disclaimer.
+ *      the catalog key for their disclaimer. `?archived=1` lists the archived
+ *      ones instead. Each profile carries its reference counts and whether it
+ *      can be deleted outright (ARE-019 rule 1).
  * POST /api/exam-profiles - create from a blank draft or from a preset copy.
  *
  * Saving runs both layers: zod rejects a malformed body, then
@@ -13,6 +15,7 @@ import { examProfilesRepo } from '@learning-hub/db'
 import {
   EXAM_PROFILE_PRESETS,
   PRESET_DISCLAIMER_KEY,
+  canHardDelete,
   findPreset,
   validateExamProfile,
   type ExamProfileDraft,
@@ -24,8 +27,13 @@ import { createExamProfileSchema } from './schema'
 /** GET /api/exam-profiles. */
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req)
+  const archived = new URL(req.url).searchParams.get('archived') === '1'
+  const profiles = examProfilesRepo.listExamProfiles({ archivedOnly: archived }).map((profile) => {
+    const references = examProfilesRepo.examProfileReferenceCounts(profile.id)
+    return { ...profile, references, deletable: canHardDelete(references) }
+  })
   return Response.json({
-    profiles: examProfilesRepo.listExamProfiles(),
+    profiles,
     presets: EXAM_PROFILE_PRESETS,
     disclaimerKey: PRESET_DISCLAIMER_KEY,
   })

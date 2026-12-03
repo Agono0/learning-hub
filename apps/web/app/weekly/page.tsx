@@ -8,6 +8,7 @@
  * chatbot → paste the reply → validated via /api/ai/transport).
  */
 import { useState } from 'react'
+import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { apiGet, apiSend } from '@/lib/transport'
 import {
@@ -77,10 +78,17 @@ function pct(x: number | null): string {
 
 function dayLabel(date: string): string {
   // weekday short name in the user's locale, from the YYYY-MM-DD key
-  return new Date(date + 'T00:00:00Z').toLocaleDateString(undefined, {
-    weekday: 'short',
-    timeZone: 'UTC',
-  })
+  return (
+    formatMoment(date + 'T00:00:00Z', currentAppLocale(), 'date', {
+      format: {
+        weekday: 'short',
+        timeZone: 'UTC',
+        year: undefined,
+        month: undefined,
+        day: undefined,
+      },
+    }) ?? ''
+  )
 }
 
 const TILES: Record<string, typeof Zap> = {
@@ -255,29 +263,29 @@ export default function WeeklyPage() {
           </>
         )}
         <div className="scroll-x">
-          <table className="w-full text-left text-xs">
+          <table className="w-full text-start text-xs">
             <thead className="text-tertiary">
               <tr>
-                <th className="py-1 pr-3">day</th>
-                <th className="py-1 pr-3">reviews</th>
-                <th className="py-1 pr-3">correct</th>
-                <th className="py-1 pr-3">daily retention</th>
-                <th className="py-1 pr-3">xp</th>
+                <th className="py-1 pe-3">day</th>
+                <th className="py-1 pe-3">reviews</th>
+                <th className="py-1 pe-3">correct</th>
+                <th className="py-1 pe-3">daily retention</th>
+                <th className="py-1 pe-3">xp</th>
                 <th className="py-1">focus min</th>
               </tr>
             </thead>
             <tbody className="text-secondary">
               {(m?.days ?? []).map((d) => (
                 <tr key={d.date} className="border-t border-neutral-200 dark:border-(--hub-border)">
-                  <td className="py-1.5 pr-3">
+                  <td className="py-1.5 pe-3">
                     {d.date} ({dayLabel(d.date)})
                   </td>
-                  <td className="py-1.5 pr-3 tabular-nums">{d.reviews}</td>
-                  <td className="py-1.5 pr-3 tabular-nums">{d.correct}</td>
-                  <td className="py-1.5 pr-3 tabular-nums">
+                  <td className="py-1.5 pe-3 tabular-nums">{d.reviews}</td>
+                  <td className="py-1.5 pe-3 tabular-nums">{d.correct}</td>
+                  <td className="py-1.5 pe-3 tabular-nums">
                     {d.reviews === 0 ? '—' : pct(d.correct / d.reviews)}
                   </td>
-                  <td className="py-1.5 pr-3 tabular-nums">{d.xp}</td>
+                  <td className="py-1.5 pe-3 tabular-nums">{d.xp}</td>
                   <td className="py-1.5 tabular-nums">{d.focusMinutes}</td>
                 </tr>
               ))}

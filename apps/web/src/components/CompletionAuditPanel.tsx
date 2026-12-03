@@ -7,9 +7,10 @@
  * the rule and read the log. Running an audit changes no learner record.
  */
 import React, { useCallback, useEffect, useState } from 'react'
-import { createTranslator, type Translator } from '@learning-hub/core/i18n/index'
+import { type Translator } from '@learning-hub/core/i18n/index'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface AuditItemRow {
   key: 'lessons' | 'exam' | 'projects'
@@ -102,7 +103,7 @@ export function CompletionAuditPanel({
   courseId: number
   locale?: string
 }) {
-  const t = createTranslator(locale)
+  const t = useAppTranslator(locale)
   const [audit, setAudit] = useState<AuditRow | null>(null)
   const [rule, setRule] = useState<RuleRow | null>(null)
   const [log, setLog] = useState<LogRow[]>([])

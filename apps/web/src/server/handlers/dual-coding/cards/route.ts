@@ -10,6 +10,7 @@ import { z } from 'zod'
 import { db, cards, decks, withTransaction } from '@learning-hub/db'
 import { eventBus, validateCardContent } from '@learning-hub/core'
 import { ApiError, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const DECK_NAME = 'Dual Coding'
 
@@ -28,6 +29,7 @@ const bodySchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, bodySchema)
   const keys = body.cards.map((c) => `dualcoding:${c.id}`)
   const existing = new Set(

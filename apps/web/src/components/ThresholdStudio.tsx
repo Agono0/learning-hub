@@ -16,12 +16,23 @@ import {
   getStandardThresholdConcepts,
   getStandardMimicryProbes,
   computeThresholdSignificanceIndex,
+  computeOscillationIndex,
   evaluateLiminalTrajectory,
   bridgeThresholdToCurriculum,
   type LiminalPhase,
   type ThresholdDiagnosticResult,
   type ThresholdCurriculumBridge,
 } from '@learning-hub/core'
+import { MotionSurface } from '@/motion'
+
+/** One attempt as the oscillation tracker reads it: confidence against performance, 0 to 100 each. */
+type LiminalEvaluation = {
+  timestamp: string
+  confidenceScore: number
+  performanceScore: number
+  isMimicryDetected: boolean
+  notes: string
+}
 
 export function ThresholdStudio() {
   const [activeTab, setActiveTab] = useState<
@@ -44,6 +55,25 @@ export function ThresholdStudio() {
     })
   })
 
+  // Attempt history for the oscillation tracker. Two seeded attempts give the index a real series
+  // before the learner answers anything; each probe answer appends one more.
+  const [evaluations, setEvaluations] = useState<LiminalEvaluation[]>(() => [
+    {
+      timestamp: '2026-01-01T00:00:00.000Z',
+      confidenceScore: 80,
+      performanceScore: 40,
+      isMimicryDetected: false,
+      notes: 'seeded attempt: confident, performed poorly',
+    },
+    {
+      timestamp: '2026-01-01T00:05:00.000Z',
+      confidenceScore: 90,
+      performanceScore: 85,
+      isMimicryDetected: false,
+      notes: 'seeded attempt: confident, performed well',
+    },
+  ])
+
   const [curriculumBridge, setCurriculumBridge] = useState<ThresholdCurriculumBridge>(() => {
     return bridgeThresholdToCurriculum(0.8, 100, 'POST_LIMINAL_TRANSFORMED', 'tc_pointers_memory')
   })
@@ -51,11 +81,25 @@ export function ThresholdStudio() {
   const currentConcept = concepts.find((c) => c.id === selectedConceptId) ?? concepts[0]
   const currentProbes = probes.filter((p) => p.thresholdConceptId === selectedConceptId)
 
+  // Confidence is the mirror of the mimicry risk (a confident-looking answer set), performance is
+  // the diagnosed fluency score. The index is the mean drift of that gap across attempts.
+  const oscillationIndex = useMemo(() => computeOscillationIndex(evaluations), [evaluations])
+
   const handleSelectOption = (probeId: string, optionId: string) => {
     const nextAnswers = { ...selectedOptionIds, [probeId]: optionId }
     setSelectedOptionIds(nextAnswers)
     const result = evaluateLiminalTrajectory(selectedConceptId, nextAnswers)
     setDiagnosticResult(result)
+    setEvaluations((prev) => [
+      ...prev,
+      {
+        timestamp: new Date().toISOString(),
+        confidenceScore: Math.round(100 - result.mimicryRiskScore),
+        performanceScore: Math.round(result.overallFluencyScore),
+        isMimicryDetected: result.mimicryRiskScore >= 50,
+        notes: `${selectedConceptId} probe attempt`,
+      },
+    ])
     const bridge = bridgeThresholdToCurriculum(
       0.8,
       result.overallFluencyScore,
@@ -69,6 +113,16 @@ export function ThresholdStudio() {
     setSelectedConceptId(conceptId)
     const result = evaluateLiminalTrajectory(conceptId, selectedOptionIds)
     setDiagnosticResult(result)
+    setEvaluations((prev) => [
+      ...prev,
+      {
+        timestamp: new Date().toISOString(),
+        confidenceScore: Math.round(100 - result.mimicryRiskScore),
+        performanceScore: Math.round(result.overallFluencyScore),
+        isMimicryDetected: result.mimicryRiskScore >= 50,
+        notes: `${conceptId} concept switch`,
+      },
+    ])
     const bridge = bridgeThresholdToCurriculum(
       0.8,
       result.overallFluencyScore,
@@ -82,7 +136,7 @@ export function ThresholdStudio() {
   const fluencyScore = diagnosticResult.overallFluencyScore
 
   return (
-    <div className="space-y-6">
+    <MotionSurface id="studio.threshold" className="space-y-6">
       {/* Liminal Navigation HUD */}
       <ThresholdLiminalHUD
         phase={phase}
@@ -93,6 +147,35 @@ export function ThresholdStudio() {
         canCrossPortal={diagnosticResult.canCrossPortal}
         remediationSummary={diagnosticResult.prescribedRemediation}
       />
+
+      <div
+        data-testid="threshold-oscillation-index"
+        className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-neutral-200 bg-neutral-50 p-4 text-xs dark:border-(--hub-border) dark:bg-(--hub-sunken)"
+      >
+        <div>
+          <span className="font-bold uppercase tracking-wider text-strong">Oscillation index</span>
+          <p className="mt-1 text-secondary">
+            Mean drift of the confidence-to-performance gap across {evaluations.length} attempts.
+            0.00 is settled, 1.00 is turbulent.
+          </p>
+        </div>
+        <div className="flex items-center gap-3">
+          <span className="font-mono text-xl font-bold text-strong">
+            {oscillationIndex.toFixed(2)}
+          </span>
+          <Badge
+            tone={
+              oscillationIndex >= 0.5 ? 'warning' : oscillationIndex >= 0.2 ? 'neutral' : 'success'
+            }
+          >
+            {oscillationIndex >= 0.5
+              ? 'Turbulent'
+              : oscillationIndex >= 0.2
+                ? 'Drifting'
+                : 'Settled'}
+          </Badge>
+        </div>
+      </div>
 
       {/* Main Studio Tabs */}
       <Tabs
@@ -170,7 +253,7 @@ export function ThresholdStudio() {
                   <div className="font-semibold text-strong">5 Threshold Defining Criteria:</div>
                   <div className="space-y-1.5">
                     <div>
-                      <div className="flex justify-between text-[11px] mb-0.5 text-secondary">
+                      <div className="flex justify-between text-11 mb-0.5 text-secondary">
                         <span>Transformative (Ontological Shift)</span>
                         <span className="font-semibold">
                           {`${Math.round(currentConcept.criteriaScores.transformativeScore * 100)}%`}
@@ -187,7 +270,7 @@ export function ThresholdStudio() {
                     </div>
 
                     <div>
-                      <div className="flex justify-between text-[11px] mb-0.5 text-secondary">
+                      <div className="flex justify-between text-11 mb-0.5 text-secondary">
                         <span>Irreversible (Cannot be Unlearned)</span>
                         <span className="font-semibold">
                           {`${Math.round(currentConcept.criteriaScores.irreversibleScore * 100)}%`}
@@ -204,7 +287,7 @@ export function ThresholdStudio() {
                     </div>
 
                     <div>
-                      <div className="flex justify-between text-[11px] mb-0.5 text-secondary">
+                      <div className="flex justify-between text-11 mb-0.5 text-secondary">
                         <span>Integrative (Exposes Hidden Cohesion)</span>
                         <span className="font-semibold">
                           {`${Math.round(currentConcept.criteriaScores.integrativeScore * 100)}%`}
@@ -291,17 +374,17 @@ export function ThresholdStudio() {
                       {/* Comparison: Standard vs Perturbed */}
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <div className="panel-inset p-3 space-y-1.5">
-                          <div className="text-[11px] font-bold uppercase tracking-wider text-secondary">
+                          <div className="text-11 font-bold uppercase tracking-wider text-secondary">
                             Standard Textbook Framing (Mimicry Safe):
                           </div>
                           <p className="text-xs text-strong">{probe.standardProblem}</p>
-                          <div className="text-[11px] text-secondary font-mono bg-neutral-50 dark:bg-(--hub-sunken) p-1.5 rounded">
+                          <div className="text-11 text-secondary font-mono bg-neutral-50 dark:bg-(--hub-sunken) p-1.5 rounded">
                             {probe.standardAnswer}
                           </div>
                         </div>
 
                         <div className="p-3 rounded-lg bg-amber-50/60 dark:bg-amber-950/20 border border-amber-200 dark:border-amber-800 space-y-1.5">
-                          <div className="text-[11px] font-bold uppercase tracking-wider text-status-warning-text dark:text-status-warning-text">
+                          <div className="text-11 font-bold uppercase tracking-wider text-status-warning-text dark:text-status-warning-text">
                             Perturbed Boundary Problem (Stress Test):
                           </div>
                           <p className="text-xs text-strong">{probe.perturbedProblem}</p>
@@ -319,7 +402,7 @@ export function ThresholdStudio() {
                             <div
                               key={opt.id}
                               onClick={() => handleSelectOption(probe.id, opt.id)}
-                              className={`p-3 rounded-lg border text-xs cursor-pointer transition-all ${
+                              className={`p-3 rounded-lg border text-xs cursor-pointer transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                                 isSelected
                                   ? opt.isGenuineIntegration
                                     ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-400 text-emerald-950 dark:text-emerald-200 font-medium'
@@ -336,7 +419,7 @@ export function ThresholdStudio() {
                                 )}
                               </div>
                               {isSelected && (
-                                <p className="text-[11px] text-secondary pt-1 border-t border-neutral-200 dark:border-(--hub-border)">
+                                <p className="text-11 text-secondary pt-1 border-t border-neutral-200 dark:border-(--hub-border)">
                                   {opt.explanation}
                                 </p>
                               )}
@@ -473,7 +556,7 @@ export function ThresholdStudio() {
                       {`${Math.round(curriculumBridge.originalMastery * 100)}%`}
                     </div>
                   </div>
-                  <ArrowRight className="h-4 w-4 text-secondary" />
+                  <ArrowRight className="h-4 w-4 text-secondary rtl:-scale-x-100" />
                   <div>
                     <div className="text-xs text-secondary">Modulated Gateway Mastery</div>
                     <div className="text-lg font-bold text-status-success-text dark:text-status-success-text">
@@ -514,6 +597,6 @@ export function ThresholdStudio() {
           </Panel>
         </div>
       )}
-    </div>
+    </MotionSurface>
   )
 }

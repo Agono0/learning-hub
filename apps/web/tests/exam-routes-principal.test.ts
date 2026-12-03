@@ -16,6 +16,8 @@ let H: {
   profiles: typeof import('@/server/handlers/exam-profiles/route')
   profile: typeof import('@/server/handlers/exam-profiles/[id]/route')
   attempts: typeof import('@/server/handlers/exam-profiles/[id]/attempts/route')
+  profileExport: typeof import('@/server/handlers/exam-profiles/[id]/export/route')
+  profileImport: typeof import('@/server/handlers/exam-profiles/import/route')
   attempt: typeof import('@/server/handlers/exam-attempts/route')
   dates: typeof import('@/server/handlers/exam-dates/route')
   date: typeof import('@/server/handlers/exam-dates/[id]/route')
@@ -35,6 +37,8 @@ beforeAll(async () => {
     profiles: await import('@/server/handlers/exam-profiles/route'),
     profile: await import('@/server/handlers/exam-profiles/[id]/route'),
     attempts: await import('@/server/handlers/exam-profiles/[id]/attempts/route'),
+    profileExport: await import('@/server/handlers/exam-profiles/[id]/export/route'),
+    profileImport: await import('@/server/handlers/exam-profiles/import/route'),
     attempt: await import('@/server/handlers/exam-attempts/route'),
     dates: await import('@/server/handlers/exam-dates/route'),
     date: await import('@/server/handlers/exam-dates/[id]/route'),
@@ -52,6 +56,7 @@ it('every L8 exam route refuses an anonymous request', async () => {
     ['exam-profiles', (r) => H.profiles.GET(r)],
     ['exam-profiles/1', (r) => H.profile.GET(r, ctx('1'))],
     ['exam-profiles/1/attempts', (r) => H.attempts.GET(r, ctx('1'))],
+    ['exam-profiles/1/export', (r) => H.profileExport.GET(r, ctx('1'))],
     ['exam-attempts', (r) => H.attempt.GET(r)],
     ['exam-dates', (r) => H.dates.GET(r)],
     ['exam-dates/1', (r) => H.date.GET(r, ctx('1'))],
@@ -76,6 +81,14 @@ it('the same routes answer the owner', async () => {
 })
 
 it('writes refuse anonymously too', async () => {
+  const imported = await H.profileImport.POST(
+    new Request('http://localhost/api/exam-profiles/import', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ format: 'lh-exam-profile', formatVersion: 1 }),
+    }),
+  )
+  expect([401, 403]).toContain(imported.status)
   const res = await H.profiles.POST(
     new Request('http://localhost/api/exam-profiles', {
       method: 'POST',

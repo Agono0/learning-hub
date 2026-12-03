@@ -181,6 +181,28 @@ test('keyboard: every tab stop shows a focus ring and the order follows the page
   expect(noRing, `tab stops without a visible focus ring: ${noRing.join(', ')}`).toEqual([])
   // Focus must always land somewhere real: never leave the document on <body> mid-sequence.
   expect(stops.filter((s) => s.name === 'body').length).toBeLessThan(2)
+  // Order: the recorded tops must read down the page, allowing 2px of rounding (AXS-102 rule 6).
+  const real = stops.filter((s) => s.name !== 'body')
+  const stepsBack = real.filter((s, i) => i > 0 && s.top < real[i - 1].top - 2).map((s) => s.name)
+  expect(stepsBack, `tab stops that step back up the page: ${stepsBack.join(', ')}`).toEqual([])
+  // Reverse pass: Shift+Tab from the fourteenth stop walks back over the same stops (AXS-102 rule 7).
+  const back: string[] = []
+  for (let i = 0; i < 13; i += 1) {
+    await page.keyboard.press('Shift+Tab')
+    back.push(
+      await page.evaluate(() => {
+        const el = document.activeElement as HTMLElement | null
+        if (!el || el === document.body) return 'body'
+        return (el.getAttribute('aria-label') || el.textContent || el.tagName).trim().slice(0, 40)
+      }),
+    )
+  }
+  expect(back, 'Shift+Tab does not return over the forward stops in reverse').toEqual(
+    stops
+      .slice(0, 13)
+      .map((s) => s.name)
+      .reverse(),
+  )
 })
 
 test.describe('touch targets on a phone', () => {

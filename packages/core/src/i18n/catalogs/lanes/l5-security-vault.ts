@@ -11,6 +11,15 @@ export const en: Record<string, string> = {
   'privatevault.create.heading': 'Make your vault',
   'privatevault.create.intro':
     'Pick a passphrase. It never leaves this device, and nobody can reset it for you.',
+  'privatevault.recovery.limit':
+    'This key gets you back into this vault if you forget your passphrase. It does not bring the vault back if the device is lost, the browser storage is cleared, or you move to a new phone: the vault lives on this device only.',
+  'privatevault.recovery.use': 'Use a recovery key instead',
+  'privatevault.recovery.back': 'Use the passphrase instead',
+  'privatevault.recovery.field': 'Recovery key',
+  'privatevault.recovery.fieldHint': 'Five groups of characters. Spaces and dashes are ignored.',
+  'privatevault.recovery.action': 'Unlock with this key',
+  'privatevault.recovery.wrong': 'That recovery key does not open this vault.',
+  'privatevault.recovery.noSlot': 'This vault has no recovery key.',
   'privatevault.field.passphrase': 'Passphrase',
   'privatevault.field.confirm': 'Type it again',
   'privatevault.field.passphraseHint': 'At least {n} characters. A few words in a row works well.',
@@ -128,6 +137,8 @@ export const en: Record<string, string> = {
   'audit.export.hint':
     'An export covers the whole range, not just the page on screen. It is recorded in the log.',
   'audit.export.refused': 'Exporting needs a role with the audit.read capability.',
+  'vault.export.plaintextWarning':
+    'This download is a plain Markdown archive. It is not encrypted: anyone who opens the file, or anyone you send it to, can read every page, every page title and every attachment file name.',
   'audit.row.before': 'before',
   'audit.row.after': 'after',
   'audit.row.noValue': 'No value',
@@ -230,7 +241,7 @@ export const en: Record<string, string> = {
   'sessions.nav': 'Sessions',
   'quarantine.title': 'Held files',
   'quarantine.subtitle':
-    'Uploads are stored but not served until a scan says they are clean. This is what is being held, and what never reported.',
+    'Uploads are stored but not served until a scan says they are clean. An encrypted item cannot be scanned by the store, so no scan clears it and it stays held as could not be scanned.',
   'quarantine.pick.workspace': 'Workspace',
   'quarantine.summary':
     '{pending} waiting, {clean} clean, {blocked} blocked, {unscannable} could not be scanned.',
@@ -376,7 +387,7 @@ export const en: Record<string, string> = {
   'health.subtitle':
     'Paste one secret per line and the check tells you which ones are reused, weak or old. It runs in this browser, and nothing about a secret is sent anywhere.',
   'health.pick.workspace': 'Workspace',
-  'health.marks': '{n} groups accepted',
+  'health.marks': '{n, plural, one {# group accepted} other {# groups accepted}}',
   'health.field.list': 'Your secrets',
   'health.field.listHint':
     'One line per item, like "Bank: my long value". A name, a colon, then the value. Nothing leaves this page.',
@@ -389,14 +400,16 @@ export const en: Record<string, string> = {
   'health.empty.body':
     'The check flags values shorter than {length} characters, values on a bundled list of common ones, runs and keyboard rows, and items not changed in {days} days.',
   'health.clean.title': 'Nothing to flag',
-  'health.clean.body': '{n} values compared, and none of them is reused, weak or old.',
-  'health.summary': '{n} things to look at',
+  'health.clean.body':
+    '{n, plural, one {# value compared, and none of them is reused, weak or old.} other {# values compared, and none of them is reused, weak or old.}}',
+  'health.summary': '{n, plural, one {# thing to look at} other {# things to look at}}',
   'health.count.reused': '{n} reused',
   'health.count.weak': '{n} weak',
   'health.count.old': '{n} old',
-  'health.skipped': '{n} items had no value to compare.',
+  'health.skipped':
+    '{n, plural, one {# item had no value to compare.} other {# items had no value to compare.}}',
   'health.groups.title': 'Items that share a secret',
-  'health.groups.share': '{n} items, one secret',
+  'health.groups.share': '{n, plural, one {# item, one secret} other {# items, one secret}}',
   'health.groups.accept': 'I know, accept',
   'health.flags.title': 'Findings',
   'health.reason.reused': 'Shared with another item',
@@ -637,8 +650,45 @@ export const en: Record<string, string> = {
   'residency.create.permanent': 'This choice is permanent for the life of the workspace.',
   'residency.create.nameRequired': 'Give the workspace a name first.',
   'residency.create.failed': 'The workspace could not be created. Nothing changed; try again.',
+  'residency.jurisdiction.eu-central': 'European Union',
+  'residency.jurisdiction.us-east': 'United States',
+  'residency.jurisdiction.uk-south': 'United Kingdom',
+  'residency.covered.title': 'What stays in the region',
+  'residency.covered.rows': 'database rows',
+  'residency.covered.files': 'uploaded files and images',
+  'residency.covered.backups': 'backups and snapshots',
+  'residency.covered.exports': 'exports while they wait for download',
+  'residency.exceptions.title': 'What leaves it, and why',
+  'residency.exception.email.what': 'email delivery',
+  'residency.exception.email.why': 'mail transits our mail provider, which answers to its own region',
+  'residency.exception.payments.what': 'payment details',
+  'residency.exception.payments.why': 'card data lives with the payment provider and never with us',
+  'residency.exception.integrations.what': 'connected integrations',
+  'residency.exception.integrations.why':
+    'a third-party integration the owner connected answers to its own region',
+  'residency.exception.metrics.what': 'operational metrics',
+  'residency.exception.metrics.why': 'aggregated telemetry contains no workspace content',
+  'residency.create.limit':
+    'You can keep at most {limit} workspaces. Delete one you no longer use, or restore a deleted one instead of creating a new one.',
   'residency.create.cancel': 'Cancel',
   'residency.create.submit': 'Create',
+  'compliance.title': 'Compliance',
+  'compliance.subtitle':
+    'The controls this workspace has, read from the screens that own them every time this page loads.',
+  'compliance.statement.title': 'What this page is',
+  'compliance.state.on': 'On',
+  'compliance.state.off': 'Off',
+  'compliance.state.partial': 'Partly on',
+  'compliance.state.unknown': 'Unknown',
+  'compliance.state.unavailable': 'Not in this plan',
+  'compliance.cost.label': 'What being off costs:',
+  'compliance.open': 'Open the screen that sets it',
+  'compliance.export.action': 'Download the summary',
+  'compliance.export.hint':
+    'A dated summary of what this page shows, for filing with your own records. It is not an attestation or a certificate.',
+  'compliance.readAt': 'Read at {at}.',
+  'compliance.error.title': 'The controls could not be read',
+  'compliance.error.body': 'Try again in a moment. Nothing in the workspace changed.'
 }
 
 export const ar: Record<string, string> = {
@@ -648,6 +698,15 @@ export const ar: Record<string, string> = {
   'privatevault.create.heading': 'أنشئ خزنتك',
   'privatevault.create.intro':
     'اختر عبارة مرور. لا تغادر هذا الجهاز، ولا يستطيع أحد إعادة ضبطها لك.',
+  'privatevault.recovery.limit':
+    'هذا المفتاح يعيدك إلى هذا الخزنة إذا نسيت عبارة المرور. لكنه لا يعيد الخزنة إذا فُقد الجهاز أو مُسح تخزين المتصفح أو انتقلت إلى هاتف جديد: الخزنة موجودة على هذا الجهاز فقط.',
+  'privatevault.recovery.use': 'استخدم مفتاح الاستعادة بدلًا من ذلك',
+  'privatevault.recovery.back': 'استخدم عبارة المرور بدلًا من ذلك',
+  'privatevault.recovery.field': 'مفتاح الاستعادة',
+  'privatevault.recovery.fieldHint': 'خمس مجموعات من الأحرف. المسافات والشرطات لا تؤثر.',
+  'privatevault.recovery.action': 'افتح بهذا المفتاح',
+  'privatevault.recovery.wrong': 'مفتاح الاستعادة هذا لا يفتح هذه الخزنة.',
+  'privatevault.recovery.noSlot': 'هذه الخزنة ليس لها مفتاح استعادة.',
   'privatevault.field.passphrase': 'عبارة المرور',
   'privatevault.field.confirm': 'اكتبها مرة أخرى',
   'privatevault.field.passphraseHint': '{n} أحرف على الأقل. عدة كلمات متتالية خيار جيد.',
@@ -759,6 +818,8 @@ export const ar: Record<string, string> = {
   'audit.export.json': 'تصدير JSON',
   'audit.export.hint': 'التصدير يشمل النطاق كله، لا الصفحة المعروضة فقط. ويُسجَّل في السجل.',
   'audit.export.refused': 'التصدير يحتاج دورًا يملك قدرة audit.read.',
+  'vault.export.plaintextWarning':
+    'هذا التنزيل أرشيف Markdown عادي، وغير مشفّر: أي شخص يفتح الملف، أو أي شخص ترسله إليه، يستطيع قراءة كل صفحة وكل عنوان صفحة وكل اسم ملف مرفق.',
   'audit.row.before': 'قبل',
   'audit.row.after': 'بعد',
   'audit.row.noValue': 'بلا قيمة',
@@ -855,7 +916,7 @@ export const ar: Record<string, string> = {
   'sessions.nav': 'الجلسات',
   'quarantine.title': 'الملفات المحتجزة',
   'quarantine.subtitle':
-    'تُحفظ الملفات المرفوعة ولا تُقدَّم حتى يقول الفحص إنها سليمة. هذه قائمة ما هو محتجز، وما لم يُبلَّغ عنه.',
+    'تُحفظ الملفات المرفوعة ولا تُقدَّم حتى يقول الفحص إنها سليمة. والعنصر المشفَّر لا يستطيع المخزن فحصه، فلا فحص يرفع عنه الحجز، ويبقى محتجزًا بوصفه «تعذّر فحصه».',
   'quarantine.pick.workspace': 'مساحة العمل',
   'quarantine.summary':
     '{pending} في الانتظار، {clean} سليمة، {blocked} محجوبة، {unscannable} تعذّر فحصها.',
@@ -996,7 +1057,8 @@ export const ar: Record<string, string> = {
   'health.subtitle':
     'ألصق سرًّا واحدًا في كل سطر، يخبرك الفحص أيّها مكرّر أو ضعيف أو قديم. يعمل في هذا المتصفح، ولا يُرسل أي شيء عن أي سر إلى أي مكان.',
   'health.pick.workspace': 'مساحة العمل',
-  'health.marks': '{n} مجموعات مقبولة',
+  'health.marks':
+    '{n, plural, zero {لا مجموعات مقبولة} one {مجموعة واحدة مقبولة} two {مجموعتان مقبولتان} few {# مجموعات مقبولة} many {# مجموعة مقبولة} other {# مجموعة مقبولة}}',
   'health.field.list': 'أسرارك',
   'health.field.listHint':
     'سطر لكل عنصر، مثل "البنك: قيمتي الطويلة". اسم، ثم نقطتان، ثم القيمة. لا شيء يغادر هذه الصفحة.',
@@ -1009,14 +1071,18 @@ export const ar: Record<string, string> = {
   'health.empty.body':
     'يعلّم الفحص القيم الأقصر من {length} حرفًا، والقيم الموجودة في قائمة شائعة مضمّنة، والتكرارات وصفوف لوحة المفاتيح، والعناصر التي لم تتغيّر منذ {days} يومًا.',
   'health.clean.title': 'لا شيء يستحق التنبيه',
-  'health.clean.body': 'قُورنت {n} قيمة، ولا واحدة منها مكرّرة أو ضعيفة أو قديمة.',
-  'health.summary': '{n} أمور للنظر فيها',
+  'health.clean.body':
+    '{n, plural, zero {لم تُقارن أي قيمة.} one {قُورنت قيمة واحدة، ولا واحدة منها مكرّرة أو ضعيفة أو قديمة.} two {قُورنت قيمتان، ولا واحدة منهما مكرّرة أو ضعيفة أو قديمة.} few {قُورنت # قيم، ولا واحدة منها مكرّرة أو ضعيفة أو قديمة.} many {قُورنت # قيمة، ولا واحدة منها مكرّرة أو ضعيفة أو قديمة.} other {قُورنت # قيمة، ولا واحدة منها مكرّرة أو ضعيفة أو قديمة.}}',
+  'health.summary':
+    '{n, plural, zero {لا أمور للنظر فيها} one {أمر واحد للنظر فيه} two {أمران للنظر فيهما} few {# أمور للنظر فيها} many {# أمرًا للنظر فيه} other {# أمر للنظر فيه}}',
   'health.count.reused': '{n} مكرّر',
   'health.count.weak': '{n} ضعيف',
   'health.count.old': '{n} قديم',
-  'health.skipped': '{n} عناصر بلا قيمة للمقارنة.',
+  'health.skipped':
+    '{n, plural, zero {لا عناصر بلا قيمة للمقارنة.} one {عنصر واحد بلا قيمة للمقارنة.} two {عنصران بلا قيمة للمقارنة.} few {# عناصر بلا قيمة للمقارنة.} many {# عنصرًا بلا قيمة للمقارنة.} other {# عنصر بلا قيمة للمقارنة.}}',
   'health.groups.title': 'عناصر تشترك في سر واحد',
-  'health.groups.share': '{n} عناصر، سر واحد',
+  'health.groups.share':
+    '{n, plural, zero {لا عناصر، سر واحد} one {عنصر واحد، سر واحد} two {عنصران، سر واحد} few {# عناصر، سر واحد} many {# عنصرًا، سر واحد} other {# عنصر، سر واحد}}',
   'health.groups.accept': 'أعرف، اقبل',
   'health.flags.title': 'النتائج',
   'health.reason.reused': 'مشترك مع عنصر آخر',
@@ -1247,6 +1313,42 @@ export const ar: Record<string, string> = {
   'residency.create.permanent': 'هذا الاختيار دائم طوال عمر المساحة.',
   'residency.create.nameRequired': 'أعطِ المساحة اسماً أولاً.',
   'residency.create.failed': 'تعذّر إنشاء المساحة. لم يتغير شيء؛ أعد المحاولة.',
+  'residency.jurisdiction.eu-central': 'الاتحاد الأوروبي',
+  'residency.jurisdiction.us-east': 'الولايات المتحدة',
+  'residency.jurisdiction.uk-south': 'المملكة المتحدة',
+  'residency.covered.title': 'ما يبقى داخل المنطقة',
+  'residency.covered.rows': 'صفوف قاعدة البيانات',
+  'residency.covered.files': 'الملفات والصور المرفوعة',
+  'residency.covered.backups': 'النسخ الاحتياطية واللقطات',
+  'residency.covered.exports': 'الصادرات أثناء انتظار تنزيلها',
+  'residency.exceptions.title': 'ما يخرج منها، ولماذا',
+  'residency.exception.email.what': 'تسليم البريد',
+  'residency.exception.email.why': 'البريد يمر عبر مزوّد البريد لدينا، وهو يخضع لمنطقته الخاصة',
+  'residency.exception.payments.what': 'بيانات الدفع',
+  'residency.exception.payments.why': 'بيانات البطاقات لدى مزوّد الدفع ولا تصل إلينا أبدًا',
+  'residency.exception.integrations.what': 'التكاملات الموصولة',
+  'residency.exception.integrations.why': 'التكامل الذي يوصله المالك يخضع لمنطقته الخاصة',
+  'residency.exception.metrics.what': 'مقاييس التشغيل',
+  'residency.exception.metrics.why': 'القياسات المجمّعة لا تحتوي على أي محتوى لمساحة العمل',
+  'residency.create.limit':
+    'يمكنك الاحتفاظ بـ {limit} مساحة كحد أقصى. احذف مساحة لم تعد تستخدمها، أو استعد مساحة محذوفة بدل إنشاء واحدة جديدة.',
   'residency.create.cancel': 'إلغاء',
   'residency.create.submit': 'إنشاء',
+  'compliance.title': 'الامتثال',
+  'compliance.subtitle':
+    'الضوابط التي تملكها هذه المساحة، تُقرأ من الشاشات التي تملكها في كل مرة تُفتح فيها الصفحة.',
+  'compliance.statement.title': 'ما هذه الصفحة',
+  'compliance.state.on': 'مفعّل',
+  'compliance.state.off': 'متوقف',
+  'compliance.state.partial': 'مفعّل جزئياً',
+  'compliance.state.unknown': 'غير معروف',
+  'compliance.state.unavailable': 'غير مشمول في الخطة',
+  'compliance.cost.label': 'تكلفة توقّفه:',
+  'compliance.open': 'افتح الشاشة التي تضبطه',
+  'compliance.export.action': 'نزّل الملخص',
+  'compliance.export.hint':
+    'ملخص بتاريخ اليوم لما تعرضه هذه الصفحة، لحفظه مع سجلاتك. وهو ليس شهادة امتثال ولا اعتماداً.',
+  'compliance.readAt': 'قُرئ في {at}.',
+  'compliance.error.title': 'تعذّرت قراءة الضوابط',
+  'compliance.error.body': 'أعد المحاولة بعد قليل. لم يتغير شيء في المساحة.'
 }

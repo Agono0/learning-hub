@@ -7,10 +7,17 @@
  * batches. Running it again is safe. The panel stays out of the page for anyone who is not staff.
  */
 import React, { useCallback, useEffect, useState } from 'react'
-import { createTranslator, type Translator } from '@learning-hub/core/i18n/index'
-import { percentDone, type RecertCounts, type RecertPreview } from '@learning-hub/core/courses'
+import { type Translator } from '@learning-hub/core/i18n/index'
+import {
+  RECERT_BATCH,
+  percentDone,
+  type RecertCounts,
+  type RecertPreview,
+} from '@learning-hub/core/courses'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
+import { formatAppNumber } from '@/lib/format'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface RunRow {
   id: number
@@ -88,7 +95,7 @@ export function RunStatus({ run, t }: { run: RunRow; t: Translator }) {
 }
 
 export function RecertificationPanel({ locale = 'en' }: { locale?: string }) {
-  const t = createTranslator(locale)
+  const t = useAppTranslator(locale)
   const [data, setData] = useState<Loaded | null>(null)
   const [load, setLoad] = useState<'loading' | 'hidden' | 'ok'>('loading')
   const [busy, setBusy] = useState(false)
@@ -128,7 +135,9 @@ export function RecertificationPanel({ locale = 'en' }: { locale?: string }) {
     <Panel className="space-y-3 rounded-3xl" dir={t.dir} data-testid="recertification">
       <div className="space-y-1">
         <h2 className="text-base font-semibold">{t.t('l9.recert.title')}</h2>
-        <p className="text-xs text-faint">{t.t('l9.recert.intro')}</p>
+        <p className="text-xs text-faint">
+          {t.t('l9.recert.intro', { count: formatAppNumber(RECERT_BATCH) })}
+        </p>
       </div>
       {load === 'loading' || !data ? (
         <p role="status" className="text-sm text-faint">

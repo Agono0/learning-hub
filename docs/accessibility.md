@@ -86,6 +86,17 @@ Modal dialogs use the kit **`<Modal>`** component, which provides:
 5. **Escape Dismissal:** Escape key dismisses the dialog and returns focus immediately.
 6. **Scroll Lock:** Locks `document.body` scroll while open, preventing background scroll bleed.
 7. **Accessible Dismissal:** Integrated 44px `<IconButton>` close button.
+8. **Background Inertness:** The page behind an open dialog is marked `inert` (siblings along the
+   dialog's ancestor chain, since the dialog is not portaled), so a screen reader's virtual cursor
+   cannot walk the page underneath. `inertBackground` reference-counts, so nested overlays unwind in
+   any order. **`<Sheet>` carries the same three guarantees** — focus containment, reference-counted
+   scroll lock and background inertness — because a bottom sheet is a modal dialog too; before this,
+   `Sheet` trapped Tab but left the page readable behind it.
+
+The app shell's phone menu (the "More" sheet, `apps/web/src/components/AppShell.tsx`) is a
+`role="dialog" aria-modal="true"` surface built from the same three primitives, named by a
+visually hidden `<h2>`, with its backdrop as `aria-hidden` decoration rather than a full-screen
+`<button>` in the tab order. Its coverage is `apps/web/tests/app-shell-a11y.test.ts`.
 
 ---
 

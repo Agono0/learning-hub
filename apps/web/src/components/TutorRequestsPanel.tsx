@@ -7,15 +7,11 @@
  * properties mirror it in Arabic.
  */
 import React, { useCallback, useEffect, useState } from 'react'
-import {
-  createTranslator,
-  formatDate,
-  type MessageParams,
-  type Translator,
-} from '@learning-hub/core/i18n/index'
+import { formatDate, type MessageParams, type Translator } from '@learning-hub/core/i18n/index'
 import { DECLINE_REASONS } from '@learning-hub/core/tutoring'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface RequestView {
   id: string
@@ -34,6 +30,8 @@ export interface RequestView {
 export interface RequestsView {
   incoming: RequestView[]
   mine: RequestView[]
+  /** True when the last seven days hold enough declines to suggest the material first (SOC-1107 rule 4). */
+  nudge?: boolean
 }
 
 /** One plain line for an API refusal. The server names the rule, the panel words it. */
@@ -70,6 +68,24 @@ export function askErrorParams(detail: unknown, locale: string): MessageParams |
   return undefined
 }
 
+/** The one dismissible line a learner sees after five declines in the window (SOC-1107 rule 4). */
+export function CourseNudge({ view, t }: { view: RequestsView | null; t: Translator }) {
+  const [shown, setShown] = useState(true)
+  if (!view?.nudge || !shown) return null
+  return (
+    <p
+      role="status"
+      className="flex flex-wrap items-center justify-between gap-2 text-xs text-faint"
+      data-testid="course-nudge"
+    >
+      <span>{t.t('l9.ask.nudge')}</span>
+      <button type="button" className="underline" onClick={() => setShown(false)}>
+        {t.t('l9.ask.nudgeDismiss')}
+      </button>
+    </p>
+  )
+}
+
 /** The range a learner picked, as the milliseconds the API stores. */
 export function rangeFromInputs(from: string, to: string): { start: number; end: number } {
   return { start: new Date(from).getTime(), end: new Date(to).getTime() }
@@ -98,8 +114,8 @@ export function IncomingRow({
       <p className="text-sm font-medium">{request.course}</p>
       {request.topic ? <p className="text-sm text-faint">{request.topic}</p> : null}
       <p className="text-xs text-faint">
-        {new Date(request.rangeStart).toLocaleString()} -{' '}
-        {new Date(request.rangeEnd).toLocaleString()}
+        {formatMoment(new Date(request.rangeStart), currentAppLocale(), 'date-time') ?? ''} -{' '}
+        {formatMoment(new Date(request.rangeEnd), currentAppLocale(), 'date-time') ?? ''}
       </p>
       <label className="block space-y-1 text-xs text-faint">
         {t.t('l9.ask.reason')}
@@ -133,7 +149,7 @@ export function IncomingRow({
 }
 
 export function TutorRequestsPanel({ alias, locale = 'en' }: { alias: string; locale?: string }) {
-  const t = createTranslator(locale)
+  const t = useAppTranslator(locale)
   const [view, setView] = useState<RequestsView | null>(null)
   const [state, setState] = useState<'loading' | 'error' | 'ok'>('loading')
   const [tutor, setTutor] = useState('')
@@ -218,6 +234,7 @@ export function TutorRequestsPanel({ alias, locale = 'en' }: { alias: string; lo
       <p role="status" aria-live="polite" className="min-h-5 text-sm text-faint">
         {note}
       </p>
+      <CourseNudge view={view} t={t} />
       {state === 'loading' ? (
         <p role="status" className="text-sm text-faint">
           {t.t('l9.ask.loading')}

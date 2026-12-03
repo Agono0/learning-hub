@@ -54,6 +54,7 @@ import {
   Sparkles,
   Zap,
 } from 'lucide-react'
+import { MotionSurface } from '@/motion'
 
 type StudioTab = 'attribute_crucible' | 'tree_remapping' | 'posner_refutation' | 'fsrs_deck'
 
@@ -399,7 +400,7 @@ export function OntologicalShiftStudio() {
   }
 
   return (
-    <div className="space-y-6 max-w-6xl mx-auto pb-12">
+    <MotionSurface id="studio.ontological-shift" className="space-y-6 max-w-6xl mx-auto pb-12">
       {/* Header & Scenario Switcher */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
@@ -426,7 +427,7 @@ export function OntologicalShiftStudio() {
               key={sc.id}
               type="button"
               onClick={() => setSelectedScenarioId(sc.id)}
-              className={`px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-all border ${
+              className={`px-3 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] border ${
                 sc.id === selectedScenarioId
                   ? 'border-violet-500 bg-violet-50 dark:bg-violet-950/40 text-ac-text dark:text-ac-text shadow-xs'
                   : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) text-secondary hover:text-strong'
@@ -454,8 +455,7 @@ export function OntologicalShiftStudio() {
         <button
           type="button"
           onClick={() => setTab('attribute_crucible')}
-          className={`p-3 rounded-xl text-left border transition-all ${
-            tab === 'attribute_crucible'
+          className={`p-3 rounded-xl text-start border transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${            tab === 'attribute_crucible'
               ? 'border-violet-500 bg-violet-50 dark:bg-violet-950/30 text-violet-900 dark:text-violet-200 shadow-xs'
               : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) text-secondary hover:text-strong'
           }`}
@@ -464,14 +464,13 @@ export function OntologicalShiftStudio() {
             <Layers className="w-4 h-4 text-ac-text" />
             <span className="text-xs font-bold">1. Attribute Crucible</span>
           </div>
-          <p className="text-[11px] text-tertiary">Chi 6 Process Dimensions</p>
+          <p className="text-11 text-tertiary">Chi 6 Process Dimensions</p>
         </button>
 
         <button
           type="button"
           onClick={() => setTab('tree_remapping')}
-          className={`p-3 rounded-xl text-left border transition-all ${
-            tab === 'tree_remapping'
+          className={`p-3 rounded-xl text-start border transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${            tab === 'tree_remapping'
               ? 'border-violet-500 bg-violet-50 dark:bg-violet-950/30 text-violet-900 dark:text-violet-200 shadow-xs'
               : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) text-secondary hover:text-strong'
           }`}
@@ -480,14 +479,13 @@ export function OntologicalShiftStudio() {
             <GitBranch className="w-4 h-4 text-ac-text" />
             <span className="text-xs font-bold">2. Ontological Tree</span>
           </div>
-          <p className="text-[11px] text-tertiary">Category Re-Mapping</p>
+          <p className="text-11 text-tertiary">Category Re-Mapping</p>
         </button>
 
         <button
           type="button"
           onClick={() => setTab('posner_refutation')}
-          className={`p-3 rounded-xl text-left border transition-all ${
-            tab === 'posner_refutation'
+          className={`p-3 rounded-xl text-start border transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${            tab === 'posner_refutation'
               ? 'border-violet-500 bg-violet-50 dark:bg-violet-950/30 text-violet-900 dark:text-violet-200 shadow-xs'
               : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) text-secondary hover:text-strong'
           }`}
@@ -496,14 +494,13 @@ export function OntologicalShiftStudio() {
             <Brain className="w-4 h-4 text-ac-text" />
             <span className="text-xs font-bold">3. Posner Refutation</span>
           </div>
-          <p className="text-[11px] text-tertiary">Anomalies &amp; P-Prims</p>
+          <p className="text-11 text-tertiary">Anomalies &amp; P-Prims</p>
         </button>
 
         <button
           type="button"
           onClick={() => setTab('fsrs_deck')}
-          className={`p-3 rounded-xl text-left border transition-all ${
-            tab === 'fsrs_deck'
+          className={`p-3 rounded-xl text-start border transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${            tab === 'fsrs_deck'
               ? 'border-violet-500 bg-violet-50 dark:bg-violet-950/30 text-violet-900 dark:text-violet-200 shadow-xs'
               : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) text-secondary hover:text-strong'
           }`}
@@ -512,7 +509,7 @@ export function OntologicalShiftStudio() {
             <BookOpen className="w-4 h-4 text-ac-text" />
             <span className="text-xs font-bold">4. FSRS Shift Deck</span>
           </div>
-          <p className="text-[11px] text-tertiary">Spaced Contrast Cards</p>
+          <p className="text-11 text-tertiary">Spaced Contrast Cards</p>
         </button>
       </div>
 
@@ -533,7 +530,7 @@ export function OntologicalShiftStudio() {
 
             <Button variant="primary" onClick={() => setTab('tree_remapping')}>
               Continue to Tree Re-Mapping
-              <ChevronRight className="w-4 h-4 ml-1 inline" />
+              <ChevronRight className="w-4 h-4 ms-1 inline rtl:-scale-x-100" />
             </Button>
           </div>
 
@@ -595,8 +592,7 @@ export function OntologicalShiftStudio() {
                         onClick={() =>
                           handleSelectAttribute(contrast.dimension, contrast.directAttribute)
                         }
-                        className={`p-3 rounded-lg text-left transition-all border ${
-                          currentSelected === contrast.directAttribute
+                        className={`p-3 rounded-lg text-start transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] border ${                          currentSelected === contrast.directAttribute
                             ? 'border-rose-500 bg-rose-50/80 dark:bg-rose-950/30 shadow-xs'
                             : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) hover:border-neutral-300'
                         }`}
@@ -605,9 +601,9 @@ export function OntologicalShiftStudio() {
                           <span className="text-xs font-bold text-rose-900 dark:text-danger-text">
                             {directMeta.label}
                           </span>
-                          <span className="text-[10px] text-tertiary">Direct Process</span>
+                          <span className="text-10 text-tertiary">Direct Process</span>
                         </div>
-                        <p className="text-[11px] text-secondary leading-snug">
+                        <p className="text-11 text-secondary leading-snug">
                           {contrast.directDescription}
                         </p>
                       </button>
@@ -618,8 +614,7 @@ export function OntologicalShiftStudio() {
                         onClick={() =>
                           handleSelectAttribute(contrast.dimension, contrast.emergentAttribute)
                         }
-                        className={`p-3 rounded-lg text-left transition-all border ${
-                          currentSelected === contrast.emergentAttribute
+                        className={`p-3 rounded-lg text-start transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] border ${                          currentSelected === contrast.emergentAttribute
                             ? 'border-emerald-500 bg-emerald-50/80 dark:bg-emerald-950/30 shadow-xs'
                             : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) hover:border-neutral-300'
                         }`}
@@ -628,11 +623,11 @@ export function OntologicalShiftStudio() {
                           <span className="text-xs font-bold text-emerald-900 dark:text-status-success-text">
                             {emergentMeta.label}
                           </span>
-                          <span className="text-[10px] text-status-success-text dark:text-status-success-text font-semibold">
+                          <span className="text-10 text-status-success-text dark:text-status-success-text font-semibold">
                             Emergent System
                           </span>
                         </div>
-                        <p className="text-[11px] text-secondary leading-snug">
+                        <p className="text-11 text-secondary leading-snug">
                           {contrast.emergentDescription}
                         </p>
                       </button>
@@ -672,7 +667,7 @@ export function OntologicalShiftStudio() {
               </Button>
               <Button variant="primary" onClick={() => setTab('posner_refutation')}>
                 Inspect Posner Refutations
-                <ChevronRight className="w-4 h-4 ml-1 inline" />
+                <ChevronRight className="w-4 h-4 ms-1 inline rtl:-scale-x-100" />
               </Button>
             </div>
           </div>
@@ -682,7 +677,7 @@ export function OntologicalShiftStudio() {
             {/* Branch 1: Matter / Entity */}
             <div
               onClick={() => handleShiftBranch('matter_entity')}
-              className={`p-4 rounded-xl border cursor-pointer transition-all ${
+              className={`p-4 rounded-xl border cursor-pointer transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                 selectedBranch === 'matter_entity'
                   ? 'border-rose-500 bg-rose-50/70 dark:bg-rose-950/30 ring-2 ring-rose-500/20'
                   : 'border-neutral-200 dark:border-(--hub-border) bg-neutral-50/50 dark:bg-(--hub-panel-2)/40 hover:border-neutral-300'
@@ -699,8 +694,8 @@ export function OntologicalShiftStudio() {
                 electricity fuel, ink particles marching to breathe).
               </p>
               <div className="mt-3 pt-3 border-t border-neutral-200 dark:border-(--hub-border)">
-                <span className="text-[10px] text-tertiary block mb-1">Naive Presupposition:</span>
-                <span className="text-[11px] font-semibold text-danger-text dark:text-danger-text">
+                <span className="text-10 text-tertiary block mb-1">Naive Presupposition:</span>
+                <span className="text-11 font-semibold text-danger-text dark:text-danger-text">
                   Can be contained, poured, stored, or consumed.
                 </span>
               </div>
@@ -709,7 +704,7 @@ export function OntologicalShiftStudio() {
             {/* Branch 2: Direct Process */}
             <div
               onClick={() => handleShiftBranch('direct_process')}
-              className={`p-4 rounded-xl border cursor-pointer transition-all ${
+              className={`p-4 rounded-xl border cursor-pointer transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                 selectedBranch === 'direct_process'
                   ? 'border-amber-500 bg-amber-50/70 dark:bg-amber-950/30 ring-2 ring-amber-500/20'
                   : 'border-neutral-200 dark:border-(--hub-border) bg-neutral-50/50 dark:bg-(--hub-panel-2)/40 hover:border-neutral-300'
@@ -726,8 +721,8 @@ export function OntologicalShiftStudio() {
                 produces a proportional effect on a recipient.
               </p>
               <div className="mt-3 pt-3 border-t border-neutral-200 dark:border-(--hub-border)">
-                <span className="text-[10px] text-tertiary block mb-1">Direct Presupposition:</span>
-                <span className="text-[11px] font-semibold text-status-warning-text dark:text-status-warning-text">
+                <span className="text-10 text-tertiary block mb-1">Direct Presupposition:</span>
+                <span className="text-11 font-semibold text-status-warning-text dark:text-status-warning-text">
                   Needs a conductor, master agent, or purposeful intent.
                 </span>
               </div>
@@ -736,7 +731,7 @@ export function OntologicalShiftStudio() {
             {/* Branch 3: Emergent Process (Target) */}
             <div
               onClick={() => handleShiftBranch('emergent_process')}
-              className={`p-4 rounded-xl border cursor-pointer transition-all ${
+              className={`p-4 rounded-xl border cursor-pointer transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                 selectedBranch === 'emergent_process'
                   ? 'border-emerald-500 bg-emerald-50/70 dark:bg-emerald-950/30 ring-2 ring-emerald-500/20'
                   : 'border-neutral-200 dark:border-(--hub-border) bg-neutral-50/50 dark:bg-(--hub-panel-2)/40 hover:border-neutral-300'
@@ -753,10 +748,8 @@ export function OntologicalShiftStudio() {
                 producing statistical macro-patterns.
               </p>
               <div className="mt-3 pt-3 border-t border-neutral-200 dark:border-(--hub-border)">
-                <span className="text-[10px] text-tertiary block mb-1">
-                  Scientific Presupposition:
-                </span>
-                <span className="text-[11px] font-semibold text-status-success-text dark:text-status-success-text">
+                <span className="text-10 text-tertiary block mb-1">Scientific Presupposition:</span>
+                <span className="text-11 font-semibold text-status-success-text dark:text-status-success-text">
                   Self-organization via the law of large numbers.
                 </span>
               </div>
@@ -777,7 +770,7 @@ export function OntologicalShiftStudio() {
                 <strong className="text-strong">Synthetic Compromise Detected:</strong>{' '}
                 {scenario.syntheticModelCompromise}
               </p>
-              <p className="text-[11px] text-tertiary">
+              <p className="text-11 text-tertiary">
                 Notice: grafting scientific terms onto a direct-agent schema creates a flawed
                 hybrid. You must completely abandon the assumption of a central commanding agent!
               </p>
@@ -797,7 +790,7 @@ export function OntologicalShiftStudio() {
                 <button
                   type="button"
                   onClick={() => setIsSimRunning((p) => !p)}
-                  className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 text-white transition-all"
+                  className="px-2.5 py-1 rounded-lg text-xs font-semibold bg-white/10 hover:bg-white/20 text-white transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
                 >
                   {isSimRunning ? 'Pause Sim' : 'Run Micro-Sim'}
                 </button>
@@ -831,7 +824,9 @@ export function OntologicalShiftStudio() {
                       cx={seedX}
                       cy={seedY}
                       r="3.5"
-                      fill={isEquilibrated ? '#10b981' : '#f59e0b'}
+                      fill={
+                        isEquilibrated ? 'var(--status-success-text)' : 'var(--status-warning-text)'
+                      }
                       opacity="0.85"
                     />
                   )
@@ -843,13 +838,13 @@ export function OntologicalShiftStudio() {
                   y1={60 + Math.sin(simStep * 0.05) * 8}
                   x2="380"
                   y2={60 - Math.sin(simStep * 0.05) * 8}
-                  stroke="#818cf8"
+                  stroke="var(--ac-text)"
                   strokeWidth="2"
                   strokeDasharray="4 4"
                 />
               </svg>
 
-              <div className="absolute bottom-2 left-3 text-[10px] text-tertiary">
+              <div className="absolute bottom-2 start-3 text-10 text-tertiary">
                 Micro: Stochastic independent components · Macro: Statistical steady-state pattern
               </div>
             </div>
@@ -888,7 +883,7 @@ export function OntologicalShiftStudio() {
               </Button>
               <Button variant="primary" onClick={() => setTab('fsrs_deck')}>
                 View FSRS Shift Deck
-                <ChevronRight className="w-4 h-4 ml-1 inline" />
+                <ChevronRight className="w-4 h-4 ms-1 inline rtl:-scale-x-100" />
               </Button>
             </div>
           </div>
@@ -908,7 +903,7 @@ export function OntologicalShiftStudio() {
                   <div
                     key={idx}
                     onClick={() => handleInspectAnomaly(idx)}
-                    className={`p-4 rounded-xl border cursor-pointer transition-all ${
+                    className={`p-4 rounded-xl border cursor-pointer transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                       isInspected
                         ? 'border-violet-500 bg-violet-50/70 dark:bg-violet-950/30 ring-2 ring-violet-500/20'
                         : 'border-neutral-200 dark:border-(--hub-border) bg-neutral-50/50 dark:bg-(--hub-panel-2)/40 hover:border-neutral-300'
@@ -924,7 +919,7 @@ export function OntologicalShiftStudio() {
                     </div>
                     <p className="text-xs text-secondary leading-relaxed">{anomaly}</p>
                     <div className="mt-3 pt-2 border-t border-neutral-200 dark:border-(--hub-border)">
-                      <span className="text-[10px] text-ac-text dark:text-ac-text font-semibold">
+                      <span className="text-10 text-ac-text dark:text-ac-text font-semibold">
                         {isInspected
                           ? 'Dissatisfaction triggered (+25%)'
                           : 'Click to inspect refutation'}
@@ -990,7 +985,7 @@ export function OntologicalShiftStudio() {
 
             <div className="flex flex-wrap items-center gap-2 max-w-full">
               <Button variant="secondary" onClick={handleCopyDeck}>
-                <Copy className="w-3.5 h-3.5 mr-1.5 inline" />
+                <Copy className="w-3.5 h-3.5 me-1.5 inline" />
                 {isDeckCopied ? 'Deck Copied!' : 'Copy Cards'}
               </Button>
               <Button
@@ -1005,7 +1000,7 @@ export function OntologicalShiftStudio() {
                 }}
               >
                 Next Misconception Scenario
-                <ArrowRight className="w-4 h-4 ml-1 inline" />
+                <ArrowRight className="w-4 h-4 ms-1 inline rtl:-scale-x-100" />
               </Button>
             </div>
           </div>
@@ -1016,7 +1011,7 @@ export function OntologicalShiftStudio() {
               <div key={card.id} className="panel-inset p-4 space-y-3">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <span className="w-5 h-5 rounded-md bg-violet-500/10 dark:bg-violet-500/20 text-ac-text dark:text-ac-text font-bold text-[10px] flex items-center justify-center">
+                    <span className="w-5 h-5 rounded-md bg-violet-500/10 dark:bg-violet-500/20 text-ac-text dark:text-ac-text font-bold text-10 flex items-center justify-center">
                       {idx + 1}
                     </span>
                     <span className="text-xs font-bold text-strong uppercase">
@@ -1027,27 +1022,27 @@ export function OntologicalShiftStudio() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <span className="text-[10px] font-semibold text-tertiary block">PROMPT:</span>
+                  <span className="text-10 font-semibold text-tertiary block">PROMPT:</span>
                   <p className="text-xs font-semibold text-strong leading-snug">{card.prompt}</p>
                 </div>
 
                 <div className="p-2.5 rounded-lg bg-rose-50/70 dark:bg-rose-950/20 border border-rose-200 dark:border-rose-900/30">
-                  <span className="text-[10px] font-bold text-danger-text dark:text-danger-text block mb-0.5">
+                  <span className="text-10 font-bold text-danger-text dark:text-danger-text block mb-0.5">
                     NAIVE TRAP:
                   </span>
-                  <p className="text-[11px] text-secondary leading-snug">{card.naiveTrap}</p>
+                  <p className="text-11 text-secondary leading-snug">{card.naiveTrap}</p>
                 </div>
 
                 <div className="p-2.5 rounded-lg bg-emerald-50/70 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900/30">
-                  <span className="text-[10px] font-bold text-status-success-text dark:text-status-success-text block mb-0.5">
+                  <span className="text-10 font-bold text-status-success-text dark:text-status-success-text block mb-0.5">
                     SCIENTIFIC SHIFT:
                   </span>
-                  <p className="text-[11px] text-secondary leading-relaxed whitespace-pre-line">
+                  <p className="text-11 text-secondary leading-relaxed whitespace-pre-line">
                     {card.answer}
                   </p>
                 </div>
 
-                <div className="pt-2 border-t border-neutral-200 dark:border-(--hub-border) flex items-center justify-between text-[10px] text-tertiary">
+                <div className="pt-2 border-t border-neutral-200 dark:border-(--hub-border) flex items-center justify-between text-10 text-tertiary">
                   <span>{card.ontologicalShiftRule}</span>
                 </div>
               </div>
@@ -1055,6 +1050,6 @@ export function OntologicalShiftStudio() {
           </div>
         </Panel>
       )}
-    </div>
+    </MotionSurface>
   )
 }
