@@ -39,7 +39,7 @@ const putSchema = z.object({
   pageCount: z.number().int().min(1).max(1000000).nullable().optional(),
 })
 
-type Ctx = { params: Promise<{ documentId: string }> }
+type Ctx = { params: Promise<{ id: string }> }
 
 function documentIdOf(raw: string): number {
   const id = Number(raw)
@@ -50,7 +50,7 @@ function documentIdOf(raw: string): number {
 
 export const GET = withRoute(async (req: Request, ctx: Ctx) => {
   requirePrincipal(req, { capability: 'reading.read' })
-  const { documentId } = await ctx.params
+  const { id: documentId } = await ctx.params
   return Response.json(
     { outline: readingStateRepo.getOutline(documentIdOf(documentId)) },
     { headers: noStore },
@@ -59,7 +59,7 @@ export const GET = withRoute(async (req: Request, ctx: Ctx) => {
 
 export const PUT = withRoute(async (req: Request, ctx: Ctx) => {
   requirePrincipal(req, { capability: 'reading.write' })
-  const { documentId } = await ctx.params
+  const { id: documentId } = await ctx.params
   const body = await readJson(req, putSchema)
   const outline = readingStateRepo.saveOutline({
     documentId: documentIdOf(documentId),
