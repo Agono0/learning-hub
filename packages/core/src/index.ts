@@ -230,17 +230,20 @@ export { SessionRegistry } from './local-sync/session'
 // The signed-request window has one home, and the co-editing session imports it from there rather
 // than declaring a second copy: a signed-request window is not a display string.
 export { SIGNED_REQUEST_WINDOW_MS } from './identity-crypto'
-// How this was verified, and what was not. The check that produced the zero is the src-only variant
-// of this package's tsconfig, tests excluded: `tsc -p packages/core/tsconfig.json --noEmit` cannot
-// run on the verifying box, it is SIGKILLed at 1612 MB with the tests in the program. Control and
-// fixed trees were run with that same command and their full error sets were diffed, not grepped:
-// the only difference is the seven TS2308 lines. A whole-package typecheck with tests in the
-// program is an OPEN ITEM and has nobody's name on it; whoever runs it first, including a
-// capped-heap run that completes, closes it.
+// How this was verified, and what was not. TS2308 is zero on the pinned shape and seven on the
+// control at 7fa47e10. The error sets of the two trees differ by those seven lines and nothing else
+// of any code. The run was src-only with tests excluded, because the full program does not fit on
+// the verifying box: `tsc -p packages/core/tsconfig.json --noEmit` is SIGKILLed there at 1612 MB
+// with the tests in the program. The same run reports 1096 further errors, and this change neither
+// caused nor fixed any of them.
+// The seven are five types with inline `type` modifiers and two values, SessionRegistry and
+// SIGNED_REQUEST_WINDOW_MS, which is what `isolatedModules` requires of a type-only re-export.
+// Shas, exactly: control 7fa47e10, measured 7ec352e0, pushed 6fcf46ee.
+// A whole-package typecheck with the tests in the program is an OPEN ITEM with nobody's name on it;
+// whoever runs it first, including a capped-heap run that completes, closes it.
 // The rejected alternative is recorded so nobody re-derives it: replacing this star with an explicit
-// list of all 178 names measured at 67 TS1205 under `isolatedModules`, because a type-only
-// re-export needs the modifier, and it was never adopted. Its size is moot; do not reconcile 178
-// against 158, the shape was rejected on evidence rather than on length.
+// list of all 178 names measured 67 TS1205 under `isolatedModules` and was never adopted. Its size is
+// moot; do not reconcile 178 against 158, the shape was rejected on evidence rather than on length.
 export * from './exam-sim'
 export * from './settings/appearance'
 export * from './settings/font-assets'
