@@ -104,6 +104,8 @@ export interface CounterfactualResult {
   counterfactualValue: number
   causalLift: number // counterfactual - factual
   exogenousStates: Record<string, number> // abduced U values
+  /** Evidence values that fell outside their variable's domain, clamped before abduction. */
+  evidenceClamped: Record<string, { requested: number; used: number }>
   interventionsApplied: Record<string, number>
   mutilatedEdges: CausalEdge[]
   narrativeExplanation: string
@@ -658,7 +660,21 @@ export function evaluateCounterfactual(
   // Step 1: ABDUCTION
   // Infer exogenous states U_i using observed evidence E
   const abducedU: Record<string, number> = {}
-  const reconstructedFactual: Record<string, number> = { ...evidence }
+  // Evidence outside a variable's declared domain is clamped before abduction. Left unclamped it
+  // abduces an exogenous term the structural equations cannot reproduce, because they clamp.
+  const reconstructedFactual: Record<string, number> = {}
+  const evidenceClamped: Record<string, { requested: number; used: number }> = {}
+  for (const [varId, value] of Object.entries(evidence)) {
+    const variable = model.variables[varId]
+    if (!variable || !Number.isFinite(value)) {
+      reconstructedFactual[varId] = value
+      continue
+    }
+    const [min, max] = variable.domain
+    const used = Math.min(max, Math.max(min, value))
+    reconstructedFactual[varId] = used
+    if (used !== value) evidenceClamped[varId] = { requested: value, used }
+  }
 
   // Forward fill any unobserved variables with defaults first
   for (const varId of order) {
@@ -700,7 +716,14 @@ export function evaluateCounterfactual(
     `Factual baseline: ${targetVariableId} was ${factualValue}. ` +
     `Under the counterfactual condition that ${interventionStrs} ` +
     `(holding learner's specific background conditions U constant), ` +
-    `the predicted ${targetVariableId} is ${counterfactualValue} (Δ ${causalLift > 0 ? '+' : ''}${causalLift}).`
+    `the predicted ${targetVariableId} is ${counterfactualValue} (Δ ${causalLift > 0 ? '+' : ''}${causalLift}).` +
+    (Object.keys(evidenceClamped).length === 0
+      ? ''
+      : ` Evidence outside its domain was clamped before abduction: ${Object.entries(
+          evidenceClamped,
+        )
+          .map(([id, c]) => `${id} ${c.requested} -> ${c.used}`)
+          .join(', ')}.`)
 
   return {
     targetVariableId,
@@ -708,6 +731,7 @@ export function evaluateCounterfactual(
     counterfactualValue,
     causalLift,
     exogenousStates: abducedU,
+    evidenceClamped,
     interventionsApplied: interventions,
     mutilatedEdges: removedEdges,
     narrativeExplanation,
@@ -850,7 +874,10 @@ export function evaluateDiagnosticResponses(
       if (prob.queryType === 'L1_ASSOCIATIONAL') l1Correct++
       if (prob.queryType === 'L2_INTERVENTIONAL') l2Correct++
       if (prob.queryType === 'L3_COUNTERFACTUAL') l3Correct++
-    } else if (chosenOption?.misconceptionDetected) {
+    } else if (
+      chosenOption?.misconceptionDetected &&
+      !diagnosedMisconceptions.includes(chosenOption.misconceptionDetected)
+    ) {
       diagnosedMisconceptions.push(chosenOption.misconceptionDetected)
     }
   }

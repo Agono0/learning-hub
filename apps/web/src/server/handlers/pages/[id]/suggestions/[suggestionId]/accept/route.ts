@@ -12,23 +12,19 @@ import {
   updateStoredPage,
 } from '@learning-hub/db'
 import { acceptSuggestion, type Suggestion } from '@learning-hub/core/comments/suggestions'
+import { applyProposal } from '@learning-hub/core/collaboration/suggesting'
 import { readJson, withRoute } from '@/lib/api'
-import {
-  LOCAL_ACTOR_ID,
-  conflict,
-  notFound,
-  pageAction,
-  pageScope,
-  scopedPage,
-} from '../../../../_collab'
+import { requirePrincipal } from '@/lib/auth'
+import { conflict, notFound, pageAction, pageScope, scopedPage } from '../../../../_collab'
 
 type Context = { params: Promise<{ id: string; suggestionId: string }> }
 
 const bodySchema = z.object({ blockText: z.string().max(200000).optional() }).strict()
 
 export const POST = withRoute(async (req: Request, ctx: Context) => {
+  const principal = requirePrincipal(req, { allowMember: true })
   const { id: pageId, suggestionId } = await ctx.params
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.edit')
   const input = await readJson(req, bodySchema)
   return pageAction(() => {
     const record = listPageSuggestions(pageId).find((row) => row.id === suggestionId)
@@ -58,28 +54,48 @@ export const POST = withRoute(async (req: Request, ctx: Context) => {
       if (record.kind !== 'delete' || occurrences !== 1) conflict('suggestions.stale')
       blockText = struck
     }
+    // A replace is checked by the same rules as an insert (who may accept, stale, decided), then
+    // applies its own change: the struck range goes and the replacement takes its place.
+    const checked: Suggestion =
+      record.kind === 'replace'
+        ? {
+            ...suggestion,
+            kind: 'insert',
+            payload: { ...record.payload, startOffset: record.payload.endOffset },
+          }
+        : suggestion
     const accepted = acceptSuggestion({
-      suggestion,
+      suggestion: checked,
       blockText,
-      actorId: LOCAL_ACTOR_ID,
+      actorId: principal.actorId,
       at: Date.now(),
-      pageOwnerId: LOCAL_ACTOR_ID,
+      pageOwnerId: principal.actorId,
       allowOwnerSelfAccept: true,
     })
     if (!accepted.ok) conflict(accepted.key)
+    const appliedText =
+      record.kind === 'replace'
+        ? applyProposal(blockText, {
+            kind: 'replace',
+            startOffset: record.payload.startOffset,
+            endOffset: record.payload.endOffset,
+            text: record.payload.text,
+            replacement: record.payload.replacement ?? '',
+          })
+        : accepted.blockText
     if (!page.markdown.includes(blockText)) {
       markPageSuggestionsStale([suggestionId])
       conflict('suggestions.stale')
     }
     const saved = decidePageSuggestion({
       id: suggestionId,
-      actorId: LOCAL_ACTOR_ID,
+      actorId: principal.actorId,
       action: 'accept',
     })
     if (!saved) conflict('suggestions.decided')
     updateStoredPage(pageId, workspaceId, {
-      markdown: page.markdown.replace(blockText, accepted.blockText),
+      markdown: page.markdown.replace(blockText, appliedText),
     })
-    return Response.json({ suggestion: saved, blockText: accepted.blockText })
+    return Response.json({ suggestion: saved, blockText: appliedText })
   })
 })

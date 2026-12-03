@@ -25,6 +25,7 @@ import {
   Timer,
 } from 'lucide-react'
 import { createTranslator, isSkippableAgendaKind, type AgendaItem } from '@learning-hub/core'
+import { isolate } from '@learning-hub/core/i18n/index'
 import type { DashboardData } from '@/server/handlers/dashboard/route'
 import { queryKeys } from '@/lib/query-keys'
 import { useStoredSetting } from '@/lib/settings-store'
@@ -68,14 +69,28 @@ export function agendaMoreCount(agenda: readonly AgendaItem[]): number {
 type Translate = ReturnType<typeof createTranslator>['t']
 
 /** Row title in the active language; falls back to the English text on old payloads. */
-export function rowTitle(t: Translate, item: AgendaItem): string {
-  return item.titleKey ? t(item.titleKey, item.titleParams) : item.title
+export function rowTitle(t: Translate, item: AgendaItem, bidi: Bidi = same): string {
+  return item.titleKey ? t(item.titleKey, isolateParams(item.titleParams, bidi)) : bidi(item.title)
 }
 
 /** Row detail in the active language, or undefined when the row has none. */
-export function rowDetail(t: Translate, item: AgendaItem): string | undefined {
-  if (item.detailKey) return t(item.detailKey, item.detailParams)
-  return item.detail
+export function rowDetail(t: Translate, item: AgendaItem, bidi: Bidi = same): string | undefined {
+  if (item.detailKey) return t(item.detailKey, isolateParams(item.detailParams, bidi))
+  return item.detail ? bidi(item.detail) : undefined
+}
+
+type Bidi = (text: string) => string
+const same: Bidi = (text) => text
+
+/** Isolate string params (lesson and exam titles) so they keep their direction in Arabic rows. */
+function isolateParams<P extends Record<string, string | number> | undefined>(
+  params: P,
+  bidi: Bidi,
+): P {
+  if (!params) return params
+  return Object.fromEntries(
+    Object.entries(params).map(([k, v]) => [k, typeof v === 'string' ? bidi(v) : v]),
+  ) as P
 }
 
 function Dot({ done, label, t }: { done: boolean; label: string; t: Translate }) {
@@ -96,7 +111,8 @@ function Dot({ done, label, t }: { done: boolean; label: string; t: Translate })
 
 export function NextUpCard({ data }: { data: DashboardData }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t, dir } = createTranslator(locale)
+  const bidi: Bidi = dir === 'rtl' ? isolate : same
   const queryClient = useQueryClient()
   const [undoKind, setUndoKind] = useState<AgendaItem['kind'] | null>(null)
   const [failed, setFailed] = useState(false)
@@ -184,7 +200,7 @@ export function NextUpCard({ data }: { data: DashboardData }) {
   const Icon = ICONS[item.kind]
   const rest = data.agenda.slice(1)
   const more = agendaMoreCount(data.agenda)
-  const detail = rowDetail(t, item)
+  const detail = rowDetail(t, item, bidi)
 
   return (
     <section
@@ -197,12 +213,12 @@ export function NextUpCard({ data }: { data: DashboardData }) {
             <Icon className="h-5 w-5" aria-hidden="true" />
           </span>
           <div className="min-w-0">
-            <div className="text-[11px] font-semibold uppercase tracking-wide text-tertiary">
+            <div className="text-11 font-semibold uppercase tracking-wide text-tertiary">
               {t(greetingKey(new Date().getHours()))} · {t('agenda.card.nextUp')}
               {more > 0 ? ` · ${t('agenda.card.more', { count: more })}` : ''}
             </div>
             <div dir="auto" className="truncate text-base font-semibold">
-              {rowTitle(t, item)}
+              {rowTitle(t, item, bidi)}
             </div>
             {detail && (
               <div dir="auto" className="truncate text-sm text-tertiary">
@@ -242,7 +258,7 @@ export function NextUpCard({ data }: { data: DashboardData }) {
               <li key={`${r.kind}:${r.href}:${r.title}`}>
                 <Link href={r.href} className="flex items-center justify-between gap-3">
                   <span dir="auto" className="truncate">
-                    {rowTitle(t, r)}
+                    {rowTitle(t, r, bidi)}
                   </span>
                   <span className="shrink-0 text-xs text-tertiary">
                     {t(`agenda.verb.${r.kind}`)}

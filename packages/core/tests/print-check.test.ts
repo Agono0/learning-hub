@@ -67,6 +67,47 @@ describe('print export checks', () => {
     expect(DARK_SURFACE_LIGHTNESS).toBe(0.3)
   })
 
+  it('resolves a dark theme onto a light palette whose every text role reads on white', () => {
+    // A real dark print set: light text, light muted, a pale accent, all readable on
+    // its own dark surface and all invisible on white paper.
+    const dark: PrintSet = {
+      ...NEUTRAL_PRINT_SET,
+      'print.surface': '#12151d',
+      'print.text': '#f5f5f5',
+      'print.muted': '#d0d0d0',
+      'print.accent': '#9db4ff',
+    }
+    const result = checkPrintExport({
+      print: dark,
+      pairs: [
+        { token: 'print.text', fg: dark['print.text'], bg: dark['print.surface'] },
+        { token: 'print.muted', fg: dark['print.muted'], bg: dark['print.surface'] },
+        { token: 'print.accent', fg: dark['print.accent'], bg: dark['print.surface'] },
+      ],
+    })
+    // The theme itself passes on its own surface; only the surface is the problem.
+    expect(result.status).toBe('warn')
+    expect(result.effectivePrint['print.surface']).toBe(NEUTRAL_PRINT_SET['print.surface'])
+    // Every text role the sheet will print with now reads on the paper it lands on.
+    for (const role of ['print.text', 'print.muted', 'print.accent'] as const) {
+      expect(result.effectivePrint[role], role).toBe(NEUTRAL_PRINT_SET[role])
+    }
+  })
+
+  it('keeps a dark theme token that already reads on white paper', () => {
+    const dark: PrintSet = {
+      ...NEUTRAL_PRINT_SET,
+      'print.surface': '#12151d',
+      'print.text': '#f5f5f5',
+      'print.accent': '#1f4fbf',
+    }
+    const result = checkPrintExport({ print: dark, pairs: [] })
+    expect(result.effectivePrint['print.surface']).toBe('#ffffff')
+    // The accent clears the body minimum on white, so it survives the fallback.
+    expect(result.effectivePrint['print.accent']).toBe('#1f4fbf')
+    expect(result.effectivePrint['print.text']).toBe(NEUTRAL_PRINT_SET['print.text'])
+  })
+
   it('keeps the dark surface only when print as seen is chosen', () => {
     const dark: PrintSet = { ...OK_PRINT, 'print.surface': '#12151d' }
     const result = checkPrintExport({ print: dark, pairs: [], printAsSeen: true })

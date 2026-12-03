@@ -182,13 +182,13 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Repo placement:** `apps/web/src/components/capture/InboxEmpty.tsx` (new), tests `apps/web/tests/inbox-empty.test.ts` (new).
 - **Dependencies:** ITG-001, ITG-004.
 - **Acceptance:**
-  - [ ] The cleared state names counts and the next deferred item.
-  - [ ] A filter empty state differs from a cleared state.
-  - [ ] The badge clears when only deferring remains.
-  - [ ] No empty state flashes during loading.
+  - [x] The cleared state names counts and the next deferred item.
+  - [x] A filter empty state differs from a cleared state (rule built and tested; no filter control on the page yet to reach it).
+  - [x] The badge clears when only deferring remains.
+  - [x] No empty state flashes during loading.
 - **Test plan:** UI test on the three states, manual clear and check.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no empty state exists.
+- **Baseline:** `[~]` the four endings, their counts, the next deferred item and the badge rule are built (`packages/core/src/capture/inbox-empty.ts`, `apps/web/src/components/capture/InboxEmpty.tsx`, wired into `apps/web/app/inbox/page.tsx`), with the route now sending counts by state. `[ ]` the filtered variant is unreachable because the inbox has no filter controls yet, and "cleared today" compares the date part of the UTC stamps, so a capture cleared just before midnight UTC counts on the reader's day only when the stamps agree.
 - **Arabic and RTL:** copy follows interface language and dates follow locale settings.
 
 ### ITG-008 Rules that pre-sort the inbox

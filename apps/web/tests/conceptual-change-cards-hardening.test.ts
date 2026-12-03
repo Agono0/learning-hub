@@ -1,5 +1,13 @@
-import { describe, expect, it } from 'vitest'
+import { mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { describe, expect, it, vi } from 'vitest'
 import { POST } from '../src/server/handlers/conceptual-change/route'
+
+process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-cc-cards-')), 'r.db')
+
+// The route resolves the principal, so the suite runs as the paired test owner.
+vi.mock('@/lib/auth', async (orig) => (await import('./helpers/owner-auth')).ownerAuth(orig))
 
 const post = (body: unknown) =>
   POST(
@@ -10,27 +18,25 @@ const post = (body: unknown) =>
     }),
   )
 
-describe('POST /api/conceptual-change: a replaced scenario id is reported', () => {
-  it('names the scenario it actually used when the id is stale', async () => {
+describe('POST /api/conceptual-change: the scenario that answered is named', () => {
+  it('refuses an unknown scenario id instead of answering for another one', async () => {
     const res = await post({ action: 'cards', scenarioId: 'evolution_typo_selection' })
 
-    expect(res.status).toBe(200)
+    expect(res.status).toBe(404)
     const json = await res.json()
-    expect(json.scenarioId).toBe('evolution_natural_selection')
-    expect(json.requestedScenarioId).toBe('evolution_typo_selection')
-    expect(json.cards.length).toBeGreaterThan(0)
+    expect(JSON.stringify(json)).toContain('evolution_typo_selection')
   })
 
-  it('does not report a replacement when the id is known', async () => {
+  it('names the scenario it answered for when the id is known', async () => {
     const res = await post({ action: 'cards', scenarioId: 'evolution_natural_selection' })
 
     expect(res.status).toBe(200)
     const json = await res.json()
     expect(json.scenarioId).toBe('evolution_natural_selection')
-    expect(json.requestedScenarioId).toBeUndefined()
+    expect(json.cards.length).toBeGreaterThan(0)
   })
 
-  it('reports the replacement on diagnose too', async () => {
+  it('refuses an unknown scenario id on diagnose too', async () => {
     const res = await post({
       action: 'diagnose',
       scenarioId: 'not_a_scenario',
@@ -51,9 +57,8 @@ describe('POST /api/conceptual-change: a replaced scenario id is reported', () =
       },
     })
 
-    expect(res.status).toBe(200)
+    expect(res.status).toBe(404)
     const json = await res.json()
-    expect(json.diagnosis.scenarioId).toBe('evolution_natural_selection')
-    expect(json.requestedScenarioId).toBe('not_a_scenario')
+    expect(JSON.stringify(json)).toContain('not_a_scenario')
   })
 })

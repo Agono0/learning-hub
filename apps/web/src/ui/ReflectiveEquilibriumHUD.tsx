@@ -28,6 +28,7 @@ import {
 } from '@learning-hub/core/equilibrium/reflective-equilibrium-engine'
 import { Badge } from './Feedback'
 import { ProgressBar } from './Progress'
+import { MotionSurface } from '@/motion'
 
 export interface ReflectiveEquilibriumHUDProps {
   evaluation: ReflectiveEquilibriumEvaluation
@@ -68,7 +69,10 @@ export function ReflectiveEquilibriumHUD({
   const isOverconfident = evaluation.brierMetrics.overconfidenceGap > 0.12
 
   return (
-    <div className="flex flex-col gap-4 rounded-xl border border-slate-800 bg-slate-900/80 p-5 shadow-lg backdrop-blur-md">
+    <MotionSurface
+      id="hud.reflective-equilibrium"
+      className="flex flex-col gap-4 rounded-xl border border-slate-800 bg-slate-900/80 p-5 shadow-lg backdrop-blur-md"
+    >
       {/* Top Epistemic Metrics Grid */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {/* Metric 1: Coherence Index */}
@@ -81,7 +85,7 @@ export function ReflectiveEquilibriumHUD({
             <span className="font-mono text-status-info-text">{evaluation.coherenceIndex}%</span>
           </div>
           <ProgressBar value={evaluation.coherenceIndex / 100} />
-          <span className="text-[10px] text-tertiary">
+          <span className="text-10 text-tertiary">
             {evaluation.unresolvedContradictionCount} unresolved contradiction(s)
           </span>
         </div>
@@ -96,7 +100,7 @@ export function ReflectiveEquilibriumHUD({
             <span className="font-mono text-indigo-300">{brierPercent}%</span>
           </div>
           <ProgressBar value={evaluation.brierMetrics.brierCalibrationIndex} />
-          <span className="text-[10px] text-tertiary">
+          <span className="text-10 text-tertiary">
             Score: {evaluation.brierMetrics.brierScore.toFixed(3)} (0=perfect)
           </span>
         </div>
@@ -117,7 +121,7 @@ export function ReflectiveEquilibriumHUD({
           <ProgressBar
             value={Math.max(0, Math.min(1, 1 - evaluation.brierMetrics.overconfidenceGap))}
           />
-          <span className="text-[10px] text-tertiary line-clamp-2">
+          <span className="text-10 text-tertiary line-clamp-2">
             {evaluation.brierMetrics.calibrationGrade}
           </span>
         </div>
@@ -134,7 +138,7 @@ export function ReflectiveEquilibriumHUD({
             </span>
           </div>
           <ProgressBar value={evaluation.compositeEpistemicScore / 100} />
-          <span className="text-[10px] text-tertiary">
+          <span className="text-10 text-tertiary">
             {evaluation.isEquilibriumAchieved
               ? 'Equilibrium Achieved'
               : 'Reconciliation in progress'}
@@ -172,7 +176,7 @@ export function ReflectiveEquilibriumHUD({
           <span className="text-xs font-bold uppercase tracking-wider text-secondary">
             Rawls Epistemic Tiers (Wide Reflective Equilibrium)
           </span>
-          <Badge tone="neutral" className="text-[10px]">
+          <Badge tone="neutral" className="text-10">
             Active Epistemic Tier
           </Badge>
         </div>
@@ -187,7 +191,7 @@ export function ReflectiveEquilibriumHUD({
                 key={tier}
                 type="button"
                 onClick={() => onSelectTier?.(tier)}
-                className={`flex flex-col gap-1 rounded-lg border p-3 text-left transition-all ${
+                className={`flex flex-col gap-1 rounded-lg border p-3 text-left transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                   isSelected
                     ? 'border-sky-500/50 bg-sky-950/30 ring-2 ring-sky-400/40 shadow-md'
                     : 'border-slate-800 bg-slate-950/40 hover:border-slate-700'
@@ -203,12 +207,12 @@ export function ReflectiveEquilibriumHUD({
                     {config.label}
                   </span>
                 </div>
-                <span className="text-[11px] leading-tight text-faint">{config.desc}</span>
+                <span className="text-11 leading-tight text-faint">{config.desc}</span>
               </button>
             )
           })}
         </div>
       </div>
-    </div>
+    </MotionSurface>
   )
 }

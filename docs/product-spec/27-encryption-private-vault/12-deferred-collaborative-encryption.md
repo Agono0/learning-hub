@@ -2,6 +2,8 @@
 
 Everything here is out of release 1. The entries exist so that a later build inherits the decisions instead of re-litigating them, and so that no entry elsewhere promises something this file rules out.
 
+**Citation check, 2026-12-02, main d1fefbaea:** 4 ticked entries in this file cite a path that does not resolve. Each is flagged in place under its Baseline line with what was checked and what the code actually does; no claim is corrected or deleted and every acceptance box is untouched.
+
 ### ENC-110 Real-time editing over encrypted content
 
 - **Parent / sub-features:** children ENC-111 (search), ENC-112 (rendering), ENC-113 (key escrow)
@@ -42,7 +44,7 @@ Everything here is out of release 1. The entries exist so that a later build inh
 - **Data:** local index files; `vault_index_blobs` (deferred).
 - **API and events:** none in release 1.
 - **UI:** The search surface states the locked case.
-- **Repo placement:** `packages/core/src/vault/search.ts` (existing per ENC-033).
+- **Repo placement:** Not built. There is no vault or encrypted search: `packages/core/src/search/` (index-freshness, query-parser, rebuild, snippet, tag-chips, visibility) and `packages/db/src/repos/search-index.ts` never mention vault, locked or encrypt. The rule belongs in `searchVault` in `packages/core/src/vault/search.ts` (new).
 - **Dependencies:** ENC-033, ENC-031, ENC-072.
 - **Acceptance:**
   - [ ] Search is local only.
@@ -53,6 +55,7 @@ Everything here is out of release 1. The entries exist so that a later build inh
 - **Test plan:** manual script (search while locked), review of network calls during search.
 - **Sources:** our design.
 - **Baseline:** `[x]` search is local only today, per ENC-033; the server-side part is deferred.
+- **Citation check (2026-12-02, main d1fefbaea):** `packages/core/src/vault/search.ts` does not resolve, and no symbol named in this entry exists anywhere in `packages` or `apps`. The feature is not there at all, which is consistent with this file being the deferred one and still worth flagging on a ticked entry.
 - **Arabic and RTL:** The locked-search sentence is one Arabic line and does not say "no results".
 
 ### ENC-112 Server-side rendering of encrypted pages
@@ -96,7 +99,7 @@ Everything here is out of release 1. The entries exist so that a later build inh
 - **Data:** no table.
 - **API and events:** no endpoint exists, which is the enforcement.
 - **UI:** The reset flow states that old items are lost.
-- **Repo placement:** this file, `packages/core/src/vault/recovery.ts`.
+- **Repo placement:** Policy, no module. The correct implementation is the absence of a code path: no endpoint may accept a wrapped key. The only mention of escrow is `CALIBRATED_FLEXIBILITY_SUITES` in `packages/core/src/flexibility/content.ts`, which is unrelated. Nothing to build.
 - **Dependencies:** ENC-037, ENC-060, ENC-064, PRM-051.
 - **Acceptance:**
   - [ ] No escrow endpoint exists.
@@ -107,6 +110,7 @@ Everything here is out of release 1. The entries exist so that a later build inh
 - **Test plan:** review checklist (an endpoint inventory check that no route stores a key), manual script (search the route registry for key upload).
 - **Sources:** our design.
 - **Baseline:** `[x]` no escrow exists today, and this entry keeps it that way.
+- **Citation check (2026-12-02, main d1fefbaea):** `packages/core/src/vault/recovery.ts` does not resolve and no symbol named in this entry exists. Unbuilt, consistent with the file being deferred.
 - **Arabic and RTL:** The reset confirmation is Arabic and names the loss in one sentence before the destructive action.
 
 ### ENC-114 Shared vaults between people
@@ -150,7 +154,7 @@ Everything here is out of release 1. The entries exist so that a later build inh
 - **Data:** `audit_events` (existing).
 - **API and events:** none.
 - **UI:** none.
-- **Repo placement:** `packages/core/src/audit/` (existing).
+- **Repo placement:** Real: `clampRetentionDays` and `matchesFilter` in `packages/core/src/access/audit-view.ts` and `auditCsv` in `packages/core/src/admin-export/audit.ts`. Not built: neither file mentions encryption, so this entry's encrypted-audit rules have no code.
 - **Dependencies:** PRM-040, PRM-043, ENC-089.
 - **Acceptance:**
   - [ ] The log is not encrypted.
@@ -161,6 +165,7 @@ Everything here is out of release 1. The entries exist so that a later build inh
 - **Test plan:** review of the audit writer for body fields, manual script (read the security note).
 - **Sources:** our design.
 - **Baseline:** `[x]` the log is unencrypted today.
+- **Citation check (2026-12-02, main d1fefbaea):** `packages/core/src/audit/` does not resolve and no symbol named in this entry exists. Unbuilt, consistent with the file being deferred.
 - **Arabic and RTL:** The security note sentence is Arabic and says the workspace can read the log.
 
 ### ENC-116 Post-quantum readiness
@@ -269,4 +274,5 @@ Everything here is out of release 1. The entries exist so that a later build inh
 - **Test plan:** the documentation test in CI, manual script (add a deferred entry and watch the test fail).
 - **Sources:** our design.
 - **Baseline:** `[ ]` no such test.
+- **Citation check (2026-12-02, main d1fefbaea):** `27-encryption-private-vault/00-scope.md` resolves relative to this file's own directory (`docs/product-spec/27-encryption-private-vault/00-scope.md` exists); it is written as a bare relative path and reads as non-resolving from the repository root.
 - **Arabic and RTL:** No interface text.
