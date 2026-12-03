@@ -278,8 +278,12 @@ import { publishToWebMigration } from './427-publish-to-web'
 import { calendarFeedTokensMigration } from './428-calendar-feed-tokens'
 import { discoveredPeersMigration } from './421-discovered-peers'
 import { peerIdentityMigration } from './422-peer-identity'
+import { syncSessionsMigration } from './423-sync-sessions'
 import { deckPauseMigration } from './429-deck-pause'
 import { vacationMigration } from './430-vacation-mode'
+import { siteLanguagesMigration } from './467-site-languages'
+import { formEmbedsMigration } from './468-form-embeds'
+import { embedSingleQuestionMigration } from './469-embed-single-question'
 import { reviewApprovalsMigration } from './527-review-approvals'
 import { digestRunsMigration } from './526-digest-runs'
 import { digestDeliveriesMigration } from './529-digest-deliveries'
@@ -585,6 +589,7 @@ export const MIGRATIONS: readonly Migration[] = [
   pdfOutlineMigration,
   discoveredPeersMigration,
   peerIdentityMigration,
+  syncSessionsMigration,
   publishToWebMigration,
   calendarFeedTokensMigration,
   deckPauseMigration,
@@ -608,6 +613,9 @@ export const MIGRATIONS: readonly Migration[] = [
   formOpeningScheduleMigration,
 
   sitePageLanguagesMigration,
+  siteLanguagesMigration,
+  formEmbedsMigration,
+  embedSingleQuestionMigration,
   revlogZoneMigration,
   peerSyncModeMigration,
   auditChainMigration,

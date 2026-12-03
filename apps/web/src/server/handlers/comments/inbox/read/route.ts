@@ -14,7 +14,7 @@ import {
 } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { LOCAL_ACTOR_ID, notFound, pageScope } from '../../../pages/_collab'
+import { notFound, pageScope } from '../../../pages/_collab'
 
 const bodySchema = z
   .object({
@@ -27,11 +27,12 @@ const bodySchema = z
   })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  // LH-AUTH: marking read is per person; the person is the principal.
+  const principal = requirePrincipal(req, { allowMember: true })
   const workspaceId = pageScope(req)
   const body = await readJson(req, bodySchema)
   if (body.all === true) {
-    const marked = markCommentInboxRead(LOCAL_ACTOR_ID, workspaceId)
+    const marked = markCommentInboxRead(principal.actorId, workspaceId)
     return Response.json({ ok: true, marked })
   }
   const threadIds = body.threadIds ?? []
@@ -47,6 +48,6 @@ export const POST = withRoute(async (req: Request) => {
     )
     .all()
   if (known.length !== new Set(threadIds).size) notFound('Thread')
-  const marked = markCommentThreadsRead(LOCAL_ACTOR_ID, threadIds)
+  const marked = markCommentThreadsRead(principal.actorId, threadIds)
   return Response.json({ ok: true, marked })
 })
