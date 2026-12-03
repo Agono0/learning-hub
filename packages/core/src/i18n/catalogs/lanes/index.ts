@@ -60,6 +60,7 @@ import * as l11bpub from './l11b-publish'
 import * as l11bcd from './l11b-card-draft'
 import * as l11bdc from './l11b-deck-color'
 import * as l11bdp from './l11b-deck-presets'
+import * as l11brs from './l11b-deck-reset'
 import * as l11brp from './l11b-card-reports'
 import * as l11bp from './l11b-deck-pause'
 import * as l5e from './l5e-principals'
@@ -73,6 +74,7 @@ import * as p1dp from './p1-designer-panels'
 import * as l11bn from './l11b-card-note'
 import * as a16m from './a16-maint'
 import * as a16o from './a16-offline-use'
+import * as l34 from './l34-card-browser-bulk'
 import * as l11br from './l11b-card-replace'
 import * as cap from './cap-capture-organize'
 import * as l7cn from './l7c-site-nav'
@@ -94,10 +96,12 @@ import * as l7d from './l7d-resurface'
 import * as l7f from './l7f-observed'
 
 import * as a7 from './a7-history-settings'
+import * as l11bsr from './l11b-share-reach'
 import * as l15sec from './l15-security-settings'
 import * as l11an from './l11-access-notice'
 
 export const LANE_FILES = {
+  'l11b-share-reach': l11bsr,
   'l15-security-settings': l15sec,
   'l1-editor-databases': l1,
   'l2-pages-graph': l2,
@@ -152,6 +156,7 @@ export const LANE_FILES = {
   'l11b-card-versions': l11bv,
   'l11b-deck-color': l11bdc,
   'l11b-deck-presets': l11bdp,
+  'l11b-deck-reset': l11brs,
   'l11b-print': l11bpr,
   'l11b-publish': l11bpub,
   'l11b-card-draft': l11bcd,
@@ -188,6 +193,7 @@ export const LANE_FILES = {
   'a16-maint': a16m,
   'a7-history-settings': a7,
   'a16-offline-use': a16o,
+  'l34-card-browser-bulk': l34,
   'l11-access-notice': l11an,
 } as const
 

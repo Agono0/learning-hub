@@ -43,6 +43,8 @@ import {
   pickCardPrompt,
 } from '@learning-hub/core/cards'
 import { isSpeechAvailable, speak } from '@/lib/speech'
+import { plainMathText } from '@learning-hub/core/notation'
+import { MathText } from '@/ui/MathText'
 import {
   hapticLight,
   hapticMedium,
@@ -2305,7 +2307,7 @@ function CardFront(props: {
         )}
         <div className="flex items-start justify-between gap-2">
           <div dir="auto" className="text-xl font-medium">
-            {front}
+            <MathText text={front} />
           </div>
           {isSpeechAvailable() && (
             <Button
@@ -2313,7 +2315,7 @@ function CardFront(props: {
               className="shrink-0 border p-2"
               aria-label={t('l7.review.readAloud.aria')}
               title={t('l7.review.readAloud')}
-              onClick={() => speak(front)}
+              onClick={() => speak(plainMathText(front))}
             >
               <Volume2 className="h-4 w-4" />
             </Button>
@@ -2328,7 +2330,9 @@ function CardFront(props: {
             id="review.card-reveal"
             className="border-t border-neutral-200 pt-4 text-lg text-ac-text dark:border-(--hub-border)"
           >
-            <div dir="auto">{content.basic.back}</div>
+            <div dir="auto">
+              <MathText text={content.basic.back} />
+            </div>
           </MotionSurface>
         )}
       </div>
@@ -2345,13 +2349,18 @@ function CardFront(props: {
           {/* segments are a pure function of the card's immutable content —
               they never reorder or grow, so index keys are stable per card */}
           {segments.map((seg, i) => {
-            if (seg.kind === 'text') return <span key={i}>{seg.text}</span>
+            if (seg.kind === 'text')
+              return (
+                <span key={i}>
+                  <MathText text={seg.text} />
+                </span>
+              )
             const typed = props.clozeInput[seg.index] ?? ''
             return (
               <span key={i} className="mx-1 inline-block align-baseline">
                 {revealed ? (
                   <span className="rounded bg-indigo-600/20 px-2 py-0.5 font-medium text-indigo-300">
-                    {seg.answer}
+                    <MathText text={seg.answer} />
                   </span>
                 ) : content.cloze?.mode === 'typein' ? (
                   <input
@@ -2373,14 +2382,22 @@ function CardFront(props: {
           })}
         </div>
         {content.cloze.hint && !revealed && (
-          <div className="text-xs text-tertiary">hint: {content.cloze.hint}</div>
+          <div className="text-xs text-tertiary">
+            hint: <MathText text={content.cloze.hint} />
+          </div>
         )}
         {revealed && content.cloze.mode === 'typein' && (
           // Answer lands (see ClayPop at the basic back) — one pop owner.
           <ClayPop
             className={`text-sm ${clozeCorrect ? 'text-status-success-text' : 'text-danger-text'}`}
           >
-            {clozeCorrect ? 'correct' : `answer: ${content.cloze.answers.join(', ')}`}
+            {clozeCorrect ? (
+              'correct'
+            ) : (
+              <>
+                answer: <MathText text={content.cloze.answers.join(', ')} />
+              </>
+            )}
           </ClayPop>
         )}
       </div>
@@ -2404,7 +2421,7 @@ function CardFront(props: {
           </div>
         )}
         <div dir="auto" className="text-xl font-medium">
-          {question}
+          <MathText text={question} />
         </div>
         <input
           ref={props.inputRef}
@@ -2419,9 +2436,11 @@ function CardFront(props: {
           <ClayPop
             className={`text-lg font-medium ${typeinCorrect(props.typeinValue, content) ? 'text-status-success-text' : 'text-danger-text'}`}
           >
-            {typeinCorrect(props.typeinValue, content)
-              ? 'correct'
-              : content.typein.acceptedAnswers.join(' · ')}
+            {typeinCorrect(props.typeinValue, content) ? (
+              'correct'
+            ) : (
+              <MathText text={content.typein.acceptedAnswers.join(' · ')} />
+            )}
           </ClayPop>
         )}
       </div>
@@ -2445,7 +2464,7 @@ function CardFront(props: {
           </div>
         )}
         <div dir="auto" className="text-xl font-medium">
-          {question}
+          <MathText text={question} />
         </div>
         {!revealed && <div className="text-sm text-tertiary">{t('l7.review.mcq.hint')}</div>}
         {revealed && (
@@ -2469,12 +2488,14 @@ function CardFront(props: {
                         : 'border-neutral-200 text-neutral-700 hover:bg-neutral-100 dark:border-(--hub-border) dark:text-secondary dark:hover:bg-(--hub-panel-2)'
                   }`}
                 >
-                  {String.fromCharCode(65 + i)}. {opt}
+                  {String.fromCharCode(65 + i)}. <MathText text={opt} />
                 </button>
               )
             })}
             {props.mcqPick !== null && content.mcq.rationale && (
-              <div className="text-xs text-tertiary">{content.mcq.rationale}</div>
+              <div className="text-xs text-tertiary">
+                <MathText text={content.mcq.rationale} />
+              </div>
             )}
           </ClayPop>
         )}
@@ -2496,7 +2517,9 @@ function CardFront(props: {
     const visibleCount = Math.max(1, stepsToShow(1, ps.proofSteps.length))
     return (
       <div className="space-y-3">
-        <div className="text-lg font-medium">{ps.theorem}</div>
+        <div className="text-lg font-medium">
+          <MathText text={ps.theorem} />
+        </div>
         <ol className="space-y-1.5 text-sm">
           {/* static slice of the card's immutable proof steps — items never
               reorder or drop, so index keys are safe */}
@@ -2506,7 +2529,7 @@ function CardFront(props: {
             return (
               <li key={i} className={`flex gap-2 ${isTarget ? 'font-medium text-indigo-300' : ''}`}>
                 <span className="text-tertiary">{i + 1}.</span>
-                <span>{visible ? step : '•••'}</span>
+                <span>{visible ? <MathText text={step} /> : '•••'}</span>
               </li>
             )
           })}
@@ -2514,8 +2537,13 @@ function CardFront(props: {
         <div className="text-sm text-tertiary">
           {revealed ? (
             <span className="text-base text-status-success-text">
-              {t('l7.review.proof.justified', { lemma: ps.justification })}
-              {ps.sourceLemma ? ` (lemma: ${ps.sourceLemma})` : ''}
+              <MathText text={t('l7.review.proof.justified', { lemma: ps.justification })} />
+              {ps.sourceLemma ? (
+                <>
+                  {' ('}
+                  lemma: <MathText text={ps.sourceLemma} />)
+                </>
+              ) : null}
             </span>
           ) : (
             <>{t('l7.review.proof.whatJustifies', { step: ps.stepIndex + 1 })}</>

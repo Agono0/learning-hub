@@ -100,7 +100,18 @@ export function pageExists(pageId: string, db: LearningHubDB = getDb()): boolean
   return row !== undefined
 }
 
-export function getStoredPage(id: string, workspaceId: string, db: LearningHubDB = getDb()) {
+/**
+ * One page with its body and its backlinks. `opts.readerId` is the person the answer is for: the
+ * backlink list is filtered to the source pages they may open, so a shared workspace never names a
+ * page the reader cannot see (PRM-037 rule 1). With no reader the list is EMPTY. A caller that answers
+ * nobody and needs the raw rows (an export, a test) passes `unfilteredBacklinks: true`.
+ */
+export function getStoredPage(
+  id: string,
+  workspaceId: string,
+  db: LearningHubDB = getDb(),
+  opts: { readerId?: string; nowMs?: number; unfilteredBacklinks?: true } = {},
+) {
   const pages = pageMap(db, workspaceId)
   let resolved = id
   if (!pages.has(resolved)) {
@@ -149,7 +160,13 @@ export function getStoredPage(id: string, workspaceId: string, db: LearningHubDB
     bodyError,
     legacyContent: row?.legacyContent ?? null,
     legacyNoteId: alias?.legacyNoteId ?? null,
-    backlinks: storedPageBacklinks(page.id, workspaceId, db),
+    // Fail closed: with no named reader the list is empty. Only a caller that answers nobody and
+    // says so (`unfilteredBacklinks`, an export or a test) gets the raw rows, so a new caller
+    // cannot leak a source page's title by forgetting the reader.
+    backlinks:
+      opts.readerId !== undefined || opts.unfilteredBacklinks
+        ? storedPageBacklinks(page.id, workspaceId, db, opts)
+        : [],
   }
 }
 /** Headings and text blocks a link to this page can point at (read only). */

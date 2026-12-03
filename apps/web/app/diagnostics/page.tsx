@@ -15,7 +15,7 @@ import React from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { createTranslator } from '@learning-hub/core'
 import Link from 'next/link'
-import { ArrowRight, FileWarning, Gauge, ListChecks } from 'lucide-react'
+import { ArrowRight, FileWarning, Gauge, Link2Off, ListChecks } from 'lucide-react'
 import { apiGet } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { PageHeader } from '@/ui'
@@ -31,6 +31,10 @@ interface CapacitySummary {
   source: 'database-statistics' | 'fixture'
   measurements: Array<{ table: string; rowEstimate: number; sizeBytes: number }>
   flags: Array<{ table: string }>
+}
+
+interface LinkSummary {
+  summary: { cards: number; bullets: number; total: number; reachedLimit: boolean }
 }
 
 type Translate = ReturnType<typeof createTranslator>['t']
@@ -57,6 +61,10 @@ export default function DiagnosticsPage() {
     queryKey: ['diagnostics', 'capacity'],
     queryFn: () => apiGet<CapacitySummary>('/api/diagnostics/capacity'),
   })
+  const links = useQuery({
+    queryKey: ['diagnostics', 'note-card-links'],
+    queryFn: () => apiGet<LinkSummary>('/api/diagnostics/note-card-links'),
+  })
 
   const honestyLine = honesty.data
     ? t('diagnostics.hub.summary.specHonesty', {
@@ -76,6 +84,15 @@ export default function DiagnosticsPage() {
         when: ago(capacity.data.measuredAt, t),
       }) + (capacity.data.source === 'fixture' ? t('diagnostics.hub.summary.fixture') : '')
     : capacity.isError
+      ? t('diagnostics.hub.unmeasured')
+      : t('diagnostics.hub.reading')
+
+  const linksLine = links.data
+    ? t('diagnostics.hub.summary.links', {
+        cards: links.data.summary.cards,
+        bullets: links.data.summary.bullets,
+      })
+    : links.isError
       ? t('diagnostics.hub.unmeasured')
       : t('diagnostics.hub.reading')
 
@@ -100,6 +117,20 @@ export default function DiagnosticsPage() {
             </span>
             <span className="text-sm text-secondary">{t('diagnostics.hub.specHonesty.body')}</span>
             <span className="text-xs text-tertiary">{honestyLine}</span>
+          </Link>
+        </li>
+        <li>
+          <Link
+            className="flex h-full flex-col gap-2 rounded-2xl border border-neutral-200 p-4 hover:border-neutral-300 dark:border-(--hub-border)"
+            href="/diagnostics/note-card-links"
+          >
+            <span className="flex items-center gap-2 text-sm font-semibold text-strong">
+              <Link2Off className="h-4 w-4 text-status-warning-text" aria-hidden />
+              {t('diagnostics.hub.links.title')}
+              <ArrowRight className="ms-auto h-4 w-4 text-tertiary rtl:-scale-x-100" aria-hidden />
+            </span>
+            <span className="text-sm text-secondary">{t('diagnostics.hub.links.body')}</span>
+            <span className="text-xs text-tertiary">{linksLine}</span>
           </Link>
         </li>
         <li>
