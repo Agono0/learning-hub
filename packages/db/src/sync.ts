@@ -1659,10 +1659,27 @@ export async function mergeBackup(
  */
 export type TombstoneHandle = LearningHubDB | Transaction
 
+/**
+ * The raw handle behind either one. A database carries it as `$client`; a transaction carries no
+ * `$client` (drizzle attaches that only to the database instance) but keeps the session it was
+ * opened with, and the session holds the same client. Reading it from the session is what makes the
+ * transaction case work rather than typing it away: a tombstone written inside a transaction has to
+ * land on the transaction's connection.
+ */
+function rawHandleOf(db: TombstoneHandle): RawSqliteHandle {
+  const handle = db as unknown as {
+    $client?: RawSqliteHandle
+    session?: { client?: RawSqliteHandle }
+  }
+  const raw = handle.$client ?? handle.session?.client
+  if (!raw) throw new Error('tombstone handle carries no raw client')
+  return raw
+}
+
 export function pendingTombstone(table: string, id: number, db?: TombstoneHandle): () => void {
   let raw: RawSqliteHandle
   try {
-    raw = db ? (db.$client as unknown as RawSqliteHandle) : getRawDb()
+    raw = db ? rawHandleOf(db) : getRawDb()
   } catch {
     return () => {}
   }
