@@ -7,6 +7,8 @@
 import * as c3pc from './c3-page-canvas'
 import * as proGuest from './pro-guest-reader'
 import * as l1 from './l1-editor-databases'
+import * as l18 from './l18-terms-glossary'
+import * as l19 from './l19-vault-shred'
 import * as l26 from './l26-timezone'
 import * as l2 from './l2-pages-graph'
 import * as l2c from './l2-pages-collab'
@@ -25,6 +27,7 @@ import * as l4cCopy from './l4c-search-copy'
 import * as l4cAsk from './l4c-search-ask'
 import * as l4cResults from './l4c-search-results'
 import * as l5 from './l5-security-vault'
+import * as l5v from './l5v-vault-erase'
 import * as l5o from './l5-owner-auth'
 import * as l5c from './l5c-permissions-audit'
 import * as a8 from './a8-vault-keys'
@@ -41,6 +44,7 @@ import * as l6c from './l6c-capture-surfaces'
 import * as l6x from './l6x-excerpts'
 import * as l6xAhead from './l6x-review-ahead'
 import * as l7 from './l7-forms-export'
+import * as l7cChunksNotices from './l7c-chunks-notices'
 import * as a28 from './a28-notes-transfer'
 import * as l8 from './l8-platform-a11y'
 import * as l8e from './l8e-perf'
@@ -178,6 +182,8 @@ import * as a18rs from './a18-resume'
 
 export const LANE_FILES = {
   't7-ambient-resurface': t7,
+  'l18-terms-glossary': l18,
+  'l19-vault-shred': l19,
   'tutor-page': tutorPage,
   'l11b-share-reach': l11bsr,
   'l11b-consistency': l11bConsistency,
@@ -352,6 +358,8 @@ export const LANE_FILES = {
   'a18-outline': a18ol,
   'a18-quotes': a18qt,
   'a18-resume': a18rs,
+  'l7c-chunks-notices': l7cChunksNotices,
+  'l5v-vault-erase': l5v,
 } as const
 
 export const LANE_EN: Record<string, string> = Object.assign(

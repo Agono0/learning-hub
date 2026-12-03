@@ -45,6 +45,7 @@ import { useConfirm } from '@/components/ui/use-confirm'
 import { nextGridCell, tabGridCell } from './grid-navigation'
 import type { GridAnchor } from '@/lib/database-grid-ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { MotionSurface } from '@/motion'
 
 function formulaTitle(cell: FormulaCell | undefined): string | undefined {
   return cell && !cell.ok ? cell.error.message : undefined
@@ -641,7 +642,7 @@ export function DatabaseTable({
     </tr>
   )
   return (
-    <section className="min-w-0">
+    <MotionSurface id="databases.table" as="section" className="min-w-0">
       <p className="mb-2 text-xs">
         {t('database.presentation.fixed')} {t('database.presentation.mobilePins')}
       </p>
@@ -787,7 +788,7 @@ export function DatabaseTable({
         </table>
       </div>
       {grid.panel}
-    </section>
+    </MotionSurface>
   )
 }
 

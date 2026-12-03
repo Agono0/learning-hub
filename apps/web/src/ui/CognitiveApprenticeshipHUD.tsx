@@ -146,7 +146,7 @@ export function CognitiveApprenticeshipHUD({
                 key={st}
                 type="button"
                 onClick={() => onSelectStage?.(st)}
-                className={`flex flex-col text-left rounded-lg p-2.5 border transition-all text-xs ${
+                className={`flex flex-col text-left rounded-lg p-2.5 border transition-[color,background-color,border-color,opacity] text-xs ${
                   isCurrent
                     ? 'border-indigo-600 dark:border-indigo-400 bg-indigo-500/10 shadow-sm ring-1 ring-indigo-500/40'
                     : isUnlocked

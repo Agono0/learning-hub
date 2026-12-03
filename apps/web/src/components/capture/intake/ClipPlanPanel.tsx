@@ -219,7 +219,7 @@ export function ClipPlanPanel({ onCaptured }: { onCaptured?: () => void }) {
             <span className="text-sm opacity-80">{notice ?? t('capture.quick.saved')}</span>
           )}
           {status === 'failed' && (
-            <span className="text-sm text-red-600">{t('capture.quick.failed')}</span>
+            <span className="text-sm text-danger-text">{t('capture.quick.failed')}</span>
           )}
         </div>
       </div>

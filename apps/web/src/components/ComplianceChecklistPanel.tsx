@@ -123,7 +123,7 @@ export function ComplianceChecklistPanel({ locale = 'en' }: { locale?: string })
                     </p>
                   ) : null}
                   <a
-                    className="mt-2 inline-block text-sm text-primary underline"
+                    className="mt-2 inline-block text-sm text-ac-text underline"
                     href={row.screen}
                   >
                     {t('compliance.open')}

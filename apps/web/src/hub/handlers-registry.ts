@@ -13,6 +13,7 @@ import * as l5WorkspaceTokensRevokeRoute from '../server/handlers/workspace/toke
 import * as l5SessionRegionRoute from '../server/handlers/auth/session-region/route'
 import * as l5SessionRegionConfirmRoute from '../server/handlers/auth/session-region/confirm/route'
 import * as l5VaultHealthMarksRoute from '../server/handlers/vault/health/marks/route'
+import * as l5VaultShredRoute from '../server/handlers/vault/shred/route'
 import * as l5AdminAuditRoute from '../server/handlers/admin/audit/route'
 import * as l5AdminAuditExportRoute from '../server/handlers/admin/audit/export/route'
 import * as l5AdminWorkspacesRoute from '../server/handlers/admin/workspaces/route'
@@ -342,6 +343,8 @@ import * as assignmentsIdSubmissions from '../server/handlers/assignments/[id]/s
 import * as submissionsIdWithdraw from '../server/handlers/submissions/[id]/withdraw/route'
 import * as workspacesIdMe from '../server/handlers/workspaces/[id]/me/route'
 import * as pagesIdReviews from '../server/handlers/pages/[id]/peer-reviews/route'
+import * as terms from '../server/handlers/terms/route'
+import * as vaultShred from '../server/handlers/vault/shred/route'
 import * as blocksIdDirection from '../server/handlers/blocks/[id]/route'
 import * as pagesIdUnread from '../server/handlers/pages/[id]/unread/route'
 import * as pagesIdSeen from '../server/handlers/pages/[id]/seen/route'
@@ -1432,6 +1435,8 @@ add('assignments/[id]/submissions', assignmentsIdSubmissions)
 add('submissions/[id]/withdraw', submissionsIdWithdraw)
 add('workspaces/[id]/me', workspacesIdMe)
 add('pages/[id]/peer-reviews', pagesIdReviews)
+add('terms', terms)
+add('vault/shred', vaultShred)
 add('blocks/[id]', blocksIdDirection)
 add('pages/[id]/unread', pagesIdUnread)
 add('pages/[id]/seen', pagesIdSeen)
@@ -1505,6 +1510,7 @@ add('telemetry/policy', l5TelemetryPolicyRoute)
 add('auth/session-region', l5SessionRegionRoute)
 add('auth/session-region/confirm', l5SessionRegionConfirmRoute)
 add('vault/health/marks', l5VaultHealthMarksRoute)
+add('vault/shred', l5VaultShredRoute)
 // L5 security and vault lane (spec 11 and 27)
 add('admin/audit', l5AdminAuditRoute)
 add('admin/audit/export', l5AdminAuditExportRoute)
@@ -1836,15 +1842,20 @@ import * as readerHighlightsRoute from '../server/handlers/reader/highlights/rou
 add('reader/highlights', readerHighlightsRoute)
 
 // L6d: reading state and the page text layer for the reader (spec 18/02 PDF-001, PDF-002, PDF-004).
-import * as readerPositionRoute from '../server/handlers/reader/documents/[documentId]/position/route'
-import * as readerBookmarksRoute from '../server/handlers/reader/documents/[documentId]/bookmarks/route'
-import * as readerPagesRoute from '../server/handlers/reader/documents/[documentId]/pages/route'
-add('reader/documents/[documentId]/position', readerPositionRoute)
-add('reader/documents/[documentId]/bookmarks', readerBookmarksRoute)
-add('reader/documents/[documentId]/pages', readerPagesRoute)
+import * as readerPositionRoute from '../server/handlers/reader/documents/[id]/position/route'
+import * as readerBookmarksRoute from '../server/handlers/reader/documents/[id]/bookmarks/route'
+import * as readerPagesRoute from '../server/handlers/reader/documents/[id]/pages/route'
+add('reader/documents/[id]/position', readerPositionRoute)
+add('reader/documents/[id]/bookmarks', readerBookmarksRoute)
+add('reader/documents/[id]/pages', readerPagesRoute)
 // L6d: the file's own outline, copied in at ingest (spec 18/02 PDF-004; migration 411).
-import * as readerOutlineRoute from '../server/handlers/reader/documents/[documentId]/outline/route'
-add('reader/documents/[documentId]/outline', readerOutlineRoute)
+import * as readerOutlineRoute from '../server/handlers/reader/documents/[id]/outline/route'
+add('reader/documents/[id]/outline', readerOutlineRoute)
+// Studio routes the auth batch 4 kept handlers for: reachable again, both require a principal.
+import * as feedbackStudioRoute from '../server/handlers/feedback-studio/route'
+import * as inquiryRoute from '../server/handlers/inquiry/route'
+add('feedback-studio', feedbackStudioRoute)
+add('inquiry', inquiryRoute)
 // L5d: invite expiry extension and the public invite-link state view (spec 11 PRM-021, 024).
 import * as l5dInvitesExtend from '../server/handlers/workspaces/invites/extend/route'
 import * as l5dInviteLink from '../server/handlers/invites/[token]/route'

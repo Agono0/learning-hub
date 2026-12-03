@@ -46,7 +46,7 @@ export function AccentPicker() {
   return (
     <fieldset className="rounded-lg border border-line p-3" data-testid="accent-picker">
       <legend className="px-1 text-sm font-medium">{t(def.labelKey)}</legend>
-      <p className="mb-3 text-sm text-muted">{t(def.descriptionKey)}</p>
+      <p className="mb-3 text-sm text-tertiary">{t(def.descriptionKey)}</p>
 
       <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t(def.labelKey)}>
         {ACCENT_PRESETS.map((preset) => {
@@ -129,7 +129,7 @@ export function AccentPicker() {
       </div>
 
       {ACCENT_EXCLUDED.length > 0 ? (
-        <p className="mt-3 text-xs text-muted" data-testid="accent-excluded">
+        <p className="mt-3 text-xs text-tertiary" data-testid="accent-excluded">
           {ACCENT_EXCLUDED.map((e) => `${e.id} ${e.worst.toFixed(2)}:1`).join(', ')}
         </p>
       ) : null}

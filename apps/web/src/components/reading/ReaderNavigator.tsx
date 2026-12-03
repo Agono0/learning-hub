@@ -209,7 +209,7 @@ export function ReaderNavigator({
               {t('l6b.nav.go')}
             </button>
             {problem ? (
-              <span className="text-xs text-red-600" role="alert">
+              <span className="text-xs text-danger-text" role="alert">
                 {problem}
               </span>
             ) : null}

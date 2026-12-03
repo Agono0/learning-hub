@@ -130,7 +130,7 @@ export function PlatformEdgeReport() {
                     key={id}
                     className={
                       'flex flex-wrap items-baseline gap-2 px-4 py-2 text-sm ' +
-                      (id === activeId ? 'bg-accent/10' : '')
+                      (id === activeId ? 'bg-hub-accent-soft' : '')
                     }
                   >
                     <span className="text-secondary">{t(row.labelKey)}</span>

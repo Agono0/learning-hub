@@ -271,7 +271,7 @@ export function MetacognitionStudio({
           <button
             type="button"
             onClick={() => setActiveTab('crucible')}
-            className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all ${
+            className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-[color,background-color,border-color,opacity] ${
               activeTab === 'crucible'
                 ? 'bg-indigo-600 text-white shadow-sm'
                 : 'bg-neutral-100/50 dark:bg-(--hub-panel-2)/50 text-tertiary bg-neutral-100 dark:bg-(--hub-panel-2) hover:text-strong'
@@ -287,7 +287,7 @@ export function MetacognitionStudio({
           <button
             type="button"
             onClick={() => setActiveTab('calibration_curve')}
-            className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all ${
+            className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-[color,background-color,border-color,opacity] ${
               activeTab === 'calibration_curve'
                 ? 'bg-indigo-600 text-white shadow-sm'
                 : 'bg-neutral-100/50 dark:bg-(--hub-panel-2)/50 text-tertiary bg-neutral-100 dark:bg-(--hub-panel-2) hover:text-strong'
@@ -300,7 +300,7 @@ export function MetacognitionStudio({
           <button
             type="button"
             onClick={() => setActiveTab('hypercorrection_lab')}
-            className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all ${
+            className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-[color,background-color,border-color,opacity] ${
               activeTab === 'hypercorrection_lab'
                 ? 'bg-indigo-600 text-white shadow-sm'
                 : 'bg-neutral-100/50 dark:bg-(--hub-panel-2)/50 text-tertiary bg-neutral-100 dark:bg-(--hub-panel-2) hover:text-strong'
@@ -318,7 +318,7 @@ export function MetacognitionStudio({
           <button
             type="button"
             onClick={() => setActiveTab('fsrs_cards')}
-            className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all ${
+            className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-[color,background-color,border-color,opacity] ${
               activeTab === 'fsrs_cards'
                 ? 'bg-indigo-600 text-white shadow-sm'
                 : 'bg-neutral-100/50 dark:bg-(--hub-panel-2)/50 text-tertiary bg-neutral-100 dark:bg-(--hub-panel-2) hover:text-strong'
@@ -336,7 +336,7 @@ export function MetacognitionStudio({
           <button
             type="button"
             onClick={() => setActiveTab('real_data')}
-            className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-all ${
+            className={`flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-xs font-semibold transition-[color,background-color,border-color,opacity] ${
               activeTab === 'real_data'
                 ? 'bg-indigo-600 text-white shadow-sm'
                 : 'bg-neutral-100/50 dark:bg-(--hub-panel-2)/50 text-tertiary bg-neutral-100 dark:bg-(--hub-panel-2) hover:text-strong'
@@ -350,7 +350,7 @@ export function MetacognitionStudio({
         <button
           type="button"
           onClick={handleRestart}
-          className="flex items-center gap-1.5 rounded-xl border border-neutral-200/60 dark:border-(--hub-border)/60 bg-white/60 dark:bg-(--hub-panel)/60 px-3 py-1.5 text-xs text-tertiary hover:text-strong transition-all"
+          className="flex items-center gap-1.5 rounded-xl border border-neutral-200/60 dark:border-(--hub-border)/60 bg-white/60 dark:bg-(--hub-panel)/60 px-3 py-1.5 text-xs text-tertiary hover:text-strong transition-[color,background-color,border-color,opacity]"
         >
           <RotateCcw className="h-3.5 w-3.5" />
           <span>Reset Session</span>
@@ -450,7 +450,7 @@ export function MetacognitionStudio({
                         type="button"
                         disabled={isPhaseFeedback}
                         onClick={() => handleOptionSelect(opt.id)}
-                        className={`w-full text-start rounded-lg border p-3 text-xs transition-all ${optionBorder} ${optionBg}`}
+                        className={`w-full text-start rounded-lg border p-3 text-xs transition-[color,background-color,border-color,opacity] ${optionBorder} ${optionBg}`}
                       >
                         <div className="flex items-start gap-2.5">
                           <div className="mt-0.5 shrink-0">

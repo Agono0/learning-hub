@@ -26,7 +26,7 @@
 import React, { useEffect, useLayoutEffect } from 'react'
 import Link from 'next/link'
 import { useQuery } from '@tanstack/react-query'
-import { motion, useAnimationControls } from 'framer-motion'
+import { motion, useAnimationControls } from '@/motion'
 import { Activity } from 'lucide-react'
 import { apiGet } from '@/lib/transport'
 import { Stagger, StaggerItem, claySpring, motionOK, staggerDelay } from '@/lib/motion'

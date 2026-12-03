@@ -6,6 +6,8 @@
  * this module has a path that would put it in a share, a feed or a sync payload for someone else.
  */
 
+import { normalizeArabic } from '../i18n/arabic-text'
+
 export interface HistoryEntry {
   id: string
   title: string
@@ -39,11 +41,32 @@ export function clearHistory(): HistoryEntry[] {
   return []
 }
 
-/** Search by title, ignoring case and surrounding space. */
+/**
+ * Search by title. Case and surrounding space are ignored, and so is Arabic spelling: the fold is the
+ * platform one (`normalizeArabic`, ARB-001), so a title written with tashkeel matches a query typed
+ * without it and Arabic-Indic digits match Western ones.
+ */
 export function searchHistory(list: readonly HistoryEntry[], query: string): HistoryEntry[] {
-  const needle = query.trim().toLowerCase()
+  const needle = normalizeArabic(query.trim().toLowerCase())
   if (needle === '') return [...list]
-  return list.filter((entry) => entry.title.toLowerCase().includes(needle))
+  return list.filter((entry) => normalizeArabic(entry.title.toLowerCase()).includes(needle))
+}
+
+/** One CSV cell, quoted only when it has to be, with the quotes doubled. */
+function csvCell(value: string): string {
+  return /[",\n]/.test(value) ? `"${value.replace(/"/g, '""')}"` : value
+}
+
+/**
+ * The log as CSV, of the log's own columns and nothing else: what was opened and when. There is no
+ * recipient, no link and no share target, so an export is a file the reader keeps.
+ */
+export function historyCsv(list: readonly HistoryEntry[]): string {
+  const head = 'id,title,opened_at'
+  const rows = list.map((entry) =>
+    [csvCell(entry.id), csvCell(entry.title), csvCell(entry.openedAt)].join(','),
+  )
+  return [head, ...rows].join('\n')
 }
 
 /** The log as text, one line per open, so an export is readable without a viewer. */

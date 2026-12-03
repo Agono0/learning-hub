@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { POST } from '../src/server/handlers/inquiry/route'
+import { ownerHeaders } from './helpers/principal'
 
 const post = (body: unknown) =>
   POST(
     new Request('http://localhost/api/inquiry', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { ...ownerHeaders(), 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
     }),
   )
