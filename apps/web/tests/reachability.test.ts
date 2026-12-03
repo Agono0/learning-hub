@@ -58,13 +58,13 @@ describe('reachability', () => {
     expect(bannerMessage('online', 2)).toEqual({ key: 'reachabilityBanner.sending', count: 2 })
   })
 
-  it('the line says what happens to work, not just that the network is down', () => {
-    expect(said('offline', 0)).toContain('Changes will not save')
-    expect(said('unreachable', 0)).toContain('Changes will not save')
-    // A save attempted while degraded is lost: nothing on the default write path keeps it.
-    // `sendOrQueue` is the only code that would, and it has no production caller.
-    expect(said('offline', 0)).not.toContain('Saves are kept')
-    expect(said('unreachable', 0)).not.toContain('Saves are kept')
+  it('the line says what happens to the work, not just that the network is down', () => {
+    // A page save goes through the queue (#1812) and is replayed; anything else on the default
+    // path throws and is lost. The line may not promise more than that.
+    expect(said('offline', 0)).toContain('Page saves are kept')
+    expect(said('unreachable', 0)).toContain('Page saves are kept')
+    expect(said('offline', 0)).not.toContain('. Saves are kept')
+    expect(said('unreachable', 0)).not.toContain('. Saves are kept')
     expect(said('offline', 1)).toContain('1 change is waiting')
     expect(said('offline', 3)).toContain('3 changes are waiting')
     expect(said('online', 2)).toContain('Sending 2 waiting changes')

@@ -16,12 +16,14 @@ import {
   weekdayDisplayOrder,
   type DeckOptions,
 } from '@learning-hub/core/deck-options/index'
-import { createTranslator } from '@learning-hub/core'
 import { apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, SelectField, Sheet, TextField, Toggle } from '@/ui'
 import { cx } from '@/ui/cx'
 import { DailyGoalRow } from '@/components/decks/DailyGoalRow'
+import { DeckHistorySheet } from '@/components/decks/DeckHistorySheet'
+import { WeeklyPatternEditor } from '@/components/decks/WeeklyPatternEditor'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface DeckOptionsSheetProps {
   open: boolean
@@ -46,7 +48,7 @@ export function DeckOptionsSheet({
   onSaved,
 }: DeckOptionsSheetProps) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t, dir, locale: resolved } = useMemo(() => createTranslator(locale), [locale])
+  const { t, dir, locale: resolved } = useAppTranslator(locale)
   const base: DeckOptions = useMemo(
     () => ({ ...DEFAULT_DECK_OPTIONS, ...stripNulls(options) }),
     [options],
@@ -58,6 +60,7 @@ export function DeckOptionsSheet({
   const [hold, setHold] = useState('1')
   const [easy, setEasy] = useState(0)
   const [error, setError] = useState<{ field?: string; message: string } | null>(null)
+  const [historyOpen, setHistoryOpen] = useState(false)
   const [saving, setSaving] = useState(false)
 
   // Reset the draft when the sheet opens or switches deck. Not on every parent render, or typing would be wiped.
@@ -246,9 +249,24 @@ export function DeckOptionsSheet({
         </fieldset>
 
         {deckId ? <DailyGoalRow deckId={deckId} /> : null}
+        {deckId ? (
+          <div className="mt-2">
+            <Button variant="ghost" onClick={() => setHistoryOpen(true)}>
+              {t('l11b.history.open')}
+            </Button>
+          </div>
+        ) : null}
+
+        {deckId ? <WeeklyPatternEditor deckId={deckId} /> : null}
 
         {error && !error.field && <Callout tone="danger">{error.message}</Callout>}
       </form>
+      <DeckHistorySheet
+        open={historyOpen}
+        deckId={deckId}
+        deckName={deckName}
+        onClose={() => setHistoryOpen(false)}
+      />
     </Sheet>
   )
 }

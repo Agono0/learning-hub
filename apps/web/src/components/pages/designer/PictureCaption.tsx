@@ -6,8 +6,7 @@
  * Arabic caption inside a Latin page is never flipped. Editing stops at the caption's limit with no
  * message and no counter, and nothing is ever written for the person.
  */
-import React, { useEffect, useMemo, useRef } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+import React, { useEffect, useRef } from 'react'
 import {
   CAPTION_LABEL_KEY,
   CAPTION_MAX_CHARS,
@@ -15,6 +14,7 @@ import {
   clampCaption,
 } from '@learning-hub/core/blocks/caption'
 import { cx } from '@/ui/cx'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function PictureCaption({
   caption,
@@ -34,7 +34,7 @@ export function PictureCaption({
   locale: string
   onChange?: (caption: string) => void
 }) {
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const view = captionView({ caption, hasPicture, pictureHidden, editor: editable, locale })
   const field = useRef<HTMLTextAreaElement | null>(null)
 

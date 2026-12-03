@@ -120,6 +120,38 @@ export const L3_SETTING_DEFS: readonly SettingDef[] = [
     apply: 'live',
   },
   {
+    id: 'appearance.accent',
+    section: 'appearance',
+    labelKey: 'settings.appearance.accent.label',
+    descriptionKey: 'settings.appearance.accent.description',
+    type: 'string',
+    default: 'indigo',
+    // Account scope: the spec says the choice follows the person (THM-003 rule 4).
+    scope: 'account',
+    apply: 'live',
+    keywords: {
+      en: ['accent', 'colour', 'color', 'highlight'],
+      ar: ['اللون', 'لون التمييز', 'التمييز'],
+    },
+  },
+  {
+    id: 'appearance.contrast-level',
+    section: 'appearance',
+    labelKey: 'settings.appearance.contrastLevel.label',
+    descriptionKey: 'settings.appearance.contrastLevel.description',
+    type: 'enum',
+    options: ['aa', 'aaa'],
+    default: 'aa',
+    // Account scope: the spec says the chosen level follows the person, and the
+    // OS high-contrast flag still overrides it while it is on (ACC-022 rule 4).
+    scope: 'account',
+    apply: 'live',
+    keywords: {
+      en: ['contrast', 'accessibility', 'WCAG', 'AAA'],
+      ar: ['التباين', 'إمكانية الوصول', 'AAA'],
+    },
+  },
+  {
     id: 'appearance.font-scale',
     section: 'appearance',
     labelKey: 'settings.appearance.fontScale.label',

@@ -3,11 +3,14 @@ import {
   ADMISSION_MS,
   HOST_AWAY_MS,
   MAX_CO_HOSTS,
+  MAX_ROOM_CAPACITY,
+  MIN_ROOM_CAPACITY,
   POMODORO_BREAK_MS,
   POMODORO_WORK_MS,
   SEAT_OFFER_MS,
   addCoHost,
   admitOne,
+  admitWaiting,
   decideRoomJoin,
   extendTimer,
   handOverIfAway,
@@ -15,11 +18,15 @@ import {
   moderateParticipant,
   nextPhase,
   offerSeat,
+  leaveQueue,
   pauseTimer,
+  queuePosition,
+  removeCoHost,
   resumeTimer,
   setCapacity,
   setLocked,
   timerRemaining,
+  unmuteParticipant,
   useAdmission,
   type RoomParticipant,
   type RoomSnapshot,
@@ -177,5 +184,126 @@ describe('timer', () => {
     expect(nextPhase(b, 200).phase).toBe('work')
     const free = { ...t, mode: 'freeform' as const }
     expect(nextPhase(free, 50)).toBe(free)
+  })
+})
+
+describe('host tools the room enforces on itself', () => {
+  it('refuses a capacity outside the range the room can seat, with the range', () => {
+    expect(setCapacity(room(), 'h', MIN_ROOM_CAPACITY - 1)).toEqual({
+      ok: false,
+      error: { code: 'capacity_out_of_range', min: MIN_ROOM_CAPACITY, max: MAX_ROOM_CAPACITY },
+    })
+    expect(setCapacity(room(), 'h', MAX_ROOM_CAPACITY + 1)).toEqual({
+      ok: false,
+      error: { code: 'capacity_out_of_range', min: MIN_ROOM_CAPACITY, max: MAX_ROOM_CAPACITY },
+    })
+    const atFloor = setCapacity(room(), 'h', MIN_ROOM_CAPACITY)
+    expect(atFloor.ok && atFloor.room.capacity).toBe(MIN_ROOM_CAPACITY)
+    const atCeiling = setCapacity(room(), 'h', MAX_ROOM_CAPACITY)
+    expect(atCeiling.ok && atCeiling.room.capacity).toBe(MAX_ROOM_CAPACITY)
+  })
+
+  it('unmutes a muted participant and says when there was nothing to lift', () => {
+    const muted = moderateParticipant(room(), 'h', 'a', 'mute')
+    expect(muted.ok).toBe(true)
+    if (!muted.ok) return
+    expect(muted.room.participants.find((x) => x.userId === 'a')?.muted).toBe(true)
+
+    const lifted = unmuteParticipant(muted.room, 'h', 'a')
+    expect(lifted.ok && lifted.room.participants.find((x) => x.userId === 'a')?.muted).toBe(false)
+
+    // A second unmute changes nothing and says so instead of pretending it worked.
+    if (lifted.ok) {
+      expect(unmuteParticipant(lifted.room, 'h', 'a')).toEqual({
+        ok: false,
+        error: { code: 'no_change' },
+      })
+    }
+    // A participant cannot unmute themselves back into the room.
+    expect(unmuteParticipant(muted.room, 'a', 'a')).toEqual({
+      ok: false,
+      error: { code: 'not_allowed' },
+    })
+  })
+
+  it('takes a co-host back off the host list without touching the host', () => {
+    const made = addCoHost(room(), 'h', 'a')
+    expect(made.ok).toBe(true)
+    if (!made.ok) return
+    const dropped = removeCoHost(made.room, 'h', 'a')
+    expect(dropped.ok && dropped.room.participants.find((x) => x.userId === 'a')?.role).toBe(
+      'participant',
+    )
+    expect(dropped.ok && dropped.room.participants.find((x) => x.userId === 'h')?.role).toBe('host')
+    if (dropped.ok) {
+      expect(removeCoHost(dropped.room, 'h', 'a')).toEqual({
+        ok: false,
+        error: { code: 'no_change' },
+      })
+    }
+  })
+
+  it('lets a waiting person leave the queue, and reports where they stand while they wait', () => {
+    const waiting = room({ queue: [{ userId: 'x', offeredAt: null }, { userId: 'y', offeredAt: null }] })
+    expect(queuePosition(waiting, 'y')).toBe(1)
+    expect(queuePosition(waiting, 'nobody')).toBe(-1)
+
+    const left = leaveQueue(waiting, 'x')
+    expect(left.queue.map((q) => q.userId)).toEqual(['y'])
+    // Leaving twice is a no-op rather than a second change.
+    expect(leaveQueue(left, 'x')).toBe(left)
+  })
+})
+
+describe('admitting one person', () => {
+  it('offers a free seat to the waiting person the host picked, out of queue order', () => {
+    const waiting = room({
+      capacity: 5,
+      queue: [
+        { userId: 'x', offeredAt: null },
+        { userId: 'y', offeredAt: null },
+      ],
+    })
+    const admitted = admitWaiting(waiting, 'h', 'y', 1_000)
+    expect(admitted.ok).toBe(true)
+    if (!admitted.ok) return
+    expect(admitted.offered).toBe(true)
+    expect(admitted.room.queue.find((q) => q.userId === 'y')?.offeredAt).toBe(1_000)
+    expect(admitted.room.queue.find((q) => q.userId === 'x')?.offeredAt).toBeNull()
+    const again = admitWaiting(admitted.room, 'h', 'y', 2_000)
+    expect(again.ok && again.offered).toBe(false)
+  })
+
+  it('grants a single-use admission to someone who is not waiting', () => {
+    const locked = setLocked(room(), 'h', true)
+    expect(locked.ok).toBe(true)
+    if (!locked.ok) return
+    const admitted = admitWaiting(locked.room, 'h', 'late', 5_000)
+    expect(admitted.ok && admitted.offered).toBe(false)
+    if (!admitted.ok) return
+    expect(admitted.room.admissions).toEqual([{ userId: 'late', grantedAt: 5_000, used: false }])
+    expect(decideRoomJoin(admitted.room, 'late', 5_001).result).toBe('joined')
+    expect(useAdmission(admitted.room.admissions, 'late', 5_001).ok).toBe(true)
+    expect(useAdmission(admitted.room.admissions, 'late', 5_000 + ADMISSION_MS).ok).toBe(false)
+  })
+
+  it('refuses with the reason when there is no seat to give or the person was removed', () => {
+    const full = room({
+      capacity: 1,
+      queue: [{ userId: 'x', offeredAt: null }],
+    })
+    expect(admitWaiting(full, 'h', 'x', 1_000)).toEqual({
+      ok: false,
+      error: { code: 'room_full' },
+    })
+    const removed = room({ removed: ['banned'] })
+    expect(admitWaiting(removed, 'h', 'banned', 1_000)).toEqual({
+      ok: false,
+      error: { code: 'removed_by_host' },
+    })
+    expect(admitWaiting(full, 'a', 'x', 1_000)).toEqual({
+      ok: false,
+      error: { code: 'not_allowed' },
+    })
   })
 })

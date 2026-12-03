@@ -24,7 +24,6 @@ import {
   BreathingExercise,
   GROUNDING_PROMPT_KEYS,
   buildCustomPattern,
-  createTranslator,
   formatNumber,
   groundingStepKey,
   shortenToRemaining,
@@ -34,6 +33,7 @@ import {
 import { playChime } from '@/lib/audio-engine'
 import { isSpeechAvailable, speak, stopSpeaking } from '@/lib/speech'
 import { writeDeviceStorage } from '@/lib/device-storage'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 type CueMode = 'silent' | 'tones' | 'voice'
 
@@ -65,7 +65,7 @@ export function BreathingBreak({
   remainingBreakSeconds?: number
   onClose(): void
 }) {
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const [mode, setMode] = useState<'setup' | 'running' | 'done' | 'grounding'>('setup')
   const [lengthMin, setLengthMin] = useState<number>(1)
   const [patternId, setPatternId] = useState('even')
@@ -457,7 +457,7 @@ function CustomEditor({
   }): void
   onDelete(): void
 }) {
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const [inS, setInS] = useState(4)
   const [outS, setOutS] = useState(6)
   const [holdIn, setHoldIn] = useState(0)

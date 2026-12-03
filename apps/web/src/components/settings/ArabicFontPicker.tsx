@@ -23,19 +23,19 @@ import {
   ARABIC_PREVIEW_SAMPLE,
   ARABIC_PREVIEW_SCALE,
   SETTINGS_REGISTRY,
-  createTranslator,
   fontAttribution,
   optionKey,
   type SettingDef,
 } from '@learning-hub/core'
 import { Button } from '@/ui'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 const SETTING_ID = 'appearance.arabic-face'
 
 export function ArabicFontPicker() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const def = SETTINGS_REGISTRY.get(SETTING_ID) as SettingDef
   const value = useStoredSetting<string>(SETTING_ID)
   const attribution = fontAttribution(value)

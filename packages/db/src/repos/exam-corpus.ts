@@ -12,6 +12,7 @@
  *   disagree.
  */
 import { and, asc, desc, eq, isNull } from 'drizzle-orm'
+import { normaliseProvenance } from '@learning-hub/core/exam-attribution'
 import {
   isKeyChange,
   questionKeyHash,
@@ -76,6 +77,16 @@ function assertPassageReference(
   }
 }
 
+/** The three provenance columns a question row stores (ARE-186). */
+function provenanceColumns(draft: ExamQuestionDraft) {
+  const provenance = normaliseProvenance(draft.provenance)
+  return {
+    provenanceSource: provenance.source,
+    provenanceRef: provenance.ref,
+    licenseNote: provenance.licenseNote,
+  }
+}
+
 function toQuestion(row: typeof examQuestions.$inferSelect): ExamQuestion {
   return {
     id: row.id,
@@ -88,6 +99,11 @@ function toQuestion(row: typeof examQuestions.$inferSelect): ExamQuestion {
     payload: row.payload,
     explanation: row.explanation,
     passageStableId: row.passageStableId,
+    provenance: {
+      source: row.provenanceSource,
+      ref: row.provenanceRef,
+      licenseNote: row.licenseNote,
+    },
     revision: row.revision,
     retiredAt: row.retiredAt,
     createdAt: row.createdAt,
@@ -212,6 +228,7 @@ export function createExamQuestion(
         payload: draft.payload,
         explanation: draft.explanation,
         passageStableId: draft.passageStableId?.trim() || null,
+        ...provenanceColumns(draft),
         revision: 1,
         createdAt: at,
         updatedAt: at,
@@ -269,6 +286,7 @@ export function updateExamQuestion(
         payload: draft.payload,
         explanation: draft.explanation,
         passageStableId: draft.passageStableId?.trim() || null,
+        ...provenanceColumns(draft),
         revision: nextRevision,
         updatedAt: at,
       })
@@ -335,6 +353,11 @@ function toAtVersion(row: typeof examQuestions.$inferSelect): ExamQuestionAtVers
     payload: row.payload,
     explanation: row.explanation,
     passageStableId: row.passageStableId,
+    provenance: {
+      source: row.provenanceSource,
+      ref: row.provenanceRef,
+      licenseNote: row.licenseNote,
+    },
   }
 }
 

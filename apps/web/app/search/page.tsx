@@ -6,7 +6,7 @@
  * question into a keyword plan (/api/search/nl). The AI never answers; it only
  * chooses what to look for, so results are always the user's own data.
  */
-import React, { Suspense, useEffect, useMemo, useRef, useState } from 'react'
+import React, { Suspense, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { useQuery } from '@tanstack/react-query'
@@ -40,6 +40,7 @@ import { ClayIn, Stagger, StaggerItem, staggerDelay } from '@/lib/motion'
 import { createTranslator } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
 import { JournalSearchNotice } from '@/components/JournalSearchNotice'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface SearchHit {
   kind: string
@@ -176,7 +177,7 @@ function SearchPageInner() {
   const params = useSearchParams()
   const initial = params.get('q') ?? ''
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
 
   const [query, setQuery] = useState(initial)
   const [debounced, setDebounced] = useState(initial)

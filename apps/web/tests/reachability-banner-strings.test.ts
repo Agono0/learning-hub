@@ -48,11 +48,13 @@ describe('the pill has words in both locales', () => {
     }
   })
 
-  it('says a save will not happen, in both locales', () => {
-    expect(said('offline', 0, 'en')).toContain('will not save')
-    expect(said('unreachable', 0, 'en')).toContain('will not save')
-    expect(said('offline', 0, 'ar')).toContain('لن تُحفظ')
-    expect(said('unreachable', 0, 'ar')).toContain('لن تُحفظ')
+  it('says what happens to the work, in both locales', () => {
+    // A page save goes through the queue (#1812), so it is kept and replayed; everything else on the
+    // default path throws and is lost. The line may not promise more than that, in either locale.
+    expect(said('offline', 0, 'en')).toContain('Page saves are kept')
+    expect(said('unreachable', 0, 'en')).toContain('Page saves are kept')
+    expect(said('offline', 0, 'ar')).toContain('تُحفظ تغييرات الصفحات')
+    expect(said('unreachable', 0, 'ar')).toContain('تُحفظ تغييرات الصفحات')
   })
 
   it('says nothing when there is nothing to say', () => {

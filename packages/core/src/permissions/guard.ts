@@ -53,6 +53,8 @@ export const PUBLIC_ROUTES: Readonly<Record<string, string>> = {
   'api/calendar.ics/[token]':
     'a calendar app subscribes by address; it cannot send a session cookie, so the address is the credential',
   'api/f/[publicId]': 'a published form, opened by whoever holds the link',
+  'api/courses/shared/[token]':
+    'PUBLIC_BY_DESIGN: a shared course link is readable by whoever holds the token, before they have an account; the token is the only credential, and a withdrawn and an unknown link answer the same 404',
   'api/hooks/[pathToken]': 'an inbound webhook call, verified by its path token or signature',
   'api/f/[publicId]/submit':
     "PUBLIC_BY_DESIGN: a submission to a published form, sent by whoever holds the form link; the form's own schema decides what it accepts",
@@ -137,6 +139,14 @@ export const GUARDED_ROUTES: Readonly<Record<string, string>> = {
     "owner-only: the report reads this device's platform facts, the due-card count and the settings the browser reports, and every preview echoes text the person typed, so it requires a signed-in owner session (401 without a credential, 403 for any other principal) and writes nothing",
   'api/marketplace/moderators':
     'owner-only (workspace rule 11): the handler refuses any principal that is not the install owner with a 403 owner_required, because this route grants and revokes the moderator allowlist and the allowlist cannot bootstrap itself',
+  'api/nearby/conflicts':
+    'owner-only: the handler calls requirePrincipal before it reads a body, which refuses a caller with no principal (401) and any principal that is not the owner (403 actor_not_owner); a sync conflict names this device\'s own prose disagreements with the peers it paired, and settling one chooses which side of this device\'s data won',
+  'api/nearby/history':
+    'owner-only: the handler calls requirePrincipal before it answers, which refuses a caller with no principal (401) and any principal that is not the owner (403 actor_not_owner); the sync history is this device\'s own record of what it sent and received, and POST prunes or clears it',
+  'api/nearby/history/search':
+    'owner-only: the handler calls requirePrincipal before it answers, which refuses a caller with no principal (401) and any principal that is not the owner (403 actor_not_owner); searching the sync history reads the same this-device record the list route reads',
+  'api/nearby/preview':
+    'owner-only: the handler calls requirePrincipal before it answers, which refuses a caller with no principal (401) and any principal that is not the owner (403 actor_not_owner); the preview reports what this device would send and predicts a merge against a change set, so it reads this device\'s own sync state',
 }
 
 /** True when a route path is declared, either public or guarded with a named rule. */

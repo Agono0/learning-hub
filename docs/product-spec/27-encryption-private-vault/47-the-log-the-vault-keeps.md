@@ -29,7 +29,7 @@ A vault needs to be diagnosable without becoming a transcript. These entries set
   - [ ] No query strings are logged.
 - **Test plan:** a type level test, a scan test over a generated log for forbidden patterns.
 - **Sources:** our design.
-- **Baseline:** `[~]` the line shape is built and nothing persists it: `packages/core/src/vault/logs.ts` holds `LOG_FIELDS` (item id, action, actor id, time, result code) at `:16`, `logLine` at `:53`, which takes those five and drops any other key a caller passes, `errorCode` at `:74`, which logs a code and never a message, and `REDACTED_FIELDS` at `:39`, naming value, file name, note, body and message with a reason key for each. `logPolicy` at `:94` serves all of it at `GET /api/vault/log-policy` (`apps/web/src/server/handlers/vault/log-policy/route.ts`). There is no writer and no storage, so no line is ever written. This line replaces one that said no vault logger exists.
+- **Baseline:** `[ ]` no vault logger exists.
 - **Arabic and RTL:** Developer facing, English only, and the codes are not translated.
 
 ### ENC-461 Redaction at the edge
@@ -59,7 +59,7 @@ A vault needs to be diagnosable without becoming a transcript. These entries set
   - [ ] The export path filters again.
 - **Test plan:** a rule test per pattern, a false positive test set, an export filter test.
 - **Sources:** our design.
-- **Baseline:** `[~]` redaction is structural rather than a filter at the edge: `logLine` at `packages/core/src/vault/logs.ts:53` accepts only the five fields and drops extras, and `REDACTED_FIELDS` at `:39` lists what is never written. What is missing is the edge itself: there is no `log-redact.ts`, so text reaching a log from outside the typed logger is not filtered, and no test covers that case.
+- **Baseline:** `[ ]` nothing exists.
 - **Arabic and RTL:** Developer facing, English only.
 
 ### ENC-462 How long the log lives
@@ -89,7 +89,7 @@ A vault needs to be diagnosable without becoming a transcript. These entries set
   - [ ] Both caps are shown.
 - **Test plan:** a rotation test with generated lines, a pruning test with a fake clock.
 - **Sources:** our design.
-- **Baseline:** `[~]` one clock exists and the rest does not: the debug log turns itself off after an hour (`DEBUG_LOG_TTL_MINUTES` at `packages/core/src/vault/logs.ts:36`), and there is no seven day retention and no size rotation, because nothing is stored to retain or rotate.
+- **Baseline:** `[ ]` nothing exists.
 - **Arabic and RTL:** The two caps are shown in Arabic with the numbers and units spelled out.
 
 ### ENC-463 Exporting the log for support
@@ -119,7 +119,7 @@ A vault needs to be diagnosable without becoming a transcript. These entries set
   - [ ] The temporary file is deleted.
 - **Test plan:** an export content test, an offline test, a cleanup test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: there is no log export. `buildVaultArchive` at `packages/core/src/vault/export.ts:130` writes pages and attachments and no log path, so there is nothing a person could review and send.
+- **Baseline:** `[ ]` nothing exists.
 - **Arabic and RTL:** The two lists are Arabic and the log lines stay English.
 
 ### ENC-464 Logs and the app's own crash reports
@@ -149,7 +149,7 @@ A vault needs to be diagnosable without becoming a transcript. These entries set
   - [ ] No workspace id at all.
 - **Test plan:** a report content test, a truncation test.
 - **Sources:** our design.
-- **Baseline:** `[~]` the crash text rules exist and the vault report does not: `CRASH_REDACTION_RULES` at `packages/core/src/logging/scrub.ts:14` and `redactCrashText` at `:42` replace long base64, known item ids and known titles. No vault crash report exists, and nothing states the no memory snapshot rule the entry asks for.
+- **Baseline:** `[ ]` nothing exists.
 - **Arabic and RTL:** The one line is a single Arabic sentence.
 
 ### ENC-465 Logs and a support session
@@ -179,7 +179,7 @@ A vault needs to be diagnosable without becoming a transcript. These entries set
   - [ ] No separate excerpts are stored.
 - **Test plan:** an endpoint absence test, a retention test with a fake clock.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: there is no `packages/core/src/support/case-attachments.ts`. The nearest remote refusal is `refuseRemoteUnlock` at `packages/core/src/private-vault/unlock-attempts.ts:147`, which refuses a remote unlock and says nothing about pulling a log.
+- **Baseline:** `[x]` in `packages/core/src/support/case-attachments.ts`: `caseAttachment` (no remote read path, the file on the case, the line count shown, no separate excerpt), `retention` (ninety days, or earlier on request, and the deletion is recorded) and `sessionLines` (a start and an end line, nothing per action); five tests in `tests/support-case-attachments.test.ts`. `[~]` the case record itself is not built, so this is the policy the case module must call rather than a wired path.
 - **Arabic and RTL:** The case view is Arabic and the file name stays as the person named it.
 
 ### ENC-466 Logs when the vault cannot unlock
@@ -209,7 +209,7 @@ A vault needs to be diagnosable without becoming a transcript. These entries set
   - [ ] No item counts before unlock.
 - **Test plan:** a pre unlock logging test, a locked export test.
 - **Sources:** our design.
-- **Baseline:** `[~]` the attempt state is built and nothing logs it: `FREE_TRIES` 3 at `packages/core/src/private-vault/unlock-attempts.ts:15`, `FIRST_WAIT_MS` and `MAX_WAIT_MS` at `:16-17`, `WIPE_THRESHOLD` 15 at `:18`, `gateAttempt` at `:79` and `recordWrong` at `:91` hold the state before unlock. Nothing writes a log line, so the lines this entry calls the most useful are not written anywhere yet.
+- **Baseline:** `[ ]` nothing exists.
 - **Arabic and RTL:** The one line is a single Arabic sentence and the export action is a short Arabic phrase.
 
 ### ENC-467 Logs and the tamper evident history
@@ -239,7 +239,7 @@ A vault needs to be diagnosable without becoming a transcript. These entries set
   - [ ] The one line appears in both places.
 - **Test plan:** a copy review of the one line, a clear and export test.
 - **Sources:** our design.
-- **Baseline:** `[~]` the log exists and the tamper evident history does not: the log rules are in `packages/core/src/vault/logs.ts`, and the nearest audit records are `appendPageAudit` at `packages/db/src/repos/page-audit.ts:23` with `listPageAudit` at `:66` and `listAuditForWorkspace` at `:87`, which are page and workspace audits with no chain, no previous hash and no verification step. The difference this entry wants stated is stated nowhere.
+- **Baseline:** `[ ]` nothing exists.
 - **Arabic and RTL:** The one line is a single Arabic sentence.
 
 ### ENC-468 Logs on a shared device
@@ -269,7 +269,7 @@ A vault needs to be diagnosable without becoming a transcript. These entries set
   - [ ] The isolation test exists.
 - **Test plan:** a two account log isolation test, a salt difference test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` not built: `LOG_FIELDS` at `packages/core/src/vault/logs.ts:16` carries no workspace or account field, and nothing is stored, so no per account separation exists and nothing could be cleared for one account while leaving the other.
+- **Baseline:** `[ ]` nothing exists.
 - **Arabic and RTL:** The account name is shown as stored and the actions are short Arabic phrases.
 
 ### ENC-469 What the local log cannot do
@@ -299,5 +299,5 @@ A vault needs to be diagnosable without becoming a transcript. These entries set
   - [ ] Security wins with a recorded decision.
 - **Test plan:** a copy review of the limits text, a settings render test.
 - **Sources:** our design.
-- **Baseline:** `[~]` the value of a log without values is stated and the limits are not: `REVIEW_VALUE_KEY` at `packages/core/src/vault/logs.ts:91` and `logPolicy` at `:94` give the screens that sentence and the field lists. The limits the entry asks for, that a log is not a complete record and that nothing is recoverable from one, are written nowhere.
+- **Baseline:** `[ ]` nothing exists.
 - **Arabic and RTL:** Each limit is its own Arabic sentence so the list survives translation in order.

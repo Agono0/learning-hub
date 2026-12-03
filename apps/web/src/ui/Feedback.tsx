@@ -7,16 +7,30 @@ export function EmptyState({
   title,
   children,
   action,
+  description,
+  body,
+  className,
 }: {
   icon?: ReactNode
   title: ReactNode
   children?: ReactNode
   action?: ReactNode
+  /** The muted line under the title. `body` is the same thing under the name the T5 report uses. */
+  description?: ReactNode
+  body?: ReactNode
+  className?: string
 }) {
+  const detail = description ?? body
   return (
-    <div className="flex flex-col items-center gap-2 rounded-[20px] border border-dashed border-neutral-300 bg-neutral-50/60 px-4 py-12 text-center dark:border-(--hub-border) dark:bg-(--hub-panel)/40">
+    <div
+      className={cx(
+        'flex flex-col items-center gap-2 rounded-[20px] border border-dashed border-neutral-300 bg-neutral-50/60 px-4 py-12 text-center dark:border-(--hub-border) dark:bg-(--hub-panel)/40',
+        className,
+      )}
+    >
       {icon && <div className="text-faint">{icon}</div>}
       <div className="font-medium">{title}</div>
+      {detail && <div className="max-w-sm text-sm text-tertiary">{detail}</div>}
       {children && <div className="max-w-sm text-sm text-tertiary">{children}</div>}
       {action && <div className="pt-2">{action}</div>}
     </div>
@@ -86,15 +100,20 @@ export function Callout({
   tone = 'neutral',
   title,
   children,
+  className,
+  role,
 }: {
   tone?: keyof typeof BADGE_TONE
   title?: ReactNode
   children?: ReactNode
+  className?: string
+  /** Overrides the role the tone implies, for a callout that is a named landmark or an alert. */
+  role?: string
 }) {
   return (
     <div
-      role={tone === 'danger' ? 'alert' : 'status'}
-      className={cx('rounded-[16px] px-3 py-2 text-sm', BADGE_TONE[tone])}
+      role={role ?? (tone === 'danger' ? 'alert' : 'status')}
+      className={cx('rounded-[16px] px-3 py-2 text-sm', BADGE_TONE[tone], className)}
     >
       {title && <div className="font-medium">{title}</div>}
       {children}

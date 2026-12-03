@@ -8,19 +8,19 @@
  * colour or on hovering.
  */
 import React, { useMemo, useState } from 'react'
-import { useQuery } from '@tanstack/react-query'
 import Link from 'next/link'
-import { createTranslator } from '@learning-hub/core'
 import {
   heatmapWeeks,
   type ExamEventKind,
   type ExamHeatmap,
   type ExamTimelineMonth,
 } from '@learning-hub/core/exam-profiles'
-import { apiGet } from '@/lib/transport'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
+import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
-import { Callout, EmptyState, PageHeader, Panel, Skeleton } from '@/ui'
+import { Button, Callout, EmptyState, PageHeader, Panel, Skeleton } from '@/ui'
 import { ExamResumeBanner } from './ExamResumeBanner'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface HistoryResponse {
   timeline: ExamTimelineMonth[]
@@ -40,7 +40,22 @@ const SHADE = [
 type T = (key: string, vars?: Record<string, string | number>) => string
 
 /** The loaded history: heatmap with its table twin, then the filtered timeline. */
-export function ExamHistoryView({ data, t }: { data: HistoryResponse; t: T }) {
+export interface HistoryActions {
+  /** Makes an unshared paper from a finished sitting (ARE-018). */
+  onMakePaper: (attemptId: number) => void
+  /** The sitting whose paper is being made, so its button can show progress. */
+  makingId: number | null
+}
+
+export function ExamHistoryView({
+  data,
+  t,
+  actions,
+}: {
+  data: HistoryResponse
+  t: T
+  actions?: HistoryActions
+}) {
   const [kind, setKind] = useState<ExamEventKind | 'all'>('all')
   const [showTable, setShowTable] = useState(false)
   const months = useMemo(() => {
@@ -157,9 +172,20 @@ export function ExamHistoryView({ data, t }: { data: HistoryResponse; t: T }) {
                   >
                     {t(`exam.history.kind.${e.kind}`)} · #{e.attemptId}
                   </Link>
-                  <span className="tabular-nums text-tertiary">
-                    {e.day}
-                    {e.fraction !== null ? ` · ${Math.round(e.fraction * 100)}%` : ''}
+                  <span className="flex items-center gap-3">
+                    <span className="tabular-nums text-tertiary">
+                      {e.day}
+                      {e.fraction !== null ? ` · ${Math.round(e.fraction * 100)}%` : ''}
+                    </span>
+                    {actions && e.kind !== 'started' && (
+                      <Button
+                        variant="ghost"
+                        disabled={actions.makingId !== null}
+                        onClick={() => actions.onMakePaper(e.attemptId)}
+                      >
+                        {t('exam.profiles.fromAttempt')}
+                      </Button>
+                    )}
                   </span>
                 </li>
               ))}
@@ -179,7 +205,7 @@ interface ProfileOption {
 
 export function ExamHistoryStudio() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const arabic = locale.startsWith('ar')
   const offset = useMemo(() => new Date().getTimezoneOffset(), [])
   const [profileId, setProfileId] = useState<number | null>(null)
@@ -190,6 +216,21 @@ export function ExamHistoryStudio() {
         `/api/exam-attempts?tzOffset=${offset}${profileId === null ? '' : `&profileId=${profileId}`}`,
       ),
     refetchOnWindowFocus: false,
+  })
+  const qc = useQueryClient()
+  const [madeNote, setMadeNote] = useState<{ ok: boolean; text: string } | null>(null)
+  const makePaper = useMutation({
+    mutationFn: (attemptId: number) =>
+      apiSend<{ profile: { id: number } }>('/api/exam-profiles/from-attempt', 'POST', {
+        attemptId,
+      }),
+    onMutate: () => setMadeNote(null),
+    onSuccess: () => {
+      setMadeNote({ ok: true, text: t('exam.profiles.fromAttempt.done') })
+      void qc.invalidateQueries({ queryKey: ['exam-profiles'] })
+      void qc.invalidateQueries({ queryKey: ['exam-profiles-options'] })
+    },
+    onError: () => setMadeNote({ ok: false, text: t('exam.profiles.fromAttempt.failed') }),
   })
   const profilesQ = useQuery({
     queryKey: ['exam-profiles-options'],
@@ -240,7 +281,24 @@ export function ExamHistoryStudio() {
           </select>
         </label>
       )}
-      <ExamHistoryView data={q.data} t={t} />
+      {madeNote && (
+        <Callout tone={madeNote.ok ? 'accent' : 'warning'}>
+          <p>{madeNote.text}</p>
+          {madeNote.ok && (
+            <Link href="/exam-sim/profiles" className="text-sm font-medium text-ac-text underline">
+              {t('exam.profiles.fromAttempt.open')}
+            </Link>
+          )}
+        </Callout>
+      )}
+      <ExamHistoryView
+        data={q.data}
+        t={t}
+        actions={{
+          onMakePaper: (id) => makePaper.mutate(id),
+          makingId: makePaper.isPending ? (makePaper.variables ?? null) : null,
+        }}
+      />
     </div>
   )
 }

@@ -124,11 +124,11 @@ export type BannerLine = { key: string; count?: number }
  * The point of the line is to say what will happen to the work the user is about to do:
  * "offline" alone leaves them to guess whether a save is kept or lost.
  *
- * What happens is that it is lost. Nothing on the default write path keeps a write that cannot be
- * sent - `apiSend` throws, the worker caches no non-GET, and `sendOrQueue`, the one function that
- * would keep it, has no caller in the app - so the line with no count says the save will not happen
- * rather than promising a queue that never runs. The counted lines are different: they only render
- * when entries really are in the queue, and those really are replayed on reconnect.
+ * What happens depends on the write. A page save goes through `sendOrQueue` (PageWorkspace), so it is
+ * kept and replayed on reconnect; anything else on the default path throws and is lost. The line
+ * therefore promises the queue for page saves and says that everything else fails, which is what
+ * #1812 made true. The counted lines are different: they only render when entries really are in the
+ * queue, and those really are replayed on reconnect.
  *
  * This returns a key, not a sentence. The words live in the message catalog
  * (`packages/core/src/i18n/catalogs/lanes/t4-reachability.ts`) because the counted lines are plurals

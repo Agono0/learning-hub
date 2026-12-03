@@ -15,18 +15,22 @@
  */
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Building2 } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import type { Translator } from '@learning-hub/core/i18n/index'
 import type { MemberListEntry } from '@learning-hub/core/workspace'
-import { PageHeader, Callout, SelectField, Skeleton, Tabs, EmptyState } from '@/ui'
+import { PageHeader, Button, Callout, SelectField, Skeleton, Tabs, EmptyState } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
-import { apiGet } from '@/lib/transport'
+import { apiGet, apiSend } from '@/lib/transport'
 import { ADMIN_TABS, type AdminTabKey, memberName } from '@/lib/workspace-admin-controller'
 import { MembersPanel } from './MembersPanel'
 import { OwnershipPanel } from './OwnershipPanel'
 import { DomainPanel } from './DomainPanel'
 import { PlanLimitsPanel } from './PlanLimitsPanel'
+import { PolicyPanel } from './PolicyPanel'
+import { AnnouncementsPanel } from './AnnouncementsPanel'
+import { HandoverPanel } from './HandoverPanel'
+import { ActivityNote } from './ActivityNote'
 import { DangerZonePanel } from './DangerZonePanel'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface WorkspaceRow {
   id: string
@@ -50,11 +54,14 @@ export interface PanelProps {
 
 export function WorkspaceAdminConsole() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t, dir } = createTranslator(locale)
+  const { t, dir } = useAppTranslator(locale)
 
   const [workspaces, setWorkspaces] = useState<WorkspaceRow[] | null>(null)
   const [workspacesFailed, setWorkspacesFailed] = useState(false)
   const [workspaceId, setWorkspaceId] = useState('')
+  const [renaming, setRenaming] = useState(false)
+  const [identityNotice, setIdentityNotice] = useState<string | null>(null)
+  const [identityRefused, setIdentityRefused] = useState(false)
   const [members, setMembers] = useState<MemberListEntry[] | null>(null)
   const [selfMemberId, setSelfMemberId] = useState<string | null>(null)
   const [membersFailed, setMembersFailed] = useState(false)
@@ -181,7 +188,58 @@ export function WorkspaceAdminConsole() {
         </div>
       </div>
 
+      {/*
+        WIC-001 rule 2: the name is what people read and the slug is the address. This control
+        sends a name and nothing else, and the answer carries the slug back unchanged, so the
+        screen never offers to change an address it has no business changing.
+      */}
+      <div className="flex flex-wrap items-center gap-3">
+        <Button
+          variant="ghost"
+          disabled={!workspace || renaming}
+          onClick={() => {
+            if (!workspace) return
+            const name = window.prompt(t('l7.admin.identity.name.label'), workspace.name)
+            if (!name || name === workspace.name) return
+            setRenaming(true)
+            setIdentityNotice(null)
+            setIdentityRefused(false)
+            void apiSend<{ workspace?: { name: string; slug: string } }>(
+              `/api/admin/workspace/identity?workspaceId=${encodeURIComponent(workspace.id)}`,
+              'PATCH',
+              { name },
+            )
+              .then((body) => {
+                const renamed = body.workspace?.name ?? name
+                setWorkspaces((list) =>
+                  list
+                    ? list.map((w) => (w.id === workspace.id ? { ...w, name: renamed } : w))
+                    : list,
+                )
+                setIdentityNotice(t('l7.admin.identity.renamed', { name: renamed }))
+              })
+              .catch(() => {
+                // The refusal sits next to the control: a caller without settings.workspace is
+                // told which permission the change needs rather than left to guess.
+                setIdentityRefused(true)
+                setIdentityNotice(t('l7.admin.identity.refused'))
+              })
+              .finally(() => setRenaming(false))
+          }}
+        >
+          {t('l7.admin.identity.rename')}
+        </Button>
+        {identityNotice && (
+          <span className={identityRefused ? 'text-sm text-danger' : 'text-sm text-secondary'}>
+            {identityNotice}
+          </span>
+        )}
+      </div>
+
       {membersFailed && <Callout tone="danger">{t('l7.admin.common.error')}</Callout>}
+
+      {/* DOR-001 rule 3: the mark in plain words with the date, never a scare banner. */}
+      {members === null ? null : <ActivityNote members={members} />}
 
       <Tabs items={tabs} value={tab} onChange={setTab} label={t('l7.admin.page.tabs')} />
 
@@ -195,6 +253,12 @@ export function WorkspaceAdminConsole() {
         <DomainPanel {...shared} />
       ) : tab === 'plan' ? (
         <PlanLimitsPanel {...shared} />
+      ) : tab === 'policy' ? (
+        <PolicyPanel {...shared} />
+      ) : tab === 'announcements' ? (
+        <AnnouncementsPanel {...shared} />
+      ) : tab === 'handover' ? (
+        <HandoverPanel {...shared} />
       ) : (
         <DangerZonePanel {...shared} />
       )}

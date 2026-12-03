@@ -100,3 +100,85 @@ export function reviewSample(sample: SampleResult): SampleFinding[] {
   }
   return findings
 }
+
+/** ENC-144: the only fields a vault route may log. */
+export const SUPPORT_LOG_FIELDS = [
+  'route',
+  'status',
+  'duration',
+  'principalId',
+  'requestId',
+  'envelopeVersion',
+  'errorCode',
+] as const
+
+export interface SupportLogLine {
+  route: string
+  status: number
+  duration: number
+  principalId: string
+  requestId: string
+  envelopeVersion: number
+  errorCode: string
+}
+
+/** ENC-144 rule 3: the logger takes the typed object, so an arbitrary object cannot be serialized. */
+export function supportLogLine(input: SupportLogLine): SupportLogLine {
+  return {
+    route: String(input.route),
+    status: Math.round(Number(input.status) || 0),
+    duration: Math.max(0, Math.round(Number(input.duration) || 0)),
+    principalId: String(input.principalId),
+    requestId: String(input.requestId),
+    envelopeVersion: Math.round(Number(input.envelopeVersion) || 0),
+    errorCode: String(input.errorCode),
+  }
+}
+
+/** ENC-144 rule 4: a scrub step drops anything that looks like base64 of length above 40. */
+export const SCRUB_BASE64_MIN_LENGTH = 40
+
+export function scrubSupportLogLine(input: SupportLogLine): {
+  line: Partial<SupportLogLine>
+  dropped: string[]
+} {
+  const line: Record<string, unknown> = {}
+  const dropped: string[] = []
+  const base64 = /^[A-Za-z0-9+/]{41,}={0,2}$/
+  for (const [key, value] of Object.entries(supportLogLine(input))) {
+    if (typeof value === 'string' && base64.test(value)) {
+      dropped.push(key)
+      continue
+    }
+    line[key] = value
+  }
+  return { line: line as Partial<SupportLogLine>, dropped }
+}
+
+/** ENC-144 rule 5: a quarterly review samples two hundred vault log lines. */
+export const SUPPORT_LOG_SAMPLE_SIZE = 200
+
+export function reviewSupportLogSample(lines: readonly SupportLogLine[]): {
+  sampled: number
+  sampleSize: number
+  findings: string[]
+  passes: boolean
+} {
+  const sample = lines.slice(0, SUPPORT_LOG_SAMPLE_SIZE)
+  const findings: string[] = []
+  for (const raw of sample) {
+    const { dropped } = scrubSupportLogLine(raw)
+    for (const field of dropped) findings.push(`${field}: looks like base64`)
+    for (const key of Object.keys(raw)) {
+      if (!(SUPPORT_LOG_FIELDS as readonly string[]).includes(key)) {
+        findings.push(`${key}: not in the field list`)
+      }
+    }
+  }
+  return {
+    sampled: sample.length,
+    sampleSize: SUPPORT_LOG_SAMPLE_SIZE,
+    findings,
+    passes: findings.length === 0,
+  }
+}

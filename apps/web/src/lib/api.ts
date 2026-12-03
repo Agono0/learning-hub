@@ -23,6 +23,7 @@ import {
   ValidationError,
 } from '@learning-hub/db'
 import { recordRouteTiming } from '@/server/route-timing'
+import { INVALID_BODY_MESSAGE, INVALID_JSON_MESSAGE, INVALID_QUERY_MESSAGE } from '@learning-hub/core/platform-server/http'
 
 /**
  * Timezone offset in `Date#getTimezoneOffset()` semantics — the client sends
@@ -159,13 +160,13 @@ export async function readJson<T>(
   try {
     raw = JSON.parse(text)
   } catch {
-    throw new ApiError(400, 'Request body must be valid JSON')
+    throw new ApiError(400, INVALID_JSON_MESSAGE)
   }
   const parsed = schema.safeParse(raw)
   if (!parsed.success) {
     throw new ApiError(
       400,
-      'Invalid request body',
+      INVALID_BODY_MESSAGE,
       parsed.error.issues.map((issue) => ({
         path: issue.path.map(String).join('.'),
         message: issue.message,
@@ -190,7 +191,7 @@ export function readQuery<T>(req: Request, schema: z.ZodType<T>): T {
   if (!parsed.success) {
     throw new ApiError(
       400,
-      'Invalid query parameters',
+      INVALID_QUERY_MESSAGE,
       parsed.error.issues.map((issue) => ({
         path: issue.path.map(String).join('.'),
         message: issue.message,

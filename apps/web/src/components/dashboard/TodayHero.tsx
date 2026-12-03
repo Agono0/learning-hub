@@ -10,6 +10,7 @@ import { ProgressBar, ProgressRing } from '@/ui/Progress'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import type { DashboardData } from '@/server/handlers/dashboard/route'
 import { EN_COPY, en, useDashCopy, type DashCopy } from '@/lib/dashboard-copy'
+import { formatAppNumber } from '@/lib/format'
 
 /**
  * What the learner should do right now, chosen from data the dashboard already has, in this
@@ -86,7 +87,7 @@ function CountUp({ value }: { value: number }) {
   const ref = useGsapCountUp(value)
   return (
     <span ref={ref} className="tnum">
-      {value.toLocaleString()}
+      {formatAppNumber(value)}
     </span>
   )
 }

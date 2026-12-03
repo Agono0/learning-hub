@@ -1,151 +1,266 @@
 'use client'
 
 /**
- * This device, answered from the platform rules (spec 25, T4).
+ * Settings > This device (spec 25, platform edges).
  *
- * The panel reads the few signals a browser will share - device memory, cores, free storage,
- * viewport, pointer, text scale - and asks `deviceFacts` what the platform layer decided because of
- * them. Nothing is stored, nothing is sent: the answers are computed on the device from the same
- * core modules the app runs on, and the summary is only ever put on the clipboard if the person
- * asks for it.
+ * The page answers one question a person actually asks on a new phone, tablet or desktop: what
+ * will this app do here, and why? Every row is computed by the platform rule module that owns the
+ * behaviour (`@learning-hub/core/platform-report` calls them; nothing is restated here). The page
+ * only reads the device, renders the report, and offers the three things a person can usefully do
+ * with it: search the rules, hide the private ones, and test where a link will open.
  */
-import { useCallback, useEffect, useState } from 'react'
-import { Copy } from 'lucide-react'
-import { Button } from '@/ui/Button'
-import { Callout } from '@/ui/Feedback'
-import { Panel } from '@/ui/Panel'
+
+import React, { useEffect, useMemo, useState } from 'react'
+import { createTranslator } from '@learning-hub/core'
 import {
-  deviceFacts,
-  deviceSummary,
-  isNarrow,
-  type DeviceFact,
-  type DeviceSignals,
-} from '@/lib/platform-device-facts'
+  INITIAL_CONNECTION,
+  connectionSignalsOf,
+  observeConnection,
+  shellSignals,
+} from '../platform/connectivity'
+import {
+  buildDeviceReport,
+  defaultDeviceSnapshot,
+  deviceReportRowCount,
+  findInReport,
+  nextReportMatch,
+  shellKindOf,
+  visibleReport,
+  type DeviceSection,
+  type DeviceSnapshot,
+} from '@learning-hub/core/platform-report'
+import { navigationDecision } from '@learning-hub/core/platform-webview'
+import { MotionSurface } from '@/motion'
+import { Badge, PageHeader, Panel, TextField, Toggle } from '@/ui'
+import { DeviceReportView } from '@/components/DeviceReportView'
+import { readStoredSetting } from '@/lib/settings-store'
 
-const TEXT_SCALES = [100, 150, 200, 250] as const
+const VISITS_KEY = 'platform.device.visits'
+const DISMISSED_KEY = 'platform.device.install-dismissed-at'
 
-function platformFamily(): DeviceSignals['platform'] {
-  if (typeof navigator === 'undefined') return 'web'
-  const ua = navigator.userAgent
-  if (/iPhone|iPad|iPod/.test(ua)) return 'ios'
-  if (/Macintosh/.test(ua)) return 'macos'
-  if (/Android/.test(ua)) return 'android'
-  if (/Windows|Linux/.test(ua)) return 'desktop'
-  return 'web'
+/** Counts this visit and returns the running total, so the install rule sees a real number. */
+function bumpVisits(): number {
+  try {
+    const previous = Number(window.localStorage.getItem(VISITS_KEY) ?? '0')
+    const next = Number.isFinite(previous) ? previous + 1 : 1
+    window.localStorage.setItem(VISITS_KEY, String(next))
+    return next
+  } catch {
+    return 1
+  }
 }
 
-/** The signals this browser will report, with null where it withholds one. */
-export async function readSignals(textScalePercent: number): Promise<DeviceSignals> {
-  const nav = typeof navigator === 'undefined' ? undefined : navigator
-  let freeBytes: number | null = null
+/** Days since the install prompt was dismissed, or null when it never was. */
+function dismissedDaysAgo(): number | null {
   try {
-    const estimate = await nav?.storage?.estimate?.()
-    freeBytes = typeof estimate?.quota === 'number' ? estimate.quota : null
+    const raw = window.localStorage.getItem(DISMISSED_KEY)
+    if (raw === null) return null
+    const at = Number(raw)
+    if (!Number.isFinite(at)) return null
+    return Math.max(0, Math.floor((Date.now() - at) / 86_400_000))
   } catch {
-    freeBytes = null
+    return null
+  }
+}
+
+/** The update channel the user last chose on this device. */
+function storedChannel(): 'stable' | 'nightly' {
+  try {
+    return window.localStorage.getItem('platform.update.channel') === 'nightly'
+      ? 'nightly'
+      : 'stable'
+  } catch {
+    return 'stable'
+  }
+}
+
+/** Reads this device. Everything it cannot answer stays at the documented default. */
+export async function readDevice(locale: string): Promise<DeviceSnapshot> {
+  const base = defaultDeviceSnapshot()
+  // One computation for the whole shell: the banner and this report both read their state from
+  // `observeConnection`, and this reader only hands it the signals. `navigator.onLine` is the one
+  // signal the shell measures today; the probe and the API answer have no producer yet.
+  const platformOnline = typeof navigator === 'undefined' ? true : navigator.onLine !== false
+  const signals = shellSignals(platformOnline)
+  const connection = observeConnection({
+    ...connectionSignalsOf(signals),
+    previous: INITIAL_CONNECTION,
+    nowMs: Date.now(),
+  })
+  let quota: number | null = null
+  try {
+    const estimate = await navigator.storage?.estimate?.()
+    quota = typeof estimate?.quota === 'number' ? estimate.quota : null
+  } catch {
+    quota = null
   }
   return {
-    memoryGb:
-      typeof (nav as (Navigator & { deviceMemory?: number }) | undefined)?.deviceMemory === 'number'
-        ? (nav as Navigator & { deviceMemory?: number }).deviceMemory!
-        : null,
-    cores: typeof nav?.hardwareConcurrency === 'number' ? nav.hardwareConcurrency : null,
-    freeBytes,
-    viewportPx: typeof window === 'undefined' ? 1024 : window.innerWidth,
-    pointerFine:
-      typeof window === 'undefined' ? true : window.matchMedia('(pointer: fine)').matches,
-    textScalePercent,
-    platform: platformFamily(),
-    imageFormatSupported: true,
+    ...base,
+    shell: shellKindOf(navigator.userAgent),
+    viewportWidthPx: window.innerWidth,
+    rtl: document.documentElement.dir === 'rtl',
+    locale,
+    appOrigin: window.location.origin,
+    visits: bumpVisits(),
+    installPromptDismissedDaysAgo: dismissedDaysAgo(),
+    installed: window.matchMedia?.('(display-mode: standalone)').matches ?? false,
+    storageQuotaBytes: quota,
+    updateChannel: storedChannel(),
+    reducedMotion: window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false,
+    displays: [
+      {
+        x: 0,
+        y: 0,
+        width: window.screen?.width ?? window.innerWidth,
+        height: window.screen?.height ?? window.innerHeight,
+      },
+    ],
+    savedGeometry: null,
+    nowMs: Date.now(),
+    connection: {
+      platformOnline,
+      probeReachable: signals.probeReachable,
+      apiReachable: signals.apiReachable,
+      state: connection.visible,
+      banner: connection.banner,
+      transitions: connection.next.transitions.length,
+      changed: connection.changed,
+    },
   }
 }
 
-export function PlatformDevicePanel() {
-  const [textScalePercent, setTextScalePercent] = useState<number>(100)
-  const [facts, setFacts] = useState<DeviceFact[] | null>(null)
-  const [signals, setSignals] = useState<DeviceSignals | null>(null)
-  const [copied, setCopied] = useState<'idle' | 'copied' | 'failed'>('idle')
+/** The set of row ids the find box matched, as `section.row`. */
+function matchedRowIds(sections: readonly DeviceSection[], query: string): Set<string> | null {
+  if (query.trim().length === 0) return null
+  const result = findInReport(sections, query)
+  return new Set(result.matches.map((match) => match.blockId))
+}
+
+export function PlatformDevicePanel({ locale: localeProp }: { locale?: string }) {
+  const storedLocale = readStoredSetting<string>('language.locale')
+  const locale = localeProp ?? (typeof storedLocale === 'string' ? storedLocale : 'en')
+  const { t, dir } = createTranslator(locale)
+
+  const [snapshot, setSnapshot] = useState<DeviceSnapshot | null>(null)
+  const [query, setQuery] = useState('')
+  const [matchIndex, setMatchIndex] = useState(0)
+  const [hidePrivate, setHidePrivate] = useState(false)
+  const [testUrl, setTestUrl] = useState('https://example.com/article')
 
   useEffect(() => {
-    let live = true
-    void readSignals(textScalePercent).then((next) => {
-      if (!live) return
-      setSignals(next)
-      setFacts(deviceFacts(next))
+    let cancelled = false
+    void readDevice(locale).then((next) => {
+      if (!cancelled) setSnapshot(next)
     })
     return () => {
-      live = false
+      cancelled = true
     }
-  }, [textScalePercent])
+  }, [locale])
 
-  const copy = useCallback(async () => {
-    if (!signals) return
-    try {
-      await navigator.clipboard.writeText(deviceSummary(signals))
-      setCopied('copied')
-    } catch {
-      setCopied('failed')
-    }
-  }, [signals])
+  const sections = useMemo(() => (snapshot ? buildDeviceReport(snapshot) : []), [snapshot])
+  const shown = useMemo(
+    () =>
+      visibleReport(sections, {
+        canReadPage: (id) => !hidePrivate || id !== 'security',
+      }),
+    [sections, hidePrivate],
+  )
+  const matched = useMemo(() => matchedRowIds(shown, query), [shown, query])
+  const filtered = useMemo(
+    () =>
+      matched === null
+        ? shown
+        : shown
+            .map((section) => ({
+              ...section,
+              rows: section.rows.filter((row) => matched.has(`${section.id}.${row.id}`)),
+            }))
+            .filter((section) => section.rows.length > 0),
+    [shown, matched],
+  )
+
+  const orderedMatches = useMemo(() => (matched ? [...matched] : []), [matched])
+
+  useEffect(() => {
+    const id = orderedMatches[matchIndex]
+    if (!id) return
+    document.getElementById(`device-row-${id}`)?.scrollIntoView({ block: 'center' })
+  }, [matchIndex, orderedMatches])
+
+  if (!snapshot) {
+    return (
+      <div className="mx-auto w-full max-w-3xl p-6">
+        <PageHeader title={t('platform.device.title')} />
+        <p className="mt-2 text-sm text-tertiary">{t('platform.device.loading')}</p>
+      </div>
+    )
+  }
+
+  const totalRows = deviceReportRowCount(filtered)
+  const verdict = navigationDecision(testUrl, snapshot.appOrigin)
+  const matchTotal = matched?.size ?? 0
 
   return (
-    <Panel
-      title="This device"
-      actions={
-        <Button variant="secondary" onClick={() => void copy()} disabled={!signals}>
-          <Copy aria-hidden className="size-4" />
-          Copy summary
-        </Button>
-      }
-    >
-      <p className="text-sm text-muted-foreground">
-        What the platform layer decided about this device, and the rule behind each decision. Read
-        on the device; nothing here is stored or sent.
-      </p>
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-6" dir={dir}>
+      <MotionSurface id="settings.device" className="flex flex-col gap-6">
+        <PageHeader title={t('platform.device.title')} subtitle={t('platform.device.subtitle')} />
 
-      {facts === null ? (
-        <p className="text-sm text-muted-foreground">Reading the device…</p>
-      ) : (
-        <dl className="grid gap-2 text-sm sm:grid-cols-2">
-          {facts.map((fact) => (
-            <div key={fact.key} className="flex flex-col gap-0.5">
-              <dt className="text-muted-foreground">{fact.label}</dt>
-              <dd>{fact.value}</dd>
-              <dd className="text-xs text-muted-foreground">{fact.rule}</dd>
+        <Panel>
+          <p className="text-sm text-tertiary">
+            {t('platform.device.summary', { rows: totalRows, sections: filtered.length })}
+          </p>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <TextField
+              label={t('platform.device.find.label')}
+              placeholder={t('platform.device.find.placeholder')}
+              value={query}
+              onChange={(event) => {
+                setQuery(event.target.value)
+                setMatchIndex(0)
+              }}
+            />
+            <div className="flex flex-col justify-end gap-2">
+              <p className="text-xs text-tertiary" aria-live="polite">
+                {query.trim().length === 0
+                  ? ''
+                  : matchTotal === 0
+                    ? t('platform.device.find.none')
+                    : t('platform.device.find.count', { count: matchTotal })}
+              </p>
+              <button
+                type="button"
+                className="min-h-11 rounded-lg border border-(--ac-soft) px-3 text-sm hover:bg-(--ac-soft)"
+                disabled={matchTotal === 0}
+                onClick={() => setMatchIndex((current) => nextReportMatch(matchTotal, current, 1))}
+              >
+                {t('platform.device.find.next')}
+              </button>
             </div>
-          ))}
-        </dl>
-      )}
+          </div>
+          <div className="mt-3">
+            <Toggle
+              checked={hidePrivate}
+              onChange={setHidePrivate}
+              label={t('platform.device.privacy.label')}
+              description={t('platform.device.privacy.description')}
+            />
+          </div>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <TextField
+              label={t('platform.device.link.label')}
+              placeholder={t('platform.device.link.placeholder')}
+              value={testUrl}
+              onChange={(event) => setTestUrl(event.target.value)}
+            />
+            <div className="flex flex-col justify-end gap-1">
+              <p className="text-xs text-tertiary">{t('platform.device.link.verdict')}</p>
+              <Badge tone={verdict === 'app-origin' ? 'success' : 'neutral'}>{verdict}</Badge>
+            </div>
+          </div>
+        </Panel>
 
-      <div className="flex flex-wrap items-center gap-2">
-        <label className="text-sm" htmlFor="device-text-scale">
-          Text scale
-        </label>
-        <select
-          id="device-text-scale"
-          className="rounded border px-2 py-1 text-sm"
-          value={textScalePercent}
-          onChange={(event) => setTextScalePercent(Number(event.target.value))}
-        >
-          {TEXT_SCALES.map((scale) => (
-            <option key={scale} value={scale}>
-              {scale}%
-            </option>
-          ))}
-        </select>
-        {signals && isNarrow(signals.viewportPx) ? (
-          <span className="text-xs text-muted-foreground">
-            Narrow window: secondary panels collapse before content.
-          </span>
-        ) : null}
-      </div>
-
-      {copied === 'copied' ? <Callout tone="success">Summary copied.</Callout> : null}
-      {copied === 'failed' ? (
-        <Callout tone="warning">
-          The clipboard is unavailable here; select the lines above instead.
-        </Callout>
-      ) : null}
-    </Panel>
+        <DeviceReportView sections={filtered} locale={locale} />
+      </MotionSurface>
+    </div>
   )
 }

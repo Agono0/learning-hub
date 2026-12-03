@@ -26,7 +26,6 @@ import {
   addChannel,
   createDefaultScene,
   createMixerState,
-  createTranslator,
   enforceTonalMasterRule,
   formatNumber,
   isTonalSound,
@@ -55,6 +54,7 @@ import {
 } from '@/lib/output-profile'
 import { apiSend } from '@/lib/transport'
 import { writeDeviceStorage } from '@/lib/device-storage'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 const STORAGE_KEY = 'ambient.mixer.v1'
 
@@ -83,7 +83,7 @@ export function MixerPanel({ className = '' }: { className?: string }) {
   // it, so the engine's 0.8 hard cap stays the outer bound and this the
   // user's own ceiling (AMB-020 master rule + settings registry).
   const volumeCap = useStoredSetting<number>('ambient.volume-cap')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
 
   const [mixer, setMixer] = useState<MixerState>(createMixerState)
   // True once the client mount has restored localStorage; avoids persisting
@@ -238,7 +238,7 @@ export function MixerPanel({ className = '' }: { className?: string }) {
             {t('audio.mixer.title')}
           </span>
           {activeCount > 0 && (
-            <span className="inline-flex items-center rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-medium text-emerald-800 dark:bg-emerald-950/60 dark:text-status-success-text">
+            <span className="inline-flex items-center rounded bg-emerald-100 px-1.5 py-0.5 text-10 font-medium text-emerald-800 dark:bg-emerald-950/60 dark:text-status-success-text">
               {formatNumber(activeCount, locale)}/{formatNumber(MIXER_LIMITS.maxChannels, locale)}
             </span>
           )}
@@ -289,20 +289,20 @@ export function MixerPanel({ className = '' }: { className?: string }) {
                   className="pointer-events-none absolute top-[-4px] h-2.5 w-px bg-neutral-400 dark:bg-neutral-500"
                   style={{ insetInlineStart: `${Math.round(marker.position * 100)}%` }}
                 >
-                  <span className="absolute -top-3 -translate-x-1/2 whitespace-nowrap text-[9px] text-tertiary opacity-0 group-focus-within:opacity-100 group-hover:opacity-100">
+                  <span className="absolute -top-3 -translate-x-1/2 whitespace-nowrap text-9 text-tertiary opacity-0 group-focus-within:opacity-100 group-hover:opacity-100">
                     {t('audio.volume.loud')}
                   </span>
                 </span>
               )}
             </span>
-            <span className="w-7 text-end text-[11px] tabular-nums">
+            <span className="w-7 text-end text-11 tabular-nums">
               {volumePercent(mixer.masterVolume)}
             </span>
           </div>
           <button
             type="button"
             onClick={() => setSavingAs((s) => !s)}
-            className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-neutral-800"
+            className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-11 text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-neutral-800"
           >
             <Save className="h-3 w-3" />
             {t('audio.mixer.saveAsScene')}
@@ -310,7 +310,7 @@ export function MixerPanel({ className = '' }: { className?: string }) {
           <button
             type="button"
             onClick={() => update(resetChannels(mixer))}
-            className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-[11px] text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-neutral-800"
+            className="inline-flex items-center gap-1 rounded-lg px-2 py-1 text-11 text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-neutral-800"
           >
             <RotateCcw className="h-3 w-3" />
             {t('audio.mixer.resetAll')}
@@ -320,10 +320,10 @@ export function MixerPanel({ className = '' }: { className?: string }) {
 
       {/* Two plain sentences, shown in place. It states that the app only
           controls its own sound and makes no claim about hearing (AMB-2406). */}
-      <p className="text-[11px] text-tertiary">{t('audio.volume.limitNote')}</p>
+      <p className="text-11 text-tertiary">{t('audio.volume.limitNote')}</p>
 
       {tonalLowered && (
-        <p className="mb-2 rounded-lg bg-amber-50 px-2.5 py-1.5 text-[11px] text-amber-800 dark:bg-amber-950/40 dark:text-amber-300">
+        <p className="mb-2 rounded-lg bg-amber-50 px-2.5 py-1.5 text-11 text-amber-800 dark:bg-amber-950/40 dark:text-amber-300">
           {t('audio.mixer.loweredForTonal')}
         </p>
       )}
@@ -343,13 +343,13 @@ export function MixerPanel({ className = '' }: { className?: string }) {
           <button
             type="button"
             onClick={() => void saveAsScene()}
-            className="rounded-lg bg-emerald-600 px-2.5 py-1 text-[11px] font-medium text-white hover:bg-emerald-700"
+            className="rounded-lg bg-emerald-600 px-2.5 py-1 text-11 font-medium text-white hover:bg-emerald-700"
           >
             {t('audio.mixer.saveAsScene')}
           </button>
         </div>
       )}
-      {saveNote && <p className="mb-2 text-[11px] text-tertiary">{saveNote}</p>}
+      {saveNote && <p className="mb-2 text-11 text-tertiary">{saveNote}</p>}
 
       {/* Channel rows: toggle, name, volume, remove. */}
       {mixer.channels.length > 0 && (
@@ -389,12 +389,12 @@ export function MixerPanel({ className = '' }: { className?: string }) {
                   className="h-1.5 flex-1 cursor-pointer accent-(--ac-strong) disabled:opacity-40"
                   aria-label={`${generator ? t(generator.nameKey) : channel.sound} volume`}
                 />
-                <span className="w-8 text-end text-[11px] tabular-nums text-tertiary">
+                <span className="w-8 text-end text-11 tabular-nums text-tertiary">
                   {volumePercent(channel.volume)}
                 </span>
                 {tonal && (
                   <span
-                    className="rounded bg-indigo-100 px-1 py-0.5 text-[9px] font-medium text-ac-text dark:bg-indigo-950/60 dark:text-indigo-300"
+                    className="rounded bg-indigo-100 px-1 py-0.5 text-9 font-medium text-ac-text dark:bg-indigo-950/60 dark:text-indigo-300"
                     title={`${t(TONAL_DISCLOSURE_KEYS.effect)} ${t(TONAL_DISCLOSURE_KEYS.notMedical)} ${t(TONAL_DISCLOSURE_KEYS.headphones)}`}
                   >
                     {t(TONAL_DISCLOSURE_KEYS.headphonesRecommended)}
@@ -416,7 +416,7 @@ export function MixerPanel({ className = '' }: { className?: string }) {
 
       {/* 9th-channel choice: which playing sound should be replaced. */}
       {pendingAdd && (
-        <div className="mb-2 rounded-lg border border-amber-200 bg-amber-50 p-2 text-[11px] text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-200">
+        <div className="mb-2 rounded-lg border border-amber-200 bg-amber-50 p-2 text-11 text-amber-900 dark:border-amber-900/50 dark:bg-amber-950/40 dark:text-amber-200">
           <p className="mb-1.5">
             {t('audio.mixer.replacePrompt', {
               max: MIXER_LIMITS.maxChannels,
@@ -459,14 +459,14 @@ export function MixerPanel({ className = '' }: { className?: string }) {
 
       {/* Sound picker, grouped by family. */}
       <details className="group">
-        <summary className="inline-flex cursor-pointer list-none items-center gap-1 rounded-lg px-2 py-1 text-[11px] font-medium text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-neutral-800">
+        <summary className="inline-flex cursor-pointer list-none items-center gap-1 rounded-lg px-2 py-1 text-11 font-medium text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-neutral-800">
           <Plus className="h-3 w-3" />
           {t('audio.mixer.addSound')}
         </summary>
         <div className="mt-2 space-y-2">
           {FAMILY_ORDER.map((family) => (
             <div key={family}>
-              <p className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-faint">
+              <p className="mb-1 text-10 font-semibold uppercase tracking-wider text-faint">
                 {t(`audio.family.${family}`)}
               </p>
               <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-3 md:grid-cols-4">

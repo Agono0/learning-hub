@@ -10,7 +10,7 @@
  * shader code, because there is none to render.
  */
 import React, { useMemo, useState } from 'react'
-import { createTranslator, type Scene, type SceneBackground } from '@learning-hub/core'
+import { type Scene, type SceneBackground } from '@learning-hub/core'
 import {
   GENERATED_PRESETS,
   animatedLayerBudget,
@@ -23,6 +23,7 @@ import {
 import { apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** A coarse tier from what the browser reports; anything unknown is treated as a medium device. */
 function deviceTier(): DeviceTier {
@@ -44,7 +45,7 @@ export function BackgroundPicker({
   onSaved: (scene: Scene) => void
 }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const tier = useMemo(deviceTier, [])
   const budget = animatedLayerBudget()
 

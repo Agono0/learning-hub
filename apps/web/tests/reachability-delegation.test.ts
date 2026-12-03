@@ -68,10 +68,10 @@ describe('the pill says the same thing it said before', () => {
   it('keeps the three states reading differently, and online quiet', () => {
     expect(bannerMessage('online', 0)).toBeNull()
     expect(said('offline', 0)).toBe(
-      'You are offline. Changes will not save until the connection comes back.',
+      'You are offline. Page saves are kept and sent when the connection comes back. Anything else fails until it does.',
     )
     expect(said('unreachable', 0)).toBe(
-      'Cannot reach the server. Changes will not save until it answers.',
+      'Cannot reach the server. Page saves are kept until it answers. Anything else fails until it does.',
     )
   })
 

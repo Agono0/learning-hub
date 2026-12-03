@@ -17,13 +17,12 @@
  * so the question is asked once per form, not on every publish.
  */
 import React, { useState } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { needsOpeningAsk, ownerActionFor } from '@learning-hub/core/forms'
 import { apiSend } from '@/lib/transport'
-import { useStoredSetting } from '@/lib/settings-store'
 import { useConfirm } from '@/components/ui/use-confirm'
 import { MotionSurface } from '@/motion'
 import { Button, Callout } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function FormPublishBar({
   formId,
@@ -41,7 +40,7 @@ export function FormPublishBar({
   settings: Record<string, unknown>
   changed: () => void
 }) {
-  const { t, dir } = createTranslator(useStoredSetting<string>('language.locale'))
+  const { t, dir } = useAppTranslator()
   const { ask, confirmDialog } = useConfirm()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')

@@ -7,10 +7,10 @@
  * says that instead of restoring the old ones silently. Logical CSS and dir mirror it in Arabic.
  */
 import React, { useCallback, useEffect, useState } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export const LIFECYCLE_KEYS = [
   'l9.lifecycle.title',
@@ -67,7 +67,7 @@ export function TutorLifecycle({
   onStop: () => void
   onResume: () => void
 }) {
-  const t = createTranslator(locale)
+  const t = useAppTranslator(locale)
   return (
     <Panel className="space-y-2 rounded-3xl" dir={t.dir} data-testid="tutor-lifecycle">
       <h2 className="text-base font-semibold">{t.t('l9.lifecycle.title')}</h2>

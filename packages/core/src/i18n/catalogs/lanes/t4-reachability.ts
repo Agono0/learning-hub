@@ -15,9 +15,9 @@
  */
 export const en: Record<string, string> = {
   'reachabilityBanner.offline':
-    'You are offline. Changes will not save until the connection comes back.',
+    'You are offline. Page saves are kept and sent when the connection comes back. Anything else fails until it does.',
   'reachabilityBanner.unreachable':
-    'Cannot reach the server. Changes will not save until it answers.',
+    'Cannot reach the server. Page saves are kept until it answers. Anything else fails until it does.',
   'reachabilityBanner.offline.waiting':
     '{count, plural, one {You are offline. # change is waiting and will be sent when the connection comes back.} other {You are offline. # changes are waiting and will be sent when the connection comes back.}}',
   'reachabilityBanner.unreachable.waiting':
@@ -27,8 +27,10 @@ export const en: Record<string, string> = {
 }
 
 export const ar: Record<string, string> = {
-  'reachabilityBanner.offline': 'أنت غير متصل. لن تُحفظ التغييرات حتى يعود الاتصال.',
-  'reachabilityBanner.unreachable': 'تعذّر الوصول إلى الخادم. لن تُحفظ التغييرات حتى يستجيب.',
+  'reachabilityBanner.offline':
+    'أنت غير متصل. تُحفظ تغييرات الصفحات وتُرسل عند عودة الاتصال، وما عدا ذلك يفشل حتى يعود.',
+  'reachabilityBanner.unreachable':
+    'تعذّر الوصول إلى الخادم. تُحفظ تغييرات الصفحات حتى يستجيب، وما عدا ذلك يفشل حتى يستجيب.',
   'reachabilityBanner.offline.waiting':
     '{count, plural, zero {أنت غير متصل. لا توجد تغييرات في الانتظار.} one {أنت غير متصل. تغيير واحد في الانتظار وسيُرسل عند عودة الاتصال.} two {أنت غير متصل. تغييران في الانتظار وسيُرسلان عند عودة الاتصال.} few {أنت غير متصل. # تغييرات في الانتظار وستُرسل عند عودة الاتصال.} many {أنت غير متصل. # تغييرًا في الانتظار وستُرسل عند عودة الاتصال.} other {أنت غير متصل. # تغيير في الانتظار وستُرسل عند عودة الاتصال.}}',
   'reachabilityBanner.unreachable.waiting':

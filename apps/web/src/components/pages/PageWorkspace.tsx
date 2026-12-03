@@ -3,6 +3,8 @@ import { useConfirm } from '@/components/ui/use-confirm'
 import React, { useEffect, useRef, useState } from 'react'
 import type { Page } from '@learning-hub/core/pages/index'
 import { PageTree } from './PageTree'
+import { ArchivedPageList } from './designer/ArchivedPageList'
+import { activePageList, archivedPageList } from '@learning-hub/core/pages/archive'
 import { Breadcrumbs } from './Breadcrumbs'
 import { pageTreeActions } from './usePageTreeActions'
 import { DailyNotes } from './DailyNotes'
@@ -17,6 +19,7 @@ import { Favorites } from './Favorites'
 import { usePins } from './usePins'
 import { commandBus } from '@/lib/command-bus'
 import { acknowledgeEdit, noteSaveFailure, queueEdit } from '@/lib/sync-state'
+import { sendOrQueue } from '@/lib/offline-writes'
 import { LinksPanel } from './LinksPanel'
 import { RelatedPanel } from './RelatedPanel'
 import { PageWorkflow } from './PageWorkflow'
@@ -79,8 +82,15 @@ import {
   tabsStorageKey,
   type TabsState,
 } from '@/lib/page-tabs'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { PageLockEntry } from './designer/PageLockEntry'
+import { PageCover } from './designer/PageCover'
+import { PageHeaderLine } from './designer/PageHeaderLine'
+import { PageWidthControl } from './designer/PageWidthControl'
+import { DesignerPageMenu } from './designer/DesignerPageMenu'
+import { DeletePageUndo } from './designer/DeletePageUndo'
+import { savePageFile } from './designer/savePageFile'
+import { pageExportFile } from '@learning-hub/core/pages/export'
+import { fetchPageBlocks } from '@/lib/blocks-api'
 import { useStoredSetting } from '@/lib/settings-store'
 import { writeDeviceStorage } from '@/lib/device-storage'
 import { VersionList } from '@/components/history/VersionList'
@@ -93,6 +103,7 @@ import {
 } from '@/lib/page-navigation'
 import { RecentsList } from './RecentsList'
 import { pagesRequest, type StoredPageDetail, type WorkspaceSummary } from '@/lib/pages-api'
+import { requireWorkspace } from '@learning-hub/core/workspaces'
 
 /**
  * The empty backlink line (PRM-037 rule 6). It says what the reader can see, never that nothing
@@ -100,6 +111,58 @@ import { pagesRequest, type StoredPageDetail, type WorkspaceSummary } from '@/li
  * same set and only the second is honest about why.
  */
 export const BACKLINK_EMPTY_KEY = 'pagesWs.noBacklinksYouCanSee'
+
+/**
+ * The workspace this tab opens on.
+ *
+ * A remembered id is not a hint to fall back from: `find(remembered) ?? workspaces[0]` can land a
+ * person in a different workspace than the one they think they are in, and then they write there.
+ * So a remembered workspace that is deleted, or that is not in the list at all, resolves to nothing
+ * and the screen says which of the two it is. Only a first visit, with no remembered id, opens the
+ * first live workspace.
+ */
+export type RememberedWorkspace =
+  | { kind: 'resolved'; id: string }
+  | { kind: 'first'; id: string }
+  | { kind: 'deleted' }
+  | { kind: 'unavailable' }
+  | { kind: 'none' }
+
+export function resolveRememberedWorkspace(
+  rows: { id: string; deletedAt: number | null }[],
+  rememberedId: string | null,
+): RememberedWorkspace {
+  const live = rows.filter((row) => row.deletedAt === null)
+  if (!rememberedId) return live[0] ? { kind: 'first', id: live[0].id } : { kind: 'none' }
+  const byId = new Map(rows.map((row) => [row.id, row]))
+  if (!byId.has(rememberedId)) return { kind: 'unavailable' }
+  try {
+    return { kind: 'resolved', id: requireWorkspace(byId, rememberedId).id }
+  } catch (error) {
+    // The row is there and it is deleted: restoring it is a real next step, so say that. Anything
+    // else (an id that is not a workspace id at all) names no workspace, so it is unavailable.
+    return (error as { code?: string }).code === 'workspace_unavailable'
+      ? { kind: 'deleted' }
+      : { kind: 'unavailable' }
+  }
+}
+
+/**
+ * A stored cover is `{ kind, value }`; the cover band draws from `cover.url`. The adapter lives here,
+ * at the call site, so the component keeps expecting the shape it was written for.
+ */
+function coverForView(cover: Record<string, unknown> | null | undefined) {
+  if (!cover) return null
+  const value = typeof cover.value === 'string' ? cover.value : ''
+  if (cover.kind === 'image' && value.startsWith('http')) return { url: value }
+  return null
+}
+
+/** The day a page shows under its name, when it holds one. */
+function pageDate(page: Page): string | null {
+  const date = page.properties?.date
+  return typeof date === 'string' && date.trim().length > 0 ? date : null
+}
 
 export function PageWorkspace() {
   const { ask, confirmDialog } = useConfirm()
@@ -113,6 +176,8 @@ export function PageWorkspace() {
   const [routePageId, setRoutePageId] = useState<string | null>(null)
   // The share dialog stays closed until the reader asks for it, so opening a page never fetches it.
   const [shareOpen, setShareOpen] = useState(false)
+  const [coverDraft, setCoverDraft] = useState<string | null>(null)
+  const [trashed, setTrashed] = useState<{ id: string; name: string } | null>(null)
   const [helpOpen, setHelpOpen] = useState(false)
   // The starter picker replaces the old one-click empty page; it closes as soon as a card is chosen.
   const [starterOpen, setStarterOpen] = useState(false)
@@ -146,6 +211,8 @@ export function PageWorkspace() {
   }
   const [workspaces, setWorkspaces] = useState<WorkspaceSummary[]>([]),
     [workspaceId, setWorkspaceId] = useState('')
+  // A remembered workspace that is gone: nothing resolves, and the screen says why.
+  const [workspaceGone, setWorkspaceGone] = useState<'deleted' | 'unavailable' | null>(null)
   const [pages, setPages] = useState<Page[]>([]),
     [trash, setTrash] = useState<Page[]>([]),
     [detail, setDetail] = useState<StoredPageDetail | null>(null)
@@ -238,8 +305,11 @@ export function PageWorkspace() {
   const [tabsState, setTabsState] = useState<TabsState>(EMPTY_TABS)
   const [tabsFor, setTabsFor] = useState('')
   const [pagesReady, setPagesReady] = useState(false)
+  // An archived page keeps its row and its blocks; it leaves the tree and waits in the list below.
+  const livePages = activePageList(pages)
+  const archivedPages = archivedPageList(pages)
   const uiLocale = useStoredSetting<string>('language.locale')
-  const translator = createTranslator(uiLocale)
+  const translator = useAppTranslator(uiLocale)
   // "?" opens the shortcut sheet from anywhere in the page workspace, the way the command says.
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -355,22 +425,26 @@ export function PageWorkspace() {
   }
   useEffect(() => {
     let current = true
-    pagesRequest<{ workspaces: WorkspaceSummary[] }>('workspaces')
+    pagesRequest<{ workspaces: WorkspaceSummary[] }>('workspaces?includeDeleted=1')
       .then((r) => {
         if (current) {
+          // The picker shows live workspaces only; the deleted rows are here to be named, not offered.
+          const live = r.workspaces.filter((w) => w.deletedAt === null)
           // A workspace created while this first list was loading must survive it.
           setWorkspaces((prev) => [
-            ...r.workspaces,
-            ...prev.filter((w) => !r.workspaces.some((x) => x.id === w.id)),
+            ...live,
+            ...prev.filter((w) => !live.some((x) => x.id === w.id)),
           ])
-          setWorkspaceId(
-            (prev) =>
-              prev ||
-              (r.workspaces.find((w) => w.id === localStorage.getItem('pages-active-workspace'))
-                ?.id ??
-                r.workspaces[0]?.id ??
-                ''),
+          const remembered = resolveRememberedWorkspace(
+            r.workspaces,
+            localStorage.getItem('pages-active-workspace'),
           )
+          if (remembered.kind === 'deleted' || remembered.kind === 'unavailable') {
+            setWorkspaceGone(remembered.kind)
+            return
+          }
+          if (remembered.kind === 'resolved' || remembered.kind === 'first')
+            setWorkspaceId((prev) => prev || remembered.id)
         }
       })
       .catch((e) => {
@@ -488,6 +562,43 @@ export function PageWorkspace() {
       setBusy(false)
     }
   }
+  /** Trash the open page, keeping the row it deleted so the undo bar can bring it back. */
+  async function trashPage() {
+    if (!detail) return
+    const id = detail.page.id
+    const name = detail.page.title
+    if (!(await mayLeave())) return
+    if (
+      !(await ask({
+        title: tr('pagesWs.trashTitle'),
+        confirmLabel: tr('pagesWs.trash'),
+        destructive: true,
+      }))
+    )
+      return
+    await action(async () => {
+      await pagesRequest(`pages/${id}`, workspaceId, 'DELETE')
+      setDetail(null)
+      setDirty(false)
+      navigatePage(null)
+      await refresh(workspaceId)
+      navigatePage(null)
+      setTrashed({ id, name })
+    })
+  }
+
+  /** Bring back the page the bar is offering, while its ten seconds last. */
+  async function undoTrash() {
+    if (!trashed) return
+    const target = trashed
+    setTrashed(null)
+    await action(async () => {
+      await pagesRequest(`pages/${target.id}/restore`, workspaceId, 'POST')
+      await refresh(workspaceId)
+      navigatePage(target.id)
+    })
+  }
+
   /** Reload the open page after a restore from history replaced its body and fields. */
   async function reloadAfterRestore(pageId: string) {
     const r = await pagesRequest<StoredPageDetail>(
@@ -524,15 +635,26 @@ export function PageWorkspace() {
           {error}
         </p>
       )}
+      {workspaceGone && (
+        <p
+          role="alert"
+          data-testid="workspace-gone"
+          className="mb-4 rounded-xl border border-amber-400 p-3 text-sm"
+        >
+          {workspaceGone === 'deleted'
+            ? tr('pagesWs.workspaceDeleted')
+            : tr('pagesWs.workspaceUnavailable')}
+        </p>
+      )}
       {notice && (
         <p role="status" data-testid="page-notice" className="mb-4 rounded-xl border p-3 text-sm">
           {notice}
         </p>
       )}
       <div className="grid gap-6 md:grid-cols-[260px_minmax(0,1fr)]">
-        <aside className="rounded-2xl border border-neutral-200 p-3 dark:border-neutral-700">
+        <aside className="order-2 rounded-2xl border border-neutral-200 p-3 md:order-1 dark:border-neutral-700">
           <label className="mb-2 block text-sm font-medium" htmlFor="page-workspace">
-            Workspace
+            {tr('pagesWs.workspace')}
           </label>
           <select
             id="page-workspace"
@@ -768,6 +890,24 @@ export function PageWorkspace() {
               </div>
             ))}
           </details>
+          {archivedPages.length > 0 && (
+            // The list draws its own heading and help line, so it stands as the section itself.
+            <div className="mt-5 border-t pt-3">
+              <ArchivedPageList
+                pages={archivedPages}
+                onOpen={async (id) => {
+                  if (await mayLeave()) openPage(id)
+                }}
+                onRestore={async (id) => {
+                  await pagesRequest(`pages/${encodeURIComponent(id)}/archive`, workspaceId, 'POST', {
+                    archived: false,
+                  })
+                  await refresh(workspaceId)
+                  setNotice(tr('pagesWs.unarchived'))
+                }}
+              />
+            </div>
+          )}
           <button
             className={`${classes} mt-4 w-full`}
             disabled={busy}
@@ -800,7 +940,7 @@ export function PageWorkspace() {
         </aside>
         <section
           aria-label={tr('pagesWs.editorLabel')}
-          className="min-w-0 rounded-2xl border border-neutral-200 p-5 sm:p-7 dark:border-neutral-700"
+          className="order-1 min-w-0 rounded-2xl border border-neutral-200 p-5 sm:p-7 md:order-2 dark:border-neutral-700"
         >
           <PageTabs
             tabs={tabItems}
@@ -898,6 +1038,117 @@ export function PageWorkspace() {
                       if (await mayLeave()) openPage(id)
                     }}
                   />
+                  <PageCover
+                    cover={coverForView(detail.page.cover)}
+                    locale={uiLocale}
+                    surface="page"
+                    onAdd={readOnly ? undefined : () => setCoverDraft('')}
+                    onRemove={
+                      readOnly
+                        ? undefined
+                        : () =>
+                            void action(async () => {
+                              const r = await pagesRequest<{ page: Page }>(
+                                `pages/${detail.page.id}`,
+                                workspaceId,
+                                'PATCH',
+                                { cover: null },
+                              )
+                              setDetail({ ...detail, page: r.page })
+                              await refresh(workspaceId)
+                            })
+                    }
+                  />
+                  {coverDraft !== null && !readOnly && (
+                    <div className="mt-3 flex flex-wrap items-end gap-2">
+                      <label className="min-w-0 flex-1 text-xs text-secondary">
+                        {tr('pagesWs.coverUrl')}
+                        <input
+                          dir="ltr"
+                          className={`${classes} mt-1 w-full text-sm`}
+                          value={coverDraft}
+                          onChange={(e) => setCoverDraft(e.target.value)}
+                        />
+                      </label>
+                      <button
+                        className={classes}
+                        disabled={busy || !coverDraft.trim().startsWith('http')}
+                        onClick={() =>
+                          void action(async () => {
+                            const r = await pagesRequest<{ page: Page }>(
+                              `pages/${detail.page.id}`,
+                              workspaceId,
+                              'PATCH',
+                              { cover: { kind: 'image', value: coverDraft.trim() } },
+                            )
+                            setDetail({ ...detail, page: r.page })
+                            setCoverDraft(null)
+                            await refresh(workspaceId)
+                          })
+                        }
+                      >
+                        {tr('pagesWs.save')}
+                      </button>
+                      <button className={classes} onClick={() => setCoverDraft(null)}>
+                        {tr('pagesWs.cancel')}
+                      </button>
+                    </div>
+                  )}
+                  <div className="mt-2 flex items-center justify-end">
+                    <DesignerPageMenu
+                      pageName={detail.page.title}
+                      actions={{
+                        rename: () => {
+                          const input = document.getElementById('page-title')
+                          input?.focus()
+                          if (input instanceof HTMLInputElement) input.select()
+                        },
+                        share: () => setShareOpen(true),
+                        archive: () =>
+                          void action(async () => {
+                            await pagesRequest(
+                              `pages/${encodeURIComponent(detail.page.id)}/archive`,
+                              workspaceId,
+                              'POST',
+                              { archived: true },
+                            )
+                            setDetail(null)
+                            setDirty(false)
+                            navigatePage(null)
+                            await refresh(workspaceId)
+                          }),
+                        export: () =>
+                          void action(async () => {
+                            try {
+                              const blocks = await fetchPageBlocks(detail.page.id, workspaceId)
+                              savePageFile(
+                                pageExportFile(
+                                  { id: detail.page.id, title: detail.page.title },
+                                  blocks,
+                                ),
+                              )
+                              setNotice(tr('pagesWs.exportDone'))
+                            } catch {
+                              setNotice(tr('pagesWs.exportFailed'))
+                            }
+                          }),
+                        delete: () => void trashPage(),
+                      }}
+                    />
+                  </div>
+                  {trashed && (
+                    <div className="mt-3">
+                      <DeletePageUndo onUndo={() => void undoTrash()} onExpire={() => setTrashed(null)} />
+                    </div>
+                  )}
+                  {readOnly && (
+                    <PageHeaderLine
+                      title={title}
+                      date={pageDate(detail.page)}
+                      locale={uiLocale}
+                      className="mt-4"
+                    />
+                  )}
                   <label htmlFor="page-title" className="block text-sm font-medium">
                     {tr('pagesWs.titleLabel')}
                   </label>
@@ -1039,12 +1290,23 @@ export function PageWorkspace() {
                       onClick={() =>
                         void action(async () => {
                           const seq = queueEdit(detail.page.id, markdown)
+                          // The page body is the one save that survives a dead connection: it is a
+                          // whole-value PATCH, so a later retry writes the same body rather than
+                          // replaying an effect. Creates and every other write still fail loudly.
+                          const target = `/api/pages/${detail.page.id}?workspaceId=${encodeURIComponent(workspaceId)}`
+                          let queued = false
                           try {
-                            await pagesRequest(`pages/${detail.page.id}`, workspaceId, 'PATCH', {
-                              title,
-                              icon: icon || null,
-                              ...(blocksOn && !markdownTouched ? {} : { markdown }),
-                            })
+                            const outcome = await sendOrQueue<unknown>(
+                              target,
+                              'PATCH',
+                              {
+                                title,
+                                icon: icon || null,
+                                ...(blocksOn && !markdownTouched ? {} : { markdown }),
+                              },
+                              `page:${detail.page.id}`,
+                            )
+                            queued = outcome.queued
                           } catch (err) {
                             noteSaveFailure(err)
                             throw err
@@ -1053,15 +1315,34 @@ export function PageWorkspace() {
                           setDirty(false)
                           setMarkdownTouched(false)
                           // A saved markdown body rewrites the block tree; the surface follows it.
-                          setBodyRevision((n) => n + 1)
-                          await refresh(workspaceId)
+                          // A queued one is not on the server yet, so the surface keeps what the
+                          // person typed instead of re-reading a body that does not have it.
+                          if (!queued) setBodyRevision((n) => n + 1)
+                          if (!queued) await refresh(workspaceId)
                           setTagVersion((v) => v + 1)
-                          setNotice(tr('pagesWs.saved'))
+                          setNotice(queued ? tr('pagesWs.savedQueued') : tr('pagesWs.saved'))
                         })
                       }
                     >
                       {tr('pagesWs.save')}
                     </button>
+                    <PageWidthControl
+                      width={detail.page.width ?? 720}
+                      locale={uiLocale}
+                      saving={busy}
+                      onChange={(width) =>
+                        void action(async () => {
+                          const r = await pagesRequest<{ page: Page }>(
+                            `pages/${detail.page.id}`,
+                            workspaceId,
+                            'PATCH',
+                            { width },
+                          )
+                          setDetail({ ...detail, page: r.page })
+                          await refresh(workspaceId)
+                        })
+                      }
+                    />
                     {!detail.legacyNoteId && (
                       <PageLockEntry
                         locked={detail.page.locked}
@@ -1094,24 +1375,7 @@ export function PageWorkspace() {
                     <button
                       className={classes}
                       disabled={busy || detail.page.locked}
-                      onClick={async () => {
-                        if (
-                          (await mayLeave()) &&
-                          (await ask({
-                            title: tr('pagesWs.trashTitle'),
-                            confirmLabel: tr('pagesWs.trash'),
-                            destructive: true,
-                          }))
-                        )
-                          void action(async () => {
-                            await pagesRequest(`pages/${detail.page.id}`, workspaceId, 'DELETE')
-                            setDetail(null)
-                            setDirty(false)
-                            navigatePage(null)
-                            await refresh(workspaceId)
-                            navigatePage(null)
-                          })
-                      }}
+                      onClick={() => void trashPage()}
                     >
                       {tr('pagesWs.trash')}
                     </button>
@@ -1203,7 +1467,7 @@ export function PageWorkspace() {
                       onClick={() => setShareOpen(true)}
                       className="min-h-11 rounded-xl border border-neutral-300/80 px-4 text-sm text-neutral-800 transition-colors hover:bg-neutral-900/5 dark:border-neutral-600/80 dark:text-neutral-200 dark:hover:bg-white/10"
                     >
-                      Share
+                      {tr('pagesWs.share')}
                     </button>
                   </div>
                   <ShareDialog

@@ -3,11 +3,11 @@
 import React from 'react'
 import Link from 'next/link'
 import { useQuery } from '@tanstack/react-query'
-import { createTranslator } from '@learning-hub/core'
 import { curriculumApi, curriculumKeys } from '@/lib/curriculum-api'
 import { useIdParam } from '@/lib/use-id-param'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Panel, Skeleton } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export type StaffDesk = 'assignments' | 'gradebook' | 'moderation'
 
@@ -38,7 +38,7 @@ export function CourseStaffPage({
 }) {
   const courseId = useIdParam('courseId')
   const locale = useStoredSetting<string>('language.locale')
-  const t = createTranslator(locale)
+  const t = useAppTranslator(locale)
   const { data, isLoading, error } = useQuery({
     queryKey: curriculumKeys.courses(),
     queryFn: () => curriculumApi.courses(),

@@ -13,6 +13,7 @@ import { backOf, elapsedMs, pickCurrent, progressOf } from './quick-review-model
 import type { Grade } from '@learning-hub/core/types'
 import { apiGet, apiSend } from '@/lib/transport'
 import { cx } from '@/ui/cx'
+import { MathText } from '@/ui/MathText'
 import { queryKeys } from '@/lib/query-keys'
 import { useDashCopy } from '@/lib/dashboard-copy'
 
@@ -145,13 +146,19 @@ export function QuickReviewWidget({ className }: QuickReviewWidgetProps) {
       ) : (
         <div className="space-y-3">
           <p className="text-sm font-semibold text-neutral-800 dark:text-neutral-100">
-            <bdi>{frontOf(card, (id) => c('dash.quick.cardN', `Card #${id}`, { id }))}</bdi>
+            <bdi>
+              <MathText
+                text={frontOf(card, (id) => c('dash.quick.cardN', `Card #${id}`, { id }))}
+              />
+            </bdi>
           </p>
           {revealed ? (
             <div className="rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-2 text-xs text-neutral-600 dark:text-secondary">
               <p className="font-medium text-neutral-800 dark:text-neutral-100">
                 {backOf(card) ? (
-                  <bdi>{backOf(card)}</bdi>
+                  <bdi>
+                    <MathText text={backOf(card) ?? ''} />
+                  </bdi>
                 ) : (
                   c(
                     'dash.quick.noAnswer',
@@ -205,7 +212,7 @@ export function QuickReviewWidget({ className }: QuickReviewWidgetProps) {
               </button>
             </div>
           )}
-          <p className="text-[11px] text-faint">
+          <p className="text-11 text-faint">
             {c(
               'dash.quick.position',
               `card ${progress.position} of ${progress.total} · grades run the standard review pipeline`,

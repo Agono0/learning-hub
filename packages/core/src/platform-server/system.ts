@@ -1,18 +1,28 @@
 /**
  * The headless server's system surface (spec PLAT-1779).
  *
- * The implementation of record is `apps/server/src/routes/system.ts`: three
- * routes that say whether the process is alive and what it is running, plus
- * `packages/db/src/paths.ts`, which decides which database file the answer
- * names. The handlers read a socket and the filesystem, so what is here is the
- * deciding part: which routes are the system surface, which of them answer
- * without a token, and how a database path is chosen when nobody said.
+ * The served table is `apps/server/src/routes/system.ts`: the routes that say whether the process is
+ * alive, whether it can do its job and what it is running, plus `packages/db/src/paths.ts`, which
+ * decides which database file the answer names. The handlers read a socket and the filesystem, so
+ * what is here is the deciding part, and the table below is what the served one is built from: which
+ * routes are the system surface, in what order, and which of them answer without a token.
+ *
+ * It said three routes for a while, while the server served five: `/ready` and `/readyz` arrived with
+ * REL-2610 and this table did not move with them. That is the failure mode a copy has, and it is why
+ * the server now maps this table to handlers instead of restating it.
  */
 
 import { HEALTH_PATH } from './entry'
+import { LIVENESS_PATH, READINESS_PATH } from './guard'
 
 /** The unauthenticated liveness probe. Answers exactly `{"ok":true}`. */
-export const HEALTHZ_PATH = '/healthz'
+export const HEALTHZ_PATH = LIVENESS_PATH
+
+/** The guarded readiness report: each check, its timing and the build. */
+export const READY_PATH = '/ready'
+
+/** The unauthenticated readiness probe. Answers `{"ok":true|false}`, and the status is the answer. */
+export const READYZ_PATH = READINESS_PATH
 
 /** Loaded plugin names and versions, from the core registry. */
 export const PLUGINS_PATH = '/plugins'
@@ -28,20 +38,53 @@ export interface SystemRoute {
   method: 'GET'
   path: string
   auth: SystemAuthTier
+  /** One line for the served table: what the route answers. */
+  summary: string
 }
 
 /**
  * The system surface, in the order the area module registers it.
  *
- * `/healthz` is the only public one on purpose: it carries no version, no path
- * and no uptime, so an unauthenticated caller learns that the process is up and
- * nothing else. `/health` reports the resolved database path, which is why it
- * sits behind the token.
+ * `/healthz` and `/readyz` are the only public ones on purpose: they carry no version, no path and no
+ * uptime, so an unauthenticated caller learns whether the process is up and whether it can do its
+ * job, and nothing else. `/health` reports the resolved database path and `/ready` reports the
+ * checks, which is why both sit behind the token.
+ *
+ * `apps/server/src/routes/system.ts` maps each path here to its handler and throws at load when one
+ * is missing, so a route added here cannot be served without an implementation, and a route served
+ * cannot be missing from here.
  */
 export const SYSTEM_ROUTES: readonly SystemRoute[] = [
-  { method: 'GET', path: HEALTH_PATH, auth: 'guarded' },
-  { method: 'GET', path: HEALTHZ_PATH, auth: 'public' },
-  { method: 'GET', path: PLUGINS_PATH, auth: 'guarded' },
+  {
+    method: 'GET',
+    path: HEALTH_PATH,
+    auth: 'guarded',
+    summary: 'liveness: version, build, channel and uptime; no paths or environment values',
+  },
+  {
+    method: 'GET',
+    path: READY_PATH,
+    auth: 'guarded',
+    summary: 'readiness: database required, plugins optional; 503 when a required check fails',
+  },
+  {
+    method: 'GET',
+    path: READYZ_PATH,
+    auth: 'public',
+    summary: 'unauthenticated readiness probe, returns only {"ok":true|false}; 503 when not ready',
+  },
+  {
+    method: 'GET',
+    path: HEALTHZ_PATH,
+    auth: 'public',
+    summary: 'unauthenticated liveness probe, returns only {"ok":true}',
+  },
+  {
+    method: 'GET',
+    path: PLUGINS_PATH,
+    auth: 'guarded',
+    summary: 'loaded plugin names + versions',
+  },
 ]
 
 /** Whether a method and path are part of the system surface. */
