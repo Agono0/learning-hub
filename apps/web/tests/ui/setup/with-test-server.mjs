@@ -116,6 +116,7 @@ const ownerState = path.join(testDir, `ui-owner-${PORT}.json`)
 
 function cleanup() {
   rmSync(ownerState, { force: true })
+  rmSync(`${ownerState}.actor`, { force: true })
   rmSync(clone, { force: true })
   rmSync(`${clone}-wal`, { force: true })
   rmSync(`${clone}-shm`, { force: true })

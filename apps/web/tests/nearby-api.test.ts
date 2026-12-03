@@ -12,6 +12,13 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-nearby-api-')), 't.db')
 
+import { ownerHeaders } from './helpers/principal'
+
+/** A request carrying the paired owner's session: the nearby routes resolve a real principal. */
+function ownerRequest(url: string, init: RequestInit = {}): Request {
+  return new Request(url, { ...init, headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) } })
+}
+
 type Handlers = {
   pairing: typeof import('@/server/handlers/nearby/pairing/route')
   peers: typeof import('@/server/handlers/nearby/peers/route')
@@ -33,7 +40,7 @@ afterEach(() => {
 
 function post(body: unknown) {
   return H.pairing.POST(
-    new Request(`${URL_BASE}/pairing`, {
+    ownerRequest(`${URL_BASE}/pairing`, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(body),
@@ -75,7 +82,7 @@ describe('POST /api/nearby/pairing', () => {
     // The key reference never comes back to the client.
     expect(body.peer.keyRef).toBeUndefined()
 
-    const list = (await (await H.peers.GET(new Request(`${URL_BASE}/peers`))).json()) as {
+    const list = (await (await H.peers.GET(ownerRequest(`${URL_BASE}/peers`))).json()) as {
       peers: { deviceId: string; displayName: string; active: boolean; label: string }[]
     }
     const peer = list.peers.find((p) => p.deviceId === 'device-confirm-1')
@@ -106,10 +113,19 @@ describe('POST /api/nearby/pairing', () => {
       })
       expect(res.status).toBe(422)
       const body = (await res.json()) as {
-        detail: { reason: string; session: { attemptsRemaining: number } }
+        detail: {
+          reason: string
+          session: { attemptsRemaining: number }
+          guidance: { retry: string; fallback: string | null; copyKey: string }
+          retryable: boolean
+        }
       }
       expect(body.detail.reason).toBe('mismatch')
       expect(body.detail.session.attemptsRemaining).toBe(5 - attempt)
+      // DISC-036: the failure carries its next action, so the client does not invent one.
+      expect(body.detail.guidance.retry).toBe('same_code')
+      expect(body.detail.guidance.copyKey).toBe('pairing.failed.mismatch')
+      expect(body.detail.retryable).toBe(true)
     }
     const locked = await post({
       action: 'confirm',
@@ -119,7 +135,13 @@ describe('POST /api/nearby/pairing', () => {
       peerName: 'Attic box',
     })
     expect(locked.status).toBe(429)
-    expect(((await locked.json()) as { detail: { reason: string } }).detail.reason).toBe('locked')
+    const lockedBody = (await locked.json()) as {
+      detail: { reason: string; guidance: { retry: string; fallback: string | null } }
+    }
+    expect(lockedBody.detail.reason).toBe('locked')
+    // A locked entry needs a fresh code and has nowhere else to send the user.
+    expect(lockedBody.detail.guidance.retry).toBe('new_code')
+    expect(lockedBody.detail.guidance.fallback).toBeNull()
 
     // The locked session is gone, so even the right code cannot rescue it.
     const late = await post({
@@ -145,12 +167,18 @@ describe('POST /api/nearby/pairing', () => {
       peerName: 'Late phone',
     })
     expect(res.status).toBe(410)
-    expect(((await res.json()) as { detail: { reason: string } }).detail.reason).toBe('expired')
+    const expiredBody = (await res.json()) as {
+      detail: { reason: string; guidance: { retry: string; fallback: string | null } }
+    }
+    expect(expiredBody.detail.reason).toBe('expired')
+    // An expired code is replaced, and the sheet can offer the QR path instead of retyping.
+    expect(expiredBody.detail.guidance.retry).toBe('new_code')
+    expect(expiredBody.detail.guidance.fallback).toBe('qr')
   })
 
   it('reports the open session and drops it on cancel', async () => {
     const session = await startSession()
-    const open = (await (await H.pairing.GET(new Request(`${URL_BASE}/pairing`))).json()) as {
+    const open = (await (await H.pairing.GET(ownerRequest(`${URL_BASE}/pairing`))).json()) as {
       session: { sessionId: string; code: string | null } | null
     }
     expect(open.session?.sessionId).toBe(session.sessionId)
@@ -158,7 +186,7 @@ describe('POST /api/nearby/pairing', () => {
 
     const cancelled = await post({ action: 'cancel', sessionId: session.sessionId })
     expect(cancelled.status).toBe(200)
-    const after = (await (await H.pairing.GET(new Request(`${URL_BASE}/pairing`))).json()) as {
+    const after = (await (await H.pairing.GET(ownerRequest(`${URL_BASE}/pairing`))).json()) as {
       session: unknown
     }
     expect(after.session).toBeNull()
@@ -193,7 +221,7 @@ describe('/api/nearby/peers', () => {
   it('renames a peer locally', async () => {
     const peer = await pairDevice('device-rename', 'Bedroom speaker')
     const res = await H.peers.PATCH(
-      new Request(`${URL_BASE}/peers`, {
+      ownerRequest(`${URL_BASE}/peers`, {
         method: 'PATCH',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ pairId: peer.pairId, alias: 'Nightstand' }),
@@ -208,7 +236,7 @@ describe('/api/nearby/peers', () => {
 
   it('refuses to rename an unknown peer', async () => {
     const res = await H.peers.PATCH(
-      new Request(`${URL_BASE}/peers`, {
+      ownerRequest(`${URL_BASE}/peers`, {
         method: 'PATCH',
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ pairId: 'pair-nope', alias: 'x' }),
@@ -220,7 +248,7 @@ describe('/api/nearby/peers', () => {
   it('revokes a pair and keeps the row for the record', async () => {
     const peer = await pairDevice('device-revoke', 'Garage display')
     const res = await H.peers.DELETE(
-      new Request(`${URL_BASE}/peers?pairId=${encodeURIComponent(peer.pairId)}`),
+      ownerRequest(`${URL_BASE}/peers?pairId=${encodeURIComponent(peer.pairId)}`),
     )
     expect(res.status).toBe(200)
     const body = (await res.json()) as {
@@ -230,14 +258,14 @@ describe('/api/nearby/peers', () => {
     expect(row?.active).toBe(false)
     expect(row?.revokedAt).toBeGreaterThan(0)
 
-    const missing = await H.peers.DELETE(new Request(`${URL_BASE}/peers?pairId=pair-nope`))
+    const missing = await H.peers.DELETE(ownerRequest(`${URL_BASE}/peers?pairId=pair-nope`))
     expect(missing.status).toBe(404)
-    const noId = await H.peers.DELETE(new Request(`${URL_BASE}/peers`))
+    const noId = await H.peers.DELETE(ownerRequest(`${URL_BASE}/peers`))
     expect(noId.status).toBe(400)
   })
 
   it('lists revoked pairs after active ones', async () => {
-    const res = await H.peers.GET(new Request(`${URL_BASE}/peers`))
+    const res = await H.peers.GET(ownerRequest(`${URL_BASE}/peers`))
     const body = (await res.json()) as { peers: { active: boolean }[] }
     const firstRevoked = body.peers.findIndex((p) => !p.active)
     if (firstRevoked !== -1) {

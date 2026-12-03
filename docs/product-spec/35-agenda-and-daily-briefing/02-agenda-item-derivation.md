@@ -47,7 +47,7 @@ How each row is built from the facts the dashboard handler gathers. The builder 
   - [ ] With a completed quest, no quest row is returned.
 - **Test plan:** Handler test with a seeded quest; unit fixture already exists in `agenda.test.ts` for the core side.
 - **Sources:** `apps/web/src/server/handlers/dashboard/route.ts` (read, the literal `'daily quest'`), `packages/db/src/schema.ts` (read, `quests` table), `packages/core/src/types.ts` (read, `QuestItem`), `packages/core/src/agenda.ts` (read), `packages/core/tests/agenda.test.ts` (read).
-- **Baseline:** [~] core builder is correct; the handler passes a placeholder title in `route.ts`.
+- **Baseline:** [x] `route.ts` passes `questAgendaLabel(todayQuest.items)`; `agenda.ts` falls back to "Daily quest"; `agenda.test.ts` covers the label helper and the unlabeled row.
 - **Arabic and RTL:** Quest text may be Arabic. Render it with `dir="auto"` so the title aligns by its own first strong character.
 
 ### AGD-116 Exam row

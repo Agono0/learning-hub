@@ -1,6 +1,10 @@
 'use client'
 import React from 'react'
 import { initialsOf, stackLayout, type PresenceState } from '@learning-hub/core/collab-presence'
+import type { PresenceSettings } from '@learning-hub/core/collaborative'
+import { PresencePrivacySettings } from './PresencePrivacySettings'
+import { QueueSizeChip, type QueueFacts } from './QueueSizeChip'
+import { MotionSurface } from '@/motion'
 
 export type Translate = (key: string, params?: Record<string, string | number>) => string
 
@@ -80,6 +84,8 @@ export function PresencePanelView({
   error,
   hidden,
   onHiddenChange,
+  privacy,
+  queue,
   t = t0,
 }: {
   people: readonly PresencePerson[]
@@ -88,12 +94,21 @@ export function PresencePanelView({
   error: string | null
   hidden: boolean
   onHiddenChange: (hidden: boolean) => void
+  /** The three privacy switches, when the host keeps them. Without them the old opt-out box shows. */
+  privacy?: {
+    settings: PresenceSettings
+    onChange: (next: PresenceSettings) => void
+    role?: 'write' | 'read'
+  }
+  /** The offline queue snapshot (COL-014), when the host has storage to read. */
+  queue?: QueueFacts | null
   t?: Translate
 }) {
   const others = people.filter((p) => p.userId !== self)
   return (
-    <section
-      data-testid="presence-panel"
+    <MotionSurface id="collab.presence-panel" as="div" className="contents">
+      <section
+        data-testid="presence-panel"
       aria-label={t('collab.presence.title')}
       className="mt-6 rounded-2xl border border-neutral-200/70 bg-white/60 p-4 backdrop-blur dark:border-neutral-700/60 dark:bg-neutral-900/50"
     >
@@ -101,7 +116,10 @@ export function PresencePanelView({
         <h2 className="text-sm font-medium text-neutral-800 dark:text-neutral-200">
           {t('collab.presence.title')}
         </h2>
-        <PresenceStack people={people} self={self} t={t} />
+        <div className="flex items-center gap-2">
+          <QueueSizeChip facts={queue ?? null} t={t} />
+          <PresenceStack people={people} self={self} t={t} />
+        </div>
       </div>
       {error ? (
         <p role="alert" className="mt-3 text-sm text-rose-600 dark:text-rose-400">
@@ -152,14 +170,24 @@ export function PresencePanelView({
           </li>
         ))}
       </ul>
-      <label className="mt-3 flex min-h-11 items-center gap-2 text-sm text-neutral-700 dark:text-neutral-300">
-        <input
-          type="checkbox"
-          checked={hidden}
-          onChange={(e) => onHiddenChange(e.target.checked)}
+      {privacy ? (
+        <PresencePrivacySettings
+          settings={privacy.settings}
+          onChange={privacy.onChange}
+          role={privacy.role}
+          t={t}
         />
-        {t('collab.presence.hide')}
-      </label>
-    </section>
+      ) : (
+        <label className="mt-3 flex min-h-11 items-center gap-2 text-sm text-neutral-700 dark:text-neutral-300">
+          <input
+            type="checkbox"
+            checked={hidden}
+            onChange={(e) => onHiddenChange(e.target.checked)}
+          />
+          {t('collab.presence.hide')}
+        </label>
+      )}
+      </section>
+    </MotionSurface>
   )
 }
