@@ -134,6 +134,12 @@ export interface ParsedHubDeck {
   cards: { type: CardFormat; content: CardContent; tags: string[] }[]
   /** 1-based indices of cards that failed content validation. */
   invalidCardIndices: number[]
+  /**
+   * The same refusals with the validator's own words (spec 17.70, IRS-001 rule 8). The indices above
+   * say which cards were dropped; this says why, so the import response can let a learner fix the
+   * file instead of guessing. Same order, same 1-based positions.
+   */
+  invalidCards: { index: number; errors: string[] }[]
 }
 
 /**
@@ -158,6 +164,7 @@ export function parseHubDeckJson(text: string): ParsedHubDeck {
 
   const cards: ParsedHubDeck['cards'] = []
   const invalidCardIndices: number[] = []
+  const invalidCards: { index: number; errors: string[] }[] = []
   parsed.data.cards.forEach((card, i) => {
     // The envelope's `type` is a free string, so the union is checked here rather than cast in:
     // an unknown format skips its card the same way a bad payload does, and a format that the
@@ -169,9 +176,10 @@ export function parseHubDeckJson(text: string): ParsedHubDeck {
     const validated = validateCardContent(card.type, card.content)
     if (!validated.ok) {
       invalidCardIndices.push(i + 1)
+      invalidCards.push({ index: i + 1, errors: validated.errors })
       return
     }
     cards.push({ type: card.type, content: validated.data, tags: card.tags ?? [] })
   })
-  return { name: parsed.data.name, cards, invalidCardIndices }
+  return { name: parsed.data.name, cards, invalidCardIndices, invalidCards }
 }

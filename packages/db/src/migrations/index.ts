@@ -156,6 +156,7 @@ import { examProfilesMigration } from './199-exam-profiles'
 import { examDatesMigration } from './200-exam-dates'
 import { academicCalendarsMigration } from './201-academic-calendars'
 import { examPacksMigration } from './202-exam-packs'
+import { pageWorkflowMigration } from './204-page-workflow'
 import { designMarketplaceMigration } from './205-design-marketplace'
 import { pageDesignerLayoutMigration } from './207-page-designer-layout'
 import { courseAnnouncementsMigration } from './211-course-announcements'
@@ -179,7 +180,10 @@ import { vaultKeyRecordsMigration } from './313-vault-key-records'
 import { vaultSecuritySettingsMigration } from './314-vault-security-settings'
 import { vaultShredLogMigration } from './315-vault-shred-log'
 import { planChangeRequestsMigration } from './319-plan-change-requests'
+import { captureAutoTagPatternsMigration } from './327-capture-auto-tag-patterns'
+import { quickCapturesAutoTagsMigration } from './328-quick-captures-auto-tags'
 import { sceneSlotBoundariesMigration } from './330-scene-slot-boundaries'
+import { journalPrivacyMigration } from './332-journal-privacy'
 import { practiceStudioSessionsMigration } from './337-practice-studio-sessions'
 import { practiceStudioAttemptsMigration } from './338-practice-studio-attempts'
 import { sitesMigration } from './397-sites'
@@ -187,6 +191,7 @@ import { mentionIgnoresMigration } from './289-mention-ignores'
 import { linkStatsCacheMigration } from './290-link-stats-cache'
 import { presenceSessionsMigration } from './391-presence-sessions'
 import { collabOpsMigration } from './392-collab-ops'
+import { commentModerationMigration } from './396-comment-moderation'
 import { focusBlocklistMigration } from './301-focus-blocklist'
 import { focusBlocklistHitsMigration } from './302-focus-blocklist-hits'
 import { sceneOrderMigration } from './303-scene-order'
@@ -194,6 +199,7 @@ import { sceneSlotsMigration } from './304-scene-slots'
 import { mixerPresetsMigration } from './305-mixer-presets'
 import { focusNavigationDecisionsMigration } from './306-focus-navigation-decisions'
 import { searchIndexMigration } from './506-search-index'
+import { searchIndexScopeMigration } from './510-search-index-scope'
 import { trustedPeersMigration } from './219-trusted-peers'
 import { tutorAttendanceMigration } from './343-tutor-attendance'
 import { tutorRequestCountersMigration } from './344-tutor-request-counters'
@@ -202,6 +208,8 @@ import { tutorLifecycleMigration } from './346-tutor-lifecycle'
 import { tutorBlocksMigration } from './347-tutor-blocks'
 import { platformIntakeLogMigration } from './409-platform-intake-log'
 import { importManifestsMigration } from './410-import-manifests'
+import { ideaLinkIntegrityMigration } from './361-idea-link-integrity'
+import { ideasProjectIndexMigration } from './362-ideas-project-index'
 import type { Migration } from './runner'
 import { plansUsageMigration } from './042-plans-usage'
 import { planLifecycleMigration } from './043-plan-lifecycle'
@@ -225,19 +233,25 @@ import { journalReflectionsMigration } from './259-journal-reflections'
 import { journalAiConsentMigration } from './260-journal-ai-consent'
 import { quoteSourceRotationMigration } from './261-quote-source-rotation'
 import { analogyApprenticeshipProgressMigration } from './265-analogy-apprenticeship-progress'
+import { srlSessionsMigration } from './272-srl-sessions'
+import { databaseAutoNumberMigration } from './277-database-auto-number'
 import { widgetPresetsMigration } from './295-widget-presets'
 import { libraryReportsMigration } from './296-library-reports'
 import { libraryActionsMigration } from './297-library-actions'
 import { templatePacksMigration } from './298-template-packs'
 import { tutorPracticeSessionsMigration } from './333-tutor-practice-sessions'
+import { weaknessSnapshotsMigration } from './334-weakness-snapshots'
 import { quoteOfDayMigration } from './363-quote-of-day'
 
 import { courseImportsMigration } from './349-course-imports'
 import { plannedBlocksMigration } from './350-planned-blocks'
 import { examPlanAcceptsMigration } from './351-exam-plan-accepts'
 import { savedExamPlansMigration } from './352-saved-exam-plans'
+import { scenePrefsMigration } from './355-scene-prefs'
 import { examCorpusMigration } from './367-exam-corpus'
 import { examProfileVersionCorpusMigration } from './368-exam-profile-version-corpus'
+import { examPassagesMigration } from './369-exam-passages'
+import { examProfileVersionPassagesMigration } from './370-exam-profile-version-passages'
 import { calendarFeedTokensMigration } from './428-calendar-feed-tokens'
 import { deckPauseMigration } from './429-deck-pause'
 import { vacationMigration } from './430-vacation-mode'
@@ -246,16 +260,31 @@ import { coursePassMarksMigration } from './441-course-pass-marks'
 import { courseTeachersMigration } from './442-course-teachers'
 import { questionBankVersionsMigration } from './443-question-bank-versions'
 import { authoringLogMigration } from './444-authoring-log'
+import { cardNoteMigration } from './449-card-note'
 import { cardReplaceUndoMigration } from './450-card-replace-undo'
 import { deckDailyGoalMigration } from './451-deck-daily-goal'
 import { cardContentVersionsMigration } from './452-card-content-versions'
+import { siteNavRedirectsMigration } from './519-site-nav-redirects'
+import { siteSearchNotFoundMigration } from './520-site-search-not-found'
 import { savedSelectionsMigration } from './453-saved-selections'
+import { inviteStatesAndCountersMigration } from './433-invite-states-and-counters'
 import { deckColorMigration } from './454-deck-color'
+import { annotationLogMigration } from './511-annotation-log'
+import { highlightTrashMigration } from './512-highlight-trash'
+import { highlightShownSnoozeMigration } from './513-highlight-shown-snooze'
+import { sourcePositionWordMigration } from './514-source-position-word'
+import { revlogZoneMigration } from './486-revlog-zone'
 import { accessRevisionMigration } from './495-access-revision'
+import { cardReportsMigration } from './501-card-reports'
 import { lessonProgressLearnerMigration } from './503-lesson-progress-learner'
 import { marketplaceModeratorsMigration } from './504-marketplace-moderators'
 // Renumbered 504 -> 505 -> 515: main took 504, 505 is chain B's reservation, 511-514 are #1072's.
 import { pageGrantsAndMembersMigration } from './515-page-grants-and-members'
+import { plannerDayStoreMigration } from './525-planner-day-store'
+import { savedSearchScopeMigration } from './507-saved-search-scope'
+import { pagesNoCopyMigration } from './508-pages-no-copy'
+import { shareLinksMigration } from './517-share-links'
+import { deckExportableMigration } from './518-deck-exportable'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -421,6 +450,7 @@ export const MIGRATIONS: readonly Migration[] = [
   examDatesMigration,
   academicCalendarsMigration,
   examPacksMigration,
+  pageWorkflowMigration,
   designMarketplaceMigration,
   pageDesignerLayoutMigration,
   courseAnnouncementsMigration,
@@ -441,6 +471,8 @@ export const MIGRATIONS: readonly Migration[] = [
   journalAiConsentMigration,
   quoteSourceRotationMigration,
   analogyApprenticeshipProgressMigration,
+  srlSessionsMigration,
+  databaseAutoNumberMigration,
   pageTemplateVersionsMigration,
   navPinsMigration,
   pageTemplateApplicationsMigration,
@@ -461,8 +493,12 @@ export const MIGRATIONS: readonly Migration[] = [
   vaultSecuritySettingsMigration,
   vaultShredLogMigration,
   planChangeRequestsMigration,
+  captureAutoTagPatternsMigration,
+  quickCapturesAutoTagsMigration,
   sceneSlotBoundariesMigration,
+  journalPrivacyMigration,
   tutorPracticeSessionsMigration,
+  weaknessSnapshotsMigration,
   practiceStudioSessionsMigration,
   practiceStudioAttemptsMigration,
   tutorAttendanceMigration,
@@ -474,13 +510,19 @@ export const MIGRATIONS: readonly Migration[] = [
   plannedBlocksMigration,
   examPlanAcceptsMigration,
   savedExamPlansMigration,
+  scenePrefsMigration,
+  ideaLinkIntegrityMigration,
+  ideasProjectIndexMigration,
   // Lane A6 (spec 08 ambient focus, spec 37 site blocking). Numeric
   // order; the block is 301-306 and nothing registers above 372.
   quoteOfDayMigration,
   examCorpusMigration,
   examProfileVersionCorpusMigration,
+  examPassagesMigration,
+  examProfileVersionPassagesMigration,
   presenceSessionsMigration,
   collabOpsMigration,
+  commentModerationMigration,
   sitesMigration,
   platformIntakeLogMigration,
   importManifestsMigration,
@@ -488,6 +530,7 @@ export const MIGRATIONS: readonly Migration[] = [
   deckPauseMigration,
   vacationMigration,
   workspaceMemberActorMigration,
+  inviteStatesAndCountersMigration,
   // Lane L12 (spec 20 courses, LMS-205). Reserved block 441-448; 441 is the pass mark and
   // 442 the teaching roster.
   coursePassMarksMigration,
@@ -495,19 +538,40 @@ export const MIGRATIONS: readonly Migration[] = [
   // Lane 12 (spec 20.21, LMS-210): question banks, their versions, and the version a course pins.
   questionBankVersionsMigration,
   authoringLogMigration,
+  cardNoteMigration,
   cardReplaceUndoMigration,
   deckDailyGoalMigration,
   cardContentVersionsMigration,
   savedSelectionsMigration,
   deckColorMigration,
+  revlogZoneMigration,
   accessRevisionMigration,
+  // Lane 11b (spec 10.108, RCE-001/RCE-002): reports a subscriber files against a shared card.
+  // Reserved number 501 (docs/migrations/reserved.md).
+  cardReportsMigration,
   // Fix: a completion belongs to a learner. lesson_progress was unique on lesson_id alone, so one row
   // stood for every learner on the course. Reserved number 503 (docs/migrations/reserved.md).
   lessonProgressLearnerMigration,
   marketplaceModeratorsMigration,
   // COL-122 search index. Renumbered 484 -> 506 at merge (docs/migrations/reserved.md).
   searchIndexMigration,
+  savedSearchScopeMigration,
+  pagesNoCopyMigration,
+  searchIndexScopeMigration,
+  // Lane L6 (spec 18.51, 18.75). Renumbered 460-463 -> 511-514 at merge (docs/migrations/reserved.md).
+  annotationLogMigration,
+  highlightTrashMigration,
+  highlightShownSnoozeMigration,
+  sourcePositionWordMigration,
   pageGrantsAndMembersMigration,
+  // Share links (spec 11 PRM-100), number 517 allocated in writing.
+  shareLinksMigration,
+  // Deck export permission (spec 10.104 PRK-002), number 518 allocated in writing.
+  deckExportableMigration,
+  siteNavRedirectsMigration,
+  siteSearchNotFoundMigration,
+  // AMB-501/504/506 planner day store, claimed as 525 in #1456.
+  plannerDayStoreMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

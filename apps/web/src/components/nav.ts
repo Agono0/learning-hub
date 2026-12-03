@@ -70,6 +70,7 @@ import {
   Scale,
   Search as SearchIcon,
   Share2,
+  ServerCog,
   Settings,
   Shapes,
   ShieldCheck,
@@ -87,6 +88,7 @@ import {
   Zap,
   MapPin,
   HeartPulse,
+  Building2,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
@@ -404,6 +406,7 @@ export const NAV: NavGroup[] = [
       { href: '/notes', label: 'Notes', icon: PenTool },
       { href: '/inbox', label: 'Inbox', icon: Inbox },
       { href: '/inbox/rules', label: 'Inbox rules', icon: ListFilter },
+      { href: '/inbox/automation', label: 'Inbox automation', icon: ListFilter },
       { href: '/ink', label: 'Ink', icon: PenTool },
       { href: '/shared', label: 'Shared Materials', icon: Share2, shortLabel: 'Shared' },
       { href: '/graph', label: 'Graph', icon: Network },
@@ -524,11 +527,13 @@ export const NAV: NavGroup[] = [
       { href: '/private-vault', label: 'Private vault', icon: KeyRound },
       { href: '/workspace-audit', label: 'Audit log', icon: ScrollText },
       { href: '/workspace-roles', label: 'Roles', icon: UserCog },
+      { href: '/workspace-admin', label: 'Workspace admin', icon: Building2 },
       { href: '/sessions', label: 'Sessions', icon: MonitorSmartphone },
       { href: '/step-up', label: 'Proof of identity', icon: KeyRound },
       { href: '/file-quarantine', label: 'Held files', icon: FileWarning },
       { href: '/settings', label: 'Settings', icon: Settings },
       { href: '/settings/developer', label: 'API tokens', icon: KeyRound },
+      { href: '/settings/platform-runtime', label: 'Platform runtime', icon: ServerCog },
       { href: '/settings/residency', label: 'Data residency', icon: Globe2 },
       { href: '/settings/log-redaction', label: 'Log contents', icon: ScrollText },
       { href: '/settings/vault-metadata', label: 'Vault metadata', icon: Eye },

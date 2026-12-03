@@ -1888,3 +1888,20 @@ html[data-lh-contrast='more'] :focus-visible {
     animation: none;
   }
 }
+
+/*
+ * Settings search hit (SET-002): the row a search result lands on keeps a ring
+ * for two seconds. The fade is a transition, so reduced-motion users get the
+ * ring without the fade; the jump itself is already instant for them.
+ */
+.settings-search-hit {
+  outline: 2px solid var(--ac-strong, currentColor);
+  outline-offset: 3px;
+  transition: outline-color var(--duration-fast, 150ms) ease-out;
+  scroll-margin-block: 6rem;
+}
+@media (prefers-reduced-motion: reduce) {
+  .settings-search-hit {
+    transition: none;
+  }
+}

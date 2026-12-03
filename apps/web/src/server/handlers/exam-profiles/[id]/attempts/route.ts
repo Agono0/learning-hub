@@ -7,7 +7,7 @@
  *      the answer key never leaves the server.
  */
 import { examProfilesRepo } from '@learning-hub/db'
-import { publicPaper } from '@learning-hub/core/exam-profiles'
+import { checkRetake, publicPaper } from '@learning-hub/core/exam-profiles'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { examProfileId, type IdContext } from '../../_shared'
@@ -38,6 +38,20 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
   const profile = examProfilesRepo.getExamProfile(id)
   if (!profile) return Response.json({ error: 'Exam profile not found' }, { status: 404 })
   const body = await readJson(req, startAttemptSchema)
+  // ARE-033: the limit is enforced here, before a paper is assembled, so a client cannot skip it.
+  const verdict = checkRetake(
+    profile.config.retake,
+    examProfilesRepo.listExamAttempts(id),
+    Date.now(),
+  )
+  if (!verdict.allowed) {
+    throw new ApiError(
+      429,
+      'This paper cannot be sat again yet',
+      { retryAfterMinutes: verdict.retryAfterMinutes, reason: verdict.reason },
+      'exam_retake_wait',
+    )
+  }
   const minutes = body.minutes ?? profile.config.timing.totalMinutes
   const seed = body.seed ?? Math.floor(Math.random() * 2_147_483_647)
   try {
