@@ -13,11 +13,17 @@ import { buildNavMenu, searchEnabled, siteCsp, siteMeta } from '@learning-hub/co
 import { withRoute } from '@/lib/api'
 import { notFound, publicSiteIdParam } from '../../sites/guard'
 
-function publicHeaders(indexable: boolean): Record<string, string> {
+function publicHeaders(
+  indexable: boolean,
+  embedDomains: readonly string[],
+): Record<string, string> {
   return {
     'referrer-policy': 'no-referrer',
-    // SIT-004 rule 6: script from the site's own origin only, so a pasted block cannot phone home.
-    'content-security-policy': siteCsp(),
+    // SIT-004 rule 6: script from the site's own origin only, so a pasted block cannot phone
+    // home. The owner's opted-in embed origins are the only exception (rule 5).
+    'content-security-policy': siteCsp(
+      embedDomains.map((d) => (d.startsWith('https://') ? d : `https://${d}`)),
+    ),
     'cache-control': 'no-store',
     ...(indexable ? {} : { 'x-robots-tag': 'noindex, nofollow' }),
   }
@@ -52,7 +58,10 @@ export const GET = withRoute(async (req: Request) => {
   const search = {
     enabled: row !== null && searchEnabled(siteNavRepo.listSearchDocs(row.id).length),
   }
-  return Response.json({ site, meta, search }, { headers: publicHeaders(site.indexable) })
+  return Response.json(
+    { site, meta, search },
+    { headers: publicHeaders(site.indexable, site.embedDomains) },
+  )
 })
 
 /**
@@ -89,6 +98,6 @@ function siteMiss(req: Request, publicId: string, path: string | null): Response
   if (menu.length === 0 && text === null) return notFound()
   return Response.json(
     { notFound: { text: text ?? 'This page is not here.', menu } },
-    { status: 404, headers: publicHeaders(row.indexable) },
+    { status: 404, headers: publicHeaders(row.indexable, row.embedDomains ?? []) },
   )
 }
