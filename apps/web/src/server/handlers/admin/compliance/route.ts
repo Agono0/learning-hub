@@ -125,12 +125,12 @@ export const GET = withRoute(async (req: Request) => {
         ? {
             item: 'two_factor',
             state: 'on',
-            detail: `Two-factor is required; a member who has not set one has ${policy.graceDays ?? 14} days before sign-in refuses.`,
+            detail: `The workspace policy requires two-factor, with ${policy.graceDays ?? 14} days of grace for a member who has not set one.`,
           }
         : {
             item: 'two_factor',
             state: 'off',
-            detail: 'Two-factor is not required here, so one password signs a member in.',
+            detail: 'The workspace policy does not require two-factor.',
           }
     }),
 
@@ -143,12 +143,12 @@ export const GET = withRoute(async (req: Request) => {
         ? {
             item: 'ip_allow_list',
             state: 'on',
-            detail: `${entries.length} ${entries.length === 1 ? 'range is' : 'ranges are'} allowed; an address outside them is refused.`,
+            detail: `${entries.length} ${entries.length === 1 ? 'range is' : 'ranges are'} stored as allowed.`,
           }
         : {
             item: 'ip_allow_list',
             state: 'off',
-            detail: 'The list is empty, so an address anywhere can reach this workspace with a password.',
+            detail: 'The list is empty, which the registry documents as admitting every address.',
           }
     }),
 
