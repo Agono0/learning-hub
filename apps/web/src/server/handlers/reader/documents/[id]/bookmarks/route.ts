@@ -23,7 +23,7 @@ const postSchema = z.object({
 })
 const deleteSchema = z.object({ key: keySchema })
 
-type Ctx = { params: Promise<{ documentId: string }> }
+type Ctx = { params: Promise<{ id: string }> }
 
 function documentIdOf(raw: string): number {
   const id = Number(raw)
@@ -34,7 +34,7 @@ function documentIdOf(raw: string): number {
 
 export const GET = withRoute(async (req: Request, ctx: Ctx) => {
   requirePrincipal(req, { capability: 'reading.read' })
-  const { documentId } = await ctx.params
+  const { id: documentId } = await ctx.params
   return Response.json(
     { bookmarks: readingStateRepo.listBookmarks(documentIdOf(documentId)) },
     { headers: noStore },
@@ -43,7 +43,7 @@ export const GET = withRoute(async (req: Request, ctx: Ctx) => {
 
 export const POST = withRoute(async (req: Request, ctx: Ctx) => {
   const principal = requirePrincipal(req, { capability: 'reading.write' })
-  const { documentId } = await ctx.params
+  const { id: documentId } = await ctx.params
   const body = await readJson(req, postSchema)
   const { bookmark, created } = readingStateRepo.addBookmark({
     key: body.key,
