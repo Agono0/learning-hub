@@ -298,7 +298,9 @@ export function planBulk(
         break
     }
 
-    if (sameState(before, after)) {
+    // A delete always changes the row: its after state is the before state on purpose (the row will
+    // not exist), so it can never be compared into "unchanged".
+    if (request.action !== 'delete' && sameState(before, after)) {
       unchanged.push(row.id)
       continue
     }

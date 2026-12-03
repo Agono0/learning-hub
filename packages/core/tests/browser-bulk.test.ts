@@ -70,6 +70,15 @@ describe('the count a bulk action shows is the count it changes (CBR-003 rule 2)
   })
 })
 
+describe('a delete counts every row it was given as a change', () => {
+  it('never reports a deleted row as unchanged, because the row will not exist', () => {
+    const plan = planBulk({ action: 'delete' }, [card(1), card(2, { suspended: true })], NOW)
+    expect(plan.changed.map((c) => c.id)).toEqual([1, 2])
+    expect(plan.unchanged).toEqual([])
+    expect(plan.changed[0]!.before.suspended).toBe(false)
+  })
+})
+
 describe('bury and tag actions refuse what cannot be done rather than doing half', () => {
   it('skips a bury date in the past', () => {
     const plan = planBulk({ action: 'bury', until: '2026-12-01T00:00:00.000Z' }, [card(1)], NOW)
