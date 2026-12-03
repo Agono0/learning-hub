@@ -562,3 +562,76 @@ describe('the Markdown round trip: export a page, import the file, export again'
     }
   })
 })
+
+describe('the archive round trip: the restorable format actually restores', () => {
+  it('gives back the status, supertag, timestamps and properties', async () => {
+    const content = 'Alleles segregate\n\n- a bullet'
+    const id = await createNote(
+      'Archive round trip',
+      content,
+      { course: 'bio' },
+      { status: 'resource', supertag: 'CORNELL' },
+    )
+    const res = await H.exportRoute.GET(new Request(url('/api/notes/export?format=archive')))
+    expect(res.status).toBe(200)
+    const bytes = new Uint8Array(await res.arrayBuffer())
+
+    const dryRun = await H.importRoute.POST(
+      new Request(
+        url('/api/notes/import'),
+        json('POST', {
+          source: 'archive',
+          fileName: 'notes.zip',
+          archiveBase64: Buffer.from(bytes).toString('base64'),
+        }),
+      ),
+    )
+    expect(dryRun.status).toBe(200)
+    const planned = (await dryRun.json()) as {
+      job: { id: number; fingerprint: string }
+      report: { counts: { csvRows: number } }
+    }
+    const confirm = await H.confirm.POST(
+      new Request(
+        url(`/api/notes/import/${planned.job.id}/confirm`),
+        json('POST', { fingerprint: planned.job.fingerprint }),
+      ),
+      params(planned.job.id),
+    )
+    expect(confirm.status).toBe(200)
+
+    const list = await H.notes.GET(new Request(url('/api/notes')))
+    const rows = (
+      (await list.json()) as {
+        notes: {
+          id: number
+          title: string
+          content: string
+          status: string
+          supertag: string | null
+          fields: Record<string, string> | null
+          createdAt: string
+          updatedAt: string
+        }[]
+      }
+    ).notes
+    const copies = rows.filter((row) => row.title === 'Archive round trip')
+    expect(copies).toHaveLength(2)
+    const original = copies.find((row) => row.id === id)!
+    const copy = copies.find((row) => row.id !== id)!
+
+    // The archive carries the note's own values, so the restore writes them.
+    expect(copy.content).toBe(content)
+    expect(copy.status).toBe('resource')
+    expect(copy.supertag).toBe('CORNELL')
+    expect(copy.createdAt).toBe(original.createdAt)
+    expect(copy.updatedAt).toBe(original.updatedAt)
+    // Only the learner's property, plus the import's own bookkeeping.
+    expect(Object.keys(copy.fields ?? {}).sort()).toEqual([
+      'course',
+      'import_job_id',
+      'source_kind',
+      'source_path',
+    ])
+  })
+})

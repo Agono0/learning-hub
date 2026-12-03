@@ -30,7 +30,11 @@ import {
   type DryRunReport,
   type ImportableNoteShape,
 } from '@learning-hub/core/import'
-import { bytesFingerprint, readNotesArchive } from '@learning-hub/core/export'
+import {
+  bytesFingerprint,
+  notePropertiesForExport,
+  readNotesArchive,
+} from '@learning-hub/core/export'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { decodeBase64 } from './base64'
@@ -243,12 +247,20 @@ function planArchive(body: DryRunBody): {
   const bytes = decodeOrThrow(body.archiveBase64, 'the archive')
   const read = readNotesArchive(bytes)
   if (!read.ok) throw new ApiError(400, read.message, { code: read.code })
+  // The payload carries the note's own values (status, supertag, both
+  // timestamps), so a restore writes them back instead of dropping them and
+  // leaving every note at the default status with the import time. The import's
+  // bookkeeping keys are not page properties; the folder is carried separately.
   const notes = read.archive.notes.map((note) => ({
     sourceKey: `archive:${note.title.toLowerCase()}`,
     title: note.title,
     content: note.content,
-    properties: note.fields ?? {},
-    folderPath: '',
+    properties: notePropertiesForExport({ fields: note.fields ?? null }),
+    folderPath: note.fields?.['source_folder'] ?? '',
+    status: note.status ?? undefined,
+    supertag: note.supertag ?? undefined,
+    createdAt: note.createdAt ?? undefined,
+    updatedAt: note.updatedAt ?? undefined,
   }))
   const report = buildDryRunReport({
     source: 'archive',
