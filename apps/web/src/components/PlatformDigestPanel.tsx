@@ -39,6 +39,7 @@ interface DigestStatusResponse {
     lastRunAt: string | null
     delivered: number
     givenUp: number
+    awaitingRetry: number
     dueRetries: number
   }
 }
@@ -208,6 +209,7 @@ export function PlatformDigestPanel() {
               records: data.ledger.records,
               delivered: data.ledger.delivered,
               givenUp: data.ledger.givenUp,
+              awaitingRetry: data.ledger.awaitingRetry,
             })}
           </p>
           <p className="opacity-70">

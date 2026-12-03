@@ -45,10 +45,26 @@ interface DeliveriesResponse {
   }
 }
 
+/**
+ * One shape for the decision column.
+ *
+ * The log stores the gate's own ids (`deliver`, `suppress_quiet_hours`, ...). Printed raw they mix a
+ * verb with compound adjectives, so each id gets a past-tense label here, and an id with no label
+ * still prints as itself rather than as a key.
+ */
+function decisionLabel(
+  t: (key: string) => string,
+  has: (key: string) => boolean,
+  decision: string,
+): string {
+  const key = `c6.delivery.decision.${decision}`
+  return has(key) ? t(key) : decision
+}
+
 export function PlatformDeliveryPanel() {
   const locale = useStoredSetting<string>('language.locale')
   const format = useAppFormatters()
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t, has } = useMemo(() => createTranslator(locale), [locale])
   const deliveries = useQuery({
     queryKey: ['platform-deliveries'],
     queryFn: () => apiGet<DeliveriesResponse>('/api/platform/deliveries'),
@@ -154,7 +170,9 @@ export function PlatformDeliveryPanel() {
                           })}
                         </td>
                         <td className="break-words px-1">{entry.body}</td>
-                        <td className="whitespace-nowrap px-1 opacity-70">{entry.decision}</td>
+                        <td className="whitespace-nowrap px-1 opacity-70">
+                          {decisionLabel(t, has, entry.decision)}
+                        </td>
                       </tr>
                     ))}
                   </tbody>

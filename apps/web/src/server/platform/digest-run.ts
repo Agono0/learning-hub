@@ -148,6 +148,8 @@ export interface DigestStatus {
     lastRunAt: string | null
     delivered: number
     givenUp: number
+    /** Attempts the policy told to try again: the records the other three counts leave over. */
+    awaitingRetry: number
     dueRetries: number
   }
 }
@@ -185,6 +187,7 @@ export async function digestStatus(env: Record<string, string | undefined>): Pro
       lastRunAt,
       delivered: records.filter((record) => record.outcome === 'delivered').length,
       givenUp: records.filter((record) => record.outcome === 'give-up').length,
+      awaitingRetry: records.filter((record) => record.outcome === 'retry').length,
       dueRetries: dueRetries(records, now.getTime()).length,
     },
   }
