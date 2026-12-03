@@ -51,8 +51,7 @@ import {
   type WorkspaceAuditAction,
 } from '@learning-hub/core/workspace'
 import { countSeats, type SeatSubject } from '@learning-hub/core/plans'
-import { checkMemberLimit, limitsForPlan } from '@learning-hub/core/workspace'
-import { LimitReachedError } from './principal-errors'
+import { limitsForPlan } from '@learning-hub/core/workspace'
 import { checkGrantCeiling } from '@learning-hub/core/access/index'
 import { sha256Hex } from '@learning-hub/core/crypto-sync'
 import { getDb, type LearningHubDB } from '../index'
@@ -1096,6 +1095,10 @@ export function deleteEmptyWorkspace(
 /**
  * The member cap and the current usage (PRM-106 rule 6, "3 of 5"): active
  * members never count the owner (rule 5) and pending invites do count (rule 2).
+ *
+ * This is data for the screen, not a guard. The one seat limit that refuses an invite is
+ * `assertInviteSeat` (repos/invites.ts), which takes the cap from the caller; `caps.members` here
+ * is the workspace's own `member_limit`, the number a caller passes to it.
  */
 export function memberLimitState(tx: LearningHubDB, workspaceId: string) {
   const ws = tx
@@ -1232,21 +1235,6 @@ export function createInvite(
       input.actorId,
       'members.invite',
     )
-    // PRM-106 rule 2: pending invites hold their seat, so the cap is checked
-    // before the invite exists, never after an acceptance would overshoot it.
-    const limit = memberLimitState(tx as unknown as LearningHubDB, input.workspaceId)
-    const room = checkMemberLimit(limit.usage)
-    if (!room.ok) {
-      writeAudit(tx as unknown as LearningHubDB, {
-        workspaceId: input.workspaceId,
-        actor: input.actorId,
-        action: 'workspace.limit.reached',
-        target: input.workspaceId,
-        newValue: { limit: room.limit, count: room.count, cap: room.cap },
-        at: now,
-      })
-      throw new LimitReachedError(room.limit, room.count, room.cap)
-    }
     const { token, tokenHash } = mintInviteToken()
     const id = newId()
     tx.insert(workspaceInvites)

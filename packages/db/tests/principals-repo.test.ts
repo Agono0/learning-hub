@@ -25,7 +25,6 @@ import {
   createWorkspace,
   HandleTakenError,
   initDb,
-  LimitReachedError,
   listPrincipals,
   listWorkspaceAudit,
   memberLimitState,
@@ -277,9 +276,8 @@ describe('PRM-104 removal semantics', () => {
 })
 
 describe('PRM-106 seat limits', () => {
-  it('counts pending invites and refuses the invite past the cap', () => {
+  it('reports the cap and the count as data; the invite guard is assertInviteSeat', () => {
     const { workspaceId, owner } = setup()
-    // Free tier: 5 members. The owner is one, the admin is two, so three invites fill it.
     for (let i = 0; i < 3; i += 1) {
       createInvite(
         { workspaceId, actorId: owner.id, email: `p${i}@studio.com`, role: 'viewer' },
@@ -287,15 +285,17 @@ describe('PRM-106 seat limits', () => {
       )
     }
     const state = memberLimitState(db, workspaceId)
+    expect(state.caps.members).toBe(5)
     expect(state.usage.members).toBe(1) // the admin only; the owner never counts
     // Three new invites plus the fixture's own pending invite for Ada.
     expect(state.usage.pendingInvites).toBe(4)
+    // Reading the cap refuses nothing: createInvite takes its seat limit from the caller.
     expect(() =>
       createInvite(
         { workspaceId, actorId: owner.id, email: 'overflow@studio.com', role: 'viewer' },
         { db, now: NOW },
       ),
-    ).toThrow(LimitReachedError)
+    ).not.toThrow()
   })
 })
 

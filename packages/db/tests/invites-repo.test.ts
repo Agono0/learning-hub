@@ -30,7 +30,8 @@ import {
 let db: LearningHubDB
 const NOW = '2026-01-10T12:00:00.000Z'
 
-function setup() {
+function setup(opts: { raiseSeatLimit?: boolean } = {}) {
+  const raise = opts.raiseSeatLimit ?? true
   const created = createWorkspace(
     {
       name: 'Team',
@@ -41,13 +42,16 @@ function setup() {
     },
     { db, now: NOW },
   )
-  // PRM-106 caps a free workspace at 5 members and pending invites. These tests are about the rate
-  // counters and the seat guard, not that cap, so the workspace's own limit (data, per workspace) is
-  // raised out of their way.
-  db.update(workspaces)
-    .set({ memberLimit: 1000, guestLimit: 1000 })
-    .where(eq(workspaces.id, created.workspaceId))
-    .run()
+  // The workspace's `member_limit` is 5 on the free plan (PRM-106), and the UI reads it ("5 of 5").
+  // Most tests here are about rate counting and creating many invites, not about seats, so this
+  // workspace's limit is raised to keep a 1000-seat workspace out of the picture of "normal". The
+  // seat limit itself is tested on its own below ('seat limit'), against the real default of 5.
+  if (raise) {
+    db.update(workspaces)
+      .set({ memberLimit: 1000, guestLimit: 1000 })
+      .where(eq(workspaces.id, created.workspaceId))
+      .run()
+  }
   const owner = db
     .select()
     .from(workspaceMembers)
@@ -58,6 +62,26 @@ function setup() {
 
 beforeAll(async () => {
   db = await initDb({ path: join(mkdtempSync(join(tmpdir(), 'lh-invites-')), 'inv.db') })
+})
+
+describe('seat limit (PRM-029, PRM-106)', () => {
+  it('refuses the invite that would overfill the workspace, at the default cap of 5', () => {
+    const { created, owner } = setup({ raiseSeatLimit: false })
+    const cap = db
+      .select({ limit: workspaces.memberLimit })
+      .from(workspaces)
+      .where(eq(workspaces.id, created.workspaceId))
+      .get()!.limit
+    expect(cap).toBe(5)
+    const invite = (email: string) =>
+      createInvite(
+        { workspaceId: created.workspaceId, actorId: owner.id, email, role: 'viewer' },
+        { db, now: NOW, seatLimit: cap },
+      )
+    // The owner holds one seat, so four pending invites fill the five.
+    for (let i = 0; i < cap - 1; i++) invite(`seat${i}@x.com`)
+    expect(() => invite('sixth@x.com')).toThrow(NoSeatError)
+  })
 })
 
 describe('rate counters (PRM-025)', () => {
