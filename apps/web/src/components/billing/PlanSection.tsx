@@ -9,15 +9,15 @@
  * and the sentence a person reads at the cap come from `plans/size-limit`, the module the write path
  * uses, so no screen speaks bytes while another speaks characters.
  *
- * The two-key plan change rides this section too: a member asks with the limit that blocked them, the
- * owner decides with the price in front of them. Both go to `/api/billing/plans`, which delegates to the
- * one implementation of those rules.
+ * The ask and the decision are not here: `PlanChangeSection` is the one surface for a plan change, and it
+ * is the one that puts the price in front of the owner before they act. Two surfaces for one decision
+ * would let the same ask be sent twice, so this section keeps the meters and the plan and nothing else.
  */
 import { useCallback, useEffect, useState } from 'react'
 import { createTranslator } from '@learning-hub/core'
-import { Badge, Button, Callout, EmptyState, SelectField, Skeleton, TextField } from '@/ui'
+import { Badge, Callout, EmptyState, Skeleton } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
-import { apiGet, apiSend } from '@/lib/transport'
+import { apiGet } from '@/lib/transport'
 import { useBillingWorkspace } from './useBillingWorkspace'
 
 interface MeterRow {
@@ -71,14 +71,6 @@ export function PlanSection({ locale: fixedLocale }: { locale?: string }) {
 
   const [data, setData] = useState<PlansPayload | null>(null)
   const [failed, setFailed] = useState<string | null>(null)
-  const [busy, setBusy] = useState<string | null>(null)
-  const [notice, setNotice] = useState<string | null>(null)
-  const [reloadKey, setReloadKey] = useState(0)
-
-  const [limitKey, setLimitKey] = useState('')
-  const [planTo, setPlanTo] = useState('paid')
-  const [reason, setReason] = useState('')
-  const [note, setNote] = useState('')
 
   const load = useCallback(() => {
     if (!workspaceId) return
@@ -89,28 +81,13 @@ export function PlanSection({ locale: fixedLocale }: { locale?: string }) {
       .then((body) => {
         setData(body)
         setFailed(null)
-        setLimitKey((current) => current || (body.meters[0]?.limitKey ?? ''))
       })
       .catch((err: Error) => setFailed(err.message))
   }, [workspaceId, locale])
 
   useEffect(() => {
     load()
-  }, [load, reloadKey])
-
-  const act = useCallback(async (key: string, body: unknown, done: string) => {
-    setBusy(key)
-    setNotice(null)
-    try {
-      await apiSend('/api/billing/plans', 'POST', body)
-      setNotice(done)
-      setReloadKey((k) => k + 1)
-    } catch (err) {
-      setNotice((err as Error).message)
-    } finally {
-      setBusy(null)
-    }
-  }, [])
+  }, [load])
 
   if (workspaceError || failed) {
     return (
@@ -146,8 +123,6 @@ export function PlanSection({ locale: fixedLocale }: { locale?: string }) {
       <p className="text-xs text-tertiary">
         {t('billing.c5b.plan.source', { source: data.plan.source, at: data.plan.resolvedAt })}
       </p>
-
-      {notice ? <Callout tone="accent">{notice}</Callout> : null}
 
       <table className="w-full text-sm">
         <thead>
@@ -208,128 +183,6 @@ export function PlanSection({ locale: fixedLocale }: { locale?: string }) {
         </p>
       </div>
 
-      <div className="space-y-2">
-        <h3 className="text-sm font-semibold text-strong">
-          {t('billing.c5b.plan.requests.heading')}
-        </h3>
-        {data.requests.length === 0 ? (
-          <p className="text-xs text-tertiary">{t('billing.c5b.plan.requests.empty')}</p>
-        ) : (
-          <ul className="space-y-2">
-            {data.requests.map((req) => (
-              <li key={req.id} className="rounded border border-subtle p-3 text-sm">
-                <div className="flex flex-wrap items-center gap-2">
-                  <Badge tone={req.state === 'open' ? 'accent' : 'neutral'}>{req.state}</Badge>
-                  <span className="text-xs text-tertiary">
-                    {t('billing.c5b.plan.requests.to')}: {req.planTo}
-                  </span>
-                  <span className="text-xs text-tertiary">
-                    {t('billing.c5b.plan.requests.expires', { date: req.expiresAt.slice(0, 10) })}
-                  </span>
-                </div>
-                <p className="mt-1 text-secondary">{req.reason}</p>
-                {req.decisionNote ? (
-                  <p className="text-xs text-tertiary">{req.decisionNote}</p>
-                ) : null}
-                {data.canDecide && req.state === 'open' ? (
-                  <div className="mt-2 space-y-2">
-                    <TextField
-                      label={t('billing.c5b.plan.requests.note')}
-                      value={note}
-                      onChange={(e) => setNote(e.target.value)}
-                    />
-                    <div className="flex gap-2">
-                      <Button
-                        disabled={busy !== null}
-                        onClick={() =>
-                          act(
-                            `approve-${req.id}`,
-                            {
-                              action: 'decide',
-                              workspaceId,
-                              requestId: req.id,
-                              outcome: 'approve',
-                              ...(note.trim() === '' ? {} : { note }),
-                            },
-                            t('billing.c5b.plan.ask.decided'),
-                          )
-                        }
-                      >
-                        {t('billing.c5b.plan.requests.approve')}
-                      </Button>
-                      <Button
-                        variant="secondary"
-                        disabled={busy !== null || note.trim() === ''}
-                        onClick={() =>
-                          act(
-                            `decline-${req.id}`,
-                            {
-                              action: 'decide',
-                              workspaceId,
-                              requestId: req.id,
-                              outcome: 'decline',
-                              note,
-                            },
-                            t('billing.c5b.plan.ask.decided'),
-                          )
-                        }
-                      >
-                        {t('billing.c5b.plan.requests.decline')}
-                      </Button>
-                    </div>
-                  </div>
-                ) : null}
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-
-      {!data.canDecide ? (
-        <div className="space-y-2">
-          <h3 className="text-sm font-semibold text-strong">{t('billing.c5b.plan.ask.heading')}</h3>
-          <p className="text-xs text-secondary">{t('billing.c5b.plan.ask.body')}</p>
-          <SelectField
-            label={t('billing.c5b.plan.ask.limit')}
-            value={limitKey}
-            onChange={(e) => setLimitKey(e.target.value)}
-          >
-            {data.meters.map((m) => (
-              <option key={m.limitKey} value={m.limitKey}>
-                {m.limitKey}
-              </option>
-            ))}
-          </SelectField>
-          <SelectField
-            label={t('billing.c5b.plan.ask.plan')}
-            value={planTo}
-            onChange={(e) => setPlanTo(e.target.value)}
-          >
-            {data.plans.map((p) => (
-              <option key={p} value={p}>
-                {p}
-              </option>
-            ))}
-          </SelectField>
-          <TextField
-            label={t('billing.c5b.plan.ask.reason')}
-            value={reason}
-            onChange={(e) => setReason(e.target.value)}
-          />
-          <Button
-            disabled={busy !== null || limitKey === '' || reason.trim() === ''}
-            onClick={() =>
-              act(
-                'ask',
-                { action: 'ask', workspaceId, limitKey, planTo, reason },
-                t('billing.c5b.plan.ask.sent'),
-              )
-            }
-          >
-            {t('billing.c5b.plan.ask.send')}
-          </Button>
-        </div>
-      ) : null}
     </section>
   )
 }

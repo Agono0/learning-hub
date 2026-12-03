@@ -14,7 +14,8 @@ export const en: Record<string, string> = {
   'billing.plan.current': 'Plan',
   'billing.plan.period': 'Billed',
   'billing.plan.price': 'Price',
-  'billing.plan.source': 'Resolved from {source} at {at}.',
+  'billing.plan.more':
+    'What each limit counts, and how to ask for a different plan, are in the plan section below.',
   'billing.plan.badge': '{plan}',
   'billing.period.monthly': 'Monthly',
   'billing.period.annual': 'Yearly',
@@ -149,7 +150,7 @@ export const ar: Record<string, string> = {
   'billing.plan.current': 'الخطة',
   'billing.plan.period': 'الفوترة',
   'billing.plan.price': 'السعر',
-  'billing.plan.source': 'محسوبة من {source} في {at}.',
+  'billing.plan.more': 'ما يحسبه كل حد، وكيف تطلب خطة أخرى، في قسم الخطة أدناه.',
   'billing.plan.badge': '{plan}',
   'billing.period.monthly': 'شهريًا',
   'billing.period.annual': 'سنويًا',

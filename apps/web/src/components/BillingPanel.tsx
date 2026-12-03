@@ -31,6 +31,9 @@ import {
 } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet, apiSend } from '@/lib/transport'
+import { formatAppNumber } from '@/lib/format'
+import { BillingOwnerSections } from '@/components/billing/BillingOwnerSections'
+import { PlanChangeSection } from '@/components/billing/PlanChangeSection'
 
 interface InvoiceLineView {
   description: string
@@ -152,7 +155,7 @@ interface Overview {
 
 function money(minor: number, currency: string): string {
   try {
-    return new Intl.NumberFormat('en', { style: 'currency', currency }).format(minor / 100)
+    return formatAppNumber(minor / 100, { style: 'currency', currency })
   } catch {
     return `${(minor / 100).toFixed(2)} ${currency}`
   }
@@ -276,16 +279,7 @@ export function BillingPanel({ locale: fixedLocale }: { locale?: string }) {
             </dd>
           </div>
         </dl>
-        <p className="text-xs text-tertiary">
-          {t('billing.plan.source', { source: data.plan.source, at: data.plan.resolvedAt })}
-        </p>
-        {data.plan.warnings.length > 0 ? (
-          <ul className="list-disc ps-5 text-xs text-secondary">
-            {data.plan.warnings.map((w) => (
-              <li key={w}>{w}</li>
-            ))}
-          </ul>
-        ) : null}
+        <p className="text-xs text-tertiary">{t('billing.plan.more')}</p>
         {data.profile.pausedUntil ? (
           <Callout tone="warning">
             {t('billing.pause.paused', { date: data.profile.pausedUntil })}
@@ -439,6 +433,13 @@ export function BillingPanel({ locale: fixedLocale }: { locale?: string }) {
         </ul>
         <RetentionForm data={data} busy={busy} t={t} act={act} workspaceId={workspaceId} />
       </section>
+
+      {/* Lane B's five sections: the plan and what each limit counts, quotes, settlements by hand,
+          exemption claims and the seller block. The plan-change ask and decide live there, once. */}
+      <BillingOwnerSections {...(locale === undefined ? {} : { locale })} />
+      {/* The plan-change ask and its decision, once: the section that shows the price difference before
+          anyone commits. Mounted here, in lane A's own file, so lane B's components stay untouched. */}
+      <PlanChangeSection {...(locale === undefined ? {} : { locale })} />
     </div>
   )
 }
