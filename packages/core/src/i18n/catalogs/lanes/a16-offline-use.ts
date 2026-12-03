@@ -62,13 +62,13 @@ export const ar: Record<string, string> = {
   'a16.offline.downloads.again': 'تنزيل مرة أخرى',
   'a16.offline.downloads.remove': 'إزالة من هذا الجهاز',
   'a16.offline.stale.fresh':
-    'حُدّث {units, plural, =0 {الآن} one {قبل دقيقة} two {قبل دقيقتين} few {قبل # دقائق} other {قبل # دقيقة}}',
+    'حُدّث {units, plural, =0 {الآن} zero {الآن} one {قبل دقيقة} two {قبل دقيقتين} few {قبل # دقائق} many {قبل # دقيقة} other {قبل # دقيقة}}',
   'a16.offline.stale.hours':
-    'حُدّث {units, plural, one {قبل ساعة} two {قبل ساعتين} few {قبل # ساعات} other {قبل # ساعة}}',
+    'حُدّث {units, plural, zero {الآن} one {قبل ساعة} two {قبل ساعتين} few {قبل # ساعات} many {قبل # ساعة} other {قبل # ساعة}}',
   'a16.offline.stale.days':
-    'حُدّث {units, plural, one {قبل يوم} two {قبل يومين} few {قبل # أيام} other {قبل # يوم}}',
+    'حُدّث {units, plural, zero {الآن} one {قبل يوم} two {قبل يومين} few {قبل # أيام} many {قبل # يوم} other {قبل # يوم}}',
   'a16.offline.stale.weeks':
-    'حُدّث {units, plural, one {قبل أسبوع} two {قبل أسبوعين} few {قبل # أسابيع} other {قبل # أسبوع}}',
+    'حُدّث {units, plural, zero {الآن} one {قبل أسبوع} two {قبل أسبوعين} few {قبل # أسابيع} many {قبل # أسبوع} other {قبل # أسبوع}}',
   'a16.offline.stale.unknown': 'وقت التحديث غير معروف',
   'a16.offline.stale.zone': 'تُعرض الأوقات بتوقيت {zone}',
   'a16.offline.label.offline': 'دون اتصال',
