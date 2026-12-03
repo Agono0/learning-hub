@@ -182,6 +182,4 @@ Spec boxes are ticked in the spec branch (`docs/product-spec-1`) when an impleme
 
 ## Spec entry claim: DBS-061
 
-A separate section at the end of the file, so this claim does not share lines with other claim edits.
-
 - DBS-061.2 (spec 03.06, number functions): claimed by Hyv (impl-2), this PR, branch `feat/dbs-061-number-functions`. FN-025 roundEven, FN-028 trunc, FN-034 mod, FN-037 log, FN-038 clamp, FN-039 sign and FN-040 percent in the core formula library with golden tests. The other function groups (DBS-061.1, .3, .4, .5) are outside this PR.

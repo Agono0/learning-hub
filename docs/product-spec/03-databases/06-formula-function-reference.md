@@ -152,7 +152,7 @@ Returns: number Priority: P0 Depends on: DBS-050
 Rule: Round half away from zero to places (default 0).
 Edge cases and acceptance: round(2.5)=3, round(-2.5)=-3. Binary floating point artifacts are avoided by decimal arithmetic (see DBS-050.3).
 
-### FN-025 [x] `roundEven(n, places?)`
+### FN-025 [ ] `roundEven(n, places?)`
 
 Returns: number Priority: P0 Depends on: DBS-050
 Rule: Banker's rounding.
@@ -170,7 +170,7 @@ Returns: number Priority: P0 Depends on: DBS-050
 Rule: Smallest integer not less than n.
 Edge cases and acceptance: ceil(-1.9)=-1.
 
-### FN-028 [x] `trunc(n)`
+### FN-028 [ ] `trunc(n)`
 
 Returns: number Priority: P0 Depends on: DBS-050
 Rule: Removes the fractional part.
@@ -206,7 +206,7 @@ Returns: number Priority: P0 Depends on: DBS-050
 Rule: Middle value; mean of the two middle values for even counts.
 Edge cases and acceptance: Empty returns null.
 
-### FN-034 [x] `mod(a, b)`
+### FN-034 [ ] `mod(a, b)`
 
 Returns: number Priority: P0 Depends on: DBS-050
 Rule: Remainder with the sign of the divisor (mathematical modulo).
@@ -224,24 +224,24 @@ Returns: number Priority: P0 Depends on: DBS-050
 Rule: Square root.
 Edge cases and acceptance: Negative input is an error.
 
-### FN-037 [x] `log(n, base?)`
+### FN-037 [ ] `log(n, base?)`
 
 Returns: number Priority: P0 Depends on: DBS-050
 Rule: Natural log by default.
 Edge cases and acceptance: n<=0 is an error.
 
-### FN-038 [x] `clamp(n, lo, hi)`
+### FN-038 [ ] `clamp(n, lo, hi)`
 
 Returns: number Priority: P0 Depends on: DBS-050
 Rule: Limits n to the range.
 Edge cases and acceptance: lo>hi is an error.
 
-### FN-039 [x] `sign(n)`
+### FN-039 [ ] `sign(n)`
 
 Returns: number Priority: P0 Depends on: DBS-050
 Rule: -1, 0 or 1.
 
-### FN-040 [x] `percent(part, whole)`
+### FN-040 [ ] `percent(part, whole)`
 
 Returns: number Priority: P1 Depends on: DBS-050
 Rule: part/whole*100, null when whole is 0.
