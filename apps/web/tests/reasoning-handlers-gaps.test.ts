@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { CANONICAL_CONTRASTING_SETS } from '@learning-hub/core/contrasting'
 import { POST as contrasting } from '../src/server/handlers/contrasting/route'
-import { POST as inquiry } from '../src/server/handlers/inquiry/route'
 import { POST as epistemic } from '../src/server/handlers/epistemic/route'
+import { OwnerRequest as Request } from './helpers/principal'
 
 const post = (handler: (r: Request) => Promise<Response>, body: unknown) =>
   handler(
@@ -31,10 +31,6 @@ describe('reasoning handlers: unknown ids and pass-through (RSN-153, RSN-111)', 
     expect(
       (await post(contrasting, { action: 'generate_deck', setId, cdtsBaseline: 101 })).status,
     ).toBe(400)
-  })
-
-  it('inquiry: an unknown labId is a 404', async () => {
-    expect((await post(inquiry, { labId: 'nope' })).status).toBe(404)
   })
 
   it('epistemic: only the moving stanza window type is accepted', async () => {

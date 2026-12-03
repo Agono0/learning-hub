@@ -12,6 +12,7 @@ import {
   type HistoryPreview,
   type HistoryVersion,
 } from '@/lib/history-api'
+import type { Translate } from '@/components/pages/SuggestionPanel'
 import { CompareView } from './CompareView'
 import { PreviewBanner } from './PreviewBanner'
 
@@ -51,6 +52,8 @@ interface Props {
   restoreBlocked: boolean
   /** True when the editor holds unsaved text that a restore would replace. */
   hasUnsavedChanges: boolean
+  /** The page's translator; without one the panel renders its English defaults. */
+  t?: Translate
   onRestored: () => Promise<void>
 }
 
@@ -61,6 +64,7 @@ export function VersionList({
   restoreBlocked,
   hasUnsavedChanges,
   onRestored,
+  t,
 }: Props) {
   const { ask, confirmDialog } = useConfirm()
   const [versions, setVersions] = useState<HistoryVersion[]>([])
@@ -156,6 +160,8 @@ export function VersionList({
 
   const label = (v: number) => `version ${v}`
   const other = versions.filter((v) => v.version !== selected)
+  // HIS-021 rule 9: a version whose chain no longer reads back is listed but cannot be restored.
+  const previewRestorable = versions.find((v) => v.version === selected)?.restorable ?? true
 
   return (
     <section
@@ -193,6 +199,11 @@ export function VersionList({
                 <span dir="auto" className="min-w-0 break-words">
                   Version {v.version}
                   {v.pinned ? (v.name ? `, pinned: ${v.name}` : ', pinned') : ''}
+                  {!v.restorable && (
+                    <span className="ms-2 text-xs text-amber-700 dark:text-amber-400">
+                      {t?.('history.damaged') ?? 'Damaged, cannot be restored'}
+                    </span>
+                  )}
                 </span>
                 <span className="text-xs opacity-70">
                   {REASON[v.reason]}, {new Date(v.createdAt).toLocaleString()}
@@ -259,9 +270,9 @@ export function VersionList({
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <button
               className={button}
-              {...restoreControl(restoreBlocked, busy)}
+              {...restoreControl(restoreBlocked, busy || !previewRestorable)}
               onClick={() => {
-                if (busy || restoreBlocked) return
+                if (busy || restoreBlocked || !previewRestorable) return
                 void restore(selected)
               }}
             >

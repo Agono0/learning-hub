@@ -9,7 +9,6 @@ import {
   optimizeFsrsWeights,
   parseFsrsWeights,
   rescheduleCardHistory,
-  type Confidence,
   type FsrsEvaluation,
   type FsrsOptimizationResult,
   type FsrsOptimizerRevlog,
@@ -19,6 +18,7 @@ import { getDb, type LearningHubDB } from '../index'
 import { CardNotFoundError, ValidationError } from '../review-service'
 import { cards, decks, revlog, revlogUndos, userSettings } from '../schema'
 import { pausedDeckIds } from './deck-pause'
+import { latestActiveRevlogByCard } from './review-recent'
 import { withTransaction } from '../transaction'
 
 /** Snapshot of card FSRS fields restored by an Undo operation. */
@@ -447,23 +447,12 @@ export function dueQueue(opts: DueQueueOptions = {}): (typeof cards.$inferSelect
     .all()
 
   // Most recent ACTIVE revlog entry per card — hypercorrection signal that
-  // excludes undone reviews (append-only tombstones, ADR 0004).
-  const recent = database.all<{
-    card_id: number
-    rating: number
-    confidence: Confidence
-    reviewed_at: string
-  }>(sql`
-    SELECT r.card_id, r.rating, r.confidence, r.reviewed_at
-    FROM revlog r
-    JOIN (
-      SELECT max(id) AS id
-      FROM revlog
-      WHERE NOT EXISTS (SELECT 1 FROM revlog_undos u WHERE u.revlog_id = revlog.id)
-      GROUP BY card_id
-    ) latest ON latest.id = r.id
-  `)
-  const recentByCard = new Map(recent.map((r) => [r.card_id, r]))
+  // excludes undone reviews (append-only tombstones, ADR 0004), scoped to the
+  // candidates so the cost follows the queue, not the whole review history.
+  const recentByCard = latestActiveRevlogByCard(
+    candidateRows.map((row) => row.id),
+    { db: database },
+  )
 
   const session = buildSession({
     rows: candidateRows.map((row) => ({

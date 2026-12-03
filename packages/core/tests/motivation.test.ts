@@ -3,6 +3,7 @@ import {
   ACHIEVEMENTS,
   MAX_QUEST_REVIEWS,
   SOLIDIFYING_THRESHOLDS,
+  achievementProgress,
   computeLevel,
   dailyQuote,
   aggregateWeek,
@@ -10,6 +11,7 @@ import {
   DOPAMINE_MENU,
   generateDailyQuests,
   isFreshStartMoment,
+  nextAchievements,
   levelFromXp,
   milestoneQuote,
   solidifying,
@@ -716,5 +718,76 @@ describe('quotes', () => {
     // falls back to the whole library when tags miss
     const onlyUntagged = [{ text: 'plain', author: 'Q', tags: [] }]
     expect(milestoneQuote(onlyUntagged, 'streak').text).toBe('plain')
+  })
+})
+
+describe('achievement progress (ECO-809)', () => {
+  const stats = {
+    totalReviews: 40,
+    streakBest: 7,
+    streakCurrent: 3,
+    teachbackCount: 0,
+    focusSessions: 1,
+    focusMinutes: 120,
+    coursesCompleted: 0,
+    masteredSkills: 0,
+    ideasCaptured: 2,
+    ideasEvolved: 0,
+    journalEntries: 0,
+    examsPrepped: 0,
+    palacesBuilt: 0,
+    certificates: 0,
+    examsAced: 0,
+    arenaRuns: 3,
+    arenaVictories: 1,
+    arenaBestCombo: 12,
+    arenaBossWins: 0,
+    arenaFlawlessWins: 0,
+    arenaTotalCrits: 5,
+  }
+
+  it('reads the requirement from metric and target for every badge', () => {
+    for (const a of ACHIEVEMENTS) {
+      expect(typeof a.metric).toBe('string')
+      expect(a.target).toBeGreaterThan(0)
+      // The predicate and the declared requirement are the same rule.
+      expect(a.check(stats)).toBe(stats[a.metric] >= a.target)
+    }
+  })
+
+  it('reports the distance for a locked badge and 1 for an unlocked one', () => {
+    const byKey = new Map(achievementProgress(stats).map((p) => [p.key, p]))
+    const hundred = byKey.get('reviews_100')
+    expect(hundred).toMatchObject({ metric: 'totalReviews', current: 40, target: 100, ratio: 0.4 })
+    expect(hundred?.unlocked).toBe(false)
+
+    const first = byKey.get('first_review')
+    expect(first).toMatchObject({ current: 40, target: 1, ratio: 1, unlocked: true })
+  })
+
+  it('clamps a counter that runs past its target instead of exceeding 1', () => {
+    const palace = achievementProgress(stats).find((p) => p.key === 'palace_built')
+    expect(palace?.ratio).toBe(0)
+    const overflow = achievementProgress({ ...stats, palacesBuilt: 9 }).find(
+      (p) => p.key === 'palace_built',
+    )
+    expect(overflow).toMatchObject({ current: 9, target: 1, ratio: 1, unlocked: true })
+  })
+
+  it('names the locked badges closest to unlocking first', () => {
+    const next = nextAchievements(stats, 2)
+    expect(next).toHaveLength(2)
+    expect(next.every((p) => !p.unlocked)).toBe(true)
+    expect(next[0]!.ratio).toBeGreaterThanOrEqual(next[1]!.ratio)
+    expect(nextAchievements(stats, 0)).toEqual([])
+  })
+
+  it('reports zero progress at zero stats and unlocks nothing', () => {
+    const zeros = Object.fromEntries(
+      ACHIEVEMENTS.map((a) => [a.metric, 0]),
+    ) as unknown as Parameters<typeof achievementProgress>[0]
+    const all = achievementProgress(zeros)
+    expect(all).toHaveLength(ACHIEVEMENTS.length)
+    expect(all.every((p) => p.ratio === 0 && !p.unlocked)).toBe(true)
   })
 })

@@ -1,0 +1,98 @@
+# verify-changed: the typecheck and tests for the files a branch changed
+
+`npm run verify:changed` answers one question before you push: does the code I touched still
+typecheck and pass its tests, on this box, without me building a scratch harness for it.
+
+```bash
+npm run verify:changed                      # against origin/main, including uncommitted work
+npm run verify:changed -- --base main       # against another base
+npm run verify:changed -- --files apps/web/src/lib/transport.ts   # skip git, name the files
+npm run verify:changed -- --dry-run         # print the plan and the commands, run nothing
+```
+
+It prints one table and writes the same thing as JSON for the `/diagnostics/verify` panel.
+
+```
+file                                            package             partition                        exit   peak       verdict
+----------------------------------------------  ------------------  -------------------------------  -----  ---------  ------------
+packages/core/src/observability/spec-honesty.ts @learning-hub/core  core:src/observability               0   1493MB  pass
+apps/web/src/components/diagnostics/x.tsx       @learning-hub/web   web:src/components/diagnostics     137   1692MB  did-not-fit
+```
+
+## What it does
+
+1. **Reads the changed files.** The merge-base diff against `--base`, plus staged, unstaged and
+   untracked work. A dotfile in any path segment is not a gate input: `packages/core/tests/
+   .translator-shape.ts` is on main and fails on purpose, and a changed-file gate that names files
+   explicitly would compile it and report its intended failure as the branch's state.
+2. **Maps each file to its workspace** by the nearest `package.json`, then groups files into
+   partitions. A small directory is one partition; a directory holding more than `--max-group-files`
+   source files is one partition per file. That split is a cost heuristic, not a claim: the
+   partition script measured a 854-file directory partition of `apps/web` dying at 1794 MB while a
+   component-sized closure fitted at about 1600 MB. The peak column is what tells the truth about
+   any single run.
+3. **Runs `scripts/project-partition-tsc.sh`** once per partition, as it is. This command does not
+   build its own config, does not copy that script, and does not set a heap flag: on the native
+   compiler the flag is inert, which is one of the things that script exists to stop people
+   rediscovering.
+4. **Finds the test files that cover the changed files** — a test that imports the module (through
+   `./`, `@learning-hub/<pkg>/…` or `@/…`, resolved against each workspace's own `tsconfig.json`)
+   or a test named after it — and runs them through the workspace's own `vitest`. Generic stems
+   (`index`, `types`, `utils`) never match by name: a test called `index-shape.test.ts` says nothing
+   about which `index.ts` it exercises.
+5. **Prints one table** — file, package, partition, exit, peak RSS, verdict — and writes
+   `.verify-changed/report.json`, which is gitignored.
+
+## The verdicts, and why they are not two
+
+| verdict | meaning | exit |
+| --- | --- | --- |
+| `pass` | the run finished and exited 0 | 0, if every row passed |
+| `fail` | the run finished and reported an error | 1 |
+| `did-not-fit` | the box killed it: 137 (kernel), 134 (V8 heap), 135 (SIGBUS) | 2 |
+| `timed-out` | it never finished inside `--timeout-minutes` | 2 |
+| `not-run` | it could not start, or the partition script never got as far as compiling | 2 |
+
+`did-not-fit` is not a pass and it is not red. A box limit says nothing about the branch, and a
+false green is the exact failure this command exists to prevent — so the command exits **2**, and
+the report carries `summary.verified: false`. A script that only checks for exit 0 cannot read a
+killed run as green.
+
+**Do not read the partition script's exit code as the verdict.** A changed-file run is always a
+partial run, and that script exits 1 on a partial run by design: its `union:` line reports the
+project files no partition covered. This command reads the per-partition `exit=` lines instead, and
+prints the union line as context.
+
+## What it does not cover
+
+- **Cross-partition semantics.** Partitions are separate programs, so a duplicate identifier or
+  global declaration merging across two partitions is invisible here. That is a limit of
+  partitioned typechecking, not of this wrapper.
+- **The whole project.** A partial run covers the files it was given. The `union:` line says how
+  many project files it did not cover, and that number is expected to be large.
+- **Lint, format, the production build, the Playwright suites, the repo's own gates.** `npm run
+  lint`, `npm run format:check` and `npm run check` own those. This command answers the typecheck
+  and the covering tests, and nothing else.
+- **A green that means "shipped".** A pass here is a pass on this box with this memory. A run that
+  did not fit is not evidence of anything, and the PR body should say which rows were which.
+
+## When a row says did-not-fit
+
+Read the peak, not the heap flag. Then either give the partition fewer files (`--max-group-files`
+lowers the grouping threshold, and a single file is the smallest partition this command can make),
+or run it on a box with more memory. Either way the PR says what was not verified and why, rather
+than leaving a green that was never measured.
+
+## Numbers worth quoting
+
+The partition script's own header records the measurements this design follows, taken on a 1993 MiB
+box: `packages/core/src/**` at 1489 files was killed at 1689 MB peak, `packages/core/**` at 2376
+files was killed at 1688 MB, and one source file with its closure finished at 1672 MB. Two numbers
+always travel together — `files` is what the partition listed, `program` is what the compiler read
+once imports were followed. A one-component run printing `program=2911` is normal for this repo.
+
+## The report
+
+`.verify-changed/report.json` (`schema: verify-changed/1`) holds the rows, the union line, the
+skipped files with the reason each was skipped, and `summary.verified`. The `/diagnostics/verify`
+page renders it, and it is the file to attach to a PR when a row needs explaining.

@@ -26,6 +26,7 @@ import {
   courses,
   decks,
   executeReview,
+  latestActiveRevlogByCard,
   listDelayedFeedbackCorrections,
   userSettings,
   type DelayedFeedbackCorrection,
@@ -38,7 +39,6 @@ import {
   interleaveBy,
   interleaveBySemanticDistance,
   previewGrades,
-  type Confidence,
   type Grade,
   type SessionMode,
 } from '@learning-hub/core'
@@ -49,6 +49,7 @@ import {
   planReviewCap,
 } from '@learning-hub/core/deck-options/index'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { ensureEnginesLoaded } from '@/server/engine'
 import { parseCardIds } from './card-ids'
 
@@ -87,7 +88,8 @@ function toPreviewRecord(items: { grade: Grade; label: string }[]): Record<Grade
   return out
 }
 
-export async function GET(req: Request) {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const url = new URL(req.url)
   const deckId = url.searchParams.get('deckId')
   const deckIdsParam = url.searchParams.get('deckIds')
@@ -160,30 +162,29 @@ export async function GET(req: Request) {
     explicitRows = explicitIds.map((id) => byId.get(id)!)
   }
   // candidates: everything due or newer (buildSession filters precisely per mode)
+  // Only the fields buildSession reads. Selecting whole rows here pulled the content of up
+  // to a thousand cards into memory on every session request; the full rows are fetched
+  // afterwards, and only for the cards the session actually keeps.
   const candidateRows = explicitRows
     ? []
     : await db
-        .select()
+        .select({
+          id: cards.id,
+          deckId: cards.deckId,
+          due: cards.due,
+          state: cards.state,
+          reps: cards.reps,
+          stability: cards.stability,
+          suspended: cards.suspended,
+          buryUntil: cards.buryUntil,
+        })
         .from(cards)
         .where(and(...filters, lte(cards.due, new Date(now.getTime() + 7 * DAY_MS).toISOString())))
         .limit(1000)
-  // most recent active revlog entry per card — hypercorrection signal (excludes undone reviews)
-  const recent = await db.all<{
-    card_id: number
-    rating: number
-    confidence: Confidence
-    reviewed_at: string
-  }>(sql`
-    SELECT r.card_id, r.rating, r.confidence, r.reviewed_at
-    FROM revlog r
-    JOIN (
-      SELECT max(id) AS id
-      FROM revlog
-      WHERE NOT EXISTS (SELECT 1 FROM revlog_undos u WHERE u.revlog_id = revlog.id)
-      GROUP BY card_id
-    ) latest ON latest.id = r.id
-  `)
-  const recentByCard = new Map(recent.map((r) => [r.card_id, r]))
+  // Most recent active revlog entry per card — hypercorrection signal (excludes undone reviews).
+  // Scoped to the candidates: an explicit card list has none, and an unscoped scan would walk
+  // the whole review history on every session open.
+  const recentByCard = latestActiveRevlogByCard(candidateRows.map((row) => row.id))
 
   const session = buildSession({
     rows: candidateRows.map((row) => ({
@@ -208,12 +209,16 @@ export async function GET(req: Request) {
     asOf: now,
   })
 
-  const sessionIds = new Set(session.map((r) => r.id))
-  const sessionCards = candidateRows.filter((c) => sessionIds.has(c.id))
+  // The full rows, for the cards the session kept and nobody else.
+  const sessionIds = session.map((r) => r.id)
+  const fullRows = sessionIds.length
+    ? await db.select().from(cards).where(inArray(cards.id, sessionIds))
+    : []
+  const fullById = new Map(fullRows.map((row) => [row.id, row]))
   // preserve buildSession ordering
   const orderedAll = session
-    .map((r) => sessionCards.find((c) => c.id === r.id))
-    .filter((c) => c !== undefined)
+    .map((r) => fullById.get(r.id))
+    .filter((c): c is (typeof fullRows)[number] => c !== undefined)
 
   // Deck review cap (spec 10/96): per deck, serve at most the cap of due reviews today, most
   // overdue first. Learning steps are never counted or blocked; unserved reviews stay due and
@@ -358,9 +363,10 @@ export async function GET(req: Request) {
     /** Due reviews held back today by deck review caps (they stay due, nothing is rewritten). */
     cappedRemainder,
   })
-}
+})
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   ensureEnginesLoaded()
   const body = await readJson(req, reviewBodySchema)
   const payload: ReviewPayload = {

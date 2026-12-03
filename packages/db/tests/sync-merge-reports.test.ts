@@ -148,6 +148,40 @@ describe('merge conflict log (migration 083)', () => {
     b.sqlite.close()
   })
 
+  it('logs the report and its conflict rows when no callback is passed', async () => {
+    const a = createDb()
+    const b = createDb()
+    seedSettings(a.raw, 'a', '2026-01-01T00:00:00.000Z')
+    seedSettings(b.raw, 'b', '2026-02-01T00:00:00.000Z')
+    const out = await mergeBackupLogged(backupAll(b.raw), 'local-session', a.raw)
+    expect(out.reportId).toBeTruthy()
+    expect(listMergeReports(10, a.raw).map((r) => r.id)).toContain(out.reportId)
+    const logged = listMergeConflicts(10, a.raw)
+    expect(logged.length).toBeGreaterThan(0)
+    expect(logged.some((c) => c.table === 'user_settings')).toBe(true)
+    a.sqlite.close()
+    b.sqlite.close()
+  })
+
+  it('hands the same conflicts to the callback and still writes them to the log', async () => {
+    const a = createDb()
+    const b = createDb()
+    seedSettings(a.raw, 'a', '2026-01-01T00:00:00.000Z')
+    seedSettings(b.raw, 'b', '2026-02-01T00:00:00.000Z')
+    const seen: { table: string; winner: string }[] = []
+    const out = await mergeBackupLogged(backupAll(b.raw), 'local-session', a.raw, (c) =>
+      seen.push({ table: c.table, winner: c.winner }),
+    )
+    expect(seen.length).toBeGreaterThan(0)
+    expect(seen.find((c) => c.table === 'user_settings')).toMatchObject({ winner: 'incoming' })
+    expect(out.reportId).toBeTruthy()
+    const logged = listMergeConflicts(10, a.raw)
+    expect(logged.length).toBe(seen.length)
+    expect(logged.some((c) => c.table === 'user_settings' && c.winner === 'incoming')).toBe(true)
+    a.sqlite.close()
+    b.sqlite.close()
+  })
+
   it('logs nothing when both devices already agree', async () => {
     const a = createDb()
     seedSettings(a.raw, 'a', '2026-01-01T00:00:00.000Z')

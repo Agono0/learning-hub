@@ -166,11 +166,19 @@ function tokenMatches(header: string | null, token: string): boolean {
   return a.length === b.length && timingSafeEqual(a, b)
 }
 
-/** The one unauthenticated route: GET /healthz answers `{"ok":true}` and nothing else. */
+/** Liveness probe, open without a token: GET /healthz answers `{"ok":true}` and nothing else. */
 export const LIVENESS_PATH = '/healthz'
+/**
+ * Readiness probe, open without a token for a load balancer that must know whether to send traffic:
+ * GET /readyz answers `{"ok":true}` with 200 or `{"ok":false}` with 503, and nothing else. The detail
+ * (check names, timings, build version) is on GET /ready, which needs the token.
+ */
+export const READINESS_PATH = '/readyz'
 
 function isLivenessProbe(req: GuardRequest): boolean {
-  return req.method === 'GET' && (req.url ?? '').split(/[?#]/)[0] === LIVENESS_PATH
+  if (req.method !== 'GET') return false
+  const path = (req.url ?? '').split(/[?#]/)[0]
+  return path === LIVENESS_PATH || path === READINESS_PATH
 }
 
 export function checkRequest(req: GuardRequest, cfg: GuardConfig): GuardVerdict {
