@@ -312,7 +312,6 @@
     "api/devices/pairing/relay",
     "api/diagnostics/capacity",
     "api/diagnostics/note-card-links",
-    "api/diagnostics/platform-edges",
     "api/diagnostics/spec-honesty",
     "api/diagnostics/verify",
     "api/dialectic/arena",
