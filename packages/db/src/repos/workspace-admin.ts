@@ -1682,6 +1682,10 @@ export function acceptInvite(
           removedAt: null,
           removalBranch: null,
           deactivatedAt: null,
+          // MXP-001 rule 5: a lapsed member returns by a NEW invite, and the date belonged to the
+          // access that ended. Clearing it here is what makes the rejoin a rejoin rather than a
+          // seat that stays dead; a new end date comes from the end-date control, not from the old.
+          endsAt: null,
           joinedAt: now,
           invitedBy: invite.invitedBy,
           // The account this seat belongs to (PRM-002 rule 5); a returning member keeps the one it had

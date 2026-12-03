@@ -42,6 +42,15 @@ import { authenticateKey } from './api-keys'
 type Opts = { db?: LearningHubDB; now?: number }
 const DAY_MS = 86_400_000
 
+/**
+ * The calendar day in UTC, `YYYY-MM-DD`. One definition, imported by every door that has to agree
+ * about what "today" is - a second copy is how two doors come to disagree about the same member on
+ * the same day.
+ */
+export function todayUtc(now: Date | string = new Date()): string {
+  return new Date(now).toISOString().slice(0, 10)
+}
+
 export function getOwnerActorId(opts: Opts = {}): string | null {
   const db = opts.db ?? getDb()
   return db.select().from(ownerIdentity).get()?.actorId ?? null
@@ -369,11 +378,6 @@ function principalActive(
     )
     .get()
   return m !== undefined
-}
-
-/** Today as the `YYYY-MM-DD` day key the membership columns use (UTC day). */
-function todayUtc(): string {
-  return new Date().toISOString().slice(0, 10)
 }
 
 /** Tables whose rows mean "this install already holds the person's own data". */

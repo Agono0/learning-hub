@@ -148,11 +148,14 @@ describe('the write ends the sessions that were live', () => {
 describe('the sweep', () => {
   it('ends what is left for a member whose date has passed, and writes the cause', () => {
     const { workspaceId, memberId, actorId } = fixture()
+    // Issued while the seat is live, then the day arrives. The sweep's job is to end a session that
+    // was live when the date passed - a session issued to an already-lapsed seat could not exist,
+    // so dating the member first would prove the opposite of what this case claims.
+    issueMemberSession({ workspaceId, memberId }, { db })
     db.update(workspaceMembers)
       .set({ endsAt: day(-2) })
       .where(eq(workspaceMembers.id, memberId))
       .run()
-    issueMemberSession({ workspaceId, memberId }, { db })
 
     const ended = sweepLapsedMembers({ db })
     expect(ended).toContainEqual({ memberId, workspaceId, sessionsEnded: 1 })
