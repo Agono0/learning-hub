@@ -217,7 +217,9 @@ describe('markdown export (XAR-002)', () => {
     expect(md).toContain('title: ملخص المحاضرة')
     expect(md).toContain('learninghub_id: 7')
     expect(md).toContain('course: فيزياء ١٠١')
-    expect(md.endsWith(`أول سطر\nثاني سطر مع [[رابط]]\n`)).toBe(true)
+    // The body is the stored bytes, and the file ends where the note ends: an
+    // appended newline came back as part of the body on every round trip.
+    expect(md.endsWith(`أول سطر\nثاني سطر مع [[رابط]]`)).toBe(true)
   })
 })
 
