@@ -469,12 +469,6 @@ export function QuickHudModal() {
                   placeholder="Capture quick thought, note, or fact…"
                   value={captureText}
                   onChange={(e) => setCaptureText(e.target.value)}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' && !e.shiftKey) {
-                      e.preventDefault()
-                      void submitCapture()
-                    }
-                  }}
                   className="w-full resize-y rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-body placeholder:text-faint focus:border-(--ac-strong) focus:outline-none dark:border-(--hub-border) dark:bg-(--hub-sunken) dark:text-neutral-100"
                 />
 
@@ -529,7 +523,7 @@ export function QuickHudModal() {
                   placeholder="Source URL (optional)"
                   value={captureUrl}
                   onChange={(e) => setCaptureUrl(e.target.value)}
-                  className="w-full rounded-lg border border-neutral-300/80 bg-neutral-50 px-3 py-1.5 text-xs text-secondary placeholder:text-faint focus:border-(--ac-strong) focus:outline-none dark:border-(--hub-border) dark:bg-(--hub-panel-2)/50 dark:text-neutral-200"
+                  className="w-full rounded-lg border border-neutral-300/80 bg-neutral-50 px-3 py-1.5 text-xs text-secondary placeholder:text-faint focus:border-(--ac-strong) focus:outline-none dark:border-(--hub-border) dark:bg-(--hub-panel-2)/50 dark:text-neutral-200 focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)"
                 />
                 <button
                   type="submit"
@@ -557,7 +551,7 @@ export function QuickHudModal() {
                   placeholder="Search cards by meaning or concept…"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-body placeholder:text-faint focus:border-(--ac-strong) focus:outline-none dark:border-(--hub-border) dark:bg-(--hub-sunken) dark:text-neutral-100"
+                  className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-body placeholder:text-faint focus:border-(--ac-strong) focus:outline-none dark:border-(--hub-border) dark:bg-(--hub-sunken) dark:text-neutral-100 focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)"
                 />
                 <button
                   type="submit"

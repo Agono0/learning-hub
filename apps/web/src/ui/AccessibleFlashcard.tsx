@@ -117,7 +117,7 @@ export function AccessibleFlashcard({
       onKeyDown={handleKeyDown}
       onClick={handleFlip}
       className={cx(
-        'group relative w-full cursor-pointer select-none rounded-2xl outline-none perspective-1000',
+        'group relative w-full cursor-pointer select-none rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg) perspective-1000',
         'focus-visible:ring-2 focus-visible:ring-(--ac-strong) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)',
         className,
       )}

@@ -5,6 +5,7 @@
  * adds up the legacy total and these. To add a lane, add a file and one line in each list below.
  */
 import * as l1 from './l1-editor-databases'
+import * as l26 from './l26-timezone'
 import * as l2 from './l2-pages-graph'
 import * as l2c from './l2-pages-collab'
 import * as l3 from './l3-designer-settings'
@@ -265,6 +266,7 @@ export const LANE_FILES = {
   'a16-shared-device': a16s,
   'l7-review-flow': l7rf,
   'l11b-calendar-feed': l11b,
+  'l26-timezone': l26,
   'l7h-idle': l7h,
 
   'a16-keyfirst': a16k,

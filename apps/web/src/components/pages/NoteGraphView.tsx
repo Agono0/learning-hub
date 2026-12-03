@@ -220,7 +220,7 @@ export function NoteGraphView() {
                 role="link"
                 tabIndex={0}
                 aria-label={`${n.title || 'Untitled'}, ${n.degree} links`}
-                className="cursor-pointer focus:outline-none [&:focus-visible_circle]:stroke-[3]"
+                className="cursor-pointer focus:outline-none [&:focus-visible_circle]:stroke-[3] focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)"
                 opacity={hit ? 1 : 0.2}
                 onClick={open}
                 onKeyDown={(e) => {

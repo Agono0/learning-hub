@@ -129,7 +129,7 @@ export function Modal({
           aria-modal="true"
           aria-labelledby={titleId}
           aria-describedby={description ? descId : undefined}
-          className="outline-none"
+          className="outline-none focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)"
         >
           {/* Header */}
           <div className="flex items-start justify-between gap-4 pb-4 border-b border-neutral-100 dark:border-(--hub-border)">

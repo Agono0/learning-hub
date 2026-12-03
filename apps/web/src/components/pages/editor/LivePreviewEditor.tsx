@@ -456,7 +456,7 @@ function LivePreviewEditorInner(props: LivePreviewEditorProps) {
               rows={1}
               spellCheck
               placeholder={value === '' ? t('editor.core.placeholder') : undefined}
-              className="block w-full resize-none overflow-hidden bg-transparent font-mono text-sm leading-6 outline-none"
+              className="block w-full resize-none overflow-hidden bg-transparent font-mono text-sm leading-6 outline-none focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)"
               value={s.text}
               onChange={(e) => commitSegment(e.target.value, e.target.selectionStart)}
               onKeyDown={onKeyDown}

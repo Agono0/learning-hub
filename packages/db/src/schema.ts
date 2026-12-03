@@ -9854,6 +9854,13 @@ export const plannedBlocks = table(
     id: integer('id').primaryKey({ autoIncrement: true }),
     /** Local day key, YYYY-MM-DD, in the learner's calendar zone. */
     date: text('date').notNull(),
+    /**
+     * The zone that produced `date` (spec 19, PLN-275). Recorded so a block is self-describing:
+     * two devices that disagree about the day can be told apart without guessing.
+     */
+    planningZone: text('planning_zone'),
+    /** The device's own offset when the block was made, in minutes east of UTC. Diagnostic only. */
+    deviceOffsetMinutes: integer('device_offset_minutes'),
     startMinute: integer('start_minute').notNull(),
     endMinute: integer('end_minute').notNull(),
     minutes: integer('minutes').notNull(),

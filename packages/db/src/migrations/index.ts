@@ -224,6 +224,7 @@ import { collabSeedsMigration } from './393-collab-seeds'
 import { collabFlagsMigration } from './394-collab-flags'
 import { searchIndexMigration } from './506-search-index'
 import { vaultShredLogVaultMigration } from './509-vault-shred-log-vault'
+import { plannedBlockZoneMigration } from './516-planned-block-zone'
 import { searchIndexScopeMigration } from './510-search-index-scope'
 import { trustedPeersMigration } from './219-trusted-peers'
 import { tutorAttendanceMigration } from './343-tutor-attendance'
@@ -701,6 +702,8 @@ export const MIGRATIONS: readonly Migration[] = [
   highlightShownSnoozeMigration,
   sourcePositionWordMigration,
   pageGrantsAndMembersMigration,
+  // A planned block's own timezone (spec 19). Number 516, allocated in writing.
+  plannedBlockZoneMigration,
   // Share links (spec 11 PRM-100), number 517 allocated in writing.
   shareLinksMigration,
   // Deck export permission (spec 10.104 PRK-002), number 518 allocated in writing.

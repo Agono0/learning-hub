@@ -63,7 +63,7 @@ export function CodeBlock({
             spellCheck={false}
             onChange={(event) => onChange?.(clampCode(event.target.value))}
             data-code-field
-            className="block min-h-[3rem] w-full resize-y bg-transparent font-mono text-sm text-body focus-visible:outline-none"
+            className="block min-h-[3rem] w-full resize-y bg-transparent font-mono text-sm text-body focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)"
           />
         ) : (
           <code data-code-text className="block font-mono">
