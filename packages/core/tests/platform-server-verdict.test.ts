@@ -172,10 +172,23 @@ describe('origin and probe helpers (PLAT-1773)', () => {
     expect(sameOrigin('not a url', host)).toBe(false)
   })
 
-  it('recognises the probe by exact method and path, ignoring query and fragment', () => {
+  it('recognises both probes by exact method and path, ignoring query and fragment', () => {
     expect(isLivenessProbe({ method: 'GET', url: '/healthz' })).toBe(true)
     expect(isLivenessProbe({ method: 'GET', url: '/healthz#f' })).toBe(true)
+    expect(isLivenessProbe({ method: 'GET', url: '/readyz' })).toBe(true)
+    expect(isLivenessProbe({ method: 'GET', url: '/readyz?x=1' })).toBe(true)
     expect(isLivenessProbe({ method: 'POST', url: '/healthz' })).toBe(false)
+    expect(isLivenessProbe({ method: 'POST', url: '/readyz' })).toBe(false)
     expect(isLivenessProbe({ method: 'GET', url: '/healthz/deeper' })).toBe(false)
+    expect(isLivenessProbe({ method: 'GET', url: '/readyz/deeper' })).toBe(false)
+  })
+
+  it('serves /readyz without a token while /ready still needs one', () => {
+    const cfg = readGuardConfig({ LEARNING_HUB_API_TOKEN: 'tok' })
+    expect(checkRequest(request({ url: '/readyz' }), cfg)).toEqual({ ok: true })
+    expect(checkRequest(request({ url: '/ready' }), cfg)).toMatchObject({
+      status: 401,
+      reason: 'token-required',
+    })
   })
 })

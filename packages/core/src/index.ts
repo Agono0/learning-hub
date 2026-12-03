@@ -94,6 +94,7 @@ export * from './ambient/builtin-scenes'
 export * from './ambient/breathing'
 export * from './ambient/scene-codec'
 export * from './ambient/import-review'
+export * from './ambient/storage-budget'
 export * from './settings/registry'
 export * from './settings/reset'
 export * from './i18n/index'
@@ -287,6 +288,7 @@ export * as deletionRegistry from './deletion/registry'
 export * as deletionRequest from './deletion/request'
 export * as deletionShared from './deletion/shared'
 
+export * as a11ySettings from './a11y/settings'
 export * as reliabilityTargets from './reliability/targets'
 export * as reliabilityOutages from './reliability/outages'
 export * as reliabilityNightly from './reliability/nightly'
@@ -309,7 +311,7 @@ export * from './reading/reader-typography'
 export * from './reading/reader-position'
 export * from './reading/reader-fixed'
 // epub-fixed was the one reading module the barrel did not carry: ReaderBook imports imageOnlyNotice
-// from '@learning-hub/core' (since #1669), and without this line that import names a member the barrel
+// from the package root (since #1669), and without this line that import names a member the barrel
 // does not export, which is a compile error in apps/web that nothing on main could see.
 export * from './reading/epub-fixed'
 export * from './reading/reader-zoom'

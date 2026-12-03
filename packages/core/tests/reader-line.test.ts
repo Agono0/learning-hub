@@ -7,6 +7,7 @@ import {
   runsAreLossless,
 } from '../src/reading/reader-line'
 import { mixedParagraphFixture } from '../src/reading/bidi'
+import { chapterNotes } from '../src/reading/epub-links'
 
 describe('linesOf', () => {
   it('separates headings from text and keeps the heading level', () => {
@@ -76,5 +77,45 @@ describe('renderChapter', () => {
 describe('chapterPlainText', () => {
   it('gives the book text without markdown markers', () => {
     expect(chapterPlainText('# Title\n\nbody')).toBe('Title\n\nbody')
+  })
+})
+
+describe('a chapter that carries notes', () => {
+  const chapter = [
+    'The café has not changed in thirty years.[^n1] Its chairs are the same.[^n1]',
+    '',
+    'A third thing happened, and it is not annotated.[^n2]',
+    '',
+    '[^n1]: The café was called Hamdy.',
+    'It opened in 1994.',
+    '[^n2]: A note nobody points at is still a note.',
+  ].join('\n')
+
+  it('does not print a reference into the sentence', () => {
+    const lines = linesOf(chapter)
+    expect(lines[0].text).toBe('The café has not changed in thirty years. Its chairs are the same.')
+    expect(lines[2].text).toBe('A third thing happened, and it is not annotated.')
+    expect(lines.map((line) => line.text).join('\n')).not.toContain('[^')
+  })
+
+  it('does not print a definition as a body paragraph, including its wrapped line', () => {
+    const lines = linesOf(chapter)
+    const printed = lines.map((line) => line.text).join('\n')
+    expect(printed).not.toContain('[^')
+    expect(printed).not.toContain('The café was called Hamdy.')
+    expect(printed).not.toContain('It opened in 1994.')
+  })
+
+  it('still lists every note under the chapter, referenced twice or never', () => {
+    const notes = chapterNotes(chapter)
+    expect(notes.map((note) => note.id)).toEqual(['n1', 'n2'])
+    expect(notes[0].text).toBe('The café was called Hamdy. It opened in 1994.')
+    expect(notes[1].text).toBe('A note nobody points at is still a note.')
+  })
+
+  it('keeps the runs lossless after the substitution', () => {
+    for (const line of renderChapter(chapter, 'ltr')) {
+      expect(runsAreLossless(line)).toBe(true)
+    }
   })
 })

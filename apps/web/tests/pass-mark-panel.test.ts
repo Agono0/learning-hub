@@ -4,6 +4,7 @@ import { renderToString } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import { PassMarkHistory, PassMarkPanel, PassMarkSummary } from '../src/components/PassMarkPanel'
+const en = createTranslator('en').t
 
 const html = (el: React.ReactElement) => renderToString(el).replace(/<!-- -->/g, '')
 const t = createTranslator('en')
@@ -18,7 +19,7 @@ describe('PassMarkPanel', () => {
     )
     expect(out).toContain('The pass mark is 72.5%.')
     expect(out).toContain('Set for this course. The course document says 80%.')
-    expect(out).toContain('no certificate is re-issued or revoked')
+    expect(out).toContain(en('l9.pm.effect'))
   })
 
   it('says a course with no mark shows scores only', () => {

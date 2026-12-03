@@ -1,5 +1,7 @@
 'use client'
 
+import React from 'react'
+
 /**
  * Settings > Language and region (spec 13.01, LAN-001/003/004, I18N-002).
  *
@@ -64,7 +66,7 @@ export function LanguageSection() {
   const calendar = useStoredSetting<string>('language.calendar')
   const numerals = useStoredSetting<string>('language.numerals')
   const direction = useStoredSetting<string>('language.direction-override')
-  const { t } = createTranslator(locale)
+  const { t } = createTranslator(locale, undefined, { numerals })
   const fmt = useAppFormatters()
 
   // Fixed reference instant: rendering new Date() here would differ between
@@ -121,11 +123,21 @@ export function LanguageSection() {
 
       <ReloadPendingBadge />
 
-      <div className="rounded-xl border border-neutral-200/70 px-3 py-2 text-sm text-tertiary dark:border-(--hub-border)">
+      <div
+        data-preview="language"
+        className="rounded-xl border border-neutral-200/70 px-3 py-2 text-sm text-tertiary dark:border-(--hub-border)"
+      >
         <span className="label me-2">{t('settings.language.preview')}</span>
         <span dir="auto">
-          {fmt.date(now)} · {fmt.time(now)} · {fmt.number(12345.6, { maximumFractionDigits: 1 })} ·{' '}
-          {fmt.minutes(95)}
+          <span data-preview-part="date">{fmt.date(now)}</span> ·{' '}
+          <span data-preview-part="time">{fmt.time(now)}</span> ·{' '}
+          <span data-preview-part="number">
+            {fmt.number(12345.6, { maximumFractionDigits: 1 })}
+          </span>{' '}
+          · <span data-preview-part="duration">{fmt.minutes(95)}</span> ·{' '}
+          <span data-preview-part="count">
+            {t('settings.language.preview.count', { count: 5000 })}
+          </span>
         </span>
       </div>
     </section>

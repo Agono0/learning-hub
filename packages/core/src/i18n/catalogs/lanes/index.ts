@@ -36,7 +36,10 @@ import * as l9c from './l9c-tutor-counter'
 import * as l9d from './l9d-tutor-lifecycle'
 import * as l10A from './l10a-arena-economy'
 import * as l10B from './l10b-inbox-insights'
+import * as insightsMethod from './insights-method'
 import * as l10C from './l10c-studios'
+import * as t7 from './t7-ambient-resurface'
+import * as tutorPage from './tutor-page'
 import * as l11 from './l11-template-builder'
 import * as l12 from './l12-device-discovery'
 import * as l13 from './l13-a2-databases'
@@ -49,8 +52,10 @@ import * as a15 from './a15-settings-a11y'
 import * as a6st from './a6-scene-tasks'
 import * as a15t from './a15-route-titles'
 import * as a15n from './a15-announce'
+import * as a17 from './a17-shell-mobile'
 import * as a4d from './a4-link-display'
 import * as a15f from './a15-route-focus'
+import * as a4p from './a4-passage-links'
 import * as a6 from './a6-ambient-blocklist'
 import * as l11bg from './l11b-daily-goal'
 import * as l11bv from './l11b-card-versions'
@@ -95,17 +100,30 @@ import * as l7g from './l7g-exposure'
 import * as a16ib from './a16-idea-inbox'
 import * as l7d from './l7d-resurface'
 import * as l7f from './l7f-observed'
+import * as l14b from './l14b-graph-history-empty'
 
 import * as a7 from './a7-history-settings'
 import * as l11bsr from './l11b-share-reach'
 import * as l15sec from './l15-security-settings'
 import * as l15badm from './l15b-admin-console'
 import * as l11an from './l11-access-notice'
+import * as quotesLib from './quotes-library'
+import * as remedial from './remedial-panel'
+import * as rfgRetrieval from './rfg-retrieval-page'
+import * as quotesLib from './quotes-library'
+import * as c6 from './c6-platform-server'
+import * as c1 from './c1-capture-intake'
+import * as l6b from './l6b-reading-panels'
+import * as t5 from './t5-platform-edges'
+import * as transportPanel from './transport-panel'
 
 export const LANE_FILES = {
+  't7-ambient-resurface': t7,
+  'tutor-page': tutorPage,
   'l11b-share-reach': l11bsr,
   'l15-security-settings': l15sec,
   'l15b-admin-console': l15badm,
+  'a17-shell-mobile': a17,
   'l1-editor-databases': l1,
   'l2-pages-graph': l2,
   'l2-pages-collab': l2c,
@@ -130,6 +148,7 @@ export const LANE_FILES = {
   'l6c-capture-surfaces': l6c,
   'l6x-excerpts': l6x,
   'l7-forms-export': l7,
+  'l14b-graph-history-empty': l14b,
   'l8-platform-a11y': l8,
   'l8e-perf': l8e,
   'l9-courses-social': l9,
@@ -138,6 +157,7 @@ export const LANE_FILES = {
   'l9d-tutor-lifecycle': l9d,
   'l10a-arena-economy': l10A,
   'l10b-inbox-insights': l10B,
+  'insights-method': insightsMethod,
   'l10c-studios': l10C,
   'l11-template-builder': l11,
   'l12-device-discovery': l12,
@@ -153,6 +173,7 @@ export const LANE_FILES = {
   'a15-announce': a15n,
   'a4-link-display': a4d,
   'a15-route-focus': a15f,
+  'a4-passage-links': a4p,
   'a6-ambient-blocklist': a6,
   'l11b-card-note': l11bn,
   'l11b-card-replace': l11br,
@@ -199,6 +220,15 @@ export const LANE_FILES = {
   'a16-offline-use': a16o,
   'l34-card-browser-bulk': l34,
   'l11-access-notice': l11an,
+  'quotes-library': quotesLib,
+  'remedial-panel': remedial,
+  'rfg-retrieval-page': rfgRetrieval,
+  'quotes-library': quotesLib,
+  'c6-platform-server': c6,
+  'c1-capture-intake': c1,
+  'l6b-reading-panels': l6b,
+  't5-platform-edges': t5,
+  'transport-panel': transportPanel,
 } as const
 
 export const LANE_EN: Record<string, string> = Object.assign(

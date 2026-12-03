@@ -14,7 +14,12 @@
  */
 import { ar } from './catalogs/ar'
 import { en } from './catalogs/en'
-import { withNumberingSystem, type NumeralPreference } from './format-options'
+import {
+  formatNumber,
+  INVALID_NUMBER_DASH,
+  withNumberingSystem,
+  type NumeralPreference,
+} from './format-options'
 import { formatMessage, hasPlural } from './plural'
 import { localeChain } from './fallback'
 
@@ -109,37 +114,13 @@ export function createTranslator(
     t(key, params) {
       const template = lookup(key) ?? key
       if (!params) return template
-      if (hasPlural(template)) return formatMessage(template, params, resolved)
+      if (hasPlural(template)) return formatMessage(template, params, resolved, numerals, key)
       return template.replace(/\{(\w+)\}/g, (m, name: string) =>
         params[name] === undefined ? m : write(params[name]),
       )
     },
     has: (key) => lookup(key) !== undefined,
   }
-}
-
-/** Stands in for a value Intl would print as "NaN" or "∞" (FMT-001 rule 4). */
-export const INVALID_NUMBER_DASH = '\u2014'
-
-/**
- * Formats a number in the locale using Latin digits. Spec 13.11: digits in
- * UI chrome stay Latin for consistency with timers and stats; Arabic content
- * text keeps its own digits. `numberingSystem: 'latn'` makes that explicit
- * and deterministic across platforms.
- *
- * NaN and Infinity never reach the user as "NaN" or "∞": they render as a
- * plain dash, which the calling surface can pair with a tooltip (FMT-001
- * rule 4). Every caller inherits this, so a missing value cannot leak an
- * English token into an Arabic screen.
- */
-export function formatNumber(
-  value: number,
-  locale: string,
-  options?: Intl.NumberFormatOptions,
-  numerals?: NumeralPreference | string | null,
-): string {
-  if (!Number.isFinite(value)) return INVALID_NUMBER_DASH
-  return new Intl.NumberFormat(withNumberingSystem(locale, numerals), options).format(value)
 }
 
 /**
@@ -196,4 +177,51 @@ export function formatTime(
     ...base,
     ...options,
   }).format(date)
+}
+
+/**
+ * Formats a fraction as a percentage with a fixed rounding rule (TZN-005 rule 2).
+ *
+ * The default is a whole number, because a progress figure of 62.4 percent invites a precision the
+ * reader does not need and cannot act on. A caller that genuinely has a fraction to show asks for its
+ * digits explicitly, so rounding is a decision at the call site rather than a surprise from the default.
+ */
+export function formatPercent(
+  fraction: number,
+  locale: string,
+  options?: { fractionDigits?: number },
+  numerals?: NumeralPreference | string | null,
+): string {
+  const digits = Math.max(0, Math.round(options?.fractionDigits ?? 0))
+  return formatNumber(
+    Number.isFinite(fraction) ? fraction : 0,
+    locale,
+    {
+      style: 'percent',
+      minimumFractionDigits: digits,
+      maximumFractionDigits: digits,
+    },
+    numerals,
+  )
+}
+
+/**
+ * Formats a byte count as a size in megabytes with one decimal (TZN-005 rule 3).
+ *
+ * Megabytes are the unit the spec fixes, so a file of a few kilobytes reads as 0.0 MB rather than
+ * switching units under the reader and making two files in one list incomparable. `MB` itself is an
+ * abbreviation rather than a word, so it is not translated.
+ */
+export function formatFileSize(
+  bytes: number,
+  locale: string,
+  numerals?: NumeralPreference | string | null,
+): string {
+  const megabytes = (Number.isFinite(bytes) ? Math.max(0, bytes) : 0) / (1024 * 1024)
+  return `${formatNumber(
+    megabytes,
+    locale,
+    { minimumFractionDigits: 1, maximumFractionDigits: 1 },
+    numerals,
+  )} MB`
 }
