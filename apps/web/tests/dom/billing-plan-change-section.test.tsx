@@ -16,6 +16,7 @@
 import React from 'react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 
 const calls: { url: string; options: unknown }[] = []
 
@@ -41,6 +42,7 @@ const openAsk = {
   },
   facts: {
     currency: 'USD',
+    currencyExponent: 2,
     priceDifferenceMinor: 1200,
     prorationMinor: null,
     nextInvoiceDate: null,
@@ -88,7 +90,14 @@ beforeEach(() => {
 })
 
 function mount() {
-  return render(<PlanChangeSection locale="en" />)
+  // The section resolves its workspace through the shared cache, so the mount needs the provider the
+  // app's own Providers gives it. A fresh client per mount keeps one test's answers out of the next.
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+  return render(
+    <QueryClientProvider client={client}>
+      <PlanChangeSection locale="en" />
+    </QueryClientProvider>,
+  )
 }
 
 describe('the plan-change section mounted as the page mounts it', () => {
