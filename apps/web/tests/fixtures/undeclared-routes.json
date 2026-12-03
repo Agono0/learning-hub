@@ -21,7 +21,8 @@
     "api/vault/metadata-policy",
     "api/verify/certificate",
     "api/s/[publicId]/robots.txt",
-    "api/s/[publicId]/search"
+    "api/s/[publicId]/search",
+    "api/hooks/[pathToken]"
   ],
   "undeclared": [
     "api/academic-calendars",
@@ -779,7 +780,11 @@
     "api/reading/prefs",
     "api/webhooks/[id]/deliveries/[deliveryId]/replay",
     "api/webhooks/[id]/disable",
-    "api/webhooks/[id]/enable"
+    "api/webhooks/[id]/enable",
+    "api/webhooks/inbound/[id]/rotate",
+    "api/webhooks/inbound/[id]",
+    "api/webhooks/inbound/[id]/test",
+    "api/webhooks/inbound"
   ],
   "pending": []
 }

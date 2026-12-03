@@ -215,6 +215,7 @@ import { trustedPeersMigration } from './219-trusted-peers'
 import { tutorAttendanceMigration } from './343-tutor-attendance'
 import { tutorRequestCountersMigration } from './344-tutor-request-counters'
 import { tutorWeeklyCapsMigration } from './345-tutor-weekly-caps'
+import { inboundEndpointsMigration } from './400-inbound-endpoints'
 import { tutorLifecycleMigration } from './346-tutor-lifecycle'
 import { tutorBlocksMigration } from './347-tutor-blocks'
 import { platformIntakeLogMigration } from './409-platform-intake-log'
@@ -553,6 +554,7 @@ export const MIGRATIONS: readonly Migration[] = [
   commentInboxMigration,
   commentModerationMigration,
   sitesMigration,
+  inboundEndpointsMigration,
   platformIntakeLogMigration,
   importManifestsMigration,
   pdfOutlineMigration,
