@@ -130,6 +130,14 @@ describe('the plan-change section mounted as the page mounts it', () => {
     expect(screen.queryByText('Send the ask')).toBeNull()
   })
 
+  it('prints the lapse date as a date, not as a raw ISO string', async () => {
+    mount()
+    await screen.findByText('We ran out of pages this month')
+    // The stored value is 2026-03-15T00:00:00Z; a person must never read that.
+    expect(screen.queryByText(/2026-03-15T/)).toBeNull()
+    expect(screen.getByText(/Mar 15, 2026|15 Mar 2026/)).toBeTruthy()
+  })
+
   it('says nobody has asked rather than showing an empty list', async () => {
     payload = { ...payload, asks: [] }
     mount()

@@ -15,7 +15,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { createTranslator } from '@learning-hub/core'
 import { Badge, Button, EmptyState, SelectField, Skeleton, TextField } from '@/ui'
-import { formatAppMoney } from '@/lib/format'
+import { formatAppDate, formatAppMoney } from '@/lib/format'
 import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useBillingWorkspace } from './useBillingWorkspace'
@@ -172,7 +172,13 @@ export function PlanChangeSection({ locale: fixedLocale }: { locale?: string }) 
                       {t('billing.c5bpc.asks.to')}: {request.planTo}
                     </span>
                     <span className="text-xs text-tertiary">
-                      {t('billing.c5bpc.asks.expires', { date: request.expiresAt.slice(0, 10) })}
+                      {t('billing.c5bpc.asks.expires', {
+                        date: formatAppDate(new Date(request.expiresAt), {
+                          year: 'numeric',
+                          month: 'short',
+                          day: 'numeric',
+                        }),
+                      })}
                     </span>
                   </div>
                   <p className="mt-1 text-secondary">{request.reason}</p>
