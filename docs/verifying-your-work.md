@@ -95,6 +95,13 @@ node_modules/.bin/tsc -v
   binary. The variable never arrives, so the setting changes nothing: the same program at heap 1536,
   2048 and 3072 was killed at the same point, peaking at 1799, 1807 and 1802 MB.
 
+A controlled pair on this box settles the native case: `scripts/measure-typecheck.mjs` (in PR #1764)
+recorded the same command on a tree at `f3dd2fb01` with no `node_modules`, native 7.0.2, as killed at
+16.6 s with a 1822 MB peak across the process tree without a heap setting, and at 15.4 s with a
+1815 MB peak with `NODE_OPTIONS=--max-old-space-size=6144`. Identical behaviour, because the flag
+never arrives. That tree had no `node_modules`, so both peaks understate what a run on a real tree
+costs.
+
 Quote the version with any claim about the flag, because the two behave differently and two lanes
 measuring opposite things about it are both right. On a 1993 MB box neither buys enough headroom,
 which is why the capacity wall in item 2 stands either way. Report the peak, not the flag.
