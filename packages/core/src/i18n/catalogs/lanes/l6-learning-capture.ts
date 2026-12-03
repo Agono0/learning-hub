@@ -655,6 +655,7 @@ export const en: Record<string, string> = {
   'l6.reader.focus.exit': 'Leave focus',
   'l6.reader.fullscreen.enter': 'Full screen',
   'l6.reader.dismiss': 'Dismiss',
+  'l6.reader.pageDirection': 'Page direction',
   // Resume and reading history (spec 18/46).
   'l6.reader.resume.estimated': 'Position estimated',
   'l6.reader.resume.note': 'Resumed at {p}%',
@@ -1293,6 +1294,7 @@ export const ar: Record<string, string> = {
   'l6.reader.focus.exit': 'اخرج من التركيز',
   'l6.reader.fullscreen.enter': 'ملء الشاشة',
   'l6.reader.dismiss': 'إغلاق',
+  'l6.reader.pageDirection': 'اتجاه الصفحة',
   // الاستئناف وسجل القراءة (المواصفة 18/46).
   'l6.reader.resume.estimated': 'الموضع تقديري',
   'l6.reader.resume.note': 'استُئنف عند {p}%',
