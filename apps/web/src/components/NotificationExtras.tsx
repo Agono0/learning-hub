@@ -17,13 +17,13 @@ import {
   CHANNEL_POLICY,
   SUPPRESSION_RETENTION_DAYS,
   buildSuppressionFeed,
-  createTranslator,
   type NotificationChannelId,
   type NotificationLogEntry,
   type NotificationPrefs,
 } from '@learning-hub/core'
 import { Button } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 type Hours = { start: string; end: string }
 
@@ -35,7 +35,7 @@ export function ChannelDetails({
   onHours: (id: NotificationChannelId, hours: Hours | null) => void
 }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   return (
     <section className="panel space-y-3" aria-labelledby="nc-channel-details">
       <h3 id="nc-channel-details" className="text-sm font-semibold">
@@ -105,7 +105,7 @@ export function SuppressionFeed({
   dayStartHour?: number
 }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const days = buildSuppressionFeed(entries, new Date(), zone, dayStartHour)
   return (
     <section className="panel space-y-3" aria-labelledby="nc-feed">

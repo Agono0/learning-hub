@@ -3,10 +3,10 @@ import React, { useEffect, useRef, useState } from 'react'
 import type { DatabaseState, CellValue, DatabaseRow } from '@learning-hub/core/databases/index'
 import type { BulkRowChange, BulkRowsInput } from '@learning-hub/core/databases/bulk-rows'
 import { propertySpec } from '@learning-hub/core/databases/properties'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import { bulkDatabase, type BulkResponse } from '@/lib/databases-api'
 import { DatabaseCellEditor } from './DatabaseCellEditor'
+import { useAppTranslator } from '@/lib/use-app-translator'
 const control =
   'min-h-11 min-w-0 rounded-lg border border-neutral-300 bg-transparent px-3 py-2 text-sm dark:border-neutral-600'
 export function DatabaseBulkActions({
@@ -21,7 +21,7 @@ export function DatabaseBulkActions({
   restore?: boolean
 }) {
   const locale = useStoredSetting<string>('language.locale'),
-    { t } = createTranslator(locale)
+    { t } = useAppTranslator(locale)
   const properties = database.properties.filter(
     (p) => p.deletedAt === null && !propertySpec(p.type).computed,
   )

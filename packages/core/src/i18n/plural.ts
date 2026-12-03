@@ -6,7 +6,12 @@
  * the counted number. No dependency: categories come from Intl.PluralRules.
  */
 
+import { formatNumber, type NumeralPreference } from './format-options'
+
 export type PluralCategory = 'zero' | 'one' | 'two' | 'few' | 'many' | 'other'
+
+/** The three ICU block kinds this renderer understands. */
+export type BlockKind = 'plural' | 'selectordinal' | 'select'
 
 const ALL_CATEGORIES: readonly PluralCategory[] = ['zero', 'one', 'two', 'few', 'many', 'other']
 
@@ -18,9 +23,17 @@ export function pluralCategory(locale: string, n: number): PluralCategory {
 type Piece =
   | { kind: 'text'; text: string }
   | { kind: 'arg'; name: string; raw: string }
-  | { kind: 'plural'; name: string; cases: Map<string, string> }
+  | { kind: 'plural'; block: BlockKind; name: string; cases: Map<string, string> }
 
 class MessageSyntaxError extends Error {}
+
+/** Names what actually arrived, so the error is usable at the call site. */
+function describe(value: unknown): string {
+  if (value === undefined) return 'nothing'
+  if (typeof value === 'string') return `the string ${JSON.stringify(value)}`
+  if (typeof value === 'number') return String(value)
+  return typeof value
+}
 
 /** Index of the brace that closes the one opened at `open`. */
 function closingBrace(src: string, open: number): number {
@@ -70,9 +83,14 @@ function parse(template: string): Piece[] {
     const inner = template.slice(i + 1, end)
     if (text) pieces.push({ kind: 'text', text })
     text = ''
-    const head = /^\s*(\w+)\s*,\s*plural\s*,([\s\S]*)$/.exec(inner)
+    const head = /^\s*(\w+)\s*,\s*(plural|selectordinal|select)\s*,([\s\S]*)$/.exec(inner)
     if (head) {
-      pieces.push({ kind: 'plural', name: head[1]!, cases: parseCases(head[2]!) })
+      pieces.push({
+        kind: 'plural',
+        block: head[2] as BlockKind,
+        name: head[1]!,
+        cases: parseCases(head[3]!),
+      })
     } else if (/^\w+$/.test(inner)) {
       pieces.push({ kind: 'arg', name: inner, raw: `{${inner}}` })
     } else {
@@ -99,14 +117,14 @@ export function validateMessage(locale: string, template: string): string[] {
   const base = locale.split('-')[0]!.toLowerCase()
   for (const piece of pieces) {
     if (piece.kind !== 'plural') continue
-    const { name, cases } = piece
-    if (!cases.has('other')) problems.push(`plural ${name} has no other case`)
+    const { name, cases, block } = piece
+    if (!cases.has('other')) problems.push(`${block} ${name} has no other case`)
     for (const selector of cases.keys()) {
       if (!ALL_CATEGORIES.includes(selector as PluralCategory) && !/^=\d+$/.test(selector)) {
-        problems.push(`plural ${name} has unknown case ${selector}`)
+        problems.push(`${block} ${name} has unknown case ${selector}`)
       }
     }
-    if (base === 'ar') {
+    if (base === 'ar' && block === 'plural') {
       for (const category of ALL_CATEGORIES) {
         if (!cases.has(category)) problems.push(`plural ${name} is missing ${category}`)
       }
@@ -115,31 +133,66 @@ export function validateMessage(locale: string, template: string): string[] {
   return problems
 }
 
+/** Writes one number into a message. Left out, a number is written with String(), as it always was. */
+export type WriteNumber = (n: number) => string
+
 function render(
   pieces: Piece[],
   params: Record<string, string | number>,
   locale: string,
   counted?: number,
+  numerals?: NumeralPreference | string | null,
+  inBlock = false,
+  key?: string,
+  write?: (value: string | number) => string,
 ): string {
   let out = ''
   for (const piece of pieces) {
     if (piece.kind === 'text') {
-      out += counted === undefined ? piece.text : piece.text.replace(/#/g, String(counted))
+      out +=
+        counted === undefined
+          ? piece.text
+          : piece.text.replace(
+              /#/g,
+              write ? write(counted) : formatNumber(counted, locale, undefined, numerals),
+            )
     } else if (piece.kind === 'arg') {
       const value = params[piece.name]
-      out += value === undefined ? piece.raw : String(value)
+      if (value === undefined) out += piece.raw
+      else if (inBlock && typeof value === 'number')
+        out += write ? write(value) : formatNumber(value, locale, undefined, numerals)
+      else out += String(value)
+    } else if (piece.block === 'select') {
+      const chosen = piece.cases.get(String(params[piece.name])) ?? piece.cases.get('other')
+      out +=
+        chosen === undefined
+          ? ''
+          : render(parse(chosen), params, locale, undefined, numerals, true, key, write)
     } else {
       const value = params[piece.name]
-      const n = typeof value === 'number' ? value : Number(value)
-      if (value === undefined || !Number.isFinite(n)) {
-        out += `{${piece.name}}`
-        continue
+      // A plural or selectordinal argument is a number or nothing. A pre-formatted
+      // string ("5,000") cannot select a category, and printing the placeholder
+      // instead would hide the caller's mistake behind a message that looks
+      // translated (FMT-004 rule 3).
+      if (typeof value !== 'number' || !Number.isFinite(value)) {
+        // The key is what makes this locatable: a crash report that names the catalog key is a
+        // one-line fix, and the value says which of the callers handed the wrong thing.
+        throw new MessageSyntaxError(
+          `${piece.block} {${piece.name}} needs a finite number, got ${describe(value)}` +
+            (key === undefined ? '' : `, in key ${key}`),
+        )
       }
+      const n = value
+      const category =
+        piece.block === 'selectordinal'
+          ? new Intl.PluralRules(locale, { type: 'ordinal' }).select(n)
+          : pluralCategory(locale, n)
       const chosen =
-        piece.cases.get(`=${n}`) ??
-        piece.cases.get(pluralCategory(locale, n)) ??
-        piece.cases.get('other')
-      out += chosen === undefined ? '' : render(parse(chosen), params, locale, n)
+        piece.cases.get(`=${n}`) ?? piece.cases.get(category) ?? piece.cases.get('other')
+      out +=
+        chosen === undefined
+          ? ''
+          : render(parse(chosen), params, locale, n, numerals, true, key, write)
     }
   }
   return out
@@ -150,6 +203,9 @@ export function formatMessage(
   template: string,
   params: Record<string, string | number>,
   locale: string,
+  numerals?: NumeralPreference | string | null,
+  key?: string,
+  write?: (value: string | number) => string,
 ): string {
   let pieces: Piece[]
   try {
@@ -157,10 +213,10 @@ export function formatMessage(
   } catch {
     return template
   }
-  return render(pieces, params, locale)
+  return render(pieces, params, locale, undefined, numerals, false, key, write)
 }
 
 /** True when the template contains an ICU-style plural block. */
 export function hasPlural(template: string): boolean {
-  return /\{\s*\w+\s*,\s*plural\s*,/.test(template)
+  return /\{\s*\w+\s*,\s*(plural|selectordinal|select)\s*,/.test(template)
 }

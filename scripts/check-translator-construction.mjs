@@ -1,0 +1,94 @@
+/**
+ * Translator-construction gate - run via `npm run check:translators`.
+ *
+ * Digits in a message come from the stored `language.numerals` preference, and core's
+ * `createTranslator` is store-free, so it takes that preference as an input. apps/web therefore
+ * builds every translator through apps/web/src/lib/app-translator.ts (createAppTranslator) or its
+ * hook (useAppTranslator in use-app-translator.ts). The target is zero, not a ratchet:
+ *
+ *  1. No call to `createTranslator` anywhere in apps/web outside app-translator.ts. A type
+ *     reference (`ReturnType<typeof createTranslator>`) is not a call and is fine.
+ *  2. No call to `localeNumberingSystem` in apps/web: a call site never picks its own digits.
+ *  3. Server code (apps/web/src/server) has no source for the preference, so it passes the string
+ *     literal 'latn' as createAppTranslator's second argument, never a variable, and never uses
+ *     the hook.
+ *
+ * Parse-driven (TypeScript AST), so comments and strings that mention these names do not count.
+ */
+import { existsSync, readFileSync, readdirSync } from 'node:fs'
+import { join, dirname, relative } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import ts from 'typescript'
+
+const root = dirname(dirname(fileURLToPath(import.meta.url)))
+const SKIP = new Set(['node_modules', '.next', 'out', 'tests', 'dist'])
+const FACTORY = 'apps/web/src/lib/app-translator.ts'
+
+function* walk(dir) {
+  if (!existsSync(dir)) return
+  for (const e of readdirSync(dir, { withFileTypes: true })) {
+    if (SKIP.has(e.name)) continue
+    const p = join(dir, e.name)
+    if (e.isDirectory()) yield* walk(p)
+    else if (/\.(ts|tsx)$/.test(e.name)) yield p
+  }
+}
+
+const calleeName = (call) =>
+  ts.isIdentifier(call.expression)
+    ? call.expression.text
+    : ts.isPropertyAccessExpression(call.expression)
+      ? call.expression.name.text
+      : null
+
+export function scan(rootDir = root) {
+  const findings = []
+  let files = 0
+  for (const dir of ['src', 'app']) {
+    for (const file of walk(join(rootDir, 'apps/web', dir))) {
+      const rel = relative(rootDir, file).split('\\').join('/')
+      const text = readFileSync(file, 'utf8')
+      if (!/createTranslator|localeNumberingSystem|createAppTranslator|useAppTranslator/.test(text))
+        continue
+      files++
+      const sf = ts.createSourceFile(
+        file,
+        text,
+        ts.ScriptTarget.Latest,
+        true,
+        file.endsWith('x') ? ts.ScriptKind.TSX : ts.ScriptKind.TS,
+      )
+      const server = rel.startsWith('apps/web/src/server/')
+      const at = (n) => `${rel}:${sf.getLineAndCharacterOfPosition(n.getStart(sf)).line + 1}`
+      const visit = (n) => {
+        if (ts.isCallExpression(n)) {
+          const name = calleeName(n)
+          if (name === 'createTranslator' && rel !== FACTORY)
+            findings.push({ rule: 'direct-construction', at: at(n) })
+          if (name === 'localeNumberingSystem')
+            findings.push({ rule: 'own-numbering-system', at: at(n) })
+          if (server && name === 'useAppTranslator')
+            findings.push({ rule: 'hook-on-server', at: at(n) })
+          if (server && name === 'createAppTranslator') {
+            const arg = n.arguments[1]
+            if (!arg || !ts.isStringLiteralLike(arg) || arg.text !== 'latn')
+              findings.push({ rule: 'server-numerals-not-latn-literal', at: at(n) })
+          }
+        }
+        ts.forEachChild(n, visit)
+      }
+      visit(sf)
+    }
+  }
+  return { findings, files }
+}
+
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const { findings, files } = scan()
+  if (findings.length) {
+    for (const f of findings) console.error(`${f.rule}: ${f.at}`)
+    console.error(`translators: ${findings.length} finding(s) in ${files} files scanned (target 0)`)
+    process.exit(1)
+  }
+  console.log(`translators: ok (0 findings, ${files} files scanned)`)
+}

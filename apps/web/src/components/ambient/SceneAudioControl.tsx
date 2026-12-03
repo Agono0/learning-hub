@@ -14,15 +14,15 @@
 import { useEffect, useRef, useState } from 'react'
 import { Pause, Play, Volume2 } from 'lucide-react'
 import type { MixerState } from '@learning-hub/core'
-import { createTranslator } from '@learning-hub/core'
 import { AudioSession, type AudioSessionStatus } from '@/lib/audio-session'
 import { ambientEngine } from '@/lib/ambient-engine'
 import { getSharedAudioContext } from '@/lib/audio-graph'
 import { readStoredSetting, useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function SceneAudioControl({ mixer }: { mixer: MixerState }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const [status, setStatus] = useState<AudioSessionStatus>('idle')
   const sessionRef = useRef<AudioSession | null>(null)
   const mixerRef = useRef(mixer)

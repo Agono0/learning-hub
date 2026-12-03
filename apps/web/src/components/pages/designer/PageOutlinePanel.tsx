@@ -7,7 +7,6 @@
  * prints, never counts its lines, and only the reader collapses a group.
  */
 import React, { useMemo, useState } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import {
   OUTLINE_COLLAPSE_KEY,
   OUTLINE_EXPAND_KEY,
@@ -20,6 +19,7 @@ import {
 } from '@learning-hub/core/pages/outline-panel'
 import type { Block } from '@learning-hub/core/blocks/tree'
 import { cx } from '@/ui/cx'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function PageOutlinePanel({
   blocks,
@@ -35,7 +35,7 @@ export function PageOutlinePanel({
   onJump: (blockId: string) => void
   className?: string
 }) {
-  const { t, dir } = useMemo(() => createTranslator(locale), [locale])
+  const { t, dir } = useAppTranslator(locale)
   const view = outlinePanelView({ blocks })
   const lines = useMemo(() => pageOutline(blocks), [blocks])
   const active = outlineActive(lines, activeId)
@@ -94,7 +94,7 @@ export function PageOutlinePanel({
                   aria-expanded={!isCollapsed}
                   aria-label={t(isCollapsed ? OUTLINE_EXPAND_KEY : OUTLINE_COLLAPSE_KEY)}
                   data-outline-collapse={line.id}
-                  className="rounded-lg px-1 text-[10px] text-tertiary hover:bg-neutral-900/5 focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none dark:hover:bg-white/5"
+                  className="rounded-lg px-1 text-10 text-tertiary hover:bg-neutral-900/5 focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none dark:hover:bg-white/5"
                 >
                   {isCollapsed ? '›' : '⌄'}
                 </button>

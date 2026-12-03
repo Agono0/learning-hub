@@ -6,9 +6,9 @@
  * than assumed, periods limit what counts, and every weight change shows who made it.
  */
 import React, { useCallback, useEffect, useState } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface CategoryScore {
   categoryId: string | null
@@ -54,7 +54,7 @@ export function gradebookErrorKey(code: unknown): string {
 
 /** The weights line: the sum, and the warning with the rule the total still uses. */
 export function WeightsLine({ view }: { view: GradebookView }) {
-  const t = createTranslator('en')
+  const t = useAppTranslator('en')
   return (
     <div className="space-y-1" data-testid="weights-line">
       <p className="text-sm">
@@ -75,7 +75,7 @@ export function CourseGradebookPanel({
   courseId: number | null
   locale?: string
 }) {
-  const t = createTranslator(locale)
+  const t = useAppTranslator(locale)
   const [view, setView] = useState<GradebookView | null>(null)
   const [rows, setRows] = useState<{ label: string; weight: string }[]>([
     { label: '', weight: '100' },

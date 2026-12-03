@@ -12,11 +12,11 @@
  * the banner is looked up by the intervention name in the catalog, and the route's text is the
  * fallback for an intervention this catalog does not know yet.
  */
-import React, { useMemo, useRef, useState } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+import React, { useRef, useState } from 'react'
 import { Panel } from '@/ui'
 import { apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface BannerCheckInput {
   responseLatencyMs: number
@@ -47,7 +47,7 @@ export function bannerText(
 /** Panel with a "Check banner" action and honest loading, empty and error states. */
 export function CognitiveLoadBannerCheck({ input }: { input: BannerCheckInput }) {
   const locale = useStoredSetting<string>('language.locale')
-  const tr = useMemo(() => createTranslator(locale), [locale])
+  const tr = useAppTranslator(locale)
   const { t } = tr
   const [state, setState] = useState<
     { kind: 'idle' } | { kind: 'busy' } | { kind: 'error' } | { kind: 'done'; text: string | null }

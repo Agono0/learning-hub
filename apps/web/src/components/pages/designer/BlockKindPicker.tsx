@@ -1,13 +1,13 @@
 'use client'
 
-import React, { useMemo, useState } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+import React, { useState } from 'react'
 import {
   RECENT_BLOCK_KINDS_KEY,
   readRecentBlockKinds,
   recordAddedBlockKind,
 } from '@learning-hub/core/blocks/recent-kinds'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface DesignerKindChoice {
   type: string
@@ -24,7 +24,7 @@ export function BlockKindPicker({
   onAdd: (type: string) => Promise<void>
 }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const allowed = choices.map((choice) => choice.type)
   const [recent, setRecent] = useState<string[]>(() => {
     try {

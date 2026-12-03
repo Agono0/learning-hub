@@ -65,7 +65,8 @@ function percent(value: number): string {
 
 export function PracticeStudio() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t, dir } = useMemo(() => studioTranslator(locale), [locale])
+  const numerals = useStoredSetting<string>('language.numerals')
+  const { t, dir } = useMemo(() => studioTranslator(locale, numerals), [locale, numerals])
 
   const [studio, setStudio] = useState<StudioName>('free-recall')
   const [topic, setTopic] = useState('')

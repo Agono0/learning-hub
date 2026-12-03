@@ -5,11 +5,11 @@
  * are, opens a short list with the first line of each, and brings one back where it stood. A page
  * with no hidden blocks shows nothing at all, and nothing on the page marks a hidden block's place.
  */
-import React, { useMemo, useState } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+import React, { useState } from 'react'
 import { HIDDEN_SHOW_KEY, HIDDEN_UNHIDE_KEY, hiddenList } from '@learning-hub/core/blocks/hidden'
 import type { Block } from '@learning-hub/core/blocks/tree'
 import { cx } from '@/ui/cx'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function HiddenBlocksBar({
   blocks,
@@ -21,7 +21,7 @@ export function HiddenBlocksBar({
   locale: string
   onShow: (blockId: string) => void
 }) {
-  const { t, dir } = useMemo(() => createTranslator(locale), [locale])
+  const { t, dir } = useAppTranslator(locale)
   const list = hiddenList(blocks)
   const [open, setOpen] = useState(false)
 
@@ -56,7 +56,7 @@ export function HiddenBlocksBar({
                 }}
                 data-hidden-unhide={item.id}
                 className={cx(
-                  'shrink-0 rounded-lg px-1.5 py-0.5 text-[11px] text-tertiary',
+                  'shrink-0 rounded-lg px-1.5 py-0.5 text-11 text-tertiary',
                   'hover:bg-neutral-900/5 focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none dark:hover:bg-white/5',
                 )}
               >

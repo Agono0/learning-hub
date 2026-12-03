@@ -27,7 +27,10 @@ import {
   buildLociWalkthroughTour,
   calculateSpatialAudioAttenuation,
   evaluateMnemonicStrength,
+  measureAverageNearestLocusDistance,
+  measureLocusDistinctiveness,
   generateArchetypeLoci,
+  lociToSources,
   generateRoomBoundaries,
   generateRoomDecorations,
   moveAlongYaw,
@@ -41,6 +44,7 @@ import { getSharedAudioContext } from '../lib/audio-graph'
 import { hapticLight, hapticMedium } from '../platform/haptics'
 import { SpatialLocusHUD } from '../ui/SpatialLocusHUD'
 import { cx } from '../ui/cx'
+import { MotionSurface } from '@/motion'
 
 export interface MemoryPalace3DStudioProps {
   palaceId?: number
@@ -95,6 +99,8 @@ export function MemoryPalace3DStudio({
   // Review Session State Machine
   const [isReviewActive, setIsReviewActive] = useState(true)
   const reviewSessionRef = useRef<PalaceReviewSession>(new PalaceReviewSession(loci))
+  // When the open locus was selected, so a rating can carry the real time to answer.
+  const locusSelectedAtRef = useRef<number>(0)
   const [sessionStats, setSessionStats] = useState({
     reviewed: 0,
     total: loci.length,
@@ -119,16 +125,18 @@ export function MemoryPalace3DStudio({
   // Tour waypoints
   const tourWaypoints = useMemo(() => buildLociWalkthroughTour(loci, [0, 1.6, 5]), [loci])
 
-  // Mnemonic strength evaluation
+  // Mnemonic strength evaluation. Spacing and distinctiveness are measured on the loci on screen
+  // (SPR-204 rule 5). With fewer than two loci there is nothing to measure, so the earlier
+  // constants stay as the fallback.
   const mnemonicStats = useMemo(() => {
     return evaluateMnemonicStrength({
       lociCount: loci.length,
-      averageInterLocusDistance: 3.2,
+      averageInterLocusDistance: measureAverageNearestLocusDistance(loci) ?? 3.2,
       theme: archetype,
-      distinctivenessScore: 0.88,
+      distinctivenessScore: measureLocusDistinctiveness(loci) ?? 0.88,
       bizarrenessRating: 4,
     })
-  }, [loci.length, archetype])
+  }, [loci, archetype])
 
   // Spatial Audio Synthesizer (harmonic earcon when approaching or reviewing)
   const playSpatialEarcon = useCallback(
@@ -548,7 +556,9 @@ export function MemoryPalace3DStudio({
   // Archetype Switcher
   const handleSwitchArchetype = (newArchetype: EnvironmentArchetype) => {
     setArchetype(newArchetype)
-    const newLoci = generateArchetypeLoci(newArchetype, DEFAULT_SOURCES)
+    // Re-arrange the palace's own loci. The demo titles are only the starting point for a palace
+    // that has none (SPR-204 rule 6).
+    const newLoci = generateArchetypeLoci(newArchetype, lociToSources(loci))
     setLoci(newLoci)
     reviewSessionRef.current = new PalaceReviewSession(newLoci)
     setSelectedLocusId(null)
@@ -561,7 +571,16 @@ export function MemoryPalace3DStudio({
   const handleRecordRecall = (rating: 1 | 2 | 3 | 4) => {
     if (!selectedLocusId) return
     const current = loci.find((l) => l.id === selectedLocusId)
-    reviewSessionRef.current.recordRecall(selectedLocusId, rating, 1200, 1.5)
+    const latencyMs =
+      locusSelectedAtRef.current > 0 ? Math.max(0, Date.now() - locusSelectedAtRef.current) : 0
+    const distanceAtReview = current
+      ? Math.hypot(
+          cameraPos[0] - current.position[0],
+          cameraPos[1] - current.position[1],
+          cameraPos[2] - current.position[2],
+        )
+      : 0
+    reviewSessionRef.current.recordRecall(selectedLocusId, rating, latencyMs, distanceAtReview)
 
     const summary = reviewSessionRef.current.getSummary()
     setSessionStats({
@@ -577,6 +596,10 @@ export function MemoryPalace3DStudio({
     hapticMedium()
     playSpatialEarcon(0.8, 0, rating >= 3 ? 880 : 330)
   }
+
+  useEffect(() => {
+    locusSelectedAtRef.current = selectedLocusId ? Date.now() : 0
+  }, [selectedLocusId])
 
   const selectedLocus = loci.find((l) => l.id === selectedLocusId) || null
   const selectedLocusDistance = selectedLocus
@@ -600,11 +623,12 @@ export function MemoryPalace3DStudio({
         }
 
   return (
-    <div
-      className={cx(
-        'relative flex flex-col overflow-hidden rounded-3xl border border-white/10 bg-slate-950 shadow-2xl transition-all',
+    <MotionSurface
+      id="studio.memory-palace3-d"
+      className="cx(
+        'relative flex flex-col overflow-hidden rounded-3xl border border-white/10 bg-slate-950 shadow-2xl transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
         className,
-      )}
+      )"
     >
       {/* Palace Studio Header */}
       <div className="relative z-20 flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-slate-900/80 px-6 py-4 backdrop-blur-md">
@@ -614,7 +638,7 @@ export function MemoryPalace3DStudio({
           </div>
           <div>
             <h2 className="text-sm font-bold text-white tracking-tight">{palaceTitle}</h2>
-            <p className="text-[11px] text-faint">
+            <p className="text-11 text-faint">
               3D Spatial Memory Palace & WebXR Immersive Loci Walkthrough (Simonides 477 BC)
             </p>
           </div>
@@ -652,7 +676,7 @@ export function MemoryPalace3DStudio({
               hapticMedium()
             }}
             className={cx(
-              'flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-all shadow-sm',
+              'flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] shadow-sm',
               isTourActive
                 ? 'border-indigo-500/40 bg-indigo-600/30 text-indigo-200'
                 : 'border-white/10 bg-white/5 text-secondary hover:text-white',
@@ -674,7 +698,7 @@ export function MemoryPalace3DStudio({
               hapticLight()
             }}
             className={cx(
-              'flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-all shadow-sm',
+              'flex items-center gap-1.5 rounded-xl border px-3 py-1.5 text-xs font-semibold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] shadow-sm',
               isReviewActive
                 ? 'border-emerald-500/40 bg-emerald-600/30 text-emerald-200'
                 : 'border-white/10 bg-white/5 text-faint hover:text-white',
@@ -693,7 +717,7 @@ export function MemoryPalace3DStudio({
                 onSaveScene(archetype, loci, palaceId)
                 hapticLight()
               }}
-              className="flex items-center gap-1.5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs font-semibold text-status-warning-text hover:bg-amber-500/20 transition-all shadow-sm"
+              className="flex items-center gap-1.5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-1.5 text-xs font-semibold text-status-warning-text hover:bg-amber-500/20 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] shadow-sm"
               title="Save Palace Scene"
             >
               <Save className="h-3.5 w-3.5" />
@@ -780,7 +804,7 @@ export function MemoryPalace3DStudio({
             <button
               type="button"
               onClick={() => setTourSpeed((s) => (s === 0.001 ? 0.002 : 0.001))}
-              className="text-[11px] font-semibold text-indigo-400 hover:underline"
+              className="text-11 font-semibold text-indigo-400 hover:underline"
             >
               {tourSpeed === 0.001 ? '1x' : '2x'}
             </button>
@@ -850,7 +874,7 @@ export function MemoryPalace3DStudio({
           </span>
           <div className="h-1.5 w-24 overflow-hidden rounded-full bg-slate-800">
             <div
-              className="h-full bg-indigo-500 transition-all duration-300"
+              className="h-full bg-indigo-500 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-300"
               style={{
                 width: `${(sessionStats.reviewed / Math.max(1, sessionStats.total)) * 100}%`,
               }}
@@ -858,6 +882,6 @@ export function MemoryPalace3DStudio({
           </div>
         </div>
       </div>
-    </div>
+    </MotionSurface>
   )
 }

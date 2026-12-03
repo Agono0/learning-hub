@@ -117,3 +117,28 @@ describe('when a digest runs', () => {
     })
   })
 })
+
+import { digestDue } from '../src/notification-center/digest'
+
+describe('digest schedule', () => {
+  const HOUR = 60 * 60 * 1000
+  it('is off when the person chose off', () => {
+    expect(
+      digestDue({ prefs: { frequency: 'off', hour: 9 }, now: 1e12, lastRunAt: null, held: false }),
+    ).toEqual({ due: false, nextAt: null })
+  })
+  it('an hourly digest is due an hour after the last, and never before', () => {
+    const base = { prefs: { frequency: 'hourly' as const, hour: 9 }, held: false }
+    expect(digestDue({ ...base, now: 1e12 + 30 * 60_000, lastRunAt: 1e12 }).due).toBe(false)
+    expect(digestDue({ ...base, now: 1e12 + HOUR, lastRunAt: 1e12 }).due).toBe(true)
+  })
+  it('a held digest is not due, and is due again once the hold ends', () => {
+    const base = {
+      prefs: { frequency: 'hourly' as const, hour: 9 },
+      now: 1e12 + 2 * HOUR,
+      lastRunAt: 1e12,
+    }
+    expect(digestDue({ ...base, held: true }).due).toBe(false)
+    expect(digestDue({ ...base, held: false }).due).toBe(true)
+  })
+})

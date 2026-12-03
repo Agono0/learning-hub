@@ -1,6 +1,7 @@
 'use client'
 
 import React from 'react'
+import Link from 'next/link'
 
 /**
  * Decks & Cards: deck management, card browser with filters, a
@@ -11,11 +12,22 @@ import React from 'react'
  * CLIENT component — core imports via SUBPATHS only (never the barrel: it
  * drags ai.ts/better-sqlite3 into the client bundle).
  */
-import { useMemo, useRef, useState } from 'react'
-import { createTranslator } from '@learning-hub/core'
+import { DeckExportToggle } from '@/components/decks/DeckExportToggle'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { DeckOptions } from '@learning-hub/core/deck-options/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import { VacationSwitch } from '@/components/decks/VacationSwitch'
+import { CardNoteEditor, CardNoteMark } from '@/components/cards/CardNote'
+import { BulkReplaceDialog } from '@/components/cards/BulkReplaceDialog'
+import { CardVersions } from '@/components/cards/CardVersions'
+import { DeckResetSettings } from '@/components/decks/DeckResetSettings'
+import { CardDraftBar } from '@/components/cards/CardDraftBar'
+import { CardHistory } from '@/components/cards/CardHistory'
+import { DeckColorPicker } from '@/components/decks/DeckColorPicker'
+import { DeckPresetControls } from '@/components/decks/DeckPresetControls'
+import { GoalRing } from '@/components/decks/GoalRing'
+import { clearDraft, draftKey, draftOffer, saveDraft, type CardDraft } from '@/lib/card-draft'
+import { deckColorChip } from '@learning-hub/core/decks/color'
 import { useRouter } from 'next/navigation'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
@@ -26,6 +38,8 @@ import {
   Pencil,
   Play,
   Plus,
+  Printer,
+  Replace,
   Shuffle,
   SlidersHorizontal,
   Sparkles,
@@ -71,6 +85,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface DeckInfo {
   id: number
@@ -88,10 +103,14 @@ interface DeckInfo {
   newCardOrder?: string | null
   siblingHoldDays?: number | null
   easyWeekdays?: number | null
+  presetId?: number | null
   /** The day a pause ends (spec 10.35): null or absent means the deck is not paused. */
   pausedUntil?: string | null
   total: number
   due: number
+  dailyGoal?: number | null
+  reviewsToday?: number
+  color?: string | null
   newCards: number
 }
 /** Read the option columns off a deck row. Missing or null columns fall back to the defaults in the sheet. */
@@ -112,6 +131,8 @@ interface CardRow {
   type: CardFormat
   content: CardContent
   tags: string[]
+  /** The learner's private note (spec 10.47 PNT-001); the list marks cards that have one. */
+  note?: string | null
   source: string | null
   state: number
   reps: number
@@ -139,7 +160,6 @@ const FORMATS: CardFormat[] = [
   'grammar',
 ]
 
-const BOX_LABEL = ['new/learning', 'young', 'young', 'mature', 'mature'] as const
 const BOX_TONE = [
   'bg-neutral-300 text-neutral-700 dark:bg-(--hub-border) dark:text-faint',
   'bg-amber-500/20 text-status-warning-text dark:text-status-warning-text',
@@ -150,25 +170,40 @@ const BOX_TONE = [
 
 /** Leitner box chip: the box number, tinted by maturity. */
 function BoxChip({ box }: { box: 1 | 2 | 3 | 4 | 5 }) {
+  const t = useT()
   return (
     <span
       className={`grid h-6 w-6 shrink-0 place-items-center rounded-full text-xs font-bold ${BOX_TONE[box - 1]}`}
-      title={`Leitner box ${box} (${BOX_LABEL[box - 1]})`}
+      title={t('l7.decks.box.chipTitle', { box, label: t(`l7.decks.box.${box}`) })}
     >
       {box}
     </span>
   )
 }
 
+/** Translator bound to the stored locale, for the editor components below that render copy. */
+function useT() {
+  return useAppTranslator().t
+}
+
 export default function DecksPage() {
   const qc = useQueryClient()
   const router = useRouter()
+  // First hook of the body, so every use below is after the declaration: the share mutation, the
+  // Leitner memo and the deck rows all call it, and a const declared after its first use is a TDZ
+  // error even when the use sits inside a callback that runs later.
+  const t = useT()
   const [activeDeck, setActiveDeck] = useState<number | null>(null)
   const [newDeckName, setNewDeckName] = useState('')
   const [filterTags, setFilterTags] = useState('')
   const [filterState, setFilterState] = useState('')
+  // Text order (spec 10.40 LCL-001/LCL-003): the list route sorts with the reader's collation,
+  // so the same deck reads the same way on every device. `created` keeps the newest-first list.
+  const [sortOrder, setSortOrder] = useState<'created' | 'text-asc' | 'text-desc'>('created')
+  const sortLocale = useStoredSetting<string>('language.locale')
   const [editing, setEditing] = useState<CardRow | 'new' | null>(null)
   const [bulkOpen, setBulkOpen] = useState(false)
+  const [replaceOpen, setReplaceOpen] = useState(false)
   const [aiOpen, setAiOpen] = useState(false)
   const [doctorDeckId, setDoctorDeckId] = useState<number | null>(null)
   const [interleaveOpen, setInterleaveOpen] = useState(false)
@@ -195,36 +230,40 @@ export default function DecksPage() {
     onSuccess: (data) => {
       void navigator.clipboard
         ?.writeText(data.shareString)
-        .then(() =>
-          setShareNote('Share string copied. Paste it on another device (Online → Import).'),
-        )
-        .catch(() =>
-          setShareNote('Copy failed — the share string is shown in the browser console.'),
-        )
+        .then(() => setShareNote(t('l7.decks.share.copied')))
+        .catch(() => setShareNote(t('l7.decks.share.copyFailed')))
       if (!navigator.clipboard) {
         // Clipboard unavailable: log so the string is still reachable.
         console.log('[share] deck share string:', data.shareString)
-        setShareNote('Clipboard unavailable — share string printed to the console.')
+        setShareNote(t('l7.decks.share.noClipboard'))
       }
       setTimeout(() => setShareNote(null), 6000)
     },
     onError: (err) => {
-      setShareNote(err instanceof Error ? err.message : 'Export failed')
+      setShareNote(err instanceof Error ? err.message : t('l7.decks.exportFailed'))
       setTimeout(() => setShareNote(null), 6000)
     },
   })
 
   const decks = useQuery<{ decks: DeckInfo[] }>({
     queryKey: queryKeys.decks,
-    queryFn: () => apiGet<{ decks: DeckInfo[] }>('/api/decks'),
+    queryFn: () =>
+      apiGet<{ decks: DeckInfo[] }>('/api/decks', {
+        offsetMinutes: new Date().getTimezoneOffset(),
+      }),
   })
   const cards = useQuery<{ cards: CardRow[] }>({
-    queryKey: ['cards', activeDeck, filterTags, filterState],
+    queryKey: ['cards', activeDeck, filterTags, filterState, sortOrder, sortLocale],
     queryFn: () => {
       const params = new URLSearchParams()
       if (activeDeck) params.set('deckId', String(activeDeck))
       if (filterTags) params.set('tags', filterTags)
       if (filterState !== '') params.set('state', filterState)
+      if (sortOrder !== 'created') {
+        params.set('sort', 'text')
+        params.set('dir', sortOrder === 'text-desc' ? 'desc' : 'asc')
+        params.set('locale', sortLocale || 'en')
+      }
       return apiGet<{ cards: CardRow[] }>(`/api/cards?${params}`)
     },
   })
@@ -234,13 +273,19 @@ export default function DecksPage() {
   const leitnerBoxes: LeitnerBoxData[] = useMemo(() => {
     const counts = leitnerHistogram(cards.data?.cards ?? [])
     const titles = [
-      'New / Learning',
-      'Apprentice (Young)',
-      'Solidifying (Young)',
-      'Proficient (Mature)',
-      'Mastered (Permanent)',
+      t('l7.decks.box.1'),
+      t('l7.decks.box.2'),
+      t('l7.decks.box.3'),
+      t('l7.decks.box.4'),
+      t('l7.decks.box.5'),
     ]
-    const intervals = ['1 day', '3 days', '7 days', '14 days', '30+ days']
+    const intervals = [
+      t('l7.decks.interval.d1'),
+      t('l7.decks.interval.d3'),
+      t('l7.decks.interval.d7'),
+      t('l7.decks.interval.d14'),
+      t('l7.decks.interval.d30'),
+    ]
     const retentions = [0.65, 0.75, 0.85, 0.92, 0.98]
 
     return counts.map((count, i) => ({
@@ -250,7 +295,7 @@ export default function DecksPage() {
       interval: intervals[i] ?? '—',
       estimatedRetention: retentions[i],
     }))
-  }, [cards.data?.cards])
+  }, [cards.data?.cards, t])
 
   const displayedCards = useMemo(() => {
     const list = cards.data?.cards ?? []
@@ -267,13 +312,12 @@ export default function DecksPage() {
   })
   const [optionsDeckId, setOptionsDeckId] = useState<number | null>(null)
   const locale = useStoredSetting<string>('language.locale')
-  const t = useMemo(() => createTranslator(locale), [locale])
   // Pausing a deck until a day (spec 10.35 CFD-001): the dialog names the deck and asks for the day
   // it comes back. The pause writes nothing to a card, so there is no confirmation for a data change.
   const [pauseFor, setPauseFor] = useState<{ id: number; name: string } | null>(null)
   const [pauseUntil, setPauseUntil] = useState('')
   const [pauseNote, setPauseNote] = useState<string | null>(null)
-  const optionsLabel = useMemo(() => createTranslator(locale).t('l6.deckOptions.button'), [locale])
+  const optionsLabel = useAppTranslator(locale).t('l6.deckOptions.button')
   const optionsDeck = decks.data?.decks.find((d) => d.id === optionsDeckId) ?? null
   const patchDeck = useMutation({
     mutationFn: (payload: {
@@ -299,12 +343,15 @@ export default function DecksPage() {
     onSuccess: (res) => {
       if (res.mode === 'optimize' && res.optimization?.status === 'insufficient_data') {
         setDeckFsrsNote(
-          `Need ≥${res.optimization.minRequired} deck reviews to optimize (${res.optimization.sampleCount} so far).`,
+          t('l7.decks.fsrs.needMore', {
+            min: res.optimization.minRequired,
+            count: res.optimization.sampleCount,
+          }),
         )
       } else if (res.mode === 'reset') {
-        setDeckFsrsNote('Reset deck to global FSRS-6 weights.')
+        setDeckFsrsNote(t('l7.decks.fsrs.reset'))
       } else {
-        setDeckFsrsNote('Deck FSRS-6 weights updated.')
+        setDeckFsrsNote(t('l7.decks.fsrs.updated'))
       }
       void qc.invalidateQueries({ queryKey: queryKeys.decks })
     },
@@ -339,12 +386,12 @@ export default function DecksPage() {
       setPauseNote(null)
       void qc.invalidateQueries({ queryKey: queryKeys.decks })
     },
-    onError: () => setPauseNote(t.t('l11b.pause.failed')),
+    onError: () => setPauseNote(t('l11b.pause.failed')),
   })
   const endPause = useMutation({
     mutationFn: (id: number) => apiSend(`/api/decks/${id}/pause`, 'DELETE'),
     onSuccess: () => void qc.invalidateQueries({ queryKey: queryKeys.decks }),
-    onError: () => setPauseNote(t.t('l11b.pause.endFailed')),
+    onError: () => setPauseNote(t('l11b.pause.endFailed')),
   })
 
   const deckName = (id: number) => decks.data?.decks.find((d) => d.id === id)?.name ?? `deck ${id}`
@@ -356,12 +403,12 @@ export default function DecksPage() {
   if (decks.isError) {
     return (
       <div className="space-y-4">
-        <PageHeader title="Decks & Cards" />
-        <Callout tone="danger" title="Couldn't load decks">
+        <PageHeader title={t('l7.decks.title')} />
+        <Callout tone="danger" title={t('l7.decks.loadError')}>
           <div className="mt-1 flex items-center gap-3">
             <span>{(decks.error as Error).message}</span>
             <Button variant="secondary" onClick={() => void decks.refetch()}>
-              Try again
+              {t('l7.decks.retry')}
             </Button>
           </div>
         </Callout>
@@ -371,8 +418,8 @@ export default function DecksPage() {
 
   if (!decks.data) {
     return (
-      <div className="space-y-4" aria-busy="true" aria-label="Loading decks">
-        <PageHeader title="Decks & Cards" />
+      <div className="space-y-4" aria-busy="true" aria-label={t('l7.decks.loading')}>
+        <PageHeader title={t('l7.decks.title')} />
         <div className="flex gap-2">
           <Skeleton className="h-9 w-28" />
           <Skeleton className="h-9 w-28" />
@@ -387,6 +434,9 @@ export default function DecksPage() {
     )
   }
 
+  /** A filtered, empty card list is a different screen from a deck with nothing in it yet. */
+  const hasCardFilters = filterTags.trim() !== '' || filterState !== '' || selectedBox !== undefined
+
   return (
     // Entrance choreography: header (beat 0), deck rail (beat 1) and card
     // browser (beat 2) rise + fade in on the clay spring (`staggerDelay`,
@@ -397,16 +447,23 @@ export default function DecksPage() {
     <div className="space-y-4">
       <ClayIn>
         <PageHeader
-          title="Decks & Cards"
+          title={t('l7.decks.title')}
           actions={
             <div className="flex flex-wrap items-center gap-2">
+              {/* The card browser (spec 10.17) is reached from here, not from the nav. */}
+              <Link
+                className="btn-ghost border border-neutral-700 px-3 py-2 text-sm rounded-lg"
+                href="/cards"
+              >
+                {t('cards.browser.title')}
+              </Link>
               <Button
                 variant="primary"
                 onClick={() => setEditing('new')}
                 disabled={!activeDeck}
                 aria-describedby={activeDeck ? undefined : 'decks-select-hint'}
               >
-                <Plus className="h-4 w-4" /> New card
+                <Plus className="h-4 w-4" /> {t('l7.decks.newCard')}
               </Button>
               <Button
                 variant="ghost"
@@ -414,42 +471,52 @@ export default function DecksPage() {
                 disabled={!activeDeck}
                 aria-describedby={activeDeck ? undefined : 'decks-select-hint'}
               >
-                <Wand2 className="h-4 w-4" /> AI generate
+                <Wand2 className="h-4 w-4" /> {t('l7.decks.aiGenerate')}
               </Button>
               <Menu
-                label="More deck tools"
+                label={t('l7.decks.tools.more')}
                 disabled={!activeDeck}
                 items={[
                   {
-                    label: 'Bulk paste cards',
+                    label: t('l11b.replace.menu'),
+                    icon: <Replace className="h-4 w-4" />,
+                    onSelect: () => setReplaceOpen(true),
+                  },
+                  {
+                    label: t('l7.decks.tools.bulk'),
                     icon: <FilePlus2 className="h-4 w-4" />,
                     onSelect: () => setBulkOpen(true),
                   },
                   {
-                    label: 'Deck Doctor',
+                    label: t('l7.decks.tools.doctor'),
                     icon: <Stethoscope className="h-4 w-4 text-ac-text" />,
                     onSelect: () => setDoctorDeckId(activeDeck),
                   },
                   {
-                    label: 'Interleave decks',
+                    label: t('l7.decks.tools.interleave'),
                     icon: <Shuffle className="h-4 w-4 text-status-success-text" />,
                     onSelect: () => setInterleaveOpen(true),
                   },
                   {
-                    label: 'Workload balancer',
+                    label: t('l11b.print.menu'),
+                    icon: <Printer className="h-4 w-4" />,
+                    onSelect: () => router.push(`/print?deckId=${activeDeck}`),
+                  },
+                  {
+                    label: t('l7.decks.tools.workload'),
                     icon: <Gauge className="h-4 w-4 text-status-info-text" />,
                     onSelect: () => router.push('/workload'),
                   },
                 ]}
               >
-                Tools
+                {t('l7.decks.tools')}
               </Menu>
             </div>
           }
         />
         {!activeDeck && (
           <p id="decks-select-hint" className="mt-2 text-sm text-secondary">
-            Select a deck below to add or generate cards.
+            {t('l7.decks.selectHint')}
           </p>
         )}
       </ClayIn>
@@ -464,7 +531,7 @@ export default function DecksPage() {
         <div className="flex gap-2">
           <input
             className="input"
-            placeholder="new deck name…"
+            placeholder={t('l7.decks.newDeckPlaceholder')}
             value={newDeckName}
             onChange={(e) => setNewDeckName(e.target.value)}
           />
@@ -504,46 +571,65 @@ export default function DecksPage() {
               }`}
             >
               <button
-                className="inline-flex items-center text-left focus-visible:ring-2 focus-visible:ring-(--ac-strong) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg) focus-visible:outline-none rounded [@media(pointer:coarse)]:min-h-11"
+                className="inline-flex items-center text-start focus-visible:ring-2 focus-visible:ring-(--ac-strong) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg) focus-visible:outline-none rounded [@media(pointer:coarse)]:min-h-11"
                 onClick={() => {
                   setActiveDeck(d.id)
                   setDeckFsrsNote(null)
                 }}
               >
+                {d.color ? (
+                  <span
+                    aria-hidden
+                    className={`me-1.5 inline-block h-2.5 w-2.5 rounded-full ${deckColorChip(d.color)}`}
+                  />
+                ) : null}
                 {d.emoji} {d.name}
-                <span className="ml-2 text-xs text-tertiary">
+                <span className="ms-2 text-xs text-tertiary">
                   {d.due}/{d.total} due
                 </span>
                 {d.desiredRetention !== null && (
-                  <span className="ml-1.5 rounded bg-indigo-500/15 px-1.5 py-0.5 text-xs text-ac-text dark:text-indigo-400">
+                  <span className="ms-1.5 rounded bg-indigo-500/15 px-1.5 py-0.5 text-xs text-ac-text dark:text-indigo-400">
                     {Math.round(d.desiredRetention * 100)}%
                   </span>
                 )}
+                {d.dailyGoal ? (
+                  <span
+                    className="ms-1.5 rounded bg-amber-500/15 px-1.5 py-0.5 text-xs text-status-warning-text"
+                    title={t('l11b.goal.rowTitle')}
+                  >
+                    <GoalRing
+                      done={d.reviewsToday ?? 0}
+                      goal={d.dailyGoal}
+                      label={t('l11b.goal.rowTitle')}
+                    />
+                    {d.reviewsToday ?? 0}/{d.dailyGoal}
+                  </span>
+                ) : null}
                 {d.hasCustomWeights && (
-                  <span className="ml-1 rounded bg-emerald-500/15 px-1.5 py-0.5 text-xs text-status-success-text">
+                  <span className="ms-1 rounded bg-emerald-500/15 px-1.5 py-0.5 text-xs text-status-success-text">
                     21w
                   </span>
                 )}
                 {d.delayedFeedback && (
                   <span
-                    className="ml-1 rounded bg-amber-500/15 px-1.5 py-0.5 text-xs text-status-warning-text"
-                    title="Delayed feedback (Butler & Roediger 2008): grades are committed blind; corrections restudied next session"
+                    className="ms-1 rounded bg-amber-500/15 px-1.5 py-0.5 text-xs text-status-warning-text"
+                    title={t('l7.decks.delayedFeedback')}
                   >
-                    <Hourglass className="h-3.5 w-3.5" aria-hidden /> blind
+                    <Hourglass className="h-3.5 w-3.5" aria-hidden /> {t('l7.decks.blindChip')}
                   </span>
                 )}
                 {d.pausedUntil && (
                   <span
-                    className="ml-1 rounded bg-sky-500/15 px-1.5 py-0.5 text-xs text-status-info-text"
-                    title={t.t('l11b.pause.body')}
+                    className="ms-1 rounded bg-sky-500/15 px-1.5 py-0.5 text-xs text-status-info-text"
+                    title={t('l11b.pause.body')}
                   >
                     <Pause className="h-3.5 w-3.5" aria-hidden />{' '}
-                    {t.t('l11b.pause.badge', { date: d.pausedUntil })}
+                    {t('l11b.pause.badge', { date: d.pausedUntil })}
                   </span>
                 )}
               </button>
               <IconButton
-                label={d.pausedUntil ? t.t('l11b.pause.end') : t.t('l11b.pause.button')}
+                label={d.pausedUntil ? t('l11b.pause.end') : t('l11b.pause.button')}
                 onClick={() => {
                   setPauseNote(null)
                   if (d.pausedUntil) endPause.mutate(d.id)
@@ -573,11 +659,16 @@ export default function DecksPage() {
 
         {selectedDeckObj && (
           <div className="flex flex-wrap items-center gap-3 rounded-lg border border-neutral-200 p-2.5 text-xs dark:border-(--hub-border)">
-            <span className="font-medium text-secondary">Deck FSRS-6 preset:</span>
+            <DeckExportToggle
+              deckId={selectedDeckObj.id}
+              exportable={(selectedDeckObj as { exportable?: boolean }).exportable !== false}
+              onChanged={() => void decks.refetch()}
+            />
+            <span className="font-medium text-secondary">{t('l7.decks.fsrsPreset')}</span>
             <SelectField
-              label="Retention"
+              label={t('l7.decks.retention')}
               className="w-40"
-              title="Deck FSRS-6 preset"
+              title={t('l7.decks.fsrsPresetTitle')}
               value={
                 selectedDeckObj.desiredRetention === null
                   ? 'inherit'
@@ -591,13 +682,25 @@ export default function DecksPage() {
                 })
               }}
             >
-              <option value="inherit">Global default</option>
+              <option value="inherit">{t('l7.decks.globalDefault')}</option>
               {[80, 85, 88, 90, 92, 95].map((pct) => (
                 <option key={pct} value={String(pct)}>
                   {pct}%
                 </option>
               ))}
             </SelectField>
+            <DeckColorPicker
+              deckId={selectedDeckObj.id}
+              color={selectedDeckObj.color ?? null}
+              onChanged={invalidate}
+            />
+            <DeckPresetControls
+              deckId={selectedDeckObj.id}
+              deckOptions={deckOptionsOf(selectedDeckObj)}
+              presetId={selectedDeckObj.presetId ?? null}
+              onChanged={invalidate}
+            />
+            <DeckResetSettings deckId={selectedDeckObj.id} onChanged={() => void decks.refetch()} />
             <Button variant="secondary" onClick={() => setOptionsDeckId(selectedDeckObj.id)}>
               <SlidersHorizontal className="h-4 w-4" aria-hidden /> {optionsLabel}
             </Button>
@@ -654,30 +757,48 @@ export default function DecksPage() {
         <div className="flex flex-wrap items-center gap-2">
           <Layers className="h-4 w-4 text-tertiary" />
           <span className="text-sm font-medium">
-            {activeDeck ? deckName(activeDeck) : 'All decks'}
+            {activeDeck ? deckName(activeDeck) : t('l7.decks.allDecks')}
           </span>
           <input
             className="input max-w-[200px]"
-            placeholder="tag filter (comma-sep)"
+            placeholder={t('l7.decks.tagFilter')}
             value={filterTags}
             onChange={(e) => setFilterTags(e.target.value)}
           />
           <SelectField
-            label="State"
+            label={t('l7.decks.state')}
             className="max-w-[180px]"
             value={filterState}
             onChange={(e) => setFilterState(e.target.value)}
           >
-            <option value="">any state</option>
-            <option value="0">new</option>
-            <option value="1">learning</option>
-            <option value="2">review</option>
-            <option value="3">relearning</option>
+            <option value="">{t('l7.decks.state.any')}</option>
+            <option value="0">{t('l7.decks.state.new')}</option>
+            <option value="1">{t('l7.decks.state.learning')}</option>
+            <option value="2">{t('l7.decks.state.review')}</option>
+            <option value="3">{t('l7.decks.state.relearning')}</option>
           </SelectField>
-          <span className="ml-auto text-xs text-tertiary">
+          {/* The ordering rule is stated here, not left invisible: an order nobody can explain
+              reads as a bug (spec 10.40 LCL-001 rule 1). */}
+          <SelectField
+            label={t('l7.decks.sort')}
+            hint={t('l7.decks.sort.rule')}
+            className="max-w-[240px]"
+            title={t('l7.decks.sort.rule')}
+            value={sortOrder}
+            onChange={(e) => setSortOrder(e.target.value as 'created' | 'text-asc' | 'text-desc')}
+          >
+            <option value="created">{t('l7.decks.sort.newest')}</option>
+            <option value="text-asc">{t('l7.decks.sort.textAsc')}</option>
+            <option value="text-desc">{t('l7.decks.sort.textDesc')}</option>
+          </SelectField>
+          <span className="ms-auto text-xs text-tertiary">
             {selectedBox
-              ? `${displayedCards.length} of ${cards.data?.cards.length ?? 0} cards (Box ${selectedBox})`
-              : `${cards.data?.cards.length ?? 0} cards`}
+              ? t('l7.decks.count.box', {
+                  shown: displayedCards.length,
+                  total: cards.data?.cards.length ?? 0,
+                  box: selectedBox,
+                })
+              : t('l7.decks.count.all', { count: cards.data?.cards.length ?? 0 })}
           </span>
         </div>
         {(cards.data?.cards.length ?? 0) > 0 && (
@@ -705,6 +826,7 @@ export default function DecksPage() {
                 <span className="rounded bg-neutral-100 px-1.5 py-0.5 text-xs uppercase tracking-wide text-tertiary dark:bg-(--hub-panel-2)">
                   {card.type}
                 </span>
+                <CardNoteMark has={Boolean(card.note)} />
                 <span className="text-xs text-tertiary sm:hidden">
                   {card.suspended ? 'suspended' : `due ${card.due.slice(0, 10)}`}
                 </span>
@@ -741,8 +863,20 @@ export default function DecksPage() {
             </div>
           ))}
           {cards.data && cards.data.cards.length === 0 && (
-            <EmptyState title="No cards here" icon={<Layers className="h-8 w-8" />}>
-              No cards match — create one or loosen the filters.
+            <EmptyState
+              title={
+                hasCardFilters ? t('l7.decks.empty.filtered.title') : t('l7.decks.empty.deck.title')
+              }
+              icon={<Layers className="h-8 w-8" />}
+              action={
+                hasCardFilters ? undefined : (
+                  <Button variant="primary" onClick={() => setEditing('new')}>
+                    <Plus className="h-4 w-4" /> {t('l7.decks.addFirst')}
+                  </Button>
+                )
+              }
+            >
+              {hasCardFilters ? t('l7.decks.empty.filtered.body') : t('l7.decks.empty.deck.body')}
             </EmptyState>
           )}
         </div>
@@ -754,6 +888,13 @@ export default function DecksPage() {
           existing={editing === 'new' ? null : editing}
           onClose={() => setEditing(null)}
           onSaved={invalidate}
+        />
+      )}
+      {replaceOpen && activeDeck && (
+        <BulkReplaceDialog
+          deckId={activeDeck}
+          onClose={() => setReplaceOpen(false)}
+          onRan={invalidate}
         />
       )}
       {bulkOpen && activeDeck && (
@@ -803,13 +944,13 @@ export default function DecksPage() {
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>
-              {t.t('l11b.pause.title', { name: pauseFor?.name ?? '' })}
+              {t('l11b.pause.title', { name: pauseFor?.name ?? '' })}
             </AlertDialogTitle>
-            <AlertDialogDescription>{t.t('l11b.pause.body')}</AlertDialogDescription>
+            <AlertDialogDescription>{t('l11b.pause.body')}</AlertDialogDescription>
           </AlertDialogHeader>
           <div className="space-y-1 py-2">
             <label className="text-sm text-secondary" htmlFor="deck-pause-until">
-              {t.t('l11b.pause.until')}
+              {t('l11b.pause.until')}
             </label>
             <input
               id="deck-pause-until"
@@ -818,7 +959,7 @@ export default function DecksPage() {
               value={pauseUntil}
               onChange={(e) => setPauseUntil(e.target.value)}
             />
-            <p className="text-xs text-faint">{t.t('l11b.pause.openEnded')}</p>
+            <p className="text-xs text-faint">{t('l11b.pause.openEnded')}</p>
             {pauseNote ? (
               <p role="alert" className="text-sm text-danger-text">
                 {pauseNote}
@@ -826,19 +967,19 @@ export default function DecksPage() {
             ) : null}
           </div>
           <AlertDialogFooter>
-            <AlertDialogCancel>{t.t('l11b.pause.cancel')}</AlertDialogCancel>
+            <AlertDialogCancel>{t('l11b.pause.cancel')}</AlertDialogCancel>
             <AlertDialogAction
               onClick={(e) => {
                 if (!pauseFor) return
                 if (!pauseUntil) {
                   e.preventDefault()
-                  setPauseNote(t.t('l11b.pause.needDate'))
+                  setPauseNote(t('l11b.pause.needDate'))
                   return
                 }
                 pauseDeck.mutate({ id: pauseFor.id, until: pauseUntil })
               }}
             >
-              {t.t('l11b.pause.confirm')}
+              {t('l11b.pause.confirm')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -854,22 +995,21 @@ export default function DecksPage() {
           <AlertDialogHeader>
             <AlertDialogTitle>
               {confirmAction?.kind === 'card'
-                ? 'Delete card?'
+                ? t('l7.decks.confirm.deleteCard')
                 : confirmAction?.kind === 'weights'
-                  ? 'Reset deck weights?'
-                  : 'Delete deck?'}
+                  ? t('l7.decks.confirm.resetWeights')
+                  : t('l7.decks.confirm.deleteDeck')}
             </AlertDialogTitle>
             <AlertDialogDescription>
               {confirmAction?.kind === 'deck' &&
-                `Deleting “${confirmAction.name}” removes its cards. Your review history is kept.`}
-              {confirmAction?.kind === 'card' &&
-                'This card is removed from the deck and stops returning in reviews.'}
+                t('l7.decks.confirm.deleteDeckBody', { name: confirmAction.name })}
+              {confirmAction?.kind === 'card' && t('l7.decks.confirm.deleteCardBody')}
               {confirmAction?.kind === 'weights' &&
-                `Resetting “${confirmAction.name}” reverts it to the global FSRS-6 weights. You can re-optimize any time.`}
+                t('l7.decks.confirm.resetWeightsBody', { name: confirmAction.name })}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel>Cancel</AlertDialogCancel>
+            <AlertDialogCancel>{t('l7.decks.cancel')}</AlertDialogCancel>
             <AlertDialogAction
               variant="destructive"
               onClick={() => {
@@ -888,7 +1028,9 @@ export default function DecksPage() {
                     : deleteCard.isPending
               }
             >
-              {confirmAction?.kind === 'weights' ? 'Reset weights' : 'Delete'}
+              {confirmAction?.kind === 'weights'
+                ? t('l7.decks.resetWeights')
+                : t('l7.decks.delete')}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -924,12 +1066,41 @@ function CardEditorModal({
   onClose: () => void
   onSaved: () => void
 }) {
+  const t = useT()
   const [type, setType] = useState<CardFormat>(existing?.type ?? 'basic')
   const [draft, setDraft] = useState<CardContent>(existing?.content ?? {})
   const [tags, setTags] = useState((existing?.tags ?? []).join(', '))
   const [source, setSource] = useState(existing?.source ?? '')
   const [lint, setLint] = useState<LintResult[] | null>(null)
   const [errors, setErrors] = useState<string[]>([])
+  // The draft's key is per card, or per new-card session, so two open cards never share one
+  // (CEU-001.1). The saved state is remembered as a fingerprint so an edit from another device
+  // surfaces as a choice instead of a silent overwrite (CEU-001.3).
+  const storageKey = draftKey(existing ? existing.id : 'new', deckId)
+  const savedState = existing ? JSON.stringify(existing.content) : null
+  const [offer, setOffer] = useState<{
+    offer: 'none' | 'restore' | 'conflict'
+    draft: CardDraft | null
+  }>({ offer: 'none', draft: null })
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    setOffer(draftOffer(window.localStorage, storageKey, savedState))
+  }, [storageKey, savedState])
+
+  // A draft exists only once the learner has written something. Saving on mount would leave a draft
+  // behind just for opening a card, and the bar would then offer "unsaved work" that nobody wrote.
+  const initialSnapshot = useRef<string | null>(null)
+  useEffect(() => {
+    if (typeof window === 'undefined') return
+    const snapshot = JSON.stringify({ type, content: draft, tags, source })
+    if (initialSnapshot.current === null) {
+      initialSnapshot.current = snapshot
+      return
+    }
+    if (snapshot === initialSnapshot.current) return
+    saveDraft(window.localStorage, storageKey, { type, content: draft, tags, source }, savedState)
+  }, [storageKey, savedState, type, draft, tags, source])
 
   const save = useMutation({
     mutationFn: async () => {
@@ -959,6 +1130,8 @@ function CardEditorModal({
       if (data.ok) {
         setLint(data.lint ?? [])
         setErrors([])
+        if (typeof window !== 'undefined') clearDraft(window.localStorage, storageKey)
+        setOffer({ offer: 'none', draft: null })
         onSaved()
       } else {
         setErrors(data.issues ?? [data.error ?? 'save failed'])
@@ -976,9 +1149,14 @@ function CardEditorModal({
       <div className="panel max-h-[90vh] w-full max-w-2xl space-y-4 overflow-y-auto">
         <div className="flex items-center justify-between">
           <h2 className="text-lg font-bold">
-            {existing ? `Edit card #${existing.id}` : 'New card'}
+            {existing ? t('l7.decks.editCard', { id: existing.id }) : t('l7.decks.newCard')}
           </h2>
-          <Button variant="ghost" className="px-2" onClick={onClose} aria-label="Close dialog">
+          <Button
+            variant="ghost"
+            className="px-2"
+            onClick={onClose}
+            aria-label={t('l7.decks.closeDialog')}
+          >
             <X className="h-4 w-4" aria-hidden />
           </Button>
         </div>
@@ -998,6 +1176,27 @@ function CardEditorModal({
           ))}
         </div>
 
+        {offer.offer !== 'none' && offer.draft ? (
+          <CardDraftBar
+            takenAt={offer.draft.takenAt}
+            conflict={offer.offer === 'conflict'}
+            onRestore={() => {
+              const saved = offer.draft?.content as
+                | { type?: CardFormat; content?: CardContent; tags?: string[]; source?: string }
+                | undefined
+              if (saved?.content) setDraft(saved.content)
+              if (saved?.type) setType(saved.type)
+              if (Array.isArray(saved?.tags)) setTags(saved.tags.join(', '))
+              if (typeof saved?.source === 'string') setSource(saved.source)
+              setOffer({ offer: 'none', draft: null })
+            }}
+            onDiscard={() => {
+              if (typeof window !== 'undefined') clearDraft(window.localStorage, storageKey)
+              setOffer({ offer: 'none', draft: null })
+            }}
+          />
+        ) : null}
+
         <FormatEditor type={type} draft={draft} setDraft={setDraft} />
 
         <div className="grid gap-3 sm:grid-cols-2">
@@ -1006,12 +1205,12 @@ function CardEditorModal({
             <input className="input" value={tags} onChange={(e) => setTags(e.target.value)} />
           </div>
           <div>
-            <div className="label mb-1">source</div>
+            <div className="label mb-1">{t('l7.decks.source')}</div>
             <input
               className="input"
               value={source}
               onChange={(e) => setSource(e.target.value)}
-              placeholder="lecture-3 / pdf:…"
+              placeholder={t('l7.decks.sourcePlaceholder')}
             />
           </div>
         </div>
@@ -1024,21 +1223,28 @@ function CardEditorModal({
           </div>
         )}
         {!clientValidation.ok && errors.length === 0 && (
-          <div className="text-xs text-tertiary">incomplete: {clientValidation.errors[0]}</div>
+          <div className="text-xs text-tertiary">
+            {t('l7.decks.incomplete', { reason: clientValidation.errors[0] })}
+          </div>
         )}
+
+        {existing ? <CardNoteEditor cardId={existing.id} /> : null}
 
         {lint && <LintPanel lint={lint} />}
 
+        {existing ? <CardVersions cardId={existing.id} onRestored={onSaved} /> : null}
+        {existing ? <CardHistory cardId={existing.id} /> : null}
+
         <div className="flex justify-end gap-2">
           <Button variant="ghost" onClick={onClose}>
-            Close
+            {t('l7.decks.close')}
           </Button>
           <Button
             variant="primary"
             disabled={!clientValidation.ok || save.isPending}
             onClick={() => save.mutate()}
           >
-            {existing ? 'Save changes' : 'Create card'}
+            {existing ? t('l7.decks.saveChanges') : t('l7.decks.createCard')}
           </Button>
         </div>
       </div>
@@ -1047,6 +1253,7 @@ function CardEditorModal({
 }
 
 function LintPanel({ lint }: { lint: LintResult[] }) {
+  const t = useT()
   if (lint.length === 0) return null
   const sevColor: Record<LintResult['severity'], string> = {
     error: 'border-rose-500/40 bg-rose-500/10 text-danger-text',
@@ -1055,7 +1262,7 @@ function LintPanel({ lint }: { lint: LintResult[] }) {
   }
   return (
     <div className="space-y-1.5">
-      <div className="label">Wozniak linter</div>
+      <div className="label">{t('l7.decks.linter')}</div>
       {lint.map((l, i) => (
         <div key={i} className={`rounded-lg border p-2 text-xs ${sevColor[l.severity]}`}>
           <span className="font-medium">{l.ruleId}</span> — {l.message}
@@ -1077,6 +1284,7 @@ function FormatEditor({
   draft: CardContent
   setDraft: (c: CardContent) => void
 }) {
+  const t = useT()
   const patch = (key: keyof CardContent, value: unknown) =>
     setDraft({ [key]: value } as CardContent)
 
@@ -1086,13 +1294,13 @@ function FormatEditor({
       <div className="space-y-2">
         <input
           className="input"
-          placeholder="front (question)"
+          placeholder={t('l7.decks.field.front')}
           value={v.front}
           onChange={(e) => patch('basic', { ...v, front: e.target.value })}
         />
         <input
           className="input"
-          placeholder="back (answer)"
+          placeholder={t('l7.decks.field.back')}
           value={v.back}
           onChange={(e) => patch('basic', { ...v, back: e.target.value })}
         />
@@ -1103,9 +1311,7 @@ function FormatEditor({
         <div>
           <textarea
             className="input min-h-[56px] text-sm"
-            placeholder={
-              'Alternate phrasings — one per line (optional).\nEach review shows the next phrasing so recall can\u2019t key on the wording.'
-            }
+            placeholder={t('l7.decks.field.variantsBasic')}
             value={(v.variants ?? []).join('\n')}
             onChange={(e) => {
               const variants = e.target.value
@@ -1117,8 +1323,8 @@ function FormatEditor({
           />
           <p className="mt-1 text-xs text-tertiary">
             {(v.variants?.length ?? 0) > 0
-              ? `${v.variants!.length} alternate phrasing(s) — rotations every review`
-              : 'desirable difficulty: vary how the question is asked'}
+              ? t('l7.decks.variants.count', { count: v.variants!.length })
+              : t('l7.decks.variants.hint')}
           </p>
         </div>
       </div>
@@ -1132,9 +1338,7 @@ function FormatEditor({
       <div className="space-y-2">
         <textarea
           className="input min-h-[80px]"
-          placeholder={
-            'Use {{c1::answer}} markers — e.g. The capital of {{c1::France}} is {{c2::Paris}}.'
-          }
+          placeholder={t('l7.decks.field.clozeHint')}
           value={v?.text ?? ''}
           onChange={(e) => {
             const p = parseCloze(e.target.value)
@@ -1146,7 +1350,7 @@ function FormatEditor({
             {'{{c1::answer}}'}
           </code>
           <span>mark each deletion; hint with {'{{c1::answer::hint}}'}</span>
-          {parsed && <span>{parsed.answers.length} answer(s) detected</span>}
+          {parsed && <span>{t('l7.decks.cloze.detected', { count: parsed.answers.length })}</span>}
         </div>
         {v?.mode && (
           <div className="flex gap-2 text-xs">
@@ -1171,7 +1375,7 @@ function FormatEditor({
       <div className="space-y-2">
         <input
           className="input"
-          placeholder="question"
+          placeholder={t('l7.decks.field.question')}
           value={v.question}
           onChange={(e) => patch('mcq', { ...v, question: e.target.value })}
         />
@@ -1182,11 +1386,11 @@ function FormatEditor({
               name="mcq-correct"
               checked={v.correctIndex === i}
               onChange={() => patch('mcq', { ...v, correctIndex: i })}
-              title="correct answer"
+              title={t('l7.decks.field.correctAnswer')}
             />
             <input
               className="input"
-              placeholder={`option ${String.fromCharCode(65 + i)}`}
+              placeholder={t('l7.decks.field.option', { letter: String.fromCharCode(65 + i) })}
               value={opt}
               onChange={(e) => {
                 const options = [...v.options]
@@ -1212,18 +1416,18 @@ function FormatEditor({
           </div>
         ))}
         <Button variant="ghost" onClick={() => patch('mcq', { ...v, options: [...v.options, ''] })}>
-          <Plus className="h-3.5 w-3.5" /> option
+          <Plus className="h-3.5 w-3.5" /> {t('l7.decks.addOption')}
         </Button>
         <input
           className="input"
-          placeholder="rationale (optional)"
+          placeholder={t('l7.decks.field.rationale')}
           value={v.rationale ?? ''}
           onChange={(e) => patch('mcq', { ...v, rationale: e.target.value })}
         />
         <div>
           <textarea
             className="input min-h-[50px] text-sm"
-            placeholder={'Alternate question phrasings — one per line (optional).'}
+            placeholder={t('l7.decks.field.variantsShort')}
             value={(v.variants ?? []).join('\n')}
             onChange={(e) => {
               const variants = e.target.value
@@ -1249,13 +1453,13 @@ function FormatEditor({
       <div className="space-y-2">
         <input
           className="input"
-          placeholder="question"
+          placeholder={t('l7.decks.field.question')}
           value={v.question}
           onChange={(e) => patch('typein', { ...v, question: e.target.value })}
         />
         <input
           className="input"
-          placeholder="accepted answers, comma-separated"
+          placeholder={t('l7.decks.field.accepted')}
           value={v.acceptedAnswers.join(', ')}
           onChange={(e) =>
             patch('typein', {
@@ -1270,7 +1474,7 @@ function FormatEditor({
         <div>
           <textarea
             className="input min-h-[50px] text-sm"
-            placeholder={'Alternate question phrasings — one per line (optional).'}
+            placeholder={t('l7.decks.field.variantsShort')}
             value={(v.variants ?? []).join('\n')}
             onChange={(e) => {
               const variants = e.target.value
@@ -1300,13 +1504,13 @@ function FormatEditor({
       <div className="space-y-2">
         <input
           className="input"
-          placeholder="theorem name"
+          placeholder={t('l7.decks.field.theorem')}
           value={v.theorem}
           onChange={(e) => patch('proof_step', { ...v, theorem: e.target.value })}
         />
         <textarea
           className="input min-h-[80px]"
-          placeholder="proof steps, one per line"
+          placeholder={t('l7.decks.field.proofSteps')}
           value={v.proofSteps.join('\n')}
           onChange={(e) => {
             const steps = e.target.value.split('\n')
@@ -1339,7 +1543,7 @@ function FormatEditor({
         </div>
         <input
           className="input"
-          placeholder="source lemma (optional)"
+          placeholder={t('l7.decks.field.sourceLemma')}
           value={v.sourceLemma ?? ''}
           onChange={(e) => patch('proof_step', { ...v, sourceLemma: e.target.value })}
         />
@@ -1353,25 +1557,25 @@ function FormatEditor({
       <div className="space-y-2">
         <input
           className="input"
-          placeholder="example sentence"
+          placeholder={t('l7.decks.field.exampleSentence')}
           value={v.sentence}
           onChange={(e) => patch('grammar', { ...v, sentence: e.target.value })}
         />
         <input
           className="input"
-          placeholder="pattern name (e.g. aller + au)"
+          placeholder={t('l7.decks.field.patternName')}
           value={v.pattern}
           onChange={(e) => patch('grammar', { ...v, pattern: e.target.value })}
         />
         <input
           className="input"
-          placeholder="target word blanked in the sentence"
+          placeholder={t('l7.decks.field.blankedWord')}
           value={v.target}
           onChange={(e) => patch('grammar', { ...v, target: e.target.value })}
         />
         <input
           className="input"
-          placeholder="translation (optional)"
+          placeholder={t('l7.decks.field.translation')}
           value={v.translation ?? ''}
           onChange={(e) => patch('grammar', { ...v, translation: e.target.value })}
         />
@@ -1391,6 +1595,7 @@ function OcclusionEditor({
   draft: CardContent
   setDraft: (c: CardContent) => void
 }) {
+  const t = useT()
   const occ = draft.occlusion
   const fileRef = useRef<HTMLInputElement | null>(null)
   const [uploading, setUploading] = useState(false)
@@ -1479,7 +1684,7 @@ function OcclusionEditor({
           >
             <img
               src={`/api/images/${occ.imageId}`}
-              alt="occlusion target"
+              alt={t('l7.decks.occlusion.alt')}
               className="pointer-events-none block w-full"
               draggable={false}
             />
@@ -1506,7 +1711,7 @@ function OcclusionEditor({
               <span className="text-tertiary">rect {i + 1}</span>
               <input
                 className="input max-w-[200px]"
-                placeholder="label (the hidden answer)"
+                placeholder={t('l7.decks.occlusion.label')}
                 value={rect.label ?? ''}
                 onChange={(e) => {
                   const next = rects.map((r) =>
@@ -1553,6 +1758,7 @@ function BasicImageAttach({
   imageId: number | undefined
   onChange: (imageId: number | undefined) => void
 }) {
+  const t = useT()
   const fileRef = useRef<HTMLInputElement | null>(null)
   const [uploading, setUploading] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -1614,7 +1820,7 @@ function BasicImageAttach({
       {imageId != null && (
         <img
           src={`/api/images/${imageId}`}
-          alt="card image"
+          alt={t('l7.decks.image.alt')}
           className="max-h-40 rounded-lg border border-neutral-200 dark:border-(--hub-border)"
         />
       )}
@@ -1634,6 +1840,7 @@ function BulkImportModal({
   onClose: () => void
   onImported: () => void
 }) {
+  const t = useT()
   const [text, setText] = useState('')
   const [result, setResult] = useState<string | null>(null)
 
@@ -1700,22 +1907,26 @@ function BulkImportModal({
     >
       <div className="panel w-full max-w-2xl space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="text-lg font-bold">Bulk create from pasted text</h2>
-          <Button variant="ghost" className="px-2" onClick={onClose} aria-label="Close dialog">
+          <h2 className="text-lg font-bold">{t('l7.decks.bulk.title')}</h2>
+          <Button
+            variant="ghost"
+            className="px-2"
+            onClick={onClose}
+            aria-label={t('l7.decks.closeDialog')}
+          >
             <X className="h-4 w-4" aria-hidden />
           </Button>
         </div>
-        <p className="text-xs text-tertiary">
-          One card per line. Supported: <code>front :: back</code>, <code>front | back</code>, cloze
-          lines with <code>{'{{c1::…}}'}</code> markers.
-        </p>
+        <p className="text-xs text-tertiary">{t('l7.decks.bulk.help')}</p>
         <textarea
           className="input min-h-[200px] font-mono"
           value={text}
           onChange={(e) => setText(e.target.value)}
         />
         <div className="flex items-center justify-between">
-          <span className="text-xs text-tertiary">{parsed.length} cards detected</span>
+          <span className="text-xs text-tertiary">
+            {t('l7.decks.bulk.detected', { count: parsed.length })}
+          </span>
           <div className="flex gap-2">
             <Button variant="ghost" onClick={onClose}>
               Close
@@ -1725,7 +1936,7 @@ function BulkImportModal({
               disabled={parsed.length === 0 || importMutation.isPending}
               onClick={() => importMutation.mutate()}
             >
-              Import
+              {t('l7.decks.import')}
             </Button>
           </div>
         </div>
@@ -1750,6 +1961,7 @@ function AiGenerateModal({
   onClose: () => void
   onGenerated: () => void
 }) {
+  const t = useT()
   const [text, setText] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [needsSetup, setNeedsSetup] = useState(false)
@@ -1815,20 +2027,23 @@ function AiGenerateModal({
       <div className="panel w-full max-w-2xl space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="flex items-center gap-2 text-lg font-bold">
-            <Sparkles className="h-4 w-4 text-status-warning-text" /> Generate cloze cards
+            <Sparkles className="h-4 w-4 text-status-warning-text" /> {t('l7.decks.ai.title')}
           </h2>
-          <Button variant="ghost" className="px-2" onClick={onClose} aria-label="Close dialog">
+          <Button
+            variant="ghost"
+            className="px-2"
+            onClick={onClose}
+            aria-label={t('l7.decks.closeDialog')}
+          >
             <X className="h-4 w-4" aria-hidden />
           </Button>
         </div>
-        <p className="text-xs text-tertiary">
-          Paste study material; the key facts become cloze deletions in this deck.
-        </p>
+        <p className="text-xs text-tertiary">{t('l7.decks.ai.desc')}</p>
         <textarea
           className="input min-h-[180px]"
           value={text}
           onChange={(e) => setText(e.target.value)}
-          placeholder="paste a paragraph from your notes…"
+          placeholder={t('l7.decks.ai.placeholder')}
         />
         {manual ? (
           <>
@@ -1877,7 +2092,7 @@ function AiGenerateModal({
                 disabled={!text.trim() || generate.isPending}
                 onClick={() => generate.mutate()}
               >
-                {generate.isPending ? 'generating…' : 'Generate'}
+                {generate.isPending ? t('l7.decks.ai.generating') : t('l7.decks.ai.generate')}
               </Button>
             </div>
           </>

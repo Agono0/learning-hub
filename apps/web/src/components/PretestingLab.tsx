@@ -155,7 +155,7 @@ export function PretestingLab({ candidates, className }: PretestingLabProps) {
             </span>
             <span
               className={cx(
-                'rounded-full border px-2 py-0.5 text-[10px] font-bold',
+                'rounded-full border px-2 py-0.5 text-10 font-bold',
                 candidate.solidPretest
                   ? 'border-emerald-500/40 bg-emerald-500/10 text-status-success-text'
                   : 'border-amber-500/40 bg-amber-500/10 text-status-warning-text',
@@ -228,7 +228,7 @@ export function PretestingLab({ candidates, className }: PretestingLabProps) {
                 </div>
               </div>
               <div className="rounded-xl border border-slate-700 bg-slate-950 p-3.5">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-faint">
+                <span className="text-10 font-bold uppercase tracking-wider text-faint">
                   Study this now
                 </span>
                 <p className="mt-1.5 text-sm font-semibold text-white">{candidate.target}</p>
@@ -247,7 +247,7 @@ export function PretestingLab({ candidates, className }: PretestingLabProps) {
           {sessionState.phase === 'retest' && (
             <div className="mt-3 space-y-3">
               <div className="rounded-xl border border-sky-500/30 bg-sky-500/10 p-3.5">
-                <span className="text-[10px] font-bold uppercase tracking-wider text-status-info-text">
+                <span className="text-10 font-bold uppercase tracking-wider text-status-info-text">
                   Successive relearning · {active.successfulRecalls}/{active.criterionRecalls}{' '}
                   consecutive recalls
                 </span>
@@ -313,25 +313,25 @@ export function PretestingLab({ candidates, className }: PretestingLabProps) {
       {/* Session telemetry */}
       <div className="grid grid-cols-2 gap-3 text-xs sm:grid-cols-4">
         <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-3 text-center">
-          <span className="block text-[10px] uppercase text-faint">Compliance</span>
+          <span className="block text-10 uppercase text-faint">Compliance</span>
           <span className="font-mono text-lg font-black text-status-success-text">
             {Math.round(report.protocolCompliance * 100)}%
           </span>
         </div>
         <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-3 text-center">
-          <span className="block text-[10px] uppercase text-faint">Mean multiplier</span>
+          <span className="block text-10 uppercase text-faint">Mean multiplier</span>
           <span className="font-mono text-lg font-black text-indigo-300">
             ×{report.meanPredictedMultiplier}
           </span>
         </div>
         <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-3 text-center">
-          <span className="block text-[10px] uppercase text-faint">HC targets</span>
+          <span className="block text-10 uppercase text-faint">HC targets</span>
           <span className="font-mono text-lg font-black text-status-warning-text">
             {report.hypercorrectionTargets.length}
           </span>
         </div>
         <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-3 text-center">
-          <span className="block text-[10px] uppercase text-faint">Relearn queue</span>
+          <span className="block text-10 uppercase text-faint">Relearn queue</span>
           <span className="font-mono text-lg font-black text-status-info-text">
             {report.relearningQueue.length}
           </span>

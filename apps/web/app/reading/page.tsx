@@ -31,9 +31,8 @@ import {
   Video,
   X,
 } from 'lucide-react'
+import { readingGlossList } from '@/lib/reading-gloss'
 import {
-  createTranslator,
-  extractIncidentalGlossTokens,
   noteReaderActivity,
   readingSessionSummary,
   resolveReadingGap,
@@ -53,6 +52,11 @@ import { Badge, Button, Markdown, PageHeader, Sheet, Slider, Tabs } from '@/ui'
 import { queryKeys } from '@/lib/query-keys'
 import { ClayIn, Reveal } from '@/lib/motion'
 import { ReadingLibraryPanel } from '@/components/reading/ReadingLibraryPanel'
+import { LibraryProgressPanel } from '@/components/reading/LibraryProgressPanel'
+import { ReadingPrivacyPanel } from '@/components/reading/ReadingPrivacyPanel'
+import { EpubImportCheck } from '@/components/reading/EpubImportCheck'
+import { ReadingSourceTools } from '@/components/reading/ReadingSourceTools'
+import { GuestSessionBar } from '@/components/reading/GuestSessionBar'
 import {
   libraryRequestUrl,
   mergeLibraryPages,
@@ -61,6 +65,7 @@ import {
   type LibraryPage,
 } from '@/lib/reading-library-state'
 import { useGsapReveal } from '@/lib/useGsapReveal'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface Source {
   id: number
@@ -152,7 +157,7 @@ export default function ReadingPage() {
   // is open, the in-page activity signal feeds it (the OS idle reader is Windows-only), and the
   // shared idle dialog — reused read-only, no tasks-file edits — asks about real gaps on return.
   const locale = useStoredSetting<string>('language.locale')
-  const { t: tIdle } = useMemo(() => createTranslator(locale), [locale])
+  const { t: tIdle } = useAppTranslator(locale)
   const [readingSession, setReadingSession] = useState<ReadingSession | null>(null)
   const [idlePrompt, setIdlePrompt] = useState<IdleClassification | null>(null)
   const sessionRef = useRef<ReadingSession | null>(null)
@@ -294,27 +299,14 @@ export default function ReadingPage() {
     queryFn: () => apiGet('/api/cards?limit=200'),
   })
 
-  const incidentalGloss = useMemo(() => {
-    const text = detail?.source?.content || detail?.fragment?.text || ''
-    if (!text || !vocabCards?.cards) return []
-    const map = new Map<string, { cardId: number; definition: string }>()
-    for (const c of vocabCards.cards) {
-      const front = (c.front || (c.content?.front as string) || '').trim().toLowerCase()
-      const back = (c.back || (c.content?.back as string) || '').trim()
-      if (front && back && front.length > 2) {
-        map.set(front, { cardId: c.id, definition: back })
-      }
-    }
-    const tokens = extractIncidentalGlossTokens(text, map)
-    const matched = tokens.filter((t) => !t.isKnown && t.definition)
-    const unique = new Map<string, { word: string; cardId: number; definition: string }>()
-    for (const m of matched) {
-      if (!unique.has(m.normalized)) {
-        unique.set(m.normalized, { word: m.word, cardId: m.cardId!, definition: m.definition! })
-      }
-    }
-    return Array.from(unique.values())
-  }, [detail?.source?.content, detail?.fragment?.text, vocabCards?.cards])
+  const gloss = useMemo(
+    () =>
+      readingGlossList(
+        detail?.source?.content || detail?.fragment?.text || '',
+        vocabCards?.cards ?? [],
+      ),
+    [detail?.source?.content, detail?.fragment?.text, vocabCards?.cards],
+  )
 
   const recordedFragmentRef = useRef<string>('')
   useEffect(() => {
@@ -375,7 +367,6 @@ export default function ReadingPage() {
   const [triageQueue, setTriageQueue] = useState<Highlight[]>([])
   const [ghostResult, setGhostResult] = useState<string | null>(null)
   const [mineText, setMineText] = useState<string | null>(null)
-  const fileRef = useRef<HTMLInputElement>(null)
 
   const invalidate = () => {
     void qc.invalidateQueries({ queryKey: ['sources'] })
@@ -735,7 +726,7 @@ export default function ReadingPage() {
                 )}
               </div>
               {(resurfaceData?.resurface ?? []).slice(0, 5).map((h) => (
-                <div key={h.id} className="mb-2 border-l-2 border-indigo-500/50 pl-2 text-xs">
+                <div key={h.id} className="mb-2 border-s-2 border-indigo-500/50 ps-2 text-xs">
                   <div className="line-clamp-2 text-secondary">{h.text}</div>
                   <div className="mt-0.5 text-xs text-tertiary">{h.sourceTitle}</div>
                 </div>
@@ -745,6 +736,8 @@ export default function ReadingPage() {
               )}
             </div>
           </aside>
+
+          <GuestSessionBar />
 
           <section className="space-y-3">
             {source && fragment ? (
@@ -825,16 +818,20 @@ export default function ReadingPage() {
                         </span>
                       </div>
                     )}
-                    {incidentalGloss.length > 0 && (
+                    {gloss.items.length > 0 && (
                       <div className="mt-3 rounded-lg border border-indigo-500/30 bg-indigo-500/10 p-2.5 text-xs">
                         <div className="flex items-center justify-between font-medium text-ac-text dark:text-indigo-300">
                           <span>Incidental Vocabulary (Krashen i+1)</span>
-                          <span className="text-xs opacity-75">
-                            {incidentalGloss.length} in text
-                          </span>
+                          <span className="text-xs opacity-75">{gloss.items.length} in text</span>
                         </div>
+                        {gloss.truncated && (
+                          <p className="mt-1 text-xs text-faint">
+                            Built from the first {gloss.consideredCards} cards, so a word whose card
+                            sits beyond that cut is not listed.
+                          </p>
+                        )}
                         <div className="mt-1.5 flex flex-wrap gap-1.5">
-                          {incidentalGloss.map((item) => (
+                          {gloss.items.map((item) => (
                             <span
                               key={item.word}
                               className="inline-flex items-center gap-1 rounded bg-indigo-500/15 px-2 py-0.5 text-xs"
@@ -1192,7 +1189,7 @@ export default function ReadingPage() {
                           )}
                           <Button
                             variant="primary"
-                            className="ml-auto"
+                            className="ms-auto"
                             disabled={
                               convertSq3rCards.isPending ||
                               questions.filter((q) => !q.cardId && q.answer.trim()).length === 0
@@ -1406,6 +1403,17 @@ export default function ReadingPage() {
                   {detail && (
                     <ManualHighlightForm sourceId={detail.source.id} onAdded={invalidate} />
                   )}
+                  {detail && (
+                    <ReadingSourceTools
+                      source={detail.source}
+                      highlights={detail.highlights}
+                      onChanged={invalidate}
+                      onDeleted={() => {
+                        invalidate()
+                        setActiveId(null)
+                      }}
+                    />
+                  )}
                 </div>
               </>
             ) : (
@@ -1417,6 +1425,11 @@ export default function ReadingPage() {
           </section>
         </div>
       </Reveal>
+
+      {/* 18/30 PRG-001 + PRG-008: how far each source got, and the progress export built from the
+          same rows. 18/09 RDX-002 + RDX-005: the statistics and retention policies behind them. */}
+      <LibraryProgressPanel className="panel p-4" />
+      <ReadingPrivacyPanel className="panel p-4" />
 
       {/* Multi-Format Ingestion Sheet */}
       <Sheet
@@ -1488,34 +1501,10 @@ export default function ReadingPage() {
           </div>
 
           {ingestTab === 'file' && (
-            <div className="rounded-xl border-2 border-dashed border-neutral-300 p-6 text-center space-y-2 dark:border-(--hub-border)">
-              <Upload className="mx-auto h-6 w-6 text-faint" />
-              <div className="text-sm font-medium">
-                Choose a <code>.pdf</code>, <code>.epub</code>, <code>.md</code>, or{' '}
-                <code>.txt</code> file
-              </div>
-              <p className="text-xs text-tertiary">
-                Extracted locally inside Learning HUB — works offline on desktop & mobile.
-              </p>
-              <input
-                ref={fileRef}
-                type="file"
-                accept=".pdf,.epub,.md,.markdown,.txt"
-                className="hidden"
-                onChange={(e) => {
-                  const f = e.target.files?.[0]
-                  if (f) uploadFile.mutate(f)
-                  e.target.value = ''
-                }}
-              />
-              <Button
-                variant="primary"
-                disabled={uploadFile.isPending}
-                onClick={() => fileRef.current?.click()}
-              >
-                {uploadFile.isPending ? 'Extracting…' : 'Select file'}
-              </Button>
-            </div>
+            <EpubImportCheck
+              busy={uploadFile.isPending}
+              onAccepted={(file) => uploadFile.mutate(file)}
+            />
           )}
 
           {ingestTab === 'url' && (

@@ -21,11 +21,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import Link from 'next/link'
 import { Check, ChevronLeft, ChevronRight, Clock, Flag, Send, ShieldAlert } from 'lucide-react'
-import { createTranslator, timerView } from '@learning-hub/core'
+import { timerView } from '@learning-hub/core'
 import type { ExamAnswerRecord, PaperScore } from '@learning-hub/core/exam-profiles'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, EmptyState, PageHeader, Panel, Sheet, Skeleton } from '@/ui'
+import { ExamReviewPanel } from './ExamReviewPanel'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface PublicQuestion {
   cardId: number
@@ -100,7 +102,7 @@ function formatClock(ms: number): string {
 export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
   const qc = useQueryClient()
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const arabicUi = locale.startsWith('ar')
 
   const sittingQ = useQuery({
@@ -378,6 +380,8 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
             </ul>
           </Panel>
         )}
+
+        {attemptId !== null && <ExamReviewPanel attemptId={attemptId} />}
 
         <div className="flex flex-wrap items-center gap-3">
           <Link href="/exam-sim/profiles">
