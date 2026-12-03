@@ -1,0 +1,85 @@
+# Lanes
+
+Who owns what, by lane tag. One line per lane: the tag, the side that owns it, the branch
+prefix its work lands under, and the file series it has touched.
+
+`#1721` is where a lane is claimed. This file is the record of what was claimed, in one place,
+so a reader does not have to reconstruct it from a comment thread. A lane owns an area, not a
+directory (that is #1721's own rule), so the file series below is a locator for a reviewer, not
+a boundary: it says where the lane's work has been, not where it may go next.
+
+## Rules
+
+1. **A lane tag that is not in this file is not evidence of ownership.** An unlisted tag reads
+   as unowned. It does not read as somebody else's, and it does not read as free to take.
+2. **A PR whose ownership cannot be established from this file is reviewed as UNPLACED.**
+   Nobody demotes it, closes it, reassigns it or merges it on a guess. Unplaced is a state to be
+   settled by the half that holds the tag, not a finding against the PR.
+3. **The file says who filled which half, and when.** A half that is not written here is not a
+   half that owns nothing; it is a half whose lines are not in this file yet.
+
+## Filled halves
+
+| Half | Tags | Filled by | Filled on |
+| --- | --- | --- | --- |
+| AHMED | `AHMED-L*`, `AHMED-MAINRED`, unit lanes `C1`-`C8` and `T1`-`T5` | the AHMED half | 2026-12-03 |
+| other | not written here | not this half | not this date |
+
+The rows below are the AHMED half. The other half's lanes are deliberately absent: under rule 1
+an unlisted tag is unowned, and that is the honest reading of a half this file does not carry.
+Add your own lane as a new row in the same shape, with the claim that establishes it. Do not
+edit another half's rows.
+
+## Lanes
+
+Each file series is read from the lane's own claim and from the commits on its branches, never
+from the author field, which names nobody.
+
+| Lane | Owner side | Branch prefix | File series | Read from |
+| --- | --- | --- | --- | --- |
+| `AHMED-L16` | AHMED | `AHMED-L16-` | `packages/core/src/touch-targets/**`, `scripts/check-touch-targets.mjs`, `scripts/touch-targets-baseline.json`, `apps/web/src/**` | claim 7367089417; commits, 19 files |
+| `AHMED-L18` | AHMED | `feat/asset-credits-check` | `packages/core/src/**`, `apps/web/app/**`, `scripts/check-assets.ts` | PR #1518 title carries the tag; commits, 15 files |
+| `AHMED-L20` | AHMED | `feat/prm-roles-share-links` (claimed, not on the remote today) | `packages/core/src/limits/**`, `packages/core/src/leagues/authority.ts`, `apps/web/src/server/public-limits.ts`, `docs/product-spec/11-permissions-security/**` | claims 7366162762, 7366178246; no branch to read commits from |
+| `AHMED-L24` | AHMED | `feat/collab-*` | `packages/core/src/collaborative/**`, `apps/web/src/**` | claim 7366646737; commits, 42 files over 3 branches |
+| `AHMED-L27` | AHMED | `feat/study-calendar-*` | `packages/core/src/study-calendar/**`, `docs/study-calendar.md`, `apps/web/src/**` | claims 7365996459, 7366049861; commits, 13 files |
+| `AHMED-L28` | AHMED | `feat/notes-csv-roundtrip-l28` | `packages/core/src/export/**`, `packages/core/src/import/**`, `packages/db/src/repos/notes-import.ts` | claim 7366210474; commits, 13 files |
+| `AHMED-L29` | AHMED | `scratch/b7-*`, `feat/print-deck-sheet-pagination` | `packages/core/src/cards/print-sheet.ts`, `apps/web/src/**` (print sheet), `apps/web/tests/**`, `docs/print-evidence/pagesheet/**` | claims 7365985363 and 5 more; commits, 83 files |
+| `AHMED-L30` | AHMED | `fix/*-l30` | `apps/web/src/**` (theme tokens and colours), `apps/web/app/globals.css`, `packages/core/src/a11y/**`, `scripts/check-text-scale.mjs` | claims 7365995128 and 5 more; commits, 192 files |
+| `AHMED-L31` | AHMED | `docs/l31-*` | `docs/working-on-this-repo.md`, `docs/verifying-your-work.md`, `docs/ci.md`, `docs/README.md`, `CONTRIBUTING.md` | claims 7365994116, 7366042844, 7366849483; commits, 7 files |
+| `AHMED-L32` | AHMED | `feat/mobile-installed-experience`, `feat/standalone-back`, `feat/install-affordance`, `feat/offline-page-drift`, `feat/platform-mobile-config-check` | `apps/web/src/**`, `packages/core/src/platform/**`, `apps/web/public/offline.html` | claims 7365995141 and 3 more; commits, 24 files |
+| `AHMED-L33` | AHMED | `feat/exam-sitting-insights`, `feat/exam-practice-misses`, `fix/exam-remediation-deck` | `packages/core/src/exam-profiles/**`, `apps/web/src/components/exam-profiles/**`, `apps/web/src/server/handlers/exam-attempts/**` | claims 7365998008 and 2 more; commits, 31 files |
+| `AHMED-L35` | AHMED | `ahmed-l35/` | `apps/web/src/components/pages/**`, `apps/web/src/server/handlers/pages/route.ts`, `packages/core/src/**` | PR #1610 title carries no tag; branch `ahmed-l35/page-starters` and its commits, 13 files |
+| `AHMED-L36` | AHMED | `AHMED-L36-` | `packages/db/src/**`, `packages/core/src/integrity/**`, `apps/web/app/api/diagnostics/**`, `apps/web/app/diagnostics/**` | claims 7365996792 and 5 more; commits, 61 files over 5 branches |
+| `AHMED-L37` | AHMED | `ahmed-l37-` | `packages/core/src/sites/search.ts`, `apps/web/src/server/handlers/search/**`, `apps/web/src/server/handlers/s/[publicId]/search/route.ts`, `packages/db/src/**` (attachment text) | claims 7366053826, 7366088118; commits, 20 files over 3 branches |
+| `AHMED-L38` | AHMED | `ahmed/l38-` | `packages/core/src/notation.ts`, `apps/web/src/ui/MathText.tsx`, `apps/web/app/review/page.tsx`, `apps/web/app/print/page.tsx` | claims 7365997170, 7366044065; commits, 13 files over 3 branches |
+| `AHMED-L40` | AHMED | `feat/voice-dictation`, `feat/capture-dictation` | `packages/core/src/capture/transcription-policy.ts`, `apps/web/src/**`, `apps/web/tests/**` | claims 7366004733 and 2 more; commits, 21 files |
+| `AHMED-L41` | AHMED | `ahmed/l41-` | `apps/web/src/components/**`, `apps/web/src/lib/app-shortcuts.ts`, `docs/accessibility-app-wide.md`, `docs/commands-and-hotkeys.md` | claims 7365995706 and 2 more; commits, 39 files over 2 branches |
+| `AHMED-L42` | AHMED | `fix/*-l42`, `AHMED-L42-` | `packages/core/src/i18n/**`, `scripts/plural-*.mjs`, `apps/web/app/**` (RTL surfaces), `apps/web/tests/rtl/**` | claims 7365993390 and 4 more; commits, 183 files over 2 branches |
+| `AHMED-L43` | AHMED | `ahmed-l43/` | `scripts/check-route-bytes.mjs`, `scripts/route-bytes-domains.mjs`, `scripts/route-bytes-baseline.json` | claims 7366045172 and 2 more; commits, 4 files |
+| `AHMED-MAINRED` | AHMED | `AHMED-MAINRED-` | `apps/extension/src/capture.ts`, `packages/db/src/repos/tasks.ts`, `apps/web/tests/live-announcer-wiring.test.ts` | commits on the three `AHMED-MAINRED-` branches, 3 files |
+| `C1` | AHMED | `feat/unit-c1` | `apps/web/app/api/capture/**`, `apps/web/app/capture/**`, `apps/web/app/inbox/**`, `packages/core/src/**` | PR #1775; commits, 72 files |
+| `C2` | AHMED | `feat/unit-c2` | `apps/web/app/reading/**`, `packages/core/src/**` | PR #1774; commits, 46 files |
+| `C3` | AHMED | `feat/unit-c3` | `apps/web/app/api/pages/**`, `apps/web/app/pages/canvas/**`, `packages/core/src/**`, `docs/perf/**` | PR #1776; commits, 69 files |
+| `C4` | AHMED | `feat/unit-c4` | `apps/web/app/focus/**`, `apps/web/scripts/render-focus-lock*`, `packages/core/src/**`, `docs/assets/**` | PR #1771; commits, 26 files |
+| `C5` | AHMED | `feat/unit-c5` | `apps/web/app/api/billing/**`, `packages/db/src/**`, `packages/core/src/**` | PR #1785; commits, 72 files |
+| `C6` | AHMED | `feat/unit-c6` | `apps/web/app/api/admin/**`, `apps/web/app/api/diagnostics/**`, `packages/core/src/**` | PR #1784; commits, 56 files |
+| `C7` | AHMED | `feat/unit-c7` | `apps/web/app/api/online/**`, `packages/db/src/**`, `packages/core/src/**` | PR #1789; commits, 73 files |
+| `C8` | AHMED | `feat/unit-c8` | `apps/web/app/api/admin/**`, `packages/core/src/**`, `packages/db/src/**`, `docs/security/**` | PR #1767; commits, 86 files |
+| `T1` | AHMED | `feat/unit-t1` | `apps/web/app/api/exam-attempts/**`, `apps/web/app/api/planner/**`, `apps/web/app/api/schedule/**`, `packages/core/src/**` | PR #1779; commits, 119 files |
+| `T2` | AHMED | `feat/unit-t2` | `apps/web/app/api/comments/**`, `apps/web/app/comments/**`, `packages/core/src/**`, `packages/db/src/**` | PR #1782; commits, 178 files |
+| `T3` | AHMED | `feat/unit-t3` | `apps/web/app/boards/**`, `apps/web/app/courses/**`, `apps/web/app/diagnostics/**`, `packages/core/src/**` | PR #1783; commits, 223 files |
+| `T4` | AHMED | `feat/unit-t4` | `apps/web/app/api/**`, `apps/web/app/api/forms/**`, `packages/core/src/**` | PR #1786; commits, 159 files |
+| `T5` | AHMED | `feat/unit-t5` | `apps/web/app/api/diagnostics/platform-edges/**`, `apps/web/app/diagnostics/**`, `packages/core/src/**` | PR #1787; commits, 103 files |
+| `lh-w16` | UNPLACED | `lh-w16/` | `packages/core/src/i18n/catalogs/lanes/**`, `apps/web/src/components/TransportPanel.tsx`, `apps/web/src/components/RemedialPanel.tsx`, `apps/web/tests/**` | no claim in this half and no `AHMED` tag on any of its nine branches; the tag is `LH-W16`, a family this half does not fill. Files read from its commits, 51 files |
+
+## Notes on the thinner rows
+
+- `AHMED-L20`: claimed, and the claim names `feat/prm-roles-share-links`, but no such branch is
+  on the remote today, so its series is the claim's paths only.
+- `AHMED-L35`: no claim comment in `#1721`. It is in this file from its branch name, its commits
+  and PR #1610.
+- `lh-w16`: reviewed as UNPLACED under rule 2. Its branches are live and its PRs are open; this
+  file simply does not place them, and no one demotes them for that.
+- Unit rows record the unit's own claim and commits. Several unit PR bodies also describe their
+  half as "lane A" or "lane B" (C2, C3, T1); that wording is the unit's own split and is not
+  recorded as a separate row here.
