@@ -458,6 +458,26 @@ export function NearbyPanel({ locale }: { locale?: string }) {
     loadPeers()
   }, [loadPeers])
 
+  // A device that fell behind the nearby stream has missed changes from another device, and
+  // nothing else on this screen would say so. The route reports the gap; the panel says it in the
+  // reader's language rather than naming cursors.
+  const [heldGap, setHeldGap] = useState<string | null>(null)
+  useEffect(() => {
+    let cancelled = false
+    const load = () =>
+      apiGet<{ heldStream?: { gap: string | null } }>('/api/nearby/events?limit=1')
+        .then((res) => {
+          if (!cancelled) setHeldGap(res.heldStream?.gap ?? null)
+        })
+        .catch(() => undefined)
+    load()
+    const timer = setInterval(load, 2000)
+    return () => {
+      cancelled = true
+      clearInterval(timer)
+    }
+  }, [])
+
   const loadSessions = useCallback(() => {
     apiGet<{
       sessions: SessionView[]
@@ -870,6 +890,7 @@ export function NearbyPanel({ locale }: { locale?: string }) {
 
       {pairNotice ? <Callout tone="success">{pairNotice}</Callout> : null}
       {sessionNotice ? <Callout tone={sessionNotice.tone}>{sessionNotice.text}</Callout> : null}
+      {heldGap ? <Callout tone="warning">{t('nearby.held.gap')}</Callout> : null}
 
       <HostingList
         hosting={hosting}

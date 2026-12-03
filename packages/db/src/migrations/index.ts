@@ -284,6 +284,7 @@ import { discoveredPeersMigration } from './421-discovered-peers'
 import { peerIdentityMigration } from './422-peer-identity'
 import { syncSessionsMigration } from './423-sync-sessions'
 import { syncEventsMigration } from './424-sync-events'
+import { syncListenerCursorsMigration } from './425-sync-listener-cursors'
 import { deckPauseMigration } from './429-deck-pause'
 import { vacationMigration } from './430-vacation-mode'
 import { siteLanguagesMigration } from './467-site-languages'
@@ -604,6 +605,7 @@ export const MIGRATIONS: readonly Migration[] = [
   peerIdentityMigration,
   syncSessionsMigration,
   syncEventsMigration,
+  syncListenerCursorsMigration,
   publishToWebMigration,
   calendarFeedTokensMigration,
   deckPauseMigration,
