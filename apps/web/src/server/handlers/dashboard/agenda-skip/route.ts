@@ -21,7 +21,7 @@ function skippableKind(kind: string): string {
   return kind
 }
 
-export const POST = withRoute(async (req: Request): Promise<Response> => {
+export const POST = withRoute(async (req: Request) => {
   requirePrincipal(req)
   const { kind } = await readJson(req, body)
   const day = dayKey(new Date())
@@ -29,7 +29,7 @@ export const POST = withRoute(async (req: Request): Promise<Response> => {
   return Response.json({ skipped: kind, dayKey: day })
 })
 
-export const DELETE = withRoute(async (req: Request): Promise<Response> => {
+export const DELETE = withRoute(async (req: Request) => {
   requirePrincipal(req)
   const { kind } = await readJson(req, body)
   const day = dayKey(new Date())

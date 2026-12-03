@@ -18,6 +18,7 @@ import {
   POST as metacognitionPost,
 } from '../src/server/handlers/cognitive/metacognition/route'
 import { POST as dualCodingPost } from '../src/server/handlers/cognitive/dual-coding/route'
+import { OwnerRequest as Request } from './helpers/principal'
 
 describe('Cognitive Science Interactive Studios API Suite', () => {
   let owner: TestOwner

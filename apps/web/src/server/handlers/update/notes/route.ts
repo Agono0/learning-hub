@@ -1,6 +1,7 @@
 import { parseUpdatePointer, updateChannelSchema } from '@learning-hub/core/update'
 import { z } from 'zod'
 import { readQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { remoteFetch } from '@/server/net'
 import { requirePrincipal } from '@/lib/auth'
 

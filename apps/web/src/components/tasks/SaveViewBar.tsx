@@ -13,6 +13,7 @@ import { BookmarkPlus } from 'lucide-react'
 import { useMutation } from '@tanstack/react-query'
 import { apiSend } from '@/lib/transport'
 import { Button, TextField } from '@/ui'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 export interface SaveViewBarProps {
   /** The captured rule-chip filter (rule chips per core/boards.ts). */
@@ -31,6 +32,7 @@ export function SaveViewBar({ filter, sortBy, groupBy, onSaved }: SaveViewBarPro
   const [savedName, setSavedName] = useState<string | null>(null)
 
   const save = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your saved view'),
     mutationFn: (viewName: string) =>
       apiSend<{ view: { id: number; name: string } }>('/api/tasks-views', 'POST', {
         name: viewName,

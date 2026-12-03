@@ -9,7 +9,6 @@
  * result is applied by hand. The state machine and the transitions are real.
  */
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { createTranslator } from '@learning-hub/core'
 import type { FileScan } from '@learning-hub/core/security/index'
 import { FileWarning, ShieldAlert } from 'lucide-react'
 import { Badge, Button, Callout, EmptyState, PageHeader, Skeleton, TextField } from '@/ui'
@@ -23,6 +22,7 @@ import {
   summaryCounts,
   type ScanAction,
 } from '@/lib/file-quarantine-controller'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface WorkspaceRow {
   id: string
@@ -32,7 +32,7 @@ interface WorkspaceRow {
 
 export function FileQuarantineStudio() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const fmt = useAppFormatters()
 
   const [workspaces, setWorkspaces] = useState<WorkspaceRow[] | null>(null)

@@ -11,7 +11,8 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { OwnerRequest as Request, makeTestOwner, type TestOwner } from './helpers/principal'
+import { makeTestOwner, type TestOwner } from './helpers/principal'
+import { OwnerRequest as Request } from './helpers/principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-metacognition-tmr-')), 'api.db')
 

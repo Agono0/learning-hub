@@ -1,0 +1,86 @@
+/**
+ * PWS-002 on the surface that ships it: GET /api/platform/manifest.
+ *
+ * The rule lives in `packages/core/src/platform/manifest.ts` and the members
+ * live in `apps/web/public/manifest.webmanifest`. This test holds the route to
+ * both: the document it answers passes the module's own checks, and it still
+ * carries everything the shipped file carries, so the route adds to the manifest
+ * rather than replacing it with a second, thinner one.
+ */
+import { readFileSync } from 'node:fs'
+import { describe, expect, it } from 'vitest'
+import {
+  MANIFEST_SHORTCUTS,
+  checkManifest,
+  type WebAppManifest,
+} from '@learning-hub/core/platform/manifest'
+import { GET } from '../src/server/handlers/platform/manifest/route'
+import { SHIPPED_MANIFEST } from '../src/server/handlers/platform/manifest/shipped'
+
+/** The shipped artifact, parsed. The route cannot import it; a test can read it. */
+const shipped = JSON.parse(
+  readFileSync(new URL('../public/manifest.webmanifest', import.meta.url), 'utf8'),
+) as Record<string, unknown>
+
+async function body(): Promise<WebAppManifest> {
+  // The route is created through `withRoute` like every other handler, so it is called the way the
+  // framework calls a route - with a Request - rather than with no argument at all.
+  const res = await GET(new Request('http://localhost/api/platform/manifest'))
+  expect(res.status).toBe(200)
+  expect(res.headers.get('content-type')).toBe('application/manifest+json')
+  return (await res.json()) as WebAppManifest
+}
+
+describe('the manifest route (PWS-002)', () => {
+  it('answers a manifest the module accepts, with no findings', async () => {
+    expect(checkManifest(await body())).toEqual([])
+  })
+
+  it('adds the language, the direction and the two shortcuts', async () => {
+    const manifest = await body()
+    expect(manifest.lang).toBe('en')
+    expect(manifest.dir).toBe('ltr')
+    expect(manifest.shortcuts).toEqual(MANIFEST_SHORTCUTS.map((s) => ({ ...s })))
+    for (const shortcut of manifest.shortcuts ?? []) {
+      expect(shortcut.url.startsWith(manifest.scope)).toBe(true)
+    }
+  })
+
+  it('carries exactly what the shipped file carries, so the two cannot drift', () => {
+    expect(SHIPPED_MANIFEST).toEqual(shipped)
+  })
+
+  it('keeps everything the shipped file already carried', async () => {
+    const manifest = await body()
+    // The shipped file is the source of these, so a route that dropped one is a
+    // second manifest pretending to be the first.
+    expect(manifest.name).toBe(shipped.name)
+    expect(manifest.short_name).toBe(shipped.short_name)
+    expect(manifest.start_url).toBe(shipped.start_url)
+    expect(manifest.scope).toBe(shipped.scope)
+    expect(manifest.display).toBe(shipped.display)
+    expect(manifest.theme_color).toBe(shipped.theme_color)
+    expect(manifest.background_color).toBe(shipped.background_color)
+    expect(manifest.icons).toEqual(shipped.icons)
+    // share_target is not in the module's own shape: it is one of the members
+    // the shipped file carries and this route must not drop.
+    const carried = manifest as unknown as Record<string, unknown>
+    expect(carried.share_target).toEqual(shipped.share_target)
+  })
+
+  it('carries no store links, so a phone installs from the browser', async () => {
+    expect((await body()).related_applications).toBeUndefined()
+  })
+
+  it('is the manifest the app actually declares to the browser', () => {
+    // A route nobody points at is not a surface. The document link is the only
+    // thing that makes the browser fetch it.
+    const layout = readFileSync(new URL('../app/layout.tsx', import.meta.url), 'utf8')
+    expect(layout).toContain("manifest: '/api/platform/manifest'")
+  })
+
+  it('is declared public with a reason, so the guard does not treat it as a leak', async () => {
+    const { PUBLIC_ROUTES } = await import('@learning-hub/core/permissions/guard')
+    expect(Object.keys(PUBLIC_ROUTES)).toContain('api/platform/manifest')
+  })
+})

@@ -29,7 +29,6 @@ import {
   DEFAULT_CUE_SETTINGS,
   NO_ALLOWANCE,
   STATE_WRITE_INTERVAL_SECONDS,
-  createTranslator,
   dayKey,
   decideCue,
   decideRestore,
@@ -40,6 +39,7 @@ import {
   isBreakStale,
   milestoneDue,
   sessionEndAwayNotice,
+  inNoticeQuietWindow,
   shouldAutoResume,
   speakerSilenced,
   type AppCueId,
@@ -48,7 +48,10 @@ import {
   type SessionOutcome,
   type WrapUpSummary,
 } from '@learning-hub/core'
+import { minuteOfDay, noticeDueNow } from '@/lib/notice-policy'
+import { useMinuteOfDay, useNoticeSettings, useQuietWindow } from '@/lib/use-notice-policy'
 import { apiGet, apiSend } from '@/lib/transport'
+import { writeDeviceStorage } from '@/lib/device-storage'
 import {
   createFocusSessionController,
   type FinishExtra,
@@ -69,6 +72,7 @@ import {
 import { SessionStartSummary } from './SessionStartSummary'
 import { CountdownOverlay } from './CountdownOverlay'
 import { BreakPanel, WrapUpPanel } from './SessionOverlays'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** Lifecycle phases the page needs to know about (to hide its legacy start panel). */
 export type LifecyclePhase = 'draft' | 'countdown' | 'running' | 'break' | 'ended'
@@ -122,7 +126,7 @@ export function FocusLifecycle({
   onExtendLegacyTimer,
   onPhaseChange,
 }: Props) {
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const { ask, confirmDialog } = useConfirm()
   const controllerRef = useRef<FocusSessionController | null>(null)
   const [draft, setDraft] = useState<SessionDraft>(() => defaultSessionDraft())
@@ -181,6 +185,16 @@ export function FocusLifecycle({
   const [cueLine, setCueLine] = useState<string | null>(null)
   const [silentNote, setSilentNote] = useState(false)
   const prevPhaseRef = useRef<LifecyclePhase>('draft')
+  // Quiet hours (AMB-3205) and the per-kind switches (AMB-3201) come from the
+  // settings registry. They are held in refs because fireCue is a stable
+  // callback that the timer effects call.
+  const noticeSettings = useNoticeSettings()
+  const quietWindow = useQuietWindow()
+  const minuteNow = useMinuteOfDay()
+  const quietWindowRef = useRef(quietWindow)
+  quietWindowRef.current = quietWindow
+  const noticeSettingsRef = useRef(noticeSettings)
+  noticeSettingsRef.current = noticeSettings
 
   const fireCue = useCallback((cue: AppCueId, sessionEnded = false) => {
     // Do not disturb quiets the app's own chimes and banners for this
@@ -188,6 +202,10 @@ export function FocusLifecycle({
     if (dndSuppresses({ on: draftRef.current.dnd === true, quietBreakReminders: false }, 'chime')) {
       return
     }
+    // Quiet hours stop the app speaking (AMB-3205 rule 5). A cue is about the
+    // moment it marks, so inside the window it is dropped rather than held:
+    // a start chime replayed at 07:00 would be noise, not information.
+    if (inNoticeQuietWindow(quietWindowRef.current, minuteOfDay(new Date()))) return
     const device = readDeviceSound()
     const decision = decideCue({
       cue,
@@ -224,7 +242,9 @@ export function FocusLifecycle({
   // user did not end it and did not see it. No push is sent: it is one in app
   // line on return, shown once and then gone. Do not disturb and the switch
   // in settings both silence it. Discards never reach 'ended'.
-  const noticeSessionEnd = useStoredSetting<boolean>('notice.session-end')
+  // The switch and quiet hours both gate it: inside the window the note is kept
+  // and shown once when the window ends, if it is still relevant (AMB-3205 rule 2).
+  const noticeSessionEnd = noticeSettingsRef.current['session-end']
   const wrapUpRef = useRef(wrapUp)
   wrapUpRef.current = wrapUp
   const [awayNotice, setAwayNotice] = useState<{ minutes: number | null } | null>(null)
@@ -234,15 +254,24 @@ export function FocusLifecycle({
     if (document.visibilityState !== 'hidden') return
     if (draftRef.current.dnd === true || noticeSessionEnd === false) return
     const seconds = wrapUpRef.current?.focusedSeconds ?? 0
-    window.localStorage.setItem(AWAY_KEY, JSON.stringify({ minutes: seconds / 60 }))
+    writeDeviceStorage(AWAY_KEY, JSON.stringify({ minutes: seconds / 60 }))
   }, [phase, noticeSessionEnd])
   useEffect(() => {
     const show = () => {
       if (document.visibilityState !== 'visible') return
       const raw = window.localStorage.getItem(AWAY_KEY)
       if (!raw) return
+      const timing = noticeDueNow({
+        kind: 'session-end',
+        window: quietWindowRef.current,
+        date: new Date(),
+        stillRelevant: noticeSettingsRef.current['session-end'],
+      })
+      // Held: keep the note and let the next tick (or the window ending) show it.
+      if (timing.action === 'hold') return
       // Read once and remove at once: it is never shown a second time.
       window.localStorage.removeItem(AWAY_KEY)
+      if (timing.action === 'drop') return
       try {
         const saved = JSON.parse(raw) as { minutes?: number }
         setAwayNotice(
@@ -262,7 +291,9 @@ export function FocusLifecycle({
     show()
     document.addEventListener('visibilitychange', show)
     return () => document.removeEventListener('visibilitychange', show)
-  }, [])
+    // minuteNow re-runs this so a note held through quiet hours appears when
+    // the window ends, without a reload.
+  }, [minuteNow])
 
   // Milestone cue: focused time crossing a multiple of the spacing.
   useEffect(() => {
@@ -729,7 +760,7 @@ export function FocusLifecycle({
   if (interruptions.count > 0) {
     wrapNotes.push(
       t('focus.wrapup.away', {
-        count: formatNumber(interruptions.count, locale),
+        count: interruptions.count,
         time: minutesLabel(interruptions.totalAwaySeconds),
       }),
     )
@@ -779,11 +810,22 @@ export function FocusLifecycle({
   }
 
   if (phase === 'break') {
+    // The break-length reminder obeys its switch and quiet hours (AMB-3203,
+    // AMB-3205): switched off or inside the window, the break panel stays and
+    // only the reminder line is withheld.
+    const breakReminderDue =
+      breakLengthReached &&
+      noticeDueNow({
+        kind: 'break-reminder',
+        window: quietWindow,
+        date: new Date(),
+        stillRelevant: noticeSettings['break-reminder'],
+      }).action === 'show-now'
     return (
       <>
         <BreakPanel
           breakSecondsLeft={breakLeft}
-          lengthReached={breakLengthReached}
+          lengthReached={breakReminderDue}
           onResume={resumeBreak}
           locale={locale}
         />

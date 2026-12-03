@@ -36,6 +36,7 @@ import {
 } from '@/ui'
 import { ClayIn, staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 type Mode = 'create' | 'import'
 
@@ -52,7 +53,11 @@ function PromptBuilder() {
   })
   const [prompt, setPrompt] = useState<string | null>(null)
   const [copied, setCopied] = useState(false)
-  const build = useMutation({ mutationFn: () => curriculumApi.prompt(form), onSuccess: setPrompt })
+  const build = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your course'),
+    mutationFn: () => curriculumApi.prompt(form),
+    onSuccess: setPrompt,
+  })
   const set = <K extends keyof PromptRequest>(key: K, value: PromptRequest[K]) => {
     setForm((f) => ({ ...f, [key]: value }))
     setPrompt(null)
@@ -256,7 +261,7 @@ function CheckedPreview({
       </div>
       <details className="text-sm">
         <summary className="cursor-pointer font-medium">Outline</summary>
-        <ol className="mt-2 list-decimal space-y-1 pl-5">
+        <ol className="mt-2 list-decimal space-y-1 ps-5">
           {checked.preview.outline.map((m, i) => (
             <li key={i}>
               {m.title} <span className="text-xs text-tertiary">({m.lessons.length} lessons)</span>
@@ -316,10 +321,12 @@ function ImportPanel({ step }: { step?: number }) {
   const [checked, setChecked] = useState<ImportResponse | null>(null)
 
   const check = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your course'),
     mutationFn: () => curriculumApi.importText({ text, filename, dryRun: true }),
     onSuccess: setChecked,
   })
   const doImport = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your course'),
     mutationFn: () => curriculumApi.importText({ text, filename }),
     onSuccess: (r) => {
       void qc.invalidateQueries({ queryKey: curriculumKeys.all })
@@ -399,7 +406,7 @@ function ImportPanel({ step }: { step?: number }) {
           <ul className="mt-1 space-y-1">
             {checked.errors.slice(0, 12).map((e, i) => (
               <li key={i}>
-                {e.path && <code className="mr-1 text-xs">{e.path}</code>}
+                {e.path && <code className="me-1 text-xs">{e.path}</code>}
                 {e.message}
                 {e.hint && <span className="block text-xs opacity-80">→ {e.hint}</span>}
               </li>

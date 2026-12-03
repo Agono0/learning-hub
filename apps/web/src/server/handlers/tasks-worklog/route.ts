@@ -9,6 +9,7 @@
 import { calendarDay } from '@/lib/query-params'
 import { getTaskItem, listTimeLogs } from '@learning-hub/db'
 import { readQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { z } from 'zod'
 import { requirePrincipal } from '@/lib/auth'
 

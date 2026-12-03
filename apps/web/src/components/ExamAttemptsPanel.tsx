@@ -7,9 +7,10 @@
  * for 90 days, with a removed question shown as removed. Course staff set the retake rules.
  */
 import React, { useCallback, useEffect, useState } from 'react'
-import { createTranslator, type Translator } from '@learning-hub/core/i18n/index'
+import { formatNumber, type Translator } from '@learning-hub/core/i18n/index'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface AttemptRow {
   id: number
@@ -35,7 +36,7 @@ export interface ExamAttemptsData {
 }
 
 const percent = (n: number, locale: string) =>
-  new Intl.NumberFormat(locale, { style: 'percent', maximumFractionDigits: 0 }).format(n)
+  formatNumber(n, locale, { style: 'percent', maximumFractionDigits: 0 })
 
 export function AttemptList({
   attempts,
@@ -114,7 +115,7 @@ export function ExamAttemptsPanel({
   courseId: number
   locale?: string
 }) {
-  const t = createTranslator(locale)
+  const t = useAppTranslator(locale)
   const [data, setData] = useState<ExamAttemptsData | null>(null)
   const [load, setLoad] = useState<'loading' | 'error' | 'ok'>('loading')
   const [lines, setLines] = useState<ReviewLineRow[] | null>(null)

@@ -19,9 +19,10 @@ import { TransportPanel, useAiStatus } from '@/components/TransportPanel'
 import { RemedialPanel } from '@/components/RemedialPanel'
 import { apiGet, apiSend } from '@/lib/transport'
 import { PageHeader, Skeleton, useToast } from '@/ui'
-import { motion, useAnimationControls } from 'framer-motion'
+import { motion, useAnimationControls, MotionSurface } from '@/motion'
 import { ClayIn, clayPopVariants, motionOK, staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 /**
  * Clay pop-in for CLIENT-STATE-triggered surfaces: scale 0.96 → 1 + fade on the
@@ -282,6 +283,7 @@ export default function CurriculumPage() {
     )
 
   const completeLesson = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your progress'),
     mutationFn: ({ lessonId, complete }: { lessonId: number; complete: boolean }) =>
       apiSend('/api/curriculum', 'PATCH', { lessonId, complete }),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['curriculum'] }),
@@ -374,7 +376,7 @@ export default function CurriculumPage() {
     // SSR renders the final state; animations are client-only, so hydration
     // output is unchanged. Skill-tree nodes are absolutely positioned and stay
     // un-animated (wrapping would disturb their coordinate space).
-    <div className="space-y-5">
+    <MotionSurface id="curriculum.overview" className="space-y-5">
       <ClayIn>
         <PageHeader
           title="Curriculum"
@@ -581,7 +583,7 @@ export default function CurriculumPage() {
               {t.courses.map((c) => (
                 <button
                   key={c.id}
-                  className={`mt-1 block w-full rounded px-2 py-1 text-left text-xs ${courseId === c.id ? 'bg-indigo-600/10 font-medium text-ac-text dark:text-indigo-300' : 'text-faint hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)'}`}
+                  className={`mt-1 block w-full rounded px-2 py-1 text-start text-xs ${courseId === c.id ? 'bg-indigo-600/10 font-medium text-ac-text dark:text-indigo-300' : 'text-faint hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)'}`}
                   onClick={() => setCourseId(c.id)}
                 >
                   {c.title}
@@ -627,7 +629,7 @@ export default function CurriculumPage() {
                           {l.title}
                         </span>
                         {l.bloomVerb && (
-                          <span className="ml-2 rounded bg-indigo-600/10 px-1.5 py-0.5 text-xs font-medium uppercase text-indigo-400">
+                          <span className="ms-2 rounded bg-indigo-600/10 px-1.5 py-0.5 text-xs font-medium uppercase text-indigo-400">
                             {l.bloomVerb}
                           </span>
                         )}
@@ -672,7 +674,7 @@ export default function CurriculumPage() {
                             style={{ width: `${Math.round(s.pKnown * 100)}%` }}
                           />
                         </div>
-                        <span className="w-10 text-right tabular-nums text-tertiary">
+                        <span className="w-10 text-end tabular-nums text-tertiary">
                           {Math.round(s.pKnown * 100)}%
                         </span>
                       </div>
@@ -886,7 +888,7 @@ export default function CurriculumPage() {
                       <div className="mt-1 text-xs text-faint">
                         {/* options of one fetched exam question are immutable — index keys are safe */}
                         {q.options.map((o, i) => (
-                          <span key={i} className="mr-3">
+                          <span key={i} className="me-3">
                             {String.fromCharCode(97 + i)}) {o}
                           </span>
                         ))}
@@ -923,6 +925,6 @@ export default function CurriculumPage() {
           </div>
         </section>
       </ClayIn>
-    </div>
+    </MotionSurface>
   )
 }

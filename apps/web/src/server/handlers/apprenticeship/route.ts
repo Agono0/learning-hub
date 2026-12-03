@@ -184,7 +184,12 @@ function buildDeckCards(
   return session.exportFSRSCards()
 }
 
-/** GET /api/apprenticeship — the full calibrated suite corpus (static content). */
+/**
+ * GET /api/apprenticeship — the full calibrated suite corpus.
+ *
+ * The corpus is static, but it is course content behind the app's sign-in, not metadata, so the
+ * caller is resolved first; a public declaration would be a product decision, not a default.
+ */
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req)
   return Response.json({

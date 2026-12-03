@@ -34,6 +34,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { hapticLight, hapticMedium } from '@/platform/haptics'
 import { Badge } from '@/ui/Feedback'
 import { cx } from '@/ui/cx'
+import { MathText } from '@/ui/MathText'
 
 export interface FeynmanSocraticStudioProps {
   initialConcept?: string
@@ -92,7 +93,11 @@ export function FeynmanSocraticStudio({
   const [selectedDeckId, setSelectedDeckId] = useState<number | ''>(propDeckId ?? '')
 
   // Fetch decks for 1-click card creation
-  const { data: decksData } = useQuery<{ decks: { id: number; name: string }[] }>({
+  const {
+    data: decksData,
+    isError: decksError,
+    refetch: refetchDecks,
+  } = useQuery<{ decks: { id: number; name: string }[] }>({
     queryKey: ['decks-for-feynman-studio'],
     queryFn: () => apiGet<{ decks: { id: number; name: string }[] }>('/api/decks'),
   })
@@ -296,7 +301,7 @@ export function FeynmanSocraticStudio({
             <BookOpen className="h-3.5 w-3.5 text-faint" />
             Your Teach-Back Explanation (Explain to a {audienceCfg.label}):
           </label>
-          <span className="text-faint text-[11px] font-mono">
+          <span className="text-faint text-11 font-mono">
             {report.wordCount} words · {report.sentenceCount} sentences
           </span>
         </div>
@@ -315,21 +320,21 @@ export function FeynmanSocraticStudio({
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {/* Readability Ease */}
         <div className="panel-inset p-3">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-tertiary dark:text-faint">
+          <div className="text-11 font-semibold uppercase tracking-wider text-tertiary dark:text-faint">
             Reading Ease
           </div>
           <div className="mt-1 text-xl font-mono font-bold text-neutral-900 dark:text-neutral-100 flex items-baseline gap-1.5">
             <span>{report.fleschReadingEase}</span>
             <span className="text-xs text-faint font-normal">/ 100</span>
           </div>
-          <div className="text-[11px] text-tertiary">
+          <div className="text-11 text-tertiary">
             Target: &gt;={audienceCfg.minEase} ({audienceCfg.label})
           </div>
         </div>
 
         {/* Grade Level */}
         <div className="panel-inset p-3">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-tertiary dark:text-faint">
+          <div className="text-11 font-semibold uppercase tracking-wider text-tertiary dark:text-faint">
             Grade Level
           </div>
           <div
@@ -342,25 +347,25 @@ export function FeynmanSocraticStudio({
           >
             Grade {report.fleschKincaidGradeLevel}
           </div>
-          <div className="text-[11px] text-tertiary">Max: Grade {audienceCfg.maxGrade}</div>
+          <div className="text-11 text-tertiary">Max: Grade {audienceCfg.maxGrade}</div>
         </div>
 
         {/* Causal Markers */}
         <div className="panel-inset p-3">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-tertiary dark:text-faint">
+          <div className="text-11 font-semibold uppercase tracking-wider text-tertiary dark:text-faint">
             Causal Mechanism
           </div>
           <div className="mt-1 text-xl font-mono font-bold text-ac-text dark:text-indigo-400">
             {report.causalMarkerCount} markers
           </div>
-          <div className="text-[11px] text-tertiary">
+          <div className="text-11 text-tertiary">
             {report.causalDensity.toFixed(2)} per sentence
           </div>
         </div>
 
         {/* IOED Gap */}
         <div className="panel-inset p-3">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-tertiary dark:text-faint">
+          <div className="text-11 font-semibold uppercase tracking-wider text-tertiary dark:text-faint">
             IOED Illusion Gap
           </div>
           <div
@@ -371,7 +376,7 @@ export function FeynmanSocraticStudio({
           >
             {report.ioedGap > 0 ? `-${report.ioedGap} pts` : 'Zero Gap'}
           </div>
-          <div className="text-[11px] text-tertiary">
+          <div className="text-11 text-tertiary">
             {report.ioedGap > 30 ? 'Fluency illusion exposed' : 'Genuinely mastered'}
           </div>
         </div>
@@ -385,7 +390,7 @@ export function FeynmanSocraticStudio({
               <AlertCircle className="h-4 w-4 text-status-warning-text" />
               Detected Complex Vocabulary / Jargon ({report.jargonTerms.length} terms):
             </span>
-            <span className="text-[11px] font-mono text-status-warning-text dark:text-status-warning-text">
+            <span className="text-11 font-mono text-status-warning-text dark:text-status-warning-text">
               {report.jargonDensity}% density
             </span>
           </div>
@@ -399,7 +404,7 @@ export function FeynmanSocraticStudio({
               </span>
             ))}
           </div>
-          <p className="text-[11px] text-status-warning-text dark:text-status-warning-text/80 pt-0.5">
+          <p className="text-11 text-status-warning-text dark:text-status-warning-text/80 pt-0.5">
             Tip: Replace these polysyllabic words with tangible physical comparisons to pass the
             child test.
           </p>
@@ -413,7 +418,7 @@ export function FeynmanSocraticStudio({
             <MessageSquare className="h-3.5 w-3.5 text-ac-text" />
             Socratic Follow-Up Inquiries ({report.socraticProbes.length})
           </h4>
-          <span className="text-[11px] text-faint">
+          <span className="text-11 text-faint">
             Novice peer interrogations to expose hidden assumptions
           </span>
         </div>
@@ -459,13 +464,27 @@ export function FeynmanSocraticStudio({
                 <Sparkles className="h-3.5 w-3.5 text-status-warning-text" />
                 Automatic Gap-Cards ({report.suggestedGapCards.length})
               </h4>
-              <p className="text-[11px] text-tertiary">
+              <p className="text-11 text-tertiary">
                 Extracted from missing causal links and unexplained jargon
               </p>
             </div>
 
             <div className="flex flex-wrap items-center gap-2 max-w-full">
-              {decksData?.decks && (
+              {decksError ? (
+                <span
+                  role="alert"
+                  className="flex flex-wrap items-center gap-2 text-11 text-rose-600 dark:text-rose-400"
+                >
+                  Could not load your decks, so saving is disabled rather than guessing one.
+                  <button
+                    type="button"
+                    onClick={() => void refetchDecks()}
+                    className="underline underline-offset-2"
+                  >
+                    Retry
+                  </button>
+                </span>
+              ) : decksData?.decks ? (
                 <select
                   value={selectedDeckId}
                   onChange={(e) => setSelectedDeckId(e.target.value ? Number(e.target.value) : '')}
@@ -477,12 +496,12 @@ export function FeynmanSocraticStudio({
                     </option>
                   ))}
                 </select>
-              )}
+              ) : null}
 
               <button
                 type="button"
                 onClick={() => void handleSaveAllGapCards()}
-                disabled={isSaving}
+                disabled={isSaving || decksError}
                 className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-amber-500 hover:bg-amber-600 text-white shadow-xs flex items-center gap-1 transition disabled:opacity-50"
               >
                 <Plus className="h-3.5 w-3.5" />
@@ -500,16 +519,16 @@ export function FeynmanSocraticStudio({
                   className="panel-inset p-3 flex flex-col justify-between gap-2.5"
                 >
                   <div className="space-y-1">
-                    <div className="text-[11px] font-semibold text-faint flex items-center justify-between">
+                    <div className="text-11 font-semibold text-faint flex items-center justify-between">
                       <span>Front (Cue)</span>
-                      <span className="text-[10px] text-status-warning-text italic font-normal">
+                      <span className="text-10 text-status-warning-text italic font-normal">
                         {card.reason}
                       </span>
                     </div>
                     <div className="text-xs font-medium text-neutral-900 dark:text-neutral-100">
-                      {card.front}
+                      <MathText text={card.front} />
                     </div>
-                    <div className="text-[11px] font-semibold text-faint pt-1">Back (Canon)</div>
+                    <div className="text-11 font-semibold text-faint pt-1">Back (Canon)</div>
                     <div className="text-xs text-neutral-700 dark:text-secondary">{card.back}</div>
                   </div>
 
@@ -518,7 +537,7 @@ export function FeynmanSocraticStudio({
                       {card.tags.map((t) => (
                         <span
                           key={t}
-                          className="px-1.5 py-0.5 text-[10px] rounded bg-neutral-200/60 dark:bg-neutral-700/60 text-neutral-600 dark:text-faint font-mono"
+                          className="px-1.5 py-0.5 text-10 rounded bg-neutral-200/60 dark:bg-neutral-700/60 text-neutral-600 dark:text-faint font-mono"
                         >
                           #{t}
                         </span>

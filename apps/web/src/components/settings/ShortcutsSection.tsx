@@ -18,10 +18,9 @@ import {
   type ShortcutOverrides,
 } from '@learning-hub/core'
 import { loadShortcutOverrides, saveShortcutOverrides } from '@/lib/shortcut-overrides'
-import { createTranslator } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
-import { useStoredSetting } from '@/lib/settings-store'
 import { Button } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** The combo currently being captured (the settings row awaiting a key). */
 type Capturing = string | null
@@ -38,7 +37,7 @@ export function SingleKeySwitch({
   error?: string | null
   onChange: (next: boolean) => void
 }) {
-  const { t } = createTranslator(useStoredSetting<string>('language.locale'))
+  const { t } = useAppTranslator()
   return (
     <div className="rounded-xl border border-neutral-200 p-3 text-sm dark:border-(--hub-border)">
       <label className="flex items-center justify-between gap-3">
@@ -66,7 +65,7 @@ export function SingleKeySwitch({
 }
 
 export function ShortcutsSection() {
-  const { t } = createTranslator(useStoredSetting<string>('language.locale'))
+  const { t } = useAppTranslator()
   const [overrides, setOverrides] = useState<ShortcutOverrides>({})
   const [singleKey, setSingleKey] = useState(true)
   const [singleKeyBusy, setSingleKeyBusy] = useState(false)
@@ -147,7 +146,7 @@ export function ShortcutsSection() {
   }, [capturing])
 
   return (
-    <div className="space-y-3">
+    <div id="settings-shortcuts" className="scroll-mt-32 space-y-3 md:scroll-mt-24">
       <SingleKeySwitch
         enabled={singleKey}
         busy={singleKeyBusy}

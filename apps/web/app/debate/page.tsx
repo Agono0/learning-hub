@@ -18,7 +18,7 @@ import { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Award, CheckCircle2, Gavel, Scale, Sparkles, User, XCircle } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
-import { verdictBody } from '@/lib/debate-verdict'
+import { canSubmitVerdict, verdictBody } from '@/lib/debate-verdict'
 import { SocraticDialecticStudio } from '@/components/SocraticDialecticStudio'
 import {
   Button,
@@ -33,6 +33,7 @@ import {
   TextField,
 } from '@/ui'
 import { useGsapReveal } from '@/lib/useGsapReveal'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 type FallacyKey =
   | 'straw_man'
@@ -138,6 +139,7 @@ export default function DebateArenaPage() {
   const catalog = detail.data?.fallacyCatalog ?? list.data?.fallacyCatalog
 
   const startCase = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your debate'),
     mutationFn: (slug: string) =>
       apiSend<{ debate: Debate }>('/api/dialectic/arena', 'POST', { action: 'start_case', slug }),
     onSuccess: (res) => {
@@ -147,6 +149,7 @@ export default function DebateArenaPage() {
   })
 
   const flag = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your debate'),
     mutationFn: (fallacy: FallacyKey) =>
       apiSend<{ correct: boolean; explanation: string }>('/api/dialectic/arena', 'POST', {
         action: 'evaluate_fallacy',
@@ -158,6 +161,7 @@ export default function DebateArenaPage() {
   })
 
   const submitVerdict = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your debate'),
     mutationFn: (text: string) =>
       apiSend<VerdictResponse>('/api/dialectic/arena', 'POST', verdictBody(debateId, text)),
     onSuccess: (res) => {
@@ -170,6 +174,7 @@ export default function DebateArenaPage() {
   // Grow a stored debate by one validated turn (DIA-106 / DIA-504). The turn is
   // trimmed, its id is unique in the transcript, and the ruling survives.
   const appendTurn = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your debate'),
     mutationFn: () =>
       apiSend<{ debate: Debate }>('/api/dialectic/arena', 'POST', {
         action: 'append_turn',
@@ -192,6 +197,7 @@ export default function DebateArenaPage() {
   })
 
   const protege = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your debate'),
     mutationFn: () =>
       apiSend<ProtegeReply>('/api/dialectic/arena', 'POST', {
         action: 'protege_explain',
@@ -256,7 +262,7 @@ export default function DebateArenaPage() {
             variant="ghost"
             onClick={() => setViewMode((m) => (m === 'studio' ? 'classic' : 'studio'))}
           >
-            <Sparkles className="h-4 w-4 mr-1 text-indigo-400" />
+            <Sparkles className="h-4 w-4 me-1 text-indigo-400" />
             {viewMode === 'studio' ? 'Classic Courtroom' : 'Socratic Studio'}
           </Button>
         }
@@ -404,7 +410,7 @@ export default function DebateArenaPage() {
                           key={f}
                           disabled={!turnId || flag.isPending}
                           onClick={() => flag.mutate(f)}
-                          className="min-h-[44px] rounded-xl border border-neutral-200 px-3 py-2 text-left text-sm font-medium transition hover:border-indigo-500 disabled:opacity-50 dark:border-(--hub-border)"
+                          className="min-h-[44px] rounded-xl border border-neutral-200 px-3 py-2 text-start text-sm font-medium transition hover:border-indigo-500 disabled:opacity-50 dark:border-(--hub-border)"
                         >
                           {catalog?.[f]?.label ?? f}
                         </button>
@@ -453,7 +459,7 @@ export default function DebateArenaPage() {
                     <Button
                       icon={<Award className="h-4 w-4" />}
                       loading={submitVerdict.isPending}
-                      disabled={verdict.trim().length < 15}
+                      disabled={!canSubmitVerdict(verdict)}
                       onClick={() => submitVerdict.mutate(verdict)}
                     >
                       {debate.learnerVerdict ? 'Revise ruling' : 'Submit ruling'}

@@ -30,6 +30,7 @@ import {
   type TrackCourse,
 } from '@learning-hub/core/courses'
 import { getDb, type LearningHubDB } from '../index'
+import { appendAuthoringLog } from './authoring-log'
 import type { Transaction } from '../transaction'
 import {
   assignments,
@@ -90,12 +91,26 @@ export function retireCourse(
     })
     .where(eq(courses.id, courseId))
     .run()
+  appendAuthoringLog(
+    {
+      courseId,
+      version: row.spec?.version ?? null,
+      actorId: input.by,
+      action: 'retired',
+      targetKind: 'course',
+      targetId: String(courseId),
+      at: new Date(input.now ?? Date.now()).toISOString(),
+    },
+    db,
+  )
   return { ok: true, lifecycle: next }
 }
 
 export function unretireCourse(
   courseId: number,
   db: LearningHubDB = getDb(),
+  /** Who brought it back, for the change log (LMS-167). */
+  actorId?: string,
 ): { ok: true; lifecycle: CourseLifecycle } | ({ ok: false } & LifecycleFailure) {
   const row = db.select().from(courses).where(eq(courses.id, courseId)).all()[0]
   if (!row) return { ok: false, code: 'not_found' }
@@ -106,6 +121,20 @@ export function unretireCourse(
     .set({ retiredAt: null, retiredReason: null, retiredBy: null })
     .where(eq(courses.id, courseId))
     .run()
+  if (actorId) {
+    appendAuthoringLog(
+      {
+        courseId,
+        version: row.spec?.version ?? null,
+        actorId,
+        action: 'unretired',
+        targetKind: 'course',
+        targetId: String(courseId),
+        at: new Date().toISOString(),
+      },
+      db,
+    )
+  }
   return { ok: true, lifecycle: next }
 }
 
@@ -439,7 +468,7 @@ export function learnerRetirement(
   const certificate = db
     .select()
     .from(certificates)
-    .where(eq(certificates.courseId, courseId))
+    .where(and(eq(certificates.courseId, courseId), eq(certificates.userId, userId)))
     .all()[0]
   return learnerRetirementView({
     retiredAt: course.retiredAt ?? null,
@@ -512,6 +541,7 @@ export function courseRecords(
         ? 0
         : db.select({ id: cards.id }).from(cards).where(eq(cards.deckId, course.deckId)).all()
             .length,
+    // One row per learner per course: the certificates issued for this course, not the courses.
     certificates: count(
       db.select().from(certificates).where(eq(certificates.courseId, courseId)).all(),
     ),

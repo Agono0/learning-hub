@@ -16,6 +16,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Bell, Trash2 } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Button, IconButton, SelectField, Sheet, TextField, Toggle } from '@/ui'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 /** One reminder row as the handlers return it (core TaskReminder over JSON). */
 export interface TaskReminderRow {
@@ -122,6 +123,7 @@ export function TaskRemindersDialog({
   }
 
   const add = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your reminder'),
     mutationFn: () => {
       const error = validateReminderForm(type, remindAt, offsetMs)
       if (error !== '') throw new Error(error)
@@ -140,11 +142,13 @@ export function TaskRemindersDialog({
   })
 
   const remove = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your reminder'),
     mutationFn: (id: number) => apiSend(`/api/tasks-reminders/${id}`, 'DELETE'),
     onSuccess: invalidate,
   })
 
   const setGlobal = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your reminder'),
     mutationFn: (patch: Partial<ReminderGlobals>) => apiSend('/api/settings', 'PUT', patch),
     onSuccess: invalidate,
   })
@@ -172,12 +176,12 @@ export function TaskRemindersDialog({
             {rows.map((r) => (
               <li key={r.id} className="flex items-center justify-between gap-2 text-sm">
                 <span className="min-w-0 truncate text-neutral-700 dark:text-neutral-200">
-                  <Bell className="mr-1 inline size-3.5 text-indigo-400" aria-hidden />
+                  <Bell className="me-1 inline size-3.5 text-indigo-400" aria-hidden />
                   {r.type === 'at_time'
                     ? (r.remindAt ?? '').replace('T', ' ').slice(0, 16)
                     : offsetLabel(r.offsetMs ?? 0)}
                   {r.exactAlarm && (
-                    <span className="ml-2 text-xs uppercase tracking-wide text-tertiary">
+                    <span className="ms-2 text-xs uppercase tracking-wide text-tertiary">
                       exact
                     </span>
                   )}

@@ -69,3 +69,18 @@ describe('isTypingTarget', () => {
     expect(isTypingTarget(null)).toBe(false)
   })
 })
+
+describe('the shortcuts switch', () => {
+  it('fires nothing when the map is off', () => {
+    for (const key of ['j', 'k', 'x', 'enter', '?', 'escape']) {
+      expect(taskKeyAction(ev(key), {}, false)).toBeNull()
+    }
+    expect(taskKeyAction(ev('enter', { shiftKey: true }), {}, false)).toBeNull()
+  })
+
+  it('keeps doing what it did when the map is on', () => {
+    expect(taskKeyAction(ev('j'), {}, true)).toBe('cursor-down')
+    expect(taskKeyAction(ev('?'), {}, true)).toBe('cheat-sheet')
+    expect(taskKeyAction(ev('x'), {}, true)).toBe('select')
+  })
+})

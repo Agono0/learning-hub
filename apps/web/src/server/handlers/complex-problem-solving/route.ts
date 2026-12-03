@@ -40,7 +40,7 @@ const postCPSBodySchema = z.discriminatedUnion('action', [
   }),
 ])
 
-export const GET = withRoute(async (req) => {
+export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req)
   const url = new URL(req.url)
   const id = url.searchParams.get('id')
@@ -59,7 +59,7 @@ export const GET = withRoute(async (req) => {
   })
 })
 
-export const POST = withRoute(async (req) => {
+export const POST = withRoute(async (req: Request) => {
   requirePrincipal(req)
   const body = await readJson(req, postCPSBodySchema)
 
@@ -95,6 +95,18 @@ export const POST = withRoute(async (req) => {
   }
 
   if (body.action === 'deck') {
+    // A supplied evaluation is only trusted for the scenario it was computed from.
+    // Its pathology list drives the extra review card, so a mismatched pair would let
+    // a caller mint a card for a failure the world never showed (CPX-103).
+    if (body.evaluation && body.evaluation.scenarioId !== body.scenarioId) {
+      return Response.json(
+        {
+          ok: false,
+          error: `Evaluation belongs to ${body.evaluation.scenarioId}, not ${body.scenarioId}`,
+        },
+        { status: 400 },
+      )
+    }
     const deck = generateCPSFSRSDeck(body.scenarioId, body.evaluation)
     return Response.json({
       ok: true,

@@ -4,6 +4,8 @@ import {
   DEFAULT_COLLAPSED_GROUPS,
   NAV,
   PRIMARY_NAV_ITEMS,
+  activeNavGroup,
+  expandActiveGroup,
   isActive,
 } from '../src/components/nav'
 import { normalizeThemePreference } from '../src/components/ThemeSync'
@@ -93,5 +95,36 @@ describe('navigation model & theme helpers', () => {
     expect(normalizeThemePreference('dark')).toBe('dark')
     expect(normalizeThemePreference('unknown')).toBe('dark')
     expect(normalizeThemePreference(null)).toBe('dark')
+  })
+})
+
+describe('a route a person can actually reach', () => {
+  it('carries the members screen, the roles screen, the admin console and the settings admin', () => {
+    // MXP-001 and 15.09: /workspace-members and /settings/admin had no nav entry and no link
+    // anywhere, so the screens existed and nobody could get to them.
+    for (const href of [
+      '/workspace-members',
+      '/workspace-roles',
+      '/workspace-admin',
+      '/settings/admin',
+    ])
+      expect(ALL_NAV_ITEMS.some((item) => item.href === href)).toBe(true)
+  })
+
+  it('expands the collapsed group that holds the active route, and only that one', () => {
+    const collapsed = [...DEFAULT_COLLAPSED_GROUPS]
+    expect(collapsed).toContain('Create & Analyze')
+    const after = expandActiveGroup(collapsed, '/workspace-admin')
+    expect(after).not.toContain('Create & Analyze')
+    expect(after).toHaveLength(collapsed.length - 1)
+    // A route in a group that is open by default leaves the state alone.
+    expect(expandActiveGroup(collapsed, '/')).toEqual(collapsed)
+    // And a collapsed group that holds the route does come open.
+    expect(expandActiveGroup(collapsed, '/inbox')).not.toContain('Explore')
+  })
+
+  it('names the group that holds a route, and answers nothing for an unknown path', () => {
+    expect(activeNavGroup('/settings/admin')?.group).toBe('Create & Analyze')
+    expect(activeNavGroup('/nope')).toBeUndefined()
   })
 })

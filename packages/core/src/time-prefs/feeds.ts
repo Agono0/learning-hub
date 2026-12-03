@@ -144,6 +144,8 @@ export type UnsupportedFeedFeature = (typeof UNSUPPORTED_FEED_FEATURES)[number]
 export interface FeedImportReport {
   events: number
   todos: number
+  /** Events the feed marked cancelled: shown, never imported as live items (ICL-001 rule 7). */
+  cancelled: number
   /** Features found in the text that the planner layer does not use. Never dropped silently. */
   unsupported: Array<{ feature: UnsupportedFeedFeature; count: number }>
   /** True when the body was cut at {@link MAX_FEED_BYTES}. */
@@ -169,14 +171,46 @@ export function scanUnsupportedFeatures(text: string): FeedImportReport['unsuppo
   return out
 }
 
+/** How each unsupported feature is named in the import sentence. */
+const FEATURE_WORDS: Record<UnsupportedFeedFeature, string> = {
+  attendee: 'attendees',
+  attachment: 'attachments',
+  alarm: 'alarms',
+  recurrence: 'repeats',
+  'free-busy': 'free/busy blocks',
+  journal: 'journal entries',
+}
+
+/**
+ * The one sentence an import shows (ICL-001 UI): what arrived, what was
+ * skipped, and every feature that was listed rather than applied. Nothing is
+ * dropped silently, so the sentence always names the repeats and attendees.
+ */
+export function describeImportReport(report: FeedImportReport): string {
+  const parts = [
+    `Imported ${report.events} ${report.events === 1 ? 'event' : 'events'}, ${report.todos} ${
+      report.todos === 1 ? 'todo' : 'todos'
+    }.`,
+  ]
+  if (report.cancelled > 0) parts.push(`Skipped ${report.cancelled} cancelled.`)
+  if (report.unsupported.length > 0) {
+    parts.push(
+      `Not supported: ${report.unsupported.map((entry) => `${FEATURE_WORDS[entry.feature]} (${entry.count})`).join(', ')}.`,
+    )
+  }
+  if (report.truncated) parts.push('The feed was larger than the import limit and was cut.')
+  return parts.join(' ')
+}
+
 export function buildFeedImportReport(
   text: string,
-  parsed: { events: readonly unknown[]; todos: readonly unknown[] },
+  parsed: { events: readonly { status?: string | null }[]; todos: readonly unknown[] },
   bytes = text.length,
 ): FeedImportReport {
   return {
     events: parsed.events.length,
     todos: parsed.todos.length,
+    cancelled: parsed.events.filter((event) => (event.status ?? '').toLowerCase() === 'cancelled').length,
     unsupported: scanUnsupportedFeatures(text),
     truncated: bytes > MAX_FEED_BYTES,
   }

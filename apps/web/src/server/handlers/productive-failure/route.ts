@@ -67,7 +67,7 @@ export const GET = withRoute(async (req: Request) => {
   })
 })
 
-export const POST = withRoute(async (req) => {
+export const POST = withRoute(async (req: Request) => {
   requirePrincipal(req)
   const body = await readJson(req, PFActionSchema)
   const scenario = getPFScenarioById(body.scenarioId) || getCanonicalPFScenarios()[0]

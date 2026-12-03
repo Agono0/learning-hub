@@ -7,6 +7,7 @@
  */
 import { z } from 'zod'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import {
   analyzeMismatch,
   EnactmentSessionSchema,

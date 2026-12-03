@@ -6,6 +6,7 @@
  * and logs delivery to /api/reminders/log.
  */
 import { apiGet, apiSend, isTauri } from '@/lib/transport'
+import { requestPermission } from './permissions'
 import type { ReminderCandidate } from '@learning-hub/core/reminders'
 import {
   REMINDER_KIND_TO_CHANNEL,
@@ -23,26 +24,9 @@ interface NotificationPrefsPayload {
 }
 
 export async function requestNotificationPermission(): Promise<boolean> {
-  if (isTauri) {
-    try {
-      const plugin = await import('@tauri-apps/plugin-notification')
-      let granted = await plugin.isPermissionGranted()
-      if (!granted) granted = (await plugin.requestPermission()) === 'granted'
-      return granted
-    } catch {
-      return false
-    }
-  }
-
-  if (typeof window !== 'undefined' && 'Notification' in window) {
-    if (Notification.permission === 'granted') return true
-    if (Notification.permission !== 'denied') {
-      const permission = await Notification.requestPermission()
-      return permission === 'granted'
-    }
-  }
-
-  return false
+  // One ask path: the platform adapter owns the Tauri plugin call and the browser prompt, so a
+  // second copy here would be a second answer to the same question.
+  return (await requestPermission('notifications')) === 'granted'
 }
 
 export async function deliverNotification(candidate: ReminderCandidate): Promise<boolean> {

@@ -9,7 +9,6 @@
  * `@/lib/session-region-controller` writes the lines.
  */
 import { useCallback, useEffect, useState } from 'react'
-import { createTranslator } from '@learning-hub/core'
 import type { KnownRegion, RegionChallenge } from '@learning-hub/core/auth/index'
 import { MapPin, ShieldAlert, ShieldCheck } from 'lucide-react'
 import { Badge, Button, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
@@ -23,6 +22,7 @@ import {
   reasonKey,
   stateLabelKey,
 } from '@/lib/session-region-controller'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface RegionView {
   region: KnownRegion | null
@@ -34,7 +34,7 @@ interface RegionView {
 
 export function SessionRegionStudio() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const fmt = useAppFormatters()
 
   const [sessionId, setSessionId] = useState('')
@@ -191,7 +191,9 @@ export function SessionRegionStudio() {
                     </Button>
                   </div>
                   {error ? (
-                    <p className="mt-2 text-xs text-rose-600 dark:text-rose-400">{t(error)}</p>
+                    <p role="alert" className="mt-2 text-xs text-rose-600 dark:text-rose-400">
+                      {t(error)}
+                    </p>
                   ) : null}
                   {answered !== null ? (
                     <p className="mt-2 flex items-center gap-1 text-xs text-black/60 dark:text-white/60">

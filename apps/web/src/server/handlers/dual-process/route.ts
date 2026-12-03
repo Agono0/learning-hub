@@ -215,7 +215,7 @@ export const GET = withRoute(async (req: Request) => {
  * variant is zod-validated and every response carries `ok: true` beside the
  * computed output (never client-claimed metrics).
  */
-export const POST = withRoute(async (req) => {
+export const POST = withRoute(async (req: Request) => {
   requirePrincipal(req)
   const body = await readJson(req, postDualProcessBodySchema)
 

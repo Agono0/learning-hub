@@ -33,6 +33,8 @@ import {
   Target,
   XCircle,
 } from 'lucide-react'
+import { MotionSurface } from '@/motion'
+import { MathText } from '@/ui/MathText'
 
 type StudioTab =
   'adaptive_assessment' | 'prerequisite_graph' | 'state_lattice' | 'fsrs_deck' | 'curriculum_audit'
@@ -168,7 +170,7 @@ export function KnowledgeSpaceStudio() {
   }
 
   return (
-    <div className="space-y-6">
+    <MotionSurface id="studio.knowledge-space" className="space-y-6">
       {/* HUD Telemetry Banner */}
       <KnowledgeSpaceHUD
         session={session}
@@ -214,7 +216,7 @@ export function KnowledgeSpaceStudio() {
       <div className="flex items-center gap-1 p-1 bg-neutral-100 dark:bg-neutral-800/60 rounded-xl overflow-x-auto">
         <button
           onClick={() => setActiveTab('adaptive_assessment')}
-          className={`min-h-[44px] flex-1 px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all ${
+          className={`min-h-[44px] flex-1 px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
             activeTab === 'adaptive_assessment'
               ? 'bg-white dark:bg-(--hub-panel) text-neutral-900 dark:text-neutral-100 shadow-xs'
               : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900'
@@ -228,7 +230,7 @@ export function KnowledgeSpaceStudio() {
 
         <button
           onClick={() => setActiveTab('prerequisite_graph')}
-          className={`min-h-[44px] flex-1 px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all ${
+          className={`min-h-[44px] flex-1 px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
             activeTab === 'prerequisite_graph'
               ? 'bg-white dark:bg-(--hub-panel) text-neutral-900 dark:text-neutral-100 shadow-xs'
               : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900'
@@ -242,7 +244,7 @@ export function KnowledgeSpaceStudio() {
 
         <button
           onClick={() => setActiveTab('state_lattice')}
-          className={`min-h-[44px] flex-1 px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all ${
+          className={`min-h-[44px] flex-1 px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
             activeTab === 'state_lattice'
               ? 'bg-white dark:bg-(--hub-panel) text-neutral-900 dark:text-neutral-100 shadow-xs'
               : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900'
@@ -256,7 +258,7 @@ export function KnowledgeSpaceStudio() {
 
         <button
           onClick={() => setActiveTab('fsrs_deck')}
-          className={`min-h-[44px] flex-1 px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all ${
+          className={`min-h-[44px] flex-1 px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
             activeTab === 'fsrs_deck'
               ? 'bg-white dark:bg-(--hub-panel) text-neutral-900 dark:text-neutral-100 shadow-xs'
               : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900'
@@ -270,7 +272,7 @@ export function KnowledgeSpaceStudio() {
 
         <button
           onClick={() => setActiveTab('curriculum_audit')}
-          className={`min-h-[44px] flex-1 px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-all ${
+          className={`min-h-[44px] flex-1 px-4 py-2 rounded-lg text-xs sm:text-sm font-medium transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
             activeTab === 'curriculum_audit'
               ? 'bg-white dark:bg-(--hub-panel) text-neutral-900 dark:text-neutral-100 shadow-xs'
               : 'text-neutral-600 dark:text-neutral-400 hover:text-neutral-900'
@@ -343,7 +345,7 @@ export function KnowledgeSpaceStudio() {
                         <button
                           key={idx}
                           onClick={() => setSelectedOption(idx)}
-                          className={`min-h-[44px] w-full text-left px-4 py-2.5 rounded-lg border text-sm transition-all ${
+                          className={`min-h-[44px] w-full text-left px-4 py-2.5 rounded-lg border text-sm transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                             selectedOption === idx
                               ? 'border-teal-500 bg-teal-50/70 dark:bg-teal-950/40 font-medium text-teal-900 dark:text-teal-100'
                               : 'border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-800 hover:bg-neutral-50 dark:hover:bg-neutral-700/60'
@@ -380,8 +382,11 @@ export function KnowledgeSpaceStudio() {
                       >
                         <CheckCircle2 className="w-4 h-4" />I Solved It Correctly
                       </Button>
+                      {/* Admitting a miss is not a threat and must not look like one: this is a
+                          person telling a spaced-repetition system the truth, and the answer feeds
+                          the next interval. Red here teaches people the app is angry with them. */}
                       <Button
-                        variant="danger"
+                        variant="secondary"
                         disabled={isLoading}
                         onClick={() => handleResponseSubmit(false)}
                         className="min-h-[44px] flex-1 flex items-center justify-center gap-2"
@@ -608,11 +613,11 @@ export function KnowledgeSpaceStudio() {
                 </div>
 
                 <div className="text-xs font-medium text-neutral-800 dark:text-neutral-200 whitespace-pre-line">
-                  {card.front}
+                  <MathText text={card.front} />
                 </div>
 
                 <div className="p-2.5 rounded bg-neutral-50 dark:bg-neutral-900/40 text-xs text-neutral-600 dark:text-neutral-300 whitespace-pre-line border-t border-neutral-100 dark:border-neutral-700">
-                  {card.back}
+                  <MathText text={card.back} />
                 </div>
               </div>
             ))}
@@ -647,6 +652,6 @@ export function KnowledgeSpaceStudio() {
           </div>
         </Panel>
       )}
-    </div>
+    </MotionSurface>
   )
 }

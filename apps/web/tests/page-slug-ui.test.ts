@@ -6,6 +6,8 @@ import { describe, expect, it } from 'vitest'
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { PageSlugView, pagePath, type SlugRow } from '../src/components/pages/PageSlugPanel'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+const en = createTranslator('en').t
 
 const noop = () => {}
 const row = (over: Partial<SlugRow> = {}): SlugRow => ({
@@ -36,7 +38,7 @@ describe('page address panel', () => {
 
   it('falls back to the page id when there is no address', () => {
     const html = render({ slugs: [] })
-    expect(html).toContain('This page has no address yet.')
+    expect(html).toContain(en('slug.none'))
     expect(pagePath(null, 'page-1')).toBe('/p/page-1')
   })
 

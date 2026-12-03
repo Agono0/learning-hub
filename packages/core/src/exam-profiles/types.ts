@@ -75,6 +75,21 @@ export interface ExamScoring {
   bands: readonly ExamBand[]
 }
 
+/** Whether and when the same profile can be sat again (ARE-033). */
+export type ExamRetakePolicy =
+  | { kind: 'unlimited' }
+  /** Wait this many whole hours after the last sitting closed. */
+  | { kind: 'cooldown'; hours: number }
+  /** At most this many sittings started in any rolling 24 hours. */
+  | { kind: 'max_per_day'; perDay: number }
+
+/** The mark a drill's config carries (see `drill.ts`). Absent on a paper's own config. */
+export interface ExamDrillMark {
+  sectionId: string
+  /** The sitting the drill came from, null when it was planned by hand. */
+  fromAttemptId: number | null
+}
+
 /** The part of a profile that changes when someone edits it. */
 export interface ExamProfileConfig {
   timing: ExamTiming
@@ -85,6 +100,14 @@ export interface ExamProfileConfig {
    * refuse with the named reason (ARE-089 rule 4). Absent means allowed.
    */
   offlineAllowed?: boolean
+  /** Retake rule (ARE-033). Absent means unlimited, which is what every older profile does. */
+  retake?: ExamRetakePolicy
+  /**
+   * Set only on the config a drill is stored with (ARE-316). A drill is a
+   * single-section practice run of the same paper, and this mark is how history,
+   * the trend and the retake rule tell it from a sitting of the paper.
+   */
+  drill?: ExamDrillMark
 }
 
 /** A profile as the user writes it, before it has an id or a version. */
@@ -120,6 +143,12 @@ export interface ExamProfilePreset {
   language: ExamLanguage
   /** One line saying what the preset is and that its numbers are placeholders. */
   sourceNote: string
+  /**
+   * The same line in Arabic, required. An Arabic UI must never render the
+   * English note, so a preset without one does not compile rather than falling
+   * back to English at the render site.
+   */
+  sourceNoteAr: string
   config: ExamProfileConfig
 }
 

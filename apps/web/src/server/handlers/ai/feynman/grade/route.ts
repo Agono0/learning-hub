@@ -20,6 +20,7 @@ import {
 import { FEYNMAN_GRADER, feynmanGradeSchema } from '@learning-hub/core'
 import { requireAI, AIUnavailableError } from '@/lib/ai'
 import { aiErrorResponse, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { buildFeynmanTranscript } from './transcript'
 
 const feynmanPostSchema = z.object({
@@ -28,6 +29,7 @@ const feynmanPostSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, feynmanPostSchema)
   const session = getChatSession(body.sessionId)
   if (!session) return Response.json({ error: 'session not found' }, { status: 404 })
@@ -114,21 +116,26 @@ export const POST = withRoute(async (req: Request) => {
         deckId = created!.id
       }
     }
-    const createdCards: number[] = []
-    for (const c of score.suggestedCards.slice(0, 5)) {
-      const [card] = await db
-        .insert(cards)
-        .values({
-          deckId,
-          type: 'basic',
-          content: { basic: { front: c.front, back: c.back } },
-          tags: ['teachback', 'gap'],
-          source: 'ai',
-          due: new Date().toISOString(),
-        })
-        .returning()
-      createdCards.push(card!.id)
-    }
+    // One insert for the whole teach-back set: five separate writes made grading
+    // wait on five round trips for cards the person sees appear at once anyway.
+    const suggested = score.suggestedCards.slice(0, 5)
+    const due = new Date().toISOString()
+    const inserted = suggested.length
+      ? await db
+          .insert(cards)
+          .values(
+            suggested.map((c) => ({
+              deckId,
+              type: 'basic' as const,
+              content: { basic: { front: c.front, back: c.back } },
+              tags: ['teachback', 'gap'],
+              source: 'ai',
+              due,
+            })),
+          )
+          .returning({ id: cards.id })
+      : []
+    const createdCards: number[] = inserted.map((c) => c.id)
 
     // Rule 7: XP via the canonical awardXp path (repos/xp.ts).
     awardXp(db, { source: 'teachback', meta: { sessionId: session.id, coverage: score.coverage } })

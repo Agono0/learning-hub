@@ -7,8 +7,7 @@
  * shortened. A reset is offered only once there is something to reset, says what it will do, and
  * asks for a second press so a stray tap cannot wipe a count. Nothing here keeps a history.
  */
-import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+import React, { useEffect, useRef, useState } from 'react'
 import {
   COUNTER_DOWN_KEY,
   COUNTER_LABEL_KEY,
@@ -19,6 +18,7 @@ import {
   type CounterState,
 } from '@learning-hub/core/blocks/counter'
 import { cx } from '@/ui/cx'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 const ARMED_MS = 4000
 
@@ -38,7 +38,7 @@ export function CounterBlock({
   /** Called with the whole counter after each step, so the caller saves at once. */
   onChange: (next: CounterState) => void
 }) {
-  const { t, dir } = useMemo(() => createTranslator(locale), [locale])
+  const { t, dir } = useAppTranslator(locale)
   const view = counterView(state, locale, numerals)
   const [armed, setArmed] = useState(false)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -89,7 +89,7 @@ export function CounterBlock({
       onKeyDown={(event) => onStepKeyDown(event, delta)}
       data-counter-step={delta === 1 ? 'up' : 'down'}
       className={cx(
-        'h-7 w-7 shrink-0 rounded-full border border-black/10 text-sm leading-none text-secondary transition-colors focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none dark:border-white/15',
+        'h-7 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 w-7 shrink-0 rounded-full border border-black/10 text-sm leading-none text-secondary transition-colors focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none dark:border-white/15',
         locked || (delta === 1 ? view.atTop : view.atFloor)
           ? 'opacity-40'
           : 'hover:bg-neutral-900/5 dark:hover:bg-white/5',
@@ -135,7 +135,7 @@ export function CounterBlock({
           data-counter-reset
           data-armed={armed || undefined}
           className={cx(
-            'shrink-0 rounded-lg px-1.5 py-0.5 text-[10px] focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none',
+            'shrink-0 rounded-lg px-1.5 py-0.5 text-10 focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none',
             armed
               ? 'bg-neutral-900/10 text-body dark:bg-white/15'
               : 'text-tertiary hover:bg-neutral-900/5 dark:hover:bg-white/5',

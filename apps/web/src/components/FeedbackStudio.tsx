@@ -41,6 +41,7 @@ import {
   Sparkles,
   XCircle,
 } from 'lucide-react'
+import { MathText } from '@/ui/MathText'
 
 type StudioTab = 'practice' | 'analyzer' | 'deck'
 
@@ -128,7 +129,7 @@ function PracticePanel() {
                 type="button"
                 disabled={submitted}
                 onClick={() => setChosen(o.id)}
-                className={`flex min-h-11 w-full items-start gap-2 rounded-xl border p-3 text-left text-sm transition-colors ${tone}`}
+                className={`flex min-h-11 w-full items-start gap-2 rounded-xl border p-3 text-start text-sm transition-colors ${tone}`}
               >
                 <span className="mt-0.5">
                   {showState && o.isCorrect ? (
@@ -263,7 +264,7 @@ function AnalyzerPanel() {
         />
         <div className="mt-3">
           <Button onClick={analyze} disabled={raw.trim().length === 0} className="min-h-11">
-            <Sparkles className="mr-1 h-4 w-4" /> Analyze feedback
+            <Sparkles className="me-1 h-4 w-4" /> Analyze feedback
           </Button>
         </div>
       </Panel>
@@ -292,7 +293,7 @@ function AnalyzerPanel() {
                     </span>
                     {c.fitRisks.map((r) => (
                       <Badge key={r} className="bg-rose-500/10 text-rose-700 dark:text-rose-300">
-                        <AlertTriangle className="mr-1 h-3 w-3" />
+                        <AlertTriangle className="me-1 h-3 w-3" />
                         {RISK_LABEL[r]}
                       </Badge>
                     ))}
@@ -378,7 +379,7 @@ function DeckPanel() {
         <div className="mb-3 flex items-center justify-between">
           <h3 className="text-sm font-semibold">FSRS-6 bridge deck</h3>
           <Button variant="secondary" onClick={download} className="min-h-11">
-            <Download className="mr-1 h-4 w-4" /> Export
+            <Download className="me-1 h-4 w-4" /> Export
           </Button>
         </div>
         <ul className="max-h-96 space-y-2 overflow-y-auto text-sm">
@@ -387,7 +388,9 @@ function DeckPanel() {
               key={c.sourceRef}
               className="rounded-lg border border-neutral-200 p-2 dark:border-neutral-700"
             >
-              <p className="line-clamp-2 font-medium">{c.front}</p>
+              <p className="line-clamp-2 font-medium">
+                <MathText text={c.front} />
+              </p>
               <p className="mt-1 text-xs text-neutral-500">{c.tags.join(' · ')}</p>
             </li>
           ))}

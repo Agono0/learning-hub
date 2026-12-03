@@ -1,6 +1,6 @@
 # 12.24 One timeline per page
 
-Repo facts checked at commit 37105ab against `packages/db/src/schema.ts` (notes, noteBullets, noteLinks, comments), HIS-020 (page version snapshots), HIS-021 (view, compare and restore a version), HIS-029 (activity log), HIS-081 (restoring a container restores its contents), COL-254 (a removed item and its history), HIS-060 (bounded list queries). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
+Repo facts checked at commit 37105ab against the three record families a page timeline would read: `page_snapshots` (the version chain, with `author_id` default `'local'`), `comment_threads` and `comment_comments` (with `author_id`), and `page_audit_log` (`actor_id` default `'local'`, a free-text `action`, a `detail`, indexed on `pageId` plus `createdAt` and on `workspaceId` plus `createdAt`), plus the declared page action set in `packages/core/src/pages/audit.ts` (`AuditAction` is create, edit, rename, lock, unlock, trash, restore, share, and `AUDIT_ACTIONS` lists them). Trash is a state on `workspace_pages` (`deleted_at`, `deleted_root_id`) moved by `trashPage` and `restorePage` in `packages/db/src/repos/pages.ts`. There is no `packages/core/src/timeline/` module, HIS-020 (page version snapshots), HIS-021 (view, compare and restore a version), HIS-029 (activity log), HIS-081 (restoring a container restores its contents), COL-254 (a removed item and its history), HIS-060 (bounded list queries). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 Versions, comments, restores and removals are recorded in four places and read as four lists. A learner asking "what happened to this page" has to visit each one and merge the times in their head. These entries define one timeline that reads from the existing records without duplicating them.
 
@@ -29,7 +29,7 @@ Versions, comments, restores and removals are recorded in four places and read a
   - [ ] A page with one version shows one row and a sentence.
 - **Test plan:** a query-count test; an ordering test with same-second rows; a component test for the single-row state.
 - **Sources:** none external.
-- **Baseline:** [~] Versions and comments exist as separate lists; no combined timeline exists.
+- **Baseline:** [~] Three separate reads exist and nothing unions them: versions through the page history repo, comments through `comment_threads` and `comment_comments`, and page actions through `listPageAudit` (`packages/db/src/repos/page-audit.ts:66`) behind `GET /api/pages/[id]/audit`. No combined timeline exists and `packages/core/src/timeline/` is not there.
 - **Arabic and RTL:** The panel mirrors in RTL; summaries are Arabic-ready sentences and times use the learner's calendar setting.
 
 ### HIS-301 What the timeline includes and leaves out
@@ -56,7 +56,7 @@ Versions, comments, restores and removals are recorded in four places and read a
   - [ ] An AI change is marked.
 - **Test plan:** unit tests per kind; a negative test for excluded kinds; an import test.
 - **Sources:** none external.
-- **Baseline:** [ ] No event set is declared for a page-level view.
+- **Baseline:** [~] A closed action set is already declared, and it is not this entry's set: `AuditAction` in `packages/core/src/pages/audit.ts` is create, edit, rename, lock, unlock, trash, restore and share, `AUDIT_ACTIONS` lists them, and `page_audit_log.action` is a free-text column typed against that union. Missing from it are any version, comment, move or attachment kind, so the timeline's event set is a new declaration that has to line up with this one rather than a set that already exists.
 - **Arabic and RTL:** Kind labels are Arabic-ready; a Latin marker for assistant content sits inside an Arabic sentence without changing its direction.
 
 ### HIS-302 Who sees which rows
@@ -83,7 +83,7 @@ Versions, comments, restores and removals are recorded in four places and read a
   - [ ] A lost page shows the denied state.
 - **Test plan:** authorization tests across roles; a count test; a private-block test.
 - **Sources:** none external.
-- **Baseline:** [ ] No page-level view exists, so no filter is stated.
+- **Baseline:** [~] A page-level event list exists: `GET /api/pages/[id]/audit` reads `listPageAudit` (`packages/db/src/repos/page-audit.ts:66`), newest first, keyset-paged by `before`, capped by `AUDIT_PAGE_LIMIT`. [ ] No role-based filter is stated in the read path, because the reader takes only a page id, a limit and a cursor, and this entry's visibility rules are about who sees which row.
 - **Arabic and RTL:** The denied state copy is Arabic-ready; nothing else is direction-specific.
 
 ### HIS-303 A page that was restored
@@ -110,7 +110,7 @@ Versions, comments, restores and removals are recorded in four places and read a
   - [ ] The trash window is stated.
 - **Test plan:** unit tests over a full cycle; a same-name test; a window statement test.
 - **Sources:** none external.
-- **Baseline:** [ ] Trash and versions are separate records with no shared view.
+- **Baseline:** [~] Trash is a state on the page rather than a separate record: `workspace_pages.deleted_at` and `deleted_root_id` mark it, `trashPage` and `restorePage` in `packages/db/src/repos/pages.ts` move it, and `page_audit_log` records the trash and restore actions with their actor. What is missing is the shared view: no read returns trash rows, restore rows and version rows together in time order.
 - **Arabic and RTL:** Trash and restore labels are Arabic-ready; dates use the learner's calendar setting.
 
 ### HIS-304 Long timelines
@@ -137,7 +137,7 @@ Versions, comments, restores and removals are recorded in four places and read a
   - [ ] Loading more is explicit.
 - **Test plan:** paging tests with inserted rows between reads; a boundary test; a failure-retry test.
 - **Sources:** none external; the 5,000-event threshold is our proposal.
-- **Baseline:** [ ] No timeline paging exists.
+- **Baseline:** [~] Paging exists for the page event list: `limit` and a `before` cursor in `listPageAudit` (`packages/db/src/repos/page-audit.ts:66`), surfaced as query parameters on `GET /api/pages/[id]/audit`. [ ] Missing: paging for a combined timeline, since no combined timeline exists, and any bound on the number of pages a reader can walk.
 - **Arabic and RTL:** Day headings follow the learner's calendar setting; the list mirrors in RTL and counts use Western digits.
 
 ### HIS-305 Exporting a timeline

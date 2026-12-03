@@ -11,6 +11,7 @@ import {
   sessionErrorKey,
   type SessionView,
 } from '../src/components/TutorSessionsPanel'
+const en = createTranslator('en').t
 
 const html = (el: React.ReactElement) => renderToString(el).replace(/<!-- -->/g, '')
 const t = createTranslator('en')
@@ -67,12 +68,48 @@ describe('SessionRow', () => {
     expect(out).toContain('Show this to the other person')
     expect(out).not.toMatch(/price|rating|\$/)
   })
+
+  it('says a session the tutor stopped tutoring was cancelled, and holds nothing against the learner', () => {
+    const out = html(
+      React.createElement(SessionRow, {
+        session: { ...session, state: 'cancelled', cancelledBy: 'tutor' },
+        t,
+        locale: 'en',
+        busy: false,
+        onConfirm: () => {},
+        onMissed: () => {},
+        onNote: () => {},
+        onEnd: () => {},
+      }),
+    )
+    expect(out).toContain('data-testid="session-cancelled-by-tutor"')
+    expect(out).toContain('Your tutor stopped tutoring, so this session was cancelled')
+    expect(out).toContain('Nothing is held against you')
+    expect(out).not.toMatch(/price|rating|\$/)
+  })
+
+  it('does not claim a tutor cancellation on a session cancelled any other way', () => {
+    const out = html(
+      React.createElement(SessionRow, {
+        session: { ...session, state: 'cancelled', cancelledBy: 'learner' },
+        t,
+        locale: 'en',
+        busy: false,
+        onConfirm: () => {},
+        onMissed: () => {},
+        onNote: () => {},
+        onEnd: () => {},
+      }),
+    )
+    expect(out).not.toContain('data-testid="session-cancelled-by-tutor"')
+    expect(out).not.toContain('Your tutor stopped tutoring')
+  })
 })
 
 describe('TutorSessionsPanel', () => {
   it('shows its intro and a real loading state', () => {
     const out = html(React.createElement(TutorSessionsPanel, { alias: 'bob' }))
-    expect(out).toContain('Confirm a session, keep a note, or end it')
+    expect(out).toContain(en('l9.sessions.intro'))
     expect(out).toContain('Loading your sessions')
   })
 

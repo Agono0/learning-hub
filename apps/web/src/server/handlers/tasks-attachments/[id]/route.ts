@@ -3,12 +3,13 @@
  * DELETE /api/tasks-attachments/[id].
  */
 import { withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { deleteTaskAttachment } from '@learning-hub/db'
 import { routeId, type IdContext } from '../../tasks/_shared'
 import { requirePrincipal } from '@/lib/auth'
 
-export const DELETE = withRoute(async (_req: Request, ctx: IdContext) => {
-  requirePrincipal(_req)
+export const DELETE = withRoute(async (req: Request, ctx: IdContext) => {
+  requirePrincipal(req)
   const id = await routeId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   const deleted = deleteTaskAttachment(id)

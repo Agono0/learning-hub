@@ -9,6 +9,7 @@
 import React, { useEffect, useMemo, useState } from 'react'
 import { Sparkles } from 'lucide-react'
 import { apiSend } from '@/lib/transport'
+import { writeDeviceStorage } from '@/lib/device-storage'
 import { EmptyState, PageHeader, Panel } from '@/ui'
 import type {
   CalibrationPoint,
@@ -64,7 +65,7 @@ export default function ElaborativeInterrogationPage() {
 
   useEffect(() => {
     if (!ready) return
-    localStorage.setItem(KEY, JSON.stringify(saved))
+    writeDeviceStorage(KEY, JSON.stringify(saved))
     if (saved.facts.length === 0) {
       setQueue([])
       setSummary(null)
@@ -209,7 +210,7 @@ export default function ElaborativeInterrogationPage() {
       {issues.length > 0 ? (
         <Panel>
           <p className="text-sm font-medium">Fact bank checks ({issues.length})</p>
-          <ul className="list-disc pl-5 text-sm">
+          <ul className="list-disc ps-5 text-sm">
             {issues.slice(0, 8).map((i) => (
               <li key={`${i.factId}-${i.code}`}>
                 {i.factId}: {i.message}
@@ -272,7 +273,7 @@ export default function ElaborativeInterrogationPage() {
                     </li>
                   ))}
                 </ul>
-                <ul className="list-disc pl-5 text-sm">
+                <ul className="list-disc ps-5 text-sm">
                   {result.grade.feedback.map((f) => (
                     <li key={f}>{f}</li>
                   ))}

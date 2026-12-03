@@ -1,0 +1,90 @@
+'use client'
+
+import React, { useEffect, useRef, useState } from 'react'
+import { X } from 'lucide-react'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+import { bannerMessage, useReachability, type Reachability } from '@/lib/reachability'
+import { usePendingWrites } from '@/lib/offline-writes'
+import { useStoredSetting } from '@/lib/settings-store'
+import { useAnnounce } from '@/ui/LiveAnnouncer'
+import { announcementForVisibility } from '@/ui/offline-banner-announce'
+import { offlineBannerTexts } from '@/ui/offline-banner-strings'
+
+/**
+ * Whether the pill is on screen: there is something to say, and this state has not been dismissed.
+ *
+ * Dismissal is per state on purpose. "You are offline" and "cannot reach the server" are different
+ * messages, and a person who dismissed the first has not dismissed the second, so a state change
+ * brings the pill back. A new session starts with nothing dismissed, which is the `null` case.
+ */
+export function bannerVisible(
+  message: string | null,
+  state: Reachability,
+  dismissedFor: Reachability | null,
+): boolean {
+  if (!message) return false
+  return dismissedFor !== state
+}
+
+/**
+ * One line, only when something is wrong or something is waiting. It says what will
+ * happen to work the user is about to do, because "offline" alone leaves them to guess.
+ *
+ * The words come from the message catalog for the session's locale. This surface used to compute
+ * English sentences in `lib/reachability.ts` and render them as they came, so an Arabic session read
+ * English here while the provider's announcement beside it was already in Arabic.
+ *
+ * Dismissible for the session, and it speaks through the shared announcer exactly once per
+ * appearance: the rule for that lives in `offline-banner-announce`, which the banner this pill
+ * replaces used to own. The container is not a live region of its own any more, because two live
+ * channels for one line is two announcements.
+ */
+export function ReachabilityBanner() {
+  const state = useReachability()
+  const { count } = usePendingWrites()
+  const announce = useAnnounce()
+  const locale = useStoredSetting<string>('language.locale')
+  const { dismiss } = offlineBannerTexts(locale)
+  const line = bannerMessage(state, count)
+  const { t } = createTranslator(locale)
+  const text = line
+    ? line.count === undefined
+      ? t(line.key)
+      : t(line.key, { count: line.count })
+    : null
+  const [dismissedFor, setDismissedFor] = useState<Reachability | null>(null)
+
+  const visible = bannerVisible(text, state, dismissedFor)
+
+  // One announcement per appearance, not one per render and not one per state while dismissed.
+  const previousVisible = useRef(false)
+  useEffect(() => {
+    const announcement = announcementForVisibility(
+      { wasVisible: previousVisible.current, isVisible: visible },
+      text ?? '',
+    )
+    previousVisible.current = visible
+    if (announcement) announce(announcement)
+  }, [visible, announce, text])
+
+  if (!visible) return null
+
+  return (
+    <div
+      data-testid="reachability-banner"
+      className="pointer-events-none fixed inset-x-0 bottom-3 z-40 flex justify-center px-3"
+    >
+      <p className="pointer-events-auto flex items-center gap-2 rounded-full bg-neutral-900/90 py-1.5 pe-1.5 ps-3 text-xs text-white shadow-lg dark:bg-neutral-100/90 dark:text-neutral-900">
+        {text}
+        <button
+          type="button"
+          onClick={() => setDismissedFor(state)}
+          aria-label={dismiss}
+          className="inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-white/70 transition-colors hover:text-white focus-visible:ring-2 focus-visible:ring-white dark:text-neutral-900/60 dark:hover:text-neutral-900"
+        >
+          <X className="h-3 w-3" aria-hidden />
+        </button>
+      </p>
+    </div>
+  )
+}

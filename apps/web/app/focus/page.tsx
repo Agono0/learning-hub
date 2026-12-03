@@ -26,7 +26,7 @@ import {
   createFrictionGate,
   type FrictionGate,
 } from '@learning-hub/core/src/focus'
-import { createTranslator, parseHabitStartQuery } from '@learning-hub/core'
+import { parseHabitStartQuery } from '@learning-hub/core'
 import {
   QUICK_EXIT_OFF,
   quickExit,
@@ -44,6 +44,8 @@ import type { FrictionTrigger } from '@learning-hub/core/src/types'
 import { apiGet, apiSend } from '@/lib/transport'
 import { requestFocusPresentation, releaseFocusPresentation } from '@/platform/pwa'
 import { Button, IconButton, PageHeader, SelectField, Toggle, useToast } from '@/ui'
+import { FocusTrap } from '@/ui/FocusTrap'
+import { useModalOverlay } from '@/lib/modal-overlay'
 import { Callout, EmptyState, Skeleton } from '@/ui'
 import { motion } from 'framer-motion'
 import { ClayIn, Reveal, motionOK } from '@/lib/motion'
@@ -55,6 +57,7 @@ import { useGsapReveal } from '@/lib/useGsapReveal'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import { MixerPanel } from '@/components/ambient/MixerPanel'
 import { BreathingBreak } from '@/components/focus/BreathingBreak'
+import { FocusClock } from '@/components/focus/FocusClock'
 import { FocusLifecycle, type LifecyclePhase } from '@/components/focus/FocusLifecycle'
 import { useStoredSetting } from '@/lib/settings-store'
 import { FlowStatePanel } from '@/components/FlowStatePanel'
@@ -71,15 +74,18 @@ import { MaxFocusExitGate } from '@/components/MaxFocusExitGate'
 import { FocusModePicker } from '@/components/tasks/FocusModePicker'
 import { MaxFocusPrecheck } from '@/components/MaxFocusPrecheck'
 import { MaxFocusAllowlistEditor } from '@/components/MaxFocusAllowlistEditor'
+import { SiteBlockList } from '@/components/focus/SiteBlockList'
 import { copyToClipboard } from '@/lib/share-links'
 import { MaxFocusSessionHistory } from '@/components/MaxFocusSessionHistory'
 import { MaxFocusReportCard } from '@/components/MaxFocusReportCard'
+import { reportWriteFailure } from '@/lib/write-failure'
 import {
   DEVICE_OWNER_ADB_COMMAND,
   deviceOwnerStatus,
   type DeviceOwnerStatus,
   deviceOwnerProvisioningSupported,
 } from '@/platform/device-owner'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 // The 3D presentation canvas is optional during focus sessions — keep three.js
 // out of the focus route's critical path (same pattern as /world and the graph).
@@ -251,6 +257,7 @@ function DistractionAppsPanel() {
     },
   })
   const remove = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your focus session'),
     mutationFn: (id: number) => apiSend(`/api/distractions?id=${id}`, 'DELETE'),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['distractions'] }),
   })
@@ -290,7 +297,7 @@ function DistractionAppsPanel() {
             <li key={r.id} className="flex items-center justify-between gap-3 text-sm">
               <span className="min-w-0 truncate text-neutral-700 dark:text-neutral-200">
                 {r.name}
-                <span className="ml-2 text-xs uppercase tracking-wide text-tertiary">{r.kind}</span>
+                <span className="ms-2 text-xs uppercase tracking-wide text-tertiary">{r.kind}</span>
               </span>
               <Button
                 variant="ghost"
@@ -374,8 +381,14 @@ export default function FocusPage() {
   const sharedOn = useStoredSetting<boolean>('focus.shared.enabled') === true
   const hideTitleOn = useStoredSetting<boolean>('focus.shared.hide-title') === true
   const privacy: DisplayPrivacy = { shared: sharedOn, hideTitle: hideTitleOn }
-  const { t: tShared } = createTranslator(locale ?? 'en')
+  const { t: tShared } = useAppTranslator(locale ?? 'en')
   const [quick, setQuick] = useState<QuickExit>(QUICK_EXIT_OFF)
+
+  // The quick-exit cover is a modal takeover: it exists to hide the session from whoever walks past,
+  // so a screen reader must not be able to walk the page behind it either. `useModalOverlay` takes
+  // the scroll lock and the inert background, `FocusTrap` keeps the keyboard on its one control.
+  const quickExitRef = useRef<HTMLElement | null>(null)
+  useModalOverlay(quickExitRef, quick.active)
   // Quick exit key (AMB-2202): Ctrl+Shift+X works in every mode.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -506,6 +519,7 @@ export default function FocusPage() {
   }, [gate])
 
   const startSession = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your focus session'),
     mutationFn: () =>
       apiSend<{ session: FocusSession }>('/api/focus', 'POST', {
         plannedMinutes: minutes,
@@ -664,6 +678,7 @@ export default function FocusPage() {
   }, [history.data, session, armTimer])
 
   const detoxStep = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your focus session'),
     mutationFn: (step: string) =>
       apiSend<{ state: Record<string, boolean> }>('/api/onboarding/detox', 'POST', {
         step,
@@ -722,8 +737,6 @@ export default function FocusPage() {
     ),
   )
 
-  const mm = Math.floor(secondsLeft / 60)
-  const ss = secondsLeft % 60
 
   // GSAP count-up (per-page motion mandate): the honest leak counter ticks up
   // when a tab switch is caught. The hook rewrites textContent in a client
@@ -853,7 +866,7 @@ export default function FocusPage() {
                       {p.label} {p.focus}/{p.breakMinutes}
                     </Button>
                   ))}
-                  <label className="ml-auto flex items-center gap-2 text-sm text-tertiary">
+                  <label className="ms-auto flex items-center gap-2 text-sm text-tertiary">
                     custom
                     <input
                       type="number"
@@ -911,8 +924,11 @@ export default function FocusPage() {
           )}
 
           {quick.active && (
-            <div
+            <FocusTrap
+              active
+              nodeRef={quickExitRef}
               role="dialog"
+              aria-modal="true"
               aria-label={tShared('focus.shared.quickExitRunning')}
               className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-4 bg-neutral-100 dark:bg-neutral-900"
             >
@@ -920,7 +936,7 @@ export default function FocusPage() {
               <Button variant="ghost" onClick={() => setQuick((q) => returnFromQuickExit(q, true))}>
                 {tShared('focus.shared.quickExitBack')}
               </Button>
-            </div>
+            </FocusTrap>
           )}
 
           {running && (
@@ -941,7 +957,7 @@ export default function FocusPage() {
                       className="border border-emerald-500/30 text-status-success-text text-xs py-1 px-2.5 flex items-center"
                       onClick={() => setShow3DMode(!show3DMode)}
                     >
-                      <TreePine className="h-3.5 w-3.5 mr-1" />
+                      <TreePine className="h-3.5 w-3.5 me-1" />
                       {show3DMode ? '2D Calm' : '3D Forest'}
                     </Button>
                     <Link
@@ -970,9 +986,11 @@ export default function FocusPage() {
                   </div>
                 )}
 
-                <div className="text-6xl font-bold tabular-nums tracking-tight">
-                  {String(mm).padStart(2, '0')}:{String(ss).padStart(2, '0')}
-                </div>
+                <FocusClock
+                  secondsLeft={secondsLeft}
+                  locale={locale}
+                  className="text-6xl font-bold tracking-tight"
+                />
                 <div className="flex items-center justify-center gap-6 text-sm text-tertiary">
                   <span>
                     tab switches:{' '}
@@ -1101,7 +1119,7 @@ export default function FocusPage() {
                 </div>
 
                 {/* Allowlist Snapshot Notice */}
-                <div className="mx-auto max-w-lg rounded-xl border border-(--glass-border) bg-(--hub-panel-2) p-3.5 text-left text-xs">
+                <div className="mx-auto max-w-lg rounded-xl border border-(--glass-border) bg-(--hub-panel-2) p-3.5 text-start text-xs">
                   <div className="font-semibold text-secondary mb-1 flex items-center gap-1.5">
                     <Globe className="h-3.5 w-3.5 text-indigo-400" />
                     Allowed Destinations:
@@ -1292,7 +1310,7 @@ export default function FocusPage() {
                     disabled={startMaxSessionMutation.isPending || !precheckConfirmed}
                     onClick={() => startMaxSessionMutation.mutate()}
                   >
-                    <Shield className="h-4 w-4 mr-1.5" />
+                    <Shield className="h-4 w-4 me-1.5" />
                     Engage Max Focus ({maxMinutes} min)
                   </Button>
                 </div>
@@ -1300,6 +1318,9 @@ export default function FocusPage() {
                 {/* Allowlist editor (M2-22): presets CRUD — a preset chosen
                     at start is frozen into the lock snapshot. */}
                 <MaxFocusAllowlistEditor />
+
+                {/* Site block list (spec 37): what blocks outside a session. */}
+                <SiteBlockList />
 
                 {/* Companion Chrome Extension Bridge Card */}
                 <div className="panel space-y-3 text-xs">
@@ -1332,7 +1353,7 @@ export default function FocusPage() {
                       value={bridge.data?.pairingToken ?? 'Loading token…'}
                     />
                     <Button variant="ghost" className="shrink-0 text-xs" onClick={copyToken}>
-                      <Copy className="h-3.5 w-3.5 mr-1" />
+                      <Copy className="h-3.5 w-3.5 me-1" />
                       {copiedToken ? 'Copied' : 'Copy'}
                     </Button>
                   </div>

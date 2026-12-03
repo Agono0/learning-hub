@@ -50,7 +50,7 @@ export const GET = withRoute(async (req: Request) => {
   })
 })
 
-export const POST = withRoute(async (req) => {
+export const POST = withRoute(async (req: Request) => {
   requirePrincipal(req)
   const body = await readJson(req, ZpdActionSchema)
   const scenario = getZpdScenarioById(body.scenarioId) || listZpdScenarios()[0]
