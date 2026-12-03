@@ -15,12 +15,12 @@ export default async function CourseDependenciesPage({
   const deckId = Number(params.deck)
   const trackId = Number(params.track)
   return (
-    <main className="mx-auto max-w-3xl space-y-4 p-6">
+    <div className="mx-auto max-w-3xl space-y-4 p-6">
       <h1 className="text-xl font-semibold">Course dependencies</h1>
       <CourseDependencyPanels
         deckId={Number.isInteger(deckId) && deckId > 0 ? deckId : undefined}
         trackId={Number.isInteger(trackId) && trackId > 0 ? trackId : undefined}
       />
-    </main>
+    </div>
   )
 }
