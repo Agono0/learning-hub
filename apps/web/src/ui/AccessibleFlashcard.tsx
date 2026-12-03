@@ -152,7 +152,7 @@ export function AccessibleFlashcard({
           </div>
 
           <div className="py-8 text-lg font-medium text-strong" {...langAttributes}>
-            {typeof front === 'string' ? <MathText text={front} /> : front}
+            <MathText text={frontText} />
           </div>
 
           {hint && !isFlipped && (
@@ -185,7 +185,7 @@ export function AccessibleFlashcard({
           </div>
 
           <div className="py-8 text-lg font-medium text-strong" {...langAttributes}>
-            {typeof back === 'string' ? <MathText text={back} /> : back}
+            <MathText text={backText} />
           </div>
         </div>
       </div>

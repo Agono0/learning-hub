@@ -12,7 +12,7 @@ import { z } from 'zod'
 import { latestDigestRun, runDigestFor, saveDigestSettings } from '@learning-hub/db'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { LOCAL_ACTOR_ID, newId, pageScope } from '../../pages/_collab'
+import { newId, pageScope } from '../../pages/_collab'
 
 const querySchema = z.object({ workspaceId: z.string().optional() }).strict()
 
@@ -31,15 +31,15 @@ const runSchema = z
   .strict()
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   pageScope(req)
   readQuery(req, querySchema)
-  const run = latestDigestRun(LOCAL_ACTOR_ID)
+  const run = latestDigestRun(principal.actorId)
   return Response.json({ ok: true, run })
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   const workspaceId = pageScope(req)
   const input = await readJson(req, runSchema)
   const now = Date.now()
@@ -51,7 +51,7 @@ export const POST = withRoute(async (req: Request) => {
     input.quietEnd !== undefined
   )
     saveDigestSettings({
-      userId: LOCAL_ACTOR_ID,
+      userId: principal.actorId,
       ...(input.frequency === undefined ? {} : { frequency: input.frequency }),
       ...(input.emailEnabled === undefined ? {} : { emailEnabled: input.emailEnabled }),
       ...(input.localHour === undefined ? {} : { localHour: input.localHour }),
@@ -59,7 +59,7 @@ export const POST = withRoute(async (req: Request) => {
       ...(input.quietEnd === undefined ? {} : { quietEnd: input.quietEnd }),
     })
   const result = runDigestFor({
-    userId: LOCAL_ACTOR_ID,
+    userId: principal.actorId,
     workspaceId,
     now,
     ...(input.since === undefined ? {} : { since: input.since }),
