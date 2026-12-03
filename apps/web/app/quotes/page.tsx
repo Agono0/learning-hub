@@ -19,6 +19,7 @@ import { SectionHeader } from '@/components/ui/section-header'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { useConfirm } from '@/components/ui/use-confirm'
 import { ExcerptsPanel } from '@/components/ExcerptsPanel'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface QuoteRow {
   id: number

@@ -44,6 +44,7 @@ import {
   Zap,
 } from 'lucide-react'
 import { MotionSurface } from '@/motion'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface DualCodingStudioProps {
   initialSchemata?: Record<string, DualCodingSchemaItem>

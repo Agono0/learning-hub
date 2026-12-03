@@ -28,6 +28,7 @@ import { apiSend } from '@/lib/transport'
 import { hapticHeavy, hapticLight, hapticMedium } from '../platform/haptics'
 import { ArrowRight, Check, ChevronRight, Copy, Lightbulb, X } from 'lucide-react'
 import { MotionSurface } from '@/motion'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 type StudioView = 'multimodal_explorer' | 'translation_crucible' | 'fsrs_deck'
 
