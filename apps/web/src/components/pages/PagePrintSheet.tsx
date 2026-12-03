@@ -15,7 +15,7 @@ import React, { useMemo } from 'react'
 import { splitSegments } from '@learning-hub/core/blocks/index'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import { pageSheetName, pageSheetShowsName, planPrintBlocks } from '@learning-hub/core/pages/index'
-import type { Direction } from '@learning-hub/core/pages/index'
+import type { Direction } from '@learning-hub/core/pages/direction'
 import { useStoredSetting } from '@/lib/settings-store'
 import { SegmentView } from './editor/SegmentView'
 import { editorRenderers } from './editor/renderers'
@@ -31,6 +31,8 @@ export interface PagePrintSheetProps {
   markdown: string
   /** Every page after the first starts a new sheet. */
   startsSheet?: boolean
+  /** Draw only the sheet's inside, when the caller already owns the element that starts the page. */
+  bare?: boolean
 }
 
 export function PagePrintSheet(p: PagePrintSheetProps) {
@@ -46,8 +48,8 @@ export function PagePrintSheet(p: PagePrintSheetProps) {
   )
   const className = ['lh-psheet', `lh-psheet--${p.index}`]
   if (p.startsSheet === true) className.push('lh-psheet--next')
-  return (
-    <article className={className.join(' ')} dir={p.dir} data-testid="print-sheet">
+  const inside = (
+    <>
       {showName && name !== null && <h1 className="lh-psheet-name">{name}</h1>}
       {blocks.length === 0 ? (
         <p className="lh-psheet-empty">{t('l11b.print.pagesheet.empty')}</p>
@@ -75,6 +77,18 @@ export function PagePrintSheet(p: PagePrintSheetProps) {
           )
         })
       )}
+    </>
+  )
+  if (p.bare === true) {
+    return (
+      <div className={className.join(' ')} dir={p.dir}>
+        {inside}
+      </div>
+    )
+  }
+  return (
+    <article className={className.join(' ')} dir={p.dir} data-testid="print-sheet">
+      {inside}
     </article>
   )
 }
