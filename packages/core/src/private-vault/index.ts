@@ -123,3 +123,29 @@ export { type Tombstone } from './conflicts'
 export { EXPORT_BATCH_SIZE, type ExportRecord, exportRecord } from './form-response'
 export { resumeFrom } from './offline'
 export { destroyVersion } from './secret-field'
+
+// Names that more than one module here exports. Each is named explicitly from the module this barrel
+// already resolved it to, so the star exports above cannot settle it between themselves and nothing
+// that compiled before changes meaning; the other module's version stays reachable through its own
+// module path. Three test files imported a name from this barrel but used the other module's shape;
+// they now import it from that module directly.
+export { emptyIndex } from './links'
+export { crashReport } from './vault-log'
+export { exportBundle } from './search-tokens'
+export { entryShape, reminder } from './private-calendar'
+export { SIGN_OUT_LIMITS, WEB_HIDDEN_LOCK_MS, signOutLimits } from './sign-out'
+export { lockedItemView } from './time-lock'
+export { BROWSER_TAB_LIMITS, browserTabLimits } from './session'
+export { TOMBSTONE_DAYS } from './search-index'
+export { rebuild } from './search-index'
+export { addMember, removeMember } from './group-secret'
+export { type SearchHit } from './search-index'
+export { auditRow } from './workspace-key'
+export { QUEUE_WARN_RATIO } from './catch-up'
+export { shareOffline } from './offline-vault'
+export { captureBlock } from './phone-keyboard'
+export { type PruneResult, type Version } from './limits'
+export { supportBundle } from './outage'
+export { notificationPayload } from './links'
+export { destroyWorkspaceKey } from './key-destruction'
+export { type Part } from './dual-control'

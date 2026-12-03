@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
+import { exportBundle } from '../src/private-vault/document-marks'
 import {
   MARK_MEDIA_CAP_BYTES,
   MARKS_LIMITS,
   afterNewVersion,
   anchor,
   assistantPick,
-  exportBundle,
   exportMarks,
   markRecord,
   marksBundle,
