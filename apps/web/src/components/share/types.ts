@@ -75,6 +75,8 @@ export interface SyncPlanStepView {
   version: number
   publishedAt: string
   changelog: string
+  /** The publisher's one-line note for this version, when they wrote one (UPN-001). */
+  note?: string
   diff: VersionDiffView
 }
 

@@ -33,7 +33,7 @@ export const GET = withRoute(async (req: Request, ctx: Context) => {
 export const PATCH = withRoute(async (req: Request, ctx: Context) => {
   requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.edit')
   const input = await readJson(req, body)
   try {
     const annotation = setLinkAnnotation({ workspaceId, pageId: id, ...input })

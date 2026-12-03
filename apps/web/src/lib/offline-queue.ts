@@ -184,6 +184,9 @@ export function removeWrite(
 ): QueuedWrite[] {
   const next = loadQueue(storage).filter((entry) => entry.id !== id)
   saveQueue(next, storage)
+  // A discard is a queue change like any other: without this the settings list keeps
+  // rendering the row the person just removed, which reads as a discard that did nothing.
+  announceQueueChange()
   return next
 }
 
@@ -194,6 +197,7 @@ export function clearQueue(storage: QueueStorage | null = defaultStorage()): voi
   } catch {
     /* nothing to do: an unremovable key is still a bounded queue */
   }
+  announceQueueChange()
 }
 
 /** Drops entries too old to replay safely. Returns the surviving list. */

@@ -18,6 +18,7 @@ export function DatabaseCellEditor({
   active = false,
   autoFocus = true,
   onDone,
+  relationTargets,
 }: {
   row: DatabaseRow
   property: DatabaseProperty
@@ -28,6 +29,8 @@ export function DatabaseCellEditor({
   /** Focus the editor when it opens. Off for the form surfaces that show many editors at once. */
   autoFocus?: boolean
   onDone?: () => void
+  /** The live rows of the database a relation property points at, for the picker. */
+  relationTargets?: { id: string; title: string }[]
 }) {
   const value = cellValue(row, property)
   const [draft, setDraft] = useState(
@@ -119,6 +122,44 @@ export function DatabaseCellEditor({
         {error && <p role="alert">{error}</p>}
       </div>
     )
+  // A relation cell picks from the live rows of the database it points at, so a pick can never
+  // write a reference that is already dangling (DBS-120 rule 5).
+  if (property.type === 'relation') {
+    const picked = Array.isArray(value) ? value.map(String) : []
+    const single = property.config.cardinality === 'one'
+    const choices = relationTargets ?? []
+    return (
+      <div>
+        <select
+          aria-label={label}
+          className={control}
+          multiple={!single}
+          value={single ? (picked[0] ?? '') : picked}
+          disabled={busy}
+          onChange={(e) =>
+            void save(
+              single
+                ? e.target.value || null
+                : Array.from(e.currentTarget.selectedOptions).map((option) => option.value),
+            )
+          }
+        >
+          <option value="">{t('database.presentation.noValue')}</option>
+          {choices.map((choice) => (
+            <option key={choice.id} value={choice.id}>
+              {choice.title || t('database.presentation.untitled')}
+            </option>
+          ))}
+        </select>
+        {choices.length === 0 && (
+          <p className="text-xs text-neutral-500 dark:text-neutral-400">
+            {t('database.relation.noTargets')}
+          </p>
+        )}
+        {error && <p role="alert">{error}</p>}
+      </div>
+    )
+  }
   if (!active) return null
   return (
     <form

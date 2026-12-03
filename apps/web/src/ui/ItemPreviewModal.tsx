@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef } from 'react'
 import { FocusTrap } from '@/ui/FocusTrap'
+import { useModalOverlay } from '@/lib/modal-overlay'
 import { Coins, Hand, RotateCcw, X } from 'lucide-react'
 import { ItemPreviewStage } from '@/lib/three/ItemPreview'
 import { TREE_TINTS } from '@learning-hub/core/world'
@@ -107,12 +108,15 @@ export function ItemPreviewModal({
     stageRef.current?.setTreeTint(treeTint)
   }, [treeTint])
 
+  const rootRef = useRef<HTMLDivElement | null>(null)
+  useModalOverlay(rootRef, true)
   if (!item) return null
 
   const ring = RARITY_RING[item.rarity] ?? RARITY_RING.common
 
   return (
     <div
+      ref={rootRef}
       className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md"
       onClick={onClose}
       role="dialog"

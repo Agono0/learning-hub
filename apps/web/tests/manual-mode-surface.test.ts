@@ -60,7 +60,7 @@ describe('rule 9: every AI manual mode is surfaced in the UI', () => {
     const tutor = readFileSync(join(APP_DIR, 'tutor/page.tsx'), 'utf8')
     const search = readFileSync(join(APP_DIR, 'search/page.tsx'), 'utf8')
     expect(tutor).toContain("useManualMode('tutor-session-summary'")
-    expect(tutor).toContain('Do it by hand')
+    expect(tutor).toContain('tutorChat.summary.byHand')
     expect(search).toContain('feature=nl-search')
     expect(search).toContain('Search tips')
   })

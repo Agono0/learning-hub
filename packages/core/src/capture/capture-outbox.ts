@@ -46,13 +46,13 @@ export function memoryOutboxStore(): OutboxStore {
   }
 }
 
-export type EnqueueResult = { ok: true; item: OutboxItem } | { ok: false; reason: 'full' }
+export type OutboxEnqueueResult = { ok: true; item: OutboxItem } | { ok: false; reason: 'full' }
 
 /** Adds a capture. The 201st item is refused and everything already queued stays. */
 export async function enqueueCapture(
   store: OutboxStore,
   input: { clientId: string; accountId: string; path: string; body: unknown; now: number },
-): Promise<EnqueueResult> {
+): Promise<OutboxEnqueueResult> {
   const items = await store.list()
   if (items.some((i) => i.clientId === input.clientId)) {
     return { ok: true, item: items.find((i) => i.clientId === input.clientId) as OutboxItem }

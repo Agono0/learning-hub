@@ -152,6 +152,67 @@ export function pageAccessFor(
 }
 
 /**
+ * What the pages ABOVE this one give a principal (PRM-084). This is the ceiling a grant written on
+ * this page is judged against, and it is deliberately computed from ancestors only: the page's own
+ * rows are the thing being decided, and letting them in would make every widening agree with itself.
+ *
+ * The workspace role is not part of the ceiling. A ceiling is something a parent page gave; a
+ * workspace seat is not, and treating it as one would make every grant on a top-level page look
+ * like a widening over the workspace role.
+ */
+export interface InheritedRole {
+  role: BuiltinRole | null
+  /** True when a deny row above this page names the principal. */
+  denied: boolean
+  /** The nearest page above that carries the deciding grant, for the dialog's parent link. */
+  parentPageId: string | null
+}
+
+const NOTHING_INHERITED: InheritedRole = { role: null, denied: false, parentPageId: null }
+
+export function inheritedRoleFor(
+  input: {
+    pageId: string
+    workspaceId: string
+    principalId: string
+    groupIds?: readonly string[]
+    nowMs?: number
+  },
+  opts: Opts = {},
+): InheritedRole {
+  const db = opts.db ?? getDb()
+  const ancestors = pageAncestorIds(input.pageId, input.workspaceId, { db })
+  if (ancestors.length === 0) return NOTHING_INHERITED
+  const owner = getOwnerActorId({ db })
+  const above = pageGrantsForAccess(
+    { pageId: input.pageId, workspaceId: input.workspaceId, ancestorIds: ancestors },
+    { db },
+  ).filter(
+    (grant) =>
+      grant.scope === 'tree' &&
+      ancestors.includes(grant.pageId) &&
+      // The same rule the read path applies: a deny row naming the owner never counts.
+      !(grant.effect === 'deny' && owner !== null && grant.principalId === owner),
+  )
+  if (above.length === 0) return NOTHING_INHERITED
+  const resolved = effectiveRole({
+    principalId: input.principalId,
+    groupIds: input.groupIds ?? [],
+    workspaceRole: null,
+    pageId: input.pageId,
+    ancestorIds: ancestors,
+    grants: above,
+    nowMs: input.nowMs ?? opts.now ?? Date.now(),
+  })
+  if (typeof resolved === 'string') return NOTHING_INHERITED
+  return {
+    role: resolved.role,
+    denied: resolved.denied,
+    parentPageId: above.find((grant) => grant.id === resolved.grantId)?.pageId ?? null,
+  }
+}
+
+/**
  * The page id a request names, or null when this workspace has no such page. A page alias resolves
  * to the page it points at, so an old link is judged on the page it names. This is the light lookup
  * the access check needs; `getStoredPage` also exports a body and backlinks and is the wrong shape
@@ -207,4 +268,78 @@ export function livePageOnly(
       ),
     )
     .get()
+}
+
+/**
+ * True when any grant row in this workspace can change what a page resolves to (PRM-004).
+ *
+ * With no row at all, `effectiveRole` has nothing to decide at the page or tree level, so every page
+ * in the workspace resolves to the principal's workspace role. That is the reading
+ * {@link readablePageIds} uses to answer a whole backlink list without asking the resolver once per
+ * page, which on a personal vault is the only case there is.
+ */
+function workspaceHasPageGrants(
+  workspaceId: string,
+  opts: { db?: LearningHubDB } = {},
+): boolean {
+  const db = opts.db ?? getDb()
+  const row = db
+    .select({ pageId: pageShareGrants.pageId })
+    .from(pageShareGrants)
+    .innerJoin(workspacePages, eq(workspacePages.id, pageShareGrants.pageId))
+    .where(eq(workspacePages.workspaceId, workspaceId))
+    .limit(1)
+    .get()
+  return row !== undefined
+}
+
+/**
+ * The pages of `pageIds` this principal may open, decided by the same resolver every route uses
+ * (PRM-037 rule 1). A backlink list is the one surface that hands a reader ids and titles of pages
+ * they never asked for, so it asks this rather than trusting the workspace seat that got the reader
+ * to the page it is about.
+ *
+ * The resolver reads several rows per page, and a backlink list can name hundreds, so a workspace
+ * with no grant row is answered from one read: every page there resolves to the workspace role, so
+ * the set is all of them or none of them. A deny row, a share row or an expiry puts the workspace on
+ * the per-page path, and a page that is missing, trashed or denied is simply not in the result.
+ */
+export function readablePageIds(
+  input: {
+    workspaceId: string
+    pageIds: readonly string[]
+    principalId: string
+    /** Groups the principal belongs to, as the resolver takes them. Empty until PRM-008. */
+    groupIds?: readonly string[]
+    nowMs?: number
+  },
+  opts: Opts = {},
+): Set<string> {
+  const db = opts.db ?? getDb()
+  const wanted = [...new Set(input.pageIds)]
+  const readable = new Set<string>()
+  if (wanted.length === 0) return readable
+  if (!workspaceHasPageGrants(input.workspaceId, { db })) {
+    const role = pageWorkspaceRole(
+      { workspaceId: input.workspaceId, principalId: input.principalId },
+      { db },
+    )
+    if (role !== null) for (const pageId of wanted) readable.add(pageId)
+    return readable
+  }
+  for (const pageId of wanted) {
+    const access = pageAccessFor(
+      {
+        pageId,
+        workspaceId: input.workspaceId,
+        principalId: input.principalId,
+        groupIds: input.groupIds,
+        nowMs: input.nowMs,
+      },
+      { db, now: opts.now },
+    )
+    // A resolver error is no access, never a guess (PRM-085: a refusal does not confirm a target).
+    if (typeof access !== 'string' && access.role !== null) readable.add(pageId)
+  }
+  return readable
 }
