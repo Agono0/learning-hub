@@ -2,6 +2,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   CACHE_CATEGORIES,
+  EDITED_THEME_CHOICES,
   MAX_APPLIES_PER_OPEN,
   MAX_QUEUED_UPDATES,
   appStartThemes,
@@ -10,6 +11,7 @@ import {
   clearAction,
   createVerifier,
   dropRemovedTargets,
+  editedUpdateView,
   enqueueUpdate,
   offlineCopyIsSafe,
   offlineState,
@@ -18,6 +20,7 @@ import {
   storagePressureNotice,
   themeRenderState,
   updateApplyPlan,
+  updatesOverEdits,
   verifyIntegrity,
   type QueuedUpdate,
 } from '../src/marketplace/offline-ops'
@@ -264,5 +267,62 @@ describe('cache size controls', () => {
     expect(notice?.largest).toBe('packages')
     expect(notice?.notice).toContain('24 MB')
     expect(storagePressureNotice(cacheBreakdown(bytes), { underPressure: false })).toBeNull()
+  })
+})
+
+describe("MKT-903 rule 8: an update over the person's own edits", () => {
+  it('keeps an edited theme out of the apply plan, however old its queue entry is', () => {
+    const edited = update({ themeId: 'edited', queuedAt: '2026-01-01T00:00:00Z' })
+    const clean = update({ themeId: 'clean', queuedAt: '2026-12-01T10:00:00Z' })
+    const plan = updateApplyPlan([edited, clean], { online: true, editedThemeIds: ['edited'] })
+    expect(plan.apply.map((u) => u.themeId)).toEqual(['clean'])
+    expect(plan.waitingForEdits.map((u) => u.themeId)).toEqual(['edited'])
+    expect(plan.deferred).toEqual([])
+  })
+
+  it('never pushes an edited theme into the deferred list, where a later open would apply it', () => {
+    const queue = Array.from({ length: 6 }, (_, i) =>
+      update({ themeId: `t${i}`, queuedAt: `2026-12-01T10:0${i}:00Z` }),
+    )
+    const plan = updateApplyPlan(queue, {
+      online: true,
+      editedThemeIds: ['t0', 't1', 't2', 't3'],
+    })
+    expect(plan.waitingForEdits.map((u) => u.themeId)).toEqual(['t0', 't1', 't2', 't3'])
+    expect(plan.apply.map((u) => u.themeId)).toEqual(['t4', 't5'])
+    expect(plan.deferred).toEqual([])
+  })
+
+  it('holds an edited theme offline too, so connectivity alone never applies it', () => {
+    const plan = updateApplyPlan([update({ themeId: 'edited' })], {
+      online: false,
+      editedThemeIds: ['edited'],
+    })
+    expect(plan.apply).toEqual([])
+    expect(plan.waitingForEdits.map((u) => u.themeId)).toEqual(['edited'])
+    expect(plan.needsConnection).toBe(true)
+  })
+
+  it('shows the person their version, the incoming one, and keep both as a choice', () => {
+    const view = editedUpdateView(update({ toVersion: '2.0.0' }), '1.0.0-mine')
+    expect(view.localVersion).toBe('1.0.0-mine')
+    expect(view.update.toVersion).toBe('2.0.0')
+    expect(view.choices).toEqual(['keep-mine', 'take-update', 'keep-both'])
+    expect(EDITED_THEME_CHOICES).toHaveLength(3)
+  })
+
+  it('leaves the update in the queue after planning, so doing nothing is not an overwrite', () => {
+    const queue = [update({ themeId: 'edited' })]
+    const plan = updateApplyPlan(queue, { online: true, editedThemeIds: ['edited'] })
+    expect(plan.apply).toEqual([])
+    expect(queue).toHaveLength(1)
+    expect(queue[0]!.toVersion).toBe('1.1.0')
+  })
+
+  it('splits the queue by which themes carry edits, and nothing else', () => {
+    const queue = [update({ themeId: 'edited' }), update({ themeId: 'clean' })]
+    const split = updatesOverEdits(queue, ['edited'])
+    expect(split.waitingForPerson.map((u) => u.themeId)).toEqual(['edited'])
+    expect(split.automatic.map((u) => u.themeId)).toEqual(['clean'])
   })
 })
