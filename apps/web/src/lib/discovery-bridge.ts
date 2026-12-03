@@ -14,8 +14,14 @@
  * Off the desktop shell there is no bridge: `openNativeDiscovery` returns null and the panel keeps
  * its honest notice instead of pretending to scan.
  */
-import { DiscoveryController } from '@learning-hub/core'
+import {
+  DiscoveryController,
+  addressRecords,
+  buildResponse,
+  serviceRecords,
+} from '@learning-hub/core'
 import type { AdvertisedService, DiscoveryPacketTransport } from '@learning-hub/core'
+import { getDeviceIdentity } from '@/lib/device'
 import { isTauri } from '@/lib/transport'
 
 /** The shell's packet event; the payload is the datagram as bytes plus the sender's address. */
@@ -79,4 +85,39 @@ export async function openNativeDiscovery(
       await invoke('discovery_close')
     },
   }
+}
+
+/**
+ * Tells the shell which port a hosted session is listening on, so it can advertise it on the
+ * network (the host side of a session; the guest learns the address from discovery). The webview
+ * still has no send path of its own: this asks the shell's `discovery_announce` command. Returns
+ * false off the desktop shell, or when the shell has no such command yet, so the caller can say
+ * that nothing is advertised instead of pretending it is.
+ */
+export async function announceServedPort(port: number): Promise<boolean> {
+  if (!isTauri) return false
+  try {
+    const { invoke } = await import('@tauri-apps/api/core')
+    await invoke('discovery_announce', { packet: Array.from(announcementFor(port)) })
+    return true
+  } catch {
+    return false
+  }
+}
+
+/**
+ * The announcement packet for the port a session bound, built here because core owns the codec:
+ * PTR, SRV and TXT for this device's one service type, with the granted port in the SRV so a peer
+ * never learns a fixed one (DISC-009 rule 5). The shell only carries the bytes.
+ */
+function announcementFor(port: number): Uint8Array {
+  const identity = getDeviceIdentity()
+  const service: AdvertisedService = {
+    instanceName: identity.name,
+    port,
+    hostName: `${identity.name}.local.`,
+    addresses: [],
+    txt: { version: 1, capabilities: ['lan'], deviceId: identity.deviceId },
+  }
+  return buildResponse({ answers: [...serviceRecords(service), ...addressRecords(service)] })
 }

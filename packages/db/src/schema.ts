@@ -4219,6 +4219,9 @@ export const workspaces = table(
     /** The defaults snapshot the workspace was created with (WCR-003 rule 8). */
     createdWith: text('created_with', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
     slugChangeCount: integer('slug_change_count').notNull().default(0),
+    /** PRM-106 rule 1: proposed seat caps (`proposal`, no vendor number adopted). */
+    memberLimit: integer('member_limit').notNull().default(5),
+    guestLimit: integer('guest_limit').notNull().default(5),
     /** 'active' | 'held-for-support' (ADX-004 rule 5) | 'read-only-deleting' (ADX-006 rule 2). */
     state: text('state')
       .$type<'active' | 'held-for-support' | 'read-only-deleting'>()
@@ -4262,8 +4265,24 @@ export const workspaceMembers = table(
     displayName: text('display_name').notNull(),
     /** Built-in role name or the id of a row in workspace_roles (ADX-002). */
     role: text('role').notNull(),
-    /** 'active' | 'invited' | 'suspended' (ADX-001 rule 1). */
-    state: text('state').$type<'active' | 'invited' | 'suspended'>().notNull().default('active'),
+    /**
+     * 'active' | 'invited' | 'suspended' | 'deleted' (ADX-001 rule 1, extended by
+     * PRM-108). A row is never hard-deleted: 'deleted' keeps the history and the
+     * id a re-invite reuses.
+     */
+    state: text('state')
+      .$type<'active' | 'invited' | 'suspended' | 'deleted'>()
+      .notNull()
+      .default('active'),
+    /**
+     * PRM-101 rule 2: the workspace-unique handle, stored lowercase so the plain
+     * unique index below IS the case-insensitive uniqueness rule.
+     */
+    handle: text('handle'),
+    /** PRM-101 rule 1: when the address was verified; null until then. */
+    emailVerifiedAt: text('email_verified_at'),
+    /** PRM-108: set when the principal is suspended or deleted; `state` says which. */
+    deactivatedAt: text('deactivated_at'),
     lastActivityDate: text('last_activity_date'),
     joinedAt: text('joined_at'),
     invitedBy: text('invited_by'),
@@ -4285,6 +4304,9 @@ export const workspaceMembers = table(
   (t) => [
     uniqueIndex('workspace_members_ws_email_idx').on(t.workspaceId, t.email),
     index('workspace_members_ws_idx').on(t.workspaceId),
+    // PRM-101 rule 2. SQLite treats NULLs as distinct, so members without a
+    // handle yet never collide on this index.
+    uniqueIndex('workspace_members_ws_handle_idx').on(t.workspaceId, t.handle),
     index('workspace_members_actor_idx').on(t.workspaceId, t.actorId),
   ],
 )
@@ -10520,4 +10542,36 @@ export const peerIdentity = table('peer_identity', {
     .$defaultFn(() => new Date().toISOString()),
 })
 export type PeerIdentityRow = typeof peerIdentity.$inferSelect
+
+/**
+ * Local sync session records (migration 423, spec 26 LSYN-002 rule 2): one row per terminal
+ * session, with the bytes each way, the last acknowledged chunk, the failure code and the merge
+ * counts. Device-local: it is this device's own account of one exchange.
+ */
+export const syncSessions = table(
+  'sync_sessions',
+  {
+    id: text('id').primaryKey(),
+    peerId: text('peer_id').notNull(),
+    transport: text('transport').notNull(),
+    role: text('role').$type<'host' | 'guest'>().notNull(),
+    state: text('state').$type<'done' | 'failed'>().notNull(),
+    startedAt: integer('started_at').notNull(),
+    endedAt: integer('ended_at').notNull(),
+    bytesIn: integer('bytes_in').notNull().default(0),
+    bytesOut: integer('bytes_out').notNull().default(0),
+    lastAckedChunk: integer('last_acked_chunk'),
+    lastErrorCode: text('last_error_code'),
+    lastErrorMessage: text('last_error_message'),
+    inserted: integer('inserted').notNull().default(0),
+    updated: integer('updated').notNull().default(0),
+    tombstoned: integer('tombstoned').notNull().default(0),
+    cardsToReplay: integer('cards_to_replay').notNull().default(0),
+  },
+  (t) => [
+    index('sync_sessions_peer_ended_idx').on(t.peerId, t.endedAt),
+    index('sync_sessions_ended_idx').on(t.endedAt),
+  ],
+)
+export type SyncSessionRow = typeof syncSessions.$inferSelect
 // ==== end lane L26 / spec 26 discovery additions ===============================
