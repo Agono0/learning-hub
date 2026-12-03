@@ -48,6 +48,19 @@ function record(key: string, kind: 'read' | 'write', reason: DeviceStorageFailur
 }
 
 /**
+ * Records a failure that a caller met itself, in the same record the notice reads. IndexedDB and the
+ * Cache API reject instead of throwing, so the wrapper above cannot cover them: the caller catches
+ * its own rejection and hands it here, and the screen says what happened instead of nothing.
+ */
+export function noteDeviceStorageFailure(
+  key: string,
+  kind: DeviceStorageFailure['kind'],
+  error: unknown,
+): void {
+  record(key, kind, reasonOf(error))
+}
+
+/**
  * Writes one value to `localStorage`. Returns false when the device refused it; never throws.
  * `raw` is stored as given, so callers that keep JSON keep doing their own `JSON.stringify`.
  */

@@ -11,7 +11,7 @@
 
 import type { InstalledPackRecord } from '@learning-hub/core'
 import type { PackImportAdapters } from './pack-import'
-import { writeDeviceStorage } from '@/lib/device-storage'
+import { noteDeviceStorageFailure, writeDeviceStorage } from '@/lib/device-storage'
 
 export const PACKS_KEY = 'ambient.packs.v1'
 
@@ -49,7 +49,14 @@ function openDb(): Promise<IDBDatabase> {
       if (!req.result.objectStoreNames.contains(STORE)) req.result.createObjectStore(STORE)
     }
     req.onsuccess = () => resolve(req.result)
-    req.onerror = () => reject(req.error)
+    // Same as the collab queue: the pack bytes cannot be written, so the failure is recorded and
+    // the caller's own rejection path (the import report) is left exactly as it was.
+    req.onblocked = () =>
+      noteDeviceStorageFailure(DB_NAME, 'write', new Error('indexedDB open blocked'))
+    req.onerror = () => {
+      noteDeviceStorageFailure(DB_NAME, 'write', req.error)
+      reject(req.error)
+    }
   })
 }
 
