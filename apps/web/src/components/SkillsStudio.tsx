@@ -41,6 +41,7 @@ import {
 import { apiGet, apiSend } from '@/lib/transport'
 import { Badge, Button, Callout, IconButton, Markdown, Panel, SkillsHUD } from '@/ui'
 import { MotionSurface } from '@/motion'
+import { MathText } from '@/ui/MathText'
 
 const CATEGORIES: Array<{ id: 'all' | SkillCategory; label: string }> = [
   { id: 'all', label: 'All Skills' },

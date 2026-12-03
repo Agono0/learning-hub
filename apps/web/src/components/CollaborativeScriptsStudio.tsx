@@ -30,6 +30,7 @@ import {
   CheckCircle2,
 } from 'lucide-react'
 import { MotionSurface } from '@/motion'
+import { MathText } from '@/ui/MathText'
 
 export function CollaborativeScriptsStudio() {
   const [selectedScenarioId, setSelectedScenarioId] = useState<string>(

@@ -39,6 +39,7 @@ import {
   TrendingUp,
 } from 'lucide-react'
 import { MotionSurface } from '@/motion'
+import { MathText } from '@/ui/MathText'
 
 type StudioTab = 'builder' | 'projection' | 'deck'
 

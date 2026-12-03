@@ -31,6 +31,7 @@ import {
   TextField,
 } from '@/ui'
 import { formatAppNumber } from '@/lib/format'
+import { MathText } from '@/ui/MathText'
 
 export type IngestMediaType = 'youtube' | 'pdf' | 'code' | 'notes'
 

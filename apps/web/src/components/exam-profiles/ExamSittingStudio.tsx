@@ -28,6 +28,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, EmptyState, PageHeader, Panel, Sheet, Skeleton } from '@/ui'
 import { ExamReviewPanel } from './ExamReviewPanel'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { MathText } from '@/ui/MathText'
 
 interface PublicQuestion {
   cardId: number

@@ -44,6 +44,7 @@ import {
   Wrench,
 } from 'lucide-react'
 import { MotionSurface } from '@/motion'
+import { MathText } from '@/ui/MathText'
 
 export function ReciprocalTeachingStudio() {
   const passages = CANONICAL_TEXT_PASSAGES
