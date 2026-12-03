@@ -4,7 +4,6 @@ import {
   errorEnvelope,
   exceededBodyLimit,
   INVALID_BODY_MESSAGE,
-  INVALID_JSON_MESSAGE,
   INVALID_QUERY_MESSAGE,
   issueDetail,
   mapError,
@@ -115,7 +114,9 @@ describe('envelope shape (PLAT-1774)', () => {
   })
 
   it('keeps the recorded message strings', () => {
-    expect(INVALID_JSON_MESSAGE).toBe('Request body must be valid JSON')
+    // The JSON message is not pinned here: it is asserted where it is sent, in
+    // webhooks-inbound.test.ts, because a constant asserting its own literal is a test that
+    // pins a declaration and never notices if the handler stops using it.
     expect(INVALID_BODY_MESSAGE).toBe('Invalid request body')
     expect(INVALID_QUERY_MESSAGE).toBe('Invalid query parameters')
   })
