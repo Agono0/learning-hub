@@ -5,7 +5,9 @@ import {
   defaultTablePresentation,
   presentationWindow,
   presentationColumns,
+  cellLink,
   cellText,
+  linkWarningMessage,
   cellValue,
   computeFormulaTable,
   computeRollupTable,
@@ -21,6 +23,7 @@ import {
   propertySpec,
   danglingRelations,
   relationLabels,
+  relationTargets,
   resolveButtonRun,
   type DatabaseProperty,
   type DatabaseRow,
@@ -34,6 +37,9 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { DatabaseBoard } from './DatabaseBoard'
 import { DatabaseList } from './DatabaseList'
 import { DatabaseCellEditor } from './DatabaseCellEditor'
+import { DatabaseDanglingRepair } from './DatabaseDanglingRepair'
+import { DatabaseRelationSourcesToggle } from './DatabaseRelationSources'
+import { useRelationChoices } from './useRelationChoices'
 import { DatabaseCheckbox } from './DatabaseCheckbox'
 import { useGridEdit } from './useGridEdit'
 import { useConfirm } from '@/components/ui/use-confirm'
@@ -114,6 +120,7 @@ export function DatabaseTable({
     () => new Map(database.rows.map((r) => [r.id, r.title || r.id])),
     [database.rows],
   )
+  const relationChoices = useRelationChoices(database)
   // DBS-228: the focused cell is where a range paste starts and a fill copies from.
   const [anchor, setAnchor] = useState<GridAnchor | null>(null)
   // The cell whose editor is open; every other text cell shows its value as text.
@@ -416,6 +423,9 @@ export function DatabaseTable({
                     row={row}
                     property={p}
                     t={t}
+                    relationTargets={
+                      p.config.relationId ? relationChoices[p.config.relationId] : undefined
+                    }
                     commit={(v) => edit(row.id, p.id, v)}
                   />
                 ) : editing?.rowId === row.id && editing.propertyId === p.id ? (
@@ -424,6 +434,9 @@ export function DatabaseTable({
                     row={row}
                     property={p}
                     t={t}
+                    relationTargets={
+                      p.config.relationId ? relationChoices[p.config.relationId] : undefined
+                    }
                     active
                     onDone={() => setEditing(null)}
                     commit={(v) => edit(row.id, p.id, v)}
@@ -444,30 +457,99 @@ export function DatabaseTable({
                     {p.type === 'relation'
                       ? (() => {
                           const value = cellValue(row, p)
-                          const dangling = danglingRelations(
-                            value,
-                            new Set(rowTitles.keys()),
-                          ).length
                           return (
                             <>
                               {relationLabels(value, rowTitles)
                                 .map((ref) => ref.label || t('database.views.relationMissing'))
                                 .join(', ')}
-                              {dangling > 0 && (
-                                <span
-                                  data-testid="relation-dangling-badge"
-                                  className="ms-1 inline-block rounded-full bg-amber-100 px-1.5 text-xs text-amber-900"
-                                  title={t('database.views.relationDangling', { count: dangling })}
-                                >
-                                  {dangling}
-                                </span>
-                              )}
                             </>
                           )
                         })()
                       : cellText(row, p, locale, fmt.numerals, cellDate)}
                   </button>
                 ))}
+              {(p.type === 'url' || p.type === 'email') &&
+                (() => {
+                  // The target and the warning come from the link rules in core (DBS-016); the
+                  // screen never builds a link from the stored text itself.
+                  const link = cellLink(row, p)
+                  if (link.href)
+                    return (
+                      <a
+                        href={link.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        dir="ltr"
+                        data-link-cell={`${row.id}:${p.id}`}
+                        aria-label={link.href}
+                        className="inline-block min-h-6 px-1 text-sm underline"
+                      >
+                        {'\u2197'}
+                      </a>
+                    )
+                  if (link.warning)
+                    return (
+                      <p
+                        data-link-warning={`${row.id}:${p.id}`}
+                        className="text-xs text-amber-800 dark:text-amber-300"
+                      >
+                        {linkWarningMessage(link.warning, locale === 'ar' ? 'ar' : 'en')}
+                      </p>
+                    )
+                  return null
+                })()}
+              {p.type === 'relation' &&
+                (() => {
+                  const value = cellValue(row, p)
+                  const live = new Set(rowTitles.keys())
+                  const danglingIds = danglingRelations(value, live)
+                  const targets = relationTargets(value).filter((id) => live.has(id))
+                  if (danglingIds.length === 0 && targets.length === 0) return null
+                  return (
+                    <div className="mt-0.5 flex flex-wrap items-center gap-1">
+                      {danglingIds.length > 0 && (
+                        <>
+                          <span
+                            data-testid="relation-dangling-badge"
+                            className="inline-block rounded-full bg-amber-100 px-1.5 text-xs text-amber-900"
+                            title={t('database.views.relationDangling', {
+                              count: danglingIds.length,
+                            })}
+                          >
+                            {danglingIds.length}
+                          </span>
+                          <DatabaseDanglingRepair
+                            databaseId={database.id}
+                            workspaceId={database.workspaceId}
+                            rowId={row.id}
+                            propertyId={p.id}
+                            dangling={danglingIds}
+                            choices={
+                              p.config.relationId ? (relationChoices[p.config.relationId] ?? []) : []
+                            }
+                            onRepaired={(next) => {
+                              // The route already wrote the repair; reload so every cell and the
+                              // badge read the stored value instead of a local guess.
+                              if (changed) changed()
+                              else void edit(row.id, p.id, next)
+                            }}
+                            t={t}
+                          />
+                        </>
+                      )}
+                      {targets.length > 0 && (
+                        <DatabaseRelationSourcesToggle
+                          databaseId={database.id}
+                          workspaceId={database.workspaceId}
+                          propertyId={p.id}
+                          targets={targets}
+                          titleOf={(id) => rowTitles.get(id) ?? ''}
+                          t={t}
+                        />
+                      )}
+                    </div>
+                  )
+                })()}
             </div>
             {grid.enabled &&
               anchor?.rowId === row.id &&

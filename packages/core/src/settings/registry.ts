@@ -50,6 +50,8 @@ export interface SettingDef {
   labelKey: string
   /** Catalog key for the description. */
   descriptionKey: string
+  /** Values the description names (a limit, a count), so the number is not written into the sentence. */
+  descriptionParams?: Record<string, string | number>
   type: 'boolean' | 'number' | 'string' | 'enum' | 'string-list'
   /** Every setting must declare a default (build fails otherwise). */
   default: SettingValue
@@ -132,6 +134,14 @@ function isValidValue(def: SettingDef, value: unknown): value is SettingValue {
     case 'string-list':
       return Array.isArray(value) && value.every((v) => typeof v === 'string')
   }
+}
+
+/** The description a row shows: the catalog text with this setting's `descriptionParams` filled in. */
+export function settingDescription(
+  def: SettingDef,
+  t: (key: string, params?: Record<string, string | number>) => string,
+): string {
+  return t(def.descriptionKey, def.descriptionParams)
 }
 
 /**
@@ -420,6 +430,64 @@ export const SETTINGS_REGISTRY = defineRegistry([
     type: 'string',
     default: '',
     scope: 'account',
+    apply: 'live',
+  },
+  {
+    // The quieter default is the safe one (privacy/notify-shared rule 1): a notification says the
+    // app has something rather than what it is, until the person asks for titles.
+    id: 'privacy.notify.show-titles',
+    section: 'account',
+    labelKey: 'settings.privacy.notifyTitles.label',
+    descriptionKey: 'settings.privacy.notifyTitles.description',
+    type: 'boolean',
+    default: false,
+    scope: 'account',
+    apply: 'live',
+  },
+  {
+    // The profiles on THIS device, as JSON: [{ id, name }]. A profile is not a workspace member -
+    // someone can be a member without being a profile on this laptop, and a profile can exist for
+    // someone who is not a member at all - so this lives on the device and never syncs (SET-004).
+    id: 'device.profiles',
+    section: 'account',
+    labelKey: 'settings.device.profiles.label',
+    descriptionKey: 'settings.device.profiles.description',
+    type: 'string',
+    default: '[]',
+    scope: 'device',
+    apply: 'live',
+  },
+  {
+    // The profile a session on this device runs under, empty before anyone has chosen.
+    id: 'device.active-profile',
+    section: 'account',
+    labelKey: 'settings.device.activeProfile.label',
+    descriptionKey: 'settings.device.activeProfile.description',
+    type: 'string',
+    default: '',
+    scope: 'device',
+    apply: 'live',
+  },
+  {
+    // Quiet hours as "from-to" in the person's own time, empty when there are none.
+    id: 'privacy.notify.quiet-hours',
+    section: 'account',
+    labelKey: 'settings.privacy.quietHours.label',
+    descriptionKey: 'settings.privacy.quietHours.description',
+    type: 'string',
+    default: '',
+    scope: 'account',
+    apply: 'live',
+  },
+  {
+    id: 'voice.speech-consent',
+    section: 'study',
+    labelKey: 'capture.dictation.consentTitle',
+    descriptionKey: 'capture.dictation.consentBody',
+    type: 'enum',
+    options: ['unasked', 'granted', 'declined'],
+    default: 'unasked',
+    scope: 'device',
     apply: 'live',
   },
   {

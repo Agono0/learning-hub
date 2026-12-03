@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   BACK_STACK_MAX,
+  chapterNotes,
   convertChapter,
   convertScripts,
   emptyBackStack,
@@ -69,5 +70,31 @@ describe('EPUB footnotes and links (EPB-003)', () => {
     expect(footnoteKeyAction('Escape')).toBe('close')
     expect(footnoteKeyAction('Tab')).toBe('none')
     expect(footnoteDefinition('n1', 'See chapter 3.')).toBe('[^n1]: See chapter 3.')
+  })
+})
+
+describe('chapterNotes', () => {
+  it('reads the definitions convertChapter wrote, in the order the chapter defines them', () => {
+    const { markdown } = convertChapter(
+      '<p>The cell divides.<a epub:type="noteref" href="#n1"><sup>1</sup></a> Then it grows.' +
+        '<a epub:type="noteref" href="#n2"><sup>2</sup></a></p>' +
+        '<aside epub:type="footnote" id="n1"><p>One cell becomes two.</p></aside>' +
+        '<aside epub:type="footnote" id="n2"><p>Growth needs water.</p></aside>',
+    )
+    const notes = chapterNotes(markdown)
+    expect(notes.map((note) => note.id)).toEqual(['n1', 'n2'])
+    expect(notes[0].text).toContain('One cell becomes two')
+    expect(notes[1].label).toBe('n2')
+  })
+
+  it('keeps a wrapped definition whole and stops at a blank line', () => {
+    const notes = chapterNotes('Body text.\n\n[^a]: first line\nsecond line\n\n[^b]: other')
+    expect(notes).toHaveLength(2)
+    expect(notes[0].text).toBe('first line second line')
+    expect(notes[1].text).toBe('other')
+  })
+
+  it('finds nothing in a chapter without notes', () => {
+    expect(chapterNotes('Just prose, no notes.')).toEqual([])
   })
 })

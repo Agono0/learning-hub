@@ -14,7 +14,7 @@ Header: read on branch `docs/product-spec-1`. Template: `../00-entry-template.md
   - 5. Each card uses an up arrow for positive and a down arrow for negative, with a tone class: green for positive, amber for negative, neutral grey for none. Amber for negative does not mean bad; a negative link between focus minutes and reviews is not a warning.
   - 6. The numeric badge shows `r?.toFixed(2)`. A card always has a non-null r because only |r| of 0.3 or more reach the card list (LSI-701).
   - 7. A failed request renders "Could not load insights." with a Retry button that calls `refetch` (LSI-702), so a failure is never shown as an empty panel.
-  - 9. The footer renders `pairingNote` and `methodNote` verbatim (LSI-803), never a paraphrase, inside `dir="ltr"` so the Latin tokens keep their order on an Arabic page. It renders only once a report has loaded.
+  - 9. The footer renders the method note (LSI-803) from catalog keys, not from the response: `insights.method.pairing`, `insights.method.pairing.nightBefore` when the report carries that pair, and `insights.method.checks`. English wording is unchanged; an Arabic page reads Arabic. Each paragraph takes its direction from its own text (`dir="auto"`) instead of a container `dir="ltr"`. It renders only once a report has loaded.
   - 10. The evidence line is built by `evidenceLine`: `n=..` always, `p=..` when r is not null, `p=<0.001` below that. It is one template string, so React does not split it into separate text nodes.
   - 8. The panel has no link to the logging screens, so a learner with n of 0 is told data is missing but is not shown where to add it.
 - **Data:** client-side interface `InsightsResponse { ok, insights, daysWithRetention }` mirrored by hand from core.
@@ -36,7 +36,7 @@ Header: read on branch `docs/product-spec-1`. Template: `../00-entry-template.md
 - **Parent / sub-features:** child of LSI-601.
 - **What it does:** One read-only route returns the whole report as JSON. The Next.js file is a one-line shim and the real handler is runtime neutral, so the same logic can run in the server app.
 - **Rules and edge cases:**
-  - 1. The response is `{ ok: true, insights: Insight[], daysWithRetention: number, pairingNote: string, methodNote: string, comparisonsTested: number }`. Each insight carries `id, label, r, n, direction, statement, caveat, reliable, pValue, confidence, rankR, outlierSensitive, lagDays`. There is no pagination and the list length is 6, or 7 with `includeNextDaySleep`.
+  - 1. The response is `{ ok: true, insights: Insight[], daysWithRetention: number, includesNightBeforePair: boolean, comparisonsTested: number }`. The two fixed sentences are catalog keys now, not response fields: core ships the pairing mode as data and the surfaces translate the sentence. Each insight carries `id, label, r, n, direction, statement, caveat, reliable, pValue, confidence, rankR, outlierSensitive, lagDays`. There is no pagination and the list length is 6, or 7 with `includeNextDaySleep`.
   - 2. The handler is wrapped in `withRoute`, which supplies the common error handling; its exact failure body is not described here because it was not read.
   - 3. The route takes one optional input, `tzOffset` (minutes, `Date#getTimezoneOffset()` convention), read by `tzOffsetFromQuery`; a missing or invalid value means UTC. A client cannot pass a window, a metric or a different set of pairs.
   - 4. The handler does four SQL reads (physio, mood, focus, reviews) and one pure compute per call. With a 60 day window each read is small, but nothing is cached server side.

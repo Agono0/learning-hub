@@ -14,6 +14,7 @@ import {
   tutorErrorKey,
   weekdayName,
 } from '../src/components/TutorsPanel'
+const en = createTranslator('en').t
 
 const html = (el: React.ReactElement) => renderToString(el).replace(/<!-- -->/g, '')
 const t = createTranslator('en')
@@ -161,7 +162,7 @@ describe('tutor rows', () => {
 describe('TutorsPanel', () => {
   it('opens with its intro and a real loading state', () => {
     const out = html(React.createElement(TutorsPanel, { alias: 'ann' }))
-    expect(out).toContain('Say when you can help')
+    expect(out).toContain(en('l9.tutor.intro'))
     expect(out).toContain('Loading your availability')
   })
 

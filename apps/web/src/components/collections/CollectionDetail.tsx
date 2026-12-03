@@ -191,31 +191,31 @@ export function CollectionDetail({ id }: { id: string }) {
 
   if (error) {
     return (
-      <main className="mx-auto w-full max-w-3xl px-4 py-6">
+      <div className="mx-auto w-full max-w-3xl px-4 py-6">
         <Callout tone="danger">
           {t('collections.error')}
           <button type="button" onClick={refresh} className="ml-2 font-medium underline">
             {t('collections.retry')}
           </button>
         </Callout>
-      </main>
+      </div>
     )
   }
 
   if (!data) {
     return (
-      <main className="mx-auto w-full max-w-3xl px-4 py-6">
+      <div className="mx-auto w-full max-w-3xl px-4 py-6">
         <Skeleton className="h-8 w-56" />
         <div className="mt-4 space-y-2">
           <Skeleton className="h-12 w-full" />
           <Skeleton className="h-12 w-full" />
         </div>
-      </main>
+      </div>
     )
   }
 
   return (
-    <main className="mx-auto w-full max-w-3xl px-4 py-6">
+    <div className="mx-auto w-full max-w-3xl px-4 py-6">
       <Link href="/collections" className="inline-flex items-center gap-1 text-sm text-tertiary">
         <ArrowLeft className="h-4 w-4" />
         {t('collections.title')}
@@ -251,7 +251,7 @@ export function CollectionDetail({ id }: { id: string }) {
             ))}
           </ul>
         ) : null}
-        {noteError ? <p className="mt-2 text-sm text-red-600">{noteError}</p> : null}
+        {noteError ? <p className="mt-2 text-sm text-danger-text">{noteError}</p> : null}
       </Panel>
 
       {data.items.length === 0 ? (
@@ -388,7 +388,7 @@ export function CollectionDetail({ id }: { id: string }) {
                       'DELETE',
                     )
                   }
-                  className="text-xs font-medium text-red-600"
+                  className="text-xs font-medium text-danger-text"
                 >
                   {t('collections.share.revoke')}
                 </button>
@@ -405,11 +405,11 @@ export function CollectionDetail({ id }: { id: string }) {
             await send(`/api/collections/${encodeURIComponent(id)}`, 'DELETE')
             router.push('/collections')
           }}
-          className="text-sm font-medium text-red-600"
+          className="text-sm font-medium text-danger-text"
         >
           {t('collections.delete')}
         </button>
       </div>
-    </main>
+    </div>
   )
 }

@@ -57,7 +57,9 @@ describe('Duplicate API', () => {
   it('refuses a missing page or target with a code', async () => {
     const missing = await post('nope', {})
     expect(missing.status).toBe(404)
-    expect(((await missing.json()) as { code: string }).code).toBe('not-found')
+    // pageScope checks page access before the handler runs, so a missing page is refused there with
+    // the shared page error shape (detail.code), the same as every other /api/pages/[id] route.
+    expect(((await missing.json()) as { detail: { code: string } }).detail.code).toBe('not_found')
     const target = await post(rootId, { targetParentId: 'gone' })
     expect(target.status).toBe(404)
     expect(((await target.json()) as { code: string }).code).toBe('target-not-found')
