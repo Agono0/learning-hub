@@ -78,14 +78,22 @@ function branchMode() {
     console.error(`merge-reverts: no merge base between ${BASE} and HEAD`)
     process.exit(2)
   }
-  const deleted = lines(git('diff', '--diff-filter=D', '--name-only', mb, 'HEAD'))
-  for (const file of deleted) {
-    if (!git('cat-file', '-e', `${BASE}:${file}`).trim() && git('cat-file', '-e', `${BASE}:${file}`) !== '') continue
-    const existsOnBase = execFileSync('git', ['cat-file', '-e', `${BASE}:${file}`], { stdio: 'ignore', encoding: 'utf8' }) !== undefined
-    if (!existsOnBase) continue
-    const add = git('log', '-1', '--diff-filter=A', '--format=%H', `${mb}..${BASE}`, '--', file).trim()
-    if (add) report({ kind: 'deleted', squash: 'HEAD (would land)', file, add, lostLines: 0 })
+  const exists = (ref, file) => {
+    try {
+      execFileSync('git', ['cat-file', '-e', `${ref}:${file}`], { stdio: 'ignore' })
+      return true
+    } catch {
+      return false
+    }
   }
+  // Files the base gained after this branch was cut: a stale branch tree loses them at merge.
+  for (const file of lines(git('diff', '--diff-filter=A', '--name-only', mb, BASE))) {
+    if (exists('HEAD', file)) continue
+    const add = git('log', '-1', '--diff-filter=A', '--format=%H', `${mb}..${BASE}`, '--', file).trim()
+    report({ kind: 'deleted', squash: 'this branch, at merge', file, add, lostLines: 0 })
+  }
+  // Lines the branch drops that the base added since the branch point.
+  const deleted = lines(git('diff', '--diff-filter=D', '--name-only', mb, 'HEAD'))
   for (const file of lines(git('diff', '--name-only', mb, 'HEAD'))) {
     if (deleted.includes(file)) continue
     const removed = removedLines(mb, 'HEAD', file)
@@ -94,7 +102,7 @@ function branchMode() {
     const lost = [...removed].filter((l) => l.length > MIN_LINE && baseAdded.has(l))
     if (lost.length < MIN_LINES) continue
     const add = git('log', '-1', '--format=%H', `${mb}..${BASE}`, '--', file).trim().split('\n')[0]
-    report({ kind: 'lines', squash: 'HEAD (would land)', file, add, lostLines: lost.length })
+    report({ kind: 'lines', squash: 'this branch, at merge', file, add, lostLines: lost.length })
   }
   return `${BASE} (merge base ${short(mb)})`
 }
@@ -118,7 +126,7 @@ function rangeMode() {
       } else if (status.startsWith('M') || status.startsWith('A')) {
         const removed = removedLines(P, S, file)
         if (!removed.size) continue
-        const windowStart = git('rev-parse', `${P}~12`).trim() || P
+        const windowStart = git('rev-parse', `${P}~12`).trim() || git('rev-list', '--max-parents=0', 'HEAD').trim().split('\n').pop() || P
         const recentAdded = addedLines(windowStart, P, file)
         const lost = [...removed].filter((l) => l.length > MIN_LINE && recentAdded.has(l))
         if (lost.length < MIN_LINES) continue
