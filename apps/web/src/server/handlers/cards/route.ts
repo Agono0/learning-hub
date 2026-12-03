@@ -73,6 +73,21 @@ export const GET = withRoute(async (req: Request) => {
   const filters: SQL[] = []
   if (deckId) filters.push(eq(cards.deckId, Number(deckId)))
   if (state !== null && state !== '') filters.push(eq(cards.state, Number(state)))
+  // Tag filtering happens in SQL, not after the limit: filtering the fetched page in memory
+  // meant a tag search only ever looked at the newest `limit` cards, so a matching card older
+  // than that page never came back, and the read pulled whole rows it then threw away.
+  if (tags) {
+    const wanted = tags
+      .split(',')
+      .map((t) => t.trim())
+      .filter(Boolean)
+    for (const tag of wanted) {
+      filters.push(
+        sql`exists (select 1 from json_each(${cards.tags}) where json_each.value = ${tag})`,
+      )
+    }
+  }
+
   // A text order has to see the whole filtered set before it can page it, so it reads up to
   // the row guard's ceiling and says when it hit it; the created order keeps the small read.
   const readLimit = sortKey === 'text' ? rowLimit(MAX_ROW_LIMIT, MAX_ROW_LIMIT) : limit + offset
@@ -82,14 +97,6 @@ export const GET = withRoute(async (req: Request) => {
     .where(filters.length ? and(...filters) : undefined)
     .orderBy(desc(cards.createdAt))
     .limit(readLimit)
-
-  if (tags) {
-    const wanted = tags
-      .split(',')
-      .map((t) => t.trim())
-      .filter(Boolean)
-    rows = rows.filter((row) => wanted.every((t) => row.tags.includes(t)))
-  }
 
   const total = rows.length
   const truncated = sortKey === 'text' && total >= MAX_ROW_LIMIT

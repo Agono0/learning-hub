@@ -68,6 +68,8 @@ interface PublicForm {
   } | null
   /** FTE-001: the owner's own words for how long the form takes. */
   timeEstimate?: string | null
+  /** PMK-001: free-plan pages carry one credit line; a paid plan may hide it. */
+  platformMark?: { show: boolean; canHide: boolean }
 }
 
 /** One timed attempt, as the start handler recorded it (TMF-001 rule 2). */
@@ -754,6 +756,22 @@ export function PublishedForm({
           <p className="text-xs text-tertiary">{t.sendBlocked}</p>
         ) : null}
       </form>
+      {/* The credit belongs on the page and nowhere else (PMK-001 rules 4 and
+          5). One line, a link, the page's own language and direction. */}
+      {form.platformMark?.show ? (
+        <footer className="pt-6 text-center text-xs text-tertiary">
+          <span dir="auto">{t.madeWith} </span>
+          <a
+            href="https://learninghub.app"
+            target="_blank"
+            rel="noopener noreferrer nofollow"
+            className="underline"
+            dir="ltr"
+          >
+            {t.madeWithLink}
+          </a>
+        </footer>
+      ) : null}
     </main>
   )
 }
