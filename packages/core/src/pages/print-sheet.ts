@@ -222,7 +222,7 @@ export function sheetFooterContent(
   numerals: SheetNumeralsPreference = 'latn',
 ): string {
   const style = counterStyle(numerals)
-  return pattern
+  const counters = pattern
     .split(/(\{page\}|\{total\})/)
     .filter((part) => part.length > 0)
     .map((part) => {
@@ -231,7 +231,20 @@ export function sheetFooterContent(
       return `"${cssString(part)}"`
     })
     .join(' ')
+  // The counters are one isolated run. On a right-to-left sheet - an Arabic page under an English
+  // interface, or Arabic-Indic digits beside Latin words - the paragraph direction otherwise
+  // reorders the run against the page's address, and "page 3 of 3" prints as "3 of 3 page". An
+  // isolate takes its direction from its own first strong character, so the phrase keeps the order
+  // its language gives it while the line around it stays the page's direction (DSG-2803.4).
+  // A pattern with no places in it prints no counters, so there is no run to isolate.
+  if (!/\{page\}|\{total\}/.test(pattern)) return counters
+  return `"${FIRST_STRONG_ISOLATE}" ${counters} "${POP_DIRECTIONAL_ISOLATE}"`
 }
+
+/** U+2068: starts a run whose direction comes from its own first strong character. */
+const FIRST_STRONG_ISOLATE = '\u2068'
+/** U+2069: ends the isolated run. */
+const POP_DIRECTIONAL_ISOLATE = '\u2069'
 
 /**
  * Whether the page's name is printed above its first block (DSG-9500.3), or left off because the

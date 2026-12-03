@@ -179,8 +179,12 @@ describe('the sheet stylesheet', () => {
     ])
     expect(css).toContain('@page lhsheet-0')
     expect(css).toContain('@page lhsheet-1')
-    expect(css).toContain('"Study / Chapter 3 · " "page " counter(page) " of " counter(pages)')
-    expect(css).toContain('"Study / Chapter 4 · " "page " counter(page) " of " counter(pages)')
+    expect(css).toContain(
+      `"Study / Chapter 3 · " ${iso('"page " counter(page) " of " counter(pages)')}`,
+    )
+    expect(css).toContain(
+      `"Study / Chapter 4 · " ${iso('"page " counter(page) " of " counter(pages)')}`,
+    )
     expect(css).toContain('.lh-psheet--1 { page: lhsheet-1; }')
   })
 
@@ -219,6 +223,10 @@ describe('the sheet stylesheet', () => {
   })
 })
 
+// The counters print as one isolated run, so a right-to-left sheet cannot reorder the phrase
+// against the page's address (DSG-2803.4). FSI opens it, PDI closes it.
+const iso = (counters: string) => `"\u2068" ${counters} "\u2069"`
+
 describe('the sheet numbers (DSG-2803.2, DSG-2804.6)', () => {
   it('prints page n of m by default, off the sheet counters so they run through the document', () => {
     const css = pageSheetCss([{ address: 'Study', dir: 'ltr' }])
@@ -228,16 +236,16 @@ describe('the sheet numbers (DSG-2803.2, DSG-2804.6)', () => {
 
   it('reads its wording from the translated pattern', () => {
     expect(sheetFooterContent('page {page} of {total}')).toBe(
-      '"page " counter(page) " of " counter(pages)',
+      iso('"page " counter(page) " of " counter(pages)'),
     )
     expect(sheetFooterContent('صفحة {page} من {total}')).toBe(
-      '"صفحة " counter(page) " من " counter(pages)',
+      iso('"صفحة " counter(page) " من " counter(pages)'),
     )
   })
 
   it('uses the locale digits it is given', () => {
     expect(sheetFooterContent('page {page} of {total}', 'arab')).toBe(
-      '"page " counter(page, arabic-indic) " of " counter(pages, arabic-indic)',
+      iso('"page " counter(page, arabic-indic) " of " counter(pages, arabic-indic)'),
     )
     expect(sheetFooterContent('page {page} of {total}', 'latn')).not.toContain('arabic-indic')
   })
@@ -261,13 +269,24 @@ describe('the sheet numbers (DSG-2803.2, DSG-2804.6)', () => {
       ],
       { numerals: 'latn' },
     )
-    expect(css).toContain('counter(page) " of " counter(pages)')
+    expect(css).toContain(iso('"page " counter(page) " of " counter(pages)'))
     expect(css).toContain('counter(page, arabic-indic)')
   })
 
   it('prints the numbers for a page with no address at all', () => {
     const css = pageSheetCss([{ address: '', dir: 'ltr' }])
-    expect(css).toContain('content: "page " counter(page) " of " counter(pages);')
+    expect(css).toContain(`content: ${iso('"page " counter(page) " of " counter(pages)')};`)
+  })
+
+  it('isolates the counters, so a right-to-left sheet keeps the phrase in order', () => {
+    const footer = sheetFooterContent('page {page} of {total}', 'arab')
+    expect(footer.startsWith('"\u2068"')).toBe(true)
+    expect(footer.endsWith('"\u2069"')).toBe(true)
+    // One run, one direction: the isolate wraps the whole phrase rather than each counter.
+    expect(footer.split('\u2068')).toHaveLength(2)
+    expect(footer.split('\u2069')).toHaveLength(2)
+    // The sheet still runs in the page's direction; the isolation lives inside the line.
+    expect(pageSheetCss([{ address: 'ب', dir: 'rtl' }])).toContain('direction: rtl;')
   })
 
   it('prints no counter for a pattern with no places in it', () => {
