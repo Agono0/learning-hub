@@ -62,7 +62,7 @@ branch. A thin row that reads as solid is the same failure as a guessed row.
 
 ## Gate shapes we have found
 
-Ten ways a check was green tonight while the thing it was supposed to protect was broken, ordered
+Eleven ways a check was green tonight while the thing it was supposed to protect was broken, ordered
 by what each one cost. Every shape names the instance it came from; a shape with no instance is a
 rumour.
 
@@ -115,6 +115,13 @@ HEAD` against `ls-remote` for the ref actually pushed; and state the scope a che
     could have noticed. It was reachable only from `digest.ts`, and its push leg never executed at all.
     A job named in a spec reads as working to any audit that greps for it. Run it once, and make that
     run something a later change cannot quietly skip.
+
+11. **A test that bypasses the thing it appears to test.** #1706's dom test feeds the catalog maps
+    straight into `createTranslator`, so it passes whether or not the lane file is registered - and
+    registration is what makes the app show Arabic at all. `lanes/index.ts` and the `check:i18n` parity
+    count are what cover that, not the test. A test that constructs its own input has proven the
+    function, not the wiring: where a surface is reached only through a registry, an index or a loader,
+    the test goes through that loader or it does not test the surface.
 
 **Never repoint a branch.** Not with `--force`, not with `--force-with-lease`. If a branch is at the
 wrong commit, create a new branch at the right one and open the PR from that: an abandoned ref costs
