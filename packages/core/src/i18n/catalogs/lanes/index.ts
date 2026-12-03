@@ -103,6 +103,7 @@ import * as l15badm from './l15b-admin-console'
 import * as l11an from './l11-access-notice'
 import * as remedial from './remedial-panel'
 import * as rfgRetrieval from './rfg-retrieval-page'
+import * as c4Scene from './c4-focus-scene'
 import * as quotesLib from './quotes-library'
 
 export const LANE_FILES = {
@@ -205,6 +206,7 @@ export const LANE_FILES = {
   'remedial-panel': remedial,
   'rfg-retrieval-page': rfgRetrieval,
   'quotes-library': quotesLib,
+  'c4-focus-scene': c4Scene,
 } as const
 
 export const LANE_EN: Record<string, string> = Object.assign(

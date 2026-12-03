@@ -25,7 +25,7 @@ import {
   tickGate,
   createFrictionGate,
   type FrictionGate,
-} from '@learning-hub/core/src/focus'
+} from '@learning-hub/core/focus'
 import { createTranslator, parseHabitStartQuery } from '@learning-hub/core'
 import {
   QUICK_EXIT_OFF,
@@ -34,12 +34,12 @@ import {
   titleFor,
   type DisplayPrivacy,
   type QuickExit,
-} from '@learning-hub/core/src/focus/shared-display'
+} from '@learning-hub/core/focus/shared-display'
 import {
   DEFAULT_ALLOWED_DOMAINS,
   normalizeDomain,
   normalizeExeName,
-} from '@learning-hub/core/src/focus-lock'
+} from '@learning-hub/core/focus-lock'
 import type { FrictionTrigger } from '@learning-hub/core/src/types'
 import { apiGet, apiSend } from '@/lib/transport'
 import { requestFocusPresentation, releaseFocusPresentation } from '@/platform/pwa'
@@ -53,6 +53,7 @@ import { KeyMetricRow } from '@/components/ui/key-metric-row'
 import { SectionHeader } from '@/components/ui/section-header'
 import { IconTile } from '@/components/ui/icon-tile'
 import { ChipPicker } from '@/components/ui/chip-picker'
+import { FocusDayTotals, FocusScenePanel } from '@/components/focus/FocusScenePanel'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import { MixerPanel } from '@/components/ambient/MixerPanel'
@@ -788,6 +789,10 @@ export default function FocusPage() {
       />
       <FlowStatePanel />
 
+      {/* Focus scene (spec 08 file 30): the clock of the day, the dimming, the
+          time-of-day window, the room clock and the extensions. */}
+      <FocusScenePanel session={session} secondsLeft={secondsLeft} />
+
       {xpToast && (
         <div className="celebrate rounded-xl border border-indigo-500/40 bg-indigo-500/10 px-4 py-2 text-sm text-indigo-300">
           {xpToast}
@@ -1404,6 +1409,13 @@ export default function FocusPage() {
                 sessions={sessions}
                 hideTitles={sharedOn || hideTitleOn}
                 hiddenLabel={tShared('focus.shared.titleHidden')}
+              />
+              <FocusDayTotals
+                sessions={sessions.map((row) => ({
+                  id: row.id,
+                  startedAt: row.startedAt,
+                  minutes: row.actualMinutes ?? row.plannedMinutes,
+                }))}
               />
             </>
           )}

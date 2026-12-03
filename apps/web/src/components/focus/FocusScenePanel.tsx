@@ -1,0 +1,427 @@
+'use client'
+
+/**
+ * The focus scene panel (spec 08 file 30, AMB-3000 to AMB-3006; spec 08 file 17,
+ * AMB-1702 and AMB-1704). It is the screen a person looks at while a session
+ * runs: the clock of the day, the scene dimming down to a readable floor, the
+ * time-of-day window, the room clock on a shared screen, the clock-change note,
+ * and the extensions that move the end of the session.
+ *
+ * The panel decides nothing. `@learning-hub/core/focus/scene` answers what to
+ * show, `focus/long/extension` answers whether an extension is allowed, and
+ * `focus/long/day-boundary` answers how a session that crosses midnight lands
+ * on two days. The panel renders those answers and writes the settings the
+ * person picks.
+ */
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { createTranslator } from '@learning-hub/core'
+import { CLOCK_FORMATS, type ClockFormat } from '@learning-hub/core/focus/clock/clock-display'
+import { DIM_FLOOR, RESTORE_SECONDS, type DimRate } from '@learning-hub/core/focus/clock/dimming'
+import {
+  EXTENSION_OPTIONS_MIN,
+  MAX_EXTENSIONS,
+  MAX_TOTAL_MINUTES,
+  extend,
+  extensionList,
+  type Extension,
+} from '@learning-hub/core/focus/long/extension'
+import { crossedMidnight, splitAcrossDays } from '@learning-hub/core/focus/long/day-boundary'
+import { contrastRatio, focusScene } from '@learning-hub/core/focus/scene'
+import { formatAppNumber } from '@/lib/format'
+import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
+import { Callout } from '@/ui'
+
+/** The panel's own colours, measured once here so the clock's contrast is a fact, not a hope. */
+const SCENE_BG = '#0b1220'
+const CLOCK_TEXT = '#e2e8f0'
+
+const GLASS =
+  'rounded-2xl border border-neutral-200/60 dark:border-(--hub-border)/60 bg-white/40 dark:bg-(--hub-panel)/40 backdrop-blur-md'
+
+type Session = { startedAt: string; plannedMinutes: number } | null
+
+export interface FocusScenePanelProps {
+  /** The running session, or null when nothing runs. */
+  session: Session
+  /** Seconds left on the page's own timer, so the panel never runs a second clock. */
+  secondsLeft: number
+}
+
+export function FocusScenePanel({ session, secondsLeft }: FocusScenePanelProps) {
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = createTranslator(locale)
+  const numerals = useStoredSetting<string>('language.numerals')
+  const clockChoice = useStoredSetting<string>('focus.scene.clock')
+  const dimChoice = useStoredSetting<string>('focus.scene.dim')
+  const morning = useStoredSetting<number>('focus.scene.window-morning')
+  const afternoon = useStoredSetting<number>('focus.scene.window-afternoon')
+  const evening = useStoredSetting<number>('focus.scene.window-evening')
+  const night = useStoredSetting<number>('focus.scene.window-night')
+  const sharedOn = useStoredSetting<boolean>('focus.shared.enabled') === true
+
+  const [mounted, setMounted] = useState(false)
+  const [now, setNow] = useState<Date | null>(null)
+  const [tick, setTick] = useState(0)
+  const [pinned, setPinned] = useState(false)
+  const lastTouch = useRef<number | null>(null)
+  const [extensions, setExtensions] = useState<Extension[]>([])
+  const [plannedNow, setPlannedNow] = useState<number | null>(null)
+  const [refusal, setRefusal] = useState<string | null>(null)
+  const sessionStartWall = useRef<number | null>(null)
+
+  // The device time is read after mount: a server render has none, and the rule is
+  // that no device time means no clock, never a guessed one.
+  useEffect(() => {
+    setMounted(true)
+    setNow(new Date())
+    const id = window.setInterval(() => setNow(new Date()), 60_000)
+    return () => window.clearInterval(id)
+  }, [])
+
+  // One second of the panel's own, only while something moves: the dimming restore
+  // window after a touch, or a session that needs its elapsed minutes recomputed.
+  useEffect(() => {
+    if (lastTouch.current === null && session === null) return
+    const id = window.setInterval(() => setTick((n) => n + 1), 1000)
+    return () => window.clearInterval(id)
+  }, [session, tick])
+
+  // A new session resets the extensions and takes the wall clock reading that the
+  // clock-change note compares the monotonic timer against.
+  useEffect(() => {
+    setExtensions([])
+    setPlannedNow(null)
+    setRefusal(null)
+    sessionStartWall.current = session === null ? null : Date.now()
+  }, [session?.startedAt])
+
+  const running = session !== null
+  const elapsedSeconds = running
+    ? Math.max(0, session.plannedMinutes * 60 - Math.max(0, secondsLeft))
+    : 0
+  const elapsedMinutes = elapsedSeconds / 60
+  const wallMinutes =
+    sessionStartWall.current === null ? 0 : (Date.now() - sessionStartWall.current) / 60_000
+  // Rule 3 of clock-change: a jump this large is noted. The timer itself is the
+  // page's elapsed count, so the wall clock can only produce the note.
+  const wallJumpMinutes = running && mounted ? wallMinutes - elapsedMinutes : 0
+
+  const scene = focusScene({
+    deviceTime: now,
+    clockOverride: clockChoice === 'off' ? null : (clockChoice as ClockFormat),
+    workspaceFormat: locale.startsWith('ar') ? 'digital-12' : 'digital-24',
+    numerals: numerals === 'arab' ? 'arabic' : 'latin',
+    textScale: 1,
+    reducedMotion:
+      typeof window !== 'undefined' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches === true,
+    dimStart: 1,
+    elapsedMinutes,
+    breakMinutes: 0,
+    dimRate: dimChoice === 'off' ? null : (dimChoice as DimRate),
+    dimPinned: pinned,
+    secondsSinceInteraction:
+      lastTouch.current === null ? null : (Date.now() - lastTouch.current) / 1000,
+    boundaries: { morning, afternoon, evening, night },
+    sceneSupportsVariants: true,
+    hostClockOn: sharedOn,
+    wallJumpMinutes,
+    sceneName: null,
+    clockContrastRatio: contrastRatio(CLOCK_TEXT, SCENE_BG),
+  })
+
+  const split = useMemo(() => {
+    if (!running) return []
+    const start = new Date(session.startedAt).getTime()
+    if (!Number.isFinite(start)) return []
+    return splitAcrossDays(start, start + elapsedSeconds * 1000, -new Date().getTimezoneOffset())
+  }, [running, session?.startedAt, elapsedSeconds])
+
+  const windowName = (key: string): string => t(`c4.scene.window.${key}`)
+  const percent = Math.round(scene.brightness * 100)
+
+  const addExtension = (minutes: number) => {
+    if (session === null) return
+    const planned = plannedNow ?? session.plannedMinutes
+    const result = extend({
+      extensions,
+      plannedMinutes: planned,
+      elapsedSeconds,
+      minutes,
+    })
+    if ('refused' in result) {
+      setRefusal(result.refused)
+      return
+    }
+    setRefusal(null)
+    setExtensions(result.extensions)
+    setPlannedNow(result.plannedMinutes)
+  }
+
+  return (
+    <section
+      className={`${GLASS} space-y-4 p-4`}
+      onPointerMove={() => {
+        lastTouch.current = Date.now()
+        setTick((n) => n + 1)
+      }}
+      aria-labelledby="focus-scene-title"
+    >
+      <header className="flex flex-wrap items-baseline justify-between gap-2">
+        <div>
+          <h2 id="focus-scene-title" className="text-sm font-semibold text-body">
+            {t('c4.scene.title')}
+          </h2>
+          <p className="text-xs text-tertiary">{t('c4.scene.subtitle')}</p>
+        </div>
+        <span className="text-xs text-tertiary">
+          {t('c4.scene.dim.brightness', { percent: formatAppNumber(percent) })}
+        </span>
+      </header>
+
+      {/* The scene itself: one surface whose brightness is the curve's answer. */}
+      <div
+        className="relative flex min-h-32 items-center justify-center overflow-hidden rounded-xl border border-neutral-200/60 dark:border-(--hub-border)/60"
+        style={{ backgroundColor: SCENE_BG, opacity: Math.max(0.25, scene.brightness) }}
+      >
+        {scene.clock.text === null ? (
+          <p className="px-4 text-center text-xs text-slate-300">
+            {mounted ? t('c4.scene.clock.none') : ''}
+          </p>
+        ) : (
+          <p
+            role={scene.clock.role}
+            aria-label={scene.clock.label}
+            aria-live={scene.clock.live ? 'polite' : 'off'}
+            className="font-mono text-4xl tabular-nums"
+            style={{ color: CLOCK_TEXT, fontSize: `${1.6 * scene.clock.scale}rem` }}
+          >
+            {scene.clock.text}
+          </p>
+        )}
+        {scene.room.shows && (
+          <span className="absolute end-2 top-2 rounded bg-black/40 px-1.5 py-0.5 text-[10px] uppercase tracking-wide text-slate-200">
+            {t('c4.scene.room.label')}
+          </span>
+        )}
+      </div>
+
+      {!scene.clock.contrastHolds && (
+        <Callout tone="warning">
+          {t('c4.scene.clock.contrastLow', { ratio: formatAppNumber(4.5) })}
+        </Callout>
+      )}
+
+      {/* Clock format: four choices, off by default, and the device wins over the workspace. */}
+      <div className="space-y-1.5">
+        <p className="text-xs font-medium text-secondary">{t('c4.scene.clock.label')}</p>
+        <div className="flex flex-wrap gap-1.5">
+          {CLOCK_FORMATS.map((format) => (
+            <button
+              key={format}
+              type="button"
+              aria-pressed={clockChoice === format}
+              onClick={() => writeStoredSetting('focus.scene.clock', format)}
+              className={`rounded-lg border px-2.5 py-1 text-xs ${
+                clockChoice === format
+                  ? 'border-hub-accent/40 bg-hub-accent/10 text-ac-text'
+                  : 'border-neutral-200 text-tertiary dark:border-(--hub-border)'
+              }`}
+            >
+              {t(`c4.scene.clock.${format === 'digital-24' ? 'digital24' : format === 'digital-12' ? 'digital12' : format}`)}
+            </button>
+          ))}
+        </div>
+        <p className="text-[11px] text-tertiary">{t('c4.scene.clock.notTimer')}</p>
+      </div>
+
+      {/* Dimming: off by default, two rates, a floor, a restore window, and a pin. */}
+      <div className="space-y-1.5">
+        <p className="text-xs font-medium text-secondary">{t('c4.scene.dim.label')}</p>
+        <div className="flex flex-wrap gap-1.5">
+          {(['off', 'gentle', 'moderate'] as const).map((rate) => (
+            <button
+              key={rate}
+              type="button"
+              aria-pressed={dimChoice === rate}
+              onClick={() => writeStoredSetting('focus.scene.dim', rate)}
+              className={`rounded-lg border px-2.5 py-1 text-xs ${
+                dimChoice === rate
+                  ? 'border-hub-accent/40 bg-hub-accent/10 text-ac-text'
+                  : 'border-neutral-200 text-tertiary dark:border-(--hub-border)'
+              }`}
+            >
+              {t(`c4.scene.dim.${rate}`)}
+            </button>
+          ))}
+          <label className="ms-1 flex items-center gap-1.5 text-xs text-tertiary">
+            <input
+              type="checkbox"
+              checked={pinned}
+              onChange={(event) => setPinned(event.target.checked)}
+            />
+            {t('c4.scene.dim.pin')}
+          </label>
+        </div>
+        <p className="text-[11px] text-tertiary">
+          {t('c4.scene.dim.floor', { floor: formatAppNumber(Math.round(DIM_FLOOR * 100)) })}{' '}
+          {t('c4.scene.dim.restored', { seconds: formatAppNumber(RESTORE_SECONDS) })}
+        </p>
+      </div>
+
+      {/* Time of day: a display setting, with the four hours the person chose. */}
+      <div className="space-y-1.5">
+        <p className="text-xs font-medium text-secondary">{scene.windowLabel}</p>
+        <p className="text-xs text-tertiary">
+          {t('c4.scene.window.now', { window: windowName(scene.window) })}
+          {scene.variant === null && ` · ${t('c4.scene.window.variantNone')}`}
+        </p>
+        <div className="flex flex-wrap gap-2">
+          {(
+            [
+              ['morning', morning, 'focus.scene.window-morning'],
+              ['afternoon', afternoon, 'focus.scene.window-afternoon'],
+              ['evening', evening, 'focus.scene.window-evening'],
+              ['night', night, 'focus.scene.window-night'],
+            ] as const
+          ).map(([name, value, id]) => (
+            <label key={name} className="flex items-center gap-1.5 text-xs text-tertiary">
+              {windowName(name)}
+              <input
+                type="number"
+                min={0}
+                max={23}
+                className="input w-16"
+                value={value}
+                onChange={(event) =>
+                  writeStoredSetting(id, Math.min(23, Math.max(0, Number(event.target.value) || 0)))
+                }
+              />
+            </label>
+          ))}
+        </div>
+        {!scene.boundariesOk && <Callout tone="warning">{t('c4.scene.window.invalid')}</Callout>}
+      </div>
+
+      {/* The room clock: the host's time or nothing, and never a participant's. */}
+      <p className="text-[11px] text-tertiary">
+        {scene.room.shows ? t('c4.scene.room.host') : t('c4.scene.room.off')}
+      </p>
+
+      {/* A clock change is noted on the session, never corrected. */}
+      {scene.notes.length > 0 && <Callout tone="neutral">{t('c4.scene.note.clockChange')}</Callout>}
+
+      {/* Extension: the end moves, the timer does not restart. */}
+      <div className="space-y-1.5">
+        <p className="text-xs font-medium text-secondary">{t('c4.scene.extend.title')}</p>
+        {running ? (
+          <>
+            <div className="flex flex-wrap gap-1.5">
+              {EXTENSION_OPTIONS_MIN.map((minutes) => (
+                <button
+                  key={minutes}
+                  type="button"
+                  onClick={() => addExtension(minutes)}
+                  className="rounded-lg border border-neutral-200 px-2.5 py-1 text-xs text-secondary dark:border-(--hub-border)"
+                >
+                  {t('c4.scene.extend.minutes', { minutes: formatAppNumber(minutes) })}
+                </button>
+              ))}
+            </div>
+            <p className="text-[11px] text-tertiary">
+              {t('c4.scene.extend.planned', {
+                minutes: formatAppNumber(plannedNow ?? session.plannedMinutes),
+              })}
+            </p>
+            {extensions.length > 0 && (
+              <p className="text-[11px] text-tertiary">
+                {t('c4.scene.extend.list', { list: extensionList(extensions).join(', ') })}
+              </p>
+            )}
+            <p className="text-[11px] text-tertiary">
+              {t('c4.scene.extend.max', {
+                count: formatAppNumber(MAX_EXTENSIONS),
+                minutes: formatAppNumber(MAX_TOTAL_MINUTES),
+              })}
+            </p>
+            {refusal !== null && (
+              <p className="text-[11px] text-status-warning-text">
+                {t('c4.scene.extend.refused', { reason: refusal })}
+              </p>
+            )}
+          </>
+        ) : (
+          <p className="text-[11px] text-tertiary">{t('c4.scene.extend.idle')}</p>
+        )}
+      </div>
+
+      {/* A session that crosses midnight lands on both days, once each. */}
+      {crossedMidnight(split) && (
+        <div className="space-y-1">
+          <p className="text-xs font-medium text-secondary">{t('c4.scene.daySplit.title')}</p>
+          <ul className="text-[11px] text-tertiary">
+            {split.map((slice) => (
+              <li key={slice.day}>
+                {t('c4.scene.daySplit.line', {
+                  day: slice.day,
+                  minutes: formatAppNumber(slice.minutes),
+                })}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+    </section>
+  )
+}
+
+/**
+ * Focus time by day (spec 08 file 17, AMB-1704): the report's day totals, with a
+ * session that crossed midnight split across the days it was spent. The session
+ * record stays one row; only these totals are split.
+ */
+export function FocusDayTotals({
+  sessions,
+}: {
+  sessions: { id: number; startedAt: string; minutes: number }[]
+}) {
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = createTranslator(locale)
+  const [mounted, setMounted] = useState(false)
+  useEffect(() => setMounted(true), [])
+
+  const totals = useMemo(() => {
+    const offset = -new Date().getTimezoneOffset()
+    const byDay = new Map<string, number>()
+    for (const session of sessions) {
+      const start = new Date(session.startedAt).getTime()
+      if (!Number.isFinite(start)) continue
+      for (const slice of splitAcrossDays(start, start + session.minutes * 60_000, offset)) {
+        byDay.set(slice.day, (byDay.get(slice.day) ?? 0) + slice.minutes)
+      }
+    }
+    return [...byDay.entries()].sort((a, b) => (a[0] < b[0] ? 1 : -1)).slice(0, 7)
+  }, [sessions])
+
+  if (!mounted) return null
+
+  return (
+    <div className={`${GLASS} space-y-2 p-4`}>
+      <h3 className="text-sm font-semibold text-body">{t('c4.scene.dayTotals.title')}</h3>
+      {totals.length === 0 ? (
+        <p className="text-xs text-tertiary">{t('c4.scene.dayTotals.empty')}</p>
+      ) : (
+        <ul className="space-y-1 text-xs text-secondary">
+          {totals.map(([day, minutes]) => (
+            <li key={day} className="flex items-center justify-between gap-3">
+              <span>{day}</span>
+              <span className="tabular-nums">
+                {t('c4.scene.dayTotals.row', { minutes: formatAppNumber(minutes) })}
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  )
+}
