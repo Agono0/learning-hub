@@ -44,6 +44,7 @@ import {
 import { Badge, Button, Callout, SelectField, Skeleton, TextField, Toggle } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useConsoleWorkspace } from '@/lib/console-workspace'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface RegistryEntry {
   key: string

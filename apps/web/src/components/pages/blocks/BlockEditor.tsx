@@ -370,7 +370,6 @@ export function BlockEditor({
         setBlocks(next)
         const added = liveBlocks(next)[live.length]
         if (added) setFocusId(added.id)
-        setAdding(false)
       } catch (e: unknown) {
         setError(e instanceof Error ? e.message : t('blocks.refused'))
         throw e
