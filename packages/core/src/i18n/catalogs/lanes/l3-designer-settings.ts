@@ -2058,7 +2058,7 @@ export const ar: Record<string, string> = {
   'shell.navShort.model-inquiry': 'النماذج',
   'shell.nav.complex-problem-solving': 'حل المشكلات المعقدة',
   'shell.navShort.complex-problem-solving': 'الحل',
-  'shell.nav.embodied-learning': 'التعلّم المتجسّد واستوديو الإيماءات',
+  'shell.nav.embodied-learning': 'التعلّم المتجسّد',
   'shell.nav.retrieval-forgetting': 'حارس نسيان الاسترجاع',
   'shell.nav.interference': 'التداخل والمتشابهات',
   'shell.nav.context-variability': 'تنوّع السياق',
