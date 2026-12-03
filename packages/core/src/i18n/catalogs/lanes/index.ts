@@ -60,6 +60,7 @@ import * as l11bpub from './l11b-publish'
 import * as l11bcd from './l11b-card-draft'
 import * as l11bdc from './l11b-deck-color'
 import * as l11bdp from './l11b-deck-presets'
+import * as l11brs from './l11b-deck-reset'
 import * as l11brp from './l11b-card-reports'
 import * as l11bp from './l11b-deck-pause'
 import * as l5e from './l5e-principals'
@@ -155,6 +156,7 @@ export const LANE_FILES = {
   'l11b-card-versions': l11bv,
   'l11b-deck-color': l11bdc,
   'l11b-deck-presets': l11bdp,
+  'l11b-deck-reset': l11brs,
   'l11b-print': l11bpr,
   'l11b-publish': l11bpub,
   'l11b-card-draft': l11bcd,
