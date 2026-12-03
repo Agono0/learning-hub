@@ -9,7 +9,11 @@
  */
 import { describe, expect, it } from 'vitest'
 import { noteToMarkdown } from '../src/export/markdown'
-import { importMarkdownFolder, splitExportedFrontmatter, isExportedPage } from '../src/import/markdown'
+import {
+  importMarkdownFolder,
+  splitExportedFrontmatter,
+  isExportedPage,
+} from '../src/import/markdown'
 
 const note = {
   id: 7,

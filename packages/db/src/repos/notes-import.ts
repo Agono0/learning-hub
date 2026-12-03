@@ -330,7 +330,8 @@ export function confirmImportJob(
       // import of the same table does not quietly demote a note to the inbox.
       // The created time and the id stay the ones the existing row already has.
       const sourceStatus = note.status && isNoteStatus(note.status) ? note.status : undefined
-      const sourceSupertag = note.supertag && isSupertagKey(note.supertag) ? note.supertag : undefined
+      const sourceSupertag =
+        note.supertag && isSupertagKey(note.supertag) ? note.supertag : undefined
       tx.update(notes)
         .set({
           title: note.title,

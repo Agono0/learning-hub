@@ -346,9 +346,7 @@ describe('the CSV round trip: export, import the same file, export again', () =>
         url('/api/notes/import'),
         json('POST', {
           source: 'markdown',
-          files: [
-            { path: 'Bio/Genetics.md', bytesBase64: b64('---\ncourse: bio\n---\nAlleles') },
-          ],
+          files: [{ path: 'Bio/Genetics.md', bytesBase64: b64('---\ncourse: bio\n---\nAlleles') }],
         }),
       ),
     )
@@ -539,11 +537,11 @@ describe('the Markdown round trip: export a page, import the file, export again'
     // The exporter's own keys stayed metadata; only the learner's property came back.
     // The import's own bookkeeping is the only thing added.
     expect(copy.fields?.course).toBe('bio')
-    expect(Object.keys(copy.fields ?? {}).filter((key) => key !== 'course').sort()).toEqual([
-      'import_job_id',
-      'source_kind',
-      'source_path',
-    ])
+    expect(
+      Object.keys(copy.fields ?? {})
+        .filter((key) => key !== 'course')
+        .sort(),
+    ).toEqual(['import_job_id', 'source_kind', 'source_path'])
     for (const key of EXPORTER_KEYS) expect(copy.fields?.[key]).toBeUndefined()
 
     // The copy exports to the same file as the original, apart from the note id
@@ -556,9 +554,7 @@ describe('the Markdown round trip: export a page, import the file, export again'
     const withoutIdentity = (markdown: string) =>
       markdown.replace(/^(learninghub_id|exported_at):.*$/gm, '')
     for (const name of files) {
-      expect(withoutIdentity(second.get(name) ?? '')).toBe(
-        withoutIdentity(first.get(file!) ?? ''),
-      )
+      expect(withoutIdentity(second.get(name) ?? '')).toBe(withoutIdentity(first.get(file!) ?? ''))
     }
   })
 })
