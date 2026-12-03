@@ -162,6 +162,11 @@ export const MOTION_SURFACES = {
     purpose: 'static',
     note: 'Assessment in progress: nothing moves while the timer runs.',
   },
+  'platform.intake': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Intake totals and reason codes are read as a table; rows and counts must not move.',
+  },
   'reading.reader': {
     archetype: 'static',
     purpose: 'static',
