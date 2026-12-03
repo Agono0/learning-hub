@@ -49,6 +49,9 @@ export interface FieldRules {
   markup?: 'strip' | 'refuse'
   /** Visibility condition (FFM-005), validated by conditions.ts. */
   visibleWhen?: VisibilityCondition
+  /** Prefill allow-list (FPF-001 rule 1): only a field marked here may be
+   * filled from a link, and a parameter for any other field is ignored. */
+  prefill?: boolean
 }
 
 export interface FormField {

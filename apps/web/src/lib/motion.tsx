@@ -35,7 +35,7 @@ import { motion, useAnimationControls, useInView } from 'framer-motion'
 // must import React or it throws "ReferenceError: React is not defined" in CI.
 import React, { useEffect, useLayoutEffect, useRef, type ReactElement, type ReactNode } from 'react'
 import type { TargetAndTransition, Transition, Variants } from 'framer-motion'
-import { reducedMotionFallback } from '@learning-hub/core/platform-accessibility'
+import { reducedMotionFallback, type MotionFallback } from '@learning-hub/core/platform-accessibility'
 
 /**
  * Isomorphic layout effect: `useLayoutEffect` on the client, `useEffect` on the server.
@@ -103,7 +103,7 @@ export function staggerDelay(index: number): number {
  * Every entrance in this file is decorative, so the fallback is `none` and the visible behaviour
  * is what it was. The `fade` branch is for motion a change depends on.
  */
-export function motionMode(essential: boolean): 'full' | 'fade' | 'none' {
+export function motionMode(essential: boolean): 'full' | MotionFallback | 'none' {
   return motionOK() ? 'full' : reducedMotionFallback(essential)
 }
 
