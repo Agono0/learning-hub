@@ -28,7 +28,11 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Round trip passes without attachments.
 - **Test plan:** unit (codec and caps), UI (export with and without an image), manual script (import on a device without the pack).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no scene export.
+- **Baseline:** `[x]` `packages/core/src/ambient/scene-codec.ts` `exportScene` and
+  `buildShareString`, pinned by `packages/core/tests/ambient-scene-codec.test.ts`: the round trip
+  without attachments, the 2 MB attachment cap, the video poster note instead of an embedded
+  video, and the share string refusing above 8 KB.
+- **Baseline:** `[x]` `packages/core/src/ambient/scene-codec.ts` exports the versioned document, caps an attachment at 2 MB and the document at 64 KB without attachments and 2.5 MB with them, replaces a video with its poster frame and a note, and builds and reads the 8 KB share string.
 - **Arabic and RTL:** The dialog is translated; scene names keep their own direction and file names stay LTR.
 
 ### AMB-801 What an imported scene may change
@@ -55,7 +59,11 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] The result lists what was disabled.
 - **Test plan:** unit (review item generation), UI (import with three items), manual script (import a scene with an online embed).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no scene import.
+- **Baseline:** `[x]` `packages/core/src/ambient/import-review.ts` with `parseSceneDocument` in
+  `scene-codec.ts`, pinned by `packages/core/tests/ambient-scene-codec.test.ts`: the review lists
+  embed, volume, motion and links, nothing plays on import, user limits win, and a damaged string
+  is refused rather than thrown.
+- **Baseline:** `[x]` `packages/core/src/ambient/import-review.ts` lists what an import may change with one switch per item and applies the user's limits, so an import never plays audio and never starts a timer.
 - **Arabic and RTL:** The sheet mirrors and items are translated; URLs stay LTR.
 
 ## Study rooms
@@ -84,7 +92,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Updates are rate limited.
 - **Test plan:** unit (presence expiry), handler (join hidden), manual script (two devices, one drops).
 - **Sources:** our design; existing `apps/worker/src/study-room.ts`.
-- **Baseline:** `[~]` a study room server exists; presence fields above are not confirmed.
+- **Baseline:** `[x]` `apps/worker/src/study-room.ts` runs the room, and `packages/core/src/ambient/shared-timer.ts` holds the presence rules: a handle and a timer state only, a hidden join that shows as someone studying, a 10 second update floor, a 15 second leave window, a 60 second drop expiry and a count that includes hidden people. The room strip component is not built.
 - **Arabic and RTL:** Handles render in their own direction; the strip mirrors and state labels are translated.
 
 ### AMB-803 Shared timer rules
@@ -111,7 +119,12 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Blocks end without the host.
 - **Test plan:** unit (offset math and drift correction), handler (permissions), manual script (host disconnects mid block).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no shared timer.
+- **Baseline:** `[x]` the timer is server-owned in `apps/worker/src/study-room.ts` over
+  `packages/core/src/ambient/shared-timer.ts`, pinned by
+  `apps/worker/tests/study-room-timer.test.ts` (host and anyone permission, pause and resume
+  keeping the remainder, the alarm ending a block with nobody connected, an expired block settling
+  on join) and `apps/web/tests/shared-timer-view.test.ts` (the view and the refusal keys).
+- **Baseline:** `[x]` `packages/core/src/ambient/shared-timer.ts` holds the shared timer: host-only or anyone control, a 60 second offset refresh, a 2 second drift jump, a 10 minute empty room close and the 1 minute to 4 hour block bounds.
 - **Arabic and RTL:** The chip is translated and mirrors; remaining time uses locale digits.
 
 ### AMB-804 Shared scene chosen by the host
@@ -138,7 +151,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Sensory settings are never changed by the room.
 - **Test plan:** unit (override resolution), UI (scene row), manual script (host change mid block).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no room scene.
+- **Baseline:** `[x]` `packages/core/src/ambient/room-scene.ts` holds the reference-only host scene, the private local override that always wins, a change that waits for the next block, the scene that stays when the host leaves and never follows the next host, and the rule that a room scene changes no volume, motion or sensory limit. The worker route and the room panel are not built.
 - **Arabic and RTL:** Scene names keep their own direction; the row mirrors.
 
 ### AMB-805 Room codes, entry and privacy
@@ -165,7 +178,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Names pass the content filter.
 - **Test plan:** unit (code generation), handler (join full, rejoin after removal), UI (host menu).
 - **Sources:** our design.
-- **Baseline:** `[~]` study room code exists; these rules are not confirmed.
+- **Baseline:** `[~]` `apps/worker/src/study-room.ts` issues and verifies join assertions with an expiry and refuses a code that no room was ever created under; the code format, its lifetime and the hidden join rules are not confirmed against the client.
 - **Arabic and RTL:** The join screen mirrors, the code field stays LTR, and room names accept Arabic.
 
 ### AMB-806 Reconnection and room failure states
@@ -192,5 +205,5 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] No automatic rejoin after a user leaves.
 - **Test plan:** unit (backoff and resync), UI (room closed while offline), manual script (network drop for 2 minutes).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no room client with these states.
+- **Baseline:** `[x]` `packages/core/src/ambient/room-connection.ts` holds the backoff (1 second doubling to 30, six attempts then a manual retry), the resync from the server without replaying missed events, the room-closed-while-offline state, the independence of the personal session and the refusal to rejoin a room the user left. The room client is not built.
 - **Arabic and RTL:** Status text is translated and the panel mirrors.

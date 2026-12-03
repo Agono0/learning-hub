@@ -1,234 +1,206 @@
 /**
- * The workspace health summary (spec 15.9, RPT-001). One computed page of the rows an admin needs
- * to see, each reading a number from the source that owns it and each linking to the screen that
- * fixes it.
+ * A workspace health summary (RPT-001, spec 15.09).
  *
- * Nothing here recomputes a number: the caller passes what each owning source returned, and this
- * module decides status, wording and order. That is why a summary cannot disagree with the detail
- * screen, and why a source that could not be read shows "unavailable" instead of a zero that looks
- * like health.
+ * Numbers read from their owning sources, each row linking the screen that resolves
+ * it, and an honest "unavailable" when a source cannot be read.
  *
- * The summary is computed on read and carries the time it was computed, so it cannot be stale in a
- * way the reader cannot see.
+ * The rules this module holds:
+ *
+ * - Every number is read from its owning source, so the summary cannot disagree with
+ *   the detail screen (rule 1), and each row links that screen (rule 2).
+ * - A source that cannot be read shows unavailable for that row and does not fail
+ *   the page (rule 3).
+ * - The summary is computed on read and states when (rule 4), an empty state is a
+ *   positive statement (rule 5), and only an admin sees the workspace rows (rule 6).
+ * - A failing webhook row carries the failure count, the last failure time and the
+ *   delivery log link (rule 7), a backup row names its age and location (rule 8), and
+ *   a healthy row is shown as healthy rather than omitted (rule 9).
  */
 
-const DAY_MS = 86_400_000
+export const HEALTH_ROWS = [
+  'plan_and_trial',
+  'meters',
+  'retention',
+  'webhooks',
+  'backup',
+  'members',
+] as const
+export type HealthRowKey = (typeof HEALTH_ROWS)[number]
 
-/** Where a row links: the screen that resolves it, never a dead end (rule 2). */
-export const HEALTH_LINKS = {
-  plan: '/settings/plan',
-  meters: '/settings/usage',
-  integrations: '/settings/integrations/deliveries',
-  seats: '/settings/members',
-  backup: '/settings/backup',
-  retention: '/settings/retention',
-} as const
-
-/** A meter is "near" its limit at nine tenths, and that threshold is stated in the row. */
-export const METER_NEAR_LIMIT_SHARE = 0.9
-
-/** A backup older than this is a risk the owner should see named, not a healthy row. */
-export const BACKUP_STALE_DAYS = 7
-
-export type HealthStatus = 'healthy' | 'attention' | 'unavailable'
-
-export type HealthRowId = keyof typeof HEALTH_LINKS
+export type RowState = 'healthy' | 'attention' | 'unavailable'
 
 export interface HealthRow {
-  id: HealthRowId
-  status: HealthStatus
-  /** The short line a reader scans. */
-  label: string
-  /** The number or state, already read from its owning source. */
-  value: string
-  /** Extra detail: an age, a count, a location. */
-  detail?: string
-  href: string
+  key: HealthRowKey
+  title: string
+  state: RowState
+  line: string
+  link: string
 }
 
-export interface MeterReading {
-  name: string
-  used: number
-  limit: number
-}
+export const HEALTH_EMPTY_STATE = 'Nothing needs attention.'
 
-export interface WorkspaceHealthInput {
-  nowMs: number
-  /** Workspace-level rows are for admins only; a member sees their own meters (rule 6). */
-  role: 'admin' | 'member'
-  /** `null` means the source could not be read; `undefined` is treated the same way. */
-  plan?: { plan: string; trialEndsAtMs?: number | null } | null
-  meters?: readonly MeterReading[] | null
-  integrations?: { failing: number; lastFailureAtMs: number | null } | null
-  seats?: { used: number; limit: number } | null
-  backup?: { atMs: number; location: string } | null
-  retention?: { lastRunAtMs: number | null; pausedKinds: readonly string[] } | null
-}
-
-export interface WorkspaceHealth {
-  computedAtMs: number
-  rows: HealthRow[]
-  /** True when any row needs attention; false when every row is healthy or unavailable. */
-  needsAttention: boolean
-  /** A positive statement for the empty state, never a blank panel (rule 5). */
-  statement: string
-}
-
-/** Days between two instants, rounded down, for an age a person can read. */
-export function ageInDays(fromMs: number, nowMs: number): number {
-  return Math.max(0, Math.floor((nowMs - fromMs) / DAY_MS))
-}
-
-const unavailable = (id: HealthRowId, label: string): HealthRow => ({
-  id,
-  status: 'unavailable',
-  label,
-  value: 'unavailable',
-  detail: 'This source could not be read just now; the rest of the page is still accurate.',
-  href: HEALTH_LINKS[id],
-})
-
-function meterRow(meters: readonly MeterReading[] | null | undefined): HealthRow {
-  if (meters == null) return unavailable('meters', 'Plan limits')
-  const over = meters.filter((m) => m.limit > 0 && m.used >= m.limit)
-  const near = meters.filter(
-    (m) => m.limit > 0 && m.used < m.limit && m.used >= METER_NEAR_LIMIT_SHARE * m.limit,
-  )
-  const status: HealthStatus = over.length > 0 || near.length > 0 ? 'attention' : 'healthy'
-  const worst = [...over, ...near][0]
-  return {
-    id: 'meters',
-    status,
-    label: 'Plan limits',
-    value:
-      over.length > 0
-        ? `${over.length} at or over the limit`
-        : near.length > 0
-          ? `${near.length} close to the limit`
-          : 'Every meter inside its limit',
-    detail:
-      worst !== undefined
-        ? `${worst.name}: ${worst.used} of ${worst.limit}; "close" means ${METER_NEAR_LIMIT_SHARE * 100}% or more.`
-        : undefined,
-    href: HEALTH_LINKS.meters,
-  }
-}
-
-function planRow(plan: WorkspaceHealthInput['plan']): HealthRow {
-  if (plan == null) return unavailable('plan', 'Plan')
-  const trial = plan.trialEndsAtMs ?? null
-  return {
-    id: 'plan',
-    status: 'healthy',
-    label: 'Plan',
-    value: plan.plan,
-    detail:
-      trial === null ? undefined : `Trial ends ${new Date(trial).toISOString().slice(0, 10)}.`,
-    href: HEALTH_LINKS.plan,
-  }
-}
-
-function integrationsRow(
-  integrations: WorkspaceHealthInput['integrations'],
-  nowMs: number,
-): HealthRow {
-  if (integrations == null) return unavailable('integrations', 'Integrations')
-  if (integrations.failing <= 0) {
+/** RPT-001: the page, computed from readings that each come from their own source. */
+export function healthSummary(input: {
+  computedAt: string
+  viewerIsAdmin: boolean
+  readings: readonly {
+    key: HealthRowKey
+    ok: boolean
+    healthy: boolean
+    line: string
+  }[]
+}): { rows: HealthRow[]; computedAt: string; emptyState: string; statement: string } {
+  if (!input.viewerIsAdmin) {
     return {
-      id: 'integrations',
-      status: 'healthy',
-      label: 'Integrations',
-      value: 'No failing deliveries',
-      href: HEALTH_LINKS.integrations,
+      rows: [],
+      computedAt: input.computedAt,
+      emptyState: HEALTH_EMPTY_STATE,
+      statement: 'This summary is for workspace admins. Your own meters are on the usage screen.',
     }
   }
-  const last = integrations.lastFailureAtMs
+  const rows = HEALTH_ROWS.map((key) => {
+    const reading = input.readings.find((r) => r.key === key)
+    const link = rowLink(key)
+    if (!reading || !reading.ok) {
+      return {
+        key,
+        title: rowTitle(key),
+        state: 'unavailable' as RowState,
+        line: 'This source could not be read.',
+        link,
+      }
+    }
+    return {
+      key,
+      title: rowTitle(key),
+      state: (reading.healthy ? 'healthy' : 'attention') as RowState,
+      line: reading.line,
+      link,
+    }
+  })
   return {
-    id: 'integrations',
-    status: 'attention',
-    label: 'Integrations',
-    value: `${integrations.failing} failing ${integrations.failing === 1 ? 'delivery' : 'deliveries'}`,
-    detail:
-      last === null
-        ? 'The last failure time was not recorded.'
-        : `Last failure ${ageInDays(last, nowMs)} ${ageInDays(last, nowMs) === 1 ? 'day' : 'days'} ago.`,
-    href: HEALTH_LINKS.integrations,
+    rows,
+    computedAt: input.computedAt,
+    emptyState: HEALTH_EMPTY_STATE,
+    statement: `Computed at ${input.computedAt} from the screens that own each number.`,
   }
 }
 
-function seatsRow(seats: WorkspaceHealthInput['seats']): HealthRow {
-  if (seats == null) return unavailable('seats', 'Seats')
-  const full = seats.limit > 0 && seats.used >= seats.limit
-  return {
-    id: 'seats',
-    status: full ? 'attention' : 'healthy',
-    label: 'Seats',
-    value: `${seats.used} of ${seats.limit} in use`,
-    detail: full ? 'No seat left to invite anyone.' : undefined,
-    href: HEALTH_LINKS.seats,
+function rowTitle(key: HealthRowKey): string {
+  switch (key) {
+    case 'plan_and_trial':
+      return 'Plan and trial'
+    case 'meters':
+      return 'Meters'
+    case 'retention':
+      return 'Retention'
+    case 'webhooks':
+      return 'Webhooks'
+    case 'backup':
+      return 'Last backup'
+    case 'members':
+      return 'Members'
   }
 }
 
-function backupRow(backup: WorkspaceHealthInput['backup'], nowMs: number): HealthRow {
-  if (backup == null) return unavailable('backup', 'Backup')
-  const age = ageInDays(backup.atMs, nowMs)
-  const stale = age > BACKUP_STALE_DAYS
-  return {
-    id: 'backup',
-    status: stale ? 'attention' : 'healthy',
-    label: 'Backup',
-    // An old backup is a risk, so its age and its location are both named (rule 8).
-    value: `${age} ${age === 1 ? 'day' : 'days'} old`,
-    detail: `Stored in ${backup.location}.${stale ? ` Older than ${BACKUP_STALE_DAYS} days.` : ''}`,
-    href: HEALTH_LINKS.backup,
+function rowLink(key: HealthRowKey): string {
+  switch (key) {
+    case 'plan_and_trial':
+      return '/settings/plan'
+    case 'meters':
+      return '/settings/usage'
+    case 'retention':
+      return '/settings/retention'
+    case 'webhooks':
+      return '/settings/webhooks/deliveries'
+    case 'backup':
+      return '/settings/backups'
+    case 'members':
+      return '/settings/members'
   }
 }
 
-function retentionRow(retention: WorkspaceHealthInput['retention'], nowMs: number): HealthRow {
-  if (retention == null) return unavailable('retention', 'Retention')
-  const paused = retention.pausedKinds.length > 0
-  const last = retention.lastRunAtMs
+/** RPT-001 rules 7 and 8: the two rows whose content the spec spells out. */
+export function webhookRow(input: { failures: number; lastFailureAt: string | null }): {
+  healthy: boolean
+  line: string
+} {
+  if (input.failures === 0) return { healthy: true, line: 'Every recent delivery succeeded.' }
   return {
-    id: 'retention',
-    status: paused ? 'attention' : 'healthy',
-    label: 'Retention',
-    value: paused
-      ? `${retention.pausedKinds.length} ${retention.pausedKinds.length === 1 ? 'kind' : 'kinds'} paused`
-      : 'Last run finished',
-    detail: paused
-      ? `Paused because one pass would delete too much: ${retention.pausedKinds.join(', ')}.`
-      : last === null
-        ? 'No run has been recorded yet.'
-        : `Last run ${ageInDays(last, nowMs)} ${ageInDays(last, nowMs) === 1 ? 'day' : 'days'} ago.`,
-    href: HEALTH_LINKS.retention,
+    healthy: false,
+    line: `${input.failures} deliveries failed, the last at ${input.lastFailureAt ?? 'an unrecorded time'}. The delivery log has the responses.`,
+  }
+}
+
+export function backupRow(input: { takenAt: string | null; location: string; nowIso: string }): {
+  healthy: boolean
+  line: string
+} {
+  if (!input.takenAt) {
+    return { healthy: false, line: 'No backup is recorded for this workspace yet.' }
+  }
+  const hours = Math.floor((Date.parse(input.nowIso) - Date.parse(input.takenAt)) / 3_600_000)
+  return {
+    healthy: hours <= 36,
+    line: `The last backup was ${hours} hours old, stored in ${input.location}.`,
   }
 }
 
 /**
- * Build the health summary. Every row is present in the same order every time, healthy rows
- * included, so the page has a stable shape and a missing row always means "not for you" rather
- * than "nothing to say" (rule 9).
- *
- * A member gets only their own meters (rule 6): the workspace-level rows are not theirs to see.
+ * RPT-001 rule 1, the meter row: a meter at nine tenths of its limit or more is worth a person's
+ * attention, and the row says which share counts as close rather than leaving the reader to guess.
+ * A source that could not be read is `null` and says so, never a zero that looks healthy.
  */
-export function workspaceHealth(input: WorkspaceHealthInput): WorkspaceHealth {
-  const rows: HealthRow[] =
-    input.role === 'member'
-      ? [meterRow(input.meters)]
-      : [
-          planRow(input.plan),
-          meterRow(input.meters),
-          integrationsRow(input.integrations, input.nowMs),
-          seatsRow(input.seats),
-          backupRow(input.backup, input.nowMs),
-          retentionRow(input.retention, input.nowMs),
-        ]
-  const needsAttention = rows.some((row) => row.status === 'attention')
-  const unreadable = rows.filter((row) => row.status === 'unavailable').length
-  const statement = needsAttention
-    ? `${rows.filter((row) => row.status === 'attention').length} of ${rows.length} rows need attention.`
-    : unreadable > 0
-      ? `Nothing needs attention. ${unreadable} ${unreadable === 1 ? 'source' : 'sources'} could not be read, so ${unreadable === 1 ? 'that row is' : 'those rows are'} unknown rather than healthy.`
-      : 'Nothing needs attention.'
-  return { computedAtMs: input.nowMs, rows, needsAttention, statement }
+export const METER_NEAR_LIMIT_SHARE = 0.9
+
+/** A backup older than this many days is a risk the owner should see named, not a healthy row. */
+export const BACKUP_STALE_DAYS = 7
+
+/** Whole days between two instants, rounded down, for an age a person can read. */
+export function ageInDays(fromIso: string, nowIso: string): number {
+  const from = Date.parse(fromIso)
+  const now = Date.parse(nowIso)
+  if (Number.isNaN(from) || Number.isNaN(now)) return 0
+  return Math.max(0, Math.floor((now - from) / 86_400_000))
+}
+
+/** The meters reading: over the limit, close to it, or every meter inside it. */
+export function metersRow(
+  meters: readonly { name: string; used: number; limit: number }[] | null,
+): { healthy: boolean; line: string } {
+  if (meters === null) {
+    return { healthy: false, line: 'The usage meters could not be read.' }
+  }
+  const over = meters.filter((m) => m.limit > 0 && m.used >= m.limit)
+  const near = meters.filter(
+    (m) => m.limit > 0 && m.used < m.limit && m.used >= METER_NEAR_LIMIT_SHARE * m.limit,
+  )
+  const worst = [...over, ...near][0]
+  if (worst !== undefined) {
+    const what = over.length > 0 ? 'at or over the limit' : 'close to the limit'
+    return {
+      healthy: false,
+      line: `${worst.name} is ${what} at ${worst.used} of ${worst.limit}; close means ${METER_NEAR_LIMIT_SHARE * 100}% or more.`,
+    }
+  }
+  return { healthy: true, line: 'Every meter is inside its limit.' }
+}
+
+/** The backup reading, with the age in whole days rather than hours. */
+export function backupAgeRow(input: {
+  takenAt: string | null
+  location: string
+  nowIso: string
+}): { healthy: boolean; line: string } {
+  if (input.takenAt === null) {
+    return { healthy: false, line: 'No backup is recorded for this workspace yet.' }
+  }
+  const days = ageInDays(input.takenAt, input.nowIso)
+  if (days > BACKUP_STALE_DAYS) {
+    return {
+      healthy: false,
+      line: `The last backup was ${days} days old, stored in ${input.location}; anything past ${BACKUP_STALE_DAYS} days is stale.`,
+    }
+  }
+  return { healthy: true, line: `The last backup was ${days} days old, stored in ${input.location}.` }
 }

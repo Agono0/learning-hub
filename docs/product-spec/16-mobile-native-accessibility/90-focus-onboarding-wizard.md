@@ -39,11 +39,11 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   1. Verified: the card is collapsed by default (`open` false) and the header button has `aria-expanded`; the badge shows 'completed/total' and falls back to '/10' before data loads (shows 0/10).
   2. Verified: the badge turns green when `done` is true; the step buttons have `aria-pressed` and a check or circle icon; a finished step has strike-through text and a green tint.
   3. Verified: each toggle is one POST with `done` set to the opposite of the current state, and the whole list is re-fetched after success; all step buttons are disabled while any toggle is pending, so quick taps are dropped.
-  4. Verified defect by reading, not run: the mutation has no error handler, so a failed POST leaves the step unchanged with no message; the load error line 'Could not load the wizard.' has no retry button.
+  4. Verified defect (before this slice): the mutation had no error handler, so a failed POST left the step unchanged with no message, and the load error line had no retry button. Built: the mutation records the step that failed and the card shows 'That step did not save.' with a 'Try again' that repeats it, while the load failure line carries its own retry.
   5. Verified: a finished step is shown only by icon, tint and strike-through, and the strike-through gives no text for a screen reader beyond `aria-pressed`; the number prefix is in the text ('3. Declare your distractions').
-  6. Rule: add a polite status line 'Step 3 done, 4 of 10' after each toggle, and an error line with Retry when the POST fails.
+  6. Rule (built): a polite status line follows each toggle ('Step 3 done, 3 of 10.' or 'Step 2 reopened, 1 of 10.'), and an error line with Retry appears when the POST fails. The wording and the arithmetic live in `apps/web/src/lib/detox-status.ts` so they are testable without a DOM.
   7. Rule: a step button is not disabled while pending; the click is queued and the last tap wins (proposal), so a double tap on the same step does not do nothing silently.
-  8. Rule: when all 10 are done show one calm line 'Done. You can reopen any step.' with no streak, badge or confetti; the card's own text already promises 'no streaks, no shame' (verified in the component) and must stay true.
+  8. Rule (built): when all 10 are done the status line becomes one calm line, 'Done. You can reopen any step.', with no streak, badge or confetti; the card's own text already promises 'no streaks, no shame' and the finished line keeps that true.
   9. Rule: the card is placed under the haptics switch on the settings page, which is the only other focus setting found.
 - **Data:** React Query key `['onboarding-detox']`; component state `open`.
 - **API and events:** Calls from DTW-001.
@@ -53,13 +53,13 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Acceptance:**
   - [ ] The card is collapsed on first render and `aria-expanded` is false.
   - [ ] The badge reads '0/10' before data and '3/10' after 3 steps.
-  - [ ] A failed POST shows an error line and Retry.
+  - [x] A failed POST shows an error line and Retry.
   - [ ] A tap on a pending step is not lost.
-  - [ ] A polite status line follows each toggle.
-  - [ ] The finished line has no streak or reward wording.
-- **Test plan:** Tests (new, `apps/web/tests/detox-wizard.test.tsx`; the file name was not found): `collapsed_by_default`, `badge_0_of_10_before_data`, `badge_3_of_10`, `toggle_posts_opposite_state` (done true on a pending step, false on a done step), `refetch_after_success`, `post_error_shows_message` (fails today), `double_tap_not_lost` (fails today), `aria_pressed_matches_state`, `status_line_after_toggle`, `finished_line_no_streak_words`.
+  - [x] A polite status line follows each toggle.
+  - [x] The finished line has no streak or reward wording.
+- **Test plan:** Tests (built, `apps/web/tests/detox-status.test.ts`, 14: progress counting, both status sentences, the finished and failure wording, the retry target, and the component wiring). Still open, planned in `apps/web/tests/detox-wizard.test.tsx`: `collapsed_by_default`, `badge_0_of_10_before_data`, `badge_3_of_10`, `toggle_posts_opposite_state` (done true on a pending step, false on a done step), `refetch_after_success`, `post_error_shows_message` (fails today), `double_tap_not_lost` (fails today), `aria_pressed_matches_state`, `status_line_after_toggle`, `finished_line_no_streak_words`.
 - **Sources:** `apps/web/src/components/DetoxWizard.tsx` and `apps/web/src/server/handlers/onboarding/detox/route.ts` (read); the column `user_settings.detoxWizard` is named in `packages/db/src/schema.ts` (grep only).
-- **Baseline:** `[~]` the collapsed card, badge, toggles, aria attributes and refetch exist (verified); the error line, status line, tap queue and finished line are `[ ]`. 25/155 mentions this component at page level.
+- **Baseline:** `[~]` the collapsed card, badge, toggles, aria attributes and refetch exist (verified); the error line with retry, the status line and the finished line are built (verified by running `apps/web/tests/detox-status.test.ts`, 14 cases). The tap queue is still `[ ]`: the step buttons stay disabled while a toggle is pending, so a second tap is dropped rather than queued, and changing that needs a component test this checkout cannot run.
 - **Arabic and RTL:** Header, hint and step texts need Arabic; the badge uses the chosen digits; the chevron flips for right to left; the check icon does not mirror.
 
 ### DTW-003 What the wizard can and cannot claim

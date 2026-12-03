@@ -27,7 +27,19 @@ export const TAKEDOWN_REASON_LABEL_KEY: Readonly<Record<TakedownReason, string>>
 export const NOTE_MIN_CHARS = 20
 export const APPEAL_MAX_CHARS = 2000
 export const APPEAL_WINDOW_MS = 30 * 24 * 60 * 60 * 1000
+/** The same window in whole days, for copy that names it rather than implying it. */
+export const APPEAL_WINDOW_DAYS = APPEAL_WINDOW_MS / (24 * 60 * 60 * 1000)
 export const RETENTION_MS = 365 * 24 * 60 * 60 * 1000
+
+/**
+ * Rule 8: moderation is allowlist-only. Holding it is a row on the moderator allowlist, never a
+ * role, so the default state of a new install is that nobody can hide, remove or take anything
+ * down. The empty allowlist is therefore a supported state, not a misconfiguration.
+ */
+export function mayModerate(key: string, allowlist: readonly string[]): boolean {
+  if (!key?.trim()) return false
+  return allowlist.includes(key)
+}
 
 export interface Takedown {
   itemId: string

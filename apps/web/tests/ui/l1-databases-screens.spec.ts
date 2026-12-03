@@ -1,5 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
 
+/** Owner-session writes must look same-origin; the API request context sends neither Origin nor Sec-Fetch-Site. */
+const SAME_ORIGIN = { Origin: `http://localhost:${process.env.UI_SMOKE_PORT ?? 3100}` }
+
 /**
  * L1 screens: the row views this lane owns (table, grouped table, board, calendar, timeline), in
  * both themes, in Arabic RTL, and in their empty, loading and error states.
@@ -125,6 +128,7 @@ async function seed(page: Page, name: string, rows = true) {
       expect(
         (
           await page.request.post(`/api/databases/${databaseId}/rows?workspaceId=${workspaceId}`, {
+            headers: SAME_ORIGIN,
             data: { title, values: { [done]: checked, [when]: { start: day, hasTime: false } } },
           })
         ).status(),

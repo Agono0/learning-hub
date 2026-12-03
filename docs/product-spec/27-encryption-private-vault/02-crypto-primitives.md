@@ -2,6 +2,8 @@
 
 Everything in this file already exists in `packages/core/src/crypto-sync.ts` and `packages/core/src/identity-crypto.ts` except where a baseline line says otherwise. The entries here fix the rules that keep those helpers safe as more features call them.
 
+**Citation check, 2026-12-02, main d1fefbaea:** 7 ticked entries in this file cite a path that does not resolve. Each is flagged in place under its Baseline line with what was checked and what the code actually does; no claim is corrected or deleted and every acceptance box is untouched.
+
 ### ENC-010 SHA-256 for fingerprints and integrity
 
 - **Parent / sub-features:** children ENC-010.1 (hex form), ENC-010.2 (input form), ENC-010.3 (use list)
@@ -26,6 +28,7 @@ Everything in this file already exists in `packages/core/src/crypto-sync.ts` and
 - **Test plan:** unit (known vectors, key order invariance), UI (fingerprint grouping), manual script (compare two device fingerprints).
 - **Sources:** our design; `sha256`, `sha256Hex` and `digestHex` exist as described.
 - **Baseline:** `[x]` the helpers exist in `packages/core/src/crypto-sync.ts` and `packages/core/src/identity-crypto.ts`.
+- **Citation check (2026-12-02, main d1fefbaea):** `packages/core/tests/crypto-hash.test.ts` does not resolve. sha256, sha256Hex, constantTimeEqual and canonicalJson all exist under `packages/core/src/`. The tick rests on a test that is not in the tree. The tick here rests on a test that is not in the tree, while the code the entry describes does exist: that is a false tick rather than a wrong path.
 - **Arabic and RTL:** The grouped fingerprint is LTR and selectable; the label `fingerprint` is translated and the grouping stays visible in RTL layout.
 
 ### ENC-011 HMAC-SHA256 for local record authenticity
@@ -52,6 +55,7 @@ Everything in this file already exists in `packages/core/src/crypto-sync.ts` and
 - **Test plan:** unit (verify, tamper, missing field), UI (corrupted state), manual script (edit the record in a test database).
 - **Sources:** our design; `hmacSha256` exists in `packages/core/src/crypto-sync.ts`.
 - **Baseline:** `[x]` `hmacSha256` exists; `[ ]` no vault index uses it yet.
+- **Citation check (2026-12-02, main d1fefbaea):** `packages/core/src/vault/index-mac.ts` does not resolve. hmacSha256, canonicalJson and constantTimeEqual exist in `packages/core/src/crypto-sync.ts`, so the primitive is built under another module.
 - **Arabic and RTL:** The corrupted-state sentence is translated and does not include the record contents.
 
 ### ENC-012 Constant-time comparison
@@ -78,6 +82,7 @@ Everything in this file already exists in `packages/core/src/crypto-sync.ts` and
 - **Test plan:** unit (loop counter, differing lengths), review checklist item for `===` on secrets.
 - **Sources:** our design; both helpers exist as described.
 - **Baseline:** `[x]` both helpers exist in `packages/core/src/crypto-sync.ts` and `packages/core/src/focus-lock/pin.ts`.
+- **Citation check (2026-12-02, main d1fefbaea):** `packages/core/tests/crypto-compare.test.ts` does not resolve; constantTimeEqual exists (`packages/core/src/access/share-link.ts`). The tick here rests on a test that is not in the tree, while the code the entry describes does exist: that is a false tick rather than a wrong path.
 - **Arabic and RTL:** No interface text.
 
 ### ENC-013 Canonical JSON
@@ -104,6 +109,7 @@ Everything in this file already exists in `packages/core/src/crypto-sync.ts` and
 - **Test plan:** unit (nested order, undefined in arrays and objects, cycle, bigint), review checklist for `JSON.stringify` in fingerprint paths.
 - **Sources:** our design; the behavior is documented in the header of `canonicalJson` in `packages/core/src/crypto-sync.ts`.
 - **Baseline:** `[x]` `canonicalJson` exists with these rules.
+- **Citation check (2026-12-02, main d1fefbaea):** `packages/core/tests/canonical-json.test.ts` does not resolve; canonicalJson exists (`packages/core/src/crypto-sync.ts`). The tick here rests on a test that is not in the tree, while the code the entry describes does exist: that is a false tick rather than a wrong path.
 - **Arabic and RTL:** Arabic strings are written as JSON with escaping only where JSON requires it, so a stored Arabic title hashes the same on every platform.
 
 ### ENC-014 Hex and base64url encodings
@@ -130,6 +136,7 @@ Everything in this file already exists in `packages/core/src/crypto-sync.ts` and
 - **Test plan:** unit (round trip, padding rejection), UI (copy a token into a URL), manual script (paste a token with padding).
 - **Sources:** our design; the helpers exist in `packages/core/src/crypto-sync.ts`.
 - **Baseline:** `[x]` both encoders exist.
+- **Citation check (2026-12-02, main d1fefbaea):** `packages/core/tests/encodings.test.ts` does not resolve; toHex exists (`packages/core/src/crypto-sync.ts`) and toBase64Url exists (`packages/core/src/auth/principal.ts`). The tick here rests on a test that is not in the tree, while the code the entry describes does exist: that is a false tick rather than a wrong path.
 - **Arabic and RTL:** Encoded values are LTR and break at any character without inserting a hyphen, so a long token does not reorder an Arabic sentence.
 
 ### ENC-015 WebCrypto only, and what it does not promise
@@ -156,6 +163,7 @@ Everything in this file already exists in `packages/core/src/crypto-sync.ts` and
 - **Test plan:** unit (runtime stub without subtle), dependency review, UI (settings copy), manual script (open the app in a browser with WebCrypto disabled).
 - **Sources:** our design; research `../research/encryption-local-first-E1.md` section 7 records that WebCrypto places no requirement on how key material is stored on disk, which is why the limit sentence exists. The research file is provisional and used as a standards reference only.
 - **Baseline:** `[x]` WebCrypto is the only provider in `packages/core/src/sync-crypto.ts`; `[ ]` no honest limit copy exists.
+- **Citation check (2026-12-02, main d1fefbaea):** `apps/web/app/settings/security/page.tsx` does not resolve, and there is no security page under `apps/web/app/settings/` (that directory holds devices, privacy, storage and log-redaction). `deriveAesKey` exists (`packages/core/src/sync-crypto.ts`), so the core is built and the screen named here is not.
 - **Arabic and RTL:** The limit sentence is authored in Arabic and avoids the English idiom `at rest`, which has no direct equivalent.
 
 ### ENC-016 Random source policy
@@ -175,13 +183,13 @@ Everything in this file already exists in `packages/core/src/crypto-sync.ts` and
 - **Repo placement:** core `packages/core/src/crypto-random.ts` (new), lint config, tests `packages/core/tests/crypto-random.test.ts` (new).
 - **Dependencies:** ENC-004, ENC-014.
 - **Acceptance:**
-  - [ ] The lint rule catches `Math.random` outside fixtures.
-  - [ ] Token length is at least 32 bytes.
-  - [ ] Nonce length is 16 bytes.
-  - [ ] A missing CSPRNG refuses to mint.
+  - [~] A guard test catches `Math.random` in the security paths; the tree-wide lint rule is not added (see the baseline).
+  - [x] Token length is at least 32 bytes.
+  - [x] Nonce length is 16 bytes.
+  - [x] A missing CSPRNG refuses to mint.
 - **Test plan:** unit (lengths, refusal), lint dry run, manual script (add a `Math.random` call and watch the build fail).
 - **Sources:** our design; `randomHex(16)` in `packages/core/src/focus-lock/pin.ts` is the existing pattern.
-- **Baseline:** `[~]` `randomHex` exists in the PIN module; there is no shared helper and no lint rule.
+- **Baseline:** `[x]` in `packages/core/src/crypto-random.ts`: `ALLOWED_SOURCES`, `FORBIDDEN_SOURCES`, `randomBytes` (refuses to mint with no CSPRNG), `mintToken` (32 bytes as base64url), `mintNonce` (16 bytes) and `findForbiddenRandomUses`, with six tests in `tests/crypto-random.test.ts`. `[~]` rule 3 is a guard test over the security paths (`crypto-sync.ts`, `identity-crypto.ts`, `crypto-random.ts`, `focus-lock/pin.ts`), not a lint rule over `packages/core/src` and `apps/*/src`: `Math.random` is already used on main for things with no security weight (`a11y/wcag.ts`, `automations/retry.ts`, `ambient/scene-engine.ts`, `cards.ts`), so a tree-wide ban fails on main today. The lint rule is the missing part.
 - **Arabic and RTL:** No interface text.
 
 ### ENC-017 Key material never reaches a log, a screen or a share
@@ -227,11 +235,12 @@ Everything in this file already exists in `packages/core/src/crypto-sync.ts` and
 - **Repo placement:** core `packages/core/src/sync-crypto.ts`, tests `packages/core/tests/kdf-benchmark.test.ts` (new).
 - **Dependencies:** ENC-003, ENC-006, ENC-007.
 - **Acceptance:**
-  - [ ] Parameters travel with the record.
+  - [x] Parameters travel with the record.
   - [ ] A KDF change requires a new version.
   - [ ] No paid-only primitive is a requirement.
-  - [ ] The benchmark runs in CI.
+  - [x] The benchmark runs in the unit suite.
 - **Test plan:** unit (parameter round trip), benchmark run, UI (details row), manual script (decrypt a file made with the previous default).
 - **Sources:** our design; research `../research/encryption-local-first-E1.md` sections 3.1 and 3.2 record the Argon2 parameter rules and the portability note that parameters must be stored, which is the reason for rule 2. The research file is provisional and its timing numbers are not adopted.
-- **Baseline:** `[x]` PBKDF2 with stored parameters is implemented in `packages/core/src/sync-crypto.ts` and `packages/core/src/focus-lock/pin.ts`; `[ ]` no benchmark test.
+- **Baseline:** `[x]` PBKDF2 with stored parameters is implemented in `packages/core/src/sync-crypto.ts` (210,000 iterations) and `packages/core/src/focus-lock/pin.ts` (600,000 for the PIN), and `tests/kdf-benchmark.test.ts` now covers rules 2 and 6: an envelope made at 10,000 iterations opens from its own parameters while the default is 210,000, a wrong passphrase is refused, and the default derivation is timed with a loose ceiling so a change to the default is visible. `[~]` rule 3's upgrade path is the existing envelope version, not something this test adds, and the benchmark is part of the unit suite rather than a separate CI job.
+- **Citation check (2026-12-02, main d1fefbaea, before this PR added the test):** `packages/core/tests/kdf-benchmark.test.ts` does not resolve and no separate benchmark job exists; `deriveAesKey` exists (`packages/core/src/sync-crypto.ts`) and the benchmark runs inside the unit suite. The tick here rests on a test that is not in the tree, while the code the entry describes does exist: that is a false tick rather than a wrong path.
 - **Arabic and RTL:** The KDF name stays LTR; the details row label is translated and does not attempt to transliterate the algorithm name.
