@@ -111,6 +111,8 @@ import * as audioGrade from '../server/handlers/audio/grade/route'
 import * as backup from '../server/handlers/backup/route'
 import * as canvasId from '../server/handlers/canvas/[id]/route'
 import * as canvas from '../server/handlers/canvas/route'
+import * as cardsBrowser from '../server/handlers/cards/browser/route'
+import * as cardsBulk from '../server/handlers/cards/bulk/route'
 import * as cardsBullet from '../server/handlers/cards/bullet/route'
 import * as cardsFromText from '../server/handlers/cards/from-text/route'
 import * as cardsId from '../server/handlers/cards/[id]/route'
@@ -615,6 +617,10 @@ import * as workspacesDomainsJoinSwitchRoute from '../server/handlers/workspaces
 import * as workspacesDomainsJoinRoute from '../server/handlers/workspaces/domains/join/route'
 import * as invitesAcceptRoute from '../server/handlers/invites/accept/route'
 import * as adminMembersRoute from '../server/handlers/admin/members/route'
+import * as adminConsoleHealthRoute from '../server/handlers/admin/health/route'
+import * as adminConsoleAgreementsRoute from '../server/handlers/admin/agreements/route'
+import * as adminConsoleImportRoute from '../server/handlers/admin/members/import/route'
+import * as adminConsoleImportCommitRoute from '../server/handlers/admin/members/import/commit/route'
 import * as adminMembersRoleRoute from '../server/handlers/admin/members/role/route'
 import * as adminMembersRemoveRoute from '../server/handlers/admin/members/remove/route'
 import * as meAccessRoute from '../server/handlers/me/access/route'
@@ -782,6 +788,8 @@ add('canvas/[id]', canvasId)
 add('cards', cards)
 add('cards/[id]', cardsId)
 add('cards/[id]/explanation', cardsIdExplanation)
+add('cards/browser', cardsBrowser)
+add('cards/bulk', cardsBulk)
 add('cards/bullet', cardsBullet)
 add('cards/from-text', cardsFromText)
 add('cards/occlusion', cardsOcclusion)
@@ -1291,6 +1299,10 @@ add('invites/accept', invitesAcceptRoute)
 add('admin/members', adminMembersRoute)
 add('admin/members/role', adminMembersRoleRoute)
 add('admin/members/remove', adminMembersRemoveRoute)
+add('admin/health', adminConsoleHealthRoute)
+add('admin/agreements', adminConsoleAgreementsRoute)
+add('admin/members/import', adminConsoleImportRoute)
+add('admin/members/import/commit', adminConsoleImportCommitRoute)
 add('me/access', meAccessRoute)
 add('admin/roles', adminRolesRoute)
 add('admin/ownership/transfer', adminOwnershipTransferRoute)
@@ -1578,9 +1590,7 @@ add('admin/audit/summary', l5cAuditSummary)
 add('me/audit', l5cMeAudit)
 add('me/reads', l5cMeReads)
 // L5c: page grants and share links (spec 11 PRM-004 to PRM-011, PRM-107).
-import * as l5cAccessGrants from '../server/handlers/access/grants/route'
 import * as l5cAccessLinks from '../server/handlers/access/links/route'
-add('access/grants', l5cAccessGrants)
 add('access/links', l5cAccessLinks)
 add('nearby/session', nearbySessionRoute)
 

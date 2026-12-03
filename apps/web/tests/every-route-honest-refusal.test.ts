@@ -6,6 +6,20 @@
  * answers are a refusal or an empty result: 400 for input it cannot read, 404 for a missing thing,
  * 200 for an empty read. A 500 means a fault was reported as an answer, and a 403 on a GET of a
  * missing row would say the row exists. Nothing here reads source text: every check is a request.
+ *
+ * What a green run proves: every non-public route, on every method it exports, answers a refusal or
+ * an empty result rather than a 500 when given a non-existent id and an empty body, and every
+ * handler module the sweep imports still resolves. It does not prove that any public route works,
+ * that any route behaves for a real id or a valid body, or that a handler module it never imported
+ * still resolves. The 31 public routes are the named gap, and they are the same kind of surface - a
+ * live route over a stale import - as the one that bit us.
+ *
+ * Measured on main at 22ffd6c14, of 846 route files: 31 skipped as public (all 31 do have a
+ * `@/server/handlers/...` import, so all 31 would be exercised if they were not skipped), 0 skipped
+ * for an unresolvable handler import, 815 exercised, 0 route files exporting a method directly, and
+ * 0 exporting HEAD or OPTIONS. Every route file imports exactly one module and it is always the
+ * handler, so a dead import in the route file itself is caught by this sweep; a dead import in a
+ * public route's handler is not.
  */
 import { mkdtempSync, readdirSync, statSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -31,7 +45,12 @@ function routeFiles(dir = API, out: string[] = []): string[] {
 }
 
 const ROUTES = routeFiles()
-  .map((f) => relative(resolve(here, '../app'), f).split('\\').join('/').replace(/\/route\.ts$/, ''))
+  .map((f) =>
+    relative(resolve(here, '../app'), f)
+      .split('\\')
+      .join('/')
+      .replace(/\/route\.ts$/, ''),
+  )
   .sort()
 
 /** Known faults, written down so the list can only shrink (empty: migration 530 fixed the last one). */
@@ -45,32 +64,76 @@ describe('every route answers honestly for a thing that does not exist', () => {
 
   it('never reports a fault for a missing thing', async () => {
     const faults: string[] = []
+    // What the sweep did not cover, counted so a green run says how much it skipped.
+    const uncovered: string[] = []
+    const noMethod: string[] = []
+    let publicSkipped = 0
+    let probedRoutes = 0
     for (const path of ROUTES) {
-      if (isPublicRoute(path)) continue
-      const url = '/' + path.replace(/\[\.\.\.([A-Za-z]+)\]/g, 'nothing/here').replace(/\[([A-Za-z]+)\]/g, '999999')
-      const source = (await import('node:fs')).readFileSync(join(API, '..', path, 'route.ts'), 'utf8')
+      if (isPublicRoute(path)) {
+        publicSkipped += 1
+        continue
+      }
+      const url =
+        '/' +
+        path.replace(/\[\.\.\.([A-Za-z]+)\]/g, 'nothing/here').replace(/\[([A-Za-z]+)\]/g, '999999')
+      const source = (await import('node:fs')).readFileSync(
+        join(API, '..', path, 'route.ts'),
+        'utf8',
+      )
       const target = /from '(@\/server\/handlers\/[^']+)'/.exec(source)?.[1]
-      if (!target) continue
+      if (!target) {
+        uncovered.push(path)
+        continue
+      }
       const mod = (await import(/* @vite-ignore */ target)) as Record<string, Handler | undefined>
+      let probed = false
       for (const method of METHODS) {
         const fn = mod[method]
         if (typeof fn !== 'function') continue
-        const req = owner.request(url, { method, ...(method === 'GET' || method === 'DELETE' ? {} : { json: {} }) })
+        probed = true
+        const req = owner.request(url, {
+          method,
+          ...(method === 'GET' || method === 'DELETE' ? {} : { json: {} }),
+        })
         let status = 0
         try {
-          status = (await fn(req, { params: Promise.resolve(Object.fromEntries([...path.matchAll(/\[(?:\.\.\.)?([A-Za-z]+)\]/g)].map((m) => [m[1], '999999']))) })).status
+          status = (
+            await fn(req, {
+              params: Promise.resolve(
+                Object.fromEntries(
+                  [...path.matchAll(/\[(?:\.\.\.)?([A-Za-z]+)\]/g)].map((m) => [m[1], '999999']),
+                ),
+              ),
+            })
+          ).status
         } catch {
           status = 500
         }
         // 503 is an honest "this is switched off or upstream is away"; only 500 is a bare fault.
         if (status === 500) faults.push(`${method} ${path} -> ${status}`)
       }
+      if (probed) probedRoutes += 1
+      else noMethod.push(path)
     }
+    const list = (names: string[]) => (names.length ? `:\n  ${names.join('\n  ')}` : '')
+    console.log(
+      `honest-refusal coverage: ${ROUTES.length} routes, ${probedRoutes} probed, ${publicSkipped} public (skipped on purpose), ` +
+        `${uncovered.length} with no resolvable handler import${list(uncovered)}; ` +
+        `${noMethod.length} whose handler exports no HTTP method${list(noMethod)}`,
+    )
+    expect(uncovered, 'routes the sweep cannot reach: no handler import it can resolve').toEqual([])
     // Known faults, written down so the list can only shrink. A route listed here that now
     // answers honestly must be removed from it (the next assertion says so).
     const known = Object.keys(KNOWN_FAULTS)
-    expect(faults.filter((f) => !known.includes(f)), 'new routes that answer 500 for a missing thing').toEqual([])
-    expect(known.filter((k) => !faults.includes(k)), 'fixed: delete these from KNOWN_FAULTS').toEqual([])
+    expect(
+      faults.filter((f) => !known.includes(f)),
+      'new routes that answer 500 for a missing thing',
+    ).toEqual([])
+    expect(
+      known.filter((k) => !faults.includes(k)),
+      'fixed: delete these from KNOWN_FAULTS',
+    ).toEqual([])
   }, 110_000)
 
   it('answers a query it cannot read with 400, not a fault', async () => {

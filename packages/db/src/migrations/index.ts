@@ -198,6 +198,7 @@ import { inkPresetsMigration } from './386-ink-presets'
 import { readerHighlightsMigration } from './387-reader-highlights'
 import { readingPositionsMigration } from './388-reading-positions'
 import { readingDocPositionsMigration } from './530-reading-doc-positions'
+import { deckSettingsUndosMigration } from './531-deck-settings-undos'
 import { readingBookmarksMigration } from './389-reading-bookmarks'
 import { pdfPagesMigration } from './390-pdf-pages'
 import { sitesMigration } from './397-sites'
@@ -291,6 +292,7 @@ import { embedSingleQuestionMigration } from './469-embed-single-question'
 import { reviewApprovalsMigration } from './527-review-approvals'
 import { digestRunsMigration } from './526-digest-runs'
 import { digestDeliveriesMigration } from './529-digest-deliveries'
+import { readingBookPagesMigration } from './532-reading-book-pages'
 import { oneResponsePerMigration } from './493-one-response-per'
 import { sitePageLanguagesMigration } from './466-site-page-languages'
 import { formAttemptsMigration } from './494-form-attempts'
@@ -334,6 +336,7 @@ import { shareLinksMigration } from './517-share-links'
 import { deckExportableMigration } from './518-deck-exportable'
 import { grantExpiryMigration } from './478-grant-expiry'
 import { pageUnreadMigration } from './479-page-unread'
+import { pageOwnershipMigration } from './435-page-ownership'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -608,6 +611,7 @@ export const MIGRATIONS: readonly Migration[] = [
   workspaceMemberActorMigration,
   inviteStatesAndCountersMigration,
   principalStatesAndLimitsMigration,
+  pageOwnershipMigration,
   // Lane L12 (spec 20 courses, LMS-205). Reserved block 441-448; 441 is the pass mark and
   // 442 the teaching roster.
   coursePassMarksMigration,
@@ -675,7 +679,12 @@ export const MIGRATIONS: readonly Migration[] = [
   examAttemptDiacriticsPolicyMigration,
   // Digest deliveries (spec 09 COL-039 rule 5), number 529.
   digestDeliveriesMigration,
+  // Document positions (main), number 530.
   readingDocPositionsMigration,
+  // The way back from a deck settings reset (spec 10.101 RSD-001.7), number 531.
+  deckSettingsUndosMigration,
+  // A fixed-layout book's pages (18/25 EPB-004), number 532 (renumbered from 531 on merge: main took 531).
+  readingBookPagesMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

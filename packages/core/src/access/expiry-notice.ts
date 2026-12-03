@@ -27,15 +27,19 @@ export function expiryNotices(
   nowMs: number,
   opts: { extendById: string },
 ): ExpiryNotice[] {
-  if (grant.expiresAtMs === null) return []
-  if (grant.expiresAtMs <= nowMs) return []
-  const total = grant.expiresAtMs - nowMs
+  // Held in a local, not read from the grant again below: a property read inside a closure is not narrowed by the
+  // guards above, so `grant.expiresAtMs` there is `number | null` to the compiler and the arithmetic is a type error.
+  // A permanent grant schedules nothing, which is what the first guard already answers.
+  const expiresAtMs = grant.expiresAtMs
+  if (expiresAtMs === null) return []
+  if (expiresAtMs <= nowMs) return []
+  const total = expiresAtMs - nowMs
   const leads = total > LONG_GRANT_MS ? NOTICE_LEADS_LONG_MS : [NOTICE_LEAD_SHORT_MS]
   return leads
     .filter((leadMs) => leadMs < total)
     .map((leadMs) => ({
       leadMs,
-      atMs: grant.expiresAtMs - leadMs,
+      atMs: expiresAtMs - leadMs,
       extendById: opts.extendById,
       banner: leadMs === NOTICE_LEAD_SHORT_MS,
     }))

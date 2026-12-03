@@ -21,6 +21,7 @@ import {
   type PrintLayout,
 } from '@learning-hub/core/cards/print'
 import { apiGet } from '@/lib/transport'
+import { MathText } from '@/ui/MathText'
 import { useStoredSetting } from '@/lib/settings-store'
 
 interface CardRow {
@@ -33,7 +34,7 @@ function Face({ face }: { face: PrintCard['front'] }) {
   return (
     <div className="min-w-0 break-words" dir="auto">
       {face.image ? <img src={face.image} alt="" className="max-h-40 max-w-full" /> : null}
-      {face.text ? <span className="whitespace-pre-wrap">{face.text}</span> : null}
+      {face.text ? <MathText text={face.text} className="whitespace-pre-wrap" /> : null}
       {face.audio ? (
         <span className="ms-1 text-xs text-neutral-500">♪ {face.audio.split('/').pop()}</span>
       ) : null}
