@@ -2,8 +2,12 @@
  * /api/reading/[id]/page/[ordinal] — one page image of a fixed-layout book (18/25 EPB-004).
  *
  * The bytes were bounded at import (400 pages, 8 MB each, 200 MB in total) and stored whole, so this route has nothing
- * to decide: it serves the row's bytes with the row's media type. The cache header is long and immutable because a page
- * is addressed by its reading position in a specific source, and a re-import replaces the rows rather than editing one.
+ * to decide: it serves the row's bytes with the row's media type.
+ *
+ * No cache, deliberately. A page row disappears when its book is deleted (the foreign key cascades) and the route then
+ * answers 404, but an `immutable` header on a browser that already has the bytes keeps serving them for a year, to
+ * someone who may no longer be a member of the workspace. The bytes are a local read from this device's own database,
+ * so re-fetching costs nothing worth a cache that outlives the permission.
  */
 import { readBookPage } from '@learning-hub/db'
 import { ApiError, withRoute } from '@/lib/api'
@@ -33,7 +37,7 @@ export const GET = withRoute(
       headers: {
         'content-type': page.mediaType,
         'content-length': String(page.bytes.byteLength),
-        'cache-control': 'private, max-age=31536000, immutable',
+        'cache-control': 'private, no-store',
         ...(page.textLayer ? { 'x-page-text-layer': 'present' } : {}),
       },
     })
