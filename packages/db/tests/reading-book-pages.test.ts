@@ -14,7 +14,13 @@ import { MIGRATIONS } from '../src/migrations'
 import { readingBookPagesMigration } from '../src/migrations/530-reading-book-pages'
 import { createMigrationContext } from '../src/migrations/runner'
 import { createSource } from '../src/repos/reading'
-import { listBookPages, readBookPage, storeBookPages } from '../src/repos/reading-book'
+import {
+  getReadingPosition,
+  listBookPages,
+  readBookPage,
+  saveReadingPosition,
+  storeBookPages,
+} from '../src/repos/reading-book'
 
 describe('migration 530', () => {
   it('is registered at its own number', () => {
@@ -97,5 +103,44 @@ describe("a fixed-layout book's pages", () => {
     const plain = createSource({ title: 'رواية', content: 'نص', kind: 'epub' }, { db }).id
     expect(listBookPages(plain, { db })).toEqual([])
     expect(readBookPage(plain, 0, { db })).toBeNull()
+  })
+})
+
+describe('where the reader left off', () => {
+  let db: LearningHubDB
+
+  beforeAll(async () => {
+    const dir = mkdtempSync(join(tmpdir(), 'lh-reading-position-'))
+    db = await initDb({ path: join(dir, 'position.db') })
+  })
+
+  it('reopens a fixed book at the page it was left on', () => {
+    const source = createSource({ title: 'مصور', content: '', kind: 'epub' }, { db })
+    storeBookPages(
+      {
+        sourceId: source.id,
+        pages: [0, 1, 2, 3, 4].map((ordinal) => ({
+          href: `p${ordinal}.jpg`,
+          mediaType: 'image/jpeg',
+          bytes: new Uint8Array([ordinal]),
+        })),
+      },
+      { db },
+    )
+    // A page is the ordinal, and the percent is how far through the pages it is: page 3 of 5 is 60%.
+    saveReadingPosition({ sourceId: source.id, ordinal: 3, charOffset: 0, percent: 60 }, { db })
+    const reopened = getReadingPosition(source.id, { db })
+    expect(reopened?.ordinal).toBe(3)
+    expect(reopened?.charOffset).toBe(0)
+    expect(reopened?.percent).toBe(60)
+  })
+
+  it("leaves a reflowed book's chapter and character offset exactly as they were written", () => {
+    const source = createSource({ title: 'رواية', content: 'نص', kind: 'epub' }, { db })
+    saveReadingPosition({ sourceId: source.id, ordinal: 2, charOffset: 40, percent: 12.5 }, { db })
+    const reopened = getReadingPosition(source.id, { db })
+    expect(reopened?.ordinal).toBe(2)
+    expect(reopened?.charOffset).toBe(40)
+    expect(reopened?.percent).toBe(12.5)
   })
 })

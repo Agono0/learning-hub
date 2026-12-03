@@ -143,7 +143,14 @@ export interface SavePositionInput {
   now?: Date
 }
 
-/** Where the reader left off. One row per source: the latest write wins, and its timestamp is what a sync compares. */
+/**
+ * Where the reader left off. One row per source: the latest write wins, and its timestamp is what a sync compares.
+ *
+ * `ordinal` carries two meanings by book layout: the page number for a fixed-layout book, whose spine is its pages, and
+ * the chapter's spine position for a reflowed one, where `charOffset` then says how far into that chapter. `percent` is
+ * written by both lanes as the fraction of the book read, which is what lets a later migration tell the two apart
+ * without guessing, and is why it is never left to the caller to invent.
+ */
 export function saveReadingPosition(
   input: SavePositionInput,
   opts: { db?: LearningHubDB } = {},
