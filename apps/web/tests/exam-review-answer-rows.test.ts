@@ -84,3 +84,36 @@ describe('the answer rows of one reviewed question', () => {
     expect(apart).toContain('data-state="right"')
   })
 })
+
+describe('the other row shapes of one reviewed question', () => {
+  it('shows a blank line as blank and still prints the accepted answers', () => {
+    const html = render(line({ given: null, answered: false, correct: false }))
+    expect(html).toContain('data-state="blank"')
+    expect(html).toContain('exam.review.noAnswer')
+    expect(rows(html)).toBe(2)
+    expect(html).toContain('exam.review.accepted')
+  })
+
+  it('keeps the late note on an excluded line and never marks it right', () => {
+    const html = render(line({ correct: false, excluded: true }))
+    expect(html).toContain('data-state="wrong"')
+    expect(html).toContain('exam.review.late')
+  })
+
+  it('labels a picked option that is the key with both labels, once', () => {
+    const html = render(
+      line({
+        options: ['يذهب', 'يذهبوا'],
+        given: 0,
+        correctIndex: 0,
+        accepted: [],
+        correct: true,
+      }),
+    )
+    expect(html).toContain('data-state="right"')
+    expect(occurrences(html, 'exam.review.yourAnswer · exam.review.correctAnswer')).toBe(1)
+    // The keyed option prints once, and the option the learner did not pick carries no label.
+    expect(occurrences(html, 'يذهبوا')).toBe(1)
+    expect(occurrences(html, '>يذهب<')).toBe(1)
+  })
+})
