@@ -23,7 +23,16 @@ import {
   type PromptAttemptEvent,
   type ZpdMetrics,
 } from '@learning-hub/core/dynamic-assessment'
-import { Badge, Button, DynamicAssessmentHUD, Panel, Tabs } from '@/ui'
+import { Badge, Button, DynamicAssessmentHUD, Panel, Tabs, useAnnounce } from '@/ui'
+import {
+  answerAnnouncement,
+  hintAnnouncement,
+  nextOptionIndex,
+  optionLetter,
+  optionResultText,
+  radarTableRows,
+  stepAnnouncement,
+} from '@/lib/studio-a11y'
 import {
   Activity,
   ArrowRight,
@@ -39,8 +48,10 @@ import {
   XCircle,
   Zap,
 } from 'lucide-react'
+import { MotionSurface } from '@/motion'
 
 export function DynamicAssessmentStudio() {
+  const announce = useAnnounce()
   const [activeTab, setActiveTab] = useState<
     'sandwich_workbench' | 'zpd_radar' | 'transfer_crucible' | 'fsrs_deck'
   >('sandwich_workbench')
@@ -131,6 +142,7 @@ export function DynamicAssessmentStudio() {
         { tierLevel: nextTier, timestamp: now, timeSpentMs: timeSpent },
       ])
       setPromptStartTime(now)
+      announce(hintAnnouncement(nextTier))
     }
   }
 
@@ -151,9 +163,30 @@ export function DynamicAssessmentStudio() {
   }
 
   const uniqueId = useId()
+  const preTestQuestionId = `${uniqueId}-pretest-question`
+  const mediatedQuestionId = `${uniqueId}-mediated-question`
+  const postTestQuestionId = `${uniqueId}-posttest-question`
+
+  /**
+   * Arrow keys move the choice and the focus together, the way a radio group behaves; Enter and
+   * Space then commit through the normal button press (DAS-003 rule 6).
+   */
+  const optionKeyDown = (
+    event: React.KeyboardEvent<HTMLDivElement>,
+    current: number | null,
+    count: number,
+    choose: (index: number) => void,
+  ): void => {
+    const next = nextOptionIndex(current ?? -1, event.key, count)
+    if (next === null) return
+    event.preventDefault()
+    choose(next)
+    const radios = event.currentTarget.querySelectorAll<HTMLElement>('[role="radio"]')
+    radios[next]?.focus()
+  }
 
   return (
-    <div className="flex flex-col gap-6 w-full">
+    <MotionSurface id="studio.dynamic-assessment" className="flex flex-col gap-6 w-full">
       {/* 1. Multidisciplinary Scenario Selector */}
       <Panel className="p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 dark:border-(--hub-border) pb-2.5">
@@ -175,17 +208,17 @@ export function DynamicAssessmentStudio() {
               <button
                 key={sc.id}
                 type="button"
+                aria-pressed={isSelected}
                 onClick={() => {
                   setSelectedScenarioId(sc.id)
                   handleResetWorkbench()
                 }}
-                className={`flex flex-col items-start p-3 rounded-lg border text-left transition-all min-h-[44px] ${
-                  isSelected
+                className={`flex flex-col items-start p-3 rounded-lg border text-start transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] min-h-[44px] ${                  isSelected
                     ? 'border-indigo-600 bg-indigo-50/40 dark:bg-indigo-950/20 text-strong ring-1 ring-indigo-500'
                     : 'border-neutral-200 dark:border-(--hub-border) hover:bg-neutral-50 dark:hover:bg-(--hub-panel-2) text-secondary'
                 }`}
               >
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-ac-text dark:text-indigo-400 truncate w-full">
+                <span className="text-10 font-semibold uppercase tracking-wider text-ac-text dark:text-indigo-400 truncate w-full">
                   {sc.domain.split('&')[0]}
                 </span>
                 <span className="text-xs font-bold text-strong truncate w-full mt-0.5">
@@ -240,18 +273,18 @@ export function DynamicAssessmentStudio() {
               <button
                 type="button"
                 onClick={() => setActiveStep('pre_test')}
-                className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold min-h-[44px] transition-all ${
+                className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold min-h-[44px] transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                   activeStep === 'pre_test'
                     ? 'bg-indigo-600 text-white shadow-sm'
                     : 'bg-neutral-100 dark:bg-(--hub-panel-2) text-secondary'
                 }`}
               >
-                <span className="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center text-[10px]">
+                <span className="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center text-10">
                   1
                 </span>
                 <span>Pre-Test (ADL Baseline)</span>
                 {preTestSubmitted && (
-                  <CheckCircle2 className="w-3.5 h-3.5 ml-1 text-status-success-text" />
+                  <CheckCircle2 className="w-3.5 h-3.5 ms-1 text-status-success-text" />
                 )}
               </button>
 
@@ -260,18 +293,18 @@ export function DynamicAssessmentStudio() {
               <button
                 type="button"
                 onClick={() => setActiveStep('mediated')}
-                className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold min-h-[44px] transition-all ${
+                className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold min-h-[44px] transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                   activeStep === 'mediated'
                     ? 'bg-indigo-600 text-white shadow-sm'
                     : 'bg-neutral-100 dark:bg-(--hub-panel-2) text-secondary'
                 }`}
               >
-                <span className="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center text-[10px]">
+                <span className="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center text-10">
                   2
                 </span>
                 <span>Graduated Mediation (MLE)</span>
                 {mediatedSubmitted && (
-                  <CheckCircle2 className="w-3.5 h-3.5 ml-1 text-status-success-text" />
+                  <CheckCircle2 className="w-3.5 h-3.5 ms-1 text-status-success-text" />
                 )}
               </button>
 
@@ -280,18 +313,18 @@ export function DynamicAssessmentStudio() {
               <button
                 type="button"
                 onClick={() => setActiveStep('post_test')}
-                className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold min-h-[44px] transition-all ${
+                className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs font-semibold min-h-[44px] transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                   activeStep === 'post_test'
                     ? 'bg-indigo-600 text-white shadow-sm'
                     : 'bg-neutral-100 dark:bg-(--hub-panel-2) text-secondary'
                 }`}
               >
-                <span className="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center text-[10px]">
+                <span className="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center text-10">
                   3
                 </span>
                 <span>Post-Test (PDL Gain)</span>
                 {postTestSubmitted && (
-                  <CheckCircle2 className="w-3.5 h-3.5 ml-1 text-status-success-text" />
+                  <CheckCircle2 className="w-3.5 h-3.5 ms-1 text-status-success-text" />
                 )}
               </button>
             </div>
@@ -301,7 +334,7 @@ export function DynamicAssessmentStudio() {
               onClick={handleResetWorkbench}
               className="text-xs px-2.5 py-1 text-secondary hover:text-strong"
             >
-              <RotateCcw className="w-3.5 h-3.5 mr-1" />
+              <RotateCcw className="w-3.5 h-3.5 me-1" />
               Reset Workbench
             </Button>
           </div>
@@ -312,7 +345,7 @@ export function DynamicAssessmentStudio() {
               <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
                 <div className="space-y-0.5">
                   <div className="flex items-center gap-2">
-                    <Badge tone="neutral" className="text-[10px]">
+                    <Badge tone="neutral" className="text-10">
                       Phase 1: Diagnostic Pre-Test
                     </Badge>
                     <span className="text-xs font-mono text-tertiary">
@@ -330,15 +363,32 @@ export function DynamicAssessmentStudio() {
                 {scenario.preTestProblem.context}
               </div>
 
-              <div className="text-sm font-semibold text-strong">
+              <div id={preTestQuestionId} className="text-sm font-semibold text-strong">
                 {scenario.preTestProblem.question}
               </div>
 
               {/* Options */}
-              <div className="space-y-2.5">
+              <div
+                role="radiogroup"
+                aria-labelledby={preTestQuestionId}
+                className="space-y-2.5"
+                onKeyDown={(event) =>
+                  optionKeyDown(
+                    event,
+                    preTestAnswer,
+                    scenario.preTestProblem.options.length,
+                    setPreTestAnswer,
+                  )
+                }
+              >
                 {scenario.preTestProblem.options.map((opt, idx) => {
                   const isSelected = preTestAnswer === idx
                   const isCorrect = idx === scenario.preTestProblem.correctOptionIndex
+                  const resultText = optionResultText({
+                    submitted: preTestSubmitted,
+                    selected: isSelected,
+                    correct: isCorrect,
+                  })
                   let optionClass =
                     'border-neutral-200 dark:border-(--hub-border) hover:bg-neutral-50 dark:hover:bg-(--hub-panel-2)'
                   if (preTestSubmitted) {
@@ -358,14 +408,18 @@ export function DynamicAssessmentStudio() {
                     <button
                       key={idx}
                       type="button"
+                      role="radio"
+                      aria-checked={isSelected}
                       disabled={preTestSubmitted}
                       onClick={() => setPreTestAnswer(idx)}
-                      className={`w-full flex items-start gap-3 p-3.5 rounded-lg border text-left text-xs transition-all min-h-[44px] ${optionClass}`}
-                    >
+                      className={`w-full flex items-start gap-3 p-3.5 rounded-lg border text-start text-xs transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] min-h-[44px] ${optionClass}`}                    >
                       <span className="font-mono font-bold w-5 h-5 rounded-full bg-neutral-200 dark:bg-(--hub-panel-2) flex items-center justify-center shrink-0 text-strong">
-                        {String.fromCharCode(65 + idx)}
+                        {optionLetter(idx)}
                       </span>
                       <span className="text-strong leading-normal">{opt}</span>
+                      <span className="ms-auto shrink-0 text-10 font-bold uppercase tracking-wider">
+                        {resultText}
+                      </span>
                     </button>
                   )
                 })}
@@ -377,7 +431,17 @@ export function DynamicAssessmentStudio() {
                   <Button
                     variant="primary"
                     disabled={preTestAnswer === null}
-                    onClick={() => setPreTestSubmitted(true)}
+                    onClick={() => {
+                      setPreTestSubmitted(true)
+                      announce(
+                        answerAnnouncement({
+                          correct: preTestAnswer === scenario.preTestProblem.correctOptionIndex,
+                          correctOptionLabel: optionLetter(
+                            scenario.preTestProblem.correctOptionIndex,
+                          ),
+                        }),
+                      )
+                    }}
                   >
                     Submit Independent Answer
                   </Button>
@@ -397,7 +461,10 @@ export function DynamicAssessmentStudio() {
                     </div>
                     <Button
                       variant="primary"
-                      onClick={() => setActiveStep('mediated')}
+                      onClick={() => {
+                        setActiveStep('mediated')
+                        announce(stepAnnouncement('mediated'))
+                      }}
                       className="flex items-center gap-1.5"
                     >
                       <span>Proceed to Mediated Learning</span>
@@ -425,7 +492,7 @@ export function DynamicAssessmentStudio() {
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 dark:border-(--hub-border) pb-3">
                   <div className="space-y-0.5">
                     <div className="flex items-center gap-2">
-                      <Badge tone="accent" className="text-[10px]">
+                      <Badge tone="accent" className="text-10">
                         Phase 2: Feuerstein-Brown Graduated Mediation
                       </Badge>
                       <span className="text-xs font-mono text-secondary">
@@ -457,7 +524,7 @@ export function DynamicAssessmentStudio() {
                   {scenario.mediatedProblem.context}
                 </div>
 
-                <div className="text-sm font-semibold text-strong">
+                <div id={mediatedQuestionId} className="text-sm font-semibold text-strong">
                   {scenario.mediatedProblem.question}
                 </div>
 
@@ -477,17 +544,17 @@ export function DynamicAssessmentStudio() {
                         >
                           <div className="flex items-center justify-between">
                             <span className="font-bold text-ac-text dark:text-indigo-400 flex items-center gap-1.5">
-                              <span className="w-4 h-4 rounded-full bg-indigo-500 text-white text-[10px] flex items-center justify-center font-mono">
+                              <span className="w-4 h-4 rounded-full bg-indigo-500 text-white text-10 flex items-center justify-center font-mono">
                                 {prompt.tierLevel}
                               </span>
                               {prompt.title}
                             </span>
-                            <span className="text-[10px] font-mono text-tertiary">
+                            <span className="text-10 font-mono text-tertiary">
                               Cognitive Load: {prompt.cognitiveLoadImpact}/10
                             </span>
                           </div>
                           <p className="text-strong font-medium">{prompt.promptText}</p>
-                          <div className="text-[11px] text-secondary flex items-center gap-2 pt-1 border-t border-indigo-200/40 dark:border-indigo-800/20">
+                          <div className="text-11 text-secondary flex items-center gap-2 pt-1 border-t border-indigo-200/40 dark:border-indigo-800/20">
                             <span className="font-semibold text-tertiary">Mediator Rationale:</span>
                             <span>{prompt.mediatorRationale}</span>
                           </div>
@@ -498,10 +565,27 @@ export function DynamicAssessmentStudio() {
                 )}
 
                 {/* Mediated Options */}
-                <div className="space-y-2.5">
+                <div
+                  role="radiogroup"
+                  aria-labelledby={mediatedQuestionId}
+                  className="space-y-2.5"
+                  onKeyDown={(event) =>
+                    optionKeyDown(
+                      event,
+                      mediatedAnswer,
+                      scenario.mediatedProblem.options.length,
+                      setMediatedAnswer,
+                    )
+                  }
+                >
                   {scenario.mediatedProblem.options.map((opt, idx) => {
                     const isSelected = mediatedAnswer === idx
                     const isCorrect = idx === scenario.mediatedProblem.correctOptionIndex
+                    const resultText = optionResultText({
+                      submitted: mediatedSubmitted,
+                      selected: isSelected,
+                      correct: isCorrect,
+                    })
                     let optionClass =
                       'border-neutral-200 dark:border-(--hub-border) hover:bg-neutral-50 dark:hover:bg-(--hub-panel-2)'
                     if (mediatedSubmitted) {
@@ -521,14 +605,18 @@ export function DynamicAssessmentStudio() {
                       <button
                         key={idx}
                         type="button"
+                        role="radio"
+                        aria-checked={isSelected}
                         disabled={mediatedSubmitted}
                         onClick={() => setMediatedAnswer(idx)}
-                        className={`w-full flex items-start gap-3 p-3.5 rounded-lg border text-left text-xs transition-all min-h-[44px] ${optionClass}`}
-                      >
+                        className={`w-full flex items-start gap-3 p-3.5 rounded-lg border text-start text-xs transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] min-h-[44px] ${optionClass}`}                      >
                         <span className="font-mono font-bold w-5 h-5 rounded-full bg-neutral-200 dark:bg-(--hub-panel-2) flex items-center justify-center shrink-0 text-strong">
-                          {String.fromCharCode(65 + idx)}
+                          {optionLetter(idx)}
                         </span>
                         <span className="text-strong leading-normal">{opt}</span>
+                        <span className="ms-auto shrink-0 text-10 font-bold uppercase tracking-wider">
+                          {resultText}
+                        </span>
                       </button>
                     )
                   })}
@@ -540,7 +628,17 @@ export function DynamicAssessmentStudio() {
                     <Button
                       variant="primary"
                       disabled={mediatedAnswer === null}
-                      onClick={() => setMediatedSubmitted(true)}
+                      onClick={() => {
+                        setMediatedSubmitted(true)
+                        announce(
+                          answerAnnouncement({
+                            correct: mediatedAnswer === scenario.mediatedProblem.correctOptionIndex,
+                            correctOptionLabel: optionLetter(
+                              scenario.mediatedProblem.correctOptionIndex,
+                            ),
+                          }),
+                        )
+                      }}
                     >
                       Commit Mediated Solution
                     </Button>
@@ -554,7 +652,10 @@ export function DynamicAssessmentStudio() {
                       </div>
                       <Button
                         variant="primary"
-                        onClick={() => setActiveStep('post_test')}
+                        onClick={() => {
+                          setActiveStep('post_test')
+                          announce(stepAnnouncement('post_test'))
+                        }}
                         className="flex items-center gap-1.5"
                       >
                         <span>Advance to Post-Test (PDL)</span>
@@ -573,7 +674,7 @@ export function DynamicAssessmentStudio() {
               <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
                 <div className="space-y-0.5">
                   <div className="flex items-center gap-2">
-                    <Badge tone="success" className="text-[10px]">
+                    <Badge tone="success" className="text-10">
                       Phase 3: Independent Post-Test
                     </Badge>
                     <span className="text-xs font-mono text-tertiary">
@@ -591,15 +692,32 @@ export function DynamicAssessmentStudio() {
                 {scenario.postTestProblem.context}
               </div>
 
-              <div className="text-sm font-semibold text-strong">
+              <div id={postTestQuestionId} className="text-sm font-semibold text-strong">
                 {scenario.postTestProblem.question}
               </div>
 
               {/* Options */}
-              <div className="space-y-2.5">
+              <div
+                role="radiogroup"
+                aria-labelledby={postTestQuestionId}
+                className="space-y-2.5"
+                onKeyDown={(event) =>
+                  optionKeyDown(
+                    event,
+                    postTestAnswer,
+                    scenario.postTestProblem.options.length,
+                    setPostTestAnswer,
+                  )
+                }
+              >
                 {scenario.postTestProblem.options.map((opt, idx) => {
                   const isSelected = postTestAnswer === idx
                   const isCorrect = idx === scenario.postTestProblem.correctOptionIndex
+                  const resultText = optionResultText({
+                    submitted: postTestSubmitted,
+                    selected: isSelected,
+                    correct: isCorrect,
+                  })
                   let optionClass =
                     'border-neutral-200 dark:border-(--hub-border) hover:bg-neutral-50 dark:hover:bg-(--hub-panel-2)'
                   if (postTestSubmitted) {
@@ -619,14 +737,18 @@ export function DynamicAssessmentStudio() {
                     <button
                       key={idx}
                       type="button"
+                      role="radio"
+                      aria-checked={isSelected}
                       disabled={postTestSubmitted}
                       onClick={() => setPostTestAnswer(idx)}
-                      className={`w-full flex items-start gap-3 p-3.5 rounded-lg border text-left text-xs transition-all min-h-[44px] ${optionClass}`}
-                    >
+                      className={`w-full flex items-start gap-3 p-3.5 rounded-lg border text-start text-xs transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] min-h-[44px] ${optionClass}`}                    >
                       <span className="font-mono font-bold w-5 h-5 rounded-full bg-neutral-200 dark:bg-(--hub-panel-2) flex items-center justify-center shrink-0 text-strong">
-                        {String.fromCharCode(65 + idx)}
+                        {optionLetter(idx)}
                       </span>
                       <span className="text-strong leading-normal">{opt}</span>
+                      <span className="ms-auto shrink-0 text-10 font-bold uppercase tracking-wider">
+                        {resultText}
+                      </span>
                     </button>
                   )
                 })}
@@ -638,7 +760,17 @@ export function DynamicAssessmentStudio() {
                   <Button
                     variant="primary"
                     disabled={postTestAnswer === null}
-                    onClick={() => setPostTestSubmitted(true)}
+                    onClick={() => {
+                      setPostTestSubmitted(true)
+                      announce(
+                        answerAnnouncement({
+                          correct: postTestAnswer === scenario.postTestProblem.correctOptionIndex,
+                          correctOptionLabel: optionLetter(
+                            scenario.postTestProblem.correctOptionIndex,
+                          ),
+                        }),
+                      )
+                    }}
                   >
                     Commit Post-Test Assessment
                   </Button>
@@ -694,22 +826,32 @@ export function DynamicAssessmentStudio() {
             {/* Interactive SVG Zone Visualization */}
             <div className="w-full flex flex-col items-center p-4 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/50 dark:bg-(--hub-panel-2)/40">
               <svg
+                aria-hidden
+                focusable="false"
                 viewBox="0 0 600 240"
                 className="w-full max-w-2xl h-auto overflow-visible select-none"
               >
                 <defs>
                   <linearGradient id={`zpdGradient-${uniqueId}`} x1="0" y1="0" x2="1" y2="0">
-                    <stop offset="0%" stopColor="#6366f1" stopOpacity="0.25" />
-                    <stop offset="100%" stopColor="#10b981" stopOpacity="0.45" />
+                    <stop offset="0%" stopColor="var(--ac-text)" stopOpacity="0.25" />
+                    <stop offset="100%" stopColor="var(--status-success-text)" stopOpacity="0.45" />
                   </linearGradient>
                   <linearGradient id={`frustGradient-${uniqueId}`} x1="0" y1="0" x2="1" y2="0">
-                    <stop offset="0%" stopColor="#f43f5e" stopOpacity="0.2" />
-                    <stop offset="100%" stopColor="#f43f5e" stopOpacity="0.4" />
+                    <stop offset="0%" stopColor="var(--danger-text)" stopOpacity="0.2" />
+                    <stop offset="100%" stopColor="var(--danger-text)" stopOpacity="0.4" />
                   </linearGradient>
                 </defs>
 
                 {/* Background Axis Track */}
-                <rect x="50" y="80" width="500" height="40" rx="8" fill="#e2e8f0" opacity="0.4" />
+                <rect
+                  x="50"
+                  y="80"
+                  width="500"
+                  height="40"
+                  rx="8"
+                  fill="var(--heat-0)"
+                  opacity="0.4"
+                />
 
                 {/* 1. Comfort Zone [0 .. ADL] */}
                 <rect
@@ -718,7 +860,7 @@ export function DynamicAssessmentStudio() {
                   width={Math.max(10, metrics.actualDevelopmentalLevel * 5)}
                   height="40"
                   rx="6"
-                  fill="#94a3b8"
+                  fill="var(--text-tertiary)"
                   opacity="0.5"
                 />
 
@@ -733,7 +875,7 @@ export function DynamicAssessmentStudio() {
                   height="52"
                   rx="8"
                   fill={`url(#zpdGradient-${uniqueId})`}
-                  stroke="#6366f1"
+                  stroke="var(--ac-text)"
                   strokeWidth="2"
                   strokeDasharray="4 2"
                 />
@@ -755,20 +897,20 @@ export function DynamicAssessmentStudio() {
                   y1="50"
                   x2={50 + metrics.actualDevelopmentalLevel * 5}
                   y2="145"
-                  stroke="#475569"
+                  stroke="var(--text-secondary)"
                   strokeWidth="2"
                 />
                 <circle
                   cx={50 + metrics.actualDevelopmentalLevel * 5}
                   cy="50"
                   r="5"
-                  fill="#475569"
+                  fill="var(--text-secondary)"
                 />
                 <text
                   x={50 + metrics.actualDevelopmentalLevel * 5}
                   y="40"
                   textAnchor="middle"
-                  fill="#475569"
+                  fill="var(--text-secondary)"
                   fontSize="11"
                   fontWeight="bold"
                 >
@@ -781,20 +923,20 @@ export function DynamicAssessmentStudio() {
                   y1="40"
                   x2={50 + metrics.potentialDevelopmentalLevel * 5}
                   y2="155"
-                  stroke="#10b981"
+                  stroke="var(--status-success-text)"
                   strokeWidth="2.5"
                 />
                 <circle
                   cx={50 + metrics.potentialDevelopmentalLevel * 5}
                   cy="40"
                   r="6"
-                  fill="#10b981"
+                  fill="var(--status-success-text)"
                 />
                 <text
                   x={50 + metrics.potentialDevelopmentalLevel * 5}
                   y="30"
                   textAnchor="middle"
-                  fill="#10b981"
+                  fill="var(--status-success-text)"
                   fontSize="12"
                   fontWeight="bold"
                 >
@@ -807,7 +949,7 @@ export function DynamicAssessmentStudio() {
                   y1="55"
                   x2={50 + metrics.frustrationHorizon * 5}
                   y2="145"
-                  stroke="#f43f5e"
+                  stroke="var(--danger-text)"
                   strokeWidth="2"
                   strokeDasharray="2 2"
                 />
@@ -815,7 +957,7 @@ export function DynamicAssessmentStudio() {
                   x={50 + metrics.frustrationHorizon * 5}
                   y="45"
                   textAnchor="middle"
-                  fill="#f43f5e"
+                  fill="var(--danger-text)"
                   fontSize="11"
                   fontWeight="bold"
                 >
@@ -827,7 +969,7 @@ export function DynamicAssessmentStudio() {
                   x={50 + metrics.actualDevelopmentalLevel * 2.5}
                   y="165"
                   textAnchor="middle"
-                  fill="#64748b"
+                  fill="var(--text-tertiary)"
                   fontSize="10"
                 >
                   Comfort Zone (Autonomous)
@@ -839,7 +981,7 @@ export function DynamicAssessmentStudio() {
                   }
                   y="180"
                   textAnchor="middle"
-                  fill="#6366f1"
+                  fill="var(--ac-text)"
                   fontSize="12"
                   fontWeight="bold"
                 >
@@ -849,13 +991,47 @@ export function DynamicAssessmentStudio() {
                   x={50 + (metrics.frustrationHorizon + 100) * 2.5}
                   y="165"
                   textAnchor="middle"
-                  fill="#f43f5e"
+                  fill="var(--danger-text)"
                   fontSize="10"
                 >
                   Frustration Horizon
                 </text>
               </svg>
             </div>
+
+            {/* The same five figures as text, for a learner who cannot see the zones (DAS-003). */}
+            <table className="w-full text-xs border-collapse">
+              <caption className="text-start text-xs font-bold uppercase tracking-wider text-secondary pb-2">
+                ZPD radar numbers
+              </caption>
+              <thead>
+                <tr className="text-start text-tertiary">
+                  <th scope="col" className="py-1 pe-3 font-semibold">
+                    Measure
+                  </th>
+                  <th scope="col" className="py-1 pe-3 font-semibold">
+                    Value
+                  </th>
+                  <th scope="col" className="py-1 font-semibold">
+                    Meaning
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {radarTableRows(metrics).map((row) => (
+                  <tr
+                    key={row.key}
+                    className="border-t border-neutral-200 dark:border-(--hub-border)"
+                  >
+                    <th scope="row" className="py-1.5 pe-3 text-start font-semibold text-strong">
+                      {row.label}
+                    </th>
+                    <td className="py-1.5 pe-3 font-mono text-strong">{row.value}</td>
+                    <td className="py-1.5 text-secondary">{row.note}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
 
             {/* Feuerstein Mediated Learning Criteria Accordion */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
@@ -933,7 +1109,7 @@ export function DynamicAssessmentStudio() {
                   <div key={probe.id} className="panel-inset p-5 space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 dark:border-(--hub-border) pb-2.5">
                       <div className="flex items-center gap-2">
-                        <Badge tone={distanceBadge[probe.distance].tone} className="text-[10px]">
+                        <Badge tone={distanceBadge[probe.distance].tone} className="text-10">
                           {distanceBadge[probe.distance].label}
                         </Badge>
                         <h4 className="text-sm font-bold text-strong">{probe.title}</h4>
@@ -970,12 +1146,31 @@ export function DynamicAssessmentStudio() {
                       </div>
                     </div>
 
-                    <div className="text-xs font-semibold text-strong">{probe.question}</div>
+                    <div
+                      id={`${uniqueId}-transfer-${probe.id}-question`}
+                      className="text-xs font-semibold text-strong"
+                    >
+                      {probe.question}
+                    </div>
 
                     {/* Transfer Options */}
-                    <div className="space-y-2">
+                    <div
+                      role="radiogroup"
+                      aria-labelledby={`${uniqueId}-transfer-${probe.id}-question`}
+                      className="space-y-2"
+                      onKeyDown={(event) =>
+                        optionKeyDown(event, selectedIdx ?? null, probe.options.length, (next) =>
+                          setTransferAnswers((prev) => ({ ...prev, [probe.id]: next })),
+                        )
+                      }
+                    >
                       {probe.options.map((opt, optIdx) => {
                         const isOptSelected = selectedIdx === optIdx
+                        const resultText = optionResultText({
+                          submitted: isSubmitted,
+                          selected: isOptSelected,
+                          correct: optIdx === probe.correctOptionIndex,
+                        })
                         let optStyle =
                           'border-neutral-200 dark:border-(--hub-border) hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)'
                         if (isSubmitted) {
@@ -995,16 +1190,20 @@ export function DynamicAssessmentStudio() {
                           <button
                             key={optIdx}
                             type="button"
+                            role="radio"
+                            aria-checked={isOptSelected}
                             disabled={isSubmitted}
                             onClick={() =>
                               setTransferAnswers((prev) => ({ ...prev, [probe.id]: optIdx }))
                             }
-                            className={`w-full flex items-start gap-3 p-3 rounded-lg border text-left text-xs transition-all min-h-[44px] ${optStyle}`}
-                          >
+                            className={`w-full flex items-start gap-3 p-3 rounded-lg border text-start text-xs transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] min-h-[44px] ${optStyle}`}                          >
                             <span className="font-mono font-bold w-5 h-5 rounded-full bg-neutral-200 dark:bg-(--hub-panel-2) flex items-center justify-center shrink-0 text-strong">
-                              {String.fromCharCode(65 + optIdx)}
+                              {optionLetter(optIdx)}
                             </span>
                             <span className="text-strong leading-normal">{opt}</span>
+                            <span className="ms-auto shrink-0 text-10 font-bold uppercase tracking-wider">
+                              {resultText}
+                            </span>
                           </button>
                         )
                       })}
@@ -1014,9 +1213,15 @@ export function DynamicAssessmentStudio() {
                       <Button
                         variant="secondary"
                         disabled={selectedIdx === undefined}
-                        onClick={() =>
+                        onClick={() => {
                           setTransferSubmitted((prev) => ({ ...prev, [probe.id]: true }))
-                        }
+                          announce(
+                            answerAnnouncement({
+                              correct: isCorrect,
+                              correctOptionLabel: optionLetter(probe.correctOptionIndex),
+                            }),
+                          )
+                        }}
                         className="text-xs px-2.5 py-1"
                       >
                         Verify Transfer Solution
@@ -1084,15 +1289,15 @@ export function DynamicAssessmentStudio() {
                   <div
                     key={card.id}
                     onClick={() => setFlippedCardId(isFlipped ? null : card.id)}
-                    className="p-5 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/60 dark:bg-(--hub-panel-2)/30 hover:border-indigo-400 dark:hover:border-indigo-600 transition-all cursor-pointer flex flex-col justify-between min-h-[190px] select-none"
+                    className="p-5 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/60 dark:bg-(--hub-panel-2)/30 hover:border-indigo-400 dark:hover:border-indigo-600 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] cursor-pointer flex flex-col justify-between min-h-[190px] select-none"
                   >
                     <div className="space-y-2">
                       <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-mono uppercase tracking-wider text-secondary">
+                        <span className="text-10 font-mono uppercase tracking-wider text-secondary">
                           {card.concept}
                         </span>
                         <div className="flex items-center gap-1.5">
-                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-indigo-500/10 text-ac-text dark:text-indigo-400 font-mono font-bold">
+                          <span className="text-10 px-2 py-0.5 rounded-full bg-indigo-500/10 text-ac-text dark:text-indigo-400 font-mono font-bold">
                             S₀: {card.recommendedStabilityDays}d
                           </span>
                         </div>
@@ -1103,7 +1308,7 @@ export function DynamicAssessmentStudio() {
                           card.front
                         ) : (
                           <div className="space-y-2 text-indigo-900 dark:text-indigo-200">
-                            <span className="text-[10px] font-bold uppercase tracking-wider text-ac-text block">
+                            <span className="text-10 font-bold uppercase tracking-wider text-ac-text block">
                               Target Schema Resolution:
                             </span>
                             <p className="whitespace-pre-line">{card.back}</p>
@@ -1112,13 +1317,13 @@ export function DynamicAssessmentStudio() {
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between pt-3 border-t border-neutral-200 dark:border-(--hub-border) text-[11px] text-tertiary">
+                    <div className="flex items-center justify-between pt-3 border-t border-neutral-200 dark:border-(--hub-border) text-11 text-tertiary">
                       <span>Click to {isFlipped ? 'view prompt' : 'reveal resolution'}</span>
                       <div className="flex gap-1">
                         {card.tags.slice(0, 2).map((t) => (
                           <span
                             key={t}
-                            className="px-1.5 py-0.5 rounded bg-neutral-200/60 dark:bg-(--hub-panel-2) text-[10px]"
+                            className="px-1.5 py-0.5 rounded bg-neutral-200/60 dark:bg-(--hub-panel-2) text-10"
                           >
                             #{t}
                           </span>
@@ -1132,6 +1337,6 @@ export function DynamicAssessmentStudio() {
           </Panel>
         </div>
       )}
-    </div>
+    </MotionSurface>
   )
 }

@@ -3,6 +3,7 @@
 import React from 'react'
 import { Activity, AlertTriangle, Compass, Layers, Sparkles, Zap } from 'lucide-react'
 import { cx } from './cx'
+import { MotionSurface } from '@/motion'
 
 export interface ConceptPrerequisiteItem {
   id: string
@@ -105,9 +106,10 @@ export function ConceptInspectorHUD({
   const unmasteredPrereqs = prerequisites.filter((p) => !p.isMastered)
 
   return (
-    <div
+    <MotionSurface
+      id="hud.concept-inspector"
       className={cx(
-        'relative overflow-hidden rounded-2xl border border-white/10 bg-slate-900/90 p-5 shadow-2xl backdrop-blur-xl transition-all',
+        'relative overflow-hidden rounded-2xl border border-white/10 bg-slate-900/90 p-5 shadow-2xl backdrop-blur-xl transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
         tierStyles.glow,
         className,
       )}
@@ -117,14 +119,14 @@ export function ConceptInspectorHUD({
           <div className="flex flex-wrap items-center gap-2">
             <span
               className={cx(
-                'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold',
+                'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-11 font-semibold',
                 tierStyles.badge,
               )}
             >
               <span className="h-1.5 w-1.5 rounded-full bg-current animate-pulse" />
               {tierStyles.status}
             </span>
-            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-faint">
+            <span className="inline-flex items-center gap-1 text-11 font-medium text-faint">
               <Layers className="h-3 w-3 text-indigo-400" />
               {activeDomain}
             </span>
@@ -136,7 +138,7 @@ export function ConceptInspectorHUD({
           <button
             type="button"
             onClick={onClose}
-            className="flex h-7 w-7 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-faint hover:text-white transition-all text-xs"
+            className="flex h-7 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 w-7 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-faint hover:text-white transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] text-xs"
           >
             ✕
           </button>
@@ -151,7 +153,7 @@ export function ConceptInspectorHUD({
             <span>Curriculum Bottleneck</span>
           </div>
           {bottleneckReason && (
-            <p className="mt-1 text-[11px] text-amber-200/90 leading-relaxed">{bottleneckReason}</p>
+            <p className="mt-1 text-11 text-amber-200/90 leading-relaxed">{bottleneckReason}</p>
           )}
         </div>
       )}
@@ -167,7 +169,10 @@ export function ConceptInspectorHUD({
           </div>
           <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
             <div
-              className={cx('h-full transition-all duration-700', tierStyles.bar)}
+              className={cx(
+                'h-full transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-700',
+                tierStyles.bar,
+              )}
               style={{ width: `${masteryPct}%` }}
             />
           </div>
@@ -182,7 +187,7 @@ export function ConceptInspectorHUD({
           </div>
           <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
             <div
-              className="h-full bg-sky-400 transition-all duration-700"
+              className="h-full bg-sky-400 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-700"
               style={{ width: `${retentionPct}%` }}
             />
           </div>
@@ -196,14 +201,14 @@ export function ConceptInspectorHUD({
             <AlertTriangle className="h-3.5 w-3.5" />
             <span>{unmasteredPrereqs.length} Foundational Prerequisite(s) Unmastered</span>
           </div>
-          <p className="text-[11px] text-secondary leading-relaxed mb-2">
+          <p className="text-11 text-secondary leading-relaxed mb-2">
             Progress on this concept will be impeded until prerequisite foundations are reinforced.
           </p>
           <div className="space-y-1">
             {unmasteredPrereqs.map((prereq) => (
               <div
                 key={prereq.id}
-                className="flex items-center justify-between rounded-lg bg-black/30 px-2 py-1 text-[11px]"
+                className="flex items-center justify-between rounded-lg bg-black/30 px-2 py-1 text-11"
               >
                 <span className="text-slate-200">{prereq.title}</span>
                 <span className="font-mono text-danger-text">
@@ -240,7 +245,7 @@ export function ConceptInspectorHUD({
           <button
             type="button"
             onClick={() => pathHandler(activeId)}
-            className="flex w-full sm:flex-1 items-center justify-center gap-1.5 rounded-xl border border-indigo-500/30 bg-indigo-600/20 px-3 py-2 text-xs font-semibold text-indigo-300 hover:bg-indigo-600/30 hover:text-white transition-all active:scale-95 shadow-sm"
+            className="flex w-full sm:flex-1 items-center justify-center gap-1.5 rounded-xl border border-indigo-500/30 bg-indigo-600/20 px-3 py-2 text-xs font-semibold text-indigo-300 hover:bg-indigo-600/30 hover:text-white transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] active:scale-95 shadow-sm"
           >
             <Compass className="h-3.5 w-3.5" />
             <span>Learning Trail</span>
@@ -251,13 +256,13 @@ export function ConceptInspectorHUD({
           <button
             type="button"
             onClick={() => drillHandler(activeId)}
-            className="flex w-full sm:flex-1 items-center justify-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-600/20 px-3 py-2 text-xs font-semibold text-status-success-text hover:bg-emerald-600/30 hover:text-white transition-all active:scale-95 shadow-sm"
+            className="flex w-full sm:flex-1 items-center justify-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-600/20 px-3 py-2 text-xs font-semibold text-status-success-text hover:bg-emerald-600/30 hover:text-white transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] active:scale-95 shadow-sm"
           >
             <Zap className="h-3.5 w-3.5" />
             <span>Targeted Drill</span>
           </button>
         )}
       </div>
-    </div>
+    </MotionSurface>
   )
 }

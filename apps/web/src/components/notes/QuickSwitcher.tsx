@@ -32,7 +32,7 @@ import { apiGet } from '@/lib/transport'
 import { pagesRequest } from '@/lib/pages-api'
 import { pageLink } from '@/lib/page-navigation'
 import { useStoredSetting } from '@/lib/settings-store'
-import { commandBus, OPEN_SWITCHER_EVENT } from '@/lib/command-bus'
+import { OPEN_SWITCHER_EVENT, consumeSwitcherRequest } from '@/lib/on-demand-dialogs'
 import {
   hrefForItem,
   mergeItems,
@@ -74,7 +74,7 @@ export function QuickSwitcher() {
   const router = useRouter()
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useMemo(() => createTranslator(locale), [locale])
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(() => consumeSwitcherRequest())
   const [query, setQuery] = useState('')
   const [recents, setRecents] = useState<string[]>([])
   const [creating, setCreating] = useState(false)
@@ -84,13 +84,13 @@ export function QuickSwitcher() {
     setQuery('')
   }, [])
 
-  // Open via the command bus (hotkey, palette) or the window event (buttons).
+  // Open via the window event (buttons, hotkey hook, palette command). The command itself is
+  // registered by the always-mounted notes command host, so it stays listed in the palette before
+  // this dialog has ever been loaded.
   useEffect(() => {
-    const off = commandBus.register('notes.quick-switcher.open', () => setOpen(true))
     const onOpen = () => setOpen(true)
     window.addEventListener(OPEN_SWITCHER_EVENT, onOpen)
     return () => {
-      off()
       window.removeEventListener(OPEN_SWITCHER_EVENT, onOpen)
     }
   }, [])
@@ -189,7 +189,7 @@ export function QuickSwitcher() {
           </Command.Empty>
           <Command.Group
             heading={
-              <span className="px-2 text-[10px] uppercase tracking-widest text-faint">
+              <span className="px-2 text-10 uppercase tracking-widest text-faint">
                 {showRecentHeading ? t('switcher.recent') : t('switcher.results')}
               </span>
             }
@@ -207,7 +207,7 @@ export function QuickSwitcher() {
                     <span className="min-w-0 flex-1 truncate">
                       {t('switcher.create', { title: row.title })}
                     </span>
-                    <kbd className="shrink-0 text-[10px] text-faint">⇧↵</kbd>
+                    <kbd className="shrink-0 text-10 text-faint">⇧↵</kbd>
                   </Command.Item>
                 )
               const Icon = ICON[row.item.kind]
@@ -244,7 +244,7 @@ export function QuickSwitcher() {
                       </span>
                     )}
                   </span>
-                  <span className="ms-2 shrink-0 text-[10px] uppercase text-faint">
+                  <span className="ms-2 shrink-0 text-10 uppercase text-faint">
                     {t(`switcher.kind.${row.item.kind}`)}
                   </span>
                 </Command.Item>
@@ -253,7 +253,7 @@ export function QuickSwitcher() {
           </Command.Group>
         </Command.List>
         <div
-          className="flex flex-wrap gap-x-4 gap-y-1 border-t border-neutral-200 px-4 py-2 text-[11px] text-tertiary dark:border-(--hub-border)"
+          className="flex flex-wrap gap-x-4 gap-y-1 border-t border-neutral-200 px-4 py-2 text-11 text-tertiary dark:border-(--hub-border)"
           aria-hidden
         >
           <span>↵ {t('switcher.hint.open')}</span>

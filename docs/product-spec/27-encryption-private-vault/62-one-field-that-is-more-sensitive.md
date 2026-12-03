@@ -29,7 +29,7 @@ A note can hold a password or an account number beside ordinary text. These entr
   - [ ] Three field types exist.
 - **Test plan:** a read path test matrix, a band test, a salt test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no secret field type exists.
+- **Baseline:** `[ ]` no secret field type exists: `packages/core/src/vault/secret-field.ts` is absent and nothing in `packages/core/src/private-vault/` keys a field separately from its item.
 - **Arabic and RTL:** The field label is Arabic and the value, when shown, keeps its own script.
 
 ### ENC-611 Revealing a field and the record it leaves
@@ -59,7 +59,7 @@ A note can hold a password or an account number beside ordinary text. These entr
   - [ ] The timer cannot be disabled.
 - **Test plan:** a reveal test, a record shape test, a timer test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` reveal exists as a state machine and as a log action: `packages/core/src/private-vault/reveal.ts` (`RevealState` line 13, `canReveal` 19, `nextRevealState` 27, `revealOutcome` 39, `REVEAL_REFUSED_KEY` 47), and `'reveal'` is one of `ACCESS_LOG_ACTIONS` (`packages/core/src/private-vault/access-log.ts:22`) whose rows carry `itemId`, `action`, `actorId`, `at` and `resultCode` (`packages/core/src/vault/logs.ts:16`). What does not exist is a per-field record: there is no field to reveal.
 - **Arabic and RTL:** The reveal label is a short Arabic word.
 
 ### ENC-612 Who may reveal a field
@@ -89,7 +89,7 @@ A note can hold a password or an account number beside ordinary text. These entr
   - [ ] The cap is 50.
 - **Test plan:** a wrapping test, an addition test, a cap test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no set of people who may reveal a field.
 - **Arabic and RTL:** The people list is Arabic and names keep their own script.
 
 ### ENC-613 A field in an item that is exported
@@ -119,7 +119,7 @@ A note can hold a password or an account number beside ordinary text. These entr
   - [ ] The warning is one sentence.
 - **Test plan:** a default export test, a secrets export test, an option absence test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` export exists for items and is not field aware: `packages/core/src/vault/export.ts` and `packages/core/src/vault/export-body.ts`, with `export` one of the logged actions (`packages/core/src/private-vault/access-log.ts:19`). No export path excludes a secret field, because no secret field exists.
 - **Arabic and RTL:** The warning is one Arabic sentence.
 
 ### ENC-614 A secret field and search
@@ -149,7 +149,7 @@ A note can hold a password or an account number beside ordinary text. These entr
   - [ ] The limit is stated.
 - **Test plan:** a value search test, a rebuild test, a label search test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: there is no search index for vault content (`packages/core/src/search/` holds only `packages/core/src/search/query-parser.ts` and `packages/core/src/search/tag-chips.ts`), so nothing indexes a field.
 - **Arabic and RTL:** The search field is Arabic.
 
 ### ENC-615 A field whose value changes
@@ -179,7 +179,7 @@ A note can hold a password or an account number beside ordinary text. These entr
   - [ ] The cap is 20 with a notice.
 - **Test plan:** a version test, a destroy test, a cap test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no per-field versions.
 - **Arabic and RTL:** The detail labels are Arabic.
 
 ### ENC-616 A secret field on a device with no key store
@@ -209,7 +209,7 @@ A note can hold a password or an account number beside ordinary text. These entr
   - [ ] The limit is stated.
 - **Test plan:** a route test, a cache test, a rewrap test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no field key to wrap, and no PIN wrap at all (`packages/core/src/vault/pin-wrap.ts` is absent).
 - **Arabic and RTL:** The protection line is one Arabic sentence.
 
 ### ENC-617 A field that is revealed during a support session
@@ -239,7 +239,7 @@ A note can hold a password or an account number beside ordinary text. These entr
   - [ ] The read aloud limit is stated.
 - **Test plan:** a token test, a consent copy review, a presence test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no support-session path reaches vault content.
 - **Arabic and RTL:** The consent line is one Arabic sentence.
 
 ### ENC-618 A field the person forgot

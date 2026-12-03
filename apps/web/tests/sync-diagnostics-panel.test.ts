@@ -4,7 +4,7 @@
  */
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { SyncDiagnosticsPanel } from '../src/components/SyncDiagnosticsPanel'
 
@@ -44,7 +44,32 @@ const diagnostics = {
     ],
   },
   mergeTotals: { reports: 1, failures: 0, conflicts: 1 },
+  recentConflicts: [
+    {
+      id: 'c1',
+      at: Date.UTC(2026, 2, 2, 9, 30),
+      table: 'cards',
+      winner: 'local' as const,
+      columns: ['front', 'due_at'],
+      incomingAt: '2026-03-02T09:00:00.000Z',
+      localAt: '2026-03-02T09:10:00.000Z',
+    },
+  ],
 }
+
+const store = new Map<string, string>()
+
+beforeEach(() => {
+  store.clear()
+  ;(globalThis as unknown as { window: unknown }).window = {
+    localStorage: { getItem: (k: string) => store.get(k) ?? null },
+  }
+})
+afterEach(() => {
+  delete (globalThis as unknown as { window?: unknown }).window
+})
+
+const stored = (id: string, value: string) => store.set(id, JSON.stringify(value))
 
 function client(withData: boolean) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
@@ -84,10 +109,41 @@ describe('SyncDiagnosticsPanel', () => {
     expect(html).not.toContain('Could not load the diagnostics report.')
   })
 
+  it('lists the settled conflicts with the columns that disagreed and the winning side', () => {
+    const html = render(client(true))
+    expect(html).toContain('aria-label="Recent conflicts"')
+    expect(html).toContain('Recent conflicts (1)')
+    expect(html).toContain('front, due_at')
+    expect(html).toContain('the incoming copy won')
+  })
+
+  it('says how many conflicts are not shown when the list is shorter than the total', () => {
+    const many = { ...diagnostics, mergeTotals: { reports: 4, failures: 0, conflicts: 7 } }
+    const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
+    qc.setQueryData(['sync-diagnostics'], { ok: true, diagnostics: many })
+    expect(render(qc)).toContain('Recent conflicts (1 of 7)')
+  })
+
   it('marks the report region for assistive tech', () => {
     const html = render(client(true))
     expect(html).toContain('aria-label="Sync diagnostics"')
     expect(html).toContain('aria-label="Status"')
     expect(html).toContain('aria-label="Recent errors"')
+  })
+  it('shows the sync times in the learner digits and calendar, not the device ones (HIS-049)', () => {
+    stored('language.locale', 'ar')
+    stored('language.numerals', 'arab')
+    stored('language.calendar', 'hijri')
+    const html = render(client(true))
+    // Hijri in Arabic, with Arabic-Indic digits: a raw toLocaleString() gave neither.
+    expect(html).toContain('هـ')
+    expect(html).toMatch(/[\u0660-\u0669]/)
+    expect(html).not.toContain('2026-03-02T10:00:00.000Z</time>')
+  })
+
+  it('keeps the app default when no preference is set', () => {
+    const html = render(client(true))
+    expect(html).not.toContain('هـ')
+    expect(html).toMatch(/2026/)
   })
 })
