@@ -407,7 +407,7 @@ export function ReaderBlocks({
           return (
             <ul key={block.id} className="my-4 space-y-1 text-sm">
               {rows.map((row, i) => (
-                <li key={i} className="flex flex-wrap items-baseline gap-2">
+                <li key={i}>
                   {row.href ? (
                     <a
                       href={row.href}
@@ -423,9 +423,12 @@ export function ReaderBlocks({
                       {row.label}
                     </span>
                   )}
-                  <span dir="ltr" className="text-xs opacity-70">
-                    {row.address}
-                  </span>
+                  {/* The address keeps its own line, so a row never reads as one long word. */}
+                  {row.address.trim() !== row.label.trim() ? (
+                    <div dir="ltr" className="text-xs opacity-70">
+                      {row.address}
+                    </div>
+                  ) : null}
                 </li>
               ))}
             </ul>

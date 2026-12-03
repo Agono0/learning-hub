@@ -193,13 +193,16 @@ function BlockBody({ block, locale }: { block: Block; locale: string }) {
       return (
         <ul className="my-2 space-y-1 text-sm">
           {rows.map((row, i) => (
-            <li key={i} className="flex flex-wrap items-baseline gap-2">
+            <li key={i}>
               <span dir="auto" className="font-medium">
                 {row.label}
               </span>
-              <span dir="ltr" className="text-xs opacity-70">
-                {row.address}
-              </span>
+              {/* The address keeps its own line, so a printed row never reads as one long word. */}
+              {row.address.trim() !== row.label.trim() ? (
+                <div dir="ltr" className="text-xs opacity-70">
+                  {row.address}
+                </div>
+              ) : null}
             </li>
           ))}
         </ul>

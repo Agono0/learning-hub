@@ -122,9 +122,13 @@ const view = buildPublicView({
   publishedTokens: new Map(),
 })
 
-// The reader asks the translator for two strings: an invisible copy-anchor label and the one line a
-// widget shows. Neither appears in this fixture, so the key stands for the words here.
-const t = (key: string) => key
+// The reader asks the translator for two strings. The app's catalogs are not loaded here, so the two
+// words it needs are spelled out; a key with no word behind it is a bug the image should show.
+const READER_STRINGS: Record<string, string> = {
+  'publish.reader.copyHeading': 'Copy a link to this heading',
+  'publish.reader.widget': 'This part of the page is not shown to visitors.',
+}
+const t = (key: string) => READER_STRINGS[key] ?? key
 
 const column = (title: string, subtitle: string, body: React.ReactNode) =>
   h(
@@ -196,6 +200,8 @@ const sheet = `
   .sheet pre { white-space: pre-wrap; font-size: 12px; background: #f5f5f5; padding: 8px; }
   .sheet blockquote { border-inline-start: 2px solid #d4d4d4; margin: 8px 0; padding-inline-start: 12px; }
   .sheet hr { border: 0; border-top: 1px solid #a3a3a3; }
+  /* The heading's copy-anchor is revealed on hover in the app; a still image shows it at rest. */
+  .sheet h1 a, .sheet h2 a, .sheet h3 a, .sheet h4 a, .sheet h5 a, .sheet h6 a { opacity: 0; }
 `
 
 async function main(): Promise<void> {
