@@ -13,7 +13,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { readFileSync } from 'node:fs'
-import { afterAll, beforeAll, expect, it, vi } from 'vitest'
+import { afterAll, beforeAll, beforeEach, expect, it, vi } from 'vitest'
 import { ownerActorId, ownerHeaders } from './helpers/principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'l7-scope-')), 'db.sqlite')
@@ -104,6 +104,10 @@ beforeAll(async () => {
 })
 afterAll(() => {
   globalThis.fetch = realFetch
+})
+// Each test reads only the requests it made itself.
+beforeEach(() => {
+  for (const k of Object.keys(named)) delete named[k]
 })
 
 const { l7 } = await import('../src/lib/l7-api')
