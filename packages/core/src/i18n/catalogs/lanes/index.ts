@@ -92,6 +92,7 @@ import * as a4lgf from './a4-local-graph-filters'
 import * as a16o from './a16-offline-use'
 import * as l34 from './l34-card-browser-bulk'
 import * as l11br from './l11b-card-replace'
+import * as a16k from './a16-keyfirst'
 import * as a16ea from './a16-exam-a11y'
 import * as a16cs from './a16-capture-settings'
 import * as cap from './cap-capture-organize'
@@ -114,14 +115,12 @@ import * as a16ib from './a16-idea-inbox'
 import * as l7d from './l7d-resurface'
 import * as l7f from './l7f-observed'
 import * as l14b from './l14b-graph-history-empty'
-
 import * as a7 from './a7-history-settings'
 import * as l11bsr from './l11b-share-reach'
 import * as l15sec from './l15-security-settings'
 import * as l15badm from './l15b-admin-console'
 import * as l11an from './l11-access-notice'
 import * as rfgRetrieval from './rfg-retrieval-page'
-
 import * as quotesLib from './quotes-library'
 import * as remedial from './remedial-panel'
 import * as rfgRetrieval from './rfg-retrieval-page'
@@ -220,6 +219,7 @@ export const LANE_FILES = {
   'a16-shared-device': a16s,
   'l7-review-flow': l7rf,
   'l11b-calendar-feed': l11b,
+  'a16-keyfirst': a16k,
   'a16-exam-a11y': a16ea,
   'a16-capture-settings': a16cs,
   'cap-capture-organize': cap,
@@ -248,7 +248,6 @@ export const LANE_FILES = {
   'l34-card-browser-bulk': l34,
   'l11-access-notice': l11an,
   'rfg-retrieval-page': rfgRetrieval,
-
   'quotes-library': quotesLib,
   'remedial-panel': remedial,
   'rfg-retrieval-page': rfgRetrieval,
