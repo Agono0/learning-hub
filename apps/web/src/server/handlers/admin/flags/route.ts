@@ -1,0 +1,54 @@
+/**
+ * GET /api/admin/flags?workspaceId= — every flag with the gate's answer for this workspace
+ * (spec FFL-001 / FFL-002, unit T6). PATCH /api/admin/flags flips one flag's rollout share.
+ *
+ * The evaluation is `evaluateFlag`'s, unchanged: this route reads the store and hands it over.
+ * When the store cannot be read the answer says so instead of showing every flag as off, because
+ * "off" and "could not tell" are different states and only one of them is safe to act on.
+ */
+import { z } from 'zod'
+import { evaluateFlag } from '@learning-hub/core/flags/evaluate'
+import { flipFlag, readFlagStore } from '@learning-hub/db'
+import { readJson, readQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
+
+const querySchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
+
+const patchSchema = z.object({
+  workspaceId: z.string().trim().min(1).max(200),
+  name: z.string().trim().min(1).max(200),
+  rolloutPercent: z.number().int().min(0).max(100),
+})
+
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
+  const { workspaceId } = readQuery(req, querySchema)
+  const store = readFlagStore()
+  const flags = Object.values(store.snapshot).map((flag) => ({
+    name: flag.name,
+    surfaces: flag.surfaces,
+    rolloutPercent: flag.rolloutPercent,
+    ...evaluateFlag({ flagName: flag.name, workspaceId, store, lastGoodSnapshot: null }),
+  }))
+  return Response.json({ reachable: store.reachable, workspaceId, flags })
+})
+
+export const PATCH = withRoute(async (req: Request) => {
+  const body = await readJson(req, patchSchema)
+  // The same capability the admin settings route asks for: a flag flip changes what everyone in
+  // the workspace can reach, so it is a workspace settings write, not a personal preference.
+  requirePrincipal(req, { capability: 'settings.workspace', workspaceId: body.workspaceId })
+  const flipped = flipFlag(body.name, body.rolloutPercent)
+  if (!flipped)
+    return Response.json({ error: 'No flag by that name exists.' }, { status: 404 })
+  const store = readFlagStore()
+  return Response.json({
+    flag: flipped,
+    ...evaluateFlag({
+      flagName: flipped.name,
+      workspaceId: body.workspaceId,
+      store,
+      lastGoodSnapshot: null,
+    }),
+  })
+})
