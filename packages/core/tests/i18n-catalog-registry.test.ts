@@ -12,32 +12,33 @@ import {
   createTranslator,
   ensureCatalog,
   isCatalogLoaded,
+  layerCatalogs,
   registerCatalog,
 } from '../src/i18n/index'
 
 describe('catalog registry', () => {
   it('fills a locale in place, and a translator built earlier resolves it afterwards', () => {
     const before = createTranslator('zz')
-    expect(before.t('registry.probe')).toBe('registry.probe')
+    expect(before.t('splitprobe-probe')).toBe('splitprobe-probe')
 
-    registerCatalog('zz', { 'registry.probe': 'later words' })
+    registerCatalog('zz', { 'splitprobe-probe': 'later words' })
 
     // The same translator object, built before the catalog existed: it reads CATALOGS live.
-    expect(before.t('registry.probe')).toBe('later words')
-    expect(createTranslator('zz').t('registry.probe')).toBe('later words')
+    expect(before.t('splitprobe-probe')).toBe('later words')
+    expect(createTranslator('zz').t('splitprobe-probe')).toBe('later words')
     expect(isCatalogLoaded('zz')).toBe(true)
   })
 
   it('keeps one object identity, so a registered locale is visible to every holder of CATALOGS', () => {
     const held = CATALOGS
-    registerCatalog('yy', { 'registry.held': 'held words' })
-    expect(held.yy?.['registry.held']).toBe('held words')
+    registerCatalog('yy', { 'splitprobe-held': 'held words' })
+    expect(held.yy?.['splitprobe-held']).toBe('held words')
   })
 
   it('resolves a region tag to its base language', () => {
-    registerCatalog('zz-EG', { 'registry.region': 'base language words' })
+    registerCatalog('zz-EG', { 'splitprobe-region': 'base language words' })
     expect(isCatalogLoaded('zz-eg')).toBe(true)
-    expect(createTranslator('zz-EG').t('registry.region')).toBe('base language words')
+    expect(createTranslator('zz-EG').t('splitprobe-region')).toBe('base language words')
   })
 
   it('reports a locale that ships no catalog instead of throwing', async () => {
@@ -49,5 +50,19 @@ describe('catalog registry', () => {
     await expect(ensureCatalog('ar')).resolves.toBe(true)
     expect(isCatalogLoaded('ar')).toBe(true)
     expect(Object.keys(CATALOGS.ar ?? {}).length).toBeGreaterThan(0)
+  })
+
+  it('layers a surface own keys over the live catalog, so a translator built before the load resolves it', () => {
+    const own = layerCatalogs({ yy: { 'splitlayer-own': 'own words' } })
+    const before = createTranslator('yy', own)
+    expect(before.t('splitlayer-own')).toBe('own words')
+    expect(before.t('splitlayer-shared')).toBe('splitlayer-shared')
+
+    // The shared catalog lands after the translator exists, the way an Arabic chunk does.
+    registerCatalog('yy', { 'splitlayer-shared': 'shared words', 'splitlayer-own': 'shared loses' })
+
+    expect(before.t('splitlayer-shared')).toBe('shared words')
+    // The surface's own key wins over the shared one.
+    expect(before.t('splitlayer-own')).toBe('own words')
   })
 })
