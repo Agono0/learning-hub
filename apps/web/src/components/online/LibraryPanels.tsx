@@ -198,15 +198,30 @@ export function LibraryRating({
   })
 
   const data = ratingQuery.data
+  // The average, drawn: a reader believes the picture over the number, so the stars must agree
+  // with the label. The control beside them is a separate thing and says so.
+  const filled = data && data.count > 0 ? Math.round(data.score) : 0
 
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-tertiary">
-      <span>
-        {data && data.count > 0
-          ? `${data.score.toFixed(1)} out of 5 · ${data.count} rating${data.count === 1 ? '' : 's'}`
-          : 'Not rated yet'}
+      <span className="flex items-center gap-2">
+        <span className="flex items-center gap-0.5 text-status-warning-text" aria-hidden="true">
+          {[1, 2, 3, 4, 5].map((value) => (
+            <Star
+              key={value}
+              className="h-3.5 w-3.5"
+              fill={value <= filled ? 'currentColor' : 'none'}
+            />
+          ))}
+        </span>
+        <span>
+          {data && data.count > 0
+            ? `${data.score.toFixed(1)} out of 5 · ${data.count} rating${data.count === 1 ? '' : 's'}`
+            : 'Not rated yet'}
+        </span>
       </span>
       <span className="flex items-center gap-1">
+        <span className="text-[11px] uppercase tracking-wide">Your rating</span>
         {[1, 2, 3, 4, 5].map((value) => (
           <button
             key={value}
