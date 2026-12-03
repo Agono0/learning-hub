@@ -1,6 +1,6 @@
 # 12.39 Syncing a member's own settings
 
-Repo facts checked at commit 37105ab against `packages/db/src/schema.ts` (`user_settings`), `packages/db/src/sync.ts` (merge rules), COL-130 (two layers of settings), COL-135 (changing a workspace setting and sync), HIS-034 (sync and conflicts), HIS-220 (every workspace setting change is recorded). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
+Repo facts checked at commit 9e1c04be4 (origin/main, read 02:07:17 EET, 2026-12-02) against `userSettings` (`packages/db/src/schema.ts:1507`, a singleton row keyed `default`), the `user_settings` special case in `packages/db/src/sync.ts:896-921` and its device-local secret note at :14-15, the settings handlers `apps/web/src/server/handlers/settings/route.ts` (`settings.read` at :119, `settings.write` at :135 and :195), the settings history handler `apps/web/src/server/handlers/settings/history/route.ts` (which is workspace page-history retention, not member settings), COL-130 (two layers of settings), COL-135 (changing a workspace setting and sync), HIS-034 (sync and conflicts), HIS-220 (every workspace setting change is recorded). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 Two layers of settings exist: the member's own and the workspace's. The workspace layer has a record and sync rules. The member layer syncs between the member's own devices and nothing states how, what wins on a conflict, or what a device with no account keeps. These entries state it.
 
@@ -27,7 +27,7 @@ Two layers of settings exist: the member's own and the workspace's. The workspac
   - [ ] A new setting is written with its default.
 - **Test plan:** unit tests per rule; a workspace-overlap test.
 - **Sources:** none external.
-- **Baseline:** [~] `user_settings` stores values; no sync path over it exists.
+- **Baseline:** [~] `userSettings` (`packages/db/src/schema.ts:1507`) is one row, not a key/value store: `id` defaults to `default` and each setting is a column (`theme`, `sessionMinutes`, `desiredRetention`, `hapticsEnabled`, `singleKeyShortcuts`, `aiProvider`, `aiModel`, `aiBaseUrl`, `aiApiKey`, `aiHeaders`, `fsrsWeights`, `detoxWizard`, `learnerProfile`). The device-only half is stated for secrets only: `packages/db/src/sync.ts:14-15` names `sync_configs`, `user_settings.ai_api_key`, `user_settings.ai_headers` and the `online_identity` key pair as never leaving the device. No scroll position, last-open page, cached audio or downloaded file is a settings column. The path over it is the merge special case at :896-921; there is no settings sync endpoint, since the only sync route is `apps/web/app/api/sync/route.ts`.
 - **Arabic and RTL:** Text-size and theme values are direction-neutral; reminder times follow the member's calendar setting.
 
 ### HIS-451 Two devices change the same setting
@@ -53,7 +53,7 @@ Two layers of settings exist: the member's own and the workspace's. The workspac
   - [ ] No conflict dialog appears.
 - **Test plan:** unit tests per rule; a tie test; a rapid-flip test.
 - **Sources:** none external; the 5-second window, the 30-day keep and the three-flip rule are our proposals.
-- **Baseline:** [ ] No merge rule exists for member settings.
+- **Baseline:** [~] A merge rule exists and it is row-level last-write-wins, not per setting. `packages/db/src/sync.ts:896-921` special-cases `user_settings`: it reads the local row, inserts when there is none, updates otherwise, and never overwrites a local secret with null (comment at :896). Two devices that change different settings therefore overwrite each other's whole row. There is no per-key timestamp, no five-second tie rule, no "changed on another device" offer and no kept losing value.
 - **Arabic and RTL:** The notice is Arabic-ready.
 
 ### HIS-452 Settings on a device with no account
@@ -79,7 +79,7 @@ Two layers of settings exist: the member's own and the workspace's. The workspac
   - [ ] The choice is recorded once.
 - **Test plan:** unit tests per path; a repeat-sign-in test.
 - **Sources:** none external.
-- **Baseline:** [ ] No rule exists for local settings when an account is added.
+- **Baseline:** [ ] No rule exists for local settings when an account is added. The row is a singleton keyed `default` (`packages/db/src/schema.ts:1507`), so a second account on the same device has no separate row to switch to and nothing states what happens to the first account's values.
 - **Arabic and RTL:** The choice screen is Arabic-ready.
 
 ### HIS-453 A setting that only some devices support
@@ -105,7 +105,7 @@ Two layers of settings exist: the member's own and the workspace's. The workspac
   - [ ] No fallback writes back.
 - **Test plan:** unit tests per rule; a two-device capability test.
 - **Sources:** none external.
-- **Baseline:** [ ] No capability rule exists for synced settings.
+- **Baseline:** [~] Capabilities exist for reading and writing settings and none gates syncing them: `requirePrincipal` with `settings.read` at `apps/web/src/server/handlers/settings/route.ts:119`, `settings.write` at :135 and :195. `mergeBackup` (`packages/db/src/sync.ts:725`) takes a payload and no principal, so a synced settings row arrives without any capability check.
 - **Arabic and RTL:** A fallback from an Arabic font states the fallback in Arabic.
 
 ### HIS-454 The settings record for a member
@@ -131,7 +131,7 @@ Two layers of settings exist: the member's own and the workspace's. The workspac
   - [ ] A clear is recorded and irreversible.
 - **Test plan:** unit tests per rule; an owner-access test.
 - **Sources:** none external; the 90-day window is our proposal.
-- **Baseline:** [ ] `user_settings` keeps no history of past values.
+- **Baseline:** [ ] `user_settings` (`packages/db/src/schema.ts:1507`) keeps no history of past values, and no history table exists: a grep for `settings_history|user_settings_history|settingsHistory` over `packages` and `apps` finds only the route registry entries, whose handler is `apps/web/src/server/handlers/settings/history/route.ts` and whose subject is workspace page-history retention (`getHistorySettings`, `setHistorySettings`), not member settings (control: the same grep shape finds `userSettings` at `packages/db/src/schema.ts:1507`).
 - **Arabic and RTL:** Values that are text keep their own direction.
 
 ### HIS-455 Settings sync while offline
@@ -157,5 +157,5 @@ Two layers of settings exist: the member's own and the workspace's. The workspac
   - [ ] A dropped key is recorded.
 - **Test plan:** unit tests per rule; a reconnect order test.
 - **Sources:** none external.
-- **Baseline:** [ ] Settings changes are not queued offline today.
+- **Baseline:** [ ] Settings changes are not queued offline, and there is nothing to queue them into: no outbox or queue module exists under `packages/db/src` (a filename grep for `outbox|queue` returns nothing, while the same listing returns `cloud-sync.ts` and `sync-report.ts`), and no file in the local-sync or cloud-sync path names `user_settings` (grep over `packages/db/src/local-sync*.ts`, `packages/db/src/cloud-sync.ts` and `packages/core/src/local-sync`).
 - **Arabic and RTL:** The queue row label is Arabic-ready.
