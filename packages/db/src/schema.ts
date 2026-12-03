@@ -4346,7 +4346,10 @@ export const workspaceMembers = table(
     handle: text('handle'),
     /** PRM-101 rule 1: when the address was verified; null until then. */
     emailVerifiedAt: text('email_verified_at'),
-    /** PRM-108: set when the principal is suspended or deleted; `state` says which. */
+    /**
+     * PRM-108 and DAC-001: set when the principal is suspended or deleted; `state` says which.
+     * One column for both, because a member is either active or deactivated, never both.
+     */
     deactivatedAt: text('deactivated_at'),
     lastActivityDate: text('last_activity_date'),
     joinedAt: text('joined_at'),
@@ -4355,7 +4358,6 @@ export const workspaceMembers = table(
     /** 'transfer' | 'archive' | 'delete' once removed (ADX-003). */
     removalBranch: text('removal_branch'),
     /** Set while the member is deactivated (DAC-001): state is 'suspended' and these say why and by whom. */
-    deactivatedAt: text('deactivated_at'),
     deactivatedBy: text('deactivated_by'),
     deactivationReason: text('deactivation_reason'),
 
