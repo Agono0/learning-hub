@@ -92,6 +92,19 @@ describe('offline page', () => {
     expect(shape(shipped)).toBe(shape(renderOfflinePage()))
   })
 
+  it('does not print the same heading twice over the English block', () => {
+    // The h1 is the document title. When it carried the English heading as well,
+    // the English side showed "You're offline" twice before the paragraph.
+    const codes = checkOfflinePage(page).map((f) => f.code)
+    expect(codes).not.toContain('offline_heading_repeat')
+    const repeated = page.replace(
+      `<h1>${OFFLINE_PAGE_CONTENT.en.title}</h1>`,
+      `<h1>${OFFLINE_PAGE_CONTENT.en.heading}</h1>`,
+    )
+    expect(repeated).not.toBe(page)
+    expect(checkOfflinePage(repeated).map((f) => f.code)).toContain('offline_heading_repeat')
+  })
+
   it('flags a page without the notch-safe viewport and padding', () => {
     const broken = page
       .replaceAll('viewport-fit=cover', '')

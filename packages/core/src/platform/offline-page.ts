@@ -106,8 +106,12 @@ ${items}
 }
 
 /**
- * Renders the page. One `h1`, one `main`, one language block per language,
- * a real button at the 44 pixel minimum, and no external request of any kind.
+ * Renders the page. One `h1` (the document title), one `main`, one language
+ * block per language, a real button at the 44 pixel minimum, and no external
+ * request of any kind. The `h1` is the title and not the English heading: the
+ * English block carries its own `h2`, so using the heading for both printed
+ * "You're offline" twice, once large and once slightly smaller, above one
+ * paragraph.
  */
 export function renderOfflinePage(content: OfflinePageContent = OFFLINE_PAGE_CONTENT): string {
   const { background, heading, body } = OFFLINE_COLORS
@@ -175,7 +179,7 @@ export function renderOfflinePage(content: OfflinePageContent = OFFLINE_PAGE_CON
   </head>
   <body>
     <main>
-      <h1>${escapeHtml(content.en.heading)}</h1>
+      <h1>${escapeHtml(content.en.title)}</h1>
 ${block(content.en, 'en', 'ltr')}
 ${block(content.ar, 'ar', 'rtl')}
     </main>
@@ -196,6 +200,9 @@ export function checkOfflinePage(html: string): OfflinePageFinding[] {
   const findings: OfflinePageFinding[] = []
   const count = (pattern: RegExp): number => (html.match(pattern) ?? []).length
   if (count(/<h1[\s>]/g) !== 1) findings.push({ code: 'offline_h1_count' })
+  const h1Text = (html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/) ?? [])[1]?.trim() ?? ''
+  const sectionHeadings = [...html.matchAll(/<h2[^>]*>([\s\S]*?)<\/h2>/g)].map((m) => m[1].trim())
+  if (sectionHeadings.includes(h1Text)) findings.push({ code: 'offline_heading_repeat' })
   if (count(/<main[\s>]/g) !== 1) findings.push({ code: 'offline_main_count' })
   if (!/<section[^>]*lang="ar"[^>]*dir="rtl"/.test(html)) findings.push({ code: 'offline_ar_dir' })
   if (!/<section[^>]*lang="en"[^>]*dir="ltr"/.test(html)) findings.push({ code: 'offline_en_dir' })
