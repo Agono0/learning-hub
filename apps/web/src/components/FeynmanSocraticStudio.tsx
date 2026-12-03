@@ -92,7 +92,11 @@ export function FeynmanSocraticStudio({
   const [selectedDeckId, setSelectedDeckId] = useState<number | ''>(propDeckId ?? '')
 
   // Fetch decks for 1-click card creation
-  const { data: decksData } = useQuery<{ decks: { id: number; name: string }[] }>({
+  const {
+    data: decksData,
+    isError: decksError,
+    refetch: refetchDecks,
+  } = useQuery<{ decks: { id: number; name: string }[] }>({
     queryKey: ['decks-for-feynman-studio'],
     queryFn: () => apiGet<{ decks: { id: number; name: string }[] }>('/api/decks'),
   })
@@ -465,7 +469,21 @@ export function FeynmanSocraticStudio({
             </div>
 
             <div className="flex flex-wrap items-center gap-2 max-w-full">
-              {decksData?.decks && (
+              {decksError ? (
+                <span
+                  role="alert"
+                  className="flex flex-wrap items-center gap-2 text-[11px] text-rose-600 dark:text-rose-400"
+                >
+                  Could not load your decks, so saving is disabled rather than guessing one.
+                  <button
+                    type="button"
+                    onClick={() => void refetchDecks()}
+                    className="underline underline-offset-2"
+                  >
+                    Retry
+                  </button>
+                </span>
+              ) : decksData?.decks ? (
                 <select
                   value={selectedDeckId}
                   onChange={(e) => setSelectedDeckId(e.target.value ? Number(e.target.value) : '')}
@@ -477,12 +495,12 @@ export function FeynmanSocraticStudio({
                     </option>
                   ))}
                 </select>
-              )}
+              ) : null}
 
               <button
                 type="button"
                 onClick={() => void handleSaveAllGapCards()}
-                disabled={isSaving}
+                disabled={isSaving || decksError}
                 className="px-3 py-1.5 text-xs font-semibold rounded-lg bg-amber-500 hover:bg-amber-600 text-white shadow-xs flex items-center gap-1 transition disabled:opacity-50"
               >
                 <Plus className="h-3.5 w-3.5" />

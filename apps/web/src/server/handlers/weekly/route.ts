@@ -26,6 +26,7 @@ import {
 import { computeWeeklyReport } from '@/lib/weekly'
 import { getActiveAIClientFromDb } from '@/lib/ai'
 import { tzOffsetFromQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 /** Provider errors leak base URLs/model ids — the client only gets a generic message. */
 function sanitizeAIError(err: unknown): string {
@@ -39,6 +40,7 @@ function sanitizeAIError(err: unknown): string {
 
 /** GET /api/weekly?tzOffset=N — the zod-validated weekly report. */
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const offsetMinutes = tzOffsetFromQuery(req)
   const metrics = await computeWeeklyReport(offsetMinutes)
 

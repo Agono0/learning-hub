@@ -27,7 +27,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] A certificate is not deleted while its course exists.
 - **Test plan:** a schema walk test that compares tables against the schedule; a batch test with a fake clock; an exemption test with an open case.
 - **Sources:** our design; the table names are read from `packages/db/src/schema.ts`. The periods are proposals and are marked unverified against any legal requirement, which no one has reviewed.
-- **Baseline:** `[ ]` no retention job exists.
+- **Baseline:** `[x]` `RETENTION_SCHEDULE`, `planRetention` and `uncoveredTables` in `packages/core/src/data-lifecycle`: batches, exemptions, certificate rule. `[ ]` the worker job and `retention_runs` table are not built.
 - **Arabic and RTL:** Internal only, English; no RTL work is claimed.
 
 ### REL-602 What a backup covers, and what it cannot
@@ -55,7 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] The backup process is separate from the request path.
 - **Test plan:** a job test with a fake store asserting the checksum and the size; a failure test that two misses raise the alert; a test that the schedule constant is the one the page reads.
 - **Sources:** our design; no backup exists in the repo, so the periods and the recovery point are proposals marked unverified.
-- **Baseline:** `[ ]` no backup job exists.
+- **Baseline:** `[x]` `BACKUP_POLICY`, `validateBackupRun`, `backupAlert` in `packages/core/src/data-lifecycle`. `[ ]` no backup job exists.
 - **Arabic and RTL:** Internal only, English.
 
 ### REL-603 A restore drill, and what it actually proves
@@ -83,7 +83,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] A drill older than 45 days is flagged.
 - **Test plan:** a drill job test against a scratch database fixture; a test that the flag appears at 45 days with a fake clock; a test that the result carries the not-checked list.
 - **Sources:** our design; no drill exists, so the monthly cadence is a proposal.
-- **Baseline:** `[ ]` no drill exists.
+- **Baseline:** `[x]` `reportDrill` and `drillIsStale` in `packages/core/src/data-lifecycle`. `[ ]` no drill job exists.
 - **Arabic and RTL:** Internal only, English.
 
 ### REL-604 Account deletion: what goes, what stays, and when
@@ -111,7 +111,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] The kept records carry no name.
 - **Test plan:** unit tests for the ownership refusal and the kept set; a job test that the listed tables are emptied and the kept rows survive without a name; a test that a shared item is withdrawn.
 - **Sources:** our design; the kept set follows SOC-606 in this spec. The 30 day window is a proposal and is marked unverified against any legal requirement.
-- **Baseline:** `[ ]` no deletion path exists.
+- **Baseline:** `[x]` `deletionScreen`, `checkDeletion`, `anonymiseKeptRecord` in `packages/core/src/data-lifecycle`. `[ ]` no deletion path, route or screen exists.
 - **Arabic and RTL:** The deletion screen reads right to left and states each group in the user's language; the typed confirmation accepts the email in Latin characters left to right.
 
 ### REL-605 Log retention and who may read logs
@@ -167,7 +167,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] The counts shown to the user equal the recorded counts.
 - **Test plan:** unit tests for the included set and the reuse rule; a fake clock test for expiry; a test that the file is never emailed.
 - **Sources:** our design; the per-surface exports in PLN-173 are reused rather than duplicated.
-- **Baseline:** `[ ]` no account export exists.
+- **Baseline:** `[x]` `buildExportManifest` and `reusableExport` in `packages/core/src/data-lifecycle`. `[ ]` no export job, route or screen exists.
 - **Arabic and RTL:** The export screen reads right to left; file names are ASCII; the machine readable file carries UTF-8 text.
 
 ### REL-607 Where the data lives, and what is not verified

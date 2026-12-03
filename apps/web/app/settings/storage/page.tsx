@@ -160,6 +160,11 @@ export default function StorageSettingsPage() {
       <p className="text-sm text-tertiary">
         {t('settings.packs.totalUsed')}: {formatBytes(summary.totalBytes, locale)}
       </p>
+      <p className="text-sm">
+        <Link href="/settings/about" className="text-ac-text underline">
+          {t('settings.packs.aboutLink')}
+        </Link>
+      </p>
 
       <div className="flex flex-wrap gap-2">
         <button
