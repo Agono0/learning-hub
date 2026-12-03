@@ -12,7 +12,7 @@
  *
  * All three render from src/components/nav.ts.
  */
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useId, useMemo, useRef, useState } from 'react'
 import { createSyncBatcher, type SyncBatcher } from '@/lib/sync-batcher'
 import Link from 'next/link'
 import { RouteFocus } from './RouteFocus'
@@ -44,8 +44,11 @@ import { OnboardingWizard } from './OnboardingWizard'
 import { UpdateController } from './UpdateController'
 import { apiGet, apiSend, hubStoragePersistent, onHubStoragePersistence } from '@/lib/transport'
 import { initReminderScheduler } from '@/platform/reminders'
+import { FocusTrap } from '@/ui/FocusTrap'
 import { IconButton } from '@/ui/IconButton'
 import { LiveAnnouncerProvider } from '@/ui/LiveAnnouncer'
+import { lockOverlayScroll } from '@/lib/overlay-lifecycle'
+import { inertBackground } from '@/lib/overlay-inert'
 import { OfflineBanner } from '@/ui/OfflineBanner'
 import { useToast } from '@/ui/Toast'
 import { queryKeys } from '@/lib/query-keys'
@@ -437,33 +440,67 @@ function Rail({ pathname }: { pathname: string | null }) {
   )
 }
 
-/** Phone: everything, grouped, in a bottom sheet. */
-function MoreSheet({ pathname, onClose }: { pathname: string | null; onClose: () => void }) {
+/**
+ * Phone: everything, grouped, in a bottom sheet.
+ *
+ * This is a real modal dialog, not a panel that looks like one: `<FocusTrap>` keeps Tab and
+ * Shift+Tab inside it and returns focus to the "More" tab on close, `lockOverlayScroll` takes
+ * body scroll through the shared reference-counted lock (so closing this cannot unlock a dialog
+ * it was opened over), and `inertBackground` keeps a screen reader's virtual cursor out of the
+ * page behind it - the same three things `<Modal>` does, which the phone sheet used to skip.
+ * The backdrop is `aria-hidden` decoration rather than a full-screen `<button>`: as a button it
+ * was the first tab stop of the dialog and read as an unlabeled "Close" target covering the page.
+ */
+export function MoreSheet({
+  id,
+  pathname,
+  onClose,
+}: {
+  /** DOM id the "More" tab names in `aria-controls`. */
+  id: string
+  pathname: string | null
+  onClose: () => void
+}) {
   const t = useShellT()
+  const titleId = useId()
+  const rootRef = useRef<HTMLDivElement | null>(null)
+
+  useEffect(() => lockOverlayScroll(document), [])
+
+  // Background inertness: the focus trap keeps the Tab key inside; this keeps a screen reader's
+  // virtual cursor inside too (the dialog is not portaled, so `inertBackground` marks the siblings
+  // along its ancestor chain - see src/lib/overlay-inert.ts).
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
-    document.addEventListener('keydown', onKey)
-    const prevOverflow = document.body.style.overflow
-    document.body.style.overflow = 'hidden'
-    return () => {
-      document.removeEventListener('keydown', onKey)
-      document.body.style.overflow = prevOverflow
-    }
-  }, [onClose])
+    const node = rootRef.current
+    if (!node) return
+    const body = node.ownerDocument.body as unknown as Parameters<typeof inertBackground>[1]
+    return inertBackground(node as unknown as Parameters<typeof inertBackground>[0], body)
+  }, [])
 
   return (
     <div
+      ref={rootRef}
+      id={id}
       className="fixed inset-0 z-50 md:hidden"
       role="dialog"
       aria-modal="true"
-      aria-label={t('shell.aria.allSections')}
+      aria-labelledby={titleId}
     >
-      <button
-        aria-label={t('shell.close')}
+      <div
+        aria-hidden="true"
         className="sheet-backdrop absolute inset-0 bg-black/50"
         onClick={onClose}
       />
-      <div className="sheet-panel absolute inset-x-0 bottom-0 max-h-[85dvh] overflow-y-auto rounded-t-2xl border-t border-neutral-200 bg-white pb-[max(1rem,env(safe-area-inset-bottom))] dark:border-(--hub-border) dark:bg-(--hub-sunken)">
+      <FocusTrap
+        active
+        onEscape={onClose}
+        className="sheet-panel absolute inset-x-0 bottom-0 max-h-[85dvh] overflow-y-auto rounded-t-2xl border-t border-neutral-200 bg-white pb-[max(1rem,env(safe-area-inset-bottom))] dark:border-(--hub-border) dark:bg-(--hub-sunken)"
+      >
+        {/* The visible header is a drag handle, so the dialog's name is its visually hidden
+            heading: one name for the dialog and the navigation landmark inside it. */}
+        <h2 id={titleId} className="sr-only">
+          {t('shell.aria.allSections')}
+        </h2>
         {/* Three columns so the close button keeps its own space: absolutely positioning it
             over the header made it overlap the search field below on a 390px screen. */}
         <div className="sticky top-0 grid grid-cols-[1fr_auto_1fr] items-center bg-inherit px-4 pb-2 pt-3">
@@ -503,7 +540,7 @@ function MoreSheet({ pathname, onClose }: { pathname: string | null; onClose: ()
             className="space-y-1"
           />
         </nav>
-      </div>
+      </FocusTrap>
     </div>
   )
 }
@@ -539,6 +576,9 @@ function TabPill() {
 function PhoneChrome({ pathname }: { pathname: string | null }) {
   const t = useShellT()
   const [moreOpen, setMoreOpen] = useState(false)
+  // Names the sheet for `aria-controls` on the trigger. The sheet only exists while it is open, so
+  // the attribute is emitted with it (an `aria-controls` pointing at nothing is invalid).
+  const moreSheetId = useId()
   const sync = useQuickCloudSync()
   const onPrimary = PRIMARY_NAV_ITEMS.some((i) => isActive(pathname, i.href))
 
@@ -606,6 +646,7 @@ function PhoneChrome({ pathname }: { pathname: string | null }) {
           onClick={() => setMoreOpen(true)}
           aria-haspopup="dialog"
           aria-expanded={moreOpen}
+          aria-controls={moreOpen ? moreSheetId : undefined}
           className={`relative flex min-h-14 flex-col items-center justify-center gap-0.5 text-[11px] transition-colors ${
             !onPrimary ? 'font-medium text-ac-text dark:text-indigo-300' : 'text-tertiary'
           }`}
@@ -616,7 +657,9 @@ function PhoneChrome({ pathname }: { pathname: string | null }) {
         </button>
       </nav>
 
-      {moreOpen && <MoreSheet pathname={pathname} onClose={() => setMoreOpen(false)} />}
+      {moreOpen && (
+        <MoreSheet id={moreSheetId} pathname={pathname} onClose={() => setMoreOpen(false)} />
+      )}
     </>
   )
 }

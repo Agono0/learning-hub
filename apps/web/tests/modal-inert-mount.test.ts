@@ -1,7 +1,8 @@
 // @vitest-environment happy-dom
 /**
  * Spec 16.76 UIC-001 gap 4, the wiring: while a dialog is open the page behind it is inert, and it
- * is live again once the dialog closes.
+ * is live again once the dialog closes. Both overlays that carry `aria-modal` are covered: `Modal`
+ * and the kit `Sheet` (a bottom sheet on phones, a centered dialog from `md` up).
  *
  * This is the one test in the suite that mounts the component. The other cases call the helper
  * directly, so they stay green if Modal stops calling it or calls it with the wrong root; this one
@@ -16,6 +17,7 @@ import { act, createElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { Modal } from '@/ui/Modal'
+import { Sheet } from '@/ui/Sheet'
 
 declare global {
   // eslint-disable-next-line no-var
@@ -72,5 +74,29 @@ describe('Modal background inertness', () => {
     expect(background.hasAttribute('inert')).toBe(false)
     // The afterEach unmount of an already unmounted root is a no-op in React 19.
     root = createRoot(host)
+  })
+})
+
+describe('Sheet background inertness', () => {
+  function renderSheet(open: boolean) {
+    return act(async () => {
+      root.render(
+        createElement(
+          Sheet,
+          { open, onClose: () => {}, title: 'Deck options' },
+          createElement('p', null, 'Shuffle, rename, delete.'),
+        ),
+      )
+    })
+  }
+
+  it('inerts the page behind an open sheet and makes it live again on close', async () => {
+    await renderSheet(true)
+    expect(document.querySelector('[role="dialog"]')).not.toBeNull()
+    expect(background.hasAttribute('inert')).toBe(true)
+
+    await renderSheet(false)
+    expect(document.querySelector('[role="dialog"]')).toBeNull()
+    expect(background.hasAttribute('inert')).toBe(false)
   })
 })
