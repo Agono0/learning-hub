@@ -12,7 +12,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { cleanup, render, waitFor } from '@testing-library/react'
 
 vi.mock('@/lib/blocks-api', () => {
-  const runs = [{ text: 'hello' }]
+  const runs = [{ t: 'hello' }]
   const blocks = [
     {
       id: 'b1',
