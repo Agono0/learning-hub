@@ -130,6 +130,20 @@ export function CourseOutlinePanel({
     )
   }, [courseId, weeklyMinutes])
 
+  const downloadText = useCallback(async () => {
+    await apiDownload(
+      `/api/curriculum/courses/${courseId}/outline?format=text`,
+      `course-${courseId}-outline.txt`,
+    )
+  }, [courseId])
+
+  const downloadPlanCsv = useCallback(async () => {
+    await apiDownload(
+      `/api/curriculum/courses/${courseId}/outline/plan?minutesPerWeek=${weeklyMinutes}&format=csv`,
+      `course-${courseId}-plan.csv`,
+    )
+  }, [courseId, weeklyMinutes])
+
   const download = useCallback(async () => {
     await apiDownload(
       `/api/curriculum/courses/${courseId}/outline?format=markdown`,
@@ -155,6 +169,9 @@ export function CourseOutlinePanel({
             </Button>
             <Button variant="ghost" onClick={downloadCsv} data-testid="outline-download-csv">
               {t.t('l9.outline.csv')}
+            </Button>
+            <Button variant="ghost" onClick={downloadText} data-testid="outline-download-text">
+              {t.t('l9.outline.text')}
             </Button>
           </div>
         ) : null
@@ -320,6 +337,14 @@ export function CourseOutlinePanel({
                 data-testid="outline-plan-ics"
               >
                 {t.t('l9.outline.plan.ics')}
+              </Button>
+              <Button
+                variant="ghost"
+                onClick={downloadPlanCsv}
+                disabled={plan.weeks.length === 0}
+                data-testid="outline-plan-csv"
+              >
+                {t.t('l9.outline.plan.csv')}
               </Button>
               <p className="text-xs text-tertiary">{t.t('l9.outline.plan.icsHint')}</p>
             </div>
