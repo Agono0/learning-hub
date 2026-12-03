@@ -45,6 +45,9 @@ const BADGE_TONE = {
   danger: 'bg-rose-600/15 text-danger-text dark:text-danger-text',
   violet: 'bg-indigo-600/15 text-ac-text dark:text-indigo-300',
   cyan: 'bg-sky-600/15 text-status-info-text dark:text-status-info-text',
+  /** An informational callout: the same status-info token as cyan, named for
+   * the intent call sites actually ask for. */
+  info: 'bg-sky-600/15 text-status-info-text dark:text-status-info-text',
 } as const
 
 const BADGE_DOT = {
@@ -55,6 +58,7 @@ const BADGE_DOT = {
   danger: 'bg-rose-500',
   violet: 'bg-indigo-500',
   cyan: 'bg-sky-500',
+  info: 'bg-sky-500',
 } as const
 
 /** Small status pill with optional dot indicator and pulse animation. */

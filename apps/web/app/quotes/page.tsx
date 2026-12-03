@@ -15,7 +15,8 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, EmptyState, IconButton, PageHeader, Skeleton } from '@/ui'
 import { reportWriteFailure } from '@/lib/write-failure'
 import { ClayIn, Stagger, StaggerItem } from '@/lib/motion'
-import { ChipPicker } from '@/components/ui/chip-picker'
+import { ChipPicker, type ChipPickerItem } from '@/components/ui/chip-picker'
+import { useAppTranslator } from '@/lib/use-app-translator'
 import { SectionHeader } from '@/components/ui/section-header'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { useConfirm } from '@/components/ui/use-confirm'
@@ -162,7 +163,7 @@ export default function QuotesPage() {
     if (ok) removeQuote.mutate(q)
   }
 
-  const languageItems: { value: LanguageFilter; label: string }[] = [
+  const languageItems: ChipPickerItem<LanguageFilter>[] = [
     { value: 'all', label: t('quotes.lang.all') },
     { value: 'en', label: t('quotes.lang.en') },
     { value: 'ar', label: t('quotes.lang.ar') },

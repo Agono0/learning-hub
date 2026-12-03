@@ -7,7 +7,7 @@ import { REVIEW_STATES } from '@learning-hub/core/collaboration/reviews'
 import { createReviewRequest, listReviewRequests } from '@learning-hub/db'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { LOCAL_ACTOR_ID, newId, pageAction, pageScope, refuse, scopedPage } from '../pages/_collab'
+import { newId, pageAction, pageScope, refuse, scopedPage } from '../pages/_collab'
 
 const querySchema = z
   .object({
@@ -42,7 +42,7 @@ const createSchema = z
   .strict()
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   const workspaceId = pageScope(req)
   const input = await readJson(req, createSchema)
   await pageAction(() => scopedPage(input.pageId, workspaceId))
@@ -52,7 +52,7 @@ export const POST = withRoute(async (req: Request) => {
     targetId: input.targetId,
     pageId: input.pageId,
     assigneeId: input.assigneeId,
-    assignerId: LOCAL_ACTOR_ID,
+    assignerId: principal.actorId,
     dueAt: input.dueAt ?? null,
   })
   if (!outcome.ok) refuse(outcome.key)
