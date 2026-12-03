@@ -209,6 +209,8 @@ Spec boxes are ticked in the spec branch (`docs/product-spec-1`) when an impleme
 
 ## Claims from implementer J (lh-impl-10), 2026-12-03
 
+- LSI-203 (folder 38, strength bands and direction): claimed by implementer J (lh-impl-10), in this PR. Scope: `directionOf` exported and used by `computeLearningInsights`; boundary tests in `packages/core/tests/learning-insights.test.ts`; LSI-201 guard tests (unequal lengths, zero kept, zero variance). Three LSI-203 acceptance boxes ticked. No UI change.
+
 - APT-302 (folder 39, repeated entity pairs): claimed by implementer J (lh-impl-10), in this PR. Scope: the attempt schema rejects a repeated `baseEntityId` in `entityMappings` (`structureMappingAttemptSchema`), with tests in `packages/core/tests/structure-mapping-engine.test.ts`. The scorer already de-duplicates; the APT-302 block tests it. Both the server route and the MCP tool already import this schema from core, so the rule reaches both.
 
 ## Claims from implementer (lh-impl-13), 2026-12-03
