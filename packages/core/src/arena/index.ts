@@ -83,8 +83,12 @@ export type GuardianArchetype = z.infer<typeof guardianArchetypeSchema>
 export interface GuardianProfile {
   archetype: GuardianArchetype
   name: string
+  /** Message key for `name`. */
+  nameKey: string
   /** Flavor line for the setup screen / HUD. */
   tagline: string
+  /** Message key for `tagline`. */
+  taglineKey: string
   /** Config adjustments layered over the run's config. */
   tune: Partial<ArenaConfig>
 }
@@ -93,21 +97,27 @@ export const GUARDIANS: Record<GuardianArchetype, GuardianProfile> = {
   warden: {
     archetype: 'warden',
     name: 'The Warden',
+    nameKey: 'arena.guardian.warden.name',
     tagline: 'A measured duel. The baseline guardian.',
+    taglineKey: 'arena.guardian.warden.tagline',
     tune: {},
   },
   colossus: {
     archetype: 'colossus',
     name: 'The Colossus',
+    nameKey: 'arena.guardian.colossus.name',
     tagline:
       'Plated: blocks 3 damage from every strike — combos pierce armor best. Harsher misses, a tighter crit window.',
+    taglineKey: 'arena.guardian.colossus.tagline',
     tune: { againCounter: 16, hardCounter: 6, critTimeMs: 3_000, strikeArmor: 3 },
   },
   shade: {
     archetype: 'shade',
     name: 'The Shade',
+    nameKey: 'arena.guardian.shade.name',
     tagline:
       'Flicker: every third round its form slips and your strike lands half. Chips you even on Hard, forgives slower crits.',
+    taglineKey: 'arena.guardian.shade.tagline',
     tune: { againCounter: 9, hardCounter: 8, critTimeMs: 6_000, dodgeEvery: 3 },
   },
 }
@@ -210,22 +220,33 @@ export const arenaModifierSchema = z.enum([
 ])
 export type ArenaModifier = z.infer<typeof arenaModifierSchema>
 
-export const ARENA_MODIFIER_INFO: Record<ArenaModifier, { name: string; description: string }> = {
+export const ARENA_MODIFIER_INFO: Record<
+  ArenaModifier,
+  { name: string; nameKey: string; description: string; descriptionKey: string }
+> = {
   swift_strikes: {
     name: 'Swift Strikes',
+    nameKey: 'arena.modifier.swiftStrikes.name',
     description: 'A wider crit window today: fast, sure answers land criticals more easily.',
+    descriptionKey: 'arena.modifier.swiftStrikes.description',
   },
   brittle_guard: {
     name: 'Brittle Guard',
+    nameKey: 'arena.modifier.brittleGuard.name',
     description: 'One less shield charge, and combos repair shields later than usual.',
+    descriptionKey: 'arena.modifier.brittleGuard.description',
   },
   heavy_air: {
     name: 'Heavy Air',
+    nameKey: 'arena.modifier.heavyAir.name',
     description: 'Counters hit 25% harder, and every strike starts one point weaker.',
+    descriptionKey: 'arena.modifier.heavyAir.description',
   },
   focus_flow: {
     name: 'Focus Flow',
+    nameKey: 'arena.modifier.focusFlow.name',
     description: 'Combos grow 5% faster, but the crit window tightens slightly.',
+    descriptionKey: 'arena.modifier.focusFlow.description',
   },
 }
 
