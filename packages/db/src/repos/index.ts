@@ -252,6 +252,7 @@ export * from './journal-ai-consent'
 export * from './access-grants'
 export * as vaultKeysRepo from './vault-keys'
 export * from './invoices'
+export * from './invoice-settlements'
 // ==== lane A9 / spec 15 additions ================================================
 export * as memberUsageRepo from './member-usage'
 // ==== end lane A9 / spec 15 additions ===========================================

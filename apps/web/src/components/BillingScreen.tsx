@@ -20,6 +20,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { Badge, Button, Callout, EmptyState, PageHeader, Panel, Skeleton } from '@/ui'
 import { useAppTranslator } from '@/lib/use-app-translator'
 import { BillingTaxPanel } from '@/components/BillingTaxPanel'
+import { BillingSettlePanel } from '@/components/BillingSettlePanel'
 
 const WORKSPACE_KEY = 'pages-active-workspace'
 
@@ -64,6 +65,8 @@ interface InvoiceRow {
   dueOn: string | null
   kind: string
   disputeOpen: boolean
+  invoiceId: string | null
+  handSettledOn: string | null
   paymentState: { state: 'paid' | 'due' | 'overdue'; daysOverdue: number } | null
 }
 
@@ -97,35 +100,40 @@ export function BillingScreen() {
 
   const filtered = Boolean(status || search)
 
-  const load = useCallback(async () => {
-    if (!workspaceId) {
-      setLoading(false)
-      return
-    }
-    setLoading(true)
-    setError(null)
-    try {
-      const summaryPayload = await apiGet<SummaryPayload>('/api/billing/summary', {
-        workspaceId,
-        year: String(year),
-      })
-      setSummary(summaryPayload)
-      if (summaryPayload.canRead) {
-        const query: Record<string, string | undefined> = {
+  // `quiet` refreshes the numbers without swapping the screen for the loading state, so a panel that
+  // just changed something keeps its own confirmation on screen.
+  const load = useCallback(
+    async (quiet = false) => {
+      if (!workspaceId) {
+        setLoading(false)
+        return
+      }
+      if (!quiet) setLoading(true)
+      setError(null)
+      try {
+        const summaryPayload = await apiGet<SummaryPayload>('/api/billing/summary', {
           workspaceId,
           year: String(year),
-          page: String(page),
+        })
+        setSummary(summaryPayload)
+        if (summaryPayload.canRead) {
+          const query: Record<string, string | undefined> = {
+            workspaceId,
+            year: String(year),
+            page: String(page),
+          }
+          if (status) query.status = status
+          if (search) query.search = search
+          setList(await apiGet<InvoiceListPayload>('/api/billing/invoices', query))
         }
-        if (status) query.status = status
-        if (search) query.search = search
-        setList(await apiGet<InvoiceListPayload>('/api/billing/invoices', query))
+      } catch {
+        setError(t('billing.error'))
+      } finally {
+        setLoading(false)
       }
-    } catch {
-      setError(t('billing.error'))
-    } finally {
-      setLoading(false)
-    }
-  }, [workspaceId, year, status, search, page, t])
+    },
+    [workspaceId, year, status, search, page, t],
+  )
 
   useEffect(() => {
     void load()
@@ -411,7 +419,9 @@ export function BillingScreen() {
                         ? row.paymentState.state === 'overdue'
                           ? t('billing.payment.overdue', { days: row.paymentState.daysOverdue })
                           : row.paymentState.state === 'paid'
-                            ? t('billing.payment.paid')
+                            ? row.handSettledOn
+                              ? t('billing.settle.badge', { date: row.handSettledOn })
+                              : t('billing.payment.paid')
                             : t('billing.payment.due')
                         : t(`billing.status.${row.status}`)}
                     </td>
@@ -445,6 +455,16 @@ export function BillingScreen() {
           ) : null}
         </Panel>
       )}
+
+      {workspaceId && summary?.role === 'owner' && rows.length > 0 ? (
+        <BillingSettlePanel
+          workspaceId={workspaceId}
+          locale={locale}
+          rows={rows}
+          money={money}
+          onChanged={() => void load(true)}
+        />
+      ) : null}
 
       <BillingTaxPanel />
     </div>

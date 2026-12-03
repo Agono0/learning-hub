@@ -11535,6 +11535,31 @@ export const invoices = table(
   ],
 )
 
+/**
+ * An invoice settled outside the provider (MKP-001 to MKP-003, spec 15.64). One row per assertion; a
+ * removal appends a `settlement-reversal` row and never deletes the first, so both events stay.
+ * `invoices.paid_at` stays the provider's fact and is never written from here.
+ */
+export const invoiceSettlements = table(
+  'invoice_settlements',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id').notNull(),
+    invoiceId: text('invoice_id')
+      .notNull()
+      .references(() => invoices.id),
+    kind: text('kind').$type<'settlement' | 'settlement-reversal'>().notNull(),
+    method: text('method').$type<'bank-transfer' | 'cash' | 'cheque' | 'other'>().notNull(),
+    /** Calendar date (YYYY-MM-DD) the money was received. */
+    settledOn: text('settled_on').notNull(),
+    referenceNote: text('reference_note'),
+    actorId: text('actor_id').notNull(),
+    recordedAt: text('recorded_at').notNull(),
+  },
+  (t) => [index('invoice_settlements_invoice_idx').on(t.workspaceId, t.invoiceId, t.recordedAt)],
+)
+export type InvoiceSettlementRow = typeof invoiceSettlements.$inferSelect
+
 /** One line of a stored invoice (BIL-001): what the charge says it is for. */
 export const invoiceLines = table(
   'invoice_lines',
