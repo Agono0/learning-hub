@@ -12,7 +12,12 @@
  * stored, so a leaked table cannot be replayed, and a spent attempt is refused
  * on the next submit rather than quietly reused.
  */
-import { countSubmissions, createAttempt, getFormByPublicId } from '@learning-hub/db'
+import {
+  countAbuseEvent,
+  countSubmissions,
+  createAttempt,
+  getFormByPublicId,
+} from '@learning-hub/db'
 import {
   attemptDeadline,
   attemptState,
@@ -21,7 +26,7 @@ import {
   startDisclosure,
 } from '@learning-hub/core/forms'
 import { withRoute } from '@/lib/api'
-import { notFound, publicIdParam } from '../../../forms/guard'
+import { clientHashOf, notFound, publicIdParam, rateTracker } from '../../../forms/guard'
 
 /**
  * An unguessable attempt token. `globalThis.crypto` rather than `node:crypto`:
@@ -42,6 +47,18 @@ const publicHeaders = {
 export const POST = withRoute(async (req: Request) => {
   const form = getFormByPublicId(publicIdParam(req))
   if (!form || (form.state !== 'published' && form.state !== 'closed')) return notFound()
+  // A public write that creates a row, so it has the same ceiling as submit and upload: the
+  // per-link and per-client windows of the form rate tracker, counted before anything is stored.
+  if (
+    rateTracker.check(`start:${form.id}`, clientHashOf(req), `${Math.random()}`, Date.now()) !==
+    'allow'
+  ) {
+    countAbuseEvent(form.id, 'rate', new Date().toISOString().slice(0, 10))
+    return Response.json(
+      { error: 'The attempt could not be started', code: 'rate_limited' },
+      { status: 429, headers: publicHeaders },
+    )
+  }
   if (form.timeLimitMinutes === null)
     return Response.json(
       { error: 'This form is not timed', code: 'not_timed' },

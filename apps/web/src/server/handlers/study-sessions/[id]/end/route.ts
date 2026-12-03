@@ -6,6 +6,7 @@
 import { z } from 'zod'
 import { studySessionsRepo } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { errorJson } from '../../../errors'
 
 type Ctx = { params: Promise<{ id: string }> }
@@ -20,6 +21,7 @@ const endSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request, ctx: Ctx) => {
+  requirePrincipal(req)
   const { id } = await ctx.params
   const body = await readJson(req, endSchema)
   const session = studySessionsRepo.endSession(id, body)

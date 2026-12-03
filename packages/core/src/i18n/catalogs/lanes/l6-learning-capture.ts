@@ -578,6 +578,16 @@ export const en: Record<string, string> = {
   'l6.guest.cleared': 'Downloads and cached images were cleared.',
   'l6.guest.banner': 'Guest session: reading is read only and nothing is saved.',
   'l6.guest.signInNote': 'A guest session leaves nothing behind on this device.',
+
+  'l6.chunks.gap': 'Pages {from} to {to} are not in any part.',
+  'l6.chunks.overdue': '{count} parts are past their day, the first from {dayKey}.',
+  'l6.chunks.reminder': 'Reading part due {dayKey}',
+  'l6.chunks.summaryPrompt': 'One line about {name}',
+  'l6.chunks.summaryPlaceholder': 'What stayed with you from this part?',
+  'l6.chunks.done': 'Done',
+  'l6.chunks.doneAuto': 'Read to the end',
+  'l6.chunks.started': 'Started',
+  'l6.chunks.notStarted': 'Not started',
 }
 export const ar: Record<string, string> = {
   'l6.inboxEmpty.filtered.title': 'لا شيء يطابق عوامل التصفية هذه.',
@@ -1129,4 +1139,14 @@ export const ar: Record<string, string> = {
   'l6.guest.cleared': 'مُسحت التنزيلات والصور المخزنة.',
   'l6.guest.banner': 'جلسة ضيف: القراءة للعرض فقط ولا يُحفظ شيء.',
   'l6.guest.signInNote': 'جلسة الضيف لا تترك شيئًا على هذا الجهاز.',
+
+  'l6.chunks.gap': 'الصفحات {from} إلى {to} ليست في أي جزء.',
+  'l6.chunks.overdue': '{count} أجزاء تجاوزت موعدها، أقدمها من {dayKey}.',
+  'l6.chunks.reminder': 'جزء قراءة مستحق في {dayKey}',
+  'l6.chunks.summaryPrompt': 'سطر واحد عن {name}',
+  'l6.chunks.summaryPlaceholder': 'ما بقي معك من هذا الجزء؟',
+  'l6.chunks.done': 'تم',
+  'l6.chunks.doneAuto': 'قُرئ حتى النهاية',
+  'l6.chunks.started': 'بدأت',
+  'l6.chunks.notStarted': 'لم يبدأ',
 }
