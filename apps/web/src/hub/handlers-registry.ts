@@ -338,6 +338,10 @@ import * as threadsIdResolve from '../server/handlers/threads/[id]/resolve/route
 import * as threadsIdReopen from '../server/handlers/threads/[id]/reopen/route'
 import * as pagesIdPermissions from '../server/handlers/pages/[id]/permissions/route'
 import * as pagesIdGrants from '../server/handlers/pages/[id]/grants/route'
+import * as assignmentsIdSubmissions from '../server/handlers/assignments/[id]/submissions/route'
+import * as submissionsIdWithdraw from '../server/handlers/submissions/[id]/withdraw/route'
+import * as workspacesIdMe from '../server/handlers/workspaces/[id]/me/route'
+import * as pagesIdReviews from '../server/handlers/pages/[id]/peer-reviews/route'
 import * as blocksIdDirection from '../server/handlers/blocks/[id]/route'
 import * as pagesIdUnread from '../server/handlers/pages/[id]/unread/route'
 import * as pagesIdSeen from '../server/handlers/pages/[id]/seen/route'
@@ -1424,6 +1428,10 @@ add('pages/[id]/suggestions', pagesIdSuggestions)
 add('pages/[id]/suggestions/[suggestionId]/accept', pagesIdSuggestionAccept)
 add('pages/[id]/suggestions/[suggestionId]/reject', pagesIdSuggestionReject)
 add('pages/[id]/grants', pagesIdGrants)
+add('assignments/[id]/submissions', assignmentsIdSubmissions)
+add('submissions/[id]/withdraw', submissionsIdWithdraw)
+add('workspaces/[id]/me', workspacesIdMe)
+add('pages/[id]/peer-reviews', pagesIdReviews)
 add('blocks/[id]', blocksIdDirection)
 add('pages/[id]/unread', pagesIdUnread)
 add('pages/[id]/seen', pagesIdSeen)

@@ -11323,3 +11323,114 @@ export const shareChannelHostSubscribers = table(
   },
   (t) => [primaryKey({ columns: [t.channelId, t.subscriberId] })],
 )
+
+/**
+ * A peer review round on a shared page (spec 09 COL-1070 to COL-1075): one author, one to five
+ * reviewers, one rubric. The assignment rows themselves are main's `review_requests` (one per
+ * reviewer, state machine and inbox included); this table holds only what that model has no place
+ * for - the rubric, the named/anonymous mode, the due date and the round's own cancellation.
+ */
+export const peerReviewRounds = table(
+  'peer_review_rounds',
+  {
+    id: text('id').primaryKey(),
+    pageId: text('page_id').notNull(),
+    workspaceId: text('workspace_id').notNull(),
+    authorId: text('author_id').notNull(),
+    mode: text('mode').$type<'named' | 'anonymous'>().notNull().default('named'),
+    dueAt: integer('due_at'),
+    /** The rubric as JSON, fixed once the first review lands (spec 09 COL-1071). */
+    rubric: text('rubric', { mode: 'json' })
+      .$type<{ name: string; comment?: string }[]>()
+      .notNull(),
+    /**
+     * The reviewers, each with the `review_requests` row that carries them into main's review
+     * inbox. The round owns the rubric; the request owns the assignment, its state and its due date.
+     */
+    reviewers: text('reviewers', { mode: 'json' })
+      .$type<{ reviewerId: string; requestId: string }[]>()
+      .notNull()
+      .default([]),
+    cancelledAt: integer('cancelled_at'),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [index('peer_review_rounds_page_idx').on(t.pageId, t.createdAt)],
+)
+export type PeerReviewRoundRow = typeof peerReviewRounds.$inferSelect
+
+/**
+ * One reviewer's answer to a round: a draft until submitted, editable for fifteen minutes after,
+ * hidden from the author until the author opens it (COL-1072 to COL-1075).
+ */
+export const peerReviewScores = table(
+  'peer_review_scores',
+  {
+    id: text('id').primaryKey(),
+    roundId: text('round_id').notNull(),
+    reviewerId: text('reviewer_id').notNull(),
+    status: text('status').$type<'draft' | 'submitted' | 'withdrawn'>().notNull().default('draft'),
+    scores: text('scores', { mode: 'json' })
+      .$type<{ index: number; score: number; comment?: string }[]>()
+      .notNull(),
+    versionId: text('version_id'),
+    submittedAt: integer('submitted_at'),
+    openedAt: integer('opened_at'),
+    withdrawnAt: integer('withdrawn_at'),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [index('peer_review_scores_round_idx').on(t.roundId, t.status)],
+)
+export type PeerReviewScoreRow = typeof peerReviewScores.$inferSelect
+
+/** A turn in of a shared page (spec 09 COL-1080 to COL-1085): the frozen copy plus its history. */
+export const pageTurnIns = table('page_turn_ins', {
+  id: text('id').primaryKey(),
+  assignmentId: text('assignment_id').notNull(),
+  pageId: text('page_id').notNull(),
+  workspaceId: text('workspace_id').notNull(),
+  submittedBy: text('submitted_by').notNull(),
+  /** The members the turn in counts for: everyone on the page at that moment. */
+  memberIds: text('member_ids', { mode: 'json' }).$type<string[]>().notNull().default([]),
+  /** The class's teachers, who read the frozen copy and may split the credit. */
+  teacherIds: text('teacher_ids', { mode: 'json' }).$type<string[]>().notNull().default([]),
+  /** The page as it read at turn in; the teacher reads this, never the live page. */
+  frozen: text('frozen', { mode: 'json' })
+    .$type<{
+      pageId: string
+      versionId: string
+      title: string
+      markdown: string
+      frozenAtMs: number
+    }>()
+    .notNull(),
+  versionId: text('version_id').notNull(),
+  state: text('state').$type<'turned_in' | 'withdrawn'>().notNull().default('turned_in'),
+  attemptNo: integer('attempt_no').notNull().default(1),
+  dueAt: integer('due_at'),
+  closesAt: integer('closes_at'),
+  zone: text('zone'),
+  late: integer('late', { mode: 'boolean' }).notNull().default(false),
+  /** A teacher's hand split of the credit, when they made one. */
+  credit: text('credit', { mode: 'json' }).$type<{ memberId: string; share: number }[] | null>(),
+  submittedAt: integer('submitted_at').notNull(),
+  openedAt: integer('opened_at'),
+  withdrawnAt: integer('withdrawn_at'),
+  reopenedAt: integer('reopened_at'),
+})
+export type PageTurnInRow = typeof pageTurnIns.$inferSelect
+
+/** A member's name and color in one page workspace (spec 09 COL-1110 to COL-1115). */
+export const pageWorkspacePresence = table(
+  'page_workspace_presence',
+  {
+    workspaceId: text('workspace_id').notNull(),
+    memberId: text('member_id').notNull(),
+    displayName: text('display_name'),
+    colorIndex: integer('color_index'),
+    young: integer('young', { mode: 'boolean' }).notNull().default(false),
+    joinedAt: integer('joined_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+    removedAt: integer('removed_at'),
+  },
+  (t) => [primaryKey({ columns: [t.workspaceId, t.memberId] })],
+)

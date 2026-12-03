@@ -339,11 +339,12 @@ export * from './saved-selections'
 // ==== lane 11 / spec 11: workspace access revision (append-only region) ======================
 export * from './workspace-access'
 // ==== end lane 11b / spec 10.99 additions ===================================================
+export * from './peer-reviews'
+export * from './page-turn-ins'
+export * from './workspace-presence'
 export * from './deck-presets'
-
 export * from './one-time-secrets'
 export * from './prep-plan-versions'
-
 export * as weaknessSnapshotsRepo from './weakness-snapshots'
 export * from './card-reports'
 export * from './search-index'
@@ -354,13 +355,11 @@ export * from './theme-collections'
 export * as captureOrganizeRepo from './capture-organize'
 export * as savedSearchScopeRepo from './saved-search-scope'
 export * as pageNoCopyRepo from './page-no-copy'
-
 // ==== L6 lane / spec 10.14: a card's review history (append-only region) ====================
 export * from './card-history'
 // ==== end L6 lane / spec 10.14 additions ===================================================
 export * from './share-links'
 export * from './page-unread'
-
 // ==== lane L26 / spec 26 discovery additions (append-only region) ================
 export * as discoveredPeersRepo from './discovered-peers'
 export * as peerIdentityRepo from './peer-identity'
@@ -372,24 +371,18 @@ export * as peerHealthRepo from './peer-health'
 export * as syncConflictsRepo from './sync-conflicts'
 export * as syncHistorySearchRepo from './sync-history-search'
 // ==== end lane L26 / spec 26 discovery additions ================================
-
 // ==== lane L5e / spec 11 principal additions ====================================
 export * from './principals'
 // ==== end lane L5e / spec 11 principal additions ================================
-
 // ==== AHMED-L36: note <-> card links that outlived the deleted side (22.9 REL-1001) ====
 export * from './note-card-links'
-
 // ==== AHMED-L36: attachment bytes nothing points at (22.9 REL-1001) ====
 export * from './orphan-blobs'
-
 // ==== AHMED-L36: data integrity checks and repairs (22.9 REL-1001) ====
 export * from './data-integrity'
 // ==== AHMED-L36: duplicate rows that should not exist (22.9 REL-1003) ====
 export * from './duplicates'
 export * as accessOverviewRepo from './access-overview'
-
-
 // ==== lane A9 / spec 15 deactivation ============================================
 export * from './member-deactivation'
 // ==== end lane A9 / spec 15 deactivation ========================================
