@@ -17,7 +17,7 @@ A conflict is shown once and then forgotten. Nothing records that it happened, w
   6. A record is written in the same transaction that writes the winning content, so no conflict can be resolved without a record.
   7. A conflict on a row the learner cannot read is recorded without content hashes, because the record must not leak content.
   8. A test asserts every resolution path writes exactly one record and that no full text is stored.
-- **Data:** `sync_conflicts` (id, object_kind, object_id, local_hash, remote_hash, fields, resolution, rule, resolver, at); migration: new migration, number assigned at implementation.
+- **Data:** `sync_conflicts` (id, object_kind, object_id, local_hash, remote_hash, fields, resolution, rule, resolver, at); migration: `sync_conflicts` created; number assigned at merge as main max+1; file name, object id and array position set then; no number stated here.
 - **API and events:** written by the merge path; event `sync.conflict_recorded`.
 - **UI:** none directly; the record feeds HIS-261 and the activity log.
 - **Repo placement:** `packages/core/src/sync/conflicts.ts` (new), `packages/db/src/sync.ts`, `packages/db/src/schema.ts`.
@@ -29,7 +29,7 @@ A conflict is shown once and then forgotten. Nothing records that it happened, w
   - [ ] A record is written in the same transaction as the content.
 - **Test plan:** unit tests per resolution path; a test that no body text appears in the record; a transaction test.
 - **Sources:** none external.
-- **Baseline:** [ ] Conflicts are surfaced in the UI and leave no stored record.
+- **Baseline:** [x] Built, with two named gaps. `mergeBackupLogged` in `packages/db/src/sync-report.ts` wraps `mergeBackup`, collects every conflict through its `onConflict` callback, writes a `sync_merge_reports` row and then the `sync_merge_conflicts` rows that point at it, all inside a try/catch so a failed log never undoes a merge. `listMergeConflicts` and `listMergeReports` read them back, `packages/db/src/sync-status.ts` counts them, and `apps/web/src/server/handlers/sync/route.ts` serves them. The gaps: the diagnostics panel shows conflict counts (`apps/web/src/components/SyncDiagnosticsPanel.tsx`) and not the records, so which columns disagreed and which side won is not in front of a user; and `packages/db/src/local-sync-merge.ts` calls `mergeBackup` directly, so that one merge path leaves no record.
 - **Arabic and RTL:** No direction-specific behavior; field names are internal keys and are not shown.
 
 ### HIS-261 The learner's conflict list

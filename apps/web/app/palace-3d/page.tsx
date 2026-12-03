@@ -1,6 +1,7 @@
 'use client'
 
 import React from 'react'
+import dynamic from 'next/dynamic'
 
 /**
  * 3D Memory Palace — walk one of your memory palaces in three dimensions.
@@ -16,7 +17,7 @@ import React from 'react'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import * as THREE from 'three'
+import type { PalaceWalkHandle } from '@/lib/three/palace-walk-scene'
 import {
   calculateSpatialAudioAttenuation,
   moveAlongYaw,
@@ -39,8 +40,24 @@ import {
   Volume2,
 } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
+import { cachedPlaceholder } from '@/lib/query-cache-persist'
 import { useReducedMotion } from '@/lib/useReducedMotion'
-import { MemoryPalace3DStudio } from '@/components/MemoryPalace3DStudio'
+/**
+ * three.js is the heaviest dependency in the app and only this view needs it, so the
+ * studio is loaded on demand instead of riding in the route's first bundle. The fallback
+ * is a plain panel, not a spinner over nothing: the page around it is already usable.
+ */
+const MemoryPalace3DStudio = dynamic(
+  () => import('@/components/MemoryPalace3DStudio').then((m) => m.MemoryPalace3DStudio),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="panel flex min-h-64 items-center justify-center text-sm text-tertiary">
+        Loading the 3D scene…
+      </div>
+    ),
+  },
+)
 import {
   Button,
   Callout,
@@ -98,8 +115,7 @@ const errorText = (e: unknown) => (e instanceof Error ? e.message : 'Something w
 export default function Palace3dPage() {
   const queryClient = useQueryClient()
   const mountRef = useRef<HTMLDivElement>(null)
-  const cameraRef = useRef<THREE.PerspectiveCamera | null>(null)
-  const meshesRef = useRef<THREE.Mesh[]>([])
+  const sceneHandleRef = useRef<PalaceWalkHandle | null>(null)
   const [palaceId, setPalaceId] = useState<number | null>(null)
   const [viewMode, setViewMode] = useState<'studio' | 'classic'>('studio')
   const [archetypeOverride, setArchetypeOverride] = useState<EnvironmentArchetype | null>(null)
@@ -111,6 +127,9 @@ export default function Palace3dPage() {
   const palaces = useQuery<PalaceListResponse>({
     queryKey: ['palaces-for-3d'],
     queryFn: () => apiGet<PalaceListResponse>('/api/palace'),
+    // Paint the list from the last answer instead of a skeleton, and say so below when
+    // that is what is on screen: an old list that looks current is a wrong answer.
+    placeholderData: () => cachedPlaceholder<PalaceListResponse>(['palaces-for-3d'])?.data,
   })
   useEffect(() => {
     if (palaceId === null && palaces.data?.palaces[0])
@@ -154,124 +173,56 @@ export default function Palace3dPage() {
     },
   })
 
+  // Keep the newest camera and selection where the loader can read them: the scene
+  // module arrives after the first render, and it must open on the right view.
+  const latestRef = useRef({ cameraPos, yaw, selectedId })
+  latestRef.current = { cameraPos, yaw, selectedId }
+
   // ── Build the WebGL scene (once per archetype + loci) ─────────────────────
   useEffect(() => {
     const mount = mountRef.current
     if (!mount || !scene) return
-    const colors = COLORS[archetype]
-    const height = mount.clientHeight || 360
-    const width = mount.clientWidth || 600
+    let cancelled = false
+    let handle: PalaceWalkHandle | null = null
 
-    const three = new THREE.Scene()
-    three.background = new THREE.Color(colors.bg)
-    const camera = new THREE.PerspectiveCamera(65, width / height, 0.1, 100)
-    camera.rotation.order = 'YXZ'
-    cameraRef.current = camera
-
-    let renderer: THREE.WebGLRenderer
-    try {
-      renderer = new THREE.WebGLRenderer({ antialias: true })
-    } catch {
-      return // no WebGL: the loci list below still works
-    }
-    renderer.setSize(width, height)
-    renderer.setPixelRatio(Math.min(2, window.devicePixelRatio))
-    mount.appendChild(renderer.domElement)
-
-    const disposables: Array<{ dispose: () => void }> = []
-    three.add(new THREE.AmbientLight(0xffffff, 0.7))
-    const dir = new THREE.DirectionalLight(colors.light, 1.2)
-    dir.position.set(5, 12, 7)
-    three.add(dir)
-
-    const floorGeo = new THREE.PlaneGeometry(30, 30)
-    const floorMat = new THREE.MeshStandardMaterial({ color: colors.floor, roughness: 0.8 })
-    disposables.push(floorGeo, floorMat)
-    const floor = new THREE.Mesh(floorGeo, floorMat)
-    floor.rotation.x = -Math.PI / 2
-    three.add(floor)
-
-    const meshes: THREE.Mesh[] = []
-    for (const locus of loci) {
-      const geo =
-        locus.assetType === 'holographic_orb'
-          ? new THREE.SphereGeometry(0.45, 16, 16)
-          : locus.assetType === 'wall_canvas'
-            ? new THREE.BoxGeometry(1.4, 1, 0.08)
-            : new THREE.CylinderGeometry(0.35, 0.4, 0.9, 8)
-      const mat = new THREE.MeshStandardMaterial({ color: colors.locus, emissiveIntensity: 0.6 })
-      disposables.push(geo, mat)
-      const mesh = new THREE.Mesh(geo, mat)
-      mesh.position.set(...locus.position)
-      mesh.rotation.y = locus.rotationY
-      mesh.userData = { locusId: locus.id, spins: locus.assetType !== 'wall_canvas' }
-      three.add(mesh)
-      meshes.push(mesh)
-    }
-    meshesRef.current = meshes
-
-    let animId = 0
-    const animate = () => {
-      if (!reducedMotion) {
-        animId = requestAnimationFrame(animate)
-        for (const m of meshes) if (m.userData.spins) m.rotation.y += 0.008
-      }
-      renderer.render(three, camera)
-    }
-    animate()
-
-    const onResize = () => {
-      const w = mount.clientWidth || width
-      const h = mount.clientHeight || height
-      camera.aspect = w / h
-      camera.updateProjectionMatrix()
-      renderer.setSize(w, h)
-    }
-    const observer = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(onResize) : null
-    observer?.observe(mount)
-
-    // Click a locus to select it (raycast from the camera).
-    const raycaster = new THREE.Raycaster()
-    const pointer = new THREE.Vector2()
-    const onClick = (e: MouseEvent) => {
-      const rect = renderer.domElement.getBoundingClientRect()
-      pointer.set(
-        ((e.clientX - rect.left) / rect.width) * 2 - 1,
-        -((e.clientY - rect.top) / rect.height) * 2 + 1,
-      )
-      raycaster.setFromCamera(pointer, camera)
-      const hit = raycaster.intersectObjects(meshes)[0]
-      if (hit) setSelectedId(String(hit.object.userData.locusId))
-    }
-    renderer.domElement.addEventListener('click', onClick)
+    // three.js loads here, not with the route: this module is the only thing that
+    // imports it, so the page's first paint does not carry the library.
+    void import('@/lib/three/palace-walk-scene')
+      .then(({ createPalaceWalk }) => {
+        if (cancelled) return
+        handle = createPalaceWalk({
+          mount,
+          loci,
+          colors: COLORS[archetype],
+          reducedMotion,
+          onSelect: (id) => setSelectedId(id),
+        })
+        sceneHandleRef.current = handle
+        if (handle) {
+          handle.setCamera(latestRef.current.cameraPos, latestRef.current.yaw)
+          handle.setSelected(latestRef.current.selectedId)
+        }
+      })
+      .catch(() => {
+        // No WebGL, or the chunk failed to load: the loci list below still works.
+        sceneHandleRef.current = null
+      })
 
     return () => {
-      cancelAnimationFrame(animId)
-      observer?.disconnect()
-      renderer.domElement.removeEventListener('click', onClick)
-      for (const d of disposables) d.dispose()
-      renderer.dispose()
-      if (renderer.domElement.parentNode === mount) mount.removeChild(renderer.domElement)
-      meshesRef.current = []
-      cameraRef.current = null
+      cancelled = true
+      handle?.dispose()
+      sceneHandleRef.current = null
     }
-  }, [scene, archetype, loci])
+  }, [scene, archetype, loci, reducedMotion])
 
   // ── Move the real camera (no scene rebuild) ───────────────────────────────
   useEffect(() => {
-    const camera = cameraRef.current
-    if (!camera) return
-    camera.position.set(...cameraPos)
-    camera.rotation.set(0, yaw, 0)
+    sceneHandleRef.current?.setCamera(cameraPos, yaw)
   }, [cameraPos, yaw, scene])
 
   // ── Selection highlight (no scene rebuild) ────────────────────────────────
   useEffect(() => {
-    for (const m of meshesRef.current) {
-      const mat = m.material as THREE.MeshStandardMaterial
-      const on = m.userData.locusId === selectedId
-      mat.emissive.setHex(on ? 0x0284c7 : 0x000000)
-    }
+    sceneHandleRef.current?.setSelected(selectedId)
   }, [selectedId, scene])
 
   const walk = (forward: number, strafe: number) =>
@@ -332,6 +283,12 @@ export default function Palace3dPage() {
           onChange={setViewMode}
         />
       </div>
+
+      {palaces.isPlaceholderData ? (
+        <p className="mt-2 text-sm text-tertiary">
+          Showing the palace list from your last visit while it refreshes.
+        </p>
+      ) : null}
 
       {palaces.isLoading ? (
         <Skeleton className="h-96" />
@@ -438,7 +395,7 @@ export default function Palace3dPage() {
             <>
               <div className="relative overflow-hidden rounded-2xl border border-neutral-200 bg-neutral-950 dark:border-(--hub-border)">
                 <div ref={mountRef} className="h-[340px] w-full md:h-[460px]" />
-                <div className="absolute left-2 top-2 flex items-center gap-2 rounded-lg bg-black/60 px-2.5 py-1.5 font-mono text-xs text-neutral-300">
+                <div className="absolute start-2 top-2 flex items-center gap-2 rounded-lg bg-black/60 px-2.5 py-1.5 font-mono text-xs text-neutral-300">
                   <Compass className="h-3.5 w-3.5 text-status-info-text" />
                   <span>
                     ({cameraPos[0]}, {cameraPos[2]}) ·{' '}
@@ -446,7 +403,7 @@ export default function Palace3dPage() {
                   </span>
                 </div>
                 {attenuation ? (
-                  <div className="absolute right-2 top-2 flex max-w-[60%] items-center gap-2 rounded-lg bg-black/60 px-2.5 py-1.5 font-mono text-xs text-status-success-text">
+                  <div className="absolute end-2 top-2 flex max-w-[60%] items-center gap-2 rounded-lg bg-black/60 px-2.5 py-1.5 font-mono text-xs text-status-success-text">
                     <Volume2 className="h-3.5 w-3.5 shrink-0" />
                     <span>
                       {attenuation.distance} m · gain {Math.round(attenuation.gain * 100)}% · pan{' '}
@@ -455,7 +412,7 @@ export default function Palace3dPage() {
                   </div>
                 ) : null}
                 <div
-                  className="absolute bottom-2 right-2 grid grid-cols-3 gap-1 rounded-xl bg-black/50 p-1.5"
+                  className="absolute bottom-2 end-2 grid grid-cols-3 gap-1 rounded-xl bg-black/50 p-1.5"
                   aria-label="Movement controls"
                 >
                   <IconButton label="Turn left (Q)" onClick={() => turn(1)} className={padBtn}>
@@ -500,7 +457,7 @@ export default function Palace3dPage() {
                         key={loc.id}
                         aria-pressed={selectedId === loc.id}
                         onClick={() => setSelectedId(loc.id)}
-                        className={`min-h-[44px] space-y-1 rounded-xl border p-3 text-left text-xs transition ${
+                        className={`min-h-[44px] space-y-1 rounded-xl border p-3 text-start text-xs transition ${
                           selectedId === loc.id
                             ? 'border-indigo-500 bg-indigo-600/10'
                             : 'border-neutral-200 hover:border-neutral-400 dark:border-(--hub-border)'

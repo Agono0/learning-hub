@@ -76,7 +76,7 @@ Header: code read on branch docs/product-spec-1 (head 001cacf429b46026bbbd65e1d3
   - [ ] The embedding index skips the worry dump when search is off for the journal.
 - **Test plan:** `packages/db/tests/search.test.ts` already touches journal rows; add a case that a worry-only entry is not returned by the global search under the default setting.
 - **Sources:** `packages/db/src/migrations/018-fts-omni.ts` (verified), `packages/db/src/repos/search.ts` (verified), `packages/db/src/repos/power-tools.ts` (verified), `apps/mcp/src/tools/lifestyle.ts` (verified), `apps/web/src/components/SemanticIndexPanel.tsx` (verified).
-- **Baseline:** `[x]` indexed everywhere today: `packages/db/src/repos/search.ts`. `[ ]` no exclusion setting.
+- **Baseline:** `[x]` journal text is excluded from global search, the embedding index and MCP search by default; the owner opts in with `POST /api/journal/privacy` or Settings, Privacy. `[ ]` the FTS table itself is still built over journal text, the gate is applied at query time; Arabic letter folding is unchanged.
 - **Arabic and RTL:** `LIKE` and `toLowerCase` do not fold Arabic letter forms or remove diacritics, so a search for a word with a different hamza or tashkeel misses the entry. Folding belongs to the Arabic search lane.
 
 ### JRA-504 Hiding worry text in the saved-day view
