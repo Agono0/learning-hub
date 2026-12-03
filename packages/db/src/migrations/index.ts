@@ -229,6 +229,7 @@ import { groupLinkPreviewsMigration } from './563-group-link-previews'
 import { courseShareLinksMigration } from './564-course-share-links'
 import { themeCollectionsMigration } from './565-theme-collections'
 import { termsMigration } from './554-terms'
+import { invoicesMigration } from './555-invoices'
 import { vaultShredLogVaultMigration } from './509-vault-shred-log-vault'
 import { plannedBlockZoneMigration } from './516-planned-block-zone'
 import { searchIndexScopeMigration } from './510-search-index-scope'
@@ -772,6 +773,7 @@ export const MIGRATIONS: readonly Migration[] = [
   subscriptionEndMigration,
   planHistoryMigration,
   termsMigration,
+  invoicesMigration,
   partyRaidsMigration,
   eventResultsMigration,
   groupLinkPreviewsMigration,

@@ -45,6 +45,7 @@ export type WorkspaceSettingType =
   | 'iana-timezone'
   | 'boolean'
   | 'retention-days'
+  | 'currency'
   | 'json'
 
 export interface WorkspaceSettingDef {
@@ -135,6 +136,16 @@ export const WORKSPACE_SETTINGS: readonly WorkspaceSettingDef[] = [
     type: 'weekday',
     default: 'monday',
     effect: 'The first day of the week in calendars for members without their own choice.',
+    minPlan: null,
+  },
+  {
+    // BIL-003 rule 1: the currency is set when the workspace starts billing, and a change after the
+    // first invoice is a support action, not a settings toggle. The screen shows it read-only.
+    key: 'billingCurrency',
+    type: 'currency',
+    default: 'USD',
+    effect:
+      'The one currency this workspace is billed in; every invoice amount is stored in its minor units and the billing screen shows it. Changing it after the first invoice goes through support, because a converted total is not the same total.',
     minPlan: null,
   },
   {
@@ -556,6 +567,18 @@ export function validateSettingValue(key: string, value: unknown): string | null
         : `"${key}" needs a named IANA timezone like "Africa/Cairo", not an offset`
     case 'boolean':
       return typeof value === 'boolean' ? null : `"${key}" needs true or false`
+    case 'currency':
+      // A three-letter code the formatter accepts, so a typo is refused at write time rather than
+      // stored and printed on an invoice (BIL-003 rule 2).
+      if (typeof value !== 'string' || !/^[A-Z]{3}$/.test(value))
+        return `"${key}" needs a three-letter ISO currency code such as "EGP"`
+      try {
+        new Intl.NumberFormat('en', { style: 'currency', currency: value })
+        return null
+      } catch {
+        return `"${key}" is not a currency code this build can format`
+      }
+
     case 'json':
       return def.validate ? def.validate(value) : null
     case 'retention-days':

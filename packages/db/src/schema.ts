@@ -11463,4 +11463,52 @@ export const terms = table(
     index('terms_course_idx').on(t.workspaceId, t.courseId),
   ],
 )
+
+/**
+ * The billing screen's stored invoices (spec 15, BIL-001, BIL-003, YBS-001). Rows only: this tree has
+ * no payment provider, so a row is a record of a charge and never a charge made from the product.
+ * Amounts are minor units with the row's currency named (BIL-003 rule 2).
+ */
+export const invoices = table(
+  'invoices',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id').notNull(),
+    number: text('number').notNull(),
+    kind: text('kind').notNull().default('invoice'),
+    periodStart: text('period_start').notNull(),
+    periodEnd: text('period_end').notNull(),
+    currency: text('currency').notNull(),
+    netMinor: integer('net_minor').notNull().default(0),
+    taxMinor: integer('tax_minor').notNull().default(0),
+    totalMinor: integer('total_minor').notNull().default(0),
+    status: text('status').notNull().default('open'),
+    issuedAt: text('issued_at').notNull(),
+    dueAt: text('due_at'),
+    paidAt: text('paid_at'),
+    buyerReference: text('buyer_reference'),
+    disputeOpen: integer('dispute_open', { mode: 'boolean' }).notNull().default(false),
+    createdAt: text('created_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('invoices_number_idx').on(t.workspaceId, t.number),
+    index('invoices_workspace_idx').on(t.workspaceId, t.issuedAt),
+  ],
+)
+
+/** One line of a stored invoice (BIL-001): what the charge says it is for. */
+export const invoiceLines = table(
+  'invoice_lines',
+  {
+    invoiceId: text('invoice_id')
+      .notNull()
+      .references(() => invoices.id),
+    position: integer('position').notNull(),
+    description: text('description').notNull(),
+    quantity: integer('quantity').notNull().default(1),
+    unitMinor: integer('unit_minor').notNull().default(0),
+    amountMinor: integer('amount_minor').notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.invoiceId, t.position] })],
+)
 export type TermRow = typeof terms.$inferSelect

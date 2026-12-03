@@ -20,7 +20,7 @@
  * - seat-affecting actions (accept, revoke, domain join) go through the one
  *   seat counter in core (ENT-004 rule 1), never a local re-count.
  */
-import { and, desc, eq, gt, isNotNull, isNull, lte, ne } from 'drizzle-orm'
+import { and, asc, desc, eq, gt, isNotNull, isNull, lte, ne } from 'drizzle-orm'
 import { bumpWorkspaceAccessRevision } from './workspace-access'
 import { normalizeDomain } from '@learning-hub/core/admin/domains'
 import {
@@ -420,6 +420,27 @@ export function memberRowForActor(
     )
     .get()
   return row ?? null
+}
+
+/**
+ * The workspaces a person holds a seat in, oldest membership first.
+ *
+ * Billing belongs to a workspace someone is a member of, and a client that guessed the id from a
+ * page workspace would land on a workspace with no member row and be refused for the wrong reason.
+ * This is the read the billing screen uses to find the workspace it should show: the caller's own
+ * seats, never a list of workspaces.
+ */
+export function memberWorkspaces(
+  actorId: string,
+  opts: { db?: LearningHubDB } = {},
+): { workspaceId: string; role: string }[] {
+  const db = opts.db ?? getDb()
+  return db
+    .select({ workspaceId: workspaceMembers.workspaceId, role: workspaceMembers.role })
+    .from(workspaceMembers)
+    .where(and(eq(workspaceMembers.actorId, actorId), isNull(workspaceMembers.removedAt)))
+    .orderBy(asc(workspaceMembers.joinedAt))
+    .all()
 }
 
 /** The member list (ADX-001): role, state, last activity DATE, pending invite, seat flag. */
