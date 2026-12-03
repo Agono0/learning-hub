@@ -137,11 +137,13 @@ function constraintsPresent(db: LearningHubDB): string[] {
  */
 export function uniqueIndexNames(db: LearningHubDB = getDb()): string[] {
   return db
-    .all<{ name: string }>(sql`
+    .all<{ name: string }>(
+      sql`
       SELECT name FROM sqlite_master
       WHERE type = 'index' AND sql LIKE '%UNIQUE%'
         AND tbl_name IN ('certificates', 'enrollments', 'guild_members')
-    `)
+    `,
+    )
     .map((row) => row.name)
 }
 
@@ -191,7 +193,8 @@ const CHECKED_SETS: readonly integrityDuplicates.DuplicateSet[] = [
 const UNCHECKED_SETS = [
   {
     key: 'accepted-answer-per-question',
-    reason: 'no table holds a per-question answer: an item keeps its answer inside its exercise document',
+    reason:
+      'no table holds a per-question answer: an item keeps its answer inside its exercise document',
   },
 ] as const
 

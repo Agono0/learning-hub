@@ -179,9 +179,7 @@ export default function DuplicatesPage() {
                 </li>
               ))}
               {report.data.uncheckedIndexes.map((index) => (
-                <li key={index}>
-                  {t('diagnostics.duplicates.unchecked.index', { index })}
-                </li>
+                <li key={index}>{t('diagnostics.duplicates.unchecked.index', { index })}</li>
               ))}
             </ul>
           </section>

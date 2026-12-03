@@ -86,7 +86,9 @@ describe('duplicate rows', () => {
     // The index that enforced it was dropped, so presence follows the live database, not the spec's
     // name for it.
     expect(finding.constraintPresent).toBe(false)
-    expect(scan.liveConstraints.map((entry) => entry.index)).not.toContain('certificates_course_idx')
+    expect(scan.liveConstraints.map((entry) => entry.index)).not.toContain(
+      'certificates_course_idx',
+    )
   })
 
   it('reports a second enrolment for one learner on one course, with real times', async () => {

@@ -19,7 +19,13 @@ import { describe, expect, it } from 'vitest'
 const DB_PACKAGE = join(__dirname, '..')
 
 /** The tables the app reads on first run; the seed is what puts a row in each. */
-const FIRST_RUN_TABLES = ['quotes', 'achievements', 'distraction_apps', 'mnemonic_tables', 'user_settings']
+const FIRST_RUN_TABLES = [
+  'quotes',
+  'achievements',
+  'distraction_apps',
+  'mnemonic_tables',
+  'user_settings',
+]
 
 interface RunResult {
   readonly stdout: string
@@ -40,7 +46,11 @@ function runSeed(databasePath: string, env: Record<string, string> = {}): RunRes
     return { stdout, stderr: '', status: 0 }
   } catch (error) {
     const failure = error as { stdout?: string; stderr?: string; status?: number }
-    return { stdout: failure.stdout ?? '', stderr: failure.stderr ?? '', status: failure.status ?? 1 }
+    return {
+      stdout: failure.stdout ?? '',
+      stderr: failure.stderr ?? '',
+      status: failure.status ?? 1,
+    }
   }
 }
 
