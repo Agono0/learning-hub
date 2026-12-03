@@ -1,0 +1,97 @@
+/**
+ * The sitting screen's way back into a review.
+ *
+ * Before this, /exam-sim/sitting with no `?attempt=` printed "that sitting was
+ * not found" and nothing else, so a learner who had just finished a paper had no
+ * path to its review unless they went through history or caught the resume
+ * banner. The screen now lists the sittings that still have a review and links
+ * into it. These tests hold the two halves: which sittings count as reviewable
+ * (a closed one with a score, never a `started` event) and what the screen shows
+ * when there are none.
+ */
+import React from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { describe, expect, it, vi } from 'vitest'
+
+const HISTORY = {
+  timeline: [
+    {
+      month: '2026-12',
+      events: [
+        { attemptId: 7, kind: 'started', day: '2026-12-03', fraction: null },
+        { attemptId: 9, kind: 'submitted', day: '2026-12-02', fraction: 0.67 },
+      ],
+    },
+    {
+      month: '2026-11',
+      events: [
+        { attemptId: 5, kind: 'expired', day: '2026-11-20', fraction: 0.5 },
+        { attemptId: 4, kind: 'submitted', day: '2026-11-18', fraction: null },
+      ],
+    },
+  ],
+}
+
+vi.mock('next/link', () => ({
+  default: (props: { href?: string; children?: React.ReactNode }) =>
+    React.createElement('a', { href: props.href }, props.children),
+}))
+vi.mock('@tanstack/react-query', () => ({
+  useQuery: () => ({ data: HISTORY, isLoading: false, error: null }),
+  useQueryClient: () => ({ invalidateQueries: () => {} }),
+  useMutation: () => ({ mutate: () => {}, isPending: false }),
+}))
+vi.mock('@/lib/transport', () => ({ apiGet: async () => ({}), apiSend: async () => ({}) }))
+vi.mock('@/lib/settings-store', () => ({ useStoredSetting: () => ['en', () => {}] }))
+
+import {
+  ExamSittingStudio,
+  reviewableSittings,
+} from '@/components/exam-profiles/ExamSittingStudio'
+
+describe('reviewableSittings', () => {
+  it('keeps closed sittings that have a score, newest first', () => {
+    expect(reviewableSittings(HISTORY).map((s) => s.attemptId)).toEqual([9, 5])
+  })
+
+  it('never offers a started sitting or one with no score', () => {
+    const ids = reviewableSittings(HISTORY).map((s) => s.attemptId)
+    expect(ids).not.toContain(7)
+    expect(ids).not.toContain(4)
+  })
+
+  it('caps the list so the screen stays a screen', () => {
+    const many = {
+      timeline: [
+        {
+          month: '2026-12',
+          events: Array.from({ length: 9 }, (_, i) => ({
+            attemptId: 100 + i,
+            kind: 'submitted',
+            day: `2026-12-0${i + 1}`,
+            fraction: 0.5,
+          })),
+        },
+      ],
+    }
+    expect(reviewableSittings(many)).toHaveLength(5)
+    expect(reviewableSittings(many)[0]!.attemptId).toBe(108)
+  })
+
+  it('has nothing to offer when there is no history', () => {
+    expect(reviewableSittings(undefined)).toEqual([])
+  })
+})
+
+describe('the bare sitting screen', () => {
+  it('lists the reviewable sittings with their score and a link into the review', () => {
+    const html = renderToStaticMarkup(React.createElement(ExamSittingStudio, { attemptId: null }))
+    expect(html).toContain('Your recent sittings')
+    expect(html).toContain('href="/exam-sim/sitting?attempt=9"')
+    expect(html).toContain('href="/exam-sim/sitting?attempt=5"')
+    expect(html).toContain('Review sitting 9')
+    expect(html).toContain('67%')
+    expect(html).not.toContain('attempt=7')
+    expect(html.indexOf('attempt=9')).toBeLessThan(html.indexOf('attempt=5'))
+  })
+})

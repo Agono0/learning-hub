@@ -27,6 +27,8 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, EmptyState, PageHeader, Panel, Sheet, Skeleton } from '@/ui'
 import { ExamReviewPanel } from './ExamReviewPanel'
+import { MathText } from '@/ui/MathText'
+import { plainMathText } from '@learning-hub/core/notation'
 
 interface PublicQuestion {
   cardId: number
@@ -98,6 +100,32 @@ function formatClock(ms: number): string {
   return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`
 }
 
+/** What the history endpoint returns, narrowed to what this screen reads. */
+interface HistoryResponse {
+  timeline: Array<{
+    month: string
+    events: Array<{ attemptId: number; kind: string; day: string; fraction: number | null }>
+  }>
+}
+
+/**
+ * The sittings a learner can still open a review for, newest first. A review
+ * exists for a closed sitting that has a score, so a `started` event and a
+ * sitting with no fraction are both left out: linking to one of those would be a
+ * link to a screen that cannot show it.
+ */
+export function reviewableSittings(
+  data: HistoryResponse | undefined,
+  limit = 5,
+): Array<{ attemptId: number; day: string; fraction: number | null }> {
+  const events = (data?.timeline ?? []).flatMap((month) => month.events ?? [])
+  return events
+    .filter((event) => event.kind !== 'started' && event.fraction !== null)
+    .sort((a, b) => (a.day < b.day ? 1 : a.day > b.day ? -1 : b.attemptId - a.attemptId))
+    .slice(0, limit)
+    .map(({ attemptId, day, fraction }) => ({ attemptId, day, fraction }))
+}
+
 export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
   const qc = useQueryClient()
   const locale = useStoredSetting<string>('language.locale')
@@ -108,6 +136,17 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
     queryKey: ['exam-attempt', attemptId],
     queryFn: () => apiGet<SittingResponse>(`/api/exam-attempts?id=${attemptId}`),
     enabled: attemptId !== null,
+    refetchOnWindowFocus: false,
+  })
+
+  // The bare screen used to say "not found" and nothing else, so a learner who
+  // had just sat a paper had no path back to its review unless they went through
+  // history. The sitting screen now offers the sittings they can still review.
+  const tzOffset = useMemo(() => new Date().getTimezoneOffset(), [])
+  const recentQ = useQuery({
+    queryKey: ['exam-recent-sittings', tzOffset],
+    queryFn: () => apiGet<HistoryResponse>(`/api/exam-attempts?tzOffset=${tzOffset}`),
+    enabled: attemptId === null,
     refetchOnWindowFocus: false,
   })
 
@@ -321,10 +360,39 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
   const flaggedCount = flagged.size
 
   if (attemptId === null) {
+    const reviewable = reviewableSittings(recentQ.data)
     return (
       <div className="container max-w-3xl space-y-6 py-6">
         <PageHeader title={t('exam.sitting.title')} />
-        <EmptyState title={t('exam.sitting.notFound')} />
+        {reviewable.length > 0 ? (
+          <Panel className="space-y-3 p-5">
+            <div>
+              <h2 className="text-sm font-semibold">{t('exam.sitting.recentTitle')}</h2>
+              <p className="text-xs text-tertiary">{t('exam.sitting.recentHint')}</p>
+            </div>
+            <ul className="space-y-1.5">
+              {reviewable.map((sitting) => (
+                <li
+                  key={sitting.attemptId}
+                  className="flex items-center justify-between gap-3 text-sm"
+                >
+                  <Link
+                    href={`/exam-sim/sitting?attempt=${sitting.attemptId}`}
+                    className="font-medium text-ac-text underline"
+                  >
+                    {t('exam.sitting.recentReview', { id: sitting.attemptId })}
+                  </Link>
+                  <span className="tabular-nums text-tertiary">
+                    {sitting.day}
+                    {sitting.fraction === null ? '' : ` · ${Math.round(sitting.fraction * 100)}%`}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </Panel>
+        ) : (
+          <EmptyState title={t('exam.sitting.notFound')} />
+        )}
       </div>
     )
   }
@@ -594,10 +662,16 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
           </button>
         </div>
 
-        <p className="text-base font-medium leading-relaxed text-strong">{current.prompt}</p>
+        <p className="text-base font-medium leading-relaxed text-strong">
+          <MathText text={current.prompt} />
+        </p>
 
         {current.options && current.options.length > 0 ? (
-          <div className="space-y-2 pt-1" role="radiogroup" aria-label={current.prompt}>
+          <div
+            className="space-y-2 pt-1"
+            role="radiogroup"
+            aria-label={plainMathText(current.prompt)}
+          >
             {current.options.map((option, optionIndex) => (
               <label
                 key={optionIndex}

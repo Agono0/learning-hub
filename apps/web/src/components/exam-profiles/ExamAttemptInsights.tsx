@@ -29,6 +29,8 @@ import type {
 import { HubApiError, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, Panel } from '@/ui'
+import { MathText } from '@/ui/MathText'
+import { plainMathText } from '@learning-hub/core/notation'
 
 type T = (key: string, vars?: Record<string, string | number>) => string
 
@@ -122,8 +124,8 @@ function SlowestList({ slowest, t }: { slowest: QuestionTimeLine[]; t: T }) {
                 question itself, so an English question that quotes Arabic keeps
                 its word order inside an Arabic page, and an Arabic one keeps
                 its own inside an English page. */}
-            <bdi className="min-w-0 truncate" title={line.prompt}>
-              {line.prompt}
+            <bdi className="min-w-0 truncate" title={plainMathText(line.prompt)}>
+              <MathText text={line.prompt} />
             </bdi>
             <span className="shrink-0 tabular-nums text-secondary">
               {line.ms === null ? '-' : formatClock(line.ms)}
