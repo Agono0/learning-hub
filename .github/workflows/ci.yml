@@ -514,7 +514,7 @@ jobs:
         run: bash scripts/ci-retry.sh npx playwright install-deps chromium
 
       - name: Download Next.js production build
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           name: next-build
           path: apps/web/.next
@@ -734,7 +734,7 @@ jobs:
         run: bash scripts/ci-retry.sh npx playwright install-deps chromium
 
       - name: Download Next.js production build
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           name: next-build
           path: apps/web/.next
