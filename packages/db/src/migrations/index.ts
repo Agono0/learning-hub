@@ -369,6 +369,7 @@ import { channelSourceDeckMigration } from './549-channel-source-deck'
 import { channelAudienceMigration } from './550-channel-audience'
 import { deckChangeLogMigration } from './551-deck-change-log'
 import { subscriptionEndMigration } from './552-subscription-end'
+import { planHistoryMigration } from './553-plan-history'
 
 
 export const MIGRATIONS: readonly Migration[] = [
@@ -762,6 +763,8 @@ export const MIGRATIONS: readonly Migration[] = [
   deckChangeLogMigration,
   // A subscription's end date (spec 11). Number 552, renumbered from the branch's old number into this lane's block.
   subscriptionEndMigration,
+  // PLN-186 plan history. Renumbered 527 -> 553 at merge: main's 527 is review approvals.
+  planHistoryMigration,
   // Batch community-catalogue (spec 21 SOC-1404, SOC-1406, SOC-1707, LMS-147, MKT-1400).
   // Renumbered 518-522 -> 561-565 at merge: 518 is deck export, 519 and 520 are the site nav and
   // search-not-found pair, and the ceiling on main is 547. Numbers from the 561-575 block.

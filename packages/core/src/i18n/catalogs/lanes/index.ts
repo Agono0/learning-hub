@@ -109,6 +109,7 @@ import * as a4lgf from './a4-local-graph-filters'
 import * as a16o from './a16-offline-use'
 import * as l34 from './l34-card-browser-bulk'
 import * as l11br from './l11b-card-replace'
+import * as plnw from './pln-workload'
 import * as l11bcc from './l11b-channel-close'
 import * as p2pb from './p2-page-building'
 import * as l7h from './l7h-idle'
@@ -276,6 +277,7 @@ export const LANE_FILES = {
   'a16-shared-device': a16s,
   'l7-review-flow': l7rf,
   'l11b-calendar-feed': l11b,
+  'pln-workload': plnw,
   'l26-timezone': l26,
   'l7h-idle': l7h,
 

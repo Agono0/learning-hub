@@ -1642,11 +1642,25 @@ add('srl/sessions', srlSessions)
 // (spec 20.6 LMS-070, spec 19.2 PLN-110, spec 19.24 PLN-321/PLN-325).
 import * as curriculumImportBundleRoute from '../server/handlers/curriculum/import/bundle/route'
 import * as plannerBlocksRoute from '../server/handlers/planner/blocks/route'
+import * as plannerRescheduleRoute from '../server/handlers/planner/reschedule/route'
+import * as plannerWorkloadRoute from '../server/handlers/planner/workload/route'
+import * as plannerDeadlinesRoute from '../server/handlers/planner/deadlines/route'
+import * as plannerWeekSuggestionsRoute from '../server/handlers/planner/week-suggestions/route'
+import * as plannerMonthRoute from '../server/handlers/planner/month/route'
+import * as plannerRebalanceRoute from '../server/handlers/planner/rebalance/route'
+import * as plannerHistoryRoute from '../server/handlers/planner/history/route'
 import * as plannerDayStoreRoute from '../server/handlers/planner/day-store/route'
 import * as examPrepAcceptRoute from '../server/handlers/exam-prep/accept/route'
 import * as examPrepPlanRoute from '../server/handlers/exam-prep/plan/route'
 add('curriculum/import/bundle', curriculumImportBundleRoute)
 add('planner/blocks', plannerBlocksRoute)
+add('planner/reschedule', plannerRescheduleRoute)
+add('planner/workload', plannerWorkloadRoute)
+add('planner/deadlines', plannerDeadlinesRoute)
+add('planner/week-suggestions', plannerWeekSuggestionsRoute)
+add('planner/month', plannerMonthRoute)
+add('planner/rebalance', plannerRebalanceRoute)
+add('planner/history', plannerHistoryRoute)
 add('planner/day-store', plannerDayStoreRoute)
 import * as scheduleNextSessionRoute from '../server/handlers/schedule/next-session/route'
 add('schedule/next-session', scheduleNextSessionRoute)

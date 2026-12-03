@@ -881,7 +881,14 @@
     "api/world/state",
     "api/world/verify/focus",
     "api/world/verify/review",
-    "api/zpd"
+    "api/zpd",
+    "api/planner/reschedule",
+    "api/planner/workload",
+    "api/planner/deadlines",
+    "api/planner/week-suggestions",
+    "api/planner/month",
+    "api/planner/rebalance",
+    "api/planner/history"
   ],
   "pending": []
 }
