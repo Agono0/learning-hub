@@ -92,7 +92,7 @@ const DETAILS = {
   members: { seats: 3, invited: 1 },
 }
 
-const MOMENT = { en: 'Dec 3, 2026, 3:00 AM', ar: '٣ ديسمبر ٢٠٢٦، ٣:٠٠ ص' }
+const MOMENT = { en: 'Dec 3, 2026, 3:00 AM', ar: '3 ديسمبر 2026، 3:00 ص' }
 
 const REGIONS = ['eu-central', 'us-east', 'uk-south']
 
@@ -107,11 +107,11 @@ function section(title, inner, body) {
 }
 
 const SECURITY_TITLES = [
-  'security.twoFactor.title',
-  'security.sso.title',
-  'security.ip.title',
-  'security.session.title',
-  'security.password.title',
+  ['security.twoFactor.title', 'security.twoFactor.body'],
+  ['security.sso.title', 'security.sso.body'],
+  ['security.ip.title', 'security.ip.body'],
+  ['security.session.title', 'security.session.body'],
+  ['security.password.title', 'security.password.body'],
 ]
 
 function panel(cat, locale, sec) {
@@ -187,8 +187,8 @@ function panel(cat, locale, sec) {
       t(cat, 'admin.security.title', null, locale),
       `<p class="hint">${t(cat, 'admin.security.body', null, locale)}</p>
        <ul class="hrows">${SECURITY_TITLES.map(
-         (key) =>
-           `<li class="hrow"><span class="lbl">${t(sec, key, null, locale)}</span></li>`,
+         ([title, body]) =>
+           `<li class="hrow"><span class="lbl">${t(sec, title, null, locale)}</span><span class="hint">${t(sec, body, null, locale)}</span></li>`,
        ).join('')}</ul>`,
     )}
   </div>`

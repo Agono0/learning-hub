@@ -94,7 +94,9 @@ export function AdminHealthPanel({ locale = 'en' }: { locale?: string }) {
     )
 
   const { rows, computedAt, unreadSources, details } = health.data
-  const moment = formatMoment(computedAt, locale)
+  // Spec 13.11: digits in UI chrome stay Latin, so the moment is pinned to them and cannot
+  // disagree with the counts on the same screen.
+  const moment = formatMoment(computedAt, locale, 'date-time', { numerals: 'latn' })
   const planSource = details.plan
     ? t(`admin.health.source.${details.plan.source}`)
     : t('admin.health.source.unknown')

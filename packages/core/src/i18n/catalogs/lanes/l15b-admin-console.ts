@@ -157,7 +157,7 @@ export const ar: Record<string, string> = {
   'admin.import.failedCount':
     '{count, plural, zero {لم تُرفض أي دعوة} one {رُفضت دعوة واحدة} two {رُفضت دعوتان} few {رُفضت # دعوات} many {رُفضت # دعوة} other {رُفضت # دعوة}}',
   'admin.import.skippedCount':
-    '{count, plural, zero {لم يُتجاوز أي سطر} one {تُجُوّه سطر واحد} two {تُجُوّه سطران} few {تُجُوّهت # سطور} many {تُجُوّه # سطرًا} other {تُجُوّه # سطر}}',
+    '{count, plural, zero {لم يتم تجاوز أي سطر} one {تم تجاوز سطر واحد} two {تم تجاوز سطرين} few {تم تجاوز # سطور} many {تم تجاوز # سطرًا} other {تم تجاوز # سطر}}',
   'admin.import.rowClass.would_invite': 'سيُدعى',
   'admin.import.rowClass.already_member': 'عضو بالفعل',
   'admin.import.rowClass.already_invited': 'مدعو بالفعل',
