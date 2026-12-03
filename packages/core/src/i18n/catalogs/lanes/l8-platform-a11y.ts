@@ -259,7 +259,7 @@ export const en: Record<string, string> = {
   'exam.review.practiceUnavailable':
     '{count, plural, one {# missed question cannot be reviewed now: suspended or buried.} other {# missed questions cannot be reviewed now: suspended or buried.}}',
   'exam.review.practiceCapped':
-    'The review queue takes {limit, plural, one {# card} other {# cards}} at a time: this is the first {count} of {total}.',
+    'The review queue takes {limit, plural, one {# card} other {# cards}} at a time: this is the first {count, plural, one {of {total}} other {# of {total}}}.',
   'exam.review.practiceWrong': '{count, plural, one {# wrong} other {# wrong}}',
   'exam.review.practiceBlank': '{count, plural, one {# not answered} other {# not answered}}',
   'exam.review.practiceLate':
@@ -354,7 +354,7 @@ export const ar: Record<string, string> = {
     'هذه نقاط بداية قابلة للتعديل وليست صيغ امتحانات رسمية. تحقق من القواعد المنشورة الحالية لجهة امتحانك قبل الاعتماد على الأرقام.',
   'exam.profiles.questions': '{count} سؤالا',
   'exam.profiles.minutes': '{minutes} دقيقة',
-  'exam.profiles.sections': '{count, plural, zero {لا أقسام} one {قسم واحد} two {قسمان} few {# أقسام} many {# قسما} other {# قسم}}',
+  'exam.profiles.sections': '{count, plural, zero {لا أقسام} one {قسم واحد} two {قسمان} few {# أقسام} many {# قسمًا} other {# قسم}}',
   'exam.profiles.edit': 'تعديل',
   'exam.profiles.archive': 'أرشفة',
   'exam.profiles.start': 'ابدأ جلسة',
@@ -574,7 +574,7 @@ export const ar: Record<string, string> = {
   'exam.review.practiceUnavailable':
     '{count, plural, zero {لا يمكن مراجعة أي من الأسئلة المفقودة الآن: موقوفة أو مدفونة.} one {سؤال مفقود واحد لا يمكن مراجعته الآن: موقوف أو مدفون.} two {سؤالان مفقودان لا يمكن مراجعتهما الآن: موقوفان أو مدفونان.} few {# أسئلة مفقودة لا يمكن مراجعتها الآن: موقوفة أو مدفونة.} many {# سؤالا مفقودا لا يمكن مراجعته الآن: موقوفة أو مدفونة.} other {# سؤال مفقود لا يمكن مراجعته الآن: موقوفة أو مدفونة.}}',
   'exam.review.practiceCapped':
-    'قائمة المراجعة تقبل {limit, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتين} few {# بطاقات} many {# بطاقة} other {# بطاقة}} في المرة: هذه أول {count, plural, zero {لا شيء} one {بطاقة واحدة} two {بطاقتين} few {# بطاقات} many {# بطاقة} other {# بطاقة}} من {total}.',
+    'قائمة المراجعة تقبل {limit, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتين} few {# بطاقات} many {# بطاقة} other {# بطاقة}} في المرة: هذه أول {count, plural, zero {لا شيء} one {بطاقة} two {بطاقتين} few {# بطاقات} many {# بطاقة} other {# بطاقة}} من {total}.',
   'exam.review.practiceWrong':
     '{count, plural, zero {لا خاطئة} one {إجابة واحدة خاطئة} two {إجابتان خاطئتان} few {# إجابات خاطئة} many {# إجابة خاطئة} other {# إجابة خاطئة}}',
   'exam.review.practiceBlank':
