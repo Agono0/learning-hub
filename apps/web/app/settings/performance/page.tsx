@@ -134,8 +134,8 @@ export default function PerformanceSettingsPage() {
   }, [live, pathname, t])
 
   return (
-    <main className="mx-auto max-w-4xl space-y-6 p-4 sm:p-6">
+    <div className="mx-auto max-w-4xl space-y-6 p-4 sm:p-6">
       <PerfBudgetPanel model={model} />
-    </main>
+    </div>
   )
 }

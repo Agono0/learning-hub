@@ -18,6 +18,7 @@
  * bypassed by forgetting a query.
  */
 import { safeHref } from '../blocks/links'
+import { compareSiblings } from '../blocks/order'
 import { hmacSha256, toHex, utf8 } from '../crypto-sync'
 import { type Marks, type Run, type Runs } from '../blocks/text'
 
@@ -223,7 +224,7 @@ function buildTree(
     list.push(block)
     byParent.set(block.parentId, list)
   }
-  for (const list of byParent.values()) list.sort((a, b) => a.position.localeCompare(b.position))
+  for (const list of byParent.values()) list.sort(compareSiblings)
 
   let privateCount = 0
   const walk = (parentId: string | null): PublicBlock[] => {

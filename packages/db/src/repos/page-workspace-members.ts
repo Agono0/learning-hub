@@ -104,7 +104,7 @@ export function listPageWorkspaceMembers(
 
 export function removePageWorkspaceMember(
   input: { workspaceId: string; principalId: string },
-  opts: { db?: LearningHubDB } = {},
+  opts: { db?: LearningHubDB; now?: number } = {},
 ): boolean {
   const db = opts.db ?? getDb()
   const before = pageWorkspaceMember(input, { db })

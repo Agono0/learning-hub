@@ -6,7 +6,6 @@ import { generateAudioDigestScript } from '@learning-hub/core/audio'
 import { getDueCardsForAudio } from '@learning-hub/db'
 import { requirePrincipal } from '@/lib/auth'
 import { withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
 
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req)

@@ -135,7 +135,7 @@ describe('POST /api/calendar/import (handler)', () => {
     )
     const res = await postImport({ url: 'https://down.example/x.ics' })
     expect(res.status).toBe(502)
-    expect((await json<{ error: string }>(res)).error).toContain('could not be reached')
+    expect((await json<{ error: string }>(res)).error).toContain('The calendar feed could not be reached')
   })
 
   it('maps a non-ok feed status to the same honest 502', async () => {

@@ -129,7 +129,7 @@ describe('the stale notice', () => {
       error: null,
     })
     expect(notice).toContain('2 minutes ago')
-    expect(notice).toContain('could not be reached')
+    expect(notice).toContain('The server could not be reached.')
   })
 
   it('only matches the stale state', () => {
