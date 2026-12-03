@@ -122,17 +122,17 @@ with vitest's 5000 ms default and without the package's path aliases — that is
 has cost lanes an evening more than once (`DECISIONS.md`, `2026-12-02 - A bare vitest run from
 the repo root uses the 5 s default`). Always go through the package's own script.
 
-| Command                                                                   | Suite                           | Timeout |
-| ------------------------------------------------------------------------- | ------------------------------- | ------- |
-| `npm test --workspace @learning-hub/core`                                 | `packages/core/tests`           | 30 s    |
-| `npm test --workspace @learning-hub/db`                                   | `packages/db/tests`             | 30 s    |
-| `npm test --workspace @learning-hub/worker`                               | `apps/worker`                   | 30 s    |
-| `npm test --workspace @learning-hub/web`                                  | `apps/web/tests`, node env      | 120 s   |
-| `npm run test:dom --workspace @learning-hub/web`                          | `apps/web/tests/dom`, happy-dom | 120 s   |
-| `npm test --workspace @learning-hub/cli`                                  | `apps/cli`                      | 60 s    |
-| `npm test --workspace @learning-hub/mcp`                                  | `apps/mcp`                      | 60 s    |
-| `npm run test:e2e -- tests/e2e/tier1-features/api-review.test.ts`         | one E2E file                    | 30 s    |
-| `npm run test:ui --workspace @learning-hub/web -- tests/ui/smoke.spec.ts` | one Playwright spec             | —       |
+| Command                                                                   | Suite                           | Timeout                                               |
+| ------------------------------------------------------------------------- | ------------------------------- | ----------------------------------------------------- |
+| `npm test --workspace @learning-hub/core`                                 | `packages/core/tests`           | 30 s                                                  |
+| `npm test --workspace @learning-hub/db`                                   | `packages/db/tests`             | 30 s                                                  |
+| `npm test --workspace @learning-hub/worker`                               | `apps/worker`                   | 30 s                                                  |
+| `npm test --workspace @learning-hub/web`                                  | `apps/web/tests`, node env      | 120 s                                                 |
+| `npm run test:dom --workspace @learning-hub/web`                          | `apps/web/tests/dom`, happy-dom | 120 s                                                 |
+| `npm test --workspace @learning-hub/cli`                                  | `apps/cli`                      | 60 s                                                  |
+| `npm test --workspace @learning-hub/mcp`                                  | `apps/mcp`                      | 60 s                                                  |
+| `npm run test:e2e -- tests/e2e/tier1-features/api-review.test.ts`         | one E2E file                    | 30 s. Not yet shown to scope to one file on this box. |
+| `npm run test:ui --workspace @learning-hub/web -- tests/ui/smoke.spec.ts` | one Playwright spec             | —                                                     |
 
 One file, through the package script (`--` passes the path to vitest):
 
