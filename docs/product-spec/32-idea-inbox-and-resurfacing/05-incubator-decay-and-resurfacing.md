@@ -49,5 +49,5 @@ Header: repo checked at commit 57ec4eb of `docs/product-spec-1`. Template: `../0
   - [ ] The page panel never lists a promoted idea.
 - **Test plan:** unit test for the selector ordering and exclusions; repository test for the resurface write; manual pass on the panel.
 - **Sources:** repo verified at 57ec4eb: `packages/core/src/ideas.ts`, `packages/db/src/repos/ideas.ts`, `apps/web/app/ideas/page.tsx`.
-- **Baseline:** [~] core selection and the resurface write path are implemented and tested; the page diverges from the core math and no host calls the core selector.
+- **Baseline:** [x] implemented: the core selector, the resurface write, `GET /api/ideas/resurface` (`apps/web/src/server/handlers/ideas/resurface/route.ts`) and the headless `GET /ideas/resurface`; the page already calls the core `incubatorScore` and `ideasToResurface` (covered by `apps/web/tests/ideas-api.test.ts`).
 - **Arabic and RTL:** the bar width is a percentage and mirrors naturally in RTL. No other direction-specific behavior.

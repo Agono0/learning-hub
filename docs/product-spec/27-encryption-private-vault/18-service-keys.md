@@ -27,7 +27,7 @@ The service holds keys of its own. These entries keep them separate from user ke
   - [ ] Quarterly review is scheduled.
 - **Test plan:** review checklist, manual script (grep the secret store names against the table).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no list.
+- **Baseline:** `[~]` BUILT: `KEYS_PER_WORKSPACE = 50`, `hashSecret`, `generateKey`, `parseKey`, `checkKey`, `auditSubject` (`packages/core/src/publicapi/keys.ts:39`, 42, 47, 56, 74, 98), and secrets read from the environment (`VAPID_PUBLIC_KEY`, `apps/web/src/server/handlers/push/route.ts:18`). NOT BUILT: a list.
 - **Arabic and RTL:** No interface text.
 
 ### ENC-171 Service keys never mix with user keys
@@ -55,7 +55,7 @@ The service holds keys of its own. These entries keep them separate from user ke
   - [ ] Backups stay separate.
 - **Test plan:** the import test and lint rule in CI, manual script (read a database backup for secret-shaped values).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no separation rule.
+- **Baseline:** `[~]` BUILT: `assertCanMint` (`packages/core/src/publicapi/keys.ts:103`), `parseKey` (56), `checkKey` (74); `KeyMethod` keeps passphrase and recovery apart (`packages/core/src/private-vault/key-ring.ts:19`). NOT BUILT: a stated rule or test that a service key never wraps a vault key.
 - **Arabic and RTL:** No interface text.
 
 ### ENC-172 Session signing keys
@@ -83,7 +83,7 @@ The service holds keys of its own. These entries keep them separate from user ke
   - [ ] The dropped-key test exists.
 - **Test plan:** the rotation test in CI, manual script (revoke a session and use the token).
 - **Sources:** our design.
-- **Baseline:** `[ ]` a single static signing key today.
+- **Baseline:** `[ ]` NOT BUILT: no session signing key exists. `createHmac` and `crypto.subtle.sign` appear only in `packages/core/src/focus-lock/fallback-proof.ts:155` and `packages/core/src/leagues/signed.ts:243`. Nearest is `packages/core/src/auth/session.ts` (`sessionState` 89, `sessionLimits` 66), which models expiry, not signing.
 - **Arabic and RTL:** No interface text.
 
 ### ENC-173 Rotating a service key
@@ -111,7 +111,7 @@ The service holds keys of its own. These entries keep them separate from user ke
   - [ ] A yearly rehearsal is recorded.
 - **Test plan:** rehearsal on a staging deployment, manual script (fail a rotation deliberately).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no rotation record.
+- **Baseline:** `[~]` BUILT: `rotationPlan` (`packages/core/src/publicapi/keys.ts:109`). NOT BUILT: a rotation record for a service key.
 - **Arabic and RTL:** No interface text.
 
 ### ENC-174 Database credentials
@@ -139,7 +139,7 @@ The service holds keys of its own. These entries keep them separate from user ke
   - [ ] The DDL test exists.
 - **Test plan:** the DDL test in CI, manual script (connect as the app role and attempt a create).
 - **Sources:** our design.
-- **Baseline:** `[ ]` one role today.
+- **Baseline:** `[ ]` NOT BUILT: no credentials module. Nearest are `DEVICE_LOCAL_TABLES` (`packages/db/src/backup.ts:89`), which names what a backup may not carry, and `packages/db/src/migrations/index.ts`.
 - **Arabic and RTL:** No interface text.
 
 ### ENC-175 Backups of the service's own data
@@ -167,7 +167,7 @@ The service holds keys of its own. These entries keep them separate from user ke
   - [ ] Old backups stay readable through rotation.
 - **Test plan:** the quarterly restore rehearsal, manual script (read a restore record).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no recorded restore test.
+- **Baseline:** `[~]` BUILT: `BACKUP_VERSION`, `backupFileSchema`, `assertBackupChecksum` (`packages/db/src/backup.ts:26`, 38, 71), `packages/db/src/backup-rotation.ts`, `packages/db/src/backup-manifest.ts`, `apps/web/src/server/handlers/backup/health/route.ts` (`GET` 92, `POST` 99). NOT BUILT: a recorded restore test.
 - **Arabic and RTL:** No interface text.
 
 ### ENC-176 Who can read a service key
@@ -195,7 +195,7 @@ The service holds keys of its own. These entries keep them separate from user ke
   - [ ] The handler test exists.
 - **Test plan:** the handler test in CI, manual script (call the secrets module from a route in a branch).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no access list.
+- **Baseline:** `[ ]` NOT BUILT: no access list. Nearest are the environment reads (`apps/web/src/server/handlers/push/route.ts:18`) and `GuardRole` (`packages/core/src/permissions/guard.ts:9`).
 - **Arabic and RTL:** No interface text.
 
 ### ENC-177 Push service credentials
@@ -223,7 +223,7 @@ The service holds keys of its own. These entries keep them separate from user ke
   - [ ] The bundle test exists.
 - **Test plan:** the bundle test in CI, manual script (rotate a staging credential).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no push credentials yet.
+- **Baseline:** `[~]` BUILT: VAPID keys from the environment (`apps/web/src/server/handlers/push/route.ts:18`), `savePushSubscription` and `deletePushSubscription` from `@learning-hub/db` (10). NOT BUILT: an ownership or rotation record.
 - **Arabic and RTL:** No interface text.
 
 ### ENC-178 Operator access is recorded
@@ -251,7 +251,7 @@ The service holds keys of its own. These entries keep them separate from user ke
   - [ ] The order test exists.
 - **Test plan:** the order test in CI, manual script (rotate a key and read the record).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no operator record.
+- **Baseline:** `[ ]` NOT BUILT: no operator record. Nearest is `ACCESS_LOG_ACTIONS` (`packages/core/src/private-vault/access-log.ts:11`), which records vault actions, not operator ones.
 - **Arabic and RTL:** No interface text.
 
 ### ENC-179 A service key leak is an incident
@@ -279,5 +279,5 @@ The service holds keys of its own. These entries keep them separate from user ke
   - [ ] The table is reviewed per release.
 - **Test plan:** tabletop exercise with a fixture key, review of the classification table.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no classification.
+- **Baseline:** `[ ]` NOT BUILT: no classification. Nearest are `redactCrashText` (`packages/core/src/logging/scrub.ts:42`) and `docs/LIMITATIONS.md`.
 - **Arabic and RTL:** The notice sentence about vault contents is one Arabic line with no jargon.
