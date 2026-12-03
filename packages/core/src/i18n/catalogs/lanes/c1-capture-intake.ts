@@ -157,6 +157,15 @@ export const en: Record<string, string> = {
   'capture.mail.save': 'Save the email',
   'capture.mail.attachmentsDropped': 'These attachments are over the size limit and were not kept.',
   'capture.mail.notPreviewable': 'this type cannot be previewed',
+  'capture.audio.heading': 'Add a recording',
+  'capture.audio.hint': 'Shared from another app or recorded on a watch. We take {types}.',
+  'capture.audio.accepted': 'Accepted. It is converted to {format} before it is stored.',
+  'capture.audio.tooLarge': 'This recording is over the {limit} MB limit.',
+  'capture.audio.unsupported': 'This format is not one we take.',
+  'capture.audio.save': 'Save the recording',
+  'capture.audio.named': 'Recording',
+  'capture.audio.keptOnDevice':
+    'The recording stays on this device in this build; the capture carries its name.',
 }
 
 export const ar: Record<string, string> = {
@@ -303,4 +312,12 @@ export const ar: Record<string, string> = {
   'capture.mail.save': 'احفظ البريد',
   'capture.mail.attachmentsDropped': 'هذه المرفقات تتجاوز حد الحجم ولم تُحفظ.',
   'capture.mail.notPreviewable': 'هذا النوع لا يمكن معاينته',
+  'capture.audio.heading': 'أضف تسجيلاً',
+  'capture.audio.hint': 'مشترك من تطبيق آخر أو مسجّل على ساعة. نقبل {types}.',
+  'capture.audio.accepted': 'مقبول. يُحوَّل إلى {format} قبل تخزينه.',
+  'capture.audio.tooLarge': 'هذا التسجيل يتجاوز حد {limit} ميغابايت.',
+  'capture.audio.unsupported': 'هذا التنسيق غير مقبول.',
+  'capture.audio.save': 'احفظ التسجيل',
+  'capture.audio.named': 'تسجيل',
+  'capture.audio.keptOnDevice': 'يبقى التسجيل على هذا الجهاز في هذا البناء، ويحمل الالتقاط اسمه.',
 }

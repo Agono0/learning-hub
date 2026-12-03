@@ -15,6 +15,7 @@ import { createTranslator } from '@learning-hub/core/i18n/index'
 import { CAPTURE_INTAKE_SOURCES, type CaptureIntakeSource } from '@learning-hub/core/capture'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Callout, Panel, Tabs } from '@/ui'
+import { AudioSharePanel } from './AudioSharePanel'
 import { CameraScanPanel } from './CameraScanPanel'
 import { ClipPlanPanel } from './ClipPlanPanel'
 import { DropZonePanel } from './DropZonePanel'
@@ -47,6 +48,7 @@ export function IntakeHub({ onCaptured }: { onCaptured?: () => void }) {
       {source === 'clip' && <ClipPlanPanel onCaptured={onCaptured} />}
       {source === 'files' && <FolderImportPanel onCaptured={onCaptured} />}
       {source === 'mail' && <MailForwardPanel onCaptured={onCaptured} />}
+      {source === 'audio' && <AudioSharePanel onCaptured={onCaptured} />}
       {source === 'audio' && <Callout tone="neutral">{t('capture.intake.notYet')}</Callout>}
 
       <DropZonePanel onCaptured={onCaptured} />
