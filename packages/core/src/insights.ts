@@ -8,6 +8,8 @@
  * the numbers — never embellished.
  */
 
+import { createTranslator } from './i18n/index'
+
 export interface DailyMetric {
   date: string // YYYY-MM-DD
   value: number | null
@@ -70,12 +72,14 @@ export interface InsightsReport {
   insights: Insight[]
   /** days with enough joined data — surfaced so the UI can be honest */
   daysWithRetention: number
-  /** One fixed sentence saying how days were paired. Every surface shows it verbatim. */
-  pairingNote: string
+  /**
+   * true when the report also carries the one-day-shifted night-before pair. The surfaces use it to
+   * decide whether to render the exception sentence; the sentence itself is a catalog key, because
+   * an Arabic screen must not be handed English as data (spec 38.06).
+   */
+  includesNightBeforePair: boolean
   /** How many pairs were tested in this one report (a chance finding gets likelier with each). */
   comparisonsTested: number
-  /** One fixed sentence about the rank check, the outlier check and the multiple-comparison limit. */
-  methodNote: string
 }
 
 export interface InsightsOptions {
@@ -86,14 +90,6 @@ export interface InsightsOptions {
    */
   includeNextDaySleep?: boolean
 }
-
-/** Fixed sentence: same-day pairing, stated on every surface. */
-export const SAME_DAY_PAIRING_NOTE =
-  "Each pair uses the same local day: sleep, exercise and mood logged for a day are matched with that day's reviews, never the next day's."
-
-/** Fixed sentence about the extra checks and their limits. */
-export const METHOD_NOTE =
-  'Every pair is checked three ways: Pearson r, a rank correlation that ignores how extreme a day is, and a p value that accounts for how many days you have. All pairs are tested at once, so one of them can look notable by chance.'
 
 /** How far a single dropped day has to move |r| before a pair is called outlier-sensitive. */
 export const OUTLIER_R_SHIFT = 0.15
@@ -397,11 +393,8 @@ export function computeLearningInsights(
   return {
     insights,
     daysWithRetention,
-    pairingNote: options.includeNextDaySleep
-      ? `${SAME_DAY_PAIRING_NOTE} The one exception is the night-before pair, which is labelled as such.`
-      : SAME_DAY_PAIRING_NOTE,
+    includesNightBeforePair: options.includeNextDaySleep === true,
     comparisonsTested: insights.length,
-    methodNote: METHOD_NOTE,
   }
 }
 
@@ -432,15 +425,21 @@ function insightNumbersLine(insight: Insight): string {
  * method note. Pure and host-free, so the CLI prints exactly what the app
  * computes and a test can read it without capturing stdout.
  */
-export function insightReportLines(report: InsightsReport): string[] {
+export function insightReportLines(report: InsightsReport, locale = 'en'): string[] {
+  const { t } = createTranslator(locale)
   const lines = [
-    `How days are paired: ${report.pairingNote}`,
+    `How days are paired: ${t('insights.method.pairing')}`,
+    ...(report.includesNightBeforePair ? [`  ${t('insights.method.pairing.nightBefore')}`] : []),
     `Days with both sides logged: ${report.daysWithRetention}`,
   ]
   for (const insight of report.insights) {
     lines.push('', insight.label, `  ${insight.statement}`, `  ${insight.caveat}`)
     lines.push(`  ${insightNumbersLine(insight)}`)
   }
-  lines.push('', `Pairs tested in this report: ${report.comparisonsTested}`, report.methodNote)
+  lines.push(
+    '',
+    `Pairs tested in this report: ${report.comparisonsTested}`,
+    t('insights.method.checks'),
+  )
   return lines
 }
