@@ -89,6 +89,7 @@ export function EditorMenuPopup({
               role="option"
               aria-selected={i === activeIndex}
               onMouseEnter={() => onHover(i)}
+              data-a11y-pointer-shortcut="the editor drives this listbox with aria-activedescendant and Enter"
               onClick={() => onPick(i)}
               className={`flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 ${
                 i === activeIndex ? 'bg-neutral-100 dark:bg-neutral-800' : ''

@@ -7,10 +7,12 @@
 import { getCourseOverview, issueCertificate } from '@learning-hub/db'
 import { withRoute } from '@/lib/api'
 import { notFound, routeId, type IdContext } from '../../../_shared'
+import { requirePrincipal } from '@/lib/auth'
 
-export const GET = withRoute(async (_req: Request, ctx: IdContext) => {
+export const GET = withRoute(async (req: Request, ctx: IdContext) => {
+  const { actorId } = requirePrincipal(req)
   const id = await routeId(ctx)
-  const overview = id ? getCourseOverview(id) : null
+  const overview = id ? getCourseOverview(id, actorId) : null
   if (!overview) return notFound('course')
   return Response.json({
     course: { title: overview.course.title, emoji: overview.course.emoji },
@@ -18,10 +20,11 @@ export const GET = withRoute(async (_req: Request, ctx: IdContext) => {
   })
 })
 
-export const POST = withRoute(async (_req: Request, ctx: IdContext) => {
+export const POST = withRoute(async (req: Request, ctx: IdContext) => {
+  const { actorId } = requirePrincipal(req)
   const id = await routeId(ctx)
   if (!id) return notFound('course')
-  const result = issueCertificate(id)
+  const result = issueCertificate(id, actorId)
   if (result.missing.includes('Course not found')) return notFound('course')
   if (!result.issued)
     return Response.json({ error: 'Not eligible yet', missing: result.missing }, { status: 409 })

@@ -29,7 +29,7 @@ export function TelemetryPolicyNote({ locale = 'en' }: { locale?: string }) {
   }, [])
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-6">
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-6">
       <PageHeader
         title={t('telemetry.title')}
         subtitle={t('telemetry.subtitle')}
@@ -42,36 +42,38 @@ export function TelemetryPolicyNote({ locale = 'en' }: { locale?: string }) {
         <Skeleton className="h-40 w-full rounded-2xl" />
       ) : (
         <>
-          <section className="rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur">
-            <h2 className="text-sm font-medium text-white">{t('telemetry.paths.title')}</h2>
+          <section className="rounded-2xl border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/60 dark:bg-(--hub-panel)/40 p-5 backdrop-blur">
+            <h2 className="text-sm font-medium text-neutral-900 dark:text-neutral-100">
+              {t('telemetry.paths.title')}
+            </h2>
             <ul className="mt-3 flex flex-col gap-2">
               {body.paths.map((row) => (
                 <li
                   key={row.path}
-                  className="flex flex-col gap-1 rounded-xl border border-white/10 px-3 py-2 text-sm sm:flex-row sm:items-center sm:justify-between"
+                  className="flex flex-col gap-1 rounded-xl border border-neutral-200 dark:border-(--hub-border) px-3 py-2 text-sm sm:grid sm:grid-cols-[9rem_6rem_minmax(0,1fr)] sm:items-baseline sm:gap-x-3"
                 >
-                  <span className="font-mono text-white/80">{row.path}</span>
-                  <span className="text-white/60">{t(row.key)}</span>
+                  <span className="font-mono text-secondary break-words">{row.path}</span>
+                  <span className="text-tertiary sm:col-start-3">{t(row.key)}</span>
                 </li>
               ))}
             </ul>
           </section>
 
-          <section className="rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur">
-            <h2 className="flex items-center gap-2 text-sm font-medium text-white">
-              <ShieldCheck className="h-4 w-4 text-white/60" aria-hidden />
+          <section className="rounded-2xl border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/60 dark:bg-(--hub-panel)/40 p-5 backdrop-blur">
+            <h2 className="flex items-center gap-2 text-sm font-medium text-neutral-900 dark:text-neutral-100">
+              <ShieldCheck className="h-4 w-4 text-tertiary" aria-hidden />
               {t('telemetry.redaction.title')}
             </h2>
             <ul className="mt-3 flex flex-col gap-2">
               {body.redaction.map((row) => (
                 <li
                   key={row.field}
-                  className="flex flex-col gap-1 rounded-xl border border-white/10 px-3 py-2 text-sm sm:flex-row sm:items-center sm:justify-between"
+                  className="flex flex-col gap-1 rounded-xl border border-neutral-200 dark:border-(--hub-border) px-3 py-2 text-sm sm:grid sm:grid-cols-[9rem_6rem_minmax(0,1fr)] sm:items-baseline sm:gap-x-3"
                 >
-                  <span className="font-mono text-white/80">{row.field}</span>
-                  <span className="flex items-center gap-2">
+                  <span className="font-mono text-secondary break-words">{row.field}</span>
+                  <span className="flex items-center gap-2 sm:contents">
                     <Badge tone="warning">{t('telemetry.redaction.badge')}</Badge>
-                    <span className="text-white/60">{t(row.key)}</span>
+                    <span className="text-tertiary">{t(row.key)}</span>
                   </span>
                 </li>
               ))}
@@ -86,6 +88,6 @@ export function TelemetryPolicyNote({ locale = 'en' }: { locale?: string }) {
           </Callout>
         </>
       )}
-    </main>
+    </div>
   )
 }

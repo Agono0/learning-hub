@@ -1,6 +1,6 @@
 # 12.36 Recovering an interrupted import
 
-Repo facts checked at commit 37105ab against `packages/db/src/migrations/runner.ts` (one transaction per migration, `MigrationReport`), HIS-180 (import history), HIS-181 (import error reporting), HIS-131 (a migration that fails), HIS-260 (conflict records), COL-050 (import from Notion). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
+Repo facts checked at commit 9e1c04be4 (origin/main, read 02:07:17 EET, 2026-12-02) against `importJobs` (`packages/db/src/schema.ts:3055`, with `ImportJobStatus` at :3047: dry_run, completed, failed, rolled_back; counts, confirmedAt, completedAt, rolledBackAt and failedReason) and `importedObjects` (`:3110`: jobId, objectType, objectId, sourceKind, sourceKey, importedAt, with a non-unique index on sourceKind and sourceKey), the repo in `packages/db/src/repos/notes-import.ts` (`createImportJob` at :68, `getImportJob` at :91, `listImportJobs` at :98, `failImportJob` at :104, `confirmImportJob` at :144, `rollbackImportJob` at :392, `listImportedObjects` at :457, `saveImportMapping` at :479), `packages/db/src/migrations/runner.ts` (`runMigrations` at :119, one transaction per migration, `MigrationReport` at :52), HIS-180 (import history), HIS-181 (import error reporting), HIS-131 (a migration that fails), HIS-260 (conflict records), COL-050 (import from Notion). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 An import runs for minutes and can be interrupted by a closed tab, a lost connection or a full disk. Nothing states whether the imported half is kept, whether a retry duplicates it, or how a member cleans up. These entries state the recovery path.
 
@@ -15,7 +15,7 @@ An import runs for minutes and can be interrupted by a closed tab, a lost connec
   4. A resumed import keeps the same import id, so the record reads as one import.
   5. A resume after 7 days starts a new import and states that the earlier one is closed (proposal).
   6. A test asserts no duplicate writes on resume and the same import id.
-- **Data:** `import_items` (import_id, source_id, state, error_code); migration: new migration, number assigned at implementation.
+- **Data:** `import_items` (import_id, source_id, state, error_code); migration: `import_items` created; number assigned at merge as main max+1; file name, object id and array position set then; no number stated here.
 - **API and events:** `POST /api/imports/:id/resume`; event `import.resumed`.
 - **UI:** an import row showing progress as written of total.
 - **Repo placement:** `packages/core/src/imports/resume.ts` (new); `packages/db/src/schema.ts`.
@@ -27,7 +27,7 @@ An import runs for minutes and can be interrupted by a closed tab, a lost connec
   - [ ] A resume after 7 days starts a new import.
 - **Test plan:** resume tests with a seeded partial import; a duplicate test; a window test.
 - **Sources:** none external; the 7-day window is our proposal.
-- **Baseline:** [~] Imports report errors; they do not record per-item progress or resume.
+- **Baseline:** [~] Imports record a job row and no per-item progress: `importJobs` (`packages/db/src/schema.ts:3055`) holds the status, the counts and the timestamps, written by `createImportJob` (`packages/db/src/repos/notes-import.ts:68`), `confirmImportJob` (`:144`), `failImportJob` (`:104`) and `rollbackImportJob` (`:392`); nothing records progress item by item, and nothing resumes a job.
 - **Arabic and RTL:** Counts use Western digits; imported page titles keep their own direction.
 
 ### HIS-421 What an interrupted import left in the workspace
@@ -53,7 +53,7 @@ An import runs for minutes and can be interrupted by a closed tab, a lost connec
   - [ ] A partial import is never marked complete.
 - **Test plan:** unit tests over the list; a delete test; a state test.
 - **Sources:** none external.
-- **Baseline:** [ ] Imported items carry no group id, so a partial import cannot be found as a set.
+- **Baseline:** [~] Imported items do carry a group id, and nothing reads them as one: `imported_objects` (`packages/db/src/schema.ts:3110`) has `jobId`, `objectType`, `objectId`, `sourceKind` and `sourceKey`, and `listImportedObjects` (`packages/db/src/repos/notes-import.ts:457`) filters by `sourceKind` rather than by `jobId`, so a partial import can be found as a set by the column but no function does it.
 - **Arabic and RTL:** Titles keep their own direction.
 
 ### HIS-422 A retry that would duplicate
@@ -79,7 +79,7 @@ An import runs for minutes and can be interrupted by a closed tab, a lost connec
   - [ ] No default is applied.
 - **Test plan:** unit tests per mode; a count test; a suffix test.
 - **Sources:** none external.
-- **Baseline:** [ ] A repeated import duplicates content with no detection.
+- **Baseline:** [ ] A repeated import duplicates content with no detection: the index on `imported_objects` (`packages/db/src/schema.ts:3126`) over sourceKind and sourceKey is not unique, and nothing reads `sourceKey` before inserting. `saveImportMapping` (`packages/db/src/repos/notes-import.ts:479`) stores a column mapping by name, not imported keys.
 - **Arabic and RTL:** The choice labels are Arabic-ready; the suffix is appended without changing the title's direction.
 
 ### HIS-423 An import that failed on one item
@@ -105,7 +105,7 @@ An import runs for minutes and can be interrupted by a closed tab, a lost connec
   - [ ] A manual fix is recorded.
 - **Test plan:** unit tests per reason; a retry-limit test; a manual-fix test.
 - **Sources:** none external.
-- **Baseline:** [~] Import errors are reported; there is no per-item retry and no attempt count.
+- **Baseline:** [~] Import errors are reported and nothing retries an item: `failImportJob` (`packages/db/src/repos/notes-import.ts:104`) writes `failedReason` on the job, and `importJobs` (`packages/db/src/schema.ts:3055`) has no attempt column, so there is no per-item retry and no count of tries.
 - **Arabic and RTL:** Reason sentences are Arabic-ready.
 
 ### HIS-424 Import history and its record
@@ -131,7 +131,7 @@ An import runs for minutes and can be interrupted by a closed tab, a lost connec
   - [ ] It appears in the member's export.
 - **Test plan:** unit tests over the record; a delete test; an export test.
 - **Sources:** none external; the 180-day window is our proposal.
-- **Baseline:** [~] An import row exists for error reporting; it keeps no per-state counts and no retention rule.
+- **Baseline:** [~] An import row exists with headline counts and timestamps, and no per-state counts or retention rule: `importJobs` (`packages/db/src/schema.ts:3055`) stores `counts` as a single map plus `confirmedAt`, `completedAt` and `rolledBackAt`, and no function in `packages/db/src/repos/notes-import.ts` prunes or ages a job row.
 - **Arabic and RTL:** Counts use Western digits.
 
 ### HIS-425 An import that never finishes
@@ -157,5 +157,5 @@ An import runs for minutes and can be interrupted by a closed tab, a lost connec
   - [ ] Resume is refused after 30 days.
 - **Test plan:** unit tests with fixed clocks; a notice test; a resume-refusal test.
 - **Sources:** none external; the 7 and 30 day windows are our proposals.
-- **Baseline:** [ ] An interrupted import has no state beyond its error report.
+- **Baseline:** [ ] An interrupted import has no state beyond its error report: `ImportJobStatus` (`packages/db/src/schema.ts:3047`) is dry_run, completed, failed or rolled_back, so a job interrupted mid-confirm is still `dry_run` and nothing distinguishes it from one never confirmed.
 - **Arabic and RTL:** Counts use Western digits; labels are Arabic-ready.

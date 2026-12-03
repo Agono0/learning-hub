@@ -15,12 +15,14 @@ import {
   practiceRank,
 } from '@learning-hub/core'
 import { readQuery, tzOffsetFromQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const querySchema = z.object({
   days: z.coerce.number().int().min(7).max(180).default(84),
 })
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const { days } = readQuery(req, querySchema)
   const tzOffset = tzOffsetFromQuery(req)
   const runs = listArenaRunsForExport({ limit: 5000 })

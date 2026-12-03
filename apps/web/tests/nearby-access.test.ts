@@ -3,7 +3,8 @@
  * `handlers/nearby/access.ts`, the local mode is explicit, and a caller that arrives with
  * credentials this build cannot verify is refused instead of being treated as the local owner.
  */
-import { readdirSync, readFileSync } from 'node:fs'
+import { mkdtempSync, readdirSync, readFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
@@ -23,6 +24,8 @@ function routeFiles(): string[] {
       }
     })
 }
+
+process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-nearby-access-')), 't.db')
 
 describe('nearby access seam', () => {
   it('has at least the pairing and peers routes', () => {
@@ -45,25 +48,19 @@ describe('nearby access seam', () => {
     }
   })
 
-  it('answers with the local owner when no credentials are present', async () => {
+  it('refuses a caller with no principal, whichever nearby route it asks', async () => {
     const { requirePrincipal } = await import('@/server/handlers/nearby/access')
-    expect(requirePrincipal(new Request('http://localhost/api/nearby/peers'))).toEqual({
-      principalId: 'local',
-    })
+    expect(() => requirePrincipal(new Request('http://localhost/api/nearby/peers'))).toThrowError(/principal|sign/i)
+    for (const name of ['pairing', 'peers', 'session', 'events']) {
+      const mod = (await import(`@/server/handlers/nearby/${name}/route`)) as {
+        GET: (req: Request) => Promise<Response>
+      }
+      const res = await mod.GET(new Request(`http://localhost/api/nearby/${name}`))
+      expect(res.status, `GET /api/nearby/${name} anonymous`).toBe(401)
+    }
   })
 
-  it('fails closed on a caller carrying credentials it cannot verify', async () => {
-    const { requirePrincipal } = await import('@/server/handlers/nearby/access')
-    expect(() =>
-      requirePrincipal(
-        new Request('http://localhost/api/nearby/peers', {
-          headers: { authorization: 'Bearer something' },
-        }),
-      ),
-    ).toThrowError(/principal/)
-  })
-
-  it('refuses through the route layer, not just the seam', async () => {
+  it('refuses a bearer key it does not know', async () => {
     const peers = await import('@/server/handlers/nearby/peers/route')
     const res = await peers.GET(
       new Request('http://localhost/api/nearby/peers', {
@@ -71,5 +68,13 @@ describe('nearby access seam', () => {
       }),
     )
     expect(res.status).toBe(401)
+  })
+
+  it('answers the owner with their own actor id', async () => {
+    const { requirePrincipal } = await import('@/server/handlers/nearby/access')
+    const { ownerHeaders } = await import('./helpers/principal')
+    const got = requirePrincipal(new Request('http://localhost/api/nearby/peers', { headers: ownerHeaders() }))
+    expect(got.principalId.length).toBeGreaterThan(0)
+    expect(got.principalId).not.toBe('local')
   })
 })

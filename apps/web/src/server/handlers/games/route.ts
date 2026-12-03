@@ -14,8 +14,10 @@ import { z } from 'zod'
 import { db, cards, executeBatchReview } from '@learning-hub/db'
 import { generateMatchingPairs, gradeForAccuracy } from '@learning-hub/core'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
-export async function GET(req: Request) {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const url = new URL(req.url)
   const deckId = queryId(url.searchParams, 'deckId')
   const maxPairs = queryInt(url.searchParams, 'maxPairs', { fallback: 8, min: 2, max: 12 })
@@ -36,7 +38,7 @@ export async function GET(req: Request) {
     lefts: game.lefts,
     rights: game.rights,
   })
-}
+})
 
 /** A played pair id: a bare card id, or a pair object carrying one (GET's shape). */
 const playedId = z.union([
@@ -54,6 +56,7 @@ const gameBodySchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, gameBodySchema)
 
   const accuracy = body.correct / body.total
