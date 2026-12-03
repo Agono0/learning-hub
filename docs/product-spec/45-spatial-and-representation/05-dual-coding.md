@@ -55,7 +55,7 @@ Repo read on branch `docs/product-spec-1`, code read at `main` 3f6964447995e8a7b
   - [ ] A text that holds "step" and "proof" returns `sketch_diagram`.
 - **Test plan:** table test of the keyword order and one test pinning the substring behavior until a word-boundary change is chosen.
 - **Sources:** `packages/core/src/dualcoding/index.ts`; ELB-004 in `10-learning-integration/16-explanation-and-representation.md` (read for the comparison).
-- **Baseline:** [x] heuristic; [ ] word-boundary matching and Arabic keywords.
+- **Baseline:** [x] corrected Dec 2: word-boundary keyword matching is implemented at `packages/core/src/dualcoding/index.ts:93` and Arabic keyword sets at `:103`, `:115` and `:120`.
 - **Arabic and RTL:** all keywords are English, so Arabic text always falls to `concrete_exemplar`. Supporting Arabic keywords is a gap in this release.
 
 ### SPR-503 Dual-coding studio and the Mayer audit

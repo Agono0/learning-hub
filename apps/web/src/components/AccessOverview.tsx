@@ -1,0 +1,62 @@
+'use client'
+
+/**
+ * The access overview container (spec 11.103, PRM-1070 to PRM-1079): it reads the verified person's
+ * own overview from `/api/access/overview`, keeps the selected workspace and the manage filter, and
+ * hands both to {@link AccessOverviewView}, which owns the markup.
+ *
+ * `?forMember=<id>` opens the same view for an admin. The server checks the member-management
+ * capability, writes the read record before the view is built, and returns the one line the person
+ * is told; this screen only shows it.
+ */
+import { useCallback, useEffect, useState } from 'react'
+import { useSearchParams } from 'next/navigation'
+import { useStoredSetting } from '@/lib/settings-store'
+import { apiGet } from '@/lib/transport'
+import { AccessOverviewView, type OverviewPayload } from './AccessOverviewView'
+
+export function AccessOverview() {
+  const locale = useStoredSetting<string>('language.locale') ?? 'en'
+  const params = useSearchParams()
+  const forMember = params?.get('forMember') ?? null
+  const initialWorkspace = params?.get('workspaceId') ?? null
+
+  const [data, setData] = useState<OverviewPayload | null>(null)
+  const [failed, setFailed] = useState(false)
+  const [selected, setSelected] = useState<string | null>(initialWorkspace)
+  const [manageOnly, setManageOnly] = useState(false)
+
+  const load = useCallback(
+    (workspaceId: string | null) => {
+      const query = new URLSearchParams()
+      if (workspaceId) query.set('workspaceId', workspaceId)
+      if (forMember) query.set('forMember', forMember)
+      if (manageOnly) query.set('manageOnly', '1')
+      const suffix = query.toString()
+      apiGet<OverviewPayload>(`/api/access/overview${suffix ? `?${suffix}` : ''}`)
+        .then((body) => {
+          setData(body)
+          setFailed(false)
+        })
+        .catch(() => setFailed(true))
+    },
+    [forMember, manageOnly],
+  )
+
+  useEffect(() => {
+    load(selected)
+  }, [load, selected])
+
+  return (
+    <AccessOverviewView
+      locale={locale}
+      data={data}
+      failed={failed}
+      forMember={forMember}
+      selected={selected}
+      manageOnly={manageOnly}
+      onSelect={setSelected}
+      onToggleManage={() => setManageOnly((v) => !v)}
+    />
+  )
+}

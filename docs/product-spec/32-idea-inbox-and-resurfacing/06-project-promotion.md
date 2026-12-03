@@ -40,7 +40,7 @@ Header: repo checked at commit 57ec4eb of `docs/product-spec-1`. Template: `../0
   6. The `apps/web/app/tasks/projects` pages are the separate `task_projects` surface and never read this table.
 - **Data:** `projects(id, title, description, idea_id, track_id, status, due_date, milestones json, created_at)` in `packages/db/src/schema.ts`.
 - **API and events:** rows appear through the promote PATCH response (IDE-111) and unified search kind `project`. No events.
-- **UI:** no dedicated page lists these projects; search hits link to `/courses`.
+- **UI:** a "Projects from ideas" section under the board lists them through `GET /api/ideas/projects`; search hits link to `/ideas?project=<id>`, which highlights the row.
 - **Repo placement:** schema `packages/db/src/schema.ts`; writer `packages/db/src/repos/ideas.ts` (updateIdea promote path); search `packages/db/src/repos/search.ts`; FTS `packages/db/src/migrations/018-fts-omni.ts`.
 - **Dependencies:** IDE-111; the owning planning area for what a project becomes downstream.
 - **Acceptance:**
@@ -49,5 +49,5 @@ Header: repo checked at commit 57ec4eb of `docs/product-spec-1`. Template: `../0
   - [ ] The wrong-target link (`/courses`) is recorded as a gap until a projects page exists.
 - **Test plan:** repository test for the inserted row; search test that a promoted project is findable; manual click-through showing the link lands on `/courses`.
 - **Sources:** repo verified at 57ec4eb: `packages/db/src/schema.ts`, `packages/db/src/repos/ideas.ts`, `packages/db/src/repos/search.ts`, `packages/db/src/sync.ts`, `packages/db/src/migrations/018-fts-omni.ts`.
-- **Baseline:** [~] the table, writer, sync mapping and search indexing ship; there is no reading UI and the search hit links to the wrong page.
+- **Baseline:** [x] implemented: the table, writer, sync mapping, search indexing, the reading route and list (`listPromotedProjects`, `PromotedProjects.tsx`). The search hit already pointed at `/ideas` on main, not `/courses` as this entry said; it now carries the project id.
 - **Arabic and RTL:** milestone labels are English strings in JSON; no direction-specific behavior.

@@ -121,8 +121,18 @@ Name-collision risk grows with every domain; nothing is tree-shakeable.
 collision immediately materialized: `normalizeAnswer` exists in both
 `cards.ts` and `practice/text.ts`, so the root barrel needed an explicit
 resolution (kept the pre-existing `./cards` binding; the
-`@learning-hub/core/practice` subpath keeps its own). `export *` stays
-(no demonstrated tree-shaking need).
+`@learning-hub/core/practice` subpath keeps its own). `export *` stays.
+
+Tree-shaking is now demonstrated, and the missing half was the declaration:
+`packages/core/package.json` declared no `sideEffects`, so the ESM default
+("may have side effects") kept every module the barrel re-exported, and the
+barrel cost 3,222,306 B of eager reach for a one-symbol import against
+2,382,816 B for the deep import of the same module (esbuild 0.28.2, a static
+upper bound, not browser bytes). Declaring `"sideEffects": false` there is the
+one line that lets a bundler drop an unused re-export;
+`scripts/check-perf-budget.mjs` now reads that declaration instead of assuming
+it, and `apps/web` still declares none, which is why the four eager findings in
+`scripts/perf-eager-baseline.json` are `direct` rather than `indirect`.
 
 ### TD-08 · FIXED (#78 + #PR-C) — 6 of 7 wrapped, 1 documented exception
 
@@ -186,6 +196,63 @@ drifted numbers corrected across `PROJECT_ARCHITECTURE.md`,
 27), 47 repos (was 40), 10 card formats (was 8, list corrected), PBKDF2
 210k iterations (was 100k), Node 24, AI SDK 7, 300+ test files. Where cheap,
 doc claims stay next to registry tests that fail when the code moves.
+
+### TD-14 · OPEN (waits for a measured number) — the core barrel's Node-only edges are lazy, and their bundle cost is unmeasured
+
+`packages/core/src/index.ts` is imported by every web page, so anything it
+reaches through a **static** `import`/`export` lands in the browser graph.
+Measured on 2026-12-02 with `npm run check:client-graph` (added in the same
+change): **zero static Node-only edges**. Every Node-only dependency is reached
+through `await import()` inside a function, i.e. an async chunk, not a static
+pull:
+
+| Edge                                 | Where it is imported                                               |
+| ------------------------------------ | ------------------------------------------------------------------ |
+| `@learning-hub/db`                   | `ai/settings.ts:13-14` (`await import('@learning-hub/db')`)        |
+| `better-sqlite3`                     | `anki.ts:1123` (Node default opener, deliberately lazy)            |
+| `node:fs` / `node:path` / `node:url` | `plugin-loader.ts:252-254` (directory scanning, deliberately lazy) |
+
+**This is not a correctness problem, and the CI evidence says so.** The
+`Production build` job passed on `28546f3d6` (run `46720945909`, 2026-12-01
+18:58Z) and on `bba216c78` (run `46706721425`, 17:44Z), both with these edges
+present. The app builds. Nothing here is a P0.
+
+**What is missing is the number.** Whether those three async chunks cost a
+client anything needs a real Next production build's chunk report. That cannot
+be produced in this workspace (2 GB box, the Next build OOMs). CI is back on
+push to main only (`0929d3bf`: no `pull_request` trigger), so the
+`Production build` job runs after a merge rather than on a PR head, and its log
+is where a real chunk report would come from if the job printed one. An esbuild
+probe on the i18n subpath entry measured 1,550,876 raw / 280,162 gzip,
+indicative of that subpath only, **not** a Next build and not attributable to
+these edges.
+
+**Trigger to start the work:** a measured client chunk for `@learning-hub/db`,
+`better-sqlite3` or `node:fs` in a real build, large enough to matter. Until
+then this stays deferred: the lazy imports are the intended design (they are
+what lets `media.ts`, `anki.ts` and `plugin-loader.ts` degrade gracefully in a
+browser), so removing them without a measured cost is churn.
+
+**What whoever picks this up will hit.** The obvious first move — drop the
+`settings` re-export from `ai/index.ts` and repoint `apps/web/src/lib/ai.ts`
+plus `apps/mcp/src/tools/ideas.ts` at `ai/settings` — fails typecheck, because
+`media.ts:9` imports the same symbol through `./ai`:
+
+```
+packages/core/src/media.ts(9,10): error TS2305: Module '"./ai"' has no exported member 'getActiveAIClientFromDb'.
+```
+
+`media.ts:9` imports `getActiveAIClientFromDb` through `./ai`, and `media.ts` is
+exported from the barrel (`index.ts:59`), so the injection refactor has to touch
+`media.ts` and the two spies in `packages/core/tests/media.test.ts:94,130` in
+the same change.
+
+**Guard shipped:** `scripts/check-client-graph.mjs` walks the static graph from
+the barrel, prints the chain that reaches any Node-only module, and exits 1 on a
+static edge (verified by planting `import { db } from '@learning-hub/db'` in
+`media.ts`: exit 1, `index.ts -> media.ts -> @learning-hub/db`). `--strict`
+also fails on the lazy edges. Acceptance for this item is
+`npm run check:client-graph --strict` exiting 0.
 
 ## FIXED (evidence)
 
