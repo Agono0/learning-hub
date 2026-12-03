@@ -211,6 +211,24 @@ export { enqueue } from './leagues'
 export { type SearchHit, restoreFromTrash } from './tasks'
 export { type RetentionPlan, planRetention } from './retention/schedule'
 export { type EnqueueResult } from './local-sync/session-queue'
+
+// The co-editing lane wrote its own copies of seven names core already owns, and a star for its
+// barrel made this file ambiguous: seven TS2308 the moment the unit branch merges. The star stays,
+// because a star is how a new export under collaborative/ reaches this barrel without anyone
+// remembering to add it here, and a collision that does occur is a loud compile error rather than a
+// silent miss. The pins below are the loud error's answer, and the next one is answered the same way.
+// Each owner is the module that had the name before the co-editing work and whose callers already
+// reach for it; collaborative/'s own copies stay reachable as '@learning-hub/core/collaborative',
+// which is where the co-editing surfaces import them from.
+export { type SessionPhase } from './focus/session'
+export { type SessionMode } from './review'
+export { type SessionRecord } from './successive-relearning/successive-relearning-engine'
+export { type UndoEntry } from './tasks/undo'
+export { type JoinResult } from './knowledge-graph/compute-cache'
+export { SessionRegistry } from './local-sync/session'
+// The signed-request window has one home, and the co-editing session imports it from there rather
+// than declaring a second copy: a signed-request window is not a display string.
+export { SIGNED_REQUEST_WINDOW_MS } from './identity-crypto'
 export * from './exam-sim'
 export * from './settings/appearance'
 export * from './settings/font-assets'
