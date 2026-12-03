@@ -507,6 +507,11 @@ export function PageWorkspace() {
     await refresh(workspaceId)
   }
   const readOnly = Boolean(detail?.legacyNoteId || detail?.page.locked || detail?.page.deletedAt)
+  /**
+   * A restore from history replaces the whole body, so co-editing is held off for its duration and the
+   * page says why (COL-010 rule 8). The switch itself is the workspace's; this is the page-level hold.
+   */
+  const [restoringHistory, setRestoringHistory] = useState(false)
   // The block surface replaces the Markdown body for live pages; a locked page, a trashed page and a
   // legacy note keep the read-only Markdown view they had.
   const blocksOn = blocksEditorEnabled() && !readOnly
@@ -522,6 +527,11 @@ export function PageWorkspace() {
         </p>
         <h1 className="mt-2 text-3xl font-semibold">{tr('pagesWs.title')}</h1>
         <p className="mt-2 max-w-2xl text-sm opacity-70">{tr('pagesWs.intro')}</p>
+        {restoringHistory && (
+          <p role="status" data-testid="collab-paused-for-restore" className="mt-3 text-sm">
+            {tr('collab.live.pausedForRestore')}
+          </p>
+        )}
       </header>
       {error && (
         <p role="alert" className="mb-4 rounded-xl border border-rose-400 p-3 text-sm">
@@ -967,6 +977,7 @@ export function PageWorkspace() {
                       workspaceId={workspaceId}
                       revision={bodyRevision}
                       readOnly={readOnly}
+                      collabPaused={restoringHistory}
                     />
                   ) : (
                     <>
@@ -1128,6 +1139,7 @@ export function PageWorkspace() {
                       refreshKey={detail.page.updatedAt}
                       restoreBlocked={Boolean(detail.legacyNoteId || detail.page.locked)}
                       hasUnsavedChanges={dirty}
+                      onRestoringChange={setRestoringHistory}
                       onRestored={() => reloadAfterRestore(detail.page.id)}
                       t={tr}
                     />

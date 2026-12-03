@@ -22,6 +22,8 @@ export const en: Record<string, string> = {
   'collab.presence.failed': 'Presence is unavailable right now. Your edits are not affected.',
   'collab.presence.loading': 'Checking who is here',
   'collab.live.title': 'Live editing',
+  'collab.live.pausedForRestore':
+    'Live editing is off while this page is being restored from its history.',
   'collab.live.hint':
     'Text edits show up for other people on this page as you type. Turn it off to go back to saving when you leave a block.',
   'collab.live.no-permission':
@@ -147,6 +149,7 @@ export const ar: Record<string, string> = {
   'collab.presence.failed': 'الحضور غير متاح الآن. تعديلاتك لا تتأثر.',
   'collab.presence.loading': 'جار التحقق من الموجودين',
   'collab.live.title': 'التحرير المباشر',
+  'collab.live.pausedForRestore': 'التحرير المباشر متوقف أثناء استعادة الصفحة من سجلها.',
   'collab.live.hint':
     'تظهر تعديلات النص للآخرين في هذه الصفحة أثناء الكتابة. أوقفه للعودة إلى الحفظ عند مغادرة الكتلة.',
   'collab.live.no-permission':

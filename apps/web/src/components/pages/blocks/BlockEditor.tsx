@@ -153,6 +153,7 @@ export function BlockEditor({
   workspaceId,
   revision = 0,
   readOnly = false,
+  collabPaused = false,
 }: {
   pageId: string
   workspaceId: string
@@ -164,6 +165,13 @@ export function BlockEditor({
    * read-only client has no local edit to send, which is the state rule 3 describes.
    */
   readOnly?: boolean
+  /**
+   * Co-editing is off for this page right now even though the workspace switch is on (COL-010 rule 8):
+   * a page whose history is being restored has its whole body replaced, so a live session would be
+   * reconciling operations against a tree that is about to be swapped underneath it. The page shows
+   * the reason; this only stops the session and the cursor channel from running.
+   */
+  collabPaused?: boolean
 }) {
   const [blocks, setBlocks] = useState<Block[]>([])
   const [error, setError] = useState<string | null>(null)
@@ -798,10 +806,14 @@ export function BlockEditor({
   const collab = useCollabSession({
     workspaceId,
     pageId,
-    enabled: liveFlag.live && loaded,
+    enabled: liveFlag.live && loaded && !collabPaused,
     onRemoteText: receiveRemoteText,
   })
-  const cursors = useRemoteCursors({ workspaceId, pageId, enabled: liveFlag.live && loaded })
+  const cursors = useRemoteCursors({
+    workspaceId,
+    pageId,
+    enabled: liveFlag.live && loaded && !collabPaused,
+  })
   // Who else is in a row right now, as the soft hint COL-006 asks for. Advisory: it never blocks a
   // keystroke and it is empty unless live editing is on and someone else is in the row.
   const hints = hintsByBlock(cursors.cursors, {

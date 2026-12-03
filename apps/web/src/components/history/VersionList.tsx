@@ -55,6 +55,12 @@ interface Props {
   /** The page's translator; without one the panel renders its English defaults. */
   t?: Translate
   onRestored: () => Promise<void>
+  /**
+   * Told when a restore starts and finishes. The page uses it to hold co-editing off for the whole
+   * restore (COL-010 rule 8): the body is replaced wholesale, so a live session must not be running
+   * against it while that happens.
+   */
+  onRestoringChange?: (restoring: boolean) => void
 }
 
 export function VersionList({
@@ -64,6 +70,7 @@ export function VersionList({
   restoreBlocked,
   hasUnsavedChanges,
   onRestored,
+  onRestoringChange,
   t,
 }: Props) {
   const { ask, confirmDialog } = useConfirm()
@@ -147,15 +154,20 @@ export function VersionList({
       destructive: true,
     })
     if (!ok) return
-    await run(async () => {
-      const r = await restoreHistoryVersion(pageId, workspaceId, version)
-      await onRestored()
-      await load()
-      setNotice(
-        `Restored version ${r.restoredVersion} as version ${r.version}: ${r.blocksAdded} added, ${r.blocksReplaced} changed, ${r.blocksRemoved} removed.` +
-          (r.restoredFromTrash ? ' The page was moved out of the trash.' : ''),
-      )
-    })
+    onRestoringChange?.(true)
+    try {
+      await run(async () => {
+        const r = await restoreHistoryVersion(pageId, workspaceId, version)
+        await onRestored()
+        await load()
+        setNotice(
+          `Restored version ${r.restoredVersion} as version ${r.version}: ${r.blocksAdded} added, ${r.blocksReplaced} changed, ${r.blocksRemoved} removed.` +
+            (r.restoredFromTrash ? ' The page was moved out of the trash.' : ''),
+        )
+      })
+    } finally {
+      onRestoringChange?.(false)
+    }
   }
 
   const label = (v: number) => `version ${v}`
