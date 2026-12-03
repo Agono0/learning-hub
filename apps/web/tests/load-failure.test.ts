@@ -4,6 +4,7 @@
  */
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { inboxEmptyState } from '@learning-hub/core/capture/inbox-empty'
 import { loadFailureNotice } from '../src/lib/load-failure'
 
 const read = (rel: string) => readFileSync(new URL(rel, import.meta.url), 'utf8')
@@ -56,7 +57,19 @@ describe('a failed load is not an empty page', () => {
   it('the inbox does not read as empty when the load failed', () => {
     const page = read('../app/inbox/page.tsx')
     expect(page).toContain('what="your inbox"')
-    expect(page.indexOf('items.isError')).toBeLessThan(page.indexOf('Nothing here'))
+    // The empty state comes from inboxEmptyState(), so the anchor is a call to the imported
+    // function, not a copy of any sentence it ends up showing. Both anchors must exist: an
+    // indexOf of -1 would make the ordering check below pass or fail for no reason.
+    const failed = page.indexOf('items.isError')
+    const empty = page.indexOf(`${inboxEmptyState.name}(`)
+    expect(failed).toBeGreaterThan(0)
+    expect(empty).toBeGreaterThan(0)
+    // The failure branch is reached first, so the empty state can only mean empty.
+    expect(failed).toBeLessThan(empty)
+    // And the state it guards is a real one: an empty, settled inbox does show an ending, which
+    // is exactly what a failed load must never be allowed to reach.
+    const zero = { new: 0, accepted: 0, deferred: 0, discarded: 0, clearedToday: 0 }
+    expect(inboxEmptyState({ loading: false, filterActive: false, counts: zero }).show).toBe(true)
   })
 
   it('the focus metrics section does not report zero minutes when the read failed', () => {
