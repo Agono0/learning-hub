@@ -242,7 +242,7 @@ export default function AnalyticsPage() {
                     style={{ width: `${Math.round(c.v)}%` }}
                   />
                 </div>
-                <span className="w-8 text-right tabular-nums text-faint">{Math.round(c.v)}</span>
+                <span className="w-8 text-end tabular-nums text-faint">{Math.round(c.v)}</span>
               </div>
             ))}
           </div>
@@ -332,7 +332,7 @@ export default function AnalyticsPage() {
         </div>
 
         {d?.calibrationMetrics?.interpretation && (
-          <p className="text-xs text-faint border-l-2 border-indigo-500/60 pl-2.5">
+          <p className="text-xs text-faint border-s-2 border-indigo-500/60 ps-2.5">
             {d.calibrationMetrics.interpretation}
           </p>
         )}
@@ -421,21 +421,21 @@ export default function AnalyticsPage() {
         {d?.calibrationNote && (
           <p className="text-xs text-status-warning-text">{d.calibrationNote}</p>
         )}
-        <table className="w-full text-left text-xs">
+        <table className="w-full text-start text-xs">
           <thead className="text-tertiary">
             <tr>
-              <th className="py-1 pr-3">predicted</th>
-              <th className="py-1 pr-3">actual</th>
-              <th className="py-1 pr-3">n</th>
+              <th className="py-1 pe-3">predicted</th>
+              <th className="py-1 pe-3">actual</th>
+              <th className="py-1 pe-3">n</th>
               <th className="py-1">read</th>
             </tr>
           </thead>
           <tbody className="text-secondary">
             {(d?.calibration ?? []).map((c) => (
               <tr key={c.bucket} className="border-t border-neutral-200 dark:border-(--hub-border)">
-                <td className="py-1.5 pr-3 tabular-nums">{c.bucket}</td>
-                <td className="py-1.5 pr-3 tabular-nums">{pct(c.actual)}</td>
-                <td className="py-1.5 pr-3 tabular-nums">{c.n}</td>
+                <td className="py-1.5 pe-3 tabular-nums">{c.bucket}</td>
+                <td className="py-1.5 pe-3 tabular-nums">{pct(c.actual)}</td>
+                <td className="py-1.5 pe-3 tabular-nums">{c.n}</td>
                 <td className="py-1 text-tertiary">
                   {c.n === 0
                     ? 'no data'

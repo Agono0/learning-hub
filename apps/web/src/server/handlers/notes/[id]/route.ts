@@ -5,6 +5,7 @@
 import { z } from 'zod'
 import { deleteNote, getNoteDetail, logDeletion, updateNote } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const patchNoteSchema = z.object({
   title: z.string().optional(),
@@ -17,15 +18,17 @@ const patchNoteSchema = z.object({
   status: z.enum(['inbox', 'project', 'area', 'resource', 'archive']).optional(),
 })
 
-export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> }) {
+export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
+  requirePrincipal(req)
   const { id } = await ctx.params
   const noteId = Number(id)
   const detail = getNoteDetail(noteId)
   if (!detail) return Response.json({ error: 'not found' }, { status: 404 })
   return Response.json(detail)
-}
+})
 
 export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
+  requirePrincipal(req)
   const { id } = await ctx.params
   const noteId = Number(id)
   const body = await readJson(req, patchNoteSchema)
@@ -40,7 +43,8 @@ export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id:
   })
 })
 
-export const DELETE = withRoute(async (_req: Request, ctx: { params: Promise<{ id: string }> }) => {
+export const DELETE = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
+  requirePrincipal(req)
   const { id } = await ctx.params
   const noteId = Number(id)
   const detail = getNoteDetail(noteId)

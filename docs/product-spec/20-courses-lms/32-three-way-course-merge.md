@@ -77,7 +77,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Gro
   - [ ] An acknowledge is required.
 - **Test plan:** a remove-move test; a recompute test; an acknowledge test.
 - **Sources:** `packages/core/src/curriculum/authoring/merge.ts:441`.
-- **Baseline:** `[x]` the function exists, the acknowledge is `[ ]`.
+- **Baseline:** `[x]` the function exists. `[x]` the acknowledge gate: `packages/core/src/curriculum/authoring/merge-ack.ts`, shown on `/course-authoring/hand-marks`. `[ ]` the existing merge view on `/course-authoring` does not call it yet.
 - **Arabic and RTL:** The list is in the document language plus the UI language.
 
 ### LMS-280 A merge never revives a deleted skill

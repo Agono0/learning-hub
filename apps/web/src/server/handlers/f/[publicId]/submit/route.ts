@@ -12,6 +12,8 @@
 import { z } from 'zod'
 import {
   countAbuseEvent,
+  getAttempt,
+  markAttemptSubmitted,
   createStoredExecutor,
   dispatchFormSubmission,
   claimUploads,
@@ -28,12 +30,14 @@ import {
   updateForm,
 } from '@learning-hub/db'
 import {
+  attemptState,
   bodyKey,
-  closureStatus,
   identityKey,
   identityVerdict,
   issueChallenge,
   parseOneResponseMode,
+  formPhase,
+  submittedBy as sentBy,
   validateSubmission,
   verifyChallenge,
 } from '@learning-hub/core/forms'
@@ -67,6 +71,8 @@ const bodySchema = z.object({
     })
     .optional(),
   solution: z.string().max(100).optional(),
+  /** The timed attempt this submission belongs to (TMF-001 rule 2). */
+  attemptToken: z.string().max(200).optional(),
   /** Staged uploads to attach (FFM-006); any bad id refuses the whole submission. */
   uploadIds: z.array(z.string().max(100)).max(25).optional(),
 })
@@ -85,14 +91,22 @@ export const POST = withRoute(async (req: Request) => {
     return Response.json({ error: 'The submission could not be accepted' }, { status: 400 })
   }
 
-  // FRS-008: a closed form accepts nothing (rule 4); a count close races
-  // are settled by the accepted count at write time (rule 6).
-  const closure = closureStatus(form as never, countSubmissions(form.id), new Date().toISOString())
-  if (!closure.open) {
-    if (form.state !== 'closed' && closure.reason)
-      updateForm(form.id, { state: 'closed', closedReason: closure.reason })
+  // SOP-001 rule 2 and FRS-008, decided in one place and shared with the
+  // public read: a scheduled form refuses before its moment and never becomes
+  // closed, because it opens by itself when the moment arrives. A closed form
+  // accepts nothing (rule 4); count-close races are settled by the accepted
+  // count at write time (rule 6).
+  const phase = formPhase(form as never, countSubmissions(form.id), new Date().toISOString())
+  if (phase.phase === 'scheduled')
     return Response.json(
-      { error: 'This form is closed', reason: closure.reason ?? 'switch' },
+      { error: 'This form has not opened yet', code: 'not_open', opensAt: form.opensAt },
+      { status: 409 },
+    )
+  if (phase.phase === 'closed') {
+    if (form.state !== 'closed' && phase.reason)
+      updateForm(form.id, { state: 'closed', closedReason: phase.reason })
+    return Response.json(
+      { error: 'This form is closed', reason: phase.reason ?? 'switch' },
       { status: 410 },
     )
   }
@@ -192,6 +206,37 @@ export const POST = withRoute(async (req: Request) => {
     )
   }
 
+  // TMF-001 rules 2 to 4: a timed attempt's clock is read from the record, and
+  // the response is marked as a timeout when the clock got there first. The
+  // attempt is spent only once the row exists, so a validation error never
+  // costs the respondent their window.
+  let timing: {
+    startedAt: string
+    submittedBy: 'person' | 'timeout'
+    extensionMinutes: number
+  } | null = null
+  if (body.attemptToken) {
+    const attempt = getAttempt(body.attemptToken)
+    if (!attempt)
+      return Response.json(
+        { error: 'This attempt is no longer open', code: 'attempt_spent' },
+        { status: 409 },
+      )
+    const state = attemptState(
+      {
+        minutes: attempt.minutes,
+        startedAt: attempt.startedAt,
+        extensionMinutes: attempt.extensionMinutes,
+      },
+      new Date().toISOString(),
+    )
+    timing = {
+      startedAt: attempt.startedAt,
+      submittedBy: sentBy(state),
+      extensionMinutes: attempt.extensionMinutes,
+    }
+  }
+
   const outcome = recordSubmission({
     formId: form.id,
     // FFM-008 rule 3: the submission records the version it was made against.
@@ -202,7 +247,12 @@ export const POST = withRoute(async (req: Request) => {
     // FRS-006 rule 3: an anonymous submission records no account id.
     submitterAccountId:
       settings.identity === 'signed-in' ? (body.submitterAccountId ?? null) : null,
+    startedAt: timing?.startedAt ?? null,
+    submittedBy: timing?.submittedBy ?? null,
+    extensionMinutes: timing?.extensionMinutes ?? null,
   })
+  if (body.attemptToken && outcome.kind === 'created')
+    markAttemptSubmitted(body.attemptToken, new Date().toISOString())
   if (outcome.kind === 'conflict')
     return Response.json(
       { error: 'This submission conflicts with an earlier one' },
@@ -252,6 +302,9 @@ export const POST = withRoute(async (req: Request) => {
       duplicate: outcome.kind === 'duplicate',
       reference: submission.id,
       submittedAt: submission.createdAt,
+      // TMF-001 rule 4: the page tells a respondent when the clock, not the
+      // person, sent the answers they had written.
+      submittedBy: outcome.submission.submittedBy ?? null,
       token: outcome.kind === 'created' ? outcome.token : undefined,
     },
     { status: outcome.kind === 'created' ? 201 : 200 },
