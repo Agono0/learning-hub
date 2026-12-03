@@ -157,3 +157,18 @@ export { supportBundle } from './outage'
 export { notificationPayload } from './links'
 export { destroyWorkspaceKey } from './key-destruction'
 export { type Part } from './dual-control'
+export * from './offline-state'
+export * from './waiting-actions'
+export * from './key-state'
+export * from './errors'
+export * from './resume'
+export * from './ceremony'
+export * from './support-bundle'
+// Main's modules exported these names before this lane's star exports repeated them; the
+// originals keep the package-level names (the pattern this barrel already uses above), and
+// this lane's versions stay reachable from './offline-state', './waiting-actions',
+// './ceremony', './support-bundle' and './key-state'.
+export { OFFLINE_LIMITS } from './offline'
+export { WAITING_LIST_CAP, type CachedKeyState, type CeremonyMarker, OFFLINE_BACKOFF_AFTER_MS, HEALTH_CACHE_MS, SPINNER_MAX_MS, firstUnlockNeedsService, remoteOnlyRow, shortCode } from './outage'
+export { type NextStep } from './limits'
+export { type SupportBundle } from './chain'
