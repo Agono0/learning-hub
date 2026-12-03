@@ -1,6 +1,6 @@
 # 12.37 What an account deletion leaves in a shared workspace
 
-Repo facts checked at commit 37105ab against `packages/db/src/schema.ts` (author and owner columns on notes, comments, decks and attachments), HIS-294 (attribution after you leave), COL-214 (ownership when a member is removed), COL-183 (transferring ownership), HIS-203 (retention and export). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
+Repo facts checked at commit 9e1c04be4 (origin/main, read 02:07:17 EET, 2026-12-02) against `workspacePages` (`packages/db/src/schema.ts:3528`, which has no owner and no author column) and `pageWorkspaces` (`:3519`, also with no owner), `workspaceMembers` (`:3905`, carrying `displayName`, `removedAt`, `removalBranch` and `actorId`, with the state union `active | invited | suspended` in `packages/core/src/workspace/members.ts:25`), the removal decisions in `packages/core/src/workspace/removal.ts` (`REMOVAL_BRANCHES` at :25, `REMOVAL_RESTORE_DAYS` at :29, `decideMemberRemoval` at :40, `decideContentDelete` and `removedMemberLabel` were at :88 and :110 and were deleted in #1714 because nothing called them; `decideSelfDemotion` stays), the ownership decisions in `packages/core/src/workspace/ownership.ts` (`decideOwnershipTransfer` at :47, `refuseOwnerLeave` at :93, `planOwnerlessHold` at :111), their writers in `packages/db/src/repos/workspace-admin.ts` (`removeMember` at :417, `transferOwnership` at :471), the comment tables (`commentThreads` at :4470 with `createdBy`, `commentComments` at :4501 with `authorId`, `commentMentions` at :4521 with `userId` and `notifiedAt`), HIS-294 (attribution after you leave), COL-214 (ownership when a member is removed), COL-183 (transferring ownership), HIS-203 (retention and export). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 A member can delete their account. In a shared workspace their pages, comments and decks stay with other people, and nobody has stated what happens to their name, their ownership and their content. These entries state it, because the alternative is a workspace full of unnamed pages.
 
@@ -27,7 +27,7 @@ A member can delete their account. In a shared workspace their pages, comments a
   - [ ] Two counts are stated.
 - **Test plan:** unit tests over the deletion path; a last-owner test; a count test.
 - **Sources:** none external.
-- **Baseline:** [ ] No stated behaviour exists for shared content when an account is deleted.
+- **Baseline:** [~] Behaviour is stated for removing a member, not for deleting an account. `decideMemberRemoval` (`packages/core/src/workspace/removal.ts:40`) names the three branches over the member's private pages, `REMOVAL_RESTORE_DAYS` (:29) states the 30-day support restore, and `removeMember` (`packages/db/src/repos/workspace-admin.ts:417`) writes `removedAt` and `removalBranch` on the member row. The last owner's account deleted outside a transfer is stated as `planOwnerlessHold` (`packages/core/src/workspace/ownership.ts:111`): the workspace goes read-only and waits for support, and no existing member gains powers. Nothing calls it. There is no account deletion path at all: `packages/core/src/account/` does not exist, and a grep over `packages` and `apps` for `deleteAccount|deleteUser|account\.deleted` returns nothing (control: the same grep shape returns `transferOwnership` at `packages/db/src/repos/workspace-admin.ts:471`).
 - **Arabic and RTL:** The stored attribution keeps its own direction; counts use Western digits.
 
 ### HIS-431 The name that remains
@@ -53,7 +53,7 @@ A member can delete their account. In a shared workspace their pages, comments a
   - [ ] An address-like name becomes a neutral label.
 - **Test plan:** unit tests per rule; an owner-rewrite test; a label test.
 - **Sources:** none external; the neutral-label rule is our proposal.
-- **Baseline:** [~] Authored rows store an author id only; no stored display name survives deletion.
+- **Baseline:** [~] Authored rows store an actor id and never a name, and the only name that survives sits on the member row. `commentComments` (`packages/db/src/schema.ts:4501`) stores `authorId` and `commentThreads` (:4470) stores `createdBy`, both written as the constant `LOCAL_ACTOR_ID = 'local'` (`apps/web/src/server/handlers/pages/_collab.ts:19`); `workspacePages` (:3528) stores neither. `workspaceMembers` (:3905) keeps `displayName` after removal, and `removedMemberLabel`, which composed `<name> (removed member)` from it, was deleted in #1714 because it had no call site; the rendering is still unbuilt. No `attributionName` or `attribution_name` column exists anywhere (grep over `packages` and `apps`, control: the same shape finds `removeMember` at `packages/db/src/repos/workspace-admin.ts:417`).
 - **Arabic and RTL:** The neutral label is Arabic-ready; stored names keep their own direction.
 
 ### HIS-432 Ownership of a deleted member's pages
@@ -79,7 +79,7 @@ A member can delete their account. In a shared workspace their pages, comments a
   - [ ] Decks follow the same rule.
 - **Test plan:** unit tests over the reown; a permission test; a deck test.
 - **Sources:** none external.
-- **Baseline:** [ ] Ownership points at a member row and has no workspace fallback.
+- **Baseline:** [~] There is no member-owned page to re-own. `workspacePages` (`packages/db/src/schema.ts:3528`) has no owner column and `pageWorkspaces` (:3519) has none either, so a page already belongs to its workspace through `workspace_id`. What is member-scoped is the private-page branch of a removal: `decideMemberRemoval` (`packages/core/src/workspace/removal.ts:40`) makes the admin name transfer, archive or delete, and refuses a transfer to someone who is not a member. No `ownerKind` or `owner_kind` column exists anywhere (grep, control: the same shape finds `removalBranch` written at `packages/db/src/repos/workspace-admin.ts:417`).
 - **Arabic and RTL:** The author label is Arabic-ready.
 
 ### HIS-433 Comments and threads after a deletion
@@ -105,7 +105,7 @@ A member can delete their account. In a shared workspace their pages, comments a
   - [ ] Quoted text is kept.
 - **Test plan:** unit tests per rule; a mention test; a thread test.
 - **Sources:** none external.
-- **Baseline:** [ ] No stated behaviour exists for mentions of a deleted member.
+- **Baseline:** [~] Mentions are stored and the removed-member label is stated, and nothing joins the two. `commentMentions` (`packages/db/src/schema.ts:4521`) stores `userId` and `notifiedAt`, written in `packages/db/src/repos/comments.ts` at :249 and read for un-notified mentions at :313; no reader consults `workspace_members.removedAt`. `removedMemberLabel` was the stated rendering; it had no call site and was deleted in #1714, so the rendering is unbuilt.
 - **Arabic and RTL:** The mention renders in the sentence's own direction.
 
 ### HIS-434 What the account's own history shows
@@ -131,7 +131,7 @@ A member can delete their account. In a shared workspace their pages, comments a
   - [ ] No export exists after deletion.
 - **Test plan:** unit tests over the window; an activity test; a negative test.
 - **Sources:** none external; the 30-day window is our proposal.
-- **Baseline:** [ ] The account deletion path states nothing about personal history or shared activity entries.
+- **Baseline:** [ ] No account deletion path exists, so there is nothing that could state this. The nearest stated behaviour is the workspace delete in `packages/core/src/workspace/delete.ts`: `WORKSPACE_DELETE_GRACE_DAYS` at :24, and `DELETE_COMPLETION_EFFECTS` at :91 with `recordDrops: 'all content'` and `recordKeeps: ['workspace_id', 'completed_at', 'actor']`. That object is the workspace, not the account, and it says nothing about the export window this entry proposes.
 - **Arabic and RTL:** The window sentence uses Western digits.
 
 ### HIS-435 A member who deletes and returns
@@ -157,5 +157,5 @@ A member can delete their account. In a shared workspace their pages, comments a
   - [ ] The contributions list starts empty.
 - **Test plan:** unit tests per rule; a reattribution test.
 - **Sources:** none external.
-- **Baseline:** [ ] No rule exists for a member who deletes and returns.
+- **Baseline:** [ ] No rule exists for a returning member, and the schema makes the naive case a collision: `uniqueIndex('workspace_members_ws_email_idx').on(t.workspaceId, t.email)` (`packages/db/src/schema.ts:3931`) means a new account with the same email in the same workspace conflicts with the removed row, which stays in place with `removedAt` set and its state left `active` (`packages/db/src/repos/workspace-admin.ts:417`).
 - **Arabic and RTL:** Names keep their own direction.
