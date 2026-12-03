@@ -71,6 +71,10 @@ export const en: Record<string, string> = {
   'c4.lock.shortcut': '{key} opens the same question',
   'c4.lock.endedEarly': 'The record says this session ended early.',
   'c4.lock.kept': 'The time so far is kept: {minutes}.',
+  'c4.lock.noExitHere': 'This lock belongs to another device. It can only be ended there.',
+  'c4.lock.joinRoom': 'I am in a study room',
+  'c4.lock.leaveRoom': 'Leave the room',
+  'c4.lock.guestContinues': 'The room ended. Your own session keeps running.',
   'c4.lock.floors':
     'Focus ring at least {px} px and {contrast} to 1, body text at least {body} px.',
   'ambient.lock.exit-question': 'End this session?',
@@ -169,6 +173,10 @@ export const ar: Record<string, string> = {
   'c4.lock.shortcut': '{key} يفتح السؤال نفسه',
   'c4.lock.endedEarly': 'يقول السجل إن هذه الجلسة انتهت مبكرًا.',
   'c4.lock.kept': 'يُحفظ الوقت المنقضي: {minutes}.',
+  'c4.lock.noExitHere': 'هذا القفل يخص جهازًا آخر. لا يُنهى إلا هناك.',
+  'c4.lock.joinRoom': 'أنا داخل غرفة دراسة',
+  'c4.lock.leaveRoom': 'اترك الغرفة',
+  'c4.lock.guestContinues': 'انتهت الغرفة. جلستك أنت تستمر.',
   'c4.lock.floors':
     'حلقة التركيز {px} بكسل على الأقل وبتباين {contrast} إلى ١، ونص المتن {body} بكسل على الأقل.',
   'ambient.lock.exit-question': 'أنهِ هذه الجلسة؟',

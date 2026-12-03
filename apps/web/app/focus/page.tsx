@@ -462,12 +462,13 @@ export default function FocusPage() {
   }, [])
 
   const endSession = useCallback(
-    async (completed: boolean, leakCount: number) => {
+    async (completed: boolean, leakCount: number, keepElapsed = true) => {
       if (!session || endingRef.current) return
       endingRef.current = true
       const startedAt = startedAtMs.current
       const spentMinutes = startedAt !== null ? (Date.now() - startedAt) / 60_000 : 0
-      const actualMinutes = Math.max(1, Math.round(spentMinutes * 10) / 10)
+      // "End" leaves the elapsed time out of the record; "end and keep" keeps it.
+      const actualMinutes = keepElapsed ? Math.max(1, Math.round(spentMinutes * 10) / 10) : 0
       try {
         const res = await apiSend<{ session: FocusSession; xpAwarded: number }>(
           `/api/focus/${session.id}`,
@@ -798,7 +799,12 @@ export default function FocusPage() {
 
       {/* The locked screen (spec 08 file 13): five elements, one shown shortcut, and
           an exit that asks a two-answer question. */}
-      <FocusLockPanel session={session} secondsLeft={secondsLeft} />
+      <FocusLockPanel
+        session={session}
+        secondsLeft={secondsLeft}
+        phase={lifecyclePhase}
+        onEnd={(keepTime) => void endSession(false, leaksRef.current, keepTime)}
+      />
 
       {xpToast && (
         <div className="celebrate rounded-xl border border-indigo-500/40 bg-indigo-500/10 px-4 py-2 text-sm text-indigo-300">
