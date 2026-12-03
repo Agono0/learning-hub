@@ -9,6 +9,7 @@ import React from 'react'
 import { Sparkles } from 'lucide-react'
 import { PageHeader } from '@/ui'
 import { UniversalIngestStudio } from '@/components/UniversalIngestStudio'
+import { ScanToCards } from '@/components/capture/ScanToCards'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 
 export default function UniversalIngestPage() {
@@ -24,6 +25,8 @@ export default function UniversalIngestPage() {
       />
 
       <UniversalIngestStudio />
+
+      <ScanToCards />
     </div>
   )
 }

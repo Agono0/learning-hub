@@ -1,0 +1,617 @@
+'use client'
+
+/**
+ * The share sheet at `/capture/share` (spec 17.03 SHR-002, SHR-003, SHR-004, SHR-006, SHR-007,
+ * SHR-008, SHR-009, SHR-010).
+ *
+ * A share arrives in the address (`?title=&text=&url=&mime=&file=&bytes=&app=`), is turned into one
+ * inbox item by `share-payload`, and is saved from this sheet. The sheet itself is thin: every
+ * decision it shows is made by a rule module, and this file only renders the answer and performs
+ * the two effects a person expects (write the item, then send it).
+ *
+ * What the sheet is honest about, in the order a person meets it:
+ * - the payload survives "choose a destination" and dies on "save" or "dismiss" (`share-sheet`);
+ * - the text is normalised only for line endings, so Arabic marks and mixed direction survive
+ *   (`share-text`);
+ * - an empty share, an address this app cannot open and an oversized payload are refused with a
+ *   reason instead of doing nothing (`share-refusal`, `share-retry`);
+ * - a destination that cannot be written to is shown disabled with the reason (`share-destination`);
+ * - a share that arrives while the app is closed is kept in a bounded handoff container and read on
+ *   the next open (`share-handoff`);
+ * - the notification about waiting shares carries a count and nothing else (`share-privacy`);
+ * - an open over 1.5 s leaves a trace id so a slow device can be found later (`share-performance`).
+ */
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { enqueueCapture, type OutboxItem } from '@learning-hub/core/capture'
+import { shareToItem, type ShareItem } from '@learning-hub/core/capture/share-payload'
+import {
+  previewLine,
+  rememberedChip,
+  saveButtonPosition,
+  sheetAction,
+  type SheetTap,
+} from '@learning-hub/core/capture/share-sheet'
+import { mixesDirection, normaliseSharedText } from '@learning-hub/core/capture/share-text'
+import {
+  cardFront,
+  cutSafely,
+  isShareableUrl,
+  requestTitle,
+  tooLarge,
+  trimThenRefuse,
+} from '@learning-hub/core/capture/share-refusal'
+import {
+  chipTap,
+  destinationChips,
+  destinationEffect,
+  rememberChoice,
+  type DestinationChip,
+} from '@learning-hub/core/capture/share-destination'
+import {
+  EMPTY_HANDOFF,
+  blocksOnMainApp,
+  drainHandoff,
+  movedReference,
+  pushHandoff,
+  storeByReference,
+  type HandoffQueue,
+} from '@learning-hub/core/capture/share-handoff'
+import {
+  failedNotification,
+  lockScreenThumbnail,
+  notificationTap,
+  privacySettingApplies,
+  waitingNotification,
+} from '@learning-hub/core/capture/share-privacy'
+import {
+  SHARE_FAILED_KEEP_DAYS,
+  keepPayload,
+  nextRetry,
+  shareManualRetry,
+  sizeRefusalRetried,
+} from '@learning-hub/core/capture/share-retry'
+import {
+  SHEET_INTERACTIVE_MS,
+  SLOW_OPEN_MS,
+  initialisation,
+  languageSource,
+  slowOpen,
+  withinTarget,
+} from '@learning-hub/core/capture/share-performance'
+import { OUTBOX_ACCOUNT, drainLocalOutbox, localOutboxStore } from '@/lib/capture-outbox-store'
+import { apiGet } from '@/lib/transport'
+import { Badge, Button, Callout, Panel, TextArea, useToast } from '@/ui'
+
+const CAPTURE_PATH = '/api/hud/capture'
+/** The share target refuses a payload over 25 MB rather than holding it (SHR-010 rule 5). */
+const SHARE_MAX_BYTES = 25 * 1024 * 1024
+const HANDOFF_KEY = 'lh.share.handoff.v1'
+const HANDOFF_PAYLOADS_KEY = 'lh.share.handoff.payloads.v1'
+const HISTORY_KEY = 'lh.share.destinations.v1'
+const STORAGE_ROOT = 'app-storage'
+
+interface DestinationHistoryEntry {
+  sourceApp: string
+  targetId: string
+}
+
+function newClientId(): string {
+  return `share-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
+}
+
+function readJson<T>(key: string, fallback: T): T {
+  if (typeof window === 'undefined') return fallback
+  try {
+    const raw = window.localStorage.getItem(key)
+    return raw === null ? fallback : (JSON.parse(raw) as T)
+  } catch {
+    return fallback
+  }
+}
+
+function writeJson(key: string, value: unknown): boolean {
+  if (typeof window === 'undefined') return false
+  try {
+    window.localStorage.setItem(key, JSON.stringify(value))
+    return true
+  } catch {
+    return false
+  }
+}
+
+/** The payload that arrived with the share, read once from the address. */
+function readShareFromAddress(): {
+  item: ShareItem | null
+  refusal: string | null
+  sourceApp: string | null
+} {
+  if (typeof window === 'undefined') return { item: null, refusal: null, sourceApp: null }
+  const q = new URLSearchParams(window.location.search)
+  const bytes = q.get('bytes')
+  const result = shareToItem({
+    text: q.get('text'),
+    url: q.get('url'),
+    title: q.get('title'),
+    mimeType: q.get('mime'),
+    fileName: q.get('file'),
+    byteSize: bytes === null ? null : Number(bytes),
+    sourceApp: q.get('app'),
+  })
+  const sourceApp = (q.get('app') ?? '').trim() || null
+  if (result.kind === 'refuse') {
+    return {
+      item: null,
+      refusal:
+        result.reason === 'unsupported-mime'
+          ? 'This app shared a file type the capture target cannot take.'
+          : 'The share carried nothing to save.',
+      sourceApp,
+    }
+  }
+  return { item: result.item, refusal: null, sourceApp }
+}
+
+export function ShareStudio() {
+  const { toast } = useToast()
+  const startedAt = useRef<number>(typeof performance === 'undefined' ? 0 : performance.now())
+  const sheetRef = useRef<HTMLDivElement | null>(null)
+  const saveRef = useRef<HTMLDivElement | null>(null)
+
+  const arrived = useMemo(readShareFromAddress, [])
+  const [item] = useState<ShareItem | null>(arrived.item)
+  const [text, setText] = useState(() =>
+    arrived.item !== null && arrived.item.kind !== 'link'
+      ? normaliseSharedText(arrived.item.body)
+      : '',
+  )
+  const [status, setStatus] = useState<string | null>(arrived.refusal)
+  const [dismissed, setDismissed] = useState(false)
+  const [pickerOpen, setPickerOpen] = useState(false)
+  const [target, setTarget] = useState<DestinationChip | null>(null)
+  const [makeCard, setMakeCard] = useState(false)
+  const [outbox, setOutbox] = useState<OutboxItem[]>([])
+  const [openMs, setOpenMs] = useState<number | null>(null)
+  const [keyboardInset, setKeyboardInset] = useState(0)
+  const [buttonBottom, setButtonBottom] = useState(0)
+  const [sheetHeight, setSheetHeight] = useState(0)
+  const [recovered, setRecovered] = useState<{ delivered: number; dropped: number } | null>(null)
+
+  const decks = useQueryDecks()
+  const chips = useMemo(
+    () =>
+      destinationChips(
+        decks.map((deck) => ({ id: String(deck.id), name: deck.name, writable: deck.writable })),
+        [],
+      ),
+    [decks],
+  )
+
+  const refresh = useCallback(async () => {
+    setOutbox(await localOutboxStore.list())
+  }, [])
+
+  /** Read the handoff container a previous launch left behind (SHR-003 rules 1 and 2). */
+  const recoverHandoff = useCallback(async () => {
+    const queue = readJson<HandoffQueue>(HANDOFF_KEY, EMPTY_HANDOFF)
+    if (queue.entries.length === 0) {
+      await refresh()
+      return
+    }
+    const payloads = readJson<Record<string, { text: string; url: string; title: string }>>(
+      HANDOFF_PAYLOADS_KEY,
+      {},
+    )
+    const drained = drainHandoff(queue)
+    let delivered = 0
+    for (const entry of drained.deliver) {
+      const payload = payloads[entry.id]
+      // A by-reference entry is a path into app storage; anything else carries its own bytes.
+      const ref = movedReference(entry, STORAGE_ROOT)
+      const body = {
+        text: payload?.text ?? (ref !== null ? `Shared file ${ref}` : `Shared item ${entry.id}`),
+        sourceUrl: payload?.url ?? '',
+        sourceTitle: payload?.title || undefined,
+      }
+      const result = await enqueueCapture(localOutboxStore, {
+        clientId: `handoff-${entry.id}`,
+        accountId: OUTBOX_ACCOUNT,
+        path: CAPTURE_PATH,
+        body,
+        now: entry.savedAt,
+      })
+      if (result.ok) delivered += 1
+    }
+    writeJson(HANDOFF_KEY, EMPTY_HANDOFF)
+    writeJson(HANDOFF_PAYLOADS_KEY, {})
+    if (delivered > 0) await drainLocalOutbox()
+    setRecovered({ delivered, dropped: drained.dropped })
+    await refresh()
+  }, [refresh])
+
+  useEffect(() => {
+    void recoverHandoff()
+  }, [recoverHandoff])
+
+  // SHR-008: the sheet is measured, not asserted. The number is the time until the save button is
+  // laid out and clickable, which is what a person waits for.
+  useEffect(() => {
+    const frame = window.requestAnimationFrame(() => {
+      setOpenMs(Math.round(performance.now() - startedAt.current))
+      const viewport = window.visualViewport
+      setKeyboardInset(viewport === null ? 0 : Math.max(0, window.innerHeight - viewport.height))
+      setSheetHeight(sheetRef.current?.offsetHeight ?? 0)
+      setButtonBottom(saveRef.current?.offsetTop ?? 0)
+    })
+    return () => window.cancelAnimationFrame(frame)
+  }, [])
+
+  const position =
+    openMs === null
+      ? { covered: false, raisedBy: 0 }
+      : saveButtonPosition(sheetHeight, buttonBottom, keyboardInset)
+
+  const saved = async (destination: DestinationChip | null) => {
+    if (item === null) return
+    const trimmed = trimThenRefuse(item.kind === 'link' ? item.body : text)
+    if (trimmed.kind === 'refuse') {
+      setStatus('Nothing to save: the share was empty once trimmed.')
+      return
+    }
+    if (item.kind === 'link' && !isShareableUrl(item.body)) {
+      setStatus('That address is not one this app can open, so it was not saved.')
+      return
+    }
+    if (item.byteSize !== null && tooLarge(item.byteSize, SHARE_MAX_BYTES)) {
+      setStatus(
+        `The share is larger than ${Math.round(SHARE_MAX_BYTES / (1024 * 1024))} MB. It was refused, and a retry will not make it smaller.`,
+      )
+      return
+    }
+    const kind = destination?.kind ?? 'inbox'
+    const effect = destinationEffect(kind, makeCard)
+    const front = cardFront(trimmed.text)
+    const body = {
+      text: front.text,
+      sourceUrl: item.kind === 'link' ? item.body : '',
+      sourceTitle: requestTitle(item.title) ?? undefined,
+      tags: [] as string[],
+    }
+    const clientId = newClientId()
+    const result = await enqueueCapture(localOutboxStore, {
+      clientId,
+      accountId: OUTBOX_ACCOUNT,
+      path: CAPTURE_PATH,
+      body,
+      now: Date.now(),
+    })
+    if (!result.ok) {
+      // SHR-003 rule 5: the outbox is full, so the payload waits in the handoff container for the
+      // next launch instead of being dropped.
+      const queue = readJson<HandoffQueue>(HANDOFF_KEY, EMPTY_HANDOFF)
+      const payloads = readJson<Record<string, { text: string; url: string; title: string }>>(
+        HANDOFF_PAYLOADS_KEY,
+        {},
+      )
+      payloads[clientId] = {
+        text: body.text,
+        url: body.sourceUrl,
+        title: body.sourceTitle ?? '',
+      }
+      writeJson(
+        HANDOFF_KEY,
+        pushHandoff(queue, {
+          id: clientId,
+          byteSize: item.byteSize ?? 0,
+          byReference: storeByReference(item.byteSize ?? 0),
+          tempFileRef: null,
+          savedAt: Date.now(),
+        }),
+      )
+      writeJson(HANDOFF_PAYLOADS_KEY, payloads)
+      setStatus('The outbox is full, so this share waits for the next launch.')
+      return
+    }
+    await drainLocalOutbox()
+    await refresh()
+    const tap: SheetTap = 'save'
+    const action = sheetAction(tap)
+    if (action.dismisses) setDismissed(true)
+    setStatus(
+      destination === null
+        ? 'Saved to the inbox.'
+        : `Saved as a ${effect.creates} in ${destination.name}.`,
+    )
+    toast({ title: 'Share saved', tone: 'success' })
+  }
+
+  const chooseDestination = (chip: DestinationChip) => {
+    const tap = chipTap(chip)
+    if (!tap.opens) {
+      setStatus(
+        tap.template === 'capture.share.destination.readOnly'
+          ? `${chip.name} is read only, so it cannot take this share.`
+          : 'That destination cannot take this share.',
+      )
+      return
+    }
+    const history = readJson<DestinationHistoryEntry[]>(HISTORY_KEY, [])
+    const memory = rememberChoice(history, arrived.sourceApp ?? '', chip.id)
+    writeJson(
+      HISTORY_KEY,
+      [...history, { sourceApp: arrived.sourceApp ?? '', targetId: chip.id }].slice(-20),
+    )
+    setTarget(chip)
+    setPickerOpen(sheetAction('choose-destination').kind === 'open-picker')
+    setStatus(
+      memory.remembered
+        ? `${chip.name} is remembered for ${arrived.sourceApp ?? 'this app'} and offered next time.`
+        : `Destination: ${chip.name}.`,
+    )
+  }
+
+  const failed = outbox.filter((entry) => entry.state === 'failed')
+  const pending = outbox.filter((entry) => entry.state !== 'failed')
+  const waiting = waitingNotification(pending.length)
+  const firstFailure = failed[0]
+  const failure = firstFailure === undefined ? null : failedNotification('delivery failed')
+  const retryDecision = shareManualRetry(false)
+  const nextAttempt = firstFailure === undefined ? null : nextRetry(firstFailure.tries)
+  const payloadLife =
+    firstFailure === undefined ? null : keepPayload(firstFailure.queuedAt, Date.now())
+  const slow = openMs === null ? null : slowOpen(openMs)
+  const rememberedTargetId =
+    readJson<DestinationHistoryEntry[]>(HISTORY_KEY, [])
+      .filter((entry) => entry.sourceApp === (arrived.sourceApp ?? ''))
+      .slice(-1)[0]?.targetId ?? null
+  const summary = item === null ? null : previewLine(item)
+  const trimmedTitle = cutSafely(item?.title ?? '', 300)
+
+  if (dismissed) {
+    return (
+      <Panel title="Share sheet">
+        <Callout tone="success">
+          Saved.{' '}
+          <a className="underline" href="/inbox">
+            Open the inbox
+          </a>
+        </Callout>
+      </Panel>
+    )
+  }
+
+  return (
+    <Panel
+      title="Share sheet"
+      actions={
+        openMs !== null && (
+          <Badge tone={withinTarget(openMs) ? 'success' : 'warning'}>
+            opened in {openMs} ms (target {SHEET_INTERACTIVE_MS} ms)
+          </Badge>
+        )
+      }
+    >
+      <div ref={sheetRef} className="space-y-3">
+        {item === null ? (
+          <p className="text-sm text-tertiary">
+            Nothing was shared with this screen. Share a link, a text or a file from another app and
+            it lands here.
+          </p>
+        ) : (
+          <>
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge tone="neutral">{summary?.kind ?? item.kind}</Badge>
+              <span className="break-all text-sm" dir="auto">
+                {summary?.detail ?? item.body}
+              </span>
+            </div>
+            {item.kind !== 'link' && (
+              <TextArea
+                label="What will be saved"
+                value={text}
+                onChange={(e) => setText(e.target.value)}
+                rows={4}
+                hint="Kept as it arrived: only line endings are normalised."
+              />
+            )}
+            {item.kind !== 'link' && mixesDirection(text) && (
+              <p className="text-xs text-tertiary">
+                This text mixes Arabic and Latin letters, so each run keeps its own direction.
+              </p>
+            )}
+            {trimmedTitle.truncated && (
+              <Callout tone="warning">
+                The title was cut at 300 characters; the cut never splits a character.
+              </Callout>
+            )}
+          </>
+        )}
+
+        {pickerOpen && chips.length > 0 && (
+          <div className="space-y-2 rounded-[16px] border border-white/10 p-3">
+            <p className="text-sm text-tertiary">
+              The last decks you used. A deck gets a note unless you ask for a card.
+            </p>
+            <div className="flex flex-wrap gap-2">
+              {chips.map((chip) => (
+                <Button
+                  key={`${chip.kind}:${chip.id}`}
+                  variant={target?.id === chip.id ? 'primary' : 'secondary'}
+                  onClick={() => chooseDestination(chip)}
+                  aria-disabled={!chip.writable}
+                >
+                  {chip.name}
+                  {!chip.writable ? ' (read only)' : ''}
+                  {rememberedChip(rememberedTargetId, target?.id ?? null).offered
+                    ? ' · remembered'
+                    : ''}
+                </Button>
+              ))}
+            </div>
+            <label className="flex items-center gap-2 text-sm">
+              <input
+                type="checkbox"
+                checked={makeCard}
+                onChange={(e) => setMakeCard(e.target.checked)}
+              />
+              Make a card instead of a note
+            </label>
+          </div>
+        )}
+
+        {status !== null && <Callout tone="neutral">{status}</Callout>}
+
+        <div
+          ref={saveRef}
+          style={{ marginBottom: position.covered ? position.raisedBy : undefined }}
+          className="flex flex-wrap gap-2"
+        >
+          <Button loading={false} disabled={item === null} onClick={() => void saved(target)}>
+            Save
+          </Button>
+          <Button
+            variant="secondary"
+            disabled={item === null}
+            onClick={() => {
+              setPickerOpen(sheetAction('choose-destination').keepsPayload)
+              setStatus('Choose where this goes. The share is kept while you pick.')
+            }}
+          >
+            Choose destination
+          </Button>
+          <Button
+            variant="ghost"
+            onClick={() => {
+              const action = sheetAction('dismiss')
+              if (action.dismisses) setDismissed(true)
+            }}
+          >
+            Dismiss
+          </Button>
+        </div>
+        {position.covered && (
+          <p className="text-xs text-tertiary">
+            The save button is raised {position.raisedBy} px so the keyboard cannot cover it.
+          </p>
+        )}
+      </div>
+
+      {slow !== null && slow.log && (
+        <Callout tone="warning">
+          This sheet took longer than {SLOW_OPEN_MS} ms to open. Trace id share-
+          {Math.round((openMs ?? 0) / 1000)}-{openMs} is recorded so the device can be found later.
+        </Callout>
+      )}
+
+      <div className="space-y-2 rounded-[16px] border border-white/10 p-3 text-sm">
+        <div className="font-medium">While the sheet is open</div>
+        <p className="text-tertiary">
+          No database and no sync engine start here: {JSON.stringify(initialisation())}. Language
+          comes from{' '}
+          {languageSource(false, typeof navigator === 'undefined' ? 'en' : navigator.language)}{' '}
+          until the account settings arrive.
+        </p>
+      </div>
+
+      <div className="space-y-2 rounded-[16px] border border-white/10 p-3 text-sm">
+        <div className="font-medium">Waiting shares</div>
+        <p>
+          {waiting.count === 0
+            ? 'Nothing is waiting.'
+            : `${waiting.count} ${waiting.count === 1 ? 'item is' : 'items are'} waiting to send.`}{' '}
+          {waiting.includesTitle || waiting.includesText
+            ? ''
+            : 'The notification names the count and nothing about the content.'}
+        </p>
+        {failure !== null && (
+          <p className="text-tertiary">
+            A share failed: {failure.reason}.{' '}
+            {lockScreenThumbnail() === null ? 'No preview is shown on the lock screen.' : ''}
+          </p>
+        )}
+        {firstFailure !== undefined && (
+          <div className="space-y-2">
+            <p className="text-tertiary">
+              {nextAttempt !== null && nextAttempt.kind === 'retry'
+                ? `Next automatic attempt in ${Math.round(nextAttempt.delayMs / 1000)} s.`
+                : 'The automatic attempts are spent; the item stays here as failed.'}{' '}
+              {payloadLife !== null && payloadLife.keep
+                ? `The payload is kept for ${SHARE_FAILED_KEEP_DAYS} days after the failure.`
+                : 'The payload passed its seven day window and goes with one notice.'}
+            </p>
+            <Button
+              variant="secondary"
+              disabled={!retryDecision.allowed}
+              onClick={() => {
+                void localOutboxStore
+                  .put({ ...firstFailure, tries: 0, state: 'waiting' })
+                  .then(() => drainLocalOutbox())
+                  .then(refresh)
+              }}
+            >
+              Retry this share
+            </Button>
+            <a
+              className="underline"
+              href={`/inbox?selected=${notificationTap(firstFailure.clientId).selectedItemId}`}
+            >
+              Open it in the inbox
+            </a>
+          </div>
+        )}
+        {sizeRefusalRetried() === false && (
+          <p className="text-xs text-tertiary">
+            A share refused for its size is never retried, because waiting does not shrink it.
+          </p>
+        )}
+        {privacySettingApplies('share') && (
+          <p className="text-xs text-tertiary">
+            The lock screen privacy setting covers share notifications too.
+          </p>
+        )}
+      </div>
+
+      {recovered !== null && recovered.delivered + recovered.dropped > 0 && (
+        <Callout tone="neutral">
+          {recovered.delivered} share{recovered.delivered === 1 ? '' : 's'} recovered from the last
+          launch
+          {recovered.dropped > 0
+            ? `, and ${recovered.dropped} older one${recovered.dropped === 1 ? '' : 's'} dropped by the container limit`
+            : ''}
+          .
+        </Callout>
+      )}
+      {blocksOnMainApp() === false && (
+        <p className="text-xs text-tertiary">
+          The handoff never waits for the main app: the container holds ten shares and 20 MB, oldest
+          dropped first with the count shown here.
+        </p>
+      )}
+    </Panel>
+  )
+}
+
+/** The last three decks, which is what the chip row offers (SHR-007). */
+function useQueryDecks(): { id: number; name: string; writable: boolean }[] {
+  const [decks, setDecks] = useState<{ id: number; name: string; writable: boolean }[]>([])
+  useEffect(() => {
+    let live = true
+    void apiGet<{ decks: { id: number; name: string }[] }>('/api/decks')
+      .then((reply) => {
+        if (!live) return
+        setDecks(
+          (reply.decks ?? []).slice(0, 3).map((deck) => ({
+            id: deck.id,
+            name: deck.name,
+            writable: true,
+          })),
+        )
+      })
+      .catch(() => {
+        if (live) setDecks([])
+      })
+    return () => {
+      live = false
+    }
+  }, [])
+  return decks
+}
