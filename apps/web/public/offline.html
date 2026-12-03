@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Learning HUB — offline</title>
     <style>
       body {
@@ -13,30 +13,82 @@
         background: #0e120f;
         color: #d6ded7;
         font-family: ui-sans-serif, system-ui, sans-serif;
-        text-align: center;
-        padding: 24px;
+        /* max(design, inset): on a notched phone the card must clear the cutout
+           and the home indicator in either orientation, not just in portrait. */
+        padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right))
+          max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
       }
-      .card {
+      main {
         max-width: 420px;
       }
       h1 {
         font-size: 1.4rem;
         margin: 0 0 8px;
+        color: #d6ded7;
       }
-      p {
+      h2 {
+        font-size: 1.15rem;
+        margin: 0 0 8px;
+      }
+      h3 {
+        font-size: 1rem;
+        margin: 16px 0 8px;
+      }
+      p,
+      li {
         color: #8a938a;
         line-height: 1.6;
         margin: 0;
       }
+      ul {
+        margin: 0;
+        padding-inline-start: 1.2em;
+      }
+      button {
+        min-width: 44px;
+        min-height: 44px;
+        margin-block-start: 16px;
+        padding: 10px 18px;
+        font: inherit;
+        color: #0e120f;
+        background: #d6ded7;
+        border: 0;
+        border-radius: 8px;
+      }
+      section + section {
+        margin-block-start: 24px;
+      }
     </style>
   </head>
   <body>
-    <div class="card">
-      <h1>🌲 You're offline</h1>
-      <p>
-        Learning HUB is local-first, but this page hasn't been cached yet. Reconnect once and it
-        will open without a network from then on.
-      </p>
-    </div>
+    <main>
+      <h1>Learning HUB — offline</h1>
+      <section lang="en" dir="ltr">
+        <h2>You're offline</h2>
+        <p>
+          Learning HUB is local-first, but this page has not been cached yet. Reconnect once and it
+          will open without a network from then on.
+        </p>
+        <h3>Still works offline</h3>
+        <ul>
+          <li>Pages you have already opened</li>
+          <li>Review of cards already on this device</li>
+        </ul>
+        <button type="button" onclick="location.reload()">Try again</button>
+      </section>
+      <section lang="ar" dir="rtl">
+        <h2>أنت بلا اتصال</h2>
+        <p>
+          التطبيق يعمل محليًا أولًا، لكن هذه الصفحة لم تُخزَّن بعد. اتصل بالشبكة مرة واحدة وستُفتح بعدها
+          بلا اتصال.
+        </p>
+        <h3>ما يزال يعمل بلا اتصال</h3>
+        <ul>
+          <li>الصفحات التي فتحتها من قبل</li>
+          <li>مراجعة البطاقات الموجودة على هذا الجهاز</li>
+        </ul>
+        <button type="button" onclick="location.reload()">حاول مرة أخرى</button>
+      </section>
+    </main>
   </body>
 </html>

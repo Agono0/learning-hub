@@ -48,6 +48,8 @@ export function resolveWorkspace(
 
 /** Routes that answer without a principal, each with the reason it is public. */
 export const PUBLIC_ROUTES: Readonly<Record<string, string>> = {
+  'api/platform/manifest':
+    'PUBLIC_BY_DESIGN: the web app manifest is fetched by the browser and by an install prompt before any session exists, and it answers the same document to everyone - the app name, icons, start URL, scope and the two launcher shortcuts, never workspace or learner data',
   'api/calendar.ics/[token]':
     'a calendar app subscribes by address; it cannot send a session cookie, so the address is the credential',
   'api/f/[publicId]': 'a published form, opened by whoever holds the link',

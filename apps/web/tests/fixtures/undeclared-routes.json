@@ -20,6 +20,7 @@
     "api/hooks/[pathToken]",
     "api/invites/[token]",
     "api/one-time/[id]/open",
+    "api/platform/manifest",
     "api/public/pages/[token]",
     "api/public/pages/[token]/report",
     "api/s/[publicId]",
