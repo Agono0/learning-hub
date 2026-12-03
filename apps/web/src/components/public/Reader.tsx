@@ -13,6 +13,7 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { HubApiError, apiGet, apiSend } from '@/lib/transport'
+import { PageFindPanel } from '@/components/search/PageFindPanel'
 
 export interface ReaderSpan {
   t: string
@@ -139,13 +140,13 @@ function Blocks({
           return <Heading key={block.id} block={block} address={address} t={t} />
         if (block.type === 'divider')
           return (
-            <hr key={block.id} className="my-6 border-neutral-300/60 dark:border-neutral-700/60" />
+            <hr id={block.id} key={block.id} className="my-6 border-neutral-300/60 dark:border-neutral-700/60" />
           )
         if (block.type === 'image') {
           const src = typeof block.props.src === 'string' ? block.props.src : null
           const alt = typeof block.props.alt === 'string' ? block.props.alt : ''
           return src ? (
-            <figure key={block.id} className="my-4">
+            <figure id={block.id} key={block.id} className="my-4">
               <img src={src} alt={alt} className="max-w-full rounded-xl" />
             </figure>
           ) : null
@@ -154,6 +155,7 @@ function Blocks({
         if (block.type === 'code')
           return (
             <pre
+              id={block.id}
               key={block.id}
               className="my-4 overflow-x-auto rounded-xl bg-neutral-900/5 p-3 text-sm dark:bg-white/5"
               dir="ltr"
@@ -163,7 +165,7 @@ function Blocks({
           )
         if (block.type === 'quote')
           return (
-            <blockquote key={block.id} className="my-4 border-s-2 ps-3 opacity-80">
+            <blockquote id={block.id} key={block.id} className="my-4 border-s-2 ps-3 opacity-80">
               <p dir="auto">
                 {block.spans.map((span, i) => (
                   <Span key={i} span={span} />
@@ -175,6 +177,7 @@ function Blocks({
         if (block.type === 'callout')
           return (
             <aside
+              id={block.id}
               key={block.id}
               className="my-4 rounded-xl border border-neutral-300/70 p-3 dark:border-neutral-700/70"
             >
@@ -191,6 +194,7 @@ function Blocks({
           const Item = ordered ? 'li' : 'li'
           return (
             <ul
+              id={block.id}
               key={block.id}
               className={ordered ? 'my-2 list-decimal ps-6' : 'my-2 list-disc ps-6'}
             >
@@ -206,7 +210,7 @@ function Blocks({
         if (block.type === 'to_do') {
           const checked = block.props.checked === true
           return (
-            <p key={block.id} className="my-1 flex items-start gap-2" dir="auto">
+            <p id={block.id} key={block.id} className="my-1 flex items-start gap-2" dir="auto">
               <input type="checkbox" checked={checked} readOnly aria-hidden className="mt-1" />
               <span className={checked ? 'line-through opacity-70' : undefined}>
                 {block.spans.map((span, i) => (
@@ -217,7 +221,7 @@ function Blocks({
           )
         }
         return (
-          <div key={block.id} className="my-2">
+          <div id={block.id} key={block.id} className="my-2">
             {text.length > 0 ? (
               <p dir="auto" className="whitespace-pre-wrap">
                 {block.spans.map((span, i) => (
@@ -248,6 +252,7 @@ export function PublicReader({
   const [data, setData] = useState<ReaderPayload | null>(null)
   const [failed, setFailed] = useState(false)
   const [theme, setTheme] = useState<Theme>('light')
+  const [finding, setFinding] = useState(false)
   const [reporting, setReporting] = useState(false)
   const [reason, setReason] = useState<(typeof REASONS)[number]>('spam')
   const [detail, setDetail] = useState('')
@@ -263,6 +268,19 @@ export function PublicReader({
     } catch {
       /* a browser with storage turned off keeps the default */
     }
+  }, [])
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'f') {
+        event.preventDefault()
+        setFinding(true)
+      } else if (event.key === 'Escape') {
+        setFinding(false)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
   }, [])
 
   useEffect(() => {
@@ -315,6 +333,19 @@ export function PublicReader({
   }, [detail, reason, token])
 
   const themeClass = theme === 'dark' ? 'dark' : ''
+
+  const findBlocks = useMemo(() => {
+    const out: { id: string; text: string }[] = []
+    const walk = (list: ReaderBlock[]) => {
+      for (const block of list) {
+        const text = blockText(block)
+        if (text.trim().length > 0) out.push({ id: block.id, text })
+        if (block.children.length > 0) walk(block.children)
+      }
+    }
+    walk(data?.page.blocks ?? [])
+    return out
+  }, [data])
 
   const body = useMemo(() => {
     if (!data) return null
@@ -373,16 +404,24 @@ export function PublicReader({
 
   if (failed)
     return (
-      <main className="mx-auto max-w-lg px-6 py-24 text-center">
+      <div className="mx-auto max-w-lg px-6 py-24 text-center">
         <h1 className="text-xl font-semibold">{t('publish.reader.gone')}</h1>
         <p className="mt-2 text-sm opacity-70">{t('publish.reader.goneHint')}</p>
-      </main>
+      </div>
     )
 
   return (
     <div className={themeClass} lang={locale} data-public-reader="true">
       <div className="min-h-dvh bg-neutral-50 text-neutral-900 dark:bg-neutral-950 dark:text-neutral-100">
         <div className="flex items-center justify-end gap-2 px-4 pt-4 print:hidden">
+          <button
+            type="button"
+            className="min-h-9 rounded-lg border border-neutral-300/80 px-3 text-sm dark:border-neutral-700/80"
+            aria-pressed={finding}
+            onClick={() => setFinding((open) => !open)}
+          >
+            {t('collab.find.label')}
+          </button>
           <button
             type="button"
             className="min-h-9 rounded-lg border border-neutral-300/80 px-3 text-sm dark:border-neutral-700/80"
@@ -406,6 +445,20 @@ export function PublicReader({
             {t('publish.reader.copyLink')}
           </button>
         </div>
+        {finding ? (
+          <div className="mx-auto w-full max-w-2xl px-4 pt-4 print:hidden">
+            <PageFindPanel
+              blocks={findBlocks}
+              loading={!data}
+              t={t}
+              onJump={(blockId) => {
+                const target = document.getElementById(blockId)
+                if (target) target.scrollIntoView({ block: 'center', behavior: 'smooth' })
+              }}
+              onClose={() => setFinding(false)}
+            />
+          </div>
+        ) : null}
         {body}
         <footer className="mx-auto w-full max-w-2xl px-4 pb-10 text-sm print:hidden">
           {reported === 'sent' ? (

@@ -22,7 +22,11 @@
  * Run: npm run serve   (tsx apps/server/src/index.ts)
  */
 import { createServer } from 'node:http'
-import { loadPlugins } from '@learning-hub/core'
+import { loadPlugins, setPluginSourceStorage } from '@learning-hub/core'
+import { createNodeSourceStorage } from '@learning-hub/core/node/plugin-source'
+
+// The filesystem plugin scan is a Node capability: register it here, where the host is Node.
+setPluginSourceStorage(createNodeSourceStorage())
 import { loadConfig } from './config'
 import { isLoopbackBind, readGuardConfig, withGuard } from './guard'
 import { dispatch, routes } from './routes'

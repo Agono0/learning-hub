@@ -15,6 +15,7 @@ import {
   canDisableAtRest,
   checkEnableForm,
 } from '@/components/VaultAtRestPanel'
+const en = createTranslator('en').t
 
 const KEY = 'ABCDEFGH-JKMNPQRS-TVWXYZ01-23456789-ABCDEFGH'
 
@@ -101,7 +102,7 @@ describe('at-rest panel', () => {
     expect(running).toContain('Re-encrypting: 3 of 10')
     expect(running).toContain('Converting')
     const failed = panel({ job: { kind: 'enable', state: 'failed', cursor: 3, total: 10 } })
-    expect(failed).toContain('will resume where it left off')
+    expect(failed).toContain(en('vaultkeys.atrest.failed'))
   })
 })
 

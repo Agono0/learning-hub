@@ -55,7 +55,7 @@ function PrintableSyllabus() {
   }, [courseId])
 
   return (
-    <main className="mx-auto max-w-3xl space-y-4 p-6 print:p-0" dir={t.dir}>
+    <div className="mx-auto max-w-3xl space-y-4 p-6 print:p-0" dir={t.dir}>
       <div className="flex flex-wrap items-center justify-between gap-2 print:hidden">
         <Link
           className="text-sm text-secondary underline"
@@ -102,7 +102,7 @@ function PrintableSyllabus() {
           <OutlineListView outline={data.outline} locale={lang} />
         </article>
       ) : null}
-    </main>
+    </div>
   )
 }
 

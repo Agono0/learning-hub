@@ -8,7 +8,7 @@ import { rowLimit } from '../limits'
 import { and, desc, eq, not, sql } from 'drizzle-orm'
 import { cosineSimilarity } from '@learning-hub/core/embeddings'
 import { pendingTombstone } from '../sync'
-import { getDb } from '../index'
+import { getDb, type LearningHubDB } from '../index'
 import { cardEmbeddings, cards, quickCaptures, embeddings } from '../schema'
 
 export interface QuickCaptureRow {
@@ -279,6 +279,9 @@ function tableFor(kind: EmbeddingKind): string {
   if (kind === 'capture') return 'quick_captures'
   if (kind === 'goal') return 'goals'
   if (kind === 'journal') return 'journal_entries'
+  // The canvas kind is the one kind whose derived name is not a store, so its pending-embedding
+  // query threw and canvas content was never indexed (22.9 REL-1001).
+  if (kind === 'canvas') return 'canvases'
   return `${kind}s`
 }
 
@@ -344,8 +347,8 @@ export function upsertEmbeddings(items: UpsertEmbeddingItem[], model = 'all-Mini
 export function getPendingEmbeddingTexts(
   kinds: EmbeddingKind[],
   limit = 120,
+  db: LearningHubDB = getDb(),
 ): Array<{ kind: EmbeddingKind; refId: number; text: string }> {
-  const db = getDb()
   const out: Array<{ kind: EmbeddingKind; refId: number; text: string }> = []
   // Journal text is not embedded until journal search is turned on (spec 33.05 JRA-503).
   const journalOn = isJournalSearchEnabled(db)
@@ -372,12 +375,11 @@ export interface EmbeddingStatus {
 }
 
 /** Index coverage per kind (indexed vs total rows). */
-export function getEmbeddingStatus(): {
+export function getEmbeddingStatus(db: LearningHubDB = getDb()): {
   model: string
   dims: number | null
   kinds: EmbeddingStatus[]
 } {
-  const db = getDb()
   const first = db
     .select({ dim: embeddings.dim, model: embeddings.model })
     .from(embeddings)

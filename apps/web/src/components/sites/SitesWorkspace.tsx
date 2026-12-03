@@ -9,6 +9,7 @@
  */
 import React, { useCallback, useEffect, useState } from 'react'
 import type { Translator } from '@learning-hub/core/i18n/index'
+import { switchingToViewWarns } from '@learning-hub/core/sites'
 import { Badge, Button, Callout, EmptyState, SelectField, Sheet, TextField, Toggle } from '@/ui'
 import { SiteNavPanel } from './SiteNavPanel'
 import {
@@ -45,6 +46,9 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
   const [creating, setCreating] = useState(false)
   const [rootPageId, setRootPageId] = useState('')
   const [title, setTitle] = useState('')
+  // A switch from edit to view waits for the owner's confirmation (SIT-002 rule 5).
+  const [pendingView, setPendingView] = useState(false)
+  const [editorsText, setEditorsText] = useState('')
 
   const load = useCallback(() => {
     sitesApi.list(workspaceId).then(setList, () => setError(true))
@@ -53,6 +57,8 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
 
   const refresh = (site: SiteView) => {
     setOpen(site)
+    setPendingView(false)
+    setEditorsText(site.editors.join(', '))
     load()
   }
 
@@ -188,16 +194,63 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
             <SelectField
               label={t('l7.sites.mode.label')}
               value={open.mode}
-              onChange={(e) =>
-                sitesApi
-                  .update(open.id, { mode: e.target.value as SiteView['mode'] })
-                  .then(refresh, () => setError(true))
-              }
+              onChange={(e) => {
+                const next = e.target.value as SiteView['mode']
+                if (switchingToViewWarns(open.mode, next)) {
+                  setPendingView(true)
+                  return
+                }
+                setPendingView(false)
+                sitesApi.update(open.id, { mode: next }).then(refresh, () => setError(true))
+              }}
             >
               <option value="view">{t('l7.sites.mode.view')}</option>
               <option value="play">{t('l7.sites.mode.play')}</option>
               <option value="edit">{t('l7.sites.mode.edit')}</option>
             </SelectField>
+            {pendingView && (
+              <Callout tone="warning">
+                <p>{t('l7.sites.mode.switch.warn')}</p>
+                <div className="mt-2 flex gap-2">
+                  <Button
+                    onClick={() =>
+                      sitesApi
+                        .update(open.id, { mode: 'view', confirmSwitchToView: true })
+                        .then(refresh, () => setError(true))
+                    }
+                  >
+                    {t('l7.sites.mode.switch.confirm')}
+                  </Button>
+                  <Button variant="ghost" onClick={() => setPendingView(false)}>
+                    {t('l7.sites.mode.switch.cancel')}
+                  </Button>
+                </div>
+              </Callout>
+            )}
+            <section className="space-y-2">
+              <TextField
+                label={t('l7.sites.editors.label')}
+                value={editorsText}
+                onChange={(e) => setEditorsText(e.target.value)}
+              />
+              <p className="text-xs text-tertiary">
+                {t('l7.sites.editors.hint')} {t('l7.sites.editors.format')}
+              </p>
+              <Button
+                onClick={() =>
+                  sitesApi
+                    .update(open.id, {
+                      editors: editorsText
+                        .split(',')
+                        .map((id) => id.trim())
+                        .filter((id) => id.length > 0),
+                    })
+                    .then(refresh, () => setError(true))
+                }
+              >
+                {t('l7.sites.editors.save')}
+              </Button>
+            </section>
             <Toggle
               label={t('l7.sites.index.label')}
               description={t(open.indexable ? 'l7.sites.index.on.warn' : 'l7.sites.index.off.note')}
@@ -288,7 +341,9 @@ export function SitesWorkspace({ t, workspaceId }: { t: Translator['t']; workspa
             <SiteLanguagesPanel t={t} siteId={open.id} />
             <section className="space-y-2">
               <h3 className="text-sm font-medium">{t('l7.sites.editors.label')}</h3>
-              <p className="text-xs text-tertiary">{t('l7.sites.editors.hint')}</p>
+              <p className="text-xs text-tertiary">
+                {t('l7.sites.editors.hint')} {t('l7.sites.editors.format')}
+              </p>
               <p className="text-xs text-secondary">{open.editors.join(', ') || '—'}</p>
             </section>
             <DatabasesSection t={t} site={open} onSaved={refresh} onError={() => setError(true)} />

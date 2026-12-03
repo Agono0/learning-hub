@@ -24,6 +24,10 @@
 import { isNamedZone } from './timezone'
 import { TWO_FACTOR_GRACE_DAYS_OPTIONS } from '../admin/two-factor'
 import { SSO_PROTOCOLS } from '../admin/sso'
+import { AGREEMENT_VERSIONS } from '../admin/agreements'
+
+/** The versions a workspace may accept, by number; the history carries a date beside each. */
+const AGREEMENT_VERSION_NUMBERS: readonly number[] = AGREEMENT_VERSIONS.map((v) => v.version)
 import { parseCidr } from '../admin/ip-allowlist'
 import { TIMEOUT_OPTIONS_HOURS } from '../admin/session-policy'
 import { POLICY_RULES } from '../admin/password-policy'
@@ -73,6 +77,16 @@ export const WORKSPACE_SETTINGS: readonly WorkspaceSettingDef[] = [
     default: 'en',
     effect:
       'The UI language for members who have not chosen their own; a member choice always wins.',
+    minPlan: null,
+  },
+  {
+    // The seam a published page reads: whether it may be opened in guest mode, which is a
+    // two-hour session that saves nothing on the device and cannot capture (privacy/guest.ts).
+    key: 'guestSessions',
+    type: 'boolean',
+    default: false,
+    effect:
+      'Whether a published page may be opened in guest mode: a two-hour session that saves nothing on the device and cannot capture. Off when the key is missing, so a workspace whose settings cannot be read refuses guests rather than admitting them.',
     minPlan: null,
   },
   {
@@ -257,6 +271,53 @@ export const WORKSPACE_SETTINGS: readonly WorkspaceSettingDef[] = [
         v.reuseHorizon > 24
       )
         return '"security.passwordPolicy" reuseHorizon must be a whole number between 0 and 24'
+      return null
+    },
+  },
+  {
+    key: 'admin.agreement',
+    type: 'json',
+    default: { version: 0, acceptedAt: null, acceptedBy: null, acceptedByName: null },
+    effect:
+      'Which version of the workspace agreement this workspace has accepted, when, and by whom. Version 0 means nothing has been accepted yet.',
+    minPlan: null,
+    validate: (value) => {
+      const v = value as
+        | {
+            version?: unknown
+            acceptedAt?: unknown
+            acceptedBy?: unknown
+            acceptedByName?: unknown
+          }
+        | null
+      if (!v || typeof v !== 'object')
+        return '"admin.agreement" needs { version, acceptedAt, acceptedBy }'
+      const stray = unknownPolicyKey(v, [
+        'version',
+        'acceptedAt',
+        'acceptedBy',
+        'acceptedByName',
+      ])
+      if (stray) return `"admin.agreement" ${stray}`
+      if (v.version === 0) {
+        if (
+          v.acceptedAt !== null &&
+          v.acceptedAt !== undefined
+        )
+          return '"admin.agreement" version 0 means nothing is accepted, so acceptedAt must be null'
+        if (v.acceptedBy !== null && v.acceptedBy !== undefined)
+          return '"admin.agreement" version 0 means nothing is accepted, so acceptedAt and acceptedBy must be null'
+        return null
+      }
+      if (!AGREEMENT_VERSION_NUMBERS.includes(v.version as number))
+        return `"admin.agreement" version must be one of ${AGREEMENT_VERSION_NUMBERS.join(', ')}`
+      if (typeof v.acceptedAt !== 'string' || Number.isNaN(Date.parse(v.acceptedAt)))
+        return '"admin.agreement" acceptedAt must be an ISO date string'
+      if (typeof v.acceptedBy !== 'string' || v.acceptedBy.trim() === '')
+        return '"admin.agreement" acceptedBy must name who accepted it'
+      // The id alone does not render on the signed copy, so the name is stored beside it.
+      if (typeof v.acceptedByName !== 'string' || v.acceptedByName.trim() === '')
+        return '"admin.agreement" acceptedByName must hold the accepting member\'s display name'
       return null
     },
   },

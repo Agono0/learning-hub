@@ -56,7 +56,7 @@ function AuthoringOutlines() {
   }, [data])
 
   return (
-    <main className="mx-auto max-w-4xl space-y-4 p-6" dir={t.dir}>
+    <div className="mx-auto max-w-4xl space-y-4 p-6" dir={t.dir}>
       <header className="space-y-1">
         <h1 className="text-xl font-semibold">{t.t('l9.outline.health.title')}</h1>
         <p className="text-sm text-tertiary">{t.t('l9.outline.health.lead')}</p>
@@ -142,7 +142,7 @@ function AuthoringOutlines() {
           )}
         </>
       ) : null}
-    </main>
+    </div>
   )
 }
 

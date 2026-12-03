@@ -69,7 +69,7 @@ export const PUBLIC_ROUTES: Readonly<Record<string, string>> = {
   'api/f/[publicId]/plain':
     'PUBLIC_BY_DESIGN: a published form opened as plain HTML when JavaScript is off, read by whoever holds the form link',
   'api/f/[publicId]/submit-plain':
-    'PUBLIC_BY_DESIGN: a plain-HTML submission to a published form, sent by whoever holds the form link; the form\'s own schema decides what it accepts',
+    "PUBLIC_BY_DESIGN: a plain-HTML submission to a published form, sent by whoever holds the form link; the form's own schema decides what it accepts",
   'api/f/[publicId]/embed':
     'PUBLIC_BY_DESIGN: a published form inside a frame the owner allowed, read by whoever holds the form link',
   'api/f/[publicId]/q/[fieldId]':
@@ -80,6 +80,10 @@ export const PUBLIC_ROUTES: Readonly<Record<string, string>> = {
   'api/one-time/[id]/open':
     'a one time secret, opened by whoever holds the link and never linked to an account',
   'api/s/[publicId]': 'a published site page, opened by whoever holds the site link',
+  'api/s/[publicId]/assets/[path]':
+    'the address is the capability, a revocable random publicId, same as api/s/[publicId]',
+  'api/s/[publicId]/databases/[databaseId]':
+    'the address is the capability, a revocable random publicId, same as api/s/[publicId]',
   'api/share/[token]':
     'a share link is its own credential; an anonymous visitor has no session to present',
   'api/s/[publicId]/plain':
@@ -117,8 +121,24 @@ export const PUBLIC_ROUTES: Readonly<Record<string, string>> = {
  * still to be built.
  */
 export const GUARDED_ROUTES: Readonly<Record<string, string>> = {
+  'api/admin/health':
+    'admin-only: the workspace health summary reads meters, retention, webhook deliveries and the last backup across the workspace, so it requires a session and the members.read capability for that workspace',
+  'api/admin/agreements':
+    'admin-only: reading the accepted agreement version names who accepted it, so the read requires members.read; accepting one writes the workspace setting, so it requires settings.workspace for that workspace',
+  'api/admin/members/import':
+    'admin-only: the dry run classifies every address in a CSV against this workspace and creates nothing, but the classification names existing members and pending invites, so it requires the members.read capability for that workspace',
+  'api/admin/members/import/commit':
+    'admin-only: the commit sends invitations with roles, so it requires the members.read capability for that workspace and refuses rows the dry run classified as refusals',
   'api/marketplace/moderators':
     'owner-only (workspace rule 11): the handler refuses any principal that is not the install owner with a 403 owner_required, because this route grants and revokes the moderator allowlist and the allowlist cannot bootstrap itself',
+  'api/nearby/conflicts':
+    'owner-only: the handler calls requirePrincipal before it reads a body, which refuses a caller with no principal (401) and any principal that is not the owner (403 actor_not_owner); a sync conflict names this device\'s own prose disagreements with the peers it paired, and settling one chooses which side of this device\'s data won',
+  'api/nearby/history':
+    'owner-only: the handler calls requirePrincipal before it answers, which refuses a caller with no principal (401) and any principal that is not the owner (403 actor_not_owner); the sync history is this device\'s own record of what it sent and received, and POST prunes or clears it',
+  'api/nearby/history/search':
+    'owner-only: the handler calls requirePrincipal before it answers, which refuses a caller with no principal (401) and any principal that is not the owner (403 actor_not_owner); searching the sync history reads the same this-device record the list route reads',
+  'api/nearby/preview':
+    'owner-only: the handler calls requirePrincipal before it answers, which refuses a caller with no principal (401) and any principal that is not the owner (403 actor_not_owner); the preview reports what this device would send and predicts a merge against a change set, so it reads this device\'s own sync state',
 }
 
 /** True when a route path is declared, either public or guarded with a named rule. */
