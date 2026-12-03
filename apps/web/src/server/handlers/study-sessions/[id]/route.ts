@@ -16,6 +16,7 @@ import {
   STUDY_NOTE_MAX,
 } from '@learning-hub/core/study-session/corrections'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { errorJson } from '../../errors'
 
 type Ctx = { params: Promise<{ id: string }> }
@@ -53,6 +54,7 @@ function respond(r: ReturnType<typeof studySessionsRepo.correctSession>): Respon
 }
 
 export const PATCH = withRoute(async (req: Request, ctx: Ctx) => {
+  requirePrincipal(req)
   const { id } = await ctx.params
   const body = await readJson(req, patchSchema)
   return respond(
@@ -65,6 +67,7 @@ export const PATCH = withRoute(async (req: Request, ctx: Ctx) => {
 })
 
 export const DELETE = withRoute(async (req: Request, ctx: Ctx) => {
+  requirePrincipal(req)
   const { id } = await ctx.params
   const body = await readJson(req, deleteSchema)
   return respond(

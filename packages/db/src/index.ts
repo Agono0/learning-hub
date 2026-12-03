@@ -508,6 +508,7 @@ export const db: LearningHubDB = new Proxy({} as LearningHubDB, {
 
 export { schema, resolveDbPath, resolveImagesDir }
 export * from './schema'
+export * from './learner'
 export * from './transaction'
 export * from './review-service'
 export * from './mastery-service'

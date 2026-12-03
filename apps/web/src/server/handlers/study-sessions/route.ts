@@ -17,6 +17,7 @@ import { studySessionsRepo } from '@learning-hub/db'
 import { correctedMinutes } from '@learning-hub/core/study-session/corrections'
 import { decideStart } from '@learning-hub/core/study-session/start'
 import { readJson, readQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { errorJson } from '../errors'
 
 const startSchema = z.object({
@@ -44,6 +45,7 @@ const listSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, startSchema)
   const open = body.block ? studySessionsRepo.findOpenForBlock(body.block.id) : undefined
   const decision = decideStart({ ...body, openSessionForBlock: open ? { id: open.id } : null })
@@ -65,6 +67,7 @@ export const POST = withRoute(async (req: Request) => {
 })
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const q = readQuery(req, listSchema)
   const sessions = studySessionsRepo.listSessions({ fromIso: q.from, toIso: q.to })
   return Response.json({

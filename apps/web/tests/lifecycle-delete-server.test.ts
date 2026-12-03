@@ -5,18 +5,18 @@ import { join } from 'node:path'
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { beforeAll, expect, it } from 'vitest'
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-delete-server-')), 'db.sqlite')
-let handler: (typeof import('../../../apps/server/src/routes/curriculum').curriculumRoutes)[number]['handler']
-let db: typeof import('../src/index')
+let handler: (typeof import('../../server/src/routes/curriculum').curriculumRoutes)[number]['handler']
+let db: typeof import('@learning-hub/db')
 let trackId: number
 beforeAll(async () => {
-  db = await import('../src/index')
+  db = await import('@learning-hub/db')
   trackId = db
     .getDb()
     .insert(db.tracks)
     .values({ title: 'Delete tests', slug: 'delete-tests' })
     .returning()
     .get()!.id
-  const routes = await import('../../../apps/server/src/routes/curriculum')
+  const routes = await import('../../server/src/routes/curriculum')
   handler = routes.curriculumRoutes.find(
     (route) => route.path === '/curriculum/course/delete',
   )!.handler

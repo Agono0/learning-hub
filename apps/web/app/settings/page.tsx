@@ -134,6 +134,7 @@ import { AppearanceSection } from './sections/AppearanceSection'
 import { InAppNotices } from '@/components/settings/InAppNotices'
 import { StudyDefaultsSection } from './sections/StudyDefaultsSection'
 import { SettingsSearchBar } from '@/components/settings/SettingsSearchBar'
+import { HistoryRetentionSection } from '@/components/settings/HistoryRetentionSection'
 import { DetoxWizard } from '@/components/DetoxWizard'
 import { queryKeys } from '@/lib/query-keys'
 
@@ -942,6 +943,13 @@ export default function SettingsPage() {
         <CalendarSection />
         <AppearanceSection />
         <StudyDefaultsSection />
+      </Reveal>
+
+      {/* Page history retention: the window, the storage each choice keeps (spec 12 HIS-022). */}
+      <Reveal>
+        <section className="panel scroll-mt-32 space-y-4 md:scroll-mt-24">
+          <HistoryRetentionSection t={t} />
+        </section>
       </Reveal>
 
       {/* Command hotkeys: remap, chords, conflicts, import/export (PR E). */}

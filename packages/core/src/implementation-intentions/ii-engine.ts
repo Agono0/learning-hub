@@ -356,6 +356,16 @@ export function getCanonicalPlanTemplates(): readonly PlanTemplate[] {
 
 export { getPlanTemplateById, OBSTACLE_LIBRARY }
 
+/** Short stable key for a goal (FNV-1a, 8 hex digits), so two goals from one template get two plan ids. */
+function goalKey(goal: string): string {
+  let h = 0x811c9dc5
+  for (const ch of goal.trim().replace(/\s+/g, ' ').toLowerCase()) {
+    h ^= ch.codePointAt(0)!
+    h = Math.imul(h, 0x01000193) >>> 0
+  }
+  return h.toString(16).padStart(8, '0')
+}
+
 /**
  * Instantiate a template into a draft plan. The learner's own words should
  * replace the bracketed slots; the returned plan is a scaffold, not a
@@ -370,6 +380,7 @@ export function instantiateTemplate(templateId: string, goal: string): IfThenPla
   const goalKey = hashString(goal).toString(36)
   return IfThenPlanSchema.parse({
     id: `plan-${templateId}-${goalKey}`,
+    id: `plan-${templateId}-${goalKey(goal)}`,
     goal,
     trigger: template.triggerFrame,
     triggerKind: template.triggerKind,

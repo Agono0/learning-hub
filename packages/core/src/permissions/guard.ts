@@ -54,6 +54,8 @@ export const PUBLIC_ROUTES: Readonly<Record<string, string>> = {
   'api/hooks/[pathToken]': 'an inbound webhook call, verified by its path token or signature',
   'api/f/[publicId]/submit':
     "PUBLIC_BY_DESIGN: a submission to a published form, sent by whoever holds the form link; the form's own schema decides what it accepts",
+  'api/f/[publicId]/start':
+    'PUBLIC_BY_DESIGN: a respondent begins a timed attempt on a published form, sent by whoever holds the form link and before they have any session; the publicId is the only credential. The handler reads nothing but that form, records one attempt row (only the hash of the attempt token is stored) and returns the token, deadline and time disclosure, never form content or other respondents data. It answers the same 404 for a draft or unknown form, 400 for an untimed form and 409 for a closed one.',
   'api/f/[publicId]/upload':
     'PUBLIC_BY_DESIGN: an upload attached to a published form submission, by whoever holds the form link',
   'api/forms/draft/[token]':
@@ -76,10 +78,6 @@ export const PUBLIC_ROUTES: Readonly<Record<string, string>> = {
     'a published site search, typed by whoever holds the site link; the answer holds published pages only',
   'api/verify/certificate':
     'a certificate check by code, opened without an account; it returns only the title, state, dates and an opted-in name, and is rate limited',
-  'api/vault/log-policy':
-    'PUBLIC_BY_DESIGN: a static policy constant read by the security note, no user data, and the note is readable before sign-in',
-  'api/vault/metadata-policy':
-    'PUBLIC_BY_DESIGN: a static policy constant read by the security note, no user data, and the note is readable before sign-in',
   'api/auth/setup':
     'native first-run set-up; the handler itself refuses anything but an in-process call',
   'api/public/pages/[token]':
