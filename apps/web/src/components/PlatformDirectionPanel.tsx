@@ -51,14 +51,14 @@ export function PlatformDirectionPanel() {
         </Button>
       }
     >
-      <p className="text-sm text-muted-foreground">
+      <p className="text-sm text-tertiary">
         What the platform layer does with direction, digits and a language change, and the rule
         behind each answer. Nothing here is stored, sent, or changed.
       </p>
 
       <div className="grid gap-3 text-sm sm:grid-cols-3">
         <label className="flex flex-col gap-1">
-          <span className="text-muted-foreground">Digits for</span>
+          <span className="text-tertiary">Digits for</span>
           <select
             className="rounded border px-2 py-1"
             value={input.context}
@@ -77,7 +77,7 @@ export function PlatformDirectionPanel() {
           </select>
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-muted-foreground">Interface numerals</span>
+          <span className="text-tertiary">Interface numerals</span>
           <input
             className="rounded border px-2 py-1"
             value={input.localeNumerals}
@@ -87,7 +87,7 @@ export function PlatformDirectionPanel() {
           />
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-muted-foreground">A number, as typed</span>
+          <span className="text-tertiary">A number, as typed</span>
           <input
             className="rounded border px-2 py-1"
             value={input.numberInput}
@@ -101,9 +101,9 @@ export function PlatformDirectionPanel() {
       <dl className="grid gap-2 text-sm sm:grid-cols-2">
         {facts.map((fact) => (
           <div key={fact.key} className="flex flex-col gap-0.5">
-            <dt className="text-muted-foreground">{fact.label}</dt>
+            <dt className="text-tertiary">{fact.label}</dt>
             <dd>{fact.value}</dd>
-            <dd className="text-xs text-muted-foreground">{fact.rule}</dd>
+            <dd className="text-xs text-tertiary">{fact.rule}</dd>
           </div>
         ))}
       </dl>

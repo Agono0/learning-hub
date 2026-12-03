@@ -75,7 +75,7 @@ export function StoragePanel({
   return (
     <div className="space-y-4">
       <Panel title={t('c8.st.title')}>
-        <p className="text-sm text-[var(--text-muted)]">{t('c8.st.body')}</p>
+        <p className="text-sm text-tertiary">{t('c8.st.body')}</p>
         <table className="w-full text-sm">
           <thead>
             <tr className="text-start">
@@ -89,7 +89,7 @@ export function StoragePanel({
                 <td>
                   {row.label}
                   {row.note ? (
-                    <span className="block text-xs text-[var(--text-muted)]">{row.note}</span>
+                    <span className="block text-xs text-tertiary">{row.note}</span>
                   ) : null}
                 </td>
                 <td className="text-end tabular-nums" dir="ltr">
@@ -99,12 +99,12 @@ export function StoragePanel({
             ))}
           </tbody>
         </table>
-        <p className="text-xs text-[var(--text-muted)]">
+        <p className="text-xs text-tertiary">
           {data.matchesMetered
             ? t('c8.st.matches')
             : t('c8.st.mismatch', { bytes: formatBytes(Math.abs(data.remainderBytes)) })}
         </p>
-        <p className="text-xs text-[var(--text-muted)]">{data.computedNote}</p>
+        <p className="text-xs text-tertiary">{data.computedNote}</p>
       </Panel>
 
       <Panel title={t('c8.st.largest')}>
@@ -123,7 +123,7 @@ export function StoragePanel({
           </ul>
         )}
         {data.largest.total > data.largest.rows.length ? (
-          <p className="text-xs text-[var(--text-muted)]">
+          <p className="text-xs text-tertiary">
             {t('c8.st.bound', { count: data.largest.bound })}
           </p>
         ) : null}
@@ -137,7 +137,7 @@ export function StoragePanel({
             </li>
           ))}
         </ul>
-        <p className="text-xs text-[var(--text-muted)]">
+        <p className="text-xs text-tertiary">
           {data.memberDataNote || STORAGE_MEMBER_DATA_NOTE}
         </p>
       </Panel>

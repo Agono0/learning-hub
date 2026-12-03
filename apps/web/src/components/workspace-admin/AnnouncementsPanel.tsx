@@ -153,7 +153,7 @@ export function AnnouncementsPanel({ workspaceId, members, selfMemberId, t, relo
       {saved && !refusal ? <Callout tone="success">{t('c8.saved')}</Callout> : null}
 
       <Panel title={t('c8.ann.title')}>
-        <p className="text-sm text-[var(--text-muted)]">{t('c8.ann.body')}</p>
+        <p className="text-sm text-tertiary">{t('c8.ann.body')}</p>
         {!isOwner ? <Callout tone="info">{t('security.adminOnly')}</Callout> : null}
         <TextField
           label={t('c8.ann.titleField')}
@@ -174,7 +174,7 @@ export function AnnouncementsPanel({ workspaceId, members, selfMemberId, t, relo
           onChange={(event) => setExpiresOn(event.target.value)}
         />
         {value.live ? (
-          <p className="text-xs text-[var(--text-muted)]">
+          <p className="text-xs text-tertiary">
             {t('c8.ann.replaces', { date: value.live.publishedOn })}
           </p>
         ) : null}
@@ -191,13 +191,13 @@ export function AnnouncementsPanel({ workspaceId, members, selfMemberId, t, relo
           <div className="space-y-2 rounded-lg border border-[var(--border)] p-3">
             <p className="font-semibold">{value.live.title}</p>
             <p className="text-sm">{value.live.body}</p>
-            <p className="text-xs text-[var(--text-muted)]">
+            <p className="text-xs text-tertiary">
               {t('c8.ann.signed', {
                 name: value.live.authorName,
                 date: value.live.publishedOn,
               })}
             </p>
-            <p className="text-xs text-[var(--text-muted)]">{banner.reason}</p>
+            <p className="text-xs text-tertiary">{banner.reason}</p>
             {banner.show ? (
               <Button
                 variant="ghost"
@@ -209,7 +209,7 @@ export function AnnouncementsPanel({ workspaceId, members, selfMemberId, t, relo
                 {t('c8.ann.dismiss')}
               </Button>
             ) : dismissed ? (
-              <p className="text-xs text-[var(--text-muted)]">{t('c8.ann.dismissed')}</p>
+              <p className="text-xs text-tertiary">{t('c8.ann.dismissed')}</p>
             ) : null}
           </div>
         )}
@@ -223,7 +223,7 @@ export function AnnouncementsPanel({ workspaceId, members, selfMemberId, t, relo
             {record.entries.map((entry) => (
               <li key={entry.id} className="flex flex-wrap items-baseline justify-between gap-2">
                 <span className="font-medium">{entry.title}</span>
-                <span className="text-xs text-[var(--text-muted)]">
+                <span className="text-xs text-tertiary">
                   {t('c8.ann.signed', { name: entry.authorName, date: entry.publishedOn })}
                   {entry.expired ? ` · ${t('c8.ann.expired')}` : ''}
                 </span>
@@ -231,7 +231,7 @@ export function AnnouncementsPanel({ workspaceId, members, selfMemberId, t, relo
             ))}
           </ul>
         )}
-        <p className="text-xs text-[var(--text-muted)]">
+        <p className="text-xs text-tertiary">
           {record.dismissalDeletesNothing ? t('c8.ann.dismissed') : null}
         </p>
       </Panel>

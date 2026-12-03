@@ -47,9 +47,9 @@ function FactList({ facts }: { facts: RefusalFact[] }) {
     <dl className="grid gap-2 text-sm sm:grid-cols-2">
       {facts.map((fact) => (
         <div key={fact.key} className="flex flex-col gap-0.5">
-          <dt className="text-muted-foreground">{fact.label}</dt>
+          <dt className="text-tertiary">{fact.label}</dt>
           <dd>{fact.value}</dd>
-          <dd className="text-xs text-muted-foreground">{fact.rule}</dd>
+          <dd className="text-xs text-tertiary">{fact.rule}</dd>
         </div>
       ))}
     </dl>
@@ -81,13 +81,13 @@ export function PlatformRefusalPanel() {
         </Button>
       }
     >
-      <p className="text-sm text-muted-foreground">
+      <p className="text-sm text-tertiary">
         What a managed policy, a hardened mode, an expired session and a release each refuse, and
         what still works when they do. Set the case below; nothing here is applied, stored or sent.
       </p>
 
       <label className="flex flex-col gap-1 text-sm">
-        <span className="text-muted-foreground">A pushed policy payload</span>
+        <span className="text-tertiary">A pushed policy payload</span>
         <textarea
           className="min-h-24 rounded border px-2 py-1 font-mono text-xs"
           value={input.payloadJson}
@@ -100,7 +100,7 @@ export function PlatformRefusalPanel() {
       <div className="grid gap-3 text-sm sm:grid-cols-3">
         {SWITCHES.map((entry) => (
           <label key={entry.key} className="flex flex-col gap-1">
-            <span className="text-muted-foreground">{entry.label}</span>
+            <span className="text-tertiary">{entry.label}</span>
             <select
               className="rounded border px-2 py-1"
               value={input[entry.key]}
@@ -118,7 +118,7 @@ export function PlatformRefusalPanel() {
           </label>
         ))}
         <label className="flex flex-col gap-1">
-          <span className="text-muted-foreground">Channel you chose</span>
+          <span className="text-tertiary">Channel you chose</span>
           <select
             className="rounded border px-2 py-1"
             value={input.userChannel}
@@ -134,7 +134,7 @@ export function PlatformRefusalPanel() {
           </select>
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-muted-foreground">Signing in on</span>
+          <span className="text-tertiary">Signing in on</span>
           <select
             className="rounded border px-2 py-1"
             value={input.authPlatform}
@@ -152,7 +152,7 @@ export function PlatformRefusalPanel() {
           </select>
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-muted-foreground">Days since a biometric unlock</span>
+          <span className="text-tertiary">Days since a biometric unlock</span>
           <input
             className="rounded border px-2 py-1"
             type="number"
@@ -168,7 +168,7 @@ export function PlatformRefusalPanel() {
           />
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-muted-foreground">Version code</span>
+          <span className="text-tertiary">Version code</span>
           <input
             className="rounded border px-2 py-1"
             type="number"
@@ -184,7 +184,7 @@ export function PlatformRefusalPanel() {
           />
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-muted-foreground">Highest published</span>
+          <span className="text-tertiary">Highest published</span>
           <input
             className="rounded border px-2 py-1"
             type="number"
@@ -202,7 +202,7 @@ export function PlatformRefusalPanel() {
       </div>
 
       <label className="flex flex-col gap-1 text-sm">
-        <span className="text-muted-foreground">An entitlement justification</span>
+        <span className="text-tertiary">An entitlement justification</span>
         <input
           className="rounded border px-2 py-1"
           value={input.entitlementComment}
@@ -229,7 +229,7 @@ export function PlatformRefusalPanel() {
 
       {GROUPS.map((group) => (
         <div key={group.id} className="space-y-2">
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          <h3 className="text-xs font-semibold uppercase tracking-wide text-tertiary">
             {group.title}
           </h3>
           <FactList facts={facts.filter((fact) => fact.group === group.id)} />

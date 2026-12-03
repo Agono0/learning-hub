@@ -336,7 +336,7 @@ export function SecurityPolicyPanel({ locale = 'en' }: { locale?: string }) {
           />
           <Toggle checked={hasFactor} label={t('c8.sec.hasFactor')} onChange={setHasFactor} />
           {!hasFactor && !twoFactor.required ? (
-            <p className="text-xs text-[var(--text-muted)]">{t('c8.sec.factorRequired')}</p>
+            <p className="text-xs text-tertiary">{t('c8.sec.factorRequired')}</p>
           ) : null}
           <SelectField
             label={t('security.twoFactor.grace')}
@@ -357,7 +357,7 @@ export function SecurityPolicyPanel({ locale = 'en' }: { locale?: string }) {
               {status.settingsRow.line}
             </p>
           )}
-          <p className="text-xs text-[var(--text-muted)]">{lostFactorPath().note}</p>
+          <p className="text-xs text-tertiary">{lostFactorPath().note}</p>
         </div>,
       )}
 
@@ -386,7 +386,7 @@ export function SecurityPolicyPanel({ locale = 'en' }: { locale?: string }) {
             label={t('security.sso.active')}
             onChange={(active) => write('security.sso', { ...sso, active })}
           />
-          <p className="text-xs text-[var(--text-muted)]">{t('c8.sec.ssoExclusion')}</p>
+          <p className="text-xs text-tertiary">{t('c8.sec.ssoExclusion')}</p>
         </div>,
       )}
 
@@ -405,7 +405,7 @@ export function SecurityPolicyPanel({ locale = 'en' }: { locale?: string }) {
                       {entry.cidr}
                     </span>
                     {entry.label ? (
-                      <span className="ms-2 text-[var(--text-muted)]">{entry.label}</span>
+                      <span className="ms-2 text-tertiary">{entry.label}</span>
                     ) : null}
                   </span>
                   <Button
@@ -437,10 +437,10 @@ export function SecurityPolicyPanel({ locale = 'en' }: { locale?: string }) {
             />
             <Button onClick={addRange}>{t('security.ip.add')}</Button>
           </div>
-          <p className="text-xs text-[var(--text-muted)]">
+          <p className="text-xs text-tertiary">
             {t('c8.sec.boundary')} {boundary.gates.join(', ')}; {boundary.doesNotGate.join(', ')}.
           </p>
-          <p className="text-xs text-[var(--text-muted)]">{travelLockoutPath().note}</p>
+          <p className="text-xs text-tertiary">{travelLockoutPath().note}</p>
           <div className="flex flex-wrap items-end gap-2">
             <TextField
               label={t('c8.sec.checkAddress')}
@@ -510,7 +510,7 @@ export function SecurityPolicyPanel({ locale = 'en' }: { locale?: string }) {
             }
           />
           {notes.honestLimits.map((line) => (
-            <p key={line} className="text-xs text-[var(--text-muted)]">
+            <p key={line} className="text-xs text-tertiary">
               {line}
             </p>
           ))}
