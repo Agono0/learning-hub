@@ -41,7 +41,11 @@ describe('body limits (PLAT-1774)', () => {
 
 describe('error mapping (PLAT-1774)', () => {
   it('lets an API error carry its own status, message and detail', () => {
-    const err = Object.assign(new Error('Nope'), { status: 418, detail: { why: 'teapot' } })
+    const err = Object.assign(new Error('Nope'), {
+      name: 'ApiError',
+      status: 418,
+      detail: { why: 'teapot' },
+    })
     expect(mapError(err)).toEqual({
       status: 418,
       message: 'Nope',
@@ -60,6 +64,13 @@ describe('error mapping (PLAT-1774)', () => {
       status: 400,
       sanitized: false,
     })
+  })
+
+  it('sanitizes a status-bearing error that is not an API error', () => {
+    // A transport error with a status is not an ApiError, and its message is exactly the string that
+    // names a host, a path or a query. The server checks instanceof; this says the same.
+    const err = Object.assign(new Error('connect ECONNREFUSED 10.0.0.5:5432'), { status: 503 })
+    expect(mapError(err)).toEqual({ status: 500, message: 'Internal error', sanitized: true })
   })
 
   it('sanitizes anything else to 500 Internal error and marks it for logging', () => {
