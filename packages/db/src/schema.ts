@@ -2130,12 +2130,17 @@ export const quickCaptures = table(
     pinned: integer('pinned', { mode: 'boolean' }).default(false),
     /** Inbox rules (migration 230): set by a `file-to-course` action. */
     course: text('course'),
+    /** Offline capture outbox (migration 379): the idempotency key a client sends so a retry stores the capture once. Null for captures made without one. */
+    clientId: text('client_id'),
     /** Auto tags (migration 328): which of `tags` a pattern added (shown marked auto). Nullable, no NOT NULL, so an older device's merged row does not fail. */
     autoTags: text('auto_tags', { mode: 'json' }).$type<string[]>(),
     /** Auto tags (migration 328): tags the person removed from this capture, which no pattern adds back. */
     removedTags: text('removed_tags', { mode: 'json' }).$type<string[]>(),
   },
-  (t) => [index('quick_captures_processed_idx').on(t.processed)],
+  (t) => [
+    index('quick_captures_processed_idx').on(t.processed),
+    index('quick_captures_client_idx').on(t.clientId),
+  ],
 )
 
 export const cardEmbeddings = table(
@@ -4433,6 +4438,10 @@ export const forms = table(
     opensAt: text('opens_at'),
     opensAtTz: text('opens_at_tz'),
     closesAt: text('closes_at'),
+    /** A stated window per attempt (TMF-001, spec 14.127), in whole minutes.
+     * Null means an untimed form. The attempt copies it at start, so
+     * changing this never moves the finish line of a running attempt. */
+    timeLimitMinutes: integer('time_limit_minutes'),
     maxResponses: integer('max_responses'),
     closedReason: text('closed_reason').$type<'switch' | 'date' | 'count'>(),
     settings: text('settings', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
@@ -4628,6 +4637,12 @@ export const formSubmissions = table(
     submitterAccountId: text('submitter_account_id'),
     editedAt: text('edited_at'),
     editPrevious: text('edit_previous', { mode: 'json' }).$type<Record<string, unknown> | null>(),
+    /** TMF-001 rule 4: when the attempt's clock started, and whether the person
+     * or the clock sent this response. Stored, never inferred later, so the
+     * inbox can tell an expired response from a deliberate one. */
+    startedAt: text('started_at'),
+    submittedBy: text('submitted_by').$type<'person' | 'timeout'>(),
+    extensionMinutes: integer('extension_minutes'),
     createdAt: text('created_at').notNull(),
   },
   (t) => [
@@ -4636,6 +4651,28 @@ export const formSubmissions = table(
   ],
 )
 export type FormSubmissionRow = typeof formSubmissions.$inferSelect
+
+/**
+ * Attempts on a timed form (TMF-001, spec 14.127). One row per respondent's
+ * run: the token hash (never the token), the minutes granted at start, any
+ * extension, and when it was submitted. The clock is server state, so a
+ * refresh or a second tab finds the same start and buys no time.
+ */
+export const formAttempts = table(
+  'form_attempts',
+  {
+    tokenHash: text('token_hash').primaryKey(),
+    formId: text('form_id')
+      .notNull()
+      .references(() => forms.id),
+    startedAt: text('started_at').notNull(),
+    minutes: integer('minutes').notNull(),
+    extensionMinutes: integer('extension_minutes').notNull().default(0),
+    submittedAt: text('submitted_at'),
+  },
+  (t) => [index('form_attempts_form_idx').on(t.formId, t.startedAt)],
+)
+export type FormAttemptRow = typeof formAttempts.$inferSelect
 
 /**
  * Deletion requests (FRS-006 rule 10): a submitter cannot delete their own

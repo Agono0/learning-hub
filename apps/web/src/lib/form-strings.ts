@@ -51,6 +51,18 @@ export interface FormStrings {
   /** WSC-001: the welcome screen's start button when the owner wrote no label. */
   start: string
   limits: (maxFiles: number, maxBytes: number, types: string[]) => string
+  /** TMF-001 rule 1: the disclosure, before anyone starts. */
+  timedTitle: (minutes: number) => string
+  timedAtZero: string
+  timedCannotPause: string
+  /** TMF-001 rule 3: the quiet countdown and its one raised-voice moment. */
+  timedRemaining: (clock: string) => string
+  clockText: (ms: number) => string
+  timedFinalMinute: string
+  timedExpired: string
+  timedSentByClock: string
+  timedAttemptSpent: string
+  timedStartFailed: string
   bytes: (n: number) => string
   refusal: {
     tooLarge: (maxBytes: number) => string
@@ -71,6 +83,14 @@ const MIME_LABEL: Record<string, string> = {
   'application/pdf': 'PDF',
 }
 const typeList = (types: string[], sep: string) => types.map((m) => MIME_LABEL[m] ?? m).join(sep)
+
+/** Minutes and seconds left, in the reader's digits: 4:05, never 245. */
+function clockText(ms: number, num: (x: number) => string) {
+  const total = Math.max(0, Math.ceil(ms / 1000))
+  const minutes = Math.floor(total / 60)
+  const seconds = total % 60
+  return `${num(minutes)}:${seconds < 10 ? num(0) : ''}${num(seconds)}`
+}
 
 function sizeText(n: number, num: (x: number) => string, units: [string, string, string]) {
   if (n >= 1024 * 1024) {
@@ -131,6 +151,16 @@ const en: FormStrings = {
   bytes: (n) => sizeText(n, enNum, ['MB', 'KB', 'B']),
   limits: (f, b, types) =>
     `Up to ${f} ${f === 1 ? 'file' : 'files'}, ${sizeText(b, enNum, ['MB', 'KB', 'B'])} each. Accepted: ${typeList(types, ', ')}.`,
+  timedTitle: (m) => `This form has a ${m === 1 ? 'one-minute' : `${enNum(m)}-minute`} limit`,
+  timedAtZero: 'When the time runs out, the answers you have written are sent as they are.',
+  timedCannotPause: 'The clock starts when you begin answering and cannot be paused.',
+  timedRemaining: (clock) => `Time left ${clock}`,
+  clockText: (ms) => clockText(ms, enNum),
+  timedFinalMinute: 'Less than a minute left.',
+  timedExpired: 'The time is up. Send now to keep what you have written.',
+  timedSentByClock: 'The clock reached zero, so the answers you had written were sent.',
+  timedAttemptSpent: 'This attempt is closed. Open the form link again to start a new one.',
+  timedStartFailed: 'The clock could not start. Check your connection and try again.',
   refusal: {
     tooLarge: (b) => `This file is larger than ${sizeText(b, enNum, ['MB', 'KB', 'B'])}.`,
     tooMany: (n) => `You can attach at most ${n} files.`,
@@ -188,6 +218,16 @@ const ar: FormStrings = {
   bytes: (n) => sizeText(n, arNum, arUnits),
   limits: (f, b, types) =>
     `حتى ${arNum(f)} ${f === 1 ? 'ملف' : 'ملفات'}، ${sizeText(b, arNum, arUnits)} لكل ملف. المقبول: ${typeList(types, '، ')}.`,
+  timedTitle: (m) => `لهذا النموذج حد زمني ${m === 1 ? 'دقيقة واحدة' : `${arNum(m)} دقيقة`}`,
+  timedAtZero: 'عند انتهاء الوقت تُرسَل الإجابات التي كتبتها كما هي.',
+  timedCannotPause: 'تبدأ الساعة عند أول إجابة ولا يمكن إيقافها مؤقتًا.',
+  timedRemaining: (clock) => `الوقت المتبقي ${clock}`,
+  clockText: (ms) => clockText(ms, arNum),
+  timedFinalMinute: 'بقي أقل من دقيقة.',
+  timedExpired: 'انتهى الوقت. أرسل الآن لتحتفظ بما كتبته.',
+  timedSentByClock: 'وصلت الساعة إلى الصفر، لذا أُرسلت الإجابات التي كتبتها.',
+  timedAttemptSpent: 'انتهت هذه المحاولة. افتح رابط النموذج من جديد لبدء محاولة أخرى.',
+  timedStartFailed: 'تعذّر بدء الساعة. تحقق من الاتصال وأعد المحاولة.',
   refusal: {
     tooLarge: (b) => `حجم هذا الملف أكبر من ${sizeText(b, arNum, arUnits)}.`,
     tooMany: (n) => `يمكنك إرفاق ${arNum(n)} ملفات كحد أقصى.`,

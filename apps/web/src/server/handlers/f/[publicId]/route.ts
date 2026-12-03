@@ -97,6 +97,9 @@ export const GET = withRoute(async (req: Request) => {
       language,
       consentText: settings.consentText ?? '',
       sensitiveDataWarning: settings.collectsSensitiveData === true,
+      // TMF-001 rule 1: the window is disclosed before anyone starts, so the
+      // page needs it with the rest of the definition. Null means untimed.
+      timeLimitMinutes: form.timeLimitMinutes ?? null,
       fields,
       // WSC-001: the welcome screen travels with the definition only when the
       // respondent should see it (a resumed response and an empty screen skip

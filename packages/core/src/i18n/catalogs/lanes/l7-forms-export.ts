@@ -381,6 +381,17 @@ export const en: Record<string, string> = {
   'l7.forms.paste.confirm': 'Add {count} fields',
   'l7.forms.paste.added': '{count} fields added.',
   'l7.run.step.open': 'Open',
+  'l7.forms.timed.title': 'Time limit',
+  'l7.forms.timed.toggle': 'Limit how long one response may take',
+  'l7.forms.timed.toggle.hint':
+    'The limit is stated before anyone starts, and the clock starts on their first answer, never on the page load.',
+  'l7.forms.timed.minutes.label': 'Minutes per response',
+  'l7.forms.timed.minutes.hint':
+    'One to 600 whole minutes. At zero, the answers written so far are sent.',
+  'l7.forms.timed.no.resume':
+    'A timed form cannot offer save and resume: the draft would outlive its clock.',
+  'l7.forms.timed.live.note':
+    'Changing this affects new attempts only. Anyone already answering keeps the limit they started under.',
   'l7.inbound.title': 'Inbound webhooks',
   'l7.inbound.subtitle':
     'Endpoints another service can call. A verified call becomes one event your rules can act on.',
@@ -1034,6 +1045,17 @@ export const ar: Record<string, string> = {
   'l7.forms.paste.confirm': 'أضف {count} حقلًا',
   'l7.forms.paste.added': 'أُضيفت {count} حقول.',
   'l7.run.step.open': 'فتح',
+  'l7.forms.timed.title': 'الحد الزمني',
+  'l7.forms.timed.toggle': 'تحديد المدة التي قد يستغرقها الرد الواحد',
+  'l7.forms.timed.toggle.hint':
+    'يُذكر الحد قبل أن يبدأ أحد، وتبدأ الساعة عند أول إجابة لا عند تحميل الصفحة.',
+  'l7.forms.timed.minutes.label': 'الدقائق لكل رد',
+  'l7.forms.timed.minutes.hint':
+    'من دقيقة إلى ٦٠٠ دقيقة كاملة. عند الصفر تُرسَل الإجابات المكتوبة حتى تلك اللحظة.',
+  'l7.forms.timed.no.resume':
+    'لا يمكن لنموذج محدد بوقت أن يتيح الحفظ والاستئناف: المسودة ستعيش أطول من ساعتها.',
+  'l7.forms.timed.live.note':
+    'هذا التغيير يخص المحاولات الجديدة فقط. من بدأ الإجابة يحتفظ بالحد الذي بدأ به.',
   'l7.inbound.title': 'خطافات واردة',
   'l7.inbound.subtitle':
     'نقاط استقبال يمكن لخدمة أخرى نداؤها. النداء الموثَّق يصير حدثًا واحدًا تعمل عليه قواعدك.',
