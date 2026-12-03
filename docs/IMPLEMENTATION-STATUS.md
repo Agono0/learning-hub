@@ -123,6 +123,10 @@ Squash merges on main, oldest first, all with green CI on the exact head.
 - Test hygiene: journal history fixtures isolated from reminders (#260).
 - Notes system (Obsidian parity, lanes A to E and bundle B): history and restore (#318, migration 060), links with Page#Heading, Page#^ID and embeds, link graph, unlinked mentions, rename refactor (#319, migration 061; heading order fix #325), live-preview editor with outline, tabs and split pane (#324), tags, typed properties, templates and periodic notes (#326, migration 062), vault zip, attachments and JSON Canvas (#322, migration 063), command registry, quick switcher and remappable hotkeys (#323), tag rename and merge, saved searches (#327), Notion import (#316), accessibility pass (#315), locale direction init (#317).
 
+## Claims from implementer G (lh-impl-7), 2026-12-03, batch 2
+
+- DBS-016 (folder 03, URL and email property values): claimed by implementer G (lh-impl-7), in this PR. Scope: the pure link rules for DBS-016.1 (URL) and DBS-016.2 (Email) in `packages/core/src/databases/link-values.ts`, with tests and EN/AR warning messages. Phone (DBS-016.3), the property type in `PROPERTY_TYPES`, the cell editor, the grid and the chip UI are not in this PR and stay open.
+
 ## Implementation lanes
 
 One big PR per lane, disjoint code areas, separate commits per problem. Migration blocks are reservations of six; a lane renumbers at merge if the list order on main requires it. New i18n keys go in the lane's own file under `packages/core/src/i18n/catalogs/lanes/` (English and Arabic in the same file), never in en.ts or ar.ts, so lanes do not conflict on the catalog or its count.
