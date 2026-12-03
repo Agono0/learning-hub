@@ -133,6 +133,8 @@ packages/core/.spec-honesty/
 # ── Browser render harness (scripts/browser-render.mjs) ────────────────────
 .artifacts/
 
+
+
 # docs link ratchet artifact (written with UPDATE_DOCS_LINKS=1)
 .docs-links/
 
