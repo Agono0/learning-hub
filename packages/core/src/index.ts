@@ -299,6 +299,8 @@ export * as reminderSchedule from './reminders/schedule'
 export * as localeNegotiation from './i18n/locale-negotiation'
 export * as messageLint from './i18n/message-lint'
 
+export * as submissionStates from './assignments/states'
+export * as lessonRevisions from './authoring/revisions'
 export * as publishCheck from './authoring/publish-check'
 export * as authoringLinkCheck from './authoring/link-check'
 export * as bridgeRoutes from './bridge/routes'
