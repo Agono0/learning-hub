@@ -343,6 +343,7 @@ import * as submissionsIdWithdraw from '../server/handlers/submissions/[id]/with
 import * as workspacesIdMe from '../server/handlers/workspaces/[id]/me/route'
 import * as pagesIdReviews from '../server/handlers/pages/[id]/peer-reviews/route'
 import * as terms from '../server/handlers/terms/route'
+import * as vaultShred from '../server/handlers/vault/shred/route'
 import * as blocksIdDirection from '../server/handlers/blocks/[id]/route'
 import * as pagesIdUnread from '../server/handlers/pages/[id]/unread/route'
 import * as pagesIdSeen from '../server/handlers/pages/[id]/seen/route'
@@ -1434,6 +1435,7 @@ add('submissions/[id]/withdraw', submissionsIdWithdraw)
 add('workspaces/[id]/me', workspacesIdMe)
 add('pages/[id]/peer-reviews', pagesIdReviews)
 add('terms', terms)
+add('vault/shred', vaultShred)
 add('blocks/[id]', blocksIdDirection)
 add('pages/[id]/unread', pagesIdUnread)
 add('pages/[id]/seen', pagesIdSeen)
