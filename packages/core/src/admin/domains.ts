@@ -98,6 +98,45 @@ export function dnsProof(
   }
 }
 
+/**
+ * Every name a proof is accepted under, current first. A verifier that reads only the current name
+ * tells a person who published the older record that their record is fine and that the domain is
+ * unverified, in the same breath. So the lookup takes this list, not the one name.
+ */
+export function proofNames(proof: DnsProof): string[] {
+  return [proof.name, ...proof.previousNames]
+}
+
+export interface PublishedRecord {
+  name: string
+  values: readonly string[]
+}
+
+/**
+ * The check itself, against the records a resolver actually found. A record published under the
+ * current name or under the name this claim used before both count: same claim, same value.
+ */
+export function checkProof(
+  proof: DnsProof,
+  published: readonly PublishedRecord[],
+  checkedAt: string,
+): CheckResult {
+  const accepted = proofNames(proof)
+  const match = published.find(
+    (record) => accepted.includes(record.name) && record.values.includes(proof.value),
+  )
+  if (match) {
+    return { state: 'verified', checkedAt, seen: `${match.name} = ${proof.value}`, mistakes: [] }
+  }
+  return checkDomain({
+    expectedValue: proof.value,
+    foundValues: published
+      .filter((record) => accepted.includes(record.name))
+      .flatMap((record) => record.values),
+    checkedAt,
+  })
+}
+
 /** VRY-001 rule 1: the exact record to add, with a value unique to this workspace. */
 export function dnsRecord(
   workspaceId: string,

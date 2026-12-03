@@ -241,12 +241,14 @@ export function DomainPanel({ workspaceId, members, selfMemberId, t }: PanelProp
                       <p className="text-xs text-tertiary">
                         {t('l7.admin.domain.proves', { domain: row.domain })}
                       </p>
-                      <p className="text-xs text-tertiary">
-                        {t('l7.admin.domain.previous', {
-                          name:
-                            verificationRecord('dns-txt', row.domain, 'TOKEN').previousName ?? '',
-                        })}
-                      </p>
+                      {verificationRecord('dns-txt', row.domain, 'TOKEN').previousName ? (
+                        <p className="text-xs text-tertiary">
+                          {t('l7.admin.domain.previous', {
+                            name:
+                              verificationRecord('dns-txt', row.domain, 'TOKEN').previousName ?? '',
+                          })}
+                        </p>
+                      ) : null}
                       <p className="text-xs text-tertiary">{t('l7.admin.domain.attest')}</p>
                       <div className="flex flex-wrap gap-2">
                         {DOMAIN_VERIFICATION_METHODS.map((method) => (

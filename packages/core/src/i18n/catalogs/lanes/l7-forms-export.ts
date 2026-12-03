@@ -723,7 +723,7 @@ export const en: Record<string, string> = {
   'l7.admin.domain.proves':
     'This record proves this workspace controls {domain} for domain joins. It is not the workspace ownership record.',
   'l7.admin.domain.previous':
-    'If you published {name} before, it is still accepted; the new name is the one to publish from now on.',
+    'If you published {name} before, the check still accepts it; the new name is the one to publish from now on.',
   'l7.admin.domain.normalized':
     'Registered as {domain}, which is what this input means as a domain name.',
   'l7.admin.domain.list.title': 'Join domains',
@@ -1570,7 +1570,7 @@ export const ar: Record<string, string> = {
   'l7.admin.domain.proves':
     'هذا السجل يثبت أن مساحة العمل هذه تتحكم في {domain} من أجل الانضمام عبر النطاق، وليس سجل ملكية مساحة العمل.',
   'l7.admin.domain.previous':
-    'إذا كنت قد نشرت {name} سابقًا فهو ما يزال مقبولًا؛ الاسم الجديد هو ما يُنشر من الآن.',
+    'إذا كنت قد نشرت {name} سابقًا فالتحقق ما يزال يقبله؛ الاسم الجديد هو ما يُنشر من الآن.',
   'l7.admin.domain.normalized': 'سُجّل باسم {domain}، وهو ما يعنيه هذا الإدخال كاسم نطاق.',
   'l7.admin.domain.list.title': 'دومينات الانضمام',
   'l7.admin.domain.empty.title': 'لا يوجد دومين انضمام',

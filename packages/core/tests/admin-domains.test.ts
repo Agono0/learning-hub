@@ -3,6 +3,7 @@ import {
   DOMAIN_CHECK_SCHEDULE,
   SITE_HOSTNAME_NOTE,
   checkDomain,
+  checkProof,
   claimDomain,
   dnsProof,
   dnsRecord,
@@ -127,5 +128,33 @@ describe('the two domain claims build their own record from one place', () => {
     expect(dnsProof({ claim: 'join', domain: 'atlas.example.com', token: 'tok' }).previousNames).toEqual([
       '_learning-hub.atlas.example.com',
     ])
+  })
+})
+
+describe('the check accepts the name a record was published under before', () => {
+  it('verifies when only the old name is published', () => {
+    const proof = dnsProof({ claim: 'join', domain: 'atlas.example.com', token: 'tok' })
+    const oldOnly = [
+      { name: '_learning-hub.atlas.example.com', values: ['lh-verify=tok'] },
+    ]
+    expect(checkProof(proof, oldOnly, '2026-01-01T00:00:00Z').state).toBe('verified')
+  })
+
+  it('verifies on the current name too, and still fails when the value is wrong under either', () => {
+    const proof = dnsProof({ claim: 'join', domain: 'atlas.example.com', token: 'tok' })
+    expect(
+      checkProof(
+        proof,
+        [{ name: '_learning-hub-join.atlas.example.com', values: ['lh-verify=tok'] }],
+        'now',
+      ).state,
+    ).toBe('verified')
+    expect(
+      checkProof(
+        proof,
+        [{ name: '_learning-hub.atlas.example.com', values: ['lh-verify=other'] }],
+        'now',
+      ).state,
+    ).toBe('failed')
   })
 })
