@@ -189,13 +189,23 @@ export function pretestRelatedness(question: string, target: string): number {
 export function pickPretestKind(prompt: string, target: string): PretestKind {
   const targetWords = target.trim().split(/\s+/).filter(Boolean)
   const promptLower = prompt.toLowerCase()
-  if (promptLower.startsWith('why') || promptLower.includes('why')) {
+  // Whole word only: "somewhere" is not a why-question. Arabic asks why with
+  // its own word, which the Latin check would never see.
+  if (/\bwhy\b/.test(promptLower) || /(^|\s)لماذا(\s|$)|(^|\s)لم(\s|$)/.test(prompt)) {
     return 'inferential_why'
   }
-  if (targetWords.length === 1 && targetWords[0].length >= 5) {
+  // A word of one repeated letter has no scramble that differs from itself,
+  // so it falls through to a question that does not give the answer away.
+  const singleWord = targetWords.length === 1 ? targetWords[0] : null
+  const hasDistinctLetters = singleWord ? new Set(singleWord.toLowerCase()).size > 1 : false
+  if (singleWord && singleWord.length >= 5 && hasDistinctLetters) {
     return 'anagram_generation'
   }
-  if (promptLower.includes('what is') || promptLower.includes('define')) {
+  if (
+    promptLower.includes('what is') ||
+    promptLower.includes('define') ||
+    /(^|\s)ما هو(\s|$)|(^|\s)عرّف(\s|$)|(^|\s)عرف(\s|$)/.test(prompt)
+  ) {
     return 'direct_retrieval'
   }
   if (targetWords.length > 1) {
@@ -214,7 +224,12 @@ function seededAnagram(word: string): string {
     const j = seed % (i + 1)
     ;[chars[i], chars[j]] = [chars[j], chars[i]]
   }
-  return chars.join('')
+  const scrambled = chars.join('')
+  // A scramble that returns the original word gives the answer away, so rotate it once.
+  if (scrambled === word && chars.length > 1) {
+    return chars.slice(1).join('') + chars[0]
+  }
+  return scrambled
 }
 
 /** Builds the pretest question text for a card (deterministic). */
@@ -268,7 +283,13 @@ export function gradeGuess(guess: string, target: string): boolean {
   const t = norm(target)
   if (g.length === 0) return false
   if (g === t) return true
-  if (t.length > 12 && (t.includes(g) || g.includes(t))) return true
+  // Substring credit only when the guess is a real share of the target. Without
+  // the length floor a single letter of a long target graded as correct.
+  if (t.length > 12 && g.length >= 4 && (t.includes(g) || g.includes(t))) {
+    const shorter = Math.min(g.length, t.length)
+    const longer = Math.max(g.length, t.length)
+    if (shorter / longer >= 0.5) return true
+  }
   // ≥80% word overlap on multi-word targets counts as recall-with-slips.
   if (t.length > 20) {
     const gSet = new Set(g.split(' '))

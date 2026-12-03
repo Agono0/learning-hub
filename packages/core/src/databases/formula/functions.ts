@@ -318,6 +318,12 @@ function numbersFrom(args: FormulaValue[]): number[] {
   return out
 }
 
+/** Decimal places for round-style functions: whole numbers from 0 to 20, default 0. */
+function placesOf(value: FormulaValue | undefined): number {
+  if (value === undefined || value === null) return 0
+  return Math.max(0, Math.min(20, Math.trunc(toNumber(value))))
+}
+
 export type FunctionImpl = (args: FormulaValue[], options: RuntimeOptions) => FormulaValue
 
 function textFn(name: string, run: (text: string) => string): FunctionImpl {
@@ -471,6 +477,77 @@ const REGISTRY: Record<string, { min: number; max: number; call: FunctionImpl }>
     min: 2,
     max: 2,
     call: (args) => Math.pow(toNumber(args[0] ?? null), toNumber(args[1] ?? null)),
+  },
+  roundeven: {
+    min: 1,
+    max: 2,
+    call: (args) => {
+      const value = toNumber(args[0] ?? null)
+      const factor = 10 ** placesOf(args[1] ?? null)
+      // Binary artifacts (2.345 * 100 is 234.49999999999997) are removed before the half is judged.
+      const scaled = Number((value * factor).toPrecision(15))
+      const lower = Math.floor(scaled)
+      let rounded: number
+      if (scaled - lower === 0.5) rounded = lower % 2 === 0 ? lower : lower + 1
+      else rounded = Math.round(scaled)
+      return rounded / factor + 0
+    },
+  },
+  trunc: { min: 1, max: 1, call: (args) => Math.trunc(toNumber(args[0] ?? null)) + 0 },
+  mod: {
+    min: 2,
+    max: 2,
+    call: (args) => {
+      const dividend = toNumber(args[0] ?? null)
+      const divisor = toNumber(args[1] ?? null)
+      if (divisor === 0) throw new FormulaRuntimeError('value_error', 'mod divides by zero')
+      const remainder = dividend % divisor
+      // Mathematical modulo: the result takes the sign of the divisor.
+      const adjusted =
+        remainder !== 0 && remainder < 0 !== divisor < 0 ? remainder + divisor : remainder
+      return adjusted + 0
+    },
+  },
+  log: {
+    min: 1,
+    max: 2,
+    call: (args) => {
+      const value = toNumber(args[0] ?? null)
+      if (value <= 0) throw new FormulaRuntimeError('value_error', 'log needs a number above zero')
+      if (args.length < 2) return Math.log(value)
+      const base = toNumber(args[1] ?? null)
+      if (base <= 0 || base === 1)
+        throw new FormulaRuntimeError('value_error', 'log base must be above zero and not 1')
+      if (base === 10) return Math.log10(value)
+      if (base === 2) return Math.log2(value)
+      return Number((Math.log(value) / Math.log(base)).toPrecision(15))
+    },
+  },
+  clamp: {
+    min: 3,
+    max: 3,
+    call: (args) => {
+      const value = toNumber(args[0] ?? null)
+      const low = toNumber(args[1] ?? null)
+      const high = toNumber(args[2] ?? null)
+      if (low > high)
+        throw new FormulaRuntimeError(
+          'value_error',
+          'clamp needs the low end at or below the high end',
+        )
+      return Math.min(Math.max(value, low), high)
+    },
+  },
+  sign: { min: 1, max: 1, call: (args) => Math.sign(toNumber(args[0] ?? null)) + 0 },
+  percent: {
+    min: 2,
+    max: 2,
+    call: (args) => {
+      const part = toNumber(args[0] ?? null)
+      const whole = toNumber(args[1] ?? null)
+      if (whole === 0) return null
+      return (part * 100) / whole
+    },
   },
   min: {
     min: 1,
@@ -720,6 +797,7 @@ export function compareValues(a: FormulaValue, b: FormulaValue, options: Runtime
 /** Display name for a registry key, so `dateadd` shows as `dateAdd` in the editor. */
 export const CANONICAL_NAMES: Record<string, string> = {
   replaceall: 'replaceAll',
+  roundeven: 'roundEven',
   tonumber: 'toNumber',
   dateadd: 'dateAdd',
   datesubtract: 'dateSubtract',

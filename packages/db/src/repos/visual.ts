@@ -71,7 +71,7 @@ export function deleteMindmap(id: number, database?: LearningHubDB): boolean {
   const conn = database ?? getDb()
   const existing = conn.select().from(mindmaps).where(eq(mindmaps.id, id)).get()
   if (!existing) return false
-  const commit = pendingTombstone('mindmaps', id, Boolean(database))
+  const commit = pendingTombstone('mindmaps', id, database)
   conn.delete(mindmaps).where(eq(mindmaps.id, id)).run()
   commit()
   return true
