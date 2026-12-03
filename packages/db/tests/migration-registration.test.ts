@@ -25,6 +25,64 @@ function withoutComments(source: string): string {
     .replace(/--[^\n]*/g, ' ')
 }
 
+/**
+ * Unwrap identifier quoting before a name is captured, so the patterns never have to spell out the
+ * dialect. SQLite accepts `x`, "x" and [x]; `schemaTableSql` emits backticks, which is why the
+ * patterns below see plain names whatever the file happens to use.
+ */
+function withoutIdentifierQuotes(source: string): string {
+  return source
+    .replace(/`([^`\n]*)`/g, '$1')
+    .replace(/"([^"\n]*)"/g, '$1')
+    .replace(/\[([^\]\n]*)\]/g, '$1')
+}
+
+/**
+ * Words that can stand where a table or column name would, without being one. A pattern that allows
+ * the optional IF-clause to be skipped will happily capture `IF` out of `CREATE TABLE IF NOT EXISTS`
+ * when the name that follows is written in a way it cannot read; naming the syntax words means the
+ * worst case is a missed claim rather than a table called IF.
+ */
+const SYNTAX_WORDS = new Set([
+  'IF',
+  'NOT',
+  'EXISTS',
+  'TEMP',
+  'TEMPORARY',
+  'UNIQUE',
+  'VIRTUAL',
+  'TABLE',
+  'INDEX',
+  'VIEW',
+  'TRIGGER',
+])
+
+/**
+ * Every table and column a migration source claims, read as text.
+ *
+ * The collision check and the tests that pin its behaviour both call this, so a change to how a
+ * claim is read cannot leave the tests green against a copy of the old pattern.
+ */
+function claimsOf(source: string): string[] {
+  const text = withoutIdentifierQuotes(withoutComments(source))
+  const claims: string[] = []
+  for (const match of text.matchAll(
+    /CREATE\s+TABLE(?:\s+IF\s+NOT\s+EXISTS)?\s+([A-Za-z0-9_]+)/gi,
+  )) {
+    const name = match[1]!
+    if (!SYNTAX_WORDS.has(name.toUpperCase())) claims.push(`table ${name}`)
+  }
+  for (const match of text.matchAll(
+    /ALTER\s+TABLE\s+([A-Za-z0-9_]+)\s+ADD\s+COLUMN\s+([A-Za-z0-9_]+)/gi,
+  )) {
+    const [, table, column] = match
+    if (!SYNTAX_WORDS.has(table!.toUpperCase()) && !SYNTAX_WORDS.has(column!.toUpperCase())) {
+      claims.push(`column ${table}.${column}`)
+    }
+  }
+  return claims
+}
+
 describe('migration registration', () => {
   it('registers every migration file', () => {
     const dir = fileURLToPath(new URL('../src/migrations', import.meta.url))
@@ -116,27 +174,19 @@ describe('migration collisions', () => {
   })
 
   it('never lets two modules claim the same table or column', () => {
-    const claims = new Map<string, string[]>()
-    const claim = (target: string, file: string) =>
-      claims.set(target, [...(claims.get(target) ?? []), file])
+    const claims = new Map<string, Set<string>>()
     for (const file of files) {
-      const source = withoutComments(
-        readFileSync(new URL(`../src/migrations/${file}`, import.meta.url), 'utf8'),
-      )
-      for (const match of source.matchAll(
-        /CREATE\s+TABLE(?:\s+IF\s+NOT\s+EXISTS)?\s+"?([A-Za-z0-9_]+)"?/gi,
-      )) {
-        claim(`table ${match[1]}`, file)
-      }
-      for (const match of source.matchAll(
-        /ALTER\s+TABLE\s+"?([A-Za-z0-9_]+)"?\s+ADD\s+COLUMN\s+"?([A-Za-z0-9_]+)"?/gi,
-      )) {
-        claim(`column ${match[1]}.${match[2]}`, file)
+      const source = readFileSync(new URL(`../src/migrations/${file}`, import.meta.url), 'utf8')
+      for (const target of claimsOf(source)) {
+        const owners = claims.get(target) ?? new Set<string>()
+        // One module naming the same table twice is not a collision with itself.
+        owners.add(file)
+        claims.set(target, owners)
       }
     }
     const collisions = [...claims.entries()]
-      .filter(([, owners]) => owners.length > 1)
-      .map(([target, owners]) => `${target} is claimed by ${owners.join(' and ')}`)
+      .filter(([, owners]) => owners.size > 1)
+      .map(([target, owners]) => `${target} is claimed by ${[...owners].join(' and ')}`)
     expect(collisions).toEqual([])
   })
 
@@ -151,12 +201,25 @@ describe('migration collisions', () => {
       '  ctx.raw.exec(`CREATE TABLE IF NOT EXISTS "real_table" (id INTEGER PRIMARY KEY)`)',
       '} }',
     ].join('\n')
-    const claims: string[] = []
-    for (const match of withoutComments(source).matchAll(
-      /CREATE\s+TABLE(?:\s+IF\s+NOT\s+EXISTS)?\s+"?([A-Za-z0-9_]+)"?/gi,
-    )) {
-      claims.push(match[1]!)
-    }
-    expect(claims).toEqual(['real_table'])
+    expect(claimsOf(source)).toEqual(['table real_table'])
+  })
+
+  it('reads a backtick-quoted table as its name, not as a table called IF', () => {
+    // The shape that broke the gate on the billing migration: schemaTableSql quotes with backticks,
+    // the old pattern could not read one, and the optional IF-clause was skipped so "IF" was
+    // captured as the table name six times in one file.
+    const source = [
+      'export const m: Migration = { id: 998, name: "example", up(ctx) {',
+      '  ctx.raw.exec(`CREATE TABLE IF NOT EXISTS `billing_profiles` (id text)`)',
+      '  ctx.raw.exec(`ALTER TABLE `billing_profiles` ADD COLUMN `plan` text`)',
+      '  ctx.raw.exec(`CREATE TABLE IF NOT EXISTS [billing_quotes] (id text)`)',
+      '} }',
+    ].join('\n')
+    // Tables are read in one pass and columns in the next, so the order is tables first.
+    expect(claimsOf(source)).toEqual([
+      'table billing_profiles',
+      'table billing_quotes',
+      'column billing_profiles.plan',
+    ])
   })
 })
