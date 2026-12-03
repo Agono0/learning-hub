@@ -146,6 +146,7 @@ export const ROUTE_TITLE_KEYS: Readonly<Record<string, string>> = {
   '/sessions': 'shell.nav.sessions',
   '/settings': 'shell.nav.settings',
   '/settings/deletions': 'route.title.settings.deletions',
+  '/settings/device': 'route.title.settings.device',
   '/settings/developer': 'route.title.settings.developer',
   '/settings/devices': 'route.title.settings.devices',
   '/settings/log-redaction': 'route.title.settings.log-redaction',

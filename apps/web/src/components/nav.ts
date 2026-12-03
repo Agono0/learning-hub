@@ -546,6 +546,7 @@ export const NAV: NavGroup[] = [
       { href: '/settings', label: 'Settings', icon: Settings },
       { href: '/settings/developer', label: 'API tokens', icon: KeyRound },
       { href: '/settings/platform-runtime', label: 'Platform runtime', icon: ServerCog },
+      { href: '/settings/device', label: 'This device', icon: MonitorSmartphone },
       { href: '/settings/residency', label: 'Data residency', icon: Globe2 },
       { href: '/settings/log-redaction', label: 'Log contents', icon: ScrollText },
       { href: '/settings/vault-metadata', label: 'Vault metadata', icon: Eye },
