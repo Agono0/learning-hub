@@ -62,7 +62,7 @@ branch. A thin row that reads as solid is the same failure as a guessed row.
 
 ## Gate shapes we have found
 
-Seven ways a check was green tonight while the thing it was supposed to protect was broken, ordered
+Eight ways a check was green tonight while the thing it was supposed to protect was broken, ordered
 by what each one cost. Every shape names the instance it came from; a shape with no instance is a
 rumour.
 
@@ -98,6 +98,11 @@ HEAD` against `ls-remote` for the ref actually pushed; and state the scope a che
    files as migrated onto ConfirmDialog when two were, and `DeletePageDialog` - named in a commit
    message among "converted dialogs" - has no importer on any ref. Nobody had to fail to read it; it
    was false in the place a reader goes to learn what is covered.
+8. **A measurement that cannot express the value it measures.** `jq '.sideEffects // "none"'` returns
+   "none" for a field that is explicitly `false`, because `//` treats false as absent - so the query
+   reported the opposite of `packages/core/package.json` line 6, and looked like a measurement while
+   doing it. Same property as the rest of this list: a confident answer instead of an error. Check a
+   query against a value you know to be `false` before you quote its result.
 
 **Never repoint a branch.** Not with `--force`, not with `--force-with-lease`. If a branch is at the
 wrong commit, create a new branch at the right one and open the PR from that: an abandoned ref costs
