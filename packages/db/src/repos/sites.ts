@@ -16,6 +16,7 @@ import {
   maskExcludedLinks,
   newPagesSincePublish,
   gapsAreClear,
+  resetOnEdit,
   resolvePageForLanguage,
   rewriteSiteImages,
   siteAssetPath,
@@ -667,21 +668,43 @@ export interface SitePageReviewMark {
 
 export function siteReviewMarks(siteId: string, db: LearningHubDB = getDb()): SitePageReviewMark[] {
   const site = liveSite(siteId, db)
-  const titles = new Map(listStoredPages(site.workspaceId, true, db).map((p) => [p.id, p.title]))
+  const stored = new Map(listStoredPages(site.workspaceId, true, db).map((p) => [p.id, p]))
   return db
     .select()
     .from(sitePages)
     .where(eq(sitePages.siteId, siteId))
     .orderBy(asc(sitePages.position))
     .all()
-    .map((row) => ({
-      pageId: row.pageId,
-      title: titles.get(row.pageId) ?? '',
-      state: row.reviewState,
-      verifiedAt: row.verifiedAt,
-      verifiedBy: row.verifiedBy,
-      intervalDays: row.reviewIntervalDays,
-    }))
+    .map((row) => {
+      const mark = {
+        state: row.reviewState,
+        verifiedAt: row.verifiedAt,
+        verifiedBy: row.verifiedBy,
+        intervalDays: row.reviewIntervalDays,
+      }
+      // SIT-008 rule 9: an edit after the check is what makes a checked page owe another one. The
+      // page row's `updatedAt` is the signal, because both content writers move it - a Markdown save
+      // stamps it in `patchPage` (`@learning-hub/core/pages/operations`) and a block batch stamps it
+      // in `repos/blocks.ts`. The reset is computed here rather than written into those two paths,
+      // so there is one definition of the marker and no second copy of the rule. A title, icon or
+      // cover edit moves the same stamp, so this over-flags a renamed page rather than letting it
+      // keep a check it no longer deserves.
+      const page = stored.get(row.pageId)
+      const editedAfterCheck =
+        mark.state === 'verified' &&
+        mark.verifiedAt !== null &&
+        page !== undefined &&
+        page.updatedAt > mark.verifiedAt
+      const effective = editedAfterCheck ? resetOnEdit(mark) : mark
+      return {
+        pageId: row.pageId,
+        title: page?.title ?? '',
+        state: effective.state,
+        verifiedAt: effective.verifiedAt,
+        verifiedBy: effective.verifiedBy,
+        intervalDays: effective.intervalDays,
+      }
+    })
 }
 
 /** The site row behind a public address, or null when the address is gone. */

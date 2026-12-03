@@ -42,6 +42,8 @@ export const en: Record<string, string> = {
   'l7.siteReview.hint':
     'A page you checked stays checked until its review interval passes. Editing it asks for another check.',
   'l7.siteReview.count': '{count} pages are waiting',
+  'l7.siteReview.edits':
+    'A check covers the page as it was. Changing the words, a block, the title, the icon or the cover asks for another one.',
   'l7.siteReview.empty': 'Every published page has been checked and none is past its review date.',
   'l7.siteReview.state.unverified': 'Never checked',
   'l7.siteReview.state.needs_review': 'Changed since its check',
@@ -92,6 +94,8 @@ export const ar: Record<string, string> = {
   'l7.siteReview.hint':
     'الصفحة التي راجعتها تبقى مُراجَعة حتى تنقضي مدة مراجعتها. وتعديلها يطلب مراجعة أخرى.',
   'l7.siteReview.count': '{count} صفحة في الانتظار',
+  'l7.siteReview.edits':
+    'المراجعة تغطي الصفحة كما كانت. تغيير الكلمات أو فقرة أو العنوان أو الأيقونة أو الغلاف يطلب مراجعة أخرى.',
   'l7.siteReview.empty': 'كل صفحة منشورة مُراجَعة ولم تتجاوز مدة مراجعتها.',
   'l7.siteReview.state.unverified': 'لم تُراجَع بعد',
   'l7.siteReview.state.needs_review': 'تغيّرت بعد مراجعتها',

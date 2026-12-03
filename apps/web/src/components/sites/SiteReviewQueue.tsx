@@ -24,6 +24,7 @@ export function SiteReviewQueue({ rows, t, onVerify }: SiteReviewQueueProps) {
     <section className="space-y-2" data-testid="site-review-queue">
       <h3 className="text-sm font-medium">{t('l7.siteReview.title')}</h3>
       <p className="text-xs text-tertiary">{t('l7.siteReview.hint')}</p>
+      <p className="text-xs text-tertiary">{t('l7.siteReview.edits')}</p>
       {rows.length === 0 ? (
         <p className="text-xs text-secondary">{t('l7.siteReview.empty')}</p>
       ) : (
