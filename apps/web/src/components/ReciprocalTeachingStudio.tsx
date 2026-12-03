@@ -43,6 +43,7 @@ import {
   Users,
   Wrench,
 } from 'lucide-react'
+import { MathText } from '@/ui/MathText'
 
 export function ReciprocalTeachingStudio() {
   const passages = CANONICAL_TEXT_PASSAGES
@@ -703,11 +704,11 @@ export function ReciprocalTeachingStudio() {
                       </div>
 
                       <div className="rounded bg-neutral-100 dark:bg-neutral-800/50 p-2.5 text-xs text-strong font-medium whitespace-pre-line">
-                        {card.front}
+                        <MathText text={card.front} />
                       </div>
 
                       <div className="rounded bg-emerald-50/50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-800/40 p-2.5 text-xs text-secondary whitespace-pre-line">
-                        {card.back}
+                        <MathText text={card.back} />
                       </div>
                     </div>
 

@@ -41,6 +41,7 @@ import {
   Sparkles,
   Target,
 } from 'lucide-react'
+import { MathText } from '@/ui/MathText'
 
 export function InquiryStudio() {
   const labs = getCanonicalInquiryLabs()
@@ -659,12 +660,16 @@ export function InquiryStudio() {
 
                     <div className="space-y-1">
                       <span className="text-[10px] font-bold uppercase text-secondary">Front:</span>
-                      <p className="text-strong font-medium leading-relaxed">{card.front}</p>
+                      <p className="text-strong font-medium leading-relaxed">
+                        <MathText text={card.front} />
+                      </p>
                     </div>
 
                     <div className="space-y-1 pt-1 border-t border-neutral-200 dark:border-(--hub-border)">
                       <span className="text-[10px] font-bold uppercase text-secondary">Back:</span>
-                      <p className="text-secondary leading-relaxed">{card.back}</p>
+                      <p className="text-secondary leading-relaxed">
+                        <MathText text={card.back} />
+                      </p>
                     </div>
 
                     <div className="flex items-center justify-between text-[10px] text-tertiary pt-2 border-t border-neutral-200 dark:border-(--hub-border) font-mono">

@@ -38,6 +38,7 @@ import {
   Target,
   TrendingUp,
 } from 'lucide-react'
+import { MathText } from '@/ui/MathText'
 
 type StudioTab = 'builder' | 'projection' | 'deck'
 
@@ -374,7 +375,9 @@ function DeckPanel() {
               key={c.sourceRef}
               className="rounded-lg border border-neutral-200 p-2 dark:border-neutral-700"
             >
-              <p className="line-clamp-2 font-medium">{c.front}</p>
+              <p className="line-clamp-2 font-medium">
+                <MathText text={c.front} />
+              </p>
               <p className="mt-1 text-xs text-neutral-500">{c.tags.join(' · ')}</p>
             </li>
           ))}

@@ -29,6 +29,7 @@ import {
 import { ConceptSchemaHUD } from '../ui/ConceptSchemaHUD'
 import { getSharedAudioContext } from '../lib/audio-graph'
 import { hapticHeavy, hapticLight, hapticMedium, hapticWarning } from '../platform/haptics'
+import { MathText } from '@/ui/MathText'
 
 export type SchemaStudioTab =
   'hierarchy_web' | 'proposition_builder' | 'misconception_crucible' | 'fsrs_tree'
@@ -875,13 +876,15 @@ export function SchemaDistillationStudio({
 
                   <div className="rounded-xl border border-white/5 bg-slate-950/80 p-3 text-xs text-slate-300">
                     <strong>Prompt:</strong>
-                    <p className="mt-1 text-[11px] text-faint line-clamp-3">{card.front}</p>
+                    <p className="mt-1 text-[11px] text-faint line-clamp-3">
+                      <MathText text={card.front} />
+                    </p>
                   </div>
 
                   <div className="rounded-xl border border-white/5 bg-slate-950/80 p-3 text-xs text-slate-300">
                     <strong>Propositional Link:</strong>
                     <p className="mt-1 text-[11px] text-status-success-text font-semibold line-clamp-3">
-                      {card.back}
+                      <MathText text={card.back} />
                     </p>
                   </div>
                 </div>

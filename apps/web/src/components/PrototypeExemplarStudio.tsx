@@ -54,6 +54,7 @@ import {
   Sparkles,
   Target,
 } from 'lucide-react'
+import { MathText } from '@/ui/MathText'
 
 type PhaseKey = 'study' | 'rate' | 'classify' | 'insight'
 
@@ -815,9 +816,11 @@ export function PrototypeExemplarStudio() {
                         S: {card.fsrsParameters.stability}d · D: {card.fsrsParameters.difficulty}
                       </span>
                     </div>
-                    <p className="mt-1 whitespace-pre-line text-secondary">{card.front}</p>
+                    <p className="mt-1 whitespace-pre-line text-secondary">
+                      <MathText text={card.front} />
+                    </p>
                     <p className="mt-1 whitespace-pre-line border-t border-neutral-200 pt-1 text-tertiary dark:border-(--hub-border)">
-                      {card.back}
+                      <MathText text={card.back} />
                     </p>
                   </div>
                 ))}
