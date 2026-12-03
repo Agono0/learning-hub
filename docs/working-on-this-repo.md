@@ -156,7 +156,7 @@ tells that story once, properly.
 
 Every count in this section has the command that prints it beside it, so none of them has to be
 taken on trust, and none of them is worth arguing with: run the command. The values quoted are as of
-`main` `688e0ba9` and move with every merge.
+`main` `eb868b0f` and move with every merge.
 
 ### `apps/web/tests/fixtures/undeclared-routes.json` — the route-access baseline
 
@@ -278,11 +278,10 @@ they are, because they are written as owner rules and editing them is not a lane
   The PR template's first checkbox says "There is no branch CI here" and asks for a scoped
   typecheck result instead.
 
-  `ci.yml` also carries `LH_CI_TYPE_CHECK_ONLY` at the top of the file. It is `'true'` at the
-  moment, which gates the `unit`, `e2e` and `build` jobs off and leaves the typecheck job running,
-  so a green run means the tree compiles and says nothing about tests. Read that line before you
-  read a green run as a test gate. Do not change it; if you need tests to run, ask and we will raise
-  it with the owner.
+  CI currently runs the typecheck job only, by the owner's instruction, until he resumes it. The
+  flag is `LH_CI_TYPE_CHECK_ONLY` in `.github/workflows/ci.yml`, and setting it to false restores
+  every job. Nothing below it is deleted: the other jobs are gated, not removed. Nobody on our side
+  touches the workflow file or the flag.
 
 - **`AGENTS.md` rule 15** says "Before merging any pull request, wait for all GitHub Actions CI
   checks to finish". With no `pull_request` trigger a PR has no checks to wait for; the first run
