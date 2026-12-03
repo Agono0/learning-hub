@@ -27,6 +27,48 @@ export async function queryDatabaseDraft(
   )
 }
 
+/** The rows that point at a row through one relation property (DBS-120 rule 4). */
+export function relationSources(
+  databaseId: string,
+  workspaceId: string,
+  propertyId: string,
+  targetRowId: string,
+) {
+  const query = new URLSearchParams({ workspaceId, propertyId, targetRowId })
+  return apiGet<{ sources: string[] }>(`/api/databases/${databaseId}/relations?${query}`)
+}
+
+/**
+ * Point a dangling reference at a live row, or drop it (DBS-120 rule 6).
+ *
+ * The route refuses a replacement that is not a live row of the target database, so a repair can
+ * never create the next dangling reference.
+ */
+export function repairDanglingRelation(
+  databaseId: string,
+  workspaceId: string,
+  input: { propertyId: string; rowId: string; danglingId: string; replacement: string | null },
+) {
+  const query = new URLSearchParams({ workspaceId })
+  return apiSend<{ value: string[] }>(
+    `/api/databases/${databaseId}/relations?${query}`,
+    'POST',
+    input,
+  )
+}
+
+/** The live rows a relation property can point at, by title (DBS-120 rule 5). */
+export function relationChoices(
+  databaseId: string,
+  workspaceId: string,
+  limit = 200,
+) {
+  const query = new URLSearchParams({ workspaceId, limit: String(limit) })
+  return apiGet<{ rows?: { id: string; title?: string }[] }>(
+    `/api/databases/${databaseId}/query?${query}`,
+  )
+}
+
 /** Omit storage metadata when sending a view through the strict update contract. */
 export function databaseViewPayload(
   view: import('@learning-hub/core/databases/index').DatabaseView,

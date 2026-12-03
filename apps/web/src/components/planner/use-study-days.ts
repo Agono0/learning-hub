@@ -10,7 +10,7 @@ import { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import type { CloseOutRecord, DaySnapshot } from '@learning-hub/core/planner/close-out'
 import { apiGet, apiSend } from '@/lib/transport'
-import { useStoredSetting } from '@/lib/settings-store'
+import { useCalendarPrefs } from '@/lib/use-calendar-prefs'
 
 export interface StudyDayLedger {
   zone: string
@@ -29,17 +29,14 @@ export interface CloseInput {
 }
 
 export function useStudyDays() {
-  const zoneSetting = useStoredSetting<string>('calendar.timezone')
-  const dayStartSetting = useStoredSetting<number>('calendar.day-start-hour')
-  const dayStartHour = typeof dayStartSetting === 'number' ? dayStartSetting : 0
+  // The resolver decides the zone, including the device fallback; reading the
+  // raw key here would be a second place deciding the same thing.
+  const prefs = useCalendarPrefs()
+  const dayStartHour = prefs.dayStartHour
   const [zone, setZone] = useState<string | null>(null)
   useEffect(() => {
-    setZone(
-      zoneSetting && zoneSetting.length > 0
-        ? zoneSetting
-        : Intl.DateTimeFormat().resolvedOptions().timeZone,
-    )
-  }, [zoneSetting])
+    setZone(prefs.zone)
+  }, [prefs.zone])
 
   const qc = useQueryClient()
   const key = ['study-days', zone, dayStartHour]

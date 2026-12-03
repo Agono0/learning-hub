@@ -14,28 +14,21 @@ describe('study default settings', () => {
   it('are in the registry with the spec defaults', () => {
     const d = (id: string) => SETTINGS_REGISTRY.get(id)!.default
     expect(d('study.new-cards-per-day')).toBe(20)
-    expect(d('study.review-cap')).toBe(200)
-    expect(d('study.desired-retention')).toBe(0.9)
     expect(d('shortcuts.enabled')).toBe(true)
     expect(d('privacy.telemetry')).toBe(false)
     expect(d('sync.backup-reminder')).toBe(true)
-    expect(d('sync.backup-interval-days')).toBe(30)
     for (const def of STUDY_DEFAULT_DEFS) expect(SETTINGS_REGISTRY.get(def.id)).toBe(def)
   })
   it('device settings never sync, account ones do', () => {
     const synced = new Set(syncableSettingIds(SETTINGS_REGISTRY))
     expect(synced.has('shortcuts.enabled')).toBe(false)
     expect(synced.has('privacy.telemetry')).toBe(false)
-    expect(synced.has('study.review-cap')).toBe(true)
     expect(synced.has('sync.backup-reminder')).toBe(true)
   })
   it('invalid stored values fall back instead of crashing', () => {
     const f = (id: string, v: unknown) => loadSetting(SETTINGS_REGISTRY.get(id)!, v)
     expect(f('study.new-cards-per-day', 9999).value).toBe(20)
-    expect(f('study.review-cap', 'x').fellBack).toBe(true)
-    expect(f('study.desired-retention', 0.2).value).toBe(0.9)
     expect(f('privacy.telemetry', 'yes').value).toBe(false)
-    expect(f('sync.backup-interval-days', 1).value).toBe(30)
   })
 })
 

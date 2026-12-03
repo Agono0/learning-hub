@@ -29,6 +29,7 @@ function Clause({
   onRemove,
   t,
   label,
+  relationChoices,
 }: {
   state: DatabaseState
   clause: FilterCondition
@@ -36,6 +37,8 @@ function Clause({
   onRemove: () => void
   t: Translate
   label: string
+  /** Live rows of each target database, so a relation filter names a row instead of an id. */
+  relationChoices?: Record<string, { id: string; title: string }[]>
 }) {
   const p = state.properties.find((p) => p.id === clause.propertyId && p.deletedAt === null)!
   const resultType = computedResultTypes(state)[p.id]
@@ -114,6 +117,13 @@ function Clause({
     else setRaw('')
   }
   const options = p.config.options ?? []
+  // A relation filter's operand is a row id (DBS-121). Typing an id is not a choice a person can
+  // make, so the target database's live rows are offered by title; a property whose target list is
+  // unknown keeps the plain field rather than pretending there are no rows.
+  const rowChoices =
+    p.type === 'relation' && typeof p.config.relationId === 'string' && relationChoices
+      ? (relationChoices[p.config.relationId] ?? [])
+      : null
   return (
     <fieldset className="min-w-0 space-y-2 rounded-lg border border-neutral-300 p-3 dark:border-neutral-600">
       <legend className="px-1 text-xs opacity-70">{label}</legend>
@@ -204,11 +214,17 @@ function Clause({
         <select
           className={`${control} w-full`}
           aria-label={`${label} ${t('database.views.value')}`}
-          value={String(clause.value === true)}
-          onChange={(e) => commit({ ...clause, operator, value: e.target.value === 'true' })}
+          value={clause.value === true ? 'true' : clause.value === false ? 'false' : 'either'}
+          onChange={(e) => {
+            // Tri-state (DBS-419 rule 1): "either" is the absence of a constraint, so it removes
+            // the clause rather than saving a filter that matches every row.
+            if (e.target.value === 'either') return onRemove()
+            commit({ ...clause, operator, value: e.target.value === 'true' })
+          }}
         >
           <option value="true">✓</option>
           <option value="false">✕</option>
+          <option value="either">{t('database.filters.either')}</option>
         </select>
       )}
       {(spec.operand === 'option' || spec.operand === 'options') && (
@@ -253,7 +269,29 @@ function Clause({
           onChange={(e) => commit({ ...clause, operator, value: e.target.value })}
         />
       )}
-      {(spec.operand === 'text' || spec.operand === 'number' || spec.operand === 'row') && (
+      {spec.operand === 'row' && rowChoices !== null && (
+        <select
+          className={`${control} w-full`}
+          aria-label={`${label} ${t('database.views.value')}`}
+          value={typeof clause.value === 'string' ? clause.value : ''}
+          onChange={(e) => commit({ ...clause, operator, value: e.target.value || null })}
+        >
+          <option value="">{t('database.views.none')}</option>
+          {rowChoices.length === 0 && (
+            <option value="" disabled>
+              {t('database.relation.noTargets')}
+            </option>
+          )}
+          {rowChoices.map((choice) => (
+            <option key={choice.id} value={choice.id}>
+              {choice.title || t('database.presentation.untitled')}
+            </option>
+          ))}
+        </select>
+      )}
+      {(spec.operand === 'text' ||
+        spec.operand === 'number' ||
+        (spec.operand === 'row' && rowChoices === null)) && (
         <div className="flex flex-wrap gap-2">
           <label className="grid min-w-0 flex-1 gap-1">
             {t('database.views.value')}
@@ -325,11 +363,14 @@ export function DatabaseFilterBuilder({
   filter,
   onChange,
   t,
+  relationChoices,
 }: {
   state: DatabaseState
   filter: FilterGroup
   onChange: (filter: FilterGroup) => void
   t: Translate
+  /** Live rows of each target database, keyed by database id (DBS-120, DBS-121). */
+  relationChoices?: Record<string, { id: string; title: string }[]>
 }) {
   const total = filterCount(filter)
   function render(group: FilterGroup, path: number[], depth: number): React.ReactNode {
@@ -374,6 +415,7 @@ export function DatabaseFilterBuilder({
                   state={state}
                   clause={item}
                   t={t}
+                  relationChoices={relationChoices}
                   label={`${t('database.views.filters')} ${nextPath.map((n) => n + 1).join('.')}`}
                   onChange={(next) => onChange(replaceFilter(filter, nextPath, next))}
                   onRemove={() => onChange(replaceFilter(filter, nextPath, null))}

@@ -15,7 +15,7 @@
  * file body verbatim.
  */
 import { stringify as stringifyYaml } from 'yaml'
-import { sanitizeFileName } from './filename'
+import { MAX_FILE_NAME_CHARS, sanitizeFileName, truncateCodePoints } from './filename'
 
 /** The subset of a note row an export needs. */
 export interface ExportableNote {
@@ -65,6 +65,41 @@ export const EXPORT_FRONTMATTER_KEYS = [
 ] as const
 
 /**
+ * Note fields that record how a note got here, not what the learner wrote.
+ *
+ * `source_path`, `source_kind`, `import_job_id` and friends exist so a repeat
+ * import can recognise the page it made and a rollback can find it again. They
+ * are our bookkeeping, so they stay out of every readable export: a CSV or a
+ * Markdown file belongs to the learner, and a job id in it is noise that a
+ * re-import would then copy back as a page property.
+ */
+export const INTERNAL_NOTE_FIELDS = [
+  'source_path',
+  'source_folder',
+  'source_kind',
+  'import_job_id',
+  'import_copy',
+] as const
+
+/**
+ * The learner's own properties, with the import bookkeeping removed.
+ *
+ * The folder is not lost by dropping `source_folder`: both readable formats
+ * carry it in their own column (`folder` in the CSV, the directory in the
+ * Markdown archive), and the importer writes it back to the field.
+ */
+export function notePropertiesForExport(
+  note: Pick<ExportableNote, 'fields'>,
+): Record<string, string> {
+  const out: Record<string, string> = {}
+  for (const [key, value] of Object.entries(note.fields ?? {})) {
+    if ((INTERNAL_NOTE_FIELDS as readonly string[]).includes(key)) continue
+    out[key] = value
+  }
+  return out
+}
+
+/**
  * Render one note as a Markdown file.
  *
  * Layout:
@@ -94,7 +129,7 @@ export function noteToMarkdown(note: ExportableNote, opts: NoteMarkdownOptions):
 
   // Typed-note fields (Tana-style supertag values) are page properties. They
   // are flat strings by schema, so they map onto YAML scalars one to one.
-  for (const [key, value] of Object.entries(note.fields ?? {})) {
+  for (const [key, value] of Object.entries(notePropertiesForExport(note))) {
     if (front[key] === undefined) front[key] = value
   }
 
@@ -105,7 +140,10 @@ export function noteToMarkdown(note: ExportableNote, opts: NoteMarkdownOptions):
 
   const yaml = stringifyYaml(front, { lineWidth: 0 }).trimEnd()
   const body = note.content.replace(/\r\n/g, '\n')
-  return `---\n${yaml}\n---\n\n${body}${body.endsWith('\n') ? '' : '\n'}`
+  // No newline is appended to the body: the file ends exactly where the note
+  // ends, so import gives the stored text back byte for byte. A trailing
+  // newline added here came back as part of the body on every round trip.
+  return `---\n${yaml}\n---\n\n${body}`
 }
 
 /**
@@ -124,19 +162,33 @@ export function noteMarkdownPath(note: ExportableNote, taken: Iterable<string> =
     .join('/')
   const used = new Set<string>()
   for (const t of taken) used.add(t.toLowerCase())
-  let fileName = sanitizeFileName(note.title, {
-    fallbackBase: `note-${note.id}`,
-    extension: 'md',
-  }).name
+  const fallback = `note-${note.id}`
+  const stem = sanitizeFileName(note.title, { fallbackBase: fallback }).name
+  const first = sanitizeFileName(note.title, { fallbackBase: fallback, extension: 'md' }).name
+  let fileName = first
   let n = 2
-  while (used.has((folder ? `${folder}/${fileName}` : fileName).toLowerCase())) {
-    fileName = sanitizeFileName(`${note.title} (${n})`, {
-      fallbackBase: `note-${note.id}`,
-      extension: 'md',
-    }).name
+  const pathOf = (name: string) => (folder ? `${folder}/${name}` : name).toLowerCase()
+  while (used.has(pathOf(fileName))) {
+    // The suffix is reserved inside the cap and appended after the stem is truncated. Building
+    // the candidate as `title (n)` and sanitizing it instead let the truncation cut the suffix
+    // off, so every candidate came back equal to the first and the loop never ended.
+    fileName = `${stemForSuffix(stem, fallback, n)}.md`
     n += 1
+    if (n > 999) {
+      // A thousand notes with one title is not a real archive; a clock keeps this total.
+      fileName = `${stemForSuffix(stem, fallback, Date.now())}.md`
+      break
+    }
   }
   return folder ? `${folder}/${fileName}` : fileName
+}
+
+/** The stem, cut so that the suffix and the extension still fit inside the cap. */
+function stemForSuffix(stem: string, fallback: string, n: number): string {
+  const suffix = ` (${n})`
+  const budget = Math.max(1, MAX_FILE_NAME_CHARS - '.md'.length - [...suffix].length)
+  const cut = truncateCodePoints(stem, budget).trim()
+  return `${cut || fallback}${suffix}`
 }
 
 /**
