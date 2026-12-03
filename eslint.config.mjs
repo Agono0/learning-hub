@@ -33,6 +33,52 @@ export default tseslint.config(
   },
   {
     rules: {
+      // A repeated key in one object literal is TS1117, and the last value silently wins at
+      // runtime. Only the compiler catches it and the repo does not typecheck the whole tree, so
+      // a merge that keeps both sides of a conflict can ship one: that is how
+      // POST /api/implementation-intentions answered 500 for every request (#1549).
+      'no-dupe-keys': 'error',
+      // Error-class rules from eslint:recommended that this config never turned on. The audit that
+      // produced this list: 45 of 55 error-class rules were missing, and the duplicate object key
+      // that cost a live 500 (#1549) was one of them. These 37 report a bug that cannot be intended
+      // and produce zero hits across apps and packages, so they cost nothing to hold.
+      'no-duplicate-case': 'error',
+      'no-unreachable-loop': 'error',
+      'no-fallthrough': 'error',
+      'no-cond-assign': 'error',
+      'no-self-assign': 'error',
+      'no-self-compare': 'error',
+      'no-constant-condition': 'error',
+      'no-constant-binary-expression': 'error',
+      'no-sparse-arrays': 'error',
+      'no-async-promise-executor': 'error',
+      'no-compare-neg-zero': 'error',
+      'no-empty-pattern': 'error',
+      'no-global-assign': 'error',
+      'no-loss-of-precision': 'error',
+      'no-object-constructor': 'error',
+      'no-prototype-builtins': 'error',
+      'no-regex-spaces': 'error',
+      'no-unused-labels': 'error',
+      'no-unused-private-class-members': 'error',
+      'no-useless-backreference': 'error',
+      'require-yield': 'error',
+      'no-ex-assign': 'error',
+      'no-inner-declarations': 'error',
+      'no-irregular-whitespace': 'error',
+      'no-useless-catch': 'error',
+      'no-useless-rename': 'error',
+      'no-lone-blocks': 'error',
+      'no-multi-str': 'error',
+      'no-new-wrappers': 'error',
+      'no-octal': 'error',
+      'no-octal-escape': 'error',
+      'no-proto': 'error',
+      'no-shadow-restricted-names': 'error',
+      'no-throw-literal': 'error',
+      'no-undef-init': 'error',
+      'no-useless-computed-key': 'error',
+      'no-useless-constructor': 'error',
       // `any` is tolerated in existing code; flag it so new code avoids it.
       '@typescript-eslint/no-explicit-any': 'warn',
       '@typescript-eslint/no-unused-vars': [

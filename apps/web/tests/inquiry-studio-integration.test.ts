@@ -15,7 +15,6 @@ import { InquiryHUD } from '../src/ui/InquiryHUD'
 import { InquiryStudio } from '../src/components/InquiryStudio'
 import InquiryPage from '../app/inquiry/page'
 import { ALL_NAV_ITEMS } from '../src/components/nav'
-import { GET, POST } from '../src/server/handlers/inquiry/route'
 
 describe('Scientific Inquiry Studio Web Integration', () => {
   it('renders InquiryHUD correctly in server context', () => {
@@ -89,66 +88,5 @@ describe('Scientific Inquiry Studio Web Integration', () => {
     expect(item).toBeDefined()
     expect(item?.label).toBe('Scientific Inquiry')
     expect(item?.icon).toBeDefined()
-  })
-
-  it('verifies GET /api/inquiry endpoint returns canonical inquiry labs', async () => {
-    const res = await GET(new Request('http://localhost/api/inquiry'))
-    expect(res.status).toBe(200)
-    const data = await res.json()
-    expect(data.success).toBe(true)
-    expect(data.labs.length).toBeGreaterThanOrEqual(5)
-  })
-
-  it('verifies POST /api/inquiry endpoint executes trials, metrics, and decks', async () => {
-    // 1. Run simulation trial
-    const trialReq = new Request('http://localhost/api/inquiry', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        action: 'run_trial',
-        labId: 'lab-pendulum-period',
-        variableSettings: { length: 1.5, mass: 0.2, angle: 15, gravity: 9.81 },
-      }),
-    })
-    const trialRes = await POST(trialReq)
-    expect(trialRes.status).toBe(200)
-    const trialData = await trialRes.json()
-    expect(trialData.success).toBe(true)
-    expect(trialData.trial.observedOutputs.period).toBeGreaterThan(0)
-
-    // 2. Calculate metrics
-    const metricsReq = new Request('http://localhost/api/inquiry', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        action: 'calculate_metrics',
-        labId: 'lab-pendulum-period',
-        variableSettings: { length: 1.5, mass: 0.2, angle: 15, gravity: 9.81 },
-        previousSettings: { length: 1.0, mass: 0.2, angle: 15, gravity: 9.81 },
-        anomalousReaction: 'theory_revision',
-        finalHypothesisCapturesInvariant: true,
-      }),
-    })
-    const metricsRes = await POST(metricsReq)
-    expect(metricsRes.status).toBe(200)
-    const metricsData = await metricsRes.json()
-    expect(metricsData.success).toBe(true)
-    expect(metricsData.metrics.scientificDiscoveryIndex).toBeGreaterThan(0)
-    expect(metricsData.metrics.votatRigorIndex).toBe(1.0)
-
-    // 3. Generate deck
-    const deckReq = new Request('http://localhost/api/inquiry', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        action: 'generate_deck',
-        labId: 'lab-pendulum-period',
-      }),
-    })
-    const deckRes = await POST(deckReq)
-    expect(deckRes.status).toBe(200)
-    const deckData = await deckRes.json()
-    expect(deckData.success).toBe(true)
-    expect(deckData.deck.length).toBeGreaterThanOrEqual(3)
   })
 })

@@ -11,13 +11,15 @@ import {
   interleavingScheduleOptionsSchema,
 } from '@learning-hub/core'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const interleavingRequestSchema = z.object({
   items: z.array(interleavingItemSchema),
   options: interleavingScheduleOptionsSchema.partial().optional(),
 })
 
-export const GET = withRoute(async () => {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const sampleItems = [
     { id: '1', categoryId: 'calculus', difficulty: 0.8, urgency: 0.9, title: 'Derivatives' },
     { id: '2', categoryId: 'calculus', difficulty: 0.7, urgency: 0.8, title: 'Integrals' },
@@ -31,6 +33,7 @@ export const GET = withRoute(async () => {
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const { items, options } = await readJson(req, interleavingRequestSchema)
   const result = computeInterleavingSchedule(items, options ?? {})
   return Response.json({ ok: true, result })

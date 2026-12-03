@@ -10,6 +10,7 @@ import {
   requestErrorKey,
   type JoinRequestView,
 } from '../src/components/GuildJoinRequestsPanel'
+const en = createTranslator('en').t
 
 const html = (el: React.ReactElement) => renderToString(el).replace(/<!-- -->/g, '')
 const t = createTranslator('en')
@@ -70,7 +71,7 @@ describe('GuildJoinRequestsPanel', () => {
     const out = html(
       React.createElement(GuildJoinRequestsPanel, { guildId: 1, alias: 'a', canManage: false }),
     )
-    expect(out).toContain('A guild can ask people to request first')
+    expect(out).toContain(en('l9.requests.intro'))
     expect(out).toContain('Loading join requests')
     expect(
       html(

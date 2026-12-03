@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { LANE_FILES } from '../src/i18n/catalogs/lanes'
-import { en } from '../src/i18n/catalogs/en'
+import { LEGACY_EN, en } from '../src/i18n/catalogs/en'
 import { ar } from '../src/i18n/catalogs/ar'
 
 describe('per-lane catalogs', () => {
@@ -34,9 +34,13 @@ describe('per-lane catalogs', () => {
   })
 
   it('lane keys do not shadow a legacy key', () => {
-    // A lane key equal to a legacy one would silently override it through the spread.
+    // A lane key equal to a legacy one would silently override it through the spread, and the
+    // merged catalog cannot show it. So the legacy key set is read from the shipped catalog and
+    // the numbers are derived: no key may appear on both sides, and the merged total is the sum.
     const laneKeys = new Set(Object.values(LANE_FILES).flatMap((l) => Object.keys(l.en)))
-    const total = Object.keys(en).length
-    expect(total).toBe(1241 + laneKeys.size)
+    const legacyKeys = new Set(Object.keys(LEGACY_EN))
+    expect([...laneKeys].filter((key) => legacyKeys.has(key))).toEqual([])
+    expect(Object.keys(en).length).toBe(legacyKeys.size + laneKeys.size)
+    expect(legacyKeys.size).toBeGreaterThan(0)
   })
 })

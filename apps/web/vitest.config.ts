@@ -5,6 +5,12 @@ import { defineConfig } from 'vitest/config'
 const here = dirname(fileURLToPath(import.meta.url))
 
 export default defineConfig({
+  // Next compiles JSX with the automatic runtime; vitest's default is the
+  // classic one, which leaves components that never import React throwing
+  // "React is not defined" the moment a test renders them. The settings page
+  // render test is the first test that pulls in a whole page, so the runtime
+  // has to match the one the app is built with.
+  esbuild: { jsx: 'automatic' },
   resolve: {
     // mirror apps/web/tsconfig.json paths so route modules resolve in vitest.
     // Regex aliases first: any @learning-hub/core/<domain> subpath works
@@ -24,10 +30,35 @@ export default defineConfig({
     ],
   },
   test: {
-    include: ['tests/**/*.test.ts'],
-    globals: true,
-    environment: 'node',
-    testTimeout: 120000,
-    hookTimeout: 180000,
+    // Two projects, one runner. The node suite keeps its glob and environment; the DOM suite runs
+    // in happy-dom with the same aliases and JSX runtime. Before this the .tsx files were collected
+    // only by vitest.dom.config.ts, which nothing in `check` and nothing in CI ever called, so 115
+    // tests existed and no gate ran them.
+    projects: [
+      {
+        extends: true,
+        test: {
+          name: 'node',
+          include: ['tests/**/*.test.ts'],
+          globals: true,
+          environment: 'node',
+          testTimeout: 120000,
+          hookTimeout: 180000,
+        },
+      },
+      {
+        extends: true,
+        test: {
+          name: 'dom',
+          include: ['tests/dom/**/*.test.tsx'],
+          globals: true,
+          environment: 'happy-dom',
+          testTimeout: 120000,
+          // A lane filtering to a node test path leaves this project with nothing to run, and an
+          // empty project is not a failure.
+          passWithNoTests: true,
+        },
+      },
+    ],
   },
 })

@@ -8,15 +8,18 @@
  */
 import { getStoredPage } from '@learning-hub/db'
 import { ApiError } from '@/lib/api'
-import { pageAction, pageScope } from './route'
+import { pageAction, pageScope, requirePageAccess } from './route'
 
-export { pageAction, pageScope }
+export { pageAction, pageScope, requirePageAccess }
 
 /** Route context for `[id]` handlers (Next passes params as a Promise). */
 export type IdContext = { params: Promise<{ id: string }> }
 
-/** The local user, which is the actor for every collaboration write in this build. */
-export const LOCAL_ACTOR_ID = 'local'
+/*
+ * LH-AUTH: `LOCAL_ACTOR_ID` used to live here and was the actor for every collaboration write.
+ * It is gone: every one of those writes now records the verified principal, because a member's
+ * comment, block edit, reaction or bookmark stored as 'local' is a false record of who did it.
+ */
 
 /** The `:id` of a route; page and thread ids are opaque strings, so only emptiness is invalid. */
 export async function routeId(ctx: IdContext): Promise<string> {
@@ -51,3 +54,4 @@ export function notFound(what: string): never {
 export function newId(prefix: string): string {
   return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`
 }
+
