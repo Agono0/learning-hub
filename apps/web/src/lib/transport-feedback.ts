@@ -1,3 +1,5 @@
+import type { MessageParams } from '@learning-hub/core/i18n/index'
+
 /**
  * Transport panel feedback (spec 16.87 TRP-002 and TRP-003).
  *
@@ -14,9 +16,8 @@ export const MAX_SHOWN_PROBLEMS = 3
 /** How long the "Copied" confirmation stays up, matching the Arena button. */
 export const COPIED_TEXT_MS = 2500
 
-export const COPY_FAILED_TEXT = 'Copy failed. Select the text and copy it by hand'
-
-export const NETWORK_ERROR_TEXT = 'network error'
+/** The translator's `t`: the words are catalog keys, so the panel speaks the interface language. */
+export type Translate = (key: string, params?: MessageParams) => string
 
 export interface SplitProblems {
   problems: string[]
@@ -38,9 +39,9 @@ export function splitProblems(message: string, max: number = MAX_SHOWN_PROBLEMS)
 }
 
 /** "and 4 more problems" for the tail of a long list, or an empty string when nothing is left. */
-export function moreProblemsText(more: number): string {
+export function moreProblemsText(more: number, t: Translate): string {
   if (more <= 0) return ''
-  return `and ${more} more problem${more === 1 ? '' : 's'}`
+  return t('transport.moreProblems', { count: more })
 }
 
 export interface ValidationFailure {
@@ -55,19 +56,19 @@ export interface ValidationFailure {
  * sentence, which names the field and the problem; anything without a status is a real network
  * failure and keeps the honest "network error" wording.
  */
-export function validationFailure(error: unknown): ValidationFailure {
+export function validationFailure(error: unknown, t: Translate): ValidationFailure {
   if (!error) return { text: '', network: false }
   const status = (error as { status?: unknown }).status
   const message = error instanceof Error ? error.message.trim() : ''
   if (typeof status === 'number' && message !== '') return { text: message, network: false }
-  return { text: NETWORK_ERROR_TEXT, network: true }
+  return { text: t('transport.networkError'), network: true }
 }
 
 export type CopyState = 'copied' | 'failed' | null
 
 /** The text the copy button and its live region show for each copy outcome. */
-export function copyStatusText(state: CopyState): string {
-  if (state === 'copied') return 'Copied'
-  if (state === 'failed') return COPY_FAILED_TEXT
+export function copyStatusText(state: CopyState, t: Translate): string {
+  if (state === 'copied') return t('transport.copied')
+  if (state === 'failed') return t('transport.copyFailed')
   return ''
 }
