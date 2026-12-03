@@ -93,8 +93,10 @@ import * as l7d from './l7d-resurface'
 import * as l7f from './l7f-observed'
 
 import * as a7 from './a7-history-settings'
+import * as l15sec from './l15-security-settings'
 
 export const LANE_FILES = {
+  'l15-security-settings': l15sec,
   'l1-editor-databases': l1,
   'l2-pages-graph': l2,
   'l2-pages-collab': l2c,
