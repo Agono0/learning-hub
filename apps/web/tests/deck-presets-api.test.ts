@@ -47,6 +47,29 @@ describe('/api/deck-presets', () => {
     expect(body.preset.options.maxReviewsPerDay).toBe(200)
   })
 
+  it('updates a named preset but keeps the seeded default immutable', async () => {
+    const created = await post({ name: 'Editable', options: { siblingHoldDays: 2 } })
+    const body = (await created.json()) as { preset: { id: number } }
+    const ctx = { params: Promise.resolve({ id: String(body.preset.id) }) }
+    const update = await post({
+      id: body.preset.id,
+      name: 'Edited',
+      options: { siblingHoldDays: 3 },
+    })
+    expect(update.status).toBe(200)
+    const updated = (await update.json()) as {
+      preset: { name: string; options: { siblingHoldDays: number } }
+    }
+    expect(updated.preset.name).toBe('Edited')
+    expect(updated.preset.options.siblingHoldDays).toBe(3)
+    const defaults = (await (
+      await R.GET(owner.request('/api/deck-presets', { method: 'GET' }))
+    ).json()) as { presets: { id: number; isDefault: boolean }[] }
+    const defaultPreset = defaults.presets.find((preset) => preset.isDefault)!
+    const immutable = await post({ id: defaultPreset.id, name: 'Changed' })
+    expect(immutable.status).toBe(404)
+  })
+
   it('refuses an option outside the allowed range instead of storing it (RSD-001.2)', async () => {
     const res = await post({ name: 'Impossible', options: { siblingHoldDays: 400 } })
     expect(res.status).toBe(400)

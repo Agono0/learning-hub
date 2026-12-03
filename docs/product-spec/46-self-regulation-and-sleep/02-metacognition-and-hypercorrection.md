@@ -74,7 +74,7 @@ Header: read on branch `docs/product-spec-1`, code read at `main`. Template: `..
   - [ ] `sampleSize` is present in every GET response.
 - **Test plan:** unit test on the empty and on the one-trial input.
 - **Sources:** `packages/core/src/metacognition/hypercorrection-engine.ts`, `apps/web/src/server/handlers/cognitive/metacognition/route.ts`; read.
-- **Baseline:** [ ] the empty state is not honest today.
+- **Baseline:** [x] built: the empty branch in `hypercorrection-engine.ts` returns `no_evidence` and `sampleSize` 0 (the old `expertly_calibrated` / MCI 100 literal is gone); the panel in MTC-206 shows no score below `MIN_CALIBRATION_SAMPLE`.
 - **Arabic and RTL:** The empty-history status 'expertly_calibrated' and its recommendation are English strings; the MCI value is numeric.
 
 ### MTC-204 Correction trials, the crucible and the relearning queue
@@ -148,5 +148,5 @@ Header: read on branch `docs/product-spec-1`, code read at `main`. Template: `..
   - [ ] Drill cards come from `crucibleDrillIds`.
 - **Test plan:** component test with a mocked route response; empty-state test.
 - **Sources:** `apps/web/src/components/MetacognitionStudio.tsx`, `apps/web/app/metacognition/page.tsx`; read.
-- **Baseline:** [ ] no UI reads the route.
+- **Baseline:** [~] `MetacognitionCalibrationPanel` on `/metacognition` reads the route (profile HUD, not-enough-data state below 5 rated reviews, drill cards from `crucibleDrillIds`, EN and AR). The studio's fixed-problem session still saves nothing and the radar still draws in-memory values.
 - **Arabic and RTL:** labels are English; the radar has no mirrored layout rule.

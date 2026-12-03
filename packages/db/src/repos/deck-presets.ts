@@ -91,3 +91,22 @@ export function effectiveDeckOptions(
   const preset = row.presetId == null ? null : deckPresetById(row.presetId, db)
   return preset ? presetOptions(preset) : (deckOwnOptions(row) ?? DEFAULT_DECK_OPTIONS)
 }
+
+/** Update a named preset; the seeded default cannot be renamed or edited. */
+export function updateDeckPreset(
+  id: number,
+  name: string,
+  options: DeckOptions,
+  db: LearningHubDB = getDb(),
+): DeckPresetRow | null {
+  const existing = deckPresetById(id, db)
+  if (!existing || existing.isDefault) return null
+  return (
+    db
+      .update(deckPresets)
+      .set({ name, ...options, updatedAt: new Date().toISOString() })
+      .where(eq(deckPresets.id, id))
+      .returning()
+      .all()[0] ?? null
+  )
+}

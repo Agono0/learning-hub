@@ -7,6 +7,7 @@
 import { z } from 'zod'
 import { acceptInvite } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const bodySchema = z.object({
   token: z.string().trim().min(10).max(300),
@@ -15,6 +16,7 @@ const bodySchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, bodySchema)
   return Response.json(acceptInvite(body), { status: 201 })
 })

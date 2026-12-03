@@ -5,8 +5,14 @@
  */
 import { z } from 'zod'
 import { DEFAULT_DECK_OPTIONS, mergeDeckOptions } from '@learning-hub/core/deck-options/index'
-import { createDeckPreset, listDeckPresets, presetOptions } from '@learning-hub/db'
+import {
+  createDeckPreset,
+  listDeckPresets,
+  presetOptions,
+  updateDeckPreset,
+} from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const optionsSchema = z
   .object({
@@ -19,7 +25,11 @@ const optionsSchema = z
   })
   .optional()
 
-const createSchema = z.object({ name: z.string().min(1).max(80), options: optionsSchema })
+const saveSchema = z.object({
+  id: z.number().int().positive().optional(),
+  name: z.string().trim().min(1).max(80),
+  options: optionsSchema,
+})
 
 const shape = (row: ReturnType<typeof listDeckPresets>[number]) => ({
   id: row.id,
@@ -28,17 +38,22 @@ const shape = (row: ReturnType<typeof listDeckPresets>[number]) => ({
   options: presetOptions(row),
 })
 
-export const GET = withRoute(async () => {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const rows = listDeckPresets()
   return Response.json({ presets: rows.map(shape) })
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const body = await readJson(req, createSchema)
+  requirePrincipal(req)
+  const body = await readJson(req, saveSchema)
   const merged = mergeDeckOptions(DEFAULT_DECK_OPTIONS, body.options ?? {})
   if (!merged.ok) {
     return Response.json({ error: merged.error, field: merged.field }, { status: 400 })
   }
-  const row = createDeckPreset(body.name.trim(), merged.options)
+  const row = body.id
+    ? updateDeckPreset(body.id, body.name, merged.options)
+    : createDeckPreset(body.name, merged.options)
+  if (!row) return Response.json({ error: 'preset not found or is the default' }, { status: 404 })
   return Response.json({ ok: true, preset: shape(row) })
 })
