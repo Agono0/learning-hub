@@ -127,6 +127,11 @@ export const MOTION_SURFACES = {
     purpose: 'static',
     note: 'Scheduling options and a reset preview must be read before a change is confirmed.',
   },
+  'decks.reset': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'A destructive settings change shows the diff and waits for a confirm; motion here would rush a decision that should be read.',
+  },
   'decks.dailyGoal': {
     archetype: 'static',
     purpose: 'static',

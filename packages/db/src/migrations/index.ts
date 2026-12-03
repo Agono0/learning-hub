@@ -198,6 +198,7 @@ import { inkPresetsMigration } from './386-ink-presets'
 import { readerHighlightsMigration } from './387-reader-highlights'
 import { readingPositionsMigration } from './388-reading-positions'
 import { readingDocPositionsMigration } from './530-reading-doc-positions'
+import { deckSettingsUndosMigration } from './531-deck-settings-undos'
 import { readingBookmarksMigration } from './389-reading-bookmarks'
 import { pdfPagesMigration } from './390-pdf-pages'
 import { sitesMigration } from './397-sites'
@@ -676,6 +677,8 @@ export const MIGRATIONS: readonly Migration[] = [
   // Digest deliveries (spec 09 COL-039 rule 5), number 529.
   digestDeliveriesMigration,
   readingDocPositionsMigration,
+  // The way back from a deck settings reset (spec 10.101 RSD-001.7), number 531.
+  deckSettingsUndosMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
