@@ -966,6 +966,7 @@ export function PageWorkspace() {
                       pageId={detail.page.id}
                       workspaceId={workspaceId}
                       revision={bodyRevision}
+                      readOnly={readOnly}
                     />
                   ) : (
                     <>

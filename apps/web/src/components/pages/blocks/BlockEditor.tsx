@@ -152,11 +152,18 @@ export function BlockEditor({
   pageId,
   workspaceId,
   revision = 0,
+  readOnly = false,
 }: {
   pageId: string
   workspaceId: string
   /** Bumped by the page workspace after a saved Markdown body rewrote the tree. */
   revision?: number
+  /**
+   * The caller may read this page and not write it (COL-010 rule 3). The rows render as text and the
+   * field refuses typing, so a viewer cannot fill a row with words the save then refuses - and a
+   * read-only client has no local edit to send, which is the state rule 3 describes.
+   */
+  readOnly?: boolean
 }) {
   const [blocks, setBlocks] = useState<Block[]>([])
   const [error, setError] = useState<string | null>(null)
@@ -968,6 +975,7 @@ export function BlockEditor({
             for (const held of compositionGate.current.end(block.id)) onRemoteText(held)
           }}
           rows={1}
+          readOnly={readOnly}
           dir="auto"
           wrap={type === 'code' && props.wrap !== true ? 'off' : 'soft'}
           spellCheck={type !== 'code'}
