@@ -9,7 +9,7 @@
 import { z } from 'zod'
 import { revokeSession } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { assertClaim, requirePrincipal } from '@/lib/auth'
 
 const bodySchema = z.object({
   actorId: z.string().trim().min(1).max(200),
@@ -17,7 +17,8 @@ const bodySchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   const body = await readJson(req, bodySchema)
+  assertClaim(principal, body.actorId)
   return Response.json(revokeSession(body))
 })

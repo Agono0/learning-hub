@@ -25,7 +25,7 @@ The first five minutes decide whether the rest of this folder holds. These entri
   - [ ] The order is one array with a test.
 - **Test plan:** unit test on the sequence, integration test that interrupts after step three and resumes, manual script (kill the app mid-ceremony).
 - **Sources:** our design; the key hierarchy in research `../research/encryption-local-first-E1.md` section 3 separates a long-lived data key from unlock methods, and this entry applies that separation to the setup order.
-- **Baseline:** `[ ]` no ceremony state; setup creates keys ad hoc.
+- **Baseline:** `[~]` BUILT: a ceremony model for passkeys - `CeremonyInterruptionOutcome` (`packages/core/src/platform-passkeys/index.ts:79`), with the three rules at 74-78. NOT BUILT: a first-run key ceremony; nearest `apps/web/src/components/FirstRunGate.tsx`, which holds no key state.
 - **Arabic and RTL:** Step names are short Arabic labels, and the indicator reads right to left without mirroring the numerals.
 
 ### ENC-101 Failure at a step
@@ -52,7 +52,7 @@ The first five minutes decide whether the rest of this folder holds. These entri
   - [ ] No stack trace or key fragment in copy.
 - **Test plan:** integration test with an injected failure at each step, manual script (block WebCrypto and see the message).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no defined failure behavior.
+- **Baseline:** `[ ]` NOT BUILT: no defined failure behaviour per step. Nearest is `RecoveryKeyError` (`packages/core/src/private-vault/recovery-key.ts:20`).
 - **Arabic and RTL:** Each failure sentence is one Arabic line naming the step with the same word used in the indicator.
 
 ### ENC-102 Showing the recovery key
@@ -79,7 +79,7 @@ The first five minutes decide whether the rest of this folder holds. These entri
   - [ ] Never sent by message.
 - **Test plan:** manual script (view, copy, background the app), unit test on checksum validation.
 - **Sources:** our design.
-- **Baseline:** `[ ]` recovery key is generated but has no display screen.
+- **Baseline:** `[ ]` NOT BUILT: no screen shows a recovery key. The module generates and normalises one (`packages/core/src/private-vault/recovery-key.ts:46`, 68, 81); no component named for it exists under `apps/web/src/components`.
 - **Arabic and RTL:** The key blocks are Latin alphanumerics and render left to right inside an otherwise RTL screen, with the label above them in Arabic.
 
 ### ENC-103 Confirming the key was saved
@@ -106,7 +106,7 @@ The first five minutes decide whether the rest of this folder holds. These entri
   - [ ] The later prompt appears once.
 - **Test plan:** unit tests on comparison, manual script (fail three times, then skip).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no confirmation step.
+- **Baseline:** `[ ]` NOT BUILT: no confirmation that the key was saved. Nearest is `isWellFormedPairingCode` (`packages/core/src/device-discovery/pairing-code.ts:71`).
 - **Arabic and RTL:** The two input fields accept Latin characters with the keyboard in Latin mode, and the labels are Arabic.
 
 ### ENC-104 Setting up without a vault
@@ -133,7 +133,7 @@ The first five minutes decide whether the rest of this folder holds. These entri
   - [ ] A vault-free backup restores cleanly.
 - **Test plan:** integration test for the vault-free backup, manual script (skip, then create a vault later).
 - **Sources:** our design.
-- **Baseline:** `[ ]` vault setup is mandatory in the current flow.
+- **Baseline:** `[ ]` NOT BUILT: no setup without a vault. Nearest is `apps/web/src/components/FirstRunGate.tsx`.
 - **Arabic and RTL:** The skip action is a single Arabic word, and the navigation label is the same word used in settings.
 
 ### ENC-105 Choosing the unlock method
@@ -160,7 +160,7 @@ The first five minutes decide whether the rest of this folder holds. These entri
   - [ ] The choice is recorded.
 - **Test plan:** manual script on a device with and without platform unlock.
 - **Sources:** our design.
-- **Baseline:** `[ ]` the unlock method is chosen in settings only.
+- **Baseline:** `[~]` BUILT: the methods as a type - `KeyMethod` (`packages/core/src/private-vault/key-ring.ts:19`), AAD binding at 80. NOT BUILT: a first-run screen that offers the choice.
 - **Arabic and RTL:** Option labels are Arabic and the one-line descriptions are kept under 70 characters so they do not wrap into three lines at 320 px.
 
 ### ENC-106 Importing a vault during setup
@@ -187,7 +187,7 @@ The first five minutes decide whether the rest of this folder holds. These entri
   - [ ] The item count is shown.
 - **Test plan:** integration test with a wrong passphrase and with a truncated archive, manual script (import a real export).
 - **Sources:** our design.
-- **Baseline:** `[ ]` import exists only in settings and after setup.
+- **Baseline:** `[~]` BUILT: `packages/core/src/vault/import.ts`, `packages/core/src/share-channels/import.ts:39`. NOT BUILT: import inside the ceremony.
 - **Arabic and RTL:** The count summary uses a numeral and a noun in Arabic, with the plural form chosen by the count.
 
 ### ENC-107 What the ceremony must not do
@@ -214,7 +214,7 @@ The first five minutes decide whether the rest of this folder holds. These entri
   - [ ] The no-network test exists.
 - **Test plan:** the no-network test in CI, manual script with the network inspector open through setup.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no such prohibitions.
+- **Baseline:** `[ ]` NOT BUILT: no prohibitions list for a ceremony.
 - **Arabic and RTL:** The autofill attribute is language independent; the field label is Arabic like the rest of setup.
 
 ### ENC-108 Joining an existing account on a new device
@@ -240,7 +240,7 @@ The first five minutes decide whether the rest of this folder holds. These entri
   - [ ] The approving device sees the new device name.
 - **Test plan:** integration test for the join flow, manual script on two devices.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no join flow; a second device requires the recovery key.
+- **Baseline:** `[~]` BUILT: pairing - `packages/core/src/device-discovery/pairing-session.ts`, `packages/core/src/device-discovery/pairing-exchange.ts`, `DEFAULT_PAIRING_TTL_MS` (`packages/core/src/device-discovery/types.ts:89`).
 - **Arabic and RTL:** The approval prompt shows the device name as reported, which may be Latin, inside an Arabic sentence.
 
 ### ENC-109 A local record of the ceremony
@@ -267,5 +267,5 @@ The first five minutes decide whether the rest of this folder holds. These entri
   - [ ] It is never sent automatically.
 - **Test plan:** unit test asserting the record fields, manual script (open the support screen and copy).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no ceremony record.
+- **Baseline:** `[ ]` NOT BUILT: no local record of a ceremony. Nearest is `ACCESS_LOG_KEY` (`packages/core/src/private-vault/clipboard.ts:19`).
 - **Arabic and RTL:** The support screen is Arabic and copies as plain text, so the copied form is Latin keys with Arabic labels.

@@ -21,6 +21,7 @@ import {
   type InkStroke,
   type InkStrokeKind,
 } from './index'
+import type { PenPattern } from './presets'
 
 export type InkTool = 'pen' | 'highlighter' | 'stroke-eraser' | 'pixel-eraser' | 'select'
 
@@ -35,13 +36,32 @@ export interface InkEditorState {
   tool: InkTool
   color: string
   width: number
+  /** Line pattern of the next stroke, from the active pen preset. */
+  pattern: PenPattern
   /** Ids of selected strokes. */
   selection: string[]
   /** Next numeric id suffix. Part of state so the reducer stays pure. */
   nextId: number
+  /** Stroke ids are `<idPrefix><n>`. A per-pad random prefix keeps ids unique across devices (see {@link newInkIdPrefix}). */
+  idPrefix: string
 }
 
-export function initialInkState(strokes: InkStroke[] = []): InkEditorState {
+/**
+ * A prefix for the stroke ids one pad creates, from a random source the caller supplies (the reducer
+ * stays pure). Two devices drawing on the same page get different prefixes, so their strokes never share
+ * an id and a sync merge keeps both. The leading `s-` has no digit after the `s`, so it never reads as a
+ * legacy `s<n>` id when the next counter value is worked out.
+ */
+export function newInkIdPrefix(random: () => number = Math.random): string {
+  let r = ''
+  for (let i = 0; i < 10; i++) r += Math.floor(random() * 36).toString(36)
+  return `s-${r}-`
+}
+
+export function initialInkState(
+  strokes: InkStroke[] = [],
+  opts: { idPrefix?: string } = {},
+): InkEditorState {
   const maxId = strokes.reduce((m, s) => {
     const n = Number(/^s(\d+)/.exec(s.id)?.[1] ?? -1)
     return n > m ? n : m
@@ -53,8 +73,10 @@ export function initialInkState(strokes: InkStroke[] = []): InkEditorState {
     tool: 'pen',
     color: '#6366f1',
     width: 3,
+    pattern: 'solid',
     selection: [],
     nextId: maxId + 1,
+    idPrefix: opts.idPrefix ?? 's',
   }
 }
 
@@ -62,7 +84,13 @@ export type InkAction =
   | { type: 'tool'; tool: InkTool }
   | { type: 'color'; color: string }
   | { type: 'width'; width: number }
-  | { type: 'commit-stroke'; points: InkPoint[] }
+  | { type: 'pattern'; pattern: PenPattern }
+  | {
+      type: 'commit-stroke'
+      points: InkPoint[]
+      /** Width after the preset's pressure response; replaces the base width when given. */
+      width?: number
+    }
   | { type: 'erase-at'; x: number; y: number; radius: number }
   | { type: 'select-rect'; rect: Box }
   | { type: 'clear-selection' }
@@ -97,17 +125,20 @@ export function inkReducer(s: InkEditorState, a: InkAction): InkEditorState {
       return { ...s, color: a.color }
     case 'width':
       return a.width > 0 && Number.isFinite(a.width) ? { ...s, width: Math.min(60, a.width) } : s
+    case 'pattern':
+      return { ...s, pattern: a.pattern }
     case 'commit-stroke': {
       if (s.tool !== 'pen' && s.tool !== 'highlighter') return s
       if (a.points.length === 0) return s
       const points = simplifyStroke(a.points, SIMPLIFY_EPSILON)
       const stroke: InkStroke = {
-        id: `s${s.nextId}`,
+        id: `${s.idPrefix}${s.nextId}`,
         kind: kindOf(s.tool),
         color: s.color,
         // A highlighter is a wide, translucent mark; the width setting scales it.
-        width: s.tool === 'highlighter' ? s.width * 4 : s.width,
+        width: a.width ?? (s.tool === 'highlighter' ? s.width * 4 : s.width),
         points,
+        ...(s.pattern !== 'solid' ? { pattern: s.pattern } : {}),
       }
       return { ...commit(s, [...s.strokes, stroke], []), nextId: s.nextId + 1 }
     }
@@ -133,7 +164,7 @@ export function inkReducer(s: InkEditorState, a: InkAction): InkEditorState {
           }
           changed = true
           // Give each piece a fresh, collision-free id.
-          for (const p of parts) out.push({ ...p, id: `s${nextId++}` })
+          for (const p of parts) out.push({ ...p, id: `${s.idPrefix}${nextId++}` })
         }
         if (!changed) return s
         return { ...commit(s, out, []), nextId }
@@ -188,7 +219,7 @@ export function inkReducer(s: InkEditorState, a: InkAction): InkEditorState {
       let nextId = s.nextId
       const copies = copyStrokes(
         s.strokes.filter((x) => chosen.has(x.id)),
-        () => `s${nextId++}`,
+        () => `${s.idPrefix}${nextId++}`,
       )
       return {
         ...commit(
