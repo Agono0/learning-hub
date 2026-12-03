@@ -20,6 +20,7 @@ import React from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { PageHeader } from '@/ui'
 import { apiGet } from '@/lib/transport'
+import { useAppFormatters } from '@/lib/format'
 
 interface Verdict {
   ok: boolean
@@ -125,6 +126,9 @@ function Section({
 }
 
 export default function PlatformServerDiagnosticsPage() {
+  // The screen's copy is English on purpose, but a date is still read by a person: the shared
+  // formatter keeps the reader's calendar and numerals here exactly as it does everywhere else.
+  const when = useAppFormatters()
   const report = useQuery({
     queryKey: ['diagnostics', 'platform-server'],
     queryFn: () => apiGet<Report>('/api/diagnostics/platform-server'),
@@ -150,7 +154,7 @@ export default function PlatformServerDiagnosticsPage() {
         <>
           <Section
             title="Server"
-            note={`Measured ${new Date(data.measuredAt).toLocaleString()}. Host and port are resolved the way the headless server resolves them, so the source column says which of the three inputs won.`}
+            note={`Measured ${when.date(new Date(data.measuredAt), { dateStyle: 'medium', timeStyle: 'short' })}. Host and port are resolved the way the headless server resolves them, so the source column says which of the three inputs won.`}
           >
             <Row label="Name and version" value={`${data.server.name} ${data.server.version}`} />
             <Row label="Bind" value={`${data.server.config.host}:${data.server.config.port}`} />
@@ -177,7 +181,7 @@ export default function PlatformServerDiagnosticsPage() {
           >
             <Row
               label="Window"
-              value={`${new Date(data.digest.window.since).toLocaleDateString()} → ${new Date(data.digest.window.until).toLocaleDateString()}`}
+              value={`${when.date(new Date(data.digest.window.since), { dateStyle: 'medium' })} → ${when.date(new Date(data.digest.window.until), { dateStyle: 'medium' })}`}
             />
             <Row label="Subscribers" value={data.digest.plan.subscriberCount} />
             <Row label="Targets" value={data.digest.plan.targets.join(', ') || 'none'} />
