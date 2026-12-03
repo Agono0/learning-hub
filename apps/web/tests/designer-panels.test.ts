@@ -30,6 +30,8 @@ import {
   a11yInputsFor,
   schemaFor,
 } from '@/components/designer/layout/widget-settings'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+const en = createTranslator('en').t
 
 const render = (element: React.ReactElement) => renderToStaticMarkup(element)
 
@@ -250,7 +252,7 @@ describe('accessibility panel', () => {
         reportRevision: 6,
       }),
     )
-    expect(html).toContain('This report is for an older revision')
+    expect(html).toContain(en('designerPanels.a11y.stale'))
   })
 })
 
@@ -361,7 +363,7 @@ describe('preview panel', () => {
         marks: [{ surface: 'designer', widgetId: 'p1', renderMs: 42, at: 1 }],
       }),
     )
-    expect(html).toContain('Over the performance budget')
+    expect(html).toContain(en('designerPanels.preview.budgetOver', { metric: 'interactive 900ms · fps 21' }))
     expect(html).toContain('p1 42ms')
   })
 })

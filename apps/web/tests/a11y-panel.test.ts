@@ -3,6 +3,8 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { checkPageA11y } from '@learning-hub/core/a11y/page-rules'
 import { A11yView } from '@/components/pages/A11yPanel'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+const en = createTranslator('en').t
 
 const render = (markdown: string, onJump?: (blockId: string) => void) =>
   renderToStaticMarkup(
@@ -29,6 +31,6 @@ describe('accessibility panel', () => {
   })
 
   it('says the list is advisory and nothing blocks saving', () => {
-    expect(render('![](a.png)')).toContain('Nothing here blocks saving')
+    expect(render('![](a.png)')).toContain(en('a11y.panel.hint'))
   })
 })
