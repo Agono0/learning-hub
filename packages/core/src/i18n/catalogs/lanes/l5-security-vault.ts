@@ -639,6 +639,8 @@ export const en: Record<string, string> = {
   'residency.create.permanent': 'This choice is permanent for the life of the workspace.',
   'residency.create.nameRequired': 'Give the workspace a name first.',
   'residency.create.failed': 'The workspace could not be created. Nothing changed; try again.',
+  'residency.create.limit':
+    'You can keep at most {limit} workspaces. Delete one you no longer use, or restore a deleted one instead of creating a new one.',
   'residency.create.cancel': 'Cancel',
   'residency.create.submit': 'Create',
 }
@@ -1251,6 +1253,8 @@ export const ar: Record<string, string> = {
   'residency.create.permanent': 'هذا الاختيار دائم طوال عمر المساحة.',
   'residency.create.nameRequired': 'أعطِ المساحة اسماً أولاً.',
   'residency.create.failed': 'تعذّر إنشاء المساحة. لم يتغير شيء؛ أعد المحاولة.',
+  'residency.create.limit':
+    'يمكنك الاحتفاظ بـ {limit} مساحة كحد أقصى. احذف مساحة لم تعد تستخدمها، أو استعد مساحة محذوفة بدل إنشاء واحدة جديدة.',
   'residency.create.cancel': 'إلغاء',
   'residency.create.submit': 'إنشاء',
 }
