@@ -16,6 +16,7 @@ import {
   planNewPage,
   type NewPageSettings,
 } from '@learning-hub/core/pages/new-page'
+import { renderBuiltInTemplate } from '@learning-hub/core/templates/builtins/index'
 import { createTranslator } from '@learning-hub/core/i18n'
 import { roleCan } from '@learning-hub/core/workspace/capabilities'
 import { ApiError, readJson, withRoute } from '@/lib/api'
@@ -156,6 +157,12 @@ const schema = z
     parentId: z.string().nullable().optional(),
     markdown: z.string().max(500000).optional(),
     /**
+     * A built-in starter to fill the body with (spec 04 PGS-124 rule 5): one action from an empty
+     * workspace to a page with sections instead of a title with no body. The workspace's new page
+     * rules still decide the parent and the title, and an explicit `markdown` still wins over it.
+     */
+    starterId: z.string().min(1).max(80).optional(),
+    /**
      * The workspace's new page rules (spec 04 PGS-122). The settings surface stores them; the
      * server applies them, so a client that forgets a rule cannot bypass it.
      */
@@ -214,6 +221,11 @@ export const POST = withRoute(async (req: Request) => {
   return pageAction(() => {
     const workspaceId = pageScope(req, 'content.edit')
     const locale = new URL(req.url).searchParams.get('locale') ?? 'en'
+    // A starter fills the body and names the page. An id that names no starter is refused rather
+    // than silently creating an empty page, because the caller asked for content and would not get it.
+    const starter = body.starterId ? renderBuiltInTemplate(body.starterId, { locale }) : null
+    if (body.starterId && !starter)
+      throw new ApiError(400, 'That starter does not exist', undefined, 'unknown_starter')
     // A page made from an unresolved link is created and linked in one transaction; the new page
     // rules above do not apply, because the title is the text the user already wrote.
     if (body.fromLink) {
@@ -258,7 +270,7 @@ export const POST = withRoute(async (req: Request) => {
         : null
     const plan = planNewPage({
       requestedParentId: body.parentId ?? null,
-      requestedTitle: body.title,
+      requestedTitle: body.title?.trim().length ? body.title : (starter?.title ?? body.title),
       settings,
       liveIds,
       editableIds,
@@ -269,7 +281,10 @@ export const POST = withRoute(async (req: Request) => {
       locale,
       template,
     })
-    const markdown = body.markdown ?? (template ? (templateStored?.markdown ?? '') : undefined)
+    const markdown =
+      body.markdown ??
+      starter?.render.body ??
+      (template ? (templateStored?.markdown ?? '') : undefined)
     const page = createStoredPage({
       workspaceId,
       title: plan.title,
