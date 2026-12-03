@@ -6,8 +6,7 @@ export const en: Record<string, string> = {
   'collab.hint.one': '{name} is editing',
   'collab.hint.plural': '{count, plural, one {1 person editing} other {# people editing}}',
   'collab.hint.overlap-one': 'you and {name}',
-  'collab.hint.overlap-plural':
-    '{count, plural, one {you and 1 person} other {you and # people}}',
+  'collab.hint.overlap-plural': '{count, plural, one {you and 1 person} other {you and # people}}',
   'collab.hint.dot-label': '{count, plural, one {1 person editing} other {# people editing}}',
   'collab.conflict.title': 'Conflicts',
   'collab.conflict.empty': 'No conflicts on this page.',
@@ -50,5 +49,6 @@ export const ar: Record<string, string> = {
   'collab.undo.latest': 'الأحدث: {text}',
   'collab.undo.undo': 'تراجع',
   'collab.review.title': 'مراجعة التحرير المشترك',
-  'collab.review.hint': 'التعارضات المحفوظة من الدمج، والتعديلات التي يمكن التراجع عنها، حسب الفقرة.',
+  'collab.review.hint':
+    'التعارضات المحفوظة من الدمج، والتعديلات التي يمكن التراجع عنها، حسب الفقرة.',
 }

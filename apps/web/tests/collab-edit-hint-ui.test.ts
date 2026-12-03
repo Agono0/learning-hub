@@ -7,7 +7,11 @@ import { describe, expect, it } from 'vitest'
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { createTranslator } from '@learning-hub/core/i18n'
-import { aggregateHints, type EditHint, type HintParticipant } from '@learning-hub/core/collaborative'
+import {
+  aggregateHints,
+  type EditHint,
+  type HintParticipant,
+} from '@learning-hub/core/collaborative'
 import { EditHintChip } from '../src/components/collab/EditHint'
 
 const en = createTranslator('en').t

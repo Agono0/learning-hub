@@ -19,11 +19,15 @@ const conflict: ConflictEntry = {
   authorId: 'a',
   at: 1_700_000_000_000,
 }
-const undo: UndoEntry = { id: '1', blockId: 'b1', before: '', after: 'third', at: 1_700_000_000_000 }
-const html = (
-  facts: { conflicts: ConflictEntry[]; undo: UndoEntry[] } | null,
-  t = en,
-) => renderToStaticMarkup(React.createElement(CollabReviewPanel, { facts, t }))
+const undo: UndoEntry = {
+  id: '1',
+  blockId: 'b1',
+  before: '',
+  after: 'third',
+  at: 1_700_000_000_000,
+}
+const html = (facts: { conflicts: ConflictEntry[]; undo: UndoEntry[] } | null, t = en) =>
+  renderToStaticMarkup(React.createElement(CollabReviewPanel, { facts, t }))
 
 describe('CollabReviewPanel', () => {
   it('shows both sections with facts', () => {
