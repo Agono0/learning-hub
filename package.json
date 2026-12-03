@@ -51,10 +51,11 @@
     "check:client-graph:test": "node --test scripts/check-client-graph.test.mjs",
     "ci:changes": "node scripts/ci-changes.mjs",
     "ci:changes:test": "node --test scripts/ci-changes.test.mjs",
-    "test:ux-shots": "node --test scripts/ux-shots.test.mjs",
-    "test:vendor-sqlite-wasm": "node --test scripts/vendor-sqlite-wasm.test.mjs",
     "check:numbers": "node scripts/check-number-formatting.mjs",
     "check:arabic": "tsx scripts/check-arabic-quality.mjs",
+
+    "test:ux-shots": "node --test scripts/ux-shots.test.mjs",
+    "test:vendor-sqlite-wasm": "node --test scripts/vendor-sqlite-wasm.test.mjs",
     "test:update-manifest": "node --test scripts/update-manifest.test.mjs"
   },
   "lint-staged": {

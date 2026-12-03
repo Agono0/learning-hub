@@ -20,6 +20,7 @@ import {
 } from '@/ui'
 import { REPORT_REASONS, REPORT_REASON_LABEL_KEY } from '@learning-hub/core/online/reports'
 import { apiGet, apiSend } from '@/lib/transport'
+import { removalBodyKey } from '@/lib/marketplace-client'
 import type { DetailResponse } from '@/lib/marketplace-client'
 import { formatNumber } from '@learning-hub/core'
 
@@ -467,7 +468,7 @@ export function MarketplaceDetail({ id, t, onBack }: { id: string; t: T; onBack:
           </>
         }
       >
-        <p className="text-sm text-secondary">{t('marketplace.remove.body')}</p>
+        <p className="text-sm text-secondary">{t(removalBodyKey(withdrawn))}</p>
       </Modal>
 
       <Modal

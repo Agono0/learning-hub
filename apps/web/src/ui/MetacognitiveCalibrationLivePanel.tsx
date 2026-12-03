@@ -175,7 +175,7 @@ export function MetacognitiveCalibrationLivePanel({
           </div>
 
           {state.profile.recommendations.length > 0 && (
-            <ul className="list-disc space-y-1 pl-4 text-[11px] leading-relaxed text-tertiary">
+            <ul className="list-disc space-y-1 ps-4 text-[11px] leading-relaxed text-tertiary">
               {state.profile.recommendations.map((line) => (
                 <li key={line}>{line}</li>
               ))}
