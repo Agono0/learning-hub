@@ -1,0 +1,114 @@
+/* GENERATED FILE - do not edit by hand.
+ *
+ * Source: apps/web/src/ui/theme/palettes.json
+ * Emit:   node apps/web/scripts/emit-theme-css.mjs
+ *
+ * One block per palette. The default palette also lands on :root so a page
+ * with no data-theme still resolves every token. apps/web/tests/theme-palettes.test.ts
+ * fails when this file and the JSON disagree.
+ */
+:root,
+[data-theme='calm'] {
+  --tint: #6366f1;
+  --shadow-rgb: 30 27 75;
+  --shadow-accent-rgb: 79 70 229;
+  --ac-strong: #4f46e5;
+  --ac-mid: #6366f1;
+  --ac-soft: #c7d2fe;
+  --ac-deep: #312e81;
+  --hub-bg: #0c0d1b;
+  --hub-panel: #141530;
+  --hub-panel-2: #1b1c3c;
+  --hub-sunken: #090a16;
+  --hub-border: #262858;
+  --hub-border-strong: #3d3f7e;
+}
+
+[data-theme='forest'] {
+  --tint: #10b981;
+  --ac-strong: #047857;
+  --ac-mid: #10b981;
+  --ac-soft: #a7f3d0;
+  --ac-deep: #064e3b;
+  --hub-bg: #0c1512;
+  --hub-panel: #122019;
+  --hub-panel-2: #182a21;
+  --hub-sunken: #0e1813;
+  --hub-border: #1f3b2e;
+  --hub-border-strong: #2f5a45;
+}
+
+[data-theme='ocean'] {
+  --tint: #38bdf8;
+  --ac-strong: #0369a1;
+  --ac-mid: #0ea5e9;
+  --ac-soft: #bae6fd;
+  --ac-deep: #0c4a6e;
+  --hub-bg: #0a1220;
+  --hub-panel: #0f1b30;
+  --hub-panel-2: #16233c;
+  --hub-sunken: #0c1524;
+  --hub-border: #1e3355;
+  --hub-border-strong: #2f4f80;
+}
+
+[data-theme='sunset'] {
+  --tint: #fb923c;
+  --ac-strong: #c2410c;
+  --ac-mid: #f97316;
+  --ac-soft: #fed7aa;
+  --ac-deep: #7c2d12;
+  --hub-bg: #1c1208;
+  --hub-panel: #2a1a0d;
+  --hub-panel-2: #362213;
+  --hub-sunken: #1e130a;
+  --hub-border: #46280f;
+  --hub-border-strong: #6d3f18;
+}
+
+[data-theme='blossom'] {
+  --tint: #f472b6;
+  --ac-strong: #db2777;
+  --ac-mid: #ec4899;
+  --ac-soft: #fbcfe8;
+  --ac-deep: #831843;
+  --hub-bg: #1d0d17;
+  --hub-panel: #2a1220;
+  --hub-panel-2: #371829;
+  --hub-sunken: #1e0e17;
+  --hub-border: #471c33;
+  --hub-border-strong: #6d2c4f;
+}
+
+[data-theme='midnight'] {
+  --tint: #a78bfa;
+  --ac-strong: #7c3aed;
+  --ac-mid: #8b5cf6;
+  --ac-soft: #ddd6fe;
+  --ac-deep: #4c1d95;
+  --hub-bg: #14122b;
+  --hub-panel: #1c1940;
+  --hub-panel-2: #242050;
+  --hub-sunken: #100e24;
+  --hub-border: #2e2960;
+  --hub-border-strong: #453f8f;
+}
+
+[data-theme='atelier'] {
+  --tint: #9b8737;
+  --shadow-rgb: 52 38 26;
+  --shadow-accent-rgb: 169 88 62;
+  --ac-strong: #a9583e;
+  --ac-mid: #cc785c;
+  --ac-soft: #f0c0ad;
+  --ac-deep: #4a2a1f;
+  --hub-bg: #181715;
+  --hub-panel: #1f1e1b;
+  --hub-panel-2: #252320;
+  --hub-sunken: #141311;
+  --hub-border: #302d29;
+  --hub-border-strong: #4a453e;
+  --theme-display: var(--font-serif);
+  --clay-radius: 14px;
+  --clay-radius-sm: 8px;
+}

@@ -166,7 +166,9 @@ export function FormAbusePanel({ formId, ownerId }: { formId: string; ownerId: s
               {preview.count} responses would be archived. They stay in the archive and can be
               restored.
             </p>
-            <Button variant="danger" loading={busy} onClick={archiveBurst}>
+            {/* Archiving is reversible and the copy says so; the affirmative in a reversible
+                confirmation is primary, not danger. */}
+            <Button variant="primary" loading={busy} onClick={archiveBurst}>
               Archive {preview.count}
             </Button>
             <Button variant="ghost" onClick={() => setPreview(null)}>
