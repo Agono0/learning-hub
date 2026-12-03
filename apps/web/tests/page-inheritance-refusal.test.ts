@@ -88,6 +88,30 @@ describe('the grant route refuses a widening', () => {
     expect(body.detail).toEqual({ parentRole: 'editor', parentPageId: parentId })
   })
 
+  it('answers 409 conflicts_with_parent when the page above denies the person', async () => {
+    const { workspaceId, parentId, childId } = await parentAndChild()
+    const { setPageGrant } = await import('@learning-hub/db')
+    setPageGrant({
+      pageId: parentId,
+      principalId: 'actor-t',
+      level: 'view',
+      scope: 'tree',
+      effect: 'deny',
+    })
+    const response = await grant(workspaceId, childId, { principalId: 'actor-t', level: 'view' })
+    expect(response.status).toBe(409)
+    const body = await response.json()
+    expect(body.code).toBe('conflicts_with_parent')
+    expect(body.detail).toEqual({ parentRole: null, parentPageId: parentId })
+    // Nothing was written: the person has no row on the child.
+    const listed = await (
+      await H.grants.GET(req(`pages/${childId}/grants?workspaceId=${workspaceId}`), ctx(childId))
+    ).json()
+    expect(listed.people.some((p: { principalId: string }) => p.principalId === 'actor-t')).toBe(
+      false,
+    )
+  })
+
   it('allows the narrowing the dialog offers', async () => {
     const { workspaceId, parentId, childId } = await parentAndChild()
     const { setPageGrant } = await import('@learning-hub/db')
