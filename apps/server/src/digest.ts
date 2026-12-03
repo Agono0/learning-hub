@@ -12,9 +12,9 @@
  */
 import { sql } from 'drizzle-orm'
 import {
-  NO_TARGETS_LINE,
   buildDigestSummary,
   digestPushBody,
+  digestNoticeLines,
   digestPushLogLine,
   digestWindow,
   planDigest,
@@ -56,11 +56,7 @@ async function main(): Promise<void> {
     pushConfigured: Boolean(process.env.VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY),
   })
   await postDigestSummary(targets, summary)
-  // The line is keyed on webhook targets alone, which is what the job has always logged; the plan's
-  // `silent` is the stricter "no route at all", so it stays a rule this run does not consult.
-  if (plan.webhookDeliveries === 0) {
-    console.log(NO_TARGETS_LINE)
-  }
+  for (const line of digestNoticeLines(plan)) console.log(line)
 
   if (plan.push) {
     const result = await sendPushToAll({

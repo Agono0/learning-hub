@@ -22,7 +22,7 @@ describe('the weekly digest job (PLAT-1772)', () => {
       'buildDigestSummary(now, week)',
       'digestPushBody(week)',
       'digestPushLogLine(result.sent)',
-      'console.log(NO_TARGETS_LINE)',
+      'digestNoticeLines(plan)',
       'planDigest({',
     ]) {
       expect(source, `${call} is where the job uses the rule`).toContain(call)
@@ -37,5 +37,8 @@ describe('the weekly digest job (PLAT-1772)', () => {
     expect(source).not.toContain('no LEARNING_HUB_WEBHOOKS targets configured')
     expect(source).not.toContain("kind: 'weekly-digest'")
     expect(source).not.toContain('push sent to')
+    // The notice lines come from core's rule, so the job never prints a line of its own invention -
+    // the one that said "nothing sent" on a run that then pushed.
+    expect(source).not.toContain('NO_TARGETS_LINE')
   })
 })
