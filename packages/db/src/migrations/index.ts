@@ -104,6 +104,7 @@ import { exportSchedulesMigration } from './107-export-schedules'
 import { exportScheduleRunsMigration } from './108-export-schedule-runs'
 import { pageWidthMigration } from './109-page-width'
 import { pageFooterHeaderDateMigration } from './534-page-footer-header-date'
+import { certificateLearnerKeyMigration } from './542-certificate-learner-key'
 import { quoteLanguageHiddenMigration } from './118-quote-language-hidden'
 import { agendaSkipsMigration } from './119-agenda-skips'
 import { focusPinAttemptsMigration } from './124-focus-pin-attempts'
@@ -296,7 +297,6 @@ import { reviewApprovalsMigration } from './527-review-approvals'
 import { digestRunsMigration } from './526-digest-runs'
 import { digestDeliveriesMigration } from './529-digest-deliveries'
 import { readingBookPagesMigration } from './532-reading-book-pages'
-import { certificateLearnerKeyMigration } from './535-certificate-learner-key'
 import { oneResponsePerMigration } from './493-one-response-per'
 import { sitePageLanguagesMigration } from './466-site-page-languages'
 import { formAttemptsMigration } from './494-form-attempts'
@@ -696,7 +696,7 @@ export const MIGRATIONS: readonly Migration[] = [
   deckPresetIdentityMigration,
   // A page's own footer line and header date (spec 06 DSG-14600, DSG-14201), number 534 (renumbered from 533 on merge: main took 533).
   pageFooterHeaderDateMigration,
-  // A certificate names its learner (22.9 REL-1003), number 535.
+  // A certificate names its learner (spec 22.9 REL-1003), number 542.
   certificateLearnerKeyMigration,
 ]
 
