@@ -33,7 +33,14 @@ import { TIMEOUT_OPTIONS_HOURS } from '../admin/session-policy'
 import { POLICY_RULES } from '../admin/password-policy'
 
 export type WorkspaceSettingType =
-  'string' | 'locale' | 'weekday' | 'timezone' | 'iana-timezone' | 'boolean' | 'retention-days' | 'json'
+  | 'string'
+  | 'locale'
+  | 'weekday'
+  | 'timezone'
+  | 'iana-timezone'
+  | 'boolean'
+  | 'retention-days'
+  | 'json'
 
 export interface WorkspaceSettingDef {
   key: string
@@ -111,6 +118,14 @@ export const WORKSPACE_SETTINGS: readonly WorkspaceSettingDef[] = [
     minPlan: null,
   },
   {
+    key: 'guestSessions',
+    type: 'boolean',
+    default: false,
+    effect:
+      'Whether a shared page link opens a guest session for a reader with no seat in this workspace (PRO-002). Off means that reader gets the same neutral 404 as a wrong address; a member of the workspace reads the link either way, and nothing about the switch changes what a member can see.',
+    minPlan: null,
+  },
+  {
     key: 'retentionTrashDays',
     type: 'retention-days',
     default: 90,
@@ -160,7 +175,8 @@ export const WORKSPACE_SETTINGS: readonly WorkspaceSettingDef[] = [
     validate: (value) => {
       const v = value as { required?: unknown; graceDays?: unknown } | null
       if (!v || typeof v !== 'object') return '"security.twoFactor" needs { required, graceDays }'
-      if (typeof v.required !== 'boolean') return '"security.twoFactor" needs required: true or false'
+      if (typeof v.required !== 'boolean')
+        return '"security.twoFactor" needs required: true or false'
       const stray = unknownPolicyKey(v, ['required', 'graceDays'])
       if (stray) return `"security.twoFactor" ${stray}`
       if (!(TWO_FACTOR_GRACE_DAYS_OPTIONS as readonly unknown[]).includes(v.graceDays))
@@ -232,9 +248,11 @@ export const WORKSPACE_SETTINGS: readonly WorkspaceSettingDef[] = [
       'The rules a member password must pass: minimum length, the breached-password check and how many past passwords cannot be reused.',
     minPlan: null,
     validate: (value) => {
-      const v = value as
-        | { minLength?: unknown; breachCheck?: unknown; reuseHorizon?: unknown }
-        | null
+      const v = value as {
+        minLength?: unknown
+        breachCheck?: unknown
+        reuseHorizon?: unknown
+      } | null
       if (!v || typeof v !== 'object')
         return '"security.passwordPolicy" needs { minLength, breachCheck, reuseHorizon }'
       for (const rule of POLICY_RULES) {
@@ -243,7 +261,10 @@ export const WORKSPACE_SETTINGS: readonly WorkspaceSettingDef[] = [
       for (const rule of POLICY_RULES) {
         if (!(rule.key in v)) return `"security.passwordPolicy" is missing ${rule.key}`
       }
-      const stray = unknownPolicyKey(v, POLICY_RULES.map((rule) => rule.key))
+      const stray = unknownPolicyKey(
+        v,
+        POLICY_RULES.map((rule) => rule.key),
+      )
       if (stray) return `"security.passwordPolicy" ${stray}`
       if (
         typeof v.minLength !== 'number' ||
@@ -272,28 +293,18 @@ export const WORKSPACE_SETTINGS: readonly WorkspaceSettingDef[] = [
       'Which version of the workspace agreement this workspace has accepted, when, and by whom. Version 0 means nothing has been accepted yet.',
     minPlan: null,
     validate: (value) => {
-      const v = value as
-        | {
-            version?: unknown
-            acceptedAt?: unknown
-            acceptedBy?: unknown
-            acceptedByName?: unknown
-          }
-        | null
+      const v = value as {
+        version?: unknown
+        acceptedAt?: unknown
+        acceptedBy?: unknown
+        acceptedByName?: unknown
+      } | null
       if (!v || typeof v !== 'object')
         return '"admin.agreement" needs { version, acceptedAt, acceptedBy }'
-      const stray = unknownPolicyKey(v, [
-        'version',
-        'acceptedAt',
-        'acceptedBy',
-        'acceptedByName',
-      ])
+      const stray = unknownPolicyKey(v, ['version', 'acceptedAt', 'acceptedBy', 'acceptedByName'])
       if (stray) return `"admin.agreement" ${stray}`
       if (v.version === 0) {
-        if (
-          v.acceptedAt !== null &&
-          v.acceptedAt !== undefined
-        )
+        if (v.acceptedAt !== null && v.acceptedAt !== undefined)
           return '"admin.agreement" version 0 means nothing is accepted, so acceptedAt must be null'
         if (v.acceptedBy !== null && v.acceptedBy !== undefined)
           return '"admin.agreement" version 0 means nothing is accepted, so acceptedAt and acceptedBy must be null'

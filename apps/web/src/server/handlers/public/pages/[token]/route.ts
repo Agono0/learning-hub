@@ -3,9 +3,12 @@
  *
  * GET /api/public/pages/[token]
  *
- * This route answers without a principal: the address is the whole credential. It is declared
- * public in `PUBLIC_ROUTES` and in the route fixture, so it is the only page route that does not
- * require a session.
+ * This route never requires a principal: the address is the whole credential. It is declared public
+ * in `PUBLIC_ROUTES` and in the route fixture, so it is the only page route that answers without a
+ * session. It does READ a session when one is sent, and for one question only: does this reader hold
+ * a seat in the workspace that published the page? A member is served the page; a reader with no
+ * seat is a guest, and the workspace's guest switch decides whether a guest is served at all. A
+ * session here can open a read and nothing else: this route writes no state.
  *
  * What leaves here is only what `buildPublicView` produced: no comments, no history, no backlinks,
  * no private block and no internal address. The response carries no cookie and asks for none.
@@ -15,6 +18,7 @@
  */
 import {
   expirePublishedPages,
+  principalLookup,
   getPublishedPageByToken,
   getStoredPage,
   listLivePublishedPages,
@@ -36,6 +40,7 @@ import {
   publicViewText,
   resolvePublicTokens,
 } from '@learning-hub/core/pages/public-render'
+import { resolvePrincipal } from '@/lib/auth'
 import { allowRead, clientAddress, clientKey } from '@/server/public-limits'
 import { withRoute } from '@/lib/api'
 
@@ -94,10 +99,15 @@ export const GET = withRoute(async (req: Request, ctx: TokenContext) => {
   // A trashed page answers nothing; `deletedAt` is absent on some reads, so it is normalised here.
   if ((page.deletedAt ?? null) !== null) return gone()
 
-  // A workspace that has not opened its pages to guests does not serve this link at all (PRO-002,
-  // rule 1). The answer is the same neutral one a wrong address gets: naming the reason would confirm
-  // that the page exists, which is what the address itself is supposed to be the only proof of.
-  if (!allowsGuestSessions(record.workspaceId)) return gone()
+  // Who is reading: a member of the publishing workspace, or a guest. The switch is about guests.
+  // Turning guest sessions off closes the door on readers with no seat and leaves the team reading
+  // the same link, which is the only reading that does not break sharing inside the workspace.
+  const guestAllowed = allowsGuestSessions(record.workspaceId)
+  const member = readsAsMember(req, record.workspaceId)
+  // A reader with no seat, in a workspace that has not opened its pages to guests, gets the same
+  // neutral 404 a wrong address gets: naming the reason would confirm that the page exists, which
+  // is what the address itself is supposed to be the only proof of.
+  if (!member && !guestAllowed) return gone()
 
   const pages = listStoredPages(record.workspaceId)
   const live = listLivePublishedPages(record.workspaceId, now)
@@ -147,9 +157,11 @@ export const GET = withRoute(async (req: Request, ctx: TokenContext) => {
       meta,
       children,
       searchIndex: record.searchIndex,
-      // A reader here has no principal: the address is the whole credential, and this link only
-      // answered at all because the workspace allows guests (spec 16.46 PRO-002, rule 1).
-      guest: { allows: true },
+      // Which reader this is. A member reads with their own seat, so nothing is ephemeral for them
+      // and they get no guest session; a guest gets one only when the workspace allows it, which is
+      // the only way this payload is reached without a seat (spec 16.46 PRO-002, rule 1).
+      guest: { allows: !member && guestAllowed },
+      member,
     },
     {
       headers: {
@@ -165,6 +177,26 @@ export const GET = withRoute(async (req: Request, ctx: TokenContext) => {
 function coverWidth(cover: Record<string, unknown> | null): number {
   const width = cover?.width
   return typeof width === 'number' ? width : 0
+}
+
+/**
+ * Whether this request carries a session or key that holds a seat in the workspace that published
+ * the page. The seat check is the one `requireWorkspaceMember` runs, so this route and every
+ * protected one agree on what membership means. It is written not to throw: a route that also serves
+ * anonymous callers has to answer, and a principal it cannot resolve is simply not a member.
+ */
+function readsAsMember(req: Request, workspaceId: string): boolean {
+  try {
+    const outcome = resolvePrincipal(req)
+    if (!outcome.ok) return false
+    const principal = outcome.principal
+    // A key is pinned to one workspace, and the seat lookup answers for the key's owner, so the pin
+    // is checked first - the same order `requireWorkspaceMember` keeps.
+    if (principal.via === 'api_key' && principal.workspaceId !== workspaceId) return false
+    return principalLookup().actorOwnsOrBelongs(principal.actorId, workspaceId)
+  } catch {
+    return false
+  }
 }
 
 /** The workspace setting that decides whether a shared link opens a guest session. */

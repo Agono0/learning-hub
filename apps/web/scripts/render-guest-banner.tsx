@@ -1,5 +1,5 @@
 /**
- * Renders the guest banner a shared link shows, in both states, so the privacy surface can be looked
+ * Renders what a shared link answers for each kind of reader, so the privacy surface can be looked
  * at on a box where the app server does not come up (spec 16.46 PRO-002).
  *
  * What it draws is the real `GuestBanner` over the real reader body, with the strings from the real
@@ -45,7 +45,11 @@ const article = (title: string) =>
     h('p', null, 'Filter papers live in the second drawer.'),
   )
 
-const column = (label: string, view: typeof live | null, title: string) =>
+/**
+ * One reader's answer. `view` is the guest session the reader holds, or null when they hold none;
+ * `member` marks the reader who reads with their own seat, so the page is served without a banner.
+ */
+const column = (label: string, view: typeof live | null, title: string, member = false) =>
   h(
     'section',
     null,
@@ -54,10 +58,10 @@ const column = (label: string, view: typeof live | null, title: string) =>
     // A session that has ended does not leave the page readable behind it.
     view?.state === 'expired'
       ? h(GuestEndedNotice, { t })
-      : view
+      : view || member
         ? article(title)
-        : // No guest session allowed: the route refuses the link, so a visitor gets the neutral answer
-          // a wrong address gets, not the page.
+        : // A reader with no seat, in a workspace that has not allowed guests: the route refuses the
+          // link, so they get the neutral answer a wrong address gets, not the page.
           h(ReaderRefusal, { t }),
   )
 
@@ -69,10 +73,13 @@ const body = renderToStaticMarkup(
     h(
       'div',
       { className: 'pair' },
-      column('guests allowed, a live session', live, 'Brewing notes'),
-      column('guests allowed, after two hours', over, 'Brewing notes'),
-      // The workspace switch off: the link does not answer at all, so there is no page to read.
-      column('guests not allowed: the link refuses', null, 'Brewing notes'),
+      column('guest allowed, a live session', live, 'Brewing notes'),
+      column('guest allowed, after two hours', over, 'Brewing notes'),
+      // A member reads with their own seat: the switch does not reach them, and no banner or
+      // ephemeral clock applies, because nothing is temporary for them.
+      column('guest off, a member of the workspace', null, 'Brewing notes', true),
+      // A reader with no seat: the link does not answer at all, so there is no page to read.
+      column('guest off, a reader with no seat', null, 'Brewing notes'),
     ),
   ),
 )
@@ -82,7 +89,7 @@ const sheet = `
   body { margin: 0; font-family: ui-sans-serif, system-ui, sans-serif; background: #f5f5f5; color: #171717; }
   main { max-width: 1440px; margin: 0 auto; padding: 32px; }
   .page-title { font-size: 20px; margin: 0 0 24px; }
-  .pair { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 24px; align-items: start; }
+  .pair { display: grid; grid-template-columns: repeat(4, 1fr); gap: 24px; align-items: start; }
   .label { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #737373; margin: 0 0 8px; }
   section[role="status"] { background: #fff; border: 1px solid #d4d4d4; border-radius: 12px; padding: 12px 16px; font-size: 14px; }
   section[role="status"] p { margin: 0; font-weight: 600; }

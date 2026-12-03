@@ -66,8 +66,13 @@ export interface ReaderPayload {
   children: { title: string; address: string }[]
   searchIndex: boolean
   updatedAt: number
-  /** Whether this link allows a guest session; the publisher's toggle will arrive here. */
+  /**
+   * Whether this reader is being served a guest session. False for a member: they read with their
+   * own seat, so nothing is ephemeral for them and the banner would be a lie.
+   */
   guest?: { allows: boolean }
+  /** True when the reader holds a seat in the publishing workspace, so this is not a guest. */
+  member?: boolean
 }
 
 type Theme = 'light' | 'dark'
@@ -549,9 +554,10 @@ export function PublicReader({
           setRefused('leak')
           return
         }
-        // The route refuses a link whose workspace has not allowed guests, so a payload that says
-        // anything other than yes is a second lock, not a state: it draws the same neutral answer.
-        if (payload.guest?.allows !== true) {
+        // The route refuses a guest whose workspace has not allowed guests, so for a guest this is a
+        // second lock rather than a state: anything but yes draws the same neutral answer. A member
+        // is not a guest, so the lock does not apply to them.
+        if (payload.guest?.allows !== true && payload.member !== true) {
           setRefused('gone')
           return
         }
