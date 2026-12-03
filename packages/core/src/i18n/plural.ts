@@ -140,6 +140,7 @@ function render(
   counted?: number,
   numerals?: NumeralPreference | string | null,
   inBlock = false,
+  key?: string,
 ): string {
   let out = ''
   for (const piece of pieces) {
@@ -157,7 +158,9 @@ function render(
     } else if (piece.block === 'select') {
       const chosen = piece.cases.get(String(params[piece.name])) ?? piece.cases.get('other')
       out +=
-        chosen === undefined ? '' : render(parse(chosen), params, locale, undefined, numerals, true)
+        chosen === undefined
+          ? ''
+          : render(parse(chosen), params, locale, undefined, numerals, true, key)
     } else {
       const value = params[piece.name]
       // A plural or selectordinal argument is a number or nothing. A pre-formatted
@@ -165,8 +168,11 @@ function render(
       // instead would hide the caller's mistake behind a message that looks
       // translated (FMT-004 rule 3).
       if (typeof value !== 'number' || !Number.isFinite(value)) {
+        // The key is what makes this locatable: a crash report that names the catalog key is a
+        // one-line fix, and the value says which of the callers handed the wrong thing.
         throw new MessageSyntaxError(
-          `${piece.block} ${piece.name} needs a finite number, got ${describe(value)}`,
+          `${piece.block} {${piece.name}} needs a finite number, got ${describe(value)}` +
+            (key === undefined ? '' : `, in key ${key}`),
         )
       }
       const n = value
@@ -176,7 +182,8 @@ function render(
           : pluralCategory(locale, n)
       const chosen =
         piece.cases.get(`=${n}`) ?? piece.cases.get(category) ?? piece.cases.get('other')
-      out += chosen === undefined ? '' : render(parse(chosen), params, locale, n, numerals, true)
+      out +=
+        chosen === undefined ? '' : render(parse(chosen), params, locale, n, numerals, true, key)
     }
   }
   return out
@@ -188,6 +195,7 @@ export function formatMessage(
   params: Record<string, string | number>,
   locale: string,
   numerals?: NumeralPreference | string | null,
+  key?: string,
 ): string {
   let pieces: Piece[]
   try {
@@ -195,7 +203,7 @@ export function formatMessage(
   } catch {
     return template
   }
-  return render(pieces, params, locale, undefined, numerals)
+  return render(pieces, params, locale, undefined, numerals, false, key)
 }
 
 /** True when the template contains an ICU-style plural block. */

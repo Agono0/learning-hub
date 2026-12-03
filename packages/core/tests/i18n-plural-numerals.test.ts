@@ -104,6 +104,13 @@ describe('a non-number in a plural argument fails loudly (FMT-004 rule 3)', () =
     expect(() => formatMessage(EN, { count: Number.NaN }, 'en', 'auto')).toThrow(
       /needs a finite number/,
     )
+
+  it('names the catalog key and the value, so a crash report says where to look', () => {
+    const { t } = createTranslator('en')
+    const call = () => t('settings.language.preview.count', { count: '3' as unknown as number })
+    expect(call).toThrow(/in key settings\.language\.preview\.count/)
+    expect(call).toThrow(/got the string "3"/)
+  })
     // A number still renders.
     expect(formatMessage(EN, { count: 3 }, 'en', 'auto')).toBe('3 cards')
   })

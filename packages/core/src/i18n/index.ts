@@ -114,7 +114,7 @@ export function createTranslator(
     t(key, params) {
       const template = lookup(key) ?? key
       if (!params) return template
-      if (hasPlural(template)) return formatMessage(template, params, resolved, numerals)
+      if (hasPlural(template)) return formatMessage(template, params, resolved, numerals, key)
       return template.replace(/\{(\w+)\}/g, (m, name: string) =>
         params[name] === undefined ? m : write(params[name]),
       )
