@@ -21,6 +21,10 @@
  *     counts, whether or not the route exercises the rule, so a pass proves a path and not a use;
  *   - where two modules export the same name, a closure-based match cannot tell which one an
  *     import resolves to, so a shared name can make one module look reached when the other is.
+ *   - a barrel provides the names it re-exports, so `import { x } from '@learning-hub/core/a'`
+ *     reaches `a` and, through it, the module that declares `x`. The edge exists only when some
+ *     file imports the barrel: a barrel nobody imports provides nothing to nobody and its targets
+ *     stay unreachable, which is why a pass for a barrel proves an importer, not a reader.
  * A double-mounted component and a value that is imported but never passed are outside both
  * questions and need their own checks.
  *
@@ -207,7 +211,44 @@ for (const [f, text] of src) {
       for (const n of names) usedNames.get(target).add(n)
     }
   }
+  // A dynamic import is a reader edge too: a lazily loaded module is reached even when nothing
+  // statically names it, and a repo that code-splits has many of those. Only a specifier known at
+  // build time counts - a string literal, or a template literal with no ${...} in it. A specifier
+  // computed at run time names nothing this pass can follow, and counting it would credit a module
+  // with a reader that may never ask for it; over-crediting shortens the queue silently.
+  for (const m of text.matchAll(/\bimport\s*\(\s*(?:'([^']+)'|"([^"]+)"|`([^`$]*)`)\s*\)/g)) {
+    const spec = m[1] ?? m[2] ?? m[3]
+    if (!spec) continue
+    const t = resolveSpec(spec, f)
+    if (!t) continue
+    // The namespace is what a dynamic import binds, so any name the target provides is taken.
+    list.push({ target: t, names: new Set(), ns: '*' })
+    if (isTest(f)) continue
+    for (const target of closure(t)) {
+      if (!calledBy.has(target)) calledBy.set(target, new Set())
+      calledBy.get(target).add(f)
+      if (!usedNames.has(target)) usedNames.set(target, new Set())
+    }
+  }
   importsOf.set(f, list)
+}
+
+// What a file provides to an importer: its own exports plus the names it re-exports, so an
+// `export *` barrel provides the names of the modules it re-exports. A barrel is a real public
+// entry point - `import { INBOX_FILTERS } from '@learning-hub/core/comments/index'` reaches the
+// barrel and, through it, the module that declares the name - and before this the barrel itself
+// could never be credited because `export *` carries no names of its own.
+//
+// This credits nothing on its own: the edges below are built only from imports that exist, so a
+// barrel nobody imports still provides nothing to nobody, and its targets stay unreachable. The
+// forward walk from the entry files is untouched, which is the property that keeps this honest.
+const providedCache = new Map()
+function providedNames(f) {
+  if (providedCache.has(f)) return providedCache.get(f)
+  const names = new Set()
+  for (const t of closure(f)) for (const n of exportNames(t)) names.add(n)
+  providedCache.set(f, names)
+  return names
 }
 
 // Name-level edges: U -> C when U imports a name C provides (directly or through a re-export).
@@ -218,7 +259,7 @@ for (const [f, list] of importsOf) {
   if (isTest(f)) continue
   for (const imp of list) {
     for (const target of closure(imp.target)) {
-      const provided = exportNames(target)
+      const provided = providedNames(target)
       if (!(imp.ns || [...imp.names].some((n) => provided.has(n)))) continue
       if (!nameEdges.has(f)) nameEdges.set(f, new Set())
       nameEdges.get(f).add(target)
@@ -273,7 +314,7 @@ function readerPath(target) {
     const path = queue.shift()
     const cur = path[path.length - 1]
     if (path.length > MAX_DEPTH) continue
-    const provided = new Set(exportNames(cur))
+    const provided = providedNames(cur)
     for (const [f, list] of importsOf) {
       if (f === cur || isTest(f) || seen.has(f)) continue
       let hit = false
@@ -351,6 +392,12 @@ if (ratchet) {
     } else if (strict) {
       console.log(`current: ${unreachable.length}, baseline: ${baseline.unreachable}, new: 0`)
       console.log('ratchet holds')
+      // A pass has to carry its own meaning: this gate is not a claim that nothing is left, only
+      // that nothing new arrived. Printed on every pass so a green line cannot be read as "the
+      // wiring is done" without the backlog being visible in the same breath.
+      console.log(
+        `${unreachable.length} modules have no reader surface; this gate fails if that rises, it does not pass when that reaches zero`,
+      )
     }
   } else if (strict) {
     process.exit(unreachable.length ? 1 : 0)
