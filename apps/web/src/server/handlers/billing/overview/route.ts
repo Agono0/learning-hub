@@ -87,6 +87,7 @@ export const GET = withRoute(async (req: Request) => {
       },
       profile: {
         currency: profile.currency,
+        currencyExponent: profile.currencyExponent,
         period: profile.period,
         planAmountMinor: profile.planAmountMinor,
         pausedUntil: profile.pausedUntil,

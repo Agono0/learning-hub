@@ -1,11 +1,11 @@
 /**
  * The overview payload carries the currency exponent (unit C5, lane A).
  *
- * RED ON PURPOSE until the invoice and profile mappers in packages/db/src/repos/billing.ts carry
- * `currency_exponent` out of the row: the panel cannot render JPY or BHD money correctly while the
- * payload it is handed has no exponent, and a helper that always receives undefined is the same
- * defect one layer up. This test names the gap rather than hiding it, and goes green with no change
- * on this side once the mapper carries the field.
+ * This was red on purpose while the mappers in packages/db/src/repos/billing.ts dropped
+ * `currency_exponent`: a helper that always receives undefined is the same defect one layer up, and a
+ * red test under this lane's name was the honest evidence that the column was decorative. The mappers
+ * carry the field now, so it is green, and it stays here as the guard on the wiring rather than on the
+ * rendering - billing-panel-money.test.tsx proves the rendering.
  */
 import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
