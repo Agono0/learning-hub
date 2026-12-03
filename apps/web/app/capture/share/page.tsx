@@ -148,7 +148,7 @@ export default function CaptureSharePage() {
   }
 
   return (
-    <main dir={dir} className="mx-auto max-w-2xl space-y-4 p-4">
+    <div dir={dir} className="mx-auto max-w-2xl space-y-4 p-4">
       <PageHeader
         title={t('l6c.title')}
         subtitle={t('l6c.subtitle')}
@@ -294,6 +294,6 @@ export default function CaptureSharePage() {
         </Button>
         {offlineMsg && <Callout>{offlineMsg}</Callout>}
       </Panel>
-    </main>
+    </div>
   )
 }
