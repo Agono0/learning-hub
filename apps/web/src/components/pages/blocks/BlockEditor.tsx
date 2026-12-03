@@ -738,7 +738,9 @@ export function BlockEditor({
   const onRemoteText = useCallback(
     ({ blockId, text }: { blockId: string; text: string }) => {
       const block = blocksRef.current.find((b) => b.id === blockId)
-      const el = refs.current[blockId]
+      // A row ref can be a divider's focusable div, which has no text field at all: narrow before
+      // touching value or selection, or a remote op on a divider row throws on setSelectionRange.
+      const el = asArea(refs.current[blockId])
       const plan = planRemoteText({
         hasField: Boolean(el),
         fieldValue: el?.value ?? null,
@@ -772,7 +774,7 @@ export function BlockEditor({
       window.clearTimeout(persistTimers.current[blockId])
       persistTimers.current[blockId] = window.setTimeout(() => {
         const current = blocksRef.current.find((b) => b.id === blockId)
-        const field = refs.current[blockId]
+        const field = asArea(refs.current[blockId])
         if (!current || !field || field.value === toPlainText(current.text ?? [])) return
         heldText.current[blockId] = field.value
         void save([
