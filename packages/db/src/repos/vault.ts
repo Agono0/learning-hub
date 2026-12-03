@@ -408,6 +408,12 @@ export interface VaultExportOptions {
   rootPageId?: string
   /** With `rootPageId`: false exports that one page only, without its descendants (default true). */
   descendants?: boolean
+  /**
+   * Only these pages are exported. The web route passes the pages the asking principal may open
+   * (the page resolver's answer), so a page they are denied is not in the zip. Omitted: every live
+   * page, which is what a caller with no principal (a script, a test) gets.
+   */
+  readablePageIds?: ReadonlySet<string>
 }
 
 /** Ids of stored files used by image blocks (`lh-file:<id>`). Blocks are stored flat. */
@@ -433,6 +439,13 @@ export function exportStoredVault(
     .from(workspacePages)
     .where(and(eq(workspacePages.workspaceId, workspaceId), isNull(workspacePages.deletedAt)))
     .all()
+  const readable = options.readablePageIds
+  if (readable) {
+    pages = pages
+      .filter((p) => readable.has(p.id))
+      // A page whose parent is left out becomes a top-level note, so the zip never names a hidden parent.
+      .map((p) => (p.parentId !== null && !readable.has(p.parentId) ? { ...p, parentId: null } : p))
+  }
   const subtree = options.rootPageId
   if (subtree) {
     // Keep the root and everything below it. The root itself becomes a top-level note.

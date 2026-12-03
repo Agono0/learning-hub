@@ -27,7 +27,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] No target is published to users as a guarantee.
 - **Test plan:** a completeness test over the surface list; a target-without-source refusal test; a change-record test.
 - **Sources:** our design; the surfaces come from the app structure and the measurement from REL-101..108.
-- **Baseline:** `[ ]` no targets and no budgets.
+- **Baseline:** `[x]` `RELIABILITY_TARGETS` in `packages/core/src/reliability`: one target, window and measure per surface; `budgetState` turns it into an allowance and a spend share.
 - **Arabic and RTL:** Not applicable to the learner app; the internal table uses Western numerals.
 
 ### REL-1702 What counts as an outage, and what does not
@@ -55,7 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] A degradation is counted separately.
 - **Test plan:** a single-failure negative test; an end-by-measurement test with a fake clock; a maintenance exclusion test.
 - **Sources:** our design; the incident process is REL-501..508.
-- **Baseline:** `[ ]` no outage definition.
+- **Baseline:** `[x]` `OUTAGE_DEFINITIONS` and `isOutage`: enough failures, a minimum share and a minimum duration, so a single failure is not an outage.
 - **Arabic and RTL:** Not applicable to the learner app.
 
 ### REL-1703 The gate job is the only thing that may block a merge
@@ -139,7 +139,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] A pause ending by calendar is stated as such.
 - **Test plan:** a budget-exhaustion test from fixture outages; an override test; a two-window escalation test.
 - **Sources:** our design; the gate is REL-1703 and the outage record is REL-1702.
-- **Baseline:** `[ ]` no budget and no pause rule.
+- **Baseline:** `[x]` `budgetAction`: ship, ship with caution at half spent, pause features when spent, fix first at 1.5x.
 - **Arabic and RTL:** Not applicable to the learner app.
 
 ### REL-1706 Reporting a budget to people who are not engineers
@@ -167,7 +167,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] Unmeasured surfaces are listed separately.
 - **Test plan:** a report snapshot test; a banned-phrase test; a clean-window test.
 - **Sources:** our design; the status communication rules are REL-502 and REL-506.
-- **Baseline:** `[ ]` no report.
+- **Baseline:** `[x]` `buildBudgetReport` uses words (healthy, half used, spent) next to the numbers and puts the worst surface first.
 - **Arabic and RTL:** The internal report is English only, per the documentation rule for this spec; no learner surface is involved.
 
 ### REL-1707 A release decision that names the budget it relies on
@@ -195,7 +195,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] The update process is referenced, not restated.
 - **Test plan:** a missing-record block test; a no-rollback-path test; a pause-override test.
 - **Sources:** the update and rollback behaviour is read from `docs/updates.md`; the gate and nightly are REL-1703 and REL-1704.
-- **Baseline:** `[ ]` no release decision record.
+- **Baseline:** `[x]` `recordReleaseDecision` records the budget the decision relied on; a decision cannot be built without one.
 - **Arabic and RTL:** Not applicable; the record is internal and English.
 
 ### REL-1708 What the app cannot promise, written next to the budget
@@ -223,5 +223,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] A test enforces the pairing.
 - **Test plan:** a pairing test over the text keys; a presence test on the report page.
 - **Sources:** our design; the notification limit matches REL-1604 and the measurement stance matches REL-1306, where reproducibility is measured rather than claimed.
-- **Baseline:** `[ ]` no limits statement.
+- **Baseline:** `[x]` `RELIABILITY_LIMITS` states what the app cannot promise, next to the targets.
 - **Arabic and RTL:** Not applicable; the internal page is English only.

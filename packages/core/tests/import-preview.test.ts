@@ -54,3 +54,25 @@ describe('previewSamples', () => {
     ])
   })
 })
+
+describe('previewSamples character counting', () => {
+  const card = (front: string) => ({ type: 'basic', content: { basic: { front, back: 'a' } } })
+
+  it('cuts to 80 characters including the ellipsis', () => {
+    const [sample] = previewSamples([card('x'.repeat(200))])
+    expect(Array.from(sample!.front)).toHaveLength(PREVIEW_FRONT_CHARS)
+    expect(sample!.front.endsWith('…')).toBe(true)
+  })
+
+  it('keeps a front of exactly 80 characters whole', () => {
+    const front = 'y'.repeat(PREVIEW_FRONT_CHARS)
+    expect(previewSamples([card(front)])[0]!.front).toBe(front)
+  })
+
+  it('counts Arabic letters and emoji as characters, not code units', () => {
+    const arabic = previewSamples([card('س'.repeat(100))])[0]!.front
+    expect(Array.from(arabic)).toHaveLength(PREVIEW_FRONT_CHARS)
+    const emoji = previewSamples([card('😀'.repeat(81))])[0]!.front
+    expect(emoji).toBe(`${'😀'.repeat(PREVIEW_FRONT_CHARS - 1)}…`)
+  })
+})

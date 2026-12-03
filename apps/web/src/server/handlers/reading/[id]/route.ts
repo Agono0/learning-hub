@@ -1,6 +1,11 @@
 /**
  * /api/reading/[id] — one source: read (with highlights), patch reading
- * position / priority / status, delete.
+ * position / priority / status / exact word position, delete.
+ *
+ * `positionWord` is the exact character offset the reader stopped at. It is saved with the
+ * rounded `position` percent and wins on the next read, so "continue reading" lands on the word
+ * the reader left, not on the start of the paragraph that percent rounds to (spec 18.75).
+ * Every handler calls `requirePrincipal(req)` first: the family has no authorizer yet.
  */
 import { z } from 'zod'
 import { deleteSource, getSourceDetail, updateSource } from '@learning-hub/db'
@@ -9,6 +14,9 @@ import { requirePrincipal } from '@/lib/auth'
 
 const patchSourceSchema = z.object({
   position: z.number().min(0).max(100).optional(),
+  // Character offset into the source content; the column is nullable, so `null` clears a stale
+  // offset when the reader saves a percent without one.
+  positionWord: z.number().int().min(0).nullable().optional(),
   priority: z.number().min(0).max(100).optional(),
   status: z.string().optional(),
 })
@@ -22,7 +30,7 @@ function parseId(id: string): number {
 export const GET = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
   requirePrincipal(req)
   const { id } = await ctx.params
-  const sourceId = Number(id)
+  const sourceId = parseId(id)
   const detail = getSourceDetail(sourceId)
   if (!detail) return Response.json({ error: 'not found' }, { status: 404 })
   return Response.json(detail)

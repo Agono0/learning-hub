@@ -57,6 +57,24 @@ export const POST = withRoute(async (req: Request) => {
     )
   }
 
+  // Learner fields the caller left out are filled with a model answer below. Name them in the
+  // response so a request with no learner input is not read as a learner result (RSN-151).
+  const defaulted =
+    body.submission !== undefined
+      ? []
+      : (
+          [
+            ['inventedMetricName', body.inventedMetricName],
+            ['formulaDescription', body.formulaDescription],
+            ['selectedDimensionIds', body.selectedDimensionIds],
+            ['variantRankings', body.variantRankings],
+            ['impasseEncountered', body.impasseEncountered],
+            ['reflectionNotes', body.reflectionNotes],
+          ] as const
+        )
+          .filter(([, value]) => value === undefined)
+          .map(([name]) => name)
+
   const submission = body.submission ?? {
     setId: caseSet.id,
     inventedMetricName: body.inventedMetricName ?? 'My Invariant Metric',
@@ -79,7 +97,7 @@ export const POST = withRoute(async (req: Request) => {
     const scaled =
       body.cdtsBaseline === undefined ? evaluation : { ...evaluation, cdts: body.cdtsBaseline }
     const deck = generateContrastingFSRSDeck(caseSet, scaled)
-    return Response.json(deck)
+    return Response.json({ ...deck, defaulted })
   }
 
   // Default: evaluate_invention
@@ -87,6 +105,7 @@ export const POST = withRoute(async (req: Request) => {
     success: true,
     action: body.action,
     setId: caseSet.id,
+    defaulted,
     evaluation,
   })
 })

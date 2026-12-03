@@ -44,8 +44,8 @@ Header: repo checked at commit 3f69644 of `main`. Template: `../00-entry-templat
 - **Repo placement:** `apps/web/app/free-recall/page.tsx`; handler `apps/web/src/server/handlers/free-recall/route.ts` (DISC-967).
 - **Dependencies:** DISC-967, DISC-642 (core free-recall module).
 - **Acceptance:**
-  - [ ] The request body carries the current history array on every round.
-  - [ ] A failed score leaves the recall text and phase unchanged and shows the alert.
+  - [x] The request body carries the current history array on every round. `apps/web/tests/free-recall-round.test.ts`; behaviour in `apps/web/src/lib/free-recall-round.ts:18` and `apps/web/app/free-recall/page.tsx:43`
+  - [x] A failed score leaves the recall text and phase unchanged and shows the alert. `apps/web/tests/dom/free-recall-failed-score.test.tsx`
 - **Test plan:** handler integration exists as PLAT-1089; manual: throttle the network, submit, confirm the busy state and the error path.
 - **Sources:** repo verified at 3f69644: `apps/web/app/free-recall/page.tsx`.
 - **Baseline:** [x] implemented: the score wiring ships in `apps/web/app/free-recall/page.tsx`.
@@ -69,7 +69,7 @@ Header: repo checked at commit 3f69644 of `main`. Template: `../00-entry-templat
 - **Dependencies:** RPR-102; core report shapes in DISC-642.
 - **Acceptance:**
   - [ ] A report with zero intrusions renders no intrusions block.
-  - [ ] A 90-minute suggestion renders as "2 h" (rounded), a 45-minute one as "45 min".
+  - [x] A 90-minute suggestion renders as "2 h" (rounded), a 45-minute one as "45 min". `apps/web/tests/free-recall-round.test.ts`; behaviour in `apps/web/src/lib/free-recall-round.ts:26` and `apps/web/app/free-recall/page.tsx:184`
   - [ ] The displayed next action and reason equal the core response fields.
 - **Test plan:** manual or component test with a canned ScoreResponse: verify the counts line, unit statuses, and the minute/hour switch.
 - **Sources:** repo verified at 3f69644: `apps/web/app/free-recall/page.tsx`.
@@ -92,9 +92,9 @@ Header: repo checked at commit 3f69644 of `main`. Template: `../00-entry-templat
 - **Repo placement:** `apps/web/app/free-recall/page.tsx`; bank handler under `apps/web/src/server/handlers/elaborative-interrogation/`.
 - **Dependencies:** RPR-103; the EI bank is the elaborative-interrogation surface (ELB-001 frames the gap-to-question idea).
 - **Acceptance:**
-  - [ ] With zero gap facts the handoff button does not render.
-  - [ ] After a successful send the button reads "Added to Elaborative Interrogation" and is disabled.
-  - [ ] Scoring a new round re-enables the handoff for the new gaps.
+  - [x] With zero gap facts the handoff button does not render. `apps/web/tests/free-recall-round.test.ts`; behaviour in `apps/web/src/lib/free-recall-round.ts:42` and `apps/web/app/free-recall/page.tsx:194`
+  - [x] After a successful send the button reads "Added to Elaborative Interrogation" and is disabled. `apps/web/tests/free-recall-round.test.ts`; behaviour in `apps/web/src/lib/free-recall-round.ts:42` and `apps/web/app/free-recall/page.tsx:198`
+  - [x] Scoring a new round re-enables the handoff for the new gaps. `apps/web/tests/free-recall-round.test.ts`; behaviour in `apps/web/app/free-recall/page.tsx:47` (sent reset after a score)
 - **Test plan:** manual script: run a round with known gaps, send them, verify the bank lists the new facts and the button state flips.
 - **Sources:** repo verified at 3f69644: `apps/web/app/free-recall/page.tsx`.
 - **Baseline:** [x] implemented: the gap handoff ships in `apps/web/app/free-recall/page.tsx`.
