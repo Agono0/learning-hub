@@ -39,7 +39,7 @@ export function PrintSheets({
           {i === 0 ? (
             <PageHeaderLine title={p.title} date={p.headerDate} locale={locale} surface="print" />
           ) : (
-            p.title.trim() !== '' && <h2 className="mb-3 text-3xl font-bold">{p.title}</h2>
+            p.title.trim() !== '' && <h2 className="mb-3 text-base font-semibold">{p.title}</h2>
           )}
           {renderBody(p)}
           {i === last && (

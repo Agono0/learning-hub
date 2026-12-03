@@ -78,6 +78,7 @@ describe('header line in a printout (DSG-14202)', () => {
     const h = html([sheet('a', 'Root'), sheet('b', ''), sheet('c', 'Named sub')])
     expect(count(h, '<h2')).toBe(1)
     expect(h).toContain('Named sub')
+    expect(h.match(/<h2[^>]*>/)![0]).toMatch(/text-base font-semibold/)
   })
 })
 
