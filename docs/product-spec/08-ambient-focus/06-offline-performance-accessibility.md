@@ -82,7 +82,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] No measurement data leaves the device.
 - **Test plan:** unit (downgrade state machine), performance (overlay on a mid range phone), visual (static fallback).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no budget module.
+- **Baseline:** `[~]` partly built 2026-12-01. `packages/core/src/ambient/budget.ts` has the rules: `CAPS` (desktop 30 fps and 800 particles, phone 15 fps and 300) with `particleBudget` scaling the count by viewport area against `REFERENCE_VIEWPORT` and halving it per downgrade, `observeFrame` (a frame over 22 ms starts a run, the run has to last two seconds to earn one downgrade, a fast frame clears it), the static poster after three downgrades with `measuring` off and `overlayFps` and `backgroundFps` at zero, `backgroundFps` capped at 30 on every device, `layerDecision` (two animated layers above a fifth of the screen make the background static and let the overlay win, and reduced motion makes both static at `REDUCED_MOTION_OPACITY`), and `summariseBudget` for the details sheet. Frame times are measured locally and nothing here returns anything to send. Tests: `packages/core/tests/ambient-budget.test.ts`. What is still open: `apps/web/src/lib/particles.ts`, the `ambient.perf.downgrade` event, the quality chip and details sheet, and drawing backgrounds off the main thread.
 - **Arabic and RTL:** Overlays are direction neutral; the details sheet is translated.
 
 ### AMB-603 Storage limits for scenes and packs
