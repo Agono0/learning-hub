@@ -15,7 +15,13 @@ import {
 
 describe('the four paths', () => {
   it('covers item ids, titles and long base64 in the redaction list', () => {
-    expect(CRASH_REDACTION_RULES.map((r) => r.field)).toEqual(['itemId', 'title', 'longBase64'])
+    expect(CRASH_REDACTION_RULES.map((r) => r.field)).toEqual([
+      'itemId',
+      'title',
+      'longBase64',
+      'email',
+      'queryUrl',
+    ])
   })
 
   it('keeps a span to a name and a duration', () => {
@@ -38,6 +44,23 @@ describe('redaction', () => {
     expect(out).not.toContain(long)
     expect(out).toContain('[redacted:base64]')
     expect(out).toContain('TypeError at')
+  })
+
+  it('replaces an email address and a URL or path that carries a query', () => {
+    const text =
+      'at login someone@example.test then fetch https://api.example/v1/items?token=secret and /api/cards?tags=needle'
+    const out = redactCrashText(text)
+    expect(out).not.toContain('someone@example.test')
+    expect(out).not.toContain('token=secret')
+    expect(out).not.toContain('tags=needle')
+    expect(out).toContain('[redacted:email]')
+    expect(out).toContain('[redacted:url]')
+    expect(out).toContain('at login')
+  })
+
+  it('leaves a frame with no content in it alone', () => {
+    const frame = 'at open (vault.ts:41)'
+    expect(redactCrashText(frame)).toBe(frame)
   })
 })
 

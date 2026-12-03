@@ -1,0 +1,14 @@
+/**
+ * /api/capture/organize/items (spec 17.26; the organize page's working set).
+ *
+ * GET -> { items }: every capture that is not discarded and not archived, newest first, with its
+ * tags, course, folder and triage state. This is the list the organize page selects from.
+ */
+import { captureOrganizeRepo } from '@learning-hub/db'
+import { withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
+
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req, { capability: 'capture.organize' })
+  return Response.json({ items: captureOrganizeRepo.listWorkingSet() })
+})

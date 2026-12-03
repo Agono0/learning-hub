@@ -9,6 +9,7 @@ import { and, desc, eq, like, or, sql, type SQL } from 'drizzle-orm'
 import { bulletSyncPlan, extractBacklinks, parseBullets, wikilinkParse } from '@learning-hub/core'
 import { getDb, type LearningHubDB } from '../index'
 import { noteBullets, noteLinks, notes } from '../schema'
+import { clearCardNoteLinksForNote } from './note-card-links'
 import {
   computeRecordNaturalKey,
   pendingKeyChangeTombstone,
@@ -255,6 +256,12 @@ export function updateNote(
 
 /**
  * Delete a note and cascade-delete its bullets and links atomically, recording a tombstone.
+ *
+ * The cards made from this note's bullets survive, because a card carries its own content and its
+ * own schedule. What does not survive is the link: `cards.note_id` and `cards.bullet_id` name rows
+ * this call is about to remove, and neither is a foreign key, so they are cleared in the same
+ * transaction. A card that kept them would open a note that is gone and draw an edge to nothing on
+ * the graph.
  */
 export function deleteNote(id: number, opts: { db?: LearningHubDB } = {}): boolean {
   const db = opts.db ?? getDb()
@@ -268,6 +275,7 @@ export function deleteNote(id: number, opts: { db?: LearningHubDB } = {}): boole
   if (!existing) return false
 
   withTransaction((tx) => {
+    clearCardNoteLinksForNote(tx, id)
     tx.delete(noteBullets).where(eq(noteBullets.noteId, id)).run()
     tx.delete(noteLinks)
       .where(or(eq(noteLinks.fromNoteId, id), eq(noteLinks.toNoteId, id)))
