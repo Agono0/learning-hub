@@ -17,6 +17,7 @@ import {
 } from '@learning-hub/core/courses'
 import type { LhcfCourse } from '@learning-hub/core/curriculum'
 import { getDb, type LearningHubDB } from '../index'
+import { effectivePassMark } from './pass-marks'
 import { courseExamAttempts, courseExamSettings, courses } from '../schema'
 
 const MIN = 60_000
@@ -115,7 +116,7 @@ export function getExamAttempts(
   const policy = getRetakePolicy(courseId, db)
   return {
     hasExam: exam !== null,
-    passMark: exam?.passScore ?? null,
+    passMark: exam ? effectivePassMark(courseId, exam.passScore, db) : null,
     policy: {
       cooldownMinutes: policy.cooldownMs === null ? null : policy.cooldownMs / MIN,
       maxAttempts: policy.maxAttempts,

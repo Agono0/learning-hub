@@ -1,6 +1,6 @@
 # 12.22 Seeing what is waiting to sync
 
-Repo facts checked at commit 37105ab against `packages/db/src/sync.ts` (`mergeBackup`, blob identity by `sha:`), HIS-034 (offline queue and replay), HIS-037 (sync error states and recovery), HIS-033 (sync status surface), HIS-172 (recovering an unsent edit), HIS-060 (bounded list queries). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
+Repo facts checked at commit 37105ab against `packages/db/src/sync.ts` (`mergeBackup`, blob identity by `sha:`), the queue itself (`packages/core/src/pages/offline-queue.ts`, spec PGS-351: `QueuedChange` as seq, pageId, body and bytes, `RejectedChange` as that plus a free-text `reason`, `OfflineQueue` as nextSeq, changes and rejected, with `enqueue`, `pendingCount`, `queueWarning` at a 90 percent near-limit and a keep-on-over-limit rule, `nextSendBatch` taking one change per page up to four pages, `acknowledge`, `reject`, `clearDataWarning` and `attachmentReady`), and its persistence (`apps/web/src/lib/sync-state.ts` stores the whole queue as one JSON blob under one localStorage key and starts empty when the stored value will not parse), HIS-034 (offline queue and replay), HIS-037 (sync error states and recovery), HIS-033 (sync status surface), HIS-172 (recovering an unsent edit), HIS-060 (bounded list queries). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 An offline queue exists, and a learner can see a count. What is in the queue, why one item is stuck and what will happen to it if the app closes is not shown anywhere. These entries make the queue inspectable, with the few actions a learner actually needs.
 
@@ -29,7 +29,7 @@ An offline queue exists, and a learner can see a count. What is in the queue, wh
   - [ ] Opening it sends nothing.
 - **Test plan:** unit tests over the view; an offline test; a test asserting no network call on open.
 - **Sources:** none external.
-- **Baseline:** [~] A queue exists with a count; there is no list, no state per row and no offline view of it.
+- **Baseline:** [~] A queue exists with a count and nothing to look at: `pendingCount` is the change count and `queueWarning` says none, near-limit or over-limit at 90 percent, both surfaced through `apps/web/src/lib/sync-state.ts`. A row carries seq, pageId, body and bytes, so there is no kind, no queued time and no state per row, and no list view exists to read them from.
 - **Arabic and RTL:** Change-kind words are Arabic-ready; object names keep their own direction and times use the learner's calendar setting.
 
 ### HIS-281 Why one item is stuck
@@ -57,7 +57,7 @@ An offline queue exists, and a learner can see a count. What is in the queue, wh
   - [ ] An unknown reason shows the error code.
 - **Test plan:** unit tests per reason; a retry-scope test; a notice test with a fixed clock.
 - **Sources:** none external; the 24-hour notice is our proposal.
-- **Baseline:** [ ] No per-item reason or action exists; failures surface as one sync error state.
+- **Baseline:** [~] A reason exists per rejected item and nothing maps it to an action: `reject(q, seq, reason)` moves the change out of `changes` into `rejected` with a free-text `reason`, so a rejected change is already out of the pending count and its reason is an arbitrary string rather than the closed set, with no action attached and no surface that shows it.
 - **Arabic and RTL:** Reason sentences are one translatable string each; error codes stay Latin and left-to-right inside an Arabic sentence.
 
 ### HIS-282 What happens to the queue when the app closes
@@ -84,7 +84,7 @@ An offline queue exists, and a learner can see a count. What is in the queue, wh
   - [ ] An unreadable queue is kept and reported.
 - **Test plan:** restart tests with a seeded queue; an order test; a format-migration test.
 - **Sources:** none external.
-- **Baseline:** [~] The queue persists today; there is no format version, no per-object ordering test and no unreadable-file path.
+- **Baseline:** [~] The queue persists as one JSON blob and three things are missing or wrong. The stored shape has no format version (`OfflineQueue` is nextSeq, changes and rejected). Ordering per page exists in the send plan (`nextSendBatch` walks by seq and takes one change per page, four pages at once) but no test asserts it across a restart. An unreadable stored queue is replaced with an empty one rather than kept and reported, which is the opposite of rule 6: `sync-state.ts` starts empty when the stored value will not parse.
 - **Arabic and RTL:** The survival line is one Arabic-ready sentence.
 
 ### HIS-283 Discarding a queued change
@@ -111,7 +111,7 @@ An offline queue exists, and a learner can see a count. What is in the queue, wh
   - [ ] A create with references is kept.
 - **Test plan:** unit tests per change kind; a reference test; a confirmation copy test.
 - **Sources:** none external.
-- **Baseline:** [ ] No discard path exists; a stuck item can only be retried.
+- **Baseline:** [~] The row-level mechanics exist without a discard action: `acknowledge(q, seq)` removes exactly one change and `reject(q, seq, reason)` moves exactly one to the rejected list, and later changes to the same page stay queued either way. What is missing is the person-facing action: no confirmation, no statement of what is lost, and no deletion-log entry.
 - **Arabic and RTL:** The consequence sentence is Arabic-ready; the object name keeps its own direction.
 
 ### HIS-284 The queue after a sign-out
@@ -138,7 +138,7 @@ An offline queue exists, and a learner can see a count. What is in the queue, wh
   - [ ] A device clear states each account's count.
 - **Test plan:** two-account tests on one store; a sign-out confirmation test; a replay-order test.
 - **Sources:** none external.
-- **Baseline:** [ ] The queue has no account scoping and no sign-out handling.
+- **Baseline:** [ ] The queue is not scoped to an account: `QueuedChange` carries seq, pageId, body and bytes only, and `sync-state.ts` holds one queue under one localStorage key, so every account on the device reads the same blob. `clearDataWarning` states an unsent count before site data is cleared, but it counts that whole blob, not one account's part of it.
 - **Arabic and RTL:** Counts use Western digits with Arabic plural forms; the confirmation is one translatable sentence.
 
 ### HIS-285 A queue that reports itself
@@ -164,5 +164,5 @@ An offline queue exists, and a learner can see a count. What is in the queue, wh
   - [ ] Nothing is uploaded automatically.
 - **Test plan:** a seeded-queue test asserting the absence of content; a length test; a manual copy check.
 - **Sources:** none external.
-- **Baseline:** [ ] No diagnostic block exists for sync.
+- **Baseline:** [~] A sync diagnostic block exists: `getSyncDiagnostics` (`packages/db/src/sync-status.ts:356`) returns provider, encryption state, key version, revision, last sync time, the status view, computed pending changes, the last push with payload size and per-table counts, the last merge report, and totals of reports, failures and conflicts. It is served from `apps/web/src/server/handlers/sync/route.ts` and shown by `apps/web/src/components/SyncDiagnosticsPanel.tsx`, which can copy and download it. [ ] Missing: anything about the queue itself, which is what this entry is for. The queue module offers a count and a size warning (`pendingCount`, `queueWarning`) that the block does not read, and there is no per-item state, no stuck-item reason and no queue block in the report.
 - **Arabic and RTL:** The block is English keys and values by design, since it is pasted into a report; the surrounding button label is Arabic-ready.

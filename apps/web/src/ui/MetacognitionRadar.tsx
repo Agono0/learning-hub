@@ -91,12 +91,12 @@ export function MetacognitionRadar({
           </div>
         </div>
 
-        <div className="text-right">
+        <div className="text-end">
           <div className="text-lg font-bold font-mono text-neutral-900 dark:text-neutral-100 flex items-center justify-end gap-1">
             <span>{calibrationPct}%</span>
             <span className="text-xs font-normal text-faint">calibrated</span>
           </div>
-          <div className="text-[11px] text-tertiary dark:text-faint">
+          <div className="text-11 text-tertiary dark:text-faint">
             Brier Score: {brierScore.toFixed(2)}
           </div>
         </div>

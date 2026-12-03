@@ -47,7 +47,7 @@
 import { createHash } from 'node:crypto'
 import { pathToFileURL } from 'node:url'
 import { createReadStream } from 'node:fs'
-import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, readdir, writeFile, lstat, realpath, rename, unlink } from 'node:fs/promises'
 import path from 'node:path'
 import { zipSync } from 'fflate'
 
@@ -132,12 +132,20 @@ export async function buildPatchBundle(dir, changedFiles, { allowEmpty = false }
   const root = path.resolve(dir)
   const content = {}
   for (const file of changedFiles) {
-    if (file.path.includes('\\') || file.path.includes('\0')) {
+    if (typeof file.path !== 'string' || file.path.length === 0 || file.path.includes('\\') || file.path.includes('\0')) {
       throw new Error(`Suspicious path in manifest: "${file.path}"`)
     }
-    const abs = path.resolve(root, file.path)
-    if (abs !== root && !abs.startsWith(root + path.sep)) {
-      throw new Error(`Path escapes export dir: "${file.path}"`)
+    const segments = file.path.split('/')
+    if (segments.some((segment) => segment === '' || segment === '.' || segment === '..')) {
+      throw new Error(`Suspicious path in manifest: "${file.path}"`)
+    }
+    const abs = path.resolve(root, ...segments)
+    if (!abs.startsWith(root + path.sep)) throw new Error(`Path escapes export dir: "${file.path}"`)
+    const info = await lstat(abs)
+    const realRoot = await realpath(root)
+    const realFile = await realpath(abs)
+    if (!info.isFile() || (realFile !== realRoot && !realFile.startsWith(realRoot + path.sep))) {
+      throw new Error(`Patch input is not a regular file inside export dir: "${file.path}"`)
     }
     content[file.path] = new Uint8Array(await readFile(abs))
   }
@@ -195,6 +203,7 @@ export async function generateManifest(options) {
 
   assertNonEmpty(version, 'version')
   assertNonEmpty(buildSha, 'buildSha')
+  if (buildSha.length < 7 || buildSha.length > 40) throw new Error('buildSha must be 7–40 characters')
   assertNonEmpty(minNativeVersion, 'minNativeVersion')
   assertHttpsUrl(fullPackageUrl, 'fullPackageUrl')
   if (!CHANNELS.includes(channel)) {
@@ -227,6 +236,7 @@ export async function generateManifest(options) {
   }
 
   const patchArtifacts = []
+  const patchNames = new Set()
   for (const prevPath of prev.slice(0, MAX_PATCHES)) {
     const prevManifest = JSON.parse(await readFile(prevPath, 'utf8'))
     const changed = diffManifests(prevManifest, files)
@@ -239,7 +249,10 @@ export async function generateManifest(options) {
     const hasDeletions = (prevManifest?.files ?? []).some((f) => !nextPaths.has(f.path))
     if (changed.length === 0 && !hasDeletions) continue // identical build on that path — no patch
     const bytes = await buildPatchBundle(dir, changed, { allowEmpty: hasDeletions })
-    const filename = `patch-${safeNameSegment(prevManifest.version)}-${safeNameSegment(version)}.zip`
+    const nameBase = `patch-${safeNameSegment(prevManifest.version)}-${safeNameSegment(version)}`
+    let filename = `${nameBase}.zip`
+    if (patchNames.has(filename)) filename = `${nameBase}-${sha256Hex(bytes).slice(0, 12)}-${patchNames.size}.zip`
+    patchNames.add(filename)
     const url = `${base}${filename}`
     assertHttpsUrl(url, 'patch url')
     manifest.patches.push({
@@ -263,11 +276,48 @@ export async function writeOutputs(outPath, { manifest, patchArtifacts }) {
   const absOut = path.resolve(outPath)
   const outDir = path.dirname(absOut)
   await mkdir(outDir, { recursive: true })
-  await writeFile(absOut, `${JSON.stringify(manifest, null, 2)}\n`, 'utf8')
-  for (const artifact of patchArtifacts) {
-    await writeFile(path.join(outDir, artifact.filename), artifact.bytes)
+  const suffix = `.tmp-${process.pid}-${Math.random().toString(16).slice(2)}`
+  const staged = [
+    ...patchArtifacts.map((artifact) => ({
+      target: path.join(outDir, artifact.filename),
+      bytes: artifact.bytes,
+      manifest: false,
+    })),
+    { target: absOut, bytes: `${JSON.stringify(manifest, null, 2)}\n`, manifest: true, encoding: 'utf8' },
+  ]
+  const backups = []
+  const installed = []
+  try {
+    for (const item of staged) {
+      item.temporary = `${item.target}${suffix}`
+      await writeFile(item.temporary, item.bytes, { flag: 'wx', ...(item.encoding ? { encoding: item.encoding } : {}) })
+    }
+    // Preserve existing local outputs so a failed patch install can roll back
+    // without leaving the old manifest pointing at half-replaced patch files.
+    for (const item of staged) {
+      const backup = `${item.target}${suffix}.backup`
+      try {
+        const existing = await lstat(item.target)
+        if (existing.isDirectory() || existing.isSymbolicLink()) throw new Error(`Refusing to replace non-file output: ${item.target}`)
+        await rename(item.target, backup)
+        backups.push({ target: item.target, backup })
+      } catch (error) {
+        if (error?.code !== 'ENOENT') throw error
+      }
+    }
+    const installOrder = [...staged.filter((item) => !item.manifest), ...staged.filter((item) => item.manifest)]
+    for (const item of installOrder) {
+      await rename(item.temporary, item.target)
+      installed.push(item.target)
+    }
+    await Promise.all(backups.map(({ backup }) => unlink(backup).catch(() => {})))
+    return absOut
+  } catch (error) {
+    await Promise.all(installed.map((target) => unlink(target).catch(() => {})))
+    for (const { target, backup } of backups.reverse()) await rename(backup, target).catch(() => {})
+    await Promise.all(staged.map(({ temporary }) => unlink(temporary).catch(() => {})))
+    throw error
   }
-  return absOut
 }
 
 /** Flags parseArgs understands — unknown flags are rejected BEFORE values
@@ -369,7 +419,8 @@ export function parseArgs(argv) {
         }
         break
       case 'requires-native':
-        opts.requiresNative = String(value) === 'true'
+        if (value !== 'true' && value !== 'false') throw new Error('--requires-native must be true or false')
+        opts.requiresNative = value === 'true'
         break
       case 'prev':
         opts.prev.push(value)
@@ -436,7 +487,7 @@ export function validateAndroidPackages(packages) {
   if (typeof packages !== 'object' || packages === null || Array.isArray(packages)) {
     throw new Error('--android-packages must be a JSON object of platform → { url, sha256, size }')
   }
-  const out = {}
+  const out = Object.create(null)
   for (const [platform, entry] of Object.entries(packages)) {
     if (!platform.startsWith('android-')) {
       throw new Error(`android-packages key "${platform}" must start with "android-"`)

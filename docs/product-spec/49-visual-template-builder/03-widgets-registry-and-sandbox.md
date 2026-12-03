@@ -192,9 +192,9 @@ Repo checked at branch head `docs/product-spec-1`. Template: `../00-entry-templa
 - **Repo placement:** action runner.
 - **Dependencies:** VTB-320.
 - **Acceptance:**
-  - [ ] Non-https refused.
-  - [ ] Mismatch warning shown.
-  - [ ] Address change on update clears confirmation.
+  - [x] Non-https refused.
+  - [~] Mismatch warning shown. The text-versus-address check and the warning text are unit-tested; the sheet itself was not rendered or captured.
+  - [~] Address change on update clears confirmation. The pruning rule is unit-tested and the host calls it on every template update; no UI run covered the update path.
 - **Test plan:** unit, UI.
 - **Sources:** our design.
 - **Baseline:** `[ ]`.

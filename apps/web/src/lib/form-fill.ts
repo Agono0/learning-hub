@@ -4,7 +4,14 @@
  * read, which required fields are empty, what the submit body carries, how a
  * server refusal becomes a sentence, and the per-file upload list.
  */
-import { solveChallenge, type Challenge, type VisibilityCondition } from '@learning-hub/core/forms'
+import {
+  applyPrefill,
+  solveChallenge,
+  type Challenge,
+  type FieldRules,
+  type PrefillOutcome,
+  type PrefillTarget,
+} from '@learning-hub/core/forms'
 import { FORM_STRINGS, type FormStrings } from './form-strings'
 
 const EN = FORM_STRINGS.en
@@ -16,15 +23,36 @@ export interface PublicField {
   help: string
   required: boolean
   readOnly: boolean
-  rules: {
-    maxChars?: number
-    min?: number
-    max?: number
-    maxOptions?: number
-    /** FFM-005: shown only while this condition holds on the answers so far. */
-    visibleWhen?: VisibilityCondition
-  }
+  /** The owner's rules as the server sends them (FFM-002). A field the owner
+   * allowed for a link carries `prefill: true` (FPF-001 rule 1). */
+  rules: Partial<FieldRules>
   options: { id: string; label: string }[]
+}
+
+/**
+ * What the page needs to fill a form from a link (FPF-001). Choice fields carry
+ * their option ids only: a link names an option by id, never by its label.
+ */
+export function prefillTargets(fields: PublicField[]): PrefillTarget[] {
+  return fields.map((f) => ({
+    id: f.id,
+    propertyType: f.type,
+    readOnly: f.readOnly,
+    rules: f.rules as FieldRules,
+    optionIds: f.options.map((o) => o.id),
+  }))
+}
+
+/**
+ * The answers a form starts with from the link's values. The same rules the
+ * server uses to mark them (core `prefillMarks`), so the page and the submit
+ * path never disagree about what was prefilled.
+ */
+export function startFromLink(
+  fields: PublicField[],
+  linkValues: Record<string, string>,
+): PrefillOutcome {
+  return applyPrefill(prefillTargets(fields), linkValues)
 }
 
 export interface PublicUploadRules {
@@ -106,6 +134,12 @@ export function submitAnswers(
       continue
     }
     if (isEmpty(v)) continue
+    // RSF-001 rule 4: a rating answer carries its own scale, so the value is
+    // self-describing after any later scale edit.
+    if (f.type === 'number' && f.rules.scale) {
+      out[f.id] = { rating: Number(v), scale: f.rules.scale }
+      continue
+    }
     out[f.id] = f.type === 'number' ? Number(v) : v
   }
   return out

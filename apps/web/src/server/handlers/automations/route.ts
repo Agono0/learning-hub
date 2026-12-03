@@ -8,13 +8,15 @@
 import { z } from 'zod'
 import { automationsRepo } from '@learning-hub/db'
 import { readJson, readQuery, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { assertClaim, requirePrincipal } from '@/lib/auth'
 import { l7Guard } from '../l7-errors'
 
 const querySchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
 const postSchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),
-  actorId: z.string().trim().min(1).max(200),
+  // A claim, not a field: the owner is the verified principal. Sent only by callers that
+  // still assert it; absent means the route uses the session's actor.
+  actorId: z.string().trim().min(1).max(200).optional(),
   rule: z.unknown(),
 })
 
@@ -25,12 +27,14 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   const body = await readJson(req, postSchema)
+  assertClaim(principal, body.actorId)
+  const actorId = principal.actorId
   const rule = l7Guard(() =>
     automationsRepo.createRule({
       workspaceId: body.workspaceId,
-      ownerId: body.actorId,
+      ownerId: actorId,
       draft: body.rule,
     }),
   )

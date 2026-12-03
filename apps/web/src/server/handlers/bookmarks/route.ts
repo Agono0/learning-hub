@@ -18,9 +18,8 @@
 import { z } from 'zod'
 import { bookmarksRepo } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../pages/route'
-
-const LOCAL_ACTOR_ID = 'local'
 
 const postSchema = z.object({
   kind: z.string().min(1).max(20),
@@ -29,15 +28,20 @@ const postSchema = z.object({
   groupId: z.string().max(80).optional(),
 })
 
+// LH-AUTH: bookmarks are per-user data, so the workspace seat is the gate and the caller's actor
+// id is the scope. The route used to refuse every member session with 403 not_owner before the
+// repo, which already filters by userId, was ever reached.
 export const GET = withRoute(async (req: Request) => {
   const workspaceId = pageScope(req)
-  return Response.json(bookmarksRepo.listBookmarks({ workspaceId, userId: LOCAL_ACTOR_ID }))
+  const principal = requirePrincipal(req, { allowMember: true, workspaceId })
+  return Response.json(bookmarksRepo.listBookmarks({ workspaceId, userId: principal.actorId }))
 })
 
 export const POST = withRoute(async (req: Request) => {
   const workspaceId = pageScope(req)
+  const principal = requirePrincipal(req, { allowMember: true, workspaceId })
   const body = await readJson(req, postSchema)
-  const result = bookmarksRepo.addBookmark({ workspaceId, userId: LOCAL_ACTOR_ID }, body)
+  const result = bookmarksRepo.addBookmark({ workspaceId, userId: principal.actorId }, body)
   if (!result.ok) {
     const status = result.error.code === 'not_found' ? 404 : 400
     return Response.json({ ok: false, error: result.error }, { status })

@@ -1,8 +1,12 @@
+import { sessionsToCancel, STOP_NOTICE_LEAD_MS } from '../src/tutoring/lifecycle'
 import { describe, expect, it } from 'vitest'
 import {
   availabilityLabel,
+  knownZone,
   occurrences,
   validateWindow,
+  viewerOccurrences,
+  windowStatement,
   zonedWallToUtc,
   type AvailabilityWindow,
 } from '../src/tutoring/availability'
@@ -177,5 +181,65 @@ describe('session record', () => {
       expect(/price|pay|rate|amount|cost|fee/i.test(f)).toBe(false)
     expect(sessionExpired(s(), 1000 + 365 * 86_400_000)).toBe(true)
     expect(sessionExpired(s(), 1000 + 364 * 86_400_000)).toBe(false)
+  })
+})
+
+describe('a learner reading a tutor window in their own zone', () => {
+  const occ = (startsAt: number, tutorZone: string) => ({
+    windowId: 'w1',
+    startsAt,
+    endsAt: startsAt + 3_600_000,
+    tutorZone,
+  })
+
+  it('converts to the learner zone and names the tutor zone', () => {
+    // 09:00-10:00 in Cairo on Monday 12 January 2026 is 07:00-08:00 in London.
+    const [v] = viewerOccurrences(
+      [occ(Date.parse('2026-01-12T07:00:00Z'), 'Africa/Cairo')],
+      'Europe/London',
+    )
+    expect(v!.viewerZone).toBe('Europe/London')
+    expect(v!.viewerLine).toContain('07:00-08:00')
+    expect(v!.tutorLine).toContain('09:00-10:00')
+    expect(windowStatement(v!)).toContain('(Africa/Cairo)')
+  })
+
+  it('follows a daylight saving change in the learner zone', () => {
+    // London moves to summer time on 29 March 2026; the same Cairo window shifts by an hour.
+    const before = viewerOccurrences(
+      [occ(Date.parse('2026-03-22T07:00:00Z'), 'Africa/Cairo')],
+      'Europe/London',
+    )[0]!
+    const after = viewerOccurrences(
+      [occ(Date.parse('2026-04-05T07:00:00Z'), 'Africa/Cairo')],
+      'Europe/London',
+    )[0]!
+    expect(before.viewerLine).toContain('07:00-08:00')
+    expect(after.viewerLine).toContain('08:00-09:00')
+    expect(after.tutorLine).toContain('09:00-10:00')
+  })
+
+  it('falls back to the tutor zone when the learner zone is unknown', () => {
+    const [v] = viewerOccurrences(
+      [occ(Date.parse('2026-01-12T07:00:00Z'), 'Africa/Cairo')],
+      'Mars/Olympus',
+    )
+    expect(v!.viewerZone).toBe('Africa/Cairo')
+    expect(v!.viewerLine).toContain('09:00-10:00')
+    expect(knownZone('Mars/Olympus')).toBe(false)
+    expect(knownZone('Africa/Cairo')).toBe(true)
+  })
+})
+
+describe('a stop picks the sessions it cancels', () => {
+  it('takes only sessions that have not started inside the lead', () => {
+    const now = Date.UTC(2026, 11, 20, 9, 0)
+    const rows = [
+      { id: 'past', startsAt: now - 60_000 },
+      { id: 'soon', startsAt: now + 2 * 86_400_000 },
+      { id: 'edge', startsAt: now + STOP_NOTICE_LEAD_MS },
+      { id: 'far', startsAt: now + STOP_NOTICE_LEAD_MS + 1 },
+    ]
+    expect(sessionsToCancel(rows, now).map((r) => r.id)).toEqual(['soon', 'edge'])
   })
 })

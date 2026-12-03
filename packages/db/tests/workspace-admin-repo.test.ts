@@ -18,7 +18,9 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
+import { eq } from 'drizzle-orm'
 import { isWorkspaceEmpty } from '@learning-hub/core/workspace'
+import { workspaceDomains } from '../src/schema'
 import {
   acceptInvite,
   cancelWorkspaceDelete,
@@ -46,6 +48,7 @@ import {
   transferOwnership,
   workspaceEmptinessCounts,
   workspaces,
+  workspaceAuditLog,
   workspaceMembers,
   type LearningHubDB,
 } from '../src/index'
@@ -161,6 +164,37 @@ describe('slugs (WCR-002)', () => {
 })
 
 describe('member admin (ADX-001/003/004)', () => {
+  it('lets an admin lower their own role only while another admin remains (PRM-105)', () => {
+    const { created, owner } = setup()
+    const join = (email: string) => {
+      const inv = createInvite(
+        { workspaceId: created.workspaceId, actorId: owner.id, email, role: 'admin' },
+        { db, now: NOW },
+      )
+      return acceptInvite(
+        { token: inv.token, signedInEmail: email, acceptedBy: email },
+        { db, now: NOW },
+      ).memberId
+    }
+    const first = join('a1@x.com')
+    const self = (memberId: string, newRole: string) =>
+      changeMemberRole(
+        { workspaceId: created.workspaceId, actorId: memberId, memberId, newRole },
+        { db },
+      )
+    expect(() => self(first, 'editor')).toThrow(/last admin/)
+    const second = join('a2@x.com')
+    expect(() => self(first, 'owner')).toThrow(/lower your own role/)
+    expect(self(first, 'editor')).toEqual({ memberId: first, role: 'editor' })
+    expect(() => self(second, 'editor')).toThrow(/last admin/)
+    const events = db
+      .select()
+      .from(workspaceAuditLog)
+      .all()
+      .filter((e) => e.workspaceId === created.workspaceId && e.action === 'member.self_demoted')
+    expect(events).toHaveLength(1)
+  })
+
   it('refuses self role change and last-owner demotion (ADX-001 rules 4 and 6)', () => {
     const { created, owner } = setup()
     expect(() =>
@@ -402,8 +436,19 @@ describe('invites (INV-001/002/003)', () => {
       { db, now: NOW },
     )
     expect(joined.outcome).toBe('joined-existing-account')
+    // PRM-021 rule 5: the same address accepting again is idempotent and
+    // returns the same grant; another address is still refused.
+    const again = acceptInvite(
+      { token, signedInEmail: 't@x.com', acceptedBy: 't@x.com' },
+      { db, now: NOW },
+    )
+    expect(again.outcome).toBe('already-accepted')
+    expect(again.memberId).toBe(joined.memberId)
     expect(() =>
-      acceptInvite({ token, signedInEmail: 't@x.com', acceptedBy: 't@x.com' }, { db, now: NOW }),
+      acceptInvite(
+        { token, signedInEmail: 'other@x.com', acceptedBy: 'other@x.com' },
+        { db, now: NOW },
+      ),
     ).toThrow(/already used/)
   })
 
@@ -421,29 +466,26 @@ describe('invites (INV-001/002/003)', () => {
     ).toThrow(/sign in with that address/)
   })
 
-  it('rotates the token on resend and honours revoke immediately (INV-003 rules 1 and 3)', () => {
+  it('keeps the same token on resend and honours revoke immediately (PRM-022 rules 2 and 3)', () => {
     const { created, owner } = setup()
     const first = createInvite(
       { workspaceId: created.workspaceId, actorId: owner.id, email: 'rs@x.com', role: 'viewer' },
       { db, now: NOW },
     )
+    const anHourLater = new Date(Date.parse(NOW) + 61 * 60 * 1000).toISOString()
     const second = resendInvite(
       { workspaceId: created.workspaceId, actorId: owner.id, inviteId: first.inviteId },
-      { db, now: NOW },
+      { db, now: anHourLater },
     )
-    expect(() =>
-      acceptInvite(
-        { token: first.token, signedInEmail: 'rs@x.com', acceptedBy: 'rs@x.com' },
-        { db, now: NOW },
-      ),
-    ).toThrow(/not valid/)
+    // The same link still works after a resend; nothing was rotated.
+    expect(second.expiresAt).toBe(first.expiresAt)
     revokeInvite(
       { workspaceId: created.workspaceId, actorId: owner.id, inviteId: first.inviteId },
       { db, now: NOW },
     )
     expect(() =>
       acceptInvite(
-        { token: second.token, signedInEmail: 'rs@x.com', acceptedBy: 'rs@x.com' },
+        { token: first.token, signedInEmail: 'rs@x.com', acceptedBy: 'rs@x.com' },
         { db, now: NOW },
       ),
     ).toThrow(/revoked/)
@@ -467,6 +509,69 @@ describe('invites (INV-001/002/003)', () => {
         { db, now: NOW },
       ),
     ).toThrow(/already pending/)
+  })
+})
+
+describe('a pasted web address is read as its domain (VRY-001 rule 4)', () => {
+  it('stores the canonical name and audits the same one', () => {
+    const { created, owner } = setup()
+    const { domainId } = registerDomain(
+      { workspaceId: created.workspaceId, actorId: owner.id, domain: 'https://Example.COM./' },
+      { db },
+    )
+    // Not refused for being pasted from a browser, and not stored as typed either: the row the
+    // domain list reads is keyed by the id the register returned.
+    const listed = db
+      .select()
+      .from(workspaceDomains)
+      .where(eq(workspaceDomains.workspaceId, created.workspaceId))
+      .all()
+    const row = listed.find((entry) => entry.id === domainId)
+    expect(row?.domain).toBe('example.com')
+  })
+})
+
+describe('recording a domain verification (INV-004 rule 2)', () => {
+  it('refuses a member whose role does not include settings.domains', () => {
+    const { created, owner } = setup()
+    const { domainId } = registerDomain(
+      { workspaceId: created.workspaceId, actorId: owner.id, domain: 'team.com' },
+      { db },
+    )
+    const editorId = 'member-editor'
+    db.insert(workspaceMembers)
+      .values({
+        id: editorId,
+        workspaceId: created.workspaceId,
+        email: 'e@team.com',
+        displayName: 'Editor',
+        role: 'editor',
+        state: 'active',
+        joinedAt: NOW,
+      })
+      .run()
+    expect(() =>
+      markDomainVerified(
+        {
+          workspaceId: created.workspaceId,
+          actorId: editorId,
+          domainId,
+          method: 'dns-txt',
+          ok: true,
+        },
+        { db },
+      ),
+    ).toThrow(/settings.domains/)
+    markDomainVerified(
+      {
+        workspaceId: created.workspaceId,
+        actorId: owner.id,
+        domainId,
+        method: 'dns-txt',
+        ok: true,
+      },
+      { db },
+    )
   })
 })
 
@@ -523,7 +628,13 @@ describe('custom roles and domains (ADX-002, INV-004)', () => {
       ),
     ).toThrow(/verify the domain/)
     markDomainVerified(
-      { workspaceId: created.workspaceId, domainId, method: 'dns-txt', ok: true },
+      {
+        workspaceId: created.workspaceId,
+        actorId: owner.id,
+        domainId,
+        method: 'dns-txt',
+        ok: true,
+      },
       { db },
     )
     setDomainJoinEnabled(

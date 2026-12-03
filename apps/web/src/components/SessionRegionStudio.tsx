@@ -191,7 +191,9 @@ export function SessionRegionStudio() {
                     </Button>
                   </div>
                   {error ? (
-                    <p className="mt-2 text-xs text-rose-600 dark:text-rose-400">{t(error)}</p>
+                    <p role="alert" className="mt-2 text-xs text-rose-600 dark:text-rose-400">
+                      {t(error)}
+                    </p>
                   ) : null}
                   {answered !== null ? (
                     <p className="mt-2 flex items-center gap-1 text-xs text-black/60 dark:text-white/60">

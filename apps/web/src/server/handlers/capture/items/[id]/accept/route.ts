@@ -5,6 +5,7 @@
 import { z } from 'zod'
 import { acceptCapture } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 type Ctx = { params: Promise<{ id: string }> }
 
@@ -25,6 +26,7 @@ const bodySchema = z.discriminatedUnion('destination', [
 ])
 
 export const POST = withRoute(async (req: Request, ctx: Ctx) => {
+  requirePrincipal(req)
   const id = Number((await ctx.params).id)
   if (!Number.isInteger(id) || id <= 0)
     return Response.json({ error: 'Invalid id' }, { status: 400 })

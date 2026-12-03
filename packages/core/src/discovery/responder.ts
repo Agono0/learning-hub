@@ -1,84 +1,116 @@
 /**
- * Advertisement rate limiting (spec 26-local-sync DISC-061 rules 1 to 4).
+ * Responder rules (spec 26-local-sync-device-discovery: DISC-006, DISC-009, DISC-071).
  *
- * A device that announces itself too often floods a small network and burns battery, so the
- * budget is fixed: never faster than RFC 6762 allows, and every change-driven re-announcement is
- * coalesced into one burst per window (rule 2). A setting the user toggles repeatedly is the
- * common case that would otherwise produce a burst per toggle (rule 3), and duty-cycled
- * background scanning must never cause an announcement at all (rule 4).
+ * A responder answers only for records it owns, suppresses answers the asker already has, and
+ * never multicasts an error.
  *
- * The coalescer holds timestamps in memory only; a restart is a fresh budget.
+ * Rules encoded here:
+ * - Only authoritative records answer; cached records never do (DISC-006 rule 1).
+ * - Matching is name plus type unless the query is ANY, and class unless the query class is ANY
+ *   (DISC-006 rule 2).
+ * - Known-answer suppression: no answer when the query already carries the record with a TTL at
+ *   least half of ours; a stale known answer still gets a reply so the cache refreshes before
+ *   expiry (DISC-006 rule 5).
+ * - No error response is ever produced here; absence is silence (DISC-006 rules 4 and 6).
+ * - Unrelated questions never reach this code path, because the question name is the app service
+ *   type or an instance under it (DISC-071 rule 1).
  */
+import { SERVICE_TYPE } from './constants'
+import type { DnsQuestion, DnsResourceRecord } from './wire'
+import {
+  questionMatchesClass,
+  questionMatchesType,
+  recordTypeCode,
+  rdataFingerprint,
+} from './wire-utils'
 
-/** Minimum gap between announcement bursts (rule 2, proposal). */
-export const ANNOUNCEMENT_COALESCE_MS = 5_000
+/** True when the name belongs to this app's service type (DISC-071 rule 1). */
+export function isOwnedName(name: string): boolean {
+  const lower = name.toLowerCase()
+  return lower === SERVICE_TYPE || lower.endsWith(`.${SERVICE_TYPE}`)
+}
 
-/** The RFC floor between two unsolicited announcements. */
-export const RFC_ANNOUNCE_FLOOR_MS = 1_000
+/** True when a question asks about a name this device can answer for. */
+export function isOwnedQuestion(question: DnsQuestion): boolean {
+  return isOwnedName(question.name)
+}
 
-/** Where an announcement request came from. */
-export type AnnouncementSource = 'startup' | 'setting_change' | 'name_change' | 'background_scan'
-
-export interface AnnouncementDecision {
-  /** True when the caller should announce right now. */
-  announceNow: boolean
-  /** When the coalesced burst will fire, when it is deferred. */
-  scheduleAt?: number
-  /** Why, for the caller's log and for tests. */
-  reason: 'first_burst' | 'coalesced' | 'flapping_coalesced' | 'background_scan_ignored'
+/** True when a question's name, type and class match a record (DISC-006 rule 2). */
+export function questionMatchesRecord(question: DnsQuestion, record: DnsResourceRecord): boolean {
+  if (question.name.toLowerCase() !== record.name.toLowerCase()) return false
+  if (!questionMatchesType(question, recordTypeCode(record))) return false
+  return questionMatchesClass(question, record.class ?? 1)
 }
 
 /**
- * Coalesces change-driven announcements (rules 2 to 4). One instance per device: it is the only
- * place that knows when the last burst went out.
+ * Known-answer suppression (DISC-006 rule 5). The answer is suppressed only when the query
+ * carries the same record with a TTL of at least half the true value.
  */
-export class AnnouncementCoalescer {
-  private lastBurstAt: number | null = null
-  private pendingChanges = 0
+export function suppressedByKnownAnswer(
+  record: DnsResourceRecord,
+  knownAnswers: DnsResourceRecord[],
+): boolean {
+  const fingerprint = rdataFingerprint(record)
+  return knownAnswers.some((known) => {
+    if (known.name.toLowerCase() !== record.name.toLowerCase()) return false
+    if (recordTypeCode(known) !== recordTypeCode(record)) return false
+    if ((known.class ?? 1) !== (record.class ?? 1)) return false
+    if (rdataFingerprint(known) !== fingerprint) return false
+    return known.ttl * 2 >= record.ttl
+  })
+}
 
-  /**
-   * Asks to announce. A background-scan source is ignored outright (rule 4); everything else is
-   * coalesced into at most one burst per window, however many changes arrive inside it (rule 3).
-   */
-  request(source: AnnouncementSource, now: number): AnnouncementDecision {
-    if (source === 'background_scan') {
-      return { announceNow: false, reason: 'background_scan_ignored' }
-    }
-    const last = this.lastBurstAt
-    const gap = last === null ? Infinity : now - last
-    if (gap >= Math.max(ANNOUNCEMENT_COALESCE_MS, RFC_ANNOUNCE_FLOOR_MS)) {
-      this.lastBurstAt = now
-      const flapping = this.pendingChanges > 0
-      this.pendingChanges = 0
-      return { announceNow: true, reason: flapping ? 'flapping_coalesced' : 'first_burst' }
-    }
-    this.pendingChanges += 1
-    const scheduleAt = (last as number) + ANNOUNCEMENT_COALESCE_MS
-    return {
-      announceNow: false,
-      scheduleAt,
-      reason: this.pendingChanges > 1 ? 'flapping_coalesced' : 'coalesced',
-    }
-  }
+/**
+ * The answer set for a query: owned records that match, minus anything the asker already holds.
+ * A TTL-0 goodbye is never suppressed, because the asker is telling us it is leaving, not asking.
+ */
+export function answersFor(
+  question: DnsQuestion,
+  owned: DnsResourceRecord[],
+  knownAnswers: DnsResourceRecord[] = [],
+): DnsResourceRecord[] {
+  if (!isOwnedQuestion(question)) return []
+  return owned.filter(
+    (record) =>
+      questionMatchesRecord(question, record) && !suppressedByKnownAnswer(record, knownAnswers),
+  )
+}
 
-  /** Changes waiting for the next burst; the status UI shows this instead of announcing. */
-  get pending(): number {
-    return this.pendingChanges
-  }
+/** Additionals worth attaching to an SRV answer so a resolve needs no second query. */
+export function additionalsFor(
+  answer: DnsResourceRecord,
+  owned: DnsResourceRecord[],
+): DnsResourceRecord[] {
+  if (answer.data.type !== 'SRV') return []
+  const target = answer.data.target.toLowerCase()
+  return owned.filter((record) => record.name.toLowerCase() === target)
+}
 
-  /** Fires the deferred burst when its window opens, or reports that it is not due yet. */
-  flush(now: number): AnnouncementDecision {
-    if (this.pendingChanges === 0) return { announceNow: false, reason: 'coalesced' }
-    const last = this.lastBurstAt
-    if (last !== null && now - last < ANNOUNCEMENT_COALESCE_MS) {
-      return {
-        announceNow: false,
-        scheduleAt: last + ANNOUNCEMENT_COALESCE_MS,
-        reason: 'coalesced',
-      }
-    }
-    this.lastBurstAt = now
-    this.pendingChanges = 0
-    return { announceNow: true, reason: 'flapping_coalesced' }
+/**
+ * SRV target selection: lower priority wins; equal priority is spread by weight, never by
+ * arrival order (DISC-009 rule 3).
+ */
+export function selectSrvTarget(
+  records: DnsResourceRecord[],
+  random: () => number = Math.random,
+): DnsResourceRecord | undefined {
+  const srvs = records.filter((record) => record.data.type === 'SRV')
+  if (srvs.length === 0) return undefined
+  const bestPriority = Math.min(
+    ...srvs.map((record) => (record.data as { priority: number }).priority),
+  )
+  const candidates = srvs.filter(
+    (record) => (record.data as { priority: number }).priority === bestPriority,
+  )
+  const totalWeight = candidates.reduce(
+    (sum, record) => sum + (record.data as { weight: number }).weight,
+    0,
+  )
+  if (totalWeight <= 0) return candidates[0]
+  let ticket = random() * totalWeight
+  for (const candidate of candidates) {
+    ticket -= (candidate.data as { weight: number }).weight
+    if (ticket < 0) return candidate
   }
+  return candidates[candidates.length - 1]
 }

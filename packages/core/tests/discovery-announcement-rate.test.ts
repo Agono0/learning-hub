@@ -4,7 +4,7 @@ import {
   ANNOUNCEMENT_COALESCE_MS,
   AnnouncementCoalescer,
   RFC_ANNOUNCE_FLOOR_MS,
-} from '../src/discovery/responder'
+} from '../src/discovery/announce-rate'
 
 const t0 = Date.parse('2026-12-01T22:00:00Z')
 
