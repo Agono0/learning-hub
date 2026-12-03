@@ -103,6 +103,9 @@ export const SKIP_TABLES = new Set([
   'design_versions',
   // Inbox rules audit (lane L6): the before-state log is per device, so a remote device's undo history means nothing here.
   'capture_rule_log',
+  // Study sessions and their correction audit (lane L6, migrations 325 and 326): per-device sittings, like the practice studio.
+  'study_sessions',
+  'study_session_edits',
   // Automations, webhooks and API keys (lane L7): server-local, and secrets never sync.
   'automation_rules',
   'automation_runs',

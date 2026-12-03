@@ -547,6 +547,9 @@ import * as retentionPlanner from '../server/handlers/retention-planner/route'
 import * as readiness from '../server/handlers/readiness/route'
 import * as examPrep from '../server/handlers/exam-prep/route'
 import * as studySessionPreview from '../server/handlers/study-session/preview/route'
+import * as studySessionsRoute from '../server/handlers/study-sessions/route'
+import * as studySessionsId from '../server/handlers/study-sessions/[id]/route'
+import * as studySessionsEnd from '../server/handlers/study-sessions/[id]/end/route'
 import * as readingExposure from '../server/handlers/reading/exposure/route'
 import * as skills from '../server/handlers/skills/route'
 import * as practiceSuccessiveRelearning from '../server/handlers/practice/successive-relearning/route'
@@ -1172,6 +1175,9 @@ add('retention-planner', retentionPlanner)
 add('readiness', readiness)
 add('exam-prep', examPrep)
 add('study-session/preview', studySessionPreview)
+add('study-sessions', studySessionsRoute)
+add('study-sessions/[id]', studySessionsId)
+add('study-sessions/[id]/end', studySessionsEnd)
 add('reading/exposure', readingExposure)
 add('skills', skills)
 add('practice/successive-relearning', practiceSuccessiveRelearning)
