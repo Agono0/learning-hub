@@ -263,17 +263,19 @@ export * as messageLint from './i18n/message-lint'
 export * as deletionRegistry from './deletion/registry'
 export * as deletionRequest from './deletion/request'
 export * as deletionShared from './deletion/shared'
+
+export * as reliabilityTargets from './reliability/targets'
+export * as reliabilityOutages from './reliability/outages'
+export * as reliabilityNightly from './reliability/nightly'
+
 export * as determinismScan from './tests/determinism'
 export * as suiteDurations from './tests/durations'
-
 export * as fixtureLedger from './tests/fixtures'
-
 export * as integrityOrphans from './integrity/orphans'
 export * as integrityCounts from './integrity/counts'
 export * as integrityDuplicates from './integrity/duplicates'
 export * as integrityRepair from './integrity/repair'
 export * as integrityBackfill from './integrity/backfill-check'
-
 // The reader surface (P4 Reading): a book's spine, its direction, page turns, bidi lines, type, settings and position.
 export * from './reading/reader-book'
 export * from './reading/reader-direction'
@@ -285,7 +287,6 @@ export * from './reading/reader-position'
 export * as observabilityEvents from './observability/events'
 export * as observabilityCounts from './observability/counts'
 export * as observabilityReasons from './observability/reasons'
-
 export * as perfBudgets from './perf/budgets'
 export * as perfRoutes from './perf/routes'
 export * as perfHeavy from './perf/heavy'

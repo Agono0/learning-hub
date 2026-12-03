@@ -55,10 +55,13 @@
     "ci:changes:test": "node --test scripts/ci-changes.test.mjs",
     "check:numbers": "node scripts/check-number-formatting.mjs",
     "check:arabic": "tsx scripts/check-arabic-quality.mjs",
-
     "test:ux-shots": "node --test scripts/ux-shots.test.mjs",
     "test:vendor-sqlite-wasm": "node --test scripts/vendor-sqlite-wasm.test.mjs",
-    "test:update-manifest": "node --test scripts/update-manifest.test.mjs"
+    "test:update-manifest": "node --test scripts/update-manifest.test.mjs",
+    "check:wiring": "node scripts/check-wiring.mjs",
+    "check:unused": "knip --production",
+    "check:deps": "depcruise apps packages --config .dependency-cruiser.cjs",
+    "check:spec-map": "node scripts/spec-map.mjs"
   },
   "lint-staged": {
     "*.{ts,tsx,js,jsx,mjs,cjs}": [
@@ -70,8 +73,11 @@
     "@commitlint/cli": "^21.2.4",
     "@commitlint/config-conventional": "^21.2.4",
     "@tauri-apps/cli": "^2.12.4",
+    "commander": "15.0.0",
+    "dependency-cruiser": "^18.9.0",
     "eslint": "^10.15.0",
     "husky": "^9.1.7",
+    "knip": "^6.50.0",
     "lint-staged": "^17.6.0",
     "prettier": "^3.10.1",
     "tsx": "^4.23.15",
