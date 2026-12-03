@@ -112,7 +112,7 @@ export const ar: Record<string, string> = {
   'admin.health.title': 'حالة مساحة العمل',
   'admin.health.refused': 'هذا الملخص لمشرفي مساحة العمل. استهلاكك الخاص في شاشة الاستهلاك.',
   'admin.health.computedAt': 'حُسبت في',
-  'admin.health.unread': 'لم تقرأها هذه الشاشة بعد، لذلك تظهر غير متاحة بدل أن تظهر سليمة:',
+  'admin.health.unread': 'لم تقرأها هذه الشاشة بعد، فتعرض كل منها تعذّرت القراءة بدل أن تعرض سليمة:',
   'admin.health.state.healthy': 'لا مشكلة',
   'admin.health.state.attention': 'بحاجة إلى انتباه',
   'admin.health.state.unavailable': 'تعذّرت القراءة',
@@ -135,7 +135,7 @@ export const ar: Record<string, string> = {
   'admin.agreements.history': 'الإصدارات',
   'admin.agreements.current': 'الحالي',
   'admin.agreements.once':
-    'يسجل القبول مرة واحدة، ولا يمكن تغيير تاريخه ولا نسبته إلى شخص آخر. والقبول يسجل من فعله ومتى وأي إصدار.',
+    'يسجل القبول مرة واحدة، ولا يمكن تغيير تاريخه ولا نسبته إلى شخص آخر. ويسجّل القبول من قام به ومتى وأي إصدار.',
   'admin.agreements.accept': 'اقبل الإصدار',
   'admin.agreements.confirm': 'أكّد الإصدار',
   'admin.agreements.cancel': 'إلغاء',
