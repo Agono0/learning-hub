@@ -304,6 +304,7 @@ import { siteNavRedirectsMigration } from './519-site-nav-redirects'
 import { siteSearchNotFoundMigration } from './520-site-search-not-found'
 import { savedSelectionsMigration } from './453-saved-selections'
 import { inviteStatesAndCountersMigration } from './433-invite-states-and-counters'
+import { principalStatesAndLimitsMigration } from './434-principal-states-and-limits'
 import { deckColorMigration } from './454-deck-color'
 import { deckPresetsMigration } from './456-deck-presets'
 
@@ -598,6 +599,7 @@ export const MIGRATIONS: readonly Migration[] = [
   vacationMigration,
   workspaceMemberActorMigration,
   inviteStatesAndCountersMigration,
+  principalStatesAndLimitsMigration,
   // Lane L12 (spec 20 courses, LMS-205). Reserved block 441-448; 441 is the pass mark and
   // 442 the teaching roster.
   coursePassMarksMigration,

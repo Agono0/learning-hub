@@ -50,6 +50,8 @@ export interface SettingDef {
   labelKey: string
   /** Catalog key for the description. */
   descriptionKey: string
+  /** Values the description names (a limit, a count), so the number is not written into the sentence. */
+  descriptionParams?: Record<string, string | number>
   type: 'boolean' | 'number' | 'string' | 'enum' | 'string-list'
   /** Every setting must declare a default (build fails otherwise). */
   default: SettingValue
@@ -132,6 +134,14 @@ function isValidValue(def: SettingDef, value: unknown): value is SettingValue {
     case 'string-list':
       return Array.isArray(value) && value.every((v) => typeof v === 'string')
   }
+}
+
+/** The description a row shows: the catalog text with this setting's `descriptionParams` filled in. */
+export function settingDescription(
+  def: SettingDef,
+  t: (key: string, params?: Record<string, string | number>) => string,
+): string {
+  return t(def.descriptionKey, def.descriptionParams)
 }
 
 /**

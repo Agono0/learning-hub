@@ -4219,6 +4219,9 @@ export const workspaces = table(
     /** The defaults snapshot the workspace was created with (WCR-003 rule 8). */
     createdWith: text('created_with', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
     slugChangeCount: integer('slug_change_count').notNull().default(0),
+    /** PRM-106 rule 1: proposed seat caps (`proposal`, no vendor number adopted). */
+    memberLimit: integer('member_limit').notNull().default(5),
+    guestLimit: integer('guest_limit').notNull().default(5),
     /** 'active' | 'held-for-support' (ADX-004 rule 5) | 'read-only-deleting' (ADX-006 rule 2). */
     state: text('state')
       .$type<'active' | 'held-for-support' | 'read-only-deleting'>()
@@ -4262,8 +4265,24 @@ export const workspaceMembers = table(
     displayName: text('display_name').notNull(),
     /** Built-in role name or the id of a row in workspace_roles (ADX-002). */
     role: text('role').notNull(),
-    /** 'active' | 'invited' | 'suspended' (ADX-001 rule 1). */
-    state: text('state').$type<'active' | 'invited' | 'suspended'>().notNull().default('active'),
+    /**
+     * 'active' | 'invited' | 'suspended' | 'deleted' (ADX-001 rule 1, extended by
+     * PRM-108). A row is never hard-deleted: 'deleted' keeps the history and the
+     * id a re-invite reuses.
+     */
+    state: text('state')
+      .$type<'active' | 'invited' | 'suspended' | 'deleted'>()
+      .notNull()
+      .default('active'),
+    /**
+     * PRM-101 rule 2: the workspace-unique handle, stored lowercase so the plain
+     * unique index below IS the case-insensitive uniqueness rule.
+     */
+    handle: text('handle'),
+    /** PRM-101 rule 1: when the address was verified; null until then. */
+    emailVerifiedAt: text('email_verified_at'),
+    /** PRM-108: set when the principal is suspended or deleted; `state` says which. */
+    deactivatedAt: text('deactivated_at'),
     lastActivityDate: text('last_activity_date'),
     joinedAt: text('joined_at'),
     invitedBy: text('invited_by'),
@@ -4285,6 +4304,9 @@ export const workspaceMembers = table(
   (t) => [
     uniqueIndex('workspace_members_ws_email_idx').on(t.workspaceId, t.email),
     index('workspace_members_ws_idx').on(t.workspaceId),
+    // PRM-101 rule 2. SQLite treats NULLs as distinct, so members without a
+    // handle yet never collide on this index.
+    uniqueIndex('workspace_members_ws_handle_idx').on(t.workspaceId, t.handle),
     index('workspace_members_actor_idx').on(t.workspaceId, t.actorId),
   ],
 )
