@@ -92,6 +92,7 @@ import {
 } from '@/lib/page-navigation'
 import { RecentsList } from './RecentsList'
 import { pagesRequest, type StoredPageDetail, type WorkspaceSummary } from '@/lib/pages-api'
+import { requireWorkspace } from '@learning-hub/core/workspaces'
 
 /**
  * The empty backlink line (PRM-037 rule 6). It says what the reader can see, never that nothing
@@ -99,6 +100,41 @@ import { pagesRequest, type StoredPageDetail, type WorkspaceSummary } from '@/li
  * same set and only the second is honest about why.
  */
 export const BACKLINK_EMPTY_KEY = 'pagesWs.noBacklinksYouCanSee'
+
+/**
+ * The workspace this tab opens on.
+ *
+ * A remembered id is not a hint to fall back from: `find(remembered) ?? workspaces[0]` can land a
+ * person in a different workspace than the one they think they are in, and then they write there.
+ * So a remembered workspace that is deleted, or that is not in the list at all, resolves to nothing
+ * and the screen says which of the two it is. Only a first visit, with no remembered id, opens the
+ * first live workspace.
+ */
+export type RememberedWorkspace =
+  | { kind: 'resolved'; id: string }
+  | { kind: 'first'; id: string }
+  | { kind: 'deleted' }
+  | { kind: 'unavailable' }
+  | { kind: 'none' }
+
+export function resolveRememberedWorkspace(
+  rows: { id: string; deletedAt: number | null }[],
+  rememberedId: string | null,
+): RememberedWorkspace {
+  const live = rows.filter((row) => row.deletedAt === null)
+  if (!rememberedId) return live[0] ? { kind: 'first', id: live[0].id } : { kind: 'none' }
+  const byId = new Map(rows.map((row) => [row.id, row]))
+  if (!byId.has(rememberedId)) return { kind: 'unavailable' }
+  try {
+    return { kind: 'resolved', id: requireWorkspace(byId, rememberedId).id }
+  } catch (error) {
+    // The row is there and it is deleted: restoring it is a real next step, so say that. Anything
+    // else (an id that is not a workspace id at all) names no workspace, so it is unavailable.
+    return (error as { code?: string }).code === 'workspace_unavailable'
+      ? { kind: 'deleted' }
+      : { kind: 'unavailable' }
+  }
+}
 
 export function PageWorkspace() {
   const { ask, confirmDialog } = useConfirm()
@@ -145,6 +181,8 @@ export function PageWorkspace() {
   }
   const [workspaces, setWorkspaces] = useState<WorkspaceSummary[]>([]),
     [workspaceId, setWorkspaceId] = useState('')
+  // A remembered workspace that is gone: nothing resolves, and the screen says why.
+  const [workspaceGone, setWorkspaceGone] = useState<'deleted' | 'unavailable' | null>(null)
   const [pages, setPages] = useState<Page[]>([]),
     [trash, setTrash] = useState<Page[]>([]),
     [detail, setDetail] = useState<StoredPageDetail | null>(null)
@@ -354,22 +392,26 @@ export function PageWorkspace() {
   }
   useEffect(() => {
     let current = true
-    pagesRequest<{ workspaces: WorkspaceSummary[] }>('workspaces')
+    pagesRequest<{ workspaces: WorkspaceSummary[] }>('workspaces?includeDeleted=1')
       .then((r) => {
         if (current) {
+          // The picker shows live workspaces only; the deleted rows are here to be named, not offered.
+          const live = r.workspaces.filter((w) => w.deletedAt === null)
           // A workspace created while this first list was loading must survive it.
           setWorkspaces((prev) => [
-            ...r.workspaces,
-            ...prev.filter((w) => !r.workspaces.some((x) => x.id === w.id)),
+            ...live,
+            ...prev.filter((w) => !live.some((x) => x.id === w.id)),
           ])
-          setWorkspaceId(
-            (prev) =>
-              prev ||
-              (r.workspaces.find((w) => w.id === localStorage.getItem('pages-active-workspace'))
-                ?.id ??
-                r.workspaces[0]?.id ??
-                ''),
+          const remembered = resolveRememberedWorkspace(
+            r.workspaces,
+            localStorage.getItem('pages-active-workspace'),
           )
+          if (remembered.kind === 'deleted' || remembered.kind === 'unavailable') {
+            setWorkspaceGone(remembered.kind)
+            return
+          }
+          if (remembered.kind === 'resolved' || remembered.kind === 'first')
+            setWorkspaceId((prev) => prev || remembered.id)
         }
       })
       .catch((e) => {
@@ -521,6 +563,17 @@ export function PageWorkspace() {
       {error && (
         <p role="alert" className="mb-4 rounded-xl border border-rose-400 p-3 text-sm">
           {error}
+        </p>
+      )}
+      {workspaceGone && (
+        <p
+          role="alert"
+          data-testid="workspace-gone"
+          className="mb-4 rounded-xl border border-amber-400 p-3 text-sm"
+        >
+          {workspaceGone === 'deleted'
+            ? tr('pagesWs.workspaceDeleted')
+            : tr('pagesWs.workspaceUnavailable')}
         </p>
       )}
       {notice && (

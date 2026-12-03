@@ -25,7 +25,13 @@ function workspaceLimitRefusal(action: 'create' | 'restore'): PageError {
     `You can keep at most ${MAX_WORKSPACES} workspaces. ${remedy}`,
   )
 }
-export function listPageWorkspaces(db: LearningHubDB = getDb()) {
+export function listPageWorkspaces(
+  db: LearningHubDB = getDb(),
+  opts: { includeDeleted?: boolean } = {},
+) {
+  // A caller that has to tell "deleted" from "never yours" needs the deleted rows too, and the row
+  // it needs is the one the live list leaves out on purpose.
+  if (opts.includeDeleted) return db.select().from(pageWorkspaces).all()
   return db.select().from(pageWorkspaces).where(isNull(pageWorkspaces.deletedAt)).all()
 }
 export function ensurePersonalPageWorkspace(db: LearningHubDB = getDb()) {
