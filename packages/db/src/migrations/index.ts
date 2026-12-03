@@ -275,9 +275,12 @@ import { examPassagesMigration } from './369-exam-passages'
 import { examProfileVersionPassagesMigration } from './370-exam-profile-version-passages'
 import { publishToWebMigration } from './427-publish-to-web'
 import { calendarFeedTokensMigration } from './428-calendar-feed-tokens'
+import { discoveredPeersMigration } from './421-discovered-peers'
+import { peerIdentityMigration } from './422-peer-identity'
 import { deckPauseMigration } from './429-deck-pause'
 import { vacationMigration } from './430-vacation-mode'
 import { reviewApprovalsMigration } from './527-review-approvals'
+import { digestRunsMigration } from './526-digest-runs'
 import { oneResponsePerMigration } from './493-one-response-per'
 import { sitePageLanguagesMigration } from './466-site-page-languages'
 import { formAttemptsMigration } from './494-form-attempts'
@@ -574,6 +577,8 @@ export const MIGRATIONS: readonly Migration[] = [
   platformIntakeLogMigration,
   importManifestsMigration,
   pdfOutlineMigration,
+  discoveredPeersMigration,
+  peerIdentityMigration,
   publishToWebMigration,
   calendarFeedTokensMigration,
   deckPauseMigration,
@@ -627,6 +632,10 @@ export const MIGRATIONS: readonly Migration[] = [
   siteSearchNotFoundMigration,
   // AMB-501/504/506 planner day store, claimed as 525 in #1456.
   plannerDayStoreMigration,
+  // Collaboration digest runs (spec 09 COL-039), number 526.
+  digestRunsMigration,
+  // Review rules and version-bound approvals (spec 09 COL-038), number 527.
+  reviewApprovalsMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
