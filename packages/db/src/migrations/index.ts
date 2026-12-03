@@ -1,3 +1,4 @@
+import { communityItemTitleVersionMigration } from './538-community-item-title-version'
 /**
  * The ordered migration registry. To change the schema of EXISTING databases:
  *
@@ -695,6 +696,9 @@ export const MIGRATIONS: readonly Migration[] = [
   deckPresetIdentityMigration,
   // A page's own footer line and header date (spec 06 DSG-14600, DSG-14201), number 534 (renumbered from 533 on merge: main took 533).
   pageFooterHeaderDateMigration,
+  // A community item's title and version (SOC-701), number 538: 535 feature_flags, 536 member-end-date
+  // and 537 online_themes were taken or claimed first.
+  communityItemTitleVersionMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

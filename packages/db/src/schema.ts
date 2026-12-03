@@ -614,8 +614,6 @@ export const readingOffsets = table(
   (t) => [index('reading_positions_source_updated_idx').on(t.updatedAt)],
 )
 
-
-
 /**
  * The reader's own settings (18/30 RDM-005): font, size level, line height and direction preference, as one JSON
  * column so an older build can ignore fields it does not know instead of failing to read the row.
@@ -7169,6 +7167,10 @@ export const communityItems = table(
     author: text('author').notNull(),
     language: text('language').notNull(),
     licenceLine: text('licence_line'),
+    /** What the person publishing called it (migration 538). Null on rows written before it. */
+    title: text('title'),
+    /** The item's own version when it was shared (migration 538). Null on older rows. */
+    version: integer('version'),
     snapshot: text('snapshot').notNull(),
     copyCount: integer('copy_count').notNull().default(0),
     state: text('state')

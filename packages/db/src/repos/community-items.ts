@@ -26,6 +26,10 @@ export type CommunityError = ItemError | { code: 'not_found' } | { code: 'not_au
 
 export interface ItemView {
   id: string
+  /** What the person publishing called it; the fallback below when a row predates migration 538. */
+  title: string
+  /** The item's own version when it was shared; 1 for a row that predates migration 538. */
+  version: number
   kind: ItemKind
   author: string
   language: string
@@ -37,9 +41,28 @@ export interface ItemView {
   updatedAt: number
 }
 
+/**
+ * The title a listing shows. A row written before migration 538 has none, so it gets a plain
+ * description of what it is rather than a blank heading or a crash: the item is real, it was shared
+ * before anyone could name it, and the governance screen still has to show it.
+ */
+export function itemTitle(row: { title: string | null; kind: string; language: string }): string {
+  const published = row.title?.trim()
+  if (published) return published
+  const kind = row.kind.replace(/_/g, ' ')
+  return `${kind} in ${row.language}`
+}
+
+/** A row written before migration 538 was shared once, so it reads as version 1, not 0 or null. */
+export function itemVersion(row: { version: number | null }): number {
+  return row.version ?? 1
+}
+
 function toView(row: typeof communityItems.$inferSelect): ItemView {
   return {
     id: row.id,
+    title: itemTitle(row),
+    version: itemVersion(row),
     kind: row.kind,
     author: row.author,
     language: row.language,
@@ -66,6 +89,10 @@ export function shareItem(
     kind: string
     language: string
     licenceLine?: string | null
+    /** What the person publishing called it. Stored as written, trimmed; null when they gave none. */
+    title?: string | null
+    /** The item's own version at share time, passed in by the caller rather than invented here. */
+    version?: number | null
     rightsConfirmed: boolean
     cards: ItemCard[]
     authorIsNew?: boolean
@@ -86,6 +113,8 @@ export function shareItem(
     author: input.author,
     language: input.language.trim(),
     licenceLine: input.licenceLine?.trim() || null,
+    title: input.title?.trim() || null,
+    version: input.version ?? 1,
     snapshot: JSON.stringify(snapshotCards(input.cards)),
     state: 'pending',
     createdAt: now,
@@ -106,7 +135,13 @@ export function shareItem(
 
 /** Pushing an update replaces the snapshot and sends the item back to review. */
 export function pushUpdate(
-  input: { id: string; author: string; cards: ItemCard[] },
+  input: {
+    id: string
+    author: string
+    cards: ItemCard[]
+    title?: string | null
+    version?: number | null
+  },
   now: number,
   database?: LearningHubDB,
 ): { ok: true; item: ItemView } | { ok: false; error: CommunityError } {
@@ -117,7 +152,15 @@ export function pushUpdate(
   const checked = checkCards(input.cards)
   if (!checked.ok) return checked
   db.update(communityItems)
-    .set({ snapshot: JSON.stringify(snapshotCards(input.cards)), state: 'pending', updatedAt: now })
+    .set({
+      snapshot: JSON.stringify(snapshotCards(input.cards)),
+      // An update carries the item's own new title and version when the caller has them; leaving them
+      // out keeps what the item was shared with rather than resetting it.
+      ...(input.title === undefined ? {} : { title: input.title?.trim() || null }),
+      ...(input.version === undefined ? {} : { version: input.version }),
+      state: 'pending',
+      updatedAt: now,
+    })
     .where(eq(communityItems.id, input.id))
     .run()
   const after = db.select().from(communityItems).where(eq(communityItems.id, input.id)).get()!
