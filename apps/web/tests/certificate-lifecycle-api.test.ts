@@ -81,9 +81,19 @@ describe('certificate lifecycle API', () => {
     const res = await L.POST(post({ action: 'reissue', courseId, actorId: 'someone-else' }))
     expect(res.status).toBeGreaterThanOrEqual(400)
     const read = await L.GET(
-      new Request(`http://x/api/curriculum/certificate-lifecycle?courseId=${courseId}&learnerId=z`),
+      new Request(`http://x/api/curriculum/certificate-lifecycle?courseId=${courseId}&userId=z`),
     )
     expect(read.status).toBe(403)
+  })
+
+  it('lets course staff read the certificate of a learner they name', async () => {
+    const res = await L.GET(
+      new Request(
+        `http://x/api/curriculum/certificate-lifecycle?courseId=${courseId}&learnerId=learner-z`,
+      ),
+    )
+    expect(res.status).toBe(200)
+    expect(((await res.json()) as { certificate: unknown }).certificate).toBeNull()
   })
 
   it('does not re-issue without an audit and says why', async () => {
