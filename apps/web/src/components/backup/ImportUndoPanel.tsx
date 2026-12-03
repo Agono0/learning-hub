@@ -11,10 +11,9 @@
  * have closed), so every answer it gives has its own message here. Nothing is deleted without the
  * explicit button press.
  */
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Undo2 } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core'
 import type { ImportUndoMode } from '@learning-hub/core/capture/import-undo'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
@@ -26,6 +25,7 @@ import {
   type LastImport,
 } from '@/lib/last-import'
 import { Button, Callout, Modal, useToast } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** The Cancel button's id: the dialog moves focus here once it has its content. */
 const CANCEL_ID = 'import-undo-cancel'
@@ -49,7 +49,7 @@ interface UndoDone {
 
 export function ImportUndoPanel() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t, dir } = useMemo(() => createTranslator(locale), [locale])
+  const { t, dir } = useAppTranslator(locale)
   const { toast } = useToast()
   const qc = useQueryClient()
 

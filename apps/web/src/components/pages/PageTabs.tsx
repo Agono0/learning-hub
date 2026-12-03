@@ -1,8 +1,8 @@
 'use client'
-import { useMemo, useRef } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+import { useRef } from 'react'
 import { useStoredSetting } from '@/lib/settings-store'
 import { arrowTarget } from '@/lib/page-tabs'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface PageTabsProps {
   tabs: { id: string; title: string; dirty?: boolean }[]
@@ -18,7 +18,7 @@ export interface PageTabsProps {
  */
 export function PageTabs({ tabs, activeId, onActivate, onClose }: PageTabsProps) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const refs = useRef(new Map<string, HTMLButtonElement>())
   if (tabs.length === 0) return null
   return (

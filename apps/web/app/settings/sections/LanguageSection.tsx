@@ -1,5 +1,7 @@
 'use client'
 
+import React from 'react'
+
 /**
  * Settings > Language and region (spec 13.01, LAN-001/003/004, I18N-002).
  *
@@ -12,11 +14,13 @@
  */
 
 import { createTranslator } from '@learning-hub/core'
+import { SelectField } from '@/ui'
 import { SectionHeader } from '@/components/ui/section-header'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { useAppFormatters } from '@/lib/format'
 import { ReloadPendingBadge } from '@/components/settings/ReloadPendingBadge'
 import { AudienceNote } from '@/components/settings/AudienceNote'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface EnumRowProps {
   id: string
@@ -39,27 +43,22 @@ function EnumRow({
   onChange,
   t,
 }: EnumRowProps & { t: (k: string) => string }) {
+  // The stacked shape the Appearance panel uses: label, full-width control, hint. An inline
+  // control next to a sentence never lines up, and two shapes for one control read as two pages.
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3">
-      <div>
-        <label htmlFor={id} className="label">
-          {t(labelKey)}
-        </label>
-        <div className="text-sm text-tertiary">{t(descriptionKey)}</div>
-      </div>
-      <select
-        id={id}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="rounded-lg border border-neutral-200 bg-white px-3 py-2 text-sm dark:border-(--hub-border) dark:bg-(--hub-sunken)"
-      >
-        {options.map((opt) => (
-          <option key={opt} value={opt}>
-            {optionLabel(opt)}
-          </option>
-        ))}
-      </select>
-    </div>
+    <SelectField
+      id={id}
+      label={t(labelKey)}
+      hint={t(descriptionKey)}
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+    >
+      {options.map((opt) => (
+        <option key={opt} value={opt}>
+          {optionLabel(opt)}
+        </option>
+      ))}
+    </SelectField>
   )
 }
 
@@ -68,7 +67,7 @@ export function LanguageSection() {
   const calendar = useStoredSetting<string>('language.calendar')
   const numerals = useStoredSetting<string>('language.numerals')
   const direction = useStoredSetting<string>('language.direction-override')
-  const { t } = createTranslator(locale)
+  const { t } = createTranslator(locale, undefined, { numerals })
   const fmt = useAppFormatters()
 
   // Fixed reference instant: rendering new Date() here would differ between
@@ -125,11 +124,21 @@ export function LanguageSection() {
 
       <ReloadPendingBadge />
 
-      <div className="rounded-xl border border-neutral-200/70 px-3 py-2 text-sm text-tertiary dark:border-(--hub-border)">
+      <div
+        data-preview="language"
+        className="rounded-xl border border-neutral-200/70 px-3 py-2 text-sm text-tertiary dark:border-(--hub-border)"
+      >
         <span className="label me-2">{t('settings.language.preview')}</span>
         <span dir="auto">
-          {fmt.date(now)} · {fmt.time(now)} · {fmt.number(12345.6, { maximumFractionDigits: 1 })} ·{' '}
-          {fmt.minutes(95)}
+          <span data-preview-part="date">{fmt.date(now)}</span> ·{' '}
+          <span data-preview-part="time">{fmt.time(now)}</span> ·{' '}
+          <span data-preview-part="number">
+            {fmt.number(12345.6, { maximumFractionDigits: 1 })}
+          </span>{' '}
+          · <span data-preview-part="duration">{fmt.minutes(95)}</span> ·{' '}
+          <span data-preview-part="count">
+            {t('settings.language.preview.count', { count: 5000 })}
+          </span>
         </span>
       </div>
     </section>

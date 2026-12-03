@@ -19,6 +19,7 @@ import { SectionHeader } from '@/components/ui/section-header'
 import { Toggle } from '@/ui'
 import { AudienceNoteView } from '@/components/settings/AudienceNote'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 type T = ReturnType<typeof createTranslator>['t']
 
@@ -33,10 +34,7 @@ export interface SharedSpaceViewProps {
 /** Presentational half: the copy, the notes and the switches. */
 export function SharedSpaceView({ values, t, onChange }: SharedSpaceViewProps) {
   return (
-    <div
-      id="settings-shared-space"
-      className="space-y-3 border-t border-neutral-200/70 pt-4 dark:border-(--hub-border)"
-    >
+    <div className="space-y-4">
       <SectionHeader title={t('settings.shared.heading')} />
       <p className="text-xs text-tertiary">{t('settings.shared.intro')}</p>
       {ROWS.map((id) => {
@@ -46,9 +44,9 @@ export function SharedSpaceView({ values, t, onChange }: SharedSpaceViewProps) {
             <Toggle
               checked={values[id] === true}
               onChange={(next) => onChange(id, next)}
-              label={t(def.labelKey)}
+              label={<span className="label">{t(def.labelKey)}</span>}
+              description={t(def.descriptionKey)}
             />
-            <p className="mt-1 text-xs text-tertiary">{t(def.descriptionKey)}</p>
             <AudienceNoteView noteKey={def.audienceNote} t={t} />
           </div>
         )
@@ -60,7 +58,7 @@ export function SharedSpaceView({ values, t, onChange }: SharedSpaceViewProps) {
 /** Container: reads and writes the registry ids the focus code reads. */
 export function SharedSpace() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const enabled = useStoredSetting<boolean>('focus.shared.enabled') as boolean
   const hideTitle = useStoredSetting<boolean>('focus.shared.hide-title') as boolean
   return (

@@ -12,14 +12,10 @@
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { Search } from 'lucide-react'
-import {
-  SETTINGS_REGISTRY,
-  buildSettingsSearchIndex,
-  createTranslator,
-  searchSettings,
-} from '@learning-hub/core'
+import { SETTINGS_REGISTRY, buildSettingsSearchIndex, searchSettings } from '@learning-hub/core'
 import { motionOK } from '@/lib/motion'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface SettingsTarget {
   id: string
@@ -85,7 +81,7 @@ export function SettingsSearchBar({
   onJump?: (target: SettingsTarget) => void
 }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)
   const [open, setOpen] = useState(false)

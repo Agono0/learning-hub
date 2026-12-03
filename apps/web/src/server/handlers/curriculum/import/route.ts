@@ -13,6 +13,7 @@
 import { eq } from 'drizzle-orm'
 import { z } from 'zod'
 import { LHCF_MAX_SOURCE_CHARS, lhcfStats, parseCurriculum } from '@learning-hub/core/curriculum'
+import { importDependencyReport } from '@learning-hub/core/courses'
 import { courses, importCurriculum } from '@learning-hub/db'
 import { db } from '@/lib/db'
 import { readJson, withRoute } from '@/lib/api'
@@ -50,6 +51,18 @@ export const POST = withRoute(async (req: Request) => {
     .from(courses)
     .where(eq(courses.slug, course.slug))
     .get()
+  // LMS-213: a document may name prerequisite courses it needs. Whatever the app does not have
+  // is reported by kind and name, and the course imports as a draft whose publish is refused
+  // until the author links it. No placeholder course is ever created. Bank references resolve
+  // once the question bank tables land (LMS-210); until then every bank name counts as unknown
+  // and its exercises are copied from the document, which never blocks publishing.
+  const knownSlugs = db
+    .select({ slug: courses.slug })
+    .from(courses)
+    .all()
+    .map((r) => r.slug)
+    .filter((slug): slug is string => Boolean(slug))
+  const dependencies = importDependencyReport(course, { courses: knownSlugs, banks: [] })
   const preview = {
     slug: course.slug,
     title: course.title,
@@ -63,6 +76,7 @@ export const POST = withRoute(async (req: Request) => {
       lessons: m.lessons.map((l) => l.title),
     })),
     updatesExisting: Boolean(existing),
+    dependencies,
   }
   const common = {
     ok: true as const,
@@ -74,5 +88,5 @@ export const POST = withRoute(async (req: Request) => {
 
   if (body.dryRun) return Response.json(common)
   const report = importCurriculum(course, undefined, principal.actorId)
-  return Response.json({ ...common, report })
+  return Response.json({ ...common, report, dependencies })
 })

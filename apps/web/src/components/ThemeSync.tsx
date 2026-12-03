@@ -7,12 +7,6 @@ import { apiGet } from '@/lib/transport'
 import { setHapticsEnabled } from '@/platform/haptics'
 import { queryKeys } from '@/lib/query-keys'
 import { DEFAULT_PALETTE, normalizePalette, type PaletteId } from '@/lib/palettes'
-import { SETTINGS_CHANGED_EVENT, readStoredSetting } from '@/lib/settings-store'
-import {
-  THEME_SCHEDULE_CHANGE_EVENT,
-  msUntilNextSwitch,
-  resolveNow,
-} from '@/lib/theme-schedule-store'
 
 export type ThemePreference = 'dark' | 'light' | 'system' | 'e-ink' | 'schedule'
 

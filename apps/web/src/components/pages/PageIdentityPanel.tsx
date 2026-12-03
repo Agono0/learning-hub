@@ -10,6 +10,7 @@ import {
   pageIdentity,
   type PageCover,
 } from '@learning-hub/core/pages/identity'
+import { PageFooterLine } from './designer/PageFooterLine'
 import type { Translate } from './SuggestionPanel'
 
 const FALLBACK: Record<string, string> = {
@@ -25,6 +26,9 @@ const FALLBACK: Record<string, string> = {
   'identity.accent': 'Accent',
   'identity.saved': 'Saved.',
   'identity.failed': 'The look did not save.',
+  'designer.footer.label': 'Footer',
+  'designer.footer.limit': 'Stopped at {max} characters.',
+  'designer.header.dateLabel': 'Header date',
   'identity.invalid-icon': 'That icon is not a single character.',
 }
 
@@ -43,6 +47,12 @@ export interface IdentityViewProps {
   page: { id: string; icon: string | null; cover: Record<string, unknown> | null }
   onPickIcon: (icon: string | null) => void
   onPickCover: (cover: PageCover | null) => void
+  /** The page's own footer line and header day (DSG-14600, DSG-14201); the fields show when a saver is given. */
+  footer?: string | null
+  headerDate?: string | null
+  onSaveFooter?: (footer: string | null) => void
+  onSaveHeaderDate?: (day: string | null) => void
+  locale?: string
   saved?: string | null
   error?: string | null
   t?: Translate
@@ -53,6 +63,11 @@ export function IdentityView({
   page,
   onPickIcon,
   onPickCover,
+  footer = null,
+  headerDate = null,
+  onSaveFooter,
+  onSaveHeaderDate,
+  locale = 'en',
   saved = null,
   error = null,
   t = t0,
@@ -60,6 +75,7 @@ export function IdentityView({
   const identity = pageIdentity(page)
   const [imageUrl, setImageUrl] = useState('')
   const [invalidIcon, setInvalidIcon] = useState(false)
+  const [footerDraft, setFooterDraft] = useState<string | null>(null)
   return (
     <section className="mt-6 space-y-3" data-testid="page-identity-panel">
       <h2 className="font-medium">{t('identity.title')}</h2>
@@ -185,6 +201,37 @@ export function IdentityView({
           {t('identity.cover.image')}
         </button>
       </div>
+      {onSaveFooter ? (
+        <div
+          data-testid="identity-footer"
+          onBlur={() => {
+            // The line is saved when the person leaves the field; an empty line means none.
+            if (footerDraft === null) return
+            onSaveFooter(footerDraft.trim() === '' ? null : footerDraft)
+            setFooterDraft(null)
+          }}
+        >
+          <PageFooterLine
+            footer={footerDraft ?? footer}
+            locale={locale}
+            editable
+            onChange={setFooterDraft}
+            className="[&_input]:min-h-11 [&_input]:border"
+          />
+        </div>
+      ) : null}
+      {onSaveHeaderDate ? (
+        <label className="block text-xs" htmlFor="identity-header-date">
+          {t('designer.header.dateLabel')}
+          <input
+            id="identity-header-date"
+            type="date"
+            className="mt-1 block min-h-11 rounded border px-2 text-sm"
+            value={headerDate ?? ''}
+            onChange={(e) => onSaveHeaderDate(e.target.value === '' ? null : e.target.value)}
+          />
+        </label>
+      ) : null}
       <p className="text-xs opacity-70">
         {t('identity.accent')}: {identity.accent}
       </p>
@@ -197,27 +244,48 @@ export function PageIdentityPanel({
   workspaceId = '',
   page,
   onSaved,
+  locale,
   t,
 }: {
   workspaceId?: string
-  page: { id: string; icon: string | null; cover: Record<string, unknown> | null }
+  page: {
+    id: string
+    icon: string | null
+    cover: Record<string, unknown> | null
+    footer?: string | null
+    headerDate?: string | null
+  }
   onSaved?: (page: {
     id: string
     icon: string | null
     cover: Record<string, unknown> | null
+    footer?: string | null
+    headerDate?: string | null
   }) => void
+  locale?: string
   t?: Translate
 }) {
   const translate = t ?? t0
   const [saved, setSaved] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
 
-  const patch = async (body: { icon?: string | null; cover?: PageCover | null }) => {
+  const patch = async (body: {
+    icon?: string | null
+    cover?: PageCover | null
+    footer?: string | null
+    headerDate?: string | null
+  }) => {
     setError(null)
     setSaved(null)
     try {
       const result = await apiSend<{
-        page: { id: string; icon: string | null; cover: Record<string, unknown> | null }
+        page: {
+          id: string
+          icon: string | null
+          cover: Record<string, unknown> | null
+          footer?: string | null
+          headerDate?: string | null
+        }
       }>(
         `/api/pages/${encodeURIComponent(page.id)}?workspaceId=${encodeURIComponent(workspaceId)}`,
         'PATCH',
@@ -235,6 +303,11 @@ export function PageIdentityPanel({
       page={page}
       onPickIcon={(icon) => void patch({ icon })}
       onPickCover={(cover) => void patch({ cover })}
+      footer={page.footer ?? null}
+      headerDate={page.headerDate ?? null}
+      onSaveFooter={(footer) => void patch({ footer })}
+      onSaveHeaderDate={(headerDate) => void patch({ headerDate })}
+      locale={locale}
       saved={saved}
       error={error}
       t={translate}

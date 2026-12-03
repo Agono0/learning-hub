@@ -127,7 +127,7 @@ export function updateCanvas(
  */
 export function deleteCanvas(id: number, opts: { db?: LearningHubDB } = {}): boolean {
   const db = opts.db ?? getDb()
-  const commit = pendingTombstone('canvases', id, Boolean(opts.db))
+  const commit = pendingTombstone('canvases', id, opts.db)
   const res = db.delete(canvases).where(eq(canvases.id, id)).run()
   const ok = (res.changes ?? 0) > 0
   if (ok) commit()

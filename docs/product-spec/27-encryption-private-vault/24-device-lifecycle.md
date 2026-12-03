@@ -27,7 +27,7 @@ A device ends in one of several ways, and the vault behaves differently in each.
   - [ ] The reinstall test exists.
 - **Test plan:** the reinstall test in CI, manual script (uninstall and reinstall).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no stated behavior.
+- **Baseline:** `[ ]` NOT BUILT: no stated uninstall behaviour. Nearest are `packages/core/src/platform-storage/` (`packages/core/src/platform-storage/index.ts`, `packages/core/src/platform-storage/quota.ts`, `packages/core/src/platform-storage/tabs-and-versions.ts`) and `DEVICE_LOCAL_TABLES` (`packages/db/src/backup.ts:89`).
 - **Arabic and RTL:** The consequences are five short Arabic lines, each starting with a noun.
 
 ### ENC-231 Operating system backups
@@ -55,7 +55,7 @@ A device ends in one of several ways, and the vault behaves differently in each.
   - [ ] The flag test exists.
 - **Test plan:** the flag test in CI, manual script (read the security note).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no statement.
+- **Baseline:** `[~]` BUILT: `osBackupExcludes(kind)` (`packages/core/src/platform-storage-locations/index.ts:76`) states that user content is never excluded from an OS backup and derived data is, with `tokenStorageLocation(): 'keychain'` (87) and `writesToInstallDir(): false` (93) beside it. NOT BUILT: a statement of what an OS backup of the vault actually holds; nearest `backupFileSchema` (`packages/db/src/backup.ts:38`).
 - **Arabic and RTL:** The statement is two Arabic sentences with no jargon.
 
 ### ENC-232 Restoring a device from an operating system backup
@@ -83,7 +83,7 @@ A device ends in one of several ways, and the vault behaves differently in each.
   - [ ] The two-path test exists.
 - **Test plan:** the two-path test in CI, manual script (restore a platform backup).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no defined behavior.
+- **Baseline:** `[ ]` NOT BUILT: no defined restore behaviour. Nearest are `assertBackupChecksum` (`packages/db/src/backup.ts:71`) and `packages/db/src/backup-manifest.ts`.
 - **Arabic and RTL:** The paths reuse the existing Arabic screens.
 
 ### ENC-233 A device that is lost but not wiped
@@ -111,7 +111,7 @@ A device ends in one of several ways, and the vault behaves differently in each.
   - [ ] The sync refusal test exists.
 - **Test plan:** the refusal test in CI, manual script (revoke a device and use it).
 - **Sources:** our design.
-- **Baseline:** `[ ]` revocation exists without the stated limits.
+- **Baseline:** `[~]` BUILT: revocation - `POST /api/devices/pairing` with `action: 'revoke'` (`apps/web/src/server/handlers/devices/pairing/route.ts:60`) over `revokePairedDevice`, and `GET` lists revoked devices (53). NOT BUILT: the stated limits.
 - **Arabic and RTL:** The statement is one Arabic sentence that names the device and the risk.
 
 ### ENC-234 A remote wipe request
@@ -139,7 +139,7 @@ A device ends in one of several ways, and the vault behaves differently in each.
   - [ ] The wipe test exists.
 - **Test plan:** the wipe test in CI, manual script (request a wipe on a fixture device).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no wipe flag.
+- **Baseline:** `[ ]` NOT BUILT: no remote wipe. Nearest are `WIPE_THRESHOLD = 15` (`packages/core/src/private-vault/unlock-attempts.ts:18`), a local wipe after failed attempts, and `ShredScope` including `'device_wipe'` (`packages/core/src/private-vault/shred.ts:13`).
 - **Arabic and RTL:** The two states are two fixed Arabic words.
 
 ### ENC-235 A factory reset
@@ -167,7 +167,7 @@ A device ends in one of several ways, and the vault behaves differently in each.
   - [ ] The wrapped-key test exists.
 - **Test plan:** the wrapped-key test in CI, manual script (mark a device inactive and revoke it).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no inactive state.
+- **Baseline:** `[ ]` NOT BUILT: no inactive state. Nearest are `planOwnerlessHold` (`packages/core/src/workspace/ownership.ts:111`) and `'device_wipe'` (`packages/core/src/private-vault/shred.ts:13`).
 - **Arabic and RTL:** The inactive label is one Arabic word.
 
 ### ENC-236 The old device in a drawer
@@ -195,7 +195,7 @@ A device ends in one of several ways, and the vault behaves differently in each.
   - [ ] The hidden-option test exists.
 - **Test plan:** the option test in CI, manual script (read the device list).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no advice.
+- **Baseline:** `[ ]` NOT BUILT: no advice. Nearest are `SESSION_STALE_DAYS = 30` (`packages/core/src/auth/session.ts:51`) and `BACKGROUND_DEFAULT_MS` (`packages/core/src/private-vault/relock.ts:10`).
 - **Arabic and RTL:** The device label is as authored and the two lines are Arabic.
 
 ### ENC-237 A device whose clock is wrong
@@ -223,7 +223,7 @@ A device ends in one of several ways, and the vault behaves differently in each.
   - [ ] The skew test exists.
 - **Test plan:** the skew test in CI, manual script (set the clock back and read an item).
 - **Sources:** our design; `SIGNED_REQUEST_WINDOW_MS` in `packages/core/src/identity-crypto.ts` is the five minute window this entry references.
-- **Baseline:** `[ ]` no clock check.
+- **Baseline:** `[~]` BUILT: `CLOCK_SKEW_NOTICE_MS = 5 * 60 * 1000` and `skewCausesSignOut(): false` (`packages/core/src/platform-auth/index.ts:86`, 88). NOT BUILT: a clock check before a vault operation; nearest is the pairing expiry comparison (`packages/core/src/device-discovery/pairing-session.ts:86`), which compares a parsed time against the device clock with no skew allowance.
 - **Arabic and RTL:** The line is one Arabic sentence naming the clock and the signing effect.
 
 ### ENC-238 Deleting the account from a device
@@ -251,7 +251,7 @@ A device ends in one of several ways, and the vault behaves differently in each.
   - [ ] The second-device test exists.
 - **Test plan:** the second-device test in CI, manual script (delete an account with two fixture devices).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no device coordination.
+- **Baseline:** `[ ]` NOT BUILT: no coordination. Nearest are `ShredScope` including `'account_delete'` (`packages/core/src/private-vault/shred.ts:13`) and `SessionState` `'revoked'` (`packages/core/src/auth/session.ts:86`).
 - **Arabic and RTL:** The summary lists device labels as authored with Arabic headings.
 
 ### ENC-239 What survives every path
@@ -279,5 +279,5 @@ A device ends in one of several ways, and the vault behaves differently in each.
   - [ ] The row-match test exists.
 - **Test plan:** the table test in CI, manual script (read the note).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no such table exists; the security note is not written (verified).
+- **Baseline:** `[ ]` NOT BUILT: no table. Nearest is `DEVICE_LOCAL_TABLES` (`packages/db/src/backup.ts:89`), whose own comment states that wrapped vault keys, security state and the shred log never leave the device.
 - **Arabic and RTL:** The table is Arabic with four rows, each one short line.

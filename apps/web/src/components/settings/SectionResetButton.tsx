@@ -9,11 +9,10 @@
  * button at all, because a control that does nothing teaches people to
  * distrust the ones that do.
  */
-import React, { useEffect, useMemo, useState } from 'react'
+import React, { useEffect, useState } from 'react'
 import { RotateCcw } from 'lucide-react'
 import {
   SETTINGS_REGISTRY,
-  createTranslator,
   sectionResetPlan,
   type ResetPlan,
   type SettingsSection,
@@ -25,6 +24,7 @@ import {
   useStoredSetting,
   writeStoredSetting,
 } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 type T = (key: string, params?: Record<string, string | number>) => string
 
@@ -102,7 +102,7 @@ export function SectionResetView({
 
 export function SectionResetButton({ section }: { section: SettingsSection }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   // Start empty and measure after mount: reading storage during render would
   // make the server and client markup disagree.
   const [plan, setPlan] = useState<ResetPlan>(() => EMPTY(section))

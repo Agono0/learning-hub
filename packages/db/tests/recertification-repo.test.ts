@@ -2,7 +2,7 @@
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { eq } from 'drizzle-orm'
+import { and, eq } from 'drizzle-orm'
 import { beforeAll, describe, expect, it } from 'vitest'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-recert-')), 'r.db')
@@ -29,6 +29,7 @@ async function seedCourse(title: string) {
   db.insert(S.lessonProgress)
     .values({
       lessonId: lesson.id,
+      userId: 'staff',
       status: 'completed',
       startedAt: 'x',
       completedAt: 'x',
@@ -41,7 +42,7 @@ async function seedCourse(title: string) {
     { minLessonCompletion: 1, requireFinalExam: false, examPassScore: 0.7, requireProjects: false },
     staff,
   )
-  R.issueCertificate(courseId)
+  R.issueCertificate(courseId, 'staff')
   return { courseId, unitId: unit.id }
 }
 
@@ -88,7 +89,7 @@ describe('three real courses: one ready, one with no audit, one already current'
       failures: { audit_missing: 1 },
     })
     // The re-issue has its own history row and its own audit row, and the failure its own row.
-    expect(R.getCertificateView(ready.courseId, false)!.history.map((h) => h.reason)).toEqual([
+    expect(R.getCertificateView(ready.courseId, 'staff', false)!.history.map((h) => h.reason)).toEqual([
       'reissued',
     ])
     const log = db.select().from(S.certificateAuditLog).all()
@@ -117,6 +118,56 @@ describe('three real courses: one ready, one with no audit, one already current'
     R.revoke(courseId, { reason: 'issued_in_error', note: '' }, staff)
     const p = R.previewRecertification(courseId)
     expect(p).toMatchObject({ skipped: 1, wouldReissue: 0, wouldFail: 0, total: 1 })
+  })
+
+  it('re-issues each learner own certificate, once, when a course holds one per learner', async () => {
+    const { courseId } = await seedCourse('PerLearner')
+    const staffRow = db
+      .select()
+      .from(S.certificates)
+      .where(and(eq(S.certificates.courseId, courseId), eq(S.certificates.userId, 'staff')))
+      .all()[0]!
+    // A second learner on the same course, with their own certificate on the same older content.
+    db.insert(S.enrollments).values({ courseId, userId: 'b', state: 'active' }).run()
+    db.insert(S.certificates)
+      .values({
+        courseId,
+        userId: 'b',
+        code: 'PERLEARNER-B',
+        issuedAt: staffRow.issuedAt,
+        snapshot: staffRow.snapshot,
+      })
+      .run()
+    R.runAudit(courseId, staff)
+
+    const p = R.previewRecertification(courseId)
+    expect(p).toMatchObject({ total: 2, wouldReissue: 2, alreadyCurrent: 0, wouldFail: 0 })
+
+    const start = R.startRecertification(courseId, staff)
+    const done = R.runRecertificationBatch(start.ok ? start.value.id : 0, staff)
+    expect(done.ok && done.value.counts).toMatchObject({
+      processed: 2,
+      reissued: 2,
+      current: 0,
+      failed: 0,
+    })
+
+    const rows = db.select().from(S.certificates).where(eq(S.certificates.courseId, courseId)).all()
+    const history = db.select().from(S.certificateHistory).all()
+    // One history row per learner, carrying that learner's own code: nobody is re-issued twice and
+    // nobody is left out.
+    for (const row of rows) {
+      const mine = history.filter((h) => h.certificateId === row.id)
+      expect(mine).toHaveLength(1)
+      expect(mine[0]!.reason).toBe('reissued')
+      expect(mine[0]!.code).toBe(row.code)
+    }
+    expect(rows.map((r) => [r.userId, r.code]).sort()).toEqual(
+      [
+        ['b', 'PERLEARNER-B'],
+        ['staff', staffRow.code],
+      ].sort(),
+    )
   })
 })
 

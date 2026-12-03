@@ -109,7 +109,7 @@ Repo facts checked at commit 37105ab against apps/web/public/sw.js and packages/
   4. The state is shown in settings.
   5. Without persistence a note explains that the browser may clear data.
   6. A test asserts the 30 day memory.
-- **Data:** ask state; new migration, number assigned at implementation.
+- **Data:** ask state; migration: created at merge; number assigned then as main max+1; file name, object id and array position set then; no number stated here. number assigned at merge as main max+1; file name, object id and array position set then; no number stated here.
 - **API and events:** none.
 - **UI:** a settings row.
 - **Repo placement:** `packages/core/src/history/persist.ts` (new)
@@ -133,7 +133,7 @@ Repo facts checked at commit 37105ab against apps/web/public/sw.js and packages/
   4. The choice is per device.
   5. Named versions always stay local metadata.
   6. A test asserts that the choice is per device.
-- **Data:** device setting; new migration, number assigned at implementation.
+- **Data:** device setting; migration: created at merge; number assigned then as main max+1; file name, object id and array position set then; no number stated here. number assigned at merge as main max+1; file name, object id and array position set then; no number stated here.
 - **API and events:** none.
 - **UI:** a keep recent toggle.
 - **Repo placement:** `packages/core/src/history/local-window.ts` (new)

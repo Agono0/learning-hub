@@ -8,9 +8,10 @@
  * properties mirror the panel in Arabic.
  */
 import React, { useCallback, useEffect, useState } from 'react'
-import { createTranslator, type Translator } from '@learning-hub/core/i18n/index'
+import { type Translator } from '@learning-hub/core/i18n/index'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface PresenceView {
   listed: { alias: string; hidden: boolean }[]
@@ -66,7 +67,7 @@ export function PresencePanel({
   canModerate: boolean
   locale?: string
 }) {
-  const t = createTranslator(locale)
+  const t = useAppTranslator(locale)
   const [view, setView] = useState<PresenceView | null>(null)
   const [code, setCode] = useState<string | null>(null)
   const [joinCode, setJoinCode] = useState('')

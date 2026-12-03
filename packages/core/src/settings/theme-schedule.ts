@@ -18,13 +18,13 @@
  */
 
 /** `HH:MM` in 24-hour wall clock, the form the settings rows store. */
-export type ClockTime = string
+export type ScheduleClockTime = string
 
 export interface DarkSchedule {
   /** When dark begins, in the user's zone. */
-  start: ClockTime
+  start: ScheduleClockTime
   /** When dark ends, in the user's zone. */
-  end: ClockTime
+  end: ScheduleClockTime
 }
 
 /** 20:00 to 07:00: the common case, and the default the row offers. */

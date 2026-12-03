@@ -1,13 +1,14 @@
 'use client'
 
-import React, { useMemo } from 'react'
+import React from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { History } from 'lucide-react'
 import { Badge, Callout, EmptyState, Skeleton } from '@/ui'
 import { apiGet } from '@/lib/transport'
-import { createTranslator, formatDatePref, formatTimePref } from '@learning-hub/core'
+import { formatDatePref, formatTimePref } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useCalendarPrefs } from '@/lib/use-calendar-prefs'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /**
  * Row shape of GET /api/focus/max/history (subset the UI renders).
@@ -58,7 +59,7 @@ export const EXIT_REASON_TONES: Record<string, 'success' | 'warning' | 'danger' 
  */
 export function MaxFocusSessionHistory() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   // The clock cycle and the date order are the person's, not the browser's.
   const prefs = useCalendarPrefs()
   const stamp = (iso: string) => {

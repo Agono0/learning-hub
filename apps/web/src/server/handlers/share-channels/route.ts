@@ -80,6 +80,7 @@ import {
   pendingVersions,
   shareLoopbackDevGate,
 } from '@learning-hub/core/share-channels'
+import { prepareUpdateNote } from '@learning-hub/core/share-channels/update-note'
 import { subscriberView } from '@learning-hub/core'
 
 /**
@@ -119,6 +120,8 @@ const postSchema = z.discriminatedUnion('action', [
     manifest: ChannelManifestSchema,
     items: z.array(z.object({ id: z.string().min(1), content: z.record(z.string(), z.unknown()) })),
     changelog: z.string().max(500),
+    /** The publisher's one-line note for this version (UPN-001), prepared and refused below. */
+    note: z.string().max(140).optional(),
   }),
   z.object({
     action: z.literal('apply'),
@@ -266,6 +269,8 @@ const postSchema = z.discriminatedUnion('action', [
     title: z.string().min(1).max(200).optional(),
     description: z.string().max(1000).optional(),
     changelog: z.string().max(500).optional(),
+    /** The publisher's one-line note for this version (UPN-001), prepared and refused below. */
+    note: z.string().max(140).optional(),
     /** When set, publish the next version of this existing manifest. */
     manifest: ChannelManifestSchema.optional(),
   }),
@@ -297,14 +302,29 @@ const postSchema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('report-dismiss'), reportId: z.string().min(1) }),
 ])
 
+/** The honest refusal for a note that cannot be published, in the publisher's own terms. */
+function noteErrorLine(error: 'too-long' | 'has-link'): string {
+  return error === 'has-link'
+    ? 'the note may not carry a link - write it in your own words'
+    : 'the note is longer than 140 characters'
+}
+
 /** POST /api/share-channels { action, ... } — run one channel engine step. */
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, postSchema)
   switch (body.action) {
     case 'create':
       return Response.json({ manifest: createChannel(body) })
-    case 'publish':
-      return Response.json({ manifest: publishUpdate(body.manifest, body.items, body.changelog) })
+    case 'publish': {
+      const note = prepareUpdateNote(body.note ?? null)
+      if (!note.ok) {
+        return Response.json({ ok: false, error: noteErrorLine(note.error) }, { status: 400 })
+      }
+      return Response.json({
+        manifest: publishUpdate(body.manifest, body.items, body.changelog, undefined, note.note),
+      })
+    }
     case 'apply':
       return Response.json(applyChannelUpdate(body.localItems, body.version))
     case 'verify':
@@ -378,6 +398,7 @@ export const POST = withRoute(async (req: Request) => {
           version: v.version,
           publishedAt: v.publishedAt,
           changelog: v.changelog,
+          ...(v.updateNote ? { note: v.updateNote } : {}),
           diff: prev
             ? diffVersions(prev, v)
             : {
@@ -596,12 +617,19 @@ export const POST = withRoute(async (req: Request) => {
       if (body.deckId === undefined && body.courseId === undefined) {
         return Response.json({ ok: false, error: 'pass deckId or courseId' }, { status: 400 })
       }
+      /* The note is refused here rather than stored and trimmed later: a publisher who pasted a
+         link is told so, and the version is not published with half of what they meant (UPN-001.3). */
+      const prepared = prepareUpdateNote(body.note ?? null)
+      if (!prepared.ok) {
+        return Response.json({ ok: false, error: noteErrorLine(prepared.error) }, { status: 400 })
+      }
       const result =
         body.manifest && body.deckId !== undefined
           ? publishDeckUpdateFromLibrary({
               deckId: body.deckId,
               manifest: body.manifest,
               changelog: body.changelog ?? '',
+              ...(prepared.note ? { note: prepared.note } : {}),
             })
           : body.deckId !== undefined
             ? publishDeckAsChannel({
