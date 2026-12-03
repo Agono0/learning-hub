@@ -736,6 +736,7 @@ export const en: Record<string, string> = {
   'l6.reader.finish.reading': 'Reading',
   'l6.reader.home.continue': 'Continue reading',
   'l6.reader.conflict.choice': 'Two places in this document. Where do you want to go?',
+}
 export const ar: Record<string, string> = {
   'l6.inboxEmpty.filtered.title': 'لا شيء يطابق عوامل التصفية هذه.',
   'l6.inboxEmpty.filtered.body': 'الوارد ليس فارغًا؛ هذا العرض منه هو الفارغ.',
