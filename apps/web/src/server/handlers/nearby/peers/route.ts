@@ -9,6 +9,8 @@
 import { z } from 'zod'
 import { SYNC_MODES, peerLabel, sortPeersForDisplay } from '@learning-hub/core'
 import { trustedPeersRepo } from '@learning-hub/db'
+import { peerLabel, sortPeersForDisplay } from '@learning-hub/core'
+import { syncSessionsRepo, trustedPeersRepo } from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '../access'
 
@@ -18,6 +20,22 @@ const renameSchema = z.object({
   /** How this pair syncs (LSYN-026): manual, when you meet, or on a schedule. */
   syncMode: z.enum(SYNC_MODES).optional(),
 })
+
+/**
+ * What the last exchange with a device did, from the session records (LSYN-037 rule 1). The sheet
+ * shows it beside "last synced", so a user sees whether the sync that ran actually moved anything.
+ */
+function lastSessionFor(pairId: string) {
+  const row = syncSessionsRepo.latestSyncSessionFor(pairId)
+  if (!row) return null
+  return {
+    state: row.state,
+    endedAt: row.endedAt,
+    inserted: row.inserted,
+    updated: row.updated,
+    tombstoned: row.tombstoned,
+  }
+}
 
 function present(peers: ReturnType<typeof trustedPeersRepo.listTrustedPeers>) {
   return sortPeersForDisplay(peers).map((peer) => ({
@@ -30,6 +48,7 @@ function present(peers: ReturnType<typeof trustedPeersRepo.listTrustedPeers>) {
     syncMode: trustedPeersRepo.trustedPeerSyncMode(peer),
     pairedAt: peer.pairedAt,
     lastSyncAt: peer.lastSyncAt,
+    lastSession: lastSessionFor(peer.pairId),
     revokedAt: peer.revokedAt,
   }))
 }

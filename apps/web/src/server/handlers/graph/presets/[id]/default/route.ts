@@ -9,18 +9,18 @@ import { z } from 'zod'
 import { setGraphPresetDefault } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
 import { routeId, type IdContext } from '../../../../pages/_collab'
-import { GRAPH_ACTOR_ID, mapProblem, pageScope } from '../../../_shared'
+import { mapProblem, pageScope } from '../../../_shared'
 import { requirePrincipal } from '@/lib/auth'
 
 const bodySchema = z.object({ kind: z.enum(['graph', 'local']), on: z.boolean() }).strict()
 
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req, { allowMember: true })
   const workspaceId = pageScope(req)
   const id = await routeId(ctx)
   const body = await readJson(req, bodySchema)
   try {
-    const preset = setGraphPresetDefault(id, GRAPH_ACTOR_ID, workspaceId, body.kind, body.on)
+    const preset = setGraphPresetDefault(id, principal.actorId, workspaceId, body.kind, body.on)
     return Response.json({ preset })
   } catch (err) {
     mapProblem(err)

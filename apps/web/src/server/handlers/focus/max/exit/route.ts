@@ -34,6 +34,7 @@ import {
   requestMaxFocusEarlyExit,
 } from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 /** Failed PIN attempts allowed per session inside the window before 429. */
 const MAX_PIN_ATTEMPTS = 5
@@ -61,6 +62,7 @@ function pinLockInfo(sessionId: number): { lockedOut: boolean; retryAfterSec: nu
 }
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, focusExitActionSchema)
 
   try {

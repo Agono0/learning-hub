@@ -12,7 +12,7 @@ import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { MIGRATIONS, assertMigrationOrder } from '../src/migrations'
 import { trustedPeersMigration } from '../src/migrations/219-trusted-peers'
-import { peerSyncModeMigration } from '../src/migrations/423-peer-sync-mode'
+import { peerSyncModeMigration } from '../src/migrations/490-peer-sync-mode'
 import {
   getTrustedPeer,
   getTrustedPeerByDevice,
@@ -161,11 +161,11 @@ describe('trusted peers repo', () => {
   })
 })
 
-describe('per-peer sync mode (migration 423, LSYN-026)', () => {
+describe('per-peer sync mode (migration 490, LSYN-026)', () => {
   it('is registered once and in order', () => {
     expect(() => assertMigrationOrder(MIGRATIONS)).not.toThrow()
-    expect(peerSyncModeMigration.id).toBe(423)
-    expect(MIGRATIONS.filter((m) => m.id === 423)).toHaveLength(1)
+    expect(peerSyncModeMigration.id).toBe(490)
+    expect(MIGRATIONS.filter((m) => m.id === 490)).toHaveLength(1)
   })
 
   it('gives a new pair the manual mode', () => {

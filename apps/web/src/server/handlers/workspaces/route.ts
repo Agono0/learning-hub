@@ -23,7 +23,10 @@ import { pageAction } from '../pages/route'
 
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req)
-  return Response.json({ workspaces: listPageWorkspaces() })
+  // The pages screen has to say whether a remembered workspace was deleted or is simply not
+  // there, and those two answers differ by one row the live list leaves out.
+  const includeDeleted = new URL(req.url).searchParams.get('includeDeleted') === '1'
+  return Response.json({ workspaces: listPageWorkspaces(undefined, { includeDeleted }) })
 })
 
 const createTenantSchema = z.object({

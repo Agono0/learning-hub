@@ -6,6 +6,8 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { ownerInit } from './helpers/principal'
+import { OwnerRequest as Request } from './helpers/principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-vtb-api-')), 't.db')
 
@@ -41,11 +43,14 @@ const call = (
   body?: unknown,
 ) =>
   handler(
-    new Request(`http://localhost${url}`, {
-      method,
-      headers: { 'content-type': 'application/json' },
-      body: body === undefined ? undefined : JSON.stringify(body),
-    }),
+    new Request(
+      `http://localhost${url}`,
+      ownerInit({
+        method,
+        headers: { 'content-type': 'application/json' },
+        body: body === undefined ? undefined : JSON.stringify(body),
+      }),
+    ),
   )
 
 beforeAll(async () => {
