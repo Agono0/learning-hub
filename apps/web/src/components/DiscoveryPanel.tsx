@@ -28,6 +28,13 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { getDeviceIdentity } from '@/lib/device'
 import { openNativeDiscovery, type NativeDiscovery } from '@/lib/discovery-bridge'
 
+/**
+ * How often the controller's own schedule is advanced: it owns the timings (query backoff, probes,
+ * re-announcements) and asks to be pumped, so this only decides how finely they land. Four times a
+ * second is well under the shortest interval it schedules and costs nothing while idle.
+ */
+const PUMP_INTERVAL_MS = 250
+
 /** Where a peer answers, once an SRV has resolved; never a guess from a name (DISC-005). */
 export function peerAddress(peer: DiscoveredPeer): string | null {
   if (!peer.host) return null
@@ -142,6 +149,16 @@ export function DiscoveryPanel({
     setServing(session?.session ?? null)
   }, [session])
 
+  // The controller schedules its questions, probes and announcements but runs no timer of its own.
+  // Without this, one query goes out and the list never fills, and an advertising device never
+  // answers a second question.
+  useEffect(() => {
+    if (!live) return
+    if (!on && !serving) return
+    const timer = setInterval(() => live.pump(), PUMP_INTERVAL_MS)
+    return () => clearInterval(timer)
+  }, [live, on, serving])
+
   function toggleDiscovery(next: boolean) {
     if (!live) return
     if (next) {
@@ -208,7 +225,9 @@ export function DiscoveryPanel({
               <div className="mt-3">
                 <EmptyState title={t('devices.discovery.peers.empty.title')}>
                   {on
-                    ? t('devices.discovery.peers.empty.scanning')
+                    ? session
+                      ? t('devices.discovery.peers.empty.scanning')
+                      : t('devices.discovery.peers.empty.unanswered')
                     : t('devices.discovery.peers.empty.body')}
                 </EmptyState>
               </div>
