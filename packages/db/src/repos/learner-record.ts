@@ -8,12 +8,15 @@
 import { and, asc, desc, eq, inArray } from 'drizzle-orm'
 import {
   DEFAULT_RETENTION,
+  markAttribution,
   retentionState,
+  teachingLine,
   type RecordEndReason,
   type RetentionConfig,
   type RetentionState,
 } from '@learning-hub/core/courses'
 import { getDb, type LearningHubDB } from '../index'
+import { listTeachingRoster } from './course-teachers'
 import {
   assignments,
   certificates,
@@ -35,7 +38,16 @@ export interface RecordSubmission {
   files: { name: string; bytes: number }[]
   /** A teacher removed it from the course view. The learner's copy stays. */
   removedFromCourse: boolean
-  feedback: { total: number | null; overallNote: string; releasedAt: number } | null
+  feedback: {
+    total: number | null
+    overallNote: string
+    releasedAt: number
+    /**
+     * Who gave it, by name, even after that teacher left the course (LMS-205 rule 3). Null only for
+     * a mark released before the releasing account was recorded, where no name can be recovered.
+     */
+    givenBy: { teacherId: string; name: string } | null
+  } | null
   corrections: { previousTotal: number; newTotal: number; reason: string; at: number }[]
 }
 
@@ -51,6 +63,8 @@ export interface CourseRecord {
   warningDue: boolean
   submissions: RecordSubmission[]
   certificate: { code: string; issuedAt: string } | null
+  /** No teacher is left. The learner still reads this record; only new enrolments pause. */
+  unstaffed: boolean
 }
 
 /** When course access ended for this learner, and why: the earliest of leaving, retiring, ending. */
@@ -104,8 +118,13 @@ export function getCourseRecord(
     : []
   const cert =
     enrolment && enrolment.state !== 'requested'
-      ? db.select().from(certificates).where(eq(certificates.courseId, courseId)).all()[0]
+      ? db
+          .select()
+          .from(certificates)
+          .where(and(eq(certificates.courseId, courseId), eq(certificates.userId, userId)))
+          .all()[0]
       : undefined
+  const roster = listTeachingRoster(courseId, db)
   const ended = accessEnd(enrolment, course, now)
   const notice = db
     .select()
@@ -146,7 +165,12 @@ export function getCourseRecord(
         // Feedback the teacher has not released stays hidden, even in the learner's own record.
         feedback:
           f && f.releasedAt !== null
-            ? { total: f.total, overallNote: f.overallNote, releasedAt: f.releasedAt }
+            ? {
+                total: f.total,
+                overallNote: f.overallNote,
+                releasedAt: f.releasedAt,
+                givenBy: f.releasedBy ? markAttribution(roster, f.releasedBy, null) : null,
+              }
             : null,
         corrections:
           f && f.releasedAt !== null
@@ -162,6 +186,7 @@ export function getCourseRecord(
       }
     }),
     certificate: cert ? { code: cert.code, issuedAt: cert.issuedAt } : null,
+    unstaffed: teachingLine(roster).unstaffed,
   }
 }
 
