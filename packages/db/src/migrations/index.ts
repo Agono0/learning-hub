@@ -297,6 +297,7 @@ import { reviewApprovalsMigration } from './527-review-approvals'
 import { digestRunsMigration } from './526-digest-runs'
 import { digestDeliveriesMigration } from './529-digest-deliveries'
 import { readingBookPagesMigration } from './532-reading-book-pages'
+import { certificateLearnerKeyMigration } from './536-certificate-learner-key'
 import { oneResponsePerMigration } from './493-one-response-per'
 import { sitePageLanguagesMigration } from './466-site-page-languages'
 import { formAttemptsMigration } from './494-form-attempts'
@@ -697,6 +698,8 @@ export const MIGRATIONS: readonly Migration[] = [
   // A page's own footer line and header date (spec 06 DSG-14600, DSG-14201), number 534 (renumbered from 533 on merge: main took 533).
   pageFooterHeaderDateMigration,
   featureFlagsMigration,
+  // A certificate names its learner (22.9 REL-1003), number 536: 535 is the feature flags migration.
+  certificateLearnerKeyMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
