@@ -38,6 +38,12 @@ export const en: Record<string, string> = {
   'settings.device.activeProfile.label': 'Profile in use',
   'settings.device.activeProfile.description':
     'Which profile a session on this device runs under.',
+
+  'privacy.guest.heading': 'Guest mode',
+  'privacy.guest.intro':
+    'Whether a published page may be opened in guest mode: a {hours}-hour session that saves nothing on the device and cannot capture. Off unless you turn it on.',
+  'privacy.guest.toggle': 'Allow guest sessions on published pages',
+  'privacy.guest.unavailable': 'Not read: this screen could not load the workspace setting.',
 }
 
 export const ar: Record<string, string> = {
@@ -75,4 +81,10 @@ export const ar: Record<string, string> = {
     'من يستخدم هذا الجهاز، لكل منهم اسمه. تبقى على هذا الجهاز ولا تُزامَن.',
   'settings.device.activeProfile.label': 'الملف الشخصي قيد الاستخدام',
   'settings.device.activeProfile.description': 'الملف الذي تعمل به الجلسة على هذا الجهاز.',
+
+  'privacy.guest.heading': 'وضع الزائر',
+  'privacy.guest.intro':
+    'هل يمكن فتح صفحة منشورة في وضع الزائر: جلسة {hours} ساعات لا تحفظ شيئًا على الجهاز ولا تلتقط. متوقف ما لم تشغّله.',
+  'privacy.guest.toggle': 'السماح بجلسات الزائر على الصفحات المنشورة',
+  'privacy.guest.unavailable': 'لم يُقرأ: تعذّر تحميل إعداد مساحة العمل.',
 }

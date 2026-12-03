@@ -7,6 +7,7 @@ import { PrivacyNetworkPanel } from '@/components/PrivacyNetworkPanel'
 import { JournalPrivacyPanel } from '@/components/JournalPrivacyPanel'
 import { NotificationPrivacyPanel } from '@/components/NotificationPrivacyPanel'
 import { ProfileSwitcherPanel } from '@/components/ProfileSwitcherPanel'
+import { GuestModePanel } from '@/components/GuestModePanel'
 import { useStoredSetting } from '@/lib/settings-store'
 
 export default function PrivacySettingsPage() {
@@ -19,6 +20,7 @@ export default function PrivacySettingsPage() {
       <JournalPrivacyPanel locale={locale} />
       <NotificationPrivacyPanel locale={locale} />
       <ProfileSwitcherPanel locale={locale} />
+      <GuestModePanel locale={locale} />
     </div>
   )
 }
