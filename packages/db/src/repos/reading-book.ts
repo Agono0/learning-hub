@@ -209,7 +209,6 @@ export function saveReaderSettings(
   return stored
 }
 
-export type ReadingBookPageRow = typeof readingBookPages.$inferSelect
 
 export interface PageToStore {
   /** The page's path inside the archive, kept so a re-import can match pages. */
