@@ -207,7 +207,8 @@ test('the union line says what the run did not cover', () => {
   assert.equal(union.distinct, 1490)
   assert.equal(union.missing, 6085)
   assert.equal(union.maxPeakMb, 1689)
-  assert.equal(union.compiler, 'native(Version')
+  // The whole version, not the half before the space: the gate has to name the compiler it ran.
+  assert.equal(union.compiler, 'native(Version 7.0.2)')
   assert.equal(union.heap, 'inert')
   assert.equal(union.boxRam, '1993MB')
   assert.equal(parseUnionLine('partition=core/src files=1'), null)
@@ -500,7 +501,7 @@ test('end to end: the script gets a name=pattern argument and a missing exit is 
 
 test('end to end: the union line carries the highest peak of every partition, not the last', () => {
   const fake = fakeScript(
-    `case "$2" in\n  *capture*) peak=218 ;;\n  *) peak=14 ;;\nesac\necho 'partition=p files=1 program=9 exit=0 wall=1.0s peakRSS='$peak'MB'\necho 'union: partitions_sum=1 distinct=1 project=9 missing=8 duplicate_files=0 max_peak='$peak'MB compiler=native(Version heap=inert box_ram=1993MB'`,
+    `case "$2" in\n  *capture*) peak=218 ;;\n  *) peak=14 ;;\nesac\necho 'partition=p files=1 program=9 exit=0 wall=1.0s peakRSS='$peak'MB'\necho 'union: partitions_sum=1 distinct=1 project=9 missing=8 duplicate_files=0 max_peak='$peak'MB compiler=native(Version 7.0.2) heap=inert box_ram=1993MB'`,
   )
   const report = join(mkdtempSync(join(tmpdir(), 'verify-changed-report-')), 'report.json')
   const stdout = runCli([

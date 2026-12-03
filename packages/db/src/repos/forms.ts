@@ -490,6 +490,8 @@ export interface SubmitInput {
   startedAt?: string | null
   submittedBy?: 'person' | 'timeout' | null
   extensionMinutes?: number | null
+  /** FPF-002 rule 3: marks for prefilled fields only, never the prefilled values. */
+  prefill?: Record<string, { changed: boolean }> | null
   /** EMB-004 rule 2: a single-question embed's answer. The row keeps the same
    * shape as a full submission and only this marker differs, so analytics can
    * count it apart and the inbox can say which questions were not asked. */
@@ -564,6 +566,7 @@ function insertSubmission(input: SubmitInput, now: string, db: LearningHubDB): F
     startedAt: input.startedAt ?? null,
     submittedBy: input.submittedBy ?? null,
     extensionMinutes: input.extensionMinutes ?? null,
+    prefill: input.prefill ?? null,
     createdAt: now,
   }
   db.insert(formSubmissions).values(row).run()

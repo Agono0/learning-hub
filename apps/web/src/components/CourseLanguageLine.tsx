@@ -6,8 +6,8 @@
  * the app does not translate lesson text. The line names the language; it never uses a flag.
  */
 import React from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { languageState } from '@learning-hub/core/courses'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function CourseLanguageLine({
   language,
@@ -23,7 +23,7 @@ export function CourseLanguageLine({
   /** A distinct id where the line appears more than once on a page (the enrol panel). */
   testId?: string
 }) {
-  const t = createTranslator(locale)
+  const t = useAppTranslator(locale)
   const state = languageState(language)
   const other = state.stated && state.tag !== languageState(appLanguage).tag
   return (

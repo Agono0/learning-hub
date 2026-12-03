@@ -17,7 +17,7 @@
  * body field a respondent could set on their own.
  */
 import { getFormByPublicId, listFormFields, readFormEmbed } from '@learning-hub/db'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+import { createAppTranslator } from '@/lib/app-translator'
 import {
   embedDecision,
   frameAncestors,
@@ -57,7 +57,7 @@ export const POST = withRoute(async (req: Request) => {
   const form = getFormByPublicId(publicId)
   const formLanguage = (form?.settings as { language?: string } | undefined)?.language
   const language: 'en' | 'ar' = formLanguage === 'ar' ? 'ar' : 'en'
-  const { t } = createTranslator(language)
+  const { t } = createAppTranslator(language, 'latn')
   const words = {
     accepted: t('l7.noscript.accepted'),
     reference: t('l7.noscript.reference'),

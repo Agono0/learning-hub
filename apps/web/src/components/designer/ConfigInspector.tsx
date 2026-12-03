@@ -7,8 +7,7 @@
  * type expected. A good paste shows the keys it would change before the person applies it, and the
  * apply is a single step the caller can undo. The code areas stay left to right in Arabic.
  */
-import React, { useMemo, useState } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+import React, { useMemo, useRef, useState } from 'react'
 import type { SettingFieldSpec } from '@learning-hub/core/designer/forms'
 import {
   exportConfig,
@@ -19,6 +18,8 @@ import {
 import { useStoredSetting } from '@/lib/settings-store'
 import { cx } from '@/ui/cx'
 import { FocusTrap } from '@/ui/FocusTrap'
+import { useModalOverlay } from '@/lib/modal-overlay'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function ConfigInspector({
   config,
@@ -32,7 +33,7 @@ export function ConfigInspector({
   onClose: () => void
 }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t, dir } = useMemo(() => createTranslator(locale), [locale])
+  const { t, dir } = useAppTranslator(locale)
   const [text, setText] = useState('')
   const [issues, setIssues] = useState<ConfigIssue[] | null>(null)
   const [ready, setReady] = useState<{ config: Record<string, unknown>; changed: string[] } | null>(
@@ -60,15 +61,18 @@ export function ConfigInspector({
     URL.revokeObjectURL(url)
   }
 
+  const rootRef = useRef<HTMLDivElement | null>(null)
+  useModalOverlay(rootRef, true)
   return (
     <div
+      ref={rootRef}
       dir={dir}
       role="dialog"
       aria-modal="true"
       aria-label={t('designer.inspector.title')}
       className="panel flex w-full max-w-lg flex-col gap-2 rounded-2xl p-3"
     >
-      <FocusTrap className="contents">
+      <FocusTrap className="contents" onEscape={onClose}>
         <header className="flex items-center gap-2">
           <h2 className="min-w-0 flex-1 text-sm font-medium text-body">
             {t('designer.inspector.title')}
@@ -90,7 +94,7 @@ export function ConfigInspector({
           {view.json}
         </pre>
         {view.truncated && (
-          <p className="text-[11px] text-tertiary">{t('designer.inspector.truncated')}</p>
+          <p className="text-11 text-tertiary">{t('designer.inspector.truncated')}</p>
         )}
 
         <label className="text-xs text-secondary" htmlFor="config-paste">

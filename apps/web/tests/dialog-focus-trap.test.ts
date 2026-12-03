@@ -42,6 +42,7 @@ describe('dialog focus containment (16.53)', () => {
   })
 
   it('the baseline only shrinks', () => {
-    expect(BASELINE.length).toBeLessThanOrEqual(12)
+    // One entry left: AppShell's phone MoreSheet, fixed on the shell branch that owns that file.
+    expect(BASELINE.length).toBeLessThanOrEqual(1)
   })
 })

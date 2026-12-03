@@ -8,13 +8,13 @@
  * preview the builder uses, so a card's deck, scheduling state and history stay where they are, and a
  * selection that now matches nothing says so instead of opening an empty session.
  */
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import { BookmarkPlus, Play, Trash2 } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { MotionSurface } from '@/motion/MotionSurface'
 import { Button, Panel, TextField } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface DescriptionPart {
   key: string
@@ -30,7 +30,7 @@ interface SelectionRow {
 
 export function SavedSelections({ applied }: { applied: Record<string, string> | null }) {
   const locale = useStoredSetting<string>('language.locale')
-  const t = useMemo(() => createTranslator(locale), [locale])
+  const t = useAppTranslator(locale)
   const [rows, setRows] = useState<SelectionRow[]>([])
   const [name, setName] = useState('')
   const [note, setNote] = useState<string | null>(null)

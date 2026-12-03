@@ -6,6 +6,7 @@
  */
 import { createTranslator, isolate } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
+import { createAppTranslator } from '@/lib/app-translator'
 
 export type DashCopy = {
   locale: string
@@ -20,8 +21,8 @@ export type DashCopy = {
   tUser: (key: string, params?: Record<string, string | number>) => string
 }
 
-export function makeDashCopy(locale: string): DashCopy {
-  const tr = createTranslator(locale)
+export function makeDashCopy(locale: string, numerals: string): DashCopy {
+  const tr = createAppTranslator(locale, numerals)
   const bidi = (text: string) => (tr.dir === 'rtl' ? isolate(text) : text)
   return {
     locale: tr.locale,
@@ -44,10 +45,13 @@ export function makeDashCopy(locale: string): DashCopy {
 }
 
 /** English-only copy, used by pure helpers and tests when no locale is in play. */
-export const EN_COPY: DashCopy = makeDashCopy('en')
+export const EN_COPY: DashCopy = makeDashCopy('en', 'latn')
 
 export function useDashCopy(): DashCopy {
-  return makeDashCopy(useStoredSetting<string>('language.locale'))
+  return makeDashCopy(
+    useStoredSetting<string>('language.locale'),
+    useStoredSetting<string>('language.numerals'),
+  )
 }
 
 /** Plain English plural pick for fallbacks. */

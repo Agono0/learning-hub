@@ -29,10 +29,12 @@ const querySchema = z
   .strict()
 
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
-  // LH-AUTH: a member reaches this list with their page role; nothing here is written as them.
+  // LH-AUTH: who asked for access is a description of the page's access state, so this is gated at
+  // the capability that governs granting access, not at a read. The same capability decides who
+  // may approve a request, so the reader and the decider are the same audience.
   requirePrincipal(req, { allowMember: true })
   const pageId = await routeId(ctx)
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'sharing.invite')
   const query = readQuery(req, querySchema)
   return pageAction(() => {
     scopedPage(pageId, workspaceId)

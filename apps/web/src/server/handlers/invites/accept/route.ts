@@ -11,8 +11,14 @@
  * reaches every workspace, and replacing it with a workspace-bound one would narrow it.
  */
 import { z } from 'zod'
-import { acceptInvite, issueMemberSession } from '@learning-hub/db'
-import { readJson, withRoute } from '@/lib/api'
+import {
+  acceptInvite,
+  getDb,
+  issueMemberSession,
+  memberSeatLapsed,
+  writeAudit,
+} from '@learning-hub/db'
+import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal, sessionCookie } from '@/lib/auth'
 
 const bodySchema = z.object({
@@ -30,6 +36,20 @@ export const POST = withRoute(async (req: Request) => {
   const joined = acceptInvite({ ...body, actorId: principal.actorId })
   if (principal.isOwner) {
     return Response.json(joined, { status: 201 })
+  }
+  // MXP-001 rule 4: a seat whose end date has arrived is a removed seat. The answer is the
+  // invite's own refusal for a link that cannot be used - never a word about the seat, the person
+  // or the date, because whoever holds this link has not been proven to be that person. The real
+  // reason goes in the audit row, where the link holder cannot read it.
+  if (memberSeatLapsed({ workspaceId: joined.workspaceId, memberId: joined.memberId })) {
+    writeAudit(getDb(), {
+      workspaceId: joined.workspaceId,
+      actor: 'system',
+      action: 'denied',
+      target: joined.memberId,
+      newValue: { reason: 'end-date', at: 'invite.accept' },
+    })
+    throw new ApiError(403, 'this invite link is not valid')
   }
   const issued = issueMemberSession({
     workspaceId: joined.workspaceId,

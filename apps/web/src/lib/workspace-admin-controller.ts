@@ -22,13 +22,17 @@ import {
   decideMemberRemoval,
   decideOwnershipTransfer,
   decideRoleChange,
+  decideSetEndDate,
   decideWorkspaceDeleteSchedule,
+  END_DATE_WARNING_DAYS,
+  lapseWarnings,
   type BuiltinRole,
   type MemberListEntry,
   type MemberRow,
   type RemovalBranch,
   type WorkspaceEmptiness,
 } from '@learning-hub/core/workspace'
+import { dnsProof } from '@learning-hub/core/admin/domains'
 import { BUILTIN_ROLE_CAPABILITIES } from '@learning-hub/core/workspace/capabilities'
 import { checkGrantCeiling, grantableRoles } from '@learning-hub/core/access/ceiling'
 import { roleRank } from '@learning-hub/core/access/effective-role'
@@ -38,6 +42,9 @@ export const ADMIN_TABS = [
   { key: 'ownership', labelKey: 'l7.admin.tab.ownership' },
   { key: 'domain', labelKey: 'l7.admin.tab.domain' },
   { key: 'plan', labelKey: 'l7.admin.tab.plan' },
+  { key: 'policy', labelKey: 'l7.admin.tab.policy' },
+  { key: 'announcements', labelKey: 'c8.ann.title' },
+  { key: 'handover', labelKey: 'c8.ho.title' },
   { key: 'danger', labelKey: 'l7.admin.tab.danger' },
 ] as const
 
@@ -132,6 +139,38 @@ export function roleChangeProblem(input: {
   })
   return decision.ok ? null : decision.reason
 }
+
+/**
+ * Why this end date cannot be set, or null when it can (MXP-001). Runs core's own decision, so the
+ * panel's reason and the server's refusal are the same sentence and cannot drift.
+ */
+export function endDateProblem(input: {
+  actor: MemberListEntry
+  target: MemberListEntry
+  /** The day chosen in the control; '' when the field is empty. */
+  next: string
+  owners: number
+  /** Today, `YYYY-MM-DD`, in the workspace's zone. */
+  today: string
+}): string | null {
+  const decision = decideSetEndDate({
+    actorIsOwner: input.actor.role === 'owner',
+    targetIsOwner: input.target.role === 'owner',
+    ownerCount: input.owners,
+    targetEndsAt: input.target.endsAt ?? null,
+    nextEndsAt: input.next === '' ? null : input.next,
+    today: input.today,
+  })
+  return decision.ok ? null : decision.reason
+}
+
+/** MXP-001 rule 2: the day the member and the owner both hear about a coming lapse. */
+export function endDateWarnOn(endsAt: string, today: string): string {
+  return lapseWarnings({ endsAt, today }).memberOn
+}
+
+/** How many days before the lapse that warning lands (MXP-001 rule 2). */
+export const END_DATE_WARNING_DAYS_SHOWN = END_DATE_WARNING_DAYS
 
 /** Why this removal cannot happen, or null. A branch is never defaulted (ADX-003 rule 1). */
 export function removalProblem(input: {
@@ -247,16 +286,27 @@ export function joinSwitchProblem(input: {
   return decision.ok ? null : decision.reason
 }
 
-/** The exact record a domain owner adds for each verification method (INV-004 rule 2). */
+/**
+ * The exact record a domain owner adds for each verification method (INV-004 rule 2).
+ *
+ * The DNS name and value come from the one builder in `admin/domains`, so the join claim and the
+ * workspace claim cannot drift into two names that look the same. `previousName` is the name this
+ * claim used to be published under: still accepted, and the panel says so.
+ */
 export function verificationRecord(
   method: (typeof DOMAIN_VERIFICATION_METHODS)[number],
   domain: string,
   token: string,
-): { name: string; value: string } {
+): { name: string; value: string; previousName: string | null } {
+  const proof = dnsProof({ claim: 'join', domain, token })
   if (method === 'dns-txt') {
-    return { name: `_learning-hub.${domain}`, value: `lh-verify=${token}` }
+    return { name: proof.name, value: proof.value, previousName: proof.previousNames[0] ?? null }
   }
-  return { name: `https://${domain}/.well-known/learning-hub-verify.txt`, value: token }
+  return {
+    name: `https://${domain}/.well-known/learning-hub-verify.txt`,
+    value: token,
+    previousName: null,
+  }
 }
 
 /** The three removal branches, in the order the dialog offers them (ADX-003 rule 1). */

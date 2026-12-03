@@ -32,6 +32,7 @@ import { getSharedAudioContext } from '../lib/audio-graph'
 import { hapticLight, hapticMedium } from '../platform/haptics'
 import { ConceptInspectorHUD } from '../ui/ConceptInspectorHUD'
 import { cx } from '../ui/cx'
+import { MotionSurface } from '@/motion'
 
 export interface ConstellationStudioProps {
   initialNodes?: ConstellationNode[]
@@ -576,26 +577,49 @@ export function ConstellationStudio({
     playCelestialTone(660)
   }
 
+  // The browser's own fullscreen can be left with Esc or the system gesture, so
+  // the button's state follows it instead of drifting out of sync.
+  useEffect(() => {
+    const onFullscreenChange = () =>
+      setIsFullscreen(document.fullscreenElement === containerRef.current)
+    document.addEventListener('fullscreenchange', onFullscreenChange)
+    return () => document.removeEventListener('fullscreenchange', onFullscreenChange)
+  }, [])
+
   const toggleFullscreen = () => {
-    if (!containerRef.current) return
-    if (!document.fullscreenElement) {
-      containerRef.current.requestFullscreen().catch(() => {})
-      setIsFullscreen(true)
-    } else {
-      document.exitFullscreen().catch(() => {})
+    const el = containerRef.current
+    if (!el) return
+    if (isFullscreen) {
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => {})
       setIsFullscreen(false)
+      return
     }
+    setIsFullscreen(true)
+    // iPhone Safari has no element fullscreen at all and a desktop browser can
+    // refuse it. The overlay classes carry the layout either way, so a refusal
+    // is not an error: the studio still fills the screen it can see.
+    if (typeof el.requestFullscreen === 'function') el.requestFullscreen().catch(() => {})
   }
 
   return (
     <div
       ref={containerRef}
       className={cx(
-        'relative flex flex-col overflow-hidden rounded-3xl border border-white/10 bg-slate-950 shadow-2xl transition-all',
-        isFullscreen ? 'h-screen w-screen rounded-none' : 'min-h-[640px] w-full',
+        // No `relative` here: it and `fixed` both set position, and which one wins
+        // is the order in the stylesheet, not the order in this list. The
+        // fullscreen branch is the one that has to win.
+        'flex flex-col overflow-hidden rounded-3xl border border-white/10 shadow-2xl transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
+        // `fixed inset-0` + dvh: in the browser's own fullscreen the element
+        // already covers the screen, and without it (iOS) the studio becomes a
+        // real overlay instead of a page-tall box that scrolls under the
+        // address bar. w-full, not w-screen: 100vw counts the scrollbar.
+        isFullscreen
+          ? 'fixed inset-0 z-50 h-[100dvh] w-full rounded-none bg-[#0a0a0b]'
+          : 'relative min-h-[640px] w-full bg-slate-950',
         className,
       )}
     >
+      <MotionSurface id="studio.constellation" className="flex flex-1 flex-col">
       {/* Top Studio Toolbar */}
       <div className="relative z-20 flex flex-wrap items-center justify-between gap-3 border-b border-white/10 bg-slate-900/80 px-6 py-4 backdrop-blur-md">
         <div className="flex items-center gap-3">
@@ -606,7 +630,7 @@ export function ConstellationStudio({
             <h2 className="text-sm font-bold text-white tracking-tight">
               Concept Constellation Workbench
             </h2>
-            <p className="text-[11px] text-faint">
+            <p className="text-11 text-faint">
               Interactive n-body knowledge graph with 3D celestial orbit & optimal path traversal
             </p>
           </div>
@@ -622,7 +646,7 @@ export function ConstellationStudio({
                 hapticLight()
               }}
               className={cx(
-                'flex items-center gap-1.5 rounded-lg px-2.5 py-1 font-medium transition-all',
+                'flex items-center gap-1.5 rounded-lg px-2.5 py-1 font-medium transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
                 viewMode === '2d'
                   ? 'bg-indigo-600 text-white shadow-sm'
                   : 'text-faint hover:text-white',
@@ -638,7 +662,7 @@ export function ConstellationStudio({
                 hapticLight()
               }}
               className={cx(
-                'flex items-center gap-1.5 rounded-lg px-2.5 py-1 font-medium transition-all',
+                'flex items-center gap-1.5 rounded-lg px-2.5 py-1 font-medium transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
                 viewMode === '3d'
                   ? 'bg-indigo-600 text-white shadow-sm'
                   : 'text-faint hover:text-white',
@@ -654,7 +678,7 @@ export function ConstellationStudio({
             type="button"
             onClick={() => setIsPhysicsActive((p) => !p)}
             className={cx(
-              'flex h-8 items-center gap-1.5 rounded-xl border px-2.5 text-xs font-semibold transition-all',
+              'flex h-8 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 items-center gap-1.5 rounded-xl border px-2.5 text-xs font-semibold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
               isPhysicsActive
                 ? 'border-emerald-500/30 bg-emerald-500/10 text-status-success-text'
                 : 'border-white/10 bg-white/5 text-faint',
@@ -674,7 +698,7 @@ export function ConstellationStudio({
             type="button"
             onClick={() => setShowControls((p) => !p)}
             className={cx(
-              'flex h-8 items-center gap-1.5 rounded-xl border px-2.5 text-xs font-semibold transition-all',
+              'flex h-8 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 items-center gap-1.5 rounded-xl border px-2.5 text-xs font-semibold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
               showControls
                 ? 'border-indigo-500/40 bg-indigo-600/30 text-indigo-200'
                 : 'border-white/10 bg-white/5 text-faint hover:text-white',
@@ -689,7 +713,7 @@ export function ConstellationStudio({
           <button
             type="button"
             onClick={() => setSoundEnabled((p) => !p)}
-            className="flex h-8 w-8 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-faint hover:text-white transition-all"
+            className="flex h-8 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 w-8 items-center justify-center rounded-xl border border-white/10 bg-white/5 text-faint hover:text-white transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
             title="Toggle Celestial Soundscape"
           >
             {soundEnabled ? (
@@ -725,7 +749,7 @@ export function ConstellationStudio({
 
         {/* Floating Concept Inspector HUD */}
         {selectedNode && (
-          <div className="absolute top-4 right-4 z-30 w-80 max-w-[calc(100%-2rem)]">
+          <div className="absolute top-4 end-4 z-30 w-80 max-w-[calc(100%-2rem)]">
             <ConceptInspectorHUD
               conceptId={selectedNode.id}
               title={selectedNode.title}
@@ -743,7 +767,7 @@ export function ConstellationStudio({
 
         {/* Physics Tuning Controls Overlay */}
         {showControls && (
-          <div className="absolute top-4 left-4 z-30 w-72 rounded-2xl border border-white/10 bg-slate-900/90 p-4 shadow-2xl backdrop-blur-xl text-xs space-y-3">
+          <div className="absolute top-4 start-4 z-30 w-72 rounded-2xl border border-white/10 bg-slate-900/90 p-4 shadow-2xl backdrop-blur-xl text-xs space-y-3">
             <div className="flex items-center justify-between border-b border-white/5 pb-2">
               <span className="font-bold text-white flex items-center gap-1.5">
                 <Sliders className="h-3.5 w-3.5 text-indigo-400" /> Physics Tuning
@@ -757,7 +781,7 @@ export function ConstellationStudio({
               </button>
             </div>
             <div className="space-y-1">
-              <div className="flex justify-between text-[11px] text-faint">
+              <div className="flex justify-between text-11 text-faint">
                 <span>Repulsion</span>
                 <span className="font-mono text-slate-200">{physicsConfig.repulsionConstant}</span>
               </div>
@@ -777,7 +801,7 @@ export function ConstellationStudio({
               />
             </div>
             <div className="space-y-1">
-              <div className="flex justify-between text-[11px] text-faint">
+              <div className="flex justify-between text-11 text-faint">
                 <span>Spring Tension</span>
                 <span className="font-mono text-slate-200">
                   {physicsConfig.springStiffness.toFixed(3)}
@@ -799,7 +823,7 @@ export function ConstellationStudio({
               />
             </div>
             <div className="space-y-1">
-              <div className="flex justify-between text-[11px] text-faint">
+              <div className="flex justify-between text-11 text-faint">
                 <span>Friction Damping</span>
                 <span className="font-mono text-slate-200">
                   {physicsConfig.dampingRatio.toFixed(2)}
@@ -825,14 +849,14 @@ export function ConstellationStudio({
 
         {/* Bottom Path Simulator Panel */}
         {activeLearningPath && (
-          <div className="absolute bottom-4 left-4 right-4 z-30 rounded-2xl border border-white/10 bg-slate-900/90 p-4 shadow-2xl backdrop-blur-xl">
+          <div className="absolute bottom-4 start-4 end-4 z-30 rounded-2xl border border-white/10 bg-slate-900/90 p-4 shadow-2xl backdrop-blur-xl">
             <div className="flex items-center justify-between mb-3">
               <div className="flex items-center gap-2">
                 <Compass className="h-4 w-4 text-status-info-text" />
                 <h4 className="text-xs font-bold text-white tracking-tight">
                   Learning Route: {activeLearningPath.targetTitle}
                 </h4>
-                <span className="rounded-full bg-sky-500/10 border border-sky-500/30 px-2 py-0.5 text-[10px] font-semibold text-status-info-text">
+                <span className="rounded-full bg-sky-500/10 border border-sky-500/30 px-2 py-0.5 text-10 font-semibold text-status-info-text">
                   {activeLearningPath.totalEstimatedMinutes} min total
                 </span>
               </div>
@@ -851,12 +875,12 @@ export function ConstellationStudio({
                   key={step.conceptId}
                   className="panel-inset flex shrink-0 items-center gap-2 px-3 py-2 text-xs"
                 >
-                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-indigo-600/30 font-mono text-[10px] font-bold text-indigo-300">
+                  <span className="flex h-5 w-5 items-center justify-center rounded-full bg-indigo-600/30 font-mono text-10 font-bold text-indigo-300">
                     {step.stepIndex}
                   </span>
                   <div>
                     <p className="font-semibold text-slate-200">{step.title}</p>
-                    <p className="text-[10px] text-faint">
+                    <p className="text-10 text-faint">
                       {step.recommendedModality.replace('_', ' ')} • {step.estimatedMinutes}m
                     </p>
                   </div>
@@ -898,6 +922,7 @@ export function ConstellationStudio({
           </div>
         ) : null}
       </div>
+      </MotionSurface>
     </div>
   )
 }

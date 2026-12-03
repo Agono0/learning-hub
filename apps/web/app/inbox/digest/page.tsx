@@ -8,12 +8,12 @@
  * so the boundary is the user's midnight, not the server's. Reads through
  * /api/capture/organize/digest.
  */
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { createTranslator } from '@learning-hub/core'
 import { apiGet } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, EmptyState, PageHeader, TextField, useToast } from '@/ui'
+import { PlatformDigestPanel } from '@/components/PlatformDigestPanel'
 
 interface DigestGroup {
   course: string
@@ -51,7 +51,7 @@ const dayString = (d: Date) =>
 
 export default function InboxDigestPage() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t, dir } = useMemo(() => createTranslator(locale), [locale])
+  const { t, dir } = useAppTranslator(locale)
   const { toast } = useToast()
 
   const [period, setPeriod] = useState<'daily' | 'weekly'>('daily')
@@ -92,7 +92,7 @@ export default function InboxDigestPage() {
   }
 
   return (
-    <main dir={dir} className="mx-auto max-w-2xl space-y-4 p-4">
+    <div dir={dir} className="mx-auto max-w-2xl space-y-4 p-4">
       <PageHeader title={t('capdg.title')} subtitle={t('capdg.subtitle')} />
 
       <div className={`flex flex-wrap items-center gap-2 p-3 ${GLASS}`}>
@@ -199,6 +199,9 @@ export default function InboxDigestPage() {
             ))}
         </>
       )}
-    </main>
+
+      {/* The other half of a digest: what the weekly summary says and where it goes (unit C6). */}
+      <PlatformDigestPanel />
+    </div>
   )
 }

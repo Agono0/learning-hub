@@ -7,10 +7,10 @@
  * about what a log without values is still good for.
  */
 import { useEffect, useState } from 'react'
-import { createTranslator } from '@learning-hub/core'
 import { EyeOff, FileText, ScrollText } from 'lucide-react'
 import { Badge, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
 import { apiGet } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface PolicyRow {
   field: string
@@ -27,7 +27,7 @@ interface PolicyBody {
 }
 
 export function LogRedactionAudit({ locale = 'en' }: { locale?: string }) {
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const [body, setBody] = useState<PolicyBody | null>(null)
   const [failed, setFailed] = useState(false)
 
@@ -38,7 +38,7 @@ export function LogRedactionAudit({ locale = 'en' }: { locale?: string }) {
   }, [])
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-6">
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-6">
       <PageHeader
         title={t('logs.title')}
         subtitle={t('logs.subtitle')}
@@ -107,6 +107,6 @@ export function LogRedactionAudit({ locale = 'en' }: { locale?: string }) {
           </Callout>
         </>
       )}
-    </main>
+    </div>
   )
 }

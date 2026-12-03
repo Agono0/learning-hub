@@ -87,7 +87,7 @@ export function decideInviteCreate(input: {
   role: string
   expiryDays?: number
   now: string
-  existingMember: { state: string } | null
+  existingMember: { state: string; deactivated?: boolean } | null
   pendingInvite: boolean
 }): InviteCreateDecision {
   if (!isValidEmail(input.email)) {
@@ -101,6 +101,12 @@ export function decideInviteCreate(input: {
   }
   if (!BUILTIN_ROLES.includes(input.role as BuiltinRole)) {
     return { ok: false, reason: `unknown role "${input.role}"` }
+  }
+  if (input.existingMember && input.existingMember.deactivated) {
+    return {
+      ok: false,
+      reason: `${maskAddress(input.email)} is a deactivated member; reactivate them instead of inviting`,
+    }
   }
   if (input.existingMember && input.existingMember.state === 'active') {
     return {

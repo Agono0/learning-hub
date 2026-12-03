@@ -9,6 +9,8 @@ import {
   residencyRow,
   supportAccessEvent,
 } from '../src/admin/residency'
+import { createTranslator } from '../src/i18n/index'
+const en = createTranslator('en').t
 
 describe('data residency (DRS-001 and DRS-002)', () => {
   it('pins a workspace to a region the deployment runs, with its date', () => {
@@ -33,7 +35,8 @@ describe('data residency (DRS-001 and DRS-002)', () => {
     const row = residencyRow(assignedRegion({ measured: 'us-east', assignedOn: '2025-02-02' }))
     expect(row.line).toContain('assigned')
     expect(row.line).toContain('2025-02-02')
-    expect(row.line).toContain('before regions were chosen')
+    // The row composes its sentence around the region and date, so only the tail of the catalog value is contiguous.
+    expect(row.line).toContain(en('admin.residency.assigned').replace('assigned', '').trim())
   })
 
   it('states what the pin covers and every exception on the same row', () => {

@@ -23,6 +23,7 @@ import {
 import { SectionHeader } from '@/components/ui/section-header'
 import { Toggle } from '@/ui'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 type T = ReturnType<typeof createTranslator>['t']
 
@@ -118,7 +119,7 @@ export function SoundControlsView({ values, locale, t, onChange }: SoundControls
 /** Container: reads and writes the registry ids the sound rules read. */
 export function SoundControls() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const start = useStoredSetting<boolean>('focus.cue.start') as boolean
   const end = useStoredSetting<boolean>('focus.cue.end') as boolean
   const milestone = useStoredSetting<boolean>('focus.cue.milestone') as boolean

@@ -27,8 +27,15 @@ export const NATIVE_ORIGINS: readonly string[] = [
 /** Methods that cannot carry a body, so the content-type rule does not apply. */
 export const SAFE_METHODS: readonly string[] = ['GET', 'HEAD', 'OPTIONS']
 
-/** Liveness path served without a token. */
+/** Liveness path served without a token: the body is `{"ok":true}` and nothing else. */
 export const LIVENESS_PATH = '/healthz'
+
+/**
+ * Readiness path served without a token. The body is `{"ok":true|false}` and the status code is the
+ * answer, so it names no dependency and carries no version; that is why it may answer unauthenticated
+ * (REL-2610) while `/ready`, which reports the checks, may not.
+ */
+export const READINESS_PATH = '/readyz'
 
 export interface GuardConfig {
   /** Extra hostnames served besides loopback and IP literals. `host:port` also pins the port. */
@@ -41,7 +48,12 @@ export interface GuardConfig {
   token?: string
   /** True when the server listens beyond loopback (from the bind address, not the env). */
   exposed?: boolean
-  /** Opt-out: serve every request without a token even when exposed. */
+  /**
+   * Opt-out: serve requests that carry no token even when the bind is exposed, instead of refusing
+   * every one of them. It is not an exemption from a configured token: `LEARNING_HUB_API_TOKEN` is
+   * always checked. Setting both is a contradictory configuration, and the strict reading is the one
+   * that cannot leak a server, so the token wins.
+   */
   allowUnauthenticated?: boolean
   /** Opt-out: accept any Content-Type on writes. */
   allowAnyContentType?: boolean
@@ -134,11 +146,15 @@ export function isJsonContentType(value: string | null | undefined): boolean {
   return type === 'application/json' || /^application\/[\w.+-]+\+json$/.test(type)
 }
 
-/** True when this request needs a bearer token at all. */
+/**
+ * True when a bearer token is required.
+ *
+ * A configured token is always checked. `allowUnauthenticated` is not an exemption from it: that
+ * opt-out answers the refusal an exposed bind with no token gets, which is a different rule. The
+ * server enforces it this way and this states the same thing; the flag's name reads wider than it is.
+ */
 export function requiresToken(config: GuardConfig): boolean {
-  if (!config.token) return false
-  if (config.allowUnauthenticated) return false
-  return true
+  return Boolean(config.token)
 }
 
 /**

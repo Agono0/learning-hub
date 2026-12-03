@@ -63,6 +63,7 @@ export const ROUTE_TITLE_KEYS: Readonly<Record<string, string>> = {
   '/diagnostics': 'shell.nav.diagnostics',
   '/diagnostics/capacity': 'route.title.diagnostics.capacity',
   '/diagnostics/spec-honesty': 'route.title.diagnostics.spec-honesty',
+  '/diagnostics/platform-edges': 'route.title.diagnostics.platformEdges',
   '/difficulty': 'shell.nav.difficulty',
   '/dual-coding': 'shell.nav.dual-coding',
   '/dual-process': 'shell.nav.dual-process',
@@ -82,6 +83,7 @@ export const ROUTE_TITLE_KEYS: Readonly<Record<string, string>> = {
   '/file-quarantine': 'shell.nav.file-quarantine',
   '/flexibility': 'shell.nav.flexibility',
   '/focus': 'shell.nav.focus',
+  '/focus/goals': 'focusGoal.title',
   '/forms': 'route.title.forms',
   '/free-recall': 'shell.nav.free-recall',
   '/games': 'shell.nav.games',
@@ -146,6 +148,7 @@ export const ROUTE_TITLE_KEYS: Readonly<Record<string, string>> = {
   '/sessions': 'shell.nav.sessions',
   '/settings': 'shell.nav.settings',
   '/settings/deletions': 'route.title.settings.deletions',
+  '/settings/device': 'route.title.settings.device',
   '/settings/developer': 'route.title.settings.developer',
   '/settings/devices': 'route.title.settings.devices',
   '/settings/log-redaction': 'route.title.settings.log-redaction',
@@ -154,6 +157,7 @@ export const ROUTE_TITLE_KEYS: Readonly<Record<string, string>> = {
   '/settings/platform-runtime': 'route.title.settings.platform-runtime',
   '/settings/privacy': 'route.title.settings.privacy',
   '/settings/security': 'security.title',
+  '/settings/admin': 'admin.title',
   '/settings/residency': 'route.title.settings.residency',
   '/settings/storage': 'route.title.settings.storage',
   '/settings/telemetry': 'route.title.settings.telemetry',
@@ -211,8 +215,10 @@ export const EXCLUDED_ROUTES: Readonly<Record<string, string>> = {
 
 /** Routes that export their own Next.js `metadata` and keep it. */
 export const OWN_METADATA_ROUTES: readonly string[] = [
+  '/review-ahead',
   '/anchored',
   '/argumentation',
+  '/card-schedule',
   '/inquiry',
   '/reciprocal-teaching',
 ]

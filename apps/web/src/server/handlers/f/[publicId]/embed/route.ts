@@ -17,7 +17,7 @@
  * says so, not a blank frame (rule 6).
  */
 import { getFormByPublicId, readFormEmbed } from '@learning-hub/db'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+import { createAppTranslator } from '@/lib/app-translator'
 import {
   embedDecision,
   escapeHtml,
@@ -101,7 +101,7 @@ export const GET = withRoute(async (req: Request) => {
   const form = getFormByPublicId(publicId)
   const formLanguage = (form?.settings as { language?: string } | undefined)?.language
   const language: 'en' | 'ar' = formLanguage === 'ar' ? 'ar' : 'en'
-  const { t } = createTranslator(language)
+  const { t } = createAppTranslator(language, 'latn')
   const words = {
     unavailable: t('l7.embed.unavailable'),
     file: t('l7.embed.unavailable.file'),

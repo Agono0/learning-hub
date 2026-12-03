@@ -53,7 +53,7 @@ export function CacheControlsView({
       {
         target: 'queued',
         label: copy.text('storageQueued'),
-        value: formatCacheNumber(sizes.queuedInstalls, lang),
+        value: formatCacheNumber(sizes.queuedInstalls),
         note: copy.text('storageQueuedNote'),
         disabled: sizes.queuedInstalls === 0,
       },
@@ -94,7 +94,7 @@ export function CacheControlsView({
               {sizes.queuedInstalls === 1
                 ? copy.text('storageConfirmQueuedOne')
                 : copy.text('storageConfirmQueued', {
-                    n: formatCacheNumber(sizes.queuedInstalls, lang),
+                    n: formatCacheNumber(sizes.queuedInstalls),
                   })}
             </p>
             <div className="mt-2 flex flex-wrap gap-2">

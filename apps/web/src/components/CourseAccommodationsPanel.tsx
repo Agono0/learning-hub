@@ -7,9 +7,11 @@
  * about their own accommodation, can ask for a review, and can hide the line from their own view.
  */
 import React, { useCallback, useEffect, useState } from 'react'
+import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface ExtensionRow {
   id: string
@@ -88,7 +90,7 @@ export function limitsPairs(t: ReturnType<typeof createTranslator>) {
 }
 
 export function LimitsBlock({ locale = 'en' }: { locale?: string }) {
-  const t = createTranslator(locale)
+  const t = useAppTranslator(locale)
   return (
     <section className="space-y-1" data-testid="limits-block">
       <h3 className="text-sm font-medium">{t.t('l9.lim.title')}</h3>
@@ -121,7 +123,7 @@ export function CourseAccommodationsPanel({
   learnerId?: string | null
   locale?: string
 }) {
-  const t = createTranslator(locale)
+  const t = useAppTranslator(locale)
   const [ext, setExt] = useState<ExtensionView | null>(null)
   const [acc, setAcc] = useState<AccommodationView | null>(null)
   const [line, setLine] = useState<string | null>(null)
@@ -353,7 +355,8 @@ export function CourseAccommodationsPanel({
                       className="flex flex-wrap items-center gap-2 rounded-2xl border border-white/10 bg-white/5 px-4 py-2 text-xs"
                     >
                       <span className="min-w-0 flex-1">
-                        {row.userId} · {new Date(row.dueAt).toLocaleDateString()} ·{' '}
+                        {row.userId} ·{' '}
+                        {formatMoment(new Date(row.dueAt), currentAppLocale(), 'date') ?? ''} ·{' '}
                         {t.t(`l9.ext.reason.${row.reason}`)}
                         {row.affectsCompletion ? ` · ${t.t('l9.ext.affects')}` : ''}
                         {row.withdrawnAt === null ? '' : ` · ${t.t('l9.ext.withdrawn')}`}

@@ -12,6 +12,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { ownerHeaders, ownerActorId } from './helpers/principal'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+const en = createTranslator('en').t
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-embed-q-')), 'embedq.db')
 
@@ -150,7 +152,7 @@ describe('the single-question page', () => {
     const res = await h.question.GET(new Request(url(`/api/f/${publicId}/q/${conditionalField}`)))
     const html = await res.text()
     expect(html).toContain('This question cannot be embedded on its own')
-    expect(html).toContain('only appears when an earlier answer calls for it')
+    expect(html).toContain(en('l7.embed.q.refused.conditional'))
   })
 
   it('refuses every question when nobody may embed the form (rule 5)', async () => {

@@ -7,8 +7,7 @@
  * shows one short line under it until they fix it. Nothing is fetched, previewed, counted or
  * checked, and no address is opened except by the person's own press.
  */
-import React, { useMemo, useState } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+import React, { useState } from 'react'
 import {
   LINKS_ADD_KEY,
   LINKS_ADDRESS_KEY,
@@ -22,6 +21,7 @@ import {
   type LinkRow,
 } from '@learning-hub/core/blocks/link-list'
 import { cx } from '@/ui/cx'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function LinkListBlock({
   rows,
@@ -36,7 +36,7 @@ export function LinkListBlock({
   locked?: boolean
   onChange: (rows: LinkRow[]) => void
 }) {
-  const { t, dir } = useMemo(() => createTranslator(locale), [locale])
+  const { t, dir } = useAppTranslator(locale)
   const view = linkListView(rows)
   const [editing, setEditing] = useState<number | null>(null)
 
@@ -78,7 +78,7 @@ export function LinkListBlock({
                 type="button"
                 onClick={() => setEditing(null)}
                 data-link-done
-                className="rounded-lg px-1.5 py-0.5 text-[11px] text-tertiary hover:bg-neutral-900/5 focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none dark:hover:bg-white/5"
+                className="rounded-lg px-1.5 py-0.5 text-11 text-tertiary hover:bg-neutral-900/5 focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none dark:hover:bg-white/5"
               >
                 {t(LINKS_DONE_KEY)}
               </button>
@@ -106,7 +106,7 @@ export function LinkListBlock({
                   onClick={() => setEditing(index)}
                   aria-label={t(LINKS_EDIT_KEY)}
                   data-link-edit
-                  className="rounded-lg px-1 py-0.5 text-[11px] text-tertiary opacity-0 transition-opacity hover:bg-neutral-900/5 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none group-hover/row:opacity-100 dark:hover:bg-white/5"
+                  className="rounded-lg px-1 py-0.5 text-11 text-tertiary opacity-0 transition-opacity hover:bg-neutral-900/5 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none group-hover/row:opacity-100 dark:hover:bg-white/5"
                 >
                   <span aria-hidden>✎</span>
                 </button>
@@ -114,7 +114,7 @@ export function LinkListBlock({
             </div>
           )}
           {row.notice && (
-            <p dir={dir} data-link-notice className="mt-0.5 text-[11px] text-tertiary">
+            <p dir={dir} data-link-notice className="mt-0.5 text-11 text-tertiary">
               {t(row.notice)}
             </p>
           )}
@@ -126,7 +126,7 @@ export function LinkListBlock({
           onClick={() => onChange(addLinkRow(rows))}
           data-link-add
           className={cx(
-            'rounded-lg px-1.5 py-0.5 text-[11px] text-tertiary',
+            'rounded-lg px-1.5 py-0.5 text-11 text-tertiary',
             'hover:bg-neutral-900/5 focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none dark:hover:bg-white/5',
           )}
         >

@@ -5,6 +5,7 @@
  * Supports lecture transcripts, academic papers, syntax codebases, and markdown study notes.
  */
 import { useEffect, useState } from 'react'
+import { formatAppNumber } from '@/lib/format'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import {
   BookOpen,
@@ -30,6 +31,7 @@ import {
   TextArea,
   TextField,
 } from '@/ui'
+import { formatAppNumber } from '@/lib/format'
 
 export type IngestMediaType = 'youtube' | 'pdf' | 'code' | 'notes'
 
@@ -336,7 +338,7 @@ export function UniversalIngestStudio() {
 
           <div className="flex items-center justify-between pt-2">
             <span className="text-xs text-tertiary">
-              {rawText.length.toLocaleString()} characters ·{' '}
+              {formatAppNumber(rawText.length)} characters ·{' '}
               {rawText.split(/\r?\n/).filter(Boolean).length} lines
             </span>
 
@@ -478,7 +480,7 @@ export function UniversalIngestStudio() {
                           {card.format.toUpperCase()}
                         </Badge>
                         {card.sourceReference ? (
-                          <span className="text-[10px] text-faint font-mono">
+                          <span className="text-10 text-faint font-mono">
                             {card.sourceReference}
                           </span>
                         ) : null}
@@ -509,7 +511,7 @@ export function UniversalIngestStudio() {
                     {isEditing ? (
                       <div className="space-y-2 pt-1 border-t border-neutral-100 dark:border-neutral-800">
                         <div>
-                          <label className="text-[10px] font-semibold text-tertiary uppercase">
+                          <label className="text-10 font-semibold text-tertiary uppercase">
                             Question / Front
                           </label>
                           <textarea
@@ -520,7 +522,7 @@ export function UniversalIngestStudio() {
                           />
                         </div>
                         <div>
-                          <label className="text-[10px] font-semibold text-tertiary uppercase">
+                          <label className="text-10 font-semibold text-tertiary uppercase">
                             Answer / Back
                           </label>
                           <textarea

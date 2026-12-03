@@ -28,7 +28,17 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] A ninth channel asks before replacing.
 - **Test plan:** unit (gain curve and summing with an offline audio context), UI (toggles and meters), manual script (eight channels on a low power phone).
 - **Sources:** our design; existing generators in `packages/core/src/focus-soundscape.ts`.
-- **Baseline:** `[x]` corrected 2026-12-02: `SoundscapeBar.tsx` does not exist in this repo and never did. Playback runs through `apps/web/src/components/ambient/SceneAudioControl.tsx` (mounted at `apps/web/src/components/ambient/SceneScreen.tsx:226`), and a channel model does exist in `packages/core/src/audio/mixer.ts` and the four named layers of the soundscape model.
+- **Baseline:** `[~]` the channel model is built in `packages/core/src/audio/mixer.ts`, the UI is
+  not. Playback runs through `apps/web/src/components/ambient/SceneAudioControl.tsx` (mounted at
+  `apps/web/src/components/ambient/SceneScreen.tsx:226`); `SoundscapeBar.tsx` does not exist in this
+  repo and never did. Built in the channel model: eight channels with the master cap and limiter
+  headroom (`MIXER_LIMITS`, `headroomScale`, `estimatePeakGain`), the perceptual square gain curve,
+  the 80 ms minimum toggle ramp, per channel seeds with `reseedChannels`, stored pan with
+  `panGains` giving constant power left and right, `ChannelFailure` reasons so one failing channel
+  does not block the others, and `addChannel` answering that a ninth channel needs a replacement.
+  Tests: `packages/core/tests/audio-mixer.test.ts`. Open: `apps/web/src/components/ambient/Mixer.tsx`,
+  the `audio-graph.ts` wiring, the per channel level meters, and the replace prompt the ninth
+  channel asks for.
 - **Arabic and RTL:** Channel names are translated; the slider and meter mirror, so the loud end sits on the reading side.
 
 ### AMB-101 Generator contract for synthesized sounds

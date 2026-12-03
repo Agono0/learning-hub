@@ -15,9 +15,7 @@ import {
   PRACTICE_CITIES,
   PRACTICE_METHODS,
   SETTINGS_REGISTRY,
-  createTranslator,
   findCity,
-  formatNumber,
   formatPrayerMinutes,
   prayerTimes,
   PRAYER_NAMES,
@@ -29,10 +27,11 @@ import { Toggle } from '@/ui'
 import { SectionHeader } from '@/components/ui/section-header'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { apiSend } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function PracticeSection() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const enabled = useStoredSetting<boolean>('practice.enabled')
   const method = useStoredSetting<string>('practice.method') as PracticeMethod
   const cityId = useStoredSetting<string>('practice.city')
@@ -79,7 +78,7 @@ export function PracticeSection() {
       try {
         const res = await apiSend<{ count: number }>('/api/habits/practice-off', 'POST', {})
         if (res.count > 0) {
-          setNote(t('habits.practice.removed', { count: formatNumber(res.count, locale) }))
+          setNote(t('habits.practice.removed', { count: res.count }))
         }
       } catch {
         // The switch is already off; the anchors are cleaned on the next try.

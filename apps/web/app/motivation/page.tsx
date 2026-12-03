@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { formatAppNumber } from '@/lib/format'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   Award,
@@ -32,6 +33,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
+import { formatAppNumber } from '@/lib/format'
 
 interface StreakResponse {
   streak: {
@@ -456,7 +458,7 @@ export default function MotivationPage() {
                 {/* Transform-only motion law: progress scales along X instead
                     of animating layout width. */}
                 <div
-                  className="h-full w-full origin-left rounded-full bg-gradient-to-r from-indigo-500 to-emerald-500 transition-transform"
+                  className="h-full w-full origin-left rtl:origin-right rounded-full bg-gradient-to-r rtl:bg-gradient-to-l from-indigo-500 to-emerald-500 transition-transform"
                   style={{
                     transform: `scaleX(${Math.min(100, Math.max(0, g.progressPct)) / 100})`,
                   }}
@@ -686,7 +688,7 @@ function SeasonalStudyPassSection() {
 
         <div className="text-end">
           <div className="text-sm font-bold text-status-warning-text">
-            {seasonXp.toLocaleString()} Season XP
+            {formatAppNumber(seasonXp)} Season XP
           </div>
           <div className="text-xs text-tertiary">
             {percentToNext}% toward Tier {currentTier + 1}
@@ -698,7 +700,7 @@ function SeasonalStudyPassSection() {
       <div className="h-2 w-full rounded-full bg-(--hub-border) overflow-hidden">
         {/* Transform-only motion law: the tier bar scales along X. */}
         <div
-          className="h-full w-full origin-left bg-gradient-to-r from-amber-500 to-indigo-500 transition-transform duration-500"
+          className="h-full w-full origin-left rtl:origin-right bg-gradient-to-r rtl:bg-gradient-to-l from-amber-500 to-indigo-500 transition-transform duration-500"
           style={{ transform: `scaleX(${Math.min(100, Math.max(0, percentToNext)) / 100})` }}
         />
       </div>

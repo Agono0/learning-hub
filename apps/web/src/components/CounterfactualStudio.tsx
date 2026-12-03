@@ -29,6 +29,7 @@ import {
   type CausalReasoningAssessment,
   type CausalCurriculumBridge,
 } from '@learning-hub/core'
+import { MotionSurface } from '@/motion'
 
 export function CounterfactualStudio() {
   const [activeTab, setActiveTab] = useState<'dag' | 'counterfactual' | 'dsep' | 'diagnostics'>(
@@ -125,7 +126,7 @@ export function CounterfactualStudio() {
   const masteryScore = assessment?.overallMasteryScore ?? 85
 
   return (
-    <div className="space-y-6">
+    <MotionSurface id="studio.counterfactual" className="space-y-6">
       {/* Causal Telemetry HUD */}
       <CounterfactualHUD
         ladderLevel={ladderLevel}
@@ -169,7 +170,7 @@ export function CounterfactualStudio() {
                 </p>
               </div>
               <Button onClick={handleRunCounterfactual}>
-                <Play className="h-4 w-4 mr-1.5" />
+                <Play className="h-4 w-4 me-1.5" />
                 Compute Counterfactual
               </Button>
             </div>
@@ -390,7 +391,7 @@ export function CounterfactualStudio() {
                 variant="secondary"
                 onClick={() => setInterventions({ StudyTechnique: 80, SleepRest: 85 })}
               >
-                <RotateCcw className="h-3.5 w-3.5 mr-1" />
+                <RotateCcw className="h-3.5 w-3.5 me-1" />
                 Reset Defaults
               </Button>
             </div>
@@ -473,7 +474,7 @@ export function CounterfactualStudio() {
                         {`${baselineValues.ExamScore} pts`}
                       </div>
                     </div>
-                    <ArrowRight className="h-4 w-4 text-secondary" />
+                    <ArrowRight className="h-4 w-4 text-secondary rtl:-scale-x-100" />
                     <div>
                       <div className="text-xs font-medium text-secondary">
                         Interventional Score P(Y|do(X))
@@ -635,7 +636,7 @@ export function CounterfactualStudio() {
                 </p>
               </div>
               <Button onClick={handleGradeAssessment}>
-                <CheckCircle2 className="h-4 w-4 mr-1.5" />
+                <CheckCircle2 className="h-4 w-4 me-1.5" />
                 Grade Assessment
               </Button>
             </div>
@@ -663,7 +664,7 @@ export function CounterfactualStudio() {
                           <div
                             key={opt.id}
                             onClick={() => handleSelectDiagnosticOption(prob.id, opt.id)}
-                            className={`p-3 rounded-lg border text-xs cursor-pointer transition-all ${
+                            className={`p-3 rounded-lg border text-xs cursor-pointer transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                               isSelected
                                 ? 'bg-indigo-50 dark:bg-indigo-950/40 border-indigo-400 text-strong font-medium'
                                 : 'bg-white dark:bg-(--hub-panel) border-neutral-200 dark:border-(--hub-border) text-secondary hover:border-neutral-300'
@@ -704,6 +705,6 @@ export function CounterfactualStudio() {
           </Panel>
         </div>
       )}
-    </div>
+    </MotionSurface>
   )
 }

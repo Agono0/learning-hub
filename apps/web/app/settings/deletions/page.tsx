@@ -11,11 +11,12 @@
 import React, { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Download, Search, Trash2 } from 'lucide-react'
-import { createTranslator, formatDate, formatTime } from '@learning-hub/core/i18n/index'
+import { formatDate, formatTime } from '@learning-hub/core/i18n/index'
 import { daysLeft, sortByDeletedDesc } from '@learning-hub/core/trash/retention'
 import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet } from '@/lib/transport'
 import { Badge, Button, Callout, EmptyState, PageHeader, Panel, Skeleton, TextField } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface DeletionRow {
   id: string
@@ -29,7 +30,7 @@ interface DeletionRow {
 
 export default function DeletionLogPage() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const [query, setQuery] = useState('')
   const [search, setSearch] = useState('')
 
@@ -48,7 +49,7 @@ export default function DeletionLogPage() {
   const now = new Date().toISOString()
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-6">
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-6">
       <PageHeader title={t('deletions.title')} subtitle={t('deletions.subtitle')} />
       <p className="text-xs text-tertiary">{t('deletions.retention')}</p>
 
@@ -133,6 +134,6 @@ export default function DeletionLogPage() {
           </ul>
         )}
       </Panel>
-    </main>
+    </div>
   )
 }

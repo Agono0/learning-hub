@@ -7,11 +7,11 @@
  * the answer, and every line names the field it came from, so a learner can learn the model instead
  * of trusting a number.
  */
-import { useEffect, useMemo, useState } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+import { useEffect, useState } from 'react'
 import { apiGet } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Callout, Skeleton } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface Step {
   key: string
@@ -27,7 +27,7 @@ interface Explanation {
 
 export function CardExplanation({ cardId }: { cardId: number }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t, dir } = useMemo(() => createTranslator(locale ?? 'en'), [locale])
+  const { t, dir } = useAppTranslator(locale ?? 'en')
   const [state, setState] = useState<
     { kind: 'loading' } | { kind: 'ready'; data: Explanation } | { kind: 'failed' }
   >({ kind: 'loading' })

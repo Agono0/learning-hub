@@ -9,7 +9,11 @@
  * readers get instant redraws with no fades (KNW-371 rule 3).
  */
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import Link from 'next/link'
+import { Network } from 'lucide-react'
 import { layoutForceGraph } from '@learning-hub/core/pages/index'
+import { formatDate } from '@learning-hub/core/i18n/index'
+import { EmptyState } from '@/ui/Feedback'
 import { pagesRequest } from '@/lib/pages-api'
 import { resolveWorkspaceId } from '@/lib/notes-actions'
 import { TimeSlider, dayFloor } from './TimeSlider'
@@ -32,7 +36,15 @@ const FALLBACK: Record<string, string> = {
   'graph.history.continue': 'Keep playing',
   'graph.history.play-reduced-motion': 'Play is off with reduced motion; step the slider by hand.',
   'graph.history.load-failed': 'The history could not be read.',
+  'graph.history.empty.title': 'Nothing to draw yet',
+  'graph.history.empty.body':
+    'This graph draws the links between your pages over time. There are no pages in this space on {date}, so there is nothing to draw.',
+  'graph.history.empty.action': 'Open your notes',
   'graph.history.counts': '{nodes} pages · {links} links',
+  'graph.history.counts.plural':
+    '{pages, plural, =0 {no pages} one {# page} other {# pages}} · {links, plural, =0 {no links} one {# link} other {# links}}',
+  'graph.history.speed-days.plural':
+    '{count, plural, one {# day per second} other {# days per second}}',
   'graph.stats.title': 'Growth',
   'graph.stats.chart': 'Chart',
   'graph.stats.table': 'Table',
@@ -59,9 +71,18 @@ interface AtResponse {
 
 export interface GraphHistoryProps {
   t?: Translate
+  /** BCP 47 tag for the dates on this page. The page passes the reader's stored language. */
+  locale?: string
+  /**
+   * Render seam: start from this range and snapshot instead of waiting for the first fetch. The
+   * page never passes these; the render proof uses them to put the empty state on screen without
+   * a workspace or a database behind it.
+   */
+  initialRange?: { from: number; to: number }
+  initialAt?: AtResponse | null
 }
 
-export function GraphHistory({ t: tProp }: GraphHistoryProps) {
+export function GraphHistory({ t: tProp, locale, initialRange, initialAt }: GraphHistoryProps) {
   const t =
     tProp ??
     ((key: string, vars?: Record<string, string | number>) => {
@@ -70,9 +91,9 @@ export function GraphHistory({ t: tProp }: GraphHistoryProps) {
       return s
     })
   const [workspaceId, setWorkspaceId] = useState<string | null>(null)
-  const [range, setRange] = useState<{ from: number; to: number } | null>(null)
-  const [value, setValue] = useState<number>(Date.now())
-  const [at, setAt] = useState<AtResponse | null>(null)
+  const [range, setRange] = useState<{ from: number; to: number } | null>(initialRange ?? null)
+  const [value, setValue] = useState<number>(initialRange?.to ?? Date.now())
+  const [at, setAt] = useState<AtResponse | null>(initialAt ?? null)
   const [stats, setStats] = useState<GrowthPointRow[]>([])
   const [failed, setFailed] = useState(false)
   const positions = useRef(new Map<string, { x: number; y: number }>())
@@ -161,10 +182,15 @@ export function GraphHistory({ t: tProp }: GraphHistoryProps) {
   return (
     <section aria-label={t('graph.history.title')} className="p-4" data-testid="graph-history">
       <h2 className="text-lg font-semibold">{t('graph.history.title')}</h2>
-      {failed && <p className="mt-2 text-sm text-rose-600">{t('graph.history.load-failed')}</p>}
+      {failed && (
+        <p role="alert" className="mt-2 text-sm text-rose-600">
+          {t('graph.history.load-failed')}
+        </p>
+      )}
       <div className="mt-3">
         <TimeSlider
           t={t}
+          locale={locale}
           from={range.from}
           to={range.to}
           value={value}
@@ -177,7 +203,7 @@ export function GraphHistory({ t: tProp }: GraphHistoryProps) {
       </div>
       {at && (
         <p className="mt-2 text-xs text-gray-500" aria-live="polite">
-          {t('graph.history.counts', { nodes: at.nodes.length, links: at.links.length })}
+          {t('graph.history.counts.plural', { pages: at.nodes.length, links: at.links.length })}
         </p>
       )}
       {at && at.nodes.length > 0 && (
@@ -191,14 +217,16 @@ export function GraphHistory({ t: tProp }: GraphHistoryProps) {
             const a = xy(l.sourceId)
             const b = xy(l.targetId)
             if (!a || !b) return null
-            return <line key={i} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="#6b7280" />
+            return (
+              <line key={i} x1={a.x} y1={a.y} x2={b.x} y2={b.y} stroke="var(--text-tertiary)" />
+            )
           })}
           {at.nodes.map((n) => {
             const p = xy(n.id)
             if (!p) return null
             return (
               <g key={n.id}>
-                <circle cx={p.x} cy={p.y} r={6} fill="#2563eb" />
+                <circle cx={p.x} cy={p.y} r={6} fill="var(--ac-text)" />
                 <text x={p.x + 9} y={p.y + 4} fontSize={11} fill="currentColor">
                   {n.title}
                 </text>
@@ -206,6 +234,26 @@ export function GraphHistory({ t: tProp }: GraphHistoryProps) {
             )
           })}
         </svg>
+      )}
+      {at && at.nodes.length === 0 && (
+        <div className="mt-4">
+          <EmptyState
+            icon={<Network className="size-8" aria-hidden />}
+            title={t('graph.history.empty.title')}
+            action={
+              <Link
+                href="/notes"
+                className="text-sm font-medium text-ac-text underline-offset-4 hover:underline"
+              >
+                {t('graph.history.empty.action')}
+              </Link>
+            }
+          >
+            {t('graph.history.empty.body', {
+              date: formatDate(new Date(value), locale ?? 'en'),
+            })}
+          </EmptyState>
+        </div>
       )}
       {stats.length > 0 && (
         <div className="mt-4">
