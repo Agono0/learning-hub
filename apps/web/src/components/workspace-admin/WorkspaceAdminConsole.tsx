@@ -212,7 +212,9 @@ export function WorkspaceAdminConsole() {
               .then((body) => {
                 const renamed = body.workspace?.name ?? name
                 setWorkspaces((list) =>
-                  list ? list.map((w) => (w.id === workspace.id ? { ...w, name: renamed } : w)) : list,
+                  list
+                    ? list.map((w) => (w.id === workspace.id ? { ...w, name: renamed } : w))
+                    : list,
                 )
                 setIdentityNotice(t('l7.admin.identity.renamed', { name: renamed }))
               })

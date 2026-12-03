@@ -110,7 +110,9 @@ export function SecurityPolicyPanel({ locale = 'en' }: { locale?: string }) {
     queryKey: [...SETTINGS_KEY, workspaceId],
     enabled: workspaceId !== null,
     queryFn: () =>
-      apiGet<SettingsPayload>(`/api/admin/settings?workspaceId=${encodeURIComponent(workspaceId!)}`),
+      apiGet<SettingsPayload>(
+        `/api/admin/settings?workspaceId=${encodeURIComponent(workspaceId!)}`,
+      ),
   })
 
   const members = useQuery<{ members: MemberRow[]; selfMemberId: string | null }>({
@@ -163,24 +165,34 @@ export function SecurityPolicyPanel({ locale = 'en' }: { locale?: string }) {
     )
   }
 
-  const self = members.data.members.find((member) => member.id === members.data.selfMemberId) ?? null
+  const self =
+    members.data.members.find((member) => member.id === members.data.selfMemberId) ?? null
   const actorId = members.data.selfMemberId ?? ''
   const isOwner = self?.role === 'owner'
   // This build stores no per-member second-factor flag, so the count the grace line states is every
   // member. The screen says so rather than implying a factor census it cannot take.
   const membersWithoutFactor = members.data.members.length
 
-  const twoFactor = current<TwoFactor>('security.twoFactor', defaults('security.twoFactor', {
-    required: false,
-    graceDays: 14,
-  }))
-  const sso = current<Sso>('security.sso', defaults('security.sso', {
-    protocol: 'saml',
-    active: false,
-  }))
-  const allowlist = current<IpAllowlist>('security.ipAllowlist', defaults('security.ipAllowlist', {
-    entries: [],
-  }))
+  const twoFactor = current<TwoFactor>(
+    'security.twoFactor',
+    defaults('security.twoFactor', {
+      required: false,
+      graceDays: 14,
+    }),
+  )
+  const sso = current<Sso>(
+    'security.sso',
+    defaults('security.sso', {
+      protocol: 'saml',
+      active: false,
+    }),
+  )
+  const allowlist = current<IpAllowlist>(
+    'security.ipAllowlist',
+    defaults('security.ipAllowlist', {
+      entries: [],
+    }),
+  )
   const entries = allowlist.entries.map(asEntry)
   const session = current<SessionPolicyValue>(
     'security.session',
@@ -276,7 +288,8 @@ export function SecurityPolicyPanel({ locale = 'en' }: { locale?: string }) {
   }
 
   const addressDecision = decideRequest({ clientAddress: checkAddress, entries })
-  const inside = checkAddress === '' ? null : entries.find((e) => addressInCidr(checkAddress, e.cidr))
+  const inside =
+    checkAddress === '' ? null : entries.find((e) => addressInCidr(checkAddress, e.cidr))
   const passwordCheck =
     candidate === ''
       ? null
@@ -321,11 +334,7 @@ export function SecurityPolicyPanel({ locale = 'en' }: { locale?: string }) {
             label={t('security.twoFactor.required')}
             onChange={(required) => setTwoFactor(required)}
           />
-          <Toggle
-            checked={hasFactor}
-            label={t('c8.sec.hasFactor')}
-            onChange={setHasFactor}
-          />
+          <Toggle checked={hasFactor} label={t('c8.sec.hasFactor')} onChange={setHasFactor} />
           {!hasFactor && !twoFactor.required ? (
             <p className="text-xs text-[var(--text-muted)]">{t('c8.sec.factorRequired')}</p>
           ) : null}
@@ -344,9 +353,7 @@ export function SecurityPolicyPanel({ locale = 'en' }: { locale?: string }) {
             <p className="text-sm">{t('c8.sec.statusNotRequired')}</p>
           ) : (
             <p className="text-sm">
-              <Badge tone={status.state === 'grace' ? 'warning' : 'danger'}>
-                {status.state}
-              </Badge>{' '}
+              <Badge tone={status.state === 'grace' ? 'warning' : 'danger'}>{status.state}</Badge>{' '}
               {status.settingsRow.line}
             </p>
           )}
@@ -466,9 +473,7 @@ export function SecurityPolicyPanel({ locale = 'en' }: { locale?: string }) {
         >
           {TIMEOUT_OPTIONS_HOURS.map((hours) => (
             <option key={hours} value={hours}>
-              {hours === 0
-                ? t('security.session.browser')
-                : t('security.session.hours', { hours })}
+              {hours === 0 ? t('security.session.browser') : t('security.session.hours', { hours })}
             </option>
           ))}
         </SelectField>,
@@ -485,9 +490,7 @@ export function SecurityPolicyPanel({ locale = 'en' }: { locale?: string }) {
             min={PASSWORD_POLICY_RULES['min-length'].min}
             max={PASSWORD_POLICY_RULES['min-length'].max}
             value={String(password.minLength)}
-            onChange={(event) =>
-              setPolicy({ ...password, minLength: Number(event.target.value) })
-            }
+            onChange={(event) => setPolicy({ ...password, minLength: Number(event.target.value) })}
           />
           <Toggle
             checked={password.breachCheck}
@@ -517,11 +520,7 @@ export function SecurityPolicyPanel({ locale = 'en' }: { locale?: string }) {
             value={candidate}
             onChange={(event) => setCandidate(event.target.value)}
           />
-          <Toggle
-            checked={breached}
-            label={t('c8.sec.breached')}
-            onChange={setBreached}
-          />
+          <Toggle checked={breached} label={t('c8.sec.breached')} onChange={setBreached} />
           {passwordCheck === null ? null : passwordCheck.ok ? (
             <p className="text-sm text-[var(--status-success-text)]">{t('c8.sec.testPasses')}</p>
           ) : (

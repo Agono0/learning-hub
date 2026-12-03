@@ -90,8 +90,14 @@ export const GET = withRoute(async (req: Request) => {
         kind: 'images',
         reason: 'Image bytes live in the media store, which this read does not open.',
       },
-      { kind: 'audio', reason: 'Audio bytes live in the media store, which this read does not open.' },
-      { kind: 'files', reason: 'Attached files live in the media store, which this read does not open.' },
+      {
+        kind: 'audio',
+        reason: 'Audio bytes live in the media store, which this read does not open.',
+      },
+      {
+        kind: 'files',
+        reason: 'Attached files live in the media store, which this read does not open.',
+      },
       {
         kind: 'export_archives',
         reason: 'Export archives are metered by the export lane, not by this read.',

@@ -32,7 +32,7 @@ import { POLICY_RULES } from '../admin/password-policy'
 import { TWO_FACTOR_GRACE_DAYS_OPTIONS } from '../admin/two-factor'
 import { parseCidr } from '../admin/ip-allowlist'
 import { publishAnnouncement, type Announcement } from './announcements'
-import { HANDOVER_ACTIONS, type HandoverAction } from './handover'
+import { HANDOVER_ACTIONS } from './handover'
 import { TWO_FACTOR_GRACE_DAYS } from './two-factor-requirement'
 import { isValidCidr } from './ip-allow-list'
 import { POLICY_SCHEMA, parsePolicyPayload } from '../platform-policy/policy'
@@ -484,8 +484,7 @@ export const WORKSPACE_SETTINGS: readonly WorkspaceSettingDef[] = [
       if (parsed.rejected.length > 0)
         return `"managed.policy" ${parsed.rejected.join(', ')} ${parsed.rejected.length === 1 ? 'has' : 'have'} the wrong type`
       const unknownKeys = Object.keys(v).filter((key) => !(key in POLICY_SCHEMA))
-      if (unknownKeys.length > 0)
-        return `"managed.policy" has no key ${unknownKeys.join(', ')}`
+      if (unknownKeys.length > 0) return `"managed.policy" has no key ${unknownKeys.join(', ')}`
       const channel = v['update.channel']
       if (channel !== undefined && channel !== 'stable' && channel !== 'beta')
         return '"managed.policy" update.channel is stable or beta'

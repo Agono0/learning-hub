@@ -53,7 +53,8 @@ export const en: Record<string, string> = {
   'c8.rp.none': 'No restore point has been taken yet, so there is nothing to go back to.',
   'c8.rp.newest': 'Newest point',
   'c8.rp.age': '{hours} hours old',
-  'c8.rp.cadence': 'The product takes one every six hours. Until that scheduler runs, this button is what takes one.',
+  'c8.rp.cadence':
+    'The product takes one every six hours. Until that scheduler runs, this button is what takes one.',
   'c8.rp.keep': 'Keeps the last {count} points.',
   'c8.rp.captures': 'Holds',
   'c8.rp.radius': 'What a restore would undo',
@@ -91,7 +92,8 @@ export const en: Record<string, string> = {
   'c8.mp.install': 'A {channel} build may install.',
   'c8.mp.installRefused': 'A {channel} build will not install under this policy.',
   'c8.mp.effect': 'Takes effect at the next update check, with no restart.',
-  'c8.mp.unenroll': 'When the policy lifts, a value you chose stays and one the policy forced goes back to its default.',
+  'c8.mp.unenroll':
+    'When the policy lifts, a value you chose stays and one the policy forced goes back to its default.',
   'c8.mp.managedLine': 'This device shows the managed line beside these settings.',
   'c8.mp.organization': 'No organization-bound network call exists in this version.',
   'c8.mp.existing': 'Content already created stays readable whatever the policy says.',
@@ -112,7 +114,8 @@ export const en: Record<string, string> = {
   'c8.sec.testPassword': 'Test a password against these rules',
   'c8.sec.testPasses': 'This password passes the rules as they stand.',
   'c8.sec.breached': 'This password appears in a known breach list',
-  'c8.sec.ssoExclusion': 'Members who sign in through your identity provider follow its password rules, not these.',
+  'c8.sec.ssoExclusion':
+    'Members who sign in through your identity provider follow its password rules, not these.',
 }
 
 export const ar: Record<string, string> = {
@@ -137,8 +140,7 @@ export const ar: Record<string, string> = {
   'c8.ann.replaces': 'النشر يستبدل شريط {date}، ويبقى ذلك في السجل.',
 
   'c8.ho.title': 'تسليم المسؤوليات',
-  'c8.ho.body':
-    'ما يزال العضو المغادر يحمله، مسمّى قبل رحيله حتى لا يموت شيء بصمت مع حسابه.',
+  'c8.ho.body': 'ما يزال العضو المغادر يحمله، مسمّى قبل رحيله حتى لا يموت شيء بصمت مع حسابه.',
   'c8.ho.pick': 'العضو المغادر',
   'c8.ho.none': 'اختر العضو المغادر لعرض القائمة.',
   'c8.ho.empty': 'لا يحمل هذا العضو شيئًا يحتاج تسليمًا.',
@@ -196,7 +198,8 @@ export const ar: Record<string, string> = {
   'c8.mp.install': 'يمكن تثبيت إصدار {channel}.',
   'c8.mp.installRefused': 'لن يُثبَّت إصدار {channel} في ظل هذه السياسة.',
   'c8.mp.effect': 'يسري عند فحص التحديث التالي، دون إعادة تشغيل.',
-  'c8.mp.unenroll': 'عند رفع السياسة تبقى القيمة التي اخترتها، وتعود القيمة التي فرضتها السياسة إلى الافتراضي.',
+  'c8.mp.unenroll':
+    'عند رفع السياسة تبقى القيمة التي اخترتها، وتعود القيمة التي فرضتها السياسة إلى الافتراضي.',
   'c8.mp.managedLine': 'يُظهر هذا الجهاز سطر الإدارة بجانب هذه الإعدادات.',
   'c8.mp.organization': 'لا يوجد في هذا الإصدار أي اتصال شبكي مرتبط بمؤسسة.',
   'c8.mp.existing': 'المحتوى المُنشأ يبقى مقروءًا مهما قالت السياسة.',

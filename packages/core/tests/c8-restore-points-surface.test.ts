@@ -8,11 +8,28 @@
  */
 import { describe, expect, it } from 'vitest'
 import { blastRadius, restoreWorkspace, snapshotsAfterRestore } from '../src/admin/restore'
-import { SNAPSHOT_KEEP_COUNT, SNAPSHOT_TABLES, snapshotRow, type Snapshot } from '../src/admin/snapshots'
+import {
+  SNAPSHOT_KEEP_COUNT,
+  SNAPSHOT_TABLES,
+  snapshotRow,
+  type Snapshot,
+} from '../src/admin/snapshots'
 
 const points: Snapshot[] = [
-  { id: 'p1', takenAt: '2026-12-01T06:00:00.000Z', bytes: 2048, outcome: 'succeeded', failureReason: null },
-  { id: 'p2', takenAt: '2026-12-02T06:00:00.000Z', bytes: 4096, outcome: 'succeeded', failureReason: null },
+  {
+    id: 'p1',
+    takenAt: '2026-12-01T06:00:00.000Z',
+    bytes: 2048,
+    outcome: 'succeeded',
+    failureReason: null,
+  },
+  {
+    id: 'p2',
+    takenAt: '2026-12-02T06:00:00.000Z',
+    bytes: 4096,
+    outcome: 'succeeded',
+    failureReason: null,
+  },
 ]
 
 describe('the restore points section', () => {
@@ -35,7 +52,13 @@ describe('the restore points section', () => {
   it('keeps the previous point and shows the failure when the last run failed', () => {
     const failed: Snapshot[] = [
       ...points,
-      { id: 'p3', takenAt: '2026-12-03T06:00:00.000Z', bytes: null, outcome: 'failed', failureReason: 'disk full' },
+      {
+        id: 'p3',
+        takenAt: '2026-12-03T06:00:00.000Z',
+        bytes: null,
+        outcome: 'failed',
+        failureReason: 'disk full',
+      },
     ]
     const row = snapshotRow(failed, '2026-12-03T09:00:00.000Z')
     expect(row.newestAt).toBe('2026-12-02T06:00:00.000Z')
@@ -51,7 +74,9 @@ describe('the restore points section', () => {
       deletedSince: 0,
     })
     expect(radius.summary.join(' ')).toContain('3 items created since then will be removed')
-    expect(radius.summary.join(' ')).toContain('never touches billing, members, settings or exports')
+    expect(radius.summary.join(' ')).toContain(
+      'never touches billing, members, settings or exports',
+    )
   })
 
   it('restores nothing when the typed name does not match, and says the workspace is unchanged', () => {

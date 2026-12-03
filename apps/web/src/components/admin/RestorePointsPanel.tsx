@@ -74,7 +74,10 @@ export function RestorePointsPanel({
     setBusy(true)
     setRefusal(null)
     try {
-      await apiSend<unknown>('/api/admin/restore-points', 'POST', { workspaceId, action: 'snapshot' })
+      await apiSend<unknown>('/api/admin/restore-points', 'POST', {
+        workspaceId,
+        action: 'snapshot',
+      })
       setNotice(t('c8.rp.taken'))
       await load()
     } catch (error) {
@@ -116,7 +119,9 @@ export function RestorePointsPanel({
       {restored ? (
         <Callout tone="success">
           {t('c8.rp.done', { count: restored.created })}
-          <span className="block text-xs">{t('c8.rp.banner')}: {restored.memberBanner}</span>
+          <span className="block text-xs">
+            {t('c8.rp.banner')}: {restored.memberBanner}
+          </span>
         </Callout>
       ) : null}
 
@@ -158,7 +163,9 @@ export function RestorePointsPanel({
         </p>
         <p className="text-xs text-[var(--text-muted)]">{data.excluded}</p>
         {data.downloadable === false ? (
-          <p className="text-xs text-[var(--text-muted)]">{t('c8.rp.kept')}: {data.keptAfterRestore?.note ?? '—'}</p>
+          <p className="text-xs text-[var(--text-muted)]">
+            {t('c8.rp.kept')}: {data.keptAfterRestore?.note ?? '—'}
+          </p>
         ) : null}
       </Panel>
 

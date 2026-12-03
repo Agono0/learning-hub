@@ -221,9 +221,7 @@ export function ManagedPolicyPanel({
 
       <Panel title={t('c8.mp.managedLine')}>
         <p className="text-sm">{t('c8.mp.organization')}</p>
-        <p className="text-sm">
-          {organizationEndpointAllowed() ? '—' : t('c8.mp.organization')}
-        </p>
+        <p className="text-sm">{organizationEndpointAllowed() ? '—' : t('c8.mp.organization')}</p>
         <p className="text-xs text-[var(--text-muted)]">
           {existingDataReadable() ? t('c8.mp.existing') : null}
         </p>

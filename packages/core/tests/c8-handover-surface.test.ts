@@ -24,7 +24,13 @@ const check = handoverCheck({
     { id: 'key-fresh', name: 'CI', lastUsedAt: '2026-12-01' },
     { id: 'key-stale', name: 'Old script', lastUsedAt: '2026-06-01' },
   ],
-  webhooks: [{ id: 'hook-1', url: 'https://example.test/hook', lastDelivery: { at: '2026-11-30', ok: false } }],
+  webhooks: [
+    {
+      id: 'hook-1',
+      url: 'https://example.test/hook',
+      lastDelivery: { at: '2026-11-30', ok: false },
+    },
+  ],
   billingContactId: 'm-1',
   pendingInvites: [{ id: 'inv-1', address: 'new@example.test', sentOn: '2026-11-20' }],
   todayIso: '2026-12-03',
@@ -33,7 +39,14 @@ const check = handoverCheck({
 describe('the handover checklist', () => {
   it('names what the member holds, with the action each item takes', () => {
     const kinds = check.items.map((item) => item.kind)
-    expect(kinds).toEqual(['automation', 'api_key', 'api_key', 'webhook', 'billing_contact', 'pending_invite'])
+    expect(kinds).toEqual([
+      'automation',
+      'api_key',
+      'api_key',
+      'webhook',
+      'billing_contact',
+      'pending_invite',
+    ])
     // An automation with another owner is not the leaving member's problem.
     expect(check.items.find((item) => item.id === 'auto-2')).toBeUndefined()
     const stale = check.items.find((item) => item.id === 'key-stale')
@@ -76,8 +89,14 @@ describe('the handover checklist', () => {
     expect(decision.ok).toBe(true)
     if (!decision.ok) return
     const stored = { leavingMemberId: 'm-1', resolved: decision.state.resolved }
-    expect(decideSettingWrite({ key: 'workspace.handover', value: stored, currentValue: null, planId: 'free' }))
-      .toEqual({ allowed: true, reason: null, needsConfirmation: false })
+    expect(
+      decideSettingWrite({
+        key: 'workspace.handover',
+        value: stored,
+        currentValue: null,
+        planId: 'free',
+      }),
+    ).toEqual({ allowed: true, reason: null, needsConfirmation: false })
     const progress = handoverProgress(check.items, decision.state)
     expect(progress.remainingBlocking).toBe(0)
     expect(progress.canTransfer).toBe(true)
@@ -88,7 +107,13 @@ describe('the handover checklist', () => {
       key: 'workspace.handover',
       value: {
         leavingMemberId: 'm-1',
-        resolved: { 'auto-1': { action: 'delete-forever', byMemberId: 'm-owner', at: '2026-12-03T09:00:00.000Z' } },
+        resolved: {
+          'auto-1': {
+            action: 'delete-forever',
+            byMemberId: 'm-owner',
+            at: '2026-12-03T09:00:00.000Z',
+          },
+        },
       },
       currentValue: null,
       planId: 'free',

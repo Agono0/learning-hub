@@ -167,7 +167,9 @@ export function AdminHealthPanel({ locale = 'en' }: { locale?: string }) {
         {unreadSources.length > 0 ? (
           <Callout tone="info">
             {t('admin.health.unread')}{' '}
-            {unreadSources.map((key) => t(`admin.health.row.${key}`)).join(dir === 'rtl' ? '، ' : ', ')}
+            {unreadSources
+              .map((key) => t(`admin.health.row.${key}`))
+              .join(dir === 'rtl' ? '، ' : ', ')}
           </Callout>
         ) : null}
       </div>
@@ -191,7 +193,9 @@ export function AdminResidencyPanel({ locale = 'en' }: { locale?: string }) {
     queryKey: ['admin-console', 'region', workspaceId],
     enabled: workspaceId !== null,
     queryFn: () =>
-      apiGet<RegionPayload>(`/api/workspace/region?workspaceId=${encodeURIComponent(workspaceId!)}`),
+      apiGet<RegionPayload>(
+        `/api/workspace/region?workspaceId=${encodeURIComponent(workspaceId!)}`,
+      ),
   })
 
   if (workspace.isPending || region.isPending) return <Pending dir={dir} />
@@ -446,7 +450,10 @@ export function AdminMemberImportPanel({ locale = 'en' }: { locale?: string }) {
               </thead>
               <tbody>
                 {dryRun.rows.map((row) => (
-                  <tr key={row.line} className="border-t border-neutral-200 dark:border-neutral-800">
+                  <tr
+                    key={row.line}
+                    className="border-t border-neutral-200 dark:border-neutral-800"
+                  >
                     <td className="px-2 py-1 text-start">{row.line}</td>
                     <td className="border-s border-neutral-200 px-2 py-1 text-start dark:border-neutral-800">
                       <bdi dir="ltr">{row.address}</bdi>

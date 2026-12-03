@@ -48,12 +48,21 @@ describe('the allow-list screen (IPW-001 to IPW-003)', () => {
     if (!decision.ok) return
     const stored = { entries: [decision.entry] }
     expect(
-      decideSettingWrite({ key: 'security.ipAllowlist', value: stored, currentValue: null, ...pro }),
+      decideSettingWrite({
+        key: 'security.ipAllowlist',
+        value: stored,
+        currentValue: null,
+        ...pro,
+      }),
     ).toEqual({ allowed: true, reason: null, needsConfirmation: false })
     // On the free plan the same entry is refused for the plan, not for its shape.
     expect(
-      decideSettingWrite({ key: 'security.ipAllowlist', value: stored, currentValue: null, ...free })
-        .reason,
+      decideSettingWrite({
+        key: 'security.ipAllowlist',
+        value: stored,
+        currentValue: null,
+        ...free,
+      }).reason,
     ).toContain('pro plan')
     expect(decision.audit.action).toBe('workspace.ip_allow_list.changed')
     expect(decision.gatesWorkspaceDataOnly).toBe(true)
@@ -176,8 +185,12 @@ describe('the password screen (PWC-001 to PWC-003)', () => {
     })
     expect(reused.ok).toBe(false)
     expect(
-      checkPassword({ candidate: 'a-long-enough-password', policy, previousPasswords: [], knownBreached: false })
-        .ok,
+      checkPassword({
+        candidate: 'a-long-enough-password',
+        policy,
+        previousPasswords: [],
+        knownBreached: false,
+      }).ok,
     ).toBe(true)
     expect(policyScreenNotes().ssoExclusion).toContain('identity provider')
   })
@@ -216,8 +229,9 @@ describe('the second-factor screen (TWN-001 to TWN-003)', () => {
       graceEndsOn: decision.graceEndsOn,
       setBy: 'm-owner',
     }
-    expect(decideSettingWrite({ key: 'security.twoFactor', value: stored, currentValue: null, ...free }))
-      .toEqual({ allowed: true, reason: null, needsConfirmation: false })
+    expect(
+      decideSettingWrite({ key: 'security.twoFactor', value: stored, currentValue: null, ...free }),
+    ).toEqual({ allowed: true, reason: null, needsConfirmation: false })
     // The registry refuses the same object when the day the grace ends is missing.
     expect(
       decideSettingWrite({
@@ -247,8 +261,14 @@ describe('the second-factor screen (TWN-001 to TWN-003)', () => {
       membersWithoutFactor: 2,
     })
     expect(enforcing.state).toBe('enforcing')
-    expect(twoFactorStatus({ required: false, graceEndsOn: '', today: '2026-12-11', membersWithoutFactor: 0 }))
-      .toEqual({ state: 'not-required', settingsRow: null })
+    expect(
+      twoFactorStatus({
+        required: false,
+        graceEndsOn: '',
+        today: '2026-12-11',
+        membersWithoutFactor: 0,
+      }),
+    ).toEqual({ state: 'not-required', settingsRow: null })
     expect(decideTwoFactorOff({ actorIsOwner: false, actorId: 'm-admin' }).ok).toBe(false)
     expect(decideTwoFactorOff(owner).audit?.action).toBe('workspace.two_factor.removed')
     expect(TWO_FACTOR_GRACE_DAYS).toContain(14)

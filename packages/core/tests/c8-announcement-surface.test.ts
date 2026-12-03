@@ -37,8 +37,14 @@ describe('publishing from the console', () => {
     expect(decision.signedWithAuthorAndDate).toBe(true)
     expect(decision.replacesLiveBanner).toBeNull()
     const stored = { live: decision.announcement, record: [] }
-    expect(decideSettingWrite({ key: 'workspace.announcement', value: stored, currentValue: null, planId: 'free' }))
-      .toEqual({ allowed: true, reason: null, needsConfirmation: false })
+    expect(
+      decideSettingWrite({
+        key: 'workspace.announcement',
+        value: stored,
+        currentValue: null,
+        planId: 'free',
+      }),
+    ).toEqual({ allowed: true, reason: null, needsConfirmation: false })
   })
 
   it('replaces the banner and keeps the one it replaced in the record', () => {
@@ -128,13 +134,21 @@ describe('publishing from the console', () => {
       publishedOn: '2026-12-03',
       expiresOn: '2026-12-05',
     }
-    expect(bannerState({ announcement: live, dismissedByMember: false, today: '2026-12-04' }).show).toBe(
-      true,
-    )
-    const expired = bannerState({ announcement: live, dismissedByMember: false, today: '2026-12-06' })
+    expect(
+      bannerState({ announcement: live, dismissedByMember: false, today: '2026-12-04' }).show,
+    ).toBe(true)
+    const expired = bannerState({
+      announcement: live,
+      dismissedByMember: false,
+      today: '2026-12-06',
+    })
     expect(expired.show).toBe(false)
     expect(expired.stillInNoticeList).toBe(true)
-    const dismissed = bannerState({ announcement: live, dismissedByMember: true, today: '2026-12-04' })
+    const dismissed = bannerState({
+      announcement: live,
+      dismissedByMember: true,
+      today: '2026-12-04',
+    })
     expect(dismissed.show).toBe(false)
     expect(dismissed.stillInNoticeList).toBe(true)
   })
