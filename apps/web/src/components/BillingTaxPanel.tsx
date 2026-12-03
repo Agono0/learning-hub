@@ -25,8 +25,29 @@ import {
 import { Badge, Button, Callout, Panel, TextField } from '@/ui'
 import { MotionSurface } from '@/motion'
 import { useAppTranslator } from '@/lib/use-app-translator'
-import { getVaultController } from '@/lib/private-vault-instance'
-import type { VaultStatus } from '@/lib/private-vault-controller'
+import { PrivateVaultController, type VaultStatus } from '@/lib/private-vault-controller'
+
+/**
+ * The one private-vault controller for this page load.
+ *
+ * A second controller would hold a second copy of the key and a second idle timer, so the panel keeps
+ * one instance built with the real clocks. A reload restarts the monotonic clock, so each page load
+ * is a new boot id and a saved wait applies in full.
+ */
+let instance: PrivateVaultController | null = null
+
+function getVaultController(): PrivateVaultController {
+  if (!instance) {
+    instance = new PrivateVaultController({
+      storage: window.localStorage,
+      now: () => Date.now(),
+      mono: () => performance.now(),
+      bootId: crypto.randomUUID(),
+      newId: () => crypto.randomUUID(),
+    })
+  }
+  return instance
+}
 
 const COUNTRIES = Object.keys(TAX_ID_RULES)
 
