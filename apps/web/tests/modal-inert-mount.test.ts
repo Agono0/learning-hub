@@ -7,6 +7,10 @@
  * directly, so they stay green if Modal stops calling it or calls it with the wrong root; this one
  * would not. It needs a DOM, which is why it carries its own environment: the project runs vitest
  * with environment 'node' and no DOM library, and this file asks happy-dom for one.
+ *
+ * Boundary: the default test environment is node, and a DOM is opt-in per file. A file may opt in only when
+ * it tests rendering behaviour that cannot be expressed as a pure function (here, inert and aria-hidden on a
+ * background element). Interaction logic belongs in a pure function with a node test, not in a new opt-in.
  */
 import { act, createElement } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
