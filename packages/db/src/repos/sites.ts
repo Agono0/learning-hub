@@ -28,6 +28,7 @@ import {
   translationGaps,
   type SwitcherState,
   type IncludedPage,
+  type SearchDoc,
   type PublishedTable,
   type SiteDatabaseConfig,
   type SiteDatabaseWarning,
@@ -708,6 +709,42 @@ export function readPublicSite(
     blockedEmbeds: images.blocked,
     database: table,
   }
+}
+
+/**
+ * The pages a search index is built from (spec 14.11 NAV-002 rule 1): the include list, each with
+ * the title and the body a reader would get. `published` is true by construction, because the
+ * include list IS the published set: a page removed from it is absent here, which is how an
+ * unpublished page disappears from results at publish time rather than at a later sweep.
+ *
+ * No page-level access rule exists yet (spec 14.4 PUB-022), so every page carries 'public'. The
+ * field is filled rather than omitted so the search rule filters on it the day one exists.
+ */
+export function siteIndexPages(siteId: string, db: LearningHubDB = getDb()): SearchDoc[] {
+  const site = liveSite(siteId, db)
+  const rows = db
+    .select()
+    .from(sitePages)
+    .where(eq(sitePages.siteId, siteId))
+    .orderBy(asc(sitePages.position))
+    .all()
+  const titles = new Map(listStoredPages(site.workspaceId, true, db).map((p) => [p.id, p.title]))
+  return rows.map((row) => {
+    const title = titles.get(row.pageId) ?? ''
+    let markdown = ''
+    try {
+      const stored = getStoredPage(row.pageId, site.workspaceId, db)
+      markdown = stored.bodyError === null ? stored.markdown : brokenBodyPlaceholder(title)
+    } catch {
+      markdown = brokenBodyPlaceholder(title)
+    }
+    return {
+      slug: siteSlug(title, row.pageId),
+      title,
+      body: markdown,
+      accessRule: null,
+    }
+  })
 }
 
 /** Every public address of a site, for the sitemap and for a cache purge. */

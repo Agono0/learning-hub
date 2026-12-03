@@ -581,6 +581,11 @@ export const MOTION_SURFACES = {
     purpose: 'static',
     note: 'Listing card: the hover lift is tactile press feedback on the control itself; no entrance motion.',
   },
+  'approvals.bar': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'The review bar on a page: approve, reject and the comment box. A decision control, so nothing moves.',
+  },
 } as const satisfies Record<string, MotionSurfaceSpec>
 
 /** Every registered surface id. Using an unregistered id is a type error. */

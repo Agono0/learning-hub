@@ -50,6 +50,7 @@ export async function emitSiteEvent(
     | 'site.unpublished'
     | 'site.link.rotated'
     | 'site.pages.changed'
+    | 'site.index.rebuilt'
     | 'site.database.published'
     | 'site.database.unpublished'
     | 'site.asset.published'
