@@ -1,14 +1,20 @@
 /**
- * GET /api/sites/:id/search?q= — the site's own search (spec 14.11 NAV-002).
+ * GET /api/sites/:id/search?q=&kind= — the site's own search (spec 14.11 NAV-002).
  *
  * The index holds published pages only, so a page that left the site is gone from results on the
- * next publish rather than on a later sweep. The answer states its scope, and a short query is a
- * refusal with the stated minimum instead of a scan of everything.
+ * next publish rather than on a later sweep. It also holds the text of the files attached to those
+ * pages, so a handout is findable by a word inside it and not only by its file name.
+ *
+ * The answer states its scope and what it searched: the page count that decides whether the site
+ * offers a search box counts pages only, because six handouts do not make a three-page site big
+ * enough to need one. `kind` narrows the results to pages or to files; the counts say how many of
+ * each matched before any limit, and `truncated` says when the list is shorter than that.
  */
 import { siteNavRepo, sitesRepo } from '@learning-hub/db'
-import { searchEnabled, searchSite } from '@learning-hub/core/sites'
+import { pageDocCount, searchEnabled, searchSite } from '@learning-hub/core/sites'
 import { withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { siteDocKinds } from '@/lib/site-search-params'
 import { assertSiteWorkspace, guardSiteError, notFound, siteIdParam } from '../../guard'
 
 export const GET = withRoute(async (req: Request) => {
@@ -17,11 +23,14 @@ export const GET = withRoute(async (req: Request) => {
   const site = sitesRepo.getSite(id)
   if (!site) return notFound()
   assertSiteWorkspace(principal, site.workspaceId)
-  const q = new URL(req.url).searchParams.get('q') ?? ''
+  const url = new URL(req.url)
+  const q = url.searchParams.get('q') ?? ''
   const docs = siteNavRepo.listSearchDocs(id)
-  const enabled = searchEnabled(docs.length)
+  const pageCount = pageDocCount(docs)
+  const enabled = searchEnabled(pageCount)
+  const kinds = siteDocKinds(url.searchParams)
   return guardSiteError(() => {
-    const result = searchSite(docs, q)
-    return Response.json({ enabled, pageCount: docs.length, ...result })
+    const result = searchSite(docs, q, { kinds })
+    return Response.json({ enabled, pageCount, ...result })
   })
 })
