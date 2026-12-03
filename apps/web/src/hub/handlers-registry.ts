@@ -1083,7 +1083,7 @@ add('highlights/search', highlightsSearch)
 add('reading/ingest', readingIngest)
 add('reading/[id]/book', readingBook)
 add('reading/[id]/position', readingPosition)
-add('reading/[id]/prefs', readingPrefs)
+add('reading/prefs', readingPrefs)
 add('reading/sq3r', readingSq3r)
 add('reminders/click', remindersClick)
 add('reminders/log', remindersLog)
@@ -1847,3 +1847,89 @@ add('share/[token]', shareTokenRoute)
 // First-run lane: the welcome list's five counts (no spec entry id; see the PR body).
 import * as firstRunRoute from '../server/handlers/first-run/route'
 add('first-run', firstRunRoute)
+
+// Unit C6: the platform server's rules, applied to this machine (spec PLAT-1770..PLAT-1779).
+import * as diagnosticsPlatformServerRoute from '../server/handlers/diagnostics/platform-server/route'
+add('diagnostics/platform-server', diagnosticsPlatformServerRoute)
+
+// Unit C6 lane A: the digest run, its delivery ledger, and the server summary (spec PLAT-1772..1774).
+import * as platformDigestRoute from '../server/handlers/platform/digest/route'
+add('platform/digest', platformDigestRoute)
+import * as platformDeliveriesRoute from '../server/handlers/platform/deliveries/route'
+add('platform/deliveries', platformDeliveriesRoute)
+import * as platformServerSurfaceRoute from '../server/handlers/platform/server-surface/route'
+add('platform/server-surface', platformServerSurfaceRoute)
+
+// ─── Routes whose handler and Next.js shim existed, but whose registry line
+// was missing ──────────────────────────────────────────────────────────────
+// Each of these already had a module under `src/server/handlers/**` and a
+// re-exporting shim under `app/api/**`, so the web target served them while the
+// hub-worker target answered 404 for the same path. They were found by
+// `apps/web/tests/route-safety.test.ts`, which reported the UI calls to them as
+// "do not match any registered API route" - the calls were right and the table
+// was short. Registering them is the fix; the calls were not touched.
+import * as meRoute from '../server/handlers/me/route'
+add('me', meRoute)
+import * as nearbyHistoryRoute from '../server/handlers/nearby/history/route'
+add('nearby/history', nearbyHistoryRoute)
+import * as nearbyConflictsRoute from '../server/handlers/nearby/conflicts/route'
+add('nearby/conflicts', nearbyConflictsRoute)
+import * as platformRuntimeRoute from '../server/handlers/platform/runtime/route'
+add('platform/runtime', platformRuntimeRoute)
+import * as scenesIdRoute from '../server/handlers/scenes/[id]/route'
+add('scenes/[id]', scenesIdRoute)
+import * as cardsIdHistoryRoute from '../server/handlers/cards/[id]/history/route'
+add('cards/[id]/history', cardsIdHistoryRoute)
+import * as decksIdResetSettingsRoute from '../server/handlers/decks/[id]/reset-settings/route'
+add('decks/[id]/reset-settings', decksIdResetSettingsRoute)
+import * as decksIdResetSettingsUndoRoute from '../server/handlers/decks/[id]/reset-settings/undo/route'
+add('decks/[id]/reset-settings/undo', decksIdResetSettingsUndoRoute)
+import * as publicPagesTokenReportRoute from '../server/handlers/public/pages/[token]/report/route'
+add('public/pages/[token]/report', publicPagesTokenReportRoute)
+import * as databasesIdRelationsRoute from '../server/handlers/databases/[id]/relations/route'
+add('databases/[id]/relations', databasesIdRelationsRoute)
+import * as readingIdSearchRoute from '../server/handlers/reading/search/route'
+add('reading/[id]/search', readingIdSearchRoute)
+import * as workspacePrincipalsRoute from '../server/handlers/workspace/principals/route'
+add('workspace/principals', workspacePrincipalsRoute)
+import * as workspacePrincipalsMergeRoute from '../server/handlers/workspace/principals/merge/route'
+add('workspace/principals/merge', workspacePrincipalsMergeRoute)
+import * as workspacePrincipalsRestoreRoute from '../server/handlers/workspace/principals/restore/route'
+add('workspace/principals/restore', workspacePrincipalsRestoreRoute)
+import * as workspacePrincipalsSuspendRoute from '../server/handlers/workspace/principals/suspend/route'
+add('workspace/principals/suspend', workspacePrincipalsSuspendRoute)
+
+// ─── The rest of the handler tree, registered at the path its Next.js shim
+// actually serves ───────────────────────────────────────────────────────────
+import * as captureItemsBulk from '../server/handlers/capture/items/bulk/route'
+add('capture/items/bulk', captureItemsBulk)
+import * as channelsIdReports from '../server/handlers/channels/[id]/reports/route'
+add('channels/[id]/reports', channelsIdReports)
+import * as databasesIdMerge from '../server/handlers/databases/[id]/merge/route'
+add('databases/[id]/merge', databasesIdMerge)
+import * as meHandleAvailable from '../server/handlers/me/handle-available/route'
+add('me/handle-available', meHandleAvailable)
+import * as nearbyEvents from '../server/handlers/nearby/events/route'
+add('nearby/events', nearbyEvents)
+import * as nearbyHistorySearch from '../server/handlers/nearby/history/search/route'
+add('nearby/history/search', nearbyHistorySearch)
+import * as nearbyPreview from '../server/handlers/nearby/preview/route'
+add('nearby/preview', nearbyPreview)
+import * as oneTimeIdOpen from '../server/handlers/one-time/[id]/open/route'
+add('one-time/[id]/open', oneTimeIdOpen)
+import * as oneTimeId from '../server/handlers/one-time/[id]/route'
+add('one-time/[id]', oneTimeId)
+import * as oneTime from '../server/handlers/one-time/route'
+add('one-time', oneTime)
+import * as pagesIdPublish from '../server/handlers/pages/[id]/publish/route'
+add('pages/[id]/publish', pagesIdPublish)
+import * as plannerBusy from '../server/handlers/planner/busy/route'
+add('planner/busy', plannerBusy)
+import * as publicPagesToken from '../server/handlers/public/pages/[token]/route'
+add('public/pages/[token]', publicPagesToken)
+import * as readingPageOrdinal from '../server/handlers/reading/page/route'
+add('reading/[id]/page/[ordinal]', readingPageOrdinal)
+import * as reportsIdDismiss from '../server/handlers/reports/[id]/dismiss/route'
+add('reports/[id]/dismiss', reportsIdDismiss)
+import * as sessionsCustom from '../server/handlers/sessions/custom/route'
+add('sessions/custom', sessionsCustom)

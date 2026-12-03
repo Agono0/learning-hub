@@ -481,6 +481,9 @@ export const NAV: NavGroup[] = [
         icon: Shapes,
         shortLabel: 'Exemplar',
       },
+      // Filed with the discovery screens rather than the create/analyze tools. Both groups collapse,
+      // so this is about where a maintainer looks for it, not about reaching it in one click.
+      { href: '/diagnostics', label: 'Diagnostics', icon: FileWarning, shortLabel: 'Diag' },
     ],
   },
   {
@@ -533,8 +536,6 @@ export const NAV: NavGroup[] = [
       { href: '/notifications', label: 'Notifications', icon: BellRing },
       { href: '/permissions', label: 'Permissions', icon: LockKeyhole },
       { href: '/session-regions', label: 'Session regions', icon: MapPin },
-      // One entry point for the diagnostics screens, so a maintainer does not have to know URLs.
-      { href: '/diagnostics', label: 'Diagnostics', icon: FileWarning, shortLabel: 'Diag' },
       { href: '/vault-health', label: 'Secrets health', icon: HeartPulse },
       { href: '/private-vault', label: 'Private vault', icon: KeyRound },
       { href: '/workspace-audit', label: 'Audit log', icon: ScrollText },

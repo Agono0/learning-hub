@@ -132,6 +132,7 @@ packages/core/.spec-honesty/
 
 # ── Browser render harness (scripts/browser-render.mjs) ────────────────────
 .artifacts/
+apps/web/.render-preview/
 
 # ── Render harness scratch (scripts/render-print-sheets.mjs) ────────────────
 .render-print-sheets*/

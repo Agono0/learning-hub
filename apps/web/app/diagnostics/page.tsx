@@ -19,6 +19,7 @@ import { ArrowRight, Copy, FileWarning, Gauge, Link2Off, ListChecks, MonitorSmar
 import { apiGet } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { PageHeader } from '@/ui'
+import { PlatformServerPanel } from '@/components/PlatformServerPanel'
 
 interface HonestySummary {
   measuredAt: string
@@ -203,6 +204,9 @@ export default function DiagnosticsPage() {
       </ul>
 
       <p className="text-xs text-tertiary">{t('diagnostics.hub.note')}</p>
+
+      {/* The headless server behind the app: bind, guard, routes, policy (unit C6). */}
+      <PlatformServerPanel />
     </div>
   )
 }
