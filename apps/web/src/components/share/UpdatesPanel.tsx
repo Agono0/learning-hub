@@ -9,6 +9,7 @@
  * and server hosts use, and records one sync entry.
  */
 import { useCallback, useEffect, useState } from 'react'
+import { updateLogLine } from '@learning-hub/core/share-channels/update-note'
 import { Badge, Button, Callout, Panel } from '@/ui'
 import { shareAction } from './api'
 import type {
@@ -181,10 +182,13 @@ export function UpdatesPanel() {
                 <ul className="space-y-1 text-xs text-secondary">
                   {plan.steps.map((step) => (
                     <li key={step.version}>
-                      v{step.version}: {step.diff.addedIds.length} added,{' '}
-                      {step.diff.changedIds.length} changed, {step.diff.removedIds.length} removed
+                      v{step.version}:{' '}
+                      {updateLogLine(step.changelog, {
+                        added: step.diff.addedIds.length,
+                        changed: step.diff.changedIds.length,
+                        removed: step.diff.removedIds.length,
+                      })}{' '}
                       (kept locally)
-                      {step.changelog ? ` · ${step.changelog}` : ''}
                     </li>
                   ))}
                 </ul>
