@@ -1,7 +1,9 @@
 # Lanes
 
 Who owns what, by lane tag. One line per lane: the tag, the side that owns it, the branch
-prefix its work lands under, and the file series it has touched.
+prefix its work lands under, and the file series it has touched. A unit lane `C1`-`C8` or
+`T1`-`T5` is shared by an A half and a B half, so it takes one line per half, never a line for
+the bare unit.
 
 `#1721` is where a lane is claimed. This file is the record of what was claimed, in one place,
 so a reader does not have to reconstruct it from a comment thread. A lane owns an area, not a
@@ -22,7 +24,7 @@ a boundary: it says where the lane's work has been, not where it may go next.
 
 | Half | Tags | Filled by | Filled on |
 | --- | --- | --- | --- |
-| AHMED | `AHMED-L*`, `AHMED-MAINRED`, unit lanes `C1`-`C8` and `T1`-`T5` | the AHMED half | 2026-12-03 |
+| AHMED | `AHMED-L*`, `AHMED-MAINRED`, and the halves of unit lanes `C1`-`C8` and `T1`-`T5` that this half holds | the AHMED half | 2026-12-03 |
 | other | not written here | not this half | not this date |
 
 The rows below are the AHMED half. The other half's lanes are deliberately absent: under rule 1
@@ -57,19 +59,18 @@ from the author field, which names nobody.
 | `AHMED-L42` | AHMED | `fix/*-l42`, `AHMED-L42-` | `packages/core/src/i18n/**`, `scripts/plural-*.mjs`, `apps/web/app/**` (RTL surfaces), `apps/web/tests/rtl/**` | claims 7365993390 and 4 more; commits, 183 files over 2 branches |
 | `AHMED-L43` | AHMED | `ahmed-l43/` | `scripts/check-route-bytes.mjs`, `scripts/route-bytes-domains.mjs`, `scripts/route-bytes-baseline.json` | claims 7366045172 and 2 more; commits, 4 files |
 | `AHMED-MAINRED` | AHMED | `AHMED-MAINRED-` | `apps/extension/src/capture.ts`, `packages/db/src/repos/tasks.ts`, `apps/web/tests/live-announcer-wiring.test.ts` | commits on the three `AHMED-MAINRED-` branches, 3 files |
-| `C1` | AHMED | `feat/unit-c1` | `apps/web/app/api/capture/**`, `apps/web/app/capture/**`, `apps/web/app/inbox/**`, `packages/core/src/**` | PR #1775; commits, 72 files |
-| `C2` | AHMED | `feat/unit-c2` | `apps/web/app/reading/**`, `packages/core/src/**` | PR #1774; commits, 46 files |
-| `C3` | AHMED | `feat/unit-c3` | `apps/web/app/api/pages/**`, `apps/web/app/pages/canvas/**`, `packages/core/src/**`, `docs/perf/**` | PR #1776; commits, 69 files |
-| `C4` | AHMED | `feat/unit-c4` | `apps/web/app/focus/**`, `apps/web/scripts/render-focus-lock*`, `packages/core/src/**`, `docs/assets/**` | PR #1771; commits, 26 files |
-| `C5` | AHMED | `feat/unit-c5` | `apps/web/app/api/billing/**`, `packages/db/src/**`, `packages/core/src/**` | PR #1785; commits, 72 files |
-| `C6` | AHMED | `feat/unit-c6` | `apps/web/app/api/admin/**`, `apps/web/app/api/diagnostics/**`, `packages/core/src/**` | PR #1784; commits, 56 files |
-| `C7` | AHMED | `feat/unit-c7` | `apps/web/app/api/online/**`, `packages/db/src/**`, `packages/core/src/**` | PR #1789; commits, 73 files |
-| `C8` | AHMED | `feat/unit-c8` | `apps/web/app/api/admin/**`, `packages/core/src/**`, `packages/db/src/**`, `docs/security/**` | PR #1767; commits, 86 files |
-| `T1` | AHMED | `feat/unit-t1` | `apps/web/app/api/exam-attempts/**`, `apps/web/app/api/planner/**`, `apps/web/app/api/schedule/**`, `packages/core/src/**` | PR #1779; commits, 119 files |
-| `T2` | AHMED | `feat/unit-t2` | `apps/web/app/api/comments/**`, `apps/web/app/comments/**`, `packages/core/src/**`, `packages/db/src/**` | PR #1782; commits, 178 files |
-| `T3` | AHMED | `feat/unit-t3` | `apps/web/app/boards/**`, `apps/web/app/courses/**`, `apps/web/app/diagnostics/**`, `packages/core/src/**` | PR #1783; commits, 223 files |
-| `T4` | AHMED | `feat/unit-t4` | `apps/web/app/api/**`, `apps/web/app/api/forms/**`, `packages/core/src/**` | PR #1786; commits, 159 files |
-| `T5` | AHMED | `feat/unit-t5` | `apps/web/app/api/diagnostics/platform-edges/**`, `apps/web/app/diagnostics/**`, `packages/core/src/**` | PR #1787; commits, 103 files |
+| `C1` (half UNPLACED) | UNPLACED | `feat/unit-c1` | none held by us: the PR is the lane A half, its body carries no `AHMED` tag, and none of its 29 commits carries one either | PR #1775 |
+| `C2` (half UNPLACED) | UNPLACED | `feat/unit-c2` | none held by us, same reading | PR #1774 |
+| `C3` B | AHMED | `feat/unit-c3` | `packages/core/src/pages/**` (17 modules), and the `/p/canvas`, `/p/print`, `/p/[token]` surfaces they draw | PR #1776 body opens with `AHMED-L13` and is the lane B half; it lists lane B's modules and puts lane A on `packages/core/src/blocks/**` |
+| `C4` (half UNPLACED) | UNPLACED | `feat/unit-c4` | none held by us, same reading | PR #1771 |
+| `C5` A | AHMED (thin) | `feat/unit-c5` | `apps/web/src/components/billing/**`, `apps/web/src/server/handlers/billing/**`, `packages/db/src/repos/billing*.ts` | our `AHMED-L44` commits hold the sections the PR body gives lane A; the body itself carries no tag, so the half is read from the files we hold, not from a claim |
+| `C6` (half UNPLACED) | UNPLACED | `feat/unit-c6` | none held by us, same reading | PR #1784 |
+| `C8` (half UNPLACED) | UNPLACED | `feat/unit-c8` | we hold `packages/db/src/repos/workspace-admin.ts`, `packages/db/src/repos/owner-auth.ts` and `apps/web/src/server/handlers/admin/members/route.ts` | one lane carries the whole unit, so there is no half to state; no claim of ours names C8. PR #1767 |
+| `T1` (half UNPLACED) | UNPLACED | `feat/unit-t1` | we hold `packages/core/src/course-path/**`, `apps/web/src/components/course-path/**`, `docs/course-path.md` | PR #1779 body is the `LH-W15` lane B half, so B is not ours; no claim of ours names T1 A, and our commits there are a lane folded onto the branch |
+| `T2` (half UNPLACED) | UNPLACED | `feat/unit-t2` | no series of ours in this unit's own modules: our commits on the branch belong to other rows (sites search, marketplace) | PR #1782 |
+| `T3` (half UNPLACED) | UNPLACED | `feat/unit-t3` | no series of ours in this unit's own modules: our commits on the branch belong to other rows (text scale, notes export) | PR #1783 |
+| `T4` B | AHMED (thin) | `feat/unit-t4` | `apps/web/app/settings/browser`, `.../devices`, `.../direction`, `.../platform-failures`, `.../policy`, `.../updates`, `.../windows`, `apps/web/app/api/platform/**`, `apps/web/public/sw.js` | our `AHMED-L25` and `AHMED-L32` commits hold the modules the PR body gives lane B (42-82: platform-files, platform-network, platform-storage, shell, offline, device); the body carries no tag of ours. `apps/web/public/offline.html` sits in the same commits and is recorded under `AHMED-L32` |
+| `T5` B | AHMED | `feat/unit-t5` | `packages/core/src/i18n/plural.ts`, `packages/core/src/i18n/index.ts`, `packages/core/src/i18n/format-options.ts`, `packages/core/tests/i18n-*.test.ts` | claim 7366765998 states the half itself: "unit T5 (B5, platform edges and device matrix)", with these modules listed; the RTL tests it also names are recorded under `AHMED-L42`, the lane that holds them |
 | `lh-w16` | UNPLACED | `lh-w16/` | `packages/core/src/i18n/catalogs/lanes/**`, `apps/web/src/components/TransportPanel.tsx`, `apps/web/src/components/RemedialPanel.tsx`, `apps/web/tests/**` | no claim in this half and no `AHMED` tag on any of its nine branches; the tag is `LH-W16`, a family this half does not fill. Files read from its commits, 51 files |
 
 ## Notes on the thinner rows
@@ -80,6 +81,15 @@ from the author field, which names nobody.
   and PR #1610.
 - `lh-w16`: reviewed as UNPLACED under rule 2. Its branches are live and its PRs are open; this
   file simply does not place them, and no one demotes them for that.
-- Unit rows record the unit's own claim and commits. Several unit PR bodies also describe their
-  half as "lane A" or "lane B" (C2, C3, T1); that wording is the unit's own split and is not
-  recorded as a separate row here.
+- Unit rows are per half. `T5` B, `C3` B and `T4` B are this half's; `C5` A is read from the
+  files our commits hold, not from a claim, and is marked thin for that reason. `C1`, `C2`,
+  `C4`, `C6`, `C8`, `T1`, `T2` and `T3` carry a half marked UNPLACED: their branches are live
+  and their PRs are open, but nothing in this half's record names which half of the unit is
+  ours, so the file does not guess one. Nobody demotes those PRs for it (rule 2).
+- `C8` is the one unit here with no second half at all: its PR says one lane carries the whole
+  unit, so there is no A or B to state and the row records only what we hold in it.
+- `C7` has no row. Its PR is opened under a tag from the other half's family and no part of it
+  is ours, so under rule 1 it is simply absent from this half rather than written as ours.
+- Comment 7366324229 on `#1721` assigns whole units to two sides by label. This file does not
+  use that table for the unit rows: it assigns units, while a unit here is shared by halves,
+  and where the two readings disagree the half is marked UNPLACED instead of resolved.
