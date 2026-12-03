@@ -37,7 +37,7 @@ export const en: Record<string, string> = {
     'These are editable starting points, not official exam formats. Check your exam board’s current published rules before relying on the numbers.',
   'exam.profiles.questions': '{count} questions',
   'exam.profiles.minutes': '{minutes} min',
-  'exam.profiles.sections': '{count} sections',
+  'exam.profiles.sections': '{count, plural, one {# section} other {# sections}}',
   'exam.profiles.edit': 'Edit',
   'exam.profiles.archive': 'Archive',
   'exam.profiles.start': 'Start a sitting',
@@ -139,7 +139,7 @@ export const en: Record<string, string> = {
   'exam.cal.subtitle': 'School years as data. You enter them; the app ships no national calendar.',
   'exam.cal.new': 'New calendar',
   'exam.cal.empty': 'No calendars yet. Enter one yourself; nothing here is guessed.',
-  'exam.cal.periods': '{count} periods',
+  'exam.cal.periods': '{count, plural, one {# period} other {# periods}}',
   'exam.cal.addPeriod': 'Add period',
   'exam.cal.removePeriod': 'Remove',
   'exam.cal.start': 'Start',
@@ -181,7 +181,7 @@ export const en: Record<string, string> = {
   'exam.packs.state.expired': 'Expired',
   'exam.packs.stale': 'A newer format exists',
   'exam.packs.offlineRefused': 'This paper does not allow offline runs.',
-  'exam.packs.total': '{count} packs, {kb} KB in all',
+  'exam.packs.total': '{count, plural, one {# pack} other {# packs}}, {kb} KB in all',
   'exam.packs.profile': 'Paper',
   'exam.packs.offlineNote': 'Offline runs are self-reported practice, not verified sittings.',
   'exam.error.name_missing': 'Both the English and the Arabic name are required.',
@@ -259,7 +259,7 @@ export const en: Record<string, string> = {
   'exam.review.practiceUnavailable':
     '{count, plural, one {# missed question cannot be reviewed now: suspended or buried.} other {# missed questions cannot be reviewed now: suspended or buried.}}',
   'exam.review.practiceCapped':
-    'The review queue takes {limit} cards at a time: this is the first {count} of {total}.',
+    'The review queue takes {limit, plural, one {# card} other {# cards}} at a time: this is the first {count} of {total}.',
   'exam.review.practiceWrong': '{count, plural, one {# wrong} other {# wrong}}',
   'exam.review.practiceBlank': '{count, plural, one {# not answered} other {# not answered}}',
   'exam.review.practiceLate':
@@ -354,7 +354,7 @@ export const ar: Record<string, string> = {
     'هذه نقاط بداية قابلة للتعديل وليست صيغ امتحانات رسمية. تحقق من القواعد المنشورة الحالية لجهة امتحانك قبل الاعتماد على الأرقام.',
   'exam.profiles.questions': '{count} سؤالا',
   'exam.profiles.minutes': '{minutes} دقيقة',
-  'exam.profiles.sections': '{count} أقسام',
+  'exam.profiles.sections': '{count, plural, zero {لا أقسام} one {قسم واحد} two {قسمان} few {# أقسام} many {# قسما} other {# قسم}}',
   'exam.profiles.edit': 'تعديل',
   'exam.profiles.archive': 'أرشفة',
   'exam.profiles.start': 'ابدأ جلسة',
@@ -455,7 +455,7 @@ export const ar: Record<string, string> = {
   'exam.cal.subtitle': 'أعوام دراسية كبيانات. أنت من يدخلها؛ لا يحزم التطبيق أي تقويم وطني.',
   'exam.cal.new': 'تقويم جديد',
   'exam.cal.empty': 'لا تقويمات بعد. أدخل واحدا بنفسك؛ لا شيء هنا مُخمَّن.',
-  'exam.cal.periods': '{count} فترات',
+  'exam.cal.periods': '{count, plural, zero {لا فترات} one {فترة واحدة} two {فترتان} few {# فترات} many {# فترة} other {# فترة}}',
   'exam.cal.addPeriod': 'إضافة فترة',
   'exam.cal.removePeriod': 'إزالة',
   'exam.cal.start': 'البداية',
@@ -497,7 +497,7 @@ export const ar: Record<string, string> = {
   'exam.packs.state.expired': 'منتهية',
   'exam.packs.stale': 'يوجد إصدار أحدث',
   'exam.packs.offlineRefused': 'هذه الورقة لا تسمح بالتشغيل دون اتصال.',
-  'exam.packs.total': '{count} حزم، {kb} كيلوبايت إجمالا',
+  'exam.packs.total': '{count, plural, zero {لا حزم} one {حزمة واحدة} two {حزمتان} few {# حزم} many {# حزمة} other {# حزمة}}، {kb} كيلوبايت إجمالا',
   'exam.packs.profile': 'الورقة',
   'exam.packs.offlineNote': 'التشغيل دون اتصال تدريب ذاتي التقييم، وليس جلسة موثقة.',
   'exam.error.name_missing': 'الاسم بالإنجليزية والعربية مطلوبان.',
@@ -574,7 +574,7 @@ export const ar: Record<string, string> = {
   'exam.review.practiceUnavailable':
     '{count, plural, zero {لا يمكن مراجعة أي من الأسئلة المفقودة الآن: موقوفة أو مدفونة.} one {سؤال مفقود واحد لا يمكن مراجعته الآن: موقوف أو مدفون.} two {سؤالان مفقودان لا يمكن مراجعتهما الآن: موقوفان أو مدفونان.} few {# أسئلة مفقودة لا يمكن مراجعتها الآن: موقوفة أو مدفونة.} many {# سؤالا مفقودا لا يمكن مراجعته الآن: موقوفة أو مدفونة.} other {# سؤال مفقود لا يمكن مراجعته الآن: موقوفة أو مدفونة.}}',
   'exam.review.practiceCapped':
-    'قائمة المراجعة تقبل {limit} بطاقة في المرة: هذه أول {count} من {total}.',
+    'قائمة المراجعة تقبل {limit, plural, zero {لا بطاقات} one {بطاقة واحدة} two {بطاقتين} few {# بطاقات} many {# بطاقة} other {# بطاقة}} في المرة: هذه أول {count, plural, zero {لا شيء} one {بطاقة واحدة} two {بطاقتين} few {# بطاقات} many {# بطاقة} other {# بطاقة}} من {total}.',
   'exam.review.practiceWrong':
     '{count, plural, zero {لا خاطئة} one {إجابة واحدة خاطئة} two {إجابتان خاطئتان} few {# إجابات خاطئة} many {# إجابة خاطئة} other {# إجابة خاطئة}}',
   'exam.review.practiceBlank':
