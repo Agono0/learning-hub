@@ -15,8 +15,10 @@ import { cleanup, render, waitFor } from '@testing-library/react'
 import { LiveAnnouncerProvider } from '../../src/ui/LiveAnnouncer'
 import { ReachabilityBanner } from '../../src/components/ReachabilityBanner'
 
-const OFFLINE_AR = 'أنت غير متصل. لن تُحفظ التغييرات حتى يعود الاتصال.'
-const OFFLINE_EN = 'You are offline. Changes will not save until the connection comes back.'
+const OFFLINE_AR =
+  'أنت غير متصل. تُحفظ تغييرات الصفحات وتُرسل عند عودة الاتصال، وما عدا ذلك يفشل حتى يعود.'
+const OFFLINE_EN =
+  'You are offline. Page saves are kept and sent when the connection comes back. Anything else fails until it does.'
 
 function mount(locale: string) {
   window.localStorage.setItem('language.locale', JSON.stringify(locale))

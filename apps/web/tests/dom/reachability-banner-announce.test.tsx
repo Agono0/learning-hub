@@ -17,7 +17,8 @@ import { REACHABLE_EVENT, UNREACHABLE_EVENT } from '../../src/lib/reachability'
 
 // The pill's line comes from the catalog, so the announcement it makes is resolved the same way the
 // component resolves it. `toContain` keeps this a prefix check on the sentence's opening.
-const OFFLINE_LINE = 'Changes will not save until the connection comes back.'
+const OFFLINE_LINE =
+  'Page saves are kept and sent when the connection comes back. Anything else fails until it does.'
 const SERVER_LINE = 'Cannot reach the server.'
 
 function mount() {
