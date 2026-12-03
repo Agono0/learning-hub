@@ -1,6 +1,6 @@
 {
   "generatedAt": "2026-12-03",
-  "unreachable": 393,
+  "unreachable": 392,
   "modules": [
     "packages/core/src/a11y/focus-order.ts",
     "packages/core/src/admin/compliance.ts",
@@ -391,7 +391,6 @@
     "packages/core/src/workspace/two-factor-requirement.ts",
     "packages/core/src/workspaces/identity.ts",
     "packages/db/src/driver/sqlite-wasm-drizzle.ts",
-    "packages/db/src/migrations/reading-book.ts",
     "packages/db/src/push.ts",
     "packages/db/src/seed-guard.ts",
     "packages/db/src/seed.ts"

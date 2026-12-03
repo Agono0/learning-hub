@@ -352,15 +352,43 @@ if (ratchet) {
 }
 
 if (ratchet) {
-  const unreachable = targets
+  const unreachableAll = targets
     .filter((t) => !readerReachable.has(t))
     .map((t) => relative(ROOT, t))
     .sort()
+  // A migration is not reached the way a module is: the registry at `migrations/index.ts` imports
+  // each one by name and the runner walks that list, so a migration the registry does not import
+  // never runs. That makes "no importer" mean something different there, and it means two things:
+  //
+  //   - a numbered file (`539-billing-tables.ts`) that the registry does not import claims a slot
+  //     and never runs. The schema change it describes does not happen. This gate fails on it.
+  //   - an unnumbered file is staged on purpose: its own header says the number, the name and the
+  //     registry position are the merger's to set at merge (see `migrations/reading-book.ts`). It is
+  //     reported, not failed.
+  //
+  // Both categories are computed from the file name, so there is no list of exceptions to maintain:
+  // a numbered migration is a claim about a schema change, and a claim nothing executes is a defect.
+  const MIGRATION_DIR = 'packages/db/src/migrations/'
+  const NUMBERED = /^\d{3}-/
+  const migrations = unreachableAll.filter((m) => m.startsWith(MIGRATION_DIR))
+  const unregistered = migrations.filter((m) => NUMBERED.test(m.slice(MIGRATION_DIR.length)))
+  const staged = migrations.filter((m) => !NUMBERED.test(m.slice(MIGRATION_DIR.length)))
+  const unreachable = unreachableAll.filter((m) => !m.startsWith(MIGRATION_DIR))
   const baseline = existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, 'utf8')) : null
   console.log(`modules: ${targets.length}`)
   console.log(
     `with no reader surface (no name-level path to a route or page): ${unreachable.length}`,
   )
+  if (staged.length) {
+    console.log(`staged migrations, unnumbered until the merger registers them: ${staged.length}`)
+    for (const m of staged) console.log(`  ${m}`)
+  }
+  if (unregistered.length) {
+    console.log(
+      `UNREGISTERED migrations, numbered but never run by ${MIGRATION_DIR}index.ts: ${unregistered.length}`,
+    )
+    for (const m of unregistered) console.log(`  ${m}`)
+  }
   if (writeBaseline) {
     writeFileSync(
       BASELINE,
@@ -376,21 +404,33 @@ if (ratchet) {
     )
     console.log(`baseline written: ${unreachable.length}`)
   } else if (baseline) {
-    const known = new Set(baseline.modules)
+    // An older baseline counted migrations among modules; they are their own categories now, so a
+    // migration entry left in the baseline is neither "new" nor "fixed" - it is reclassified.
+    const known = new Set(baseline.modules.filter((m) => !m.startsWith(MIGRATION_DIR)))
+    const baselineModules = baseline.modules.filter((m) => !m.startsWith(MIGRATION_DIR))
     const added = unreachable.filter((m) => !known.has(m))
-    const fixed = baseline.modules.filter((m) => !unreachable.includes(m))
+    const fixed = baselineModules.filter((m) => !unreachable.includes(m))
     console.log(
-      `baseline: ${baseline.unreachable}${fixed.length ? `, now reachable: ${fixed.length}` : ''}`,
+      `baseline: ${baselineModules.length}${fixed.length ? `, now reachable: ${fixed.length}` : ''}`,
     )
     if (added.length) {
       console.log(
-        `current: ${unreachable.length}, baseline: ${baseline.unreachable}, new: ${added.length}`,
+        `current: ${unreachable.length}, baseline: ${baselineModules.length}, new: ${added.length}`,
       )
       console.log(`new modules with no reader surface: ${added.length}`)
       for (const m of added.slice(0, 25)) console.log(`  ${m}`)
       if (strict) process.exit(1)
     } else if (strict) {
-      console.log(`current: ${unreachable.length}, baseline: ${baseline.unreachable}, new: 0`)
+      console.log(`current: ${unreachable.length}, baseline: ${baselineModules.length}, new: 0`)
+      if (unregistered.length) {
+        // The module ratchet can hold while a numbered migration never runs; that is a schema
+        // change that silently does not happen, so it fails on its own rather than in a later
+        // accounting change.
+        console.log(
+          `ratchet holds for modules, but ${unregistered.length} numbered migration(s) are not in the registry and never run`,
+        )
+        process.exit(1)
+      }
       console.log('ratchet holds')
       // A pass has to carry its own meaning: this gate is not a claim that nothing is left, only
       // that nothing new arrived. Printed on every pass so a green line cannot be read as "the
@@ -400,7 +440,7 @@ if (ratchet) {
       )
     }
   } else if (strict) {
-    process.exit(unreachable.length ? 1 : 0)
+    process.exit(unreachable.length || unregistered.length ? 1 : 0)
   }
 } else {
   const report = targets.map((t) => ({
