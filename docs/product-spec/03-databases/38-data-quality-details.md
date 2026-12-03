@@ -14,10 +14,10 @@ New theme: database-level data quality. No existing full entry covers required p
   3. The incomplete state is queryable: a built-in "missing required values" filter preset per database (proposal; the DBS-420 family chip, system-provided).
   4. Marking a property required on a database with existing rows never rewrites data: existing incomplete rows just show the marker (proposal; the DBS-394 family no-destructive-change posture).
   5. The title property is always effectively required and cannot be marked otherwise (proposal; a row without a title is a navigation dead end, DBS-306's family assumes titles).
-- **Data:** the required flag in property config (new migration, number assigned at implementation).
+- **Data:** the required flag in property config. Divergence from the earlier reading of this line: no migration is needed and no number is assigned. Property definitions already live in a JSON column, so the flag rides in `PropertyConfig.required` and reaches storage with the definition it belongs to. The lane's no-migration rule holds, and existing rows are untouched, which is rule 4 for free.
 - **API and events:** config events.
 - **UI:** the marker, the preset filter.
-- **Repo placement:** core config and query (new), web indicators (new), tests (new).
+- **Repo placement:** core config and query (new), web indicators (new), tests (new). Landed: `packages/core/src/databases/required.ts` with the flag and its validation in `types.ts` and `properties.ts`, and `packages/core/tests/database-required.test.ts`. The preset's clause list includes the title: rule 5 makes it required, so a row with an empty title is incomplete, and a filter over property values that skipped it would miss exactly the rows rule 5 exists to catch.
 - **Dependencies:** DBS-003, DBS-020, DBS-306, DBS-394, DBS-420, DBS-471, DBS-472.
 - **Acceptance:**
   - [ ] Soft-enforcement test (saves allowed, marker shown).

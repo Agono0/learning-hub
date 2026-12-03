@@ -459,11 +459,33 @@ describe('Tier 1: MCP Server Tools Execution', () => {
       ok: boolean
       kind: string
       count: number
-      queue: Array<{ id: number; spokenFront: string }>
+      queue: Array<{ id: number; spokenFront: string; recallPauseMs: number }>
     }>('audio_schedule', { kind: 'commute', limit: 10 })
     expect(commuteRes.ok).toBe(true)
     expect(commuteRes.kind).toBe('commute')
     expect(Array.isArray(commuteRes.queue)).toBe(true)
+    // Parity with the HTTP cue feed: every spoken card carries its silent recall pause.
+    for (const item of commuteRes.queue) {
+      expect(item.recallPauseMs).toBeGreaterThanOrEqual(2500)
+      expect(item.recallPauseMs).toBeLessThanOrEqual(8000)
+    }
+
+    // The tool cap of 100 is lower than the repo clamp, so 150 must be refused, not clamped.
+    const overLimit = await client.callTool<string>('audio_schedule', {
+      kind: 'commute',
+      limit: 150,
+    })
+    expect(String(overLimit)).toContain('Input validation error')
+    expect(String(overLimit)).toContain('<=100')
+
+    // A deck filter the tool did not have: an unknown deck yields an empty queue, not every card.
+    const emptyDeckRes = await client.callTool<{ ok: boolean; count: number; queue: unknown[] }>(
+      'audio_schedule',
+      { kind: 'commute', limit: 10, deckId: 999_999 },
+    )
+    expect(emptyDeckRes.ok).toBe(true)
+    expect(emptyDeckRes.count).toBe(0)
+    expect(emptyDeckRes.queue).toHaveLength(0)
 
     const tmrRes = await client.callTool<{
       ok: boolean

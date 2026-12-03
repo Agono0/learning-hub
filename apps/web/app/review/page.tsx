@@ -68,6 +68,7 @@ import {
   type SuccessiveState,
 } from '@learning-hub/core/practice'
 import { apiGet, apiSend } from '@/lib/transport'
+import { CardNoteDisclosure } from '@/components/cards/CardNote'
 import { ReviewCapNotice } from '@/components/ReviewCapNotice'
 import { ExercisePractice, type PracticeResponse } from '@/ui/exercises'
 import {
@@ -83,6 +84,8 @@ import {
   Skeleton,
 } from '@/ui'
 import { Dialog, DialogContent, DialogFooter } from '@/components/ui/dialog'
+import { CardExplanation } from '@/components/cards/CardExplanation'
+import { resolveReviewKey, REVIEW_KEY_ROWS } from './keymap'
 import { SectionHeader } from '@/components/ui/section-header'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import { useGsapReveal } from '@/lib/useGsapReveal'
@@ -98,13 +101,27 @@ import {
   stopSpeaking,
 } from '@/lib/audio-engine'
 import { queryKeys } from '@/lib/query-keys'
-import { AnimatePresence, motion, useAnimationControls } from 'framer-motion'
-import { ClayIn, Stagger, StaggerItem, clayPopVariants, motionOK, staggerDelay } from '@/lib/motion'
+import {
+  AnimatePresence,
+  motion,
+  useAnimationControls,
+  MotionSurface,
+  duration,
+  ease,
+  isRtlDocument,
+  scale,
+  turnOffsets,
+} from '@/motion'
+import { ClayIn, Stagger, StaggerItem, motionOK, staggerDelay } from '@/lib/motion'
+
+/** Physics contract (blueprint §3): the signature moments read tokens, never ad-hoc numbers. */
+const settleEase: [number, number, number, number] = [...ease.settle]
+const moveEase: [number, number, number, number] = [...ease.move]
 
 /**
- * Clay pop-in for CLIENT-STATE-triggered surfaces: scale 0.96 → 1 + fade on the
- * clay spring (`clayPopVariants` — transform/opacity only, stagger law N/A since
- * it is a single beat).
+ * Clay pop-in for CLIENT-STATE-triggered surfaces: scale 0.97 → 1 + fade on the
+ * settle curve (`duration.base` / `ease.settle` from `@/motion` — transform and
+ * opacity only; one beat, so the stagger law does not apply).
  *
  * Gating: JS animations bypass the CSS `prefers-reduced-motion` / e-ink
  * kill-switches, so the pop only runs when `motionOK()` is true — otherwise the
@@ -126,8 +143,17 @@ function ClayPop({ children, className }: { children: ReactNode; className?: str
     controls.set('hidden')
     controls.start('visible')
   }, [controls])
+  // The Settle, on the registry numbers: scale.enterFrom -> 1 at duration.base.
+  const variants = {
+    hidden: { opacity: 0, scale: scale.enterFrom },
+    visible: {
+      opacity: 1,
+      scale: 1,
+      transition: { duration: duration.base / 1000, ease: settleEase },
+    },
+  }
   return (
-    <motion.div initial={false} animate={controls} variants={clayPopVariants} className={className}>
+    <motion.div initial={false} animate={controls} variants={variants} className={className}>
       {children}
     </motion.div>
   )
@@ -229,6 +255,9 @@ interface SettingsProfilePayload {
  * `bg-rose-600`+`hover:bg-rose-500` pair both resolving to the same token,
  * hover was a no-op.
  */
+/** Device-local dismissal of the on-button key hints (RVK-001.5). Never synced, never disables keys. */
+const KEY_HINT_KEY = 'lh-review-key-hints-hidden'
+
 const GRADES: { grade: Grade; labelKey: string; color: string }[] = [
   { grade: 1, labelKey: 'l7.review.grade.again', color: 'bg-rose-500 hover:bg-rose-400' },
   { grade: 2, labelKey: 'l7.review.grade.hard', color: 'bg-amber-500 hover:bg-amber-400' },
@@ -313,6 +342,8 @@ function ReviewPageInner() {
   // reduced-motion / e-ink users get instant card swaps instead of the
   // slide transition (motion law gating).
   const motionAllowed = useMemo(() => motionOK(), [])
+  // The Turn mirrors in Arabic: the card that leaves left in English leaves right in RTL.
+  const turn = useMemo(() => turnOffsets(isRtlDocument()), [])
 
   const { data: decksData } = useQuery<{ decks: DeckInfo[] }>({
     queryKey: queryKeys.decks,
@@ -375,6 +406,8 @@ function ReviewPageInner() {
   const [idx, setIdx] = useState(0)
   const [revealed, setRevealed] = useState(false)
   const [confidence, setConfidence] = useState<Confidence>(1)
+  /** Spec 10.36 DBG-003: the explanation panel for the card on screen. */
+  const [whyDueOpen, setWhyDueOpen] = useState(false)
   const [energy, setEnergy] = useState(initialEnergy)
   const [results, setResults] = useState<SessionResult[]>([])
   /** Study Coins minted by /api/world/verify/review during this session. */
@@ -424,6 +457,29 @@ function ReviewPageInner() {
   const [showWorkloadModal, setShowWorkloadModal] = useState(false)
   const [generationModalOpen, setGenerationModalOpen] = useState(false)
   const [coherenceModalOpen, setCoherenceModalOpen] = useState(false)
+  // Spec 10.93: the key reference overlay, and the per-device dismissal of the on-button hints.
+  const [keyReferenceOpen, setKeyReferenceOpen] = useState(false)
+  const [keyHintsDismissed, setKeyHintsDismissed] = useState(false)
+  const keys = useMemo(() => createTranslator(locale ?? 'en'), [locale])
+  // A blocking notice means the learner cannot see the card, so no key may act on it (RVK-001.7).
+  const keysBlocked = showWorkloadModal || generationModalOpen || coherenceModalOpen
+
+  useEffect(() => {
+    try {
+      setKeyHintsDismissed(window.localStorage.getItem(KEY_HINT_KEY) === '1')
+    } catch {
+      /* storage refused: the hints simply stay, and the keys keep working */
+    }
+  }, [])
+
+  const hideKeyHints = useCallback(() => {
+    setKeyHintsDismissed(true)
+    try {
+      window.localStorage.setItem(KEY_HINT_KEY, '1')
+    } catch {
+      /* device-local only, so a refusal costs nothing */
+    }
+  }, [])
   const [generationTargetCard, setGenerationTargetCard] = useState<{
     concept: string
     explanation: string
@@ -891,51 +947,70 @@ function ReviewPageInner() {
 
   const reveal = useCallback(() => setRevealed(true), [])
 
-  // keyboard: 1-4 grade · space reveal/Good · e undo
+  // keyboard (spec 10.93): the fixed set lives in ./keymap, so the keys and the buttons run the same
+  // handlers and cannot drift. A text field keeps its own Enter; the resolver stands down there.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (!current) return
       if (current.type === 'exercise') return // the exercise owns its own controls
-      if (correctionsPending) return // the corrections screen owns the keyboard
-      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement) {
-        if (e.key === 'Enter') {
-          e.preventDefault()
-          if (!revealed) {
-            // delayed feedback: no reveal — the learner commits a grade blind
-            if (!current.blind) reveal()
-          } else {
-            // Enter commits the typed answer for typein AND cloze/multi-blank
-            // cards — the shared core evaluator decides, never a hardcoded
-            // Again. Committing stays disabled while the input is empty.
-            const input = current.content.cloze ? clozeInput : typeinValue
-            if (!answerInputHasText(input)) return
-            commit(isCardAnswerCorrect(current.content, input) ? 3 : 1)
-          }
+      const inTextField =
+        e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement
+      if (inTextField && e.key === 'Enter') {
+        e.preventDefault()
+        if (!revealed) {
+          // delayed feedback: no reveal — the learner commits a grade blind
+          if (!current.blind) reveal()
+        } else {
+          // Enter commits the typed answer for typein AND cloze/multi-blank
+          // cards — the shared core evaluator decides, never a hardcoded
+          // Again. Committing stays disabled while the input is empty.
+          const input = current.content.cloze ? clozeInput : typeinValue
+          if (!answerInputHasText(input)) return
+          commit(isCardAnswerCorrect(current.content, input) ? 3 : 1)
         }
         return
       }
-      if (e.key === ' ') {
-        e.preventDefault()
-        if (!revealed && !current.blind) reveal()
-        else commit(3)
-      } else if (['1', '2', '3', '4'].includes(e.key)) {
-        e.preventDefault()
-        if (revealed || current.blind) commit(Number(e.key) as Grade)
-      } else if (e.key === 'e') {
-        e.preventDefault()
-        if (undoStack.length > 0) {
-          const last = undoStack[undoStack.length - 1]!
-          undoMutation.mutate({
-            cardId: last.card.id,
-            revlogId: last.revlogId,
-            preReview: last.preReview,
-          })
-        }
+      const action = resolveReviewKey({
+        key: e.key,
+        revealed,
+        blind: Boolean(current.blind),
+        exerciseCard: Boolean(current.content.exercise),
+        correctionsPending: Boolean(correctionsPending),
+        blocked: keysBlocked,
+        referenceOpen: keyReferenceOpen,
+        hasUndo: undoStack.length > 0,
+        target: inTextField ? 'text' : 'other',
+      })
+      if (!action) return
+      e.preventDefault()
+      if (action.kind === 'reveal') reveal()
+      else if (action.kind === 'grade') commit(action.grade)
+      else if (action.kind === 'reference') setKeyReferenceOpen(action.open)
+      else if (action.kind === 'undo') {
+        const last = undoStack[undoStack.length - 1]
+        if (!last) return
+        undoMutation.mutate({
+          cardId: last.card.id,
+          revlogId: last.revlogId,
+          preReview: last.preReview,
+        })
       }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [current, revealed, correctionsPending, commit, reveal, undoStack, typeinValue, clozeInput])
+  }, [
+    current,
+    revealed,
+    correctionsPending,
+    commit,
+    reveal,
+    undoStack,
+    typeinValue,
+    clozeInput,
+    keysBlocked,
+    keyReferenceOpen,
+    undoMutation,
+  ])
 
   useEffect(() => {
     if (revealed) inputRef.current?.blur()
@@ -1632,10 +1707,10 @@ function ReviewPageInner() {
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={current.id}
-          initial={motionAllowed ? { opacity: 0, x: 16 } : false}
+          initial={motionAllowed ? { opacity: 0, x: turn.enter } : false}
           animate={motionAllowed ? { opacity: 1, x: 0 } : undefined}
-          exit={motionAllowed ? { opacity: 0, x: -16 } : undefined}
-          transition={{ duration: 0.16, ease: 'easeOut' }}
+          exit={motionAllowed ? { opacity: 0, x: turn.exit } : undefined}
+          transition={{ duration: duration.micro / 1000, ease: moveEase }}
         >
           <div className="panel min-h-[280px] space-y-4">
             <div className="flex gap-2 text-xs uppercase tracking-widest text-tertiary">
@@ -1727,6 +1802,10 @@ function ReviewPageInner() {
                     </div>
                   </div>
                 )}
+                {/* PNT-001.2: the note is on demand and only after the answer. It is not
+                    mounted at all in the question phase, so it cannot leak. */}
+                {revealed ? <CardNoteDisclosure cardId={current.id} /> : null}
+
                 <CardFront
                   card={current}
                   revealed={revealed}
@@ -1744,7 +1823,7 @@ function ReviewPageInner() {
                     <>
                       <Button variant="primary" onClick={reveal}>
                         <Eye className="h-4 w-4" /> Reveal{' '}
-                        <span className="text-xs opacity-70">space</span>
+                        {!keyHintsDismissed && <span className="text-xs opacity-70">space</span>}
                       </Button>
                       <Button
                         variant={oralListening ? 'danger' : 'ghost'}
@@ -1780,13 +1859,18 @@ function ReviewPageInner() {
                                   {nextLabel}
                                 </span>
                               )}
-                              <span className="text-xs opacity-65">{g.grade}</span>
+                              {!keyHintsDismissed && (
+                                <span className="text-xs opacity-65">{g.grade}</span>
+                              )}
                             </Button>
                           </StaggerItem>
                         )
                       })}
                     </Stagger>
                   )}
+                  <Button variant="ghost" onClick={() => setWhyDueOpen(true)}>
+                    {t('l6.explain.open')}
+                  </Button>
                   {suggestedOralGrade && (
                     <div className="mt-1 flex w-full items-center gap-1.5 text-xs text-status-warning-text">
                       <Sparkles className="h-3.5 w-3.5" />
@@ -1803,6 +1887,15 @@ function ReviewPageInner() {
                       {t('l7.review.blind.chip')}
                     </span>
                   )}
+                  <button
+                    type="button"
+                    onClick={() => setKeyReferenceOpen(true)}
+                    aria-label={keys.t('l6.reviewKeys.open')}
+                    title={keys.t('l6.reviewKeys.open')}
+                    className="rounded-md border border-subtle px-1.5 py-0.5 font-mono text-xs text-tertiary transition hover:text-primary"
+                  >
+                    ?
+                  </button>
                   <div className="ms-auto flex items-center gap-1 text-xs">
                     <span className="text-tertiary">{t('l7.review.confidence')}</span>
                     <button
@@ -1934,6 +2027,48 @@ function ReviewPageInner() {
           <DialogFooter>
             <Button variant="secondary" onClick={() => setCoherenceModalOpen(false)}>
               {t('l7.review.breathing.close')}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+      <Dialog open={whyDueOpen} onOpenChange={setWhyDueOpen}>
+        <DialogContent
+          title={t('l6.explain.title')}
+          description={t('l6.explain.subtitle')}
+          className="max-w-md"
+        >
+          {current && <CardExplanation cardId={current.id} />}
+          <DialogFooter>
+            <Button variant="secondary" onClick={() => setWhyDueOpen(false)}>
+              {t('l6.explain.close')}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Spec 10.93 RVK-001.6: the whole key set in one small overlay, closable by the same key. */}
+      <Dialog open={keyReferenceOpen} onOpenChange={setKeyReferenceOpen}>
+        <DialogContent
+          title={keys.t('l6.reviewKeys.title')}
+          description={keys.t('l6.reviewKeys.subtitle')}
+          className="max-w-md"
+        >
+          <div dir={keys.dir} className="space-y-1.5">
+            {REVIEW_KEY_ROWS.map((row) => (
+              <div key={row.keys} className="flex items-center justify-between gap-3 text-sm">
+                <span className="font-mono text-xs text-secondary">{row.keys}</span>
+                <span>{keys.t(row.labelKey)}</span>
+              </div>
+            ))}
+          </div>
+          <DialogFooter>
+            {!keyHintsDismissed && (
+              <Button variant="ghost" onClick={hideKeyHints}>
+                {keys.t('l6.reviewKeys.hideHints')}
+              </Button>
+            )}
+            <Button variant="secondary" onClick={() => setKeyReferenceOpen(false)}>
+              {keys.t('l6.reviewKeys.close')}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -2184,13 +2319,16 @@ function CardFront(props: {
           )}
         </div>
         {revealed && (
-          // Signature moment — the answer lands: pop-in on the clay spring
-          // (ClayPop; mounts only after the user reveals, so it never renders
-          // on the server; gated by `motionOK`). Replaces the old CSS
-          // `animate-fade-in-up` so the entrance has exactly one owner.
-          <ClayPop className="border-t border-neutral-200 pt-4 text-lg text-ac-text dark:border-(--hub-border)">
+          // Signature moment 1 - the answer is uncovered along one axis
+          // (`review.card-reveal`: masked-reveal, duration.base / ease.enter;
+          // mounts only after the user reveals, so it never renders on the
+          // server; instant under reduced motion).
+          <MotionSurface
+            id="review.card-reveal"
+            className="border-t border-neutral-200 pt-4 text-lg text-ac-text dark:border-(--hub-border)"
+          >
             <div dir="auto">{content.basic.back}</div>
-          </ClayPop>
+          </MotionSurface>
         )}
       </div>
     )

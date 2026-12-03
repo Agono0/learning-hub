@@ -15,10 +15,14 @@
 import { countSubmissions, getFormByPublicId, listFormFields } from '@learning-hub/db'
 import {
   UPLOAD_DEFAULTS,
+  estimateForWelcome,
   formatOpeningMoment,
   formPhase,
   isPubliclyVisible,
+  readTimeEstimate,
+  readWelcomeScreen,
   type UploadRules,
+  welcomeForPage,
 } from '@learning-hub/core/forms'
 import { withRoute } from '@/lib/api'
 import { notFound, publicIdParam } from '../../forms/guard'
@@ -94,6 +98,20 @@ export const GET = withRoute(async (req: Request) => {
       consentText: settings.consentText ?? '',
       sensitiveDataWarning: settings.collectsSensitiveData === true,
       fields,
+      // WSC-001: the welcome screen travels with the definition only when the
+      // respondent should see it (a resumed response and an empty screen skip
+      // it), so the page never has to decide.
+      welcome: welcomeForPage(readWelcomeScreen(settings as Record<string, unknown>), {
+        questionCount: fields.length,
+        resumed: false,
+      }),
+      // FTE-001 rule 3: the estimate is shown where a respondent decides
+      // whether to start, in their own language, and never computed here.
+      timeEstimate: estimateForWelcome(readTimeEstimate(settings as Record<string, unknown>), {
+        language: settings.language ?? 'en',
+        closesAt: form.closesAt,
+        roomForBoth: true,
+      }),
       // FFM-006 rule 1: the per-file and per-submission limits and the
       // accepted types are shown before upload. The daily storage cap is
       // for the builder only (rule 10) and is not sent here.

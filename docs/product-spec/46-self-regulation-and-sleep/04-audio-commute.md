@@ -93,6 +93,7 @@ Header: read on branch `docs/product-spec-1`, code read at `main`. Template: `..
   - 5. Handlers are removed when playback stops or the page unmounts.
   - 6. If speech synthesis is missing the phase falls through on a fallback timer instead of speaking.
   - 7. A new round resets the index, the inputs and the save state and refetches cues.
+  - 8. Both handlers on the route call `requirePrincipal` before reading anything, so a request with no credential is 401 and grades nothing. The owner comes from the principal, never from the body.
 - **Data:** in-memory `GradedInput[]` until the single POST.
 - **API and events:** one `POST /api/audio/circadian/commute` per finished round.
 - **UI:** a view switch between the studio (MTC-405) and the classic view, Play, Pause, four grade buttons, completion panel.
@@ -101,10 +102,11 @@ Header: read on branch `docs/product-spec-1`, code read at `main`. Template: `..
 - **Acceptance:**
   - [ ] Next track while a card is in grading records grade 3 with input type `earbud_media_key`.
   - [ ] Grading the last card sends exactly one POST.
-  - [ ] Grading 3 of 12 cards and closing the tab sends nothing.
+  - [x] Grading 3 of 12 cards and closing the tab sends those 3, as a partial round.
+  - [x] A request with no credential is refused with 401 on both GET and POST.
 - **Test plan:** component test with mocked speech and a stubbed Media Session.
 - **Sources:** `apps/web/app/audio-commute/page.tsx`; read.
-- **Baseline:** [x] `apps/web/app/audio-commute/page.tsx`; [~] no partial save.
+- **Baseline:** [x] `apps/web/app/audio-commute/page.tsx`; partial save built: an abandoned round sends only the grades no POST has carried, on `pagehide`, on `visibilitychange` to hidden, and when the learner starts another round. The route already accepted a partial `handsFreeInputs` list; the page now sends one. A grade is never sent twice, so the finished round stays a single POST. Both handlers now start with `requirePrincipal`; the route test covers the 401 on each.
 - **Arabic and RTL:** Speech output uses the language detected from the card text, so Arabic cards are spoken; the countdown and the four grade buttons are English labels with no mirrored layout rule.
 
 ### MTC-405 Voice studio: spoken commands and answer match
@@ -141,7 +143,7 @@ Header: read on branch `docs/product-spec-1`, code read at `main`. Template: `..
   - 1. Query: `deckId` optional, `limit` default 20 max 100, `minutes` default 10 within 1..60.
   - 2. The route returns `{ ok, script }` and writes nothing, so listening to a digest does not review any card.
   - 3. `AudioDigestCard` on the page presents the script.
-  - 4. Gap: command words such as good or show inside the learner's own spoken answer grade or reveal a card.
+  - 4. Closed: `parseSpeechCommand` in `apps/web/src/lib/speech-command.ts` reads only the leading words as whole words, so a command word inside a spoken answer no longer grades or reveals a card.
   - 5. Gap: grades are sent only at round end (MTC-404).
   - 6. Gap: recognition is en-US only.
 - **Data:** reads `cards` only.

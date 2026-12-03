@@ -16,6 +16,7 @@ import type { SnapshotProperty } from '@/lib/form-editor'
 import { FormAbusePanel } from './FormAbusePanel'
 import { FormFieldsEditor } from './FormFieldsEditor'
 import { FormOpeningPanel } from './FormOpeningPanel'
+import { FormWelcomePanel } from './FormWelcomePanel'
 import { FormResponses } from './FormResponses'
 import { FormSettingsPanel } from './FormSettingsPanel'
 import { FormVersions } from './FormVersions'
@@ -156,12 +157,22 @@ export function FormsWorkspace() {
             ]}
           />
           {tab === 'fields' ? (
-            <FormFieldsEditor
-              key={form.id}
-              formId={form.id}
-              properties={propertiesOf(form)}
-              changed={loadForms}
-            />
+            <>
+              {/* WSC-001: the screen in front of the questions, above the list
+                  and marked as a screen rather than a question. */}
+              <FormWelcomePanel
+                key={form.id + JSON.stringify(form.settings.welcome ?? null)}
+                formId={form.id}
+                settings={form.settings}
+                saved={loadForms}
+              />
+              <FormFieldsEditor
+                key={form.id}
+                formId={form.id}
+                properties={propertiesOf(form)}
+                changed={loadForms}
+              />
+            </>
           ) : null}
           {tab === 'responses' ? (
             <FormResponses key={form.id} formId={form.id} properties={propertiesOf(form)} />

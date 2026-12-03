@@ -64,8 +64,15 @@ export const PUBLIC_ROUTES: Readonly<Record<string, string>> = {
   'api/forms/uploads/[hash]':
     'PUBLIC_BY_DESIGN: content-addressed by the sha256 of the bytes, served as an attachment with nosniff and the stored signed mime - knowing the hash means having the bytes',
   'api/auth/pair': 'redeems a one-time pairing secret; there is no session yet',
+  'api/one-time/[id]/open':
+    'a one time secret, opened by whoever holds the link and never linked to an account',
   'api/s/[publicId]': 'a published site page, opened by whoever holds the site link',
+  'api/share/[token]':
+    'a share link is its own credential; an anonymous visitor has no session to present',
   'api/s/[publicId]/sitemap.xml': 'a published site sitemap, served only when indexing is on',
+  'api/s/[publicId]/robots.txt': 'the crawling rule for a published site, read by any crawler',
+  'api/s/[publicId]/search':
+    'a published site search, typed by whoever holds the site link; the answer holds published pages only',
   'api/verify/certificate':
     'a certificate check by code, opened without an account; it returns only the title, state, dates and an opted-in name, and is rate limited',
   'api/vault/log-policy':
@@ -74,6 +81,33 @@ export const PUBLIC_ROUTES: Readonly<Record<string, string>> = {
     'PUBLIC_BY_DESIGN: a static policy constant read by the security note, no user data, and the note is readable before sign-in',
   'api/auth/setup':
     'native first-run set-up; the handler itself refuses anything but an in-process call',
+}
+
+/**
+ * The second half of the inventory this file has always claimed to hold. The header above says
+ * "the route inventory below is the declaration half", and until this table existed the only
+ * inventory below it was the public list: a non-public route could be declared only by being made
+ * public or by growing a baseline that says it can only shrink. This is where a guarded route
+ * states its rule instead. `isDeclaredRoute` is the predicate for that three-state question;
+ * `isPublicRoute` stays exactly as it was, because public is still its own question.
+ *
+ * Routes that are not public, each with the rule its handler already enforces before it answers
+ * (PRM-080). `PUBLIC_ROUTES` says what may answer without a principal, and this says what a
+ * guarded route refuses. An entry is a claim about the handler, so it is only written when the
+ * handler's own code makes the refusal, not from a comment, and not for a route whose guard is
+ * still to be built.
+ */
+export const GUARDED_ROUTES: Readonly<Record<string, string>> = {
+  'api/marketplace/moderators':
+    'owner-only (workspace rule 11): the handler refuses any principal that is not the install owner with a 403 owner_required, because this route grants and revokes the moderator allowlist and the allowlist cannot bootstrap itself',
+}
+
+/** True when a route path is declared, either public or guarded with a named rule. */
+export function isDeclaredRoute(path: string): boolean {
+  return (
+    Object.prototype.hasOwnProperty.call(PUBLIC_ROUTES, path) ||
+    Object.prototype.hasOwnProperty.call(GUARDED_ROUTES, path)
+  )
 }
 
 /** True when a route path is declared public. */

@@ -250,7 +250,7 @@ export function DesirableDifficultyStudio({
               setActiveTab('generative_ladder')
             }}
           >
-            <Flame className="mr-1.5 h-4 w-4 text-status-warning-text" /> Generative Ladder
+            <Flame className="me-1.5 h-4 w-4 text-status-warning-text" /> Generative Ladder
           </Button>
 
           <Button
@@ -260,7 +260,7 @@ export function DesirableDifficultyStudio({
               setActiveTab('bjork_phase_space')
             }}
           >
-            <Compass className="mr-1.5 h-4 w-4 text-status-info-text" /> Bjork SS/RS Matrix
+            <Compass className="me-1.5 h-4 w-4 text-status-info-text" /> Bjork SS/RS Matrix
           </Button>
 
           <Button
@@ -270,7 +270,7 @@ export function DesirableDifficultyStudio({
               setActiveTab('testing_crucible')
             }}
           >
-            <Activity className="mr-1.5 h-4 w-4 text-status-success-text" /> Testing Crucible
+            <Activity className="me-1.5 h-4 w-4 text-status-success-text" /> Testing Crucible
           </Button>
 
           <Button
@@ -280,7 +280,7 @@ export function DesirableDifficultyStudio({
               setActiveTab('fsrs_cards')
             }}
           >
-            <Sparkles className="mr-1.5 h-4 w-4 text-ac-text" /> FSRS Deck ({fsrsCards.length})
+            <Sparkles className="me-1.5 h-4 w-4 text-ac-text" /> FSRS Deck ({fsrsCards.length})
           </Button>
         </div>
 
@@ -447,7 +447,7 @@ export function DesirableDifficultyStudio({
                     )
                   }}
                 >
-                  <RotateCcw className="mr-1.5 h-3.5 w-3.5" /> Clear
+                  <RotateCcw className="me-1.5 h-3.5 w-3.5" /> Clear
                 </Button>
 
                 <Button
@@ -455,7 +455,7 @@ export function DesirableDifficultyStudio({
                   disabled={!userAttempt.trim()}
                   onClick={handleEvaluateAttempt}
                 >
-                  <Zap className="mr-1.5 h-4 w-4" /> Evaluate Retrieval Attempt
+                  <Zap className="me-1.5 h-4 w-4" /> Evaluate Retrieval Attempt
                 </Button>
               </div>
             </Panel>
@@ -465,7 +465,7 @@ export function DesirableDifficultyStudio({
           <div className="lg:col-span-5 flex flex-col gap-4">
             {/* Feedback / Evaluation Panel */}
             {sessionState.isEvaluated && sessionState.lastTelemetry ? (
-              <Panel className="p-5 border-l-4 border-l-primary space-y-4">
+              <Panel className="p-5 border-s-4 border-l-primary space-y-4">
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
                     {sessionState.lastTelemetry.isCorrect ? (
@@ -530,7 +530,7 @@ export function DesirableDifficultyStudio({
                 {/* Advance Button */}
                 {sessionState.lastTelemetry.isCorrect && (
                   <Button variant="primary" className="w-full mt-2" onClick={handleAdvanceTier}>
-                    Advance to Next Rung <ChevronRight className="ml-1.5 h-4 w-4" />
+                    Advance to Next Rung <ChevronRight className="ms-1.5 h-4 w-4" />
                   </Button>
                 )}
               </Panel>
@@ -594,7 +594,7 @@ export function DesirableDifficultyStudio({
 
                 {/* Quadrant Lines */}
                 <div className="absolute inset-x-0 top-1/2 border-t border-dashed border-neutral-200/50 dark:border-(--hub-border)/50" />
-                <div className="absolute inset-y-0 left-1/2 border-l border-dashed border-neutral-200/50 dark:border-(--hub-border)/50" />
+                <div className="absolute inset-y-0 left-1/2 border-s border-dashed border-neutral-200/50 dark:border-(--hub-border)/50" />
 
                 {/* Quadrant Backdrops */}
                 <div className="absolute top-2 left-3 text-[9px] font-semibold text-status-success-text/70 dark:text-status-success-text/70">
@@ -602,7 +602,7 @@ export function DesirableDifficultyStudio({
                   <br />
                   (High SS / Low RS)
                 </div>
-                <div className="absolute top-2 right-3 text-right text-[9px] font-semibold text-status-info-text/70 dark:text-status-info-text/70">
+                <div className="absolute top-2 right-3 text-end text-[9px] font-semibold text-status-info-text/70 dark:text-status-info-text/70">
                   OVERLEARNED FLUENCY
                   <br />
                   (High SS / High RS)
@@ -612,7 +612,7 @@ export function DesirableDifficultyStudio({
                   <br />
                   (Low SS / Low RS)
                 </div>
-                <div className="absolute bottom-4 right-3 text-right text-[9px] font-semibold text-status-warning-text/70 dark:text-status-warning-text/70">
+                <div className="absolute bottom-4 right-3 text-end text-[9px] font-semibold text-status-warning-text/70 dark:text-status-warning-text/70">
                   FLUENCY TRAP
                   <br />
                   (Low SS / High RS)
@@ -969,14 +969,14 @@ export function DesirableDifficultyStudio({
                   onClick={handleCopyCardsJSON}
                   disabled={fsrsCards.length === 0}
                 >
-                  <Copy className="mr-1.5 h-3.5 w-3.5" /> Copy JSON
+                  <Copy className="me-1.5 h-3.5 w-3.5" /> Copy JSON
                 </Button>
                 <Button
                   variant="primary"
                   onClick={handleExportToDeck}
                   disabled={fsrsCards.length === 0}
                 >
-                  <Download className="mr-1.5 h-3.5 w-3.5" /> Export to Review Engine
+                  <Download className="me-1.5 h-3.5 w-3.5" /> Export to Review Engine
                 </Button>
               </div>
             </div>
@@ -1005,7 +1005,7 @@ export function DesirableDifficultyStudio({
                     setActiveTab('generative_ladder')
                   }}
                 >
-                  Start First Generative Trial <ArrowRight className="ml-1.5 h-4 w-4" />
+                  Start First Generative Trial <ArrowRight className="ms-1.5 h-4 w-4" />
                 </Button>
               </div>
             ) : (

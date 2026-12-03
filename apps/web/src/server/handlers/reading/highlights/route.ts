@@ -1,30 +1,50 @@
 /**
  * /api/reading/highlights — extract (heuristic), triage (keep/discard),
- * mark-seen, and the daily resurface queue (Readwise-style).
+ * mark-seen, snooze, the daily resurface queue (Readwise-style), and the
+ * annotation history: the per-highlight change log and the 30 day trash
+ * (spec 18.51 / 18.75).
  * GET ?mode=resurface&limit=10 | ?sourceId=n — READ-ONLY (the resurface queue
  *   no longer mutates strength/lastReviewedAt; RSC prefetch and double-fetch
  *   used to inflate memory strength on every read)
+ * GET ?trash=1 — the highlights still inside their 30 day restore window
+ * GET ?log=<id> — one highlight's change log, oldest line first
  * POST { seenIds: number[] } → explicit resurface-seen promotion (the old GET
  *   side effect, now opt-in and user-driven)
  * POST { sourceId, text?, max? } → extract highlight candidates from text or source
+ *   and save the new ones; the reply says how many were already saved and
+ *   whether the result is the basic sentence split (no strong candidates)
  * POST { sourceId, manual: { text, note?, cardId? } } → add one highlight by hand,
  *   optionally linked to an existing card (highlights.card_id, no migration)
+ * POST { restoreTrashId } → put a trashed highlight back (404 unknown, 410 expired,
+ *   409 source gone or a highlight with the same text already exists)
  * PATCH { id, action: 'keep'|'discard' } → triage
  * PATCH { id, cardId: number|null, note?: string|null } → link/unlink a card, edit the note
+ * PATCH { id, snoozeDays: 7|30|90 } → keep it out of the resurface queue until then
+ * DELETE { id } → move a highlight to the 30 day trash
+ * DELETE ?purge=1 → drop trash entries whose window has closed (tombstones stay)
+ *
+ * Every handler calls `requirePrincipal(req)` first: the family has no authorizer yet, so the
+ * identity check is the handler's own job.
  */
 import { z } from 'zod'
 import {
-  createHighlightCandidates,
   createManualHighlight,
+  deleteHighlight,
+  extractAndSaveHighlights,
   getSource,
+  listAnnotationLog,
+  listHighlightTrash,
   listHighlights,
   markHighlightsSeen,
+  purgeHighlightTrash,
   resurfaceHighlightsQuery,
+  restoreHighlight,
+  snoozeHighlight,
   triageHighlight,
   updateHighlightLink,
 } from '@learning-hub/db'
 import { extractHighlightCandidates } from '@learning-hub/core'
-import { readJson, withRoute } from '@/lib/api'
+import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
 const resurfaceParamsSchema = z.object({
@@ -54,6 +74,10 @@ const manualSchema = z.object({
   }),
 })
 
+const restoreSchema = z.object({
+  restoreTrashId: z.number().int().positive('restoreTrashId required'),
+})
+
 const linkSchema = z
   .object({
     id: z.number().int().positive('id required'),
@@ -69,6 +93,26 @@ const triageSchema = z.object({
   action: z.enum(['keep', 'discard'], { message: 'id and action required' }),
 })
 
+// Only 7, 30 and 90 days exist (spec 18.75): a snooze that never expires would drop the highlight
+// from the queue for good, so the length is an enum, not a free number.
+const snoozeSchema = z.object({
+  id: z.number().int().positive('id and snoozeDays required'),
+  snoozeDays: z.union([z.literal(7), z.literal(30), z.literal(90)], {
+    message: 'snoozeDays must be 7, 30 or 90',
+  }),
+})
+
+const deleteSchema = z.object({
+  id: z.number().int().positive('id required'),
+})
+
+/** Parse one positive integer query parameter, refusing a malformed one with 400. */
+function positiveParam(raw: string | null, name: string): number {
+  const value = Number(raw)
+  if (!Number.isInteger(value) || value <= 0) throw new ApiError(400, `invalid ${name}`)
+  return value
+}
+
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req)
   const url = new URL(req.url)
@@ -81,6 +125,15 @@ export const GET = withRoute(async (req: Request) => {
     // client opts in via POST { seenIds } (passive reads must not inflate memory)
     return Response.json({ resurface: resurfaced })
   }
+  // The trash view lists whole rows, including the note and the old card link, so the reader can
+  // show what would come back before the user restores it.
+  if (url.searchParams.get('trash') === '1') {
+    return Response.json({ trash: listHighlightTrash() })
+  }
+  const logFor = url.searchParams.get('log')
+  if (logFor !== null) {
+    return Response.json({ log: listAnnotationLog(positiveParam(logFor, 'log')) })
+  }
   const sourceId = url.searchParams.get('sourceId')
   const rows = listHighlights(sourceId ? { sourceId: Number(sourceId) } : {})
   return Response.json({ highlights: rows })
@@ -88,7 +141,22 @@ export const GET = withRoute(async (req: Request) => {
 
 export const POST = withRoute(async (req: Request) => {
   requirePrincipal(req)
-  const body = await readJson(req, z.union([seenSchema, manualSchema, extractSchema]))
+  const body = await readJson(
+    req,
+    z.union([restoreSchema, seenSchema, manualSchema, extractSchema]),
+  )
+
+  if ('restoreTrashId' in body) {
+    const result = restoreHighlight(body.restoreTrashId)
+    if (result.ok) return Response.json({ ok: true, highlight: result.highlight })
+    // A gone entry is 404; a closed window is 410 (it was there, it is not any more); the other two
+    // refusals are conflicts with the current state, so 409 with the reason named.
+    if (result.reason === 'not-found') return Response.json({ error: 'not found' }, { status: 404 })
+    if (result.reason === 'expired') {
+      return Response.json({ error: 'restore window closed' }, { status: 410 })
+    }
+    return Response.json({ error: result.reason }, { status: 409 })
+  }
 
   if ('seenIds' in body) {
     // explicit resurface-seen: promote-if-known for the shown highlights only
@@ -105,19 +173,33 @@ export const POST = withRoute(async (req: Request) => {
   const source = getSource(body.sourceId)
   if (!source) return Response.json({ error: 'source not found' }, { status: 404 })
   const text = body.text?.trim() || source.content
-  const candidates = extractHighlightCandidates(text, body.max ?? 8)
-  const createdRows = createHighlightCandidates(source.id, candidates)
+  // Extraction now skips text the source already holds, so re-running it on the same passage does
+  // not pile up duplicates; `alreadySaved` and `basic` let the UI say so instead of showing "0 new"
+  // with no explanation.
+  const result = extractAndSaveHighlights(source.id, text, body.max ?? 8)
   return Response.json({
     ok: true,
-    created: createdRows.length,
-    highlights: candidates,
-    createdRows,
+    created: result.rows.length,
+    alreadySaved: result.alreadySaved,
+    basic: result.basic,
+    highlights: result.candidates,
+    createdRows: result.rows,
   })
 })
 
 export const PATCH = withRoute(async (req: Request) => {
   requirePrincipal(req)
-  const body = await readJson(req, z.union([linkSchema, triageSchema]))
+  const body = await readJson(req, z.union([linkSchema, triageSchema, snoozeSchema]))
+
+  if ('snoozeDays' in body) {
+    const next = snoozeHighlight(body.id, body.snoozeDays)
+    if (next === 'not-found') return Response.json({ error: 'not found' }, { status: 404 })
+    if (next === 'bad-days') {
+      return Response.json({ error: 'snoozeDays must be 7, 30 or 90' }, { status: 400 })
+    }
+    return Response.json({ ok: true, highlight: next })
+  }
+
   if (!('action' in body)) {
     const next = updateHighlightLink(body.id, { cardId: body.cardId, note: body.note })
     if (next === 'not-found') return Response.json({ error: 'not found' }, { status: 404 })
@@ -127,4 +209,17 @@ export const PATCH = withRoute(async (req: Request) => {
   const update = triageHighlight(body.id, body.action)
   if (!update) return Response.json({ error: 'not found' }, { status: 404 })
   return Response.json({ ok: true, ...update })
+})
+
+export const DELETE = withRoute(async (req: Request) => {
+  requirePrincipal(req)
+  // Expired trash rows are dropped by a maintenance call, not by a delete of one highlight; the
+  // sync tombstones stay either way, so a purge never resurrects anything on the next merge.
+  if (new URL(req.url).searchParams.get('purge') === '1') {
+    return Response.json({ ok: true, purged: purgeHighlightTrash() })
+  }
+  const body = await readJson(req, deleteSchema)
+  const trashed = deleteHighlight(body.id)
+  if (!trashed) return Response.json({ error: 'not found' }, { status: 404 })
+  return Response.json({ ok: true, trash: trashed })
 })
