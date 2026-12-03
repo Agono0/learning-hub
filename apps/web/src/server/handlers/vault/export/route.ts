@@ -8,10 +8,11 @@
 import { exportStoredVault } from '@learning-hub/db'
 import { contentDisposition } from '@learning-hub/core/export'
 import { ApiError, withRoute } from '@/lib/api'
-import { pageAction, pageScope } from '../../pages/route'
+import { pageAction, pageScope, requireWorkspaceOwner } from '../../pages/route'
 
 export const GET = withRoute(async (req: Request) => {
   const workspaceId = pageScope(req)
+  requireWorkspaceOwner(req, workspaceId)
   return pageAction(() => {
     const params = new URL(req.url).searchParams
     const layout = params.get('layout')

@@ -141,6 +141,18 @@ export function requirePageAccess(
 }
 
 /**
+ * Whole-workspace reads (the audit log, the backup zip, the vault export) are for the workspace
+ * owner. A seat that may read every page is not enough: those routes hand out every body, or every
+ * actor and action, in one response. Answered here, in the handler, so the gate does not depend on
+ * the UI hiding a button. Refused as 403 `not_owner`, the same answer a member gets elsewhere.
+ */
+export function requireWorkspaceOwner(req: Request, workspaceId: string): void {
+  const principal = requirePrincipal(req, { allowMember: true })
+  if (pageWorkspaceRole({ workspaceId, principalId: principal.actorId }) !== 'owner')
+    throw new ApiError(403, 'Not allowed', undefined, 'not_owner')
+}
+
+/**
  * The refusal a page the caller cannot open gets. It is the same body and status a page that is not
  * there answers with, so a probe cannot map the workspace by status (PRM-085).
  */
