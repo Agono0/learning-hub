@@ -139,7 +139,8 @@ export function gapNotice(
   return { key: 'l6.chunks.gap', from: first.start, to: first.end }
 }
 
-export type EditOutcome = { ok: true; parts: PageRange[] } | { ok: false; error: RangeError }
+export type EditOutcome =
+  { ok: true; parts: PageRange[]; trimmed: string[] } | { ok: false; error: RangeError }
 
 /**
  * Edits one range. An overlap is refused naming both parts unless the caller asked for the trim, which shortens the
@@ -158,23 +159,31 @@ export function editRange(
   const others = parts.filter((part) => part.id !== edit.id)
   const clashing = others.filter((part) => edit.start <= part.end && edit.end >= part.start)
   if (clashing.length === 0) {
-    return { ok: true, parts: [...others, edit].sort((a, b) => a.start - b.start) }
+    return { ok: true, parts: [...others, edit].sort((a, b) => a.start - b.start), trimmed: [] }
   }
   if (mode === 'refuse') {
     return { ok: false, error: { code: 'overlap', parts: [edit.name, clashing[0]!.name] } }
   }
-  const trimmed: PageRange[] = []
+  const kept: PageRange[] = []
+  const trimmedAway: string[] = []
   for (const part of others) {
     if (!clashing.includes(part)) {
-      trimmed.push(part)
+      kept.push(part)
       continue
     }
-    // The edited range wins the shared pages; the other part keeps what is left of it.
-    if (edit.start <= part.start) continue
-    if (edit.start - 1 < part.start) continue
-    trimmed.push({ ...part, end: edit.start - 1 })
+    // The edited range wins the shared pages; the other part keeps what is left of it, and a part left with no pages
+    // is gone, so its name comes back for the notice that tells the reader.
+    if (edit.start <= part.start || edit.start - 1 < part.start) {
+      trimmedAway.push(part.name)
+      continue
+    }
+    kept.push({ ...part, end: edit.start - 1 })
   }
-  return { ok: true, parts: [...trimmed, edit].sort((a, b) => a.start - b.start) }
+  return {
+    ok: true,
+    parts: [...kept, edit].sort((a, b) => a.start - b.start),
+    trimmed: trimmedAway,
+  }
 }
 
 export interface SplitVersion {

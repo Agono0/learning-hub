@@ -62,7 +62,6 @@ export function DetoxWizard({ className }: DetoxWizardProps) {
   })
 
   const toggle = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your detox setup'),
     mutationFn: (step: string) =>
       apiSend<{ ok: boolean; state: Record<string, boolean>; done: boolean }>(
         '/api/onboarding/detox',
@@ -80,8 +79,11 @@ export function DetoxWizard({ className }: DetoxWizardProps) {
       setLastAttempt(null)
       void qc.invalidateQueries({ queryKey: ['onboarding-detox'] })
     },
-    // A failed save used to look exactly like a successful one.
-    onError: (_error, step) => {
+    // A failed save used to look exactly like a successful one. The step is remembered so the
+    // wizard can offer a retry, and the failure is reported in the same place every other write
+    // failure is; two onError keys in one object would have dropped the report.
+    onError: (err, step) => {
+      reportWriteFailure(err, 'your detox setup')
       setLastAttempt(step)
     },
   })

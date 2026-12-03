@@ -7,6 +7,7 @@
 import * as l1 from './l1-editor-databases'
 import * as l18 from './l18-terms-glossary'
 import * as l19 from './l19-vault-shred'
+import * as l20 from './l20-billing'
 import * as l26 from './l26-timezone'
 import * as l2 from './l2-pages-graph'
 import * as l2c from './l2-pages-collab'
@@ -41,6 +42,7 @@ import * as l6c from './l6c-capture-surfaces'
 import * as l6x from './l6x-excerpts'
 import * as l6xAhead from './l6x-review-ahead'
 import * as l7 from './l7-forms-export'
+import * as l7cChunksNotices from './l7c-chunks-notices'
 import * as a28 from './a28-notes-transfer'
 import * as l8 from './l8-platform-a11y'
 import * as l8e from './l8e-perf'
@@ -180,6 +182,7 @@ export const LANE_FILES = {
   't7-ambient-resurface': t7,
   'l18-terms-glossary': l18,
   'l19-vault-shred': l19,
+  'l20-billing': l20,
   'tutor-page': tutorPage,
   'l11b-share-reach': l11bsr,
   'l11b-consistency': l11bConsistency,
@@ -351,6 +354,7 @@ export const LANE_FILES = {
   'a18-outline': a18ol,
   'a18-quotes': a18qt,
   'a18-resume': a18rs,
+  'l7c-chunks-notices': l7cChunksNotices,
   'l5v-vault-erase': l5v,
 } as const
 

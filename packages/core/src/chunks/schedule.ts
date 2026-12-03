@@ -67,3 +67,18 @@ export function overdueNotice(
 export function reminderFor(goal: PartGoal): { key: 'l6.chunks.reminder'; dayKey: string } {
   return { key: 'l6.chunks.reminder', dayKey: goal.dayKey }
 }
+
+/**
+ * Where one part's goal stands today, in words: nothing when the day is still ahead, "due today" on
+ * the day, and how many days late after it. A count rather than a flag, because "3 days late" is
+ * something a reader can plan around and "overdue" is not.
+ */
+export function dueState(
+  goal: PartGoal,
+  today: string,
+): { key: 'chunks.fold.overdue' | 'chunks.fold.dueToday' | null; daysLate: number } {
+  const daysLate = diffDayKeys(goal.dayKey, today)
+  if (daysLate > 0) return { key: 'chunks.fold.overdue', daysLate }
+  if (daysLate === 0) return { key: 'chunks.fold.dueToday', daysLate }
+  return { key: null, daysLate }
+}

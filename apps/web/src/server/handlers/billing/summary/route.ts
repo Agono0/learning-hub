@@ -1,0 +1,105 @@
+/**
+ * The billing screen's summary (spec 15, BIL-001, BIL-003, IVL-003, YBS-001).
+ *
+ * GET /api/billing/summary?workspaceId=&year=
+ *
+ * What the screen says at the top: the workspace's billing currency and timezone (BIL-003), the plan
+ * and the seats it counts, the invoices that are due or overdue, and the chosen year's roll-up
+ * computed from the stored rows by `buildSummary` (YBS-001 rule 2). It says plainly that these are
+ * records: this tree has no payment provider, so nothing here charges anyone and no next invoice is
+ * predicted - the only date it states is the earliest due date among unpaid rows.
+ *
+ * Who may read: the owner (IVL-003). A member or an admin is refused by the core rule with the reason
+ * the screen shows, never silently.
+ */
+import { z } from 'zod'
+import { buildSummary, correctionLines } from '@learning-hub/core/billing/annual-summary'
+import { mayReadInvoiceList } from '@learning-hub/core/billing/invoice-list'
+import { paymentState } from '@learning-hub/core/billing/invoice-state'
+import { workspaceSettingDef } from '@learning-hub/core/workspace/settings'
+import {
+  asSummaryInvoice,
+  getWorkspaceSettings,
+  listInvoicesForWorkspace,
+  listMembers,
+  resolveWorkspaceEntitlements,
+} from '@learning-hub/db'
+import { readQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
+import { resolveBillingWorkspace } from '../workspace'
+
+const querySchema = z
+  .object({
+    workspaceId: z.string().min(1).max(64).optional(),
+    year: z.coerce.number().int().min(2000).max(2100).optional(),
+  })
+  .strict()
+
+function settingValue(rows: { key: string; value: unknown }[], key: string): unknown {
+  const row = rows.find((r) => r.key === key)
+  if (row) return row.value
+  return workspaceSettingDef(key)?.default
+}
+
+export const GET = withRoute(async (req: Request) => {
+  const principal = requirePrincipal(req)
+  const query = readQuery(req, querySchema)
+  const { workspaceId, role } = resolveBillingWorkspace(principal, query.workspaceId ?? null)
+  const decision = mayReadInvoiceList(role)
+
+  const now = new Date().toISOString()
+  const settings = getWorkspaceSettings(workspaceId)
+  const currency = String(settingValue(settings, 'billingCurrency') ?? 'USD')
+  const timeZone = String(settingValue(settings, 'billingTimezone') ?? 'UTC')
+  const resolved = resolveWorkspaceEntitlements(now, { workspaceId })
+  const members = listMembers(workspaceId)
+  const seatLimit = resolved.set.limits['workspace_seats']
+
+  const rows = decision.allowed ? listInvoicesForWorkspace(workspaceId) : []
+  const year = query.year ?? new Date().getUTCFullYear()
+  const summary = decision.allowed
+    ? buildSummary({
+        year,
+        billingTimezone: timeZone,
+        invoices: rows.map(asSummaryInvoice),
+        actorRole: role === 'owner' ? 'owner' : 'billing',
+      })
+    : null
+
+  let paid = 0
+  let due = 0
+  let overdue = 0
+  let nextDueOn: string | null = null
+  for (const row of rows) {
+    const state = paymentState(
+      { dueAt: row.dueAt ?? row.issuedAt, paidAt: row.paidAt, timeZone },
+      now,
+    )
+    if (state.state === 'paid') paid += 1
+    else if (state.state === 'overdue') overdue += 1
+    else {
+      due += 1
+      const candidate = (row.dueAt ?? row.issuedAt).slice(0, 10)
+      if (nextDueOn === null || candidate < nextDueOn) nextDueOn = candidate
+    }
+  }
+
+  return Response.json({
+    workspaceId,
+    year,
+    role,
+    canRead: decision.allowed,
+    plan: resolved.set.plan,
+    currency,
+    timeZone,
+    seats: {
+      used: members.filter((m) => m.countsAsSeat).length,
+      limit: Number.isFinite(seatLimit) ? seatLimit : null,
+    },
+    counts: { invoices: rows.length, paid, due, overdue },
+    nextDueOn,
+    recordOnly: true,
+    summary,
+    corrections: decision.allowed ? correctionLines({ invoices: rows.map(asSummaryInvoice) }) : [],
+  })
+})
