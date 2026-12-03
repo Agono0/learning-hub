@@ -69,7 +69,9 @@
     "check:unused": "knip --production",
     "check:deps": "depcruise apps packages --config .dependency-cruiser.cjs",
     "check:spec-map": "node scripts/spec-map.mjs",
-    "check:workflow-routing": "node scripts/check-workflow-routing.mjs"
+    "check:workflow-routing": "node scripts/check-workflow-routing.mjs",
+    "check:route-bytes": "node scripts/check-route-bytes.mjs",
+    "test:route-bytes": "node --test scripts/check-route-bytes.test.mjs"
   },
   "lint-staged": {
     "*.{ts,tsx,js,jsx,mjs,cjs}": [
@@ -83,6 +85,7 @@
     "@tauri-apps/cli": "^2.12.4",
     "commander": "15.0.0",
     "dependency-cruiser": "^18.9.0",
+    "esbuild": "^0.28.2",
     "eslint": "^10.15.0",
     "happy-dom": "^21.0.4",
     "husky": "^9.1.7",

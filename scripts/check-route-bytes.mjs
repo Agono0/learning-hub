@@ -1,0 +1,309 @@
+#!/usr/bin/env node
+/**
+ * check-route-bytes.mjs — what each route loads before the person asks for anything, measured
+ * without a production build.
+ *
+ * Why this exists. `check-perf-budget.mjs` answers "is a heavy package reachable from a page", and
+ * it exits 0 on 211 pages because it only knows the packages in `heavy-modules.json` and it cannot
+ * see a byte. `check-bundle-budget.mjs` reads real first-load bytes, but only out of
+ * `apps/web/.next/app-build-manifest.json`, which needs `next build` — and `next build` does not
+ * complete on a 2 GB box (measured: killed by the OOM killer at ~1.76 GB peak, twice, in "Creating
+ * an optimized production build"), while CI builds on main only. So the branch where a regression is
+ * introduced is the branch where nothing measures it.
+ *
+ * What this does instead. It bundles every page entry with esbuild — the bundler is already in the
+ * tree — with the app's own tsconfig paths, code splitting on, minified, and sums the bytes of the
+ * entry chunk plus every chunk it imports. That is a static upper bound on first-load JS: esbuild
+ * does not know about `'use client'` boundaries or React Server Components, so a route that imports
+ * a client barrel can look heavier here than Turbopack will make it. An upper bound is the right
+ * shape for a ratchet: it can over-report, it cannot miss a new eager import.
+ *
+ * It is NOT a budget claim. Never quote a number from this file as "first-load JS in the browser";
+ * quote it as "esbuild static eager-reach, an upper bound". The real budget stays
+ * `check-bundle-budget.mjs`, on a box where the build fits.
+ *
+ * Determinism. Same esbuild version, same config, same tree → same bytes. The baseline records the
+ * esbuild version it was written with; a version bump is a deliberate re-baseline, not a silent one.
+ *
+ *   node scripts/check-route-bytes.mjs                    # report, exit 0
+ *   node scripts/check-route-bytes.mjs --strict           # exit 1 on a regression against the baseline
+ *   node scripts/check-route-bytes.mjs --write-baseline   # accept today's numbers
+ *   node scripts/check-route-bytes.mjs --top 20 --json
+ *
+ * Tolerance. A route fails when it grows by more than ROUTE_BYTES_TOLERANCE_PCT percent (default 2)
+ * AND more than ROUTE_BYTES_TOLERANCE_KB kilobytes (default 8). Both must be exceeded, so a tiny
+ * route does not fail on a rounding-level change and a big route cannot absorb a real import. A new
+ * route over ROUTE_BYTES_NEW_ROUTE_KB (default 3000) fails as well, so a new page cannot arrive
+ * already heavy without someone writing the number down.
+ */
+import {
+  mkdirSync,
+  readFileSync,
+  readdirSync,
+  statSync,
+  writeFileSync,
+  existsSync,
+  rmSync,
+} from 'node:fs'
+import { dirname, join, relative, resolve, sep } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+const WEB = join(ROOT, 'apps/web')
+const APP = join(WEB, 'app')
+const BASELINE = join(ROOT, 'scripts/route-bytes-baseline.json')
+const ENTRY_DIR = join(WEB, '.next-route-bytes')
+const OUT_DIR = join(ENTRY_DIR, 'out')
+
+/** Server-only files never reach a browser bundle, so they are not entries. */
+const SERVER_ONLY = [
+  /\/app\/.*\/route\.ts$/,
+  /\/src\/server\//,
+  /\/src\/instrumentation\.ts$/,
+  /\.server\.ts$/,
+]
+
+/** Route path a page file serves, with route groups removed and dynamic segments kept. */
+export function routePathOf(pageFile, appDir = APP) {
+  const relPath = relative(appDir, pageFile).split(sep).join('/')
+  const segments = relPath
+    .replace(/\/?page\.tsx$/, '')
+    .split('/')
+    .filter((segment) => segment && !(segment.startsWith('(') && segment.endsWith(')')))
+  return `/${segments.join('/')}`.replace(/\/$/, '') || '/'
+}
+
+/** Every page under app/, minus server-only files. */
+export function pageFiles(appDir = APP) {
+  const out = []
+  const walk = (dir) => {
+    for (const name of readdirSync(dir)) {
+      if (name === 'node_modules' || name.startsWith('.')) continue
+      const path = join(dir, name)
+      if (statSync(path).isDirectory()) walk(path)
+      else if (name === 'page.tsx' && !SERVER_ONLY.some((re) => re.test(path))) out.push(path)
+    }
+  }
+  walk(appDir)
+  return out.sort()
+}
+
+/** Bytes of an output chunk plus every chunk it imports, each counted once. */
+export function firstLoadBytes(startPath, outputs, base = WEB) {
+  const byPath = new Map(Object.entries(outputs).map(([key, value]) => [resolve(base, key), value]))
+  const seen = new Set()
+  const queue = [startPath]
+  let bytes = 0
+  while (queue.length) {
+    const current = queue.shift()
+    if (seen.has(current)) continue
+    seen.add(current)
+    const output = byPath.get(current)
+    if (!output) continue
+    bytes += output.bytes
+    for (const imported of output.imports ?? []) {
+      if (imported.kind === 'import-statement') queue.push(resolve(base, imported.path))
+    }
+  }
+  return bytes
+}
+
+/** Packages a route pulls, heaviest first, keyed by the package that owns each input file. */
+export function packageBreakdown(startPath, outputs, base = WEB) {
+  const byPath = new Map(Object.entries(outputs).map(([key, value]) => [resolve(base, key), value]))
+  const seen = new Set()
+  const queue = [startPath]
+  const packages = {}
+  while (queue.length) {
+    const current = queue.shift()
+    if (seen.has(current)) continue
+    seen.add(current)
+    const output = byPath.get(current)
+    if (!output) continue
+    for (const [input, meta] of Object.entries(output.inputs ?? {})) {
+      const match = input.match(/node_modules\/((?:@[^/]+\/)?[^/]+)/)
+      const key = match
+        ? match[1]
+        : input.includes('packages/core')
+          ? '@learning-hub/core'
+          : input.includes('packages/db')
+            ? '@learning-hub/db'
+            : input.includes('packages/ai-adapters')
+              ? '@learning-hub/ai-adapters'
+              : 'app'
+      packages[key] = (packages[key] ?? 0) + meta.bytesInOutput
+    }
+    for (const imported of output.imports ?? []) {
+      if (imported.kind === 'import-statement') queue.push(resolve(base, imported.path))
+    }
+  }
+  return Object.entries(packages).sort((a, b) => b[1] - a[1])
+}
+
+/** Regressions: routes over their recorded budget, by both the percent and the KB tolerance. */
+export function regressions(rows, baseline, { pct = 2, kb = 8, newRouteKb = 3000 } = {}) {
+  const failures = []
+  for (const row of rows) {
+    const recorded = baseline.routes?.[row.route]
+    if (recorded === undefined) {
+      if (row.bytes > newRouteKb * 1024) {
+        failures.push({
+          route: row.route,
+          kind: 'new-route-over-budget',
+          bytes: row.bytes,
+          limit: newRouteKb * 1024,
+        })
+      }
+      continue
+    }
+    const growth = row.bytes - recorded
+    if (growth > kb * 1024 && growth > recorded * (pct / 100)) {
+      failures.push({ route: row.route, kind: 'grew', bytes: row.bytes, was: recorded, growth })
+    }
+  }
+  return failures
+}
+
+async function measure() {
+  const esbuild = await import('esbuild')
+  const pages = pageFiles()
+  rmSync(ENTRY_DIR, { recursive: true, force: true })
+  mkdirSync(ENTRY_DIR, { recursive: true })
+  const entryPoints = {}
+  const routeOf = {}
+  for (const page of pages) {
+    const route = routePathOf(page)
+    const name = route === '/' ? '_root' : route.slice(1).replace(/[^a-zA-Z0-9]+/g, '_')
+    const entry = join(ENTRY_DIR, `${name}.ts`)
+    writeFileSync(entry, `import * as page from ${JSON.stringify(page)}\nconsole.log(page)\n`)
+    entryPoints[name] = entry
+    routeOf[name] = route
+  }
+  const result = await esbuild.build({
+    entryPoints,
+    absWorkingDir: WEB,
+    bundle: true,
+    write: false,
+    splitting: true,
+    minify: true,
+    format: 'esm',
+    target: 'es2022',
+    outdir: OUT_DIR,
+    chunkNames: 'chunks/[name]-[hash]',
+    tsconfig: join(WEB, 'tsconfig.json'),
+    jsx: 'automatic',
+    platform: 'browser',
+    loader: { '.css': 'empty', '.svg': 'dataurl' },
+    // Node builtins and the runtime the app never bundles are resolved by Next, not by esbuild.
+    external: [
+      'node:*',
+      'react',
+      'react-dom',
+      'react/jsx-runtime',
+      'next',
+      'next/*',
+      'better-sqlite3',
+      '@sqlite.org/sqlite-wasm',
+    ],
+    metafile: true,
+    logLevel: 'error',
+  })
+  const outputs = result.metafile.outputs
+  const keys = Object.keys(outputs).map((key) => resolve(WEB, key))
+  const rows = []
+  for (const [name, route] of Object.entries(routeOf)) {
+    const start = keys.find((key) => key.endsWith(`${sep}${name}.js`))
+    if (!start) continue
+    rows.push({
+      route,
+      bytes: firstLoadBytes(start, outputs),
+      packages: packageBreakdown(start, outputs),
+    })
+  }
+  rows.sort((a, b) => b.bytes - a.bytes)
+  return { rows, esbuildVersion: esbuild.version }
+}
+
+function main(argv) {
+  const strict = argv.includes('--strict')
+  const writeBaseline = argv.includes('--write-baseline')
+  const asJson = argv.includes('--json')
+  const topIndex = argv.indexOf('--top')
+  const top = topIndex === -1 ? 10 : Number(argv[topIndex + 1]) || 10
+  const pct = Number(process.env.ROUTE_BYTES_TOLERANCE_PCT ?? 2)
+  const kb = Number(process.env.ROUTE_BYTES_TOLERANCE_KB ?? 8)
+  const newRouteKb = Number(process.env.ROUTE_BYTES_NEW_ROUTE_KB ?? 3000)
+
+  return measure().then(({ rows, esbuildVersion }) => {
+    const baseline = existsSync(BASELINE)
+      ? JSON.parse(readFileSync(BASELINE, 'utf8'))
+      : { esbuild: esbuildVersion, routes: {} }
+    const failures = strict ? regressions(rows, baseline, { pct, kb, newRouteKb }) : []
+    const total = rows.reduce((sum, row) => sum + row.bytes, 0)
+    const median = rows.length ? rows[Math.floor(rows.length / 2)].bytes : 0
+
+    if (writeBaseline) {
+      const routes = Object.fromEntries(rows.map((row) => [row.route, row.bytes]))
+      writeFileSync(
+        BASELINE,
+        `${JSON.stringify(
+          {
+            generatedAt: new Date().toISOString(),
+            note: 'Per-route bytes from scripts/check-route-bytes.mjs: esbuild static eager-reach, an upper bound on first-load JS, not a browser measurement. Regenerate with --write-baseline when a change legitimately moves a route, and say why in the PR.',
+            esbuild: esbuildVersion,
+            routes,
+          },
+          null,
+          2,
+        )}\n`,
+      )
+      console.log(
+        `wrote ${relative(ROOT, BASELINE)} with ${rows.length} route(s), esbuild ${esbuildVersion}`,
+      )
+    }
+
+    if (asJson) {
+      console.log(
+        JSON.stringify(
+          { esbuild: esbuildVersion, tolerance: { pct, kb, newRouteKb }, rows, failures },
+          null,
+          2,
+        ),
+      )
+      return failures.length ? 1 : 0
+    }
+
+    const kbf = (bytes) => `${(bytes / 1024).toFixed(0)} KB`
+    console.log(
+      `route bytes (esbuild static eager-reach, upper bound): ${rows.length} routes, esbuild ${esbuildVersion}`,
+    )
+    console.log(
+      `  heaviest ${kbf(rows[0]?.bytes ?? 0)} (${rows[0]?.route ?? '-'}), median ${kbf(median)}, total ${kbf(total)}`,
+    )
+    for (const row of rows.slice(0, top)) {
+      const packages = row.packages
+        .slice(0, 4)
+        .map(([name, bytes]) => `${name} ${kbf(bytes)}`)
+        .join(', ')
+      console.log(`  ${kbf(row.bytes).padStart(9)}  ${row.route}  (${packages})`)
+    }
+    if (strict && failures.length === 0) console.log('ok: no route grew past its recorded bytes')
+    for (const failure of failures) {
+      const detail =
+        failure.kind === 'grew'
+          ? `grew ${kbf(failure.growth)} (${kbf(failure.was)} -> ${kbf(failure.bytes)})`
+          : `is a new route at ${kbf(failure.bytes)} (over ${kbf(failure.limit)})`
+      console.log(`FAIL ${failure.route} ${detail}`)
+    }
+    if (failures.length) {
+      console.log(
+        `\n${failures.length} route(s) regressed. Move the import behind next/dynamic or import(), or re-baseline with --write-baseline and say why in the PR.`,
+      )
+    }
+    return failures.length ? 1 : 0
+  })
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url))) {
+  main(process.argv.slice(2)).then((code) => process.exit(code))
+}

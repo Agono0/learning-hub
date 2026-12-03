@@ -1,0 +1,46 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import { firstLoadBytes, regressions, routePathOf } from './check-route-bytes.mjs'
+
+test('routePathOf drops route groups and keeps dynamic segments', () => {
+  assert.equal(routePathOf('/app/page.tsx', '/app'), '/')
+  assert.equal(routePathOf('/app/(marketing)/pricing/page.tsx', '/app'), '/pricing')
+  assert.equal(routePathOf('/app/courses/[id]/page.tsx', '/app'), '/courses/[id]')
+  assert.equal(routePathOf('/app/settings/privacy/page.tsx', '/app'), '/settings/privacy')
+})
+
+test('firstLoadBytes counts the entry and each imported chunk once', () => {
+  const outputs = {
+    'out/a.js': { bytes: 100, imports: [{ path: 'out/shared.js', kind: 'import-statement' }] },
+    'out/shared.js': {
+      bytes: 50,
+      imports: [
+        { path: 'out/common.js', kind: 'import-statement' },
+        { path: 'out/a.js', kind: 'import-statement' },
+      ],
+    },
+    'out/common.js': { bytes: 25, imports: [] },
+    'out/lazy.js': { bytes: 999, imports: [] },
+  }
+  // `a` pulls shared -> common; the cycle back to `a` is counted once, and the
+  // dynamically imported chunk is not part of first load.
+  assert.equal(firstLoadBytes('/web/out/a.js', outputs, '/web'), 175)
+})
+
+test('regressions fails a route only past both tolerances', () => {
+  const rows = [
+    { route: '/big', bytes: 1000 * 1024 + 20 * 1024 },
+    { route: '/small', bytes: 40 * 1024 + 9 * 1024 },
+    { route: '/flat', bytes: 1000 * 1024 },
+    { route: '/new-heavy', bytes: 4000 * 1024 },
+    { route: '/new-light', bytes: 100 * 1024 },
+  ]
+  const baseline = { routes: { '/big': 1000 * 1024, '/small': 40 * 1024, '/flat': 1000 * 1024 } }
+  const failures = regressions(rows, baseline, { pct: 2, kb: 8, newRouteKb: 3000 })
+  // /big grew 20 KB, past the KB tolerance but not past 2% of 1000 KB -> passes.
+  // /small grew 9 KB, past both -> fails.
+  assert.deepEqual(
+    failures.map((failure) => failure.route),
+    ['/small', '/new-heavy'],
+  )
+})
