@@ -98,6 +98,25 @@ describe('unpublish', () => {
     expect(((await short.json()) as { code: string }).code).toBe('reason_too_short')
   })
 
+  it('puts a restored item back into review rather than into discovery', async () => {
+    const res = await post({
+      action: 'restore',
+      itemId: 'ci_beta',
+      reason: 'Contrast fixed in the next version; send it back through review',
+    })
+    expect(res.status).toBe(200)
+    const json = (await res.json()) as {
+      item: { state: string }
+      effect: { pendingReview?: boolean; newInstalls: boolean }
+      audit: { action: string }
+    }
+    // It returns, but only as far as the review queue.
+    expect(json.item.state).toBe('listed')
+    expect(json.effect.pendingReview).toBe(true)
+    expect(json.effect.newInstalls).toBe(false)
+    expect(json.audit.action).toBe('restore')
+  })
+
   it('takes the item down, keeps installed copies, and records the audit entry', async () => {
     const res = await post({
       action: 'unpublish',

@@ -19,7 +19,7 @@ import {
   type LibraryItem,
 } from '@learning-hub/core/online/library-governance'
 import { LICENSES, type License } from '@learning-hub/core/online/license'
-import { getOnlineIdentity, itemsByAuthor, unshareItem } from '@learning-hub/db'
+import { getOnlineIdentity, itemsByAuthor, restoreCommunityItem, unshareItem } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -63,6 +63,13 @@ function toLibraryItem(row: RowWithTitle): LibraryItem {
   }
 }
 
+/** The reason rule is the same for both decisions: ten characters, or it is not a decision. */
+function reasonProblem(reason: string): 'reason_required' | 'reason_too_short' | null {
+  const trimmed = reason.trim()
+  if (trimmed.length === 0) return 'reason_required'
+  return trimmed.length < 10 ? 'reason_too_short' : null
+}
+
 function rows(): LibraryItem[] {
   const author = getOnlineIdentity().alias
   return (itemsByAuthor(author) as unknown as RowWithTitle[]).map(toLibraryItem)
@@ -95,15 +102,16 @@ export const GET = withRoute(async (req: Request) => {
   })
 })
 
-const unpublishSchema = z.object({
-  action: z.literal('unpublish'),
+const decisionSchema = z.object({
+  action: z.enum(['unpublish', 'restore']),
   itemId: z.string().min(1).max(120),
+  /** Rule 3: a decision carries its reason, so the record reads as a decision and not a click. */
   reason: z.string().max(500),
 })
 
 export const POST = withRoute(async (req: Request) => {
   requirePrincipal(req)
-  const body = await readJson(req, unpublishSchema)
+  const body = await readJson(req, decisionSchema)
 
   const author = getOnlineIdentity().alias
   const item = rows().find((candidate) => candidate.id === body.itemId)
@@ -111,7 +119,10 @@ export const POST = withRoute(async (req: Request) => {
     return Response.json({ ok: false, code: 'not_found' }, { status: 404 })
   }
 
-  const result = unpublish(item, body.reason)
+  const result =
+    body.action === 'unpublish'
+      ? unpublish(item, body.reason)
+      : { item, problem: reasonProblem(body.reason) }
   if (result.problem) {
     return Response.json(
       {
@@ -126,16 +137,25 @@ export const POST = withRoute(async (req: Request) => {
     )
   }
 
-  const unshared = unshareItem({ id: body.itemId, author }, Date.now())
-  if (!unshared.ok) {
-    return Response.json({ ok: false, code: unshared.error.code }, { status: 409 })
+  const now = Date.now()
+  const written =
+    body.action === 'unpublish'
+      ? unshareItem({ id: body.itemId, author }, now)
+      : restoreCommunityItem({ id: body.itemId, author }, now)
+  if (!written.ok) {
+    return Response.json({ ok: false, code: written.error.code }, { status: 409 })
   }
 
+  const restored = written.item as unknown as RowWithTitle
   return Response.json({
     ok: true,
-    item: toLibraryItem(unshared.item as unknown as RowWithTitle),
-    // Rule 2: installed copies stay where they are, with a notice; nothing new installs.
-    effect: unpublishEffect(),
-    audit: auditEntry(author, 'unpublish', body.itemId, body.reason, Date.now()),
+    item: toLibraryItem(restored),
+    // Rule 2: installed copies stay where they are, with a notice; nothing new installs. A restore
+    // puts the item back in the review queue rather than straight into discovery.
+    effect:
+      body.action === 'unpublish'
+        ? unpublishEffect()
+        : { removedFromDiscovery: false, newInstalls: false, pendingReview: true },
+    audit: auditEntry(author, body.action, body.itemId, body.reason, now),
   })
 })
