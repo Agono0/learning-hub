@@ -172,12 +172,12 @@ export function TaskRemindersDialog({
             {rows.map((r) => (
               <li key={r.id} className="flex items-center justify-between gap-2 text-sm">
                 <span className="min-w-0 truncate text-neutral-700 dark:text-neutral-200">
-                  <Bell className="mr-1 inline size-3.5 text-indigo-400" aria-hidden />
+                  <Bell className="me-1 inline size-3.5 text-indigo-400" aria-hidden />
                   {r.type === 'at_time'
                     ? (r.remindAt ?? '').replace('T', ' ').slice(0, 16)
                     : offsetLabel(r.offsetMs ?? 0)}
                   {r.exactAlarm && (
-                    <span className="ml-2 text-xs uppercase tracking-wide text-tertiary">
+                    <span className="ms-2 text-xs uppercase tracking-wide text-tertiary">
                       exact
                     </span>
                   )}

@@ -49,10 +49,32 @@ describe('incidental gloss vocabulary', () => {
     expect(glossed[0]!.word).toBe('كتاب')
   })
 
-  it('does not fold Arabic diacritics', () => {
+  it('folds Arabic diacritics, so a vocalised word matches a plain front', () => {
     const { map } = buildIncidentalGlossMap([card(6, 'كتاب', 'book')])
     const tokens = extractIncidentalGlossTokens('كِتاب', map)
-    expect(tokens.some((t) => !t.isKnown)).toBe(false)
+    const glossed = tokens.filter((t) => !t.isKnown)
+    expect(glossed).toHaveLength(1)
+    expect(glossed[0]!.cardId).toBe(6)
+  })
+
+  it('folds alef variants and teh marbuta in the card front', () => {
+    const { map } = buildIncidentalGlossMap([card(9, 'أمل', 'hope'), card(10, 'مدرسة', 'school')])
+    expect(map.has('امل')).toBe(true)
+    expect(map.has('مدرسه')).toBe(true)
+  })
+
+  it('folds Latin accents, so resume matches résumé', () => {
+    const { map } = buildIncidentalGlossMap([card(11, 'résumé', 'CV')])
+    const tokens = extractIncidentalGlossTokens('Send a resume today.', map)
+    const glossed = tokens.filter((t) => !t.isKnown)
+    expect(glossed).toHaveLength(1)
+    expect(glossed[0]!.word).toBe('resume')
+  })
+
+  it('normalizes the card front too, so a vocalised front still matches', () => {
+    const { map } = buildIncidentalGlossMap([card(12, 'كِتاب', 'book')])
+    const direct = extractIncidentalGlossTokens('كتاب', map)
+    expect(direct.filter((t) => !t.isKnown)).toHaveLength(1)
   })
 
   it('reports the card cut instead of hiding it', () => {

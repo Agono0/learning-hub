@@ -13,6 +13,7 @@ const idPart = z.string().trim().min(1).max(200)
 const querySchema = z.object({ workspaceId: idPart, actorId: idPart })
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const { workspaceId, actorId } = readQuery(req, querySchema)
   // Identity comes from the verified session, never the payload: the client-sent actorId is only a
   // claim and must match the principal; the principal must also belong to this workspace.
@@ -24,6 +25,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const b = await readJson(req, querySchema)
   // Identity comes from the verified session, never the payload: the client-sent actorId is only a
   // claim and must match the principal; the principal must also belong to this workspace.

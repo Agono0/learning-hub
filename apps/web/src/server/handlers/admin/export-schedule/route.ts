@@ -19,6 +19,7 @@ const putSchema = querySchema.extend({
 })
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const { workspaceId, actorId } = readQuery(req, querySchema)
   // Identity comes from the verified session, never the payload: the client-sent actorId is only a
   // claim and must match the principal; the principal must also belong to this workspace.
@@ -33,6 +34,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const PUT = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const { workspaceId, actorId, ...spec } = await readJson(req, putSchema)
   // Identity comes from the verified session, never the payload: the client-sent actorId is only a
   // claim and must match the principal; the principal must also belong to this workspace.
@@ -44,6 +46,7 @@ export const PUT = withRoute(async (req: Request) => {
 })
 
 export const DELETE = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const { workspaceId, actorId } = readQuery(req, querySchema)
   // Identity comes from the verified session, never the payload: the client-sent actorId is only a
   // claim and must match the principal; the principal must also belong to this workspace.

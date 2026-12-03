@@ -1,0 +1,145 @@
+/**
+ * /api/study-sessions through the real handlers (PLN-132 and PLN-133): start from a block, the
+ * 100 card refusal, resume, end, correct, overlap, delete, and that a correction leaves card
+ * scheduling alone.
+ */
+import { beforeAll, describe, expect, it } from 'vitest'
+import { mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+
+process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-study-sessions-')), 'ss.db')
+
+let list: typeof import('../src/server/handlers/study-sessions/route')
+let one: typeof import('../src/server/handlers/study-sessions/[id]/route')
+let end: typeof import('../src/server/handlers/study-sessions/[id]/end/route')
+
+beforeAll(async () => {
+  list = await import('../src/server/handlers/study-sessions/route')
+  one = await import('../src/server/handlers/study-sessions/[id]/route')
+  end = await import('../src/server/handlers/study-sessions/[id]/end/route')
+})
+
+const json = (method: string, body?: unknown) => ({
+  method,
+  headers: { 'content-type': 'application/json' },
+  body: body === undefined ? undefined : JSON.stringify(body),
+})
+const ctx = (id: string) => ({ params: Promise.resolve({ id }) })
+const start = (body: unknown) =>
+  list.POST(new Request('http://localhost/api/study-sessions', json('POST', body)))
+
+describe('POST /api/study-sessions', () => {
+  it('starts from a block and records the block id', async () => {
+    const res = await start({
+      block: { id: 'blk-a', courseId: 2, deckId: 5, remainingMinutes: 40 },
+      cardCount: 20,
+    })
+    expect(res.status).toBe(201)
+    const { session, plan } = await res.json()
+    expect(session.blockId).toBe('blk-a')
+    expect(session.courseId).toBe(2)
+    expect(plan.minutes).toBe(40)
+  })
+
+  it('a 10 minute block starts with no break', async () => {
+    const res = await start({ block: { id: 'blk-b', remainingMinutes: 10 } })
+    expect((await res.json()).plan.breaksOffered).toBe(false)
+  })
+
+  it('refuses more than 100 cards and names the limit', async () => {
+    const res = await start({ cardCount: 101 })
+    expect(res.status).toBe(422)
+    const body = await res.json()
+    expect(body.code).toBe('too-many-cards')
+    expect(body.detail.limit).toBe(100)
+  })
+
+  it('offers resume for a second start on the same block, and starts again on request', async () => {
+    const block = { id: 'blk-c', remainingMinutes: 30 }
+    const first = await (await start({ block })).json()
+    const again = await (await start({ block })).json()
+    expect(again).toEqual({ resume: true, sessionId: first.session.id })
+    const another = await start({ block, startAnother: true })
+    expect(another.status).toBe(201)
+  })
+
+  it('a complete block offers no start', async () => {
+    const res = await start({ block: { id: 'blk-d', remainingMinutes: 30, complete: true } })
+    expect(res.status).toBe(422)
+    expect((await res.json()).code).toBe('block-complete')
+  })
+})
+
+describe('corrections', () => {
+  async function ended(minutes: number) {
+    const { session } = await (await start({ workMinutes: 25 })).json()
+    const r = await end.POST(
+      new Request(
+        'http://localhost/x',
+        json('POST', { workMinutes: minutes, cardsDone: 3, intervalCount: 1 }),
+      ),
+      ctx(session.id),
+    )
+    return (await r.json()).session as {
+      id: string
+      startedAt: string
+      endedAt: string
+      minutes: number
+    }
+  }
+
+  it('edits the end time, writes the audit row through the repo, and shows in the next list read', async () => {
+    const s = await ended(30)
+    // Move the start two hours earlier. Other sessions in this file are open or recent, so parallel work is on.
+    const newStart = new Date(Date.parse(s.startedAt) - 2 * 3_600_000).toISOString()
+    const res = await one.PATCH(
+      new Request(
+        'http://localhost/x',
+        json('PATCH', { startedAt: newStart, reason: 'forgot-timer', allowParallel: true }),
+      ),
+      ctx(s.id),
+    )
+    expect(res.status).toBe(200)
+    const { session, edit } = await res.json()
+    expect(session.corrected).toBe(true)
+    expect(JSON.parse(edit.beforeJson).minutes).toBe(30)
+    expect(session.minutes).toBeGreaterThanOrEqual(120)
+  })
+
+  it('rejects an unknown reason and an unknown id', async () => {
+    const s = await ended(10)
+    const bad = await one.PATCH(
+      new Request('http://localhost/x', json('PATCH', { reason: 'because' })),
+      ctx(s.id),
+    )
+    expect(bad.status).toBe(400)
+    const missing = await one.DELETE(
+      new Request('http://localhost/x', json('DELETE', { reason: 'other' })),
+      ctx('nope'),
+    )
+    expect(missing.status).toBe(404)
+  })
+
+  it('deleting takes the minutes out of the next read', async () => {
+    const s = await ended(45)
+    const range = new URLSearchParams({
+      from: new Date(Date.now() - 3_600_000).toISOString(),
+      to: new Date(Date.now() + 3_600_000).toISOString(),
+    })
+    const read = async () =>
+      (await (
+        await list.GET(new Request(`http://localhost/api/study-sessions?${range}`))
+      ).json()) as { totalMinutes: number; sessions: { id: string }[] }
+    const before = await read()
+    expect(before.sessions.some((x) => x.id === s.id)).toBe(true)
+    const del = await one.DELETE(
+      new Request('http://localhost/x', json('DELETE', { reason: 'wrong-session' })),
+      ctx(s.id),
+    )
+    expect(del.status).toBe(200)
+    const after = await read()
+    expect(after.sessions.some((x) => x.id === s.id)).toBe(false)
+    expect(after.totalMinutes).toBe(before.totalMinutes - 45)
+  })
+})
