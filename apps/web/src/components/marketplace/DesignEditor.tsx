@@ -26,6 +26,9 @@ import {
   useToast,
 } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
+import { PublishPreviewPanel, type PublishPreviewFacts } from './PublishPreviewPanel'
+import { ExportMetaPanel, type ExportFacts } from './ExportMetaPanel'
+import { GrayscalePanel, type GrayscaleFacts } from './GrayscalePanel'
 
 type T = (key: string, params?: Record<string, string | number>) => string
 
@@ -78,6 +81,12 @@ export function DesignEditor({ t }: { t: T }) {
   const [busy, setBusy] = useState(false)
   const [importText, setImportText] = useState('')
   const [shareText, setShareText] = useState('')
+  const [preview, setPreview] = useState<PublishPreviewFacts | null>(null)
+  const [previewing, setPreviewing] = useState(false)
+  const [exportFacts, setExportFacts] = useState<ExportFacts | null>(null)
+  const [grayOn, setGrayOn] = useState(false)
+  const [grayFacts, setGrayFacts] = useState<GrayscaleFacts | null>(null)
+  const [confirmed, setConfirmed] = useState(false)
   const dirty = useRef(false)
 
   const refresh = useCallback(async () => setList(await apiGet<ListResponse>('/api/designs')), [])
@@ -99,6 +108,22 @@ export function DesignEditor({ t }: { t: T }) {
     }, 250)
     return () => clearTimeout(id)
   }, [doc])
+
+  // The grayscale check runs on the server against the derived tokens, and only while the toggle
+  // is on: a check nobody asked for should not be in the edit loop.
+  useEffect(() => {
+    if (!doc || !grayOn) return
+    const id = setTimeout(async () => {
+      try {
+        setGrayFacts(
+          await apiSend<GrayscaleFacts>('/api/designs', 'POST', { action: 'grayscale', doc }),
+        )
+      } catch {
+        setGrayFacts(null)
+      }
+    }, 250)
+    return () => clearTimeout(id)
+  }, [doc, grayOn])
 
   const taken = useMemo(
     () => [...(list?.builtins ?? []), ...(list?.designs ?? [])].map((d) => d.id),
@@ -173,11 +198,34 @@ export function DesignEditor({ t }: { t: T }) {
     toast({ tone: 'neutral', title: t('design.fixed', { n: res.adjustments.length }) })
   }
 
+  /** Ask the server what would leave this device, and show it before anything is sent. */
+  async function openPreview() {
+    if (!doc || !saved) return
+    setPreviewing(true)
+    try {
+      const facts = await apiSend<PublishPreviewFacts>('/api/marketplace', 'POST', {
+        action: 'preview',
+        doc,
+      })
+      setConfirmed(false)
+      setPreview(facts)
+    } catch (e) {
+      toast({
+        tone: 'danger',
+        title: t('design.publishFailed'),
+        description: e instanceof Error ? e.message : String(e),
+      })
+    } finally {
+      setPreviewing(false)
+    }
+  }
+
   async function publish() {
     if (!doc || !saved) return
     setBusy(true)
     try {
       await apiSend('/api/marketplace', 'POST', { action: 'publish', doc })
+      setPreview(null)
       toast({ tone: 'success', title: t('design.published') })
     } catch (e) {
       toast({
@@ -192,11 +240,16 @@ export function DesignEditor({ t }: { t: T }) {
 
   async function share() {
     if (!saved) return
-    const res = await apiSend<{ shareString: string | null }>('/api/designs', 'POST', {
-      action: 'export',
-      id: saved,
-    })
+    const res = await apiSend<ExportFacts & { shareString: string | null }>(
+      '/api/designs',
+      'POST',
+      {
+        action: 'export',
+        id: saved,
+      },
+    )
     setShareText(res.shareString ?? '')
+    setExportFacts(res)
   }
 
   async function doImport() {
@@ -495,6 +548,18 @@ export function DesignEditor({ t }: { t: T }) {
               </Callout>
             ))}
 
+          {preview && (
+            <PublishPreviewPanel
+              t={t}
+              facts={preview}
+              confirmed={confirmed}
+              busy={busy}
+              onConfirm={setConfirmed}
+              onCancel={() => setPreview(null)}
+              onPublish={() => void publish()}
+            />
+          )}
+
           <div className="flex flex-wrap items-center gap-2">
             <Button
               icon={<Save size={16} aria-hidden />}
@@ -515,8 +580,9 @@ export function DesignEditor({ t }: { t: T }) {
             </Button>
             <Button
               variant="ghost"
+              loading={previewing}
               disabled={!saved || dirty.current || busy}
-              onClick={() => void publish()}
+              onClick={() => void openPreview()}
             >
               {t('design.publish')}
             </Button>
@@ -538,6 +604,18 @@ export function DesignEditor({ t }: { t: T }) {
               onFocus={(e) => e.currentTarget.select()}
             />
           )}
+
+          <GrayscalePanel
+            t={t}
+            facts={grayFacts}
+            on={grayOn}
+            onToggle={(next) => {
+              setGrayOn(next)
+              if (!next) setGrayFacts(null)
+            }}
+          />
+
+          <ExportMetaPanel t={t} facts={exportFacts} />
         </Panel>
       )}
     </div>

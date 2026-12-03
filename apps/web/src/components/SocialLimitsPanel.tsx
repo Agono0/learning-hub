@@ -7,9 +7,10 @@
  * Logical CSS properties mirror it in Arabic.
  */
 import React, { useCallback, useEffect, useState } from 'react'
-import { createTranslator, type Translator } from '@learning-hub/core/i18n/index'
+import { type Translator } from '@learning-hub/core/i18n/index'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface Counter {
   action: string
@@ -44,7 +45,8 @@ export function LimitRow({ counter, t }: { counter: Counter; t: Translator }) {
       <span className="text-sm">{t.t(`l9.limits.action.${counter.action}`)}</span>
       <span className="text-xs text-faint">{usedLine(counter, t)}</span>
       <span className="text-xs text-faint">
-        {t.t('l9.limits.resets')} {new Date(counter.resetsAt).toLocaleTimeString()}
+        {t.t('l9.limits.resets')}{' '}
+        {formatMoment(new Date(counter.resetsAt), currentAppLocale(), 'time') ?? ''}
       </span>
     </li>
   )
@@ -61,7 +63,7 @@ export function SocialLimitsPanel({
   canModerate: boolean
   locale?: string
 }) {
-  const t = createTranslator(locale)
+  const t = useAppTranslator(locale)
   const [view, setView] = useState<LimitsView | null>(null)
   const [state, setState] = useState<'loading' | 'error' | 'ok'>('loading')
   const [target, setTarget] = useState('')
@@ -125,7 +127,8 @@ export function SocialLimitsPanel({
         <>
           {view.liftedUntil ? (
             <p className="text-xs text-faint">
-              {t.t('l9.limits.lifted')} {new Date(view.liftedUntil).toLocaleString()}
+              {t.t('l9.limits.lifted')}{' '}
+              {formatMoment(new Date(view.liftedUntil), currentAppLocale(), 'date-time') ?? ''}
             </p>
           ) : null}
           <ul className="space-y-2">

@@ -7,6 +7,7 @@
  * storage against the daily cap (FFM-006 rule 10, builder only).
  */
 import React, { useCallback, useEffect, useState } from 'react'
+import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { apiGet, apiSend } from '@/lib/transport'
 import { abuseTotals, storageLine } from '@/lib/form-owner'
 import { Button, Callout } from '@/ui'
@@ -166,7 +167,9 @@ export function FormAbusePanel({ formId, ownerId }: { formId: string; ownerId: s
               {preview.count} responses would be archived. They stay in the archive and can be
               restored.
             </p>
-            <Button variant="danger" loading={busy} onClick={archiveBurst}>
+            {/* Archiving is reversible and the copy says so; the affirmative in a reversible
+                confirmation is primary, not danger. */}
+            <Button variant="primary" loading={busy} onClick={archiveBurst}>
               Archive {preview.count}
             </Button>
             <Button variant="ghost" onClick={() => setPreview(null)}>
@@ -185,7 +188,9 @@ export function FormAbusePanel({ formId, ownerId }: { formId: string; ownerId: s
             {data.log.map((l) => (
               <li key={l.id}>
                 {l.action.replace(/_/g, ' ')},{' '}
-                <time dateTime={l.createdAt}>{new Date(l.createdAt).toLocaleString()}</time>
+                <time dateTime={l.createdAt}>
+                  {formatMoment(new Date(l.createdAt), currentAppLocale(), 'date-time') ?? ''}
+                </time>
               </li>
             ))}
           </ul>

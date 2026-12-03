@@ -1,6 +1,19 @@
 'use client'
 import React, { useCallback, useEffect, useState } from 'react'
+import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { pagesRequest } from '@/lib/pages-api'
+import {
+  actionName,
+  announcementText,
+  diagnosticsActionButtons,
+  diagnosticsAnnouncement,
+  diagnosticsTable,
+  diagnosticsReflow,
+  reflowClass,
+  valueText,
+} from '@/lib/link-index-diagnostics'
+import { useConfirm } from '@/components/ui/use-confirm'
+import type { DiagnosticsAction } from '@learning-hub/core/link-index/diagnostics'
 import type { Translate } from './SuggestionPanel'
 
 export interface CorruptionView {
@@ -64,6 +77,28 @@ const FALLBACK: Record<string, string> = {
   'diagnostics.quarantine':
     '{count} damaged rows set aside, kept 30 days and never shown as results.',
   'diagnostics.quarantine-none': 'No damaged rows are set aside.',
+  'diagnostics.table.caption': 'Index values, {count} measured',
+  'diagnostics.column.label': 'Value',
+  'diagnostics.column.value': 'Number',
+  'diagnostics.column.measured': 'Read at',
+  'diagnostics.avg-rows': 'Links per page',
+  'diagnostics.last-build': 'Last full build',
+  'diagnostics.last-prune': 'Last prune',
+  'diagnostics.lag-writes': 'Pages written since the build',
+  'diagnostics.lag-seconds': 'Oldest unindexed write (seconds)',
+  'diagnostics.failed-pages': 'Pages that failed to index',
+  'diagnostics.quarantined-rows': 'Rows set aside',
+  'diagnostics.announce.busy': 'Working on the link index.',
+  'diagnostics.announce.done': 'Done. {pages} pages were written.',
+  'diagnostics.action.rebuild': 'Rebuild the index',
+  'diagnostics.action.prune': 'Remove rows for deleted pages',
+  'diagnostics.estimate.rebuild': 'Builds {count} pages.',
+  'diagnostics.estimate.prune': 'Removes rows for {count} deleted pages.',
+  'diagnostics.prune.confirm.title': 'Remove rows for deleted pages?',
+  'diagnostics.prune.confirm.body':
+    'Only index rows whose page is gone are removed. Page content is not touched.',
+  'diagnostics.prune.confirm.yes': 'Remove the rows',
+  'diagnostics.prune.confirm.no': 'Cancel',
 }
 
 const t0: Translate = (key, params) => {
@@ -87,7 +122,11 @@ function countKinds(findings: readonly { kind: string }[]): { kind: string; coun
 /** A timestamp in a short readable form, or the unavailable word when there is none. */
 export function diagnosticsStamp(value: number | null, t: Translate = t0): string {
   if (value === null) return t('diagnostics.unavailable')
-  return new Date(value).toLocaleString('en', { dateStyle: 'medium', timeStyle: 'short' })
+  return (
+    formatMoment(value, currentAppLocale(), 'date', {
+      format: { dateStyle: 'medium', timeStyle: 'short' },
+    }) ?? ''
+  )
 }
 
 /**
@@ -110,6 +149,9 @@ export function LinkIndexPanelView({
   corruption = null,
   onRepair,
   version = null,
+  actions = null,
+  announcePages = null,
+  zoom = 100,
   t = t0,
 }: {
   values: readonly DiagnosticsValue[]
@@ -131,14 +173,33 @@ export function LinkIndexPanelView({
   onRepair?: () => void
   /** The stored index version against the app version (KNW-243 rule 4). */
   version?: { stored: number | null; current: number; mismatch: boolean } | null
+  /** The actions this build offers, so each button names its estimate (KNW-250). */
+  actions?: readonly DiagnosticsAction[] | null
+  /** Pages the last build wrote, for the one completion announcement. */
+  announcePages?: number | null
+  /** Browser zoom, so the table reflows to one value per row at 200 percent. */
+  zoom?: number
   t?: Translate
 }) {
+  const table = diagnosticsTable(values)
+  const state = diagnosticsReflow(zoom)
+  const announcement = announcementText(
+    diagnosticsAnnouncement({ running: busy, pages: announcePages }),
+    t,
+  )
+  const offered = actions === null ? [] : diagnosticsActionButtons(actions)
+  const rebuildButton = offered.find((button) => button.action === 'rebuild-workspace') ?? null
+  const pruneButton = offered.find((button) => button.action === 'prune-orphans') ?? null
   return (
     <section
       data-testid="link-index-panel"
       aria-label={t('diagnostics.title')}
+      aria-busy={busy}
       className="mt-6 rounded-2xl border border-neutral-200/70 bg-white/60 p-4 backdrop-blur dark:border-neutral-700/60 dark:bg-neutral-900/50"
     >
+      <p role="status" aria-live="polite" data-testid="link-index-announce" className="sr-only">
+        {announcement ?? ''}
+      </p>
       <h2 className="text-sm font-medium text-neutral-800 dark:text-neutral-200">
         {t('diagnostics.title')}
       </h2>
@@ -223,23 +284,58 @@ export function LinkIndexPanelView({
           </p>
         </div>
       ) : null}
-      <dl className="mt-3 grid grid-cols-2 gap-2">
-        {values.map((value) => (
-          <div
-            key={value.key}
-            className="rounded-xl bg-neutral-900/[0.03] px-3 py-2 dark:bg-white/5"
-          >
-            <dt className="text-xs text-neutral-500 dark:text-neutral-400">{t(value.key)}</dt>
-            <dd className="text-sm text-neutral-800 dark:text-neutral-200">
-              {value.unavailable || value.value === null
-                ? t('diagnostics.unavailable')
-                : value.key === 'diagnostics.lastBuildAt'
-                  ? diagnosticsStamp(value.value, t)
-                  : String(value.value)}
-            </dd>
-          </div>
-        ))}
-      </dl>
+      <table
+        data-testid="link-index-values"
+        className={`mt-3 w-full border-collapse text-start ${reflowClass(state)}`}
+      >
+        <caption className="text-start text-xs text-neutral-500 dark:text-neutral-400">
+          {t(table.captionKey, table.params)}
+        </caption>
+        <thead>
+          <tr>
+            <th
+              scope="col"
+              className="text-start text-xs font-medium text-neutral-500 dark:text-neutral-400"
+            >
+              {t('diagnostics.column.label')}
+            </th>
+            <th
+              scope="col"
+              className="text-start text-xs font-medium text-neutral-500 dark:text-neutral-400"
+            >
+              {t(table.columns[0] ?? 'diagnostics.column.value')}
+            </th>
+            <th
+              scope="col"
+              className="text-start text-xs font-medium text-neutral-500 dark:text-neutral-400"
+            >
+              {t(table.columns[1] ?? 'diagnostics.column.measured')}
+            </th>
+          </tr>
+        </thead>
+        <tbody>
+          {table.rows.map((row) => (
+            <tr
+              key={row.labelKey}
+              data-testid={`link-index-value-${row.labelKey}`}
+              className="border-t border-neutral-200/60 dark:border-neutral-700/60"
+            >
+              <th
+                scope="row"
+                className="py-2 text-start text-xs font-normal text-neutral-500 dark:text-neutral-400"
+              >
+                {t(row.labelKey)}
+              </th>
+              <td className="py-2 text-sm text-neutral-800 dark:text-neutral-200">
+                {valueText(row, (value) => diagnosticsStamp(value, t), t)}
+              </td>
+              <td className="py-2 text-xs text-neutral-500 dark:text-neutral-400">
+                {diagnosticsStamp(row.measuredAt, t)}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
       {resolution ? (
         <div className="mt-3" data-testid="link-index-resolution">
           <p className="text-xs text-neutral-500 dark:text-neutral-400">
@@ -273,11 +369,14 @@ export function LinkIndexPanelView({
           {rebuildLine}
         </p>
       ) : null}
-      <div className="mt-4 flex justify-end gap-2">
+      <div className="mt-4 flex flex-wrap justify-end gap-2">
         <button
           type="button"
           disabled={busy}
           onClick={onRebuild}
+          aria-label={
+            rebuildButton === null ? t('diagnostics.rebuild') : actionName(rebuildButton, t)
+          }
           className="min-h-11 rounded-xl border border-neutral-300/80 px-3 text-sm text-neutral-800 disabled:opacity-40 dark:border-neutral-600/80 dark:text-neutral-200"
         >
           {t('diagnostics.rebuild')}
@@ -286,6 +385,7 @@ export function LinkIndexPanelView({
           type="button"
           disabled={busy}
           onClick={onPrune}
+          aria-label={pruneButton === null ? t('diagnostics.prune') : actionName(pruneButton, t)}
           className="min-h-11 rounded-xl border border-neutral-300/80 px-3 text-sm text-neutral-800 disabled:opacity-40 dark:border-neutral-600/80 dark:text-neutral-200"
         >
           {t('diagnostics.prune')}
@@ -311,6 +411,9 @@ export function LinkIndexPanel({ workspaceId, t }: { workspaceId: string; t?: Tr
     oldestChangeAt: number | null
   } | null>(null)
   const [corruption, setCorruption] = useState<CorruptionView | null>(null)
+  const [actions, setActions] = useState<DiagnosticsAction[] | null>(null)
+  const [announcePages, setAnnouncePages] = useState<number | null>(null)
+  const { ask, confirmDialog } = useConfirm()
   const [version, setVersion] = useState<{
     stored: number | null
     current: number
@@ -331,8 +434,10 @@ export function LinkIndexPanel({ workspaceId, t }: { workspaceId: string; t?: Tr
           repair: CorruptionView['repair']
         }
         version?: { stored: number | null; current: number; action: { action: string } }
+        actions?: DiagnosticsAction[]
       }>('link-index/diagnostics', workspaceId)
       setValues(body.values)
+      setActions(body.actions ?? null)
       setResolution(body.resolution ?? null)
       setStale(body.stale ?? null)
       setVersion(
@@ -367,6 +472,14 @@ export function LinkIndexPanel({ workspaceId, t }: { workspaceId: string; t?: Tr
   }, [load])
 
   const prune = useCallback(async () => {
+    const agreed = await ask({
+      title: translate('diagnostics.prune.confirm.title'),
+      description: translate('diagnostics.prune.confirm.body'),
+      confirmLabel: translate('diagnostics.prune.confirm.yes'),
+      cancelLabel: translate('diagnostics.prune.confirm.no'),
+      destructive: true,
+    })
+    if (!agreed) return
     setBusy(true)
     setError(null)
     try {
@@ -396,6 +509,7 @@ export function LinkIndexPanel({ workspaceId, t }: { workspaceId: string; t?: Tr
         repair?: { key: string; params: Record<string, string> }[]
       }>('link-index/diagnostics', workspaceId, 'POST', { action: 'rebuild-workspace' })
       setRepair(body.repair ?? [])
+      setAnnouncePages(body.progress.pagesDone)
       setRebuildLine(
         translate('diagnostics.rebuild-done', {
           done: body.progress.pagesDone,
@@ -439,22 +553,27 @@ export function LinkIndexPanel({ workspaceId, t }: { workspaceId: string; t?: Tr
   }, [workspaceId, load, translate])
 
   return (
-    <LinkIndexPanelView
-      values={values}
-      loading={loading}
-      error={error}
-      notice={notice}
-      busy={busy}
-      onPrune={() => void prune()}
-      onRebuild={() => void rebuild()}
-      rebuildLine={rebuildLine}
-      resolution={resolution}
-      repair={repair}
-      stale={stale}
-      corruption={corruption}
-      onRepair={() => void repairCorruption()}
-      version={version}
-      t={translate}
-    />
+    <>
+      {confirmDialog}
+      <LinkIndexPanelView
+        values={values}
+        loading={loading}
+        error={error}
+        notice={notice}
+        busy={busy}
+        onPrune={() => void prune()}
+        onRebuild={() => void rebuild()}
+        rebuildLine={rebuildLine}
+        resolution={resolution}
+        repair={repair}
+        stale={stale}
+        corruption={corruption}
+        onRepair={() => void repairCorruption()}
+        version={version}
+        actions={actions}
+        announcePages={announcePages}
+        t={translate}
+      />
+    </>
   )
 }

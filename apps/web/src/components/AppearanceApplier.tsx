@@ -1,7 +1,7 @@
 'use client'
 
 /**
- * Writes the appearance settings onto `<html>` (SET-021 to SET-026).
+ * Writes the appearance settings onto `<html>` (SET-021 to SET-026, THM-004).
  *
  * The core resolver turns the stored choices and the OS preferences into a
  * set of `data-lh-*` attributes and `--lh-*` properties. This component only
@@ -43,6 +43,7 @@ export function AppearanceApplier() {
         last,
         {
           fontScale: readStoredSetting('appearance.font-scale'),
+          arabicFace: readStoredSetting('appearance.arabic-face'),
           editorWidth: readStoredSetting('appearance.editor-width'),
           reducedMotion: readStoredSetting('appearance.reduced-motion'),
           reducedTransparency: readStoredSetting('appearance.reduced-transparency'),

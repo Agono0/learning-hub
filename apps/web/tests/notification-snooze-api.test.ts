@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { ownerInit } from './helpers/principal'
+import { OwnerRequest as Request } from './helpers/principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-snooze-')), 'api.db')
 let h: typeof import('@/server/handlers/notifications/snooze/route')

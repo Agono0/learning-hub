@@ -7,9 +7,10 @@
  * the target holds. Layout uses logical properties and mirrors in Arabic.
  */
 import React, { useCallback, useEffect, useState } from 'react'
-import { createTranslator, type Translator } from '@learning-hub/core/i18n/index'
+import { type Translator } from '@learning-hub/core/i18n/index'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export type Role = 'leader' | 'officer' | 'member'
 
@@ -103,7 +104,7 @@ export function GuildRolesPanel({
   alias: string
   locale?: string
 }) {
-  const t = createTranslator(locale)
+  const t = useAppTranslator(locale)
   const [data, setData] = useState<RolesPayload | null>(null)
   const [state, setState] = useState<'loading' | 'error' | 'not_member' | 'ok'>('loading')
   const [note, setNote] = useState<string | null>(null)

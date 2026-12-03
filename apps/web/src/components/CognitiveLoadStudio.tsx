@@ -154,7 +154,7 @@ export function CognitiveLoadStudio() {
               <span className="text-xs font-semibold uppercase tracking-wider text-secondary">
                 Curricular Benchmark Domain
               </span>
-              <span className="text-[10px] px-1.5 py-0.5 rounded bg-neutral-100 dark:bg-(--hub-panel-2) text-secondary font-mono">
+              <span className="text-10 px-1.5 py-0.5 rounded bg-neutral-100 dark:bg-(--hub-panel-2) text-secondary font-mono">
                 Sweller Element Interactivity: {scenario.elementInteractivityScore}/10
               </span>
             </div>
@@ -228,7 +228,7 @@ export function CognitiveLoadStudio() {
                     </h3>
                   </div>
                   <div className="flex flex-wrap items-center gap-1.5 max-w-full">
-                    <span className="text-[11px] text-secondary">Profiles:</span>
+                    <span className="text-11 text-secondary">Profiles:</span>
                     <Button
                       variant="secondary"
                       className="text-xs px-2 py-0.5"
@@ -272,7 +272,7 @@ export function CognitiveLoadStudio() {
                       onChange={(e) => setLatencyMs(Number(e.target.value))}
                       className="w-full accent-indigo-600 cursor-pointer"
                     />
-                    <div className="flex justify-between text-[10px] text-secondary">
+                    <div className="flex justify-between text-10 text-secondary">
                       <span>Instant (0.4s)</span>
                       <span>Stall (&gt;15s)</span>
                     </div>
@@ -293,7 +293,7 @@ export function CognitiveLoadStudio() {
                       onChange={(e) => setJitterMs(Number(e.target.value))}
                       className="w-full accent-indigo-600 cursor-pointer"
                     />
-                    <div className="flex justify-between text-[10px] text-secondary">
+                    <div className="flex justify-between text-10 text-secondary">
                       <span>Rhythmic (0ms)</span>
                       <span>Severe Pause (600ms)</span>
                     </div>
@@ -314,7 +314,7 @@ export function CognitiveLoadStudio() {
                       onChange={(e) => setBackspaces(Number(e.target.value))}
                       className="w-full accent-indigo-600 cursor-pointer"
                     />
-                    <div className="flex justify-between text-[10px] text-secondary">
+                    <div className="flex justify-between text-10 text-secondary">
                       <span>Clean (0)</span>
                       <span>High Churn (12)</span>
                     </div>
@@ -337,7 +337,7 @@ export function CognitiveLoadStudio() {
                       onChange={(e) => setRecentErrors(Number(e.target.value))}
                       className="w-full accent-indigo-600 cursor-pointer"
                     />
-                    <div className="flex justify-between text-[10px] text-secondary">
+                    <div className="flex justify-between text-10 text-secondary">
                       <span>0 Errors</span>
                       <span>5 Consecutive Errors</span>
                     </div>
@@ -360,7 +360,7 @@ export function CognitiveLoadStudio() {
                       onChange={(e) => setLearnerMastery(Number(e.target.value))}
                       className="w-full accent-indigo-600 cursor-pointer"
                     />
-                    <div className="flex justify-between text-[10px] text-secondary">
+                    <div className="flex justify-between text-10 text-secondary">
                       <span>Novice (10%)</span>
                       <span>Expert (100%)</span>
                     </div>
@@ -383,7 +383,7 @@ export function CognitiveLoadStudio() {
                       onChange={(e) => setTaskDifficulty(Number(e.target.value))}
                       className="w-full accent-indigo-600 cursor-pointer"
                     />
-                    <div className="flex justify-between text-[10px] text-secondary">
+                    <div className="flex justify-between text-10 text-secondary">
                       <span>Trivial (10%)</span>
                       <span>High Challenge (100%)</span>
                     </div>
@@ -578,7 +578,7 @@ export function CognitiveLoadStudio() {
                     </button>
                   ))}
                 </div>
-                <div className="flex justify-between text-[10px] text-secondary pt-1">
+                <div className="flex justify-between text-10 text-secondary pt-1">
                   <span>1: Very Low Effort</span>
                   <span>5: Moderate</span>
                   <span>9: Extreme Overload</span>
@@ -597,7 +597,7 @@ export function CognitiveLoadStudio() {
                   <span className="font-bold text-emerald-700 dark:text-emerald-400 block mb-1">
                     Quadrant 1: High Efficiency
                   </span>
-                  <p className="text-[11px] text-secondary">
+                  <p className="text-11 text-secondary">
                     High performance with low mental effort. Automated schema processing.
                   </p>
                 </div>
@@ -612,7 +612,7 @@ export function CognitiveLoadStudio() {
                   <span className="font-bold text-ac-text dark:text-indigo-400 block mb-1">
                     Quadrant 2: Balanced Effort
                   </span>
-                  <p className="text-[11px] text-secondary">
+                  <p className="text-11 text-secondary">
                     Mental effort proportionally corresponds to achieved recall accuracy.
                   </p>
                 </div>
@@ -627,7 +627,7 @@ export function CognitiveLoadStudio() {
                   <span className="font-bold text-status-warning-text dark:text-amber-400 block mb-1">
                     Quadrant 3: Low Efficiency
                   </span>
-                  <p className="text-[11px] text-secondary">
+                  <p className="text-11 text-secondary">
                     Elevated cognitive friction relative to achieved recall precision.
                   </p>
                 </div>
@@ -642,7 +642,7 @@ export function CognitiveLoadStudio() {
                   <span className="font-bold text-rose-700 dark:text-rose-400 block mb-1">
                     Quadrant 4: Critical Thrashing
                   </span>
-                  <p className="text-[11px] text-secondary">
+                  <p className="text-11 text-secondary">
                     Severe cognitive overload. Extreme mental expenditure with zero recall gain.
                   </p>
                 </div>
@@ -703,7 +703,7 @@ export function CognitiveLoadStudio() {
               <div className="space-y-2 text-xs">
                 <div className="panel-inset p-3 space-y-1">
                   <span className="font-bold text-strong">Inverted-U Regions:</span>
-                  <div className="grid grid-cols-3 gap-2 text-center pt-1 text-[11px]">
+                  <div className="grid grid-cols-3 gap-2 text-center pt-1 text-11">
                     <div className="p-1.5 rounded bg-neutral-100 dark:bg-(--hub-panel-2)">
                       <span className="font-bold block text-secondary">&lt; 40%</span>
                       <span className="text-secondary">Under-aroused (Boredom)</span>
@@ -819,7 +819,7 @@ export function CognitiveLoadStudio() {
                   className="text-xs px-2.5 py-1"
                   onClick={() => setSolutionRevealed(!solutionRevealed)}
                 >
-                  <Lightbulb className="w-3.5 h-3.5 mr-1" />
+                  <Lightbulb className="w-3.5 h-3.5 me-1" />
                   {solutionRevealed ? 'Hide Solution' : 'Reveal Solution & Schema'}
                 </Button>
 
@@ -833,7 +833,7 @@ export function CognitiveLoadStudio() {
                       setSolutionRevealed(true)
                     }}
                   >
-                    <CheckCircle2 className="w-3.5 h-3.5 mr-1" />
+                    <CheckCircle2 className="w-3.5 h-3.5 me-1" />
                     Verify Retrieval Schema
                   </Button>
 
@@ -847,7 +847,7 @@ export function CognitiveLoadStudio() {
                         setLearnerAnswerInput('')
                       }}
                     >
-                      Next Phase <ChevronRight className="w-3.5 h-3.5 ml-1" />
+                      Next Phase <ChevronRight className="w-3.5 h-3.5 ms-1 rtl:-scale-x-100" />
                     </Button>
                   )}
                 </div>
@@ -904,7 +904,7 @@ export function CognitiveLoadStudio() {
                     {evaluation.fsrsModulation.stabilityMultiplier.toFixed(2)}x
                   </span>
                 </div>
-                <p className="text-[11px] text-secondary">
+                <p className="text-11 text-secondary">
                   {evaluation.fsrsModulation.stabilityMultiplier > 1.0
                     ? 'Boosted: Optimal flow and high efficiency accelerate memory durability.'
                     : evaluation.fsrsModulation.stabilityMultiplier < 1.0
@@ -922,7 +922,7 @@ export function CognitiveLoadStudio() {
                     {evaluation.fsrsModulation.difficultyDelta.toFixed(1)}
                   </span>
                 </div>
-                <p className="text-[11px] text-secondary">
+                <p className="text-11 text-secondary">
                   Dynamic difficulty adaptation on the 1-10 FSRS scale. Prevents premature interval
                   expansion on concepts with high element interactivity.
                 </p>
@@ -939,7 +939,7 @@ export function CognitiveLoadStudio() {
                   </span>
                   <span className="text-xs text-secondary">(vs 4.0d baseline)</span>
                 </div>
-                <p className="text-[11px] text-secondary">
+                <p className="text-11 text-secondary">
                   Adjusted for Cowan working memory headroom and keystroke hesitation variance.
                 </p>
               </div>
@@ -954,7 +954,7 @@ export function CognitiveLoadStudio() {
               <div className="panel-inset p-4 space-y-3">
                 <div className="flex justify-between items-center text-xs">
                   <span className="text-secondary font-mono">Card #104 — {scenario.domain}</span>
-                  <Badge tone="accent" className="text-[10px]">
+                  <Badge tone="accent" className="text-10">
                     CLI: {evaluation.cli.toFixed(2)}
                   </Badge>
                 </div>
@@ -967,7 +967,7 @@ export function CognitiveLoadStudio() {
 
                 <div className="grid grid-cols-4 gap-2 pt-2">
                   <button className="p-2 rounded bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-900 text-center hover:bg-rose-100 transition-colors">
-                    <span className="block text-[10px] text-rose-600 dark:text-rose-400 font-semibold">
+                    <span className="block text-10 text-rose-600 dark:text-rose-400 font-semibold">
                       Again (1)
                     </span>
                     <span className="text-xs font-bold font-mono text-strong">
@@ -979,7 +979,7 @@ export function CognitiveLoadStudio() {
                     </span>
                   </button>
                   <button className="p-2 rounded bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 text-center hover:bg-amber-100 transition-colors">
-                    <span className="block text-[10px] text-amber-600 dark:text-amber-400 font-semibold">
+                    <span className="block text-10 text-amber-600 dark:text-amber-400 font-semibold">
                       Hard (2)
                     </span>
                     <span className="text-xs font-bold font-mono text-strong">
@@ -991,7 +991,7 @@ export function CognitiveLoadStudio() {
                     </span>
                   </button>
                   <button className="p-2 rounded bg-indigo-50 dark:bg-indigo-950/30 border border-indigo-200 dark:border-indigo-900 text-center hover:bg-indigo-100 transition-colors">
-                    <span className="block text-[10px] text-ac-text dark:text-indigo-400 font-semibold">
+                    <span className="block text-10 text-ac-text dark:text-indigo-400 font-semibold">
                       Good (3)
                     </span>
                     <span className="text-xs font-bold font-mono text-strong">
@@ -1003,7 +1003,7 @@ export function CognitiveLoadStudio() {
                     </span>
                   </button>
                   <button className="p-2 rounded bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-900 text-center hover:bg-emerald-100 transition-colors">
-                    <span className="block text-[10px] text-emerald-600 dark:text-emerald-400 font-semibold">
+                    <span className="block text-10 text-emerald-600 dark:text-emerald-400 font-semibold">
                       Easy (4)
                     </span>
                     <span className="text-xs font-bold font-mono text-strong">

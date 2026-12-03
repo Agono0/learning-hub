@@ -4,14 +4,14 @@
 import React from 'react'
 import Link from 'next/link'
 import { PaintBucket } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, PageHeader } from '@/ui'
 import { DesignEditor } from '@/components/marketplace/DesignEditor'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export default function DesignPage() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t, dir } = createTranslator(locale)
+  const { t, dir } = useAppTranslator(locale)
   return (
     <div dir={dir} className="space-y-5">
       <PageHeader

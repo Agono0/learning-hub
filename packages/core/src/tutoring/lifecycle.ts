@@ -22,6 +22,17 @@ export function stopCancelsSession(startsAt: number, now: number): boolean {
   return startsAt > now
 }
 
+/**
+ * The sessions a stop cancels: those that have not started and begin inside the notice lead. The
+ * caller marks each one cancelled and writes one notice row per session (SOC-1106 rule 2).
+ */
+export function sessionsToCancel<T extends { startsAt: number }>(
+  sessions: readonly T[],
+  now: number,
+): T[] {
+  return sessions.filter((s) => s.startsAt > now && s.startsAt - now <= STOP_NOTICE_LEAD_MS)
+}
+
 /** How many learners get one notice each: those whose session inside the lead is cancelled. */
 export function learnersToNotify(startAts: readonly number[], now: number): number {
   return startAts.filter((at) => at > now && at - now <= STOP_NOTICE_LEAD_MS).length

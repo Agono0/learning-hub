@@ -7,6 +7,7 @@ import {
 } from '@learning-hub/core'
 import { GET as journalGet, POST as journalPost } from '../src/server/handlers/journal/route'
 import { ownerHeaders } from './helpers/principal'
+import { OwnerRequest as Request } from './helpers/principal'
 
 const Req = (u: string | URL, init: RequestInit = {}) =>
   new Request(u, {

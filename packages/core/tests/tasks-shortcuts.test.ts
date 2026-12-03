@@ -89,9 +89,11 @@ describe('resolveShortcut', () => {
     expect(resolveShortcut({ key: 'j', ctrlKey: true, shiftKey: false, altKey: true }, map)).toBe(
       'task.cursor-down',
     )
+    // Plain `j` no longer answers to the task list. It still answers to the reader's own surface
+    // (spec 18/07 RAX-001 rule 3), which is why the assertion is about the task binding, not null.
     expect(
       resolveShortcut({ key: 'j', ctrlKey: false, shiftKey: false, altKey: false }, map),
-    ).toBeNull()
+    ).not.toBe('task.cursor-down')
   })
 
   it('schema rejects non-record overrides at the boundary', () => {
@@ -200,5 +202,38 @@ describe('overrides and conflicts (L8 hardening, spec 16/115 SCQ-003)', () => {
   it('unknown ids are ignored and an invalid override keeps the default', () => {
     expect(Object.keys(effectiveShortcuts({ nope: 'q' })).length).toBe(DEFAULT_SHORTCUTS.length)
     expect(effectiveShortcuts({ 'task.cursor-down': 'meta+j' })['task.cursor-down']).toBe('j')
+  })
+})
+
+describe('the reader surface (spec 18/07 RAX-001)', () => {
+  it('registers the reader defaults and keeps them off the task list', () => {
+    const reader = DEFAULT_SHORTCUTS.filter((b) => b.surface === 'reader')
+    expect(reader.map((b) => b.defaultCombo).sort()).toEqual(
+      ['[', ']', 'end', 'g', 'home', 'j', 'k', 'n', 'p', 'shift+space', 'space'].sort(),
+    )
+    for (const binding of reader)
+      expect(normalizeCombo(binding.defaultCombo)).toBe(binding.defaultCombo)
+  })
+
+  it('accepts the square brackets as final keys', () => {
+    expect(normalizeCombo('[')).toBe('[')
+    expect(normalizeCombo(']')).toBe(']')
+    expect(normalizeCombo('shift+]')).toBe('shift+]')
+  })
+
+  it('checks conflicts per surface, so j on the reader is not a clash with the task list', () => {
+    // `j` is the task list's cursor and the reader's line: two surfaces, no clash.
+    expect(detectConflicts({})).toEqual([])
+    // The same combo twice inside the reader surface is a clash.
+    expect(detectConflicts({ 'reader.line-up': 'j' }).sort()).toEqual([
+      'reader.line-down',
+      'reader.line-up',
+    ])
+  })
+
+  it('overriding j on the reader leaves the task list alone', () => {
+    const map = effectiveShortcuts({ 'reader.line-down': 'ctrl+j' })
+    expect(map['task.cursor-down']).toBe('j')
+    expect(map['reader.line-down']).toBe('ctrl+j')
   })
 })

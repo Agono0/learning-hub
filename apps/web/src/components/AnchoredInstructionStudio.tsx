@@ -38,6 +38,7 @@ import {
   Sliders,
   Sparkles,
 } from 'lucide-react'
+import { MotionSurface } from '@/motion'
 
 export function AnchoredInstructionStudio() {
   const [selectedCaseId, setSelectedCaseId] = useState<string>(CANONICAL_MACROCONTEXT_CASES[0]!.id)
@@ -165,7 +166,7 @@ export function AnchoredInstructionStudio() {
   const sensitivityResult = simulateAnchoredSensitivity(activeCase, variedParamId, variedValue)
 
   return (
-    <div className="space-y-6">
+    <MotionSurface id="studio.anchored-instruction" className="space-y-6">
       {/* Telemetry HUD */}
       <AnchoredInstructionHUD evaluation={currentEvaluation} activeCaseTitle={activeCase.title} />
 
@@ -256,11 +257,11 @@ export function AnchoredInstructionStudio() {
                   <Compass className="h-4 w-4 text-(--hub-success,#10b981)" />
                   Embedded Clues Ledger
                 </h4>
-                <p className="text-[11px] text-secondary">
+                <p className="text-11 text-secondary">
                   Select vital parameters while rejecting narrative distractors (EIER score).
                 </p>
 
-                <div className="space-y-2 max-h-96 overflow-y-auto pr-1">
+                <div className="space-y-2 max-h-96 overflow-y-auto pe-1">
                   {activeCase.embeddedData.map((d) => {
                     const isExtracted = extractedValues[d.id] !== undefined
                     return (
@@ -274,7 +275,7 @@ export function AnchoredInstructionStudio() {
                             return next
                           })
                         }}
-                        className={`cursor-pointer rounded-lg border p-2.5 text-xs space-y-1 transition-all ${
+                        className={`cursor-pointer rounded-lg border p-2.5 text-xs space-y-1 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                           isExtracted
                             ? 'border-indigo-500 bg-indigo-500/10'
                             : 'border-neutral-200 dark:border-(--hub-border) bg-surface hover:bg-surface-elevated'
@@ -286,10 +287,10 @@ export function AnchoredInstructionStudio() {
                             {isExtracted ? 'Extracted' : 'Unchecked'}
                           </Badge>
                         </div>
-                        <p className="text-[11px] text-secondary">
+                        <p className="text-11 text-secondary">
                           Value: {d.value} {d.unit}
                         </p>
-                        <p className="text-[10px] text-secondary italic">"{d.narrativeLocation}"</p>
+                        <p className="text-10 text-secondary italic">"{d.narrativeLocation}"</p>
                       </div>
                     )
                   })}
@@ -323,7 +324,7 @@ export function AnchoredInstructionStudio() {
                     return (
                       <div
                         key={sg.id}
-                        className={`rounded-lg border p-3 text-xs space-y-2 transition-all ${
+                        className={`rounded-lg border p-3 text-xs space-y-2 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                           isViolated
                             ? 'border-rose-500/50 bg-rose-500/5'
                             : isOptimal
@@ -333,7 +334,7 @@ export function AnchoredInstructionStudio() {
                       >
                         <div className="flex items-center justify-between">
                           <span className="font-semibold text-strong flex items-center gap-1.5">
-                            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-surface-elevated border border-neutral-200 dark:border-(--hub-border) text-[10px]">
+                            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-surface-elevated border border-neutral-200 dark:border-(--hub-border) text-10">
                               {idx + 1}
                             </span>
                             {sg.title}
@@ -343,13 +344,13 @@ export function AnchoredInstructionStudio() {
                           </Badge>
                         </div>
 
-                        <p className="text-secondary text-[11px]">{sg.description}</p>
-                        <p className="text-[10px] text-strong font-mono bg-surface-elevated p-1.5 rounded">
+                        <p className="text-secondary text-11">{sg.description}</p>
+                        <p className="text-10 text-strong font-mono bg-surface-elevated p-1.5 rounded">
                           Formula: {sg.formulaDescription}
                         </p>
 
                         <div className="flex items-center gap-2 pt-1">
-                          <label className="text-[11px] font-medium text-secondary">
+                          <label className="text-11 font-medium text-secondary">
                             Your Calculated Output:
                           </label>
                           <input
@@ -365,7 +366,7 @@ export function AnchoredInstructionStudio() {
                             }}
                             className="w-28 rounded border border-neutral-200 dark:border-(--hub-border) bg-surface px-2 py-1 text-xs text-strong focus:outline-none focus:ring-1 focus:ring-(--hub-primary)"
                           />
-                          <span className="text-[10px] text-secondary">
+                          <span className="text-10 text-secondary">
                             Expected: {sg.expectedValue} (±{sg.tolerancePct ?? 5}%)
                           </span>
                         </div>
@@ -396,7 +397,7 @@ export function AnchoredInstructionStudio() {
                           {c.maxSafeValue !== undefined ? `Max ≤ ${c.maxSafeValue}` : ''} {c.unit}
                         </Badge>
                       </div>
-                      <p className="text-[11px] text-secondary">{c.description}</p>
+                      <p className="text-11 text-secondary">{c.description}</p>
                     </div>
                   ))}
                 </div>
@@ -470,7 +471,7 @@ export function AnchoredInstructionStudio() {
                         key={key}
                         className="rounded border border-neutral-200 dark:border-(--hub-border) bg-surface p-2 text-xs"
                       >
-                        <span className="text-[10px] text-secondary block truncate">{key}</span>
+                        <span className="text-10 text-secondary block truncate">{key}</span>
                         <span className="font-mono font-semibold text-strong">{val}</span>
                       </div>
                     ))}
@@ -502,9 +503,9 @@ export function AnchoredInstructionStudio() {
                           {imp.isSatisfied ? 'PASS' : 'BREACH'}
                         </Badge>
                       </div>
-                      <p className="text-[11px] text-secondary">Margin: {imp.margin}</p>
+                      <p className="text-11 text-secondary">Margin: {imp.margin}</p>
                       {imp.warningMessage && (
-                        <p className="text-[11px] font-medium text-danger-text dark:text-danger-text">
+                        <p className="text-11 font-medium text-danger-text dark:text-danger-text">
                           {imp.warningMessage}
                         </p>
                       )}
@@ -585,7 +586,7 @@ export function AnchoredInstructionStudio() {
                       Deck: {generatedDeck.caseTitle} (Stability scaled to{' '}
                       {generatedDeck.cards[0]?.fsrsParameters.stability}d)
                     </p>
-                    <div className="space-y-2 max-h-96 overflow-y-auto pr-1">
+                    <div className="space-y-2 max-h-96 overflow-y-auto pe-1">
                       {generatedDeck.cards.map((card, idx) => (
                         <div
                           key={card.id}
@@ -595,8 +596,8 @@ export function AnchoredInstructionStudio() {
                             <Badge tone="neutral">Card {idx + 1}</Badge>
                             <Badge tone="cyan">{card.cardType}</Badge>
                           </div>
-                          <p className="text-strong font-medium text-[11px]">{card.front}</p>
-                          <p className="text-secondary text-[11px] leading-snug whitespace-pre-line border-t border-neutral-200 dark:border-(--hub-border) pt-1">
+                          <p className="text-strong font-medium text-11">{card.front}</p>
+                          <p className="text-secondary text-11 leading-snug whitespace-pre-line border-t border-neutral-200 dark:border-(--hub-border) pt-1">
                             {card.back}
                           </p>
                         </div>
@@ -617,6 +618,6 @@ export function AnchoredInstructionStudio() {
           </div>
         )}
       </div>
-    </div>
+    </MotionSurface>
   )
 }

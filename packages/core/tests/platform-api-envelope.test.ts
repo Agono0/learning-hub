@@ -1,23 +1,68 @@
-/**
- * PLAT-1035 — the shared API envelope. The offset bounds, the default and the body cap are read
- * out of apps/web/src/lib/api.ts; the sanitization rule is checked against what the source sends.
- */
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
+import { dayKey } from '../src/streaks'
 import {
   DEFAULT_JSON_BODY_BYTES,
+  KNOWN_ERROR_STATUSES,
   TZ_OFFSET_DEFAULT,
   TZ_OFFSET_MAX,
   TZ_OFFSET_MIN,
+  UNWRAPPED_ROUTES,
+  UNWRAPPED_ROUTE_REASON,
   aiErrorEnvelope,
   aiNotConfiguredEnvelope,
+  envelope,
   errorEnvelope,
   invalidBodyEnvelope,
+  isServerOnly,
+  isUnwrappedRoute,
   leaksProviderText,
+  offsetMinutesForZone,
+  statusForError,
   tzOffset,
+  unknownErrorDetail,
+  validationStatus,
 } from '../src/platform-api-envelope'
 
 const api = readFileSync(new URL('../../../apps/web/src/lib/api.ts', import.meta.url), 'utf8')
+
+describe('route envelope (PLAT-984)', () => {
+  it('answers with one envelope shape (rule 1, acceptance 1)', () => {
+    expect(envelope('Not found')).toEqual({ error: 'Not found' })
+    expect(envelope('Bad body', { field: 'title' })).toEqual({
+      error: 'Bad body',
+      detail: { field: 'title' },
+    })
+  })
+
+  it('keeps the image route as the only unwrapped one (rule 3, acceptance 2)', () => {
+    expect(UNWRAPPED_ROUTES).toEqual(['/api/images/[id]'])
+    expect(isUnwrappedRoute('/api/images/[id]')).toBe(true)
+    expect(isUnwrappedRoute('/api/decks')).toBe(false)
+    expect(UNWRAPPED_ROUTE_REASON).toContain('TD-08')
+  })
+
+  it('maps known errors to their status and everything else to 500 (rules 4, 6)', () => {
+    expect(statusForError('CardNotFoundError')).toBe(404)
+    expect(statusForError('ValidationError')).toBe(400)
+    expect(statusForError('AIUnavailableError')).toBe(400)
+    expect(statusForError('TypeError')).toBe(500)
+    expect(validationStatus()).toBe(400)
+    expect(unknownErrorDetail()).toBeUndefined()
+    expect(Object.keys(KNOWN_ERROR_STATUSES)).toHaveLength(3)
+    expect(isServerOnly()).toBe(true)
+  })
+
+  it('turns a UTC+2 client offset into -120 and buckets like core dayKey (rule 5, acceptance 3)', () => {
+    const offset = offsetMinutesForZone(2)
+    expect(offset).toBe(-120)
+    const instant = new Date('2026-12-01T22:30:00.000Z')
+    expect(dayKey(instant, offset)).toBe('2026-12-02')
+    expect(dayKey(instant, 0)).toBe('2026-12-01')
+    expect(offsetMinutesForZone(0)).toBe(0)
+    expect(offsetMinutesForZone(-5)).toBe(300)
+  })
+})
 
 describe('the bounds are the shipped ones', () => {
   it('offset range and default', () => {

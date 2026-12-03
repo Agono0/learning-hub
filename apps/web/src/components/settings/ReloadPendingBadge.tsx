@@ -1,18 +1,12 @@
 'use client'
-
-/**
- * Shown when a stored direction override differs from the direction applied at
- * load (R2: ask first, apply on reload). The button reloads the page.
- */
-
-import { createTranslator } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
 import { bootDirection, resolveDocumentLocale } from '@/lib/locale-init'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function ReloadPendingBadge() {
   const locale = useStoredSetting<string>('language.locale')
   const override = useStoredSetting<string>('language.direction-override')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const booted = bootDirection()
   const wanted = resolveDocumentLocale(locale, override).dir
   if (booted === null || booted === wanted) return null

@@ -1,0 +1,23 @@
+{
+  "apps/web/app/motivation/page.tsx": {
+    "number-plus-noun": 1
+  },
+  "apps/web/src/components/UniversalIngestStudio.tsx": {
+    "number-plus-noun": 1
+  },
+  "apps/web/src/components/retention-planner/ApplyPanel.tsx": {
+    "number-plus-noun": 5
+  },
+  "apps/web/src/components/retention-planner/AssumptionsBlock.tsx": {
+    "number-plus-noun": 7
+  },
+  "packages/core/src/courses/assignments.ts": {
+    "hardcoded-format-locale": 1
+  },
+  "packages/core/src/courses/late-policy.ts": {
+    "hardcoded-format-locale": 1
+  },
+  "packages/core/src/tutoring/availability.ts": {
+    "hardcoded-format-locale": 2
+  }
+}
