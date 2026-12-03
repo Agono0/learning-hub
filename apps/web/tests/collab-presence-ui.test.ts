@@ -98,7 +98,7 @@ describe('PresencePanelView', () => {
   })
 
   it('shows the failed state without hiding the list, and the loading state', () => {
-    expect(view({ error: 'Presence is unavailable right now.' })).toContain('role="alert"')
+    expect(view({ error: en('collab.presence.failed') })).toContain('role="alert"')
     expect(view({ loading: true })).toContain('Checking who is here')
   })
 

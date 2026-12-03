@@ -13,7 +13,7 @@ Repo facts checked at commit 37105ab against packages/db/src/sync.ts. Marks: `[x
   4. Rows disappear when acknowledged by the server.
   5. The list works offline.
   6. A test asserts that acknowledged rows disappear.
-- **Data:** local outbox table; new migration, number assigned at implementation.
+- **Data:** local outbox table; migration: created at merge; number assigned then as main max+1; file name, object id and array position set then; no number stated here. number assigned at merge as main max+1; file name, object id and array position set then; no number stated here.
 - **API and events:** none.
 - **UI:** an outbox list in settings.
 - **Repo placement:** `packages/db/src/outbox.ts` (new)
@@ -133,7 +133,7 @@ Repo facts checked at commit 37105ab against packages/db/src/sync.ts. Marks: `[x
   4. Parked rows are never dropped.
   5. An older app ignores rows of a newer format and tells the member.
   6. A test asserts that parked rows are kept.
-- **Data:** format column; new migration, number assigned at implementation.
+- **Data:** format column; migration: created at merge; number assigned then as main max+1; file name, object id and array position set then; no number stated here. number assigned at merge as main max+1; file name, object id and array position set then; no number stated here.
 - **API and events:** none.
 - **UI:** a parked list.
 - **Repo placement:** `packages/db/src/outbox-upgrade.ts` (new)

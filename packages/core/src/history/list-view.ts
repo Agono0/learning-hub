@@ -271,3 +271,51 @@ export function canRenameVersion(isCreator: boolean, isManager: boolean): boolea
 export function canDeleteNamedVersion(isManager: boolean): boolean {
   return isManager
 }
+
+/** A list row previews this many changed blocks (HIS-021 rule 1). */
+export const LIST_PREVIEW_BLOCKS = 3
+
+export interface ListPreviewEntry {
+  kind: 'added' | 'removed' | 'changed' | 'moved'
+  id: string
+  type: string
+  /** The text the reader sees: the new one for an addition, the old one for a removal. */
+  text: string
+}
+
+/**
+ * HIS-021 rule 1: the first changed blocks of a version, for the row in the list. Additions and
+ * removals come first because they are what a reader scans for; `more` says how many were left out.
+ */
+export function listPreview(
+  diff: VersionDiff,
+  limit = LIST_PREVIEW_BLOCKS,
+): { entries: ListPreviewEntry[]; more: number } {
+  const all: ListPreviewEntry[] = [
+    ...diff.added.map((e) => ({
+      kind: 'added' as const,
+      id: e.id,
+      type: e.type,
+      text: e.after ?? '',
+    })),
+    ...diff.removed.map((e) => ({
+      kind: 'removed' as const,
+      id: e.id,
+      type: e.type,
+      text: e.before ?? '',
+    })),
+    ...diff.changed.map((e) => ({
+      kind: 'changed' as const,
+      id: e.id,
+      type: e.type,
+      text: e.after ?? e.before ?? '',
+    })),
+    ...diff.moved.map((e) => ({
+      kind: 'moved' as const,
+      id: e.id,
+      type: e.type,
+      text: e.after ?? '',
+    })),
+  ]
+  return { entries: all.slice(0, Math.max(0, limit)), more: Math.max(0, all.length - limit) }
+}

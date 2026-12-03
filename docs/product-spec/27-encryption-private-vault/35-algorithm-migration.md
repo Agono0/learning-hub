@@ -27,7 +27,7 @@ An algorithm that is safe today is not safe forever. These entries set how the e
   - [ ] The field tests exist.
 - **Test plan:** unit tests per field, a check that no module hardcodes a name.
 - **Sources:** our design; `packages/core/src/sync-crypto.ts` implements one KDF and one cipher today (verified).
-- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` validates a single version and algorithm (verified).
+- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` pins one version and one algorithm pair (`v: z.literal(1)` at `:37`, `kdf` at `:38`, `iterations` bounded 10,000 to 2,000,000 at `:39`, `cipher` at `:40`), so an envelope names its algorithm and there is no second one to migrate to. `packages/core/src/vault/algorithm.ts` is absent.
 - **Arabic and RTL:** Algorithm names stay Latin inside the Arabic sentence.
 
 ### ENC-341 The migration plan and its phases
@@ -55,7 +55,7 @@ An algorithm that is safe today is not safe forever. These entries set how the e
   - [ ] The phase-4 block test exists.
 - **Test plan:** unit tests over the phase machine, a manual run on a staging vault.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no migration plan exists.
+- **Baseline:** `[ ]` no migration plan exists: `packages/core/src/vault/algorithm.ts` is absent and nothing in the tree describes phases.
 - **Arabic and RTL:** The phase names are Arabic and the remaining count is a digit.
 
 ### ENC-342 Hybrid mode
@@ -83,7 +83,7 @@ An algorithm that is safe today is not safe forever. These entries set how the e
   - [ ] The both-must-succeed test exists.
 - **Test plan:** unit tests with fixtures per half failing, a size measurement.
 - **Sources:** our design; the algorithm choice is a design decision, and no vendor parameter is adopted here.
-- **Baseline:** `[ ]` no hybrid mode exists.
+- **Baseline:** `[ ]` no hybrid mode exists: `packages/core/src/sync-crypto.ts` carries one cipher and one KDF per envelope (`:38`, `:40`), with no field for a second.
 - **Arabic and RTL:** The statement is Arabic and keeps the algorithm names in Latin.
 
 ### ENC-343 What the envelope version records
@@ -111,7 +111,7 @@ An algorithm that is safe today is not safe forever. These entries set how the e
   - [ ] The mismatch test exists.
 - **Test plan:** unit tests per version, a table consistency test.
 - **Sources:** our design; `packages/core/src/sync-crypto.ts` uses 210,000 iterations and AES-256-GCM today (verified).
-- **Baseline:** `[~]` the current parameters exist in `packages/core/src/sync-crypto.ts`; no version table exists (verified).
+- **Baseline:** `[~]` the current parameters exist and there is no version table: the envelope records `v`, `kdf`, `iterations` and `cipher` (`packages/core/src/sync-crypto.ts:37` to `:40`), and no table or module maps a version to the parameters it means.
 - **Arabic and RTL:** Parameters are shown as Latin names with numeric values.
 
 ### ENC-344 Re-encrypting under the new algorithm
@@ -139,7 +139,7 @@ An algorithm that is safe today is not safe forever. These entries set how the e
   - [ ] The id-stability test exists.
 - **Test plan:** unit tests with a fixture vault, manual run on staging.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: nothing re-encrypts an existing envelope, and `packages/core/src/vault/algorithm.ts` is absent.
 - **Arabic and RTL:** The three numbers appear in one Arabic sentence.
 
 ### ENC-345 Verifying a migration
@@ -167,7 +167,7 @@ An algorithm that is safe today is not safe forever. These entries set how the e
   - [ ] The gate test exists.
 - **Test plan:** unit tests on a fixture, a manual verification on staging.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: there is no migration to verify and no verification routine.
 - **Arabic and RTL:** The report rows are Arabic with counts as digits.
 
 ### ENC-346 Old clients during a migration
@@ -195,7 +195,7 @@ An algorithm that is safe today is not safe forever. These entries set how the e
   - [ ] The update-resume test exists.
 - **Test plan:** unit tests with simulated client versions, a manual update run.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no old-client handling, and `packages/core/src/vault/clients.ts` is absent.
 - **Arabic and RTL:** The unsynced notice is Arabic and names the count of pending changes.
 
 ### ENC-347 Size and cost of a migration
@@ -223,7 +223,7 @@ An algorithm that is safe today is not safe forever. These entries set how the e
   - [ ] The free-space test exists.
 - **Test plan:** unit tests on a fixture vault, a manual run with limited disk.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no size or cost measurement for a migration.
 - **Arabic and RTL:** The estimate line is Arabic with bytes and minutes as digits.
 
 ### ENC-348 The record a migration leaves
@@ -240,7 +240,7 @@ An algorithm that is safe today is not safe forever. These entries set how the e
 - **Data:** `algorithm_migrations` rows kept after completion.
 - **API and events:** `GET /api/vault/algorithm/migrations`.
 - **UI:** The migration history list.
-- **Repo placement:** `packages/core/src/vault/algorithm.ts` (new), `packages/db/src/repos/audit.ts` (verified area).
+- **Repo placement:** `packages/core/src/vault/algorithm.ts` (new), `packages/db/src/repos/workspace-audit-read.ts` (verified area).
 - **Dependencies:** ENC-341, PRM-150.
 - **Acceptance:**
   - [ ] Five field groups are recorded.
@@ -251,7 +251,7 @@ An algorithm that is safe today is not safe forever. These entries set how the e
   - [ ] The field-set test exists.
 - **Test plan:** unit test over a fixture migration, handler test for read permissions.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no migration record is written, and `packages/db/src/repos/audit.ts` does not exist either; the audit area is `packages/db/src/repos/workspace-audit-read.ts` over `workspace_audit_log`.
 - **Arabic and RTL:** The history rows are Arabic and the algorithm names stay Latin.
 
 ### ENC-349 What a migration cannot promise
@@ -279,5 +279,5 @@ An algorithm that is safe today is not safe forever. These entries set how the e
   - [ ] The limits test exists.
 - **Test plan:** unit test on the constant, manual read with a reviewer.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: with no migration there is no statement of what one cannot promise.
 - **Arabic and RTL:** The five limits are Arabic sentences, each naming one case.
