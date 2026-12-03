@@ -14,7 +14,12 @@
  */
 import { ar } from './catalogs/ar'
 import { en } from './catalogs/en'
-import { withNumberingSystem, type NumeralPreference } from './format-options'
+import {
+  formatNumber,
+  INVALID_NUMBER_DASH,
+  withNumberingSystem,
+  type NumeralPreference,
+} from './format-options'
 import { formatMessage, hasPlural } from './plural'
 import { localeChain } from './fallback'
 
@@ -109,37 +114,13 @@ export function createTranslator(
     t(key, params) {
       const template = lookup(key) ?? key
       if (!params) return template
-      if (hasPlural(template)) return formatMessage(template, params, resolved)
+      if (hasPlural(template)) return formatMessage(template, params, resolved, numerals)
       return template.replace(/\{(\w+)\}/g, (m, name: string) =>
         params[name] === undefined ? m : write(params[name]),
       )
     },
     has: (key) => lookup(key) !== undefined,
   }
-}
-
-/** Stands in for a value Intl would print as "NaN" or "∞" (FMT-001 rule 4). */
-export const INVALID_NUMBER_DASH = '\u2014'
-
-/**
- * Formats a number in the locale using Latin digits. Spec 13.11: digits in
- * UI chrome stay Latin for consistency with timers and stats; Arabic content
- * text keeps its own digits. `numberingSystem: 'latn'` makes that explicit
- * and deterministic across platforms.
- *
- * NaN and Infinity never reach the user as "NaN" or "∞": they render as a
- * plain dash, which the calling surface can pair with a tooltip (FMT-001
- * rule 4). Every caller inherits this, so a missing value cannot leak an
- * English token into an Arabic screen.
- */
-export function formatNumber(
-  value: number,
-  locale: string,
-  options?: Intl.NumberFormatOptions,
-  numerals?: NumeralPreference | string | null,
-): string {
-  if (!Number.isFinite(value)) return INVALID_NUMBER_DASH
-  return new Intl.NumberFormat(withNumberingSystem(locale, numerals), options).format(value)
 }
 
 /**
