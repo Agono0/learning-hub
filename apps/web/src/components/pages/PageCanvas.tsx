@@ -254,8 +254,8 @@ export function PageCanvas() {
 
   const hub = useMemo(() => readHub(detail?.page.properties ?? {}), [detail])
 
-  const hubCandidates = useMemo(() => {
-    if (!detail) return []
+  const hubCandidates = useMemo<pageRules.CandidatePage>(() => {
+    if (!detail) return { items: [], nextOffset: null }
     const listed = new Set(hub.sections.flatMap((s) => s.links))
     const matched = pages
       .filter((p) => p.id !== detail.page.id)
