@@ -15,7 +15,7 @@
 import { z } from 'zod'
 import { getStoredPage, pageAccessFor, principalLookup } from '@learning-hub/db'
 import { roleRank } from '@learning-hub/core/access'
-import { createTranslator } from '@learning-hub/core/i18n'
+import { createAppTranslator } from '@/lib/app-translator'
 import { searchContextFor, searchContextFooter } from '@learning-hub/core/ai/search-context'
 import { aiErrorResponse, readJson, withRoute } from '@/lib/api'
 import { AIUnavailableError, requireAI, type AIClient } from '@/lib/ai'
@@ -53,7 +53,7 @@ export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { allowMember: true })
   const workspaceId = pageScope(req, 'content.edit')
   const body = await readJson(req, schema)
-  const t = createTranslator(localeFor(req, body.locale)).t
+  const t = createAppTranslator(localeFor(req, body.locale), 'latn').t
 
   // Membership first: someone who has left is told that, not given a generic failure.
   const member = principalLookup().actorOwnsOrBelongs(principal.actorId, workspaceId)

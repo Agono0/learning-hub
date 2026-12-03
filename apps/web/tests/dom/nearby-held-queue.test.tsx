@@ -55,7 +55,7 @@ describe('NearbyPanel > the held queue', () => {
   it('says how many items are still arriving', async () => {
     stillHeld = 3
     render(<NearbyPanel locale="en" />)
-    expect(await screen.findByText('Waiting on 3 item(s)')).toBeTruthy()
+    expect(await screen.findByText('Waiting on 3 items')).toBeTruthy()
     expect(screen.queryByText('Nothing is waiting.')).toBeNull()
   })
 

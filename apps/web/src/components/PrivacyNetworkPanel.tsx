@@ -7,14 +7,15 @@
  * stops the call itself and not only the button that offers it.
  */
 import { useEffect } from 'react'
-import { createTranslator, NETWORK_CATEGORIES, NETWORK_INVENTORY } from '@learning-hub/core'
+import { NETWORK_CATEGORIES, NETWORK_INVENTORY } from '@learning-hub/core'
 import { Badge, Toggle } from '@/ui'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { installNetworkGuard, parseBlocked, serializeBlocked } from '@/lib/network-policy'
 import { AudienceNote } from '@/components/settings/AudienceNote'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function PrivacyNetworkPanel({ locale = 'en' }: { locale?: string }) {
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const raw = useStoredSetting<string>('privacy.network.blocked')
   const blocked = parseBlocked(raw)
 
@@ -72,7 +73,7 @@ export function PrivacyNetworkPanel({ locale = 'en' }: { locale?: string }) {
             {rows.map((row) => {
               const off = blocked.includes(row.category)
               return (
-                <tr key={row.domain} className="border-t border-[var(--border-subtle)]">
+                <tr key={row.domain} className="border-t border-[var(--hub-border)]">
                   <td className="py-2 pe-3">
                     <code dir="ltr" className="text-xs text-strong">
                       {row.domain}

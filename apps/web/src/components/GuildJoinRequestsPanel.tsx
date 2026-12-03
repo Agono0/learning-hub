@@ -6,9 +6,10 @@
  * Logical CSS properties mirror it in Arabic, and every state is a real, announced state.
  */
 import React, { useCallback, useEffect, useState } from 'react'
-import { createTranslator, type Translator } from '@learning-hub/core/i18n/index'
+import { type Translator } from '@learning-hub/core/i18n/index'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface JoinRequestView {
   id: string
@@ -106,7 +107,7 @@ export function GuildJoinRequestsPanel({
   canManage: boolean
   locale?: string
 }) {
-  const t = createTranslator(locale)
+  const t = useAppTranslator(locale)
   const [view, setView] = useState<JoinRequestsView | null>(null)
   const [state, setState] = useState<'loading' | 'error' | 'ok'>('loading')
   const [reasons, setReasons] = useState<Record<string, string>>({})

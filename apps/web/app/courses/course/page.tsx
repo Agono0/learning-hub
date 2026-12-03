@@ -46,7 +46,6 @@ import { CourseEnrolmentPanel } from '@/components/CourseEnrolmentPanel'
 import { CourseLifecyclePanel } from '@/components/CourseLifecyclePanel'
 import { AuthoringLogSection } from '@/components/AuthoringLogPanel'
 import { useStoredSetting } from '@/lib/settings-store'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { languageState } from '@learning-hub/core/courses'
 import { CoveragePaceCard } from '@/components/CoveragePaceCard'
 import { apiDownload, apiGet } from '@/lib/transport'
@@ -66,6 +65,8 @@ import {
 } from '@/ui'
 import { ClayIn, Reveal, staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
+import { reportWriteFailure } from '@/lib/write-failure'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 type Lesson = CourseOverview['modules'][number]['lessons'][number]
 
@@ -99,7 +100,7 @@ function LessonRow({ lesson }: { lesson: Lesson }) {
           </span>
         </span>
         <span className="sr-only">{lesson.status.replace('_', ' ')}</span>
-        <ChevronRight className="h-4 w-4 text-faint" aria-hidden />
+        <ChevronRight className="h-4 w-4 text-faint rtl:-scale-x-100" aria-hidden />
       </Link>
     </li>
   )
@@ -116,7 +117,10 @@ function ImproveSheet({
 }) {
   const [request, setRequest] = useState('')
   const [copied, setCopied] = useState(false)
-  const build = useMutation({ mutationFn: () => curriculumApi.improvePrompt(courseId, request) })
+  const build = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your course'),
+    mutationFn: () => curriculumApi.improvePrompt(courseId, request),
+  })
   return (
     <Sheet
       open={open}
@@ -178,7 +182,7 @@ function ImproveSheet({
 function Course() {
   const id = useIdParam()
   const locale = useStoredSetting<string>('language.locale')
-  const t = createTranslator(locale)
+  const t = useAppTranslator(locale)
   const qc = useQueryClient()
   const [improveOpen, setImproveOpen] = useState(false)
   const { data, isLoading, error } = useQuery({
@@ -188,6 +192,7 @@ function Course() {
   })
   const refresh = () => qc.invalidateQueries({ queryKey: curriculumKeys.all })
   const stage = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your course'),
     mutationFn: (v: { id: number; checked: boolean[] }) =>
       curriculumApi.setStageChecks(v.id, v.checked),
     onSuccess: refresh,
@@ -319,7 +324,7 @@ function Course() {
             )}
             {course.prerequisites.length > 0 && (
               <Panel title="Before you start">
-                <ul className="list-disc space-y-1 pl-5 text-sm">
+                <ul className="list-disc space-y-1 ps-5 text-sm">
                   {course.prerequisites.map((p, i) => (
                     <li key={i}>{p}</li>
                   ))}
@@ -468,7 +473,7 @@ function Course() {
                 Claim your certificate
               </Link>
             ) : (
-              <ul className="list-disc space-y-1 pl-5 text-sm text-tertiary">
+              <ul className="list-disc space-y-1 ps-5 text-sm text-tertiary">
                 {certificate.missing.map((m, i) => (
                   <li key={i}>{m}</li>
                 ))}
@@ -595,7 +600,7 @@ function GlossaryPanel({ courseId }: { courseId: number }) {
             <div key={`${e.term}-${e.lessonId}`} className="text-sm">
               <dt className="font-medium">
                 {e.term}
-                <span className="ml-2 text-xs font-normal text-tertiary">
+                <span className="ms-2 text-xs font-normal text-tertiary">
                   <Link href={`/courses/lesson?id=${e.lessonId}`} className="hover:underline">
                     {e.lessonTitle}
                   </Link>

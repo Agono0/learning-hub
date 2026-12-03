@@ -23,6 +23,7 @@ import {
 } from 'lucide-react'
 import { Button, Callout, EmptyState, LoadingStatus, Panel, Skeleton } from '@/ui'
 import { apiSend } from '@/lib/transport'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 interface HypnogramSegment {
   stage: 'n1' | 'n2' | 'n3' | 'rem'
@@ -115,6 +116,7 @@ export function TonightConsolidationPanel({
   }, [maxAcousticDba, onCeilingChange])
 
   const planMutation = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your consolidation'),
     mutationFn: () =>
       apiSend<TonightPlanPayload>('/api/cognitive/tmr', 'POST', {
         bedtime,
@@ -179,7 +181,7 @@ export function TonightConsolidationPanel({
               className="mt-2 w-full accent-indigo-500"
               aria-label="Chronotype"
             />
-            <span className="font-mono text-[11px] text-tertiary">{chronotype.toFixed(1)}</span>
+            <span className="font-mono text-11 text-tertiary">{chronotype.toFixed(1)}</span>
           </label>
           <label className="text-xs text-tertiary dark:text-faint">
             <span className="mb-1">Sleep debt (hours, 0–12)</span>
@@ -193,7 +195,7 @@ export function TonightConsolidationPanel({
               className="mt-2 w-full accent-amber-500"
               aria-label="Sleep debt hours"
             />
-            <span className="font-mono text-[11px] text-tertiary">{sleepDebtHours}h</span>
+            <span className="font-mono text-11 text-tertiary">{sleepDebtHours}h</span>
           </label>
           <label className="col-span-2 text-xs text-tertiary dark:text-faint sm:col-span-4">
             <span className="mb-1 flex items-center gap-1">

@@ -288,4 +288,47 @@ describe('planCourse', () => {
     )
     expect(planCourse(m, {}, opts).prerequisiteSafe).toBe(false)
   })
+
+  it('does not report a prerequisite the same lesson trains as unmet', () => {
+    // one lesson trains both the prerequisite and the skill that requires it, so studying it
+    // raises both: the plan places it, and the report has to agree that it is covered
+    const m = buildCourseModel(
+      course(
+        [
+          ['base', []],
+          ['adv', ['base']],
+        ],
+        [['m', [{ slug: 'both', est: 30, skills: ['base', 'adv'] }]]],
+      ),
+    )
+    const r = planCourse(m, {}, opts)
+    expect(r.status).toBe('fits')
+    expect(r.unmetPrerequisites).toEqual([])
+    expect(r.prerequisiteSafe).toBe(true)
+    expect(lessonMinutes(r, 'both')).toBe(30)
+  })
+
+  it('still reports a prerequisite neither the lesson nor anything left trains', () => {
+    // 'both' trains base and adv, but base itself needs root, which no lesson trains
+    const m = buildCourseModel(
+      course(
+        [
+          ['root', []],
+          ['base', ['root']],
+          ['adv', ['base']],
+        ],
+        [['m', [{ slug: 'both', est: 30, skills: ['base', 'adv'] }]]],
+      ),
+    )
+    const r = planCourse(m, {}, opts)
+    expect(r.unmetPrerequisites).toEqual([
+      {
+        lesson: 'both',
+        skill: 'base',
+        prerequisite: 'root',
+        reason: 'no-remaining-lesson-trains-it',
+      },
+    ])
+    expect(r.prerequisiteSafe).toBe(false)
+  })
 })

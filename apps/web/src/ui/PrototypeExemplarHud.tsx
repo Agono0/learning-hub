@@ -70,7 +70,7 @@ export function PrototypeExemplarHud({ evaluation, setTitle }: PrototypeExemplar
           <div className="flex items-center gap-3">
             <div className="text-end">
               <div className="text-2xl font-black text-strong">{evaluation.cri}/100</div>
-              <span className="text-[11px] text-tertiary">CRI composite</span>
+              <span className="text-11 text-tertiary">CRI composite</span>
             </div>
             <Badge tone={band.tone}>{band.label}</Badge>
           </div>
@@ -138,7 +138,7 @@ export function PrototypeExemplarHud({ evaluation, setTitle }: PrototypeExemplar
                 k = 2
               </Badge>
             </div>
-            <dl className="mt-2 space-y-1 text-[11px] text-tertiary">
+            <dl className="mt-2 space-y-1 text-11 text-tertiary">
               <div className="flex justify-between">
                 <dt>Log-likelihood</dt>
                 <dd className="text-secondary">{prototype.logLikelihood.toFixed(2)}</dd>
@@ -167,7 +167,7 @@ export function PrototypeExemplarHud({ evaluation, setTitle }: PrototypeExemplar
                 attention fitted
               </Badge>
             </div>
-            <dl className="mt-2 space-y-1 text-[11px] text-tertiary">
+            <dl className="mt-2 space-y-1 text-11 text-tertiary">
               <div className="flex justify-between">
                 <dt>Log-likelihood</dt>
                 <dd className="text-secondary">{exemplar.logLikelihood.toFixed(2)}</dd>
@@ -232,7 +232,7 @@ export function PrototypeExemplarHud({ evaluation, setTitle }: PrototypeExemplar
                   <span className="font-semibold text-strong">{item.label}</span>
                   <span className="text-tertiary">split {item.divergence.toFixed(2)}</span>
                 </div>
-                <div className="mt-1.5 grid grid-cols-2 gap-2 text-[11px] text-tertiary">
+                <div className="mt-1.5 grid grid-cols-2 gap-2 text-11 text-tertiary">
                   <span>P(A | item) prototype: {item.prototypePA.toFixed(2)}</span>
                   <span>P(A | item) GCM: {item.gcmPA.toFixed(2)}</span>
                 </div>

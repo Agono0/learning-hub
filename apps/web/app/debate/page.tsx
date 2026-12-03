@@ -33,6 +33,7 @@ import {
   TextField,
 } from '@/ui'
 import { useGsapReveal } from '@/lib/useGsapReveal'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 type FallacyKey =
   | 'straw_man'
@@ -138,6 +139,7 @@ export default function DebateArenaPage() {
   const catalog = detail.data?.fallacyCatalog ?? list.data?.fallacyCatalog
 
   const startCase = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your debate'),
     mutationFn: (slug: string) =>
       apiSend<{ debate: Debate }>('/api/dialectic/arena', 'POST', { action: 'start_case', slug }),
     onSuccess: (res) => {
@@ -147,6 +149,7 @@ export default function DebateArenaPage() {
   })
 
   const flag = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your debate'),
     mutationFn: (fallacy: FallacyKey) =>
       apiSend<{ correct: boolean; explanation: string }>('/api/dialectic/arena', 'POST', {
         action: 'evaluate_fallacy',
@@ -158,6 +161,7 @@ export default function DebateArenaPage() {
   })
 
   const submitVerdict = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your debate'),
     mutationFn: (text: string) =>
       apiSend<VerdictResponse>('/api/dialectic/arena', 'POST', verdictBody(debateId, text)),
     onSuccess: (res) => {
@@ -170,6 +174,7 @@ export default function DebateArenaPage() {
   // Grow a stored debate by one validated turn (DIA-106 / DIA-504). The turn is
   // trimmed, its id is unique in the transcript, and the ruling survives.
   const appendTurn = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your debate'),
     mutationFn: () =>
       apiSend<{ debate: Debate }>('/api/dialectic/arena', 'POST', {
         action: 'append_turn',
@@ -192,6 +197,7 @@ export default function DebateArenaPage() {
   })
 
   const protege = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your debate'),
     mutationFn: () =>
       apiSend<ProtegeReply>('/api/dialectic/arena', 'POST', {
         action: 'protege_explain',

@@ -5,22 +5,24 @@ Someone with the workspace key loses access. These entries say when the key is r
 ### ENC-530 Leaving does not rotate anything by itself
 
 - **Parent / sub-features:** children ENC-531 (new epoch), ENC-534 (cost), ENC-539 (limits)
-- **What it does:** A departure must revoke the person's device key and share rows; that revocation is not built today (see the owed work line below), and a rotation is a separate decision with its own reasons.
+- **What it does:** A departure ends the person's access to the workspace, and a rotation is a separate decision with its own reasons.
 - **Rules and edge cases:**
-  - 1. A departure must revoke the person's device keys for the workspace and remove their shares, and that is the default response. This is not built: see the owed work line below.
-  - 2. A rotation is triggered by one of three stated reasons: the person held the workspace key, the workspace policy requires rotation on departure, or an owner asks for it.
-  - 3. The departure event records whether a rotation was triggered and which reason applied.
-  - 4. A person who never held the workspace key, such as a guest with item level access, triggers no rotation and the record says so.
-  - 5. A rotation triggered by policy runs without an approval; a rotation triggered by an owner request needs a second approver (ENC-513).
-  - 6. The revocation of device keys must happen immediately, before any rotation, so the departed person's next request fails.
-  - 7. A test asserts that a departure without a reason leaves the epoch unchanged.
-- **Data:** the departure record with the rotation reason.
+  - 1. A departure marks the person removed in the workspace, revokes their sessions bound to that workspace, and records the departure. That is the whole of it today: a personal vault key is wrapped with the person's own passphrase and recovery key, so no workspace action can un-know it, and there is no workspace key to revoke because none exists yet (ENC-290, file 30).
+  - 2. Once key wraps exist, a departure also revokes the person's device key wraps for the workspace, and that revocation is the default response. Until then there is nothing to call, and this entry says so rather than describing a protection that is not there.
+  - 3. A rotation is triggered by one of three stated reasons: the person held the workspace key, the workspace policy requires rotation on departure, or an owner asks for it.
+  - 4. The departure event records whether a rotation was triggered and which reason applied. This needs the workspace-key substrate: the record is written by that head, and until then a departure has no rotation field to write.
+  - 5. A person who never held the workspace key, such as a guest with item level access, triggers no rotation and the record says so.
+  - 6. A rotation triggered by policy runs without an approval; a rotation triggered by an owner request needs a second approver (ENC-513).
+  - 7. Revocation precedes rotation: when key wraps exist, the revocation happens before any rotation, so the departed person's next request fails. Today the next request fails because the session is revoked and every workspace query excludes a member row that carries a removal date.
+  - 8. A test asserts that a departure without a reason leaves the epoch unchanged.
+- **Data:** the departure record with the rotation reason, which arrives with the workspace-key substrate.
 - **API and events:** the departure and revocation events.
 - **UI:** The rotation line in the departure summary.
 - **Repo placement:** `packages/core/src/vault/key-rotation.ts` (new).
 - **Dependencies:** ENC-110, ENC-531, ENC-534.
 - **Acceptance:**
-  - [ ] Revocation is the default.
+  - [x] Removal marks the member removed and revokes their sessions in that workspace.
+  - [ ] Device key wraps are revoked on departure, once key wraps exist.
   - [ ] The three reasons are the only triggers.
   - [ ] The reason is recorded.
   - [ ] A guest triggers nothing.
@@ -29,8 +31,7 @@ Someone with the workspace key loses access. These entries say when the key is r
   - [ ] The epoch unchanged test exists.
 - **Test plan:** a departure test per reason, a guest departure test, an ordering test.
 - **Sources:** our design.
-- **Owed work:** revocation on removal is not built and is owed as a defect, not by this head. `removeMember` (`packages/db/src/repos/workspace-admin.ts:417`) marks the member row removed and writes a `member.removed` audit row (line 456) but deletes no device key and no share rows, so removal is a label rather than a revocation and a removed person may still decrypt. The gap is access control, not rotation.
-- **Baseline:** `[ ]` no rotation logic exists, and the departure half is not built either: `packages/core/src/vault/key-rotation.ts` is absent, and `removeMember` (`packages/db/src/repos/workspace-admin.ts:417`) only sets `removedAt` and `removalBranch` on the member row and writes a `member.removed` audit row (line 456). It deletes no device key and no share row.
+- **Baseline:** `[~]` removal marks the member and revokes their sessions in this workspace; there is no device key, no key wrap and no rotation for it to act on.
 - **Arabic and RTL:** The rotation line is one Arabic sentence.
 
 ### ENC-531 A new epoch for content written after the change
@@ -45,6 +46,9 @@ Someone with the workspace key loses access. These entries say when the key is r
   - 5. The epoch number is monotonic and never reused, even after a rollback of a rotation.
   - 6. An item rewritten under the new epoch keeps its old versions under the old epoch.
   - 7. A test asserts that a reader with only the new epoch key can read new content and cannot read old content until it fetches the old key.
+  - 8. The workspace key envelope carries the current epoch, and each sealed item records the epoch it was sealed under. The envelope's number is never used to describe an item.
+  - 9. Rotation does not re-encrypt content already written: an item stays under the epoch it was sealed with, and the epoch key it needs is retained until no item or version references it. Re-encrypting is the separate optional job in ENC-533, not a step of the rotation.
+  - 10. A rotation that fails part way leaves every item on the epoch it was already on. There is no state in which an item's header and its key disagree.
 - **Data:** the epoch number and the per item epoch.
 - **API and events:** the epoch change event.
 - **UI:** The epoch shown in the item detail for admins.
@@ -302,3 +306,32 @@ Someone with the workspace key loses access. These entries say when the key is r
 - **Sources:** our design.
 - **Baseline:** `[ ]` nothing exists.
 - **Arabic and RTL:** Each limit is its own Arabic sentence so the list survives translation in order.
+
+### ENC-1316 An item whose epoch key is gone
+
+- **Parent / sub-features:** parent ENC-531
+- **What it does:** Names the state a rotation creates and nothing else covers: an item the client can see and cannot open.
+- **Rules and edge cases:**
+  - 1. A client that holds an item's ciphertext but not its epoch key cannot read it, and says so. A pending fetch is not a lock: while the client is fetching the key it shows a loading state, and the locked reason appears only when the key cannot be obtained, because the client is not a custodian of that epoch.
+  - 2. It does not delete, rewrite, re-seal or skip the item, and it never renders it as empty.
+  - 3. It shows the item as locked with an explicit reason: sealed under a key you no longer hold. The lock is per item, and the rest of the vault stays readable.
+  - 4. Backup and export carry a locked item's bytes unchanged. The search index records only that the item exists, its type and that it is locked, never any text derived from it, and a locked item never appears in results as a match.
+  - 5. A locked item survives a sync round trip unchanged.
+  - 6. A test asserts four things: an item with a missing epoch key renders locked rather than empty, a sync round trip leaves its bytes unchanged, a search for a phrase that only the locked item contains returns nothing, and an item whose epoch key is still being fetched shows the loading state rather than the lock.
+- **Data:** the item's epoch, already required by ENC-531. The lock is derived from whether the client holds the epoch key, never stored as a flag.
+- **API and events:** the item read returns the locked state with a reason code; no new event.
+- **UI:** the locked row in the item list and the item detail, both with the same one-sentence reason.
+- **Repo placement:** `packages/core/src/vault/locked-item.ts` (new), beside the future key-rotation module.
+- **Dependencies:** ENC-531, ENC-530.
+- **Acceptance:**
+  - [ ] A missing epoch key shows locked, never empty.
+  - [ ] A locked item is never deleted, rewritten or skipped.
+  - [ ] The reason names the missing key.
+  - [ ] Backup and export carry its bytes unchanged.
+  - [ ] The index records existence, type and lock, and nothing derived from the content.
+  - [ ] A locked item never appears as a search match.
+  - [ ] The three-assertion test exists.
+- **Test plan:** a missing-key fixture test, a sync round-trip test, a search exclusion test.
+- **Sources:** our design.
+- **Baseline:** `[ ]` no epoch exists, so no item can be locked this way yet.
+- **Arabic and RTL:** the reason is one Arabic sentence, and the identifier stays Latin.

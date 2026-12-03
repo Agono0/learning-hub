@@ -21,6 +21,7 @@ import {
   type MetacognitiveFramework,
 } from '@learning-hub/core'
 import { Badge, Button, Callout, Panel } from '@/ui'
+import { MotionSurface } from '@/motion'
 
 export interface MetacognitiveJournalStudioProps {
   onSaveToJournal: (text: string) => Promise<void>
@@ -118,13 +119,13 @@ export function MetacognitiveJournalStudio({
   const actScoreId = useId()
 
   return (
-    <div className="space-y-6">
+    <MotionSurface id="studio.metacognitive-journal" className="space-y-6">
       {/* Framework Selector Tabs */}
       <div className="flex flex-wrap gap-2 border-b border-white/10 pb-3">
         <button
           type="button"
           onClick={() => setActiveTab('gibbs')}
-          className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-all ${
+          className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
             activeTab === 'gibbs'
               ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/30'
               : 'bg-white/5 text-faint hover:bg-white/10 hover:text-white'
@@ -137,7 +138,7 @@ export function MetacognitiveJournalStudio({
         <button
           type="button"
           onClick={() => setActiveTab('friction_audit')}
-          className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-all ${
+          className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
             activeTab === 'friction_audit'
               ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/30'
               : 'bg-white/5 text-faint hover:bg-white/10 hover:text-white'
@@ -150,7 +151,7 @@ export function MetacognitiveJournalStudio({
         <button
           type="button"
           onClick={() => setActiveTab('calibration')}
-          className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-all ${
+          className={`flex items-center gap-2 rounded-xl px-4 py-2 text-xs font-semibold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
             activeTab === 'calibration'
               ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/30'
               : 'bg-white/5 text-faint hover:bg-white/10 hover:text-white'
@@ -165,23 +166,23 @@ export function MetacognitiveJournalStudio({
       {weeklyStats && (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <div className="panel-inset p-3">
-            <span className="text-[10px] uppercase font-semibold text-faint">Reviews Done</span>
+            <span className="text-10 uppercase font-semibold text-faint">Reviews Done</span>
             <div className="text-xl font-bold text-white mt-0.5">{weeklyStats.totalReviews}</div>
           </div>
           <div className="panel-inset p-3">
-            <span className="text-[10px] uppercase font-semibold text-faint">Deep Focus</span>
+            <span className="text-10 uppercase font-semibold text-faint">Deep Focus</span>
             <div className="text-xl font-bold text-white mt-0.5">
               {weeklyStats.totalFocusMinutes}m
             </div>
           </div>
           <div className="panel-inset p-3">
-            <span className="text-[10px] uppercase font-semibold text-faint">Habit Streaks</span>
+            <span className="text-10 uppercase font-semibold text-faint">Habit Streaks</span>
             <div className="text-xl font-bold text-white mt-0.5">
               {weeklyStats.habitsDone} check-ins
             </div>
           </div>
           <div className="panel-inset p-3">
-            <span className="text-[10px] uppercase font-semibold text-faint">Avg Mood</span>
+            <span className="text-10 uppercase font-semibold text-faint">Avg Mood</span>
             <div className="text-xl font-bold text-white mt-0.5">
               {weeklyStats.moodAvg ? `${weeklyStats.moodAvg}/5` : '—'}
             </div>
@@ -528,7 +529,7 @@ export function MetacognitiveJournalStudio({
               onClick={handleCreateCard}
               disabled={!actionTakeaway.trim() || !actionRule.trim()}
             >
-              <Plus className="h-4 w-4 mr-1.5" />
+              <Plus className="h-4 w-4 me-1.5" />
               Create Flashcard
             </Button>
           </div>
@@ -546,10 +547,10 @@ export function MetacognitiveJournalStudio({
         </div>
 
         <Button variant="primary" onClick={handleSave} disabled={isSaving}>
-          <BookOpen className="h-4 w-4 mr-1.5" />
+          <BookOpen className="h-4 w-4 me-1.5" />
           {isSaving ? 'Saving...' : 'Save Reflection to Journal'}
         </Button>
       </div>
-    </div>
+    </MotionSurface>
   )
 }

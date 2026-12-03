@@ -167,6 +167,10 @@ function place(model: CourseModel, state: LearnerState, options: PlanOptions): P
     for (const sId of l.skillIds) {
       for (const p of model.prereqs.get(sId) ?? []) {
         if (isMastered(pKnown.get(p), threshold)) continue
+        // The lesson trains the prerequisite itself, so studying it raises both; that is
+        // the same rule `eligible` below places lessons by. Calling it unmet would report
+        // a plan as unsafe while the very next line puts the lesson in the plan.
+        if (l.skillIds.includes(p)) continue
         if ((trainers.get(p) ?? []).some((id) => id !== l.id)) continue
         unmetPrerequisites.push({
           lesson: l.slug,

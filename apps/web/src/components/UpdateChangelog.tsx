@@ -18,8 +18,8 @@ import React, { useEffect, useState } from 'react'
 import { fetchChannelNotes, type ChannelNotes } from '@/lib/updates'
 import type { UpdateChannel } from '@learning-hub/core/update'
 import { Markdown, Skeleton } from '@/ui'
-import { createTranslator } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface ChangelogState {
   status: 'loading' | 'ready' | 'unavailable'
@@ -28,7 +28,7 @@ interface ChangelogState {
 
 export function UpdateChangelog({ channel }: { channel: UpdateChannel }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const [state, setState] = useState<ChangelogState>({ status: 'loading', notes: null })
 
   useEffect(() => {

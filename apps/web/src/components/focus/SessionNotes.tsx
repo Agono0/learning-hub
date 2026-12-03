@@ -12,13 +12,13 @@
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import {
-  createTranslator,
   highlightRanges,
   NOTE_MAX_CHARS,
   REFLECTION_AUTODISMISS_SECONDS,
   NOTE_UNDO_SECONDS,
 } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
+import { reportWriteFailure } from '@/lib/write-failure'
 import {
   createAutosaver,
   noteLimitState,
@@ -26,6 +26,7 @@ import {
   offsetLabel,
   type Autosaver,
 } from '@/lib/session-notes-client'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 type Tr = (key: string, params?: Record<string, string | number>) => string
 
@@ -44,8 +45,8 @@ function NoteCounter({ length, t }: { length: number; t: Tr }) {
         : 'text-rose-600 dark:text-rose-400'
   return (
     <span className="flex flex-col">
-      <span className={tone} dir="ltr">
-        {t('studios.notes.count', { count: length, max: NOTE_MAX_CHARS })}
+      <span className={tone}>
+        <bdi dir="ltr">{t('studios.notes.count', { count: length, max: NOTE_MAX_CHARS })}</bdi>
       </span>
       <span className={`sr-only`} role="status" aria-live="polite">
         {state === 'near'
@@ -95,7 +96,7 @@ export function SessionNotePanel({
   onSave(text: string): Promise<void>
   onClose(): void
 }) {
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const [text, setText] = useState('')
   const areaRef = useRef<HTMLTextAreaElement | null>(null)
   const saverRef = useRef<Autosaver | null>(null)
@@ -193,7 +194,7 @@ export function ReflectionPrompt({
   onSave(text: string): Promise<void>
   onDone(): void
 }) {
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const [text, setText] = useState('')
   const [errorKey, setErrorKey] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
@@ -289,7 +290,7 @@ function Highlighted({ text, query }: { text: string; query: string }) {
  * with no session link instead of vanishing.
  */
 export function SessionNotesList({ locale }: { locale: string }) {
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const [notes, setNotes] = useState<NoteRow[]>([])
   const [query, setQuery] = useState('')
   const [editing, setEditing] = useState<{ id: string; text: string } | null>(null)
@@ -325,7 +326,13 @@ export function SessionNotesList({ locale }: { locale: string }) {
   )
 
   const remove = async (id: string) => {
-    await apiSend(`/api/session-notes/${id}`, 'DELETE')
+    try {
+      await apiSend(`/api/session-notes/${id}`, 'DELETE')
+    } catch (err) {
+      // The note is still there, so offering undo would be a lie.
+      reportWriteFailure(err, 'that note delete')
+      return
+    }
     setUndo(id)
     if (undoTimer.current) clearTimeout(undoTimer.current)
     undoTimer.current = setTimeout(() => setUndo(null), NOTE_UNDO_SECONDS * 1000)
@@ -334,7 +341,12 @@ export function SessionNotesList({ locale }: { locale: string }) {
 
   const restore = async () => {
     if (!undo) return
-    await apiSend(`/api/session-notes/${undo}`, 'PATCH', { restore: true })
+    try {
+      await apiSend(`/api/session-notes/${undo}`, 'PATCH', { restore: true })
+    } catch (err) {
+      reportWriteFailure(err, 'that note restore')
+      return
+    }
     setUndo(null)
     await load(query)
   }

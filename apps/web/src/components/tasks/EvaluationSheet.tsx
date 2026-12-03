@@ -14,6 +14,7 @@ import { useMutation, useQuery } from '@tanstack/react-query'
 import { Battery, Sparkles } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Button, TextArea } from '@/ui'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 /** Impact scale (SP parity: 1 = drift, 4 = deep meaningful progress). */
 export const IMPACT_SCALE: ReadonlyArray<{ value: 1 | 2 | 3 | 4; label: string }> = [
@@ -72,6 +73,7 @@ export function EvaluationSheet({ day, onSaved }: EvaluationSheetProps) {
   }, [existing.data, day])
 
   const save = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your evaluation'),
     mutationFn: () =>
       apiSend<{ day: MetricDayRow }>('/api/tasks-metrics', 'POST', {
         day,

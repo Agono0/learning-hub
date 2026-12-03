@@ -8,6 +8,7 @@
  * chatbot → paste the reply → validated via /api/ai/transport).
  */
 import { useState } from 'react'
+import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { apiGet, apiSend } from '@/lib/transport'
 import {
@@ -26,6 +27,7 @@ import { PageHeader, StatCard, Callout, Skeleton } from '@/ui'
 import { ClayIn } from '@/lib/motion'
 import { SectionHeader } from '@/components/ui/section-header'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 interface WeeklyResponse {
   metrics: {
@@ -77,10 +79,17 @@ function pct(x: number | null): string {
 
 function dayLabel(date: string): string {
   // weekday short name in the user's locale, from the YYYY-MM-DD key
-  return new Date(date + 'T00:00:00Z').toLocaleDateString(undefined, {
-    weekday: 'short',
-    timeZone: 'UTC',
-  })
+  return (
+    formatMoment(date + 'T00:00:00Z', currentAppLocale(), 'date', {
+      format: {
+        weekday: 'short',
+        timeZone: 'UTC',
+        year: undefined,
+        month: undefined,
+        day: undefined,
+      },
+    }) ?? ''
+  )
 }
 
 const TILES: Record<string, typeof Zap> = {
@@ -144,6 +153,7 @@ export default function WeeklyPage() {
     error?: string
   } | null>(null)
   const validate = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your weekly review'),
     mutationFn: async (result: string) =>
       apiSend<{
         ok: boolean

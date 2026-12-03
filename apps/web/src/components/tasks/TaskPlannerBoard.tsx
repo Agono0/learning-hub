@@ -24,10 +24,14 @@ import React, { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { AlertTriangle, CalendarDays } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+import { useStoredSetting } from '@/lib/settings-store'
 import { loadFeedCache, loadSubscriptions, type CalendarFeedCache } from '@/lib/calendar-feeds'
 import { Badge, Button, Skeleton } from '@/ui'
 import { cx } from '@/ui/cx'
 import { SectionHeader } from '@/components/ui/section-header'
+import { reportWriteFailure } from '@/lib/write-failure'
+import { dayButtonEnabled, dayButtonLabel, pickHint, trayChipLabel } from './planner-keyboard'
 import { OvercommitDialog } from '@/components/planner/OvercommitDialog'
 import {
   chosenDay,
@@ -98,6 +102,8 @@ export function eventsForDay(cache: CalendarFeedCache[], day: string, visible: S
 
 export function TaskPlannerBoard() {
   const qc = useQueryClient()
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = useMemo(() => createTranslator(locale), [locale])
   const [capacityMinutes, setCapacityMinutes] = useState<number | null>(null)
   const [draggingTaskId, setDraggingTaskId] = useState<number | null>(null)
   const [feedCache, setFeedCache] = useState<CalendarFeedCache[]>([])
@@ -154,6 +160,7 @@ export function TaskPlannerBoard() {
   }
 
   const scheduleM = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your task board'),
     mutationFn: (args: { id: number; due: string }) =>
       apiSend(`/api/tasks/${args.id}`, 'PATCH', { due: args.due, dueWithTime: false }),
     onSuccess: invalidate,
@@ -274,20 +281,24 @@ export function TaskPlannerBoard() {
         <p className="text-xs font-semibold uppercase tracking-wide text-tertiary">
           Unscheduled ({tray.length}) — drag onto a day
         </p>
+        <p aria-live="polite" className="mt-1 text-xs text-tertiary">
+          {pickHint(t, tray.find((x) => x.id === draggingTaskId)?.title ?? null)}
+        </p>
         <ul className="mt-1.5 flex flex-wrap gap-1.5">
-          {tray.map((t) => (
-            <li
-              key={t.id}
-              draggable
-              onDragStart={() => setDraggingTaskId(t.id)}
-              onClick={() => setDraggingTaskId((prev) => (prev === t.id ? null : t.id))}
-              aria-pressed={draggingTaskId === t.id}
-              className={cx(
-                'cursor-grab rounded-full bg-neutral-100 px-3 py-1.5 text-sm text-body dark:bg-(--hub-panel-2)',
-                draggingTaskId === t.id && 'opacity-50 ring-2 ring-(--ac-strong)',
-              )}
-            >
-              {t.title}
+          {tray.map((task) => (
+            <li key={task.id} draggable onDragStart={() => setDraggingTaskId(task.id)}>
+              <button
+                type="button"
+                aria-label={trayChipLabel(t, task.title)}
+                aria-pressed={draggingTaskId === task.id}
+                onClick={() => setDraggingTaskId((prev) => (prev === task.id ? null : task.id))}
+                className={cx(
+                  'cursor-grab rounded-full bg-neutral-100 px-3 py-1.5 text-sm text-body dark:bg-(--hub-panel-2)',
+                  draggingTaskId === task.id && 'opacity-50 ring-2 ring-(--ac-strong)',
+                )}
+              >
+                {task.title}
+              </button>
             </li>
           ))}
           {tray.length === 0 && (
@@ -321,10 +332,10 @@ export function TaskPlannerBoard() {
             return (
               <div
                 key={col.day}
+                role="group"
+                aria-label={dayLabel(col.day)}
                 onDragOver={(e) => e.preventDefault()}
                 onDrop={() => dropOn(col.day)}
-                onClick={() => dropOn(col.day)}
-                aria-label={`Day ${col.day} — drop or tap a selected task here to schedule`}
                 className={cx(
                   'panel flex w-44 min-w-0 shrink-0 flex-col gap-1.5 rounded-xl px-2.5 py-2 lg:w-auto',
                   draggingTaskId !== null && 'ring-1 ring-(--ac-strong)',
@@ -332,6 +343,19 @@ export function TaskPlannerBoard() {
                 )}
               >
                 <p className="text-sm font-semibold text-strong">{dayLabel(col.day)}</p>
+                <Button
+                  variant="ghost"
+                  disabled={!dayButtonEnabled(draggingTaskId)}
+                  aria-label={
+                    draggingTaskId !== null
+                      ? dayButtonLabel(t, findTask(draggingTaskId)?.title ?? '', dayLabel(col.day))
+                      : undefined
+                  }
+                  className="min-h-[44px] px-2 py-1 text-xs"
+                  onClick={() => dropOn(col.day)}
+                >
+                  {t('planner.board.dayButton')}
+                </Button>
                 <div className="flex flex-wrap items-center gap-1">
                   <Badge tone={pct > 100 ? 'danger' : pct > 80 ? 'warning' : 'neutral'}>
                     {pct}% capacity

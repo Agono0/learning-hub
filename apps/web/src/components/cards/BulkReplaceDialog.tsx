@@ -10,9 +10,8 @@
  * `MotionSurface id="cards.replace"`, registered as static: a destructive operation should be read,
  * not animated.
  */
-import React, { useMemo, useRef, useState } from 'react'
+import React, { useRef, useState } from 'react'
 import { Replace } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { REPLACE_TEXT_FIELDS } from '@learning-hub/core/cards/find-replace'
 import { MotionSurface } from '@/motion/MotionSurface'
 import { Button, SelectField, TextField, useAnnounce } from '@/ui'
@@ -20,6 +19,7 @@ import { apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { useModalOverlay } from '@/lib/modal-overlay'
 import { FocusTrap } from '@/ui/FocusTrap'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface PreviewResponse {
   ok: boolean
@@ -41,7 +41,7 @@ export function BulkReplaceDialog({
   onRan: () => void
 }): React.ReactElement {
   const stored = useStoredSetting<string>('language.locale')
-  const t = useMemo(() => createTranslator(locale ?? stored), [locale, stored])
+  const t = useAppTranslator(locale ?? stored)
   const [field, setField] = useState<string>(REPLACE_TEXT_FIELDS[0])
   const [find, setFind] = useState('')
   const [replacement, setReplacement] = useState('')

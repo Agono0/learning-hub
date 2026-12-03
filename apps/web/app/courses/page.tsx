@@ -2,7 +2,7 @@
 
 import { useStoredSetting } from '@/lib/settings-store'
 import { CourseLanguageFilter } from '@/components/CourseLanguageFilter'
-import { createTranslator, type Translator } from '@learning-hub/core/i18n/index'
+import { type Translator } from '@learning-hub/core/i18n/index'
 import { filterByLanguage, trackLanguageState } from '@learning-hub/core/courses'
 import React from 'react'
 
@@ -41,6 +41,8 @@ import { queryKeys } from '@/lib/query-keys'
 import { ClayIn, Stagger, StaggerItem, staggerDelay } from '@/lib/motion'
 import { SectionHeader } from '@/components/ui/section-header'
 import { useGsapReveal } from '@/lib/useGsapReveal'
+import { reportWriteFailure } from '@/lib/write-failure'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface StarterCourseItem {
   slug: string
@@ -255,7 +257,7 @@ function CatalogSkeleton() {
 
 export default function CoursesPage() {
   const locale = useStoredSetting<string>('language.locale')
-  const t = createTranslator(locale)
+  const t = useAppTranslator(locale)
   const [languageFilter, setLanguageFilter] = useState('all')
   const qc = useQueryClient()
   const [starterOpen, setStarterOpen] = useState(false)
@@ -272,6 +274,7 @@ export default function CoursesPage() {
   })
 
   const installMutation = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your starter courses'),
     mutationFn: (courseSlugs: string[]) =>
       apiSend('/api/starter', 'POST', { seedCore: true, courseSlugs }),
     onSuccess: () => {

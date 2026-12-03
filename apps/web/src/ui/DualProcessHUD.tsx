@@ -87,7 +87,7 @@ export function DualProcessHUD({
                       : 'danger'
               }
             >
-              <Sparkles className="w-3.5 h-3.5 mr-1 inline" />
+              <Sparkles className="w-3.5 h-3.5 me-1 inline" />
               {currentTier.replace(/_/g, ' ').toUpperCase()}
             </Badge>
 
@@ -109,7 +109,7 @@ export function DualProcessHUD({
                 key={sys}
                 type="button"
                 onClick={() => onMindSystemSelect?.(sys)}
-                className={`p-3 rounded-xl border text-left transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
+                className={`p-3 rounded-xl border text-start transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                   isSelected
                     ? 'border-violet-500/60 bg-violet-50/50 dark:bg-violet-950/20 ring-1 ring-violet-500/30'
                     : 'border-neutral-200 dark:border-(--hub-border) bg-neutral-50 dark:bg-(--hub-panel-2) hover:border-neutral-300 dark:hover:border-neutral-700'
@@ -119,7 +119,7 @@ export function DualProcessHUD({
                   <span className="text-xs font-bold text-strong">{cfg.label}</span>
                   <Badge tone={cfg.tone}>{sys === 'autonomous_mind' ? 'Fast' : 'Deliberate'}</Badge>
                 </div>
-                <p className="text-[11px] text-secondary line-clamp-1">{cfg.desc}</p>
+                <p className="text-11 text-secondary line-clamp-1">{cfg.desc}</p>
               </button>
             )
           })}
@@ -139,7 +139,7 @@ export function DualProcessHUD({
               </span>
             </div>
             <ProgressBar value={metrics.reflectiveMindIndex} />
-            <p className="text-[10px] text-tertiary">
+            <p className="text-10 text-tertiary">
               Weighted composite of decoupling, bias resistance, and accuracy.
             </p>
           </div>
@@ -156,7 +156,7 @@ export function DualProcessHUD({
               </span>
             </div>
             <ProgressBar value={metrics.cognitiveDecouplingScore} />
-            <p className="text-[10px] text-tertiary">
+            <p className="text-10 text-tertiary">
               Capacity to simulate counterfactual hypotheses separate from reality.
             </p>
           </div>
@@ -185,7 +185,7 @@ export function DualProcessHUD({
               </span>
             </div>
             <ProgressBar value={metrics.biasVulnerabilityScore} />
-            <p className="text-[10px] text-tertiary">
+            <p className="text-10 text-tertiary">
               Susceptibility to premature closure, anchoring, and satisficing.
             </p>
           </div>

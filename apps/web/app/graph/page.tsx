@@ -39,6 +39,7 @@ import {
 } from '@/components/ui/alert-dialog'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { SchemaDistillationStudio } from '@/components/SchemaDistillationStudio'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 const ForceGraph2D = dynamic(() => import('react-force-graph-2d'), { ssr: false })
 
@@ -96,6 +97,7 @@ function RemedialCheckPanel({ targets }: { targets: string[] }) {
   const router = useRouter()
   const [concept, setConcept] = useState('')
   const check = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your dependency change'),
     mutationFn: (target: string) =>
       apiGet<RemedialResponse>(
         `/api/curriculum/graph/remedial?conceptId=${encodeURIComponent(target)}`,
@@ -242,6 +244,7 @@ export default function GraphPage() {
   })
 
   const deleteEdgeMutation = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your dependency change'),
     mutationFn: async (id: number) =>
       apiSend<{ ok: boolean }>(`/api/curriculum/graph/dependencies?id=${id}`, 'DELETE'),
     onSuccess: () => {
@@ -397,7 +400,7 @@ export default function GraphPage() {
                   onChange={(e) => setSourceConcept(e.target.value)}
                   className="input text-xs"
                 />
-                <ArrowRight className="h-4 w-4 text-tertiary shrink-0" />
+                <ArrowRight className="h-4 w-4 text-tertiary shrink-0 rtl:-scale-x-100" />
                 <input
                   type="text"
                   placeholder="Target (e.g. Neural Networks)"
@@ -448,7 +451,7 @@ export default function GraphPage() {
                     >
                       <div className="flex items-center gap-2">
                         <span className="font-semibold text-ac-text">{d.sourceConcept}</span>
-                        <ArrowRight className="h-3.5 w-3.5 text-tertiary" />
+                        <ArrowRight className="h-3.5 w-3.5 text-tertiary rtl:-scale-x-100" />
                         <span className="font-semibold text-status-success-text">
                           {d.targetConcept}
                         </span>

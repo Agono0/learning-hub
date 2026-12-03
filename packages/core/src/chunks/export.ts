@@ -10,11 +10,20 @@
 import type { PageRange } from './split'
 import type { PartGoal } from './schedule'
 
+/** A note a reader wrote on a part. Private notes never leave the device. */
+export interface PlanNote {
+  id: string
+  text: string
+  private: boolean
+}
+
 export interface PlanOptions {
   title: string
   goals?: readonly PartGoal[]
   /** The day the plan starts, shown as a line so a reader knows what the dates are relative to. */
   startDay?: string
+  /** Notes to append beside their parts. Private notes are skipped; with none given the plan is unchanged. */
+  notes?: readonly PlanNote[]
 }
 
 function pageLabel(part: PageRange): string {
@@ -30,11 +39,12 @@ export function planText(parts: readonly PageRange[], options: PlanOptions): str
   if (options.startDay) lines.push(options.startDay)
   for (const part of parts) {
     const goal = options.goals?.find((item) => item.id === part.id)
-    lines.push(
-      goal
-        ? `${part.name} — ${pageLabel(part)} — ${goal.dayKey}`
-        : `${part.name} — ${pageLabel(part)}`,
-    )
+    const base = goal
+      ? `${part.name} — ${pageLabel(part)} — ${goal.dayKey}`
+      : `${part.name} — ${pageLabel(part)}`
+    const note = options.notes?.find((item) => item.id === part.id && !item.private)
+    const text = note?.text?.trim() ?? ''
+    lines.push(text === '' ? base : `${base} — ${text}`)
   }
   return lines.join('\n')
 }

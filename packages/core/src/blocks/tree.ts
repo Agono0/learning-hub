@@ -23,7 +23,8 @@ import {
   rebalancedPositions,
   sortSiblings,
 } from './order'
-import { normalizeRuns, runsSchema, type Runs } from './text'
+import { normalizeRuns, type Runs } from './text'
+import { runsSchema } from './text-schema'
 
 export interface Block {
   id: string
@@ -38,6 +39,8 @@ export interface Block {
   updatedAt: number
   /** Soft delete time (ms) or null. Children of a deleted block carry the same timestamp. */
   deletedAt: number | null
+  /** The block's text direction (spec 09 COL-1210); absent means auto. */
+  dir?: 'auto' | 'ltr' | 'rtl'
 }
 
 export type BlockMap = ReadonlyMap<string, Block>
@@ -46,6 +49,11 @@ export interface OpResult {
   blocks: Map<string, Block>
   /** Blocks created or modified by the operation (what to persist). */
   changed: Block[]
+}
+
+/** A stored direction, or undefined when the row carries none (which reads as auto). */
+function readDirection(value: unknown): 'auto' | 'ltr' | 'rtl' | undefined {
+  return value === 'auto' || value === 'ltr' || value === 'rtl' ? value : undefined
 }
 
 function isRecord(v: unknown): v is Record<string, unknown> {
@@ -85,11 +93,13 @@ export function parseBlock(registry: BlockRegistry, raw: unknown, fallbackPageId
       text: text.success ? normalizeRuns(text.data) : [],
     }
   }
+  const dir = readDirection(row.dir)
   return {
     ...base,
     type: spec.type,
     props: parseProps(spec, row.props),
     text: spec.holdsText && text.success ? normalizeRuns(text.data) : [],
+    ...(dir === undefined ? {} : { dir }),
   }
 }
 
@@ -530,7 +540,7 @@ export function updateBlock(
   registry: BlockRegistry,
   blocks: BlockMap,
   id: string,
-  patch: { text?: Runs; props?: unknown },
+  patch: { text?: Runs; props?: unknown; dir?: 'auto' | 'ltr' | 'rtl' },
   now: number = Date.now(),
 ): OpResult {
   const block = must(blocks, id)
@@ -550,6 +560,7 @@ export function updateBlock(
       ...block.props,
       ...(isRecord(patch.props) ? patch.props : {}),
     })
+  if (patch.dir !== undefined) updated.dir = patch.dir
   next.set(id, updated)
   return { blocks: next, changed: [updated] }
 }

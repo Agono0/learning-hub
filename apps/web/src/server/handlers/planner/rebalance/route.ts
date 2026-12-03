@@ -1,0 +1,113 @@
+/**
+ * /api/planner/rebalance: a rebalance the learner inspects before accepting (spec 19.9 PLN-182).
+ *
+ * POST { action: 'preview', today, lastDay, ceilingItems, restDays? }
+ *      The plan's blocks from `today` on, redistributed over the days up to `lastDay` with at most `ceilingItems`
+ *      blocks a day. Returns the day diff, the moves, the shortfall with what to offer instead, and a fingerprint of
+ *      the plan the preview was made from. Stores nothing.
+ * POST { action: 'accept', ...same, fingerprint }
+ *      Applies the preview if the plan is still the one it was made from (409 otherwise: preview again). Each moved
+ *      block takes the earliest free time that holds it on its new day, 06:00 to 23:00; a move with no room is not
+ *      applied and is counted. The blocks are stored in one transaction and one history entry is appended.
+ * POST { action: 'refuse', ... }  Does nothing and says so; the plan and its history are untouched.
+ *
+ * Blocks have no done flag, so only blocks on or after `today` are rebalanced. Nothing here edits a deadline.
+ */
+import { z } from 'zod'
+import {
+  appendHistory,
+  blocksToItems,
+  entryToRow,
+  historyFromRows,
+  placeMoves,
+  planDayAdd,
+  planFingerprint,
+  previewRebalance,
+  type PlanStoredBlock,
+} from '@learning-hub/core'
+import { appendPlanHistoryRow, listPlanHistory, listPlannedBlocks, replacePlannedBlocks } from '@learning-hub/db'
+import { requirePrincipal } from '@/lib/auth'
+import { ApiError, readJson, withRoute } from '@/lib/api'
+
+const DAY = /^\d{4}-\d{2}-\d{2}$/
+const WINDOW = { startMinute: 360, endMinute: 1380 }
+/** Blocks this far past `lastDay` are still read, so work that sits after the end date can be pulled back in. */
+const READ_PAST_DAYS = 90
+
+const bodySchema = z.object({
+  action: z.enum(['preview', 'accept', 'refuse']),
+  today: z.string().regex(DAY),
+  lastDay: z.string().regex(DAY),
+  ceilingItems: z.number().int().min(1).max(20),
+  restDays: z.array(z.string().regex(DAY)).max(400).optional(),
+  fingerprint: z.string().max(100_000).optional(),
+})
+
+/** POST /api/planner/rebalance */
+export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
+  const body = await readJson(req, bodySchema)
+  if (body.lastDay < body.today) throw new ApiError(400, 'The last day cannot be before today')
+  if (body.action === 'refuse') return Response.json({ ok: true, action: 'refuse', changed: false })
+
+  const readTo = planDayAdd(body.lastDay, READ_PAST_DAYS)
+  const stored: PlanStoredBlock[] = listPlannedBlocks({ from: body.today, to: readTo }).map((r) => ({
+    date: r.date,
+    startMinute: r.startMinute,
+    endMinute: r.endMinute,
+    minutes: r.minutes,
+    courseId: r.courseId,
+    examId: r.examId,
+    label: r.label,
+    source: r.source,
+  }))
+  const items = blocksToItems(stored, body.today)
+  const input = {
+    items,
+    today: body.today,
+    lastDay: body.lastDay,
+    restDays: body.restDays,
+    ceilingItems: body.ceilingItems,
+  }
+  const preview = previewRebalance(input)
+  const fingerprint = planFingerprint(items)
+
+  if (body.action === 'preview') {
+    return Response.json({ ok: true, action: 'preview', preview, fingerprint, itemCount: items.length })
+  }
+
+  if (body.fingerprint !== fingerprint) {
+    throw new ApiError(409, 'The plan changed after the preview was made. Preview again before accepting.')
+  }
+  if (preview.moves.length === 0) {
+    return Response.json({ ok: true, action: 'accept', changed: false, applied: 0, noRoom: 0, preview })
+  }
+  const placed = placeMoves(stored, preview.moves, WINDOW)
+  if (placed.applied.length > 0) {
+    replacePlannedBlocks(placed.blocks, { from: body.today, to: readTo })
+    const history = historyFromRows(listPlanHistory())
+    const days = new Set<string>()
+    for (const m of placed.applied) {
+      days.add(m.from)
+      days.add(m.to)
+    }
+    const next = appendHistory(history, {
+      day: body.today,
+      kind: 'rebalance-accepted',
+      counts: { items: placed.applied.length, days: days.size },
+    })
+    const entry = next.entries[next.entries.length - 1]!
+    appendPlanHistoryRow(entryToRow(entry), next.entries.map((e) => e.seq))
+  }
+  return Response.json({
+    ok: true,
+    action: 'accept',
+    changed: placed.applied.length > 0,
+    applied: placed.applied.length,
+    noRoom: placed.noRoom.length,
+    preview,
+  })
+})
+
+/** Access declaration (PRM-080): a workspace route, denied by default. */
+export const access = { public: false, scope: 'workspace-member' } as const

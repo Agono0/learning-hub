@@ -70,3 +70,54 @@ export function rememberedChoice(
 }
 
 export const POSITION_CHOICE_KEY = 'l6.reader.conflict.choice'
+
+/** The outcome of comparing every device that has a position for one document. */
+export type PositionChoice =
+  | { kind: 'single'; percent: number; deviceId: string }
+  | { kind: 'newest'; percent: number; deviceId: string; behindDeviceId: string }
+  | { kind: 'prompt'; options: Array<{ deviceId: string; percent: number }>; remembered: boolean }
+
+/**
+ * Three or more devices. The newest position is the default and only the pair that matters is
+ * compared - the newest and the one it would replace - so a third device that is a page behind does
+ * not turn into a prompt. A choice the reader already made for this document wins without asking.
+ */
+export function choosePosition(
+  positions: readonly DevicePosition[],
+  rememberedDeviceId?: string | null,
+): PositionChoice {
+  if (positions.length === 0) throw new Error('choosePosition needs at least one position')
+  const sorted = [...positions].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+  const newest = sorted[0]!
+  if (rememberedDeviceId) {
+    const kept = sorted.find((position) => position.deviceId === rememberedDeviceId)
+    if (kept) {
+      return {
+        kind: 'newest',
+        percent: clampPercent(kept.percent),
+        deviceId: kept.deviceId,
+        behindDeviceId: newest.deviceId,
+      }
+    }
+  }
+  if (sorted.length === 1)
+    return { kind: 'single', percent: clampPercent(newest.percent), deviceId: newest.deviceId }
+  const behind = sorted[1]!
+  const gap = Math.abs(clampPercent(newest.percent) - clampPercent(behind.percent))
+  if (gap >= FAR_AHEAD_PERCENT) {
+    return {
+      kind: 'prompt',
+      options: [
+        { deviceId: newest.deviceId, percent: clampPercent(newest.percent) },
+        { deviceId: behind.deviceId, percent: clampPercent(behind.percent) },
+      ],
+      remembered: false,
+    }
+  }
+  return {
+    kind: 'newest',
+    percent: clampPercent(newest.percent),
+    deviceId: newest.deviceId,
+    behindDeviceId: behind.deviceId,
+  }
+}

@@ -351,6 +351,8 @@ export function getAchievementStats(
     .select({ n: sql<number>`count(*)` })
     .from(palaces)
     .all()
+  // One row per learner per course, so this counts certificates issued rather than courses certified,
+  // and it grows with the learners in the database like every other count in this aggregate.
   const [certificateCount] = db
     .select({ n: sql<number>`count(*)` })
     .from(certificates)

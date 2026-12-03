@@ -1,6 +1,7 @@
 'use client'
 
 import React from 'react'
+import { formatAppNumber } from '@/lib/format'
 import Link from 'next/link'
 import { ArrowRight, Flame, Repeat2, Sparkles, Timer } from 'lucide-react'
 import { FOCUS_TARGET_MINUTES } from '@learning-hub/core/agenda'
@@ -10,6 +11,7 @@ import { ProgressBar, ProgressRing } from '@/ui/Progress'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import type { DashboardData } from '@/server/handlers/dashboard/route'
 import { EN_COPY, en, useDashCopy, type DashCopy } from '@/lib/dashboard-copy'
+import { formatAppNumber } from '@/lib/format'
 
 /**
  * What the learner should do right now, chosen from data the dashboard already has, in this
@@ -86,7 +88,7 @@ function CountUp({ value }: { value: number }) {
   const ref = useGsapCountUp(value)
   return (
     <span ref={ref} className="tnum">
-      {value.toLocaleString()}
+      {formatAppNumber(value)}
     </span>
   )
 }
@@ -120,7 +122,7 @@ export function TodayHeroTile({ data: d }: { data: DashboardData }) {
           {a.kind === 'review' ? (
             <Repeat2 className="h-5 w-5" aria-hidden="true" />
           ) : (
-            <ArrowRight className="h-5 w-5" aria-hidden="true" />
+            <ArrowRight className="h-5 w-5 rtl:-scale-x-100" aria-hidden="true" />
           )}
           {a.cta}
         </Link>

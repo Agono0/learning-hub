@@ -9,9 +9,10 @@
  * timestamp stay left-to-right because they are identifiers.
  */
 import React, { useCallback, useEffect, useState } from 'react'
-import { createTranslator, type Translator } from '@learning-hub/core/i18n/index'
+import { type Translator } from '@learning-hub/core/i18n/index'
 import { Panel } from '@/ui'
 import { apiGet } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface AuthoringLogRowView {
   id: number
@@ -85,7 +86,7 @@ export function AuthoringLogPanel({
 
 /** Loads the log for one course. A refusal is a plain line, never an empty log pretending to be real. */
 export function AuthoringLogSection({ courseId }: { courseId: number }) {
-  const t = createTranslator('en')
+  const t = useAppTranslator('en')
   const [groups, setGroups] = useState<AuthoringLogGroupView[] | null>(null)
   const [error, setError] = useState(false)
 
@@ -106,7 +107,7 @@ export function AuthoringLogSection({ courseId }: { courseId: number }) {
 
   if (error) {
     return (
-      <p className="text-sm text-faint" dir={t.dir} data-testid="authoring-log-error">
+      <p role="alert" className="text-sm text-faint" dir={t.dir} data-testid="authoring-log-error">
         {t.t('l9.log.error')}
       </p>
     )

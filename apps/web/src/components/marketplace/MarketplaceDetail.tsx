@@ -6,6 +6,7 @@
  * state (Install, Update, Installed, Remove, Rollback, Unpublish). Installing never activates by itself.
  */
 import React, { useCallback, useEffect, useState } from 'react'
+import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { ArrowLeft, Download, History, ShieldAlert, ShieldCheck, Trash2 } from 'lucide-react'
 import {
   Badge,
@@ -377,7 +378,7 @@ export function MarketplaceDetail({
             <dt className="text-secondary">{t('marketplace.fact.version')}</dt>
             <dd>{listing.version}</dd>
             <dt className="text-secondary">{t('marketplace.fact.updated')}</dt>
-            <dd>{new Date(listing.updatedAt).toLocaleDateString()}</dd>
+            <dd>{formatMoment(new Date(listing.updatedAt), currentAppLocale(), 'date') ?? ''}</dd>
             <dt className="text-secondary">{t('marketplace.fact.size')}</dt>
             <dd>{formatBytes(listing.sizeBytes)}</dd>
             <dt className="text-secondary">{t('marketplace.fact.license')}</dt>
@@ -486,7 +487,7 @@ export function MarketplaceDetail({
                     <option key={h.version} value={h.version}>
                       {t('marketplace.rollback.option', {
                         version: h.version,
-                        date: new Date(h.savedAt).toLocaleDateString(),
+                        date: formatMoment(new Date(h.savedAt), currentAppLocale(), 'date') ?? '',
                       })}
                     </option>
                   ))}

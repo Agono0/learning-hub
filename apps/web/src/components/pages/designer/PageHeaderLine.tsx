@@ -5,10 +5,10 @@
  * the day the person put under it. Nothing here is typed into or renamed, the line never sticks to
  * the window, and a page with no name gets a plain empty line rather than a written one.
  */
-import React, { useMemo } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+import React from 'react'
 import { headerLineView } from '@learning-hub/core/pages/header-line'
 import { cx } from '@/ui/cx'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function PageHeaderLine({
   title,
@@ -28,7 +28,7 @@ export function PageHeaderLine({
   surface?: 'page' | 'print'
   className?: string
 }) {
-  const { dir } = useMemo(() => createTranslator(locale), [locale])
+  const { dir } = useAppTranslator(locale)
   const view = headerLineView({ title, date, locale, numerals, surface })
 
   if (!view.shown) return null

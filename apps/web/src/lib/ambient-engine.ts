@@ -28,7 +28,7 @@ import {
   volumeToGain,
   type MixerState,
 } from '@learning-hub/core'
-import { getSharedAudioContext, getMasterGain, installAudioRecoveryListeners } from './audio-graph'
+import { getSharedAudioContext, getMasterGain, installAudioRecoveryListeners, registerAudioSource } from './audio-graph'
 
 /**
  * Loop length in seconds for rendered textures. Long enough that noise and
@@ -50,6 +50,8 @@ interface LiveChannel {
   gain: GainNode
   /** Disconnects and stops everything this channel owns. */
   dispose: () => void
+  /** Drops this channel from the app-wide stop registry (audio-graph). */
+  unregister: () => void
 }
 
 /**
@@ -186,6 +188,7 @@ export class AmbientEngine {
           source,
           gain,
           dispose: () => {
+            liveChannel.unregister()
             try {
               source.stop()
             } catch {
@@ -194,7 +197,11 @@ export class AmbientEngine {
             source.disconnect()
             gain.disconnect()
           },
+          unregister: () => {},
         }
+        // Global stopAllAudio() and route-change silence reach every channel
+        // through this registry, not through the engine knowing who called.
+        liveChannel.unregister = registerAudioSource(() => this.stopChannel(channel.sound))
         this.channels.set(channel.sound, liveChannel)
         rampTo(gain.gain, ctx, target, MIXER_LIMITS.startRampMs)
       } else if ((channel.seed ?? 0) !== live.seed) {
@@ -211,12 +218,13 @@ export class AmbientEngine {
         rampTo(live.gain.gain, ctx, 0, fade)
         const old = live
         setTimeout(() => old.dispose(), fade + 60)
-        this.channels.set(channel.sound, {
+        const freshChannel: LiveChannel = {
           sound: channel.sound,
           seed,
           source: fresh,
           gain: newGain,
           dispose: () => {
+            freshChannel.unregister()
             try {
               fresh.stop()
             } catch {
@@ -225,13 +233,30 @@ export class AmbientEngine {
             fresh.disconnect()
             newGain.disconnect()
           },
-        })
+          unregister: () => {},
+        }
+        freshChannel.unregister = registerAudioSource(() => this.stopChannel(channel.sound))
+        this.channels.set(channel.sound, freshChannel)
       } else {
         rampTo(live.gain.gain, ctx, target, MIXER_LIMITS.minToggleRampMs)
       }
     }
 
     this.state = state
+  }
+
+  /**
+   * Stops one channel and forgets it (AMB-40804 rule 3). Clearing the map entry and the
+   * remembered state matters as much as stopping the nodes: a global stop that left the
+   * engine believing the channel was live would show "active" over silence and would not
+   * restart it on the next applyMixer.
+   */
+  private stopChannel(sound: string): void {
+    const live = this.channels.get(sound)
+    if (!live) return
+    this.channels.delete(sound)
+    live.dispose()
+    this.state = null
   }
 
   /** Stops every channel and releases the graph nodes. */

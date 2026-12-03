@@ -1,5 +1,6 @@
 'use client'
 import React, { useCallback, useEffect, useState } from 'react'
+import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { apiGet, apiSend } from '@/lib/transport'
 import type { Translate } from './SuggestionPanel'
 
@@ -55,7 +56,11 @@ function sizeText(bytes: number | undefined): string {
 
 function whenText(at: number | null): string {
   if (at === null) return ''
-  return new Date(at).toLocaleString('en', { dateStyle: 'medium', timeStyle: 'short' })
+  return (
+    formatMoment(at, currentAppLocale(), 'date', {
+      format: { dateStyle: 'medium', timeStyle: 'short' },
+    }) ?? ''
+  )
 }
 
 export interface BackupHealthViewProps {

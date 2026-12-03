@@ -68,6 +68,20 @@ function percentFor(book: Book, stop: PositionStop): number {
 }
 
 /**
+ * The percent to paint before any scroll event has fired. A stored position is the first paint's
+ * answer: scroll mode used to open at 0% whatever the reader had saved, because the percent only
+ * ever came from a scroll event. Null when there is nothing stored to show, so a caller can tell
+ * "no position yet" from "the position is zero".
+ */
+export function initialScrollPercent(
+  position: { percent?: number } | null | undefined,
+): number | null {
+  const percent = position?.percent
+  if (typeof percent !== 'number' || !Number.isFinite(percent)) return null
+  return Math.max(0, Math.min(100, Math.round(percent * 10) / 10))
+}
+
+/**
  * The position to show when two devices have both written. The newer write wins; when the timestamps are equal the
  * one that is further through the book wins, because a reader who has moved forward has moved forward.
  */

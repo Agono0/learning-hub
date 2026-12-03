@@ -21,12 +21,16 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import Link from 'next/link'
 import { Check, ChevronLeft, ChevronRight, Clock, Flag, Send, ShieldAlert } from 'lucide-react'
-import { createTranslator, timerView } from '@learning-hub/core'
+import { timerView } from '@learning-hub/core'
 import type { ExamAnswerRecord, PaperScore } from '@learning-hub/core/exam-profiles'
+import { plainMathText } from '@learning-hub/core/notation'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, EmptyState, PageHeader, Panel, Sheet, Skeleton } from '@/ui'
 import { ExamReviewPanel } from './ExamReviewPanel'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import { MotionSurface } from '@/motion'
+import { MathText } from '@/ui/MathText'
 
 interface PublicQuestion {
   cardId: number
@@ -98,16 +102,53 @@ function formatClock(ms: number): string {
   return `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`
 }
 
+/** What the history endpoint returns, narrowed to what this screen reads. */
+interface HistoryResponse {
+  timeline: Array<{
+    month: string
+    events: Array<{ attemptId: number; kind: string; day: string; fraction: number | null }>
+  }>
+}
+
+/**
+ * The sittings a learner can still open a review for, newest first. A review
+ * exists for a closed sitting that has a score, so a `started` event and a
+ * sitting with no fraction are both left out: linking to one of those would be a
+ * link to a screen that cannot show it.
+ */
+export function reviewableSittings(
+  data: HistoryResponse | undefined,
+  limit = 5,
+): Array<{ attemptId: number; day: string; fraction: number | null }> {
+  const events = (data?.timeline ?? []).flatMap((month) => month.events ?? [])
+  return events
+    .filter((event) => event.kind !== 'started' && event.fraction !== null)
+    .sort((a, b) => (a.day < b.day ? 1 : a.day > b.day ? -1 : b.attemptId - a.attemptId))
+    .slice(0, limit)
+    .map(({ attemptId, day, fraction }) => ({ attemptId, day, fraction }))
+}
+
 export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
   const qc = useQueryClient()
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const arabicUi = locale.startsWith('ar')
 
   const sittingQ = useQuery({
     queryKey: ['exam-attempt', attemptId],
     queryFn: () => apiGet<SittingResponse>(`/api/exam-attempts?id=${attemptId}`),
     enabled: attemptId !== null,
+    refetchOnWindowFocus: false,
+  })
+
+  // The bare screen used to say "not found" and nothing else, so a learner who
+  // had just sat a paper had no path back to its review unless they went through
+  // history. The sitting screen now offers the sittings they can still review.
+  const tzOffset = useMemo(() => new Date().getTimezoneOffset(), [])
+  const recentQ = useQuery({
+    queryKey: ['exam-recent-sittings', tzOffset],
+    queryFn: () => apiGet<HistoryResponse>(`/api/exam-attempts?tzOffset=${tzOffset}`),
+    enabled: attemptId === null,
     refetchOnWindowFocus: false,
   })
 
@@ -122,6 +163,15 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
 
   const answersRef = useRef(answers)
   answersRef.current = answers
+  // When each question first appeared on screen, on this device's clock, and the
+  // value the server last had for each answer. A question's time is the gap
+  // between the two, so clock skew cancels; a question never opened keeps no
+  // time at all rather than a zero (ARE-407). A change is counted once per save
+  // when the saved value differs from what the server had, so typing a word does
+  // not read as twenty changed answers (ARE-409).
+  const firstSeen = useRef<Map<number, number>>(new Map())
+  const savedValues = useRef<Map<number, string | number | null>>(new Map())
+  const changeCounts = useRef<Map<number, number>>(new Map())
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const submittedRef = useRef(false)
 
@@ -134,7 +184,14 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
     if (restored.current || !sitting) return
     restored.current = true
     const stored: Record<number, ExamAnswerRecord> = {}
-    for (const record of sitting.attempt.answers ?? []) stored[record.cardId] = record
+    for (const record of sitting.attempt.answers ?? []) {
+      stored[record.cardId] = record
+      savedValues.current.set(record.cardId, record.value)
+      changeCounts.current.set(record.cardId, record.changes ?? 0)
+      if (typeof record.firstSeenAtMs === 'number') {
+        firstSeen.current.set(record.cardId, record.firstSeenAtMs)
+      }
+    }
     if (Object.keys(stored).length > 0) setAnswers(stored)
   }, [sitting])
 
@@ -153,7 +210,15 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
         answers: records,
       }),
     onMutate: () => setSaveState('saving'),
-    onSuccess: () => setSaveState('saved'),
+    onSuccess: (_res, records) => {
+      // What the server now holds: the next save compares against this, not
+      // against the value the previous save replaced.
+      for (const record of records) {
+        savedValues.current.set(record.cardId, record.value)
+        changeCounts.current.set(record.cardId, record.changes ?? 0)
+      }
+      setSaveState('saved')
+    },
     onError: () => setSaveState('failed'),
   })
   const saveRef = useRef(save.mutate)
@@ -162,7 +227,7 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
   const submit = useMutation({
     mutationFn: () =>
       apiSend<SubmitResponse>(`/api/exam-attempts?id=${attemptId}`, 'POST', {
-        answers: Object.values(answersRef.current),
+        answers: decorate(Object.values(answersRef.current)),
         // Arabic papers grade with diacritics and hamza folded (ARE-041); the
         // server records the policy that decided each typed answer.
         diacriticsPolicy:
@@ -182,11 +247,28 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
   const submitRef = useRef(submit.mutate)
   submitRef.current = submit.mutate
 
+  /** Stamp the timing fields on the way out: they are recorded, never invented later. */
+  const decorate = useCallback((records: ExamAnswerRecord[]): ExamAnswerRecord[] => {
+    return records.map((record) => {
+      const last = savedValues.current.get(record.cardId)
+      const changed =
+        last !== undefined && last !== null && record.value !== null && last !== record.value
+      const changes =
+        (changeCounts.current.get(record.cardId) ?? record.changes ?? 0) + (changed ? 1 : 0)
+      const seenAt = record.firstSeenAtMs ?? firstSeen.current.get(record.cardId)
+      return {
+        ...record,
+        changes,
+        ...(typeof seenAt === 'number' ? { firstSeenAtMs: seenAt } : {}),
+      }
+    })
+  }, [])
+
   const scheduleSave = useCallback(() => {
     if (saveTimer.current) clearTimeout(saveTimer.current)
     saveTimer.current = setTimeout(() => {
       saveTimer.current = null
-      saveRef.current(Object.values(answersRef.current))
+      saveRef.current(decorate(Object.values(answersRef.current)))
     }, 1200)
   }, [])
 
@@ -198,7 +280,12 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
   )
 
   const setAnswer = (cardId: number, value: string | number | null) => {
-    setAnswers((prev) => ({ ...prev, [cardId]: { cardId, value, savedAtMs: Date.now() } }))
+    const now = Date.now()
+    const seenAt = firstSeen.current.get(cardId) ?? now
+    setAnswers((prev) => ({
+      ...prev,
+      [cardId]: { cardId, value, savedAtMs: now, firstSeenAtMs: seenAt },
+    }))
     setSaveState('idle')
     scheduleSave()
   }
@@ -244,6 +331,13 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
   const current = questions[index]
   const currentSection = current?.sectionId ?? null
 
+  // The question on screen now is the one whose clock starts.
+  const currentCardId = current?.cardId ?? null
+  useEffect(() => {
+    if (currentCardId === null) return
+    if (!firstSeen.current.has(currentCardId)) firstSeen.current.set(currentCardId, Date.now())
+  }, [currentCardId])
+
   const goTo = (next: number) => {
     if (!current) return
     const target = questions[next]
@@ -268,10 +362,39 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
   const flaggedCount = flagged.size
 
   if (attemptId === null) {
+    const reviewable = reviewableSittings(recentQ.data)
     return (
       <div className="container max-w-3xl space-y-6 py-6">
         <PageHeader title={t('exam.sitting.title')} />
-        <EmptyState title={t('exam.sitting.notFound')} />
+        {reviewable.length > 0 ? (
+          <Panel className="space-y-3 p-5">
+            <div>
+              <h2 className="text-sm font-semibold">{t('exam.sitting.recentTitle')}</h2>
+              <p className="text-xs text-tertiary">{t('exam.sitting.recentHint')}</p>
+            </div>
+            <ul className="space-y-1.5">
+              {reviewable.map((sitting) => (
+                <li
+                  key={sitting.attemptId}
+                  className="flex items-center justify-between gap-3 text-sm"
+                >
+                  <Link
+                    href={`/exam-sim/sitting?attempt=${sitting.attemptId}`}
+                    className="font-medium text-ac-text underline"
+                  >
+                    {t('exam.sitting.recentReview', { id: sitting.attemptId })}
+                  </Link>
+                  <span className="tabular-nums text-tertiary">
+                    {sitting.day}
+                    {sitting.fraction === null ? '' : ` · ${Math.round(sitting.fraction * 100)}%`}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </Panel>
+        ) : (
+          <EmptyState title={t('exam.sitting.notFound')} />
+        )}
       </div>
     )
   }
@@ -408,222 +531,236 @@ export function ExamSittingStudio({ attemptId }: { attemptId: number | null }) {
   const answer = answers[current.cardId]
 
   return (
-    <div className="container max-w-3xl space-y-4 py-4" data-testid="exam-sitting">
-      <PageHeader
-        title={profileName || t('exam.sitting.title')}
-        subtitle={t('exam.sitting.answered', { answered: answeredCount })}
-        actions={
-          <Button variant="secondary" onClick={() => setConfirmOpen(true)}>
-            <Send className="me-1 size-4" aria-hidden />
-            {t('exam.sitting.submit')}
-          </Button>
-        }
-      />
-
-      <Panel className="space-y-3 p-4">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="text-xs font-semibold uppercase tracking-wide text-faint">
-            {current.sectionName}
-          </span>
-          <span className="text-xs text-secondary">
-            {t('exam.sitting.question', { index: index + 1, total: questions.length })}
-          </span>
-          <span
-            role="timer"
-            aria-label={t('exam.sitting.timeLeft')}
-            className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 font-mono text-base font-bold tabular-nums ${
-              urgent
-                ? 'bg-rose-100 text-danger-text dark:bg-rose-950/60'
-                : 'bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-200'
-            }`}
-          >
-            <Clock className="size-4" aria-hidden />
-            {formatClock(remainingMs)}
-          </span>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-3 text-xs text-faint">
-          {saveState === 'saving' && <span>{t('exam.sitting.saving')}</span>}
-          {saveState === 'saved' && (
-            <span className="inline-flex items-center gap-1 text-status-success-text">
-              <Check className="size-3.5" aria-hidden /> {t('exam.sitting.saved')}
-            </span>
-          )}
-          {saveState === 'failed' && (
-            <span className="text-danger-text">{t('exam.sitting.saveFailed')}</span>
-          )}
-          <span>{t('exam.sitting.flagged', { count: flaggedCount })}</span>
-        </div>
-
-        <div role="tablist" aria-label={t('exam.sitting.title')} className="flex flex-wrap gap-1.5">
-          {questions.map((question, i) => {
-            const answered = isAnswered(answers[question.cardId])
-            const isFlagged = flagged.has(question.cardId)
-            const isCurrent = i === index
-            const locked =
-              lockedSections.has(question.sectionId) && question.sectionId !== currentSection
-            return (
-              <button
-                key={question.cardId}
-                type="button"
-                role="tab"
-                aria-selected={isCurrent}
-                aria-label={`${i + 1}${answered ? ', ✓' : ''}${isFlagged ? ', ⚑' : ''}`}
-                aria-disabled={locked || undefined}
-                disabled={locked}
-                tabIndex={isCurrent ? 0 : -1}
-                onClick={() => goTo(i)}
-                onKeyDown={(event) => {
-                  const forward = arabicUi ? 'ArrowLeft' : 'ArrowRight'
-                  const back = arabicUi ? 'ArrowRight' : 'ArrowLeft'
-                  let next: number | null = null
-                  if (event.key === forward) next = Math.min(questions.length - 1, i + 1)
-                  else if (event.key === back) next = Math.max(0, i - 1)
-                  else if (event.key === 'Home') next = 0
-                  else if (event.key === 'End') next = questions.length - 1
-                  if (next === null) return
-                  event.preventDefault()
-                  goTo(next)
-                  const tabs =
-                    event.currentTarget.parentElement?.querySelectorAll<HTMLElement>('[role="tab"]')
-                  tabs?.[next]?.focus()
-                }}
-                className={`relative size-9 min-h-9 min-w-9 rounded-xl text-xs font-medium transition-colors ${
-                  isCurrent
-                    ? 'bg-indigo-50 font-bold text-ac-text ring-2 ring-indigo-500 dark:bg-indigo-950/80 dark:text-indigo-300'
-                    : locked
-                      ? 'cursor-not-allowed bg-neutral-100 text-neutral-400 opacity-50 dark:bg-neutral-900'
-                      : isFlagged
-                        ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-status-warning-text'
-                        : answered
-                          ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-status-success-text'
-                          : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-faint'
-                }`}
-              >
-                {i + 1}
-                {isFlagged && <Flag className="absolute -top-1 end-0 size-3" aria-hidden />}
-              </button>
-            )
-          })}
-        </div>
-
-        {lockedSections.has(currentSection ?? '') && (
-          <p className="inline-flex items-center gap-1.5 text-xs text-status-warning-text">
-            <ShieldAlert className="size-3.5" aria-hidden />
-            {t('exam.sitting.locked')}
-          </p>
-        )}
-      </Panel>
-
-      <Panel className="space-y-4 p-6">
-        <div className="flex items-center justify-between border-b border-neutral-100 pb-2 dark:border-(--hub-border)">
-          <span className="text-xs font-semibold uppercase tracking-wide text-faint">
-            {current.type}
-          </span>
-          <button
-            type="button"
-            onClick={() =>
-              setFlagged((prev) => {
-                const copy = new Set(prev)
-                if (copy.has(current.cardId)) copy.delete(current.cardId)
-                else copy.add(current.cardId)
-                return copy
-              })
-            }
-            className={`flex items-center gap-1 text-xs font-medium ${
-              flagged.has(current.cardId)
-                ? 'text-status-warning-text'
-                : 'text-faint hover:text-secondary'
-            }`}
-          >
-            <Flag className="size-3.5" aria-hidden />
-            {flagged.has(current.cardId) ? t('exam.sitting.unflag') : t('exam.sitting.flag')}
-          </button>
-        </div>
-
-        <p className="text-base font-medium leading-relaxed text-strong">{current.prompt}</p>
-
-        {current.options && current.options.length > 0 ? (
-          <div className="space-y-2 pt-1" role="radiogroup" aria-label={current.prompt}>
-            {current.options.map((option, optionIndex) => (
-              <label
-                key={optionIndex}
-                className={`flex cursor-pointer items-center gap-3 rounded-lg border p-3 text-sm transition-colors ${
-                  answer?.value === optionIndex
-                    ? 'border-indigo-500 bg-indigo-50/50 dark:bg-indigo-950/30'
-                    : 'border-neutral-200 hover:bg-neutral-50 dark:border-(--hub-border) dark:hover:bg-neutral-900/40'
-                }`}
-              >
-                <input
-                  type="radio"
-                  name={`q-${current.cardId}`}
-                  checked={answer?.value === optionIndex}
-                  onChange={() => setAnswer(current.cardId, optionIndex)}
-                  className="accent-indigo-500"
-                />
-                <span>{option}</span>
-              </label>
-            ))}
-          </div>
-        ) : (
-          <textarea
-            value={typeof answer?.value === 'string' ? answer.value : ''}
-            onChange={(event) => setAnswer(current.cardId, event.target.value)}
-            rows={4}
-            className="w-full rounded-lg border border-neutral-300 bg-white p-3 text-sm outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 dark:border-(--hub-border) dark:bg-(--hub-panel)"
-          />
-        )}
-
-        <div className="flex items-center justify-between border-t border-neutral-100 pt-4 dark:border-(--hub-border)">
-          <Button
-            variant="ghost"
-            disabled={index === 0}
-            onClick={() => goTo(Math.max(0, index - 1))}
-          >
-            <Back className="me-1 size-4" aria-hidden />
-            {t('exam.sitting.prev')}
-          </Button>
-          <span className="text-xs text-faint">
-            {t('exam.sitting.answered', { answered: answeredCount })}
-          </span>
-          <Button
-            disabled={index >= questions.length - 1}
-            onClick={() => goTo(Math.min(questions.length - 1, index + 1))}
-          >
-            {t('exam.sitting.next')}
-            <Forward className="ms-1 size-4" aria-hidden />
-          </Button>
-        </div>
-      </Panel>
-
-      <Sheet
-        open={confirmOpen}
-        onClose={() => setConfirmOpen(false)}
-        title={t('exam.sitting.confirmTitle')}
-        footer={
-          <>
-            <Button variant="ghost" onClick={() => setConfirmOpen(false)}>
-              {t('exam.sitting.keepWorking')}
-            </Button>
-            <Button
-              loading={submit.isPending}
-              onClick={() => {
-                if (saveTimer.current) clearTimeout(saveTimer.current)
-                submittedRef.current = true
-                submit.mutate()
-              }}
-            >
+    <MotionSurface id="exam.in-progress" className="contents">
+      <div className="container max-w-3xl space-y-4 py-4" data-testid="exam-sitting">
+        <PageHeader
+          title={profileName || t('exam.sitting.title')}
+          subtitle={t('exam.sitting.answered', { answered: answeredCount })}
+          actions={
+            <Button variant="secondary" onClick={() => setConfirmOpen(true)}>
+              <Send className="me-1 size-4" aria-hidden />
               {t('exam.sitting.submit')}
             </Button>
-          </>
-        }
-      >
-        <p className="text-sm text-secondary">{t('exam.sitting.submitConfirm')}</p>
-        <p className="mt-2 text-sm text-tertiary">
-          {t('exam.sitting.answered', { answered: answeredCount })} ·{' '}
-          {t('exam.sitting.question', { index: index + 1, total: questions.length })}
-        </p>
-      </Sheet>
-    </div>
+          }
+        />
+
+        <Panel className="space-y-3 p-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <span className="text-xs font-semibold uppercase tracking-wide text-faint">
+              {current.sectionName}
+            </span>
+            <span className="text-xs text-secondary">
+              {t('exam.sitting.question', { index: index + 1, total: questions.length })}
+            </span>
+            <span
+              role="timer"
+              aria-label={t('exam.sitting.timeLeft')}
+              className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1 font-mono text-base font-bold tabular-nums ${
+                urgent
+                  ? 'bg-rose-100 text-danger-text dark:bg-rose-950/60'
+                  : 'bg-neutral-100 text-neutral-700 dark:bg-neutral-800 dark:text-neutral-200'
+              }`}
+            >
+              <Clock className="size-4" aria-hidden />
+              {formatClock(remainingMs)}
+            </span>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-3 text-xs text-faint">
+            {saveState === 'saving' && <span>{t('exam.sitting.saving')}</span>}
+            {saveState === 'saved' && (
+              <span className="inline-flex items-center gap-1 text-status-success-text">
+                <Check className="size-3.5" aria-hidden /> {t('exam.sitting.saved')}
+              </span>
+            )}
+            {saveState === 'failed' && (
+              <span className="text-danger-text">{t('exam.sitting.saveFailed')}</span>
+            )}
+            <span>{t('exam.sitting.flagged', { count: flaggedCount })}</span>
+          </div>
+
+          <div
+            role="tablist"
+            aria-label={t('exam.sitting.title')}
+            className="flex flex-wrap gap-1.5"
+          >
+            {questions.map((question, i) => {
+              const answered = isAnswered(answers[question.cardId])
+              const isFlagged = flagged.has(question.cardId)
+              const isCurrent = i === index
+              const locked =
+                lockedSections.has(question.sectionId) && question.sectionId !== currentSection
+              return (
+                <button
+                  key={question.cardId}
+                  type="button"
+                  role="tab"
+                  aria-selected={isCurrent}
+                  aria-label={`${i + 1}${answered ? ', ✓' : ''}${isFlagged ? ', ⚑' : ''}`}
+                  aria-disabled={locked || undefined}
+                  disabled={locked}
+                  tabIndex={isCurrent ? 0 : -1}
+                  onClick={() => goTo(i)}
+                  onKeyDown={(event) => {
+                    const forward = arabicUi ? 'ArrowLeft' : 'ArrowRight'
+                    const back = arabicUi ? 'ArrowRight' : 'ArrowLeft'
+                    let next: number | null = null
+                    if (event.key === forward) next = Math.min(questions.length - 1, i + 1)
+                    else if (event.key === back) next = Math.max(0, i - 1)
+                    else if (event.key === 'Home') next = 0
+                    else if (event.key === 'End') next = questions.length - 1
+                    if (next === null) return
+                    event.preventDefault()
+                    goTo(next)
+                    const tabs =
+                      event.currentTarget.parentElement?.querySelectorAll<HTMLElement>(
+                        '[role="tab"]',
+                      )
+                    tabs?.[next]?.focus()
+                  }}
+                  className={`relative size-9 min-h-9 min-w-9 rounded-xl text-xs font-medium transition-colors ${
+                    isCurrent
+                      ? 'bg-indigo-50 font-bold text-ac-text ring-2 ring-indigo-500 dark:bg-indigo-950/80 dark:text-indigo-300'
+                      : locked
+                        ? 'cursor-not-allowed bg-neutral-100 text-neutral-400 opacity-50 dark:bg-neutral-900'
+                        : isFlagged
+                          ? 'bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-status-warning-text'
+                          : answered
+                            ? 'bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-status-success-text'
+                            : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-faint'
+                  }`}
+                >
+                  {i + 1}
+                  {isFlagged && <Flag className="absolute -top-1 end-0 size-3" aria-hidden />}
+                </button>
+              )
+            })}
+          </div>
+
+          {lockedSections.has(currentSection ?? '') && (
+            <p className="inline-flex items-center gap-1.5 text-xs text-status-warning-text">
+              <ShieldAlert className="size-3.5" aria-hidden />
+              {t('exam.sitting.locked')}
+            </p>
+          )}
+        </Panel>
+
+        <Panel className="space-y-4 p-6">
+          <div className="flex items-center justify-between border-b border-neutral-100 pb-2 dark:border-(--hub-border)">
+            <span className="text-xs font-semibold uppercase tracking-wide text-faint">
+              {current.type}
+            </span>
+            <button
+              type="button"
+              onClick={() =>
+                setFlagged((prev) => {
+                  const copy = new Set(prev)
+                  if (copy.has(current.cardId)) copy.delete(current.cardId)
+                  else copy.add(current.cardId)
+                  return copy
+                })
+              }
+              className={`flex items-center gap-1 text-xs font-medium ${
+                flagged.has(current.cardId)
+                  ? 'text-status-warning-text'
+                  : 'text-faint hover:text-secondary'
+              }`}
+            >
+              <Flag className="size-3.5" aria-hidden />
+              {flagged.has(current.cardId) ? t('exam.sitting.unflag') : t('exam.sitting.flag')}
+            </button>
+          </div>
+
+          <p className="text-base font-medium leading-relaxed text-strong">
+            <MathText text={current.prompt} />
+          </p>
+
+          {current.options && current.options.length > 0 ? (
+            <div
+              className="space-y-2 pt-1"
+              role="radiogroup"
+              aria-label={plainMathText(current.prompt)}
+            >
+              {current.options.map((option, optionIndex) => (
+                <label
+                  key={optionIndex}
+                  className={`flex cursor-pointer items-center gap-3 rounded-lg border p-3 text-sm transition-colors ${
+                    answer?.value === optionIndex
+                      ? 'border-indigo-500 bg-indigo-50/50 dark:bg-indigo-950/30'
+                      : 'border-neutral-200 hover:bg-neutral-50 dark:border-(--hub-border) dark:hover:bg-neutral-900/40'
+                  }`}
+                >
+                  <input
+                    type="radio"
+                    name={`q-${current.cardId}`}
+                    checked={answer?.value === optionIndex}
+                    onChange={() => setAnswer(current.cardId, optionIndex)}
+                    className="accent-indigo-500"
+                  />
+                  <span>{option}</span>
+                </label>
+              ))}
+            </div>
+          ) : (
+            <textarea
+              value={typeof answer?.value === 'string' ? answer.value : ''}
+              onChange={(event) => setAnswer(current.cardId, event.target.value)}
+              rows={4}
+              className="w-full rounded-lg border border-neutral-300 bg-white p-3 text-sm outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 dark:border-(--hub-border) dark:bg-(--hub-panel)"
+            />
+          )}
+
+          <div className="flex items-center justify-between border-t border-neutral-100 pt-4 dark:border-(--hub-border)">
+            <Button
+              variant="ghost"
+              disabled={index === 0}
+              onClick={() => goTo(Math.max(0, index - 1))}
+            >
+              <Back className="me-1 size-4" aria-hidden />
+              {t('exam.sitting.prev')}
+            </Button>
+            <span className="text-xs text-faint">
+              {t('exam.sitting.answered', { answered: answeredCount })}
+            </span>
+            <Button
+              disabled={index >= questions.length - 1}
+              onClick={() => goTo(Math.min(questions.length - 1, index + 1))}
+            >
+              {t('exam.sitting.next')}
+              <Forward className="ms-1 size-4" aria-hidden />
+            </Button>
+          </div>
+        </Panel>
+
+        <Sheet
+          open={confirmOpen}
+          onClose={() => setConfirmOpen(false)}
+          title={t('exam.sitting.confirmTitle')}
+          footer={
+            <>
+              <Button variant="ghost" onClick={() => setConfirmOpen(false)}>
+                {t('exam.sitting.keepWorking')}
+              </Button>
+              <Button
+                loading={submit.isPending}
+                onClick={() => {
+                  if (saveTimer.current) clearTimeout(saveTimer.current)
+                  submittedRef.current = true
+                  submit.mutate()
+                }}
+              >
+                {t('exam.sitting.submit')}
+              </Button>
+            </>
+          }
+        >
+          <p className="text-sm text-secondary">{t('exam.sitting.submitConfirm')}</p>
+          <p className="mt-2 text-sm text-tertiary">
+            {t('exam.sitting.answered', { answered: answeredCount })} ·{' '}
+            {t('exam.sitting.question', { index: index + 1, total: questions.length })}
+          </p>
+        </Sheet>
+      </div>
+    </MotionSurface>
   )
 }

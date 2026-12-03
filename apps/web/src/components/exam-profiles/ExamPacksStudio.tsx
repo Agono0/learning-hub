@@ -12,15 +12,16 @@
  * Loading the list sweeps expired packs that never started (ARE-088 rule 2);
  * the server logs the sweep, nobody gets prompted.
  */
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import Link from 'next/link'
 import { Download, Trash2 } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core'
 import type { ExamPackState, ExamPackSummary } from '@learning-hub/core/exam-packs'
 import type { ExamProfile } from '@learning-hub/core/exam-profiles'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
+import { Button, Callout, EmptyState, IconButton, PageHeader, Panel, Sheet, Skeleton } from '@/ui'
+import { reportWriteFailure } from '@/lib/write-failure'
 import {
   Button,
   Callout,
@@ -32,6 +33,7 @@ import {
   Sheet,
   Skeleton,
 } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface PacksResponse {
   packs: ExamPackSummary[]
@@ -53,7 +55,7 @@ function kb(sizeBytes: number): number {
 export function ExamPacksStudio() {
   const qc = useQueryClient()
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const arabicUi = locale.startsWith('ar')
   const dayLocale = arabicUi ? 'ar-EG' : 'en-GB'
 
@@ -69,6 +71,7 @@ export function ExamPacksStudio() {
   })
 
   const deletePack = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your exam pack'),
     mutationFn: (id: number) => apiSend(`/api/exam-packs/${id}`, 'DELETE'),
     onSuccess: () => {
       setDeleting(null)

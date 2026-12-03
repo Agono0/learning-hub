@@ -59,7 +59,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Con
 - **Repo placement:** Calendar views; settings.
 - **Dependencies:** ARE-158, CAL-001, FMT-001.
 - **Acceptance:**
-  - [ ] Week numbers shift correctly when week start changes (unit test).
+  - [x] Week numbers shift correctly when week start changes (unit test).
 - **Test plan:** Unit; UI.
 - **Sources:** Our design.
 - **Baseline:** [ ] not built.

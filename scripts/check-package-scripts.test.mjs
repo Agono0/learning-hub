@@ -127,6 +127,61 @@ test('doc-count checks catch stale table and MCP counts', async (t) => {
   )
 })
 
+test('MCP count guard fails a 274-tool tree that claims 273, badge and prose alike', async (t) => {
+  const { root, write } = fixture(t)
+  const group = Array.from(
+    { length: 274 },
+    (_, index) => `  { name: 'tool_${index + 1}', handler: () => {} },`,
+  ).join('\n')
+  write(
+    'apps/mcp/src/index.ts',
+    `import { group } from './tools/group'\nfor (const item of [...group] as RegisteredTool[]) server.registerTool(item.name, {}, item.handler)`,
+  )
+  write('apps/mcp/src/tools/group.ts', `export const group = [\n${group}\n]`)
+  const README = [
+    '[![MCP](https://img.shields.io/badge/MCP-273%20tools-blue)](https://example.invalid)',
+    '',
+    '273 built-in tools are registered.',
+    '',
+    '  client --> MCP["MCP server - 273 tools"]',
+  ].join('\n')
+  write('README.md', README)
+  const errors = await countDriftErrors(root)
+  assert.deepEqual(errors, [
+    'README.md MCP tool count is stale (273 at line 1, 273 at line 3, 273 at line 5; 274 registered)',
+  ])
+  write('README.md', README.replaceAll('273', '274'))
+  assert.deepEqual(await countDriftErrors(root), [])
+})
+
+test('the MCP count writer takes the number from the code and rewrites every claim', async (t) => {
+  const { rewriteMcpCount, mcpToolCount } = await import('./check-package-scripts.mjs')
+  const { root, write } = fixture(t)
+  const group = Array.from(
+    { length: 274 },
+    (_, index) => `  { name: 'tool_${index + 1}', handler: () => {} },`,
+  ).join('\n')
+  write(
+    'apps/mcp/src/index.ts',
+    `import { group } from './tools/group'\nfor (const item of [...group] as RegisteredTool[]) server.registerTool(item.name, {}, item.handler)`,
+  )
+  write('apps/mcp/src/tools/group.ts', `export const group = [\n${group}\n]`)
+  const README = [
+    '[![MCP](https://img.shields.io/badge/MCP-273%20tools-blue)](https://example.invalid)',
+    '',
+    '273 built-in tools are registered.',
+    '',
+    '  client --> MCP["MCP server - 273 tools"]',
+  ].join('\n')
+  const count = await mcpToolCount(root)
+  assert.equal(count, 274)
+  const written = rewriteMcpCount(README, count)
+  assert.match(written, /MCP-274%20tools/)
+  assert.equal(written.match(/273/g), null)
+  write('README.md', written)
+  assert.deepEqual(await countDriftErrors(root), [])
+})
+
 test('flags a tracked JSON that hardcodes an absolute path, and only that', (t) => {
   const { root, write } = fixture(t)
   write('config/clean.json', JSON.stringify({ dir: './src' }))

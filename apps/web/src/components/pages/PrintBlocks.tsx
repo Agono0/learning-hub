@@ -1,0 +1,280 @@
+'use client'
+// Motion: print-only renderer, nothing on a sheet animates, so it registers no @/motion surface.
+/**
+ * A page on paper, built from its blocks (DSG-9500..DSG-9504).
+ *
+ * The sheet is the same block tree the canvas shows, not a second rendering of the Markdown: a
+ * block hidden from the page is hidden from paper, a block keeps its own order and its children
+ * stay under it, and a short block is marked so a break never splits it. `print-sheet` decides all
+ * of that; this file only draws what it returns, with `print:` classes so the browser's own dialog
+ * is still the only export step.
+ */
+import React from 'react'
+import { toPlainText, type Block } from '@learning-hub/core/blocks/index'
+import { counterProps, linkRowsProps, stepsProps } from '@learning-hub/core/blocks/designer-page'
+import { counterView } from '@learning-hub/core/blocks/counter'
+import { formatDay } from '@learning-hub/core/blocks/date'
+import { linkListView } from '@learning-hub/core/blocks/link-list'
+import { stepPrintLines } from '@learning-hub/core/blocks/steps'
+import { printSheetBlocks, type PrintSheetBlock } from '@learning-hub/core/pages/index'
+import { Equation } from '@/ui/Equation'
+
+function words(block: Block): string {
+  return toPlainText(block.text)
+}
+
+function BlockBody({ block, locale }: { block: Block; locale: string }) {
+  const text = words(block)
+  const level =
+    typeof block.props.level === 'number' ? Math.min(Math.max(block.props.level, 1), 6) : 1
+  switch (block.type) {
+    case 'heading': {
+      const Tag = `h${level}` as unknown as 'h2'
+      return (
+        <Tag className="mt-4 mb-1 font-semibold" dir="auto">
+          {text}
+        </Tag>
+      )
+    }
+    case 'divider':
+      return <hr className="my-3 border-neutral-400" />
+    case 'code':
+      return (
+        <pre
+          className="my-2 overflow-x-auto whitespace-pre-wrap rounded border border-neutral-300 p-2 text-xs"
+          dir="ltr"
+        >
+          <code>{text}</code>
+        </pre>
+      )
+    case 'quote':
+      return (
+        <blockquote className="my-2 border-s-2 ps-3 italic" dir="auto">
+          {text}
+        </blockquote>
+      )
+    case 'callout':
+      return (
+        <aside className="my-2 rounded border border-neutral-400 p-2" dir="auto">
+          {text}
+        </aside>
+      )
+    case 'bulleted_list_item':
+      return (
+        <p className="my-0.5 list-item list-disc ps-6" dir="auto">
+          {text}
+        </p>
+      )
+    case 'numbered_list_item':
+      return (
+        <p className="my-0.5 list-item list-decimal ps-6" dir="auto">
+          {text}
+        </p>
+      )
+    case 'to_do':
+      return (
+        <p className="my-0.5 flex items-start" dir="auto">
+          <input type="checkbox" checked={block.props.checked === true} readOnly aria-hidden />
+          {/* A real space, so the box never touches the first letter when no stylesheet says so. */}
+          <span>
+            {'\u00A0'}
+            {text}
+          </span>
+        </p>
+      )
+    case 'checklist':
+      // The list's own line is a label, not an item: its items are the children under it.
+      return text.length > 0 ? (
+        <p className="my-1 font-medium" dir="auto">
+          {text}
+        </p>
+      ) : null
+    case 'image': {
+      const src = typeof block.props.src === 'string' ? block.props.src : null
+      if (!src) return null
+      const alt = typeof block.props.alt === 'string' ? block.props.alt : ''
+      return <img src={src} alt={alt} className="my-2 max-w-full" />
+    }
+    case 'table': {
+      const raw = block.props.cells
+      const rows = Array.isArray(raw)
+        ? raw.filter((row): row is unknown[] => Array.isArray(row))
+        : []
+      if (rows.length === 0) return null
+      const headerRow = block.props.headerRow !== false
+      const headerCol = block.props.headerCol === true
+      return (
+        <table className="my-2 w-full border-collapse text-xs">
+          <tbody>
+            {rows.map((row, r) => (
+              <tr key={r}>
+                {row.map((cell, c) => {
+                  const head = (headerRow && r === 0) || (headerCol && c === 0)
+                  const Tag = (head ? 'th' : 'td') as 'td'
+                  return (
+                    <Tag
+                      key={c}
+                      dir="auto"
+                      className={`border border-neutral-400 px-1 py-0.5 text-start ${
+                        head ? 'font-semibold' : ''
+                      }`}
+                    >
+                      {String(cell ?? '')}
+                    </Tag>
+                  )
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )
+    }
+    case 'equation':
+      return (
+        <div className="my-2">
+          <Equation tex={typeof block.props.tex === 'string' ? block.props.tex : ''} />
+        </div>
+      )
+    case 'toggle':
+      return (
+        <p className="my-1 font-medium" dir="auto">
+          {text}
+        </p>
+      )
+    case 'flashcard': {
+      const raw = block.props.cards
+      const cards = Array.isArray(raw)
+        ? raw.filter(
+            (card): card is Record<string, unknown> =>
+              typeof card === 'object' && card !== null && card.archived !== true,
+          )
+        : []
+      if (cards.length === 0) return null
+      return (
+        <ul className="my-1 space-y-1 text-sm">
+          {cards.map((card, i) => (
+            <li
+              key={String(card.id ?? i)}
+              className="rounded border border-dashed border-neutral-400 p-1"
+            >
+              <p dir="auto" className="font-medium">
+                {String(card.front ?? '')}
+              </p>
+              <p dir="auto">{String(card.back ?? '')}</p>
+            </li>
+          ))}
+        </ul>
+      )
+    }
+    case 'counter': {
+      // One number the person steps themselves, and its own label, on paper (DSG-13900..13904).
+      const view = counterView(counterProps(block), locale)
+      return (
+        <p className="my-2 flex items-baseline" dir="auto">
+          <span className="text-lg font-semibold tabular-nums">{view.text}</span>
+          {/* A real space between the number and its label, with or without a stylesheet. */}
+          {view.label ? (
+            <span className="text-sm">
+              {'\u00A0'}
+              {view.label}
+            </span>
+          ) : null}
+        </p>
+      )
+    }
+    case 'date': {
+      // One day in the page's language, no time of day (DSG-14300); an empty block prints nothing.
+      const day = typeof block.props.day === 'string' ? formatDay(block.props.day, locale) : null
+      if (!day) return null
+      return (
+        <p className="my-1" dir="auto">
+          {day}
+        </p>
+      )
+    }
+    case 'steps': {
+      // Numbered by place, done marks kept, an empty step left out (DSG-15103).
+      const lines = stepPrintLines(stepsProps(block), locale)
+      if (lines.length === 0) return null
+      return (
+        <ol className="my-2 list-decimal space-y-1 ps-6">
+          {lines.map((line, i) => (
+            <li key={i} dir="auto" className={line.done ? 'line-through opacity-70' : undefined}>
+              {line.text}
+            </li>
+          ))}
+        </ol>
+      )
+    }
+    case 'links': {
+      // Each row keeps its name and its address; paper opens nothing (DSG-14003).
+      const rows = linkListView(linkRowsProps(block)).rows.filter(
+        (row) => row.label.length > 0 || row.address.length > 0,
+      )
+      if (rows.length === 0) return null
+      return (
+        <ul className="my-2 space-y-1 text-sm">
+          {rows.map((row, i) => (
+            <li key={i}>
+              <span dir="auto" className="font-medium">
+                {row.label}
+              </span>
+              {/* The address keeps its own line, so a printed row never reads as one long word. */}
+              {row.address.trim() !== row.label.trim() ? (
+                <div dir="ltr" className="text-xs opacity-70">
+                  {row.address}
+                </div>
+              ) : null}
+            </li>
+          ))}
+        </ul>
+      )
+    }
+    default:
+      return (
+        <p className="my-1 whitespace-pre-wrap" dir="auto">
+          {text}
+        </p>
+      )
+  }
+}
+
+function SheetBlocks({ sheet, locale }: { sheet: readonly PrintSheetBlock[]; locale: string }) {
+  return (
+    <>
+      {sheet.map((entry) => (
+        <div
+          key={entry.block.id}
+          data-print-block={entry.block.id}
+          data-print-surface={entry.surface}
+          // A block up to the short line count is kept whole across a sheet break (DSG-9501.1).
+          className={entry.short ? 'break-inside-avoid' : undefined}
+        >
+          <BlockBody block={entry.block} locale={locale} />
+          {entry.children.length > 0 ? (
+            <div className="ps-4">
+              <SheetBlocks sheet={entry.children} locale={locale} />
+            </div>
+          ) : null}
+        </div>
+      ))}
+    </>
+  )
+}
+
+/** One page's printed body: visible blocks in their own order, nothing invented. */
+export function PrintBlocks({
+  blocks,
+  locale = 'en',
+}: {
+  blocks: readonly Block[]
+  locale?: string
+}) {
+  const sheet = printSheetBlocks(blocks)
+  if (sheet.length === 0) return null
+  return (
+    <div data-testid="print-blocks">
+      <SheetBlocks sheet={sheet} locale={locale} />
+    </div>
+  )
+}

@@ -38,20 +38,20 @@ export function PerformanceSection() {
   }, [])
 
   return (
-    <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-4">
+    <div className="rounded-2xl border border-neutral-200 dark:border-(--hub-border) bg-[var(--hub-panel)] p-4">
       <SectionHeader title="Slow requests" />
-      <p className="mt-1 text-sm text-[var(--muted)]">
+      <p className="mt-1 text-sm text-[var(--text-tertiary)]">
         Calls that took over a second, or failed. Kept for this session only.
       </p>
       {empty ? (
-        <p className="mt-2 text-sm text-[var(--muted)]">
+        <p className="mt-2 text-sm text-[var(--text-tertiary)]">
           Nothing slow recorded yet. This fills in as you use the app.
         </p>
       ) : (
         <>
           <table className="mt-3 w-full text-sm">
             <thead>
-              <tr className="text-start text-[var(--muted)]">
+              <tr className="text-start text-[var(--text-tertiary)]">
                 <th className="py-1 font-medium">Path</th>
                 <th className="py-1 text-end font-medium">Calls</th>
                 <th className="py-1 text-end font-medium">Typical</th>
@@ -61,7 +61,10 @@ export function PerformanceSection() {
             </thead>
             <tbody>
               {rows.map((row) => (
-                <tr key={row.path} className="border-t border-[var(--border)]">
+                <tr
+                  key={row.path}
+                  className="border-t border-neutral-200 dark:border-(--hub-border)"
+                >
                   <td className="py-1 font-mono text-xs">{row.path}</td>
                   <td className="py-1 text-end">{row.count}</td>
                   <td className="py-1 text-end">{formatMs(row.medianMs)}</td>

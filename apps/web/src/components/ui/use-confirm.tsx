@@ -18,16 +18,7 @@
  */
 
 import React, { type ReactNode, useCallback, useEffect, useRef, useState } from 'react'
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from './alert-dialog'
+import { ConfirmDialog } from '@/ui/ConfirmDialog'
 
 export interface ConfirmOptions {
   title: string
@@ -73,28 +64,20 @@ export function useConfirm(): {
     [],
   )
 
+  // One confirmation surface in the app: this hook and the declarative callers both render
+  // ConfirmDialog, so behaviour (alertdialog, focus on the safe choice, no backdrop dismissal)
+  // is defined once.
   const confirmDialog = (
-    <AlertDialog open={pending !== null} onOpenChange={(open) => !open && settle(false)}>
-      <AlertDialogContent title={pending?.title ?? ''}>
-        <AlertDialogHeader>
-          <AlertDialogTitle>{pending?.title}</AlertDialogTitle>
-          {pending?.description ? (
-            <AlertDialogDescription>{pending.description}</AlertDialogDescription>
-          ) : null}
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel onClick={() => settle(false)}>
-            {pending?.cancelLabel ?? 'Cancel'}
-          </AlertDialogCancel>
-          <AlertDialogAction
-            variant={pending?.destructive ? 'destructive' : undefined}
-            onClick={() => settle(true)}
-          >
-            {pending?.confirmLabel ?? 'Confirm'}
-          </AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+    <ConfirmDialog
+      open={pending !== null}
+      title={pending?.title ?? ''}
+      description={pending?.description}
+      confirmLabel={pending?.confirmLabel ?? 'Confirm'}
+      cancelLabel={pending?.cancelLabel ?? 'Cancel'}
+      destructive={pending?.destructive}
+      onConfirm={() => settle(true)}
+      onCancel={() => settle(false)}
+    />
   )
   return { ask, confirmDialog }
 }
