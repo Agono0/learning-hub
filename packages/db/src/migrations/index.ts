@@ -11,6 +11,7 @@
  * See AGENTS.md → "Change the database".
  */
 import { examAttemptDiacriticsPolicyMigration } from './528-exam-attempt-diacritics-policy'
+import { featureFlagsMigration } from './535-feature-flags'
 import { baseline } from './001-baseline'
 import { curriculumV2 } from './002-curriculum-v2'
 import { ftsSearch } from './003-fts-search'
@@ -695,6 +696,7 @@ export const MIGRATIONS: readonly Migration[] = [
   deckPresetIdentityMigration,
   // A page's own footer line and header date (spec 06 DSG-14600, DSG-14201), number 534 (renumbered from 533 on merge: main took 533).
   pageFooterHeaderDateMigration,
+  featureFlagsMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

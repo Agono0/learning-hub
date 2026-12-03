@@ -10861,3 +10861,17 @@ export const syncListenerCursors = table('sync_listener_cursors', {
 })
 export type SyncListenerCursorRow = typeof syncListenerCursors.$inferSelect
 // ==== end lane L26 / spec 26 discovery additions ===============================
+
+/**
+ * Feature flags and the surfaces they gate (spec FFL-001 / FFL-002, unit T6). The rows are the
+ * store `@learning-hub/core/flags/evaluate` reads a snapshot from; migration 535 creates the table
+ * on an existing database.
+ */
+export const featureFlags = table('feature_flags', {
+  name: text('name').primaryKey(),
+  gates: text('gates').notNull().default(''),
+  ownerId: text('owner_id').notNull(),
+  createdAt: text('created_at').notNull(),
+  surfaces: text('surfaces').notNull().default(''),
+  rolloutPercent: integer('rollout_percent').notNull().default(0),
+})
