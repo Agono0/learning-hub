@@ -491,8 +491,9 @@ export function PublishedForm({
             id,
             label: f.label,
             hint:
-              [f.help, prefilled[f.id] !== undefined ? t.prefilledHint : ''].filter(Boolean).join(' ') ||
-              undefined,
+              [f.help, prefilled[f.id] !== undefined ? t.prefilledHint : '']
+                .filter(Boolean)
+                .join(' ') || undefined,
             error: error ? `${t.errorPrefix}: ${error}` : undefined,
             required: f.required,
             requiredLabel: t.required,
