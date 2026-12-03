@@ -88,6 +88,18 @@ export function declinesBetween(tutor: string, learner: string, database?: Learn
     .all().length
 }
 
+/** When each of this learner's asks was declined, so core can say whether to suggest the material (SOC-1107 rule 4). */
+export function learnerDeclineTimes(learner: string, database?: LearningHubDB): number[] {
+  const db = database ?? getDb()
+  return db
+    .select({ answeredAt: tutorRequests.answeredAt })
+    .from(tutorRequests)
+    .where(and(eq(tutorRequests.learner, learner), eq(tutorRequests.state, 'declined')))
+    .all()
+    .map((row) => row.answeredAt)
+    .filter((at): at is number => typeof at === 'number')
+}
+
 export function askForTutor(
   input: {
     id: string

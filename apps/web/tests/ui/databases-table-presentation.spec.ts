@@ -1,4 +1,7 @@
 import { expect, test } from '@playwright/test'
+
+/** Owner-session writes must look same-origin; the API request context sends neither Origin nor Sec-Fetch-Site. */
+const SAME_ORIGIN = { Origin: `http://localhost:${process.env.UI_SMOKE_PORT ?? 3100}` }
 test('table bounds draft persistence fixed window pins and RTL', async ({ page }) => {
   test.setTimeout(120000)
   await page.goto('/databases', { waitUntil: 'domcontentloaded' })
@@ -13,6 +16,7 @@ test('table bounds draft persistence fixed window pins and RTL', async ({ page }
     path = `/api/databases/${did}`,
     scope = `?workspaceId=${wid}`
   const response = await page.request.post(path + '/properties' + scope, {
+    headers: SAME_ORIGIN,
     data: { action: 'add', name: 'Notes', type: 'text' },
   })
   expect(response.ok()).toBe(true)
@@ -22,6 +26,7 @@ test('table bounds draft persistence fixed window pins and RTL', async ({ page }
     expect(
       (
         await page.request.post(path + '/rows' + scope, {
+          headers: SAME_ORIGIN,
           data: { title: `Row ${i} / صف`, values: { [prop]: 'Long content '.repeat(40) } },
         })
       ).ok(),

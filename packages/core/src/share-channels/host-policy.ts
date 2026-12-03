@@ -6,8 +6,15 @@
  * credentialed, loopback, private, link-local, reserved or obviously internal
  * name. It cannot see what a public hostname RESOLVES to, so it is not a
  * complete SSRF defence: DNS answers pointing at private addresses and DNS
- * rebinding need a connect-time check in the runtime that owns the socket
- * (see docs/share-channels.md, "Host URL policy").
+ * rebinding need a connect-time check in the runtime that owns the socket.
+ *
+ * Which callers have that check, checked in the repo: bounded URL fetches go
+ * through `createPinnedNodeFetch`, deliveries (webhook and site-event sends) go
+ * through `createPinnedNodePost`, both in `packages/core/src/node/pinned-fetch.ts`,
+ * and share channels use the same pin in
+ * `apps/server/src/routes/share-channels.ts`. Anything that sends with the global
+ * fetch after only this guard is not protected, and the comment beside that call
+ * must say so.
  */
 
 export interface HostPolicyOptions {
