@@ -105,7 +105,9 @@ describe('the plan-change section mounted as the page mounts it', () => {
 
   it('shows the price difference and the sentence that says it is the current price', async () => {
     mount()
-    expect(await screen.findByText(/Price difference: 12\.00 USD/)).toBeTruthy()
+    expect(await screen.findByText(/Price difference: \$12\.00/)).toBeTruthy()
+    // The money formatter already names the currency; the sentence must not print the code again.
+    expect(screen.queryByText(/12\.00 USD/)).toBeNull()
     expect(
       screen.getByText('This is the current price and it can change before you act.'),
     ).toBeTruthy()

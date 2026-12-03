@@ -7,7 +7,7 @@ export const en: Record<string, string> = {
   'billing.c5bpc.heading': 'Changing the plan',
   'billing.c5bpc.body':
     'A member who cannot change the plan asks for the one that lifts the limit that blocked them. The owner decides, with the price difference in front of them.',
-  'billing.c5bpc.price.difference': 'Price difference: {amount} {currency}',
+  'billing.c5bpc.price.difference': 'Price difference: {amount}',
   'billing.c5bpc.price.unknown': 'No price is available yet, so none is shown.',
   'billing.c5bpc.delivery': 'Goes to the owners, and it is a task in their list.',
   'billing.c5bpc.delivery.contact': 'Goes to the owners and the billing contact, as a task in their list.',
@@ -38,7 +38,7 @@ export const ar: Record<string, string> = {
   'billing.c5bpc.heading': 'تغيير الخطة',
   'billing.c5bpc.body':
     'العضو الذي لا يستطيع تغيير الخطة يطلب الخطة التي ترفع الحد الذي أوقفه. والمالك يقرر، وأمامه فرق السعر.',
-  'billing.c5bpc.price.difference': 'فرق السعر: {amount} {currency}',
+  'billing.c5bpc.price.difference': 'فرق السعر: {amount}',
   'billing.c5bpc.price.unknown': 'لا يتوفر سعر بعد، لذا لا يُعرض سعر.',
   'billing.c5bpc.delivery': 'يصل إلى المالكين، ويصبح مهمة في قائمتهم.',
   'billing.c5bpc.delivery.contact': 'يصل إلى المالكين وجهة اتصال الفوترة، كمهمة في قائمتهم.',

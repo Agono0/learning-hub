@@ -14,6 +14,7 @@
  */
 import { useCallback, useEffect, useState } from 'react'
 import { createTranslator } from '@learning-hub/core'
+import type { PriceFacts } from '@learning-hub/core/billing/plan-requests'
 import { Badge, Button, EmptyState, SelectField, Skeleton, TextField } from '@/ui'
 import { formatAppDate, formatAppMoney } from '@/lib/format'
 import { useStoredSetting } from '@/lib/settings-store'
@@ -30,13 +31,6 @@ interface AskRequest {
   createdAt: string
   expiresAt: string
   decisionNote: string | null
-}
-
-interface PriceFacts {
-  currency: string | null
-  priceDifferenceMinor: number | null
-  prorationMinor: number | null
-  nextInvoiceDate: string | null
 }
 
 interface AskRow {
@@ -185,10 +179,7 @@ export function PlanChangeSection({ locale: fixedLocale }: { locale?: string }) 
                   <p className="mt-1 text-xs text-secondary">
                     {amount === null || facts.currency === null
                       ? t('billing.c5bpc.price.unknown')
-                      : t('billing.c5bpc.price.difference', {
-                          amount,
-                          currency: facts.currency,
-                        })}
+                      : t('billing.c5bpc.price.difference', { amount })}
                   </p>
                   <p className="text-xs text-tertiary">{priceNotice.text}</p>
                   {request.decisionNote ? (
