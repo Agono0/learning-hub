@@ -48,7 +48,12 @@ export interface GuardConfig {
   token?: string
   /** True when the server listens beyond loopback (from the bind address, not the env). */
   exposed?: boolean
-  /** Opt-out: serve every request without a token even when exposed. */
+  /**
+   * Opt-out: serve requests that carry no token even when the bind is exposed, instead of refusing
+   * every one of them. It is not an exemption from a configured token: `LEARNING_HUB_API_TOKEN` is
+   * always checked. Setting both is a contradictory configuration, and the strict reading is the one
+   * that cannot leak a server, so the token wins.
+   */
   allowUnauthenticated?: boolean
   /** Opt-out: accept any Content-Type on writes. */
   allowAnyContentType?: boolean
