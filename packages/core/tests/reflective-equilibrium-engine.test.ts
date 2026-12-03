@@ -210,19 +210,44 @@ describe('Reflective Equilibrium & Epistemic Calibration Engine', () => {
     expect(session.evaluateProgress().unresolvedContradictionCount).toBe(0)
   })
 
-  it('has no confidence-adjustment input: the session contract carries triad resolutions only', () => {
-    const parsed = equilibriumSessionStateSchema.parse({
+  it('rejects an unknown key in the session contract instead of dropping it', () => {
+    const rejected = equilibriumSessionStateSchema.safeParse({
       suiteId: 'distributed_consensus_wre',
       resolvedTriadStrategies: {},
-      activeAdjustments: { node_principle_serializability: { adjustedConfidence: 0.8 } },
+      neverExistedInAnyVersion: true,
     })
 
-    expect(parsed).not.toHaveProperty('activeAdjustments')
-    expect(Object.keys(parsed).sort()).toEqual([
+    expect(rejected.success).toBe(false)
+    if (!rejected.success) {
+      const unrecognized = rejected.error.issues.filter(
+        (issue) => issue.code === 'unrecognized_keys',
+      )
+      expect(unrecognized.length).toBeGreaterThan(0)
+      expect(JSON.stringify(unrecognized)).toContain('neverExistedInAnyVersion')
+    }
+
+    const accepted = equilibriumSessionStateSchema.parse({
+      suiteId: 'distributed_consensus_wre',
+      resolvedTriadStrategies: {},
+    })
+    expect(Object.keys(accepted).sort()).toEqual([
       'recordedPredictions',
       'resolvedTriadStrategies',
       'suiteId',
     ])
+  })
+
+  it('has no confidence-adjustment input: the session contract carries triad resolutions only', () => {
+    // The old input is now refused as an unknown key, where it used to be dropped silently.
+    const withOldInput = equilibriumSessionStateSchema.safeParse({
+      suiteId: 'distributed_consensus_wre',
+      resolvedTriadStrategies: {},
+      activeAdjustments: { node_principle_serializability: { adjustedConfidence: 0.8 } },
+    })
+    expect(withOldInput.success).toBe(false)
+    if (!withOldInput.success) {
+      expect(JSON.stringify(withOldInput.error.issues)).toContain('activeAdjustments')
+    }
     expect(typeof new ReflectiveEquilibriumSession().evaluateProgress).toBe('function')
     expect(
       (new ReflectiveEquilibriumSession() as unknown as Record<string, unknown>)

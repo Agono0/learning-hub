@@ -99,7 +99,7 @@ export function PlatformIntakePanel({ locale: localeProp }: { locale?: string })
   const open = state?.unfinishedImport ?? null
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-6">
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-6">
       <MotionSurface id="platform.intake" className="flex flex-col gap-6">
       <PageHeader
         title={t('platform.intake.title')}
@@ -234,6 +234,6 @@ export function PlatformIntakePanel({ locale: localeProp }: { locale?: string })
         </>
       )}
       </MotionSurface>
-    </main>
+    </div>
   )
 }

@@ -60,6 +60,12 @@ export function decideMemberRemoval(input: {
   if (input.target.role === 'owner' && input.ownerCount <= 1) {
     return { ok: false, reason: 'this is the last owner; transfer ownership first, then remove' }
   }
+  // PRM-104 rule 6: the owner is never removed, not even when a second owner
+  // exists — ownership has to move first (PRM-001), so the workspace always has
+  // a person who can restore access.
+  if (input.target.role === 'owner') {
+    return { ok: false, reason: 'the owner cannot be removed; transfer ownership first' }
+  }
   if (input.branch === 'transfer') {
     if (!input.transferRecipientId) {
       return {

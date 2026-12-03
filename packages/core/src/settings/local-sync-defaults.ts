@@ -17,6 +17,7 @@
  * per-peer mode) live in `local-sync/settings.ts`.
  */
 import {
+  INSTANCE_NAME_MAX_CHARS,
   SESSION_BUDGET_DEFAULT_BYTES,
   SESSION_BUDGET_MAX_BYTES,
   SESSION_BUDGET_MIN_BYTES,
@@ -55,6 +56,7 @@ export const LOCAL_SYNC_SETTING_DEFS: readonly SettingDef[] = [
     section: 'sync',
     labelKey: 'settings.discovery.instanceName.label',
     descriptionKey: 'settings.discovery.instanceName.description',
+    descriptionParams: { max: INSTANCE_NAME_MAX_CHARS },
     // Empty means "use this platform's short device label" (LSYN-023 rule 1);
     // `checkInstanceName` resolves it and enforces the 30-character and
     // 63-octet budgets.
