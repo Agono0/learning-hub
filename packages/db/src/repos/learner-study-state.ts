@@ -12,7 +12,7 @@
  */
 import { getDb, type LearningHubDB } from '../index'
 
-export type StudySurface = 'chunks' | 'resurface'
+export type StudySurface = 'chunks' | 'resurface' | 'resurface-notes'
 
 export interface StudyStateRow {
   state: unknown
