@@ -49,10 +49,16 @@ the clone afterwards.
 | `npm run verify:changed`                                       | the typecheck and the tests that cover what the branch changed          | The one command to run before a PR body. See below for what it refuses to call green.      |
 | `npm run typecheck`                                            | every workspace's own `tsc -p tsconfig.json --noEmit`, then `tests/e2e` | The whole tree in one go. `apps/web` alone is 3273 files by its own resolved list.         |
 | `npm run typecheck --workspace @learning-hub/web`              | `apps/web` only                                                         | `tsc -p tsconfig.json --noEmit --incremental false`, from that package's manifest.         |
-| `bash scripts/project-partition-tsc.sh <dir> <name=pattern> …` | one partition of one project's own resolved file list                   | The scoped gate. Prints `files=` (what it listed) and `program=` (what the compiler read). |
+| `bash scripts/project-partition-tsc.sh <dir> <name=pattern> …` | one partition of one project's own resolved file list                   | The scoped gate. Prints `files=` (what it listed), `program=` (what the compiler read) and a `verdict:` line. Exit 0 clean, 1 type errors, 2 coverage shortfall, 3 did-not-fit. |
 | `npm run lint`                                                 | ESLint over the tree                                                    | No type graph; cheap.                                                                      |
 | `npm run format:check`                                         | Prettier (`printWidth` 100)                                             | Also cheap, and the usual reason a docs-only PR is red.                                    |
 | `npm run gate:project -- <dir> <name=pattern> …`               | the same script, through npm                                            | The `--` is what passes the project and partitions through to the script.                  |
+
+An exit code from that script means one thing. **1** is a red tree. **2** is a run that does not speak
+for the tree - a project file no partition covered, or one file listed in two partitions - with no type
+errors. **3** is a partition killed at its peak (137) or a V8 heap OOM (134): `did-not-fit`, quote the
+peak RSS and never report it as red. When several apply the code is the first of 1, 3, 2, and the
+`verdict:` line printed just before the exit names every meaning that applied.
 
 ### `npm run verify:changed` — the one command, and what it will not claim
 
