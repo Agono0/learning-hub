@@ -14,10 +14,11 @@
  * GET                                               the open session's snapshot, if any.
  */
 import { z } from 'zod'
-import { PAIRING_CODE_TTL_MS, PairingSession } from '@learning-hub/core'
+import { PAIRING_CODE_TTL_MS, PairingSession, guidanceFor, isRetryable } from '@learning-hub/core'
 import { trustedPeersRepo } from '@learning-hub/db'
 import { ApiError, jsonError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '../access'
+import { storePairKey } from '@/server/nearby/pair-keys'
 
 /**
  * Live sessions for this process. Cleared on restart by design: a restart invalidates every
@@ -95,6 +96,10 @@ export const POST = withRoute(async (req: Request) => {
     return jsonError(status, `pairing_${outcome.reason}`, {
       reason: outcome.reason,
       session: snapshot,
+      // DISC-036: the client shows the copy and the next action this failure calls for,
+      // instead of inventing its own, so both devices tell the same story.
+      guidance: guidanceFor(outcome.reason),
+      retryable: isRetryable(outcome.reason),
     })
   }
 
@@ -108,7 +113,10 @@ export const POST = withRoute(async (req: Request) => {
     keyRef: pairId,
     pairedAt: now,
   })
-  session.takePairSecret()
+  const pairSecret = session.takePairSecret()
+  // The passphrase stays in this process under the row's opaque reference; the row keeps only
+  // the reference, so a session proof can be derived later without anything travelling.
+  if (pairSecret) storePairKey(pairId, pairSecret)
   sessions.delete(body.sessionId)
 
   return Response.json({

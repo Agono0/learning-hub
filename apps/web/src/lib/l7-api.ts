@@ -2,9 +2,13 @@
  * Browser client for the lane L7 routes (automations, webhooks, API keys). One small
  * wrapper so the panels share error handling: a non-2xx answer throws `L7Error` carrying the
  * server's stable `detail.code`, which the panels show as a calm message, never raw text.
+ *
+ * Every call takes the workspace it acts on. This file used to hold a module constant
+ * `WORKSPACE_ID = 'local'`, which meant every panel behind it read and wrote that one workspace
+ * whatever workspace the reader was actually in - silently, because the routes answer happily for
+ * any id they are given. The id is a parameter now, and the owner is the session's principal, so
+ * there is nothing here left to hardcode.
  */
-const WORKSPACE_ID = 'local'
-const ACTOR_ID = 'local'
 
 export class L7Error extends Error {
   constructor(
@@ -17,8 +21,28 @@ export class L7Error extends Error {
   }
 }
 
-async function call<T>(path: string, method = 'GET', body?: Record<string, unknown>): Promise<T> {
-  const res = await fetch(`/api/${path}`, {
+/**
+ * The workspace goes on every request that has one.
+ *
+ * `null` is for the few routes that are not workspace-scoped and are called before a workspace is
+ * known (the export context, which is how the caller discovers workspaces at all). Everything else
+ * passes a real id; a caller that has none has a bug, not a default.
+ */
+function withWorkspace(path: string, workspaceId: string | null): string {
+  if (!workspaceId) return `/api/${path}`
+  const [head, query = ''] = path.split('?')
+  const params = new URLSearchParams(query)
+  params.set('workspaceId', workspaceId)
+  return `/api/${head}?${params.toString()}`
+}
+
+async function call<T>(
+  workspaceId: string | null,
+  path: string,
+  method = 'GET',
+  body?: Record<string, unknown>,
+): Promise<T> {
+  const res = await fetch(withWorkspace(path, workspaceId), {
     method,
     headers: body ? { 'content-type': 'application/json' } : {},
     body: body ? JSON.stringify(body) : undefined,
@@ -30,8 +54,6 @@ async function call<T>(path: string, method = 'GET', body?: Record<string, unkno
   if (!res.ok) throw new L7Error(res.status, json.error ?? 'Request failed', json.detail?.code)
   return json
 }
-
-const ws = `workspaceId=${WORKSPACE_ID}`
 
 export interface RuleView {
   id: string
@@ -200,11 +222,12 @@ function nameFrom(res: Response, fallback: string): string {
 
 /** Fetch a file route and save it; a non-2xx answer throws L7Error with the stable code. */
 async function download(
+  workspaceId: string | null,
   path: string,
   init: RequestInit | undefined,
   fallback: string,
 ): Promise<number> {
-  const res = await fetch(`/api/${path}`, init)
+  const res = await fetch(withWorkspace(path, workspaceId), init)
   if (!res.ok) {
     const json = (await res.json().catch(() => ({}))) as {
       error?: string
@@ -266,72 +289,77 @@ export interface UpcomingView {
 }
 
 export const l7 = {
-  messages: () =>
-    call<{ messages: MessageView[] }>(`automation-messages?ownerId=${ACTOR_ID}`).then(
-      (r) => r.messages,
+  messages: (workspaceId: string) =>
+    call<{ messages: MessageView[] }>(workspaceId, 'automation-messages').then((r) => r.messages),
+  dismissMessage: (workspaceId: string, id: string) =>
+    call<{ dismissed: boolean }>(workspaceId, 'automation-messages', 'POST', { id }),
+  dateSources: (workspaceId: string) =>
+    call<{ sources: DateSourceView[] }>(workspaceId, 'automations/date-sources').then(
+      (r) => r.sources,
     ),
-  dismissMessage: (id: string) =>
-    call<{ dismissed: boolean }>('automation-messages', 'POST', { id, ownerId: ACTOR_ID }),
-  dateSources: () =>
-    call<{ sources: DateSourceView[] }>(`automations/date-sources?${ws}`).then((r) => r.sources),
-  upcoming: (id: string) => call<UpcomingView>(`automations/${id}/upcoming?${ws}`),
+  upcoming: (workspaceId: string, id: string) =>
+    call<UpcomingView>(workspaceId, `automations/${id}/upcoming`),
   bundles: (w: string, a: string) =>
-    call<{ bundles: BundleView[] }>(`admin/export-bundles?${bq(w, a)}`).then((r) => r.bundles),
+    call<{ bundles: BundleView[] }>(w, `admin/export-bundles?${bq(w, a)}`).then((r) => r.bundles),
   createBundle: (w: string, a: string) =>
-    call<{ bundle: BundleView }>('admin/export-bundles', 'POST', { workspaceId: w, actorId: a }),
+    call<{ bundle: BundleView }>(w, 'admin/export-bundles', 'POST', { workspaceId: w, actorId: a }),
   pinBundle: (w: string, a: string, id: string, pinned: boolean) =>
-    call<{ bundle: BundleView }>(`admin/export-bundles/${encodeURIComponent(id)}`, 'PATCH', {
+    call<{ bundle: BundleView }>(w, `admin/export-bundles/${encodeURIComponent(id)}`, 'PATCH', {
       workspaceId: w,
       actorId: a,
       pinned,
     }),
   downloadBundle: (w: string, a: string, id: string) =>
     download(
+      w,
       `admin/export-bundles/${encodeURIComponent(id)}/download?${bq(w, a)}`,
       undefined,
       'export.zip',
     ),
   exportSchedule: (w: string, a: string) =>
     call<{ schedule: ExportScheduleView | null; runs: ScheduleRunView[] }>(
+      w,
       `admin/export-schedule?${bq(w, a)}`,
     ),
   setExportSchedule: (w: string, a: string, spec: ScheduleSpecInput) =>
-    call<{ schedule: ExportScheduleView }>('admin/export-schedule', 'PUT', {
+    call<{ schedule: ExportScheduleView }>(w, 'admin/export-schedule', 'PUT', {
       workspaceId: w,
       actorId: a,
       ...spec,
     }),
   clearExportSchedule: (w: string, a: string) =>
-    call<{ cleared: boolean }>(`admin/export-schedule?${bq(w, a)}`, 'DELETE'),
-  automationIndex: () =>
-    call<{ rules: IndexRuleView[] }>(`automation-index?${ws}`).then((r) => r.rules),
-  notices: () =>
-    call<{ notices: NoticeView[] }>(`automation-notices?ownerId=${ACTOR_ID}`).then(
-      (r) => r.notices,
-    ),
-  dismissNotice: (id: string) =>
-    call<{ dismissed: boolean }>('automation-notices', 'POST', { id, ownerId: ACTOR_ID }),
+    call<{ cleared: boolean }>(w, `admin/export-schedule?${bq(w, a)}`, 'DELETE'),
+  automationIndex: (workspaceId: string) =>
+    call<{ rules: IndexRuleView[] }>(workspaceId, 'automation-index').then((r) => r.rules),
+  notices: (workspaceId: string) =>
+    call<{ notices: NoticeView[] }>(workspaceId, 'automation-notices').then((r) => r.notices),
+  dismissNotice: (workspaceId: string, id: string) =>
+    call<{ dismissed: boolean }>(workspaceId, 'automation-notices', 'POST', { id }),
+  // Not workspace-scoped: this is how a panel finds out which workspaces exist.
   exportContext: () =>
-    call<{ workspaces: ExportContext[] }>('admin/export-context').then((r) => r.workspaces),
+    call<{ workspaces: ExportContext[] }>(null, 'admin/export-context').then((r) => r.workspaces),
   auditExports: (workspaceId: string) =>
-    call<{ exports: AuditExportRow[] }>(
-      `admin/audit-export?workspaceId=${encodeURIComponent(workspaceId)}`,
-    ).then((r) => r.exports),
+    call<{ exports: AuditExportRow[] }>(workspaceId, 'admin/audit-export').then((r) => r.exports),
   downloadRoster: (workspaceId: string, actorId: string) =>
     download(
-      `admin/members-export?workspaceId=${encodeURIComponent(workspaceId)}&actorId=${encodeURIComponent(actorId)}`,
+      workspaceId,
+      `admin/members-export?actorId=${encodeURIComponent(actorId)}`,
       undefined,
       'members.csv',
     ),
-  downloadAudit: (body: {
-    workspaceId: string
-    actorId: string
-    from: string
-    to: string
-    utcOffsetMinutes: number
-    password?: string
-  }) =>
+  downloadAudit: (
+    workspaceId: string,
+    body: {
+      workspaceId: string
+      actorId: string
+      from: string
+      to: string
+      utcOffsetMinutes: number
+      password?: string
+    },
+  ) =>
     download(
+      workspaceId,
       'admin/audit-export',
       {
         method: 'POST',
@@ -340,70 +368,75 @@ export const l7 = {
       },
       'audit.csv',
     ),
-  rules: () => call<{ rules: RuleView[] }>(`automations?${ws}`).then((r) => r.rules),
-  createRule: (rule: unknown) =>
-    call<{ rule: RuleView }>('automations', 'POST', {
-      workspaceId: WORKSPACE_ID,
-      actorId: ACTOR_ID,
-      rule,
-    }),
-  setRuleEnabled: (id: string, enabled: boolean) =>
-    call<{ rule: RuleView }>(`automations/${id}/enable`, 'POST', {
-      workspaceId: WORKSPACE_ID,
+  rules: (workspaceId: string) =>
+    call<{ rules: RuleView[] }>(workspaceId, 'automations').then((r) => r.rules),
+  createRule: (workspaceId: string, rule: unknown) =>
+    call<{ rule: RuleView }>(workspaceId, 'automations', 'POST', { workspaceId, rule }),
+  setRuleEnabled: (workspaceId: string, id: string, enabled: boolean) =>
+    call<{ rule: RuleView }>(workspaceId, `automations/${id}/enable`, 'POST', {
+      workspaceId,
       enabled,
     }),
-  deleteRule: (id: string) => call<unknown>(`automations/${id}?${ws}`, 'DELETE'),
-  backfillPreview: (id: string) => call<BackfillPreviewView>(`automations/${id}/backfill?${ws}`),
-  backfill: (id: string) =>
-    call<BackfillSummaryView>(`automations/${id}/backfill`, 'POST', { workspaceId: WORKSPACE_ID }),
-  runs: (id: string) =>
-    call<{ runs: RunView[] }>(`automations/${id}/runs?${ws}&limit=10`).then((r) => r.runs),
-  templates: () =>
-    call<{ templates: RuleTemplateView[] }>('automations/templates').then((r) => r.templates),
-  createFromTemplate: (templateId: string, fills: Record<string, string>) =>
-    call<{ rule: RuleView }>('automations/from-template', 'POST', {
-      workspaceId: WORKSPACE_ID,
-      actorId: ACTOR_ID,
+  deleteRule: (workspaceId: string, id: string) =>
+    call<unknown>(workspaceId, `automations/${id}`, 'DELETE'),
+  backfillPreview: (workspaceId: string, id: string) =>
+    call<BackfillPreviewView>(workspaceId, `automations/${id}/backfill`),
+  backfill: (workspaceId: string, id: string) =>
+    call<BackfillSummaryView>(workspaceId, `automations/${id}/backfill`, 'POST', { workspaceId }),
+  runs: (workspaceId: string, id: string) =>
+    call<{ runs: RunView[] }>(workspaceId, `automations/${id}/runs?limit=10`).then((r) => r.runs),
+  templates: (workspaceId: string) =>
+    call<{ templates: RuleTemplateView[] }>(workspaceId, 'automations/templates').then(
+      (r) => r.templates,
+    ),
+  createFromTemplate: (workspaceId: string, templateId: string, fills: Record<string, string>) =>
+    call<{ rule: RuleView }>(workspaceId, 'automations/from-template', 'POST', {
+      workspaceId,
       templateId,
       fills,
     }),
-  dryRun: (rule: unknown, data: Record<string, unknown>) =>
-    call<DryRunView>('automations/dry-run', 'POST', { rule, sample: { sourceId: 'sample', data } }),
-  catalog: () => call<{ events: string[] }>('webhooks/catalog').then((r) => r.events),
-  endpoints: () => call<{ endpoints: EndpointView[] }>(`webhooks?${ws}`).then((r) => r.endpoints),
-  createEndpoint: (url: string, events: string[]) =>
-    call<{ endpoint: EndpointView; secret: string }>('webhooks', 'POST', {
-      workspaceId: WORKSPACE_ID,
+  dryRun: (workspaceId: string, rule: unknown, data: Record<string, unknown>) =>
+    call<DryRunView>(workspaceId, 'automations/dry-run', 'POST', {
+      rule,
+      sample: { sourceId: 'sample', data },
+    }),
+  catalog: (workspaceId: string) =>
+    call<{ events: string[] }>(workspaceId, 'webhooks/catalog').then((r) => r.events),
+  endpoints: (workspaceId: string) =>
+    call<{ endpoints: EndpointView[] }>(workspaceId, 'webhooks').then((r) => r.endpoints),
+  createEndpoint: (workspaceId: string, url: string, events: string[]) =>
+    call<{ endpoint: EndpointView; secret: string }>(workspaceId, 'webhooks', 'POST', {
+      workspaceId,
       url,
       events,
     }),
-  patchEndpoint: (id: string, patch: Record<string, unknown>) =>
-    call<{ endpoint: EndpointView }>(`webhooks/${id}`, 'PATCH', {
-      workspaceId: WORKSPACE_ID,
+  patchEndpoint: (workspaceId: string, id: string, patch: Record<string, unknown>) =>
+    call<{ endpoint: EndpointView }>(workspaceId, `webhooks/${id}`, 'PATCH', {
+      workspaceId,
       ...patch,
     }),
-  rotateEndpoint: (id: string) =>
-    call<{ endpoint: EndpointView; secret: string }>(`webhooks/${id}/rotate`, 'POST', {
-      workspaceId: WORKSPACE_ID,
+  rotateEndpoint: (workspaceId: string, id: string) =>
+    call<{ endpoint: EndpointView; secret: string }>(workspaceId, `webhooks/${id}/rotate`, 'POST', {
+      workspaceId,
     }),
-  deleteEndpoint: (id: string) => call<unknown>(`webhooks/${id}?${ws}`, 'DELETE'),
-  deliveries: (id: string) =>
-    call<{ deliveries: DeliveryView[] }>(`webhooks/${id}/deliveries?${ws}&limit=10`).then(
+  deleteEndpoint: (workspaceId: string, id: string) =>
+    call<unknown>(workspaceId, `webhooks/${id}`, 'DELETE'),
+  deliveries: (workspaceId: string, id: string) =>
+    call<{ deliveries: DeliveryView[] }>(workspaceId, `webhooks/${id}/deliveries?limit=10`).then(
       (r) => r.deliveries,
     ),
-  keys: () => call<{ keys: KeyView[] }>(`api-keys?${ws}`).then((r) => r.keys),
-  scopes: () => call<{ scopes: ScopeView[] }>('api-keys/scopes').then((r) => r.scopes),
-  createKey: (label: string, scopes: string[]) =>
-    call<{ key: KeyView; value: string }>('api-keys', 'POST', {
-      workspaceId: WORKSPACE_ID,
-      actorId: ACTOR_ID,
+  keys: (workspaceId: string) =>
+    call<{ keys: KeyView[] }>(workspaceId, 'api-keys').then((r) => r.keys),
+  scopes: (workspaceId: string) =>
+    call<{ scopes: ScopeView[] }>(workspaceId, 'api-keys/scopes').then((r) => r.scopes),
+  createKey: (workspaceId: string, label: string, scopes: string[]) =>
+    call<{ key: KeyView; value: string }>(workspaceId, 'api-keys', 'POST', {
+      workspaceId,
       label,
       scopes,
     }),
-  rotateKey: (id: string) =>
-    call<{ key: KeyView; value: string }>(`api-keys/${id}`, 'POST', {
-      workspaceId: WORKSPACE_ID,
-      actorId: ACTOR_ID,
-    }),
-  revokeKey: (id: string) => call<unknown>(`api-keys/${id}?${ws}`, 'DELETE'),
+  rotateKey: (workspaceId: string, id: string) =>
+    call<{ key: KeyView; value: string }>(workspaceId, `api-keys/${id}`, 'POST', { workspaceId }),
+  revokeKey: (workspaceId: string, id: string) =>
+    call<unknown>(workspaceId, `api-keys/${id}`, 'DELETE'),
 }
