@@ -9743,6 +9743,26 @@ export const collabOps = table(
 export type CollabOpRow = typeof collabOps.$inferSelect
 
 /**
+ * Collab seed marker (migration 393, spec 09 COL-001). One row per page whose blocks were turned into
+ * the first ops of its log. On the sync skip list.
+ */
+export const collabSeeds = table('collab_seeds', {
+  pageId: text('page_id').primaryKey(),
+  seededAt: integer('seeded_at').notNull(),
+  blockCount: integer('block_count').notNull(),
+  opCount: integer('op_count').notNull(),
+})
+export type CollabSeedRow = typeof collabSeeds.$inferSelect
+
+/** Live editing switch per page workspace (migration 394). No row means off. On the sync skip list. */
+export const collabFlags = table('collab_flags', {
+  workspaceId: text('workspace_id').primaryKey(),
+  live: integer('live', { mode: 'boolean' }).notNull().default(false),
+  updatedAt: integer('updated_at').notNull(),
+})
+export type CollabFlagRow = typeof collabFlags.$inferSelect
+
+/**
  * An inbound webhook endpoint (migration 400, spec 14.6 WHK-007): the workspace's receiver for
  * another service's call. The path token is stored only as its SHA-256 hash; the signature
  * secret is sealed like an outbound secret and no read path returns it.

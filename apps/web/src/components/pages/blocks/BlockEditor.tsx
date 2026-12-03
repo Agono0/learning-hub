@@ -31,6 +31,11 @@ import {
   type Block,
   type BlockMenuItem,
 } from '@learning-hub/core/blocks/index'
+import { codePointOffset, diffText, mapOffset, utf16Offset } from '@learning-hub/core/collab-merge'
+import { RowCursors } from '../../collab/RowCursors'
+import { useCollabSession } from '../../collab/useCollabSession'
+import { useLiveFlag } from '../../collab/useLiveFlag'
+import { useRemoteCursors } from '../../collab/useRemoteCursors'
 import { fetchPageBlocks, sendBlockOps, type BlockOp } from '@/lib/blocks-api'
 import { EditorMenuPopup } from '../editor/menus/EditorMenuPopup'
 import { FlashcardBlock } from './FlashcardBlock'
@@ -699,6 +704,65 @@ export function BlockEditor({
   const iconButton =
     'inline-flex h-7 w-7 items-center justify-center rounded text-neutral-500 hover:bg-neutral-100 disabled:opacity-30 dark:text-neutral-400 dark:hover:bg-neutral-800'
 
+  const liveFlag = useLiveFlag(workspaceId)
+  /** Pending merges from someone else's edit, one timer per row. */
+  const persistTimers = useRef<Record<string, number>>({})
+
+  /**
+   * A row's merged text changed because someone else typed. The field takes it and the caret keeps
+   * its place in the text; the merged text is then saved like any edit, so the saved page follows.
+   * Rows that are not on the screen are left to the next load.
+   */
+  const onRemoteText = useCallback(
+    ({ blockId, text }: { blockId: string; text: string }) => {
+      const el = refs.current[blockId]
+      if (!el || el.value === text) return
+      const change = diffText(el.value, text)
+      const focused = document.activeElement === el
+      const start = codePointOffset(el.value, el.selectionStart)
+      const end = codePointOffset(el.value, el.selectionEnd)
+      el.value = text
+      if (focused && change) {
+        el.setSelectionRange(
+          utf16Offset(text, mapOffset(start, change)),
+          utf16Offset(text, mapOffset(end, change)),
+        )
+      }
+      window.clearTimeout(persistTimers.current[blockId])
+      persistTimers.current[blockId] = window.setTimeout(() => {
+        const block = blocksRef.current.find((b) => b.id === blockId)
+        const field = refs.current[blockId]
+        if (!block || !field || field.value === toPlainText(block.text ?? [])) return
+        heldText.current[blockId] = field.value
+        void save([{ kind: 'update', id: blockId, text: editRuns(block.text ?? [], field.value) }])
+      }, 800)
+    },
+    [save],
+  )
+  const collab = useCollabSession({
+    workspaceId,
+    pageId,
+    enabled: liveFlag.live && loaded,
+    onRemoteText,
+  })
+  const cursors = useRemoteCursors({ workspaceId, pageId, enabled: liveFlag.live && loaded })
+  useEffect(
+    () => () => {
+      Object.values(persistTimers.current).forEach((id) => window.clearTimeout(id))
+    },
+    [],
+  )
+  const reportCaret = useCallback(
+    (blockId: string, el: HTMLTextAreaElement) => {
+      cursors.report(
+        blockId,
+        codePointOffset(el.value, el.selectionStart),
+        codePointOffset(el.value, el.selectionEnd),
+      )
+    },
+    [cursors],
+  )
+
   const renderRow = (entry: { key: string; block: Block | null }) => {
     const block = entry.block
     const text = block ? toPlainText(block.text ?? []) : ''
@@ -842,8 +906,13 @@ export function BlockEditor({
           defaultValue={block ? text : (pendingRow?.text ?? '')}
           className={`min-w-0 flex-1 resize-none bg-transparent p-1 outline-none ${textClass}`}
           onInput={(event) => {
-            if (block) onInput(event, block)
-            else fit(event.currentTarget)
+            if (block) {
+              onInput(event, block)
+              collab.localEdit(block.id, event.currentTarget.value)
+            } else fit(event.currentTarget)
+          }}
+          onSelect={(event) => {
+            if (block) reportCaret(block.id, event.currentTarget)
           }}
           onKeyDown={(event) => {
             if (block) onRowKeyDown(event, block)
@@ -976,6 +1045,14 @@ export function BlockEditor({
         }}
       >
         {block ? (
+          <RowCursors
+            cursors={cursors.cursors.filter((c) => c.blockId === block.id)}
+            self={cursors.self}
+            rowWidthPx={refs.current[block.id]?.clientWidth ?? 320}
+            t={t}
+          />
+        ) : null}
+        {block ? (
           <div className="relative shrink-0">
             <button
               type="button"
@@ -1098,6 +1175,15 @@ export function BlockEditor({
         // A span, not a paragraph: the page workspace owns the paragraph status line.
         <span role="status" className="block text-xs opacity-70">
           {t('blocks.saving')}
+        </span>
+      )}
+      {liveFlag.live && collab.status !== 'off' && (
+        <span
+          role="status"
+          data-testid="live-editing-status"
+          className="block text-xs text-neutral-600 dark:text-neutral-300"
+        >
+          {t(`collab.live.status.${collab.status}`)}
         </span>
       )}
       {loaded && (history.undo.length > 0 || history.redo.length > 0) ? (
