@@ -54,6 +54,7 @@ function diagnostics(state: 'healthy' | 'error' | 'empty') {
       lastPush: null,
       lastMerge: null,
       mergeTotals: { reports: 0, failures: 0, conflicts: 0 },
+      recentConflicts: [],
     }
   }
   const failed = state === 'error'
@@ -99,6 +100,7 @@ function diagnostics(state: 'healthy' | 'error' | 'empty') {
       ],
     },
     mergeTotals: { reports: 3, failures: failed ? 1 : 0, conflicts: 1 },
+    recentConflicts: [],
   }
 }
 

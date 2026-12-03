@@ -22,5 +22,5 @@
   - [ ] An unknown `caseId` returns a 404 or reports the case actually used.
 - **Test plan:** Handler tests; the first and third fail today by design and pin the decision when changed.
 - **Sources:** `apps/web/src/server/handlers/anchored/route.ts` (read), `packages/core/src/anchored/anchored-engine.ts` (read, `evaluateAnchoredSolution` head), `apps/web/app/anchored/page.tsx` (read).
-- **Baseline:** [~] the route works end to end; the defaults make an empty request pass, per `apps/web/src/server/handlers/anchored/route.ts`.
+- **Baseline:** [x] corrected Dec 2: `apps/web/src/server/handlers/anchored/route.ts:74` rejects an empty `evaluate_solution` with a 400, `:122` returns `{ success: true, action }` for `generate_deck`, and `:50` 404s an unknown `caseId`.
 - **Arabic and RTL:** Case text and the stock justification are English literals.

@@ -45,12 +45,12 @@ Header: code read on branch docs/product-spec-1 (head 001cacf429b46026bbbd65e1d3
 - **Repo placement:** `apps/web/src/server/handlers/journal/weekly/route.ts` (`mondayOf`), `apps/web/app/journal/page.tsx` (`mondayOf`).
 - **Dependencies:** JRA-301, PLN-151.
 - **Acceptance:**
-  - [ ] A non-Monday `weekStart` is rejected or snapped to its Monday, and the response says which.
-  - [ ] A malformed `weekStart` returns a 400.
+  - [~] A non-Monday `weekStart` is rejected or snapped to its Monday, and the response says which. Core rule tested (snap and report); the route response fields `requestedWeekStart` and `snapped` are not yet run by a handler test.
+  - [~] A malformed `weekStart` returns a 400. Core rule tested (refused); the route's 400 is not yet run by a handler test.
   - [ ] The week start follows the user's setting once PLN-151 ships.
 - **Test plan:** handler tests for a Wednesday date, a malformed date, and a Sunday at 23:30 local with offset -120.
 - **Sources:** `apps/web/src/server/handlers/journal/weekly/route.ts` (verified), `apps/web/app/journal/page.tsx` (verified), `../19-study-planning/16-session-review-and-journal.md` (verified).
-- **Baseline:** `[~]` Monday weeks work; arbitrary starts are accepted silently: `apps/web/src/server/handlers/journal/weekly/route.ts`.
+- **Baseline:** `[~]` Monday weeks work; arbitrary starts are accepted silently: `apps/web/src/server/handlers/journal/weekly/route.ts`. Claimed for the snap and 400 rules in `packages/core/src/journal/week-start.ts` (tests in `packages/core/tests/journal-week-start.test.ts`); the page and route now use `mondayOf` from that module, which removes the double offset.
 - **Arabic and RTL:** many Arabic-locale users start the week on Saturday or Sunday. The shipped code has no direction or calendar logic; the week-start setting is a settings-lane item.
 
 ### JRA-303 Why the columns of one week can disagree about the day

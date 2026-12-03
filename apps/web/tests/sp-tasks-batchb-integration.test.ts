@@ -8,6 +8,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { ownerInit } from './helpers/principal'
 
 // single test file → single module registry; the db module reads this at import time
 const tempDbFile = join(mkdtempSync(join(tmpdir(), 'lh-sp-tasks-batchb-')), 'tasks-batchb.db')
@@ -31,11 +32,14 @@ type Modules = {
 let M: Modules
 
 function req(url: string, method: string, body?: unknown): Request {
-  return new Request(`http://localhost${url}`, {
-    method,
-    headers: body === undefined ? undefined : { 'content-type': 'application/json' },
-    body: body === undefined ? undefined : JSON.stringify(body),
-  })
+  return new Request(
+    `http://localhost${url}`,
+    ownerInit({
+      method,
+      headers: body === undefined ? undefined : { 'content-type': 'application/json' },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    }),
+  )
 }
 
 /** Route context for the [id] handlers — Next passes params as a Promise. */
@@ -74,7 +78,9 @@ describe('/api/tasks-projects — projects CRUD', () => {
     expect(created.status).toBe(201)
     const { project } = await created.json()
 
-    const list = await M.projects.GET()
+    const list = await M.projects.GET(
+      new Request('http://localhost/api/tasks-projects', ownerInit()),
+    )
     expect(list.status).toBe(200)
     expect((await list.json()).projects.some((p: { id: number }) => p.id === project.id)).toBe(true)
 
@@ -216,7 +222,9 @@ describe('/api/tasks-sections — sections CRUD', () => {
       await M.sections.POST(req('/api/tasks-sections', 'POST', { name: 'Evening' }))
     ).json()
 
-    const list = await M.sections.GET()
+    const list = await M.sections.GET(
+      new Request('http://localhost/api/tasks-projects/sections', ownerInit()),
+    )
     expect((await list.json()).sections.map((s: { name: string }) => s.name)).toEqual([
       'Morning',
       'Evening',
@@ -227,7 +235,9 @@ describe('/api/tasks-sections — sections CRUD', () => {
       ctx(b.section.id),
     )
     expect(moved.status).toBe(200)
-    const reordered = await M.sections.GET()
+    const reordered = await M.sections.GET(
+      new Request('http://localhost/api/tasks-projects/sections', ownerInit()),
+    )
     expect((await reordered.json()).sections.map((s: { name: string }) => s.name)).toEqual([
       'Evening',
       'Morning',

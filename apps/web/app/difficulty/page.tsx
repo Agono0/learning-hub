@@ -18,6 +18,7 @@ import { Callout, PageHeader, Panel, Skeleton } from '@/ui'
 import { ClayIn } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { apiGet, apiSend } from '@/lib/transport'
+import { cachedPlaceholder } from '@/lib/query-cache-persist'
 import type { DifficultyAuditReport } from '@learning-hub/core'
 
 interface MeasuredAuditPayload {
@@ -45,6 +46,10 @@ export default function DifficultyPage() {
       apiGet<MeasuredAuditPayload>(
         `/api/cognitive/difficulty-audit?tzOffset=${new Date().getTimezoneOffset()}`,
       ),
+    // Show the last audit from this device instead of a skeleton, and say so below when
+    // that is what is on screen.
+    placeholderData: () =>
+      cachedPlaceholder<MeasuredAuditPayload>(['cognitive-difficulty-audit'])?.data,
   })
 
   const submitReport = async (
@@ -68,6 +73,12 @@ export default function DifficultyPage() {
         title="Difficulty Audit"
         subtitle="Dunlosky et al. (2013) technique utility vs what you actually did — measured where possible, self-reported where not, and honest about the difference."
       />
+
+      {q.isPlaceholderData ? (
+        <p className="text-sm text-tertiary" role="status">
+          Showing the audit from your last visit while it refreshes.
+        </p>
+      ) : null}
 
       {q.isError ? (
         <Callout tone="danger" title="Could not load telemetry">
