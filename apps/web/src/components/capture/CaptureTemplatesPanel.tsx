@@ -108,7 +108,11 @@ export function CaptureTemplatesPanel() {
       id: 'local-1',
       name,
       destinations: DESTINATIONS,
-      fields: [{ name: 'title', value: '{{title}}' }],
+      // The placeholder is not a value. Seeding the field with '{{title}}' made the required-property
+      // blocker unreachable: the string was non-empty, so the save was never blocked and the person
+      // was never told the title was missing. An empty seed lets `applyTemplate` fill what the person
+      // typed and lets `templateBlockers` name what is still missing.
+      fields: [{ name: 'title', value: '' }],
       requiredProperties: ['title'],
     }),
     [name],

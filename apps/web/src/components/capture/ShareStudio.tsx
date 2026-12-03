@@ -241,8 +241,14 @@ export function ShareStudio() {
   useEffect(() => {
     const frame = window.requestAnimationFrame(() => {
       setOpenMs(Math.round(performance.now() - startedAt.current))
+      // A browser without `visualViewport` (older Safari, some embedded WebViews - which is where
+      // a share sheet usually opens) leaves it undefined rather than null, so both are checked.
       const viewport = window.visualViewport
-      setKeyboardInset(viewport === null ? 0 : Math.max(0, window.innerHeight - viewport.height))
+      setKeyboardInset(
+        viewport === null || viewport === undefined
+          ? 0
+          : Math.max(0, window.innerHeight - viewport.height),
+      )
       setSheetHeight(sheetRef.current?.offsetHeight ?? 0)
       setButtonBottom(saveRef.current?.offsetTop ?? 0)
     })
