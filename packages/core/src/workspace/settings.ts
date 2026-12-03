@@ -103,6 +103,30 @@ export const WORKSPACE_SETTINGS: readonly WorkspaceSettingDef[] = [
       'Days an export archive is kept before it is deleted (RET-004); shortening deletes at the next run.',
     minPlan: 'pro',
   },
+  {
+    key: 'auditRetentionDays',
+    type: 'retention-days',
+    default: 90,
+    effect:
+      'Days audit events are kept, from 30 to 730; shortening deletes whole days at the next retention run (PRM-041).',
+    minPlan: null,
+  },
+  {
+    key: 'auditReads',
+    type: 'boolean',
+    default: false,
+    effect:
+      'Whether page reads by members are recorded with principal, page and time only. Owner only; anonymous link reads are never recorded (PRM-039).',
+    minPlan: null,
+  },
+  {
+    key: 'auditClientMeta',
+    type: 'boolean',
+    default: false,
+    effect:
+      'Whether events also keep a salted hash of the client address and browser. Only hashes are stored (PRM-040 rule 4).',
+    minPlan: null,
+  },
 ] as const
 
 const REGISTRY: ReadonlyMap<string, WorkspaceSettingDef> = new Map(
@@ -159,6 +183,11 @@ export function validateSettingValue(key: string, value: unknown): string | null
     case 'boolean':
       return typeof value === 'boolean' ? null : `"${key}" needs true or false`
     case 'retention-days':
+      if (key === 'auditRetentionDays') {
+        return typeof value === 'number' && Number.isInteger(value) && value >= 30 && value <= 730
+          ? null
+          : `"${key}" needs a whole number of days between 30 and 730`
+      }
       return typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= 3650
         ? null
         : `"${key}" needs a whole number of days between 1 and 3650`

@@ -48,7 +48,7 @@ function randomId(): string {
 }
 
 /** One id per install, one per tab. Neither is a secret and neither proves who the person is. */
-function ids(): { deviceId: string; tabId: string } {
+export function ids(): { deviceId: string; tabId: string } {
   let deviceId = randomId()
   let tabId = randomId()
   try {

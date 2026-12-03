@@ -9,6 +9,7 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { createTranslator } from '@learning-hub/core'
 import {
   NearbyPanel,
+  PairingFailureNotice,
   SyncSessionCard,
   TrustedDevicesList,
   type PeerRow,
@@ -153,5 +154,59 @@ describe('sync session card', () => {
     expect(html).toContain('Desk Mac')
     expect(html).toContain('جارٍ تبادل التغييرات')
     expect(html).toContain('إلغاء المزامنة')
+  })
+})
+
+describe('pairing failure notice (DISC-036)', () => {
+  const render = (
+    failure: Parameters<typeof PairingFailureNotice>[0]['failure'],
+    opts?: { attemptsRemaining?: number; showHelp?: boolean; locale?: string },
+  ) => {
+    const { t } = createTranslator(opts?.locale ?? 'en')
+    return renderToStaticMarkup(
+      React.createElement(PairingFailureNotice, {
+        failure,
+        attemptsRemaining: opts?.attemptsRemaining ?? 3,
+        showHelp: opts?.showHelp ?? false,
+        t,
+      }),
+    )
+  }
+
+  it('says a wrong code was wrong, how many tries are left, and that the code still works', () => {
+    const html = render('mismatch', { attemptsRemaining: 4 })
+    expect(html).toContain('That code is not right.')
+    expect(html).toContain('4 tries left')
+    expect(html).toContain('The code still works. Try it again.')
+    expect(html).not.toContain('Show a new code to start again.')
+  })
+
+  it('asks for a new code after a lockout, and offers no fallback it does not have', () => {
+    const html = render('locked')
+    expect(html).toContain('Too many wrong entries.')
+    expect(html).toContain('Show a new code to start again.')
+    expect(html).not.toContain('scan the code from the other device')
+  })
+
+  it('offers the QR path when an expired code can be replaced that way', () => {
+    const html = render('expired')
+    expect(html).toContain('The code expired before it was entered.')
+    expect(html).toContain('scan the code from the other device')
+  })
+
+  it('withholds the retry hint where a hint would help an attacker', () => {
+    const html = render('crypto_failure')
+    expect(html).toContain('Pairing did not go through. Nothing was paired.')
+    expect(html).not.toContain('Try it again.')
+    expect(html).not.toContain('Show a new code')
+  })
+
+  it('adds the troubleshooting line only once the streak reaches help', () => {
+    expect(render('mismatch')).not.toContain('Still not working?')
+    expect(render('mismatch', { showHelp: true })).toContain('Still not working?')
+  })
+
+  it('renders the Arabic copy for the same failure', () => {
+    expect(render('expired', { locale: 'ar' })).toContain('انتهى الرمز قبل إدخاله.')
   })
 })

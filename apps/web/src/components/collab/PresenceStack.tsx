@@ -4,6 +4,7 @@ import { initialsOf, stackLayout, type PresenceState } from '@learning-hub/core/
 import type { PresenceSettings } from '@learning-hub/core/collaborative'
 import { PresencePrivacySettings } from './PresencePrivacySettings'
 import { QueueSizeChip, type QueueFacts } from './QueueSizeChip'
+import { MotionSurface } from '@/motion'
 
 export type Translate = (key: string, params?: Record<string, string | number>) => string
 
@@ -105,8 +106,9 @@ export function PresencePanelView({
 }) {
   const others = people.filter((p) => p.userId !== self)
   return (
-    <section
-      data-testid="presence-panel"
+    <MotionSurface id="collab.presence-panel" as="div" className="contents">
+      <section
+        data-testid="presence-panel"
       aria-label={t('collab.presence.title')}
       className="mt-6 rounded-2xl border border-neutral-200/70 bg-white/60 p-4 backdrop-blur dark:border-neutral-700/60 dark:bg-neutral-900/50"
     >
@@ -185,6 +187,7 @@ export function PresencePanelView({
           {t('collab.presence.hide')}
         </label>
       )}
-    </section>
+      </section>
+    </MotionSurface>
   )
 }

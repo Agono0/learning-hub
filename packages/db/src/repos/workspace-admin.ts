@@ -20,7 +20,7 @@
  * - seat-affecting actions (accept, revoke, domain join) go through the one
  *   seat counter in core (ENT-004 rule 1), never a local re-count.
  */
-import { and, desc, eq, gt, isNull } from 'drizzle-orm'
+import { and, desc, eq, gt, isNull, ne } from 'drizzle-orm'
 import { bumpWorkspaceAccessRevision } from './workspace-access'
 import {
   decideCustomRoleCreate,
@@ -29,6 +29,8 @@ import {
   decideEmptyWorkspaceDelete,
   decideInviteAccept,
   decideInviteCreate,
+  decideInviteExtend,
+  decideInviteList,
   decideInviteResend,
   decideInviteRevoke,
   decideJoinSwitch,
@@ -45,12 +47,20 @@ import {
   roleCan,
   workspaceCreatedResponse,
   INVITE_TOKEN_PREFIX,
+  type InviteListRow,
   type WorkspaceAuditAction,
 } from '@learning-hub/core/workspace'
 import { countSeats, type SeatSubject } from '@learning-hub/core/plans'
 import { sha256Hex } from '@learning-hub/core/crypto-sync'
 import { getDb, type LearningHubDB } from '../index'
+import {
+  RateLimitedError,
+  assertInviteSeat,
+  evaluateInviteRateLimit,
+  inviteHourWindow,
+} from './invites'
 import { ValidationError } from '../review-service'
+import { appendAuditEvent, loadMemberCapabilities } from './workspace-audit-trail'
 import {
   workspaceAuditLog,
   workspaceDeletions,
@@ -61,6 +71,7 @@ import {
   workspaceSettings,
   workspaceSlugRedirects,
   workspaces,
+  accessGrants,
 } from '../schema'
 
 /** id helper: url-safe, unguessable enough for registry rows. */
@@ -91,20 +102,36 @@ function writeAudit(
     at?: string
   },
 ): void {
-  tx.insert(workspaceAuditLog)
-    .values({
-      workspaceId: entry.workspaceId,
-      actor: entry.actor,
-      action: entry.action,
-      target: entry.target,
-      oldValue: entry.oldValue ?? null,
-      newValue: entry.newValue ?? null,
-      at: entry.at ?? new Date().toISOString(),
-    })
-    .run()
+  appendAuditEvent(tx, {
+    workspaceId: entry.workspaceId,
+    actor: entry.actor,
+    action: entry.action,
+    target: entry.target,
+    oldValue: entry.oldValue ?? null,
+    newValue: entry.newValue ?? null,
+    at: entry.at,
+    // A system actor names the job it ran as (PRM-044 rule 4); the action is the job's name here.
+    surfaceDetail: entry.actor === 'system' ? entry.action : undefined,
+  })
 }
 
 /** Active owner count inside a transaction (the last-owner guards read this). */
+function adminCountExcept(tx: LearningHubDB, workspaceId: string, exceptId: string): number {
+  return tx
+    .select({ id: workspaceMembers.id })
+    .from(workspaceMembers)
+    .where(
+      and(
+        eq(workspaceMembers.workspaceId, workspaceId),
+        eq(workspaceMembers.role, 'admin'),
+        eq(workspaceMembers.state, 'active'),
+        isNull(workspaceMembers.removedAt),
+        ne(workspaceMembers.id, exceptId),
+      ),
+    )
+    .all().length
+}
+
 function ownerCount(tx: LearningHubDB, workspaceId: string): number {
   return tx
     .select({ id: workspaceMembers.id })
@@ -144,7 +171,9 @@ function requireCapability(
   const actor = requireMember(tx as unknown as LearningHubDB, workspaceId, actorId)
   if (actor.state !== 'active')
     throw new ValidationError('a suspended or removed member cannot act')
-  if (!roleCan({ baseRole: actor.role as never }, capability)) {
+  // Built-in and custom roles resolve the same way (ADX-002): a custom role id is not a base role.
+  const held = loadMemberCapabilities(workspaceId, actorId, { db: tx }).capabilities
+  if (!held.includes(capability)) {
     throw new ValidationError(`your role does not include "${capability}"`)
   }
   return actor
@@ -429,6 +458,11 @@ export function changeMemberRole(
       target: { ...target, lastActivityDate: target.lastActivityDate, joinedAt: target.joinedAt },
       newRole: input.newRole,
       ownerCount: ownerCount(tx as unknown as LearningHubDB, input.workspaceId),
+      otherAdminCount: adminCountExcept(
+        tx as unknown as LearningHubDB,
+        input.workspaceId,
+        input.memberId,
+      ),
     })
     if (!decision.ok) throw new ValidationError(decision.reason)
     tx.update(workspaceMembers)
@@ -439,7 +473,7 @@ export function changeMemberRole(
     writeAudit(tx as unknown as LearningHubDB, {
       workspaceId: input.workspaceId,
       actor: input.actorId,
-      action: 'member.role.changed',
+      action: decision.audit.action,
       target: input.memberId,
       oldValue: decision.audit.oldRole,
       newValue: decision.audit.newRole,
@@ -490,6 +524,17 @@ export function removeMember(
     tx.update(workspaceMembers)
       .set({ removedAt: now, removalBranch: input.branch, state: 'active', updatedAt: Date.now() })
       .where(eq(workspaceMembers.id, input.memberId))
+      .run()
+    // PRM-104 rule 2: the person's page grants go in the same transaction, so a rejoin starts
+    // from no access. Their audit events stay.
+    tx.delete(accessGrants)
+      .where(
+        and(
+          eq(accessGrants.workspaceId, input.workspaceId),
+          eq(accessGrants.principalKind, 'user'),
+          eq(accessGrants.principalId, input.memberId),
+        ),
+      )
       .run()
     bumpAccess(tx, input.workspaceId)
     writeAudit(tx as unknown as LearningHubDB, {
@@ -654,12 +699,16 @@ export function setWorkspaceSetting(
   const db = opts.db ?? getDb()
   const now = opts.now ?? new Date().toISOString()
   return db.transaction((tx) => {
-    requireCapability(
+    const settingActor = requireCapability(
       tx as unknown as LearningHubDB,
       input.workspaceId,
       input.actorId,
       'settings.workspace',
     )
+    // PRM-039 rule 1: read auditing changes what people expect, so only an owner turns it on or off.
+    if (input.key === 'auditReads' && settingActor.role !== 'owner') {
+      throw new ValidationError('only the workspace owner can change read auditing')
+    }
     const ws = tx.select().from(workspaces).where(eq(workspaces.id, input.workspaceId)).get()
     if (!ws) throw new ValidationError(`no workspace ${input.workspaceId}`)
     const current = tx
@@ -706,6 +755,17 @@ export function setWorkspaceSetting(
       newValue: input.value,
       at: now,
     })
+    if (input.key === 'auditReads' && input.value === true && current?.value !== true) {
+      writeAudit(tx as unknown as LearningHubDB, {
+        workspaceId: input.workspaceId,
+        actor: input.actorId,
+        action: 'audit.reads_enabled',
+        target: input.workspaceId,
+        oldValue: current?.value ?? false,
+        newValue: true,
+        at: now,
+      })
+    }
     return { key: input.key, value: input.value }
   })
 }
@@ -942,7 +1002,7 @@ export function deleteEmptyWorkspace(
  */
 export function createInvite(
   input: { workspaceId: string; actorId: string; email: string; role: string; expiryDays?: number },
-  opts: { db?: LearningHubDB; now?: string } = {},
+  opts: { db?: LearningHubDB; now?: string; seatLimit?: number | null } = {},
 ) {
   const db = opts.db ?? getDb()
   const now = opts.now ?? new Date().toISOString()
@@ -979,6 +1039,42 @@ export function createInvite(
     pendingInvite: !!pending,
   })
   if (!decision.ok) throw new ValidationError(decision.reason)
+  // PRM-025: every attempt counts against the rate counters, decided or not
+  // (rule 2), and PRM-029 rule 1 holds seats for live pending invites.
+  const rate = evaluateInviteRateLimit(
+    { workspaceId: input.workspaceId, actorId: input.actorId },
+    { db, now },
+  )
+  if (!rate.ok) {
+    // Rule 6: one denial audit per hour per principal, never one per request.
+    const deniedThisHour = db
+      .select({ id: workspaceAuditLog.id })
+      .from(workspaceAuditLog)
+      .where(
+        and(
+          eq(workspaceAuditLog.workspaceId, input.workspaceId),
+          eq(workspaceAuditLog.actor, input.actorId),
+          eq(workspaceAuditLog.action, 'denied'),
+          gt(workspaceAuditLog.at, inviteHourWindow(now)),
+        ),
+      )
+      .get()
+    if (!deniedThisHour) {
+      writeAudit(db, {
+        workspaceId: input.workspaceId,
+        actor: input.actorId,
+        action: 'denied',
+        target: 'invite.create',
+        newValue: { reason: 'rate_limited' },
+        at: now,
+      })
+    }
+    throw new RateLimitedError(rate.retryAfterSeconds)
+  }
+  assertInviteSeat(
+    { workspaceId: input.workspaceId, seatLimit: opts.seatLimit ?? null },
+    { db, now },
+  )
   return db.transaction((tx) => {
     requireCapability(
       tx as unknown as LearningHubDB,
@@ -1052,17 +1148,17 @@ export function resendInvite(
       resendCount: invite.resendCount,
       resendsTodayInWorkspace: resentToday,
       now,
+      lastSentAt: invite.lastSentAt,
       revokedAt: invite.revokedAt,
       acceptedAt: invite.acceptedAt,
     })
     if (!decision.ok) throw new ValidationError(decision.reason)
-    const { token, tokenHash } = mintInviteToken()
+    // PRM-022 rule 3: the SAME token goes out again, so the stored hash and
+    // the expiry (PRM-024 rule 1) both stay as they are.
     tx.update(workspaceInvites)
       .set({
-        tokenHash,
         resendCount: invite.resendCount + 1,
         lastSentAt: now,
-        expiresAt: decision.newExpiresAt,
       })
       .where(eq(workspaceInvites.id, invite.id))
       .run()
@@ -1071,10 +1167,10 @@ export function resendInvite(
       actor: input.actorId,
       action: 'invite.resent',
       target: invite.id,
-      newValue: { resendCount: invite.resendCount + 1, expiresAt: decision.newExpiresAt },
+      newValue: { resendCount: invite.resendCount + 1 },
       at: now,
     })
-    return { inviteId: invite.id, token, expiresAt: decision.newExpiresAt }
+    return { inviteId: invite.id, expiresAt: invite.expiresAt }
   })
 }
 
@@ -1131,7 +1227,7 @@ export function revokeInvite(
  */
 export function acceptInvite(
   input: { token: string; signedInEmail: string | null; acceptedBy: string },
-  opts: { db?: LearningHubDB; now?: string } = {},
+  opts: { db?: LearningHubDB; now?: string; seatLimit?: number | null } = {},
 ) {
   const db = opts.db ?? getDb()
   const now = opts.now ?? new Date().toISOString()
@@ -1174,6 +1270,28 @@ export function acceptInvite(
       alreadyMemberUnderAnotherAddress: !!already,
     })
     if (!decision.ok) throw new ValidationError(decision.reason)
+    if (decision.outcome !== 'already-accepted') {
+      // PRM-029 rule 5: a seat may have been taken between invite and
+      // acceptance, so the guard runs again here.
+      assertInviteSeat(
+        {
+          workspaceId: invite.workspaceId,
+          seatLimit: opts.seatLimit ?? null,
+          excludingInviteId: invite.id,
+        },
+        { db: tx as unknown as LearningHubDB, now },
+      )
+    }
+    if (decision.outcome === 'already-accepted' && already) {
+      // PRM-021 rule 5: the second accept from another browser returns the
+      // same grant and writes nothing.
+      return {
+        memberId: already.id,
+        workspaceId: invite.workspaceId,
+        role: invite.role,
+        outcome: decision.outcome,
+      }
+    }
     const memberId = newId()
     tx.insert(workspaceMembers)
       .values({
@@ -1254,10 +1372,18 @@ export function registerDomain(
  * Record a verification result (INV-004 rule 2). The DNS/file proof itself
  * is hosted work; this stores the outcome with its date and method so the
  * admin screen can show it and the join switch can read it.
+ *
+ * The capability check is the same one registerDomain and setDomainJoinEnabled
+ * make (settings.domains, through requireCapability), because recording a
+ * domain as verified is what lets an unverified domain start admitting people:
+ * without it any signed-in principal could vouch for any workspace's domain.
+ * The audit row names the member who recorded it rather than "system", since a
+ * person is now the one asserting it.
  */
 export function markDomainVerified(
   input: {
     workspaceId: string
+    actorId: string
     domainId: string
     method: 'dns-txt' | 'well-known-file'
     ok: boolean
@@ -1267,6 +1393,12 @@ export function markDomainVerified(
   const db = opts.db ?? getDb()
   const now = opts.now ?? new Date().toISOString()
   return db.transaction((tx) => {
+    requireCapability(
+      tx as unknown as LearningHubDB,
+      input.workspaceId,
+      input.actorId,
+      'settings.domains',
+    )
     const row = tx
       .select()
       .from(workspaceDomains)
@@ -1289,7 +1421,7 @@ export function markDomainVerified(
     if (input.ok) {
       writeAudit(tx as unknown as LearningHubDB, {
         workspaceId: input.workspaceId,
-        actor: 'system',
+        actor: input.actorId,
         action: 'domain.verified',
         target: input.domainId,
         newValue: { method: input.method },
@@ -1448,4 +1580,191 @@ export function listWorkspaceAudit(
     .orderBy(desc(workspaceAuditLog.at))
     .limit(opts.limit ?? 100)
     .all()
+}
+
+// ─── Reads the admin console needs ──────────────────────────────────────────
+//
+// These are reads the panels cannot get from any existing function: which member row the
+// signed-in person is, what a workspace's join domains currently say, and whether a delete is
+// already scheduled. No rules live here; each one is a projection of rows another function writes.
+
+/**
+ * The member row a session acts as (ADX-001). The admin panels act as the signed-in person, so
+ * they need this row rather than a "which member are you" picker: `null` means the actor holds no
+ * live seat in this workspace, and every admin action will refuse.
+ */
+export function memberIdForActor(
+  workspaceId: string,
+  actorId: string,
+  opts: { db?: LearningHubDB } = {},
+): string | null {
+  const db = opts.db ?? getDb()
+  const row = db
+    .select({ id: workspaceMembers.id })
+    .from(workspaceMembers)
+    .where(
+      and(
+        eq(workspaceMembers.workspaceId, workspaceId),
+        eq(workspaceMembers.actorId, actorId),
+        isNull(workspaceMembers.removedAt),
+      ),
+    )
+    .get()
+  return row?.id ?? null
+}
+
+/** Join domains with the state the panel must show: verified when, by which method, and the switch. */
+export function listWorkspaceDomains(workspaceId: string, opts: { db?: LearningHubDB } = {}) {
+  const db = opts.db ?? getDb()
+  return db
+    .select({
+      id: workspaceDomains.id,
+      domain: workspaceDomains.domain,
+      verifiedAt: workspaceDomains.verifiedAt,
+      method: workspaceDomains.method,
+      verificationOk: workspaceDomains.verificationOk,
+      defaultRole: workspaceDomains.defaultRole,
+      joinEnabled: workspaceDomains.joinEnabled,
+      createdAt: workspaceDomains.createdAt,
+    })
+    .from(workspaceDomains)
+    .where(eq(workspaceDomains.workspaceId, workspaceId))
+    .all()
+    .sort((a, b) => a.domain.localeCompare(b.domain))
+}
+
+/** The workspace header the admin console names: identity and state, never content. */
+export function workspaceForAdmin(workspaceId: string, opts: { db?: LearningHubDB } = {}) {
+  const db = opts.db ?? getDb()
+  const row = db
+    .select({
+      id: workspaces.id,
+      name: workspaces.name,
+      slug: workspaces.slug,
+      planId: workspaces.planId,
+      state: workspaces.state,
+      createdAt: workspaces.createdAt,
+    })
+    .from(workspaces)
+    .where(eq(workspaces.id, workspaceId))
+    .get()
+  return row ?? null
+}
+
+/**
+ * The delete that is still running its grace period (ADX-006), so the danger zone can show the
+ * date and offer cancel instead of offering to schedule a second one.
+ */
+export function pendingWorkspaceDeletion(workspaceId: string, opts: { db?: LearningHubDB } = {}) {
+  const db = opts.db ?? getDb()
+  const row = db
+    .select({
+      id: workspaceDeletions.id,
+      scheduledAt: workspaceDeletions.scheduledAt,
+      scheduledFor: workspaceDeletions.scheduledFor,
+      requestedBy: workspaceDeletions.requestedBy,
+    })
+    .from(workspaceDeletions)
+    .where(
+      and(
+        eq(workspaceDeletions.workspaceId, workspaceId),
+        isNull(workspaceDeletions.canceledAt),
+        isNull(workspaceDeletions.completedAt),
+      ),
+    )
+    .get()
+  return row ?? null
+}
+
+// ─── Invite list, extension and link view (L5d, spec 11 PRM-021/022/024) ───
+
+/** The pending and expired invite list for the share dialog (PRM-022 rules 1, 4 and 6). */
+export function listWorkspaceInvites(
+  input: { workspaceId: string; viewerId: string },
+  opts: { db?: LearningHubDB; now?: string } = {},
+) {
+  const db = opts.db ?? getDb()
+  const now = opts.now ?? new Date().toISOString()
+  requireCapability(db, input.workspaceId, input.viewerId, 'members.invite')
+  const rows = db
+    .select({
+      id: workspaceInvites.id,
+      email: workspaceInvites.email,
+      role: workspaceInvites.role,
+      expiresAt: workspaceInvites.expiresAt,
+      lastSentAt: workspaceInvites.lastSentAt,
+      resendCount: workspaceInvites.resendCount,
+      extendedAt: workspaceInvites.extendedAt,
+    })
+    .from(workspaceInvites)
+    .where(
+      and(eq(workspaceInvites.workspaceId, input.workspaceId), isNull(workspaceInvites.revokedAt)),
+    )
+    .all()
+  const members = db
+    .select({ email: workspaceMembers.email })
+    .from(workspaceMembers)
+    .where(
+      and(
+        eq(workspaceMembers.workspaceId, input.workspaceId),
+        eq(workspaceMembers.state, 'active'),
+        isNull(workspaceMembers.removedAt),
+      ),
+    )
+    .all()
+  const joined = new Set(members.map((m) => m.email.toLowerCase()))
+  const view: InviteListRow[] = rows.map((r) => ({
+    ...r,
+    joined: joined.has(r.email.toLowerCase()),
+  }))
+  return decideInviteList(view, now)
+}
+
+/** Extend one invite by seven days, once (PRM-024 rules 3 and 4). */
+export function extendInvite(
+  input: { workspaceId: string; actorId: string; inviteId: string },
+  opts: { db?: LearningHubDB; now?: string } = {},
+) {
+  const db = opts.db ?? getDb()
+  const now = opts.now ?? new Date().toISOString()
+  return db.transaction((tx) => {
+    requireCapability(
+      tx as unknown as LearningHubDB,
+      input.workspaceId,
+      input.actorId,
+      'members.invite',
+    )
+    const invite = tx
+      .select()
+      .from(workspaceInvites)
+      .where(
+        and(
+          eq(workspaceInvites.workspaceId, input.workspaceId),
+          eq(workspaceInvites.id, input.inviteId),
+        ),
+      )
+      .get()
+    if (!invite) throw new ValidationError(`no invite ${input.inviteId}`)
+    const decision = decideInviteExtend({
+      expiresAt: invite.expiresAt,
+      extendedAt: invite.extendedAt,
+      revokedAt: invite.revokedAt,
+      acceptedAt: invite.acceptedAt,
+      now,
+    })
+    if (!decision.ok) throw new ValidationError(decision.reason)
+    tx.update(workspaceInvites)
+      .set({ expiresAt: decision.newExpiresAt, extendedAt: now })
+      .where(eq(workspaceInvites.id, invite.id))
+      .run()
+    writeAudit(tx as unknown as LearningHubDB, {
+      workspaceId: input.workspaceId,
+      actor: input.actorId,
+      action: 'invite.extended',
+      target: invite.id,
+      newValue: { expiresAt: decision.newExpiresAt },
+      at: now,
+    })
+    return { inviteId: invite.id, expiresAt: decision.newExpiresAt }
+  })
 }

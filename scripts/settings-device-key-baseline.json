@@ -1,0 +1,19 @@
+{
+  "calendar.weekend": "The setting is the intent and the surface is missing: no grid shades weekend days yet. Stays until a calendar renders them.",
+  "calendar.weekend-auto": "The setting is the intent and the surface is missing: no scheduler skips weekends yet. Stays until one does.",
+  "calendar.hijri": "The setting is the intent and the surface is missing: no screen renders a hijri date yet, so this stays until one does. Not a dead key to delete.",
+  "practice.method": "The setting is the intent and the surface is missing: no practice engine reads the method yet. Stays until one does.",
+  "practice.city": "The setting is the intent and the surface is missing: prayer times are not computed yet. Stays until they are.",
+  "practice.ramadan-from": "The setting is the intent and the surface is missing: no seasonal window uses it yet. Stays until one does.",
+  "practice.ramadan-to": "The setting is the intent and the surface is missing: no seasonal window uses it yet. Stays until one does.",
+  "study.new-cards-per-day": "The setting is the intent and the surface is missing: the queue builder uses its own cap instead of this value. Stays until the queue reads it.",
+  "sync.backup-reminder": "The setting is the intent and the surface is missing: nothing schedules the reminder yet. Stays until something does.",
+  "discovery.enabled": "The setting is the intent and the consumer is missing: the discovery panel drives the controller it is handed and never reads this stored value, so the value is written and nothing acts on it. Stays until the shell hands the controller in and reads the stored state to start it.",
+  "discovery.advertise": "The setting is the intent and the consumer is missing: the discovery panel drives the controller it is handed and never reads this stored value, so the value is written and nothing acts on it. Stays until the shell hands the controller in and reads the stored state to start it.",
+  "discovery.background-scan": "The setting is the intent and the consumer is missing: the discovery panel drives the controller it is handed and never reads this stored value, so the value is written and nothing acts on it. Stays until the shell hands the controller in and reads the stored state to start it.",
+  "discovery.advertise-screen-off": "The setting is the intent and the consumer is missing: the discovery panel drives the controller it is handed and never reads this stored value, so the value is written and nothing acts on it. Stays until the shell hands the controller in and reads the stored state to start it.",
+  "discovery.stealth": "The setting is the intent and the consumer is missing: the discovery panel drives the controller it is handed and never reads this stored value, so the value is written and nothing acts on it. Stays until the shell hands the controller in and reads the stored state to start it.",
+  "discovery.instance-name": "The setting is the intent and the consumer is missing: the advertised name comes from the service the shell builds, not from this stored value. Stays until the shell reads it to name the service.",
+  "sync.session-budget-bytes": "The setting is the intent and the consumer is missing: no session reads the budget yet, so the value is stored and unused. Stays until the session applies it.",
+  "sync.attachments-on-demand": "The setting is the intent and the consumer is missing: the session does not decide attachment transfer from it yet. Stays until it does."
+}

@@ -1,6 +1,19 @@
-import { describe, expect, it } from 'vitest'
-import { GET, POST } from '../src/server/handlers/cognitive/interleaving/route'
+import { mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { beforeAll, describe, expect, it } from 'vitest'
 import { OwnerRequest as Request } from './helpers/principal'
+
+// An isolated temp database, like the other route suites. Without it the test paired its owner in
+// the shared default database and died with SQLITE_BUSY when another worker held the lock.
+process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-interleaving-')), 'api.db')
+
+let GET: typeof import('../src/server/handlers/cognitive/interleaving/route').GET
+let POST: typeof import('../src/server/handlers/cognitive/interleaving/route').POST
+
+beforeAll(async () => {
+  ;({ GET, POST } = await import('../src/server/handlers/cognitive/interleaving/route'))
+})
 
 describe('/api/cognitive/interleaving endpoint', () => {
   it('GET returns sample interleaving optimization schedule', async () => {

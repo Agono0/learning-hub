@@ -1,5 +1,11 @@
 import { z } from 'zod'
-import { deleteScene, ensureBuiltinScenes, listScenes, saveScene } from '@learning-hub/db'
+import {
+  deleteScene,
+  ensureBuiltinScenes,
+  listHiddenSceneIds,
+  listScenes,
+  saveScene,
+} from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
@@ -8,7 +14,9 @@ export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req)
   ensureBuiltinScenes()
   const rows = listScenes()
-  return Response.json({ scenes: rows })
+  // Which of them the list leaves out (AMB-14102 rule 1): the client needs the
+  // ids to filter and to count, and one field keeps both from drifting.
+  return Response.json({ scenes: rows, hidden: listHiddenSceneIds() })
 })
 
 /**
