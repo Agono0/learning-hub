@@ -38,11 +38,17 @@ export const GET = withRoute(async (req: Request) => {
         createdAt: r.createdAt,
         status: r.status,
         formVersionId: r.formVersionId,
+        prefill: r.prefill ?? null,
       })
     if (!page.nextCursor) break
     cursor = page.nextCursor
   }
-  const fields = listFormFields(id).map((f) => ({ id: f.id, label: f.label }))
+  // FPF-002 rule 7: a column per allow-listed field, so the marks stay readable.
+  const fields = listFormFields(id).map((f) => ({
+    id: f.id,
+    label: f.label,
+    prefillable: f.rules.prefill === true && !f.readOnly,
+  }))
   const body = responsesToCsv(fields, rows, {
     filterNote: status ? `status=${status}` : undefined,
     includeVersion: includeVersion === '1',

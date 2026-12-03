@@ -4768,6 +4768,9 @@ export const formSubmissions = table(
     startedAt: text('started_at'),
     submittedBy: text('submitted_by').$type<'person' | 'timeout'>(),
     extensionMinutes: integer('extension_minutes'),
+    /** FPF-002 rule 3: which prefilled fields the person changed. Marks only; the
+     * prefilled original is never stored (rule 6). Null when nothing was prefilled. */
+    prefill: text('prefill', { mode: 'json' }).$type<Record<string, { changed: boolean }> | null>(),
     createdAt: text('created_at').notNull(),
   },
   (t) => [

@@ -283,6 +283,7 @@ import { vacationMigration } from './430-vacation-mode'
 import { reviewApprovalsMigration } from './527-review-approvals'
 import { digestRunsMigration } from './526-digest-runs'
 import { digestDeliveriesMigration } from './529-digest-deliveries'
+import { formPrefillMigration } from './530-form-prefill'
 import { oneResponsePerMigration } from './493-one-response-per'
 import { sitePageLanguagesMigration } from './466-site-page-languages'
 import { formAttemptsMigration } from './494-form-attempts'
@@ -651,6 +652,8 @@ export const MIGRATIONS: readonly Migration[] = [
   examAttemptDiacriticsPolicyMigration,
   // Digest deliveries (spec 09 COL-039 rule 5), number 529.
   digestDeliveriesMigration,
+  // Form prefill marks (spec 14.15 FPF-002 rule 3), number 530.
+  formPrefillMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

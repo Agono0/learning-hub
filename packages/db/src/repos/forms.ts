@@ -350,6 +350,8 @@ export interface SubmitInput {
   startedAt?: string | null
   submittedBy?: 'person' | 'timeout' | null
   extensionMinutes?: number | null
+  /** FPF-002 rule 3: marks for prefilled fields only, never the prefilled values. */
+  prefill?: Record<string, { changed: boolean }> | null
 }
 
 export type SubmitOutcome =
@@ -419,6 +421,7 @@ function insertSubmission(input: SubmitInput, now: string, db: LearningHubDB): F
     startedAt: input.startedAt ?? null,
     submittedBy: input.submittedBy ?? null,
     extensionMinutes: input.extensionMinutes ?? null,
+    prefill: input.prefill ?? null,
     createdAt: now,
   }
   db.insert(formSubmissions).values(row).run()
