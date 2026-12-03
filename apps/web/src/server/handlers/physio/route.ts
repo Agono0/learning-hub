@@ -9,9 +9,11 @@ import {
 } from '@learning-hub/core'
 import { deletePhysioLog, getPhysioInsights, upsertPhysioLog } from '@learning-hub/db'
 import { jsonError, readJson, tzOffsetSchema, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 /** GET /api/physio?bedtime=23&history=200: history (default 120 rows) + correlation insights from real data. */
-export async function GET(req: Request) {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const url = new URL(req.url)
   const bedtimeHour = Number.parseInt(url.searchParams.get('bedtime') ?? '23', 10)
   // `history` pages the table without changing the insights, which always use the latest 120 days.
@@ -19,7 +21,7 @@ export async function GET(req: Request) {
   const historyLimit = Number.isFinite(asked) ? Math.min(Math.max(asked, 1), 2000) : undefined
   const result = getPhysioInsights({ bedtimeHour, historyLimit })
   return Response.json(result)
-}
+})
 
 /** A nullable, optional number held to the shared range for one field. */
 const limited = (field: keyof typeof PHYSIO_LIMITS) => {
@@ -65,6 +67,7 @@ const physioPostSchema = z
  * A null or missing value leaves the stored field unchanged; `clear` lists fields to empty.
  */
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, physioPostSchema)
   const { log, created } = upsertPhysioLog(body)
   return Response.json({ log, created }, { status: created ? 201 : 200 })
@@ -75,6 +78,7 @@ export const POST = withRoute(async (req: Request) => {
  * 404 when there is none, 400 for a missing or invalid date).
  */
 export const DELETE = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const date = calendarDay.safeParse(new URL(req.url).searchParams.get('date'))
   if (!date.success) return jsonError(400, 'date must be a valid YYYY-MM-DD day.')
   if (!deletePhysioLog(date.data)) return jsonError(404, 'No log for that date.')

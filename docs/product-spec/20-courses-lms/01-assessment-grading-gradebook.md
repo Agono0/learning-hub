@@ -183,7 +183,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Sou
 ### LMS-008 Gradebook categories, weights and periods
 
 - **Parent / sub-features:** area 20 course.
-- **What it does:** A course gradebook groups items in categories with weights and shows a total. Grading periods can limit what counts.
+- **What it does:** A course gradebook groups items in categories with weights and shows a total. Grading periods can limit what counts. When periods are defined but no item falls in any of them, the total covers all items.
 - **Rules and edge cases:**
   1. Aggregation methods are explicit and shown to the teacher.
   2. Excluded items do not count.
@@ -201,7 +201,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Sou
   - [x] Skip versus zero changes the total as stated.
 - **Test plan:** Unit tests with worked examples we compute ourselves.
 - **Sources:** Moodle gradebook in `../research/moodle-inventory-02-gradebook-scorm-lti.md` (GPL, ideas only, unexecuted) and Canvas periods in `../research/canvas-inventory-02-gradebook-periods.md` (both AGPL or GPL, ideas only, unexecuted). Vendor worked numbers are not our validation.
-- **Baseline:** [ ] Not present.
+- **Baseline:** `[x]` implemented in `packages/core/src/grading/gradebook.ts`.
 - **Arabic and RTL:** Numbers follow the numeral setting. Percent formatting is locale-aware.
 
 ### LMS-009 Interoperability: SCORM and LTI as a bounded decision
