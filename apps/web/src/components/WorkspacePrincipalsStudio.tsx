@@ -17,13 +17,14 @@
  * Like the other admin screens it asks which workspace is being managed; the
  * API enforces the capability on the signed-in member.
  */
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { createTranslator } from '@learning-hub/core'
 import { grantableRoles } from '@learning-hub/core/access'
 import { type BuiltinRole, type PrincipalState } from '@learning-hub/core/workspace'
 import { Badge, Button, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
 import { PrincipalChip } from '@/components/PrincipalChip'
 import { FocusTrap } from '@/ui/FocusTrap'
+import { useModalOverlay } from '@/lib/modal-overlay'
 import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet, apiSend } from '@/lib/transport'
 
@@ -62,6 +63,11 @@ export function WorkspacePrincipalsStudio() {
   // PRM-103 rule 1: the removal dialog needs a target before confirm enables.
   const [removing, setRemoving] = useState<PrincipalRow | null>(null)
   const [reassignTo, setReassignTo] = useState('')
+  // Removing someone's access is a modal confirmation: the trap contains the keyboard, and the
+  // overlay takes body scroll and marks the members list behind it inert so a screen reader
+  // cannot read or tab into it mid-grant.
+  const removalRef = useRef<HTMLDivElement | null>(null)
+  useModalOverlay(removalRef, removing !== null)
   const [branch, setBranch] = useState<'transfer' | 'archive' | 'delete'>('transfer')
 
   useEffect(() => {
@@ -236,7 +242,7 @@ export function WorkspacePrincipalsStudio() {
         </ul>
       )}
       {removing ? (
-        <FocusTrap onEscape={() => setRemoving(null)}>
+        <FocusTrap nodeRef={removalRef} onEscape={() => setRemoving(null)}>
           <div
             role="dialog"
             aria-modal="true"
