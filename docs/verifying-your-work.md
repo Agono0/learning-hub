@@ -49,11 +49,10 @@ workspaces - `apps/web`, `packages/core`, `packages/db`, `packages/ai-adapters`,
 `apps/mcp` and `apps/server` - resolve the root `node_modules/.bin/tsc`: the root `package.json`
 declares `typescript: npm:@typescript/typescript6@^6.0.2`, `apps/web` declares the same pin itself,
 and the others inherit it. That is a caret range and not a version, so what
-`node_modules/.bin/tsc -v` prints inside the package you are running is the only number to quote
-(6.0.3 is what an install of this manifest resolved when this was written).
-`apps/extension` and `apps/worker` declare `^7.0.2` and carry their own
-`node_modules/typescript`, so they run the native binary, which
-replaces the process image and never sees `NODE_OPTIONS`. The `tests/e2e` tail that
+`node_modules/.bin/tsc -v` prints inside the package you are running is the only number to quote;
+6.0.3 is what an install of this manifest resolved when this was written. `apps/extension` and
+`apps/worker` declare `^7.0.2` and carry their own `node_modules/typescript`, so they run the native
+binary, which replaces the process image and never sees `NODE_OPTIONS`. The `tests/e2e` tail that
 `npm run typecheck` ends with runs on the root's JavaScript compiler too.
 
 A binary you invoke yourself is not the package script. `node_modules/.bin/tsc -p tsconfig.json
