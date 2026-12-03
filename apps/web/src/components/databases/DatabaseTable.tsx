@@ -21,6 +21,7 @@ import {
   propertySpec,
   danglingRelations,
   relationLabels,
+  relationTargets,
   resolveButtonRun,
   type DatabaseProperty,
   type DatabaseRow,
@@ -34,6 +35,9 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { DatabaseBoard } from './DatabaseBoard'
 import { DatabaseList } from './DatabaseList'
 import { DatabaseCellEditor } from './DatabaseCellEditor'
+import { DatabaseDanglingRepair } from './DatabaseDanglingRepair'
+import { DatabaseRelationSourcesToggle } from './DatabaseRelationSources'
+import { useRelationChoices } from './useRelationChoices'
 import { DatabaseCheckbox } from './DatabaseCheckbox'
 import { useGridEdit } from './useGridEdit'
 import { useConfirm } from '@/components/ui/use-confirm'
@@ -61,49 +65,6 @@ function inlineControl(property: DatabaseProperty): boolean {
     property.type === 'created_time' ||
     property.type === 'edited_time'
   )
-}
-
-/**
- * The live rows of every database a relation property points at, keyed by database id (DBS-120).
- *
- * The picker offers these as its choices, so a pick can only ever name a live row: a reference
- * that is already dangling can be repaired, never created. Each target database is read once per
- * mounted grid; a failure leaves that property's list empty and the editor says so.
- */
-function useRelationChoices(database: DatabaseState) {
-  const [choices, setChoices] = useState<Record<string, { id: string; title: string }[]>>({})
-  const wanted = useMemo(
-    () => [
-      ...new Set(
-        database.properties
-          .filter((property) => property.type === 'relation')
-          .map((property) => property.config.relationId)
-          .filter((id): id is string => typeof id === 'string' && id.length > 0),
-      ),
-    ],
-    [database.properties],
-  )
-  useEffect(() => {
-    let cancelled = false
-    for (const id of wanted) {
-      if (choices[id]) continue
-      void fetch(`/api/databases/${id}/query?limit=200`)
-        .then((response) => (response.ok ? response.json() : null))
-        .then((body: { rows?: { id: string; title?: string }[] } | null) => {
-          if (cancelled || !body?.rows) return
-          const rows = body.rows
-          setChoices((previous) => ({
-            ...previous,
-            [id]: rows.map((row) => ({ id: row.id, title: row.title ?? '' })),
-          }))
-        })
-        .catch(() => undefined)
-    }
-    return () => {
-      cancelled = true
-    }
-  }, [wanted, choices])
-  return choices
 }
 
 export function DatabaseTable({
@@ -494,30 +455,69 @@ export function DatabaseTable({
                     {p.type === 'relation'
                       ? (() => {
                           const value = cellValue(row, p)
-                          const dangling = danglingRelations(
-                            value,
-                            new Set(rowTitles.keys()),
-                          ).length
                           return (
                             <>
                               {relationLabels(value, rowTitles)
                                 .map((ref) => ref.label || t('database.views.relationMissing'))
                                 .join(', ')}
-                              {dangling > 0 && (
-                                <span
-                                  data-testid="relation-dangling-badge"
-                                  className="ms-1 inline-block rounded-full bg-amber-100 px-1.5 text-xs text-amber-900"
-                                  title={t('database.views.relationDangling', { count: dangling })}
-                                >
-                                  {dangling}
-                                </span>
-                              )}
                             </>
                           )
                         })()
                       : cellText(row, p, locale, fmt.numerals, cellDate)}
                   </button>
                 ))}
+              {p.type === 'relation' &&
+                (() => {
+                  const value = cellValue(row, p)
+                  const live = new Set(rowTitles.keys())
+                  const danglingIds = danglingRelations(value, live)
+                  const targets = relationTargets(value).filter((id) => live.has(id))
+                  if (danglingIds.length === 0 && targets.length === 0) return null
+                  return (
+                    <div className="mt-0.5 flex flex-wrap items-center gap-1">
+                      {danglingIds.length > 0 && (
+                        <>
+                          <span
+                            data-testid="relation-dangling-badge"
+                            className="inline-block rounded-full bg-amber-100 px-1.5 text-xs text-amber-900"
+                            title={t('database.views.relationDangling', {
+                              count: danglingIds.length,
+                            })}
+                          >
+                            {danglingIds.length}
+                          </span>
+                          <DatabaseDanglingRepair
+                            databaseId={database.id}
+                            workspaceId={database.workspaceId}
+                            rowId={row.id}
+                            propertyId={p.id}
+                            dangling={danglingIds}
+                            choices={
+                              p.config.relationId ? (relationChoices[p.config.relationId] ?? []) : []
+                            }
+                            onRepaired={(next) => {
+                              // The route already wrote the repair; reload so every cell and the
+                              // badge read the stored value instead of a local guess.
+                              if (changed) changed()
+                              else void edit(row.id, p.id, next)
+                            }}
+                            t={t}
+                          />
+                        </>
+                      )}
+                      {targets.length > 0 && (
+                        <DatabaseRelationSourcesToggle
+                          databaseId={database.id}
+                          workspaceId={database.workspaceId}
+                          propertyId={p.id}
+                          targets={targets}
+                          titleOf={(id) => rowTitles.get(id) ?? ''}
+                          t={t}
+                        />
+                      )}
+                    </div>
+                  )
+                })()}
             </div>
             {grid.enabled &&
               anchor?.rowId === row.id &&

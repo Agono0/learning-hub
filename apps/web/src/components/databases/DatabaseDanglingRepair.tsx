@@ -1,6 +1,7 @@
 'use client'
 import React, { useState } from 'react'
 import type { Translator } from '@learning-hub/core/i18n/index'
+import { repairDanglingRelation } from '@/lib/databases-api'
 
 /**
  * Repair a dangling relation reference (DBS-120 rule 6).
@@ -12,6 +13,7 @@ import type { Translator } from '@learning-hub/core/i18n/index'
  */
 export function DatabaseDanglingRepair({
   databaseId,
+  workspaceId,
   rowId,
   propertyId,
   dangling,
@@ -20,6 +22,7 @@ export function DatabaseDanglingRepair({
   t,
 }: {
   databaseId: string
+  workspaceId: string
   rowId: string
   propertyId: string
   dangling: readonly string[]
@@ -35,13 +38,13 @@ export function DatabaseDanglingRepair({
     setBusy(true)
     setError('')
     try {
-      const response = await fetch(`/api/databases/${databaseId}/relations`, {
-        method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ propertyId, rowId, danglingId, replacement }),
+      const body = await repairDanglingRelation(databaseId, workspaceId, {
+        propertyId,
+        rowId,
+        danglingId,
+        replacement,
       })
-      const body = (await response.json().catch(() => null)) as { value?: string[] } | null
-      if (!response.ok || !body?.value) {
+      if (!body?.value) {
         setError(t('database.relation.repairFailed'))
         return
       }
