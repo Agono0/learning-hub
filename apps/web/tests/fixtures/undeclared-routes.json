@@ -144,6 +144,7 @@
     "api/capture/items/[id]/discard",
     "api/capture/items/[id]/restore",
     "api/capture/items/bulk",
+    "api/capture/link",
     "api/capture/organize/archive",
     "api/capture/organize/bulk",
     "api/capture/organize/bulk/undo",

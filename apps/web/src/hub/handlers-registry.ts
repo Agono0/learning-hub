@@ -1864,3 +1864,5 @@ add('diagnostics/platform-edges', diagnosticsPlatformEdgesRoute)
 add('legal/sub-processors', legalSubProcessorsRoute)
 add('workspaces/session-summary', workspacesSessionSummaryRoute)
 add('workspaces/session-summary/end', workspacesSessionSummaryEndRoute)
+import * as captureLinkRoute from '../server/handlers/capture/link/route'
+add('capture/link', captureLinkRoute)
