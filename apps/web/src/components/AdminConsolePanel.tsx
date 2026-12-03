@@ -149,7 +149,7 @@ export function AdminHealthPanel({ locale = 'en' }: { locale?: string }) {
           </p>
         ) : null}
         {unreadSources.length > 0 ? (
-          <Callout tone="info">
+          <Callout tone="warning">
             {t('admin.health.unread')}{' '}
             {unreadSources.map((key) => t(`admin.health.row.${key}`)).join(dir === 'rtl' ? '، ' : ', ')}
           </Callout>
@@ -370,15 +370,15 @@ export function AdminMemberImportPanel({ locale = 'en' }: { locale?: string }) {
         <p className="text-sm text-neutral-600 text-start dark:text-neutral-300">
           {t('admin.import.body')}
         </p>
-        <Callout tone="info">{t('admin.import.noEmail')}</Callout>
+        <Callout tone="accent">{t('admin.import.noEmail')}</Callout>
         <p className="text-xs text-tertiary text-start">
           {t('admin.import.example')} <code>address,role</code>
         </p>
         <TextArea
+          label={t('admin.import.address')}
           value={csv}
           onChange={(event) => setCsv(event.target.value)}
           rows={6}
-          aria-label={t('admin.import.title')}
           placeholder={'sam@example.com,member\nada@example.com,viewer'}
         />
         <div className="flex flex-wrap items-center gap-2">
@@ -583,9 +583,9 @@ function EndSessionsControl({
             {t('admin.sessions.endConfirm', { name: member.displayName })}
           </p>
           <TextArea
+            label={t('admin.sessions.endReason')}
             rows={2}
             value={reason}
-            placeholder={t('admin.sessions.endReason')}
             onChange={(event) => setReason(event.target.value)}
           />
           <div className="flex flex-wrap gap-2">
