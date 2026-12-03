@@ -159,11 +159,14 @@ export function VaultPanel({
           <div className="flex flex-wrap gap-2">
             <a
               className={linkBtn}
-              href={`/p/canvas?workspaceId=${encodeURIComponent(workspaceId)}`}
+              href={`/pages/canvas?workspaceId=${encodeURIComponent(workspaceId)}`}
             >
               {t('vault.canvases.link')}
             </a>
-            <a className={linkBtn} href={`/p/print?workspaceId=${encodeURIComponent(workspaceId)}`}>
+            <a
+              className={linkBtn}
+              href={`/pages/print?workspaceId=${encodeURIComponent(workspaceId)}`}
+            >
               {t('vault.print.link')}
             </a>
           </div>

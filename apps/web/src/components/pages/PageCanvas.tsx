@@ -447,7 +447,7 @@ export function PageCanvas() {
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-semibold">{t('pageCanvas.title')}</h1>
         <div className="flex flex-wrap gap-2">
-          <a className={btn} href={`/p/print?pageId=${encodeURIComponent(pageId)}`}>
+          <a className={btn} href={`/pages/print?pageId=${encodeURIComponent(pageId)}`}>
             {t('pageCanvas.printLink')}
           </a>
           <a className={btn} href="/p">

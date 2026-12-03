@@ -2,7 +2,7 @@
  * Renders one page twice - through the printed sheet and through the public reader - so the pair can
  * be compared side by side on a box where the app server does not come up.
  *
- * What it draws is the real components with fixture blocks: `PrintBlocks` (what `/p/print` puts on
+ * What it draws is the real components with fixture blocks: `PrintBlocks` (what `/pages/print` puts on
  * paper) and `ReaderBlocks` (what `/p/<token>` shows a visitor, after `buildPublicView` shaped the
  * same rows). Both read the same eighteen-kind page, inside the app's own stylesheet compiled by the
  * same Tailwind plugin the app uses.
@@ -159,7 +159,7 @@ const body = renderToStaticMarkup(
       { className: 'pair' },
       column(
         'print',
-        '/p/print -> PrintBlocks (printSheetBlocks over the page body)',
+        '/pages/print -> PrintBlocks (printSheetBlocks over the page body)',
         h(PrintBlocks, { blocks: rows, locale: 'en' }),
       ),
       column(

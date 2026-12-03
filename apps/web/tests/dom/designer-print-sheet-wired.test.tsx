@@ -72,7 +72,7 @@ function reply(body: unknown): Response {
 let printSpy: ReturnType<typeof vi.fn>
 
 beforeEach(() => {
-  window.history.replaceState({}, '', '/p/designer?workspaceId=ws-1&pageId=page-1')
+  window.history.replaceState({}, '', '/pages/designer?workspaceId=ws-1&pageId=page-1')
   window.localStorage.setItem('language.locale', JSON.stringify('en'))
   printSpy = vi.fn()
   Object.defineProperty(window, 'print', { value: printSpy, configurable: true, writable: true })
@@ -112,7 +112,7 @@ describe('the designer reaches its print sheet', () => {
     const printed = await mountDesigner()
     const foot = printed.querySelector('[data-print-address]')
     expect(foot).not.toBeNull()
-    expect(foot!.textContent).toContain('/p/print?pageId=page-1')
+    expect(foot!.textContent).toContain('/pages/print?pageId=page-1')
     expect(foot!.textContent).toContain('workspaceId=ws-1')
   })
 

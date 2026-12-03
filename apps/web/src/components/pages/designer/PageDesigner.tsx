@@ -208,7 +208,7 @@ export function PageDesigner() {
     if (!pageId) return ''
     const query = new URLSearchParams({ pageId, workspaceId })
     const origin = typeof window === 'undefined' ? '' : window.location.origin
-    return `${origin}/p/print?${query.toString()}`
+    return `${origin}/pages/print?${query.toString()}`
   }, [pageId, workspaceId])
 
   const rows = useMemo(() => designerRows(blocks), [blocks])
@@ -536,7 +536,7 @@ export function PageDesigner() {
             actions={{
               export: () => {
                 window.open(
-                  `/p/print?pageId=${encodeURIComponent(page.id)}&workspaceId=${encodeURIComponent(workspaceId)}`,
+                  `/pages/print?pageId=${encodeURIComponent(page.id)}&workspaceId=${encodeURIComponent(workspaceId)}`,
                   '_blank',
                 )
               },
