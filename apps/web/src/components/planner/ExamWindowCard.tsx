@@ -8,8 +8,7 @@
  * exam day, so nothing has to be remembered later. Removing one leaves the plan alone: a window only
  * changes what the badge and the plan do while it covers today.
  */
-import React, { useMemo, useState } from 'react'
-import { createTranslator } from '@learning-hub/core'
+import React, { useState } from 'react'
 import type { PlanWindow } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
 import {
@@ -21,6 +20,7 @@ import {
   type PaceRow,
 } from '@/lib/planner-windows'
 import { Button, TextField } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function ExamWindowCard({
   windows,
@@ -34,7 +34,7 @@ export function ExamWindowCard({
   today: string
 }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const [name, setName] = useState('')
   const [from, setFrom] = useState(today)
   const [to, setTo] = useState('')
@@ -84,19 +84,19 @@ export function ExamWindowCard({
         <TextField
           label={t('planner.day.windowName')}
           value={name}
-          onChange={(e: React.ChangeEvent<HTMLInputElement>) => setName(e.target.value)}
+          onChange={(e) => setName(e.target.value)}
         />
         <TextField
           label={t('planner.day.windowFrom')}
           type="date"
           value={from}
-          onChange={(e: React.ChangeEvent<HTMLInputElement>) => setFrom(e.target.value)}
+          onChange={(e) => setFrom(e.target.value)}
         />
         <TextField
           label={t('planner.day.windowTo')}
           type="date"
           value={to}
-          onChange={(e: React.ChangeEvent<HTMLInputElement>) => setTo(e.target.value)}
+          onChange={(e) => setTo(e.target.value)}
         />
         <Button onClick={add}>{t('planner.day.windowAdd')}</Button>
       </div>

@@ -15,7 +15,6 @@ import {
   applyWindow,
   busyForDay,
   capacitySplit,
-  createTranslator,
   mergeWindows,
   resolveConflicts,
   splitMinutes,
@@ -29,6 +28,7 @@ import {
 import { useStoredSetting } from '@/lib/settings-store'
 import { formatMinuteOfDay } from '@/lib/planner-day-blocks'
 import { Badge } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function ConflictBanner({
   blocks,
@@ -48,7 +48,7 @@ export function ConflictBanner({
   dayEndMinute?: number
 }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const busy = useMemo(
     () => busyForDay(events, today, visibleCalendars),
     [events, today, visibleCalendars],
@@ -113,7 +113,7 @@ export function ExamWindowBanner({
   items: WindowItem[]
 }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const merged = useMemo(() => mergeWindows(windows), [windows])
   const active = windowFor(today, merged.windows)
   const applied = useMemo(() => applyWindow(items, active, dayMinutes), [items, active, dayMinutes])

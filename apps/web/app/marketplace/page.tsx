@@ -7,16 +7,18 @@
 import React, { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { Palette } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, PageHeader } from '@/ui'
 import { MarketplaceBrowse } from '@/components/marketplace/MarketplaceBrowse'
 import { MarketplaceDetail } from '@/components/marketplace/MarketplaceDetail'
+import { CacheControlsPanel } from '@/components/marketplace/CacheControlsPanel'
+import { InstallQueuePanel } from '@/components/marketplace/InstallQueuePanel'
 import { ReportQueuePanel } from '@/components/marketplace/ReportQueuePanel'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export default function MarketplacePage() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t, dir } = createTranslator(locale)
+  const { t, dir } = useAppTranslator(locale)
   const [id, setId] = useState<string | null>(null)
 
   useEffect(() => {
@@ -53,11 +55,12 @@ export default function MarketplacePage() {
         }
       />
       {id ? (
-        <MarketplaceDetail id={id} t={t} onBack={() => open(null)} />
+        <MarketplaceDetail id={id} t={t} pageDir={dir} onBack={() => open(null)} />
       ) : (
         <MarketplaceBrowse t={t} onOpen={open} />
       )}
-      <ReportQueuePanel t={t} />
+      <InstallQueuePanel lang={dir === 'rtl' ? 'ar' : 'en'} />
+      <CacheControlsPanel lang={dir === 'rtl' ? 'ar' : 'en'} />
       <ReportQueuePanel t={t} />
     </div>
   )

@@ -16,11 +16,12 @@
  */
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { createRandom, createTranslator, type SceneBackground } from '@learning-hub/core'
+import { createRandom, type SceneBackground } from '@learning-hub/core'
 import { resolvePresetParams } from '@learning-hub/core/ambient/generated-presets'
 import { useEmbedAllowed } from '@/lib/embed-policy'
 import { useScenePower } from './useScenePower'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** Crossfade duration, matching the mixer crossfade (AMB-001 acceptance). */
 export const SCENE_CROSSFADE_MS = 600
@@ -123,7 +124,7 @@ function BackgroundLayer({
   // A blocked media category stops the frame itself, not only a button (PRM-057 rule 3).
   const embedAllowed = useEmbedAllowed()
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   switch (background.kind) {
     case 'color':
       return <div className="absolute inset-0" style={{ backgroundColor: background.value }} />

@@ -12,12 +12,13 @@
  */
 
 import React from 'react'
-import { SETTINGS_REGISTRY, createTranslator, optionKey, type SettingDef } from '@learning-hub/core'
+import { SETTINGS_REGISTRY, optionKey, type SettingDef } from '@learning-hub/core'
 import { SelectField } from '@/ui'
 import { SectionHeader } from '@/components/ui/section-header'
 import { SectionResetButton } from '@/components/settings/SectionResetButton'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { ArabicFontPicker } from '@/components/settings/ArabicFontPicker'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** Enum rows in display order. */
 const ROWS = [
@@ -34,7 +35,7 @@ const ROWS = [
 
 function EnumRow({ id }: { id: (typeof ROWS)[number] }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const value = useStoredSetting<string>(id)
   const def = SETTINGS_REGISTRY.get(id) as SettingDef
   return (
@@ -55,7 +56,7 @@ function EnumRow({ id }: { id: (typeof ROWS)[number] }) {
 
 export function AppearanceSection() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   return (
     <section id="settings-appearance-lane" className="panel scroll-mt-32 space-y-4 md:scroll-mt-24">
       <SectionHeader
@@ -70,7 +71,8 @@ export function AppearanceSection() {
       ))}
       {/* The sample reads the live scale, so the effect of a change is visible in place. */}
       <p className="rounded-lg border border-line p-3" data-testid="appearance-preview">
-        {t('settings.appearance.preview')}
+        <span className="label me-2">{t('settings.language.preview')}</span>
+        <span>{t('settings.appearance.preview')}</span>
       </p>
     </section>
   )

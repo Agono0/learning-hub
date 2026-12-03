@@ -8,8 +8,8 @@
  * file-like parts stay left to right inside a mirrored layout.
  */
 import React, { useState } from 'react'
-import { createTranslator } from '@learning-hub/core'
 import { Button, Callout, Modal } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface RecoveryKeyDialogProps {
   open: boolean
@@ -22,6 +22,12 @@ export interface RecoveryKeyDialogProps {
   onPrint?: () => void
   /** Copy action. Defaults to the clipboard. Rejects when copying fails. */
   onCopy?: (text: string) => Promise<void>
+  /**
+   * What this key does not protect, in the caller's words. The caller knows where the vault is
+   * kept; this dialog does not. Rendered right under the key, because that is where a person
+   * decides what the key is worth.
+   */
+  limit?: string
 }
 
 export function RecoveryKeyDialog({
@@ -31,8 +37,9 @@ export function RecoveryKeyDialog({
   onClose,
   onPrint,
   onCopy,
+  limit,
 }: RecoveryKeyDialogProps) {
-  const { t, dir } = createTranslator(locale)
+  const { t, dir } = useAppTranslator(locale)
   const [saved, setSaved] = useState(false)
   const [copy, setCopy] = useState<'idle' | 'done' | 'failed'>('idle')
 
@@ -89,6 +96,11 @@ export function RecoveryKeyDialog({
             {recoveryKey}
           </code>
         </div>
+        {limit ? (
+          <p className="text-sm text-white/70" data-recovery-limit>
+            {limit}
+          </p>
+        ) : null}
         <div className="flex flex-wrap gap-2">
           <Button variant="secondary" onClick={doCopy}>
             {copy === 'done' ? t('vaultkeys.recovery.copied') : t('vaultkeys.recovery.copy')}
@@ -118,7 +130,7 @@ export function RecoveryKeyDialog({
 
 /** The settings warning shown while `recovery_confirmed` is false (ENC-060 rule 5). */
 export function RecoveryKeyWarning({ locale = 'en' }: { locale?: string }) {
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   return (
     <Callout tone="warning" title={t('vaultkeys.recovery.warning.title')}>
       {t('vaultkeys.recovery.warning.body')}

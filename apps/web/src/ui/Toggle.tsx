@@ -2,9 +2,8 @@
 
 import React, { useId } from 'react'
 import { cx } from './cx'
-import { createTranslator } from '@learning-hub/core/i18n/index'
-import { useStoredSetting } from '@/lib/settings-store'
 import { toggleStateKey, toggleThumbClass } from '@/lib/control-a11y'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /**
  * A labelled switch (ARIA `switch` role) for boolean settings — replaces the
@@ -36,10 +35,10 @@ export function Toggle({
   className?: string
 }) {
   const id = useId()
-  const { t } = createTranslator(useStoredSetting<string>('language.locale'))
+  const { t } = useAppTranslator()
   return (
     <div className={cx('flex items-center justify-between gap-3', className)}>
-      <div className="min-w-0">
+      <div className="min-w-0 flex-1">
         <label htmlFor={id} className="cursor-pointer text-sm font-medium">
           {label}
         </label>
@@ -49,7 +48,8 @@ export function Toggle({
           </p>
         )}
       </div>
-      <span aria-hidden className="shrink-0 text-xs text-tertiary">
+      {/* The state word gets its own column so the words line up down a list of rows. */}
+      <span aria-hidden className="w-10 shrink-0 text-end text-xs text-tertiary">
         {stateLabel ?? t(toggleStateKey(checked))}
       </span>
       <button

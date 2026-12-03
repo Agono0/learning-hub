@@ -1,5 +1,6 @@
 import Link from 'next/link'
 import { DeveloperTokensStudio } from '@/components/DeveloperTokensStudio'
+import { InboundEndpointsPanel } from '@/components/settings/InboundEndpointsPanel'
 import { SyncDiagnosticsPanel } from '@/components/SyncDiagnosticsPanel'
 import { WebhookSubscriptionsPanel } from '@/components/settings/WebhookSubscriptionsPanel'
 import { LinkIndexDiagnosticsSection } from '@/components/pages/LinkIndexDiagnosticsSection'
@@ -22,6 +23,7 @@ export default function DeveloperSettingsPage() {
         </span>
       </Link>
       <DeveloperTokensStudio />
+      <InboundEndpointsPanel />
       <WebhookSubscriptionsPanel />
       <SyncDiagnosticsPanel />
       <LinkIndexDiagnosticsSection />

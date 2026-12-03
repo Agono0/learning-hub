@@ -48,6 +48,7 @@ import {
   Users,
   Wrench,
 } from 'lucide-react'
+import { MotionSurface } from '@/motion'
 
 type StudioTab = 'traces' | 'articulation' | 'reflection' | 'deck'
 
@@ -456,9 +457,10 @@ export function CognitiveApprenticeshipStudio() {
 
   return (
     <div className="space-y-6">
+      <MotionSurface id="studio.cognitive-apprenticeship" className="space-y-6">
       {/* Toast alert */}
       {toastMessage && (
-        <div className="fixed bottom-5 end-5 z-50 rounded-lg bg-neutral-900 dark:bg-neutral-100 text-white dark:text-neutral-900 px-4 py-2.5 text-xs shadow-lg transition-all">
+        <div className="fixed bottom-5 end-5 z-50 rounded-lg bg-neutral-900 dark:bg-neutral-100 text-white dark:text-neutral-900 px-4 py-2.5 text-xs shadow-lg transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]">
           {toastMessage}
         </div>
       )}
@@ -516,12 +518,12 @@ export function CognitiveApprenticeshipStudio() {
             <Users className="h-3.5 w-3.5 text-ac-text dark:text-indigo-400" />
             Master Modeler Persona: {suite.expertPersona}
           </span>
-          <Badge className="bg-indigo-500/10 text-ac-text dark:text-indigo-400 border-indigo-500/20 text-[10px]">
+          <Badge className="bg-indigo-500/10 text-ac-text dark:text-indigo-400 border-indigo-500/20 text-10">
             {suite.domain}
           </Badge>
         </div>
         <p className="text-tertiary">{suite.problemContext}</p>
-        <p className="text-[11px] text-ac-text dark:text-indigo-400 font-medium">
+        <p className="text-11 text-ac-text dark:text-indigo-400 font-medium">
           Target Outcome: {suite.targetMasteryOutcome}
         </p>
       </div>
@@ -531,7 +533,7 @@ export function CognitiveApprenticeshipStudio() {
         <button
           type="button"
           onClick={() => setActiveTab('traces')}
-          className={`px-3.5 py-2 border-b-2 transition-all flex items-center gap-2 ${
+          className={`px-3.5 py-2 border-b-2 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] flex items-center gap-2 ${
             activeTab === 'traces'
               ? 'border-indigo-600 dark:border-indigo-400 text-ac-text dark:text-indigo-400 font-bold'
               : 'border-transparent text-tertiary hover:text-strong'
@@ -539,7 +541,7 @@ export function CognitiveApprenticeshipStudio() {
         >
           <Eye className="h-4 w-4" />
           1. Expert Think-Aloud Traces
-          <Badge className="ms-1 text-[10px] bg-neutral-100 dark:bg-(--hub-panel-2) text-secondary">
+          <Badge className="ms-1 text-10 bg-neutral-100 dark:bg-(--hub-panel-2) text-secondary">
             {suite.traces.length}
           </Badge>
         </button>
@@ -547,7 +549,7 @@ export function CognitiveApprenticeshipStudio() {
         <button
           type="button"
           onClick={() => setActiveTab('articulation')}
-          className={`px-3.5 py-2 border-b-2 transition-all flex items-center gap-2 ${
+          className={`px-3.5 py-2 border-b-2 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] flex items-center gap-2 ${
             activeTab === 'articulation'
               ? 'border-indigo-600 dark:border-indigo-400 text-ac-text dark:text-indigo-400 font-bold'
               : 'border-transparent text-tertiary hover:text-strong'
@@ -555,7 +557,7 @@ export function CognitiveApprenticeshipStudio() {
         >
           <Brain className="h-4 w-4" />
           2. Articulation Crucible
-          <Badge className="ms-1 text-[10px] bg-neutral-100 dark:bg-(--hub-panel-2) text-secondary">
+          <Badge className="ms-1 text-10 bg-neutral-100 dark:bg-(--hub-panel-2) text-secondary">
             {Object.keys(articulationAnswers).length}/{suite.prompts.length}
           </Badge>
         </button>
@@ -563,7 +565,7 @@ export function CognitiveApprenticeshipStudio() {
         <button
           type="button"
           onClick={() => setActiveTab('reflection')}
-          className={`px-3.5 py-2 border-b-2 transition-all flex items-center gap-2 ${
+          className={`px-3.5 py-2 border-b-2 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] flex items-center gap-2 ${
             activeTab === 'reflection'
               ? 'border-indigo-600 dark:border-indigo-400 text-ac-text dark:text-indigo-400 font-bold'
               : 'border-transparent text-tertiary hover:text-strong'
@@ -571,7 +573,7 @@ export function CognitiveApprenticeshipStudio() {
         >
           <Compass className="h-4 w-4" />
           3. Comparative Reflection
-          <Badge className="ms-1 text-[10px] bg-neutral-100 dark:bg-(--hub-panel-2) text-secondary">
+          <Badge className="ms-1 text-10 bg-neutral-100 dark:bg-(--hub-panel-2) text-secondary">
             {completedReflectionIds.size}/{suite.reflectionContrasts.length}
           </Badge>
         </button>
@@ -579,7 +581,7 @@ export function CognitiveApprenticeshipStudio() {
         <button
           type="button"
           onClick={() => setActiveTab('deck')}
-          className={`px-3.5 py-2 border-b-2 transition-all flex items-center gap-2 ${
+          className={`px-3.5 py-2 border-b-2 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] flex items-center gap-2 ${
             activeTab === 'deck'
               ? 'border-indigo-600 dark:border-indigo-400 text-ac-text dark:text-indigo-400 font-bold'
               : 'border-transparent text-tertiary hover:text-strong'
@@ -587,7 +589,7 @@ export function CognitiveApprenticeshipStudio() {
         >
           <Layers className="h-4 w-4" />
           4. FSRS Tacit Deck &amp; Ledger
-          <Badge className="ms-1 text-[10px] bg-neutral-100 dark:bg-(--hub-panel-2) text-secondary">
+          <Badge className="ms-1 text-10 bg-neutral-100 dark:bg-(--hub-panel-2) text-secondary">
             {unlockedPrincipleIds.size} Maxims
           </Badge>
         </button>
@@ -609,7 +611,7 @@ export function CognitiveApprenticeshipStudio() {
                     setActiveTraceIndex(idx)
                     handleObserveTrace(trace.id)
                   }}
-                  className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium transition-all ${
+                  className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                     isSelected
                       ? 'border-indigo-600 dark:border-indigo-400 bg-indigo-500/10 text-ac-text dark:text-indigo-400 ring-1 ring-indigo-500/40'
                       : isObserved
@@ -636,11 +638,11 @@ export function CognitiveApprenticeshipStudio() {
                     Step {currentTrace.stepNumber} • {currentTrace.phase}
                   </span>
                   {observedTraceIds.has(currentTrace.id) ? (
-                    <Badge className="bg-emerald-500/10 text-status-success-text border-emerald-500/30 text-[10px]">
+                    <Badge className="bg-emerald-500/10 text-status-success-text border-emerald-500/30 text-10">
                       Observed
                     </Badge>
                   ) : (
-                    <Badge className="bg-amber-500/10 text-status-warning-text border-amber-500/30 text-[10px]">
+                    <Badge className="bg-amber-500/10 text-status-warning-text border-amber-500/30 text-10">
                       Pending Observation
                     </Badge>
                   )}
@@ -765,7 +767,7 @@ export function CognitiveApprenticeshipStudio() {
                 <Panel key={p.id} className="p-5 space-y-4">
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-neutral-200/60 dark:border-(--hub-border)/60 pb-2.5">
                     <div>
-                      <span className="text-[11px] font-bold text-ac-text dark:text-indigo-400 uppercase tracking-wider">
+                      <span className="text-11 font-bold text-ac-text dark:text-indigo-400 uppercase tracking-wider">
                         {p.cognitiveSkillTested}
                       </span>
                       <h4 className="text-sm font-bold text-strong mt-0.5">{p.promptTitle}</h4>
@@ -773,7 +775,7 @@ export function CognitiveApprenticeshipStudio() {
 
                     {currentAnswer && (
                       <Badge
-                        className={`text-[10px] ${
+                        className={`text-10 ${
                           currentAnswer.score >= 0.8
                             ? 'bg-emerald-500/10 text-status-success-text border-emerald-500/30'
                             : 'bg-amber-500/10 text-status-warning-text border-amber-500/30'
@@ -796,7 +798,7 @@ export function CognitiveApprenticeshipStudio() {
                           key={opt.id}
                           type="button"
                           onClick={() => handleSelectArticulation(p.id, opt.id)}
-                          className={`w-full text-start rounded-lg p-3 border transition-all text-xs ${
+                          className={`w-full text-start rounded-lg p-3 border transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] text-xs ${
                             isSelected
                               ? opt.tacitAlignmentScore >= 0.8
                                 ? 'border-emerald-500 bg-emerald-500/10 ring-1 ring-emerald-500/40 text-strong'
@@ -819,7 +821,7 @@ export function CognitiveApprenticeshipStudio() {
 
                           {/* Diagnostic Feedback upon Selection */}
                           {isSelected && (
-                            <div className="mt-2.5 pt-2 border-t border-neutral-200/60 dark:border-(--hub-border)/60 text-[11px] text-tertiary leading-relaxed">
+                            <div className="mt-2.5 pt-2 border-t border-neutral-200/60 dark:border-(--hub-border)/60 text-11 text-tertiary leading-relaxed">
                               <span className="font-semibold text-strong">
                                 Diagnostic Feedback:{' '}
                               </span>
@@ -835,7 +837,7 @@ export function CognitiveApprenticeshipStudio() {
                   <div className="pt-2 space-y-1.5">
                     <label
                       htmlFor={`open-art-${p.id}`}
-                      className="text-[11px] font-semibold text-tertiary flex items-center gap-1"
+                      className="text-11 font-semibold text-tertiary flex items-center gap-1"
                     >
                       <BookOpen className="h-3 w-3 text-ac-text dark:text-indigo-400" />
                       Free-Form Articulation Scaffold:
@@ -956,7 +958,7 @@ export function CognitiveApprenticeshipStudio() {
                 return (
                   <div
                     key={pr.id}
-                    className={`rounded-xl border p-3.5 space-y-1.5 transition-all ${
+                    className={`rounded-xl border p-3.5 space-y-1.5 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                       isUnlocked
                         ? 'border-emerald-500/40 bg-white dark:bg-(--hub-panel) shadow-sm'
                         : 'border-neutral-200/60 dark:border-(--hub-border)/60 bg-neutral-50 dark:bg-(--hub-panel-2) opacity-75'
@@ -965,19 +967,19 @@ export function CognitiveApprenticeshipStudio() {
                     <div className="flex items-center justify-between">
                       <span className="font-bold text-strong">{pr.name}</span>
                       {isUnlocked ? (
-                        <Badge className="bg-emerald-500/10 text-status-success-text border-emerald-500/30 text-[10px]">
+                        <Badge className="bg-emerald-500/10 text-status-success-text border-emerald-500/30 text-10">
                           Unlocked
                         </Badge>
                       ) : (
-                        <Badge className="bg-neutral-100 dark:bg-neutral-800 text-tertiary border-neutral-200 dark:border-(--hub-border) text-[10px]">
+                        <Badge className="bg-neutral-100 dark:bg-neutral-800 text-tertiary border-neutral-200 dark:border-(--hub-border) text-10">
                           Locked
                         </Badge>
                       )}
                     </div>
-                    <p className="font-mono text-[11px] text-ac-text dark:text-indigo-400">
+                    <p className="font-mono text-11 text-ac-text dark:text-indigo-400">
                       {pr.coreFormulaOrMaxim}
                     </p>
-                    <p className="text-secondary text-[11px] line-clamp-2">{pr.description}</p>
+                    <p className="text-secondary text-11 line-clamp-2">{pr.description}</p>
                   </div>
                 )
               })}
@@ -1007,16 +1009,16 @@ export function CognitiveApprenticeshipStudio() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {exportedCards.map((card) => (
               <Panel key={card.id} className="p-4 space-y-2.5 text-xs">
-                <div className="flex items-center justify-between text-[10px] text-tertiary border-b border-neutral-200/80 dark:border-(--hub-border)/80 pb-1.5">
+                <div className="flex items-center justify-between text-10 text-tertiary border-b border-neutral-200/80 dark:border-(--hub-border)/80 pb-1.5">
                   <span className="font-mono">{card.id}</span>
-                  <Badge className="bg-indigo-500/10 text-ac-text dark:text-indigo-400 border-indigo-500/20 text-[10px]">
+                  <Badge className="bg-indigo-500/10 text-ac-text dark:text-indigo-400 border-indigo-500/20 text-10">
                     S₀ Multiplier: {card.recommendedStabilityMultiplier}x
                   </Badge>
                 </div>
 
                 <div className="space-y-1">
                   <span className="font-semibold text-strong">Front Prompt:</span>
-                  <p className="panel-inset text-secondary p-2 whitespace-pre-line font-mono text-[11px]">
+                  <p className="panel-inset text-secondary p-2 whitespace-pre-line font-mono text-11">
                     {card.prompt}
                   </p>
                 </div>
@@ -1034,13 +1036,14 @@ export function CognitiveApprenticeshipStudio() {
                   <span className="font-semibold text-danger-text dark:text-danger-text">
                     Novice Intuition Trap:
                   </span>
-                  <p className="text-secondary text-[11px]">{card.commonNoviceTrap}</p>
+                  <p className="text-secondary text-11">{card.commonNoviceTrap}</p>
                 </div>
               </Panel>
             ))}
           </div>
         </div>
       )}
+      </MotionSurface>
     </div>
   )
 }

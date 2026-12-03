@@ -21,14 +21,11 @@
  * i18n relative-time owner lands, both should call it and this keeps only the decisions.
  */
 
-import {
-  createTranslator,
-  formatDate,
-  formatNumber,
-  type Translator,
-} from '@learning-hub/core/i18n/index'
+import { formatDate, formatNumber, type Translator } from '@learning-hub/core/i18n/index'
 import { withNumberingSystem } from '@learning-hub/core/i18n/format-options'
 import type { ConnectivityState } from '@learning-hub/core/platform-network/network'
+import { readStoredSetting } from '@/lib/settings-store'
+import { createAppTranslator } from '@/lib/app-translator'
 
 /** Where a value came from. The read path sets this; nothing else may guess it. */
 export type ReadSource = 'live' | 'cache'
@@ -69,11 +66,14 @@ export interface StaleNotice {
 /**
  * A relative phrase for an age, in the reader's language: "now", "5 minutes ago", "yesterday".
  *
- * Digits stay Latin in interface chrome (spec 13.11), so the locale tag carries the numbering system
- * the same way every core formatter does.
+ * Digits follow the stored `language.numerals` preference (Latin by default, spec 13.11), the same
+ * source every other formatter reads. The caller never picks a numbering system.
  */
 export function ageWords(ageMs: number, locale = 'en'): string {
-  const format = new Intl.RelativeTimeFormat(withNumberingSystem(locale), { numeric: 'auto' })
+  const format = new Intl.RelativeTimeFormat(
+    withNumberingSystem(locale, readStoredSetting<string>('language.numerals')),
+    { numeric: 'auto' },
+  )
   const minutes = Math.max(0, ageMs) / 60_000
   if (minutes < 1) return format.format(0, 'second')
   if (minutes < 60) return format.format(-Math.round(minutes), 'minute')
@@ -122,7 +122,7 @@ export interface MarkedCount {
 export function markedCount<T>(
   count: number,
   read: CachedRead<T>,
-  t: Translator = createTranslator('en'),
+  t: Translator = createAppTranslator('en', 'latn'),
 ): MarkedCount {
   const value = formatNumber(count, t.locale)
   if (read.source === 'live') return { value: count, stale: false, text: value }
@@ -135,7 +135,7 @@ export function markedCount<T>(
  */
 export function documentCopy<T>(
   read: CachedRead<T>,
-  t: Translator = createTranslator('en'),
+  t: Translator = createAppTranslator('en', 'latn'),
 ): string {
   const date = formatDate(new Date(read.cachedAtMs), t.locale, { dateStyle: 'medium' })
   return t.t('offline.stale.copy', { date })

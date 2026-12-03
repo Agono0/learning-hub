@@ -7,12 +7,12 @@
  * taste is every reader's contrast bug. The mark is a chip beside the name, never a row wash, and
  * nothing about study state is ever shown by colour alone.
  */
-import React, { useMemo, useState } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+import React, { useState } from 'react'
 import { DECK_COLORS } from '@learning-hub/core/decks/color'
 import { MotionSurface } from '@/motion/MotionSurface'
 import { apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function DeckColorPicker({
   deckId,
@@ -24,7 +24,7 @@ export function DeckColorPicker({
   onChanged: () => void
 }) {
   const locale = useStoredSetting<string>('language.locale')
-  const t = useMemo(() => createTranslator(locale), [locale])
+  const t = useAppTranslator(locale)
   const [busy, setBusy] = useState<string | null>(null)
 
   const choose = async (next: string | null) => {

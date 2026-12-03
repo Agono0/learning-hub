@@ -91,7 +91,7 @@ export function AnalogicalTransferHUD({
                 <span className="text-xs font-semibold tracking-wider text-faint uppercase">
                   Cross-Domain Isomorphism
                 </span>
-                <Badge tone="cyan" className="text-[10px]">
+                <Badge tone="cyan" className="text-10">
                   {baseDomainName} &rarr; {targetDomainName}
                 </Badge>
               </div>

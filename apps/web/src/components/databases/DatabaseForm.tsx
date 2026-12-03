@@ -1,6 +1,5 @@
 'use client'
 import React, { useState } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import {
   defaultFormPresentation,
   validateRules,
@@ -10,6 +9,7 @@ import {
   type DatabaseView,
 } from '@learning-hub/core/databases/index'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** Properties a form can ask for; computed and system types are never writable (DBS-048). */
 function writable(property: DatabaseProperty): boolean {
@@ -42,7 +42,7 @@ export function DatabaseForm({
   submit: (title: string, values: Record<string, CellValue>) => Promise<void>
 }) {
   const locale = useStoredSetting<string>('language.locale'),
-    { t } = createTranslator(locale),
+    { t } = useAppTranslator(locale),
     settings = view.config.form ?? defaultFormPresentation(database),
     title = database.properties.find((p) => p.type === 'title' && p.deletedAt === null)!,
     fields = (

@@ -468,7 +468,7 @@ export function learnerRetirement(
   const certificate = db
     .select()
     .from(certificates)
-    .where(eq(certificates.courseId, courseId))
+    .where(and(eq(certificates.courseId, courseId), eq(certificates.userId, userId)))
     .all()[0]
   return learnerRetirementView({
     retiredAt: course.retiredAt ?? null,
@@ -541,6 +541,7 @@ export function courseRecords(
         ? 0
         : db.select({ id: cards.id }).from(cards).where(eq(cards.deckId, course.deckId)).all()
             .length,
+    // One row per learner per course: the certificates issued for this course, not the courses.
     certificates: count(
       db.select().from(certificates).where(eq(certificates.courseId, courseId)).all(),
     ),

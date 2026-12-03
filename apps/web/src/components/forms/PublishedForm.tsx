@@ -9,12 +9,17 @@
  * the quick check when the server asks for it, and sends the answers with an
  * idempotency key so a flaky connection never double-submits (FRS-004).
  *
+ * A timed form (TMF-001) adds three things and no more: the window is
+ * disclosed before anyone starts, a quiet countdown runs once the respondent
+ * first touches the page, and at zero the answers on screen are sent as they
+ * stand, marked as a timeout so the owner can tell them apart.
+ *
  * The form's language sets the page words, digits and direction (English
  * and Arabic, `lib/form-strings.ts`). The form's own labels, help and
  * consent text come from the owner and render as written.
  */
 import React, { useEffect, useMemo, useReducer, useRef, useState } from 'react'
-import { visibleFieldIds, type Challenge } from '@learning-hub/core/forms'
+import { inFinalStretch, visibleFieldIds, type Challenge } from '@learning-hub/core/forms'
 import { apiGet, apiSend, apiSendWithProgress, HubApiError } from '@/lib/transport'
 import { formStrings, resolveFormLanguage } from '@/lib/form-strings'
 import {
@@ -24,6 +29,7 @@ import {
   requiredErrors,
   serverErrors,
   solveInSlices,
+  startFromLink,
   submitAnswers,
   uploadRefusalMessage,
   uploadReducer,
@@ -35,6 +41,7 @@ import {
 } from '@/lib/form-fill'
 import { MotionSurface } from '@/motion'
 import { Button, Callout, ErrorSummary, TextArea, TextField, SelectField } from '@/ui'
+import { MotionSurface } from '@/motion/MotionSurface'
 import { useAnnounce } from '@/ui/LiveAnnouncer'
 
 interface PublicForm {
@@ -51,6 +58,8 @@ interface PublicForm {
   sensitiveDataWarning?: boolean
   fields?: PublicField[]
   uploads?: PublicUploadRules | null
+  /** TMF-001 rule 1: the stated window in minutes, null when untimed. */
+  timeLimitMinutes?: number | null
   /** WSC-001: the screen before question one, or null when it is skipped. */
   welcome?: {
     title: string
@@ -60,6 +69,14 @@ interface PublicForm {
   } | null
   /** FTE-001: the owner's own words for how long the form takes. */
   timeEstimate?: string | null
+  /** PMK-001: free-plan pages carry one credit line; a paid plan may hide it. */
+  platformMark?: { show: boolean; canHide: boolean }
+}
+
+/** One timed attempt, as the start handler recorded it (TMF-001 rule 2). */
+interface StartedAttempt {
+  token: string
+  deadline: string
 }
 
 type Phase = 'loading' | 'missing' | 'ready' | 'sent'
@@ -67,19 +84,34 @@ type Phase = 'loading' | 'missing' | 'ready' | 'sent'
 export function PublishedForm({
   linkId,
   languageOverride,
+  prefill,
 }: {
   linkId: string
   languageOverride?: string | null
+  /** FPF-001: the link's `prefill.<field id>` values, read by the page. */
+  prefill?: Record<string, string> | null
 }) {
   const [form, setForm] = useState<PublicForm | null>(null)
   const [phase, setPhase] = useState<Phase>('loading')
   const [answers, setAnswers] = useState<Answers>({})
+  // FPF-002: what the link filled, kept only to mark the field and to send the
+  // originals back for the comparison. The server never stores the values.
+  const [prefilled, setPrefilled] = useState<Answers>({})
   const [errors, setErrors] = useState<{ fieldId: string; message: string }[]>([])
   const [attempt, setAttempt] = useState(0)
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState('')
   const [reference, setReference] = useState('')
   const [honeypot, setHoneypot] = useState('')
+  const [started, setStarted] = useState<StartedAttempt | null>(null)
+  const [remaining, setRemaining] = useState<number | null>(null)
+  const [sentByClock, setSentByClock] = useState(false)
+  const [spent, setSpent] = useState(false)
+  const startAsked = useRef(false)
+  const expiryFired = useRef(false)
+  const deliverRef = useRef<(o?: { skipRequiredCheck?: boolean; byClock?: boolean }) => void>(
+    () => {},
+  )
   const [welcomeDone, setWelcomeDone] = useState(false)
   const [uploads, dispatch] = useReducer(uploadReducer, [] as UploadItem[])
   const files = useRef(new Map<string, File>())
@@ -95,13 +127,19 @@ export function PublishedForm({
         if (!alive) return
         setForm(f)
         setPhase('ready')
+        // FPF-001: the link fills only what the owner allowed, and only what the
+        // person would still see; the same rules the server uses to mark it.
+        const start = startFromLink(f.fields ?? [], prefill ?? {})
+        setAnswers(start.answers)
+        setPrefilled(start.answers)
       })
       .catch(() => alive && setPhase('missing'))
     return () => {
       alive = false
     }
-  }, [linkBase])
+  }, [linkBase, prefill])
 
+  const timed = form?.timeLimitMinutes ?? null
   const fields = useMemo(() => form?.fields ?? [], [form])
   const visible = useMemo(() => visibleFieldIds(fields, answers), [fields, answers])
 
@@ -143,6 +181,52 @@ export function PublishedForm({
   const t = formStrings(resolveFormLanguage(form?.language, languageOverride))
   const dir = t.dir
 
+  /**
+   * TMF-001 rule 2: the clock starts on the respondent's first interaction,
+   * not on the page load, so a slow connection never spends their minutes.
+   * The start is server state, so a refresh or a second tab buys nothing.
+   */
+  function beginAttempt() {
+    const limit = form?.timeLimitMinutes ?? null
+    if (!limit || startAsked.current || spent || phase !== 'ready') return
+    startAsked.current = true
+    void apiSend<{ token: string; deadline: string; remainingMs: number }>(
+      `${linkBase}/start`,
+      'POST',
+      {},
+    )
+      .then((r) => {
+        setStarted({ token: r.token, deadline: r.deadline })
+        setRemaining(r.remainingMs)
+      })
+      .catch(() => {
+        // Nothing was started server-side, so the next interaction may retry.
+        startAsked.current = false
+        setNotice(t.timedStartFailed)
+      })
+  }
+
+  // Rule 3: the countdown runs off the recorded deadline with no network at
+  // all, so a dropped connection cannot stop the clock from being honest.
+  useEffect(() => {
+    // Nothing to count once the answers are sent: the interval stops with the
+    // phase, so a delivered response is never sent a second time by the clock.
+    if (!started || phase !== 'ready') return
+    const tick = () => {
+      const left = Math.max(0, Date.parse(started.deadline) - Date.now())
+      setRemaining(left)
+      // Rule 4: at zero the page sends what exists, once, and the server
+      // marks the response as a timeout rather than a deliberate send.
+      if (left === 0 && !expiryFired.current) {
+        expiryFired.current = true
+        deliverRef.current({ skipRequiredCheck: true, byClock: true })
+      }
+    }
+    tick()
+    const id = setInterval(tick, 1000)
+    return () => clearInterval(id)
+  }, [started, phase])
+
   function addFiles(list: FileList | null) {
     if (!list) return
     const items: UploadItem[] = []
@@ -162,18 +246,34 @@ export function PublishedForm({
       uploadIds: uploads.flatMap((u) => (u.uploadId ? [u.uploadId] : [])),
       challenge: challenge?.c,
       solution: challenge?.solution,
+      // TMF-001 rule 2: the attempt is what the server times the response
+      // against. Absent on an untimed form.
+      attemptToken: started?.token,
+      // FPF-002 rule 3: the originals, only for the comparison. Absent when the
+      // link filled nothing.
+      prefillOriginals: Object.keys(prefilled).length > 0 ? prefilled : undefined,
     }
-    return apiSend<{ ok: boolean; reference: string }>(`${linkBase}/submit`, 'POST', body)
+    return apiSend<{
+      ok: boolean
+      reference: string
+      submittedBy?: 'person' | 'timeout' | null
+    }>(`${linkBase}/submit`, 'POST', body)
   }
 
-  async function onSubmit(event: React.FormEvent) {
-    event.preventDefault()
+  /**
+   * Send the answers. The expiry path (`byClock`) skips the client-side
+   * required check on purpose: at zero the respondent is not there to fix
+   * anything, and the server decides what a partial answer set is worth.
+   */
+  async function deliver(options: { skipRequiredCheck?: boolean; byClock?: boolean } = {}) {
     setNotice('')
-    const missing = requiredErrors(fields, answers, visible, t)
-    if (missing.length > 0) {
-      setErrors(missing)
-      setAttempt((n) => n + 1)
-      return
+    if (!options.skipRequiredCheck) {
+      const missing = requiredErrors(fields, answers, visible, t)
+      if (missing.length > 0) {
+        setErrors(missing)
+        setAttempt((n) => n + 1)
+        return
+      }
     }
     setErrors([])
     setBusy(true)
@@ -192,6 +292,9 @@ export function PublishedForm({
         res = await send({ c: challenge, solution: await solveInSlices(challenge) })
       }
       setReference(res.reference)
+      // Rule 4: the server says how the response came to exist, and the page
+      // repeats it, because a response sent by the clock deserves a word.
+      setSentByClock(res.submittedBy === 'timeout' || options.byClock === true)
       setPhase('sent')
     } catch (e) {
       if (e instanceof HubApiError && e.status === 400 && e.detail) {
@@ -204,6 +307,15 @@ export function PublishedForm({
           setErrors(list)
           setAttempt((n) => n + 1)
         } else setNotice(d.formError ?? t.checkAnswers)
+      } else if (
+        e instanceof HubApiError &&
+        e.status === 409 &&
+        (e.detail as { code?: string } | undefined)?.code === 'attempt_spent'
+      ) {
+        // The attempt was already spent elsewhere (a second tab, a retry):
+        // the answers stay on screen but this clock is over.
+        setSpent(true)
+        setNotice(t.timedAttemptSpent)
       } else if (e instanceof HubApiError && e.status === 409) {
         // SOP-001 rule 2: the moment arrived late on this device's clock, or
         // the owner set one while the page was open. The server is the truth.
@@ -219,6 +331,12 @@ export function PublishedForm({
     }
   }
 
+  deliverRef.current = deliver
+
+  function onSubmit(event: React.FormEvent) {
+    event.preventDefault()
+    void deliver()
+  }
   // LNS-002 rule 9: a polite region that appears together with its own text is not reliably
   // announced, so the confirmation goes through the app-level announcer as well.
   const sentMessage = phase === 'sent' && form ? t.sentBody(form.title) : ''
@@ -290,11 +408,26 @@ export function PublishedForm({
       <main dir={dir} lang={t.lang} className="mx-auto max-w-xl space-y-2 p-4">
         <h1 className="text-xl font-semibold">{t.sentTitle}</h1>
         <p aria-hidden="true">{t.sentBody(form.title)}</p>
+        {/* TMF-001 rule 4: the respondent hears that the clock, not they, sent it. */}
+        {sentByClock ? <Callout tone="warning">{t.timedSentByClock}</Callout> : null}
         <p className="text-sm text-tertiary">
           {t.reference}: <bdi dir="ltr">{reference}</bdi>
         </p>
       </main>
     )
+
+  // The final-stretch window lives in core, so the surface cannot drift from
+  // the number its test asserts.
+  const clockState = started
+    ? {
+        open: (remaining ?? 0) > 0,
+        remainingMs: remaining ?? 0,
+        expired: (remaining ?? 0) <= 0,
+        deadline: started.deadline,
+      }
+    : null
+  const finalStretch = clockState ? inFinalStretch(clockState) : false
+  const expired = clockState?.expired ?? false
 
   const errorFor = (f: PublicField) => errors.find((e) => e.fieldId === fieldDomId(f.id))?.message
   const set = (id: string, v: unknown) => setAnswers((a) => ({ ...a, [id]: v }))
@@ -302,10 +435,54 @@ export function PublishedForm({
   return (
     <main dir={dir} lang={t.lang} className="mx-auto max-w-xl space-y-4 p-4">
       <h1 className="text-xl font-semibold">{form.title}</h1>
+      {/* NJS-001 (spec 14.122): a reader with scripts off gets this page's HTML
+          and nothing else, so the way to answer is a link they can follow. */}
+      <noscript>
+        <p>
+          <a href={`/api/f/${linkId}/plain`}>{formStrings(form.language).noScriptLink}</a>
+        </p>
+      </noscript>
       {form.description ? <p dir="auto">{form.description}</p> : null}
       {form.sensitiveDataWarning ? <Callout tone="warning">{t.sensitive}</Callout> : null}
+      {timed ? (
+        // The countdown is registered as a still surface on purpose: the one
+        // number a respondent must be able to read never moves.
+        <MotionSurface id="forms.timed-countdown" as="div" className="space-y-1">
+          {started ? (
+            <>
+              {/* Rule 3: plain text, no pulse, no colour until the final minute. */}
+              <p
+                role="timer"
+                aria-live="off"
+                className={
+                  finalStretch ? 'text-sm font-medium text-status-warning-text' : 'text-sm'
+                }
+              >
+                {t.timedRemaining(t.clockText(remaining ?? 0))}
+              </p>
+              {finalStretch ? <Callout tone="warning">{t.timedFinalMinute}</Callout> : null}
+              {expired ? <Callout tone="warning">{t.timedExpired}</Callout> : null}
+            </>
+          ) : (
+            // Rule 1: the minutes, what happens at zero, and that it cannot be
+            // paused, all stated before the first question is touched.
+            <Callout tone="neutral" title={t.timedTitle(timed)}>
+              <p>{t.timedAtZero}</p>
+              <p>{t.timedCannotPause}</p>
+            </Callout>
+          )}
+        </MotionSurface>
+      ) : null}
       <ErrorSummary errors={errors} attempt={attempt} title={t.errorsToFix(errors.length)} />
-      <form onSubmit={onSubmit} noValidate className="space-y-4" aria-label={form.title}>
+      <form
+        onSubmit={onSubmit}
+        noValidate
+        className="space-y-4"
+        aria-label={form.title}
+        // Rule 2: any first interaction with the page, not the load, starts it.
+        onFocusCapture={beginAttempt}
+        onChangeCapture={beginAttempt}
+      >
         {fields.map((f) => {
           if (!visible.has(f.id)) return null
           const id = fieldDomId(f.id)
@@ -313,7 +490,10 @@ export function PublishedForm({
           const common = {
             id,
             label: f.label,
-            hint: f.help || undefined,
+            hint:
+              [f.help, prefilled[f.id] !== undefined ? t.prefilledHint : '']
+                .filter(Boolean)
+                .join(' ') || undefined,
             error: error ? `${t.errorPrefix}: ${error}` : undefined,
             required: f.required,
             requiredLabel: t.required,
@@ -330,6 +510,71 @@ export function PublishedForm({
                 onChange={(e) => set(f.id, e.target.value)}
               />
             )
+          // RSF-001: a number field with a stated scale is a rating, and the
+          // respondent taps one point. One point, no zero, no halves.
+          if (f.type === 'number' && f.rules.scale) {
+            const scale = f.rules.scale
+            const shape = f.rules.shape ?? 'stars'
+            const chosen = Number(answers[f.id] ?? 0)
+            const points = Array.from({ length: scale }, (_, i) => i + 1)
+            return (
+              <fieldset
+                key={f.id}
+                className="space-y-2"
+                aria-describedby={f.help ? `${id}-hint` : undefined}
+                aria-invalid={error ? true : undefined}
+              >
+                <legend className="label">
+                  {f.label}
+                  {f.required ? ` (${t.required})` : ''}
+                </legend>
+                {f.help ? (
+                  <p id={`${id}-hint`} dir="auto" className="text-xs text-tertiary">
+                    {f.help}
+                  </p>
+                ) : null}
+                {/* The row runs low to high from the reading edge, so in Arabic
+                    the high end sits at the reading start. Native radios give
+                    one tap and arrow keys for free. */}
+                <div
+                  dir="ltr"
+                  role="radiogroup"
+                  aria-label={f.label}
+                  className="flex flex-col gap-1 sm:flex-row sm:flex-wrap"
+                >
+                  {points.map((point) => (
+                    <label
+                      key={point}
+                      className="flex min-h-11 min-w-11 items-center justify-center gap-1 rounded-[12px] border border-neutral-200 px-2 dark:border-(--hub-panel-2)"
+                    >
+                      <input
+                        type="radio"
+                        name={id}
+                        value={point}
+                        checked={chosen === point}
+                        disabled={f.readOnly}
+                        aria-label={t.ratingPoint(point, scale)}
+                        onChange={() => set(f.id, point)}
+                      />
+                      <span aria-hidden="true">{shape === 'stars' ? '★' : t.num(point)}</span>
+                    </label>
+                  ))}
+                </div>
+                {shape === 'bar' && (f.rules.lowLabel || f.rules.highLabel) ? (
+                  <div dir="ltr" className="flex justify-between text-xs text-tertiary">
+                    <span dir="auto">{f.rules.lowLabel}</span>
+                    <span dir="auto">{f.rules.highLabel}</span>
+                  </div>
+                ) : null}
+                <p className="text-xs text-tertiary">{t.ratingScale(scale)}</p>
+                {error ? (
+                  <p id={`${id}-error`} dir="auto" className="text-xs text-danger-text">
+                    {t.errorPrefix}: {error}
+                  </p>
+                ) : null}
+              </fieldset>
+            )
+          }
           if (f.type === 'number')
             return (
               <TextField
@@ -525,13 +770,33 @@ export function PublishedForm({
           </p>
         ) : null}
         {notice ? <Callout tone="danger">{notice}</Callout> : null}
-        <Button type="submit" loading={busy} disabled={busy || uploadsBlockSubmit(uploads)}>
+        <Button
+          type="submit"
+          loading={busy}
+          disabled={busy || spent || uploadsBlockSubmit(uploads)}
+        >
           {t.send}
         </Button>
         {uploadsBlockSubmit(uploads) ? (
           <p className="text-xs text-tertiary">{t.sendBlocked}</p>
         ) : null}
       </form>
+      {/* The credit belongs on the page and nowhere else (PMK-001 rules 4 and
+          5). One line, a link, the page's own language and direction. */}
+      {form.platformMark?.show ? (
+        <footer className="pt-6 text-center text-xs text-tertiary">
+          <span dir="auto">{t.madeWith} </span>
+          <a
+            href="https://learninghub.app"
+            target="_blank"
+            rel="noopener noreferrer nofollow"
+            className="underline"
+            dir="ltr"
+          >
+            {t.madeWithLink}
+          </a>
+        </footer>
+      ) : null}
     </main>
   )
 }

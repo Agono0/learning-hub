@@ -7,16 +7,11 @@
  */
 
 import { useEffect, useState } from 'react'
-import {
-  correctDrift,
-  createTranslator,
-  displayedLeftMs,
-  settleTimer,
-  type SharedTimer,
-} from '@learning-hub/core'
+import { correctDrift, displayedLeftMs, settleTimer, type SharedTimer } from '@learning-hub/core'
 import { Button } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
 import { formatLeft } from '@/lib/shared-timer-view'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function SharedTimerChip({
   roomName,
@@ -33,7 +28,7 @@ export function SharedTimerChip({
   onFollowingChange: (next: boolean) => void
 }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const [now, setNow] = useState(() => Date.now())
   const [shown, setShown] = useState<number | null>(null)
 
@@ -55,7 +50,7 @@ export function SharedTimerChip({
       ? t('rooms.timer.personal')
       : timer.status === 'paused'
         ? t('rooms.timer.paused')
-        : formatLeft(left, locale)
+        : formatLeft(left)
 
   return (
     <div

@@ -107,7 +107,8 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Time zones never rewrite history.
 - **Test plan:** unit (streak over 120 days with rest days and gaps), UI (cards), manual script (correct a session and watch the streak).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no study streak from sessions.
+- **Baseline:** `[x]` built. `packages/core/src/focus/streak.ts` has `computeStreak`, `focusedSecondsByDay`, `weeklyGoalProgress`, the default minimum of 10 minutes with the 5 to 60 range and the weekly goal range of 60 to 2,000. Corrected 2026-12-01; the card and `GET /api/metrics/streak` were not checked.
+- **Baseline:** `[x]` `packages/core/src/focus/streak.ts` computes the streak from the session records: a 5 to 60 minute daily minimum defaulting to 10, a scheduled rest day that bridges the run without counting as a day, a gap of more than one day that resets the current run while the longest is kept with its date range, and a weekly target from 60 to 2,000 minutes that resets on the first day of the week. The streak card and the weekly ring are not built.
 - **Arabic and RTL:** Cards mirror, digits follow the locale, and day names are localized.
 
 ### AMB-904 Weekly review prompt
@@ -134,7 +135,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Sparse weeks get the short form.
 - **Test plan:** unit (suggestion selection), UI (card states), manual script (skip and confirm no repeat).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no weekly review.
+- **Baseline:** `[~]` partly built 2026-12-01. `packages/core/src/focus/weekly-review.ts` has the rules: `defaultReviewSchedule` and `nextReviewAt` (first day of the week at 18:00), `weekNumbers` (sessions, minutes, best and quietest day, active days), `reviewSuggestions` (at most two, none under three sessions), `clampQuestion` (500 characters, refused rather than cut), `buildWeeklyReview` (short form for a sparse week), `shouldPrompt` (a skipped or completed week is not asked again) and `reviewPage`. Tests: `packages/core/tests/focus-weekly-review.test.ts`. What is still open: `user_prefs.weekly_review`, `POST /api/reviews/weekly`, the `review.completed` and `review.skipped` events, and the card.
 - **Arabic and RTL:** The card is translated and mirrors; the week label names the configured first day in Arabic.
 
 ### AMB-905 Journal prompts and templates
@@ -188,7 +189,8 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] No other person's data is exported.
 - **Test plan:** unit (CSV escaping and JSON round trip), UI (dialog), manual script (open the CSV in a spreadsheet with Arabic).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no session export.
+- **Baseline:** `[~]` partly built 2026-12-01. `packages/core/src/focus/session-export.ts` has `sessionsToCsv` (BOM, stable columns, escaping), `sessionsToJson` and `parseExport` (only declared fields, so no participant handles), `scopeSessions` (date range and course), `mergeImport` (by session id, no duplicates) and `isLargeExport` (over 50,000). Tests: `packages/core/tests/focus-session-export.test.ts`. Still open: the export dialog, the size estimate, streaming to a file, and the journal half of the export.
+- **Baseline:** `[x]` `packages/core/src/focus/session-export.ts` holds the stable CSV columns with the UTF-8 BOM and the ISO date beside the local date, the JSON backup with journal blocks, the all-time default scope, the 50,000 session streaming threshold with its warning, the merge by session id that never duplicates and the exclusion of room handles and other people's data. The export dialog and the web library are not built.
 - **Arabic and RTL:** The BOM and UTF-8 encoding are required for Arabic; dates in CSV use ISO format with a separate local date column.
 
 ### AMB-907 Statistics accuracy rules
@@ -215,5 +217,12 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Stale reports are marked.
 - **Test plan:** unit (boundary fixtures at midnight and week edges), UI (rules page), manual script (correct a session and reopen a report).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no shared rules module.
+- **Baseline:** `[~]` the shared rules module is built: `packages/core/src/focus/stats-rules.ts`
+  decides the day (rules 1 and 2), the week (rule 3), the month (rule 4), display rounding
+  (rule 5) and report staleness (rule 6), with `packages/core/tests/focus-stats-rules.test.ts`.
+  Midnight crossing reads the record's own offset, so a 23:30 to 00:20 session crosses even
+  though it lasts under an hour; records without an offset fall back to a whole-day test.
+  Still open: the hover disclosure on the day total (rule 2), the rules section in the metrics
+  details menu with its three examples (rule 7), and the non Gregorian month grouping in the
+  UI, which passes its own month function to `monthKeyFor`.
 - **Arabic and RTL:** The rules page is translated and its examples use Arabic dates and locale digits.
