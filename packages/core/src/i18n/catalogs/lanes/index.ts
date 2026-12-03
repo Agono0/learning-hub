@@ -101,6 +101,8 @@ import * as l11bsr from './l11b-share-reach'
 import * as l15sec from './l15-security-settings'
 import * as l15badm from './l15b-admin-console'
 import * as l11an from './l11-access-notice'
+import * as remedial from './remedial-panel'
+import * as rfgRetrieval from './rfg-retrieval-page'
 
 export const LANE_FILES = {
   'l11b-share-reach': l11bsr,
@@ -199,6 +201,8 @@ export const LANE_FILES = {
   'a16-offline-use': a16o,
   'l34-card-browser-bulk': l34,
   'l11-access-notice': l11an,
+  'remedial-panel': remedial,
+  'rfg-retrieval-page': rfgRetrieval,
 } as const
 
 export const LANE_EN: Record<string, string> = Object.assign(
