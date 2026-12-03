@@ -66,7 +66,7 @@ describe('data integrity checks', () => {
     expect(report.scanIncomplete).toBe(false)
   })
 
-  it('finds a trashed page that still matches a search that excludes the trash, and repairs it', async () => {
+  it('takes a trashed page out of search in the same operation that trashes it', async () => {
     const ctx = await setup()
     const page = ctx.createStoredPage(
       { workspaceId: ctx.workspaceId, title: 'Biology', markdown: 'photosynthesis in leaves' },
@@ -83,10 +83,52 @@ describe('data integrity checks', () => {
     )
     const search = () =>
       ctx.searchIndex({ workspaceId: ctx.workspaceId, query: 'photosynthesis' }, ctx.db)
+    const withTrash = () =>
+      ctx.searchIndex(
+        { workspaceId: ctx.workspaceId, query: 'photosynthesis', includeTrash: true },
+        ctx.db,
+      )
     expect(search()).toHaveLength(1)
 
+    // The writer: trashing a page writes the index flag the page implies, in the same transaction.
     ctx.changeStoredPageTree(page.id, ctx.workspaceId, { kind: 'trash' }, ctx.db)
-    // The page is in the trash and the search that excludes the trash still returns it.
+    expect(search()).toHaveLength(0)
+    expect(withTrash()).toHaveLength(1)
+    expect(checkOf(ctx, 'stale-search-rows').count).toBe(0)
+
+    // Restoring clears it again.
+    ctx.changeStoredPageTree(page.id, ctx.workspaceId, { kind: 'restore' }, ctx.db)
+    expect(search()).toHaveLength(1)
+    expect(checkOf(ctx, 'stale-search-rows').count).toBe(0)
+  })
+
+  it('finds a search row whose trash flag is wrong, and repairs it', async () => {
+    const ctx = await setup()
+    const { eq } = await import('drizzle-orm')
+    const page = ctx.createStoredPage(
+      { workspaceId: ctx.workspaceId, title: 'Chemistry', markdown: 'titration curves' },
+      ctx.db,
+    )
+    ctx.indexPage(
+      {
+        pageId: page.id,
+        workspaceId: ctx.workspaceId,
+        entries: [{ blockId: 'b1', kind: 'block', text: 'titration curves' }],
+        nowMs: Date.now(),
+      },
+      ctx.db,
+    )
+    const search = () =>
+      ctx.searchIndex({ workspaceId: ctx.workspaceId, query: 'titration' }, ctx.db)
+    ctx.changeStoredPageTree(page.id, ctx.workspaceId, { kind: 'trash' }, ctx.db)
+    expect(search()).toHaveLength(0)
+
+    // Plant the damage the check exists for: a row that says the page is live.
+    ctx.db
+      .update(ctx.schema.pageSearchIndex)
+      .set({ trashed: false })
+      .where(eq(ctx.schema.pageSearchIndex.pageId, page.id))
+      .run()
     expect(search()).toHaveLength(1)
 
     const stale = checkOf(ctx, 'stale-search-rows')
@@ -99,20 +141,7 @@ describe('data integrity checks', () => {
     const repair = ctx.repairDataIntegrity(ctx.db, { check: 'stale-search-rows' })
     expect(repair.outcomes[0]).toMatchObject({ cleared: 1, refused: null, deferred: 0 })
     expect(search()).toHaveLength(0)
-    // The row is still there, it now says what the page says.
-    expect(
-      ctx.searchIndex(
-        { workspaceId: ctx.workspaceId, query: 'photosynthesis', includeTrash: true },
-        ctx.db,
-      ),
-    ).toHaveLength(1)
     expect(checkOf(ctx, 'stale-search-rows').count).toBe(0)
-
-    // Restoring the page makes the flag wrong the other way, and the same repair fixes that too.
-    ctx.changeStoredPageTree(page.id, ctx.workspaceId, { kind: 'restore' }, ctx.db)
-    expect(checkOf(ctx, 'stale-search-rows').count).toBe(1)
-    ctx.repairDataIntegrity(ctx.db, { check: 'stale-search-rows' })
-    expect(search()).toHaveLength(1)
   })
 
   it('finds the vector of a note that is gone, and clears it', async () => {

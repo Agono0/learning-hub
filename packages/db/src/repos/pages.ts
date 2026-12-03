@@ -25,6 +25,7 @@ import {
 } from '@learning-hub/core/pages/index'
 import { getDb, type LearningHubDB } from '../index'
 import {
+  pageSearchIndex,
   workspaceFiles,
   workspacePages,
   workspacePageBodies,
@@ -536,6 +537,16 @@ export function changeStoredPageTree(
           ? trashPage(pages, id, workspaceId)
           : restorePage(pages, id, workspaceId)
     save(handle, change)
+    // The search index carries a trash flag, and a page that moves in or out of the trash has to move
+    // with it in the same transaction, or a trashed page keeps matching a search that excludes the
+    // trash (22.9 REL-1001). Read from the saved row, so a subtree trashed in one operation moves
+    // together and a restore clears the flag the same way.
+    for (const page of change.changed)
+      handle
+        .update(pageSearchIndex)
+        .set({ trashed: page.deletedAt !== null })
+        .where(eq(pageSearchIndex.pageId, page.id))
+        .run()
     rebuildWorkspacePageLinks(handle, workspaceId)
     return {
       page: change.pages.get(id)!,
