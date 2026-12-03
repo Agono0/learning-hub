@@ -2,14 +2,19 @@
  * URL normalization and duplicate detection (spec 17.01, CLP-007).
  *
  * Two addresses that differ only by the things below are the same page: the host is lowercased,
- * a default port goes, tracking parameters from a fixed list go, the remaining parameters are
- * sorted, and the fragment is kept only when it starts with `#` and is not `#top` (rule 1). The
- * duplicate check is a local lookup first and a server lookup second, and it never holds a save
- * for more than 300 ms (rule 5). Updating an existing clip keeps its tags and replaces the body
- * only after a preview (rule 4).
+ * a default port goes, tracking parameters from a fixed list (and any `utm_`-prefixed name) go, the
+ * remaining parameters are sorted, and the fragment is kept only when it starts with `#` and is not
+ * `#top` (rule 1). The duplicate check is a local lookup first and a server lookup second, and it
+ * never holds a save for more than 300 ms (rule 5). Updating an existing clip keeps its tags and
+ * replaces the body only after a preview (rule 4).
  *
  * Pure string work: the extension, the web app and native all normalize the same way, so a clip
  * made in the extension is found as a duplicate in the web app.
+ *
+ * Two shapes of the same rules live here. `normalizeUrl` keeps whatever it was given and reports
+ * whether it changed, for the editor's duplicate check. `normalizeCaptureUrl` returns null for
+ * anything that is not a web address and is never shown to the user or stored: it is only the
+ * lookup key, so the saved clip keeps the address the person clipped.
  */
 
 /** CLP-007 rule 1: the fixed tracking list. A parameter not on it is kept. */
@@ -34,12 +39,20 @@ export const TRACKING_PARAMS: readonly string[] = [
   'ref_url',
   'spm',
   'si',
+  '_hsenc',
+  '_hsmi',
 ]
+
+/** Parameter-name prefixes that are always tracking (the utm_ family, rule 1). */
+export const TRACKING_PREFIXES: readonly string[] = ['utm_']
 
 /** CLP-007 rule 5: the duplicate check budget. */
 export const DUPLICATE_CHECK_BUDGET_MS = 300
 
-const isTracking = (name: string): boolean => TRACKING_PARAMS.includes(name.toLowerCase())
+const isTracking = (name: string): boolean => {
+  const n = name.toLowerCase()
+  return TRACKING_PARAMS.includes(n) || TRACKING_PREFIXES.some((p) => n.startsWith(p))
+}
 
 export interface NormalizedUrl {
   /** The form used for comparison and for storage. */
@@ -124,4 +137,68 @@ export function lateDuplicate(template: 'capture.duplicate.suggest'): {
 /** CLP-007 rule 5: the check runs local first and stops when the local lookup answers. */
 export function duplicateCheckOrder(localHit: boolean): readonly ('local' | 'server')[] {
   return localHit ? ['local'] : ['local', 'server']
+}
+
+/**
+ * Returns the normalized form of an http or https URL, or null for anything else (a relative
+ * path, `javascript:`, `file:`, text that is not a URL).
+ *
+ * Rules: lowercase host, drop the default port, drop credentials, remove tracking parameters, sort
+ * the rest by name then value, keep the fragment only when it is not empty and not `#top`.
+ */
+export function normalizeCaptureUrl(input: string): string | null {
+  let url: URL
+  try {
+    url = new URL(input.trim())
+  } catch {
+    return null
+  }
+  if (url.protocol !== 'http:' && url.protocol !== 'https:') return null
+  url.username = ''
+  url.password = ''
+  const kept: Array<[string, string]> = []
+  url.searchParams.forEach((value, name) => {
+    if (!isTracking(name)) kept.push([name, value])
+  })
+  kept.sort((a, b) => (a[0] === b[0] ? a[1].localeCompare(b[1]) : a[0].localeCompare(b[0])))
+  const params = new URLSearchParams()
+  for (const [k, v] of kept) params.append(k, v)
+  url.search = params.toString()
+  const frag = url.hash
+  url.hash = frag && frag !== '#' && frag.toLowerCase() !== '#top' ? frag : ''
+  return url.toString()
+}
+
+/** True when both inputs are valid web URLs that normalize to the same address. */
+export function isSameCaptureUrl(a: string, b: string): boolean {
+  const na = normalizeCaptureUrl(a)
+  const nb = normalizeCaptureUrl(b)
+  return na !== null && na === nb
+}
+
+/**
+ * Picks the address to clip. A canonical link from the page head wins over the address bar when the
+ * user allows it and it is a web URL on the same registrable site (so a hostile page cannot point
+ * the clip at another site). Otherwise the address bar URL is used.
+ */
+export function pickClipUrl(
+  tabUrl: string,
+  canonical: string | null | undefined,
+  useCanonical = true,
+): string | null {
+  const tab = normalizeCaptureUrl(tabUrl)
+  if (!tab) return null
+  if (!useCanonical || !canonical) return tab
+  let resolved: URL
+  try {
+    resolved = new URL(canonical, tabUrl)
+  } catch {
+    return tab
+  }
+  const norm = normalizeCaptureUrl(resolved.toString())
+  if (!norm) return tab
+  const tabHost = new URL(tab).hostname
+  const canHost = new URL(norm).hostname
+  const root = (h: string) => h.split('.').slice(-2).join('.')
+  return root(tabHost) === root(canHost) ? norm : tab
 }

@@ -209,6 +209,7 @@ import { sceneOrderMigration } from './303-scene-order'
 import { sceneSlotsMigration } from './304-scene-slots'
 import { mixerPresetsMigration } from './305-mixer-presets'
 import { focusNavigationDecisionsMigration } from './306-focus-navigation-decisions'
+import { captureClientIdMigration } from './379-capture-client-id'
 import { collabSeedsMigration } from './393-collab-seeds'
 import { collabFlagsMigration } from './394-collab-flags'
 import { searchIndexMigration } from './506-search-index'
@@ -546,6 +547,7 @@ export const MIGRATIONS: readonly Migration[] = [
   quoteOfDayMigration,
   examCorpusMigration,
   examProfileVersionCorpusMigration,
+  captureClientIdMigration,
   examPassagesMigration,
   examProfileVersionPassagesMigration,
   inkPagesMigration,
