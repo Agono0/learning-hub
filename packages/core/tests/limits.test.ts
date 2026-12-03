@@ -84,12 +84,18 @@ describe('history cap (VRS-007)', () => {
 
 describe('history cap setting (VRS-007 rule 1)', () => {
   it('accepts a cap between 1 MB and 100 MB', () => {
-    expect(resolveHistoryCapSetting(5 * 1024 * 1024)).toEqual({ ok: true, capBytes: 5 * 1024 * 1024 })
+    expect(resolveHistoryCapSetting(5 * 1024 * 1024)).toEqual({
+      ok: true,
+      capBytes: 5 * 1024 * 1024,
+    })
   })
 
   it('refuses a cap below 1 MB and above 100 MB, naming the reason', () => {
     expect(resolveHistoryCapSetting(KB)).toEqual({ ok: false, reason: 'below_minimum' })
-    expect(resolveHistoryCapSetting(101 * 1024 * 1024)).toEqual({ ok: false, reason: 'above_maximum' })
+    expect(resolveHistoryCapSetting(101 * 1024 * 1024)).toEqual({
+      ok: false,
+      reason: 'above_maximum',
+    })
   })
 
   it('refuses a value that is not a number', () => {

@@ -61,7 +61,9 @@ export function planHistoryCap<T extends HistoryLine>(
 }
 
 /** The notice text's numbers: how many lines went and how many bytes they freed (rule 2 and VRS-008 box 5). */
-export function historyCapNotice<T extends HistoryLine>(plan: HistoryCapPlan<T>): {
+export function historyCapNotice<T extends HistoryLine>(
+  plan: HistoryCapPlan<T>,
+): {
   removedCount: number
   freedBytes: number
 } | null {
@@ -103,7 +105,8 @@ export type HistoryCapSetting =
 
 /** Check a cap the person typed or chose (rule 1). Refuses rather than clamps, so the screen can say why. */
 export function resolveHistoryCapSetting(input: unknown): HistoryCapSetting {
-  if (typeof input !== 'number' || !Number.isFinite(input)) return { ok: false, reason: 'not_a_number' }
+  if (typeof input !== 'number' || !Number.isFinite(input))
+    return { ok: false, reason: 'not_a_number' }
   const bytes = Math.floor(input)
   if (bytes < MIN_HISTORY_CAP_BYTES) return { ok: false, reason: 'below_minimum' }
   if (bytes > MAX_HISTORY_CAP_BYTES) return { ok: false, reason: 'above_maximum' }

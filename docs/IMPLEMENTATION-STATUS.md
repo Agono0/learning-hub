@@ -27,7 +27,7 @@ Each bundle is roughly a tenth of the spec by feature count and groups folders t
 | 5   | Ambient focus and settings, i18n                 | 08, 13                           | none                   | Agent (bundle 5) | 5a to 5l merged (#229, #234, #237, #238, #240, #243, #247, #250, #252, #254, #257, #259)                                                                                                                                    |
 | 6   | Collaboration, history and sync                  | 09, 12, 26                       | 1, 2                   | open             | open                                                                                                                                                                                                                        |
 | 7   | Permissions, security and private vault          | 11, 27                           | 2                      | open             | open                                                                                                                                                                                                                        |
-| 8   | Learning integration, capture, reading, planning | 10, 17, 18, 19                   | 1, 2                   | open             | open; VRS-007 claimed by Hyv (impl-3), this PR                                                                                                                                                                                                                        |
+| 8   | Learning integration, capture, reading, planning | 10, 17, 18, 19                   | 1, 2                   | open             | open                                                                                                                                                                                                                        |
 | 9   | Forms, sites, automations, plans, export         | 14, 15                           | 1, 2, 3                | Ag               | 9a (#228), 9b forms 1 to 5 (#249, #253, #255, #264, #266), 9f plan lifecycle (#239), 9g workspace admin (#246) merged                                                                                                       |
 | 10  | Platform, courses, social, observability, Arabic | 16, 20, 21, 22, 24, 25, 28 to 30 | varies                 | bro              | 10a (#226) merged; hardening and fixes in the section below                                                                                                                                                                 |
 
@@ -141,6 +141,8 @@ One big PR per lane, disjoint code areas, separate commits per problem. Migratio
 | L10  | 28 to 31, 47 / 32 to 38 / 39 to 46, 48 | learning-science folders, three PRs, after their writers mark them final | 118 to 135 |
 | L11  | 49                                     | visual template builder                                                  | 136 to 141 |
 
+Slice claimed in this tracker: VTB-360, links that leave a template (spec 49, folder 03; L11). Status: in PR #1482 (draft), on feat/vtb-360-link-rules.
+
 Shared hotspots (migrations index, sync SKIP_TABLES and cloud-sync strip list, handlers registry, AppShell nav, PageWorkspace, command catalog) are edited only at the tail, and merged in migration order.
 
 ## Remaining-features snapshot (2026-11-30, 11:05 Cairo, main 887c8a79; work paused, drain only)
@@ -179,3 +181,11 @@ Evidence levels, kept apart:
 ## Spec progress
 
 Spec boxes are ticked in the spec branch (`docs/product-spec-1`) when an implementation PR for them merges. See the 2026-11-30 snapshot above for what the counts do not measure. Counts of ticked boxes per folder are regenerated in `docs/product-spec/99-traceability.md`.
+
+## Claims from implementer F (lh-impl-6), 2026-12-03
+
+- OLG-001 (folder 70, wikilink syntax as built): claimed by implementer F (lh-impl-6), in this PR. Scope: edge-case tests for rules 1 to 7 in `packages/core/tests/obsidian-link-syntax.test.ts`, plus the four acceptance boxes that pass. No change to parse or write code. The title-with-`#` escaping gap stays open as stated in the entry.
+
+## Spec entry claim: VRS-007 (implementer C, lh-impl-3, PR #1480)
+
+- VRS-007 (folder 18, history size cap, rule layer): claimed by implementer C (lh-impl-3), in this PR. Scope: `packages/core/src/history/limits.ts` and `packages/core/tests/limits.test.ts`. The rule plans which lines to remove; nothing is deleted by this code. The storage delete, the notice, the export step, the stats screen and the setting are not in this PR. VRS-001 is not on main, so this layer stands alone.
