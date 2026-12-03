@@ -8596,6 +8596,12 @@ export const examAttempts = table(
     startedAt: text('started_at').notNull(),
     endsAt: text('ends_at').notNull(),
     submittedAt: text('submitted_at'),
+    /** Grading lifecycle (ARE-040): submitted, grading, graded, grading_failed. */
+    gradingState: text('grading_state').notNull().default('submitted'),
+    /** When the newest result version was written; null until a run finished. */
+    gradedAt: text('graded_at'),
+    /** The failure that left the attempt regradeable, for the retry path. */
+    gradingError: text('grading_error'),
     /** The diacritics policy the sitting was graded under; null for sittings closed before it was stored. */
     diacriticsPolicy: text('diacritics_policy').$type<ExamDiacriticsPolicy>(),
     score: text('score', { mode: 'json' }).$type<PaperScore | null>(),
@@ -11023,3 +11029,79 @@ export const pdfReadingOrder = table(
   (t) => [uniqueIndex('pdf_reading_order_version_uq').on(t.documentId, t.page, t.version)],
 )
 export type PdfReadingOrderRow = typeof pdfReadingOrder.$inferSelect
+
+/**
+ * One stored result version of an attempt (ARE-053). Grading writes version 1;
+ * every later correction is a new version beside it, so a learner who saw a
+ * score keeps seeing it as history with the reason it changed.
+ */
+export const examResultVersions = table(
+  'exam_result_versions',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    attemptId: integer('attempt_id')
+      .notNull()
+      .references(() => examAttempts.id, { onDelete: 'cascade' }),
+    version: integer('version').notNull(),
+    /** initial, answer_key_corrected or teacher_override. */
+    reason: text('reason').notNull(),
+    score: text('score', { mode: 'json' }).notNull(),
+    /** Per-question outcomes frozen with this version. */
+    questions: text('questions', { mode: 'json' }).notNull(),
+    /** The line the learner reads when a score changed. */
+    note: text('note').notNull().default(''),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [uniqueIndex('exam_result_versions_attempt_version_uq').on(t.attemptId, t.version)],
+)
+export type ExamResultVersionRow = typeof examResultVersions.$inferSelect
+
+/**
+ * A teacher's judgement on one question of an attempt (ARE-054). The reason is
+ * required, and the row belongs to the result version it produced, so the
+ * learner can always read why a mark differs from the machine grade.
+ */
+export const examScoreOverrides = table(
+  'exam_score_overrides',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    attemptId: integer('attempt_id')
+      .notNull()
+      .references(() => examAttempts.id, { onDelete: 'cascade' }),
+    resultVersion: integer('result_version').notNull(),
+    /** The question's stable id, so an override survives a re-edit. */
+    stableId: text('stable_id').notNull(),
+    /** correct, wrong, or a fraction of the question's credit from 0 to 1. */
+    credit: text('credit').notNull(),
+    reason: text('reason').notNull(),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [index('exam_score_overrides_attempt_idx').on(t.attemptId)],
+)
+export type ExamScoreOverrideRow = typeof examScoreOverrides.$inferSelect
+
+/**
+ * Append-only log of everything grading-relevant that happened to an attempt
+ * (ARE-058): start, saves, submit, expiry, grading runs, regrades, overrides.
+ * Server timestamps only, and the rows go with the attempt when it is deleted.
+ */
+export const examAttemptLog = table(
+  'exam_attempt_log',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    attemptId: integer('attempt_id')
+      .notNull()
+      .references(() => examAttempts.id, { onDelete: 'cascade' }),
+    /** started, saved, submitted, expired, grading_started, graded, failed, regraded, overridden. */
+    event: text('event').notNull(),
+    /** Free-form detail: the answer count saved, the version written, the reason. */
+    detail: text('detail').notNull().default(''),
+    at: text('at').notNull(),
+  },
+  (t) => [index('exam_attempt_log_attempt_idx').on(t.attemptId)],
+)
+export type ExamAttemptLogRow = typeof examAttemptLog.$inferSelect
