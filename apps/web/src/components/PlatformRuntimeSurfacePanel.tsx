@@ -8,7 +8,9 @@
  * it. The readings a browser can supply itself - battery level and charging, whether it is online -
  * are sent as query parameters, so the report is about this device rather than a hypothetical one.
  *
- * The bottom half is the real offline queue (`@/lib/offline-queue`), not a copy: the rows come from
+ * The bottom half is the real offline queue (`@/lib/offline-queue`), not a copy, and it lives in
+ * its own chunk (`PlatformOutboxSection`, loaded with `next/dynamic`) so the queue and transport
+ * graph stays out of this route's eager reach: the rows come from
  * the browser's own storage, the ages and reasons from the outbox rule, and "Send now" runs the
  * queue's own flush. A write the server refuses stays in the list with its reason, which is the
  * point of showing it here rather than in a toast that disappears.
@@ -16,8 +18,13 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Activity, RefreshCw } from 'lucide-react'
 import { Badge, Button, Callout, Skeleton } from '@/ui'
-import { apiGet, apiSend } from '@/lib/transport'
-import { usePendingWrites } from '@/lib/offline-writes'
+import dynamic from 'next/dynamic'
+import { apiGet } from '@/lib/transport'
+
+const PlatformOutboxSection = dynamic(
+  () => import('@/components/PlatformOutboxSection').then((m) => m.PlatformOutboxSection),
+  { ssr: false, loading: () => <Skeleton className="h-40" /> },
+)
 
 interface RuntimeItem {
   id: string
@@ -46,27 +53,6 @@ interface RuntimeEnvelope {
     probeReachable: boolean
     apiReachable: boolean
   }
-}
-
-interface OutboxRow {
-  id: string
-  kind: string
-  state: 'pending' | 'failed'
-  age: string
-  ageLabel: { key: string; params: Record<string, number> }
-  reason: string | null
-  stale: boolean
-  retryable: boolean
-}
-
-interface OutboxView {
-  counts: { pending: number; failed: number }
-  label: { key: string; params: { count: number } }
-  rows: OutboxRow[]
-  staleIds: string[]
-  canDrain: boolean
-  summary: { text: string } | null
-  progress: string
 }
 
 interface BatteryLike {
@@ -149,13 +135,9 @@ function Rows({ section }: { section: RuntimeSection }) {
 export function PlatformRuntimeSurfacePanel() {
   const battery = useBattery()
   const online = useOnline()
-  const { entries, flush } = usePendingWrites()
   const [report, setReport] = useState<RuntimeEnvelope | null>(null)
   const [reportError, setReportError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
-  const [view, setView] = useState<OutboxView | null>(null)
-  const [viewError, setViewError] = useState<string | null>(null)
-  const [sending, setSending] = useState(false)
 
   const query = useMemo(
     () => ({
@@ -183,41 +165,6 @@ export function PlatformRuntimeSurfacePanel() {
   useEffect(() => {
     void loadReport()
   }, [loadReport])
-
-  /** Ask the outbox rule about the queue this browser actually holds. */
-  const loadView = useCallback(async () => {
-    try {
-      const result = await apiSend<{ ok: boolean; view: OutboxView }>(
-        '/api/platform/runtime',
-        'POST',
-        {
-          action: 'outbox',
-          queue: entries,
-          connection: online ? 'online' : 'offline',
-          nowMs: Date.now(),
-        },
-      )
-      setView(result.view)
-      setViewError(null)
-    } catch (error) {
-      setView(null)
-      setViewError(error instanceof Error ? error.message : 'the queue could not be read')
-    }
-  }, [entries, online])
-
-  useEffect(() => {
-    void loadView()
-  }, [loadView])
-
-  const sendNow = useCallback(async () => {
-    setSending(true)
-    try {
-      await flush()
-      await loadView()
-    } finally {
-      setSending(false)
-    }
-  }, [flush, loadView])
 
   return (
     <section className="space-y-4" aria-label="Platform runtime">
@@ -273,64 +220,7 @@ export function PlatformRuntimeSurfacePanel() {
         </div>
       ) : null}
 
-      <article className="panel-inset p-4">
-        <header className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h3 className="text-sm font-semibold">Outbox on this device</h3>
-            <p className="mt-1 text-xs text-tertiary">
-              {view
-                ? `${view.counts.pending} waiting, ${view.counts.failed} refused${view.staleIds.length > 0 ? `, ${view.staleIds.length} older than a month` : ''}`
-                : 'Reading the queue…'}
-            </p>
-          </div>
-          <Button
-            size="sm"
-            onClick={() => void sendNow()}
-            disabled={sending || !view?.canDrain}
-            aria-label="Send the queued writes now"
-          >
-            {sending ? 'Sending…' : 'Send now'}
-          </Button>
-        </header>
-
-        {viewError ? (
-          <Callout tone="danger">
-            The queue could not be read: {viewError}. The writes are still on this device.
-          </Callout>
-        ) : null}
-
-        {view && view.rows.length === 0 ? (
-          <p className="text-sm text-tertiary">
-            Nothing is waiting. A write made while the connection is down appears here, with the
-            reason it failed if the server refuses it.
-          </p>
-        ) : null}
-
-        {view && view.rows.length > 0 ? (
-          <ul className="space-y-2">
-            {view.rows.map((row) => (
-              <li
-                key={row.id}
-                className="flex flex-wrap items-center justify-between gap-2 border-t border-(--ac-soft) pt-2 first:border-0 first:pt-0"
-              >
-                <div>
-                  <p className="text-sm">{row.kind}</p>
-                  <p className="text-xs text-tertiary">
-                    {row.age}
-                    {row.reason ? ` · refused: ${row.reason}` : ''}
-                  </p>
-                </div>
-                <div className="flex items-center gap-2">
-                  {row.stale ? <Badge tone="neutral">older than a month</Badge> : null}
-                  <Badge tone={row.state === 'failed' ? 'danger' : 'neutral'}>{row.state}</Badge>
-                </div>
-              </li>
-            ))}
-          </ul>
-        ) : null}
-
-        {view?.summary ? <p className="mt-3 text-xs text-tertiary">{view.summary.text}</p> : null}
-      </article>
+      <PlatformOutboxSection />
     </section>
   )
 }

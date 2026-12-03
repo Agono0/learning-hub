@@ -1,0 +1,152 @@
+'use client'
+
+/**
+ * The outbox block of Settings > Platform runtime, loaded on its own.
+ *
+ * It is a separate chunk on purpose: it reaches the offline queue and the transport, and those are
+ * a large graph the rest of the settings page does not need. `next/dynamic` in the panel keeps that
+ * graph out of the route's eager reach, which is what the route-bytes gate measures.
+ */
+import { useCallback, useEffect, useState } from 'react'
+import { Badge, Button, Callout } from '@/ui'
+import { apiSend } from '@/lib/transport'
+import { usePendingWrites } from '@/lib/offline-writes'
+
+interface OutboxRow {
+  id: string
+  kind: string
+  state: 'pending' | 'failed'
+  age: string
+  ageLabel: { key: string; params: Record<string, number> }
+  reason: string | null
+  stale: boolean
+  retryable: boolean
+}
+
+interface OutboxView {
+  counts: { pending: number; failed: number }
+  label: { key: string; params: { count: number } }
+  rows: OutboxRow[]
+  staleIds: string[]
+  canDrain: boolean
+  summary: { text: string } | null
+  progress: string
+}
+
+function useOnline(): boolean {
+  const [online, setOnline] = useState(true)
+  useEffect(() => {
+    const update = () => setOnline(navigator.onLine)
+    update()
+    window.addEventListener('online', update)
+    window.addEventListener('offline', update)
+    return () => {
+      window.removeEventListener('online', update)
+      window.removeEventListener('offline', update)
+    }
+  }, [])
+  return online
+}
+
+export function PlatformOutboxSection() {
+  const online = useOnline()
+  const { entries, flush } = usePendingWrites()
+  const [view, setView] = useState<OutboxView | null>(null)
+  const [viewError, setViewError] = useState<string | null>(null)
+  const [sending, setSending] = useState(false)
+
+  const loadView = useCallback(async () => {
+    try {
+      const result = await apiSend<{ ok: boolean; view: OutboxView }>(
+        '/api/platform/runtime',
+        'POST',
+        {
+          action: 'outbox',
+          queue: entries,
+          connection: online ? 'online' : 'offline',
+          nowMs: Date.now(),
+        },
+      )
+      setView(result.view)
+      setViewError(null)
+    } catch (error) {
+      setView(null)
+      setViewError(error instanceof Error ? error.message : 'the queue could not be read')
+    }
+  }, [entries, online])
+
+  useEffect(() => {
+    void loadView()
+  }, [loadView])
+
+  const sendNow = useCallback(async () => {
+    setSending(true)
+    try {
+      await flush()
+      await loadView()
+    } finally {
+      setSending(false)
+    }
+  }, [flush, loadView])
+
+  return (
+    <article className="panel-inset p-4">
+      <header className="mb-3 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h3 className="text-sm font-semibold">Outbox on this device</h3>
+          <p className="mt-1 text-xs text-tertiary">
+            {view
+              ? `${view.counts.pending} waiting, ${view.counts.failed} refused${view.staleIds.length > 0 ? `, ${view.staleIds.length} older than a month` : ''}`
+              : 'Reading the queue…'}
+          </p>
+        </div>
+        <Button
+          size="sm"
+          onClick={() => void sendNow()}
+          disabled={sending || !view?.canDrain}
+          aria-label="Send the queued writes now"
+        >
+          {sending ? 'Sending…' : 'Send now'}
+        </Button>
+      </header>
+
+      {viewError ? (
+        <Callout tone="danger">
+          The queue could not be read: {viewError}. The writes are still on this device.
+        </Callout>
+      ) : null}
+
+      {view && view.rows.length === 0 ? (
+        <p className="text-sm text-tertiary">
+          Nothing is waiting. A write made while the connection is down appears here, with the
+          reason it failed if the server refuses it.
+        </p>
+      ) : null}
+
+      {view && view.rows.length > 0 ? (
+        <ul className="space-y-2">
+          {view.rows.map((row) => (
+            <li
+              key={row.id}
+              className="flex flex-wrap items-center justify-between gap-2 border-t border-(--ac-soft) pt-2 first:border-0 first:pt-0"
+            >
+              <div>
+                <p className="text-sm">{row.kind}</p>
+                <p className="text-xs text-tertiary">
+                  {row.age}
+                  {row.reason ? ` · refused: ${row.reason}` : ''}
+                </p>
+              </div>
+              <div className="flex items-center gap-2">
+                {row.stale ? <Badge tone="neutral">older than a month</Badge> : null}
+                <Badge tone={row.state === 'failed' ? 'danger' : 'neutral'}>{row.state}</Badge>
+              </div>
+            </li>
+          ))}
+        </ul>
+      ) : null}
+
+      {view?.summary ? <p className="mt-3 text-xs text-tertiary">{view.summary.text}</p> : null}
+    </article>
+  )
+}
