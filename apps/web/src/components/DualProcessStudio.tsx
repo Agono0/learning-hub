@@ -490,7 +490,7 @@ export function DualProcessStudio() {
             setStage('stage_1_system1')
             setActiveMindSystem('autonomous_mind')
           }}
-          className={`p-3 rounded-xl border text-left transition-all ${
+          className={`p-3 rounded-xl border text-start transition-all ${
             stage === 'stage_1_system1'
               ? 'border-amber-500 bg-amber-50/40 dark:bg-amber-950/20 ring-1 ring-amber-500/40'
               : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel)'
@@ -500,7 +500,7 @@ export function DualProcessStudio() {
             <span>Stage 1: System 1</span>
             {system1ChoiceId && <CheckCircle2 className="w-3.5 h-3.5 text-status-success-text" />}
           </div>
-          <p className="text-[11px] text-secondary">Rapid Autonomous Triage</p>
+          <p className="text-11 text-secondary">Rapid Autonomous Triage</p>
         </button>
 
         <button
@@ -509,7 +509,7 @@ export function DualProcessStudio() {
             setStage('stage_2_forcing')
             setActiveMindSystem('algorithmic_mind')
           }}
-          className={`p-3 rounded-xl border text-left transition-all ${
+          className={`p-3 rounded-xl border text-start transition-all ${
             stage === 'stage_2_forcing'
               ? 'border-sky-500 bg-sky-50/40 dark:bg-sky-950/20 ring-1 ring-sky-500/40'
               : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel)'
@@ -517,11 +517,11 @@ export function DualProcessStudio() {
         >
           <div className="flex items-center justify-between text-xs font-bold text-strong mb-1">
             <span>Stage 2: Forcing</span>
-            <span className="text-[10px] text-status-info-text dark:text-status-info-text">
+            <span className="text-10 text-status-info-text dark:text-status-info-text">
               {completedForcingStepIds.length}/{scenario.cognitiveForcingSteps.length}
             </span>
           </div>
-          <p className="text-[11px] text-secondary">Croskerry CFF Checkpoints</p>
+          <p className="text-11 text-secondary">Croskerry CFF Checkpoints</p>
         </button>
 
         <button
@@ -530,7 +530,7 @@ export function DualProcessStudio() {
             setStage('stage_3_reflective')
             setActiveMindSystem('reflective_mind')
           }}
-          className={`p-3 rounded-xl border text-left transition-all ${
+          className={`p-3 rounded-xl border text-start transition-all ${
             stage === 'stage_3_reflective'
               ? 'border-violet-500 bg-violet-50/40 dark:bg-violet-950/20 ring-1 ring-violet-500/40'
               : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel)'
@@ -540,13 +540,13 @@ export function DualProcessStudio() {
             <span>Stage 3: Reflection</span>
             {system2ChoiceId && <CheckCircle2 className="w-3.5 h-3.5 text-status-success-text" />}
           </div>
-          <p className="text-[11px] text-secondary">Stanovich Reflective Audit</p>
+          <p className="text-11 text-secondary">Stanovich Reflective Audit</p>
         </button>
 
         <button
           type="button"
           onClick={() => setStage('stage_4_deck')}
-          className={`p-3 rounded-xl border text-left transition-all ${
+          className={`p-3 rounded-xl border text-start transition-all ${
             stage === 'stage_4_deck'
               ? 'border-emerald-500 bg-emerald-50/40 dark:bg-emerald-950/20 ring-1 ring-emerald-500/40'
               : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel)'
@@ -556,7 +556,7 @@ export function DualProcessStudio() {
             <span>Stage 4: FSRS Deck</span>
             <Badge tone="success">{debiasingCards.length}</Badge>
           </div>
-          <p className="text-[11px] text-secondary">Spaced Debiasing Practice</p>
+          <p className="text-11 text-secondary">Spaced Debiasing Practice</p>
         </button>
       </div>
 
@@ -619,7 +619,7 @@ export function DualProcessStudio() {
                     key={hyp.id}
                     type="button"
                     onClick={() => handleSystem1Submit(hyp.id)}
-                    className={`p-4 rounded-xl border text-left transition-all ${
+                    className={`p-4 rounded-xl border text-start transition-all ${
                       isSelected
                         ? 'border-amber-500 bg-amber-50/50 dark:bg-amber-950/30 ring-1 ring-amber-500/40'
                         : 'border-neutral-200 dark:border-(--hub-border) bg-neutral-50 dark:bg-(--hub-panel-2) hover:border-neutral-300 dark:hover:border-neutral-700'
@@ -640,7 +640,7 @@ export function DualProcessStudio() {
                       </Badge>
                     </div>
                     <p className="text-xs text-secondary line-clamp-2">{hyp.systemicMechanism}</p>
-                    <div className="mt-2 text-[11px] text-tertiary">
+                    <div className="mt-2 text-11 text-tertiary">
                       Base rate: <strong>{(hyp.priorProbability * 100).toFixed(0)}%</strong>
                     </div>
                   </button>
@@ -685,7 +685,7 @@ export function DualProcessStudio() {
               <div className="flex justify-end pt-2">
                 <Button variant="primary" onClick={handleProceedToForcing}>
                   Engage Cognitive Forcing (Stage 2)
-                  <ArrowRight className="w-4 h-4 ml-1.5 inline" />
+                  <ArrowRight className="w-4 h-4 ms-1.5 inline" />
                 </Button>
               </div>
             </div>
@@ -724,7 +724,7 @@ export function DualProcessStudio() {
                 onClick={handleProceedToReflective}
               >
                 Proceed to Reflective Audit
-                <ChevronRight className="w-4 h-4 ml-1 inline" />
+                <ChevronRight className="w-4 h-4 ms-1 inline" />
               </Button>
             </div>
           </div>
@@ -776,7 +776,7 @@ export function DualProcessStudio() {
                       >
                         {isCompleted ? (
                           <>
-                            <CheckCircle2 className="w-3.5 h-3.5 mr-1 text-status-success-text" />
+                            <CheckCircle2 className="w-3.5 h-3.5 me-1 text-status-success-text" />
                             Completed
                           </>
                         ) : (
@@ -830,7 +830,7 @@ export function DualProcessStudio() {
                     key={idx}
                     type="button"
                     onClick={() => handleToggleAnomaly(anom)}
-                    className={`w-full p-3.5 rounded-xl border text-left transition-all flex items-start gap-3 ${
+                    className={`w-full p-3.5 rounded-xl border text-start transition-all flex items-start gap-3 ${
                       isDiscovered
                         ? 'border-rose-400/60 bg-rose-50/30 dark:bg-rose-950/20 text-strong'
                         : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) text-secondary hover:border-neutral-300 dark:hover:border-neutral-700'
@@ -850,7 +850,7 @@ export function DualProcessStudio() {
                         {isDiscovered ? anom : 'Click to inspect diagnostic anomaly telemetry...'}
                       </div>
                       {isDiscovered && (
-                        <p className="text-[11px] text-danger-text dark:text-danger-text mt-1">
+                        <p className="text-11 text-danger-text dark:text-danger-text mt-1">
                           Directly contradicts the default hypothesis (&ldquo;
                           {scenario.defaultSystem1DiagnosisId}&rdquo;).
                         </p>
@@ -888,7 +888,7 @@ export function DualProcessStudio() {
               </Button>
               <Button variant="primary" onClick={() => setStage('stage_4_deck')}>
                 View Spaced Debiasing Deck
-                <ChevronRight className="w-4 h-4 ml-1 inline" />
+                <ChevronRight className="w-4 h-4 ms-1 inline" />
               </Button>
             </div>
           </div>
@@ -907,7 +907,7 @@ export function DualProcessStudio() {
                     key={hyp.id}
                     type="button"
                     onClick={() => handleSelectSystem2Choice(hyp.id)}
-                    className={`p-4 rounded-xl border text-left transition-all ${
+                    className={`p-4 rounded-xl border text-start transition-all ${
                       isSelected
                         ? hyp.isTargetOptimalSolution
                           ? 'border-emerald-500 bg-emerald-50/40 dark:bg-emerald-950/20 ring-1 ring-emerald-500/40'
@@ -923,7 +923,7 @@ export function DualProcessStudio() {
                       {hyp.systemicMechanism}
                     </p>
 
-                    <div className="text-[11px] space-y-1 text-tertiary border-t border-neutral-200 dark:border-(--hub-border) pt-2">
+                    <div className="text-11 space-y-1 text-tertiary border-t border-neutral-200 dark:border-(--hub-border) pt-2">
                       <div>
                         Prior P(H): <strong>{(hyp.priorProbability * 100).toFixed(0)}%</strong>
                       </div>
@@ -957,21 +957,21 @@ export function DualProcessStudio() {
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div className="panel-inset p-3">
-                  <div className="text-[11px] text-secondary">Initial System 1 Choice</div>
+                  <div className="text-11 text-secondary">Initial System 1 Choice</div>
                   <div className="text-xs font-bold text-strong mt-0.5 line-clamp-1">
                     {scenario.hypotheses.find((h) => h.id === system1ChoiceId)?.name ?? 'None'}
                   </div>
                 </div>
 
                 <div className="panel-inset p-3">
-                  <div className="text-[11px] text-secondary">Final System 2 Choice</div>
+                  <div className="text-11 text-secondary">Final System 2 Choice</div>
                   <div className="text-xs font-bold text-strong mt-0.5 line-clamp-1">
                     {scenario.hypotheses.find((h) => h.id === system2ChoiceId)?.name ?? 'None'}
                   </div>
                 </div>
 
                 <div className="panel-inset p-3">
-                  <div className="text-[11px] text-secondary">Stanovich Reflective Tier</div>
+                  <div className="text-11 text-secondary">Stanovich Reflective Tier</div>
                   <div className="text-xs font-bold text-ac-text dark:text-ac-text mt-0.5 uppercase">
                     {reflectiveTier.replace(/_/g, ' ')}
                   </div>
@@ -1018,7 +1018,7 @@ export function DualProcessStudio() {
 
             <div className="flex items-center gap-2">
               <Button variant="secondary" onClick={handleCopyDeck}>
-                <Copy className="w-3.5 h-3.5 mr-1.5 inline" />
+                <Copy className="w-3.5 h-3.5 me-1.5 inline" />
                 {isDeckCopied ? 'Deck Copied!' : 'Copy Cards'}
               </Button>
               <Button
@@ -1033,7 +1033,7 @@ export function DualProcessStudio() {
                 }}
               >
                 Next Challenge Scenario
-                <ArrowRight className="w-4 h-4 ml-1 inline" />
+                <ArrowRight className="w-4 h-4 ms-1 inline" />
               </Button>
             </div>
           </div>
@@ -1043,7 +1043,7 @@ export function DualProcessStudio() {
               <div key={card.id} className="panel-inset p-4 space-y-3">
                 <div className="flex items-center justify-between">
                   <Badge tone="violet">{card.biasType.replace(/_/g, ' ')}</Badge>
-                  <span className="text-[11px] text-tertiary">Card #{idx + 1}</span>
+                  <span className="text-11 text-tertiary">Card #{idx + 1}</span>
                 </div>
 
                 <div className="space-y-1">
@@ -1054,11 +1054,11 @@ export function DualProcessStudio() {
                 </div>
 
                 <div className="panel-inset p-3 space-y-2">
-                  <div className="text-[11px] font-bold text-strong">Antidote & Resolution:</div>
+                  <div className="text-11 font-bold text-strong">Antidote & Resolution:</div>
                   <p className="text-xs text-secondary whitespace-pre-line leading-relaxed">
                     {card.answer}
                   </p>
-                  <div className="text-[10px] text-tertiary pt-1 border-t border-neutral-200 dark:border-(--hub-border)">
+                  <div className="text-10 text-tertiary pt-1 border-t border-neutral-200 dark:border-(--hub-border)">
                     Croskerry Rule: <em>{card.croskerryRule}</em>
                   </div>
                 </div>

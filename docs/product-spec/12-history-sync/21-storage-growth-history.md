@@ -1,6 +1,6 @@
 # 12.21 Storage growth over time
 
-Repo facts checked at commit 37105ab against `packages/db/src/schema.ts` (no storage history table), HIS-074 (storage use and purge), HIS-202 (storage pressure and retention), HIS-203 (retention and export), HIS-060 (bounded list queries), HIS-245 (attachment objects and refcounts), COL-242 (quotas per workspace). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
+Repo facts checked at commit 37105ab against `packages/db/src/schema.ts` (no storage history table; `storage_samples`, `storage_events`, a storage handler route and any growth projection appear nowhere in `packages` or `apps`), the device-side pressure machinery (`packages/core/src/pages/storage-pressure.ts`: `storagePressure` with `STORAGE_WARN_RATIO` 0.8 and `STORAGE_ERROR_RATIO` 0.95, polled every 10 minutes, and `storageByCategory` over pages, attachments, previews and queue; `packages/core/src/platform-storage/quota.ts`: `assessQuota` with `QUOTA_SHED_RATIO` 0.8, `QUOTA_NOTICE_RATIO` 0.95 and a 0.9 safety margin), HIS-074 (storage use and purge), HIS-202 (storage pressure and retention), HIS-203 (retention and export), HIS-060 (bounded list queries), HIS-245 (attachment objects and refcounts), COL-242 (quotas per workspace). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 The app can say how much storage is used now. It cannot say what grew, when it grew, or which area caused it, so a learner facing a limit has no way to see the cause. These entries record storage use as a small time series and answer the question "what got bigger" without scanning the whole database on every open.
 
@@ -17,7 +17,7 @@ The app can say how much storage is used now. It cannot say what grew, when it g
   6. A sample that fails to write is retried once and then skipped; a missing day is drawn as a gap, not as zero.
   7. The sample job is bounded and runs per account in small batches, so one large account does not delay others.
   8. A test asserts a sample per area per day and that a failed sample leaves a gap rather than a zero.
-- **Data:** `storage_samples` (account_id, area, day, bytes, rows); migration: new migration, number assigned at implementation.
+- **Data:** `storage_samples` (account_id, area, day, bytes, rows); migration: `storage_samples` created; number assigned at merge as main max+1; file name, object id and array position set then; no number stated here.
 - **API and events:** written by a worker job; no user-facing event.
 - **UI:** none of its own; feeds HIS-271.
 - **Repo placement:** `apps/worker/src/storage-samples.ts` (new), `packages/db/src/repos/storage.ts` (new).
@@ -29,7 +29,7 @@ The app can say how much storage is used now. It cannot say what grew, when it g
   - [ ] Samples use the quota counting query.
 - **Test plan:** unit tests with a fixed clock; a gap test with a stubbed failure; a consistency test against the quota read.
 - **Sources:** none external.
-- **Baseline:** [ ] Storage use is read live with no history.
+- **Baseline:** [ ] Storage use is read live with no history, and the live numbers describe one device rather than the account: `assessQuota` reads `navigator.storage.estimate()` and `storagePressure` reads the OS free-space figure, so there is no account-level count to sample and nothing to compare against the quota rule (COL-242).
 - **Arabic and RTL:** No direction-specific behavior; the series is not shown directly.
 
 ### HIS-271 What grew, by area
@@ -48,7 +48,7 @@ The app can say how much storage is used now. It cannot say what grew, when it g
 - **Data:** reads `storage_samples`; no new table.
 - **API and events:** `GET /api/storage/history?days=30`.
 - **UI:** settings screen section with the chart, the table and the range control.
-- **Repo placement:** `packages/core/src/storage/growth.ts` (new); handler `apps/web/src/server/handlers/storage/history/route.ts` (new); component `apps/web/src/components/settings/StorageGrowth.tsx` (new).
+- **Repo placement:** `packages/core/src/storage/growth.ts` (new); handler `apps/web/src/server/handlers/storage/history/route.ts` (new); component `apps/web/src/components/settings/StorageGrowth.tsx` (new). `apps/web/app/settings/storage/page.tsx` already exists as the sound-pack storage screen (AMB-102, AMB-1906), so this is a section on that page or a new route beside it, not that path.
 - **Dependencies:** HIS-270, HIS-074, COL-205, HIS-060.
 - **Acceptance:**
   - [ ] Areas are ordered by growth.
@@ -57,7 +57,7 @@ The app can say how much storage is used now. It cannot say what grew, when it g
   - [ ] The table repeats the chart numbers.
 - **Test plan:** unit tests over the growth calculation; a chart-to-table consistency test; a visual check of the gap rendering.
 - **Sources:** none external.
-- **Baseline:** [ ] No per-area breakdown exists; storage use is one number.
+- **Baseline:** [~] A per-category breakdown exists for the device store only: `storageByCategory` sums pages, attachments, previews and queue for the settings list. It is one device's cache, not account storage by area, and there is no series behind it, so no 7-day or 30-day change can be read from it.
 - **Arabic and RTL:** The chart mirrors in RTL with the time axis reading right to left; sizes use Western digits with a localized unit, and the table headers are Arabic-ready.
 
 ### HIS-272 Growth after a bulk import
@@ -110,7 +110,7 @@ The app can say how much storage is used now. It cannot say what grew, when it g
   - [ ] A duplicate day does not double.
 - **Test plan:** unit tests over the merge; a recompute test asserting no new samples; a cap test.
 - **Sources:** none external; the 10-year cap is our proposal.
-- **Baseline:** [ ] Storage data is absent from backups and exports.
+- **Baseline:** [~] A backup already dumps every schema table with a per-table sha256 (`backupAll`, `BACKUP_VERSION` 1, a `tables` map), so samples and markers would ride in that dump once the tables exist. What is missing is the stated section with its row count, and the export half: the only export route in the tree is the per-deck export (`apps/web/src/server/handlers/export/route.ts`, txt or json for one deck), so there is no account export for a storage CSV to join.
 - **Arabic and RTL:** The CSV header row is English keys with Arabic labels in the app; dates use the learner's calendar setting.
 
 ### HIS-274 How long storage history is kept
@@ -137,7 +137,7 @@ The app can say how much storage is used now. It cannot say what grew, when it g
   - [ ] The retention sentence is on the screen.
 - **Test plan:** unit tests with a fixed clock; a compaction test asserting the weekly shape; a live-use test.
 - **Sources:** none external; the windows are our proposals.
-- **Baseline:** [ ] No storage retention exists because no series exists.
+- **Baseline:** [ ] No storage retention exists because no series exists, and retention today is a per-feature column rather than a shared table: page history carries its own `historyRetentionDays` (spec 12 HIS-022, migration 307), so a storage window would need its own field rather than a row in a retention table.
 - **Arabic and RTL:** The retention sentence is Arabic-ready with Western digits and a localized year form.
 
 ### HIS-275 Telling a learner before storage hurts
@@ -164,5 +164,5 @@ The app can say how much storage is used now. It cannot say what grew, when it g
   - [ ] A warning deletes nothing.
 - **Test plan:** unit tests with fixed series and clock; a suppression test; a test that no delete path is called.
 - **Sources:** none external; the 30-day projection is our proposal.
-- **Baseline:** [ ] No growth warning exists; only a live percentage is available.
+- **Baseline:** [~] A live percentage with thresholds exists; nothing projects growth. `storagePressure` returns warning at 0.8 and error at 0.95 of the device quota, polled every 10 minutes, and `assessQuota` sheds at 0.8 and notices at 0.95 against a quota already shrunk by a 0.9 safety margin. Neither names a fastest-growing area, neither projects a rate forward, and no warning carries an action.
 - **Arabic and RTL:** The warning sentence is Arabic-ready with Western digits and a localized unit; the action label is one translatable phrase.

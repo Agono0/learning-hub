@@ -1,0 +1,312 @@
+'use client'
+
+/**
+ * What one reading item stores, what its marks look like, and how to remove it (spec 18/09 RDX-001,
+ * RDX-003; 18/22 ARV-007).
+ *
+ * Three jobs that were rules with no screen, kept together because they are the same question asked
+ * three ways about one item:
+ *
+ * - the data map, generated from the model rather than written by hand, with the consequence of each
+ *   category stated in words instead of implied;
+ * - the cleanup plan for its marks: duplicates, empty notes and marks that no longer appear in the
+ *   document, each shown with its count before anything runs, and a mark that feeds review never in
+ *   the delete list;
+ * - deleting the item, which asks about its annotations, the cards made from it and its notes
+ *   separately. Keeping a card removes the source link and keeps the card, because a card someone
+ *   wrote is theirs.
+ *
+ * "No longer appears in the document" is checked with the same Arabic fold the search uses, so a
+ * vocalized quote is not reported as lost because the stored text lost its marks.
+ */
+import React, { useMemo, useState } from 'react'
+import { Eraser, HardDrive, Trash2 } from 'lucide-react'
+import { apiSend } from '@/lib/transport'
+import { Button } from '@/ui'
+import { foldForSearch } from '@learning-hub/core/reading/diacritics'
+import {
+  cleanupPlan,
+  isClean,
+  recoverableUntil,
+  runCleanup,
+  type CleanupAnnotation,
+} from '@learning-hub/core/reading/cleanup'
+import { DATA_CATEGORIES, dataMap, type DataCategory } from '@learning-hub/core/reading/data-map'
+import {
+  DELETE_KINDS,
+  planDelete,
+  sourceGoneNoteKey,
+  trashNoteKey,
+  trashNoteParams,
+  type DeleteChoices,
+  type DeleteKind,
+} from '@learning-hub/core/reading/delete'
+
+export interface SourceForTools {
+  id: number
+  title: string
+  kind: string
+  content: string
+  position: number
+  status: string
+  lastReadAt?: string | null
+}
+
+export interface HighlightForTools {
+  id: number
+  text: string
+  note?: string | null
+  cardId?: number | null
+}
+
+const bytes = (value: string): number =>
+  typeof TextEncoder === 'undefined' ? value.length : new TextEncoder().encode(value).length
+
+/** The sizes the map shows, from what this item actually holds. */
+export function sizesFor(
+  source: SourceForTools,
+  highlights: readonly HighlightForTools[],
+): Partial<Record<DataCategory, number>> {
+  const annotations = highlights.reduce(
+    (total, row) => total + bytes(row.text) + bytes(row.note ?? ''),
+    0,
+  )
+  return {
+    extractedText: bytes(source.content),
+    annotations,
+    positions: source.position > 0 || source.lastReadAt ? 16 : 0,
+    file: 0,
+    statistics: 0,
+    transcripts: 0,
+    cachedImages: 0,
+  }
+}
+
+/** The cleanup rows for this item, with anchoring decided by whether the quote is still in the text. */
+export function cleanupRowsFor(
+  source: SourceForTools,
+  highlights: readonly HighlightForTools[],
+): CleanupAnnotation[] {
+  const haystack = foldForSearch(source.content)
+  return highlights.map((row) => ({
+    id: String(row.id),
+    kind:
+      row.note !== null && row.note !== undefined && row.note.trim() !== '' ? 'note' : 'highlight',
+    text: row.text,
+    note: row.note ?? null,
+    tags: [],
+    // The highlights API carries no offsets today, so two rows of the same quote in one document are
+    // the same quote: that is what the duplicate group reports, and the count is shown first.
+    range: { start: 0, end: 0 },
+    anchorOk: haystack.includes(foldForSearch(row.text)),
+    feedsPrompts: row.cardId !== null && row.cardId !== undefined,
+  }))
+}
+
+export function ReadingSourceTools({
+  source,
+  highlights,
+  onChanged,
+  onDeleted,
+}: {
+  source: SourceForTools
+  highlights: readonly HighlightForTools[]
+  onChanged: () => void
+  onDeleted: () => void
+}) {
+  const [busy, setBusy] = useState(false)
+  const [note, setNote] = useState<string | null>(null)
+  const [confirmCleanup, setConfirmCleanup] = useState(false)
+  const [confirmDelete, setConfirmDelete] = useState(false)
+  const [choices, setChoices] = useState<DeleteChoices>({
+    annotations: 'keep',
+    cards: 'keep',
+    notes: 'keep',
+  })
+
+  const map = useMemo(() => dataMap(sizesFor(source, highlights)), [source, highlights])
+  const plan = useMemo(() => cleanupPlan(cleanupRowsFor(source, highlights)), [source, highlights])
+  const counts = useMemo(
+    () => ({
+      annotations: highlights.length,
+      cards: highlights.filter((row) => row.cardId !== null && row.cardId !== undefined).length,
+      notes: highlights.filter((row) => (row.note ?? '').trim() !== '').length,
+    }),
+    [highlights],
+  )
+  const deletePlan = useMemo(() => planDelete(counts, choices), [counts, choices])
+
+  const clean = async () => {
+    const result = runCleanup(plan, { confirmed: confirmCleanup })
+    if (!result.ok) {
+      setConfirmCleanup(true)
+      return
+    }
+    if (result.deleted.length === 0) return
+    setBusy(true)
+    try {
+      for (const id of result.deleted) {
+        await apiSend('/api/reading/highlights', 'DELETE', { id: Number(id) })
+      }
+      setNote(
+        `${result.deleted.length} removed. They stay in the trash until ${recoverableUntil(
+          new Date().toISOString(),
+        ).slice(0, 10)} and restore from the trash list.`,
+      )
+      setConfirmCleanup(false)
+      onChanged()
+    } catch (error) {
+      setNote(error instanceof Error ? error.message : 'The cleanup could not finish.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const remove = async () => {
+    setBusy(true)
+    try {
+      // A card that is kept loses its link to the source it came from, and says so on the card.
+      if (deletePlan.detachCards) {
+        for (const row of highlights) {
+          if (row.cardId === null || row.cardId === undefined) continue
+          await apiSend('/api/reading/highlights', 'PATCH', { id: row.id, cardId: null })
+        }
+      }
+      await apiSend(`/api/reading/${source.id}`, 'DELETE')
+      setNote(
+        deletePlan.detachCards
+          ? `${source.title} deleted. The cards you kept are still yours, without a source link.`
+          : `${source.title} deleted.`,
+      )
+      setConfirmDelete(false)
+      onDeleted()
+    } catch (error) {
+      setNote(error instanceof Error ? error.message : 'The item could not be deleted.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="space-y-4 rounded-xl border border-neutral-200 p-3 text-sm dark:border-(--hub-border)">
+      <section aria-labelledby="source-data-map">
+        <h3 id="source-data-map" className="mb-2 flex items-center gap-1.5 text-xs font-semibold">
+          <HardDrive className="h-3.5 w-3.5" aria-hidden />
+          What this item stores
+        </h3>
+        <ul className="space-y-1 text-xs" data-data-map>
+          {map.map((row) => (
+            <li key={row.category} className="flex items-start justify-between gap-3">
+              <span>
+                <span className="font-medium">{row.category}</span>{' '}
+                <span className="text-tertiary">({row.fields.join(', ') || 'nothing stored'})</span>
+                <span className="block text-tertiary">
+                  {row.sizeBytes > 0 ? `${Math.ceil(row.sizeBytes / 1024)} KB` : 'empty'} ·{' '}
+                  {row.consequenceKey.split('.').pop()}
+                </span>
+              </span>
+              <span className="text-tertiary">
+                {row.deletable ? 'removable' : 'part of the item'}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section aria-labelledby="source-cleanup">
+        <h3 id="source-cleanup" className="mb-2 flex items-center gap-1.5 text-xs font-semibold">
+          <Eraser className="h-3.5 w-3.5" aria-hidden />
+          This document&apos;s marks
+        </h3>
+        {isClean(plan) ? (
+          <p className="text-xs text-tertiary">Nothing to clean up in this document.</p>
+        ) : (
+          <ul className="space-y-1 text-xs" data-cleanup-plan>
+            {plan.map((group) => (
+              <li key={group.kind} className="flex items-center justify-between gap-2">
+                <span>{group.labelKey.split('.').pop()}</span>
+                <span className="font-medium">{group.count}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+        {!isClean(plan) && (
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <Button
+              variant="ghost"
+              className="text-xs"
+              disabled={busy}
+              onClick={() => (confirmCleanup ? void clean() : setConfirmCleanup(true))}
+            >
+              {confirmCleanup ? 'Remove them' : 'Review and remove'}
+            </Button>
+            <span className="text-xs text-tertiary">
+              Marks that feed review are never in the list.
+            </span>
+          </div>
+        )}
+      </section>
+
+      <section aria-labelledby="source-delete">
+        <h3 id="source-delete" className="mb-2 flex items-center gap-1.5 text-xs font-semibold">
+          <Trash2 className="h-3.5 w-3.5" aria-hidden />
+          Delete this item
+        </h3>
+        {!confirmDelete ? (
+          <Button variant="ghost" className="text-xs" onClick={() => setConfirmDelete(true)}>
+            Delete {source.title}
+          </Button>
+        ) : (
+          <div className="space-y-2 text-xs" data-delete-plan>
+            <p>
+              {counts.annotations} annotations, {counts.cards} cards and {counts.notes} notes came
+              from this item. Choose each one:
+            </p>
+            {DELETE_KINDS.map((kind: DeleteKind) => (
+              <div key={kind} className="flex items-center justify-between gap-2">
+                <span>
+                  {kind} ({counts[kind]})
+                </span>
+                <span className="flex gap-1">
+                  {(['keep', 'delete'] as const).map((choice) => (
+                    <button
+                      key={choice}
+                      type="button"
+                      className={`min-h-9 rounded-full border border-neutral-300 px-3 dark:border-neutral-600 ${
+                        choices[kind] === choice ? 'font-semibold' : ''
+                      }`}
+                      aria-pressed={choices[kind] === choice}
+                      onClick={() => setChoices({ ...choices, [kind]: choice })}
+                    >
+                      {choice}
+                    </button>
+                  ))}
+                </span>
+              </div>
+            ))}
+            <p className="text-tertiary">
+              {trashNoteKey().split('.').pop()} {trashNoteParams().days} days
+              {deletePlan.detachCards ? `. ${sourceGoneNoteKey().split('.').pop()}` : ''}
+            </p>
+            <div className="flex gap-2">
+              <Button variant="ghost" disabled={busy} onClick={() => setConfirmDelete(false)}>
+                Cancel
+              </Button>
+              <Button variant="primary" disabled={busy} onClick={() => void remove()}>
+                {busy ? 'Deleting…' : 'Delete'}
+              </Button>
+            </div>
+          </div>
+        )}
+      </section>
+
+      {note !== null && (
+        <p role="status" className="text-xs" data-source-tools-note>
+          {note}
+        </p>
+      )}
+    </div>
+  )
+}
+
+export { DATA_CATEGORIES }

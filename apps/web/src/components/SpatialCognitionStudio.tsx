@@ -361,7 +361,7 @@ export function SpatialCognitionStudio() {
                   <Eye className="w-3.5 h-3.5 text-ac-text dark:text-indigo-400" />
                   {t('studios.spatial.reference_target_figure_a')}
                 </span>
-                <span dir="auto" className="text-[11px] font-mono text-secondary">
+                <span dir="auto" className="text-11 font-mono text-secondary">
                   Yaw: {leftEuler.yaw}°, Pitch: {leftEuler.pitch}°
                 </span>
               </div>
@@ -405,7 +405,7 @@ export function SpatialCognitionStudio() {
                   <RotateCw className="w-3.5 h-3.5 text-status-info-text dark:text-status-info-text" />
                   {t('studios.spatial.comparison_figure_b')}
                 </span>
-                <span dir="auto" className="text-[11px] font-mono text-secondary">
+                <span dir="auto" className="text-11 font-mono text-secondary">
                   Yaw: {rightEuler.yaw}°, Pitch: {rightEuler.pitch}°
                 </span>
               </div>
@@ -503,7 +503,7 @@ export function SpatialCognitionStudio() {
                     disparity.
                   </span>
                 </div>
-                <span dir="auto" className="font-mono text-[11px]">
+                <span dir="auto" className="font-mono text-11">
                   Rotational Velocity:{' '}
                   {calculateMentalRotationVelocity(
                     lastAttempt.angularDisparityDeg,
@@ -620,7 +620,7 @@ export function SpatialCognitionStudio() {
               <div className="overflow-x-auto pt-2">
                 <table className="w-full text-start text-xs border-collapse">
                   <thead>
-                    <tr className="border-b border-neutral-200 dark:border-(--hub-border) text-secondary text-[11px]">
+                    <tr className="border-b border-neutral-200 dark:border-(--hub-border) text-secondary text-11">
                       <th dir="auto" className="py-1 px-2 font-medium">
                         {t('studios.spatial.kinematic_node')}
                       </th>
@@ -661,7 +661,7 @@ export function SpatialCognitionStudio() {
                           <td dir="auto" className="py-1.5 px-2">
                             <Badge
                               tone={node.direction === 'clockwise' ? 'accent' : 'neutral'}
-                              className="text-[10px]"
+                              className="text-10"
                             >
                               {node.direction}
                             </Badge>
@@ -684,7 +684,7 @@ export function SpatialCognitionStudio() {
                                 {guess}
                               </span>
                             ) : (
-                              <span dir="auto" className="text-secondary italic text-[11px]">
+                              <span dir="auto" className="text-secondary italic text-11">
                                 {t('studios.spatial.pending')}
                               </span>
                             )}
@@ -745,7 +745,7 @@ export function SpatialCognitionStudio() {
               <p dir="auto" className="text-secondary leading-relaxed">
                 {activeScenario.scientificBackground}
               </p>
-              <div className="flex items-center gap-2 pt-1 text-[11px] text-secondary">
+              <div className="flex items-center gap-2 pt-1 text-11 text-secondary">
                 <Compass className="w-3 h-3 text-ac-text dark:text-indigo-400" />
                 <span dir="auto">Reference Frame: {activeScenario.canonicalReferenceFrame}</span>
               </div>
@@ -758,7 +758,7 @@ export function SpatialCognitionStudio() {
                   <span dir="auto" className="font-medium text-strong">
                     Interactive 3D Spatial Model: {activeScenario.primaryPolycube.name}
                   </span>
-                  <span dir="auto" className="text-secondary font-mono text-[11px]">
+                  <span dir="auto" className="text-secondary font-mono text-11">
                     Yaw: {scenarioEuler.yaw}°, Pitch: {scenarioEuler.pitch}°
                   </span>
                 </div>
@@ -772,7 +772,7 @@ export function SpatialCognitionStudio() {
                 </div>
 
                 <div className="space-y-1.5 text-xs">
-                  <div className="flex items-center justify-between text-secondary text-[11px]">
+                  <div className="flex items-center justify-between text-secondary text-11">
                     <span dir="auto">{t('studios.spatial.interactive_orbit_yaw')}</span>
                     <span dir="auto" className="font-mono text-strong">
                       {scenarioEuler.yaw}°
@@ -835,7 +835,7 @@ export function SpatialCognitionStudio() {
                           >
                             <span
                               dir="auto"
-                              className="font-mono text-[11px] font-bold text-ac-text dark:text-indigo-400"
+                              className="font-mono text-11 font-bold text-ac-text dark:text-indigo-400"
                             >
                               {String.fromCharCode(65 + optIdx)}.
                             </span>
@@ -855,7 +855,7 @@ export function SpatialCognitionStudio() {
 
                     {isAnswered && (
                       <div
-                        className={`p-2.5 rounded-md text-[11px] leading-relaxed border ${
+                        className={`p-2.5 rounded-md text-11 leading-relaxed border ${
                           isCorrect
                             ? 'bg-emerald-500/5 border-emerald-500/20 text-status-success-text dark:text-status-success-text'
                             : 'bg-rose-500/5 border-rose-500/20 text-danger-text dark:text-danger-text'
@@ -912,7 +912,7 @@ export function SpatialCognitionStudio() {
                       <Compass className="w-3.5 h-3.5" />
                       {cards[currentCardIdx].prompt}
                     </span>
-                    <span dir="auto" className="text-secondary font-mono text-[11px]">
+                    <span dir="auto" className="text-secondary font-mono text-11">
                       Disparity: {cards[currentCardIdx].disparityDeg}°
                     </span>
                   </div>
@@ -971,7 +971,7 @@ export function SpatialCognitionStudio() {
                     </div>
 
                     <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                      <span dir="auto" className="text-[11px] text-secondary">
+                      <span dir="auto" className="text-11 text-secondary">
                         {t('studios.spatial.rate_mental_retrieval_difficulty')}
                       </span>
                       <div className="flex flex-wrap items-center gap-2 max-w-full">
@@ -1026,10 +1026,13 @@ function PolycubeSVGViewer({ shape, euler, scale = 30 }: PolycubeSVGViewerProps)
       viewBox="0 0 280 260"
       className="overflow-visible select-none drop-shadow-md"
     >
+      {/* The depth wash the viewer was built with. Its stops paint from the theme's
+          text tokens instead of fixed white and black, so it follows the reader's
+          theme like every other stroke in this file. */}
       <defs>
         <radialGradient id={gradientId} cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.25" />
-          <stop offset="100%" stopColor="#000000" stopOpacity="0.4" />
+          <stop offset="0%" stopColor="var(--text-strong)" stopOpacity="0.25" />
+          <stop offset="100%" stopColor="var(--text-tertiary)" stopOpacity="0.4" />
         </radialGradient>
       </defs>
 
@@ -1045,7 +1048,7 @@ function PolycubeSVGViewer({ shape, euler, scale = 30 }: PolycubeSVGViewerProps)
             points={pointsStr}
             fill={baseColor}
             fillOpacity={0.92}
-            stroke="#0f172a"
+            stroke="var(--text-strong)"
             strokeWidth="0.8"
             strokeLinejoin="round"
             style={{
@@ -1090,7 +1093,7 @@ function KinematicChainSVGViewer({ chain }: KinematicChainSVGViewerProps) {
             y1={parent.position.y}
             x2={node.position.x}
             y2={node.position.y}
-            stroke="#64748b"
+            stroke="var(--text-tertiary)"
             strokeWidth="2"
             strokeDasharray={node.couplingType?.startsWith('belt') ? '4 2' : undefined}
             opacity={0.6}
@@ -1114,7 +1117,7 @@ function KinematicChainSVGViewer({ chain }: KinematicChainSVGViewerProps) {
               strokeWidth="2.5"
             />
             {/* Gear Hub Center */}
-            <circle r="4" fill="#0f172a" stroke={color} strokeWidth="1.5" />
+            <circle r="4" fill="var(--text-strong)" stroke={color} strokeWidth="1.5" />
 
             {/* Gear Teeth / Spoke Markers */}
             {[0, 45, 90, 135, 180, 225, 270, 315].map((angle) => {
@@ -1140,14 +1143,14 @@ function KinematicChainSVGViewer({ chain }: KinematicChainSVGViewerProps) {
             <text
               y={node.pitchRadius + 14}
               textAnchor="middle"
-              className="text-[8px] font-sans fill-neutral-900 dark:fill-neutral-100 font-semibold"
+              className="text-8 font-sans fill-neutral-900 dark:fill-neutral-100 font-semibold"
             >
               {node.name.split(' ')[0]}
             </text>
             <text
               y={node.pitchRadius + 22}
               textAnchor="middle"
-              className="text-[7px] font-mono fill-neutral-500"
+              className="text-7 font-mono fill-neutral-500"
             >
               {node.angularVelocityRpm} RPM {isClockwise ? 'CW' : 'CCW'}
             </text>

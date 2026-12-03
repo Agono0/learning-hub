@@ -333,7 +333,7 @@ export function DualCodingStudio({
                 <Badge tone="cyan">{currentSchema.domain.replace('_', ' ')}</Badge>
               </div>
 
-              <p dir="auto" className="text-[11px] text-tertiary leading-tight">
+              <p dir="auto" className="text-11 text-tertiary leading-tight">
                 {t('studios.dual.click_any_proposition_to')}
               </p>
 
@@ -362,7 +362,7 @@ export function DualCodingStudio({
                         {hasLink && (
                           <span
                             dir="auto"
-                            className="flex items-center gap-1 text-[10px] font-mono font-medium text-status-success-text"
+                            className="flex items-center gap-1 text-10 font-mono font-medium text-status-success-text"
                           >
                             <LinkIcon className="h-3 w-3" /> {t('studios.dual.grounded')}
                           </span>
@@ -379,7 +379,7 @@ export function DualCodingStudio({
                             <span
                               dir="auto"
                               key={t}
-                              className="rounded bg-neutral-100 dark:bg-(--hub-panel-2) px-1.5 py-0.5 text-[9px] font-mono text-tertiary"
+                              className="rounded bg-neutral-100 dark:bg-(--hub-panel-2) px-1.5 py-0.5 text-9 font-mono text-tertiary"
                             >
                               {t}
                             </span>
@@ -437,7 +437,7 @@ export function DualCodingStudio({
                           key={rel}
                           type="button"
                           onClick={() => setNewRelation(rel)}
-                          className={`rounded border px-2 py-1 text-[11px] font-medium ${
+                          className={`rounded border px-2 py-1 text-11 font-medium ${
                             newRelation === rel
                               ? 'border-(--ac-strong) bg-indigo-600 text-white font-semibold'
                               : 'border-neutral-200/60 dark:border-(--hub-border)/60 bg-white dark:bg-(--hub-panel) bg-neutral-100 dark:bg-(--hub-panel-2)'
@@ -540,7 +540,7 @@ export function DualCodingStudio({
                           </span>
                         )}
 
-                        <div className="text-[10px] font-bold uppercase tracking-wider text-tertiary truncate">
+                        <div className="text-10 font-bold uppercase tracking-wider text-tertiary truncate">
                           {imagen.shape.replace('_', ' ')}
                         </div>
                         <div className="mt-0.5 text-xs font-bold text-strong truncate">
@@ -549,7 +549,7 @@ export function DualCodingStudio({
 
                         {/* Hover Details Popover */}
                         {isHovered && (
-                          <div className="absolute top-full left-1/2 -translate-x-1/2 mt-1.5 z-20 whitespace-nowrap rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel-2) px-2.5 py-1 text-[10px] text-tertiary shadow-lg">
+                          <div className="absolute top-full left-1/2 -translate-x-1/2 mt-1.5 z-20 whitespace-nowrap rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel-2) px-2.5 py-1 text-10 text-tertiary shadow-lg">
                             <span dir="auto">
                               Coords: ({imagen.x}, {imagen.y}) • Shape: {imagen.shape}
                             </span>
@@ -652,7 +652,7 @@ export function DualCodingStudio({
                     <div className="flex items-center justify-between text-xs">
                       <div className="font-semibold text-strong flex items-center gap-2">
                         <span dir="auto">{item.name}</span>
-                        <span dir="auto" className="text-[11px] font-normal text-tertiary">
+                        <span dir="auto" className="text-11 font-normal text-tertiary">
                           ({item.rule})
                         </span>
                       </div>
@@ -660,7 +660,7 @@ export function DualCodingStudio({
                         {item.score}%
                       </Badge>
                     </div>
-                    <p dir="auto" className="text-[11px] text-tertiary leading-relaxed">
+                    <p dir="auto" className="text-11 text-tertiary leading-relaxed">
                       {item.details}
                     </p>
                   </div>
@@ -749,7 +749,7 @@ export function DualCodingStudio({
 
               {/* Active Step Hero Card */}
               <div className="rounded-2xl border border-(--ac-strong)/40 bg-indigo-600/5 p-5 space-y-3">
-                <div className="text-[10px] font-bold uppercase text-ac-text tracking-wider">
+                <div className="text-10 font-bold uppercase text-ac-text tracking-wider">
                   {t('studios.dual.active_operational_phase')}
                 </div>
                 <h3 dir="auto" className="text-base font-bold text-strong leading-snug">
@@ -884,7 +884,7 @@ export function DualCodingStudio({
                     </div>
 
                     <div className="space-y-1">
-                      <div className="text-[10px] font-bold uppercase text-tertiary tracking-wider">
+                      <div className="text-10 font-bold uppercase text-tertiary tracking-wider">
                         {t('studios.dual.front_dual_coded_stimulus')}
                       </div>
                       <div className="text-xs text-body font-medium">
@@ -893,7 +893,7 @@ export function DualCodingStudio({
                     </div>
 
                     <div className="space-y-1 pt-2 border-t border-neutral-200/30 dark:border-(--hub-border)/30">
-                      <div className="text-[10px] font-bold uppercase text-tertiary tracking-wider">
+                      <div className="text-10 font-bold uppercase text-tertiary tracking-wider">
                         {t('studios.dual.back_referential_synthesis')}
                       </div>
                       <div className="text-xs text-body">
@@ -902,7 +902,7 @@ export function DualCodingStudio({
                     </div>
                   </div>
 
-                  <div className="mt-4 flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-neutral-200/40 dark:border-(--hub-border)/40 text-[10px] text-tertiary">
+                  <div className="mt-4 flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-neutral-200/40 dark:border-(--hub-border)/40 text-10 text-tertiary">
                     <div className="flex flex-wrap gap-1">
                       {card.tags.map((t) => (
                         <span

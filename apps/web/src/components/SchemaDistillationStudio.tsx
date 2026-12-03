@@ -351,7 +351,7 @@ export function SchemaDistillationStudio({
           <GitBranch className="h-4 w-4" />
           <span>Proposition Builder (Novak 1984)</span>
           {sessionState.customPropositionsCount > 0 && (
-            <span className="rounded-full bg-indigo-500/20 px-2 py-0.5 text-[10px] text-indigo-300 font-bold">
+            <span className="rounded-full bg-indigo-500/20 px-2 py-0.5 text-10 text-indigo-300 font-bold">
               +{sessionState.customPropositionsCount} custom
             </span>
           )}
@@ -371,7 +371,7 @@ export function SchemaDistillationStudio({
           <AlertTriangle className="h-4 w-4 text-status-warning-text" />
           <span>Misconception Crucible</span>
           {sessionState.metrics.detectedAnomalies.length > 0 && (
-            <span className="rounded-full bg-amber-500/20 px-2 py-0.5 text-[10px] text-status-warning-text font-bold">
+            <span className="rounded-full bg-amber-500/20 px-2 py-0.5 text-10 text-status-warning-text font-bold">
               {sessionState.metrics.detectedAnomalies.length}
             </span>
           )}
@@ -412,7 +412,7 @@ export function SchemaDistillationStudio({
                   key={lvl}
                   className="rounded-2xl border border-white/10 bg-slate-900/80 p-5 shadow-xl backdrop-blur-md"
                 >
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-400 block mb-3">
+                  <span className="text-10 font-bold uppercase tracking-wider text-indigo-400 block mb-3">
                     {levelLabel}
                   </span>
 
@@ -440,16 +440,16 @@ export function SchemaDistillationStudio({
                               )}
                               <span>{node.label}</span>
                             </h4>
-                            <span className="rounded-md border border-white/10 bg-white/5 px-2 py-0.5 text-[9px] font-mono text-faint">
+                            <span className="rounded-md border border-white/10 bg-white/5 px-2 py-0.5 text-9 font-mono text-faint">
                               {incidentLinks.length} props
                             </span>
                           </div>
 
-                          <p className="text-[11px] text-secondary line-clamp-2 leading-relaxed">
+                          <p className="text-11 text-secondary line-clamp-2 leading-relaxed">
                             {node.definition}
                           </p>
 
-                          <div className="mt-3 flex items-center justify-between pt-2 border-t border-white/5 text-[10px] text-tertiary">
+                          <div className="mt-3 flex items-center justify-between pt-2 border-t border-white/5 text-10 text-tertiary">
                             <span className="capitalize">
                               {node.subsumptionRole.replace('_', ' ')}
                             </span>
@@ -470,12 +470,12 @@ export function SchemaDistillationStudio({
               <div className="sticky top-6 flex flex-col gap-4 rounded-2xl border border-indigo-500/30 bg-slate-900/90 p-5 shadow-2xl backdrop-blur-md">
                 <div className="flex items-start justify-between">
                   <div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-400">
+                    <span className="text-10 font-bold uppercase tracking-wider text-indigo-400">
                       Concept Inspector
                     </span>
                     <h3 className="text-sm font-bold text-white mt-0.5">{activeConcept.label}</h3>
                   </div>
-                  <span className="rounded-lg border border-indigo-500/20 bg-indigo-500/10 px-2.5 py-1 text-[10px] font-bold text-indigo-300">
+                  <span className="rounded-lg border border-indigo-500/20 bg-indigo-500/10 px-2.5 py-1 text-10 font-bold text-indigo-300">
                     Level {activeConcept.hierarchicalLevel}
                   </span>
                 </div>
@@ -487,14 +487,14 @@ export function SchemaDistillationStudio({
                 {/* Exemplar instances */}
                 {activeConcept.examples.length > 0 && (
                   <div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-faint block mb-1">
+                    <span className="text-10 font-bold uppercase tracking-wider text-faint block mb-1">
                       Concrete Exemplars:
                     </span>
                     <div className="flex flex-wrap gap-1.5">
                       {activeConcept.examples.map((ex, exIdx) => (
                         <span
                           key={exIdx}
-                          className="rounded-md border border-white/10 bg-white/5 px-2 py-0.5 text-[10px] text-secondary"
+                          className="rounded-md border border-white/10 bg-white/5 px-2 py-0.5 text-10 text-secondary"
                         >
                           {ex}
                         </span>
@@ -505,7 +505,7 @@ export function SchemaDistillationStudio({
 
                 {/* Incident Propositions */}
                 <div>
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-faint block mb-2">
+                  <span className="text-10 font-bold uppercase tracking-wider text-faint block mb-2">
                     Established Propositions:
                   </span>
                   <div className="flex flex-col gap-2">
@@ -525,11 +525,11 @@ export function SchemaDistillationStudio({
                             className="flex items-start justify-between gap-2 rounded-xl border border-white/5 bg-slate-950/70 p-2.5 text-xs"
                           >
                             <div className="flex flex-col gap-1">
-                              <span className="text-[10px] text-faint font-mono">
+                              <span className="text-10 text-faint font-mono">
                                 {isOut ? '→ Outbound' : '← Inbound'} (
                                 {l.propositionType.replace('_', ' ')})
                               </span>
-                              <p className="text-[11px] text-slate-200">
+                              <p className="text-11 text-slate-200">
                                 <strong className="text-white">{activeConcept.label}</strong>{' '}
                                 <em className="text-indigo-300 font-semibold">{l.linkingPhrase}</em>{' '}
                                 <strong className="text-white">
@@ -579,7 +579,7 @@ export function SchemaDistillationStudio({
       {activeTab === 'proposition_builder' && (
         <div className="flex flex-col gap-5">
           <div className="rounded-2xl border border-white/10 bg-slate-900/80 p-5 shadow-xl backdrop-blur-md">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-400 block mb-1">
+            <span className="text-10 font-bold uppercase tracking-wider text-indigo-400 block mb-1">
               Novak (1984) Semantic Proposition Synthesizer
             </span>
             <p className="text-xs text-secondary leading-relaxed">
@@ -647,7 +647,7 @@ export function SchemaDistillationStudio({
                     <button
                       key={t}
                       onClick={() => setBuilderType(t)}
-                      className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition-all ${
+                      className={`rounded-lg px-2.5 py-1 text-11 font-bold transition-all ${
                         builderType === t
                           ? 'bg-indigo-600 text-white'
                           : 'bg-white/5 text-faint hover:bg-white/10 hover:text-white'
@@ -677,7 +677,7 @@ export function SchemaDistillationStudio({
                 {/* Live Semantic Precision Indicator */}
                 {livePrecision && (
                   <div
-                    className={`mt-2 rounded-lg p-2.5 text-[11px] font-medium flex items-center gap-2 ${
+                    className={`mt-2 rounded-lg p-2.5 text-11 font-medium flex items-center gap-2 ${
                       livePrecision.isVacuous
                         ? 'bg-amber-500/15 text-status-warning-text border border-amber-500/30'
                         : 'bg-emerald-500/15 text-status-success-text border border-emerald-500/30'
@@ -743,7 +743,7 @@ export function SchemaDistillationStudio({
       {activeTab === 'misconception_crucible' && (
         <div className="flex flex-col gap-5">
           <div className="rounded-2xl border border-amber-500/30 bg-amber-950/20 p-5 shadow-xl backdrop-blur-md">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-status-warning-text block mb-1">
+            <span className="text-10 font-bold uppercase tracking-wider text-status-warning-text block mb-1">
               Misconception & Schema Anomaly Diagnostic Crucible
             </span>
             <p className="text-xs text-secondary leading-relaxed">
@@ -783,7 +783,7 @@ export function SchemaDistillationStudio({
                           {anomaly.anomalyType.replace('_', ' ')}
                         </span>
                       </div>
-                      <span className="rounded-md border border-white/10 bg-white/5 px-2 py-0.5 text-[10px] uppercase font-bold text-faint">
+                      <span className="rounded-md border border-white/10 bg-white/5 px-2 py-0.5 text-10 uppercase font-bold text-faint">
                         Severity: {anomaly.severity}
                       </span>
                     </div>
@@ -838,7 +838,7 @@ export function SchemaDistillationStudio({
         <div className="flex flex-col gap-5">
           <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-white/10 bg-slate-900/80 p-5 shadow-xl backdrop-blur-md">
             <div>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-status-success-text block mb-1">
+              <span className="text-10 font-bold uppercase tracking-wider text-status-success-text block mb-1">
                 FSRS v5 Relational Spaced Repetition Bridge
               </span>
               <p className="text-xs text-secondary">
@@ -865,28 +865,28 @@ export function SchemaDistillationStudio({
               >
                 <div className="flex flex-col gap-2.5">
                   <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-mono uppercase text-indigo-400 font-bold">
+                    <span className="text-10 font-mono uppercase text-indigo-400 font-bold">
                       {card.metadata.sourceConcept} → {card.metadata.targetConcept}
                     </span>
-                    <span className="rounded-md border border-white/10 bg-white/5 px-2 py-0.5 text-[10px] text-secondary font-mono">
+                    <span className="rounded-md border border-white/10 bg-white/5 px-2 py-0.5 text-10 text-secondary font-mono">
                       Diff: {card.suggestedDifficulty}/10 • Stab: {card.suggestedStability}d
                     </span>
                   </div>
 
                   <div className="rounded-xl border border-white/5 bg-slate-950/80 p-3 text-xs text-slate-300">
                     <strong>Prompt:</strong>
-                    <p className="mt-1 text-[11px] text-faint line-clamp-3">{card.front}</p>
+                    <p className="mt-1 text-11 text-faint line-clamp-3">{card.front}</p>
                   </div>
 
                   <div className="rounded-xl border border-white/5 bg-slate-950/80 p-3 text-xs text-slate-300">
                     <strong>Propositional Link:</strong>
-                    <p className="mt-1 text-[11px] text-status-success-text font-semibold line-clamp-3">
+                    <p className="mt-1 text-11 text-status-success-text font-semibold line-clamp-3">
                       {card.back}
                     </p>
                   </div>
                 </div>
 
-                <div className="mt-4 flex items-center justify-between pt-3 border-t border-white/5 text-[10px] text-tertiary">
+                <div className="mt-4 flex items-center justify-between pt-3 border-t border-white/5 text-10 text-tertiary">
                   <div className="flex gap-1.5">
                     {card.tags.map((t, tIdx) => (
                       <span key={tIdx}>#{t}</span>
