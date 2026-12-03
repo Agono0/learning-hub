@@ -52,6 +52,7 @@ import * as a4d from './a4-link-display'
 import * as a15f from './a15-route-focus'
 import * as a6 from './a6-ambient-blocklist'
 import * as l11bg from './l11b-daily-goal'
+import * as l11bwp from './l11b-weekly-pattern'
 import * as l11bv from './l11b-card-versions'
 import * as l11bs from './l11b-saved-selections'
 import * as a11m from './a11-calibration-panel'
@@ -158,6 +159,7 @@ export const LANE_FILES = {
   'l11b-card-reports': l11brp,
   'l11b-saved-selections': l11bs,
   'l11b-daily-goal': l11bg,
+  'l11b-weekly-pattern': l11bwp,
   'a11-calibration-panel': a11m,
   'l11b-deck-pause': l11bp,
   'l5e-principals': l5e,
