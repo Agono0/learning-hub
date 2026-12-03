@@ -31,7 +31,7 @@
     "test:e2e": "vitest run --config vitest.e2e.config.mjs",
     "test:ui": "npm run test:ui --workspace @learning-hub/web",
     "coverage": "npm run coverage --workspaces --if-present",
-    "check:members": "npm run check:dupe-keys && npm run check:stray-python && npm run check:handler-reachability && npm run check:duplicate-exports && npm run check:export-ambiguity && npm run check:barrel-imports && npm run check:scripts && npm run check:api && npm run check:i18n && npm run check:route-baseline && npm run check:honest-refusal && npm run check:scope-order && npm run check:numbers && npm run check:arabic && npm run check:client-graph && npm run check:touch-targets && npm run check:route-bytes && npm run check:workflow-routing && npm run check:callers && npm run check:spec && npm run check:tests && npm run check:supply-chain && npm run check:direction && npm run check:migration-order",
+    "check:members": "npm run check:dupe-keys && npm run check:stray-python && npm run check:handler-reachability && npm run check:duplicate-exports && npm run check:export-ambiguity && npm run check:barrel-imports && npm run check:scripts && npm run check:api && npm run check:i18n && npm run check:route-baseline && npm run check:honest-refusal && npm run check:scope-order && npm run check:numbers && npm run check:arabic && npm run check:client-graph && npm run check:touch-targets && npm run check:route-bytes && npm run check:workflow-routing && npm run check:callers && npm run check:spec && npm run check:tests && npm run check:supply-chain && npm run check:direction && npm run check:migration-order && npm run check:platform-mobile",
     "check": "npm run typecheck && npm run lint && npm run check:members && npm run test:dom && npm run test",
     "check:ci": "npm run check:members && npm run test:dom",
     "lint": "eslint .",
@@ -90,7 +90,8 @@
     "test:route-bytes": "node --test scripts/check-route-bytes.test.mjs",
     "browser:render": "node scripts/browser-render.mjs",
     "check:route-wiring": "node scripts/check-route-wiring.mjs",
-    "check:touch-targets": "tsx scripts/check-touch-targets.mjs"
+    "check:touch-targets": "tsx scripts/check-touch-targets.mjs",
+    "check:platform-mobile": "node scripts/check-platform-mobile.mjs"
   },
   "lint-staged": {
     "*.{ts,tsx,js,jsx,mjs,cjs}": [
