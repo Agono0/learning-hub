@@ -61,7 +61,9 @@ does not:
 - `sendOrQueue` (`src/lib/offline-writes.ts:45`) has no production caller. It is referenced by this
   file and nowhere else in the tree.
 - `apiSend` sends and throws. It persists nothing, and roughly sixty components call it directly,
-  so a save attempted with the server down is refused at the call site and lost.
+  so a save attempted with the server down fails at the call site and the edit is lost. Whether the
+  person sees an error depends on whether that particular component catches the throw; either way
+  nothing keeps the write.
 
 The two durable queues that do work are the capture outbox (`src/lib/capture-outbox-store.ts`,
 SWK-002) and marketplace installs. Neither of them carries an ordinary edit.
