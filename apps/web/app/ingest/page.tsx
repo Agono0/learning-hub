@@ -10,6 +10,7 @@ import { Sparkles } from 'lucide-react'
 import { PageHeader } from '@/ui'
 import { UniversalIngestStudio } from '@/components/UniversalIngestStudio'
 import { ScanToCards } from '@/components/capture/ScanToCards'
+import { IntakeHub } from '@/components/capture/intake/IntakeHub'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 
 export default function UniversalIngestPage() {
@@ -23,6 +24,8 @@ export default function UniversalIngestPage() {
         subtitle="Turn lecture transcripts, academic papers, source code, or markdown study notes into high-retention review cards. Curate, edit, and save directly to your review queue."
         icon={<Sparkles className="h-6 w-6 text-indigo-400" />}
       />
+
+      <IntakeHub />
 
       <UniversalIngestStudio />
 
