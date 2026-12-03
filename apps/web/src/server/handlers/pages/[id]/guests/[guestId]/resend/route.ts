@@ -5,11 +5,13 @@
 import { resendPageGuestInvite } from '@learning-hub/db'
 import { GUEST_INVITE_TTL_MS } from '@learning-hub/core/pages/guests'
 import { withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { notFound, pageAction, pageScope } from '../../../../_collab'
 
 type Context = { params: Promise<{ id: string; guestId: string }> }
 
 export const POST = withRoute(async (req: Request, ctx: Context) => {
+  requirePrincipal(req)
   const { guestId } = await ctx.params
   pageScope(req)
   return pageAction(() => {

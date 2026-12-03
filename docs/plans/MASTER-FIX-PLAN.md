@@ -123,7 +123,7 @@ Engineering-judgment decisions (D3–D7) are revisitable: each names its rejecte
 - [Appendix F — environment variable audit](#appendix-f--environment-variable-audit)
 - [Appendix G — full schema inventory (92 tables)](#appendix-g--full-schema-inventory-92-tables-verified-by-grep-at-audit-time)
 - [Appendix H — migration registry (26)](#appendix-h--migration-registry-26-verified-against-migrationsindexts)
-- [Appendix I — handler inventory](#appendix-i--handler-inventory-143-verified)
+- [Appendix I — handler inventory](#appendix-i--handler-inventory-143-files-verified)
 - [Appendix J — MCP tools, CLI commands, server routes](#appendix-j--mcp-tools-cli-commands-server-routes)
 - [Appendix K — test file inventory](#appendix-k--test-file-inventory-at-audit-time)
 - [Appendix L — doc-drift fixes, line-by-line](#appendix-l--doc-drift-fixes-line-by-line)

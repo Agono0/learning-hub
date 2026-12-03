@@ -9,6 +9,8 @@ import {
   ACTIONS,
   checkAction,
   needsLinkConfirmation,
+  templateLinkConfirmationKey,
+  templateLinkUrls,
   readNodeActions,
   validateActions,
   type NodeAction,
@@ -99,17 +101,50 @@ describe('actions (VTB-320)', () => {
     expect(validateActions(d, { decks: ['bio'], blueprints: ['bp1'] })).toEqual([])
   })
 
-  it('openLink requires http(s) and needs a first-time confirmation', () => {
+  it('openLink requires https and needs a first-time confirmation per template', () => {
     const d = doc()
     expect(checkAction(d, act('openLink', { url: 'javascript:alert(1)' }))).toHaveProperty('issue')
+    expect(checkAction(d, act('openLink', { url: 'http://example.com/x' }))).toHaveProperty('issue')
     const ok = checkAction(d, act('openLink', { url: 'https://example.com/x' }))
     expect(ok).toEqual({
-      plan: { kind: 'open-link', url: 'https://example.com/x', needsConfirmation: true },
+      plan: {
+        kind: 'open-link',
+        url: 'https://example.com/x',
+        needsConfirmation: true,
+        templateId: 't',
+      },
     })
-    expect(needsLinkConfirmation('https://example.com/x', new Set())).toBe(true)
-    expect(needsLinkConfirmation('https://example.com/x', new Set(['https://example.com/x']))).toBe(
-      false,
-    )
+    expect(needsLinkConfirmation('t', 'https://example.com/x', new Set())).toBe(true)
+    const remembered = new Set([templateLinkConfirmationKey('t', 'https://example.com/x')])
+    expect(needsLinkConfirmation('t', 'https://example.com/x', remembered)).toBe(false)
+    expect(needsLinkConfirmation('other', 'https://example.com/x', remembered)).toBe(true)
+  })
+
+  it('openLink refuses a query string longer than 100 characters', () => {
+    const d = doc()
+    const long = `https://example.com/x?q=${'a'.repeat(100)}`
+    expect(checkAction(d, act('openLink', { url: long }))).toHaveProperty('issue')
+    const edge = `https://example.com/x?q=${'a'.repeat(98)}`
+    expect(checkAction(d, act('openLink', { url: edge }))).toHaveProperty('plan')
+  })
+
+  it('reports the reason a link was refused, for the translated message', () => {
+    const d = doc()
+    expect(checkAction(d, act('openLink', { url: 'http://example.com/x' }))).toEqual({
+      issue: expect.objectContaining({ code: 'action-arg-invalid', reason: 'not-https' }),
+    })
+    expect(checkAction(d, act('openLink', { url: 42 }))).toEqual({
+      issue: expect.objectContaining({ reason: 'invalid' }),
+    })
+  })
+
+  it('lists the normalised https addresses a template can open', () => {
+    const d = doc([
+      { event: 'tap', action: 'openLink', args: { url: 'https://Example.com/a' } },
+      { event: 'tap', action: 'openLink', args: { url: 'http://insecure.test/' } },
+    ])
+    expect(templateLinkUrls(d)).toEqual(['https://example.com/a'])
+    expect(templateLinkUrls(doc())).toEqual([])
   })
 
   it('clamps focus minutes and drops malformed entries when reading', () => {
