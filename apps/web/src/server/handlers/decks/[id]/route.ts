@@ -11,6 +11,7 @@ import {
   db,
   cards,
   decks,
+  clearNoteBulletCardLinksForDeck,
   logDeletion,
   recordDeletionTombstone,
   withTransaction,
@@ -109,6 +110,9 @@ export const DELETE = withRoute(async (req: Request, ctx: { params: Promise<{ id
 
   const nk = computeRecordNaturalKey('decks', { name: existing.name })
   withTransaction((tx) => {
+    // The deck's cards go with it, and any note bullet that named one of them stops naming it.
+    // `note_bullets.card_id` is not a foreign key, so the delete below would leave the chip behind.
+    clearNoteBulletCardLinksForDeck(tx, deckId)
     tx.delete(cards).where(eq(cards.deckId, deckId)).run()
     tx.delete(decks).where(eq(decks.id, deckId)).run()
   })

@@ -60,3 +60,8 @@ export function pageFromInput(raw: string, pageCount: number): number | null {
 export function pageOutOfRangeKey(): string {
   return 'l6.reader.scrub.outOfRange'
 }
+
+/** The range the message names: the first page and the last. */
+export function pageOutOfRangeParams(pageCount: number): { first: number; n: number } {
+  return { first: 1, n: Math.max(1, pageCount) }
+}

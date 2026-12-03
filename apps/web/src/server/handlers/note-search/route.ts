@@ -1,4 +1,4 @@
-import { pageNoCopyRepo, searchStoredNotes } from '@learning-hub/db'
+import { pageAccessFor, pageNoCopyRepo, searchStoredNotes } from '@learning-hub/db'
 import type { NoteHit } from '@learning-hub/core/note-system/index'
 import { MAX_QUERY_LENGTH } from '@learning-hub/core/note-system/index'
 import { roleRank } from '@learning-hub/core/access'
@@ -6,7 +6,6 @@ import { roleCan } from '@learning-hub/core/workspace/capabilities'
 import { ApiError, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageScope } from '../pages/route'
-import { pageRoleFor } from '../pages/_collab'
 
 /**
  * /api/note-search?q=...  (workspace scoped)
@@ -26,9 +25,12 @@ export interface NoteSearchHit extends NoteHit {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  const principal = requirePrincipal(req)
+  const principal = requirePrincipal(req, { allowMember: true })
   return pageAction(() => {
-    const workspaceId = pageScope(req)
+    // LH-AUTH: a member reaches note search with their page role. 'content.read' is the
+    // workspace capability this surface asks for; the per-hit role check below decides what
+    // they actually see.
+    const workspaceId = pageScope(req, 'content.read')
     const url = new URL(req.url)
     const q = url.searchParams.get('q') ?? ''
     if (q.length > MAX_QUERY_LENGTH * 2) throw new ApiError(400, 'The search is too long')
@@ -37,9 +39,10 @@ export const GET = withRoute(async (req: Request) => {
 
     const hits: NoteSearchHit[] = []
     for (const hit of found.hits) {
-      const role = pageRoleFor(hit.id, workspaceId, principal.actorId)
-      // A page nested past the limit is refused rather than shown with a guessed permission.
-      if (role === 'ancestor_depth_exceeded') continue
+      // The page resolver, the one the page routes use: it honours a deny row, which the older
+      // grants-only reading did not. A resolver error is no access, never a guess.
+      const role = pageAccessFor({ pageId: hit.id, workspaceId, principalId: principal.actorId })
+      if (typeof role === 'string') continue
       const name = role.role
       if (name === null || roleRank(name) < roleRank('viewer')) continue
       hits.push({

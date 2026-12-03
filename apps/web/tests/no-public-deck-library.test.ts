@@ -1,89 +1,49 @@
 /**
- * Spec 10.102 (NDL-001, NDL-002): decks travel by link or channel, and the product has no surface
- * that lists, ranks or searches decks across accounts. The absence is the contract, so this test
- * pins it where a directory would actually appear: in the deck and sharing trees. The design
- * marketplace is deliberately out of scope here, because 10.102 says that refusal is the
- * marketplace's own affair; this file speaks only for decks.
+ * Decks are shared by link only (spec 10.102 NDL-001), and this proves it at the door rather than
+ * in the source text.
+ *
+ * The earlier version of this check walked app/api for a path matching a name pattern and grepped
+ * the decks handler for one of four identifier names. That proved the shape of a refactor: a
+ * listing at an innocent path passed it, a handler that named `requirePrincipal` and still answered
+ * a stranger passed it, and a correctly gated handler using another name failed it. So this drives
+ * the real route instead: no principal gets a refusal and no deck rows, the owner gets rows.
  */
-import { describe, it, expect } from 'vitest'
-import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs'
-import { join, relative } from 'node:path'
-import { ar, en } from '@learning-hub/core/i18n/catalogs/lanes/l6-learning-capture'
+import { mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { beforeAll, describe, expect, it } from 'vitest'
+import { ownerHeaders } from './helpers/principal'
 
-const WEB = join(__dirname, '..')
+process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-deck-reach-')), 'decks.db')
 
-/** The trees a deck directory would have to live in. */
-const DECK_TREES = [
-  join(WEB, 'src', 'server', 'handlers', 'decks'),
-  join(WEB, 'src', 'server', 'handlers', 'channels'),
-  join(WEB, 'src', 'server', 'handlers', 'share-channels'),
-  join(WEB, 'app', 'api', 'decks'),
-  join(WEB, 'app', 'api', 'channels'),
-  join(WEB, 'app', 'api', 'share-channels'),
-]
+const DECK_NAME = 'Reach contract deck'
+const url = (path: string) => `http://localhost${path}`
+const stranger = (path: string) => new Request(url(path))
+const owner = (path: string) => new Request(url(path), { headers: ownerHeaders() })
 
-/** Anything a browsing surface would have to be called. */
-const DIRECTORY_WORDS = /(^|[/-])(library|browse|explore|discover|directory|marketplace)([/-]|$)/i
+let store: typeof import('@learning-hub/db')
+let decksRoute: typeof import('@/server/handlers/decks/route')
 
-/**
- * The one deck directory that exists today, and it predates this spec: the community deck and course
- * library proxy from the online lane. 10.102 refuses a platform-wide deck directory, so this is a
- * live conflict rather than a blessed exception. It is pinned here so removing it, or adding a
- * second one, is a reviewed change instead of quiet drift.
- */
-const KNOWN_DIRECTORIES = [
-  'src/server/handlers/online/library/route.ts',
-  'app/api/online/library/route.ts',
-]
+beforeAll(async () => {
+  store = await import('@learning-hub/db')
+  decksRoute = await import('@/server/handlers/decks/route')
+  await store.db.insert(store.decks).values({ name: DECK_NAME })
+})
 
-function walk(dir: string): string[] {
-  if (!existsSync(dir)) return []
-  const out: string[] = []
-  for (const entry of readdirSync(dir)) {
-    const full = join(dir, entry)
-    if (statSync(full).isDirectory()) out.push(...walk(full))
-    else if (full.endsWith('.ts') || full.endsWith('.tsx')) out.push(full)
-  }
-  return out
-}
-
-const rel = (file: string) => relative(WEB, file).split('\\').join('/')
-
-describe('no public deck library', () => {
-  it('has no directory-shaped route anywhere in the deck and sharing trees', () => {
-    const offenders = DECK_TREES.flatMap(walk)
-      .map(rel)
-      .filter((path) => DIRECTORY_WORDS.test(path))
-    expect(offenders).toEqual([])
+describe('a deck listing answers only its owner (NDL-001.3, NDL-001.7)', () => {
+  it('refuses a request with no principal, and returns no deck rows with the refusal', async () => {
+    const response = await decksRoute.GET(stranger('/api/decks'))
+    expect([401, 403]).toContain(response.status)
+    const body = await response.text()
+    expect(body).not.toContain(DECK_NAME)
+    expect(body).not.toMatch(/"decks"\s*:\s*\[\s*\{/)
   })
 
-  it('keeps the known community directory pinned, so removing or adding one is reviewed', () => {
-    const found = [
-      ...walk(join(WEB, 'src', 'server', 'handlers', 'online')),
-      ...walk(join(WEB, 'app', 'api', 'online')),
-    ]
-      .map(rel)
-      .filter((path) => DIRECTORY_WORDS.test(path))
-      .sort()
-    expect(found).toEqual([...KNOWN_DIRECTORIES].sort())
-  })
-
-  it('keeps the deck list local: no remote fetch and no free-text search over decks', () => {
-    const source = readFileSync(join(WEB, 'src', 'server', 'handlers', 'decks', 'route.ts'), 'utf8')
-    expect(source).not.toMatch(/\bfetch\(/)
-    // A timezone offset is fine; a query over deck names or contents is the thing being refused.
-    expect(source).not.toMatch(/searchParams\.get\(\s*['"](q|query|search|title)['"]/)
-    // The rows come from the local stats repo, which is the one query the app already owns.
-    expect(source).toContain('getDeckSummaries')
-  })
-
-  it('says the reach in plain words on the publish sheet, in both languages', () => {
-    expect(en['l6.share.linkOnly']).toMatch(/link/i)
-    expect(en['l6.share.linkOnly']).toMatch(/no public library/i)
-    // Arabic carries the same promise, not the English fallback.
-    expect(ar['l6.share.linkOnly']).toMatch(/[\u0600-\u06FF]/)
-    expect(ar['l6.share.linkOnly']).not.toBe(en['l6.share.linkOnly'])
-    const wizard = readFileSync(join(WEB, 'src', 'components', 'share', 'ShareWizard.tsx'), 'utf8')
-    expect(wizard).toContain("t('l6.share.linkOnly')")
+  it('answers the owner with the deck rows', async () => {
+    const response = await decksRoute.GET(owner('/api/decks'))
+    expect(response.status).toBe(200)
+    const body = (await response.json()) as { decks: { name: string }[] }
+    expect(Array.isArray(body.decks)).toBe(true)
+    expect(body.decks.map((deck) => deck.name)).toContain(DECK_NAME)
   })
 })

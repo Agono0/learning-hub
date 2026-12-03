@@ -9,15 +9,7 @@ import { z } from 'zod'
 import { createCommentThread } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import {
-  LOCAL_ACTOR_ID,
-  newId,
-  pageAction,
-  pageScope,
-  routeId,
-  scopedPage,
-  type IdContext,
-} from '../../_collab'
+import { newId, pageAction, pageScope, routeId, scopedPage, type IdContext } from '../../_collab'
 
 const bodySchema = z
   .object({
@@ -30,9 +22,10 @@ const bodySchema = z
   .strict()
 
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
-  requirePrincipal(req)
+  // LH-AUTH: the thread records the person who started it, which is the verified principal.
+  const principal = requirePrincipal(req, { allowMember: true })
   const pageId = await routeId(ctx)
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.comment')
   const input = await readJson(req, bodySchema)
   return pageAction(() => {
     scopedPage(pageId, workspaceId)
@@ -48,7 +41,7 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
         startOffset: input.startOffset,
         endOffset: input.endOffset,
         quote: input.quote,
-        createdBy: LOCAL_ACTOR_ID,
+        createdBy: principal.actorId,
       },
       {},
     )

@@ -25,6 +25,10 @@ export const en: Record<string, string> = {
   'deletions.type.note': 'Note',
   'deletions.type.canvas': 'Canvas',
   'nearby.title': 'Nearby devices',
+  // A device that fell behind the stream missed changes from the other device. Said as what
+  // happened to the reader's data, not as a cursor problem.
+  'nearby.held.gap':
+    'Some changes from your other devices did not arrive. This device will pick them up the next time it syncs.',
   'nearby.subtitle':
     'Pair another device to sync content directly over your local network. Nothing leaves your home network.',
   'nearby.loading': 'Loading devices',
@@ -86,6 +90,8 @@ export const en: Record<string, string> = {
   'nearby.error.body': 'Check the connection and try again.',
   'nearby.retry': 'Try again',
   'nearby.session.start': 'Sync now',
+  'nearby.session.join': 'Join',
+  'nearby.sync.versionMismatch': 'Those two versions cannot sync. Update the older one first.',
   'nearby.session.active.title': 'Sync in progress',
   'nearby.session.state.connecting': 'Connecting',
   'nearby.session.state.connected': 'Connected',
@@ -106,9 +112,26 @@ export const en: Record<string, string> = {
     'Sync with {name} stopped while {stage}. Check the sync log before trying again.',
   'nearby.session.alreadyActive': 'A sync with {name} is already running.',
   'nearby.session.queued': 'Waiting to sync with {name}. Place {n} in the queue.',
+  'nearby.session.hosting': 'Waiting for {name} to connect. This device is announcing itself on the network.',
+  'nearby.session.hostingNoAnnounce': 'Ready for {name}, but nothing is announcing this device on the network yet. Open the app on that device on the same network.',
   'nearby.session.limited':
     'That device tried again too soon after the last sync. Try again in a minute.',
   'nearby.session.startError': 'The sync could not start. Try again.',
+  'nearby.sync.run': 'Sync now',
+  'nearby.hosting.title': 'Hosting on this device',
+  'nearby.hosting.line': 'Serving {name} on port {port}.',
+  'nearby.hosting.stop': 'Stop hosting',
+  'nearby.history.title': 'Recent syncs',
+  'nearby.history.done': '{count} changes',
+  'nearby.history.failed': 'Did not finish',
+  'nearby.devices.lastResult': '{count} changes last sync',
+  'nearby.sync.done': 'Synced: {inserted} added, {updated} updated.',
+  'nearby.sync.resumed':
+    'Picked up where it stopped: {count} parts reused, {inserted} added, {updated} updated.',
+  'nearby.sync.failed': 'The sync did not finish. Try again.',
+  'nearby.sync.noKey': 'This device has to pair again before it can sync.',
+  'nearby.sync.noAddress': 'No address for that device yet. Scan once, or start a session on it.',
+  'nearby.sync.unreachable': 'That device did not answer. Check it is on and on this network.',
   'nearby.session.error': 'The sync did not go through. Try again.',
 }
 
@@ -134,6 +157,8 @@ export const ar: Record<string, string> = {
   'deletions.type.note': 'ملاحظة',
   'deletions.type.canvas': 'لوحة',
   'nearby.title': 'الأجهزة القريبة',
+  'nearby.held.gap':
+    'لم تصل بعض التغييرات من أجهزتك الأخرى. سيلتقطها هذا الجهاز في المرة القادمة التي يزامن فيها.',
   'nearby.subtitle':
     'اقرن جهازًا آخر لمزامنة المحتوى مباشرة عبر شبكتك المحلية. لا شيء يخرج من شبكة المنزل.',
   'nearby.loading': 'جارٍ تحميل الأجهزة',
@@ -194,6 +219,8 @@ export const ar: Record<string, string> = {
   'nearby.error.body': 'تحقق من الاتصال وحاول مرة أخرى.',
   'nearby.retry': 'إعادة المحاولة',
   'nearby.session.start': 'زامن الآن',
+  'nearby.session.join': 'انضم',
+  'nearby.sync.versionMismatch': 'هاتان النسختان لا تتزامنان. حدّث الأقدم أولًا.',
   'nearby.session.active.title': 'جارٍ المزامنة',
   'nearby.session.state.connecting': 'جارٍ الاتصال',
   'nearby.session.state.connected': 'تم الاتصال',
@@ -214,8 +241,25 @@ export const ar: Record<string, string> = {
     'توقفت المزامنة مع {name} أثناء {stage}. راجع سجل المزامنة قبل إعادة المحاولة.',
   'nearby.session.alreadyActive': 'توجد مزامنة جارية بالفعل مع {name}.',
   'nearby.session.queued': 'في انتظار المزامنة مع {name}. الترتيب {n} في الصف.',
+  'nearby.session.hosting': 'في انتظار اتصال {name}. هذا الجهاز يعلن عن نفسه على الشبكة.',
+  'nearby.session.hostingNoAnnounce': 'هذا الجهاز جاهز لـ {name}، لكن لا شيء يعلن عنه على الشبكة بعد. افتح التطبيق على ذلك الجهاز على نفس الشبكة.',
   'nearby.session.limited':
     'حاول ذلك الجهاز مرة أخرى بعد المزامنة الأخيرة بوقت قصير. حاول بعد دقيقة.',
   'nearby.session.startError': 'تعذر بدء المزامنة. حاول مرة أخرى.',
+  'nearby.sync.run': 'زامن الآن',
+  'nearby.hosting.title': 'استضافة على هذا الجهاز',
+  'nearby.hosting.line': 'يخدم {name} على المنفذ {port}.',
+  'nearby.hosting.stop': 'إيقاف الاستضافة',
+  'nearby.history.title': 'مزامنات حديثة',
+  'nearby.history.done': '{count} تغيير',
+  'nearby.history.failed': 'لم تكتمل',
+  'nearby.devices.lastResult': '{count} تغيير في آخر مزامنة',
+  'nearby.sync.done': 'تمت المزامنة: {inserted} مضاف، {updated} محدّث.',
+  'nearby.sync.resumed':
+    'أُكملت من حيث توقفت: {count} أجزاء معاد استخدامها، {inserted} مضاف، {updated} محدّث.',
+  'nearby.sync.failed': 'لم تكتمل المزامنة. حاول مرة أخرى.',
+  'nearby.sync.noKey': 'يجب إعادة اقتران هذا الجهاز قبل المزامنة.',
+  'nearby.sync.noAddress': 'لا يوجد عنوان لهذا الجهاز بعد. امسح مرة واحدة أو ابدأ جلسة عليه.',
+  'nearby.sync.unreachable': 'هذا الجهاز لم يستجب. تأكد من أنه يعمل وعلى نفس الشبكة.',
   'nearby.session.error': 'لم تتم المزامنة. حاول مرة أخرى.',
 }

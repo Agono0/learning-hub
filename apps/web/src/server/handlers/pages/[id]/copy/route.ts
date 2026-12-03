@@ -8,12 +8,12 @@
  *   -> 409 { ok: false, messageId }  the caller asked for an older version
  *
  * The rules live in `@learning-hub/core/search/copy` and are tested there without a database. This
- * route only gathers the evidence: the caller's role on the page from `pageRoleFor` (the one place
+ * route only gathers the evidence: the caller's role on the page from `pageAccessFor` (the one place
  * that question is answered), the page's no-copy mark, whether it is in its first day in the trash,
  * and the current version from the history rows.
  */
 import { z } from 'zod'
-import { listStoredPageHistory, pageNoCopyRepo } from '@learning-hub/db'
+import { listStoredPageHistory, pageAccessFor, pageNoCopyRepo } from '@learning-hub/db'
 import { roleRank } from '@learning-hub/core/access'
 import { createTranslator } from '@learning-hub/core/i18n'
 import { copySearchResult } from '@learning-hub/core/search/copy'
@@ -21,7 +21,6 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import {
   pageAction,
-  pageRoleFor,
   pageScope,
   routeId,
   scopedPage,
@@ -57,8 +56,9 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
 
   return pageAction(() => {
     const { page, markdown } = scopedPage(pageId, workspaceId)
-    const role = pageRoleFor(pageId, workspaceId, principal.actorId)
-    if (role === 'ancestor_depth_exceeded')
+    const role = pageAccessFor({ pageId, workspaceId, principalId: principal.actorId })
+    // A resolver error is no access, never a guess.
+    if (typeof role === 'string')
       throw new ApiError(409, 'This page is nested too deeply to resolve access')
 
     const currentVersion =

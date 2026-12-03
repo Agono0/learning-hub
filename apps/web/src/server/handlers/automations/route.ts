@@ -14,7 +14,9 @@ import { l7Guard } from '../l7-errors'
 const querySchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
 const postSchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),
-  actorId: z.string().trim().min(1).max(200),
+  // A claim, not a field: the owner is the verified principal. Sent only by callers that
+  // still assert it; absent means the route uses the session's actor.
+  actorId: z.string().trim().min(1).max(200).optional(),
   rule: z.unknown(),
 })
 
@@ -28,10 +30,11 @@ export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
   const body = await readJson(req, postSchema)
   assertClaim(principal, body.actorId)
+  const actorId = principal.actorId
   const rule = l7Guard(() =>
     automationsRepo.createRule({
       workspaceId: body.workspaceId,
-      ownerId: body.actorId,
+      ownerId: actorId,
       draft: body.rule,
     }),
   )

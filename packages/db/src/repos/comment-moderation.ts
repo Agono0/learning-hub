@@ -68,6 +68,21 @@ export function getModerateComment(
 }
 
 /** The workspace a comment lives in, for scoping its routes; null when it does not exist. */
+/** The page a comment hangs on, through its thread. Used to attribute a deletion in the page audit. */
+export function getCommentPage(
+  commentId: string,
+  opts: { db?: LearningHubDB } = {},
+): string | null {
+  const db = opts.db ?? getDb()
+  const row = db
+    .select({ pageId: commentThreads.pageId })
+    .from(commentComments)
+    .innerJoin(commentThreads, eq(commentThreads.id, commentComments.threadId))
+    .where(eq(commentComments.id, commentId))
+    .get()
+  return row?.pageId ?? null
+}
+
 export function getCommentWorkspace(
   commentId: string,
   opts: { db?: LearningHubDB } = {},

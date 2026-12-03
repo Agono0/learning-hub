@@ -120,6 +120,9 @@ const RULE_KEYS_BY_TYPE: Record<string, (keyof FieldRules)[]> = {
   select: ['visibleWhen'],
   multi_select: ['maxOptions', 'visibleWhen'],
   date: ['visibleWhen'],
+  // The link rules own the length and the shape (databases/link-values.ts), so no maxChars or pattern.
+  url: ['visibleWhen'],
+  email: ['visibleWhen'],
   checkbox: ['visibleWhen'],
   file: ['maxFileBytes', 'maxFiles', 'acceptedMimes', 'visibleWhen'],
 }
