@@ -22,6 +22,7 @@ import * as l4cAsk from './l4c-search-ask'
 import * as l4cResults from './l4c-search-results'
 import * as l5 from './l5-security-vault'
 import * as l5o from './l5-owner-auth'
+import * as l5c from './l5c-permissions-audit'
 import * as a8 from './a8-vault-keys'
 import * as l6 from './l6-learning-capture'
 import * as l6c from './l6c-capture-surfaces'
@@ -109,6 +110,7 @@ export const LANE_FILES = {
   'l4c-search-results': l4cResults,
   'l5-security-vault': l5,
   'l5-owner-auth': l5o,
+  'l5c-permissions-audit': l5c,
   'a8-vault-keys': a8,
   'l6-learning-capture': l6,
   'l6c-capture-surfaces': l6c,

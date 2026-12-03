@@ -258,6 +258,7 @@
     "api/databases/[id]/timeline",
     "api/databases/[id]/views",
     "api/databases/import",
+    "api/deck-presets",
     "api/decks",
     "api/decks/[id]",
     "api/decks/[id]/daily-goal",

@@ -10,6 +10,7 @@
  *
  * See AGENTS.md → "Change the database".
  */
+import { examAttemptDiacriticsPolicyMigration } from './528-exam-attempt-diacritics-policy'
 import { baseline } from './001-baseline'
 import { curriculumV2 } from './002-curriculum-v2'
 import { ftsSearch } from './003-fts-search'
@@ -306,6 +307,8 @@ import { highlightShownSnoozeMigration } from './513-highlight-shown-snooze'
 import { sourcePositionWordMigration } from './514-source-position-word'
 import { revlogZoneMigration } from './486-revlog-zone'
 import { peerSyncModeMigration } from './490-peer-sync-mode'
+import { auditChainMigration } from './491-audit-chain'
+import { accessGrantsMigration } from './492-access-grants'
 import { accessRevisionMigration } from './495-access-revision'
 import { cardReportsMigration } from './501-card-reports'
 import { lessonProgressLearnerMigration } from './503-lesson-progress-learner'
@@ -605,6 +608,8 @@ export const MIGRATIONS: readonly Migration[] = [
   sitePageLanguagesMigration,
   revlogZoneMigration,
   peerSyncModeMigration,
+  auditChainMigration,
+  accessGrantsMigration,
   oneResponsePerMigration,
   formAttemptsMigration,
   accessRevisionMigration,
@@ -638,6 +643,8 @@ export const MIGRATIONS: readonly Migration[] = [
   digestRunsMigration,
   // Review rules and version-bound approvals (spec 09 COL-038), number 527.
   reviewApprovalsMigration,
+  // Exam sitting diacritics policy (spec 24 ARE-041), renumbered 526 -> 528 at merge: 526 is digest runs.
+  examAttemptDiacriticsPolicyMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
