@@ -24,9 +24,9 @@ const FONTS = join(ARTIFACTS, 'fonts')
 const UA =
   'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0 Safari/537.36'
 
-function catalog(locale) {
+function catalog(locale, lane = 'l15b-admin-console') {
   const src = readFileSync(
-    join(REPO, 'packages/core/src/i18n/catalogs/lanes/l15b-admin-console.ts'),
+    join(REPO, `packages/core/src/i18n/catalogs/lanes/${lane}.ts`),
     'utf8',
   )
   const start = src.indexOf(`export const ${locale}`)
@@ -106,7 +106,15 @@ function section(title, inner, body) {
   return `<section class="sec"><h2>${title}</h2>${body ? `<p class="hint">${body}</p>` : ''}${inner}</section>`
 }
 
-function panel(cat, locale) {
+const SECURITY_TITLES = [
+  'security.twoFactor.title',
+  'security.sso.title',
+  'security.ip.title',
+  'security.session.title',
+  'security.password.title',
+]
+
+function panel(cat, locale, sec) {
   const healthRows = ROWS.map(
     (row) =>
       `<li class="hrow"><span class="lbl">${t(cat, `admin.health.row.${row.key}`, null, locale)}</span><span class="state ${STATE_TONE[row.state]}">${t(cat, `admin.health.state.${row.state}`, null, locale)}</span></li>`,
@@ -177,13 +185,18 @@ function panel(cat, locale) {
     )}
     ${section(
       t(cat, 'admin.security.title', null, locale),
-      `<div class="callout">${t(cat, 'admin.security.body', null, locale)}</div>`,
+      `<p class="hint">${t(cat, 'admin.security.body', null, locale)}</p>
+       <ul class="hrows">${SECURITY_TITLES.map(
+         (key) =>
+           `<li class="hrow"><span class="lbl">${t(sec, key, null, locale)}</span></li>`,
+       ).join('')}</ul>`,
     )}
   </div>`
 }
 
 function page(locale, dark) {
   const cat = catalog(locale)
+  const sec = catalog(locale, 'l15-security-settings')
   const dir = locale === 'ar' ? 'rtl' : 'ltr'
   return `<!doctype html><html class="${dark ? 'dark' : ''}" lang="${locale}" dir="${dir}"><head><meta charset="utf-8"><style>
 @font-face{font-family:'IBM Plex Sans Arabic';src:url('file://${FONTS}/IBM-Plex-Sans-Arabic.woff2') format('woff2');font-weight:400 700;font-display:block}
@@ -214,7 +227,7 @@ table{width:100%;border-collapse:collapse;font-size:13px}
 th,td{text-align:start;padding:6px 4px;border-top:1px solid var(--bd)}
 ul.space-y-1{margin:0;padding:0;list-style:none}
 </style></head><body>
-<div class="panel"><h1 class="page-title">${t(cat, 'admin.title', null, locale)}</h1>${panel(cat, locale)}</div>
+<div class="panel"><h1 class="page-title">${t(cat, 'admin.title', null, locale)}</h1>${panel(cat, locale, sec)}</div>
 </body></html>`
 }
 

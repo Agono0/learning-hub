@@ -54,7 +54,7 @@ export const en: Record<string, string> = {
   'admin.import.verdict': 'Verdict',
   'admin.import.sent': 'Import finished',
   'admin.import.sentCount':
-    '{count, plural, one {# invitation sent} other {# invitations sent}}',
+    '{count, plural, one {# invitation created} other {# invitations created}}',
   'admin.import.failedCount': '{count, plural, one {# refused} other {# refused}}',
   'admin.import.skippedCount':
     '{count, plural, one {# row skipped} other {# rows skipped}}',
@@ -80,8 +80,8 @@ export const en: Record<string, string> = {
   'admin.health.source.cached': 'the last resolved billing answer',
   'admin.health.source.fallback-free': 'the free plan, after billing stayed unreachable',
   'admin.health.source.unknown': 'a source this screen does not name',
-  'admin.plan.free': 'Free',
-  'admin.plan.paid': 'Paid',
+  'admin.plan.free': 'free',
+  'admin.plan.paid': 'paid',
   'admin.health.plan.line': 'The {plan} plan resolved from {source}.',
   'admin.health.plan.warnings':
     '{count, plural, one {# resolution warning is open.} other {# resolution warnings are open.}}',
@@ -153,11 +153,11 @@ export const ar: Record<string, string> = {
   'admin.import.verdict': 'النتيجة',
   'admin.import.sent': 'انتهى الاستيراد',
   'admin.import.sentCount':
-    '{count, plural, zero {لا دعوات أُرسلت} one {دعوة واحدة أُرسلت} two {دعوتان أُرسلتا} few {# دعوات أُرسلت} many {# دعوة أُرسلت} other {# دعوة أُرسلت}}',
+    '{count, plural, zero {لم تُنشأ أي دعوة} one {أُنشئت دعوة واحدة} two {أُنشئت دعوتان} few {أُنشئت # دعوات} many {أُنشئت # دعوة} other {أُنشئت # دعوة}}',
   'admin.import.failedCount':
-    '{count, plural, zero {لم تُرفض أي} one {رُفضت واحدة} two {رُفضت اثنتان} few {رُفضت #} many {رُفض #} other {رُفض #}}',
+    '{count, plural, zero {لم تُرفض أي دعوة} one {رُفضت دعوة واحدة} two {رُفضت دعوتان} few {رُفضت # دعوات} many {رُفضت # دعوة} other {رُفضت # دعوة}}',
   'admin.import.skippedCount':
-    '{count, plural, zero {لم يُتجاوز سطر} one {تُجُوّز سطر واحد} two {تُجُوّز سطران} few {تُجُوّزت # سطور} many {تُجُوّز # سطرًا} other {تُجُوّز # سطر}}',
+    '{count, plural, zero {لم يُتجاوز أي سطر} one {تُجُوّه سطر واحد} two {تُجُوّه سطران} few {تُجُوّهت # سطور} many {تُجُوّه # سطرًا} other {تُجُوّه # سطر}}',
   'admin.import.rowClass.would_invite': 'سيُدعى',
   'admin.import.rowClass.already_member': 'عضو بالفعل',
   'admin.import.rowClass.already_invited': 'مدعو بالفعل',
@@ -185,9 +185,9 @@ export const ar: Record<string, string> = {
   'admin.health.plan.line': 'الخطة {plan}، محسومة من {source}.',
   'admin.health.plan.warnings':
     '{count, plural, zero {لا تحذيرات مفتوحة.} one {تحذير واحد مفتوح.} two {تحذيران مفتوحان.} few {# تحذيرات مفتوحة.} many {# تحذيرًا مفتوحًا.} other {# تحذير مفتوح.}}',
-  'admin.health.meters.none': 'لا عدّاد عند حدّه أو متجاوزًا له.',
+  'admin.health.meters.none': 'لا عدّاد بلغ حدّه أو تجاوزه.',
   'admin.health.meters.some':
-    '{count, plural, zero {لا عدّاد عند حدّه.} one {عدّاد واحد عند حدّه أو متجاوز له:} two {عدّادان عند حدّهما أو متجاوزان له:} few {# عدّادات عند حدّها أو متجاوزة له:} many {# عدّادًا عند حدّه أو متجاوزًا له:} other {# عدّاد عند حدّه أو متجاوز له:}}',
+    '{count, plural, zero {لا عدّاد بلغ حدّه.} one {عدّاد واحد بلغ حدّه أو تجاوزه:} two {عدّادان بلغا حدّهما أو تجاوزاه:} few {# عدّادات بلغت حدّها أو تجاوزته:} many {# عدّادًا بلغ حدّه أو تجاوزه:} other {# عدّاد بلغ حدّه أو تجاوزه:}}',
   'admin.health.members.seats':
     '{count, plural, zero {لا مقاعد محسوبة} one {مقعد واحد محسوب} two {مقعدان محسوبان} few {# مقاعد محسوبة} many {# مقعدًا محسوبًا} other {# مقعد محسوب}}',
   'admin.health.members.invited':

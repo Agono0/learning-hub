@@ -40,7 +40,11 @@ export const POST = withRoute(async (req: Request) => {
     ...importInputs({ workspaceId: body.workspaceId, actorId: memberId, now }),
   })
   // The invitation link is the only way an admin can hand this invitation over, because this
-  // surface sends no email, so each sent row keeps its own link.
+  // surface sends no email, so each created row keeps its own link.
+  //
+  // The token in that link is a bearer secret: it is returned once in this response, held in the
+  // page's memory for the session and never persisted, never written to the URL bar, and never
+  // logged (the route logger records path, method, duration and status, not bodies).
   const links = new Map<string, string>()
   const send = sendImportInvite({
     workspaceId: body.workspaceId,
