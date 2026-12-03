@@ -9,6 +9,7 @@
  * saying so is worse than no console.
  */
 import React from 'react'
+import { formatAppNumber } from '@/lib/format'
 import { useQuery } from '@tanstack/react-query'
 import { Database, Gauge, HardDrive } from 'lucide-react'
 import { createTranslator } from '@learning-hub/core'
@@ -238,7 +239,7 @@ export default function CapacityPage() {
                     >
                       <td className="px-3 py-2 font-mono text-xs text-strong">{row.table}</td>
                       <td className="px-3 py-2 text-secondary">
-                        {row.rowEstimate.toLocaleString()}
+                        {formatAppNumber(row.rowEstimate)}
                       </td>
                       <td className="px-3 py-2 text-secondary">{bytes(row.sizeBytes, t)}</td>
                     </tr>

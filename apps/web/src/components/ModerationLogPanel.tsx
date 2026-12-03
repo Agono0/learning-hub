@@ -6,6 +6,7 @@
  * id. Nothing here edits or removes a row. Logical CSS properties mirror it in Arabic.
  */
 import React, { useCallback, useEffect, useState } from 'react'
+import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { createTranslator, type Translator } from '@learning-hub/core/i18n/index'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
@@ -50,7 +51,8 @@ export function LogEntryRow({ row, t }: { row: LogRow; t: Translator }) {
     >
       <span className="text-sm">{t.t(`l9.modlog.kind.${row.kind}`)}</span>
       <span className="text-xs text-faint">
-        {row.actorId} · {row.targetId} · {new Date(row.at).toLocaleString()}
+        {row.actorId} · {row.targetId} ·{' '}
+        {formatMoment(new Date(row.at), currentAppLocale(), 'date-time') ?? ''}
       </span>
       <span className="w-full text-xs text-faint">{row.reason}</span>
     </li>
@@ -191,7 +193,8 @@ export function ModerationLogPanel({
                 >
                   <span className="text-sm">{t.t(`l9.modlog.kind.${row.kind}`)}</span>
                   <span className="text-xs text-faint">
-                    {row.actorRole} · {row.actorRef} · {new Date(row.at).toLocaleString()}
+                    {row.actorRole} · {row.actorRef} ·{' '}
+                    {formatMoment(new Date(row.at), currentAppLocale(), 'date-time') ?? ''}
                   </span>
                   <span className="w-full text-xs text-faint">{row.reason}</span>
                 </li>

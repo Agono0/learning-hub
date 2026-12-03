@@ -1,6 +1,7 @@
 'use client'
 
 import React from 'react'
+import { formatAppNumber } from '@/lib/format'
 import Link from 'next/link'
 import { ArrowRight, Flame, Repeat2, Sparkles, Timer } from 'lucide-react'
 import { FOCUS_TARGET_MINUTES } from '@learning-hub/core/agenda'
@@ -86,7 +87,7 @@ function CountUp({ value }: { value: number }) {
   const ref = useGsapCountUp(value)
   return (
     <span ref={ref} className="tnum">
-      {value.toLocaleString()}
+      {formatAppNumber(value)}
     </span>
   )
 }

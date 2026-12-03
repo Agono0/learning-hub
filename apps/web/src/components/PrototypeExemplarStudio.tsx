@@ -18,6 +18,7 @@
  */
 
 import React, { useMemo, useState } from 'react'
+import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   CANONICAL_CATEGORIZATION_SETS,
@@ -1148,12 +1149,15 @@ function PrototypeExemplarHistory({
                     session.setId}
                 </span>
                 <span className="text-tertiary">
-                  {new Date(session.createdAt).toLocaleString(undefined, {
-                    month: 'short',
-                    day: 'numeric',
-                    hour: '2-digit',
-                    minute: '2-digit',
-                  })}
+                  {formatMoment(session.createdAt, currentAppLocale(), 'date', {
+                    format: {
+                      month: 'short',
+                      day: 'numeric',
+                      hour: '2-digit',
+                      minute: '2-digit',
+                      year: undefined,
+                    },
+                  }) ?? ''}
                 </span>
               </div>
               <div className="mt-1.5 flex flex-wrap gap-1.5">

@@ -1,6 +1,7 @@
 'use client'
 
 import React from 'react'
+import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 
 /**
  * Socratic tutor chat — streaming via fetch + ReadableStream reader (no
@@ -579,7 +580,7 @@ export default function TutorPage() {
                         {s2.title || `Session ${s2.id}`}
                       </span>
                       <span className="ms-2 shrink-0 text-xs text-faint">
-                        {new Date(s2.createdAt).toLocaleDateString()}
+                        {formatMoment(new Date(s2.createdAt), currentAppLocale(), 'date') ?? ''}
                       </span>
                     </button>
                   </li>

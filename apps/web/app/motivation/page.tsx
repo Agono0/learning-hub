@@ -1,6 +1,7 @@
 'use client'
 
 import { useState } from 'react'
+import { formatAppNumber } from '@/lib/format'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   Award,
@@ -686,7 +687,7 @@ function SeasonalStudyPassSection() {
 
         <div className="text-end">
           <div className="text-sm font-bold text-status-warning-text">
-            {seasonXp.toLocaleString()} Season XP
+            {formatAppNumber(seasonXp)} Season XP
           </div>
           <div className="text-xs text-tertiary">
             {percentToNext}% toward Tier {currentTier + 1}

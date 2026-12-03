@@ -7,6 +7,7 @@
  * action that cannot be undone and the panel says so first. Logical CSS properties mirror it.
  */
 import React, { useCallback, useEffect, useState } from 'react'
+import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { createTranslator, type Translator } from '@learning-hub/core/i18n/index'
 import { ENFORCEMENT_KINDS } from '@learning-hub/core/moderation'
 import { Button, Panel } from '@/ui'
@@ -73,7 +74,7 @@ export function ActionRow({
       <p className="text-sm font-medium">{t.t(`l9.enforce.kind.${action.kind}`)}</p>
       <p className="text-xs text-faint">
         {action.expiresAt
-          ? `${t.t('l9.enforce.endsAt')} ${new Date(action.expiresAt).toLocaleString()}`
+          ? `${t.t('l9.enforce.endsAt')} ${formatMoment(new Date(action.expiresAt), currentAppLocale(), 'date-time') ?? ''}`
           : t.t('l9.enforce.noEnd')}
       </p>
       <p className="text-sm text-faint">{action.reason}</p>

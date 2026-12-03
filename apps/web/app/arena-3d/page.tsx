@@ -17,6 +17,7 @@
  * the arena never invents a separate economy.
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react'
+import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import dynamic from 'next/dynamic'
 import { Coins, Flame, Heart, RotateCcw, Shield, Swords, Trophy } from 'lucide-react'
 import {
@@ -1046,7 +1047,7 @@ export default function Arena3DPage() {
                     {tr('arena.record.score', { score: run.score })}
                   </span>
                   <span className="ms-auto text-xs text-faint">
-                    {new Date(run.createdAt).toLocaleDateString()}
+                    {formatMoment(new Date(run.createdAt), currentAppLocale(), 'date') ?? ''}
                   </span>
                 </button>
                 {expandedRunId === run.id ? (

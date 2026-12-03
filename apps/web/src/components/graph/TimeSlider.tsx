@@ -10,6 +10,7 @@
  * spec); the aria labels say so.
  */
 import React from 'react'
+import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 
 export type Translate = (key: string, vars?: Record<string, string | number>) => string
 
@@ -71,7 +72,7 @@ export function TimeSlider({ t, from, to, value, onChange, incomplete }: TimeSli
           {t('graph.history.date-label')}
         </label>
         <span className="text-gray-600 dark:text-gray-300" aria-live="polite">
-          {new Date(dayFloor(from) + index * DAY).toLocaleDateString()}
+          {formatMoment(new Date(dayFloor(from) + index * DAY), currentAppLocale(), 'date') ?? ''}
         </span>
       </div>
       <div className="mt-1 flex items-center gap-2">
@@ -85,7 +86,9 @@ export function TimeSlider({ t, from, to, value, onChange, incomplete }: TimeSli
           onChange={(e) => setIndex(Number(e.target.value))}
           onKeyDown={onKeyDown}
           aria-label={t('graph.history.slider')}
-          aria-valuetext={new Date(dayFloor(from) + index * DAY).toLocaleDateString()}
+          aria-valuetext={
+            formatMoment(new Date(dayFloor(from) + index * DAY), currentAppLocale(), 'date') ?? ''
+          }
           className="w-full"
         />
         <button

@@ -7,6 +7,7 @@
  * Logical CSS properties mirror it in Arabic.
  */
 import React, { useCallback, useEffect, useState } from 'react'
+import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { createTranslator, type Translator } from '@learning-hub/core/i18n/index'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
@@ -44,7 +45,8 @@ export function LimitRow({ counter, t }: { counter: Counter; t: Translator }) {
       <span className="text-sm">{t.t(`l9.limits.action.${counter.action}`)}</span>
       <span className="text-xs text-faint">{usedLine(counter, t)}</span>
       <span className="text-xs text-faint">
-        {t.t('l9.limits.resets')} {new Date(counter.resetsAt).toLocaleTimeString()}
+        {t.t('l9.limits.resets')}{' '}
+        {formatMoment(new Date(counter.resetsAt), currentAppLocale(), 'time') ?? ''}
       </span>
     </li>
   )
@@ -125,7 +127,8 @@ export function SocialLimitsPanel({
         <>
           {view.liftedUntil ? (
             <p className="text-xs text-faint">
-              {t.t('l9.limits.lifted')} {new Date(view.liftedUntil).toLocaleString()}
+              {t.t('l9.limits.lifted')}{' '}
+              {formatMoment(new Date(view.liftedUntil), currentAppLocale(), 'date-time') ?? ''}
             </p>
           ) : null}
           <ul className="space-y-2">

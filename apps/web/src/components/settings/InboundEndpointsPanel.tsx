@@ -7,6 +7,7 @@
  * secret is only ever rendered in the one-time panel right after a creation or a rotation.
  */
 import { useCallback, useEffect, useState } from 'react'
+import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { createTranslator, type Translator } from '@learning-hub/core/i18n/index'
 import { Button, Callout, EmptyState, SelectField, Skeleton, TextField, Toggle } from '@/ui'
 import { MotionItem, MotionSurface } from '@/motion'
@@ -204,7 +205,8 @@ function EndpointRow({
             {t(`l7.inbound.scheme.${ep.scheme}`)} ·{' '}
             {ep.lastCalledAt
               ? t('l7.inbound.last.called', {
-                  when: new Date(ep.lastCalledAt).toLocaleString(),
+                  when:
+                    formatMoment(new Date(ep.lastCalledAt), currentAppLocale(), 'date-time') ?? '',
                   status: ep.lastStatus ?? 'ok',
                 })
               : t('l7.inbound.last.never')}

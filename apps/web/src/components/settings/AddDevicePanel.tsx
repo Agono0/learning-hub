@@ -9,6 +9,7 @@
  * after <PushSettingsPanel />.
  */
 import React, { useState } from 'react'
+import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import { Button } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
@@ -53,7 +54,8 @@ export function AddDevicePanel() {
             {code.secret}
           </code>
           <p className="text-xs opacity-70">
-            {t('l5auth.device.expires')} {new Date(code.expiresAt).toLocaleTimeString()}
+            {t('l5auth.device.expires')}{' '}
+            {formatMoment(new Date(code.expiresAt), currentAppLocale(), 'time') ?? ''}
           </p>
         </div>
       ) : null}

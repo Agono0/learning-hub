@@ -1,6 +1,8 @@
 'use client'
 
 import { useEffect, useState } from 'react'
+import { formatAppNumber } from '@/lib/format'
+import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import type { CardCoverage } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Button, Callout } from '@/ui'
@@ -142,16 +144,17 @@ export function ApplyPanel({
       </p>
       <p data-testid="rp-apply-scope">
         This is a global setting only. Cards in decks that have their own retention or weights are
-        left out of the model ({coverage.excludedOwnSettings.toLocaleString()} cards), because the
+        left out of the model ({formatAppNumber(coverage.excludedOwnSettings)} cards), because the
         global setting does not govern them and this change will not touch those decks. The number
-        is based on {coverage.eligible.toLocaleString()} Review-state cards;{' '}
-        {coverage.excludedNew.toLocaleString()} new, {coverage.excludedLearning.toLocaleString()}{' '}
-        learning, {coverage.excludedRelearning.toLocaleString()} relearning and{' '}
-        {coverage.excludedSuspended.toLocaleString()} suspended cards are not in it.
+        is based on {formatAppNumber(coverage.eligible)} Review-state cards;{' '}
+        {formatAppNumber(coverage.excludedNew)} new, {formatAppNumber(coverage.excludedLearning)}{' '}
+        learning, {formatAppNumber(coverage.excludedRelearning)} relearning and{' '}
+        {formatAppNumber(coverage.excludedSuspended)} suspended cards are not in it.
       </p>
       <p data-testid="rp-apply-age">
-        This model ran at {new Date(asOf).toLocaleString()}. Cards that have come due since then are
-        not noticed, so if the model is old, run it again before applying.
+        This model ran at {formatMoment(new Date(asOf), currentAppLocale(), 'date-time') ?? ''}.
+        Cards that have come due since then are not noticed, so if the model is old, run it again
+        before applying.
       </p>
       {truncated ? (
         <Callout tone="warning">
@@ -211,8 +214,9 @@ export function ApplyPanel({
       {record ? (
         <div className="space-y-2" data-testid="rp-restore">
           <p>
-            Applied {pct(record.applied)} on {new Date(record.at).toLocaleString()}. Previous value
-            was {pct(record.previous)}.
+            Applied {pct(record.applied)} on{' '}
+            {formatMoment(new Date(record.at), currentAppLocale(), 'date-time') ?? ''}. Previous
+            value was {pct(record.previous)}.
           </p>
           <Button variant="secondary" onClick={restore} disabled={busy}>
             Restore {pct(record.previous)}

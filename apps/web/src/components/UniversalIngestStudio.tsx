@@ -5,6 +5,7 @@
  * Supports lecture transcripts, academic papers, syntax codebases, and markdown study notes.
  */
 import { useEffect, useState } from 'react'
+import { formatAppNumber } from '@/lib/format'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import {
   BookOpen,
@@ -336,7 +337,7 @@ export function UniversalIngestStudio() {
 
           <div className="flex items-center justify-between pt-2">
             <span className="text-xs text-tertiary">
-              {rawText.length.toLocaleString()} characters ·{' '}
+              {formatAppNumber(rawText.length)} characters ·{' '}
               {rawText.split(/\r?\n/).filter(Boolean).length} lines
             </span>
 
