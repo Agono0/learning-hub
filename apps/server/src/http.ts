@@ -10,6 +10,7 @@
 import type { IncomingMessage, ServerResponse } from 'node:http'
 import { z } from 'zod'
 import { CardNotFoundError, ValidationError } from '@learning-hub/db'
+import { INVALID_BODY_MESSAGE, INVALID_JSON_MESSAGE, INVALID_QUERY_MESSAGE } from '@learning-hub/core/platform-server/http'
 
 /** Maximum accepted JSON body size (1 MiB — generous for review batches). */
 const MAX_BODY_BYTES = 1024 * 1024
@@ -74,13 +75,13 @@ export async function readJson<T>(
   try {
     raw = JSON.parse(Buffer.concat(chunks).toString('utf8') || '{}')
   } catch {
-    throw new ApiError(400, 'Request body must be valid JSON')
+    throw new ApiError(400, INVALID_JSON_MESSAGE)
   }
   const parsed = schema.safeParse(raw)
   if (!parsed.success) {
     throw new ApiError(
       400,
-      'Invalid request body',
+      INVALID_BODY_MESSAGE,
       parsed.error.issues.map((issue) => ({
         path: issue.path.map(String).join('.'),
         message: issue.message,
@@ -100,7 +101,7 @@ export function readQuery<T>(url: URL, schema: z.ZodType<T>): T {
   if (!parsed.success) {
     throw new ApiError(
       400,
-      'Invalid query parameters',
+      INVALID_QUERY_MESSAGE,
       parsed.error.issues.map((issue) => ({
         path: issue.path.map(String).join('.'),
         message: issue.message,
