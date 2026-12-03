@@ -44,6 +44,11 @@ export function unusableReason(row: AuthSessionRow): string | null {
 export const SESSION_RULE_KEYS = {
   ended: 'sessions.ended.reason',
   place: 'sessions.place.note',
+  confirm: {
+    keptCurrent: 'sessions.endAll.confirm.keptCurrent',
+    all: 'sessions.endAll.confirm.all',
+  },
+  passwordNote: 'sessions.endAll.passwordNote',
   endAll: [
     {
       choice: 'sessions.endAll.keep.choice',

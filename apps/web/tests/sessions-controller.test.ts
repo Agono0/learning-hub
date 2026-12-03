@@ -12,7 +12,7 @@ import {
   rowBadge,
   unusableReason,
 } from '@/lib/sessions-controller'
-import { endAllChoices, sessionUsable } from '@learning-hub/core/auth/sessions'
+import { endAllChoices, endAllConfirmation, sessionUsable } from '@learning-hub/core/auth/sessions'
 import { createTranslator } from '@learning-hub/core'
 import type { AuthSessionRow } from '@learning-hub/core/auth/index'
 
@@ -98,6 +98,28 @@ describe('the sessions screen takes its rules from the core module', () => {
       if (translated !== key) expect(translated).toBe(value)
     }
     expect(endedReason).toContain('signed out')
+  })
+
+  it('splits the module confirmation into the line and the password note, and asserts both', () => {
+    const { t } = createTranslator('en')
+    const kept = endAllConfirmation({ keptCurrent: true, passwordChangeLink: '/step-up' })
+    const all = endAllConfirmation({ keptCurrent: false, passwordChangeLink: '/step-up' })
+    const keys = [
+      SESSION_RULE_KEYS.confirm.keptCurrent,
+      SESSION_RULE_KEYS.confirm.all,
+      SESSION_RULE_KEYS.passwordNote,
+    ]
+    expect(keys).toEqual([
+      'sessions.endAll.confirm.keptCurrent',
+      'sessions.endAll.confirm.all',
+      'sessions.endAll.passwordNote',
+    ])
+    const note = t(SESSION_RULE_KEYS.passwordNote)
+    if (note !== SESSION_RULE_KEYS.passwordNote) {
+      expect(kept.line).toBe(`${t(SESSION_RULE_KEYS.confirm.keptCurrent)} ${note}`)
+      expect(all.line).toBe(`${t(SESSION_RULE_KEYS.confirm.all)} ${note}`)
+    }
+    expect(kept.line).toContain('does not change your password')
   })
 
   it('states the place as the module does, with its error', () => {

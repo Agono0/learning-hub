@@ -249,7 +249,13 @@ export function SessionsStudio() {
       </section>
 
       {endedAll !== null && (
-        <Callout tone="success">{t('sessions.endAll.done', { n: endedAll })}</Callout>
+        <Callout tone="success">
+          <p>{t('sessions.endAll.done', { n: endedAll })}</p>
+          {/* What the action actually did, in the core module's words (DVC-002 rule 3): this flow
+              keeps the current device signed in, and signing out never changes a password. */}
+          <p className="mt-1">{t(SESSION_RULE_KEYS.confirm.keptCurrent)}</p>
+          <p className="mt-1 text-xs">{t(SESSION_RULE_KEYS.passwordNote)}</p>
+        </Callout>
       )}
 
       {confirmEndAll && (
