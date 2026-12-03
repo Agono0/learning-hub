@@ -11,6 +11,11 @@ import {
   auditDesirableDifficulty,
   buildPretestQuestion,
   CALIBRATED_ANALOGICAL_SUITES,
+  CALIBRATED_APPRENTICESHIP_SUITES,
+  calculateFadingIndex,
+  calculateTacitExtractionRate,
+  determineParticipationLevel,
+  type ApprenticeshipStage,
   CALIBRATED_FLEXIBILITY_SUITES,
   CALIBRATED_INTERACTIVITY_SUITES,
   CALIBRATED_EQUILIBRIUM_SUITES,
@@ -477,6 +482,158 @@ export function analogyCommand(args: string[]): void {
 }
 
 /**
+ * `apprenticeship plan` — prints a cognitive-apprenticeship suite from the
+ * Collins, Brown & Newman (1989) corpus: the expert persona, the think-aloud
+ * traces, and every articulation prompt with its option ids. Option alignment
+ * scores are withheld on purpose: the terminal is for reading and rehearsing a
+ * suite, not for looking up the answer key.
+ */
+export function apprenticeshipCommand(args: string[]): void {
+  const sub = args[0] || 'plan'
+  if (sub === 'evaluate') {
+    apprenticeshipEvaluate(args)
+    return
+  }
+  if (sub !== 'plan') {
+    console.error(
+      `Unknown subcommand: ${sub}. Usage: learning-hub apprenticeship plan|evaluate [--suite <key>]`,
+    )
+    process.exitCode = 1
+    return
+  }
+  const suiteKey = parseFlag(args, '--suite')
+  const keys = suiteKey ? [suiteKey] : Object.keys(CALIBRATED_APPRENTICESHIP_SUITES)
+  for (const key of keys) {
+    const suite = CALIBRATED_APPRENTICESHIP_SUITES[key]
+    if (!suite) {
+      console.error(
+        `Unknown suite "${key}". Available: ${Object.keys(CALIBRATED_APPRENTICESHIP_SUITES).join(', ')}`,
+      )
+      process.exitCode = 1
+      continue
+    }
+    console.log(`
+🧭  Cognitive Apprenticeship Suite: ${suite.title} (${suite.id})`)
+    console.log(`   Domain: ${suite.domain} · Expert persona: ${suite.expertPersona}`)
+    console.log(`   Problem: ${suite.problemContext.slice(0, 140)}…`)
+    console.log(`   Mastery outcome: ${suite.targetMasteryOutcome.slice(0, 140)}…`)
+    console.log('   Think-aloud traces:')
+    for (const trace of suite.traces) {
+      console.log(`     ${trace.stepNumber}. ${trace.title} [${trace.phase}] (${trace.id})`)
+    }
+    console.log('   Articulation prompts (alignment scores withheld):')
+    for (const prompt of suite.prompts) {
+      console.log(`     ${prompt.id}: ${prompt.promptTitle} (trace ${prompt.traceStepId})`)
+      for (const option of prompt.options) {
+        const text = option.text.length > 96 ? `${option.text.slice(0, 96)}…` : option.text
+        console.log(`        ${option.id}: ${text}`)
+      }
+    }
+    console.log(
+      `   ${suite.principles.length} tacit principles · ${suite.prompts.length} prompts · ${suite.reflectionContrasts.length} reflection contrasts`,
+    )
+    console.log('   Answer with `apprenticeship evaluate` once you have written your own response.')
+  }
+}
+
+/**
+ * `apprenticeship evaluate` — scores answers given from the terminal.
+ *
+ * `--answers "promptId=optionId,promptId=optionId"` is the whole input: each answer is scored by the
+ * option the learner picked, and the metrics come from the same core primitives the web handler
+ * uses, so a terminal session and a studio session agree on what they measured.
+ */
+export function apprenticeshipEvaluate(args: string[]): void {
+  const suiteKey = parseFlag(args, '--suite')
+  const answersFlag = parseFlag(args, '--answers')
+  const stageFlag = parseFlag(args, '--stage')
+  if (!suiteKey) {
+    console.error(
+      `Usage: learning-hub apprenticeship evaluate --suite <key> --answers "promptId=optionId,..." [--stage <stage>]`,
+    )
+    process.exitCode = 1
+    return
+  }
+  const suite = CALIBRATED_APPRENTICESHIP_SUITES[suiteKey]
+  if (!suite) {
+    console.error(
+      `Unknown suite "${suiteKey}". Available: ${Object.keys(CALIBRATED_APPRENTICESHIP_SUITES).join(', ')}`,
+    )
+    process.exitCode = 1
+    return
+  }
+  const stage = (stageFlag ?? 'modeling') as ApprenticeshipStage
+  const knownStages: ApprenticeshipStage[] = [
+    'modeling',
+    'coaching',
+    'scaffolding',
+    'articulation',
+    'reflection',
+    'exploration',
+  ]
+  if (!knownStages.includes(stage)) {
+    console.error(`Unknown stage "${stage}". Available: ${knownStages.join(', ')}`)
+    process.exitCode = 1
+    return
+  }
+
+  const pairs = (answersFlag ?? '')
+    .split(',')
+    .map((pair) => pair.trim())
+    .filter((pair) => pair.length > 0)
+    .map((pair) => {
+      const [promptId, optionId] = pair.split('=')
+      return { promptId: (promptId ?? '').trim(), optionId: (optionId ?? '').trim() }
+    })
+
+  const scores: number[] = []
+  const extracted = new Set<string>()
+  for (const { promptId, optionId } of pairs) {
+    const prompt = suite.prompts.find((p) => p.id === promptId)
+    if (!prompt) {
+      console.error(
+        `Unknown prompt "${promptId}". Available: ${suite.prompts.map((p) => p.id).join(', ')}`,
+      )
+      process.exitCode = 1
+      return
+    }
+    const option = prompt.options.find((o) => o.id === optionId)
+    if (!option) {
+      console.error(
+        `Unknown option "${optionId}" for prompt "${promptId}". Available: ${prompt.options.map((o) => o.id).join(', ')}`,
+      )
+      process.exitCode = 1
+      return
+    }
+    scores.push(option.tacitAlignmentScore)
+    if (option.principleId) extracted.add(option.principleId)
+  }
+
+  const tacitExtractionRate = calculateTacitExtractionRate(
+    extracted.size,
+    suite.principles.length,
+    scores,
+  )
+  const fadingIndex = calculateFadingIndex(stage, scores.length, suite.prompts.length)
+  const participationLevel = determineParticipationLevel(fadingIndex, tacitExtractionRate)
+  const meanScore =
+    scores.length > 0
+      ? Math.round((scores.reduce((a, b) => a + b, 0) / scores.length) * 100) / 100
+      : 0
+
+  console.log(`
+🧭  ${suite.title}`)
+  console.log(`   Stage: ${stage}`)
+  console.log(`   Articulations answered: ${scores.length} of ${suite.prompts.length}`)
+  console.log(`   Mean alignment score: ${meanScore}`)
+  console.log(
+    `   Principles extracted: ${extracted.size} of ${suite.principles.length} (tacit extraction rate ${tacitExtractionRate})`,
+  )
+  console.log(`   Fading index: ${fadingIndex}`)
+  console.log(`   Participation level: ${participationLevel}`)
+}
+
+/**
  * `flexibility plan` — prints a Spiro (1988) criss-crossing schedule over a
  * calibrated ill-structured case: which Six-Thinking-Hats x lens crossings
  * to visit, plus the reductive traps to watch for.
@@ -652,7 +809,6 @@ export function equilibriumCommand(args: string[]): void {
 
   const sessionState = {
     suiteId: suite.id,
-    activeAdjustments: {},
     resolvedTriadStrategies,
     recordedPredictions,
   }
@@ -665,8 +821,13 @@ export function equilibriumCommand(args: string[]): void {
    Coherence index:        ${evaluation.coherenceIndex}/100`)
   console.log(`   Composite epistemic:    ${evaluation.compositeEpistemicScore}/100`)
   console.log(
-    `   Triads resolved:        ${Object.keys(resolvedTriadStrategies).length}/${suite.dissonantTriads.length}`,
+    `   Triads resolved:        ${evaluation.resolvedTriadCount}/${suite.dissonantTriads.length}`,
   )
+  if (evaluation.skippedTriadIds.length > 0) {
+    console.log(
+      `   Ignored --resolve ids:  ${evaluation.skippedTriadIds.join(', ')} (not triads of ${suite.id})`,
+    )
+  }
   console.log(`   Unresolved contrad.:    ${evaluation.unresolvedContradictionCount}`)
   console.log(`   Equilibrium achieved:   ${evaluation.isEquilibriumAchieved ? 'YES' : 'not yet'}`)
   const brier = evaluation.brierMetrics
@@ -744,6 +905,15 @@ export const analogyCommands: RegisteredCommand[] = [
     description: 'Gick & Holyoak analogical-transfer suite (structure mapping)',
     usage: 'plan [--suite <key>]',
     run: (runArgs) => analogyCommand(runArgs),
+  },
+]
+
+export const apprenticeshipCommands: RegisteredCommand[] = [
+  {
+    name: 'apprenticeship',
+    description: 'Cognitive apprenticeship suite (think-aloud traces and articulation prompts)',
+    usage: 'plan [--suite <key>]',
+    run: (runArgs) => apprenticeshipCommand(runArgs),
   },
 ]
 

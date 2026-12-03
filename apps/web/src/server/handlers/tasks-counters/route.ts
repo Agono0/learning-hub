@@ -7,13 +7,15 @@
 import { z } from 'zod'
 import { createCounterRow, listCounters } from '@learning-hub/db'
 import { readJson, readQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { taskErrorResponse } from '../tasks/_shared'
 
 /** GET /api/tasks-counters. */
-export async function GET(req: Request) {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const q = readQuery(req, z.object({ all: z.enum(['0', '1']).default('0') }))
   return Response.json({ counters: listCounters({ includeArchived: q.all === '1' }) })
-}
+})
 
 const createSchema = z.object({
   label: z.string().trim().min(1, 'A counter needs a label').max(200),
@@ -22,6 +24,7 @@ const createSchema = z.object({
 
 /** POST /api/tasks-counters — 201 with the row. */
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   try {
     const body = await readJson(req, createSchema)
     const counter = createCounterRow(body)

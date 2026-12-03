@@ -29,7 +29,7 @@ const TEXT = {
   },
   ar: {
     deck: 'مجموعة الاستبدال',
-    menu: 'More deck tools',
+    menu: 'أدوات تانية للمجموعة',
     tool: 'بحث واستبدال',
     find: 'ابحث عن',
     replace: 'استبدل بـ',
@@ -95,7 +95,7 @@ for (const look of LOOKS) {
     await applyLook(page, look)
 
     await page
-      .getByRole('button', { name: new RegExp(t.deck) })
+      .getByRole('button', { name: new RegExp(`${t.deck} ${stamp}`) })
       .first()
       .click()
     await expect(page.locator('div.divide-y > div').first()).toBeVisible({ timeout: 25_000 })
@@ -110,7 +110,7 @@ for (const look of LOOKS) {
 
     // Nothing changes on preview: the count and the sample are the whole offer (FNR-001.4).
     await dialog.getByRole('button', { name: t.preview }).click()
-    await expect(dialog.getByText(t.matches)).toBeVisible()
+    await expect(dialog).toContainText(t.matches)
     expect(await fitsViewport(page)).toBe(true)
     await page.screenshot({ path: shotPath('card-replace', 'preview', look), fullPage: true })
 

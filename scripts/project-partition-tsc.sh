@@ -11,8 +11,11 @@
 # program the config asks the compiler to read, not its size and not the box: an `extends` config
 # drags in the project graph through its base, a files-only config reads exactly what you list plus
 # their imports. So this script never emits `extends`, `include` or `baseUrl`: it writes absolute
-# `files`, absolute `paths`, `types: []` with `typeRoots` at the checkout's own @types, and
-# `skipLibCheck`, `noEmit`, `incremental: false`.
+# `files`, absolute `paths`, the project's own `types`, and `skipLibCheck`, `noEmit`,
+# `incremental: false`. It sets no `typeRoots`: with typeRoots set, every `types` entry is resolved
+# under it only, so a project that names a non-@types package (`packages/core` names
+# `vitest/globals`) failed every partition with TS2688. Without it, `types` resolves by walking up
+# from the config, which is written inside the project, exactly as the project's own run resolves it.
 #
 # It also prints `program=` next to `files=`, from --listFiles on the same run. `files` is what the
 # partition asked for; `program` is the closure the compiler actually read. A one-component run
@@ -33,6 +36,26 @@
 # still read enough to peak at 1794 MB and die at 16 s, because the closure is the project. A
 # component-sized web closure of about 2500 files does fit, at about 1600 MB. So this script is for
 # core-sized programs; for web, run the component's own closure rather than the project.
+#
+# The same holds for packages/core, and harder, measured on a 1993 MiB box with this script:
+#   packages/core/src/**      1489 files  killed  exit 137  peak 1689 MB   does not fit
+#   packages/core/tests/**     887 files  killed  exit 137  peak 1692 MB   does not fit
+#   packages/core/**          2376 files  killed  exit 137  peak 1688 MB   does not fit
+#   one source file and its closure        exit 0  program 2911  peak 1672 MB   fits
+# The reason is one clause: packages/core sets `types: ["vitest/globals"]`, and since v7.1 resolves
+# that entry, the vitest type graph joins every core partition, so a partition reads far more than
+# the files it listed. While the entry could not resolve, the same 1489-file src partition ran at
+# 546 MB in 1.9 s and reported TS2688 instead. So on this box a core partition has to be small: one
+# component, not a whole src/, and expect the program count to include the vitest graph.
+# The rule that follows, and it applies to every cell here: a run killed at its peak is reported as
+# did-not-fit with that peak, never as red, because a box limit is not a code failure.
+#
+# The dotfile rule, in one line: a changed-file gate must leave out dotfiles, because the project's
+# own resolved list already does and tsc's include globs never see them. `packages/core/tests/
+# .translator-shape.ts` is on main and fails on purpose (it is the proof that two translator idioms
+# differ), so a gate that names changed files explicitly compiles it and exits 1 on the line the
+# file intends. That exit is the file's assertion, not the branch's state. Partitions here are built
+# from the resolved list, so this script cannot fail on it; only a hand-built changed-file list can.
 #
 # Coverage: files come from the project's OWN resolved list (`tsc -p tsconfig.json --showConfig`),
 # never a glob written here, and the union line reports the summed partition files against that
@@ -143,8 +166,19 @@ opts["incremental"] = False
 opts["declaration"] = False
 opts["noEmit"] = True
 opts["skipLibCheck"] = True
-opts["types"] = []
-opts["typeRoots"] = [type_roots]
+# v7: the project's own `types` list is kept. Emptying it made every partition miss the
+# node globals the project relies on (`process`, `Buffer`), which reads as an error in the
+# partition that has nothing to do with the change being gated.
+# v7: keep the project's own `types` list, and when it has none name `node` explicitly. An
+# empty list (v6's behaviour) or no list at all still hid `process`/`Buffer` here, which showed up
+# as an error in whatever partition happened to import src/lib/transport.ts.
+if isinstance(base.get("types"), list) and base["types"]:
+    opts["types"] = base["types"]
+else:
+    opts["types"] = ["node"]
+# v7.1: no typeRoots. Set, it resolved every `types` entry under @types only and made a partition
+# of any project naming a non-@types package fail with TS2688 (measured on packages/core, whose
+# list is ["vitest/globals"]). Dropping the line: same config, same closure, 0 errors.
 baseurl = base.get("baseUrl")
 paths = base.get("paths")
 if paths:

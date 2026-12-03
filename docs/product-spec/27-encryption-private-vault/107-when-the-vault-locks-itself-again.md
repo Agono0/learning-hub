@@ -85,7 +85,7 @@ A vault left open is a risk. These entries say when it closes and what stays ope
   - [ ] The other apps limit is stated.
 - **Test plan:** a command test, a draft test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` `IMMEDIATE_LOCK_EVENTS` includes 'manual' and `lockForEvent` returns it as a lock reason. Not verified: the app shortcut, the shake trigger, and the instant key clear.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1055 A long task keeps the vault open
@@ -113,7 +113,7 @@ A vault left open is a risk. These entries say when it closes and what stays ope
   - [ ] The resume limit is stated.
 - **Test plan:** a step test, a pause test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` `tasksOverLimit` with `TASK_STEP_LIMIT_MS` at 10 minutes exists, so a task holds the key for its own step only. Not verified: the hold itself and the wait for a safe point before locking.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1056 Locking on a signal from the device
@@ -141,7 +141,7 @@ A vault left open is a risk. These entries say when it closes and what stays ope
   - [ ] The platform limit is stated.
 - **Test plan:** a sleep test, a switch test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` `lockForEvent` locks at once for `device_sleep` and `user_switch`. Missing from `IMMEDIATE_LOCK_EVENTS`: a lock screen and a power off, both named in this entry.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1057 Showing the time left
@@ -169,7 +169,7 @@ A vault left open is a risk. These entries say when it closes and what stays ope
   - [ ] The hint limit is stated.
 - **Test plan:** a mark test, a reader test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` `timeLeftRounded` rounds up to 15 seconds so the mark never claims more time than remains. Not verified: the open mark and the on-request display.
 - **Arabic and RTL:** The mark label is Arabic.
 
 ### ENC-1058 A workspace that sets the shortest idle time
@@ -197,7 +197,7 @@ A vault left open is a risk. These entries say when it closes and what stays ope
   - [ ] The state limit is stated.
 - **Test plan:** a cap test, a start test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` `normalizeRelock` clamps idle to `IDLE_MIN_MS` and `IDLE_MAX_MS` (30 minutes) as a device maximum. Missing: a workspace owner setting a shorter maximum that members cannot exceed; nothing models it.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1059 What this cannot promise
