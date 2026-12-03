@@ -22,6 +22,12 @@ export const en: Record<string, string> = {
     'Only these settings change. Cards, review history, tags and notes stay as they are.',
   'l11b.preset.confirmReset': 'Reset these settings',
   'l11b.preset.resetDone': 'Deck settings reset to defaults.',
+  // Deck export permission (spec 10.104 PRK-002)
+  'l11b.export.label': 'Allow this deck to be exported',
+  'l11b.export.hint':
+    'When this is off, the deck cannot leave as a file and will not print as a sheet to pass on.',
+  'l11b.export.allowed': 'Export is allowed.',
+  'l11b.export.refused': 'Export is off for this deck.',
 }
 
 export const ar: Record<string, string> = {
@@ -47,4 +53,9 @@ export const ar: Record<string, string> = {
     'لا تتغير سوى هذه الإعدادات. تبقى البطاقات وسجل المراجعات والوسوم والملاحظات كما هي.',
   'l11b.preset.confirmReset': 'إعادة هذه الإعدادات',
   'l11b.preset.resetDone': 'أُعيدت إعدادات المجموعة إلى الافتراضي.',
+  'l11b.export.label': 'السماح بتصدير هذه المجموعة',
+  'l11b.export.hint':
+    'عند إيقافه، لا تخرج المجموعة كملف ولا تُطبع كورقة لتمريرها إلى غيرك.',
+  'l11b.export.allowed': 'التصدير مسموح.',
+  'l11b.export.refused': 'التصدير موقوف لهذه المجموعة.',
 }
