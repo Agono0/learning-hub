@@ -23,7 +23,7 @@ import { CollectionsPanel } from './share/CollectionsPanel'
 import { HostingPanel } from './share/HostingPanel'
 import { ShareWizard } from './share/ShareWizard'
 import { UpdatesPanel } from './share/UpdatesPanel'
-import type { SubscriptionRowView, SyncRecordView } from './share/types'
+import type { LeaveConfirmView, SubscriptionRowView, SyncRecordView } from './share/types'
 
 type PanelTab = 'mine' | 'share' | 'updates' | 'hosting' | 'collections' | 'advanced'
 
@@ -34,7 +34,10 @@ export function ShareChannelsPanel() {
   const [error, setError] = useState<string | null>(null)
   const [expanded, setExpanded] = useState<string | null>(null)
   const [records, setRecords] = useState<Record<string, SyncRecordView[]>>({})
-  const [confirmLeave, setConfirmLeave] = useState<string | null>(null)
+  /** The confirm, with the counts it must state. Nothing is decided until the learner picks. */
+  const [leaveConfirm, setLeaveConfirm] = useState<LeaveConfirmView | null>(null)
+  const [outcome, setOutcome] = useState<'keep' | 'remove'>('keep')
+  const [undo, setUndo] = useState<{ channelId: string; seconds: number } | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
 
   const load = useCallback(async () => {
@@ -135,16 +138,65 @@ export function ShareChannelsPanel() {
     }
   }
 
+  async function openLeave(channelId: string) {
+    setError(null)
+    setBusy(channelId)
+    try {
+      const res = await shareAction<{
+        ok: boolean
+        facts: LeaveConfirmView['facts']
+        confirm: LeaveConfirmView['confirm']
+      }>({ action: 'unsubscribe-facts', channelId })
+      setLeaveConfirm({ facts: res.facts, confirm: res.confirm })
+      setOutcome('keep')
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err))
+    } finally {
+      setBusy(null)
+    }
+  }
+
   async function leave(channelId: string) {
     setBusy(channelId)
     setError(null)
     try {
-      await shareAction({ action: 'unsubscribe', channelId })
-      setNotice('You left that channel. A deck you imported stays in your library.')
-      setConfirmLeave(null)
+      const res = await shareAction<{
+        ok: boolean
+        stateLine: string
+        removedCardIds: number[]
+        keptReviewRows: number
+        undoSeconds: number
+      }>({ action: 'unsubscribe', channelId, outcome })
+      setNotice(res.stateLine)
+      setUndo(
+        outcome === 'remove' && res.removedCardIds.length > 0
+          ? { channelId, seconds: res.undoSeconds }
+          : null,
+      )
+      setLeaveConfirm(null)
       await load()
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err))
+    } finally {
+      setBusy(null)
+    }
+  }
+
+  async function undoLeave(channelId: string) {
+    setBusy(channelId)
+    setError(null)
+    try {
+      const res = await shareAction<{ ok: boolean; line: string }>({
+        action: 'unsubscribe-undo',
+        channelId,
+      })
+      setNotice(res.line)
+      setUndo(null)
+      await load()
+    } catch (err) {
+      // A closed window is not an error to shout about: say it and let it go.
+      setError(err instanceof Error ? err.message : String(err))
+      setUndo(null)
     } finally {
       setBusy(null)
     }
@@ -168,7 +220,18 @@ export function ShareChannelsPanel() {
 
       {notice && (
         <Callout tone="success">
-          <p className="text-sm">{notice}</p>
+          <div className="flex flex-wrap items-center gap-2">
+            <p className="text-sm">{notice}</p>
+            {undo && (
+              <Button
+                variant="secondary"
+                disabled={busy === undo.channelId}
+                onClick={() => void undoLeave(undo.channelId)}
+              >
+                Undo
+              </Button>
+            )}
+          </div>
         </Callout>
       )}
       {error && (
@@ -217,8 +280,9 @@ export function ShareChannelsPanel() {
                       >
                         Details
                       </Link>
+                      {row.endedAt && <Badge tone="neutral">not following</Badge>}
                       <div className="flex flex-wrap gap-1">
-                        {row.hostBaseUrl && (
+                        {!row.endedAt && row.hostBaseUrl && (
                           <Button
                             variant="secondary"
                             disabled={busy === row.channelId}
@@ -234,25 +298,69 @@ export function ShareChannelsPanel() {
                         >
                           Add to my decks
                         </Button>
-                        {confirmLeave === row.channelId ? (
+                        {!row.endedAt && (
                           <Button
-                            variant="danger"
-                            disabled={busy === row.channelId}
-                            onClick={() => void leave(row.channelId)}
-                          >
-                            Confirm leave
-                          </Button>
-                        ) : (
-                          <Button
-                            variant="ghost"
-                            onClick={() => setConfirmLeave(row.channelId)}
-                            title="Your imported deck stays in your library"
+                            variant="secondary"
+                            onClick={() => void openLeave(row.channelId)}
+                            title="Stop updates from this deck and choose what happens to its cards"
                           >
                             Leave
                           </Button>
                         )}
                       </div>
                     </div>
+                    {row.endedAt && row.endedLine && (
+                      <p className="text-xs text-secondary">{row.endedLine}</p>
+                    )}
+                    {leaveConfirm && leaveConfirm.facts.channelId === row.channelId && (
+                      <div className="space-y-2 rounded-[12px] border border-neutral-200 bg-neutral-50 p-3 dark:border-(--hub-border) dark:bg-transparent">
+                        <p className="text-sm font-medium">{leaveConfirm.confirm.title}</p>
+                        <p className="text-xs text-secondary">{leaveConfirm.confirm.intro}</p>
+                        <p className="text-xs text-secondary">{leaveConfirm.confirm.historyNote}</p>
+                        <label className="flex items-start gap-2 text-xs">
+                          <input
+                            type="radio"
+                            name={`outcome-${row.channelId}`}
+                            checked={outcome === 'keep'}
+                            onChange={() => setOutcome('keep')}
+                            className="mt-0.5"
+                          />
+                          <span>
+                            <span className="block text-sm">{leaveConfirm.confirm.keepLabel}</span>
+                            <span className="text-secondary">{leaveConfirm.confirm.keepNote}</span>
+                          </span>
+                        </label>
+                        <label className="flex items-start gap-2 text-xs">
+                          <input
+                            type="radio"
+                            name={`outcome-${row.channelId}`}
+                            checked={outcome === 'remove'}
+                            onChange={() => setOutcome('remove')}
+                            className="mt-0.5"
+                          />
+                          <span>
+                            <span className="block text-sm">
+                              {leaveConfirm.confirm.removeLabel}
+                            </span>
+                            <span className="text-secondary">
+                              {leaveConfirm.confirm.removeNote}
+                            </span>
+                          </span>
+                        </label>
+                        <div className="flex flex-wrap gap-1">
+                          <Button
+                            variant="danger"
+                            disabled={busy === row.channelId}
+                            onClick={() => void leave(row.channelId)}
+                          >
+                            {leaveConfirm.confirm.confirmLabel}
+                          </Button>
+                          <Button variant="secondary" onClick={() => setLeaveConfirm(null)}>
+                            {leaveConfirm.confirm.cancelLabel}
+                          </Button>
+                        </div>
+                      </div>
+                    )}
                     {open && (
                       <div className="space-y-1 border-t border-neutral-100 pt-2 text-xs text-tertiary dark:border-(--hub-border)">
                         {records[row.channelId] && records[row.channelId]!.length > 0 ? (

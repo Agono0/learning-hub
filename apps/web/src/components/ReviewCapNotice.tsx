@@ -5,14 +5,14 @@
  * review limit (spec 10, DRL-001). It says "waiting", never "finished": the cards stay due and nothing was
  * rewritten. Renders nothing when no review was held back.
  */
-import React, { useMemo } from 'react'
+import React from 'react'
 import { Hourglass } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function ReviewCapNotice({ remainder }: { remainder: number | undefined }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t, dir } = useMemo(() => createTranslator(locale), [locale])
+  const { t, dir } = useAppTranslator(locale)
   if (!remainder || remainder <= 0) return null
   return (
     <div

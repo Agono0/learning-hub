@@ -6,9 +6,10 @@
  * id. Nothing here edits or removes a row. Logical CSS properties mirror it in Arabic.
  */
 import React, { useCallback, useEffect, useState } from 'react'
-import { createTranslator, type Translator } from '@learning-hub/core/i18n/index'
+import { type Translator } from '@learning-hub/core/i18n/index'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface LogRow {
   id: string
@@ -50,7 +51,8 @@ export function LogEntryRow({ row, t }: { row: LogRow; t: Translator }) {
     >
       <span className="text-sm">{t.t(`l9.modlog.kind.${row.kind}`)}</span>
       <span className="text-xs text-faint">
-        {row.actorId} · {row.targetId} · {new Date(row.at).toLocaleString()}
+        {row.actorId} · {row.targetId} ·{' '}
+        {formatMoment(new Date(row.at), currentAppLocale(), 'date-time') ?? ''}
       </span>
       <span className="w-full text-xs text-faint">{row.reason}</span>
     </li>
@@ -66,7 +68,7 @@ export function ModerationLogPanel({
   alias: string
   locale?: string
 }) {
-  const t = createTranslator(locale)
+  const t = useAppTranslator(locale)
   /**
    * The log needs a verified reader. This build has no account flow, so the server refuses both
    * directions (see the route) and the panel offers nothing rather than an alias field.
@@ -191,7 +193,8 @@ export function ModerationLogPanel({
                 >
                   <span className="text-sm">{t.t(`l9.modlog.kind.${row.kind}`)}</span>
                   <span className="text-xs text-faint">
-                    {row.actorRole} · {row.actorRef} · {new Date(row.at).toLocaleString()}
+                    {row.actorRole} · {row.actorRef} ·{' '}
+                    {formatMoment(new Date(row.at), currentAppLocale(), 'date-time') ?? ''}
                   </span>
                   <span className="w-full text-xs text-faint">{row.reason}</span>
                 </li>

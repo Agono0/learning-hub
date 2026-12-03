@@ -22,6 +22,7 @@ import { PageHeader, Skeleton, useToast } from '@/ui'
 import { motion, useAnimationControls, MotionSurface } from '@/motion'
 import { ClayIn, clayPopVariants, motionOK, staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 /**
  * Clay pop-in for CLIENT-STATE-triggered surfaces: scale 0.96 → 1 + fade on the
@@ -282,6 +283,7 @@ export default function CurriculumPage() {
     )
 
   const completeLesson = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your progress'),
     mutationFn: ({ lessonId, complete }: { lessonId: number; complete: boolean }) =>
       apiSend('/api/curriculum', 'PATCH', { lessonId, complete }),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['curriculum'] }),

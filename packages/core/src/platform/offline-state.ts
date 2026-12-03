@@ -1,118 +1,111 @@
 /**
- * The offline state machine behind spec 16.74 PWS-004.
+ * Learning HUB — offline responses the interface can speak (PWS-004).
  *
- * The service worker already answers an uncached API GET with status 503 and body
- * `{"ok":false,"error":"offline"}`, and a failed write reaches the page as a thrown fetch error. Those
- * are one state, not two, and the interface has to say it once per screen rather than once per request.
+ * The worker already answers a failed API GET with 503 and
+ * `{"ok":false,"error":"offline"}`, and serves a cached copy when it has one.
+ * The page had no shared way to read either as the same state, so a failure
+ * could still read as "no results".
  *
- * This module is pure and unwired: it decides, from a response or an error and from the events that
- * follow, whether the interface should show the notice, announce it, or mark what it is showing as
- * saved data. Nothing here touches the DOM, the network or the capture queue, so the wiring is a
- * separate change.
+ * This module owns that reading and the one-notice-per-screen rule. The
+ * worker, the cache names and the response shape stay in
+ * `apps/web/public/sw.js`; the queue captures retry through is OFL-001's, and
+ * the announcer queue is LNS-001's.
  */
 
-/** What a failed request looked like, in the two shapes the worker and the network produce. */
-export interface OfflineResponseLike {
-  status: number
-  /** The parsed body of a worker answer, when the caller has already read it. */
-  error?: string
-  /** Or the caller's own flag, when it has already decided the answer means offline. */
-  offline?: boolean
+/** Status the worker returns when the network and the cache both miss. */
+export const OFFLINE_STATUS = 503
+
+/** The body field that marks that response. */
+export const OFFLINE_ERROR = 'offline'
+
+/** One notice per screen, however many requests failed. */
+export const NOTICE_DEDUPE_MS = 1500
+
+export interface OfflineBody {
+  ok: false
+  error: typeof OFFLINE_ERROR
+}
+
+export function isOfflineBody(value: unknown): value is OfflineBody {
+  if (typeof value !== 'object' || value === null) return false
+  const record = value as Record<string, unknown>
+  return record.ok === false && record.error === OFFLINE_ERROR
 }
 
 /**
- * True when this response or error means the same thing: the request did not reach the server.
- * A 503 alone is not enough, because a 503 can be a genuine server fault; the worker's offline answer
- * carries `error: 'offline'` in its body. A thrown fetch error (TypeError) is the write case, which the
- * worker never handles.
+ * One predicate for both shapes a page sees: the worker's 503 body and the
+ * `TypeError` a fetch throws when the network is gone. A plain network error
+ * that is not offline-shaped is not treated as offline.
  */
 export function isOfflineError(input: unknown): boolean {
-  if (input instanceof TypeError) return true
-  if (!input || typeof input !== 'object') return false
-  const candidate = input as OfflineResponseLike
-  if (candidate.offline === true) return true
-  return candidate.status === 503 && candidate.error === 'offline'
-}
-
-export interface OfflineState {
-  offline: boolean
-  /** Whether this screen has already shown the notice for the current drop. */
-  noticeShown: boolean
-  /** Whether what the screen is showing came from the cache rather than the network. */
-  showingSavedData: boolean
-  /** When the cached copy was stored, when the response said so. */
-  cachedAt: number | null
-  /** How many failures the current drop has seen, for the debug line and for tests. */
-  failures: number
-}
-
-export type OfflineEvent =
-  { type: 'failure'; at: number; cachedAt?: number } | { type: 'success' } | { type: 'dismissed' }
-
-export interface OfflineEffects {
-  /** Show the one notice for this drop. */
-  notice: boolean
-  /** Announce it once through the announcer queue, which also dedupes within its own window. */
-  announce: boolean
-  /** Mark the current content as saved data rather than fresh. */
-  markSavedData: boolean
-}
-
-export interface OfflineTransition {
-  state: OfflineState
-  effects: OfflineEffects
-}
-
-const QUIET: OfflineEffects = { notice: false, announce: false, markSavedData: false }
-
-export function initialOfflineState(): OfflineState {
-  return {
-    offline: false,
-    noticeShown: false,
-    showingSavedData: false,
-    cachedAt: null,
-    failures: 0,
+  if (input instanceof Error) {
+    return input.name === 'TypeError' || input.message.includes('Failed to fetch')
   }
+  if (typeof input !== 'object' || input === null) return false
+  const response = input as { status?: unknown; body?: unknown }
+  if (typeof response.status === 'number' && response.status !== OFFLINE_STATUS) return false
+  return isOfflineBody(response.body)
+}
+
+export interface OfflineNotice {
+  /** Catalog key for the notice text. */
+  key: string
+  /** Whether this failure produces the screen's single notice. */
+  show: boolean
+  /** Whether the announcer queue should speak it. */
+  announce: boolean
 }
 
 /**
- * One step of the machine.
- *
- * A failure while online enters the offline state and produces the notice, the announcement and the
- * saved-data mark together. A failure while already offline is counted and silent, which is what makes
- * twenty failures on one screen one notice. A success returns to online and clears all three. Dismissing
- * hides the notice without pretending the connection is back.
+ * Tracks one screen's failures. The first failure shows and announces; every
+ * failure inside the dedupe window after it shows nothing, so twenty failed
+ * requests produce one notice and one announcement.
  */
-export function reduceOffline(state: OfflineState, event: OfflineEvent): OfflineTransition {
-  switch (event.type) {
-    case 'failure': {
-      const failures = state.failures + 1
-      if (state.offline) {
-        const savedNow = event.cachedAt !== undefined && !state.showingSavedData
-        return {
-          state: {
-            ...state,
-            failures,
-            showingSavedData: state.showingSavedData || event.cachedAt !== undefined,
-            cachedAt: state.cachedAt ?? event.cachedAt ?? null,
-          },
-          effects: savedNow ? { ...QUIET, markSavedData: true } : QUIET,
-        }
-      }
-      return {
-        state: {
-          offline: true,
-          noticeShown: true,
-          showingSavedData: event.cachedAt !== undefined,
-          cachedAt: event.cachedAt ?? null,
-          failures,
-        },
-        effects: { notice: true, announce: true, markSavedData: event.cachedAt !== undefined },
-      }
-    }
-    case 'success':
-      return { state: initialOfflineState(), effects: QUIET }
-    case 'dismissed':
-      return { state: { ...state, noticeShown: false }, effects: QUIET }
+export function createOfflineTracker(dedupeMs: number = NOTICE_DEDUPE_MS) {
+  let lastNoticeAt: number | undefined
+  return {
+    record(now: number): OfflineNotice {
+      const first = lastNoticeAt === undefined || now - lastNoticeAt >= dedupeMs
+      if (first) lastNoticeAt = now
+      return { key: 'pws.offline.notice', show: first, announce: first }
+    },
+    reset(): void {
+      lastNoticeAt = undefined
+    },
   }
+}
+
+/** A cached copy served offline is marked, with its time when it is known. */
+export function staleNotice(cachedAt?: string): { key: string; at?: string } {
+  return cachedAt
+    ? { key: 'pws.offline.savedData', at: cachedAt }
+    : { key: 'pws.offline.savedData' }
+}
+
+export type WriteKind = 'capture' | 'other'
+
+export interface WriteOutcome {
+  /** The write is held for retry rather than applied. */
+  queued: boolean
+  /** Catalog key the screen shows. */
+  key: string
+  /** Always false: an offline write is never reported as saved. */
+  saved: false
+}
+
+/**
+ * What a failed write shows. A capture is offered to the retry queue; anything
+ * else gets a plain failure. Neither is ever shown as saved.
+ */
+export function offlineWriteOutcome(kind: WriteKind): WriteOutcome {
+  if (kind === 'capture') {
+    return { queued: true, key: 'pws.offline.willSend', saved: false }
+  }
+  return { queued: false, key: 'pws.offline.writeFailed', saved: false }
+}
+
+/** One transition, one event: the caller fires this only on the way offline. */
+export function transitionEvent(wasOffline: boolean, isOffline: boolean): string | undefined {
+  if (!isOffline || wasOffline) return undefined
+  return 'net.offline_detected'
 }

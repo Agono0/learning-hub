@@ -104,10 +104,11 @@ export const en: Record<string, string> = {
   'graph.path.to': 'To',
   'graph.path.directed': 'Follow link direction only',
   'graph.path.find': 'Find the path',
-  'graph.path.steps': '{count} steps',
+  'graph.path.steps': '{count, plural, one {# step} other {# steps}}',
   'graph.path.step': '{from} to {to}',
   'graph.path.reversed': 'followed against its direction',
-  'graph.path.alternatives': '{count} other path of the same length',
+  'graph.path.alternatives':
+    '{count, plural, one {# other path of the same length} other {# other paths of the same length}}',
   'graph.path.type': 'Link type: {type}',
   'graph.path.same-page': 'Both ends are the same page.',
   'graph.path.not-connected': '{from} and {to} are not connected.',
@@ -121,13 +122,14 @@ export const en: Record<string, string> = {
   'graph.common.find': 'Look at the pair',
   'graph.common.pick': 'Pick two pages to see what they share.',
   'graph.common.neighbours.title': 'Pages that link to both',
-  'graph.common.neighbours.count': '{count} pages link to both',
+  'graph.common.neighbours.count':
+    '{count, plural, one {# page links to both} other {# pages link to both}}',
   'graph.common.neighbours.empty': '{from} and {to} share no page that links to both.',
   'graph.common.neighbours.strong': 'Same link type on both sides',
   'graph.common.neighbours.side': '{type} from {side}',
   'graph.common.neighbours.plain': 'No type set',
   'graph.common.tags.title': 'Tags they both carry',
-  'graph.common.tags.count': '{count} shared tags',
+  'graph.common.tags.count': '{count, plural, one {# shared tag} other {# shared tags}}',
   'graph.common.tags.empty': 'No shared tags.',
   'graph.common.bridges.title': 'Pages that would bridge them',
   'graph.common.bridges.empty': 'No page would bridge them right now.',
@@ -511,6 +513,22 @@ export const en: Record<string, string> = {
   'pages.new.settings.failed': 'The settings did not save.',
   'pages.new.settings.failed-load': 'The new page settings could not be loaded.',
   'pages.new.settings.untitled': 'Untitled',
+  // The page panels' own fallback copy, promoted to the catalog so the shared translator resolves
+  // it: until these existed, a panel rendered with the app translator printed the key.
+  'pages.new.start.title': 'Start a page',
+  'pages.new.start.hint':
+    'A starter arrives with its sections, prompts and review steps already written. Nothing is locked: edit any of it.',
+  'pages.new.start.blank': 'Blank page',
+  'pages.new.start.blank-hint': 'Start empty and add blocks as you go.',
+  'pages.new.start.close': 'Close',
+  'pages.new.start.category': 'Category',
+  'threads.filter.label': 'Which threads to show',
+  'threads.panel.deleted': 'This comment was deleted.',
+  'sync.unreadable':
+    'Your queued changes could not be read. They are kept aside, not discarded, and nothing has been sent.',
+  'a11y.panel.jump-block': 'Go to the block {block}',
+  'history.cleanup-confirm':
+    'Delete {count} old versions? Pinned versions and the newest one stay.',
   'template.gallery.title': 'Templates',
   'template.gallery.search': 'Search templates',
   'template.gallery.search-placeholder': 'Title, description or category',
@@ -605,6 +623,11 @@ export const en: Record<string, string> = {
   'approvals.ui.selfField': 'The author’s own approval counts',
   'approvals.ui.saveRule': 'Save rule',
   'approvals.ui.addMe': 'Add me',
+  'reviews.forbidden': 'Only the person a review is assigned to can answer it',
+  'reviews.decline.reason': 'Pick a reason for declining',
+  'reviews.state': 'That review request is already closed',
+  'reviews.assignee.self': 'Pick someone else to review this',
+  'storage.freed': 'This frees {size}.',
 }
 
 export const ar: Record<string, string> = {
@@ -706,10 +729,12 @@ export const ar: Record<string, string> = {
   'graph.path.to': 'إلى',
   'graph.path.directed': 'اتبع اتجاه الرابط فقط',
   'graph.path.find': 'ابحث عن المسار',
-  'graph.path.steps': '{count} خطوة',
+  'graph.path.steps':
+    '{count, plural, zero {لا خطوات} one {خطوة واحدة} two {خطوتان} few {# خطوات} many {# خطوة} other {# خطوة}}',
   'graph.path.step': 'من {from} إلى {to}',
   'graph.path.reversed': 'سُلك عكس اتجاهه',
-  'graph.path.alternatives': '{count} مسار آخر بالطول نفسه',
+  'graph.path.alternatives':
+    '{count, plural, zero {لا مسارات أخرى بالطول نفسه} one {مسار آخر بالطول نفسه} two {مساران آخران بالطول نفسه} few {# مسارات أخرى بالطول نفسه} many {# مسارًا آخر بالطول نفسه} other {# مسار آخر بالطول نفسه}}',
   'graph.path.type': 'نوع الرابط: {type}',
   'graph.path.same-page': 'الطرفان الصفحة نفسها.',
   'graph.path.not-connected': '{from} و{to} غير متصلتين.',
@@ -723,13 +748,15 @@ export const ar: Record<string, string> = {
   'graph.common.find': 'اعرض الزوج',
   'graph.common.pick': 'اختر صفحتين لترى ما تشتركان فيه.',
   'graph.common.neighbours.title': 'صفحات تشير إليهما معًا',
-  'graph.common.neighbours.count': '{count} صفحة تشير إليهما معًا',
+  'graph.common.neighbours.count':
+    '{count, plural, zero {لا صفحات تشير إليهما معًا} one {صفحة واحدة تشير إليهما معًا} two {صفحتان تشير إليهما معًا} few {# صفحات تشير إليهما معًا} many {# صفحة تشير إليهما معًا} other {# صفحة تشير إليهما معًا}}',
   'graph.common.neighbours.empty': 'لا توجد صفحة تشير إلى {from} و{to} معًا.',
   'graph.common.neighbours.strong': 'نوع الرابط نفسه من الجانبين',
   'graph.common.neighbours.side': '{type} من {side}',
   'graph.common.neighbours.plain': 'بلا نوع محدد',
   'graph.common.tags.title': 'وسوم تحملها الصفحتان',
-  'graph.common.tags.count': '{count} وسمًا مشتركًا',
+  'graph.common.tags.count':
+    '{count, plural, zero {لا وسوم مشتركة} one {وسم واحد مشترك} two {وسمان مشتركان} few {# وسوم مشتركة} many {# وسمًا مشتركًا} other {# وسم مشترك}}',
   'graph.common.tags.empty': 'لا وسوم مشتركة.',
   'graph.common.bridges.title': 'صفحات قد تربطهما',
   'graph.common.bridges.empty': 'لا صفحة تربطهما الآن.',
@@ -1105,6 +1132,19 @@ export const ar: Record<string, string> = {
   'pages.new.settings.failed': 'لم تُحفظ الإعدادات.',
   'pages.new.settings.failed-load': 'تعذر تحميل إعدادات الصفحات الجديدة.',
   'pages.new.settings.untitled': 'بلا عنوان',
+  'pages.new.start.title': 'ابدأ صفحة',
+  'pages.new.start.hint':
+    'يأتي القالب الجاهز بأقسامه وتعليماته وخطوات مراجعته مكتوبة سلفًا. لا شيء مقفل: عدّل ما تشاء.',
+  'pages.new.start.blank': 'صفحة فارغة',
+  'pages.new.start.blank-hint': 'ابدأ فارغًا وأضف الكتل أثناء العمل.',
+  'pages.new.start.close': 'إغلاق',
+  'pages.new.start.category': 'الفئة',
+  'threads.filter.label': 'أي التعليقات تُعرض',
+  'threads.panel.deleted': 'حُذف هذا التعليق.',
+  'sync.unreadable': 'تعذّرت قراءة تغييراتك المنتظرة. حُفظت جانبًا ولم تُفقد، ولم يُرسل شيء.',
+  'a11y.panel.jump-block': 'انتقل إلى الكتلة {block}',
+  'history.cleanup-confirm':
+    'حذف {count} من الإصدارات القديمة؟ تبقى الإصدارات المثبّتة وأحدث إصدار.',
   'template.gallery.title': 'القوالب',
   'template.gallery.search': 'ابحث في القوالب',
   'template.gallery.search-placeholder': 'العنوان أو الوصف أو التصنيف',
@@ -1198,4 +1238,9 @@ export const ar: Record<string, string> = {
   'approvals.ui.selfField': 'تُحتسب موافقة المؤلف نفسه',
   'approvals.ui.saveRule': 'حفظ القاعدة',
   'approvals.ui.addMe': 'أضفني',
+  'reviews.forbidden': 'لا يمكن الرد على طلب المراجعة إلا من الشخص المكلّف به',
+  'reviews.decline.reason': 'اختر سببًا للرفض',
+  'reviews.state': 'طلب المراجعة هذا مغلق بالفعل',
+  'reviews.assignee.self': 'اختر شخصًا آخر لمراجعة هذا',
+  'storage.freed': 'هذا يوفر {size}.',
 }

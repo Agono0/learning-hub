@@ -63,19 +63,20 @@ export const en: Record<string, string> = {
   'devices.discovery.note':
     'Discovery looks on this network only. A device that shows up here is a candidate: it is not paired, and it cannot sync until you pair it.',
   'devices.discovery.toggle.label': 'Discovery',
-  'devices.discovery.toggle.description': 'Scan this network and let nearby installs see this device.',
+  'devices.discovery.toggle.description':
+    'Scan this network and let nearby installs see this device.',
   'devices.discovery.status.idle': 'Discovery is off.',
   'devices.discovery.status.scanning': 'Scanning this network.',
   'devices.discovery.status.found': 'Found a device on this network.',
-  'devices.discovery.status.empty': 'No device answered. Check that the other device has discovery on.',
+  'devices.discovery.status.empty':
+    'No device answered. Check that the other device has discovery on.',
   'devices.discovery.status.error':
     'Discovery could not start on this connection. It needs Wi-Fi or Ethernet.',
   'devices.discovery.status.denied': 'This device has not allowed local network access.',
   'devices.discovery.peers.title': 'Seen on this network',
   'devices.discovery.peers.empty.title': 'No devices seen yet',
   'devices.discovery.peers.empty.body': 'Turn discovery on to look for nearby installs.',
-  'devices.discovery.peers.empty.scanning':
-    'Scanning. A device can take a few seconds to answer.',
+  'devices.discovery.peers.empty.scanning': 'Scanning. A device can take a few seconds to answer.',
   'devices.discovery.peers.empty.unanswered':
     'No device answered. This build can look for other devices, but it cannot answer a question yet, so the others cannot find it.',
   'devices.discovery.peer.address': 'Address',
@@ -94,7 +95,8 @@ export const en: Record<string, string> = {
   'settings.section.discoverySync': 'Nearby devices and local sync',
   'settings.discovery.effective.scanning': 'Scanning for nearby devices now.',
   'settings.discovery.effective.notScanning': 'Not scanning for nearby devices.',
-  'settings.discovery.effective.discoverable': 'Discoverable: other devices on this network can find this one.',
+  'settings.discovery.effective.discoverable':
+    'Discoverable: other devices on this network can find this one.',
   'settings.discovery.effective.hidden': 'Hidden: no other device can find this one right now.',
   'settings.discovery.effective.stealthNote':
     'Stealth mode is on, so advertising stays off until you turn stealth off.',
@@ -110,13 +112,15 @@ export const en: Record<string, string> = {
     'The name other devices show for this one. Up to {max} characters, and the same limit in every script.',
   'settings.discovery.instanceName.placeholder': 'Use this device label',
   'settings.discovery.instanceName.saved': 'Saved.',
-  'settings.discovery.instanceName.tooLong': 'Too long: {chars} characters, and the limit is {max}.',
+  'settings.discovery.instanceName.tooLong':
+    'Too long: {chars} characters, and the limit is {max}.',
   'settings.discovery.instanceName.tooManyBytes':
     'Too long in this script: {bytes} bytes, and the limit is {max}.',
   'settings.discovery.backgroundScan.label': 'Scan in the background',
   'settings.discovery.backgroundScan.description':
     'Keep looking for nearby devices on a low-duty cycle while the app runs.',
-  'settings.discovery.backgroundScan.blockedByBattery': 'Battery saver turns background scanning off.',
+  'settings.discovery.backgroundScan.blockedByBattery':
+    'Battery saver turns background scanning off.',
   'settings.discovery.backgroundScan.blockedByDiscovery': 'Turn discovery on first.',
   'settings.discovery.advertiseScreenOff.label': 'Stay findable with the screen off',
   'settings.discovery.advertiseScreenOff.description': 'Keep advertising while the screen is off.',
@@ -144,6 +148,23 @@ export const en: Record<string, string> = {
     'On demand keeps a session small. Turning it off moves every file the session can carry.',
   'settings.discoverySync.deviceNote':
     'These are device settings: they describe this device and never travel in a sync payload.',
+  'sync.progress.label': 'Syncing',
+  'sync.progress.working': 'Working. The total is not known yet.',
+  'sync.progress.percent': 'Syncing, {percent} percent done',
+  'sync.progress.stalled': 'No data has moved for a while. You can wait or cancel and try again.',
+  'sync.outcome.done.title': 'Sync finished',
+  'sync.outcome.done.counts':
+    'Added {inserted}, changed {updated}, removed {tombstoned}, cards to review {cardsToReplay}.',
+  'sync.outcome.failed.title': 'Sync did not finish',
+  'sync.outcome.stage.connect': 'Could not reach the other device.',
+  'sync.outcome.stage.authenticate': 'The other device did not accept this pairing.',
+  'sync.outcome.stage.transfer': 'The transfer stopped part way.',
+  'sync.outcome.stage.merge': 'The changes could not be combined. Nothing was applied.',
+  'sync.outcome.retry.manual': 'Try again when both devices are open.',
+  'diagnostics.export.title': 'Diagnostics file',
+  'diagnostics.export.preview':
+    'Preview of the file. Nothing is sent anywhere. You choose whether to share it.',
+  'diagnostics.export.excluded': 'Some settings were left out because they look like secrets.',
 }
 
 export const ar: Record<string, string> = {
@@ -233,9 +254,11 @@ export const ar: Record<string, string> = {
   'settings.section.discoverySync': 'الأجهزة القريبة والمزامنة المحلية',
   'settings.discovery.effective.scanning': 'جارٍ البحث عن أجهزة قريبة الآن.',
   'settings.discovery.effective.notScanning': 'البحث عن الأجهزة القريبة متوقف.',
-  'settings.discovery.effective.discoverable': 'ظاهر: تستطيع الأجهزة الأخرى على هذه الشبكة إيجاد هذا الجهاز.',
+  'settings.discovery.effective.discoverable':
+    'ظاهر: تستطيع الأجهزة الأخرى على هذه الشبكة إيجاد هذا الجهاز.',
   'settings.discovery.effective.hidden': 'مخفي: لا يستطيع أي جهاز آخر إيجاد هذا الجهاز الآن.',
-  'settings.discovery.effective.stealthNote': 'وضع التخفي مفعّل، فيبقى الإعلان متوقفاً حتى توقف التخفي.',
+  'settings.discovery.effective.stealthNote':
+    'وضع التخفي مفعّل، فيبقى الإعلان متوقفاً حتى توقف التخفي.',
   'settings.discovery.enabled.label': 'البحث عن الأجهزة',
   'settings.discovery.enabled.description':
     'ابحث عن أجهزة قريبة على هذه الشبكة واسمح لها برؤية هذا الجهاز.',
@@ -282,4 +305,21 @@ export const ar: Record<string, string> = {
     'الطلب عند الحاجة يبقي الجلسة صغيرة. إيقافه ينقل كل ملف تستطيع الجلسة حمله.',
   'settings.discoverySync.deviceNote':
     'هذه إعدادات جهاز: تصف هذا الجهاز ولا تنتقل أبداً في حمولة مزامنة.',
+  'sync.progress.label': 'جاري المزامنة',
+  'sync.progress.working': 'جاري العمل. الحجم الكلي غير معروف بعد.',
+  'sync.progress.percent': 'جاري المزامنة، تم {percent} بالمئة',
+  'sync.progress.stalled':
+    'لم تنتقل بيانات منذ فترة. يمكنك الانتظار أو الإلغاء والمحاولة مرة أخرى.',
+  'sync.outcome.done.title': 'انتهت المزامنة',
+  'sync.outcome.done.counts':
+    'أُضيف {inserted}، وتغيّر {updated}، وأُزيل {tombstoned}، وبطاقات للمراجعة {cardsToReplay}.',
+  'sync.outcome.failed.title': 'لم تكتمل المزامنة',
+  'sync.outcome.stage.connect': 'تعذّر الوصول إلى الجهاز الآخر.',
+  'sync.outcome.stage.authenticate': 'لم يقبل الجهاز الآخر هذا الاقتران.',
+  'sync.outcome.stage.transfer': 'توقف النقل في منتصف الطريق.',
+  'sync.outcome.stage.merge': 'تعذّر دمج التغييرات. لم يُطبّق شيء.',
+  'sync.outcome.retry.manual': 'حاول مرة أخرى عندما يكون الجهازان مفتوحين.',
+  'diagnostics.export.title': 'ملف التشخيص',
+  'diagnostics.export.preview': 'معاينة الملف. لا يُرسل إلى أي مكان. أنت تختار إن كنت ستشاركه.',
+  'diagnostics.export.excluded': 'تم استبعاد بعض الإعدادات لأنها تبدو كأسرار.',
 }

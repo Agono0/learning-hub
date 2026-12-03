@@ -67,3 +67,32 @@ export async function ensureCatalog(locale: string): Promise<boolean> {
   }
   return false
 }
+
+/**
+ * A surface's own keys over the shared catalogs, read live.
+ *
+ * `{ ...CATALOGS.ar, ...own }` copies whatever the Arabic catalog holds at that moment, and an
+ * Arabic reader's copy is taken before the chunk has landed, so a translator memoized on it stays
+ * English for good. This view looks each key up in the surface's own map first and then in the live
+ * catalog, so a translator built before a locale loads resolves it as soon as it does.
+ */
+export function layerCatalogs(own: Record<string, Catalog>): Record<string, Catalog> {
+  const layers = new Map<string, Catalog>()
+  const layer = (tag: string): Catalog => {
+    let hit = layers.get(tag)
+    if (!hit) {
+      hit = new Proxy({} as Catalog, {
+        get: (_, key) =>
+          typeof key === 'string' ? (own[tag]?.[key] ?? CATALOGS[tag]?.[key]) : undefined,
+        has: (_, key) =>
+          typeof key === 'string' &&
+          (own[tag]?.[key] !== undefined || CATALOGS[tag]?.[key] !== undefined),
+      })
+      layers.set(tag, hit)
+    }
+    return hit
+  }
+  return new Proxy({} as Record<string, Catalog>, {
+    get: (_, tag) => (typeof tag === 'string' ? layer(tag) : undefined),
+  })
+}

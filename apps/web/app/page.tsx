@@ -24,9 +24,9 @@ import { DashboardGrid, useBreakpoint } from '@/components/dashboard/layout/Dash
 import { DashboardCustomizer } from '@/components/dashboard/layout/DashboardCustomizer'
 import { LayoutSwitcher } from '@/components/dashboard/layout/LayoutSwitcher'
 import { useDashboardLayout } from '@/lib/dashboard-layout'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import { ErrorBoundary } from '@/ui'
+import { InstallAffordance } from '@/ui/InstallAffordance'
 import { classifyRequestError } from '@/lib/use-api-error'
 import { QuickReviewWidget } from '@/components/QuickReviewWidget'
 import { ProfileTunedBanner } from '@/components/dashboard/ProfileTunedBanner'
@@ -44,6 +44,7 @@ import {
   rowClassName,
   rowKey,
 } from '@/components/dashboard/layout'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /**
  * Fixed sequence slots for the dashboard's mount choreography. Each animated
@@ -119,7 +120,7 @@ export default function DashboardPage() {
 
   const { widgets, order, setOrder } = useDashboardWidgets()
   const locale = useStoredSetting<string>('language.locale')
-  const { t: tr, dir: textDir } = createTranslator(locale)
+  const { t: tr, dir: textDir } = useAppTranslator(locale)
   const cp = useDashCopy()
   const { c } = cp
   const bp = useBreakpoint()
@@ -224,6 +225,9 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-5">
+      {/* The install offer: this page is the only place it appears, so it is
+          mounted here rather than in the shell and hidden there. */}
+      <InstallAffordance />
       {/* Header first (audit L3): the page opens with its title and the one
           primary action, then the quick-review strip. */}
       <Entrance step={ENTRANCE_SLOT.header}>
@@ -354,6 +358,8 @@ export default function DashboardPage() {
           doc={layout.doc}
           bp={bp}
           unsupportedLabel={tr('designer.layout.unsupported')}
+          direction={textDir === 'rtl' ? 'rtl' : 'ltr'}
+          titles={Object.fromEntries(widgets.map((w) => [w.id, c(`dash.widget.${w.id}`, w.title)]))}
           render={(widgetId) => {
             const w = widgets.find((x) => x.id === widgetId)
             if (!w) return null
@@ -381,7 +387,7 @@ export default function DashboardPage() {
               {row.map((cell) => (
                 <div key={cell.id} className="group/widget relative">
                   {cell.chrome && (
-                    <div className="absolute -top-2 right-2 z-10 hidden gap-1 group-hover/widget:flex [@media(pointer:coarse)]:flex">
+                    <div className="absolute -top-2 end-2 z-10 hidden gap-1 group-hover/widget:flex [@media(pointer:coarse)]:flex">
                       <IconButton
                         label={c('dash.page.moveEarlier', `Move ${cell.title} earlier`, {
                           title: cell.title,

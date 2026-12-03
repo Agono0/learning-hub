@@ -10,6 +10,7 @@
  */
 
 import { useState } from 'react'
+import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   MAX_FEEDS,
@@ -21,6 +22,7 @@ import {
 } from '@learning-hub/core'
 import { Badge, Button, Skeleton, TextField } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 type T = (key: string, params?: Record<string, string | number>) => string
 
@@ -81,6 +83,7 @@ export function PausesPanel({
     onError: (e) => setProblem(errorCode(e)),
   })
   const remove = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your calendar feed'),
     mutationFn: (id: number) => apiSend(`/api/streak-pauses?id=${id}`, 'DELETE'),
     onSuccess: () => void qc.invalidateQueries({ queryKey: key }),
   })
@@ -192,6 +195,7 @@ export function FeedsPanel({ t }: { t: T }) {
     onError: (e) => setProblem(errorCode(e)),
   })
   const toggle = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your calendar feed'),
     mutationFn: (f: Feed) =>
       apiSend('/api/calendar-feeds', 'PATCH', { id: f.id, enabled: !f.enabled }),
     onSuccess: done,
@@ -209,6 +213,7 @@ export function FeedsPanel({ t }: { t: T }) {
     onError: (_e, id) => setResults((r) => ({ ...r, [id]: { ok: false, error: 'network' } })),
   })
   const remove = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your calendar feed'),
     mutationFn: (id: string) =>
       apiSend(`/api/calendar-feeds?id=${encodeURIComponent(id)}`, 'DELETE'),
     onSuccess: done,
@@ -278,10 +283,10 @@ export function FeedsPanel({ t }: { t: T }) {
                   <p>
                     {f.lastOkAt
                       ? t('settings.calendar.feeds.lastOk', {
-                          time: new Date(f.lastOkAt).toLocaleString(undefined, {
-                            dateStyle: 'medium',
-                            timeStyle: 'short',
-                          }),
+                          time:
+                            formatMoment(f.lastOkAt, currentAppLocale(), 'date', {
+                              format: { dateStyle: 'medium', timeStyle: 'short' },
+                            }) ?? '',
                         })
                       : t('settings.calendar.feeds.never')}
                   </p>

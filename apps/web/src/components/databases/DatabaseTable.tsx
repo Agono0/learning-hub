@@ -31,7 +31,6 @@ import {
   type QueryResult,
 } from '@learning-hub/core/databases/index'
 import type { FormulaCell } from '@learning-hub/core/databases/formula/index'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { useAppFormatters } from '@/lib/format'
 import { useStoredSetting } from '@/lib/settings-store'
 import { DatabaseBoard } from './DatabaseBoard'
@@ -45,6 +44,8 @@ import { useGridEdit } from './useGridEdit'
 import { useConfirm } from '@/components/ui/use-confirm'
 import { nextGridCell, tabGridCell } from './grid-navigation'
 import type { GridAnchor } from '@/lib/database-grid-ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
+import { MotionSurface } from '@/motion'
 
 function formulaTitle(cell: FormulaCell | undefined): string | undefined {
   return cell && !cell.ok ? cell.error.message : undefined
@@ -131,7 +132,7 @@ export function DatabaseTable({
     // Database dates read Gregorian whatever calendar the rest of the app uses.
     cellDate = (date: Date, options?: Intl.DateTimeFormatOptions) =>
       fmt.date(date, { calendar: 'gregory', ...options }),
-    { t } = createTranslator(locale)
+    { t } = useAppTranslator(locale)
   const settings = view.config.table ?? defaultTablePresentation(),
     columns = presentationColumns(database, view.config),
     {
@@ -525,7 +526,9 @@ export function DatabaseTable({
                             propertyId={p.id}
                             dangling={danglingIds}
                             choices={
-                              p.config.relationId ? (relationChoices[p.config.relationId] ?? []) : []
+                              p.config.relationId
+                                ? (relationChoices[p.config.relationId] ?? [])
+                                : []
                             }
                             onRepaired={(next) => {
                               // The route already wrote the repair; reload so every cell and the
@@ -639,7 +642,7 @@ export function DatabaseTable({
     </tr>
   )
   return (
-    <section className="min-w-0">
+    <MotionSurface id="databases.table" as="section" className="min-w-0">
       <p className="mb-2 text-xs">
         {t('database.presentation.fixed')} {t('database.presentation.mobilePins')}
       </p>
@@ -785,7 +788,7 @@ export function DatabaseTable({
         </table>
       </div>
       {grid.panel}
-    </section>
+    </MotionSurface>
   )
 }
 

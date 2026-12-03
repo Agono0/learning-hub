@@ -31,7 +31,7 @@ export const en: Record<string, string> = {
     'Some changes from your other devices did not arrive. This device will pick them up the next time it syncs.',
   // The queue behind that warning: how much is still waiting, and a way to ask again now.
   'nearby.held.title': 'History still arriving',
-  'nearby.held.waiting': 'Waiting on {count} item(s)',
+  'nearby.held.waiting': '{count, plural, one {Waiting on # item} other {Waiting on # items}}',
   'nearby.held.none': 'Nothing is waiting.',
   'nearby.held.check': 'Check now',
   'nearby.held.reason': 'Reason: {reason}',
@@ -43,22 +43,26 @@ export const en: Record<string, string> = {
   'nearby.conflicts.keepBoth': 'Keep both',
   // What the sync history costs on this device, and what can be done about it (LSYN-030).
   'nearby.historyStorage.title': 'Sync history',
-  'nearby.historyStorage.line': '{events} events and {sessions} sessions kept on this device',
+  'nearby.historyStorage.line':
+    '{events, plural, one {# event} other {# events}} and {sessions, plural, one {# session} other {# sessions}} kept on this device',
   'nearby.historyStorage.recent':
     '{count, plural, one {# history entry} other {# history entries}} added in the last {days, plural, one {# day} other {# days}}',
-  'nearby.historyStorage.attention': '{count} paired devices need attention',
+  'nearby.historyStorage.attention':
+    '{count, plural, one {# paired device needs attention} other {# paired devices need attention}}',
   'nearby.historyStorage.gap':
     'A listener lost its place: the history was trimmed past its cursor.',
   'nearby.historyStorage.search.label': 'Search the sync history',
   'nearby.historyStorage.search.action': 'Search',
-  'nearby.historyStorage.search.found': '{count} matches in the sync history',
+  'nearby.historyStorage.search.found':
+    '{count, plural, one {# match in the sync history} other {# matches in the sync history}}',
   'nearby.historyStorage.clear': 'Clear sync history',
   'nearby.historyStorage.clear.title': 'Clear the sync history?',
   'nearby.historyStorage.clear.body':
-    'This forgets {events} events and {sessions} sessions on this device. Your synced content is not touched.',
+    'This forgets {events, plural, one {# event} other {# events}} and {sessions, plural, one {# session} other {# sessions}} on this device. Your synced content is not touched.',
   'nearby.historyStorage.clear.confirm': 'Clear it',
   'nearby.historyStorage.clear.cancel': 'Keep it',
-  'nearby.preview.line': 'A sync now would offer {rows} rows across {tables} tables',
+  'nearby.preview.line':
+    'A sync now would offer {rows, plural, one {# row} other {# rows}} across {tables, plural, one {# table} other {# tables}}',
   'nearby.subtitle':
     'Pair another device to sync content directly over your local network. Nothing leaves your home network.',
   'nearby.loading': 'Loading devices',
@@ -142,8 +146,10 @@ export const en: Record<string, string> = {
     'Sync with {name} stopped while {stage}. Check the sync log before trying again.',
   'nearby.session.alreadyActive': 'A sync with {name} is already running.',
   'nearby.session.queued': 'Waiting to sync with {name}. Place {n} in the queue.',
-  'nearby.session.hosting': 'Waiting for {name} to connect. This device is announcing itself on the network.',
-  'nearby.session.hostingNoAnnounce': 'Ready for {name}, but nothing is announcing this device on the network yet. Open the app on that device on the same network.',
+  'nearby.session.hosting':
+    'Waiting for {name} to connect. This device is announcing itself on the network.',
+  'nearby.session.hostingNoAnnounce':
+    'Ready for {name}, but nothing is announcing this device on the network yet. Open the app on that device on the same network.',
   'nearby.session.limited':
     'That device tried again too soon after the last sync. Try again in a minute.',
   'nearby.session.startError': 'The sync could not start. Try again.',
@@ -163,6 +169,10 @@ export const en: Record<string, string> = {
   'nearby.sync.noAddress': 'No address for that device yet. Scan once, or start a session on it.',
   'nearby.sync.unreachable': 'That device did not answer. Check it is on and on this network.',
   'nearby.session.error': 'The sync did not go through. Try again.',
+  'nearby.devices.syncMode': 'Sync: {mode}',
+  'nearby.devices.mode.manual': 'when I ask',
+  'nearby.devices.mode.on_meeting': 'when the devices meet',
+  'nearby.devices.mode.scheduled': 'on a schedule',
 }
 
 export const ar: Record<string, string> = {
@@ -303,7 +313,8 @@ export const ar: Record<string, string> = {
   'nearby.session.alreadyActive': 'توجد مزامنة جارية بالفعل مع {name}.',
   'nearby.session.queued': 'في انتظار المزامنة مع {name}. الترتيب {n} في الصف.',
   'nearby.session.hosting': 'في انتظار اتصال {name}. هذا الجهاز يعلن عن نفسه على الشبكة.',
-  'nearby.session.hostingNoAnnounce': 'هذا الجهاز جاهز لـ {name}، لكن لا شيء يعلن عنه على الشبكة بعد. افتح التطبيق على ذلك الجهاز على نفس الشبكة.',
+  'nearby.session.hostingNoAnnounce':
+    'هذا الجهاز جاهز لـ {name}، لكن لا شيء يعلن عنه على الشبكة بعد. افتح التطبيق على ذلك الجهاز على نفس الشبكة.',
   'nearby.session.limited':
     'حاول ذلك الجهاز مرة أخرى بعد المزامنة الأخيرة بوقت قصير. حاول بعد دقيقة.',
   'nearby.session.startError': 'تعذر بدء المزامنة. حاول مرة أخرى.',
@@ -323,4 +334,8 @@ export const ar: Record<string, string> = {
   'nearby.sync.noAddress': 'لا يوجد عنوان لهذا الجهاز بعد. امسح مرة واحدة أو ابدأ جلسة عليه.',
   'nearby.sync.unreachable': 'هذا الجهاز لم يستجب. تأكد من أنه يعمل وعلى نفس الشبكة.',
   'nearby.session.error': 'لم تتم المزامنة. حاول مرة أخرى.',
+  'nearby.devices.syncMode': 'المزامنة: {mode}',
+  'nearby.devices.mode.manual': 'عندما أطلب',
+  'nearby.devices.mode.on_meeting': 'عندما يلتقي الجهازان',
+  'nearby.devices.mode.scheduled': 'وفق جدول',
 }

@@ -14,6 +14,7 @@ import { publicLink } from '@/lib/form-owner'
 import { Badge, SelectField, Tabs } from '@/ui'
 import type { SnapshotProperty } from '@/lib/form-editor'
 import { FormAbusePanel } from './FormAbusePanel'
+import { FormPublishBar } from './FormPublishBar'
 import { FormFieldsEditor } from './FormFieldsEditor'
 import { FormOpeningPanel } from './FormOpeningPanel'
 import { FormWelcomePanel } from './FormWelcomePanel'
@@ -183,6 +184,7 @@ export function FormsWorkspace() {
                 formId={form.id}
                 properties={propertiesOf(form)}
                 changed={loadForms}
+                publicId={form.publicId}
               />
             </>
           ) : null}

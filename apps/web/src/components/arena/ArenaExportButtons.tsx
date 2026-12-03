@@ -57,7 +57,7 @@ export function ArenaExportButtons({ disabled }: { disabled?: boolean }): React.
           </Button>
         ))}
       </div>
-      <p className="text-[11px] text-faint">
+      <p className="text-11 text-faint">
         A personal practice log of self-reported grades, not a verified record.
       </p>
     </div>

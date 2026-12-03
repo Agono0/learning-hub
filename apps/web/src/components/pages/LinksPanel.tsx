@@ -1,6 +1,5 @@
 'use client'
-import React, { useEffect, useMemo, useState } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+import React, { useEffect, useState } from 'react'
 import { pagesRequest } from '@/lib/pages-api'
 import { commandBus } from '@/lib/command-bus'
 import { useStoredSetting } from '@/lib/settings-store'
@@ -10,6 +9,7 @@ import { Button } from '@/ui/Button'
 import { Callout } from '@/ui/Feedback'
 import { Panel } from '@/ui/Panel'
 import { useConfirm } from '@/components/ui/use-confirm'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** Enter and Space open a graph node, as on any button (spec 70 OLG-005 baseline). */
 export function isGraphActivationKey(key: string): boolean {
@@ -211,7 +211,7 @@ export function LinksPanel({
   const [linkingAll, setLinkingAll] = useState(false)
   const { ask, confirmDialog } = useConfirm()
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
 
   // notes.outgoing-links.toggle folds the list; notes.graph.local scrolls to the local graph.
   useEffect(() => {

@@ -40,7 +40,7 @@ export const LEGACY_EN: Record<string, string> = {
   'database.timeline.milestone': 'Milestone',
   'database.timeline.loading': 'Loading timeline',
   'database.timeline.truncated':
-    'Showing first 1000 of {count} intersecting events. Narrow the range or filters.',
+    'Showing first 1000 of {count, plural, one {# intersecting event} other {# intersecting events}}. Narrow the range or filters.',
   'database.timeline.empty':
     'No dated rows intersect this window. Choose another period or schedule an undated row.',
   'database.timeline.noMatches': 'No dated rows match this search and window.',
@@ -87,7 +87,7 @@ export const LEGACY_EN: Record<string, string> = {
   'database.calendar.next': 'Next period',
   'database.calendar.focus': 'Focused calendar day',
   'database.calendar.truncated':
-    'Showing the first 1000 of {count} matching events. Narrow the date window or filters.',
+    'Showing the first 1000 of {count, plural, one {# matching event} other {# matching events}}. Narrow the date window or filters.',
   'database.calendar.loading': 'Loading calendar',
   'database.calendar.empty': 'No dated rows in this window.',
   'database.calendar.grid': 'Month calendar grid',
@@ -235,6 +235,8 @@ export const LEGACY_EN: Record<string, string> = {
   'settings.language.direction.ltr': 'Left to right',
   'settings.language.direction.rtl': 'Right to left',
   'settings.language.preview': 'Preview',
+  'settings.language.preview.count':
+    '{count, plural, =0 {no cards in this deck} one {# card in this deck} other {# cards in this deck}}',
   'settings.section.audio': 'Audio and playback',
   'settings.audio.playbackSpeed.label': 'Playback speed',
   'settings.audio.playbackSpeed.description': 'Default speed for card audio and speech, 1x to 2x.',
@@ -583,7 +585,7 @@ export const LEGACY_EN: Record<string, string> = {
   'database.transfer.undo': 'Undo this import',
   'database.transfer.undone': 'Import undone. {rows} rows removed.',
   'database.transfer.undoEdited':
-    '{count} imported rows were edited after the import, so nothing was removed.',
+    '{count, plural, one {# imported row was edited after the import, so nothing was removed.} other {# imported rows were edited after the import, so nothing was removed.}}',
   'database.transfer.undoSkip': 'Undo the rest and keep the edited rows',
   'database.transfer.undoExpired': 'Undo is only offered for 7 days after an import.',
   'database.transfer.paste': 'Paste from a spreadsheet',
@@ -735,7 +737,7 @@ export const LEGACY_EN: Record<string, string> = {
   'database.chart.linePlot': 'Ordered line chart, gaps stay disconnected',
   'database.chart.donutPlot': 'Donut chart',
   'database.chart.zeroDonut': 'All values are zero or empty. No proportions to draw.',
-  'database.chart.otherDetails': 'Other contains {count} groups',
+  'database.chart.otherDetails': 'Other contains {count, plural, one {# group} other {# groups}}',
   'database.chart.loading': 'Loading chart…',
   'database.chart.limits':
     'Foreground subset: up to 50,000 source rows and 1,000 groups. Top 12 groups plus Other. The data table lists every bounded group. Other recomputes aggregates from unique underlying rows. Read-only, single series.',
@@ -932,6 +934,20 @@ export const LEGACY_EN: Record<string, string> = {
   'settings.notice.sessionEnd.label': 'Session end notice',
   'settings.notice.sessionEnd.description':
     'One line when you come back to a session that ended while you were away.',
+  'sessions.ended.reason': 'This session was signed out. Sign in again to continue.',
+  'sessions.endAll.keep.choice': 'Keep this device signed in',
+  'sessions.endAll.keep.consequence':
+    'Every other device is signed out now; this one keeps working.',
+  'sessions.endAll.everywhere.choice': 'Sign out everywhere, including this device',
+  'sessions.endAll.everywhere.consequence':
+    'Every device is signed out now, and you will sign in again here.',
+  'sessions.endAll.confirm.keptCurrent':
+    'Signed out on every other device. This device is still signed in.',
+  'sessions.endAll.confirm.all': 'Signed out on every device, including this one.',
+  'sessions.endAll.passwordNote':
+    'Signing out does not change your password. If someone else has it, change it too.',
+  'sessions.place.note':
+    'The place is a rough guess from the network address a session signed in from. It can be wrong by a city or more, and it is never exact.',
   'settings.notice.syncFailure.label': 'Sync problem notice',
   'settings.notice.syncFailure.description': 'At most once a day, only when sync needs you.',
   'settings.notice.quietEnabled.label': 'Quiet hours',

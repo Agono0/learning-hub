@@ -29,6 +29,7 @@ import {
 } from '@learning-hub/core/forms'
 import { apiGet, apiSend } from '@/lib/transport'
 import { deliverLocalNotification } from '@/platform/permissions'
+import { writeDeviceStorage } from '@/lib/device-storage'
 
 const STATE_KEY = 'forms.notify.state'
 const SINCE_KEY = 'forms.notify.since'
@@ -61,7 +62,7 @@ export async function pollFormNotices(now = new Date()): Promise<number> {
   const since = localStorage.getItem(SINCE_KEY)
   if (!since) {
     // First run: start from now so old responses are never announced.
-    localStorage.setItem(SINCE_KEY, now.toISOString())
+    writeDeviceStorage(SINCE_KEY, now.toISOString())
     return 0
   }
   // Never look back more than 14 days: unread responses stay "new" for as
@@ -100,7 +101,7 @@ export async function pollFormNotices(now = new Date()): Promise<number> {
       }
     }
   }
-  localStorage.setItem(STATE_KEY, JSON.stringify(next))
+  writeDeviceStorage(STATE_KEY, JSON.stringify(next))
   return delivered
 }
 

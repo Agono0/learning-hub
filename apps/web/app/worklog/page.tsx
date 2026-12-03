@@ -23,6 +23,7 @@ import { CalendarDays, Download, History, Trash2 } from 'lucide-react'
 import { apiDownload, apiGet, apiSend } from '@/lib/transport'
 import { Badge, Button, EmptyState, PageHeader, Tabs } from '@/ui'
 import { ClayIn } from '@/lib/motion'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 /** The `GET /api/tasks-worklog` rollup shape (S3-18). */
 export interface WorklogRollup {
@@ -102,6 +103,7 @@ export default function WorklogPage() {
   }, [rollup.data])
 
   const deleteSession = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your work log'),
     mutationFn: async (id: number) => {
       await apiSend(`/api/tasks-time/${id}`, 'DELETE')
     },

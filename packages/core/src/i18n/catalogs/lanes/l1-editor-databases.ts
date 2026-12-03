@@ -90,8 +90,7 @@ export const en: Record<string, string> = {
   'database.workspace.rowWindows': 'Row windows',
   'database.workspace.previousRows': 'Previous rows',
   'database.workspace.nextRows': 'Next rows',
-  'database.workspace.rowRange':
-    '{from} to {to} of {total, plural, one {# row} other {# rows}}',
+  'database.workspace.rowRange': '{from} to {to} of {total, plural, one {# row} other {# rows}}',
   'database.workspace.settings': 'Properties and view settings',
   'database.workspace.propertyName': 'Property name',
   'database.workspace.propertyType': 'Property type',

@@ -50,14 +50,17 @@ export const en: Record<string, string> = {
   'designerPanels.settings.density': 'Density',
   'designerPanels.settings.density.smallest': 'The smallest readable density is used here.',
   'designerPanels.settings.motion': 'Motion',
-  'designerPanels.settings.motion.reduced': 'Reduced motion is on: the final state is painted directly.',
+  'designerPanels.settings.motion.reduced':
+    'Reduced motion is on: the final state is painted directly.',
   'designerPanels.a11y.title': 'Accessibility',
   'designerPanels.a11y.ok': 'No accessibility problems found.',
   'designerPanels.a11y.blocking': '{count} blocking',
   'designerPanels.a11y.advisory': '{count} advisory',
-  'designerPanels.a11y.stale': 'This report is for an older revision. Run the check again before publishing.',
+  'designerPanels.a11y.stale':
+    'This report is for an older revision. Run the check again before publishing.',
   'designerPanels.a11y.contrast': 'Text over a cover: scrim alpha {alpha} gives {ratio}:1',
-  'designerPanels.a11y.contrastFallback': 'No scrim reaches the ratio; the high-contrast pair is used.',
+  'designerPanels.a11y.contrastFallback':
+    'No scrim reaches the ratio; the high-contrast pair is used.',
   'designerPanels.a11y.semantics': 'Semantics',
   'designerPanels.a11y.table': 'View as table',
   'designerPanels.a11y.tableMissing': 'This chart has no table alternative.',

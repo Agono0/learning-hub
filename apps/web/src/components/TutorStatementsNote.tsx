@@ -6,10 +6,10 @@
  * above the tutor list so it comes before the request action. Logical CSS and dir mirror it in Arabic.
  */
 import React, { useEffect, useState } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { Panel } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export const STATEMENT_KEYS = [
   'l9.statement.selfDeclared',
@@ -20,7 +20,7 @@ export const STATEMENT_KEYS = [
 
 /** The four sentences, rendered from the same keys wherever the spec puts them (SOC-1108 rules 1 and 6). */
 export function StatementList({ locale }: { locale: string }) {
-  const t = createTranslator(locale)
+  const t = useAppTranslator(locale)
   return (
     <ul className="list-disc space-y-1 ps-5 text-xs text-faint" data-testid="tutor-statement-list">
       {STATEMENT_KEYS.map((k) => (
@@ -37,7 +37,7 @@ export interface PauseView {
 }
 
 export function TutorStatements({ locale, pause }: { locale: string; pause?: PauseView | null }) {
-  const t = createTranslator(locale)
+  const t = useAppTranslator(locale)
   return (
     <Panel className="space-y-2 rounded-3xl" dir={t.dir} data-testid="tutor-statements">
       <h2 className="text-base font-semibold">{t.t('l9.statement.title')}</h2>

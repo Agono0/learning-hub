@@ -16,6 +16,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Bell, Trash2 } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Button, IconButton, SelectField, Sheet, TextField, Toggle } from '@/ui'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 /** One reminder row as the handlers return it (core TaskReminder over JSON). */
 export interface TaskReminderRow {
@@ -122,6 +123,7 @@ export function TaskRemindersDialog({
   }
 
   const add = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your reminder'),
     mutationFn: () => {
       const error = validateReminderForm(type, remindAt, offsetMs)
       if (error !== '') throw new Error(error)
@@ -140,11 +142,13 @@ export function TaskRemindersDialog({
   })
 
   const remove = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your reminder'),
     mutationFn: (id: number) => apiSend(`/api/tasks-reminders/${id}`, 'DELETE'),
     onSuccess: invalidate,
   })
 
   const setGlobal = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your reminder'),
     mutationFn: (patch: Partial<ReminderGlobals>) => apiSend('/api/settings', 'PUT', patch),
     onSuccess: invalidate,
   })

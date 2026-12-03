@@ -13,7 +13,7 @@
  * Ctrl/Cmd+Z undo, Ctrl/Cmd+Shift+Z redo, Delete removes the selection, Escape
  * clears it. The toolbar uses logical (start/end) spacing so it mirrors in RTL.
  */
-import React, { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useReducer, useRef, useState } from 'react'
 import {
   ChevronLeft,
   ChevronRight,
@@ -52,9 +52,9 @@ import {
   type InkPoint,
   type InkStroke,
 } from '@learning-hub/core/ink/index'
-import { createTranslator } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
 import { cx } from './cx'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** The longest preset name; the input limit and the error message both read this one value. */
 const PRESET_NAME_MAX_CHARS = 40
@@ -125,7 +125,7 @@ export function VectorInkPad({
     initialInkState(s, { idPrefix: newInkIdPrefix() }),
   )
   const locale = useStoredSetting<string>('language.locale')
-  const { t, dir } = useMemo(() => createTranslator(locale), [locale])
+  const { t, dir } = useAppTranslator(locale)
   const svgRef = useRef<SVGSVGElement | null>(null)
   /** Points of the stroke being drawn. Held in a ref plus a state copy so the live path re-renders. */
   const [live, setLive] = useState<InkPoint[] | null>(null)
@@ -399,7 +399,7 @@ export function VectorInkPad({
                 aria-pressed={state.tool === tool}
                 onClick={() => dispatch({ type: 'tool', tool })}
                 className={cx(
-                  'flex h-9 w-9 items-center justify-center rounded-lg transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-indigo-400',
+                  'flex h-9 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 w-9 items-center justify-center rounded-lg transition-colors duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-indigo-400',
                   state.tool === tool
                     ? 'bg-indigo-500 text-white shadow-sm'
                     : 'text-secondary hover:bg-black/5 hover:text-strong dark:hover:bg-white/10',
@@ -457,7 +457,7 @@ export function VectorInkPad({
                 onClick={() => dispatch({ type: 'color', color: c.value })}
                 style={{ backgroundColor: c.value }}
                 className={cx(
-                  'flex h-6 w-8 items-center justify-center text-[10px] font-semibold text-black/60 rounded-lg transition-transform duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400',
+                  'flex h-6 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 w-8 items-center justify-center text-10 font-semibold text-black/60 rounded-lg transition-transform duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400',
                   state.color === c.value
                     ? 'scale-110 ring-2 ring-indigo-400 ring-offset-2 ring-offset-transparent'
                     : 'opacity-75 hover:opacity-100',
@@ -477,7 +477,7 @@ export function VectorInkPad({
                     const i = active.colorSlots.indexOf(state.color)
                     moveSlot(i, i - 1)
                   }}
-                  className="flex h-6 w-6 items-center justify-center rounded-md text-secondary hover:bg-black/5 disabled:opacity-35 dark:hover:bg-white/10"
+                  className="flex h-6 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 w-6 items-center justify-center rounded-md text-secondary hover:bg-black/5 disabled:opacity-35 dark:hover:bg-white/10"
                 >
                   <ChevronLeft className="h-3.5 w-3.5 rtl:-scale-x-100" aria-hidden />
                 </button>
@@ -493,7 +493,7 @@ export function VectorInkPad({
                     const i = active.colorSlots.indexOf(state.color)
                     moveSlot(i, i + 1)
                   }}
-                  className="flex h-6 w-6 items-center justify-center rounded-md text-secondary hover:bg-black/5 disabled:opacity-35 dark:hover:bg-white/10"
+                  className="flex h-6 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 w-6 items-center justify-center rounded-md text-secondary hover:bg-black/5 disabled:opacity-35 dark:hover:bg-white/10"
                 >
                   <ChevronRight className="h-3.5 w-3.5 rtl:-scale-x-100" aria-hidden />
                 </button>
@@ -597,7 +597,7 @@ export function VectorInkPad({
               title="Undo (Ctrl+Z)"
               disabled={!canUndo(state)}
               onClick={() => dispatch({ type: 'undo' })}
-              className="flex h-9 w-9 items-center justify-center rounded-lg text-secondary transition-colors hover:bg-black/5 hover:text-strong disabled:opacity-35 dark:hover:bg-white/10"
+              className="flex h-9 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 w-9 items-center justify-center rounded-lg text-secondary transition-colors hover:bg-black/5 hover:text-strong disabled:opacity-35 dark:hover:bg-white/10"
             >
               <Undo2 className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
             </button>
@@ -607,7 +607,7 @@ export function VectorInkPad({
               title="Redo (Ctrl+Shift+Z)"
               disabled={!canRedo(state)}
               onClick={() => dispatch({ type: 'redo' })}
-              className="flex h-9 w-9 items-center justify-center rounded-lg text-secondary transition-colors hover:bg-black/5 hover:text-strong disabled:opacity-35 dark:hover:bg-white/10"
+              className="flex h-9 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 w-9 items-center justify-center rounded-lg text-secondary transition-colors hover:bg-black/5 hover:text-strong disabled:opacity-35 dark:hover:bg-white/10"
             >
               <Redo2 className="h-4 w-4 rtl:-scale-x-100" aria-hidden />
             </button>
@@ -675,8 +675,9 @@ export function VectorInkPad({
               width={selBox.x1 - selBox.x0 + 8}
               height={selBox.y1 - selBox.y0 + 8}
               rx={10}
-              fill="rgba(99,102,241,0.06)"
-              stroke="#6366f1"
+              fill="var(--ac-mid)"
+              fillOpacity={0.06}
+              stroke="var(--ac-text)"
               strokeWidth={1.5}
               strokeDasharray="6 5"
               pointerEvents="none"
@@ -689,8 +690,9 @@ export function VectorInkPad({
               width={band.x1 - band.x0}
               height={band.y1 - band.y0}
               rx={6}
-              fill="rgba(99,102,241,0.08)"
-              stroke="#6366f1"
+              fill="var(--ac-mid)"
+              fillOpacity={0.08}
+              stroke="var(--ac-text)"
               strokeWidth={1}
               pointerEvents="none"
             />

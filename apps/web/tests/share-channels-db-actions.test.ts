@@ -89,11 +89,23 @@ describe('share-channels subscriber actions', () => {
     const importedDeckId = imported.json.deckId as number
     expect(importedDeckId).toBeGreaterThan(0)
 
-    const left = await post({ action: 'unsubscribe', channelId: 'ch-share-test' })
+    const left = await post({
+      action: 'unsubscribe',
+      channelId: 'ch-share-test',
+      outcome: 'keep',
+    })
     expect(left.json.ok).toBe(true)
+    expect(left.json.stateLine).toMatch(/kept/i)
 
     const after = await post({ action: 'subscriptions' })
-    expect(after.json.subscriptions).toEqual([])
+    // The row stays, recorded (USB-001 rule 4): "did I ever follow that deck" keeps an answer.
+    expect(after.json.subscriptions).toHaveLength(1)
+    expect(after.json.subscriptions[0]).toMatchObject({
+      channelId: 'ch-share-test',
+      endOutcome: 'keep',
+    })
+    expect(after.json.subscriptions[0].endedAt).toBeTruthy()
+    expect(after.json.subscriptions[0].endedLine).toMatch(/kept/i)
     // Leaving never deletes the deck the learner imported.
     expect(dbmod.getDeckSummaries().some((d) => d.id === importedDeckId)).toBe(true)
   })

@@ -12,7 +12,6 @@
  * the list says so (rule 9).
  */
 import React, { useCallback, useEffect, useState } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { ratingSpec, ratingSummary } from '@learning-hub/core/forms'
 import { apiGet, apiSend } from '@/lib/transport'
 import {
@@ -24,12 +23,15 @@ import {
 } from '@/lib/form-editor'
 import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { Badge, Button, Callout, SelectField } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface Row {
   id: string
   status: 'new' | 'read' | 'archived'
   values: Record<string, unknown>
   createdAt: string
+  /** FPF-002: the fields a link filled, and whether the person changed them. */
+  prefill?: Record<string, { changed: boolean }> | null
   /** 1 when the response answered one question from a single-question embed. */
   partial?: number
 }
@@ -51,7 +53,7 @@ export function FormResponses({
   properties: SnapshotProperty[]
   initialFilter?: Filter
 }) {
-  const tr = createTranslator(currentAppLocale())
+  const tr = useAppTranslator(currentAppLocale())
   const [fields, setFields] = useState<EditorField[]>([])
   const [rows, setRows] = useState<Row[]>([])
   const [cursor, setCursor] = useState<string | null>(null)
@@ -234,7 +236,7 @@ export function FormResponses({
                       {/* A bar, not a chart: the count is the number that matters. */}
                       <span
                         aria-hidden="true"
-                        className="h-2 rounded-full bg-accent"
+                        className="h-2 rounded-full bg-hub-accent"
                         style={{ inlineSize: `${Math.round(bucket.share * 100)}%` }}
                       />
                       <span className="text-tertiary">
@@ -258,7 +260,9 @@ export function FormResponses({
             {tr.t('l7.forms.response.linked.title')}
           </h3>
           <p className="text-sm text-tertiary">
-            <time dateTime={linked.createdAt}>{new Date(linked.createdAt).toLocaleString()}</time>{' '}
+            <time dateTime={linked.createdAt}>
+              {formatMoment(new Date(linked.createdAt), currentAppLocale(), 'date-time') ?? ''}
+            </time>{' '}
             <Badge tone={linked.status === 'new' ? 'accent' : 'neutral'}>{linked.status}</Badge>
           </p>
           <dl className="space-y-1">
@@ -303,6 +307,18 @@ export function FormResponses({
                   <div key={f.id}>
                     <dt className="text-sm text-tertiary" dir="auto">
                       {f.label}
+                      {r.prefill?.[f.id] ? (
+                        <>
+                          {' '}
+                          <Badge tone="cyan">
+                            {tr.t(
+                              r.prefill[f.id].changed
+                                ? 'fpf.response.changed'
+                                : 'fpf.response.prefilled',
+                            )}
+                          </Badge>
+                        </>
+                      ) : null}
                     </dt>
                     <dd dir="auto" className="break-words">
                       {text}

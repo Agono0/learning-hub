@@ -9,15 +9,15 @@
  */
 
 import { useEffect, useState } from 'react'
-import { createTranslator } from '@learning-hub/core'
 import { SectionHeader } from '@/components/ui/section-header'
 import { SectionResetButton } from '@/components/settings/SectionResetButton'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { WholeNumberRow } from './rows'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function StudyDefaultsSection() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const newCards = useStoredSetting<number>('study.new-cards-per-day')
 
   return (

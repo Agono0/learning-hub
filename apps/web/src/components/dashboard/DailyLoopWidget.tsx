@@ -15,7 +15,7 @@
 import React, { useEffect, useState } from 'react'
 import type { ReactElement } from 'react'
 import Link from 'next/link'
-import { useMotionValueEvent, useSpring } from 'framer-motion'
+import { useMotionValueEvent, useSpring } from '@/motion'
 import { Badge, ProgressRing } from '@/ui'
 import { SectionHeader } from '@/components/ui/section-header'
 import { motionOK, Stagger, StaggerItem } from '@/lib/motion'

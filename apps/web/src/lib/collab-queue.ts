@@ -9,6 +9,7 @@ import {
   type QueuedOp,
   type ReadOnlyReason,
 } from '@learning-hub/core/collaborative'
+import { noteDeviceStorageFailure } from '@/lib/device-storage'
 
 const DB_NAME = 'collab_queue'
 const DB_VERSION = 1
@@ -31,7 +32,14 @@ function openDb(): Promise<IDBDatabase> | null {
       if (!db.objectStoreNames.contains(STORE)) db.createObjectStore(STORE)
     }
     req.onsuccess = () => resolve(req.result)
-    req.onerror = () => reject(req.error ?? new Error('indexedDB open failed'))
+    // A refused open is a refused store: the queue cannot be saved, so the notice has to say so.
+    // The rejection still reaches the caller unchanged; this only makes the failure visible.
+    req.onblocked = () =>
+      noteDeviceStorageFailure(DB_NAME, 'write', new Error('indexedDB open blocked'))
+    req.onerror = () => {
+      noteDeviceStorageFailure(DB_NAME, 'write', req.error)
+      reject(req.error ?? new Error('indexedDB open failed'))
+    }
   })
 }
 

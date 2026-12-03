@@ -18,6 +18,7 @@ import { parseShortSyntax, type TaskItem } from '@learning-hub/core'
 import { tomorrowsTasks } from '@learning-hub/core'
 import { apiSend } from '@/lib/transport'
 import { Button, TextField } from '@/ui'
+import { reportWriteFailure } from '@/lib/write-failure'
 
 export interface PlanTomorrowProps {
   /** Client `today` day-key (null until mounted — SSR-safe). */
@@ -59,6 +60,7 @@ export function PlanTomorrow({ today, tasks, tagNames, onAdded }: PlanTomorrowPr
   const planned = today !== null ? tomorrowsTasks(tasks, today) : []
 
   const add = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your plan for tomorrow'),
     mutationFn: async () => {
       if (!parsed || !tomorrow) return
       // #tag +project names are created on submit (SP behavior, S3-20).
@@ -94,6 +96,7 @@ export function PlanTomorrow({ today, tasks, tagNames, onAdded }: PlanTomorrowPr
   })
 
   const moveToToday = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your plan for tomorrow'),
     mutationFn: (id: number) => apiSend(`/api/tasks/${id}`, 'PATCH', { due: today }),
     onSuccess: onAdded,
   })
@@ -164,7 +167,7 @@ export function PlanTomorrow({ today, tasks, tagNames, onAdded }: PlanTomorrowPr
                 onClick={() => moveToToday.mutate(t.id)}
                 aria-label={`Move ${t.title} back to today`}
               >
-                <ChevronLeft className="size-3.5" aria-hidden /> Today
+                <ChevronLeft className="size-3.5 rtl:-scale-x-100" aria-hidden /> Today
               </Button>
             </li>
           ))}

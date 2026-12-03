@@ -6,8 +6,7 @@
  * wrapped. A copy gives the whole text as plain text, cut part included, with nothing added. The
  * app never runs the text, never colours it, never guesses a language and never adds line numbers.
  */
-import React, { useMemo } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+import React from 'react'
 import {
   CODE_COPY_KEY,
   CODE_LABEL_KEY,
@@ -19,6 +18,7 @@ import {
   codeView,
 } from '@learning-hub/core/blocks/code'
 import { cx } from '@/ui/cx'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function CodeBlock({
   text,
@@ -32,7 +32,7 @@ export function CodeBlock({
   editable?: boolean
   onChange?: (text: string) => void
 }) {
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const view = codeView({ text })
   const limit = codeLimitNotice(text ?? '')
 
@@ -63,7 +63,7 @@ export function CodeBlock({
             spellCheck={false}
             onChange={(event) => onChange?.(clampCode(event.target.value))}
             data-code-field
-            className="block min-h-[3rem] w-full resize-y bg-transparent font-mono text-sm text-body focus-visible:outline-none"
+            className="block min-h-[3rem] w-full resize-y bg-transparent font-mono text-sm text-body focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)"
           />
         ) : (
           <code data-code-text className="block font-mono">
@@ -77,13 +77,13 @@ export function CodeBlock({
             type="button"
             onClick={copy}
             data-code-copy
-            className="rounded-lg px-1.5 py-0.5 text-[11px] text-tertiary hover:bg-neutral-900/5 focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none dark:hover:bg-white/5"
+            className="rounded-lg px-1.5 py-0.5 text-11 text-tertiary hover:bg-neutral-900/5 focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none dark:hover:bg-white/5"
           >
             {t(CODE_COPY_KEY)}
           </button>
         )}
         {limit && (
-          <span data-code-limit className="text-[11px] text-tertiary">
+          <span data-code-limit className="text-11 text-tertiary">
             {t(CODE_LIMIT_KEY, { max: CODE_MAX_CHARS })}
           </span>
         )}

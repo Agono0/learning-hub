@@ -7,13 +7,18 @@
  * layers these over the shared catalogs, so a shared key still resolves and an Arabic miss falls
  * back to English. The banner splits its sentence in two because the first part is the strong one.
  */
-import { CATALOGS, createTranslator, type Translator } from '@learning-hub/core/i18n/index'
+import { layerCatalogs, type Translator } from '@learning-hub/core/i18n/index'
+import { createAppTranslator } from '@/lib/app-translator'
 
 export const offlineBannerEn: Record<string, string> = {
   'offlineBanner.title': "You're offline.",
   'offlineBanner.body':
     'Saved data still works. Changes that need the server will show an error until you reconnect.',
   'offlineBanner.dismiss': 'Dismiss offline notice',
+  'offlineBanner.serverTitle': "The server isn't answering.",
+  'offlineBanner.serverBody':
+    "You're connected, but this app's server is not responding. Saved data still works; changes will fail until it answers again.",
+  'offlineBanner.serverDismiss': 'Dismiss server notice',
 }
 
 export const offlineBannerAr: Record<string, string> = {
@@ -21,14 +26,20 @@ export const offlineBannerAr: Record<string, string> = {
   'offlineBanner.body':
     'البيانات المحفوظة تعمل كما هي. التغييرات التي تحتاج إلى الخادم ستظهر خطأً حتى تعود للاتصال.',
   'offlineBanner.dismiss': 'إغلاق تنبيه عدم الاتصال',
+  'offlineBanner.serverTitle': 'الخادم لا يستجيب.',
+  'offlineBanner.serverBody':
+    'أنت متصل، لكن خادم هذا التطبيق لا يستجيب. البيانات المحفوظة تعمل كما هي، والتغييرات ستفشل حتى يستجيب مرة أخرى.',
+  'offlineBanner.serverDismiss': 'إغلاق تنبيه الخادم',
 }
 
-export function offlineBannerTranslator(locale: string): Translator {
-  return createTranslator(locale, {
-    en: { ...CATALOGS.en, ...offlineBannerEn },
-    ar: { ...CATALOGS.ar, ...offlineBannerAr },
+export function offlineBannerTranslator(locale: string, numerals: string): Translator {
+  return createAppTranslator(locale, numerals, {
+    catalogs: layerCatalogs({ en: offlineBannerEn, ar: offlineBannerAr }),
   })
 }
+
+/** Which of the two notices the banner is showing: the reader's link, or our server. */
+export type OfflineBannerKind = 'offline' | 'server'
 
 export interface OfflineBannerTexts {
   title: string
@@ -41,12 +52,15 @@ export interface OfflineBannerTexts {
  * Everything the banner shows, resolved for a locale. The component renders exactly this, so the
  * tests can read the strings that actually reach the screen without a DOM.
  */
-export function offlineBannerTexts(locale: string): OfflineBannerTexts {
-  const { t, dir } = offlineBannerTranslator(locale)
-  return {
-    title: t('offlineBanner.title'),
-    body: t('offlineBanner.body'),
-    dismiss: t('offlineBanner.dismiss'),
-    dir,
-  }
+export function offlineBannerTexts(
+  locale: string,
+  kind: OfflineBannerKind = 'offline',
+  /** The reader's numeral preference; 'auto' is the registry default (Latin digits). */
+  numerals = 'auto',
+): OfflineBannerTexts {
+  const { t, dir } = offlineBannerTranslator(locale, numerals)
+  const title = kind === 'server' ? 'offlineBanner.serverTitle' : 'offlineBanner.title'
+  const body = kind === 'server' ? 'offlineBanner.serverBody' : 'offlineBanner.body'
+  const dismiss = kind === 'server' ? 'offlineBanner.serverDismiss' : 'offlineBanner.dismiss'
+  return { title: t(title), body: t(body), dismiss: t(dismiss), dir }
 }

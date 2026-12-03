@@ -1,6 +1,7 @@
 'use client'
 
 import { useCallback, useEffect, useRef, useState } from 'react'
+import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   CheckCircle2,
@@ -26,7 +27,7 @@ import {
   createFrictionGate,
   type FrictionGate,
 } from '@learning-hub/core/src/focus'
-import { createTranslator, parseHabitStartQuery } from '@learning-hub/core'
+import { parseHabitStartQuery } from '@learning-hub/core'
 import {
   QUICK_EXIT_OFF,
   quickExit,
@@ -47,16 +48,25 @@ import { Button, IconButton, PageHeader, SelectField, Toggle, useToast } from '@
 import { FocusTrap } from '@/ui/FocusTrap'
 import { useModalOverlay } from '@/lib/modal-overlay'
 import { Callout, EmptyState, Skeleton } from '@/ui'
-import { motion } from 'framer-motion'
+import { motion } from '@/motion'
 import { ClayIn, Reveal, motionOK } from '@/lib/motion'
 import { KeyMetricRow } from '@/components/ui/key-metric-row'
 import { SectionHeader } from '@/components/ui/section-header'
 import { IconTile } from '@/components/ui/icon-tile'
 import { ChipPicker } from '@/components/ui/chip-picker'
+import { LongSessionStudio } from '@/components/focus/LongSessionStudio'
+import { SessionReportPanel } from '@/components/focus/SessionReportPanel'
+import { FocusDayTotals, FocusScenePanel } from '@/components/focus/FocusScenePanel'
+import { FocusLockPanel, type RoomRecord } from '@/components/focus/FocusLockPanel'
+import { endRoom, joinRoom, leaveRoom } from '@learning-hub/core/focus-lock/room-lock'
+
+/** Where the study-room membership is kept, shared with any room surface. */
+const ROOM_KEY = 'focus.lock.room'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import { MixerPanel } from '@/components/ambient/MixerPanel'
 import { BreathingBreak } from '@/components/focus/BreathingBreak'
+import { FocusClock } from '@/components/focus/FocusClock'
 import { FocusLifecycle, type LifecyclePhase } from '@/components/focus/FocusLifecycle'
 import { useStoredSetting } from '@/lib/settings-store'
 import { FlowStatePanel } from '@/components/FlowStatePanel'
@@ -77,12 +87,14 @@ import { SiteBlockList } from '@/components/focus/SiteBlockList'
 import { copyToClipboard } from '@/lib/share-links'
 import { MaxFocusSessionHistory } from '@/components/MaxFocusSessionHistory'
 import { MaxFocusReportCard } from '@/components/MaxFocusReportCard'
+import { reportWriteFailure } from '@/lib/write-failure'
 import {
   DEVICE_OWNER_ADB_COMMAND,
   deviceOwnerStatus,
   type DeviceOwnerStatus,
   deviceOwnerProvisioningSupported,
 } from '@/platform/device-owner'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 // The 3D presentation canvas is optional during focus sessions — keep three.js
 // out of the focus route's critical path (same pattern as /world and the graph).
@@ -254,6 +266,7 @@ function DistractionAppsPanel() {
     },
   })
   const remove = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your focus session'),
     mutationFn: (id: number) => apiSend(`/api/distractions?id=${id}`, 'DELETE'),
     onSuccess: () => void qc.invalidateQueries({ queryKey: ['distractions'] }),
   })
@@ -377,7 +390,23 @@ export default function FocusPage() {
   const sharedOn = useStoredSetting<boolean>('focus.shared.enabled') === true
   const hideTitleOn = useStoredSetting<boolean>('focus.shared.hide-title') === true
   const privacy: DisplayPrivacy = { shared: sharedOn, hideTitle: hideTitleOn }
-  const { t: tShared } = createTranslator(locale ?? 'en')
+  const { t: tShared } = useAppTranslator(locale ?? 'en')
+  // Study-room membership (spec 08 file 13, AMB-1304). The locked screen renders
+  // five elements and nothing else, so the control that changes membership lives
+  // here on the page and the locked screen only shows the chip and the notices.
+  const [room, setRoom] = useState<RoomRecord>({ inRoom: false, host: false, ended: false })
+  useEffect(() => {
+    try {
+      const raw = window.localStorage.getItem(ROOM_KEY)
+      if (raw !== null) setRoom(JSON.parse(raw) as RoomRecord)
+    } catch {
+      // A record that cannot be read means no membership, not a broken page.
+    }
+  }, [])
+  const writeRoom = useCallback((next: RoomRecord) => {
+    setRoom(next)
+    window.localStorage.setItem(ROOM_KEY, JSON.stringify(next))
+  }, [])
   const [quick, setQuick] = useState<QuickExit>(QUICK_EXIT_OFF)
 
   // The quick-exit cover is a modal takeover: it exists to hide the session from whoever walks past,
@@ -458,12 +487,13 @@ export default function FocusPage() {
   }, [])
 
   const endSession = useCallback(
-    async (completed: boolean, leakCount: number) => {
+    async (completed: boolean, leakCount: number, keepElapsed = true) => {
       if (!session || endingRef.current) return
       endingRef.current = true
       const startedAt = startedAtMs.current
       const spentMinutes = startedAt !== null ? (Date.now() - startedAt) / 60_000 : 0
-      const actualMinutes = Math.max(1, Math.round(spentMinutes * 10) / 10)
+      // "End" leaves the elapsed time out of the record; "end and keep" keeps it.
+      const actualMinutes = keepElapsed ? Math.max(1, Math.round(spentMinutes * 10) / 10) : 0
       try {
         const res = await apiSend<{ session: FocusSession; xpAwarded: number }>(
           `/api/focus/${session.id}`,
@@ -515,6 +545,7 @@ export default function FocusPage() {
   }, [gate])
 
   const startSession = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your focus session'),
     mutationFn: () =>
       apiSend<{ session: FocusSession }>('/api/focus', 'POST', {
         plannedMinutes: minutes,
@@ -673,6 +704,7 @@ export default function FocusPage() {
   }, [history.data, session, armTimer])
 
   const detoxStep = useMutation({
+    onError: (err) => reportWriteFailure(err, 'your focus session'),
     mutationFn: (step: string) =>
       apiSend<{ state: Record<string, boolean> }>('/api/onboarding/detox', 'POST', {
         step,
@@ -731,9 +763,6 @@ export default function FocusPage() {
     ),
   )
 
-  const mm = Math.floor(secondsLeft / 60)
-  const ss = secondsLeft % 60
-
   // GSAP count-up (per-page motion mandate): the honest leak counter ticks up
   // when a tab switch is caught. The hook rewrites textContent in a client
   // effect — SSR and the integration tests keep the static final number.
@@ -787,6 +816,48 @@ export default function FocusPage() {
         }
       />
       <FlowStatePanel />
+
+      {/* Focus scene (spec 08 file 30): the clock of the day, the dimming, the
+          time-of-day window, the room clock and the extensions. */}
+      <FocusScenePanel session={session} secondsLeft={secondsLeft} />
+
+      {/* The locked screen (spec 08 file 13): five elements, one shown shortcut, and
+          an exit that asks a two-answer question. */}
+      <div className="flex flex-wrap items-center gap-2">
+        {room.inRoom ? (
+          <>
+            <button
+              type="button"
+              onClick={() => writeRoom(endRoom(room))}
+              className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-base text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-neutral-800"
+            >
+              {tShared('c4.lock.endRoom')}
+            </button>
+            <button
+              type="button"
+              onClick={() => writeRoom(leaveRoom())}
+              className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-base text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-neutral-800"
+            >
+              {tShared('c4.lock.leaveRoom')}
+            </button>
+          </>
+        ) : (
+          <button
+            type="button"
+            onClick={() => writeRoom(joinRoom())}
+            className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-base text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-neutral-800"
+          >
+            {tShared('c4.lock.joinRoom')}
+          </button>
+        )}
+      </div>
+      <FocusLockPanel
+        session={session}
+        secondsLeft={secondsLeft}
+        phase={lifecyclePhase}
+        room={room}
+        onEnd={(keepTime) => void endSession(false, leaksRef.current, keepTime)}
+      />
 
       {xpToast && (
         <div className="celebrate rounded-xl border border-indigo-500/40 bg-indigo-500/10 px-4 py-2 text-sm text-indigo-300">
@@ -982,9 +1053,11 @@ export default function FocusPage() {
                   </div>
                 )}
 
-                <div className="text-6xl font-bold tabular-nums tracking-tight">
-                  {String(mm).padStart(2, '0')}:{String(ss).padStart(2, '0')}
-                </div>
+                <FocusClock
+                  secondsLeft={secondsLeft}
+                  locale={locale}
+                  className="text-6xl font-bold tracking-tight"
+                />
                 <div className="flex items-center justify-center gap-6 text-sm text-tertiary">
                   <span>
                     tab switches:{' '}
@@ -1108,7 +1181,9 @@ export default function FocusPage() {
                     {activeLock.task || 'Deep Learning Lockdown'}
                   </h2>
                   <p className="text-sm text-secondary mt-1">
-                    Committed until {new Date(activeLock.endsAt ?? '').toLocaleTimeString()}
+                    Committed until{' '}
+                    {formatMoment(new Date(activeLock.endsAt ?? ''), currentAppLocale(), 'time') ??
+                      ''}
                   </p>
                 </div>
 
@@ -1405,6 +1480,13 @@ export default function FocusPage() {
                 hideTitles={sharedOn || hideTitleOn}
                 hiddenLabel={tShared('focus.shared.titleHidden')}
               />
+              <FocusDayTotals
+                sessions={sessions.map((row) => ({
+                  id: row.id,
+                  startedAt: row.startedAt,
+                  minutes: row.actualMinutes ?? row.plannedMinutes,
+                }))}
+              />
             </>
           )}
         </div>
@@ -1432,6 +1514,14 @@ export default function FocusPage() {
 
       {/* ─── SESSION REPORT CARD (M2-34) ─────────────────────────────────── */}
       <MaxFocusReportCard />
+
+      {/* ─── LONG SESSIONS (C4 lane B: length, overtime, extensions, the split) ── */}
+      <Reveal>
+        <LongSessionStudio />
+      </Reveal>
+      <Reveal>
+        <SessionReportPanel />
+      </Reveal>
 
       {/* ─── DETOX WIZARD (One-Time) ──────────────────────────────────────── */}
       {detox.data && !detox.data.done && (
@@ -1509,8 +1599,8 @@ function SessionHistoryRows({
               {hideTitles ? hiddenLabel : (s.task ?? 'Focus session')}
             </p>
             <p className="text-xs text-tertiary">
-              {new Date(s.startedAt).toLocaleString()} · planned {s.plannedMinutes}m
-              {s.actualMinutes != null ? ` · actual ${s.actualMinutes}m` : ''}
+              {formatMoment(new Date(s.startedAt), currentAppLocale(), 'date-time') ?? ''} · planned{' '}
+              {s.plannedMinutes}m{s.actualMinutes != null ? ` · actual ${s.actualMinutes}m` : ''}
             </p>
           </div>
           <div className="flex shrink-0 items-center gap-3 text-xs">

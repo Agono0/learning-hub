@@ -52,6 +52,9 @@ describe('empty query list', () => {
 describe('typed query', () => {
   it('ranks a prefix match over a substring match with the documented scores', () => {
     const cs = [page('s', 'My plan'), page('p', 'Plan B')]
+    // The spec fixes these two numbers. Comparing the rows only to the constants would move with
+    // them, so the constants themselves are pinned here.
+    expect([SWITCH_PREFIX_SCORE, SWITCH_SUBSTRING_SCORE]).toEqual([100, 50])
     const rows = rankSwitch(cs, none, 'plan')
     expect(rows.map((r) => [r.id, r.score])).toEqual([
       ['p', SWITCH_PREFIX_SCORE],

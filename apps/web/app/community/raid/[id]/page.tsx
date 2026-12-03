@@ -1,0 +1,86 @@
+'use client'
+
+/**
+ * One raid (?lang=): reads it, reads its result when there is one, and hands both to RaidPanel. The
+ * page owns the fetching and the panel owns the markup, so the markup can be rendered in a test.
+ *
+ * A raid that has not ended answers 404 not_ended for its result. That is the state, not a failure, so
+ * the page carries no result and the panel shows the target bar instead.
+ */
+import React, { Suspense, useCallback, useEffect, useState } from 'react'
+import { useParams, useSearchParams } from 'next/navigation'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+import {
+  RaidPanel,
+  type RaidRefusal,
+  type RaidResultView,
+  type RaidView,
+} from '@/components/community/RaidPanel'
+import { apiGet, apiSend } from '@/lib/transport'
+
+function Raid() {
+  const params = useParams<{ id: string }>()
+  const search = useSearchParams()
+  const lang = search.get('lang') === 'ar' ? 'ar' : 'en'
+  const t = createTranslator(lang)
+  const id = params.id
+
+  const [raid, setRaid] = useState<RaidView | null>(null)
+  const [result, setResult] = useState<RaidResultView | null>(null)
+  const [status, setStatus] = useState<'loading' | 'ready' | 'missing'>('loading')
+  const [busy, setBusy] = useState(false)
+  const [refusal, setRefusal] = useState<RaidRefusal | null>(null)
+
+  const load = useCallback(async () => {
+    try {
+      setRaid(await apiGet<RaidView>(`/api/raids/${id}`))
+      setResult(await apiGet<RaidResultView>(`/api/raids/${id}/result`).catch(() => null))
+      setStatus('ready')
+    } catch {
+      setStatus('missing')
+    }
+  }, [id])
+
+  useEffect(() => {
+    void load()
+  }, [load])
+
+  const act = async (action: 'join' | 'leave') => {
+    setBusy(true)
+    setRefusal(null)
+    try {
+      // Two literal paths, not one template: the transport scan resolves a call to a registered route,
+      // and a method was missing here, so the request would have thrown before it was sent.
+      await apiSend(action === 'join' ? `/api/raids/${id}/join` : `/api/raids/${id}/leave`, 'POST', {})
+    } catch (error) {
+      // The route names the reason in the body; the page shows that rather than a generic failure.
+      const body = (error as { body?: { error?: string } }).body
+      setRefusal((body?.error as RaidRefusal) ?? 'other')
+    }
+    await load()
+    setBusy(false)
+  }
+
+  if (status === 'loading') return <p className="p-6">{t('l9.raid.loading')}</p>
+  if (status === 'missing' || !raid) return <p className="p-6">{t('l9.raid.missing')}</p>
+
+  return (
+    <RaidPanel
+      raid={raid}
+      result={result}
+      refusal={refusal}
+      busy={busy}
+      onJoin={() => void act('join')}
+      onLeave={() => void act('leave')}
+      t={t}
+    />
+  )
+}
+
+export default function RaidPage() {
+  return (
+    <Suspense fallback={null}>
+      <Raid />
+    </Suspense>
+  )
+}

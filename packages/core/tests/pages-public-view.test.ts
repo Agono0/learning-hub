@@ -43,7 +43,12 @@ describe('public render', () => {
   })
 
   it('treats an unclassified widget as personal', () => {
+    // Hidden on its own does not say which kind it was: a shared widget the visitor cannot read is
+    // hidden too. The edit preview tells them apart, because only a personal widget gets a placeholder.
     expect(publicRender([{ id: 'brandNewWidget' }], 'live').hidden).toEqual(['brandNewWidget'])
+    expect(publicRender([{ id: 'brandNewWidget' }], 'edit-preview').visible).toEqual([
+      { id: 'brandNewWidget', kind: 'personal', placeholder: true },
+    ])
   })
 
   it('accepts an explicit kind over the registry', () => {

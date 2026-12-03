@@ -42,13 +42,13 @@ describe('practice studio strings (EN and AR)', () => {
   })
 
   it('resolves Arabic to right-to-left and English to left-to-right', () => {
-    expect(studioTranslator('ar').dir).toBe('rtl')
-    expect(studioTranslator('ar-EG').dir).toBe('rtl')
-    expect(studioTranslator('en').dir).toBe('ltr')
-    expect(studioTranslator('ar').t('practiceStudio.title')).toBe(
+    expect(studioTranslator('ar', 'latn').dir).toBe('rtl')
+    expect(studioTranslator('ar-EG', 'latn').dir).toBe('rtl')
+    expect(studioTranslator('en', 'latn').dir).toBe('ltr')
+    expect(studioTranslator('ar', 'latn').t('practiceStudio.title')).toBe(
       practiceStudioAr['practiceStudio.title'],
     )
-    expect(studioTranslator('fr').t('practiceStudio.title')).toBe(
+    expect(studioTranslator('fr', 'latn').t('practiceStudio.title')).toBe(
       practiceStudioEn['practiceStudio.title'],
     )
   })

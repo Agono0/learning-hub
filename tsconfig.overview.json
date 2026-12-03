@@ -1,0 +1,22 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "types": ["node", "vitest/globals"],
+    "paths": {
+      "@learning-hub/core/*": ["./packages/core/src/*"],
+      "@learning-hub/core": ["./packages/core/src/index.ts"],
+      "@learning-hub/db": ["./packages/db/src/index.ts"],
+      "@learning-hub/db/*": ["./packages/db/src/*"],
+      "@/*": ["./apps/web/src/*"]
+    },
+    "jsx": "react-jsx"
+  },
+  "include": [
+    "packages/core/src/access/overview.ts",
+    "packages/core/tests/access-overview.test.ts",
+    "packages/db/src/repos/access-overview.ts",
+    "apps/web/src/server/handlers/access/overview/route.ts",
+    "apps/web/src/components/AccessOverview.tsx",
+    "apps/web/app/access/page.tsx"
+  ]
+}

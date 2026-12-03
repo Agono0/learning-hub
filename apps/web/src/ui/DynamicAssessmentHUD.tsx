@@ -69,7 +69,7 @@ export function DynamicAssessmentHUD({
               <span className="text-xs font-semibold uppercase tracking-wider text-secondary">
                 Dynamic Assessment Telemetry
               </span>
-              <span className="text-[10px] px-1.5 py-0.5 rounded bg-neutral-100 dark:bg-(--hub-panel-2) text-secondary font-mono">
+              <span className="text-10 px-1.5 py-0.5 rounded bg-neutral-100 dark:bg-(--hub-panel-2) text-secondary font-mono">
                 Vygotsky-Feuerstein Engine
               </span>
             </div>
@@ -99,9 +99,9 @@ export function DynamicAssessmentHUD({
             <span className="text-xl font-bold font-mono text-strong">
               {`${metrics.actualDevelopmentalLevel}%`}
             </span>
-            <span className="text-[11px] text-secondary">pre-test</span>
+            <span className="text-11 text-secondary">pre-test</span>
           </div>
-          <p className="text-[10px] text-tertiary line-clamp-2">Independent baseline capacity</p>
+          <p className="text-10 text-tertiary line-clamp-2">Independent baseline capacity</p>
         </div>
 
         {/* Potential Developmental Level (PDL) */}
@@ -114,9 +114,9 @@ export function DynamicAssessmentHUD({
             <span className="text-xl font-bold font-mono text-status-success-text">
               {`${metrics.potentialDevelopmentalLevel}%`}
             </span>
-            <span className="text-[11px] text-secondary">assisted</span>
+            <span className="text-11 text-secondary">assisted</span>
           </div>
-          <p className="text-[10px] text-tertiary line-clamp-2">Mediated capacity ceiling</p>
+          <p className="text-10 text-tertiary line-clamp-2">Mediated capacity ceiling</p>
         </div>
 
         {/* ZPD Bandwidth */}
@@ -129,11 +129,9 @@ export function DynamicAssessmentHUD({
             <span className="text-xl font-bold font-mono text-ac-text dark:text-indigo-400">
               {`+${metrics.zpdBandwidth}%`}
             </span>
-            <span className="text-[11px] text-secondary">span</span>
+            <span className="text-11 text-secondary">span</span>
           </div>
-          <p className="text-[10px] text-tertiary line-clamp-2">
-            Target zone for accelerated growth
-          </p>
+          <p className="text-10 text-tertiary line-clamp-2">Target zone for accelerated growth</p>
         </div>
 
         {/* Learning Potential Score (LPS) */}
@@ -146,9 +144,9 @@ export function DynamicAssessmentHUD({
             <span className="text-xl font-bold font-mono text-strong">
               {`${(metrics.learningPotentialScore * 100).toFixed(0)}%`}
             </span>
-            <span className="text-[11px] text-secondary">Budoff gain</span>
+            <span className="text-11 text-secondary">Budoff gain</span>
           </div>
-          <p className="text-[10px] text-tertiary line-clamp-2">Modifiability gain ratio</p>
+          <p className="text-10 text-tertiary line-clamp-2">Modifiability gain ratio</p>
         </div>
       </div>
 
@@ -194,7 +192,7 @@ export function DynamicAssessmentHUD({
           <Sparkles className="w-3.5 h-3.5 text-ac-text shrink-0" />
           <span>{currentTypology.desc}</span>
         </div>
-        <div className="text-[11px] font-mono text-tertiary shrink-0">
+        <div className="text-11 font-mono text-tertiary shrink-0">
           Frustration Horizon: ~{metrics.frustrationHorizon}%
         </div>
       </div>

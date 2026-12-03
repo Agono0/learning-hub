@@ -11,6 +11,7 @@ import {
   type ReactNode,
 } from 'react'
 import { AlertCircle, CheckCircle2, Info, X } from 'lucide-react'
+import { WRITE_FAILED_EVENT, type WriteFailedDetail } from '@/lib/write-failure'
 import { cx } from './cx'
 import { IconButton } from './IconButton'
 import { Button } from './Button'
@@ -159,6 +160,16 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     [arm, dismiss],
   )
 
+  // A write that did not land reaches the person from wherever it happened
+  // (reportWriteFailure), not only from the page that owns the mutation.
+  useEffect(() => {
+    const onWriteFailed = (event: Event) => {
+      const detail = (event as CustomEvent<WriteFailedDetail>).detail
+      if (detail?.notice) toast({ ...detail.notice, durationMs: 6000 })
+    }
+    window.addEventListener(WRITE_FAILED_EVENT, onWriteFailed)
+    return () => window.removeEventListener(WRITE_FAILED_EVENT, onWriteFailed)
+  }, [toast])
   // Alt+Z runs the newest action a toast is offering, so a keyboard user does not have to tab through
   // the page before the confirmation expires (ORB-007 rule 5). The listener is passive and never
   // prevents typing, because it only claims Alt+Z with no other modifier.
@@ -183,7 +194,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       <div
         aria-live="polite"
         aria-atomic="false"
-        className="pointer-events-none fixed right-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-[70] flex w-[min(22rem,calc(100vw-2rem))] flex-col gap-2 md:bottom-5 print:hidden"
+        className="pointer-events-none fixed end-4 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-[70] flex w-[min(22rem,calc(100vw-2rem))] flex-col gap-2 md:bottom-5 print:hidden"
       >
         {items.map((item) => (
           <div

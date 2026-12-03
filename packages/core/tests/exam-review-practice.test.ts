@@ -219,3 +219,30 @@ describe('partitionPracticeCards', () => {
     expect(partitionPracticeCards([], [], now)).toEqual({ cardIds: [], unavailable: [] })
   })
 })
+
+describe('a capped practice list always names at least one card', () => {
+  /**
+   * The review line that says "the first {count} of {total}" only renders when
+   * `capped` is true. Its Arabic zero branch would read as nonsense, so this
+   * pins the fact that makes that branch unreachable: `capped` is
+   * `unique.length > cardIds.length` and `cardIds` is the first
+   * MAX_MISSED_PRACTICE_CARDS of the unique list, so a capped list always holds
+   * MAX_MISSED_PRACTICE_CARDS cards, never zero.
+   */
+  it('never capped with an empty list, for any number of misses', () => {
+    for (let n = 0; n <= MAX_MISSED_PRACTICE_CARDS * 2; n += 1) {
+      const ids = Array.from({ length: n }, (_, i) => i + 1)
+      const capped = capPracticeCards(ids)
+      if (capped.capped) {
+        expect(capped.cardIds.length).toBe(MAX_MISSED_PRACTICE_CARDS)
+        expect(capped.cardIds.length).toBeGreaterThan(0)
+      } else {
+        expect(capped.cardIds.length).toBe(n)
+      }
+    }
+  })
+
+  it('the cap constant is a positive number of cards', () => {
+    expect(MAX_MISSED_PRACTICE_CARDS).toBeGreaterThan(0)
+  })
+})

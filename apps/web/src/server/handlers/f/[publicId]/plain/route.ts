@@ -14,7 +14,7 @@
  * right to left with no script involved.
  */
 import { getFormByPublicId } from '@learning-hub/db'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+import { createAppTranslator } from '@/lib/app-translator'
 import { escapeHtml, plainFormHtml } from '@learning-hub/core/forms'
 import { withRoute } from '@/lib/api'
 import { publicIdParam } from '../../../forms/guard'
@@ -43,7 +43,7 @@ export const GET = withRoute(async (req: Request) => {
   const form = getFormByPublicId(publicId)
   const formLanguage = (form?.settings as { language?: string } | undefined)?.language
   const language: 'en' | 'ar' = formLanguage === 'ar' ? 'ar' : 'en'
-  const { t } = createTranslator(language)
+  const { t } = createAppTranslator(language, 'latn')
   if (!form || form.state === 'draft' || form.state === 'broken' || publicPhaseOf(form) === 'scheduled')
     return new Response(
       documentHtml({

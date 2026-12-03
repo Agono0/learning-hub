@@ -14,11 +14,11 @@
  *   network client.
  */
 import React, { useCallback, useEffect, useRef, useState } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import { AUTH_REQUIRED_EVENT, HubApiError, apiGet, apiSend, usesHubWorker } from '@/lib/transport'
 import { FocusTrap } from '@/ui/FocusTrap'
 import { useModalOverlay } from '@/lib/modal-overlay'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface SetupStatus {
   ownerInitialized: boolean
@@ -35,7 +35,7 @@ export function FirstRunScreen({
   onDone: () => void
   locale?: string
 }) {
-  const { t, dir } = createTranslator(locale ?? 'en')
+  const { t, dir } = useAppTranslator(locale ?? 'en')
   const [keep, setKeep] = useState(status.hasExistingData)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)

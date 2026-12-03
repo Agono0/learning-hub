@@ -7,9 +7,9 @@
  */
 import React, { useCallback, useEffect, useState } from 'react'
 import { COURSE_LANGUAGE_TAGS as LANGUAGE_TAGS } from '@learning-hub/core/courses'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface Lifecycle {
   courseId: string
@@ -85,7 +85,7 @@ export function LimitList({
   operations: readonly LimitLine[]
   locale?: string
 }) {
-  const t = createTranslator(locale)
+  const t = useAppTranslator(locale)
   if (operations.length === 0) {
     return (
       <p role="status" className="text-xs text-faint">
@@ -124,7 +124,7 @@ export function RetiredLine({
   lifecycle: Lifecycle
   locale?: string
 }) {
-  const t = createTranslator(locale)
+  const t = useAppTranslator(locale)
   if (lifecycle.retiredAt === null) return null
   return (
     <p className="text-sm text-faint" data-testid="retired-line">
@@ -148,7 +148,7 @@ export function CourseLifecyclePanel({
   userId?: string | null
   locale?: string
 }) {
-  const t = createTranslator(locale)
+  const t = useAppTranslator(locale)
   /**
    * Privileged course changes need a verified owner. This build has no account flow, so the server
    * refuses them (see the course-lifecycle route) and the panel offers none of them. Publishing a

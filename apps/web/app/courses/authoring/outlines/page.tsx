@@ -11,10 +11,10 @@
 import React, { Suspense, useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { outlineHealthToCsv, type OutlineHealth } from '@learning-hub/core/courses'
 import { apiGet } from '@/lib/transport'
 import { Button } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface HealthResponse {
   health: OutlineHealth
@@ -23,7 +23,7 @@ interface HealthResponse {
 
 function AuthoringOutlines() {
   const lang = useSearchParams().get('lang') === 'ar' ? 'ar' : 'en'
-  const t = createTranslator(lang)
+  const t = useAppTranslator(lang)
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
   const [data, setData] = useState<HealthResponse | null>(null)
 
@@ -99,7 +99,7 @@ function AuthoringOutlines() {
               {data.health.rows.map((row) => (
                 <li
                   key={row.courseId}
-                  className="rounded border border-[var(--border-subtle)] p-3"
+                  className="rounded border border-[var(--hub-border)] p-3"
                   data-testid={`health-row-${row.courseId}`}
                 >
                   <div className="flex flex-wrap items-baseline justify-between gap-2">

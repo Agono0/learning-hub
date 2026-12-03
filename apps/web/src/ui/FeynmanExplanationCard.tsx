@@ -16,6 +16,7 @@ import { Badge } from './Feedback'
 import { StatCard } from './StatCard'
 import { cx } from './cx'
 import { MotionSurface } from '@/motion'
+import { MathText } from '@/ui/MathText'
 
 export interface FeynmanExplanationCardProps {
   report: FeynmanDiagnosticReport
@@ -192,9 +193,9 @@ export function FeynmanExplanationCard({
                   <p className="font-medium text-neutral-800 dark:text-neutral-200">
                     {probe.prompt}
                   </p>
-                  <ArrowRight className="h-3.5 w-3.5 shrink-0 text-faint transition-transform group-hover:translate-x-0.5 group-hover:text-ac-text dark:text-tertiary dark:group-hover:text-indigo-400" />
+                  <ArrowRight className="h-3.5 w-3.5 shrink-0 text-faint transition-transform group-hover:translate-x-0.5 group-hover:text-ac-text dark:text-tertiary dark:group-hover:text-indigo-400 rtl:-scale-x-100" />
                 </div>
-                <div className="mt-2 flex items-center justify-between text-[11px] text-faint dark:text-tertiary">
+                <div className="mt-2 flex items-center justify-between text-11 text-faint dark:text-tertiary">
                   <span className="capitalize">{probe.type.replace('_', ' ')}</span>
                   <span className="font-medium text-ac-text opacity-0 group-hover:opacity-100 dark:text-indigo-400">
                     Click to probe
@@ -222,7 +223,9 @@ export function FeynmanExplanationCard({
                 className="panel-inset flex items-center justify-between gap-3 p-2.5 text-xs"
               >
                 <div className="min-w-0 flex-1 space-y-0.5">
-                  <p className="font-medium text-neutral-800 dark:text-neutral-200">{card.front}</p>
+                  <p className="font-medium text-neutral-800 dark:text-neutral-200">
+                    <MathText text={card.front} />
+                  </p>
                   <p className="truncate text-tertiary dark:text-faint">{card.reason}</p>
                 </div>
                 <button

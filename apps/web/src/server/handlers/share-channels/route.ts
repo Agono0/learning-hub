@@ -25,6 +25,9 @@ import {
   publishHostedChannelVersion,
   setHostedChannelManifest,
   unhostChannel,
+  closeHostedChannel,
+  setHostedChannelSourceDeck,
+  hostedChannelAudience,
   hostedChannelAnalytics,
   subscriptionSyncStats,
   saveCollection,
@@ -38,7 +41,6 @@ import {
   refreshSubscriptionManifestView,
   setSubscriptionHost,
   setSubscriptionInviteToken,
-  removeChannelSubscription,
   syncSubscriptionOverHttp,
   syncAllSubscriptions,
   importChannelDeck,
@@ -50,6 +52,10 @@ import {
   listChannelInvites,
   revokeChannelInvite,
   revokeAllChannelInvites,
+  unsubscribeFacts,
+  endChannelSubscription,
+  restoreRemovedCards,
+  clearSubscriptionEnd,
   fileCardReport,
   listCardReports,
   publisherQueueForChannel,
@@ -57,6 +63,11 @@ import {
 } from '@learning-hub/db'
 import type { FetchLike } from '@learning-hub/db'
 import {
+  UNSUBSCRIBE_UNDO_SECONDS,
+  endedStateLine,
+  isSubscriptionEnded,
+  undoWords,
+  unsubscribeConfirm,
   ChannelCollectionSchema,
   ProposalOperationSchema,
   applyAllPendingVersions,
@@ -67,6 +78,7 @@ import {
   migrateV1Envelope,
   ChannelItemSchema,
   ChannelManifestSchema,
+  CLOSED_CHANNEL_MESSAGE,
   ChannelContentTypeSchema,
   ChannelVisibilitySchema,
   createChannel,
@@ -80,6 +92,7 @@ import {
   pendingVersions,
   shareLoopbackDevGate,
 } from '@learning-hub/core/share-channels'
+import { prepareUpdateNote } from '@learning-hub/core/share-channels/update-note'
 import { subscriberView } from '@learning-hub/core'
 
 /**
@@ -119,6 +132,8 @@ const postSchema = z.discriminatedUnion('action', [
     manifest: ChannelManifestSchema,
     items: z.array(z.object({ id: z.string().min(1), content: z.record(z.string(), z.unknown()) })),
     changelog: z.string().max(500),
+    /** The publisher's one-line note for this version (UPN-001), prepared and refused below. */
+    note: z.string().max(140).optional(),
   }),
   z.object({
     action: z.literal('apply'),
@@ -208,6 +223,8 @@ const postSchema = z.discriminatedUnion('action', [
     changelog: z.string().max(500),
   }),
   z.object({ action: z.literal('host-unhost'), channelId: z.string().min(1) }),
+  z.object({ action: z.literal('host-close'), channelId: z.string().min(1) }),
+  z.object({ action: z.literal('host-close-preview'), channelId: z.string().min(1) }),
   z.object({
     action: z.literal('proposal-create'),
     channelId: z.string().min(1),
@@ -239,7 +256,14 @@ const postSchema = z.discriminatedUnion('action', [
     inviteToken: z.string().min(1).optional(),
     hostBaseUrl: z.string().url().optional(),
   }),
-  z.object({ action: z.literal('unsubscribe'), channelId: z.string().min(1) }),
+  /** The two outcomes are the whole point of the confirm (USB-001 rule 1), so neither is a default. */
+  z.object({
+    action: z.literal('unsubscribe'),
+    channelId: z.string().min(1),
+    outcome: z.enum(['keep', 'remove']),
+  }),
+  z.object({ action: z.literal('unsubscribe-facts'), channelId: z.string().min(1) }),
+  z.object({ action: z.literal('unsubscribe-undo'), channelId: z.string().min(1) }),
   z.object({ action: z.literal('subscriptions') }),
   z.object({
     action: z.literal('sync'),
@@ -266,6 +290,8 @@ const postSchema = z.discriminatedUnion('action', [
     title: z.string().min(1).max(200).optional(),
     description: z.string().max(1000).optional(),
     changelog: z.string().max(500).optional(),
+    /** The publisher's one-line note for this version (UPN-001), prepared and refused below. */
+    note: z.string().max(140).optional(),
     /** When set, publish the next version of this existing manifest. */
     manifest: ChannelManifestSchema.optional(),
   }),
@@ -297,6 +323,13 @@ const postSchema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('report-dismiss'), reportId: z.string().min(1) }),
 ])
 
+/** The honest refusal for a note that cannot be published, in the publisher's own terms. */
+function noteErrorLine(error: 'too-long' | 'has-link'): string {
+  return error === 'has-link'
+    ? 'the note may not carry a link - write it in your own words'
+    : 'the note is longer than 140 characters'
+}
+
 /** POST /api/share-channels { action, ... } — run one channel engine step. */
 export const POST = withRoute(async (req: Request) => {
   requirePrincipal(req)
@@ -304,8 +337,15 @@ export const POST = withRoute(async (req: Request) => {
   switch (body.action) {
     case 'create':
       return Response.json({ manifest: createChannel(body) })
-    case 'publish':
-      return Response.json({ manifest: publishUpdate(body.manifest, body.items, body.changelog) })
+    case 'publish': {
+      const note = prepareUpdateNote(body.note ?? null)
+      if (!note.ok) {
+        return Response.json({ ok: false, error: noteErrorLine(note.error) }, { status: 400 })
+      }
+      return Response.json({
+        manifest: publishUpdate(body.manifest, body.items, body.changelog, undefined, note.note),
+      })
+    }
     case 'apply':
       return Response.json(applyChannelUpdate(body.localItems, body.version))
     case 'verify':
@@ -352,6 +392,12 @@ export const POST = withRoute(async (req: Request) => {
         })
         return Response.json({ manifest })
       } catch (err) {
+        if (err instanceof TransportError && err.code === 'closed') {
+          // A closed channel answers honestly and without content. The join page
+          // renders that as a page of its own, so it is a 200 to our own client
+          // with an explicit flag, not an error the UI would show as a failure.
+          return Response.json({ closed: true, manifest: null, message: CLOSED_CHANNEL_MESSAGE })
+        }
         if (err instanceof TransportError) {
           const status =
             err.code === 'not-found'
@@ -379,6 +425,7 @@ export const POST = withRoute(async (req: Request) => {
           version: v.version,
           publishedAt: v.publishedAt,
           changelog: v.changelog,
+          ...(v.updateNote ? { note: v.updateNote } : {}),
           diff: prev
             ? diffVersions(prev, v)
             : {
@@ -420,6 +467,16 @@ export const POST = withRoute(async (req: Request) => {
       )
     case 'host-unhost':
       return Response.json(unhostChannel(body.channelId))
+    case 'host-close-preview':
+      // The confirm's audience line: a live count, as a number only. The
+      // publisher never learns who is subscribed, here or at the funeral.
+      return Response.json({ ok: true, ...hostedChannelAudience(body.channelId) })
+    case 'host-close': {
+      // Closing is the publisher's exit (spec 10.109): the link dies, the
+      // people already subscribed keep their copies, and no update flows.
+      const result = closeHostedChannel(body.channelId)
+      return Response.json(result, { status: result.ok ? 200 : 409 })
+    }
     case 'proposal-create':
       return Response.json(
         createChannelProposal({
@@ -474,12 +531,16 @@ export const POST = withRoute(async (req: Request) => {
       }
       const store = new DbChannelSyncStore()
       const channelId = body.manifest.channelId
-      if (store.getSubscription(channelId)) {
+      const existing = store.getSubscription(channelId)
+      if (existing && !isSubscriptionEnded(existing)) {
         return Response.json(
           { ok: false, error: 'already subscribed to this channel' },
           { status: 409 },
         )
       }
+      // Following again after leaving is a fresh start (USB-003): the recorded end is cleared and the
+      // row reused. Kept cards re-link by sourceKey on the next import; removed cards come back fresh.
+      const returning = existing ? clearSubscriptionEnd(channelId) : false
       const fresh = subscribeToChannel(channelId)
       const seeded = applyAllPendingVersions([], fresh, body.manifest)
       store.saveLocalItems(channelId, seeded.items)
@@ -500,16 +561,54 @@ export const POST = withRoute(async (req: Request) => {
       if (body.inviteToken) setSubscriptionInviteToken(channelId, body.inviteToken)
       return Response.json({
         ok: true,
+        returning,
         subscription: store.getSubscription(channelId),
         itemCount: seeded.items.length,
         localVersion: seeded.result.newVersion,
       })
     }
-    case 'unsubscribe':
-      return Response.json(removeChannelSubscription(body.channelId))
+    /* Leaving a shared deck (spec 10.70). Facts first, then the act with its named outcome, then
+       the undo window. None of the three deletes the subscription row. */
+    case 'unsubscribe-facts': {
+      const facts = unsubscribeFacts(body.channelId)
+      if (!facts) {
+        return Response.json(
+          { ok: false, error: 'no local subscription for this channel' },
+          { status: 404 },
+        )
+      }
+      return Response.json({
+        ok: true,
+        facts,
+        confirm: unsubscribeConfirm(facts),
+        undoSeconds: UNSUBSCRIBE_UNDO_SECONDS,
+      })
+    }
+    case 'unsubscribe': {
+      const result = endChannelSubscription({ channelId: body.channelId, outcome: body.outcome })
+      if (!result.ok) return Response.json(result, { status: 404 })
+      return Response.json({
+        ...result,
+        stateLine: endedStateLine(result.endOutcome),
+      })
+    }
+    case 'unsubscribe-undo': {
+      const result = restoreRemovedCards(body.channelId)
+      return Response.json(
+        { ...result, line: undoWords(result.ok, UNSUBSCRIBE_UNDO_SECONDS) },
+        { status: result.ok ? 200 : 409 },
+      )
+    }
     case 'subscriptions':
       // Roster reads never carry the subscriber's invite token.
-      return Response.json({ ok: true, subscriptions: listChannelSubscriptions() })
+      return Response.json({
+        ok: true,
+        subscriptions: listChannelSubscriptions().map((row) => ({
+          ...row,
+          // Rendered here so the panel never has to own the words for a state it did not create.
+          endedLine: row.endedAt ? endedStateLine(row.endOutcome ?? null) : null,
+        })),
+      })
     case 'sync': {
       const store = new DbChannelSyncStore()
       if (!store.getSubscription(body.channelId)) {
@@ -597,12 +696,19 @@ export const POST = withRoute(async (req: Request) => {
       if (body.deckId === undefined && body.courseId === undefined) {
         return Response.json({ ok: false, error: 'pass deckId or courseId' }, { status: 400 })
       }
+      /* The note is refused here rather than stored and trimmed later: a publisher who pasted a
+         link is told so, and the version is not published with half of what they meant (UPN-001.3). */
+      const prepared = prepareUpdateNote(body.note ?? null)
+      if (!prepared.ok) {
+        return Response.json({ ok: false, error: noteErrorLine(prepared.error) }, { status: 400 })
+      }
       const result =
         body.manifest && body.deckId !== undefined
           ? publishDeckUpdateFromLibrary({
               deckId: body.deckId,
               manifest: body.manifest,
               changelog: body.changelog ?? '',
+              ...(prepared.note ? { note: prepared.note } : {}),
             })
           : body.deckId !== undefined
             ? publishDeckAsChannel({
@@ -625,6 +731,9 @@ export const POST = withRoute(async (req: Request) => {
       // subscribers fetch the new version from this instance.
       if (result.ok && result.manifest && getHostedChannel(body.channelId)) {
         setHostedChannelManifest(result.manifest)
+        // Remember the deck this channel follows, so deleting the deck can
+        // close its channels first (spec 10.109 rule 6).
+        if (body.deckId !== undefined) setHostedChannelSourceDeck(body.channelId, body.deckId)
       }
       return Response.json(result, { status: result.ok ? 200 : 422 })
     }

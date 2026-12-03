@@ -19,7 +19,6 @@ import { Command } from 'cmdk'
 import { useQuery } from '@tanstack/react-query'
 import { FilePlus2, FileText, CalendarDays, StickyNote } from 'lucide-react'
 import {
-  createTranslator,
   parseRecents,
   parseSwitcherQuery,
   pruneRecents,
@@ -42,6 +41,7 @@ import {
   type PageRowLike,
 } from '@/lib/switcher-sources'
 import { Highlight } from './Highlight'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 const RECENTS_KEY = 'lh:switcher-recents'
 const WORKSPACE_KEY = 'pages-active-workspace'
@@ -73,7 +73,7 @@ async function loadItems(): Promise<SwitcherItem[]> {
 export function QuickSwitcher() {
   const router = useRouter()
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const [open, setOpen] = useState(() => consumeSwitcherRequest())
   const [query, setQuery] = useState('')
   const [recents, setRecents] = useState<string[]>([])
@@ -181,7 +181,7 @@ export function QuickSwitcher() {
           onValueChange={setQuery}
           placeholder={t('switcher.placeholder')}
           aria-label={t('switcher.title')}
-          className="w-full border-b border-neutral-200 bg-transparent px-4 py-3 text-sm outline-none dark:border-(--hub-border)"
+          className="w-full border-b border-neutral-200 bg-transparent px-4 py-3 text-sm outline-none dark:border-(--hub-border) focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)"
         />
         <Command.List className="max-h-[50dvh] overflow-y-auto p-2">
           <Command.Empty className="px-3 py-6 text-center text-sm text-tertiary">
@@ -189,7 +189,7 @@ export function QuickSwitcher() {
           </Command.Empty>
           <Command.Group
             heading={
-              <span className="px-2 text-[10px] uppercase tracking-widest text-faint">
+              <span className="px-2 text-10 uppercase tracking-widest text-faint">
                 {showRecentHeading ? t('switcher.recent') : t('switcher.results')}
               </span>
             }
@@ -207,7 +207,7 @@ export function QuickSwitcher() {
                     <span className="min-w-0 flex-1 truncate">
                       {t('switcher.create', { title: row.title })}
                     </span>
-                    <kbd className="shrink-0 text-[10px] text-faint">⇧↵</kbd>
+                    <kbd className="shrink-0 text-10 text-faint">⇧↵</kbd>
                   </Command.Item>
                 )
               const Icon = ICON[row.item.kind]
@@ -244,7 +244,7 @@ export function QuickSwitcher() {
                       </span>
                     )}
                   </span>
-                  <span className="ms-2 shrink-0 text-[10px] uppercase text-faint">
+                  <span className="ms-2 shrink-0 text-10 uppercase text-faint">
                     {t(`switcher.kind.${row.item.kind}`)}
                   </span>
                 </Command.Item>
@@ -253,7 +253,7 @@ export function QuickSwitcher() {
           </Command.Group>
         </Command.List>
         <div
-          className="flex flex-wrap gap-x-4 gap-y-1 border-t border-neutral-200 px-4 py-2 text-[11px] text-tertiary dark:border-(--hub-border)"
+          className="flex flex-wrap gap-x-4 gap-y-1 border-t border-neutral-200 px-4 py-2 text-11 text-tertiary dark:border-(--hub-border)"
           aria-hidden
         >
           <span>↵ {t('switcher.hint.open')}</span>

@@ -46,6 +46,7 @@ import {
   Target,
   XCircle,
 } from 'lucide-react'
+import { MotionSurface } from '@/motion'
 
 export function ProductiveFailureStudio() {
   const [activeTab, setActiveTab] = useState<
@@ -263,7 +264,7 @@ export function ProductiveFailureStudio() {
   const transferNextStep = nextStepForScore(metrics.adaptiveTransferScore)
 
   return (
-    <div className="space-y-6 max-w-6xl mx-auto px-4 py-6">
+    <MotionSurface id="studio.productive-failure" className="space-y-6 max-w-6xl mx-auto px-4 py-6">
       {/* Real-time Telemetry HUD */}
       <ProductiveFailureHUD
         metrics={metrics}
@@ -275,8 +276,8 @@ export function ProductiveFailureStudio() {
             : consolidationGainText({ rated: false, cig: metrics.consolidationIntegrationGain })
         }
       />
-      <p className="text-[11px] text-tertiary">{PF_SUMMARY_NOTE}</p>
-      {transferNextStep && <p className="text-[11px] text-secondary">{transferNextStep}</p>}
+      <p className="text-11 text-tertiary">{PF_SUMMARY_NOTE}</p>
+      {transferNextStep && <p className="text-11 text-secondary">{transferNextStep}</p>}
 
       {/* Main Studio Controls */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-neutral-200 dark:border-(--hub-border) pb-3">
@@ -351,7 +352,7 @@ export function ProductiveFailureStudio() {
           <Panel className="p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div>
-                <span className="text-[10px] font-semibold tracking-wider uppercase text-status-warning-text dark:text-status-warning-text">
+                <span className="text-10 font-semibold tracking-wider uppercase text-status-warning-text dark:text-status-warning-text">
                   Phase 1: Unguided Problem Solving
                 </span>
                 <h2 className="text-base font-bold text-strong">{scenario.title}</h2>
@@ -410,7 +411,7 @@ export function ProductiveFailureStudio() {
                   return (
                     <Panel
                       key={rep.id}
-                      className={`p-4 rounded-xl border transition-all cursor-pointer ${
+                      className={`p-4 rounded-xl border transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] cursor-pointer ${
                         isAdopted
                           ? 'border-indigo-500/50 bg-indigo-50/20 dark:bg-indigo-950/20'
                           : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) hover:border-neutral-300'
@@ -422,7 +423,7 @@ export function ProductiveFailureStudio() {
                           <div className="flex items-center gap-2">
                             <h4 className="text-xs font-bold text-strong">{rep.title}</h4>
                             {isAdopted && (
-                              <span className="text-[10px] px-1.5 py-0.5 rounded bg-indigo-100 dark:bg-indigo-900/50 text-ac-text dark:text-indigo-300 font-semibold">
+                              <span className="text-10 px-1.5 py-0.5 rounded bg-indigo-100 dark:bg-indigo-900/50 text-ac-text dark:text-indigo-300 font-semibold">
                                 Active in Model
                               </span>
                             )}
@@ -435,9 +436,9 @@ export function ProductiveFailureStudio() {
                       </div>
 
                       <div className="mt-2.5 pt-2 border-t border-neutral-100 dark:border-(--hub-border)/60 space-y-1.5">
-                        <div className="text-[11px] text-tertiary">
+                        <div className="text-11 text-tertiary">
                           <strong className="text-secondary">Mechanism: </strong>
-                          <code className="px-1 py-0.5 rounded bg-neutral-100 dark:bg-(--hub-panel-2) font-mono text-[10px]">
+                          <code className="px-1 py-0.5 rounded bg-neutral-100 dark:bg-(--hub-panel-2) font-mono text-10">
                             {rep.mechanism}
                           </code>
                         </div>
@@ -445,7 +446,7 @@ export function ProductiveFailureStudio() {
                           {rep.structuralFeaturesIdentified.map((f, idx) => (
                             <span
                               key={idx}
-                              className="text-[10px] px-1.5 py-0.5 rounded-full bg-neutral-100 dark:bg-(--hub-panel-2) text-secondary"
+                              className="text-10 px-1.5 py-0.5 rounded-full bg-neutral-100 dark:bg-(--hub-panel-2) text-secondary"
                             >
                               #{f}
                             </span>
@@ -564,7 +565,7 @@ export function ProductiveFailureStudio() {
                         className="panel-inset p-2 text-xs flex items-center justify-between text-strong"
                       >
                         <span className="font-medium truncate">{r.title}</span>
-                        <span className="text-[10px] text-tertiary font-mono">
+                        <span className="text-10 text-tertiary font-mono">
                           {r.structuralFeaturesIdentified.join(', ')}
                         </span>
                       </div>
@@ -583,7 +584,7 @@ export function ProductiveFailureStudio() {
               className="text-xs px-4 py-2 flex items-center gap-1.5"
             >
               Proceed to Impasse Crucible
-              <ArrowRight className="w-3.5 h-3.5" />
+              <ArrowRight className="w-3.5 h-3.5 rtl:-scale-x-100" />
             </Button>
           </div>
         </div>
@@ -595,7 +596,7 @@ export function ProductiveFailureStudio() {
           <Panel className="p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div>
-                <span className="text-[10px] font-semibold tracking-wider uppercase text-danger-text dark:text-danger-text">
+                <span className="text-10 font-semibold tracking-wider uppercase text-danger-text dark:text-danger-text">
                   Phase 1 Crucible: Epistemic Impasse
                 </span>
                 <h2 className="text-base font-bold text-strong">
@@ -640,7 +641,7 @@ export function ProductiveFailureStudio() {
                   No
                 </button>
               </div>
-              <p className="text-[11px] text-secondary">
+              <p className="text-11 text-secondary">
                 Impasse depth (ISS):{' '}
                 <span className="font-mono font-bold text-strong">{impasse.value}</span>
                 {impasse.text ? ` — ${impasse.text}` : ''}
@@ -670,7 +671,7 @@ export function ProductiveFailureStudio() {
                       key={boundary}
                       type="button"
                       onClick={() => handleToggleBoundary(boundary)}
-                      className={`p-2.5 rounded-lg border text-left text-xs transition-colors flex items-center gap-2 ${
+                      className={`p-2.5 rounded-lg border text-start text-xs transition-colors flex items-center gap-2 ${
                         isChecked
                           ? 'border-rose-500/50 bg-rose-50/30 dark:bg-rose-950/20 text-strong font-medium'
                           : 'border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel) text-secondary hover:border-neutral-300'
@@ -758,7 +759,7 @@ export function ProductiveFailureStudio() {
                 onChange={(e) => setAffectiveRating(Number(e.target.value))}
                 className="w-full accent-rose-500 cursor-pointer"
               />
-              <p className="text-[11px] text-tertiary">
+              <p className="text-11 text-tertiary">
                 Kapur (2016) demonstrated that learners who experience authentic epistemic impasse
                 prior to direct instruction achieve 2.4x greater conceptual integration.
               </p>
@@ -779,7 +780,7 @@ export function ProductiveFailureStudio() {
               className="text-xs px-4 py-2 flex items-center gap-1.5"
             >
               Reveal Canonical Consolidation
-              <ArrowRight className="w-3.5 h-3.5" />
+              <ArrowRight className="w-3.5 h-3.5 rtl:-scale-x-100" />
             </Button>
           </div>
         </div>
@@ -821,7 +822,7 @@ export function ProductiveFailureStudio() {
               <Panel className="p-5 space-y-4">
                 <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
                   <div>
-                    <span className="text-[10px] font-semibold tracking-wider uppercase text-ac-text dark:text-indigo-400">
+                    <span className="text-10 font-semibold tracking-wider uppercase text-ac-text dark:text-indigo-400">
                       Phase 2: Canonical Assembly
                     </span>
                     <h2 className="text-base font-bold text-strong">
@@ -838,7 +839,7 @@ export function ProductiveFailureStudio() {
 
                 {/* Formal Formula Box */}
                 <div className="p-4 rounded-xl bg-neutral-900 text-neutral-100 dark:bg-black border border-neutral-800 space-y-2">
-                  <span className="text-[10px] uppercase font-mono tracking-wider text-tertiary">
+                  <span className="text-10 uppercase font-mono tracking-wider text-tertiary">
                     Formal Mathematical & Architectural Model:
                   </span>
                   <div className="font-mono text-sm sm:text-base font-bold text-status-warning-text overflow-x-auto py-1">
@@ -858,10 +859,10 @@ export function ProductiveFailureStudio() {
                           <span className="font-mono font-bold text-xs px-1.5 py-0.5 rounded bg-neutral-200 dark:bg-(--hub-panel-2) text-strong">
                             {param.symbol}
                           </span>
-                          <span className="text-[10px] text-tertiary">{param.name}</span>
+                          <span className="text-10 text-tertiary">{param.name}</span>
                         </div>
                         <p className="text-xs text-strong font-medium">{param.meaning}</p>
-                        <p className="text-[10px] text-secondary leading-tight">
+                        <p className="text-10 text-secondary leading-tight">
                           {param.cognitiveRole}
                         </p>
                       </div>
@@ -907,7 +908,7 @@ export function ProductiveFailureStudio() {
                           </div>
                           <Badge
                             tone={alignmentTones[mapping.alignmentStatus]}
-                            className="text-[10px] uppercase font-mono"
+                            className="text-10 uppercase font-mono"
                           >
                             {mapping.alignmentStatus}
                           </Badge>
@@ -915,13 +916,13 @@ export function ProductiveFailureStudio() {
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
                           <div className="space-y-1">
-                            <span className="text-[11px] font-semibold text-secondary">
+                            <span className="text-11 font-semibold text-secondary">
                               Pedagogical Mapping:
                             </span>
                             <p className="text-secondary leading-relaxed">{mapping.explanation}</p>
                           </div>
                           <div className="space-y-1">
-                            <span className="text-[11px] font-semibold text-strong">
+                            <span className="text-11 font-semibold text-strong">
                               Contrastive Insight:
                             </span>
                             <p className="text-strong leading-relaxed bg-amber-500/10 p-2 rounded border border-amber-500/20">
@@ -1017,7 +1018,7 @@ export function ProductiveFailureStudio() {
                   </div>
                 </div>
 
-                <p className="text-[11px] text-secondary">
+                <p className="text-11 text-secondary">
                   {ratingsRated
                     ? `Consolidation integration gain: ${metrics.consolidationIntegrationGain}%`
                     : RATINGS_PENDING_TEXT}
@@ -1038,7 +1039,7 @@ export function ProductiveFailureStudio() {
                   className="text-xs px-4 py-2 flex items-center gap-1.5"
                 >
                   Test Adaptive Transfer Probes
-                  <ArrowRight className="w-3.5 h-3.5" />
+                  <ArrowRight className="w-3.5 h-3.5 rtl:-scale-x-100" />
                 </Button>
               </div>
             </>
@@ -1089,7 +1090,7 @@ export function ProductiveFailureStudio() {
                         </span>
                         <Badge
                           tone={distanceColors[probe.transferDistance]}
-                          className="text-[10px] uppercase font-mono"
+                          className="text-10 uppercase font-mono"
                         >
                           {probe.transferDistance} transfer
                         </Badge>
@@ -1136,7 +1137,7 @@ export function ProductiveFailureStudio() {
                           <div
                             key={opt.id}
                             onClick={() => handleSelectTransferOption(probe.probeId, opt.id)}
-                            className={`p-3 rounded-lg border text-xs cursor-pointer transition-all ${optionStyle}`}
+                            className={`p-3 rounded-lg border text-xs cursor-pointer transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${optionStyle}`}
                           >
                             <div className="flex items-start gap-2.5">
                               <span className="font-mono font-bold text-secondary shrink-0 mt-0.5">
@@ -1145,7 +1146,7 @@ export function ProductiveFailureStudio() {
                               <div className="space-y-1">
                                 <p className="text-strong">{opt.text}</p>
                                 {isSubmitted && (
-                                  <p className="text-[11px] text-secondary leading-normal">
+                                  <p className="text-11 text-secondary leading-normal">
                                     {opt.explanation}
                                   </p>
                                 )}
@@ -1170,7 +1171,7 @@ export function ProductiveFailureStudio() {
                     )}
 
                     {isSubmitted && (
-                      <div className="panel-inset p-3 text-[11px] space-y-1">
+                      <div className="panel-inset p-3 text-11 space-y-1">
                         <div>
                           <strong className="text-strong">Deep Structural Invariant: </strong>
                           <span className="text-secondary">{probe.deepStructuralInvariant}</span>
@@ -1191,7 +1192,7 @@ export function ProductiveFailureStudio() {
           <Panel className="p-5 space-y-4">
             <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
               <div>
-                <span className="text-[10px] font-semibold tracking-wider uppercase text-status-warning-text dark:text-status-warning-text">
+                <span className="text-10 font-semibold tracking-wider uppercase text-status-warning-text dark:text-status-warning-text">
                   Long-Term Consolidation
                 </span>
                 <h3 className="text-sm font-bold text-strong flex items-center gap-1.5">
@@ -1221,10 +1222,10 @@ export function ProductiveFailureStudio() {
                   <div
                     key={idx}
                     onClick={() => setFlippedCardIdx(isFlipped ? null : idx)}
-                    className="p-4 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel-2)/50 hover:border-neutral-300 dark:hover:border-neutral-700 cursor-pointer transition-all space-y-2 min-h-[140px] flex flex-col justify-between"
+                    className="p-4 rounded-xl border border-neutral-200 dark:border-(--hub-border) bg-white dark:bg-(--hub-panel-2)/50 hover:border-neutral-300 dark:hover:border-neutral-700 cursor-pointer transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] space-y-2 min-h-[140px] flex flex-col justify-between"
                   >
                     <div>
-                      <div className="flex items-center justify-between text-[10px] text-tertiary mb-1">
+                      <div className="flex items-center justify-between text-10 text-tertiary mb-1">
                         <span className="font-mono uppercase font-bold text-secondary">
                           {card.conceptualDepth}
                         </span>
@@ -1235,7 +1236,7 @@ export function ProductiveFailureStudio() {
                       </p>
                     </div>
 
-                    <div className="pt-2 border-t border-neutral-100 dark:border-(--hub-border)/60 flex items-center justify-between text-[10px] text-tertiary">
+                    <div className="pt-2 border-t border-neutral-100 dark:border-(--hub-border)/60 flex items-center justify-between text-10 text-tertiary">
                       <span className="truncate">{card.targetFactor}</span>
                       <span className="font-mono">S₀: {card.initialStabilityDays}d</span>
                     </div>
@@ -1246,6 +1247,6 @@ export function ProductiveFailureStudio() {
           </Panel>
         </div>
       )}
-    </div>
+    </MotionSurface>
   )
 }

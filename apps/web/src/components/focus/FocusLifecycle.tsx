@@ -29,7 +29,6 @@ import {
   DEFAULT_CUE_SETTINGS,
   NO_ALLOWANCE,
   STATE_WRITE_INTERVAL_SECONDS,
-  createTranslator,
   dayKey,
   decideCue,
   decideRestore,
@@ -52,6 +51,7 @@ import {
 import { minuteOfDay, noticeDueNow } from '@/lib/notice-policy'
 import { useMinuteOfDay, useNoticeSettings, useQuietWindow } from '@/lib/use-notice-policy'
 import { apiGet, apiSend } from '@/lib/transport'
+import { writeDeviceStorage } from '@/lib/device-storage'
 import {
   createFocusSessionController,
   type FinishExtra,
@@ -72,6 +72,7 @@ import {
 import { SessionStartSummary } from './SessionStartSummary'
 import { CountdownOverlay } from './CountdownOverlay'
 import { BreakPanel, WrapUpPanel } from './SessionOverlays'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** Lifecycle phases the page needs to know about (to hide its legacy start panel). */
 export type LifecyclePhase = 'draft' | 'countdown' | 'running' | 'break' | 'ended'
@@ -125,7 +126,7 @@ export function FocusLifecycle({
   onExtendLegacyTimer,
   onPhaseChange,
 }: Props) {
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const { ask, confirmDialog } = useConfirm()
   const controllerRef = useRef<FocusSessionController | null>(null)
   const [draft, setDraft] = useState<SessionDraft>(() => defaultSessionDraft())
@@ -253,7 +254,7 @@ export function FocusLifecycle({
     if (document.visibilityState !== 'hidden') return
     if (draftRef.current.dnd === true || noticeSessionEnd === false) return
     const seconds = wrapUpRef.current?.focusedSeconds ?? 0
-    window.localStorage.setItem(AWAY_KEY, JSON.stringify({ minutes: seconds / 60 }))
+    writeDeviceStorage(AWAY_KEY, JSON.stringify({ minutes: seconds / 60 }))
   }, [phase, noticeSessionEnd])
   useEffect(() => {
     const show = () => {
@@ -759,7 +760,7 @@ export function FocusLifecycle({
   if (interruptions.count > 0) {
     wrapNotes.push(
       t('focus.wrapup.away', {
-        count: formatNumber(interruptions.count, locale),
+        count: interruptions.count,
         time: minutesLabel(interruptions.totalAwaySeconds),
       }),
     )

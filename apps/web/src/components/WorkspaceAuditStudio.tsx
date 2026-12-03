@@ -11,7 +11,6 @@
  * computed in `@/lib/workspace-audit-controller`, so this file only draws and forwards input.
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { createTranslator } from '@learning-hub/core'
 import { Download, RefreshCw, ScrollText, SlidersHorizontal } from 'lucide-react'
 import { Button, Callout, EmptyState, PageHeader, Skeleton, TextField } from '@/ui'
 import { AuditIntegrityPanel } from '@/components/AuditIntegrityPanel'
@@ -36,6 +35,7 @@ import {
   type AuditPage,
   type AuditRowView,
 } from '@/lib/workspace-audit-controller'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface WorkspaceRow {
   id: string
@@ -55,7 +55,7 @@ const RETENTION_DAYS = 90
 
 export function WorkspaceAuditStudio() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const timeZone = useMemo(() => Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC', [])
 
   const [workspaces, setWorkspaces] = useState<WorkspaceRow[] | null>(null)
@@ -498,7 +498,7 @@ export function WorkspaceAuditStudio() {
                             )}
                           </div>
                           {(delta.before || delta.after) && (
-                            <p className="mt-1 flex flex-wrap items-center gap-2 font-mono text-[11px] text-faint">
+                            <p className="mt-1 flex flex-wrap items-center gap-2 font-mono text-11 text-faint">
                               <span>
                                 {t('audit.row.before')}: {delta.before ?? t('audit.row.noValue')}
                               </span>
