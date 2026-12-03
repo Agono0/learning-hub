@@ -47,3 +47,8 @@ export * from './clipboard'
 export * from './counts'
 export * from './health'
 export * from './unread'
+
+// `BlockEdit` exists in both `unread` (spec 09 COL-112, the unread marker's edit record) and
+// `change-count` (spec 04.39, the change-count edit record). The barrel names the one it had first;
+// the other stays reachable through its own module path.
+export { type BlockEdit } from './unread'
