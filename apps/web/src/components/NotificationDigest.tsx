@@ -114,7 +114,7 @@ export function DigestPanel({
   return (
     <section className="panel space-y-3" aria-labelledby="nc-digest">
       <div className="flex flex-wrap items-center gap-2">
-        <Mail className="h-4 w-4 text-primary" aria-hidden />
+        <Mail className="h-4 w-4 text-ac-text" aria-hidden />
         <h3 id="nc-digest" className="text-sm font-semibold">
           {t('notif.digest.title')}
         </h3>

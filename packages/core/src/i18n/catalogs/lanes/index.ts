@@ -37,6 +37,8 @@ import * as l9d from './l9d-tutor-lifecycle'
 import * as l10A from './l10a-arena-economy'
 import * as l10B from './l10b-inbox-insights'
 import * as l10C from './l10c-studios'
+import * as t7 from './t7-ambient-resurface'
+import * as tutorPage from './tutor-page'
 import * as l11 from './l11-template-builder'
 import * as l12 from './l12-device-discovery'
 import * as l13 from './l13-a2-databases'
@@ -95,18 +97,26 @@ import * as l7g from './l7g-exposure'
 import * as a16ib from './a16-idea-inbox'
 import * as l7d from './l7d-resurface'
 import * as l7f from './l7f-observed'
+import * as l14b from './l14b-graph-history-empty'
 
 import * as a7 from './a7-history-settings'
 import * as l11bsr from './l11b-share-reach'
 import * as l15sec from './l15-security-settings'
 import * as l15badm from './l15b-admin-console'
 import * as l11an from './l11-access-notice'
+import * as quotesLib from './quotes-library'
 import * as remedial from './remedial-panel'
 import * as rfgRetrieval from './rfg-retrieval-page'
 import * as quotesLib from './quotes-library'
 import * as c6 from './c6-platform-server'
+import * as c1 from './c1-capture-intake'
+import * as l6b from './l6b-reading-panels'
+import * as t5 from './t5-platform-edges'
+import * as transportPanel from './transport-panel'
 
 export const LANE_FILES = {
+  't7-ambient-resurface': t7,
+  'tutor-page': tutorPage,
   'l11b-share-reach': l11bsr,
   'l15-security-settings': l15sec,
   'l15b-admin-console': l15badm,
@@ -134,6 +144,7 @@ export const LANE_FILES = {
   'l6c-capture-surfaces': l6c,
   'l6x-excerpts': l6x,
   'l7-forms-export': l7,
+  'l14b-graph-history-empty': l14b,
   'l8-platform-a11y': l8,
   'l8e-perf': l8e,
   'l9-courses-social': l9,
@@ -203,10 +214,15 @@ export const LANE_FILES = {
   'a16-offline-use': a16o,
   'l34-card-browser-bulk': l34,
   'l11-access-notice': l11an,
+  'quotes-library': quotesLib,
   'remedial-panel': remedial,
   'rfg-retrieval-page': rfgRetrieval,
   'quotes-library': quotesLib,
   'c6-platform-server': c6,
+  'c1-capture-intake': c1,
+  'l6b-reading-panels': l6b,
+  't5-platform-edges': t5,
+  'transport-panel': transportPanel,
 } as const
 
 export const LANE_EN: Record<string, string> = Object.assign(
