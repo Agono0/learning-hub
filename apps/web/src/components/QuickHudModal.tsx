@@ -1,9 +1,27 @@
 'use client'
 
-import React, { useEffect, useState, useRef } from 'react'
-import { Brain, Check, Command, Eye, Inbox, Layout, Search, Sparkles, X, Zap } from 'lucide-react'
+import React, { useEffect, useMemo, useState, useRef } from 'react'
+import {
+  Brain,
+  Check,
+  Command,
+  Eye,
+  Inbox,
+  Layout,
+  Mic,
+  Search,
+  Sparkles,
+  Square,
+  X,
+  Zap,
+} from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
 import { getEmbeddingEngine } from '@/lib/embeddings-client'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+import { DICTATION_MAX_CHARS, dictationLang } from '@learning-hub/core/capture/dictation'
+import { createDictation, type DictationSession } from '@/lib/dictation'
+import { VoiceConsentDialog } from './capture/VoiceConsentDialog'
+import { readStoredSetting, useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { IconButton } from '@/ui'
 
 export type HudStyle = 'spotlight' | 'tray' | 'palette'
@@ -38,13 +56,28 @@ export function QuickHudModal() {
   const [captureUrl, setCaptureUrl] = useState('')
   const [captureSuccess, setCaptureSuccess] = useState(false)
 
+  // Dictation state. The transcript lands in the capture field as editable text; it is never
+  // saved on its own, so the learner still presses Capture (spec 18.71 WHS-003 rule 1).
+  const [dictating, setDictating] = useState(false)
+  const [dictationError, setDictationError] = useState<string | null>(null)
+  const [dictationTrimmed, setDictationTrimmed] = useState(0)
+  const dictationRef = useRef<DictationSession | null>(null)
+  const captureTextRef = useRef('')
+  captureTextRef.current = captureText
+  const locale = useStoredSetting<string>('language.locale')
+  // One stored answer for the microphone, shared by every dictation engine. Nothing here opens the
+  // microphone until it says granted, so a learner is told before their voice can leave the device.
+  const consentGranted = useStoredSetting<string>('voice.speech-consent') === 'granted'
+  const [consentOpen, setConsentOpen] = useState(false)
+  const { t } = useMemo(() => createTranslator(locale), [locale])
+
   // Semantic Search state
   const [searchQuery, setSearchQuery] = useState('')
   const [searchResults, setSearchResults] = useState<SemanticResult[]>([])
   const [searchLoading, setSearchLoading] = useState(false)
   const [searchHint, setSearchHint] = useState<string | null>(null)
 
-  const captureInputRef = useRef<HTMLInputElement>(null)
+  const captureInputRef = useRef<HTMLTextAreaElement>(null)
   const searchInputRef = useRef<HTMLInputElement>(null)
 
   // Listen for global shortcut (Ctrl+Shift+Space or CustomEvent)
@@ -132,8 +165,62 @@ export function QuickHudModal() {
     return () => window.removeEventListener('keydown', handleReviewKey)
   }, [isOpen, activeTab, dueCards, cardIdx, revealed])
 
-  const handleCaptureSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
+  // A microphone is only offered while the capture tab is open; closing the HUD or switching tabs
+  // stops it so the browser's recording indicator goes off.
+  useEffect(() => {
+    if (!isOpen || activeTab !== 'capture') dictationRef.current?.stop()
+  }, [isOpen, activeTab])
+
+  const toggleDictation = () => {
+    if (dictating) {
+      dictationRef.current?.stop()
+      return
+    }
+    setDictationError(null)
+    if (!consentGranted) {
+      // Asked before the recogniser exists, not while it is listening.
+      setConsentOpen(true)
+      return
+    }
+    startDictation()
+  }
+
+  const startDictation = () => {
+    setDictationTrimmed(0)
+    const session = createDictation({
+      lang: dictationLang(locale, typeof navigator === 'undefined' ? 'en' : navigator.language),
+      // Read again on every start, so a revoke stops the very next press.
+      hasConsent: () => readStoredSetting<string>('voice.speech-consent') === 'granted',
+      handlers: {
+        currentText: () => captureTextRef.current,
+        onText: ({ text, removedChars }) => {
+          captureTextRef.current = text
+          setCaptureText(text)
+          if (removedChars > 0) setDictationTrimmed(removedChars)
+        },
+        onListening: setDictating,
+        onFailure: (failure) => setDictationError(t(failure.template)),
+      },
+    })
+    dictationRef.current = session
+    session.start()
+  }
+
+  const answerConsent = (granted: boolean) => {
+    writeStoredSetting('voice.speech-consent', granted ? 'granted' : 'declined')
+    setConsentOpen(false)
+    if (granted) startDictation()
+    else setDictationError(t('capture.dictation.consentRequired'))
+  }
+
+  const revokeConsent = () => {
+    dictationRef.current?.stop()
+    writeStoredSetting('voice.speech-consent', 'declined')
+    setConsentOpen(false)
+    setDictationError(t('capture.dictation.consentRequired'))
+  }
+
+  const submitCapture = async () => {
     if (!captureText.trim()) return
 
     const res = await apiSend<{ ok: boolean }>('/api/hud/capture', 'POST', {
@@ -142,11 +229,18 @@ export function QuickHudModal() {
     })
 
     if (res.ok) {
+      captureTextRef.current = ''
       setCaptureText('')
       setCaptureUrl('')
+      setDictationTrimmed(0)
       setCaptureSuccess(true)
       setTimeout(() => setCaptureSuccess(false), 2000)
     }
+  }
+
+  const handleCaptureSubmit = (e: React.FormEvent) => {
+    e.preventDefault()
+    void submitCapture()
   }
 
   const handleSemanticSearch = async (e: React.FormEvent) => {
@@ -363,15 +457,72 @@ export function QuickHudModal() {
 
           {activeTab === 'capture' && (
             <form onSubmit={handleCaptureSubmit} className="space-y-3">
+              {consentOpen && !consentGranted && (
+                <VoiceConsentDialog
+                  engine="webspeech"
+                  onAnswer={(reply) => answerConsent(reply === 'granted')}
+                />
+              )}
+
               <div className="space-y-1">
-                <input
+                <textarea
                   ref={captureInputRef}
-                  type="text"
+                  rows={2}
                   placeholder="Capture quick thought, note, or fact…"
                   value={captureText}
                   onChange={(e) => setCaptureText(e.target.value)}
-                  className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-body placeholder:text-faint focus:border-(--ac-strong) focus:outline-none dark:border-(--hub-border) dark:bg-(--hub-sunken) dark:text-neutral-100"
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' && !e.shiftKey) {
+                      e.preventDefault()
+                      void submitCapture()
+                    }
+                  }}
+                  className="w-full resize-y rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-body placeholder:text-faint focus:border-(--ac-strong) focus:outline-none dark:border-(--hub-border) dark:bg-(--hub-sunken) dark:text-neutral-100"
                 />
+
+                <div className="flex items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    onClick={toggleDictation}
+                    aria-pressed={dictating}
+                    className={`flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors ${
+                      dictating
+                        ? 'border-rose-500/60 bg-rose-600/10 text-rose-600 dark:text-rose-400'
+                        : 'border-neutral-300 text-secondary hover:text-strong dark:border-(--hub-border)'
+                    }`}
+                  >
+                    {dictating ? <Square className="h-3 w-3" /> : <Mic className="h-3 w-3" />}
+                    {dictating ? t('capture.dictation.listening') : t('capture.dictation.start')}
+                  </button>
+                  {consentGranted && !dictating && (
+                    <button
+                      type="button"
+                      onClick={revokeConsent}
+                      className="rounded px-1 text-[11px] text-faint underline hover:text-secondary"
+                    >
+                      {t('capture.dictation.consentRevoke')}
+                    </button>
+                  )}
+                  {dictating && (
+                    <span className="flex-1 text-[11px] text-faint">
+                      {t('capture.dictation.leavesDevice')}
+                    </span>
+                  )}
+                  {dictationTrimmed > 0 && !dictating && (
+                    <span className="flex-1 text-[11px] text-faint">
+                      {t('capture.dictation.trimmed', {
+                        limitChars: DICTATION_MAX_CHARS,
+                        removedChars: dictationTrimmed,
+                      })}
+                    </span>
+                  )}
+                </div>
+
+                {dictationError && (
+                  <p role="status" className="text-[11px] text-status-danger-text">
+                    {dictationError}
+                  </p>
+                )}
               </div>
 
               <div className="flex gap-2">

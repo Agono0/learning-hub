@@ -83,6 +83,11 @@ export function trashNoteKey(): string {
   return 'l6.delete.trashNote'
 }
 
+/** The values the trash note names, so the number is not written into the sentence. */
+export function trashNoteParams(): { days: number } {
+  return { days: TRASH_DAYS }
+}
+
 export function sourceGoneNoteKey(): string {
   return 'l6.delete.sourceGone'
 }

@@ -4,6 +4,7 @@ import {
   keepAwakeActive,
   keepAwakeState,
   keepAwakeStateKey,
+  keepAwakeStateParams,
 } from '../src/reading/keep-awake'
 
 describe('keeping the screen on', () => {
@@ -40,5 +41,12 @@ describe('keeping the screen on', () => {
   it('names each state for the switch', () => {
     expect(keepAwakeStateKey('held')).toBe('l6.reader.keepAwake.held')
     expect(keepAwakeStateKey('released-idle')).toBe('l6.reader.keepAwake.released-idle')
+  })
+})
+
+describe('the idle message names its limit as a value, not in the sentence', () => {
+  it('passes the idle limit in minutes for the idle state only', () => {
+    expect(keepAwakeStateParams('released-idle')).toEqual({ minutes: 30 })
+    expect(keepAwakeStateParams('held')).toBeUndefined()
   })
 })

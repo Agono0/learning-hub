@@ -5,6 +5,6 @@ import { orphanReport } from '../_reports'
 
 /** GET /api/pages/graph/orphans?workspaceId=  pages with no links in or out. */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
-  return Response.json(orphanReport(pageScope(req)))
+  requirePrincipal(req, { allowMember: true })
+  return Response.json(orphanReport(pageScope(req, 'content.read')))
 })

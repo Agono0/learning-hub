@@ -105,6 +105,7 @@ export const en: Record<string, string> = {
   'database.merge.similarTitle': 'Similar title',
   'database.button.unavailable': 'This button action is not available yet',
   'database.button.unsafe': 'This button has no usable web address',
+  'database.filters.either': 'Either',
 }
 export const ar: Record<string, string> = {
   ...Object.fromEntries(
@@ -152,4 +153,5 @@ export const ar: Record<string, string> = {
   'database.merge.similarTitle': 'عنوان مشابه',
   'database.button.unavailable': 'إجراء هذا الزر غير متاح بعد',
   'database.button.unsafe': 'لا يحتوي هذا الزر على عنوان ويب صالح',
+  'database.filters.either': 'أي منهما',
 }

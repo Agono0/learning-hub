@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { rebuild } from '../src/private-vault/secret-shares'
 import {
   SHARE_SPLIT_LIMITS,
   SPLIT_DEFAULT_COUNT,
@@ -7,7 +8,6 @@ import {
   SPLIT_MIN_PARTS,
   inspectedSplit,
   lostShare,
-  rebuild,
   shareOutsideTheWorkspace,
   shareSplitLimits,
   splitSecret,

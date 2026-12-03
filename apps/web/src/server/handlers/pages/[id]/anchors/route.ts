@@ -10,7 +10,7 @@ type Context = { params: Promise<{ id: string }> }
  * Headings list the first of each text (the one a link resolves to); blocks carry the id a `#^ID` link uses.
  */
 export const GET = withRoute(async (req: Request, ctx: Context) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params
-  return pageAction(() => Response.json(storedPageAnchors(id, pageScope(req))))
+  return pageAction(() => Response.json(storedPageAnchors(id, pageScope(req, 'content.read'))))
 })

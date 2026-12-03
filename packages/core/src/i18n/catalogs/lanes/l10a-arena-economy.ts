@@ -158,6 +158,26 @@ export const en: Record<string, string> = {
   'arena.format.occlusion': 'Graze',
   'arena.format.occlusionHelp':
     'Hard occlusion answers counter 1 point softer — you saw the shape.',
+  'arena.guardian.warden.name': 'The Warden',
+  'arena.guardian.warden.tagline': 'A measured duel. The baseline guardian.',
+  'arena.guardian.colossus.name': 'The Colossus',
+  'arena.guardian.colossus.tagline':
+    'Plated: blocks 3 damage from every strike — combos pierce armor best. Harsher misses, a tighter crit window.',
+  'arena.guardian.shade.name': 'The Shade',
+  'arena.guardian.shade.tagline':
+    'Flicker: every third round its form slips and your strike lands half. Chips you even on Hard, forgives slower crits.',
+  'arena.modifier.swiftStrikes.name': 'Swift Strikes',
+  'arena.modifier.swiftStrikes.description':
+    'A wider crit window today: fast, sure answers land criticals more easily.',
+  'arena.modifier.brittleGuard.name': 'Brittle Guard',
+  'arena.modifier.brittleGuard.description':
+    'One less shield charge, and combos repair shields later than usual.',
+  'arena.modifier.heavyAir.name': 'Heavy Air',
+  'arena.modifier.heavyAir.description':
+    'Counters hit 25% harder, and every strike starts one point weaker.',
+  'arena.modifier.focusFlow.name': 'Focus Flow',
+  'arena.modifier.focusFlow.description':
+    'Combos grow 5% faster, but the crit window tightens slightly.',
 }
 
 export const ar: Record<string, string> = {
@@ -312,4 +332,22 @@ export const ar: Record<string, string> = {
   'arena.format.clozeHelp': 'الضربات الحاسمة في الفراغات تضيف ضررين — تنغلق الفجوة.',
   'arena.format.occlusion': 'الاحتكاك',
   'arena.format.occlusionHelp': 'إجابات الاحتكاك الصعبة يخفّ ردّها بنقطة — لقد رأيت الشكل.',
+  'arena.guardian.warden.name': 'الحارس',
+  'arena.guardian.warden.tagline': 'نزال محسوب. الحارس الأساسي.',
+  'arena.guardian.colossus.name': 'العملاق',
+  'arena.guardian.colossus.tagline':
+    'مدرَّع: يصدّ ٣ من كل ضربة — والسلاسل تخترق الدرع أفضل. الإخفاقات أقسى ونافذة الحسم أضيق.',
+  'arena.guardian.shade.name': 'الظل',
+  'arena.guardian.shade.tagline':
+    'وميض: في كل ثالث جولة ينزلق شكله فتصيب ضربتك بالنصف. ينهشك حتى على الصعب، ويتسامح مع الحسم المتأخر.',
+  'arena.modifier.swiftStrikes.name': 'ضربات سريعة',
+  'arena.modifier.swiftStrikes.description':
+    'نافذة حسم أوسع اليوم: الإجابات السريعة الواثقة تصيب الحسم بسهولة أكبر.',
+  'arena.modifier.brittleGuard.name': 'درع هشّ',
+  'arena.modifier.brittleGuard.description':
+    'شحنة درع أقل، والسلاسل ترمّم الدروع متأخرة عن المعتاد.',
+  'arena.modifier.heavyAir.name': 'هواء ثقيل',
+  'arena.modifier.heavyAir.description': 'الردود تضرب أقوى بـ٢٥٪، وكل ضربة تبدأ أضعف بنقطة.',
+  'arena.modifier.focusFlow.name': 'انسياب التركيز',
+  'arena.modifier.focusFlow.description': 'السلاسل تنمو أسرع بـ٥٪، لكن نافذة الحسم تضيق قليلًا.',
 }
