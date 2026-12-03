@@ -53,6 +53,7 @@ the clone afterwards.
 | `npm run lint`                                                 | ESLint over the tree                                                    | No type graph; cheap.                                                                      |
 | `npm run format:check`                                         | Prettier (`printWidth` 100)                                             | Also cheap, and the usual reason a docs-only PR is red.                                    |
 | `npm run gate:project -- <dir> <name=pattern> …`               | the same script, through npm                                            | The `--` is what passes the project and partitions through to the script.                  |
+| `node scripts/cross-branch-collisions.mjs <ref> <ref> …`       | two fetched branches: same migration number or same table claimed twice | Reads refs already in the clone; no network, no credentials. Exit 0 clean, 1 needs a decision, 2 usage, 3 did-not-look. |
 
 An exit code from that script means one thing. **1** is a red tree. **2** is a run that does not speak
 for the tree - a project file no partition covered, or one file listed in two partitions - with no type
