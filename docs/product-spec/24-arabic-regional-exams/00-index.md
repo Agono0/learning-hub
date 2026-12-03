@@ -4,6 +4,12 @@ Baseline checked at commit 37105ab. `[x]` exists, `[~]` partial, `[ ]` not built
 
 This folder covers exam systems for Arabic-first learners and regional exam formats: configurable exam profiles, exam simulation lifecycle and states, Arabic-specific grading rules (diacritics policy), Arabic input methods inside exams, regional exam calendars, and offline exam packs. Folder 10 owns cards and the FSRS scheduler; folder 19 owns study planning; folder 20 owns courses and LMS. This folder owns the exam as a regional, Arabic-first product surface.
 
+## What the depth series is
+
+The numbered depth files (`100`-`1180`, 1072 files, 6432 entries) are unbuilt proposal text. No entry in them carries a baseline beyond `[ ] not built`, and none carries a module-and-line pointer, so there is nothing in them to verify against the tree. Their headers claim a repository check at commits `173cec54` and `faa32d6c`, both from 30 November 2026, which is stale.
+
+The evidence for what exists in this folder is the hundred files numbered `00`-`99` - this index and the numbered specifications - whose baselines mark `[x]` exists, `[~]` partial or `[ ]` not built and name the symbol or module the entry is about. They are not a line-level audit; the module-and-line anchors are in the "What the repo has today" section below. The depth series is archived at `docs/spec/archive/24-depth-proposal/` and is not part of this folder's auditable surface.
+
 ## What the repo has today (verified 37105ab)
 
 - `packages/core/src/exam-prep/model.ts` and `plan.ts`: a day-by-day review plan toward an exam date (`planExamPrep`), with `PREP_DEFAULTS` (perDay 30, minGain 0.01, maxReviewsPerCard 3, maxCards 4000, maxCardsCeiling 8000, maxHorizonDays 366, maxCardDays 300000) and `PREP_ASSUMPTIONS`. Nothing here assembles or grades an exam.

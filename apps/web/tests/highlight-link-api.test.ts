@@ -2,11 +2,14 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, it } from 'vitest'
+import { ownerHeaders } from './helpers/principal'
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'hlinkapi-')), 'db.sqlite')
+// The handler calls requirePrincipal first (family guard rule), so the suite runs as the real
+// paired owner: only the cookie is added, the actor stays genuine.
 const call = (method: string, body: unknown) =>
   new Request('http://localhost/api/reading/highlights', {
     method,
-    headers: { 'content-type': 'application/json' },
+    headers: { 'content-type': 'application/json', ...ownerHeaders() },
     body: JSON.stringify(body),
   })
 it('adds a manual highlight, links a card, edits the note and keeps triage working', async () => {
