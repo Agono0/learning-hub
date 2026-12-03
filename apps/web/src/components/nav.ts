@@ -538,6 +538,12 @@ export const NAV: NavGroup[] = [
       { href: '/automations', label: 'Automations', icon: Zap, shortLabel: 'Automate' },
       { href: '/sites', label: 'Sites', icon: Globe, shortLabel: 'Sites' },
       { href: '/exports', label: 'Exports', icon: FileDown },
+      {
+        href: '/courses/authoring/import',
+        label: 'Syllabus check',
+        icon: FileCheck,
+        shortLabel: 'Syllabus',
+      },
       { href: '/backup', label: 'Backup', icon: DatabaseBackup },
       { href: '/notifications', label: 'Notifications', icon: BellRing },
       { href: '/permissions', label: 'Permissions', icon: LockKeyhole },
