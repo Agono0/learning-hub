@@ -131,7 +131,6 @@ export * from './backup-code'
 // names that were here first keep their meaning (Tombstone from the conflicts module, the export
 // secret field); this lane's versions stay reachable from './key-destroy' and './data-export'.
 export { type Tombstone } from './conflicts'
-export { type exportRecord } from './form-response'
 export { resumeFrom } from './offline'
 
 // Names that more than one module here exports. Each is named explicitly from the module this barrel
@@ -186,3 +185,19 @@ export { SPACE_LIMITS, USAGE_CATEGORIES, usageView, type UsageRow } from './spac
 // secretField is declared by both phone-keyboard and secret-field; secret-field had it first.
 export { secretField } from './secret-field'
 export * from './item-links'
+export * from './encrypted-inbox'
+export * from './vault-export'
+export * from './pasted-key'
+export * from './clock-window'
+export * from './large-file'
+export * from './key-derivation-wait'
+export * from './encrypted-name'
+
+// CLOCK_LIMITS is declared by clock-trust and clock-window; clock-trust had it first.
+export { CLOCK_LIMITS } from './clock-trust'
+
+export { EXPORT_BATCH_SIZE } from './data-export'
+
+export { clockLimits } from './clock-trust'
+
+export { exportRecord } from './data-export'

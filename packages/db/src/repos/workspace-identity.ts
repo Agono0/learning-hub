@@ -7,10 +7,10 @@
  */
 import { and, eq } from 'drizzle-orm'
 import {
-  checkDisplayName,
+  captureCheckDisplayName,
   roleCan,
-  workspaceIdentity,
-  type WorkspaceIdentity,
+  captureWorkspaceIdentity,
+  type CaptureWorkspaceIdentity,
 } from '@learning-hub/core/workspace'
 import { getDb, type LearningHubDB } from '../index'
 import { ValidationError } from '../review-service'
@@ -25,18 +25,18 @@ function loadWorkspace(db: LearningHubDB, workspaceId: string) {
 export function readIdentity(
   input: { workspaceId: string },
   opts: { db?: LearningHubDB } = {},
-): WorkspaceIdentity {
+): CaptureWorkspaceIdentity {
   const ws = loadWorkspace(opts.db ?? getDb(), input.workspaceId)
-  return workspaceIdentity({ name: ws.name, slug: ws.slug })
+  return captureWorkspaceIdentity({ name: ws.name, slug: ws.slug })
 }
 
 export function renameWorkspace(
   input: { workspaceId: string; actorId: string; name: unknown },
   opts: { db?: LearningHubDB; now?: string } = {},
-): { identity: WorkspaceIdentity; changed: boolean } {
+): { identity: CaptureWorkspaceIdentity; changed: boolean } {
   const db = opts.db ?? getDb()
   const now = opts.now ?? new Date().toISOString()
-  const checked = checkDisplayName(input.name)
+  const checked = captureCheckDisplayName(input.name)
   if (!checked.ok) throw new ValidationError(checked.reason)
   return db.transaction((tx) => {
     const t = tx as unknown as LearningHubDB
@@ -59,7 +59,7 @@ export function renameWorkspace(
       throw new ValidationError('your role does not include "settings.workspace"')
     }
     if (ws.name === checked.name) {
-      return { identity: workspaceIdentity({ name: ws.name, slug: ws.slug }), changed: false }
+      return { identity: captureWorkspaceIdentity({ name: ws.name, slug: ws.slug }), changed: false }
     }
     t.update(workspaces).set({ name: checked.name }).where(eq(workspaces.id, ws.id)).run()
     t.insert(workspaceAuditLog)
@@ -73,6 +73,6 @@ export function renameWorkspace(
         at: now,
       })
       .run()
-    return { identity: workspaceIdentity({ name: checked.name, slug: ws.slug }), changed: true }
+    return { identity: captureWorkspaceIdentity({ name: checked.name, slug: ws.slug }), changed: true }
   })
 }
