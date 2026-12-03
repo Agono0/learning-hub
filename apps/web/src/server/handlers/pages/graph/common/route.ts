@@ -90,15 +90,15 @@ function pairView(workspaceId: string, from: string, to: string) {
 }
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
-  const workspaceId = pageScope(req)
+  requirePrincipal(req, { allowMember: true })
+  const workspaceId = pageScope(req, 'content.read')
   const query = readQuery(req, querySchema)
   return Response.json(pairView(workspaceId, query.from, query.to))
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
-  const workspaceId = pageScope(req)
+  requirePrincipal(req, { allowMember: true })
+  const workspaceId = pageScope(req, 'content.edit')
   const body = await readJson(req, acceptSchema)
   const view = pairView(workspaceId, body.from, body.to)
   const suggestion = view.bridges.find((row) => row.id === body.bridge)

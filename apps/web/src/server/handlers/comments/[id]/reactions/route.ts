@@ -4,24 +4,21 @@
  */
 import { z } from 'zod'
 import { aggregateReactions } from '@learning-hub/core/comments/index'
-import {
-  getCommentWorkspace,
-  listCommentReactions,
-  reactToComment,
-} from '@learning-hub/db'
+import { getCommentWorkspace, listCommentReactions, reactToComment } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { LOCAL_ACTOR_ID, notFound, pageScope, refuse } from '../../../pages/_collab'
+import { notFound, pageScope, refuse } from '../../../pages/_collab'
 
 type Context = { params: Promise<{ id: string }> }
 
 const schema = z.object({ emoji: z.string().min(1).max(8) }).strict()
 
 export const GET = withRoute(async (req: Request, ctx: Context) => {
-  requirePrincipal(req)
+  // LH-AUTH: the viewer is the principal, so "did I react" answers for whoever asked.
+  const principal = requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params
   if (!id) notFound('Comment')
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.comment')
   if (getCommentWorkspace(id) !== workspaceId) notFound('Comment')
   const rows = listCommentReactions([id])
   return Response.json({
@@ -29,22 +26,23 @@ export const GET = withRoute(async (req: Request, ctx: Context) => {
     reactions: aggregateReactions({
       rows,
       commentId: id,
-      viewerId: LOCAL_ACTOR_ID,
+      viewerId: principal.actorId,
       custom: [],
     }),
   })
 })
 
 export const POST = withRoute(async (req: Request, ctx: Context) => {
-  requirePrincipal(req)
+  // LH-AUTH: a reaction is the principal's, not the local user's.
+  const principal = requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params
   if (!id) notFound('Comment')
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.comment')
   if (getCommentWorkspace(id) !== workspaceId) notFound('Comment')
   const input = await readJson(req, schema)
   const toggle = reactToComment({
     commentId: id,
-    userId: LOCAL_ACTOR_ID,
+    userId: principal.actorId,
     emoji: input.emoji,
     canReact: true,
   })
@@ -54,6 +52,6 @@ export const POST = withRoute(async (req: Request, ctx: Context) => {
     ok: true,
     action: toggle.action,
     notifyAuthor: toggle.notifyAuthor,
-    reactions: aggregateReactions({ rows, commentId: id, viewerId: LOCAL_ACTOR_ID }),
+    reactions: aggregateReactions({ rows, commentId: id, viewerId: principal.actorId }),
   })
 })
