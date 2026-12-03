@@ -187,6 +187,8 @@ Evidence levels, kept apart:
 
 - RFG-101 (folder 55, the retrieval forgetting page): claimed by implementer F (lh-impl-6), in this PR. Scope: rule 4, a failed deck list is shown with a retry instead of being swallowed (the copy is in the new `rfg-retrieval-page` lane, EN and AR). Rules 1 to 3 and the audit error path already ship on main. The plan action in the baseline is not in this PR.
 
+
+
 ## Claim: TRW-102 (implementer F, lh-impl-6), 2026-12-03
 
 - TRW-102 (folder 64, the windowed task list): claimed by implementer F (lh-impl-6), in this PR. Scope: the scroll container takes keyboard focus (rule 4). Rules 1 to 3 and the list and position semantics already ship on main and are covered by `apps/web/tests/windowed-list-a11y.test.ts`; the entry's baseline is stale on those. Focus survival on unmount (rule 5) is not in this PR.
