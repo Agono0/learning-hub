@@ -3,6 +3,8 @@
  * @description The one way apps/web builds a translator. Digits come from the stored
  * `language.numerals` preference, so a number written into a message uses the same numbering
  * system as every number the app formats on its own, and digits and separators always agree.
+ * When the preference is unset (the 'auto' default) the output is byte-identical to a translator
+ * built without the option.
  *
  * `createTranslator` is pure and store-free (core cannot read the settings store), so it takes the
  * preference as an input. Nothing in apps/web calls it directly: `scripts/check-translator-
@@ -33,13 +35,19 @@ export function createAppTranslator(
   } = {},
 ): Translator {
   const grouping = options.grouping ?? false
+  // 'auto' is the registry default, the value a reader who never set the preference has. It leaves
+  // the option out, so createTranslator behaves exactly as it did before this factory existed
+  // (numbers written as String() does: Latin, ungrouped). Only an explicit 'latn' or 'arab' changes
+  // how a message writes a number. A new call site cannot forget the preference, and no screen
+  // changes its digits for a reader who has not chosen one.
+  const chosen = numerals === 'latn' || numerals === 'arab' ? numerals : undefined
   if (options.catalogs) {
-    return createTranslator(locale, options.catalogs, { numerals, grouping })
+    return createTranslator(locale, options.catalogs, { numerals: chosen, grouping })
   }
   const key = `${locale}\u0000${numerals}\u0000${grouping}`
   let hit = cache.get(key)
   if (!hit) {
-    hit = createTranslator(locale, undefined, { numerals, grouping })
+    hit = createTranslator(locale, undefined, { numerals: chosen, grouping })
     cache.set(key, hit)
   }
   return hit

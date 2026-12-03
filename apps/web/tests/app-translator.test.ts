@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { createTranslator } from '@learning-hub/core/i18n'
 import { createAppTranslator } from '../src/lib/app-translator'
 
 describe('createAppTranslator', () => {
@@ -26,5 +27,24 @@ describe('createAppTranslator', () => {
   it('takes a surface its own catalogs and still writes the chosen digits', () => {
     const tr = createAppTranslator('ar', 'arab', { catalogs: { ar: { k: 'عدد {n}' } } })
     expect(tr.t('k', { n: 5 })).toBe('عدد ٥')
+  })
+
+  it('is byte-identical to a translator built without the option when the preference is unset', () => {
+    const plain = createTranslator('ar')
+    const unset = createAppTranslator('ar', 'auto')
+    for (const count of [0, 5, 2026, 1290, 1.23456, -3, 1234567.891]) {
+      expect(unset.t('nearby.devices.lastResult', { count })).toBe(
+        plain.t('nearby.devices.lastResult', { count }),
+      )
+    }
+    const catalogs = { ar: { k: 'عدد {n}', p: '{n, plural, one {# صف} other {# صفوف}}' } }
+    for (const n of [1, 3, 1290, 2.5]) {
+      expect(createAppTranslator('ar', 'auto', { catalogs }).t('k', { n })).toBe(
+        createTranslator('ar', catalogs).t('k', { n }),
+      )
+      expect(createAppTranslator('ar', 'auto', { catalogs }).t('p', { n })).toBe(
+        createTranslator('ar', catalogs).t('p', { n }),
+      )
+    }
   })
 })
