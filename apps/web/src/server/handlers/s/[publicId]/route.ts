@@ -34,7 +34,15 @@ export const GET = withRoute(async (req: Request) => {
   const url = new URL(req.url)
   const path = url.searchParams.get('path')
   const now = Date.now()
-  const site = sitesRepo.readPublicSite(publicId, path && path.length > 0 ? path : null, now)
+  // The visitor's language is a query, never a redirect: a page with no
+  // counterpart in that language is served as it is and says it fell back.
+  const language = url.searchParams.get('lang')
+  const site = sitesRepo.readPublicSiteInLanguages(
+    publicId,
+    path && path.length > 0 ? path : null,
+    language,
+    now,
+  )
   if (!site) return siteMiss(req, publicId, path)
   const canonical = `${url.origin}/s/${publicId}${path ? `/${path}` : ''}`
   const meta = siteMeta({

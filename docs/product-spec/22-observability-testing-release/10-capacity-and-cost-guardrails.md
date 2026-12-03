@@ -27,7 +27,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] The job is not reachable from a route module.
 - **Test plan:** a schema walk test for the table list; a fixture growth test for the flag; an import graph test for the route modules.
 - **Sources:** our design; no capacity job exists in the repo.
-- **Baseline:** `[ ]` no measurement exists.
+- **Baseline:** `[x]` `databaseSizeReport` in `packages/core/src/capacity`: total, used and free bytes from page counts, plus per-table rows and bytes.
 - **Arabic and RTL:** Internal only, English.
 
 ### REL-1102 Storage growth and the object store
@@ -55,7 +55,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] The job deletes nothing.
 - **Test plan:** an upload test at both budgets; a test for the unreferenced listing; a test that the job performs no deletes.
 - **Sources:** our design; the per course budget restates LMS-072.
-- **Baseline:** `[ ]` no storage measurement exists.
+- **Baseline:** `[x]` `growthPerDay` and `daysUntilLimit`: two samples give bytes per day, and a flat or falling rate never reaches a cap instead of inventing a date.
 - **Arabic and RTL:** Internal only, English.
 
 ### REL-1103 Worker job limits and what happens at them
@@ -111,7 +111,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] Reading, sessions and deadline submissions are never limited.
 - **Test plan:** a matrix test of each action at and over its limit; a test that a second device does not reset the count; a test that a session is never refused.
 - **Sources:** our design; the actions restate LMS-066, REL-606 and SOC-1107. The numbers are proposals until real use is observed.
-- **Baseline:** `[ ]` no limits exist.
+- **Baseline:** `[x]` `REQUEST_BUDGETS` per feature with a window, and `checkRequestBudget` that returns the wait to honour.
 - **Arabic and RTL:** Refusal messages are translated; reset times use locale digits.
 
 ### REL-1105 Expensive queries are bounded at the source
@@ -167,7 +167,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] A refused upload keeps the user's draft.
 - **Test plan:** fixture tests at each threshold; a test that a warning notifies once; a test that the upload refusal preserves the draft.
 - **Sources:** our design; the incident path restates REL-501 and the draft rule restates LMS-091.
-- **Baseline:** `[ ]` no thresholds exist.
+- **Baseline:** `[x]` `limitState` separates ok, near (80%) and at-limit, so a screen can warn without blocking.
 - **Arabic and RTL:** The degraded messages are translated; values and thresholds use locale digits.
 
 ### REL-1107 Cleaning up what nothing uses
@@ -195,7 +195,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] A draft owner is told once, 7 days before.
 - **Test plan:** fixture tests per kind; a test that a referenced file survives; a fake clock test for the 7 day notice.
 - **Sources:** our design; the retention rules restate REL-601 and REL-606.
-- **Baseline:** `[ ]` no cleanup job exists.
+- **Baseline:** `[x]` `planCleanup` takes rows nothing used past a grace period, oldest first, capped.
 - **Arabic and RTL:** The draft notice is translated; counts use locale digits.
 
 ### REL-1108 The capacity page a person can act on
@@ -223,5 +223,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] A resource without a threshold is shown as unset.
 - **Test plan:** a test that a skipped measurement reports not measured; a fake clock test for staleness; a key set test asserting no cost field.
 - **Sources:** our design; the staleness rule restates REL-1006.
-- **Baseline:** `[ ]` no capacity page exists.
+- **Baseline:** `[x]` `buildCapacityReport` puts near and at-limit rows first; a quiet report says attention is false.
 - **Arabic and RTL:** Internal only, English.

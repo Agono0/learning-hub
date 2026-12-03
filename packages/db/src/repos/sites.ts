@@ -15,13 +15,18 @@ import {
   brokenBodyPlaceholder,
   maskExcludedLinks,
   newPagesSincePublish,
+  gapsAreClear,
+  resolvePageForLanguage,
   rewriteSiteImages,
   siteAssetPath,
   siteDatabaseWarnings,
   siteNavigation,
   siteSlug,
   siteTree,
+  switcherFor,
   thirdPartyRequests,
+  translationGaps,
+  type SwitcherState,
   type IncludedPage,
   type PublishedTable,
   type SiteDatabaseConfig,
@@ -202,6 +207,11 @@ export function createSite(
     theme: null,
     embedDomains: null,
     publicId: null,
+    // MSL-001: a new site declares no languages yet and has no primary one;
+    // the language screen sets them, and an empty list reads as "not declared"
+    // rather than as English.
+    languages: [],
+    primaryLanguage: '',
     publishedAt: null,
     unpublishedAt: null,
     createdAt: now,
@@ -418,8 +428,9 @@ export function deleteSite(id: string, db: LearningHubDB = getDb()): void {
 }
 
 /**
- * Replace the include list. Review markers survive for pages that stay in the list, because a
- * re-tick is not a re-check.
+ * Replace the include list. Review markers and language facts survive for pages that stay in the
+ * list, because a re-tick is not a re-check and is not a translation either: ticking one new page
+ * must never wipe the counterpart links the owner already made (spec 14.121).
  */
 export function setSitePages(
   id: string,
@@ -440,6 +451,7 @@ export function setSitePages(
       .all()
       .map((r) => [r.pageId, r]),
   )
+  const onSite = new Set(included.map((page) => page.pageId))
   withTransaction((tx) => {
     tx.delete(sitePages).where(eq(sitePages.siteId, id)).run()
     included.forEach((page, position) => {
@@ -454,6 +466,13 @@ export function setSitePages(
           verifiedAt: before?.verifiedAt ?? null,
           verifiedBy: before?.verifiedBy ?? null,
           reviewIntervalDays: before?.reviewIntervalDays ?? 180,
+          language: before?.language ?? '',
+          // A counterpart that left the site is not a counterpart any more.
+          counterpartPageId:
+            before?.counterpartPageId && onSite.has(before.counterpartPageId)
+              ? before.counterpartPageId
+              : null,
+          noTranslationNeeded: before?.noTranslationNeeded ?? false,
         })
         .run()
     })
@@ -1084,4 +1103,199 @@ export function setSitePageLanguage(
     .set(values)
     .where(and(eq(sitePages.siteId, siteId), eq(sitePages.pageId, pageId)))
     .run()
+}
+
+/** A site's declared languages, primary first. */
+export interface SiteLanguages {
+  languages: string[]
+  primaryLanguage: string
+}
+
+/** The language a site publishes in when the owner declared none: the theme's
+ * writing direction, which is the only language fact a pre-MSL site has. */
+function themeLanguage(site: SiteRow): string {
+  const theme = (site.theme ?? {}) as { language?: unknown }
+  return theme.language === 'ar' ? 'ar' : 'en'
+}
+
+/**
+ * Read a site's declared languages. An owner who declared nothing reads as one
+ * language, so the switcher has nothing to show and the gap list is silent:
+ * a single-language site must never be nagged about translations it never
+ * promised (MSL-001 rule 1).
+ */
+export function readSiteLanguages(siteId: string, db: LearningHubDB = getDb()): SiteLanguages {
+  const site = liveSite(siteId, db)
+  const declared = Array.isArray(site.languages)
+    ? site.languages.map((code) => String(code).trim().toLowerCase()).filter((code) => code !== '')
+    : []
+  const primaryLanguage = (site.primaryLanguage || declared[0] || themeLanguage(site))
+    .trim()
+    .toLowerCase()
+  const languages = [primaryLanguage, ...declared.filter((code) => code !== primaryLanguage)]
+  return { languages, primaryLanguage }
+}
+
+/**
+ * Declare a site's languages. The primary must be one of them, because the
+ * fallback has to be a language the site actually publishes in (MSL-001 rule 2).
+ */
+export function setSiteLanguages(
+  siteId: string,
+  input: { languages?: string[]; primaryLanguage?: string },
+  db: LearningHubDB = getDb(),
+): SiteLanguages {
+  const current = readSiteLanguages(siteId, db)
+  const declared =
+    input.languages !== undefined
+      ? input.languages.map((code) => String(code).trim().toLowerCase()).filter((c) => c !== '')
+      : current.languages
+  const unique = declared.filter((code, index) => declared.indexOf(code) === index)
+  const primary = (input.primaryLanguage ?? current.primaryLanguage).trim().toLowerCase()
+  if (unique.length > 0 && !unique.includes(primary))
+    throw new SiteError('conflict', 'The primary language must be one the site publishes in')
+  if (unique.length > 12) throw new SiteError('limit', 'A site publishes in at most 12 languages')
+  db.update(sites)
+    .set({
+      languages: unique.length > 0 ? unique : current.languages,
+      primaryLanguage: primary,
+      updatedAt: Date.now(),
+    })
+    .where(eq(sites.id, siteId))
+    .run()
+  return readSiteLanguages(siteId, db)
+}
+
+/** One page's language facts with its title, for the owner's settings sheet. */
+export interface SitePageLanguageRow extends SitePageLanguage {
+  title: string
+}
+
+/** What the owner's language sheet shows: the pages, and the pages still
+ * missing in each non-primary language (MSL-002). */
+export interface SiteLanguageReport {
+  languages: string[]
+  primaryLanguage: string
+  pages: SitePageLanguageRow[]
+  gaps: { language: string; name: string; pages: string[]; titles: string[] }[]
+  clear: boolean
+}
+
+/**
+ * The owner's language report. Gaps count only pages on the site that carry no
+ * counterpart in that language and were not marked as needing none, so a photo
+ * page leaves the list instead of nagging there forever (MSL-002 rule 2).
+ */
+export function siteLanguageReport(
+  siteId: string,
+  db: LearningHubDB = getDb(),
+): SiteLanguageReport {
+  const site = liveSite(siteId, db)
+  const { languages, primaryLanguage } = readSiteLanguages(siteId, db)
+  const titles = new Map(listStoredPages(site.workspaceId, true, db).map((p) => [p.id, p.title]))
+  const rows = listSitePageLanguages(siteId, db).map((row) => ({
+    ...row,
+    title: titles.get(row.pageId) ?? '',
+  }))
+  const gaps = translationGaps(rows, languages, primaryLanguage).map((gap) => ({
+    ...gap,
+    titles: gap.pages.map((pageId) => titles.get(pageId) ?? pageId),
+  }))
+  return { languages, primaryLanguage, pages: rows, gaps, clear: gapsAreClear(gaps) }
+}
+
+/** One language as a visitor's switcher offers it, with the page it leads to. */
+export interface PublicLanguageOption {
+  language: string
+  name: string
+  state: SwitcherState
+  /** The page this option leads to, or null when there is nothing to lead to. */
+  slug: string | null
+}
+
+export interface PublicSiteInLanguages extends PublicSite {
+  languages: PublicLanguageOption[]
+  /** True when the visitor asked for a language this page has no counterpart in
+   * and was served the page we do have instead (MSL-001 rule 3). */
+  languageFallback: boolean
+}
+
+/** The slug of every page on a site, keyed by page id, in site order. */
+function slugByPageId(site: SiteRow, db: LearningHubDB): Map<string, string> {
+  const titles = new Map(listStoredPages(site.workspaceId, true, db).map((p) => [p.id, p.title]))
+  const rows = db
+    .select()
+    .from(sitePages)
+    .where(eq(sitePages.siteId, site.id))
+    .orderBy(asc(sitePages.position))
+    .all()
+  return new Map(
+    rows.map((row) => [row.pageId, siteSlug(titles.get(row.pageId) ?? '', row.pageId)]),
+  )
+}
+
+/**
+ * One public page, with its language switcher and, when the visitor asked for a
+ * language with no counterpart here, the page we actually have flagged as a
+ * fallback rather than a silent substitution.
+ *
+ * The switcher is built from what is stored, never from what the owner meant:
+ * an option is available only when a counterpart page really exists in that
+ * language, so the render can grey the rest instead of dropping the visitor on
+ * the home page in another language.
+ */
+export function readPublicSiteInLanguages(
+  publicId: string,
+  slug: string | null,
+  requestedLanguage: string | null,
+  now: number,
+  db: LearningHubDB = getDb(),
+): PublicSiteInLanguages | null {
+  const base = readPublicSite(publicId, slug, now, db)
+  if (!base) return null
+  const site = siteByPublicId(publicId, db)
+  if (!site) return null
+  const { languages, primaryLanguage } = readSiteLanguages(site.id, db)
+  const pages = listSitePageLanguages(site.id, db)
+  const slugs = slugByPageId(site, db)
+  const pageIdBySlug = new Map([...slugs].map(([pageId, pageSlug]) => [pageSlug, pageId]))
+  const targetId = pageIdBySlug.get(base.page.slug) ?? pages[0]?.pageId
+  const target = pages.find((page) => page.pageId === targetId)
+  if (!target) return { ...base, languages: [], languageFallback: false }
+
+  let served = base
+  let servedPageId = target.pageId
+  let languageFallback = false
+  const wanted = (requestedLanguage ?? '').trim().toLowerCase()
+  // A single-language site has nothing to fall back from, so a stray ?lang= is ignored.
+  if (wanted !== '' && languages.includes(wanted) && wanted !== target.language) {
+    const resolved = resolvePageForLanguage({
+      page: target,
+      pages,
+      language: wanted,
+      primaryLanguage,
+    })
+    languageFallback = resolved.fallback
+    const otherSlug = slugs.get(resolved.pageId)
+    const other = otherSlug ? readPublicSite(publicId, otherSlug, now, db) : null
+    if (other && resolved.pageId !== target.pageId) {
+      served = other
+      servedPageId = resolved.pageId
+    }
+  }
+
+  const servedPage = pages.find((page) => page.pageId === servedPageId) ?? target
+  const options = switcherFor(servedPage, pages, languages).map((option) => ({
+    language: option.language,
+    name: option.name,
+    state: option.state,
+    slug: option.pageId ? (slugs.get(option.pageId) ?? null) : null,
+  }))
+  return {
+    ...served,
+    // An Arabic page reads right to left even when the site's theme says otherwise.
+    language: servedPage.language === 'ar' ? 'ar' : served.language,
+    languages: options,
+    languageFallback,
+  }
 }

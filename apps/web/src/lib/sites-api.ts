@@ -101,6 +101,34 @@ export interface SiteSummaryView {
   updatedAt: number
 }
 
+/** One language as the visitor's switcher offers it (spec 14.121 MSL-001). */
+export interface SiteLanguageOptionView {
+  language: string
+  /** The language's own name, never a translation of it. */
+  name: string
+  state: 'current' | 'available' | 'not_available'
+  /** The page this option leads to, or null when there is nothing to lead to. */
+  slug: string | null
+}
+
+/** One page's language facts, as the owner's settings sheet shows them. */
+export interface SiteLanguageRowView {
+  pageId: string
+  title: string
+  language: string
+  counterpartPageId: string | null
+  noTranslationNeeded: boolean
+}
+
+/** The owner's language report: declared languages, pages, and the gaps. */
+export interface SiteLanguageReportView {
+  languages: string[]
+  primaryLanguage: string
+  pages: SiteLanguageRowView[]
+  gaps: { language: string; name: string; pages: string[]; titles: string[] }[]
+  clear: boolean
+}
+
 export interface PublicSiteView {
   site: {
     publicId: string
@@ -122,6 +150,11 @@ export interface PublicSiteView {
       review: { state: string; verifiedAt: number | null; verifiedBy: string | null }
     }
     maskedTitles: string[]
+    /** The switcher, one option per declared language (spec 14.121). */
+    languages: SiteLanguageOptionView[]
+    /** True when the visitor asked for a language this page has no counterpart
+     * in and was served the page we do have instead. */
+    languageFallback: boolean
   }
   meta: { robots: string; referrer: string; canonical: string }
 }
@@ -191,8 +224,33 @@ export const sitesApi = {
       `/api/sites/${id}/pages/${pageId}/verify`,
       'POST',
     ).then((r) => r.page),
-  publicPage: (publicId: string, path?: string) =>
-    apiGet<PublicSiteView>(`/api/s/${publicId}`, path ? { path } : {}),
+  publicPage: (publicId: string, path?: string, language?: string) =>
+    apiGet<PublicSiteView>(`/api/s/${publicId}`, {
+      ...(path ? { path } : {}),
+      ...(language ? { lang: language } : {}),
+    }),
+  languages: (id: string) =>
+    apiGet<{ languages: SiteLanguageReportView }>(`/api/sites/${id}/languages`).then(
+      (r) => r.languages,
+    ),
+  setLanguages: (
+    id: string,
+    patch: {
+      languages?: string[]
+      primaryLanguage?: string
+      page?: {
+        pageId: string
+        language?: string
+        counterpartPageId?: string | null
+        noTranslationNeeded?: boolean
+      }
+    },
+  ) =>
+    apiSend<{ languages: SiteLanguageReportView }>(
+      `/api/sites/${id}/languages`,
+      'PATCH',
+      patch,
+    ).then((r) => r.languages),
   setDatabase: (id: string, databaseId: string, config: { viewId: string; columns: string[] }) =>
     apiSend<{ site: SiteView }>(`/api/sites/${id}/databases/${databaseId}`, 'PATCH', config).then(
       (r) => r.site,

@@ -194,6 +194,9 @@ jobs:
         if: needs.changes.outputs.check_api == 'true'
         run: npm run check:api
 
+      - name: Rule modules reach a reader surface (ratchet, shrink-only)
+        if: needs.changes.outputs.code == 'true'
+        run: npm run check:callers
       # The Arabic quality ratchet earns its keep on full runs, and a manual run is never a
       # merge gate, so a finding here is visible on every full run without blocking anyone.
       # Push runs stay exactly as they were. A ref that predates the script skips instead of
@@ -206,6 +209,12 @@ jobs:
           else
             echo "check:arabic is not defined on this ref; skipping the ratchet"
           fi
+      # The ratchet already existed and was already failing; nothing ran it, so the failure was
+      # invisible. It belongs in CI so a new physical-direction utility is red where a run can see
+      # it rather than only on the box of whoever happens to run it.
+      - name: Logical direction (no new physical left/right utilities)
+        if: needs.changes.outputs.code == 'true'
+        run: npm run check:direction
 
       # Only the squash subject (the PR title) reaches main, so the title is the
       # required gate. Per-commit headers are linted by the non-blocking
