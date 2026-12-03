@@ -132,3 +132,4 @@ packages/core/.spec-honesty/
 
 # ── Browser render harness (scripts/browser-render.mjs) ────────────────────
 .artifacts/
+apps/web/.render-preview/
