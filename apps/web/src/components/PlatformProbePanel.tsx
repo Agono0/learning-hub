@@ -17,7 +17,7 @@
 import { useState, type ReactNode } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { apiGet } from '@/lib/transport'
-import { Callout } from '@/ui'
+import { Callout } from '@/ui/Callout'
 
 interface RouteProbe {
   kind: 'match' | 'miss'
