@@ -33,6 +33,8 @@ import {
 } from '@learning-hub/core/blocks/index'
 import { codePointOffset, diffText, mapOffset, utf16Offset } from '@learning-hub/core/collab-merge'
 import { RowCursors } from '../../collab/RowCursors'
+import { EditHintChip } from '../../collab/EditHint'
+import { hintsByBlock } from '../../collab/edit-hints-view'
 import { useCollabSession } from '../../collab/useCollabSession'
 import { useLiveFlag } from '../../collab/useLiveFlag'
 import { useRemoteCursors } from '../../collab/useRemoteCursors'
@@ -751,6 +753,13 @@ export function BlockEditor({
     onRemoteText,
   })
   const cursors = useRemoteCursors({ workspaceId, pageId, enabled: liveFlag.live && loaded })
+  // Who else is in a row right now, as the soft hint COL-006 asks for. Advisory: it never blocks a
+  // keystroke and it is empty unless live editing is on and someone else is in the row.
+  const hints = hintsByBlock(cursors.cursors, {
+    selfUserId: cursors.self,
+    now: Date.now(),
+    visibleBlockIds: new Set(live.map((b) => b.id)),
+  })
   useEffect(
     () => () => {
       Object.values(persistTimers.current).forEach((id) => window.clearTimeout(id))
@@ -1057,6 +1066,7 @@ export function BlockEditor({
             t={t}
           />
         ) : null}
+        {block ? <EditHintChip hint={hints.get(block.id) ?? null} t={t} /> : null}
         {block ? (
           <div className="relative shrink-0">
             <button

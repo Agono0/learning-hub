@@ -82,7 +82,11 @@ function snapshot(pageId: string, selfId: string) {
         head: number
         updatedAt: number
       }
-      return cursorVisible(c, now) ? [{ userId: s.userId, tabId: s.tabId, ...c }] : []
+      // The state travels with the cursor: a viewer's state is clamped to viewing above, and a
+      // viewing participant never produces an edit hint (COL-006 rule 3).
+      return cursorVisible(c, now)
+        ? [{ userId: s.userId, tabId: s.tabId, state: s.state, ...c }]
+        : []
     })
   return {
     ok: true,
