@@ -21,6 +21,12 @@ export interface PublicField {
     min?: number
     max?: number
     maxOptions?: number
+    /** RSF-001: a number field with a scale is a rating, drawn as stars,
+     * numbers or a labeled bar. */
+    scale?: number
+    shape?: 'stars' | 'numbers' | 'bar'
+    lowLabel?: string
+    highLabel?: string
     /** FFM-005: shown only while this condition holds on the answers so far. */
     visibleWhen?: VisibilityCondition
   }
@@ -106,6 +112,12 @@ export function submitAnswers(
       continue
     }
     if (isEmpty(v)) continue
+    // RSF-001 rule 4: a rating answer carries its own scale, so the value is
+    // self-describing after any later scale edit.
+    if (f.type === 'number' && f.rules.scale) {
+      out[f.id] = { rating: Number(v), scale: f.rules.scale }
+      continue
+    }
     out[f.id] = f.type === 'number' ? Number(v) : v
   }
   return out

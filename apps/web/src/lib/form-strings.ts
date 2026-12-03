@@ -44,10 +44,16 @@ export interface FormStrings {
   uploadingName: (name: string) => string
   sendBlocked: string
   honeypotLabel: string
+  /** The credit line on the page footer (PMK-001); the owner's page, our name. */
+  madeWith: string
+  madeWithLink: string
   tooManyTries: string
   sendFailed: string
   checkAnswers: string
   uploadFailedNetwork: string
+  /** RSF-001: the rating row. One point, announced as "4 of 5". */
+  ratingPoint: (point: number, scale: number) => string
+  ratingScale: (scale: number) => string
   /** WSC-001: the welcome screen's start button when the owner wrote no label. */
   start: string
   limits: (maxFiles: number, maxBytes: number, types: string[]) => string
@@ -143,10 +149,16 @@ const en: FormStrings = {
   uploadingName: (n) => `Uploading ${n}`,
   sendBlocked: 'Send is available when every file is uploaded. Retry or remove a failed file.',
   honeypotLabel: 'Leave this empty',
+  // Attribution only, never 'powered by' (PMK-002 rule 1): a respondent
+  // must never think their answers go to the platform.
+  madeWith: 'Made with',
+  madeWithLink: 'Learning HUB',
   tooManyTries: 'Too many tries. Wait a moment and send again.',
   sendFailed: 'The form could not be sent. Your answers are still here, try again.',
   checkAnswers: 'The form could not be sent. Check your answers.',
   uploadFailedNetwork: 'The file could not be uploaded. Check your connection and retry.',
+  ratingPoint: (p, scale) => `${enNum(p)} of ${enNum(scale)}`,
+  ratingScale: (scale) => `Out of ${enNum(scale)}`,
   start: 'Start',
   bytes: (n) => sizeText(n, enNum, ['MB', 'KB', 'B']),
   limits: (f, b, types) =>
@@ -210,10 +222,14 @@ const ar: FormStrings = {
   uploadingName: (n) => `جارٍ رفع ${n}`,
   sendBlocked: 'يتوفر الإرسال بعد رفع كل الملفات. أعد المحاولة أو أزل الملف الذي فشل.',
   honeypotLabel: 'اتركه فارغًا',
+  madeWith: 'صُنع بـ',
+  madeWithLink: 'Learning HUB',
   tooManyTries: 'محاولات كثيرة. انتظر قليلًا ثم أرسل مرة أخرى.',
   sendFailed: 'تعذّر إرسال النموذج. إجاباتك ما زالت هنا، حاول مرة أخرى.',
   checkAnswers: 'تعذّر إرسال النموذج. راجع إجاباتك.',
   uploadFailedNetwork: 'تعذّر رفع الملف. تحقق من الاتصال وأعد المحاولة.',
+  ratingPoint: (p, scale) => `${arNum(p)} من ${arNum(scale)}`,
+  ratingScale: (scale) => `من أصل ${arNum(scale)}`,
   start: 'ابدأ',
   bytes: (n) => sizeText(n, arNum, arUnits),
   limits: (f, b, types) =>

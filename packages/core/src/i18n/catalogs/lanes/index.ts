@@ -56,8 +56,10 @@ import * as l11bv from './l11b-card-versions'
 import * as l11bs from './l11b-saved-selections'
 import * as a11m from './a11-calibration-panel'
 import * as l11bpr from './l11b-print'
+import * as l11bpub from './l11b-publish'
 import * as l11bcd from './l11b-card-draft'
 import * as l11bdc from './l11b-deck-color'
+import * as l11bdp from './l11b-deck-presets'
 import * as l11brp from './l11b-card-reports'
 import * as l11bp from './l11b-deck-pause'
 import * as l5d from './l5d-invites'
@@ -87,6 +89,7 @@ import * as a16ib from './a16-idea-inbox'
 import * as l7d from './l7d-resurface'
 import * as l7f from './l7f-observed'
 
+import * as a7 from './a7-history-settings'
 
 export const LANE_FILES = {
   'l1-editor-databases': l1,
@@ -141,7 +144,9 @@ export const LANE_FILES = {
   'l11b-planner-day': l11bpd,
   'l11b-card-versions': l11bv,
   'l11b-deck-color': l11bdc,
+  'l11b-deck-presets': l11bdp,
   'l11b-print': l11bpr,
+  'l11b-publish': l11bpub,
   'l11b-card-draft': l11bcd,
   'l11b-card-reports': l11brp,
   'l11b-saved-selections': l11bs,
@@ -171,6 +176,7 @@ export const LANE_FILES = {
   'l7d-resurface': l7d,
   'l7f-observed': l7f,
   'a16-maint': a16m,
+  'a7-history-settings': a7,
 } as const
 
 export const LANE_EN: Record<string, string> = Object.assign(
