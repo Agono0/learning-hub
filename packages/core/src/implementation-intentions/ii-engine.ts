@@ -380,7 +380,6 @@ export function instantiateTemplate(templateId: string, goal: string): IfThenPla
   const goalKey = hashString(goal).toString(36)
   return IfThenPlanSchema.parse({
     id: `plan-${templateId}-${goalKey}`,
-    id: `plan-${templateId}-${goalKey(goal)}`,
     goal,
     trigger: template.triggerFrame,
     triggerKind: template.triggerKind,

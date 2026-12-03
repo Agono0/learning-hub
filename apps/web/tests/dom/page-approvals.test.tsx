@@ -30,7 +30,8 @@ const status = (over: Record<string, unknown> = {}) => ({
   blocksPublish: true,
   ...over,
 })
-const rule = { requiredApprovals: 1, reviewerIds: ['local'], selfApproval: true }
+const ME = 'actor-me'
+const rule = { requiredApprovals: 1, reviewerIds: [ME], selfApproval: true }
 
 beforeEach(() => request.mockReset())
 afterEach(cleanup)
@@ -40,7 +41,7 @@ const mount = (readOnly = false) =>
 
 describe('PageApprovals', () => {
   it('says no approval is needed when the page has no rule', async () => {
-    request.mockResolvedValueOnce({ rule: null, status: status({ blocksPublish: false }) })
+    request.mockResolvedValueOnce({ me: ME, rule: null, status: status({ blocksPublish: false }) })
     mount()
     expect(await screen.findByText('approvals.ui.noRule')).toBeTruthy()
     expect(screen.queryByText('approvals.ui.approve')).toBeNull()
@@ -48,11 +49,12 @@ describe('PageApprovals', () => {
 
   it('lets a reviewer approve and reloads the state', async () => {
     request
-      .mockResolvedValueOnce({ rule, status: status() })
+      .mockResolvedValueOnce({ me: ME, rule, status: status() })
       .mockResolvedValueOnce({ ok: true })
       .mockResolvedValueOnce({
+        me: ME,
         rule,
-        status: status({ approved: ['local'], satisfied: true, blocksPublish: false }),
+        status: status({ approved: [ME], satisfied: true, blocksPublish: false }),
       })
     mount()
     fireEvent.click(await screen.findByText('approvals.ui.approve'))
@@ -67,7 +69,7 @@ describe('PageApprovals', () => {
   })
 
   it('needs a comment before a rejection can be sent', async () => {
-    request.mockResolvedValueOnce({ rule, status: status() })
+    request.mockResolvedValueOnce({ me: ME, rule, status: status() })
     mount()
     fireEvent.click(await screen.findByText('approvals.ui.reject'))
     const send = screen.getByText('approvals.ui.sendReject') as HTMLButtonElement
@@ -77,15 +79,15 @@ describe('PageApprovals', () => {
   })
 
   it('tells the author the page needs approval again after an edit', async () => {
-    request.mockResolvedValueOnce({ rule, status: status({ changedSinceApproval: true }) })
+    request.mockResolvedValueOnce({ me: ME, rule, status: status({ changedSinceApproval: true }) })
     mount()
     expect(await screen.findByText('approvals.ui.changed')).toBeTruthy()
   })
 
   it('shows no controls on a read-only page', async () => {
-    request.mockResolvedValueOnce({ rule, status: status() })
+    request.mockResolvedValueOnce({ me: ME, rule, status: status() })
     mount(true)
-    await screen.findByText('approvals.ui.reviewers {"names":"local"}')
+    await screen.findByText('approvals.ui.reviewers {"names":"actor-me"}')
     expect(screen.queryByText('approvals.ui.approve')).toBeNull()
     expect(screen.queryByText('approvals.ui.editRule')).toBeNull()
   })

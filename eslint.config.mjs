@@ -33,6 +33,11 @@ export default tseslint.config(
   },
   {
     rules: {
+      // A repeated key in one object literal is TS1117, and the last value silently wins at
+      // runtime. Only the compiler catches it and the repo does not typecheck the whole tree, so
+      // a merge that keeps both sides of a conflict can ship one: that is how
+      // POST /api/implementation-intentions answered 500 for every request (#1549).
+      'no-dupe-keys': 'error',
       // `any` is tolerated in existing code; flag it so new code avoids it.
       '@typescript-eslint/no-explicit-any': 'warn',
       '@typescript-eslint/no-unused-vars': [

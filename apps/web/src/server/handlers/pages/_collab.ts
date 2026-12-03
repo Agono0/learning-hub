@@ -16,9 +16,9 @@ import {
 import { SHARE_LEVELS } from '@learning-hub/core/pages/share-levels'
 import type { BuiltinRole } from '@learning-hub/core/workspace/capabilities'
 import { ApiError } from '@/lib/api'
-import { pageAction, pageScope } from './route'
+import { pageAction, pageScope, requirePageAccess } from './route'
 
-export { pageAction, pageScope }
+export { pageAction, pageScope, requirePageAccess }
 
 /** Route context for `[id]` handlers (Next passes params as a Promise). */
 export type IdContext = { params: Promise<{ id: string }> }

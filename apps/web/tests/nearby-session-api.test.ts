@@ -231,6 +231,74 @@ describe('GET /api/nearby/session', () => {
     expect(((await run.json()) as { code?: string }).code).toBe('pair_key_unavailable')
   })
 
+  it('answers peer_address_unknown when run has no address and no scan stored one', async () => {
+    const { storePairKey, clearPairKeys } = await import('@/server/nearby/pair-keys')
+    pairDevice('dev-noaddr', 'No address phone')
+    storePairKey('key-dev-noaddr', 'noaddr-pair-key-0123456789')
+    try {
+      const res = await post({ action: 'start', pairId: 'pair-dev-noaddr', role: 'guest' })
+      const { session } = (await res.json()) as { session: { id: string } }
+      const run = await post({ action: 'run', sessionId: session.id })
+      expect(run.status).toBe(409)
+      expect(((await run.json()) as { code?: string }).code).toBe('peer_address_unknown')
+    } finally {
+      clearPairKeys()
+    }
+  })
+
+  it('falls back to the address a past scan stored when run is given none', async () => {
+    const core = await import('@learning-hub/core')
+    const db = await import('@learning-hub/db')
+    const { createLanBridge } = await import('@/server/nearby/lan-bridge')
+    const { createHostSession } = await import('@/server/nearby/session-runner')
+    const { storePairKey, pairProofFor, clearPairKeys } = await import('@/server/nearby/pair-keys')
+    pairDevice('dev-cached', 'Cached phone')
+    storePairKey('key-dev-cached', 'cached-pair-key-0123456789')
+    const proof = pairProofFor('pair-dev-cached')!
+    const hostSession = new core.SyncSession({
+      id: proof.sessionId,
+      peerId: 'peer-host-cached',
+      transport: 'lan',
+      role: 'host',
+      recorder: { record: () => {} },
+    })
+    const host = createHostSession({
+      session: hostSession,
+      changeSet: db.backupAll(),
+      executor: db.createMergeBackupExecutor(),
+    })
+    const held: { server?: InstanceType<typeof core.LanSessionServer> } = {}
+    const bridge = createLanBridge((c) => held.server!.handleConnection(c))
+    const port = await bridge.listen()
+    held.server = new core.LanSessionServer({
+      sessionId: proof.sessionId,
+      sessionToken: proof.token,
+      handlers: host.handlers,
+      binder: bridge.binder,
+    })
+    held.server.start()
+    db.discoveredPeersRepo.upsertDiscoveredPeer({
+      instanceName: 'cached-phone',
+      serviceType: '_learninghub-sync._tcp',
+      host: '127.0.0.1',
+      port,
+      txt: JSON.stringify({ [core.TXT_KEY_DEVICE_ID]: 'dev-cached' }),
+      state: 'resolved',
+    })
+    try {
+      const res = await post({ action: 'start', pairId: 'pair-dev-cached', role: 'guest' })
+      const { session } = (await res.json()) as { session: { id: string } }
+      const run = await post({ action: 'run', sessionId: session.id })
+      const body = (await run.json()) as { ok: boolean; session: { state: string } }
+      expect(body.ok).toBe(true)
+      expect(body.session.state).toBe('done')
+    } finally {
+      held.server.stop()
+      await bridge.close()
+      clearPairKeys()
+    }
+  })
+
   it('serves only an admitted host session, and cancel closes the listener and frees the slot', async () => {
     const { storePairKey, clearPairKeys } = await import('@/server/nearby/pair-keys')
     const net = await import('node:net')
