@@ -378,3 +378,23 @@ export type {
   StartRequest as SessionStartRequest,
   StartRefusal as SessionStartRefusal,
 } from './local-sync/session-admission'
+
+// Names that more than one module exports. Each is named here from the module that had it on main
+// first, so the star exports above cannot settle it between themselves; the other module's version
+// stays reachable through its own module path. `AdherenceDay` is the one case where the barrel's only
+// consumer decides it: the CLI's implementation-intentions command builds the `{ date, performed }`
+// record, so the barrel names the implementation-intentions type rather than the exam-prep one.
+export type { AdherenceDay } from './implementation-intentions'
+export type { PlanInputs } from './exam-prep'
+export { DEFAULT_HORIZON_DAYS } from './retention-planner'
+export { resolveLink } from './access'
+export { uploadPlan } from './private-vault'
+export type { PairingRecord } from './auth'
+export { applyBatch } from './collaborative'
+export type { ChecklistRow } from './focus/index'
+export type { CapCheck } from './knowledge-graph'
+export { buildDeepLink } from './notification-center/gate'
+export { LOG_RETENTION_DAYS } from './vault/logs'
+export { crashReport } from './vault/logs'
+export type { PairingStatus } from './local-sync/pairing'
+export type { SessionSnapshot } from './local-sync/session'
