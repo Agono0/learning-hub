@@ -29,7 +29,7 @@ The operating system can invalidate a key without asking. These entries say what
   - [ ] The check runs before the unlock screen.
 - **Test plan:** a fixture test per event, a false positive test for an app update.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no key store event handling exists.
+- **Baseline:** `[ ]` no key store event handling exists: `packages/core/src/vault/keystore-events.ts` is absent and a grep for keystore or key-store over apps/web/src and packages/core/src returns nothing. The nearest existing code is `packages/core/src/platform-passkeys/index.ts`, which handles ceremony outcomes (`ceremonyInterrupted` line 81, `ceremonyResumeAllowed` line 85) and has no invalidation event.
 - **Arabic and RTL:** The notice names the event in Arabic and keeps any platform term in Latin characters.
 
 ### ENC-501 Detecting the change without breaking the vault
@@ -59,7 +59,7 @@ The operating system can invalidate a key without asking. These entries say what
   - [ ] No platform error text is shown.
 - **Test plan:** a detection test per state, a timeout test, a check value mismatch test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: `packages/core/src/vault/keystore-events.ts` is absent, so there is no read path and nothing yet to break.
 - **Arabic and RTL:** The three state labels are short Arabic phrases.
 
 ### ENC-502 Recovering after an invalidation
@@ -89,7 +89,7 @@ The operating system can invalidate a key without asking. These entries say what
   - [ ] The record has two ids and no key material.
 - **Test plan:** a recovery test per failure point, an orphan entry test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: `packages/core/src/vault/keystore-recovery.ts` is absent and no code runs a fresh ceremony after an unreadable key.
 - **Arabic and RTL:** The one sentence is a single Arabic sentence.
 
 ### ENC-503 Telling the person what changed
@@ -119,7 +119,7 @@ The operating system can invalidate a key without asking. These entries say what
   - [ ] It appears once per event.
 - **Test plan:** a copy test per event, a once only test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: `apps/web/src/components/vault/` is not a directory, so there is no notice component.
 - **Arabic and RTL:** The notice is Arabic and the platform term stays in Latin characters where it has no Arabic equivalent.
 
 ### ENC-504 A key store change on a shared device
@@ -149,7 +149,7 @@ The operating system can invalidate a key without asking. These entries say what
   - [ ] No cross namespace write.
 - **Test plan:** a three account fixture test, a whole store clear test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: there is no per-account key isolation code on a shared device, and no invalidation to isolate.
 - **Arabic and RTL:** The notice names the account as stored and the event in Arabic.
 
 ### ENC-505 When the platform reports nothing
@@ -179,7 +179,7 @@ The operating system can invalidate a key without asking. These entries say what
   - [ ] No event kind is guessed.
 - **Test plan:** a simulated failing store test, a copy review of the limits.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no code reads a platform invalidation signal and none states what a silent platform means.
 - **Arabic and RTL:** The unavailable notice is one Arabic sentence.
 
 ### ENC-506 A passcode removed from the device
@@ -209,7 +209,7 @@ The operating system can invalidate a key without asking. These entries say what
   - [ ] The event records the kind only.
 - **Test plan:** a removal fixture test, a warning frequency test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: `platform-passkeys` has no passcode or device-credential path. Its device-side rules are security-key rules (`securityKeyEnrollmentAllowed` line 65, `keyRevocationNeedsSecondFactor` line 70, `SECURITY_KEY_MAX_ATTEMPTS` line 56).
 - **Arabic and RTL:** Both lines are single Arabic sentences.
 
 ### ENC-507 A new biometric enrolled by someone else
@@ -239,7 +239,7 @@ The operating system can invalidate a key without asking. These entries say what
   - [ ] Both actions are single actions.
 - **Test plan:** a notice test with other notices off, a two action test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no code distinguishes an enrolment the device owner made from one someone else made, and no vault path is classified as a security event.
 - **Arabic and RTL:** Both actions are short Arabic phrases and the sentence is separate.
 
 ### ENC-508 After a recovery, what the person has
@@ -269,7 +269,7 @@ The operating system can invalidate a key without asking. These entries say what
   - [ ] The summary has four lines.
 - **Test plan:** a recovery summary test, a duplicate entry test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no recovery summary component or function. The closest code is `packages/core/src/private-vault/recovery-key.ts`, which defines the recovery key format (`RECOVERY_KEY_BYTES` line 12, `encodeCrockford` line 28, `decodeCrockford` line 46) and says nothing about what a device keeps after a recovery.
 - **Arabic and RTL:** The four lines are Arabic with counts in Arabic digits.
 
 ### ENC-509 What key store recovery cannot promise

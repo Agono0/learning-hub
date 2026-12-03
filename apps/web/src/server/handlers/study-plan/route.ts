@@ -30,7 +30,7 @@ const buildSchema = z.object({
 
 /** GET /api/study-plan[?format=ics] */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const { actorId } = requirePrincipal(req)
   const url = new URL(req.url)
   const saved = getSavedStudyPlan()
 
@@ -66,7 +66,7 @@ export const GET = withRoute(async (req: Request) => {
     })
   }
 
-  const courses = getPlanCourses()
+  const courses = getPlanCourses({ learner: actorId })
   const liveWeeklyMinutes = saved?.weeklyMinutes ?? 180
   // PLN-121: pace per course against its nearest exam. `tz` is the client's getTimezoneOffset().
   const tz = Number(url.searchParams.get('tz'))

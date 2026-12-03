@@ -13,6 +13,7 @@ vi.mock('@learning-hub/db', async (orig) => ({
 import { setPinnedFetch } from '../src/server/bounded-fetch'
 import { POST as ingestPost } from '../src/server/handlers/reading/ingest/route'
 import { POST as readingPost } from '../src/server/handlers/reading/route'
+import { OwnerRequest as Request } from './helpers/principal'
 
 /** A real EPUB whose single chapter is `chapter`. */
 function epubWithChapter(chapter: string): Uint8Array {

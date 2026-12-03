@@ -105,3 +105,33 @@ describe('unlinked mention scan', () => {
     )
   })
 })
+
+describe('the order blocks are scanned in', () => {
+  it('keeps the capped mentions in page order, where I comes before a01', () => {
+    // One page, one target, four mentions, and a cap of three: which mention is dropped depends on
+    // which block is scanned first. Page order compares base-62 keys as plain strings, so the block
+    // at 'I' (73) is before the block at 'a01' (97). A collator reverses the two and drops a
+    // mention from the other block, so the page showed a different set of links.
+    const early = { ...block('src', 'machine learning one, machine learning two'), id: 'aaa' }
+    early.position = 'I'
+    const late = { ...block('src', 'machine learning three, machine learning four'), id: 'zzz' }
+    late.position = 'a01'
+    const r = scanUnlinkedMentions(pages, [late, early])
+    expect(r.findings.map((f) => f.blockId)).toEqual(['aaa', 'aaa', 'zzz'])
+    expect(Object.values(r.more)).toEqual([1])
+  })
+})
+
+describe('two blocks that share a position', () => {
+  it('scans them in block-id order, so the capped mention comes from the same block every time', () => {
+    // A merge can leave two blocks at one key (BLK-004). The tie-break is the block id, so 'aaa'
+    // is scanned before 'zzz' even though 'zzz' was written first, and the mention the cap drops
+    // does not depend on the order the blocks arrived in.
+    const first = { ...block('src', 'machine learning one, machine learning two'), id: 'zzz' }
+    first.position = 'a0'
+    const second = { ...block('src', 'machine learning three, machine learning four'), id: 'aaa' }
+    second.position = 'a0'
+    const r = scanUnlinkedMentions(pages, [first, second])
+    expect(r.findings.map((f) => f.blockId)).toEqual(['aaa', 'aaa', 'zzz'])
+  })
+})

@@ -20,30 +20,44 @@ import {
   generateAnchoredFSRSDeck,
 } from '@learning-hub/core/anchored'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
+
+// Every field is bounded: the route evaluates whatever it is handed, so an unbounded string or
+// array is work a client can ask for without limit. The limits are generous for real submissions
+// (the canonical cases carry nine data values and eight sub-goals) and reject the rest with a 400.
+const MAX_RECORD_KEYS = 200
+const boundedRecord = () =>
+  z
+    .record(z.string(), z.number())
+    .refine((record) => Object.keys(record).length <= MAX_RECORD_KEYS, {
+      message: `at most ${MAX_RECORD_KEYS} keys`,
+    })
 
 const AnchoredActionSchema = z.object({
   action: z
     .enum(['evaluate_solution', 'simulate_sensitivity', 'generate_deck'])
     .default('evaluate_solution'),
-  caseId: z.string().default('case-jasper-flight'),
-  parameterId: z.string().optional().default('data-headwind'),
+  caseId: z.string().max(120).default('case-jasper-flight'),
+  parameterId: z.string().max(120).optional().default('data-headwind'),
   variedValue: z.number().optional().default(30),
   submission: LearnerSolutionSubmissionSchema.optional(),
-  extractedDataValues: z.record(z.string(), z.number()).optional(),
-  subGoalSequence: z.array(z.string()).optional(),
-  calculatedSubGoalOutputs: z.record(z.string(), z.number()).optional(),
-  finalDecisionChoice: z.string().optional(),
-  decisionJustification: z.string().optional(),
+  extractedDataValues: boundedRecord().optional(),
+  subGoalSequence: z.array(z.string().max(200)).max(40).optional(),
+  calculatedSubGoalOutputs: boundedRecord().optional(),
+  finalDecisionChoice: z.string().max(200).optional(),
+  decisionJustification: z.string().max(5000).optional(),
 })
 
-export const GET = withRoute(async () => {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   return Response.json({
     success: true,
     cases: CANONICAL_MACROCONTEXT_CASES,
   })
 })
 
-export const POST = withRoute(async (req) => {
+export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, AnchoredActionSchema)
   const macroCase = CANONICAL_MACROCONTEXT_CASES.find((c) => c.id === body.caseId)
   if (!macroCase) {
@@ -76,6 +90,24 @@ export const POST = withRoute(async (req) => {
     )
   }
 
+  // Answer fields the caller left out are filled from the case's model answer below. Name them in
+  // the response so a partial payload is never mistaken for a fully learner-written answer
+  // (CLO-108 rule 6). A full `submission` object defaults nothing.
+  const defaulted =
+    body.submission !== undefined
+      ? []
+      : (
+          [
+            ['extractedDataValues', body.extractedDataValues],
+            ['subGoalSequence', body.subGoalSequence],
+            ['calculatedSubGoalOutputs', body.calculatedSubGoalOutputs],
+            ['finalDecisionChoice', body.finalDecisionChoice],
+            ['decisionJustification', body.decisionJustification],
+          ] as const
+        )
+          .filter(([, value]) => value === undefined)
+          .map(([name]) => name)
+
   // Construct submission from nested object or top-level payload fields
   const submission = body.submission ?? {
     caseId: body.caseId ?? macroCase.id,
@@ -101,7 +133,7 @@ export const POST = withRoute(async (req) => {
 
   if (body.action === 'generate_deck') {
     const deck = generateAnchoredFSRSDeck(macroCase, evaluation)
-    return Response.json({ success: true, action: body.action, ...deck })
+    return Response.json({ success: true, action: body.action, defaulted, ...deck })
   }
 
   // Default: evaluate_solution
@@ -109,6 +141,7 @@ export const POST = withRoute(async (req) => {
     success: true,
     action: body.action,
     caseId: macroCase.id,
+    defaulted,
     evaluation,
   })
 })

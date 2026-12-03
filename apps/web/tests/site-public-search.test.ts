@@ -1,0 +1,154 @@
+/**
+ * The visitor's site search (spec 14.11 NAV-002), driven against a temp SQLite database.
+ *
+ * Three refusals and one answer: an address that never existed, a site that was unpublished, and
+ * a query too short to run are all refused with a body a probe cannot use to tell them apart from
+ * a broken index; a real query answers with the site's own published pages and marks the words.
+ */
+import { mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { beforeAll, describe, expect, it } from 'vitest'
+import { ownerHeaders } from './helpers/principal'
+
+process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-site-search-')), 'search.db')
+
+const url = (p: string) => `http://localhost${p}`
+const owner = (p: string, init: RequestInit = {}) =>
+  new Request(url(p), {
+    ...init,
+    headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) },
+  })
+const json = (body: unknown) => ({
+  headers: { 'content-type': 'application/json' },
+  body: JSON.stringify(body),
+})
+
+type Store = typeof import('@learning-hub/db')
+type Handlers = {
+  sites: typeof import('@/server/handlers/sites/route')
+  pages: typeof import('@/server/handlers/sites/[id]/pages/route')
+  publish: typeof import('@/server/handlers/sites/[id]/publish/route')
+  unpublish: typeof import('@/server/handlers/sites/[id]/unpublish/route')
+  search: typeof import('@/server/handlers/s/[publicId]/search/route')
+}
+
+let store: Store
+let H: Handlers
+let siteId = ''
+let publicId = ''
+const pageIds: string[] = []
+
+beforeAll(async () => {
+  store = await import('@learning-hub/db')
+  H = {
+    sites: await import('@/server/handlers/sites/route'),
+    pages: await import('@/server/handlers/sites/[id]/pages/route'),
+    publish: await import('@/server/handlers/sites/[id]/publish/route'),
+    unpublish: await import('@/server/handlers/sites/[id]/unpublish/route'),
+    search: await import('@/server/handlers/s/[publicId]/search/route'),
+  }
+  const workspace = store.createPageWorkspace('Site search')
+  const root = store.createStoredPage({
+    workspaceId: workspace.id,
+    title: 'Install guide',
+    markdown: 'Run the installer, then open the app.',
+  })
+  pageIds.push(root.id)
+  // Eight pages is the stated minimum for a site to offer search at all (rule 9).
+  for (let i = 1; i < 8; i += 1) {
+    const page = store.createStoredPage({
+      workspaceId: workspace.id,
+      title: `Chapter ${i}`,
+      markdown: `Body of chapter ${i}.`,
+      parentId: root.id,
+    })
+    pageIds.push(page.id)
+  }
+  const arabic = store.createStoredPage({
+    workspaceId: workspace.id,
+    title: 'مُحَمَّد',
+    markdown: 'سيرة مُحَمَّد في المدينة.',
+    parentId: root.id,
+  })
+  pageIds.push(arabic.id)
+  const created = await H.sites.POST(
+    owner('/api/sites', {
+      method: 'POST',
+      ...json({ workspaceId: workspace.id, rootPageId: pageIds[0], title: 'Search docs' }),
+    }),
+  )
+  siteId = ((await created.json()) as { site: { id: string } }).site.id
+  await H.pages.POST(
+    owner(`/api/sites/${siteId}/pages`, {
+      method: 'POST',
+      ...json({
+        pages: pageIds.map((pageId, position) => ({ pageId, position, includeChildren: false })),
+      }),
+    }),
+  )
+  const published = await H.publish.POST(owner(`/api/sites/${siteId}/publish`, { method: 'POST' }))
+  publicId = ((await published.json()) as { site: { publicId: string } }).site.publicId
+  store.siteNavRepo.rebuildSearchIndex(siteId, Date.now())
+})
+
+const search = (q: string) =>
+  H.search.GET(new Request(url(`/api/s/${publicId}/search?q=${encodeURIComponent(q)}`)))
+
+describe('a visitor search that refuses', () => {
+  it('answers an address that never existed with the one not-found body', async () => {
+    const res = await H.search.GET(
+      new Request(url('/api/s/s_00000000000000000000/search?q=install')),
+    )
+    expect(res.status).toBe(404)
+    expect(await res.json()).toEqual({ error: 'Not found' })
+  })
+})
+
+describe('a visitor search that answers', () => {
+  it('finds a published page and marks the matched words', async () => {
+    const res = await search('installer')
+    expect(res.status).toBe(200)
+    const body = (await res.json()) as {
+      scope: string
+      query: string
+      results: { slug: string; title: string; snippet: { highlights: unknown[] } }[]
+    }
+    expect(body.scope).toBe('site')
+    expect(body.query).toBe('installer')
+    expect(body.results.length).toBeGreaterThan(0)
+    expect(body.results[0]!.snippet.highlights.length).toBeGreaterThan(0)
+  })
+
+  it('finds an Arabic word typed without its diacritics', async () => {
+    const res = await search('محمد')
+    expect(res.status).toBe(200)
+    const body = (await res.json()) as { results: { title: string }[] }
+    expect(body.results.map((r) => r.title)).toContain('مُحَمَّد')
+  })
+
+  it('refuses an empty query with the stated minimum instead of an empty list', async () => {
+    const res = await search('')
+    expect(res.status).toBe(400)
+    const body = (await res.json()) as { error: string; detail?: { code?: string } }
+    expect(body.detail?.code).toBe('query_short')
+  })
+
+  it('refuses a one-letter query the same way', async () => {
+    const res = await search('i')
+    expect(res.status).toBe(400)
+  })
+})
+
+describe('after the owner unpublishes', () => {
+  it('answers exactly as it answers an address that never existed', async () => {
+    const before = await H.search.GET(
+      new Request(url('/api/s/s_00000000000000000000/search?q=install')),
+    )
+    const beforeBody = await before.text()
+    await H.unpublish.POST(owner(`/api/sites/${siteId}/unpublish`, { method: 'POST' }))
+    const after = await search('install')
+    expect(after.status).toBe(404)
+    expect(await after.text()).toBe(beforeBody)
+  })
+})
