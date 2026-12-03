@@ -8,9 +8,11 @@
  */
 import { useQuery } from '@tanstack/react-query'
 import { ShieldAlert, ShieldCheck } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { RemedialCheckResult } from '@learning-hub/core/knowledge-graph'
+import { createTranslator } from '@learning-hub/core/i18n/index'
 import { apiGet } from '@/lib/transport'
+import { useStoredSetting } from '@/lib/settings-store'
 import { cx } from '@/ui/cx'
 import {
   formatMastery,
@@ -27,6 +29,7 @@ import {
   parseOverrides,
   serializeOverrides,
   OVERRIDE_STORAGE_KEY,
+  OVERRIDE_TTL_MS,
   type OverrideMap,
 } from '@/lib/remedial-override'
 import { useAnnounce } from '@/ui/LiveAnnouncer'
@@ -51,6 +54,8 @@ interface RemedialResponse {
  * skill rows matched by name — this panel adds no fabricated mastery data.
  */
 export function RemedialPanel({ concepts = [], className }: RemedialPanelProps) {
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = useMemo(() => createTranslator(locale), [locale])
   const [conceptId, setConceptId] = useState('')
 
   const q = useQuery({
@@ -100,27 +105,24 @@ export function RemedialPanel({ concepts = [], className }: RemedialPanelProps) 
         now: Date.now(),
       }),
     )
-    announce('Continuing anyway. The pause is hidden for this concept for 24 hours.')
+    announce(t('curriculum.remedial.announce', { hours: OVERRIDE_TTL_MS / (60 * 60 * 1000) }))
   }
 
   return (
     <div className={cx('panel space-y-3', className)} data-testid="remedial-panel">
       <h3 className="flex items-center gap-2 text-sm font-semibold text-neutral-800 dark:text-neutral-100">
         <ShieldCheck className="h-4 w-4 text-ac-text" />
-        Prerequisite check
+        {t('curriculum.remedial.title')}
       </h3>
-      <p className="text-xs text-tertiary dark:text-faint">
-        The knowledge graph can pause a concept whose prerequisites are still weak — better 3 days
-        on a foundation than 3 weeks re-learning a collapsed floor.
-      </p>
+      <p className="text-xs text-tertiary dark:text-faint">{t('curriculum.remedial.intro')}</p>
       {concepts.length > 0 ? (
         <select
           value={conceptId}
           onChange={(e) => setConceptId(e.target.value)}
-          aria-label="Concept to check"
+          aria-label={t('curriculum.remedial.conceptLabel')}
           className="w-full rounded-lg border border-neutral-300 bg-transparent px-2 py-2 text-sm dark:border-(--hub-border)"
         >
-          <option value="">Choose a concept…</option>
+          <option value="">{t('curriculum.remedial.choose')}</option>
           {concepts.map((c) => (
             <option key={c.id} value={c.title}>
               {c.title}
@@ -128,9 +130,7 @@ export function RemedialPanel({ concepts = [], className }: RemedialPanelProps) 
           ))}
         </select>
       ) : (
-        <p className="text-xs text-tertiary dark:text-faint">
-          Import a curriculum to enable prerequisite checks — the graph builds from course units.
-        </p>
+        <p className="text-xs text-tertiary dark:text-faint">{t('curriculum.remedial.empty')}</p>
       )}
 
       {q.isLoading && conceptId && (
@@ -138,13 +138,15 @@ export function RemedialPanel({ concepts = [], className }: RemedialPanelProps) 
       )}
       {q.isError && (
         <div className="flex items-center gap-2">
-          <p className="text-xs text-danger-text dark:text-danger-text">Check failed.</p>
+          <p className="text-xs text-danger-text dark:text-danger-text">
+            {t('curriculum.remedial.failed')}
+          </p>
           <button
             type="button"
             onClick={() => void q.refetch()}
             className="rounded-lg border border-neutral-300 px-2 py-1 text-xs dark:border-(--hub-border)"
           >
-            Retry
+            {t('curriculum.remedial.retry')}
           </button>
         </div>
       )}
@@ -158,7 +160,7 @@ export function RemedialPanel({ concepts = [], className }: RemedialPanelProps) 
             {q.data.prereqs.map((prereq) => (
               <li key={prereq.name} className="flex items-center justify-between gap-2">
                 <span className="truncate">{prereq.name}</span>
-                <span className="font-mono text-tertiary">{prereqLine(prereq)}</span>
+                <span className="font-mono text-tertiary">{prereqLine(prereq, t)}</span>
               </li>
             ))}
           </ul>
@@ -180,10 +182,13 @@ export function RemedialPanel({ concepts = [], className }: RemedialPanelProps) 
           )}
           <div>
             <strong>
-              {verdictSentence({
-                blocked: q.data.result.blocked,
-                coverage: prereqCoverage(q.data.prereqs ?? []),
-              })}
+              {verdictSentence(
+                {
+                  blocked: q.data.result.blocked,
+                  coverage: prereqCoverage(q.data.prereqs ?? []),
+                },
+                t,
+              )}
             </strong>
             {q.data.result.reason && <p className="mt-1 leading-relaxed">{q.data.result.reason}</p>}
             {q.data.result.blocked && (
@@ -192,7 +197,7 @@ export function RemedialPanel({ concepts = [], className }: RemedialPanelProps) 
                 onClick={handleContinueAnyway}
                 className="mt-2 rounded-lg border border-neutral-300 px-3 py-2 text-xs font-medium text-secondary dark:border-(--hub-border)"
               >
-                Continue anyway
+                {t('curriculum.remedial.continue')}
               </button>
             )}
           </div>
@@ -203,18 +208,21 @@ export function RemedialPanel({ concepts = [], className }: RemedialPanelProps) 
       {override && (
         <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-neutral-300 p-3 text-xs dark:border-(--hub-border)">
           <span className="text-secondary dark:text-secondary">
-            You chose to continue anyway.{' '}
+            {t('curriculum.remedial.chose')}{' '}
             {override.prereq
-              ? `Weak prerequisite: ${override.prereq} (${formatMastery(override.masteryPct)}). `
+              ? `${t('curriculum.remedial.weak', {
+                  name: override.prereq,
+                  mastery: formatMastery(override.masteryPct, t),
+                })} `
               : ''}
-            {overrideRemainingText(override.until, now)}
+            {overrideRemainingText(override.until, now, t)}
           </span>
           <button
             type="button"
             onClick={() => remember(clearOverride(overrides, conceptId))}
             className="rounded-lg border border-neutral-300 px-2 py-1 text-xs dark:border-(--hub-border)"
           >
-            Undo
+            {t('curriculum.remedial.undo')}
           </button>
         </div>
       )}

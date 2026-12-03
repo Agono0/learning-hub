@@ -20,7 +20,7 @@ The same night, three separate suites failed because the assertion was written a
 
 - lane 11's suites asserted a 200 from an anonymous request, which is the behaviour the access work existed to stop;
 - a marketplace test expected a 400 where the handler correctly returns 403, because the handler refuses on identity before it validates the body;
-- `apps/web/tests/history-compare-formatting.test.ts` asserted the exact string `<ins class="bg-green-100 no-underline dark:bg-green-900">red</ins>`, so the design-law defect was also written down as the expected value.
+- `apps/web/tests/history-compare-formatting.test.ts` asserted the exact string `<ins class="bg-green-100 no-underline dark:bg-green-900">red</ins>`, so the design-law defect was also written down as the expected value. Corrected 2026-12-03: the test now asserts the structure, `toContain('<ins')` and `toContain('>red</ins>')`, not the class list, so the defect can be fixed without the test failing in the fixer's face.
 
 That is not three mistakes. It is one habit: writing the assertion from the current output instead of from the rule. A test written that way cannot catch the thing it was added to catch, and when the defect is fixed the test fails in the fixer's face, which teaches the next person to leave the defect alone.
 

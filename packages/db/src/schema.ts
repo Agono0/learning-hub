@@ -201,6 +201,8 @@ export const deckSettingsUndos = table('deck_settings_undos', {
 
 export const deckPresets = table('deck_presets', {
   id: integer('id').primaryKey({ autoIncrement: true }),
+  /** Identity a sync recognises: `default` for the seeded row, `name:<normalized>` otherwise. */
+  presetKey: text('preset_key'),
   name: text('name').notNull(),
   isDefault: integer('is_default', { mode: 'boolean' }).notNull().default(false),
   maxReviewsPerDay: integer('max_reviews_per_day'),
@@ -1018,11 +1020,17 @@ export const certificates = table(
     reissuedAt: text('reissued_at'),
     /** Fixed at issue from the course's validity period; null means it does not expire. */
     expiresAt: text('expires_at'),
-    /** A name the holder chose to show; null means the check hides it. */
+    /** A name the holder chose to show; null means the check hides it. Never an identity. */
     holderName: text('holder_name'),
+    /**
+     * The learner this certificate is for (22.9 REL-1003). Plain text with no foreign key, the same
+     * shape `enrollments.user_id` and `lesson_progress.user_id` use; `default` is the one learner of a
+     * single-learner database, which is also what every row that existed before this column carries.
+     */
+    userId: text('user_id').notNull().default('default'),
   },
   (t) => [
-    uniqueIndex('certificates_course_idx').on(t.courseId),
+    uniqueIndex('certificates_course_user_idx').on(t.courseId, t.userId),
     uniqueIndex('certificates_code_idx').on(t.code),
   ],
 )
@@ -3892,6 +3900,10 @@ export const workspacePages = table(
     locked: integer('locked', { mode: 'boolean' }).notNull().default(false),
     /** Chosen page width in px, 480 to 1200 (DSG-13500). Null means the default width. */
     width: integer('width'),
+    /** The page's own footer line, at most 140 characters; null when none (DSG-14600). */
+    footer: text('footer'),
+    /** The day under the header line, YYYY-MM-DD; null when none (DSG-14201). */
+    headerDate: text('header_date'),
     /**
      * An owner has marked this page no-copy (spec 09 COL-431 rule 4). Whole-page copy is blocked;
      * copying a search snippet of it stays allowed, because a snippet is what the search already
@@ -10770,6 +10782,26 @@ export type PeerIdentityRow = typeof peerIdentity.$inferSelect
  * session, with the bytes each way, the last acknowledged chunk, the failure code and the merge
  * counts. Device-local: it is this device's own account of one exchange.
  */
+export const syncConflicts = table(
+  'sync_conflicts',
+  {
+    id: text('id').primaryKey(),
+    sessionId: text('session_id').notNull(),
+    peerId: text('peer_id').notNull(),
+    subjectTable: text('subject_table').notNull(),
+    subjectId: text('subject_id').notNull(),
+    field: text('field').notNull(),
+    winner: text('winner').$type<'incoming' | 'local'>().notNull(),
+    localValue: text('local_value'),
+    remoteValue: text('remote_value'),
+    createdAt: integer('created_at').notNull(),
+    resolvedAt: integer('resolved_at'),
+    resolution: text('resolution').$type<'keep_local' | 'keep_remote' | 'kept_both'>(),
+  },
+  (t) => [index('sync_conflicts_unresolved_idx').on(t.resolvedAt, t.createdAt)],
+)
+export type SyncConflictRow = typeof syncConflicts.$inferSelect
+
 export const syncSessions = table(
   'sync_sessions',
   {
@@ -10835,3 +10867,17 @@ export const syncListenerCursors = table('sync_listener_cursors', {
 })
 export type SyncListenerCursorRow = typeof syncListenerCursors.$inferSelect
 // ==== end lane L26 / spec 26 discovery additions ===============================
+
+/**
+ * Feature flags and the surfaces they gate (spec FFL-001 / FFL-002, unit T6). The rows are the
+ * store `@learning-hub/core/flags/evaluate` reads a snapshot from; migration 535 creates the table
+ * on an existing database.
+ */
+export const featureFlags = table('feature_flags', {
+  name: text('name').primaryKey(),
+  gates: text('gates').notNull().default(''),
+  ownerId: text('owner_id').notNull(),
+  createdAt: text('created_at').notNull(),
+  surfaces: text('surfaces').notNull().default(''),
+  rolloutPercent: integer('rollout_percent').notNull().default(0),
+})

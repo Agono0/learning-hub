@@ -175,15 +175,27 @@ describe('Dynamic Metacognitive Calibration & Hypercorrection Engine', () => {
           isHypercorrectionCandidate: true,
           detectedIllusion: 'gambler_fallacy',
         },
+        {
+          itemId: 'crucible_base_rate_neglect',
+          selectedOptionId: 'opt_rare_disease_high',
+          isCorrect: false,
+          prospectiveJOL: 0.75,
+          retrospectiveConfidence: 0.88,
+          responseLatencyMs: 1300,
+          epistemicSurpriseScore: 0.8,
+          isHypercorrectionCandidate: true,
+          detectedIllusion: 'base_rate_neglect',
+        },
       ]
 
       const profile = evaluateMetacognitiveCalibrationProfile(overconfidentTrials)
-      expect(profile.sampleSize).toBe(3)
+      // Four trials: MTC-203's floor is what makes a status honest, and three is below it.
+      expect(profile.sampleSize).toBe(4)
       expect(profile.overallAccuracy).toBe(0)
       expect(profile.meanConfidence).toBeGreaterThan(0.85)
       expect(profile.absoluteOverconfidenceBias).toBeGreaterThan(0.8)
       expect(profile.status).toBe('severe_fluency_illusion')
-      expect(profile.hypercorrectionCount).toBe(3)
+      expect(profile.hypercorrectionCount).toBe(4)
       expect(profile.hypercorrectionOpportunityRate).toBe(1.0)
       expect(profile.recommendations.some((r) => r.includes('Hypercorrection Effect'))).toBe(true)
     })
@@ -210,8 +222,30 @@ describe('Dynamic Metacognitive Calibration & Hypercorrection Engine', () => {
           epistemicSurpriseScore: 0,
           isHypercorrectionCandidate: false,
         },
+        {
+          itemId: 'crucible_conjunction_fallacy',
+          selectedOptionId: 'opt_linda_bank',
+          isCorrect: true,
+          prospectiveJOL: 0.25,
+          retrospectiveConfidence: 0.3,
+          responseLatencyMs: 2400,
+          epistemicSurpriseScore: 0,
+          isHypercorrectionCandidate: false,
+        },
+        {
+          itemId: 'crucible_base_rate_neglect',
+          selectedOptionId: 'opt_rare_disease_low',
+          isCorrect: true,
+          prospectiveJOL: 0.35,
+          retrospectiveConfidence: 0.4,
+          responseLatencyMs: 2300,
+          epistemicSurpriseScore: 0,
+          isHypercorrectionCandidate: false,
+        },
       ]
 
+      // Four trials, for the same reason as the case above: two is under MTC-203's floor and
+      // the evaluator answers `no_evidence` rather than a status it cannot support.
       const profile = evaluateMetacognitiveCalibrationProfile(underconfidentTrials)
       expect(profile.status).toBe('underconfident_impostor')
       expect(profile.absoluteOverconfidenceBias).toBeLessThan(-0.5)
@@ -239,7 +273,11 @@ describe('Dynamic Metacognitive Calibration & Hypercorrection Engine', () => {
       expect(result.epistemicSurpriseScore).toBe(0.9)
       expect(session.getState().phase).toBe('feedback_deconstruction')
       expect(session.getState().trials).toHaveLength(1)
-      expect(session.getState().profile.hypercorrectionCount).toBe(1)
+      // One trial is under MTC-203's four-trial floor, so the session's profile reports no evidence
+      // and its hypercorrection count stays 0 until the fourth trial. The per-trial signal is
+      // `result.isHypercorrection`, asserted above; the count is a profile-level fact.
+      expect(session.getState().profile.status).toBe('no_evidence')
+      expect(session.getState().profile.hypercorrectionCount).toBe(0)
 
       // 4. Advance to next problem
       const hasNext = session.advanceToNextProblem()

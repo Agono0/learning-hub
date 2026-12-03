@@ -22,6 +22,12 @@ export interface RecoveryKeyDialogProps {
   onPrint?: () => void
   /** Copy action. Defaults to the clipboard. Rejects when copying fails. */
   onCopy?: (text: string) => Promise<void>
+  /**
+   * What this key does not protect, in the caller's words. The caller knows where the vault is
+   * kept; this dialog does not. Rendered right under the key, because that is where a person
+   * decides what the key is worth.
+   */
+  limit?: string
 }
 
 export function RecoveryKeyDialog({
@@ -31,6 +37,7 @@ export function RecoveryKeyDialog({
   onClose,
   onPrint,
   onCopy,
+  limit,
 }: RecoveryKeyDialogProps) {
   const { t, dir } = createTranslator(locale)
   const [saved, setSaved] = useState(false)
@@ -89,6 +96,11 @@ export function RecoveryKeyDialog({
             {recoveryKey}
           </code>
         </div>
+        {limit ? (
+          <p className="text-sm text-white/70" data-recovery-limit>
+            {limit}
+          </p>
+        ) : null}
         <div className="flex flex-wrap gap-2">
           <Button variant="secondary" onClick={doCopy}>
             {copy === 'done' ? t('vaultkeys.recovery.copied') : t('vaultkeys.recovery.copy')}
