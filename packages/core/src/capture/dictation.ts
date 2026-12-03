@@ -126,6 +126,7 @@ export interface DictationFailure {
 }
 
 const FAILURE_TEMPLATES: Record<DictationFailureReason, string> = {
+  'consent-required': 'capture.dictation.consentRequired',
   unsupported: 'capture.dictation.unsupported',
   'permission-denied': 'capture.dictation.permissionDenied',
   'no-service': 'capture.dictation.noService',
@@ -137,7 +138,8 @@ export function dictationFailure(reason: DictationFailureReason): DictationFailu
   return {
     reason,
     keepsTypedText: true,
-    retryable: reason === 'nothing-heard' || reason === 'no-service',
+    retryable:
+      reason === 'nothing-heard' || reason === 'no-service' || reason === 'consent-required',
     template: FAILURE_TEMPLATES[reason],
   }
 }

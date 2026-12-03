@@ -20,7 +20,7 @@ import { getEmbeddingEngine } from '@/lib/embeddings-client'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import { DICTATION_MAX_CHARS, dictationLang } from '@learning-hub/core/capture/dictation'
 import { createDictation, type DictationSession } from '@/lib/dictation'
-import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
+import { readStoredSetting, useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { IconButton } from '@/ui'
 
 export type HudStyle = 'spotlight' | 'tray' | 'palette'
@@ -188,6 +188,8 @@ export function QuickHudModal() {
     setDictationTrimmed(0)
     const session = createDictation({
       lang: dictationLang(locale, typeof navigator === 'undefined' ? 'en' : navigator.language),
+      // Read again on every start, so a revoke stops the very next press.
+      hasConsent: () => readStoredSetting<string>('voice.speech-consent') === 'granted',
       handlers: {
         currentText: () => captureTextRef.current,
         onText: ({ text, removedChars }) => {

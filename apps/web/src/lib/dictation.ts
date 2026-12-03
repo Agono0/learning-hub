@@ -65,6 +65,11 @@ export interface DictationSession {
 export function createDictation(options: {
   lang: string
   handlers: DictationHandlers
+  /**
+   * Read at every start, not once: a learner who revoked the microphone must not be able to open
+   * it again by pressing the button that was already there.
+   */
+  hasConsent: () => boolean
   maxChars?: number
   ctor?: SpeechRecognitionCtor | null
 }): DictationSession {
@@ -87,6 +92,11 @@ export function createDictation(options: {
   }
 
   const start = () => {
+    // The gate is here, before a recogniser exists, so no engine opens the microphone without it.
+    if (!options.hasConsent()) {
+      handlers.onFailure(dictationFailure('consent-required'))
+      return
+    }
     if (!ctor) {
       handlers.onFailure(dictationFailure('unsupported'))
       return

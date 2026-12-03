@@ -58,6 +58,7 @@ function session(initialText: string, maxChars?: number) {
   const dictation = createDictation({
     lang: 'ar-EG',
     ctor,
+    hasConsent: () => true,
     maxChars,
     handlers: {
       onText,
@@ -80,6 +81,7 @@ describe('createDictation', () => {
     const dictation = createDictation({
       lang: 'en-US',
       ctor: null,
+      hasConsent: () => true,
       handlers: { onText: vi.fn(), onListening: vi.fn(), onFailure, currentText: () => '' },
     })
     expect(dictation.supported).toBe(false)
@@ -87,6 +89,47 @@ describe('createDictation', () => {
     expect(onFailure).toHaveBeenCalledTimes(1)
     expect(onFailure.mock.calls[0]![0].reason).toBe('unsupported')
     expect(onFailure.mock.calls[0]![0].keepsTypedText).toBe(true)
+  })
+
+  it('refuses to open the microphone without consent, before any recogniser exists', () => {
+    const onFailure = vi.fn()
+    const onListening = vi.fn()
+    const dictation = createDictation({
+      lang: 'en-US',
+      ctor,
+      hasConsent: () => false,
+      handlers: { onText: vi.fn(), onListening, onFailure, currentText: () => '' },
+    })
+
+    dictation.start()
+
+    expect(FakeRecognition.last).toBeNull()
+    expect(onListening).not.toHaveBeenCalled()
+    expect(onFailure).toHaveBeenCalledTimes(1)
+    expect(onFailure.mock.calls[0]![0].reason).toBe('consent-required')
+  })
+
+  it('reads the consent on every start, so a revoke stops the next press', () => {
+    let granted = true
+    const onFailure = vi.fn()
+    const dictation = createDictation({
+      lang: 'en-US',
+      ctor,
+      hasConsent: () => granted,
+      handlers: { onText: vi.fn(), onListening: vi.fn(), onFailure, currentText: () => '' },
+    })
+
+    dictation.start()
+    expect(FakeRecognition.last).not.toBeNull()
+
+    granted = false
+    const before = FakeRecognition.last
+    dictation.stop()
+    FakeRecognition.last!.end()
+    dictation.start()
+
+    expect(FakeRecognition.last).toBe(before)
+    expect(onFailure.mock.calls.at(-1)![0].reason).toBe('consent-required')
   })
 
   it('opens the microphone in the requested language and reports listening', () => {
