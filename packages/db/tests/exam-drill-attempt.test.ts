@@ -98,13 +98,13 @@ const score = (): PaperScore => ({
 async function closedSitting(db: Db) {
   const repo = await import('../src/repos/exam-profiles')
   const deckId = await seedDeck(db, 8)
-  const profile = repo.createExamProfile(draft(), { db })
+  const profile = repo.createExamProfile(draft(), { db, workspaceId: 'local' })
   const { attempt } = repo.startExamAttempt(
     { profileId: profile.id, deckIds: [deckId], seed: 11, endsAtMs: Date.now() + 2_400_000 },
-    { db },
+    { db, workspaceId: 'local' },
   )
-  repo.submitExamAttempt(attempt.id, { answers: [], score: score(), status: 'submitted' }, { db })
-  return { repo, deckId, profile, source: repo.getExamAttempt(attempt.id, { db })! }
+  repo.submitExamAttempt(attempt.id, { answers: [], score: score(), status: 'submitted' }, { db, workspaceId: 'local' })
+  return { repo, deckId, profile, source: repo.getExamAttempt(attempt.id, { db, workspaceId: 'local' })! }
 }
 
 describe('a drill on one section', () => {
@@ -129,7 +129,7 @@ describe('a drill on one section', () => {
     expect(result.plan.questionCount).toBe(4)
     expect(result.plan.minutes).toBe(10)
     // The stored config is the drill's own: one section, no pass rule, no bands.
-    const stored = repo.getExamAttempt(result.attempt.id, { db })!
+    const stored = repo.getExamAttempt(result.attempt.id, { db, workspaceId: 'local' })!
     expect(drillMark(stored.configSnapshot)).toEqual({
       sectionId: 'grammar',
       fromAttemptId: source.id,
@@ -151,9 +151,9 @@ describe('a drill on one section', () => {
     const { repo, source, deckId, profile } = await closedSitting(db)
     repo.startDrillAttempt(
       { fromAttemptId: source.id, sectionId: 'reading', deckIds: [deckId], seed: 4 },
-      { db },
+      { db, workspaceId: 'local' },
     )
-    const attempts = repo.listExamAttempts(profile.id, { db })
+    const attempts = repo.listExamAttempts({ db, workspaceId: 'local' }, profile.id)
     expect(attempts).toHaveLength(2)
     const sittings = attempts.filter((a) => drillMark(a.configSnapshot) === null)
     expect(sittings).toHaveLength(1)
@@ -165,38 +165,38 @@ describe('a drill on one section', () => {
     const { repo, source, deckId, profile } = await closedSitting(db)
     const missing = repo.startDrillAttempt(
       { fromAttemptId: 99_999, sectionId: 'grammar', deckIds: [deckId], seed: 1 },
-      { db },
+      { db, workspaceId: 'local' },
     )
     expect(missing.ok).toBe(false)
     if (!missing.ok) expect(missing.code).toBe('source_not_found')
 
     const running = repo.startExamAttempt(
       { profileId: profile.id, deckIds: [deckId], seed: 12, endsAtMs: Date.now() + 600_000 },
-      { db },
+      { db, workspaceId: 'local' },
     )
     const fromRunning = repo.startDrillAttempt(
       { fromAttemptId: running.attempt.id, sectionId: 'grammar', deckIds: [deckId], seed: 1 },
-      { db },
+      { db, workspaceId: 'local' },
     )
     expect(fromRunning.ok).toBe(false)
     if (!fromRunning.ok) expect(fromRunning.code).toBe('source_running')
 
     const noDecks = repo.startDrillAttempt(
       { fromAttemptId: source.id, sectionId: 'grammar', deckIds: [], seed: 1 },
-      { db },
+      { db, workspaceId: 'local' },
     )
     expect(noDecks.ok).toBe(false)
     if (!noDecks.ok) expect(noDecks.code).toBe('decks_required')
 
     const unknown = repo.startDrillAttempt(
       { fromAttemptId: source.id, sectionId: 'nope', deckIds: [deckId], seed: 1 },
-      { db },
+      { db, workspaceId: 'local' },
     )
     expect(unknown.ok).toBe(false)
     if (!unknown.ok) expect(unknown.code).toBe('section_unknown')
 
     // Nothing was written by any of the refusals.
-    const attempts = repo.listExamAttempts(profile.id, { db })
+    const attempts = repo.listExamAttempts({ db, workspaceId: 'local' }, profile.id)
     expect(attempts.filter((a) => drillMark(a.configSnapshot) !== null)).toHaveLength(0)
   })
 
@@ -223,7 +223,7 @@ describe('a drill on one section', () => {
       .run()
     const result = repo.startDrillAttempt(
       { fromAttemptId: source.id, sectionId: 'grammar', deckIds: [empty.id], seed: 2 },
-      { db },
+      { db, workspaceId: 'local' },
     )
     expect(result.ok).toBe(false)
     if (!result.ok) expect(result.code).toBe('pool_empty')
@@ -234,13 +234,13 @@ describe('a drill on one section', () => {
     const { repo, source, deckId } = await closedSitting(db)
     const result = repo.startDrillAttempt(
       { fromAttemptId: source.id, sectionId: 'grammar', deckIds: [deckId], seed: 5, minutes: 1 },
-      { db },
+      { db, workspaceId: 'local' },
     )
     expect(result.ok).toBe(true)
     if (!result.ok) return
     expect(result.plan.minutes).toBe(3)
     expect(result.plan.minutesChosen).toBe(true)
-    const stored = repo.getExamAttempt(result.attempt.id, { db })!
+    const stored = repo.getExamAttempt(result.attempt.id, { db, workspaceId: 'local' })!
     expect(stored.configSnapshot.timing.totalMinutes).toBe(3)
   })
 })

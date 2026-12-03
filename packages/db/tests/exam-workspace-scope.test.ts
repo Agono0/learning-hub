@@ -227,15 +227,15 @@ describe('offline exam packs by workspace', () => {
   })
 })
 
-describe('migration 543', () => {
+describe('migration 607', () => {
   it('adds the workspace column once and gives old rows the install workspace', async () => {
     const Database = (await import('better-sqlite3')).default
     const { MIGRATIONS, assertMigrationOrder } = await import('../src/migrations')
     const { examWorkspaceScopeMigration } =
-      await import('../src/migrations/543-exam-workspace-scope')
+      await import('../src/migrations/607-exam-workspace-scope')
     const { createMigrationContext } = await import('../src/migrations/runner')
     assertMigrationOrder(MIGRATIONS)
-    expect(MIGRATIONS.some((m) => m.id === 543)).toBe(true)
+    expect(MIGRATIONS.some((m) => m.id === 607)).toBe(true)
 
     const raw = new Database(':memory:')
     raw.exec('CREATE TABLE exam_profiles (id INTEGER PRIMARY KEY, archived_at TEXT)')

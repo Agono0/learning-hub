@@ -16,13 +16,13 @@
 import { asc } from 'drizzle-orm'
 import { db, decks, examProfilesRepo } from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { examRequest } from '../../exam-profiles/_shared'
 import { drillRequestSchema } from '../../exam-profiles/schema'
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const { workspaceId } = await examRequest(req)
   const body = await readJson(req, drillRequestSchema)
-  const source = examProfilesRepo.getExamAttempt(body.fromAttemptId)
+  const source = examProfilesRepo.getExamAttempt(body.fromAttemptId, { workspaceId })
   if (!source) {
     throw new ApiError(404, 'That sitting is not here any more.', undefined, 'source_not_found')
   }
@@ -43,13 +43,16 @@ export const POST = withRoute(async (req: Request) => {
   }
 
   const seed = body.seed ?? Math.floor(Math.random() * 2_147_483_647)
-  const result = examProfilesRepo.startDrillAttempt({
-    fromAttemptId: body.fromAttemptId,
-    sectionId: body.sectionId,
-    deckIds,
-    seed,
-    ...(typeof body.minutes === 'number' ? { minutes: body.minutes } : {}),
-  })
+  const result = examProfilesRepo.startDrillAttempt(
+    {
+      fromAttemptId: body.fromAttemptId,
+      sectionId: body.sectionId,
+      deckIds,
+      seed,
+      ...(typeof body.minutes === 'number' ? { minutes: body.minutes } : {}),
+    },
+    { workspaceId },
+  )
   if (!result.ok) {
     const status =
       result.code === 'source_not_found' ? 404 : result.code === 'source_running' ? 409 : 400

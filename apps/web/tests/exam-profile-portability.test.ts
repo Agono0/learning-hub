@@ -155,7 +155,7 @@ describe('POST /api/exam-profiles/import', () => {
     expect(res.status).toBe(400)
     const body = (await res.json()) as { violations: Array<{ code: string; messageKey: string }> }
     expect(body.violations.map((v) => v.code)).toEqual(['section_minutes_not_total'])
-    expect(body.violations[0].messageKey).toBe('exam.profile.error.section_minutes_not_total')
+    expect(body.violations[0].messageKey).toBe('exam.error.section_minutes_not_total')
     expect(count()).toBe(before)
   })
 

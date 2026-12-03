@@ -171,7 +171,7 @@ export const GET = withRoute(async (req: Request) => {
     // The paper's own series, up to and including this sitting. Drills are counted
     // and left out, so a short practice run never shows up as a jump in the paper.
     const trend = buildAttemptTrend(
-      examProfilesRepo.listExamAttempts(attempt.profileId).map((a) => ({
+      examProfilesRepo.listExamAttempts({ workspaceId }, attempt.profileId).map((a) => ({
         id: a.id,
         startedAt: a.startedAt,
         status: a.status,

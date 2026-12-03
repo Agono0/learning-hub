@@ -15,6 +15,7 @@ import {
   buildPaper,
   canHardDelete,
   configHash,
+  deriveDrillPlan,
   draftFromAttempt,
   type ProfileReferenceCounts,
   snapshotFor,
@@ -305,14 +306,14 @@ export type HardDeleteOutcome =
  */
 export function deleteExamProfileIfUnreferenced(
   id: number,
-  opts: ExamProfileOptions = {},
+  opts: ExamWorkspaceOptions,
 ): HardDeleteOutcome {
   const db = opts.db ?? getDb()
   return db.transaction((tx) => {
     const exists = tx
       .select({ id: examProfiles.id })
       .from(examProfiles)
-      .where(eq(examProfiles.id, id))
+      .where(and(eq(examProfiles.id, id), eq(examProfiles.workspaceId, opts.workspaceId)))
       .get()
     if (!exists) return { deleted: false, reason: 'not_found' }
     const counts = examProfileReferenceCounts(id, { db: tx as unknown as LearningHubDB })
@@ -330,12 +331,12 @@ export function deleteExamProfileIfUnreferenced(
  */
 export function createExamProfileFromAttempt(
   attemptId: number,
-  opts: ExamProfileOptions = {},
+  opts: ExamWorkspaceOptions,
 ): ExamProfile | null {
   const db = opts.db ?? getDb()
-  const attempt = getExamAttempt(attemptId, { db })
+  const attempt = getExamAttempt(attemptId, { db, workspaceId: opts.workspaceId })
   if (!attempt) return null
-  const source = getExamProfile(attempt.profileId, { db })
+  const source = getExamProfile(attempt.profileId, { db, workspaceId: opts.workspaceId })
   if (!source) return null
   const draft = draftFromAttempt({
     attemptId: attempt.id,
@@ -346,10 +347,9 @@ export function createExamProfileFromAttempt(
     regionTag: source.regionTag,
     language: source.language,
   })
-  return createExamProfile(draft, { db, now: opts.now })
+  return createExamProfile(draft, { db, now: opts.now, workspaceId: opts.workspaceId })
 }
 
-/** Every stored version of a profile, oldest first. */
 /** Every stored version of a profile in the caller's workspace, oldest first. */
 export function listExamProfileVersions(
   profileId: number,
@@ -600,10 +600,16 @@ export type StartDrillResult =
  */
 export function startDrillAttempt(
   input: StartDrillInput,
-  opts: ExamProfileOptions = {},
+  opts: ExamWorkspaceOptions,
 ): StartDrillResult {
   const db = opts.db ?? getDb()
-  const source = db.select().from(examAttempts).where(eq(examAttempts.id, input.fromAttemptId)).get()
+  const source = db
+    .select()
+    .from(examAttempts)
+    .where(
+      and(eq(examAttempts.id, input.fromAttemptId), eq(examAttempts.workspaceId, opts.workspaceId)),
+    )
+    .get()
   if (!source) {
     return { ok: false, code: 'source_not_found', message: 'That sitting is not here any more.' }
   }
@@ -664,6 +670,7 @@ export function startDrillAttempt(
   const attempt = db
     .insert(examAttempts)
     .values({
+      workspaceId: opts.workspaceId,
       profileId: source.profileId,
       profileVersion: source.profileVersion,
       configSnapshot: config,
