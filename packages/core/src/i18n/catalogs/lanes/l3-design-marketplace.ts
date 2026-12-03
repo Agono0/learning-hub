@@ -110,6 +110,8 @@ export const en: Record<string, string> = {
   'marketplace.rollback.done': 'Rolled back',
   'marketplace.remove.title': 'Remove {name}?',
   'marketplace.remove.body': 'The installed copy is archived. You can install it again later.',
+  'marketplace.remove.withdrawnBody':
+    'This pack is no longer in the marketplace. Removing it cannot be undone, and it cannot be installed again.',
   'marketplace.remove.done': 'Removed',
   'marketplace.unpublish.title': 'Unpublish {name}?',
   'marketplace.unpublish.body': 'It leaves the catalog. Copies already installed keep working.',
@@ -362,6 +364,8 @@ export const ar: Record<string, string> = {
   'marketplace.rollback.done': 'تم الرجوع',
   'marketplace.remove.title': 'إزالة {name}؟',
   'marketplace.remove.body': 'تُؤرشف النسخة المثبّتة. يمكنك تثبيتها مرة أخرى لاحقًا.',
+  'marketplace.remove.withdrawnBody':
+    'هذه الحزمة لم تعد في السوق. لا يمكن التراجع عن إزالتها، ولا يمكن تثبيتها مرة أخرى.',
   'marketplace.remove.done': 'تمت الإزالة',
   'marketplace.unpublish.title': 'إلغاء نشر {name}؟',
   'marketplace.unpublish.body': 'تخرج من الفهرس. النسخ المثبّتة تعمل كالمعتاد.',

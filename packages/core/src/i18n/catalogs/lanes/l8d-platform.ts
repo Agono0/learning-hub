@@ -45,12 +45,36 @@ export const en: Record<string, string> = {
   'platform.intake.reason.malformed': 'File could not be read',
   'platform.intake.reason.unreadable': 'File unreadable',
   'platform.intake.reason.other': 'Other',
-  'platform.intake.count': '{count} times',
+  'platform.intake.count': '{count, plural, one {# time} other {# times}}',
   'platform.intake.resume.title': 'An import stopped partway',
   'platform.intake.resume.body':
     '{pending} of {total} files are still waiting. Finished files will not import again.',
   'platform.intake.resume.discard': 'Discard the rest',
   'platform.intake.resume.discard.failed': 'Could not discard the import.',
+  'platform.shortcuts.title': 'Keyboard shortcuts',
+  'platform.shortcuts.subtitle':
+    'The same keys on every platform: Control on Windows and Linux, Command on macOS. Key names stay in English so they match your keyboard.',
+  'platform.shortcuts.group.navigation': 'Navigation',
+  'platform.shortcuts.group.editing': 'Editing',
+  'platform.shortcuts.group.capture': 'Quick capture',
+  'platform.shortcuts.action.command-palette': 'Command palette',
+  'platform.shortcuts.action.undo': 'Undo',
+  'platform.shortcuts.action.redo': 'Redo',
+  'platform.shortcuts.action.bold': 'Bold',
+  'platform.shortcuts.action.italic': 'Italic',
+  'platform.shortcuts.action.quick-capture': 'Open quick capture',
+  'platform.shortcuts.global.label': 'Quick capture from anywhere',
+  'platform.shortcuts.global.description':
+    'Opens the capture box over other apps. Off until you turn it on, and paused while a fullscreen app is in front.',
+  'platform.shortcuts.state.off': 'Off',
+  'platform.shortcuts.state.active': 'On',
+  'platform.shortcuts.state.blocked-fullscreen': 'Paused while a fullscreen app is in front',
+  'platform.shortcuts.state.os-conflict': 'Cannot register: the system already uses this combo',
+  'platform.shortcuts.conflicts.title': 'Conflicts',
+  'platform.shortcuts.conflicts.none': 'No two actions share a combo.',
+  'platform.shortcuts.conflicts.row': '{combo} is used by {first} and {second}.',
+  'platform.shortcuts.keyLanguage': 'Key names stay in English in every language.',
+  'route.title.settings.shortcuts': 'Shortcuts',
   'platform.storage.title': 'Storage on this device',
   'platform.storage.usage': '{used} of about {quota} used',
   'platform.storage.level.ok': 'Plenty of room',
@@ -70,6 +94,22 @@ export const en: Record<string, string> = {
   'platform.private.feature.sync_state': 'sync state',
   'platform.private.feature.backups': 'backups',
   'platform.private.feature.push': 'push reminders',
+  'platform.lockdown.title': 'Lockdown Mode',
+  'platform.lockdown.subtitle':
+    'Notes, review and today keep working. Features the mode limits say so instead of disappearing.',
+  'platform.lockdown.degraded.body':
+    'This runs in a limited way under Lockdown Mode. Nothing was lost and you can carry on.',
+  'platform.lockdown.unavailable.body':
+    'This does not run under Lockdown Mode. Your data is untouched and nothing changed.',
+  'platform.lockdown.feature.core-notes': 'Notes work as usual.',
+  'platform.lockdown.feature.core-review': 'Review works as usual.',
+  'platform.lockdown.feature.core-today': 'Today works as usual.',
+  'platform.lockdown.feature.study-plan-generation':
+    'Study plans are built in a slower way here; they still arrive.',
+  'platform.lockdown.feature.nearby-sync':
+    'Nearby sync may not find other devices; the folder still asks for permission first.',
+  'platform.lockdown.feature.background-sync': 'Background sync may wait until you open the app.',
+  'platform.lockdown.feature.push-reminders': 'Reminders may arrive only while the app is open.',
 }
 
 export const ar: Record<string, string> = {
@@ -116,12 +156,37 @@ export const ar: Record<string, string> = {
   'platform.intake.reason.malformed': 'تعذّرت قراءة الملف',
   'platform.intake.reason.unreadable': 'الملف غير قابل للقراءة',
   'platform.intake.reason.other': 'أخرى',
-  'platform.intake.count': '{count} مرة',
+  'platform.intake.count':
+    '{count, plural, zero {لا مرات} one {مرة واحدة} two {مرتان} few {# مرات} many {# مرةً} other {# مرة}}',
   'platform.intake.resume.title': 'توقف استيراد في منتصفه',
   'platform.intake.resume.body':
     'ما زال {pending} من {total} ملفًا ينتظر. لن يُستورد المنتهي منها مرة أخرى.',
   'platform.intake.resume.discard': 'تجاهل الباقي',
   'platform.intake.resume.discard.failed': 'تعذّر تجاهل الاستيراد.',
+  'platform.shortcuts.title': 'اختصارات لوحة المفاتيح',
+  'platform.shortcuts.subtitle':
+    'المفاتيح نفسها على كل المنصات: Control في ويندوز ولينكس، وCommand في ماك. تبقى أسماء المفاتيح بالإنجليزية لتطابق لوحتك.',
+  'platform.shortcuts.group.navigation': 'التنقل',
+  'platform.shortcuts.group.editing': 'التحرير',
+  'platform.shortcuts.group.capture': 'الالتقاط السريع',
+  'platform.shortcuts.action.command-palette': 'لوحة الأوامر',
+  'platform.shortcuts.action.undo': 'تراجع',
+  'platform.shortcuts.action.redo': 'إعادة',
+  'platform.shortcuts.action.bold': 'عريض',
+  'platform.shortcuts.action.italic': 'مائل',
+  'platform.shortcuts.action.quick-capture': 'فتح الالتقاط السريع',
+  'platform.shortcuts.global.label': 'الالتقاط السريع من أي مكان',
+  'platform.shortcuts.global.description':
+    'يفتح مربع الالتقاط فوق التطبيقات الأخرى. متوقف حتى تشغّله، ويتوقف مؤقتًا أثناء وجود تطبيق بملء الشاشة.',
+  'platform.shortcuts.state.off': 'متوقف',
+  'platform.shortcuts.state.active': 'مفعّل',
+  'platform.shortcuts.state.blocked-fullscreen': 'متوقف مؤقتًا: تطبيق بملء الشاشة في المقدمة',
+  'platform.shortcuts.state.os-conflict': 'تعذّر التسجيل: النظام يستخدم هذا الاختصار',
+  'platform.shortcuts.conflicts.title': 'التعارضات',
+  'platform.shortcuts.conflicts.none': 'لا يوجد اختصاران يستخدمان المفاتيح نفسها.',
+  'platform.shortcuts.conflicts.row': '{combo} يستخدمه {first} و{second}.',
+  'platform.shortcuts.keyLanguage': 'تبقى أسماء المفاتيح بالإنجليزية في كل اللغات.',
+  'route.title.settings.shortcuts': 'الاختصارات',
   'platform.storage.title': 'التخزين على هذا الجهاز',
   'platform.storage.usage': 'استُخدم {used} من نحو {quota}',
   'platform.storage.level.ok': 'المساحة كافية',
@@ -140,4 +205,19 @@ export const ar: Record<string, string> = {
   'platform.private.feature.sync_state': 'حالة المزامنة',
   'platform.private.feature.backups': 'النسخ الاحتياطية',
   'platform.private.feature.push': 'التذكيرات الفورية',
+  'platform.lockdown.title': 'وضع القفل',
+  'platform.lockdown.subtitle':
+    'تظل المذكرات والمراجعة وشاشة اليوم تعمل. والميزات التي يقيّدها الوضع تشرح نفسها بدل أن تختفي.',
+  'platform.lockdown.degraded.body':
+    'يعمل هذا على نحو محدود في وضع القفل. لم يُفقد أي شيء ويمكنك المتابعة.',
+  'platform.lockdown.unavailable.body': 'هذا لا يعمل في وضع القفل. بياناتك سليمة ولم يتغيّر شيء.',
+  'platform.lockdown.feature.core-notes': 'المذكرات تعمل كما هي.',
+  'platform.lockdown.feature.core-review': 'المراجعة تعمل كما هي.',
+  'platform.lockdown.feature.core-today': 'شاشة اليوم تعمل كما هي.',
+  'platform.lockdown.feature.study-plan-generation':
+    'تُبنى خطط الدراسة هنا بطريقة أبطأ، لكنها تصل في النهاية.',
+  'platform.lockdown.feature.nearby-sync':
+    'قد لا تجد المزامنة القريبة أجهزة أخرى؛ ومع ذلك يطلب المجلد الإذن أولًا.',
+  'platform.lockdown.feature.background-sync': 'قد تنتظر المزامنة في الخلفية حتى تفتح التطبيق.',
+  'platform.lockdown.feature.push-reminders': 'قد تصل التذكيرات أثناء فتح التطبيق فقط.',
 }

@@ -16,6 +16,7 @@ import {
 } from '@learning-hub/core/study-session/custom-selection'
 import { cards, db } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const requestSchema = z.object({
   deckIds: z.array(z.number().int().positive()).max(50).optional(),
@@ -27,6 +28,7 @@ const requestSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, requestSchema)
 
   const filters: SQL[] = []
