@@ -11,6 +11,7 @@ import { join } from 'node:path'
 import { beforeEach, describe, expect, it } from 'vitest'
 import {
   createCommentThread,
+  getCommentThread,
   initDb,
   listOrphanedThreads,
   markCommentThreadOrphan,
@@ -71,7 +72,7 @@ describe('the orphaned-thread review list', () => {
     expect(listOrphanedThreads({ workspaceId }, { db })).toHaveLength(1)
 
     const moved = reanchorCommentThread(
-      { id: 't-orphan', blockId: 'b9', startOffset: 12, endOffset: 19 },
+      { id: 't-orphan', workspaceId, blockId: 'b9', startOffset: 12, endOffset: 19 },
       { db },
     )
     expect(moved).toMatchObject({
@@ -91,6 +92,20 @@ describe('the orphaned-thread review list', () => {
     const other = createPageWorkspace('Elsewhere', db).id
     expect(listOrphanedThreads({ workspaceId: other }, { db })).toHaveLength(0)
     expect(listOrphanedThreads({ workspaceId }, { db })).toHaveLength(1)
+  })
+
+  it('refuses to reanchor a thread through another workspace', () => {
+    thread('t-orphan')
+    markCommentThreadOrphan('t-orphan', { db, now: 5_000 })
+    const other = createPageWorkspace('Elsewhere', db).id
+    const moved = reanchorCommentThread(
+      { id: 't-orphan', workspaceId: other, blockId: 'b9', startOffset: 12, endOffset: 19 },
+      { db },
+    )
+    expect(moved).toBeNull()
+    const untouched = getCommentThread('t-orphan', { db })
+    expect(untouched?.orphanedAt).toBe(5_000)
+    expect(untouched?.blockId).not.toBe('b9')
   })
 
   it('marks an orphan only once, so a second edit does not move its timestamp', () => {

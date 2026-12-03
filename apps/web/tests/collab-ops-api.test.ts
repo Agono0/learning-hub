@@ -147,4 +147,14 @@ describe('/api/collab/ops', () => {
     expect((await append([ok], {}, `?workspaceId=${w2.workspace.id}`)).status).toBe(404)
     expect((await append([ok], {}, '')).status).toBe(400)
   })
+
+  it('credits the posting caller as the author of the batch in the page audit', async () => {
+    const db = await import('@learning-hub/db')
+    const ok = { k: 'bi', id: { c: 900, r: 'A' }, after: null, block: 'audited' }
+    const res = await append([ok, { ...ok, id: { c: 901, r: 'A' } }])
+    expect(res.status).toBe(201)
+    const edit = db.listPageAudit(pageId).find((row) => row.detail === 'ops: 2 ops')
+    expect(edit?.action).toBe('edit')
+    expect(edit?.actorId).toBe(db.getOwnerActorId())
+  })
 })

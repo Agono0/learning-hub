@@ -229,7 +229,14 @@ export function orphanCommentThreadsForMissingBlocks(
 }
 
 export function reanchorCommentThread(
-  input: { id: string; blockId: string; startOffset: number; endOffset: number },
+  input: {
+    id: string
+    /** The workspace the caller acts in. The thread must belong to it, or nothing is written. */
+    workspaceId: string
+    blockId: string
+    startOffset: number
+    endOffset: number
+  },
   opts: { db?: LearningHubDB } = {},
 ): CommentThreadRecord | null {
   const db = opts.db ?? getDb()
@@ -241,7 +248,9 @@ export function reanchorCommentThread(
       endOffset: input.endOffset,
       orphanedAt: null,
     })
-    .where(eq(commentThreads.id, input.id))
+    // The workspace is part of the predicate, not a check the caller is trusted to make: a member of
+    // one workspace must not move a thread of another by knowing its id.
+    .where(and(eq(commentThreads.id, input.id), eq(commentThreads.workspaceId, input.workspaceId)))
     .returning()
     .all()
   return row ? toThread(row) : null

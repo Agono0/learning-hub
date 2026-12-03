@@ -77,6 +77,7 @@ export const POST = withRoute(async (req: Request) => {
   }
   const thread = reanchorCommentThread({
     id: body.threadId,
+    workspaceId: existing.workspaceId,
     blockId: body.blockId,
     startOffset: body.startOffset,
     endOffset: body.endOffset,
