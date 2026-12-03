@@ -38,6 +38,7 @@ export const en: Record<string, string> = {
   'cards.browser.column.state': 'State',
   'cards.browser.column.tags': 'Tags',
   'cards.browser.column.due': 'Due',
+  'cards.browser.noDue': 'No due date yet',
   'cards.browser.action.suspend': 'Suspend',
   'cards.browser.action.unsuspend': 'Unsuspend',
   'cards.browser.action.bury': 'Bury until',
@@ -61,6 +62,12 @@ export const en: Record<string, string> = {
   'cards.browser.preview.unchanged': '{n} already look like that and will not be touched.',
   'cards.browser.preview.skipped': '{n} cannot be changed.',
   'cards.browser.preview.missing': '{n} no longer exist.',
+  'cards.browser.pageSize': 'Cards per page',
+  'cards.browser.pageSizeClamped':
+    'You asked for {asked}; this page shows {showing}, which is the most one read returns.',
+  'cards.browser.preview.coverage': '{changed} of the {total} cards this action covers will change.',
+  'cards.browser.preview.notUndoable':
+    'There is no undo for this: the review history goes with the cards, and restoring a backup is the only way back.',
   'cards.browser.preview.confirm': 'Apply',
   'cards.browser.preview.cancel': 'Cancel',
   'cards.browser.preview.typeWord': 'Type {word} to confirm.',
@@ -115,6 +122,7 @@ export const ar: Record<string, string> = {
   'cards.browser.column.state': 'الحالة',
   'cards.browser.column.tags': 'الوسوم',
   'cards.browser.column.due': 'الاستحقاق',
+  'cards.browser.noDue': 'لا موعد بعد',
   'cards.browser.action.suspend': 'إيقاف',
   'cards.browser.action.unsuspend': 'إلغاء الإيقاف',
   'cards.browser.action.bury': 'تأجيل حتى',
@@ -136,6 +144,12 @@ export const ar: Record<string, string> = {
   'cards.browser.preview.unchanged': '{n} بهذه الحالة بالفعل ولن تُمس.',
   'cards.browser.preview.skipped': '{n} لا يمكن تغييرها.',
   'cards.browser.preview.missing': '{n} لم تعد موجودة.',
+  'cards.browser.pageSize': 'البطاقات في الصفحة',
+  'cards.browser.pageSizeClamped':
+    'طلبت {asked}؛ تعرض هذه الصفحة {showing}، وهو أقصى ما تعيده قراءة واحدة.',
+  'cards.browser.preview.coverage': 'سيتغيّر {changed} من {total} بطاقة تشملها هذه العملية.',
+  'cards.browser.preview.notUndoable':
+    'لا تراجع عن هذا: سجل المراجعة يذهب مع البطاقات، ولا طريق للعودة إلا استعادة نسخة احتياطية.',
   'cards.browser.preview.confirm': 'تنفيذ',
   'cards.browser.preview.cancel': 'إلغاء',
   'cards.browser.preview.typeWord': 'اكتب {word} للتأكيد.',

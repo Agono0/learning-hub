@@ -73,13 +73,14 @@ const SERVER_ONLY = [
 /**
  * How many routes may sit in the baseline's `accepted` map at once.
  *
- * One. An accepted map that grows is a re-baseline with extra steps: each entry is a route nobody
- * has to fix, and three entries with no cap is just a slower way of accepting every number. So a
- * second entry needs a decision, not an edit: remove an existing one, or set `acceptedCapReason` in
- * the baseline saying why two are unavoidable right now. The count prints on every run so nobody has
- * to open the file to know where it stands.
+ * Two, for one documented, temporary reason: two routes carry the same catalog tail, reached through
+ * createTranslator into the full catalog set, and both come off when the i18n split lands. An
+ * accepted map that grows is a re-baseline with extra steps: each entry is a route nobody has to
+ * fix. So the cap is a limit and not a suggestion - a third entry fails with or without a stated
+ * reason, and `acceptedCapReason` in the baseline records why the cap sits where it does rather than
+ * lifting it. The count prints on every run so nobody has to open the file to know where it stands.
  */
-export const ACCEPTED_CAP = 1
+export const ACCEPTED_CAP = 2
 
 /** Route path a page file serves, with route groups removed and dynamic segments kept. */
 export function routePathOf(pageFile, appDir = APP) {
@@ -173,7 +174,7 @@ export function regressions(
 ) {
   const failures = []
   const acceptedNames = Object.keys(accepted)
-  if (acceptedNames.length > ACCEPTED_CAP && !baseline.acceptedCapReason) {
+  if (acceptedNames.length > ACCEPTED_CAP) {
     failures.push({
       route: acceptedNames.join(', '),
       kind: 'accepted-cap-exceeded',
@@ -386,7 +387,7 @@ function main(argv) {
           : failure.kind === 'accepted-route-grew'
             ? `grew past its accepted bytes ${kbf(failure.growth)} (${kbf(failure.was)} -> ${kbf(failure.bytes)}). What pays this entry down: ${failure.removal}`
             : failure.kind === 'accepted-cap-exceeded'
-              ? `has ${failure.count} accepted entries and the cap is ${failure.limit}. A PR adding one must remove another, or set acceptedCapReason in the baseline saying why two are unavoidable.`
+              ? `has ${failure.count} accepted entries and the cap is ${failure.limit}. The cap is a limit, not a suggestion: a PR adding one must remove another. acceptedCapReason records why the cap sits where it does; it does not lift it.`
               : `is a new route at ${kbf(failure.bytes)} (over ${kbf(failure.limit)})`
       console.log(`FAIL ${failure.route} ${detail}`)
     }

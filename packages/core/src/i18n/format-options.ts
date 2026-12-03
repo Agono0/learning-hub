@@ -48,3 +48,20 @@ export function withNumberingSystem(
 ): string {
   return `${locale}-u-nu-${resolveNumberingSystem(locale, preference)}`
 }
+
+/** A missing or non-finite number renders as a dash, never as "NaN" (FMT-001 rule 4). */
+export const INVALID_NUMBER_DASH = '\u2014'
+
+/**
+ * The app's one number formatter. Digits come from the numeral preference and
+ * never from the locale's own CLDR choice, so the stored setting wins.
+ */
+export function formatNumber(
+  value: number,
+  locale: string,
+  options?: Intl.NumberFormatOptions,
+  numerals?: NumeralPreference | string | null,
+): string {
+  if (!Number.isFinite(value)) return INVALID_NUMBER_DASH
+  return new Intl.NumberFormat(withNumberingSystem(locale, numerals), options).format(value)
+}
