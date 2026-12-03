@@ -8,7 +8,7 @@
  * of a spread sits on (the right in a right-to-left book), and the counter's own direction, because a number pair
  * around a slash lays out backwards inside an RTL block and shows the wrong page number.
  */
-import { Fragment, useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
+import React, { Fragment, useEffect, useRef, useState, type PointerEvent, type ReactNode } from 'react'
 import {
   FIT_VIEW,
   firstPageSide,

@@ -8,6 +8,7 @@
  * That is not tidiness: the turn controls were putting the forward control on the wrong side of an RTL page while the
  * comment above them said left, and a screen that can only be checked by hand is a screen nobody checks.
  */
+import React from 'react'
 import { ArrowLeft, ArrowRight } from 'lucide-react'
 import {
   turnEdge,
