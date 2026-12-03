@@ -55,9 +55,9 @@ describe('the sessions screen takes its rules from the core module', () => {
   })
 
   it('names the catalog keys the RTL lane shipped, and keeps them equal to the module sentences', () => {
-    // The key names are the RTL lane's (feat/unit-t5). Their values are the module's constants; the
-    // catalog lands with that branch, so this asserts the equality as soon as the key resolves and
-    // the constants themselves until then - so a reworded rule fails here rather than desyncing.
+    // The key names are the RTL lane's (feat/unit-t5) and the values are the module's constants. The
+    // catalog entry lands with that branch, so every key is asserted here whether or not this branch
+    // can resolve it: a key that is missing fails and names itself, rather than being skipped.
     const { t } = createTranslator('en')
     const endedReason = sessionUsable(row({ revokedAt: '2026-03-02T09:00:00.000Z' })).reason
     const choices = endAllChoices()
@@ -78,8 +78,7 @@ describe('the sessions screen takes its rules from the core module', () => {
       'sessions.endAll.everywhere.consequence',
     ])
     for (const [key, value] of pairs) {
-      const translated = t(key)
-      if (translated !== key) expect(translated).toBe(value)
+      expect(t(key)).toBe(value)
     }
     expect(endedReason).toContain('signed out')
   })
@@ -99,10 +98,9 @@ describe('the sessions screen takes its rules from the core module', () => {
       'sessions.endAll.passwordNote',
     ])
     const note = t(SESSION_RULE_KEYS.passwordNote)
-    if (note !== SESSION_RULE_KEYS.passwordNote) {
-      expect(kept.line).toBe(`${t(SESSION_RULE_KEYS.confirm.keptCurrent)} ${note}`)
-      expect(all.line).toBe(`${t(SESSION_RULE_KEYS.confirm.all)} ${note}`)
-    }
+    expect(note).not.toBe(SESSION_RULE_KEYS.passwordNote)
+    expect(kept.line).toBe(`${t(SESSION_RULE_KEYS.confirm.keptCurrent)} ${note}`)
+    expect(all.line).toBe(`${t(SESSION_RULE_KEYS.confirm.all)} ${note}`)
     expect(kept.line).toContain('does not change your password')
   })
 
