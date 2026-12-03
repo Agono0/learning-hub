@@ -58,8 +58,10 @@ test('treats an unset field as wrong rather than passing it', () => {
   assert.match(problem, /user\.email is ""/)
 })
 
-test('offers the owner his bypass', () => {
-  assert.match(identityProblem({ name: 'x', email: 'y' }), /LH_ALLOW_ANY_IDENTITY=1/)
+test('offers no off switch', () => {
+  const problem = identityProblem({ name: 'x', email: 'y' })
+  assert.doesNotMatch(problem, /LH_ALLOW_ANY_IDENTITY/)
+  assert.doesNotMatch(problem, /skip|bypass/i)
 })
 
 test('parseIdent reads what git var prints and refuses anything else', () => {
@@ -138,4 +140,20 @@ test('reports a commit already in the range, and passes a clean range', () => {
   assert.equal(dirty.status, 1)
   assert.match(dirty.stderr, /1 commit\(s\) in .* carry an identity that is not/)
   assert.match(dirty.stderr, /author "Ahmed <ahmed@users\.noreply\.github\.com>"/)
+})
+
+test('refuses a wrong identity with no environment variable able to turn it off', () => {
+  // The first version advertised LH_ALLOW_ANY_IDENTITY=1 in its own failure message, which made the
+  // guard advisory: a lane that hit it could pass it with one variable. A guard with an off switch
+  // on a rule set after a real incident is worse than none, because it reports green and means
+  // nothing.
+  const result = check(clone(), {
+    GIT_AUTHOR_NAME: 'Ahmed',
+    GIT_AUTHOR_EMAIL: 'ahmed@users.noreply.github.com',
+    LH_ALLOW_ANY_IDENTITY: '1',
+  })
+  assert.equal(result.status, 1)
+  assert.match(result.stderr, /author would be "Ahmed </)
+  assert.doesNotMatch(result.stderr, /LH_ALLOW_ANY_IDENTITY/)
+  assert.doesNotMatch(result.stdout, /skipped/)
 })

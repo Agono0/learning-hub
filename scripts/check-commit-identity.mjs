@@ -25,8 +25,8 @@
  * CI to catch what the hook misses.
  *
  * Exit 0 when every identity matches. Exit 1 otherwise, printing what git would write, what is
- * required, which source set it, and the command that fixes that source. `LH_ALLOW_ANY_IDENTITY=1`
- * skips the check, for the owner committing as himself.
+ * required, which source set it, and the command that fixes that source. There is no off switch:
+ * an identity this repo does not use is refused whatever the environment says.
  */
 import { execFileSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
@@ -63,7 +63,6 @@ export function identityProblem(identity) {
     'Fix it once in this clone:',
     `  git config user.name "${REQUIRED.name}"`,
     `  git config user.email "${REQUIRED.email}"`,
-    'The owner committing as himself can bypass this once with LH_ALLOW_ANY_IDENTITY=1.',
   ].join('\n')
 }
 
@@ -108,7 +107,6 @@ export function identityReport(kind, ident, source, configured) {
       `    git config user.email "${REQUIRED.email}"`,
     )
   }
-  lines.push('The owner committing as himself can bypass this once with LH_ALLOW_ANY_IDENTITY=1.')
   return lines.join('\n')
 }
 
@@ -156,11 +154,6 @@ export function commitsWithWrongIdentity(range, cwd = process.cwd()) {
 }
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
-  if (process.env.LH_ALLOW_ANY_IDENTITY === '1') {
-    console.log('commit identity: skipped (LH_ALLOW_ANY_IDENTITY=1)')
-    process.exit(0)
-  }
-
   const rangeFlag = process.argv.indexOf('--range')
   if (rangeFlag >= 0) {
     const range = process.argv[rangeFlag + 1]
