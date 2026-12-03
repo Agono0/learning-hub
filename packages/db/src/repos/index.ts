@@ -250,6 +250,7 @@ export * from './journal-ai-consent'
 // ==== end lane B3 / spec 33 additions ==========================================
 export * from './access-grants'
 export * as vaultKeysRepo from './vault-keys'
+export * from './invoices'
 // ==== lane A9 / spec 15 additions ================================================
 export * as memberUsageRepo from './member-usage'
 // ==== end lane A9 / spec 15 additions ===========================================
@@ -313,9 +314,6 @@ export * as pdfReadingOrderRepo from './pdf-reading-order'
 export * from './tutor-notes'
 export * as workspaceIdentityRepo from './workspace-identity'
 export * from './review-approvals'
-export * from './digest-runs'
-export * from './digest-deliveries'
-export * from './digest-feed'
 export * as collabSeedRepo from './collab-seed'
 export * as collabFlagRepo from './collab-flag'
 export * from './comment-inbox'

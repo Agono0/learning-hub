@@ -12,6 +12,7 @@ export const en: Record<string, string> = {
   'chunks.fold.gapOne': 'Page {page} is not in any part.',
   'chunks.fold.dueToday': 'Due today',
   'chunks.fold.overdue': '{days} days late',
+  'chunks.fold.trimmedAway': '{name} was removed to make room for the pages you kept.',
 }
 
 export const ar: Record<string, string> = {
@@ -23,4 +24,5 @@ export const ar: Record<string, string> = {
   'chunks.fold.gapOne': 'الصفحة {page} ليست في أي جزء.',
   'chunks.fold.dueToday': 'مستحق اليوم',
   'chunks.fold.overdue': 'متأخر {days} يومًا',
+  'chunks.fold.trimmedAway': 'أُزيل {name} لإفساح المجال للصفحات التي أبقيتها.',
 }

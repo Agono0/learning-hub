@@ -42,6 +42,7 @@ This replaces the single-writer rule that used to stand here ("lanes read this f
 | 520    | #1197 `feat/l7c-site-nav-embeds`              | `site-search-notfound`, allocated 03 Dec (renumbered off 459) |
 | 553    | #1463 `plan/spec-19-scheduling-slippage` (draft) | `plan-history`, renumbered 527 -> 553 at merge: main's 527 is review approvals |
 | 554    | main (#1873)                                  | `terms`, merged `8b09a8f0c`                           |
+| 555    | main (#1879)                                  | `invoices` and `invoice_lines`, records only        |
 
 | 543    | #1352 `feat/l9d-tutor-notes`                  | `session-notes-followups`, renumbered off 456 at merge: 456 is deck-presets; 543 allocated 03 Dec |
 

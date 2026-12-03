@@ -747,7 +747,7 @@ export function BlockEditor({
    */
   const onRemoteText = useCallback(
     ({ blockId, text }: { blockId: string; text: string }) => {
-      const el = refs.current[blockId]
+      const el = asArea(refs.current[blockId])
       if (!el || el.value === text) return
       const change = diffText(el.value, text)
       const focused = document.activeElement === el
@@ -763,7 +763,7 @@ export function BlockEditor({
       window.clearTimeout(persistTimers.current[blockId])
       persistTimers.current[blockId] = window.setTimeout(() => {
         const block = blocksRef.current.find((b) => b.id === blockId)
-        const field = refs.current[blockId]
+        const field = asArea(refs.current[blockId])
         if (!block || !field || field.value === toPlainText(block.text ?? [])) return
         heldText.current[blockId] = field.value
         void save([{ kind: 'update', id: blockId, text: editRuns(block.text ?? [], field.value) }])
