@@ -34,7 +34,7 @@ Migration note: any new table below says "new migration, number assigned at impl
   - [ ] Export keeps custom text.
 - **Test plan:** display tests.
 - **Sources:** `../research/obsidian-inventory-04-graph.md` (behavior only); our rules.
-- **Baseline:** [ ] nothing exists for this yet.
+- **Baseline:** [x] rules 1 to 8 in `packages/core/src/knowledge/link-display.ts`: `DISPLAY_MODES` is the closed list of title, alias, custom text and card with title as the default (rules 1 and 2), `setCustomText` refuses text over 120 characters and text that is only spaces instead of cutting it (rule 3), `afterRename` updates a title mode link and leaves alias, custom and card links on the text the writer chose (rule 4), `cardParts` returns icon, title and one line (rule 5), the mode is a value on the link and `setMode` changes only the mode so the target is kept (rules 6 and 7), and `toMarkdown` writes the pipe form for custom and alias text (rule 8). The spec names `packages/editor/src/link-display.ts`, but this repo has no `packages/editor` package, so the module lives in core with the other pure helpers. Labels are in the lane A4 catalog in EN and AR. [ ] the link menu that switches modes is not built.
 - **Arabic and RTL:** Link text keeps its own direction.
 
 ### KNW-641 [ ] Missing and private targets
@@ -61,7 +61,7 @@ Migration note: any new table below says "new migration, number assigned at impl
   - [ ] State clears on create.
 - **Test plan:** state tests.
 - **Sources:** `../research/obsidian-inventory-04-graph.md` (behavior only); our rules.
-- **Baseline:** [ ] nothing exists for this yet.
+- **Baseline:** [x] rules 1, 2, 3, 4, 6 and 7 in `packages/core/src/knowledge/link-states.ts`: `targetView` marks a missing target broken and keeps the text the writer typed, shows a private target as the translated private label with a lock and never the real title (rules 1, 2 and 3), `cardAllowed` is false for both so card mode degrades to inline (rule 4), `offersFix` is true for a missing target and false for a private one (rule 5), the broken state carries a word and a screen reader key rather than colour alone (rule 6 and the screen reader rule), and `stateAfterTargetAppears` clears it when the target resolves (rule 8). [ ] the editor rendering and the create-note action are not built.
 - **Arabic and RTL:** Lock icon on inline start.
 
 ### KNW-642 [ ] Link style settings

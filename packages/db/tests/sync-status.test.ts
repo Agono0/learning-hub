@@ -297,6 +297,7 @@ describe('getSyncDiagnostics (HIS-049)', () => {
         'lastPush',
         'lastMerge',
         'mergeTotals',
+        'recentConflicts',
       ].sort(),
     )
     expect(Object.keys(d.status).sort()).toEqual(
@@ -348,6 +349,26 @@ describe('getSyncDiagnostics (HIS-049)', () => {
     expect(d.lastMerge?.details?.some((t) => t.table === 'user_settings')).toBe(true)
     expect(d.mergeTotals.reports).toBe(1)
     expect(d.mergeTotals.failures).toBe(0)
+    a.sqlite.close()
+    b.sqlite.close()
+  })
+})
+
+describe('getSyncDiagnostics conflict records (HIS-049)', () => {
+  it('lists the newest settled conflicts with the columns that disagreed', async () => {
+    const a = createDb()
+    const b = createDb()
+    seedSettings(a.raw, 11, '2026-01-01T00:00:00.000Z')
+    seedSettings(b.raw, 37, '2026-02-01T00:00:00.000Z')
+    await mergeBackupLogged(backupAll(b.raw), 'cloud-sync', a.raw)
+    const view = getSyncDiagnostics(a.raw)
+    expect(view.mergeTotals.conflicts).toBeGreaterThanOrEqual(1)
+    const [first] = view.recentConflicts
+    expect(first).toBeDefined()
+    expect(first!.table).toBe('user_settings')
+    expect(first!.columns).toContain('session_minutes')
+    expect(first!.reportId).not.toBeNull()
+    expect(first!.winner === 'incoming' || first!.winner === 'local').toBe(true)
     a.sqlite.close()
     b.sqlite.close()
   })

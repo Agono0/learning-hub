@@ -118,7 +118,7 @@ Storage fills on the worst day. These entries say what the vault does before, du
   - [ ] The horizon rule applies to a long stop.
 - **Test plan:** a catch up test with a small store, a resume test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no sync behaviour when the local store is full, and `packages/core/src/vault/catch-up.ts` is absent.
 - **Arabic and RTL:** The behind count uses Arabic digits and the plural form for its band.
 
 ### ENC-414 What the encrypted store does when it cannot grow
@@ -178,7 +178,7 @@ Storage fills on the worst day. These entries say what the vault does before, du
   - [ ] Both sizes are shown.
 - **Test plan:** a resync test with a limited store, a crash during swap test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no resync path, so a full device during one is unhandled.
 - **Arabic and RTL:** The two sizes use Arabic digits with the unit spelled out.
 
 ### ENC-416 Explaining the space to the person

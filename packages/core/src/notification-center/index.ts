@@ -42,6 +42,13 @@ export const NOTIFICATION_CHANNEL_IDS = [
   'achievement',
   'league',
   'form_responses',
+  'collab_mention',
+  'collab_reply',
+  'collab_resolution',
+  'collab_access_granted',
+  'collab_access_removed',
+  'collab_assignment',
+  'collab_review_request',
 ] as const
 
 export type NotificationChannelId = (typeof NOTIFICATION_CHANNEL_IDS)[number]
@@ -53,6 +60,7 @@ export const NOTIFICATION_CATEGORIES = [
   'curriculum',
   'forms',
   'system',
+  'collab',
 ] as const
 
 export type NotificationCategory = (typeof NOTIFICATION_CATEGORIES)[number]
@@ -184,6 +192,62 @@ export const NOTIFICATION_CHANNELS: Readonly<
     defaultEnabled: true,
     defaultViaOs: false,
   },
+  collab_mention: {
+    id: 'collab_mention',
+    title: 'Mentions',
+    description: 'Someone mentions you in a comment on a page you can read.',
+    category: 'collab',
+    defaultEnabled: true,
+    defaultViaOs: true,
+  },
+  collab_reply: {
+    id: 'collab_reply',
+    title: 'Comment replies',
+    description: 'Someone replies in a comment thread you are part of.',
+    category: 'collab',
+    defaultEnabled: true,
+    defaultViaOs: false,
+  },
+  collab_resolution: {
+    id: 'collab_resolution',
+    title: 'Thread resolutions',
+    description: 'A comment thread you are part of is resolved or reopened.',
+    category: 'collab',
+    defaultEnabled: true,
+    defaultViaOs: false,
+  },
+  collab_access_granted: {
+    id: 'collab_access_granted',
+    title: 'Access granted',
+    description: 'You are given access to a page or workspace.',
+    category: 'collab',
+    defaultEnabled: true,
+    defaultViaOs: false,
+  },
+  collab_access_removed: {
+    id: 'collab_access_removed',
+    title: 'Access removed',
+    description: 'Your access to a page or workspace is removed.',
+    category: 'collab',
+    defaultEnabled: true,
+    defaultViaOs: false,
+  },
+  collab_assignment: {
+    id: 'collab_assignment',
+    title: 'Assignments',
+    description: 'A comment assigns you something to do.',
+    category: 'collab',
+    defaultEnabled: true,
+    defaultViaOs: true,
+  },
+  collab_review_request: {
+    id: 'collab_review_request',
+    title: 'Review requests',
+    description: 'Someone asks you to review a page.',
+    category: 'collab',
+    defaultEnabled: true,
+    defaultViaOs: true,
+  },
 }
 
 /** Reminder-planner kinds → notification-center channels (1:1 where they overlap). */
@@ -237,6 +301,14 @@ export const notificationPrefsSchema = z.object({
     .refine((v) => Number.isFinite(new Date(v).getTime()), 'Must be an ISO timestamp')
     .nullable()
     .default(null),
+  /** The collaboration digest (spec 09 COL-039): off until the person turns it on. */
+  digest: z
+    .object({
+      frequency: z.enum(['off', 'hourly', 'daily']).default('off'),
+      /** Local hour a daily digest lands at. */
+      hour: z.number().int().min(0).max(23).default(9),
+    })
+    .default({ frequency: 'off', hour: 9 }),
 })
 
 export type NotificationPrefs = z.infer<typeof notificationPrefsSchema>
