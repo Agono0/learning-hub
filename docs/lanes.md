@@ -83,6 +83,11 @@ HEAD` against `ls-remote` for the ref actually pushed; and state the scope a che
    message among "converted dialogs" - has no importer on any ref. Nobody had to fail to read it; it
    was false in the place a reader goes to learn what is covered.
 
+**Never repoint a branch.** Not with `--force`, not with `--force-with-lease`. If a branch is at the
+wrong commit, create a new branch at the right one and open the PR from that: an abandoned ref costs
+nothing and a rewritten one costs trust. The one repoint done tonight was authorised by the lead as
+his own call on a feature branch, not by the owner, and it does not set a pattern.
+
 Two mechanisms in the push path, both found tonight and both now rules above: a sha reported as
 pushed when it was not, and a push reporting "Everything up-to-date" because the refspec named a
 branch instead of `HEAD`. A push is done when `rev-parse HEAD` and `ls-remote` agree.
