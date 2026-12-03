@@ -26,7 +26,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] The bottom navigation marks the current page with `aria-current`.
   - [ ] The count of main elements in `apps/web/app` stays 1.
 - **Test plan:** Tests (new, `apps/web/tests/landmarks.test.tsx`; none by that name): `one_main_per_route` (render 5 sample pages with the shell), `main_has_id_main_content_and_tabindex_minus_1`, `visible_nav_names_distinct_at_390px` (Primary and All sections only), `visible_nav_names_distinct_at_768px` (Main), `visible_nav_names_distinct_at_1280px`, `banner_present_on_phone_header`, `notices_region_named`, `no_empty_notices_region_in_tree`, `aria_current_on_active_item`, `main_count_in_app_dir_is_1` (grep ratchet).
-- **Sources:** `apps/web/src/components/AppShell.tsx` (lines 183 to 209, 372 to 402, 575 to 605, 672 to 705), `apps/web/app/globals.css` (lines 600 to 612), `apps/web/src/ui/PageHeader.tsx` (line 18) and grep counts over `apps/web/app` and `apps/web/src`.
+- **Sources:** `apps/web/src/components/AppShell.tsx` (the skip link at line 660, `main-content` at 675, `LiveAnnouncerProvider` at 655 and 688), `apps/web/app/globals.css` (lines 600 to 612), `apps/web/src/ui/PageHeader.tsx` (line 18) and grep counts over `apps/web/app` and `apps/web/src`.
 - **Baseline:** `[~]` one main, named navigation landmarks and the skip target exist (verified by reading, not run); distinct names proof, banner, the notices region and `aria-current` proof are `[ ]`.
 - **Arabic and RTL:** Landmark names ('Main', 'Primary', 'All sections') are English strings in the shell and need Arabic; in right to left the sidebar and rail sit on the right and the reading order stays main after navigation.
 
@@ -78,7 +78,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] In right to left the link appears at the right.
   - [ ] The link is visible only when focused.
 - **Test plan:** Tests (new): `skip_link_is_first_tabbable`, `skip_link_target_has_tabindex_minus_1`, `skip_link_hidden_until_focus` (computed style), `enter_on_skip_moves_focus_to_main`, `skip_to_nav_exists_after_change`, `route_change_focuses_h1` (fails today, none found), `route_change_announces_title`, `skip_link_position_start_in_rtl`, `skip_link_text_translated`.
-- **Sources:** `apps/web/src/components/AppShell.tsx` (lines 183 to 209, 372 to 402, 575 to 605, 672 to 705), `apps/web/app/globals.css` (lines 600 to 612), `apps/web/src/ui/PageHeader.tsx` (line 18) and grep counts over `apps/web/app` and `apps/web/src`.
+- **Sources:** `apps/web/src/components/AppShell.tsx` (the skip link at line 660, `main-content` at 675, `LiveAnnouncerProvider` at 655 and 688), `apps/web/app/globals.css` (lines 600 to 612), `apps/web/src/ui/PageHeader.tsx` (line 18) and grep counts over `apps/web/app` and `apps/web/src`.
 - **Baseline:** `[~]` the skip link and focusable main exist (verified); the navigation skip link, route change focus and right to left placement are `[ ]` (no focus move on route change was found by grep, so treat it as a gap, not proven).
 - **Arabic and RTL:** Skip link text needs Arabic; it uses a logical start position in right to left.
 
@@ -126,7 +126,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Data:** No stored data; CSS variable `--ac-text`.
 - **API and events:** None.
 - **UI:** A 2 px ring with a 2 px gap on every focusable element.
-- **Repo placement:** `packages/core/src/focus/ring.ts` (new), tests `packages/core/tests/ring.test.ts` (new)
+- **Repo placement:** Real: focus-visible styling in `apps/web/src/ui/Tabs.tsx`, `apps/web/src/ui/Toggle.tsx` and `apps/web/src/ui/SkipLink.tsx`. Not built: a core ring module; nothing in `packages/core/src/a11y/page-rules.ts` is about focus.
 - **Dependencies:** CLR-001
 - **Acceptance:**
   - [ ] Every primitive shows a visible 2 px ring on keyboard focus.
@@ -135,7 +135,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] The ring is visible in dark, light, e-ink and forced colors.
   - [ ] Mouse clicks do not show the ring (focus-visible only).
 - **Test plan:** Tests (new): `button_focus_has_2px_outline`, `icon_button_focus_ring`, `field_input_focus_ring`, `menu_item_focus_ring`, `tab_focus_ring`, `outline_none_without_ring_count_is_0` (static scan, baseline unknown, to be measured from the 112), `ring_contrast_3_to_1_light`, `ring_contrast_3_to_1_dark`, `scroll_padding_clears_sticky_header` (focus the 20th field), `mouse_click_no_ring`, `forced_colors_outline_visible` (manual).
-- **Sources:** `apps/web/src/components/AppShell.tsx` (lines 183 to 209, 372 to 402, 575 to 605, 672 to 705), `apps/web/app/globals.css` (lines 600 to 612), `apps/web/src/ui/PageHeader.tsx` (line 18) and grep counts over `apps/web/app` and `apps/web/src`.
+- **Sources:** `apps/web/src/components/AppShell.tsx` (the skip link at line 660, `main-content` at 675, `LiveAnnouncerProvider` at 655 and 688), `apps/web/app/globals.css` (lines 600 to 612), `apps/web/src/ui/PageHeader.tsx` (line 18) and grep counts over `apps/web/app` and `apps/web/src`.
 - **Baseline:** `[x]` the global focus rule exists (verified); `[ ]` the audit of the 112 outline removals, contrast values, e-ink and forced colors, and the scroll padding proof; the count is by line and does not say how many are real violations.
 - **Arabic and RTL:** No direction specific behavior; the ring is the same in right to left.
 

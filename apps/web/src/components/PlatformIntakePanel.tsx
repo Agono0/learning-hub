@@ -5,10 +5,12 @@
  * set aside, as reason codes and counts only, and offers to drop an import that stopped partway. No link text
  * and no file name is ever shown or stored in the log.
  */
-import { useCallback, useEffect, useState } from 'react'
-import { createTranslator } from '@learning-hub/core'
+import React, { useCallback, useEffect, useState } from 'react'
+import { createTranslator, formatNumber } from '@learning-hub/core'
 import { Link2 } from 'lucide-react'
 import { Badge, Button, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
+import { ConfirmDialog } from '@/ui/ConfirmDialog'
+import { MotionSurface } from '@/motion'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import {
@@ -44,7 +46,7 @@ function formatBytes(bytes: number, locale: string): string {
     value /= 1024
     i += 1
   }
-  return `${new Intl.NumberFormat(locale, { maximumFractionDigits: 1 }).format(value)} ${units[i]}`
+  return `${formatNumber(value, locale, { maximumFractionDigits: 1 })} ${units[i]}`
 }
 
 export function PlatformIntakePanel({ locale: localeProp }: { locale?: string }) {
@@ -55,6 +57,7 @@ export function PlatformIntakePanel({ locale: localeProp }: { locale?: string })
   const [failed, setFailed] = useState(false)
   const [actionError, setActionError] = useState<string | null>(null)
   const [health, setHealth] = useState<StorageHealth | null>(null)
+  const [pendingDiscard, setPendingDiscard] = useState<string | null>(null)
   useEffect(() => {
     void readStorageHealth().then(setHealth)
   }, [])
@@ -98,127 +101,161 @@ export function PlatformIntakePanel({ locale: localeProp }: { locale?: string })
   const open = state?.unfinishedImport ?? null
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-6">
-      <PageHeader
-        title={t('platform.intake.title')}
-        subtitle={t('platform.intake.subtitle')}
-        icon={<Link2 className="h-5 w-5" />}
-      />
-      <Callout tone="neutral">{t('platform.intake.note')}</Callout>
-      {actionError ? <Callout tone="danger">{actionError}</Callout> : null}
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-6">
+      <MotionSurface id="platform.intake" className="flex flex-col gap-6">
+        <PageHeader
+          title={t('platform.intake.title')}
+          subtitle={t('platform.intake.subtitle')}
+          icon={<Link2 className="h-5 w-5" />}
+        />
+        <Callout tone="neutral">{t('platform.intake.note')}</Callout>
+        {actionError ? <Callout tone="danger">{actionError}</Callout> : null}
 
-      {health?.privateMode.show ? (
-        <Callout tone="warning">
-          <span className="flex flex-col gap-2">
-            <strong>{t('platform.private.banner.title')}</strong>
-            <span>
-              {t('platform.private.banner.body', {
-                features: health.privateMode.unavailable
-                  .map((feature) => t(`platform.private.feature.${feature}`))
-                  .join(', '),
-              })}
-            </span>
-            <span>
-              <Button
-                variant="secondary"
-                onClick={() => {
-                  dismissPrivateBanner()
-                  setHealth({ ...health, privateMode: { show: false, unavailable: [] } })
-                }}
-              >
-                {t('platform.private.banner.dismiss')}
-              </Button>
-            </span>
-          </span>
-        </Callout>
-      ) : null}
-
-      {health ? (
-        <section className="flex flex-col gap-2 rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur">
-          <h2 className="text-sm font-medium text-white">{t('platform.storage.title')}</h2>
-          {health.quota.usageBytes !== null && health.quota.effectiveQuotaBytes !== null ? (
-            <p className="text-sm text-white/70">
-              {t('platform.storage.usage', {
-                used: formatBytes(health.quota.usageBytes, locale),
-                quota: formatBytes(health.quota.effectiveQuotaBytes, locale),
-              })}
-            </p>
-          ) : null}
-          <p className="text-sm text-white/70">
-            {t(`platform.storage.level.${health.quota.level}`)}
-          </p>
-          <p className="text-sm text-white/70">
-            {t(`platform.storage.persist.${health.persistence}`)}
-          </p>
-        </section>
-      ) : null}
-
-      {open ? (
-        <section
-          className="flex flex-col gap-3 rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur"
-          aria-label={t('platform.intake.resume.title')}
-        >
-          <h2 className="text-sm font-medium text-white">{t('platform.intake.resume.title')}</h2>
-          <p className="text-sm text-white/70">
-            {t('platform.intake.resume.body', { pending: open.pending, total: open.total })}
-          </p>
-          <div>
-            <Button variant="secondary" onClick={() => void discard(open.batchId)}>
-              {t('platform.intake.resume.discard')}
-            </Button>
-          </div>
-        </section>
-      ) : null}
-
-      {failed ? (
-        <EmptyState title={t('platform.intake.error.title')}>
-          {t('platform.intake.error.body')}
-        </EmptyState>
-      ) : !state ? (
-        <Skeleton className="h-40 w-full rounded-2xl" />
-      ) : state.events.length === 0 ? (
-        <EmptyState title={t('platform.intake.empty.title')}>
-          {t('platform.intake.empty.body')}
-        </EmptyState>
-      ) : (
-        <>
-          <section className="rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur">
-            <h2 className="text-sm font-medium text-white">{t('platform.intake.totals.title')}</h2>
-            <ul className="mt-3 flex flex-col gap-2 text-sm text-white/70">
-              {state.totals.map((row) => (
-                <li
-                  key={`${row.kind}-${row.outcome}-${row.reason}`}
-                  className="flex flex-wrap items-center gap-2"
+        {health?.privateMode.show ? (
+          <Callout tone="warning">
+            <span className="flex flex-col gap-2">
+              <strong>{t('platform.private.banner.title')}</strong>
+              <span>
+                {t('platform.private.banner.body', {
+                  features: health.privateMode.unavailable
+                    .map((feature) => t(`platform.private.feature.${feature}`))
+                    .join(', '),
+                })}
+              </span>
+              <span>
+                <Button
+                  variant="secondary"
+                  onClick={() => {
+                    dismissPrivateBanner()
+                    setHealth({ ...health, privateMode: { show: false, unavailable: [] } })
+                  }}
                 >
-                  <Badge>{t(`platform.intake.kind.${row.kind}`)}</Badge>
-                  <span>{t(`platform.intake.outcome.${row.outcome}`)}</span>
-                  <span className="text-white">{reasonLabel(row.reason)}</span>
-                  <span className="ms-auto tabular-nums">
-                    {t('platform.intake.count', { count: row.total })}
-                  </span>
-                </li>
-              ))}
-            </ul>
+                  {t('platform.private.banner.dismiss')}
+                </Button>
+              </span>
+            </span>
+          </Callout>
+        ) : null}
+
+        {health ? (
+          <section className="flex flex-col gap-2 rounded-2xl border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/60 dark:bg-(--hub-panel)/40 p-5 backdrop-blur">
+            <h2 className="text-sm font-medium text-neutral-900 dark:text-neutral-100">
+              {t('platform.storage.title')}
+            </h2>
+            {health.quota.usageBytes !== null && health.quota.effectiveQuotaBytes !== null ? (
+              <p className="text-sm text-secondary">
+                {t('platform.storage.usage', {
+                  used: formatBytes(health.quota.usageBytes, locale),
+                  quota: formatBytes(health.quota.effectiveQuotaBytes, locale),
+                })}
+              </p>
+            ) : null}
+            <p className="text-sm text-secondary">
+              {t(`platform.storage.level.${health.quota.level}`)}
+            </p>
+            <p className="text-sm text-secondary">
+              {t(`platform.storage.persist.${health.persistence}`)}
+            </p>
           </section>
-          <section className="rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur">
-            <h2 className="text-sm font-medium text-white">{t('platform.intake.recent.title')}</h2>
-            <ul className="mt-3 flex flex-col gap-2 text-sm text-white/70">
-              {state.events.map((event, index) => (
-                <li key={`${event.at}-${index}`} className="flex flex-wrap items-center gap-2">
-                  <span className="tabular-nums">{formatWhen(event.at, locale)}</span>
-                  <Badge>{t(`platform.intake.kind.${event.kind}`)}</Badge>
-                  <span className="text-white">{reasonLabel(event.reason)}</span>
-                </li>
-              ))}
-            </ul>
-            <div className="mt-4">
-              <Button variant="secondary" onClick={() => void clearLog()}>
-                {t('platform.intake.clear')}
+        ) : null}
+
+        {open ? (
+          <section
+            className="flex flex-col gap-3 rounded-2xl border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/60 dark:bg-(--hub-panel)/40 p-5 backdrop-blur"
+            aria-label={t('platform.intake.resume.title')}
+          >
+            <h2 className="text-sm font-medium text-neutral-900 dark:text-neutral-100">
+              {t('platform.intake.resume.title')}
+            </h2>
+            <p className="text-sm text-secondary">
+              {t('platform.intake.resume.body', { pending: open.pending, total: open.total })}
+            </p>
+            <div>
+              <Button variant="secondary" onClick={() => setPendingDiscard(open.batchId)}>
+                {t('platform.intake.resume.discard')}
               </Button>
             </div>
           </section>
-        </>
-      )}
-    </main>
+        ) : null}
+
+        {failed ? (
+          <EmptyState title={t('platform.intake.error.title')}>
+            {t('platform.intake.error.body')}
+          </EmptyState>
+        ) : !state ? (
+          <Skeleton className="h-40 w-full rounded-2xl" />
+        ) : state.events.length === 0 ? (
+          <EmptyState title={t('platform.intake.empty.title')}>
+            {t('platform.intake.empty.body')}
+          </EmptyState>
+        ) : (
+          <>
+            <section className="rounded-2xl border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/60 dark:bg-(--hub-panel)/40 p-5 backdrop-blur">
+              <h2 className="text-sm font-medium text-neutral-900 dark:text-neutral-100">
+                {t('platform.intake.totals.title')}
+              </h2>
+              <ul className="mt-3 flex flex-col gap-2 text-sm text-secondary">
+                {state.totals.map((row) => (
+                  <li
+                    key={`${row.kind}-${row.outcome}-${row.reason}`}
+                    className="flex flex-wrap items-center gap-2"
+                  >
+                    <Badge>{t(`platform.intake.kind.${row.kind}`)}</Badge>
+                    <span>{t(`platform.intake.outcome.${row.outcome}`)}</span>
+                    <span className="text-neutral-900 dark:text-neutral-100">
+                      {reasonLabel(row.reason)}
+                    </span>
+                    <span className="ms-auto tabular-nums">
+                      {t('platform.intake.count', { count: row.total })}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+            <section className="rounded-2xl border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/60 dark:bg-(--hub-panel)/40 p-5 backdrop-blur">
+              <h2 className="text-sm font-medium text-neutral-900 dark:text-neutral-100">
+                {t('platform.intake.recent.title')}
+              </h2>
+              <ul className="mt-3 flex flex-col gap-2 text-sm text-secondary">
+                {state.events.map((event, index) => (
+                  <li key={`${event.at}-${index}`} className="flex flex-wrap items-center gap-2">
+                    <span className="tabular-nums">{formatWhen(event.at, locale)}</span>
+                    <Badge>{t(`platform.intake.kind.${event.kind}`)}</Badge>
+                    <span className="text-neutral-900 dark:text-neutral-100">
+                      {reasonLabel(event.reason)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-4">
+                <Button variant="secondary" onClick={() => void clearLog()}>
+                  {t('platform.intake.clear')}
+                </Button>
+              </div>
+            </section>
+          </>
+        )}
+        {/* Discarding an unfinished import throws the rest of it away and cannot be undone, so it
+          goes through the app's one confirmation surface rather than firing from the button. */}
+        <ConfirmDialog
+          open={pendingDiscard !== null}
+          title={t('platform.intake.resume.discard.confirm')}
+          description={
+            open
+              ? t('platform.intake.resume.body', { pending: open.pending, total: open.total })
+              : undefined
+          }
+          confirmLabel={t('platform.intake.resume.discard')}
+          cancelLabel={t('focus.confirm.cancel')}
+          destructive
+          onConfirm={() => {
+            const batchId = pendingDiscard
+            setPendingDiscard(null)
+            if (batchId) void discard(batchId)
+          }}
+          onCancel={() => setPendingDiscard(null)}
+        />
+      </MotionSurface>
+    </div>
   )
 }
