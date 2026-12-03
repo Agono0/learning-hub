@@ -47,7 +47,6 @@ import { initReminderScheduler } from '@/platform/reminders'
 import { IconButton } from '@/ui/IconButton'
 import { LiveAnnouncerProvider } from '@/ui/LiveAnnouncer'
 import { OfflineBanner } from '@/ui/OfflineBanner'
-import { InstallAffordance } from '@/ui/InstallAffordance'
 import { useToast } from '@/ui/Toast'
 import { queryKeys } from '@/lib/query-keys'
 import { claySpring } from '@/lib/motion'
@@ -691,7 +690,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           className="min-w-0 flex-1 pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-0 md:ps-16 lg:ps-60 print:p-0"
         >
           <div className="mx-auto max-w-6xl px-4 py-4 sm:px-6 sm:py-6">
-            {pathname === '/' && <InstallAffordance />}
             <OfflineBanner />
             <UpdateController />
             <StorageWarning />
