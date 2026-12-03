@@ -1,12 +1,14 @@
 import { z } from 'zod'
 import { linkStoredMention, storedUnlinkedMentions } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { pageAction, pageScope } from '../../route'
 
 type Context = { params: Promise<{ id: string }> }
 
 /** GET /api/pages/:id/mentions?workspaceId=  text in other pages that names this page without linking it. */
 export const GET = withRoute(async (req: Request, ctx: Context) => {
+  requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params
   return pageAction(() => Response.json({ mentions: storedUnlinkedMentions(id, pageScope(req)) }))
 })
@@ -17,6 +19,7 @@ export const GET = withRoute(async (req: Request, ctx: Context) => {
  * the list was loaded.
  */
 export const POST = withRoute(async (req: Request, ctx: Context) => {
+  requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params
   const body = await readJson(
     req,
@@ -28,5 +31,7 @@ export const POST = withRoute(async (req: Request, ctx: Context) => {
       })
       .strict(),
   )
-  return pageAction(() => Response.json(linkStoredMention(pageScope(req), id, body)))
+  return pageAction(() =>
+    Response.json(linkStoredMention(pageScope(req, 'content.edit'), id, body)),
+  )
 })

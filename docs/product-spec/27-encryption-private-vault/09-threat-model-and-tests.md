@@ -25,7 +25,7 @@ A threat model that lives only in a document rots. These entries turn it into an
   - [ ] The inventory is not duplicated elsewhere.
 - **Test plan:** review checklist run per release, manual script (add an asset without a row and confirm review catches it).
 - **Sources:** our design; research `../research/encryption-local-first-E1.md` section 6 records the key management vocabulary used for the lifetime column. The research file is provisional and no NIST number is asserted.
-- **Baseline:** `[ ]` no inventory exists before this entry.
+- **Baseline:** `[ ]` NOT BUILT: no asset inventory. `assetInventory|ASSET_INVENTORY` over `packages/core/src` and `apps/web/src`: 0. Control: `clearedReport` fires in `packages/core/src/vault/health.ts:229`, so the search reaches the tree.
 - **Arabic and RTL:** No interface text; the table is English only like the rest of the spec.
 
 ### ENC-081 Actors and trust boundaries
@@ -51,7 +51,7 @@ A threat model that lives only in a document rots. These entries turn it into an
   - [ ] Boundary changes update the entry.
 - **Test plan:** design review each release, manual script (walk a new feature through the boundaries).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no actor model before this entry.
+- **Baseline:** `[ ]` NOT BUILT: no actor model. `trustBoundary|TRUST_BOUNDARY` over both trees: 0. Control: `decideAccess` fires in `packages/core/src/permissions/guard.ts:27`; the nearest pieces are that and `packages/core/src/publicapi/scopes.ts:27`.
 - **Arabic and RTL:** No interface text.
 
 ### ENC-082 Mitigation table
@@ -77,7 +77,7 @@ A threat model that lives only in a document rots. These entries turn it into an
   - [ ] Each row has a role owner.
 - **Test plan:** review checklist, manual script (mark an entry as built and confirm the table update).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no mitigation table before this entry.
+- **Baseline:** `[ ]` NOT BUILT: no mitigation table. `mitigationTable|mitigation table` over both trees: 0; the word `mitigation` appears only inside unrelated engine prose. Control: `CRASH_REDACTION_RULES` fires in `packages/core/src/logging/scrub.ts:14`.
 - **Arabic and RTL:** No interface text.
 
 ### ENC-083 Test vectors and property tests
@@ -103,7 +103,7 @@ A threat model that lives only in a document rots. These entries turn it into an
   - [ ] Every exported helper has a failure-path test.
 - **Test plan:** run the suite, manual script (flip a bit in a fixture and confirm a test fails).
 - **Sources:** our design; the vectors come from the published standards named in research `../research/encryption-local-first-E1.md` section 2, which lists the free and open primitives used here.
-- **Baseline:** `[ ]` no crypto tests exist in `packages/core/tests/` today.
+- **Baseline:** `[~]` BUILT: crypto tests, eleven files under `packages/core/tests/` - `packages/core/tests/crypto-sync.test.ts`, `packages/core/tests/identity-crypto.test.ts`, `packages/core/tests/private-vault-key.test.ts`, `packages/core/tests/private-vault-attempts.test.ts`, `packages/core/tests/sync-crypto.test.ts`, `packages/core/tests/vault-at-rest.test.ts`, `packages/core/tests/vault-key-ring.test.ts`, `packages/core/tests/vault-recovery.test.ts`, `packages/core/tests/vault-roundtrip.test.ts`, `packages/core/tests/vault-shred.test.ts`, `packages/core/tests/vault-dedupe.test.ts`. NOT BUILT: published vectors or property tests.
 - **Arabic and RTL:** No interface text; a UTF-8 property case includes Arabic input so encoding bugs surface.
 
 ### ENC-084 Fuzz targets for the parsers
@@ -129,7 +129,7 @@ A threat model that lives only in a document rots. These entries turn it into an
   - [ ] A crash becomes a regression test.
 - **Test plan:** run the targets locally with a seed, manual script (inject a hanging input and confirm the budget stops it).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no fuzz targets.
+- **Baseline:** `[~]` BUILT: fuzz tests for other parsers - `packages/core/tests/league-flush-fuzz.test.ts`, `packages/core/tests/database-formula-fuzz.test.ts`, `packages/core/tests/league-authority-fuzz.test.ts`, `packages/core/tests/commands-fuzzy.test.ts`. NOT BUILT: a fuzz target for `decodeShareString`; the pattern fires in 8 test lines and in none of those four files.
 - **Arabic and RTL:** No interface text; the CSV corpus includes Arabic titles so the reader is exercised on multi-byte input.
 
 ### ENC-085 Timing checks on secret comparisons
@@ -155,7 +155,7 @@ A threat model that lives only in a document rots. These entries turn it into an
   - [ ] High-variance skips are logged.
 - **Test plan:** run the suite, manual script (replace the helper with `===` in a branch and confirm the test fails).
 - **Sources:** our design; the constant-time helpers in `packages/core/src/crypto-sync.ts` and `packages/core/src/focus-lock/pin.ts` are the code under test.
-- **Baseline:** `[ ]` no timing test.
+- **Baseline:** `[~]` BUILT: constant-time compare - `verifyPairingCode` (`packages/core/src/device-discovery/pairing-code.ts:82`) over `constantTimeEqual` (`packages/core/src/crypto-sync.ts`), used at `packages/core/src/share-channels/invites.ts:11`. NOT BUILT: a timing test.
 - **Arabic and RTL:** No interface text.
 
 ### ENC-086 Cryptographic agility review
@@ -181,7 +181,7 @@ A threat model that lives only in a document rots. These entries turn it into an
   - [ ] The HMAC-SHA1 limit is stated.
 - **Test plan:** review checklist per release, manual script (grep for algorithm names and compare with the table).
 - **Sources:** our design; research `../research/encryption-local-first-E1.md` section 2 lists the free and open primitives with their licence status, which is the input for the inventory.
-- **Baseline:** `[ ]` no agility table.
+- **Baseline:** `[ ]` NOT BUILT: no agility table. `\bagility\b|cipherSuite` over both trees: 0. Control: `kdf:` fires in `packages/core/src/private-vault/key-ring.ts:27`, a record per key rather than a plan.
 - **Arabic and RTL:** No interface text.
 
 ### ENC-087 Responding to a key compromise
@@ -207,7 +207,7 @@ A threat model that lives only in a document rots. These entries turn it into an
   - [ ] No message asks for more than three actions.
 - **Test plan:** tabletop exercise on a fixture workspace, manual script (run the vault response end to end).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no response plan.
+- **Baseline:** `[ ]` NOT BUILT: no compromise response plan. `compromisePlan|keyCompromise` over both trees: 0. Control: `rotateRecoveryKey` fires in `packages/core/src/private-vault/key-ring.ts:324`; nearest also `revoke` (`packages/core/src/publicapi/keys.ts:112`).
 - **Arabic and RTL:** The message is authored in Arabic with the actions as a numbered list, so the order survives translation.
 
 ### ENC-088 Secure defaults audit
@@ -233,7 +233,7 @@ A threat model that lives only in a document rots. These entries turn it into an
   - [ ] The table matches the entries.
 - **Test plan:** documentation test, review checklist, manual script (change a default in a branch and confirm the test fails).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no defaults table.
+- **Baseline:** `[ ]` NOT BUILT: no defaults audit. `defaultsAudit|DEFAULTS_AUDIT` over both trees: 0. Control: `DEFAULT_PBKDF2_ITERATIONS` fires in `packages/core/src/sync-crypto.ts:19`; the nearest are the defaults themselves, that and `DEFAULT_RELOCK` (`packages/core/src/private-vault/relock.ts:20`).
 - **Arabic and RTL:** No interface text; the release note wording that reaches people is translated separately in 13.
 
 ### ENC-089 Security copy review
@@ -259,5 +259,5 @@ A threat model that lives only in a document rots. These entries turn it into an
   - [ ] The review runs inside the translation batch.
 - **Test plan:** catalog grep for the forbidden words in CI, review checklist per translation batch, manual script (read both languages side by side).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no security copy review.
+- **Baseline:** `[~]` BUILT: copy review is named as a practice (`packages/core/src/usage/warnings.ts:64`) and appears as a test-plan item across folder 27. NOT BUILT: a security copy review; `copyReview` over both trees: 1 hit, that comment.
 - **Arabic and RTL:** The Arabic catalog is authored rather than machine translated, and the not-protected list keeps the same number of items in both languages.

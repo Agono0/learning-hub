@@ -24,19 +24,6 @@ export const STUDY_DEFAULT_DEFS: readonly SettingDef[] = [
     keywords: { en: ['new cards', 'daily limit'], ar: ['بطاقات جديدة', 'الحد اليومي'] },
   },
   {
-    id: 'study.review-cap',
-    section: 'study',
-    labelKey: 'settings.study.reviewCap.label',
-    descriptionKey: 'settings.study.reviewCap.description',
-    type: 'number',
-    default: 200,
-    min: 0,
-    max: 2000,
-    scope: 'account',
-    apply: 'live',
-    keywords: { en: ['reviews', 'daily cap', 'limit'], ar: ['مراجعات', 'الحد اليومي'] },
-  },
-  {
     id: 'study.desired-retention',
     section: 'study',
     labelKey: 'settings.study.retention.label',
@@ -47,6 +34,9 @@ export const STUDY_DEFAULT_DEFS: readonly SettingDef[] = [
     max: 0.99,
     scope: 'account',
     apply: 'live',
+    // The control is the scheduler block's slider, which writes the server
+    // column `desiredRetention`. This entry exists so search can find it.
+    serverBacked: true,
     keywords: { en: ['fsrs', 'recall', 'retention'], ar: ['الاستبقاء', 'التذكر'] },
   },
   {
@@ -88,18 +78,6 @@ export const STUDY_DEFAULT_DEFS: readonly SettingDef[] = [
     descriptionKey: 'settings.backup.reminder.description',
     type: 'boolean',
     default: true,
-    scope: 'account',
-    apply: 'live',
-  },
-  {
-    id: 'sync.backup-interval-days',
-    section: 'sync',
-    labelKey: 'settings.backup.interval.label',
-    descriptionKey: 'settings.backup.interval.description',
-    type: 'number',
-    default: 30,
-    min: 7,
-    max: 180,
     scope: 'account',
     apply: 'live',
   },

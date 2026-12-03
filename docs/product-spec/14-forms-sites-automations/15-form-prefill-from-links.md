@@ -37,7 +37,7 @@ Read in the tree before writing:
   - [ ] A hidden field is never prefilled.
 - **Test plan:** an allow-list test; a stable-key test; an invalid-value test; a hidden-field test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no form or field table exists.
+- **Baseline:** `[~]` built in PR #1651 (lane 2): the allow-list (rule 1), the key rule (rule 2), and the invalid and hidden rules (rules 4, 6) are in core with the switch in the field editor. Acceptance boxes stay unticked: tests were written, not run locally (AGENTS rule 17), and CI is the gate.
 - **Arabic and RTL:** Values keep their own direction; the builder and the field's prefilled state are translated.
 
 ### FPF-002 A prefilled value is shown as prefilled and stays editable
@@ -68,7 +68,7 @@ Read in the tree before writing:
   - [ ] The prefilled original is not stored when it is changed.
 - **Test plan:** a change-and-marker test; an inbox-marker test; a no-extra-copy test; an export-column test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no response table exists.
+- **Baseline:** `[~]` built in PR #1651 (lane 2): prefill marks are recorded on submit and shown in the inbox; the CSV carries the prefill column. Tests not run locally.
 - **Arabic and RTL:** The marker is a translated phrase; values keep their own direction.
 
 ### FPF-003 A prefill link does not leak its values
@@ -99,5 +99,5 @@ Read in the tree before writing:
   - [ ] The builder warns that the value is visible to link holders.
 - **Test plan:** a no-referrer test; a title-and-preview test; an analytics-property test; a log-line test.
 - **Sources:** our design; the no-referrer rule is the sanitizer's own.
-- **Baseline:** `[ ]` no published form page exists.
+- **Baseline:** `[~]` built in PR #1651 (lane 2): the link builder with a copy action and personal-data warning, and the no-referrer page meta (rule 1). Still open: the analytics-property rule and the access-log rule (server side), so the leak box is not ticked.
 - **Arabic and RTL:** The warning is translated; the URL and its keys stay Latin.
