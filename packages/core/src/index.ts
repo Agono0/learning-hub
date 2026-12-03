@@ -239,8 +239,13 @@ export { SIGNED_REQUEST_WINDOW_MS } from './identity-crypto'
 // The seven are five types with inline `type` modifiers and two values, SessionRegistry and
 // SIGNED_REQUEST_WINDOW_MS, which is what `isolatedModules` requires of a type-only re-export.
 // Shas, exactly: control 7fa47e10, measured 7ec352e0, pushed 6fcf46ee.
-// A whole-package typecheck with the tests in the program is an OPEN ITEM with nobody's name on it;
-// whoever runs it first, including a capped-heap run that completes, closes it.
+// No whole-package typecheck was possible on either side tonight. Four attempts with the V8 heap
+// capped at 1400, 1200, 900 and 700 MB all ended in a kill at about 1619 MB peak RSS: the cap never
+// bound, because the memory the compiler grows is not V8 old space and the container kills the
+// process before the cap is reached. The box was 1 vCPU with 1993 MB total. So there is no
+// whole-package verdict here, not a pass and not a fail; what stands is the src-only run of the same
+// command on both trees with the full error sets diffed. What would close it is a machine with about
+// 2 GB free, which is a hardware fact and not a task anybody can do on this fleet tonight.
 // The rejected alternative is recorded so nobody re-derives it: replacing this star with an explicit
 // list of all 178 names measured 67 TS1205 under `isolatedModules` and was never adopted. Its size is
 // moot; do not reconcile 178 against 158, the shape was rejected on evidence rather than on length.
