@@ -12,6 +12,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { unzipSync, strFromU8 } from 'fflate'
 import { readNotesArchive } from '@learning-hub/core/export'
+import { parseCsv } from '@learning-hub/core/import'
 import { OwnerRequest as Request } from './helpers/principal'
 
 const tempDbFile = join(mkdtempSync(join(tmpdir(), 'lh-notes-transfer-')), 'transfer.db')
@@ -47,9 +48,14 @@ beforeAll(async () => {
   }
 })
 
-async function createNote(title: string, content = '', fields?: Record<string, string>) {
+async function createNote(
+  title: string,
+  content = '',
+  fields?: Record<string, string>,
+  extra?: Record<string, unknown>,
+) {
   const res = await H.notes.POST(
-    new Request(url('/api/notes'), json('POST', { title, content, fields })),
+    new Request(url('/api/notes'), json('POST', { title, content, fields, ...extra })),
   )
   const body = (await res.json()) as { note: { id: number } }
   return body.note.id
@@ -301,5 +307,142 @@ describe('POST /api/notes/import (dry run) and confirm', () => {
       new Request(url('/api/notes/import'), json('POST', { source: 'csv', csvBase64: bad })),
     )
     expect(notUtf8.status).toBe(400)
+  })
+})
+
+describe('the CSV round trip: export, import the same file, export again', () => {
+  /** The CSV the export route serves, as text. */
+  async function exportCsv(): Promise<string> {
+    const res = await H.exportRoute.GET(new Request(url('/api/notes/export?format=csv')))
+    expect(res.status).toBe(200)
+    return strFromU8(new Uint8Array(await res.arrayBuffer()))
+  }
+
+  /** Rows of a notes CSV, by title, with the `id` column dropped. */
+  function rowsByTitle(csv: string): Map<string, string[]> {
+    const parsed = parseCsv(csv)
+    const titleIndex = parsed.header.indexOf('title')
+    const idIndex = parsed.header.indexOf('id')
+    const rows = new Map<string, string[]>()
+    for (const row of parsed.rows) {
+      const key = `${row[titleIndex] ?? ''}`
+      const kept = row.filter((_, index) => index !== idIndex)
+      rows.set(key, [...(rows.get(key) ?? []), kept])
+    }
+    return rows
+  }
+
+  it('gives every note back unchanged and can still be rolled back', async () => {
+    await createNote(
+      'Round trip one',
+      'First line\n\n- bullet, with a comma\n- and "quotes"',
+      { course: 'bio', lecturer: 'Dr. Nour' },
+      { status: 'project', supertag: 'BOOK' },
+    )
+    // A note that came from a Markdown folder import carries a folder, which is
+    // exactly the column a re-import used to drop.
+    const folderDryRun = await H.importRoute.POST(
+      new Request(
+        url('/api/notes/import'),
+        json('POST', {
+          source: 'markdown',
+          files: [
+            { path: 'Bio/Genetics.md', bytesBase64: b64('---\ncourse: bio\n---\nAlleles') },
+          ],
+        }),
+      ),
+    )
+    const folderJob = (await folderDryRun.json()) as { job: { id: number; fingerprint: string } }
+    await H.confirm.POST(
+      new Request(
+        url(`/api/notes/import/${folderJob.job.id}/confirm`),
+        json('POST', { fingerprint: folderJob.job.fingerprint }),
+      ),
+      params(folderJob.job.id),
+    )
+
+    const first = await exportCsv()
+    const firstParsed = parseCsv(first)
+    // The export's own bookkeeping columns are not the learner's data.
+    expect(firstParsed.header).toContain('property:course')
+    expect(firstParsed.header).not.toContain('property:source_path')
+    expect(firstParsed.header).not.toContain('property:import_job_id')
+
+    const dryRun = await H.importRoute.POST(
+      new Request(
+        url('/api/notes/import'),
+        json('POST', {
+          source: 'csv',
+          fileName: 'learning-hub-notes.csv',
+          csvBase64: b64(first),
+        }),
+      ),
+    )
+    expect(dryRun.status).toBe(200)
+    const planned = (await dryRun.json()) as {
+      job: { id: number; fingerprint: string }
+      report: { counts: { csvRows: number }; issues: { code: string; message: string }[] }
+    }
+    expect(planned.report.counts.csvRows).toBe(firstParsed.rows.length)
+    const recognition = planned.report.issues.find((item) => item.code === 'notes-csv')
+    expect(recognition?.message).toContain('notes export')
+
+    const confirm = await H.confirm.POST(
+      new Request(
+        url(`/api/notes/import/${planned.job.id}/confirm`),
+        json('POST', { fingerprint: planned.job.fingerprint }),
+      ),
+      params(planned.job.id),
+    )
+    expect(confirm.status).toBe(200)
+    const confirmed = (await confirm.json()) as { created: number }
+    expect(confirmed.created).toBe(firstParsed.rows.length)
+
+    const second = await exportCsv()
+    const before = rowsByTitle(first)
+    const after = rowsByTitle(second)
+    // Every note the export described, plus its re-imported copy, is the same
+    // row: same title, folder, status, supertag, timestamps, body and property.
+    for (const [title, rows] of before) {
+      const copies = after.get(title) ?? []
+      expect(copies.length, `rows titled "${title}"`).toBe(rows.length + 1)
+      for (const copy of copies) expect(copy).toEqual(rows[0])
+    }
+    // Named checks, so a failure says which value was lost rather than "a row".
+    const header = parseCsv(second).header
+    const column = (name: string) => header.indexOf(name)
+    const row = (csv: string, title: string) =>
+      parseCsv(csv).rows.find((cells) => cells[column('title')] === title) ?? []
+    expect(row(second, 'Round trip one')[column('status')]).toBe('project')
+    expect(row(second, 'Round trip one')[column('supertag')]).toBe('BOOK')
+    expect(row(second, 'Round trip one')[column('created_at')]).toBe(
+      row(first, 'Round trip one')[column('created_at')],
+    )
+    expect(row(second, 'Genetics')[column('folder')]).toBe('Bio')
+    expect(row(second, 'Genetics')[column('property:course')]).toBe('bio')
+
+    // Preserved timestamps must not make the import look edited: the rollback
+    // still removes exactly the rows it created.
+    const rolledBack = await H.rollback.POST(
+      new Request(url(`/api/notes/import/${planned.job.id}/rollback`), { method: 'POST' }),
+      params(planned.job.id),
+    )
+    expect(rolledBack.status).toBe(200)
+    const rollback = (await rolledBack.json()) as { removed: number; kept: unknown[] }
+    expect(rollback.removed).toBe(confirmed.created)
+    expect(rollback.kept).toEqual([])
+  })
+
+  it('still maps a spreadsheet that is not ours column by column', async () => {
+    const foreign = 'title,content,status\nA stranger,body,whatever\n'
+    const res = await H.importRoute.POST(
+      new Request(
+        url('/api/notes/import'),
+        json('POST', { source: 'csv', fileName: 'foreign.csv', csvBase64: b64(foreign) }),
+      ),
+    )
+    expect(res.status).toBe(200)
+    const body = (await res.json()) as { report: { issues: { code: string }[] } }
+    expect(body.report.issues.some((item) => item.code === 'notes-csv')).toBe(false)
   })
 })
