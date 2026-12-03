@@ -1,3 +1,5 @@
+import { parseDayKey as parsePlatformDayKey } from './time-prefs/zone'
+
 /**
  * Today agenda (M4): merge everything the learner could do next into one
  * prioritized list — exams first (deadlines), then due cards (the daily
@@ -199,17 +201,16 @@ export async function guardSection<T>(
 
 const DAY_MS = 86_400_000
 
+/**
+ * Day key as UTC milliseconds, NaN when it is not a real calendar date.
+ *
+ * This used to be a second parser here that only checked `day <= 31`, so `2026-02-31` passed and
+ * `Date.UTC` rolled it into 3 March: a typo'd exam date produced a countdown to a day that does not
+ * exist. The platform parser rejects it, so this is glue over that one notion rather than a copy of it.
+ */
 function parseDayKey(key: string): number {
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(key)
-  if (!m) {
-    return NaN
-  }
-  const month = Number(m[2])
-  const day = Number(m[3])
-  if (month < 1 || month > 12 || day < 1 || day > 31) {
-    return NaN
-  }
-  return Date.UTC(Number(m[1]), month - 1, day)
+  const p = parsePlatformDayKey(key)
+  return p ? Date.UTC(p.year, p.month - 1, p.day) : NaN
 }
 
 /**

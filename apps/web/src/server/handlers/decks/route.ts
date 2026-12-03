@@ -5,6 +5,7 @@ import { eq } from 'drizzle-orm'
 import { z } from 'zod'
 import { db, decks, getDeckSummaries } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const createDeckSchema = z.object({
   name: z.string().trim().min(1, 'name required'),
@@ -12,13 +13,20 @@ const createDeckSchema = z.object({
   emoji: z.string().optional(),
 })
 
-export async function GET() {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   // Shared stats repo — the headless server serves the same rows from the
   // same query (repos/stats); the aggregate SQL exists exactly once.
-  return Response.json({ decks: getDeckSummaries() })
-}
+  // `offsetMinutes` is the client's `getTimezoneOffset()`, so a deck's goal progress counts the
+  // learner's today rather than the server's.
+  const offset = Number(new URL(req.url).searchParams.get('offsetMinutes') ?? '0')
+  return Response.json({
+    decks: getDeckSummaries(Number.isFinite(offset) ? { offsetMinutes: offset } : {}),
+  })
+})
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, createDeckSchema)
   const name = body.name
   const [existing] = await db.select().from(decks).where(eq(decks.name, name)).limit(1)

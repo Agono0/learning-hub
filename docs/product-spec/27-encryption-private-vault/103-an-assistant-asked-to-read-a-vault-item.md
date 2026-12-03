@@ -29,7 +29,7 @@ An assistant that reads text would see a secret in plain form. These entries say
   - [ ] The leave limit is stated.
 - **Test plan:** a default test, a pick test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` has DEFAULT_PBKDF2_ITERATIONS at 210,000 and AES-256-GCM, and nothing else here exists.
+- **Baseline:** `[~]` no vault value reaches a model: `buildAIEnvelope` (`packages/core/src/ai/transport.ts:45`) carries a feature and a prompt, and the vault never calls it. There is no gate that states the default.
 - **Arabic and RTL:** The pick sheet is Arabic.
 
 ### ENC-1021 Titles are secrets too
@@ -57,7 +57,7 @@ An assistant that reads text would see a secret in plain form. These entries say
   - [ ] The existence limit is stated.
 - **Test plan:** a summary test, a search test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing; `packages/core/src/vault/metadata.ts` carries a title and no policy treats it as a secret.
 - **Arabic and RTL:** The note is Arabic.
 
 ### ENC-1022 A local model
@@ -85,7 +85,7 @@ An assistant that reads text would see a secret in plain form. These entries say
   - [ ] The quality limit is stated.
 - **Test plan:** a network test, a cache test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing local; every model call is built by `ai/transport.ts:45`.
 - **Arabic and RTL:** The switch is Arabic.
 
 ### ENC-1023 Redacting before sending
@@ -113,7 +113,7 @@ An assistant that reads text would see a secret in plain form. These entries say
   - [ ] The miss limit is stated.
 - **Test plan:** a length test, a preview test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` `looksSecretShaped` and `redactSecrets` exist (`packages/core/src/platform-security/secrets.ts:48,52`) and nothing applies them to a vault value before a model call.
 - **Arabic and RTL:** Marking works on right to left text by character.
 
 ### ENC-1024 The assistant's own memory
@@ -141,7 +141,7 @@ An assistant that reads text would see a secret in plain form. These entries say
   - [ ] The service limit is stated.
 - **Test plan:** a history test, a clear test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing; no assistant memory store exists.
 - **Arabic and RTL:** The labels are Arabic.
 
 ### ENC-1025 Agents acting for a person
@@ -169,7 +169,7 @@ An assistant that reads text would see a secret in plain form. These entries say
   - [ ] The paste limit is stated.
 - **Test plan:** an agent test, an ask test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing; no agent grant reaches the vault.
 - **Arabic and RTL:** The sheet is Arabic.
 
 ### ENC-1026 Logs of assistant requests
@@ -197,7 +197,7 @@ An assistant that reads text would see a secret in plain form. These entries say
   - [ ] The service log limit is stated.
 - **Test plan:** a log test, a count test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` the log policy exists (`logs.ts:94`) and no assistant request is written through it.
 - **Arabic and RTL:** The log is Arabic.
 
 ### ENC-1027 What this cannot promise
@@ -227,5 +227,5 @@ An assistant that reads text would see a secret in plain form. These entries say
   - [ ] Arabic is reviewed.
 - **Test plan:** a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` no limits copy for the assistant.
 - **Arabic and RTL:** The limits text is Arabic.

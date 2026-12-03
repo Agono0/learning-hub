@@ -41,3 +41,8 @@ export { activeOutlineIndex, extractOutline, type OutlineItem } from './outline'
 export * from './embed-extract'
 
 export * as blocksPaste from './paste'
+export * from './table'
+export * from './flashcard'
+export * from './turn-into'
+export * from './autoformat'
+export * from './block-menu'

@@ -30,8 +30,8 @@ import {
   teacherGroups,
   trackLanguageLine,
 } from '@learning-hub/core/courses'
-import { withRoute } from '@/lib/api'
-import { readCourseJson } from '@/server/curriculum-identity'
+import { ApiError, withRoute } from '@/lib/api'
+import { courseActor, readCourseJson } from '@/server/curriculum-identity'
 import { callerRefusal } from '@/server/authority'
 import { courseDeleteResponse } from '@/server/course-delete'
 
@@ -52,6 +52,8 @@ const bodySchema = z.discriminatedUnion('action', [
   z.object({
     action: z.literal('unretire'),
     courseId: z.number().int().positive(),
+    /** Who brought it back, for the change log (LMS-167). */
+    by: z.string().trim().min(1).optional(),
   }),
   z.object({
     action: z.literal('copy'),
@@ -93,7 +95,25 @@ const STATUS: Record<string, number> = {
 }
 
 export const GET = withRoute(async (req: Request) => {
+  // The panel that calls this is signed in, and the reads below name courses and their counts,
+  // so identity comes first; the management-only reads keep their own refusal on top.
   const params = new URL(req.url).searchParams
+  // Every branch of this read sits behind a principal, the learner ones included: without this a
+  // caller with no credential could name any learner and read their extension and certificate
+  // state. `learnerIdFor` is the other half: naming somebody else is a staff read.
+  const actor = await courseActor(req)
+  /**
+   * The learner a read is about. A request may name itself; naming somebody else needs course
+   * staff. There is no default id: an unnamed learner is the caller, never a magic string.
+   */
+  const learnerIdFor = (requested: string | null): string => {
+    const asked = requested?.trim() ?? ''
+    if (asked === '' || asked === actor.actorId) return actor.actorId
+    if (actor.role !== 'publisher') {
+      throw new ApiError(403, 'not your account', undefined, 'actor_mismatch')
+    }
+    return asked
+  }
   // The management reads (limits, the workspace list with learner counts, a course's record counts)
   // belong to the same privileged surface as the changes, so they refuse the same way.
   const managementRead =
@@ -111,7 +131,7 @@ export const GET = withRoute(async (req: Request) => {
   }
   const trackId = Number(params.get('trackId'))
   if (Number.isInteger(trackId) && trackId > 0) {
-    const userId = params.get('userId') ?? 'learner'
+    const userId = learnerIdFor(params.get('userId'))
     return Response.json({
       ok: true,
       courses: trackCourses(trackId, userId),
@@ -137,24 +157,18 @@ export const GET = withRoute(async (req: Request) => {
   if (Number.isInteger(courseId) && courseId > 0) {
     const lifecycle = lifecycleOf(courseId)
     if (!lifecycle) return Response.json({ ok: false, error: 'not_found' }, { status: 404 })
-    const userId = params.get('userId')
-    if (userId !== null) {
-      return Response.json({
-        ok: true,
-        lifecycle,
-        learner: learnerRetirement(courseId, userId),
-        language: courseLanguage(courseId),
-        languageState: languageState(courseLanguage(courseId)),
-        state: courseState(courseId),
-      })
-    }
-    return Response.json({
+    const requested = params.get('userId')
+    const userId = learnerIdFor(requested)
+    const base = {
       ok: true,
       lifecycle,
       language: courseLanguage(courseId),
       languageState: languageState(courseLanguage(courseId)),
       state: courseState(courseId),
-    })
+    }
+    // `learner` stays absent unless the request named one, as it was before this guard.
+    if (requested === null) return Response.json(base)
+    return Response.json({ ...base, learner: learnerRetirement(courseId, userId) })
   }
   return Response.json({ ok: true, discovery: discoverableCourses(null) })
 })
@@ -178,7 +192,7 @@ export const POST = withRoute(async (req: Request) => {
       return res.ok ? Response.json({ ...res, ok: true }) : fail(res)
     }
     case 'unretire': {
-      const res = unretireCourse(body.courseId)
+      const res = unretireCourse(body.courseId, undefined, body.by)
       return res.ok ? Response.json({ ...res, ok: true }) : fail(res)
     }
     case 'copy': {
