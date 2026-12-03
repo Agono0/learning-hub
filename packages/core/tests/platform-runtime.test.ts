@@ -90,16 +90,25 @@ describe('platform runtime report', () => {
     expect(thermal.statement).toContain('ink_animation')
   })
 
-  it('reports the widget snapshot as stale once it is older than an hour', () => {
+  it('hides the widget numbers once the snapshot is a day old, and says the age after an hour', () => {
     const fresh = buildRuntimeReport({
       nowMs: NOW,
       widgetSnapshot: { focusMinutesToday: 25, streakDays: 4, writtenAt: NOW - 60_000 },
     })
     expect(item(fresh, 'widgets', 'widget-stale').statement).toContain('Fresh: 25 minutes')
 
-    const stale = buildRuntimeReport({
+    // Two different windows, and the report states both: the body's age label starts at an hour,
+    // the home-widget model hides its numbers at a day.
+    const aged = buildRuntimeReport({
       nowMs: NOW,
       widgetSnapshot: { focusMinutesToday: 25, streakDays: 4, writtenAt: NOW - 2 * 60 * 60_000 },
+    })
+    expect(item(aged, 'widgets', 'widget-stale').statement).toContain('Fresh: 25 minutes')
+    expect(item(aged, 'widgets', 'widget-stale').detail).toContain('stale by the widget rule: true')
+
+    const stale = buildRuntimeReport({
+      nowMs: NOW,
+      widgetSnapshot: { focusMinutesToday: 25, streakDays: 4, writtenAt: NOW - 25 * 60 * 60_000 },
     })
     expect(item(stale, 'widgets', 'widget-stale').statement).toContain('Stale')
   })

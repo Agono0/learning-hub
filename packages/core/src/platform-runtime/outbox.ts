@@ -110,18 +110,22 @@ export function buildOutboxView(queue: readonly QueuedWrite[], options: OutboxOp
       retryable: write.state === 'failed',
     }
   })
+  const canDrain = canStartDrain(
+    drain,
+    options.connection,
+    queue,
+    options.appInForeground ?? true,
+  )
+  // The batch is what a drain would send now, which is not the same as what a running drain is
+  // sending: an idle outbox still has to show the reader which write goes first.
+  const preview: DrainState = drain.running ? drain : { ...IDLE_DRAIN, running: true }
   return {
     counts,
     label: outboxLabel(counts.pending),
     rows,
     staleIds: [...staleIds],
-    nextBatch: nextBatch(queue, drain, 3),
-    canDrain: canStartDrain(
-      drain,
-      options.connection,
-      queue,
-      options.appInForeground ?? true,
-    ),
+    nextBatch: canDrain ? nextBatch(queue, preview, 3) : [],
+    canDrain,
     summary: drainSummary(drain, options.locale ?? 'en'),
     progress: drainProgressText(drain, options.locale ?? 'en'),
   }
