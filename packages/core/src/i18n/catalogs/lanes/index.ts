@@ -182,6 +182,8 @@ import * as a18fg from './a18-fragments'
 import * as a18ol from './a18-outline'
 import * as a18qt from './a18-quotes'
 import * as a18rs from './a18-resume'
+import * as c4b from './c4b-focus-long'
+import * as c4Scene from './c4-focus-scene'
 
 export const LANE_FILES = {
   't7-ambient-resurface': t7,
@@ -363,6 +365,8 @@ export const LANE_FILES = {
   'a18-outline': a18ol,
   'a18-quotes': a18qt,
   'a18-resume': a18rs,
+  'c4b-focus-long': c4b,
+  'c4-focus-scene': c4Scene,
   'l7c-chunks-notices': l7cChunksNotices,
   'l5v-vault-erase': l5v,
   'l5v-billing-tax': l5vBillingTax,
