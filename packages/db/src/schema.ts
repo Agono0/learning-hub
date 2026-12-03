@@ -4354,6 +4354,12 @@ export const workspaceMembers = table(
     /** 'transfer' | 'archive' | 'delete' once removed (ADX-003). */
     removalBranch: text('removal_branch'),
     /**
+     * MXP-001 (spec 15.107): the day this member's access lapses on its own, `YYYY-MM-DD` in the
+     * workspace's timezone. Null means access does not end by date. The rules live in
+     * `core/src/workspace/membership-end-date.ts`; this column only remembers the date.
+     */
+    endsAt: text('ends_at'),
+    /**
      * The account actor this member row may be assumed by. NULL means no session can act as the
      * row (identity lane, migration 431).
      */

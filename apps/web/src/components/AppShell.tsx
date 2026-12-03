@@ -26,6 +26,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import {
   DEFAULT_COLLAPSED_GROUPS,
   NAV,
+  expandActiveGroup,
   PRIMARY_NAV_ITEMS,
   isActive,
   navGroupLabel,
@@ -219,6 +220,14 @@ function Sidebar({ pathname }: { pathname: string | null }) {
     }
   }, [settingsData?.settings?.sidebarCollapsedGroups])
 
+  // A collapsed group that holds the active route expands. Without this a screen can be reachable
+  // in the nav and still invisible, which is how the admin console sat inside "Create & Analyze"
+  // unseen. It only runs when the route changes, so a group a person collapses by hand stays
+  // collapsed until they navigate.
+  useEffect(() => {
+    setCollapsed((cur) => expandActiveGroup(cur, pathname))
+  }, [pathname])
+
   const toggleGroup = (group: string) => {
     setCollapsed((prev) => {
       const next = prev.includes(group) ? prev.filter((g) => g !== group) : [...prev, group]
@@ -347,6 +356,14 @@ function Rail({ pathname }: { pathname: string | null }) {
       // ignore
     }
   }, [])
+
+  // A collapsed group that holds the active route expands. Without this a screen can be reachable
+  // in the nav and still invisible, which is how the admin console sat inside "Create & Analyze"
+  // unseen. It only runs when the route changes, so a group a person collapses by hand stays
+  // collapsed until they navigate.
+  useEffect(() => {
+    setCollapsed((cur) => expandActiveGroup(cur, pathname))
+  }, [pathname])
 
   const toggleGroup = (group: string) => {
     setCollapsed((prev) => {

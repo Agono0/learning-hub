@@ -347,6 +347,7 @@ import { grantExpiryMigration } from './478-grant-expiry'
 import { pageUnreadMigration } from './479-page-unread'
 import { pageOwnershipMigration } from './435-page-ownership'
 import { formPrefillMigration } from './544-form-prefill'
+import { memberEndDateMigration } from './545-member-end-date'
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -707,6 +708,8 @@ export const MIGRATIONS: readonly Migration[] = [
   sessionNotesFollowupsMigration,
   // Form prefill marks (spec 14.15 FPF-002 rule 3), number 544 (renumbered from 530 on merge: 530 is document positions).
   formPrefillMigration,
+  // A member's access that lapses on a stated date (MXP-001, spec 15.107), number 545 (renumbered from 536 on merge: 536 is certificate-learner-key).
+  memberEndDateMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

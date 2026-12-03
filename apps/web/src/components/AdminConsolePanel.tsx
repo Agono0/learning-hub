@@ -19,6 +19,9 @@ import { formatMoment } from '@/lib/app-locale'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useConsoleWorkspace } from '@/lib/console-workspace'
 import { SecurityPolicyPanel } from './SecurityPolicyPanel'
+import { RestorePointsPanel } from './admin/RestorePointsPanel'
+import { StoragePanel } from './admin/StoragePanel'
+import { ManagedPolicyPanel } from './admin/ManagedPolicyPanel'
 
 
 function Pending({ dir }: { dir: 'ltr' | 'rtl' }) {
@@ -675,20 +678,67 @@ function AdminSessionSummaryPanel({ locale }: { locale: string }) {
 /** The console: health, residency, agreement, member import, then the five security policies. */
 export function AdminConsolePanel({ locale = 'en' }: { locale?: string }) {
   const { t, dir } = createTranslator(locale)
+  const [tab, setTab] = useState<'overview' | 'workspace'>('overview')
+  const { workspaceId } = useConsoleWorkspace()
+
+  const tabs = [
+    { id: 'overview' as const, label: t('c8.tab.overview') },
+    { id: 'workspace' as const, label: t('c8.tab.workspace') },
+  ]
+
   return (
     <div className="space-y-6" dir={dir}>
-      <AdminHealthPanel locale={locale} />
-      <AdminSessionSummaryPanel locale={locale} />
-      <AdminResidencyPanel locale={locale} />
-      <AdminAgreementsPanel locale={locale} />
-      <AdminMemberImportPanel locale={locale} />
-      <section className="space-y-3">
-        <h2 className="text-lg font-semibold text-start">{t('admin.security.title')}</h2>
-        <p className="text-sm text-neutral-600 text-start dark:text-neutral-300">
-          {t('admin.security.body')}
-        </p>
-        <SecurityPolicyPanel locale={locale} />
-      </section>
+      <div role="tablist" aria-label={t('c8.tab.list')} className="flex gap-1 border-b border-neutral-200 dark:border-neutral-800">
+        {tabs.map((entry) => (
+          <button
+            key={entry.id}
+            role="tab"
+            type="button"
+            aria-selected={tab === entry.id}
+            onClick={() => setTab(entry.id)}
+            className={
+              tab === entry.id
+                ? 'border-b-2 border-neutral-900 px-3 py-2 text-sm font-semibold text-neutral-900 dark:border-neutral-100 dark:text-neutral-100'
+                : 'border-b-2 border-transparent px-3 py-2 text-sm text-neutral-600 hover:text-neutral-900 dark:text-neutral-300 dark:hover:text-neutral-100'
+            }
+          >
+            {entry.label}
+          </button>
+        ))}
+      </div>
+
+      {tab === 'overview' ? (
+        <div role="tabpanel" className="space-y-6">
+          <AdminHealthPanel locale={locale} />
+          <AdminSessionSummaryPanel locale={locale} />
+          <AdminResidencyPanel locale={locale} />
+          <AdminAgreementsPanel locale={locale} />
+          <AdminMemberImportPanel locale={locale} />
+          <section className="space-y-3">
+            <h2 className="text-lg font-semibold text-start">{t('admin.security.title')}</h2>
+            <p className="text-sm text-neutral-600 text-start dark:text-neutral-300">
+              {t('admin.security.body')}
+            </p>
+            <SecurityPolicyPanel locale={locale} />
+          </section>
+        </div>
+      ) : (
+        <div role="tabpanel" className="space-y-6">
+          {workspaceId === null ? (
+            <Panel>
+              <p className="text-sm text-neutral-600 text-start dark:text-neutral-300">
+                {t('c8.tab.noWorkspace')}
+              </p>
+            </Panel>
+          ) : (
+            <>
+              <RestorePointsPanel workspaceId={workspaceId} t={t} />
+              <StoragePanel workspaceId={workspaceId} t={t} />
+              <ManagedPolicyPanel workspaceId={workspaceId} t={t} />
+            </>
+          )}
+        </div>
+      )}
     </div>
   )
 }

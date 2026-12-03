@@ -550,6 +550,7 @@ export const NAV: NavGroup[] = [
       { href: '/workspace-roles', label: 'Roles', icon: UserCog },
       { href: '/workspace-admin', label: 'Workspace admin', icon: Building2 },
       { href: '/access', label: 'What I can reach', icon: ShieldCheck },
+      { href: '/settings/admin', label: 'Admin settings', icon: ShieldCheck },
       { href: '/sessions', label: 'Sessions', icon: MonitorSmartphone },
       { href: '/step-up', label: 'Proof of identity', icon: KeyRound },
       { href: '/file-quarantine', label: 'Held files', icon: FileWarning },
