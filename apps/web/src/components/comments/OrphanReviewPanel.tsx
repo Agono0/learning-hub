@@ -60,13 +60,13 @@ export function OrphanReviewPanel({
               >
                 {orphan.pageTitle}
               </Link>
-              <span className="text-xs text-muted-foreground">text removed by an edit</span>
+              <span className="text-xs text-tertiary">text removed by an edit</span>
             </div>
-            <blockquote className="border-l-2 border-amber-400 pl-3 text-sm italic text-muted-foreground">
+            <blockquote className="border-l-2 border-amber-400 pl-3 text-sm italic text-secondary">
               {orphan.view.quote}
             </blockquote>
             {orphan.candidates.length === 0 ? (
-              <p className="text-sm text-muted-foreground">
+              <p className="text-sm text-tertiary">
                 That text is not on the page any more. Delete the thread, or leave it here.
               </p>
             ) : (
@@ -87,7 +87,7 @@ export function OrphanReviewPanel({
                       role="radio"
                       aria-checked={picked}
                       className={`rounded-md border px-3 py-2 text-left text-sm ${
-                        picked ? 'border-primary bg-primary/5' : 'border-border'
+                        picked ? 'border-ac-text bg-hub-accent-soft' : 'border-border'
                       }`}
                       onClick={() => onPick(orphan.threadId, candidate)}
                     >

@@ -113,7 +113,7 @@ export function OrphanReviewSection() {
   return (
     <section className="flex flex-col gap-3">
       <h2 className="text-base font-semibold">Comments that lost their place</h2>
-      {error ? <p className="text-sm text-destructive">{error}</p> : null}
+      {error ? <p className="text-sm text-danger-text">{error}</p> : null}
       <OrphanReviewPanel
         orphans={rows}
         onPick={onPick}
