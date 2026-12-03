@@ -78,6 +78,8 @@ export interface ApplyPlan {
   apply: QueuedUpdate[]
   /** Rule 3: majors wait for the user. */
   waitingForUser: QueuedUpdate[]
+  /** Rule 8: held until the person chooses between their version and the incoming one. */
+  waitingForEdits: QueuedUpdate[]
   /** Beyond the per-open budget, or waiting for connectivity. */
   deferred: QueuedUpdate[]
   /** Rule 5: nothing can apply offline, because the package is not fetched. */
@@ -86,16 +88,27 @@ export interface ApplyPlan {
 
 export function updateApplyPlan(
   queue: readonly QueuedUpdate[],
-  options: { online: boolean },
+  options: { online: boolean; editedThemeIds?: readonly string[] },
 ): ApplyPlan {
-  const waitingForUser = queue.filter((item) => item.major)
-  const automatic = queue.filter((item) => !item.major)
+  const { waitingForPerson, automatic: unedited } = updatesOverEdits(
+    queue,
+    options.editedThemeIds ?? [],
+  )
+  const waitingForUser = unedited.filter((item) => item.major)
+  const automatic = unedited.filter((item) => !item.major)
   if (!options.online) {
-    return { apply: [], waitingForUser, deferred: automatic, needsConnection: true }
+    return {
+      apply: [],
+      waitingForUser,
+      waitingForEdits: waitingForPerson,
+      deferred: automatic,
+      needsConnection: true,
+    }
   }
   return {
     apply: automatic.slice(0, MAX_APPLIES_PER_OPEN),
     waitingForUser,
+    waitingForEdits: waitingForPerson,
     deferred: automatic.slice(MAX_APPLIES_PER_OPEN),
     needsConnection: false,
   }
@@ -127,6 +140,44 @@ export function rollbackClearsUpdate(
   themeId: string,
 ): QueuedUpdate[] {
   return queue.filter((item) => item.themeId !== themeId)
+}
+
+/**
+ * Rule 8: an update that would land on the person's own edits is never applied for them.
+ * They see their version and the incoming one and choose, keeping both is a real choice,
+ * and an update they leave alone waits instead of expiring into an overwrite.
+ */
+export type EditedThemeChoice = 'keep-mine' | 'take-update' | 'keep-both'
+
+/** Rule 8: all three are offered, and none of them is applied without the person. */
+export const EDITED_THEME_CHOICES: readonly EditedThemeChoice[] = [
+  'keep-mine',
+  'take-update',
+  'keep-both',
+]
+
+export interface EditedUpdateView {
+  update: QueuedUpdate
+  /** What is installed here now, the person's edits included. */
+  localVersion: string
+  choices: readonly EditedThemeChoice[]
+}
+
+/** Rule 8: the two versions the person is shown, and what they can do with them. */
+export function editedUpdateView(update: QueuedUpdate, localVersion: string): EditedUpdateView {
+  return { update, localVersion, choices: EDITED_THEME_CHOICES }
+}
+
+/** Rule 8: the themes carrying local edits leave the automatic path, whatever their age. */
+export function updatesOverEdits(
+  queue: readonly QueuedUpdate[],
+  editedThemeIds: readonly string[],
+): { waitingForPerson: QueuedUpdate[]; automatic: QueuedUpdate[] } {
+  const edited = new Set(editedThemeIds)
+  return {
+    waitingForPerson: queue.filter((item) => edited.has(item.themeId)),
+    automatic: queue.filter((item) => !edited.has(item.themeId)),
+  }
 }
 
 /* ------------------------------------------------------------------ *
