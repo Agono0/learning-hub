@@ -307,6 +307,7 @@
     "api/diagnostics/capacity",
     "api/diagnostics/note-card-links",
     "api/diagnostics/spec-honesty",
+    "api/diagnostics/verify",
     "api/dialectic/arena",
     "api/dialectic/arena/export",
     "api/distractions",
