@@ -1726,6 +1726,12 @@ import * as a4ReviewsRules from '../server/handlers/reviews/rules/route'
 import * as a4ReviewsApprovals from '../server/handlers/reviews/approvals/route'
 add('links/ambiguous', a4LinksAmbiguous)
 add('links/ambiguous/resolve', a4LinksAmbiguousResolve)
+// A4: link counters (spec 05 KNW-700, KNW-701).
+import * as a4LinksCounts from '../server/handlers/links/counts/route'
+add('links/counts', a4LinksCounts)
+// A4: link hover preview (spec 05 KNW-570).
+import * as a4PagePreview from '../server/handlers/pages/[id]/preview/route'
+add('pages/[id]/preview', a4PagePreview)
 
 import * as sitesIdDatabasesRoute from '../server/handlers/sites/[id]/databases/[databaseId]/route'
 import * as sitesIdAssetsRoute from '../server/handlers/sites/[id]/assets/route'
