@@ -292,7 +292,7 @@ Baseline read at commit 37105ab: `packages/db/src/backup.ts` (`BACKUP_VERSION = 
   - [ ] Export contains titles and times only.
 - **Test plan:** delete and purge tests; export content test.
 - **Sources:** `../research/gap2b-obsidian-anki-recovery.md` (deletion log idea).
-- **Baseline:** [ ] No deletion log.
+- **Baseline:** [~] The log is built: `deletion_log` (`packages/db/src/schema.ts`, migration 218) with type, id, title, time, the trash entry when one exists and a `permanent` flag; `logDeletion`, `listDeletions` and `deletionsToCsv` in `packages/db/src/deletion-log.ts`; rows rotate out after 30 days to match trash retention; the delete handlers for pages, notes, decks and canvases call `logDeletion`; `apps/web/src/server/handlers/recovery/deletions/route.ts` reads it; `packages/db/tests/deletion-log.test.ts` covers it. [ ] Missing: rotation for deletes made by other paths, and the UI list the entry describes.
 - **Arabic and RTL:** Titles use `dir="auto"`; CSV is UTF-8 with a byte order mark.
 
 ### HIS-074 Storage use and purge
@@ -474,7 +474,7 @@ Baseline read at commit 37105ab: `packages/db/src/backup.ts` (`BACKUP_VERSION = 
   4. The list is capped at 20 suggestions and is dismissible for 30 days.
   5. Dismissing a suggestion records the decision so it does not reappear for the same object.
   6. Suggestions never run automatically on a schedule.
-- **Data:** `cleanup_dismissals(object_type, object_id, dismissed_until)` local, new migration, number assigned at implementation.
+- **Data:** `cleanup_dismissals(object_type, object_id, dismissed_until)` local, migration: `cleanup_dismissals` created; number assigned at merge as main max+1; file name, object id and array position set then; no number stated here.
 - **API and events:** `GET /api/cleanup/suggestions`.
 - **UI:** cleanup panel in the bin page.
 - **Dependencies:** HIS-090, HIS-001.
@@ -554,7 +554,7 @@ Baseline read at commit 37105ab: `packages/db/src/backup.ts` (`BACKUP_VERSION = 
   - [ ] A newer version is refused.
 - **Test plan:** round-trip test; duplicate test; version refusal test.
 - **Sources:** `../research/gap2b-obsidian-anki-recovery.md` (deleted log idea, not a format to copy).
-- **Baseline:** [ ] Not built.
+- **Baseline:** [~] The log is portable as CSV: `deletionsToCsv` in `packages/db/src/deletion-log.ts` writes titles and times only, with a UTF-8 byte order mark, which its test pins. [ ] Missing: the rest of the portability rules this entry states.
 - **Arabic and RTL:** Titles use `dir="auto"`; the file is UTF-8.
 
 ### HIS-097 Backup contents are stated before use

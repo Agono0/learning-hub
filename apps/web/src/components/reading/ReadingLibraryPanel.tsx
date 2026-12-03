@@ -1,5 +1,6 @@
 'use client'
 
+import Link from 'next/link'
 import {
   SOURCE_KINDS,
   SOURCE_STATUSES,
@@ -123,9 +124,10 @@ export function ReadingLibraryPanel(props: Props) {
           )}
           <div className="space-y-2">
             {sources.map((source) => (
+              <div key={source.id}>
               <button
                 key={source.id}
-                className={`panel w-full text-left text-sm ${props.activeId === source.id ? 'border-indigo-500' : ''}`}
+                className={`panel w-full text-start text-sm ${props.activeId === source.id ? 'border-indigo-500' : ''}`}
                 aria-pressed={props.activeId === source.id}
                 onClick={() => props.onSelect(source.id)}
               >
@@ -141,6 +143,12 @@ export function ReadingLibraryPanel(props: Props) {
                   {source.status}
                 </span>
               </button>
+              {source.kind === 'epub' && (
+                <Link className="mt-1 inline-block text-xs underline" href={`/reading/book/${source.id}`}>
+                  Open as book
+                </Link>
+              )}
+              </div>
             ))}
           </div>
           {props.moreError && (
