@@ -7,7 +7,7 @@
  * row to the audit log in the same transaction. Who acts comes from the caller's session, passed
  * in by the route, and never from a request field.
  */
-import { desc, eq } from 'drizzle-orm'
+import { and, desc, eq } from 'drizzle-orm'
 import {
   displayState,
   expiryFrom,
@@ -169,12 +169,13 @@ function auditGate(
 
 export function getCertificateView(
   courseId: number,
+  learner: string,
   staff: boolean,
   now: number = Date.now(),
   db: LearningHubDB = getDb(),
 ): CertificateView | null {
   const course = db.select().from(courses).where(eq(courses.id, courseId)).all()[0]
-  const row = db.select().from(certificates).where(eq(certificates.courseId, courseId)).all()[0]
+  const row = certificateFor(db, courseId, learner)
   if (!course || !row) return null
   const history = db
     .select()
@@ -224,9 +225,10 @@ export function getCertificateView(
  */
 export function reissueVerdict(
   courseId: number,
+  learner: string,
   db: LearningHubDB = getDb(),
 ): { ok: true } | { ok: false; error: LifecycleError } {
-  const row = db.select().from(certificates).where(eq(certificates.courseId, courseId)).all()[0]
+  const row = certificateFor(db, courseId, learner)
   if (!row) return { ok: false, error: { code: 'no_certificate' } }
   if (row.state === 'revoked') return { ok: false, error: { code: 'revoked' } }
   const gate = auditGate(courseId, db)
@@ -237,14 +239,33 @@ export function reissueVerdict(
   return { ok: true }
 }
 
+/**
+ * The certificate one learner holds for one course, or undefined.
+ *
+ * A course holds one certificate per learner (22.9 REL-1003), so every lifecycle action reads the row
+ * through here: a lookup by course alone would act on another learner's certificate.
+ */
+function certificateFor(
+  db: LearningHubDB,
+  courseId: number,
+  learner: string,
+): typeof certificates.$inferSelect | undefined {
+  return db
+    .select()
+    .from(certificates)
+    .where(and(eq(certificates.courseId, courseId), eq(certificates.userId, learner)))
+    .all()[0]
+}
+
 /** Re-issue: same code, new snapshot and date, earlier issue kept in history. */
 export function reissue(
   courseId: number,
   actor: Actor,
   now: number = Date.now(),
   db: LearningHubDB = getDb(),
+  learner: string = actor.id,
 ): Result<{ code: string; issuedAt: string }> {
-  const row = db.select().from(certificates).where(eq(certificates.courseId, courseId)).all()[0]
+  const row = certificateFor(db, courseId, learner)
   if (!row) return { ok: false, error: { code: 'no_certificate' } }
   if (row.state === 'revoked') return { ok: false, error: { code: 'revoked' } }
   const gate = auditGate(courseId, db)
@@ -286,11 +307,12 @@ export function revoke(
   actor: Actor,
   now: number = Date.now(),
   db: LearningHubDB = getDb(),
+  learner: string = actor.id,
 ): Result<{ revokedAt: string }> {
   if (!(REVOKE_REASONS as readonly string[]).includes(input.reason)) {
     return { ok: false, error: { code: 'bad_reason' } }
   }
-  const row = db.select().from(certificates).where(eq(certificates.courseId, courseId)).all()[0]
+  const row = certificateFor(db, courseId, learner)
   if (!row) return { ok: false, error: { code: 'no_certificate' } }
   if (row.state === 'revoked') return { ok: false, error: { code: 'revoked' } }
   const revokedAt = new Date(now).toISOString()
@@ -316,8 +338,9 @@ export function recertify(
   actor: Actor,
   now: number = Date.now(),
   db: LearningHubDB = getDb(),
+  learner: string = actor.id,
 ): Result<{ code: string; expiresAt: string | null }> {
-  const row = db.select().from(certificates).where(eq(certificates.courseId, courseId)).all()[0]
+  const row = certificateFor(db, courseId, learner)
   if (!row) return { ok: false, error: { code: 'no_certificate' } }
   if (row.state === 'revoked') return { ok: false, error: { code: 'revoked' } }
   if (displayState(row.state, row.expiresAt, now) !== 'expired') {
@@ -435,8 +458,9 @@ export function setHolderName(
   actor: Actor,
   now: number = Date.now(),
   db: LearningHubDB = getDb(),
+  learner: string = actor.id,
 ): Result<{ holderName: string | null }> {
-  const row = db.select().from(certificates).where(eq(certificates.courseId, courseId)).all()[0]
+  const row = certificateFor(db, courseId, learner)
   if (!row) return { ok: false, error: { code: 'no_certificate' } }
   const clean = name === null ? '' : name.trim().slice(0, HOLDER_NAME_MAX)
   const value = clean === '' ? null : clean

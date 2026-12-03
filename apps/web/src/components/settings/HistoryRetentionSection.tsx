@@ -52,7 +52,7 @@ function useActiveWorkspace(): string {
   const [id, setId] = useState('')
   useEffect(() => {
     let live = true
-    apiGet<{ workspaces: { id: string }[] }>('workspaces')
+    apiGet<{ workspaces: { id: string }[] }>('/api/workspaces')
       .then((r) => {
         if (!live) return
         const stored = window.localStorage.getItem('pages-active-workspace')

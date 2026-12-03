@@ -121,8 +121,18 @@ Name-collision risk grows with every domain; nothing is tree-shakeable.
 collision immediately materialized: `normalizeAnswer` exists in both
 `cards.ts` and `practice/text.ts`, so the root barrel needed an explicit
 resolution (kept the pre-existing `./cards` binding; the
-`@learning-hub/core/practice` subpath keeps its own). `export *` stays
-(no demonstrated tree-shaking need).
+`@learning-hub/core/practice` subpath keeps its own). `export *` stays.
+
+Tree-shaking is now demonstrated, and the missing half was the declaration:
+`packages/core/package.json` declared no `sideEffects`, so the ESM default
+("may have side effects") kept every module the barrel re-exported, and the
+barrel cost 3,222,306 B of eager reach for a one-symbol import against
+2,382,816 B for the deep import of the same module (esbuild 0.28.2, a static
+upper bound, not browser bytes). Declaring `"sideEffects": false` there is the
+one line that lets a bundler drop an unused re-export;
+`scripts/check-perf-budget.mjs` now reads that declaration instead of assuming
+it, and `apps/web` still declares none, which is why the four eager findings in
+`scripts/perf-eager-baseline.json` are `direct` rather than `indirect`.
 
 ### TD-08 · FIXED (#78 + #PR-C) — 6 of 7 wrapped, 1 documented exception
 

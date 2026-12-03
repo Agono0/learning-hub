@@ -181,6 +181,39 @@ export const en: Record<string, string> = {
   'diagnostics.common.bytes.mb': 'MB',
   'diagnostics.common.bytes.kb': 'KB',
   'diagnostics.common.bytes.bytes': 'bytes',
+  // verify-changed: the report `npm run verify:changed` writes. A run the box killed has its own
+  // word here, because a screen that shows it as anything like a pass is the failure this tool is for.
+  'diagnostics.verify.title': 'Verify changed',
+  'diagnostics.verify.subtitle':
+    'The typecheck and the tests that cover the files a branch changed, run in one go.',
+  'diagnostics.verify.unmeasured':
+    'No verification report in this build. Run npm run verify:changed to write one.',
+  'diagnostics.verify.verified': 'Verified',
+  'diagnostics.verify.notVerified': 'Not verified',
+  'diagnostics.verify.notVerifiedHint':
+    'At least one run did not finish, so nothing is known about those files. A run the box killed is not a pass, and it is not a failure of the code either.',
+  'diagnostics.verify.verdict.pass': 'pass',
+  'diagnostics.verify.verdict.fail': 'fail',
+  'diagnostics.verify.verdict.didNotFit': 'did not fit',
+  'diagnostics.verify.verdict.timedOut': 'timed out',
+  'diagnostics.verify.verdict.notRun': 'not run',
+  'diagnostics.verify.column.file': 'file',
+  'diagnostics.verify.column.partition': 'partition',
+  'diagnostics.verify.column.exit': 'exit',
+  'diagnostics.verify.column.peak': 'peak',
+  'diagnostics.verify.column.verdict': 'verdict',
+  'diagnostics.verify.peak': '{megabytes} MB',
+  'diagnostics.verify.summary': '{passed} passed, {failed} failed, {unverified} did not finish',
+  'diagnostics.verify.tests.title': 'Tests',
+  'diagnostics.verify.tests.notRun': 'Not run in {workspace}: {why}',
+  'diagnostics.verify.union':
+    'Covered {covered} of {project} project files; {missing} were outside this run by design. Highest peak {peak} MB on a {box} box.',
+  'diagnostics.verify.limits.title': 'What a pass here does not mean',
+  'diagnostics.verify.skipped.title': 'Skipped',
+  'diagnostics.verify.skipped.row': '{file} - {why}',
+  'diagnostics.verify.empty.title': 'Nothing to verify',
+  'diagnostics.verify.empty.body':
+    'No changed file is a typecheck input: the change is documentation, configuration or a dotfile.',
   'diagnostics.spec.title': 'Spec honesty',
   'diagnostics.spec.subtitle':
     'What the specification cites, what it defines, and where the two disagree.',
@@ -310,6 +343,48 @@ export const en: Record<string, string> = {
     'Every card that names a note names one that exists, and every note bullet that names a card names one that exists.',
   'diagnostics.links.error': 'The check could not run, so this screen knows nothing yet.',
   'diagnostics.links.failed': 'The fix did not run. Nothing was changed.',
+  'diagnostics.duplicates.title': 'Duplicate rows',
+  'diagnostics.duplicates.subtitle':
+    'Rows that break a uniqueness rule this app relies on: two certificates for one course, two enrolments for one learner, two leaders in one guild. It also says whether the index that should have prevented it is still there.',
+  'diagnostics.duplicates.state.clean': 'nothing repeated',
+  'diagnostics.duplicates.state.dirty': 'rows repeat',
+  'diagnostics.duplicates.error': 'The check could not run, so this screen knows nothing yet.',
+  'diagnostics.duplicates.checkedAt': 'checked {when}',
+  'diagnostics.duplicates.clean.title': 'No key repeats',
+  'diagnostics.duplicates.clean.body':
+    'Every uniqueness rule this screen checks holds in the data, and the indexes that enforce them are in place.',
+  'diagnostics.duplicates.set.certificate.title': 'One certificate per course',
+  'diagnostics.duplicates.set.certificate.body':
+    'A certificate is a claim to a third party, so two of them for one course is a claim problem before it is a data problem.',
+  'diagnostics.duplicates.set.enrolment.title': 'One enrolment per learner per course',
+  'diagnostics.duplicates.set.enrolment.body':
+    'Two enrolment rows for one learner on one course, whatever state they carry.',
+  'diagnostics.duplicates.set.guild.title': 'One leader per guild',
+  'diagnostics.duplicates.set.guild.body':
+    'A guild with two leaders cannot decide who speaks for it. Nothing in the schema prevents this one.',
+  'diagnostics.duplicates.group': '{count, plural, one {# row} other {# rows}}',
+  'diagnostics.duplicates.severity.s2': 'claim problem',
+  'diagnostics.duplicates.severity.ticket': 'to fix',
+  'diagnostics.duplicates.constraint.present': 'the index is in place',
+  'diagnostics.duplicates.constraint.absent': 'the index is not there',
+  'diagnostics.duplicates.constraint.none': 'nothing enforces this',
+  'diagnostics.duplicates.liveIndex': 'enforced here by {index}',
+  'diagnostics.duplicates.age': 'first {earliest}, last {latest}',
+  'diagnostics.duplicates.unchecked.title': 'Not checked',
+  'diagnostics.duplicates.unchecked.body':
+    'What this screen could not check, and why. Nothing here is a pass.',
+  'diagnostics.duplicates.unchecked.index': 'a unique index with no check behind it: {index}',
+  'diagnostics.duplicates.reachedLimit':
+    'A read hit its row cap, so a count on this screen is a floor, not a total.',
+  'diagnostics.duplicates.why':
+    'Nothing here deletes anything: which row is the real one is a decision, not a repair.',
+  'diagnostics.duplicates.recheck': 'Check again',
+  'diagnostics.hub.duplicates.title': 'Duplicate rows',
+  'diagnostics.hub.duplicates.body':
+    'Rows that break a uniqueness rule, and whether the index behind it is still there.',
+  'diagnostics.hub.outbound.title': 'Outbound requests',
+  'diagnostics.hub.outbound.body':
+    'The checks a request leaving the app passes first: refused addresses, unfollowed redirects, no fallback.',
   'shell.navShort.diagnostics': 'Diag',
   'shell.nav.vault-health': 'Secrets health',
   'shell.nav.private-vault': 'Private vault',
@@ -319,6 +394,7 @@ export const en: Record<string, string> = {
   'shell.nav.step-up': 'Proof of identity',
   'shell.nav.file-quarantine': 'Held files',
   'shell.nav.settings': 'Settings',
+  'shell.nav.settings-sub-processors': 'Sub-processors',
   'shell.nav.settings-developer': 'API tokens',
   'shell.nav.settings-residency': 'Data residency',
   'shell.nav.settings-log-redaction': 'Log contents',
@@ -1149,6 +1225,8 @@ export const en: Record<string, string> = {
   'pagesWs.untitledPage': 'Untitled page',
   'pagesWs.copied': 'Page link copied.',
   'pagesWs.saved': 'Page saved.',
+  'pagesWs.savedQueued':
+    'No connection. The page is kept on this device and sent when the server answers.',
   'pagesWs.moved': 'Page moved.',
   'pagesWs.restored': 'Page restored.',
   'pagesWs.restoredRoot': 'Restored at root because the old parent is unavailable.',
@@ -1179,6 +1257,7 @@ export const en: Record<string, string> = {
   'designer.footer.limit': 'Stopped at {max} characters.',
   'designer.footer.help': 'A footer is one short line at the end of a page.',
   'designer.header.help': "The header line shows the page's name and its date.",
+  'designer.header.dateLabel': 'Header date',
   'designer.steps.label': 'Steps',
   'designer.steps.add': 'Add a step',
   'designer.steps.remove': 'Remove this step',
@@ -1780,7 +1859,7 @@ export const en: Record<string, string> = {
   'dash.time.hourAgo': '{count}h ago',
   'dash.time.minutesAgo': '{count, plural, one {# minute ago} other {# minutes ago}}',
   'dash.time.hoursAgo': '{count, plural, one {# hour ago} other {# hours ago}}',
-  'dash.time.daysAgo': '{count} days ago',
+  'dash.time.daysAgo': '{count, plural, one {# day ago} other {# days ago}}',
   'dash.common.tryAgainLower': 'try again',
   'dash.insights.title': 'What helps you',
   'dash.insights.all': 'all insights →',
@@ -1794,7 +1873,8 @@ export const en: Record<string, string> = {
   'dash.untested.opened': 'opened {date}',
   'dash.untested.open': 'Open',
   'dash.untested.mine': 'Mine cards',
-  'dash.untested.more': 'and {count} more read-but-untested items.',
+  'dash.untested.more':
+    'and {count, plural, one {# more read-but-untested item.} other {# more read-but-untested items.}}',
   'dash.cat.title': 'Categorization',
   'dash.cat.studio': 'studio →',
   'dash.cat.error': "Couldn't load your categorization history — {reason}",
@@ -1982,7 +2062,7 @@ export const ar: Record<string, string> = {
   'shell.navShort.model-inquiry': 'النماذج',
   'shell.nav.complex-problem-solving': 'حل المشكلات المعقدة',
   'shell.navShort.complex-problem-solving': 'الحل',
-  'shell.nav.embodied-learning': 'التعلّم المتجسّد واستوديو الإيماءات',
+  'shell.nav.embodied-learning': 'التعلّم المتجسّد',
   'shell.nav.retrieval-forgetting': 'حارس نسيان الاسترجاع',
   'shell.nav.interference': 'التداخل والمتشابهات',
   'shell.nav.context-variability': 'تنوّع السياق',
@@ -2055,6 +2135,37 @@ export const ar: Record<string, string> = {
   'diagnostics.common.bytes.mb': 'ميغابايت',
   'diagnostics.common.bytes.kb': 'كيلوبايت',
   'diagnostics.common.bytes.bytes': 'بايت',
+  'diagnostics.verify.title': 'تحقّق من التغييرات',
+  'diagnostics.verify.subtitle':
+    'فحص الأنواع والاختبارات التي تغطي الملفات التي غيّرها الفرع، في أمر واحد.',
+  'diagnostics.verify.unmeasured':
+    'لا يوجد تقرير تحقّق في هذه النسخة. شغّل npm run verify:changed لكتابة تقرير.',
+  'diagnostics.verify.verified': 'تم التحقّق',
+  'diagnostics.verify.notVerified': 'لم يتم التحقّق',
+  'diagnostics.verify.notVerifiedHint':
+    'لم يكتمل أحد الفحوص، فلا يُعرف شيء عن تلك الملفات. الفحص الذي أوقفه الجهاز ليس نجاحًا، وليس عيبًا في الشيفرة.',
+  'diagnostics.verify.verdict.pass': 'نجح',
+  'diagnostics.verify.verdict.fail': 'فشل',
+  'diagnostics.verify.verdict.didNotFit': 'لم يتّسع له الجهاز',
+  'diagnostics.verify.verdict.timedOut': 'انتهت المدة',
+  'diagnostics.verify.verdict.notRun': 'لم يُشغّل',
+  'diagnostics.verify.column.file': 'الملف',
+  'diagnostics.verify.column.partition': 'المجموعة',
+  'diagnostics.verify.column.exit': 'رمز الخروج',
+  'diagnostics.verify.column.peak': 'الذروة',
+  'diagnostics.verify.column.verdict': 'النتيجة',
+  'diagnostics.verify.peak': '{megabytes} ميغابايت',
+  'diagnostics.verify.summary': '{passed} ناجح، {failed} فاشل، {unverified} لم يكتمل',
+  'diagnostics.verify.tests.title': 'الاختبارات',
+  'diagnostics.verify.tests.notRun': 'لم يُشغّل في {workspace}: {why}',
+  'diagnostics.verify.union':
+    'غُطّي {covered} من {project} ملفًا في المشروع، وبقي {missing} خارج هذا الفحص بحكم التصميم. أعلى ذروة {peak} ميغابايت على جهاز بسعة {box}.',
+  'diagnostics.verify.limits.title': 'ما لا يعنيه النجاح هنا',
+  'diagnostics.verify.skipped.title': 'مستبعد',
+  'diagnostics.verify.skipped.row': '{file} - {why}',
+  'diagnostics.verify.empty.title': 'لا شيء للتحقّق منه',
+  'diagnostics.verify.empty.body':
+    'لا يوجد ملف متغيّر يدخل في فحص الأنواع: التغيير في التوثيق أو الإعدادات أو ملف مخفي.',
   'diagnostics.spec.title': 'صدق المواصفة',
   'diagnostics.spec.subtitle': 'ما تستشهده المواصفة، وما تعرّفه، وأين يختلف الاثنان.',
   'diagnostics.spec.unmeasured':
@@ -2139,9 +2250,12 @@ export const ar: Record<string, string> = {
     '{tables, plural, zero {لا جداول} one {جدول واحد} two {جدولان} few {# جداول} many {# جدولا} other {# جدول}}، {growing, plural, zero {لا شيء في نمو} one {واحد في نمو} two {اثنان في نمو} few {# في نمو} many {# في نمو} other {# في نمو}}، {when}',
   'diagnostics.hub.summary.fixture': '، أرقام تجريبية',
   'diagnostics.hub.when.justNow': 'قيس الآن',
-  'diagnostics.hub.when.minutes': 'قيس قبل {count} دقيقة',
-  'diagnostics.hub.when.hours': 'قيس قبل {count} ساعة',
-  'diagnostics.hub.when.days': 'قيس قبل {count} يوم',
+  'diagnostics.hub.when.minutes':
+    'قيس قبل {count, plural, zero {أقل من دقيقة} one {دقيقة واحدة} two {دقيقتين} few {# دقائق} many {# دقيقة} other {# دقيقة}}',
+  'diagnostics.hub.when.hours':
+    'قيس قبل {count, plural, zero {أقل من ساعة} one {ساعة واحدة} two {ساعتين} few {# ساعات} many {# ساعة} other {# ساعة}}',
+  'diagnostics.hub.when.days':
+    'قيس قبل {count, plural, zero {أقل من يوم} one {يوم واحد} two {يومين} few {# أيام} many {# يومًا} other {# يوم}}',
   'diagnostics.hub.when.never': 'لم يقس قط',
   'diagnostics.hub.links.title': 'روابط الملاحظات والبطاقات',
   'diagnostics.hub.links.body':
@@ -2178,6 +2292,47 @@ export const ar: Record<string, string> = {
     'كل بطاقة تسمي ملاحظة تسمي واحدة موجودة، وكل نقطة ملاحظة تسمي بطاقة تسمي واحدة موجودة.',
   'diagnostics.links.error': 'تعذر تشغيل الفحص، فهذه الشاشة لا تعرف شيئا بعد.',
   'diagnostics.links.failed': 'لم يعمل الإصلاح. لم يتغير شيء.',
+  'diagnostics.duplicates.title': 'صفوف مكررة',
+  'diagnostics.duplicates.subtitle':
+    'صفوف تخالف قاعدة تفرد يعتمد عليها التطبيق: شهادتان لمقرر واحد، وتسجيلان لمتعلم واحد، وقائدان لنقابة واحدة. وتقول أيضا هل الفهرس الذي كان يجب أن يمنع ذلك ما زال موجودا.',
+  'diagnostics.duplicates.state.clean': 'لا تكرار',
+  'diagnostics.duplicates.state.dirty': 'توجد صفوف مكررة',
+  'diagnostics.duplicates.error': 'تعذر تشغيل الفحص، فهذه الشاشة لا تعرف شيئا بعد.',
+  'diagnostics.duplicates.checkedAt': 'فُحص {when}',
+  'diagnostics.duplicates.clean.title': 'لا مفتاح يتكرر',
+  'diagnostics.duplicates.clean.body':
+    'كل قاعدة تفرد تفحصها هذه الشاشة سليمة في البيانات، والفهارس التي تفرضها موجودة.',
+  'diagnostics.duplicates.set.certificate.title': 'شهادة واحدة لكل مقرر',
+  'diagnostics.duplicates.set.certificate.body':
+    'الشهادة ادعاء أمام طرف ثالث، فشهادتان لمقرر واحد مشكلة ادعاء قبل أن تكون مشكلة بيانات.',
+  'diagnostics.duplicates.set.enrolment.title': 'تسجيل واحد لكل متعلم في كل مقرر',
+  'diagnostics.duplicates.set.enrolment.body':
+    'صفا تسجيل لمتعلم واحد في مقرر واحد، أيا كانت حالتهما.',
+  'diagnostics.duplicates.set.guild.title': 'قائد واحد لكل نقابة',
+  'diagnostics.duplicates.set.guild.body':
+    'النقابة بقائدين لا تستطيع أن تحدد من يتحدث باسمها. ولا شيء في المخطط يمنع ذلك.',
+  'diagnostics.duplicates.group':
+    '{count, plural, zero {لا صفوف} one {صف واحد} two {صفان} few {# صفوف} many {# صفا} other {# صف}}',
+  'diagnostics.duplicates.severity.s2': 'مشكلة ادعاء',
+  'diagnostics.duplicates.severity.ticket': 'للإصلاح',
+  'diagnostics.duplicates.constraint.present': 'الفهرس موجود',
+  'diagnostics.duplicates.constraint.absent': 'الفهرس غير موجود',
+  'diagnostics.duplicates.constraint.none': 'لا شيء يفرض ذلك',
+  'diagnostics.duplicates.liveIndex': 'يفرضه هنا {index}',
+  'diagnostics.duplicates.age': 'الأول {earliest}، والأخير {latest}',
+  'diagnostics.duplicates.unchecked.title': 'لم يُفحص',
+  'diagnostics.duplicates.unchecked.body':
+    'ما لم تستطع هذه الشاشة فحصه، ولماذا. لا شيء هنا يعني النجاح.',
+  'diagnostics.duplicates.unchecked.index': 'فهرس تفرد بلا فحص خلفه: {index}',
+  'diagnostics.duplicates.reachedLimit':
+    'قراءة وصلت إلى حد الصفوف، فالعدد في هذه الشاشة حد أدنى لا مجموع.',
+  'diagnostics.duplicates.why': 'لا شيء هنا يحذف شيئا: أي صف هو الصحيح قرار، وليس إصلاحا.',
+  'diagnostics.duplicates.recheck': 'افحص مرة أخرى',
+  'diagnostics.hub.duplicates.title': 'صفوف مكررة',
+  'diagnostics.hub.duplicates.body': 'صفوف تخالف قاعدة تفرد، وهل الفهرس الذي يفرضها ما زال موجودا.',
+  'diagnostics.hub.outbound.title': 'الطلبات الصادرة',
+  'diagnostics.hub.outbound.body':
+    'الفحوص التي يجتازها أي طلب يخرج من التطبيق: عناوين مرفوضة، وإعادة توجيه لا تُتبع، ولا رجوع إلى مسار بديل.',
   'shell.navShort.diagnostics': 'تشخيص',
   'shell.nav.vault-health': 'سلامة الأسرار',
   'shell.nav.private-vault': 'الخزنة الخاصة',
@@ -2187,6 +2342,7 @@ export const ar: Record<string, string> = {
   'shell.nav.step-up': 'إثبات الهوية',
   'shell.nav.file-quarantine': 'الملفات المحتجزة',
   'shell.nav.settings': 'الإعدادات',
+  'shell.nav.settings-sub-processors': 'المعالجون الفرعيون',
   'shell.nav.settings-developer': 'رموز واجهة البرمجة',
   'shell.nav.settings-residency': 'موقع تخزين البيانات',
   'shell.nav.settings-log-redaction': 'محتوى السجلات',
@@ -2983,6 +3139,7 @@ export const ar: Record<string, string> = {
   'pagesWs.untitledPage': 'صفحة بلا عنوان',
   'pagesWs.copied': 'تم نسخ رابط الصفحة.',
   'pagesWs.saved': 'تم حفظ الصفحة.',
+  'pagesWs.savedQueued': 'لا يوجد اتصال. الصفحة محفوظة على هذا الجهاز وستُرسل عند عودة الخادم.',
   'pagesWs.moved': 'تم نقل الصفحة.',
   'pagesWs.restored': 'تمت استعادة الصفحة.',
   'pagesWs.restoredRoot': 'تمت الاستعادة في الجذر لأن الصفحة الأصلية غير متاحة.',
@@ -3013,6 +3170,7 @@ export const ar: Record<string, string> = {
   'designer.footer.limit': 'توقف عند {max} حرفًا.',
   'designer.footer.help': 'التذييل سطر قصير واحد في نهاية الصفحة.',
   'designer.header.help': 'سطر العنوان يعرض اسم الصفحة وتاريخها.',
+  'designer.header.dateLabel': 'تاريخ الترويسة',
   'designer.steps.label': 'خطوات',
   'designer.steps.add': 'أضف خطوة',
   'designer.steps.remove': 'أزل هذه الخطوة',

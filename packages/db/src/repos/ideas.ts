@@ -279,7 +279,7 @@ export function updateIdea(
  * Delete an idea and cascade all incoming and outgoing idea_links atomically.
  */
 export function deleteIdea(id: number, opts: { db?: LearningHubDB } = {}): boolean {
-  const commit = pendingTombstone('ideas', id, Boolean(opts.db))
+  const commit = pendingTombstone('ideas', id, opts.db)
   const ok = withTransaction((tx) => {
     tx.delete(ideaLinks)
       .where(or(eq(ideaLinks.fromIdeaId, id), eq(ideaLinks.toIdeaId, id)))

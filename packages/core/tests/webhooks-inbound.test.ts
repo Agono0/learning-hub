@@ -4,6 +4,7 @@
  */
 import { describe, expect, it } from 'vitest'
 import { SIGNED_REQUEST_WINDOW_MS } from '../src/identity-crypto'
+import { INVALID_JSON_MESSAGE } from '../src/platform-server/http'
 import { signDelivery } from '../src/webhooks/sign'
 import {
   createInboundRateTracker,
@@ -122,6 +123,9 @@ describe('parseInboundBody', () => {
     } catch (err) {
       expect(err).toBeInstanceOf(InboundWebhookError)
       expect((err as InboundWebhookError).code).toBe('bad_json')
+      // The message a sender sees comes from the constant the HTTP envelope publishes, so this
+      // asserts the string that is actually sent rather than the constant's own literal.
+      expect((err as InboundWebhookError).message).toBe(INVALID_JSON_MESSAGE)
       expect(String(err)).not.toContain('SyntaxError')
     }
   })

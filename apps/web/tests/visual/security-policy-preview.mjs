@@ -47,7 +47,69 @@ function toggleWords(locale) {
   return [pick('ui.toggle.on'), pick('ui.toggle.off')]
 }
 
-const fill = (s, vars) => s.replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? `{${k}}`))
+/** CLDR plural category, the same choice `formatMessage` makes per locale. */
+function category(locale, count) {
+  if (locale === 'ar') {
+    if (count === 0) return 'zero'
+    if (count === 1) return 'one'
+    if (count === 2) return 'two'
+    const n = count % 100
+    if (n >= 3 && n <= 10) return 'few'
+    if (n >= 11) return 'many'
+    return 'other'
+  }
+  return count === 1 ? 'one' : 'other'
+}
+
+/**
+ * Resolve the catalog's placeholders the way `formatMessage` does: a `{name, plural, ...}` block
+ * picks its CLDR category for the number it is given and `#` becomes that number, then plain
+ * `{name}` placeholders are filled. Without the plural step this harness drew the raw template into
+ * the select, which is not what a reader sees.
+ */
+function fill(s, vars, locale) {
+  let out = ''
+  let i = 0
+  while (i < s.length) {
+    const open = s.indexOf('{', i)
+    if (open < 0) {
+      out += s.slice(i)
+      break
+    }
+    const head = /^\{(\w+),\s*plural,/.exec(s.slice(open))
+    if (!head) {
+      const close = s.indexOf('}', open)
+      if (close < 0) {
+        out += s.slice(i)
+        break
+      }
+      out += s.slice(i, open)
+      const name = s.slice(open + 1, close).trim()
+      out += vars[name] === undefined ? s.slice(open, close + 1) : String(vars[name])
+      i = close + 1
+      continue
+    }
+    let depth = 0
+    let j = open
+    for (; j < s.length; j++) {
+      if (s[j] === '{') depth++
+      else if (s[j] === '}') {
+        depth--
+        if (depth === 0) break
+      }
+    }
+    const body = s.slice(open + head[0].length, j)
+    const cases = {}
+    const re = /(zero|one|two|few|many|other|=?\d+)\s*\{([^{}]*)\}/g
+    let m
+    while ((m = re.exec(body))) cases[m[1]] = m[2]
+    const count = Number(vars[head[1]])
+    const chosen = cases[category(locale, count)] ?? cases.other ?? ''
+    out += s.slice(i, open) + chosen.replace(/#/g, String(count))
+    i = j + 1
+  }
+  return out
+}
 
 const RANGES = ['203.0.113.0/24', '198.51.100.7/32']
 
@@ -64,8 +126,11 @@ function toggle(label, on, onOff) {
     <span class="sw ${on ? 'on' : ''}"><span class="knob"></span><span class="state">${on ? onOff[0] : onOff[1]}</span></span></div>`
 }
 
-function select(label, value) {
-  return `<label class="field"><span class="lbl">${label}</span><span class="ctl">${value} ▾</span></label>`
+function select(label, value, options) {
+  const list = options
+    ? `<span class="opts">${options.map((o) => (o === value ? `<b>${o}</b>` : o)).join(' · ')}</span>`
+    : ''
+  return `<label class="field"><span class="lbl">${label}</span><span class="ctl">${value} ▾</span>${list}</label>`
 }
 
 function panel(t, locale) {
@@ -77,7 +142,11 @@ function panel(t, locale) {
       t['security.twoFactor.title'],
       t['security.twoFactor.body'],
       toggle(t['security.twoFactor.required'], true, onOff) +
-        select(t['security.twoFactor.grace'], fill(t['security.twoFactor.days'], { days: 14 })),
+        select(
+          t['security.twoFactor.grace'],
+          fill(t['security.twoFactor.days'], { days: 14 }, locale),
+          [7, 14, 30].map((d) => fill(t['security.twoFactor.days'], { days: d }, locale)),
+        ),
     )}
     ${section(
       t['security.sso.title'],
@@ -99,7 +168,15 @@ function panel(t, locale) {
     ${section(
       t['security.session.title'],
       t['security.session.body'],
-      select(t['security.session.window'], fill(t['security.session.hours'], { hours: 24 })),
+      select(
+        t['security.session.window'],
+        fill(t['security.session.hours'], { hours: 24 }, locale),
+        [0, 8, 24, 168].map((h) =>
+          h === 0
+            ? t['security.session.browser']
+            : fill(t['security.session.hours'], { hours: h }, locale),
+        ),
+      ),
     )}
     ${section(
       t['security.password.title'],
@@ -129,6 +206,8 @@ body{margin:0;padding:24px;font:14px/1.55 'IBM Plex Sans Arabic',system-ui,sans-
 .field{display:flex;flex-direction:column;gap:6px}
 .grow{flex:1;min-width:0}
 .ctl{border:1px solid var(--bd);border-radius:8px;padding:8px 10px;font-size:14px;background:var(--bg)}
+    .opts { display: block; margin-top: 4px; font-size: 12px; color: var(--muted, #666); }
+    .opts b { font-weight: 600; }
 .mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13px}
 .sw{display:inline-flex;align-items:center;gap:6px;font-size:12px}
 .sw .knob{width:36px;height:20px;border-radius:999px;background:#9ca3af;display:inline-block;position:relative}

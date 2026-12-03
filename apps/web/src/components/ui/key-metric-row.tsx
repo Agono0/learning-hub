@@ -67,7 +67,7 @@ export function KeyMetricRow({
             {metric.value}
           </dd>
           {metric.hint ? (
-            <dd className="mt-0.5 text-[11px] leading-snug text-faint">{metric.hint}</dd>
+            <dd className="mt-0.5 text-11 leading-snug text-faint">{metric.hint}</dd>
           ) : null}
         </div>
       ))}

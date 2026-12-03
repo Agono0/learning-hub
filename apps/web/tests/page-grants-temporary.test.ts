@@ -6,7 +6,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { ownerHeaders } from './helpers/principal'
+import { ownerActorId, ownerHeaders } from './helpers/principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'grant-expiry-')), 'db.sqlite')
 
@@ -155,6 +155,36 @@ describe('temporary grants', () => {
     expect(ended.expired.map((grant: { principalId: string }) => grant.principalId)).toEqual([
       'nour',
     ])
+  })
+
+  it('records the session owner as the actor and refuses extending your own grant', async () => {
+    const { scope, id } = await page('Grants actor')
+    const me = ownerActorId()
+    store.setPageGrant({
+      pageId: id,
+      principalId: me,
+      level: 'full',
+      expiresAt: Date.now() + 3600000,
+    })
+    store.setPageGrant({
+      pageId: id,
+      principalId: 'nour',
+      level: 'view',
+      expiresAt: Date.now() + 3600000,
+    })
+    const ended = await (
+      await H.grants.PATCH(
+        req(`pages/${id}/grants?${scope}`, 'PATCH', { principalId: 'nour', action: 'end' }),
+        ctx(id),
+      )
+    ).json()
+    expect(ended.change.actorId).toBe(me)
+    expect(me).not.toBe('local')
+    const self = await H.grants.PATCH(
+      req(`pages/${id}/grants?${scope}`, 'PATCH', { principalId: me, action: 'extend' }),
+      ctx(id),
+    )
+    expect(self.status).toBe(422)
   })
 
   it('refuses the fifty first live grant on a page', async () => {

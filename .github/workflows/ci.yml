@@ -26,8 +26,9 @@ name: CI
 # publishes anything. Release builds live in native.yml and nightly.yml and run
 # on a version tag or a manual dispatch only.
 on:
-  # Main only. Ag authorised CI on main and nothing else (WhatsApp, 2026-12-02 01:47 EET), so
-  # there is deliberately no pull_request trigger. Do not add one without asking.
+  # Main only, and nothing else, by the owner's instruction on 2026-12-02 at 01:47 EET: if CI runs
+  # at all, it runs on main. So there is deliberately no pull_request trigger. Do not add one
+  # without asking.
   push:
     branches: [main]
   workflow_dispatch:
@@ -48,10 +49,12 @@ concurrency:
   cancel-in-progress: ${{ github.event_name != 'push' }}
 
 env:
-  # PAUSED BY AG'S INSTRUCTION, 2026-12-03 (WhatsApp, 01:25 EET): until the open PR queue is clear,
-  # CI runs the typecheck job only - no build, no unit tests, no e2e, no accessibility fixtures, no
-  # native bundle. Build and testing come back when every open PR is done. Turn them back on by
-  # setting this to 'false': it is the only line that has to change, and nothing below is deleted.
+  # PAUSED TO TYPECHECK-ONLY by the owner's instruction on 2026-12-03 at 01:25 and 01:30 EET (and
+  # restated at 02:59 the same morning): stop the rest, have CI confirm the code is sound, and bring
+  # build and testing back once every open PR is done. While this is 'true', CI runs the
+  # typecheck-class jobs and the repo checks only - no build, no unit tests, no e2e, no accessibility
+  # fixtures, no native bundle. Re-enabling it is his call. Turn it back on by setting this to
+  # 'false': it is the only line that has to change, and nothing below is deleted.
   LH_CI_TYPE_CHECK_ONLY: 'true'
   # onnxruntime-node (via @huggingface/transformers) has a postinstall that
   # downloads the CUDA provider libs from the NuGet feed on linux/x64. That
@@ -190,31 +193,32 @@ jobs:
             xargs -r -a /tmp/format-files.txt npx prettier --check --ignore-unknown
           fi
 
-      - name: API flow connectivity (every UI /api call has a route)
-        if: needs.changes.outputs.check_api == 'true'
-        run: npm run check:api
+      # One list for lanes and CI: `npm run check` and `npm run check:ci` both take it from the
+      # `check:members` script in package.json, so a check added there runs in both places. It
+      # replaces the individual check:api / callers / direction / barrel-imports / arabic steps that
+      # used to be listed here by hand while seventeen other members ran nowhere. Every member is
+      # source-reading and takes seconds, none needs a build. check:arabic used to run on manual
+      # runs only; it passes on main and now runs on every push. The whole-program typecheck above
+      # stays a separate step: the CI box can afford it and a 2 GB lane box cannot, which is the one
+      # place `check` and CI differ in method.
+      - name: Repo checks (npm run check:members)
+        if: needs.changes.outputs.code == 'true'
+        run: npm run check:members
 
-      - name: Rule modules reach a reader surface (ratchet, shrink-only)
+      # Two route-wide sweeps. Both walk app/api with readdirSync and import each route module at
+      # runtime, so the dependency graph never connects them to the route that breaks them and
+      # --changed never selects them - the same class as the route baseline and the architecture
+      # guard above. Measured here on a one-line change to a route handler: --changed selected 15
+      # test cases from 2 files, and neither sweep was among them. They run explicitly for that
+      # reason, and they run as a pair: wiring one and not its sibling is how a route that parses a
+      # body before it settles the caller stayed green.
+      - name: Every route refuses an anonymous caller
         if: needs.changes.outputs.code == 'true'
-        run: npm run check:callers
-      # The Arabic quality ratchet earns its keep on full runs, and a manual run is never a
-      # merge gate, so a finding here is visible on every full run without blocking anyone.
-      # Push runs stay exactly as they were. A ref that predates the script skips instead of
-      # failing on a missing npm script, so dispatching an older branch still works.
-      - name: Arabic quality ratchet (manual runs)
-        if: github.event_name == 'workflow_dispatch'
-        run: |
-          if node -e "process.exit(require('./package.json').scripts['check:arabic'] ? 0 : 1)"; then
-            npm run check:arabic
-          else
-            echo "check:arabic is not defined on this ref; skipping the ratchet"
-          fi
-      # The ratchet already existed and was already failing; nothing ran it, so the failure was
-      # invisible. It belongs in CI so a new physical-direction utility is red where a run can see
-      # it rather than only on the box of whoever happens to run it.
-      - name: Logical direction (no new physical left/right utilities)
+        run: npm run check:anonymous-refusal
+
+      - name: Every route refuses honestly
         if: needs.changes.outputs.code == 'true'
-        run: npm run check:direction
+        run: npm run check:honest-refusal
 
       # Only the squash subject (the PR title) reaches main, so the title is the
       # required gate. Per-commit headers are linted by the non-blocking
@@ -304,6 +308,30 @@ jobs:
             echo "::endgroup::"
           fi
 
+  # DOM tests (tests/**/*.test.tsx under happy-dom) are collected only by vitest.dom.config.ts, never
+  # by the node `vitest run` that `npm test` uses, so no earlier job ever ran them.
+  dom:
+    name: DOM tests (apps/web, happy-dom)
+    needs: changes
+    if: needs.changes.outputs.full_ci == 'true' && needs.changes.outputs.unit == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Setup Node 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --prefer-offline --no-audit --no-fund
+
+      - name: DOM tests
+        run: npm run test:dom
+
   e2e:
     name: E2E tests
     needs: changes
@@ -379,10 +407,32 @@ jobs:
             nextjs-${{ runner.os }}-build-
 
       - name: Build
-        run: npm run build
+        id: build
+        # This is `next build` of apps/web, the production target, not a typecheck: a page that does not
+        # compile fails here. The log is kept so the next step can name the files, and pipefail keeps
+        # next's exit code instead of tee's.
+        run: |
+          set -o pipefail
+          npm run build 2>&1 | tee "$RUNNER_TEMP/next-build.log"
         env:
           # next build aborts with exit 134 (heap OOM) on the 7 GB runner as the app grows.
           NODE_OPTIONS: --max-old-space-size=6144
+
+      # "exit 1" in a monorepo gets ignored. Name the package and every file next printed an error for,
+      # as annotations and in the run summary. The only workspace built here is @learning-hub/web.
+      - name: Name the files that failed to build
+        if: failure() && steps.build.outcome == 'failure'
+        run: |
+          files=$(grep -oE '^\./[^ :]+\.(tsx?|jsx?|mjs|css)' "$RUNNER_TEMP/next-build.log" | sort -u || true)
+          {
+            echo "### Production build failed: @learning-hub/web (apps/web)"
+            if [ -n "$files" ]; then
+              echo "$files" | sed 's/^/- apps\/web\//'
+            else
+              echo "next printed no file path; read the Build step log."
+            fi
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+          for f in $files; do echo "::error file=apps/web/${f#./},title=@learning-hub/web build failed::this file did not compile"; done
 
       # Performance gate: first-load JS per route, from the manifest the build just wrote.
       # Advisory shape (the script exits 0 when no manifest exists), hard on a route that
@@ -754,9 +804,42 @@ jobs:
     name: Typecheck, lint, test, e2e, build
     if: always()
     needs:
-      [changes, static, unit, e2e, build, ui, ui-dev-share, ui-dev-a11y, prod-checks, native-bundle]
+      [
+        changes,
+        static,
+        unit,
+        dom,
+        e2e,
+        build,
+        ui,
+        ui-dev-share,
+        ui-dev-a11y,
+        prod-checks,
+        native-bundle,
+      ]
     runs-on: ubuntu-latest
     steps:
+      # This job's name lists what a full run covers. A skipped job counts as a pass below, so a green
+      # gate can mean "only the typecheck-class steps ran". Say which jobs ran and which were skipped,
+      # in the run summary and as a warning, so a green result is never read as more than it is.
+      - name: Report what actually ran
+        if: always()
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+          FULL_CI: ${{ needs.changes.outputs.full_ci }}
+        run: |
+          {
+            echo "### What this gate covered"
+            if [ "$FULL_CI" != "true" ]; then
+              echo "**Paused: LH_CI_TYPE_CHECK_ONLY is on. Unit, DOM, e2e, build and UI jobs did not run. A green gate means the typecheck-class steps and repo checks passed, nothing more.**"
+              echo "::warning title=Gate is partial::LH_CI_TYPE_CHECK_ONLY is on, so unit, dom, e2e, build and UI jobs were skipped"
+            fi
+            echo
+            echo "| job | result |"
+            echo "| --- | --- |"
+            echo "$RESULTS" | jq -r 'to_entries[] | "| \(.key) | \(.value.result) |"'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
       - name: Require every job that ran to succeed
         env:
           RESULTS: ${{ toJSON(needs) }}
