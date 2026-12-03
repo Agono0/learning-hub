@@ -40,7 +40,7 @@
  * output instead of a compiler; the defaults are the real script and `npx vitest run`.
  */
 import { execFileSync, spawn } from 'node:child_process'
-import { existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -200,15 +200,16 @@ function loadAliases(workspaces) {
 
 /** Every test file in a workspace, with the specifiers it imports. */
 /** The error lines of a failed partition, read from the script's own log. Null when there are none. */
-function compilerErrors(partition, exit, startedAtMs) {
+function compilerErrors(partition, exit, startedAtMs, runId) {
   if (!exit || exit >= 128) return null
   try {
-    const name = partitionSpec(partition).split('=')[0]
+    const name = partitionSpec(partition, runId).split('=')[0]
     const log = `/tmp/part-${name}.log`
     // A log older than this run belongs to an earlier run of the same partition. Its errors are not
     // this run's errors, so it is never shown.
     if (statSync(log).mtimeMs < startedAtMs - 1000) return null
     const lines = errorLinesFrom(readFileSync(log, 'utf8'))
+    rmSync(log, { force: true })
     return lines.length ? lines : null
   } catch {
     return null
@@ -471,7 +472,8 @@ async function main() {
   let union = null
   for (const partition of partitions) {
     const startedAtMs = Date.now()
-    const run = await runChild('bash', [args.tscScript, partition.workspace.dir, partitionSpec(partition)], {
+    const runId = `${process.pid}-${startedAtMs}`
+    const run = await runChild('bash', [args.tscScript, partition.workspace.dir, partitionSpec(partition, runId)], {
       cwd: ROOT,
       timeoutMinutes: args.timeoutMinutes,
     })
@@ -510,7 +512,7 @@ async function main() {
           : parsed
             ? verdictNote(exit, parsed.note)
           : `the partition script did not compile anything: ${tail(run.stderr, 1)}`,
-      diagnostics: compilerErrors(partition, exit, startedAtMs) ?? parsed?.diagnostics ?? tail(run.stderr),
+      diagnostics: compilerErrors(partition, exit, startedAtMs, runId) ?? parsed?.diagnostics ?? tail(run.stderr),
     })
   }
 
