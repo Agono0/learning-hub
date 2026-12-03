@@ -45,14 +45,17 @@ describe('the nearby history section with a counted number', () => {
   it('renders at ar without throwing, with the Arabic plural for three events', async () => {
     const { t } = createTranslator('ar')
     render(<SyncHistorySection t={t} />)
-    // The panel's own storage line: three events and two sessions.
-    expect(await screen.findByText(/٣|3/)).toBeTruthy()
+    // The section's own heading, then its storage line, which is the first counted message.
+    expect(await screen.findByText(t('nearby.historyStorage.title'))).toBeTruthy()
+    expect(screen.getByText(/أحداث/)).toBeTruthy()
   })
 
-  it('renders at en without throwing', async () => {
+  it('renders at en without throwing, and the storage line agrees with its counts', async () => {
     const { t } = createTranslator('en')
     render(<SyncHistorySection t={t} />)
-    expect(await screen.findByText(/3/)).toBeTruthy()
+    expect(await screen.findByText(t('nearby.historyStorage.title'))).toBeTruthy()
+    // Three events and two sessions: the English line now pluralises like the Arabic one does.
+    expect(screen.getByText(/3 events and 2 sessions/)).toBeTruthy()
   })
 
   it('passes a number to nearby.held.waiting, the panel held-stream line', () => {

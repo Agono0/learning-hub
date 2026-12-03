@@ -43,7 +43,8 @@ export const en: Record<string, string> = {
   'nearby.conflicts.keepBoth': 'Keep both',
   // What the sync history costs on this device, and what can be done about it (LSYN-030).
   'nearby.historyStorage.title': 'Sync history',
-  'nearby.historyStorage.line': '{events} events and {sessions} sessions kept on this device',
+  'nearby.historyStorage.line':
+    '{events, plural, one {# event} other {# events}} and {sessions, plural, one {# session} other {# sessions}} kept on this device',
   'nearby.historyStorage.recent':
     '{count, plural, one {# history entry} other {# history entries}} added in the last {days, plural, one {# day} other {# days}}',
   'nearby.historyStorage.attention': '{count} paired devices need attention',
@@ -55,7 +56,7 @@ export const en: Record<string, string> = {
   'nearby.historyStorage.clear': 'Clear sync history',
   'nearby.historyStorage.clear.title': 'Clear the sync history?',
   'nearby.historyStorage.clear.body':
-    'This forgets {events} events and {sessions} sessions on this device. Your synced content is not touched.',
+    'This forgets {events, plural, one {# event} other {# events}} and {sessions, plural, one {# session} other {# sessions}} on this device. Your synced content is not touched.',
   'nearby.historyStorage.clear.confirm': 'Clear it',
   'nearby.historyStorage.clear.cancel': 'Keep it',
   'nearby.preview.line': 'A sync now would offer {rows} rows across {tables} tables',
