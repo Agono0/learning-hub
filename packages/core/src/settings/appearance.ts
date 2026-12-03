@@ -29,6 +29,60 @@ export const FONT_SCALE_PERCENT: Record<FontScale, number> = {
   xlarge: 130,
 }
 
+/* ---------------------------------------------------------------------- */
+/* Arabic face choice (THM-004, FNT-001 rule 4)                           */
+/* ---------------------------------------------------------------------- */
+
+/**
+ * The Arabic faces the user can pick between (THM-004). Both bundled faces are
+ * self-hosted through next/font in app/layout.tsx, so switching never fetches
+ * anything at runtime. `system` is the deliberate opt-out: it renders in
+ * whatever the device has installed, which is why the UI warns that mark
+ * placement differs between devices (FNT-001 rule 4).
+ *
+ * The choice is per device (THM-004 rule 2) and never touches the Latin faces.
+ */
+export const ARABIC_FACES = ['plex', 'naskh', 'system'] as const
+export type ArabicFace = (typeof ARABIC_FACES)[number]
+
+/** Plex Sans Arabic: the default, and the face the RTL rules were tuned on. */
+export const DEFAULT_ARABIC_FACE: ArabicFace = 'plex'
+
+/** The family each face resolves to. Bundled names are the next/font variables. */
+export const ARABIC_FACE_FAMILY: Record<ArabicFace, string> = {
+  plex: 'var(--font-arabic)',
+  naskh: 'var(--font-arabic-naskh)',
+  system: 'system-ui',
+}
+
+/**
+ * Leading per face, taken from the face's own metrics (THM-004 rule 3). Naskh
+ * sets taller ascenders and deeper descenders than Plex Sans Arabic, so its
+ * harakat need more room; the device stack is unknown, so it gets slack rather
+ * than a guess. `body` is paragraph leading, `heading` the display one.
+ */
+export const ARABIC_FACE_LEADING: Record<ArabicFace, { body: number; heading: number }> = {
+  plex: { body: 1.75, heading: 1.35 },
+  naskh: { body: 2.0, heading: 1.5 },
+  system: { body: 1.85, heading: 1.45 },
+}
+
+export function normalizeArabicFace(v: unknown): ArabicFace {
+  return (ARABIC_FACES as readonly unknown[]).includes(v) ? (v as ArabicFace) : DEFAULT_ARABIC_FACE
+}
+
+/**
+ * The sample the Arabic font picker previews (THM-004 rule 1). It carries
+ * harakat, a shadda and all three tanween forms on purpose: those are the marks
+ * that clip when the leading is wrong, so a bad setting fails visibly in the
+ * preview instead of quietly in a lesson.
+ */
+export const ARABIC_PREVIEW_SAMPLE =
+  'الْحَمْدُ لِلَّهِ رَبِّ الْعَالَمِينَ، عَلِيمٌ حَكِيمٌ، كِتَابًا مُبِينًا، فِي رَحْمَةٍ وَهُدًى'
+
+/** The preview renders at 150% text size, the size THM-004's acceptance names. */
+export const ARABIC_PREVIEW_SCALE = 1.5
+
 export const EDITOR_WIDTHS = ['narrow', 'default', 'wide', 'full'] as const
 export type EditorWidth = (typeof EDITOR_WIDTHS)[number]
 
@@ -108,6 +162,8 @@ export function resolveIncreasedContrast(choice: unknown, os: OsPreferences): bo
 /** The raw stored values, any of which may be missing or wrong. */
 export interface AppearanceInput {
   fontScale?: unknown
+  /** Arabic face choice (THM-004). Device-scoped, so it never syncs. */
+  arabicFace?: unknown
   editorWidth?: unknown
   reducedMotion?: unknown
   reducedTransparency?: unknown
@@ -124,6 +180,7 @@ export interface RootState {
 /** Every attribute name the applier owns, so it can clear them all on a reset. */
 export const ROOT_ATTRIBUTES = [
   'data-lh-font-scale',
+  'data-lh-arabic-face',
   'data-lh-editor-width',
   'data-lh-motion',
   'data-lh-transparency',
@@ -131,10 +188,19 @@ export const ROOT_ATTRIBUTES = [
 ] as const
 
 /** Every custom property the applier owns. */
-export const ROOT_PROPERTIES = ['--lh-font-scale', '--lh-editor-max', '--lh-editor-pad'] as const
+export const ROOT_PROPERTIES = [
+  '--lh-font-scale',
+  '--lh-editor-max',
+  '--lh-editor-pad',
+  '--lh-arabic-face',
+  '--lh-arabic-leading',
+  '--lh-arabic-heading',
+] as const
 
 export function resolveRootState(input: AppearanceInput, os: OsPreferences): RootState {
   const scale = normalizeFontScale(input.fontScale)
+  const arabicFace = normalizeArabicFace(input.arabicFace)
+  const arabicLeading = ARABIC_FACE_LEADING[arabicFace]
   const width = normalizeEditorWidth(input.editorWidth)
   const motion = resolveMotion(input.reducedMotion, os)
   const transparent = resolveReducedTransparency(input.reducedTransparency, os)
@@ -143,6 +209,7 @@ export function resolveRootState(input: AppearanceInput, os: OsPreferences): Roo
   return {
     attributes: {
       'data-lh-font-scale': scale,
+      'data-lh-arabic-face': arabicFace,
       'data-lh-editor-width': width,
       'data-lh-motion': motion.reduce ? 'reduce' : 'full',
       'data-lh-transparency': transparent ? 'solid' : 'glass',
@@ -152,6 +219,9 @@ export function resolveRootState(input: AppearanceInput, os: OsPreferences): Roo
       '--lh-font-scale': String(FONT_SCALE_PERCENT[scale] / 100),
       '--lh-editor-max': maxPx === null ? 'none' : `${maxPx}px`,
       '--lh-editor-pad': `${EDITOR_MIN_INLINE_PADDING_PX}px`,
+      '--lh-arabic-face': ARABIC_FACE_FAMILY[arabicFace],
+      '--lh-arabic-leading': String(arabicLeading.body),
+      '--lh-arabic-heading': String(arabicLeading.heading),
     },
   }
 }

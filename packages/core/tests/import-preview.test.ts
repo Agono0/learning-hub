@@ -1,66 +1,78 @@
-import { describe, expect, it } from 'vitest'
-import {
-  PREVIEW_SAMPLE_COUNT,
-  SAMPLE_TEXT_MAX,
-  cutText,
-  pickSamples,
-  sampleText,
-} from '../src/capture/import-preview'
+/**
+ * The dry run's sample cards (spec 17.70, IRS-003 rule 1).
+ *
+ * The cases: the sample follows the file's order, it stops at five, it reads each type's own prompt
+ * field, it cuts long text at 80 characters, and it never composes text a card does not have.
+ */
+import { describe, it, expect } from 'vitest'
+import { PREVIEW_FRONT_CHARS, PREVIEW_SAMPLE_COUNT, previewSamples } from '../src/import/preview'
 
-describe('cutText', () => {
-  it('collapses whitespace and leaves short text alone', () => {
-    expect(cutText('  a \n  b  ')).toBe('a b')
+describe('previewSamples', () => {
+  it('reads the prompt field of each card type', () => {
+    const samples = previewSamples([
+      { type: 'basic', content: { basic: { front: 'capital of France', back: 'Paris' } } },
+      { type: 'cloze', content: { cloze: { text: 'The {{c1::mitochondria}} is the powerhouse' } } },
+      { type: 'mcq', content: { mcq: { question: 'Which is prime?', options: [] } } },
+      { type: 'typein', content: { typein: { question: 'Name the enzyme' } } },
+      { type: 'grammar', content: { grammar: { sentence: 'She ___ to school' } } },
+    ])
+    expect(samples.map((s) => s.front)).toEqual([
+      'capital of France',
+      'The {{c1::mitochondria}} is the powerhouse',
+      'Which is prime?',
+      'Name the enzyme',
+      'She ___ to school',
+    ])
+    expect(samples.map((s) => s.type)).toEqual(['basic', 'cloze', 'mcq', 'typein', 'grammar'])
   })
+
+  it('stops at five cards', () => {
+    const cards = Array.from({ length: 12 }, (_, i) => ({
+      type: 'basic',
+      content: { basic: { front: `card ${i}`, back: 'a' } },
+    }))
+    expect(previewSamples(cards)).toHaveLength(PREVIEW_SAMPLE_COUNT)
+    expect(previewSamples(cards)[4]!.front).toBe('card 4')
+  })
+
+  it('collapses whitespace and cuts long text with an ellipsis', () => {
+    const long = 'word '.repeat(40)
+    const [sample] = previewSamples([{ type: 'basic', content: { basic: { front: long } } }])
+    expect(sample!.front.length).toBe(PREVIEW_FRONT_CHARS)
+    expect(sample!.front.endsWith('…')).toBe(true)
+    expect(sample!.front).not.toContain('  ')
+  })
+
+  it('gives an empty front rather than inventing one for a card with no text', () => {
+    const [sample] = previewSamples([{ type: 'occlusion', content: { occlusion: { imageId: 3 } } }])
+    expect(sample).toEqual({ type: 'occlusion', front: '' })
+  })
+
+  it('survives a card whose content is not an object', () => {
+    expect(previewSamples([{ type: 'basic', content: null }])).toEqual([
+      { type: 'basic', front: '' },
+    ])
+  })
+})
+
+describe('previewSamples character counting', () => {
+  const card = (front: string) => ({ type: 'basic', content: { basic: { front, back: 'a' } } })
 
   it('cuts to 80 characters including the ellipsis', () => {
-    const cut = cutText('x'.repeat(200))
-    expect(Array.from(cut)).toHaveLength(SAMPLE_TEXT_MAX)
-    expect(cut.endsWith('…')).toBe(true)
+    const [sample] = previewSamples([card('x'.repeat(200))])
+    expect(Array.from(sample!.front)).toHaveLength(PREVIEW_FRONT_CHARS)
+    expect(sample!.front.endsWith('…')).toBe(true)
   })
 
-  it('keeps text of exactly 80 characters whole', () => {
-    expect(cutText('y'.repeat(80))).toBe('y'.repeat(80))
+  it('keeps a front of exactly 80 characters whole', () => {
+    const front = 'y'.repeat(PREVIEW_FRONT_CHARS)
+    expect(previewSamples([card(front)])[0]!.front).toBe(front)
   })
 
   it('counts Arabic letters and emoji as characters, not code units', () => {
-    const cut = cutText('س'.repeat(100))
-    expect(Array.from(cut)).toHaveLength(SAMPLE_TEXT_MAX)
-    expect(cutText('😀'.repeat(81))).toBe(`${'😀'.repeat(79)}…`)
-  })
-})
-
-describe('sampleText', () => {
-  it('reads the front of each text format', () => {
-    expect(sampleText({ type: 'basic', content: { basic: { front: 'Q', back: 'A' } } })).toBe('Q')
-    expect(sampleText({ type: 'cloze', content: { cloze: { text: 'The {{c1::cell}}' } } })).toBe(
-      'The {{c1::cell}}',
-    )
-    expect(sampleText({ type: 'mcq', content: { mcq: { question: 'Which?' } } })).toBe('Which?')
-    expect(sampleText({ type: 'typein', content: { typein: { question: 'Name it' } } })).toBe(
-      'Name it',
-    )
-  })
-
-  it('falls back to the format name when there is no text front', () => {
-    expect(sampleText({ type: 'occlusion', content: { occlusion: { imageId: 1 } } })).toBe(
-      'occlusion',
-    )
-    expect(sampleText({ type: 'basic', content: { basic: { front: '   ' } } })).toBe('basic')
-  })
-})
-
-describe('pickSamples', () => {
-  it('takes the first five in file order', () => {
-    const cards = Array.from({ length: 9 }, (_, i) => ({
-      type: 'basic',
-      content: { basic: { front: `Q${i}`, back: 'A' } },
-    }))
-    const samples = pickSamples(cards)
-    expect(samples).toHaveLength(PREVIEW_SAMPLE_COUNT)
-    expect(samples.map((s) => s.text)).toEqual(['Q0', 'Q1', 'Q2', 'Q3', 'Q4'])
-  })
-
-  it('returns fewer when the file has fewer', () => {
-    expect(pickSamples([])).toEqual([])
+    const arabic = previewSamples([card('س'.repeat(100))])[0]!.front
+    expect(Array.from(arabic)).toHaveLength(PREVIEW_FRONT_CHARS)
+    const emoji = previewSamples([card('😀'.repeat(81))])[0]!.front
+    expect(emoji).toBe(`${'😀'.repeat(PREVIEW_FRONT_CHARS - 1)}…`)
   })
 })

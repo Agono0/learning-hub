@@ -5,6 +5,7 @@
 import { z } from 'zod'
 import { createNote, listNotes } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const createNoteSchema = z.object({
   title: z.string().trim().min(1, 'title required'),
@@ -15,7 +16,8 @@ const createNoteSchema = z.object({
   deckId: z.number().int().positive().optional(),
 })
 
-export async function GET(req: Request) {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const url = new URL(req.url)
   const q = url.searchParams.get('q')
   // S3-93: ?projectId=7 filters to notes linked to that task project
@@ -25,9 +27,10 @@ export async function GET(req: Request) {
     projectIdRaw !== null && /^\d+$/.test(projectIdRaw) ? Number(projectIdRaw) : undefined
   const rows = listNotes({ query: q, projectId, limit: 100 })
   return Response.json({ notes: rows })
-}
+})
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, createNoteSchema)
   const res = createNote({
     title: body.title,
