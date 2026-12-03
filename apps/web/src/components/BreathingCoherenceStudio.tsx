@@ -277,7 +277,7 @@ export function BreathingCoherenceStudio({
           <div>
             <h2 className="text-base font-bold text-white tracking-tight flex items-center gap-2">
               Autonomic Resonance & Cardiac Coherence Studio
-              <span className="rounded-full bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 text-[10px] font-semibold text-status-success-text">
+              <span className="rounded-full bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 text-10 font-semibold text-status-success-text">
                 0.1 Hz Neurovisceral
               </span>
             </h2>
@@ -328,7 +328,7 @@ export function BreathingCoherenceStudio({
               )}
             >
               <span>{p.name}</span>
-              <span className="text-[10px] opacity-75">({p.breathsPerMinute} bpm)</span>
+              <span className="text-10 opacity-75">({p.breathsPerMinute} bpm)</span>
             </button>
           )
         })}
@@ -395,46 +395,46 @@ export function BreathingCoherenceStudio({
       {/* Live Coherence & Autonomic Status Dock */}
       <div className="panel relative z-10 grid gap-4 p-4 sm:grid-cols-4">
         <div className="space-y-1">
-          <span className="text-[11px] font-semibold text-faint uppercase tracking-wider flex items-center gap-1">
+          <span className="text-11 font-semibold text-faint uppercase tracking-wider flex items-center gap-1">
             <Heart className="h-3.5 w-3.5 text-danger-text" /> Heart Rate
           </span>
           <p className="text-lg font-bold text-white">
             {metrics.heartRateBpm} <span className="text-xs font-normal text-faint">BPM</span>
           </p>
-          <p className="text-[10px] text-faint">IBI: {metrics.meanIbiMs} ms</p>
+          <p className="text-10 text-faint">IBI: {metrics.meanIbiMs} ms</p>
         </div>
 
         <div className="space-y-1">
-          <span className="text-[11px] font-semibold text-faint uppercase tracking-wider flex items-center gap-1">
+          <span className="text-11 font-semibold text-faint uppercase tracking-wider flex items-center gap-1">
             <Activity className="h-3.5 w-3.5 text-status-info-text" /> Vagal RMSSD
           </span>
           <p className="text-lg font-bold text-status-info-text">
             {metrics.rmssd} <span className="text-xs font-normal text-faint">ms</span>
           </p>
-          <p className="text-[10px] text-faint">SDNN: {metrics.sdnn} ms</p>
+          <p className="text-10 text-faint">SDNN: {metrics.sdnn} ms</p>
         </div>
 
         <div className="space-y-1">
-          <span className="text-[11px] font-semibold text-faint uppercase tracking-wider flex items-center gap-1">
+          <span className="text-11 font-semibold text-faint uppercase tracking-wider flex items-center gap-1">
             <Sparkles className="h-3.5 w-3.5 text-status-success-text" /> Coherence Ratio
           </span>
           <p className="text-lg font-bold text-status-success-text">
             {Math.round(metrics.coherenceRatio * 100)}%
           </p>
-          <span className="inline-block rounded-full bg-emerald-500/10 px-2 py-0.5 text-[9px] font-semibold text-status-success-text uppercase">
+          <span className="inline-block rounded-full bg-emerald-500/10 px-2 py-0.5 text-9 font-semibold text-status-success-text uppercase">
             {metrics.coherenceTier}
           </span>
         </div>
 
         <div className="space-y-1">
-          <span className="text-[11px] font-semibold text-faint uppercase tracking-wider flex items-center gap-1">
+          <span className="text-11 font-semibold text-faint uppercase tracking-wider flex items-center gap-1">
             <Zap className="h-3.5 w-3.5 text-indigo-400" /> Cognitive Readiness
           </span>
           <p className="text-lg font-bold text-indigo-300">{metrics.cognitiveReadinessScore}/100</p>
           <button
             type="button"
             onClick={handlePulseTap}
-            className="inline-flex items-center gap-1 rounded bg-white/10 px-2 py-0.5 text-[10px] font-medium text-slate-200 hover:bg-white/20 active:scale-95 transition-all"
+            className="inline-flex items-center gap-1 rounded bg-white/10 px-2 py-0.5 text-10 font-medium text-slate-200 hover:bg-white/20 active:scale-95 transition-all"
           >
             <span>Tap Pulse</span>
           </button>

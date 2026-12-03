@@ -165,23 +165,23 @@ export function MetacognitiveJournalStudio({
       {weeklyStats && (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <div className="panel-inset p-3">
-            <span className="text-[10px] uppercase font-semibold text-faint">Reviews Done</span>
+            <span className="text-10 uppercase font-semibold text-faint">Reviews Done</span>
             <div className="text-xl font-bold text-white mt-0.5">{weeklyStats.totalReviews}</div>
           </div>
           <div className="panel-inset p-3">
-            <span className="text-[10px] uppercase font-semibold text-faint">Deep Focus</span>
+            <span className="text-10 uppercase font-semibold text-faint">Deep Focus</span>
             <div className="text-xl font-bold text-white mt-0.5">
               {weeklyStats.totalFocusMinutes}m
             </div>
           </div>
           <div className="panel-inset p-3">
-            <span className="text-[10px] uppercase font-semibold text-faint">Habit Streaks</span>
+            <span className="text-10 uppercase font-semibold text-faint">Habit Streaks</span>
             <div className="text-xl font-bold text-white mt-0.5">
               {weeklyStats.habitsDone} check-ins
             </div>
           </div>
           <div className="panel-inset p-3">
-            <span className="text-[10px] uppercase font-semibold text-faint">Avg Mood</span>
+            <span className="text-10 uppercase font-semibold text-faint">Avg Mood</span>
             <div className="text-xl font-bold text-white mt-0.5">
               {weeklyStats.moodAvg ? `${weeklyStats.moodAvg}/5` : '—'}
             </div>

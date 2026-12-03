@@ -218,7 +218,7 @@ export function DynamicAssessmentStudio() {
                     : 'border-neutral-200 dark:border-(--hub-border) hover:bg-neutral-50 dark:hover:bg-(--hub-panel-2) text-secondary'
                 }`}
               >
-                <span className="text-[10px] font-semibold uppercase tracking-wider text-ac-text dark:text-indigo-400 truncate w-full">
+                <span className="text-10 font-semibold uppercase tracking-wider text-ac-text dark:text-indigo-400 truncate w-full">
                   {sc.domain.split('&')[0]}
                 </span>
                 <span className="text-xs font-bold text-strong truncate w-full mt-0.5">
@@ -279,7 +279,7 @@ export function DynamicAssessmentStudio() {
                     : 'bg-neutral-100 dark:bg-(--hub-panel-2) text-secondary'
                 }`}
               >
-                <span className="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center text-[10px]">
+                <span className="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center text-10">
                   1
                 </span>
                 <span>Pre-Test (ADL Baseline)</span>
@@ -299,7 +299,7 @@ export function DynamicAssessmentStudio() {
                     : 'bg-neutral-100 dark:bg-(--hub-panel-2) text-secondary'
                 }`}
               >
-                <span className="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center text-[10px]">
+                <span className="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center text-10">
                   2
                 </span>
                 <span>Graduated Mediation (MLE)</span>
@@ -319,7 +319,7 @@ export function DynamicAssessmentStudio() {
                     : 'bg-neutral-100 dark:bg-(--hub-panel-2) text-secondary'
                 }`}
               >
-                <span className="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center text-[10px]">
+                <span className="w-5 h-5 rounded-full bg-white/20 flex items-center justify-center text-10">
                   3
                 </span>
                 <span>Post-Test (PDL Gain)</span>
@@ -345,7 +345,7 @@ export function DynamicAssessmentStudio() {
               <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
                 <div className="space-y-0.5">
                   <div className="flex items-center gap-2">
-                    <Badge tone="neutral" className="text-[10px]">
+                    <Badge tone="neutral" className="text-10">
                       Phase 1: Diagnostic Pre-Test
                     </Badge>
                     <span className="text-xs font-mono text-tertiary">
@@ -418,7 +418,7 @@ export function DynamicAssessmentStudio() {
                         {optionLetter(idx)}
                       </span>
                       <span className="text-strong leading-normal">{opt}</span>
-                      <span className="ms-auto shrink-0 text-[10px] font-bold uppercase tracking-wider">
+                      <span className="ms-auto shrink-0 text-10 font-bold uppercase tracking-wider">
                         {resultText}
                       </span>
                     </button>
@@ -493,7 +493,7 @@ export function DynamicAssessmentStudio() {
                 <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 dark:border-(--hub-border) pb-3">
                   <div className="space-y-0.5">
                     <div className="flex items-center gap-2">
-                      <Badge tone="accent" className="text-[10px]">
+                      <Badge tone="accent" className="text-10">
                         Phase 2: Feuerstein-Brown Graduated Mediation
                       </Badge>
                       <span className="text-xs font-mono text-secondary">
@@ -545,17 +545,17 @@ export function DynamicAssessmentStudio() {
                         >
                           <div className="flex items-center justify-between">
                             <span className="font-bold text-ac-text dark:text-indigo-400 flex items-center gap-1.5">
-                              <span className="w-4 h-4 rounded-full bg-indigo-500 text-white text-[10px] flex items-center justify-center font-mono">
+                              <span className="w-4 h-4 rounded-full bg-indigo-500 text-white text-10 flex items-center justify-center font-mono">
                                 {prompt.tierLevel}
                               </span>
                               {prompt.title}
                             </span>
-                            <span className="text-[10px] font-mono text-tertiary">
+                            <span className="text-10 font-mono text-tertiary">
                               Cognitive Load: {prompt.cognitiveLoadImpact}/10
                             </span>
                           </div>
                           <p className="text-strong font-medium">{prompt.promptText}</p>
-                          <div className="text-[11px] text-secondary flex items-center gap-2 pt-1 border-t border-indigo-200/40 dark:border-indigo-800/20">
+                          <div className="text-11 text-secondary flex items-center gap-2 pt-1 border-t border-indigo-200/40 dark:border-indigo-800/20">
                             <span className="font-semibold text-tertiary">Mediator Rationale:</span>
                             <span>{prompt.mediatorRationale}</span>
                           </div>
@@ -616,7 +616,7 @@ export function DynamicAssessmentStudio() {
                           {optionLetter(idx)}
                         </span>
                         <span className="text-strong leading-normal">{opt}</span>
-                        <span className="ms-auto shrink-0 text-[10px] font-bold uppercase tracking-wider">
+                        <span className="ms-auto shrink-0 text-10 font-bold uppercase tracking-wider">
                           {resultText}
                         </span>
                       </button>
@@ -676,7 +676,7 @@ export function DynamicAssessmentStudio() {
               <div className="flex items-center justify-between border-b border-neutral-200 dark:border-(--hub-border) pb-3">
                 <div className="space-y-0.5">
                   <div className="flex items-center gap-2">
-                    <Badge tone="success" className="text-[10px]">
+                    <Badge tone="success" className="text-10">
                       Phase 3: Independent Post-Test
                     </Badge>
                     <span className="text-xs font-mono text-tertiary">
@@ -749,7 +749,7 @@ export function DynamicAssessmentStudio() {
                         {optionLetter(idx)}
                       </span>
                       <span className="text-strong leading-normal">{opt}</span>
-                      <span className="ms-auto shrink-0 text-[10px] font-bold uppercase tracking-wider">
+                      <span className="ms-auto shrink-0 text-10 font-bold uppercase tracking-wider">
                         {resultText}
                       </span>
                     </button>
@@ -1112,7 +1112,7 @@ export function DynamicAssessmentStudio() {
                   <div key={probe.id} className="panel-inset p-5 space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-neutral-200 dark:border-(--hub-border) pb-2.5">
                       <div className="flex items-center gap-2">
-                        <Badge tone={distanceBadge[probe.distance].tone} className="text-[10px]">
+                        <Badge tone={distanceBadge[probe.distance].tone} className="text-10">
                           {distanceBadge[probe.distance].label}
                         </Badge>
                         <h4 className="text-sm font-bold text-strong">{probe.title}</h4>
@@ -1205,7 +1205,7 @@ export function DynamicAssessmentStudio() {
                               {optionLetter(optIdx)}
                             </span>
                             <span className="text-strong leading-normal">{opt}</span>
-                            <span className="ms-auto shrink-0 text-[10px] font-bold uppercase tracking-wider">
+                            <span className="ms-auto shrink-0 text-10 font-bold uppercase tracking-wider">
                               {resultText}
                             </span>
                           </button>
@@ -1297,11 +1297,11 @@ export function DynamicAssessmentStudio() {
                   >
                     <div className="space-y-2">
                       <div className="flex items-center justify-between">
-                        <span className="text-[10px] font-mono uppercase tracking-wider text-secondary">
+                        <span className="text-10 font-mono uppercase tracking-wider text-secondary">
                           {card.concept}
                         </span>
                         <div className="flex items-center gap-1.5">
-                          <span className="text-[10px] px-2 py-0.5 rounded-full bg-indigo-500/10 text-ac-text dark:text-indigo-400 font-mono font-bold">
+                          <span className="text-10 px-2 py-0.5 rounded-full bg-indigo-500/10 text-ac-text dark:text-indigo-400 font-mono font-bold">
                             S₀: {card.recommendedStabilityDays}d
                           </span>
                         </div>
@@ -1312,7 +1312,7 @@ export function DynamicAssessmentStudio() {
                           card.front
                         ) : (
                           <div className="space-y-2 text-indigo-900 dark:text-indigo-200">
-                            <span className="text-[10px] font-bold uppercase tracking-wider text-ac-text block">
+                            <span className="text-10 font-bold uppercase tracking-wider text-ac-text block">
                               Target Schema Resolution:
                             </span>
                             <p className="whitespace-pre-line">{card.back}</p>
@@ -1321,13 +1321,13 @@ export function DynamicAssessmentStudio() {
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between pt-3 border-t border-neutral-200 dark:border-(--hub-border) text-[11px] text-tertiary">
+                    <div className="flex items-center justify-between pt-3 border-t border-neutral-200 dark:border-(--hub-border) text-11 text-tertiary">
                       <span>Click to {isFlipped ? 'view prompt' : 'reveal resolution'}</span>
                       <div className="flex gap-1">
                         {card.tags.slice(0, 2).map((t) => (
                           <span
                             key={t}
-                            className="px-1.5 py-0.5 rounded bg-neutral-200/60 dark:bg-(--hub-panel-2) text-[10px]"
+                            className="px-1.5 py-0.5 rounded bg-neutral-200/60 dark:bg-(--hub-panel-2) text-10"
                           >
                             #{t}
                           </span>

@@ -86,8 +86,8 @@ export function InsightsMethodNote({
       dir="ltr"
       className="space-y-1 border-t border-neutral-200 pt-2 text-start dark:border-(--hub-border)"
     >
-      <p className="text-[11px] text-faint">{report.pairingNote}</p>
-      <p className="text-[11px] text-faint">{report.methodNote}</p>
+      <p className="text-11 text-faint">{report.pairingNote}</p>
+      <p className="text-11 text-faint">{report.methodNote}</p>
     </div>
   )
 }
@@ -160,13 +160,13 @@ export function InsightsSection() {
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-sm font-medium">{i.statement}</span>
                   <span
-                    className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-medium ${TONE[i.direction]}`}
+                    className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2 py-0.5 text-11 font-medium ${TONE[i.direction]}`}
                   >
                     <Icon className="h-3 w-3" /> r={i.r?.toFixed(2)}
                   </span>
                 </div>
-                <p className="mt-1 text-[11px] text-faint">{evidenceLine(i)}</p>
-                <p className="mt-1 text-[11px] text-faint">{i.caveat}</p>
+                <p className="mt-1 text-11 text-faint">{evidenceLine(i)}</p>
+                <p className="mt-1 text-11 text-faint">{i.caveat}</p>
               </div>
             )
           })}

@@ -168,7 +168,7 @@ export function WorkloadBalancerModal({ isOpen, onClose, deckId }: WorkloadBalan
                         }`}
                       />
                     </div>
-                    <span className="text-[9px] text-tertiary truncate select-none">
+                    <span className="text-9 text-tertiary truncate select-none">
                       {idx % 5 === 0 ? item.day.slice(5) : ''}
                     </span>
                   </div>

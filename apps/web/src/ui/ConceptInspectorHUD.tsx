@@ -119,14 +119,14 @@ export function ConceptInspectorHUD({
           <div className="flex flex-wrap items-center gap-2">
             <span
               className={cx(
-                'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold',
+                'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-11 font-semibold',
                 tierStyles.badge,
               )}
             >
               <span className="h-1.5 w-1.5 rounded-full bg-current animate-pulse" />
               {tierStyles.status}
             </span>
-            <span className="inline-flex items-center gap-1 text-[11px] font-medium text-faint">
+            <span className="inline-flex items-center gap-1 text-11 font-medium text-faint">
               <Layers className="h-3 w-3 text-indigo-400" />
               {activeDomain}
             </span>
@@ -153,7 +153,7 @@ export function ConceptInspectorHUD({
             <span>Curriculum Bottleneck</span>
           </div>
           {bottleneckReason && (
-            <p className="mt-1 text-[11px] text-amber-200/90 leading-relaxed">{bottleneckReason}</p>
+            <p className="mt-1 text-11 text-amber-200/90 leading-relaxed">{bottleneckReason}</p>
           )}
         </div>
       )}
@@ -201,14 +201,14 @@ export function ConceptInspectorHUD({
             <AlertTriangle className="h-3.5 w-3.5" />
             <span>{unmasteredPrereqs.length} Foundational Prerequisite(s) Unmastered</span>
           </div>
-          <p className="text-[11px] text-secondary leading-relaxed mb-2">
+          <p className="text-11 text-secondary leading-relaxed mb-2">
             Progress on this concept will be impeded until prerequisite foundations are reinforced.
           </p>
           <div className="space-y-1">
             {unmasteredPrereqs.map((prereq) => (
               <div
                 key={prereq.id}
-                className="flex items-center justify-between rounded-lg bg-black/30 px-2 py-1 text-[11px]"
+                className="flex items-center justify-between rounded-lg bg-black/30 px-2 py-1 text-11"
               >
                 <span className="text-slate-200">{prereq.title}</span>
                 <span className="font-mono text-danger-text">

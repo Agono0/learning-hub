@@ -400,7 +400,7 @@ export function PrototypeExemplarStudio() {
                   : 'border-neutral-200 hover:bg-neutral-50 dark:border-(--hub-border) dark:hover:bg-(--hub-panel-2)'
               }`}
             >
-              <span className="flex items-center justify-between text-[11px] font-medium text-tertiary">
+              <span className="flex items-center justify-between text-11 font-medium text-tertiary">
                 <span className="uppercase">{set.difficulty}</span>
                 <span>{set.structureKind.replace(/_/g, ' ')}</span>
               </span>
@@ -489,7 +489,7 @@ export function PrototypeExemplarStudio() {
               >
                 <div className="flex flex-wrap items-center justify-between gap-1">
                   <span className="text-xs font-semibold text-strong">{stimulus.label}</span>
-                  <span className="text-[11px] text-tertiary">
+                  <span className="text-11 text-tertiary">
                     {activeSet.categoryLabels[stimulus.category]}
                     {stimulus.isTransfer ? ' · never studied' : ''}
                   </span>
@@ -563,7 +563,7 @@ export function PrototypeExemplarStudio() {
                 >
                   <div className="flex flex-wrap items-center justify-between gap-1">
                     <span className="text-xs font-semibold text-strong">{stimulus.label}</span>
-                    <span className="text-[11px] text-tertiary">
+                    <span className="text-11 text-tertiary">
                       {stimulus.isTransfer ? 'TRANSFER — never studied' : 'old item'}
                     </span>
                   </div>
@@ -676,7 +676,7 @@ export function PrototypeExemplarStudio() {
             )}
             {trialPlan && (
               <div className="space-y-2">
-                <p className="text-[11px] text-tertiary">{trialPlan.note}</p>
+                <p className="text-11 text-tertiary">{trialPlan.note}</p>
                 {trialPlan.trials.map((trial, idx) => (
                   <div
                     key={trial.stimulusId}
@@ -691,9 +691,7 @@ export function PrototypeExemplarStudio() {
                         {trial.divergence.toFixed(2)}
                       </Badge>
                     </div>
-                    <p className="mt-1 text-[11px] leading-relaxed text-tertiary">
-                      {trial.rationale}
-                    </p>
+                    <p className="mt-1 text-11 leading-relaxed text-tertiary">{trial.rationale}</p>
                   </div>
                 ))}
               </div>
@@ -741,7 +739,7 @@ export function PrototypeExemplarStudio() {
                       </Badge>
                     </div>
                     {day.blocks.length === 0 ? (
-                      <p className="mt-1 text-[11px] text-tertiary">
+                      <p className="mt-1 text-11 text-tertiary">
                         Spacing needs gaps — do not backfill this day (Landauer &amp; Bjork 1978).
                       </p>
                     ) : (
@@ -765,7 +763,7 @@ export function PrototypeExemplarStudio() {
                   </div>
                 ))}
                 {schedule.notes.map((note) => (
-                  <p key={note} className="text-[11px] text-tertiary">
+                  <p key={note} className="text-11 text-tertiary">
                     {note}
                   </p>
                 ))}
@@ -798,7 +796,7 @@ export function PrototypeExemplarStudio() {
             )}
             {deck && (
               <div className="space-y-2">
-                <p className="flex items-center gap-1.5 text-[11px] text-tertiary">
+                <p className="flex items-center gap-1.5 text-11 text-tertiary">
                   <Layers className="h-3.5 w-3.5" aria-hidden />
                   {deck.cards.length} cards · CRI baseline {deck.criBaseline}/100
                 </p>
@@ -839,7 +837,7 @@ export function PrototypeExemplarStudio() {
       <PrototypeExemplarHistory saveState={saveMutation.status} />
 
       {/* Research footer — one quiet line, not a citation wall */}
-      <p className="flex items-center gap-1.5 pb-2 text-[11px] text-tertiary">
+      <p className="flex items-center gap-1.5 pb-2 text-11 text-tertiary">
         <Shapes className="h-3.5 w-3.5 shrink-0" aria-hidden />
         Engine: family resemblance (Rosch &amp; Mervis 1975), GCM with attention fitting (Nosofsky
         1986), prototype abstraction (Posner &amp; Keele 1970), rule contrast (Ashby &amp; Gott
@@ -872,7 +870,7 @@ export function CategorizationDiagnosticsPanel({
       ) : (
         <>
           <div className="space-y-2">
-            <p className="text-[11px] font-semibold text-tertiary">
+            <p className="text-11 font-semibold text-tertiary">
               Predicted typicality from category probabilities (1 = very good example)
             </p>
             {diagnostics.fuzziness.slice(0, 8).map((row) => (
@@ -1002,12 +1000,12 @@ export function CategoryMapChart({ map }: { map: CategorizationMap }) {
           )
         })}
       </svg>
-      <p className="text-[11px] text-tertiary">
+      <p className="text-11 text-tertiary">
         Stress {map.stress} ({map.stressCategory}) · variance explained{' '}
         {Math.round(map.totalVarianceExplained * 100)}% · {map.points.length} items ·{' '}
         {map.dimensionLabels.join(' / ')}
       </p>
-      <p className="flex flex-wrap items-center gap-3 text-[11px] text-tertiary">
+      <p className="flex flex-wrap items-center gap-3 text-11 text-tertiary">
         <span className="flex items-center gap-1">
           <span className="inline-block h-2.5 w-2.5 rounded-full bg-sky-500" /> category{' '}
           {map.points[0]?.category ?? 'A'}
@@ -1180,7 +1178,7 @@ function FeatureRow({ set, features }: { set: CategorySet; features: number[] })
   const isBinary = features.every((v) => v === 0 || v === 1)
   if (!isBinary) {
     return (
-      <div className="scroll-x mt-1 flex gap-2 text-[11px] text-tertiary">
+      <div className="scroll-x mt-1 flex gap-2 text-11 text-tertiary">
         {features.map((value, dim) => (
           <span key={dim} className="shrink-0 whitespace-nowrap">
             {set.dimensionLabels[dim]?.split(' (')[0] ?? `dim ${dim + 1}`}: {value.toFixed(2)}
@@ -1196,7 +1194,7 @@ function FeatureRow({ set, features }: { set: CategorySet; features: number[] })
         return (
           <span
             key={dim}
-            className={`rounded px-1.5 py-0.5 text-[10px] ${
+            className={`rounded px-1.5 py-0.5 text-10 ${
               value >= 0.5
                 ? 'bg-indigo-600/15 text-ac-text dark:text-indigo-300'
                 : 'bg-neutral-100 text-neutral-500 dark:bg-(--hub-panel-2) dark:text-neutral-400'

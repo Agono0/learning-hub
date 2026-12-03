@@ -475,7 +475,7 @@ export function ElementInteractivityStudio() {
                         x={pos.cx}
                         y={pos.cy + 4}
                         textAnchor="middle"
-                        className="text-[9px] font-bold fill-strong pointer-events-none"
+                        className="text-9 font-bold fill-strong pointer-events-none"
                       >
                         {idx + 1}
                       </text>
@@ -483,7 +483,7 @@ export function ElementInteractivityStudio() {
                         x={pos.cx}
                         y={pos.cy + 32}
                         textAnchor="middle"
-                        className="text-[8px] font-medium fill-tertiary pointer-events-none max-w-[80px]"
+                        className="text-8 font-medium fill-tertiary pointer-events-none max-w-[80px]"
                       >
                         {el.label.slice(0, 16)}…
                       </text>
@@ -599,7 +599,7 @@ export function ElementInteractivityStudio() {
               <span className="font-semibold text-strong block">
                 Novice vs Expert Chunked Load:
               </span>
-              <div className="grid grid-cols-2 gap-2 text-[11px]">
+              <div className="grid grid-cols-2 gap-2 text-11">
                 <div className="rounded-lg bg-rose-500/10 p-2.5 border border-rose-500/20">
                   <span className="font-medium text-danger-text block">Novice Schema</span>
                   <span className="text-tertiary">
@@ -839,7 +839,7 @@ export function ElementInteractivityStudio() {
                 onChange={(e) => setMentalEffortScore(Number(e.target.value))}
                 className="w-full accent-primary cursor-pointer"
               />
-              <div className="flex justify-between text-[10px] text-tertiary">
+              <div className="flex justify-between text-10 text-tertiary">
                 <span>1: Minimal Effort</span>
                 <span>5: Moderate Effort</span>
                 <span>9: Extreme Overload</span>
@@ -861,7 +861,7 @@ export function ElementInteractivityStudio() {
                 onChange={(e) => setPerformanceScore(Number(e.target.value))}
                 className="w-full accent-(--ac-strong) cursor-pointer"
               />
-              <div className="flex justify-between text-[10px] text-tertiary">
+              <div className="flex justify-between text-10 text-tertiary">
                 <span>0%: Complete Failure</span>
                 <span>50%: Average</span>
                 <span>100%: Flawless Invariance</span>
@@ -1013,7 +1013,7 @@ export function ElementInteractivityStudio() {
 
                 <div className="pt-2 border-t border-neutral-200/40 dark:border-(--hub-border)/40 text-tertiary space-y-1">
                   <span className="font-semibold text-strong block">Solution:</span>
-                  <p className="whitespace-pre-line text-[11px]">{card.solution}</p>
+                  <p className="whitespace-pre-line text-11">{card.solution}</p>
                 </div>
               </div>
             ))}

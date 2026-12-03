@@ -115,6 +115,24 @@
   --transition-duration-slow: var(--duration-slow);
 }
 
+/*
+ * Micro text scale (SET-021 rule 5, PLAT-766). Tailwind's own steps stop at
+ * `text-xs` (0.75rem), so the labels below it were written as arbitrary px
+ * (10px, 11px), and a px size ignores the text-size setting, which moves only
+ * the root font size. rem follows the root, so these names grow with the
+ * reader's choice: at "Extra large" (130%) every one of them is 30% larger.
+ * The number is the px each name replaced at a 16px root.
+ */
+@theme {
+  --text-7: 0.4375rem;
+  --text-8: 0.5rem;
+  --text-9: 0.5625rem;
+  --text-10: 0.625rem;
+  --text-11: 0.6875rem;
+  --text-13: 0.8125rem;
+  --text-15: 0.9375rem;
+}
+
 /* Default palette: Calm — sage-tinted warm gray. */
 :root,
 
@@ -912,7 +930,7 @@ button.panel:not(:has(> .card-aura)),
 
 /* ── Long-form content (lesson theory, notes, AI output) — ui/Markdown ───── */
 .prose-hub {
-  @apply space-y-3 text-[15px] leading-7 text-neutral-800 dark:text-neutral-200;
+  @apply space-y-3 text-15 leading-7 text-neutral-800 dark:text-neutral-200;
 }
 .prose-hub h1 {
   @apply text-xl font-bold tracking-tight;
@@ -936,10 +954,10 @@ button.panel:not(:has(> .card-aura)),
   @apply border-l-4 border-indigo-500/40 pl-3 text-tertiary;
 }
 .prose-hub code {
-  @apply rounded bg-neutral-100 px-1 py-0.5 text-[13px] dark:bg-(--hub-panel-2);
+  @apply rounded bg-neutral-100 px-1 py-0.5 text-13 dark:bg-(--hub-panel-2);
 }
 .prose-hub pre {
-  @apply overflow-x-auto rounded-xl bg-neutral-100 p-3 text-[13px] leading-6 dark:bg-(--hub-sunken);
+  @apply overflow-x-auto rounded-xl bg-neutral-100 p-3 text-13 leading-6 dark:bg-(--hub-sunken);
 }
 .prose-hub pre code {
   @apply bg-transparent p-0;

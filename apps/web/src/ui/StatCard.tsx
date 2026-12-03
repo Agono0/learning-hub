@@ -151,7 +151,7 @@ export function StatCard({
         {trend && (
           <div
             className={cx(
-              'inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-[11px] font-medium',
+              'inline-flex items-center gap-0.5 rounded-full px-1.5 py-0.5 text-11 font-medium',
               trendTone,
             )}
           >
@@ -160,7 +160,7 @@ export function StatCard({
             {trendDirection === 'neutral' && <Minus className="h-3 w-3" aria-hidden="true" />}
             <span className="sr-only">{trendMeaning(trendDirection, goodDirection)}: </span>
             <span>{trend.value}</span>
-            {trend.label && <span className="ms-0.5 text-[10px] opacity-70">{trend.label}</span>}
+            {trend.label && <span className="ms-0.5 text-10 opacity-70">{trend.label}</span>}
           </div>
         )}
       </div>
@@ -186,7 +186,7 @@ export function StatCard({
             />
           </div>
           {progress.label && (
-            <div className="flex justify-between text-[10px] text-tertiary dark:text-faint">
+            <div className="flex justify-between text-10 text-tertiary dark:text-faint">
               <span>{progress.label}</span>
               <span>{pct}%</span>
             </div>

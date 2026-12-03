@@ -398,7 +398,7 @@ export default function IdeasPage() {
                         {idea.tags.map((t) => (
                           <button
                             key={t}
-                            className="btn-ghost text-[10px]"
+                            className="btn-ghost text-10"
                             onClick={(e) => {
                               e.stopPropagation()
                               setTag(t)

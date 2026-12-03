@@ -77,7 +77,7 @@ export function FadedScaffoldingHUD({
             <Brain className="h-4 w-4" />
           </span>
           <div>
-            <span className="text-[10px] font-bold uppercase tracking-wider text-faint block">
+            <span className="text-10 font-bold uppercase tracking-wider text-faint block">
               Cognitive Load Theory (Renkl-Atkinson Fading)
             </span>
             <span className="text-xs font-bold text-white">
@@ -89,12 +89,12 @@ export function FadedScaffoldingHUD({
         {/* Dynamic Cognitive Health Badge */}
         <div className="flex items-center gap-3">
           {isOverloaded ? (
-            <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/40 bg-amber-500/15 px-2.5 py-1 text-[11px] font-extrabold text-status-warning-text animate-pulse">
+            <span className="inline-flex items-center gap-1 rounded-full border border-amber-500/40 bg-amber-500/15 px-2.5 py-1 text-11 font-extrabold text-status-warning-text animate-pulse">
               <AlertTriangle className="h-3.5 w-3.5 text-status-warning-text" />
               Cognitive Overload Risk ({Math.round(overloadProbability * 100)}%)
             </span>
           ) : (
-            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-1 text-[11px] font-extrabold text-status-success-text">
+            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-1 text-11 font-extrabold text-status-success-text">
               <Zap className="h-3.5 w-3.5 text-status-success-text" />
               Optimal Flow State
             </span>
@@ -112,48 +112,48 @@ export function FadedScaffoldingHUD({
       {/* Cognitive Load Telemetry Bar */}
       <div className="grid grid-cols-2 divide-x divide-white/5 border-b border-white/5 sm:grid-cols-4 bg-slate-900/50 text-center text-xs">
         <div className="p-3">
-          <span className="text-[10px] uppercase font-semibold text-faint block mb-0.5">
+          <span className="text-10 uppercase font-semibold text-faint block mb-0.5">
             Intrinsic Load (IL)
           </span>
           <div className="flex items-center justify-center gap-1.5">
             <span className="font-mono text-base font-black text-status-info-text">
               {intrinsicLoad}
             </span>
-            <span className="text-[10px] text-faint font-mono">/ {wmCap}</span>
+            <span className="text-10 text-faint font-mono">/ {wmCap}</span>
           </div>
-          <span className="text-[10px] text-tertiary">Interactivity: {elementInteractivity}/5</span>
+          <span className="text-10 text-tertiary">Interactivity: {elementInteractivity}/5</span>
         </div>
 
         <div className="p-3">
-          <span className="text-[10px] uppercase font-semibold text-faint block mb-0.5">
+          <span className="text-10 uppercase font-semibold text-faint block mb-0.5">
             Extraneous Load (EL)
           </span>
           <div className="flex items-center justify-center gap-1.5">
             <span className="font-mono text-base font-black text-danger-text">
               {extraneousLoad}
             </span>
-            <span className="text-[10px] text-faint font-mono">/ {wmCap}</span>
+            <span className="text-10 text-faint font-mono">/ {wmCap}</span>
           </div>
-          <span className="text-[10px] text-tertiary">
+          <span className="text-10 text-tertiary">
             {extraneousLoad > 1.2 ? 'Split Attention High' : 'Minimal Noise'}
           </span>
         </div>
 
         <div className="p-3">
-          <span className="text-[10px] uppercase font-semibold text-faint block mb-0.5">
+          <span className="text-10 uppercase font-semibold text-faint block mb-0.5">
             Germane Load (GL)
           </span>
           <div className="flex items-center justify-center gap-1.5">
             <span className="font-mono text-base font-black text-status-success-text">
               {germaneLoad}
             </span>
-            <span className="text-[10px] text-faint font-mono">/ {wmCap}</span>
+            <span className="text-10 text-faint font-mono">/ {wmCap}</span>
           </div>
-          <span className="text-[10px] text-tertiary">Schema Construction</span>
+          <span className="text-10 text-tertiary">Schema Construction</span>
         </div>
 
         <div className="p-3">
-          <span className="text-[10px] uppercase font-semibold text-faint block mb-0.5">
+          <span className="text-10 uppercase font-semibold text-faint block mb-0.5">
             Working Memory Budget
           </span>
           <div className="flex items-center justify-center gap-1.5">
@@ -165,7 +165,7 @@ export function FadedScaffoldingHUD({
             >
               {totalLoad}
             </span>
-            <span className="text-[10px] text-faint font-mono">/ {wmCap} Chunks</span>
+            <span className="text-10 text-faint font-mono">/ {wmCap} Chunks</span>
           </div>
           <div className="mt-1 flex h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
             <div
@@ -207,7 +207,7 @@ export function FadedScaffoldingHUD({
                 {isActive ? (
                   <CheckCircle2 className="h-3.5 w-3.5 text-indigo-200" />
                 ) : (
-                  <span className="flex h-3.5 w-3.5 items-center justify-center rounded-full bg-white/10 text-[9px] font-bold">
+                  <span className="flex h-3.5 w-3.5 items-center justify-center rounded-full bg-white/10 text-9 font-bold">
                     {s.stage}
                   </span>
                 )}
@@ -220,12 +220,12 @@ export function FadedScaffoldingHUD({
         {/* Fading Strategy Switcher */}
         {stage === 2 || stage === 3 ? (
           <div className="flex items-center gap-2">
-            <span className="text-[11px] font-medium text-faint">Strategy:</span>
+            <span className="text-11 font-medium text-faint">Strategy:</span>
             <div className="inline-flex rounded-lg bg-slate-800 p-0.5 text-xs">
               <button
                 onClick={() => onStrategyChange?.('backward')}
                 className={cx(
-                  'rounded-md px-2.5 py-1 text-[11px] font-bold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
+                  'rounded-md px-2.5 py-1 text-11 font-bold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
                   strategy === 'backward'
                     ? 'bg-indigo-600 text-white'
                     : 'text-faint hover:text-white',
@@ -236,7 +236,7 @@ export function FadedScaffoldingHUD({
               <button
                 onClick={() => onStrategyChange?.('forward')}
                 className={cx(
-                  'rounded-md px-2.5 py-1 text-[11px] font-bold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
+                  'rounded-md px-2.5 py-1 text-11 font-bold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
                   strategy === 'forward'
                     ? 'bg-indigo-600 text-white'
                     : 'text-faint hover:text-white',

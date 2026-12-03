@@ -173,7 +173,7 @@ export function DateBlock({
               <span
                 key={`${label}-${index}`}
                 aria-hidden
-                className="whitespace-nowrap py-1 text-center text-[9px] text-tertiary"
+                className="whitespace-nowrap py-1 text-center text-9 text-tertiary"
               >
                 {label}
               </span>
