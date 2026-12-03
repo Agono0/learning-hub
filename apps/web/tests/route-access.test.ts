@@ -2,7 +2,13 @@ import { readFileSync, readdirSync, statSync } from 'node:fs'
 import { dirname, join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
-import { PUBLIC_ROUTES, decideAccess, isPublicRoute, resolveWorkspace } from '@learning-hub/core'
+import {
+  GUARDED_ROUTES,
+  PUBLIC_ROUTES,
+  decideAccess,
+  isPublicRoute,
+  resolveWorkspace,
+} from '@learning-hub/core'
 
 const here = dirname(fileURLToPath(import.meta.url))
 const API = resolve(here, '../app/api')
@@ -79,9 +85,15 @@ describe('deny by default (PRM-080)', () => {
     expect(resolveWorkspace([], 'ws-b', null)).toBeNull()
   })
 
-  it('fails for a route that is neither public nor in the baseline', () => {
+  // Three states, not two: public, declared guarded with the rule the handler enforces, or still
+  // baselined. A route that is declared guarded no longer needs a baseline line, and the baseline
+  // can only shrink, so the declaration is the way out of it rather than another entry in it.
+  it('fails for a route that is neither public, declared nor in the baseline', () => {
     const listed = new Set(BASELINE.undeclared)
-    const unlisted = routePaths().filter((r) => !isPublicRoute(r) && !listed.has(r))
+    const guarded = new Set(Object.keys(GUARDED_ROUTES))
+    const unlisted = routePaths().filter(
+      (r) => !isPublicRoute(r) && !guarded.has(r) && !listed.has(r),
+    )
     expect(unlisted).toEqual([])
   })
 

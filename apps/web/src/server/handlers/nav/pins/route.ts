@@ -22,12 +22,14 @@ const idBody = z.object({ pageId: z.string().regex(ID) })
 const moveBody = idBody.extend({ index: z.number().int().min(0).max(1000) })
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const workspaceId = scope(req)
   const p = requirePrincipal(req, { capability: 'content.read', workspaceId })
   return Response.json({ pins: navPinsRepo.listPins(workspaceId, p.actorId) })
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const workspaceId = scope(req)
   const p = requirePrincipal(req, { capability: 'content.read', workspaceId })
   const { pageId } = await readJson(req, idBody)
@@ -37,6 +39,7 @@ export const POST = withRoute(async (req: Request) => {
 })
 
 export const PATCH = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const workspaceId = scope(req)
   const p = requirePrincipal(req, { capability: 'content.read', workspaceId })
   const { pageId, index } = await readJson(req, moveBody)
@@ -46,6 +49,7 @@ export const PATCH = withRoute(async (req: Request) => {
 })
 
 export const DELETE = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const workspaceId = scope(req)
   const p = requirePrincipal(req, { capability: 'content.read', workspaceId })
   const { pageId } = await readJson(req, idBody)

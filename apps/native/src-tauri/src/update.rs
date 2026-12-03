@@ -2869,6 +2869,102 @@ mod patch_tests {
         ));
         fs::remove_dir_all(&base).ok();
     }
+
+    /// OTA safety: an update, a confirmed boot and a rollback all happen inside the
+    /// updates directory. The user's database sits beside it (OPFS in the webview, the
+    /// file next to it here), and no step may read, write or remove it.
+    #[test]
+    fn update_and_rollback_leave_user_data_outside_the_slots_root_untouched() {
+        // Own root, so the sibling check below cannot see other tests' temp dirs.
+        let root = std::env::temp_dir().join(format!(
+            "lh-ota-safety-{}-{}",
+            std::process::id(),
+            std::time::SystemTime::now()
+                .duration_since(std::time::UNIX_EPOCH)
+                .unwrap()
+                .as_nanos()
+        ));
+        let base = root.join("updates");
+        fs::create_dir_all(&base).expect("create updates dir");
+        let db = root.join("learning-hub.db");
+        fs::write(&db, b"user-rows").expect("seed user data");
+        let updates_name = base
+            .file_name()
+            .expect("base name")
+            .to_string_lossy()
+            .to_string();
+
+        // Ship a v2, promote it, confirm the boot, then ship a broken v3 that never
+        // confirms so the boot counter rolls the app back.
+        let (v2, v2_bytes) = manifest_for("20261121-chain01", vec![("index.html", b"v2")]);
+        download_to_inactive_slot(&base, &v2, &v2_bytes, "https://example.com/rel", |_| {
+            Ok(b"v2".to_vec())
+        })
+        .unwrap();
+        promote_inactive_slot(&base).unwrap();
+        boot_reconcile(&base).unwrap();
+        confirm_boot_ready(&base).unwrap();
+
+        let (v3, v3_bytes) = manifest_for("20261122-chain02", vec![("index.html", b"v3")]);
+        download_to_inactive_slot(&base, &v3, &v3_bytes, "https://example.com/rel", |_| {
+            Ok(b"v3".to_vec())
+        })
+        .unwrap();
+        promote_inactive_slot(&base).unwrap();
+        for _ in 0..=MAX_BOOT_MISSES {
+            boot_reconcile(&base).unwrap();
+        }
+
+        assert_eq!(
+            fs::read(&db).expect("user data still readable"),
+            b"user-rows".to_vec()
+        );
+
+        // Nothing outside the updates directory appeared beside the database.
+        let mut siblings: Vec<String> = fs::read_dir(&root)
+            .expect("read root")
+            .filter_map(|e| e.ok())
+            .map(|e| e.file_name().to_string_lossy().to_string())
+            .filter(|n| n != &updates_name)
+            .collect();
+        siblings.sort();
+        assert_eq!(siblings, vec!["learning-hub.db".to_string()]);
+
+        fs::remove_dir_all(&root).ok();
+    }
+
+    /// The rollback target keeps serving the last confirmed build, so a rollback is a
+    /// pointer flip and never a re-download or a reinstall.
+    #[test]
+    fn rollback_keeps_serving_the_confirmed_build_without_rewriting_slots() {
+        let base = temp_base();
+        let (v2, v2_bytes) = manifest_for("20261121-chain01", vec![("index.html", b"v2")]);
+        download_to_inactive_slot(&base, &v2, &v2_bytes, "https://example.com/rel", |_| {
+            Ok(b"v2".to_vec())
+        })
+        .unwrap();
+        promote_inactive_slot(&base).unwrap();
+        boot_reconcile(&base).unwrap();
+        confirm_boot_ready(&base).unwrap();
+        let good = active_slot(&base).unwrap();
+
+        let (v3, v3_bytes) = manifest_for("20261122-chain02", vec![("index.html", b"v3")]);
+        download_to_inactive_slot(&base, &v3, &v3_bytes, "https://example.com/rel", |_| {
+            Ok(b"v3".to_vec())
+        })
+        .unwrap();
+        promote_inactive_slot(&base).unwrap();
+        for _ in 0..=MAX_BOOT_MISSES {
+            boot_reconcile(&base).unwrap();
+        }
+
+        assert_eq!(active_slot(&base).unwrap(), good);
+        assert_eq!(
+            lookup_in_active_slot(&base, "index.html"),
+            Some(b"v2".to_vec())
+        );
+        fs::remove_dir_all(&base).ok();
+    }
 }
 
 #[cfg(test)]

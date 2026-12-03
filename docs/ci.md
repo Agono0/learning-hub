@@ -47,6 +47,55 @@ skipped counts as passed. A failed or cancelled job, or a failed planner, fails
 the gate. It is safe to make it the single required status check. Main has no
 branch protection today, so nothing is required yet.
 
+## Reading a failed job
+
+A failed job's log is behind a redirect, and the obvious way to read it fails
+with a `401`. The endpoint answers `302` with a `Location` on pre-signed blob
+storage, and a client that follows the redirect automatically sends the
+`Authorization` header along with it. The storage service reads that header,
+the signature no longer matches, and the response is `401` even though the URL
+is perfectly valid for a few minutes.
+
+Fetch the redirect target first, then fetch that URL with no auth header:
+
+```sh
+# 1. Ask for the log without following the redirect, and keep the Location header.
+curl -s -D - -o /dev/null \
+  -H "Authorization: Bearer $GITHUB_TOKEN" \
+  "https://api.github.com/repos/OWNER/REPO/actions/jobs/JOB_ID/logs" | grep -i '^location:'
+
+# 2. Fetch the pre-signed URL exactly as given, with no Authorization header.
+curl -s "<the location from step 1>" > job.log
+```
+
+The annotations endpoint is often enough on its own and needs no redirect: it
+carries the failure message and the exit-code line for each annotation.
+
+```sh
+curl -s -H "Authorization: Bearer $GITHUB_TOKEN" \
+  "https://api.github.com/repos/OWNER/REPO/check-runs/CHECK_RUN_ID/annotations"
+```
+
+### Two plumbing failures that look like a red head
+
+Both have been seen on this repo, and neither is about the code.
+
+1. **The planner fails and cancels everything downstream.** The log prints
+   `Planner did not succeed: nothing can be trusted as skipped`, every upstream
+   job shows `cancelled` in the RESULTS block, and the aggregate exits 1 having
+   run nothing at all.
+2. **The aggregate treats a cancelled input as not successful.** The log prints
+   `Not successful: static` where the changes job succeeded and `static` was
+   cancelled, so the gate reports a failure about a superseded sibling rather
+   than about the code.
+
+A conclusion count cannot tell either of these apart from a real failure, which
+is why the log gets read before a head is called red.
+
+Read the log before calling a failure unexplained. If the cause is plumbing
+rather than code, say that in as many words; a failure attributed to the wrong
+thing costs the next person the same hour.
+
 ## Push to main
 
 Main runs the same path-aware tests against the commit before the push. It does

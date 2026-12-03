@@ -141,6 +141,8 @@ One big PR per lane, disjoint code areas, separate commits per problem. Migratio
 | L10  | 28 to 31, 47 / 32 to 38 / 39 to 46, 48 | learning-science folders, three PRs, after their writers mark them final | 118 to 135 |
 | L11  | 49                                     | visual template builder                                                  | 136 to 141 |
 
+Slice claimed in this tracker: VTB-360, links that leave a template (spec 49, folder 03; L11). Status: in PR #1482 (draft), on feat/vtb-360-link-rules.
+
 Shared hotspots (migrations index, sync SKIP_TABLES and cloud-sync strip list, handlers registry, AppShell nav, PageWorkspace, command catalog) are edited only at the tail, and merged in migration order.
 
 ## Remaining-features snapshot (2026-11-30, 11:05 Cairo, main 887c8a79; work paused, drain only)
@@ -179,3 +181,7 @@ Evidence levels, kept apart:
 ## Spec progress
 
 Spec boxes are ticked in the spec branch (`docs/product-spec-1`) when an implementation PR for them merges. See the 2026-11-30 snapshot above for what the counts do not measure. Counts of ticked boxes per folder are regenerated in `docs/product-spec/99-traceability.md`.
+
+## Claims from implementer F (lh-impl-6), 2026-12-03
+
+- OLG-001 (folder 70, wikilink syntax as built): claimed by implementer F (lh-impl-6), in this PR. Scope: edge-case tests for rules 1 to 7 in `packages/core/tests/obsidian-link-syntax.test.ts`, plus the four acceptance boxes that pass. No change to parse or write code. The title-with-`#` escaping gap stays open as stated in the entry.
