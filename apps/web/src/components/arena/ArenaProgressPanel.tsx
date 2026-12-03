@@ -182,7 +182,7 @@ export function ArenaProgressPanel({ refreshKey }: { refreshKey?: unknown }): Re
           </div>
         ))}
       </div>
-      <p className="mt-3 text-[11px] text-faint">
+      <p className="mt-3 text-11 text-faint">
         A personal practice ladder from correct answers. Not a competitive ranking.
       </p>
     </Panel>

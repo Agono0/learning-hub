@@ -5,9 +5,10 @@
  */
 import { z } from 'zod'
 import { requestDecision } from '@learning-hub/core/auth/index'
-import { getSession, touchSession } from '@learning-hub/db'
+import { touchSession } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { requireSessionOwner } from '@/server/session-claim'
 
 const bodySchema = z.object({
   sessionId: z.string().trim().min(1).max(200),
@@ -15,9 +16,11 @@ const bodySchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req)
   const body = await readJson(req, bodySchema)
-  const session = getSession(body.sessionId)
+  // The idle clock belongs to the session's own actor: a caller cannot keep somebody else's
+  // session alive by touching its id.
+  const session = requireSessionOwner(principal, body.sessionId)
   if (!session) return Response.json({ allow: false, reason: 'unknown', signIn: true })
   const decision = requestDecision(session, Date.now(), body.returnPath ?? '/')
   if (decision.allow) touchSession(session.id)

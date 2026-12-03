@@ -107,7 +107,7 @@ it('answers with stable status codes for bad input, other workspaces and locked 
   expect(
     (await H.list.GET(req(`pages/${id}/history?workspaceId=00000000000000000000000009`), ctx(id)))
       .status,
-  ).toBe(404)
+  ).toBe(403)
   expect((await H.diff.GET(req(`pages/${id}/history/diff?${scope}`), ctx(id))).status).toBe(400)
   expect(
     (

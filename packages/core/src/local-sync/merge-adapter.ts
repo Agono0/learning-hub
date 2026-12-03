@@ -23,6 +23,7 @@
  * something this adapter re-implements.
  */
 import type { SessionDoneCounts } from './session'
+import { checkChangeSetTables, type SyncTableAllowlist } from './allowlist'
 
 /** What the executor reports for one applied change set (superset of the session counts). */
 export interface MergeApplyReport {
@@ -64,7 +65,17 @@ function nonNegativeInt(value: number): number {
 export async function applyRemoteChangeSet(
   executor: SessionMergeExecutor,
   changeSet: unknown,
+  options: { tables?: SyncTableAllowlist; log?: (line: string) => void } = {},
 ): Promise<MergeApplyResult> {
+  // LSYN-034 rule 3: the allowlist runs before the executor, so a change set naming a
+  // device-local table never reaches the merge engine and never writes anything.
+  if (options.tables) {
+    const verdict = checkChangeSetTables(changeSet, options.tables)
+    if (!verdict.ok) {
+      options.log?.(verdict.message)
+      return { ok: false, stage: 'transfer', code: 'invalid-manifest', message: verdict.message }
+    }
+  }
   let report: MergeApplyReport
   try {
     report = await executor.merge(changeSet)

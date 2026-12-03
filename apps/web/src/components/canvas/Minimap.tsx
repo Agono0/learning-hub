@@ -101,7 +101,7 @@ export function Minimap({ t, nodes, view, viewportSize, onPan }: MinimapProps) {
             y={py(n.y)}
             width={Math.max(2, n.width * scale)}
             height={Math.max(2, n.height * scale)}
-            fill="#94a3b8"
+            fill="var(--text-tertiary)"
           />
         ))}
         <rect
@@ -110,7 +110,7 @@ export function Minimap({ t, nodes, view, viewportSize, onPan }: MinimapProps) {
           width={viewportRect.width}
           height={viewportRect.height}
           fill="none"
-          stroke="#2563eb"
+          stroke="var(--ac-text)"
           strokeWidth={1.5}
         />
       </svg>
