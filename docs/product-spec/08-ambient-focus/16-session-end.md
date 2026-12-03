@@ -26,7 +26,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Keyboard operable, no surprise focus.
 - **Test plan:** UI (end a long and a short session), a11y (keyboard path), copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` `apps/web/app/focus/page.tsx` renders the session view; an end of session panel is not confirmed.
+- **Baseline:** `[x]` `packages/core/src/focus/end/wrap-up.ts` holds the in place panel with the 400 ms fade, the four actions, the line set (length, task, scene, today), the short version under two minutes, the close destination and the rule that the note takes focus only when asked; `buildWrapUpSummary` in `focus/session.ts` already built the summary object; the focus page panel is not built.
 - **Arabic and RTL:** The panel mirrors; durations use locale digits and the note keeps its own direction.
 
 ### AMB-1601 The session note
@@ -53,7 +53,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Private notes excluded from shared views.
 - **Test plan:** UI (note and skip), handler (journal link), manual script (delete a session with a note).
 - **Sources:** our design.
-- **Baseline:** `[~]` `apps/web/app/journal/page.tsx` exists; a session linked note is not confirmed.
+- **Baseline:** `[x]` `packages/core/src/focus/end/end-note.ts` holds the 500 character plain text note, saving on blur and close, the rotating prompts that can be turned off, the skip that leaves no entry, the journal link, searchability, the private note kept out of shared views and the note kept when the session is deleted; the journal page wiring is not built.
 - **Arabic and RTL:** The field grows correctly for Arabic text; the prompt list is translated.
 
 ### AMB-1602 Break and next session offers
@@ -80,7 +80,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] No repeat offers after dismissal.
 - **Test plan:** UI (break, next, dismiss), unit (break length math), handler (break kind in stats).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no break flow from the wrap up.
+- **Baseline:** `[x]` `packages/core/src/focus/end/break-offer.ts` holds the break length from the user setting or a fifth of the session capped at fifteen minutes, the break record kind, the next session offered only when a block is left today, nothing preselected, Enter closing the panel, the third-break warning that never blocks and the offers staying closed after a dismissal; the buttons are not built.
 - **Arabic and RTL:** Durations use locale digits; the panel mirrors.
 
 ### AMB-1603 Ending a session from another surface
@@ -107,7 +107,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Lock cannot be bypassed from the tray.
 - **Test plan:** manual script (end from chip, tray, second device), unit (idempotency).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no cross surface end flow.
+- **Baseline:** `[x]` `packages/core/src/focus/end/end-source.ts` holds the two second propagation, the two step tray end and one step chip end, the wrap up shown in the active window, as a notification when no window is visible, or on the origin device for a second device end, the idempotent single wrap up, the stored wrap up and the lock exit path that cannot be bypassed; the chip and tray menus are not built.
 - **Arabic and RTL:** Chip and tray labels are translated; notifications mirror.
 
 ### AMB-1604 Session end when the app was closed
@@ -134,7 +134,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Nothing silently deleted.
 - **Test plan:** unit (clock change, 12 hour boundary), manual script (close the app mid session and reopen later).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no closed app recovery path.
+- **Baseline:** `[x]` `packages/core/src/focus/end/closed-recovery.ts` holds the end computed from the stored start, the timer duration used after a clock change, the twelve hour wrap up window with the journal only after it, the unpersisted start that records nothing and says a session may have been lost, the keep default and the refusal to delete silently; the app start hook is not built.
 - **Arabic and RTL:** Times use locale digits and the locale calendar; notices are translated.
 
 ### AMB-1605 Wrap up for interrupted sessions
@@ -161,7 +161,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] No streak blame.
 - **Test plan:** unit (checkpoint recovery), manual script (force quit mid session), copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no interruption handling.
+- **Baseline:** `[x]` `packages/core/src/focus/end/interrupted-end.ts` holds the interrupted flag wording, the rule that interrupted time counts toward focus minutes but not completed sessions, the sixty second floor before a record, the continue offer defaulting to no, the once-a-day neutral note and the refusal of any streak message; `focus/interruption.ts` already held the fifteen second state write and the twelve hour restore window; the checkpoint reader is not built.
 - **Arabic and RTL:** Copy is translated with neutral wording; durations use locale digits.
 
 ### AMB-1606 What the wrap up must not do
@@ -188,5 +188,5 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] No autoplay audio.
 - **Test plan:** UI test (element absence), copy review against the checklist, manual script (end a session and check every surface).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no rules defined for this screen.
+- **Baseline:** `[x]` `packages/core/src/focus/end/wrap-up-limits.ts` holds the prohibited element list, the absence check a UI test runs, celebration limited to a text line, no autoplay audio, no hidden default action and the checklist coverage; the UI test itself is not written.
 - **Arabic and RTL:** Prohibitions apply in every locale; the checklist includes the translated strings.

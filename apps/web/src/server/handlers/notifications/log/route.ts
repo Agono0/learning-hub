@@ -13,16 +13,25 @@
  * with the counts the delivery promise depends on.
  */
 import { queryLimit } from '@/lib/query-params'
-import { notificationLogEntrySchema } from '@learning-hub/core/notification-center'
+import {
+  NOTIFICATION_CATEGORIES,
+  NOTIFICATION_CHANNELS,
+  notificationLogEntrySchema,
+  type NotificationCategory,
+} from '@learning-hub/core/notification-center'
 import {
   MIN_RATE_SAMPLE,
   PROMISES,
   countView,
   dayBoundaryLine,
 } from '@learning-hub/core/observability/counts'
-import { DELIVERY_REASONS, REASON_WORDS } from '@learning-hub/core/observability/reasons'
 import { recordEvent } from '@learning-hub/core/observability/events'
-import { reasonWords, recordDelivery } from '@learning-hub/core/observability/reasons'
+import {
+  DELIVERY_REASONS,
+  REASON_WORDS,
+  reasonWords,
+  recordDelivery,
+} from '@learning-hub/core/observability/reasons'
 import { listNotificationLog, logNotification } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -31,7 +40,14 @@ export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req)
   const url = new URL(req.url)
   const limit = queryLimit(url.searchParams, 50, 200)
-  const entries = listNotificationLog(limit)
+  const category = url.searchParams.get('category')
+  const channels =
+    category !== null && (NOTIFICATION_CATEGORIES as readonly string[]).includes(category)
+      ? Object.values(NOTIFICATION_CHANNELS)
+          .filter((def) => def.category === (category as NotificationCategory))
+          .map((def) => def.id)
+      : undefined
+  const entries = listNotificationLog(limit, undefined, channels)
   const asOf = new Date().toISOString()
   const delivered = entries.filter((entry) => entry.decision === 'deliver').length
   const suppressed = entries.length - delivered

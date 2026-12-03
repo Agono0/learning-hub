@@ -37,7 +37,7 @@
  * normal review queue.
  */
 import { queryInt } from '@/lib/query-params'
-import { and, desc, eq, inArray, lte, sql } from 'drizzle-orm'
+import { and, desc, eq, inArray, lte } from 'drizzle-orm'
 import {
   awardXp,
   cardEmbeddings,
@@ -57,6 +57,7 @@ import {
   recordCoinTransactionInTx,
   releaseArenaClaim,
   studyCoinLedger,
+  latestActiveRevlogByCard,
   userSettings,
   type ReviewPayload,
   type ReviewResult,
@@ -80,7 +81,6 @@ import {
   summarizeGradeLog,
   type ArenaGradeEvent,
   type ArenaModifier,
-  type Confidence,
   type Grade,
   type GuardianArchetype,
 } from '@learning-hub/core'
@@ -220,22 +220,9 @@ export const GET = withRoute(async function GET(req: Request) {
     )
     .limit(1000)
 
-  const recent = await db.all<{
-    card_id: number
-    rating: number
-    confidence: Confidence
-    reviewed_at: string
-  }>(sql`
-    SELECT r.card_id, r.rating, r.confidence, r.reviewed_at
-    FROM revlog r
-    JOIN (
-      SELECT max(id) AS id
-      FROM revlog
-      WHERE NOT EXISTS (SELECT 1 FROM revlog_undos u WHERE u.revlog_id = revlog.id)
-      GROUP BY card_id
-    ) latest ON latest.id = r.id
-  `)
-  const recentByCard = new Map(recent.map((r) => [r.card_id, r]))
+  // Scoped to the candidates: an unscoped aggregate walks the whole review history on
+  // every session open, so the cost would follow history instead of the queue.
+  const recentByCard = latestActiveRevlogByCard(candidateRows.map((row) => row.id))
 
   // Drills bypass the due window at BOTH levels: the SQL filter above and
   // buildSession's own asOf cutoff (graded weak cards are usually due

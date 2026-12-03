@@ -6,17 +6,26 @@
 import { z } from 'zod'
 import { markDomainVerified } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
+import { assertMemberClaim, requirePrincipal } from '@/lib/auth'
 
 const bodySchema = z.object({
   workspaceId: z.string().trim().min(1).max(200),
+  actorId: z.string().trim().min(1).max(200),
   domainId: z.string().trim().min(1).max(200),
   method: z.enum(['dns-txt', 'well-known-file']),
   ok: z.boolean(),
 })
 
 export const POST = withRoute(async (req: Request) => {
+  // Refuse an anonymous caller for its identity before its parameters are judged.
   requirePrincipal(req)
   const body = await readJson(req, bodySchema)
+  // The route declares the capability register and join-switch already declare, and the repo
+  // function checks it again: recording a verification is what lets a domain admit people.
+  const principal = requirePrincipal(req, {
+    capability: 'settings.domains',
+    workspaceId: body.workspaceId,
+  })
+  assertMemberClaim(principal, body.workspaceId, body.actorId)
   return Response.json(markDomainVerified(body))
 })

@@ -43,6 +43,7 @@ const ActionSchema = z.object({
   adherence: z.array(AdherenceDaySchema).optional(),
   complexityFactor: z.number().min(0.25).max(3).default(1),
   templateIds: z.array(z.string().min(1)).optional(),
+  obstacleIds: z.array(z.string().min(1)).optional(),
 })
 
 /** GET /api/implementation-intentions — templates, obstacles, constants. */
@@ -89,7 +90,7 @@ export const POST = withRoute(async (req: Request) => {
     }
     case 'generate_deck':
     default: {
-      const cards = generateIIFSRSCards(body.templateIds)
+      const cards = generateIIFSRSCards(body.templateIds, body.obstacleIds)
       return Response.json({ cards, count: cards.length })
     }
   }

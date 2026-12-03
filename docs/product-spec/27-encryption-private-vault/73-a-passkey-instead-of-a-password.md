@@ -29,7 +29,7 @@ A passkey can open a vault that a password no longer can. These entries say how 
   - [ ] The lost authenticator limit is stated.
 - **Test plan:** an unlock test, a binding test, a session test.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/identity-crypto.ts` uses ECDSA P-256 for identity and has no credential wrapping.
+- **Baseline:** `[~]` no credential wraps the vault key: `KeyMethod` is `'passphrase' | 'recovery'` at `packages/core/src/private-vault/key-ring.ts:19` and the ring holds exactly those two slots. Passkey rules exist only at the platform level: `passkeySurface` at `packages/core/src/platform-passkeys/index.ts:16` and `unlockPasskeySyncs` at `:118`, which returns false.
 - **Arabic and RTL:** The prompt is Arabic.
 
 ### ENC-721 How a passkey wraps the vault key
@@ -59,7 +59,7 @@ A passkey can open a vault that a password no longer can. These entries say how 
   - [ ] The method strength limit is stated.
 - **Test plan:** a method test, a re-wrap test, a cost test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: nothing derives a wrapping secret from an authenticator and no record says which source a wrap used.
 - **Arabic and RTL:** The method line is Arabic.
 
 ### ENC-722 A passkey on a device that is not the one that made it
@@ -89,7 +89,7 @@ A passkey can open a vault that a password no longer can. These entries say how 
   - [ ] The platform claim limit is stated.
 - **Test plan:** a kind test, a removal test, a list test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: `passkeySyncExpectation` at `packages/core/src/platform-passkeys/index.ts:46` states what to expect, but nothing binds a credential to a device for a vault key.
 - **Arabic and RTL:** The list is Arabic.
 
 ### ENC-723 A passkey prompt that the person dismisses
@@ -119,7 +119,7 @@ A passkey can open a vault that a password no longer can. These entries say how 
   - [ ] The broken authenticator limit is stated.
 - **Test plan:** a dismissal test, an error test, a hidden button test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` the fallback rule exists at the platform level: `passkeySignInFailure` returns `'fallback-existing-method'` (`packages/core/src/platform-passkeys/index.ts:41`) and `ceremonyInterrupted` returns `'fallback-previous-method'` at `:81`. Missing: the vault side, where a dismissed prompt must not count as a wrong passphrase, and nothing in `unlock-attempts.ts` distinguishes the two.
 - **Arabic and RTL:** Both lines are Arabic.
 
 ### ENC-724 Adding a passkey to a vault that has one
@@ -149,7 +149,7 @@ A passkey can open a vault that a password no longer can. These entries say how 
   - [ ] The shared device limit is stated.
 - **Test plan:** an add test, a locked test, a policy test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: `securityKeyEnrollmentAllowed` at `packages/core/src/platform-passkeys/index.ts:65` takes whether a sign-in method already exists, and nothing requires an unlocked vault before a second credential is added.
 - **Arabic and RTL:** The one line is Arabic.
 
 ### ENC-725 A passkey on a lost device
@@ -179,7 +179,7 @@ A passkey can open a vault that a password no longer can. These entries say how 
   - [ ] The platform copy limit is stated.
 - **Test plan:** a removal test, a refusal test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: `keyRevocationNeedsSecondFactor` at `packages/core/src/platform-passkeys/index.ts:70` requires a second factor for revocation, but there is no vault passkey to remove and no wrapped key to delete for one.
 - **Arabic and RTL:** The confirmation line is Arabic.
 
 ### ENC-726 A passkey and a second factor at once
@@ -209,7 +209,7 @@ A passkey can open a vault that a password no longer can. These entries say how 
   - [ ] The verification flag limit is stated.
 - **Test plan:** a satisfaction test, a policy test, a flag test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` partial: `packages/core/src/auth/step-up.ts:34` names `'passkey'` as a factor alongside password and second factor, and `keyRevocationNeedsSecondFactor` at `platform-passkeys/index.ts:70` treats revocation separately. No rule says a passkey satisfies a required second factor without also asking for a code.
 - **Arabic and RTL:** The factor screen is Arabic.
 
 ### ENC-727 A passkey that the platform stops supporting
@@ -239,7 +239,7 @@ A passkey can open a vault that a password no longer can. These entries say how 
   - [ ] The best guess limit is stated.
 - **Test plan:** a mark test, a notice test, a removal test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: nothing marks a credential the platform stopped supporting, and there is no offer of a replacement.
 - **Arabic and RTL:** The line is Arabic.
 
 ### ENC-728 A passkey created for the wrong vault
@@ -269,7 +269,7 @@ A passkey can open a vault that a password no longer can. These entries say how 
   - [ ] The picker limit is stated.
 - **Test plan:** a mismatch test, a text test, a picker test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: no credential is bound to a vault, so there is nothing to refuse as belonging elsewhere.
 - **Arabic and RTL:** The refusal is Arabic.
 
 ### ENC-729 What a passkey cannot promise
@@ -299,5 +299,5 @@ A passkey can open a vault that a password no longer can. These entries say how 
   - [ ] Security wins with a recorded decision.
 - **Test plan:** a copy review of the limits text, a help render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` not built: the lane catalog has no limits sentence about a passkey.
 - **Arabic and RTL:** Each limit is its own Arabic sentence so the list survives translation in order.
