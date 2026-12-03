@@ -279,7 +279,7 @@ export function updateSource(
  * Delete a reading source and all associated highlights and SQ3R sessions atomically.
  */
 export function deleteSource(id: number, opts: { db?: LearningHubDB } = {}): boolean {
-  const commit = pendingTombstone('sources', id, Boolean(opts.db))
+  const commit = pendingTombstone('sources', id, opts.db)
   const ok = withTransaction((tx) => {
     tx.delete(sq3rSessions).where(eq(sq3rSessions.sourceId, id)).run()
     tx.delete(highlights).where(eq(highlights.sourceId, id)).run()

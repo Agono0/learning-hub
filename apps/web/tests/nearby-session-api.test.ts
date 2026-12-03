@@ -12,6 +12,13 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-nearby-session-')), 't.db')
 
+import { ownerHeaders } from './helpers/principal'
+
+/** A request carrying the paired owner's session: the nearby routes resolve a real principal. */
+function ownerRequest(url: string, init: RequestInit = {}): Request {
+  return new Request(url, { ...init, headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) } })
+}
+
 type SessionRoute = typeof import('@/server/handlers/nearby/session/route')
 type TrustedPeers = typeof import('@learning-hub/db').trustedPeersRepo
 let H: SessionRoute
@@ -26,7 +33,7 @@ beforeAll(async () => {
 
 /** The queue caps how many sessions run at once, so each test starts from an empty device. */
 afterEach(async () => {
-  const res = await H.GET(new Request(URL_BASE))
+  const res = await H.GET(ownerRequest(URL_BASE))
   const body = (await res.json()) as { sessions: { id: string }[] }
   for (const session of body.sessions) {
     await post({ action: 'cancel', sessionId: session.id })
@@ -45,7 +52,7 @@ function pairDevice(deviceId: string, displayName: string) {
 
 function post(body: unknown) {
   return H.POST(
-    new Request(URL_BASE, {
+    ownerRequest(URL_BASE, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(body),
@@ -150,7 +157,7 @@ describe('GET /api/nearby/session', () => {
     await post({ action: 'cancel', sessionId: finished.id })
     const active = await startSession(peer.pairId)
 
-    const res = await H.GET(new Request(URL_BASE))
+    const res = await H.GET(ownerRequest(URL_BASE))
     expect(res.status).toBe(200)
     const body = (await res.json()) as {
       sessions: { id: string; pairId: string; peerLabel: string }[]
@@ -207,6 +214,24 @@ describe('GET /api/nearby/session', () => {
       const body = (await res.json()) as { ok: boolean; session: { state: string } }
       expect(body.ok).toBe(true)
       expect(body.session.state).toBe('done')
+
+      // The record outlives the process: it is a row now, not a ring entry (LSYN-002 rule 2).
+      const listed = await H.GET(ownerRequest(URL_BASE))
+      const records = (await listed.json()) as {
+        records: { id: string; state: string; summary?: { inserted: number } }[]
+      }
+      const record = records.records.find((entry) => entry.id === guest.id)
+      expect(record?.state).toBe('done')
+      expect(record?.summary).toBeDefined()
+
+      // The device list can say what the last exchange did, from the same records.
+      const peersRoute = await import('@/server/handlers/nearby/peers/route')
+      const peerList = await peersRoute.GET(ownerRequest('http://localhost/api/nearby/peers'))
+      const peersBody = (await peerList.json()) as {
+        peers: { pairId: string; lastSession: { state: string } | null }[]
+      }
+      const peer = peersBody.peers.find((entry) => entry.pairId === 'pair-dev-run')
+      expect(peer?.lastSession?.state).toBe('done')
     } finally {
       held.server.stop()
       await bridge.close()
@@ -222,6 +247,56 @@ describe('GET /api/nearby/session', () => {
     expect(run.status).toBe(422)
   })
 
+  it('hosts a session on the port the OS granted and lists it as hosting (serve action)', async () => {
+    const { storePairKey } = await import('@/server/nearby/pair-keys')
+    pairDevice('dev-serve', 'Host phone')
+    storePairKey('key-dev-serve', 'pair-passphrase-for-the-host')
+    const started = await post({ action: 'start', pairId: 'pair-dev-serve', role: 'host' })
+    const { session } = (await started.json()) as { session: { id: string } }
+    const res = await post({ action: 'serve', sessionId: session.id })
+    expect(res.status).toBe(200)
+    const body = (await res.json()) as { port: number; session: { id: string; role: string } }
+    expect(body.port).toBeGreaterThan(1024)
+    expect(body.session.role).toBe('host')
+
+    // The sheet can see what this device is serving and on what port.
+    const listed = await H.GET(ownerRequest(URL_BASE))
+    const state = (await listed.json()) as {
+      hosting: { sessionId: string; peerLabel: string; port: number }[]
+    }
+    const entry = state.hosting.find((item) => item.sessionId === body.session.id)
+    expect(entry?.port).toBe(body.port)
+    expect(entry?.peerLabel).toBe('Host phone')
+    const stop = await post({ action: 'cancel', sessionId: body.session.id })
+    expect(stop.status).toBe(200)
+  })
+
+  it('refuses a session with a peer whose advertised version cannot be met (DISC-054)', async () => {
+    const { storePairKey } = await import('@/server/nearby/pair-keys')
+    const { discoveredPeersRepo } = await import('@learning-hub/db')
+    const { SERVICE_TYPE } = await import('@learning-hub/core')
+    pairDevice('dev-old', 'Old phone')
+    storePairKey('key-dev-old', 'pair-passphrase-for-the-old-one')
+    discoveredPeersRepo.upsertDiscoveredPeer({
+      instanceName: 'old-phone',
+      serviceType: SERVICE_TYPE,
+      transport: 'lan',
+      host: '127.0.0.1',
+      port: 4598,
+      txt: JSON.stringify({ did: 'dev-old', version: 0 }),
+      firstSeen: Date.now() - 60_000,
+      lastSeen: Date.now() - 30_000,
+      state: 'resolved',
+    })
+    const started = await post({ action: 'start', pairId: 'pair-dev-old', role: 'guest' })
+    const { session } = (await started.json()) as { session: { id: string } }
+    const res = await post({ action: 'run', sessionId: session.id })
+    expect(res.status).toBe(409)
+    const body = (await res.json()) as { code?: string; detail?: { behind?: string } }
+    expect(body.code).toBe('version_mismatch')
+    expect(body.detail?.behind).toBe('remote')
+  })
+
   it('answers pair_key_unavailable when this process does not hold the pair key', async () => {
     pairDevice('dev-nokey', 'No key phone')
     const res = await post({ action: 'start', pairId: 'pair-dev-nokey', role: 'guest' })
@@ -229,6 +304,74 @@ describe('GET /api/nearby/session', () => {
     const run = await post({ action: 'run', sessionId: session.id, host: '127.0.0.1', port: 4000 })
     expect(run.status).toBe(409)
     expect(((await run.json()) as { code?: string }).code).toBe('pair_key_unavailable')
+  })
+
+  it('answers peer_address_unknown when run has no address and no scan stored one', async () => {
+    const { storePairKey, clearPairKeys } = await import('@/server/nearby/pair-keys')
+    pairDevice('dev-noaddr', 'No address phone')
+    storePairKey('key-dev-noaddr', 'noaddr-pair-key-0123456789')
+    try {
+      const res = await post({ action: 'start', pairId: 'pair-dev-noaddr', role: 'guest' })
+      const { session } = (await res.json()) as { session: { id: string } }
+      const run = await post({ action: 'run', sessionId: session.id })
+      expect(run.status).toBe(409)
+      expect(((await run.json()) as { code?: string }).code).toBe('peer_address_unknown')
+    } finally {
+      clearPairKeys()
+    }
+  })
+
+  it('falls back to the address a past scan stored when run is given none', async () => {
+    const core = await import('@learning-hub/core')
+    const db = await import('@learning-hub/db')
+    const { createLanBridge } = await import('@/server/nearby/lan-bridge')
+    const { createHostSession } = await import('@/server/nearby/session-runner')
+    const { storePairKey, pairProofFor, clearPairKeys } = await import('@/server/nearby/pair-keys')
+    pairDevice('dev-cached', 'Cached phone')
+    storePairKey('key-dev-cached', 'cached-pair-key-0123456789')
+    const proof = pairProofFor('pair-dev-cached')!
+    const hostSession = new core.SyncSession({
+      id: proof.sessionId,
+      peerId: 'peer-host-cached',
+      transport: 'lan',
+      role: 'host',
+      recorder: { record: () => {} },
+    })
+    const host = createHostSession({
+      session: hostSession,
+      changeSet: db.backupAll(),
+      executor: db.createMergeBackupExecutor(),
+    })
+    const held: { server?: InstanceType<typeof core.LanSessionServer> } = {}
+    const bridge = createLanBridge((c) => held.server!.handleConnection(c))
+    const port = await bridge.listen()
+    held.server = new core.LanSessionServer({
+      sessionId: proof.sessionId,
+      sessionToken: proof.token,
+      handlers: host.handlers,
+      binder: bridge.binder,
+    })
+    held.server.start()
+    db.discoveredPeersRepo.upsertDiscoveredPeer({
+      instanceName: 'cached-phone',
+      serviceType: '_learninghub-sync._tcp',
+      host: '127.0.0.1',
+      port,
+      txt: JSON.stringify({ [core.TXT_KEY_DEVICE_ID]: 'dev-cached' }),
+      state: 'resolved',
+    })
+    try {
+      const res = await post({ action: 'start', pairId: 'pair-dev-cached', role: 'guest' })
+      const { session } = (await res.json()) as { session: { id: string } }
+      const run = await post({ action: 'run', sessionId: session.id })
+      const body = (await run.json()) as { ok: boolean; session: { state: string } }
+      expect(body.ok).toBe(true)
+      expect(body.session.state).toBe('done')
+    } finally {
+      held.server.stop()
+      await bridge.close()
+      clearPairKeys()
+    }
   })
 
   it('serves only an admitted host session, and cancel closes the listener and frees the slot', async () => {
@@ -294,21 +437,21 @@ describe('session queue (LSYN-050, LSYN-052, LSYN-061)', () => {
     expect(queuedBody.position).toBe(1)
 
     // The queue is visible to the UI while it waits.
-    const view = (await (await H.GET(new Request(URL_BASE))).json()) as {
+    const view = (await (await H.GET(ownerRequest(URL_BASE))).json()) as {
       queue: { running: string[]; waiting: { pairId: string; position: number | null }[] }
     }
     expect(view.queue.waiting.map((entry) => entry.pairId)).toContain(third.pairId)
     expect(view.queue.running).toContain(first.pairId)
 
     // Finishing one session starts the waiting device without another request from it.
-    const running = (await (await H.GET(new Request(URL_BASE))).json()) as {
+    const running = (await (await H.GET(ownerRequest(URL_BASE))).json()) as {
       sessions: { id: string; pairId: string }[]
     }
     const firstSession = running.sessions.find((session) => session.pairId === first.pairId)
     expect(firstSession).toBeTruthy()
     await post({ action: 'cancel', sessionId: firstSession?.id })
 
-    const after = (await (await H.GET(new Request(URL_BASE))).json()) as {
+    const after = (await (await H.GET(ownerRequest(URL_BASE))).json()) as {
       sessions: { pairId: string }[]
       queue: { waiting: { pairId: string }[] }
     }

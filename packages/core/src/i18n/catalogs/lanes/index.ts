@@ -49,6 +49,7 @@ import * as l8d from './l8d-platform'
 import * as a15 from './a15-settings-a11y'
 import * as a6st from './a6-scene-tasks'
 import * as a15t from './a15-route-titles'
+import * as a15n from './a15-announce'
 import * as a4d from './a4-link-display'
 import * as a15f from './a15-route-focus'
 import * as a6 from './a6-ambient-blocklist'
@@ -61,16 +62,21 @@ import * as l11bpub from './l11b-publish'
 import * as l11bcd from './l11b-card-draft'
 import * as l11bdc from './l11b-deck-color'
 import * as l11bdp from './l11b-deck-presets'
+import * as l11brs from './l11b-deck-reset'
 import * as l11brp from './l11b-card-reports'
 import * as l11bp from './l11b-deck-pause'
+import * as l5e from './l5e-principals'
 import * as l5d from './l5d-invites'
 import * as a16 from './a16-offline-stale'
+import * as a16s from './a16-shared-device'
 import * as l7rf from './l7-review-flow'
 import * as l11b from './l11b-calendar-feed'
 import * as a11w from './a11-weakness-history'
 import * as p1dp from './p1-designer-panels'
 import * as l11bn from './l11b-card-note'
 import * as a16m from './a16-maint'
+import * as a16o from './a16-offline-use'
+import * as l34 from './l34-card-browser-bulk'
 import * as l11br from './l11b-card-replace'
 import * as cap from './cap-capture-organize'
 import * as l7cn from './l7c-site-nav'
@@ -92,8 +98,18 @@ import * as l7d from './l7d-resurface'
 import * as l7f from './l7f-observed'
 
 import * as a7 from './a7-history-settings'
+import * as l11bsr from './l11b-share-reach'
+import * as l15sec from './l15-security-settings'
+import * as l15badm from './l15b-admin-console'
+import * as l11an from './l11-access-notice'
+import * as remedial from './remedial-panel'
+import * as rfgRetrieval from './rfg-retrieval-page'
+import * as quotesLib from './quotes-library'
 
 export const LANE_FILES = {
+  'l11b-share-reach': l11bsr,
+  'l15-security-settings': l15sec,
+  'l15b-admin-console': l15badm,
   'l1-editor-databases': l1,
   'l2-pages-graph': l2,
   'l2-pages-collab': l2c,
@@ -138,6 +154,7 @@ export const LANE_FILES = {
   'a15-settings-a11y': a15,
   'a6-scene-tasks': a6st,
   'a15-route-titles': a15t,
+  'a15-announce': a15n,
   'a4-link-display': a4d,
   'a15-route-focus': a15f,
   'a6-ambient-blocklist': a6,
@@ -147,6 +164,7 @@ export const LANE_FILES = {
   'l11b-card-versions': l11bv,
   'l11b-deck-color': l11bdc,
   'l11b-deck-presets': l11bdp,
+  'l11b-deck-reset': l11brs,
   'l11b-print': l11bpr,
   'l11b-publish': l11bpub,
   'l11b-card-draft': l11bcd,
@@ -155,8 +173,10 @@ export const LANE_FILES = {
   'l11b-daily-goal': l11bg,
   'a11-calibration-panel': a11m,
   'l11b-deck-pause': l11bp,
+  'l5e-principals': l5e,
   'l5d-invites': l5d,
   'a16-offline-stale': a16,
+  'a16-shared-device': a16s,
   'l7-review-flow': l7rf,
   'l11b-calendar-feed': l11b,
   'cap-capture-organize': cap,
@@ -181,6 +201,12 @@ export const LANE_FILES = {
   'a16-maint': a16m,
   'l4c-collab-status': l4cstatus,
   'a7-history-settings': a7,
+  'a16-offline-use': a16o,
+  'l34-card-browser-bulk': l34,
+  'l11-access-notice': l11an,
+  'remedial-panel': remedial,
+  'rfg-retrieval-page': rfgRetrieval,
+  'quotes-library': quotesLib,
 } as const
 
 export const LANE_EN: Record<string, string> = Object.assign(

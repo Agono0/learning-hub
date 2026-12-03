@@ -5,15 +5,15 @@
  */
 import { z } from 'zod'
 import { hashText } from '@learning-hub/core/history/snapshots'
-import { recordReviewApproval, reviewApprovalStatus } from '@learning-hub/db'
+import { getReviewRule, recordReviewApproval, reviewApprovalStatus } from '@learning-hub/db'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import {
-  LOCAL_ACTOR_ID,
   newId,
   pageAction,
   pageScope,
   refuse,
+  requirePageAccess,
   scopedPage,
 } from '../../pages/_collab'
 
@@ -22,13 +22,17 @@ const querySchema = z
   .strict()
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  // A member may read the state; the seat is checked by pageScope and the page below.
+  const principal = requirePrincipal(req, { allowMember: true })
   const workspaceId = pageScope(req)
   const query = readQuery(req, querySchema)
+  requirePageAccess(principal.actorId, workspaceId, query.pageId)
   const page = await pageAction(() => scopedPage(query.pageId, workspaceId))
   const versionHash = hashText(page.markdown)
   return Response.json({
     ok: true,
+    /** Who is asking, so the panel knows whether it is a reviewer. */
+    me: principal.actorId,
     versionHash,
     status: reviewApprovalStatus({ pageId: query.pageId, currentHash: versionHash }),
   })
@@ -45,17 +49,21 @@ const decideSchema = z
   .strict()
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  // A reviewer may be a member, not only the owner: their seat and their access to the page decide.
+  const principal = requirePrincipal(req, { allowMember: true })
   const workspaceId = pageScope(req)
   const input = await readJson(req, decideSchema)
+  requirePageAccess(principal.actorId, workspaceId, input.pageId)
   const page = await pageAction(() => scopedPage(input.pageId, workspaceId))
   const outcome = recordReviewApproval({
     id: newId('appr'),
     pageId: input.pageId,
     versionHash: hashText(page.markdown),
-    // The reviewer is the signed-in person (the collaboration actor), never the request body.
-    reviewerId: LOCAL_ACTOR_ID,
-    authorId: LOCAL_ACTOR_ID,
+    // The reviewer is the signed-in person, never a name from the request body.
+    reviewerId: principal.actorId,
+    // Pages carry no author column yet: the person who set the rule is the page's owner for the
+    // author check, and without a rule the refusal comes from the missing rule.
+    authorId: getReviewRule(input.pageId)?.createdBy ?? principal.actorId,
     decision: input.decision,
     comment: input.comment ?? null,
   })

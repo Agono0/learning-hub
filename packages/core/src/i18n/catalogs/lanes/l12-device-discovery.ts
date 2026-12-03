@@ -76,6 +76,8 @@ export const en: Record<string, string> = {
   'devices.discovery.peers.empty.body': 'Turn discovery on to look for nearby installs.',
   'devices.discovery.peers.empty.scanning':
     'Scanning. A device can take a few seconds to answer.',
+  'devices.discovery.peers.empty.unanswered':
+    'No device answered. This build can look for other devices, but it cannot answer a question yet, so the others cannot find it.',
   'devices.discovery.peer.address': 'Address',
   'devices.discovery.peer.unresolved': 'Not resolved yet',
   'devices.discovery.peer.lastSeen': 'Last seen',
@@ -105,7 +107,7 @@ export const en: Record<string, string> = {
   'settings.discovery.advertise.blockedByStealth': 'Stealth mode keeps advertising off.',
   'settings.discovery.instanceName.label': 'Device name on this network',
   'settings.discovery.instanceName.description':
-    'The name other devices show for this one. Up to 30 characters, and the same limit in every script.',
+    'The name other devices show for this one. Up to {max} characters, and the same limit in every script.',
   'settings.discovery.instanceName.placeholder': 'Use this device label',
   'settings.discovery.instanceName.saved': 'Saved.',
   'settings.discovery.instanceName.tooLong': 'Too long: {chars} characters, and the limit is {max}.',
@@ -213,6 +215,8 @@ export const ar: Record<string, string> = {
   'devices.discovery.peers.empty.title': 'لم يظهر أي جهاز بعد',
   'devices.discovery.peers.empty.body': 'فعّل البحث للعثور على النسخ القريبة.',
   'devices.discovery.peers.empty.scanning': 'جارٍ الفحص. قد يحتاج الجهاز بضع ثوانٍ ليجيب.',
+  'devices.discovery.peers.empty.unanswered':
+    'لم يستجب أي جهاز. هذه النسخة تبحث عن الأجهزة الأخرى لكنها لا تستجيب بعد، لذلك لا يمكنها أن تُوجد.',
   'devices.discovery.peer.address': 'العنوان',
   'devices.discovery.peer.unresolved': 'لم يُحدد بعد',
   'devices.discovery.peer.lastSeen': 'آخر ظهور',
@@ -241,7 +245,7 @@ export const ar: Record<string, string> = {
   'settings.discovery.advertise.blockedByStealth': 'وضع التخفي يبقي الإعلان متوقفاً.',
   'settings.discovery.instanceName.label': 'اسم الجهاز على هذه الشبكة',
   'settings.discovery.instanceName.description':
-    'الاسم الذي تعرضه الأجهزة الأخرى لهذا الجهاز. حتى 30 حرفاً، والحد نفسه في كل كتابة.',
+    'الاسم الذي تعرضه الأجهزة الأخرى لهذا الجهاز. حتى {max} حرفًا، والحد نفسه في كل كتابة.',
   'settings.discovery.instanceName.placeholder': 'استخدم اسم هذا الجهاز',
   'settings.discovery.instanceName.saved': 'تم الحفظ.',
   'settings.discovery.instanceName.tooLong': 'طويل جداً: {chars} حرفاً والحد {max}.',

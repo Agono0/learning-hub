@@ -34,9 +34,9 @@ const body = z
   .strict()
 
 export const POST = withRoute(async (req: Request, ctx: Context) => {
-  requirePrincipal(req)
+  requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.edit')
   const input = await readJson(req, body)
   return pageAction(() => Response.json(linkStoredMentions(workspaceId, id, input.items)))
 })
