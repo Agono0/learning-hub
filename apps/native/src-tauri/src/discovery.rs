@@ -37,6 +37,9 @@ const MAX_PACKET: usize = 9000;
 struct OpenSocket {
     socket: Arc<UdpSocket>,
     stop: Arc<AtomicBool>,
+    /// How many webview callers hold this socket open. Two panels can both ask for discovery, and
+    /// whichever closes first must not take the socket away from the other one.
+    holders: usize,
 }
 
 static OPEN: Mutex<Option<OpenSocket>> = Mutex::new(None);
@@ -47,6 +50,12 @@ pub struct DiscoveryPacket {
     pub bytes: Vec<u8>,
     /// The sender's address, for diagnostics only. It is never used as identity (DISC-073 rule 3).
     pub from: String,
+}
+
+/// What a close does to the holder count. The socket closes only when the last holder leaves, so one
+/// panel unmounting never stops discovery for the other.
+fn holders_after_close(holders: usize) -> usize {
+    holders.saturating_sub(1)
 }
 
 fn check_packet(len: usize) -> Result<(), String> {
@@ -62,7 +71,10 @@ fn check_packet(len: usize) -> Result<(), String> {
 #[tauri::command]
 pub fn discovery_open(app: AppHandle) -> Result<(), String> {
     let mut open = OPEN.lock().map_err(|_| "discovery state is poisoned".to_string())?;
-    if open.is_some() {
+    if let Some(current) = open.as_mut() {
+        // A second caller joins the socket the first one opened and gets the same one back, which is
+        // what makes two mounted panels harmless: one reader, one port, one stop flag.
+        current.holders += 1;
         return Ok(());
     }
     let socket = UdpSocket::bind((Ipv4Addr::UNSPECIFIED, 0))
@@ -94,7 +106,11 @@ pub fn discovery_open(app: AppHandle) -> Result<(), String> {
             }
         }
     });
-    *open = Some(OpenSocket { socket, stop });
+    *open = Some(OpenSocket {
+        socket,
+        stop,
+        holders: 1,
+    });
     Ok(())
 }
 
@@ -133,8 +149,17 @@ pub fn discovery_announce(packet: Vec<u8>) -> Result<(), String> {
 #[tauri::command]
 pub fn discovery_close() -> Result<(), String> {
     let mut open = OPEN.lock().map_err(|_| "discovery state is poisoned".to_string())?;
-    if let Some(current) = open.take() {
-        current.stop.store(true, Ordering::Relaxed);
+    let Some(current) = open.as_mut() else {
+        // Closing something that is not open is not an error: a panel that unmounts twice is fine.
+        return Ok(());
+    };
+    current.holders = holders_after_close(current.holders);
+    if current.holders > 0 {
+        // Another caller still holds it: discovery keeps running and this one just stops listening.
+        return Ok(());
+    }
+    if let Some(closing) = open.take() {
+        closing.stop.store(true, Ordering::Relaxed);
     }
     Ok(())
 }
@@ -152,6 +177,15 @@ mod tests {
     fn a_packet_over_the_limit_is_refused() {
         assert!(check_packet(MAX_PACKET).is_ok());
         assert!(check_packet(MAX_PACKET + 1).is_err());
+    }
+
+    #[test]
+    fn a_holder_count_never_closes_a_socket_another_caller_still_holds() {
+        // Two opens then one close leaves a holder, which is the case two mounted panels create.
+        assert_eq!(holders_after_close(2), 1);
+        // The last close ends it, and closing more times than opened cannot underflow.
+        assert_eq!(holders_after_close(1), 0);
+        assert_eq!(holders_after_close(0), 0);
     }
 
     #[test]

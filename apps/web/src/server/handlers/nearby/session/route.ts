@@ -56,6 +56,7 @@ import {
 } from '@/server/nearby/session-runner'
 import { pairProofFor } from '@/server/nearby/pair-keys'
 import { lastAddressForDevice } from '@/server/nearby/peer-address'
+import { recordMergedChangeSet } from '@/server/nearby/event-stream'
 import { ApiError, jsonError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '../access'
 
@@ -350,6 +351,9 @@ export const POST = withRoute(async (req: Request) => {
       executor: createMergeBackupExecutor(undefined, { onConflict: (c) => conflicts.push(c) }),
       localChangeSet: backupAll(),
       observedConflicts: () => conflicts,
+      onMerged: (changeSet) => {
+        recordMergedChangeSet({ changeSet, peerId: session.snapshot().peerId, at: Date.now() })
+      },
     })
     if (result.ok) resumeCaches.delete(session.snapshot().peerId)
     else resumeCaches.set(session.snapshot().peerId, { cache: resume, at: nowMs })
@@ -360,6 +364,7 @@ export const POST = withRoute(async (req: Request) => {
       counts: result.counts,
       surfaced: result.surfaced ?? [],
       error: result.error ?? null,
+      eventsError: result.eventsError ?? null,
     })
   }
 

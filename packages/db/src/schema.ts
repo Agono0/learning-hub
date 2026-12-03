@@ -10574,4 +10574,30 @@ export const syncSessions = table(
   ],
 )
 export type SyncSessionRow = typeof syncSessions.$inferSelect
+
+/**
+ * The local sync history-event stream (migration 424, spec 26 LSYN-030): an append-only log of
+ * what changed, read with a cursor. It names the table, the row and the columns; the record stays
+ * the only source of truth for the values.
+ */
+export const syncEvents = table(
+  'sync_events',
+  {
+    seq: integer('seq').primaryKey({ autoIncrement: true }),
+    id: text('id').notNull().unique(),
+    kind: text('kind').notNull(),
+    subjectTable: text('subject_table').notNull(),
+    subjectId: text('subject_id').notNull(),
+    /** JSON array of the column names that changed; empty when the event is "this row arrived". */
+    changed: text('changed').notNull().default('[]'),
+    peerId: text('peer_id'),
+    hlc: integer('hlc').notNull(),
+    at: integer('at').notNull(),
+  },
+  (t) => [
+    index('sync_events_at_idx').on(t.at),
+    index('sync_events_subject_idx').on(t.subjectTable, t.subjectId),
+  ],
+)
+export type SyncEventRow = typeof syncEvents.$inferSelect
 // ==== end lane L26 / spec 26 discovery additions ===============================

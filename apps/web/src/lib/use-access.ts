@@ -19,6 +19,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { ACCESS_CACHE_TTL_MS, isDowngrade } from '@learning-hub/core/workspace'
 import { roleRank } from '@learning-hub/core/access/index'
+import {
+  decideAccessChange,
+  type AccessChange,
+  type AccessSnapshot,
+} from '@learning-hub/core/permissions/downgrade'
+import type { ShareLevel } from '@learning-hub/core/pages/share-levels'
 import { apiGet } from '@/lib/transport'
 
 export interface AccessState {
@@ -60,8 +66,35 @@ export function applyAccess(
   }
 }
 
-export function useAccess(workspaceId: string, pageId?: string) {
+/**
+ * The level this answer amounts to, so a change can be compared on one scale. The route already
+ * answers a level for a page; a workspace answer carries only the role, and the role is what the
+ * level is derived from there.
+ */
+export function accessSnapshot(state: AccessState | null): AccessSnapshot | null {
+  if (!state?.role) return null
+  const level: ShareLevel =
+    state.role === 'owner'
+      ? 'full'
+      : state.canWrite
+        ? 'edit'
+        : state.role === 'commenter'
+          ? 'comment'
+          : 'view'
+  return { role: state.role, level }
+}
+
+export function useAccess(
+  workspaceId: string,
+  pageId?: string,
+  options: { editing?: boolean } = {},
+) {
+  const editing = options.editing ?? false
   const [state, setState] = useState<AccessState | null>(null)
+  const [change, setChange] = useState<AccessChange>(() =>
+    decideAccessChange({ before: null, after: null, editing: false }),
+  )
+  const before = useRef<AccessSnapshot | null>(null)
   const [announceDowngrade, setAnnounceDowngrade] = useState(false)
   const [keepDraft, setKeepDraft] = useState(false)
   const previous = useRef<AccessState | null>(null)
@@ -74,6 +107,11 @@ export function useAccess(workspaceId: string, pageId?: string) {
     if (previous.current?.role) query.set('since', previous.current.role)
     try {
       const next = await apiGet<AccessState>(`/api/me/access?${query.toString()}`)
+      // Rule 5: the same decision whether the answer came from a focus read or an invalidation, so
+      // the surface cannot behave differently depending on what woke it up.
+      const after = accessSnapshot(next)
+      setChange(decideAccessChange({ before: before.current, after, editing }))
+      before.current = after
       const applied = applyAccess(previous.current, next)
       previous.current = applied.state
       readAt.current = Date.now()
@@ -83,7 +121,7 @@ export function useAccess(workspaceId: string, pageId?: string) {
     } catch {
       // A failed read leaves the last answer in place; the next focus retries.
     }
-  }, [workspaceId, pageId])
+  }, [workspaceId, pageId, editing])
 
   useEffect(() => {
     void read()
@@ -107,6 +145,8 @@ export function useAccess(workspaceId: string, pageId?: string) {
     state,
     announceDowngrade,
     keepDraft,
+    /** What the screen should show and do about a narrowing: see `AccessDowngradeNotice`. */
+    change,
     refresh: read,
     dismissDowngrade: () => setAnnounceDowngrade(false),
   }
