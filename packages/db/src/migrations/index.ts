@@ -357,6 +357,7 @@ import { lessonProgressLearnerMigration } from './503-lesson-progress-learner'
 import { marketplaceModeratorsMigration } from './504-marketplace-moderators'
 // Renumbered 504 -> 505 -> 515: main took 504, 505 is chain B's reservation, 511-514 are #1072's.
 import { pageGrantsAndMembersMigration } from './515-page-grants-and-members'
+import { collabSessionsAndRoutingMigration } from './523-collab-sessions-and-routing'
 import { captureOrganizeMigration } from './524-capture-organize'
 import { plannerDayStoreMigration } from './525-planner-day-store'
 import { savedSearchScopeMigration } from './507-saved-search-scope'
@@ -755,6 +756,8 @@ export const MIGRATIONS: readonly Migration[] = [
   deckExportableMigration,
   siteNavRedirectsMigration,
   siteSearchNotFoundMigration,
+  // Collaboration sessions and notification routing (spec 09). Number 523.
+  collabSessionsAndRoutingMigration,
   captureOrganizeMigration,
   plannerDayStoreMigration,
   digestRunsMigration,
@@ -767,6 +770,7 @@ export const MIGRATIONS: readonly Migration[] = [
   deckPresetIdentityMigration,
   pageFooterHeaderDateMigration,
   featureFlagsMigration,
+  certificateLearnerKeyMigration,
   sessionNotesFollowupsMigration,
   formPrefillMigration,
   memberEndDateMigration,

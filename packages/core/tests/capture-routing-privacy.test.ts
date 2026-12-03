@@ -45,7 +45,7 @@ import {
   queueCounts,
   queueStorage,
   recentAttempts,
-  recordFailure,
+  recordDurableFailure,
   recordingAllowed,
   rejectionMessage,
   reportAbuse,
@@ -214,9 +214,9 @@ describe('queue durability', () => {
   it('parks a poison item at five attempts and keeps the queue moving', () => {
     let current = item('a')
     for (let i = 0; i < QUEUE_POISON_ATTEMPTS - 1; i += 1) {
-      current = recordFailure(current, 'offline').item
+      current = recordDurableFailure(current, 'offline').item
     }
-    const final = recordFailure(current, 'offline')
+    const final = recordDurableFailure(current, 'offline')
     expect(final.parked).toBe(true)
     expect(final.item.state).toBe('parked')
     expect(final.item.reason).toBe('offline')

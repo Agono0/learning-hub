@@ -96,8 +96,10 @@ describe('a shared link', () => {
   const link = (over: Partial<SharedCourseLink> = {}): SharedCourseLink => ({
     token: 'tok_1',
     courseId: 7,
+    sharedBy: 'owner-1',
     contentType: SHARE_CONTENT_TYPE,
     visibility: 'link',
+    createdAt: '2026-01-01T00:00:00.000Z',
     withdrawnAt: null,
     ...over,
   })
