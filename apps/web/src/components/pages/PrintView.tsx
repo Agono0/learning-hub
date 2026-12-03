@@ -2,19 +2,25 @@
 /**
  * Print view: a page (optionally with its sub-pages) laid out for paper or "Save as PDF".
  *
- * It reuses the read-only editor, so headings, callouts, math, diagrams and images look the
- * way they do on screen. The controls carry `print:hidden`; the browser's print dialog is
- * the only export step, so there is no second renderer to keep in step with the editor.
- * Each sub-page starts on a new sheet.
+ * The browser's print dialog is the only export step, so there is no second renderer to keep in
+ * step with the editor. The sheet rules come from the page's own print plan (DSG-9500, DSG-9501):
+ * one column whatever the page's width on screen, the page's name on the first sheet, its address
+ * at the foot of every sheet, and short blocks kept whole. The controls carry `print:hidden`.
  */
 import React, { useEffect, useMemo, useState } from 'react'
 import type { Page } from '@learning-hub/core/pages/index'
+import {
+  pageSheetAddress,
+  pageSheetCss,
+  pageSheetDirection,
+  type PageSheetArticle,
+  type SheetNumerals,
+} from '@learning-hub/core/pages/index'
 import { printOrder } from '@learning-hub/core/vault/index'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import { pagesRequest, type StoredPageDetail } from '@/lib/pages-api'
-import { LivePreviewEditor } from './editor/LivePreviewEditor'
-import { editorRenderers } from './editor/renderers'
+import { PagePrintSheet } from './PagePrintSheet'
 
 const btn = 'min-h-11 rounded-lg border border-neutral-300 px-3 py-2 dark:border-neutral-600'
 const field =
@@ -69,8 +75,27 @@ export function PrintView() {
     }
   }, [ids, workspaceId])
 
+  // Each page carries its own address and its own direction, so a stack of a page and its
+  // sub-pages puts each page's address on that page's sheets.
+  const sheets = useMemo<PageSheetArticle[]>(
+    () =>
+      loaded.map((p) => ({
+        address: pageSheetAddress(pages, p.id),
+        dir: pageSheetDirection(p.title, p.markdown),
+      })),
+    [loaded, pages],
+  )
+  const numerals: SheetNumerals =
+    useStoredSetting<string>('language.numerals') === 'arab' ? 'arab' : 'latn'
+  const pageNumberPattern = t('l11b.print.page')
+  const sheetCss = useMemo(
+    () => pageSheetCss(sheets, { pattern: pageNumberPattern, numerals }),
+    [sheets, pageNumberPattern, numerals],
+  )
+
   return (
-    <main className="mx-auto max-w-3xl p-4">
+    <main className="mx-auto max-w-3xl p-4 print:max-w-none print:p-0">
+      <style>{sheetCss}</style>
       <div className="mb-4 flex flex-wrap items-center gap-2 print:hidden">
         <h1 className="w-full text-2xl font-semibold">{t('vault.print.title')}</h1>
         <select
@@ -113,22 +138,15 @@ export function PrintView() {
       )}
       <div data-testid="print-sheets">
         {loaded.map((p, i) => (
-          <article
+          <PagePrintSheet
             key={p.id}
-            data-testid="print-sheet"
-            className={i === 0 ? '' : 'mt-8 print:mt-0 print:break-before-page'}
-          >
-            <h2 className="mb-3 text-3xl font-bold">{p.title || t('vault.untitled')}</h2>
-            <LivePreviewEditor
-              id={`print-${p.id}`}
-              label={p.title || t('vault.untitled')}
-              renderers={editorRenderers}
-              dir="auto"
-              value={p.markdown}
-              readOnly
-              onChange={() => undefined}
-            />
-          </article>
+            index={i}
+            title={p.title}
+            address={sheets[i]?.address ?? ''}
+            dir={sheets[i]?.dir ?? 'ltr'}
+            markdown={p.markdown}
+            startsSheet={i > 0}
+          />
         ))}
       </div>
     </main>

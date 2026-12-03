@@ -22,6 +22,7 @@ export const en: Record<string, string> = {
   'l11b.print.longcard':
     '{count, plural, one {one card is longer than a sheet and prints on a sheet of its own} other {# cards are longer than a sheet and print on sheets of their own}}',
   'l11b.print.image': 'image',
+  'l11b.print.pagesheet.empty': 'This page has no text, so the sheet carries only its name.',
 }
 
 export const ar: Record<string, string> = {
@@ -45,4 +46,5 @@ export const ar: Record<string, string> = {
   'l11b.print.longcard':
     '{count, plural, zero {لا بطاقات أطول من صفحة} one {بطاقة واحدة أطول من صفحة وتُطبع على صفحة خاصة} two {بطاقتان أطول من صفحة وتُطبعان على صفحتين خاصتين} few {# بطاقات أطول من صفحة وتُطبع كل واحدة على صفحة خاصة} many {# بطاقة أطول من صفحة وتُطبع كل واحدة على صفحة خاصة} other {# بطاقة أطول من صفحة وتُطبع كل واحدة على صفحة خاصة}}',
   'l11b.print.image': 'صورة',
+  'l11b.print.pagesheet.empty': 'لا نص في هذه الصفحة، فالورقة تحمل اسمها وحده.',
 }
