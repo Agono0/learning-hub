@@ -96,6 +96,8 @@ export function publishHostedChannelVersion(
     items: { id: string; content: Record<string, unknown> }[]
     changelog: string
     now?: string
+    /** The publisher's one-line update note (UPN-001), already prepared by the caller. */
+    note?: string | null
   },
   db: Db = getDb(),
 ): { ok: boolean; error?: string; manifest?: ChannelManifest } {
@@ -107,7 +109,7 @@ export function publishHostedChannelVersion(
       .get()
     if (!row) return { ok: false, error: `channel '${input.channelId}' is not hosted here` }
     const manifest = parseManifest(row.manifestJson)
-    const updated = publishUpdate(manifest, input.items, input.changelog, input.now)
+    const updated = publishUpdate(manifest, input.items, input.changelog, input.now, input.note ?? null)
     tx.update(shareChannelManifests)
       .set({ manifestJson: JSON.stringify(updated), updatedAt: new Date().toISOString() })
       .where(eq(shareChannelManifests.channelId, input.channelId))

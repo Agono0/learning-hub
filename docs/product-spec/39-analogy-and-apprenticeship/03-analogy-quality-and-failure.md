@@ -43,12 +43,12 @@ Boundary: spec 28 owns protege explanation and spec 21 owns tutoring. ELB-005 ow
 - **Repo placement:** `packages/core/src/analogy/structure-mapping-engine.ts` (`evaluateStructureMappingAttempt`, `structureMappingAttemptSchema`); tests `packages/core/tests/structure-mapping-engine.test.ts`.
 - **Dependencies:** APT-102.
 - **Acceptance:**
-  - [ ] Duplicate entity pairs are counted once.
-  - [ ] `entityAlignmentAccuracy` and `systematicityScore` never exceed 1 and 100.
-  - [ ] The attempt schema rejects two entries for the same base entity id.
+  - [x] Duplicate entity pairs are counted once.
+  - [x] `entityAlignmentAccuracy` and `systematicityScore` never exceed 1 and 100.
+  - [x] The attempt schema rejects two entries for the same base entity id.
 - **Test plan:** unit test with the same correct pair repeated four times; schema test for duplicates.
 - **Sources:** `packages/core/src/analogy/structure-mapping-engine.ts` (read, steps 1 to 3 of the evaluator and the zod schemas at the end); `apps/server/src/routes/cognitive.ts` (read, `postAnalogy`); `apps/mcp/src/tools/cognitive.ts` (read, `analogical_transfer`).
-- **Baseline:** [ ] no de-duplication in `structure-mapping-engine.ts`.
+- **Baseline:** [x] de-duplication by base entity id is in `evaluateStructureMappingAttempt` (`seenBaseEntities`) and tested in the APT-302 block; the earlier 'no de-duplication' mark was stale. The attempt schema uniqueness rule (`structureMappingAttemptSchema`, `entityMappings`) is added in this PR. The server route (`analogyEvaluateInputSchema`) and the MCP tool (`structureMappingAttemptSchema`) both import it from core, so the rule reaches both surfaces.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### APT-303 Schema text can be matched by copying

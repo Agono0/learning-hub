@@ -62,4 +62,18 @@ describe('recertification API', () => {
     expect((await R.POST(post({ action: 'stop', runId: out.run.id }))).status).toBe(409)
     expect((await R.POST(post({ action: 'stop', runId: 9999 }))).status).toBe(404)
   })
+
+  it('reports the run it just finished beside the preview', async () => {
+    const started = (await (await R.POST(post({ action: 'run' }))).json()) as {
+      run: { id: number; state: string }
+    }
+    expect(started.run.state).toBe('done')
+    const res = await R.GET(new Request(url))
+    expect(res.status).toBe(200)
+    const after = (await res.json()) as {
+      run: { id: number; state: string; counts: { failed: number } } | null
+    }
+    expect(after.run).toMatchObject({ id: started.run.id, state: 'done' })
+    expect(after.run!.counts.failed).toBe(1)
+  })
 })

@@ -86,9 +86,13 @@ describe('a converted dialog at mount', () => {
       <DeletePageDialog pageName="Alpha" onConfirm={vi.fn()} onCancel={onCancel} />,
     )
     await settle()
-    const dialog = screen.getByRole('dialog')
+    // DeletePageDialog is an alertdialog now that it sits on the shared ConfirmDialog, and the
+    // question it asks is its accessible name.
+    const dialog = screen.getByRole('alertdialog', { name: /Alpha/ })
     expectBackgroundInert(page, opener)
     expectFocusInside(dialog)
+    // Focus starts on Keep, not on Delete: Enter on the way in must not delete the page.
+    expect(document.activeElement?.textContent).toBe('Keep page')
     fireEvent.keyDown(document, { key: 'Escape' })
     expect(onCancel).toHaveBeenCalledTimes(1)
     view.unmount()

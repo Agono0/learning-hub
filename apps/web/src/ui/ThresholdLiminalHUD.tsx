@@ -82,7 +82,7 @@ export function ThresholdLiminalHUD({
               style={{ width: `${Math.min(100, Math.max(0, mimicryRiskScore))}%` }}
             />
           </div>
-          <div className="mt-1 text-[11px] text-secondary">
+          <div className="mt-1 text-11 text-secondary">
             {mimicryRiskScore > 0
               ? 'Vulnerable to surface formula reproduction without insight'
               : 'Authentic ontological transformation'}
@@ -104,7 +104,7 @@ export function ThresholdLiminalHUD({
               style={{ width: `${Math.min(100, Math.max(0, oscillationStability))}%` }}
             />
           </div>
-          <div className="mt-1 text-[11px] text-secondary">
+          <div className="mt-1 text-11 text-secondary">
             Equilibrium between intuitive doubt and formal schema
           </div>
         </div>
@@ -126,7 +126,7 @@ export function ThresholdLiminalHUD({
               style={{ width: `${Math.min(100, unlockedDownstreamCount * 25)}%` }}
             />
           </div>
-          <div className="mt-1 text-[11px] text-secondary">
+          <div className="mt-1 text-11 text-secondary">
             Downstream competencies unblocked in curriculum graph
           </div>
         </div>
@@ -142,7 +142,7 @@ export function ThresholdLiminalHUD({
           )}
           <div className="truncate">
             <div className="font-medium text-strong truncate">Liminal Navigation Guidance</div>
-            <div className="text-[11px] text-secondary truncate">{remediationSummary}</div>
+            <div className="text-11 text-secondary truncate">{remediationSummary}</div>
           </div>
         </div>
       </div>

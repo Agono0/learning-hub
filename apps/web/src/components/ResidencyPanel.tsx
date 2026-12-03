@@ -13,6 +13,7 @@ import { createTranslator } from '@learning-hub/core'
 import { Globe2, Lock } from 'lucide-react'
 import { Badge, Button, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
 import { WorkspaceRegionDialog } from '@/components/WorkspaceRegionDialog'
+import { RESIDENCY_COVERED_IDS, RESIDENCY_EXCEPTIONS } from '@learning-hub/core/admin/residency'
 import { apiGet } from '@/lib/transport'
 
 interface RegionRow {
@@ -88,9 +89,37 @@ export function ResidencyPanel({ locale = 'en' }: { locale?: string }) {
               {t(body.labelKey)}
               <span className="font-mono text-sm text-faint">({body.region})</span>
             </p>
+            <p className="mt-1 text-sm text-tertiary">
+              {t(`residency.jurisdiction.${body.region}`)}
+            </p>
             <p className="mt-2 text-sm text-tertiary">
               {body.assigned ? t('residency.row.assigned') : t('residency.row.chosen')}
             </p>
+          </section>
+
+          {/* DRS-002: what the pin covers, and what leaves the region with the reason, from the
+              module that owns the lists rather than a second copy in this file. */}
+          <section className="rounded-2xl border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/60 dark:bg-(--hub-panel)/40 p-5 backdrop-blur">
+            <h2 className="text-sm font-medium text-neutral-900 dark:text-neutral-100">
+              {t('residency.covered.title')}
+            </h2>
+            <ul className="mt-2 list-disc ps-5 text-sm text-secondary">
+              {RESIDENCY_COVERED_IDS.map((id) => (
+                <li key={id}>{t(`residency.covered.${id}`)}</li>
+              ))}
+            </ul>
+            <h2 className="mt-4 text-sm font-medium text-neutral-900 dark:text-neutral-100">
+              {t('residency.exceptions.title')}
+            </h2>
+            <ul className="mt-2 space-y-1 text-sm text-secondary">
+              {RESIDENCY_EXCEPTIONS.map((entry) => (
+                <li key={entry.id}>
+                  <span className="font-medium">{t(`residency.exception.${entry.id}.what`)}</span>
+                  {' - '}
+                  <span className="text-tertiary">{t(`residency.exception.${entry.id}.why`)}</span>
+                </li>
+              ))}
+            </ul>
           </section>
 
           <section className="rounded-2xl border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/60 dark:bg-(--hub-panel)/40 p-5 backdrop-blur">

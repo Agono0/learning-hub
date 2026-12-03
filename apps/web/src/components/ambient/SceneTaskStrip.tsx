@@ -113,7 +113,7 @@ export function SceneTaskStrip({ className = '' }: { className?: string }) {
         <h2 className="text-xs font-medium uppercase tracking-widest text-white/70">
           {t('ambient.tasks.title')}
         </h2>
-        <span className="text-[11px] text-white/50">
+        <span className="text-11 text-white/50">
           {t('ambient.tasks.progress', { done: strip.done, open: strip.open })}
         </span>
       </header>
@@ -177,7 +177,7 @@ export function SceneTaskStrip({ className = '' }: { className?: string }) {
       )}
 
       {strip.hidden > 0 ? (
-        <p className="mt-2 text-[11px] text-white/50">
+        <p className="mt-2 text-11 text-white/50">
           {t('ambient.tasks.hidden', { count: strip.hidden })}
         </p>
       ) : null}

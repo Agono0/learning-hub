@@ -19,7 +19,23 @@ import {
 import { Button, Callout } from '@/ui'
 import { FocusTrap } from '@/ui/FocusTrap'
 import { useModalOverlay } from '@/lib/modal-overlay'
-import { apiSend } from '@/lib/transport'
+import { apiSend, HubApiError } from '@/lib/transport'
+import { MAX_WORKSPACES } from '@learning-hub/core/workspaces'
+
+/**
+ * What the dialog says when the create is refused. A cap is not a transient failure: it is a fact
+ * about the account with a remedy, so it gets its own sentence with the number in it, taken from
+ * `MAX_WORKSPACES` rather than written into the copy. Every other refusal keeps the retry sentence.
+ */
+export function createFailureCopy(
+  error: unknown,
+  t: (key: string, vars?: Record<string, string>) => string,
+): string {
+  const code = error instanceof HubApiError ? error.code : undefined
+  return code === 'workspace_limit'
+    ? t('residency.create.limit', { limit: String(MAX_WORKSPACES) })
+    : t('residency.create.failed')
+}
 
 interface Props {
   locale?: string
@@ -52,8 +68,8 @@ export function WorkspaceRegionDialog({ locale = 'en', onCreated, onClose }: Pro
         { action: 'create', name: name.trim(), region: showPicker ? region : undefined },
       )
       onCreated({ id: res.workspace.id, region: res.workspace.region ?? region })
-    } catch {
-      setError(t('residency.create.failed'))
+    } catch (error) {
+      setError(createFailureCopy(error, t))
     } finally {
       setBusy(false)
     }

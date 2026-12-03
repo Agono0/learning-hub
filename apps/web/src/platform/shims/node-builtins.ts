@@ -33,6 +33,9 @@ export const basename = (p: string): string => p.split('/').pop() ?? ''
 export const extname = (p: string): string => /\.[^./]*$/.exec(p)?.[0] ?? ''
 // node:module
 export const createRequire = (): never => unavailable('module.createRequire')
+// node:dgram
+// Reached through the hub worker's handler registry (mDNS discovery); never executes in a browser.
+export const createSocket = (): never => unavailable('dgram.createSocket')
 // node:url
 export const pathToFileURL = (p: string): URL => new URL(`file://${p}`)
 export const fileURLToPath = (u: string | URL): string => new URL(u).pathname

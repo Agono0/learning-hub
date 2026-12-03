@@ -185,6 +185,7 @@ export function listCourses(learner: string, database?: LearningHubDB): CatalogC
     db
       .select({ courseId: certificates.courseId })
       .from(certificates)
+      .where(eq(certificates.userId, learner))
       .all()
       .map((c) => c.courseId),
   )
@@ -299,8 +300,14 @@ export function getCourseOverview(
     .where(eq(courseExamAttempts.courseId, courseId))
     .all().length
   const best = bestExamScore(db, courseId)
+  // Scoped by learner: a course can hold one certificate per learner, so a lookup by course alone
+  // would hand the first learner's certificate to the second (22.9 REL-1003).
   const issued =
-    db.select().from(certificates).where(eq(certificates.courseId, courseId)).get() ?? null
+    db
+      .select()
+      .from(certificates)
+      .where(and(eq(certificates.courseId, courseId), eq(certificates.userId, learner)))
+      .get() ?? null
   const rules = spec?.certificate ?? {
     minLessonCompletion: 1,
     requireFinalExam: true,
@@ -636,6 +643,7 @@ export function issueCertificate(
       .insert(certificates)
       .values({
         courseId,
+        userId: learner,
         code: certificateCode(),
         issuedAt: issuedAtNow,
         expiresAt: expiryFrom(issuedAtNow, validity?.months ?? null),

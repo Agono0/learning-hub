@@ -3,6 +3,8 @@ import type { Page, PageAnchors } from '@learning-hub/core/pages/index'
 export interface WorkspaceSummary {
   id: string
   name: string
+  /** Null while the workspace is live. The pages screen needs it to tell deleted from unavailable. */
+  deletedAt: number | null
 }
 export interface StoredPageDetail {
   page: Page

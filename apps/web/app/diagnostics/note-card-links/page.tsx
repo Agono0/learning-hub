@@ -165,7 +165,7 @@ export default function NoteCardLinksPage() {
                 </Callout>
               )}
               {fixed.record.length > 0 && (
-                <ul className="rounded-2xl border border-neutral-200 p-2 font-mono text-[11px] text-tertiary dark:border-(--hub-border)">
+                <ul className="rounded-2xl border border-neutral-200 p-2 font-mono text-11 text-tertiary dark:border-(--hub-border)">
                   {fixed.record.slice(0, 20).map((line) => (
                     <li key={line}>{line}</li>
                   ))}

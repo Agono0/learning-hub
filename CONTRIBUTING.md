@@ -26,14 +26,25 @@ your branch for you and `main`'s run after the merge is the first one. The comma
 npm run typecheck          # every workspace's tsc --noEmit
 npm run lint               # ESLint
 npm run format:check       # Prettier
-npm test                   # unit tests, all workspaces
-npm run test:e2e           # opaque-box E2E suite — see docs/TEST_INFRA.md
-npm run build              # production build
 ```
 
-`npm run check` chains the whole static set — typecheck, lint, the repo's guard scripts, spec and
-test hygiene, supply chain — and then the unit tests. Read the `check` script in `package.json`
-for the current list rather than a copy of it here; it grows.
+Tests run per workspace and per file, not from the root:
+
+```bash
+npm run test --workspace @learning-hub/web -- tests/<file>.test.ts
+```
+
+The E2E suite has its own layout and its own per-file form; `docs/TEST_INFRA.md` and
+`docs/working-on-this-repo.md` carry both, and neither is run from the root as a whole suite.
+
+What actually verifies a change here - the per-workspace typecheck, what a killed compiler means,
+and why a root `npx vitest run` on an `apps/web` file never loads that file - is in
+[`docs/verifying-your-work.md`](docs/verifying-your-work.md).
+
+The `check` script in `package.json` chains the whole static set — typecheck, lint, the repo's guard
+scripts, spec and test hygiene, supply chain — and then the unit tests. Read it there for the current
+list rather than a copy of it here; it grows. It is not the local gate: run the static three above
+plus the per-file tests that cover your change.
 
 A whole-tree typecheck does not fit on a 2 GB machine; `bash scripts/project-partition-tsc.sh`
 runs a measured scoped one, and a compiler killed at exit 137 is `did-not-fit`, never green. The
