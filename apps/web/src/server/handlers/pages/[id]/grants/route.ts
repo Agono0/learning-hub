@@ -16,6 +16,7 @@
  * and both keep the old and the new end in the page's change log.
  */
 import { z } from 'zod'
+import { PageGrantRefused } from '@learning-hub/core/access/inheritance'
 import {
   changePageGrant,
   countActiveGrantsForPrincipal,
@@ -131,12 +132,22 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
         : input.expiresAt !== undefined
           ? clampGrantEnd(input.expiresAt, now)
           : null
-    const grant = setPageGrant({
-      pageId,
-      principalId: input.principalId,
-      level,
-      expiresAt,
-    })
+    let grant
+    try {
+      grant = setPageGrant({ pageId, principalId: input.principalId, level, expiresAt })
+    } catch (error) {
+      // PRM-084: the refusal carries the code the client maps, and the parent so the dialog can
+      // point at the page the ceiling came from.
+      if (error instanceof PageGrantRefused) {
+        throw new ApiError(
+          409,
+          error.message,
+          { parentRole: error.parentRole, parentPageId: error.parentPageId },
+          error.code,
+        )
+      }
+      throw error
+    }
     return Response.json({ grant, ...grantView(pageId, now) }, { status: 201 })
   })
 })
