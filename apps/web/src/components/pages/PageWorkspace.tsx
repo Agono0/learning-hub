@@ -18,6 +18,7 @@ import { usePins } from './usePins'
 import { commandBus } from '@/lib/command-bus'
 import { acknowledgeEdit, noteSaveFailure, queueEdit } from '@/lib/sync-state'
 import { LinksPanel } from './LinksPanel'
+import { RelatedPanel } from './RelatedPanel'
 import { PageWorkflow } from './PageWorkflow'
 import { PageCopyMenu } from './PageCopyMenu'
 import { PageInsightsPanel } from './PageInsightsPanel'
@@ -1300,6 +1301,16 @@ export function PageWorkspace() {
                     pageId={detail.page.id}
                     onOpen={async (id) => {
                       if (await mayLeave()) void openPage(id)
+                    }}
+                  />
+                  <RelatedPanel
+                    workspaceId={workspaceId}
+                    pageId={detail.page.id}
+                    t={(key, params) => translator.t(key, params)}
+                    onOpen={(id) => {
+                      void (async () => {
+                        if (await mayLeave()) void openPage(id)
+                      })()
                     }}
                   />
                 </>

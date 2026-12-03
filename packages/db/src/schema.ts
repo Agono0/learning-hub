@@ -9699,6 +9699,44 @@ export const collabOps = table(
 export type CollabOpRow = typeof collabOps.$inferSelect
 
 /**
+ * A pinned relation between two pages (spec 04.36 PGS-473, migration 203). One row per pair:
+ * symmetric unless `oneWay`, in which case it reads from `pageId` to `otherId` only. Device-local
+ * and workspace-scoped; no page text lives here.
+ */
+export const pageRelations = table(
+  'page_relations',
+  {
+    workspaceId: text('workspace_id').notNull(),
+    pageId: text('page_id').notNull(),
+    otherId: text('other_id').notNull(),
+    oneWay: integer('one_way', { mode: 'boolean' }).notNull().default(false),
+    createdBy: text('created_by').notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.pageId, t.otherId] }),
+    index('page_relations_other_idx').on(t.otherId),
+  ],
+)
+export type PageRelationRow = typeof pageRelations.$inferSelect
+
+/** A related-panel row one person hid (spec 04.36 PGS-471 rule 5, migration 203). */
+export const relatedHidden = table(
+  'related_hidden',
+  {
+    workspaceId: text('workspace_id').notNull(),
+    userId: text('user_id').notNull(),
+    pageId: text('page_id').notNull(),
+    otherId: text('other_id').notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.pageId, t.otherId] })],
+)
+export type RelatedHiddenRow = typeof relatedHidden.$inferSelect
+/**
+
+
+/**
  * One time secrets (migration 325, specs 27.55 and 27.99, ENC-540 to ENC-549). One row per secret:
  * its read limit and count, its expiry, and when it was revoked, used or last read. `ciphertext` is
  * opaque to the service because the item key lives in the link fragment, and `owner_id` is the verified

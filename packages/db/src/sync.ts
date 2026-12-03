@@ -137,6 +137,8 @@ export const SKIP_TABLES = new Set([
   // Favorites (lane A3, migration 284): composite key, personal to the actor and device.
   'nav_pins',
   'note_tag_index',
+  'page_relations',
+  'related_hidden',
   'note_property_defs',
   'note_system_settings',
   'workspace_statuses',

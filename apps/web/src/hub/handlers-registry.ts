@@ -1595,6 +1595,13 @@ import * as a4LinksAmbiguousResolve from '../server/handlers/links/ambiguous/res
 add('links/ambiguous', a4LinksAmbiguous)
 add('links/ambiguous/resolve', a4LinksAmbiguousResolve)
 
+// L2: related pages panel and pinned relations (spec 04.36 PGS-470 to PGS-475).
+import * as relatedRoute from '../server/handlers/pages/[id]/related/route'
+import * as relatedHiddenRoute from '../server/handlers/pages/[id]/related/hidden/route'
+import * as relationsRoute from '../server/handlers/pages/[id]/relations/route'
+add('pages/[id]/related', relatedRoute)
+add('pages/[id]/related/hidden', relatedHiddenRoute)
+add('pages/[id]/relations', relationsRoute)
 // L6d: vector ink pages, strokes and pen presets (spec 18/01 INK-001/002; migrations 385-386).
 import * as inkStrokesRoute from '../server/handlers/ink/[ownerType]/[ownerId]/strokes/route'
 import * as inkPresetsRoute from '../server/handlers/ink/presets/route'
