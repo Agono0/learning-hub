@@ -108,6 +108,45 @@ function Row({ label, value }: { label: string; value: React.ReactNode }) {
   )
 }
 
+/**
+ * One section of this screen, and the boundary that keeps its failure inside it.
+ *
+ * Every value below comes from the same body, so a Report that is missing one field used to blank the whole screen —
+ * and a blank screen is the one answer a diagnostics page cannot give, because it cannot be told apart from "this
+ * deployment is broken". A section whose rows throw now costs its own card and says so; the rest still render.
+ */
+class SectionBoundary extends React.Component<
+  { children: React.ReactNode; message: string },
+  { failed: boolean }
+> {
+  state = { failed: false }
+
+  static getDerivedStateFromError() {
+    return { failed: true }
+  }
+
+  render() {
+    if (this.state.failed) {
+      return (
+        <p className="text-xs text-danger" role="status">
+          {this.props.message}
+        </p>
+      )
+    }
+    return this.props.children
+  }
+}
+
+/** The moment this report was measured, or a sentence that says it did not say — never a thrown Date. */
+function measuredLine(
+  when: ReturnType<typeof useAppFormatters>,
+  iso: string | undefined,
+): string {
+  const at = iso ? new Date(iso) : null
+  if (!at || Number.isNaN(at.getTime())) return 'at a time the report did not give'
+  return when.date(at, { dateStyle: 'medium', timeStyle: 'short' })
+}
+
 function Section({
   title,
   note,
@@ -121,7 +160,9 @@ function Section({
     <section className="panel space-y-2 p-4">
       <h2 className="text-sm font-semibold text-strong">{title}</h2>
       {note ? <p className="text-xs text-tertiary">{note}</p> : null}
-      {children}
+      <SectionBoundary message="This section could not be read from this machine's configuration. The rest of the page still shows what it could read.">
+        {children}
+      </SectionBoundary>
     </section>
   )
 }
@@ -142,6 +183,9 @@ export default function PlatformServerDiagnosticsPage() {
         title="Platform server"
         subtitle="What this server would do with the configuration it actually has: who a digest reaches, what a failed delivery does next, and what the guard refuses."
       />
+      {data ? (
+        <p className="text-xs text-tertiary">Measured {measuredLine(when, data.measuredAt)}.</p>
+      ) : null}
       {report.isPending ? (
         <p className="text-sm text-tertiary">Reading this machine's configuration…</p>
       ) : null}
@@ -152,10 +196,30 @@ export default function PlatformServerDiagnosticsPage() {
       ) : null}
 
       {data ? (
-        <>
+        <SectionBoundary message="The report could not be read far enough to draw its sections. The header above is what this page could confirm.">
+          <Sections data={data} when={when} />
+        </SectionBoundary>
+      ) : null}
+    </div>
+  )
+}
+
+/**
+ * The page body, in its own component so a report that throws while the sections are being built costs the sections
+ * and not the page. The header above it always paints.
+ */
+function Sections({
+  data,
+  when,
+}: {
+  data: Report
+  when: ReturnType<typeof useAppFormatters>
+}) {
+  return (
+    <>
           <Section
             title="Server"
-            note={`Measured ${when.date(new Date(data.measuredAt), { dateStyle: 'medium', timeStyle: 'short' })}. Host and port are resolved the way the headless server resolves them, so the source column says which of the three inputs won.`}
+            note="Host and port are resolved the way the headless server resolves them, so the source column says which of the three inputs won."
           >
             <Row label="Name and version" value={`${data.server.name} ${data.server.version}`} />
             <Row label="Bind" value={`${data.server.config.host}:${data.server.config.port}`} />
@@ -327,10 +391,6 @@ export default function PlatformServerDiagnosticsPage() {
               }
             />
           </Section>
-
-          <PlatformProbePanel />
-        </>
-      ) : null}
-    </div>
+    </>
   )
 }
