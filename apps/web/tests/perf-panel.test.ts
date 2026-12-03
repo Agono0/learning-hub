@@ -337,6 +337,18 @@ describe('a count in Arabic', () => {
     }
   })
 
+  // iso(n) on both sides of toBe would compare the helper with itself and prove nothing, so this
+  // guard writes the two characters out as escapes: U+2068 FIRST STRONG ISOLATE opens the numeral and
+  // U+2069 POP DIRECTIONAL ISOLATE closes it. If the translator ever stops isolating, this fails even
+  // though the two tests above would still pass.
+  it('puts the isolate marks around the numeral, not around the sentence', () => {
+    const t = translator('ar')
+    expect(t('l8e.perf.debt.routes', { count: 5 })).toBe('\u20685\u2069 مسارات')
+    expect(t('l8e.perf.thisPage.requests', { count: 5 })).toBe(
+      '\u20685\u2069 ملفات سكربت - قياس هذا المتصفح الآن.',
+    )
+  })
+
   it('still reads correctly in English', () => {
     const t = translator('en')
     expect(t('l8e.perf.debt.routes', { count: 1 })).toBe('1 route')
