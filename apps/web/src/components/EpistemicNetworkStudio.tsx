@@ -464,7 +464,7 @@ export function EpistemicNetworkStudio() {
                   <div className="text-xs font-semibold text-strong">
                     Moving Stanza Window Size (Siebert-Evenstone 2017)
                   </div>
-                  <div className="text-[11px] text-secondary">
+                  <div className="text-11 text-secondary">
                     Utterances within this temporal window share cognitive co-occurrence edges.
                   </div>
                 </div>
@@ -480,7 +480,7 @@ export function EpistemicNetworkStudio() {
                     className="w-28 accent-(--ac-strong)"
                   />
                   <Button onClick={handleRecomputeModel} disabled={loading}>
-                    <Sparkles className="h-4 w-4 mr-1.5" /> Recompute ENA
+                    <Sparkles className="h-4 w-4 me-1.5" /> Recompute ENA
                   </Button>
                 </div>
               </div>
@@ -494,7 +494,7 @@ export function EpistemicNetworkStudio() {
                         <span className="panel-inset font-bold text-strong px-2 py-0.5">
                           #{idx + 1} {utt.speaker}
                         </span>
-                        <span className="text-secondary text-[11px]">
+                        <span className="text-secondary text-11">
                           {utt.timestamp.slice(11, 19)}
                         </span>
                       </div>
@@ -504,7 +504,7 @@ export function EpistemicNetworkStudio() {
                           return (
                             <span
                               key={cId}
-                              className="px-2 py-0.5 rounded-full text-[10px] font-semibold text-white"
+                              className="px-2 py-0.5 rounded-full text-10 font-semibold text-white"
                               style={{ backgroundColor: code?.color || '#4f46e5' }}
                             >
                               {code?.label || cId}
@@ -518,14 +518,14 @@ export function EpistemicNetworkStudio() {
 
                     {/* Code Toggle Pills */}
                     <div className="pt-2 border-t border-neutral-200 dark:border-(--hub-border) flex flex-wrap items-center gap-1.5">
-                      <span className="text-[10px] text-secondary mr-1">Tag Codes:</span>
+                      <span className="text-10 text-secondary me-1">Tag Codes:</span>
                       {model.codes.map((code) => {
                         const isTagged = utt.appliedCodes.includes(code.id)
                         return (
                           <button
                             key={code.id}
                             onClick={() => handleToggleCodeOnUtterance(utt.id, code.id)}
-                            className={`px-2 py-0.5 rounded text-[10px] transition-colors ${
+                            className={`px-2 py-0.5 rounded text-10 transition-colors ${
                               isTagged
                                 ? 'bg-indigo-600 text-white font-semibold'
                                 : 'bg-neutral-200 dark:bg-(--hub-surface) text-secondary hover:text-strong'
@@ -562,12 +562,12 @@ export function EpistemicNetworkStudio() {
                     className="flex-1 rounded-md border border-neutral-200 dark:border-(--hub-border) bg-neutral-50 dark:bg-(--hub-sunken) px-3 py-1.5 text-xs text-strong"
                   />
                   <Button onClick={handleAddUtterance}>
-                    <Plus className="h-3.5 w-3.5 mr-1" /> Add
+                    <Plus className="h-3.5 w-3.5 me-1" /> Add
                   </Button>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                  <span className="text-[10px] text-secondary mr-1">Initial Codes:</span>
+                  <span className="text-10 text-secondary me-1">Initial Codes:</span>
                   {model.codes.map((code) => {
                     const isSelected = selectedCodesForNew.includes(code.id)
                     return (
@@ -578,7 +578,7 @@ export function EpistemicNetworkStudio() {
                             isSelected ? prev.filter((id) => id !== code.id) : [...prev, code.id],
                           )
                         }
-                        className={`px-2 py-0.5 rounded text-[10px] transition-colors ${
+                        className={`px-2 py-0.5 rounded text-10 transition-colors ${
                           isSelected
                             ? 'bg-blue-600 text-white font-semibold'
                             : 'bg-neutral-100 dark:bg-(--hub-surface) text-secondary hover:text-strong'
@@ -611,7 +611,7 @@ export function EpistemicNetworkStudio() {
                 <table className="w-full text-center text-xs">
                   <thead className="bg-neutral-100 dark:bg-(--hub-surface) text-strong border-b border-neutral-200 dark:border-(--hub-border)">
                     <tr>
-                      <th className="p-2 text-left font-semibold">Code / Mechanism</th>
+                      <th className="p-2 text-start font-semibold">Code / Mechanism</th>
                       {model.codes.map((c) => (
                         <th key={c.id} className="p-2 font-semibold">
                           {c.label.slice(0, 10)}..
@@ -625,7 +625,7 @@ export function EpistemicNetworkStudio() {
                         key={rowCode.id}
                         className="border-b border-neutral-100 dark:border-(--hub-border) hover:bg-neutral-50 dark:hover:bg-(--hub-sunken)"
                       >
-                        <td className="p-2 text-left font-medium text-strong flex items-center gap-1.5">
+                        <td className="p-2 text-start font-medium text-strong flex items-center gap-1.5">
                           <span
                             className="h-2 w-2 rounded-full"
                             style={{ backgroundColor: rowCode.color }}
@@ -675,11 +675,11 @@ export function EpistemicNetworkStudio() {
                         </div>
                         <div className="grid grid-cols-2 gap-2 mt-2 pt-2 border-t border-neutral-200 dark:border-(--hub-border)">
                           <div>
-                            <span className="text-[10px] text-secondary block">Degree</span>
+                            <span className="text-10 text-secondary block">Degree</span>
                             <span className="font-bold text-strong">{metric.degree} / 5</span>
                           </div>
                           <div>
-                            <span className="text-[10px] text-secondary block">Strength</span>
+                            <span className="text-10 text-secondary block">Strength</span>
                             <span className="font-bold text-strong">{metric.strength}</span>
                           </div>
                         </div>
@@ -711,16 +711,16 @@ export function EpistemicNetworkStudio() {
                 <div className="absolute inset-x-0 top-1/2 h-px bg-neutral-300 dark:bg-neutral-700" />
 
                 {/* Axis Labels */}
-                <div className="absolute top-2 left-1/2 -translate-x-1/2 text-[10px] font-semibold text-secondary">
+                <div className="absolute top-2 left-1/2 -translate-x-1/2 text-10 font-semibold text-secondary">
                   + Metacognitive Regulation (Dim 2)
                 </div>
-                <div className="absolute bottom-2 left-1/2 -translate-x-1/2 text-[10px] font-semibold text-secondary">
+                <div className="absolute bottom-2 left-1/2 -translate-x-1/2 text-10 font-semibold text-secondary">
                   - Habitual Routine
                 </div>
-                <div className="absolute right-2 top-1/2 -translate-y-1/2 text-[10px] font-semibold text-secondary">
+                <div className="absolute right-2 top-1/2 -translate-y-1/2 text-10 font-semibold text-secondary">
                   + Formal Theory (Dim 1)
                 </div>
-                <div className="absolute left-2 top-1/2 -translate-y-1/2 text-[10px] font-semibold text-secondary">
+                <div className="absolute left-2 top-1/2 -translate-y-1/2 text-10 font-semibold text-secondary">
                   - Empirical Execution
                 </div>
 
@@ -747,7 +747,7 @@ export function EpistemicNetworkStudio() {
                               : 'bg-neutral-400 border-white'
                         }`}
                       />
-                      <span className="text-[10px] font-bold text-strong whitespace-nowrap mt-1 bg-white/90 dark:bg-neutral-900/90 px-1 rounded shadow-xs">
+                      <span className="text-10 font-bold text-strong whitespace-nowrap mt-1 bg-white/90 dark:bg-neutral-900/90 px-1 rounded shadow-xs">
                         {pt.label}
                       </span>
                     </div>
@@ -785,7 +785,7 @@ export function EpistemicNetworkStudio() {
                         {pt.x}, {pt.y > 0 ? '+' : ''}
                         {pt.y})
                       </span>
-                      <span className="text-[11px] italic">
+                      <span className="text-11 italic">
                         Density: {Math.round(pt.networkDensity * 100)}%
                       </span>
                     </div>
@@ -810,7 +810,7 @@ export function EpistemicNetworkStudio() {
 
               {model.subtractiveGaps.length === 0 ? (
                 <div className="rounded-lg bg-emerald-50 dark:bg-emerald-950/20 p-4 border border-emerald-200 dark:border-emerald-800 text-xs text-status-success-text dark:text-status-success-text">
-                  <CheckCircle2 className="h-4 w-4 inline mr-1.5" />
+                  <CheckCircle2 className="h-4 w-4 inline me-1.5" />
                   No substantial epistemic gaps detected! Network mirrors expert benchmark
                   synthesis.
                 </div>
@@ -828,7 +828,7 @@ export function EpistemicNetworkStudio() {
                         <Badge tone="warning">Gap: +{Math.round(gap.gapMagnitude * 100)}%</Badge>
                       </div>
 
-                      <div className="panel-inset grid grid-cols-2 gap-4 text-[11px] p-2.5">
+                      <div className="panel-inset grid grid-cols-2 gap-4 text-11 p-2.5">
                         <div>
                           <span className="text-secondary block">Learner Co-occurrence Weight</span>
                           <span className="font-bold text-strong">{gap.learnerWeight}</span>
@@ -839,7 +839,7 @@ export function EpistemicNetworkStudio() {
                         </div>
                       </div>
 
-                      <div className="rounded bg-indigo-50/60 dark:bg-indigo-950/20 p-2.5 border border-indigo-200 dark:border-indigo-900/40 text-[11px]">
+                      <div className="rounded bg-indigo-50/60 dark:bg-indigo-950/20 p-2.5 border border-indigo-200 dark:border-indigo-900/40 text-11">
                         <div className="font-semibold text-ac-text dark:text-indigo-300 mb-0.5 flex items-center gap-1">
                           <Lightbulb className="h-3.5 w-3.5" /> Remedial Synthesis Directive:
                         </div>

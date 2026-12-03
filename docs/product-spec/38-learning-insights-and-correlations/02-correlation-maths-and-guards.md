@@ -75,10 +75,10 @@ Header: read on branch `docs/product-spec-1`. Template: `../00-entry-template.md
 - **Repo placement:** `packages/core/src/insights.ts` (`strengthOf`, the `direction` expression).
 - **Dependencies:** LSI-201.
 - **Acceptance:**
-  - [ ] r of 0.04 gives direction `none`; r of 0.06 gives `positive`.
-  - [ ] r of 0.3 gives `notable`; r of 0.5 gives `strong`; r of 0.29 gives `weak`.
-  - [ ] A `none` direction never emits a strength word.
+  - [x] r of 0.04 gives direction `none`; r of 0.06 gives `positive`.
+  - [x] r of 0.3 gives `notable`; r of 0.5 gives `strong`; r of 0.29 gives `weak`.
+  - [x] A `none` direction never emits a strength word.
 - **Test plan:** table-driven unit test on boundary values; since `strengthOf` is not exported, test through `computeLearningInsights` or export it.
 - **Sources:** `packages/core/src/insights.ts`; read.
-- **Baseline:** [x] `strengthOf` and direction in `packages/core/src/insights.ts`; boundary tests [ ] not present in `packages/core/tests/insights.test.ts`.
+- **Baseline:** [x] `strengthOf` and direction in `packages/core/src/insights.ts`. Boundary tests added in `packages/core/tests/learning-insights.test.ts` (LSI-203 block): direction is now `directionOf`, exported; the dead-zone and strength cut points are pinned. The entry's test path `insights.test.ts` is stale; the file is `learning-insights.test.ts`.
 - **Arabic and RTL:** the strength words are English literals; localization is LSI-501.

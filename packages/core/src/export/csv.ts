@@ -12,7 +12,7 @@
  * The reader lives in `../import/csv.ts`; the two are tested together so a
  * file this module writes is a file that module can read back.
  */
-import type { ExportableNote } from './markdown'
+import { notePropertiesForExport, type ExportableNote } from './markdown'
 
 /** Quote one cell per RFC 4180. `null`/`undefined` become an empty cell. */
 export function csvQuoteCell(value: unknown): string {
@@ -55,8 +55,9 @@ export const NOTES_CSV_COLUMNS = [
 
 /**
  * Property columns are prefixed so a user property named "id" or "title"
- * cannot collide with a fixed column. The prefix is part of the format and the
- * importer strips it back off.
+ * cannot collide with a fixed column. The prefix is part of the format: the
+ * notes reader (`../import/notes-csv.ts`) strips it back off when the file
+ * comes home, so a round trip keeps the property's own name.
  */
 export const PROPERTY_COLUMN_PREFIX = 'property:'
 
@@ -71,15 +72,16 @@ export const PROPERTY_COLUMN_PREFIX = 'property:'
  */
 export function notesToCsv(notes: readonly ExportableNote[]): string {
   const propertyKeys = new Set<string>()
-  for (const note of notes) {
-    for (const key of Object.keys(note.fields ?? {})) propertyKeys.add(key)
+  const propertiesByNote = notes.map((note) => notePropertiesForExport(note))
+  for (const properties of propertiesByNote) {
+    for (const key of Object.keys(properties)) propertyKeys.add(key)
   }
   const propertyColumns = [...propertyKeys].sort()
   const header = [
     ...NOTES_CSV_COLUMNS,
     ...propertyColumns.map((k) => `${PROPERTY_COLUMN_PREFIX}${k}`),
   ]
-  const rows = notes.map((note) => [
+  const rows = notes.map((note, index) => [
     note.id,
     note.title,
     note.fields?.source_folder ?? '',
@@ -88,7 +90,7 @@ export function notesToCsv(notes: readonly ExportableNote[]): string {
     note.createdAt ?? '',
     note.updatedAt ?? '',
     note.content,
-    ...propertyColumns.map((key) => note.fields?.[key] ?? ''),
+    ...propertyColumns.map((key) => propertiesByNote[index]?.[key] ?? ''),
   ])
   return withBom(toCsv(header, rows))
 }

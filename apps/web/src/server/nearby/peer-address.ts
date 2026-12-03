@@ -1,39 +1,36 @@
 /**
- * The last known address of a paired device (spec 26 DISC-005, DISC-009 rule 5, LSYN-006).
+ * The last address a past scan stored for a paired device (spec 26 DISC-005, DISC-009 rule 5,
+ * LSYN-006).
  *
- * A scan is not the only way to reach a device that is already paired: multicast can be blocked on
- * a network while the two devices still see each other, so a sync has to be able to use the address
- * the pair was last seen at. Two sources, live first:
- *
- * 1. what this process's scan currently resolves (fresh, but only while a scan is running);
- * 2. what a past scan stored in `discovered_peers` (survives restarts; may be stale).
- *
- * A cached address is a candidate, never a fact: the session dials it and reports honestly when
- * nothing answers. Nothing here authorizes anything (DISC-073 rule 3).
+ * This is the fallback for `run` when the caller did not pass an address. The normal path is the
+ * client: the device learns the host and port from native discovery and passes them. This lookup
+ * reads `discovered_peers`, which survives a restart but can be stale, and nothing on the web
+ * server writes it yet, so it often answers null. A cached address is a candidate, never a fact:
+ * the session dials it and reports honestly when nothing answers. Nothing here authorizes anything
+ * (DISC-073 rule 3).
  */
+import { TXT_KEY_DEVICE_ID } from '@learning-hub/core'
 import { discoveredPeersRepo } from '@learning-hub/db'
-import { discoveryService } from './discovery-singleton'
 
 export interface PeerAddress {
   host: string
   port: number
-  /** The protocol version the peer advertised, when a scan saw one (DISC-054). */
+  /** The protocol version the peer advertised in its sighting, when it carried one (DISC-054). */
   version?: number
-  /** Where the address came from: a running scan, a stored sighting, or the caller itself. */
-  source: 'live' | 'cache' | 'given'
 }
 
-function addressFrom(txt: string): string | null {
+function deviceIdFrom(txt: string): string | null {
   try {
-    const parsed = JSON.parse(txt) as { did?: unknown }
-    return typeof parsed.did === 'string' && parsed.did.length > 0 ? parsed.did : null
+    const parsed = JSON.parse(txt) as Record<string, unknown>
+    const value = parsed[TXT_KEY_DEVICE_ID]
+    return typeof value === 'string' && value.length > 0 ? value : null
   } catch {
     return null
   }
 }
 
 /** The version a stored sighting carried, when it carried one. */
-function cachedVersion(txt: string): number | undefined {
+function versionFrom(txt: string): number | undefined {
   try {
     const parsed = JSON.parse(txt) as { version?: unknown }
     return typeof parsed.version === 'number' ? parsed.version : undefined
@@ -42,26 +39,15 @@ function cachedVersion(txt: string): number | undefined {
   }
 }
 
-/** The address to dial for one paired device, or null when nothing is known. */
+/** The stored address for one paired device (newest sighting first), or null when none is known. */
 export function lastAddressForDevice(deviceId: string): PeerAddress | null {
   const wanted = deviceId.trim()
   if (!wanted) return null
-  const live = discoveryService
-    .view()
-    .peers.find((peer) => peer.deviceId === wanted && peer.host && peer.port)
-  if (live?.host && live.port) {
-    return { host: live.host, port: live.port, version: live.version, source: 'live' }
-  }
-  const cached = discoveredPeersRepo
+  const row = discoveredPeersRepo
     .listDiscoveredPeers()
-    .find((row) => addressFrom(row.txt) === wanted && row.host && row.port)
-  if (cached?.host && cached.port) {
-    return {
-      host: cached.host,
-      port: cached.port,
-      version: cachedVersion(cached.txt),
-      source: 'cache',
-    }
-  }
-  return null
+    .find((r) => deviceIdFrom(r.txt) === wanted && r.host && r.port)
+  if (!row?.host || !row.port) return null
+  const host = row.host.endsWith('.') ? row.host.slice(0, -1) : row.host
+  const version = versionFrom(row.txt)
+  return version === undefined ? { host, port: row.port } : { host, port: row.port, version }
 }

@@ -17,8 +17,6 @@ import {
   type DiscoveryPacketTransport,
   type DiscoveryState,
 } from '@learning-hub/core'
-import { discoveredPeersRepo, peerIdentityRepo } from '@learning-hub/db'
-import { SERVICE_TYPE } from '@learning-hub/core'
 import { createMdnsTransport } from './mdns-transport'
 
 export interface DiscoveryView {
@@ -44,26 +42,8 @@ export interface DiscoveryServiceOptions {
 
 const ADVERTISING_UNAVAILABLE = 'no LAN listener is running to advertise'
 
-/** A lost peer's row is kept this long, so the sheet can show it went away, then it is pruned. */
-const LOST_PEER_RETENTION_MS = 7 * 24 * 60 * 60_000
-
-function advertisedDeviceId(): string {
-  try {
-    return peerIdentityRepo.getPeerIdentity()?.deviceId ?? 'unadvertised'
-  } catch {
-    return 'unadvertised'
-  }
-}
-
 export interface DiscoveryService {
   view(): DiscoveryView
-  /**
-   * Points the SRV record at a listener that is actually running and turns advertising on
-   * (DISC-009 rule 5). The listener binds first; this is the second half of that order.
-   */
-  serveOn(port: number, instanceName: string): DiscoveryView
-  /** Goodbye first, then stop advertising; the listener closes after this. */
-  stopServing(): DiscoveryView
   /** Starts a scan; a scan already running is restarted, never stacked (DISC-010 rule 6). */
   start(instanceName: string): Promise<DiscoveryView>
   stop(): DiscoveryView
@@ -83,14 +63,13 @@ export function sortDiscoveredPeers(peers: readonly DiscoveredPeer[]): Discovere
 export function createDiscoveryService(options: DiscoveryServiceOptions = {}): DiscoveryService {
   const peers = new Map<string, DiscoveredPeer>()
   let state: DiscoveryState = 'idle'
-  let listeningPort: number | null = null
   let error: string | null = null
   let controller: DiscoveryController | null = null
 
   const view = (): DiscoveryView => ({
     state,
-    advertising: listeningPort !== null,
-    advertisingUnavailable: listeningPort === null ? ADVERTISING_UNAVAILABLE : null,
+    advertising: false,
+    advertisingUnavailable: ADVERTISING_UNAVAILABLE,
     peers: sortDiscoveredPeers([...peers.values()].filter((peer) => peer.state !== 'lost')),
     error,
   })
@@ -111,22 +90,18 @@ export function createDiscoveryService(options: DiscoveryServiceOptions = {}): D
           },
         })
 
-    // Our own stable id goes in the TXT record, so a peer can match this advertisement to the
-    // device it paired with (DISC-034 rule 2). Best effort: a process without a database still
-    // scans, it just cannot be recognised yet.
-    const deviceId = advertisedDeviceId()
     const service: AdvertisedService = {
       instanceName: instanceName.trim().slice(0, 30) || 'this device',
       // No listener is bound yet, so the port is a placeholder that advertising never publishes.
       port: 0,
       hostName: 'this-device.local.',
       addresses: [],
-      txt: { version: 1, capabilities: [], deviceId },
+      txt: { version: 1, capabilities: [], deviceId: 'unadvertised' },
     }
 
     const next = new DiscoveryController({
       service,
-      deviceId,
+      deviceId: 'unadvertised',
       transport,
       interfaces: () => ['wifi'],
       now: options.now,
@@ -135,34 +110,10 @@ export function createDiscoveryService(options: DiscoveryServiceOptions = {}): D
     next.onEvent((event) => {
       if (event.type === 'found' || event.type === 'resolved') {
         peers.set(event.peer.fqdn, event.peer)
-        // Keep what the scan saw, so a paired device still has an address after a restart and
-        // after the sheet stops scanning (DISC-005). A row is a candidate, never trust.
-        try {
-          discoveredPeersRepo.upsertDiscoveredPeer({
-            instanceName: event.peer.instanceName,
-            serviceType: SERVICE_TYPE,
-            transport: 'lan',
-            host: event.peer.host ?? null,
-            port: event.peer.port ?? null,
-            txt: JSON.stringify({ did: event.peer.deviceId ?? '' }),
-            firstSeen: event.peer.firstSeenMs,
-            lastSeen: event.peer.lastSeenMs,
-            state: event.peer.state === 'resolved' ? 'resolved' : 'found',
-          })
-        } catch {
-          // A storage failure must not stop a scan; the live list still works.
-        }
       } else if (event.type === 'lost') {
         // The event carries the name, not the peer: drop every fqdn that showed that name.
         for (const [key, peer] of peers) {
           if (peer.instanceName === event.instanceName) peers.delete(key)
-        }
-        // The stored sighting stays, marked lost, so a cached address is never mistaken for a live
-        // one and the row can be pruned later (DISC-004 rule 3, DISC-005 rule 4).
-        try {
-          discoveredPeersRepo.markPeerLost(SERVICE_TYPE, event.instanceName)
-        } catch {
-          // A storage failure must not stop a scan.
         }
       }
       state = next.currentState
@@ -174,36 +125,15 @@ export function createDiscoveryService(options: DiscoveryServiceOptions = {}): D
     view,
     async start(instanceName: string): Promise<DiscoveryView> {
       error = null
-      // Scans write sightings, so they also clear the ones that went away long ago.
-      try {
-        discoveredPeersRepo.pruneLostPeers(Date.now() - LOST_PEER_RETENTION_MS)
-      } catch {
-        // Pruning is housekeeping: a failure here must not stop the scan.
-      }
       if (!controller) controller = build(instanceName)
       controller.start('continuous')
       // A transport that could not open a socket leaves its message here: that is the honest state.
       state = error ? 'error' : controller.currentState
       return view()
     },
-    serveOn(port: number, instanceName: string): DiscoveryView {
-      if (!controller) controller = build(instanceName)
-      if (!error) state = controller.currentState
-      controller.setServicePort(port)
-      controller.setAdvertising(true)
-      listeningPort = port
-      state = controller.currentState
-      return view()
-    },
-    stopServing(): DiscoveryView {
-      controller?.setAdvertising(false)
-      listeningPort = null
-      return view()
-    },
     stop(): DiscoveryView {
       controller?.stop()
       controller = null
-      listeningPort = null
       state = 'idle'
       return view()
     },

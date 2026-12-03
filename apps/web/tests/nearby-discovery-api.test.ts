@@ -6,14 +6,7 @@
  * a recording fake, so nothing here touches a network.
  */
 import { describe, expect, it, vi } from 'vitest'
-import { mkdtempSync } from 'node:fs'
-import { tmpdir } from 'node:os'
-import { join } from 'node:path'
 import { buildResponse, serviceRecords } from '@learning-hub/core'
-
-// A scan now stores what it saw, so this test owns a throwaway database like the other nearby
-// tests do; nothing here may touch the developer database.
-process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-nearby-discovery-')), 't.db')
 
 const h = vi.hoisted(() => ({
   sent: [] as Uint8Array[],
@@ -45,6 +38,28 @@ vi.mock('@/server/nearby/discovery-singleton', async () => {
   }
 })
 
+/**
+ * A principal, mocked at the seam the nearby routes share: `server/handlers/nearby/access.ts` calls
+ * lib/auth's requirePrincipal, and since #1663 that resolves a real session or key rather than
+ * treating "no credentials" as the local owner. The success cases below therefore carry a session
+ * cookie; a request without one is refused with the same 401 the real resolver throws, so the
+ * refusal case still exercises the guard instead of a mock's default.
+ */
+const SESSION_COOKIE = 'lh_session=test'
+vi.mock('@/lib/auth', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('@/lib/auth')>()
+  const { ApiError } = await import('@/lib/api')
+  return {
+    ...actual,
+    requirePrincipal: (req: Request) => {
+      if (!(req.headers.get('cookie') ?? '').includes(SESSION_COOKIE)) {
+        throw new ApiError(401, 'Sign in to continue', undefined, 'auth_required')
+      }
+      return { actorId: 'member-1', isOwner: true, via: 'session', workspaceId: null, role: 'owner' }
+    },
+  }
+})
+
 type Route = typeof import('@/server/handlers/nearby/discovery/route')
 const URL_BASE = 'http://localhost/api/nearby/discovery'
 let route: Route
@@ -59,7 +74,7 @@ function post(body: unknown, headers: Record<string, string> = {}) {
     H.POST(
       new Request(URL_BASE, {
         method: 'POST',
-        headers: { 'content-type': 'application/json', ...headers },
+        headers: { 'content-type': 'application/json', cookie: SESSION_COOKIE, ...headers },
         body: JSON.stringify(body),
       }),
     ),
@@ -85,7 +100,7 @@ describe('POST /api/nearby/discovery', () => {
     const res = await H.POST(
       new Request(URL_BASE, {
         method: 'POST',
-        headers: { 'content-type': 'application/json' },
+        headers: { 'content-type': 'application/json', cookie: SESSION_COOKIE },
         body: JSON.stringify({ action: 'start', instanceName: 'Study desktop' }),
       }),
     )
@@ -106,7 +121,9 @@ describe('POST /api/nearby/discovery', () => {
     expect(h.inbound).toBeTruthy()
     h.inbound?.(peerAnswer('Kitchen laptop'))
 
-    const list = (await (await H.GET(new Request(URL_BASE))).json()) as {
+    const list = (await (
+      await H.GET(new Request(URL_BASE, { headers: { cookie: SESSION_COOKIE } }))
+    ).json()) as {
       discovery: { peers: { instanceName: string; state: string; port?: number }[] }
     }
     const peer = list.discovery.peers.find((entry) => entry.instanceName === 'Kitchen laptop')
@@ -122,11 +139,14 @@ describe('POST /api/nearby/discovery', () => {
 
   it('answers 503 when the socket cannot open, and says why', async () => {
     const H = await load()
+    // A scan left running by an earlier case would be restarted rather than opened, and a restart
+    // cannot fail on the socket, so stop first and make this case start from idle.
+    await post({ action: 'stop' })
     h.failNext = true
     const res = await H.POST(
       new Request(URL_BASE, {
         method: 'POST',
-        headers: { 'content-type': 'application/json' },
+        headers: { 'content-type': 'application/json', cookie: SESSION_COOKIE },
         body: JSON.stringify({ action: 'start', instanceName: 'Study desktop' }),
       }),
     )
@@ -140,39 +160,5 @@ describe('POST /api/nearby/discovery', () => {
       new Request(URL_BASE, { headers: { authorization: 'Bearer something' } }),
     )
     expect(res.status).toBe(401)
-  })
-
-  it('prunes sightings that went away long ago when a scan starts', async () => {
-    const { discoveredPeersRepo } = await import('@learning-hub/db')
-    const { SERVICE_TYPE } = await import('@learning-hub/core')
-    const longAgo = Date.now() - 10 * 24 * 60 * 60_000
-    discoveredPeersRepo.upsertDiscoveredPeer({
-      instanceName: 'gone-long-ago',
-      serviceType: SERVICE_TYPE,
-      transport: 'lan',
-      host: '192.168.1.44',
-      port: 5000,
-      txt: '{}',
-      firstSeen: longAgo,
-      lastSeen: longAgo,
-      state: 'lost',
-    })
-    discoveredPeersRepo.upsertDiscoveredPeer({
-      instanceName: 'gone-recently',
-      serviceType: SERVICE_TYPE,
-      transport: 'lan',
-      host: '192.168.1.45',
-      port: 5001,
-      txt: '{}',
-      firstSeen: Date.now() - 1_000,
-      lastSeen: Date.now() - 1_000,
-      state: 'lost',
-    })
-    await post({ action: 'start', instanceName: 'pruner' })
-    const names = discoveredPeersRepo
-      .listDiscoveredPeers({ includeLost: true })
-      .map((row) => row.instanceName)
-    expect(names).not.toContain('gone-long-ago')
-    expect(names).toContain('gone-recently')
   })
 })

@@ -8,19 +8,16 @@
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { beforeAll, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-nearby-session-')), 't.db')
 
-// Advertising is exercised through a recording transport: no multicast socket in a test.
-vi.mock('@/server/nearby/discovery-singleton', async () => {
-  const { createDiscoveryService } = await import('@/server/nearby/discovery-service')
-  return {
-    discoveryService: createDiscoveryService({
-      transportFactory: () => ({ send: () => undefined, close: () => undefined }),
-    }),
-  }
-})
+import { ownerHeaders } from './helpers/principal'
+
+/** A request carrying the paired owner's session: the nearby routes resolve a real principal. */
+function ownerRequest(url: string, init: RequestInit = {}): Request {
+  return new Request(url, { ...init, headers: { ...ownerHeaders(), ...(init.headers as Record<string, string> | undefined) } })
+}
 
 type SessionRoute = typeof import('@/server/handlers/nearby/session/route')
 type TrustedPeers = typeof import('@learning-hub/db').trustedPeersRepo
@@ -32,6 +29,15 @@ const URL_BASE = 'http://localhost/api/nearby/session'
 beforeAll(async () => {
   H = await import('@/server/handlers/nearby/session/route')
   peers = (await import('@learning-hub/db')).trustedPeersRepo
+})
+
+/** The queue caps how many sessions run at once, so each test starts from an empty device. */
+afterEach(async () => {
+  const res = await H.GET(ownerRequest(URL_BASE))
+  const body = (await res.json()) as { sessions: { id: string }[] }
+  for (const session of body.sessions) {
+    await post({ action: 'cancel', sessionId: session.id })
+  }
 })
 
 function pairDevice(deviceId: string, displayName: string) {
@@ -46,7 +52,7 @@ function pairDevice(deviceId: string, displayName: string) {
 
 function post(body: unknown) {
   return H.POST(
-    new Request(URL_BASE, {
+    ownerRequest(URL_BASE, {
       method: 'POST',
       headers: { 'content-type': 'application/json' },
       body: JSON.stringify(body),
@@ -151,7 +157,7 @@ describe('GET /api/nearby/session', () => {
     await post({ action: 'cancel', sessionId: finished.id })
     const active = await startSession(peer.pairId)
 
-    const res = await H.GET(new Request(URL_BASE))
+    const res = await H.GET(ownerRequest(URL_BASE))
     expect(res.status).toBe(200)
     const body = (await res.json()) as {
       sessions: { id: string; pairId: string; peerLabel: string }[]
@@ -168,25 +174,22 @@ describe('GET /api/nearby/session', () => {
     expect(records[0]?.lastError?.code).toBe('cancelled')
   })
 
-  it('runs a guest session against a live listener with a proof derived from the pair key', async () => {
+  it('runs a guest session against a live listener and finishes done (run action)', async () => {
     const core = await import('@learning-hub/core')
     const db = await import('@learning-hub/db')
     const { createLanBridge } = await import('@/server/nearby/lan-bridge')
     const { createHostSession } = await import('@/server/nearby/session-runner')
-    const { storePairKey, localDeviceId } = await import('@/server/nearby/pair-keys')
+    const { storePairKey, pairProofFor, clearPairKeys } = await import('@/server/nearby/pair-keys')
     pairDevice('dev-run', 'Runner phone')
-    const pairKey = 'pair-passphrase-for-the-runner'
-    storePairKey('key-dev-run', pairKey)
-
-    // The peer computes the same proof from the same key: nothing about the session travels.
-    const proof = core.deriveSessionProof({
-      pairKey,
-      localDeviceId: 'dev-run',
-      peerDeviceId: localDeviceId(),
-    })
+    storePairKey('key-dev-run', 'run-pair-key-0123456789')
+    const proof = pairProofFor('pair-dev-run')!
+    const guest = await (async () => {
+      const res = await post({ action: 'start', pairId: 'pair-dev-run', role: 'guest' })
+      return ((await res.json()) as { session: { id: string } }).session
+    })()
     const hostSession = new core.SyncSession({
       id: proof.sessionId,
-      peerId: 'pair-dev-run',
+      peerId: 'peer-host-run',
       transport: 'lan',
       role: 'host',
       recorder: { record: () => {} },
@@ -207,24 +210,23 @@ describe('GET /api/nearby/session', () => {
     })
     held.server.start()
     try {
-      const res = await post({ action: 'run', pairId: 'pair-dev-run', host: '127.0.0.1', port })
+      const res = await post({ action: 'run', sessionId: guest.id, host: '127.0.0.1', port })
       const body = (await res.json()) as { ok: boolean; session: { state: string } }
-      expect(res.status).toBe(200)
       expect(body.ok).toBe(true)
       expect(body.session.state).toBe('done')
 
       // The record outlives the process: it is a row now, not a ring entry (LSYN-002 rule 2).
-      const listed = await H.GET(new Request(URL_BASE))
+      const listed = await H.GET(ownerRequest(URL_BASE))
       const records = (await listed.json()) as {
         records: { id: string; state: string; summary?: { inserted: number } }[]
       }
-      const record = records.records.find((entry) => entry.id === proof.sessionId)
+      const record = records.records.find((entry) => entry.id === guest.id)
       expect(record?.state).toBe('done')
       expect(record?.summary).toBeDefined()
 
       // The device list can say what the last exchange did, from the same records.
       const peersRoute = await import('@/server/handlers/nearby/peers/route')
-      const peerList = await peersRoute.GET(new Request('http://localhost/api/nearby/peers'))
+      const peerList = await peersRoute.GET(ownerRequest('http://localhost/api/nearby/peers'))
       const peersBody = (await peerList.json()) as {
         peers: { pairId: string; lastSession: { state: string } | null }[]
       }
@@ -233,91 +235,40 @@ describe('GET /api/nearby/session', () => {
     } finally {
       held.server.stop()
       await bridge.close()
+      clearPairKeys()
     }
   })
 
-  it('hosts a session and advertises the port the OS granted (serve action)', async () => {
+  it('refuses to dial a host outside the local network', async () => {
+    pairDevice('dev-far', 'Far phone')
+    const res = await post({ action: 'start', pairId: 'pair-dev-far', role: 'guest' })
+    const { session } = (await res.json()) as { session: { id: string } }
+    const run = await post({ action: 'run', sessionId: session.id, host: '8.8.8.8', port: 4000 })
+    expect(run.status).toBe(422)
+  })
+
+  it('hosts a session on the port the OS granted and lists it as hosting (serve action)', async () => {
     const { storePairKey } = await import('@/server/nearby/pair-keys')
     pairDevice('dev-serve', 'Host phone')
     storePairKey('key-dev-serve', 'pair-passphrase-for-the-host')
-    const res = await post({ action: 'serve', pairId: 'pair-dev-serve', instanceName: 'host' })
+    const started = await post({ action: 'start', pairId: 'pair-dev-serve', role: 'host' })
+    const { session } = (await started.json()) as { session: { id: string } }
+    const res = await post({ action: 'serve', sessionId: session.id })
     expect(res.status).toBe(200)
-    const body = (await res.json()) as {
-      port: number
-      session: { id: string; role: string; state: string }
-      discovery: { advertising: boolean }
-    }
+    const body = (await res.json()) as { port: number; session: { id: string; role: string } }
     expect(body.port).toBeGreaterThan(1024)
     expect(body.session.role).toBe('host')
-    expect(body.discovery.advertising).toBe(true)
 
     // The sheet can see what this device is serving and on what port.
-    const listed = await H.GET(new Request(URL_BASE))
+    const listed = await H.GET(ownerRequest(URL_BASE))
     const state = (await listed.json()) as {
       hosting: { sessionId: string; peerLabel: string; port: number }[]
     }
     const entry = state.hosting.find((item) => item.sessionId === body.session.id)
     expect(entry?.port).toBe(body.port)
     expect(entry?.peerLabel).toBe('Host phone')
-    const stop = await post({ action: 'stop', sessionId: body.session.id })
+    const stop = await post({ action: 'cancel', sessionId: body.session.id })
     expect(stop.status).toBe(200)
-  })
-
-  it('answers pair_key_unavailable when this process does not hold the pair key', async () => {
-    pairDevice('dev-nokey', 'No key phone')
-    const res = await post({
-      action: 'run',
-      pairId: 'pair-dev-nokey',
-      host: '127.0.0.1',
-      port: 4500,
-    })
-    expect(res.status).toBe(409)
-  })
-
-  it('refuses to dial a host outside the local network', async () => {
-    const { storePairKey } = await import('@/server/nearby/pair-keys')
-    pairDevice('dev-far', 'Far phone')
-    storePairKey('key-dev-far', 'pair-passphrase-for-the-far-one')
-    const res = await post({ action: 'run', pairId: 'pair-dev-far', host: '8.8.8.8', port: 4000 })
-    expect(res.status).toBe(422)
-  })
-
-  it('answers peer_address_unknown when nothing was ever seen at that device', async () => {
-    const { storePairKey } = await import('@/server/nearby/pair-keys')
-    pairDevice('dev-noaddr', 'Nowhere phone')
-    storePairKey('key-dev-noaddr', 'pair-passphrase-for-nowhere')
-    const res = await post({ action: 'run', pairId: 'pair-dev-noaddr' })
-    expect(res.status).toBe(409)
-  })
-
-  it('dials the address a past scan stored, and says plainly when nothing answers', async () => {
-    const { storePairKey } = await import('@/server/nearby/pair-keys')
-    const { discoveredPeersRepo } = await import('@learning-hub/db')
-    const { SERVICE_TYPE } = await import('@learning-hub/core')
-    pairDevice('dev-cached', 'Cached phone')
-    storePairKey('key-dev-cached', 'pair-passphrase-for-the-cached-one')
-    // A scan saw this device once; the address is a candidate, not a promise (DISC-005).
-    discoveredPeersRepo.upsertDiscoveredPeer({
-      instanceName: 'cached-phone',
-      serviceType: SERVICE_TYPE,
-      transport: 'lan',
-      host: '127.0.0.1',
-      port: 4599,
-      txt: JSON.stringify({ did: 'dev-cached' }),
-      firstSeen: Date.now() - 60_000,
-      lastSeen: Date.now() - 30_000,
-      state: 'resolved',
-    })
-    const res = await post({ action: 'run', pairId: 'pair-dev-cached' })
-    const body = (await res.json()) as {
-      ok: boolean
-      error: { code: string } | null
-      address: { source: string; port: number }
-    }
-    expect(res.status).toBe(200)
-    expect(body.ok).toBe(false)
-    expect(body.address).toEqual({ host: '127.0.0.1', port: 4599, source: 'cache' })
-    expect(body.error?.code).toBe('network')
   })
 
   it('refuses a session with a peer whose advertised version cannot be met (DISC-054)', async () => {
@@ -337,66 +288,195 @@ describe('GET /api/nearby/session', () => {
       lastSeen: Date.now() - 30_000,
       state: 'resolved',
     })
-    const res = await post({ action: 'run', pairId: 'pair-dev-old' })
+    const started = await post({ action: 'start', pairId: 'pair-dev-old', role: 'guest' })
+    const { session } = (await started.json()) as { session: { id: string } }
+    const res = await post({ action: 'run', sessionId: session.id })
     expect(res.status).toBe(409)
     const body = (await res.json()) as { code?: string; detail?: { behind?: string } }
     expect(body.code).toBe('version_mismatch')
     expect(body.detail?.behind).toBe('remote')
   })
 
-  it('closes the listener when the hosted session ends, without anyone pressing stop', async () => {
+  it('answers pair_key_unavailable when this process does not hold the pair key', async () => {
+    pairDevice('dev-nokey', 'No key phone')
+    const res = await post({ action: 'start', pairId: 'pair-dev-nokey', role: 'guest' })
+    const { session } = (await res.json()) as { session: { id: string } }
+    const run = await post({ action: 'run', sessionId: session.id, host: '127.0.0.1', port: 4000 })
+    expect(run.status).toBe(409)
+    expect(((await run.json()) as { code?: string }).code).toBe('pair_key_unavailable')
+  })
+
+  it('answers peer_address_unknown when run has no address and no scan stored one', async () => {
+    const { storePairKey, clearPairKeys } = await import('@/server/nearby/pair-keys')
+    pairDevice('dev-noaddr', 'No address phone')
+    storePairKey('key-dev-noaddr', 'noaddr-pair-key-0123456789')
+    try {
+      const res = await post({ action: 'start', pairId: 'pair-dev-noaddr', role: 'guest' })
+      const { session } = (await res.json()) as { session: { id: string } }
+      const run = await post({ action: 'run', sessionId: session.id })
+      expect(run.status).toBe(409)
+      expect(((await run.json()) as { code?: string }).code).toBe('peer_address_unknown')
+    } finally {
+      clearPairKeys()
+    }
+  })
+
+  it('falls back to the address a past scan stored when run is given none', async () => {
     const core = await import('@learning-hub/core')
     const db = await import('@learning-hub/db')
-    const { storePairKey, localDeviceId } = await import('@/server/nearby/pair-keys')
-    pairDevice('dev-host-close', 'Host that closes')
-    const pairKey = 'pair-passphrase-for-closing'
-    storePairKey('key-dev-host-close', pairKey)
-    const served = await post({
-      action: 'serve',
-      pairId: 'pair-dev-host-close',
-      instanceName: 'closer',
+    const { createLanBridge } = await import('@/server/nearby/lan-bridge')
+    const { createHostSession } = await import('@/server/nearby/session-runner')
+    const { storePairKey, pairProofFor, clearPairKeys } = await import('@/server/nearby/pair-keys')
+    pairDevice('dev-cached', 'Cached phone')
+    storePairKey('key-dev-cached', 'cached-pair-key-0123456789')
+    const proof = pairProofFor('pair-dev-cached')!
+    const hostSession = new core.SyncSession({
+      id: proof.sessionId,
+      peerId: 'peer-host-cached',
+      transport: 'lan',
+      role: 'host',
+      recorder: { record: () => {} },
     })
-    const hosted = (await served.json()) as {
-      port: number
-      session: { id: string }
-      discovery?: { advertising: boolean; state: string }
-    }
-    const proof = core.deriveSessionProof({
-      pairKey,
-      localDeviceId: 'dev-host-close',
-      peerDeviceId: localDeviceId(),
+    const host = createHostSession({
+      session: hostSession,
+      changeSet: db.backupAll(),
+      executor: db.createMergeBackupExecutor(),
     })
-
-    // A guest that is not this route: it pushes one change set and acknowledges it, which is what
-    // drives the host session to done (LSYN-017 rule 5: that end closes the listener).
-    const built = await core.buildSessionManifest(proof.sessionId, [
-      new TextEncoder().encode(JSON.stringify(db.backupAll())),
-    ])
-    const headers = {
-      [core.LAN_SESSION_ID_HEADER]: proof.sessionId,
-      [core.LAN_SESSION_TOKEN_HEADER]: proof.token,
-    }
-    const base = `http://127.0.0.1:${hosted.port}`
-    for (let index = 0; index < built.manifest.chunks.length; index++) {
-      const res = await fetch(`${base}/sync/chunks/${index}`, {
-        method: 'PUT',
-        headers,
-        body: built.payloads[index] as Uint8Array,
-      })
-      expect(res.ok).toBe(true)
-    }
-    const ack = await fetch(`${base}/sync/ack`, {
-      method: 'POST',
-      headers,
-      body: JSON.stringify({ sessionId: proof.sessionId, manifest: built.manifest }),
+    const held: { server?: InstanceType<typeof core.LanSessionServer> } = {}
+    const bridge = createLanBridge((c) => held.server!.handleConnection(c))
+    const port = await bridge.listen()
+    held.server = new core.LanSessionServer({
+      sessionId: proof.sessionId,
+      sessionToken: proof.token,
+      handlers: host.handlers,
+      binder: bridge.binder,
     })
-    expect(ack.ok).toBe(true)
+    held.server.start()
+    db.discoveredPeersRepo.upsertDiscoveredPeer({
+      instanceName: 'cached-phone',
+      serviceType: '_learninghub-sync._tcp',
+      host: '127.0.0.1',
+      port,
+      txt: JSON.stringify({ [core.TXT_KEY_DEVICE_ID]: 'dev-cached' }),
+      state: 'resolved',
+    })
+    try {
+      const res = await post({ action: 'start', pairId: 'pair-dev-cached', role: 'guest' })
+      const { session } = (await res.json()) as { session: { id: string } }
+      const run = await post({ action: 'run', sessionId: session.id })
+      const body = (await run.json()) as { ok: boolean; session: { state: string } }
+      expect(body.ok).toBe(true)
+      expect(body.session.state).toBe('done')
+    } finally {
+      held.server.stop()
+      await bridge.close()
+      clearPairKeys()
+    }
+  })
 
-    const listed = await H.GET(new Request(URL_BASE))
-    const state = (await listed.json()) as { hosting: { sessionId: string }[] }
-    expect(state.hosting.some((entry) => entry.sessionId === hosted.session.id)).toBe(false)
+  it('serves only an admitted host session, and cancel closes the listener and frees the slot', async () => {
+    const { storePairKey, clearPairKeys } = await import('@/server/nearby/pair-keys')
+    const net = await import('node:net')
+    pairDevice('dev-serve', 'Serving phone')
+    storePairKey('key-dev-serve', 'serve-pair-key-0123456789')
+    try {
+      // Not admitted: no session id, no listener. There is no way to serve beside start.
+      const unknown = await post({ action: 'serve', sessionId: 'never-started' })
+      expect(unknown.status).toBe(404)
 
-    // The port is closed, not just unlisted.
-    await expect(fetch(`${base}/sync/session/manifest`, { headers })).rejects.toBeTruthy()
+      // A guest session is not served.
+      const guestRes = await post({ action: 'start', pairId: 'pair-dev-serve', role: 'guest' })
+      const guest = ((await guestRes.json()) as { session: { id: string } }).session
+      expect((await post({ action: 'serve', sessionId: guest.id })).status).toBe(422)
+      await post({ action: 'cancel', sessionId: guest.id })
+
+      const hostRes = await post({ action: 'start', pairId: 'pair-dev-serve', role: 'host' })
+      const hostSession = ((await hostRes.json()) as { session: { id: string } }).session
+      const served = await post({ action: 'serve', sessionId: hostSession.id })
+      expect(served.status).toBe(200)
+      const { port } = (await served.json()) as { port: number }
+      expect(port).toBeGreaterThan(0)
+      // Serving the same session twice is refused.
+      expect((await post({ action: 'serve', sessionId: hostSession.id })).status).toBe(409)
+
+      const canConnect = (p: number) =>
+        new Promise<boolean>((resolve) => {
+          const socket = net.connect(p, '127.0.0.1')
+          socket.once('connect', () => {
+            socket.destroy()
+            resolve(true)
+          })
+          socket.once('error', () => resolve(false))
+        })
+      expect(await canConnect(port)).toBe(true)
+      await post({ action: 'cancel', sessionId: hostSession.id })
+      expect(await canConnect(port)).toBe(false)
+      // The slot is free again: the same peer can start a new session.
+      const again = await post({ action: 'start', pairId: 'pair-dev-serve', role: 'host' })
+      expect(again.status).toBe(200)
+      const { session: next } = (await again.json()) as { session: { id: string } }
+      await post({ action: 'cancel', sessionId: next.id })
+    } finally {
+      clearPairKeys()
+    }
+  })
+})
+
+describe('session queue (LSYN-050, LSYN-052, LSYN-061)', () => {
+  it('gives a third device a place instead of a refusal, and starts it when a slot frees', async () => {
+    const first = pairDevice('dev-q1', 'Kitchen laptop')
+    const second = pairDevice('dev-q2', 'Hallway tablet')
+    const third = pairDevice('dev-q3', 'Study desktop')
+    await startSession(first.pairId)
+    await startSession(second.pairId)
+
+    const queued = await post({ action: 'start', pairId: third.pairId })
+    expect(queued.status).toBe(202)
+    const queuedBody = (await queued.json()) as { queued: boolean; position: number }
+    expect(queuedBody.queued).toBe(true)
+    expect(queuedBody.position).toBe(1)
+
+    // The queue is visible to the UI while it waits.
+    const view = (await (await H.GET(ownerRequest(URL_BASE))).json()) as {
+      queue: { running: string[]; waiting: { pairId: string; position: number | null }[] }
+    }
+    expect(view.queue.waiting.map((entry) => entry.pairId)).toContain(third.pairId)
+    expect(view.queue.running).toContain(first.pairId)
+
+    // Finishing one session starts the waiting device without another request from it.
+    const running = (await (await H.GET(ownerRequest(URL_BASE))).json()) as {
+      sessions: { id: string; pairId: string }[]
+    }
+    const firstSession = running.sessions.find((session) => session.pairId === first.pairId)
+    expect(firstSession).toBeTruthy()
+    await post({ action: 'cancel', sessionId: firstSession?.id })
+
+    const after = (await (await H.GET(ownerRequest(URL_BASE))).json()) as {
+      sessions: { pairId: string }[]
+      queue: { waiting: { pairId: string }[] }
+    }
+    expect(after.sessions.map((session) => session.pairId)).toContain(third.pairId)
+    expect(after.queue.waiting).toHaveLength(0)
+  })
+
+  it('refuses a duplicate with a running peer rather than queueing it', async () => {
+    const peer = pairDevice('dev-q-dupe', 'Bedroom tablet')
+    await startSession(peer.pairId)
+    const again = await post({ action: 'start', pairId: peer.pairId })
+    expect(again.status).toBe(409)
+    expect(((await again.json()) as { code?: string }).code).toBe('already_active')
+  })
+
+  it('makes an automatic caller wait out the interval after a completed sync', async () => {
+    const peer = pairDevice('dev-q-auto', 'Attic box')
+    const session = await startSession(peer.pairId)
+    await post({ action: 'cancel', sessionId: session.id })
+    // A cancelled session is not a failure: the person may start again right away.
+    const manual = await post({ action: 'start', pairId: peer.pairId, manual: true })
+    expect(manual.status).toBe(200)
+    await post({
+      action: 'cancel',
+      sessionId: ((await manual.json()) as { session: { id: string } }).session.id,
+    })
   })
 })

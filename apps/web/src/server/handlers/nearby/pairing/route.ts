@@ -14,7 +14,7 @@
  * GET                                               the open session's snapshot, if any.
  */
 import { z } from 'zod'
-import { PAIRING_CODE_TTL_MS, PairingSession } from '@learning-hub/core'
+import { PAIRING_CODE_TTL_MS, PairingSession, guidanceFor, isRetryable } from '@learning-hub/core'
 import { trustedPeersRepo } from '@learning-hub/db'
 import { ApiError, jsonError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '../access'
@@ -96,6 +96,10 @@ export const POST = withRoute(async (req: Request) => {
     return jsonError(status, `pairing_${outcome.reason}`, {
       reason: outcome.reason,
       session: snapshot,
+      // DISC-036: the client shows the copy and the next action this failure calls for,
+      // instead of inventing its own, so both devices tell the same story.
+      guidance: guidanceFor(outcome.reason),
+      retryable: isRetryable(outcome.reason),
     })
   }
 

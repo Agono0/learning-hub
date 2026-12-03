@@ -1,0 +1,80 @@
+'use client'
+
+/**
+ * The card's review history with its data (spec 10.14 STC-003): the last reviews, newest first,
+ * each with the grade in words, the interval it ended and the one it scheduled, the time spent,
+ * and whether it was undone.
+ *
+ * The list is a record, not a control. An undo is a session action, so nothing here offers one;
+ * the note under the list says so, because a history that looks editable invites the reader to
+ * expect an undo button that is not coming.
+ */
+import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import { Clock } from 'lucide-react'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+import { MotionSurface } from '@/motion/MotionSurface'
+import { Button } from '@/ui'
+import { apiGet } from '@/lib/transport'
+import { useStoredSetting } from '@/lib/settings-store'
+import { CardHistoryList, type HistoryResponse } from './CardHistoryList'
+
+export function CardHistory({ cardId }: { cardId: number }) {
+  const locale = useStoredSetting<string>('language.locale')
+  const t = useMemo(() => createTranslator(locale), [locale])
+  const [open, setOpen] = useState(false)
+  const [data, setData] = useState<HistoryResponse | null>(null)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  const load = useCallback(
+    async (offset: number) => {
+      setBusy(true)
+      setError(null)
+      try {
+        const res = await apiGet<HistoryResponse>(`/api/cards/${cardId}/history?offset=${offset}`)
+        setData((previous) =>
+          previous && offset > 0 ? { ...res, rows: [...previous.rows, ...res.rows] } : res,
+        )
+      } catch {
+        setError(t.t('l6.cardHistory.err'))
+      } finally {
+        setBusy(false)
+      }
+    },
+    [cardId, t],
+  )
+
+  useEffect(() => {
+    if (open && data === null) void load(0)
+  }, [open, data, load])
+
+  return (
+    <MotionSurface id="cards.history" className="space-y-2">
+      <Button
+        variant="ghost"
+        onClick={() => setOpen((value) => !value)}
+        aria-expanded={open}
+        icon={<Clock className="h-4 w-4" aria-hidden />}
+      >
+        {t.t('l6.cardHistory.toggle')}
+      </Button>
+      {open ? (
+        <>
+          {data === null ? null : (
+            <CardHistoryList
+              data={data}
+              loadingMore={busy}
+              onMore={() => void load(data.rows.length)}
+              t={t.t}
+            />
+          )}
+          {error ? (
+            <p role="alert" className="text-xs text-secondary">
+              {error}
+            </p>
+          ) : null}
+        </>
+      ) : null}
+    </MotionSurface>
+  )
+}
