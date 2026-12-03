@@ -26,6 +26,7 @@ import {
   courses,
   decks,
   executeReview,
+  latestActiveRevlogByCard,
   listDelayedFeedbackCorrections,
   userSettings,
   type DelayedFeedbackCorrection,
@@ -38,7 +39,6 @@ import {
   interleaveBy,
   interleaveBySemanticDistance,
   previewGrades,
-  type Confidence,
   type Grade,
   type SessionMode,
 } from '@learning-hub/core'
@@ -181,32 +181,10 @@ export const GET = withRoute(async (req: Request) => {
         .from(cards)
         .where(and(...filters, lte(cards.due, new Date(now.getTime() + 7 * DAY_MS).toISOString())))
         .limit(1000)
-  // Most recent active revlog entry per candidate card — hypercorrection signal (excludes
-  // undone reviews). Scoped to the candidates: the unscoped version grouped the whole revlog
-  // table, which grows with every review ever made, on every session request.
-  const candidateIds = candidateRows.map((row) => row.id)
-  const recent = candidateIds.length
-    ? await db.all<{
-        card_id: number
-        rating: number
-        confidence: Confidence
-        reviewed_at: string
-      }>(sql`
-        SELECT r.card_id, r.rating, r.confidence, r.reviewed_at
-        FROM revlog r
-        JOIN (
-          SELECT max(id) AS id
-          FROM revlog
-          WHERE card_id IN (${sql.join(
-            candidateIds.map((id) => sql`${id}`),
-            sql`, `,
-          )})
-            AND NOT EXISTS (SELECT 1 FROM revlog_undos u WHERE u.revlog_id = revlog.id)
-          GROUP BY card_id
-        ) latest ON latest.id = r.id
-      `)
-    : []
-  const recentByCard = new Map(recent.map((r) => [r.card_id, r]))
+  // Most recent active revlog entry per card — hypercorrection signal (excludes undone reviews).
+  // Scoped to the candidates: an explicit card list has none, and an unscoped scan would walk
+  // the whole review history on every session open.
+  const recentByCard = latestActiveRevlogByCard(candidateRows.map((row) => row.id))
 
   const session = buildSession({
     rows: candidateRows.map((row) => ({

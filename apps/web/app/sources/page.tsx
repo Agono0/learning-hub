@@ -198,7 +198,7 @@ export default function SourcesPage() {
   }
 
   return (
-    <main dir={dir} className="mx-auto max-w-3xl space-y-4 p-4">
+    <div dir={dir} className="mx-auto max-w-3xl space-y-4 p-4">
       <PageHeader title={t('capsrc.title')} subtitle={t('capsrc.subtitle')} />
 
       {error && <Callout tone="danger">{error}</Callout>}
@@ -447,6 +447,6 @@ export default function SourcesPage() {
           </pre>
         )}
       </section>
-    </main>
+    </div>
   )
 }

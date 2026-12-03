@@ -120,6 +120,8 @@ export function duplicateStoredPage(
           position: isRoot ? rootPosition : page.position,
           locked: false,
           width: page.width,
+          footer: page.footer ?? null,
+          headerDate: page.headerDate ?? null,
           createdAt: now,
           updatedAt: now,
           deletedAt: null,

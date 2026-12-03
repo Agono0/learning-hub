@@ -7,8 +7,6 @@
 import { describe, expect, it } from 'vitest'
 import {
   MIN_RELIABLE_N,
-  METHOD_NOTE,
-  SAME_DAY_PAIRING_NOTE,
   alignByDate,
   computeLearningInsights,
   confidenceOf,
@@ -22,6 +20,7 @@ import {
   type DailyMetric,
   type InsightInput,
 } from '../src/insights'
+import { ar, en } from '../src/i18n/catalogs/lanes/insights-method'
 
 const days = (n: number, f: (i: number) => number | null): DailyMetric[] =>
   Array.from({ length: n }, (_, i) => ({
@@ -130,10 +129,11 @@ describe('alignByDate', () => {
 })
 
 describe('computeLearningInsights', () => {
-  it('states the same-day pairing and the number of pairs tested', () => {
+  it('says how days are paired and how many pairs were tested', () => {
     const report = computeLearningInsights(input())
-    expect(report.pairingNote).toBe(SAME_DAY_PAIRING_NOTE)
-    expect(report.methodNote).toBe(METHOD_NOTE)
+    // Core ships the pairing mode, not a sentence: the sentence is a catalog key the surfaces
+    // translate, so an Arabic screen is never handed English as data.
+    expect(report.includesNightBeforePair).toBe(false)
     expect(report.comparisonsTested).toBe(6)
     expect(report.insights.map((i) => i.id)).toEqual([
       'sleep-retention',
@@ -167,7 +167,8 @@ describe('computeLearningInsights', () => {
     }
     expect(byId.get('sleep-retention-next-day')!.lagDays).toBe(1)
     expect(lagged.comparisonsTested).toBe(7)
-    expect(lagged.pairingNote).toContain('night-before')
+    expect(lagged.includesNightBeforePair).toBe(true)
+    expect(plain.includesNightBeforePair).toBe(false)
   })
 
   it('keeps every insight carrying the new fields', () => {
@@ -276,7 +277,7 @@ describe('insightReportLines (LSI-805: the CLI prints what the app computes)', (
   it('leads with the pairing sentence and the day count', () => {
     const report = sample()
     const [first, second] = insightReportLines(report)
-    expect(first).toContain(SAME_DAY_PAIRING_NOTE)
+    expect(first).toContain(en['insights.method.pairing'])
     expect(second).toContain(String(report.daysWithRetention))
   })
 
@@ -295,7 +296,27 @@ describe('insightReportLines (LSI-805: the CLI prints what the app computes)', (
     const report = sample()
     const text = insightReportLines(report).join('\n')
     expect(text).toContain(`Pairs tested in this report: ${report.comparisonsTested}`)
-    expect(text).toContain(METHOD_NOTE)
+    expect(text).toContain(en['insights.method.checks'])
+  })
+
+  it('prints the night-before exception only when the report carries that pair', () => {
+    const data = input({
+      sleep: days(20, (i) => 6 + (i % 3)),
+      retention: days(20, (i) => 0.6 + (i % 4) / 20),
+    })
+    const plain = insightReportLines(computeLearningInsights(data)).join('\n')
+    const lagged = insightReportLines(
+      computeLearningInsights(data, { includeNextDaySleep: true }),
+    ).join('\n')
+    expect(plain).not.toContain(en['insights.method.pairing.nightBefore'])
+    expect(lagged).toContain(en['insights.method.pairing.nightBefore'])
+  })
+
+  it('prints the note in Arabic when the terminal asks for it', () => {
+    const text = insightReportLines(sample(), 'ar').join('\n')
+    expect(text).toContain(ar['insights.method.pairing'])
+    expect(text).toContain(ar['insights.method.checks'])
+    expect(text).not.toContain(en['insights.method.pairing'])
   })
 
   it('marks a pair it cannot rely on as a hint and shows no number it does not have', () => {
