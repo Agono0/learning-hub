@@ -1,6 +1,6 @@
 # 08.12 Ambient focus: scenes and quick switching
 
-Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/web/src/components/focus/SoundscapeBar.tsx`, `packages/core/src/focus-soundscape.ts`, `apps/web/app/focus/page.tsx` and the study room worker in `apps/worker/src/study-room.ts`. Everything below is our design unless a Sources line says otherwise.
+Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/web/src/components/ambient/SceneScreen.tsx` and `apps/web/src/components/ambient/SceneAudioControl.tsx`, `packages/core/src/focus-soundscape.ts`, `apps/web/app/focus/page.tsx` and the study room worker in `apps/worker/src/study-room.ts`. Everything below is our design unless a Sources line says otherwise.
 
 ### AMB-1200 What a scene is
 
@@ -44,7 +44,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
 - **Data:** scene order, shortcut map, active scene id.
 - **API and events:** events `scene.applied` with source `bar`.
 - **UI:** a compact popover from `SoundscapeBar.tsx` with scene rows and shortcut hints.
-- **Repo placement:** `apps/web/src/components/focus/SoundscapeBar.tsx` (extended), shortcut handling via `apps/web/src/lib/shortcut-overrides.ts`.
+- **Repo placement:** `apps/web/src/components/ambient/SceneAudioControl.tsx` (extended), shortcut handling via `apps/web/src/lib/shortcut-overrides.ts`.
 - **Dependencies:** AMB-1200, AMB-1003.
 - **Acceptance:**
   - [ ] Shortcut conflicts are refused.
@@ -53,7 +53,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Switching never touches the session.
 - **Test plan:** UI (switcher, shortcuts, undo), unit (shortcut conflict check).
 - **Sources:** our design.
-- **Baseline:** `[~]` `SoundscapeBar.tsx` controls a soundscape; scene switching does not exist.
+- **Baseline:** `[x]` corrected 2026-12-02: `SoundscapeBar.tsx` does not exist in this repo and never did (`git log --all` has no add or delete for it). The scene audio control that does exist is `apps/web/src/components/ambient/SceneAudioControl.tsx`, mounted at `apps/web/src/components/ambient/SceneScreen.tsx:226` and reading `scene.mixer`; scene switching across the four slots is `packages/core/src/ambient/scene-catalog.ts` with the stored boundaries.
 - **Arabic and RTL:** The popover mirrors and shortcut hints use the platform's key names; scene names keep their own direction.
 
 ### AMB-1202 Scene export and import
@@ -109,6 +109,41 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
 - **Sources:** our design.
 - **Baseline:** `[ ]` no scene scheduling.
 - **Arabic and RTL:** Slot times use locale digits and the 12 or 24 hour choice from AMB-1102; the editor mirrors.
+
+#### AMB-1203 landable unit: editable slot boundaries (built 2026-12-01)
+
+Built on 2026-12-01 on lane A6's line. The write-up below is kept as the record of what was decided; the last line names where each piece landed. What exists on lane A6's line, in PR #512 and not yet on main: the four slots and the scene bound to each (`scene_slots`, migration 304, `packages/db/src/schema.ts`, with the binding route at `apps/web/src/server/handlers/scenes/slots`), and a slot picker in the ambient UI on a further unmerged branch. What exists nowhere: the boundaries are fixed constants, so rule 1 ("four slots with editable times") and the acceptance line "zone change updates boundaries" have nothing to edit or re-resolve.
+
+**Proposed storage.** One column on the existing `scene_slots` table in `packages/db/src/schema.ts`:
+
+- `startMinute: integer('start_minute').notNull().default(360)` - minutes from local midnight, 0 to 1439. NOT NULL with a default so the rows already written by migration 304 stay valid without a backfill pass.
+
+**Proposed migration** (one id, from the lane that owns the next free number):
+
+1. `ALTER TABLE scene_slots ADD COLUMN start_minute INTEGER NOT NULL DEFAULT 360;`
+2. `UPDATE scene_slots SET start_minute = 720 WHERE slot = 'afternoon';`
+3. `UPDATE scene_slots SET start_minute = 1080 WHERE slot = 'evening';`
+4. `UPDATE scene_slots SET start_minute = 1320 WHERE slot = 'night';`
+
+Additive and idempotent; the four defaults are the spec's 06:00, 12:00, 18:00 and 22:00. A database with no `scene_slots` rows is unaffected.
+
+**Semantics to implement with it.**
+
+- Boundaries are device-local minutes, never UTC: a zone change re-resolves the current slot without rewriting any row, which is what the acceptance line asks for.
+- The four values must stay strictly increasing; equality or a value outside 0-1439 is rejected at the editor and in core, because a unique index cannot express ordering.
+- Resolution sorts the slots by `startMinute` and wraps at midnight, so `night` (1320) runs until the `morning` boundary on the next day.
+- A boundary edit never starts a session and never plays audio (rule 5); it changes which scene the next fresh open picks.
+
+**Test plan.** Core unit: resolution at each boundary, one minute either side, across midnight, and after a zone change with unchanged rows. Repo test: an edit round-trips, and an out-of-order boundary is refused. Manual: cross a boundary with the screen open.
+
+**Why a migration rather than a cheaper store.** This is the part a reviewer should be able to challenge, so here is the case in both directions.
+
+- A registry setting with device scope (`ambient.slot.boundaries`, stored in localStorage through `apps/web/src/lib/settings-store.ts`) needs no migration at all and would be honest today, because the app is effectively single-device for this feature. Its cost is a two-store split: the slot-to-scene binding is a database row and the boundary would be a browser value, so the same account on two devices could disagree about which scene a slot means, and the settings sync layer does not exist yet.
+- A constant table in core cannot be edited by the user, which is the feature.
+- A file next to the process has no place in this app: there is no filesystem store for user state, and nothing would back it up or sync it.
+
+The column wins on keeping one storage location and on being ready for the settings sync slice; the setting wins on cost tonight. If the lead prefers the setting, the entry above still stands except for the storage section, and the resolution rules move to core unchanged.
+**Built as written.** Migration 330 (`packages/db/src/migrations/330-scene-slot-boundaries.ts`) adds `start_minute` and sets day, evening and night to 12:00, 18:00 and 22:00; the column is on `sceneSlots` in `packages/db/src/schema.ts`. Resolution is `slotForMinute`, `slotBoundariesValid` and `resolveSceneForSlotAtMinute` in `packages/core/src/ambient/scene-catalog.ts`, with the tests in `packages/core/tests/ambient-slot-boundaries.test.ts`. Reading and writing the four values is `listSceneSlotBoundaries` / `setSceneSlotBoundary` in `packages/db/src/repos/scenes.ts`, and the editor's endpoint is `PATCH /api/scenes/slots`, which refuses an out-of-order set with 400. The slot-to-scene binding and the editor UI stay as they were.
 
 ### AMB-1204 Scene in a shared room
 

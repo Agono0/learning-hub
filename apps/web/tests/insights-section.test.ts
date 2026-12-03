@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { insightsUrl, splitInsights } from '../src/components/InsightsSection'
+import React from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+import { ar, en } from '../../../packages/core/src/i18n/catalogs/lanes/insights-method'
+import {
+  evidenceLine,
+  InsightsMethodNote,
+  insightsUrl,
+  splitInsights,
+} from '../src/components/InsightsSection'
 
 type In = Parameters<typeof splitInsights>[0][number]
 
@@ -12,6 +21,11 @@ const ins = (id: string, r: number | null, n: number, reliable: boolean): In => 
   statement: id,
   caveat: '',
   reliable,
+  pValue: null,
+  confidence: reliable ? 'moderate' : 'low',
+  rankR: r,
+  outlierSensitive: false,
+  lagDays: 0,
 })
 
 describe('insightsUrl', () => {
@@ -42,5 +56,60 @@ describe('splitInsights', () => {
     ])
     expect(cards.map((i) => i.id)).toEqual(['x', 'z'])
     expect(rest.map((i) => i.id)).toEqual(['y'])
+  })
+})
+
+describe('evidenceLine', () => {
+  it('says how many days the r rests on, so n=12 and n=55 do not read alike', () => {
+    expect(evidenceLine({ n: 12, pValue: 0.04, rankR: null })).toBe('n=12 \u00b7 p=0.040')
+    expect(evidenceLine({ n: 55, pValue: 0.04, rankR: null })).toBe('n=55 \u00b7 p=0.040')
+  })
+
+  it('drops the p value when r is null and keeps a tiny p readable', () => {
+    expect(evidenceLine({ n: 3, pValue: null, rankR: null })).toBe('n=3')
+    expect(evidenceLine({ n: 40, pValue: 0.0004, rankR: null })).toBe('n=40 \u00b7 p=<0.001')
+  })
+
+  it('shows the rank correlation beside r, so one extreme day is visible', () => {
+    expect(evidenceLine({ n: 40, pValue: 0.01, rankR: 0.51 })).toBe(
+      'n=40 \u00b7 p=0.010 \u00b7 rho=0.51',
+    )
+  })
+})
+
+describe('InsightsMethodNote', () => {
+  const note = (locale: 'en' | 'ar', includesNightBeforePair: boolean) =>
+    renderToStaticMarkup(
+      React.createElement(InsightsMethodNote, {
+        report: { includesNightBeforePair },
+        t: createTranslator(locale, { en, ar }).t,
+      }),
+    ).replace(/&#x27;/g, "'")
+
+  it('renders the three sentences from the catalog, not from the response', () => {
+    const html = note('en', false)
+    expect(html).toContain(en['insights.method.pairing'])
+    expect(html).toContain(en['insights.method.checks'])
+    expect(html).not.toContain(en['insights.method.pairing.nightBefore'])
+  })
+
+  it('shows the night-before exception only when the report carries that pair', () => {
+    expect(note('en', true)).toContain(en['insights.method.pairing.nightBefore'])
+  })
+
+  it('reads in Arabic on an Arabic page, and leaks no key', () => {
+    const html = note('ar', true)
+    expect(html).toContain(ar['insights.method.pairing'])
+    expect(html).toContain(ar['insights.method.pairing.nightBefore'])
+    expect(html).toContain(ar['insights.method.checks'])
+    expect(html).not.toContain('insights.method.')
+    expect(html).not.toContain(en['insights.method.pairing'])
+  })
+
+  it('takes its direction from the page instead of forcing a container', () => {
+    const html = note('ar', false)
+    // Translated text does not need a container direction; each paragraph asks for its own.
+    expect(html).not.toContain('dir="ltr"')
+    expect((html.match(/dir="auto"/g) ?? []).length).toBe(2)
   })
 })

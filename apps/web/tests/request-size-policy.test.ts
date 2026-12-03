@@ -15,6 +15,7 @@ const HANDLERS = join(__dirname, '..', 'src', 'server', 'handlers')
 /** Routes allowed to read a body larger than the default, with the reason. */
 const MAX_BYTES_EXCEPTIONS = [
   'import/route.ts', // Anki .apkg arrives as base64, capped at 50 MiB of payload
+  'curriculum/import/bundle/route.ts', // a course folder as text, capped at 20 MiB of files plus JSON overhead
   'curriculum/import/route.ts', // LHCF source up to 5M characters
   'share/import/route.ts', // a shared deck pasted as text
   'review/attempt-image/route.ts', // handwriting canvas as a base64 data URL, schema max 8M chars
@@ -26,6 +27,8 @@ const MAX_BYTES_EXCEPTIONS = [
   'vault/files/route.ts', // one attachment as base64, capped at 12 MiB of file bytes
   'vault/canvases/import/route.ts', // one JSON Canvas file, capped at 8 MiB of text
   'templates/pack/import/route.ts', // a template pack as base64, capped at 70 MiB of JSON for a 50 MiB pack
+  'public/pages/[token]/report/route.ts', // a report is a sentence, capped at 4 KiB (below the default)
+  'search/export/route.ts', // a result set at the 10,000-row cap, capped at 8 MiB so the cap answer carries its count
   'databases/[id]/import/markdown/route.ts', // Markdown files for a database, capped at 4M characters of text
 ]
 

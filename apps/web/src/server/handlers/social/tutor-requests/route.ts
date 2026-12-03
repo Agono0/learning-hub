@@ -4,10 +4,10 @@
  * instead of reading as a refusal, and there is no price, rating or score anywhere.
  */
 import { z } from 'zod'
-import { answerRequest, askForTutor, requestsFor } from '@learning-hub/db'
-import { DECLINE_REASONS } from '@learning-hub/core/tutoring'
+import { answerRequest, askForTutor, learnerDeclineTimes, requestsFor } from '@learning-hub/db'
+import { DECLINE_REASONS, suggestsCourseMaterial } from '@learning-hub/core/tutoring'
 import { ApiError, readJson, withRoute } from '@/lib/api'
-import { bindCaller, callerAlias } from '@/server/social/identity'
+import { bindCaller, withSessionAlias, callerAlias } from '@/server/social/identity'
 import { limitRefusal } from '@/server/social/write-guard'
 
 const alias = z.string().trim().min(1).max(60)
@@ -42,6 +42,8 @@ const STATUS: Record<string, number> = {
   expired: 409,
   bad_reason: 400,
   declined_twice: 409,
+  too_many_open: 429,
+  cap_reached: 409,
 }
 
 function newId(): string {
@@ -50,14 +52,30 @@ function newId(): string {
   return `tr_${Array.from(b, (x) => x.toString(16).padStart(2, '0')).join('')}`
 }
 
+/**
+ * The suggestion never breaks the list. A failure in the count downgrades to absent rather than
+ * propagating, because the learner came for the requests, not for the nudge (SOC-1107 rule 4).
+ */
+export function nudgeFor(compute: () => boolean): boolean {
+  try {
+    return compute() === true
+  } catch {
+    return false
+  }
+}
+
 export const GET = withRoute(async (req: Request) => {
   const who = await callerAlias(req)
   const now = Date.now()
-  return Response.json({ ok: true, ...requestsFor(who, now) })
+  return Response.json({
+    ok: true,
+    ...requestsFor(who, now),
+    nudge: nudgeFor(() => suggestsCourseMaterial(learnerDeclineTimes(who), now)),
+  })
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const body = await readJson(req, bodySchema)
+  const body = await readJson(await withSessionAlias(req), bodySchema)
   const caller = await bindCaller(req, body)
   const now = Date.now()
   const fail = (error: { code: string }) =>

@@ -25,7 +25,7 @@ Header: read on branch `docs/product-spec-1`. Template: `../00-entry-template.md
   - [ ] A test seeds mature and new reviews on one day and checks the ratio used.
 - **Test plan:** handler test with mixed-state `revlog` rows; a review of the label wording after the definition is chosen.
 - **Sources:** `packages/core/src/insights.ts`, `apps/web/src/server/handlers/insights/route.ts`, `packages/db/src/migrations/004-fsrs-and-undo.ts`; read.
-- **Baseline:** [~] retention series exists but with the broader definition.
+- **Baseline:** [x] closed. The handler now selects `sum(CASE WHEN state >= 2 THEN 1 ELSE 0 END)` and `sum(CASE WHEN state >= 2 AND rating > 1 ...)` from `revlog` (undone rows excluded) and reports a day only when `mature >= MIN_MATURE_REVIEWS_PER_DAY` (5, a stated product floor), so a day of only new cards is null and the label no longer overstates. See `apps/web/src/server/handlers/insights/route.ts`.
 - **Arabic and RTL:** no direction-specific behavior; the localized label must follow the final definition.
 
 ### LSI-802 Insight day keys are UTC while logs are local days
@@ -49,7 +49,7 @@ Header: read on branch `docs/product-spec-1`. Template: `../00-entry-template.md
   - [ ] Insights for a UTC user are unchanged.
 - **Test plan:** handler test with a review at 22:30 UTC and an offset of +120; a daylight saving boundary test.
 - **Sources:** `apps/web/src/server/handlers/insights/route.ts`, `apps/web/src/server/handlers/physio/route.ts`, `packages/core/src/streaks.ts`; read. AGD-107: cited, not read.
-- **Baseline:** [ ] not built; UTC bucketing in `apps/web/src/server/handlers/insights/route.ts`.
+- **Baseline:** [x] closed. `GET /api/insights` takes `tzOffset` through `tzOffsetFromQuery`, the 60 day axis is built with `dayKey(date, tzOffset)`, and reviews are grouped by `date(reviewed_at, <offset> minutes)`. Physio and journal rows keep the calendar date the learner chose, so the two ends now agree on a local day. The daylight saving limit inside the window is documented in the handler header rather than modelled.
 - **Arabic and RTL:** no direction-specific behavior; dates are Gregorian keys.
 
 ### LSI-803 No lag, no significance test, no robustness to outliers
@@ -70,12 +70,12 @@ Header: read on branch `docs/product-spec-1`. Template: `../00-entry-template.md
 - **Repo placement:** `packages/core/src/insights.ts` (`alignByDate`, `pearson`), `packages/core/tests/insights.test.ts`.
 - **Dependencies:** LSI-201, LSI-202.
 - **Acceptance:**
-  - [ ] The report states, in one fixed sentence, that same-day pairing is used.
-  - [ ] A strong r at n of 12 is distinguishable from one at n of 55 in the UI.
+  - [x] The report states, in one fixed sentence, that same-day pairing is used (`insights.method.pairing`, rendered by `InsightsMethodNote`; the response carries `includesNightBeforePair` rather than the sentence).
+  - [x] A strong r at n of 12 is distinguishable from one at n of 55 in the UI (`evidenceLine` prints n and p under each card).
   - [ ] Any lag pair is added as its own insight id and leaves the six existing ids unchanged.
 - **Test plan:** unit tests with an injected outlier; a lagged synthetic series test once a lag pair exists.
 - **Sources:** `packages/core/src/insights.ts`, `packages/db/src/schema.ts` (`physioLog`); read.
-- **Baseline:** [ ] not built.
+- **Baseline:** [~] maths and notes built, surface was not. `packages/core/src/insights.ts` now carries `lagDays`, `rankR` (`spearman`), `pValue` (`fisherPValue`), `outlierSensitive`, `confidenceOf`, `includesNightBeforePair` and `comparisonsTested` (the two fixed sentences moved to the catalog as `insights.method.*` so an Arabic screen is not handed English as data); the optional `includeNextDaySleep` adds the one lag pair without touching the six existing ids. This pass adds the missing half: `InsightsSection` renders both fixed sentences verbatim in an LTR block (`InsightsMethodNote`) and an evidence line `n=.. / p=..` under each card (`evidenceLine`), so a strong r at n=12 no longer reads like one at n=55. The rank correlation now prints beside r in the same line (`rho=`), so a wide gap between the two is visible without a second sentence. Still open: `outlierSensitive` is not surfaced, and the lag pair is not offered in the UI.
 - **Arabic and RTL:** no direction-specific behavior in the maths; any note is a catalog string.
 
 ### LSI-804 Focus minutes count planned time for unfinished sessions
@@ -100,7 +100,7 @@ Header: read on branch `docs/product-spec-1`. Template: `../00-entry-template.md
   - [ ] A day with only abandoned sessions is null.
 - **Test plan:** handler test with completed, early-ended and abandoned rows on one day.
 - **Sources:** `apps/web/src/server/handlers/insights/route.ts`, `packages/db/src/schema.ts`; read.
-- **Baseline:** [~] focus series exists with the planned-time fallback in `apps/web/src/server/handlers/insights/route.ts`.
+- **Baseline:** [x] closed. The focus series now reads `focus_session_records` (`sum(focused_seconds) / 60.0`, `deleted_at IS NULL`, grouped by the record's own `local_date`), so an abandoned block contributes its focused seconds and never its planned minutes; a day with no focused time is null.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### LSI-805 Insights exist only on the Analytics page
@@ -125,5 +125,5 @@ Header: read on branch `docs/product-spec-1`. Template: `../00-entry-template.md
   - [ ] The two sleep-versus-retention outputs are explained together or merged.
 - **Test plan:** MCP and CLI tests comparing output to the handler; a doc check of the tool description.
 - **Sources:** `apps/mcp/src/tools/lifestyle.ts`, `apps/cli/src/commands/lifestyle.ts`, `packages/core/src/physio.ts`; read in part (imports and call sites).
-- **Baseline:** [ ] not built outside the web handler.
+- **Baseline:** [x] built. `apps/mcp/src/tools/insights.ts` and `apps/cli/src/commands/insights.ts` both call `computeLearningInsights`, so MCP and CLI read the same six pairs as `/api/insights`. Still open, and the only part of this entry left: the two sleep-versus-retention outputs (`packages/core/src/physio.ts` short-sleep mean versus `insights.ts` Pearson r) are not yet explained together or merged (rule 6).
 - **Arabic and RTL:** CLI output is plain text; no direction-specific behavior beyond LSI-501.

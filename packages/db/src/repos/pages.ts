@@ -24,20 +24,31 @@ import {
   type PageKind,
 } from '@learning-hub/core/pages/index'
 import { getDb, type LearningHubDB } from '../index'
-import { workspacePages, workspacePageBodies, workspacePageAliases } from '../schema'
+import {
+  workspaceFiles,
+  workspacePages,
+  workspacePageBodies,
+  workspacePageAliases,
+} from '../schema'
 import { withTransaction } from '../transaction'
 import { assertStoredWorkspace } from './workspaces'
 import { rebuildWorkspacePageLinks, storedPageBacklinks } from './page-links'
 import { renameLinksInWorkspace } from './page-graph'
 import { reindexPageTags } from './note-tag-index'
 import { getPageTree, invalidatePageBlocks, readPageBlocks, reuseBlockIds } from './blocks'
+import { orphanCommentThreadsForMissingBlocks } from './comments'
 import {
   readHistoryVersion,
   recordPageBodySnapshot,
+  pinRestoredVersionIfOld,
   recordPageRestore,
   snapshotProps,
 } from './page-history'
-import { diffVersions, type StoredBlock } from '@learning-hub/core/history/index'
+import {
+  diffVersions,
+  restoreSelectedBlocks,
+  type StoredBlock,
+} from '@learning-hub/core/history/index'
 
 function pageMap(db: LearningHubDB, workspaceId: string) {
   assertStoredWorkspace(workspaceId, db)
@@ -57,6 +68,16 @@ function save(db: LearningHubDB, change: PageChange) {
       .onConflictDoUpdate({ target: workspacePages.id, set: page })
       .run()
 }
+/**
+ * The owner is written after the row exists: the core page model has no owner field, and a page
+ * created without one stays NULL, which means workspace-owned rather than unknown.
+ */
+function setPageOwner(db: LearningHubDB, pageId: string, ownerPrincipalId: string | null) {
+  db.update(workspacePages)
+    .set({ ownerPrincipalId })
+    .where(eq(workspacePages.id, pageId))
+    .run()
+}
 export function listStoredPages(
   workspaceId: string,
   includeDeleted = false,
@@ -75,7 +96,32 @@ export function searchStoredPages(workspaceId: string, query: string, db: Learni
     .filter((p) => p.title.normalize('NFC').toLocaleLowerCase().includes(term))
     .slice(0, 200)
 }
-export function getStoredPage(id: string, workspaceId: string, db: LearningHubDB = getDb()) {
+/**
+ * Does this page id exist at all? The access route asks about a page from inside a workspace, and
+ * the page itself lives in a page workspace, so the route cannot name that workspace to look it up.
+ * A page that does not exist answers no role, which is a 404 rather than a workspace-level answer.
+ */
+export function pageExists(pageId: string, db: LearningHubDB = getDb()): boolean {
+  const row = db
+    .select({ id: workspacePages.id })
+    .from(workspacePages)
+    .where(eq(workspacePages.id, pageId))
+    .get()
+  return row !== undefined
+}
+
+/**
+ * One page with its body and its backlinks. `opts.readerId` is the person the answer is for: the
+ * backlink list is filtered to the source pages they may open, so a shared workspace never names a
+ * page the reader cannot see (PRM-037 rule 1). With no reader the list is EMPTY. A caller that answers
+ * nobody and needs the raw rows (an export, a test) passes `unfilteredBacklinks: true`.
+ */
+export function getStoredPage(
+  id: string,
+  workspaceId: string,
+  db: LearningHubDB = getDb(),
+  opts: { readerId?: string; nowMs?: number; unfilteredBacklinks?: true } = {},
+) {
   const pages = pageMap(db, workspaceId)
   let resolved = id
   if (!pages.has(resolved)) {
@@ -124,7 +170,13 @@ export function getStoredPage(id: string, workspaceId: string, db: LearningHubDB
     bodyError,
     legacyContent: row?.legacyContent ?? null,
     legacyNoteId: alias?.legacyNoteId ?? null,
-    backlinks: storedPageBacklinks(page.id, workspaceId, db),
+    // Fail closed: with no named reader the list is empty. Only a caller that answers nobody and
+    // says so (`unfilteredBacklinks`, an export or a test) gets the raw rows, so a new caller
+    // cannot leak a source page's title by forgetting the reader.
+    backlinks:
+      opts.readerId !== undefined || opts.unfilteredBacklinks
+        ? storedPageBacklinks(page.id, workspaceId, db, opts)
+        : [],
   }
 }
 /** Headings and text blocks a link to this page can point at (read only). */
@@ -142,6 +194,7 @@ export function createStoredPage(
     markdown?: string
     kind?: PageKind
     properties?: Record<string, unknown>
+    ownerPrincipalId?: string | null
   },
   db: LearningHubDB = getDb(),
 ) {
@@ -150,6 +203,7 @@ export function createStoredPage(
     const change = createPage(pageMap(handle, input.workspaceId), input)
     save(handle, change)
     const page = change.changed[0]
+    if (input.ownerPrincipalId) setPageOwner(handle, page.id, input.ownerPrincipalId)
     const blocks = importMarkdown(defaultRegistry, input.markdown ?? '', {
       pageId: page.id,
       newId: newBlockId,
@@ -178,6 +232,7 @@ export function createStoredPageFromLink(
     index: number
     match: string
     parentId?: string | null
+    ownerPrincipalId?: string | null
   },
   db: LearningHubDB = getDb(),
 ): { page: Page; sourcePageId: string } {
@@ -226,6 +281,7 @@ export function createStoredPageFromLink(
     })
     save(handle, change)
     const page = change.changed[0]
+    if (input.ownerPrincipalId) setPageOwner(handle, page.id, input.ownerPrincipalId)
     handle
       .insert(workspacePageBodies)
       .values({ pageId: page.id, blocks: [], updatedAt: page.updatedAt })
@@ -346,6 +402,7 @@ export function restoreStoredPageVersion(
   workspaceId: string,
   version: number,
   db: LearningHubDB = getDb(),
+  options: { blockIds?: readonly string[] } = {},
 ) {
   return withTransaction((tx) => {
     const handle = tx as unknown as LearningHubDB
@@ -377,14 +434,19 @@ export function restoreStoredPageVersion(
     const before = pages.get(id)!
     const previous = readPageBlocks(id, handle).map(serializeBlock) as StoredBlock[]
     // Replace semantics: the four page fields come from the version. A locked page throws here.
+    // A block-scoped restore keeps the page's own title, icon, cover and properties.
+    const scoped = options.blockIds !== undefined
+    const pageFields = scoped ? snapshotProps(before) : target.props
     const change = patchPage(pages, id, workspaceId, {
-      title: target.props.title,
-      icon: target.props.icon,
-      cover: target.props.cover,
-      properties: target.props.properties,
+      title: pageFields.title,
+      icon: pageFields.icon,
+      cover: pageFields.cover,
+      properties: pageFields.properties,
     })
     save(handle, change)
     const now = Date.now()
+    // A version outside the age window is pinned first, so no sweep below can delete it.
+    const pinned = pinRestoredVersionIfOld(handle, id, target.version, now)
     // Keep what is being replaced, even when the latest version was written a moment ago.
     recordPageBodySnapshot(handle, {
       pageId: id,
@@ -395,7 +457,10 @@ export function restoreStoredPageVersion(
       now,
       collapse: false,
     })
-    const restored = target.blocks.map((b) => ({ ...b, pageId: id }))
+    const partial = scoped
+      ? restoreSelectedBlocks(previous, target.blocks, options.blockIds!, now)
+      : null
+    const restored = (partial ? partial.blocks : target.blocks).map((b) => ({ ...b, pageId: id }))
     tx.insert(workspacePageBodies)
       .values({ pageId: id, blocks: restored, updatedAt: now })
       .onConflictDoUpdate({
@@ -404,6 +469,13 @@ export function restoreStoredPageVersion(
       })
       .run()
     invalidatePageBlocks(handle, id)
+    // A restore replaces the body, so the block a comment was anchored to can be gone. Keep the
+    // thread and mark it as orphaned rather than leave it pointing at a block id that no longer
+    // exists; a reanchor clears the mark when the thread finds a new home.
+    orphanCommentThreadsForMissingBlocks(
+      { pageId: id, liveBlockIds: restored.map((b) => b.id) },
+      { db: handle, now },
+    )
     rebuildWorkspacePageLinks(handle, workspaceId)
     reindexPageTags(handle, workspaceId, id)
     const newVersion = recordPageRestore(handle, {
@@ -412,19 +484,69 @@ export function restoreStoredPageVersion(
       blocks: restored,
       props: snapshotProps(change.changed[0]),
       now,
+      scope: partial ? { blockIds: partial.selected } : undefined,
     })
     const diff = diffVersions(previous, restored)
+    if (partial)
+      return {
+        version: newVersion,
+        restoredVersion: target.version,
+        notice: target.notice ?? null,
+        restoredFromTrash,
+        missingParentId,
+        scope: 'blocks' as const,
+        blocksAdded: partial.added.length,
+        blocksReplaced: partial.replaced.length,
+        blocksRemoved: partial.removed.length,
+      }
     return {
+      pinnedRestoredVersion: pinned,
       version: newVersion,
       restoredVersion: target.version,
       notice: target.notice ?? null,
       restoredFromTrash,
       missingParentId,
+      scope: 'page' as const,
       blocksAdded: diff.added.length,
       blocksReplaced: diff.changed.length,
       blocksRemoved: diff.removed.length,
+      // HIS-026 rule 6: a restored body can point at attachments deleted since that version was
+      // saved. The embeds stay in the body (the page view renders its missing state for each), and
+      // the result names them so the restore dialog can list what did not come back.
+      missingAttachments: missingAttachmentsIn(handle, workspaceId, restored),
     }
   }, db)
+}
+
+/** Attachments a restored body points at that the workspace no longer has. */
+function missingAttachmentsIn(
+  handle: LearningHubDB,
+  workspaceId: string,
+  blocks: readonly StoredBlock[],
+): { id: string; name: string }[] {
+  // An attachment is an image block whose src is `lh-file:<id>` (see core/vault/embeds), so the
+  // ids come straight from the stored blocks; the body itself is never rewritten.
+  const wanted: { id: string; name: string }[] = []
+  const seen = new Set<string>()
+  for (const block of blocks) {
+    const props = (block.props ?? {}) as { src?: unknown; alt?: unknown }
+    const src = typeof props.src === 'string' ? props.src : ''
+    if (!src.startsWith('lh-file:')) continue
+    const id = src.slice('lh-file:'.length)
+    if (!id || seen.has(id)) continue
+    seen.add(id)
+    wanted.push({ id, name: typeof props.alt === 'string' ? props.alt : '' })
+  }
+  if (wanted.length === 0) return []
+  const present = new Set(
+    handle
+      .select({ id: workspaceFiles.id })
+      .from(workspaceFiles)
+      .where(eq(workspaceFiles.workspaceId, workspaceId))
+      .all()
+      .map((f) => f.id),
+  )
+  return wanted.filter((w) => !present.has(w.id))
 }
 export function changeStoredPageTree(
   id: string,

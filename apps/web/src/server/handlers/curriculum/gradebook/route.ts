@@ -5,8 +5,8 @@
  */
 import { z } from 'zod'
 import { gradebookOf, setCategories, setItem, setMissingRule, setPeriods } from '@learning-hub/db'
-import { readJson, withRoute } from '@/lib/api'
-import { bindCourseActor } from '@/server/curriculum-identity'
+import { withRoute } from '@/lib/api'
+import { courseActor, readCourseJson } from '@/server/curriculum-identity'
 
 const id = z.number().int().positive()
 const category = z.object({
@@ -56,6 +56,7 @@ const STATUS: Record<string, number> = {
 }
 
 export const GET = withRoute(async (req: Request) => {
+  await courseActor(req)
   const url = new URL(req.url)
   const raw = url.searchParams.get('courseId')
   if (raw === null) return Response.json({ ok: false, error: 'pass courseId' }, { status: 400 })
@@ -67,8 +68,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const body = await readJson(req, bodySchema)
-  await bindCourseActor(req, body)
+  const body = await readCourseJson(req, bodySchema)
   const fail = (error: { code: string; detail?: string }) =>
     Response.json(
       { ok: false, error: error.code, detail: { ...error, code: error.code } },

@@ -71,7 +71,7 @@ export function SocialLimitsPanel({
 
   const load = useCallback(async () => {
     try {
-      const res = await apiGet<LimitsView>(`/api/social/limits?alias=${encodeURIComponent(alias)}`)
+      const res = await apiGet<LimitsView>(`/api/social/limits`)
       setView(res)
       setState('ok')
     } catch {
@@ -92,7 +92,6 @@ export function SocialLimitsPanel({
       await apiSend('/api/social/limits', 'POST', {
         action: 'lift',
         guildId,
-        alias,
         target: target.trim(),
         reason: reason.trim(),
       })

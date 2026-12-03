@@ -25,7 +25,7 @@ Covers the history line attached to each quote and the tag vocabulary that drive
   - [ ] A context over the proposed cap is rejected by the create schema.
 - **Test plan:** Component test for hero and card with and without context; handler test for the length cap once built.
 - **Sources:** `packages/db/src/schema.ts` table `quotes` (read); `apps/web/app/quotes/page.tsx` (read); `packages/db/src/seed.ts` (read, policy comment); `apps/cli/src/commands/system.ts` (read).
-- **Baseline:** [~] `apps/web/app/quotes/page.tsx` displays context and the seed marks loose attributions; no length cap and no edit route.
+- **Baseline:** [x] implemented: context cap (`QUOTE_CONTEXT_MAX`, `packages/core/tests/quotes-context-cap.test.ts`) and the create/edit schema in `apps/web/src/server/handlers/quotes/route.ts`.
 - **Arabic and RTL:** Context may be an Arabic sentence, which would render left to right in a `text-xs` paragraph with no `dir` attribute today. Quotes are stored and shown as written. Text direction is not set on the quote card, so an Arabic quote would inherit the page direction and render mixed with the Latin author line. No direction-specific behavior is built today.
 
 ### QTS-202 Tag vocabulary and tag filtering
@@ -49,5 +49,5 @@ Covers the history line attached to each quote and the tag vocabulary that drive
   - [ ] The chip list is built from the six-word vocabulary and a test fails if the seed uses a tag outside it.
 - **Test plan:** Component test for chip filtering; unit test normalising tag input; seed tuple check.
 - **Sources:** `apps/web/app/quotes/page.tsx` (read); `packages/core/src/quotes.ts` (read); `apps/web/src/server/handlers/quotes/route.ts` (read); `packages/db/src/seed.ts` (read).
-- **Baseline:** [~] `apps/web/app/quotes/page.tsx` filters by the fixed six tags; normalisation and data-driven chips are not built.
+- **Baseline:** [x] implemented: `normaliseQuoteTags` and the data-driven vocabulary (`packages/core/tests/quotes-tag-vocabulary.test.ts`).
 - **Arabic and RTL:** Tag chips are English labels; lowercase matching uses plain string equality, with no Arabic normalisation. Quotes are stored and shown as written. Text direction is not set on the quote card, so an Arabic quote would inherit the page direction and render mixed with the Latin author line. No direction-specific behavior is built today.

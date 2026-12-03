@@ -368,3 +368,100 @@ describe('bidi isolation of user text (NTI-162 rule 4)', () => {
     expect(items[0].id).not.toContain(FSI)
   })
 })
+
+describe('NTI-141 exam ids', () => {
+  const base = {
+    dueCount: 0,
+    // lastActiveDate is required by NotificationsInput; vitest never checked that, tsc did.
+    streak: { current: 0, lastActiveDate: null, atRisk: false },
+    today: '2026-12-02',
+    isWeekendDay: false,
+    openLessons: [],
+  }
+
+  it('uses the exam row id when the fact carries one', () => {
+    const items = buildNotifications({
+      ...base,
+      exams: [
+        { id: 41, title: 'Midterm', daysLeft: 2 },
+        { id: 42, title: 'Midterm', daysLeft: 3 },
+      ],
+    })
+    expect(items.map((i) => i.id)).toEqual(['exam:41', 'exam:42'])
+  })
+
+  it('still keeps two title-only exams distinct, with a suffix', () => {
+    const items = buildNotifications({
+      ...base,
+      exams: [
+        { title: 'Midterm', daysLeft: 2 },
+        { title: 'Midterm', daysLeft: 3 },
+      ],
+    })
+    expect(items.map((i) => i.id)).toEqual(['exam:Midterm', 'exam:Midterm#2'])
+  })
+})
+
+describe('NTI-161 derivation behaviours that shipped without a test', () => {
+  it('tone boundary: three days left is danger, four is warning', () => {
+    const items = buildNotifications({
+      ...base,
+      exams: [
+        { title: 'Three', daysLeft: 3, id: 1 },
+        { title: 'Four', daysLeft: 4, id: 2 },
+      ],
+    })
+    expect(items[0]).toMatchObject({ tone: 'danger', title: 'Three' })
+    expect(items[1]).toMatchObject({ tone: 'warning', title: 'Four' })
+  })
+
+  it('exam cap: three exams in the horizon produce two items', () => {
+    const items = buildNotifications({
+      ...base,
+      exams: [
+        { title: 'A', daysLeft: 1, id: 1 },
+        { title: 'B', daysLeft: 2, id: 2 },
+        { title: 'C', daysLeft: 3, id: 3 },
+      ],
+    })
+    expect(items).toHaveLength(2)
+    expect(items.map((i) => i.title)).toEqual(['A', 'B'])
+  })
+
+  it('due title: exactly one card uses the singular form', () => {
+    const [item] = buildNotifications({ ...base, dueCount: 1 })
+    expect(item!.title).toBe('1 card due')
+    const [plural] = buildNotifications({ ...base, dueCount: 2 })
+    expect(plural!.title).toBe('2 cards due')
+  })
+
+  it('streak edge: no item without a current streak, or without a last active day', () => {
+    const noCurrent = buildNotifications({
+      ...base,
+      streak: { current: 0, lastActiveDate: '2026-11-04' },
+    })
+    expect(noCurrent.map((i) => i.id)).not.toContain('streak')
+    const noLastActive = buildNotifications({
+      ...base,
+      streak: { current: 5, lastActiveDate: null },
+    })
+    expect(noLastActive.map((i) => i.id)).not.toContain('streak')
+  })
+
+  it('order: every fact present gives exam, due, streak, lesson', () => {
+    const items = buildNotifications({
+      ...base,
+      dueCount: 3,
+      exams: [{ title: 'Quiz', daysLeft: 2, id: 7 }],
+      streak: { current: 4, lastActiveDate: '2026-11-04' },
+      openLessons: [{ lessonId: 9, title: 'Algebra', startedAt: '2026-11-03T09:00:00Z' }],
+    })
+    expect(items.map((i) => i.id)).toEqual(['exam:7', 'due', 'streak', 'lesson:9'])
+  })
+
+  it('zero days: an exam today says it is today', () => {
+    const [item] = buildNotifications({ ...base, exams: [{ title: 'Quiz', daysLeft: 0, id: 1 }] })
+    expect(item!.detail).toBe('exam is today')
+    expect(item).toMatchObject({ tone: 'danger', dismissible: false })
+  })
+})

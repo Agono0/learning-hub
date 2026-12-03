@@ -42,6 +42,7 @@ import { getDb, type LearningHubDB } from '../index'
 import { noteSystemSettings, notePropertyDefs, noteTagIndex, workspacePages } from '../schema'
 import { withTransaction } from '../transaction'
 import { pageMarkdown, reindexPageTags } from './note-tag-index'
+import { pageSearchText } from './attachment-text'
 import { assertStoredWorkspace } from './workspaces'
 import {
   changeStoredPageTree,
@@ -305,6 +306,9 @@ export function listPropertyUsage(
  * Searches the live doc pages of a workspace with the combined query language (words, `#tag`,
  * `[property:value]`, `title:`, phrases, `-` to leave out). Bodies are only read when a word or
  * phrase term needs them, so tag and property searches stay cheap on large workspaces.
+ *
+ * The text searched is the page body plus the text inside the files it embeds (see
+ * `pageSearchText`), so a word in an attached handout finds the page that carries it.
  */
 export function searchStoredNotes(
   workspaceId: string,
@@ -329,7 +333,7 @@ export function searchStoredNotes(
   const notes: SearchableNote[] = scanned.map((p) => ({
     id: p.id,
     title: p.title,
-    text: needsText ? pageMarkdown(db, p.id) : '',
+    text: needsText ? pageSearchText({ pageId: p.id, workspaceId, db }) : '',
     properties: p.properties,
     updatedAt: p.updatedAt,
     tags: tagsByPage.get(p.id) ?? [],

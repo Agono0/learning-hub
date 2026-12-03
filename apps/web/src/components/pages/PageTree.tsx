@@ -1,6 +1,14 @@
 'use client'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
-import type { Page } from '@learning-hub/core/pages/index'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+import {
+  dropZoneAt,
+  planTreeDrop,
+  type DropRefusal,
+  type DropZone,
+  type Page,
+} from '@learning-hub/core/pages/index'
+import { useStoredSetting } from '@/lib/settings-store'
 import { visiblePageRows } from '@/lib/page-navigation'
 
 /** Fixed-height windowing keeps the DOM small; children are flattened only on expansion. */
@@ -10,13 +18,37 @@ export function PageTree({
   selectedId,
   onOpen,
   search = '',
+  onMove,
+  onRename,
+  onTrash,
+  onCopyLink,
+  pinnedIds,
+  onTogglePin,
 }: {
   pages: Page[]
   workspaceId: string
   selectedId?: string
   onOpen: (id: string) => void
   search?: string
+  /** Drag and drop move. The host calls the move route; the tree has already checked the rules. */
+  onMove?: (id: string, parentId: string | null, index: number) => void
+  /** F2 and the context menu. The host puts the page title in edit. */
+  onRename?: (id: string) => void
+  /** Delete and the context menu. The host confirms and trashes. */
+  onTrash?: (id: string) => void
+  onCopyLink?: (id: string) => void
+  /** Favorites: the ids the person pinned, and the menu action that adds or removes one. */
+  pinnedIds?: ReadonlySet<string>
+  onTogglePin?: (id: string, pinned: boolean) => void
 }) {
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const [drag, setDrag] = useState<string | null>(null),
+    [drop, setDrop] = useState<{ id: string; zone: DropZone; refusal: DropRefusal | null } | null>(
+      null,
+    ),
+    [menu, setMenu] = useState<string | null>(null)
+  const pageMap = useMemo(() => new Map(pages.map((p) => [p.id, p])), [pages])
   const [expanded, setExpanded] = useState<Set<string>>(new Set()),
     [active, setActive] = useState<string | undefined>(selectedId),
     [scrollTop, setScrollTop] = useState(0)
@@ -93,6 +125,26 @@ export function PageTree({
           const rtl = getComputedStyle(e.currentTarget).direction === 'rtl',
             forward = rtl ? 'ArrowLeft' : 'ArrowRight',
             back = rtl ? 'ArrowRight' : 'ArrowLeft'
+          if (e.key === 'F2' && onRename) {
+            e.preventDefault()
+            onRename(current.page.id)
+            return
+          }
+          if (e.key === 'Delete' && onTrash) {
+            e.preventDefault()
+            onTrash(current.page.id)
+            return
+          }
+          if ((e.key === 'F10' && e.shiftKey) || e.key === 'ContextMenu') {
+            e.preventDefault()
+            setMenu(current.page.id)
+            return
+          }
+          if (e.key === 'Escape' && menu) {
+            e.preventDefault()
+            setMenu(null)
+            return
+          }
           if (['ArrowDown', 'ArrowUp', 'Home', 'End', forward, back, 'Enter', ' '].includes(e.key))
             e.preventDefault()
           if (e.key === 'ArrowDown') focusIndex(currentIndex + 1)
@@ -123,6 +175,43 @@ export function PageTree({
               aria-posinset={row.index}
               aria-expanded={row.hasChildren ? expanded.has(row.page.id) : undefined}
               aria-selected={row.page.id === selectedId}
+              draggable={Boolean(onMove) && !search && !row.page.locked}
+              onDragStart={(e) => {
+                setDrag(row.page.id)
+                e.dataTransfer.effectAllowed = 'move'
+                e.dataTransfer.setData('text/plain', row.page.id)
+              }}
+              onDragEnd={() => {
+                setDrag(null)
+                setDrop(null)
+              }}
+              onDragOver={(e) => {
+                if (!drag || !onMove) return
+                const box = e.currentTarget.getBoundingClientRect(),
+                  zone = dropZoneAt((e.clientY - box.top) / Math.max(1, box.height)),
+                  plan = planTreeDrop(pageMap, drag, row.page.id, zone, workspaceId)
+                e.preventDefault()
+                e.dataTransfer.dropEffect = plan.ok ? 'move' : 'none'
+                setDrop({ id: row.page.id, zone, refusal: plan.ok ? null : plan.reason })
+              }}
+              onDragLeave={() => setDrop((d) => (d?.id === row.page.id ? null : d))}
+              onDrop={(e) => {
+                e.preventDefault()
+                if (!drag || !onMove || !drop || drop.id !== row.page.id) return
+                const plan = planTreeDrop(pageMap, drag, row.page.id, drop.zone, workspaceId)
+                if (plan.ok) {
+                  onMove(drag, plan.parentId, plan.index)
+                  if (plan.parentId) setExpanded((prev) => new Set(prev).add(plan.parentId!))
+                }
+                setDrag(null)
+                setDrop(null)
+              }}
+              onContextMenu={(e) => {
+                if (!onRename && !onTrash && !onCopyLink) return
+                e.preventDefault()
+                setActive(row.page.id)
+                setMenu(row.page.id)
+              }}
               style={{
                 position: 'absolute',
                 top: (start + i) * height,
@@ -130,13 +219,13 @@ export function PageTree({
                 paddingInlineStart: (row.level - 1) * 12,
                 width: '100%',
               }}
-              className={`flex min-w-0 items-center rounded-lg ${row.page.id === active ? 'ring-1 ring-inset ring-neutral-400' : ''} ${row.page.id === selectedId ? 'bg-black/10 dark:bg-white/10' : ''}`}
+              className={`flex min-w-0 items-center rounded-lg ${row.page.id === active ? 'ring-1 ring-inset ring-neutral-400' : ''} ${row.page.id === selectedId ? 'bg-black/10 dark:bg-white/10' : ''} ${drop?.id === row.page.id ? (drop.refusal ? 'cursor-not-allowed ring-2 ring-inset ring-rose-600' : drop.zone === 'inside' ? 'ring-2 ring-inset ring-blue-600' : drop.zone === 'before' ? 'border-t-2 border-blue-600' : 'border-b-2 border-blue-600') : ''}`}
             >
               {row.hasChildren ? (
                 <button
                   tabIndex={-1}
                   aria-label={`${expanded.has(row.page.id) ? 'Collapse' : 'Expand'} ${row.page.title || 'Untitled page'}`}
-                  className="h-11 w-8 shrink-0"
+                  className="h-11 w-8 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 shrink-0"
                   onClick={() => {
                     setActive(row.page.id)
                     toggle(row.page.id)
@@ -164,10 +253,77 @@ export function PageTree({
                 </span>
                 {row.page.locked && <span className="ms-1 text-xs">(locked)</span>}
               </button>
+              {menu === row.page.id && (
+                <div
+                  role="menu"
+                  aria-label={t('pagesWs.tree.menu')}
+                  className="absolute end-2 top-10 z-20 min-w-40 rounded-lg border bg-white p-1 text-sm shadow dark:bg-neutral-900"
+                  onKeyDown={(e) => {
+                    if (e.key === 'Escape') {
+                      e.stopPropagation()
+                      setMenu(null)
+                      viewport.current?.focus()
+                    }
+                  }}
+                >
+                  {onTogglePin && (
+                    <button
+                      role="menuitem"
+                      className="block min-h-11 w-full px-3 text-start"
+                      onClick={() => {
+                        setMenu(null)
+                        onTogglePin(row.page.id, pinnedIds?.has(row.page.id) ?? false)
+                      }}
+                    >
+                      {t(pinnedIds?.has(row.page.id) ? 'pagesWs.fav.unpin' : 'pagesWs.fav.pin')}
+                    </button>
+                  )}
+                  {onRename && (
+                    <button
+                      role="menuitem"
+                      className="block min-h-11 w-full px-3 text-start"
+                      onClick={() => {
+                        setMenu(null)
+                        onRename(row.page.id)
+                      }}
+                    >
+                      {t('pagesWs.tree.rename')}
+                    </button>
+                  )}
+                  {onCopyLink && (
+                    <button
+                      role="menuitem"
+                      className="block min-h-11 w-full px-3 text-start"
+                      onClick={() => {
+                        setMenu(null)
+                        onCopyLink(row.page.id)
+                      }}
+                    >
+                      {t('pagesWs.tree.copyLink')}
+                    </button>
+                  )}
+                  {onTrash && (
+                    <button
+                      role="menuitem"
+                      className="block min-h-11 w-full px-3 text-start"
+                      disabled={row.page.locked}
+                      onClick={() => {
+                        setMenu(null)
+                        onTrash(row.page.id)
+                      }}
+                    >
+                      {t('pagesWs.tree.trash')}
+                    </button>
+                  )}
+                </div>
+              )}
             </div>
           ))}
         </div>
       </div>
+      <p role="status" aria-live="polite" className="px-3 text-xs text-rose-700 dark:text-rose-400">
+        {drop?.refusal ? t(`pagesWs.tree.refuse.${drop.refusal}`) : ''}
+      </p>
       {rows.length === 0 && (
         <p className="px-3 py-5 text-sm opacity-70">
           {search ? 'No matching pages.' : 'No pages yet. Create one to begin.'}

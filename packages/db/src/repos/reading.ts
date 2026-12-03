@@ -4,9 +4,11 @@
  * active reading sessions (Robinson 1946).
  */
 import { rowLimit } from '../limits'
-import { and, desc, eq, inArray, sql, type SQL } from 'drizzle-orm'
+import { and, asc, desc, eq, inArray, lte, sql, type SQL } from 'drizzle-orm'
 import {
+  extractHighlightReport,
   extractSurveyHeadings,
+  highlightSnoozeUntil,
   nextFragment,
   resurfaceHighlights,
   resurfaceSeen,
@@ -15,9 +17,34 @@ import {
   type HighlightTriage,
   type SourceKind,
 } from '@learning-hub/core'
-import { pendingTombstone } from '../sync'
+import {
+  appendLogLine,
+  buildLogLine,
+  trimToCap,
+  HISTORY_CAP_BYTES,
+  type AnnotationLogField,
+} from '@learning-hub/core/history/annotation-log'
+import {
+  decideRestore,
+  highlightTombstoneKey,
+  trashExpiry,
+  type RestoreRefusal,
+} from '@learning-hub/core/history/highlight-trash'
+import { pendingKeyChangeTombstone, pendingTombstone } from '../sync'
+import { recordDeletionTombstone } from './sync-meta'
 import { getDb, type LearningHubDB } from '../index'
-import { cards, decks, highlights, sources, sq3rSessions, type Sq3rQuestionItem } from '../schema'
+import {
+  annotationLog,
+  cards,
+  decks,
+  highlights,
+  highlightTrash,
+  sources,
+  sq3rSessions,
+  type AnnotationLogRow,
+  type HighlightTrashRow,
+  type Sq3rQuestionItem,
+} from '../schema'
 import { withTransaction } from '../transaction'
 
 export type SourceRow = typeof sources.$inferSelect
@@ -42,6 +69,8 @@ export interface PatchSourceInput {
   content?: string
   url?: string | null
   position?: number
+  /** Exact word offset the next chunk starts at (migration 514). */
+  positionWord?: number | null
   priority?: number
   status?: string
   lastReadAt?: string | null
@@ -203,12 +232,29 @@ export function updateSource(
 
   if (patch.position !== undefined) {
     values.position = Math.round(patch.position)
+    // The exact offset beats the rounded percent on the next read; a save without one clears a
+    // stale offset so the percent is not overridden by an older word position.
+    values.positionWord =
+      patch.positionWord != null && Number.isInteger(patch.positionWord) && patch.positionWord >= 0
+        ? patch.positionWord
+        : null
     values.lastReadAt = now
     if (values.position >= 100) {
       values.status = 'done'
     } else if (source.status === 'queued') {
       values.status = 'reading'
     }
+  }
+
+  // A save that carries only the exact offset (the reader autosaves it while scrolling, without
+  // recomputing a percent) must still land; the percent stays as it was and the offset wins on the
+  // next read anyway.
+  if (patch.position === undefined && patch.positionWord !== undefined) {
+    values.positionWord =
+      patch.positionWord != null && Number.isInteger(patch.positionWord) && patch.positionWord >= 0
+        ? patch.positionWord
+        : null
+    values.lastReadAt = now
   }
 
   if (patch.priority !== undefined) {
@@ -223,7 +269,9 @@ export function updateSource(
     values.lastReadAt = patch.lastReadAt
   }
 
+  const commitKeyChange = pendingKeyChangeTombstone('sources', id, db.$client)
   const [updated] = db.update(sources).set(values).where(eq(sources.id, id)).returning().all()
+  if (updated) commitKeyChange()
   return updated ?? null
 }
 
@@ -231,7 +279,7 @@ export function updateSource(
  * Delete a reading source and all associated highlights and SQ3R sessions atomically.
  */
 export function deleteSource(id: number, opts: { db?: LearningHubDB } = {}): boolean {
-  const commit = pendingTombstone('sources', id, Boolean(opts.db))
+  const commit = pendingTombstone('sources', id, opts.db)
   const ok = withTransaction((tx) => {
     tx.delete(sq3rSessions).where(eq(sq3rSessions.sourceId, id)).run()
     tx.delete(highlights).where(eq(highlights.sourceId, id)).run()
@@ -333,10 +381,46 @@ export function createHighlightCandidates(
         })
         .returning()
         .all()
-      if (row) created.push(row)
+      if (row) {
+        created.push(row)
+        writeLog(tx, row, 'created', new Date())
+      }
     }
     return created
   }, opts.db)
+}
+
+/**
+ * Extract candidates from a text and save the new ones. A candidate the source already has as a
+ * highlight (same text, or containing it) is skipped, so a second extraction of the same source
+ * creates no repeated rows (HRS-003 rule 13). Returns the counts the UI shows ("N new, M already
+ * saved") and whether the language only got the basic suggestions.
+ */
+export function extractAndSaveHighlights(
+  sourceId: number,
+  text: string,
+  max: number,
+  opts: { db?: LearningHubDB } = {},
+): { rows: HighlightRow[]; candidates: string[]; alreadySaved: number; basic: boolean } {
+  const db = opts.db ?? getDb()
+  const existing = db
+    .select({ text: highlights.text })
+    .from(highlights)
+    .where(eq(highlights.sourceId, sourceId))
+    .all()
+    .map((r) => r.text)
+  // Main's extractor picks the candidates (English and Arabic cues); a candidate the source already
+  // has as a highlight, the same text or containing it, is skipped here (HRS-003 rule 13).
+  const known = existing.map((e) => e.replace(/\s+/g, ' ').trim()).filter(Boolean)
+  const picked = extractHighlightReport(text, max).candidates
+  const fresh = picked.filter((c) => !known.some((k) => c === k || c.includes(k)))
+  const rows = createHighlightCandidates(sourceId, fresh, { db })
+  return {
+    rows,
+    candidates: fresh,
+    alreadySaved: picked.length - fresh.length,
+    basic: false,
+  }
 }
 
 /**
@@ -387,6 +471,7 @@ export function createManualHighlight(
     })
     .returning()
     .all()
+  if (row) writeLog(db, row, 'created', new Date())
   return row ?? null
 }
 
@@ -415,7 +500,232 @@ export function updateHighlightLink(
   if (patch.note !== undefined) set.note = patch.note?.trim() || null
   if (Object.keys(set).length === 0) return row
   const [next] = db.update(highlights).set(set).where(eq(highlights.id, id)).returning().all()
+  // A note edit writes one log line with the text before and after (VRS-001); a link change alone
+  // writes nothing.
+  if (next && patch.note !== undefined) {
+    writeLog(db, next, 'note', new Date(), { before: row.note, after: next.note })
+  }
   return next ?? row
+}
+
+/** Snooze a highlight for 7, 30 or 90 days. Null for any other length. 'not-found' for an unknown id. */
+export function snoozeHighlight(
+  id: number,
+  days: number,
+  opts: { now?: Date; db?: LearningHubDB } = {},
+): HighlightRow | 'not-found' | 'bad-days' {
+  const db = opts.db ?? getDb()
+  const until = highlightSnoozeUntil(opts.now ?? new Date(), days)
+  if (!until) return 'bad-days'
+  const [next] = db
+    .update(highlights)
+    .set({ snoozedUntil: until })
+    .where(eq(highlights.id, id))
+    .returning()
+    .all()
+  return next ?? 'not-found'
+}
+
+// ─── Annotation history: change log and 30 day trash (spec 18.51) ───────────
+
+type DbOrTx = Pick<LearningHubDB, 'select' | 'insert' | 'delete' | 'update'>
+
+/**
+ * Write one change log line for a highlight, drop the oldest beyond 50 for that highlight, then
+ * apply the 5 MB cap for the source (oldest lines first). A note edit with the same text writes
+ * nothing.
+ */
+function writeLog(
+  db: DbOrTx,
+  row: Pick<HighlightRow, 'id' | 'sourceId' | 'text'>,
+  field: AnnotationLogField,
+  at: Date,
+  note?: { before: string | null; after: string | null },
+): void {
+  const line = buildLogLine({
+    annotationId: row.id,
+    at,
+    field,
+    textLength: row.text.length,
+    before: note?.before,
+    after: note?.after,
+  })
+  if (!line) return
+  db.insert(annotationLog)
+    .values({
+      annotationId: line.annotationId,
+      sourceId: row.sourceId,
+      at: line.at,
+      field: line.field,
+      before: line.before,
+      after: line.after,
+      size: line.size,
+    })
+    .run()
+  const mine = db
+    .select()
+    .from(annotationLog)
+    .where(eq(annotationLog.annotationId, row.id))
+    .orderBy(asc(annotationLog.id))
+    .all()
+  const { dropped } = appendLogLine(mine.slice(0, -1).map(toLine), toLine(mine[mine.length - 1]!))
+  if (dropped > 0) {
+    db.delete(annotationLog)
+      .where(
+        inArray(
+          annotationLog.id,
+          mine.slice(0, dropped).map((r) => r.id),
+        ),
+      )
+      .run()
+  }
+  // Per source cap.
+  const all = db
+    .select()
+    .from(annotationLog)
+    .where(eq(annotationLog.sourceId, row.sourceId))
+    .orderBy(asc(annotationLog.id))
+    .all()
+  const trimmed = trimToCap(all.map(toLine), HISTORY_CAP_BYTES)
+  if (trimmed.removed > 0) {
+    db.delete(annotationLog)
+      .where(
+        inArray(
+          annotationLog.id,
+          all.slice(0, trimmed.removed).map((r) => r.id),
+        ),
+      )
+      .run()
+  }
+}
+
+const toLine = (r: AnnotationLogRow) => ({
+  annotationId: r.annotationId,
+  at: r.at,
+  field: r.field as AnnotationLogField,
+  before: r.before,
+  after: r.after,
+  size: r.size,
+})
+
+/** The change log of one highlight, oldest first. */
+export function listAnnotationLog(
+  highlightId: number,
+  opts: { db?: LearningHubDB } = {},
+): AnnotationLogRow[] {
+  const db = opts.db ?? getDb()
+  return db
+    .select()
+    .from(annotationLog)
+    .where(eq(annotationLog.annotationId, highlightId))
+    .orderBy(asc(annotationLog.id))
+    .all()
+}
+
+/**
+ * Delete a highlight the way the app deletes it: a permanent sync tombstone (so the merge keeps it
+ * deleted), the whole row in the trash for 30 days, and a log line. Returns the trash row, or null
+ * for an unknown highlight.
+ */
+export function deleteHighlight(
+  id: number,
+  opts: { now?: Date; db?: LearningHubDB } = {},
+): HighlightTrashRow | null {
+  const db = opts.db ?? getDb()
+  const now = opts.now ?? new Date()
+  const [row] = db.select().from(highlights).where(eq(highlights.id, id)).limit(1).all()
+  if (!row) return null
+  const trash = withTransaction((tx) => {
+    const [t] = tx
+      .insert(highlightTrash)
+      .values({
+        sourceId: row.sourceId,
+        rowJson: JSON.stringify(row),
+        deletedAt: now.toISOString(),
+        expiresAt: trashExpiry(now),
+      })
+      .returning()
+      .all()
+    writeLog(tx, row, 'deleted', now)
+    tx.delete(highlights).where(eq(highlights.id, id)).run()
+    return t ?? null
+  }, opts.db)
+  recordDeletionTombstone('highlights', highlightTombstoneKey(row.sourceId, row.text), db.$client)
+  return trash
+}
+
+/** The trash, newest first. Expired rows are not listed. */
+export function listHighlightTrash(
+  opts: { now?: Date; db?: LearningHubDB } = {},
+): HighlightTrashRow[] {
+  const db = opts.db ?? getDb()
+  const now = (opts.now ?? new Date()).toISOString()
+  return db
+    .select()
+    .from(highlightTrash)
+    .where(sql`${highlightTrash.expiresAt} > ${now}`)
+    .orderBy(desc(highlightTrash.id))
+    .all()
+}
+
+/**
+ * Put a trashed highlight back. The sync tombstone is removed first, then the row is inserted with
+ * its old id and values, so the next merge keeps it. Refused with a named reason when the entry is
+ * gone or expired, the source is gone, or a highlight with the same text already exists.
+ */
+export function restoreHighlight(
+  trashId: number,
+  opts: { now?: Date; db?: LearningHubDB } = {},
+): { ok: true; highlight: HighlightRow } | { ok: false; reason: RestoreRefusal } {
+  const db = opts.db ?? getDb()
+  const now = opts.now ?? new Date()
+  const [entry] = db.select().from(highlightTrash).where(eq(highlightTrash.id, trashId)).all()
+  const parsed = entry ? (JSON.parse(entry.rowJson) as HighlightRow) : null
+  const sourceExists = parsed
+    ? db.select({ id: sources.id }).from(sources).where(eq(sources.id, parsed.sourceId)).all()
+        .length > 0
+    : false
+  const duplicateExists = parsed
+    ? db
+        .select({ id: highlights.id })
+        .from(highlights)
+        .where(and(eq(highlights.sourceId, parsed.sourceId), eq(highlights.text, parsed.text)))
+        .all().length > 0
+    : false
+  const decision = decideRestore({ entry: entry ?? null, now, sourceExists, duplicateExists })
+  if (!decision.ok || !parsed || !entry) {
+    return { ok: false, reason: decision.ok ? 'not-found' : decision.reason }
+  }
+  const restored = withTransaction((tx) => {
+    // The tombstone goes first: a merge that still saw it would delete the row again.
+    db.$client
+      .prepare(`DELETE FROM "sync_tombstones" WHERE table_name = ? AND record_key = ?`)
+      .run('highlights', highlightTombstoneKey(parsed.sourceId, parsed.text))
+    const id = parsed.id
+    const idFree = tx
+      .select({ id: highlights.id })
+      .from(highlights)
+      .where(eq(highlights.id, id))
+      .all()
+    const [row] = tx
+      .insert(highlights)
+      .values({ ...parsed, id: idFree.length === 0 ? id : undefined })
+      .returning()
+      .all()
+    tx.delete(highlightTrash).where(eq(highlightTrash.id, trashId)).run()
+    if (row) writeLog(tx, row, 'restored', now)
+    return row
+  }, opts.db)
+  if (!restored) return { ok: false, reason: 'not-found' }
+  return { ok: true, highlight: restored }
+}
+
+/** Remove expired trash rows. Tombstones are never touched. Returns how many rows went. */
+export function purgeHighlightTrash(opts: { now?: Date; db?: LearningHubDB } = {}): number {
+  const db = opts.db ?? getDb()
+  const now = (opts.now ?? new Date()).toISOString()
+  const res = db.delete(highlightTrash).where(lte(highlightTrash.expiresAt, now)).run()
+  return res.changes ?? 0
 }
 
 /**

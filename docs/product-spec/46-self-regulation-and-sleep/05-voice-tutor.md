@@ -19,14 +19,14 @@ Header: read on branch `docs/product-spec-1`, code read at `main`. Template: `..
 - **Repo placement:** `packages/core/src/socratic-ladder.ts`, `packages/core/tests/socratic-ladder.test.ts`.
 - **Dependencies:** 21.04 for the text tutor.
 - **Acceptance:**
-  - [ ] Rung 4 with `attemptCount` 0 returns rung 2 and `revealedAnswer` false.
-  - [ ] Saying I give up at rung 3 with attempts returns rung 4 and reveals.
-  - [ ] An empty transcript returns rung 1.
-  - [ ] Rung 2 mentions the first letter and the length.
-- **Test plan:** unit tests per rung, the guard and the hint words.
+  - [x] Rung 4 with `attemptCount` 0 returns rung 2 and `revealedAnswer` false.
+  - [ ] Saying I give up at rung 3 with attempts returns rung 4 and reveals. (The English case is not tested on its own; the Arabic case, استسلم at rung 3, is in `socratic-ladder.test.ts`.)
+  - [x] An empty transcript returns rung 1.
+  - [x] Rung 2 mentions the first letter and the length.
+- **Test plan:** unit tests per rung, the guard and the hint words, including Arabic help requests and Arabic grapheme counts (`packages/core/tests/socratic-ladder.test.ts`).
 - **Sources:** `packages/core/src/socratic-ladder.ts`, `packages/core/tests/socratic-ladder.test.ts`; read.
 - **Baseline:** [x] `packages/core/src/socratic-ladder.ts`.
-- **Arabic and RTL:** the hint matcher is English only (`HINT_REGEX` in `socratic-ladder.ts` lists English words with `\b` boundaries), so an Arabic request for a hint never counts and the rung stays put. Rung 2 states the first character and `target.length`, which counts UTF-16 units, so Arabic diacritics add to the count. The rung 3 cloze slices by code unit and could separate a letter from its mark. The reply templates are English sentences around the Arabic target.
+- **Arabic and RTL:** the hint matcher now also matches the Arabic help words (hint, help, stuck, I don't know, no idea, tell me, give up, the answer word) after removing harakat and tatweel and folding alef forms; `isHintRequestText` uses both lists. Rung 2 counts and names the first character by grapheme, so Arabic harakat do not inflate the length, and the rung 3 cloze splits by grapheme so a letter keeps its marks. The reply templates are English sentences around the Arabic target, and the word list has not had a native-speaker review yet.
 
 ### MTC-502 POST and GET /api/tutor/voice-session
 
@@ -82,26 +82,60 @@ Header: read on branch `docs/product-spec-1`, code read at `main`. Template: `..
 - **Baseline:** [x] `apps/web/app/voice-tutor/page.tsx`.
 - **Arabic and RTL:** `speakText` picks the voice language with `detectSpeechLang` (counts Arabic, Hebrew, Japanese, Chinese, Korean, Russian, Hindi and Latin characters; fallback en-US), so an Arabic reply is spoken in Arabic. `listenForSpeech` sets `recognition.lang` to 'en-US', so spoken Arabic is not recognised; an empty result skips the turn and the toast tells the learner to speak closer or use the text box. Transcript bubbles have no `dir` attribute: the user turn is a plain `<p>` and the tutor turn goes through `Markdown`, so alignment follows the page direction.
 
-### MTC-504 AS-BUILT: the tutor never grades or schedules
+### MTC-504 the tutor never grades, and it now records the practice
 
 - **Parent / sub-features:** gaps for 46.05.
-- **What it does:** AS-BUILT: diverges from the review path. A voice tutor session does not change any card: no grade, no revlog row, no FSRS state, no mastery. It is practice only, and `revealedAnswer` is not recorded anywhere. A learner who reaches rung 4 on a card gets no later review for it.
+- **What it does:** a voice tutor session is practice, never a review. It does not grade a card, does not
+  write a revlog row and does not move FSRS state, so reaching rung 4 never schedules the card. What it now
+  does leave behind is its own record: `tutor_practice_sessions` holds one row per session with the rung it
+  ended on, whether the answer was revealed, the attempts and turns, and the card or the topic it was about,
+  so the next review of that card can see that the learner was walked to the answer here. The record is not
+  a grade and the review path does not reschedule from it.
 - **Rules and edge cases:**
-  - 1. No handler writes to `revlog` from this route.
-  - 2. The hint trigger counts as an attempt in the page's `attemptCount`, so the generation guard (MTC-501) is weaker through the page than the ladder intends.
-  - 3. AI replies are not checked for leaking the answer before rung 4; only the prompt asks the model not to.
-  - 4. The exam simulator page references the tutor as a link, not as a graded step.
-  - 5. Sessions are not listed or resumable.
-- **Data:** proposal: a `tutor_sessions` row with topic, card id, final rung and revealed flag.
-- **API and events:** proposal: reuse the review path with grade Again when rung 4 was reached; not built.
-- **UI:** no UI change implied.
-- **Repo placement:** `apps/web/src/server/handlers/tutor/voice-session/route.ts`, `apps/web/app/voice-tutor/page.tsx`, `packages/core/src/socratic-ladder.ts`.
+  - 1. No handler writes to `revlog` from this route, and the practice table has no column that could: no
+       grade, no FSRS field, no revlog reference. A source-level test fails if the route grows a grading import.
+  - 2. The rung only moves forward inside a session, and the attempt count stored is the highest the client
+       has reported, so a client that resets its counter cannot un-count an attempt the server already saw.
+  - 3. A session closes (`completedAt`) at the first turn that reveals the answer, and a reveal claimed below
+       rung 4 is ignored.
+  - 4. `card_id` is nullable and has no foreign key: the tutor runs on a typed topic with no card, and
+       deleting a card must not delete the record of having practised it. Sessions with no card are grouped by
+       the normalized topic key, which strips case, extra space, Arabic diacritics and tatweel.
+  - 5. The table is `tutor_practice_sessions`, never `tutor_sessions`: that name is lane L9's human tutoring
+       bookings (migration 143, SOC-1104), which is a scheduled meeting between two people and unrelated to this.
+  - 6. A session id that is not the caller's opens a new session instead of failing a turn, so a stale id
+       after a reinstall cannot break tutoring.
+  - 7. AI replies are still not checked for leaking the answer before rung 4; only the prompt asks the model
+       not to. Open.
+  - 8. Sessions are listed and readable per card, but not resumable: reopening the page starts a new session.
+- **Data:** `tutor_practice_sessions` (migration 333): `owner_id` from the verified principal, nullable
+  `card_id`, `topic_key`, `topic`, `final_rung`, `revealed_answer`, `attempt_count`, `turn_count`,
+  `started_at`, `last_turn_at`, `completed_at`. Device-local, on the sync skip list.
+- **API and events:** `POST /api/tutor/voice-session` opens a session on `action: 'start'` and folds every
+  later turn into the session named by `sessionId`, returning it; `GET /api/tutor/voice-session?cardId=` reads
+  one card's practice history for the owner. Both call `requirePrincipal` first with capability
+  `tutor.practice`, and the owner is the verified session's actor id, never a body or query field.
+- **UI:** `/voice-tutor` keeps the session id the start call returns and sends it with every turn, so one
+  conversation is one row. No new screen.
+- **Repo placement:** `packages/core/src/tutor-practice/session-record.ts`,
+  `packages/db/src/migrations/333-tutor-practice-sessions.ts`, `packages/db/src/repos/tutor-practice-sessions.ts`,
+  `apps/web/src/server/handlers/tutor/voice-session/route.ts`, `apps/web/app/voice-tutor/page.tsx`.
 - **Dependencies:** MTC-501 to MTC-503.
 - **Acceptance:**
-  - [ ] Reaching rung 4 on a card creates a record that the next review can read (target).
-  - [ ] A Hint press does not count toward `attemptCount` (target).
-  - [ ] An AI reply at rung 2 does not contain the target answer text (target).
-- **Test plan:** route tests for the record; a leak test comparing the reply with the target below rung 4.
-- **Sources:** `apps/web/src/server/handlers/tutor/voice-session/route.ts`, `apps/web/app/voice-tutor/page.tsx`; read.
-- **Baseline:** [ ] none of the targets built.
-- **Arabic and RTL:** nothing is graded, stored or scheduled here, so no Arabic normalisation (diacritics, tatweel, letter variants) can cause a wrong mark. The typed answer is only passed to the ladder and the AI as text.
+  - [x] Reaching rung 4 on a card creates a record that the next review can read, and the card's FSRS state
+        and the revlog are unchanged by it.
+  - [x] A Hint press does not count toward `attemptCount` (the page sends the ladder's own count).
+  - [ ] An AI reply at rung 2 does not contain the target answer text (open).
+- **Test plan:** core unit tests for the rung, reveal, attempt and topic-key rules; db tests for owner
+  scoping, the reveal read and the missing foreign key; route tests for the anonymous refusal, the recorded
+  session, the reveal, the untouched card and the source-level grading guard.
+- **Sources:** `packages/core/src/tutor-practice/session-record.ts`,
+  `packages/db/src/repos/tutor-practice-sessions.ts`,
+  `apps/web/src/server/handlers/tutor/voice-session/route.ts`; read.
+- **Baseline:** [x] `packages/core/src/tutor-practice/session-record.ts`,
+  `packages/db/src/repos/tutor-practice-sessions.ts`,
+  `apps/web/src/server/handlers/tutor/voice-session/route.ts`; [ ] the AI leak check (rule 7).
+- **Arabic and RTL:** the stored `topic` keeps the learner's own words, including diacritics; only the key
+  strips them, so display never loses the learner's spelling. Nothing here grades or schedules, so no Arabic
+  normalization can cause a wrong mark. The rung templates and the AI prompt are still English (MTC-501,
+  MTC-502).

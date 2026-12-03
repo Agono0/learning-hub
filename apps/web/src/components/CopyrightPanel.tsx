@@ -104,9 +104,7 @@ export function CopyrightPanel({
     if (guildId === null) return
     try {
       const q = itemId.trim() ? `&itemId=${encodeURIComponent(itemId.trim())}` : ''
-      const res = await apiGet<CopyrightView>(
-        `/api/social/copyright?guildId=${guildId}&alias=${encodeURIComponent(alias)}${q}`,
-      )
+      const res = await apiGet<CopyrightView>(`/api/social/copyright?guildId=${guildId}${q}`)
       setView(res)
       setState('ok')
     } catch {
@@ -122,7 +120,7 @@ export function CopyrightPanel({
   const post = async (body: Record<string, unknown>, done: string) => {
     setBusy(true)
     try {
-      await apiSend('/api/social/copyright', 'POST', { ...body, alias })
+      await apiSend('/api/social/copyright', 'POST', { ...body })
       setNote(t.t(done))
       await load()
     } catch (err) {

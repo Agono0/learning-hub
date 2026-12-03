@@ -11,7 +11,7 @@ Header: repo checked at commit 3f69644 of `main`. Template: `../00-entry-templat
 - **Rules and edge cases:**
   1. `viewMode` is local state starting at `'studio'`; only the studio renders until the learner asks for the classic view.
   2. The studio receives `initialCaseSlug`, the current picker value or the fallback `ai-alignment-orthogonality`.
-  3. The studio's `onSaveVerdict(_slug, text)` copies the text into the classic ruling box and, when a debate is already open, calls the same `submit_verdict` mutation as the classic composer, so both views write to the same record. The callback calls `setVerdict(text)` and then `submitVerdict.mutate()` in the same tick, and the mutation function reads `verdict` from the render closure. A scratch reproduction of that pattern (React 19.3.1, TanStack Query 5.108.4, jsdom, not kept in the repo and not run against the page itself) sent the previous state value each time: an empty string on the first save and the first text on the second. So an open-debate studio save most likely submits stale text, and the text the learner sees in the classic box is not what the first call wrote to the record.
+  3. The studio's `onSaveVerdict(_slug, text)` copies the text into the classic ruling box and, when a debate is already open, calls the same `submit_verdict` mutation as the classic composer, so both views write to the same record. The text travels with the request: the callback calls `setVerdict(text)` and `submitVerdict.mutate(text)`, and the mutation function builds its body from that argument through `verdictBody` in `apps/web/src/lib/debate-verdict.ts`, never from the render closure. The classic button passes its own state the same way. Covered by `apps/web/tests/debate-verdict-body.test.ts`.
   4. With no open debate, a studio verdict only fills the text area; it is submitted later from the classic view.
   5. The studio itself is pinned by its integration contract (PLAT-1215); this entry covers only the toggle and the bridge.
 - **Data:** `viewMode: 'studio' | 'classic'`; the shared `verdict` string.
@@ -22,7 +22,7 @@ Header: repo checked at commit 3f69644 of `main`. Template: `../00-entry-templat
 - **Acceptance:**
   - [ ] The toggle flips between the two views and always labels the destination mode.
   - [ ] A verdict saved in the studio lands in the classic text area unchanged (as built this holds for the text area only; see rule 3 for the submitted value).
-  - [ ] With a debate open, a studio save triggers the same submit_verdict call as the classic button, and the request body carries the text just saved, not the previous state (fails as built).
+  - [ ] With a debate open, a studio save triggers the same submit_verdict call as the classic button, and the request body carries the text just saved, not the previous state.
 - **Test plan:** component test: toggle views, save a studio verdict with and without an open debate, assert the mutation calls.
 - **Sources:** repo verified at 3f69644: `apps/web/app/debate/page.tsx` (viewMode state line 104, mode toggle line 233, studio verdict save lines 241 to 244).
 - **Baseline:** [x] implemented: the two modes and bridge ship in `apps/web/app/debate/page.tsx`.

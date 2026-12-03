@@ -1,19 +1,23 @@
 import type { Metadata, Viewport } from 'next'
-import { Inter, Newsreader, Sora } from 'next/font/google'
+import { IBM_Plex_Sans_Arabic, Inter, Newsreader, Noto_Naskh_Arabic, Sora } from 'next/font/google'
 import './globals.css'
 import { Providers } from '@/components/Providers'
 import { AppShell } from '@/components/AppShell'
 import { GlobalErrorBoundary } from '@/components/GlobalErrorBoundary'
 import { LocaleBootstrap } from '@/components/LocaleBootstrap'
+import { LastPathTracker } from '@/components/LastPathTracker'
+import { RouteTitle } from '@/components/RouteTitle'
 import { FirstRunGate } from '@/components/FirstRunGate'
 import { LOCALE_INIT_SCRIPT } from '@/lib/locale-init'
+import { LANDING_INIT_SCRIPT } from '@/lib/landing-init'
 import { AmbientAura } from '@/components/ui/card-aura'
 
 /**
  * Type pairing for the bento identity: Sora for headings (geometric, tight, confident at large
  * sizes) and Inter for body and numerals (neutral, very legible, true tabular figures).
  * next/font self-hosts both at build time, so there is no runtime fetch and it stays offline-safe.
- * Neither face covers Arabic: Arabic text falls back to the system UI font stack.
+ * None of the Latin faces covers Arabic, so the Arabic interface gets its own bundled face
+ * (IBM Plex Sans Arabic, below) instead of falling back to whatever the device has installed.
  */
 const sora = Sora({
   subsets: ['latin'],
@@ -31,6 +35,32 @@ const newsreader = Newsreader({
 const inter = Inter({
   subsets: ['latin'],
   variable: '--font-body',
+  display: 'swap',
+})
+/**
+ * The Arabic interface face. Plex Sans Arabic is a real Arabic design rather than a Latin face with
+ * Arabic bolted on, and it ships every weight the interface asks for (400-700), so nothing in Arabic
+ * is synthesised. Bundled through next/font like the rest: self-hosted, no runtime fetch, offline-safe.
+ * The rules that put it to work live in globals.css under "Arabic and RTL typography".
+ */
+const arabic = IBM_Plex_Sans_Arabic({
+  subsets: ['arabic', 'latin'],
+  weight: ['400', '500', '600', '700'],
+  variable: '--font-arabic',
+  display: 'swap',
+})
+
+/**
+ * The second bundled Arabic face (THM-004). Naskh is the face readers of
+ * classical and religious texts expect, and it sets taller ascenders and deeper
+ * descenders than Plex, so it carries its own leading (ARABIC_FACE_LEADING in
+ * @learning-hub/core) instead of inheriting Plex's. Bundled the same way, so the
+ * font picker never triggers a download and the choice works offline.
+ */
+const arabicNaskh = Noto_Naskh_Arabic({
+  subsets: ['arabic'],
+  weight: ['400', '700'],
+  variable: '--font-arabic-naskh',
   display: 'swap',
 })
 
@@ -62,17 +92,22 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html
       lang="en"
-      className={`dark ${sora.variable} ${inter.variable} ${newsreader.variable}`}
+      className={`dark ${sora.variable} ${inter.variable} ${newsreader.variable} ${arabic.variable} ${arabicNaskh.variable}`}
       data-theme="atelier"
       suppressHydrationWarning
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: LOCALE_INIT_SCRIPT }} />
+        {/* Pre-paint landing choice (appearance.landing-page). A client script, not a server
+            redirect: the desktop build runs output: 'export', where server routing does not exist. */}
+        <script dangerouslySetInnerHTML={{ __html: LANDING_INIT_SCRIPT }} />
       </head>
       <body>
         {/* Applies stored interface language/direction to <html> after mount (I18N-002). */}
         <LocaleBootstrap />
+        <LastPathTracker />
+        <RouteTitle />
         {/* Decorative palette wash the glass cards sample (globals.css .ambient-aura). */}
         <AmbientAura />
         <GlobalErrorBoundary>

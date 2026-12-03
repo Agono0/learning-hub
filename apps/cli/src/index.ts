@@ -17,7 +17,11 @@
  */
 import { FlagError } from './flags'
 import { exit } from 'node:process'
-import { getPluginContributions, loadPlugins } from '@learning-hub/core'
+import { getPluginContributions, loadPlugins, setPluginSourceStorage } from '@learning-hub/core'
+import { createNodeSourceStorage } from '@learning-hub/core/node/plugin-source'
+
+// The filesystem plugin scan is a Node capability: register it here, where the host is Node.
+setPluginSourceStorage(createNodeSourceStorage())
 import { helpLine, type RegisteredCommand } from './commands/registry'
 import { panel } from './commands/ui'
 import { captureCommands } from './commands/capture'
@@ -34,6 +38,7 @@ import { tasksOrganizeCommands } from './commands/tasks-organize'
 import { reviewCommands } from './commands/review'
 import { systemCommands } from './commands/system'
 import { todayStatsCommands } from './commands/today-stats'
+import { insightsCommands } from './commands/insights'
 import { workloadCommands } from './commands/workload'
 import { readinessCommands } from './commands/readiness'
 import { examPrepCommands } from './commands/exam-prep'
@@ -46,6 +51,7 @@ import { debateCommands, guildCommands, palaceCommands, worldCommands } from './
 import { audioCommands, gamesCommands } from './commands/telemetry-audio'
 import {
   analogyCommands,
+  apprenticeshipCommands,
   difficultyCommands,
   feynmanCommands,
   flexibilityCommands,
@@ -105,6 +111,7 @@ const builtinCommands: RegisteredCommand[] = [
   ...captureCommands,
   ...authCommands,
   ...todayStatsCommands,
+  ...insightsCommands,
   ...reviewCommands,
   ...focusCommands,
   ...systemCommands,
@@ -134,6 +141,7 @@ const builtinCommands: RegisteredCommand[] = [
   ...pretestCommands,
   ...invarianceCommands,
   ...analogyCommands,
+  ...apprenticeshipCommands,
   ...flexibilityCommands,
   ...interactivityCommands,
   ...skillsCommands,

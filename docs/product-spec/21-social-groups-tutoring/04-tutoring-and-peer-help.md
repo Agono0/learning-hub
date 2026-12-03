@@ -38,7 +38,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Pre
   - 1. Search filters are subject, level, language and availability in the next 14 days (`proposal`). An empty filter set returns nothing, so the page does not dump every tutor.
   - 2. A request carries a subject, a proposed start, a duration of 30, 45 or 60 minutes (`proposal`) and a message of up to 500 characters.
   - 3. A learner has at most 3 open requests at a time (`proposal`), so one person cannot flood every tutor.
-  - 4. A tutor answers within 48 hours (`proposal`). An unanswered request expires and both sides see expired, not declined.
+  - 4. A tutor answers within 72 hours (as built, `OPEN_REQUEST_MS`). An unanswered request expires and both sides see expired, not declined.
   - 5. A counter-proposal replaces the original time and needs the learner's acceptance. Two counters in a row end the request.
   - 6. A request never reveals either side's contact details. All coordination happens inside the app.
   - 7. A tutor can set a weekly cap on accepted sessions, and the cap is visible to a requester as availability.
@@ -50,7 +50,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Pre
 - **Dependencies:** SOC-401, SOC-408, area 13 notifications.
 - **Acceptance:**
   - [ ] A fourth open request is refused with the limit.
-  - [ ] An unanswered request expires at 48 hours and is not shown as declined.
+  - [ ] An unanswered request expires at 72 hours and is not shown as declined.
   - [ ] Two counters in a row end the request.
   - [ ] No contact detail appears in any request view.
 - **Test plan:** handler tests for the cap, expiry and counter rules; a response check for contact fields; UI test for the expired state.

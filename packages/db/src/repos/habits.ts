@@ -4,7 +4,7 @@
  */
 import { and, eq, gte, sql } from 'drizzle-orm'
 import { dayKey, solidifying, stackChainOrder, XP_REWARDS } from '@learning-hub/core'
-import { pendingTombstone } from '../sync'
+import { pendingKeyChangeTombstone, pendingTombstone } from '../sync'
 import { getDb, type LearningHubDB } from '../index'
 import { habitLogs, habits } from '../schema'
 import { withTransaction } from '../transaction'
@@ -138,6 +138,9 @@ export function updateHabit(
   const [existing] = db.select().from(habits).where(eq(habits.id, id)).limit(1).all()
   if (!existing) return null
 
+  // The name is part of the habit's natural key, so a rename has to tombstone the old key
+  // (LSYN-006/LSYN-020).
+  const commitKeyChange = pendingKeyChangeTombstone('habits', id, db.$client)
   const [row] = db
     .update(habits)
     .set({
@@ -155,6 +158,7 @@ export function updateHabit(
     .returning()
     .all()
 
+  if (row) commitKeyChange(row as unknown as Record<string, unknown>)
   return row ?? null
 }
 
@@ -166,7 +170,7 @@ export function deleteHabit(
   opts: { db?: LearningHubDB } = {},
 ): { ok: boolean; archived: boolean } {
   const db = opts.db ?? getDb()
-  const commit = pendingTombstone('habits', id, Boolean(opts.db))
+  const commit = pendingTombstone('habits', id, opts.db)
   try {
     db.delete(habits).where(eq(habits.id, id)).run()
     commit()

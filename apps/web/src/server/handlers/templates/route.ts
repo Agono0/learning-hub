@@ -1,13 +1,18 @@
 /**
  * Page templates (spec 04 PGS-006, PGS-123).
  *
- * GET  /api/templates?workspaceId=            the templates of this workspace
+ * GET  /api/templates?workspaceId=&locale=   the templates of this workspace, then the built-in starters
  * POST /api/templates?workspaceId=  { action: 'save', title, body, category?, variables? }
  * POST /api/templates?workspaceId=  { action: 'save-from-page', pageId, title, category? }
  * POST /api/templates?workspaceId=  { action: 'create-page', templateId, values? }
  *   Saving from a page copies its body into a template; a page with more than 200 descendants is
  *   refused with the count, because a template that large is a workspace. Creating a page renders
  *   the variables and refuses when a required one has no value, naming the field.
+ *
+ * The read lists the workspace's own templates first and the built-in starters after them (PGS-124
+ * rule 1), and `create-page` accepts a starter id as well as a stored one, so the gallery's use
+ * action works on both. A starter is package data, never a row: it cannot be saved over, deleted or
+ * versioned, and the delete route says so instead of answering "not found".
  */
 import { z } from 'zod'
 import {
@@ -24,6 +29,13 @@ import {
   templateFormVariables,
   templateReady,
 } from '@learning-hub/core/templates/variables'
+import {
+  builtInGalleryTemplates,
+  builtInLocale,
+  isBuiltInTemplateId,
+  renderBuiltInTemplate,
+} from '@learning-hub/core/templates/builtins/index'
+import { dedupeTemplateName } from '@learning-hub/core/pages/template-apply'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { pageScope } from '../pages/_collab'
 
@@ -67,7 +79,9 @@ const body = z.discriminatedUnion('action', [
     .strict(),
 ])
 
-const querySchema = z.object({ workspaceId: z.string().optional() }).strict()
+const querySchema = z
+  .object({ workspaceId: z.string().optional(), locale: z.string().max(35).optional() })
+  .strict()
 
 /** How many pages sit under `pageId`, so a template cannot swallow a workspace. */
 function descendants(workspaceId: string, pageId: string): number {
@@ -89,8 +103,15 @@ function descendants(workspaceId: string, pageId: string): number {
 
 export const GET = withRoute(async (req: Request) => {
   const workspaceId = pageScope(req)
-  readQuery(req, querySchema)
-  return Response.json({ templates: listPageTemplates(workspaceId) })
+  const query = readQuery(req, querySchema)
+  return Response.json({
+    // The workspace's own templates first, then the starters (PGS-124 rule 1). The gallery ranks a
+    // personal template above a built-in one at equal score, so the order here only decides ties.
+    templates: [
+      ...listPageTemplates(workspaceId),
+      ...builtInGalleryTemplates(builtInLocale(query.locale)),
+    ],
+  })
 })
 
 export const POST = withRoute(async (req: Request) => {
@@ -122,12 +143,41 @@ export const POST = withRoute(async (req: Request) => {
     const template = savePageTemplate({
       id: `tpl-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`,
       workspaceId,
-      title: input.title,
+      // A name that is already taken gets a numeric suffix and never overwrites (PGS-261 rule 4).
+      title: dedupeTemplateName(
+        input.title,
+        listPageTemplates(workspaceId).map((t) => t.title),
+      ),
       category: input.category,
       body: stored.markdown ?? '',
       variables: templateFormVariables(stored.markdown ?? ''),
     })
     return Response.json({ template }, { status: 201 })
+  }
+
+  // A starter is package data with no row, so it is resolved before the stored lookup rather than
+  // after it: the gallery hands back whichever id it was shown.
+  if (isBuiltInTemplateId(input.templateId)) {
+    const starter = renderBuiltInTemplate(input.templateId, {
+      locale: new URL(req.url).searchParams.get('locale'),
+      values: input.values ?? {},
+    })
+    if (!starter) throw new ApiError(404, 'template not found')
+    if (!templateReady(starter.render)) {
+      throw new ApiError(400, 'a required variable is empty', {
+        messageId: 'template.create.required',
+        fields: starter.render.problems.map((p) => p.name),
+      })
+    }
+    const page = createStoredPage({
+      workspaceId,
+      title: starter.title,
+      markdown: starter.render.body,
+    })
+    return Response.json(
+      { page, unfilled: starter.render.unfilled, builtIn: true },
+      { status: 201 },
+    )
   }
 
   const template = getPageTemplate(input.templateId, workspaceId)
@@ -148,6 +198,10 @@ const deleteQuery = z.object({ workspaceId: z.string().optional(), id: z.string(
 export const DELETE = withRoute(async (req: Request) => {
   const workspaceId = pageScope(req)
   const query = readQuery(req, deleteQuery)
+  // A starter has no row to delete. Answering "not found" would read as a bug in the list the
+  // caller was just shown, so the refusal names the reason instead (PGS-124 rule 3, no silent no-op).
+  if (isBuiltInTemplateId(query.id))
+    throw new ApiError(409, 'a built-in template cannot be deleted', undefined, 'built_in')
   if (!deletePageTemplate(query.id, workspaceId)) throw new ApiError(404, 'template not found')
   return Response.json({ deleted: true })
 })

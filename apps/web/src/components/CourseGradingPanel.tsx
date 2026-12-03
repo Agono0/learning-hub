@@ -280,12 +280,7 @@ export function CourseGradingPanel({
               type="button"
               variant="secondary"
               disabled={busy || !confirmed}
-              onClick={() =>
-                void act(
-                  { action: 'release', submissionId, releasedBy: 'teacher' },
-                  'l9.grade.released',
-                )
-              }
+              onClick={() => void act({ action: 'release', submissionId }, 'l9.grade.released')}
             >
               {t.t('l9.grade.release')}
             </Button>
@@ -300,8 +295,6 @@ export function CourseGradingPanel({
                   submissionId,
                   newTotal: Number(newTotal),
                   reason,
-                  actorId: 'teacher',
-                  role: 'assigned_teacher',
                 },
                 'l9.grade.regraded',
               )
@@ -352,7 +345,7 @@ export function CourseGradingPanel({
                   const res = await apiSend<{ rowCount: number; columns: string[] }>(
                     '/api/curriculum/grading',
                     'POST',
-                    { action: 'export', courseId, actorId: 'teacher' },
+                    { action: 'export', courseId },
                   )
                   setExported({ rowCount: res.rowCount, columns: res.columns })
                   setNote(`${t.t('l9.grade.exported')} ${res.rowCount} ${t.t('l9.grade.rows')}`)

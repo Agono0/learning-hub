@@ -18,6 +18,7 @@ import {
   CalendarRange,
   CalendarClock,
   ListFilter,
+  ListOrdered,
   Columns3,
   Compass,
   Cpu,
@@ -70,6 +71,7 @@ import {
   Scale,
   Search as SearchIcon,
   Share2,
+  ServerCog,
   Settings,
   Shapes,
   ShieldCheck,
@@ -87,6 +89,7 @@ import {
   Zap,
   MapPin,
   HeartPulse,
+  Building2,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
@@ -188,6 +191,7 @@ export const NAV: NavGroup[] = [
       { href: '/readiness', label: 'Exam readiness', icon: Target, shortLabel: 'Readiness' },
       { href: '/exam-prep', label: 'Exam prep', icon: CalendarClock, shortLabel: 'Prep' },
       { href: '/study-session', label: 'Study session', icon: ListFilter, shortLabel: 'Session' },
+      { href: '/study-session/timer', label: 'Study timer', icon: ListFilter, shortLabel: 'Timer' },
       { href: '/elaborative-interrogation', label: 'Elaborative Interrogation', icon: Sparkles },
       { href: '/free-recall', label: 'Free Recall', icon: Sparkles },
     ],
@@ -401,9 +405,20 @@ export const NAV: NavGroup[] = [
     defaultCollapsed: true,
     items: [
       { href: '/search', label: 'Search', icon: SearchIcon },
+      { href: '/collections', label: 'Collections', icon: ListOrdered },
       { href: '/notes', label: 'Notes', icon: PenTool },
       { href: '/inbox', label: 'Inbox', icon: Inbox },
       { href: '/inbox/rules', label: 'Inbox rules', icon: ListFilter },
+      {
+        href: '/inbox/organize',
+        label: 'Organize captures',
+        icon: FolderKanban,
+        shortLabel: 'Organize',
+      },
+      { href: '/inbox/digest', label: 'Capture digest', icon: BarChart3, shortLabel: 'Digest' },
+      { href: '/sources', label: 'Source library', icon: BookOpen, shortLabel: 'Sources' },
+      { href: '/capture/share', label: 'Share and scan', icon: Share2 },
+      { href: '/inbox/automation', label: 'Inbox automation', icon: ListFilter },
       { href: '/ink', label: 'Ink', icon: PenTool },
       { href: '/shared', label: 'Shared Materials', icon: Share2, shortLabel: 'Shared' },
       { href: '/graph', label: 'Graph', icon: Network },
@@ -466,6 +481,9 @@ export const NAV: NavGroup[] = [
         icon: Shapes,
         shortLabel: 'Exemplar',
       },
+      // Filed with the discovery screens rather than the create/analyze tools. Both groups collapse,
+      // so this is about where a maintainer looks for it, not about reaching it in one click.
+      { href: '/diagnostics', label: 'Diagnostics', icon: FileWarning, shortLabel: 'Diag' },
     ],
   },
   {
@@ -474,6 +492,7 @@ export const NAV: NavGroup[] = [
     defaultCollapsed: true,
     items: [
       { href: '/focus', label: 'Focus', icon: Timer, primary: true },
+      { href: '/focus/goals', label: 'Focus goal', icon: Target },
       { href: '/tasks', label: 'Tasks', icon: ListTodo, shortLabel: 'Tasks' },
       { href: '/schedule', label: 'Schedule', icon: CalendarRange, shortLabel: 'Schedule' },
       { href: '/tasks/projects', label: 'Projects', icon: FolderKanban, shortLabel: 'Projects' },
@@ -512,6 +531,7 @@ export const NAV: NavGroup[] = [
       { href: '/quotes', label: 'Quotes', icon: Quote },
       { href: '/analytics', label: 'Analytics', icon: Route },
       { href: '/automations', label: 'Automations', icon: Zap, shortLabel: 'Automate' },
+      { href: '/sites', label: 'Sites', icon: Globe, shortLabel: 'Sites' },
       { href: '/exports', label: 'Exports', icon: FileDown },
       { href: '/backup', label: 'Backup', icon: DatabaseBackup },
       { href: '/notifications', label: 'Notifications', icon: BellRing },
@@ -521,12 +541,18 @@ export const NAV: NavGroup[] = [
       { href: '/private-vault', label: 'Private vault', icon: KeyRound },
       { href: '/workspace-audit', label: 'Audit log', icon: ScrollText },
       { href: '/workspace-roles', label: 'Roles', icon: UserCog },
+      { href: '/workspace-admin', label: 'Workspace admin', icon: Building2 },
       { href: '/sessions', label: 'Sessions', icon: MonitorSmartphone },
       { href: '/step-up', label: 'Proof of identity', icon: KeyRound },
       { href: '/file-quarantine', label: 'Held files', icon: FileWarning },
       { href: '/settings', label: 'Settings', icon: Settings },
       { href: '/settings/developer', label: 'API tokens', icon: KeyRound },
+      { href: '/settings/platform-runtime', label: 'Platform runtime', icon: ServerCog },
+      { href: '/settings/device', label: 'This device', icon: MonitorSmartphone },
       { href: '/settings/residency', label: 'Data residency', icon: Globe2 },
+      // The sub-processor list is public to every member, and until this entry existed nothing
+      // in the app linked to it, so the page was unreachable however finished it was.
+      { href: '/settings/sub-processors', label: 'Sub-processors', icon: ServerCog },
       { href: '/settings/log-redaction', label: 'Log contents', icon: ScrollText },
       { href: '/settings/vault-metadata', label: 'Vault metadata', icon: Eye },
       { href: '/settings/telemetry', label: 'Telemetry', icon: Radio },
@@ -560,10 +586,28 @@ export function isActive(pathname: string | null, href: string): boolean {
   return href === '/' ? path === '/' : path === href || path.startsWith(`${href}/`)
 }
 
+/**
+ * The nav item that owns a path: the most specific one that matches.
+ *
+ * Longest prefix, not first match. `/settings/platform-runtime` is inside
+ * `/settings`, and the flat list has `/settings` earlier, so a first-match scan
+ * answered `/settings` for every settings subpage - the nav told a reader they
+ * were on the Settings index while they were three levels down. Ties cannot
+ * happen (two items with the same href would be the same item), and the root item
+ * only ever matches the root.
+ */
 export function currentItem(pathname: string | null): NavItem | undefined {
-  return ALL_NAV_ITEMS.find(
-    (i) => isActive(pathname, i.href) && (i.href !== '/' || normalizePath(pathname) === '/'),
-  )
+  const path = normalizePath(pathname)
+  let match: NavItem | undefined
+  for (const item of ALL_NAV_ITEMS) {
+    if (item.href === '/') {
+      if (path === '/' && match === undefined) match = item
+      continue
+    }
+    if (path !== item.href && !path.startsWith(`${item.href}/`)) continue
+    if (match === undefined || item.href.length > match.href.length) match = item
+  }
+  return match
 }
 
 /** A translate function in the shape `createTranslator(locale).t` returns. */

@@ -8,6 +8,14 @@
  *        the engine's gamma / Murphy-Brier profile and surface the crucible
  *        drill list (confident-wrong cards). No samples: an empty history
  *        returns an honest empty profile.
+ *
+ *        This route reads the learner's own review history, so it requires a
+ *        principal and refuses an anonymous caller with 401 instead of
+ *        answering with an empty profile. The history itself is the install's
+ *        review pool: `revlog` has no owner column, so the guard keeps
+ *        anonymous callers out but does not partition one learner's rows from
+ *        another's. Partitioning needs an owner column first, which is a
+ *        schema change, not a route change.
  * POST → Evaluate explicitly supplied JOL trials (manual mode / parity).
  */
 import { z } from 'zod'
@@ -22,13 +30,19 @@ import { getRevlogTrialRows } from '@learning-hub/db'
 import { db } from '@/lib/db'
 import { cards } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const metacognitionInputSchema = z.object({
   trials: z.array(judgmentOfLearningSchema),
 })
 
+/** Held by the owner's session (`*`); a scoped API key holds it only if its scopes name it. */
+const METACOGNITION_CAPABILITY = 'cognitive.metacognition'
+
 /** GET /api/cognitive/metacognition — real calibration profile from revlog. */
-export const GET = withRoute(async () => {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
+  requirePrincipal(req, { capability: METACOGNITION_CAPABILITY })
   // Shared repo query: undone reviews excluded, so every host derives the
   // same trials from the same effective history (packages/db repos/cognitive-trials).
   const rows = getRevlogTrialRows({ limit: 1000 })
@@ -69,6 +83,7 @@ export const GET = withRoute(async () => {
 
 /** POST /api/cognitive/metacognition — evaluate explicit JOL trials. */
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const { trials } = await readJson(req, metacognitionInputSchema)
   const report = evaluateMetacognitiveProfile(trials)
   return Response.json({ ok: true, report })

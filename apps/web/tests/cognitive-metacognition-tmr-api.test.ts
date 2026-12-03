@@ -11,6 +11,8 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
+import { makeTestOwner, type TestOwner } from './helpers/principal'
+import { OwnerRequest as Request } from './helpers/principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-metacognition-tmr-')), 'api.db')
 
@@ -23,6 +25,7 @@ type Handlers = {
   tmrPost: typeof import('@/server/handlers/cognitive/tmr/route').POST
 }
 let H: Handlers
+let owner: TestOwner
 let db: (typeof import('@learning-hub/db'))['db']
 let revlog: (typeof import('@learning-hub/db'))['revlog']
 let cards: (typeof import('@learning-hub/db'))['cards']
@@ -38,6 +41,9 @@ beforeAll(async () => {
     tmrPost: (await import('@/server/handlers/cognitive/tmr/route')).POST,
   }
   ;({ db, revlog, cards, decks } = await import('@learning-hub/db'))
+  // GET /api/cognitive/metacognition reads the learner's own history, so it refuses an anonymous
+  // caller. The suite pairs a real owner through the real pairing code.
+  owner = await makeTestOwner()
   // revlog.cardId → cards.id → decks.id: satisfy the FK chain once.
   db.insert(decks).values({ id: 1, name: 'Calibration Test Deck' }).onConflictDoNothing().run()
 })
@@ -83,10 +89,18 @@ async function seedCard(id: number) {
 }
 
 describe('/api/cognitive/metacognition', () => {
-  it('GET returns an honest empty report before any reviews exist', async () => {
+  it('refuses an anonymous GET instead of returning an empty profile', async () => {
     const res = await H.metacognitionGet(
-      new Request('http://localhost/api/cognitive/metacognition'),
+      new globalThis.Request('http://localhost/api/cognitive/metacognition'),
     )
+    expect(res.status).toBe(401)
+    const data = await res.json()
+    // No empty-data fallback: the refusal carries no profile at all.
+    expect(data.profile).toBeUndefined()
+  })
+
+  it('GET returns an honest empty report before any reviews exist', async () => {
+    const res = await H.metacognitionGet(owner.request('/api/cognitive/metacognition'))
     expect(res.status).toBe(200)
     const data = await res.json()
     expect(data.ok).toBe(true)
@@ -131,9 +145,7 @@ describe('/api/cognitive/metacognition', () => {
     rows.push(revlogRow({ cardId: 7, rating: 1, confidence: 0, timeMs: 4000 }))
     db.insert(revlog).values(rows).run()
 
-    const res = await H.metacognitionGet(
-      new Request('http://localhost/api/cognitive/metacognition'),
-    )
+    const res = await H.metacognitionGet(owner.request('/api/cognitive/metacognition'))
     expect(res.status).toBe(200)
     const data = await res.json()
 

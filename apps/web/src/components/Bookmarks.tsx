@@ -1,0 +1,517 @@
+'use client'
+
+/**
+ * Bookmarks (spec 04.02 PGS-051): the standalone /bookmarks surface. Two sections — the
+ * ungrouped list and the user's groups — each ordered by the fractional order index the
+ * server keeps. Drag a row onto another row to land before it, or onto a section header to
+ * land at the end of that section; every drop is one PATCH move. Broken targets (a trashed
+ * or deleted page) stay listed with a notice instead of vanishing, and revive on their own
+ * when the target comes back. Kinds are page, external URL and tag (a registry tag, shown
+ * under its current name and opening the tag's search).
+ */
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import Link from 'next/link'
+import {
+  AlertTriangle,
+  Bookmark as BookmarkIcon,
+  Check,
+  ExternalLink,
+  FileText,
+  Folder,
+  FolderPlus,
+  GripVertical,
+  Hash,
+  Pencil,
+  Plus,
+  Trash2,
+  X,
+} from 'lucide-react'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+import { apiGet, apiSend } from '@/lib/transport'
+import { pagesRequest } from '@/lib/pages-api'
+import { pageLink } from '@/lib/page-navigation'
+import { useStoredSetting } from '@/lib/settings-store'
+import { Badge, Button, Callout, EmptyState, IconButton, PageHeader, Panel, Skeleton } from '@/ui'
+
+interface BookmarkRow {
+  id: string
+  kind: string
+  target: string
+  title: string | null
+  groupId: string | null
+  orderIndex: string
+  broken: boolean
+  createdAt: string
+}
+interface GroupRow {
+  id: string
+  name: string
+  orderIndex: string
+}
+interface BookmarksResponse {
+  ungrouped: BookmarkRow[]
+  groups: (GroupRow & { bookmarks: BookmarkRow[] })[]
+}
+interface PageOption {
+  id: string
+  title: string
+}
+
+const WORKSPACE_KEY = 'pages-active-workspace'
+
+/** Resolve the workspace the /p page last used, else the first one (QuickSwitcher rule). */
+async function activeWorkspaceId(): Promise<string | null> {
+  const stored = typeof window === 'undefined' ? null : window.localStorage.getItem(WORKSPACE_KEY)
+  if (stored) return stored
+  const r = await pagesRequest<{ workspaces: Array<{ id: string }> }>('workspaces')
+  return r.workspaces[0]?.id ?? null
+}
+
+function tagSearchHref(name: string): string {
+  return `/search?q=${encodeURIComponent(/\s/.test(name) ? `tag:"${name}"` : `tag:${name}`)}`
+}
+
+export function Bookmarks() {
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = useMemo(() => createTranslator(locale), [locale])
+
+  const [workspaceId, setWorkspaceId] = useState<string | null>(null)
+  const [data, setData] = useState<BookmarksResponse | null>(null)
+  const [pages, setPages] = useState<PageOption[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+  const [reload, setReload] = useState(0)
+  const refresh = useCallback(() => setReload((n) => n + 1), [])
+
+  const [linkDraft, setLinkDraft] = useState('')
+  const [linkError, setLinkError] = useState<string | null>(null)
+  const [pagePick, setPagePick] = useState('')
+  const [tags, setTags] = useState<Array<{ id: string; name: string; color: string | null }>>([])
+  const [tagPick, setTagPick] = useState('')
+  const [groupDraft, setGroupDraft] = useState('')
+  const [renaming, setRenaming] = useState<{ id: string; name: string } | null>(null)
+  const [confirmDeleteGroup, setConfirmDeleteGroup] = useState<string | null>(null)
+  const dragId = useRef<string | null>(null)
+
+  useEffect(() => {
+    let alive = true
+    setLoading(true)
+    setError(null)
+    // Tags are the registry's; a failed read only hides the tag picker.
+    apiGet<{ tags: Array<{ id: string; name: string; color: string | null }> }>('/api/tags')
+      .then((r) => alive && setTags(r.tags))
+      .catch(() => undefined)
+    activeWorkspaceId()
+      .then(async (ws) => {
+        if (!ws) throw new Error('no-workspace')
+        if (alive) setWorkspaceId(ws)
+        const [list, pageList] = await Promise.all([
+          apiGet<BookmarksResponse>(`/api/bookmarks?workspaceId=${encodeURIComponent(ws)}`),
+          pagesRequest<{ pages: PageOption[] }>('pages', ws).catch(() => ({ pages: [] })),
+        ])
+        if (!alive) return
+        setData(list)
+        setPages(pageList.pages)
+        setLoading(false)
+      })
+      .catch((err) => {
+        if (!alive) return
+        setError(err instanceof Error ? err.message : String(err))
+        setLoading(false)
+      })
+    return () => {
+      alive = false
+    }
+  }, [reload])
+
+  const api = useCallback(
+    async <T,>(path: string, method: 'POST' | 'PATCH' | 'DELETE', body?: unknown) => {
+      if (!workspaceId) return null
+      const joiner = path.includes('?') ? '&' : '?'
+      const result = await apiSend<T>(
+        `${path}${joiner}workspaceId=${encodeURIComponent(workspaceId)}`,
+        method,
+        body,
+      )
+      refresh()
+      return result
+    },
+    [workspaceId, refresh],
+  )
+
+  async function addLink() {
+    const target = linkDraft.trim()
+    if (!/^https?:\/\//.test(target)) {
+      setLinkError(t('bookmarks.add-link.invalid'))
+      return
+    }
+    setLinkError(null)
+    setLinkDraft('')
+    await api('/api/bookmarks', 'POST', { kind: 'url', target })
+  }
+
+  async function addPage() {
+    if (!pagePick) return
+    const target = pagePick
+    setPagePick('')
+    await api('/api/bookmarks', 'POST', { kind: 'page', target })
+  }
+
+  async function addTag() {
+    if (!tagPick) return
+    const target = tagPick
+    setTagPick('')
+    await api('/api/bookmarks', 'POST', { kind: 'tag', target })
+  }
+
+  async function move(id: string, groupId: string | null, beforeId?: string) {
+    await api(`/api/bookmarks/${encodeURIComponent(id)}`, 'PATCH', { groupId, beforeId })
+  }
+
+  const knownTargets = useMemo(() => {
+    const known = new Set<string>()
+    for (const b of data?.ungrouped ?? []) known.add(`${b.kind}:${b.target}`)
+    for (const g of data?.groups ?? [])
+      for (const b of g.bookmarks) known.add(`${b.kind}:${b.target}`)
+    return known
+  }, [data])
+
+  function row(b: BookmarkRow) {
+    const href =
+      b.kind === 'page'
+        ? pageLink(b.target)
+        : b.kind === 'tag'
+          ? tagSearchHref(b.title ?? '')
+          : b.target
+    const external = b.kind === 'url'
+    const Icon = b.kind === 'page' ? FileText : b.kind === 'tag' ? Hash : ExternalLink
+    return (
+      <li
+        key={b.id}
+        draggable
+        onDragStart={(e) => {
+          dragId.current = b.id
+          e.dataTransfer.effectAllowed = 'move'
+        }}
+        onDragOver={(e) => e.preventDefault()}
+        onDrop={(e) => {
+          e.preventDefault()
+          const dragged = dragId.current
+          dragId.current = null
+          if (dragged && dragged !== b.id) void move(dragged, b.groupId, b.id)
+        }}
+        className="flex items-center gap-2 rounded-lg border border-neutral-200 px-2.5 py-2 dark:border-(--hub-border)"
+        data-bookmark={b.id}
+        data-broken={b.broken ? '1' : '0'}
+      >
+        <GripVertical
+          className="h-4 w-4 shrink-0 cursor-grab text-faint"
+          aria-label={t('bookmarks.drag.hint')}
+        />
+        <Icon className="h-4 w-4 shrink-0 text-tertiary" />
+        {external ? (
+          <a
+            href={href}
+            target="_blank"
+            rel="noreferrer"
+            className="min-w-0 flex-1 truncate text-sm hover:underline"
+          >
+            {b.title?.trim() || b.target}
+          </a>
+        ) : (
+          <Link href={href} className="min-w-0 flex-1 truncate text-sm hover:underline">
+            {b.title?.trim() || b.target}
+          </Link>
+        )}
+        {b.broken && (
+          <Badge tone="warning" className="shrink-0">
+            <AlertTriangle className="h-3 w-3" /> {t('bookmarks.broken')}
+          </Badge>
+        )}
+        <IconButton
+          label={t('bookmarks.remove')}
+          onClick={() => void api(`/api/bookmarks/${encodeURIComponent(b.id)}`, 'DELETE')}
+        >
+          <Trash2 className="h-4 w-4" />
+        </IconButton>
+      </li>
+    )
+  }
+
+  function section(groupId: string | null, bookmarks: BookmarkRow[]) {
+    return (
+      <ul
+        className="space-y-2"
+        onDragOver={(e) => e.preventDefault()}
+        onDrop={(e) => {
+          e.preventDefault()
+          const dragged = dragId.current
+          dragId.current = null
+          if (dragged) void move(dragged, groupId)
+        }}
+      >
+        {bookmarks.map(row)}
+      </ul>
+    )
+  }
+
+  if (loading) {
+    return (
+      <div className="space-y-3" aria-label={t('bookmarks.loading')}>
+        <Skeleton className="h-10 w-64" />
+        <Skeleton className="h-16 w-full" />
+        <Skeleton className="h-16 w-full" />
+      </div>
+    )
+  }
+  if (error || !data) {
+    return (
+      <Callout tone="danger" title={t('bookmarks.error')}>
+        {error}{' '}
+        <button type="button" className="underline" onClick={refresh}>
+          {t('bookmarks.retry')}
+        </button>
+      </Callout>
+    )
+  }
+
+  const empty = data.ungrouped.length === 0 && data.groups.length === 0
+
+  return (
+    <div className="space-y-5">
+      <PageHeader title={t('bookmarks.title')} subtitle={t('bookmarks.subtitle')} />
+
+      <Panel>
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <input
+            className="input flex-1"
+            placeholder={t('bookmarks.add-link.placeholder')}
+            value={linkDraft}
+            onChange={(e) => setLinkDraft(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') void addLink()
+            }}
+            aria-label={t('bookmarks.add-link.placeholder')}
+          />
+          <button
+            type="button"
+            className="btn shrink-0"
+            onClick={() => void addLink()}
+            disabled={!linkDraft.trim()}
+          >
+            <Plus className="h-4 w-4" /> {t('bookmarks.add-link.button')}
+          </button>
+        </div>
+        {linkError && <p className="mt-1.5 text-xs text-danger-text">{linkError}</p>}
+        <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+          <select
+            className="input flex-1"
+            value={pagePick}
+            onChange={(e) => setPagePick(e.target.value)}
+            aria-label={t('bookmarks.add-page.placeholder')}
+          >
+            <option value="">{t('bookmarks.add-page.placeholder')}</option>
+            {pages
+              .filter((p) => !knownTargets.has(`page:${p.id}`))
+              .map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.title || p.id}
+                </option>
+              ))}
+          </select>
+          <button
+            type="button"
+            className="btn-secondary shrink-0"
+            onClick={() => void addPage()}
+            disabled={!pagePick}
+          >
+            <BookmarkIcon className="h-4 w-4" /> {t('bookmarks.add-page.button')}
+          </button>
+        </div>
+        {tags.length > 0 && (
+          <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+            <select
+              className="input flex-1"
+              value={tagPick}
+              onChange={(e) => setTagPick(e.target.value)}
+              aria-label={t('bookmarks.add-tag.placeholder')}
+            >
+              <option value="">{t('bookmarks.add-tag.placeholder')}</option>
+              {tags
+                .filter((tag) => !knownTargets.has(`tag:${tag.id}`))
+                .map((tag) => (
+                  <option key={tag.id} value={tag.id}>
+                    {tag.name}
+                  </option>
+                ))}
+            </select>
+            <button
+              type="button"
+              className="btn-secondary shrink-0"
+              onClick={() => void addTag()}
+              disabled={!tagPick}
+            >
+              <BookmarkIcon className="h-4 w-4" /> {t('bookmarks.add-tag.button')}
+            </button>
+          </div>
+        )}
+      </Panel>
+
+      {empty ? (
+        <EmptyState
+          title={t('bookmarks.empty')}
+          icon={<BookmarkIcon className="h-10 w-10 text-faint" />}
+        >
+          <p>{t('bookmarks.empty.hint')}</p>
+        </EmptyState>
+      ) : (
+        <>
+          {data.ungrouped.length > 0 && (
+            <section aria-label={t('bookmarks.ungrouped')}>
+              <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-tertiary">
+                {t('bookmarks.ungrouped')}
+              </h2>
+              {section(null, data.ungrouped)}
+            </section>
+          )}
+          {data.groups.map((group) => (
+            <section key={group.id} aria-label={group.name}>
+              <div
+                className="mb-2 flex items-center gap-2"
+                onDragOver={(e) => e.preventDefault()}
+                onDrop={(e) => {
+                  e.preventDefault()
+                  const dragged = dragId.current
+                  dragId.current = null
+                  if (dragged) void move(dragged, group.id)
+                }}
+              >
+                <Folder className="h-4 w-4 text-tertiary" />
+                {renaming?.id === group.id ? (
+                  <>
+                    <input
+                      className="input h-8 flex-1"
+                      value={renaming.name}
+                      onChange={(e) => setRenaming({ id: group.id, name: e.target.value })}
+                      aria-label={t('bookmarks.group.rename')}
+                    />
+                    <IconButton
+                      label={t('bookmarks.group.rename')}
+                      onClick={() => {
+                        const name = renaming.name.trim()
+                        setRenaming(null)
+                        if (name)
+                          void api(
+                            `/api/bookmarks/groups/${encodeURIComponent(group.id)}`,
+                            'PATCH',
+                            { name },
+                          )
+                      }}
+                    >
+                      <Check className="h-4 w-4" />
+                    </IconButton>
+                    <IconButton
+                      label={t('bookmarks.group.delete.cancel')}
+                      onClick={() => setRenaming(null)}
+                    >
+                      <X className="h-4 w-4" />
+                    </IconButton>
+                  </>
+                ) : (
+                  <>
+                    <h2 className="flex-1 text-sm font-semibold">{group.name}</h2>
+                    <IconButton
+                      label={t('bookmarks.group.rename')}
+                      onClick={() => setRenaming({ id: group.id, name: group.name })}
+                    >
+                      <Pencil className="h-4 w-4" />
+                    </IconButton>
+                    <IconButton
+                      label={t('bookmarks.group.delete')}
+                      onClick={() => setConfirmDeleteGroup(group.id)}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </IconButton>
+                  </>
+                )}
+              </div>
+              {confirmDeleteGroup === group.id && (
+                <div className="mb-2">
+                  <Callout tone="neutral">
+                    <p className="text-sm">{t('bookmarks.group.delete.prompt')}</p>
+                    <div className="mt-2 flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        className="btn-secondary"
+                        onClick={() => {
+                          setConfirmDeleteGroup(null)
+                          void api(
+                            `/api/bookmarks/groups/${encodeURIComponent(group.id)}?keep=1`,
+                            'DELETE',
+                          )
+                        }}
+                      >
+                        {t('bookmarks.group.delete.keep')}
+                      </button>
+                      <Button
+                        variant="danger"
+                        onClick={() => {
+                          setConfirmDeleteGroup(null)
+                          void api(
+                            `/api/bookmarks/groups/${encodeURIComponent(group.id)}`,
+                            'DELETE',
+                          )
+                        }}
+                      >
+                        {t('bookmarks.group.delete.all')}
+                      </Button>
+                      <button
+                        type="button"
+                        className="btn-ghost"
+                        onClick={() => setConfirmDeleteGroup(null)}
+                      >
+                        {t('bookmarks.group.delete.cancel')}
+                      </button>
+                    </div>
+                  </Callout>
+                </div>
+              )}
+              {section(group.id, group.bookmarks)}
+            </section>
+          ))}
+        </>
+      )}
+
+      <Panel>
+        <div className="flex flex-col gap-2 sm:flex-row">
+          <input
+            className="input flex-1"
+            placeholder={t('bookmarks.group.new.placeholder')}
+            value={groupDraft}
+            onChange={(e) => setGroupDraft(e.target.value)}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && groupDraft.trim()) {
+                const name = groupDraft.trim()
+                setGroupDraft('')
+                void api('/api/bookmarks/groups', 'POST', { name })
+              }
+            }}
+            aria-label={t('bookmarks.group.new.placeholder')}
+          />
+          <button
+            type="button"
+            className="btn-secondary shrink-0"
+            disabled={!groupDraft.trim()}
+            onClick={() => {
+              const name = groupDraft.trim()
+              setGroupDraft('')
+              void api('/api/bookmarks/groups', 'POST', { name })
+            }}
+          >
+            <FolderPlus className="h-4 w-4" /> {t('bookmarks.group.new.button')}
+          </button>
+        </div>
+      </Panel>
+    </div>
+  )
+}

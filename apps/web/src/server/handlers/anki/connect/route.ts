@@ -5,6 +5,7 @@ import { z } from 'zod'
 import { buildAnkiVersionRequest, type AnkiSyncMode } from '@learning-hub/core/anki-connect'
 import { listAnkiMappings, upsertAnkiMapping } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const ankiActionSchema = z.object({
   action: z.enum(['test_connection', 'sync_card', 'list_mappings']),
@@ -14,7 +15,8 @@ const ankiActionSchema = z.object({
   syncMode: z.enum(['live_loopback', 'apkg_export', 'mirror_readonly']).default('live_loopback'),
 })
 
-export const GET = withRoute(async () => {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req, { capability: 'anki.sync' })
   const mappings = listAnkiMappings(50)
   return Response.json({
     ok: true,
@@ -24,6 +26,7 @@ export const GET = withRoute(async () => {
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req, { capability: 'anki.sync' })
   const body = await readJson(req, ankiActionSchema)
 
   if (body.action === 'test_connection') {

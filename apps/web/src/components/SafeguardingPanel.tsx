@@ -51,9 +51,7 @@ export function SafeguardingPanel({ alias, locale = 'en' }: { alias: string; loc
 
   const load = useCallback(async () => {
     try {
-      const res = await apiGet<SafetyView>(
-        `/api/social/safeguarding?alias=${encodeURIComponent(alias)}`,
-      )
+      const res = await apiGet<SafetyView>(`/api/social/safeguarding`)
       setView(res)
       setState('ok')
     } catch {
@@ -69,7 +67,7 @@ export function SafeguardingPanel({ alias, locale = 'en' }: { alias: string; loc
   const send = async (body: Record<string, unknown>, message?: string) => {
     setBusy(true)
     try {
-      await apiSend('/api/social/safeguarding', 'POST', { ...body, alias })
+      await apiSend('/api/social/safeguarding', 'POST', { ...body })
       if (message) setNote(t.t(message))
       await load()
     } catch {

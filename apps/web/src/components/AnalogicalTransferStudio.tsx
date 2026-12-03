@@ -11,8 +11,11 @@
  * - FSRS-6 Spaced Retrieval Generalization Deck Synthesis
  */
 
-import React, { useMemo, useState } from 'react'
+import React, { useEffect, useMemo, useState } from 'react'
+import { loadAnalogyProgress, saveAnalogyProgress } from '@/lib/analogy-progress-api'
+import { playStudioTone } from '@/lib/studio-tone'
 import {
+  ANALOGY_PASS_SYSTEMATICITY,
   AnalogicalTransferSession,
   AnalogicalTransferSuite,
   CALIBRATED_ANALOGICAL_SUITES,
@@ -20,7 +23,6 @@ import {
   FSRSAnalogicalCard,
 } from '@learning-hub/core/analogy/structure-mapping-engine'
 import { AnalogicalTransferHUD, Badge, Button, Markdown, Panel } from '@/ui'
-import { getSharedAudioContext } from '@/lib/audio-graph'
 import { hapticHeavy, hapticLight, hapticMedium } from '../platform/haptics'
 import {
   AlertTriangle,
@@ -44,29 +46,9 @@ type StudioTab =
   'isomorphic_mapping' | 'convergence_schema' | 'false_analogy_crucible' | 'fsrs_deck'
 
 function playStudioAudio(freq: number, duration = 0.15, type: OscillatorType = 'sine') {
-  void getSharedAudioContext()
-    .then((ctx) => {
-      if (!ctx) return
-      const now = ctx.currentTime
-      const osc = ctx.createOscillator()
-      const gain = ctx.createGain()
-      osc.type = type
-      osc.frequency.setValueAtTime(freq, now)
-      gain.gain.setValueAtTime(0.08, now)
-      gain.gain.exponentialRampToValueAtTime(0.001, now + duration)
-      osc.connect(gain)
-      gain.connect(ctx.destination)
-      osc.start(now)
-      osc.stop(now + duration)
-    })
-    .catch(() => {
-      // Audio fallback
-    })
+  // Through the shared output chain, so the ceiling, the limiter and stopAllAudio apply (APT-809).
+  void playStudioTone({ frequency: freq, gain: 0.08, durationSeconds: duration, type })
 }
-
-/** Studio feedback marks, kept as they shipped; the suite pass mark is separate (ANALOGY_PASS_SYSTEMATICITY in core). */
-const STUDIO_CHIME_SYSTEMATICITY = 75
-const STUDIO_BADGE_SUCCESS_SYSTEMATICITY = 80
 
 export function AnalogicalTransferStudio({
   initialSuites = CALIBRATED_ANALOGICAL_SUITES,
@@ -85,6 +67,49 @@ export function AnalogicalTransferStudio({
   const currentTelemetry = currentSuite
     ? (sessionState.suiteHistory[currentSuite.suiteId] ?? null)
     : null
+
+  // APT-801 (spec 39 file 08): restore the suite the learner left and the
+  // schema text they had written, then keep saving as they work. The mapping
+  // selections live inside the core session object, which has no restore API
+  // yet, so this restores what the studio owns as React state.
+  const [progressRestored, setProgressRestored] = useState(false)
+  useEffect(() => {
+    let stale = false
+    loadAnalogyProgress(sessionState.currentSuiteId)
+      .then((row) => {
+        if (stale) return
+        if (row && row.surface === 'analogy') {
+          if (row.suiteId && initialSuites[row.suiteId]) session.selectSuite(row.suiteId)
+          const schema = row.answers.schema
+          if (schema) setSchemaText(schema)
+        }
+        setProgressRestored(true)
+      })
+      .catch(() => {
+        if (!stale) setProgressRestored(true)
+      })
+    return () => {
+      stale = true
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!progressRestored) return
+    const handle = window.setTimeout(() => {
+      void saveAnalogyProgress({
+        suiteId: sessionState.currentSuiteId,
+        surface: 'analogy',
+        answers: { schema: schemaText },
+        analogyScore:
+          currentTelemetry && typeof currentTelemetry.systematicityScore === 'number'
+            ? Math.round(currentTelemetry.systematicityScore)
+            : null,
+      }).catch(() => {
+        // Manual mode: nothing is stored, the studio is unaffected.
+      })
+    }, 800)
+    return () => window.clearTimeout(handle)
+  }, [progressRestored, sessionState.currentSuiteId, schemaText, currentTelemetry])
 
   // Generated FSRS Cards
   const fsrsCards = useMemo(() => {
@@ -128,7 +153,7 @@ export function AnalogicalTransferStudio({
     session.setSchemaText(schemaText)
     const telemetry = session.evaluateCurrentMapping()
 
-    if (telemetry && telemetry.systematicityScore >= STUDIO_CHIME_SYSTEMATICITY) {
+    if (telemetry && telemetry.systematicityScore >= ANALOGY_PASS_SYSTEMATICITY) {
       hapticMedium()
       playStudioAudio(659.25, 0.25, 'sine') // E5 chime
     } else {
@@ -194,6 +219,19 @@ export function AnalogicalTransferStudio({
               </option>
             ))}
           </select>
+          {/* APT-306: which suites the learner has actually passed, judged by the one pass mark. */}
+          <span className="text-xs font-semibold text-faint">
+            Passed {sessionState.completedSuiteIds.length}/{Object.keys(initialSuites).length}
+          </span>
+          {sessionState.completedSuiteIds.map((id) => (
+            <span
+              key={id}
+              className="inline-flex items-center gap-1 rounded-lg border border-emerald-700/60 bg-emerald-900/30 px-2 py-0.5 text-[11px] font-semibold text-emerald-300"
+            >
+              <CheckCircle2 className="h-3 w-3" />
+              {initialSuites[id]?.title ?? id}
+            </span>
+          ))}
         </div>
 
         {/* Workspace Navigation Tabs */}
@@ -523,6 +561,35 @@ export function AnalogicalTransferStudio({
               />
             </div>
 
+            {/* Pre-evaluation confidence: asked before the score is revealed (APT-304). */}
+            <div className="mt-4 flex flex-wrap items-center gap-2">
+              <span className="text-xs font-semibold text-secondary">
+                How confident are you in this mapping?
+              </span>
+              {[1, 2, 3, 4, 5].map((level) => (
+                <button
+                  key={level}
+                  type="button"
+                  onClick={() => {
+                    hapticLight()
+                    session.setConfidence(level)
+                    setSession(
+                      Object.assign(Object.create(Object.getPrototypeOf(session)), session),
+                    )
+                  }}
+                  disabled={!!currentTelemetry}
+                  aria-pressed={sessionState.confidenceScore === level}
+                  className={`h-7 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 w-7 rounded-lg border text-xs font-bold ${
+                    sessionState.confidenceScore === level
+                      ? 'border-sky-500 bg-sky-600 text-white'
+                      : 'border-slate-700 bg-slate-800/90 text-slate-300 hover:border-slate-500'
+                  }`}
+                >
+                  {level}
+                </button>
+              ))}
+            </div>
+
             {/* Action Button */}
             <div className="mt-5 flex justify-end">
               <Button
@@ -543,18 +610,17 @@ export function AnalogicalTransferStudio({
               <div className="mt-5 rounded-xl border border-slate-800 bg-slate-950/80 p-4 animate-fade-in">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-bold text-slate-200">Gentner Evaluation:</span>
-                  <Badge
-                    tone={
-                      currentTelemetry.systematicityScore >= STUDIO_BADGE_SUCCESS_SYSTEMATICITY
-                        ? 'success'
-                        : 'warning'
-                    }
-                  >
+                  <Badge tone={currentTelemetry.passed ? 'success' : 'warning'}>
                     Systematicity: {currentTelemetry.systematicityScore}/100
                   </Badge>
                 </div>
                 <p className="mt-2 text-xs text-secondary leading-relaxed">
                   {currentTelemetry.feedbackMessage}
+                </p>
+                <p className="mt-2 text-xs text-faint">
+                  Confidence {currentTelemetry.confidenceScore}/5 · calibration gap{' '}
+                  {currentTelemetry.calibrationGap.toFixed(2)} ·{' '}
+                  {Math.round(currentTelemetry.timeSpentMs / 1000)}s spent
                 </p>
                 <div className="mt-3 pt-2.5 border-t border-slate-800 text-xs text-faint">
                   <strong className="text-status-info-text">Canonical Solution:</strong>{' '}

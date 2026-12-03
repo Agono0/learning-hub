@@ -3,7 +3,7 @@
  * structured routines (morning/evening rituals), and time-boxed routine steps.
  */
 import { asc, desc, eq } from 'drizzle-orm'
-import { pendingTombstone } from '../sync'
+import { pendingKeyChangeTombstone, pendingTombstone } from '../sync'
 import { getDb, withTransaction, type LearningHubDB } from '../index'
 import { distractionApps, routines, routineSteps } from '../schema'
 
@@ -189,7 +189,9 @@ export function updateRoutine(
   const values: Partial<RoutineRow> = {}
   if (patch.name !== undefined) values.name = patch.name.trim()
 
+  const commitKeyChange = pendingKeyChangeTombstone('routines', id, db.$client)
   const [updated] = db.update(routines).set(values).where(eq(routines.id, id)).returning().all()
+  if (updated) commitKeyChange(updated as unknown as Record<string, unknown>)
   return updated ?? null
 }
 
@@ -197,7 +199,7 @@ export function updateRoutine(
  * Delete a routine and all its nested steps.
  */
 export function deleteRoutine(id: number, opts: { db?: LearningHubDB } = {}): boolean {
-  const commit = pendingTombstone('routines', id, Boolean(opts.db))
+  const commit = pendingTombstone('routines', id, opts.db)
   const ok = withTransaction((tx) => {
     tx.delete(routineSteps).where(eq(routineSteps.routineId, id)).run()
     const res = tx.delete(routines).where(eq(routines.id, id)).run()
@@ -243,12 +245,14 @@ export function updateRoutineStep(
   if (patch.minutes !== undefined) values.minutes = patch.minutes
   if (patch.order !== undefined) values.order = patch.order
 
+  const commitKeyChange = pendingKeyChangeTombstone('routine_steps', id, db.$client)
   const [updated] = db
     .update(routineSteps)
     .set(values)
     .where(eq(routineSteps.id, id))
     .returning()
     .all()
+  if (updated) commitKeyChange()
   return updated ?? null
 }
 

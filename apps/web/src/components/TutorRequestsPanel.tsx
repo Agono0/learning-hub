@@ -7,7 +7,12 @@
  * properties mirror it in Arabic.
  */
 import React, { useCallback, useEffect, useState } from 'react'
-import { createTranslator, type Translator } from '@learning-hub/core/i18n/index'
+import {
+  createTranslator,
+  formatDate,
+  type MessageParams,
+  type Translator,
+} from '@learning-hub/core/i18n/index'
 import { DECLINE_REASONS } from '@learning-hub/core/tutoring'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
@@ -29,6 +34,8 @@ export interface RequestView {
 export interface RequestsView {
   incoming: RequestView[]
   mine: RequestView[]
+  /** True when the last seven days hold enough declines to suggest the material first (SOC-1107 rule 4). */
+  nudge?: boolean
 }
 
 /** One plain line for an API refusal. The server names the rule, the panel words it. */
@@ -39,7 +46,48 @@ export function askErrorKey(code: unknown): string {
   if (code === 'bad_reason') return 'l9.ask.err.badReason'
   if (code === 'declined_twice') return 'l9.ask.err.declinedTwice'
   if (code === 'bad_range') return 'l9.ask.err.badRange'
+  if (code === 'paused') return 'l9.ask.err.paused'
+  if (code === 'ask_limit') return 'l9.ask.err.askLimit'
   return 'l9.ask.err.generic'
+}
+
+/**
+ * The numbers a refusal carries, so the line names the limit and when it lifts (SOC-1107 rule 2).
+ * The date is formatted here in the reader's locale, never inside the catalog, so Arabic gets its
+ * own month names and digits without a second copy of the string.
+ */
+export function askErrorParams(detail: unknown, locale: string): MessageParams | undefined {
+  const d = detail as
+    | { code?: string; until?: number; resetsAt?: number; count?: number; limit?: number }
+    | null
+    | undefined
+  if (!d || typeof d !== 'object') return undefined
+  const when = (at: number) => formatDate(new Date(at), locale, { dateStyle: 'medium' })
+  if (d.code === 'paused' && typeof d.until === 'number') {
+    return { until: when(d.until), count: d.count ?? 0 }
+  }
+  if (d.code === 'ask_limit' && typeof d.resetsAt === 'number') {
+    return { resets: when(d.resetsAt), limit: d.limit ?? 0 }
+  }
+  return undefined
+}
+
+/** The one dismissible line a learner sees after five declines in the window (SOC-1107 rule 4). */
+export function CourseNudge({ view, t }: { view: RequestsView | null; t: Translator }) {
+  const [shown, setShown] = useState(true)
+  if (!view?.nudge || !shown) return null
+  return (
+    <p
+      role="status"
+      className="flex flex-wrap items-center justify-between gap-2 text-xs text-faint"
+      data-testid="course-nudge"
+    >
+      <span>{t.t('l9.ask.nudge')}</span>
+      <button type="button" className="underline" onClick={() => setShown(false)}>
+        {t.t('l9.ask.nudgeDismiss')}
+      </button>
+    </p>
+  )
 }
 
 /** The range a learner picked, as the milliseconds the API stores. */
@@ -120,9 +168,7 @@ export function TutorRequestsPanel({ alias, locale = 'en' }: { alias: string; lo
 
   const load = useCallback(async () => {
     try {
-      const res = await apiGet<RequestsView>(
-        `/api/social/tutor-requests?alias=${encodeURIComponent(alias)}`,
-      )
+      const res = await apiGet<RequestsView>(`/api/social/tutor-requests`)
       setView(res)
       setState('ok')
     } catch {
@@ -135,8 +181,10 @@ export function TutorRequestsPanel({ alias, locale = 'en' }: { alias: string; lo
     void load()
   }, [load])
 
-  const fail = (e: unknown) =>
-    setNote(t.t(askErrorKey((e as { detail?: { code?: string } })?.detail?.code)))
+  const fail = (e: unknown) => {
+    const detail = (e as { detail?: { code?: string } })?.detail
+    setNote(t.t(askErrorKey(detail?.code), askErrorParams(detail, t.locale)))
+  }
 
   const ask = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -168,7 +216,6 @@ export function TutorRequestsPanel({ alias, locale = 'en' }: { alias: string; lo
     try {
       await apiSend('/api/social/tutor-requests', 'POST', {
         action: 'answer',
-        alias,
         requestId: id,
         answer: kind,
         reason: kind === 'decline' ? reason : null,
@@ -191,6 +238,7 @@ export function TutorRequestsPanel({ alias, locale = 'en' }: { alias: string; lo
       <p role="status" aria-live="polite" className="min-h-5 text-sm text-faint">
         {note}
       </p>
+      <CourseNudge view={view} t={t} />
       {state === 'loading' ? (
         <p role="status" className="text-sm text-faint">
           {t.t('l9.ask.loading')}

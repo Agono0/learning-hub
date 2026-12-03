@@ -20,11 +20,23 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { usePathname } from 'next/navigation'
+import { useQuery } from '@tanstack/react-query'
 import { Maximize, Minimize, Pause, Play, Volume2, VolumeX, X } from 'lucide-react'
 import { createTranslator, formatNumber, type Scene } from '@learning-hub/core'
+import { contentName } from '@learning-hub/core/ambient/content-names'
+import {
+  APP_TAB_TITLE,
+  sessionTitle,
+  sessionTitleActive,
+} from '@learning-hub/core/ambient/session-title'
+import { formatDocumentTitle, routeTitleKey, shouldWriteTitle } from '@/lib/route-titles'
 import { ambientEngine } from '@/lib/ambient-engine'
 import { SceneAudioControl } from '@/components/ambient/SceneAudioControl'
+import { SceneTaskStrip } from '@/components/ambient/SceneTaskStrip'
 import { useStoredSetting } from '@/lib/settings-store'
+import { apiGet } from '@/lib/transport'
+import { AmbientFace } from './AmbientFace'
 import { SceneBackgroundView } from './SceneBackground'
 import { SceneOverlays } from './SceneOverlays'
 
@@ -61,7 +73,13 @@ export function SceneScreen({
   const [elapsed, setElapsed] = useState(0)
   const [announcement, setAnnouncement] = useState('')
   const hideTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  // The last title this screen wrote, so the shared slot can tell ours from another writer's.
+  const titleWritten = useRef<string | null>(null)
+  const pathname = usePathname()
   const locale = useStoredSetting<string>('language.locale')
+  // The scene document carries the English name; the reviewed Arabic name and
+  // the English fallback come from the content-name table (AMB-956).
+  const sceneLabel = contentName(scene.id, locale).name || scene.name
 
   // Audio starts only from the play control (AMB-104 rule 1: no autoplay,
   // a deep-linked scene shows a play button instead). SceneAudioControl owns
@@ -95,6 +113,17 @@ export function SceneScreen({
 
   // One translator per locale; the callbacks below list it, so it must be stable.
   const { t } = useMemo(() => createTranslator(locale), [locale])
+
+  // The note card draws from the user's own saved quotes (local, nothing is fetched from outside).
+  const quotes = useQuery({
+    queryKey: ['ambient-note-quotes'],
+    queryFn: () => apiGet<{ quotes: { text: string; hidden?: boolean }[] }>('/api/quotes?mode=all'),
+    staleTime: 60_000,
+  })
+  const noteLines = useMemo(
+    () => (quotes.data?.quotes ?? []).filter((q) => !q.hidden).map((q) => q.text),
+    [quotes.data],
+  )
 
   const announce = useCallback((text: string) => setAnnouncement(text), [])
 
@@ -145,6 +174,29 @@ export function SceneScreen({
   const remaining = totalSeconds !== undefined ? Math.max(0, totalSeconds - elapsed) : elapsed
   const done = totalSeconds !== undefined && remaining === 0
 
+  // The tab carries a running session's time so it reads from another tab; at
+  // zero or with no session the route's own title stands (AMB-12200). The route
+  // title (PGT-001) and a tracked task's title share `document.title`, so this
+  // takes the slot only when it is free or already ours, the rule RouteTitle
+  // follows, and hands it back on the way out.
+  const routeTitle = useMemo(() => {
+    const key = routeTitleKey(pathname ?? '/')
+    return key ? formatDocumentTitle(t(key)) : APP_TAB_TITLE
+  }, [pathname, t])
+
+  useEffect(() => {
+    const target = sessionTitleActive(running ? remaining : null)
+      ? sessionTitle(remaining)
+      : routeTitle
+    if (!shouldWriteTitle(document.title, titleWritten.current)) return
+    if (document.title !== target) document.title = target
+    titleWritten.current = target
+    return () => {
+      document.title = routeTitle
+      titleWritten.current = routeTitle
+    }
+  }, [running, remaining, routeTitle])
+
   useEffect(() => {
     if (done) announce(t('ambient.screen.complete'))
   }, [done, announce, t])
@@ -153,7 +205,7 @@ export function SceneScreen({
     <div
       className="fixed inset-0 z-50 bg-black"
       role="dialog"
-      aria-label={t('ambient.screen.dialog', { name: scene.name })}
+      aria-label={t('ambient.screen.dialog', { name: sceneLabel })}
     >
       <SceneBackgroundView
         background={scene.background}
@@ -172,7 +224,25 @@ export function SceneScreen({
           {formatNumber(Math.floor(remaining / 60), locale)}:
           {String(remaining % 60).padStart(2, '0')}
         </p>
-        <p className="mt-1 text-xs uppercase tracking-widest text-white/70">{scene.name}</p>
+        <p className="mt-1 text-xs uppercase tracking-widest text-white/70">{sceneLabel}</p>
+      </div>
+
+      <AmbientFace
+        timerText={null}
+        sessionRunning={running}
+        notes={noteLines}
+        paused={!running}
+        elapsedMs={elapsed * 1000}
+      />
+
+      {/* Task strip (AMB-040): the task system's own list, one tap to tick off.
+          It fades with the controls so the scene stays the picture. */}
+      <div
+        className={`absolute bottom-24 start-4 hidden transition-opacity duration-500 sm:block ${
+          controlsVisible ? 'opacity-100' : 'pointer-events-none opacity-0'
+        }`}
+      >
+        <SceneTaskStrip />
       </div>
 
       {/* Screen reader announcements without scene noise (acceptance 3). */}

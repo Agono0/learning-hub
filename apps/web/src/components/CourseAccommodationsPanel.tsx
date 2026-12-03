@@ -337,7 +337,6 @@ export function CourseAccommodationsPanel({
                           dueAt: new Date(due).getTime(),
                           reason,
                           note: extNote,
-                          grantedBy: role === 'owner' ? 'owner' : 'teacher',
                         }),
                       'l9.ext.granted',
                     )
@@ -453,7 +452,6 @@ export function CourseAccommodationsPanel({
                             : { kind: 'minutes', minutes: Number(minutes) },
                         reason,
                         note: extNote,
-                        grantedBy: role === 'owner' ? 'owner' : 'teacher',
                       }),
                     'l9.acc.granted',
                   )
@@ -529,7 +527,6 @@ export function CourseAccommodationsPanel({
                                   action: 'review',
                                   reviewId: row.reviewId,
                                   decision: 'keep',
-                                  reviewerId: role,
                                 }),
                               'l9.acc.reviewed',
                             )
@@ -548,7 +545,6 @@ export function CourseAccommodationsPanel({
                                   action: 'review',
                                   reviewId: row.reviewId,
                                   decision: 'end',
-                                  reviewerId: role,
                                 }),
                               'l9.acc.reviewed',
                             )

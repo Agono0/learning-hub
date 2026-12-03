@@ -1,4 +1,12 @@
-import { describe, expect, it } from 'vitest'
+import { mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { beforeAll, describe, expect, it } from 'vitest'
+import { makeTestOwner, type TestOwner } from './helpers/principal'
+
+// The metacognition GET reads the learner's own review history and now refuses an anonymous
+// caller, so this suite needs a real owner on an isolated database.
+process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-cognitive-studios-')), 'api.db')
 import { POST as generationPost } from '../src/server/handlers/cognitive/generation/route'
 import {
   GET as feynmanGet,
@@ -10,8 +18,15 @@ import {
   POST as metacognitionPost,
 } from '../src/server/handlers/cognitive/metacognition/route'
 import { POST as dualCodingPost } from '../src/server/handlers/cognitive/dual-coding/route'
+import { OwnerRequest as Request } from './helpers/principal'
 
 describe('Cognitive Science Interactive Studios API Suite', () => {
+  let owner: TestOwner
+
+  beforeAll(async () => {
+    owner = await makeTestOwner()
+  })
+
   describe('Generation Effect Studio Integration', () => {
     it('generates 4-tier ladder for a given concept', async () => {
       const req = new Request('http://localhost/api/cognitive/generation', {
@@ -90,8 +105,7 @@ describe('Cognitive Science Interactive Studios API Suite', () => {
 
   describe('Metacognitive Calibration Studio Integration', () => {
     it('returns current calibration status and guidance on GET', async () => {
-      const req = new Request('http://localhost/api/cognitive/metacognition', { method: 'GET' })
-      const res = await metacognitionGet(req)
+      const res = await metacognitionGet(owner.request('/api/cognitive/metacognition'))
       expect(res.status).toBe(200)
       const data = await res.json()
       expect(data.ok).toBe(true)

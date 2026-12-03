@@ -31,6 +31,10 @@ export interface TutorCandidateView {
   tutorId: string
   earliestStart: number
   taughtBefore: boolean
+  /** The tutor's zone, so the learner's line can name it (SOC-1101 rule 2). */
+  tutorZone?: string
+  /** The next few windows as instants; the panel formats them in the reader's zone. */
+  windows?: { startsAt: number; endsAt: number }[]
 }
 
 /** One plain line for an API refusal. The server names the rule, the panel words it. */
@@ -59,11 +63,57 @@ export function clockMinutes(value: string): number {
   return hh * 60 + mm
 }
 
+/** Weekday name for a window, in the reader's language. Sunday is 0, like the stored weekday. */
+export function weekdayName(weekday: number, locale: string): string {
+  try {
+    const sunday = Date.UTC(2026, 10, 1)
+    return new Intl.DateTimeFormat(locale === 'ar' ? 'ar' : 'en', {
+      weekday: 'long',
+      timeZone: 'UTC',
+    }).format(new Date(sunday + weekday * 86_400_000))
+  } catch {
+    return String(weekday)
+  }
+}
+
+/** The window a refusal points at, when the refusal is an overlap (SOC-1101 rule 3). */
+export function overlapForDetail(
+  detail: unknown,
+  windows: readonly TutorWindowView[] | undefined,
+): TutorWindowView | undefined {
+  const d = detail as { code?: string; withId?: string } | null | undefined
+  if (!d || d.code !== 'overlap' || !d.withId) return undefined
+  return windows?.find((w) => w.id === d.withId)
+}
+
+/** The overlap refusal names the window it clashes with, not just that one exists (SOC-1101 rule 3). */
+export function overlapLine(overlap: TutorWindowView, locale: string): string {
+  const translator = createTranslator(locale)
+  return translator.t('l9.tutor.err.overlapNamed', {
+    day: weekdayName(overlap.weekday, locale),
+    from: clockLabel(overlap.startMin),
+    to: clockLabel(overlap.endMin),
+  })
+}
+
 function localZone(): string {
   try {
     return Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
   } catch {
     return 'UTC'
+  }
+}
+
+function whenLabelIn(ms: number, locale: string, zone: string): string {
+  try {
+    return new Intl.DateTimeFormat(locale === 'ar' ? 'ar' : 'en', {
+      weekday: 'short',
+      hour: '2-digit',
+      minute: '2-digit',
+      timeZone: zone,
+    }).format(new Date(ms))
+  } catch {
+    return new Date(ms).toISOString().slice(0, 16).replace('T', ' ')
   }
 }
 
@@ -125,6 +175,19 @@ export function TutorCandidateRow({
       {candidate.taughtBefore ? (
         <p className="text-xs text-faint">{t.t('l9.tutor.find.taught')}</p>
       ) : null}
+      {candidate.tutorZone && candidate.windows?.length ? (
+        <ul className="space-y-0.5" data-testid="tutor-candidate-windows">
+          {candidate.windows.map((w) => (
+            <li key={w.startsAt} className="text-xs text-faint">
+              {t.t('l9.tutor.find.window', {
+                mine: whenLabel(w.startsAt, locale),
+                theirs: whenLabelIn(w.startsAt, locale, candidate.tutorZone!),
+                zone: candidate.tutorZone!,
+              })}
+            </li>
+          ))}
+        </ul>
+      ) : null}
     </li>
   )
 }
@@ -161,9 +224,7 @@ export function TutorsPanel({ alias, locale = 'en' }: { alias: string; locale?: 
 
   const load = useCallback(async () => {
     try {
-      const res = await apiGet<{ profile: TutorProfileView | null }>(
-        `/api/social/tutors?alias=${encodeURIComponent(alias)}`,
-      )
+      const res = await apiGet<{ profile: TutorProfileView | null }>(`/api/social/tutors`)
       apply(res.profile)
       setState('ok')
     } catch {
@@ -189,8 +250,11 @@ export function TutorsPanel({ alias, locale = 'en' }: { alias: string; locale?: 
     [courses],
   )
 
-  const fail = (e: unknown) =>
-    setNote(t.t(tutorErrorKey((e as { detail?: { code?: string } })?.detail?.code)))
+  const fail = (e: unknown) => {
+    const detail = (e as { detail?: { code?: string; withId?: string } })?.detail
+    const clash = overlapForDetail(detail, profile?.windows)
+    setNote(clash ? overlapLine(clash, locale) : t.t(tutorErrorKey(detail?.code)))
+  }
 
   const saveProfile = async (paused: boolean) => {
     setBusy(true)
@@ -198,7 +262,6 @@ export function TutorsPanel({ alias, locale = 'en' }: { alias: string; locale?: 
     try {
       const res = await apiSend<{ profile: TutorProfileView }>('/api/social/tutors', 'POST', {
         action: 'profile',
-        alias,
         zone: zone.trim(),
         paused,
         courses: courseList,
@@ -225,7 +288,6 @@ export function TutorsPanel({ alias, locale = 'en' }: { alias: string; locale?: 
     try {
       const res = await apiSend<{ profile: TutorProfileView }>('/api/social/tutors', 'POST', {
         action: 'window-add',
-        alias,
         weekday: Number(day),
         startMin,
         endMin,
@@ -244,7 +306,6 @@ export function TutorsPanel({ alias, locale = 'en' }: { alias: string; locale?: 
     try {
       const res = await apiSend<{ profile: TutorProfileView }>('/api/social/tutors', 'POST', {
         action: 'window-remove',
-        alias,
         windowId: id,
       })
       apply(res.profile)
@@ -268,7 +329,6 @@ export function TutorsPanel({ alias, locale = 'en' }: { alias: string; locale?: 
         'POST',
         {
           action: 'find',
-          alias,
           courseId: course,
           ...(findTopic.trim() ? { topic: findTopic.trim() } : {}),
         },
