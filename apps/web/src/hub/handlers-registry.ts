@@ -2010,3 +2010,21 @@ add('workspaces/session-summary', workspacesSessionSummaryRoute)
 add('workspaces/session-summary/end', workspacesSessionSummaryEndRoute)
 import * as captureLinkRoute from '../server/handlers/capture/link/route'
 add('capture/link', captureLinkRoute)
+// The admin/backup/deck handlers below had a route shim and no registry entry, so the native
+// webview worker never saw them (check:route-wiring, notRegistered on main at 72f85b89d).
+import * as adminComplianceRoute from '../server/handlers/admin/compliance/route'
+import * as adminRestorePointsRoute from '../server/handlers/admin/restore-points/route'
+import * as adminStorageRoute from '../server/handlers/admin/storage/route'
+import * as adminWorkspaceIdentityRoute from '../server/handlers/admin/workspace/identity/route'
+import * as backupLegacyScanRoute from '../server/handlers/backup/legacy-scan/route'
+import * as backupSafetyRoute from '../server/handlers/backup/safety/route'
+import * as decksWeeklyPatternRoute from '../server/handlers/decks/[id]/weekly-pattern/route'
+import * as decksWeeklyPatternPreviewRoute from '../server/handlers/decks/[id]/weekly-pattern/preview/route'
+add('admin/compliance', adminComplianceRoute)
+add('admin/restore-points', adminRestorePointsRoute)
+add('admin/storage', adminStorageRoute)
+add('admin/workspace/identity', adminWorkspaceIdentityRoute)
+add('backup/legacy-scan', backupLegacyScanRoute)
+add('backup/safety', backupSafetyRoute)
+add('decks/[id]/weekly-pattern', decksWeeklyPatternRoute)
+add('decks/[id]/weekly-pattern/preview', decksWeeklyPatternPreviewRoute)
