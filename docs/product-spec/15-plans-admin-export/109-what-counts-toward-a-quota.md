@@ -26,6 +26,7 @@ Header: repo read at branch head `0efface9` (`docs/product-spec-1`). Template: `
 - **Test plan:** a refused-run meter test; a mid-failure run test; a replay test; a help-text presence test per meter.
 - **Sources:** our design; PLN-021's sketch; USE-001's counting-rule contract and AUE-005's run states read in the tree.
 - **Baseline:** `[ ]` the start-line clauses and help lines are new; the meters they govern are `[~]` spec'd in 03.
+  - Decided reading of rule 3 (lane lead): an export is charged once at render start and a failure after that does not refund, because the charge is for the render attempt. A job that fails before render start never charges. "No partial charge" means no fractional charge, not a refund. Modelled in `packages/core/src/usage/start-line.ts` with a test.
 - **Arabic and RTL:** The start-line help text is translated like every other limit string; numbers use the reader's locale digits where the platform does.
 
 ### QCT-002 Requests the platform refused still count when the refusal was the protection, and say so

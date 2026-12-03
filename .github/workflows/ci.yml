@@ -9,7 +9,8 @@ name: CI
 #                           Playwright shards, share/a11y dev suites, prod checks and
 #                           the native bundle wait until the PR is marked Ready.
 #   docs only            -> nothing (commitlint on PRs, the gate passes)
-#   native shell only    -> typecheck/lint of what changed, native-check.yml owns Rust
+#   native shell only    -> typecheck/lint of what changed; the Rust tests are native-check.yml's,
+#                           which runs on the main push that lands the change, not on the PR
 #   one workspace        -> that workspace plus its dependents, vitest --changed
 #   web app code         -> production build + browser suites (4 shards)
 #   new/changed spec     -> only those Playwright specs, one shard
@@ -35,12 +36,23 @@ permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
-  # A burst of merges cancels the runs it supersedes instead of queueing them. The trade: a
-  # main commit overtaken by a newer one never finishes its own run; the newer run covers it.
-  cancel-in-progress: true
+  # A manual run gets a group of its own, so a push can never cancel it: its whole purpose is to
+  # observe a tree that is being merged into, and a full run that only survives when nobody merges
+  # never runs during the push window it exists for. Two manual runs on the same ref still
+  # supersede each other, which is fine.
+  group: ci-${{ github.event_name == 'workflow_dispatch' && 'manual-' || '' }}${{ github.ref }}
+  # A push to main is never cancelled by a newer push. While merges stream in, cancelling meant no
+  # main run ever finished, so nothing could say whether main was green. GitHub still keeps only one
+  # run waiting behind the one that is running, so a burst collapses to the run in progress plus the
+  # newest commit, and every run that starts finishes. Manual runs keep their own group above.
+  cancel-in-progress: ${{ github.event_name != 'push' }}
 
 env:
+  # PAUSED BY AG'S INSTRUCTION, 2026-12-03 (WhatsApp, 01:25 EET): until the open PR queue is clear,
+  # CI runs the typecheck job only - no build, no unit tests, no e2e, no accessibility fixtures, no
+  # native bundle. Build and testing come back when every open PR is done. Turn them back on by
+  # setting this to 'false': it is the only line that has to change, and nothing below is deleted.
+  LH_CI_TYPE_CHECK_ONLY: 'true'
   # onnxruntime-node (via @huggingface/transformers) has a postinstall that
   # downloads the CUDA provider libs from the NuGet feed on linux/x64. That
   # download times out from current runners and the app only ever uses the
@@ -48,9 +60,10 @@ env:
   ONNXRUNTIME_NODE_INSTALL: skip
   NEXT_TELEMETRY_DISABLED: '1'
   # On a title edit (action `edited`) the base is the checked-out commit itself, so the planner sees an empty
-  # diff and every path-gated job skips; only the title check runs. Otherwise: the PR base, or the commit
-  # before the push. Empty on manual runs (they run everything).
-  CI_BASE: ${{ github.event_name == 'pull_request' && github.event.action == 'edited' && github.sha || github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event_name == 'push' && github.event.before || '' }}
+  # diff and every path-gated job skips; only the title check runs. Otherwise: the PR base. Empty on a
+  # push to main and on manual runs, so both run everything: a push's diff is only its last merge, and a
+  # docs-only merge at the end of a train would otherwise skip every job for the merges under it.
+  CI_BASE: ${{ github.event_name == 'pull_request' && github.event.action == 'edited' && github.sha || github.event_name == 'pull_request' && github.event.pull_request.base.sha || '' }}
 
 jobs:
   # Job map:
@@ -76,6 +89,7 @@ jobs:
       unit: ${{ steps.plan.outputs.unit }}
       unit_full: ${{ steps.plan.outputs.unit_full }}
       unit_changed: ${{ steps.plan.outputs.unit_changed }}
+      unit_all: ${{ steps.plan.outputs.unit_all }}
       e2e_mode: ${{ steps.plan.outputs.e2e_mode }}
       check_api: ${{ steps.plan.outputs.check_api }}
       build: ${{ steps.plan.outputs.build }}
@@ -85,6 +99,7 @@ jobs:
       ui_total: ${{ steps.plan.outputs.ui_total }}
       ui_matrix: ${{ steps.plan.outputs.ui_matrix }}
       native_bundle: ${{ steps.plan.outputs.native_bundle }}
+      full_ci: ${{ steps.pause.outputs.full_ci }}
     steps:
       - name: Checkout
         uses: actions/checkout@v7
@@ -94,6 +109,12 @@ jobs:
       - name: Planner unit test
         run: node --test scripts/ci-changes.test.mjs
       - run: node --test scripts/commitlint-config.test.mjs
+
+      - name: Pause the jobs Ag paused
+        id: pause
+        # The typecheck job always runs; every other job is gated on this output, so flipping
+        # LH_CI_TYPE_CHECK_ONLY above brings the whole suite back without touching a job.
+        run: echo "full_ci=$([ "$LH_CI_TYPE_CHECK_ONLY" = 'true' ] && echo false || echo true)" >> "$GITHUB_OUTPUT"
 
       - name: Plan
         id: plan
@@ -173,6 +194,19 @@ jobs:
         if: needs.changes.outputs.check_api == 'true'
         run: npm run check:api
 
+      # The Arabic quality ratchet earns its keep on full runs, and a manual run is never a
+      # merge gate, so a finding here is visible on every full run without blocking anyone.
+      # Push runs stay exactly as they were. A ref that predates the script skips instead of
+      # failing on a missing npm script, so dispatching an older branch still works.
+      - name: Arabic quality ratchet (manual runs)
+        if: github.event_name == 'workflow_dispatch'
+        run: |
+          if node -e "process.exit(require('./package.json').scripts['check:arabic'] ? 0 : 1)"; then
+            npm run check:arabic
+          else
+            echo "check:arabic is not defined on this ref; skipping the ratchet"
+          fi
+
       # Only the squash subject (the PR title) reaches main, so the title is the
       # required gate. Per-commit headers are linted by the non-blocking
       # commitlint-range job below. The title goes through env, never the shell line.
@@ -208,7 +242,7 @@ jobs:
   unit:
     name: Unit tests (affected workspaces)
     needs: changes
-    if: needs.changes.outputs.unit == 'true'
+    if: needs.changes.outputs.full_ci == 'true' && needs.changes.outputs.unit == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -231,12 +265,17 @@ jobs:
       - name: Create database schema
         run: npm run db:push
 
-      # Full runs and workspaces without vitest run their whole suite; the rest
-      # run only the test files whose import graph touches the changed files.
+      # A push to main runs every workspace's whole suite. `--changed` selects test files by
+      # import graph, so a test that scans the tree instead of importing it (the route baseline,
+      # the architecture guard) is never selected by the change that breaks it: #1384 added a
+      # route at 03:37 and main stayed red until a batch happened to touch apps/web. Measured
+      # cost of the full set on a runner: 16m08s (run 46782138836) against 1m08s for a two
+      # workspace selection, and it runs beside the Playwright shards, so the run's wall clock
+      # does not move.
       - name: Unit tests
         env:
-          FULL_SET: ${{ needs.changes.outputs.unit_full }}
-          CHANGED_SET: ${{ needs.changes.outputs.unit_changed }}
+          FULL_SET: ${{ github.event_name == 'push' && needs.changes.outputs.unit_all || needs.changes.outputs.unit_full }}
+          CHANGED_SET: ${{ github.event_name == 'push' && '[]' || needs.changes.outputs.unit_changed }}
         run: |
           for w in $(echo "$FULL_SET" | jq -r '.[]'); do
             echo "::group::$w (all tests)"
@@ -259,7 +298,7 @@ jobs:
   e2e:
     name: E2E tests
     needs: changes
-    if: needs.changes.outputs.e2e_mode != 'none' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
+    if: needs.changes.outputs.full_ci == 'true' && needs.changes.outputs.e2e_mode != 'none' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -301,7 +340,7 @@ jobs:
   build:
     name: Production build
     needs: changes
-    if: needs.changes.outputs.build == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
+    if: needs.changes.outputs.full_ci == 'true' && needs.changes.outputs.build == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -336,6 +375,12 @@ jobs:
           # next build aborts with exit 134 (heap OOM) on the 7 GB runner as the app grows.
           NODE_OPTIONS: --max-old-space-size=6144
 
+      # Performance gate: first-load JS per route, from the manifest the build just wrote.
+      # Advisory shape (the script exits 0 when no manifest exists), hard on a route that
+      # passes the ceiling. Raise or lower with BUNDLE_BUDGET_KB.
+      - name: Bundle budget (first-load JS per route)
+        run: node scripts/check-bundle-budget.mjs --top 15
+
       - name: Save Next.js build cache (main only)
         if: github.ref == 'refs/heads/main'
         uses: actions/cache/save@v6
@@ -362,7 +407,7 @@ jobs:
     # timed out leagues.spec.ts's serial lifecycle (run 45900585357).
     # Full runs use 4 shards; a spec-only change runs just those specs in one.
     needs: [changes, build]
-    if: needs.changes.outputs.ui_mode != 'none' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
+    if: needs.changes.outputs.full_ci == 'true' && needs.changes.outputs.ui_mode != 'none' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
     runs-on: ubuntu-latest
     timeout-minutes: 40
     strategy:
@@ -464,7 +509,7 @@ jobs:
   ui-dev-share:
     name: Share wizard UI (dev mode, loopback http)
     needs: changes
-    if: needs.changes.outputs.ui_mode == 'full' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
+    if: needs.changes.outputs.full_ci == 'true' && needs.changes.outputs.ui_mode == 'full' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
     # Separate from the production smoke: the share wizard publish/join flow
     # needs plain-http loopback invites, which production refuses. This job
     # runs ONLY share-wizard-publish-join.spec.ts against `next dev` with
@@ -536,7 +581,7 @@ jobs:
   ui-dev-a11y:
     name: Accessibility fixtures (dev mode)
     needs: changes
-    if: needs.changes.outputs.a11y_dev == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
+    if: needs.changes.outputs.full_ci == 'true' && needs.changes.outputs.a11y_dev == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
     runs-on: ubuntu-latest
     timeout-minutes: 20
     env:
@@ -589,7 +634,7 @@ jobs:
     name: Production visual pass, pinned fetch smoke
     # Full browser runs only: a spec-only change never touches what these prove.
     needs: [changes, build]
-    if: needs.changes.outputs.ui_mode == 'full' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
+    if: needs.changes.outputs.full_ci == 'true' && needs.changes.outputs.ui_mode == 'full' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -671,7 +716,7 @@ jobs:
     # Not built on pushes to main: release builds run only on a tag or manual
     # dispatch (native.yml, nightly.yml).
     needs: changes
-    if: needs.changes.outputs.native_bundle == 'true' && github.event_name != 'push' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
+    if: needs.changes.outputs.full_ci == 'true' && needs.changes.outputs.native_bundle == 'true' && github.event_name != 'push' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:

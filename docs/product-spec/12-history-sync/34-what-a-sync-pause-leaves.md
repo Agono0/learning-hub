@@ -1,6 +1,6 @@
 # 12.34 What a sync pause leaves behind
 
-Repo facts checked at commit 37105ab against `packages/db/src/sync.ts` (`mergeBackup`), HIS-263 (when the same pair keeps conflicting), HIS-034 (offline queue and replay), HIS-033 (sync status surface), HIS-282 (what happens to the queue when the app closes), HIS-202 (storage pressure and retention). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
+Repo facts checked at commit 9e1c04be4 (origin/main, read 02:07:17 EET, 2026-12-02) against `packages/db/src/sync.ts` (`mergeBackup` at :725, and the device-local skip list at :206-208 where the only `pause` is `streak_pauses`), `packages/core/src/pages/offline-queue.ts` (`enqueue` at :35), `apps/web/src/lib/sync-state.ts` (`syncSnapshot` at :142), `packages/db/src/repos/page-history.ts` (`recordPageBodySnapshot`, `recordPageRestore`), HIS-263 (when the same pair keeps conflicting), HIS-034 (offline queue and replay), HIS-033 (sync status surface), HIS-282 (what happens to the queue when the app closes), HIS-202 (storage pressure and retention). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 A member can pause sync for one object when it keeps conflicting. Nothing states what the pause leaves behind: whether edits keep queueing, how long the pause lasts, and what happens on resume when the other side has moved far ahead. These entries state that, so a pause is a tool rather than a trap.
 
@@ -15,7 +15,7 @@ A member can pause sync for one object when it keeps conflicting. Nothing states
   4. A pause writes one history entry with the actor and time.
   5. A pause on an object that does not exist on the server yet is allowed and covers the first upload.
   6. A test asserts one object pauses and everything else keeps syncing.
-- **Data:** `sync_pauses` (object_kind, object_id, device_id, reason, actor, at); migration: new migration, number assigned at implementation.
+- **Data:** `sync_pauses` (object_kind, object_id, device_id, reason, actor, at); migration: `sync_pauses` created; number assigned at merge as main max+1; file name, object id and array position set then; no number stated here.
 - **API and events:** `POST /api/sync/pauses`; event `sync.paused`.
 - **UI:** a paused row on the sync surface with its reason and time.
 - **Repo placement:** `packages/core/src/sync/pause.ts` (new); `packages/db/src/sync.ts`.
@@ -27,7 +27,7 @@ A member can pause sync for one object when it keeps conflicting. Nothing states
   - [ ] One history entry is written.
 - **Test plan:** unit tests over scope; a multi-device test; a history test.
 - **Sources:** none external.
-- **Baseline:** [~] A per-object pause is described in COL-263; it has no record, no reason and no mirroring.
+- **Baseline:** [~] A per-object pause is described in COL-263 and has no record, reason or mirroring: nothing in `packages/db/src/sync.ts` or `apps/web/src/lib/sync-state.ts` names one, and the only `pause` in the sync skip list is `streak_pauses` (`packages/db/src/sync.ts:208`), which is the streak feature, not a sync pause.
 - **Arabic and RTL:** Reason labels are Arabic-ready; object names keep their own direction.
 
 ### HIS-401 Edits keep queueing during a pause
@@ -53,7 +53,7 @@ A member can pause sync for one object when it keeps conflicting. Nothing states
   - [ ] A warning appears past 200 changes.
 - **Test plan:** queue tests; a restart test; a threshold test.
 - **Sources:** none external; the 200-change warning is our proposal.
-- **Baseline:** [ ] No pause exists, so queueing during one is unstated.
+- **Baseline:** [ ] No pause exists, so queueing during one is unstated: `enqueue` (`packages/core/src/pages/offline-queue.ts:35`) accepts every change and nothing gates it on a pause.
 - **Arabic and RTL:** The queue line uses Western digits with Arabic plural forms.
 
 ### HIS-402 Resuming after the other side moved far ahead
@@ -79,7 +79,7 @@ A member can pause sync for one object when it keeps conflicting. Nothing states
   - [ ] Nothing is discarded silently.
 - **Test plan:** resume tests with a moved remote; a grouping test; a discard test.
 - **Sources:** none external; the 20-conflict grouping is our proposal.
-- **Baseline:** [ ] No resume path exists because no pause exists.
+- **Baseline:** [ ] No resume path exists because no pause exists. The nearest state surface is `syncSnapshot` (`apps/web/src/lib/sync-state.ts:142`), which reports the queue and conflict state and has no paused value.
 - **Arabic and RTL:** The summary uses Western digits.
 
 ### HIS-403 A pause that expires
@@ -105,7 +105,7 @@ A member can pause sync for one object when it keeps conflicting. Nothing states
   - [ ] An expired pause on a deleted object is dropped.
 - **Test plan:** unit tests with a fixed clock; a notice-order test; a deletion test.
 - **Sources:** none external; the 14-day window is our proposal.
-- **Baseline:** [ ] No pause expiry exists because no pause exists.
+- **Baseline:** [ ] No pause expiry exists because no pause exists: neither `packages/db/src/sync.ts` nor `apps/web/src/lib/sync-state.ts` stores a pause time to expire.
 - **Arabic and RTL:** The expiry date follows the learner's calendar setting.
 
 ### HIS-404 A pause and the history of the object
@@ -131,7 +131,7 @@ A member can pause sync for one object when it keeps conflicting. Nothing states
   - [ ] Contribution export excludes pause rows.
 - **Test plan:** unit tests over ordering; a visibility test; an export test.
 - **Sources:** none external.
-- **Baseline:** [ ] No pause exists, so no timeline row exists.
+- **Baseline:** [ ] No pause exists, so no timeline row exists: the history writers are `recordPageBodySnapshot` and `recordPageRestore` (`packages/db/src/repos/page-history.ts`), and neither has a pause kind.
 - **Arabic and RTL:** The rows are Arabic-ready sentences.
 
 ### HIS-405 A pause is not a delete
@@ -157,5 +157,5 @@ A member can pause sync for one object when it keeps conflicting. Nothing states
   - [ ] Another member's sync is unaffected.
 - **Test plan:** negative tests per rule; a retention test.
 - **Sources:** none external.
-- **Baseline:** [ ] The boundary is undecided today because a pause has no record.
+- **Baseline:** [ ] The boundary is undecided today because a pause has no record: `mergeBackup` (`packages/db/src/sync.ts:725`) merges a change set with no notion of a paused object.
 - **Arabic and RTL:** Copy is Arabic-ready; the rules are direction-neutral.

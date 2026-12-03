@@ -29,7 +29,7 @@ Two people may share one vault, such as a couple. These entries say how keys and
   - [ ] The copy limit is stated.
 - **Test plan:** a key test, a wrap test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` has DEFAULT_PBKDF2_ITERATIONS at 210,000 and AES-256-GCM, and nothing else here exists.
+- **Baseline:** `[ ]` nothing exists: no shared vault and no second holder for a key. The only wrapped-key type is per method on one key ring (`WrappedSlot`, `packages/core/src/private-vault/key-ring.ts:24`).
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1189 Rights of each member
@@ -57,7 +57,7 @@ Two people may share one vault, such as a couple. These entries say how keys and
   - [ ] The wall limit is stated.
 - **Test plan:** a role test, a write test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` membership with roles exists for a workspace, not for a vault: `removeMember` (`packages/db/src/repos/workspace-admin.ts:417`) behind the admin members route (`apps/web/src/server/handlers/admin/members/remove/route.ts:24`). Reader and editor as vault roles do not exist.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1190 When one person leaves
@@ -85,7 +85,7 @@ Two people may share one vault, such as a couple. These entries say how keys and
   - [ ] The read limit is stated.
 - **Test plan:** a rotation test, a status test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` member removal exists and touches no key: `removeMember` (`packages/db/src/repos/workspace-admin.ts:417`) with `applyMembershipChangeToSessions` in the route (`apps/web/src/server/handlers/admin/members/remove/route.ts:8`). Rotation on removal is owed product work on the same list as the vault epoch and the erasure dialog, and it is written nowhere in the tree.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1191 Private items inside a shared vault
@@ -113,7 +113,7 @@ Two people may share one vault, such as a couple. These entries say how keys and
   - [ ] The existence limit is stated.
 - **Test plan:** a chip test, a move test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no private item inside a shared vault, so no function, caller or screen for one.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1192 A disagreement
@@ -141,7 +141,7 @@ Two people may share one vault, such as a couple. These entries say how keys and
   - [ ] The delay limit is stated.
 - **Test plan:** a merge test, a view test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no conflict merge for vault content. `packages/core/src/tasks/time-tracking.ts:10` merges task spans, not items.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1193 A pair who separate
@@ -169,7 +169,7 @@ Two people may share one vault, such as a couple. These entries say how keys and
   - [ ] The stop limit is stated.
 - **Test plan:** a copy test, a notice test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no leave path and no take-a-copy path.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1194 Recovery for a shared vault
@@ -197,7 +197,7 @@ Two people may share one vault, such as a couple. These entries say how keys and
   - [ ] The leak limit is stated.
 - **Test plan:** a recovery test, a notice test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` recovery exists for a personal vault only (`packages/core/src/private-vault/recovery-key.ts:12`); nothing wraps a shared vault's key to two people.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1195 What this cannot promise
@@ -227,5 +227,5 @@ Two people may share one vault, such as a couple. These entries say how keys and
   - [ ] Arabic is reviewed.
 - **Test plan:** a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no limits text for this area.
 - **Arabic and RTL:** The limits text is Arabic.
