@@ -17,7 +17,7 @@ import type { Migration } from './runner'
 
 export const reminderCatchupAcksMigration: Migration = {
   id: 566,
-  name: 'reminder-catchup-acks',
+  name: 'reminder-catchup',
   up(ctx) {
     ctx.raw.exec(`CREATE TABLE IF NOT EXISTS "reminder_catchup_acks" (
       "id" INTEGER PRIMARY KEY AUTOINCREMENT,
