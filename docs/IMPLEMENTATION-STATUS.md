@@ -178,9 +178,17 @@ Evidence levels, kept apart:
 5. Lanes with merged work and no open PR right now: L6 (10, 17, 18, 19) merged #349, #353, #381 and #388; #340 was closed as superseded. L6 confirms no unmerged work was lost: feat/l6-learning-capture-4 was squash-merged in #388, and the lane has started 19/04 on feat/l6-learning-capture-5 (no PR yet). L4 (09, 12, 26) merged #361. L8 merged #368 #380 #389. L10 merged #371, with bro #342 open.
 6. Not yet seen in any PR from this wave: L1 (02, 03) follow-ups and L2 beyond #360 and #370. Folders 28 to 48 other than what #342 and #371 touch have no merged or open PR from this wave. Remaining slices inside folders that do have PRs (for example 06, 07, 13, 22, 24) are not enumerated here because no per-slice list exists yet.
 
+## Claim: TRW-102 (implementer F, lh-impl-6), 2026-12-03
+
+- TRW-102 (folder 64, the windowed task list): claimed by implementer F (lh-impl-6), in this PR. Scope: the scroll container takes keyboard focus (rule 4). Rules 1 to 3 and the list and position semantics already ship on main and are covered by `apps/web/tests/windowed-list-a11y.test.ts`; the entry's baseline is stale on those. Focus survival on unmount (rule 5) is not in this PR.
+
 ## Spec progress
 
 Spec boxes are ticked in the spec branch (`docs/product-spec-1`) when an implementation PR for them merges. See the 2026-11-30 snapshot above for what the counts do not measure. Counts of ticked boxes per folder are regenerated in `docs/product-spec/99-traceability.md`.
+
+## Claim: TRW-103 (implementer F, lh-impl-6), 2026-12-03
+
+- TRW-103 (folder 64, the bulk-action bar announces its count): claimed by implementer F (lh-impl-6), in this PR. Scope: the count change is announced once through the shared polite announcer; the bar stays unmounted at zero. Spec boxes are not ticked here: the test and the Playwright case run in CI only and have not run.
 
 ## Claims from implementer F (lh-impl-6), 2026-12-03
 

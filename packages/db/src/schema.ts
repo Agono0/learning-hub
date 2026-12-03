@@ -3898,6 +3898,11 @@ export const workspacePages = table(
      * showed the reader.
      */
     noCopy: integer('no_copy', { mode: 'boolean' }).notNull().default(false),
+    /**
+     * PRM-103: the principal a page belongs to, so a member removal has somewhere
+     * to move it. Null means the page belongs to the workspace, not to a person.
+     */
+    ownerPrincipalId: text('owner_principal_id'),
     createdAt: integer('created_at').notNull(),
     updatedAt: integer('updated_at').notNull(),
     deletedAt: integer('deleted_at'),

@@ -36,7 +36,6 @@
   "undeclared": [
     "api/academic-calendars",
     "api/academic-calendars/[id]",
-    "api/access/grants",
     "api/access/links",
     "api/achievements",
     "api/admin/audit",
@@ -818,6 +817,7 @@
     "api/widget-presets",
     "api/widget-presets/archive",
     "api/workload",
+    "api/workspace/members/[id]",
     "api/workspace/principals",
     "api/workspace/principals/merge",
     "api/workspace/principals/restore",

@@ -48,6 +48,7 @@ import * as l8d from './l8d-platform'
 import * as a15 from './a15-settings-a11y'
 import * as a6st from './a6-scene-tasks'
 import * as a15t from './a15-route-titles'
+import * as a15n from './a15-announce'
 import * as a4d from './a4-link-display'
 import * as a15f from './a15-route-focus'
 import * as a6 from './a6-ambient-blocklist'
@@ -98,11 +99,13 @@ import * as l7f from './l7f-observed'
 import * as a7 from './a7-history-settings'
 import * as l11bsr from './l11b-share-reach'
 import * as l15sec from './l15-security-settings'
+import * as l15badm from './l15b-admin-console'
 import * as l11an from './l11-access-notice'
 
 export const LANE_FILES = {
   'l11b-share-reach': l11bsr,
   'l15-security-settings': l15sec,
+  'l15b-admin-console': l15badm,
   'l1-editor-databases': l1,
   'l2-pages-graph': l2,
   'l2-pages-collab': l2c,
@@ -147,6 +150,7 @@ export const LANE_FILES = {
   'a15-settings-a11y': a15,
   'a6-scene-tasks': a6st,
   'a15-route-titles': a15t,
+  'a15-announce': a15n,
   'a4-link-display': a4d,
   'a15-route-focus': a15f,
   'a6-ambient-blocklist': a6,

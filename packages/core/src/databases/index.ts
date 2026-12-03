@@ -1,5 +1,7 @@
 export * from './types'
 export * from './properties'
+export * from './link-values'
+export * from './cell-link'
 export * from './validation'
 export * from './rules'
 export * from './uniqueness'
