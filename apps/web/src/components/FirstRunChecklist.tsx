@@ -20,7 +20,6 @@ import React, { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { useQuery } from '@tanstack/react-query'
 import { Check, ChevronRight, X } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import type {
   FirstRunPlan,
   FirstRunStep,
@@ -29,6 +28,7 @@ import type {
 import { apiGet } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { IconButton, Panel } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** Per-device dismissal, the same pattern as the wizard's own flag. */
 export const FIRST_RUN_DISMISSED_KEY = 'lh-first-run-dismissed'
@@ -52,7 +52,7 @@ export function StartHerePanel({
   locale?: string | null
   onHide?: () => void
 }) {
-  const { t, dir } = createTranslator(locale ?? 'en')
+  const { t, dir } = useAppTranslator(locale ?? 'en')
   if (!plan.show || plan.steps.length === 0) return null
 
   return (
@@ -94,7 +94,7 @@ function StepRow({
   locale?: string | null
   isNext: boolean
 }) {
-  const { t } = createTranslator(locale ?? 'en')
+  const { t } = useAppTranslator(locale ?? 'en')
   const title = t(`firstRun.step.${step.id}.title`, { target: step.target })
   const body = t(`firstRun.step.${step.id}.body`, { have: step.have, target: step.target })
 

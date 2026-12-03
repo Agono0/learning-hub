@@ -31,13 +31,7 @@ import {
   Zap,
 } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
-import {
-  createTranslator,
-  effectiveKeymap,
-  frecencyBonus,
-  topCommands,
-  type UsageMap,
-} from '@learning-hub/core'
+import { effectiveKeymap, frecencyBonus, topCommands, type UsageMap } from '@learning-hub/core'
 import { NAV } from './nav'
 import { Highlight } from './notes/Highlight'
 import { TagChip } from './TagChip'
@@ -55,6 +49,7 @@ import { cutSearchQuery, searchOutcomeText, truncationNotice } from '@/lib/palet
 import { useAnnounce } from '@/ui/LiveAnnouncer'
 import { SEARCH_KIND_LABELS, type SearchHitKind } from '@/lib/search-kinds'
 import { Marked, type SearchMarkRange } from './SearchMarks'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface SearchHit {
   kind: SearchHitKind
@@ -84,7 +79,7 @@ export function CommandPalette() {
 
   // Registry commands (notes.*): only those with a live handler are listed.
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const overrides = useOverrides()
   const [usage, setUsage] = useState<UsageMap>({})
   const registryVersion = useSyncExternalStore(
@@ -337,7 +332,9 @@ export function CommandPalette() {
                   onSelect={() => {
                     setRecents(rememberSearch(cut.query))
                     // The opened page answers `?q=`: it marks the words and scrolls to the first.
-                    go(`${hit.href}${hit.href.includes('?') ? '&' : '?'}q=${encodeURIComponent(cut.query)}`)
+                    go(
+                      `${hit.href}${hit.href.includes('?') ? '&' : '?'}q=${encodeURIComponent(cut.query)}`,
+                    )
                   }}
                   className="cursor-pointer rounded-lg px-3 py-2 text-sm data-[selected=true]:bg-indigo-600/10 data-[selected=true]:text-ac-text dark:data-[selected=true]:text-indigo-300"
                 >

@@ -6,8 +6,7 @@
  * A wrapped step lines up after its number, an empty one keeps its height, and the block never
  * nests, never becomes a task and says nothing about itself.
  */
-import React, { useEffect, useMemo, useRef } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+import React, { useEffect, useRef } from 'react'
 import {
   STEPS_ADD_KEY,
   STEPS_DONE_KEY,
@@ -21,6 +20,7 @@ import {
   type Step,
 } from '@learning-hub/core/blocks/steps'
 import { cx } from '@/ui/cx'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** A step's own text, wrapping inside the block and never cut at its edge. */
 function StepField({
@@ -74,7 +74,7 @@ export function StepsBlock({
   editable?: boolean
   onChange?: (steps: Step[]) => void
 }) {
-  const { t, dir } = useMemo(() => createTranslator(locale), [locale])
+  const { t, dir } = useAppTranslator(locale)
   const view = stepsView(steps, locale, numerals)
 
   return (

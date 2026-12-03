@@ -10,8 +10,7 @@ import { useQuery } from '@tanstack/react-query'
 import { Boxes, Loader2 } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
 import { getEmbeddingEngine } from '@/lib/embeddings-client'
-import { createTranslator } from '@learning-hub/core'
-import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface IndexStatus {
   ok: boolean
@@ -21,7 +20,7 @@ interface IndexStatus {
 }
 
 export function SemanticIndexPanel() {
-  const { t } = createTranslator(useStoredSetting<string>('language.locale'))
+  const { t } = useAppTranslator()
   const statusQuery = useQuery<IndexStatus>({
     queryKey: ['embeddings-status'],
     queryFn: () => apiGet('/api/embeddings/index'),

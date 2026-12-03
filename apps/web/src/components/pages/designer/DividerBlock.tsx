@@ -6,8 +6,7 @@
  * both sides. It is never dashed, never thicker on paper, never a page break and never a heading,
  * and it says nothing about itself.
  */
-import React, { useMemo } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+import React from 'react'
 import {
   DIVIDER_LABEL_KEY,
   DIVIDER_WORD_KEY,
@@ -16,6 +15,7 @@ import {
   type DividerSurface,
 } from '@learning-hub/core/blocks/divider'
 import { cx } from '@/ui/cx'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 const RULE = 'h-px flex-1 bg-current opacity-20'
 
@@ -34,7 +34,7 @@ export function DividerBlock({
   editable?: boolean
   onChange?: (word: string) => void
 }) {
-  const { t, dir } = useMemo(() => createTranslator(locale), [locale])
+  const { t, dir } = useAppTranslator(locale)
   const view = dividerView({ word, surface })
 
   return (

@@ -8,7 +8,6 @@
  */
 import React, { useMemo, useRef, useState } from 'react'
 import { ChevronDown, Search } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import {
   optionBadge,
   pickerNeedsServer,
@@ -20,6 +19,7 @@ import {
 } from '@learning-hub/core/designer/entity-picker'
 import { useStoredSetting } from '@/lib/settings-store'
 import { cx } from '@/ui/cx'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function EntityPicker({
   scope,
@@ -37,7 +37,7 @@ export function EntityPicker({
   onSelect: (option: PickerOption) => void
 }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t, dir } = useMemo(() => createTranslator(locale), [locale])
+  const { t, dir } = useAppTranslator(locale)
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [active, setActive] = useState(0)

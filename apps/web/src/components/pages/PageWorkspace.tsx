@@ -79,7 +79,6 @@ import {
   tabsStorageKey,
   type TabsState,
 } from '@/lib/page-tabs'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { PageLockEntry } from './designer/PageLockEntry'
 import { useStoredSetting } from '@/lib/settings-store'
 import { VersionList } from '@/components/history/VersionList'
@@ -92,6 +91,7 @@ import {
 } from '@/lib/page-navigation'
 import { RecentsList } from './RecentsList'
 import { pagesRequest, type StoredPageDetail, type WorkspaceSummary } from '@/lib/pages-api'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /**
  * The empty backlink line (PRM-037 rule 6). It says what the reader can see, never that nothing
@@ -238,7 +238,7 @@ export function PageWorkspace() {
   const [tabsFor, setTabsFor] = useState('')
   const [pagesReady, setPagesReady] = useState(false)
   const uiLocale = useStoredSetting<string>('language.locale')
-  const translator = createTranslator(uiLocale)
+  const translator = useAppTranslator(uiLocale)
   // "?" opens the shortcut sheet from anywhere in the page workspace, the way the command says.
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {

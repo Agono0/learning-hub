@@ -11,7 +11,6 @@
  * panel prints that decision rather than inventing one.
  */
 import React, { useMemo, useState } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import {
   DEVICE_FRAMES,
   frameWidth,
@@ -38,6 +37,7 @@ import {
   type PerfMark,
 } from '@learning-hub/core/designer/perf-budget'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 const WALK: readonly WidgetEvent[] = ['loaded', 'went_stale', 'failed', 'retry', 'loaded']
 
@@ -63,7 +63,7 @@ export function PreviewPanel({
   marks: readonly PerfMark[]
 }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t, dir } = useMemo(() => createTranslator(locale), [locale])
+  const { t, dir } = useAppTranslator(locale)
   const [frame, setFrame] = useState<string>('small-phone')
   const framePx = frameWidth(frame)
   const effectiveWidth = width || framePx
@@ -79,7 +79,10 @@ export function PreviewPanel({
     [items],
   )
   const label = useMemo(() => previewLabel(effectiveWidth), [effectiveWidth])
-  const scale = useMemo(() => previewScale(effectiveWidth, editorWidth), [effectiveWidth, editorWidth])
+  const scale = useMemo(
+    () => previewScale(effectiveWidth, editorWidth),
+    [effectiveWidth, editorWidth],
+  )
 
   const walk = useMemo(() => {
     let state: WidgetState = 'loading'
@@ -102,14 +105,20 @@ export function PreviewPanel({
   const retry = widgetRetryPolicy(2)
   const card = widgetErrorCard({ code: 'widget_failed', message: 'This widget could not load.' })
   const inBudget = withinBudget(budget, measured)
-  const degrade = degradation({ samples: [60, 58, 41, 38, 36], windowMs: 5000, alreadyDegraded: false })
+  const degrade = degradation({
+    samples: [60, 58, 41, 38, 36],
+    windowMs: 5000,
+    alreadyDegraded: false,
+  })
   const slowest = slowestWidgets(marks, 3)
 
   return (
     <div dir={dir} className="flex flex-col gap-4">
       <section className="panel rounded-2xl p-4">
         <div className="flex flex-wrap items-center gap-2">
-          <h3 className="flex-1 text-sm font-medium text-body">{t('designerPanels.preview.title')}</h3>
+          <h3 className="flex-1 text-sm font-medium text-body">
+            {t('designerPanels.preview.title')}
+          </h3>
           {DEVICE_FRAMES.map((device) => (
             <button
               key={device.id}
@@ -154,7 +163,8 @@ export function PreviewPanel({
           ))}
         </ul>
         <p className="mt-2 text-[11px] text-tertiary">
-          {WIDGET_STATES.length} states · {t('designerPanels.preview.stale', { age: `${Math.round((ageMs ?? 0) / 60000)}m` })}
+          {WIDGET_STATES.length} states ·{' '}
+          {t('designerPanels.preview.stale', { age: `${Math.round((ageMs ?? 0) / 60000)}m` })}
           {stale ? ' · stale' : ''}
           {chip ? ' · chip' : ''}
         </p>

@@ -4,11 +4,11 @@
  * Deleting a page asks once (DSG-9001). The question names the page, the answer is a pair of
  * buttons rather than a typed word, and Escape keeps the page: no delete happens without it.
  */
-import React, { useEffect, useMemo, useRef } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+import React, { useEffect, useRef } from 'react'
 import { FocusTrap } from '@/ui/FocusTrap'
 import { useModalOverlay } from '@/lib/modal-overlay'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function DeletePageDialog({
   pageName,
@@ -20,7 +20,7 @@ export function DeletePageDialog({
   onCancel: () => void
 }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t, dir } = useMemo(() => createTranslator(locale), [locale])
+  const { t, dir } = useAppTranslator(locale)
   const keep = useRef<HTMLButtonElement | null>(null)
   useEffect(() => {
     keep.current?.focus()

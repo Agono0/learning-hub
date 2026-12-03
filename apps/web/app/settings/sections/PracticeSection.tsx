@@ -15,7 +15,6 @@ import {
   PRACTICE_CITIES,
   PRACTICE_METHODS,
   SETTINGS_REGISTRY,
-  createTranslator,
   findCity,
   formatNumber,
   formatPrayerMinutes,
@@ -29,10 +28,11 @@ import { Toggle } from '@/ui'
 import { SectionHeader } from '@/components/ui/section-header'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { apiSend } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function PracticeSection() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const enabled = useStoredSetting<boolean>('practice.enabled')
   const method = useStoredSetting<string>('practice.method') as PracticeMethod
   const cityId = useStoredSetting<string>('practice.city')

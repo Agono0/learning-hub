@@ -15,7 +15,6 @@ import {
   watermarkText,
   SecretClipboard,
   appendAccessRow,
-  createTranslator,
   type AccessRow,
 } from '@learning-hub/core'
 import { Copy, KeyRound, Lock, LockOpen, Plus, Settings2, ShieldAlert, Trash2 } from 'lucide-react'
@@ -42,6 +41,7 @@ import {
   type VaultItem,
   type VaultStatus,
 } from '@/lib/private-vault-controller'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 const IDLE_CHOICES = [30_000, 60_000, 120_000, 300_000, 900_000, 1_800_000]
 const BACKGROUND_CHOICES = [0, 15_000, 60_000, 300_000]
@@ -78,7 +78,7 @@ function makeController(): PrivateVaultController {
 
 export function PrivateVaultStudio() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const fmt = useAppFormatters()
   const [ctl, setCtl] = useState<PrivateVaultController | null>(null)
   const [status, setStatus] = useState<VaultStatus>('none')

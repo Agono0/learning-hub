@@ -10,14 +10,14 @@
  */
 import React, { useEffect, useState } from 'react'
 import { LayoutGrid } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
 import { PageHeader } from '@/ui'
 import { LayoutDesigner } from '@/components/designer/layout/LayoutDesigner'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export default function LayoutsPage() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t, dir } = createTranslator(locale)
+  const { t, dir } = useAppTranslator(locale)
   const [layoutId, setLayoutId] = useState<string | null>(null)
 
   useEffect(() => {

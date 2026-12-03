@@ -10,7 +10,6 @@
  * `@/lib/workspace-roles-controller`.
  */
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { createTranslator } from '@learning-hub/core'
 import { Plus, ShieldCheck, UserCog } from 'lucide-react'
 import { Badge, Button, Callout, EmptyState, PageHeader, Skeleton, TextField } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
@@ -29,6 +28,7 @@ import {
   type CustomRoleRow,
   type RoleDraft,
 } from '@/lib/workspace-roles-controller'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface WorkspaceRow {
   id: string
@@ -45,7 +45,7 @@ interface MemberRow {
 
 export function WorkspaceRolesStudio() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
 
   const [workspaces, setWorkspaces] = useState<WorkspaceRow[] | null>(null)
   const [workspaceId, setWorkspaceId] = useState('')

@@ -1,6 +1,4 @@
 'use client'
-
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
 /**
  * Learning HUB — Multi-Representational Fluency & Representational Competence Studio
@@ -29,12 +27,13 @@ import { getSharedAudioContext } from '@/lib/audio-graph'
 import { apiSend } from '@/lib/transport'
 import { hapticHeavy, hapticLight, hapticMedium } from '../platform/haptics'
 import { ArrowRight, Check, ChevronRight, Copy, Lightbulb, X } from 'lucide-react'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 type StudioView = 'multimodal_explorer' | 'translation_crucible' | 'fsrs_deck'
 
 export function RepresentationalFluencyStudio() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
 
   const [selectedProblemId, setSelectedProblemId] = useState<string>('shannon_information_entropy')
   const [view, setView] = useState<StudioView>('multimodal_explorer')

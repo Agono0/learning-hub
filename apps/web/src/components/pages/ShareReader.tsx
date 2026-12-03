@@ -14,11 +14,11 @@
  */
 import React, { useEffect, useState } from 'react'
 import { useParams } from 'next/navigation'
-import { createTranslator, type Translator } from '@learning-hub/core/i18n/index'
+import { type Translator } from '@learning-hub/core/i18n/index'
 import { Button, Callout, EmptyState, Skeleton } from '@/ui'
 import { MotionSurface } from '@/motion'
 import { HubApiError, apiGet } from '@/lib/transport'
-import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** What the route returns, and all the reader needs: no blocks, no editor tree, no siblings. */
 export interface ShareReaderView {
@@ -84,7 +84,7 @@ export function ShareReaderMissing({ t }: { t: Translator }): React.ReactElement
 export function ShareReader(): React.ReactElement {
   const params = useParams<{ token: string }>()
   const token = String(params?.token ?? '')
-  const tr = createTranslator(useStoredSetting<string>('language.locale'))
+  const tr = useAppTranslator()
   const [view, setView] = useState<ShareReaderView | null>(null)
   const [state, setState] = useState<'loading' | 'ok' | 'missing' | 'error'>('loading')
   const [attempt, setAttempt] = useState(0)

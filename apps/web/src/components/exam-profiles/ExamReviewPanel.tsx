@@ -6,15 +6,15 @@
  * server only after the sitting closed (a running one answers 409). Marks are
  * words as well as colour, so the state never rests on colour alone.
  */
-import React, { useMemo } from 'react'
+import React from 'react'
 import { useQuery } from '@tanstack/react-query'
 import Link from 'next/link'
-import { createTranslator } from '@learning-hub/core'
 import { MAX_MISSED_PRACTICE_CARDS } from '@learning-hub/core/exam-profiles'
 import type { AttemptReview, ReviewLine } from '@learning-hub/core/exam-profiles'
 import { apiGet } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, EmptyState, Panel, Skeleton } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /**
  * The practice set the server resolved from the misses: only cards the review
@@ -96,7 +96,7 @@ export function ReviewLineView({
 
 export function ExamReviewPanel({ attemptId }: { attemptId: number }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const q = useQuery({
     queryKey: ['exam-attempt-review', attemptId],
     queryFn: () =>

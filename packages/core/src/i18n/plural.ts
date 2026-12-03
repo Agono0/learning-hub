@@ -115,19 +115,31 @@ export function validateMessage(locale: string, template: string): string[] {
   return problems
 }
 
+/** Writes one number into a message. Left out, a number is written with String(), as it always was. */
+export type WriteNumber = (n: number) => string
+
 function render(
   pieces: Piece[],
   params: Record<string, string | number>,
   locale: string,
   counted?: number,
+  write?: WriteNumber,
 ): string {
   let out = ''
   for (const piece of pieces) {
     if (piece.kind === 'text') {
-      out += counted === undefined ? piece.text : piece.text.replace(/#/g, String(counted))
+      out +=
+        counted === undefined
+          ? piece.text
+          : piece.text.replace(/#/g, write ? write(counted) : String(counted))
     } else if (piece.kind === 'arg') {
       const value = params[piece.name]
-      out += value === undefined ? piece.raw : String(value)
+      out +=
+        value === undefined
+          ? piece.raw
+          : write && typeof value === 'number'
+            ? write(value)
+            : String(value)
     } else {
       const value = params[piece.name]
       const n = typeof value === 'number' ? value : Number(value)
@@ -139,7 +151,7 @@ function render(
         piece.cases.get(`=${n}`) ??
         piece.cases.get(pluralCategory(locale, n)) ??
         piece.cases.get('other')
-      out += chosen === undefined ? '' : render(parse(chosen), params, locale, n)
+      out += chosen === undefined ? '' : render(parse(chosen), params, locale, n, write)
     }
   }
   return out
@@ -150,6 +162,7 @@ export function formatMessage(
   template: string,
   params: Record<string, string | number>,
   locale: string,
+  write?: WriteNumber,
 ): string {
   let pieces: Piece[]
   try {
@@ -157,7 +170,7 @@ export function formatMessage(
   } catch {
     return template
   }
-  return render(pieces, params, locale)
+  return render(pieces, params, locale, undefined, write)
 }
 
 /** True when the template contains an ICU-style plural block. */

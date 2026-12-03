@@ -138,7 +138,7 @@ function fixture(over: Partial<DashboardData>): DashboardData {
 }
 
 const noLatin = (s: string) => s.replace(/[\u2068\u2069]/g, '').match(/[A-Za-z]/g)
-const ar = makeDashCopy('ar')
+const ar = makeDashCopy('ar', 'latn')
 
 describe('Today hero under ar', () => {
   it('the empty branch is Arabic', () => {
@@ -159,7 +159,7 @@ describe('Today hero under ar', () => {
     const a = nextAction(fixture({ dueCount: 7, agenda }), ar)
     expect(a.title).toContain('7')
     for (const s of [a.title, a.detail, a.cta]) expect(noLatin(s), s).toBeNull()
-    expect(nextAction(fixture({ dueCount: 7, agenda }), makeDashCopy('en')).title).toBe(
+    expect(nextAction(fixture({ dueCount: 7, agenda }), makeDashCopy('en', 'latn')).title).toBe(
       '7 cards are ready to review',
     )
   })

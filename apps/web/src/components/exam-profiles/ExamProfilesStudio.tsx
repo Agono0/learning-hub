@@ -13,11 +13,10 @@
  * (they are not translations of each other), and the list shows the one that
  * matches the interface language.
  */
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useRouter } from 'next/navigation'
 import { Archive, ClipboardList, Pencil, Play, Plus, Download } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core'
 import {
   EXAM_PROFILE_PRESETS,
   PRESET_DISCLAIMER_KEY,
@@ -44,6 +43,7 @@ import {
   TextField,
   Toggle,
 } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface ProfilesResponse {
   profiles: ExamProfile[]
@@ -106,7 +106,7 @@ export function ExamProfilesStudio() {
   const qc = useQueryClient()
   const router = useRouter()
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const arabicUi = locale.startsWith('ar')
 
   const [editing, setEditing] = useState<{ id: number | null; draft: ExamProfileDraft } | null>(

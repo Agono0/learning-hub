@@ -10,7 +10,7 @@
  */
 
 import { useEffect } from 'react'
-import { createTranslator } from '@learning-hub/core'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface Props {
   remainingSeconds: number
@@ -19,7 +19,7 @@ interface Props {
 }
 
 export function CountdownOverlay({ remainingSeconds, onSkip, locale }: Props) {
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
 
   useEffect(() => {
     const onKey = () => onSkip()

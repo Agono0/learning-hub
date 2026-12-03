@@ -9,7 +9,6 @@
  * it. The rules come from `@learning-hub/core/regions`, not from a copy here.
  */
 import React, { useRef, useState } from 'react'
-import { createTranslator } from '@learning-hub/core'
 import {
   choosableRegions,
   DEFAULT_REGION,
@@ -20,6 +19,7 @@ import { Button, Callout } from '@/ui'
 import { FocusTrap } from '@/ui/FocusTrap'
 import { useModalOverlay } from '@/lib/modal-overlay'
 import { apiSend } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface Props {
   locale?: string
@@ -28,7 +28,7 @@ interface Props {
 }
 
 export function WorkspaceRegionDialog({ locale = 'en', onCreated, onClose }: Props) {
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const [name, setName] = useState('')
   const [region, setRegion] = useState<string>(DEFAULT_REGION)
   const [busy, setBusy] = useState(false)

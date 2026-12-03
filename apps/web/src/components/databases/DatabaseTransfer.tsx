@@ -8,7 +8,6 @@ import {
   type DatabaseImportPlan,
 } from '@learning-hub/core/databases/csv-import'
 import { decodeUtf8 } from '@learning-hub/core/import/encoding'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import {
   transferDatabase,
@@ -24,6 +23,7 @@ import { DatabaseXlsxPicker } from './DatabaseXlsxPicker'
 import { DatabaseMappingMemory, DatabaseMappingList } from './DatabaseMappingMemory'
 import { DatabaseMarkdownImport } from './DatabaseMarkdownImport'
 import { DatabaseImportResult } from './DatabaseImportResult'
+import { useAppTranslator } from '@/lib/use-app-translator'
 const control =
   'min-h-11 min-w-0 rounded-lg border border-neutral-300 bg-transparent px-3 py-2 text-sm dark:border-neutral-600'
 export function DatabaseTransfer({
@@ -38,7 +38,7 @@ export function DatabaseTransfer({
   selected?: string[]
 }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const [input, setInput] = useState<DatabaseImportInput | null>(null)
   const [plan, setPlan] = useState<DatabaseImportPlan | null>(null)
   const [committed, setCommitted] = useState(false),

@@ -1,6 +1,4 @@
 'use client'
-
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
 /**
  * Learning HUB — Spatial Cognition & Mental Rotation HUD
@@ -12,12 +10,13 @@ import { useStoredSetting } from '@/lib/settings-store'
  * - Spatial Visualization Index (SVI) & Skill Tier Progression
  */
 
-import React, { useMemo } from 'react'
+import React from 'react'
 import type { SpatialVisualizationMetrics } from '@learning-hub/core/spatial'
 import { Badge } from './Feedback'
 import { Panel } from './Panel'
 import { ProgressBar } from './Progress'
 import { Activity, Info, Award, Check, Compass, Gauge, RotateCw, Zap } from 'lucide-react'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface SpatialCognitionHUDProps {
   metrics: SpatialVisualizationMetrics
@@ -37,7 +36,7 @@ export function SpatialCognitionHUD({
   className = '',
 }: SpatialCognitionHUDProps) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
 
   const tierMeta: Record<
     SpatialVisualizationMetrics['skillTier'],

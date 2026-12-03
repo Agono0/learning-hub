@@ -1,0 +1,46 @@
+/**
+ * @file app-translator.ts
+ * @description The one way apps/web builds a translator. Digits come from the stored
+ * `language.numerals` preference, so a number written into a message uses the same numbering
+ * system as every number the app formats on its own, and digits and separators always agree.
+ *
+ * `createTranslator` is pure and store-free (core cannot read the settings store), so it takes the
+ * preference as an input. Nothing in apps/web calls it directly: `scripts/check-translator-
+ * construction.mjs` fails on a direct construction, and its target is zero.
+ *
+ * Two shapes, because the two contexts differ:
+ *  - Components: `useAppTranslator(locale?)` in use-app-translator.ts. It reads the stored preference reactively and
+ *    memoizes on [locale, numerals], so changing the preference re-renders every consumer. The
+ *    locale argument is for components that take a `locale` prop; left out, it is the stored one.
+ *  - Code with no component (a server handler, a helper): `createAppTranslator(locale, numerals)`.
+ *    The preference is a required argument, not a default, so a caller has to say where its
+ *    digits come from. A module-level default would be wrong on a server, where one process
+ *    serves every browser.
+ */
+import { createTranslator, type Translator } from '@learning-hub/core/i18n'
+
+const cache = new Map<string, Translator>()
+
+/** A translator for a locale and numeral preference. Translators are pure, so one is shared per pair. */
+export function createAppTranslator(
+  locale: string,
+  numerals: string,
+  options: {
+    /** A surface's own keys over the shared catalogs. Not cached: the caller memoizes. */
+    catalogs?: Record<string, Record<string, string>>
+    /** Group quantities in messages. Default false: an argument is often not a quantity (a year). */
+    grouping?: boolean
+  } = {},
+): Translator {
+  const grouping = options.grouping ?? false
+  if (options.catalogs) {
+    return createTranslator(locale, options.catalogs, { numerals, grouping })
+  }
+  const key = `${locale}\u0000${numerals}\u0000${grouping}`
+  let hit = cache.get(key)
+  if (!hit) {
+    hit = createTranslator(locale, undefined, { numerals, grouping })
+    cache.set(key, hit)
+  }
+  return hit
+}

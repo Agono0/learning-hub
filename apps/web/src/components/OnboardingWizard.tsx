@@ -35,8 +35,8 @@ import {
   ImportDependencyReport,
   type ImportDependenciesView,
 } from '@/components/ImportDependencyReport'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { queryKeys } from '@/lib/query-keys'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 const DISMISSED_KEY = 'lh-onboarding-dismissed'
 
@@ -169,7 +169,7 @@ export function OnboardingWizard() {
   const courseFileRef = useRef<HTMLInputElement | null>(null)
   /** LMS-213: what the last imported course needed and this app did not have. */
   const [importDeps, setImportDeps] = useState<ImportDependenciesView | null>(null)
-  const depsT = createTranslator('en')
+  const depsT = useAppTranslator('en')
 
   /** The picked deck file waits for a preview; onboarding does not import a file nobody has seen (IRS-003). */
   const [pendingAnki, setPendingAnki] = useState<{

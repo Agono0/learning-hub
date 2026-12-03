@@ -7,9 +7,10 @@
  * (loading, empty, error, done) is a real, announced state.
  */
 import React, { useCallback, useEffect, useState } from 'react'
-import { createTranslator, type Translator } from '@learning-hub/core/i18n/index'
+import { type Translator } from '@learning-hub/core/i18n/index'
 import { Button, Panel, TextField } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface InviteRow {
   id: string
@@ -273,7 +274,7 @@ export function GuildInvitesPanel({
   canManage: boolean
   locale?: string
 }) {
-  const t = createTranslator(locale)
+  const t = useAppTranslator(locale)
   return (
     <Panel className="space-y-6 rounded-3xl" dir={t.dir}>
       <h2 className="text-base font-semibold">{t.t('l9.invites.title')}</h2>

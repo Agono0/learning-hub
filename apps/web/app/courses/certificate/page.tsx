@@ -16,10 +16,10 @@ import { useIdParam } from '@/lib/use-id-param'
 import { Button, Callout, EmptyState, PageHeader, Panel, Skeleton } from '@/ui'
 import { ClayIn, staggerDelay } from '@/lib/motion'
 import { PartyPopper } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { sheetFacts, type SheetSnapshot } from '@learning-hub/core/courses'
 import { CertificateSheet, SheetControls } from '@/components/CertificateSheet'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 function displayExpiry(expiresAt: string | null): 'issued' | 'expired' {
   return expiresAt !== null && Date.parse(expiresAt) <= Date.now() ? 'expired' : 'issued'
@@ -29,7 +29,7 @@ function Certificate() {
   const id = useIdParam()
   const qc = useQueryClient()
   const locale = useStoredSetting<string>('language.locale')
-  const t = createTranslator(locale)
+  const t = useAppTranslator(locale)
   const [includeScore, setIncludeScore] = useState(false)
   const { data, isLoading, error } = useQuery({
     queryKey: curriculumKeys.certificate(id ?? 0),

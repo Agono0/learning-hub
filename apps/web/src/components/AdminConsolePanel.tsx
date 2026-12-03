@@ -12,12 +12,12 @@
  */
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { createTranslator } from '@learning-hub/core'
 import type { ImportRowResult } from '@learning-hub/core/admin/member-import'
 import { Button, Callout, Panel, Skeleton, TextArea } from '@/ui'
 import { formatMoment } from '@/lib/app-locale'
 import { apiGet, apiSend } from '@/lib/transport'
 import { SecurityPolicyPanel } from './SecurityPolicyPanel'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 const WORKSPACES_KEY = ['admin-console', 'workspaces'] as const
 
@@ -73,7 +73,7 @@ const STATE_TONE: Record<HealthRow['state'], string> = {
 
 /** RPT-001 rules 1 to 9: one row per source, computed on read, linked to its detail screen. */
 export function AdminHealthPanel({ locale = 'en' }: { locale?: string }) {
-  const { t, dir } = createTranslator(locale)
+  const { t, dir } = useAppTranslator(locale)
   const { query: workspace, workspaceId } = useConsoleWorkspace()
   const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC'
   const health = useQuery<HealthPayload>({
@@ -164,7 +164,9 @@ export function AdminHealthPanel({ locale = 'en' }: { locale?: string }) {
         {unreadSources.length > 0 ? (
           <Callout tone="info">
             {t('admin.health.unread')}{' '}
-            {unreadSources.map((key) => t(`admin.health.row.${key}`)).join(dir === 'rtl' ? '، ' : ', ')}
+            {unreadSources
+              .map((key) => t(`admin.health.row.${key}`))
+              .join(dir === 'rtl' ? '، ' : ', ')}
           </Callout>
         ) : null}
       </div>
@@ -182,13 +184,15 @@ interface RegionPayload {
 
 /** DRS-001: where the workspace's content lives, and the two facts a reader needs with it. */
 export function AdminResidencyPanel({ locale = 'en' }: { locale?: string }) {
-  const { t, dir } = createTranslator(locale)
+  const { t, dir } = useAppTranslator(locale)
   const { query: workspace, workspaceId } = useConsoleWorkspace()
   const region = useQuery<RegionPayload>({
     queryKey: ['admin-console', 'region', workspaceId],
     enabled: workspaceId !== null,
     queryFn: () =>
-      apiGet<RegionPayload>(`/api/workspace/region?workspaceId=${encodeURIComponent(workspaceId!)}`),
+      apiGet<RegionPayload>(
+        `/api/workspace/region?workspaceId=${encodeURIComponent(workspaceId!)}`,
+      ),
   })
 
   if (workspace.isPending || region.isPending) return <Pending dir={dir} />
@@ -240,7 +244,7 @@ interface AgreementPayload {
 
 /** DPA-001 and DPA-002: the accepted version, its history, and the signed copy. */
 export function AdminAgreementsPanel({ locale = 'en' }: { locale?: string }) {
-  const { t, dir } = createTranslator(locale)
+  const { t, dir } = useAppTranslator(locale)
   const client = useQueryClient()
   const { query: workspace, workspaceId } = useConsoleWorkspace()
   const [refusal, setRefusal] = useState<string | null>(null)
@@ -341,7 +345,7 @@ interface CommitPayload {
 
 /** CSV-001 and CSV-002: check the file, read every row's verdict, then send. */
 export function AdminMemberImportPanel({ locale = 'en' }: { locale?: string }) {
-  const { t, dir } = createTranslator(locale)
+  const { t, dir } = useAppTranslator(locale)
   const { query: workspace, workspaceId } = useConsoleWorkspace()
   const [csv, setCsv] = useState('')
   const [refusal, setRefusal] = useState<string | null>(null)
@@ -443,7 +447,10 @@ export function AdminMemberImportPanel({ locale = 'en' }: { locale?: string }) {
               </thead>
               <tbody>
                 {dryRun.rows.map((row) => (
-                  <tr key={row.line} className="border-t border-neutral-200 dark:border-neutral-800">
+                  <tr
+                    key={row.line}
+                    className="border-t border-neutral-200 dark:border-neutral-800"
+                  >
                     <td className="px-2 py-1 text-start">{row.line}</td>
                     <td className="border-s border-neutral-200 px-2 py-1 text-start dark:border-neutral-800">
                       <bdi dir="ltr">{row.address}</bdi>
@@ -505,7 +512,7 @@ export function AdminMemberImportPanel({ locale = 'en' }: { locale?: string }) {
 
 /** The console: health, residency, agreement, member import, then the five security policies. */
 export function AdminConsolePanel({ locale = 'en' }: { locale?: string }) {
-  const { t, dir } = createTranslator(locale)
+  const { t, dir } = useAppTranslator(locale)
   return (
     <div className="space-y-6" dir={dir}>
       <AdminHealthPanel locale={locale} />

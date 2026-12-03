@@ -9,15 +9,15 @@
  * case-folded, so a duplicate name opens the existing list instead of making a
  * second one (rule 1).
  */
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { GripVertical, ListOrdered, Pencil, Plus, Trash2, X } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { apiGet, apiSend } from '@/lib/transport'
 import { pagesRequest } from '@/lib/pages-api'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Callout, EmptyState, IconButton, PageHeader, Panel, Skeleton } from '@/ui'
 import { MotionSurface } from '@/motion'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface CollectionRow {
   id: string
@@ -39,7 +39,7 @@ async function activeWorkspaceId(): Promise<string | null> {
 
 export function CollectionsIndex() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
 
   const [workspaceId, setWorkspaceId] = useState<string | null>(null)
   const [rows, setRows] = useState<CollectionRow[] | null>(null)

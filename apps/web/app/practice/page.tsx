@@ -24,13 +24,13 @@ import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
 import { useQuery } from '@tanstack/react-query'
 import { ArrowRight, Check, Eye, Layers, RotateCcw, Sparkles } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import type { Grade } from '@learning-hub/core/types'
 import { PRACTICE_CHROME } from '@learning-hub/core/cards/practice'
 import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet } from '@/lib/transport'
 import { MotionSurface } from '@/motion/MotionSurface'
 import { Badge, Button, EmptyState, PageHeader, Skeleton } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface PracticeInterval {
   grade: Grade
@@ -81,7 +81,7 @@ function PracticeSession() {
   const searchParams = useSearchParams()
   const ids = useMemo(() => parseIds(searchParams.get('cardIds')), [searchParams])
   const locale = useStoredSetting<string>('language.locale')
-  const { t, dir } = useMemo(() => createTranslator(locale), [locale])
+  const { t, dir } = useAppTranslator(locale)
   const [index, setIndex] = useState(0)
   const [revealed, setRevealed] = useState(false)
   /** Self-grades live here and nowhere else: local, in memory, gone on unmount (PRC-001 rule 1). */

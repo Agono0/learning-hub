@@ -21,14 +21,10 @@
  * i18n relative-time owner lands, both should call it and this keeps only the decisions.
  */
 
-import {
-  createTranslator,
-  formatDate,
-  formatNumber,
-  type Translator,
-} from '@learning-hub/core/i18n/index'
+import { formatDate, formatNumber, type Translator } from '@learning-hub/core/i18n/index'
 import { withNumberingSystem } from '@learning-hub/core/i18n/format-options'
 import type { ConnectivityState } from '@learning-hub/core/platform-network/network'
+import { createAppTranslator } from '@/lib/app-translator'
 
 /** Where a value came from. The read path sets this; nothing else may guess it. */
 export type ReadSource = 'live' | 'cache'
@@ -122,7 +118,7 @@ export interface MarkedCount {
 export function markedCount<T>(
   count: number,
   read: CachedRead<T>,
-  t: Translator = createTranslator('en'),
+  t: Translator = createAppTranslator('en', 'latn'),
 ): MarkedCount {
   const value = formatNumber(count, t.locale)
   if (read.source === 'live') return { value: count, stale: false, text: value }
@@ -135,7 +131,7 @@ export function markedCount<T>(
  */
 export function documentCopy<T>(
   read: CachedRead<T>,
-  t: Translator = createTranslator('en'),
+  t: Translator = createAppTranslator('en', 'latn'),
 ): string {
   const date = formatDate(new Date(read.cachedAtMs), t.locale, { dateStyle: 'medium' })
   return t.t('offline.stale.copy', { date })

@@ -16,6 +16,7 @@ import { apiGet } from '@/lib/transport'
 import { measuredAtText } from '@/lib/measurement-time'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Badge, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface Capacity {
   measuredAt: string
@@ -73,7 +74,7 @@ function bytes(value: number, t: Translate): string {
 
 export default function CapacityPage() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const { data, isLoading, isError } = useQuery({
     queryKey: ['diagnostics', 'capacity'],
     queryFn: () => apiGet<Capacity>('/api/diagnostics/capacity'),

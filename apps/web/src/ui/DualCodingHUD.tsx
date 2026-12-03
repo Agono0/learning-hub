@@ -1,6 +1,4 @@
 'use client'
-
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
 
 /**
@@ -15,7 +13,7 @@ import { useStoredSetting } from '@/lib/settings-store'
  * - Referential Connectivity Density
  */
 
-import React, { useMemo } from 'react'
+import React from 'react'
 import {
   DualCodingMetrics,
   MayerComplianceAudit,
@@ -34,6 +32,7 @@ import {
   Zap,
 } from 'lucide-react'
 import { MotionSurface } from '@/motion'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface DualCodingHUDProps {
   metrics: DualCodingMetrics
@@ -51,7 +50,7 @@ export function DualCodingHUD({
   className = '',
 }: DualCodingHUDProps) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const STATUS_CONFIG: Record<
     DualCodingMetrics['status'],
     { label: string; tone: 'success' | 'warning' | 'danger' | 'cyan'; description: string }

@@ -7,8 +7,7 @@
  * shortened. A reset is offered only once there is something to reset, says what it will do, and
  * asks for a second press so a stray tap cannot wipe a count. Nothing here keeps a history.
  */
-import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+import React, { useEffect, useRef, useState } from 'react'
 import {
   COUNTER_DOWN_KEY,
   COUNTER_LABEL_KEY,
@@ -19,6 +18,7 @@ import {
   type CounterState,
 } from '@learning-hub/core/blocks/counter'
 import { cx } from '@/ui/cx'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 const ARMED_MS = 4000
 
@@ -38,7 +38,7 @@ export function CounterBlock({
   /** Called with the whole counter after each step, so the caller saves at once. */
   onChange: (next: CounterState) => void
 }) {
-  const { t, dir } = useMemo(() => createTranslator(locale), [locale])
+  const { t, dir } = useAppTranslator(locale)
   const view = counterView(state, locale, numerals)
   const [armed, setArmed] = useState(false)
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null)

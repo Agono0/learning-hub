@@ -17,13 +17,18 @@ import React, { useMemo } from 'react'
 import { CalendarClock, TriangleAlert } from 'lucide-react'
 import {
   busyForDay,
-  createTranslator,
   resolveConflicts,
   type CalendarEvent,
   type PlanBlock,
 } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
-import { blockMinutes, blocksInTimeOrder, conflictMarks, formatMinuteOfDay } from '@/lib/planner-day-blocks'
+import {
+  blockMinutes,
+  blocksInTimeOrder,
+  conflictMarks,
+  formatMinuteOfDay,
+} from '@/lib/planner-day-blocks'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface DayBlock extends PlanBlock {
   /** What the block is for: a task label, a course name, or nothing. */
@@ -50,7 +55,7 @@ export function DayBlockList({
   dayEndMinute?: number
 }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
 
   const ordered = useMemo(() => blocksInTimeOrder(blocks), [blocks])
   const marks = useMemo(() => {

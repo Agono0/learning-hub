@@ -7,7 +7,6 @@
  * counts" means, and it used to sit several sections below the control it explains.
  */
 import React from 'react'
-import { createTranslator } from '@learning-hub/core'
 import { SectionHeader } from '@/components/ui/section-header'
 import { SETTINGS_REGISTRY, type SettingDef } from '@learning-hub/core'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
@@ -30,6 +29,7 @@ function ToggleRow({ id, t, disabled }: { id: string; t: T; disabled?: boolean }
   )
 }
 import { ToggleFrame } from './rows'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /**
  * The microphone consent lives here, not only inside the capture HUD: a learner who closed the HUD
@@ -73,7 +73,7 @@ function MicrophoneRow({ t }: { t: T }) {
 
 export function PrivacySection() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
 
   return (
     <section id="settings-privacy" className="panel scroll-mt-32 space-y-4 md:scroll-mt-24">

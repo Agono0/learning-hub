@@ -13,7 +13,7 @@
  * length is refused with a message rather than scanning everything.
  */
 import { sitesRepo } from '@learning-hub/db'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+import { createAppTranslator } from '@/lib/app-translator'
 import {
   plainSiteSearchHtml,
   searchSitePages,
@@ -68,7 +68,7 @@ export const GET = withRoute(async (req: Request) => {
   // is gone answers the same not-found body as a page that is not in it.
   const home = sitesRepo.readPublicSiteInLanguages(publicId, null, language, now)
   const siteLanguage: 'en' | 'ar' = home?.language === 'ar' ? 'ar' : 'en'
-  const { t } = createTranslator(siteLanguage)
+  const { t } = createAppTranslator(siteLanguage, 'latn')
   const row = sitesRepo.siteByPublicId(publicId)
   if (!home || !row)
     return new Response(

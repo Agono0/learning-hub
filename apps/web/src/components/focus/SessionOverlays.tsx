@@ -20,7 +20,8 @@
 
 import { useState } from 'react'
 import { Coffee, Play, X } from 'lucide-react'
-import { createTranslator, formatNumber, type WrapUpSummary } from '@learning-hub/core'
+import { formatNumber, type WrapUpSummary } from '@learning-hub/core'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 function mmss(totalSeconds: number): string {
   const m = Math.floor(totalSeconds / 60)
@@ -41,7 +42,7 @@ export function BreakPanel({
   onResume(): void
   locale: string
 }) {
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   return (
     <section
       className="panel flex flex-col items-center gap-3 p-10 text-center opacity-90"
@@ -90,7 +91,7 @@ export function WrapUpPanel({
   onClose(): void
   locale: string
 }) {
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const [note, setNote] = useState('')
   const [noteSaved, setNoteSaved] = useState(false)
   const minutes = (s: number) => formatNumber(Math.round(s / 60), locale)

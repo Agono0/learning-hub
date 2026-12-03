@@ -1,6 +1,4 @@
 'use client'
-
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
 /**
  * Learning HUB — Multi-Representational Fluency & Representational Competence HUD
@@ -11,7 +9,7 @@ import { useStoredSetting } from '@/lib/settings-store'
  * - Robert Goldstone (2005): Concreteness Fading
  */
 
-import React, { useMemo } from 'react'
+import React from 'react'
 import {
   type RepresentationModality,
   type RepresentationalSessionMetrics,
@@ -32,6 +30,7 @@ import {
   Lightbulb,
 } from 'lucide-react'
 import { MotionSurface } from '@/motion'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface RepresentationalFluencyHUDProps {
   readonly activeModality: RepresentationModality
@@ -47,7 +46,7 @@ export function RepresentationalFluencyHUD({
   onModalitySelect,
 }: RepresentationalFluencyHUDProps) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const MODALITY_CONFIG: Record<
     RepresentationModality,
     {

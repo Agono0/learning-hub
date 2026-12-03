@@ -9,10 +9,9 @@
  */
 import React, { useState } from 'react'
 import type { Page } from '@learning-hub/core/pages/index'
-import { createTranslator } from '@learning-hub/core/i18n/index'
-import { useStoredSetting } from '@/lib/settings-store'
 import { downloadVault } from '@/lib/vault-api'
 import { Button, SelectField } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function VaultExportOptions({
   workspaceId,
@@ -26,7 +25,7 @@ export function VaultExportOptions({
   /** Runs an async action inside the panel's busy and error handling. */
   run: (fn: () => Promise<void>) => Promise<void>
 }) {
-  const { t } = createTranslator(useStoredSetting<string>('language.locale'))
+  const { t } = useAppTranslator()
   const [layout, setLayout] = useState<'folders' | 'flat'>('folders')
   const [links, setLinks] = useState<'wikilink' | 'markdown'>('wikilink')
   const [root, setRoot] = useState('')

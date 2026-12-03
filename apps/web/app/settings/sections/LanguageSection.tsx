@@ -1,23 +1,11 @@
 'use client'
-
-/**
- * Settings > Language and region (spec 13.01, LAN-001/003/004, I18N-002).
- *
- * Every row is a registry setting rendered through the i18n catalog in the
- * ACTIVE language, so switching language re-renders this section translated
- * immediately (live apply, SET-006). Direction follows the language through
- * LocaleBootstrap on <html>; the device-only override is honored there too.
- * The preview row exercises the core Intl formatters end to end, including
- * the Hijri calendar option (LAN-004).
- */
-
-import { createTranslator } from '@learning-hub/core'
 import { SelectField } from '@/ui'
 import { SectionHeader } from '@/components/ui/section-header'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { useAppFormatters } from '@/lib/format'
 import { ReloadPendingBadge } from '@/components/settings/ReloadPendingBadge'
 import { AudienceNote } from '@/components/settings/AudienceNote'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface EnumRowProps {
   id: string
@@ -64,7 +52,7 @@ export function LanguageSection() {
   const calendar = useStoredSetting<string>('language.calendar')
   const numerals = useStoredSetting<string>('language.numerals')
   const direction = useStoredSetting<string>('language.direction-override')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const fmt = useAppFormatters()
 
   // Fixed reference instant: rendering new Date() here would differ between

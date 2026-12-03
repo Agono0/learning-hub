@@ -11,12 +11,12 @@
  */
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { createTranslator } from '@learning-hub/core'
 import { TWO_FACTOR_GRACE_DAYS_OPTIONS } from '@learning-hub/core/admin/two-factor'
 import { SSO_PROTOCOLS } from '@learning-hub/core/admin/sso'
 import { TIMEOUT_OPTIONS_HOURS } from '@learning-hub/core/admin/session-policy'
 import { Button, Callout, SelectField, Skeleton, TextField, Toggle } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface RegistryEntry {
   key: string
@@ -54,7 +54,7 @@ interface PasswordPolicyValue {
 const SETTINGS_KEY = ['security', 'settings'] as const
 
 export function SecurityPolicyPanel({ locale = 'en' }: { locale?: string }) {
-  const { t, dir } = createTranslator(locale)
+  const { t, dir } = useAppTranslator(locale)
   const client = useQueryClient()
   const [refusal, setRefusal] = useState<string | null>(null)
   const [saved, setSaved] = useState(false)
@@ -70,7 +70,9 @@ export function SecurityPolicyPanel({ locale = 'en' }: { locale?: string }) {
     queryKey: [...SETTINGS_KEY, workspaceId],
     enabled: workspaceId !== null,
     queryFn: () =>
-      apiGet<SettingsPayload>(`/api/admin/settings?workspaceId=${encodeURIComponent(workspaceId!)}`),
+      apiGet<SettingsPayload>(
+        `/api/admin/settings?workspaceId=${encodeURIComponent(workspaceId!)}`,
+      ),
   })
 
   const save = useMutation({
@@ -114,17 +116,26 @@ export function SecurityPolicyPanel({ locale = 'en' }: { locale?: string }) {
     )
   }
 
-  const twoFactor = current<TwoFactor>('security.twoFactor', defaults('security.twoFactor', {
-    required: false,
-    graceDays: 14,
-  }))
-  const sso = current<Sso>('security.sso', defaults('security.sso', {
-    protocol: 'saml',
-    active: false,
-  }))
-  const allowlist = current<IpAllowlist>('security.ipAllowlist', defaults('security.ipAllowlist', {
-    entries: [],
-  }))
+  const twoFactor = current<TwoFactor>(
+    'security.twoFactor',
+    defaults('security.twoFactor', {
+      required: false,
+      graceDays: 14,
+    }),
+  )
+  const sso = current<Sso>(
+    'security.sso',
+    defaults('security.sso', {
+      protocol: 'saml',
+      active: false,
+    }),
+  )
+  const allowlist = current<IpAllowlist>(
+    'security.ipAllowlist',
+    defaults('security.ipAllowlist', {
+      entries: [],
+    }),
+  )
   const session = current<SessionPolicyValue>(
     'security.session',
     defaults('security.session', { maxAgeHours: 168 }),
@@ -264,9 +275,7 @@ export function SecurityPolicyPanel({ locale = 'en' }: { locale?: string }) {
         >
           {TIMEOUT_OPTIONS_HOURS.map((hours) => (
             <option key={hours} value={hours}>
-              {hours === 0
-                ? t('security.session.browser')
-                : t('security.session.hours', { hours })}
+              {hours === 0 ? t('security.session.browser') : t('security.session.hours', { hours })}
             </option>
           ))}
         </SelectField>,

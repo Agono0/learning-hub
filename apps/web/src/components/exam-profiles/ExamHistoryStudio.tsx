@@ -10,7 +10,6 @@
 import React, { useMemo, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import Link from 'next/link'
-import { createTranslator } from '@learning-hub/core'
 import {
   heatmapWeeks,
   type ExamEventKind,
@@ -21,6 +20,7 @@ import { apiGet } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Callout, EmptyState, PageHeader, Panel, Skeleton } from '@/ui'
 import { ExamResumeBanner } from './ExamResumeBanner'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface HistoryResponse {
   timeline: ExamTimelineMonth[]
@@ -179,7 +179,7 @@ interface ProfileOption {
 
 export function ExamHistoryStudio() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const arabic = locale.startsWith('ar')
   const offset = useMemo(() => new Date().getTimezoneOffset(), [])
   const [profileId, setProfileId] = useState<number | null>(null)

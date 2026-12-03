@@ -7,10 +7,11 @@
  * keep it correct in Arabic, and every state is a real, announced state.
  */
 import React, { useCallback, useEffect, useState } from 'react'
-import { createTranslator, type Translator } from '@learning-hub/core/i18n/index'
+import { type Translator } from '@learning-hub/core/i18n/index'
 import { PEER_VERDICTS, PEER_CHECK_TEXT_MAX } from '@learning-hub/core/buddies'
 import { Button, Panel, TextField } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface BuddyPairingView {
   id: string
@@ -247,7 +248,7 @@ function PairingDetail({
 }
 
 export function StudyBuddiesPanel({ alias, locale = 'en' }: { alias: string; locale?: string }) {
-  const t = createTranslator(locale)
+  const t = useAppTranslator(locale)
   const [rows, setRows] = useState<BuddyPairingView[] | null>(null)
   const [error, setError] = useState(false)
   const [buddy, setBuddy] = useState('')

@@ -1,6 +1,5 @@
 'use client'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import {
   dropZoneAt,
   planTreeDrop,
@@ -10,6 +9,7 @@ import {
 } from '@learning-hub/core/pages/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import { visiblePageRows } from '@/lib/page-navigation'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** Fixed-height windowing keeps the DOM small; children are flattened only on expansion. */
 export function PageTree({
@@ -42,7 +42,7 @@ export function PageTree({
   onTogglePin?: (id: string, pinned: boolean) => void
 }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const [drag, setDrag] = useState<string | null>(null),
     [drop, setDrop] = useState<{ id: string; zone: DropZone; refusal: DropRefusal | null } | null>(
       null,

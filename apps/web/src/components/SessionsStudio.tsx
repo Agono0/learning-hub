@@ -10,7 +10,6 @@
  * `@learning-hub/core/auth`, the view rules in `@/lib/sessions-controller`.
  */
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { createTranslator } from '@learning-hub/core'
 import type { SessionList, AuthSessionRow } from '@learning-hub/core/auth/index'
 import { LogOut, MonitorSmartphone, ShieldAlert } from 'lucide-react'
 import { Badge, Button, Callout, EmptyState, PageHeader, Skeleton, Toggle } from '@/ui'
@@ -26,6 +25,7 @@ import {
   rowBadge,
   warningKey,
 } from '@/lib/sessions-controller'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface WorkspaceRow {
   id: string
@@ -42,7 +42,7 @@ interface MemberRow {
 
 export function SessionsStudio() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const fmt = useAppFormatters()
 
   const [workspaces, setWorkspaces] = useState<WorkspaceRow[] | null>(null)

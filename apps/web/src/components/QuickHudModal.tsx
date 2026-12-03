@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useEffect, useMemo, useState, useRef } from 'react'
+import React, { useEffect, useState, useRef } from 'react'
 import {
   Brain,
   Check,
@@ -17,11 +17,11 @@ import {
 } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
 import { getEmbeddingEngine } from '@/lib/embeddings-client'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { DICTATION_MAX_CHARS, dictationLang } from '@learning-hub/core/capture/dictation'
 import { createDictation, type DictationSession } from '@/lib/dictation'
 import { readStoredSetting, useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { IconButton } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export type HudStyle = 'spotlight' | 'tray' | 'palette'
 
@@ -68,7 +68,7 @@ export function QuickHudModal() {
   // microphone until it says granted, so a learner is told before their voice can leave the device.
   const consentGranted = useStoredSetting<string>('voice.speech-consent') === 'granted'
   const [consentOpen, setConsentOpen] = useState(false)
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
 
   // Semantic Search state
   const [searchQuery, setSearchQuery] = useState('')

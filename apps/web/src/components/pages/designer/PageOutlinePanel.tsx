@@ -7,7 +7,6 @@
  * prints, never counts its lines, and only the reader collapses a group.
  */
 import React, { useMemo, useState } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import {
   OUTLINE_COLLAPSE_KEY,
   OUTLINE_EXPAND_KEY,
@@ -20,6 +19,7 @@ import {
 } from '@learning-hub/core/pages/outline-panel'
 import type { Block } from '@learning-hub/core/blocks/tree'
 import { cx } from '@/ui/cx'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function PageOutlinePanel({
   blocks,
@@ -35,7 +35,7 @@ export function PageOutlinePanel({
   onJump: (blockId: string) => void
   className?: string
 }) {
-  const { t, dir } = useMemo(() => createTranslator(locale), [locale])
+  const { t, dir } = useAppTranslator(locale)
   const view = outlinePanelView({ blocks })
   const lines = useMemo(() => pageOutline(blocks), [blocks])
   const active = outlineActive(lines, activeId)

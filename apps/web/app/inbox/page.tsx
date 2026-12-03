@@ -6,11 +6,10 @@
  * no default), deferred up to 30 days, or discarded. A discard can be undone right away, and stays
  * restorable from the Discarded tab.
  */
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Inbox as InboxIcon } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import {
   Button,
@@ -28,6 +27,7 @@ import { ClayIn } from '@/lib/motion'
 import { InboxEmpty } from '@/components/capture/InboxEmpty'
 import { inboxEmptyState, type InboxCounts } from '@learning-hub/core/capture/inbox-empty'
 import { bulkSummary } from '@learning-hub/core/capture/bulk'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 type State = 'new' | 'deferred' | 'accepted' | 'discarded'
 
@@ -84,7 +84,7 @@ function CaptureRow({
   onToggle?: (id: number, next: boolean) => void
 }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const { toast } = useToast()
   const [mode, setMode] = useState<'none' | 'card' | 'defer'>('none')
   const [deckId, setDeckId] = useState('')
@@ -241,7 +241,7 @@ function CaptureRow({
 export default function InboxPage() {
   const qc = useQueryClient()
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const [tab, setTab] = useState<State>('new')
   const [undoId, setUndoId] = useState<number | null>(null)
   /** Ids picked for a batch (ITG-006); cleared whenever the tab changes or a batch runs. */

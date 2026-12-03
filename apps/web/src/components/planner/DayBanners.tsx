@@ -15,7 +15,6 @@ import {
   applyWindow,
   busyForDay,
   capacitySplit,
-  createTranslator,
   mergeWindows,
   resolveConflicts,
   splitMinutes,
@@ -29,6 +28,7 @@ import {
 import { useStoredSetting } from '@/lib/settings-store'
 import { formatMinuteOfDay } from '@/lib/planner-day-blocks'
 import { Badge } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function ConflictBanner({
   blocks,
@@ -48,8 +48,11 @@ export function ConflictBanner({
   dayEndMinute?: number
 }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
-  const busy = useMemo(() => busyForDay(events, today, visibleCalendars), [events, today, visibleCalendars])
+  const { t } = useAppTranslator(locale)
+  const busy = useMemo(
+    () => busyForDay(events, today, visibleCalendars),
+    [events, today, visibleCalendars],
+  )
   const resolved = useMemo(
     () => resolveConflicts(blocks, busy, { dayStartMinute, dayEndMinute }),
     [blocks, busy, dayStartMinute, dayEndMinute],
@@ -70,7 +73,10 @@ export function ConflictBanner({
   if (resolved.moved.length === 0 && resolved.unresolved.length === 0) return null
 
   return (
-    <div className="space-y-1 rounded-lg border border-(--hub-border) px-3 py-2 text-xs" role="status">
+    <div
+      className="space-y-1 rounded-lg border border-(--hub-border) px-3 py-2 text-xs"
+      role="status"
+    >
       <p className="flex items-center gap-2 font-medium">
         <CalendarClock aria-hidden className="h-4 w-4" />
         {t('planner.day.conflictBanner', { count: String(resolved.moved.length) })}
@@ -107,13 +113,10 @@ export function ExamWindowBanner({
   items: WindowItem[]
 }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const merged = useMemo(() => mergeWindows(windows), [windows])
   const active = windowFor(today, merged.windows)
-  const applied = useMemo(
-    () => applyWindow(items, active, dayMinutes),
-    [items, active, dayMinutes],
-  )
+  const applied = useMemo(() => applyWindow(items, active, dayMinutes), [items, active, dayMinutes])
 
   if (!active) return null
 
@@ -122,7 +125,10 @@ export function ExamWindowBanner({
   const merge = merged.merges.find((m) => m.ids.length > 1)
 
   return (
-    <div className="space-y-1 rounded-lg border border-(--hub-border) px-3 py-2 text-xs" role="status">
+    <div
+      className="space-y-1 rounded-lg border border-(--hub-border) px-3 py-2 text-xs"
+      role="status"
+    >
       <p className="flex flex-wrap items-center gap-2 font-medium">
         <CalendarClock aria-hidden className="h-4 w-4" />
         {t('planner.day.windowTitle')}

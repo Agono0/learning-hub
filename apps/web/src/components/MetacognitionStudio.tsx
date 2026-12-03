@@ -30,7 +30,6 @@ import {
   Markdown,
 } from '@/ui'
 import { apiGet } from '@/lib/transport'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { MetacognitionRealDataPanel } from './MetacognitionRealDataPanel'
 import { getSharedAudioContext } from '@/lib/audio-graph'
 import { hapticHeavy, hapticMedium, hapticLight } from '../platform/haptics'
@@ -48,6 +47,7 @@ import {
   XCircle,
   Zap,
 } from 'lucide-react'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** Shape of `GET /api/cognitive/metacognition` (spec 46.02 MTC-205). */
 interface MetacognitionLiveResponse {
@@ -72,7 +72,7 @@ export function MetacognitionStudio({
   onExportCards,
   locale = 'en',
 }: MetacognitionStudioProps) {
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const [session, setSession] = useState(() => new HypercorrectionSession(initialProblemBank))
   const [activeTab, setActiveTab] = useState<StudioTab>('crucible')
 

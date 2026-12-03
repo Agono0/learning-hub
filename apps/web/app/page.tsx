@@ -24,7 +24,6 @@ import { DashboardGrid, useBreakpoint } from '@/components/dashboard/layout/Dash
 import { DashboardCustomizer } from '@/components/dashboard/layout/DashboardCustomizer'
 import { LayoutSwitcher } from '@/components/dashboard/layout/LayoutSwitcher'
 import { useDashboardLayout } from '@/lib/dashboard-layout'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import { ErrorBoundary } from '@/ui'
 import { classifyRequestError } from '@/lib/use-api-error'
@@ -44,6 +43,7 @@ import {
   rowClassName,
   rowKey,
 } from '@/components/dashboard/layout'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /**
  * Fixed sequence slots for the dashboard's mount choreography. Each animated
@@ -119,7 +119,7 @@ export default function DashboardPage() {
 
   const { widgets, order, setOrder } = useDashboardWidgets()
   const locale = useStoredSetting<string>('language.locale')
-  const { t: tr, dir: textDir } = createTranslator(locale)
+  const { t: tr, dir: textDir } = useAppTranslator(locale)
   const cp = useDashCopy()
   const { c } = cp
   const bp = useBreakpoint()

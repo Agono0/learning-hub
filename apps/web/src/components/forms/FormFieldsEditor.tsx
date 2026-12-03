@@ -9,7 +9,6 @@
  * property is gone or retyped is flagged, never made to look healthy.
  */
 import React, { useCallback, useEffect, useState } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { proposeFieldsFromPaste, type PastedFieldProposal } from '@learning-hub/core/forms'
 import { apiGet, apiSend } from '@/lib/transport'
 import {
@@ -23,8 +22,8 @@ import {
   type RuleInputs,
   type SnapshotProperty,
 } from '@/lib/form-editor'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { Badge, Button, Callout, SelectField, TextArea, TextField, Toggle } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function FormFieldsEditor({
   formId,
@@ -39,7 +38,7 @@ export function FormFieldsEditor({
   /** The reader's locale for the catalog copy; English until the workspace is. */
   locale?: string
 }) {
-  const tr = createTranslator(locale)
+  const tr = useAppTranslator(locale)
   const [fields, setFields] = useState<EditorField[]>([])
   const [editing, setEditing] = useState<string | null>(null)
   const [removing, setRemoving] = useState<string | null>(null)

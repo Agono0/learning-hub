@@ -14,7 +14,6 @@ import {
   type QueryResult,
 } from '@learning-hub/core/databases/index'
 import { apiGet, apiSend } from '@/lib/transport'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { PropertyTypeOptions } from './PropertyTypeOptions'
 import { useAppFormatters } from '@/lib/format'
 import { useStoredSetting } from '@/lib/settings-store'
@@ -45,6 +44,7 @@ import {
   hiddenSelectedCount,
   type RowSelection,
 } from '@/lib/database-selection'
+import { useAppTranslator } from '@/lib/use-app-translator'
 const control =
   'min-h-11 min-w-0 rounded-lg border border-neutral-300 bg-transparent px-3 py-2 text-sm dark:border-neutral-600'
 type Summary = { id: string; title: string; pageId: string }
@@ -74,7 +74,7 @@ export function DatabaseWorkspace() {
     [revision, setRevision] = useState(0)
   const locale = useStoredSetting<string>('language.locale')
   const fmt = useAppFormatters()
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const [selection, setSelection] = useState<RowSelection>({ ids: [], anchor: null })
   const sequence = useRef(0)
   useEffect(() => {

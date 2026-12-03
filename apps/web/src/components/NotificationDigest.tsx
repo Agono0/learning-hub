@@ -12,12 +12,13 @@
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Mail } from 'lucide-react'
-import { createTranslator, type NotificationPrefs } from '@learning-hub/core'
+import { type NotificationPrefs } from '@learning-hub/core'
 import { Badge, Button, SelectField } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { pagesRequest } from '@/lib/pages-api'
 import { deliverLocalNotification } from '@/platform/permissions'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface DigestStatusPayload {
   frequency: 'off' | 'hourly' | 'daily'
@@ -62,7 +63,7 @@ export function DigestPanel({
   onChange: (digest: NotificationPrefs['digest']) => void
 }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const qc = useQueryClient()
   const ws = useQuery({ queryKey: ['notifications', 'digest-ws'], queryFn: activeWorkspaceId })
   const statusQ = useQuery({

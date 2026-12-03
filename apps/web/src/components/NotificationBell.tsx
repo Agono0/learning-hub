@@ -7,7 +7,7 @@
  * adapter (`@/platform/permissions`), state kept in localStorage. The plugin
  * import stays DYNAMIC: browser bundles never load it.
  */
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import { useQuery } from '@tanstack/react-query'
 import { Bell, BellOff } from 'lucide-react'
@@ -23,7 +23,6 @@ import {
   type ReminderReason,
 } from '@/lib/daily-reminder'
 import { useStoredSetting } from '@/lib/settings-store'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import type { NotificationPrefs } from '@learning-hub/core/notification-center'
 import {
   applyDismissed,
@@ -31,6 +30,7 @@ import {
   writeDismissed,
   type NotificationItem,
 } from '@learning-hub/core/notifications'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 const REMINDERS_KEY = 'lh-reminders-enabled'
 const DISMISSED_KEY = 'lh-notifications-dismissed'
@@ -55,7 +55,7 @@ export function NotificationBell({ align = 'end' }: { align?: 'start' | 'end' } 
   const [reminderReason, setReminderReason] = useState<ReminderReason | null>(null)
   const wrapRef = useRef<HTMLDivElement | null>(null)
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const today = new Date().toISOString().slice(0, 10)
 
   const { data, isPending, isError, refetch } = useQuery<DashboardData>({

@@ -9,7 +9,6 @@
  * decision, and `@/lib/step-up-controller` turns that into the line under each action.
  */
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { createTranslator } from '@learning-hub/core'
 import {
   STEP_UP_ACTIONS,
   STEP_UP_LOCK_MINUTES,
@@ -31,12 +30,13 @@ import {
   methodLabelKey,
   type StepUpMethod,
 } from '@/lib/step-up-controller'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 type Decisions = Record<string, StepUpDecision | undefined>
 
 export function StepUpStudio() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const fmt = useAppFormatters()
 
   const [sessionId, setSessionId] = useState('')

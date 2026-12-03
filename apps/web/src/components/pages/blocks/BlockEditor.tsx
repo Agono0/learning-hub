@@ -59,10 +59,10 @@ import {
   withInsertIds,
   type History,
 } from './undo'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import { blocksEditorEnabled } from './flag'
 import { intentFor, liveBlocks, opsForIntent, previousSibling, siblingIndex } from './block-editing'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 const ROW_TEXT: Record<string, string> = {
   paragraph: 'text-base',
@@ -201,7 +201,7 @@ export function BlockEditor({
   const heldText = useRef<Record<string, string>>({})
   const enabled = blocksEditorEnabled()
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
 
   useEffect(() => {
     let live = true

@@ -14,10 +14,10 @@
  */
 import React from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import type { MetacognitiveCalibrationProfile } from '@learning-hub/core'
 import { Badge, Callout, Panel, ProgressBar, Skeleton } from '@/ui'
 import { apiGet } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface CruciblePreview {
   id: number
@@ -76,7 +76,7 @@ export function MetacognitionRealDataView({
   state: RealDataState
   locale?: string
 }) {
-  const { t, dir } = createTranslator(locale)
+  const { t, dir } = useAppTranslator(locale)
 
   return (
     <div className="space-y-4" dir={dir} data-testid="metacognition-real-data">

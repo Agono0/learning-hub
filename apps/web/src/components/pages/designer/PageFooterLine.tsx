@@ -5,8 +5,7 @@
  * menu rather than added as a block, kept on one line and never pinned. A page with no footer shows
  * nothing at its end, and a line past the limit is cut there with one line saying it stopped.
  */
-import React, { useMemo } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+import React from 'react'
 import {
   FOOTER_LABEL_KEY,
   FOOTER_LIMIT_KEY,
@@ -16,6 +15,7 @@ import {
   footerLineView,
 } from '@learning-hub/core/pages/footer-line'
 import { cx } from '@/ui/cx'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function PageFooterLine({
   footer,
@@ -35,7 +35,7 @@ export function PageFooterLine({
   surface?: 'page' | 'print'
   className?: string
 }) {
-  const { t, dir } = useMemo(() => createTranslator(locale), [locale])
+  const { t, dir } = useAppTranslator(locale)
   const view = footerLineView({ footer, surface })
   const limit = footerLimitNotice(footer ?? '')
 

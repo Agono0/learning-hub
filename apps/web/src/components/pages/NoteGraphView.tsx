@@ -9,12 +9,12 @@
 import { useEffect, useMemo, useState } from 'react'
 import { useRouter } from 'next/navigation'
 import { GRAPH_VIEW_LIMIT, layoutForceGraph } from '@learning-hub/core/pages/index'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { pagesRequest } from '@/lib/pages-api'
 import { pageLink } from '@/lib/page-navigation'
 import { resolveWorkspaceId } from '@/lib/notes-actions'
 import { useStoredSetting } from '@/lib/settings-store'
 import { LocalGraph } from '@/components/knowledge/LocalGraph'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface GraphNode {
   id: string
@@ -34,7 +34,7 @@ const PAD = 40
 export function NoteGraphView() {
   const router = useRouter()
   const uiLocale = useStoredSetting<string>('language.locale')
-  const translator = useMemo(() => createTranslator(uiLocale), [uiLocale])
+  const translator = useAppTranslator(uiLocale)
   const t = useMemo(
     () => (key: string, params?: Record<string, string | number>) => translator.t(key, params),
     [translator],

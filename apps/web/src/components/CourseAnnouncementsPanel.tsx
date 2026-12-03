@@ -7,7 +7,7 @@
  * reaction: one link points to the course discussion, which is where a question belongs.
  */
 import React, { useCallback, useEffect, useState } from 'react'
-import { createTranslator, type Translator } from '@learning-hub/core/i18n/index'
+import { type Translator } from '@learning-hub/core/i18n/index'
 import {
   ANNOUNCEMENT_BODY_MAX,
   ANNOUNCEMENT_TITLE_MAX,
@@ -15,6 +15,7 @@ import {
 } from '@learning-hub/core/courses'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface AnnouncementRow {
   id: number
@@ -101,7 +102,7 @@ export function CourseAnnouncementsPanel({
   courseId: number
   locale?: string
 }) {
-  const t = createTranslator(locale)
+  const t = useAppTranslator(locale)
   const [rows, setRows] = useState<AnnouncementRow[]>([])
   const [staff, setStaff] = useState(false)
   const [recipients, setRecipients] = useState<number | null>(null)

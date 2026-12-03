@@ -12,7 +12,7 @@
  *
  * All three render from src/components/nav.ts.
  */
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createSyncBatcher, type SyncBatcher } from '@/lib/sync-batcher'
 import Link from 'next/link'
 import { RouteFocus } from './RouteFocus'
@@ -21,7 +21,6 @@ import { usePathname, useRouter } from 'next/navigation'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { motion } from 'framer-motion'
 import { Cloud, Home, Menu, RefreshCw, Search, Settings, X } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
 import {
   DEFAULT_COLLAPSED_GROUPS,
@@ -53,6 +52,7 @@ import { claySpring } from '@/lib/motion'
 import { AppearanceApplier } from './AppearanceApplier'
 import { SnoozeRunner } from './NotificationSnooze'
 import { DigestRunner } from './NotificationDigest'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 // v2: the 'Practice studios' group was added to the defaults in the IA
 // restructure (docs/ux-audit.md P1-2); existing saved arrays predate it, so a
@@ -64,7 +64,7 @@ const COLLAPSED_STORAGE_KEY = 'lh-sidebar-collapsed-v2'
 /** The shell's translate function, following the saved language setting. */
 function useShellT() {
   const locale = useStoredSetting<string>('language.locale')
-  return useMemo(() => createTranslator(locale).t, [locale])
+  return useAppTranslator(locale).t
 }
 
 function Brand({ compact = false }: { compact?: boolean }) {

@@ -9,7 +9,7 @@
  * in the same place. Highlights are anchored in the page text and merged by the server when they overlap.
  * Ink for a page sits in a layer of its own, on the same owner the ink API already understands.
  */
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import {
   Bookmark,
   BookmarkPlus,
@@ -43,11 +43,11 @@ import {
   type Bookmark as Mark,
   type OutlineNode,
 } from '@learning-hub/core/pdf/outline'
-import { createTranslator } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet, apiSend } from '@/lib/transport'
 import { VectorInkPad } from './VectorInkPad'
 import { encodeStroke, type InkStroke } from '@learning-hub/core/ink/index'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface PageRecord {
   page: number
@@ -82,7 +82,7 @@ const newKey = (prefix: string) =>
 
 export function PdfReader({ documentId, title }: PdfReaderProps) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t, dir } = useMemo(() => createTranslator(locale), [locale])
+  const { t, dir } = useAppTranslator(locale)
   const [pages, setPages] = useState<PageRecord[]>([])
   const [page, setPage] = useState(1)
   const [zoom, setZoom] = useState<ZoomStep>(100)

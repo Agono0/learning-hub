@@ -33,7 +33,6 @@ import {
 } from 'lucide-react'
 import { readingGlossList } from '@/lib/reading-gloss'
 import {
-  createTranslator,
   noteReaderActivity,
   readingSessionSummary,
   resolveReadingGap,
@@ -61,6 +60,7 @@ import {
   type LibraryPage,
 } from '@/lib/reading-library-state'
 import { useGsapReveal } from '@/lib/useGsapReveal'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface Source {
   id: number
@@ -152,7 +152,7 @@ export default function ReadingPage() {
   // is open, the in-page activity signal feeds it (the OS idle reader is Windows-only), and the
   // shared idle dialog — reused read-only, no tasks-file edits — asks about real gaps on return.
   const locale = useStoredSetting<string>('language.locale')
-  const { t: tIdle } = useMemo(() => createTranslator(locale), [locale])
+  const { t: tIdle } = useAppTranslator(locale)
   const [readingSession, setReadingSession] = useState<ReadingSession | null>(null)
   const [idlePrompt, setIdlePrompt] = useState<IdleClassification | null>(null)
   const sessionRef = useRef<ReadingSession | null>(null)

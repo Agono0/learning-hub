@@ -20,6 +20,7 @@ export function OfflineBanner() {
   const announce = useAnnounce()
   const { title, body, dismiss, dir } = offlineBannerTexts(
     useStoredSetting<string>('language.locale'),
+    useStoredSetting<string>('language.numerals'),
   )
   const [offline, setOffline] = useState(false)
   const [dismissed, setDismissed] = useState(false)

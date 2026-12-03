@@ -7,8 +7,7 @@
  * shows one short line under it until they fix it. Nothing is fetched, previewed, counted or
  * checked, and no address is opened except by the person's own press.
  */
-import React, { useMemo, useState } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+import React, { useState } from 'react'
 import {
   LINKS_ADD_KEY,
   LINKS_ADDRESS_KEY,
@@ -22,6 +21,7 @@ import {
   type LinkRow,
 } from '@learning-hub/core/blocks/link-list'
 import { cx } from '@/ui/cx'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function LinkListBlock({
   rows,
@@ -36,7 +36,7 @@ export function LinkListBlock({
   locked?: boolean
   onChange: (rows: LinkRow[]) => void
 }) {
-  const { t, dir } = useMemo(() => createTranslator(locale), [locale])
+  const { t, dir } = useAppTranslator(locale)
   const view = linkListView(rows)
   const [editing, setEditing] = useState<number | null>(null)
 

@@ -2,15 +2,15 @@
 
 import React from 'react'
 import { ListFilter } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { PageHeader } from '@/ui'
 import { StudySessionStudio } from '@/components/study-session/StudySessionStudio'
 import { MAX_SESSION_CARDS } from '@/components/study-session/types'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export default function StudySessionPage() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   return (
     <div className="mx-auto w-full max-w-3xl space-y-6">
       <PageHeader

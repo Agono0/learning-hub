@@ -17,7 +17,6 @@
  * and a card too tall for one page prints on a page of its own rather than being cut in half.
  */
 import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import {
   isPrintLayout,
   printCard,
@@ -38,6 +37,7 @@ import { defaultPaperSize } from '@learning-hub/core/platform-print/layout'
 import { DeckSheet, SheetFace } from '@/components/decks/DeckSheet'
 import { apiGet } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
+import { createAppTranslator } from '@/lib/app-translator'
 
 interface CardRow {
   id: number
@@ -66,7 +66,10 @@ export default function PrintPage() {
   // The sheet's numbers go through the app's number formatter with the reader's numeral preference
   // (DSG-2803 rule 4), so the sheet follows the digit convention instead of deciding one.
   const numerals = useStoredSetting<string>('language.numerals')
-  const t = useMemo(() => createTranslator(locale, undefined, { numerals }), [locale, numerals])
+  const t = useMemo(
+    () => createAppTranslator(locale, numerals, { grouping: true }),
+    [locale, numerals],
+  )
   const [cards, setCards] = useState<CardRow[] | null>(null)
   const [deckName, setDeckName] = useState<string | null>(null)
   const [layout, setLayout] = useState<PrintLayout>('pairs')

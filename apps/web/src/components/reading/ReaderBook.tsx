@@ -14,12 +14,18 @@
  * page the reader left off rather than loading everything first.
  */
 import Link from 'next/link'
-import { useCallback, useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+} from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { BookOpen, List, Search, Settings2, X } from 'lucide-react'
 import {
   applyType,
-  createTranslator,
   imageOnlyNotice,
   pageStyle,
   renderChapter,
@@ -37,9 +43,14 @@ import {
 import { apiGet, apiSend } from '@/lib/transport'
 import { Badge, Button, PageHeader } from '@/ui'
 import { ARABIC_FONTS } from '@learning-hub/core/reading/arabic-fonts'
-import { ReaderContentsSheet, ReaderSettingsSheet, ReaderTurnControls } from '@/components/reading/ReaderChrome'
+import {
+  ReaderContentsSheet,
+  ReaderSettingsSheet,
+  ReaderTurnControls,
+} from '@/components/reading/ReaderChrome'
 import { FixedLayoutSpread } from '@/components/reading/FixedLayoutSpread'
 import { ReaderSearchSheet } from '@/components/reading/ReaderSearchSheet'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface ReaderBookPayload {
   sourceId: number
@@ -78,7 +89,7 @@ function useTranslator() {
     const lang = document.documentElement.lang
     if (lang) setLocale(lang)
   }, [])
-  return useMemo(() => createTranslator(locale).t, [locale])
+  return useAppTranslator(locale).t
 }
 
 export function ReaderBook({ sourceId }: { sourceId: number }) {
@@ -222,7 +233,9 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
         }
         actions={
           <>
-            <Badge>{direction === 'rtl' ? t('l6.reader.direction.rtl') : t('l6.reader.direction.ltr')}</Badge>
+            <Badge>
+              {direction === 'rtl' ? t('l6.reader.direction.rtl') : t('l6.reader.direction.ltr')}
+            </Badge>
             <Button variant="ghost" className="text-sm" onClick={() => setSearchOpen(true)}>
               <Search className="h-4 w-4" /> {t('l6.reader.search.title')}
             </Button>
@@ -263,7 +276,8 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
             previous: t('l6.reader.previous'),
             contents: t('l6.reader.contents'),
             settings: t('l6.reader.settings'),
-            direction: direction === 'rtl' ? t('l6.reader.direction.rtl') : t('l6.reader.direction.ltr'),
+            direction:
+              direction === 'rtl' ? t('l6.reader.direction.rtl') : t('l6.reader.direction.ltr'),
             spreadSingle: t('l6.reader.spread.single'),
             spreadDouble: t('l6.reader.spread.double'),
             pageFirst: t('l6.reader.page.first'),
@@ -275,70 +289,73 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
           }}
         />
       ) : (
-      <div className="panel" dir={direction} data-reader-direction={direction}>
-        <div className="mb-3 flex items-center justify-between gap-2 text-xs text-secondary">
-          <span>
-            {chapter ? chapter.title : ''}
-          </span>
-          <span>{t('l6.reader.percent', { percent })}</span>
-        </div>
-        <div className="h-1 w-full overflow-hidden rounded bg-black/10 dark:bg-white/10">
-          <div
-            className="h-full rounded bg-ac-text/70 transition-[width]"
-            style={{ width: `${percent}%` }}
-            role="progressbar"
-            aria-valuenow={percent}
-            aria-valuemin={0}
-            aria-valuemax={100}
-          />
-        </div>
+        <div className="panel" dir={direction} data-reader-direction={direction}>
+          <div className="mb-3 flex items-center justify-between gap-2 text-xs text-secondary">
+            <span>{chapter ? chapter.title : ''}</span>
+            <span>{t('l6.reader.percent', { percent })}</span>
+          </div>
+          <div className="h-1 w-full overflow-hidden rounded bg-black/10 dark:bg-white/10">
+            <div
+              className="h-full rounded bg-ac-text/70 transition-[width]"
+              style={{ width: `${percent}%` }}
+              role="progressbar"
+              aria-valuenow={percent}
+              aria-valuemin={0}
+              aria-valuemax={100}
+            />
+          </div>
 
-        <article
-          className="mx-auto mt-5 max-w-[68ch]"
-          style={pageStyle(type)}
-          onPointerDown={onPointerDown}
-          onPointerUp={onPointerUp}
-          data-font={type.font.id}
-        >
-          {lines.map((line, index) => {
-            if (line.kind === 'blank') return <div key={index} className="h-[0.9em]" aria-hidden />
-            if (line.kind === 'heading') {
-              const Tag = line.level === 1 ? 'h2' : line.level === 2 ? 'h3' : 'h4'
+          <article
+            className="mx-auto mt-5 max-w-[68ch]"
+            style={pageStyle(type)}
+            onPointerDown={onPointerDown}
+            onPointerUp={onPointerUp}
+            data-font={type.font.id}
+          >
+            {lines.map((line, index) => {
+              if (line.kind === 'blank')
+                return <div key={index} className="h-[0.9em]" aria-hidden />
+              if (line.kind === 'heading') {
+                const Tag = line.level === 1 ? 'h2' : line.level === 2 ? 'h3' : 'h4'
+                return (
+                  <Tag
+                    key={index}
+                    className="mt-6 mb-2 font-bold text-strong"
+                    style={{ fontSize: '1.25em' }}
+                  >
+                    {line.runs.map((run, runIndex) => (
+                      <span key={runIndex} dir={run.dir}>
+                        {run.text}
+                      </span>
+                    ))}
+                  </Tag>
+                )
+              }
               return (
-                <Tag key={index} className="mt-6 mb-2 font-bold text-strong" style={{ fontSize: '1.25em' }}>
+                <p key={index} className="my-2">
                   {line.runs.map((run, runIndex) => (
-                    <span key={runIndex} dir={run.dir}>
+                    <span key={runIndex} dir={run.dir} data-run={run.kind}>
                       {run.text}
                     </span>
                   ))}
-                </Tag>
+                </p>
               )
-            }
-            return (
-              <p key={index} className="my-2">
-                {line.runs.map((run, runIndex) => (
-                  <span key={runIndex} dir={run.dir} data-run={run.kind}>
-                    {run.text}
-                  </span>
-                ))}
+            })}
+            {type.noticeKey && (
+              <p className="mt-4 text-xs text-secondary" role="note">
+                {t(type.noticeKey)}
               </p>
-            )
-          })}
-          {type.noticeKey && (
-            <p className="mt-4 text-xs text-secondary" role="note">
-              {t(type.noticeKey)}
-            </p>
-          )}
-        </article>
+            )}
+          </article>
 
-        <ReaderTurnControls
-          direction={direction}
-          canPrevious={ordinal > 0}
-          canNext={ordinal < count - 1}
-          labels={{ next: t('l6.reader.next'), previous: t('l6.reader.previous') }}
-          onTurn={go}
-        />
-      </div>
+          <ReaderTurnControls
+            direction={direction}
+            canPrevious={ordinal > 0}
+            canNext={ordinal < count - 1}
+            labels={{ next: t('l6.reader.next'), previous: t('l6.reader.previous') }}
+            onTurn={go}
+          />
+        </div>
       )}
 
       <ReaderContentsSheet

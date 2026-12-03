@@ -11,7 +11,6 @@
  * surface accepts, so a placement that cannot appear anywhere is visible before it is published.
  */
 import React, { useMemo } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import {
   REPAIR_ACTIONS,
   repairOptions,
@@ -30,6 +29,7 @@ import {
 import { planRegions, railSide, type RegionPlacement } from '@learning-hub/core/designer/regions'
 import { planHeader, type PageSurface } from '@learning-hub/core/designer/page-surfaces'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function SafeModePanel({
   search,
@@ -61,7 +61,7 @@ export function SafeModePanel({
   requestedHeader: readonly string[]
 }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t, dir } = useMemo(() => createTranslator(locale), [locale])
+  const { t, dir } = useAppTranslator(locale)
 
   const requested = safeModeRequested(search)
   const plan = safeModePlan()
@@ -101,8 +101,7 @@ export function SafeModePanel({
           ))}
         </ul>
         <p className="mt-2 text-[11px] text-tertiary">
-          {REPAIR_ACTIONS.length} actions ·{' '}
-          {repairSummary(REPAIR_ACTIONS[0], layoutName).changed}
+          {REPAIR_ACTIONS.length} actions · {repairSummary(REPAIR_ACTIONS[0], layoutName).changed}
         </p>
       </section>
 

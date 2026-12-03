@@ -19,7 +19,6 @@ import { Command } from 'cmdk'
 import { useQuery } from '@tanstack/react-query'
 import { FilePlus2, FileText, CalendarDays, StickyNote } from 'lucide-react'
 import {
-  createTranslator,
   parseRecents,
   parseSwitcherQuery,
   pruneRecents,
@@ -42,6 +41,7 @@ import {
   type PageRowLike,
 } from '@/lib/switcher-sources'
 import { Highlight } from './Highlight'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 const RECENTS_KEY = 'lh:switcher-recents'
 const WORKSPACE_KEY = 'pages-active-workspace'
@@ -73,7 +73,7 @@ async function loadItems(): Promise<SwitcherItem[]> {
 export function QuickSwitcher() {
   const router = useRouter()
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const [open, setOpen] = useState(() => consumeSwitcherRequest())
   const [query, setQuery] = useState('')
   const [recents, setRecents] = useState<string[]>([])

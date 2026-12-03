@@ -8,8 +8,8 @@
  * file-like parts stay left to right inside a mirrored layout.
  */
 import React, { useState } from 'react'
-import { createTranslator } from '@learning-hub/core'
 import { Button, Callout, Modal } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface RecoveryKeyDialogProps {
   open: boolean
@@ -32,7 +32,7 @@ export function RecoveryKeyDialog({
   onPrint,
   onCopy,
 }: RecoveryKeyDialogProps) {
-  const { t, dir } = createTranslator(locale)
+  const { t, dir } = useAppTranslator(locale)
   const [saved, setSaved] = useState(false)
   const [copy, setCopy] = useState<'idle' | 'done' | 'failed'>('idle')
 
@@ -118,7 +118,7 @@ export function RecoveryKeyDialog({
 
 /** The settings warning shown while `recovery_confirmed` is false (ENC-060 rule 5). */
 export function RecoveryKeyWarning({ locale = 'en' }: { locale?: string }) {
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   return (
     <Callout tone="warning" title={t('vaultkeys.recovery.warning.title')}>
       {t('vaultkeys.recovery.warning.body')}
