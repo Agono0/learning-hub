@@ -202,7 +202,7 @@ export function CertificatePanel({
     void (async () => {
       try {
         const res = await apiGet<{ learners?: { userId: string }[] }>(
-          `/api/curriculum/enrolments?courseId=${courseId}`,
+          `/api/curriculum/enrolments?courseId=${courseId}&roster=1`,
         )
         if (live) setLearners((res.learners ?? []).map((row) => row.userId))
       } catch {
