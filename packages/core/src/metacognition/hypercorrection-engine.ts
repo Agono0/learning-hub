@@ -310,6 +310,23 @@ function noEvidenceProfile(sampleSize: number): MetacognitiveCalibrationProfile 
   }
 }
 
+/**
+ * Fewest trials at which a calibration profile can be shown as a score.
+ *
+ * Four is the floor the status logic already uses for discrimination: gamma is
+ * only meaningful from a handful of pairs, and `uncalibrated_guessing` is
+ * evaluated from four trials up. The evaluator returns a `no_evidence` profile
+ * below the same floor, and the surfaces that display a score (web panel, MCP,
+ * CLI) hold it too: below it the learner sees a not-enough-data state, never
+ * a confident-looking index (spec 46.02 MTC-203 acceptance, MTC-206).
+ */
+export const MIN_CALIBRATION_TRIALS = 4
+
+/** True when a sample is large enough to show a calibration score. */
+export function hasCalibrationEvidence(sampleSize: number): boolean {
+  return sampleSize >= MIN_CALIBRATION_TRIALS
+}
+
 export function evaluateMetacognitiveCalibrationProfile(
   trials: TrialMetacognitiveRecord[],
 ): MetacognitiveCalibrationProfile {

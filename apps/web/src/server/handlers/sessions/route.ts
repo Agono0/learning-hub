@@ -20,13 +20,15 @@ import {
   attachNotesToSession,
   deleteSessionRecordsInRange,
   insertSessionRecord,
-  listSessionRecords,
+  listSessionRecordsBetween,
   listSessionRecordsInRange,
 } from '@learning-hub/db'
 import { dayKey } from '@learning-hub/core'
 import { readJson, tzOffsetFromQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const url = new URL(req.url)
   const tz = tzOffsetFromQuery(req)
   const today = dayKey(new Date(), tz)
@@ -37,13 +39,11 @@ export const GET = withRoute(async (req: Request) => {
   const limitParam = Number(url.searchParams.get('limit') ?? 100)
   const limit = Number.isFinite(limitParam) ? Math.min(500, Math.max(1, limitParam)) : 100
 
-  let rows = listSessionRecords()
-  if (from && calendarDay.safeParse(from).success) {
-    rows = rows.filter((r) => r.localDate >= from)
-  }
-  if (to && calendarDay.safeParse(to).success) {
-    rows = rows.filter((r) => r.localDate <= to)
-  }
+  // The date bounds go to the query. Reading every session ever recorded and then
+  // filtering in memory made this request slower every week the app was used.
+  const fromDay = from && calendarDay.safeParse(from).success ? from : null
+  const toDay = to && calendarDay.safeParse(to).success ? to : null
+  let rows = listSessionRecordsBetween(fromDay, toDay)
   if (taskId) rows = rows.filter((r) => r.taskId === taskId)
   if (task) rows = rows.filter((r) => r.taskLabel?.toLowerCase() === task.toLowerCase())
   rows.sort((a, b) => (a.startedAt < b.startedAt ? 1 : -1))
@@ -98,6 +98,7 @@ const postSessionSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, postSessionSchema)
   const tz = tzOffsetFromQuery(req)
   const localDate = body.localDate ?? dayKey(new Date(body.segments[0].startedAt), tz)
@@ -136,6 +137,7 @@ export const POST = withRoute(async (req: Request) => {
  * touched.
  */
 export const DELETE = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const url = new URL(req.url)
   const from = url.searchParams.get('from') ?? ''
   const to = url.searchParams.get('to') ?? ''

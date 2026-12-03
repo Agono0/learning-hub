@@ -10,14 +10,14 @@
  * The legacy `LEARNING_HUB_WEBHOOKS` env hook in `webhooks.ts` keeps working beside this;
  * stored endpoints are the managed, signed alternative.
  *
- * Sender limits, stated plainly: this sender uses global fetch with `redirect: 'manual'` and
- * a 10 second abort, and core re-checks the URL with the host policy before every send. It
- * does NOT pin the resolved address at connect time, so a hostname that answers with a
- * private address is not refused here (the web host has a pinned fetch; moving this sender
- * onto it is tracked in the PR description). Do not expose this server to untrusted rule
- * authors until that is done.
+ * Sender: `delivery-sender.ts`, a POST over the address-pinned Node transport with
+ * `redirect: 'manual'` and the delivery timeout as an abort. Core re-checks the URL with the
+ * host policy before every send, which is a string refusal, and the transport resolves and
+ * checks every address at connect time, so a hostname that answers with a private address is
+ * refused rather than fetched. There is no fallback to the global fetch.
  */
 import { eventBus, type HubEventMap } from '@learning-hub/core'
+import { fetchSender } from './delivery-sender'
 import { CATALOG_EVENTS, type ActionExecutor } from '@learning-hub/core/automations'
 import {
   createStoredExecutor,
@@ -33,24 +33,6 @@ import {
 
 /** The workspace id the single-user server stores local data under. */
 const LOCAL_WORKSPACE = 'local'
-
-/** Real network sender: POST the body, never follow a redirect, abort after the timeout. */
-export const fetchSender: Sender = async ({ url, headers, body, timeoutMs }) => {
-  const started = Date.now()
-  try {
-    const res = await fetch(url, {
-      method: 'POST',
-      headers,
-      body,
-      redirect: 'manual',
-      signal: AbortSignal.timeout(timeoutMs),
-    })
-    return { status: res.status, durationMs: Date.now() - started }
-  } catch (err) {
-    const timedOut = err instanceof Error && err.name === 'TimeoutError'
-    return { error: timedOut ? 'timeout' : 'network error', durationMs: Date.now() - started }
-  }
-}
 
 /**
  * The actions this host can carry out: `wait`, `add_tag` and `send_notification`, from the
