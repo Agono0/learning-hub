@@ -36,8 +36,12 @@ describe('reachability', () => {
 
   it('the banner says what happens to work, not just that the network is down', () => {
     expect(bannerMessage('online', 0)).toBeNull()
-    expect(bannerMessage('offline', 0)).toContain('Saves are kept')
-    expect(bannerMessage('unreachable', 0)).toContain('Saves are kept')
+    expect(bannerMessage('offline', 0)).toContain('Changes will not save')
+    expect(bannerMessage('unreachable', 0)).toContain('Changes will not save')
+    // A save attempted while degraded is lost: nothing on the default write path keeps it.
+    // `sendOrQueue` is the only code that would, and it has no production caller.
+    expect(bannerMessage('offline', 0)).not.toContain('Saves are kept')
+    expect(bannerMessage('unreachable', 0)).not.toContain('Saves are kept')
     expect(bannerMessage('offline', 1)).toContain('1 change is waiting')
     expect(bannerMessage('offline', 3)).toContain('3 changes are waiting')
     expect(bannerMessage('online', 2)).toContain('Sending 2 waiting changes')

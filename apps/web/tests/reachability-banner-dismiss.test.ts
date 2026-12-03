@@ -11,9 +11,13 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { bannerVisible } from '@/components/ReachabilityBanner'
+import { bannerMessage } from '@/lib/reachability'
 
-const OFFLINE = 'You are offline. Saves are kept and sent when the connection comes back.'
-const UNREACHABLE = 'Cannot reach the server. Saves are kept until it answers.'
+// Derived from the copy rather than typed out, so a fixture here cannot drift from what the pill
+// actually says. `bannerVisible` only asks whether there is a line at all, so a stale constant would
+// pass this file and prove nothing.
+const OFFLINE = bannerMessage('offline', 0) as string
+const UNREACHABLE = bannerMessage('unreachable', 0) as string
 
 describe('the pill can be dismissed for the session', () => {
   it('shows when there is something to say and nobody has dismissed it', () => {

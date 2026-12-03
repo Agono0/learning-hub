@@ -15,7 +15,7 @@ import { LiveAnnouncerProvider } from '../../src/ui/LiveAnnouncer'
 import { ReachabilityBanner } from '../../src/components/ReachabilityBanner'
 import { REACHABLE_EVENT, UNREACHABLE_EVENT } from '../../src/lib/reachability'
 
-const OFFLINE_LINE = 'Saves are kept and sent when the connection comes back.'
+const OFFLINE_LINE = 'Changes will not save until the connection comes back.'
 const SERVER_LINE = 'Cannot reach the server.'
 
 function mount() {
