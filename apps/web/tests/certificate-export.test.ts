@@ -113,8 +113,9 @@ describe('planCertificateExport', () => {
     expect(plan.canPrint).toBe(true)
     expect(plan.fellBack).toBe(true)
     expect(plan.print['print.surface']).toBe(NEUTRAL_PRINT_SET['print.surface'])
-    // The theme's own text tokens are untouched: only the surface moved.
-    expect(plan.print['print.text']).toBe('#f5f5f5')
+    // The surface moved to white paper and the theme's light text moved with it: a
+    // near-white title on white paper is the bug this fallback exists to stop.
+    expect(plan.print['print.text']).toBe(NEUTRAL_PRINT_SET['print.text'])
     expect(plan.issues.some((i) => i.code === 'dark-surface')).toBe(true)
   })
 

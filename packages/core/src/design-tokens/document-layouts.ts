@@ -144,7 +144,13 @@ export function resolveLayoutPrint(
       note: 'This theme fails print contrast, so the certificate and report use the neutral print set.',
     }
   }
-  return { print: verdict.effectivePrint, fellBack: false, note: null }
+  // A dark surface is only a warning, but the sheet still moves onto white paper, so the
+  // fallback is reported here too rather than leaving the caller to compare surfaces.
+  return {
+    print: verdict.effectivePrint,
+    fellBack: verdict.effectivePrint['print.surface'] !== print['print.surface'],
+    note: null,
+  }
 }
 
 /** Rule 1 and 2: the fixed field lists, so a theme can style but not restructure. */
