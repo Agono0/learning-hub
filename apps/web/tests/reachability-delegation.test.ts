@@ -12,6 +12,7 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { createTranslator } from '@learning-hub/core/i18n/index'
 import {
   bannerMessage,
   isDegraded,
@@ -19,6 +20,14 @@ import {
   type Reachability,
   type ReachabilityEvent,
 } from '@/lib/reachability'
+
+/** The pill's words, resolved the way the component resolves them. */
+function said(state: Reachability, pending: number, locale = 'en') {
+  const line = bannerMessage(state, pending)
+  if (!line) return null
+  const { t } = createTranslator(locale)
+  return line.count === undefined ? t(line.key) : t(line.key, { count: line.count })
+}
 
 /** The rule the store carried before it delegated: state, event, and what the reader got. */
 const TABLE: [Reachability, ReachabilityEvent, Reachability][] = [
@@ -58,20 +67,20 @@ describe('the connection state is the connectivity module\'s', () => {
 describe('the pill says the same thing it said before', () => {
   it('keeps the three states reading differently, and online quiet', () => {
     expect(bannerMessage('online', 0)).toBeNull()
-    expect(bannerMessage('offline', 0)).toBe(
+    expect(said('offline', 0)).toBe(
       'You are offline. Changes will not save until the connection comes back.',
     )
-    expect(bannerMessage('unreachable', 0)).toBe(
+    expect(said('unreachable', 0)).toBe(
       'Cannot reach the server. Changes will not save until it answers.',
     )
   })
 
   it('counts the waiting writes, singular and plural', () => {
-    expect(bannerMessage('offline', 1)).toContain('1 change is waiting')
-    expect(bannerMessage('offline', 2)).toContain('2 changes are waiting')
-    expect(bannerMessage('unreachable', 2)).toContain('2 changes are waiting')
-    expect(bannerMessage('online', 2)).toBe('Sending 2 waiting changes…')
-    expect(bannerMessage('online', 1)).toBe('Sending 1 waiting change…')
+    expect(said('offline', 1)).toContain('1 change is waiting')
+    expect(said('offline', 2)).toContain('2 changes are waiting')
+    expect(said('unreachable', 2)).toContain('2 changes are waiting')
+    expect(said('online', 2)).toBe('Sending 2 waiting changes…')
+    expect(said('online', 1)).toBe('Sending 1 waiting change…')
   })
 
   it('treats anything that is not online as degraded', () => {

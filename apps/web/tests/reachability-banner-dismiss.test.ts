@@ -10,14 +10,16 @@
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { createTranslator } from '@learning-hub/core/i18n/index'
 import { bannerVisible } from '@/components/ReachabilityBanner'
 import { bannerMessage } from '@/lib/reachability'
 
-// Derived from the copy rather than typed out, so a fixture here cannot drift from what the pill
+// Resolved from the catalog rather than typed out, so a fixture here cannot drift from what the pill
 // actually says. `bannerVisible` only asks whether there is a line at all, so a stale constant would
 // pass this file and prove nothing.
-const OFFLINE = bannerMessage('offline', 0) as string
-const UNREACHABLE = bannerMessage('unreachable', 0) as string
+const { t } = createTranslator('en')
+const OFFLINE = t(bannerMessage('offline', 0)?.key as string)
+const UNREACHABLE = t(bannerMessage('unreachable', 0)?.key as string)
 
 describe('the pill can be dismissed for the session', () => {
   it('shows when there is something to say and nobody has dismissed it', () => {

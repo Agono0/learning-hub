@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from 'react'
 import { X } from 'lucide-react'
+import { createTranslator } from '@learning-hub/core/i18n/index'
 import { bannerMessage, useReachability, type Reachability } from '@/lib/reachability'
 import { usePendingWrites } from '@/lib/offline-writes'
 import { useStoredSetting } from '@/lib/settings-store'
@@ -29,6 +30,10 @@ export function bannerVisible(
  * One line, only when something is wrong or something is waiting. It says what will
  * happen to work the user is about to do, because "offline" alone leaves them to guess.
  *
+ * The words come from the message catalog for the session's locale. This surface used to compute
+ * English sentences in `lib/reachability.ts` and render them as they came, so an Arabic session read
+ * English here while the provider's announcement beside it was already in Arabic.
+ *
  * Dismissible for the session, and it speaks through the shared announcer exactly once per
  * appearance: the rule for that lives in `offline-banner-announce`, which the banner this pill
  * replaces used to own. The container is not a live region of its own any more, because two live
@@ -38,8 +43,15 @@ export function ReachabilityBanner() {
   const state = useReachability()
   const { count } = usePendingWrites()
   const announce = useAnnounce()
-  const { dismiss } = offlineBannerTexts(useStoredSetting<string>('language.locale'))
-  const text = bannerMessage(state, count)
+  const locale = useStoredSetting<string>('language.locale')
+  const { dismiss } = offlineBannerTexts(locale)
+  const line = bannerMessage(state, count)
+  const { t } = createTranslator(locale)
+  const text = line
+    ? line.count === undefined
+      ? t(line.key)
+      : t(line.key, { count: line.count })
+    : null
   const [dismissedFor, setDismissedFor] = useState<Reachability | null>(null)
 
   const visible = bannerVisible(text, state, dismissedFor)

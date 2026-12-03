@@ -119,8 +119,11 @@ export function useReachability(): Reachability {
   return state
 }
 
+/** Which catalog message the pill shows, and the count when the message needs one. */
+export type BannerLine = { key: string; count?: number }
+
 /**
- * The banner copy, as a pure function so the wording is tested rather than eyeballed.
+ * The banner's line, as a pure function so the choice is tested rather than eyeballed.
  *
  * The point of the line is to say what will happen to the work the user is about to do:
  * "offline" alone leaves them to guess whether a save is kept or lost.
@@ -130,22 +133,25 @@ export function useReachability(): Reachability {
  * would keep it, has no caller in the app - so the line with no count says the save will not happen
  * rather than promising a queue that never runs. The counted lines are different: they only render
  * when entries really are in the queue, and those really are replayed on reconnect.
+ *
+ * This returns a key, not a sentence. The words live in the message catalog
+ * (`packages/core/src/i18n/catalogs/lanes/t4-reachability.ts`) because the counted lines are plurals
+ * and Arabic needs categories a ternary cannot express. The component resolves the key for the
+ * session's locale.
  */
-export function bannerMessage(state: Reachability, pending: number): string | null {
-  const waiting =
-    pending > 0 ? `${pending} ${pending === 1 ? 'change is' : 'changes are'} waiting` : null
+export function bannerMessage(state: Reachability, pending: number): BannerLine | null {
   if (state === 'offline') {
-    return waiting
-      ? `You are offline. ${waiting} and will be sent when the connection comes back.`
-      : 'You are offline. Changes will not save until the connection comes back.'
+    return pending > 0
+      ? { key: 'reachabilityBanner.offline.waiting', count: pending }
+      : { key: 'reachabilityBanner.offline' }
   }
   if (state === 'unreachable') {
-    return waiting
-      ? `Cannot reach the server. ${waiting}.`
-      : 'Cannot reach the server. Changes will not save until it answers.'
+    return pending > 0
+      ? { key: 'reachabilityBanner.unreachable.waiting', count: pending }
+      : { key: 'reachabilityBanner.unreachable' }
   }
   if (pending > 0) {
-    return `Sending ${pending} waiting ${pending === 1 ? 'change' : 'changes'}…`
+    return { key: 'reachabilityBanner.sending', count: pending }
   }
   return null
 }

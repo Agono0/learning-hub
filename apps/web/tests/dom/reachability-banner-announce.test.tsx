@@ -15,6 +15,8 @@ import { LiveAnnouncerProvider } from '../../src/ui/LiveAnnouncer'
 import { ReachabilityBanner } from '../../src/components/ReachabilityBanner'
 import { REACHABLE_EVENT, UNREACHABLE_EVENT } from '../../src/lib/reachability'
 
+// The pill's line comes from the catalog, so the announcement it makes is resolved the same way the
+// component resolves it. `toContain` keeps this a prefix check on the sentence's opening.
 const OFFLINE_LINE = 'Changes will not save until the connection comes back.'
 const SERVER_LINE = 'Cannot reach the server.'
 

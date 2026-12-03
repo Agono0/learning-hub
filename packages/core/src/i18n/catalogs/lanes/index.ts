@@ -103,6 +103,7 @@ import * as l15badm from './l15b-admin-console'
 import * as l11an from './l11-access-notice'
 import * as a18 from './a18-install-affordance'
 import * as a18b from './a18b-sw-update'
+import * as t4Reachability from './t4-reachability'
 import * as remedial from './remedial-panel'
 import * as rfgRetrieval from './rfg-retrieval-page'
 import * as quotesLib from './quotes-library'
@@ -206,6 +207,7 @@ export const LANE_FILES = {
   'l11-access-notice': l11an,
   'a18-install-affordance': a18,
   'a18b-sw-update': a18b,
+  't4-reachability': t4Reachability,
   'remedial-panel': remedial,
   'rfg-retrieval-page': rfgRetrieval,
   'quotes-library': quotesLib,
