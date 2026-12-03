@@ -27,7 +27,7 @@ import {
 } from '@learning-hub/core/forms'
 import { withRoute } from '@/lib/api'
 import { publicIdParam, segmentAfter } from '../../../../forms/guard'
-import { formHasFileUpload, plainQuestionsOf } from '../../plain/questions'
+import { formHasFileUpload, plainQuestionsOf, publicPhaseOf } from '../../plain/questions'
 import { embedHeaders, withEmbedClient } from '../../embed/route'
 
 export const GET = withRoute(async (req: Request) => {
@@ -37,10 +37,10 @@ export const GET = withRoute(async (req: Request) => {
   const formLanguage = (form?.settings as { language?: string } | undefined)?.language
   const language: 'en' | 'ar' = formLanguage === 'ar' ? 'ar' : 'en'
   const { t } = createTranslator(language)
-  const fullFormHref = `/f/${publicId}`
+  const fullFormHref = `/f/${encodeURIComponent(publicId)}`
 
   // A form that is gone and a form that was never published answer alike.
-  if (!form || form.state === 'draft' || form.state === 'broken' || form.state === 'closed')
+  if (!form || form.state === 'draft' || form.state === 'broken' || form.state === 'closed' || publicPhaseOf(form) !== 'open')
     return new Response(
       statedPageHtml({
         title: form?.title ?? '',
