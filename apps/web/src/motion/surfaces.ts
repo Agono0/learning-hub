@@ -77,6 +77,22 @@ export const MOTION_SURFACES = {
     purpose: 'reward',
     note: 'The one celebration: composed once, 1.5s ceiling, never replayed on re-render.',
   },
+  'chunks.reader': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'The reader lands once as one block (document, progress, parts, plan); typing, marking a part done and moving through parts never replay it.',
+  },
+  'resurface.queue': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: "The day's queue lands once on open; keeping or discarding an item changes the text in place and never replays the entrance.",
+  },
+  'studysync.status': {
+    archetype: 'entrance',
+    purpose: 'confirm interaction',
+    note: 'The saved-or-not line settles in once each time its state changes (saving, saved, offline), so a change from saved to offline is seen, not just read; the live region around it never remounts.',
+    reduced: 'fade',
+  },
   'sites.publicSearch': {
     archetype: 'static',
     purpose: 'static',

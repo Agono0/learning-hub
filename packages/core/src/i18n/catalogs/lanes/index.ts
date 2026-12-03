@@ -5,6 +5,7 @@
  * adds up the legacy total and these. To add a lane, add a file and one line in each list below.
  */
 import * as l1 from './l1-editor-databases'
+import * as t1StudySync from './t1-study-sync'
 import * as l18 from './l18-terms-glossary'
 import * as l19 from './l19-vault-shred'
 import * as l20 from './l20-billing'
@@ -356,6 +357,7 @@ export const LANE_FILES = {
   'a18-resume': a18rs,
   'l7c-chunks-notices': l7cChunksNotices,
   'l5v-vault-erase': l5v,
+  't1-study-sync': t1StudySync,
 } as const
 
 export const LANE_EN: Record<string, string> = Object.assign(
