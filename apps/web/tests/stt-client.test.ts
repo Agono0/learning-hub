@@ -257,7 +257,7 @@ describe('recordMicAudio', () => {
     const { processor } = fakeBrowser()
     const { recordMicAudio } = await freshModule()
 
-    const recording = recordMicAudio(15000)
+    const recording = recordMicAudio(15000, undefined, () => true)
     await Promise.resolve()
     await Promise.resolve()
 
@@ -280,7 +280,7 @@ describe('recordMicAudio', () => {
     const { processor } = fakeBrowser()
     const { recordMicAudio } = await freshModule()
 
-    const recording = recordMicAudio(15000)
+    const recording = recordMicAudio(15000, undefined, () => true)
     await vi.advanceTimersByTimeAsync(0)
     processor.onaudioprocess?.(block(2048))
     await vi.advanceTimersByTimeAsync(15000)
@@ -293,7 +293,7 @@ describe('recordMicAudio', () => {
     const { track, processor } = fakeBrowser()
     const { recordMicAudio } = await freshModule()
 
-    const recording = recordMicAudio(15000)
+    const recording = recordMicAudio(15000, undefined, () => true)
     await Promise.resolve()
     await Promise.resolve()
     processor.onaudioprocess?.(block(1024))
@@ -307,7 +307,7 @@ describe('recordMicAudio', () => {
     const { track, processor, state } = fakeBrowser()
     const { recordMicAudio } = await freshModule()
 
-    const recording = recordMicAudio(15000)
+    const recording = recordMicAudio(15000, undefined, () => true)
     await Promise.resolve()
     await Promise.resolve()
     recording.stop()
@@ -323,16 +323,46 @@ describe('recordMicAudio', () => {
     fakeBrowser({ deny: true })
     const { recordMicAudio, MicRecorderError } = await freshModule()
 
-    const recording = recordMicAudio(15000)
+    const recording = recordMicAudio(15000, undefined, () => true)
     await expect(recording.result).rejects.toBeInstanceOf(MicRecorderError)
     await expect(recording.result).rejects.toMatchObject({ reason: 'permission-denied' })
+  })
+
+  it('refuses to ask for the microphone without consent, before getUserMedia', async () => {
+    fakeBrowser()
+    const gum = vi.spyOn(navigator.mediaDevices, 'getUserMedia')
+    const { recordMicAudio } = await freshModule()
+
+    const recording = recordMicAudio(15000, undefined, () => false)
+
+    await expect(recording.result).rejects.toMatchObject({ reason: 'consent-required' })
+    expect(gum).not.toHaveBeenCalled()
+  })
+
+  it('reads the consent on every recording, so a revoke stops the next one', async () => {
+    fakeBrowser()
+    const { recordMicAudio } = await freshModule()
+    let granted = true
+
+    const first = recordMicAudio(15000, undefined, () => granted)
+    await Promise.resolve()
+    await Promise.resolve()
+    first.stop()
+    await first.result
+
+    granted = false
+    await expect(recordMicAudio(15000, undefined, () => granted).result).rejects.toMatchObject({
+      reason: 'consent-required',
+    })
   })
 
   it('reports a platform without a microphone as unsupported', async () => {
     removeBrowser()
     const { recordMicAudio } = await freshModule()
 
-    await expect(recordMicAudio(15000).result).rejects.toMatchObject({ reason: 'unsupported' })
+    await expect(recordMicAudio(15000, undefined, () => true).result).rejects.toMatchObject({
+      reason: 'unsupported',
+    })
   })
 
   it('reports the level meter between 0 and 1', async () => {
@@ -340,7 +370,11 @@ describe('recordMicAudio', () => {
     const { recordMicAudio } = await freshModule()
     const levels: number[] = []
 
-    const recording = recordMicAudio(15000, (level) => levels.push(level))
+    const recording = recordMicAudio(
+      15000,
+      (level) => levels.push(level),
+      () => true,
+    )
     await Promise.resolve()
     await Promise.resolve()
     processor.onaudioprocess?.(block(512))
@@ -356,7 +390,7 @@ describe('recordMicAudio', () => {
     const { processor } = fakeBrowser()
     const { recordMicAudio } = await freshModule()
 
-    const recording = recordMicAudio(15000)
+    const recording = recordMicAudio(15000, undefined, () => true)
     await Promise.resolve()
     await Promise.resolve()
     processor.onaudioprocess?.(block(4096))

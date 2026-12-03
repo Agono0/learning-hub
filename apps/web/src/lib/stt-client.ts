@@ -135,7 +135,7 @@ export function getWhisperEngine(options: WhisperLoadOptions): Promise<SttEngine
   return whisperPromise
 }
 
-export type MicFailureReason = 'unsupported' | 'permission-denied' | 'no-audio'
+export type MicFailureReason = 'consent-required' | 'unsupported' | 'permission-denied' | 'no-audio'
 
 /** A recording failure the caller can act on, rather than a bare string. */
 export class MicRecorderError extends Error {
@@ -143,11 +143,13 @@ export class MicRecorderError extends Error {
 
   constructor(reason: MicFailureReason) {
     super(
-      reason === 'unsupported'
-        ? 'Microphone recording not supported on this platform.'
-        : reason === 'permission-denied'
-          ? 'Microphone access is off.'
-          : 'The microphone stopped before any audio arrived.',
+      reason === 'consent-required'
+        ? 'The microphone is off for dictation.'
+        : reason === 'unsupported'
+          ? 'Microphone recording not supported on this platform.'
+          : reason === 'permission-denied'
+            ? 'Microphone access is off.'
+            : 'The microphone stopped before any audio arrived.',
     )
     this.name = 'MicRecorderError'
     this.reason = reason
@@ -166,8 +168,14 @@ export interface MicRecording {
  * the device ending the track all resolve the same promise with the audio captured so far.
  */
 export function recordMicAudio(
-  maxDurationMs = 15000,
-  onAudioLevel?: (level: number) => void,
+  maxDurationMs: number,
+  onAudioLevel: ((level: number) => void) | undefined,
+  /**
+   * The speech consent, read here on every call. Required, so no caller can open the microphone
+   * without asking the setting first; called again for each recording, so a revoke stops the next
+   * one rather than only the next page load.
+   */
+  hasConsent: () => boolean,
 ): MicRecording {
   let settled = false
   let resolveResult!: (audio: Float32Array) => void
@@ -210,6 +218,9 @@ export function recordMicAudio(
   }
 
   const start = async () => {
+    // Before getUserMedia: the browser's microphone prompt must not appear for a learner who said no.
+    if (!hasConsent()) throw new MicRecorderError('consent-required')
+
     if (typeof window === 'undefined' || !navigator.mediaDevices?.getUserMedia)
       throw new MicRecorderError('unsupported')
 
