@@ -9,6 +9,11 @@
  * `paths` aliases, `index.*` barrels, `.js` -> `.ts` specifiers), then runs tsc over that
  * closure in chunks small enough to fit this box, and prints errors per file.
  *
+ * Start with --resolve-only. It prints each seed's closure and the chunking in under a second
+ * without compiling, so you learn cheap from over-the-wall before spending a 20-second run that
+ * can be killed at the wall. On this box an apps/web component's closure is about 2300 files and
+ * the compiler reads about 3100, which peaks at 1700-1810 MB against 1993 MB total.
+ *
  * Why chunks: the whole-project `tsc -p apps/web/tsconfig.json` cannot finish here (1993 MiB,
  * 1 core, killed at ~1.7 GB). A single component's closure is a few thousand files and can also
  * be killed. Each chunk is its own program, so a chunk's peak is bounded by that chunk's closure
