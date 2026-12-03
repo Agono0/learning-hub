@@ -4425,8 +4425,80 @@ export const workspaceAuditLog = table(
     oldValue: text('old_value', { mode: 'json' }).$type<unknown>(),
     newValue: text('new_value', { mode: 'json' }).$type<unknown>(),
     at: text('at').notNull(),
+    // 415 (PRM-040, PRM-042, PRM-043, PRM-044, PRM-047). Added columns; rows written before them keep
+    // the defaults, and a null `prev_hash` marks a legacy row the chain walk skips.
+    actorType: text('actor_type').notNull().default('principal'),
+    actorTokenId: text('actor_token_id'),
+    onBehalfOf: text('on_behalf_of'),
+    surface: text('surface').notNull().default('web'),
+    surfaceDetail: text('surface_detail'),
+    targetTitle: text('target_title'),
+    capabilityId: text('capability_id'),
+    prevHash: text('prev_hash'),
+    clientMetaJson: text('client_meta_json'),
   },
-  (t) => [index('workspace_audit_log_ws_at_idx').on(t.workspaceId, t.at)],
+  (t) => [
+    index('workspace_audit_log_ws_at_idx').on(t.workspaceId, t.at),
+    index('workspace_audit_log_ws_action_idx').on(t.workspaceId, t.action, t.at),
+  ],
+)
+/** Saved audit filters (PRM-045 rule 5): a named query per principal, never its results. */
+export const auditSavedFilters = table(
+  'audit_saved_filters',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id').notNull(),
+    principalId: text('principal_id').notNull(),
+    name: text('name').notNull(),
+    filterJson: text('filter_json', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
+    createdAt: text('created_at').notNull(),
+  },
+  (t) => [uniqueIndex('audit_saved_filters_name_uq').on(t.workspaceId, t.principalId, t.name)],
+)
+/** Page access grants (PRM-004 to PRM-008): who holds which role on a page or its tree. */
+export const accessGrants = table(
+  'access_grants',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id').notNull(),
+    pageId: text('page_id').notNull(),
+    scope: text('scope').notNull().default('page'),
+    principalKind: text('principal_kind').notNull().default('user'),
+    principalId: text('principal_id').notNull(),
+    role: text('role').notNull(),
+    effect: text('effect').notNull().default('allow'),
+    expiresAtMs: integer('expires_at_ms'),
+    createdBy: text('created_by').notNull(),
+    createdAt: text('created_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('access_grants_principal_uq').on(
+      t.workspaceId,
+      t.pageId,
+      t.principalKind,
+      t.principalId,
+    ),
+    index('access_grants_page_idx').on(t.workspaceId, t.pageId),
+  ],
+)
+/** Share links (PRM-010): the token is never stored, only its SHA-256. */
+export const accessLinks = table(
+  'access_links',
+  {
+    id: text('id').primaryKey(),
+    workspaceId: text('workspace_id').notNull(),
+    pageId: text('page_id').notNull(),
+    tokenHash: text('token_hash').notNull(),
+    role: text('role').notNull(),
+    expiresAtMs: integer('expires_at_ms'),
+    revokedAtMs: integer('revoked_at_ms'),
+    createdBy: text('created_by').notNull(),
+    createdAt: text('created_at').notNull(),
+  },
+  (t) => [
+    uniqueIndex('access_links_hash_uq').on(t.tokenHash),
+    index('access_links_page_idx').on(t.workspaceId, t.pageId),
+  ],
 )
 // ─── Forms (bundle 9 slice 9b) ──────────────────────────────────────────────
 

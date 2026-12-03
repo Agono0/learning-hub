@@ -307,6 +307,8 @@ import { highlightShownSnoozeMigration } from './513-highlight-shown-snooze'
 import { sourcePositionWordMigration } from './514-source-position-word'
 import { revlogZoneMigration } from './486-revlog-zone'
 import { peerSyncModeMigration } from './490-peer-sync-mode'
+import { auditChainMigration } from './491-audit-chain'
+import { accessGrantsMigration } from './492-access-grants'
 import { accessRevisionMigration } from './495-access-revision'
 import { cardReportsMigration } from './501-card-reports'
 import { lessonProgressLearnerMigration } from './503-lesson-progress-learner'
@@ -606,6 +608,8 @@ export const MIGRATIONS: readonly Migration[] = [
   sitePageLanguagesMigration,
   revlogZoneMigration,
   peerSyncModeMigration,
+  auditChainMigration,
+  accessGrantsMigration,
   oneResponsePerMigration,
   formAttemptsMigration,
   accessRevisionMigration,

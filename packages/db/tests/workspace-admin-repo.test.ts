@@ -46,6 +46,7 @@ import {
   transferOwnership,
   workspaceEmptinessCounts,
   workspaces,
+  workspaceAuditLog,
   workspaceMembers,
   type LearningHubDB,
 } from '../src/index'
@@ -161,6 +162,37 @@ describe('slugs (WCR-002)', () => {
 })
 
 describe('member admin (ADX-001/003/004)', () => {
+  it('lets an admin lower their own role only while another admin remains (PRM-105)', () => {
+    const { created, owner } = setup()
+    const join = (email: string) => {
+      const inv = createInvite(
+        { workspaceId: created.workspaceId, actorId: owner.id, email, role: 'admin' },
+        { db, now: NOW },
+      )
+      return acceptInvite(
+        { token: inv.token, signedInEmail: email, acceptedBy: email },
+        { db, now: NOW },
+      ).memberId
+    }
+    const first = join('a1@x.com')
+    const self = (memberId: string, newRole: string) =>
+      changeMemberRole(
+        { workspaceId: created.workspaceId, actorId: memberId, memberId, newRole },
+        { db },
+      )
+    expect(() => self(first, 'editor')).toThrow(/last admin/)
+    const second = join('a2@x.com')
+    expect(() => self(first, 'owner')).toThrow(/lower your own role/)
+    expect(self(first, 'editor')).toEqual({ memberId: first, role: 'editor' })
+    expect(() => self(second, 'editor')).toThrow(/last admin/)
+    const events = db
+      .select()
+      .from(workspaceAuditLog)
+      .all()
+      .filter((e) => e.workspaceId === created.workspaceId && e.action === 'member.self_demoted')
+    expect(events).toHaveLength(1)
+  })
+
   it('refuses self role change and last-owner demotion (ADX-001 rules 4 and 6)', () => {
     const { created, owner } = setup()
     expect(() =>
