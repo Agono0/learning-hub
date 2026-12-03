@@ -80,6 +80,17 @@ export interface InsightsReport {
   includesNightBeforePair: boolean
   /** How many pairs were tested in this one report (a chance finding gets likelier with each). */
   comparisonsTested: number
+  /**
+   * The fixed pairing sentence in English, kept for callers that read the report as data.
+   * @deprecated surfaces render the catalog key `insights.method.pairing`; this stays populated so
+   * no consumer loses the sentence it used to read.
+   */
+  pairingNote: string
+  /**
+   * The fixed method sentence in English, kept for the same reason.
+   * @deprecated surfaces render the catalog key `insights.method.note`.
+   */
+  methodNote: string
 }
 
 export interface InsightsOptions {
@@ -90,6 +101,15 @@ export interface InsightsOptions {
    */
   includeNextDaySleep?: boolean
 }
+
+/** Fixed sentence: same-day pairing, stated on every surface. Kept: nothing is deleted, the
+ * catalog key is the surface's source and this is the data form. */
+export const SAME_DAY_PAIRING_NOTE =
+  "Each pair uses the same local day: sleep, exercise and mood logged for a day are matched with that day's reviews, never the next day's."
+
+/** Fixed sentence about the extra checks and their limits. Kept for the same reason. */
+export const METHOD_NOTE =
+  'Every pair is checked three ways: Pearson r, a rank correlation that ignores how extreme a day is, and a p value that accounts for how many days you have. All pairs are tested at once, so one of them can look notable by chance.'
 
 /** How far a single dropped day has to move |r| before a pair is called outlier-sensitive. */
 export const OUTLIER_R_SHIFT = 0.15
@@ -395,6 +415,11 @@ export function computeLearningInsights(
     daysWithRetention,
     includesNightBeforePair: options.includeNextDaySleep === true,
     comparisonsTested: insights.length,
+    pairingNote:
+      options.includeNextDaySleep === true
+        ? `${SAME_DAY_PAIRING_NOTE} The one exception is the night-before pair, which is labelled as such.`
+        : SAME_DAY_PAIRING_NOTE,
+    methodNote: METHOD_NOTE,
   }
 }
 
