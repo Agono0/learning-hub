@@ -69,7 +69,7 @@ export const PUBLIC_ROUTES: Readonly<Record<string, string>> = {
   'api/f/[publicId]/plain':
     'PUBLIC_BY_DESIGN: a published form opened as plain HTML when JavaScript is off, read by whoever holds the form link',
   'api/f/[publicId]/submit-plain':
-    "PUBLIC_BY_DESIGN: a plain-HTML submission to a published form, sent by whoever holds the form link; the form's own schema decides what it accepts",
+    'PUBLIC_BY_DESIGN: a plain-HTML submission to a published form, sent by whoever holds the form link; the form\'s own schema decides what it accepts',
   'api/f/[publicId]/embed':
     'PUBLIC_BY_DESIGN: a published form inside a frame the owner allowed, read by whoever holds the form link',
   'api/f/[publicId]/q/[fieldId]':
@@ -119,10 +119,6 @@ export const PUBLIC_ROUTES: Readonly<Record<string, string>> = {
 export const GUARDED_ROUTES: Readonly<Record<string, string>> = {
   'api/marketplace/moderators':
     'owner-only (workspace rule 11): the handler refuses any principal that is not the install owner with a 403 owner_required, because this route grants and revokes the moderator allowlist and the allowlist cannot bootstrap itself',
-  'api/collab/sessions':
-    'capability-gated: every method calls requirePrincipal first, collab.read to read the session and who is present and collab.edit to join, open or close it; a caller whose principal belongs to another workspace answers 403 wrong_workspace, and a page outside the caller workspace answers 404 before any session row is read',
-  'api/notifications/routes':
-    'owner-only: every method calls requirePrincipal with no capability, so a member session is refused, and the overrides are keyed to the verified principal actor id rather than to an id in the body, so a request cannot read or write routes that are not its own',
 }
 
 /** True when a route path is declared, either public or guarded with a named rule. */
