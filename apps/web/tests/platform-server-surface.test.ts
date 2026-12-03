@@ -1,0 +1,91 @@
+/**
+ * The platform server's rules, driven through the real handler (unit C6, spec PLAT-1770 to PLAT-1779).
+ *
+ * What this proves, and it is behaviour rather than an import: a digest plan over the webhooks this
+ * machine is configured with names every subscriber and skips nothing; a retryable answer earns a
+ * retry with its delay while a 404 is a give-up the subscriber chose; the digest window is seven
+ * days; the guard refuses a cross-site write and allows a same-origin read; and no webhook URL
+ * reaches the response, because these URLs can carry a token in the path or query.
+ *
+ * The environment is set here rather than read from the machine, so the suite states its inputs.
+ */
+import { beforeAll, describe, expect, it } from 'vitest'
+import { mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { makeTestOwner } from './helpers/principal'
+
+const tempDbFile = join(mkdtempSync(join(tmpdir(), 'lh-platform-server-')), 'platform.db')
+process.env.LEARNING_HUB_DB = tempDbFile
+process.env.LEARNING_HUB_WEBHOOKS =
+  'https://hooks.example.com/hub/weekly-secret-1,https://hooks.example.com/b'
+delete process.env.VAPID_PUBLIC_KEY
+delete process.env.VAPID_PRIVATE_KEY
+
+const route = await import('@/server/handlers/diagnostics/platform-server/route')
+const readJson = async (res: Response) => (await res.json()) as Record<string, any>
+
+let asOwner: Awaited<ReturnType<typeof makeTestOwner>>
+
+beforeAll(async () => {
+  asOwner = await makeTestOwner({ origin: 'http://localhost' })
+})
+
+describe('the platform server screen', () => {
+  it('refuses an anonymous caller before it reports anything', async () => {
+    const res = await route.GET(new Request('http://localhost/api/diagnostics/platform-server'))
+    expect(res.status).toBeGreaterThanOrEqual(400)
+  })
+
+  it('plans the digest over every configured webhook and skips none', async () => {
+    const report = await readJson(
+      await route.GET(asOwner.request('/api/diagnostics/platform-server')),
+    )
+    expect(report.digest.plan.subscriberCount).toBe(2)
+    expect(report.digest.plan.targets).toEqual(['webhook-1', 'webhook-2'])
+    expect(report.digest.plan.skipped).toEqual([])
+    expect(report.digest.plan.fatalOnFailure).toBe(false)
+  })
+
+  it('covers a seven-day window', async () => {
+    const report = await readJson(
+      await route.GET(asOwner.request('/api/diagnostics/platform-server')),
+    )
+    const since = new Date(report.digest.window.since).getTime()
+    const until = new Date(report.digest.window.until).getTime()
+    expect(until - since).toBe(7 * 24 * 60 * 60 * 1000)
+  })
+
+  it('retries a 503 and gives up on a 404, which is the subscriber answering', async () => {
+    const report = await readJson(
+      await route.GET(asOwner.request('/api/diagnostics/platform-server')),
+    )
+    const byStatus = new Map(report.delivery.outcomes.map((o: any) => [o.status, o.decision]))
+    expect(byStatus.get(503)).toMatchObject({ kind: 'retry' })
+    expect((byStatus.get(503) as any).delayMs).toBeGreaterThan(0)
+    expect(byStatus.get(404)).toMatchObject({ kind: 'give-up', reason: 'not-retryable' })
+  })
+
+  it('allows a same-origin read and refuses a cross-site write', async () => {
+    const report = await readJson(
+      await route.GET(asOwner.request('/api/diagnostics/platform-server')),
+    )
+    const verdicts = report.guard.verdicts as Array<{
+      label: string
+      verdict: { ok: boolean; status?: number }
+    }>
+    const read = verdicts.find((v) => v.label.includes('same-origin GET'))
+    const crossSite = verdicts.find((v) => v.label.includes('cross-site POST'))
+    expect(read?.verdict.ok).toBe(true)
+    expect(crossSite?.verdict.ok).toBe(false)
+    expect([401, 403]).toContain(crossSite?.verdict.status)
+  })
+
+  it('never returns a webhook URL, only the prefix that is safe to log', async () => {
+    const res = await route.GET(asOwner.request('/api/diagnostics/platform-server'))
+    const body = JSON.stringify(await res.json())
+    expect(body).not.toContain('weekly-secret-1')
+    expect(body).not.toContain('/hub/')
+    expect(body).toContain('hooks.example.com')
+  })
+})
