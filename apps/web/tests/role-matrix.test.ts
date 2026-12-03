@@ -101,9 +101,12 @@ describe('the role matrix', () => {
       await H.workspaces.POST(ownerReq('workspaces', 'POST', { action: 'create', name: 'Matrix' }))
     ).json()
     const workspaceId = workspace.id as string
-    // Every role gets its own page, comment and thread. Sharing one set makes the matrix lie:
-    // the owner's resolve closes the thread, and the next role's resolve then answers 404 for a
-    // reason that has nothing to do with its role.
+    // Every role gets its own page, comment and thread. Do not "save time" by sharing one set
+    // across the roles: a matrix that reuses one page, one comment and one thread measures the
+    // order it ran in, not the roles. Concretely, when this file first shared them, the owner's
+    // resolve closed the thread, so the editor's resolve answered 404 for a reason that had
+    // nothing to do with being an editor, and the owner's report of the seeded comment made the
+    // editor's report look allowed. Both read like role results and were not.
     let pageId = ''
     let commentId = ''
     let threadId = ''
@@ -272,12 +275,17 @@ describe('the role matrix', () => {
       'POST comments/inbox/read',
     ])
 
-    // KNOWN OPEN, measured here rather than assumed: the two administrative reads are admitted to a
-    // viewer, so any viewer can read who asked for access to a page and who is a guest on it. They
-    // are reads, so nothing is written, but they are not the viewer's business. When this is fixed
-    // the assertion flips to 403 and this comment goes with it.
+    // The page's access state: who asked for access and who is a guest. Both are gated at
+    // sharing.invite, the capability that governs granting access, so a viewer and a commenter are
+    // refused and an editor (who holds sharing.invite) keeps the list. 404 is this codebase's
+    // refusal shape for a page role: a refusal never confirms that the page or the list exists.
     expect(
-      ['GET pages/[id]/access-requests', 'GET pages/[id]/guests'].map((n) => `${n}=${matrix[n].viewer}`),
-    ).toEqual(['GET pages/[id]/access-requests=200', 'GET pages/[id]/guests=200'])
+      ['GET pages/[id]/access-requests', 'GET pages/[id]/guests'].map(
+        (n) => `${n} viewer=${matrix[n].viewer} editor=${matrix[n].editor}`,
+      ),
+    ).toEqual([
+      'GET pages/[id]/access-requests viewer=404 editor=200',
+      'GET pages/[id]/guests viewer=404 editor=200',
+    ])
   })
 })
