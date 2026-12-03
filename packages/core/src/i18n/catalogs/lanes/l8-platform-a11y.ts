@@ -611,7 +611,7 @@ export const ar: Record<string, string> = {
   'exam.insights.changesTitle': 'إجابات غيرتها',
   'exam.insights.changesNone': 'لم تغير أي إجابة بعد حفظها.',
   'exam.insights.changesSummary':
-    '{count, plural, zero {لم تتغير أي إجابة} one {إجابة واحدة تغيرت} two {إجابتان تغيرتا} few {# إجابات تغيرت} many {# إجابة تغيرت} other {# إجابة تغيرت}}: {right} انتهت صحيحة و{wrong} خاطئة.',
+    '{count, plural, zero {لم تتغير أي إجابة} one {إجابة واحدة تغيرت} two {إجابتان تغيرتا} few {# إجابات تغيرت} many {# إجابة تغيرت} other {# إجابة تغيرت}}: صارت {right} صحيحة وصارت {wrong} خاطئة.',
   'exam.insights.changesMissing': 'لم تسجل هذه الجلسة تغييرات الإجابات.',
   'exam.insights.changesLimit':
     'يُحفظ عدد التغييرات فقط، لا القيمة التي غيرت منها، لذلك لا يُحسب التغيير إصلاحًا.',

@@ -1,0 +1,158 @@
+/**
+ * The counted strings of the sitting review's practice block, in every Arabic
+ * category the CLDR rules give, not only the ones a screenshot happened to show.
+ *
+ * Arabic has six plural categories: zero (0), one (1), two (2), few (3-10),
+ * many (11-99) and other (100 and fractions). The four counters under the block
+ * and the one refusal line all carry all six, so this file renders each of them
+ * at 0, 1, 2, 3, 11 and 100 and pins the exact Arabic text, then does the same
+ * for English, which has one and other only.
+ */
+import { describe, expect, it } from 'vitest'
+import { createTranslator, pluralCategory, validateMessage } from '../src/i18n'
+import { ar, en } from '../src/i18n/catalogs/lanes/l8-platform-a11y'
+
+const COUNTS = [0, 1, 2, 3, 11, 100]
+const CATEGORIES = ['zero', 'one', 'two', 'few', 'many', 'other']
+
+/** Every counted string this PR writes, with the Arabic text each count renders. */
+const ARABIC: Array<{ key: string; text: string[] }> = [
+  {
+    key: 'exam.review.practice',
+    text: [
+      'تدرّب على الأسئلة المفقودة',
+      'تدرّب على سؤال واحد أخطأت فيه',
+      'تدرّب على سؤالين أخطأت فيهما',
+      'تدرّب على 3 أسئلة أخطأت فيها',
+      'تدرّب على 11 سؤالا أخطأت فيها',
+      'تدرّب على 100 سؤال أخطأت فيه',
+    ],
+  },
+  {
+    key: 'exam.review.practiceWrong',
+    text: [
+      'لا خاطئة',
+      'إجابة واحدة خاطئة',
+      'إجابتان خاطئتان',
+      '3 إجابات خاطئة',
+      '11 إجابة خاطئة',
+      '100 إجابة خاطئة',
+    ],
+  },
+  {
+    key: 'exam.review.practiceBlank',
+    text: [
+      'لا شيء بلا إجابة',
+      'سؤال واحد بلا إجابة',
+      'سؤالان بلا إجابة',
+      '3 أسئلة بلا إجابة',
+      '11 سؤالا بلا إجابة',
+      '100 سؤال بلا إجابة',
+    ],
+  },
+  {
+    key: 'exam.review.practiceLate',
+    text: [
+      'لا إجابات متأخرة',
+      'إجابة واحدة متأخرة',
+      'إجابتان متأخرتان',
+      '3 إجابات متأخرة',
+      '11 إجابة متأخرة',
+      '100 إجابة متأخرة',
+    ],
+  },
+  {
+    key: 'exam.review.practiceUnavailable',
+    text: [
+      'لا يمكن مراجعة أي من الأسئلة المفقودة الآن: موقوفة أو مدفونة.',
+      'سؤال مفقود واحد لا يمكن مراجعته الآن: موقوف أو مدفون.',
+      'سؤالان مفقودان لا يمكن مراجعتهما الآن: موقوفان أو مدفونان.',
+      '3 أسئلة مفقودة لا يمكن مراجعتها الآن: موقوفة أو مدفونة.',
+      '11 سؤالا مفقودا لا يمكن مراجعته الآن: موقوفة أو مدفونة.',
+      '100 سؤال مفقود لا يمكن مراجعته الآن: موقوفة أو مدفونة.',
+    ],
+  },
+]
+
+/** English has two categories, so the pairs are one then other. */
+const ENGLISH: Array<{ key: string; one: string; other: string }> = [
+  { key: 'exam.review.practice', one: 'Practise 1 missed question', other: 'Practise 3 missed questions' },
+  { key: 'exam.review.practiceWrong', one: '1 wrong', other: '3 wrong' },
+  { key: 'exam.review.practiceBlank', one: '1 not answered', other: '3 not answered' },
+  { key: 'exam.review.practiceLate', one: '1 answered too late', other: '3 answered too late' },
+  {
+    key: 'exam.review.practiceUnavailable',
+    one: '1 missed question cannot be reviewed now: suspended or buried.',
+    other: '3 missed questions cannot be reviewed now: suspended or buried.',
+  },
+]
+
+describe('the practice block counters in Arabic', () => {
+  it('runs the six counts through the six categories', () => {
+    expect(COUNTS.map((n) => pluralCategory('ar', n))).toEqual(CATEGORIES)
+  })
+
+  it('carries all six categories in each template, so no count falls back', () => {
+    for (const { key } of ARABIC) {
+      expect({ key, problems: validateMessage('ar', ar[key]) }).toEqual({ key, problems: [] })
+    }
+  })
+
+  for (const { key, text } of ARABIC) {
+    it(`${key} renders 0, 1, 2, 3, 11 and 100`, () => {
+      const t = createTranslator('ar')
+      expect(COUNTS.map((count) => t.t(key, { count }))).toEqual(text)
+    })
+  }
+
+  it('never prints a bare placeholder or the raw template', () => {
+    const t = createTranslator('ar')
+    for (const { key } of ARABIC) {
+      for (const count of COUNTS) {
+        const out = t.t(key, { count })
+        expect(out).not.toContain('plural')
+        expect(out).not.toContain('{count')
+      }
+    }
+  })
+})
+
+describe('the practice block counters in English', () => {
+  it('uses one and other', () => {
+    const t = createTranslator('en')
+    for (const { key, one, other } of ENGLISH) {
+      expect({ key, one: t.t(key, { count: 1 }), other: t.t(key, { count: 3 }) }).toEqual({
+        key,
+        one,
+        other,
+      })
+    }
+  })
+
+  it('has the same keys in both locales', () => {
+    for (const { key } of ARABIC) expect(en[key]).toBeTypeOf('string')
+  })
+})
+
+describe('the answer-change summary in Arabic', () => {
+  const text = [
+    'لم تتغير أي إجابة: صارت 4 صحيحة وصارت 2 خاطئة.',
+    'إجابة واحدة تغيرت: صارت 4 صحيحة وصارت 2 خاطئة.',
+    'إجابتان تغيرتا: صارت 4 صحيحة وصارت 2 خاطئة.',
+    '3 إجابات تغيرت: صارت 4 صحيحة وصارت 2 خاطئة.',
+    '11 إجابة تغيرت: صارت 4 صحيحة وصارت 2 خاطئة.',
+    '100 إجابة تغيرت: صارت 4 صحيحة وصارت 2 خاطئة.',
+  ]
+
+  it('carries all six categories', () => {
+    expect(validateMessage('ar', ar['exam.insights.changesSummary'])).toEqual([])
+  })
+
+  it('renders 0, 1, 2, 3, 11 and 100 with the right tail', () => {
+    const t = createTranslator('ar')
+    const out = COUNTS.map((count) =>
+      t.t('exam.insights.changesSummary', { count, right: 4, wrong: 2 }),
+    )
+    expect(out).toEqual(text)
+  })
+})
