@@ -10,6 +10,7 @@
  *
  * See AGENTS.md → "Change the database".
  */
+import { examAttemptDiacriticsPolicyMigration } from './528-exam-attempt-diacritics-policy'
 import { baseline } from './001-baseline'
 import { curriculumV2 } from './002-curriculum-v2'
 import { ftsSearch } from './003-fts-search'
@@ -638,6 +639,8 @@ export const MIGRATIONS: readonly Migration[] = [
   digestRunsMigration,
   // Review rules and version-bound approvals (spec 09 COL-038), number 527.
   reviewApprovalsMigration,
+  // Exam sitting diacritics policy (spec 24 ARE-041), renumbered 526 -> 528 at merge: 526 is digest runs.
+  examAttemptDiacriticsPolicyMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
