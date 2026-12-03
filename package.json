@@ -23,7 +23,7 @@
     "test:e2e": "vitest run --config vitest.e2e.config.mjs",
     "test:ui": "npm run test:ui --workspace @learning-hub/web",
     "coverage": "npm run coverage --workspaces --if-present",
-    "check": "npm run typecheck && npm run lint && npm run check:dupe-keys && npm run check:scripts && npm run check:api && npm run check:i18n && npm run check:scope-order && npm run check:numbers && npm run check:arabic && npm run check:client-graph && npm run check:workflow-routing && npm run check:callers && npm run check:spec && npm run check:tests && npm run check:supply-chain && npm run test",
+    "check": "npm run typecheck && npm run lint && npm run check:dupe-keys && npm run check:scripts && npm run check:api && npm run check:i18n && npm run check:scope-order && npm run check:numbers && npm run check:arabic && npm run check:client-graph && npm run check:route-bytes && npm run check:workflow-routing && npm run check:callers && npm run check:spec && npm run check:tests && npm run check:supply-chain && npm run test",
     "lint": "eslint .",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -70,7 +70,7 @@
     "check:deps": "depcruise apps packages --config .dependency-cruiser.cjs",
     "check:spec-map": "node scripts/spec-map.mjs",
     "check:workflow-routing": "node scripts/check-workflow-routing.mjs",
-    "check:route-bytes": "node scripts/check-route-bytes.mjs",
+    "check:route-bytes": "node scripts/check-route-bytes.mjs --strict",
     "test:route-bytes": "node --test scripts/check-route-bytes.test.mjs"
   },
   "lint-staged": {
