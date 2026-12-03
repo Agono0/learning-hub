@@ -316,6 +316,9 @@ import { savedSelectionsMigration } from './453-saved-selections'
 import { inviteStatesAndCountersMigration } from './433-invite-states-and-counters'
 import { principalStatesAndLimitsMigration } from './434-principal-states-and-limits'
 import { deckColorMigration } from './454-deck-color'
+import { tutorStopNoticesMigration } from './455-tutor-stop-notices'
+import { sessionNotesFollowupsMigration } from './543-session-notes-followups'
+import { tutorSessionRatingsMigration } from './457-tutor-session-ratings'
 import { deckPresetsMigration } from './456-deck-presets'
 import { deckPresetIdentityMigration } from './533-deck-preset-identity'
 
@@ -633,6 +636,8 @@ export const MIGRATIONS: readonly Migration[] = [
   cardContentVersionsMigration,
   savedSelectionsMigration,
   deckColorMigration,
+  tutorStopNoticesMigration,
+  tutorSessionRatingsMigration,
   deckPresetsMigration,
   formOpeningScheduleMigration,
 
@@ -653,8 +658,7 @@ export const MIGRATIONS: readonly Migration[] = [
   accessRevisionMigration,
   // Lane 11b (spec 10.108, RCE-001/RCE-002): reports a subscriber files against a shared card.
   // Reserved number 501 (docs/migrations/reserved.md).
-  cardReportsMigration,
-  // Fix: a completion belongs to a learner. lesson_progress was unique on lesson_id alone, so one row
+  cardReportsMigration,  // Fix: a completion belongs to a learner. lesson_progress was unique on lesson_id alone, so one row
   // stood for every learner on the course. Reserved number 503 (docs/migrations/reserved.md).
   lessonProgressLearnerMigration,
   marketplaceModeratorsMigration,
@@ -699,6 +703,7 @@ export const MIGRATIONS: readonly Migration[] = [
   pageFooterHeaderDateMigration,
   featureFlagsMigration,
   // A certificate names its learner (22.9 REL-1003), number 536: 535 is the feature flags migration.
+  sessionNotesFollowupsMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

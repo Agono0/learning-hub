@@ -68,6 +68,42 @@ describe('SessionRow', () => {
     expect(out).toContain('Show this to the other person')
     expect(out).not.toMatch(/price|rating|\$/)
   })
+
+  it('says a session the tutor stopped tutoring was cancelled, and holds nothing against the learner', () => {
+    const out = html(
+      React.createElement(SessionRow, {
+        session: { ...session, state: 'cancelled', cancelledBy: 'tutor' },
+        t,
+        locale: 'en',
+        busy: false,
+        onConfirm: () => {},
+        onMissed: () => {},
+        onNote: () => {},
+        onEnd: () => {},
+      }),
+    )
+    expect(out).toContain('data-testid="session-cancelled-by-tutor"')
+    expect(out).toContain('Your tutor stopped tutoring, so this session was cancelled')
+    expect(out).toContain('Nothing is held against you')
+    expect(out).not.toMatch(/price|rating|\$/)
+  })
+
+  it('does not claim a tutor cancellation on a session cancelled any other way', () => {
+    const out = html(
+      React.createElement(SessionRow, {
+        session: { ...session, state: 'cancelled', cancelledBy: 'learner' },
+        t,
+        locale: 'en',
+        busy: false,
+        onConfirm: () => {},
+        onMissed: () => {},
+        onNote: () => {},
+        onEnd: () => {},
+      }),
+    )
+    expect(out).not.toContain('data-testid="session-cancelled-by-tutor"')
+    expect(out).not.toContain('Your tutor stopped tutoring')
+  })
 })
 
 describe('TutorSessionsPanel', () => {

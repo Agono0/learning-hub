@@ -6912,11 +6912,85 @@ export const tutorSessions = table(
     endedForSafeguarding: integer('ended_for_safeguarding', { mode: 'boolean' })
       .notNull()
       .default(false),
+    /** A stop by the tutor marks the future session cancelled, with no penalty attached. */
+    cancelledBy: text('cancelled_by'),
+    cancelledAt: integer('cancelled_at'),
+    /**
+     * Each side rates the other 1 to 5 with an optional comment (SOC-403 rule 5). The pair of
+     * columns is read only through `aggregateRating`, and only from the minimum count up; no read
+     * hands out one side's score, its author or a count below that minimum.
+     */
+    tutorRating: integer('tutor_rating'),
+    tutorRatingComment: text('tutor_rating_comment'),
+    tutorRatedAt: integer('tutor_rated_at'),
+    learnerRating: integer('learner_rating'),
+    learnerRatingComment: text('learner_rating_comment'),
+    learnerRatedAt: integer('learner_rated_at'),
     createdAt: integer('created_at').notNull(),
   },
   (t) => [
     index('tutor_sessions_tutor_idx').on(t.tutor, t.startsAt),
     index('tutor_sessions_learner_idx').on(t.learner, t.startsAt),
+  ],
+)
+
+/**
+ * The record that a learner was told once that a tutor stopped (spec SOC-1106 rule 2). Narrow on
+ * purpose: the stop, the learner, the session and the time it was sent. Nothing about delivery
+ * state, because a notice is written in the same transaction that cancels the session.
+ */
+export const tutorStopNotices = table(
+  'tutor_stop_notices',
+  {
+    id: text('id').primaryKey(),
+    stopId: text('stop_id').notNull(),
+    learner: text('learner').notNull(),
+    sessionId: text('session_id').notNull(),
+    sentAt: integer('sent_at').notNull(),
+  },
+  (t) => [index('tutor_stop_notices_learner_idx').on(t.learner, t.sentAt)],
+)
+
+/**
+ * A note a tutor leaves after a session (spec SOC-404 rule 1). Readable by the two sides of the
+ * session and nobody else; it is never inserted into a shared deck or course (rule 8).
+ */
+export const sessionNotes = table(
+  'session_notes',
+  {
+    id: text('id').primaryKey(),
+    sessionId: text('session_id').notNull(),
+    author: text('author').notNull(),
+    body: text('body').notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [index('session_notes_session_idx').on(t.sessionId, t.createdAt)],
+)
+
+/**
+ * A follow-up a tutor proposes after a session (spec SOC-404). `state` is visible to both sides and
+ * `declined` is a state of its own: folding it into "never proposed" would lose the record that
+ * stops a tutor proposing the same follow-up again. `task_id` is set only by an acceptance, so the
+ * planner holds nothing before the learner agrees (rule 3).
+ */
+export const sessionFollowups = table(
+  'session_followups',
+  {
+    id: text('id').primaryKey(),
+    sessionId: text('session_id').notNull(),
+    tutor: text('tutor').notNull(),
+    learner: text('learner').notNull(),
+    title: text('title').notNull(),
+    dueAt: integer('due_at'),
+    link: text('link'),
+    state: text('state').notNull().default('proposed'),
+    taskId: integer('task_id'),
+    createdAt: integer('created_at').notNull(),
+    decidedAt: integer('decided_at'),
+  },
+  (t) => [
+    index('session_followups_session_idx').on(t.sessionId, t.createdAt),
+    index('session_followups_learner_idx').on(t.learner, t.state),
   ],
 )
 
