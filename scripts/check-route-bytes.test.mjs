@@ -44,3 +44,32 @@ test('regressions fails a route only past both tolerances', () => {
     ['/small', '/new-heavy'],
   )
 })
+
+test('a new route is held to the median, and an absolute ceiling still wins when set', () => {
+  const rows = [
+    { route: '/a', bytes: 5000 * 1024 },
+    { route: '/b', bytes: 5100 * 1024 },
+    { route: '/c', bytes: 5200 * 1024 },
+    { route: '/new-normal', bytes: 5150 * 1024 },
+    { route: '/new-huge', bytes: 6000 * 1024 },
+  ]
+  const baseline = { routes: { '/a': 5000 * 1024, '/b': 5100 * 1024, '/c': 5200 * 1024 } }
+  // median 5100 KB + 2% = 5202 KB: /new-normal passes, /new-huge fails.
+  assert.deepEqual(
+    regressions(rows, baseline, { pct: 2, kb: 8 }).map((failure) => failure.route),
+    ['/new-huge'],
+  )
+  // An explicit absolute ceiling replaces the median rule.
+  assert.deepEqual(
+    regressions(rows, baseline, { pct: 2, kb: 8, newRouteKb: 5300 }).map(
+      (failure) => failure.route,
+    ),
+    ['/new-huge'],
+  )
+  assert.deepEqual(
+    regressions(rows, baseline, { pct: 2, kb: 8, newRouteKb: 5000 }).map(
+      (failure) => failure.route,
+    ),
+    ['/new-normal', '/new-huge'],
+  )
+})

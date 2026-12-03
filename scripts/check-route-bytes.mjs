@@ -39,8 +39,9 @@
  * Tolerance. A route fails when it grows by more than ROUTE_BYTES_TOLERANCE_PCT percent (default 2)
  * AND more than ROUTE_BYTES_TOLERANCE_KB kilobytes (default 8). Both must be exceeded, so a tiny
  * route does not fail on a rounding-level change and a big route cannot absorb a real import. A new
- * route over ROUTE_BYTES_NEW_ROUTE_KB (default 3000) fails as well, so a new page cannot arrive
- * already heavy without someone writing the number down.
+ * route is held to the median of the measured routes plus the same percent tolerance, so a page
+ * cannot arrive already heavy without someone writing the number down; ROUTE_BYTES_NEW_ROUTE_KB
+ * overrides that with an absolute ceiling.
  */
 import {
   mkdirSync,
@@ -146,18 +147,28 @@ export function packageBreakdown(startPath, outputs, base = WEB) {
   return Object.entries(packages).sort((a, b) => b[1] - a[1])
 }
 
-/** Regressions: routes over their recorded budget, by both the percent and the KB tolerance. */
-export function regressions(rows, baseline, { pct = 2, kb = 8, newRouteKb = 3000 } = {}) {
+/**
+ * Regressions: routes over their recorded budget, by both the percent and the KB tolerance.
+ *
+ * A route with no recorded bytes is held to the median of the measured routes plus the same percent
+ * tolerance, unless `newRouteKb` names an absolute ceiling. A fixed absolute limit was the first
+ * shape of this rule and it was wrong: this app's routes sit around 5.7 MB each, so a fixed 3000 KB
+ * ceiling failed every new route the day it was added, including a four-line page.
+ */
+export function regressions(rows, baseline, { pct = 2, kb = 8, newRouteKb = null } = {}) {
   const failures = []
+  const sorted = rows.map((row) => row.bytes).sort((a, b) => a - b)
+  const median = sorted.length ? sorted[Math.floor(sorted.length / 2)] : 0
+  const newLimit = newRouteKb === null ? median * (1 + pct / 100) : newRouteKb * 1024
   for (const row of rows) {
     const recorded = baseline.routes?.[row.route]
     if (recorded === undefined) {
-      if (row.bytes > newRouteKb * 1024) {
+      if (row.bytes > newLimit) {
         failures.push({
           route: row.route,
           kind: 'new-route-over-budget',
           bytes: row.bytes,
-          limit: newRouteKb * 1024,
+          limit: newLimit,
         })
       }
       continue
@@ -238,7 +249,9 @@ function main(argv) {
   const top = topIndex === -1 ? 10 : Number(argv[topIndex + 1]) || 10
   const pct = Number(process.env.ROUTE_BYTES_TOLERANCE_PCT ?? 2)
   const kb = Number(process.env.ROUTE_BYTES_TOLERANCE_KB ?? 8)
-  const newRouteKb = Number(process.env.ROUTE_BYTES_NEW_ROUTE_KB ?? 3000)
+  const newRouteKb = process.env.ROUTE_BYTES_NEW_ROUTE_KB
+    ? Number(process.env.ROUTE_BYTES_NEW_ROUTE_KB)
+    : null
 
   return measure().then(({ rows, esbuildVersion }) => {
     const baseline = existsSync(BASELINE)
