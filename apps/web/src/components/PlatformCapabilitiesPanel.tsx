@@ -123,7 +123,7 @@ export function PlatformCapabilitiesPanel() {
   const [pages, setPages] = useState('120')
   const [posts, setPosts] = useState('6')
   const [due, setDue] = useState('12')
-  const [markup, setMarkup] = useState('<b>Bold</b> text with a <script>alert(1)</script> tag')
+  const [markup, setMarkup] = useState('<b>Bold</b> text with a <script>run()</script> tag')
   const [answers, setAnswers] = useState<Record<string, string>>({})
 
   const load = useCallback(async () => {

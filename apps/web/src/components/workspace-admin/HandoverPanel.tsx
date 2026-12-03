@@ -157,7 +157,7 @@ export function HandoverPanel({ workspaceId, members, selfMemberId, t }: PanelPr
       {offerInvite ? <Callout tone="accent">{t('c8.ho.offerInvite')}</Callout> : null}
 
       <Panel title={t('c8.ho.title')}>
-        <p className="text-sm text-[var(--text-muted)]">{t('c8.ho.body')}</p>
+        <p className="text-sm text-tertiary">{t('c8.ho.body')}</p>
         <SelectField
           label={t('c8.ho.pick')}
           value={leavingId ?? ''}
@@ -172,7 +172,7 @@ export function HandoverPanel({ workspaceId, members, selfMemberId, t }: PanelPr
             </option>
           ))}
         </SelectField>
-        <p className="text-xs text-[var(--text-muted)]">{t('c8.ho.sources')}</p>
+        <p className="text-xs text-tertiary">{t('c8.ho.sources')}</p>
       </Panel>
 
       {leavingId === null ? (
@@ -201,9 +201,9 @@ export function HandoverPanel({ workspaceId, members, selfMemberId, t }: PanelPr
                       {item.blocking ? t('c8.ho.blocking') : t('c8.ho.advisory')}
                     </Badge>
                   </div>
-                  <p className="text-sm text-[var(--text-muted)]">{item.detail}</p>
+                  <p className="text-sm text-tertiary">{item.detail}</p>
                   {done ? (
-                    <p className="text-xs text-[var(--text-muted)]">
+                    <p className="text-xs text-tertiary">
                       {t('c8.ho.resolved', {
                         name:
                           members.find((member) => member.id === done.byMemberId)?.displayName ??

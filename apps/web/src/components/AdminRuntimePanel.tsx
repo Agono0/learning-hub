@@ -40,7 +40,7 @@ export function AdminRuntimePanel({ locale }: { locale: string }) {
 
   return (
     <Panel dir={dir} title={t('admin.runtime.title')}>
-      <p className="text-sm text-muted-foreground">{t('admin.runtime.intro')}</p>
+      <p className="text-sm text-tertiary">{t('admin.runtime.intro')}</p>
       {query.isPending ? (
         <Skeleton className="mt-3 h-24 w-full" />
       ) : query.isError ? (
@@ -48,7 +48,7 @@ export function AdminRuntimePanel({ locale }: { locale: string }) {
       ) : (
         <div className="mt-3 space-y-4">
           <dl className="grid grid-cols-2 gap-x-4 gap-y-2 text-sm">
-            <dt className="text-muted-foreground">{t('admin.runtime.version')}</dt>
+            <dt className="text-tertiary">{t('admin.runtime.version')}</dt>
             <dd>
               {query.data.schema.version} / {query.data.schema.registryVersion}
             </dd>
@@ -67,7 +67,7 @@ export function AdminRuntimePanel({ locale }: { locale: string }) {
                   <span dir="ltr">
                     {migration.id} {migration.name}
                   </span>
-                  <span className="text-muted-foreground" dir="ltr">
+                  <span className="text-tertiary" dir="ltr">
                     {migration.appliedAt.slice(0, 10)}
                   </span>
                 </li>
@@ -77,7 +77,7 @@ export function AdminRuntimePanel({ locale }: { locale: string }) {
           <section className="space-y-2">
             <h3 className="text-sm font-medium">{t('admin.runtime.pending')}</h3>
             {query.data.schema.pending.length === 0 ? (
-              <p className="text-sm text-muted-foreground">{t('admin.runtime.none')}</p>
+              <p className="text-sm text-tertiary">{t('admin.runtime.none')}</p>
             ) : (
               <ul className="space-y-1 text-sm">
                 {query.data.schema.pending.map((migration) => (

@@ -174,7 +174,7 @@ export function AlternateRoutesPanel({
                 {route.nodes.map((id, at) => (
                   <span key={`${id}-${at}`} className="flex items-center gap-1">
                     {at > 0 && <span aria-hidden="true">→</span>}
-                    <a className="text-accent underline" href={pageLink(id)}>
+                    <a className="text-ac-text underline" href={pageLink(id)}>
                       {route.titles[at]}
                     </a>
                   </span>

@@ -124,7 +124,7 @@ export function ManagedPolicyPanel({
           ) : null
         }
       >
-        <p className="text-sm text-[var(--text-muted)]">{t('c8.mp.body')}</p>
+        <p className="text-sm text-tertiary">{t('c8.mp.body')}</p>
         <table className="w-full text-sm">
           <thead>
             <tr>
@@ -151,13 +151,13 @@ export function ManagedPolicyPanel({
                       ? t('c8.mp.allowed')
                       : t('c8.mp.refused')}
                   </td>
-                  <td className="text-xs text-[var(--text-muted)]">{policyApplyTiming(key)}</td>
+                  <td className="text-xs text-tertiary">{policyApplyTiming(key)}</td>
                 </tr>
               )
             })}
           </tbody>
         </table>
-        <p className="text-xs text-[var(--text-muted)]">{t('c8.mp.existing')}</p>
+        <p className="text-xs text-tertiary">{t('c8.mp.existing')}</p>
       </Panel>
 
       <Panel title={t('c8.mp.sync')}>
@@ -212,8 +212,8 @@ export function ManagedPolicyPanel({
             ? t('c8.mp.install', { channel: effectiveUpdateChannel(userChoice, updatePolicy) })
             : t('c8.mp.installRefused', { channel: userChoice })}
         </p>
-        <p className="text-xs text-[var(--text-muted)]">{t('c8.mp.effect')}</p>
-        <p className="text-xs text-[var(--text-muted)]">
+        <p className="text-xs text-tertiary">{t('c8.mp.effect')}</p>
+        <p className="text-xs text-tertiary">
           {policyEffectPoint()} · {t('c8.mp.unenroll')}{' '}
           {unenrollSetting({ userChose: true, policyForced: true })}
         </p>
@@ -222,10 +222,10 @@ export function ManagedPolicyPanel({
       <Panel title={t('c8.mp.managedLine')}>
         <p className="text-sm">{t('c8.mp.organization')}</p>
         <p className="text-sm">{organizationEndpointAllowed() ? '—' : t('c8.mp.organization')}</p>
-        <p className="text-xs text-[var(--text-muted)]">
+        <p className="text-xs text-tertiary">
           {existingDataReadable() ? t('c8.mp.existing') : null}
         </p>
-        <ShieldHalf className="h-4 w-4 text-[var(--text-muted)]" aria-hidden />
+        <ShieldHalf className="h-4 w-4 text-tertiary" aria-hidden />
       </Panel>
     </div>
   )

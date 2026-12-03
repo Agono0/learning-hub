@@ -134,7 +134,7 @@ export function RestorePointsPanel({
           </Button>
         }
       >
-        <p className="text-sm text-[var(--text-muted)]">{t('c8.rp.body')}</p>
+        <p className="text-sm text-tertiary">{t('c8.rp.body')}</p>
         {row.newestAt === null ? (
           <p className="text-sm">{t('c8.rp.none')}</p>
         ) : (
@@ -153,17 +153,17 @@ export function RestorePointsPanel({
             ) : null}
           </div>
         )}
-        <p className="text-xs text-[var(--text-muted)]">{row.cadence}</p>
-        <p className="text-xs text-[var(--text-muted)]">{t('c8.rp.cadence')}</p>
-        <p className="text-xs text-[var(--text-muted)]">
+        <p className="text-xs text-tertiary">{row.cadence}</p>
+        <p className="text-xs text-tertiary">{t('c8.rp.cadence')}</p>
+        <p className="text-xs text-tertiary">
           {t('c8.rp.keep', { count: row.keepCount })}
         </p>
-        <p className="text-xs text-[var(--text-muted)]">
+        <p className="text-xs text-tertiary">
           {t('c8.rp.captures')}: {data.captures.join(', ')}
         </p>
-        <p className="text-xs text-[var(--text-muted)]">{data.excluded}</p>
+        <p className="text-xs text-tertiary">{data.excluded}</p>
         {data.downloadable === false ? (
-          <p className="text-xs text-[var(--text-muted)]">
+          <p className="text-xs text-tertiary">
             {t('c8.rp.kept')}: {data.keptAfterRestore?.note ?? '—'}
           </p>
         ) : null}

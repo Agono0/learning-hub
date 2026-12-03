@@ -101,7 +101,7 @@ export const transportApi: NotesTransferApi = {
     )
     return { jobId: res.job.id, report: res.report }
   },
-  async confirm(jobId, fingerprint, choice) {
+  confirm: async (jobId, fingerprint, choice) => {
     const res = await apiSend<ImportOutcome>(`/api/notes/import/${jobId}/confirm`, 'POST', {
       fingerprint,
       choice,

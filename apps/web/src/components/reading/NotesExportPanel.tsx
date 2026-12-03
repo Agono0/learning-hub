@@ -121,7 +121,7 @@ export function NotesExportPanel({ className }: { className?: string }) {
         </div>
       </div>
       {error ? (
-        <p className="mt-1 text-xs text-red-600" role="alert">
+        <p className="mt-1 text-xs text-danger-text" role="alert">
           {t(error)}
         </p>
       ) : null}

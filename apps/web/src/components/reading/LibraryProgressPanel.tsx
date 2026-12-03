@@ -166,7 +166,7 @@ export function LibraryProgressPanel({ className }: { className?: string }) {
   if (error) {
     return (
       <section className={className} role="alert">
-        <p className="text-sm text-red-600">{t(error)}</p>
+        <p className="text-sm text-danger-text">{t(error)}</p>
         <Button variant="secondary" className="mt-2" onClick={() => void load()}>
           {t('l6b.progress.retry')}
         </Button>

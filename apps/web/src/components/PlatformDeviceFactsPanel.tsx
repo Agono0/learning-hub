@@ -103,20 +103,20 @@ export function PlatformDeviceFactsPanel() {
         </Button>
       }
     >
-      <p className="text-sm text-muted-foreground">
+      <p className="text-sm text-tertiary">
         What the platform layer decided about this device, and the rule behind each decision. Read
         on the device; nothing here is stored or sent.
       </p>
 
       {facts === null ? (
-        <p className="text-sm text-muted-foreground">Reading the device…</p>
+        <p className="text-sm text-tertiary">Reading the device…</p>
       ) : (
         <dl className="grid gap-2 text-sm sm:grid-cols-2">
           {facts.map((fact) => (
             <div key={fact.key} className="flex flex-col gap-0.5">
-              <dt className="text-muted-foreground">{fact.label}</dt>
+              <dt className="text-tertiary">{fact.label}</dt>
               <dd>{fact.value}</dd>
-              <dd className="text-xs text-muted-foreground">{fact.rule}</dd>
+              <dd className="text-xs text-tertiary">{fact.rule}</dd>
             </div>
           ))}
         </dl>
@@ -139,7 +139,7 @@ export function PlatformDeviceFactsPanel() {
           ))}
         </select>
         {signals && isNarrow(signals.viewportPx) ? (
-          <span className="text-xs text-muted-foreground">
+          <span className="text-xs text-tertiary">
             Narrow window: secondary panels collapse before content.
           </span>
         ) : null}

@@ -51,14 +51,14 @@ export function PlatformBrowserPanel() {
         </Button>
       }
     >
-      <p className="text-sm text-muted-foreground">
+      <p className="text-sm text-tertiary">
         What the install and the extension do, and the rule behind each answer. Set the case below;
         nothing here installs anything, stores anything, or leaves the device.
       </p>
 
       <div className="grid gap-3 text-sm sm:grid-cols-3">
         <label className="flex flex-col gap-1">
-          <span className="text-muted-foreground">Visits</span>
+          <span className="text-tertiary">Visits</span>
           <input
             className="rounded border px-2 py-1"
             type="number"
@@ -74,7 +74,7 @@ export function PlatformBrowserPanel() {
           />
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-muted-foreground">Prompt dismissed, days ago</span>
+          <span className="text-tertiary">Prompt dismissed, days ago</span>
           <input
             className="rounded border px-2 py-1"
             type="number"
@@ -124,9 +124,9 @@ function FactList({ facts }: { facts: BrowserFact[] }) {
     <dl className="grid gap-2 text-sm sm:grid-cols-2">
       {facts.map((fact) => (
         <div key={fact.key} className="flex flex-col gap-0.5">
-          <dt className="text-muted-foreground">{fact.label}</dt>
+          <dt className="text-tertiary">{fact.label}</dt>
           <dd>{fact.value}</dd>
-          <dd className="text-xs text-muted-foreground">{fact.rule}</dd>
+          <dd className="text-xs text-tertiary">{fact.rule}</dd>
         </div>
       ))}
     </dl>
