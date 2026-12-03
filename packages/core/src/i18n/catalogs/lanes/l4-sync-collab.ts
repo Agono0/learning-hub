@@ -44,7 +44,8 @@ export const en: Record<string, string> = {
   // What the sync history costs on this device, and what can be done about it (LSYN-030).
   'nearby.historyStorage.title': 'Sync history',
   'nearby.historyStorage.line': '{events} events and {sessions} sessions kept on this device',
-  'nearby.historyStorage.recent': '{count} history entries added in the last {days} days',
+  'nearby.historyStorage.recent':
+    '{count, plural, one {# history entry} other {# history entries}} added in the last {days, plural, one {# day} other {# days}}',
   'nearby.historyStorage.attention': '{count} paired devices need attention',
   'nearby.historyStorage.gap':
     'A listener lost its place: the history was trimmed past its cursor.',
@@ -190,7 +191,7 @@ export const ar: Record<string, string> = {
     'لم تصل بعض التغييرات من أجهزتك الأخرى. سيلتقطها هذا الجهاز في المرة القادمة التي يزامن فيها.',
   'nearby.held.title': 'سجل لم يصل بعد',
   'nearby.held.waiting':
-    '{count, plural, zero {لا شيء بالانتظار} one {بانتظار عنصر واحد} two {بانتظار عنصرين} few {بانتظار # عناصر} many {بانتظار # عنصرًا} other {بانتظار # عنصر}}',
+    '{count, plural, zero {لا شيء بالانتظار} one {بانتظار عنصر واحد} two {بانتظار عنصرين} few {بانتظار # عناصر} many {بانتظار # عنصرٍ} other {بانتظار # عنصر}}',
   'nearby.held.none': 'لا شيء بالانتظار.',
   'nearby.held.check': 'تحقق الآن',
   'nearby.held.reason': 'السبب: {reason}',
@@ -203,7 +204,7 @@ export const ar: Record<string, string> = {
   'nearby.historyStorage.line':
     '{events, plural, zero {لا أحداث} one {حدث واحد} two {حدثان} few {# أحداث} many {# حدثًا} other {# حدث}} و{sessions, plural, zero {لا جلسات} one {جلسة واحدة} two {جلستان} few {# جلسات} many {# جلسة} other {# جلسة}} محفوظة على هذا الجهاز',
   'nearby.historyStorage.recent':
-    '{count, plural, zero {لا إدخالات في السجل} one {إدخال واحد في السجل} two {إدخالان في السجل} few {# إدخالات في السجل} many {# إدخالًا في السجل} other {# إدخال في السجل}} خلال آخر {days} يومًا',
+    '{count, plural, zero {لا إدخالات في السجل} one {إدخال واحد في السجل} two {إدخالان في السجل} few {# إدخالات في السجل} many {# إدخالًا في السجل} other {# إدخال في السجل}} خلال آخر {days, plural, zero {# يوم} one {يوم واحد} two {يومان} few {# أيام} many {# يومًا} other {# يوم}}',
   'nearby.historyStorage.attention':
     '{count, plural, zero {لا أجهزة مقترنة تحتاج إلى انتباه} one {جهاز مقترن واحد يحتاج إلى انتباه} two {جهازان مقترنان يحتاجان إلى انتباه} few {# أجهزة مقترنة تحتاج إلى انتباه} many {# جهازًا مقترنًا يحتاج إلى انتباه} other {# جهاز مقترن يحتاج إلى انتباه}}',
   'nearby.historyStorage.gap': 'فقد أحد المستمعين موضعه: تم تقليم السجل إلى ما بعد مؤشره.',
@@ -218,7 +219,7 @@ export const ar: Record<string, string> = {
   'nearby.historyStorage.clear.confirm': 'امسحه',
   'nearby.historyStorage.clear.cancel': 'أبقه',
   'nearby.preview.line':
-    'المزامنة الآن ستعرض {rows, plural, zero {لا صفوف} one {صفًا واحدًا} two {صفين} few {# صفوف} many {# صفًا} other {# صف}} في {tables, plural, zero {لا جداول} one {جدول واحد} two {جدولين} few {# جداول} many {# جدول} other {# جدول}}',
+    'المزامنة الآن ستعرض {rows, plural, zero {لا صفوف} one {صفًا واحدًا} two {صفين} few {# صفوف} many {# صفًا} other {# صف}} في {tables, plural, zero {لا جداول} one {جدول واحد} two {جدولين} few {# جداول} many {# جدولٍ} other {# جدولٍ}}',
   'nearby.subtitle':
     'اقرن جهازًا آخر لمزامنة المحتوى مباشرة عبر شبكتك المحلية. لا شيء يخرج من شبكة المنزل.',
   'nearby.loading': 'جارٍ تحميل الأجهزة',
