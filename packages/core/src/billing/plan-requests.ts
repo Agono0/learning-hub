@@ -27,8 +27,6 @@ export const PLAN_REQUEST_DECIDE_CAPABILITY = 'billing.manage'
  */
 export interface PriceFacts {
   currency: string | null
-  /** Decimal places `priceDifferenceMinor` and `prorationMinor` are stored in: 2 for USD, 0 for JPY. */
-  currencyExponent: number | null
   priceDifferenceMinor: number | null
   prorationMinor: number | null
   nextInvoiceDate: string | null
@@ -36,7 +34,6 @@ export interface PriceFacts {
 
 export const NO_PRICE_FACTS: PriceFacts = {
   currency: null,
-  currencyExponent: null,
   priceDifferenceMinor: null,
   prorationMinor: null,
   nextInvoiceDate: null,
