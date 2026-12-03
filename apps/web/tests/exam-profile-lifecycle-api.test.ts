@@ -45,7 +45,7 @@ function profile(name: string) {
     language: 'en',
     sourceNote: '',
     config: baseConfig,
-  })
+  }, { workspaceId: 'local' })
 }
 
 function sitting(profileId: number, profileVersion: number) {
@@ -71,7 +71,7 @@ describe('exam profiles list', () => {
   it('hides archived papers by default and lists them with ?archived=1', async () => {
     const active = profile('Active one')
     const gone = profile('Gone one')
-    db.examProfilesRepo.archiveExamProfile(gone.id)
+    db.examProfilesRepo.archiveExamProfile(gone.id, { workspaceId: 'local' })
 
     const activeRes = await L.GET(new Request('http://x/api/exam-profiles'))
     const activeBody = (await activeRes.json()) as { profiles: { id: number }[] }
@@ -119,7 +119,7 @@ describe('guarded delete route', () => {
     expect(body.error).toBe('Exam profile is in use')
     expect(body.references.attempts).toBe(1)
     expect(body.blockers).toEqual([{ key: 'attempts', count: 1 }])
-    expect(db.examProfilesRepo.getExamProfile(used.id)).not.toBeNull()
+    expect(db.examProfilesRepo.getExamProfile(used.id, { workspaceId: 'local' })).not.toBeNull()
   })
 
   it('deletes an unused paper, then 404s on a second try', async () => {
@@ -141,7 +141,7 @@ describe('guarded delete route', () => {
 describe('restore route', () => {
   it('brings an archived paper back to the active list', async () => {
     const p = profile('Come back')
-    db.examProfilesRepo.archiveExamProfile(p.id)
+    db.examProfilesRepo.archiveExamProfile(p.id, { workspaceId: 'local' })
     const res = await R.POST(
       new Request(`http://x/api/exam-profiles/${p.id}/restore`, { method: 'POST' }),
       ctx(p.id),

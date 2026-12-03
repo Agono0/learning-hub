@@ -70,11 +70,7 @@ const question = (cardId: number) => ({
 beforeAll(async () => {
   const db = await import('@learning-hub/db')
   const client = db.getDb()
-  const deckId = client
-    .insert(db.decks)
-    .values({ name: 'Practice probe' })
-    .returning()
-    .all()[0]!.id
+  const deckId = client.insert(db.decks).values({ name: 'Practice probe' }).returning().all()[0]!.id
   const addCard = (front: string, over: { suspended?: boolean; buryUntil?: string } = {}): number =>
     client
       .insert(db.cards)
@@ -97,14 +93,17 @@ beforeAll(async () => {
     deleted: 999_999,
   }
 
-  const profile = db.examProfilesRepo.createExamProfile({
-    nameEn: 'Practice',
-    nameAr: 'التدريب',
-    regionTag: 'any',
-    language: 'en',
-    sourceNote: '',
-    config: config as never,
-  })
+  const profile = db.examProfilesRepo.createExamProfile(
+    {
+      nameEn: 'Practice',
+      nameAr: 'التدريب',
+      regionTag: 'any',
+      language: 'en',
+      sourceNote: '',
+      config: config as never,
+    },
+    { workspaceId: 'local' },
+  )
   const paperOf = (cardIds: number[]) => ({
     seed: 1,
     order: ['s'],
@@ -153,10 +152,14 @@ beforeAll(async () => {
   ]
   closedId = add('submitted', mixed, mixedAnswers)
   runningId = add('running', mixed, mixedAnswers)
-  cleanId = add('submitted', [ids.reviewable, ids.right], [
-    wrong(ids.reviewable),
-    { cardId: ids.right, value: 0, savedAtMs: Date.parse(startedAt) + 1000 },
-  ])
+  cleanId = add(
+    'submitted',
+    [ids.reviewable, ids.right],
+    [
+      wrong(ids.reviewable),
+      { cardId: ids.right, value: 0, savedAtMs: Date.parse(startedAt) + 1000 },
+    ],
+  )
 
   R = await import('../src/server/handlers/exam-attempts/route')
 })

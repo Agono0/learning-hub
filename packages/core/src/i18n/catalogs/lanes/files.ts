@@ -190,6 +190,7 @@ import * as a18qt from './a18-quotes'
 import * as a18rs from './a18-resume'
 import * as c4b from './c4b-focus-long'
 import * as c4Scene from './c4-focus-scene'
+import * as a4KnowledgeLinks from './a4-knowledge-links'
 
 export const LANE_FILES = {
   't7-ambient-resurface': t7,
@@ -374,6 +375,7 @@ export const LANE_FILES = {
   'a18-resume': a18rs,
   'c4b-focus-long': c4b,
   'c4-focus-scene': c4Scene,
+  'a4-knowledge-links': a4KnowledgeLinks,
   'a16b-cognitive-forms': a16b,
   'l7c-chunks-notices': l7cChunksNotices,
   'l5v-vault-erase': l5v,
