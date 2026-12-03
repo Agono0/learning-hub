@@ -338,7 +338,25 @@ export function fluencyIllusionRisk(
 
   const techniqueShareLow =
     mix.totalMinutes > 0 ? Number((mix.lowUtilityMinutes / mix.totalMinutes).toFixed(3)) : null
-  const retrievalAdequacy = Math.min(1, measured.retrievalMinutes / 60)
+
+  // A learner with nothing recorded has no risk to score. Before this, the
+  // retrieval term alone put an empty learner at 0.35, which read as moderate.
+  if (techniqueShareLow === null && measured.retrievalMinutes === 0) {
+    return {
+      risk: 0,
+      techniqueShareLow: null,
+      retrievalAdequacy: 0,
+      label: 'low',
+      drivers: [
+        'Nothing recorded in this window — no self-reported minutes and no measured retrieval, so there is no risk to score yet.',
+      ],
+    }
+  }
+
+  // The floor is sixty minutes a week, scaled to the window the audit covers,
+  // so a three day window is not judged against a full week of retrieval.
+  const retrievalFloorMinutes = Math.max(1, Math.round((60 * behavior.windowDays) / 7))
+  const retrievalAdequacy = Math.min(1, measured.retrievalMinutes / retrievalFloorMinutes)
 
   let risk = 0
   if (techniqueShareLow !== null) {
@@ -354,7 +372,9 @@ export function fluencyIllusionRisk(
 
   risk += 0.35 * (1 - retrievalAdequacy)
   if (retrievalAdequacy < 0.25) {
-    drivers.push('Measured retrieval practice this week is under 15 minutes')
+    drivers.push(
+      `Measured retrieval practice is under a quarter of the ${retrievalFloorMinutes} minute floor for this ${behavior.windowDays} day window`,
+    )
   }
 
   const clamped = Number(Math.max(0, Math.min(1, risk)).toFixed(3))
@@ -413,9 +433,12 @@ export function auditSpacing(behavior: MeasuredBehavior, windowDays = 7): Spacin
     }
   }
 
+  // Divide by the days actually reported. A three day series judged against a
+  // seven day window could never reach a full active ratio.
+  const effectiveWindow = series.length < windowDays ? series.length : windowDays
   const activeFlags = series.map((m) => m > 0)
   const activeDays = activeFlags.filter(Boolean).length
-  const activeDayRatio = Number((activeDays / windowDays).toFixed(3))
+  const activeDayRatio = Number((activeDays / effectiveWindow).toFixed(3))
 
   // Gaps between consecutive active days (in days).
   const gaps: number[] = []
@@ -433,7 +456,7 @@ export function auditSpacing(behavior: MeasuredBehavior, windowDays = 7): Spacin
   const dayWeights = series.map((m) => m / totalMinutes)
   const centroid = dayWeights.reduce((a, w, i) => a + w * i, 0)
   const variance = dayWeights.reduce((a, w, i) => a + w * (i - centroid) ** 2, 0)
-  const spacingSpread = Number(Math.min(1, Math.sqrt(variance) / (windowDays / 3)).toFixed(3))
+  const spacingSpread = Number(Math.min(1, Math.sqrt(variance) / (effectiveWindow / 3)).toFixed(3))
 
   let verdict: SpacingAudit['verdict'] = 'spaced'
   let guidance =
@@ -473,6 +496,8 @@ export interface InterleavingAudit {
   switchRate: number
   /** Longest run of consecutive same-deck reviews */
   longestBlockRun: number
+  /** True when `longestBlockRun` is a same-deck pair count plus one, not a measured run */
+  runIsUpperBound: boolean
   /** Total reviews observed */
   totalReviews: number
   verdict: 'no_data' | 'blocked' | 'mostly_blocked' | 'interleaved' | 'well_interleaved'
@@ -490,6 +515,7 @@ export function auditInterleaving(behavior: MeasuredBehavior): InterleavingAudit
     return {
       switchRate: 0,
       longestBlockRun: 0,
+      runIsUpperBound: true,
       totalReviews,
       verdict: 'no_data',
       guidance:
@@ -523,6 +549,7 @@ export function auditInterleaving(behavior: MeasuredBehavior): InterleavingAudit
   return {
     switchRate,
     longestBlockRun,
+    runIsUpperBound: true,
     totalReviews,
     verdict,
     guidance,
@@ -540,7 +567,7 @@ export interface Substitution {
   /** Technique to grow */
   toId: string
   toLabel: string
-  /** Minutes to move per week */
+  /** Minutes to move over the audit window */
   minutesToMove: number
   /** Expected dividend delta if the swap is executed (points of 100) */
   dividendDelta: number
@@ -568,6 +595,17 @@ export function substitutionPlan(behavior: SelfReportedBehavior): Substitution[]
     'self_explanation',
   ]
 
+  // A target that already takes most of the minutes has no room to grow, so the
+  // plan moves to the best technique that still has headroom rather than always
+  // naming practice testing.
+  const headroomOf = (id: string) => {
+    const share = mix.shares.find((s) => s.id === id)
+    return 1 - (share ? share.share : 0)
+  }
+
+  // The plan is per audit window, which is not always a week.
+  const windowLabel = `min over ${behavior.windowDays} days`
+
   const substitutions: Substitution[] = []
   let movedMinutes = 0
 
@@ -578,7 +616,16 @@ export function substitutionPlan(behavior: SelfReportedBehavior): Substitution[]
       Math.max(0, mix.totalMinutes - movedMinutes - block.minutes * 0.2),
     )
     if (move < 5) continue
-    const targetId = highTargets.find((id) => id !== block.id) ?? 'practice_testing'
+    // Practice testing stays the first answer while it has room to grow. Only when
+    // it already takes half the minutes does the plan move to the next technique
+    // with headroom, so the advice is not "do more of what you already do".
+    const practiceShare = mix.shares.find((s) => s.id === 'practice_testing')?.share ?? 0
+    const targetId =
+      practiceShare < 0.5
+        ? 'practice_testing'
+        : (highTargets
+            .filter((id) => id !== block.id && id !== 'practice_testing')
+            .sort((a, b) => headroomOf(b) - headroomOf(a))[0] ?? 'practice_testing')
     const to = profileOf(targetId)
     movedMinutes += move
     const delta = (move * (to.utilityScore - from.utilityScore)) / mix.totalMinutes
@@ -591,12 +638,12 @@ export function substitutionPlan(behavior: SelfReportedBehavior): Substitution[]
       dividendDelta: Number(delta.toFixed(1)),
       how:
         targetId === 'practice_testing'
-          ? `Replace ${Math.round(move)} min/week of ${from.label.toLowerCase()} with closed-book retrieval: same material, recall first, check after.`
+          ? `Replace ${Math.round(move)} ${windowLabel} of ${from.label.toLowerCase()} with closed-book retrieval: same material, recall first, check after.`
           : targetId === 'distributed_practice'
-            ? `Re-cut ${Math.round(move)} min/week of ${from.label.toLowerCase()} into 3+ short spaced sessions across different days.`
+            ? `Re-cut ${Math.round(move)} ${windowLabel} of ${from.label.toLowerCase()} into 3+ short spaced sessions across different days.`
             : targetId === 'interleaved_practice'
-              ? `Shuffle ${Math.round(move)} min/week of ${from.label.toLowerCase()} across topics instead of single-topic blocks.`
-              : `Convert ${Math.round(move)} min/week of ${from.label.toLowerCase()} into why-questions and self-explanations of the same material.`,
+              ? `Shuffle ${Math.round(move)} ${windowLabel} of ${from.label.toLowerCase()} across topics instead of single-topic blocks.`
+              : `Convert ${Math.round(move)} ${windowLabel} of ${from.label.toLowerCase()} into why-questions and self-explanations of the same material.`,
     })
   }
 

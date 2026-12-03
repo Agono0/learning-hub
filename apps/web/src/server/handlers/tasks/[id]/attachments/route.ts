@@ -7,15 +7,17 @@
 import { z } from 'zod'
 import { createTaskAttachment, getTaskItem, listTaskAttachments } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { routeId, taskErrorResponse, taskNotFound, type IdContext } from '../../../tasks/_shared'
 
 /** GET /api/tasks/[id]/attachments. */
-export async function GET(_req: Request, ctx: IdContext) {
+export const GET = withRoute(async (req: Request, ctx: IdContext) => {
+  requirePrincipal(req)
   const id = await routeId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   if (!getTaskItem(id)) return taskNotFound()
   return Response.json({ attachments: listTaskAttachments(id) })
-}
+})
 
 const createSchema = z.object({
   type: z.enum(['file', 'url', 'command']),
@@ -25,6 +27,7 @@ const createSchema = z.object({
 
 /** POST /api/tasks/[id]/attachments — 201 with the row. */
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
+  requirePrincipal(req)
   const id = await routeId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   if (!getTaskItem(id)) return taskNotFound()

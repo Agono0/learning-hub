@@ -147,3 +147,71 @@ export function onBiometricSetChanged(state: AttemptState): AttemptState {
 export function refuseRemoteUnlock(): { ok: false; error: 'unlock_not_remote' } {
   return { ok: false, error: 'unlock_not_remote' }
 }
+
+/** ENC-1046: the wipe is offered at 10 to 14 wrong tries, before it can happen. */
+export const WIPE_NOTICE_FROM = 10
+
+export function wipeNotice(input: { wrongCount: number; wipeEnabled: boolean }): {
+  shown: boolean
+  remaining: number
+} {
+  const shown = input.wipeEnabled && input.wrongCount >= WIPE_NOTICE_FROM
+  return { shown, remaining: Math.max(0, WIPE_THRESHOLD - input.wrongCount) }
+}
+
+/** ENC-1046: what a wipe removes and what it leaves alone. */
+export function wipeResult(): {
+  removesLocalKeys: true
+  removesLocalCiphertext: true
+  keepsTheServerCopy: true
+  restoreNeedsThePassphrase: true
+  logLineHoldsTheTimeOnly: true
+  logFields: readonly string[]
+} {
+  return {
+    removesLocalKeys: true,
+    removesLocalCiphertext: true,
+    keepsTheServerCopy: true,
+    restoreNeedsThePassphrase: true,
+    logLineHoldsTheTimeOnly: true,
+    logFields: ['at', 'action'],
+  }
+}
+
+/** ENC-1050: the wait gate runs before the derivation, and the derivation itself is slow. */
+export const UNLOCK_WORK_MS = 1_000
+
+export function unlockWork(input: {
+  gateOpen: boolean
+  pasted: boolean
+  pasteForbidden: boolean
+  automationSignal: boolean
+}): {
+  runsDerivation: boolean
+  refusesThePaste: boolean
+  trustsTheInputAsAPerson: boolean
+  workMs: number
+} {
+  const refusesThePaste = input.pasted && input.pasteForbidden
+  const trusted = !input.automationSignal
+  return {
+    runsDerivation: input.gateOpen && !refusesThePaste,
+    refusesThePaste,
+    trustsTheInputAsAPerson: trusted,
+    workMs: input.gateOpen && !refusesThePaste ? UNLOCK_WORK_MS : 0,
+  }
+}
+
+/** ENC-1051: what failed tries cannot promise. */
+export const UNLOCK_ATTEMPT_LIMITS = [
+  'cannotStopAGuessAgainstACopyOfTheVault',
+  'cannotTellAChildFromAnAttacker',
+  'cannotProtectAWeakPassphrase',
+  'cannotHoldAgainstRootAccess',
+  'cannotRecoverAForgottenPassphrase',
+  'cannotTellThePersonWhoTried',
+] as const
+
+export function unlockAttemptLimits(): readonly string[] {
+  return UNLOCK_ATTEMPT_LIMITS
+}

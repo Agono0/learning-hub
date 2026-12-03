@@ -11,6 +11,7 @@
 import { z } from 'zod'
 import { undoCardReview, UndoConflictError } from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 /** ISO-8601 timestamp as produced by Date.toISOString() (any parseable ISO is accepted). */
 const isoTimestamp = z
@@ -38,6 +39,7 @@ const undoBodySchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, undoBodySchema)
   if (body.preReview.id !== body.cardId) {
     throw new ApiError(400, 'preReview.id must match cardId')

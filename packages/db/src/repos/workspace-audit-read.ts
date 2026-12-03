@@ -24,10 +24,15 @@ import {
   type AuditRow,
   type Viewer,
 } from '@learning-hub/core/access/index'
-import { resolveRoleCapabilities, type BuiltinRole } from '@learning-hub/core/workspace'
 import { getDb, type LearningHubDB } from '../index'
 import { ValidationError } from '../review-service'
-import { workspaceAuditLog, workspaceMembers, workspaceRoles, workspaces } from '../schema'
+import { workspaceAuditLog, workspaces } from '../schema'
+import {
+  appendAuditEvent,
+  auditRetentionDays,
+  loadMemberCapabilities,
+  recordDenial,
+} from './workspace-audit-trail'
 
 /** Rows read per request, after the range is applied in SQL. A larger log is cut and says so. */
 export const AUDIT_SCAN_LIMIT = 50_000
@@ -47,33 +52,22 @@ export function resolveAuditViewer(
   memberId: string | null | undefined,
   opts: { db?: LearningHubDB } = {},
 ): Viewer {
-  const db = opts.db ?? getDb()
-  if (!memberId) return { memberId: null, canReadAll: false }
-  const m = db
-    .select()
-    .from(workspaceMembers)
-    .where(and(eq(workspaceMembers.workspaceId, workspaceId), eq(workspaceMembers.id, memberId)))
-    .all()[0]
-  if (!m || m.removedAt || m.state !== 'active') return { memberId: null, canReadAll: false }
-  let base: BuiltinRole | null = null
-  let caps: readonly string[] | undefined
-  if ((['owner', 'admin', 'editor', 'commenter', 'viewer'] as string[]).includes(m.role)) {
-    base = m.role as BuiltinRole
-  } else {
-    const custom = db.select().from(workspaceRoles).where(eq(workspaceRoles.id, m.role)).all()[0]
-    if (custom && custom.workspaceId === workspaceId) {
-      base = custom.baseRole as BuiltinRole
-      caps = custom.capabilities
-    }
-  }
-  const held = base ? resolveRoleCapabilities({ baseRole: base, capabilities: caps }) : []
-  return { memberId: m.id, canReadAll: held.includes('audit.read') }
+  const who = loadMemberCapabilities(workspaceId, memberId, opts)
+  return { memberId: who.memberId, canReadAll: who.capabilities.includes('audit.read') }
+}
+
+/** A stored row as the screen and export see it: no hash, and client details only for admins. */
+function toAuditRow(r: typeof workspaceAuditLog.$inferSelect, canReadAll: boolean): AuditRow {
+  const { prevHash: _prevHash, clientMetaJson, ...rest } = r
+  void _prevHash
+  return (canReadAll ? { ...rest, clientMeta: clientMetaJson } : rest) as AuditRow
 }
 
 function loadRows(
   db: LearningHubDB,
   workspaceId: string,
   range: { from: string; to: string },
+  canReadAll: boolean,
 ): { rows: AuditRow[]; truncated: boolean } {
   const rows = db
     .select()
@@ -87,9 +81,14 @@ function loadRows(
     )
     .orderBy(desc(workspaceAuditLog.at))
     .limit(AUDIT_SCAN_LIMIT + 1)
-    .all() as AuditRow[]
+    .all()
   const truncated = rows.length > AUDIT_SCAN_LIMIT
-  return { rows: truncated ? rows.slice(0, AUDIT_SCAN_LIMIT) : rows, truncated }
+  return {
+    rows: (truncated ? rows.slice(0, AUDIT_SCAN_LIMIT) : rows).map((r) =>
+      toAuditRow(r, canReadAll),
+    ),
+    truncated,
+  }
 }
 
 export interface AuditQuery {
@@ -99,6 +98,8 @@ export interface AuditQuery {
   cursor?: string
   limit?: number
   retentionDays?: number
+  /** The self view (PRM-046 rule 2): never the full log, and no client details, even for an admin. */
+  selfOnly?: boolean
 }
 
 export function queryWorkspaceAudit(
@@ -107,8 +108,14 @@ export function queryWorkspaceAudit(
 ) {
   const db = opts.db ?? getDb()
   const nowMs = opts.nowMs ?? Date.now()
-  const viewer = resolveAuditViewer(q.workspaceId, q.viewerMemberId, { db })
-  const range = clampRange(q.filter?.from, q.filter?.to, q.retentionDays ?? 90, nowMs)
+  const resolved = resolveAuditViewer(q.workspaceId, q.viewerMemberId, { db })
+  const viewer = q.selfOnly ? { ...resolved, canReadAll: false } : resolved
+  const range = clampRange(
+    q.filter?.from,
+    q.filter?.to,
+    q.retentionDays ?? auditRetentionDays(q.workspaceId, { db }),
+    nowMs,
+  )
   if (range.inverted) {
     return {
       rows: [] as AuditRow[],
@@ -120,7 +127,7 @@ export function queryWorkspaceAudit(
       range,
     }
   }
-  const loaded = loadRows(db, q.workspaceId, range)
+  const loaded = loadRows(db, q.workspaceId, range, viewer.canReadAll)
   const inRange = visibleRows(loaded.rows, viewer).sort(compareAudit)
   const filtered = inRange.filter((r) =>
     matchesFilter(r, { ...q.filter, from: undefined, to: undefined }),
@@ -155,29 +162,48 @@ export function exportWorkspaceAudit(
   const nowMs = opts.nowMs ?? Date.now()
   const viewer = resolveAuditViewer(input.workspaceId, input.viewerMemberId, { db })
   if (!viewer.canReadAll || !viewer.memberId) {
+    // A member who is refused an export is a sensitive denial (PRM-047); a non-member leaves nothing.
+    const who = loadMemberCapabilities(input.workspaceId, input.viewerMemberId, { db })
+    if (who.active && who.memberId) {
+      recordDenial(
+        {
+          workspaceId: input.workspaceId,
+          actor: who.memberId,
+          capabilityId: 'audit.read',
+          resolvedRole: who.role,
+          decisionSource: 'workspace_role',
+          kind: 'action',
+          target: input.workspaceId,
+        },
+        { db, nowMs },
+      )
+    }
     throw new ValidationError('your role does not include "audit.read"')
   }
-  const range = clampRange(input.filter?.from, input.filter?.to, input.retentionDays ?? 90, nowMs)
+  const range = clampRange(
+    input.filter?.from,
+    input.filter?.to,
+    input.retentionDays ?? auditRetentionDays(input.workspaceId, { db }),
+    nowMs,
+  )
   const loaded = range.inverted
     ? { rows: [], truncated: false }
-    : loadRows(db, input.workspaceId, range)
+    : loadRows(db, input.workspaceId, range, true)
   const rows = loaded.rows
     .filter((r) => matchesFilter(r, { ...input.filter, from: undefined, to: undefined }))
     .sort(compareAudit)
   const size = checkExportSize(rows.length)
   if (!size.ok) throw new ValidationError(`range_too_large: at most ${size.max} rows per export`)
   const exportedAt = new Date(nowMs).toISOString()
-  db.insert(workspaceAuditLog)
-    .values({
-      workspaceId: input.workspaceId,
-      actor: viewer.memberId,
-      action: 'audit.exported',
-      target: input.workspaceId,
-      oldValue: null,
-      newValue: { format: input.format, rows: rows.length, from: range.from, to: range.to },
-      at: exportedAt,
-    })
-    .run()
+  appendAuditEvent(db, {
+    workspaceId: input.workspaceId,
+    actor: viewer.memberId,
+    action: 'audit.exported',
+    target: input.workspaceId,
+    oldValue: null,
+    newValue: { format: input.format, rows: rows.length, from: range.from, to: range.to },
+    at: exportedAt,
+  })
   return {
     body: input.format === 'csv' ? exportCsv(rows) : exportJson(rows, exportedAt),
     rows: rows.length,
