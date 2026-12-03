@@ -194,6 +194,19 @@ export default function DiagnosticsPage() {
             <span className="text-xs text-tertiary">{capacityLine}</span>
           </Link>
         </li>
+        <li>
+          <Link
+            className="flex h-full flex-col gap-2 rounded-2xl border border-neutral-200 p-4 hover:border-neutral-300 dark:border-(--hub-border)"
+            href="/diagnostics/verify"
+          >
+            <span className="flex items-center gap-2 text-sm font-semibold text-strong">
+              <ListChecks className="h-4 w-4 text-ac-text" aria-hidden />
+              {t('diagnostics.verify.title')}
+              <ArrowRight className="ms-auto h-4 w-4 text-tertiary rtl:-scale-x-100" aria-hidden />
+            </span>
+            <span className="text-sm text-secondary">{t('diagnostics.verify.subtitle')}</span>
+          </Link>
+        </li>
       </ul>
 
       <p className="text-xs text-tertiary">{t('diagnostics.hub.note')}</p>
