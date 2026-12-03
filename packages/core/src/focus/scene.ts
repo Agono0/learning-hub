@@ -154,8 +154,7 @@ export function focusScene(input: FocusSceneInput): FocusScene {
       live: a11y.live,
       scale,
       secondsStyle: secondsUpdateStyle(input.reducedMotion),
-      analogueAlt:
-        format === 'analogue' && text !== null ? analogueTextAlternative(text) : null,
+      analogueAlt: format === 'analogue' && text !== null ? analogueTextAlternative(text) : null,
       contrastHolds: contrastOk(input.clockContrastRatio),
     },
     brightness,

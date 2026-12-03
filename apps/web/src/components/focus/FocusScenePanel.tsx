@@ -108,7 +108,7 @@ export function FocusScenePanel({ session, secondsLeft }: FocusScenePanelProps) 
 
   const scene = focusScene({
     deviceTime: now,
-    clockOverride: clockChoice === 'off' ? null : (clockChoice as ClockFormat),
+    clockOverride: clockChoice as ClockFormat,
     workspaceFormat: locale.startsWith('ar') ? 'digital-12' : 'digital-24',
     numerals: numerals === 'arab' ? 'arabic' : 'latin',
     textScale: 1,
@@ -162,7 +162,10 @@ export function FocusScenePanel({ session, secondsLeft }: FocusScenePanelProps) 
     <section
       className={`${GLASS} space-y-4 p-4`}
       onPointerMove={() => {
-        lastTouch.current = Date.now()
+        // One restore window at a time: a pointer move every frame must not re-render every frame.
+        const nowMs = Date.now()
+        if (lastTouch.current !== null && nowMs - lastTouch.current < 1000) return
+        lastTouch.current = nowMs
         setTick((n) => n + 1)
       }}
       aria-labelledby="focus-scene-title"
@@ -228,7 +231,9 @@ export function FocusScenePanel({ session, secondsLeft }: FocusScenePanelProps) 
                   : 'border-neutral-200 text-tertiary dark:border-(--hub-border)'
               }`}
             >
-              {t(`c4.scene.clock.${format === 'digital-24' ? 'digital24' : format === 'digital-12' ? 'digital12' : format}`)}
+              {t(
+                `c4.scene.clock.${format === 'digital-24' ? 'digital24' : format === 'digital-12' ? 'digital12' : format}`,
+              )}
             </button>
           ))}
         </div>
