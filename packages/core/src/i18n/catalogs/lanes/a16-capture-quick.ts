@@ -4,6 +4,17 @@
  */
 // capture.detect.fileTooLarge is owned by a16-capture-clipper; not redefined here.
 export const en: Record<string, string> = {
+  'capture.dictation.deviceUnavailable': 'No microphone was found. Type instead.',
+  'capture.dictation.leavesDevice':
+    'Browser speech may send your voice to your browser\u2019s speech service.',
+  'capture.dictation.listening': 'Listening\u2026',
+  'capture.dictation.noService': 'Speech recognition stopped. Try again, or type instead.',
+  'capture.dictation.nothingHeard': 'Nothing heard. Try again, or type instead.',
+  'capture.dictation.permissionDenied':
+    'Microphone access is off. Turn it on in your browser settings, or type instead.',
+  'capture.dictation.start': 'Dictate',
+  'capture.dictation.trimmed': 'Cut to {limitChars} characters. {removedChars} were not added.',
+  'capture.dictation.unsupported': 'Dictation is not available in this browser. Type instead.',
   'capture.digest.sentence':
     '{total} items waiting in your inbox, the oldest {oldestDays} days old.',
   'capture.draft.restored': 'Your unsent draft is back.',
@@ -20,6 +31,17 @@ export const en: Record<string, string> = {
 }
 
 export const ar: Record<string, string> = {
+  'capture.dictation.deviceUnavailable': 'لم يُعثر على ميكروفون. اكتب بدلًا منه.',
+  'capture.dictation.leavesDevice':
+    'قد يرسل التعرف الصوتي في المتصفح صوتك إلى خدمة التعرف الصوتي الخاصة بالمتصفح.',
+  'capture.dictation.listening': 'يستمع…',
+  'capture.dictation.noService': 'توقف التعرف على الكلام. أعد المحاولة، أو اكتب بدلًا منه.',
+  'capture.dictation.nothingHeard': 'لم يُسمع شيء. أعد المحاولة، أو اكتب بدلًا منه.',
+  'capture.dictation.permissionDenied':
+    'إذن الميكروفون مغلق. افتحه من إعدادات المتصفح، أو اكتب بدلًا منه.',
+  'capture.dictation.start': 'إملاء',
+  'capture.dictation.trimmed': 'قُصّ إلى {limitChars} حرفًا. لم تُضف {removedChars} حرفًا.',
+  'capture.dictation.unsupported': 'الإملاء غير متاح في هذا المتصفح. اكتب بدلًا منه.',
   'capture.digest.sentence': '{total} عنصرًا في صندوقك، أقدمها عمره {oldestDays} يومًا.',
   'capture.draft.restored': 'عادت مسودتك غير المرسلة.',
   'capture.enrich.pending': 'جارٍ إحضار تفاصيل {rawValue}.',
