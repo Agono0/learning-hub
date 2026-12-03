@@ -14,12 +14,17 @@
  *   e - c in Arabic, right to left.
  *   f - d in the dark theme.
  *
+ * The pictures are taken at 2x device scale. Arabic at 1x loses the dot under a
+ * beh (شبكة reads as شكة once the raster is downscaled), and a reader of the
+ * image then reports a typo the source does not have.
+ *
  * What it does not prove: the route's own wiring (which query feeds `session`), and the app's real
  * stylesheet is compiled separately by `render-focus-lock-css.mts`.
  *
  *   npx tsx apps/web/scripts/render-focus-lock.tsx
  *   npx tsx apps/web/scripts/render-focus-lock-css.mts
  *   google-chrome --headless=new --disable-gpu --no-sandbox --hide-scrollbars \
+ *     --force-device-scale-factor=2 \
  *     --screenshot=/downloads/focus-lock-a-own-device.png --window-size=900,700 \
  *     file:///tmp/focus-lock-a.html
  */
