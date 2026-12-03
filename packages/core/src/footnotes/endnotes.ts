@@ -8,6 +8,7 @@
  */
 
 import { westernDigit } from '../i18n/arabic-text'
+import type { FootnoteDocument } from './types'
 
 export interface Marker {
   id: string
@@ -76,4 +77,47 @@ export function missingMarkerNotice(
 ): { key: 'l6.footnotes.missing'; count: number } | null {
   const count = links.filter((link) => link.broken).length
   return count === 0 ? null : { key: 'l6.footnotes.missing', count }
+}
+
+
+/**
+ * FTR-002 endnotes as the reader prints them: the note's own label kept (a note numbered ٤ in the book
+ * is note four), shown in the reader's numeral set, with the offset of its marker for the way back.
+ * A note whose marker is gone still prints, with no return link rather than a wrong one.
+ */
+export interface EndnoteEntry {
+  label: string
+  /** The label as printed, in the reader's numeral set. */
+  display: string
+  text: string
+  /** Where the return link goes: the marker's offset in the body. */
+  returnTo: number | null
+}
+
+
+/** FTR-002 rule 5: the numeral set follows the reader, not the document. */
+export function displayLabel(label: string, numerals: 'latn' | 'arab'): string {
+  if (numerals === 'latn') return label
+  if (!/^\d+$/.test(label)) return label
+  return label.replace(/[0-9]/g, (digit) => ARABIC_INDIC[Number(digit)]!)
+}
+
+export function endnotes(
+  doc: FootnoteDocument,
+  numerals: 'latn' | 'arab' = 'latn',
+): EndnoteEntry[] {
+  const markerAt = new Map<string, number>()
+  for (const marker of doc.markers) if (!markerAt.has(marker.label)) markerAt.set(marker.label, marker.at)
+  return doc.notes.map((note) => ({
+    label: note.label,
+    display: displayLabel(note.label, numerals),
+    text: note.text,
+    returnTo: markerAt.get(note.label) ?? null,
+  }))
+}
+
+/** FTR-002 rule 3: numbering is the document's, never renumbered by position. */
+export function numberingPreserved(doc: FootnoteDocument): boolean {
+  const labels = doc.notes.map((n) => n.label)
+  return new Set(labels).size === labels.length
 }

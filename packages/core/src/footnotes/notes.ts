@@ -12,6 +12,7 @@ import {
   findFootnoteRefs,
   parseFootnoteDefinitionLine,
 } from '../blocks/footnotes'
+import { findMarkers } from './parse'
 
 export interface NumberedNote {
   label: string
@@ -97,4 +98,45 @@ export function toMarkdownFootnotes(doc: string): string {
 /** The side a marker sits on: right in a right to left note, left otherwise. */
 export function markerSide(direction: 'rtl' | 'ltr'): 'right' | 'left' {
   return direction === 'rtl' ? 'right' : 'left'
+}
+
+
+/**
+ * FTR-005 in the reader's own numbering: the notes a body's markers point at, renumbered from one in
+ * the order the markers appear, so moving a paragraph renumbers without anyone renumbering by hand.
+ * A marker with no note is skipped rather than printed empty; `parse` counts it as missing.
+ */
+export function renumber(
+  body: string,
+  notes: ReadonlyMap<string, string>,
+): { label: string; text: string }[] {
+  const seen = new Set<string>()
+  const out: { label: string; text: string }[] = []
+  for (const marker of findMarkers(body)) {
+    if (seen.has(marker.label)) continue
+    seen.add(marker.label)
+    const text = notes.get(marker.label)
+    if (text === undefined) continue
+    out.push({ label: String(out.length + 1), text })
+  }
+  return out
+}
+
+/** FTR-005 rule 4: deleting a marker takes its note with it and leaves the rest numbered. */
+export function afterDeletingMarker(
+  body: string,
+  label: string,
+  notes: ReadonlyMap<string, string>,
+): { label: string; text: string }[] {
+  const cleaned = new Map(notes)
+  cleaned.delete(label)
+  return renumber(body, cleaned)
+}
+
+/** FTR-005 rule 1: the next label a new marker gets, which is one past the highest in the body. */
+export function nextLabel(body: string): string {
+  const numbers = findMarkers(body)
+    .map((m) => Number(m.label))
+    .filter((n) => Number.isInteger(n) && n > 0)
+  return String((numbers.length > 0 ? Math.max(...numbers) : 0) + 1)
 }
