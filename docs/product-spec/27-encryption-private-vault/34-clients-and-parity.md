@@ -55,7 +55,7 @@ The vault runs in a browser, a native app, a CLI and an extension, and they are 
   - [ ] The bot parity test exists.
 - **Test plan:** UI tests over the public routes, a handler test for the bot case.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: `apps/web/src/app/(public)/` does not exist (the router is `apps/web/app/`, with no route group), and no page states that a client cannot hold the key.
 - **Arabic and RTL:** The line is Arabic and says the page is published.
 
 ### ENC-332 Security features are not per client

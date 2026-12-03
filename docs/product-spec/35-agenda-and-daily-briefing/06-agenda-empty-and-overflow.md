@@ -22,7 +22,7 @@
   - [ ] With a failed request the done message is not shown.
 - **Test plan:** Existing unit test for `[]`; new component test for the card with `agenda: []`.
 - **Sources:** `packages/core/tests/agenda.test.ts` (read), `apps/web/src/components/dashboard/NextUpCard.tsx` (read), `apps/web/src/components/dashboard/TodayHero.tsx` (read), `apps/web/app/page.tsx` (read, error and loading branches).
-- **Baseline:** [~] empty array and hero fallback exist in `TodayHero.tsx`; the card renders nothing in `NextUpCard.tsx`.
+- **Baseline:** [x] `NextUpCard.tsx` renders the done message for an empty agenda and stays silent when facts were degraded. (Old baseline: empty array and hero fallback exist in `TodayHero.tsx`; the card renders nothing in `NextUpCard.tsx`.)
 - **Arabic and RTL:** The done message needs an Arabic string once the copy exists. Layout uses flex, which mirrors under `dir="rtl"`.
 
 ### AGD-111 Row count under the handler and the "more after this" label
@@ -47,5 +47,5 @@
   - [ ] With 10 exams passed straight to `buildAgenda`, 10 exam rows come back, documenting that the cap is the caller's.
 - **Test plan:** Component test for the label; unit test for the uncapped builder.
 - **Sources:** `apps/web/src/server/handlers/dashboard/route.ts` (read, `.limit(3)` and `.limit(2)`), `apps/web/src/components/dashboard/NextUpCard.tsx` (read), `packages/core/src/agenda.ts` (read).
-- **Baseline:** [~] label implemented in `NextUpCard.tsx`; no list view and no builder cap.
+- **Baseline:** [x] label and list view in `NextUpCard.tsx` both read `agendaMoreCount`; the builder is uncapped on purpose and the cap lives in the handler query, pinned by `next-up-card.test.ts`.
 - **Arabic and RTL:** The label contains a number inside text. In RTL the number stays in Western digits as shipped; see AGD-115.

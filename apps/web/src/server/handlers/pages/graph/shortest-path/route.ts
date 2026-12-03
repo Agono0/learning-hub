@@ -27,8 +27,8 @@ const querySchema = z
   .strict()
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
-  const workspaceId = pageScope(req)
+  requirePrincipal(req, { allowMember: true })
+  const workspaceId = pageScope(req, 'content.read')
   const query = readQuery(req, querySchema)
   const graph = storedLinkGraph(workspaceId)
   const titles = new Map(graph.nodes.map((node) => [node.id, node.title]))

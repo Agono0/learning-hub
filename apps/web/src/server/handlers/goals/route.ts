@@ -5,10 +5,11 @@ import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
 /** GET /api/goals — WOOP goals, newest first. */
-export async function GET() {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const rows = listGoals()
   return Response.json({ goals: rows })
-}
+})
 
 const createGoalSchema = z.object({
   wish: z.string().optional(),

@@ -2,6 +2,8 @@
 
 The vault stores secrets the learner needs for study: exam portal logins, a school account, recovery codes, a card for a paid course, an identity number. It is a local store, encrypted per item, unlocked by the app lock secret. No vault exists in the repo today; `packages/core/src/focus-lock/pin.ts` provides the PIN record this folder builds on.
 
+**Citation check, 2026-12-02, main d1fefbaea:** 1 ticked entry in this file cite a path that does not resolve. Each is flagged in place under its Baseline line with what was checked and what the code actually does; no claim is corrected or deleted and every acceptance box is untouched.
+
 ### ENC-030 Vault item model and kinds
 
 - **Parent / sub-features:** children ENC-034 (fields per kind), ENC-032 (encryption), ENC-033 (search)
@@ -25,7 +27,7 @@ The vault stores secrets the learner needs for study: exam portal logins, a scho
   - [ ] The item cap is enforced.
 - **Test plan:** unit (kind validation, cap), db test (column contents are not plaintext), UI (grouping), manual script (create one item per kind).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no vault table or page.
+- **Baseline:** `[~]` the shapes exist: `packages/core/src/vault/types.ts` holds `VaultFile`, `VaultExportPage`, `VaultExportCanvas` and `VAULT_FRONTMATTER_KEYS`, and the vault rows live in `packages/db/src/repos/vault.ts`. Not verified in this read: the item-kind list itself and the page that shows it.
 - **Arabic and RTL:** Titles may be Arabic and sort by locale collation; field labels are translated while the values keep their own direction.
 
 ### ENC-031 Vault unlock states
@@ -51,7 +53,7 @@ The vault stores secrets the learner needs for study: exam portal logins, a scho
   - [ ] The locked state shows no field value.
 - **Test plan:** unit (state machine), UI (four states), manual script (reload while unlocked).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no vault.
+- **Baseline:** `[~]` the pieces exist but not a named state model: attempt gating is in `packages/core/src/private-vault/unlock-attempts.ts` and key handling in `private-vault/vault-key.ts` (`CreatedVault`, `WrappedVaultKey`). A single unlock-state machine was not found in this read, and that is the missing part.
 - **Arabic and RTL:** The unlock screen is centered in both directions and the attempt counter uses locale digits.
 
 ### ENC-032 Per-item encryption with a wrapped data key
@@ -77,7 +79,7 @@ The vault stores secrets the learner needs for study: exam portal logins, a scho
   - [ ] A bad wrapped key reads as not set up.
 - **Test plan:** unit (wrap and unwrap, blob moved to another item fails), db test (no plaintext), UI (setup state), manual script (change the PIN and open the vault).
 - **Sources:** our design; the wrapped-key pattern follows the layered-key model in research `../research/encryption-local-first-E1.md` section 10, which is a proposal there and a design here.
-- **Baseline:** `[ ]` no data key or wrapping.
+- **Baseline:** `[~]` `packages/core/src/private-vault/vault-key.ts` holds `VAULT_KEY_BYTES` 32, `NONCE_BYTES` 12, `SALT_BYTES` 16, `MIN_ITERATIONS`, `WrappedVaultKey` and `SealedItem`. Not verified in this read: whether each item gets its own data key wrapped by the vault key, which is what this entry asks for.
 - **Arabic and RTL:** No key text is shown; the settings sentence is translated.
 
 ### ENC-033 Vault search runs only when unlocked
@@ -103,7 +105,7 @@ The vault stores secrets the learner needs for study: exam portal logins, a scho
   - [ ] Arabic normalization is applied.
 - **Test plan:** unit (normalization, index lifetime), db test (no index table), UI (result chips), benchmark (2,000 items).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no vault search.
+- **Baseline:** `[ ]` accurate: there is no vault search module in `packages/core/src/vault` (no `search.ts`), so search over the vault does not exist yet.
 - **Arabic and RTL:** The normalization table is shared with the app search in PRM-034, so both find the same Arabic spellings.
 
 ### ENC-034 Field validation per kind
@@ -129,7 +131,7 @@ The vault stores secrets the learner needs for study: exam portal logins, a scho
   - [ ] Invalid items produce no blob.
 - **Test plan:** unit (bounds at each edge, duplicate codes), UI (field errors), manual script (paste a card number with spaces).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no vault.
+- **Baseline:** `[ ]` not located in this read: no per-kind field validation was found in `packages/core/src/vault`. This line says where the read looked, not that nothing anywhere validates.
 - **Arabic and RTL:** Card and id fields are LTR; the holder and issuer fields accept Arabic; error sentences are translated and never include the typed value.
 
 ### ENC-035 Copying a secret to the clipboard
@@ -155,7 +157,7 @@ The vault stores secrets the learner needs for study: exam portal logins, a scho
   - [ ] No toast shows the value.
 - **Test plan:** unit (timer and comparison), UI (countdown chip), manual script (copy, paste in another app, wait 30 seconds).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no vault.
+- **Baseline:** `[~]` `packages/core/src/private-vault/clipboard.ts` holds `SecretClipboard`, `CLIPBOARD_CLEAR_MS` 30 seconds and `ClearOutcome` with cleared, changed, unreadable and failed. Not verified: the screen and the access-log line for a copy.
 - **Arabic and RTL:** The countdown chip uses locale digits; the fallback sentence is translated and does not name the OS clipboard manager.
 
 ### ENC-036 Vault export and import are encrypted
@@ -181,7 +183,7 @@ The vault stores secrets the learner needs for study: exam portal logins, a scho
   - [ ] The conflict question is asked once.
 - **Test plan:** unit (round trip, tamper, wrong passphrase), db test (transaction rollback), UI (count preview), manual script (export, edit one byte, import).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no vault export.
+- **Baseline:** `[~]` the export exists and is **not** encrypted: `buildVaultArchive` in `packages/core/src/vault/export.ts` writes a plain Markdown archive (frontmatter, `[[wikilinks]]`, `attachments/`, `canvases/`), `exportStoredVault` in `packages/db/src/repos/vault.ts` feeds it, `GET /api/vault/export` serves it, and `vault/import.ts` reads a plain archive back. This is the workspace vault export (pages, attachments, canvases) and it is the only export in the tree: `packages/core/src/private-vault` has no export module and the panel has no key for one, so the sealed-item envelope these rules describe is missing rather than misplaced. The export screen (`apps/web/src/components/pages/VaultExportOptions.tsx`) now says, above the download button and before anything is written, that the file is not encrypted and that anyone who gets it can read every page in it (`vault.export.plaintextWarning`, English and Arabic). Still to do: the encrypted envelope in the rules above, and the `[ ]` rule "no plaintext export exists" is not met by today's code.
 - **Arabic and RTL:** The count sentence uses the Arabic plural rules and the file name keeps its direction.
 
 ### ENC-037 The vault is not shared in release 1
@@ -207,7 +209,7 @@ The vault stores secrets the learner needs for study: exam portal logins, a scho
   - [ ] The inventory test covers it.
 - **Test plan:** unit (export exclusion), inventory test, UI (statement), manual script (try to attach a vault item).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no vault.
+- **Baseline:** `[ ]` a product-scope statement rather than code: there is no sharing path for vault items in the tree, so the entry holds by absence. Nothing to mark built.
 - **Arabic and RTL:** The statement is translated and sits under the vault title in both directions.
 
 ### ENC-038 Local vault access log
@@ -234,6 +236,7 @@ The vault stores secrets the learner needs for study: exam portal logins, a scho
 - **Test plan:** unit (entry shapes, retention), UI (activity list), manual script (unlock, copy, delete an item, read the log).
 - **Sources:** our design.
 - **Baseline:** AS-BUILT: the rules live in `packages/core/src/private-vault/access-log.ts`, rows are written by `apps/web/src/lib/private-vault-controller.ts`, and the list is `VaultActivity.tsx` inside the vault settings. Still to do: the `export` and `import` rows wait on the encrypted export path (ENC-036), which has no screen yet.
+- **Citation check (2026-12-02, main d1fefbaea):** `core/src/vault/` does not resolve as written; it is `packages/core/src/vault/`. The path is missing its leading directory, nothing more.
 - **Arabic and RTL:** Action names are translated verbs in the past tense; times use the relative format from 13.
 
 ### ENC-039 Deleting a vault item and shredding the key
@@ -259,5 +262,5 @@ The vault stores secrets the learner needs for study: exam portal logins, a scho
   - [ ] The remaining-data list includes old backups and exports.
 - **Test plan:** unit (reset order, interruption), db test (rows removed), UI (typed confirmation), manual script (reset, then try to open an old blob).
 - **Sources:** our design; the layered-key model in research `../research/encryption-local-first-E1.md` section 10 names a `destroyed` state, which this entry implements as deleting the wrapped key.
-- **Baseline:** `[ ]` no vault.
+- **Baseline:** `[~]` whole-vault shredding is built in `packages/core/src/private-vault/shred.ts` (`runShred`, `assertKeysFirst`, `SHRED_CONFIRM_WORD`, scopes vault_reset, device_wipe and account_delete). Not found in this read: per-item key shredding on delete, which is what this entry asks for.
 - **Arabic and RTL:** The typed confirmation compares the typed word after trimming and case folding, and accepts the Arabic word `حذف` when the interface is Arabic.

@@ -9,6 +9,7 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { ownerHeaders } from './helpers/principal'
 
 // single test file → single module registry; the db module reads this at import time
 const tempDbFile = join(mkdtempSync(join(tmpdir(), 'lh-sp-tasks-handlers-')), 'tasks.db')
@@ -33,7 +34,10 @@ let M: Modules
 function req(url: string, method: string, body?: unknown): Request {
   return new Request(`http://localhost${url}`, {
     method,
-    headers: body === undefined ? undefined : { 'content-type': 'application/json' },
+    headers: {
+      ...(body === undefined ? {} : { 'content-type': 'application/json' }),
+      ...ownerHeaders(),
+    },
     body: body === undefined ? undefined : JSON.stringify(body),
   })
 }

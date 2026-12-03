@@ -14,6 +14,10 @@ import { expect, test } from '@playwright/test'
 
 const sampleCurriculum = path.resolve(process.cwd(), '../../curricula/examples/sql-essentials.yaml')
 
+// Owner-session writes must look same-origin; the API request context sends neither Origin
+// nor Sec-Fetch-Site, and guarded routes refuse a session write that is not same-origin.
+const SAME_ORIGIN = { Origin: `http://localhost:${process.env.UI_SMOKE_PORT ?? 3100}` }
+
 test.beforeEach(async ({ context }) => {
   // Skip the first-run onboarding wizard — smoke tests assert app chrome, not onboarding.
   await context.addInitScript(() => {
@@ -48,6 +52,7 @@ test('importing the sample curriculum yields an openable course lesson', async (
   request,
 }) => {
   const res = await request.post('/api/curriculum/import', {
+    headers: SAME_ORIGIN,
     data: { text: readFileSync(sampleCurriculum, 'utf8'), filename: 'sql-essentials.yaml' },
   })
   expect(res.ok()).toBeTruthy()

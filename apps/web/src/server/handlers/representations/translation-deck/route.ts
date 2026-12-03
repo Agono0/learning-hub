@@ -18,6 +18,7 @@ import {
   validateCardContent,
 } from '@learning-hub/core'
 import { ApiError, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const DECK_NAME = 'Representational Fluency'
 
@@ -25,6 +26,7 @@ const bodySchema = z.object({ problemId: z.string().min(1).max(120) })
 
 /** POST /api/representations/translation-deck with { problemId }. */
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const { problemId } = await readJson(req, bodySchema)
   const problem = CALIBRATED_REPRESENTATIONAL_PROBLEMS.find((p) => p.id === problemId)
   if (!problem) throw new ApiError(404, 'unknown problem')
