@@ -9,9 +9,9 @@ import { autoComplete, completion, emptyDone, markDone, type PartDone } from '..
 import { planText } from '../src/chunks/export'
 import { exportRows, type PartHighlight } from '../src/chunks/highlights'
 import { nextOpenPart } from '../src/chunks/next'
-import { gapNotices, problemNotice } from '../src/chunks/notices'
+import { gapNotices, problemNotice, trimmedNotices } from '../src/chunks/notices'
 import { dueState } from '../src/chunks/schedule'
-import { gaps, type PageRange } from '../src/chunks/split'
+import { editRange, gaps, type PageRange } from '../src/chunks/split'
 import { fillTemplate } from '../src/chunks/summary'
 
 const parts: PageRange[] = [
@@ -128,5 +128,39 @@ describe('a shared plan (TKN-007)', () => {
     })
     expect(privateOnly).toBe(plain)
     expect(plain).not.toContain('my own doubts')
+  })
+})
+
+describe('trimmed notices', () => {
+  it('names every part a trim removed', () => {
+    const parts = [
+      { id: 'a', name: 'Intro', start: 1, end: 10 },
+      { id: 'b', name: 'Body', start: 11, end: 20 },
+    ]
+    const outcome = editRange(
+      parts,
+      { id: 'b', name: 'Body', start: 1, end: 20 },
+      { onOverlap: 'trim' },
+    )
+    expect(outcome.ok).toBe(true)
+    if (!outcome.ok) return
+    expect(outcome.trimmed).toEqual(['Intro'])
+    expect(trimmedNotices(outcome.trimmed)).toEqual([
+      { key: 'chunks.fold.trimmedAway', params: { name: 'Intro' } },
+    ])
+  })
+
+  it('keeps a part that still has pages and reports nothing trimmed', () => {
+    const parts = [
+      { id: 'a', name: 'Intro', start: 1, end: 10 },
+      { id: 'b', name: 'Body', start: 11, end: 20 },
+    ]
+    const outcome = editRange(
+      parts,
+      { id: 'b', name: 'Body', start: 6, end: 20 },
+      { onOverlap: 'trim' },
+    )
+    expect(outcome.ok && outcome.trimmed).toEqual([])
+    expect(outcome.ok && outcome.parts[0]!.end).toBe(5)
   })
 })
