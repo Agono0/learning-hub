@@ -40,14 +40,14 @@ export function ActivityNote({ members }: { members: readonly MemberListEntry[] 
 
   if (state.lastActivityOn === '') {
     return (
-      <p className="text-xs text-[var(--text-muted)]">
+      <p className="text-xs text-tertiary">
         No member activity is recorded here yet, so there is nothing to call quiet.
       </p>
     )
   }
 
   return (
-    <p className="flex flex-wrap items-center gap-2 text-xs text-[var(--text-muted)]">
+    <p className="flex flex-wrap items-center gap-2 text-xs text-tertiary">
       {state.dormant ? (
         <>
           <Badge tone="warning">{state.daysQuiet}</Badge>

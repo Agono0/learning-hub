@@ -94,7 +94,7 @@ export function AudioSharePanel({ onCaptured }: { onCaptured?: () => void }) {
             <span className="text-sm opacity-80">{t('capture.quick.saved')}</span>
           )}
           {status === 'failed' && (
-            <span className="text-sm text-red-600">{t('capture.quick.failed')}</span>
+            <span className="text-sm text-danger-text">{t('capture.quick.failed')}</span>
           )}
         </div>
         <p className="text-xs opacity-60">{t('capture.audio.keptOnDevice')}</p>

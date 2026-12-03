@@ -12,6 +12,7 @@
  * anything opens: a book can point anywhere, and a note is not a reason to leave the reader without being told where.
  */
 import React from 'react'
+import { ConfirmDialog } from '@/ui/ConfirmDialog'
 import { chapterNotes, externalLinkPrompt, footnoteKeyAction } from '@learning-hub/core/reading/epub-links'
 
 const firstUrl = (text: string): string | null => {
@@ -24,14 +25,17 @@ export function ReaderNotes({
   direction,
   title,
   openLinkLabel,
+  cancelLabel,
 }: {
   markdown: string
   direction: 'rtl' | 'ltr'
   title: string
   openLinkLabel: string
+  cancelLabel: string
 }) {
   const notes = React.useMemo(() => chapterNotes(markdown), [markdown])
   const [open, setOpen] = React.useState<string | null>(null)
+  const [pendingLink, setPendingLink] = React.useState<{ url: string; host: string } | null>(null)
 
   if (notes.length === 0) return null
 
@@ -65,11 +69,7 @@ export function ReaderNotes({
                     <button
                       type="button"
                       className="mt-1 text-xs underline"
-                      onClick={() => {
-                        if (window.confirm(`${openLinkLabel}: ${prompt.host}`)) {
-                          window.open(url, '_blank', 'noopener,noreferrer')
-                        }
-                      }}
+                      onClick={() => setPendingLink({ url, host: prompt.host })}
                     >
                       {prompt.host}
                     </button>
@@ -80,6 +80,19 @@ export function ReaderNotes({
           )
         })}
       </ol>
+      <ConfirmDialog
+        open={pendingLink !== null}
+        title={openLinkLabel}
+        description={pendingLink?.host}
+        confirmLabel={openLinkLabel}
+        cancelLabel={cancelLabel}
+        dir={direction}
+        onConfirm={() => {
+          if (pendingLink) window.open(pendingLink.url, '_blank', 'noopener,noreferrer')
+          setPendingLink(null)
+        }}
+        onCancel={() => setPendingLink(null)}
+      />
     </section>
   )
 }

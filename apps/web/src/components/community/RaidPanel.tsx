@@ -118,7 +118,7 @@ export function RaidPanel({ raid, result, refusal, busy, onJoin, onLeave, t }: R
       )}
 
       {refusal ? (
-        <p role="alert" className="mt-4 text-sm text-red-700">
+        <p role="alert" className="mt-4 text-sm text-danger-text">
           {refusalText[refusal]}
         </p>
       ) : null}

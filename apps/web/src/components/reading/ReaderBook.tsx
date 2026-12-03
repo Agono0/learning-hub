@@ -1018,6 +1018,7 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
             direction={direction}
             title={t('l6.reader.notes')}
             openLinkLabel={t('l6.reader.openLink')}
+            cancelLabel={t('focus.confirm.cancel')}
           />
 
           {type.noticeKey && (

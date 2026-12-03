@@ -48,9 +48,9 @@ function FactList({ facts }: { facts: FailureFact[] }) {
     <dl className="grid gap-2 text-sm sm:grid-cols-2">
       {facts.map((fact) => (
         <div key={fact.key} className="flex flex-col gap-0.5">
-          <dt className="text-muted-foreground">{fact.label}</dt>
+          <dt className="text-tertiary">{fact.label}</dt>
           <dd>{fact.value}</dd>
-          <dd className="text-xs text-muted-foreground">{fact.rule}</dd>
+          <dd className="text-xs text-tertiary">{fact.rule}</dd>
         </div>
       ))}
     </dl>
@@ -91,14 +91,14 @@ export function PlatformFailurePanel() {
         </Button>
       }
     >
-      <p className="text-sm text-muted-foreground">
+      <p className="text-sm text-tertiary">
         What the platform layer does in each case, and the rule behind it. Set the case below; the
         answers come from the app&apos;s own rules, computed here and not sent anywhere.
       </p>
 
       <div className="grid gap-3 text-sm sm:grid-cols-3">
         <label className="flex flex-col gap-1">
-          <span className="text-muted-foreground">Platform</span>
+          <span className="text-tertiary">Platform</span>
           <select
             className="rounded border px-2 py-1"
             value={input.platform}
@@ -117,7 +117,7 @@ export function PlatformFailurePanel() {
           </select>
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-muted-foreground">Version</span>
+          <span className="text-tertiary">Version</span>
           <input
             className="rounded border px-2 py-1"
             type="number"
@@ -127,7 +127,7 @@ export function PlatformFailurePanel() {
           />
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-muted-foreground">Bluetooth refusals this session</span>
+          <span className="text-tertiary">Bluetooth refusals this session</span>
           <input
             className="rounded border px-2 py-1"
             type="number"
@@ -138,7 +138,7 @@ export function PlatformFailurePanel() {
           />
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-muted-foreground">Crashes in five minutes</span>
+          <span className="text-tertiary">Crashes in five minutes</span>
           <input
             className="rounded border px-2 py-1"
             type="number"
@@ -149,7 +149,7 @@ export function PlatformFailurePanel() {
           />
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-muted-foreground">Crashes within a minute of launch</span>
+          <span className="text-tertiary">Crashes within a minute of launch</span>
           <input
             className="rounded border px-2 py-1"
             type="number"
@@ -160,7 +160,7 @@ export function PlatformFailurePanel() {
           />
         </label>
         <label className="flex flex-col gap-1">
-          <span className="text-muted-foreground">Background failures in a row</span>
+          <span className="text-tertiary">Background failures in a row</span>
           <input
             className="rounded border px-2 py-1"
             type="number"
@@ -188,7 +188,7 @@ export function PlatformFailurePanel() {
 
       {GROUPS.map((group) => (
         <div key={group.id} className="space-y-2">
-          <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+          <h3 className="text-xs font-semibold uppercase tracking-wide text-tertiary">
             {group.title}
           </h3>
           <FactList facts={facts.filter((fact) => fact.group === group.id)} />
@@ -196,7 +196,7 @@ export function PlatformFailurePanel() {
       ))}
 
       <div className="space-y-2">
-        <h3 className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+        <h3 className="text-xs font-semibold uppercase tracking-wide text-tertiary">
           Whatever the case is
         </h3>
         <FactList facts={standing} />

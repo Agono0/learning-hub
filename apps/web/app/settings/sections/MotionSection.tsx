@@ -126,7 +126,7 @@ export function MotionSection() {
               aria-pressed={pageTurn === style}
               onClick={() => setPageTurn(style)}
               className={`rounded-lg border px-2.5 py-1 text-xs font-medium ${
-                pageTurn === style ? 'border-accent text-accent' : 'border-subtle text-secondary'
+                pageTurn === style ? 'border-hub-accent text-ac-text' : 'border-hub-border text-secondary'
               }`}
             >
               {t(`settings.motion.turn.${style}`)}
