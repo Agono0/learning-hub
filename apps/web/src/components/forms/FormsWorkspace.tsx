@@ -15,6 +15,7 @@ import { Badge, SelectField, Tabs } from '@/ui'
 import type { SnapshotProperty } from '@/lib/form-editor'
 import { FormAbusePanel } from './FormAbusePanel'
 import { FormFieldsEditor } from './FormFieldsEditor'
+import { FormOpeningPanel } from './FormOpeningPanel'
 import { FormWelcomePanel } from './FormWelcomePanel'
 import { FormResponses } from './FormResponses'
 import { FormSettingsPanel } from './FormSettingsPanel'
@@ -26,6 +27,9 @@ interface FormSummary {
   state: string
   ownerId: string
   publicId: string | null
+  /** SOP-001: the scheduled opening moment and the zone it was set in. */
+  opensAt: string | null
+  opensAtTz: string | null
   settings: Record<string, unknown>
 }
 
@@ -140,6 +144,14 @@ export function FormsWorkspace() {
               </span>
             ) : null}
           </div>
+          <FormPublishBar
+            formId={form.id}
+            state={form.state}
+            opensAt={form.opensAt ?? null}
+            ownerId={form.ownerId}
+            settings={form.settings}
+            changed={loadForms}
+          />
           <Tabs<Tab>
             label="Form tools"
             value={tab}
@@ -178,12 +190,22 @@ export function FormsWorkspace() {
           ) : null}
           {tab === 'abuse' ? <FormAbusePanel formId={form.id} ownerId={form.ownerId} /> : null}
           {tab === 'settings' ? (
-            <FormSettingsPanel
-              key={form.id + JSON.stringify(form.settings)}
-              formId={form.id}
-              settings={form.settings}
-              saved={loadForms}
-            />
+            <>
+              <FormOpeningPanel
+                key={`opening-${form.id}`}
+                formId={form.id}
+                opensAt={form.opensAt}
+                opensAtTz={form.opensAtTz}
+                timezone={(form.settings.timezone as string | undefined) ?? null}
+                saved={loadForms}
+              />
+              <FormSettingsPanel
+                key={form.id + JSON.stringify(form.settings)}
+                formId={form.id}
+                settings={form.settings}
+                saved={loadForms}
+              />
+            </>
           ) : null}
         </>
       )}

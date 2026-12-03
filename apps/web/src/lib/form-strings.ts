@@ -17,6 +17,11 @@ export interface FormStrings {
   notAvailableBody: string
   incompleteLink: string
   closed: { switch: string; date: string; count: string }
+  /** SOP-002 rule 1: the pre-opening answer. The moment arrives already
+   * formatted in the form's own zone, so this only supplies the sentence. */
+  opensAt: (moment: string, zone: string) => string
+  /** SOP-002 rule 1: what the page says instead of the questions. */
+  opensAtHint: string
   sensitive: string
   errorsToFix: (n: number) => string
   errorPrefix: string
@@ -88,6 +93,8 @@ const en: FormStrings = {
   notAvailable: 'This form is not available',
   notAvailableBody: 'The link may be wrong or the form may not be published.',
   incompleteLink: 'The link is incomplete.',
+  opensAt: (moment, zone) => `This form opens on ${moment} (${zone}). Please come back then.`,
+  opensAtHint: 'The questions appear once the form opens.',
   closed: {
     switch: 'This form is no longer accepting responses.',
     date: 'This form closed on its closing date.',
@@ -144,6 +151,8 @@ const ar: FormStrings = {
   notAvailable: 'هذا النموذج غير متاح',
   notAvailableBody: 'ربما الرابط غير صحيح أو النموذج غير منشور.',
   incompleteLink: 'الرابط غير مكتمل.',
+  opensAt: (moment, zone) => `يفتح هذا النموذج في ${moment} (${zone}). عُد حينها.`,
+  opensAtHint: 'تظهر الأسئلة عند فتح النموذج.',
   closed: {
     switch: 'هذا النموذج لم يعد يقبل الردود.',
     date: 'أُغلق هذا النموذج في تاريخ الإغلاق.',

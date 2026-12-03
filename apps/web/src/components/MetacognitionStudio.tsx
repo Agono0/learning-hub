@@ -279,7 +279,7 @@ export function MetacognitionStudio({
           >
             <Target className="h-4 w-4" />
             <span>Epistemic Crucible</span>
-            <Badge tone="neutral" className="ml-1 px-1.5 py-0 text-[10px]">
+            <Badge tone="neutral" className="ms-1 px-1.5 py-0 text-[10px]">
               {state.currentProblemIndex + 1}/{state.problemIds.length}
             </Badge>
           </button>
@@ -309,7 +309,7 @@ export function MetacognitionStudio({
             <Flame className="h-4 w-4 text-status-warning-text" />
             <span>Hypercorrection Lab</span>
             {profile.hypercorrectionCount > 0 && (
-              <Badge tone="warning" className="ml-1 px-1.5 py-0 text-[10px]">
+              <Badge tone="warning" className="ms-1 px-1.5 py-0 text-[10px]">
                 {profile.hypercorrectionCount}
               </Badge>
             )}
@@ -327,7 +327,7 @@ export function MetacognitionStudio({
             <Layers className="h-4 w-4" />
             <span>FSRS Flashcards</span>
             {generatedCards.length > 0 && (
-              <Badge tone="neutral" className="ml-1 px-1.5 py-0 text-[10px]">
+              <Badge tone="neutral" className="ms-1 px-1.5 py-0 text-[10px]">
                 {generatedCards.length}
               </Badge>
             )}
@@ -450,7 +450,7 @@ export function MetacognitionStudio({
                         type="button"
                         disabled={isPhaseFeedback}
                         onClick={() => handleOptionSelect(opt.id)}
-                        className={`w-full text-left rounded-lg border p-3 text-xs transition-all ${optionBorder} ${optionBg}`}
+                        className={`w-full text-start rounded-lg border p-3 text-xs transition-all ${optionBorder} ${optionBg}`}
                       >
                         <div className="flex items-start gap-2.5">
                           <div className="mt-0.5 shrink-0">
@@ -734,7 +734,7 @@ export function MetacognitionStudio({
                 <Brain className="h-4 w-4" />
                 <span>Metacognitive Recommendations:</span>
               </div>
-              <ul className="list-disc pl-4 space-y-1 text-xs text-tertiary">
+              <ul className="list-disc ps-4 space-y-1 text-xs text-tertiary">
                 {profile.recommendations.map((rec, i) => (
                   <li key={i}>{rec}</li>
                 ))}
