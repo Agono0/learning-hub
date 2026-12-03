@@ -9,6 +9,7 @@
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { CHECKLIST_MAX_ITEMS, CHECKLIST_ITEM_TYPE, newBlockId } from '@learning-hub/core/blocks'
+import { compareSiblings } from '@learning-hub/core/blocks/order'
 import { pagesRequest } from '@/lib/pages-api'
 import type { ChecklistItemView } from './ChecklistBlock'
 
@@ -31,7 +32,7 @@ function toItems(blocks: readonly BlockDto[], checklistId: string): ChecklistIte
     .filter(
       (b) => b.parentId === checklistId && b.type === CHECKLIST_ITEM_TYPE && b.deletedAt === null,
     )
-    .sort((a, b) => a.position.localeCompare(b.position))
+    .sort(compareSiblings)
     .map((b) => ({ id: b.id, text: plainText(b), checked: b.props?.checked === true }))
 }
 
