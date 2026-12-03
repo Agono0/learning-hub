@@ -14,6 +14,10 @@ Rules for every implementation PR:
 
 Status values: `open`, `claimed by <who>`, `in PR #N`, `merged <sha>`.
 
+## Claims from implementer G (lh-impl-7), 2026-12-03, checklist
+
+- DBS-015.2 (folder 03, checklist with progress): claimed by implementer G (lh-impl-7), in this PR. Scope: the pure rules for a `{ id, text, done }` checklist value, progress as done over total (the rollup source), add, toggle, reorder by index, and EN/AR progress text, in `packages/core/src/databases/checklist-value.ts`, with tests. DBS-015.1 (checkbox) is already in code and is not changed. The property type, the grid, the cell editor, the rollup wiring and the progress bar stay open.
+
 ## Bundles
 
 Each bundle is roughly a tenth of the spec by feature count and groups folders that share code. Folder `23-brainstorm-original-ideas` is ideas only and is never implemented as written. Folders 28 to 30 (bro's lane, in review) join bundle 10 when merged into the spec.
