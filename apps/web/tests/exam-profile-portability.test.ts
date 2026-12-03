@@ -59,7 +59,7 @@ const importReq = (body: unknown) =>
       body: typeof body === 'string' ? body : JSON.stringify(body),
     }),
   )
-const count = () => repo.listExamProfiles().length
+const count = () => repo.listExamProfiles({ workspaceId: 'local' }).length
 const exportedDoc = async () =>
   (await (await EXPORT.GET(exportReq(profileId), ctx(String(profileId)))).json()) as Record<
     string,
@@ -71,7 +71,7 @@ const exportedDoc = async () =>
 beforeAll(async () => {
   const db = await import('@learning-hub/db')
   repo = db.examProfilesRepo
-  profileId = repo.createExamProfile(DRAFT).id
+  profileId = repo.createExamProfile(DRAFT, { workspaceId: 'local' }).id
   EXPORT = await import('@/server/handlers/exam-profiles/[id]/export/route')
   IMPORT = await import('@/server/handlers/exam-profiles/import/route')
 })

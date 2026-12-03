@@ -33,6 +33,22 @@ export interface ExamProfileOptions {
   now?: Date
 }
 
+/**
+ * The workspace a caller acts in when nothing pins it to another one: the
+ * install's own workspace, where a single-owner database keeps its rows.
+ */
+export const EXAM_WORKSPACE_DEFAULT = 'local'
+
+/**
+ * Options for anything that reads or writes a profile, a sitting or a pack.
+ *
+ * The workspace is required rather than defaulted: every statement below names
+ * it, so a row is never reached by its id alone.
+ */
+export interface ExamWorkspaceOptions extends ExamProfileOptions {
+  workspaceId: string
+}
+
 const nowIso = (opts: ExamProfileOptions) => (opts.now ?? new Date()).toISOString()
 
 function toProfile(row: typeof examProfiles.$inferSelect): ExamProfile {
@@ -64,31 +80,36 @@ function assertValid(draft: ExamProfileDraft): void {
 
 /** Active profiles newest first, or every profile when `includeArchived`. */
 export function listExamProfiles(
-  opts: ExamProfileOptions & { includeArchived?: boolean } = {},
+  opts: ExamWorkspaceOptions & { includeArchived?: boolean },
 ): ExamProfile[] {
   const db = opts.db ?? getDb()
+  const inWorkspace = eq(examProfiles.workspaceId, opts.workspaceId)
   const rows = opts.includeArchived
-    ? db.select().from(examProfiles).orderBy(desc(examProfiles.updatedAt)).all()
+    ? db.select().from(examProfiles).where(inWorkspace).orderBy(desc(examProfiles.updatedAt)).all()
     : db
         .select()
         .from(examProfiles)
-        .where(isNull(examProfiles.archivedAt))
+        .where(and(inWorkspace, isNull(examProfiles.archivedAt)))
         .orderBy(desc(examProfiles.updatedAt))
         .all()
   return rows.map(toProfile)
 }
 
-/** One profile by id, archived or not. */
-export function getExamProfile(id: number, opts: ExamProfileOptions = {}): ExamProfile | null {
+/** One profile by id, archived or not, within the caller's workspace. */
+export function getExamProfile(id: number, opts: ExamWorkspaceOptions): ExamProfile | null {
   const db = opts.db ?? getDb()
-  const row = db.select().from(examProfiles).where(eq(examProfiles.id, id)).get()
+  const row = db
+    .select()
+    .from(examProfiles)
+    .where(and(eq(examProfiles.id, id), eq(examProfiles.workspaceId, opts.workspaceId)))
+    .get()
   return row ? toProfile(row) : null
 }
 
 /** Create a profile and its version 1 snapshot in one transaction. */
 export function createExamProfile(
   draft: ExamProfileDraft,
-  opts: ExamProfileOptions & { origin?: 'user' | 'preset'; presetId?: string | null } = {},
+  opts: ExamWorkspaceOptions & { origin?: 'user' | 'preset'; presetId?: string | null },
 ): ExamProfile {
   assertValid(draft)
   const db = opts.db ?? getDb()
@@ -97,6 +118,7 @@ export function createExamProfile(
     const row = tx
       .insert(examProfiles)
       .values({
+        workspaceId: opts.workspaceId,
         nameEn: draft.nameEn.trim(),
         nameAr: draft.nameAr.trim(),
         regionTag: draft.regionTag.trim() || 'any',
@@ -133,11 +155,11 @@ export function createExamProfile(
 export function updateExamProfile(
   id: number,
   draft: ExamProfileDraft,
-  opts: ExamProfileOptions = {},
+  opts: ExamWorkspaceOptions,
 ): ExamProfile | null {
   assertValid(draft)
   const db = opts.db ?? getDb()
-  const current = getExamProfile(id, { db })
+  const current = getExamProfile(id, opts)
   if (!current) return null
   const at = nowIso(opts)
   const changed = configHash(current.config) !== configHash(draft.config)
@@ -155,7 +177,7 @@ export function updateExamProfile(
         version: nextVersion,
         updatedAt: at,
       })
-      .where(eq(examProfiles.id, id))
+      .where(and(eq(examProfiles.id, id), eq(examProfiles.workspaceId, opts.workspaceId)))
       .returning()
       .get()
     if (changed) {
@@ -175,35 +197,41 @@ export function updateExamProfile(
 }
 
 /** Archive a profile: it stops appearing in the list, its attempts stay readable. */
-export function archiveExamProfile(id: number, opts: ExamProfileOptions = {}): boolean {
+export function archiveExamProfile(id: number, opts: ExamWorkspaceOptions): boolean {
   const db = opts.db ?? getDb()
   const at = nowIso(opts)
   const changed = db
     .update(examProfiles)
     .set({ archivedAt: at, updatedAt: at })
-    .where(and(eq(examProfiles.id, id), isNull(examProfiles.archivedAt)))
+    .where(
+      and(
+        eq(examProfiles.id, id),
+        eq(examProfiles.workspaceId, opts.workspaceId),
+        isNull(examProfiles.archivedAt),
+      ),
+    )
     .returning({ id: examProfiles.id })
     .all()
   return changed.length > 0
 }
 
 /** Bring an archived profile back into the list. */
-export function restoreExamProfile(id: number, opts: ExamProfileOptions = {}): boolean {
+export function restoreExamProfile(id: number, opts: ExamWorkspaceOptions): boolean {
   const db = opts.db ?? getDb()
   const at = nowIso(opts)
   const changed = db
     .update(examProfiles)
     .set({ archivedAt: null, updatedAt: at })
-    .where(eq(examProfiles.id, id))
+    .where(and(eq(examProfiles.id, id), eq(examProfiles.workspaceId, opts.workspaceId)))
     .returning({ id: examProfiles.id })
     .all()
   return changed.length > 0
 }
 
-/** Every stored version of a profile, oldest first. */
+/** Every stored version of a profile in the caller's workspace, oldest first. */
 export function listExamProfileVersions(
   profileId: number,
-  opts: ExamProfileOptions = {},
+  opts: ExamWorkspaceOptions,
 ): Array<{ version: number; hash: string; createdAt: string }> {
   const db = opts.db ?? getDb()
   return db
@@ -213,23 +241,34 @@ export function listExamProfileVersions(
       createdAt: examProfileVersions.createdAt,
     })
     .from(examProfileVersions)
-    .where(eq(examProfileVersions.profileId, profileId))
+    .innerJoin(examProfiles, eq(examProfiles.id, examProfileVersions.profileId))
+    .where(
+      and(
+        eq(examProfileVersions.profileId, profileId),
+        eq(examProfiles.workspaceId, opts.workspaceId),
+      ),
+    )
     .orderBy(asc(examProfileVersions.version))
     .all()
 }
 
-/** The config of one stored version, or null when that version does not exist. */
+/** The config of one stored version, or null when that version does not exist in this workspace. */
 export function getExamProfileVersion(
   profileId: number,
   version: number,
-  opts: ExamProfileOptions = {},
+  opts: ExamWorkspaceOptions,
 ): ExamProfileConfig | null {
   const db = opts.db ?? getDb()
   const row = db
     .select({ config: examProfileVersions.config })
     .from(examProfileVersions)
+    .innerJoin(examProfiles, eq(examProfiles.id, examProfileVersions.profileId))
     .where(
-      and(eq(examProfileVersions.profileId, profileId), eq(examProfileVersions.version, version)),
+      and(
+        eq(examProfileVersions.profileId, profileId),
+        eq(examProfileVersions.version, version),
+        eq(examProfiles.workspaceId, opts.workspaceId),
+      ),
     )
     .get()
   return row?.config ?? null
@@ -308,10 +347,10 @@ export interface StartAttemptInput {
 /** Assemble a paper for a profile and store the attempt as `running`. */
 export function startExamAttempt(
   input: StartAttemptInput,
-  opts: ExamProfileOptions = {},
+  opts: ExamWorkspaceOptions,
 ): { attempt: typeof examAttempts.$inferSelect; paper: ExamPaper } {
   const db = opts.db ?? getDb()
-  const profile = getExamProfile(input.profileId, { db })
+  const profile = getExamProfile(input.profileId, opts)
   if (!profile) throw new ValidationError('Exam profile not found')
   if (profile.archivedAt) throw new ValidationError('This profile is archived')
   const pool = examPoolForDecks(input.deckIds, { db })
@@ -324,6 +363,7 @@ export function startExamAttempt(
   const attempt = db
     .insert(examAttempts)
     .values({
+      workspaceId: opts.workspaceId,
       profileId: profile.id,
       profileVersion: profile.version,
       configSnapshot: profile.config,
@@ -344,13 +384,19 @@ export function startExamAttempt(
 export function saveExamAnswers(
   attemptId: number,
   answers: readonly ExamAnswerRecord[],
-  opts: ExamProfileOptions = {},
+  opts: ExamWorkspaceOptions,
 ): boolean {
   const db = opts.db ?? getDb()
   const changed = db
     .update(examAttempts)
     .set({ answers: [...answers], updatedAt: nowIso(opts) })
-    .where(and(eq(examAttempts.id, attemptId), eq(examAttempts.status, 'running')))
+    .where(
+      and(
+        eq(examAttempts.id, attemptId),
+        eq(examAttempts.workspaceId, opts.workspaceId),
+        eq(examAttempts.status, 'running'),
+      ),
+    )
     .returning({ id: examAttempts.id })
     .all()
   return changed.length > 0
@@ -366,7 +412,7 @@ export function submitExamAttempt(
     /** The diacritics policy the answers were graded under, kept so the review can regrade the same way. */
     diacriticsPolicy?: (typeof examAttempts.$inferSelect)['diacriticsPolicy']
   },
-  opts: ExamProfileOptions = {},
+  opts: ExamWorkspaceOptions,
 ): boolean {
   const db = opts.db ?? getDb()
   const at = nowIso(opts)
@@ -383,42 +429,58 @@ export function submitExamAttempt(
       submittedAt: at,
       updatedAt: at,
     })
-    .where(and(eq(examAttempts.id, attemptId), eq(examAttempts.status, 'running')))
+    .where(
+      and(
+        eq(examAttempts.id, attemptId),
+        eq(examAttempts.workspaceId, opts.workspaceId),
+        eq(examAttempts.status, 'running'),
+      ),
+    )
     .returning({ id: examAttempts.id })
     .all()
   return changed.length > 0
 }
 
-/** One attempt by id. */
+/** One attempt by id, within the caller's workspace. */
 export function getExamAttempt(
   id: number,
-  opts: ExamProfileOptions = {},
+  opts: ExamWorkspaceOptions,
 ): typeof examAttempts.$inferSelect | null {
   const db = opts.db ?? getDb()
-  return db.select().from(examAttempts).where(eq(examAttempts.id, id)).get() ?? null
+  return (
+    db
+      .select()
+      .from(examAttempts)
+      .where(and(eq(examAttempts.id, id), eq(examAttempts.workspaceId, opts.workspaceId)))
+      .get() ?? null
+  )
 }
 
-/** Attempts newest first, optionally for one profile. */
+/** Attempts newest first, in the caller's workspace and optionally for one profile. */
 export function listExamAttempts(
+  opts: ExamWorkspaceOptions,
   profileId: number | null = null,
-  opts: ExamProfileOptions = {},
 ): Array<typeof examAttempts.$inferSelect> {
   const db = opts.db ?? getDb()
+  const inWorkspace = eq(examAttempts.workspaceId, opts.workspaceId)
   const query = db.select().from(examAttempts)
   return profileId === null
-    ? query.orderBy(desc(examAttempts.startedAt)).all()
-    : query.where(eq(examAttempts.profileId, profileId)).orderBy(desc(examAttempts.startedAt)).all()
+    ? query.where(inWorkspace).orderBy(desc(examAttempts.startedAt)).all()
+    : query
+        .where(and(inWorkspace, eq(examAttempts.profileId, profileId)))
+        .orderBy(desc(examAttempts.startedAt))
+        .all()
 }
 
-/** Sittings still open, newest first (the resume offer, ARE-237). */
+/** Sittings still open in the caller's workspace, newest first (the resume offer, ARE-237). */
 export function listRunningExamAttempts(
-  opts: ExamProfileOptions = {},
+  opts: ExamWorkspaceOptions,
 ): Array<typeof examAttempts.$inferSelect> {
   const db = opts.db ?? getDb()
   return db
     .select()
     .from(examAttempts)
-    .where(eq(examAttempts.status, 'running'))
+    .where(and(eq(examAttempts.workspaceId, opts.workspaceId), eq(examAttempts.status, 'running')))
     .orderBy(desc(examAttempts.startedAt))
     .all()
 }
@@ -428,12 +490,18 @@ export function listRunningExamAttempts(
  * history and is never removed here: the `status = 'running'` guard is in the
  * statement, so a submit that lands first wins and this returns false.
  */
-export function discardRunningExamAttempt(id: number, opts: ExamProfileOptions = {}): boolean {
+export function discardRunningExamAttempt(id: number, opts: ExamWorkspaceOptions): boolean {
   const db = opts.db ?? getDb()
   return (
     db
       .delete(examAttempts)
-      .where(and(eq(examAttempts.id, id), eq(examAttempts.status, 'running')))
+      .where(
+        and(
+          eq(examAttempts.id, id),
+          eq(examAttempts.workspaceId, opts.workspaceId),
+          eq(examAttempts.status, 'running'),
+        ),
+      )
       .returning({ id: examAttempts.id })
       .all().length > 0
   )

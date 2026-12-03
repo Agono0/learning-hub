@@ -104,6 +104,8 @@ import { exportSchedulesMigration } from './107-export-schedules'
 import { exportScheduleRunsMigration } from './108-export-schedule-runs'
 import { pageWidthMigration } from './109-page-width'
 import { pageFooterHeaderDateMigration } from './534-page-footer-header-date'
+// The workspace an exam profile, its sittings and its packs belong to, number 543.
+import { examWorkspaceScopeMigration } from './543-exam-workspace-scope'
 import { quoteLanguageHiddenMigration } from './118-quote-language-hidden'
 import { agendaSkipsMigration } from './119-agenda-skips'
 import { focusPinAttemptsMigration } from './124-focus-pin-attempts'
@@ -695,6 +697,8 @@ export const MIGRATIONS: readonly Migration[] = [
   deckPresetIdentityMigration,
   // A page's own footer line and header date (spec 06 DSG-14600, DSG-14201), number 534 (renumbered from 533 on merge: main took 533).
   pageFooterHeaderDateMigration,
+  // The workspace an exam profile, its sittings and its packs belong to, number 543.
+  examWorkspaceScopeMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'

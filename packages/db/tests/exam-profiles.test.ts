@@ -63,49 +63,62 @@ describe('exam profile repo', () => {
   it('creates a profile with its first snapshot and lists it', async () => {
     const db = await setup()
     const repo = await import('../src/repos/exam-profiles')
-    const created = repo.createExamProfile(draft(), { db })
+    const created = repo.createExamProfile(draft(), { db, workspaceId: 'local' })
     expect(created.version).toBe(1)
     expect(created.origin).toBe('user')
-    expect(repo.listExamProfiles({ db }).map((p) => p.id)).toEqual([created.id])
-    expect(repo.listExamProfileVersions(created.id, { db })).toHaveLength(1)
-    expect(repo.getExamProfileVersion(created.id, 1, { db })?.timing.totalMinutes).toBe(30)
+    expect(repo.listExamProfiles({ db, workspaceId: 'local' }).map((p) => p.id)).toEqual([
+      created.id,
+    ])
+    expect(repo.listExamProfileVersions(created.id, { db, workspaceId: 'local' })).toHaveLength(1)
+    expect(
+      repo.getExamProfileVersion(created.id, 1, { db, workspaceId: 'local' })?.timing.totalMinutes,
+    ).toBe(30)
   })
 
   it('bumps the version only when the paper changed', async () => {
     const db = await setup()
     const repo = await import('../src/repos/exam-profiles')
-    const created = repo.createExamProfile(draft(), { db })
-    const renamed = repo.updateExamProfile(created.id, draft({ nameEn: 'Renamed' }), { db })
+    const created = repo.createExamProfile(draft(), { db, workspaceId: 'local' })
+    const renamed = repo.updateExamProfile(created.id, draft({ nameEn: 'Renamed' }), {
+      db,
+      workspaceId: 'local',
+    })
     expect(renamed?.version).toBe(1)
-    expect(repo.listExamProfileVersions(created.id, { db })).toHaveLength(1)
+    expect(repo.listExamProfileVersions(created.id, { db, workspaceId: 'local' })).toHaveLength(1)
 
     const changed = draft()
     changed.config.timing.totalMinutes = 40
-    const bumped = repo.updateExamProfile(created.id, changed, { db })
+    const bumped = repo.updateExamProfile(created.id, changed, { db, workspaceId: 'local' })
     expect(bumped?.version).toBe(2)
-    expect(repo.listExamProfileVersions(created.id, { db }).map((v) => v.version)).toEqual([1, 2])
+    expect(
+      repo.listExamProfileVersions(created.id, { db, workspaceId: 'local' }).map((v) => v.version),
+    ).toEqual([1, 2])
     // The old version still reads back as it was sat.
-    expect(repo.getExamProfileVersion(created.id, 1, { db })?.timing.totalMinutes).toBe(30)
+    expect(
+      repo.getExamProfileVersion(created.id, 1, { db, workspaceId: 'local' })?.timing.totalMinutes,
+    ).toBe(30)
   })
 
   it('archives instead of deleting, and restores', async () => {
     const db = await setup()
     const repo = await import('../src/repos/exam-profiles')
-    const created = repo.createExamProfile(draft(), { db })
-    expect(repo.archiveExamProfile(created.id, { db })).toBe(true)
-    expect(repo.listExamProfiles({ db })).toEqual([])
-    expect(repo.listExamProfiles({ db, includeArchived: true })).toHaveLength(1)
-    expect(repo.restoreExamProfile(created.id, { db })).toBe(true)
-    expect(repo.listExamProfiles({ db })).toHaveLength(1)
+    const created = repo.createExamProfile(draft(), { db, workspaceId: 'local' })
+    expect(repo.archiveExamProfile(created.id, { db, workspaceId: 'local' })).toBe(true)
+    expect(repo.listExamProfiles({ db, workspaceId: 'local' })).toEqual([])
+    expect(repo.listExamProfiles({ db, workspaceId: 'local', includeArchived: true })).toHaveLength(
+      1,
+    )
+    expect(repo.restoreExamProfile(created.id, { db, workspaceId: 'local' })).toBe(true)
+    expect(repo.listExamProfiles({ db, workspaceId: 'local' })).toHaveLength(1)
   })
 
   it('refuses an invalid draft before it reaches the database', async () => {
     const db = await setup()
     const repo = await import('../src/repos/exam-profiles')
-    expect(() => repo.createExamProfile(draft({ nameAr: '' }), { db })).toThrow(
-      /Invalid exam profile/,
-    )
-    expect(repo.listExamProfiles({ db })).toEqual([])
+    expect(() =>
+      repo.createExamProfile(draft({ nameAr: '' }), { db, workspaceId: 'local' }),
+    ).toThrow(/Invalid exam profile/)
+    expect(repo.listExamProfiles({ db, workspaceId: 'local' })).toEqual([])
   })
 })
 
@@ -137,27 +150,29 @@ describe('exam attempt repo', () => {
     const db = await setup()
     const repo = await import('../src/repos/exam-profiles')
     const deckId = await seedDeck(db, 3)
-    const profile = repo.createExamProfile(draft(), { db })
+    const profile = repo.createExamProfile(draft(), { db, workspaceId: 'local' })
     const { attempt, paper } = repo.startExamAttempt(
       { profileId: profile.id, deckIds: [deckId], seed: 5, endsAtMs: Date.now() + 60_000 },
-      { db },
+      { db, workspaceId: 'local' },
     )
     expect(attempt.status).toBe('running')
     expect(attempt.profileVersion).toBe(1)
     expect(paper.sections[0].questions).toHaveLength(2)
-    expect(repo.getExamAttempt(attempt.id, { db })?.paper.sections[0].questions).toHaveLength(2)
+    expect(
+      repo.getExamAttempt(attempt.id, { db, workspaceId: 'local' })?.paper.sections[0].questions,
+    ).toHaveLength(2)
   })
 
   it('saves answers, then closes the sitting with the score', async () => {
     const db = await setup()
     const repo = await import('../src/repos/exam-profiles')
     const deckId = await seedDeck(db, 2)
-    const profile = repo.createExamProfile(draft(), { db })
+    const profile = repo.createExamProfile(draft(), { db, workspaceId: 'local' })
     const { attempt } = repo.startExamAttempt(
       { profileId: profile.id, deckIds: [deckId], seed: 1, endsAtMs: Date.now() + 60_000 },
-      { db },
+      { db, workspaceId: 'local' },
     )
-    expect(repo.saveExamAnswers(attempt.id, [], { db })).toBe(true)
+    expect(repo.saveExamAnswers(attempt.id, [], { db, workspaceId: 'local' })).toBe(true)
     const score = {
       perSection: [],
       points: 0,
@@ -167,13 +182,17 @@ describe('exam attempt repo', () => {
       passed: null,
     }
     expect(
-      repo.submitExamAttempt(attempt.id, { answers: [], score, status: 'submitted' }, { db }),
+      repo.submitExamAttempt(
+        attempt.id,
+        { answers: [], score, status: 'submitted' },
+        { db, workspaceId: 'local' },
+      ),
     ).toBe(true)
-    const closed = repo.getExamAttempt(attempt.id, { db })
+    const closed = repo.getExamAttempt(attempt.id, { db, workspaceId: 'local' })
     expect(closed?.status).toBe('submitted')
     expect(closed?.submittedAt).not.toBeNull()
     // A closed sitting never takes another answer.
-    expect(repo.saveExamAnswers(attempt.id, [], { db })).toBe(false)
-    expect(repo.listExamAttempts(profile.id, { db })).toHaveLength(1)
+    expect(repo.saveExamAnswers(attempt.id, [], { db, workspaceId: 'local' })).toBe(false)
+    expect(repo.listExamAttempts({ db, workspaceId: 'local' }, profile.id)).toHaveLength(1)
   })
 })

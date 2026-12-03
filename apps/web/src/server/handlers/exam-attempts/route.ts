@@ -42,8 +42,8 @@ import {
   type PracticeUnavailableReason,
 } from '@learning-hub/core/exam-profiles'
 import { readJson, tzOffsetFromQuery, withRoute } from '@/lib/api'
-import { requirePrincipal } from '@/lib/auth'
 import { answersSchema } from '../exam-profiles/schema'
+import { examRequest } from '../exam-profiles/_shared'
 
 function attemptId(req: Request): number | null {
   const id = Number(new URL(req.url).searchParams.get('id') ?? '')
@@ -51,7 +51,7 @@ function attemptId(req: Request): number | null {
 }
 
 /** History across sittings, on the reader's day. */
-function history(req: Request): Response {
+function history(req: Request, workspaceId: string): Response {
   const params = new URL(req.url).searchParams
   const offsetMinutes = tzOffsetFromQuery(req)
   const rawProfile = params.get('profileId')
@@ -59,15 +59,17 @@ function history(req: Request): Response {
   if (profileId !== null && !(Number.isInteger(profileId) && profileId > 0)) {
     return Response.json({ error: 'Invalid profileId' }, { status: 400 })
   }
-  const rows: ExamHistoryRow[] = examProfilesRepo.listExamAttempts(profileId).map((a) => ({
-    id: a.id,
-    profileId: a.profileId,
-    status: a.status,
-    startedAt: a.startedAt,
-    submittedAt: a.submittedAt,
-    fraction: a.score?.fraction ?? null,
-    passed: a.passed,
-  }))
+  const rows: ExamHistoryRow[] = examProfilesRepo
+    .listExamAttempts({ workspaceId }, profileId)
+    .map((a) => ({
+      id: a.id,
+      profileId: a.profileId,
+      status: a.status,
+      startedAt: a.startedAt,
+      submittedAt: a.submittedAt,
+      fraction: a.score?.fraction ?? null,
+      passed: a.passed,
+    }))
   const examDays = examDatesRepo.listExamDates({ includeArchived: true }).map((d) => d.date)
   return Response.json({
     timeline: buildExamTimeline(rows, { offsetMinutes }),
@@ -104,12 +106,17 @@ async function practiceFromReview(review: AttemptReview): Promise<ReviewPractice
 
 /** GET /api/exam-attempts?id=N, ?id=N&review=1, or no id for history. */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const { workspaceId } = await examRequest(req)
   const params = new URL(req.url).searchParams
   if (params.get('running') === '1') {
-    const offers = buildResumeOffers(examProfilesRepo.listRunningExamAttempts(), Date.now())
+    const offers = buildResumeOffers(
+      examProfilesRepo.listRunningExamAttempts({ workspaceId }),
+      Date.now(),
+    )
     const names = new Map(
-      examProfilesRepo.listExamProfiles({ includeArchived: true }).map((p) => [p.id, p]),
+      examProfilesRepo
+        .listExamProfiles({ workspaceId, includeArchived: true })
+        .map((p) => [p.id, p]),
     )
     return Response.json({
       sittings: offers.map((o) => ({
@@ -119,10 +126,10 @@ export const GET = withRoute(async (req: Request) => {
       })),
     })
   }
-  if (!params.has('id')) return history(req)
+  if (!params.has('id')) return history(req, workspaceId)
   const id = attemptId(req)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
-  const attempt = examProfilesRepo.getExamAttempt(id)
+  const attempt = examProfilesRepo.getExamAttempt(id, { workspaceId })
   if (!attempt) return Response.json({ error: 'Sitting not found' }, { status: 404 })
   if (params.get('review') === '1') {
     if (attempt.status === 'running') {
@@ -140,7 +147,7 @@ export const GET = withRoute(async (req: Request) => {
   }
   // The sitting screen labels sections by name and honours `lockOnLeave`, so it
   // needs the profile's section list; the answer key stays behind (publicPaper).
-  const profile = examProfilesRepo.getExamProfile(attempt.profileId)
+  const profile = examProfilesRepo.getExamProfile(attempt.profileId, { workspaceId })
   return Response.json({
     attempt: {
       id: attempt.id,
@@ -171,21 +178,21 @@ export const GET = withRoute(async (req: Request) => {
 
 /** PATCH /api/exam-attempts?id=N { answers }. */
 export const PATCH = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const { workspaceId } = await examRequest(req)
   const id = attemptId(req)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   const body = await readJson(req, answersSchema)
-  const saved = examProfilesRepo.saveExamAnswers(id, body.answers)
+  const saved = examProfilesRepo.saveExamAnswers(id, body.answers, { workspaceId })
   if (!saved) return Response.json({ error: 'Sitting is not open' }, { status: 409 })
   return Response.json({ saved: body.answers.length })
 })
 
 /** POST /api/exam-attempts?id=N { answers, diacriticsPolicy? } - submit. */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const { workspaceId } = await examRequest(req)
   const id = attemptId(req)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
-  const attempt = examProfilesRepo.getExamAttempt(id)
+  const attempt = examProfilesRepo.getExamAttempt(id, { workspaceId })
   if (!attempt) return Response.json({ error: 'Sitting not found' }, { status: 404 })
   if (attempt.status !== 'running') {
     return Response.json({ error: 'Sitting is already closed' }, { status: 409 })
@@ -198,12 +205,16 @@ export const POST = withRoute(async (req: Request) => {
     deckPolicy: diacriticsPolicy,
   })
   const status = Date.now() > endsAtMs ? 'expired' : 'submitted'
-  examProfilesRepo.submitExamAttempt(id, {
-    answers: body.answers,
-    score: graded.score,
-    status,
-    diacriticsPolicy,
-  })
+  examProfilesRepo.submitExamAttempt(
+    id,
+    {
+      answers: body.answers,
+      score: graded.score,
+      status,
+      diacriticsPolicy,
+    },
+    { workspaceId },
+  )
   return Response.json({
     attempt: {
       id,
@@ -223,11 +234,12 @@ export const POST = withRoute(async (req: Request) => {
 
 /** DELETE /api/exam-attempts?id=N - discard an open sitting. */
 export const DELETE = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const { workspaceId } = await examRequest(req)
   const id = attemptId(req)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
-  if (examProfilesRepo.discardRunningExamAttempt(id)) return Response.json({ discarded: id })
-  const attempt = examProfilesRepo.getExamAttempt(id)
+  if (examProfilesRepo.discardRunningExamAttempt(id, { workspaceId }))
+    return Response.json({ discarded: id })
+  const attempt = examProfilesRepo.getExamAttempt(id, { workspaceId })
   if (!attempt) return Response.json({ error: 'Sitting not found' }, { status: 404 })
   return Response.json({ error: 'Sitting is already closed' }, { status: 409 })
 })
