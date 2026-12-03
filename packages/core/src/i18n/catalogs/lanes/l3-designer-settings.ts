@@ -263,7 +263,7 @@ export const en: Record<string, string> = {
     'How big the database is, which tables grew past the share, and the limits the worker runs under.',
   'diagnostics.hub.open': 'Open',
   'diagnostics.hub.note':
-    'Both screens read a written measurement rather than computing one, so the number is tied to the run that produced it and opening a screen costs a file read.',
+    'The first two screens read a written measurement rather than computing one, so the number is tied to the run that produced it and opening a screen costs a file read. The link screen runs its own bounded check when it opens, and says when.',
   'diagnostics.hub.unmeasured': 'no measurement written yet',
   'diagnostics.hub.reading': 'reading the last measurement',
   'diagnostics.hub.summary.specHonesty':
@@ -276,6 +276,40 @@ export const en: Record<string, string> = {
   'diagnostics.hub.when.hours': 'measured {count, plural, one {# hour} other {# hours}} ago',
   'diagnostics.hub.when.days': 'measured {count, plural, one {# day} other {# days}} ago',
   'diagnostics.hub.when.never': 'never measured',
+  'diagnostics.hub.links.title': 'Note and card links',
+  'diagnostics.hub.links.body':
+    'Cards that name a note you deleted, and note bullets that name a card you deleted.',
+  'diagnostics.hub.summary.links':
+    '{cards, plural, zero {no card names a deleted note} one {# card names a deleted note} other {# cards name a deleted note}}, {bullets, plural, zero {no bullet names a deleted card} one {# bullet names a deleted card} other {# bullets name a deleted card}}',
+  'diagnostics.links.title': 'Note and card links',
+  'diagnostics.links.subtitle':
+    'Cards and note bullets that still point at a row you deleted. Clearing a link keeps the row and removes only the pointer.',
+  'diagnostics.links.state.clean': 'nothing to fix',
+  'diagnostics.links.state.dirty': 'links to fix',
+  'diagnostics.links.checkedAt': 'checked {when}',
+  'diagnostics.links.limit': 'up to {count, plural, one {# row} other {# rows}} per run',
+  'diagnostics.links.reachedLimit':
+    'The read stopped at the limit, so the counts are floors. Clear what is listed, then check again.',
+  'diagnostics.links.cards': 'Cards naming a deleted note',
+  'diagnostics.links.cards.body':
+    'The card keeps its text and its schedule. Only the note it came from is gone.',
+  'diagnostics.links.bullets': 'Note bullets naming a deleted card',
+  'diagnostics.links.bullets.body': 'The bullet prints a card number that opens nothing.',
+  'diagnostics.links.why':
+    'Clearing a link never deletes a card or a note. It removes the pointer, so the row stops claiming something that is not there. Deleting a note, a card or a deck now clears the other side itself; this screen is for the rows that were left behind before that.',
+  'diagnostics.links.fix': 'Clear the dead links',
+  'diagnostics.links.fixing': 'Clearing',
+  'diagnostics.links.recheck': 'Check again',
+  'diagnostics.links.fixed': 'What the fix did',
+  'diagnostics.links.fixed.body':
+    'Cleared {cards, plural, one {# card link} other {# card links}} and {bullets, plural, one {# bullet link} other {# bullet links}}. {left, plural, zero {Nothing is left.} one {# row is left.} other {# rows are left.}}',
+  'diagnostics.links.deferred':
+    '{count, plural, one {# row} other {# rows}} left for the next run, because one run is capped.',
+  'diagnostics.links.clean.title': 'Nothing points at a deleted row',
+  'diagnostics.links.clean.body':
+    'Every card that names a note names one that exists, and every note bullet that names a card names one that exists.',
+  'diagnostics.links.error': 'The check could not run, so this screen knows nothing yet.',
+  'diagnostics.links.failed': 'The fix did not run. Nothing was changed.',
   'shell.navShort.diagnostics': 'Diag',
   'shell.nav.vault-health': 'Secrets health',
   'shell.nav.private-vault': 'Private vault',
@@ -2061,7 +2095,7 @@ export const ar: Record<string, string> = {
     'حجم قاعدة البيانات، والجداول التي تجاوزت حصتها، والحدود التي يعمل تحتها العامل.',
   'diagnostics.hub.open': 'افتح',
   'diagnostics.hub.note':
-    'الشاشتان تقرآن قياسا مكتوبا ولا تحسبانه، فالرقم مربوط بالتشغيل الذي أنتجه، وفتح الشاشة يكلف قراءة ملف.',
+    'الشاشتان الأوليان تقرآن قياسا مكتوبا ولا تحسبانه، فالرقم مربوط بالتشغيل الذي أنتجه، وفتح الشاشة يكلف قراءة ملف. شاشة الروابط تجري فحصها المحدود عند الفتح وتقول متى.',
   'diagnostics.hub.unmeasured': 'لا يوجد قياس مكتوب بعد',
   'diagnostics.hub.reading': 'جار قراءة آخر قياس',
   'diagnostics.hub.summary.specHonesty':
@@ -2074,6 +2108,41 @@ export const ar: Record<string, string> = {
   'diagnostics.hub.when.hours': 'قيس قبل {count} ساعة',
   'diagnostics.hub.when.days': 'قيس قبل {count} يوم',
   'diagnostics.hub.when.never': 'لم يقس قط',
+  'diagnostics.hub.links.title': 'روابط الملاحظات والبطاقات',
+  'diagnostics.hub.links.body':
+    'بطاقات تشير إلى ملاحظة حذفتها، ونقاط ملاحظات تشير إلى بطاقة حذفتها.',
+  'diagnostics.hub.summary.links':
+    '{cards, plural, zero {لا بطاقة تشير إلى ملاحظة محذوفة} one {بطاقة واحدة تشير إلى ملاحظة محذوفة} two {بطاقتان تشيران إلى ملاحظة محذوفة} few {# بطاقات تشير إلى ملاحظة محذوفة} many {# بطاقة تشير إلى ملاحظة محذوفة} other {# بطاقة تشير إلى ملاحظة محذوفة}}، {bullets, plural, zero {لا نقطة تشير إلى بطاقة محذوفة} one {نقطة واحدة تشير إلى بطاقة محذوفة} two {نقطتان تشيران إلى بطاقة محذوفة} few {# نقاط تشير إلى بطاقة محذوفة} many {# نقطة تشير إلى بطاقة محذوفة} other {# نقطة تشير إلى بطاقة محذوفة}}',
+  'diagnostics.links.title': 'روابط الملاحظات والبطاقات',
+  'diagnostics.links.subtitle':
+    'بطاقات ونقاط ملاحظات ما زالت تشير إلى صف حذفته. مسح الرابط يبقي الصف ويزيل المؤشر وحده.',
+  'diagnostics.links.state.clean': 'لا شيء يحتاج إصلاحا',
+  'diagnostics.links.state.dirty': 'روابط تحتاج إصلاحا',
+  'diagnostics.links.checkedAt': 'فُحص {when}',
+  'diagnostics.links.limit':
+    'حتى {count, plural, zero {لا صفوف} one {صف واحد} two {صفان} few {# صفوف} many {# صفا} other {# صف}} في التشغيل الواحد',
+  'diagnostics.links.reachedLimit':
+    'توقف الفحص عند الحد، فالأعداد حد أدنى. امسح ما هو مدرج ثم افحص مرة أخرى.',
+  'diagnostics.links.cards': 'بطاقات تشير إلى ملاحظة محذوفة',
+  'diagnostics.links.cards.body':
+    'البطاقة تحتفظ بنصها وجدولها. الملاحظة التي جاءت منها فقط هي التي ذهبت.',
+  'diagnostics.links.bullets': 'نقاط ملاحظات تشير إلى بطاقة محذوفة',
+  'diagnostics.links.bullets.body': 'النقطة تعرض رقم بطاقة لا يفتح شيئا.',
+  'diagnostics.links.why':
+    'مسح الرابط لا يحذف بطاقة ولا ملاحظة. يزيل المؤشر فقط، فيتوقف الصف عن ادعاء شيء غير موجود. حذف ملاحظة أو بطاقة أو مجموعة صار يمسح الجهة الأخرى بنفسه؛ هذه الشاشة للصفوف التي بقيت من قبل ذلك.',
+  'diagnostics.links.fix': 'امسح الروابط الميتة',
+  'diagnostics.links.fixing': 'جار المسح',
+  'diagnostics.links.recheck': 'افحص مرة أخرى',
+  'diagnostics.links.fixed': 'ما فعله الإصلاح',
+  'diagnostics.links.fixed.body':
+    'مُسح {cards, plural, zero {لا رابط بطاقة} one {رابط بطاقة واحد} two {رابطا بطاقة} few {# روابط بطاقة} many {# رابط بطاقة} other {# رابط بطاقة}} و{bullets, plural, zero {لا رابط نقطة} one {رابط نقطة واحد} two {رابطا نقطة} few {# روابط نقطة} many {# رابط نقطة} other {# رابط نقطة}}. {left, plural, zero {لم يبق شيء.} one {بقي صف واحد.} two {بقي صفان.} few {بقيت # صفوف.} many {بقي # صفا.} other {بقي # صف.}}',
+  'diagnostics.links.deferred':
+    'بقي {count, plural, zero {لا صفوف} one {صف واحد} two {صفان} few {# صفوف} many {# صفا} other {# صف}} للتشغيل التالي، لأن التشغيل الواحد محدود.',
+  'diagnostics.links.clean.title': 'لا شيء يشير إلى صف محذوف',
+  'diagnostics.links.clean.body':
+    'كل بطاقة تسمي ملاحظة تسمي واحدة موجودة، وكل نقطة ملاحظة تسمي بطاقة تسمي واحدة موجودة.',
+  'diagnostics.links.error': 'تعذر تشغيل الفحص، فهذه الشاشة لا تعرف شيئا بعد.',
+  'diagnostics.links.failed': 'لم يعمل الإصلاح. لم يتغير شيء.',
   'shell.navShort.diagnostics': 'تشخيص',
   'shell.nav.vault-health': 'سلامة الأسرار',
   'shell.nav.private-vault': 'الخزنة الخاصة',

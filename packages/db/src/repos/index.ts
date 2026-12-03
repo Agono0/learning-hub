@@ -346,3 +346,6 @@ export * from './share-links'
 export * as discoveredPeersRepo from './discovered-peers'
 export * as peerIdentityRepo from './peer-identity'
 // ==== end lane L26 / spec 26 discovery additions ================================
+
+// ==== AHMED-L36: note <-> card links that outlived the deleted side (22.9 REL-1001) ====
+export * from './note-card-links'
