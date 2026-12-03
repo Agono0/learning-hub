@@ -187,6 +187,14 @@ Evidence levels, kept apart:
 5. Lanes with merged work and no open PR right now: L6 (10, 17, 18, 19) merged #349, #353, #381 and #388; #340 was closed as superseded. L6 confirms no unmerged work was lost: feat/l6-learning-capture-4 was squash-merged in #388, and the lane has started 19/04 on feat/l6-learning-capture-5 (no PR yet). L4 (09, 12, 26) merged #361. L8 merged #368 #380 #389. L10 merged #371, with bro #342 open.
 6. Not yet seen in any PR from this wave: L1 (02, 03) follow-ups and L2 beyond #360 and #370. Folders 28 to 48 other than what #342 and #371 touch have no merged or open PR from this wave. Remaining slices inside folders that do have PRs (for example 06, 07, 13, 22, 24) are not enumerated here because no per-slice list exists yet.
 
+## Spec entry claim: VRS-005
+
+A separate section, not a row in the VRS-006 claims table, so the two PRs do not edit the same lines.
+
+| Entry   | Slice                                                                                                                                  | Status                           |
+| ------- | -------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------- |
+| VRS-005 | Conflict history rules (`packages/core/src/history/conflict.ts`): 14 day keep, list, restore either side, count, purge; sync write, notice and screen not wired | claimed by Hyv (impl-3), this PR |
+
 ## Claim: RFG-101 (implementer F, lh-impl-6), 2026-12-03
 
 - RFG-101 (folder 55, the retrieval forgetting page): claimed by implementer F (lh-impl-6), in this PR. Scope: rule 4, a failed deck list is shown with a retry instead of being swallowed (the copy is in the new `rfg-retrieval-page` lane, EN and AR). Rules 1 to 3 and the audit error path already ship on main. The plan action in the baseline is not in this PR.
@@ -200,6 +208,18 @@ Evidence levels, kept apart:
 ## Spec progress
 
 Spec boxes are ticked in the spec branch (`docs/product-spec-1`) when an implementation PR for them merges. See the 2026-11-30 snapshot above for what the counts do not measure. Counts of ticked boxes per folder are regenerated in `docs/product-spec/99-traceability.md`.
+
+## Spec entry claim: DBS-061
+
+- DBS-061.2 (spec 03.06, number functions): claimed by Hyv (impl-2), this PR, branch `feat/dbs-061-number-functions`. FN-025 roundEven, FN-028 trunc, FN-034 mod, FN-037 log, FN-038 clamp, FN-039 sign and FN-040 percent in the core formula library with golden tests. The other function groups (DBS-061.1, .3, .4, .5) are outside this PR.
+
+## Spec entry claim: DBS-192 (implementer B, lh-impl-2)
+
+- DBS-192 (spec 03, property type conversion matrix): claimed by implementer B (lh-impl-2) in PR #1483, branch `feat/dbs-192-convert-core`. Core rules and pair tests first; route, type picker, confirm dialog and result notice are the next slice.
+
+## Spec entry claim: VRS-006 (implementer C, lh-impl-3, PR #1479)
+
+- VRS-006 Undo and redo for annotation edits (spec 18, file 51-annotation-versions): claimed by implementer C (lh-impl-3), PR #1479. Slice: undo stack rules and snapshot size in `packages/core/src/history/undo.ts`, undo only (no redo). #1368 is merged and InkPad.tsx already has its own stroke undo on main; wiring the rule layer into InkPad is not in this PR.
 
 ## Claims from implementer H (lh-impl-8), 2026-12-03, second claim
 
@@ -220,6 +240,10 @@ Spec boxes are ticked in the spec branch (`docs/product-spec-1`) when an impleme
 ## Claims from implementer F (lh-impl-6), 2026-12-03
 
 - OLG-001 (folder 70, wikilink syntax as built): claimed by implementer F (lh-impl-6), in this PR. Scope: edge-case tests for rules 1 to 7 in `packages/core/tests/obsidian-link-syntax.test.ts`, plus the four acceptance boxes that pass. No change to parse or write code. The title-with-`#` escaping gap stays open as stated in the entry.
+
+## Spec entry claim: VRS-007 (implementer C, lh-impl-3, PR #1480)
+
+- VRS-007 (folder 18, history size cap, rule layer): claimed by implementer C (lh-impl-3), in this PR. Scope: `packages/core/src/history/limits.ts` and `packages/core/tests/limits.test.ts`. The rule plans which lines to remove; nothing is deleted by this code. The storage delete, the notice, the export step, the stats screen and the setting are not in this PR. VRS-001 is not on main, so this layer stands alone.
 
 ## Claims from implementer (lh-impl-13), 2026-12-03
 
