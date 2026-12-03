@@ -8,7 +8,7 @@
  * middle of a sentence on a desktop. `updated_at` on both the position and the settings is what the sync merge
  * compares, which is how the later write wins across devices.
  */
-import { asc, eq } from 'drizzle-orm'
+import { and, asc, eq } from 'drizzle-orm'
 import {
   DEFAULT_READER_SETTINGS,
   parseReaderSettings,
@@ -16,7 +16,13 @@ import {
   type ReaderSettings,
 } from '@learning-hub/core'
 import { getDb, type LearningHubDB } from '../index'
-import { readingBookChapters, readingBooks, readingOffsets, readingPrefs } from '../schema'
+import {
+  readingBookChapters,
+  readingBookPages,
+  readingBooks,
+  readingOffsets,
+  readingPrefs,
+} from '../schema'
 
 export type ReadingBookRow = typeof readingBooks.$inferSelect
 export type ReadingChapterRow = typeof readingBookChapters.$inferSelect
@@ -201,4 +207,93 @@ export function saveReaderSettings(
     })
     .run()
   return stored
+}
+
+export type ReadingBookPageRow = typeof readingBookPages.$inferSelect
+
+export interface PageToStore {
+  /** The page's path inside the archive, kept so a re-import can match pages. */
+  href: string
+  mediaType: string
+  bytes: Uint8Array
+  textLayer?: string | null
+}
+
+/** A page without its bytes: what a list or a payload needs, and never more than that. */
+export interface PageSummary {
+  ordinal: number
+  href: string
+  mediaType: string
+  byteLength: number
+  textLayer: string | null
+}
+
+/**
+ * Write a fixed-layout book's pages, replacing whatever this source held before.
+ *
+ * A re-import of the same file produces the same pages in the same order, so the reader's stored page keeps meaning
+ * what it meant; the delete-then-insert is one transaction so a book is never half a book on the shelf.
+ */
+export function storeBookPages(
+  input: { sourceId: number; pages: readonly PageToStore[] },
+  opts: { db?: LearningHubDB } = {},
+): { pages: number; bytes: number } {
+  const db = opts.db ?? getDb()
+  let total = 0
+  db.transaction((tx) => {
+    tx.delete(readingBookPages).where(eq(readingBookPages.sourceId, input.sourceId)).run()
+    input.pages.forEach((page, ordinal) => {
+      total += page.bytes.byteLength
+      tx.insert(readingBookPages)
+        .values({
+          sourceId: input.sourceId,
+          ordinal,
+          href: page.href,
+          mediaType: page.mediaType,
+          byteLength: page.bytes.byteLength,
+          dataBase64: Buffer.from(page.bytes).toString('base64'),
+          textLayer: page.textLayer ?? null,
+        })
+        .run()
+    })
+  })
+  return { pages: input.pages.length, bytes: total }
+}
+
+/** The page list for a book: ordinals, media types and sizes, with no image bytes read. */
+export function listBookPages(sourceId: number, opts: { db?: LearningHubDB } = {}): PageSummary[] {
+  const db = opts.db ?? getDb()
+  return db
+    .select({
+      ordinal: readingBookPages.ordinal,
+      href: readingBookPages.href,
+      mediaType: readingBookPages.mediaType,
+      byteLength: readingBookPages.byteLength,
+      textLayer: readingBookPages.textLayer,
+    })
+    .from(readingBookPages)
+    .where(eq(readingBookPages.sourceId, sourceId))
+    .orderBy(asc(readingBookPages.ordinal))
+    .all()
+}
+
+/** One page, bytes included: what the page route serves. */
+export function readBookPage(
+  sourceId: number,
+  ordinal: number,
+  opts: { db?: LearningHubDB } = {},
+): { mediaType: string; bytes: Uint8Array; href: string; textLayer: string | null } | null {
+  const db = opts.db ?? getDb()
+  const row = db
+    .select()
+    .from(readingBookPages)
+    .where(and(eq(readingBookPages.sourceId, sourceId), eq(readingBookPages.ordinal, ordinal)))
+    .all()[0]
+  if (!row) return null
+  return {
+    mediaType: row.mediaType,
+    bytes: new Uint8Array(Buffer.from(row.dataBase64, 'base64')),
+    href: row.href,
+    textLayer: row.textLayer,
+  }
 }
