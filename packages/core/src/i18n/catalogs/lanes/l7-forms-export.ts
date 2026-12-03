@@ -768,6 +768,12 @@ export const en: Record<string, string> = {
   'l7.admin.danger.workspace.missing': 'This workspace could not be read.',
   'l7.admin.danger.pages.title': 'Page workspaces',
   'l7.admin.danger.pages.empty': 'No page workspace yet',
+  // C8 (workspace and admin): the tenant workspace's name, which is not its address.
+  'l7.admin.identity.name.label': 'Workspace name',
+  'l7.admin.identity.rename': 'Rename workspace',
+  'l7.admin.identity.renamed': 'Renamed to {name}.',
+  'l7.admin.identity.refused':
+    'Changing the workspace name needs the settings.workspace permission.',
   'l7.admin.danger.pages.rename': 'Rename',
   'l7.admin.danger.pages.renamePrompt': 'New name for this workspace',
   'l7.admin.danger.pages.renamed': 'Renamed to {name}.',
@@ -1601,6 +1607,10 @@ export const ar: Record<string, string> = {
   'l7.admin.danger.workspace.missing': 'تعذّرت قراءة مساحة العمل هذه.',
   'l7.admin.danger.pages.title': 'مساحات صفحات',
   'l7.admin.danger.pages.empty': 'لا توجد مساحة صفحات بعد',
+  'l7.admin.identity.name.label': 'اسم مساحة العمل',
+  'l7.admin.identity.rename': 'إعادة تسمية مساحة العمل',
+  'l7.admin.identity.renamed': 'أُعيدت التسمية إلى {name}.',
+  'l7.admin.identity.refused': 'تغيير اسم مساحة العمل يحتاج صلاحية settings.workspace.',
   'l7.admin.danger.pages.rename': 'إعادة تسمية',
   'l7.admin.danger.pages.renamePrompt': 'الاسم الجديد لمساحة العمل',
   'l7.admin.danger.pages.renamed': 'أُعيدت التسمية إلى {name}.',
