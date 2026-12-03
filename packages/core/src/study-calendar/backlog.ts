@@ -68,7 +68,11 @@ export interface BacklogPlan {
   message: string
 }
 
-function freeMinutesOf(day: string, capacity: StudyCapacity, booked: Map<string, TimedSession[]>): number {
+function freeMinutesOf(
+  day: string,
+  capacity: StudyCapacity,
+  booked: Map<string, TimedSession[]>,
+): number {
   const window = capacity.hours[weekdayOf(day)] ?? null
   if (!window) return 0 // rule 2
   const held = bookedMinutes(booked.get(day) ?? [])

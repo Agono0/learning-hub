@@ -306,7 +306,9 @@ export default function SchedulePage() {
             disabled={applyBacklogM.isPending}
             className="shrink-0 rounded-full bg-amber-500/20 px-3 py-1 text-sm font-medium text-status-warning-text disabled:opacity-60"
           >
-            {applyBacklogM.isPending ? 'Moving…' : `Move ${backlog.moves.length} to the days with room`}
+            {applyBacklogM.isPending
+              ? 'Moving…'
+              : `Move ${backlog.moves.length} to the days with room`}
           </button>
         </div>
       )}
@@ -393,12 +395,8 @@ export default function SchedulePage() {
                       {d.day === today && <span className="text-tertiary"> · today</span>}
                     </p>
                     <div className="flex flex-wrap items-center justify-end gap-1">
-                      {d.dueCount > 0 && (
-                        <Badge tone="accent">{d.dueCount} due</Badge>
-                      )}
-                      {d.missedCount > 0 && (
-                        <Badge tone="danger">{d.missedCount} missed</Badge>
-                      )}
+                      {d.dueCount > 0 && <Badge tone="accent">{d.dueCount} due</Badge>}
+                      {d.missedCount > 0 && <Badge tone="danger">{d.missedCount} missed</Badge>}
                       {d.overlaps.length > 0 && (
                         <Badge tone="warning">{d.overlaps.length} overlap</Badge>
                       )}
@@ -451,7 +449,7 @@ export default function SchedulePage() {
                           <span className="shrink-0 text-tertiary">{s.minutes}m</span>
                           <span
                             className={cx(
-                              'shrink-0 text-[10px] font-semibold uppercase tracking-wide',
+                              'shrink-0 text-xs font-semibold uppercase tracking-wide',
                               STATE_CLASS[d.states[s.id] ?? 'upcoming'],
                             )}
                           >

@@ -52,7 +52,14 @@ export function moveSessionToDay(
   const wall = ((raw % MINUTES_PER_DAY) + MINUTES_PER_DAY) % MINUTES_PER_DAY
   const parts = parseDayKey(toDay)
   if (!parts) throw new RangeError(`bad day key: ${toDay}`)
-  const at = instantFromWall(zone, parts.year, parts.month, parts.day, Math.floor(wall / 60), wall % 60)
+  const at = instantFromWall(
+    zone,
+    parts.year,
+    parts.month,
+    parts.day,
+    Math.floor(wall / 60),
+    wall % 60,
+  )
   return { due: at.toISOString(), day: toDay, time: hhmm(wall) }
 }
 

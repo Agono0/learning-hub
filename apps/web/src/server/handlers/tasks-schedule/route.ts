@@ -20,11 +20,7 @@
  * only in a separate list.
  */
 import { cards, listTaskItems, sumTimeLogs, userSettings } from '@learning-hub/db'
-import {
-  addDaysToDayKey,
-  clampDayStartHour,
-  resolveZone,
-} from '@learning-hub/core/time-prefs/zone'
+import { addDaysToDayKey, clampDayStartHour, resolveZone } from '@learning-hub/core/time-prefs/zone'
 import {
   BACKLOG_HORIZON_DAYS,
   buildStudyCalendar,

@@ -6,11 +6,7 @@
  * hour that must not drift when the day changes.
  */
 import { describe, expect, it } from 'vitest'
-import {
-  BACKLOG_HORIZON_DAYS,
-  planBacklog,
-  type TimedSession,
-} from '../src/study-calendar'
+import { BACKLOG_HORIZON_DAYS, planBacklog, type TimedSession } from '../src/study-calendar'
 import type { StudyCapacity, WeekdayCapacity } from '../src/planner/capacity'
 
 const CAIRO = 'Africa/Cairo'
@@ -81,7 +77,10 @@ describe('the backlog plan', () => {
   it('reports a horizon that ran out instead of dropping the session', () => {
     const plan = planBacklog({
       missed: [session()],
-      sessions: [session(), session({ id: 'task-9', taskId: 9, day: TODAY, startMinute: 540, endMinute: 660 })],
+      sessions: [
+        session(),
+        session({ id: 'task-9', taskId: 9, day: TODAY, startMinute: 540, endMinute: 660 }),
+      ],
       capacity: capacity(),
       today: TODAY,
       zone: CAIRO,
@@ -102,7 +101,11 @@ describe('the backlog plan', () => {
       zone: CAIRO,
     })
     // 10:00 in Cairo is 08:00Z, on the day it moved to.
-    expect(plan.moves[0]).toMatchObject({ toDay: TODAY, time: '10:00', due: '2026-12-03T08:00:00.000Z' })
+    expect(plan.moves[0]).toMatchObject({
+      toDay: TODAY,
+      time: '10:00',
+      due: '2026-12-03T08:00:00.000Z',
+    })
   })
 
   it('lets a session with no estimate take the first day with any room', () => {
@@ -132,8 +135,20 @@ describe('the backlog plan', () => {
   it('is the same plan whatever order the missed sessions arrive in', () => {
     const a = session({ id: 'task-1' })
     const b = session({ id: 'task-2', taskId: 2, day: '2026-12-01' })
-    const one = planBacklog({ missed: [a, b], sessions: [a, b], capacity: capacity(), today: TODAY, zone: CAIRO })
-    const two = planBacklog({ missed: [b, a], sessions: [b, a], capacity: capacity(), today: TODAY, zone: CAIRO })
+    const one = planBacklog({
+      missed: [a, b],
+      sessions: [a, b],
+      capacity: capacity(),
+      today: TODAY,
+      zone: CAIRO,
+    })
+    const two = planBacklog({
+      missed: [b, a],
+      sessions: [b, a],
+      capacity: capacity(),
+      today: TODAY,
+      zone: CAIRO,
+    })
     expect(one).toEqual(two)
     // The older miss goes first.
     expect(one.moves.map((m) => m.session.id)).toEqual(['task-2', 'task-1'])
@@ -141,7 +156,14 @@ describe('the backlog plan', () => {
 
   it('refuses a horizon outside the range instead of clamping it', () => {
     expect(() =>
-      planBacklog({ missed: [], sessions: [], capacity: capacity(), today: TODAY, zone: CAIRO, horizonDays: 0 }),
+      planBacklog({
+        missed: [],
+        sessions: [],
+        capacity: capacity(),
+        today: TODAY,
+        zone: CAIRO,
+        horizonDays: 0,
+      }),
     ).toThrow(RangeError)
   })
 })
