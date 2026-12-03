@@ -2,8 +2,9 @@
  * The printout's header and footer lines (spec 06: DSG-14202.1-.5 and DSG-14602.1-.5), rendered
  * from the real PrintSheets component with the real core views, surface 'print'.
  *
- * Today nothing stores a footer or a header day, so the footer and date rules are proven by
- * handing those values to the component directly; no page can carry them yet.
+ * The rules are proven by handing values to the component directly. That a stored footer and
+ * header day reach the sheets is proven in page-footer-header-date-api.test.ts, which prints what
+ * the page route returned.
  */
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
@@ -117,5 +118,30 @@ describe('footer line in a printout (DSG-14602)', () => {
     const f = html(three({ footer: 'Closing note' })).match(/<footer[^>]*>/)![0]
     expect(f).toContain('text-base')
     expect(f).not.toMatch(/text-(xs|sm)/)
+  })
+})
+
+describe('a page whose body opens with its own title (DSG-2803 rule 5 with DSG-14202.1)', () => {
+  const withBody = (markdown: string) => [
+    { id: 'a', title: 'Handbook', markdown, headerDate: '2026-12-03' } as Loaded,
+  ]
+  it('prints only the day above a body that opens with a heading of the same name', () => {
+    const h = html(withBody('# Handbook\n\nText'))
+    expect(h).toContain('data-page-header-date')
+    expect(h).not.toContain('data-page-header-title')
+    // The name comes from the body, so the header element itself does not carry it.
+    expect(/<header[\s\S]*?<\/header>/.exec(h)![0]).not.toContain('Handbook')
+  })
+  it('prints name and day as before when the body opens with a paragraph', () => {
+    const h = html(withBody('Intro text\n\n# Handbook'))
+    expect(h).toContain('data-page-header-title')
+    expect(h).toContain('data-page-header-date')
+  })
+  it('keeps the name when the opening heading is a different title', () => {
+    expect(html(withBody('# Other'))).toContain('data-page-header-title')
+  })
+  it('prints nothing at the top when the heading matches and no day is set', () => {
+    const h = html([{ id: 'a', title: 'Handbook', markdown: '## handbook  ##' } as Loaded])
+    expect(h).not.toContain('data-page-header')
   })
 })

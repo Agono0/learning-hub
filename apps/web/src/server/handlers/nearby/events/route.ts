@@ -11,6 +11,7 @@ import { syncEventsRepo } from '@learning-hub/db'
 import { ApiError, withRoute } from '@/lib/api'
 import { pollHeldEvents } from '@/server/nearby/held-event-listener'
 import { heldEventQueue } from '@/server/nearby/held-event-singleton'
+import { runHistoryMaintenance } from '@/server/nearby/history-maintenance'
 import { requirePrincipal } from '../access'
 
 export const GET = withRoute(async (req: Request) => {
@@ -31,8 +32,13 @@ export const GET = withRoute(async (req: Request) => {
     stillHeld: 0,
     released: 0,
   }
+  // The sweep rides this poll; the caller only hears about it on the poll that ran it.
+  let maintenance: ReturnType<typeof runHistoryMaintenance> | null = null
   try {
     const held = pollHeldEvents({ queue: heldEventQueue, limit: 20 })
+    // The sweep rides this poll rather than a second endpoint: the listener already polls the
+    // stream, and a sweep is a small delete of rows nobody is reading (see history-maintenance.ts).
+    maintenance = runHistoryMaintenance()
     // `cursor-missing` is a first run, not a loss: the listener reads from the start and replays,
     // which skips nothing, so the panel is not told anything is missing. Every other reason means
     // the listener and the stream disagreed, and changes may not have arrived.
@@ -63,6 +69,7 @@ export const GET = withRoute(async (req: Request) => {
       nextCursor: page.nextCursor,
       hasMore: page.hasMore,
       heldStream,
+      ...(maintenance?.ran ? { maintenance } : {}),
     })
   } catch (err) {
     // A malformed or past-the-end cursor is a disagreement between listener and stream; say it.
