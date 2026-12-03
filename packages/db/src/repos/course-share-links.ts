@@ -34,7 +34,7 @@ function newToken(): string {
   return Array.from(bytes, (b) => b.toString(36).padStart(2, '0')).join('')
 }
 
-export function createShareLink(input: {
+export function createCourseShareLink(input: {
   courseId: number
   sharedBy: string
   visibility: 'link' | 'invite'

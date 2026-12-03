@@ -15,7 +15,7 @@ vi.mock('@/lib/auth', async (orig) => (await import('./helpers/owner-auth')).own
 let link: typeof import('../src/server/handlers/courses/shared/[token]/route')
 let enrol: typeof import('../src/server/handlers/courses/shared/[token]/enrol/route')
 let withdraw: typeof import('../src/server/handlers/courses/shared/[token]/withdraw/route')
-let createShareLink: typeof import('@learning-hub/db').createShareLink
+let createShareLink: typeof import('@learning-hub/db').createCourseShareLink
 let OWNER: string
 let courseId = 0
 const ctx = (token: string) => ({ params: Promise.resolve({ token }) })
@@ -38,7 +38,7 @@ beforeAll(async () => {
   enrol = await import('../src/server/handlers/courses/shared/[token]/enrol/route')
   withdraw = await import('../src/server/handlers/courses/shared/[token]/withdraw/route')
   const db = await import('@learning-hub/db')
-  createShareLink = db.createShareLink
+  createShareLink = db.createCourseShareLink
   OWNER = await (await import('./helpers/owner-auth')).testOwnerId()
   const database = db.getDb()
   database.delete(db.courses).run()

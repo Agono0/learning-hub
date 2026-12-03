@@ -1,17 +1,19 @@
 'use client'
 
 /**
- * Theme collections (?lang=): what exists, in the order each owner set, and one install action per
- * theme. There is no "install all": a collection promises an order, not a bundle.
+ * Theme collections (?lang=): what exists, in the order each owner set, one install action per theme,
+ * and the form that makes a collection. There is no "install all": a collection promises an order, not
+ * a bundle.
  *
- * Creating is not on this page yet, and that is stated rather than offered as a form that would not
- * save: the create route exists and is tested, the page that submits it is the next thing here.
+ * The form sends what the create route takes (`title`, `ownerKind`, `items`), so the rules that refuse
+ * too few items, a price or a nested collection answer the same way here as they do to any caller.
  */
 import React, { Suspense, useCallback, useEffect, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import { CollectionPanel, type CollectionRowView } from '@/components/themes/CollectionPanel'
 import { apiGet, apiSend } from '@/lib/transport'
+import { buildCollectionBody, type OwnerKind } from '@/lib/collection-draft'
 
 function Collections() {
   const search = useSearchParams()
@@ -21,6 +23,10 @@ function Collections() {
   const [status, setStatus] = useState<'loading' | 'ready'>('loading')
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
+  const [title, setTitle] = useState('')
+  const [ownerKind, setOwnerKind] = useState<OwnerKind>('user')
+  const [themeIds, setThemeIds] = useState('')
+  const [creating, setCreating] = useState(false)
 
   const load = useCallback(async () => {
     try {
@@ -39,11 +45,35 @@ function Collections() {
     setBusy(true)
     setNotice(null)
     try {
-      await apiSend(`/api/themes/collections/${collectionId}/install`, { themeId })
+      await apiSend(`/api/themes/collections/${collectionId}/install`, 'POST', { themeId })
       setNotice(t.t('l9.collections.installed'))
       await load()
     } finally {
       setBusy(false)
+    }
+  }
+
+  const draft = buildCollectionBody({ title, ownerKind, themeIds })
+
+  const create = async (event: React.FormEvent) => {
+    event.preventDefault()
+    if (draft === null) return
+    setCreating(true)
+    setNotice(null)
+    try {
+      await apiSend('/api/themes/collections', 'POST', draft)
+      setNotice(t.t('l9.collections.create.created'))
+      setTitle('')
+      setThemeIds('')
+      await load()
+    } catch (error) {
+      setNotice(
+        t.t('l9.collections.create.refused', {
+          reason: error instanceof Error ? error.message : String(error),
+        }),
+      )
+    } finally {
+      setCreating(false)
     }
   }
 
@@ -59,6 +89,45 @@ function Collections() {
               {notice}
             </p>
           ) : null}
+          <form className="mt-6 space-y-3 rounded border p-4" onSubmit={(event) => void create(event)}>
+            <h2 className="text-lg font-medium">{t.t('l9.collections.create.title')}</h2>
+            <label className="block text-sm">
+              {t.t('l9.collections.create.name')}
+              <input
+                className="mt-1 w-full rounded border p-2"
+                maxLength={80}
+                onChange={(event) => setTitle(event.target.value)}
+                value={title}
+              />
+            </label>
+            <label className="block text-sm">
+              {t.t('l9.collections.create.owner')}
+              <select
+                className="mt-1 w-full rounded border p-2"
+                onChange={(event) => setOwnerKind(event.target.value === 'team' ? 'team' : 'user')}
+                value={ownerKind}
+              >
+                <option value="user">{t.t('l9.collections.create.owner.user')}</option>
+                <option value="team">{t.t('l9.collections.create.owner.team')}</option>
+              </select>
+            </label>
+            <label className="block text-sm">
+              {t.t('l9.collections.create.themes')}
+              <textarea
+                className="mt-1 w-full rounded border p-2 font-mono text-xs"
+                onChange={(event) => setThemeIds(event.target.value)}
+                rows={4}
+                value={themeIds}
+              />
+            </label>
+            <button
+              className="rounded bg-black px-3 py-1 text-sm text-white disabled:opacity-50"
+              disabled={draft === null || creating}
+              type="submit"
+            >
+              {t.t('l9.collections.create.submit')}
+            </button>
+          </form>
           <CollectionPanel
             collections={collections}
             busy={busy}
