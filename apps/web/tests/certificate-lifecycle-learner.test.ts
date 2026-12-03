@@ -10,6 +10,21 @@ vi.mock('@/server/curriculum-identity', () => ({
   courseActor: async () => ({ principal: {}, actorId: 'learner-1', role: 'learner' }),
 }))
 
+// The lifecycle actions, replaced by spies. A refused request must not reach one of them at all, which
+// is a different claim from "it answered 403": a handler that resolved the learner first and checked
+// afterwards would still answer 403, and this is what catches that reordering.
+const actions = vi.hoisted(() => ({
+  reissue: vi.fn(() => ({ ok: false, error: { code: 'no_certificate' } })),
+  recertify: vi.fn(() => ({ ok: false, error: { code: 'no_certificate' } })),
+  revoke: vi.fn(() => ({ ok: false, error: { code: 'no_certificate' } })),
+  setHolderName: vi.fn(() => ({ ok: false, error: { code: 'no_certificate' } })),
+}))
+
+vi.mock('@learning-hub/db', async (orig) => {
+  const actual = await orig<typeof import('@learning-hub/db')>()
+  return { ...actual, ...actions }
+})
+
 let L: typeof import('../src/server/handlers/curriculum/certificate-lifecycle/route')
 const post = (body: Record<string, unknown>) =>
   new Request('http://x/api/curriculum/certificate-lifecycle', {
@@ -48,6 +63,16 @@ describe('learner permissions', () => {
     const act = await L.POST(post({ action: 'holder', courseId: 1, name: 'Sam', learnerId: 'x' }))
     expect(act.status).toBe(403)
     expect(await act.text()).toBe(OLD_REFUSAL)
+  })
+
+  it('never reaches the certificate action when the POST names another learner', async () => {
+    for (const key of Object.keys(actions) as (keyof typeof actions)[]) actions[key].mockClear()
+    const act = await L.POST(post({ action: 'holder', courseId: 1, name: 'Sam', learnerId: 'x' }))
+    expect(act.status).toBe(403)
+    expect(actions.setHolderName).not.toHaveBeenCalled()
+    expect(actions.reissue).not.toHaveBeenCalled()
+    expect(actions.recertify).not.toHaveBeenCalled()
+    expect(actions.revoke).not.toHaveBeenCalled()
   })
 
   it('reads the caller own certificate when the filter names them', async () => {
