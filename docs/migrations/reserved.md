@@ -39,6 +39,7 @@ This replaces the single-writer rule that used to stand here ("lanes read this f
 | 517    | #1058 `feat/L5g`                              | anonymous share-link reads, allocated 03 Dec          |
 | 518    | #1238 `feat/rebuild-deck-export-policy`       | deck export permission, allocated 03 Dec              |
 | 519    | #1197 `feat/l7c-site-nav-embeds`              | `site-nav-redirects`, allocated 03 Dec (renumbered off 458) |
+| 566    | #1509 `feat/rmd-005-missed-catchup`           | `reminder-catchup-acks`, renumbered 528 -> 566 at merge (528 is main's exam attempt diacritics policy) |
 | 520    | #1197 `feat/l7c-site-nav-embeds`              | `site-search-notfound`, allocated 03 Dec (renumbered off 459) |
 | 553    | #1463 `plan/spec-19-scheduling-slippage` (draft) | `plan-history`, renumbered 527 -> 553 at merge: main's 527 is review approvals |
 | 554    | main (#1873)                                  | `terms`, merged `8b09a8f0c`                           |
