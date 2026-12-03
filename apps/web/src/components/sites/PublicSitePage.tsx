@@ -12,6 +12,7 @@
 import React, { useEffect, useRef, useState } from 'react'
 import { useParams } from 'next/navigation'
 import { createTranslator, type Translator } from '@learning-hub/core/i18n/index'
+import { filterUrl } from '@learning-hub/core/sites'
 import { Button, Callout, Markdown, Skeleton, TextField } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
 import {
@@ -253,6 +254,9 @@ export function PublicSitePage() {
  * "show more" button walks the capped pagination the server offers, so a reader can never pull
  * the full table in one request.
  */
+/** The address parameter that carries a visitor's table filter. */
+const TABLE_FILTER_PARAM = 'q'
+
 function PublicDatabaseTable({
   t,
   publicId,
@@ -279,6 +283,16 @@ function PublicDatabaseTable({
       () => setLoading(false),
     )
   }
+  // SIT-002 rule 8: the visitor's filter lives in the address, so a shared link shows the same
+  // rows. A view-mode site has no filter to restore.
+  useEffect(() => {
+    if (mode === 'view') return
+    const fromUrl = new URL(window.location.href).searchParams.get(TABLE_FILTER_PARAM) ?? ''
+    if (fromUrl === '') return
+    setSearch(fromUrl)
+    loadPage(0, fromUrl)
+    // Restore once on mount: the filter is read from the address, not tracked after.
+  }, [])
   return (
     <MotionSurface id="sites.public-table" as="section" className="space-y-2">
       {mode !== 'view' && (
@@ -286,6 +300,13 @@ function PublicDatabaseTable({
           className="flex items-end gap-2"
           onSubmit={(e) => {
             e.preventDefault()
+            window.history.replaceState(
+              null,
+              '',
+              filterUrl(`${window.location.pathname}${window.location.search}`, {
+                [TABLE_FILTER_PARAM]: search.trim(),
+              }),
+            )
             loadPage(0, search)
           }}
         >

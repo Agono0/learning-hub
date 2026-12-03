@@ -1614,6 +1614,7 @@ import * as sitesIdPagesRoute from '../server/handlers/sites/[id]/pages/route'
 import * as sitesIdPublishRoute from '../server/handlers/sites/[id]/publish/route'
 import * as sitesIdUnpublishRoute from '../server/handlers/sites/[id]/unpublish/route'
 import * as sitesIdRotateRoute from '../server/handlers/sites/[id]/rotate/route'
+import * as sitesIdModeRoute from '../server/handlers/sites/[id]/mode/route'
 import * as sitesPageVerifyRoute from '../server/handlers/sites/[id]/pages/[pageId]/verify/route'
 import * as sitesIdNavRoute from '../server/handlers/sites/[id]/nav/route'
 import * as sitesIdSearchRoute from '../server/handlers/sites/[id]/search/route'
@@ -1635,6 +1636,7 @@ add('s/[publicId]/search', publicSearchRoute)
 add('sites/[id]/publish', sitesIdPublishRoute)
 add('sites/[id]/unpublish', sitesIdUnpublishRoute)
 add('sites/[id]/rotate', sitesIdRotateRoute)
+add('sites/[id]/mode', sitesIdModeRoute)
 add('sites/[id]/pages/[pageId]/verify', sitesPageVerifyRoute)
 add('sites/[id]/languages', sitesIdLanguagesRoute)
 add('sites/[id]/search', sitesIdSearchRoute)
