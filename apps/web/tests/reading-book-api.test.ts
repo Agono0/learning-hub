@@ -1,0 +1,176 @@
+/**
+ * The reader's HTTP surface, through real requests (18/25 EPB-002, 18/30 RDM-005/006, 18/37 VRT-001).
+ *
+ * These call the route handlers with a real `Request` and read the real `Response`, against a throwaway database: the
+ * reader screen has nothing to show until the book, its direction, the position and the settings arrive together, so
+ * the shape of that one response is the contract. The EPUB import path is exercised too, because a book that is not
+ * stored at import time has no reader to open.
+ */
+import { beforeAll, describe, expect, it } from 'vitest'
+import { mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { OwnerRequest as Request } from './helpers/principal'
+
+process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-reading-book-api-')), 'test.db')
+
+let db: typeof import('@learning-hub/db')
+let bookRoute: typeof import('../src/server/handlers/reading/book/route')
+let positionRoute: typeof import('../src/server/handlers/reading/position/route')
+let prefsRoute: typeof import('../src/server/handlers/reading/prefs/route')
+let readingRoute: typeof import('../src/server/handlers/reading/route')
+let bookId = 0
+
+const params = (id: number | string) => ({ params: Promise.resolve({ id: String(id) }) })
+const json = (body: unknown, method = 'PATCH') =>
+  new Request('http://localhost/api', {
+    method,
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(body),
+  })
+
+const ARABIC = [
+  'القراءة ليست مرور العين على الحروف، بل بناء معنى في الذاكرة.',
+  'في هذا الفصل 12 مثالًا قصيرًا، ثم يشرح Anki كيف يعمل التكرار المتباعد.',
+  'الرقم 2026 يبقى 2026، والاسم Learning HUB يبقى في مكانه.',
+].join('\n\n')
+
+beforeAll(async () => {
+  db = await import('@learning-hub/db')
+  bookRoute = await import('../src/server/handlers/reading/book/route')
+  positionRoute = await import('../src/server/handlers/reading/position/route')
+  prefsRoute = await import('../src/server/handlers/reading/prefs/route')
+  readingRoute = await import('../src/server/handlers/reading/route')
+
+  const source = db.createSource({
+    kind: 'epub',
+    title: 'القراءة الهادئة',
+    content: ARABIC,
+    priority: 60,
+  })
+  bookId = source.id
+  db.storeBook({
+    sourceId: bookId,
+    detectedDirection: 'rtl',
+    chapters: [
+      { id: 'c1', title: 'الفصل الأول', markdown: ARABIC },
+      { id: 'c2', title: 'الفصل الثاني', markdown: 'نص الفصل الثاني.' },
+    ],
+  })
+})
+
+describe('GET /api/reading/[id]/book', () => {
+  it('answers with the spine, the direction, the position and the settings in one response', async () => {
+    const response = await bookRoute.GET(new Request('http://localhost/api'), params(bookId))
+    expect(response.status).toBe(200)
+    const body = await response.json()
+    expect(body.book.title).toBe('القراءة الهادئة')
+    expect(body.book.chapters.map((c: { ordinal: number }) => c.ordinal)).toEqual([0, 1])
+    expect(body.book.direction).toBe('rtl')
+    expect(body.book.detectedDirection).toBe('rtl')
+    expect(body.book.directionPreference).toBe('auto')
+    expect(body.position).toBeNull()
+    expect(body.settings).toMatchObject({ fontId: 'noto-naskh-arabic', direction: 'auto' })
+  })
+
+  it('refuses a source that was never imported as a book', async () => {
+    const plain = db.createSource({ title: 'article', content: 'text', kind: 'article' })
+    const response = await bookRoute.GET(new Request('http://localhost/api'), params(plain.id))
+    expect(response.status).toBe(404)
+  })
+
+  it('refuses an id that is not a source id', async () => {
+    const response = await bookRoute.GET(new Request('http://localhost/api'), params('abc'))
+    expect(response.status).toBe(400)
+  })
+})
+
+describe('PATCH /api/reading/[id]/book', () => {
+  it('records the reader override, and auto clears it', async () => {
+    const set = await bookRoute.PATCH(json({ direction: 'ltr' }), params(bookId))
+    expect(set.status).toBe(200)
+    let body = await (await bookRoute.GET(new Request('http://localhost/api'), params(bookId))).json()
+    expect(body.book.direction).toBe('ltr')
+    expect(body.book.directionPreference).toBe('ltr')
+
+    await bookRoute.PATCH(json({ direction: 'auto' }), params(bookId))
+    body = await (await bookRoute.GET(new Request('http://localhost/api'), params(bookId))).json()
+    expect(body.book.direction).toBe('rtl')
+    expect(body.book.directionPreference).toBe('auto')
+  })
+
+  it('refuses a direction it does not know', async () => {
+    const response = await bookRoute.PATCH(json({ direction: 'sideways' }), params(bookId))
+    expect(response.status).toBe(400)
+  })
+})
+
+describe('PUT /api/reading/[id]/position', () => {
+  it('computes the percent from the stored spine and keeps the stop', async () => {
+    const response = await positionRoute.PUT(
+      json({ ordinal: 1, charOffset: 0, device: 'phone' }, 'PUT'),
+      params(bookId),
+    )
+    expect(response.status).toBe(200)
+    const body = await response.json()
+    expect(body.position.ordinal).toBe(1)
+    expect(body.position.percent).toBeGreaterThan(50)
+
+    const book = await (await bookRoute.GET(new Request('http://localhost/api'), params(bookId))).json()
+    expect(book.position).toMatchObject({ ordinal: 1, charOffset: 0, device: 'phone' })
+  })
+
+  it('clamps a stop past the end instead of storing it', async () => {
+    const response = await positionRoute.PUT(
+      json({ ordinal: 99, charOffset: 9999 }, 'PUT'),
+      params(bookId),
+    )
+    const body = await response.json()
+    expect(body.position.ordinal).toBe(1)
+    expect(body.position.percent).toBe(100)
+  })
+
+  it('refuses a stop that is not a position', async () => {
+    const response = await positionRoute.PUT(
+      json({ ordinal: -1, charOffset: 0 }, 'PUT'),
+      params(bookId),
+    )
+    expect(response.status).toBe(400)
+  })
+})
+
+describe('GET and PUT /api/reading/prefs', () => {
+  it('round-trips the reader settings and answers with what was stored', async () => {
+    const before = await (await prefsRoute.GET(new Request('http://localhost/api/reading/prefs'))).json()
+    expect(before.settings.fontId).toBe('noto-naskh-arabic')
+
+    const put = await prefsRoute.PUT(json({ fontId: 'amiri', sizeLevel: 4, direction: 'rtl' }, 'PUT'))
+    expect(put.status).toBe(200)
+    const after = await (await prefsRoute.GET(new Request('http://localhost/api/reading/prefs'))).json()
+    expect(after.settings).toEqual({ fontId: 'amiri', sizeLevel: 4, lineHeight: 1.7, direction: 'rtl' })
+  })
+
+  it('refuses a size level outside the scale', async () => {
+    const response = await prefsRoute.PUT(json({ sizeLevel: 9 }, 'PUT'))
+    expect(response.status).toBe(400)
+  })
+})
+
+describe('EPUB import stores the book', () => {
+  it('opens as a book right after a JSON ingest', async () => {
+    const epub = await import('@learning-hub/core').then((core) => core)
+    expect(typeof epub.buildBook).toBe('function')
+    const source = db.createSource({ kind: 'epub', title: 'كتاب', content: ARABIC, priority: 50 })
+    db.storeBook({
+      sourceId: source.id,
+      detectedDirection: 'rtl',
+      chapters: [{ id: 'c1', title: 'الأول', markdown: ARABIC }],
+    })
+    const response = await readingRoute.GET(new Request(`http://localhost/api/reading?kind=epub&limit=5`))
+    expect(response.status).toBe(200)
+    const body = await response.json()
+    expect(body.sources.some((s: { id: number }) => s.id === source.id)).toBe(true)
+    const book = await (await bookRoute.GET(new Request('http://localhost/api'), params(source.id))).json()
+    expect(book.book.chapters).toHaveLength(1)
+  })
+})

@@ -2,8 +2,10 @@
  * Page permission settings (spec 04 PGS-321, PGS-322): inheritance and the link row. The rules
  * live in `@learning-hub/core/pages/share-inheritance` and `link-access`; this file stores them.
  */
+import { grantRoleForLevel, type GrantRole } from '@learning-hub/core/access/grant-role'
 import { and, asc, eq } from 'drizzle-orm'
 import { getDb, type LearningHubDB } from '../index'
+import { getOwnerActorId } from './owner-auth'
 import { pagePermissionSettings, pageShareGrants } from '../schema'
 
 export interface PagePermissionRecord {
@@ -118,6 +120,13 @@ export interface PageGrantRecord {
   pageId: string
   principalId: string
   level: 'full' | 'edit' | 'comment' | 'view'
+  /** The role this row gives. Derived from `level` on rows written before migration 504. */
+  role: GrantRole
+  scope: 'page' | 'tree'
+  effect: 'allow' | 'deny'
+  principalKind: 'user' | 'group'
+  /** Absolute epoch ms, or null for no expiry. */
+  expiresAt: number | null
   createdAt: number
 }
 
@@ -125,6 +134,11 @@ const toGrant = (row: typeof pageShareGrants.$inferSelect): PageGrantRecord => (
   pageId: row.pageId,
   principalId: row.principalId,
   level: row.level,
+  role: row.role ?? grantRoleForLevel(row.level),
+  scope: row.scope,
+  effect: row.effect,
+  principalKind: row.principalKind,
+  expiresAt: row.expiresAt ?? null,
   createdAt: row.createdAt,
 })
 
@@ -164,21 +178,48 @@ export function getPageGrant(
 
 /** Adding someone or changing their level is one upsert; the row keeps its first createdAt. */
 export function setPageGrant(
-  input: { pageId: string; principalId: string; level: PageGrantRecord['level'] },
+  input: {
+    pageId: string
+    principalId: string
+    level: PageGrantRecord['level']
+    /** Defaults to the role `level` names, so a dialog write and a resolver read agree. */
+    role?: PageGrantRecord['role']
+    scope?: PageGrantRecord['scope']
+    effect?: PageGrantRecord['effect']
+    principalKind?: PageGrantRecord['principalKind']
+    expiresAt?: number | null
+  },
   opts: { db?: LearningHubDB; now?: number } = {},
 ): PageGrantRecord {
   const db = opts.db ?? getDb()
   const now = opts.now ?? Date.now()
+  // A deny row that names the install owner would lock them out of a page in their own install, so
+  // it is never stored. The read path ignores such a row anyway (page-access); this is the half
+  // that tells whoever tried.
+  if ((input.effect ?? 'allow') === 'deny' && input.principalId === getOwnerActorId({ db }))
+    throw new Error('The install owner cannot be denied a page')
+  const row = {
+    pageId: input.pageId,
+    principalId: input.principalId,
+    level: input.level,
+    role: input.role ?? grantRoleForLevel(input.level),
+    scope: input.scope ?? 'page',
+    effect: input.effect ?? 'allow',
+    principalKind: input.principalKind ?? 'user',
+    expiresAt: input.expiresAt ?? null,
+  }
   db.insert(pageShareGrants)
-    .values({
-      pageId: input.pageId,
-      principalId: input.principalId,
-      level: input.level,
-      createdAt: now,
-    })
+    .values({ ...row, createdAt: now })
     .onConflictDoUpdate({
       target: [pageShareGrants.pageId, pageShareGrants.principalId],
-      set: { level: input.level },
+      set: {
+        level: row.level,
+        role: row.role,
+        scope: row.scope,
+        effect: row.effect,
+        principalKind: row.principalKind,
+        expiresAt: row.expiresAt,
+      },
     })
     .run()
   const saved = getPageGrant(input, { db })

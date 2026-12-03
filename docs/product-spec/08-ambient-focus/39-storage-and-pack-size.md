@@ -1,6 +1,6 @@
 # 08.39 Ambient focus: storage and pack size
 
-Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/web/src/lib/audio-engine.ts`, `packages/core/src/focus-soundscape.ts` and `apps/web/src/lib/plugins.ts`. Everything below is our design unless a Sources line says otherwise.
+Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/web/src/lib/audio-engine.ts`, `packages/core/src/focus-soundscape.ts`, `apps/web/src/lib/plugins.ts`, `packages/core/src/platform-storage/quota.ts` and `apps/web/src/platform/storage-health.ts`. Corrected 2026-12-02: the six baselines below named no code; each now names the rule that exists, or says that nothing does. Everything below is our design unless a Sources line says otherwise.
 
 ### AMB-3700 What a scene or sound pack costs on disk
 
@@ -9,7 +9,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
 - **Rules and edge cases:**
   - 1. The pack details show the download size and the size after install, since they differ when assets are decompressed.
   - 2. The details also show the total storage the app currently uses, split into packs, records and cache.
-  - 3. A scene pack is capped at 8 MB and a sound pack at 25 MB, matching the authoring rules (AMB-3301, AMB-3302).
+  - 3. A sound pack is capped at 8 MB, the cap `PACK_MAX_BYTES` enforces on import (AMB-1904 rule 1), and a scene pack's assets at 8 MB (AMB-3302 rule 6); AMB-3301 rule 5's 25 MB sits above the import cap, so a pack between 8 and 25 MB can never install.
   - 4. Sizes are shown in megabytes with one decimal place, using the locale's digits and separator.
   - 5. A size is always the measured size of the shipped files, never a publisher's estimate.
   - 6. The details state whether a pack replaces an existing pack of the same kind or adds to storage.
@@ -26,7 +26,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Measured sizes only.
 - **Test plan:** unit (size sum test), UI (storage breakdown), visual check of locale formatting.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no size reporting.
+- **Baseline:** `[~]` A marketplace listing carries `sizeBytes`, the serialized size of the document (`packages/core/src/marketplace/types.ts`, set in `listing.ts`), and the marketplace detail shows it through `formatBytes` (`apps/web/src/components/marketplace/MarketplaceDetail.tsx:218`). The 8 MB cap exists as `PACK_MAX_BYTES` (`packages/core/src/audio/packs.ts`), enforced on import in `packages/core/src/audio/pack-import.ts`. Still missing: a download-versus-installed pair, a breakdown into packs, records and cache, and locale digits, since `formatBytes` prints fixed KB, MB and GB with a dot. The 25 MB in AMB-3301 rule 5 is not work owed here: the cap on the same kind of pack, the sound pack, is 8 MB at both points that enforce it (`packages/core/src/audio/packs.ts:133` on the manifest total, `packages/core/src/audio/pack-import.ts:242` on the archive), so a sound pack between 8 and 25 MB passes authoring review and can never install, and the number to correct is that entry's, not the code's.
 - **Arabic and RTL:** Sizes use locale digits and separators; the breakdown mirrors.
 
 ### AMB-3701 Installing when storage is low
@@ -53,7 +53,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Cache offered first for clearing.
 - **Test plan:** unit (refusal path), manual script (fill storage and install).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no space check.
+- **Baseline:** `[ ]` No install checks free space. The rule exists as `preflightWrite` in `packages/core/src/platform-storage/quota.ts`: it reserves a fixed 64 MiB (`DISK_RESERVE_BYTES`) rather than a 10 percent margin, lets the write proceed when free space is unknown (rule 5), and has no caller outside its test. `readStorageHealth` (`apps/web/src/platform/storage-health.ts`) reads `navigator.storage.estimate()` through `assessQuota` for the platform intake panel, not for an install.
 - **Arabic and RTL:** The refusal line is translated; amounts use locale digits.
 
 ### AMB-3702 Clearing packs and cache
@@ -80,7 +80,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Records and notes never touched.
 - **Test plan:** integration (clear cache, remove a pack in a preset), unit (cache path test).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no storage screen.
+- **Baseline:** `[~]` Two storage surfaces exist and neither clears anything. `StoragePressureView` (`apps/web/src/components/pages/StoragePressurePanel.tsx`, mounted in `PageWorkspace.tsx`) shows used against quota, a pressure word, a category breakdown (pages, attachments, previews, queue) and the size a cleanup would free, with no button: `cleanupPlan` (`packages/core/src/pages/storage-pressure.ts`) says what may be cleared, never the queue, and nothing executes it. `clearCatalogCache` (`apps/web/src/lib/marketplace-client.ts`) empties the catalog cache and has no caller. Nothing states what a pack is used by, and nothing refuses a removal during a session.
 - **Arabic and RTL:** The screen is translated and mirrored; sizes use locale digits.
 
 ### AMB-3703 Bundled packs and what ships with the app
@@ -107,7 +107,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Bundled packs updated only by app updates.
 - **Test plan:** integration (remove all bundled packs and start a session), unit (fallback asset check).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no bundled distinction.
+- **Baseline:** `[~]` The builtin-versus-added distinction exists for listings and for scenes, not for packs: `ListingSource = 'builtin' | 'own' | 'imported'` with `builtinListings()` (`packages/core/src/marketplace/listing.ts`), served through `packages/db/src/repos/marketplace.ts`, and `BUILTIN_SCENES` (`packages/core/src/ambient/builtin-scenes.ts`), used by the habit scene link panel. There is no bundled pack, no bundled-versus-added size lines, and no `packages/core/src/packs` directory.
 - **Arabic and RTL:** Labels translated; pack names keep their own language.
 
 ### AMB-3704 Storage on a full device mid session
@@ -134,7 +134,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Pack files never auto deleted.
 - **Test plan:** failure test (fill storage mid session), unit (write order).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no full device handling.
+- **Baseline:** `[ ]` No full-device handling in a session. The detection helper exists: `isStorageFullError` in `packages/core/src/platform-storage/quota.ts` recognises `QuotaExceededError`, `ENOSPC`, `SQLITE_FULL` and a "database or disk is full" message, and has no caller outside its test.
 - **Arabic and RTL:** The line is translated; no numbers are shown that could not be trusted.
 
 ### AMB-3705 What storage numbers do not promise
@@ -144,7 +144,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
 - **Rules and edge cases:**
   - 1. The storage screen says the numbers cover the app's files only.
   - 2. The free space figure comes from the platform and is described as the platform's reading, not a measurement by the app.
-  - 3. No copy promises that clearing cache will free a specific amount.
+  - 3. Copy states the verifiable size of the thing being deleted - "this item is 4.2 MB" - and never a predicted outcome such as "this frees 4.2 MB", because dedupe, shared blobs and quota accounting can make the outcome wrong while the size of the item is a fact about the item.
   - 4. No copy says the app is lightweight, small or optimised.
   - 5. The help text says sizes may differ slightly from the file system's own report, in one sentence.
   - 6. Wording is checked by the prohibited terms test used for the other statements in this folder.
@@ -161,5 +161,10 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] No lightweight claim.
 - **Test plan:** copy review, unit (wording test).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no storage claims.
+- **Baseline:** `[~]` The panel named under AMB-3702 shows the platform's own estimate as used against quota and says "The browser does not report its storage" when it is missing; `readStorageHealth` and `assessQuota` (`apps/web/src/platform/storage-health.ts`) do the same for the platform intake panel and report `unknown` rather than a guess. It does not say the numbers cover the app's files only, and it does state a specific freed amount ("This frees {size}"), which rule 3 forbids.
 - **Arabic and RTL:** The line is translated with the same limits.
+
+## Owed
+
+- `preflightWrite` and `isStorageFullError` (`packages/core/src/platform-storage/quota.ts`) and `clearCatalogCache` (`apps/web/src/lib/marketplace-client.ts`) have no caller outside their tests. A symbol referenced only by its test is not wired, it is documented, and this line is that documentation.
+- An audit's negative is only as strong as its search. Three negatives in the first pass of this file were wrong the same way: they looked for the expected name (a "storage screen", an "8 MB cap", a "bundled flag") and missed the thing under another name (`StoragePressurePanel`, `PACK_MAX_BYTES`, `ListingSource` with `'builtin'`). Every negative left in this file names the file that would contradict it.

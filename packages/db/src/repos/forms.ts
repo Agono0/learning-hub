@@ -117,6 +117,8 @@ export function updateForm(
       | 'state'
       | 'publicId'
       | 'publicIdRotatedAt'
+      | 'opensAt'
+      | 'opensAtTz'
       | 'closesAt'
       | 'maxResponses'
       | 'closedReason'
@@ -452,6 +454,25 @@ export function editSubmission(
     .run()
 }
 
+/**
+ * One response by id (RLK-001 rule 1): the address of a single response is the
+ * response id and nothing else. A row that is gone returns null, so the caller
+ * answers with the ordinary not-found rather than a tombstone (rule 4).
+ */
+export function getSubmission(
+  formId: string,
+  id: string,
+  db: LearningHubDB = getDb(),
+): FormSubmissionRow | null {
+  return (
+    db
+      .select()
+      .from(formSubmissions)
+      .where(and(eq(formSubmissions.formId, formId), eq(formSubmissions.id, id)))
+      .get() ?? null
+  )
+}
+
 /** Inbox listing (FRS-002 rules 1, 5 and 6): cursor paginated, bounded. */
 export function listSubmissions(
   formId: string,
@@ -631,7 +652,7 @@ export function mirrorSubmissionToDatabase(
     const row = createStoredDatabaseRow(
       databaseId,
       stored.workspaceId,
-      { title: title || 'Form response', values: cells },
+      { title: title || 'Form response', values: cells, surface: 'commit', viaForm: formId },
       db,
     )
     return { rowId: row.id }

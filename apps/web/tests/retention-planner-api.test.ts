@@ -15,14 +15,18 @@ vi.mock('@learning-hub/db', async () => {
 })
 
 import { GET, POST } from '@/server/handlers/retention-planner/route'
+import { ownerInit } from './helpers/principal'
 
 function post(body: unknown) {
   return POST(
-    new Request('http://x/api/retention-planner', {
-      method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify(body),
-    }),
+    new Request(
+      'http://x/api/retention-planner',
+      ownerInit({
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify(body),
+      }),
+    ),
   )
 }
 
@@ -54,7 +58,7 @@ describe('/api/retention-planner', () => {
     expect(res.status).toBe(400)
   })
   it('reports its bounds on GET and exposes no write method', async () => {
-    const res = await GET(new Request('http://x/api/retention-planner'))
+    const res = await GET(new Request('http://x/api/retention-planner', ownerInit()))
     const json = (await res.json()) as { bounds: { maxCalls: number } }
     expect(json.bounds.maxCalls).toBe(400_000)
     const mod = await import('@/server/handlers/retention-planner/route')

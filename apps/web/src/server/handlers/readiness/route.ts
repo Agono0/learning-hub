@@ -17,6 +17,7 @@ import { z } from 'zod'
 import { listReadinessExams, runReadiness } from '@learning-hub/db'
 import { db } from '@/lib/db'
 import { withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const MAX_GAIN_ROWS = 50
 
@@ -47,6 +48,7 @@ function fail(status: number, error: string) {
 }
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const url = new URL(req.url)
   const parsed = querySchema.safeParse(Object.fromEntries(url.searchParams))
   if (!parsed.success) return fail(400, 'invalid query')
