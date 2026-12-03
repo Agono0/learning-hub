@@ -53,6 +53,21 @@ function day(iso: string): string {
   return iso.slice(0, 10)
 }
 
+/**
+ * The currency's minor-unit exponent, from the runtime's own currency data rather than a hand-kept
+ * list: 2 for USD and EUR, 0 for JPY and KRW, 3 for BHD. An unknown code falls back to 2, which is
+ * what the column defaults to.
+ */
+function currencyExponent(currency: string): number {
+  try {
+    const digits = new Intl.NumberFormat('en', { style: 'currency', currency }).resolvedOptions()
+      .maximumFractionDigits
+    return typeof digits === 'number' ? digits : 2
+  } catch {
+    return 2
+  }
+}
+
 // ── quotes ────────────────────────────────────────────────────────────────────
 
 export interface QuoteRecord {
@@ -63,6 +78,8 @@ export interface QuoteRecord {
   seats: number
   period: QuotePeriod
   currency: string
+  /** The currency's minor-unit exponent the document froze: 2 for USD, 0 for JPY. */
+  currencyExponent: number
   lines: QuoteLine[]
   totalMinor: number
   /** The day the prices were read from the billing system (QTE-002 rule 2). */
@@ -86,6 +103,7 @@ function toQuote(row: typeof billingQuotes.$inferSelect): QuoteRecord {
     seats: row.seats,
     period: row.period,
     currency: row.currency,
+    currencyExponent: row.currencyExponent,
     lines: (row.lines as QuoteLine[]) ?? [],
     totalMinor: row.totalMinor,
     pricedOn: row.pricedOn,
@@ -157,6 +175,7 @@ export function issueBillingQuote(
       seats: doc.seats,
       period: doc.period,
       currency: doc.currency,
+      currencyExponent: currencyExponent(doc.currency),
       lines: doc.lines,
       totalMinor: doc.totalMinor,
       pricedOn: assertDay(input.pricedAt.pricedOn, 'priced_on'),
