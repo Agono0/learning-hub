@@ -99,3 +99,45 @@ from the author field, which names nobody.
 - Comment 7366324229 on `#1721` assigns whole units to two sides by label. This file does not
   use that table for the unit rows: it assigns units, while a unit here is shared by halves,
   and where the two readings disagree the half is marked UNPLACED instead of resolved.
+- `#1789` is 73 paths against `13a7b0d84`. Its per-category counts sum to 70, not 73, because
+  three tests under `packages/*/tests` sit outside `src`:
+  `packages/core/tests/design-systems-print-set-validation.test.ts`,
+  `packages/db/tests/designs-print-set.test.ts` and `packages/db/tests/online-themes.test.ts`.
+- The announcer series is UNOWNED in this half: the announce module and its test, and the
+  shell-main page changes that came with them. `d05641caa` holds that series, and it is lane A15,
+  not ours by file series: no commit on `a15/spec-16-announce` carries a tag of ours, and our two
+  a11y branches touch neither the announce test nor those pages. Our nearest file is
+  `apps/web/tests/live-announcer-wiring.test.ts`, which is `AHMED-MAINRED`'s and is a different
+  series.
+
+## Shared paths with the other half
+
+A shared path is a conflict surface. It is not ownership evidence and it is not a defect: on a
+shared unit branch, two lanes editing one file is the expected fold-in. These sixteen paths sit in
+both halves' file series (ours at `54864f22b`, the other half's list at sha256
+`9bb8b225cd8a725be20376fb77fa2b258139d1eacda5484e66c5f1224592467f`, 398 paths over 7 branches).
+The commits on each side, and whether our file names them, are in the shared-path list sent with
+this change; the table here is the index.
+
+| Path | Branch | Our row |
+| --- | --- | --- |
+| `apps/web/app/marketplace/page.tsx` | `feat/unit-t4` | `AHMED-L11` |
+| `apps/web/src/lib/marketplace-update-queue.ts` | `feat/unit-t2` | `AHMED-L11` |
+| `packages/core/src/i18n/catalogs/lanes/l3-design-marketplace.ts` | `feat/unit-t2` | `AHMED-L11` |
+| `apps/web/app/settings/storage/page.tsx` | `feat/unit-t4` | `AHMED-L25` |
+| `apps/web/src/lib/device-storage.ts` | `feat/unit-t4` | `AHMED-L25` |
+| `apps/web/src/lib/pack-store.ts` | `feat/unit-t4` | `AHMED-L25` |
+| `apps/web/app/globals.css` | `feat/unit-t4` | `AHMED-L30` |
+| `docs/working-on-this-repo.md` | `feat/unit-t2` | `AHMED-L31` |
+| `apps/web/public/offline.html` | `feat/unit-t4` | `AHMED-L32` |
+| `apps/web/src/server/handlers/pages/route.ts` | `feat/unit-t2` | `AHMED-L35` |
+| `packages/core/src/sites/search.ts` | `feat/unit-t2` | `AHMED-L37` |
+| `apps/web/src/server/handlers/s/[publicId]/search/route.ts` | `feat/unit-t2` | `AHMED-L37` |
+| `apps/web/app/review/page.tsx` | `fix/design-laws-green` | `AHMED-L38` |
+| `scripts/check-route-bytes.mjs` | `feat/unit-t4` | `AHMED-L43` |
+| `scripts/route-bytes-baseline.json` | `feat/unit-c3` | `AHMED-L43` |
+| `apps/web/public/sw.js` | `feat/unit-t4` | `T4` B |
+
+Five of the sixteen carry more than one commit on their branch. On none of them do all of those
+commits carry a lane tag, so this file does not state that two lanes edited the path in different
+commits; the commits are named in the shared-path list so the other half can settle it.
