@@ -120,3 +120,20 @@ export function exemptionTaxLine(input: { state: ExemptionState; kind?: string }
     line: kind === '' ? 'Tax exempt.' : `Tax exempt (${kind}).`,
   }
 }
+
+/**
+ * The cross-reference a correction and the claim it corrects each carry (TXE-003 rules 2, 3 and 5):
+ * the claim lists the correction documents, each correction points back at the claim, and the pair
+ * stays on the record as a billing document rather than being rewritten.
+ */
+export function crossReference(input: { claimId: string; correctionIds: readonly string[] }): {
+  fromClaim: readonly string[]
+  fromCorrection: string
+  keptUnder: 'billing retention'
+} {
+  return {
+    fromClaim: input.correctionIds,
+    fromCorrection: input.claimId,
+    keptUnder: 'billing retention',
+  }
+}
