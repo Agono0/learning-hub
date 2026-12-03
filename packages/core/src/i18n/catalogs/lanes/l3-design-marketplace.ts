@@ -282,6 +282,10 @@ export const en: Record<string, string> = {
   'design.grayscale.markFails':
     'The highlight is close to the text, so a mark also gets {options}.',
   'design.grayscale.markOk': 'The mark highlight stands off the text on its own.',
+  'design.policy.locked': 'Locked by an admin',
+  'design.policy.refused.member_theme': 'This workspace keeps one design, so members cannot pick.',
+  'design.policy.refused.surface_override': 'Surface overrides are off in this workspace.',
+  'design.policy.refused.contrast': 'This design misses the contrast level the admin set.',
 }
 
 export const ar: Record<string, string> = {
@@ -559,4 +563,8 @@ export const ar: Record<string, string> = {
   'design.grayscale.advice': 'هذه نصيحة، ولا شيء يُمنع بسببها.',
   'design.grayscale.markFails': 'تظليل العلامة قريب من النص، فتأخذ العلامة أيضاً {options}.',
   'design.grayscale.markOk': 'تظليل العلامة منفصل عن النص بذاته.',
+  'design.policy.locked': 'مقفل من المشرف',
+  'design.policy.refused.member_theme': 'مساحة العمل هذه تحتفظ بتصميم واحد، فلا يختار الأعضاء.',
+  'design.policy.refused.surface_override': 'تجاوزات السطح مُطفأة في مساحة العمل هذه.',
+  'design.policy.refused.contrast': 'هذا التصميم لا يبلغ مستوى التباين الذي حدده المشرف.',
 }

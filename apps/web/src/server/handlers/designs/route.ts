@@ -37,6 +37,15 @@ import {
   type StatusToken,
 } from '@learning-hub/core/design-systems/grayscale'
 import { contrastRatio, requireColor } from '@learning-hub/core/design-systems/color'
+import {
+  CONTRAST_LEVELS,
+  clampException,
+  decide,
+  fallbackOnPolicyChange,
+  lockBadge,
+  refusalMessage,
+} from '@learning-hub/core/design-systems/policy'
+import { getDesignPolicyStore, UNSTORED_DESIGN_POLICY } from '@/server/design-policy-store'
 import { requirePrincipal } from '@/lib/auth'
 import {
   DesignConflictError,
@@ -100,6 +109,36 @@ const postSchema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('preview'), doc: docInput }),
   /** The status colours that stay apart without hue, and the mark's non colour emphasis. */
   z.object({ action: z.literal('grayscale'), doc: docInput }),
+  /** What the design policy is, and whether it is stored anywhere (MKT-501). */
+  z.object({ action: z.literal('policy.read') }),
+  /** An owner sets the policy; the store, not this route, is what keeps it. */
+  z.object({
+    action: z.literal('policy.write'),
+    policy: z.object({
+      defaultDesignId: z.string().min(1).nullable(),
+      allowMemberTheme: z.boolean(),
+      allowSurfaceOverride: z.boolean(),
+      minContrast: z.enum(CONTRAST_LEVELS),
+    }),
+    exceptions: z
+      .array(
+        z.object({
+          memberId: z.string().min(1),
+          designId: z.string().min(1),
+          expiresAt: z.number().int(),
+        }),
+      )
+      .max(500)
+      .optional(),
+  }),
+  /** May this member use this design: the answer a client applies (rule 1). */
+  z.object({
+    action: z.literal('policy.decide'),
+    memberId: z.string().min(1),
+    designId: z.string().min(1).nullable(),
+    surfaceOverride: z.boolean(),
+    contrast: z.enum(CONTRAST_LEVELS),
+  }),
   /** Fold auto-fix moves into the document as explicit overrides (MKT-002.3). */
   z.object({ action: z.literal('fix'), doc: docInput }),
   /** The three export carriers for one saved design. */
@@ -299,6 +338,64 @@ export const POST = withRoute(async (request: Request) => {
       case 'grayscale': {
         const doc = importTextOrDoc(body.doc)
         return Response.json(grayscaleFacts(doc))
+      }
+      case 'policy.read': {
+        const store = getDesignPolicyStore()
+        const stored = store?.read() ?? UNSTORED_DESIGN_POLICY
+        return Response.json({
+          policy: stored.policy,
+          exceptions: stored.exceptions,
+          persisted: store !== null,
+          locked: lockBadge(stored.policy),
+        })
+      }
+      case 'policy.write': {
+        const store = getDesignPolicyStore()
+        if (!store) {
+          // The truth rather than a fake save: the column and the admin page are both owed, so
+          // there is nowhere for this to land and the answer says so instead of accepting it.
+          return Response.json(
+            {
+              error:
+                'There is nowhere to keep a design policy yet, so nothing was saved. The store is owed with the workspace admin page.',
+              persisted: false,
+            },
+            { status: 501 },
+          )
+        }
+        const now = Date.now()
+        const next = {
+          policy: body.policy,
+          exceptions: (body.exceptions ?? []).map((exception) => ({
+            ...exception,
+            expiresAt: clampException(exception.expiresAt, now),
+          })),
+        }
+        store.write(next)
+        return Response.json({
+          policy: next.policy,
+          exceptions: next.exceptions,
+          persisted: true,
+          locked: lockBadge(next.policy),
+        })
+      }
+      case 'policy.decide': {
+        const store = getDesignPolicyStore()
+        const stored = store?.read() ?? UNSTORED_DESIGN_POLICY
+        const decision = decide(stored.policy, stored.exceptions, {
+          memberId: body.memberId,
+          designId: body.designId,
+          surfaceOverride: body.surfaceOverride,
+          contrast: body.contrast,
+          now: Date.now(),
+        })
+        return Response.json({
+          decision,
+          refusal: decision.refusal ? refusalMessage(decision.refusal) : null,
+          fallback: fallbackOnPolicyChange(stored.policy, body.designId, decision),
+          locked: lockBadge(stored.policy),
+          persisted: store !== null,
+        })
       }
       case 'fix': {
         const doc = importTextOrDoc(body.doc)
