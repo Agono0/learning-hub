@@ -22,7 +22,8 @@ import {
 } from '../../_collab'
 
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
-  const principal = requirePrincipal(req, { allowMember: true })
+  // LH-AUTH: a member reads the guest list with their page role; nothing here is written as them.
+  requirePrincipal(req, { allowMember: true })
   const pageId = await routeId(ctx)
   const workspaceId = pageScope(req)
   return pageAction(() => {

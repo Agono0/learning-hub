@@ -20,7 +20,9 @@ const querySchema = z
   .strict()
 
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
-  const principal = requirePrincipal(req, { allowMember: true })
+  // LH-AUTH: a member lists suggestions with their page role; the write below is the one that
+  // records who made it.
+  requirePrincipal(req, { allowMember: true })
   const pageId = await routeId(ctx)
   const workspaceId = pageScope(req, 'content.comment')
   const query = readQuery(req, querySchema)

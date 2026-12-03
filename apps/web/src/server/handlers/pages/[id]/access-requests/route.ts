@@ -29,7 +29,8 @@ const querySchema = z
   .strict()
 
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
-  const principal = requirePrincipal(req, { allowMember: true })
+  // LH-AUTH: a member reaches this list with their page role; nothing here is written as them.
+  requirePrincipal(req, { allowMember: true })
   const pageId = await routeId(ctx)
   const workspaceId = pageScope(req)
   const query = readQuery(req, querySchema)
