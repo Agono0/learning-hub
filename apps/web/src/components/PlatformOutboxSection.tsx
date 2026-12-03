@@ -8,7 +8,8 @@
  * graph out of the route's eager reach, which is what the route-bytes gate measures.
  */
 import { useCallback, useEffect, useState } from 'react'
-import { Badge, Button, Callout } from '@/ui'
+import { Badge, Callout } from '@/ui/Feedback'
+import { Button } from '@/ui/Button'
 import { apiSend } from '@/lib/transport'
 import { usePendingWrites } from '@/lib/offline-writes'
 
@@ -101,7 +102,6 @@ export function PlatformOutboxSection() {
           </p>
         </div>
         <Button
-          size="sm"
           onClick={() => void sendNow()}
           disabled={sending || !view?.canDrain}
           aria-label="Send the queued writes now"

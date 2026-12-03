@@ -17,7 +17,8 @@
  */
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Activity, RefreshCw } from 'lucide-react'
-import { Badge, Button, Callout, Skeleton } from '@/ui'
+import { Badge, Callout, Skeleton } from '@/ui/Feedback'
+import { Button } from '@/ui/Button'
 import dynamic from 'next/dynamic'
 import { apiGet } from '@/lib/transport'
 
@@ -178,12 +179,7 @@ export function PlatformRuntimeSurfacePanel() {
             from the browser; nothing here is stored.
           </p>
         </div>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={() => void loadReport()}
-          aria-label="Refresh report"
-        >
+        <Button variant="ghost" onClick={() => void loadReport()} aria-label="Refresh report">
           <RefreshCw className="size-4" aria-hidden /> Refresh
         </Button>
       </header>
