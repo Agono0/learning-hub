@@ -34,6 +34,7 @@ import {
 } from './nav'
 import { BranchedNav } from './nav/BranchedNav'
 import { PermissionNudge } from './PermissionNudge'
+import { StorageFailureNotice } from './StorageFailureNotice'
 import { TimerChip } from './TimerChip'
 import { NotificationBell } from './NotificationBell'
 import { OnDemandDialogs } from './OnDemandDialogs'
@@ -695,6 +696,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <UpdateReadyBanner />
             <UpdateController />
             <StorageWarning />
+            <StorageFailureNotice />
             <PermissionNudge />
             {children}
           </div>

@@ -14,6 +14,7 @@
  * read.
  */
 import { useCallback, useEffect, useState } from 'react'
+import { writeDeviceStorage } from '@/lib/device-storage'
 import {
   DEFAULT_HIGHLIGHT_PALETTE,
   HIGHLIGHT_SLOTS,
@@ -61,7 +62,7 @@ export function useHighlightPalette() {
   const save = useCallback((next: HighlightColor[]) => {
     setColors(next)
     if (typeof window !== 'undefined') {
-      window.localStorage.setItem(PALETTE_STORAGE_KEY, JSON.stringify(next))
+      writeDeviceStorage(PALETTE_STORAGE_KEY, JSON.stringify(next))
     }
   }, [])
 
@@ -69,7 +70,7 @@ export function useHighlightPalette() {
     setColors((current) => {
       const next = withMeaning(current, slot, meaning)
       if (typeof window !== 'undefined') {
-        window.localStorage.setItem(PALETTE_STORAGE_KEY, JSON.stringify(next))
+        writeDeviceStorage(PALETTE_STORAGE_KEY, JSON.stringify(next))
       }
       return next
     })

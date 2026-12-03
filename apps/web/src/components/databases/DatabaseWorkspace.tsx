@@ -18,6 +18,7 @@ import { createTranslator } from '@learning-hub/core/i18n/index'
 import { PropertyTypeOptions } from './PropertyTypeOptions'
 import { useAppFormatters } from '@/lib/format'
 import { useStoredSetting } from '@/lib/settings-store'
+import { writeDeviceStorage } from '@/lib/device-storage'
 import {
   readViewDraft,
   viewDraftKey,
@@ -117,7 +118,7 @@ export function DatabaseWorkspace() {
     setOffset(0)
     setSearch('')
     if (!scope) return
-    localStorage.setItem('databases-active-workspace', scope)
+    writeDeviceStorage('databases-active-workspace', scope)
     let alive = true
     databaseRequest<{ databases: Summary[] }>('databases', scope)
       .then((r) => {

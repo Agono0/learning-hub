@@ -82,6 +82,7 @@ import {
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import { PageLockEntry } from './designer/PageLockEntry'
 import { useStoredSetting } from '@/lib/settings-store'
+import { writeDeviceStorage } from '@/lib/device-storage'
 import { VersionList } from '@/components/history/VersionList'
 import {
   pageLink,
@@ -381,7 +382,7 @@ export function PageWorkspace() {
   }, [])
   useEffect(() => {
     if (!workspaceId) return
-    localStorage.setItem('pages-active-workspace', workspaceId)
+    writeDeviceStorage('pages-active-workspace', workspaceId)
     setPagesReady(false)
     setTabsState(parseTabs(localStorage.getItem(tabsStorageKey(workspaceId))))
     setTabsFor(workspaceId)
@@ -441,7 +442,7 @@ export function PageWorkspace() {
   }, [dirty])
   useEffect(() => {
     if (tabsFor && tabsFor === workspaceId)
-      localStorage.setItem(tabsStorageKey(workspaceId), serializeTabs(tabsState))
+      writeDeviceStorage(tabsStorageKey(workspaceId), serializeTabs(tabsState))
   }, [tabsState, tabsFor, workspaceId])
   useEffect(() => {
     if (pagesReady) setTabsState((s) => pruneTabs(s, (id) => pages.some((p) => p.id === id)))

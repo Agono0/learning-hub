@@ -54,6 +54,7 @@ import {
   watchOutputChanges,
 } from '@/lib/output-profile'
 import { apiSend } from '@/lib/transport'
+import { writeDeviceStorage } from '@/lib/device-storage'
 
 const STORAGE_KEY = 'ambient.mixer.v1'
 
@@ -178,7 +179,7 @@ export function MixerPanel({ className = '' }: { className?: string }) {
   // Forward every state change to the engine and persist it.
   useEffect(() => {
     if (!hydrated.current) return
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(mixer))
+    writeDeviceStorage(STORAGE_KEY, JSON.stringify(mixer))
     void ambientEngine.applyMixer(mixer)
   }, [mixer])
 

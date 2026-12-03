@@ -7,8 +7,8 @@
  * all; `writeStoredSetting` called `setItem` outside any try/catch, so a full device threw
  * `QuotaExceededError` on the toggle and the choice was lost with no word.
  *
- * The disclosure lives once, in the settings layout, not in each surface. These cases render the
- * real layout around the real panel, so a notice that only exists in the component would fail here.
+ * The disclosure lives once, mounted by the shell, not in each surface. These cases render the
+ * notice and the panel together, so a notice that only existed inside the panel would fail here.
  *
  * The storage stub replaces `window.localStorage` whole rather than patching `Storage.prototype`,
  * because the happy-dom instance keeps its own reference to the prototype method and would carry a
@@ -17,7 +17,7 @@
 import React from 'react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
-import SettingsLayout from '../../app/settings/layout'
+import { StorageFailureNotice } from '../../src/components/StorageFailureNotice'
 import { PlatformShortcutsPanel } from '../../src/components/PlatformShortcutsPanel'
 import { clearSettingStorageFailures } from '../../src/lib/settings-store'
 
@@ -54,10 +54,13 @@ function pageText(): string {
 }
 
 function renderSettings() {
+  // The shell mounts the notice; this renders the same pair, so a notice that only lived inside the
+  // panel, or only read the settings store, would fail here.
   return render(
-    <SettingsLayout>
+    <>
+      <StorageFailureNotice />
       <PlatformShortcutsPanel />
-    </SettingsLayout>,
+    </>,
   )
 }
 
@@ -78,8 +81,8 @@ describe('a settings screen when this device cannot store the setting', () => {
     expect(() => renderSettings()).not.toThrow()
 
     expect(pageText()).toContain('Keyboard shortcuts')
-    expect(pageText()).toContain('This device cannot store your settings')
-    expect(pageText()).toMatch(/show their defaults rather than the values you saved/i)
+    expect(pageText()).toContain('This device is not saving changes')
+    expect(pageText()).toMatch(/shows defaults rather than the values you saved/i)
   })
 
   it('keeps the choice for the visit and says it will not survive a reload', () => {
@@ -92,7 +95,7 @@ describe('a settings screen when this device cannot store the setting', () => {
     fireEvent.click(toggle)
 
     expect(screen.getByRole('switch').getAttribute('aria-checked')).toBe('true')
-    expect(pageText()).toMatch(/apply to this visit only and will not survive a reload/i)
+    expect(pageText()).toMatch(/applies to this visit only and will not survive a reload/i)
   })
 
   it('says nothing about storage when the device stores the setting normally', () => {
@@ -100,6 +103,6 @@ describe('a settings screen when this device cannot store the setting', () => {
     fireEvent.click(screen.getByRole('switch'))
 
     expect(screen.getByRole('switch').getAttribute('aria-checked')).toBe('true')
-    expect(pageText()).not.toContain('This device cannot store your settings')
+    expect(pageText()).not.toContain('This device is not saving changes')
   })
 })
