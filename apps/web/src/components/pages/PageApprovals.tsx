@@ -14,9 +14,6 @@ import type { Translate } from './SuggestionPanel'
  * Editing is never blocked here; only publishing waits.
  */
 
-/** The signed-in person in this build. The server records decisions as them; this only decides which controls to show. */
-const ME = 'local'
-
 interface Rule {
   requiredApprovals: number
   reviewerIds: string[]
@@ -33,6 +30,8 @@ interface Status {
 }
 
 interface Data {
+  /** The signed-in person's id, so the panel knows whether they are a reviewer. */
+  me: string
   rule: Rule | null
   status: Status
 }
@@ -125,10 +124,10 @@ export function PageApprovals({
   if (!data) return wrap(<p className="text-xs text-neutral-500">{t('approvals.ui.loading')}</p>)
 
   const { rule, status } = data
-  const iAmReviewer = rule?.reviewerIds.includes(ME) ?? false
-  const myDecision = status.rejected.some((r) => r.reviewerId === ME)
+  const iAmReviewer = rule?.reviewerIds.includes(data.me) ?? false
+  const myDecision = status.rejected.some((r) => r.reviewerId === data.me)
     ? 'rejected'
-    : status.approved.includes(ME)
+    : status.approved.includes(data.me)
       ? 'approved'
       : null
 
@@ -260,6 +259,19 @@ export function PageApprovals({
         >
           <label className="grid gap-1 text-xs">
             {t('approvals.ui.reviewersField')}
+            <button
+              type="button"
+              className={`${BUTTON} w-fit`}
+              onClick={() =>
+                setReviewers((cur) =>
+                  cur.split(/[\s,]+/).includes(data.me)
+                    ? cur
+                    : [cur.trim(), data.me].filter(Boolean).join(', '),
+                )
+              }
+            >
+              {t('approvals.ui.addMe')}
+            </button>
             <input
               dir="auto"
               value={reviewers}

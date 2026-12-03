@@ -96,7 +96,7 @@ export const PAGES_LITERAL_SEGMENTS: ReadonlySet<string> = new Set([
 ])
 
 /** Refuse a page the principal cannot open, in the shape a missing page already uses. */
-function requirePageAccess(actorId: string, workspaceId: string, pageId: string | null): void {
+export function requirePageAccess(actorId: string, workspaceId: string, pageId: string | null): void {
   if (pageId === null) return
   // An alias resolves to the page it names, so an old link is judged on that page.
   const resolved = resolvePageId(pageId, workspaceId)
