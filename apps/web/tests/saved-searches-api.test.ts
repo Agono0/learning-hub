@@ -11,6 +11,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { ownerHeaders } from './helpers/principal'
+import { OwnerRequest as Request } from './helpers/principal'
 const authed = (url: string, init?: RequestInit) =>
   new Request(url, { ...init, headers: { ...ownerHeaders(), ...(init?.headers ?? {}) } })
 

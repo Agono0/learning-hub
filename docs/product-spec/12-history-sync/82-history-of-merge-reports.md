@@ -133,7 +133,7 @@ Repo facts checked at commit 37105ab by reading packages/db/src/sync.ts (MergeRe
   4. Clearing the log is one action.
   5. A failed merge is logged with its error text only.
   6. A test asserts that reports are not synced.
-- **Data:** report rows, local only; new migration, number assigned at implementation.
+- **Data:** report rows, local only; migration: created at merge; number assigned then as main max+1; file name, object id and array position set then; no number stated here. number assigned at merge as main max+1; file name, object id and array position set then; no number stated here.
 - **API and events:** none.
 - **UI:** a log list.
 - **Repo placement:** `packages/db/src/merge-log.ts` (new)

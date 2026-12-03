@@ -26,6 +26,43 @@ export type ProjectBookmark = z.infer<typeof projectBookmarkSchema>
 
 const KEY = 'lh-project-bookmarks'
 
+/**
+ * The schemes a bookmark may open. Only the web: a stored value that is not one of these is shown
+ * as text, never as a link, so a `javascript:` or `data:` entry cannot run in the page it sits on.
+ */
+const SAFE_BOOKMARK_SCHEMES = new Set(['http:', 'https:'])
+
+/** Shown beside a URL bookmark that is not a web link. */
+export const NOT_A_WEB_LINK_TEXT = 'Not a web link'
+
+/**
+ * Whether a stored bookmark value is a web link the page may put in an `href`.
+ *
+ * The check parses the value instead of matching a prefix: browsers strip tabs and newlines
+ * inside a scheme, so `java\tscript:alert(1)` would pass a naive `startsWith` test and still run.
+ * Anything that is not `http:` or `https:` after parsing, and anything carrying control characters
+ * or inner whitespace, is refused.
+ */
+export function isSafeBookmarkUrl(value: string): boolean {
+  const trimmed = value.trim()
+  if (trimmed.length === 0) return false
+  if (/[\u0000-\u001f\u007f\s]/.test(trimmed)) return false
+  try {
+    return SAFE_BOOKMARK_SCHEMES.has(new URL(trimmed).protocol)
+  } catch {
+    return false
+  }
+}
+
+/**
+ * The href a bookmark may use, or null when it must be shown as plain text. A `file` or `command`
+ * bookmark never has an href: the web app does not open local paths and never runs commands.
+ */
+export function bookmarkHref(bookmark: Pick<ProjectBookmark, 'type' | 'value'>): string | null {
+  if (bookmark.type !== 'url') return null
+  return isSafeBookmarkUrl(bookmark.value) ? bookmark.value.trim() : null
+}
+
 /** Read the whole store. Corrupted JSON / wrong shape reads as empty. */
 function loadAll(): Record<string, ProjectBookmark[]> {
   try {

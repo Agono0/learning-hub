@@ -21,7 +21,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Each timeout has a rule.
 - **Test plan:** Review.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` the table is now owned by `packages/core/src/time/inventory.ts` (verified by running, 4 cases in `packages/core/tests/inventory.test.ts`): `TIMEOUTS` holds one row per limit (the session, a toast, undo, the auth code and the auto lock) with its value, whether it can be extended, whether it can be turned off and the warning it gives; `shortWarningIds` is empty because the twenty second floor is checked over the table rather than remembered; and `adjustableTimeouts` is what a settings screen lists. Still open: the table is not shown in a screen, and the per release review is not automated.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TMP-002 Session expiry warnings
@@ -109,7 +109,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Resend keeps form.
 - **Test plan:** UI test.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` the timing is now owned by `packages/core/src/time/codes.ts` (verified by running, 5 cases in `packages/core/tests/codes.test.ts`): `codeCountdown` is the countdown as text, `canResend` opens after `CODE_RESEND_AFTER_MS` (30 s), `cleanPastedCode` keeps a pasted code that arrived with spaces, dashes or the words around it and `isCompleteCode` says when it is whole, `shouldAnnounceCountdown` keeps screen reader updates to once every `CODE_ANNOUNCE_EVERY_MS` (30 s) and always in the last ten seconds, and `codeWindow` offers the longer window. Still open: no code screen calls it, and the resend that keeps the form is a screen change.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### TMP-006 Timed exam and quiz modes
