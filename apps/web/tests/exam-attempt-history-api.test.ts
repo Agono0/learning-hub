@@ -22,14 +22,17 @@ beforeAll(async () => {
   const { EXAM_PROFILE_PRESETS } = await import('@learning-hub/core/exam-profiles')
   const client = db.getDb()
   const config = EXAM_PROFILE_PRESETS[0]!.config
-  const profile = db.examProfilesRepo.createExamProfile({
-    nameEn: 'History',
-    nameAr: 'السجل',
-    regionTag: 'any',
-    language: 'en',
-    sourceNote: '',
-    config,
-  })
+  const profile = db.examProfilesRepo.createExamProfile(
+    {
+      nameEn: 'History',
+      nameAr: 'السجل',
+      regionTag: 'any',
+      language: 'en',
+      sourceNote: '',
+      config,
+    },
+    { workspaceId: 'local' },
+  )
   const paper = {
     seed: 1,
     order: ['s'],
@@ -193,7 +196,10 @@ describe('review under the submit-time policy (ARE-041)', () => {
     const db = await import('@learning-hub/db')
     const { EXAM_PROFILE_PRESETS } = await import('@learning-hub/core/exam-profiles')
     const config = EXAM_PROFILE_PRESETS[0]!.config
-    const profileId = db.examProfilesRepo.listExamProfiles({ includeArchived: true })[0]!.id
+    const profileId = db.examProfilesRepo.listExamProfiles({
+      workspaceId: 'local',
+      includeArchived: true,
+    })[0]!.id
     const startedAt = new Date().toISOString()
     const id = db
       .getDb()
@@ -249,8 +255,10 @@ describe('review under the submit-time policy (ARE-041)', () => {
 
   it('stores the policy on the sitting, defaulting to ignore-diacritics when none is sent', async () => {
     const db = await import('@learning-hub/db')
-    const strict = db.examProfilesRepo.getExamAttempt(await sit('strict'))
-    const none = db.examProfilesRepo.getExamAttempt(await sit())
+    const strict = db.examProfilesRepo.getExamAttempt(await sit('strict'), {
+      workspaceId: 'local',
+    })
+    const none = db.examProfilesRepo.getExamAttempt(await sit(), { workspaceId: 'local' })
     expect(strict?.diacriticsPolicy).toBe('strict')
     expect(none?.diacriticsPolicy).toBe('ignore-diacritics')
   })
@@ -258,7 +266,9 @@ describe('review under the submit-time policy (ARE-041)', () => {
   it('a sitting closed before the column existed (null) is still reviewed under the default', async () => {
     expect(ids.submitted).toBeGreaterThan(0)
     const db = await import('@learning-hub/db')
-    expect(db.examProfilesRepo.getExamAttempt(ids.submitted)?.diacriticsPolicy).toBeNull()
+    expect(
+      db.examProfilesRepo.getExamAttempt(ids.submitted, { workspaceId: 'local' })?.diacriticsPolicy,
+    ).toBeNull()
     expect((await R.GET(get(`id=${ids.submitted}&review=1`))).status).toBe(200)
   })
 })

@@ -32,14 +32,17 @@ beforeAll(async () => {
 })
 
 function profileWith(retake: Retake | undefined, name: string) {
-  return db.examProfilesRepo.createExamProfile({
-    nameEn: name,
-    nameAr: name,
-    regionTag: 'any',
-    language: 'en',
-    sourceNote: '',
-    config: { ...baseConfig, ...(retake ? { retake } : {}) },
-  })
+  return db.examProfilesRepo.createExamProfile(
+    {
+      nameEn: name,
+      nameAr: name,
+      regionTag: 'any',
+      language: 'en',
+      sourceNote: '',
+      config: { ...baseConfig, ...(retake ? { retake } : {}) },
+    },
+    { workspaceId: 'local' },
+  )
 }
 
 function sit(profileId: number, startedAgoH: number, endedAgoH: number | null) {

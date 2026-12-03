@@ -104,7 +104,7 @@ beforeAll(async () => {
     language: 'en',
     sourceNote: '',
     config: config as never,
-  })
+  }, { workspaceId: 'local' })
 
   const paperOf = () => ({
     seed: 3,
@@ -281,7 +281,7 @@ describe('the drill built from a closed sitting', () => {
     expect(body.plan.minutes).toBe(5)
 
     const db = await import('@learning-hub/db')
-    const stored = db.examProfilesRepo.getExamAttempt(body.attempt.id)!
+    const stored = db.examProfilesRepo.getExamAttempt(body.attempt.id, { workspaceId: 'local' })!
     expect(stored.status).toBe('running')
     expect(stored.configSnapshot.drill).toEqual({
       sectionId: 'grammar',
@@ -303,11 +303,15 @@ describe('the drill built from a closed sitting', () => {
 
     // Close it: now it is a drill that the paper's trend leaves out, and says so.
     const hub = await import('@learning-hub/db')
-    hub.examProfilesRepo.submitExamAttempt(body.attempt.id, {
-      answers: [],
-      score: { perSection: [{ id: 'grammar', fraction: 1 }], fraction: 1 } as never,
-      status: 'submitted',
-    })
+    hub.examProfilesRepo.submitExamAttempt(
+      body.attempt.id,
+      {
+        answers: [],
+        score: { perSection: [{ id: 'grammar', fraction: 1 }], fraction: 1 } as never,
+        status: 'submitted',
+      },
+      { workspaceId: 'local' },
+    )
     const after = await reviewRoute.GET(get(`id=${secondId}&review=1`))
     const trend = (await after.json()) as {
       trend: { points: Array<{ attemptId: number }>; drillsExcluded: number }
@@ -319,7 +323,7 @@ describe('the drill built from a closed sitting', () => {
   it('asks for the decks when the sitting recorded none, and lists them', async () => {
     const db = await import('@learning-hub/db')
     const client = db.getDb()
-    const profileId = db.examProfilesRepo.getExamAttempt(secondId)!.profileId
+    const profileId = db.examProfilesRepo.getExamAttempt(secondId, { workspaceId: 'local' })!.profileId
     const paper = {
       seed: 1,
       order: ['grammar'],

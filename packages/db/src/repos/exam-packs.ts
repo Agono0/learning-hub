@@ -11,7 +11,7 @@
  * - the on-open sweep deletes only expired packs that never started
  *   (ARE-088 rule 2, rule 4).
  */
-import { asc, eq } from 'drizzle-orm'
+import { and, asc, eq } from 'drizzle-orm'
 import {
   packIsStale,
   packSizeBytes,
@@ -27,6 +27,8 @@ import { examPacks, examProfiles } from '../schema'
 export interface ExamPackOptions {
   db?: LearningHubDB
   now?: Date
+  /** The workspace the pack belongs to. Every statement below names it. */
+  workspaceId: string
 }
 
 const nowIso = (opts: ExamPackOptions) => (opts.now ?? new Date()).toISOString()
@@ -69,6 +71,7 @@ export function createExamPack(input: CreateExamPackInput, opts: ExamPackOptions
   const row = db
     .insert(examPacks)
     .values({
+      workspaceId: opts.workspaceId,
       profileId: input.profileId,
       profileVersion: input.profileVersion,
       seed: input.seed,
@@ -100,12 +103,14 @@ export function listExamPacks(
     db
       .select({ id: examProfiles.id, version: examProfiles.version })
       .from(examProfiles)
+      .where(eq(examProfiles.workspaceId, opts.workspaceId))
       .all()
       .map((r) => [r.id, r.version]),
   )
   return db
     .select()
     .from(examPacks)
+    .where(eq(examPacks.workspaceId, opts.workspaceId))
     .orderBy(asc(examPacks.id))
     .all()
     .map((row) => {
@@ -123,7 +128,11 @@ export function listExamPacks(
 /** One pack with its sealed paper, for an offline start or a sync. */
 export function getExamPack(id: number, opts: ExamPackOptions = {}): ExamPack | null {
   const db = opts.db ?? getDb()
-  const row = db.select().from(examPacks).where(eq(examPacks.id, id)).get()
+  const row = db
+    .select()
+    .from(examPacks)
+    .where(and(eq(examPacks.id, id), eq(examPacks.workspaceId, opts.workspaceId)))
+    .get()
   return row ? toPack(row) : null
 }
 
@@ -134,7 +143,7 @@ export function markExamPackStarted(id: number, opts: ExamPackOptions = {}): boo
     db
       .update(examPacks)
       .set({ state: 'started' satisfies ExamPackState, startedAt: nowIso(opts) })
-      .where(eq(examPacks.id, id))
+      .where(and(eq(examPacks.id, id), eq(examPacks.workspaceId, opts.workspaceId)))
       .returning({ id: examPacks.id })
       .all().length > 0
   )
@@ -150,7 +159,7 @@ export function markExamPackSynced(id: number, opts: ExamPackOptions = {}): bool
     db
       .update(examPacks)
       .set({ state: 'synced' satisfies ExamPackState, syncedAt: nowIso(opts), paper: null })
-      .where(eq(examPacks.id, id))
+      .where(and(eq(examPacks.id, id), eq(examPacks.workspaceId, opts.workspaceId)))
       .returning({ id: examPacks.id })
       .all().length > 0
   )
@@ -159,8 +168,11 @@ export function markExamPackSynced(id: number, opts: ExamPackOptions = {}): bool
 export function deleteExamPack(id: number, opts: ExamPackOptions = {}): boolean {
   const db = opts.db ?? getDb()
   return (
-    db.delete(examPacks).where(eq(examPacks.id, id)).returning({ id: examPacks.id }).all().length >
-    0
+    db
+      .delete(examPacks)
+      .where(and(eq(examPacks.id, id), eq(examPacks.workspaceId, opts.workspaceId)))
+      .returning({ id: examPacks.id })
+      .all().length > 0
   )
 }
 
@@ -180,8 +192,12 @@ export function sweepExpiredExamPacks(opts: ExamPackOptions = {}): number[] {
       startedAt: examPacks.startedAt,
     })
     .from(examPacks)
+    .where(eq(examPacks.workspaceId, opts.workspaceId))
     .all()
   const ids = sweepablePackIds(rows, nowMs)
-  for (const id of ids) db.delete(examPacks).where(eq(examPacks.id, id)).run()
+  for (const id of ids)
+    db.delete(examPacks)
+      .where(and(eq(examPacks.id, id), eq(examPacks.workspaceId, opts.workspaceId)))
+      .run()
   return ids
 }

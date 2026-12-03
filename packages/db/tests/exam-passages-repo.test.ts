@@ -63,7 +63,7 @@ async function setup() {
   const profiles = await import('../src/repos/exam-profiles')
   const passages = await import('../src/repos/exam-passages')
   const corpus = await import('../src/repos/exam-corpus')
-  const profile = profiles.createExamProfile(profileDraft(), { db })
+  const profile = profiles.createExamProfile(profileDraft(), { db, workspaceId: 'local' })
   return { db, profile, passages, corpus, profiles }
 }
 

@@ -377,6 +377,7 @@ import { channelAudienceMigration } from './550-channel-audience'
 import { deckChangeLogMigration } from './551-deck-change-log'
 import { subscriptionEndMigration } from './552-subscription-end'
 import { planHistoryMigration } from './553-plan-history'
+import { examWorkspaceScopeMigration } from './608-exam-workspace-scope'
 
 export const MIGRATIONS: readonly Migration[] = [
   // stood for every learner on the course. Reserved number 503 (docs/migrations/reserved.md).
@@ -787,6 +788,9 @@ export const MIGRATIONS: readonly Migration[] = [
   reminderCatchupAcksMigration,
   pageWorkspaceGuestSessionsMigration,
   learnerStudyStateMigration,
+  // The workspace an exam profile, its sittings and its packs belong to. Renumbered 543 -> 608 at
+  // merge: 543 is main's session-notes-followups and 607 is main's learner-study-state.
+  examWorkspaceScopeMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
