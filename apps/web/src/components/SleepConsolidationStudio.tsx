@@ -238,7 +238,7 @@ export function SleepConsolidationStudio({
           <div>
             <h2 className="text-base font-bold tracking-tight flex items-center gap-2">
               Targeted Memory Reactivation (TMR) Night Lab
-              <span className="rounded-full bg-indigo-500/10 border border-indigo-500/30 px-2 py-0.5 text-[10px] font-semibold text-indigo-400">
+              <span className="rounded-full bg-indigo-500/10 border border-indigo-500/30 px-2 py-0.5 text-10 font-semibold text-indigo-400">
                 SWS Slow-Wave Replay
               </span>
             </h2>
@@ -277,7 +277,7 @@ export function SleepConsolidationStudio({
             <Bed className="h-4 w-4 text-indigo-400" /> SWS Replay Windows ({sleepHours}h Sleep
             Target)
           </span>
-          <span className="text-status-success-text font-medium text-[11px]">
+          <span className="text-status-success-text font-medium text-11">
             +22.4% Predicted Synaptic Gain
           </span>
         </div>
@@ -312,7 +312,7 @@ export function SleepConsolidationStudio({
           </svg>
         </div>
 
-        <div className="flex justify-between items-center text-[10px] text-faint mt-2 px-1">
+        <div className="flex justify-between items-center text-10 text-faint mt-2 px-1">
           <span>0h (Sleep Onset)</span>
           <span className="text-indigo-400 font-semibold">Cycle 1 (Peak SWS)</span>
           <span>Cycle 2</span>
@@ -327,7 +327,7 @@ export function SleepConsolidationStudio({
           <span className="font-semibold opacity-75">
             Queued Earcons for Replay ({cues.length} Cards)
           </span>
-          <span className="text-[11px] text-faint">Click to preview soft partials</span>
+          <span className="text-11 text-faint">Click to preview soft partials</span>
         </div>
 
         <div className="max-h-48 space-y-2 overflow-y-auto pr-1">
@@ -369,14 +369,14 @@ export function SleepConsolidationStudio({
                       <p className="font-medium line-clamp-1">
                         {cue.frontText || `Card #${cue.cardId}`}
                       </p>
-                      <p className="text-[10px] text-faint">
+                      <p className="text-10 text-faint">
                         {cue.earcon.baseFrequency} Hz • {cue.earcon.harmonicType.replace('_', ' ')}
                       </p>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-2">
-                    <span className="rounded-md bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 text-[10px] font-semibold text-status-success-text">
+                    <span className="rounded-md bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 text-10 font-semibold text-status-success-text">
                       +{audit.predictedRetentionBoostPct}% Recall
                     </span>
                   </div>
@@ -390,7 +390,7 @@ export function SleepConsolidationStudio({
       {/* Acoustic Settings & Safety Whisper Limiter */}
       <div className="panel relative z-10 grid gap-3 p-4 sm:grid-cols-3">
         <div className="space-y-1">
-          <label className="text-[11px] font-semibold opacity-75 flex items-center gap-1.5">
+          <label className="text-11 font-semibold opacity-75 flex items-center gap-1.5">
             <Sliders className="h-3.5 w-3.5 text-indigo-400" /> Ambient Noise
           </label>
           <select
@@ -409,7 +409,7 @@ export function SleepConsolidationStudio({
         </div>
 
         <div className="space-y-1 sm:col-span-2">
-          <div className="flex justify-between text-[11px] font-semibold opacity-75">
+          <div className="flex justify-between text-11 font-semibold opacity-75">
             <span className="flex items-center gap-1.5">
               <ShieldCheck className="h-3.5 w-3.5 text-status-success-text" /> Whisper Volume
               Ceiling
@@ -425,7 +425,7 @@ export function SleepConsolidationStudio({
             onChange={(e) => setVolumeDba(Number(e.target.value))}
             className="w-full accent-indigo-500"
           />
-          <p className="text-[10px] text-faint">
+          <p className="text-10 text-faint">
             Capped under 42 dBA to ensure no micro-arousals disrupt deep restorative sleep.
           </p>
         </div>

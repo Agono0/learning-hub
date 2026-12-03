@@ -63,7 +63,7 @@ export function PageAccentPicker({
           {t('designer.accent.none')}
         </button>
       </div>
-      <span className="text-[11px] text-tertiary">
+      <span className="text-11 text-tertiary">
         {accent.fellBack ? t('designer.accent.pair') : t('designer.accent.headingsLinks')}
       </span>
     </div>

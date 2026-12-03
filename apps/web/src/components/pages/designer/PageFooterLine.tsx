@@ -47,7 +47,7 @@ export function PageFooterLine({
           className="w-full rounded-xl bg-transparent px-1 py-1 text-xs text-secondary hover:bg-neutral-900/[0.03] focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none dark:hover:bg-white/[0.04]"
         />
         {limit && (
-          <p data-footer-limit className="text-[11px] text-tertiary">
+          <p data-footer-limit className="text-11 text-tertiary">
             {t(FOOTER_LIMIT_KEY, { max: FOOTER_MAX_CHARS })}
           </p>
         )}

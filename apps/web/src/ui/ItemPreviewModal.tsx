@@ -135,7 +135,7 @@ export function ItemPreviewModal({
               className="w-full h-full block cursor-grab active:cursor-grabbing touch-none"
             />
             <div className="absolute top-3 start-3 flex items-center gap-2">
-              <span className="inline-flex items-center gap-1.5 bg-slate-950/70 backdrop-blur px-2.5 py-1 rounded-lg text-[11px] text-slate-300 border border-slate-700/50">
+              <span className="inline-flex items-center gap-1.5 bg-slate-950/70 backdrop-blur px-2.5 py-1 rounded-lg text-11 text-slate-300 border border-slate-700/50">
                 <Hand className="w-3 h-3" /> Drag to spin
               </span>
             </div>
@@ -153,7 +153,7 @@ export function ItemPreviewModal({
             <div className="flex items-start justify-between gap-3">
               <div>
                 <div className="flex items-center gap-2 mb-1">
-                  <span className="text-[11px] font-bold uppercase tracking-wider text-faint">
+                  <span className="text-11 font-bold uppercase tracking-wider text-faint">
                     {item.category.replace('_', ' ')}
                   </span>
                   <Badge
@@ -222,7 +222,7 @@ export function ItemPreviewModal({
               )}
             </div>
 
-            <div className="flex items-center gap-1.5 text-[11px] text-tertiary">
+            <div className="flex items-center gap-1.5 text-11 text-tertiary">
               <RotateCcw className="w-3 h-3" />
               The spin settles into a slow showroom turn after you let go.
             </div>

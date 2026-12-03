@@ -398,7 +398,7 @@ export function GenerationPracticeModal({
                     <span className="truncate">{cfg.shortLabel}</span>
                   </span>
                   <span
-                    className={`text-[10px] font-mono px-1 py-0.5 rounded ${
+                    className={`text-10 font-mono px-1 py-0.5 rounded ${
                       isCurrent
                         ? 'bg-indigo-50 dark:bg-indigo-950/60 text-ac-text dark:text-indigo-400'
                         : 'text-faint'
@@ -524,7 +524,7 @@ export function GenerationPracticeModal({
                   disabled={isSubmitting}
                   className="w-full rounded-xl p-3.5 text-sm bg-neutral-50 dark:bg-neutral-800/80 border border-neutral-300 dark:border-neutral-700 text-neutral-900 dark:text-neutral-100 placeholder-neutral-400 focus:outline-hidden focus:ring-2 focus:ring-indigo-500/50 focus:border-indigo-500 transition resize-none"
                 />
-                <div className="absolute right-2.5 bottom-2.5 text-[11px] text-faint font-mono flex items-center gap-1">
+                <div className="absolute right-2.5 bottom-2.5 text-11 text-faint font-mono flex items-center gap-1">
                   <Keyboard className="h-3 w-3" />
                   <span>Ctrl+Enter</span>
                 </div>
@@ -540,7 +540,7 @@ export function GenerationPracticeModal({
                   <HelpCircle className="h-3.5 w-3.5" />
                   <span>{showHint ? 'Hide Hint' : 'Desirable Difficulty Hint'}</span>
                 </button>
-                <span className="text-faint text-[11px]">
+                <span className="text-faint text-11">
                   {userAttempt.trim().split(/\s+/).filter(Boolean).length} words
                 </span>
               </div>
@@ -582,7 +582,7 @@ export function GenerationPracticeModal({
                     <div className="text-xs font-mono font-bold">
                       {Math.round(evaluation.similarityScore * 100)}% match
                     </div>
-                    <div className="text-[11px] font-mono text-status-success-text dark:text-status-success-text">
+                    <div className="text-11 font-mono text-status-success-text dark:text-status-success-text">
                       +{evaluation.retentionMultiplier.toFixed(2)}x boost
                     </div>
                   </div>

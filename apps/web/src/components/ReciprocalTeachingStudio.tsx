@@ -389,9 +389,7 @@ export function ReciprocalTeachingStudio() {
                         </div>
                         {isSelected && <Badge tone="accent">Active</Badge>}
                       </div>
-                      <p className="text-[11px] text-secondary mt-1.5 leading-snug">
-                        {meta.mission}
-                      </p>
+                      <p className="text-11 text-secondary mt-1.5 leading-snug">{meta.mission}</p>
                     </button>
                   )
                 })}
@@ -436,7 +434,7 @@ export function ReciprocalTeachingStudio() {
                       </Badge>
                     </div>
                     <p className="text-xs font-medium text-strong leading-snug">"{stem.stem}"</p>
-                    <p className="text-[11px] text-secondary">{stem.rationale}</p>
+                    <p className="text-11 text-secondary">{stem.rationale}</p>
                   </div>
 
                   <Button
@@ -481,7 +479,7 @@ export function ReciprocalTeachingStudio() {
                     <span className="font-medium text-strong">Clarification: </span>
                     {m.clarification}
                   </div>
-                  <div className="text-[11px] text-status-success-text dark:text-status-success-text">
+                  <div className="text-11 text-status-success-text dark:text-status-success-text">
                     <span className="font-medium">Evidence: </span>
                     {m.evidence}
                   </div>
@@ -564,11 +562,11 @@ export function ReciprocalTeachingStudio() {
                                 ? 'accent'
                                 : 'neutral'
                           }
-                          className="uppercase font-mono text-[10px]"
+                          className="uppercase font-mono text-10"
                         >
                           ICAP: {turn.icapLevel}
                         </Badge>
-                        <span className="text-[10px] text-secondary">
+                        <span className="text-10 text-secondary">
                           Score: {turn.elaborationScore}
                         </span>
                       </div>
@@ -579,7 +577,7 @@ export function ReciprocalTeachingStudio() {
                     </p>
 
                     {turn.resolvedMisconceptionId && (
-                      <div className="text-[11px] text-status-success-text dark:text-status-success-text flex items-center gap-1">
+                      <div className="text-11 text-status-success-text dark:text-status-success-text flex items-center gap-1">
                         <CheckCircle2 className="h-3 w-3" /> Resolved Domain Misconception
                       </div>
                     )}
@@ -599,7 +597,7 @@ export function ReciprocalTeachingStudio() {
                         key={r}
                         type="button"
                         onClick={() => setCurrentRole(r)}
-                        className={`rounded px-2 py-0.5 text-[11px] font-medium capitalize transition-all ${
+                        className={`rounded px-2 py-0.5 text-11 font-medium capitalize transition-all ${
                           currentRole === r
                             ? 'bg-(--hub-primary,#2563eb) text-white'
                             : 'bg-neutral-100 dark:bg-neutral-800 text-secondary hover:text-strong'
@@ -630,7 +628,7 @@ export function ReciprocalTeachingStudio() {
               </div>
 
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <div className="text-[11px] text-secondary">
+                <div className="text-11 text-secondary">
                   Press <kbd className="rounded border px-1">Ctrl+Enter</kbd> to send
                 </div>
 
@@ -697,7 +695,7 @@ export function ReciprocalTeachingStudio() {
                         <Badge tone="accent" className="capitalize">
                           {card.role}
                         </Badge>
-                        <span className="font-mono text-[10px] text-secondary">
+                        <span className="font-mono text-10 text-secondary">
                           S: {card.fsrsParameters.stability}d • D: {card.fsrsParameters.difficulty}
                         </span>
                       </div>
@@ -711,7 +709,7 @@ export function ReciprocalTeachingStudio() {
                       </div>
                     </div>
 
-                    <div className="text-[11px] text-secondary italic">{card.rationale}</div>
+                    <div className="text-11 text-secondary italic">{card.rationale}</div>
                   </div>
                 ))}
               </div>

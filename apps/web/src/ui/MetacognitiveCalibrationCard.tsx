@@ -227,9 +227,9 @@ export function MetacognitiveCalibrationCard({
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         {/* Brier Score */}
         <div className="panel-inset p-3.5">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-tertiary dark:text-faint flex items-center justify-between">
+          <div className="text-11 font-semibold uppercase tracking-wider text-tertiary dark:text-faint flex items-center justify-between">
             <span>Brier Score</span>
-            <span className="text-[10px] text-faint">0.0 = Perfect</span>
+            <span className="text-10 text-faint">0.0 = Perfect</span>
           </div>
           <div className="mt-1 text-2xl font-mono font-bold text-neutral-900 dark:text-neutral-100">
             {report.brierScore.toFixed(3)}
@@ -241,7 +241,7 @@ export function MetacognitiveCalibrationCard({
 
         {/* Metacognitive Bias */}
         <div className="panel-inset p-3.5">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-tertiary dark:text-faint">
+          <div className="text-11 font-semibold uppercase tracking-wider text-tertiary dark:text-faint">
             Introspection Bias
           </div>
           <div
@@ -269,7 +269,7 @@ export function MetacognitiveCalibrationCard({
 
         {/* Average Confidence */}
         <div className="panel-inset p-3.5">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-tertiary dark:text-faint">
+          <div className="text-11 font-semibold uppercase tracking-wider text-tertiary dark:text-faint">
             Mean JOL Estimate
           </div>
           <div className="mt-1 text-2xl font-mono font-bold text-ac-text dark:text-indigo-400">
@@ -280,7 +280,7 @@ export function MetacognitiveCalibrationCard({
 
         {/* Actual Recall */}
         <div className="panel-inset p-3.5">
-          <div className="text-[11px] font-semibold uppercase tracking-wider text-tertiary dark:text-faint">
+          <div className="text-11 font-semibold uppercase tracking-wider text-tertiary dark:text-faint">
             Empirical Recall
           </div>
           <div className="mt-1 text-2xl font-mono font-bold text-status-success-text dark:text-status-success-text">
@@ -298,7 +298,7 @@ export function MetacognitiveCalibrationCard({
             <h4 className="text-xs font-semibold uppercase tracking-wider text-neutral-700 dark:text-secondary">
               Calibration Curve (Confidence vs. Recall)
             </h4>
-            <span className="text-[11px] text-faint">Ideal = 45° Dashed Line</span>
+            <span className="text-11 text-faint">Ideal = 45° Dashed Line</span>
           </div>
 
           <div className="relative aspect-4/3 w-full">
@@ -347,7 +347,7 @@ export function MetacognitiveCalibrationCard({
                       x="32"
                       y={y + 3}
                       textAnchor="end"
-                      className="text-[9px] fill-neutral-400 font-mono"
+                      className="text-9 fill-neutral-400 font-mono"
                     >
                       {Math.round(step * 100)}%
                     </text>
@@ -355,7 +355,7 @@ export function MetacognitiveCalibrationCard({
                       x={x}
                       y="214"
                       textAnchor="middle"
-                      className="text-[9px] fill-neutral-400 font-mono"
+                      className="text-9 fill-neutral-400 font-mono"
                     >
                       {Math.round(step * 100)}%
                     </text>
@@ -373,7 +373,7 @@ export function MetacognitiveCalibrationCard({
               <text
                 x="220"
                 y="170"
-                className="text-[9px] fill-rose-500/70 font-semibold"
+                className="text-9 fill-rose-500/70 font-semibold"
                 textAnchor="middle"
               >
                 Overconfident (Fluency Illusion)
@@ -381,7 +381,7 @@ export function MetacognitiveCalibrationCard({
               <text
                 x="110"
                 y="65"
-                className="text-[9px] fill-sky-500/70 font-semibold"
+                className="text-9 fill-sky-500/70 font-semibold"
                 textAnchor="middle"
               >
                 Underconfident (Hidden Mastery)
@@ -430,7 +430,7 @@ export function MetacognitiveCalibrationCard({
                       x={px}
                       y={py - 10}
                       textAnchor="middle"
-                      className="text-[9px] font-bold fill-neutral-800 dark:fill-neutral-200 font-mono"
+                      className="text-9 font-bold fill-neutral-800 dark:fill-neutral-200 font-mono"
                     >
                       {Math.round(b.avgAccuracy * 100)}%
                     </text>
@@ -440,7 +440,7 @@ export function MetacognitiveCalibrationCard({
             </svg>
           </div>
 
-          <div className="flex items-center justify-between text-[11px] text-tertiary mt-2 px-1">
+          <div className="flex items-center justify-between text-11 text-tertiary mt-2 px-1">
             <span>X: Predicted Confidence (JOL)</span>
             <span>Y: Actual Recall Accuracy</span>
           </div>
@@ -466,7 +466,7 @@ export function MetacognitiveCalibrationCard({
                   Desirable Difficulty Protocol
                 </h4>
                 <p className="mt-1 text-xs leading-relaxed opacity-90">{report.guidance}</p>
-                <div className="mt-2 text-[11px] font-mono">
+                <div className="mt-2 text-11 font-mono">
                   Recommended Mode:{' '}
                   <span className="font-semibold">{report.difficultyAdjustment}</span>
                 </div>
@@ -481,7 +481,7 @@ export function MetacognitiveCalibrationCard({
                 <Play className="h-3.5 w-3.5 text-ac-text fill-indigo-500" />
                 Live Calibration Check
               </span>
-              <span className="text-[11px] text-faint font-mono">Card #{currentPromptIdx + 1}</span>
+              <span className="text-11 text-faint font-mono">Card #{currentPromptIdx + 1}</span>
             </div>
 
             <div>
@@ -513,7 +513,7 @@ export function MetacognitiveCalibrationCard({
                     onChange={(e) => setDrillConfidence(parseFloat(e.target.value))}
                     className="w-full accent-indigo-600 cursor-pointer"
                   />
-                  <div className="flex justify-between text-[10px] text-faint font-mono">
+                  <div className="flex justify-between text-10 text-faint font-mono">
                     <span>0% Guess</span>
                     <span>50% Probable</span>
                     <span>100% Certain</span>

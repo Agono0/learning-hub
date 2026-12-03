@@ -457,7 +457,7 @@ export function VectorInkPad({
                 onClick={() => dispatch({ type: 'color', color: c.value })}
                 style={{ backgroundColor: c.value }}
                 className={cx(
-                  'flex h-6 w-8 items-center justify-center text-[10px] font-semibold text-black/60 rounded-lg transition-transform duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400',
+                  'flex h-6 w-8 items-center justify-center text-10 font-semibold text-black/60 rounded-lg transition-transform duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400',
                   state.color === c.value
                     ? 'scale-110 ring-2 ring-indigo-400 ring-offset-2 ring-offset-transparent'
                     : 'opacity-75 hover:opacity-100',

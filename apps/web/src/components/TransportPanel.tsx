@@ -192,14 +192,14 @@ export function TransportPanel({
         <>
           <pre
             aria-label="Prompt to copy"
-            className="max-h-40 overflow-y-auto rounded bg-neutral-100 p-2 text-[11px] whitespace-pre-wrap text-neutral-600 dark:bg-(--hub-sunken) dark:text-secondary"
+            className="max-h-40 overflow-y-auto rounded bg-neutral-100 p-2 text-11 whitespace-pre-wrap text-neutral-600 dark:bg-(--hub-sunken) dark:text-secondary"
           >
             {t.envelope.system}
             {'\n\n── user ──\n'}
             {t.envelope.prompt}
           </pre>
           {t.envelope.schema && (
-            <p className="text-[11px] text-tertiary">
+            <p className="text-11 text-tertiary">
               Expected reply shape: <code>{t.envelope.schema}</code>
             </p>
           )}
