@@ -67,7 +67,7 @@ const arabicNaskh = Noto_Naskh_Arabic({
 export const metadata: Metadata = {
   title: 'Learning HUB',
   description: 'The research-backed self-learning system',
-  manifest: '/manifest.webmanifest',
+  manifest: '/api/platform/manifest',
   icons: {
     icon: '/icon.svg',
     apple: '/icon.svg',
