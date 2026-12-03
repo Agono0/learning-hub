@@ -19,6 +19,7 @@ vi.mock('@/lib/auth', () => ({
 
 type Route = { GET: (req: Request) => Promise<Response>; POST: (req: Request) => Promise<Response> }
 let route: Route
+let candidatesRoute: { GET: (req: Request) => Promise<Response> }
 let dbm: typeof import('@learning-hub/db')
 let workspaceId: string
 let seq = 0
@@ -26,6 +27,16 @@ let seq = 0
 async function get(ws: string): Promise<{ status: number; json: any }> {
   const res = await route.GET(
     new Request(`http://localhost/api/comments/orphans?workspaceId=${ws}`, { method: 'GET' }),
+  )
+  return { status: res.status, json: await res.json() }
+}
+
+async function candidates(ws: string, threadId: string): Promise<{ status: number; json: any }> {
+  const res = await candidatesRoute.GET(
+    new Request(
+      `http://localhost/api/comments/orphans/candidates?workspaceId=${ws}&threadId=${threadId}`,
+      { method: 'GET' },
+    ),
   )
   return { status: res.status, json: await res.json() }
 }
@@ -44,6 +55,7 @@ async function post(body: unknown): Promise<{ status: number; json: any }> {
 beforeAll(async () => {
   dbm = await import('@learning-hub/db')
   route = await import('../src/server/handlers/comments/orphans/route')
+  candidatesRoute = await import('../src/server/handlers/comments/orphans/candidates/route')
   await dbm.initDb({ path: process.env.LEARNING_HUB_DB })
 })
 
@@ -131,5 +143,71 @@ describe('orphaned comment threads', () => {
   it('404s an unknown thread', async () => {
     const res = await post({ threadId: 'nope', blockId: 'b2', startOffset: 0, endOffset: 3 })
     expect(res.status).toBe(404)
+  })
+})
+
+describe('reanchor candidates', () => {
+  function seedIn(markdown: string, quote: string) {
+    const page = dbm.createStoredPage({ workspaceId, title: 'Moved text', markdown }, dbm.getDb())
+    const thread = dbm.createCommentThread(
+      {
+        id: `t-cand-${++seq}`,
+        workspaceId,
+        pageId: page.id,
+        blockId: 'gone',
+        startOffset: 0,
+        endOffset: quote.length,
+        quote,
+        createdBy: 'someone',
+      },
+      { db: dbm.getDb(), now: 1_000 },
+    )
+    dbm.markCommentThreadOrphan(thread.id, { db: dbm.getDb(), now: 2_000 })
+    return thread.id
+  }
+
+  it('offers the ranges where the quote still appears, with previews', async () => {
+    const threadId = seedIn('alpha quick beta quick gamma', 'quick')
+    const { status, json } = await candidates(workspaceId, threadId)
+    expect(status).toBe(200)
+    expect(json.quote).toBe('quick')
+    expect(json.candidates).toHaveLength(2)
+    for (const candidate of json.candidates) {
+      expect(candidate.endOffset - candidate.startOffset).toBe(5)
+      expect(candidate.preview).toContain('quick')
+    }
+    expect(json.candidates[0].startOffset).toBeLessThan(json.candidates[1].startOffset)
+  })
+
+  it('offers nothing when the quote is gone from the page', async () => {
+    const threadId = seedIn('the text was rewritten entirely', 'quick')
+    const { json } = await candidates(workspaceId, threadId)
+    expect(json.candidates).toEqual([])
+  })
+
+  it('refuses a thread that is not orphaned', async () => {
+    const page = dbm.createStoredPage({ workspaceId, title: 'Live', markdown: 'text' }, dbm.getDb())
+    const thread = dbm.createCommentThread(
+      {
+        id: `t-cand-live-${++seq}`,
+        workspaceId,
+        pageId: page.id,
+        blockId: 'b1',
+        startOffset: 0,
+        endOffset: 4,
+        quote: 'text',
+        createdBy: 'someone',
+      },
+      { db: dbm.getDb(), now: 1_000 },
+    )
+    const { status } = await candidates(workspaceId, thread.id)
+    expect(status).toBe(409)
+  })
+
+  it('404s a thread of another workspace', async () => {
+    const threadId = seedIn('alpha quick beta', 'quick')
+    const other = dbm.createPageWorkspace('Elsewhere', dbm.getDb()).id
+    const { status } = await candidates(other, threadId)
+    expect(status).toBe(404)
   })
 })

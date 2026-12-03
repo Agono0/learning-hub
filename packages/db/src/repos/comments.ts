@@ -252,6 +252,16 @@ export interface OrphanedThreadRecord extends CommentThreadRecord {
   pageTitle: string
 }
 
+/** One thread by id, or null. Used by the reanchor panel to read the quote it searches for. */
+export function getCommentThread(
+  id: string,
+  opts: { db?: LearningHubDB } = {},
+): CommentThreadRecord | null {
+  const db = opts.db ?? getDb()
+  const row = db.select().from(commentThreads).where(eq(commentThreads.id, id)).get()
+  return row ? toThread(row) : null
+}
+
 /**
  * Threads that lost their anchor (spec PGS-311), newest first, across one workspace.
  *
