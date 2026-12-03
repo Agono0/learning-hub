@@ -18,6 +18,7 @@ import {
 } from '@learning-hub/core/focus-lock'
 import { getActiveFocusLock, getFocusBridgeToken, startMaxFocusSession } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 /** Start boundary — the core schema plus the optional enforcement tier. */
 const startSchema = maxFocusStartSchema.extend({
@@ -25,6 +26,7 @@ const startSchema = maxFocusStartSchema.extend({
 })
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const lock = getActiveFocusLock()
   // Optional signed proof for the companion extension's web fallback. The nonce is validated
   // before anything is signed; the pairing token is only read (never created) and never returned.
@@ -61,6 +63,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, startSchema)
   try {
     const result = startMaxFocusSession(body)

@@ -254,7 +254,7 @@ export function updateQuote(
  * `goals.quote_id` on any goal that featured it, so no goal points at a missing quote.
  */
 export function deleteQuote(id: number, opts: { db?: LearningHubDB } = {}): boolean {
-  const commit = pendingTombstone('quotes', id, Boolean(opts.db))
+  const commit = pendingTombstone('quotes', id, opts.db)
   const ok = withTransaction((tx) => {
     tx.delete(goalsQuotes).where(eq(goalsQuotes.quoteId, id)).run()
     tx.update(goals).set({ quoteId: null }).where(eq(goals.quoteId, id)).run()

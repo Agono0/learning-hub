@@ -13,6 +13,7 @@ import {
   refundMarketPurchase,
 } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const refundSchema = z.object({
   itemId: z.string().min(1),
@@ -20,6 +21,7 @@ const refundSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, refundSchema)
   try {
     const result = refundMarketPurchase(body.itemId, {

@@ -40,7 +40,14 @@ const RUN_TONE: Record<string, 'success' | 'danger' | 'warning' | 'neutral'> = {
   running: 'neutral',
 }
 
-export function RulesPanel({ t }: { t: Translator['t'] }) {
+export function RulesPanel({
+  t,
+  workspaceId,
+}: {
+  t: Translator['t']
+  /** The workspace whose rules, endpoints or keys this panel shows. */
+  workspaceId: string
+}) {
   const [rules, setRules] = useState<RuleView[] | null>(null)
   const [error, setError] = useState(false)
   const [open, setOpen] = useState(false)
@@ -52,13 +59,13 @@ export function RulesPanel({ t }: { t: Translator['t'] }) {
   const { ask, confirmDialog } = useConfirm()
 
   const load = useCallback(() => {
-    l7.rules().then(setRules, () => setError(true))
+    l7.rules(workspaceId).then(setRules, () => setError(true))
   }, [])
   useEffect(load, [load])
 
   const toggle = async (r: RuleView, enabled: boolean) => {
     try {
-      await l7.setRuleEnabled(r.id, enabled)
+      await l7.setRuleEnabled(workspaceId, r.id, enabled)
       load()
       // Enabling arms future triggers only; history is a separate, confirmed act (ARH-001
       // rule 1). Offer the counted backfill when this rule can meet it.
@@ -78,15 +85,15 @@ export function RulesPanel({ t }: { t: Translator['t'] }) {
       }))
     )
       return
-    await l7.deleteRule(r.id).catch(() => setError(true))
+    await l7.deleteRule(workspaceId, r.id).catch(() => setError(true))
     load()
   }
   const showUpcoming = async (r: RuleView) => {
-    const view = await l7.upcoming(r.id).catch(() => ({ zone: null, fires: [] }))
+    const view = await l7.upcoming(workspaceId, r.id).catch(() => ({ zone: null, fires: [] }))
     setUpcoming((m) => ({ ...m, [r.id]: view }))
   }
   const showRuns = async (r: RuleView) => {
-    const list = await l7.runs(r.id).catch(() => [])
+    const list = await l7.runs(workspaceId, r.id).catch(() => [])
     setRuns((m) => ({ ...m, [r.id]: list }))
   }
 
@@ -257,7 +264,7 @@ function RuleSheet({
 
   useEffect(() => {
     if (mode !== 'date_field' || sources) return
-    l7.dateSources().then(
+    l7.dateSources(workspaceId).then(
       (list) => {
         setSources(list)
         setFormId((cur) => cur || list[0]?.id || '')
@@ -268,7 +275,7 @@ function RuleSheet({
   }, [mode, sources, t])
 
   useEffect(() => {
-    l7.catalog().then(
+    l7.catalog(workspaceId).then(
       (e) => {
         setEvents(e)
         setEvent((cur) => cur || e[0] || '')
@@ -334,7 +341,7 @@ function RuleSheet({
   const test = async () => {
     setError(null)
     try {
-      setDry(await l7.dryRun(draft(), JSON.parse(sample) as Record<string, unknown>))
+      setDry(await l7.dryRun(workspaceId, draft(), JSON.parse(sample) as Record<string, unknown>))
     } catch {
       setDry(null)
       setError(t('l7.common.error'))
@@ -343,7 +350,7 @@ function RuleSheet({
   const save = async () => {
     setError(null)
     try {
-      await l7.createRule(draft())
+      await l7.createRule(workspaceId, draft())
       onSaved()
     } catch {
       setError(t('l7.common.error'))
@@ -669,7 +676,7 @@ function TemplateSheet({
   const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    l7.templates().then(
+    l7.templates(workspaceId).then(
       (list) => {
         setTemplates(list)
         setSelectedId((cur) => cur || list[0]?.id || '')
@@ -689,7 +696,7 @@ function TemplateSheet({
     try {
       const d = draft()
       if (!d || !selected) return
-      setDry(await l7.dryRun(d, selected.sample))
+      setDry(await l7.dryRun(workspaceId, d, selected.sample))
     } catch {
       setDry(null)
       setError(t('l7.templates.fill.error'))
@@ -699,7 +706,7 @@ function TemplateSheet({
     setError(null)
     if (!selected) return
     try {
-      await l7.createFromTemplate(selected.id, fills)
+      await l7.createFromTemplate(workspaceId, selected.id, fills)
       onSaved()
     } catch {
       setError(t('l7.templates.fill.error'))
@@ -803,13 +810,13 @@ function BackfillSheet({
   const [error, setError] = useState(false)
 
   useEffect(() => {
-    l7.backfillPreview(rule.id).then(setPreview, () => setError(true))
+    l7.backfillPreview(workspaceId, rule.id).then(setPreview, () => setError(true))
   }, [rule.id])
 
   const runBackfill = async () => {
     setBusy(true)
     try {
-      await l7.backfill(rule.id)
+      await l7.backfill(workspaceId, rule.id)
       onDone()
     } catch {
       setBusy(false)

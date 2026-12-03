@@ -10,6 +10,7 @@ import {
   renameProperty,
   reorderProperties,
   configureProperty,
+  assertUniqueConfig,
   trashProperty,
   restoreProperty,
   type DatabaseState,
@@ -105,6 +106,7 @@ export function getStoredDatabase(
         createdAt: p.createdAt,
         updatedAt: p.updatedAt,
         deletedAt: p.deletedAt,
+        viaForm: (p.properties as Record<string, unknown> | null)?.viaForm as string | undefined,
         values: byRow.get(r.id) ?? {},
       }
     }),
@@ -242,8 +244,14 @@ export function changeStoredProperty(
           return addProperty(state, { ...input, id: newBlockId() })
         case 'rename':
           return renameProperty(state, input.id, input.name)
-        case 'configure':
-          return configureProperty(state, input.id, input.config)
+        case 'configure': {
+          const next = configureProperty(state, input.id, input.config)
+          // Turning the unique flag on over values that already collide is refused, naming the
+          // colliding rows (DBS-465 rule 4). Resolving them is the author's decision.
+          const property = next.properties.find((p) => p.id === input.id)
+          if (property) assertUniqueConfig(property, next.rows)
+          return next
+        }
         case 'reorder':
           return reorderProperties(state, input.ids)
         case 'trash':

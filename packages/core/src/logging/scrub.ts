@@ -15,10 +15,18 @@ export const CRASH_REDACTION_RULES = [
   { field: 'itemId', key: 'telemetry.redact.itemId' },
   { field: 'title', key: 'telemetry.redact.title' },
   { field: 'longBase64', key: 'telemetry.redact.longBase64' },
+  { field: 'email', key: 'telemetry.redact.email' },
+  { field: 'queryUrl', key: 'telemetry.redact.queryUrl' },
 ] as const
 
 /** A base64 or base64url run long enough to be content rather than an id. */
 const LONG_BASE64 = /[A-Za-z0-9+/_-]{41,}={0,2}/g
+
+/** An email address: a local part, an at sign and a host. */
+const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+/g
+
+/** A URL or a path that carries a query, which is where a token or a value travels. */
+const QUERY_URL = /(?:[A-Za-z][A-Za-z0-9+.-]*:\/\/|\/)[^\s()'"<>]*\?[^\s()'"<>]*/g
 
 /** Rule 2: a span is a name and a duration, and nothing else. */
 export interface TraceSpan {
@@ -44,6 +52,8 @@ export function redactCrashText(
   known: { itemIds?: readonly string[]; titles?: readonly string[] } = {},
 ): string {
   let out = text.replace(LONG_BASE64, '[redacted:base64]')
+  out = out.replace(QUERY_URL, '[redacted:url]')
+  out = out.replace(EMAIL, '[redacted:email]')
   for (const id of known.itemIds ?? []) {
     if (id.length >= 6) out = out.split(id).join('[redacted:id]')
   }
