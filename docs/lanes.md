@@ -39,10 +39,14 @@ from the author field, which names nobody.
 
 | Lane | Owner side | Branch prefix | File series | Read from |
 | --- | --- | --- | --- | --- |
+| `AHMED-L11` | AHMED (thin) | `feat/unit-t2` (folded onto the unit branch) | `apps/web/app/marketplace/page.tsx`, `apps/web/src/components/marketplace/**`, `apps/web/src/lib/marketplace-update-queue.ts`, `apps/web/tests/marketplace-update-*.test.ts`, `packages/core/src/i18n/catalogs/lanes/l3-design-marketplace.ts` | commits `a8d5bc49c` and `2fad8e236`, named under this tag in PR #1782's body; no claim comment in #1721 |
+| `AHMED-L13` | AHMED | `feat/unit-c3` | the `C3` B series above, which this tag's own PR body states | PR #1776 opens with `AHMED-L13`; no claim comment in #1721, and no commit carries the tag |
 | `AHMED-L16` | AHMED | `AHMED-L16-` | `packages/core/src/touch-targets/**`, `scripts/check-touch-targets.mjs`, `scripts/touch-targets-baseline.json`, `apps/web/src/**` | claim 7367089417; commits, 19 files |
 | `AHMED-L18` | AHMED | `feat/asset-credits-check` | `packages/core/src/**`, `apps/web/app/**`, `scripts/check-assets.ts` | PR #1518 title carries the tag; commits, 15 files |
 | `AHMED-L20` | AHMED | `feat/prm-roles-share-links` (claimed, not on the remote today) | `packages/core/src/limits/**`, `packages/core/src/leagues/authority.ts`, `apps/web/src/server/public-limits.ts`, `docs/product-spec/11-permissions-security/**` | claims 7366162762, 7366178246; no branch to read commits from |
 | `AHMED-L24` | AHMED | `feat/collab-*` | `packages/core/src/collaborative/**`, `apps/web/src/**` | claim 7366646737; commits, 42 files over 3 branches |
+| `AHMED-L25` | AHMED (withdrawn) | none on the remote: `fix/tooling-manifest` was never pushed | `scripts/run-node-tests.mjs`, `scripts/run-node-tests.test.mjs`, named by the claim and not held now | claim 7370375671, withdrawn by 7370403620: `check:tooling` is `T5` A, another lane's |
+| `AHMED-L26` | AHMED (thin) | `feat/unit-t1`, `fix/course-path-prerequisite-advice` | the course-path series recorded in the `T1` row, which is the same nine files on the advice branch | four commits carry the tag; no claim comment in #1721 |
 | `AHMED-L27` | AHMED | `feat/study-calendar-*` | `packages/core/src/study-calendar/**`, `docs/study-calendar.md`, `apps/web/src/**` | claims 7365996459, 7366049861; commits, 13 files |
 | `AHMED-L28` | AHMED | `feat/notes-csv-roundtrip-l28` | `packages/core/src/export/**`, `packages/core/src/import/**`, `packages/db/src/repos/notes-import.ts` | claim 7366210474; commits, 13 files |
 | `AHMED-L29` | AHMED | `scratch/b7-*`, `feat/print-deck-sheet-pagination` | `packages/core/src/cards/print-sheet.ts`, `apps/web/src/**` (print sheet), `apps/web/tests/**`, `docs/print-evidence/pagesheet/**` | claims 7365985363 and 5 more; commits, 83 files |
@@ -58,6 +62,7 @@ from the author field, which names nobody.
 | `AHMED-L41` | AHMED | `ahmed/l41-` | `apps/web/src/components/**`, `apps/web/src/lib/app-shortcuts.ts`, `docs/accessibility-app-wide.md`, `docs/commands-and-hotkeys.md` | claims 7365995706 and 2 more; commits, 39 files over 2 branches |
 | `AHMED-L42` | AHMED | `fix/*-l42`, `AHMED-L42-` | `packages/core/src/i18n/**`, `scripts/plural-*.mjs`, `apps/web/app/**` (RTL surfaces), `apps/web/tests/rtl/**` | claims 7365993390 and 4 more; commits, 183 files over 2 branches |
 | `AHMED-L43` | AHMED | `ahmed-l43/` | `scripts/check-route-bytes.mjs`, `scripts/route-bytes-domains.mjs`, `scripts/route-bytes-baseline.json` | claims 7366045172 and 2 more; commits, 4 files |
+| `AHMED-L44` | AHMED | `feat/unit-c5` | the billing series recorded in the `C5` A row | twelve commits carry the tag; no claim comment in #1721 |
 | `AHMED-MAINRED` | AHMED | `AHMED-MAINRED-` | `apps/extension/src/capture.ts`, `packages/db/src/repos/tasks.ts`, `apps/web/tests/live-announcer-wiring.test.ts` | commits on the three `AHMED-MAINRED-` branches, 3 files |
 | `C1` (half UNPLACED) | UNPLACED | `feat/unit-c1` | none held by us: the PR is the lane A half, its body carries no `AHMED` tag, and none of its 29 commits carries one either | PR #1775 |
 | `C2` (half UNPLACED) | UNPLACED | `feat/unit-c2` | none held by us, same reading | PR #1774 |
@@ -88,8 +93,9 @@ from the author field, which names nobody.
   ours, so the file does not guess one. Nobody demotes those PRs for it (rule 2).
 - `C8` is the one unit here with no second half at all: its PR says one lane carries the whole
   unit, so there is no A or B to state and the row records only what we hold in it.
-- `C7` has no row. Its PR is opened under a tag from the other half's family and no part of it
-  is ours, so under rule 1 it is simply absent from this half rather than written as ours.
+- `C7` has no row. Its PR is opened under a tag from the other half's family and none of its 23
+  commits carries a tag of ours, so the unit is not ours. Our only work in it is `AHMED-L30`'s
+  theme print set, which sits on `wip/c7-theme-print-set` and is recorded under `AHMED-L30`.
 - Comment 7366324229 on `#1721` assigns whole units to two sides by label. This file does not
   use that table for the unit rows: it assigns units, while a unit here is shared by halves,
   and where the two readings disagree the half is marked UNPLACED instead of resolved.
