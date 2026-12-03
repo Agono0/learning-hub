@@ -40,6 +40,7 @@ import { waitMessage } from '@learning-hub/core/capture/limits'
 import type { CaptureKind } from '@learning-hub/core/capture/detect'
 import type { CaptureEntry } from '@learning-hub/core/capture/lock-capture'
 import { quickCapturePayload, quickCaptureView } from '@learning-hub/core/capture/quick-capture'
+import { DictateButton } from '@/components/capture/DictateButton'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, Panel, SelectField, TextArea } from '@/ui'
@@ -227,6 +228,20 @@ export function QuickCapturePanel({
     }, decision.waitMs)
   }, [])
 
+  /**
+   * The one place this box's text changes, whether it arrived by typing or by dictation. The draft,
+   * the status and the burst counter all key off this, so a spoken sentence takes the same path as
+   * a pasted one - a dictated entry is a draft like any other and nothing is saved until Capture.
+   */
+  const applyText = useCallback(
+    (next: string) => {
+      setText(next)
+      setStatus('idle')
+      scheduleDraft(next)
+    },
+    [scheduleDraft],
+  )
+
   useEffect(
     () => () => {
       if (draftTimer.current !== null) window.clearTimeout(draftTimer.current)
@@ -387,12 +402,11 @@ export function QuickCapturePanel({
         rows={4}
         value={text}
         placeholder={t('capture.quick.placeholder')}
-        onChange={(e) => {
-          setText(e.target.value)
-          setStatus('idle')
-          scheduleDraft(e.target.value)
-        }}
+        onChange={(e) => applyText(e.target.value)}
       />
+
+      {/* The box a learner lands on is the first place capture happens, so it dictates too. */}
+      <DictateButton value={text} onChange={applyText} />
 
       {view.mixed && (
         <div className="space-y-1">
