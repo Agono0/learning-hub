@@ -49,6 +49,7 @@ import {
   type InvoiceRow,
   type YearSummary,
 } from '@learning-hub/core/billing/year-summary'
+import { assertDay } from '../day'
 import { getDb, type LearningHubDB } from '../index'
 import { ValidationError } from '../review-service'
 import { appendAuditEvent } from './workspace-audit-trail'
@@ -610,7 +611,7 @@ export function recordNumberGap(
       sequence: input.sequence,
       number: gap.number,
       reason: input.reason,
-      recordedOn: gap.recordedOn,
+      recordedOn: assertDay(gap.recordedOn, 'recorded_on'),
     })
     .run()
   return { number: gap.number, recordedOn: gap.recordedOn, reason: input.reason }

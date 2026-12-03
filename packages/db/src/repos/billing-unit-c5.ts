@@ -37,6 +37,7 @@ import {
   exemptionTaxLine,
   type ExemptionState,
 } from '@learning-hub/core/billing/tax-exemption'
+import { assertDay, dayOf } from '../day'
 import { getDb, type LearningHubDB } from '../index'
 import { ValidationError } from '../review-service'
 import { appendAuditEvent } from './workspace-audit-trail'
@@ -158,9 +159,9 @@ export function issueBillingQuote(
       currency: doc.currency,
       lines: doc.lines,
       totalMinor: doc.totalMinor,
-      pricedOn: input.pricedAt.pricedOn,
-      issuedOn: doc.issuedOn,
-      expiresOn: doc.expiresOn,
+      pricedOn: assertDay(input.pricedAt.pricedOn, 'priced_on'),
+      issuedOn: assertDay(doc.issuedOn, 'issued_on'),
+      expiresOn: assertDay(doc.expiresOn, 'expires_on'),
       state: 'open',
       acceptedOn: null,
       issuedBy: input.actorId,
@@ -343,7 +344,7 @@ export function markBillingInvoiceSettled(
       invoiceId: input.invoiceId,
       kind: 'settlement',
       method: decided.audit.method,
-      settledOn: decided.audit.settledOn,
+      settledOn: assertDay(decided.audit.settledOn, 'settled_on'),
       referenceNote: input.referenceNote?.trim() ? input.referenceNote.trim() : null,
       actorId: input.actorId,
       recordedAt: now,
@@ -511,7 +512,7 @@ export function fileBillingExemptionClaim(
       evidenceRef: decided.claim.evidenceRef,
       state: 'pending',
       claimedBy: input.actorId,
-      claimedOn: now,
+      claimedOn: dayOf(now),
       decidedOn: null,
       decidedVia: null,
     }
@@ -562,7 +563,7 @@ export function recordBillingExemptionOutcome(
     })
     if (!decided.ok) throw new ValidationError(decided.reason)
     t.update(billingExemptions)
-      .set({ state: decided.state, decidedOn: now, decidedVia: input.via })
+      .set({ state: decided.state, decidedOn: dayOf(now), decidedVia: input.via })
       .where(eq(billingExemptions.id, row.id))
       .run()
     appendAuditEvent(t, {

@@ -113,6 +113,46 @@ describe('quotes', () => {
     ).toThrow()
   })
 
+  it('refuses a day that is not a day, at the write, instead of storing an instant', () => {
+    // The day columns are ordered lexicographically, so an ISO instant stored among days would sort
+    // after every plain day and break the order the index serves. This is the guard for that.
+    expect(() =>
+      dbm.issueBillingQuote(
+        {
+          workspaceId: ws,
+          actorId: 'owner-1',
+          plan: 'paid',
+          seats: 2,
+          period: 'monthly',
+          pricedAt: {
+            currency: 'USD',
+            lines: [{ label: 'Monthly', amountMinor: 500 }],
+            pricedOn: '2026-02-01T09:00:00.000Z',
+          },
+        },
+        { now: '2026-02-01T09:00:00.000Z' },
+      ),
+    ).toThrow(/priced_on must be YYYY-MM-DD/)
+
+    expect(() =>
+      dbm.issueBillingQuote(
+        {
+          workspaceId: ws,
+          actorId: 'owner-1',
+          plan: 'paid',
+          seats: 2,
+          period: 'monthly',
+          pricedAt: {
+            currency: 'USD',
+            lines: [{ label: 'Monthly', amountMinor: 500 }],
+            pricedOn: '2026-02-31',
+          },
+        },
+        { now: '2026-02-01T09:00:00.000Z' },
+      ),
+    ).toThrow(/not a day that exists/)
+  })
+
   it('refuses an expired quote and stores the expiry it found', () => {
     const quote = dbm.issueBillingQuote(
       {

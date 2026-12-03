@@ -10912,6 +10912,8 @@ export const billingInvoices = table(
     periodStart: text('period_start'),
     periodEnd: text('period_end'),
     currency: text('currency').notNull(),
+    /** Decimal places the amounts above are stored in (2 for USD): on the document, because the money is frozen there. */
+    currencyExponent: integer('currency_exponent').notNull().default(2),
     subtotalMinor: integer('subtotal_minor').notNull(),
     taxRatePercent: real('tax_rate_percent'),
     taxBaseMinor: integer('tax_base_minor'),
@@ -10966,6 +10968,8 @@ export const billingQuotes = table(
     seats: integer('seats').notNull(),
     period: text('period').$type<'monthly' | 'annual'>().notNull(),
     currency: text('currency').notNull(),
+    /** Decimal places the amount above is stored in (2 for USD): frozen with the money, so a later change to a currency's exponent cannot reinterpret a stored total. */
+    currencyExponent: integer('currency_exponent').notNull().default(2),
     lines: text('lines', { mode: 'json' }).$type<unknown>().notNull(),
     totalMinor: integer('total_minor').notNull(),
     /** The day the prices were read from the billing system (rule 2). */
