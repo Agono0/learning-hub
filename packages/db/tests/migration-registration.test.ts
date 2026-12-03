@@ -31,10 +31,16 @@ function withoutComments(source: string): string {
  * patterns below see plain names whatever the file happens to use.
  */
 function withoutIdentifierQuotes(source: string): string {
-  return source
-    .replace(/`([^`\n]*)`/g, '$1')
-    .replace(/"([^"\n]*)"/g, '$1')
-    .replace(/\[([^\]\n]*)\]/g, '$1')
+  return (
+    source
+      // A generated migration carries its DDL in a template literal, so its backticks arrive
+      // escaped: \`billing_profiles\`. Unescape first, or the quoting below pairs the wrong ticks
+      // and the name is left behind a backslash.
+      .replace(/\\([`"\[\]])/g, '$1')
+      .replace(/`([^`\n]*)`/g, '$1')
+      .replace(/"([^"\n]*)"/g, '$1')
+      .replace(/\[([^\]\n]*)\]/g, '$1')
+  )
 }
 
 /**
@@ -81,6 +87,22 @@ function claimsOf(source: string): string[] {
     }
   }
   return claims
+}
+
+/** The collisions a set of migration sources produce, one line per target more than one file claims. */
+function claimCollisions(sources: { file: string; source: string }[]): string[] {
+  const claims = new Map<string, Set<string>>()
+  for (const { file, source } of sources) {
+    for (const target of claimsOf(source)) {
+      const owners = claims.get(target) ?? new Set<string>()
+      // One module naming the same table twice is not a collision with itself.
+      owners.add(file)
+      claims.set(target, owners)
+    }
+  }
+  return [...claims.entries()]
+    .filter(([, owners]) => owners.size > 1)
+    .map(([target, owners]) => `${target} is claimed by ${[...owners].join(' and ')}`)
 }
 
 describe('migration registration', () => {
@@ -174,20 +196,11 @@ describe('migration collisions', () => {
   })
 
   it('never lets two modules claim the same table or column', () => {
-    const claims = new Map<string, Set<string>>()
-    for (const file of files) {
-      const source = readFileSync(new URL(`../src/migrations/${file}`, import.meta.url), 'utf8')
-      for (const target of claimsOf(source)) {
-        const owners = claims.get(target) ?? new Set<string>()
-        // One module naming the same table twice is not a collision with itself.
-        owners.add(file)
-        claims.set(target, owners)
-      }
-    }
-    const collisions = [...claims.entries()]
-      .filter(([, owners]) => owners.size > 1)
-      .map(([target, owners]) => `${target} is claimed by ${[...owners].join(' and ')}`)
-    expect(collisions).toEqual([])
+    const sources = files.map((file) => ({
+      file,
+      source: readFileSync(new URL(`../src/migrations/${file}`, import.meta.url), 'utf8'),
+    }))
+    expect(claimCollisions(sources)).toEqual([])
   })
 
   it('does not read a CREATE TABLE phrase out of a comment as a claim', () => {
@@ -220,6 +233,37 @@ describe('migration collisions', () => {
       'table billing_profiles',
       'table billing_quotes',
       'column billing_profiles.plan',
+    ])
+  })
+
+  it('reads a CREATE TABLE IF NOT EXISTS as its real name, never as IF', () => {
+    // The syntax-word refusal, on its own: the clause is present and the name follows it.
+    const claims = claimsOf(
+      'ctx.raw.exec(`CREATE TABLE IF NOT EXISTS `billing_quotes` (id text)`)',
+    )
+    expect(claims).toEqual(['table billing_quotes'])
+    expect(claims).not.toContain('table IF')
+  })
+
+  it('still reports a real collision, so a fix that reports nothing fails here', () => {
+    // A gate that stops finding false collisions by finding none at all is silenced, not fixed.
+    // A probe claiming a table 539 already owns has to come back named, with both owners.
+    const owned = readFileSync(
+      new URL('../src/migrations/539-billing-tables.ts', import.meta.url),
+      'utf8',
+    )
+    const probe = [
+      'export const m: Migration = { id: 999, name: "gate-probe", up(ctx) {',
+      '  ctx.raw.exec(`CREATE TABLE IF NOT EXISTS `billing_exemptions` (id text)`)',
+      '} }',
+    ].join('\n')
+    expect(
+      claimCollisions([
+        { file: '539-billing-tables.ts', source: owned },
+        { file: '999-gate-probe.ts', source: probe },
+      ]),
+    ).toEqual([
+      'table billing_exemptions is claimed by 539-billing-tables.ts and 999-gate-probe.ts',
     ])
   })
 })
