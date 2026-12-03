@@ -30,6 +30,7 @@ import { ClayIn } from '@/lib/motion'
 import { InboxEmpty } from '@/components/capture/InboxEmpty'
 import { QuickCapturePanel, captureEntryFromUrl } from '@/components/capture/QuickCapturePanel'
 import { InboxFilterBar } from '@/components/capture/inbox/InboxFilterBar'
+import { TriageKeys } from '@/components/capture/inbox/TriageKeys'
 import { UndoBar } from '@/components/capture/inbox/UndoBar'
 import { captureMode, type CaptureEntry } from '@learning-hub/core/capture/lock-capture'
 import { inboxEmptyState, type InboxCounts } from '@learning-hub/core/capture/inbox-empty'
@@ -323,6 +324,17 @@ export default function InboxPage() {
     onError: (e: Error) => toast({ title: e.message, tone: 'danger' }),
   })
 
+  // One item, discarded from the keyboard, through the same route the row's own button uses.
+  const discardOne = useMutation({
+    mutationFn: (id: number) =>
+      apiSend(`/api/capture/items/${id}/discard`, 'POST', { today: localDate() }),
+    onSuccess: (_r, id) => {
+      setUndoAction({ kind: 'delete', itemId: String(id), at: Date.now() })
+      refresh()
+    },
+    onError: (e: Error) => toast({ title: e.message, tone: 'danger' }),
+  })
+
   const undo = useMutation({
     mutationFn: (id: number) =>
       apiSend(`/api/capture/items/${id}/restore`, 'POST', { today: localDate() }),
@@ -367,6 +379,12 @@ export default function InboxPage() {
             />
           )}
           <InboxFilterBar onParsed={setFilter} />
+          <TriageKeys
+            rows={rows.map((row) => ({ id: String(row.id), createdAt: Date.parse(row.createdAt) }))}
+            onFocus={(id) => setSelected(new Set([Number(id)]))}
+            onDiscard={(id) => discardOne.mutate(Number(id))}
+            enabled={tab === 'new'}
+          />
           {selected.size > 0 && (
             <Callout tone="neutral">
               <div className="flex flex-wrap items-center gap-2">

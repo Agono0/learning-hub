@@ -32,6 +32,7 @@ import {
   type SheetTap,
 } from '@learning-hub/core/capture/share-sheet'
 import { mixesDirection, normaliseSharedText } from '@learning-hub/core/capture/share-text'
+import { normalizeCaptureUrl } from '@learning-hub/core/capture/url-normalize'
 import {
   cardFront,
   cutSafely,
@@ -280,9 +281,13 @@ export function ShareStudio() {
     const kind = destination?.kind ?? 'inbox'
     const effect = destinationEffect(kind, makeCard)
     const front = cardFront(trimmed.text)
+    // The clipper saves the cleaned address, so the share sheet does too: lowercase host, no
+    // default port, no credentials, no tracking parameters, the rest sorted. One page must not have
+    // two saved addresses, or the duplicate check compares a canonical form nothing canonicalises.
+    const cleanedUrl = item.kind === 'link' ? normalizeCaptureUrl(item.body) : null
     const body = {
       text: front.text,
-      sourceUrl: item.kind === 'link' ? item.body : '',
+      sourceUrl: item.kind === 'link' ? (cleanedUrl ?? item.body) : '',
       sourceTitle: requestTitle(item.title) ?? undefined,
       tags: [] as string[],
     }
@@ -326,10 +331,14 @@ export function ShareStudio() {
     const tap: SheetTap = 'save'
     const action = sheetAction(tap)
     if (action.dismisses) setDismissed(true)
-    setStatus(
+    const where =
       destination === null
         ? 'Saved to the inbox.'
-        : `Saved as a ${effect.creates} in ${destination.name}.`,
+        : `Saved as a ${effect.creates} in ${destination.name}.`
+    setStatus(
+      cleanedUrl !== null && cleanedUrl !== item.body
+        ? `${where} The address was cleaned to ${cleanedUrl}, without the tracking parameters.`
+        : where,
     )
     toast({ title: 'Share saved', tone: 'success' })
   }
