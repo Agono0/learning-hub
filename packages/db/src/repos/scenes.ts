@@ -9,13 +9,15 @@
 import { and, asc, eq, isNull } from 'drizzle-orm'
 import {
   BUILTIN_SCENES,
+  SLOT_BOUNDARY_MINUTES,
   assignSortOrders,
   moveScene,
   validateScene,
   type Scene,
   type SceneSlot,
+  type SlotBoundaries,
 } from '@learning-hub/core'
-import { scenes, sceneSlots } from '../schema'
+import { scenePrefs, scenes, sceneSlots } from '../schema'
 import { getDb, withTransaction, type LearningHubDB } from '../index'
 
 export type SceneRow = typeof scenes.$inferSelect
@@ -197,6 +199,46 @@ export function listSceneSlots(database?: LearningHubDB): Record<SceneSlot, stri
  * scene is not required to exist: a slot may point at a scene the user is
  * about to restore, and the resolver falls back while it does not.
  */
+/**
+ * Where each part of the day starts, in minutes from local midnight
+ * (AMB-1203 rule 1). A slot with no stored row keeps the core default, so a
+ * database written before migration 325 reads exactly as it behaved before.
+ */
+export function listSceneSlotBoundaries(database?: LearningHubDB): SlotBoundaries {
+  const conn = database ?? getDb()
+  const out: SlotBoundaries = { ...SLOT_BOUNDARY_MINUTES }
+  for (const row of conn.select().from(sceneSlots).all()) {
+    if (
+      row.slot === 'morning' ||
+      row.slot === 'day' ||
+      row.slot === 'evening' ||
+      row.slot === 'night'
+    ) {
+      if (Number.isInteger(row.startMinute)) out[row.slot] = row.startMinute
+    }
+  }
+  return out
+}
+
+/**
+ * Moves one boundary. The caller validates the whole set first
+ * (`slotBoundariesValid`), because one value is only meaningful against the
+ * other three: the day must keep running morning, day, evening, night.
+ */
+export function setSceneSlotBoundary(
+  slot: SceneSlot,
+  startMinute: number,
+  database?: LearningHubDB,
+): void {
+  const conn = database ?? getDb()
+  const nowIso = new Date().toISOString()
+  conn
+    .insert(sceneSlots)
+    .values({ slot, sceneId: null, startMinute, updatedAt: nowIso })
+    .onConflictDoUpdate({ target: sceneSlots.slot, set: { startMinute, updatedAt: nowIso } })
+    .run()
+}
+
 export function setSceneSlot(
   slot: SceneSlot,
   sceneId: string | null,
@@ -209,4 +251,43 @@ export function setSceneSlot(
     .values({ slot, sceneId, updatedAt: nowIso })
     .onConflictDoUpdate({ target: sceneSlots.slot, set: { sceneId, updatedAt: nowIso } })
     .run()
+}
+
+/**
+ * Scene ids the user hid from the list (spec 08 AMB-14100). Ordered by the time
+ * of the write so a caller that only needs the set does not pay for a sort the
+ * list already knows how to do.
+ */
+export function listHiddenSceneIds(database?: LearningHubDB): string[] {
+  const conn = database ?? getDb()
+  return conn
+    .select({ id: scenePrefs.sceneId })
+    .from(scenePrefs)
+    .where(eq(scenePrefs.hidden, true))
+    .orderBy(asc(scenePrefs.updatedAt))
+    .all()
+    .map((row) => row.id)
+}
+
+/**
+ * Hides or shows one scene (AMB-14100, AMB-14102). One upsert per scene, so the
+ * last write wins across devices without a conflict to resolve (AMB-14103 rule
+ * 3) and a repeat of the same write changes nothing the user can see (rule 7).
+ * The scene row itself is untouched: hiding never removes, renames or reorders.
+ */
+export function setSceneHidden(
+  sceneId: string,
+  hidden: boolean,
+  database?: LearningHubDB,
+): boolean {
+  const conn = database ?? getDb()
+  const existing = getScene(sceneId, conn)
+  if (!existing) return false
+  const nowIso = new Date().toISOString()
+  conn
+    .insert(scenePrefs)
+    .values({ sceneId, hidden, updatedAt: nowIso })
+    .onConflictDoUpdate({ target: scenePrefs.sceneId, set: { hidden, updatedAt: nowIso } })
+    .run()
+  return true
 }

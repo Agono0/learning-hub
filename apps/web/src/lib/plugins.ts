@@ -7,7 +7,12 @@
  * (same pattern as `lib/db.ts`) — `loadPlugins` also dedupes by plugin name,
  * so re-running it is a no-op, not a double-setup.
  */
-import { loadPlugins } from '@learning-hub/core'
+import { loadPlugins, setPluginSourceStorage } from '@learning-hub/core'
+import { createNodeSourceStorage } from '@learning-hub/core/node/plugin-source'
+
+// This module is SERVER-only: the filesystem plugin scan is registered here, once, and a client
+// graph that reaches the core barrel no longer drags node:fs/node:path/node:url with it.
+setPluginSourceStorage(createNodeSourceStorage())
 
 const g = globalThis as unknown as { __learningHubPlugins?: Promise<unknown> }
 

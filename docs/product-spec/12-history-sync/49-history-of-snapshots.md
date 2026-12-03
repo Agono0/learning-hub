@@ -1,6 +1,6 @@
 # 12.49 History of deck snapshots
 
-Repo facts checked at commit 37105ab against `packages/db/src/sync.ts` and `packages/core/src/share-channels/engine.ts`. Marks: `[x]` exists, `[~]` partial, `[ ]` not built. States how COL-630 snapshots sync, restore and age.
+Repo facts checked at commit 9e1c04be4 (origin/main, read 02:07:17 EET, 2026-12-02) against the deck share (`sharedDecks`, `sharedDeckCopies`, `sharedDeckLog` at `packages/db/src/schema.ts:5807`, `:5829`, `:5844`, with `packages/db/src/repos/shared-decks.ts`), the page snapshot family (`pageSnapshots` `:3599`, `historyPurges` `:3638`, `packages/db/src/repos/page-history.ts`, `packages/core/src/history/retention.ts`), the share engine constants (`packages/core/src/share-channels/engine.ts:35`-`:38`), the sync lists (`packages/db/src/sync.ts:81`-`:82` and `:99`-`:127`), the backup (`packages/db/src/backup.ts:89`) and the service worker (`apps/web/public/sw.js`). Marks: `[x]` exists, `[~]` partial, `[ ]` not built. States how COL-630 snapshots sync, restore and age.
 
 ### HIS-550 Syncing a snapshot
 
@@ -58,7 +58,7 @@ Repo facts checked at commit 37105ab against `packages/db/src/sync.ts` and `pack
   - [ ] .
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
-- **Baseline:** [~] Per-version checksums exist in the share engine; snapshots do not.
+- **Baseline:** [~] A deck snapshot has no checksum and is not a row of its own. The share stores it as a JSON column, `sharedDecks.snapshot` (`packages/db/src/schema.ts:5818`: id, front and back per item), next to an integer `version` (`:5817`) and a `removedAt` timestamp (`:5823`), and `shared_decks` appears in neither the append-only list nor the skip list (`packages/db/src/sync.ts:81`-`:82`, `:99`-`:127`), so it takes the default mutable-row path and two devices reconcile the whole row rather than the version. Checksums do exist one family over: `pageSnapshots` (`:3599`) carries `contentHash` and `checksum` (`:3612`-`:3613`) per version, and that table is deliberately local: it is on the skip list (`sync.ts:127`) with the reason written in the code, "per device, like the page bodies it snapshots", so its absence from merge is a design choice and not a missing feature; for page snapshots to sync, that entry would have to leave the skip list and the rows would need a per-device-independent key.
 - **Arabic and RTL:** None.
 
 ### HIS-551 Snapshot size limits
@@ -102,7 +102,7 @@ Repo facts checked at commit 37105ab against `packages/db/src/sync.ts` and `pack
   - [ ] .
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
-- **Baseline:** [~] The constants exist in `packages/core/src/share-channels/engine.ts`; they are not applied to snapshots.
+- **Baseline:** [~] The constants exist and they bound channel items, not deck snapshots. `MAX_CONTENT_DEPTH`, `MAX_CONTENT_NODES` and `MAX_ITEMS_PER_VERSION` are imported at `packages/core/src/share-channels/engine.ts:35`-`:38` and applied at `:69`-`:70` and `:87` to the share-channel payload. Nothing bounds `sharedDecks.snapshot`: `packages/db/src/repos/shared-decks.ts` checks only the number of shares (`MAX_SHARED_DECKS` at `:9`, returned at `:108`) and reads `s.snapshot.length` for a count (`:255`), with no depth, node or item limit (control: the same file's `MAX_` and `limit` grep finds only `MAX_SHARED_DECKS`).
 - **Arabic and RTL:** None.
 
 ### HIS-552 History of snapshot actions
@@ -148,7 +148,7 @@ Repo facts checked at commit 37105ab against `packages/db/src/sync.ts` and `pack
   - [ ] .
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
-- **Baseline:** [ ] No snapshot history exists.
+- **Baseline:** [~] Deck shares do keep an action log. `sharedDeckLog` (`packages/db/src/schema.ts:5844`) records `actor`, `action`, `added`, `changed`, `removed` and `at`, written for `share` (`packages/db/src/repos/shared-decks.ts:99`-`:104`), `unshare` (`:124`-`:125`) and `update` (`:207`-`:212`), with counts and no card text. What is missing: there is no `create`, `restore` or `delete` action, the log keeps no name of its own beyond the share it points at, and nothing trims it (no retention constant for `shared_deck_log` anywhere in `packages`). One family over, a page snapshot records `authorId` and `reason` per version (`schema.ts:3615`-`:3616`), which is a version history rather than an action log.
 - **Arabic and RTL:** Dates follow the calendar setting.
 
 ### HIS-553 Restoring a deleted snapshot
@@ -206,7 +206,7 @@ Repo facts checked at commit 37105ab against `packages/db/src/sync.ts` and `pack
   - [ ] .
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
-- **Baseline:** [ ] No snapshot trash exists.
+- **Baseline:** [ ] There is no trash for a deck snapshot and no purge to end one. `sharedDecks.removedAt` (`packages/db/src/schema.ts:5823`) marks a share removed; the row stays, nothing restores it, and no code deletes it after 30 days. The page family has retention but still no trash: `sweepPageHistory` (`packages/db/src/repos/page-history.ts:266`) with `planStoredPageRetention` (`:807`) and `applyStoredPageRetention` (`:829`) deletes versions past `MAX_VERSIONS = 200` or `MAX_AGE_DAYS = 90` (`packages/core/src/history/retention.ts:4`-`:5`, `:20`-`:23`), and the deletion is recorded as a purge row (`historyPurges`, `schema.ts:3638`) with `removedCount` and `bytesFreed` written at `page-history.ts:234`-`:245`. So a deleted snapshot cannot be restored from a trash in either family, and a purge is counted rather than undoable.
 - **Arabic and RTL:** None.
 
 ### HIS-554 Snapshots in a backup
@@ -266,7 +266,7 @@ Repo facts checked at commit 37105ab against `packages/db/src/sync.ts` and `pack
   - [ ] .
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
-- **Baseline:** [ ] No snapshot backup exists.
+- **Baseline:** [~] A backup carries snapshot rows and does not check them one by one. `backupAll` exports every present table except `DEVICE_LOCAL_TABLES` (`packages/db/src/backup.ts:89`), so `shared_decks` and `page_snapshots` rows travel in the file, and `restoreAll` (`:313`) puts them back by truncating and reinserting. Integrity is per table: `assertBackupChecksum` (`:71`) verifies the file's sha256 table digests, while the per-snapshot `checksum` column (`packages/db/src/schema.ts:3613`) is never re-verified on restore, and there is no skipped-row counter, because replace mode does not skip rows at all.
 - **Arabic and RTL:** The summary is Arabic-ready.
 
 ### HIS-555 Offline views of a snapshot
@@ -322,5 +322,5 @@ Repo facts checked at commit 37105ab against `packages/db/src/sync.ts` and `pack
   - [ ] .
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
-- **Baseline:** [ ] No snapshot cache exists; `apps/web/public/sw.js` caches app assets only.
+- **Baseline:** [~] The service worker does more than cache assets. Its header states the strategy (`apps/web/public/sw.js:4`-`:10`): navigations network-first with the cached shell as fallback, static assets cache-first, same-origin API GETs network-first with a cache fallback for read-only offline, and non-GET calls never cached. So an API response read once can be served offline. What does not exist is anything snapshot-specific: no cache entry keyed by a snapshot or its checksum, and no eviction when a share is removed or a link revoked, since the cache is keyed by request URL and invalidated only by the worker version (`VERSION = 'lh-sw-v1'`, `:12`).
 - **Arabic and RTL:** None.
