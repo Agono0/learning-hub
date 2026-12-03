@@ -153,6 +153,7 @@ import * as l11c from './l11c-template-links'
 import * as l7g from './l7g-exposure'
 import * as a16ib from './a16-idea-inbox'
 import * as l7d from './l7d-resurface'
+import * as l13b from './l13b-reminders-catchup'
 import * as l7f from './l7f-observed'
 import * as l5ao from './l5-access-overview'
 import * as a16n from './a16-nav'
@@ -321,6 +322,7 @@ export const LANE_FILES = {
   'l7g-exposure': l7g,
   'a16-idea-inbox': a16ib,
   'l7d-resurface': l7d,
+  'l13b-reminders-catchup': l13b,
   'l7f-observed': l7f,
   'l5-access-overview': l5ao,
   'a16-maint': a16m,

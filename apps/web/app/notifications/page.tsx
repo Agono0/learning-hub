@@ -10,6 +10,7 @@
  */
 import { BellRing } from 'lucide-react'
 import { NotificationCenter } from '@/components/NotificationCenter'
+import { MissedRemindersCard } from '@/components/reminders/MissedRemindersCard'
 import { PlatformDeliveryPanel } from '@/components/PlatformDeliveryPanel'
 import { PageHeader } from '@/ui'
 import { ClayIn } from '@/lib/motion'
@@ -24,6 +25,7 @@ export default function NotificationsPage() {
         subtitle={t('notif.page.subtitle')}
         icon={<BellRing className="h-5 w-5" />}
       />
+      <MissedRemindersCard />
       <NotificationCenter />
       {/* What the platform server sent on the user's behalf (unit C6). */}
       <PlatformDeliveryPanel />
