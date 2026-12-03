@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { CollabSession, type Op, type SessionTransport } from '../src/collab-merge'
 
 /** An in-memory server: an append-only list with sequence numbers and dedupe by JSON. */
-function fakeServer(pageSize = 500) {
+function fakeServer(pageSize = 500, failPulls = { n: 0 }) {
   const log: { seq: number; op: Op; key: string }[] = []
   const transport = (failPushes = { n: 0 }): SessionTransport => ({
     async push(ops) {
@@ -16,6 +16,10 @@ function fakeServer(pageSize = 500) {
       }
     },
     async pull(after) {
+      if (failPulls.n > 0) {
+        failPulls.n -= 1
+        throw new Error('offline')
+      }
       const rest = log.filter((l) => l.seq > after)
       const page = rest.slice(0, pageSize)
       return {
@@ -25,7 +29,7 @@ function fakeServer(pageSize = 500) {
       }
     },
   })
-  return { log, transport }
+  return { log, transport, failPulls }
 }
 
 describe('CollabSession', () => {
@@ -94,4 +98,52 @@ describe('CollabSession', () => {
     expect(report.pulled).toBe(0)
     expect(b.doc.blockIds()).toEqual(['p'])
   })
+
+describe('CollabSession reconnect (COL-010 rule 7)', () => {
+  it('takes the server state and counts a divergence when the reconnect disagrees', async () => {
+    const server = fakeServer()
+    const a = new CollabSession('A', server.transport())
+    a.queue(a.doc.insertBlock(0, 'p'))
+    a.queue(a.doc.insertText('p', 0, 'hi'))
+    const first = await a.sync()
+    expect(first.divergence).toBeNull()
+
+    // A client that applied an edit the log does not have: the document now says something the
+    // server cannot replay. This is the state rule 7 exists to catch.
+    a.doc.insertText('p', 0, 'X')
+    expect(a.doc.textOf('p')).toBe('Xhi')
+    server.failPulls.n = 1
+    await expect(a.sync()).rejects.toThrow('offline')
+
+    const back = await a.sync()
+    expect(back.divergence).toEqual({ diverged: true, counter: 1 })
+    expect(a.doc.textOf('p')).toBe('hi')
+    expect(a.divergenceCount).toBe(1)
+
+    // The next reconnect with nothing wrong reports no divergence and does not raise the counter.
+    server.failPulls.n = 1
+    await expect(a.sync()).rejects.toThrow('offline')
+    const quiet = await a.sync()
+    expect(quiet.divergence).toEqual({ diverged: false, counter: 1 })
+    expect(a.divergenceCount).toBe(1)
+  })
+
+  it('keeps the ops this person typed when it takes the server state', async () => {
+    const server = fakeServer()
+    const fail = { n: 0 }
+    const a = new CollabSession('A', server.transport(fail))
+    a.queue(a.doc.insertBlock(0, 'p'))
+    await a.sync()
+
+    // Offline: the edit is in the document and in the outbox, and the server has not seen it.
+    a.queue(a.doc.insertText('p', 0, 'typed'))
+    fail.n = 1
+    await expect(a.sync()).rejects.toThrow('offline')
+    const back = await a.sync()
+    expect(back.pushed).toBeGreaterThan(0)
+    expect(back.divergence).toEqual({ diverged: false, counter: 0 })
+    expect(a.doc.textOf('p')).toBe('typed')
+    expect(a.queued).toBe(0)
+  })
+})
 })

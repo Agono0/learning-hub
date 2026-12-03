@@ -13,6 +13,7 @@ import { PageCollabStatus } from '../../src/components/collab/PageCollabStatus'
 import { pageStatusKey, publishCollabStatus } from '../../src/components/collab/collab-status-store'
 
 const t = createTranslator('en').t
+const ar = createTranslator('ar').t
 const key = pageStatusKey('w1', 'p1')
 
 const textOp = (block: string, replica: string) =>
@@ -25,6 +26,7 @@ const quiet = () =>
     remoteOps: [],
     seq: 0,
     report: null,
+    divergence: null,
     errorCode: null,
     retry: null,
   })
@@ -76,9 +78,27 @@ describe('PageCollabStatus', () => {
         localOps: [textOp('b1', 'r1')],
         remoteOps: [textOp('b2', 'r2')],
         seq: 7,
-        report: { pushed: 1, pulled: 1, pending: 0 },
+        report: { pushed: 1, pulled: 1, pending: 0, divergence: null },
       })
     })
     expect(screen.getByTestId('collab-merge-notice')).toBeTruthy()
+  })
+
+  it('reports the divergence a reconnect found, in both locales (COL-010 rule 7)', () => {
+    vi.stubGlobal('fetch', vi.fn())
+    const { unmount } = render(<PageCollabStatus workspaceId="w1" pageId="p1" t={t} />)
+    act(() => {
+      publishCollabStatus(key, { status: 'live', divergence: { diverged: true, counter: 2 } })
+    })
+    expect(screen.getByTestId('collab-divergence').textContent).toContain(
+      'Reconnected after 2 divergences; this page now shows the server version',
+    )
+    unmount()
+
+    render(<PageCollabStatus workspaceId="w1" pageId="p1" t={ar} />)
+    act(() => {
+      publishCollabStatus(key, { status: 'live', divergence: { diverged: true, counter: 1 } })
+    })
+    expect(screen.getByTestId('collab-divergence').textContent).toContain('نسخة الخادم')
   })
 })

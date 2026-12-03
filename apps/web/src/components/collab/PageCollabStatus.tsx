@@ -52,9 +52,10 @@ export function toMergeOp(op: Op): MergeOp {
  * (`useCollabSession`, through `collab-status-store`) and opens nothing of its own, so a page has
  * one replica and one sequence number however many surfaces show its state.
  *
- * Two rules from core drive what it shows: the merge notice when this client both sent and received
- * changes in one sync (COL-007), and the error taxonomy's sentence and recovery action when a sync
- * fails (COL-018). It renders nothing while the page is quiet.
+ * Three rules from core drive what it shows: the merge notice when this client both sent and
+ * received changes in one sync (COL-007), the counter a reconnect left behind when its document
+ * disagreed with the log (COL-010 rule 7), and the error taxonomy's sentence and recovery action
+ * when a sync fails (COL-018). It renders nothing while the page is quiet.
  */
 export function PageCollabStatus({
   workspaceId,
@@ -106,6 +107,7 @@ export function PageCollabStatus({
   return (
     <CollabStatusNotice
       merge={merge}
+      divergence={snapshot.divergence}
       error={error}
       locale={locale}
       onDismiss={merge?.show ? dismiss : undefined}

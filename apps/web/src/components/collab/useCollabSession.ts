@@ -63,11 +63,17 @@ export function useCollabSession({
         const { report, changed } = await current.sync()
         for (const change of changed) handler.current(change)
         setStatus('live')
+        // A reconnect that disagreed with the log keeps its counter on the status line: the sentence
+        // is worth more than the one sync that found it (COL-010 rule 7), so a later quiet sync
+        // carries it forward instead of clearing it.
+        const before = readCollabStatus(key.current)
+        const divergence = report.divergence?.diverged ? report.divergence : before.divergence
         // A quiet sync publishes nothing new: an idle page must not re-render its status line.
         if (
           report.pushed > 0 ||
           report.pulled > 0 ||
-          readCollabStatus(key.current).status !== 'live'
+          divergence !== before.divergence ||
+          before.status !== 'live'
         ) {
           publishCollabStatus(key.current, {
             status: 'live',
@@ -75,6 +81,7 @@ export function useCollabSession({
             remoteOps: received.current,
             seq: current.session.lastSeq,
             report,
+            divergence,
             errorCode: null,
           })
         }
@@ -106,6 +113,7 @@ export function useCollabSession({
         localOps: [],
         remoteOps: [],
         report: null,
+        divergence: null,
         errorCode: null,
         retry: null,
       })
@@ -165,6 +173,7 @@ export function useCollabSession({
         localOps: [],
         remoteOps: [],
         report: null,
+        divergence: null,
         errorCode: null,
         retry: null,
       })

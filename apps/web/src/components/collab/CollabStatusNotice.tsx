@@ -5,6 +5,7 @@ import type {
   CollabErrorSpec,
   MergeSummary,
 } from '@learning-hub/core/collaborative'
+import type { DivergenceReport } from '@learning-hub/core/collab-merge'
 import type { Translate } from './PresenceStack'
 
 const t0: Translate = (key) => key
@@ -16,15 +17,17 @@ const TONE: Record<'info' | 'warning', string> = {
 }
 
 /**
- * The co-editing status line: the merge notice (COL-007) and a collaboration error with its one
- * recovery action (COL-018). It renders nothing at all when there is neither, so a quiet page shows
- * no empty box claiming everything is fine.
+ * The co-editing status line: the merge notice (COL-007), the divergence a reconnect found
+ * (COL-010 rule 7), and a collaboration error with its one recovery action (COL-018). It renders
+ * nothing at all when there is none of them, so a quiet page shows no empty box claiming everything
+ * is fine.
  *
  * The error sentence comes from core's `COLLAB_ERRORS`, which carries one English and one Arabic
  * sentence per code; `locale` picks between them. The action label comes from the lane catalog.
  */
 export function CollabStatusNotice({
   merge = null,
+  divergence = null,
   error = null,
   locale,
   onDismiss,
@@ -32,6 +35,7 @@ export function CollabStatusNotice({
   t = t0,
 }: {
   merge?: MergeSummary | null
+  divergence?: DivergenceReport | null
   error?: CollabErrorSpec | null
   locale?: string
   onDismiss?: () => void
@@ -39,7 +43,8 @@ export function CollabStatusNotice({
   t?: Translate
 }) {
   const showMerge = merge !== null && merge.show
-  if (!showMerge && !error) return null
+  const showDivergence = divergence !== null && divergence.diverged
+  if (!showMerge && !showDivergence && !error) return null
   const rtl = locale === 'ar'
   return (
     <section
@@ -71,6 +76,15 @@ export function CollabStatusNotice({
               {t('collab.status.dismiss')}
             </button>
           ) : null}
+        </div>
+      ) : null}
+      {showDivergence && divergence ? (
+        <div
+          data-testid="collab-divergence"
+          role="status"
+          className={`rounded-xl border px-3 py-2 text-xs ${TONE.warning}`}
+        >
+          <p>{t('collab.status.divergence', { count: divergence.counter })}</p>
         </div>
       ) : null}
       {error ? (

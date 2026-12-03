@@ -8,7 +8,7 @@
  * status line can sit at different depths of the page without a provider between them.
  */
 import { useSyncExternalStore } from 'react'
-import type { Op, SyncReport } from '@learning-hub/core/collab-merge'
+import type { DivergenceReport, Op, SyncReport } from '@learning-hub/core/collab-merge'
 
 export type CollabLiveStatus = 'off' | 'connecting' | 'live' | 'failed'
 
@@ -22,6 +22,8 @@ export interface CollabStatusSnapshot {
   seq: number
   /** What that sync moved, for callers that want counts rather than ops. */
   report: SyncReport | null
+  /** What the last reconnect found (COL-010 rule 7), kept until the page's session stops. */
+  divergence: DivergenceReport | null
   /** The API code of the last failed sync, or null when the last sync returned. */
   errorCode: string | null
   /** Asks the page's session to sync now. Null until the session is up. */
@@ -34,6 +36,7 @@ const EMPTY: CollabStatusSnapshot = {
   remoteOps: [],
   seq: 0,
   report: null,
+  divergence: null,
   errorCode: null,
   retry: null,
 }
@@ -53,6 +56,7 @@ function same(a: CollabStatusSnapshot, b: CollabStatusSnapshot): boolean {
     a.remoteOps === b.remoteOps &&
     a.seq === b.seq &&
     a.report === b.report &&
+    a.divergence === b.divergence &&
     a.errorCode === b.errorCode &&
     a.retry === b.retry
   )
