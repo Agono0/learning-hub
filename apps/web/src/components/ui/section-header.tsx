@@ -60,7 +60,7 @@ export function SectionHeader({
           {count}
         </span>
       ) : null}
-      {action ? <span className="ml-auto flex shrink-0 items-center gap-1.5">{action}</span> : null}
+      {action ? <span className="ms-auto flex shrink-0 items-center gap-1.5">{action}</span> : null}
     </div>
   )
 }

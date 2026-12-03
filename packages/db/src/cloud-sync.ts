@@ -720,6 +720,11 @@ export async function executeCloudSync(opts: {
       'related_hidden',
       'note_property_defs',
       'note_system_settings',
+      'workspace_statuses',
+      'page_status',
+      'page_approval_requests',
+      'review_votes',
+      'page_freshness',
       'agenda_skips',
       'quote_of_day',
       'databases',
@@ -727,8 +732,19 @@ export async function executeCloudSync(opts: {
       'db_rows',
       'db_values',
       'db_views',
+      'db_auto_counters',
       'sync_merge_reports',
       'sync_merge_conflicts',
+      // Credentials. `backupAll()` does not name these as device-local, so without this line the
+      // push uploaded session token hashes, API key hashes, pairing code hashes and the
+      // `install_secrets` values to the provider (encrypted only when E2EE is on). The durable
+      // fix is naming them in `DEVICE_LOCAL_TABLES`; on a merge conflict in this file keep this.
+      'user_sessions',
+      'owner_identity',
+      'owner_pairings',
+      'owner_pairing_failures',
+      'api_keys',
+      'install_secrets',
     ]) {
       delete snapshot.tables[table]
     }

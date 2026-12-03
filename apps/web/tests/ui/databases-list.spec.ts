@@ -1,4 +1,7 @@
 import { expect, test } from '@playwright/test'
+
+/** Owner-session writes must look same-origin; the API request context sends neither Origin nor Sec-Fetch-Site. */
+const SAME_ORIGIN = { Origin: `http://localhost:${process.env.UI_SMOKE_PORT ?? 3100}` }
 test('list drafts groups unique selection editing persistence and narrow RTL', async ({ page }) => {
   await page.goto('/databases', { waitUntil: 'domcontentloaded' })
   page.once('dialog', (d) => d.accept('List workspace'))
@@ -13,6 +16,7 @@ test('list drafts groups unique selection editing persistence and narrow RTL', a
     scope = `?workspaceId=${wid}`
   let saved = (await (await page.request.get(path + scope)).json()).database
   const response = await page.request.post(path + '/properties' + scope, {
+    headers: SAME_ORIGIN,
     data: {
       action: 'add',
       name: 'Tags',
@@ -35,7 +39,9 @@ test('list drafts groups unique selection editing persistence and narrow RTL', a
     },
     { title: 'No group / بلا مجموعة', values: {} },
   ])
-    expect((await page.request.post(path + '/rows' + scope, { data: row })).ok()).toBe(true)
+    expect(
+      (await page.request.post(path + '/rows' + scope, { headers: SAME_ORIGIN, data: row })).ok(),
+    ).toBe(true)
   await page.reload({ waitUntil: 'domcontentloaded' })
   await page.getByLabel('View layout', { exact: true }).selectOption('list')
   await expect(page.getByRole('region', { name: 'List', exact: true })).toBeVisible()
