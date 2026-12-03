@@ -87,7 +87,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Recent values prefilled.
 - **Test plan:** UI test.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` the recent-value memory is now owned by `packages/core/src/cognitive/defaults.ts` (verified by running, 7 cases in `packages/core/tests/defaults.test.ts`): `recordRecentValue` keeps one entry per value, folded so `Cairo` and `  cairo ` are the same entry, newest first and capped at `RECENT_VALUES_PER_FIELD` (5); `prefillField` and `prefillForm` fill a form from it and report `source: 'recent'`; `choiceOptions` lists past values ahead of the caller's suggestions so the field offers a list instead of a blank box; `clearFieldDefaults` forgets one field and `resetDefaults` forgets everything. Still open: no form in the app calls it yet, so no screen prefills today.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### OBS-005 Distraction control
@@ -109,7 +109,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] One banner max.
 - **Test plan:** UI test.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` the in-app budget is now owned by `packages/core/src/cognitive/distraction.ts` (verified by running, 6 cases in `packages/core/tests/distraction.test.ts`): `planSurfaces` allows one banner (`MAX_BANNERS_PER_SCREEN`), shows one toast (`MAX_TOASTS_VISIBLE`) and queues up to three (`MAX_TOASTS_QUEUED`) before dropping the rest, keeps a badge only when it carries a positive count and suppresses the rest with a reason, and while focus mode is on suppresses every surface as `focus-mode`. OS-level delivery is untouched and stays with `notification-center/`. Still open: no screen renders through `planSurfaces` yet.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### OBS-006 Undo and forgiving input
@@ -131,7 +131,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Trim works.
 - **Test plan:** Unit.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` forgiving input is now owned by `packages/core/src/cognitive/forgiving.ts` (verified by running, 8 cases in `packages/core/tests/forgiving.test.ts`): `cleanInput` trims, collapses whitespace and removes the zero-width characters copied text carries; `cleanTagInput` folds a tag through `tags/normalize`, so it compares the way the registry compares; `suggestTagFix` ranks near misses by edit distance inside `maxTypoDistance` (one slip up to four letters, two above) and leaves an exact match out; `UNDO_ACTIONS` and `UNDO_WINDOW_SECONDS` declare a window per action (10 to 60 seconds) and `undoOffer` answers whether it is still open; `preserveDraft` and `restoreDraft` keep a draft whole. Still open: the delete paths still carry their own undo, and nothing reads `UNDO_WINDOW_SECONDS` yet.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### OBS-007 Help in context
@@ -153,7 +153,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Help beside settings.
 - **Test plan:** Review.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` contextual help is now owned by `packages/core/src/cognitive/help.ts` (verified by running, 6 cases in `packages/core/tests/help.test.ts`): `HELP_TOPICS` carries four topics, each a catalog line key plus an in-app page; `helpForSetting` returns both for a setting; `isTooltipOnly` rejects a tooltip with no page or a page with no sentence; `searchHelp` matches English and Arabic keywords and the line text; `missingHelpTranslations` returns nothing missing in English or Arabic. The words are catalog keys in `packages/core/src/i18n/catalogs/lanes/a16b-cognitive-forms.ts`. Still open: no settings row renders the line or the link yet.
 - **Arabic and RTL:** no direction-specific behavior.
 
 ### OBS-008 Simple mode
@@ -175,5 +175,5 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Advanced hidden.
 - **Test plan:** UI test.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` simple mode is now owned by `packages/core/src/cognitive/simple.ts` (verified by running, 3 cases in `packages/core/tests/simple.test.ts`): `SIMPLE_MODE_SETTING` is a device-scope boolean declared beside its policy and registered in `SETTINGS_REGISTRY`, so it is stored and loaded like every other setting; `visibleSettings` hides the advanced section while it is on and `hiddenSettings` reports how many it hid; `searchInSimpleMode` searches the full index and marks a hidden hit `hidden: true` rather than dropping it. Still open: the settings screen does not filter through `visibleSettings` yet, so the switch hides nothing on screen today.
 - **Arabic and RTL:** no direction-specific behavior.
