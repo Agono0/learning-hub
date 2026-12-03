@@ -25,7 +25,7 @@ Keys get lost, devices get replaced and defaults change. These entries say what 
   - [ ] A missing confirmation shows a warning.
 - **Test plan:** unit (key format, wrap and unwrap), UI (one-time dialog), manual script (print the key, open the vault with it on a second device).
 - **Sources:** our design; the layered-key model with a recovery key is proposed in research `../research/encryption-local-first-E1.md` section 10 and implemented here.
-- **Baseline:** `[ ]` no recovery key.
+- **Baseline:** `[~]` BUILT: the recovery key format - `RECOVERY_GROUPS` and `RECOVERY_GROUP_SIZE` (`packages/core/src/private-vault/recovery-key.ts:13`, 14), `RecoveryKeyError` (20), `decodeCrockford` (46), `normalizeRecoveryInput` (68), `groupRecoveryKey` (81).
 - **Arabic and RTL:** The grouped key is LTR monospace; the print card is laid out for A4 and A5 and keeps the key on one line in RTL locales.
 
 ### ENC-061 Opening a vault with the recovery key
@@ -51,7 +51,7 @@ Keys get lost, devices get replaced and defaults change. These entries say what 
   - [ ] The used key is replaced.
 - **Test plan:** unit (normalization, wrap and unwrap), UI (three-step flow), manual script (recover on a second device).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no recovery path.
+- **Baseline:** `[~]` BUILT: unlocking with it - `KeyMethod = 'passphrase' | 'recovery'` (`packages/core/src/private-vault/key-ring.ts:19`), method bound into the AAD at 80, `deriveKek` (93), `checkParams` (87).
 - **Arabic and RTL:** The key field is LTR and accepts a paste with spaces; the three steps are labelled `1 of 3` in locale digits.
 
 ### ENC-062 Re-encryption job
@@ -77,7 +77,7 @@ Keys get lost, devices get replaced and defaults change. These entries say what 
   - [ ] Two failures stop the job with the page key.
 - **Test plan:** unit (resume from a stored key, failure twice), worker test (interrupt mid-job), UI (progress survives navigation), manual script (pause and resume).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no job.
+- **Baseline:** `[~]` BUILT: a resumable rewrite job - `AtRestJob` and `IDLE_JOB` (`packages/core/src/private-vault/at-rest.ts:139`, 147), `nextJobState` with start, progress, finish, fail, resume and reset (158), `effectiveMode` reporting `converting` (186). NOT BUILT: re-encryption of items under a new vault key; this job rewrites pages for the at-rest mode switch, and `rotateRecoveryKey` (`packages/core/src/private-vault/key-ring.ts:324`) re-wraps the recovery path instead.
 - **Arabic and RTL:** Progress numbers use locale digits and the `about` qualifier is a translated word placed before the time, which is the natural Arabic order.
 
 ### ENC-063 Rotation triggers
@@ -103,7 +103,7 @@ Keys get lost, devices get replaced and defaults change. These entries say what 
   - [ ] Rotation never runs in the background.
 - **Test plan:** unit (trigger table), UI (last rotated line), manual script (rotate now and watch the job).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no rotation.
+- **Baseline:** `[~]` BUILT: the rotation call - `rotateRecoveryKey` (`packages/core/src/private-vault/key-ring.ts:324`), `upgradeOffer` (393). NOT BUILT: anything that decides when to rotate.
 - **Arabic and RTL:** The trigger names are translated phrases, and the elapsed time uses the relative format from 13.
 
 ### ENC-064 When every key is lost
@@ -129,7 +129,7 @@ Keys get lost, devices get replaced and defaults change. These entries say what 
   - [ ] Reset requires the typed confirmation.
 - **Test plan:** UI (two actions and copy), review checklist (no admin decrypt path), manual script (reset after losing keys).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no vault.
+- **Baseline:** `[ ]` NOT BUILT: nearest are `RecoveryKeyError` (`packages/core/src/private-vault/recovery-key.ts:20`) and `planOwnerlessHold` (`packages/core/src/workspace/ownership.ts:111`).
 - **Arabic and RTL:** The explanation is authored in Arabic and avoids euphemism; the two actions stack vertically in narrow layouts.
 
 ### ENC-065 Group sharing and key epochs
@@ -155,7 +155,7 @@ Keys get lost, devices get replaced and defaults change. These entries say what 
   - [ ] No vendor service is a dependency.
 - **Test plan:** design review only until a separate entry is approved; no code test exists yet.
 - **Sources:** our design; research `../research/encryption-local-first-E1.md` section 5 records the epoch definitions from the IETF group messaging standard and section 10 proposes epochs for study groups. The research file is provisional and its wording is not copied.
-- **Baseline:** `[ ]` nothing exists; `packages/core/src/guilds/index.ts` has guild roles without any key material.
+- **Baseline:** `[ ]` NOT BUILT: nearest are `GROUP_ROLES` (`packages/core/src/groups/roles.ts:7`) and `can` (35): membership, no key epoch.
 - **Arabic and RTL:** Epoch numbers use locale digits; the member list keeps each name in its own direction.
 
 ### ENC-066 Migrating KDF parameters on existing data
@@ -181,7 +181,7 @@ Keys get lost, devices get replaced and defaults change. These entries say what 
   - [ ] The offer appears once per app version.
 - **Test plan:** unit (outdated detection, rewrap), UI (offer), manual script (lower the stored count in a fixture and open).
 - **Sources:** our design; research `../research/encryption-local-first-E1.md` section 3.2 records the portability note that parameters must be stored per user, which is why an outdated record still opens.
-- **Baseline:** `[~]` parameters are stored per record in `packages/core/src/sync-crypto.ts` and `packages/core/src/focus-lock/pin.ts`; `[ ]` no upgrade path.
+- **Baseline:** `[~]` BUILT: parameters recorded per record - `iterations` and `salt` (`packages/core/src/sync-crypto.ts:26`, 28), `packages/core/src/focus-lock/pin.ts`, bounded by `checkParams` (`packages/core/src/private-vault/key-ring.ts:87`). NOT BUILT: re-deriving existing records at a new cost.
 - **Arabic and RTL:** The upgrade sentence is translated and the parameter values appear in an LTR code span.
 
 ### ENC-067 Crypto-shredding on delete
@@ -207,7 +207,7 @@ Keys get lost, devices get replaced and defaults change. These entries say what 
   - [ ] The text says the medium is not erased.
 - **Test plan:** unit (delete order), UI (dialogs), manual script (wipe, then try to open a copied database).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no vault and no shredding.
+- **Baseline:** `[~]` BUILT: `runShred` (`packages/core/src/private-vault/shred.ts:59`), `assertKeysFirst` (51), `SHRED_CONFIRM_WORD` (49), `ShredScope` (13).
 - **Arabic and RTL:** The remaining-data list is a translated table that mirrors; the action names are past-tense verbs in Arabic.
 
 ### ENC-068 Residual risks we do not solve
@@ -233,5 +233,5 @@ Keys get lost, devices get replaced and defaults change. These entries say what 
   - [ ] A review item confirms the text.
 - **Test plan:** UI (expander content), review checklist run, manual script (read the page in both languages).
 - **Sources:** our design; research `../research/encryption-local-first-E1.md` sections 7 and 9 record the WebCrypto limits and the deliberate absence of sender authentication in sealed boxes, which inform items 2 and 3.
-- **Baseline:** `[ ]` no security settings page with a risk list.
+- **Baseline:** `[ ]` NOT BUILT: no residual-risk page. `residualRisk|residual risk` over the six files of this batch finds nothing; the one hit elsewhere is a comment in `apps/web/src/server/bounded-fetch.ts:15`. Nearest is `packages/core/src/vault/health.ts` (`weakness` 136, `isOld` 146, `clearedReport` 229), imported at `apps/web/src/components/VaultHealthStudio.tsx:16` and rendered by `apps/web/app/vault-health/page.tsx:4`; it scores strength and age, not residual risk.
 - **Arabic and RTL:** Each risk is authored in Arabic as a full sentence with the subject first, and the expander keeps its order in RTL.

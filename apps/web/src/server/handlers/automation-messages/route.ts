@@ -3,26 +3,31 @@
  * send_notification action. GET lists them (newest first); POST dismisses one. Only the
  * message's owner can dismiss it.
  *
- * Known limit: the owner id arrives from the client and is not tied to a verified session
- * here, so this route is a single-user, local feature. It makes no claim of isolation between
- * people on a hosted server; that needs session-bound identity, which is not built in this lane.
+ * The owner is the verified principal. A client-sent ownerId is only a claim and must equal it (403).
  */
 import { z } from 'zod'
 import { automationMessagesRepo } from '@learning-hub/db'
 import { readJson, readQuery, withRoute } from '@/lib/api'
+import { assertClaim, requirePrincipal } from '@/lib/auth'
 
-const getSchema = z.object({ ownerId: z.string().trim().min(1).max(200) })
+const getSchema = z.object({ ownerId: z.string().trim().min(1).max(200).optional() })
 const postSchema = z.object({
   id: z.string().trim().min(1).max(200),
-  ownerId: z.string().trim().min(1).max(200),
+  ownerId: z.string().trim().min(1).max(200).optional(),
 })
 
 export const GET = withRoute(async (req: Request) => {
-  const { ownerId } = readQuery(req, getSchema)
+  const principal = requirePrincipal(req)
+  const { ownerId: claimed } = readQuery(req, getSchema)
+  assertClaim(principal, claimed)
+  const ownerId = principal.actorId
   return Response.json({ messages: automationMessagesRepo.listMessages(ownerId) })
 })
 
 export const POST = withRoute(async (req: Request) => {
-  const { id, ownerId } = await readJson(req, postSchema)
+  const principal = requirePrincipal(req)
+  const { id, ownerId: claimed } = await readJson(req, postSchema)
+  assertClaim(principal, claimed)
+  const ownerId = principal.actorId
   return Response.json({ dismissed: automationMessagesRepo.dismissMessage(id, ownerId) })
 })

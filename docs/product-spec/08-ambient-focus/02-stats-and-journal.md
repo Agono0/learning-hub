@@ -18,7 +18,16 @@ Acceptance:
 - The chart has a text table alternative and meets contrast rules in both modes.
   Sub-features:
 - [ ] STS-001.1 Aggregation functions in core with tests.
-- [ ] STS-001.2 Breakdown by page, tag, course, hour.
+- [~] STS-001.2 Breakdown by page, tag, course, hour. Built in
+  `packages/core/src/focus/stats-breakdown.ts`: `breakdownByPage`, `breakdownByCourse` and
+  `breakdownByTag` sum stored seconds and round once per bucket, so a breakdown cannot disagree
+  with the header above it; a session with no page or course lands in a named `none` bucket instead
+  of disappearing; a session under the minimum (five minutes by default) is counted and flagged
+  with `isShortSession`, never silently dropped; a tag bucket counts a session once per distinct
+  tag, so tag buckets can add up to more than the total and page and course buckets cannot. Hours
+  are already served by `bestHours` in `stats.ts`. Tests:
+  `packages/core/tests/focus-stats-breakdown.test.ts`. Open: the chart components and their data
+  table toggle (STS-001.3).
 - [ ] STS-001.3 Chart components with a data table toggle.
 - [ ] STS-001.4 Hijri and Gregorian month boundaries (Hijri optional).
 
