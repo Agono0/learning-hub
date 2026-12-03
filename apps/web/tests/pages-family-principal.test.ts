@@ -87,7 +87,7 @@ const ROUTES: [string, string][] = [
   ['pages/graph/metrics', 'GET'],
   ['pages/graph/orphans', 'GET'],
   ['pages/graph/pairs', 'GET'],
-  ['pages/graph/shortest-path', 'GET'],
+  ['pages/graph/path', 'GET'],
   ['pages/graph/syntheses', 'GET'],
   ['pages/graph/syntheses', 'POST'],
   ['pages/learning-path', 'GET'],

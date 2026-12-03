@@ -230,6 +230,7 @@ import { groupLinkPreviewsMigration } from './563-group-link-previews'
 import { courseShareLinksMigration } from './564-course-share-links'
 import { themeCollectionsMigration } from './565-theme-collections'
 import { reminderCatchupAcksMigration } from './566-reminder-catchup'
+import { pageWorkspaceGuestSessionsMigration } from './606-page-workspace-guest-sessions'
 import { termsMigration } from './554-terms'
 import { invoicesMigration } from './555-invoices'
 import { vaultShredLogVaultMigration } from './509-vault-shred-log-vault'
@@ -784,6 +785,7 @@ export const MIGRATIONS: readonly Migration[] = [
   // RMD-005 reminder catch-up dismissals. Renumbered 528 -> 566 at merge: 528 is main's exam
   // attempt diacritics policy.
   reminderCatchupAcksMigration,
+  pageWorkspaceGuestSessionsMigration,
   learnerStudyStateMigration,
 ]
 

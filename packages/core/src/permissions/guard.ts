@@ -103,7 +103,7 @@ export const PUBLIC_ROUTES: Readonly<Record<string, string>> = {
   'api/auth/setup':
     'native first-run set-up; the handler itself refuses anything but an in-process call',
   'api/public/pages/[token]':
-    'PUBLIC_BY_DESIGN: a published page read by whoever holds its address; the address is the whole credential (random, validated, expires and can be taken down), the response is only what buildPublicView produced with no comments, history or backlinks, a wrong, expired or taken-down address answers the same neutral 404, and reads are rate limited per client',
+    'PUBLIC_BY_DESIGN: a published page read by whoever holds its address; the address is the whole credential (random, validated, expires and can be taken down), the response is only what buildPublicView produced with no comments, history or backlinks, a wrong, expired or taken-down address answers the same neutral 404, and reads are rate limited per client. It never requires a principal. It does read a session when one is sent, for one question only - does this reader hold a seat in the publishing workspace - and only to answer a read: a member is served the page, a reader with no seat is served only when the workspace allows guest sessions and otherwise gets that same neutral 404. Nothing on this route writes or changes state.',
   'api/public/pages/[token]/report':
     'PUBLIC_BY_DESIGN: a visitor reports a published page without an account; the body is capped at 4 KB before it is read, three per-address and per-page rate caps apply, the reporter is stored only as a non-reversible key, and an unknown, expired or revoked address answers the same 404 as the reader',
   'api/invites/[token]':

@@ -34,6 +34,19 @@ export function listPageWorkspaces(
   if (opts.includeDeleted) return db.select().from(pageWorkspaces).all()
   return db.select().from(pageWorkspaces).where(isNull(pageWorkspaces.deletedAt)).all()
 }
+/**
+ * Whether a shared link in this page workspace may open a guest session (PRO-002). A workspace that
+ * cannot be read, or that is deleted, answers no: a privacy switch that cannot be read must never
+ * open a session.
+ */
+export function pageWorkspaceAllowsGuests(id: string, db: LearningHubDB = getDb()): boolean {
+  try {
+    const row = db.select().from(pageWorkspaces).where(eq(pageWorkspaces.id, id)).get()
+    return row !== undefined && row.deletedAt === null && row.guestSessionsEnabled === true
+  } catch {
+    return false
+  }
+}
 export function ensurePersonalPageWorkspace(db: LearningHubDB = getDb()) {
   db.insert(pageWorkspaces)
     .values({ id: PERSONAL_PAGE_WORKSPACE, name: 'Personal', createdAt: Date.now() })
@@ -74,15 +87,17 @@ export function assertStoredWorkspace(id: string, db: LearningHubDB = getDb()) {
 /** Rename and re-icon a workspace (PGS-007 rule 4). A deleted workspace cannot be edited. */
 export function updatePageWorkspace(
   id: string,
-  input: { name?: string; icon?: string | null },
+  input: { name?: string; icon?: string | null; guestSessionsEnabled?: boolean },
   db: LearningHubDB = getDb(),
 ) {
   const row = assertStoredWorkspace(id, db)
   const error = checkWorkspaceEdit(input)
   if (error) throw new PageError(error === 'invalid-name' ? 'invalid_name' : 'invalid_icon', error)
-  const set: { name?: string; icon?: string | null } = {}
+  const set: { name?: string; icon?: string | null; guestSessionsEnabled?: boolean } = {}
   if (input.name !== undefined) set.name = input.name.trim()
   if (input.icon !== undefined) set.icon = input.icon
+  if (input.guestSessionsEnabled !== undefined)
+    set.guestSessionsEnabled = input.guestSessionsEnabled
   if (Object.keys(set).length)
     db.update(pageWorkspaces).set(set).where(eq(pageWorkspaces.id, id)).run()
   return { ...row, ...set }

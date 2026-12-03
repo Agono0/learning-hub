@@ -3924,6 +3924,15 @@ export const pageWorkspaces = table('page_workspaces', {
   icon: text('icon'),
   createdAt: integer('created_at').notNull(),
   deletedAt: integer('deleted_at'),
+  /**
+   * Whether a shared page link in this workspace may open a guest session for a reader with no seat
+   * (PRO-002). It lives here because the pages and their public links live here: the admin
+   * `workspace_settings` table is keyed by the admin workspace, and a page workspace is not one.
+   * On by default, so existing links keep working; an owner turns it off.
+   */
+  guestSessionsEnabled: integer('guest_sessions_enabled', { mode: 'boolean' })
+    .notNull()
+    .default(true),
 })
 export const workspacePages = table(
   'workspace_pages',
