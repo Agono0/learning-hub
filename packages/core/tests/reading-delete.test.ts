@@ -8,6 +8,7 @@ import {
   rememberChoice,
   restore,
   suggestedChoices,
+  trashNoteParams,
   type DeleteChoices,
 } from '../src/reading/delete'
 
@@ -40,5 +41,11 @@ describe('deleting a reading item (RDX-003)', () => {
     expect(suggestedChoices(emptyMemory())).toBeNull()
     const notRemembered = rememberChoice(emptyMemory(), planDelete(counts, deleteAll), false)
     expect(suggestedChoices(notRemembered)).toBeNull()
+  })
+})
+
+describe('the trash note names its window as a value', () => {
+  it('passes the trash window in days', () => {
+    expect(trashNoteParams()).toEqual({ days: TRASH_DAYS })
   })
 })

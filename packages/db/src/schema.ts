@@ -36,6 +36,7 @@ import type {
   XPSource,
 } from '@learning-hub/core'
 import type { LhcfCourse, LhcfLesson } from '@learning-hub/core/curriculum'
+import type { MergeRecord } from '@learning-hub/core/capture/merge'
 import type { RememberedColumn } from '@learning-hub/core/databases/import-mapping-memory'
 import type {
   ExamPassageAtVersion,
@@ -54,7 +55,7 @@ import type {
   ExamProfileConfig,
   PaperScore,
 } from '@learning-hub/core/exam-profiles'
-import type { DiacriticsPolicy as ExamDiacriticsPolicy } from '@learning-hub/core/exam-sim'
+import type { DiacriticsPolicy as ExamDiacriticsPolicy } from '@learning-hub/core/exam-sim/answer-policy'
 import type { ExamPackState } from '@learning-hub/core/exam-packs'
 import type { AcademicPeriodDraft } from '@learning-hub/core/exam-dates'
 
@@ -2153,6 +2154,10 @@ export const quickCaptures = table(
     pinned: integer('pinned', { mode: 'boolean' }).default(false),
     /** Inbox rules (migration 230): set by a `file-to-course` action. */
     course: text('course'),
+    /** Capture organize (migration 524): slash path such as `bio/unit 1`, null = unfiled. */
+    folder: text('folder'),
+    /** Capture organize (migration 524): set by the bulk archive of stale captures; null = in the inbox. */
+    archivedAt: text('archived_at'),
     /** Offline capture outbox (migration 379): the idempotency key a client sends so a retry stores the capture once. Null for captures made without one. */
     clientId: text('client_id'),
     /** Auto tags (migration 328): which of `tags` a pattern added (shown marked auto). Nullable, no NOT NULL, so an older device's merged row does not fail. */
@@ -2961,6 +2966,8 @@ export const shareChannelManifests = table('share_channel_manifests', {
   channelId: text('channel_id').primaryKey(),
   /** JSON-encoded ChannelManifest (validated on read). */
   manifestJson: text('manifest_json').notNull(),
+  /** 1 = written before publisher update notes existed, 2 = may carry them (spec 10.112). */
+  manifestVersion: integer('manifest_version').notNull().default(1),
   hostedAt: text('hosted_at')
     .notNull()
     .$defaultFn(() => new Date().toISOString()),
@@ -4214,6 +4221,9 @@ export const workspaces = table(
     /** The defaults snapshot the workspace was created with (WCR-003 rule 8). */
     createdWith: text('created_with', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
     slugChangeCount: integer('slug_change_count').notNull().default(0),
+    /** PRM-106 rule 1: proposed seat caps (`proposal`, no vendor number adopted). */
+    memberLimit: integer('member_limit').notNull().default(5),
+    guestLimit: integer('guest_limit').notNull().default(5),
     /** 'active' | 'held-for-support' (ADX-004 rule 5) | 'read-only-deleting' (ADX-006 rule 2). */
     state: text('state')
       .$type<'active' | 'held-for-support' | 'read-only-deleting'>()
@@ -4257,8 +4267,24 @@ export const workspaceMembers = table(
     displayName: text('display_name').notNull(),
     /** Built-in role name or the id of a row in workspace_roles (ADX-002). */
     role: text('role').notNull(),
-    /** 'active' | 'invited' | 'suspended' (ADX-001 rule 1). */
-    state: text('state').$type<'active' | 'invited' | 'suspended'>().notNull().default('active'),
+    /**
+     * 'active' | 'invited' | 'suspended' | 'deleted' (ADX-001 rule 1, extended by
+     * PRM-108). A row is never hard-deleted: 'deleted' keeps the history and the
+     * id a re-invite reuses.
+     */
+    state: text('state')
+      .$type<'active' | 'invited' | 'suspended' | 'deleted'>()
+      .notNull()
+      .default('active'),
+    /**
+     * PRM-101 rule 2: the workspace-unique handle, stored lowercase so the plain
+     * unique index below IS the case-insensitive uniqueness rule.
+     */
+    handle: text('handle'),
+    /** PRM-101 rule 1: when the address was verified; null until then. */
+    emailVerifiedAt: text('email_verified_at'),
+    /** PRM-108: set when the principal is suspended or deleted; `state` says which. */
+    deactivatedAt: text('deactivated_at'),
     lastActivityDate: text('last_activity_date'),
     joinedAt: text('joined_at'),
     invitedBy: text('invited_by'),
@@ -4280,6 +4306,9 @@ export const workspaceMembers = table(
   (t) => [
     uniqueIndex('workspace_members_ws_email_idx').on(t.workspaceId, t.email),
     index('workspace_members_ws_idx').on(t.workspaceId),
+    // PRM-101 rule 2. SQLite treats NULLs as distinct, so members without a
+    // handle yet never collide on this index.
+    uniqueIndex('workspace_members_ws_handle_idx').on(t.workspaceId, t.handle),
     index('workspace_members_actor_idx').on(t.workspaceId, t.actorId),
   ],
 )
@@ -4755,6 +4784,9 @@ export const formSubmissions = table(
     values: text('values', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
     status: text('status').$type<'new' | 'read' | 'archived'>().notNull().default('new'),
     submitterAccountId: text('submitter_account_id'),
+    // EMB-004 rule 2: a single-question embed answers one question and marks
+    // the response partial, so analytics can count it apart (rule 9).
+    partial: integer('partial').notNull().default(0),
     editedAt: text('edited_at'),
     editPrevious: text('edit_previous', { mode: 'json' }).$type<Record<string, unknown> | null>(),
     /** TMF-001 rule 4: when the attempt's clock started, and whether the person
@@ -4833,6 +4865,26 @@ export const formAuditLog = table(
   (t) => [index('form_audit_log_form_idx').on(t.formId, t.createdAt)],
 )
 export type FormAuditLogRow = typeof formAuditLog.$inferSelect
+
+/**
+ * Embed settings (EMB-001): one row per form that may be framed. `mode` is
+ * 'restricted' (only these origins) or 'anyone' (every HTTPS origin); an empty
+ * `allowedOrigins` in restricted mode means nobody may embed. Stored per form
+ * and audited, because it decides who can show someone else's form (rule 10).
+ */
+export const formEmbeds = table('form_embeds', {
+  formId: text('form_id')
+    .primaryKey()
+    .references(() => forms.id),
+  mode: text('mode').$type<'restricted' | 'anyone'>().notNull().default('restricted'),
+  allowedOrigins: text('allowed_origins', { mode: 'json' }).$type<string[]>().notNull(),
+  // EMB-004 rule 4: the owner may turn off the "open the full form" link a
+  // single-question embed offers after submission. On unless turned off.
+  singleQuestionFullLink: integer('single_question_full_link').notNull().default(1),
+  createdAt: text('created_at').notNull(),
+  updatedAt: text('updated_at').notNull(),
+})
+export type FormEmbedRow = typeof formEmbeds.$inferSelect
 
 /**
  * Upload bytes by content hash (FFM-006 rule 4): the same file uploaded twice
@@ -5135,6 +5187,22 @@ export const digestRuns = table(
 )
 
 export type DigestRunRow = typeof digestRuns.$inferSelect
+
+/** One collaboration event a digest carried (spec 09 COL-039 rule 5). */
+export const digestDeliveries = table(
+  'digest_deliveries',
+  {
+    id: text('id').primaryKey(),
+    userId: text('user_id').notNull(),
+    /** The feed's key for the event, so any source table can supply one. */
+    eventKey: text('event_key').notNull(),
+    runId: text('run_id').notNull(),
+    deliveredAt: integer('delivered_at').notNull(),
+  },
+  (t) => [index('digest_deliveries_user_idx').on(t.userId, t.eventKey)],
+)
+
+export type DigestDeliveryRow = typeof digestDeliveries.$inferSelect
 /** A reader's mark on a thread: the newest activity they have seen (spec 09 COL-029). */
 export const commentInboxState = table(
   'comment_inbox_state',
@@ -5180,9 +5248,11 @@ export const pageSuggestions = table(
       .notNull()
       .references(() => workspacePages.id),
     blockId: text('block_id').notNull(),
-    kind: text('kind').$type<'insert' | 'delete'>().notNull(),
+    // The suggestion model (core `collaboration/suggesting`) carries a replace as well as an
+    // insert and a delete, and a replace names the text that takes the struck range's place.
+    kind: text('kind').$type<'insert' | 'delete' | 'replace'>().notNull(),
     payload: text('payload', { mode: 'json' })
-      .$type<{ startOffset: number; endOffset: number; text: string }>()
+      .$type<{ startOffset: number; endOffset: number; text: string; replacement?: string }>()
       .notNull(),
     createdBy: text('created_by').notNull(),
     createdAt: integer('created_at').notNull(),
@@ -5195,6 +5265,67 @@ export const pageSuggestions = table(
   (t) => [index('page_suggestions_page_idx').on(t.pageId, t.state)],
 )
 export type PageSuggestionRow = typeof pageSuggestions.$inferSelect
+
+// ─── Publishing a page to the web (PGS-290 to PGS-295, migration 427) ───────
+
+/**
+ * One row per page that has ever been published. A taken down row keeps its token hash, so
+ * turning publish back on restores the same address and an address is never handed to a second
+ * page. `parentPublication` records the page whose "children publish too" created this row.
+ */
+export const publishedPages = table(
+  'published_pages',
+  {
+    pageId: text('page_id').primaryKey(),
+    workspaceId: text('workspace_id').notNull(),
+    tokenHash: text('token_hash').notNull(),
+    includeChildren: integer('include_children', { mode: 'boolean' }).notNull().default(false),
+    searchIndex: integer('search_index', { mode: 'boolean' }).notNull().default(false),
+    visibleProperties: text('visible_properties', { mode: 'json' })
+      .$type<string[]>()
+      .notNull()
+      .default([]),
+    parentPublication: text('parent_publication'),
+    publishedBy: text('published_by').notNull(),
+    publishedAt: integer('published_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+    expiresAt: integer('expires_at'),
+    revokedAt: integer('revoked_at'),
+    revokedBy: text('revoked_by'),
+    revokedReason: text('revoked_reason'),
+    reminderSentAt: integer('reminder_sent_at'),
+  },
+  (t) => [
+    uniqueIndex('published_pages_token_hash_uq').on(t.tokenHash),
+    index('published_pages_workspace_idx').on(t.workspaceId, t.revokedAt),
+    index('published_pages_parent_idx').on(t.parentPublication),
+  ],
+)
+
+/** The addresses this install has retired; a token can never come back on another page. */
+export const publishedPageTokens = table('published_page_tokens', {
+  tokenHash: text('token_hash').primaryKey(),
+  pageId: text('page_id').notNull(),
+  retiredAt: integer('retired_at').notNull(),
+})
+
+/** What a visitor reported about a published page, keyed by a reporter key, never an address. */
+export const pageReports = table(
+  'page_reports',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    pageId: text('page_id').notNull(),
+    tokenHash: text('token_hash').notNull(),
+    reason: text('reason').notNull(),
+    detail: text('detail'),
+    reporterKey: text('reporter_key').notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    index('page_reports_token_time_idx').on(t.tokenHash, t.createdAt),
+    index('page_reports_page_idx').on(t.pageId),
+  ],
+)
 
 /** A request to open a page, with the level asked for and the note that came with it. */
 export const accessRequests = table(
@@ -8452,6 +8583,53 @@ export const captureRuleLog = table(
   (t) => [index('capture_rule_log_capture_idx').on(t.captureId)],
 )
 export type CaptureRuleLogRow = typeof captureRuleLog.$inferSelect
+
+/**
+ * Source library (migration 524, spec 17.29 REF-001). One row per document, link or book that
+ * captures come from. `urlKey` is the core `urlKey` of `url`, kept for duplicate detection.
+ */
+export const captureSources = table('capture_sources', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  kind: text('kind').notNull().default('web'), // 'web' | 'book' | 'article' | 'document'
+  title: text('title').notNull(),
+  authors: text('authors', { mode: 'json' }).$type<string[]>(),
+  year: integer('year'),
+  url: text('url'),
+  urlKey: text('url_key'),
+  publisher: text('publisher'),
+  container: text('container'),
+  doi: text('doi'),
+  isbn: text('isbn'),
+  pages: text('pages'),
+  captureIds: text('capture_ids', { mode: 'json' }).$type<number[]>(),
+  createdAt: text('created_at')
+    .notNull()
+    .$defaultFn(() => new Date().toISOString()),
+  updatedAt: text('updated_at')
+    .notNull()
+    .$defaultFn(() => new Date().toISOString()),
+  /** Tombstone so sync carries the deletion. */
+  deletedAt: text('deleted_at'),
+})
+export type CaptureSourceRow = typeof captureSources.$inferSelect
+
+/** Merge audit (migration 524, spec 17.26 MSC-001): the core MergeRecord as JSON, so undo needs nothing else. */
+export const captureMerges = table(
+  'capture_merges',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    mergeKey: text('merge_key').notNull(),
+    record: text('record', { mode: 'json' }).$type<MergeRecord>().notNull(),
+    /** The note the merge produced; undo removes it. */
+    noteId: integer('note_id'),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    undoneAt: text('undone_at'),
+  },
+  (t) => [uniqueIndex('capture_merges_key_uq').on(t.mergeKey)],
+)
+export type CaptureMergeRow = typeof captureMerges.$inferSelect
 /**
  * Saved graph filters (spec 05.22 KNW-360 data). Scope is personal or workspace; the filter model
  * itself lives in `@learning-hub/core/knowledge-graph/filter`. Added by lane 7, migration 193.
@@ -9727,6 +9905,15 @@ export const sites = table(
     /** Review markers on the pages, which is what makes a site a wiki (SIT-008). */
     wiki: integer('wiki', { mode: 'boolean' }).notNull().default(false),
     theme: text('theme', { mode: 'json' }).$type<Record<string, unknown> | null>(),
+    /** Third-party origins the owner opted into, as JSON string[] (SIT-004 rule 5, migration 398). */
+    embedDomains: text('embed_domains', { mode: 'json' }).$type<string[] | null>(),
+    /** MSL-001 (spec 14.121): the languages this site publishes in, primary
+     * first. Empty means the owner never declared any, and the site reads as
+     * its single theme language. */
+    languages: text('languages', { mode: 'json' }).$type<string[]>().notNull().default([]),
+    /** The language served when a page exists in no other one: the honest
+     * fallback, never a redirect. */
+    primaryLanguage: text('primary_language').notNull().default(''),
     publicId: text('public_id'),
     publishedAt: integer('published_at'),
     unpublishedAt: integer('unpublished_at'),
@@ -10017,6 +10204,69 @@ export const collabOps = table(
   ],
 )
 export type CollabOpRow = typeof collabOps.$inferSelect
+
+/**
+ * One published database on a site (migration 398, spec 14.4 SIT-003): the view the owner named
+ * (one per database, rule 1), the ticked column ids as JSON, and the row cap. The public read
+ * applies the view's filter and sort before any column leaves the server, and an unticked column
+ * is never sent (rule 3).
+ */
+export const siteDatabases = table(
+  'site_databases',
+  {
+    siteId: text('site_id')
+      .notNull()
+      .references(() => sites.id),
+    databaseId: text('database_id').notNull(),
+    viewId: text('view_id').notNull(),
+    columns: text('columns', { mode: 'json' }).$type<string[]>().notNull(),
+    maxRows: integer('max_rows').notNull().default(5000),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.siteId, t.databaseId] })],
+)
+export type SiteDatabaseRow = typeof siteDatabases.$inferSelect
+
+/**
+ * One file a site serves from its own address (migration 399, spec 14.4 SIT-004). `path` carries
+ * the content hash, so the cache header can allow a year (rule 1); `licence` is the line a font
+ * must carry (rule 3); `source` records where the bytes came from (an upload or a workspace
+ * image id), for the asset list in the settings.
+ */
+export const siteAssets = table(
+  'site_assets',
+  {
+    siteId: text('site_id')
+      .notNull()
+      .references(() => sites.id),
+    assetId: text('asset_id').notNull(),
+    kind: text('kind').$type<'image' | 'font' | 'media'>().notNull(),
+    path: text('path').notNull(),
+    filename: text('filename').notNull(),
+    mime: text('mime').notNull(),
+    bytes: integer('bytes').notNull(),
+    hash: text('hash').notNull(),
+    licence: text('licence'),
+    source: text('source'),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.siteId, t.assetId] }),
+    uniqueIndex('site_assets_path_uq').on(t.siteId, t.path),
+  ],
+)
+export type SiteAssetRow = typeof siteAssets.$inferSelect
+
+/** Asset bytes by content hash: an asset used by two sites is stored once (rule 9). */
+export const siteAssetBlobs = table('site_asset_blobs', {
+  hash: text('hash').primaryKey(),
+  mime: text('mime').notNull(),
+  bytes: integer('bytes').notNull(),
+  dataBase64: text('data_base64').notNull(),
+  createdAt: integer('created_at').notNull(),
+})
+export type SiteAssetBlobRow = typeof siteAssetBlobs.$inferSelect
 
 /**
  * Collab seed marker (migration 393, spec 09 COL-001). One row per page whose blocks were turned into
@@ -10422,4 +10672,62 @@ export const peerIdentity = table('peer_identity', {
     .$defaultFn(() => new Date().toISOString()),
 })
 export type PeerIdentityRow = typeof peerIdentity.$inferSelect
+
+/**
+ * Local sync session records (migration 423, spec 26 LSYN-002 rule 2): one row per terminal
+ * session, with the bytes each way, the last acknowledged chunk, the failure code and the merge
+ * counts. Device-local: it is this device's own account of one exchange.
+ */
+export const syncSessions = table(
+  'sync_sessions',
+  {
+    id: text('id').primaryKey(),
+    peerId: text('peer_id').notNull(),
+    transport: text('transport').notNull(),
+    role: text('role').$type<'host' | 'guest'>().notNull(),
+    state: text('state').$type<'done' | 'failed'>().notNull(),
+    startedAt: integer('started_at').notNull(),
+    endedAt: integer('ended_at').notNull(),
+    bytesIn: integer('bytes_in').notNull().default(0),
+    bytesOut: integer('bytes_out').notNull().default(0),
+    lastAckedChunk: integer('last_acked_chunk'),
+    lastErrorCode: text('last_error_code'),
+    lastErrorMessage: text('last_error_message'),
+    inserted: integer('inserted').notNull().default(0),
+    updated: integer('updated').notNull().default(0),
+    tombstoned: integer('tombstoned').notNull().default(0),
+    cardsToReplay: integer('cards_to_replay').notNull().default(0),
+  },
+  (t) => [
+    index('sync_sessions_peer_ended_idx').on(t.peerId, t.endedAt),
+    index('sync_sessions_ended_idx').on(t.endedAt),
+  ],
+)
+export type SyncSessionRow = typeof syncSessions.$inferSelect
+
+/**
+ * The local sync history-event stream (migration 424, spec 26 LSYN-030): an append-only log of
+ * what changed, read with a cursor. It names the table, the row and the columns; the record stays
+ * the only source of truth for the values.
+ */
+export const syncEvents = table(
+  'sync_events',
+  {
+    seq: integer('seq').primaryKey({ autoIncrement: true }),
+    id: text('id').notNull().unique(),
+    kind: text('kind').notNull(),
+    subjectTable: text('subject_table').notNull(),
+    subjectId: text('subject_id').notNull(),
+    /** JSON array of the column names that changed; empty when the event is "this row arrived". */
+    changed: text('changed').notNull().default('[]'),
+    peerId: text('peer_id'),
+    hlc: integer('hlc').notNull(),
+    at: integer('at').notNull(),
+  },
+  (t) => [
+    index('sync_events_at_idx').on(t.at),
+    index('sync_events_subject_idx').on(t.subjectTable, t.subjectId),
+  ],
+)
+export type SyncEventRow = typeof syncEvents.$inferSelect
 // ==== end lane L26 / spec 26 discovery additions ===============================

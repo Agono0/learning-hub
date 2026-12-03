@@ -25,6 +25,15 @@ import type {
 import { Radar } from 'lucide-react'
 import { Badge, Button, Callout, EmptyState, Toggle } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
+import { getDeviceIdentity } from '@/lib/device'
+import { openNativeDiscovery, type NativeDiscovery } from '@/lib/discovery-bridge'
+
+/**
+ * How often the controller's own schedule is advanced: it owns the timings (query backoff, probes,
+ * re-announcements) and asks to be pumped, so this only decides how finely they land. Four times a
+ * second is well under the shortest interval it schedules and costs nothing while idle.
+ */
+const PUMP_INTERVAL_MS = 250
 
 /** Where a peer answers, once an SRV has resolved; never a guess from a name (DISC-005). */
 export function peerAddress(peer: DiscoveredPeer): string | null {
@@ -80,37 +89,86 @@ export function DiscoveryPanel({
   const stored = useStoredSetting<string>('language.locale')
   const locale = localeProp ?? stored ?? 'en'
   const { t } = createTranslator(locale)
-  const [on, setOn] = useState(() => discovery?.isAdvertising ?? false)
+  const [on, setOn] = useState(() => discovery?.isRunning ?? false)
   const [peers, setPeers] = useState<DiscoveredPeer[]>(() => discovery?.peers ?? [])
   const [state, setState] = useState<DiscoveryState>(() => discovery?.currentState ?? 'idle')
   const [serving, setServing] = useState<StartedSession | null>(() => session?.session ?? null)
   const [sessionFailed, setSessionFailed] = useState(false)
+  const [native, setNative] = useState<DiscoveryController | null>(null)
 
-  const refresh = useCallback(() => {
-    if (!discovery) return
-    setPeers(discovery.peers)
-    setState(discovery.currentState)
-    setOn(discovery.isAdvertising)
+  // The shell owns the socket; when it is there, this panel is its surface. Off the desktop build
+  // there is no bridge, and the notice below is the whole truth about that.
+  useEffect(() => {
+    if (discovery) return
+    let opened: NativeDiscovery | null = null
+    let cancelled = false
+    const identity = getDeviceIdentity()
+    const name = identity.name
+    openNativeDiscovery(
+      {
+        instanceName: name,
+        port: 0,
+        hostName: `${name}.local.`,
+        addresses: [],
+        txt: { version: 1, capabilities: ['lan'], deviceId: identity.deviceId },
+      },
+      identity.deviceId,
+    )
+      .then((bridge) => {
+        if (!bridge) return
+        if (cancelled) {
+          void bridge.close()
+          return
+        }
+        opened = bridge
+        setNative(bridge.controller)
+      })
+      .catch(() => setNative(null))
+    return () => {
+      cancelled = true
+      if (opened) void opened.close()
+    }
   }, [discovery])
 
+  const live = discovery ?? native ?? undefined
+
+  const refresh = useCallback(() => {
+    if (!live) return
+    setPeers(live.peers)
+    setState(live.currentState)
+    setOn(live.isRunning)
+  }, [live])
+
   useEffect(() => {
-    if (!discovery) return
+    if (!live) return
     refresh()
-    return discovery.onEvent(() => refresh())
-  }, [discovery, refresh])
+    return live.onEvent(() => refresh())
+  }, [live, refresh])
 
   useEffect(() => {
     setServing(session?.session ?? null)
   }, [session])
 
+  // The controller schedules its questions, probes and announcements but runs no timer of its own.
+  // Without this, one query goes out and the list never fills, and an advertising device never
+  // answers a second question.
+  useEffect(() => {
+    if (!live) return
+    if (!on && !serving) return
+    const timer = setInterval(() => live.pump(), PUMP_INTERVAL_MS)
+    return () => clearInterval(timer)
+  }, [live, on, serving])
+
   function toggleDiscovery(next: boolean) {
-    if (!discovery) return
+    if (!live) return
     if (next) {
-      discovery.setAdvertising(true)
-      discovery.start('continuous')
+      // Scanning only: advertising belongs to a session, and the session host turns it on when it
+      // binds (LSYN-017 rule 1). A switch that also broadcast this device would claim a session that
+      // is not open.
+      live.start('continuous')
     } else {
       // stop() sends the goodbye, drops advertising and closes the socket (DISC-004 rule 2).
-      discovery.stop()
+      live.stop()
     }
     setOn(next)
     refresh()
@@ -143,7 +201,7 @@ export function DiscoveryPanel({
         <p className="text-sm text-tertiary">{t('devices.discovery.note')}</p>
       </div>
 
-      {!discovery ? (
+      {!live ? (
         <Callout tone="neutral">{t('devices.discovery.unavailable')}</Callout>
       ) : (
         <>
@@ -167,7 +225,9 @@ export function DiscoveryPanel({
               <div className="mt-3">
                 <EmptyState title={t('devices.discovery.peers.empty.title')}>
                   {on
-                    ? t('devices.discovery.peers.empty.scanning')
+                    ? session
+                      ? t('devices.discovery.peers.empty.scanning')
+                      : t('devices.discovery.peers.empty.unanswered')
                     : t('devices.discovery.peers.empty.body')}
                 </EmptyState>
               </div>

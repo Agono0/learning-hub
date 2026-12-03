@@ -162,6 +162,16 @@ export const MOTION_SURFACES = {
     purpose: 'static',
     note: 'Dense data grid. Only a removed row may collapse.',
   },
+  'account.principal': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Two fields on a settings page: no entrance, no motion on a typing check. The availability line swaps text only.',
+  },
+  'principals.table': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'The members list: rows never animate. A state chip swaps colour in place; the Show removed toggle changes which rows exist, not how they move.',
+  },
   'forms.timed-countdown': {
     archetype: 'static',
     purpose: 'static',
@@ -269,6 +279,16 @@ export const MOTION_SURFACES = {
     purpose: 'explain hierarchy',
     note: 'Hero storytelling: scroll-scrubbed, GPU-only, off under reduced motion and below the high tier.',
     tier: 'high-only',
+  },
+  'sites.publish-sheet': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'The publish sheet settles once with its sections (pages, databases, embeds, assets) so the owner reads the order.',
+  },
+  'sites.public-table': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'A public database table is dense data for a reader; it stays still like every table surface.',
   },
   'collab.presence-panel': {
     archetype: 'static',
@@ -560,6 +580,11 @@ export const MOTION_SURFACES = {
     archetype: 'static',
     purpose: 'static',
     note: 'Listing card: the hover lift is tactile press feedback on the control itself; no entrance motion.',
+  },
+  'approvals.bar': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'The review bar on a page: approve, reject and the comment box. A decision control, so nothing moves.',
   },
 } as const satisfies Record<string, MotionSurfaceSpec>
 

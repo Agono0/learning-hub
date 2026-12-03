@@ -16,8 +16,6 @@ import { getImage } from '@learning-hub/db'
 import { ApiError, jsonError } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { getImageStore } from '@/server/storage'
-import { requirePrincipal } from '@/lib/auth'
-import { withRoute } from '@/lib/api'
 
 /**
  * `requirePrincipal` throws so that `withRoute` can turn the throw into JSON. This route is not
@@ -47,4 +45,4 @@ export async function GET(req: Request, ctx: { params: Promise<{ id: string }> }
       'cache-control': 'private, max-age=31536000, immutable',
     },
   })
-})
+}
