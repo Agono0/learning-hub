@@ -30,6 +30,7 @@ import { ThreadPanel } from './ThreadPanel'
 import { AccessRequestPanel } from './AccessRequestPanel'
 import { PagePresencePanel } from '../collab/PresencePanel'
 import { LiveEditingSwitch } from '../collab/LiveEditingSwitch'
+import { PageCollabStatus } from '../collab/PageCollabStatus'
 import { GuestPanel } from './GuestPanel'
 import { ShortcutHelpOverlay } from './ShortcutHelpOverlay'
 import { BackupPlanPanel } from './BackupPlanPanel'
@@ -1321,6 +1322,11 @@ export function PageWorkspace() {
                   <LiveEditingSwitch
                     workspaceId={workspaceId}
                     canChange={!readOnly}
+                    t={(key, params) => translator.t(key, params)}
+                  />
+                  <PageCollabStatus
+                    workspaceId={workspaceId}
+                    pageId={detail.page.id}
                     t={(key, params) => translator.t(key, params)}
                   />
                   <AccessRequestPanel
