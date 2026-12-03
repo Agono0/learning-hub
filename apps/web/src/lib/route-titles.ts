@@ -57,6 +57,7 @@ export const ROUTE_TITLE_KEYS: Readonly<Record<string, string>> = {
   '/databases': 'route.title.databases',
   '/debate': 'shell.nav.debate',
   '/decks': 'shell.nav.decks',
+  '/cards': 'route.title.cards',
   '/deliberate': 'shell.nav.deliberate',
   '/design': 'route.title.design',
   '/diagnostics': 'shell.nav.diagnostics',

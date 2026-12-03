@@ -11,7 +11,7 @@
  * everything else must go through {@link withRoute} so failures share the
  * `{ error: string, detail?: unknown }` JSON shape.
  */
-import { z } from 'zod'
+import { z, ZodError } from 'zod'
 import { errorCode, logLine } from '@learning-hub/core/vault/logs'
 import {
   CardNotFoundError,
@@ -281,6 +281,9 @@ export function withRoute<C = unknown>(
         return finish(jsonError(err.status, err.message, err.detail, err.code))
       if (err instanceof CardNotFoundError) return finish(jsonError(404, err.message))
       if (err instanceof ValidationError) return finish(jsonError(400, err.message))
+      // A handler that parses a query with `schema.parse` throws this. It is the caller's input,
+      // not a fault, so it answers 400 like `readJson` does (the message names fields, not values).
+      if (err instanceof ZodError) return finish(jsonError(400, 'Invalid request'))
       // PRM-025 rule 3 / PRM-029 rule 5: the invite guards answer in their own codes.
       if (err instanceof RateLimitedError) {
         return finish(jsonError(429, err.message, { retryAfterSeconds: err.retryAfterSeconds }))
