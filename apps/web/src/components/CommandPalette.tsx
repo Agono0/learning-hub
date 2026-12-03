@@ -5,7 +5,8 @@
  * full-text search across all 17 knowledge surfaces (FTS5 via /api/search,
  * with an honest "no results" state and the engine mode surfaced per group).
  * Recent searches are device-local (capped at 5, clearable) — loaded only
- * after mount so SSR never reads localStorage. Mounted once in the AppShell.
+ * after mount so SSR never reads localStorage. Mounted by `OnDemandDialogs`
+ * the first time someone asks for it, never on first paint.
  */
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { useRouter } from 'next/navigation'
@@ -30,18 +31,13 @@ import {
   Zap,
 } from 'lucide-react'
 import { useQuery } from '@tanstack/react-query'
-import {
-  createTranslator,
-  effectiveKeymap,
-  frecencyBonus,
-  topCommands,
-  type UsageMap,
-} from '@learning-hub/core'
+import { effectiveKeymap, frecencyBonus, topCommands, type UsageMap } from '@learning-hub/core'
 import { NAV } from './nav'
 import { Highlight } from './notes/Highlight'
 import { TagChip } from './TagChip'
 import type { TagChip as TagChipModel } from '@learning-hub/core/search/tag-chips'
 import { commandBus } from '@/lib/command-bus'
+import { OPEN_PALETTE_EVENT, consumePaletteRequest } from '@/lib/on-demand-dialogs'
 import { loadUsage, runCommand } from '@/lib/command-usage'
 import { buildCommandGroups, parsePaletteQuery } from '@/lib/palette-commands'
 import { useOverrides } from '@/lib/use-hotkeys'
@@ -49,7 +45,11 @@ import { detectPlatform } from '@/lib/platform'
 import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet } from '@/lib/transport'
 import { clearRecentSearches, getRecentSearches, rememberSearch } from '@/lib/recent-searches'
+import { cutSearchQuery, searchOutcomeText, truncationNotice } from '@/lib/palette-search'
+import { useAnnounce } from '@/ui/LiveAnnouncer'
 import { SEARCH_KIND_LABELS, type SearchHitKind } from '@/lib/search-kinds'
+import { Marked, type SearchMarkRange } from './SearchMarks'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface SearchHit {
   kind: SearchHitKind
@@ -57,32 +57,29 @@ interface SearchHit {
   title: string
   snippet: string
   href: string
+  /** QRY-005: the engine's match ranges inside `snippet`; the palette marks these, not the words. */
+  snippetRanges?: SearchMarkRange[]
 }
 
 const KIND_LABEL = SEARCH_KIND_LABELS
 
-const OPEN_PALETTE_EVENT = 'lh:open-command-palette'
-
-/** Open the global ⌘K command palette from any button (mobile/tablet/sidebar). */
-export function openCommandPalette(): void {
-  if (typeof window !== 'undefined') {
-    window.dispatchEvent(new CustomEvent(OPEN_PALETTE_EVENT))
-  }
-}
-
 export function CommandPalette() {
   const router = useRouter()
-  const [open, setOpen] = useState(false)
+  // A request that arrived while this chunk was loading still opens the dialog (see
+  // src/lib/on-demand-dialogs.ts); the shell mounts this component on the first ⌘K or button press.
+  const [open, setOpen] = useState(() => consumePaletteRequest())
   const [query, setQuery] = useState('')
   const [debounced, setDebounced] = useState('')
   const [recents, setRecents] = useState<string[]>([])
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const announce = useAnnounce()
+  const announcedRef = useRef('')
 
   const toggle = useCallback(() => setOpen((o) => !o), [])
 
   // Registry commands (notes.*): only those with a live handler are listed.
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const overrides = useOverrides()
   const [usage, setUsage] = useState<UsageMap>({})
   const registryVersion = useSyncExternalStore(
@@ -172,12 +169,29 @@ export function CommandPalette() {
       s.query.toLowerCase().includes(debounced.toLowerCase()),
   )
 
-  const { data, isFetching } = useQuery<{ hits: SearchHit[]; mode: 'fts5' | 'like' }>({
-    queryKey: ['search', debounced],
-    queryFn: () => apiGet(`/api/search?q=${encodeURIComponent(debounced)}`),
+  // The query travels in a URL, so it is cut here, before it leaves the browser: what the server
+  // and its access log ever see is at most SEARCH_QUERY_MAX characters.
+  const cut = cutSearchQuery(debounced)
+  const cutNotice = truncationNotice(cut.truncated)
+
+  const { data, isFetching, isError } = useQuery<{ hits: SearchHit[]; mode: 'fts5' | 'like' }>({
+    queryKey: ['search', cut.query],
+    queryFn: () => apiGet(`/api/search?q=${encodeURIComponent(cut.query)}`),
     // commands-only mode (leading ">") never hits the server search
-    enabled: open && debounced.length > 0 && !debounced.startsWith('>'),
+    enabled: open && cut.query.length > 0 && !cut.query.startsWith('>'),
   })
+
+  // The count is visible but not audible: say it once per settled query, and say a failure as a
+  // failure rather than letting the empty state blame the learner's words.
+  useEffect(() => {
+    if (!open || cut.query.length === 0 || cut.query.startsWith('>')) return
+    if (isFetching) return
+    const settledKey = `${cut.query}|${isError ? 'error' : (data?.hits.length ?? 0)}`
+    if (announcedRef.current === settledKey) return
+    if (!isError && !data) return
+    announcedRef.current = settledKey
+    announce(searchOutcomeText(isError ? null : (data?.hits.length ?? 0)))
+  }, [announce, open, cut.query, isFetching, isError, data])
 
   const go = (href: string) => {
     setOpen(false)
@@ -201,18 +215,25 @@ export function CommandPalette() {
           value={query}
           onValueChange={setQuery}
           placeholder="Search or jump to… (⌘K)"
-          className="w-full border-b border-neutral-200 bg-transparent px-4 py-3 text-sm outline-none dark:border-(--hub-border)"
+          className="w-full border-b border-neutral-200 bg-transparent px-4 py-3 text-sm outline-none dark:border-(--hub-border) focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)"
         />
-        <p className="px-4 pt-2 text-[11px] text-tertiary">{t('palette.commandsHint')}</p>
+        <p className="px-4 pt-2 text-11 text-tertiary">{t('palette.commandsHint')}</p>
+        {cutNotice && <p className="px-4 pt-1 text-11 text-tertiary">{cutNotice}</p>}
         <Command.List className="max-h-[50dvh] overflow-y-auto p-2">
           <Command.Empty className="px-3 py-6 text-center text-sm text-tertiary">
-            {isFetching ? 'Searching…' : debounced ? 'No matches — try fewer words.' : null}
+            {isFetching
+              ? 'Searching…'
+              : isError
+                ? 'Search is unavailable right now.'
+                : debounced
+                  ? 'No matches — try fewer words.'
+                  : null}
           </Command.Empty>
 
           {parsed.query === '' && recentCommandIds.length > 0 && (
             <Command.Group
               heading={
-                <span className="px-2 text-[10px] uppercase tracking-widest text-faint">
+                <span className="px-2 text-10 uppercase tracking-widest text-faint">
                   {t('palette.recentCommands')}
                 </span>
               }
@@ -241,7 +262,7 @@ export function CommandPalette() {
             <Command.Group
               key={`cmd-${g.group}`}
               heading={
-                <span className="px-2 text-[10px] uppercase tracking-widest text-faint">
+                <span className="px-2 text-10 uppercase tracking-widest text-faint">
                   {t(g.headingKey)}
                 </span>
               }
@@ -262,7 +283,7 @@ export function CommandPalette() {
                     <Highlight text={row.title} indices={row.indices} />
                   </span>
                   {row.hotkey && (
-                    <kbd className="ms-2 shrink-0 rounded border border-neutral-200 px-1.5 py-0.5 font-mono text-[10px] text-tertiary dark:border-(--hub-border)">
+                    <kbd className="ms-2 shrink-0 rounded border border-neutral-200 px-1.5 py-0.5 font-mono text-10 text-tertiary dark:border-(--hub-border)">
                       {row.hotkey}
                     </kbd>
                   )}
@@ -277,21 +298,21 @@ export function CommandPalette() {
           {debounced && !parsed.commandsOnly && (
             <Command.Group
               heading={
-                <span className="px-2 text-[10px] uppercase tracking-widest text-faint">
+                <span className="px-2 text-10 uppercase tracking-widest text-faint">
                   Search
                 </span>
               }
             >
               <Command.Item
-                value={`search everything ${debounced}`}
+                value={`search everything ${cut.query}`}
                 onSelect={() => {
-                  setRecents(rememberSearch(debounced))
-                  go(`/search?q=${encodeURIComponent(debounced)}`)
+                  setRecents(rememberSearch(cut.query))
+                  go(`/search?q=${encodeURIComponent(cut.query)}`)
                 }}
                 className="cursor-pointer rounded-lg px-3 py-2 text-sm data-[selected=true]:bg-indigo-600/10 data-[selected=true]:text-ac-text dark:data-[selected=true]:text-indigo-300"
               >
                 <SearchIcon className="h-4 w-4 shrink-0 text-faint" />
-                Search everything for “{debounced}”
+                Search everything for “{cut.query}”
               </Command.Item>
             </Command.Group>
           )}
@@ -299,7 +320,7 @@ export function CommandPalette() {
           {!parsed.commandsOnly && (data?.hits.length ?? 0) > 0 && (
             <Command.Group
               heading={
-                <span className="px-2 text-[10px] uppercase tracking-widest text-faint">
+                <span className="px-2 text-10 uppercase tracking-widest text-faint">
                   Results · {data!.mode === 'fts5' ? 'full-text' : 'substring'}
                 </span>
               }
@@ -309,18 +330,23 @@ export function CommandPalette() {
                   key={`${hit.kind}-${hit.id}`}
                   value={`${KIND_LABEL[hit.kind]} ${hit.title} ${hit.snippet}`}
                   onSelect={() => {
-                    setRecents(rememberSearch(debounced))
-                    go(hit.href)
+                    setRecents(rememberSearch(cut.query))
+                    // The opened page answers `?q=`: it marks the words and scrolls to the first.
+                    go(
+                      `${hit.href}${hit.href.includes('?') ? '&' : '?'}q=${encodeURIComponent(cut.query)}`,
+                    )
                   }}
                   className="cursor-pointer rounded-lg px-3 py-2 text-sm data-[selected=true]:bg-indigo-600/10 data-[selected=true]:text-ac-text dark:data-[selected=true]:text-indigo-300"
                 >
                   <span className="min-w-0 flex-1">
                     <span className="block truncate">{hit.title}</span>
                     {hit.snippet && hit.snippet !== hit.title && (
-                      <span className="block truncate text-xs text-tertiary">{hit.snippet}</span>
+                      <span className="block truncate text-xs text-tertiary">
+                        <Marked text={hit.snippet} ranges={hit.snippetRanges} />
+                      </span>
                     )}
                   </span>
-                  <span className="ms-2 shrink-0 text-[10px] uppercase text-faint">
+                  <span className="ms-2 shrink-0 text-10 uppercase text-faint">
                     {KIND_LABEL[hit.kind]}
                   </span>
                 </Command.Item>
@@ -331,7 +357,7 @@ export function CommandPalette() {
           {!parsed.commandsOnly && savedFilters.length > 0 && !debounced.startsWith('>') && (
             <Command.Group
               heading={
-                <span className="px-2 text-[10px] uppercase tracking-widest text-faint">
+                <span className="px-2 text-10 uppercase tracking-widest text-faint">
                   {t('search.saved-filters.title')}
                 </span>
               }
@@ -370,7 +396,7 @@ export function CommandPalette() {
           {debounced.length === 0 && !parsed.commandsOnly && recents.length > 0 && (
             <Command.Group
               heading={
-                <span className="px-2 text-[10px] uppercase tracking-widest text-faint">
+                <span className="px-2 text-10 uppercase tracking-widest text-faint">
                   Recent
                 </span>
               }
@@ -405,7 +431,7 @@ export function CommandPalette() {
           {debounced.length === 0 && !parsed.commandsOnly && (
             <Command.Group
               heading={
-                <span className="px-2 text-[10px] uppercase tracking-widest text-faint">
+                <span className="px-2 text-10 uppercase tracking-widest text-faint">
                   Actions
                 </span>
               }
@@ -528,7 +554,7 @@ export function CommandPalette() {
               <Command.Group
                 key={section.group}
                 heading={
-                  <span className="px-2 text-[10px] uppercase tracking-widest text-faint">
+                  <span className="px-2 text-10 uppercase tracking-widest text-faint">
                     {section.group}
                   </span>
                 }

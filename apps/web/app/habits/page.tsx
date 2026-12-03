@@ -5,7 +5,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CalendarCheck, Coffee, Link2, PartyPopper, Plus, Trash2 } from 'lucide-react'
 import { DOPAMINE_MENU, type DopamineType } from '@learning-hub/core/src/habits'
 import { dayKey } from '@learning-hub/core/src/streaks'
-import { createTranslator, getHabitLink, offerSession } from '@learning-hub/core'
+import { getHabitLink, offerSession } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Callout, EmptyState, IconButton, PageHeader, Skeleton } from '@/ui'
 import { ClayIn } from '@/lib/motion'
@@ -31,6 +31,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import { SimpleCounters } from '@/components/tasks/SimpleCounters'
 import { reportWriteFailure } from '@/lib/write-failure'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface Habit {
   id: number
@@ -89,6 +90,7 @@ export default function HabitsPage() {
     null,
   )
   const locale = useStoredSetting<string>('language.locale')
+  const habitsT = useAppTranslator(locale)
   const practiceEnabled = useStoredSetting<boolean>('practice.enabled')
 
   const habitsQ = useQuery({
@@ -246,7 +248,7 @@ export default function HabitsPage() {
                       style={{ width: `${Math.min(100, (h.solidifying.days / 60) * 100)}%` }}
                     />
                   </div>
-                  <p className={`mt-0.5 text-right text-xs ${STAGE_COLOR[h.solidifying.stage]}`}>
+                  <p className={`mt-0.5 text-end text-xs ${STAGE_COLOR[h.solidifying.stage]}`}>
                     {h.solidifying.stage} · {h.solidifying.days}d
                   </p>
                 </div>
@@ -308,10 +310,7 @@ export default function HabitsPage() {
       {/* per-habit insights (stats card, calendar strip, skip and repair) */}
       {habits.length > 0 && (
         <div className="panel space-y-3">
-          <SectionHeader
-            icon={CalendarCheck}
-            title={createTranslator(locale).t('habits.insights.title')}
-          />
+          <SectionHeader icon={CalendarCheck} title={habitsT.t('habits.insights.title')} />
           <div className="flex flex-wrap gap-2">
             {habits.map((h) => (
               <button

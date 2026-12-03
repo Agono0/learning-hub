@@ -20,6 +20,7 @@ import {
 import { FEYNMAN_GRADER, feynmanGradeSchema } from '@learning-hub/core'
 import { requireAI, AIUnavailableError } from '@/lib/ai'
 import { aiErrorResponse, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { buildFeynmanTranscript } from './transcript'
 
 const feynmanPostSchema = z.object({
@@ -28,6 +29,7 @@ const feynmanPostSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, feynmanPostSchema)
   const session = getChatSession(body.sessionId)
   if (!session) return Response.json({ error: 'session not found' }, { status: 404 })

@@ -8,18 +8,9 @@ import React from 'react'
  *
  * CLIENT component — core imports via SUBPATHS only (never the barrel).
  */
-import { useEffect, useRef, useState } from 'react'
+import dynamic from 'next/dynamic'
+import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import {
-  DndContext,
-  PointerSensor,
-  closestCenter,
-  useDraggable,
-  useDroppable,
-  useSensor,
-  useSensors,
-  type DragEndEvent,
-} from '@dnd-kit/core'
 import {
   Brain,
   Check,
@@ -28,26 +19,23 @@ import {
   Heart,
   Lightbulb,
   Medal,
-  PartyPopper,
   Plus,
   RefreshCw,
-  RotateCcw,
   Shield,
   Sparkles,
   Swords,
-  Timer,
   Trash2,
   Trophy,
   Users,
   Zap,
 } from 'lucide-react'
-import { evaluateMatchingGame } from '@learning-hub/core/games'
 import { BOSS_ROSTER, type BossProfile } from '@learning-hub/core/boss'
 import type {
   GenerationEvaluationResult,
   GenerationLadder,
   GenerationTier,
 } from '@learning-hub/core/generation'
+import type { GameData } from '@/components/games/MatchingBoard'
 import { apiGet, apiSend } from '@/lib/transport'
 import {
   Badge,
@@ -87,24 +75,6 @@ interface DeckInfo {
   emoji: string | null
   total: number
   due: number
-}
-interface MatchingPair {
-  cardId: number
-  left: string
-  right: string
-}
-interface GameData {
-  pairs: MatchingPair[]
-  lefts: MatchingPair[]
-  rights: MatchingPair[]
-}
-interface GameResult {
-  ok: boolean
-  grade?: number
-  accuracy?: number
-  xp?: number
-  streak?: { current: number; best: number }
-  error?: string
 }
 
 interface BossBattleState {
@@ -193,6 +163,21 @@ export default function GamesPage() {
 /* Matching Pairs Game                                                       */
 /* ========================================================================= */
 
+/**
+ * Loaded on demand: the board brings `@dnd-kit/core` with it, and a visit to /games that only picks a
+ * tab should not pay for a drag-and-drop engine. The placeholder is the same shape the board paints.
+ */
+const MatchingBoard = dynamic(() => import('@/components/games/MatchingBoard'), {
+  ssr: false,
+  loading: () => (
+    <div className="panel space-y-2" aria-hidden="true">
+      <Skeleton className="h-12 w-full" />
+      <Skeleton className="h-12 w-full" />
+      <Skeleton className="h-12 w-4/5" />
+    </div>
+  ),
+})
+
 function MatchingGameSection() {
   const qc = useQueryClient()
   const [deckId, setDeckId] = useState<number | null>(null)
@@ -258,186 +243,6 @@ function MatchingGameSection() {
           Matching needs basic/cloze/mcq/typein cards — add some in the Cards tab.
         </EmptyState>
       )}
-    </div>
-  )
-}
-
-function MatchingBoard({
-  deckId,
-  game,
-  onPlayed,
-}: {
-  deckId: number
-  game: GameData
-  onPlayed: () => void
-}) {
-  const sensors = useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 5 } }))
-  const [matched, setMatched] = useState<Record<number, boolean>>({})
-  const [misses, setMisses] = useState(0)
-  const [seconds, setSeconds] = useState(0)
-  const [posted, setPosted] = useState<GameResult | null>(null)
-  const startedAt = useRef(Date.now())
-
-  const done = Object.keys(matched).length === game.pairs.length && game.pairs.length > 0
-
-  useEffect(() => {
-    if (done) return
-    const t = setInterval(
-      () => setSeconds(Math.round((Date.now() - startedAt.current) / 1000)),
-      500,
-    )
-    return () => clearInterval(t)
-  }, [done])
-
-  const submit = useMutation({
-    onError: (err) => reportWriteFailure(err, 'your game result'),
-    mutationFn: async () => {
-      const evaluation = evaluateMatchingGame({
-        pairs: game.pairs.length,
-        misses,
-        timeMs: Date.now() - startedAt.current,
-      })
-      return apiSend<GameResult>('/api/games', 'POST', {
-        deckId,
-        correct: evaluation.pairs,
-        total: evaluation.totalAttempts,
-        misses: evaluation.misses,
-        cardIds: game.pairs.map((p) => p.cardId),
-        timeMs: Date.now() - startedAt.current,
-      })
-    },
-    onSuccess: (data) => {
-      setPosted(data)
-      onPlayed()
-    },
-  })
-
-  useEffect(() => {
-    if (done && !posted && !submit.isPending) submit.mutate()
-  }, [done])
-
-  const onDragEnd = (e: DragEndEvent) => {
-    const cardId = Number(e.active.id)
-    const slotId = e.over?.id ? Number(e.over.id) : null
-    if (slotId === cardId) setMatched((m) => ({ ...m, [cardId]: true }))
-    else if (slotId !== null) setMisses((n) => n + 1)
-  }
-
-  const evaluation = evaluateMatchingGame({
-    pairs: game.pairs.length,
-    misses,
-    timeMs: Date.now() - startedAt.current,
-  })
-  const score = evaluation.scorePct
-
-  return (
-    <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd}>
-      <Panel className="space-y-4">
-        <div className="flex items-center gap-4 text-sm">
-          <span className="flex items-center gap-1 text-faint">
-            <Timer className="h-4 w-4" /> {seconds}s
-          </span>
-          <span className="flex items-center gap-1 text-faint">
-            <Trophy className="h-4 w-4" /> {Object.keys(matched).length}/{game.pairs.length} matched
-          </span>
-          {misses > 0 && (
-            <span className="text-danger-text">
-              {misses} miss{misses > 1 ? 'es' : ''}
-            </span>
-          )}
-          <span className="ml-auto text-xs text-tertiary">
-            drag the answer chip onto its prompt
-          </span>
-        </div>
-
-        {done ? (
-          <div className="space-y-3 py-6 text-center">
-            <PartyPopper className="mx-auto h-10 w-10 text-status-warning-text" />
-            <div className="text-lg font-bold">
-              Board cleared in {seconds}s — score {score}%
-            </div>
-            {posted?.ok && (
-              <div className="text-sm text-faint">
-                graded as{' '}
-                <span className="font-medium text-indigo-300">
-                  {['', 'Again', 'Hard', 'Good', 'Easy'][posted.grade ?? 3]}
-                </span>{' '}
-                · +{posted.xp} XP · streak {posted.streak?.current}
-              </div>
-            )}
-            <Button
-              className="mx-auto"
-              onClick={() => {
-                setMatched({})
-                setMisses(0)
-                setPosted(null)
-                setSeconds(0)
-                startedAt.current = Date.now()
-              }}
-            >
-              <RotateCcw className="h-4 w-4" /> Play again
-            </Button>
-          </div>
-        ) : (
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div className="space-y-2">
-              <div className="label">prompts</div>
-              {game.lefts.map((pair) => (
-                <Slot key={pair.cardId} pair={pair} matched={Boolean(matched[pair.cardId])} />
-              ))}
-            </div>
-            <div className="space-y-2">
-              <div className="label">answers</div>
-              {game.rights.map((pair) => (
-                <Chip
-                  key={`c-${pair.cardId}`}
-                  pair={pair}
-                  matched={Boolean(matched[pair.cardId])}
-                />
-              ))}
-            </div>
-          </div>
-        )}
-      </Panel>
-    </DndContext>
-  )
-}
-
-function Slot({ pair, matched }: { pair: MatchingPair; matched: boolean }) {
-  const { setNodeRef, isOver } = useDroppable({ id: pair.cardId })
-  return (
-    <div
-      ref={setNodeRef}
-      className={`rounded-lg border p-3 text-sm transition-colors ${
-        matched
-          ? 'border-emerald-600/50 bg-emerald-600/10 text-status-success-text'
-          : isOver
-            ? 'border-indigo-400 bg-indigo-500/10'
-            : 'border-neutral-200 text-neutral-700 dark:border-(--hub-border) dark:text-secondary'
-      }`}
-    >
-      {pair.left}
-      {matched && <span className="ml-2 text-xs text-status-success-text/70">✓ {pair.right}</span>}
-    </div>
-  )
-}
-
-function Chip({ pair, matched }: { pair: MatchingPair; matched: boolean }) {
-  const { attributes, listeners, setNodeRef, isDragging } = useDraggable({ id: pair.cardId })
-  return (
-    <div
-      ref={setNodeRef}
-      {...listeners}
-      {...attributes}
-      className={`cursor-grab rounded-lg border p-3 text-sm transition-colors select-none ${
-        matched
-          ? 'border-neutral-200 text-neutral-600 line-through opacity-40 dark:border-(--hub-border)'
-          : isDragging
-            ? 'z-10 border-indigo-400 bg-indigo-600/20 shadow-lg'
-            : 'border-neutral-200 bg-neutral-50 text-neutral-700 hover:border-indigo-400 dark:border-(--hub-border) dark:bg-(--hub-sunken) dark:text-secondary'
-      }`}
-    >
-      {pair.right}
     </div>
   )
 }
@@ -710,7 +515,7 @@ function BossBattleSection() {
           {active.turnHistory && active.turnHistory.length > 0 && (
             <div className="space-y-2 border-t border-neutral-200 pt-3 dark:border-(--hub-border)">
               <div className="label">Recent Combat Turns</div>
-              <div className="max-h-40 space-y-1.5 overflow-y-auto pr-1 text-xs text-faint">
+              <div className="max-h-40 space-y-1.5 overflow-y-auto pe-1 text-xs text-faint">
                 {active.turnHistory
                   .slice(-5)
                   .reverse()
@@ -964,7 +769,7 @@ function SocialLeaderboardSection() {
       <Panel className="space-y-3">
         <h4 className="font-bold text-sm">Friends Leaderboard</h4>
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
+          <table className="w-full text-start text-sm">
             <thead>
               <tr className="border-b border-neutral-200 text-xs text-tertiary dark:border-(--hub-border)">
                 <th className="pb-2 font-medium">Rank</th>
@@ -972,7 +777,7 @@ function SocialLeaderboardSection() {
                 <th className="pb-2 font-medium">Streak</th>
                 <th className="pb-2 font-medium">Reviews</th>
                 <th className="pb-2 font-medium">XP</th>
-                <th className="pb-2 font-medium text-right">Actions</th>
+                <th className="pb-2 font-medium text-end">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-neutral-200 dark:divide-(--hub-border)">
@@ -1005,7 +810,7 @@ function SocialLeaderboardSection() {
                   <td className="py-2.5 text-faint">{entry.streak}d</td>
                   <td className="py-2.5 text-faint">{entry.reviews}</td>
                   <td className="py-2.5 font-bold text-status-warning-text">{entry.xp} XP</td>
-                  <td className="py-2.5 text-right">
+                  <td className="py-2.5 text-end">
                     {!entry.isSelf && (
                       <IconButton
                         label={`Remove ${entry.name}`}
@@ -1225,7 +1030,7 @@ function DuelsArenaSection() {
                   <button
                     key={opt}
                     onClick={() => handlePickOption(opt)}
-                    className="rounded-lg border border-(--glass-border) bg-(--hub-panel) p-3 text-left text-xs font-medium text-secondary transition-colors hover:border-indigo-500 hover:bg-indigo-600/10 hover:text-strong"
+                    className="rounded-lg border border-(--glass-border) bg-(--hub-panel) p-3 text-start text-xs font-medium text-secondary transition-colors hover:border-indigo-500 hover:bg-indigo-600/10 hover:text-strong"
                   >
                     {opt}
                   </button>
@@ -1278,13 +1083,13 @@ function DuelsArenaSection() {
             </EmptyState>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
+              <table className="w-full text-start text-xs">
                 <thead>
                   <tr className="border-b border-(--glass-border) text-tertiary">
                     <th className="pb-2 font-medium">Match</th>
                     <th className="pb-2 font-medium">Score</th>
                     <th className="pb-2 font-medium">Winner</th>
-                    <th className="pb-2 font-medium text-right">Date</th>
+                    <th className="pb-2 font-medium text-end">Date</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-(--hub-border)">
@@ -1301,7 +1106,7 @@ function DuelsArenaSection() {
                           {d.winnerAlias ?? 'Draw'}
                         </Badge>
                       </td>
-                      <td className="py-2.5 text-right text-tertiary">
+                      <td className="py-2.5 text-end text-tertiary">
                         {new Date(d.completedAt).toLocaleTimeString([], {
                           hour: '2-digit',
                           minute: '2-digit',

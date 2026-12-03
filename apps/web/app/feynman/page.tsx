@@ -24,6 +24,7 @@ import { FeynmanSocraticStudio } from '@/components/FeynmanSocraticStudio'
 import { ClayIn, staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
+import { MathText } from '@/ui/MathText'
 
 interface Msg {
   /** stable client-side identity — the message list grows during a session */
@@ -463,7 +464,7 @@ export default function FeynmanPage() {
 
       <ClayIn>
         <div className="panel flex h-[45vh] flex-col">
-          <div className="flex-1 space-y-3 overflow-y-auto pr-1">
+          <div className="flex-1 space-y-3 overflow-y-auto pe-1">
             {manual && (
               <div className="rounded-lg border border-indigo-500/40 bg-indigo-500/10 p-3 text-xs text-indigo-200">
                 {studentManual?.manual?.title ?? 'Teach a real 12-year-old'}:{' '}
@@ -477,7 +478,7 @@ export default function FeynmanPage() {
                 key={m.id}
                 className={`max-w-[85%] rounded-xl px-3 py-2 text-sm whitespace-pre-wrap ${
                   m.role === 'user'
-                    ? 'ml-auto bg-indigo-600 text-white'
+                    ? 'ms-auto bg-indigo-600 text-white'
                     : 'bg-neutral-100 dark:bg-(--hub-panel-2)'
                 }`}
               >
@@ -615,7 +616,7 @@ export default function FeynmanPage() {
             {grade.misconceptions.length > 0 && (
               <div>
                 <div className="label mb-1">Misconceptions</div>
-                <ul className="list-disc space-y-1 pl-5 text-sm text-danger-text">
+                <ul className="list-disc space-y-1 ps-5 text-sm text-danger-text">
                   {/* fixed list from one grade response — never reordered, index keys are safe */}
                   {grade.misconceptions.map((m, i) => (
                     <li key={i}>{m}</li>
@@ -626,7 +627,7 @@ export default function FeynmanPage() {
             {grade.gaps.length > 0 && (
               <div>
                 <div className="label mb-1">Gaps</div>
-                <ul className="list-disc space-y-1 pl-5 text-sm text-status-warning-text">
+                <ul className="list-disc space-y-1 ps-5 text-sm text-status-warning-text">
                   {/* fixed list from one grade response — never reordered, index keys are safe */}
                   {grade.gaps.map((g, i) => (
                     <li key={i}>{g}</li>
@@ -682,8 +683,12 @@ export default function FeynmanPage() {
                         key={i}
                         className="celebrate rounded-lg border border-neutral-200 p-3 text-sm dark:border-(--hub-border)"
                       >
-                        <div className="font-medium">{c.front}</div>
-                        <div className="mt-1 text-tertiary">{c.back}</div>
+                        <div className="font-medium">
+                          <MathText text={c.front} />
+                        </div>
+                        <div className="mt-1 text-tertiary">
+                          <MathText text={c.back} />
+                        </div>
                       </div>
                     ))}
                   </div>

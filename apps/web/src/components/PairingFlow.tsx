@@ -7,11 +7,11 @@
  * right. The mediator address is the server both devices can reach, kept on this device only.
  */
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { createTranslator } from '@learning-hub/core'
 import { formatPairingCode, type DevicePlatform } from '@learning-hub/core/device-discovery'
 import { Button, Callout, TextField } from '@/ui'
 import { apiSend, HubApiError } from '@/lib/transport'
 import { getDeviceIdentity } from '@/lib/device'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 const MEDIATOR_KEY = 'lh-pairing-mediator'
 const POLL_MS = 2000
@@ -77,7 +77,7 @@ export function PairingFlow({
   locale?: string
   onPaired: () => void
 }) {
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const [mediator, setMediator] = useState('')
   const [code, setCode] = useState('')
   const [step, setStep] = useState<Step>({ kind: 'idle' })
@@ -252,9 +252,9 @@ export function PairingFlow({
   return (
     <section
       aria-labelledby="pair-heading"
-      className="flex flex-col gap-4 rounded-2xl border border-white/10 bg-white/5 p-5 backdrop-blur"
+      className="flex flex-col gap-4 rounded-2xl border border-neutral-200 dark:border-(--hub-border) bg-neutral-50/60 dark:bg-(--hub-panel)/40 p-5 backdrop-blur"
     >
-      <h2 id="pair-heading" className="text-sm font-medium text-white">
+      <h2 id="pair-heading" className="text-sm font-medium text-neutral-900 dark:text-neutral-100">
         {t('devices.pair.title')}
       </h2>
       {error ? (
@@ -299,9 +299,9 @@ export function PairingFlow({
 
       {step.kind === 'waiting' ? (
         <div className="flex flex-col gap-3">
-          <p className="text-sm text-white/70">{t('devices.pair.waiting')}</p>
+          <p className="text-sm text-secondary">{t('devices.pair.waiting')}</p>
           <p
-            className="text-center font-mono text-3xl tracking-widest text-white"
+            className="text-center font-mono text-3xl tracking-widest text-neutral-900 dark:text-neutral-100"
             dir="ltr"
             aria-live="polite"
           >
@@ -327,24 +327,24 @@ export function PairingFlow({
 
       {step.kind === 'compare' ? (
         <div className="flex flex-col gap-3">
-          <p className="text-sm text-white/70">
+          <p className="text-sm text-secondary">
             {t('devices.pair.compare.intro')} <bdi dir="auto">{step.peer.name}</bdi>
           </p>
           <dl className="flex flex-col gap-2 text-sm">
             <div>
-              <dt className="text-white/60">{t('devices.pair.compare.theirs')}</dt>
-              <dd className="font-mono text-white" dir="ltr">
+              <dt className="text-tertiary">{t('devices.pair.compare.theirs')}</dt>
+              <dd className="font-mono text-neutral-900 dark:text-neutral-100" dir="ltr">
                 {step.peerFingerprint}
               </dd>
             </div>
             <div>
-              <dt className="text-white/60">{t('devices.pair.compare.yours')}</dt>
-              <dd className="font-mono text-white" dir="ltr">
+              <dt className="text-tertiary">{t('devices.pair.compare.yours')}</dt>
+              <dd className="font-mono text-neutral-900 dark:text-neutral-100" dir="ltr">
                 {step.selfFingerprint}
               </dd>
             </div>
           </dl>
-          <p className="text-sm text-white/70">{t('devices.pair.compare.instruction')}</p>
+          <p className="text-sm text-secondary">{t('devices.pair.compare.instruction')}</p>
           <div className="flex gap-3">
             <Button disabled={busy} onClick={() => void confirmMatch(step)}>
               {t('devices.pair.match')}
@@ -357,7 +357,7 @@ export function PairingFlow({
       ) : null}
 
       {step.kind === 'confirmed' ? (
-        <p className="text-sm text-white/70" aria-live="polite">
+        <p className="text-sm text-secondary" aria-live="polite">
           {t('devices.pair.confirmed')}
         </p>
       ) : null}

@@ -30,15 +30,22 @@ import {
 import { curriculumApi, curriculumKeys, type CourseOverview } from '@/lib/curriculum-api'
 import { useIdParam } from '@/lib/use-id-param'
 import { CourseLanguageLine } from '@/components/CourseLanguageLine'
+import { CourseTeachingLine } from '@/components/CourseTeachingLine'
+import { CourseKeepsSection } from '@/components/CourseKeepsSection'
 import { CourseAnnouncementsPanel } from '@/components/CourseAnnouncementsPanel'
+import { CourseBankPinPanel } from '@/components/CourseBankPinPanel'
 import { ExamAttemptsPanel } from '@/components/ExamAttemptsPanel'
+import { PassMarkPanel } from '@/components/PassMarkPanel'
 import { CertificatePanel } from '@/components/CertificatePanel'
+import { RecertificationPanel } from '@/components/RecertificationPanel'
 import { CompletionAuditPanel } from '@/components/CompletionAuditPanel'
+import { CourseOutlinePanel } from '@/components/CourseOutlinePanel'
+import { LearnerExportPanel } from '@/components/LearnerExportPanel'
 import { LearnerRecordPanel } from '@/components/LearnerRecordPanel'
 import { CourseEnrolmentPanel } from '@/components/CourseEnrolmentPanel'
 import { CourseLifecyclePanel } from '@/components/CourseLifecyclePanel'
+import { AuthoringLogSection } from '@/components/AuthoringLogPanel'
 import { useStoredSetting } from '@/lib/settings-store'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { languageState } from '@learning-hub/core/courses'
 import { CoveragePaceCard } from '@/components/CoveragePaceCard'
 import { apiDownload, apiGet } from '@/lib/transport'
@@ -59,6 +66,7 @@ import {
 import { ClayIn, Reveal, staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { reportWriteFailure } from '@/lib/write-failure'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 type Lesson = CourseOverview['modules'][number]['lessons'][number]
 
@@ -74,6 +82,8 @@ function LessonRow({ lesson }: { lesson: Lesson }) {
   return (
     <li>
       <Link
+        // A lesson row in a list of lessons: the next one is a click away, not a guess.
+        prefetch={false}
         href={`/courses/lesson?id=${lesson.id}`}
         className="flex items-center gap-3 rounded-xl px-2 py-2.5 hover:bg-neutral-50 dark:hover:bg-(--hub-panel-2)"
       >
@@ -172,7 +182,7 @@ function ImproveSheet({
 function Course() {
   const id = useIdParam()
   const locale = useStoredSetting<string>('language.locale')
-  const t = createTranslator(locale)
+  const t = useAppTranslator(locale)
   const qc = useQueryClient()
   const [improveOpen, setImproveOpen] = useState(false)
   const { data, isLoading, error } = useQuery({
@@ -283,6 +293,12 @@ function Course() {
 
       {/* Below the fold the sections reveal on scroll (once) instead of
           animating on mount — long-page choreography per the motion formula. */}
+      {/* Who teaches it now, and whether anybody is left (LMS-205). A learner reads this before the
+          syllabus; a departed teacher is never listed as current. */}
+      <Reveal>
+        <CourseTeachingLine courseId={course.id} locale={locale} />
+      </Reveal>
+
       {course.description && (
         <Reveal>
           <Panel title="About this course">
@@ -467,6 +483,11 @@ function Course() {
         </div>
       </Reveal>
 
+      {/* What this course never keeps (LMS-206): stated on the page, in one short section. */}
+      <Reveal>
+        <CourseKeepsSection locale={locale} />
+      </Reveal>
+
       <GlossaryPanel courseId={course.id} />
 
       <CourseMindMap courseId={course.id} />
@@ -529,17 +550,26 @@ function Course() {
             >
               {t.t('l9.staff.mod.title')}
             </Link>
+            <Link className="btn-ghost [@media(pointer:coarse)]:min-h-11" href="/courses/banks">
+              {t.t('l9.bank.pin.manage')}
+            </Link>
           </div>
         </Panel>
       </Reveal>
 
       <CourseAnnouncementsPanel courseId={course.id} locale={locale} />
       <ExamAttemptsPanel courseId={course.id} locale={locale} />
+      <CourseOutlinePanel courseId={course.id} locale={locale} />
+      <CourseBankPinPanel courseId={course.id} locale={locale} />
+      <PassMarkPanel courseId={course.id} locale={locale} />
       <CompletionAuditPanel courseId={course.id} locale={locale} />
       <CertificatePanel courseId={course.id} locale={locale} />
+      <RecertificationPanel locale={locale} />
       <LearnerRecordPanel courseId={course.id} locale={locale} />
+      <LearnerExportPanel locale={locale} />
       <CourseEnrolmentPanel courseId={course.id} locale={locale} />
       <CourseLifecyclePanel courseId={course.id} locale={locale} />
+      <AuthoringLogSection courseId={course.id} />
       <ImproveSheet courseId={course.id} open={improveOpen} onClose={() => setImproveOpen(false)} />
     </div>
   )

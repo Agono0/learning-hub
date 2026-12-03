@@ -8,6 +8,7 @@ import { z } from 'zod'
 import { listWorkspaceFiles, storeWorkspaceFile, listFileUsage } from '@learning-hub/db'
 import { MAX_ATTACHMENT_BYTES } from '@learning-hub/core/vault/index'
 import { ApiError, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { decodeBase64 } from '../../notes/import/base64'
 import { pageAction, pageScope } from '../../pages/route'
 
@@ -31,6 +32,7 @@ export const GET = withRoute(async (req: Request) =>
 )
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, schema, { maxBytes: MAX_FILE_BODY_BYTES })
   const bytes = decodeBase64(body.dataBase64)
   if (!bytes) throw new ApiError(400, 'The file is not valid base64')

@@ -4,10 +4,10 @@
  * The ten seconds after a page goes (DSG-9001 rule 2). The bar offers undo until its time runs
  * out and then goes away on its own; pressing it brings the page and its blocks back.
  */
-import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+import React, { useEffect, useRef, useState } from 'react'
 import { DELETE_UNDO_MS, undoShareLeft } from '@learning-hub/core/pages/delete-page'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function DeletePageUndo({
   onUndo,
@@ -17,7 +17,7 @@ export function DeletePageUndo({
   onExpire?: () => void
 }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t, dir } = useMemo(() => createTranslator(locale), [locale])
+  const { t, dir } = useAppTranslator(locale)
   const start = useRef(Date.now())
   const [left, setLeft] = useState(1)
   useEffect(() => {

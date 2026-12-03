@@ -11,9 +11,19 @@
  * everything else must go through {@link withRoute} so failures share the
  * `{ error: string, detail?: unknown }` JSON shape.
  */
-import { z } from 'zod'
+import { z, ZodError } from 'zod'
 import { errorCode, logLine } from '@learning-hub/core/vault/logs'
-import { CardNotFoundError, ValidationError } from '@learning-hub/db'
+import {
+  CardNotFoundError,
+  EmailTakenError,
+  HandleTakenError,
+  MergeRefusedError,
+  NoSeatError,
+  RateLimitedError,
+  ValidationError,
+} from '@learning-hub/db'
+import { recordRouteTiming } from '@/server/route-timing'
+import { INVALID_BODY_MESSAGE, INVALID_JSON_MESSAGE, INVALID_QUERY_MESSAGE } from '@learning-hub/core/platform-server/http'
 
 /**
  * Timezone offset in `Date#getTimezoneOffset()` semantics — the client sends
@@ -128,6 +138,14 @@ async function readBodyText(req: Request, limit: number): Promise<string> {
 }
 
 /**
+ * Read the body as text under a byte cap, for routes whose signature covers the raw bytes
+ * (WHK-007): the exact text is the thing verified, so no JSON round-trip may touch it first.
+ */
+export async function readBoundedBodyText(req: Request, maxBytes: number): Promise<string> {
+  return readBodyText(req, maxBytes)
+}
+
+/**
  * Parse a request body as JSON and validate it with the given zod schema.
  * Throws ApiError(400) with flattened issues as `detail` on a malformed or invalid body, and
  * ApiError(413) when the body is over `maxBytes` (default {@link DEFAULT_JSON_BODY_BYTES}).
@@ -142,13 +160,13 @@ export async function readJson<T>(
   try {
     raw = JSON.parse(text)
   } catch {
-    throw new ApiError(400, 'Request body must be valid JSON')
+    throw new ApiError(400, INVALID_JSON_MESSAGE)
   }
   const parsed = schema.safeParse(raw)
   if (!parsed.success) {
     throw new ApiError(
       400,
-      'Invalid request body',
+      INVALID_BODY_MESSAGE,
       parsed.error.issues.map((issue) => ({
         path: issue.path.map(String).join('.'),
         message: issue.message,
@@ -173,7 +191,7 @@ export function readQuery<T>(req: Request, schema: z.ZodType<T>): T {
   if (!parsed.success) {
     throw new ApiError(
       400,
-      'Invalid query parameters',
+      INVALID_QUERY_MESSAGE,
       parsed.error.issues.map((issue) => ({
         path: issue.path.map(String).join('.'),
         message: issue.message,
@@ -223,7 +241,8 @@ export async function normalizeRouteContext<C>(context: C): Promise<C> {
 
 /**
  * Wrap a route handler: ApiError → its status, CardNotFoundError → 404,
- * ValidationError → 400, everything else → sanitized 500 (`{error:"Internal error"}`)
+ * ValidationError → 400, RateLimitedError → 429, NoSeatError → 409,
+ * everything else → sanitized 500 (`{error:"Internal error"}`)
  * with the real error logged via console.error. The wrapped handler is a pure
  * Request→Response function (no next/server import), so the same function can
  * serve from a Next.js route OR a non-Node runtime; the 2nd argument is
@@ -239,16 +258,97 @@ export type WrappedRoute<C> = unknown extends C
   ? (req: Request, context?: unknown) => Promise<Response>
   : (req: Request, context: C) => Promise<Response>
 
+/**
+ * The seam every handler in the app is created through (T4). A handler made by a factory at
+ * runtime - `withRoute` inside a loop, a helper that returns a route, a module that builds its
+ * handlers from a table - has no route file of its own to read, so a sweep that walks `app/api`
+ * cannot see it. It is still reachable and still answers requests, so it needs to be findable by
+ * something other than its filename.
+ *
+ * The marker is a `Symbol.for` key, the same convention as the pinned-fetch and pinned-sender
+ * marks, so a sweep can import a module, look at each exported function, and ask
+ * `isRouteHandler` without the module cooperating: the symbol is global, and the property is
+ * non-enumerable so it never shows up in a spread, a JSON body or a `for..in`.
+ */
+const ROUTE_HANDLER = Symbol.for('learning-hub.route-handler')
+
+export interface RouteHandlerMark {
+  /** The factory that created this function. */
+  factory: 'withRoute' | 'withRoute-adapter'
+}
+
+/** True for any function created by `withRoute`, wherever it was created and whatever exports it. */
+export function isRouteHandler(value: unknown): value is WrappedRoute<unknown> {
+  return typeof value === 'function' && (value as Record<symbol, unknown>)[ROUTE_HANDLER] !== undefined
+}
+
+/**
+ * Mark a function that adapts a handler without being created by `withRoute` - the thin wrappers
+ * that add a header or reshape the context around an already-wrapped handler. They answer requests
+ * like any other route, so a sweep has to find them too, and they must say plainly that they are an
+ * adapter rather than the factory, because an adapter is the one place a method can be dropped.
+ */
+export function markRouteHandler<T extends (...args: never[]) => unknown>(
+  fn: T,
+  factory: RouteHandlerMark['factory'] = 'withRoute-adapter',
+): T {
+  Object.defineProperty(fn, ROUTE_HANDLER, {
+    value: { factory } satisfies RouteHandlerMark,
+    enumerable: false,
+    configurable: false,
+    writable: false,
+  })
+  return fn
+}
+
+/** The mark on a handler, or null for a function that did not come from a factory. */
+export function routeHandlerMark(value: unknown): RouteHandlerMark | null {
+  if (!isRouteHandler(value)) return null
+  return (value as unknown as Record<symbol, RouteHandlerMark>)[ROUTE_HANDLER] ?? null
+}
+
 export function withRoute<C = unknown>(
   handler: (req: Request, context: C) => Promise<Response>,
 ): WrappedRoute<C> {
   const wrapped = async (req: Request, context: C): Promise<Response> => {
+    const startedAt = Date.now()
+    // Every route is timed here, once, so a slow screen can be traced to a handler
+    // without adding instrumentation to each one.
+    const finish = (response: Response): Response => {
+      recordRouteTiming({
+        path: new URL(req.url).pathname,
+        method: req.method,
+        ms: Date.now() - startedAt,
+        status: response.status,
+        at: new Date(startedAt).toISOString(),
+      })
+      return response
+    }
     try {
-      return await handler(req, await normalizeRouteContext(context))
+      return finish(await handler(req, await normalizeRouteContext(context)))
     } catch (err) {
-      if (err instanceof ApiError) return jsonError(err.status, err.message, err.detail, err.code)
-      if (err instanceof CardNotFoundError) return jsonError(404, err.message)
-      if (err instanceof ValidationError) return jsonError(400, err.message)
+      if (err instanceof ApiError)
+        return finish(jsonError(err.status, err.message, err.detail, err.code))
+      if (err instanceof CardNotFoundError) return finish(jsonError(404, err.message))
+      if (err instanceof ValidationError) return finish(jsonError(400, err.message))
+      // A handler that parses a query with `schema.parse` throws this. It is the caller's input,
+      // not a fault, so it answers 400 like `readJson` does (the message names fields, not values).
+      if (err instanceof ZodError) return finish(jsonError(400, 'Invalid request'))
+      // PRM-025 rule 3 / PRM-029 rule 5: the invite guards answer in their own codes.
+      if (err instanceof RateLimitedError) {
+        return finish(jsonError(429, err.message, { retryAfterSeconds: err.retryAfterSeconds }))
+      }
+      if (err instanceof NoSeatError)
+        return finish(jsonError(409, err.message, undefined, err.code))
+      // Spec 11 PRM-101 and PRM-106: a taken handle or address, a refused merge
+      // and a full seat cap are conflicts, and each carries its own code.
+      if (
+        err instanceof HandleTakenError ||
+        err instanceof EmailTakenError ||
+        err instanceof MergeRefusedError
+      ) {
+        return finish(jsonError(409, err.message, undefined, err.code))
+      }
       // Spec 27.101: a route failure is logged as the five fields and a result code, never as the
       // error message, because a message can echo a request body.
       console.error(
@@ -263,9 +363,16 @@ export function withRoute<C = unknown>(
           }),
         ),
       )
-      return jsonError(500, 'Internal error')
+      return finish(jsonError(500, 'Internal error'))
     }
   }
+  // The mark that makes a factory-created handler findable without a route file of its own.
+  Object.defineProperty(wrapped, ROUTE_HANDLER, {
+    value: { factory: 'withRoute' } satisfies RouteHandlerMark,
+    enumerable: false,
+    configurable: false,
+    writable: false,
+  })
   // Both branches of WrappedRoute accept (req, context: C); TS can't narrow a
   // conditional return type inside the body, hence the one assertion.
   return wrapped as WrappedRoute<C>

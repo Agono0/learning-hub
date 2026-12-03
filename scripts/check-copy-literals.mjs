@@ -1,0 +1,144 @@
+#!/usr/bin/env node
+/**
+ * Copy-literal ratchet: a test that types a sentence the catalog already owns fails here, and the
+ * fix is to import the string instead of typing it.
+ *
+ * Why this exists: 829 assertions in this repo write a live catalog string as a literal. Every one
+ * of them is correct today and none of them can catch a copy change - the test keeps asserting the
+ * old sentence and stays green while the app says something else. Rewriting those 829 is a project
+ * with no payoff; the payoff is that the 830th cannot be added.
+ *
+ * The check is diff-scoped on purpose. A whole-repo run reports 829 findings, which is noise, and a
+ * gate that is noise gets muted within a day. So this only looks at test files this branch changed.
+ *
+ * Three limits, because the next person will assume it covers more:
+ * - Inline component copy is invisible. This only sees strings that match a catalog entry.
+ * - A tie between two templates that share a token set is not a finding.
+ * - Class 1 (a test literal that is a prefix of, or embedded in, a catalog string) is out of scope.
+ *
+ * Usage:
+ *   node scripts/check-copy-literals.mjs [--base origin/main] [--quiet]
+ *
+ * Exit 1 when a changed test file adds a literal equal to a live catalog string.
+ */
+import { execFileSync } from 'node:child_process'
+import { readFileSync, readdirSync, statSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const HERE = dirname(fileURLToPath(import.meta.url))
+export const REPO = resolve(HERE, '..')
+export const BASELINE_PATH = join(HERE, 'copy-literal-baseline.json')
+
+const TEST_FILE = /\.test\.(?:ts|tsx|mjs|js)$/
+
+/** Catalog values, keyed by nothing: the gate cares whether a literal is a live string at all. */
+export function catalogStrings(root = REPO) {
+  const values = new Map()
+  const walk = (dir, out = []) => {
+    for (const name of readdirSync(dir)) {
+      const p = join(dir, name)
+      const st = statSync(p)
+      if (st.isDirectory()) walk(p, out)
+      else if (/\.ts$/.test(name) && !TEST_FILE.test(name)) out.push(p)
+    }
+    return out
+  }
+  const dir = join(root, 'packages/core/src/i18n/catalogs')
+  for (const file of walk(dir)) {
+    const src = readFileSync(file, 'utf8')
+    // Catalog entries are `'key': 'value'` (or the same with double quotes); nothing else in these
+    // files is a key/value pair with a quoted key.
+    for (const m of src.matchAll(/['"]([\w.-]+)['"]\s*:\s*(['"])((?:\\.|(?!\2)[^\\])*)\2/g)) {
+      values.set(unescape(m[3]), m[1])
+    }
+  }
+  return values
+}
+
+function unescape(s) {
+  return s.replace(/\\(['"\\`])/g, '$1').replace(/\\n/g, '\n')
+}
+
+/** String literals in a test file, with the line they start on. */
+export function literalsIn(src) {
+  const out = []
+  const lines = src.split('\n')
+  lines.forEach((line, i) => {
+    // Skip comments: prose about the law is not an assertion of it.
+    const code = line.replace(/\/\/.*$/, '')
+    for (const m of code.matchAll(/(['"`])((?:\\.|(?!\1)[^\\])*)\1/g)) {
+      out.push({ line: i + 1, text: unescape(m[2]) })
+    }
+  })
+  return out
+}
+
+export function changedTestFiles(base, root = REPO) {
+  const out = execFileSync(
+    'git',
+    [
+      'diff',
+      '--name-only',
+      '--diff-filter=AM',
+      `${base}...HEAD`,
+      '--',
+      'apps/web/tests',
+      'packages',
+    ],
+    { cwd: root, encoding: 'utf8' },
+  )
+  return out
+    .split('\n')
+    .map((s) => s.trim())
+    .filter((s) => s && TEST_FILE.test(s))
+}
+
+/**
+ * Findings for one file's source: literals that are live catalog strings and are not in the
+ * baseline under this exact site.
+ */
+export function newFindings(file, src, catalogs, baseline) {
+  const found = []
+  for (const { line, text } of literalsIn(src)) {
+    const key = catalogs.get(text)
+    if (key === undefined) continue
+    if (`${file}:${line}|${text}` in baseline) continue
+    found.push({ file, line, text, key })
+  }
+  return found
+}
+
+function main(argv) {
+  const baseFlag = argv.indexOf('--base')
+  const base = baseFlag === -1 ? 'origin/main' : argv[baseFlag + 1]
+  const quiet = argv.includes('--quiet')
+  const catalogs = catalogStrings()
+  const baseline = JSON.parse(readFileSync(BASELINE_PATH, 'utf8'))
+  const files = changedTestFiles(base)
+
+  if (!quiet) {
+    console.log(
+      `copy-literals: ${catalogs.size} catalog strings, ${Object.keys(baseline).length} baselined, ${files.length} changed test files against ${base}`,
+    )
+  }
+
+  const findings = files.flatMap((f) =>
+    newFindings(f, readFileSync(join(REPO, f), 'utf8'), catalogs, baseline),
+  )
+  for (const f of findings) {
+    console.log(`${f.file}:${f.line}: "${f.text}" is the catalog string for ${f.key} - import it`)
+  }
+  if (findings.length > 0) {
+    console.log(
+      `\n${findings.length} new copy literal(s). Import the string from the catalog instead.`,
+    )
+    return 1
+  }
+  if (!quiet) console.log('copy-literals: no new literals')
+  return 0
+}
+
+if (process.argv[1] && resolve(process.argv[1]) === resolve(fileURLToPath(import.meta.url))) {
+  process.exit(main(process.argv.slice(2)))
+}

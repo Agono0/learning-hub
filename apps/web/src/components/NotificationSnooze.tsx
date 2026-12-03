@@ -17,7 +17,6 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   DND_PRESETS,
   canSnooze,
-  createTranslator,
   detectDeviceZone,
   type DndPreset,
   type NotificationChannelId,
@@ -27,6 +26,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { deliverLocalNotification } from '@/platform/permissions'
 import { useStoredSetting } from '@/lib/settings-store'
 import { reportWriteFailure } from '@/lib/write-failure'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface Snooze {
   id: number
@@ -50,7 +50,7 @@ export function SnoozeButtons({
   actionUrl: string | null
 }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const qc = useQueryClient()
   const [msg, setMsg] = useState<'done' | 'failed' | null>(null)
   const snooze = useMutation({
@@ -97,7 +97,7 @@ export function SnoozeButtons({
 
 export function SnoozedPanel() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const qc = useQueryClient()
   const list = useQuery({
     queryKey: KEY,

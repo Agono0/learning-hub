@@ -53,7 +53,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Refused inside rooms.
 - **Test plan:** UI (scene with and without timer), unit (daily acknowledgement), manual script (import a locked scene).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no scene driven lock.
+- **Baseline:** `[x]` `packages/core/src/focus-lock/scene-lock.ts` holds the flag in the user's own per-scene settings (so an imported scene cannot bring it on), refuses a scene with no end time and a locked start from a room, and confirms once per scene per day; the scene editor toggle and the screen wiring are not built.
 - **Arabic and RTL:** Confirmation text is translated; the duration uses locale digits.
 
 ### AMB-1302 Leaving a locked session
@@ -80,7 +80,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Streak never reset.
 - **Test plan:** UI (both exit choices), a11y (keyboard only exit), copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no exit flow defined.
+- **Baseline:** `[x]` `packages/core/src/focus-lock/ambient-exit.ts` holds the always visible exit control, the single shortcut shown on screen, the two choice question with no countdown, hold or phrase, and the record that marks the session ended early with no failure label and no streak reset; the exit control and dialog on the locked screen are not built.
 - **Arabic and RTL:** Dialog buttons are translated and mirror; the shortcut hint uses the platform key name.
 
 ### AMB-1303 Locked screen layout
@@ -107,7 +107,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Works fully offline.
 - **Test plan:** visual (locked screen), a11y (keyboard and screen reader), manual script (whole session offline).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no locked screen layout.
+- **Baseline:** `[x]` `packages/core/src/focus-lock/locked-layout.ts` fixes the five elements, the note field that saves on blur with no save button, the 2 px focus ring at 3:1 and the 16 px body floor, polite announcements and the offline requirement; the component is not built.
 - **Arabic and RTL:** The whole screen mirrors; the timer digits follow the locale number setting and the note field keeps its own direction.
 
 ### AMB-1304 Lock with a room session
@@ -134,7 +134,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] No audio transfer from the locked screen.
 - **Test plan:** manual script (two devices, host locks, guest leaves), handler (room end while locked).
 - **Sources:** our design.
-- **Baseline:** `[~]` `apps/worker/src/study-room.ts` has room state; lock interaction is not defined.
+- **Baseline:** `[x]` `apps/worker/src/study-room.ts` has the room state, and `packages/core/src/focus-lock/room-lock.ts` now holds the interaction rules: the host's lock never touches a guest, leaving runs membership first and lock second, a guest's session keeps running when the room ends, and no audio ownership transfer exists on the locked screen. The room client is not wired to it.
 - **Arabic and RTL:** The room chip and dialog are translated and mirror.
 
 ### AMB-1305 Honest lock reporting
@@ -161,7 +161,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Copy checklist exists and is current.
 - **Test plan:** unit (stats with and without lock produce equal values), copy audit against the checklist.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no lock reporting rules.
+- **Baseline:** `[x]` `packages/core/src/focus-lock/lock-reporting.ts` stores only `focusLock` and `endedEarly`, credits time from elapsed time alone, defaults the stats filter off and ships the copy checklist (`LOCK_COPY_STRINGS` with `auditLockCopy`); the stats filter UI is not built.
 - **Arabic and RTL:** Neutral copy is translated with the same neutral tone; no idiom that implies blame.
 
 ### AMB-1306 Lock state across devices
@@ -188,5 +188,5 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] No remote exit path exists.
 - **Test plan:** manual script (two devices, lock on one, start on the other), unit (reconnect sync keeps the end time).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no cross device lock state.
+- **Baseline:** `[x]` `packages/core/src/focus-lock/device-lock.ts` builds the read only banner with the user's own device label and no exit control, the second device start that asks once and defaults to keeping both sessions, the end time kept across a reconnect and the refusal of any remote exit; device sync is not built.
 - **Arabic and RTL:** The banner is translated and mirrors; the device label keeps the user's own text direction.

@@ -1,7 +1,6 @@
 'use client'
 
 import { Suspense } from 'react'
-import { createTranslator } from '@learning-hub/core'
 import { useIdParam } from '@/lib/use-id-param'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Skeleton } from '@/ui'
@@ -10,11 +9,12 @@ import { CourseAssignmentPanel } from '@/components/CourseAssignmentPanel'
 import { CourseTeacherSubmissionsPanel } from '@/components/CourseTeacherSubmissionsPanel'
 import { CourseGradingPanel } from '@/components/CourseGradingPanel'
 import { CourseMarkScalePanel } from '@/components/CourseMarkScalePanel'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** The assignments desk: set the work, see every submission for it, and grade the one a learner opens. */
 function Desk() {
   const locale = useStoredSetting<string>('language.locale')
-  const t = createTranslator(locale)
+  const t = useAppTranslator(locale)
   const assignmentId = useIdParam('assignmentId')
   const submissionId = useIdParam('submissionId')
   return (

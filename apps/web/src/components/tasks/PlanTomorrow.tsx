@@ -155,7 +155,7 @@ export function PlanTomorrow({ today, tasks, tagNames, onAdded }: PlanTomorrowPr
               <span className="min-w-0 truncate text-neutral-700 dark:text-neutral-200">
                 {t.title}
                 {t.tagIds.length > 0 && (
-                  <span className="ml-2 text-xs text-tertiary">
+                  <span className="ms-2 text-xs text-tertiary">
                     {t.tagIds.map((id) => `#${tagNames.get(id) ?? id}`).join(' ')}
                   </span>
                 )}

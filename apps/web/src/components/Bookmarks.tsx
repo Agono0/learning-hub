@@ -26,12 +26,12 @@ import {
   Trash2,
   X,
 } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { apiGet, apiSend } from '@/lib/transport'
 import { pagesRequest } from '@/lib/pages-api'
 import { pageLink } from '@/lib/page-navigation'
 import { useStoredSetting } from '@/lib/settings-store'
-import { Badge, Callout, EmptyState, IconButton, PageHeader, Panel, Skeleton } from '@/ui'
+import { Badge, Button, Callout, EmptyState, IconButton, PageHeader, Panel, Skeleton } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface BookmarkRow {
   id: string
@@ -73,7 +73,7 @@ function tagSearchHref(name: string): string {
 
 export function Bookmarks() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
 
   const [workspaceId, setWorkspaceId] = useState<string | null>(null)
   const [data, setData] = useState<BookmarksResponse | null>(null)
@@ -453,9 +453,8 @@ export function Bookmarks() {
                       >
                         {t('bookmarks.group.delete.keep')}
                       </button>
-                      <button
-                        type="button"
-                        className="btn-danger"
+                      <Button
+                        variant="danger"
                         onClick={() => {
                           setConfirmDeleteGroup(null)
                           void api(
@@ -465,7 +464,7 @@ export function Bookmarks() {
                         }}
                       >
                         {t('bookmarks.group.delete.all')}
-                      </button>
+                      </Button>
                       <button
                         type="button"
                         className="btn-ghost"

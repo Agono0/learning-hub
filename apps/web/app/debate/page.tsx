@@ -18,7 +18,7 @@ import { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Award, CheckCircle2, Gavel, Scale, Sparkles, User, XCircle } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
-import { verdictBody } from '@/lib/debate-verdict'
+import { canSubmitVerdict, verdictBody } from '@/lib/debate-verdict'
 import { SocraticDialecticStudio } from '@/components/SocraticDialecticStudio'
 import {
   Button,
@@ -262,7 +262,7 @@ export default function DebateArenaPage() {
             variant="ghost"
             onClick={() => setViewMode((m) => (m === 'studio' ? 'classic' : 'studio'))}
           >
-            <Sparkles className="h-4 w-4 mr-1 text-indigo-400" />
+            <Sparkles className="h-4 w-4 me-1 text-indigo-400" />
             {viewMode === 'studio' ? 'Classic Courtroom' : 'Socratic Studio'}
           </Button>
         }
@@ -410,7 +410,7 @@ export default function DebateArenaPage() {
                           key={f}
                           disabled={!turnId || flag.isPending}
                           onClick={() => flag.mutate(f)}
-                          className="min-h-[44px] rounded-xl border border-neutral-200 px-3 py-2 text-left text-sm font-medium transition hover:border-indigo-500 disabled:opacity-50 dark:border-(--hub-border)"
+                          className="min-h-[44px] rounded-xl border border-neutral-200 px-3 py-2 text-start text-sm font-medium transition hover:border-indigo-500 disabled:opacity-50 dark:border-(--hub-border)"
                         >
                           {catalog?.[f]?.label ?? f}
                         </button>
@@ -459,7 +459,7 @@ export default function DebateArenaPage() {
                     <Button
                       icon={<Award className="h-4 w-4" />}
                       loading={submitVerdict.isPending}
-                      disabled={verdict.trim().length < 15}
+                      disabled={!canSubmitVerdict(verdict)}
                       onClick={() => submitVerdict.mutate(verdict)}
                     >
                       {debate.learnerVerdict ? 'Revise ruling' : 'Submit ruling'}

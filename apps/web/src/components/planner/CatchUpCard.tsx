@@ -11,7 +11,6 @@
  */
 import React, { useEffect, useMemo, useState } from 'react'
 import { LifeBuoy } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core'
 import {
   backlogMinutes,
   clearingPlan,
@@ -23,6 +22,7 @@ import { addDayKeys } from '@learning-hub/core/planning-zones/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, SelectField } from '@/ui'
 import { useStudyDays } from './use-study-days'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** "Keep my pace" is a preference about this screen, so it stays on this device. */
 const OFFER_KEY = 'lh.planner.catchUpOffer.v1'
@@ -45,7 +45,7 @@ function readOffer(): string | null {
 
 export function CatchUpCard({ blocks, weeklyMinutes, restDay }: Props) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t, dir, locale: resolved } = useMemo(() => createTranslator(locale), [locale])
+  const { t, dir, locale: resolved } = useAppTranslator(locale)
   const { ledger, close } = useStudyDays()
   const [lastOffer, setLastOffer] = useState<string | null>(null)
   const [extra, setExtra] = useState('30')

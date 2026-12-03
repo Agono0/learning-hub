@@ -17,6 +17,7 @@ import { useMutation, useQuery } from '@tanstack/react-query'
 import { CheckCircle2, Headphones, Mic, Pause, Play, RotateCcw, Volume2 } from 'lucide-react'
 import { getBinauralFrequencies, type BinauralMode } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
+import { partialRoundBody } from '@/lib/commute-round'
 import { AudioCommuteStudio } from '@/components/AudioCommuteStudio'
 import { Button, Callout, EmptyState, PageHeader, Panel, SelectField, Skeleton } from '@/ui'
 import { AudioDigestCard } from '@/components/AudioDigestCard'
@@ -99,6 +100,9 @@ export default function AudioCommutePage() {
   const audioCtxRef = useRef<AudioContext | null>(null)
   const sessionStartRef = useRef<number | null>(null)
   const promptStartRef = useRef<number>(0)
+  /** How many grades the last successful POST carried; anything past it is still owed. */
+  const sentCountRef = useRef(0)
+  const flushingRef = useRef(false)
 
   // The queue is a snapshot for the whole session: it does not depend on the beat
   // setting and never refetches in the background (a focus refetch would swap the
@@ -257,11 +261,50 @@ export default function AudioCommutePage() {
       setCurrentIndex(currentIndex + 1) // past the last card = completed
       if (currentIndex + 1 >= cues.length) {
         setIsPlaying(false)
-        saveSession.mutate(next)
+        saveSession.mutate(next, {
+          onSuccess: () => {
+            sentCountRef.current = next.length
+          },
+        })
       }
     },
     [cues, currentIndex, inputs, saveSession],
   )
+
+  // ── Partial save (MTC-404) ────────────────────────────────────────────────
+  // The round POSTs once, at the last card. A learner who grades three of twelve and closes the tab
+  // used to lose all three; the route already accepts a partial list, so an abandoned round now sends
+  // only the grades no POST has carried. A grade is never sent twice: the server grades each input.
+  const flushPartial = useCallback(() => {
+    if (flushingRef.current) return
+    const durationSeconds = sessionStartRef.current
+      ? (Date.now() - sessionStartRef.current) / 1000
+      : 0
+    const body = partialRoundBody(inputs, sentCountRef.current, durationSeconds, binauralMode)
+    if (!body) return
+    flushingRef.current = true
+    sentCountRef.current = inputs.length
+    void apiSend('/api/audio/circadian/commute', 'POST', body)
+      .catch(() => {
+        // Hand the grades back, so a later flush (or a return to the page) can try again.
+        sentCountRef.current -= body.cardsReviewed
+      })
+      .finally(() => {
+        flushingRef.current = false
+      })
+  }, [inputs, binauralMode])
+
+  useEffect(() => {
+    const onHide = () => {
+      if (document.visibilityState === 'hidden') flushPartial()
+    }
+    window.addEventListener('pagehide', flushPartial)
+    document.addEventListener('visibilitychange', onHide)
+    return () => {
+      window.removeEventListener('pagehide', flushPartial)
+      document.removeEventListener('visibilitychange', onHide)
+    }
+  }, [flushPartial])
 
   // ── Earbud media keys (Media Session API) ─────────────────────────────────
   const submitRef = useRef(submitGrade)
@@ -294,6 +337,9 @@ export default function AudioCommutePage() {
   }
 
   const newRound = () => {
+    // Starting another round abandons this one, so record what was graded before clearing it.
+    flushPartial()
+    sentCountRef.current = 0
     setCurrentIndex(0)
     setInputs([])
     setPhase('idle')

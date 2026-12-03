@@ -29,7 +29,7 @@ A local first vault should keep working when the service does not. These entries
   - [ ] A first unlock still needs the service.
 - **Test plan:** an offline harness test per action, a first unlock test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no offline state module exists.
+- **Baseline:** `[x]` the offline state with its last sync time, the remote only row, the first unlock rule and the never block the editor rule are pure functions in `packages/core/src/private-vault/offline-state.ts`, covered by `packages/core/tests/private-vault-offline.test.ts`; no UI renders them yet.
 - **Arabic and RTL:** The last sync time renders in the reader's timezone with the date written out.
 
 ### ENC-431 When key state cannot be fetched
@@ -59,7 +59,7 @@ A local first vault should keep working when the service does not. These entries
   - [ ] One line only.
 - **Test plan:** an offline key state test per case, a reconnect ordering test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[x]` the cached key state, the epoch refusal, the stale cache write block and the unknown device status are in `packages/core/src/private-vault/key-state.ts`, covered by `packages/core/tests/private-vault-offline.test.ts`.
 - **Arabic and RTL:** The one line is a single Arabic sentence.
 
 ### ENC-432 What waits and what does not
@@ -89,7 +89,7 @@ A local first vault should keep working when the service does not. These entries
   - [ ] Success clears and failure keeps with a reason.
 - **Test plan:** an offline test per feature, a list cap test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[x]` the local and waiting feature lists, the unsent marker and the capped waiting list are in `packages/core/src/private-vault/waiting-actions.ts`, covered by `packages/core/tests/private-vault-offline.test.ts`.
 - **Arabic and RTL:** The unsent marker is a short Arabic phrase and the list rows read right to left.
 
 ### ENC-433 Telling an outage from an error
@@ -119,7 +119,7 @@ A local first vault should keep working when the service does not. These entries
   - [ ] The copies are reviewed together.
 - **Test plan:** a copy table test per case, a spinner timeout test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no vault error module exists.
+- **Baseline:** `[x]` the three copies with one next step each, the health status line with its 60 second cache and the spinner rule are in `packages/core/src/private-vault/errors.ts`; the health endpoint is not called from here.
 - **Arabic and RTL:** Each copy is one Arabic sentence with the action as a button.
 
 ### ENC-434 Coming back after an outage
@@ -149,7 +149,7 @@ A local first vault should keep working when the service does not. These entries
   - [ ] One notice on completion.
 - **Test plan:** an ordering test with recorded steps, a failure and retry test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[x]` the fixed order, the resume from the failed step, the no modal rule, the summary threshold and the retry backoff are in `packages/core/src/private-vault/resume.ts`.
 - **Arabic and RTL:** The completion notice is one Arabic sentence.
 
 ### ENC-435 A long outage
@@ -179,7 +179,7 @@ A local first vault should keep working when the service does not. These entries
   - [ ] The debug log records start and end.
 - **Test plan:** a fake clock backoff test, a 24 hour state test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[x]` the retry backoff after fifteen minutes, the day long state, the never delete a cached item rule and the outage log fields are in `packages/core/src/private-vault/offline-state.ts`.
 - **Arabic and RTL:** The 24 hour state gives the last sync time in the reader's timezone.
 
 ### ENC-436 An outage during the key ceremony
@@ -209,7 +209,7 @@ A local first vault should keep working when the service does not. These entries
   - [ ] The marker clears only after confirmation.
 - **Test plan:** a crash at each step test, an idempotent registration test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no ceremony module exists.
+- **Baseline:** `[x]` the ceremony marker, the restart plan, the per device registration key and the refusal before confirmation are in `packages/core/src/private-vault/ceremony.ts`.
 - **Arabic and RTL:** The message is one Arabic sentence with the retry action as a button.
 
 ### ENC-437 Outage and shared vaults
@@ -239,7 +239,7 @@ A local first vault should keep working when the service does not. These entries
   - [ ] No advice to stop editing.
 - **Test plan:** an offline shared vault fixture test, a resume removal test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no shared vault exists in the tree.
+- **Baseline:** `[~]` the shared item marker, the never up to date rule, the rotation pending row and the never ask a person to stop editing rule are in `packages/core/src/private-vault/offline-state.ts`; no shared vault model exists in the tree to attach them to yet.
 - **Arabic and RTL:** The marker is a short Arabic phrase and the synced time renders in the reader's timezone.
 
 ### ENC-438 Support during an outage
@@ -269,7 +269,7 @@ A local first vault should keep working when the service does not. These entries
   - [ ] The 1 MB cap and the exclusion list exist.
 - **Test plan:** a bundle content test asserting no content fields, a short code mapping test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no support bundle exists.
+- **Baseline:** `[x]` the four bundle fields, the exclusion list, the one megabyte cap, the short code and the script's first line are in `packages/core/src/private-vault/support-bundle.ts`.
 - **Arabic and RTL:** The short code is Latin characters shown left to right inside the Arabic screen.
 
 ### ENC-439 What local first cannot promise during an outage
@@ -299,5 +299,5 @@ A local first vault should keep working when the service does not. These entries
   - [ ] No recovery time is promised.
 - **Test plan:** a copy review of the limits text, an offline state render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[x]` the seven limits, the never lower protection rule and the never promise a recovery time rule are in `packages/core/src/private-vault/offline-state.ts`.
 - **Arabic and RTL:** Each limit is its own Arabic sentence so the list survives translation in order.

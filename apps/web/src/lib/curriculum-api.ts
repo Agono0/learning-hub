@@ -67,11 +67,83 @@ export interface ExamResult {
   certificate: { eligible: boolean; missing: string[] } | null
 }
 
+/**
+ * What the certificate endpoint returns for an issued certificate. The row is what the API sends, so
+ * the lifecycle fields the print sheet reads (state, reissue, expiry) are typed from it rather than
+ * narrowed away: a narrower type only moves the failure into `tsc`.
+ */
 export interface CertificateResponse {
   course: { title: string; emoji: string | null }
   eligible: boolean
   missing: string[]
-  issued: { code: string; issuedAt: string; snapshot: Record<string, unknown> } | null
+  issued: {
+    code: string
+    issuedAt: string
+    snapshot: Record<string, unknown>
+    /** 'issued' or 'revoked'; expiry is read from `expiresAt`, never stored as a state. */
+    state: 'issued' | 'revoked'
+    reissuedAt: string | null
+    /** Null means the certificate does not expire. */
+    expiresAt: string | null
+  } | null
+}
+
+/** One course reading a bank, with how many attempts it has already graded from it (LMS-210). */
+export interface BankReachLine {
+  courseId: string
+  courseTitle: string
+  pinnedVersion: number
+  state: 'current' | 'behind'
+  attempts: number
+}
+
+export interface BankSummary {
+  id: number
+  title: string
+  description: string | null
+  version: number
+  itemCount: number
+  pins: number
+  liveAttempts: number
+  updatedAt: number
+}
+
+export interface BankItemView {
+  key: string
+  exercise: Record<string, unknown>
+  position: number
+  archived: boolean
+  version: number
+}
+
+export interface BankView extends BankSummary {
+  ownerId: string
+  items: BankItemView[]
+  versions: { version: number; note: string | null; createdBy: string; createdAt: number }[]
+  reach: BankReachLine[]
+}
+
+/** The bank version one course reads, and whether the bank has moved past it. */
+export interface CourseBankPin {
+  bankId: number
+  title: string
+  ownerId: string
+  pinnedVersion: number
+  currentVersion: number
+  behind: boolean
+  itemCount: number
+  reach: BankReachLine[]
+  versions: number[]
+}
+
+/** What a save would reach before it is saved: the pre-save list (LMS-210 rule 2). */
+export interface BankEditDecision {
+  refusal: {
+    code: 'marks_awarded'
+    courses: { courseId: string; courseTitle: string; attempts: number }[]
+  } | null
+  reach: BankReachLine[]
+  changesMarks: boolean
 }
 
 /** Inputs of the "Create with AI" wizard (only `topic` is required). */
@@ -97,7 +169,6 @@ export const curriculumApi = {
     id: number,
     body: {
       action: 'start' | 'time' | 'complete' | 'reopen'
-      timeSpentSec?: number
       reflections?: string[]
     },
   ) =>
@@ -129,4 +200,49 @@ export const curriculumApi = {
     ),
   setStageChecks: (stageId: number, checked: boolean[]) =>
     apiSend<{ stage: unknown }>(`/api/curriculum/stages/${stageId}`, 'PATCH', { checked }),
+
+  // Question banks shared between courses (LMS-210).
+  banks: () => apiGet<{ ok: boolean; banks: BankSummary[] }>('/api/curriculum/banks'),
+  createBank: (body: { title: string; description?: string }) =>
+    apiSend<{ ok: boolean; bank: { id: number; version: number } }>(
+      '/api/curriculum/banks',
+      'POST',
+      body,
+    ),
+  bank: (id: number) => apiGet<{ ok: boolean; bank: BankView }>(`/api/curriculum/banks/${id}`),
+  previewBankEdit: (id: number, key: string, exercise: Record<string, unknown>) =>
+    apiSend<{ ok: boolean } & BankEditDecision>(`/api/curriculum/banks/${id}`, 'POST', {
+      action: 'preview',
+      key,
+      exercise,
+    }),
+  addBankItem: (id: number, exercise: Record<string, unknown>) =>
+    apiSend<{ ok: boolean; key: string; version: number }>(`/api/curriculum/banks/${id}`, 'POST', {
+      action: 'add',
+      exercise,
+    }),
+  editBankItem: (id: number, key: string, exercise: Record<string, unknown>) =>
+    apiSend<{ ok: boolean; version: number; reach: BankReachLine[] }>(
+      `/api/curriculum/banks/${id}`,
+      'POST',
+      { action: 'edit', key, exercise },
+    ),
+  removeBankItem: (id: number, key: string) =>
+    apiSend<{ ok: boolean; version: number }>(`/api/curriculum/banks/${id}`, 'POST', {
+      action: 'remove',
+      key,
+    }),
+  courseBank: (courseId: number) =>
+    apiGet<{ ok: boolean; pin: CourseBankPin | null }>(`/api/curriculum/courses/${courseId}/bank`),
+  pinCourseBank: (courseId: number, body: { bankId: number; version?: number }) =>
+    apiSend<{ ok: boolean; pin: CourseBankPin | null }>(
+      `/api/curriculum/courses/${courseId}/bank`,
+      'POST',
+      body,
+    ),
+  unpinCourseBank: (courseId: number) =>
+    apiSend<{ ok: boolean; pin: CourseBankPin | null }>(
+      `/api/curriculum/courses/${courseId}/bank`,
+      'DELETE',
+    ),
 }

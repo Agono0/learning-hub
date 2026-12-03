@@ -13,7 +13,6 @@ import { Bold, FileText, Heading, Link2, List, Pickaxe, Save } from 'lucide-reac
 // subpath import (NOT the barrel) — keeps the client bundle free of the AI/db graph
 import { SUPERTAG_TEMPLATES, cornellLayout } from '@learning-hub/core/notes'
 import type { SupertagKey } from '@learning-hub/core/notes'
-import { createTranslator } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Callout, EmptyState, IconButton, PageHeader, RelatedPanel, Skeleton } from '@/ui'
@@ -34,6 +33,7 @@ import { useNoteEditorSession } from '@/lib/use-note-editor-session'
 import { UnsavedNoteDialog } from '@/components/notes/UnsavedNoteDialog'
 import type { NoteDestination } from '@/lib/note-editor-session'
 import { reportWriteFailure } from '@/lib/write-failure'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface Note {
   id: number
@@ -194,7 +194,7 @@ export default function NotesPage() {
 
   const bullets = useMemo(() => detail?.bullets ?? [], [detail])
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const backlinks = useMemo(() => detail?.backlinks ?? [], [detail])
 
   return (
@@ -240,7 +240,7 @@ export default function NotesPage() {
                 {(list?.notes ?? []).map((n, i) => (
                   <StaggerItem key={n.id} index={i}>
                     <button
-                      className={`w-full rounded-lg px-2 py-1.5 text-left text-sm [@media(pointer:coarse)]:min-h-11 ${activeId === n.id ? 'bg-indigo-600/10 font-medium text-ac-text dark:text-indigo-300' : 'hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)'}`}
+                      className={`w-full rounded-lg px-2 py-1.5 text-start text-sm [@media(pointer:coarse)]:min-h-11 ${activeId === n.id ? 'bg-indigo-600/10 font-medium text-ac-text dark:text-indigo-300' : 'hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2)'}`}
                       disabled={createNote.isPending}
                       onClick={() => editor.requestNavigation({ kind: 'note', id: n.id })}
                     >
@@ -343,7 +343,7 @@ export default function NotesPage() {
                       <Pickaxe className="h-4 w-4 opacity-50" />
                     </IconButton>
                     <select
-                      className="input ml-auto w-40 text-xs"
+                      className="input ms-auto w-40 text-xs"
                       aria-label={t('editor.notes.supertagLabel')}
                       value={supertag}
                       onChange={(e) =>
@@ -443,7 +443,7 @@ export default function NotesPage() {
               {backlinks.map((b) => (
                 <button
                   key={b.fromNoteId}
-                  className="block w-full rounded px-1 py-0.5 text-left text-xs text-indigo-400 hover:underline [@media(pointer:coarse)]:min-h-11"
+                  className="block w-full rounded px-1 py-0.5 text-start text-xs text-indigo-400 hover:underline [@media(pointer:coarse)]:min-h-11"
                   disabled={createNote.isPending}
                   onClick={() => editor.requestNavigation({ kind: 'note', id: b.fromNoteId })}
                 >

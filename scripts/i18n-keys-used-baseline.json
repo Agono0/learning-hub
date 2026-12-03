@@ -1,0 +1,12 @@
+{
+  "_why": "Only test fixtures remain. A translator test builds `k.count`/`k.name`/`k.page`, a catalog test asks for `missing.key`, a pseudo-locale test asks for `no.such.key` - each names its own key on purpose. Every key the product's source asks for is defined in the catalogs. Shrink this list; never grow it without saying why in the commit.",
+  "keys": [
+    "k.count",
+    "k.name",
+    "k.page",
+    "k.plain",
+    "k.wait",
+    "missing.key",
+    "no.such.key"
+  ]
+}

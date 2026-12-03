@@ -13,8 +13,10 @@ import { backOf, elapsedMs, pickCurrent, progressOf } from './quick-review-model
 import type { Grade } from '@learning-hub/core/types'
 import { apiGet, apiSend } from '@/lib/transport'
 import { cx } from '@/ui/cx'
+import { MathText } from '@/ui/MathText'
 import { queryKeys } from '@/lib/query-keys'
 import { reportWriteFailure } from '@/lib/write-failure'
+import { useDashCopy } from '@/lib/dashboard-copy'
 
 export interface QuickReviewWidgetProps {
   className?: string
@@ -37,7 +39,7 @@ interface QuickReviewResponse {
 }
 
 /** Best-effort front text from whatever the audio repo returns per card. */
-function frontOf(card: QuickCard): string {
+function frontOf(card: QuickCard, cardLabel: (id: number) => string): string {
   if (typeof card.front === 'string') return card.front
   if (typeof card.prompt === 'string') return card.prompt
   if (card.content && typeof card.content === 'object') {
@@ -48,8 +50,11 @@ function frontOf(card: QuickCard): string {
     }
     if (typeof c.front === 'string') return c.front
   }
-  return `Card #${card.id}`
+  return cardLabel(card.id)
 }
+
+/** The length the widget names in its title. */
+const QUICK_REVIEW_SECONDS = 60
 
 /**
  * Dashboard micro-review. Grades go through the SAME `/api/review` pipeline
@@ -58,6 +63,7 @@ function frontOf(card: QuickCard): string {
  * calibrated JOL.
  */
 export function QuickReviewWidget({ className }: QuickReviewWidgetProps) {
+  const { c } = useDashCopy()
   const qc = useQueryClient()
   const [gradedIds, setGradedIds] = useState<ReadonlySet<number>>(() => new Set())
   const shownAt = useRef(Date.now())
@@ -110,11 +116,13 @@ export function QuickReviewWidget({ className }: QuickReviewWidgetProps) {
       <div className="flex items-center justify-between">
         <h3 className="flex items-center gap-2 text-sm font-semibold text-neutral-800 dark:text-neutral-100">
           <Timer className="h-4 w-4 text-ac-text" />
-          60-second review
+          {c('dash.quick.title', `${QUICK_REVIEW_SECONDS}-second review`, {
+            seconds: QUICK_REVIEW_SECONDS,
+          })}
         </h3>
         {done > 0 && (
           <span className="text-xs font-bold text-status-success-text dark:text-status-success-text">
-            {done} graded
+            {c('dash.quick.graded', `${done} graded`, { count: done })}
           </span>
         )}
       </div>
@@ -122,26 +130,49 @@ export function QuickReviewWidget({ className }: QuickReviewWidgetProps) {
       {q.isLoading ? (
         <div className="h-20 animate-pulse rounded-lg bg-neutral-200 dark:bg-neutral-800" />
       ) : q.isError ? (
-        <p className="text-xs text-danger-text dark:text-danger-text">Could not load due cards.</p>
+        <p className="text-xs text-danger-text dark:text-danger-text">
+          {c('dash.quick.error', 'Could not load due cards.')}
+        </p>
       ) : cards.length === 0 || !card ? (
         <p className="text-xs text-tertiary dark:text-faint">
           {done > 0
-            ? 'All done for this minute. Check back after your next session.'
-            : 'Nothing due — the queue is clear. Check back after your next session.'}
+            ? c(
+                'dash.quick.allDone',
+                'All done for this minute. Check back after your next session.',
+              )
+            : c(
+                'dash.quick.clear',
+                'Nothing due — the queue is clear. Check back after your next session.',
+              )}
         </p>
       ) : (
         <div className="space-y-3">
           <p className="text-sm font-semibold text-neutral-800 dark:text-neutral-100">
-            {frontOf(card)}
+            <bdi>
+              <MathText
+                text={frontOf(card, (id) => c('dash.quick.cardN', `Card #${id}`, { id }))}
+              />
+            </bdi>
           </p>
           {revealed ? (
             <div className="rounded-lg border border-emerald-500/20 bg-emerald-500/5 p-2 text-xs text-neutral-600 dark:text-secondary">
               <p className="font-medium text-neutral-800 dark:text-neutral-100">
-                {backOf(card) ||
-                  'No answer text on this card. Open it in the full review to see it.'}
+                {backOf(card) ? (
+                  <bdi>
+                    <MathText text={backOf(card) ?? ''} />
+                  </bdi>
+                ) : (
+                  c(
+                    'dash.quick.noAnswer',
+                    'No answer text on this card. Open it in the full review to see it.',
+                  )
+                )}
               </p>
               <p className="mt-1">
-                Grade honestly — this feeds the same FSRS pipeline as a full session.
+                {c(
+                  'dash.quick.gradeHonest',
+                  'Grade honestly — this feeds the same FSRS pipeline as a full session.',
+                )}
               </p>
             </div>
           ) : (
@@ -150,7 +181,7 @@ export function QuickReviewWidget({ className }: QuickReviewWidgetProps) {
               onClick={() => setRevealed(true)}
               className="inline-flex min-h-[36px] items-center [@media(pointer:coarse)]:min-h-11 gap-1.5 rounded-lg border border-neutral-300 px-3 py-1.5 text-xs font-semibold text-tertiary hover:border-indigo-400 dark:border-(--hub-border) dark:text-secondary"
             >
-              <Timer className="h-3.5 w-3.5" /> Try recall, then reveal
+              <Timer className="h-3.5 w-3.5" /> {c('dash.quick.reveal', 'Try recall, then reveal')}
             </button>
           )}
           {revealed && (
@@ -166,7 +197,7 @@ export function QuickReviewWidget({ className }: QuickReviewWidgetProps) {
                 }
                 className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-rose-600/90 px-3 py-2 text-xs font-bold text-white hover:bg-rose-500"
               >
-                <XCircle className="h-4 w-4" /> Missed
+                <XCircle className="h-4 w-4" /> {c('dash.quick.missed', 'Missed')}
               </button>
               <button
                 type="button"
@@ -179,12 +210,16 @@ export function QuickReviewWidget({ className }: QuickReviewWidgetProps) {
                 }
                 className="inline-flex min-h-[44px] items-center justify-center gap-1.5 rounded-xl bg-emerald-600/90 px-3 py-2 text-xs font-bold text-white hover:bg-emerald-500"
               >
-                <CheckCircle2 className="h-4 w-4" /> Recalled
+                <CheckCircle2 className="h-4 w-4" /> {c('dash.quick.recalled', 'Recalled')}
               </button>
             </div>
           )}
-          <p className="text-[11px] text-faint">
-            card {progress.position} of {progress.total} · grades run the standard review pipeline
+          <p className="text-11 text-faint">
+            {c(
+              'dash.quick.position',
+              `card ${progress.position} of ${progress.total} · grades run the standard review pipeline`,
+              { position: progress.position, total: progress.total },
+            )}
           </p>
         </div>
       )}

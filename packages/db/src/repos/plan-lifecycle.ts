@@ -28,8 +28,13 @@ import {
   parseVersionRow,
   type LimitVersion,
 } from '@learning-hub/core/plans'
-import { decideWarnings, type WarningDecision } from '@learning-hub/core/usage'
-import { UNLIMITED } from '@learning-hub/core/plans'
+// `limitWarnings` is also the name of the drizzle table below, so the core reader is
+// imported under a distinct name.
+import {
+  limitWarnings as readLimitWarnings,
+  resetThresholds,
+  type LimitWarning,
+} from '@learning-hub/core/usage'
 import { getDb, type LearningHubDB } from '../index'
 import { ValidationError } from '../review-service'
 import {
@@ -134,6 +139,12 @@ export function listVersionedLimitKeys(opts: { db?: LearningHubDB } = {}): strin
   return [...new Set(rows.map((row) => row.key))].sort()
 }
 
+/** What one metering pass decided: the warning that fired, and the shares it reset. */
+export interface MeterWarningDecision {
+  fire: LimitWarning | null
+  resetShares: number[]
+}
+
 /**
  * Evaluate the warning thresholds for a just-written meter value and persist
  * the outcome (LMT-001 rule 6: called from the metering path only). Returns
@@ -150,13 +161,22 @@ export function evaluateWarningsForMeter(
     now?: string
   },
   opts: { db?: LearningHubDB } = {},
-): WarningDecision {
+): MeterWarningDecision {
   const db = opts.db ?? getDb()
   const workspaceId = input.workspaceId ?? LOCAL_WORKSPACE_ID
   const now = input.now ?? new Date().toISOString()
   const entitlements = resolveWorkspaceEntitlements(workspaceId, { db })
   const limitValue = entitlements.set.limits[input.limitKey]
-  const alreadyFired = db
+  // The resolved set carries Infinity for unlimited, which the reading models as a
+  // null limit (rule 3: an unlimited limit never warns). An unknown key warns about
+  // nothing for the same reason.
+  const reading = {
+    limitKey: input.limitKey,
+    count: input.usage,
+    limit:
+      limitValue === undefined || limitValue === Number.POSITIVE_INFINITY ? null : limitValue,
+  }
+  const fired = db
     .select({ share: limitWarnings.share })
     .from(limitWarnings)
     .where(
@@ -167,32 +187,31 @@ export function evaluateWarningsForMeter(
       ),
     )
     .all()
-    .map((row) => row.share)
-  const decision = decideWarnings({
-    limitKey: input.limitKey,
-    usage: input.usage,
-    // Resolved sets carry Infinity for unlimited; the storage-level check
-    // wants the named sentinel. An unknown key warns about nothing (rule 3).
-    limitValue:
-      limitValue === undefined || limitValue === Number.POSITIVE_INFINITY ? UNLIMITED : limitValue,
-    alreadyFired,
-  })
+    .map((row) => ({ periodId: input.cycle, limitKey: input.limitKey, threshold: row.share }))
+  const warning =
+    readLimitWarnings({ reading, periodId: input.cycle, alreadyFired: fired })[0] ?? null
+  // Rule 4: the shares usage has dropped back below reset for the cycle. The core
+  // helper returns the rows that stay fired; the rest are the ones to clear.
+  const kept = new Set(
+    resetThresholds({ reading, periodId: input.cycle, fired }).map((row) => row.threshold),
+  )
+  const resetShares = fired.map((row) => row.threshold).filter((share) => !kept.has(share))
   db.transaction((tx) => {
-    if (decision.fire) {
+    if (warning && reading.limit !== null) {
       tx.insert(limitWarnings)
         .values({
           workspaceId,
           limitKey: input.limitKey,
-          share: decision.fire.threshold.share,
+          share: warning.threshold,
           cycle: input.cycle,
-          usage: decision.fire.usage,
-          limitValue: decision.fire.limit,
+          usage: input.usage,
+          limitValue: reading.limit,
           firedAt: now,
         })
         .onConflictDoNothing()
         .run()
     }
-    for (const share of decision.resetShares) {
+    for (const share of resetShares) {
       tx.delete(limitWarnings)
         .where(
           and(
@@ -205,7 +224,7 @@ export function evaluateWarningsForMeter(
         .run()
     }
   })
-  return decision
+  return { fire: warning, resetShares }
 }
 
 /** The fired warnings for a cycle (the banner's data source, LMT-002). */

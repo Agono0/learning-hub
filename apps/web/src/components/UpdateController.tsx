@@ -25,8 +25,7 @@
  * SSR-safe: all native work lives in effects; `renderToString` yields null.
  */
 import { updateFailureText, type UpdateFailureKind } from '@/platform/update-errors'
-import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { createTranslator } from '@learning-hub/core'
+import React, { useEffect, useRef, useState } from 'react'
 import { useStoredSetting } from '@/lib/settings-store'
 import { pickAndroidPackage, pickPatch, type UpdateManifest } from '@learning-hub/core/update'
 import { isTauri } from '@/lib/transport'
@@ -50,6 +49,7 @@ import {
 } from '@/platform/updater'
 import { reportError } from '@/lib/telemetry'
 import { Callout } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** An honest, transient status line shown under the banner (consent / errors). */
 interface Notice {
@@ -59,7 +59,7 @@ interface Notice {
 
 export function UpdateController(): React.ReactElement | null {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const [offer, setOffer] = useState<UpdateOffer | null>(null)
   const [dismissed, setDismissed] = useState(false)
   const [applying, setApplying] = useState(false)

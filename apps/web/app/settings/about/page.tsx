@@ -1,0 +1,28 @@
+'use client'
+
+/**
+ * Settings > About and credits (AMB-950 rule 6). Reads the shipped credits
+ * file, `public/credits.json`, which `npm run check:assets` keeps in step with
+ * the files that ship and with the lockfile.
+ */
+
+import Link from 'next/link'
+import { createTranslator } from '@learning-hub/core'
+import { AboutCredits, type CreditsData } from '@/components/settings/AboutCredits'
+import { useStoredSetting } from '@/lib/settings-store'
+import credits from '../../../public/credits.json'
+
+export default function AboutPage() {
+  const locale = useStoredSetting<string>('language.locale')
+  const { t, dir } = createTranslator(locale)
+  return (
+    <div dir={dir}>
+      <div className="mx-auto max-w-2xl px-4 pt-4 sm:px-6">
+        <Link href="/settings" className="text-sm text-ac-text underline">
+          {t('about.back')}
+        </Link>
+      </div>
+      <AboutCredits data={credits as unknown as CreditsData} locale={locale} t={t} />
+    </div>
+  )
+}

@@ -17,7 +17,6 @@
 import { useConfirm } from '@/components/ui/use-confirm'
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import {
-  createTranslator,
   dayKey,
   endedEarly,
   exportHistoryTable,
@@ -29,6 +28,7 @@ import {
 } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
 import { reportWriteFailure } from '@/lib/write-failure'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 type Row = FocusSessionRecord & { deletedAt?: string | null }
 
@@ -38,7 +38,7 @@ function minutesOf(seconds: number): number {
 }
 
 export function SessionHistory({ locale }: { locale: string }) {
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const { ask, confirmDialog } = useConfirm()
   const [rows, setRows] = useState<Row[]>([])
   const [today, setToday] = useState<string | null>(null)

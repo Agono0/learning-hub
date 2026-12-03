@@ -20,7 +20,7 @@
 import { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { CalendarDays, Pencil, Plus, Trash2 } from 'lucide-react'
-import { createTranslator, type MessageParams } from '@learning-hub/core'
+import { type MessageParams } from '@learning-hub/core'
 import {
   validateAcademicCalendar,
   validateExamDate,
@@ -47,6 +47,7 @@ import {
   Skeleton,
   TextField,
 } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface DatesResponse {
   dates: Array<ExamDate & { daysLeft: number | null; countdownZone: string }>
@@ -118,7 +119,7 @@ function countdownText(daysLeft: number, t: (k: string, v?: MessageParams) => st
 export function ExamDatesStudio() {
   const qc = useQueryClient()
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const arabicUi = locale.startsWith('ar')
 
   // The reader's own zone anchors every countdown that pins none (ARE-082 rule 1).

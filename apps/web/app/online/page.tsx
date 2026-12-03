@@ -3,12 +3,7 @@
 import { SharedTimerChip } from '@/components/ambient/SharedTimerChip'
 import { timerFromRoom, timerRefusalKey } from '@/lib/shared-timer-view'
 import { canControlTimer } from '@learning-hub/core/ambient/shared-timer'
-import {
-  createTranslator,
-  formatDate,
-  formatNumber,
-  formatTime,
-} from '@learning-hub/core/i18n/index'
+import { formatDate, formatNumber, formatTime } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import React from 'react'
 
@@ -77,6 +72,10 @@ import { GuildWaitlistPanel } from '@/components/GuildWaitlistPanel'
 import { GuildJoinRequestsPanel } from '@/components/GuildJoinRequestsPanel'
 import { SafeguardingPanel } from '@/components/SafeguardingPanel'
 import { TutorSessionsPanel } from '@/components/TutorSessionsPanel'
+import { TutorAttendancePanel } from '@/components/TutorAttendancePanel'
+import { TutorCounterPanel } from '@/components/TutorCounterPanel'
+import { TutorStatementsNote } from '@/components/TutorStatementsNote'
+import { TutorLifecyclePanel } from '@/components/TutorLifecyclePanel'
 import { GuildReportsPanel } from '@/components/GuildReportsPanel'
 import { TutorRequestsPanel } from '@/components/TutorRequestsPanel'
 import { ModerationLogPanel } from '@/components/ModerationLogPanel'
@@ -101,6 +100,7 @@ import { SubjectReportPanel } from '@/components/SubjectReportPanel'
 import { CopyrightPanel } from '@/components/CopyrightPanel'
 import { queryKeys } from '@/lib/query-keys'
 import { reportWriteFailure } from '@/lib/write-failure'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 type OnlineTab = 'rooms' | 'raids' | 'guilds' | 'library' | 'buddies'
 
@@ -207,7 +207,7 @@ function StudyRoomsSection({ identity }: { identity?: IdentityResponse['identity
   const [serverOffsetMs, setServerOffsetMs] = useState(0)
   const [timerNotice, setTimerNotice] = useState<string | null>(null)
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
 
   const createRoomMutation = useMutation({
     mutationFn: (data: { title: string; pomodoroWorkMinutes: number }) =>
@@ -1200,6 +1200,7 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
   const [description, setDescription] = useState('')
   const [showCreate, setShowCreate] = useState(false)
   const locale = useStoredSetting<string>('language.locale')
+  const { t } = useAppTranslator(locale)
 
   const guildsQuery = useQuery<{ ok: boolean; guilds: GuildItem[] }>({
     queryKey: ['guilds-list'],
@@ -1369,8 +1370,8 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
                 )}
 
                 <div className="mt-3 flex items-center justify-between text-xs text-tertiary">
-                  <span>{formatNumber(g.totalXp, locale)} Total XP</span>
-                  <span className="text-ac-text">View Roster →</span>
+                  <span>{t('rooms.guild.totalXp', { xp: formatNumber(g.totalXp, locale) })}</span>
+                  <span className="text-ac-text">{t('rooms.guild.viewRoster')}</span>
                 </div>
               </div>
             ))}
@@ -1422,9 +1423,16 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
         )}
       />
 
+      <TutorStatementsNote />
+      <TutorLifecyclePanel alias={identity?.alias || 'Learner'} />
+
       <TutorsPanel alias={identity?.alias || 'Learner'} />
 
       <TutorSessionsPanel alias={identity?.alias || 'Learner'} />
+
+      <TutorAttendancePanel alias={identity?.alias || 'Learner'} />
+
+      <TutorCounterPanel alias={identity?.alias || 'Learner'} />
 
       <SafeguardingPanel alias={identity?.alias || 'Learner'} />
 
@@ -1473,7 +1481,11 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
         )}
       />
 
-      <SubjectReportPanel guildId={selectedGuildId} alias={identity?.alias || 'Learner'} />
+      <SubjectReportPanel
+        guildId={selectedGuildId}
+        alias={identity?.alias || 'Learner'}
+        locale={locale}
+      />
 
       <PresencePanel
         guildId={selectedGuildId}
@@ -1577,7 +1589,7 @@ function GuildsSection({ identity }: { identity?: IdentityResponse['identity'] }
                     </span>
                   </div>
                   <span className="font-mono text-xs text-ac-text">
-                    {formatNumber(m.xpContributed, locale)} XP
+                    {t('rooms.guild.memberXp', { xp: formatNumber(m.xpContributed, locale) })}
                   </span>
                 </div>
               ))}

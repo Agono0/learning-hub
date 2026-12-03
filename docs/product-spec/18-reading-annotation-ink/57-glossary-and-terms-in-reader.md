@@ -1,6 +1,6 @@
 # 18.57 Glossary and terms in the reader
 
-Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. These entries cover user kept term lists and definitions linked to text. Core reading is 18.4.
+Header: repo checked at commit 37105ab. Built in `feat/L7j`: `packages/core/src/terms/` with the eight entries' pure functions and 35 tests. No screen, no route and no table yet; those wait on the migration and the reading UI head. Template: `../00-entry-template.md`. These entries cover user kept term lists and definitions linked to text. Core reading is 18.4.
 
 ### TXM-001 Term list per document
 
@@ -19,10 +19,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Dependencies:** ANN-001
 - **Acceptance:**
   - [ ] Term saved with anchor.
-- **Test plan:** Unit.
+- **Test plan:** Unit, `packages/core/tests/terms-list.test.ts`, `describe('TXM-001 term list')`: add with an anchor, add twice is one term and never overwrites a definition, same spelling in two documents is two terms, edit touches only that term, deleting a term drops the links that pointed at it, filter by document and course, Arabic variants sort beside their own spelling.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
-- **Arabic and RTL:** no direction-specific behavior.
+- **Baseline:** `[x]` the term list, its anchors, per document and per course filtering and the sort. `[ ]` the list screen itself, and the term rows in the database, wait on the migration and the reading UI head.
+- **Arabic and RTL:** matching folds Arabic diacritics, alef and ya variants and ta marbuta through the shared `normalizeArabic`, so a term typed without diacritics underlines the word written with them, and the offsets point at the original text.
 
 ### TXM-002 Term highlighting in text
 
@@ -41,10 +41,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Dependencies:** TXM-001
 - **Acceptance:**
   - [ ] Underline toggles.
-- **Test plan:** UI test.
+- **Test plan:** Unit, `packages/core/tests/terms-find.test.ts`, `describe('TXM-002 term highlighting')`: hits point at the original offsets, Arabic with diacritics matches a term without them, the longer term wins where two overlap, the match cap holds, a one letter term is ignored, empty text or no terms returns nothing.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
-- **Arabic and RTL:** no direction-specific behavior.
+- **Baseline:** `[x]` the matching, the offsets, the Arabic folding and the cap. `[ ]` the underline style and the tap to see panel are UI, and land with the reading UI head.
+- **Arabic and RTL:** matching folds Arabic diacritics, alef and ya variants and ta marbuta through the shared `normalizeArabic`, so a term typed without diacritics underlines the word written with them, and the offsets point at the original text.
 
 ### TXM-003 Look up in system dictionary
 
@@ -63,10 +63,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Dependencies:** TXM-001
 - **Acceptance:**
   - [ ] Look up opens.
-- **Test plan:** Manual.
+- **Test plan:** Unit, `packages/core/tests/terms-find.test.ts`, `describe('TXM-003 dictionary lookup')`: a lookup is planned in the chosen language, and a platform with no dictionary gets the fallback status instead of a blank panel.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
-- **Arabic and RTL:** no direction-specific behavior.
+- **Baseline:** `[x]` the lookup plan and its fallback. `[ ]` the platform dictionary call itself is a client capability; the fallback message needs EN and AR strings with the reading UI head.
+- **Arabic and RTL:** matching folds Arabic diacritics, alef and ya variants and ta marbuta through the shared `normalizeArabic`, so a term typed without diacritics underlines the word written with them, and the offsets point at the original text.
 
 ### TXM-004 Course glossary
 
@@ -85,10 +85,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Dependencies:** TXM-001
 - **Acceptance:**
   - [ ] Merged list shows sources.
-- **Test plan:** Unit.
+- **Test plan:** Unit, `packages/core/tests/terms-glossary.test.ts`, `describe('TXM-004 course glossary')`: one term from two documents merges with both sources kept, two definitions are listed as a conflict, an empty definition is not a conflict, entries sort by the folded key.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
-- **Arabic and RTL:** no direction-specific behavior.
+- **Baseline:** `[x]` the merge, the sources, the conflict list and the sort. `[ ]` the glossary screen and its export control are UI.
+- **Arabic and RTL:** matching folds Arabic diacritics, alef and ya variants and ta marbuta through the shared `normalizeArabic`, so a term typed without diacritics underlines the word written with them, and the offsets point at the original text.
 
 ### TXM-005 Term cards for review
 
@@ -107,10 +107,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Dependencies:** RCV-001
 - **Acceptance:**
   - [ ] Card created.
-- **Test plan:** Unit.
+- **Test plan:** Unit, `packages/core/tests/terms-glossary.test.ts`, `describe('TXM-005 term cards')`: a term with a definition makes a front/back card, and a term with no definition is skipped and named.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
-- **Arabic and RTL:** no direction-specific behavior.
+- **Baseline:** `[x]` the card mapping and the refusal of an empty back. `[ ]` creating the card in the review deck is the RCV path, not built here.
+- **Arabic and RTL:** matching folds Arabic diacritics, alef and ya variants and ta marbuta through the shared `normalizeArabic`, so a term typed without diacritics underlines the word written with them, and the offsets point at the original text.
 
 ### TXM-006 Term links between entries
 
@@ -129,10 +129,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Dependencies:** TXM-001
 - **Acceptance:**
   - [ ] Two way links.
-- **Test plan:** Unit.
+- **Test plan:** Unit, `packages/core/tests/terms-list.test.ts`, `describe('TXM-006 term links')`: links go both ways, a self link and a link to a missing term are refused with a reason, unlinking clears both sides, a link whose target is gone is reported as broken.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
-- **Arabic and RTL:** no direction-specific behavior.
+- **Baseline:** `[x]` two way links, the refusals and broken link detection. `[ ]` the list view and the keyboard path are UI.
+- **Arabic and RTL:** matching folds Arabic diacritics, alef and ya variants and ta marbuta through the shared `normalizeArabic`, so a term typed without diacritics underlines the word written with them, and the offsets point at the original text.
 
 ### TXM-007 Import and export terms
 
@@ -151,10 +151,10 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Dependencies:** SPT-003
 - **Acceptance:**
   - [ ] Round trip.
-- **Test plan:** Unit.
+- **Test plan:** Unit, `packages/core/tests/terms-glossary.test.ts`, `describe('TXM-007 term CSV')`: a round trip keeps every field including commas and quotes, a byte order mark is stripped, a file with no header row imports, a row with no term is an error with its row number, and Arabic survives the round trip.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
-- **Arabic and RTL:** no direction-specific behavior.
+- **Baseline:** `[x]` export, import, quoting, the byte order mark, the header row and the row errors. `[ ]` the import and export controls are UI.
+- **Arabic and RTL:** matching folds Arabic diacritics, alef and ya variants and ta marbuta through the shared `normalizeArabic`, so a term typed without diacritics underlines the word written with them, and the offsets point at the original text.
 
 ### TXM-008 Term search and filters
 
@@ -173,7 +173,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
 - **Dependencies:** TXM-001
 - **Acceptance:**
   - [ ] Filters combine.
-- **Test plan:** Unit.
+- **Test plan:** Unit, `packages/core/tests/terms-find.test.ts`, `describe('TXM-008 term search and filters')`: filters combine, the search covers the term and the definition, Arabic matches without its diacritics, and the counts follow the filtered set.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
-- **Arabic and RTL:** no direction-specific behavior.
+- **Baseline:** `[x]` the filters, the Arabic search and the counts. `[ ]` the search field and the keyboard path are UI.
+- **Arabic and RTL:** matching folds Arabic diacritics, alef and ya variants and ta marbuta through the shared `normalizeArabic`, so a term typed without diacritics underlines the word written with them, and the offsets point at the original text.

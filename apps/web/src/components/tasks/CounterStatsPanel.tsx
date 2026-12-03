@@ -94,7 +94,7 @@ export function CounterStatsPanel({
             <div className="min-w-0 flex-1">
               <p className="truncate text-sm text-neutral-700 dark:text-neutral-200">
                 <Flame
-                  className={`mr-1 inline size-3.5 ${streak.current > 0 ? 'text-status-warning-text' : 'text-tertiary'}`}
+                  className={`me-1 inline size-3.5 ${streak.current > 0 ? 'text-status-warning-text' : 'text-tertiary'}`}
                   aria-hidden
                 />
                 {c.label}

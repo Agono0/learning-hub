@@ -126,13 +126,14 @@ export const POST = withRoute(async (req: Request) => {
     // Rule 7: mastery/Elo writes go through the ONE canonical path
     // (packages/db/src/mastery-service.ts) — the handler owns no grading math.
     // Async reads resolve before the (strictly synchronous) transaction.
-    // One read for every card in the paper. A per-result lookup made a 60-question
-    // submit sixty sequential queries on the write path the person is waiting on.
+    // One query for every card on the paper. Asking per result made a 40-question
+    // exam 40 round trips; the ids are already in hand, so they belong in one IN list.
     const wantedIds = [...new Set(results.map((r) => r.cardId))]
-    const cardRows = wantedIds.length
-      ? await db.select().from(cards).where(inArray(cards.id, wantedIds))
-      : []
-    const cardsById = new Map(cardRows.map((card) => [card.id, card]))
+    const cardsById = new Map<number, typeof cards.$inferSelect>()
+    if (wantedIds.length > 0) {
+      const rows = await db.select().from(cards).where(inArray(cards.id, wantedIds))
+      for (const card of rows) cardsById.set(card.id, card)
+    }
     const graded = withTransaction((tx) => {
       const out: { cardId: number; skillId: number | null; pKnownAfter: number }[] = []
       for (const r of results) {
