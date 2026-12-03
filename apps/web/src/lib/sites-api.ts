@@ -204,6 +204,8 @@ export const sitesApi = {
       title: string
       description: string
       mode: 'view' | 'play' | 'edit'
+      /** Required to switch from edit to view (SIT-002 rule 5). */
+      confirmSwitchToView: boolean
       indexable: boolean
       wiki: boolean
       editors: string[]
