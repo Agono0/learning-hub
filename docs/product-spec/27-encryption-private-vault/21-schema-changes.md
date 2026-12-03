@@ -27,7 +27,7 @@ A local database that holds ciphertext still needs migrations. These entries cov
   - [ ] The no-payload-migration test exists.
 - **Test plan:** the test in CI, manual script (read the migration list).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no payload version handling.
+- **Baseline:** `[ ]` not built: the vault has no payload version. The only payload version in the tree is `INK_PAYLOAD_VERSION` at `packages/core/src/ink/index.ts:34`, which is the ink format and unrelated. Migrations live in `packages/db/src/migrations/` (231 files) and are plaintext schema steps, so there is no second kind of change for the rule to distinguish.
 - **Arabic and RTL:** No interface text.
 
 ### ENC-201 Adding a plaintext column beside ciphertext
@@ -55,7 +55,7 @@ A local database that holds ciphertext still needs migrations. These entries cov
   - [ ] The column test exists.
 - **Test plan:** the column test in CI, manual script (add a column and watch the test fail).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no column test.
+- **Baseline:** `[~]` half built: the list and the finder exist (`PLAINTEXT_COLUMN_NAMES` at `packages/core/src/vault/metadata.ts:32`, `findPlaintextColumns` at `:47`) and a test covers them at `packages/core/tests/vault-metadata.test.ts:50`. What is missing is the test over the real schema: the existing test hands the finder a hand written column list, so a new column added to `packages/db/src/schema.ts` would not be caught.
 - **Arabic and RTL:** No interface text.
 
 ### ENC-202 Bumping the payload version
@@ -83,7 +83,7 @@ A local database that holds ciphertext still needs migrations. These entries cov
   - [ ] The mixed-version test exists.
 - **Test plan:** the mixed test in CI, manual script (open a version N-1 fixture and edit it).
 - **Sources:** our design.
-- **Baseline:** `[ ]` one payload version today.
+- **Baseline:** `[ ]` not built: one payload version is not one version, it is none. Nothing in the vault payload carries a version field, so there is no previous reader to keep and no new version to write.
 - **Arabic and RTL:** No interface text.
 
 ### ENC-203 Migrating the key derivation on a local database
@@ -111,7 +111,7 @@ A local database that holds ciphertext still needs migrations. These entries cov
   - [ ] The four interruption tests exist.
 - **Test plan:** the interruption tests in CI, manual script (raise the parameter count and unlock).
 - **Sources:** our design; the iteration bounds in `packages/core/src/sync-crypto.ts` are the values this upgrade moves between.
-- **Baseline:** `[ ]` no upgrade path.
+- **Baseline:** `[~]` built for the key ring and not for a database record: `isOutdated` at `packages/core/src/private-vault/key-ring.ts:366`, `upgradeOffer` at `:377` and `upgradePassphraseSlot` at `:395` rewrite a slot only after `verifySlot` at `:354` decrypts it with the old parameters, and the cost is capped by `MAX_ITERATIONS` at `:22`. What does not exist is the local database KDF record this entry describes, because the parameters live on the slot (`WrappedSlot.iterations` at `:28`) and not on a database, so an interrupted upgrade is a slot that was never replaced rather than a record to repair.
 - **Arabic and RTL:** The one-time line is one Arabic sentence.
 
 ### ENC-204 Migrating while the vault is locked
@@ -139,7 +139,7 @@ A local database that holds ciphertext still needs migrations. These entries cov
   - [ ] The 100 item test exists.
 - **Test plan:** the queue test in CI, manual script (queue items and restart).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no queue.
+- **Baseline:** `[ ]` not built: there is no queue and nothing waits for an unlock. The unlock paths are `unlockWithPassphrase` at `packages/core/src/private-vault/key-ring.ts:233` and `unlockWithRecovery` at `:244`, and neither queues work.
 - **Arabic and RTL:** The pending count uses the Arabic plural form.
 
 ### ENC-205 A migration that fails
@@ -167,7 +167,7 @@ A local database that holds ciphertext still needs migrations. These entries cov
   - [ ] The forced-failure tests exist.
 - **Test plan:** the forced-failure tests in CI, manual script (corrupt a fixture payload).
 - **Sources:** our design.
-- **Baseline:** `[ ]` migrations exist but are not all transactional.
+- **Baseline:** `[~]` the plaintext half is built and the payload half is not: `runMigrations` in `packages/db/src/migrations/runner.ts` runs each migration in its own `BEGIN IMMEDIATE` transaction together with its bookkeeping row (`:111-119`), so a crash cannot record a half applied step and two writers serialize on the write lock. What is missing is the payload upgrade the entry also describes, which needs the payload version that does not exist.
 - **Arabic and RTL:** The support link label is two Arabic words.
 
 ### ENC-206 Restoring an old backup into a new app version
@@ -195,7 +195,7 @@ A local database that holds ciphertext still needs migrations. These entries cov
   - [ ] The old-fixture test exists.
 - **Test plan:** the fixture test in CI, manual script (restore an old backup).
 - **Sources:** our design.
-- **Baseline:** `[ ]` one version today.
+- **Baseline:** `[ ]` not built: with no payload version there is nothing to upgrade lazily on restore, and a restore has no version step to run.
 - **Arabic and RTL:** The minimum-version message names a version number and one Arabic sentence.
 
 ### ENC-207 Integrity check after a migration
@@ -223,7 +223,7 @@ A local database that holds ciphertext still needs migrations. These entries cov
   - [ ] The corruption test exists.
 - **Test plan:** the corruption test in CI, manual script (run a migration and read the record).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no integrity check.
+- **Baseline:** `[ ]` not built: there is no integrity check in `packages/core/src/vault/` and no stored item hash to compare a sample against.
 - **Arabic and RTL:** The blocking screen is Arabic with the count and one action.
 
 ### ENC-208 The migration list is reviewed with the payload rules
@@ -251,7 +251,7 @@ A local database that holds ciphertext still needs migrations. These entries cov
   - [ ] A script prints the migration kinds.
 - **Test plan:** the documentation test in CI, manual script (add a migration and watch the test).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no review step.
+- **Baseline:** `[ ]` not built: the pull request template has the migration line at `.github/pull_request_template.md:32` and no payload review step, and nothing under `docs/product-spec/tests/` reads migrations.
 - **Arabic and RTL:** No interface text.
 
 ### ENC-209 Undoing a payload version bump
@@ -279,5 +279,5 @@ A local database that holds ciphertext still needs migrations. These entries cov
   - [ ] The revert test exists.
 - **Test plan:** the revert test in CI, manual script (revert and read a new-version payload).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no revert path.
+- **Baseline:** `[ ]` not built: with no payload version there is no bump to revert, so the point after which a revert becomes data loss cannot exist yet.
 - **Arabic and RTL:** No interface text.

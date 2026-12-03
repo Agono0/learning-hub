@@ -141,3 +141,89 @@ describe('items, periods and the total', () => {
     })
   })
 })
+
+/**
+ * LMS-008 says "Grading periods can limit what counts" and stops there: it does not say what a
+ * course with periods but no item placed in one should total. `gradebookOf` falls back to every
+ * item in that case. These two tests pin what ships today so a change to either case is a
+ * decision somebody made, not a side effect of touching the totals.
+ */
+describe('grading periods and what counts', () => {
+  let suffix = 0
+
+  function marked(course: number, title: string, pointsMax: number, released: number): number {
+    const now = Date.now()
+    suffix += 1
+    const assignmentId = db
+      .insert(schema.assignments)
+      .values({
+        courseId: course,
+        title,
+        dueAt: now + 3_600_000,
+        zone: 'Africa/Cairo',
+        pointsMax,
+        state: 'published',
+        createdAt: now,
+        updatedAt: now,
+      })
+      .returning({ id: schema.assignments.id })
+      .all()[0]!.id
+    const submissionId = db
+      .insert(schema.submissions)
+      .values({
+        assignmentId,
+        userId: 'default',
+        kind: 'text',
+        text: 'notes',
+        files: [],
+        checksum: `${suffix.toString(16).padStart(2, '0')}`.repeat(32),
+        reference: `MN34-QP${suffix.toString().padStart(2, '0')}`,
+        submittedAt: now,
+        versionNo: 1,
+      })
+      .returning({ id: schema.submissions.id })
+      .all()[0]!.id
+    db.insert(schema.attemptMarks)
+      .values({
+        submissionId,
+        rawValue: released,
+        releasedValue: released,
+        releasedAt: now,
+        releasedBy: 'teacher',
+      })
+      .run()
+    return assignmentId
+  }
+
+  function courseWith(title: string): { course: number; placed: number; unplaced: number } {
+    const trackId = db.select().from(schema.tracks).all()[0]!.id
+    const course = db
+      .insert(schema.courses)
+      .values({ trackId, title })
+      .returning({ id: schema.courses.id })
+      .all()[0]!.id
+    return {
+      course,
+      placed: marked(course, 'Placed', 10, 8),
+      unplaced: marked(course, 'Unplaced', 20, 20),
+    }
+  }
+
+  it('leaves an unplaced item out once another item sits in a period', () => {
+    const { course, placed } = courseWith('Periods, one placed')
+    gb.setPeriods(course, [{ label: 'Term 1', from: 0, to: 100 }], 'teacher')
+    const periodId = gb.periodsOf(course)[0]!.id
+    gb.setItem(course, { assignmentId: placed, periodId }, 'teacher')
+    const view = gb.gradebookOf(course)
+    expect(view.items).toHaveLength(2)
+    expect(view.total.uncategorised).toMatchObject({ earned: 8, maximum: 10, percent: 80 })
+  })
+
+  it('totals every item when periods exist and no item is placed in one', () => {
+    const { course } = courseWith('Periods, none placed')
+    gb.setPeriods(course, [{ label: 'Term 1', from: 0, to: 100 }], 'teacher')
+    const view = gb.gradebookOf(course)
+    expect(view.items).toHaveLength(2)
+    expect(view.total.uncategorised).toMatchObject({ earned: 28, maximum: 30, percent: 93.3 })
+  })
+})

@@ -1,19 +1,25 @@
 import { calendarDay } from '@/lib/query-params'
 import { z } from 'zod'
 import { deleteJournalEntry, listJournalEntries, upsertJournalEntry } from '@learning-hub/db'
-import { dayKey, journalDateWindowError, validateJournalEntry } from '@learning-hub/core'
+import {
+  JOURNAL_BACKDATE_WINDOW_DAYS,
+  dayKey,
+  journalDateWindowError,
+  validateJournalEntry,
+} from '@learning-hub/core'
 import { jsonError, readJson, tzOffsetFromQuery, tzOffsetSchema, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 
 /** GET /api/journal?from=YYYY-MM-DD&to=YYYY-MM-DD&tzOffset=N — entries in range (default: today). */
-export async function GET(req: Request) {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const url = new URL(req.url)
   const tz = tzOffsetFromQuery(req)
   const from = url.searchParams.get('from') ?? dayKey(new Date(), tz)
   const to = url.searchParams.get('to') ?? from
   const rows = listJournalEntries({ from, to })
   return Response.json({ entries: rows, from, to })
-}
+})
 
 const postJournalSchema = z.object({
   date: calendarDay.optional(),
@@ -44,10 +50,11 @@ export const POST = withRoute(async (req: Request) => {
   const today = dayKey(new Date(), body.tzOffset)
   const windowError = journalDateWindowError(date, today)
   if (windowError) {
+    // The window lives in one constant; the sentence reads it rather than repeating the number.
     const message =
       windowError === 'future'
         ? 'You cannot write a journal entry for a future day.'
-        : 'Journal entries can be written up to 7 days back.'
+        : `Journal entries can be written up to ${JOURNAL_BACKDATE_WINDOW_DAYS} days back.`
     return Response.json({ error: message, code: `journal.date.${windowError}` }, { status: 400 })
   }
 
