@@ -353,6 +353,11 @@ export const en: Record<string, string> = {
   'l6.importUndo.errGeneric': 'Could not undo the import. Try again in a moment.',
   'l6.importUndo.loadError': 'Could not check this import. Try again in a moment.',
   'l6.importUndo.retry': 'Try again',
+  'l6.cite.format.plain': 'Plain',
+  'l6.cite.format.apaLike': 'APA-like',
+  'l6.cite.format.mlaLike': 'MLA-like',
+  'l6.meta.detected': 'Detected',
+}
   // 18.16 shelf state, filters and sort (SHE-002 to SHE-005).
   'l6.shelf.state.unread': 'Unread',
   'l6.shelf.state.reading': 'Reading',
@@ -366,7 +371,6 @@ export const en: Record<string, string> = {
   'l6.shelf.sort.title': 'Title',
   'l6.shelf.sort.progress': 'Progress',
   'l6.shelf.sort.size': 'Length',
-}
   // Import preview before writing (spec 17.70 IRS-003)
   'l6.importPreview.title': 'Check before importing',
   'l6.importPreview.file': 'File: {name}',
@@ -644,7 +648,6 @@ export const en: Record<string, string> = {
   'l6.guest.signInNote': 'A guest session leaves nothing behind on this device.',
   'l6.guest.start': 'Read as a guest',
   'l6.guest.signOut': 'Sign out of guest',
-
   'l6.chunks.gap': 'Pages {from} to {to} are not in any part.',
   'l6.chunks.overdue': '{count} parts are past their day, the first from {dayKey}.',
   'l6.chunks.reminder': 'Reading part due {dayKey}',
@@ -698,7 +701,6 @@ export const en: Record<string, string> = {
   'l6.reader.finish.reading': 'Reading',
   'l6.reader.home.continue': 'Continue reading',
   'l6.reader.conflict.choice': 'Two places in this document. Where do you want to go?',
-}
 export const ar: Record<string, string> = {
   'l6.inboxEmpty.filtered.title': 'لا شيء يطابق عوامل التصفية هذه.',
   'l6.inboxEmpty.filtered.body': 'الوارد ليس فارغًا؛ هذا العرض منه هو الفارغ.',
@@ -1038,6 +1040,10 @@ export const ar: Record<string, string> = {
   'l6.importUndo.errGeneric': 'تعذّر التراجع عن الاستيراد. حاول مرة أخرى بعد قليل.',
   'l6.importUndo.loadError': 'تعذّر فحص هذا الاستيراد. حاول مرة أخرى بعد قليل.',
   'l6.importUndo.retry': 'حاول مجددًا',
+  'l6.cite.format.plain': 'بسيط',
+  'l6.cite.format.apaLike': 'على نمط APA',
+  'l6.cite.format.mlaLike': 'على نمط MLA',
+  'l6.meta.detected': 'مُستنتج',
   'l6.shelf.state.unread': 'غير مقروء',
   'l6.shelf.state.reading': 'قيد القراءة',
   'l6.shelf.state.finished': 'منتهٍ',
