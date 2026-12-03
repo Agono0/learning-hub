@@ -364,6 +364,18 @@ export const en: Record<string, string> = {
   'l7.rules.action.front': 'Card front',
   'l7.rules.action.back': 'Card back',
   'l7.run.step.skipped': 'not run',
+  // ORP-001/ORP-002 (spec 14.118): one response per respondent, and what the
+  // limit honestly does not stop.
+  'l7.forms.oneResponse.label': 'Who may answer',
+  'l7.forms.oneResponse.off': 'Anyone, as often as they like',
+  'l7.forms.oneResponse.account': 'One response per signed-in account',
+  'l7.forms.oneResponse.email': 'One response per verified email address',
+  'l7.forms.oneResponse.help':
+    'The limit is only as strong as the identity behind it. A determined person with a second email address can answer twice, and no rule at the response level stops that without collecting more about every respondent, which this product refuses to collect. For one answer per person, publish the form to a signed-in member audience instead.',
+  'l7.forms.oneResponse.already':
+    'You have already answered this form. Your earlier answers are not shown here, because this page cannot prove who is reading it.',
+  'l7.forms.oneResponse.turnedOn':
+    'Turning this on never deletes an existing response, and a respondent who already answered is held to the limit from now on.',
   // PMK-001/PMK-002 (spec 14.115): the platform mark's state, told plainly.
   'l7.forms.mark.title': 'Platform credit',
   'l7.forms.mark.free':
@@ -1039,6 +1051,17 @@ export const ar: Record<string, string> = {
   'l7.rules.action.front': 'وجه البطاقة',
   'l7.rules.action.back': 'ظهر البطاقة',
   'l7.run.step.skipped': 'لم يُنفَّذ',
+  // ORP-001/ORP-002 (spec 14.118): رد واحد لكل مجيب، وما لا يمنعه الحد بصراحة.
+  'l7.forms.oneResponse.label': 'من يمكنه الإجابة',
+  'l7.forms.oneResponse.off': 'أي شخص، بأي عدد من المرات',
+  'l7.forms.oneResponse.account': 'رد واحد لكل حساب مسجّل الدخول',
+  'l7.forms.oneResponse.email': 'رد واحد لكل بريد موثّق',
+  'l7.forms.oneResponse.help':
+    'الحد بقوة الهوية التي تقف خلفه فقط. شخص مصمّم ولديه بريد ثانٍ يستطيع أن يجيب مرتين، ولا قاعدة على مستوى الرد تمنع ذلك دون جمع المزيد عن كل مجيب، وهو ما يرفض هذا المنتج جمعه. لرد واحد لكل شخص، انشر النموذج لجمهور من الأعضاء المسجّلين.',
+  'l7.forms.oneResponse.already':
+    'لقد أجبت على هذا النموذج من قبل. لا تظهر إجاباتك السابقة هنا، لأن هذه الصفحة لا تستطيع إثبات من يقرأها.',
+  'l7.forms.oneResponse.turnedOn':
+    'تفعيل هذا لا يحذف أي رد موجود، ومن أجاب من قبل يلزمه الحد من الآن.',
   // PMK-001/PMK-002 (spec 14.115): حالة علامة المنصة، مقالة بوضوح.
   'l7.forms.mark.title': 'الإشارة إلى المنصة',
   'l7.forms.mark.free':
