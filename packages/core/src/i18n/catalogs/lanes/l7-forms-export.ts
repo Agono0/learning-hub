@@ -473,7 +473,7 @@ export const en: Record<string, string> = {
   'l7.wmg.never': 'Never delivered',
   'l7.wmg.rotate': 'Rotate secret',
   'l7.wmg.rotate.confirm':
-    'Rotate now? The current secret keeps verifying for 24 hours so you can update the receiver without downtime.',
+    'Rotate now? The current secret keeps verifying for {hours} hours so you can update the receiver without downtime.',
   'l7.wmg.rotate.yes': 'Yes, rotate',
   'l7.wmg.disable': 'Disable',
   'l7.wmg.disable.warn':
@@ -492,7 +492,7 @@ export const en: Record<string, string> = {
   'l7.wmg.delivery.replay': 'Replay',
   'l7.wmg.delivery.replayed': 'Queued again as',
   'l7.wmg.delivery.trimmed':
-    'The stored payload was trimmed after 7 days; only metadata is kept, so it cannot be replayed.',
+    'The stored payload was trimmed after {days} days; only metadata is kept, so it cannot be replayed.',
   'l7.wmg.delivery.test': 'test',
   'l7.wmg.error': 'Something went wrong. Try again.',
   'l7.forms.publish.action': 'Publish form',
@@ -1199,7 +1199,7 @@ export const ar: Record<string, string> = {
   'l7.wmg.never': 'لم يُسلَّم قط',
   'l7.wmg.rotate': 'تدوير السر',
   'l7.wmg.rotate.confirm':
-    'التدوير الآن؟ يستمر السر الحالي في التحقق لمدة 24 ساعة لتتمكن من تحديث المستقبِل دون انقطاع.',
+    'التدوير الآن؟ يستمر السر الحالي في التحقق لمدة {hours} ساعة لتتمكن من تحديث المستقبِل دون انقطاع.',
   'l7.wmg.rotate.yes': 'نعم، دوّر',
   'l7.wmg.disable': 'تعطيل',
   'l7.wmg.disable.warn':
@@ -1218,7 +1218,7 @@ export const ar: Record<string, string> = {
   'l7.wmg.delivery.replay': 'إعادة الإرسال',
   'l7.wmg.delivery.replayed': 'أُدرج في الطابور من جديد كـ',
   'l7.wmg.delivery.trimmed':
-    'حُذف نص الحمولة المخزّن بعد 7 أيام؛ تُحفظ البيانات الوصفية فقط، لذا لا يمكن إعادة الإرسال.',
+    'حُذف نص الحمولة المخزّن بعد {days} أيام؛ تُحفظ البيانات الوصفية فقط، لذا لا يمكن إعادة الإرسال.',
   'l7.wmg.delivery.test': 'اختباري',
   'l7.wmg.error': 'حدث خطأ ما. حاول مجددًا.',
   'l7.forms.publish.action': 'نشر النموذج',
