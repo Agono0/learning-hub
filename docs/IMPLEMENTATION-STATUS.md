@@ -184,7 +184,7 @@ Spec boxes are ticked in the spec branch (`docs/product-spec-1`) when an impleme
 
 ## Claims from implementer K (lh-impl-11), 2026-12-03
 
-- IMI-101 and IMI-102 (folder 48, implementation intentions as built): claimed by implementer K (lh-impl-11), in the draft PR for `feat/imi-101-102-acceptance`. Scope: acceptance tests in `packages/core/tests/spec-48-ii-acceptance.test.ts` and the boxes that pass. No change to the engine. Status: `in PR` (draft, number added when opened).
+- IMI-101 and IMI-102 (folder 48, implementation intentions as built): claimed by implementer K (lh-impl-11), in the draft PR for `feat/imi-101-102-acceptance`. Scope: acceptance tests in `packages/core/tests/spec-48-ii-acceptance.test.ts` and the boxes that pass. No change to the engine. Status: `in PR #1585` (draft).
 
 ## Claims from implementer F (lh-impl-6), 2026-12-03
 
