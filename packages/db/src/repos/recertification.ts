@@ -68,7 +68,7 @@ function classify(
   if (row.state === 'revoked' || displayState(row.state, row.expiresAt, now) === 'expired') {
     return { kind: 'skipped' }
   }
-  const v = reissueVerdict(row.courseId, db)
+  const v = reissueVerdict(row.courseId, row.userId, db)
   if (v.ok) return { kind: 'reissued' }
   return v.error.code === 'nothing_changed'
     ? { kind: 'current' }

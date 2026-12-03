@@ -169,12 +169,13 @@ function auditGate(
 
 export function getCertificateView(
   courseId: number,
+  learner: string,
   staff: boolean,
   now: number = Date.now(),
   db: LearningHubDB = getDb(),
 ): CertificateView | null {
   const course = db.select().from(courses).where(eq(courses.id, courseId)).all()[0]
-  const row = db.select().from(certificates).where(eq(certificates.courseId, courseId)).all()[0]
+  const row = certificateFor(db, courseId, learner)
   if (!course || !row) return null
   const history = db
     .select()
@@ -224,9 +225,10 @@ export function getCertificateView(
  */
 export function reissueVerdict(
   courseId: number,
+  learner: string,
   db: LearningHubDB = getDb(),
 ): { ok: true } | { ok: false; error: LifecycleError } {
-  const row = db.select().from(certificates).where(eq(certificates.courseId, courseId)).all()[0]
+  const row = certificateFor(db, courseId, learner)
   if (!row) return { ok: false, error: { code: 'no_certificate' } }
   if (row.state === 'revoked') return { ok: false, error: { code: 'revoked' } }
   const gate = auditGate(courseId, db)
@@ -456,8 +458,9 @@ export function setHolderName(
   actor: Actor,
   now: number = Date.now(),
   db: LearningHubDB = getDb(),
+  learner: string = actor.id,
 ): Result<{ holderName: string | null }> {
-  const row = db.select().from(certificates).where(eq(certificates.courseId, courseId)).all()[0]
+  const row = certificateFor(db, courseId, learner)
   if (!row) return { ok: false, error: { code: 'no_certificate' } }
   const clean = name === null ? '' : name.trim().slice(0, HOLDER_NAME_MAX)
   const value = clean === '' ? null : clean

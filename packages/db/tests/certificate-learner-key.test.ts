@@ -15,6 +15,7 @@ import { join } from 'node:path'
 import { sql } from 'drizzle-orm'
 import { describe, expect, it } from 'vitest'
 import { certificateLearnerKeyMigration } from '../src/migrations/535-certificate-learner-key'
+import { ensureSchemaIndexes, ensureSchemaTables } from '../src/schema-ddl'
 import { createMigrationContext } from '../src/migrations/runner'
 
 async function setup() {
@@ -208,5 +209,165 @@ describe('migration 535', () => {
         )
         .run(),
     ).toThrow()
+  })
+})
+
+/** The certificates table as it stood before this migration, foreign key included. */
+const OLD_TABLE = `CREATE TABLE "certificates" (
+  "id" integer PRIMARY KEY AUTOINCREMENT NOT NULL,
+  "course_id" integer NOT NULL,
+  "code" text NOT NULL,
+  "issued_at" text NOT NULL,
+  "snapshot" text NOT NULL,
+  "state" text DEFAULT 'issued' NOT NULL,
+  "revoked_at" text,
+  "revoke_reason" text,
+  "revoke_note" text,
+  "revoked_by" text,
+  "reissued_at" text,
+  "expires_at" text,
+  "holder_name" text,
+  FOREIGN KEY ("course_id") REFERENCES "courses" ("id") ON UPDATE no action ON DELETE cascade
+)`
+
+function oldDatabase(): InstanceType<typeof Database> {
+  const raw = new Database(':memory:')
+  raw.exec(`CREATE TABLE "courses" ("id" integer PRIMARY KEY AUTOINCREMENT NOT NULL)`)
+  raw.exec(`INSERT INTO courses (id) VALUES (1), (2)`)
+  raw.exec(`CREATE TABLE "enrollments" (
+    "id" INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+    "course_id" INTEGER NOT NULL,
+    "user_id" TEXT NOT NULL,
+    "state" TEXT NOT NULL
+  )`)
+  raw.exec(OLD_TABLE)
+  raw.exec(`CREATE UNIQUE INDEX "certificates_course_idx" ON "certificates" ("course_id")`)
+  raw.exec(`CREATE UNIQUE INDEX "certificates_code_idx" ON "certificates" ("code")`)
+  return raw
+}
+
+function enrol(raw: InstanceType<typeof Database>, courseId: number, userId: string, state: string) {
+  raw
+    .prepare(`INSERT INTO enrollments (course_id, user_id, state) VALUES (?, ?, ?)`)
+    .run(courseId, userId, state)
+}
+
+function contextFor(raw: InstanceType<typeof Database>) {
+  return createMigrationContext(
+    raw as unknown as Parameters<typeof createMigrationContext>[0],
+  )
+}
+
+describe('migration 535 resolves the rows it finds', () => {
+  it('splits a row a course shares between learners and reports how many rows it added', () => {
+    const raw = oldDatabase()
+    enrol(raw, 1, 'learner-a', 'active')
+    enrol(raw, 1, 'learner-b', 'active')
+    enrol(raw, 1, 'learner-c', 'active')
+    enrol(raw, 1, 'learner-d', 'requested')
+    raw
+      .prepare(
+        `INSERT INTO certificates (course_id, code, issued_at, snapshot) VALUES (1, 'C-1', '2026-01-01T00:00:00.000Z', '{}')`,
+      )
+      .run()
+
+    const split = certificateLearnerKeyMigration.up(contextFor(raw))
+    // Three learners hold the course; the row they shared stays with one of them and the other two
+    // get a row each. A pending request is not a learner yet and gets nothing.
+    expect(split).toBe(2)
+
+    const rows = raw
+      .prepare(`SELECT user_id, code, holder_name FROM certificates ORDER BY user_id`)
+      .all() as { user_id: string; code: string; holder_name: string | null }[]
+    expect(rows.map((row) => row.user_id)).toEqual(['learner-a', 'learner-b', 'learner-c'])
+    expect(new Set(rows.map((row) => row.code)).size).toBe(3)
+    expect(rows.find((row) => row.user_id === 'learner-a')!.code).toBe('C-1')
+    // A name a learner chose is not copied onto somebody else's row.
+    expect(rows.filter((row) => row.user_id !== 'learner-a').every((r) => r.holder_name === null)).toBe(
+      true,
+    )
+
+    // A second run finds nothing left to split.
+    expect(certificateLearnerKeyMigration.up(contextFor(raw))).toBe(0)
+    expect(raw.prepare(`SELECT count(*) AS n FROM certificates`).get()).toEqual({ n: 3 })
+  })
+
+  it('leaves a row with the learner of a course, and leaves a row alone when nobody joined', () => {
+    const raw = oldDatabase()
+    enrol(raw, 1, 'only-learner', 'active')
+    enrol(raw, 2, 'someone', 'left')
+    enrol(raw, 2, 'pending', 'requested')
+    raw
+      .prepare(
+        `INSERT INTO certificates (course_id, code, issued_at, snapshot) VALUES (1, 'C-1', '2026-01-01T00:00:00.000Z', '{}'), (2, 'C-2', '2026-01-01T00:00:00.000Z', '{}')`,
+      )
+      .run()
+
+    expect(certificateLearnerKeyMigration.up(contextFor(raw))).toBe(0)
+    const rows = raw
+      .prepare(`SELECT course_id, user_id FROM certificates ORDER BY course_id`)
+      .all() as { course_id: number; user_id: string }[]
+    expect(rows).toEqual([
+      { course_id: 1, user_id: 'only-learner' },
+      // A learner who left keeps the certificate they earned; only a pending request gets nothing.
+      { course_id: 2, user_id: 'someone' },
+    ])
+  })
+})
+
+/**
+ * The migration writes its DDL by hand and `schema.ts` writes the same table by generation. This
+ * applies the migration to the old shape in one database and the generated DDL to an empty one, then
+ * compares what SQLite ended up holding, so an edit on either side fails here instead of drifting.
+ *
+ * Columns are compared as a set: `ALTER TABLE … ADD COLUMN` appends the column after the foreign-key
+ * clause, which changes the stored text of the CREATE but not the shape of the table.
+ */
+describe('the migration and the generated schema end up in the same shape', () => {
+  it('matches table for table and index for index', () => {
+    const migrated = oldDatabase()
+    certificateLearnerKeyMigration.up(contextFor(migrated))
+
+    const generated = new Database(':memory:')
+    ensureSchemaTables(generated)
+    ensureSchemaIndexes(generated)
+
+    const normalise = (text: string) =>
+      text
+        .toLowerCase()
+        .replace(/if not exists /g, '')
+        .replace(/\s+/g, ' ')
+        .replace(/\s*([(),])\s*/g, '$1')
+        .replace(/["`\[\]]/g, '')
+        .trim()
+
+    const indexes = (raw: InstanceType<typeof Database>) =>
+      (
+        raw
+          .prepare(
+            `SELECT name, sql FROM sqlite_master WHERE type = 'index' AND tbl_name = 'certificates' AND sql IS NOT NULL ORDER BY name`,
+          )
+          .all() as { name: string; sql: string }[]
+      ).map((row) => ({ name: row.name, sql: normalise(row.sql) }))
+
+    expect(indexes(migrated)).toEqual(indexes(generated))
+
+    const columns = (raw: InstanceType<typeof Database>) =>
+      (
+        raw.prepare(`PRAGMA table_info("certificates")`).all() as {
+          name: string
+          type: string
+          notnull: number
+          dflt_value: string | null
+        }[]
+      )
+        .map((c) => ({ name: c.name, type: c.type.toLowerCase(), notnull: c.notnull, dflt: c.dflt_value }))
+        .sort((a, b) => a.name.localeCompare(b.name))
+
+    expect(columns(migrated)).toEqual(columns(generated))
+
+    const foreignKeys = (raw: InstanceType<typeof Database>) =>
+      raw.prepare(`PRAGMA foreign_key_list("certificates")`).all() as unknown as Record<string, unknown>[]
+    expect(foreignKeys(migrated)).toEqual(foreignKeys(generated))
   })
 })

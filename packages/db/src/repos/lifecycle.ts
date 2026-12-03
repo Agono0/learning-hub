@@ -468,7 +468,7 @@ export function learnerRetirement(
   const certificate = db
     .select()
     .from(certificates)
-    .where(eq(certificates.courseId, courseId))
+    .where(and(eq(certificates.courseId, courseId), eq(certificates.userId, userId)))
     .all()[0]
   return learnerRetirementView({
     retiredAt: course.retiredAt ?? null,
