@@ -9,6 +9,11 @@
  * the repo does not define, chosen only to keep absurd values off the public leaderboard.
  */
 import { filterContentSafety } from '@learning-hub/core/online'
+import {
+  DEFAULT_ROOM_CAPACITY,
+  MAX_ROOM_CAPACITY,
+  MIN_ROOM_CAPACITY,
+} from '@learning-hub/core/groups/room-host'
 
 export const ID_PATTERN = /^[A-Za-z0-9_-]{1,64}$/
 export const STATS_LIMITS = {
@@ -63,6 +68,8 @@ export interface RoomInit {
   pomodoroWorkMinutes: number
   pomodoroBreakMinutes: number
   permission: 'host' | 'anyone'
+  /** Seats the room states before anyone joins (spec SOC-1301). */
+  capacity: number
 }
 
 /**
@@ -87,6 +94,17 @@ export function parseRoomInit(raw: unknown): Validated<RoomInit> {
     return { ok: false, error: 'permission must be host or anyone' }
   const work = intIn(b.pomodoroWorkMinutes, 1, ROOM_MAX_BLOCK_MINUTES)
   const rest = intIn(b.pomodoroBreakMinutes, 1, ROOM_MAX_BLOCK_MINUTES)
+  // Absent means the default; a number outside the range the room can seat is refused with the
+  // range rather than clamped, so a creator is never silently given a different room.
+  const capacity =
+    b.capacity === undefined
+      ? DEFAULT_ROOM_CAPACITY
+      : intIn(b.capacity, MIN_ROOM_CAPACITY, MAX_ROOM_CAPACITY)
+  if (capacity === null)
+    return {
+      ok: false,
+      error: `capacity must be an integer ${MIN_ROOM_CAPACITY}-${MAX_ROOM_CAPACITY}`,
+    }
   if (work === null) return { ok: false, error: 'pomodoroWorkMinutes must be an integer 1-240' }
   if (rest === null) return { ok: false, error: 'pomodoroBreakMinutes must be an integer 1-240' }
   const { clean: title } = filterContentSafety(b.title.trim().slice(0, 80))
@@ -101,7 +119,56 @@ export function parseRoomInit(raw: unknown): Validated<RoomInit> {
       pomodoroWorkMinutes: work,
       pomodoroBreakMinutes: rest,
       permission,
+      capacity,
     },
+  }
+}
+
+/**
+ * A host action from a socket (spec SOC-1301 to SOC-1304). Every field is validated here; the
+ * rules themselves live in `@learning-hub/core/groups/room-host`, which the room object applies.
+ * The actor is never taken from the frame: it is the participant the socket joined as.
+ */
+export type HostAction =
+  | { action: 'capacity'; value: number }
+  | { action: 'lock'; locked: boolean }
+  | { action: 'mute'; target: string }
+  | { action: 'unmute'; target: string }
+  | { action: 'remove'; target: string }
+  | { action: 'co_host'; target: string }
+  | { action: 'unco_host'; target: string }
+  | { action: 'admit'; target: string }
+
+export function parseHostAction(raw: unknown): Validated<HostAction> {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw))
+    return { ok: false, error: 'invalid_action' }
+  const b = raw as Record<string, unknown>
+  switch (b.action) {
+    case 'capacity': {
+      const value = intIn(b.value, MIN_ROOM_CAPACITY, MAX_ROOM_CAPACITY)
+      if (value === null)
+        return {
+          ok: false,
+          error: `capacity must be an integer ${MIN_ROOM_CAPACITY}-${MAX_ROOM_CAPACITY}`,
+        }
+      return { ok: true, value: { action: 'capacity', value } }
+    }
+    case 'lock': {
+      if (typeof b.locked !== 'boolean') return { ok: false, error: 'locked must be a boolean' }
+      return { ok: true, value: { action: 'lock', locked: b.locked } }
+    }
+    case 'mute':
+    case 'unmute':
+    case 'remove':
+    case 'co_host':
+    case 'unco_host':
+    case 'admit': {
+      if (typeof b.target !== 'string' || !ID_PATTERN.test(b.target))
+        return { ok: false, error: 'target must be a participant id' }
+      return { ok: true, value: { action: b.action, target: b.target } }
+    }
+    default:
+      return { ok: false, error: 'unknown action' }
   }
 }
 const STATUSES = ['studying', 'break', 'idle']

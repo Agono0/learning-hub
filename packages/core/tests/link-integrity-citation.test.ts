@@ -1,12 +1,5 @@
 import { describe, expect, it } from 'vitest'
 import {
-  EXAMPLE_LIMIT,
-  SKIP_RECENT_MS,
-  checkIntegrity,
-  dueForWeekly,
-  resultSummary,
-} from '../src/links/integrity'
-import {
   CITATION_LABEL_LIMIT,
   checkCitationKey,
   opensPicker,
@@ -35,70 +28,6 @@ import {
 } from '../src/knowledge-graph/entity-links'
 
 const DAY = 24 * 60 * 60 * 1000
-
-describe('integrity check (KNW-340)', () => {
-  const page = (over: Partial<Parameters<typeof checkIntegrity>[0][number]>) => ({
-    pageId: 'p1',
-    typed: [{ pageId: 'p1', target: 'a' }],
-    rows: [{ pageId: 'p1', target: 'a' }],
-    editedAt: 0,
-    ...over,
-  })
-
-  it('is clean when typed links and index rows match', () => {
-    const r = checkIntegrity([page({})], 10 * 60_000)
-    expect(r.clean).toBe(true)
-    expect(r.checkedPages).toBe(1)
-    expect(resultSummary(r)).toContain('1 pages checked')
-  })
-
-  it('finds a missing row and a stale row', () => {
-    const r = checkIntegrity(
-      [
-        page({
-          typed: [
-            { pageId: 'p1', target: 'a' },
-            { pageId: 'p1', target: 'b' },
-          ],
-          rows: [
-            { pageId: 'p1', target: 'a' },
-            { pageId: 'p1', target: 'c' },
-          ],
-        }),
-      ],
-      10 * 60_000,
-    )
-    expect(r.missing).toEqual({ count: 1, examples: [{ pageId: 'p1', target: 'b' }] })
-    expect(r.stale).toEqual({ count: 1, examples: [{ pageId: 'p1', target: 'c' }] })
-    expect(r.clean).toBe(false)
-  })
-
-  it('caps examples at 50 but counts them all', () => {
-    const typed = Array.from({ length: EXAMPLE_LIMIT + 5 }, (_, i) => ({
-      pageId: 'p1',
-      target: `t${i}`,
-    }))
-    const r = checkIntegrity([page({ typed, rows: [] })], 10 * 60_000)
-    expect(r.missing.count).toBe(EXAMPLE_LIMIT + 5)
-    expect(r.missing.examples).toHaveLength(EXAMPLE_LIMIT)
-  })
-
-  it('skips a page edited in the last 60 seconds and lists a parse failure without calling it stale', () => {
-    const recent = checkIntegrity([page({ editedAt: SKIP_RECENT_MS })], SKIP_RECENT_MS - 1)
-    expect(recent.skippedRecent).toBe(1)
-    expect(recent.checkedPages).toBe(0)
-    const broken = checkIntegrity([page({ parseError: 'bad fence', rows: [] })], 10 * 60_000)
-    expect(broken.parseFailures).toEqual([{ pageId: 'p1', error: 'bad fence' }])
-    expect(broken.stale.count).toBe(0)
-    expect(broken.checkedPages).toBe(0)
-  })
-
-  it('runs weekly in idle time', () => {
-    expect(dueForWeekly(null, 0)).toBe(true)
-    expect(dueForWeekly(0, 7 * DAY - 1)).toBe(false)
-    expect(dueForWeekly(0, 7 * DAY)).toBe(true)
-  })
-})
 
 describe('citation grammar (KNW-341)', () => {
   it('parses the single, locator and group forms', () => {

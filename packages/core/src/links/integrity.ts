@@ -1,105 +1,262 @@
 /**
- * Knowledge integrity check (spec 05.28 KNW-340).
+ * Link index integrity (spec 05.28, KNW-420).
  *
- * Compares the links typed in a page with the rows in the index. A missing
- * row is a link in the text with no index row; a stale row is an index row
- * with no link in the text. The check is read only, reports counts and the
- * first 50 examples of each kind, skips pages edited in the last 60 seconds
- * so a just-saved page does not produce false findings, and lists a page that
- * fails to parse with its error instead of counting it as stale.
- *
- * Pure: the caller supplies typed links and index rows.
+ * `noteLinks` is written when a link is saved; nothing checks that it still
+ * matches the page text. This module is that check, as a pure function: it reads
+ * pages and index rows and reports where the two disagree. It writes nothing.
  */
 
-export const EXAMPLE_LIMIT = 50
-export const SKIP_RECENT_MS = 60_000
+/** Most examples of each finding a report carries (KNW-420 rule 3). */
+export const INTEGRITY_EXAMPLES = 50
 
-export interface TypedLink {
+/** A page edited this recently is skipped, to avoid false findings (rule 6). */
+export const INTEGRITY_FRESH_MS = 60_000
+
+/** One stored index row: a page links to a target. */
+export interface LinkRow {
   pageId: string
   target: string
 }
 
-export interface IndexRow {
-  pageId: string
-  target: string
-}
-
-export interface Finding {
-  pageId: string
-  target: string
-}
-
-export interface PageState {
-  pageId: string
-  typed: readonly TypedLink[]
-  rows: readonly IndexRow[]
+/** A page and when it was last edited, in epoch milliseconds. */
+export interface PageText {
+  id: string
+  text: string
   editedAt: number
-  /** Set when the page did not parse; it is then never counted as stale. */
-  parseError?: string
 }
 
-export interface IntegrityResult {
-  checkedPages: number
-  skippedRecent: number
-  missing: { count: number; examples: Finding[] }
-  stale: { count: number; examples: Finding[] }
-  parseFailures: { pageId: string; error: string }[]
-  finishedAt: number
-  clean: boolean
+export interface LinkFinding {
+  pageId: string
+  target: string
 }
 
-const key = (pageId: string, target: string) => `${pageId}\u0000${target}`
-
-function group(findings: Finding[]): { count: number; examples: Finding[] } {
-  return { count: findings.length, examples: findings.slice(0, EXAMPLE_LIMIT) }
+export interface ParseError {
+  pageId: string
+  message: string
 }
 
-/** Runs the read-only check over the pages the caller could read. */
-export function checkIntegrity(pages: readonly PageState[], nowMs: number): IntegrityResult {
-  const missing: Finding[] = []
-  const stale: Finding[] = []
-  const parseFailures: { pageId: string; error: string }[] = []
-  let checked = 0
-  let skipped = 0
+export interface IntegrityReport {
+  /** When the check ran, in epoch milliseconds. */
+  checkedAt: number
+  /** Pages actually compared. */
+  pagesChecked: number
+  /** Pages left out because they were edited too recently. */
+  skippedFresh: number
+  /** Links in the text with no index row. */
+  missing: LinkFinding[]
+  /** Index rows with no link in the text. */
+  stale: LinkFinding[]
+  /** Pages that could not be parsed, listed and not counted as stale (rule 7). */
+  parseErrors: ParseError[]
+  counts: { missing: number; stale: number; parseErrors: number }
+}
 
-  for (const page of pages) {
-    if (nowMs - page.editedAt < SKIP_RECENT_MS) {
-      skipped += 1
-      continue
-    }
-    if (page.parseError) {
-      parseFailures.push({ pageId: page.pageId, error: page.parseError })
-      continue
-    }
-    checked += 1
-    const typedKeys = new Set(page.typed.map((t) => key(t.pageId, t.target)))
-    const rowKeys = new Set(page.rows.map((r) => key(r.pageId, r.target)))
-    for (const t of page.typed)
-      if (!rowKeys.has(key(t.pageId, t.target)))
-        missing.push({ pageId: t.pageId, target: t.target })
-    for (const r of page.rows)
-      if (!typedKeys.has(key(r.pageId, r.target)))
-        stale.push({ pageId: r.pageId, target: r.target })
+const LINK_RE = /\[\[([^\]|#]+)(?:#[^\]|]*)?(?:\|[^\]]*)?\]\]/g
+
+/** Every link target a page text names, in order, without duplicates. */
+export function linksInText(text: string): string[] {
+  const out = new Set<string>()
+  LINK_RE.lastIndex = 0
+  let m: RegExpExecArray | null
+  while ((m = LINK_RE.exec(text)) !== null) out.add(m[1].trim())
+  return [...out]
+}
+
+export interface CheckInput {
+  pages: PageText[]
+  /** Stored index rows for the same workspace. */
+  indexRows: LinkRow[]
+  /** When the check runs, in epoch milliseconds. */
+  now: number
+  /** Parser for one page; defaults to `linksInText`, and may throw. */
+  parse?: (text: string) => string[]
+}
+
+/**
+ * Compare stored index rows with the links the page text names (KNW-420 rule 1).
+ * A link in the text with no row is missing, a row with no link in the text is
+ * stale (rule 2). Pages edited in the last minute are skipped (rule 6), a page
+ * that fails to parse is listed and not counted as stale (rule 7), and each
+ * finding list carries at most fifty examples while the counts stay exact (rule 3).
+ */
+export function checkLinkIndex(input: CheckInput): IntegrityReport {
+  const parse = input.parse ?? linksInText
+  const rowsByPage = new Map<string, LinkRow[]>()
+  for (const row of input.indexRows) {
+    const list = rowsByPage.get(row.pageId)
+    if (list) list.push(row)
+    else rowsByPage.set(row.pageId, [row])
   }
-
+  const missing: LinkFinding[] = []
+  const stale: LinkFinding[] = []
+  const parseErrors: ParseError[] = []
+  let missingCount = 0
+  let staleCount = 0
+  let pagesChecked = 0
+  let skippedFresh = 0
+  for (const page of input.pages) {
+    if (input.now - page.editedAt < INTEGRITY_FRESH_MS) {
+      skippedFresh++
+      continue
+    }
+    let targets: string[]
+    try {
+      targets = parse(page.text)
+    } catch (error) {
+      parseErrors.push({
+        pageId: page.id,
+        message: error instanceof Error ? error.message : String(error),
+      })
+      continue
+    }
+    pagesChecked++
+    const rows = rowsByPage.get(page.id) ?? []
+    const inText = new Set(targets)
+    const indexed = new Set(rows.map((r) => r.target))
+    for (const target of inText) {
+      if (!indexed.has(target)) {
+        missingCount++
+        if (missing.length < INTEGRITY_EXAMPLES) missing.push({ pageId: page.id, target })
+      }
+    }
+    for (const row of rows) {
+      if (!inText.has(row.target)) {
+        staleCount++
+        if (stale.length < INTEGRITY_EXAMPLES) stale.push({ pageId: page.id, target: row.target })
+      }
+    }
+  }
   return {
-    checkedPages: checked,
-    skippedRecent: skipped,
-    missing: group(missing),
-    stale: group(stale),
-    parseFailures,
-    finishedAt: nowMs,
-    clean: missing.length === 0 && stale.length === 0 && parseFailures.length === 0,
+    checkedAt: input.now,
+    pagesChecked,
+    skippedFresh,
+    missing,
+    stale,
+    parseErrors,
+    counts: { missing: missingCount, stale: staleCount, parseErrors: parseErrors.length },
   }
 }
 
-/** A clean result states the time and the number of pages checked. */
-export function resultSummary(r: IntegrityResult): string {
-  if (r.clean) return `Clean. ${r.checkedPages} pages checked at ${r.finishedAt}.`
-  return `${r.missing.count} missing, ${r.stale.count} stale, ${r.parseFailures.length} unreadable across ${r.checkedPages} pages.`
+/** Pages a rebuild handles in one batch (KNW-421 rule 3). */
+export const REBUILD_BATCH = 500
+
+/** Page count above which a rebuild runs in batches rather than one pass (rule 3). */
+export const REBUILD_BATCH_THRESHOLD = 10_000
+
+/** Pages a rebuild gets through in a second, for the time estimate (rule 5). */
+export const REBUILD_PAGES_PER_SECOND = 200
+
+export type RebuildScope = 'page' | 'space' | 'workspace'
+
+export interface RebuildInput {
+  pageCount: number
+  scope: RebuildScope
+  /** Who is asking. A workspace rebuild is an admin action (rule 6). */
+  role: 'admin' | 'editor' | 'viewer'
+  /** Where a stopped build left off, in pages (rule 3). */
+  cursor?: number
 }
 
-/** The weekly run happens in idle time; an on-demand run never waits. */
-export function dueForWeekly(lastRunAt: number | null, nowMs: number): boolean {
-  return lastRunAt === null || nowMs - lastRunAt >= 7 * 24 * 60 * 60 * 1000
+export interface RebuildPlan {
+  allowed: boolean
+  refusal?: 'needs-admin' | 'needs-edit-rights' | 'nothing-to-do'
+  /** Pages in one batch, and how many batches the run takes. */
+  batchSize: number
+  batches: number
+  /** True when a stop can be resumed from the cursor rather than restarted. */
+  resumable: boolean
+  /** Where this run starts. */
+  start: number
+  /** Rough seconds for the remaining pages. */
+  estimatedSeconds: number
+}
+
+/**
+ * Plan a link index rebuild (KNW-421): who may run it, how it is batched, and
+ * where it resumes. Only an admin rebuilds the workspace, an editor may rebuild a
+ * page or a space, and a build over 10000 pages runs in batches of 500 that
+ * resume from a stored cursor.
+ */
+export function planRebuild(input: RebuildInput): RebuildPlan {
+  const start = Math.max(0, Math.floor(input.cursor ?? 0))
+  const remaining = Math.max(0, Math.floor(input.pageCount) - start)
+  const batchSize =
+    input.pageCount > REBUILD_BATCH_THRESHOLD ? REBUILD_BATCH : Math.max(1, remaining)
+  const plan: RebuildPlan = {
+    allowed: true,
+    batchSize,
+    batches: remaining === 0 ? 0 : Math.ceil(remaining / batchSize),
+    resumable: input.pageCount > REBUILD_BATCH_THRESHOLD,
+    start,
+    estimatedSeconds: Math.ceil(remaining / REBUILD_PAGES_PER_SECOND),
+  }
+  if (remaining === 0) return { ...plan, allowed: false, refusal: 'nothing-to-do' }
+  if (input.role === 'viewer') return { ...plan, allowed: false, refusal: 'needs-edit-rights' }
+  if (input.scope === 'workspace' && input.role !== 'admin') {
+    return { ...plan, allowed: false, refusal: 'needs-admin' }
+  }
+  return plan
+}
+
+/** Rows above which a repair asks for a typed confirm (KNW-422 rule 5). */
+export const REPAIR_TYPED_CONFIRM_ABOVE = 1000
+
+/** How long a repair can be undone from its log (rule 6). */
+export const REPAIR_UNDO_MS = 24 * 60 * 60 * 1000
+
+export type RepairChoice = 'none' | 'missing' | 'stale' | 'both'
+
+export interface RepairPlan {
+  /** Rows to add to the index. */
+  add: LinkFinding[]
+  /** Rows to remove from the index. */
+  remove: LinkFinding[]
+  /** True when the person must type a confirmation before this runs (rule 5). */
+  needsTypedConfirm: boolean
+  /** Where a run of this size can be undone from, in epoch milliseconds. */
+  undoUntil: number | null
+  /** Nothing happens without a confirm (rule 2). */
+  confirmed: boolean
+}
+
+/**
+ * Plan a repair of the check's findings (KNW-422). The person chooses what to fix,
+ * nothing is planned without a confirm, and a plan over 1000 rows is marked as
+ * needing a typed confirmation. Repair writes index rows only: page text never
+ * appears here, which is what makes rule 3 hold by construction.
+ */
+export function planRepair(
+  report: IntegrityReport,
+  choice: RepairChoice,
+  options: { confirmed?: boolean; now?: number } = {},
+): RepairPlan {
+  const add = choice === 'missing' || choice === 'both' ? [...report.missing] : []
+  const remove = choice === 'stale' || choice === 'both' ? [...report.stale] : []
+  // Counts, not the fifty examples a report carries, decide the typed confirm.
+  const rows =
+    (choice === 'missing' || choice === 'both' ? report.counts.missing : 0) +
+    (choice === 'stale' || choice === 'both' ? report.counts.stale : 0)
+  const confirmed = options.confirmed === true
+  return {
+    add: confirmed ? add : [],
+    remove: confirmed ? remove : [],
+    needsTypedConfirm: rows > REPAIR_TYPED_CONFIRM_ABOVE,
+    undoUntil: confirmed && rows > 0 ? (options.now ?? Date.now()) + REPAIR_UNDO_MS : null,
+    confirmed,
+  }
+}
+
+/**
+ * One line describing a check, the way the panel shows it (KNW-420 rule 8): a
+ * clean result names the time and the number of pages checked, and a result with
+ * findings leads with the counts. The time is ISO so the panel formats it for the
+ * reader's locale and digit setting.
+ */
+export function describeIntegrity(report: IntegrityReport): string {
+  const at = new Date(report.checkedAt).toISOString()
+  const { missing, stale, parseErrors } = report.counts
+  if (missing === 0 && stale === 0 && parseErrors === 0) {
+    return `clean: ${report.pagesChecked} pages checked at ${at}`
+  }
+  return `${missing} missing, ${stale} stale, ${parseErrors} parse errors across ${report.pagesChecked} pages checked at ${at}`
 }

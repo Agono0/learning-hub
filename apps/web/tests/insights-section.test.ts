@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
-import { METHOD_NOTE, SAME_DAY_PAIRING_NOTE } from '@learning-hub/core'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+import { ar, en } from '../../../packages/core/src/i18n/catalogs/lanes/insights-method'
 import {
   evidenceLine,
   InsightsMethodNote,
@@ -77,24 +78,38 @@ describe('evidenceLine', () => {
 })
 
 describe('InsightsMethodNote', () => {
-  it('renders the fixed sentences verbatim, in an LTR block', () => {
-    const html = renderToStaticMarkup(
+  const note = (locale: 'en' | 'ar', includesNightBeforePair: boolean) =>
+    renderToStaticMarkup(
       React.createElement(InsightsMethodNote, {
-        report: { pairingNote: SAME_DAY_PAIRING_NOTE, methodNote: METHOD_NOTE },
+        report: { includesNightBeforePair },
+        t: createTranslator(locale, { en, ar }).t,
       }),
-    )
-    // React escapes apostrophes in text nodes; undo that before comparing the sentence.
-    const text = html.replace(/&#x27;/g, "'")
-    expect(text).toContain(SAME_DAY_PAIRING_NOTE)
-    expect(text).toContain(METHOD_NOTE)
-    expect(html).toContain('dir="ltr"')
+    ).replace(/&#x27;/g, "'")
+
+  it('renders the three sentences from the catalog, not from the response', () => {
+    const html = note('en', false)
+    expect(html).toContain(en['insights.method.pairing'])
+    expect(html).toContain(en['insights.method.checks'])
+    expect(html).not.toContain(en['insights.method.pairing.nightBefore'])
   })
 
-  it('does not paraphrase: whatever core sends is what renders', () => {
-    const html = renderToStaticMarkup(
-      React.createElement(InsightsMethodNote, { report: { pairingNote: 'A.', methodNote: 'B.' } }),
-    )
-    expect(html).toContain('>A.<')
-    expect(html).toContain('>B.<')
+  it('shows the night-before exception only when the report carries that pair', () => {
+    expect(note('en', true)).toContain(en['insights.method.pairing.nightBefore'])
+  })
+
+  it('reads in Arabic on an Arabic page, and leaks no key', () => {
+    const html = note('ar', true)
+    expect(html).toContain(ar['insights.method.pairing'])
+    expect(html).toContain(ar['insights.method.pairing.nightBefore'])
+    expect(html).toContain(ar['insights.method.checks'])
+    expect(html).not.toContain('insights.method.')
+    expect(html).not.toContain(en['insights.method.pairing'])
+  })
+
+  it('takes its direction from the page instead of forcing a container', () => {
+    const html = note('ar', false)
+    // Translated text does not need a container direction; each paragraph asks for its own.
+    expect(html).not.toContain('dir="ltr"')
+    expect((html.match(/dir="auto"/g) ?? []).length).toBe(2)
   })
 })

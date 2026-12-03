@@ -17,7 +17,7 @@ import {
   type PrincipalEvidence,
   type PrincipalRefusal,
 } from '@learning-hub/core/auth/index'
-import { principalLookup } from '@learning-hub/db'
+import { memberActorId, principalLookup } from '@learning-hub/db'
 import { ApiError } from './api'
 import { isInProcess } from './in-process-mark'
 
@@ -132,7 +132,7 @@ const STATUS: Record<PrincipalRefusal | 'csrf', { status: 401 | 403; code: strin
  */
 export function requirePrincipal(
   req: Request,
-  opts: { capability?: string; workspaceId?: string } = {},
+  opts: { capability?: string; workspaceId?: string; allowMember?: boolean } = {},
 ): Principal {
   const r = resolvePrincipal(req)
   if (!r.ok) {
@@ -140,6 +140,13 @@ export function requirePrincipal(
     throw new ApiError(s.status, s.text, undefined, s.code)
   }
   const p = r.principal
+  // A member may hold a session, but only a route that checks a seat for itself may act on one.
+  // Every other route was safe because nobody but the owner could hold a session at all, and it
+  // stays that way until it grows a check of its own.
+  if (!p.isOwner && opts.allowMember !== true) {
+    const s = STATUS.actor_not_owner
+    throw new ApiError(s.status, s.text, undefined, s.code)
+  }
   if (opts.capability && !hasCapability(p, opts.capability)) {
     throw new ApiError(403, 'Not allowed', undefined, 'capability_missing')
   }
@@ -151,12 +158,52 @@ export function requirePrincipal(
 }
 
 /**
+ * The principal plus proof of a seat in the workspace the request names.
+ *
+ * A session is not pinned to a workspace, so the seat is the check; a key is pinned, and
+ * `requirePrincipal` already refuses a key pointed at another workspace before this runs.
+ * Call it after `requirePrincipal` and after the workspace id is parsed, so an anonymous
+ * request is refused for its identity (401) before its parameters are judged.
+ */
+export function requireWorkspaceMember(principal: Principal, workspaceId: string): Principal {
+  // A key is pinned to one workspace and the pin is the whole of its reach. The seat lookup below
+  // answers for the key's owner, who may hold a seat in many workspaces (and, for the install
+  // owner, every page workspace), so without this a key could act outside the one it was made
+  // for. A key principal always carries a pin; one with none is refused rather than let through.
+  // Sessions carry no pin and are not touched by this.
+  if (principal.via === 'api_key' && principal.workspaceId !== workspaceId)
+    throw new ApiError(403, 'Not allowed', undefined, 'wrong_workspace')
+  if (!principalLookup().actorOwnsOrBelongs(principal.actorId, workspaceId))
+    throw new ApiError(403, 'Not allowed', undefined, 'wrong_workspace')
+  return principal
+}
+
+/**
  * The transition rule: routes that still receive an identity field keep accepting it as a CLAIM,
  * and it must equal the verified principal. Throws 403 otherwise. Remove the field from the
  * schema once the clients stop sending it.
  */
 export function assertClaim(principal: Principal, claimed: string | null | undefined): void {
   if (!claimMatches(principal, claimed)) {
+    throw new ApiError(403, 'Not allowed', undefined, 'actor_mismatch')
+  }
+}
+
+/**
+ * For the workspace-admin routes, whose `actorId` names a workspace MEMBER row, not an account:
+ * the session may act as that row only when the row carries the session's actor id. A row with no
+ * actor id cannot be assumed by any session (403). A row that does not exist is left to the
+ * service, which answers its own not-found.
+ */
+export function assertMemberClaim(
+  principal: Principal,
+  workspaceId: string,
+  memberId: string | null | undefined,
+): void {
+  if (memberId == null) return
+  const linked = memberActorId(workspaceId, memberId)
+  if (linked === undefined) return
+  if (linked === null || !claimMatches(principal, linked)) {
     throw new ApiError(403, 'Not allowed', undefined, 'actor_mismatch')
   }
 }

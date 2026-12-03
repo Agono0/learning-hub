@@ -9,6 +9,7 @@ import { z } from 'zod'
 import { LINK_TYPES, MAX_LINK_CONTEXT } from '@learning-hub/core/pages/index'
 import { listLinkAnnotations, LinkAnnotationError, setLinkAnnotation } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { pageScope } from '../../route'
 
 const body = z
@@ -23,14 +24,16 @@ const body = z
 type Context = { params: Promise<{ id: string }> }
 
 export const GET = withRoute(async (req: Request, ctx: Context) => {
+  requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params
   pageScope(req)
   return Response.json({ annotations: listLinkAnnotations(id) })
 })
 
 export const PATCH = withRoute(async (req: Request, ctx: Context) => {
+  requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params
-  const workspaceId = pageScope(req)
+  const workspaceId = pageScope(req, 'content.edit')
   const input = await readJson(req, body)
   try {
     const annotation = setLinkAnnotation({ workspaceId, pageId: id, ...input })

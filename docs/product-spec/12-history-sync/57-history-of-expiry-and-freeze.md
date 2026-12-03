@@ -1,6 +1,6 @@
 # 12.57 History of membership end dates and freezes
 
-Repo facts checked at commit 37105ab against `packages/db/src/sync.ts`. Marks: `[x]` exists, `[~]` partial, `[ ]` not built. States what is recorded and how COL-790 end dates and COL-800 freezes sync.
+Repo facts checked at commit 9e1c04be4 (origin/main, read 02:07:17 EET, 2026-12-02) against `workspaceMembers` (`packages/db/src/schema.ts:3905`), the nearest neighbours that do exist (`streakState.freezes` `:1023`, member `state: 'suspended'` `:3918`, `removedAt` `:3924`), the absence of any workspace-freeze table or membership event, and the sync lists (`packages/db/src/sync.ts:81`-`:82`, `:99`-`:127`). Marks: `[x]` exists, `[~]` partial, `[ ]` not built. States what is recorded and how COL-790 end dates and COL-800 freezes sync.
 
 ### HIS-630 End date record
 
@@ -23,7 +23,7 @@ Repo facts checked at commit 37105ab against `packages/db/src/sync.ts`. Marks: `
   - [ ] Members see own only.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
-- **Baseline:** [ ] No end date record exists.
+- **Baseline:** [ ] There is no end date on a membership and no record of one being set. `workspaceMembers` (`packages/db/src/schema.ts:3905`) holds `state` (`active`, `invited`, `suspended`), `joinedAt`, `invitedBy`, `removedAt`, `removalBranch` and `actorId`, and no `endsAt` or scheduled-end column; nothing records a set, change, remove, warn or apply, so the five events of rule 1 have no row and rule 4's link to a membership event has no event to link to (membership events return nothing across `packages/db` and `packages/core`). Removal is immediate and one-shot: `removedAt` plus a `removalBranch` of transfer, archive or delete.
 - **Arabic and RTL:** Dates follow the calendar setting.
 
 ### HIS-631 Applying an end date offline
@@ -47,7 +47,7 @@ Repo facts checked at commit 37105ab against `packages/db/src/sync.ts`. Marks: `
   - [ ] Edits refused.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
-- **Baseline:** [ ] No end date sync exists.
+- **Baseline:** [ ] Nothing to sync and nothing to enforce: with no end date column, no server check runs at a date and no client learns of one, so rules 1 to 4 describe machinery that does not exist. What a device does have is the member row itself, which merges as an ordinary mutable row because `workspace_members` is in neither the append-only list nor the skip list (`packages/db/src/sync.ts:81`-`:82`, `:99`-`:127`).
 - **Arabic and RTL:** The state is Arabic-ready.
 
 ### HIS-632 Freeze record
@@ -71,7 +71,7 @@ Repo facts checked at commit 37105ab against `packages/db/src/sync.ts`. Marks: `
   - [ ] Refusals counted.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
-- **Baseline:** [ ] No freeze record exists.
+- **Baseline:** [ ] There is no workspace freeze. The word freeze in the schema belongs to other families: `streakState.freezes` (`packages/db/src/schema.ts:1023`) is a streak protection count, and a comment at `:1042` notes that Elo stays frozen while ranked play is off. The nearest thing to a freeze on a member is the `suspended` member state (`:3918`), which is a state with no actor, no time and no planned end, so freeze, thaw and auto-thaw are not recorded anywhere.
 - **Arabic and RTL:** Dates follow the calendar setting.
 
 ### HIS-633 Syncing the frozen state
@@ -95,7 +95,7 @@ Repo facts checked at commit 37105ab against `packages/db/src/sync.ts`. Marks: `
   - [ ] Server is the authority.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
-- **Baseline:** [ ] No freeze sync exists.
+- **Baseline:** [ ] No freeze state exists to sync, so there is no event, no version and no ordering rule to apply. The member row carries `state` and merges by timestamp like any mutable row, which is a different guarantee from rule 5's versioned event: two devices writing `suspended` and `active` reconcile by row time, not by an event version.
 - **Arabic and RTL:** None.
 
 ### HIS-634 Backups during and after
@@ -119,7 +119,8 @@ Repo facts checked at commit 37105ab against `packages/db/src/sync.ts`. Marks: `
   - [ ] Frozen targets refuse.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
-- **Baseline:** [ ] No restore rule exists.
+- **Baseline:** [~] No rule is written for a freeze, and the default restore cannot honour the ones the entry proposes. `restoreAll` (`packages/db/src/backup.ts:313`) truncates every non-device-local table and reinserts the file's rows, so a backup taken while a member was suspended restores that `state` verbatim, and a past end date - if one existed - would be restored as data rather than evaluated, because nothing reads it. Rules 2, 3 and 5 have no code path; the behaviour is recorded, not changed.
+- **Restore default:** instance 4 in `appendix-restore-default.md`.
 - **Arabic and RTL:** The summary is Arabic-ready.
 
 ### HIS-635 Export and audit
@@ -143,5 +144,5 @@ Repo facts checked at commit 37105ab against `packages/db/src/sync.ts`. Marks: `
   - [ ] Own date in member export.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
-- **Baseline:** [ ] No such export exists.
+- **Baseline:** [ ] Nothing to export or audit: there are no end date records and no freeze records, so a workspace export has no dates and counts to carry, a member export has no end date of its own to show, and an audit has no per-month count of ended memberships. What an export does carry is the member row as it stands, including `removedAt` and `removalBranch`.
 - **Arabic and RTL:** The note is Arabic-ready.

@@ -38,6 +38,8 @@ vi.stubGlobal('window', {
     setItem: (k: string, v: string) => void localStore.set(k, v),
   },
   location: { origin: 'http://localhost' },
+  // transport.ts announces reachability on window after every request (#1364).
+  dispatchEvent: () => true,
 })
 
 function stubShareRoute() {

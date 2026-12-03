@@ -23,6 +23,7 @@ import {
   trialInputSchema,
 } from '@learning-hub/core/successive-relearning'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const requestActionSchema = z.object({
   action: z
@@ -32,7 +33,8 @@ const requestActionSchema = z.object({
   trial: trialInputSchema.optional(),
 })
 
-export async function GET(req: Request) {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const url = new URL(req.url)
   const suiteId = url.searchParams.get('suiteId') || 'distributed_systems'
 
@@ -71,9 +73,10 @@ export async function GET(req: Request) {
     queue,
     audit,
   })
-}
+})
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, requestActionSchema)
   const nowIso = new Date().toISOString()
 
