@@ -10171,3 +10171,62 @@ export const srlSessions = table(
   (t) => [index('srl_sessions_owner_started_idx').on(t.ownerId, t.startedAt)],
 )
 export type SrlSessionRow = typeof srlSessions.$inferSelect
+// ==== lane L26 / spec 26 discovery additions (append-only region) ===============
+// Kept at the tail on purpose: additive only, no edits above this line, so a
+// forward merge of main never conflicts with other lanes' schema work.
+/**
+ * Discovered peers (migration 421, spec 26 DISC-001/DISC-005): one row per service instance seen
+ * on the local network. A row is a candidate and nothing more: it never proves identity and never
+ * authorizes a session (DISC-073 rule 3). Device-local: what this device can see on its own
+ * network says nothing about another device's network, so the table is on the sync skip list.
+ */
+export const discoveredPeers = table(
+  'discovered_peers',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    /** The service instance label, as advertised. Renames create a new instance name. */
+    instanceName: text('instance_name').notNull(),
+    /** The DNS-SD service type, e.g. `_learninghub-sync._tcp` (DISC-008). */
+    serviceType: text('service_type').notNull(),
+    /** The transport that saw the peer, e.g. `lan`. */
+    transport: text('transport').notNull(),
+    /** Resolved host name, absent until an SRV record arrives. */
+    host: text('host'),
+    /** Resolved port, absent until an SRV record arrives. */
+    port: integer('port'),
+    /** The TXT record as a JSON object of key/value strings; no content ever goes here. */
+    txt: text('txt').notNull().default('{}'),
+    /** First sighting, epoch ms. */
+    firstSeen: integer('first_seen').notNull(),
+    /** Last live response, epoch ms; a cache read never moves it (DISC-005 rule 5). */
+    lastSeen: integer('last_seen').notNull(),
+    /** found on a PTR, resolved on SRV and TXT, lost on expiry or goodbye (DISC-005). */
+    state: text('state').$type<'found' | 'resolved' | 'lost'>().notNull().default('found'),
+  },
+  (t) => [
+    uniqueIndex('discovered_peers_instance_uq').on(t.serviceType, t.instanceName),
+    index('discovered_peers_last_seen_idx').on(t.lastSeen),
+  ],
+)
+export type DiscoveredPeerRow = typeof discoveredPeers.$inferSelect
+
+/**
+ * This device's discovery identity (migration 422, spec 26 DISC-003/DISC-007/DISC-008): one row per
+ * install, and its absence means the default name has never been stored. `device_id` is the opaque
+ * stable id hash advertised as `did`, never a serial or MAC (DISC-008 rule 5); a rename changes the
+ * display name and the conflict suffix and leaves `device_id` alone (DISC-003 rule 7).
+ */
+export const peerIdentity = table('peer_identity', {
+  id: text('id').primaryKey().default('default'),
+  /** Opaque stable device id hash (hex). Survives every rename; a reinstall rotates it. */
+  deviceId: text('device_id').notNull(),
+  /** The name advertised and shown on peers (DISC-007); validated in core before it is saved. */
+  displayName: text('display_name').notNull(),
+  /** 0 for the name as chosen, N for the Nth conflict suffix granted (DISC-003). */
+  nameConflictSuffix: integer('name_conflict_suffix').notNull().default(0),
+  updatedAt: text('updated_at')
+    .notNull()
+    .$defaultFn(() => new Date().toISOString()),
+})
+export type PeerIdentityRow = typeof peerIdentity.$inferSelect
+// ==== end lane L26 / spec 26 discovery additions ===============================
