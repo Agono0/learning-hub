@@ -128,6 +128,9 @@ export const SKIP_TABLES = new Set([
   // exchange; a peer's record of the same session is its own and must not overwrite it.
   'sync_sessions',
   'sync_events',
+  // A listener's place in the stream, per device (LSYN-030).
+  'sync_listener_cursors',
+  'sync_conflicts',
   // Local page projection is not enrolled in synchronization (bundle 2b).
   'page_workspaces',
   'workspace_pages',
