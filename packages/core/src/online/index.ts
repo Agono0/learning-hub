@@ -38,6 +38,23 @@ export const studyRoomParticipantSchema = z.object({
 })
 export type StudyRoomParticipant = z.infer<typeof studyRoomParticipantSchema>
 
+/**
+ * One person waiting for a seat in a full or locked room (spec SOC-1301, SOC-1304).
+ *
+ * The id is the participant id the room would give them, chosen by the server, so a reconnect
+ * finds the place it already holds instead of taking a second one. `offeredAt` is set when a
+ * freed seat is offered to this person and is cleared again when the offer lapses.
+ */
+export const studyRoomQueueEntrySchema = z.object({
+  id: z.string().min(1),
+  alias: z.string().min(1).max(40),
+  /** When they started waiting. Position is the order of this field, not a ranking. */
+  requestedAt: z.number().int().nonnegative(),
+  /** Set while a seat is offered to them; null means still waiting with no offer. */
+  offeredAt: z.number().int().nonnegative().nullable().default(null),
+})
+export type StudyRoomQueueEntry = z.infer<typeof studyRoomQueueEntrySchema>
+
 export const studyRoomStateSchema = z.object({
   code: z.string().length(6),
   title: z.string().min(1).max(80),
@@ -56,6 +73,24 @@ export const studyRoomStateSchema = z.object({
   timer: sharedTimerSchema.default(IDLE_TIMER),
   /** The participant allowed to start, pause and resume blocks while permission is 'host'. */
   hostId: z.string().nullable().default(null),
+  /**
+   * Seats the room states before anyone joins (spec SOC-1301). A join past it waits with a
+   * position instead of being dropped; the host may raise or lower it while the room is open.
+   */
+  capacity: z.number().int().min(1).max(50).default(20),
+  /** While locked, a join is refused unless the host admitted that person (spec SOC-1304). */
+  locked: z.boolean().default(false),
+  /** People waiting for a seat, oldest first. */
+  queue: z.array(studyRoomQueueEntrySchema).default([]),
+  /** Participants whose chat the host stopped for this session. They stay in the room. */
+  mutedIds: z.array(z.string()).default([]),
+  /**
+   * Participants the host removed. A verified participant keeps their registered id, so coming
+   * back with the same key is refused; an anonymous one is a new id on the next join.
+   */
+  removedIds: z.array(z.string()).default([]),
+  /** Participants the host may hand controls to, besides the host (spec SOC-1302). */
+  coHostIds: z.array(z.string()).default([]),
   participants: z.array(studyRoomParticipantSchema).default([]),
 })
 export type StudyRoomState = z.infer<typeof studyRoomStateSchema>

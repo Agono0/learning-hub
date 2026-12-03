@@ -1,0 +1,30 @@
+/**
+ * GET /api/me/audit?workspaceId=&memberId= — the self view of the audit log (PRM-046 rule 2):
+ * only events where the member is the actor or the target, in the same shape as the admin view,
+ * with client details left out even when the workspace records them (rule 5). A member with no
+ * matching events, or someone who is not a member, gets an empty list and never a refusal.
+ */
+import { z } from 'zod'
+import { queryWorkspaceAudit } from '@learning-hub/db'
+import { readQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
+
+const querySchema = z.object({
+  workspaceId: z.string().trim().min(1).max(200),
+  memberId: z.string().trim().min(1).max(200),
+  cursor: z.string().max(200).optional(),
+  limit: z.coerce.number().int().min(1).max(200).default(50),
+})
+
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
+  const q = readQuery(req, querySchema)
+  const out = queryWorkspaceAudit({
+    workspaceId: q.workspaceId,
+    viewerMemberId: q.memberId,
+    cursor: q.cursor,
+    limit: q.limit,
+    selfOnly: true,
+  })
+  return Response.json(out)
+})

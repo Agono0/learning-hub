@@ -7,6 +7,7 @@
 import { z } from 'zod'
 import { analyzeDualCoding } from '@learning-hub/core'
 import { readJson, readQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const analyzeQuerySchema = z.object({
   cardId: z.coerce.number().int().positive().optional(),
@@ -23,6 +24,7 @@ const analyzeInputSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const { cardId, text } = readQuery(req, analyzeQuerySchema)
   const analysis = analyzeDualCoding({
     cardId,
@@ -34,6 +36,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, analyzeInputSchema)
   const analysis = analyzeDualCoding({
     cardId: body.cardId,

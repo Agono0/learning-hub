@@ -47,6 +47,7 @@ import {
   type NavTranslate,
 } from '@/components/nav'
 import { useReducedMotion } from '@/lib/useReducedMotion'
+import { MotionSurface } from '@/motion'
 
 /** Geometry of the branch drawing, in CSS pixels. Constant so the SVG can be laid out
  * without measuring: the panel height follows from the row count, not from the DOM. */
@@ -152,7 +153,9 @@ function BranchGroup({
       <div className="relative" style={{ height }}>
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 [html[dir='rtl']_&]:-scale-x-100"
+          data-nav-drawing=""
+          className="pointer-events-none absolute inset-y-0 start-0 rtl:-scale-x-100"
+          style={{ width: INDENT }}
         >
           <svg width={INDENT} height={height} className="overflow-visible" aria-hidden="true">
             <path
@@ -220,7 +223,7 @@ function BranchGroup({
           <summary className="[@media(pointer:coarse)]:min-h-11 mb-0.5 flex cursor-pointer list-none items-center justify-between rounded-lg px-2 py-1.5 text-sm text-tertiary transition-colors hover:bg-neutral-100 dark:hover:bg-(--hub-panel-2) [&::-webkit-details-marker]:hidden">
             <span>{t('shell.learn.more')}</span>
             <span className="flex items-center gap-1">
-              <span className="rounded-full bg-neutral-200/70 px-1.5 text-[9px] tabular-nums dark:bg-(--hub-border)">
+              <span className="rounded-full bg-neutral-200/70 px-1.5 text-9 tabular-nums dark:bg-(--hub-border)">
                 {fold.items.length}
               </span>
               <ChevronDown className="h-3 w-3 transition-transform group-open/more:rotate-180" />
@@ -297,11 +300,14 @@ export function BranchedNav({
   })
 
   return (
-    <div className={`relative ${className}`}>
+    <MotionSurface
+      id={variant === 'sheet' ? 'nav.sheet' : 'nav.sidebar'}
+      className={`relative ${className}`}
+    >
       <span
         ref={marker}
         aria-hidden="true"
-        className="absolute start-0 z-[1] w-0.5 rounded-[1px] opacity-0 [html[dir='rtl']_&]:end-0 [html[dir='rtl']_&]:start-auto"
+        className="absolute start-0 z-[1] w-0.5 rounded-[1px] opacity-0"
         style={{
           height: MARK_H,
           background: 'var(--ac-mid)',
@@ -323,7 +329,7 @@ export function BranchedNav({
         return (
           <div key={section.group} className="flex flex-col">
             {variant === 'sheet' ? (
-              <div className="pt-2 pb-1 text-[11px] font-semibold uppercase tracking-widest text-faint">
+              <div className="pt-2 pb-1 text-11 font-semibold uppercase tracking-widest text-faint rtl:tracking-normal">
                 {navGroupLabel(section.group, t)}
               </div>
             ) : (
@@ -335,12 +341,12 @@ export function BranchedNav({
                 onClick={() => onToggleGroup?.(section.group)}
                 aria-expanded={open}
                 aria-controls={open ? panelId : undefined}
-                className="[@media(pointer:coarse)]:min-h-11 flex w-full items-center justify-between rounded-md px-2 py-1 text-xs font-semibold uppercase tracking-widest text-faint transition-colors hover:bg-neutral-100 hover:text-neutral-600 dark:hover:bg-(--hub-panel-2) dark:hover:text-secondary"
+                className="[@media(pointer:coarse)]:min-h-11 flex w-full items-center justify-between rounded-md px-2 py-1 text-xs font-semibold uppercase tracking-widest text-faint transition-colors hover:bg-neutral-100 hover:text-neutral-600 rtl:tracking-normal dark:hover:bg-(--hub-panel-2) dark:hover:text-secondary"
               >
                 <span>{navGroupLabel(section.group, t)}</span>
                 <span className="flex items-center gap-1">
                   {!open && (
-                    <span className="rounded-full bg-neutral-200/70 px-1.5 text-[9px] tabular-nums text-tertiary dark:bg-(--hub-border)">
+                    <span className="rounded-full bg-neutral-200/70 px-1.5 text-9 tabular-nums text-tertiary dark:bg-(--hub-border)">
                       {section.items.length}
                     </span>
                   )}
@@ -368,6 +374,6 @@ export function BranchedNav({
           </div>
         )
       })}
-    </div>
+    </MotionSurface>
   )
 }

@@ -9,6 +9,7 @@ import { z } from 'zod'
 import { deleteRepeatCfgRow, getRepeatCfg, updateRepeatCfgRow } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
 import { routeId, taskErrorResponse, type IdContext } from '../../tasks/_shared'
+import { requirePrincipal } from '@/lib/auth'
 
 const patchSchema = z.object({
   title: z.string().max(200).nullable().optional(),
@@ -21,16 +22,18 @@ const patchSchema = z.object({
 })
 
 /** GET /api/tasks-repeat-cfgs/[id]. */
-export async function GET(_req: Request, ctx: IdContext) {
+export const GET = withRoute(async (req: Request, ctx: IdContext) => {
+  requirePrincipal(req)
   const id = await routeId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   const cfg = getRepeatCfg(id)
   if (!cfg) return Response.json({ error: 'Repeat config not found' }, { status: 404 })
   return Response.json({ repeatCfg: cfg })
-}
+})
 
 /** PATCH /api/tasks-repeat-cfgs/[id]. */
 export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
+  requirePrincipal(req)
   const id = await routeId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   try {
@@ -44,10 +47,11 @@ export const PATCH = withRoute(async (req: Request, ctx: IdContext) => {
 })
 
 /** DELETE /api/tasks-repeat-cfgs/[id]. */
-export async function DELETE(_req: Request, ctx: IdContext) {
+export const DELETE = withRoute(async (req: Request, ctx: IdContext) => {
+  requirePrincipal(req)
   const id = await routeId(ctx)
   if (id === null) return Response.json({ error: 'Invalid id' }, { status: 400 })
   const deleted = deleteRepeatCfgRow(id)
   if (!deleted) return Response.json({ error: 'Repeat config not found' }, { status: 404 })
   return Response.json({ deleted: true })
-}
+})

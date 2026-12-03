@@ -8,7 +8,7 @@ import {
   OTHER_RECORD_TTL_SECONDS,
   SERVICE_TYPE,
 } from '../src/discovery/constants'
-import { Browser, browseQuestion, planBrowse } from '../src/discovery/browse'
+import { Browser, browseQuestion, planBrowse } from '../src/discovery/browser'
 import {
   additionalsFor,
   answersFor,

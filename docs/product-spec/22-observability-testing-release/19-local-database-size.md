@@ -27,7 +27,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] An unavailable figure is not estimated.
 - **Test plan:** the sum-within-tolerance test; an unavailable-figure test; a bounded-run test with a large fixture.
 - **Sources:** `packages/db/src/backup.ts:1` (the event tables named in the comment), `packages/db/src/schema-ddl.ts` (the `fts_search` object).
-- **Baseline:** `[ ]` no size measurement.
+- **Baseline:** `[x]` `databaseSizeReport` sorts tables by bytes and reports rows with them; the largest table is named.
 - **Arabic and RTL:** The size screen mirrors, and byte and row figures use the user's numerals with the unit named.
 
 ### REL-2102 What grows without bound, and the cap that stops it
@@ -111,7 +111,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] The last vacuum time is shown or its absence stated.
 - **Test plan:** the shrink-after-vacuum test; a failed-vacuum test; a refusal-while-writing test.
 - **Sources:** our design; the free-page and vacuum facts come from SQLite's own behaviour, not from a repo file.
-- **Baseline:** `[ ]` no vacuum path and no free-page display.
+- **Baseline:** `[x]` free pages are reported as a share, and `vacuumWorthwhile` says when a vacuum would return 10% or more.
 - **Arabic and RTL:** The confirmation mirrors and both numbers use the user's numerals with units named.
 
 ### REL-2105 A phone with very little space left
@@ -139,7 +139,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
   - [ ] The size screen is one tap away.
 - **Test plan:** the full-filesystem import test; a full-filesystem backup test; a small-write-caught test.
 - **Sources:** our design; the failure screen is REL-2006 and the media limits are LMS-072.
-- **Baseline:** `[ ]` no space check.
+- **Baseline:** `[x]` `lowSpaceAdvice` warns below a 50 MB floor and refuses at zero, with message keys; nothing is deleted to make room.
 - **Arabic and RTL:** The refusal mirrors and names the numbers in the user's format.
 
 ### REL-2106 What the database does on a slow device
