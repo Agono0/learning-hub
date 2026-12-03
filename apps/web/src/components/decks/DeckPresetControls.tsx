@@ -13,7 +13,6 @@ import {
   type DeckOptions,
 } from '@learning-hub/core/deck-options/index'
 import { MotionSurface } from '@/motion/MotionSurface'
-import { DeckNotificationRoute } from './DeckNotificationRoute'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, SelectField, TextField } from '@/ui'
@@ -367,9 +366,6 @@ export function DeckPresetControls({
             {t('l11b.preset.resetDone')}
           </p>
         ) : null}
-      </div>
-      <div className="border-t border-neutral-200 pt-3 dark:border-(--hub-border)">
-        <DeckNotificationRoute deckId={deckId} />
       </div>
       {error ? <Callout tone="danger">{error}</Callout> : null}
     </MotionSurface>

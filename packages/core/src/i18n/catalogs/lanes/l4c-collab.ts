@@ -121,16 +121,9 @@ export const en: Record<string, string> = {
   'collab.presence.privacy.visible': 'Show me in the people list',
   'collab.presence.privacy.cursor': 'Share my cursor position',
   'collab.presence.privacy.block': 'Share the block I am working in',
-  'collab.presence.privacy.readonly': 'A read-only page never shares your cursor or current block.',
+  'collab.presence.privacy.readonly':
+    'A read-only page never shares your cursor or current block.',
   'collab.presence.hidden-note': 'Your presence is hidden on this page.',
-  'collab.notify.deck.title': 'Notifications for this deck',
-  'collab.notify.deck.hint':
-    'This deck alone changes. Every other deck keeps the default for the same kind of update.',
-  'collab.notify.deck.default': 'Default',
-  'collab.notify.deck.in-app': 'In the app only',
-  'collab.notify.deck.off': 'Off',
-  'collab.notify.deck.saved': 'Saved for this deck.',
-  'collab.notify.deck.error': 'That change did not save.',
 }
 
 export const ar: Record<string, string> = {
@@ -248,14 +241,7 @@ export const ar: Record<string, string> = {
   'collab.presence.privacy.visible': 'أظهرني في قائمة الموجودين',
   'collab.presence.privacy.cursor': 'شارك موضع المؤشر',
   'collab.presence.privacy.block': 'شارك الفقرة التي أعمل فيها',
-  'collab.presence.privacy.readonly': 'الصفحة للقراءة فقط، فلا يُشارك مؤشرك ولا فقرتك الحالية.',
+  'collab.presence.privacy.readonly':
+    'الصفحة للقراءة فقط، فلا يُشارك مؤشرك ولا فقرتك الحالية.',
   'collab.presence.hidden-note': 'وجودك مخفي في هذه الصفحة.',
-  'collab.notify.deck.title': 'إشعارات هذا الدك',
-  'collab.notify.deck.hint':
-    'هذا الدك وحده يتغير، وتبقى بقية الدكات على الوضع الافتراضي لنفس نوع التحديث.',
-  'collab.notify.deck.default': 'افتراضي',
-  'collab.notify.deck.in-app': 'داخل التطبيق فقط',
-  'collab.notify.deck.off': 'إيقاف',
-  'collab.notify.deck.saved': 'حُفظ لهذا الدك.',
-  'collab.notify.deck.error': 'لم يُحفظ هذا التغيير.',
 }

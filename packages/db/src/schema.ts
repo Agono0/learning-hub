@@ -2041,13 +2041,6 @@ export const notificationLog = table(
     actionUrl: text('action_url'),
     /** DeliveryDecision: 'deliver' | 'suppress_*' — honest, inspectable. */
     decision: text('decision').notNull(),
-    /** The closed event class the row came from (spec 09 COL-090 rule 2); null on older rows. */
-    eventClass: text('event_class'),
-    /** What the event was about, so a dropped row can still say what it was about (COL-090 rule 3). */
-    targetKind: text('target_kind'),
-    targetId: text('target_id'),
-    /** Why it was delivered or dropped: routeCollabEvent's reason, or a decision reason. */
-    reason: text('reason'),
     createdAt: text('created_at')
       .notNull()
       .$defaultFn(() => new Date().toISOString()),
@@ -11157,50 +11150,3 @@ export const reviewRequests = table(
   ],
 )
 export type ReviewRequestRow = typeof reviewRequests.$inferSelect
-
-/**
- * Collaboration sessions (spec 09, COL-004, COL-174, COL-1284): one row per page session, with when it
- * opened, when it closed and why. `presence_sessions` holds one row per tab and says who is here now;
- * this table says the session itself happened, which is what makes "ended" a fact with a reason rather
- * than a set of rows that stopped beating.
- *
- * Nothing in this tree writes it yet. The writer is the collaboration session route, which lands on its
- * own; until then the table is defined and migrated but empty, and no rule here reads it.
- */
-export const collabSessions = table(
-  'collab_sessions',
-  {
-    id: text('id').primaryKey(),
-    pageId: text('page_id').notNull(),
-    openedBy: text('opened_by').notNull(),
-    startedAt: integer('started_at').notNull(),
-    /** Set when the session closed; null while it is open. */
-    closedAt: integer('closed_at'),
-    /** 'closed-by-owner' | 'page-deleted' | 'empty' | 'expired' (core `CloseReason`). */
-    closeReason: text('close_reason'),
-    /** The last event sequence the session reached, so a client cursor is compared without a scan. */
-    lastSeq: integer('last_seq').notNull().default(0),
-  },
-  (t) => [index('collab_sessions_page_idx').on(t.pageId, t.startedAt)],
-)
-
-/**
- * Per-content notification overrides (spec 09, COL-455, COL-394, COL-395): a person turning one deck,
- * page or channel down means that one, not the class. `channel` is 'in_app', 'push' or 'none'.
- */
-export const notificationRoutes = table(
-  'notification_routes',
-  {
-    id: integer('id').primaryKey({ autoIncrement: true }),
-    ownerId: text('owner_id').notNull(),
-    /** 'deck' | 'page' | 'channel' | 'room' | 'guild'. */
-    contentKind: text('content_kind').notNull(),
-    contentKey: text('content_key').notNull(),
-    channel: text('channel').notNull(),
-    updatedAt: text('updated_at').notNull(),
-  },
-  (t) => [
-    uniqueIndex('notification_routes_uq').on(t.ownerId, t.contentKind, t.contentKey),
-    index('notification_routes_owner_idx').on(t.ownerId, t.updatedAt),
-  ],
-)

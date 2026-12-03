@@ -1724,8 +1724,6 @@ import * as collabPresenceRoute from '../server/handlers/collab/presence/route'
 add('collab/presence', collabPresenceRoute)
 import * as collabOpsRoute from '../server/handlers/collab/ops/route'
 add('collab/ops', collabOpsRoute)
-import * as notificationsRoutesRoute from '../server/handlers/notifications/routes/route'
-add('notifications/routes', notificationsRoutesRoute)
 // Lane A6 (spec 08 ambient focus, spec 37 site blocking): block list, scene
 // order and slots, saved mixer presets.
 add('focus/blocklist', focusBlocklist)
@@ -1738,6 +1736,14 @@ add('ambient/presets/[id]', ambientPresetsId)
 // A4: ambiguous link list and pick (spec 05 KNW-247).
 import * as a4LinksAmbiguous from '../server/handlers/links/ambiguous/route'
 import * as a4LinksAmbiguousResolve from '../server/handlers/links/ambiguous/resolve/route'
+import * as a4NotificationsDigest from '../server/handlers/notifications/digest/route'
+import * as a4NotificationsDigestDue from '../server/handlers/notifications/digest/due/route'
+import * as a4NotificationsDigestSettings from '../server/handlers/notifications/digest/settings/route'
+add('links/ambiguous', a4LinksAmbiguous)
+add('links/ambiguous/resolve', a4LinksAmbiguousResolve)
+add('notifications/digest', a4NotificationsDigest)
+add('notifications/digest/due', a4NotificationsDigestDue)
+add('notifications/digest/settings', a4NotificationsDigestSettings)
 import * as a4ReviewsRules from '../server/handlers/reviews/rules/route'
 import * as a4ReviewsApprovals from '../server/handlers/reviews/approvals/route'
 add('links/ambiguous', a4LinksAmbiguous)
