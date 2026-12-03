@@ -78,10 +78,6 @@ export const PUBLIC_ROUTES: Readonly<Record<string, string>> = {
     'a published site search, typed by whoever holds the site link; the answer holds published pages only',
   'api/verify/certificate':
     'a certificate check by code, opened without an account; it returns only the title, state, dates and an opted-in name, and is rate limited',
-  'api/vault/log-policy':
-    'PUBLIC_BY_DESIGN: a static policy constant read by the security note, no user data, and the note is readable before sign-in',
-  'api/vault/metadata-policy':
-    'PUBLIC_BY_DESIGN: a static policy constant read by the security note, no user data, and the note is readable before sign-in',
   'api/auth/setup':
     'native first-run set-up; the handler itself refuses anything but an in-process call',
   'api/public/pages/[token]':
