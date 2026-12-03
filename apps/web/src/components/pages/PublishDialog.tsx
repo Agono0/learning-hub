@@ -9,8 +9,9 @@
  *
  * Every change reloads the saved state, so the dialog never shows a setting the server refused.
  */
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { pagesRequest } from '@/lib/pages-api'
+import { useModalOverlay } from '@/lib/modal-overlay'
 import { FocusTrap } from '@/ui/FocusTrap'
 
 export type PublishStatus = 'off' | 'live' | 'gone'
@@ -192,6 +193,9 @@ export function PublishDialog({
     [load, pageId, t, workspaceId],
   )
 
+  const rootRef = useRef<HTMLElement | null>(null)
+  useModalOverlay(rootRef, open)
+
   if (!open) return null
 
   const state = payload?.publish ?? null
@@ -209,6 +213,7 @@ export function PublishDialog({
   return (
     <FocusTrap
       onEscape={onClose}
+      nodeRef={rootRef}
       className="fixed inset-0 z-50 flex items-end justify-center bg-black/40 p-0 sm:items-center sm:p-4"
     >
       <div

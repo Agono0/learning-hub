@@ -18,6 +18,12 @@ export const en: Record<string, string> = {
   'l7.review.setup.practiceAhead': 'You can still practice ahead. Pick a deck below.',
   'l7.review.setup.goToDecks': 'Go to decks',
   'l7.review.start': 'Start session',
+  // Spoken, not drawn: the live-region lines after a grade, so a learner on a screen reader hears
+  // the outcome instead of silence and a card that changed under them.
+  'l7.review.announce.graded': 'Graded {grade}. {count} left in this session.',
+  'l7.review.announce.gradedAgain': 'Graded {grade}. This card comes back in this session.',
+  'l7.review.announce.done': 'Session finished. {count} cards reviewed.',
+  'l7.review.announce.failed': 'The grade did not save. The card was not graded.',
   'l7.review.deckSelection': 'Deck selection',
   'l7.review.allDecks': 'All decks',
   'l7.review.dueCount': '{count} due',
@@ -325,6 +331,10 @@ export const ar: Record<string, string> = {
   'l7.review.setup.practiceAhead': 'تقدر تتمرّن قبل الميعاد برضه. اختار مجموعة من تحت.',
   'l7.review.setup.goToDecks': 'روح للمجموعات',
   'l7.review.start': 'ابدأ الجلسة',
+  'l7.review.announce.graded': 'تم التقييم: {grade}. بقي {count} في هذه الجلسة.',
+  'l7.review.announce.gradedAgain': 'تم التقييم: {grade}. ستعود هذه البطاقة في هذه الجلسة.',
+  'l7.review.announce.done': 'انتهت الجلسة. تمت مراجعة {count} بطاقة.',
+  'l7.review.announce.failed': 'لم يُحفظ التقييم. لم تُقيَّم البطاقة.',
   'l7.review.deckSelection': 'اختيار المجموعة',
   'l7.review.allDecks': 'كل المجموعات',
   'l7.review.dueCount': '{count} مستحق',
