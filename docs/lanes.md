@@ -63,6 +63,10 @@ rumour.
 3. **A gate that only runs in a hook.** `lint-staged` and `commitlint` live in `.husky/`, hooks do not
    run here (`GIT_CONFIG_PARAMETERS` sets `core.hooksPath=/dev/null`) and CI is paused, so both run
    nowhere and every "checked" claim in a report tonight was about a check that never executed.
+   What a lane does instead, because this one cannot be closed tonight: run the named steps under
+   Before every push by hand and say in the body which ran and what they printed; check `rev-parse
+HEAD` against `ls-remote` for the ref actually pushed; and state the scope a check was run at, so
+   that a green names what it covered rather than what it hoped.
 4. **A gate that runs and nobody reads.** `apps/web/tests/design-laws.test.ts` was red on
    `origin/main` at `13a7b0d84` (4 of 5 tests, ghost utility classes) and lanes stepped around it for
    hours. A red nobody owns is a green with extra steps.
