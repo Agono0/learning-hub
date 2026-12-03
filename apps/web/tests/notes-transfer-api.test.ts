@@ -446,3 +446,119 @@ describe('the CSV round trip: export, import the same file, export again', () =>
     expect(body.report.issues.some((item) => item.code === 'notes-csv')).toBe(false)
   })
 })
+
+describe('the Markdown round trip: export a page, import the file, export again', () => {
+  /** Every file of the readable Markdown bundle, by path. */
+  async function exportMarkdown(): Promise<Map<string, string>> {
+    const res = await H.exportRoute.GET(new Request(url('/api/notes/export?format=markdown')))
+    expect(res.status).toBe(200)
+    const zip = unzipSync(new Uint8Array(await res.arrayBuffer()))
+    const files = new Map<string, string>()
+    for (const [name, bytes] of Object.entries(zip)) files.set(name, strFromU8(bytes))
+    return files
+  }
+
+  /** The export's own per-file keys, which must not become page properties. */
+  const EXPORTER_KEYS = [
+    'learninghub_id',
+    'exported_at',
+    'app_version',
+    'linked_cards',
+    'deck_id',
+    'created',
+    'updated',
+    'status',
+    'supertag',
+    'title',
+  ]
+
+  it('gives the note back with its status, supertag, timestamps and body', async () => {
+    const content = 'Mitochondria, "the powerhouse"\n\n- line two'
+    const id = await createNote(
+      'Markdown round trip',
+      content,
+      { course: 'bio' },
+      { status: 'area', supertag: 'PERSON' },
+    )
+    const first = await exportMarkdown()
+    const file = [...first.keys()].find(
+      (name) => name.startsWith('Markdown round trip') && name !== 'README.md',
+    )
+    expect(file).toBeTruthy()
+
+    const dryRun = await H.importRoute.POST(
+      new Request(
+        url('/api/notes/import'),
+        json('POST', {
+          source: 'markdown',
+          files: [{ path: file!, bytesBase64: b64(first.get(file!) ?? '') }],
+        }),
+      ),
+    )
+    expect(dryRun.status).toBe(200)
+    const planned = (await dryRun.json()) as {
+      job: { id: number; fingerprint: string }
+      report: { issues: { code: string }[] }
+    }
+    // The dry run says the page came from our own export, so nothing is silent.
+    expect(planned.report.issues.some((item) => item.code === 'notes-export')).toBe(true)
+    await H.confirm.POST(
+      new Request(
+        url(`/api/notes/import/${planned.job.id}/confirm`),
+        json('POST', { fingerprint: planned.job.fingerprint }),
+      ),
+      params(planned.job.id),
+    )
+
+    const list = await H.notes.GET(new Request(url('/api/notes')))
+    const rows = (
+      (await list.json()) as {
+        notes: {
+          id: number
+          title: string
+          content: string
+          status: string
+          supertag: string | null
+          fields: Record<string, string> | null
+          createdAt: string
+          updatedAt: string
+        }[]
+      }
+    ).notes
+    const copies = rows.filter((row) => row.title === 'Markdown round trip')
+    expect(copies).toHaveLength(2)
+    const original = copies.find((row) => row.id === id)!
+    const copy = copies.find((row) => row.id !== id)!
+
+    // The body is the bytes that were exported, with nothing appended.
+    expect(copy.content).toBe(content)
+    expect(copy.status).toBe('area')
+    expect(copy.supertag).toBe('PERSON')
+    expect(copy.createdAt).toBe(original.createdAt)
+    expect(copy.updatedAt).toBe(original.updatedAt)
+    // The exporter's own keys stayed metadata; only the learner's property came back.
+    // The import's own bookkeeping is the only thing added.
+    expect(copy.fields?.course).toBe('bio')
+    expect(Object.keys(copy.fields ?? {}).filter((key) => key !== 'course').sort()).toEqual([
+      'import_job_id',
+      'source_kind',
+      'source_path',
+    ])
+    for (const key of EXPORTER_KEYS) expect(copy.fields?.[key]).toBeUndefined()
+
+    // The copy exports to the same file as the original, apart from the note id
+    // it now has and the time this export ran.
+    const second = await exportMarkdown()
+    const files = [...second.keys()].filter(
+      (name) => name.startsWith('Markdown round trip') && name !== 'README.md',
+    )
+    expect(files).toHaveLength(2)
+    const withoutIdentity = (markdown: string) =>
+      markdown.replace(/^(learninghub_id|exported_at):.*$/gm, '')
+    for (const name of files) {
+      expect(withoutIdentity(second.get(name) ?? '')).toBe(
+        withoutIdentity(first.get(file!) ?? ''),
+      )
+    }
+  })
+})
