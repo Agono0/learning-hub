@@ -1860,11 +1860,6 @@ add('reader/documents/[id]/pages', readerPagesRoute)
 // L6d: the file's own outline, copied in at ingest (spec 18/02 PDF-004; migration 411).
 import * as readerOutlineRoute from '../server/handlers/reader/documents/[id]/outline/route'
 add('reader/documents/[id]/outline', readerOutlineRoute)
-// Studio routes the auth batch 4 kept handlers for: reachable again, both require a principal.
-import * as feedbackStudioRoute from '../server/handlers/feedback-studio/route'
-import * as inquiryRoute from '../server/handlers/inquiry/route'
-add('feedback-studio', feedbackStudioRoute)
-add('inquiry', inquiryRoute)
 // L5d: invite expiry extension and the public invite-link state view (spec 11 PRM-021, 024).
 import * as l5dInvitesExtend from '../server/handlers/workspaces/invites/extend/route'
 import * as l5dInviteLink from '../server/handlers/invites/[token]/route'

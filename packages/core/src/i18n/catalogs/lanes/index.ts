@@ -29,6 +29,7 @@ import * as l4cAsk from './l4c-search-ask'
 import * as l4cResults from './l4c-search-results'
 import * as l5 from './l5-security-vault'
 import * as l5v from './l5v-vault-erase'
+import * as l5vBillingTax from './l5v-billing-tax'
 import * as l5o from './l5-owner-auth'
 import * as l5c from './l5c-permissions-audit'
 import * as a8 from './a8-vault-keys'
@@ -364,6 +365,7 @@ export const LANE_FILES = {
   'a18-resume': a18rs,
   'l7c-chunks-notices': l7cChunksNotices,
   'l5v-vault-erase': l5v,
+  'l5v-billing-tax': l5vBillingTax,
 } as const
 
 export const LANE_EN: Record<string, string> = Object.assign(
