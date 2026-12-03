@@ -12,6 +12,7 @@ import * as l3m from './l3-design-marketplace'
 import * as l3l from './l3-page-designer-layout'
 import * as l4 from './l4-sync-collab'
 import * as l4c from './l4c-collab'
+import * as l4cstatus from './l4c-collab-status'
 import * as l4cLinks from './l4c-search-links'
 import * as l4cFind from './l4c-page-find'
 import * as l4cSaved from './l4c-saved-search'
@@ -167,6 +168,7 @@ export const LANE_FILES = {
   'l7d-resurface': l7d,
   'l7f-observed': l7f,
   'a16-maint': a16m,
+  'l4c-collab-status': l4cstatus,
 } as const
 
 export const LANE_EN: Record<string, string> = Object.assign(
