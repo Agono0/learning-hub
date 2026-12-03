@@ -44,6 +44,43 @@ branch. A thin row that reads as solid is the same failure as a guessed row.
 
 **A push is not done until `rev-parse HEAD` and `ls-remote` agree.** Name the ref as `HEAD:refs/heads/<branch>`, not the branch's own name: from a worktree that is on another branch, `git push <url> fix/x:fix/x` pushes the local `fix/x` ref and can report "Everything up-to-date" while the commit you just made sits unpushed. That is the second false-green in the push path tonight, after a sha reported as pushed when it was not.
 
+## Gate shapes we have found
+
+Seven ways a check has been green tonight while the thing it was supposed to protect was broken.
+Each one cost real time, and each one is worth recognising before writing the next gate.
+
+1. **A gate that only runs in a hook.** `lint-staged` and `commitlint` live in `.husky/`, and hooks do
+   not run here: `GIT_CONFIG_PARAMETERS` sets `core.hooksPath=/dev/null`, and CI is paused. A gate
+   that only exists as a hook runs nowhere. Ask: what runs this when nobody runs it by hand?
+2. **A gate that runs and nobody reads.** `design-laws` failed on main and three lanes stepped around
+   it. A red nobody owns is a green with extra steps.
+3. **A gate that constructs its own input.** A test that builds the condition the code is meant to
+   build, or that holds a copy of the string it is testing, cannot catch the real path. Ask: does the
+   red still fire on the exact failure, or only on the input the test wrote?
+4. **A gate that cannot see a second implementation of a law.** The design gate checks for
+   `window.confirm` and for hand-rolled dialogs; it could not see `use-confirm.tsx` and
+   `ConfirmDialog` being two confirm surfaces at once, and would not have seen them after the fix
+   either. Ask: what does this law forbid that this gate has no matcher for?
+5. **A gate whose scope excludes the failing thing.** `tsc -p apps/web/tsconfig.json` cannot finish
+   on this box, and the partition gate covers package programs, so four type errors sat in
+   `AdminConsolePanel.tsx` behind a green check. The check ran, passed, and could never have seen the
+   failure. Ask of every gate: which files does its scope actually contain, and are those the files
+   most likely to break?
+6. **A comment that describes work which never happened.** The design gate's own comment listed three
+   files as migrated when two were. Nobody had to fail to read it; it was simply false, in the place a
+   reader goes to learn what is covered. Ask: is every sentence in this comment something the tree can
+   be checked against?
+7. **A component with a passing test and no importer.** 178 symbols across 145 modules have tests and
+   no production caller, so they are green everywhere and unreachable to a person. Ask: does anything
+   mount this?
+
+Two mechanisms in the push path, both found tonight, both now in the rules above: a sha reported as
+pushed when it was not, and a push that reported "Everything up-to-date" because the refspec named a
+branch instead of `HEAD`. A push is done when `rev-parse HEAD` and `ls-remote` agree.
+
+The question that catches most of these is one sentence: **what would this gate do if the thing it
+protects were broken right now?** If the answer is anything but "go red", it is not protecting it.
+
 ## Rows we hold
 
 | Row                      | Holder                                                    | Branch                               | File series it holds                                                                                                                                                                                                                                 | Strength                                                                                                                  |
