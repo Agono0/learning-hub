@@ -7,7 +7,8 @@
  *
  * 1. **Shape.** Unknown top-level keys, unknown token names, unknown font keys
  *    and out-of-range numbers are rejected with the path that failed, so an
- *    import dialog can point at the exact field (MKT-001 acceptance 1).
+ *    import { PRINT_ROLES, validatePrintSet, type PrintSet } from '../design-tokens/print'
+import dialog can point at the exact field (MKT-001 acceptance 1).
  * 2. **Values.** Every value is parsed and re-serialized from its parsed form.
  *    Anything that could break out of a declaration — `;`, `}`, `/*`, `url(`,
  *    `expression(`, `@import` — is rejected before it is parsed (MKT-001
@@ -163,6 +164,13 @@ export interface DesignSystem {
   shape: DesignShapeChoices
   motion: DesignMotionChoices
   marks?: DesignMarks
+  /**
+   * The design's own print set (MKT-600), computed from its tokens when it is installed
+   * and carried with the document so an export judges what the theme really declares.
+   */
+  print?: PrintSet
+  /** Bumped whenever an edit recomputes the set, so a stale set is visible as stale. */
+  printVersion?: number
   derivationVersion: number
 }
 
@@ -367,6 +375,8 @@ const designSystemSchema = z.strictObject({
   shape: shapeSchema,
   motion: motionSchema,
   marks: marksSchema.optional(),
+  print: z.record(z.string(), z.string()).optional(),
+  printVersion: z.number().int().min(0).max(100000).optional(),
   derivationVersion: z.number().int().min(1).max(1000),
 })
 
@@ -444,6 +454,22 @@ export function validateDesignSystem(input: unknown): ValidationResult {
     }
   }
 
+  // A stored print set is closed over the six roles: an unknown key or a missing role
+  // is refused here rather than at export, where it would surface as a wrong sheet.
+  if (doc.print) {
+    const check = validatePrintSet(doc.print as Record<string, unknown>)
+    if (!check.ok) {
+      issues.push({
+        path: 'print',
+        message: check.unknown.length
+          ? `unknown print role(s): ${check.unknown.join(', ')}`
+          : `missing print role(s): ${check.missing.join(', ')}`,
+      })
+    } else if (Object.keys(doc.print).length !== PRINT_ROLES.length) {
+      issues.push({ path: 'print', message: 'the print set must hold exactly six roles' })
+    }
+  }
+
   if (issues.length > 0) return { ok: false, issues }
   return { ok: true, value: canonicalize(doc) }
 }
@@ -507,6 +533,8 @@ export function canonicalize(doc: DesignSystem): DesignSystem {
     shape: { ...doc.shape },
     motion: { ...doc.motion },
     ...(doc.marks ? { marks: { ...doc.marks } } : {}),
+    ...(doc.print ? { print: { ...doc.print } } : {}),
+    ...(doc.printVersion === undefined ? {} : { printVersion: doc.printVersion }),
     derivationVersion: doc.derivationVersion,
   }
   return out
