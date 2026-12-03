@@ -44,6 +44,13 @@ export function FocusTrap({
     if (!active || !container) return
     const doc = container.ownerDocument
     const opener = doc.activeElement instanceof HTMLElement ? doc.activeElement : null
+    // Read the opener's inertness now, before the overlay marks the background. Modal's own effect
+    // runs after this one (child effects run first) and marks the opener's subtree inert, so a check
+    // at cleanup time would always see the overlay's own mark and never restore focus. What matters
+    // is whether the opener was already inert when the overlay opened, not what the overlay did.
+    const openerWasInert = opener
+      ? opener.closest('[inert], [hidden]') !== null || opener.matches(':disabled')
+      : false
     const owner = ownFocusTrap(doc)
     const focusStart = () => {
       const initial = latest.current.initialFocusRef?.current
@@ -55,9 +62,14 @@ export function FocusTrap({
         container.focus()
       }
     }
-    const timer = setTimeout(() => {
-      if (owner.isTop()) focusStart()
-    }, 16)
+    // Place initial focus only when focus is not already inside the dialog. A rerender that keeps
+    // the same trap alive must not pull the caret out of the field the person is typing in.
+    const placeInitialFocus = () => {
+      if (!owner.isTop()) return
+      if (doc.activeElement instanceof Node && container.contains(doc.activeElement)) return
+      focusStart()
+    }
+    const timer = setTimeout(placeInitialFocus, 16)
     const onKey = (event: KeyboardEvent) => {
       if (!owner.isTop()) return
       if (event.key === 'Escape' && latest.current.onEscape) {
@@ -87,8 +99,8 @@ export function FocusTrap({
       }
     }
     const onFocus = (event: FocusEvent) => {
-      if (owner.isTop() && event.target instanceof Node && !container.contains(event.target))
-        focusStart()
+      if (!owner.isTop()) return
+      if (event.target instanceof Node && !container.contains(event.target)) placeInitialFocus()
     }
     doc.addEventListener('keydown', onKey, true)
     doc.addEventListener('focusin', onFocus)
@@ -98,13 +110,7 @@ export function FocusTrap({
       owner.release()
       doc.removeEventListener('keydown', onKey, true)
       doc.removeEventListener('focusin', onFocus)
-      if (
-        wasTop &&
-        latest.current.restoreFocus &&
-        opener?.isConnected &&
-        !opener.closest('[inert], [hidden]') &&
-        !opener.matches(':disabled')
-      )
+      if (wasTop && latest.current.restoreFocus && opener?.isConnected && !openerWasInert)
         opener.focus()
     }
   }, [active])

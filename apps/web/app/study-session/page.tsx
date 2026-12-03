@@ -2,19 +2,24 @@
 
 import React from 'react'
 import { ListFilter } from 'lucide-react'
+import { createTranslator } from '@learning-hub/core/i18n/index'
 import { PageHeader } from '@/ui'
 import { StudySessionStudio } from '@/components/study-session/StudySessionStudio'
+import { MAX_SESSION_CARDS } from '@/components/study-session/types'
+import { useStoredSetting } from '@/lib/settings-store'
 
 export default function StudySessionPage() {
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = createTranslator(locale)
   return (
-    <div className="space-y-6">
+    <div className="mx-auto w-full max-w-3xl space-y-6">
       <PageHeader
-        title="Study session"
-        subtitle="Pick exactly which cards to study by deck, tag, state, lapses, due date and estimated recall."
+        title={t('l7.study.title')}
+        subtitle={t('l7.study.subtitle')}
         actions={
           <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3 py-1 text-xs font-bold text-ac-text dark:text-indigo-300">
             <ListFilter className="h-3.5 w-3.5" />
-            <span>Up to 100 cards</span>
+            <span>{t('l7.study.upTo', { max: MAX_SESSION_CARDS })}</span>
           </span>
         }
       />

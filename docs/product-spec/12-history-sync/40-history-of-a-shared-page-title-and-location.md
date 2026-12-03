@@ -1,6 +1,6 @@
 # 12.40 History of a shared page's title and location
 
-Repo facts checked at commit 37105ab against `packages/db/src/schema.ts` (notes, `deletedAt` on pages), HIS-029 (versions), HIS-300 to HIS-305 (page timeline), HIS-310 to HIS-315 (moving content), HIS-323 (link history), COL-260 (review dates). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
+Repo facts checked at commit 9e1c04be4 (origin/main, read 02:07:17 EET, 2026-12-02) against `pageAuditLog` (`packages/db/src/schema.ts:5446`: workspaceId, pageId, actorId, action, detail, createdAt), `AuditAction` and `auditActionFor` (`packages/core/src/pages/audit.ts:6` and :20), `appendPageAudit` as called by the pages PATCH and DELETE handlers (`apps/web/src/server/handlers/pages/[id]/route.ts:50` and :64), `changeStoredPageTree` (`packages/db/src/repos/pages.ts:458`, kinds move, trash and restore, rebuilding the workspace link index each time) and its move route (`apps/web/src/server/handlers/pages/[id]/move/route.ts:14`), `pageSnapshots` (`packages/db/src/schema.ts:3599`), the link index (`linkIndexRows` and `linkIndexQuarantine`), HIS-029 (versions), HIS-300 to HIS-305 (page timeline), HIS-310 to HIS-315 (moving content), HIS-323 (link history), COL-260 (review dates). Marks: `[x]` exists, `[~]` partial, `[ ]` not built.
 
 A page's body has versions. Its title, its parent page and its workspace are stored as current values, so nobody can tell when a page was renamed, moved or why a link to it broke. These entries state the history kept for the page's own identity, separate from its content.
 
@@ -27,7 +27,7 @@ A page's body has versions. Its title, its parent page and its workspace are sto
   - [ ] No content version is created.
 - **Test plan:** unit tests per rule; a case-only test; a merge test.
 - **Sources:** none external.
-- **Baseline:** [ ] The title is a current value with no history.
+- **Baseline:** [~] The title is not only a current value: a rename is recorded, one-sided. The pages PATCH handler calls `appendPageAudit` (`apps/web/src/server/handlers/pages/[id]/route.ts:50`) with `action: auditActionFor(body)` and `detail: body.title ?? Object.keys(body).join(', ')`, and `auditActionFor` (`packages/core/src/pages/audit.ts:20`) returns `rename` when the patch carries a title. So `page_audit_log` (`packages/db/src/schema.ts:5446`) holds the new title as `detail`, with `actorId` and `createdAt`, and no old title anywhere. Reading it as "no history" is wrong; reading it as "the rename history" is also wrong, because a reader cannot tell what the title was before.
 - **Arabic and RTL:** Both titles keep their own direction in the timeline row.
 
 ### HIS-461 Restoring a title from history
@@ -53,7 +53,7 @@ A page's body has versions. Its title, its parent page and its workspace are sto
   - [ ] The review date is unchanged.
 - **Test plan:** unit tests per rule; a round-trip test.
 - **Sources:** none external.
-- **Baseline:** [ ] Titles cannot be restored because they have no history.
+- **Baseline:** [ ] A title cannot be restored, because nothing stores the old one. The audit row's `detail` is the new title (`apps/web/src/server/handlers/pages/[id]/route.ts:50`), and `pageSnapshots` (`packages/db/src/schema.ts:3599`) stores `blocksJson`, `propsJson`, `contentHash`, `authorId`, `reason` and `name`; whether the title travels inside `propsJson` is not established here, so a restore from a version is unproven and a restore from the audit row is impossible.
 - **Arabic and RTL:** The restore confirmation is Arabic-ready.
 
 ### HIS-462 A move between parents
@@ -79,7 +79,7 @@ A page's body has versions. Its title, its parent page and its workspace are sto
   - [ ] Sibling reorder is not recorded.
 - **Test plan:** unit tests per rule; a cycle test.
 - **Sources:** none external.
-- **Baseline:** [ ] The parent page is a current value with no history.
+- **Baseline:** [ ] The parent page is a current value with no history. A move exists as an operation, `changeStoredPageTree` (`packages/db/src/repos/pages.ts:458`) with `{ kind: 'move', parentId, index }`, served by `apps/web/src/server/handlers/pages/[id]/move/route.ts:14`, and that route writes no audit row. The audit action union itself has no member for it: `AuditAction` (`packages/core/src/pages/audit.ts:6`) is create, edit, rename, lock, unlock, trash, restore, share. A move rebuilds the workspace link index (`rebuildWorkspacePageLinks` inside `changeStoredPageTree`) and leaves no record of where the page came from.
 - **Arabic and RTL:** Page titles in the row keep their own direction.
 
 ### HIS-463 Why a link broke
@@ -105,7 +105,7 @@ A page's body has versions. Its title, its parent page and its workspace are sto
   - [ ] A trashed target states days left.
 - **Test plan:** unit tests per shape; a permission test.
 - **Sources:** none external.
-- **Baseline:** [ ] Broken links state nothing about why they broke.
+- **Baseline:** [ ] Broken links state nothing about why they broke. `linkIndexRows` records `resolvedKind` (`'page-id' | 'block-id' | 'heading-id' | 'alias' | 'title' | 'none'`) and `typedTarget`, which says a target no longer resolves but not what happened to it; `linkIndexQuarantine` records a `reason` only for rows a repair set aside. No column or function states a break cause (grep for `broken|breakReason|unresolved` over `packages/db/src/schema.ts` finds only the forms state union at :4084, control: the same grep finds `linkIndexQuarantine`).
 - **Arabic and RTL:** The explanation follows the reader's locale with titles in their own direction.
 
 ### HIS-464 Identity changes and review dates
@@ -131,7 +131,7 @@ A page's body has versions. Its title, its parent page and its workspace are sto
   - [ ] A restored page keeps its rename history.
 - **Test plan:** unit tests per rule; a staleness test.
 - **Sources:** none external.
-- **Baseline:** [ ] Staleness reads content changes only, because identity changes are not recorded.
+- **Baseline:** [~] Staleness can read one identity change and not the other: a rename writes `page_audit_log` with action `rename` (`apps/web/src/server/handlers/pages/[id]/route.ts:50`, `packages/core/src/pages/audit.ts:20`), and a move writes nothing (`apps/web/src/server/handlers/pages/[id]/move/route.ts:14`). So a staleness rule built on identity changes would see renames and miss moves.
 - **Arabic and RTL:** None beyond titles keeping their own direction.
 
 ### HIS-465 Keeping and exporting identity history
@@ -157,5 +157,5 @@ A page's body has versions. Its title, its parent page and its workspace are sto
   - [ ] Contributions export excludes them.
 - **Test plan:** unit tests per rule; an export-inclusion test.
 - **Sources:** none external; the 30-day tail is our proposal.
-- **Baseline:** [ ] No identity rows exist, so nothing can be kept or exported.
+- **Baseline:** [~] Identity rows do exist for two of the three changes: `page_audit_log` (`packages/db/src/schema.ts:5446`) holds rename, trash and restore rows with an actor and a time, indexed by page and by workspace. What does not exist is an export or a retention rule over them, and moves are absent from the family altogether (`AuditAction`, `packages/core/src/pages/audit.ts:6`).
 - **Arabic and RTL:** Exported rows keep titles in their own direction.

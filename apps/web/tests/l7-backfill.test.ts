@@ -1,5 +1,5 @@
 /** Lane L7: the backfill route - counted, confirmed, idempotent, quota-bound (ARH-001). */
-import { ownerHeaders } from './helpers/principal'
+import { ownerHeaders, ownerActorId } from './helpers/principal'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -36,7 +36,11 @@ const rule = {
 
 async function makeRule(over: Record<string, unknown> = {}) {
   const res = await auto.POST(
-    req('automations', 'POST', { workspaceId: W, actorId: 'u', rule: { ...rule, ...over } }),
+    req('automations', 'POST', {
+      workspaceId: W,
+      actorId: ownerActorId(),
+      rule: { ...rule, ...over },
+    }),
   )
   expect(res.status).toBe(201)
   return (await res.json()).rule
@@ -46,7 +50,7 @@ it('plans, runs once per matching response, names the runs backfill, and never d
   const form = db.createForm({
     databaseId: 'db1',
     workspaceId: W,
-    ownerId: 'u',
+    ownerId: ownerActorId(),
     title: 'Intake',
     settings: {},
   })

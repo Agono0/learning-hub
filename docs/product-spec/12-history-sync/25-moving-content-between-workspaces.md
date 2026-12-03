@@ -20,7 +20,7 @@ A page written in one workspace is often needed in another: a study group splits
 - **Data:** objects already carry `workspace_id`; no new table.
 - **API and events:** `POST /api/pages/:id/move` and the deck equivalent; event `object.moved` with source and destination.
 - **UI:** move action with a workspace picker showing only workspaces where the member may create.
-- **Repo placement:** `packages/core/src/move/index.ts` (new); handler `apps/web/src/server/handlers/pages/[id]/move/route.ts` (new).
+- **Repo placement:** `packages/core/src/move/index.ts` (new). The handler path `apps/web/src/server/handlers/pages/[id]/move/route.ts` is already taken by the in-workspace re-parent described in the baseline, so the cross-workspace move either extends that route with a destination workspace or takes a distinct path. It must not replace the existing handler.
 - **Dependencies:** HIS-001, COL-031, COL-210, HIS-081.
 - **Acceptance:**
   - [ ] The object id survives the move.
@@ -29,7 +29,7 @@ A page written in one workspace is often needed in another: a study group splits
   - [ ] A same-workspace move is a stated no-op.
 - **Test plan:** transaction tests with a forced failure; an id test; a permission test per side.
 - **Sources:** none external.
-- **Baseline:** [ ] There is no move path; the only cross-workspace route is copy and delete.
+- **Baseline:** [ ] There is no cross-workspace move. What exists is an in-workspace re-parent: `POST /api/pages/:id/move` (`apps/web/src/server/handlers/pages/[id]/move/route.ts`) accepts only `parentId` and `index`, and runs through `changeStoredPageTree` (`packages/db/src/repos/pages.ts`) to `movePage` (`packages/core/src/pages/operations.ts:106`), which loads and saves one workspace's page map, so a destination workspace is not an input anywhere on that path. Copy and delete remains the only cross-workspace route. There is no `object.moved` event.
 - **Arabic and RTL:** Workspace names keep their own direction in the picker; the refusal sentence is Arabic-ready.
 
 ### HIS-311 What the move keeps and what it leaves
@@ -56,7 +56,7 @@ A page written in one workspace is often needed in another: a study group splits
   - [ ] The confirmation lists both sides.
 - **Test plan:** unit tests per item; a shared-attachment test; a confirmation copy test.
 - **Sources:** none external.
-- **Baseline:** [ ] No move exists, so no scope rule is stated.
+- **Baseline:** [ ] No cross-workspace move exists, so no scope rule is stated. The in-workspace re-parent changes no ownership and carries nothing between workspaces.
 - **Arabic and RTL:** The two confirmation lists are Arabic-ready; names keep their own direction.
 
 ### HIS-312 Who can read the object after a move
@@ -83,7 +83,7 @@ A page written in one workspace is often needed in another: a study group splits
   - [ ] Only destination owners are notified.
 - **Test plan:** unit tests per direction; a guest test; a notification-recipient test.
 - **Sources:** none external.
-- **Baseline:** [ ] No move exists, so no audience rule is stated.
+- **Baseline:** [ ] No cross-workspace move exists, so no audience rule is stated. The in-workspace re-parent keeps the same workspace and therefore the same audience.
 - **Arabic and RTL:** Count sentences use Western digits with Arabic plural forms; the warning is one translatable sentence.
 
 ### HIS-313 History after a move
@@ -110,7 +110,7 @@ A page written in one workspace is often needed in another: a study group splits
   - [ ] The trash home becomes the destination.
 - **Test plan:** unit tests over version numbering; a restore test; a trash-home test.
 - **Sources:** none external.
-- **Baseline:** [ ] No move exists, so history cannot be continuous across one.
+- **Baseline:** [ ] No cross-workspace move exists, so history cannot be continuous across one. The in-workspace re-parent passes a `move` operation kind into `changeStoredPageTree` (`packages/db/src/repos/pages.ts:458`, whose union is move, trash and restore) and leaves version numbering alone, but it writes no audit row for it: `AuditAction` in `packages/core/src/pages/audit.ts` has no move kind and `action: 'move'` appears nowhere in `packages` or `apps`, so a move row in a timeline has nothing to read today.
 - **Arabic and RTL:** Workspace names keep their own direction; the move row is one Arabic-ready sentence.
 
 ### HIS-314 A move the destination refuses
@@ -137,7 +137,7 @@ A page written in one workspace is often needed in another: a study group splits
   - [ ] Repeated refusals collapse into one message.
 - **Test plan:** unit tests per refusal; a rollback test; a message-collapse test.
 - **Sources:** none external.
-- **Baseline:** [ ] No move exists, so no refusal set exists.
+- **Baseline:** [ ] No cross-workspace move exists, so no refusal set exists. The in-workspace re-parent refuses with `PageError` codes (`invalid_index`, `locked`, `immutable_field`) and has no destination-side refusal to state.
 - **Arabic and RTL:** Refusal sentences are Arabic-ready; the rename field takes Arabic text with its own direction.
 
 ### HIS-315 Undoing a move
@@ -164,5 +164,5 @@ A page written in one workspace is often needed in another: a study group splits
   - [ ] A deleted source refuses with a reason.
 - **Test plan:** unit tests with a fixed clock; a comment test; a refusal test.
 - **Sources:** none external; the 24-hour window is our proposal.
-- **Baseline:** [ ] No move exists, so no undo exists.
+- **Baseline:** [ ] No cross-workspace move exists, so no undo exists. The in-workspace re-parent has no undo either; a second re-parent is the only way back.
 - **Arabic and RTL:** The undo sentence is Arabic-ready; names keep their own direction.
