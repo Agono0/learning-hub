@@ -8,10 +8,11 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
 import { hashText } from '@learning-hub/core/history/snapshots'
-import { ownerHeaders } from './helpers/principal'
+import { ownerActorId, ownerHeaders } from './helpers/principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'publish-gate-')), 'gate.db')
 
+const MEMBER = 'actor-reviewer-1'
 const url = (p: string) => `http://localhost${p}`
 const owner = (p: string, init: RequestInit = {}) =>
   new Request(url(p), {
@@ -83,8 +84,9 @@ describe('publishing and approvals', () => {
       id: 'rule-gate',
       pageId: root.id,
       requiredApprovals: 1,
-      reviewerIds: ['nour'],
-      createdBy: 'local',
+      reviewerIds: [ownerActorId(), MEMBER],
+      selfApproval: false,
+      createdBy: ownerActorId(),
     })
 
     const refused = await publish(siteId)
@@ -102,8 +104,8 @@ describe('publishing and approvals', () => {
       id: 'appr-gate',
       pageId: root.id,
       versionHash: hashOf(root.id, workspace.id),
-      reviewerId: 'nour',
-      authorId: 'local',
+      reviewerId: MEMBER,
+      authorId: ownerActorId(),
       decision: 'approved',
     })
     expect(approved.ok).toBe(true)
@@ -116,15 +118,16 @@ describe('publishing and approvals', () => {
       id: 'rule-moved',
       pageId: root.id,
       requiredApprovals: 1,
-      reviewerIds: ['nour'],
-      createdBy: 'local',
+      reviewerIds: [ownerActorId(), MEMBER],
+      selfApproval: false,
+      createdBy: ownerActorId(),
     })
     store.recordReviewApproval({
       id: 'appr-moved',
       pageId: root.id,
       versionHash: hashOf(root.id, workspace.id),
-      reviewerId: 'nour',
-      authorId: 'local',
+      reviewerId: MEMBER,
+      authorId: ownerActorId(),
       decision: 'approved',
     })
     store.updateStoredPage(root.id, workspace.id, {

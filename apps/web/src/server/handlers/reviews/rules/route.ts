@@ -8,7 +8,7 @@ import { hashText } from '@learning-hub/core/history/snapshots'
 import { getReviewRule, saveReviewRule } from '@learning-hub/db'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { LOCAL_ACTOR_ID, newId, pageAction, pageScope, scopedPage } from '../../pages/_collab'
+import { newId, pageAction, pageScope, requirePageAccess, scopedPage } from '../../pages/_collab'
 import { reviewApprovalStatus } from '@learning-hub/db'
 
 const querySchema = z
@@ -16,13 +16,15 @@ const querySchema = z
   .strict()
 
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  const principal = requirePrincipal(req, { allowMember: true })
   const workspaceId = pageScope(req)
   const query = readQuery(req, querySchema)
+  requirePageAccess(principal.actorId, workspaceId, query.pageId)
   const page = await pageAction(() => scopedPage(query.pageId, workspaceId))
   const versionHash = hashText(page.markdown)
   return Response.json({
     ok: true,
+    me: principal.actorId,
     rule: getReviewRule(query.pageId),
     versionHash,
     status: reviewApprovalStatus({ pageId: query.pageId, currentHash: versionHash }),
@@ -39,7 +41,8 @@ const createSchema = z
   .strict()
 
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req)
+  // Setting the rule stays with the owner.
+  const principal = requirePrincipal(req)
   const workspaceId = pageScope(req)
   const input = await readJson(req, createSchema)
   await pageAction(() => scopedPage(input.pageId, workspaceId))
@@ -49,7 +52,7 @@ export const POST = withRoute(async (req: Request) => {
     requiredApprovals: input.requiredApprovals,
     reviewerIds: input.reviewerIds,
     selfApproval: input.selfApproval ?? false,
-    createdBy: LOCAL_ACTOR_ID,
+    createdBy: principal.actorId,
   })
   return Response.json({ ok: true, rule }, { status: 201 })
 })

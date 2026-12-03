@@ -587,6 +587,7 @@ export const en: Record<string, string> = {
   'approvals.ui.requiredField': 'Approvals needed',
   'approvals.ui.selfField': 'The author’s own approval counts',
   'approvals.ui.saveRule': 'Save rule',
+  'approvals.ui.addMe': 'Add me',
 }
 
 export const ar: Record<string, string> = {
@@ -1162,4 +1163,5 @@ export const ar: Record<string, string> = {
   'approvals.ui.requiredField': 'عدد الموافقات المطلوبة',
   'approvals.ui.selfField': 'تُحتسب موافقة المؤلف نفسه',
   'approvals.ui.saveRule': 'حفظ القاعدة',
+  'approvals.ui.addMe': 'أضفني',
 }

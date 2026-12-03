@@ -65,13 +65,16 @@ import * as l11bp from './l11b-deck-pause'
 import * as l5e from './l5e-principals'
 import * as l5d from './l5d-invites'
 import * as a16 from './a16-offline-stale'
+import * as a16s from './a16-shared-device'
 import * as l7rf from './l7-review-flow'
 import * as l11b from './l11b-calendar-feed'
 import * as a11w from './a11-weakness-history'
 import * as p1dp from './p1-designer-panels'
 import * as l11bn from './l11b-card-note'
 import * as a16m from './a16-maint'
+import * as a16o from './a16-offline-use'
 import * as l11br from './l11b-card-replace'
+import * as cap from './cap-capture-organize'
 import * as l7cn from './l7c-site-nav'
 import * as l11cap from './l11c-ambient-presets'
 import * as l11sr from './l11-share-reader'
@@ -157,8 +160,10 @@ export const LANE_FILES = {
   'l5e-principals': l5e,
   'l5d-invites': l5d,
   'a16-offline-stale': a16,
+  'a16-shared-device': a16s,
   'l7-review-flow': l7rf,
   'l11b-calendar-feed': l11b,
+  'cap-capture-organize': cap,
   'l7c-site-nav': l7cn,
   'a11-weakness-history': a11w,
   'l11c-ambient-presets': l11cap,
@@ -179,6 +184,7 @@ export const LANE_FILES = {
   'l7f-observed': l7f,
   'a16-maint': a16m,
   'a7-history-settings': a7,
+  'a16-offline-use': a16o,
 } as const
 
 export const LANE_EN: Record<string, string> = Object.assign(

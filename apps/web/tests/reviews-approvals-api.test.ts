@@ -6,9 +6,22 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
-import { ownerHeaders } from './helpers/principal'
+import { addPageWorkspaceMember, createVerifiedSession } from '@learning-hub/db'
+import { ownerActorId, ownerHeaders } from './helpers/principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'appr-api-')), 'api.db')
+
+const MEMBER = 'actor-reviewer-1'
+/** A session for a member, the way the app issues one: a real row and a real token. */
+function memberHeaders(actorId = MEMBER): Record<string, string> {
+  const session = createVerifiedSession({ actorId, kind: 'browser', deviceLabel: 'test' })
+  return {
+    cookie: `lh_session=${encodeURIComponent(session.token)}`,
+    host: 'localhost',
+    'sec-fetch-site': 'same-origin',
+  }
+}
+const workspaceOf = (scope: string) => scope.replace('workspaceId=', '')
 
 let H: {
   rules: typeof import('@/server/handlers/reviews/rules/route')
@@ -52,7 +65,8 @@ const saveRule = (scope: string, pageId: string, over: Record<string, unknown> =
     req(`reviews/rules?${scope}`, 'POST', {
       pageId,
       requiredApprovals: 1,
-      reviewerIds: ['nour'],
+      reviewerIds: [ownerActorId()],
+      selfApproval: true,
       ...over,
     }),
   )
@@ -67,12 +81,7 @@ describe('/api/reviews/rules and /api/reviews/approvals', () => {
     expect(
       (
         await H.approvals.POST(
-          req(
-            `reviews/approvals?${scope}`,
-            'POST',
-            { pageId: page.id, reviewerId: 'nour', decision: 'approved' },
-            {},
-          ),
+          req(`reviews/approvals?${scope}`, 'POST', { pageId: page.id, decision: 'approved' }, {}),
         )
       ).status,
     ).toBe(401)
@@ -82,13 +91,12 @@ describe('/api/reviews/rules and /api/reviews/approvals', () => {
     const { scope, page } = await setup()
     expect((await saveRule(scope, page.id)).status).toBe(201)
     const before = await (await H.rules.GET(req(`reviews/rules?${scope}&pageId=${page.id}`))).json()
-    expect(before.rule).toMatchObject({ requiredApprovals: 1, reviewerIds: ['nour'] })
+    expect(before.rule).toMatchObject({ requiredApprovals: 1, reviewerIds: [ownerActorId()] })
     expect(before.status).toMatchObject({ satisfied: false, blocksPublish: true })
 
     const approved = await H.approvals.POST(
       req(`reviews/approvals?${scope}`, 'POST', {
         pageId: page.id,
-        reviewerId: 'nour',
         decision: 'approved',
       }),
     )
@@ -110,17 +118,104 @@ describe('/api/reviews/rules and /api/reviews/approvals', () => {
     })
   })
 
-  it('refuses a stranger, the author without self approval, and a rejection with no comment', async () => {
+  it('refuses a signed-in person who is not a reviewer, and a rejection with no comment', async () => {
     const { scope, page } = await setup('Approvals refusals')
-    await saveRule(scope, page.id, { reviewerIds: ['nour', 'sam'] })
+    await saveRule(scope, page.id, {
+      reviewerIds: ['actor-other-1', 'actor-other-2'],
+      selfApproval: true,
+    })
     const post = (body: Record<string, unknown>) =>
       H.approvals.POST(req(`reviews/approvals?${scope}`, 'POST', { pageId: page.id, ...body }))
-    expect((await post({ reviewerId: 'stranger', decision: 'approved' })).status).toBe(403)
-    expect((await post({ reviewerId: 'local', decision: 'approved' })).status).toBe(403)
-    expect((await post({ reviewerId: 'nour', decision: 'rejected' })).status).toBe(403)
-    expect(
-      (await post({ reviewerId: 'nour', decision: 'rejected', comment: 'Needs a source' })).status,
-    ).toBe(201)
+    expect((await post({ decision: 'approved' })).status).toBe(403)
+    await saveRule(scope, page.id, { reviewerIds: [ownerActorId()], selfApproval: true })
+    expect((await post({ decision: 'rejected' })).status).toBe(403)
+    expect((await post({ decision: 'rejected', comment: 'Needs a source' })).status).toBe(201)
+  })
+
+  it('the author does not approve their own page unless the rule allows it', async () => {
+    const { scope, page } = await setup('Approvals self')
+    await saveRule(scope, page.id, { reviewerIds: [ownerActorId()], selfApproval: false })
+    const res = await H.approvals.POST(
+      req(`reviews/approvals?${scope}`, 'POST', { pageId: page.id, decision: 'approved' }),
+    )
+    expect(res.status).toBe(403)
+  })
+
+  it('records the signed-in reviewer, whatever name the body claims', async () => {
+    const { scope, page } = await setup('Approvals identity')
+    await saveRule(scope, page.id, {
+      reviewerIds: [ownerActorId(), 'actor-other-1'],
+      selfApproval: true,
+    })
+    const res = await H.approvals.POST(
+      req(`reviews/approvals?${scope}`, 'POST', {
+        pageId: page.id,
+        reviewerId: 'actor-other-1',
+        decision: 'approved',
+      }),
+    )
+    expect(res.status).toBe(201)
+    const body = await res.json()
+    expect(body.approval.reviewerId).toBe(ownerActorId())
+    expect(body.status.approved).toEqual([ownerActorId()])
+  })
+
+  it("stores a member's own id when a member approves, never 'local'", async () => {
+    const { scope, page } = await setup('Approvals member')
+    addPageWorkspaceMember({ workspaceId: workspaceOf(scope), principalId: MEMBER, role: 'editor' })
+    await saveRule(scope, page.id, { reviewerIds: [MEMBER], selfApproval: false })
+    const res = await H.approvals.POST(
+      req(
+        `reviews/approvals?${scope}`,
+        'POST',
+        { pageId: page.id, decision: 'approved' },
+        memberHeaders(),
+      ),
+    )
+    expect(res.status).toBe(201)
+    const body = await res.json()
+    expect(body.approval.reviewerId).toBe(MEMBER)
+    expect(body.approval.reviewerId).not.toBe('local')
+    expect(body.status.approved).toEqual([MEMBER])
+    expect(body.status).toMatchObject({ satisfied: true, blocksPublish: false })
+    const read = await (
+      await H.approvals.GET(
+        req(`reviews/approvals?${scope}&pageId=${page.id}`, 'GET', undefined, memberHeaders()),
+      )
+    ).json()
+    expect(read.me).toBe(MEMBER)
+  })
+
+  it('refuses a member who is not named as a reviewer, and one with no seat', async () => {
+    const { scope, page } = await setup('Approvals member refused')
+    addPageWorkspaceMember({ workspaceId: workspaceOf(scope), principalId: MEMBER, role: 'editor' })
+    await saveRule(scope, page.id, { reviewerIds: [ownerActorId()], selfApproval: true })
+    const post = (headers: Record<string, string>) =>
+      H.approvals.POST(
+        req(
+          `reviews/approvals?${scope}`,
+          'POST',
+          { pageId: page.id, decision: 'approved' },
+          headers,
+        ),
+      )
+    expect((await post(memberHeaders())).status).toBe(403)
+    expect([403, 404]).toContain((await post(memberHeaders('actor-outsider'))).status)
+  })
+
+  it('keeps setting the rule with the owner', async () => {
+    const { scope, page } = await setup('Approvals rule owner')
+    addPageWorkspaceMember({ workspaceId: workspaceOf(scope), principalId: MEMBER, role: 'editor' })
+    const res = await H.rules.POST(
+      req(
+        `reviews/rules?${scope}`,
+        'POST',
+        { pageId: page.id, requiredApprovals: 1, reviewerIds: [MEMBER], selfApproval: true },
+        memberHeaders(),
+      ),
+    )
+    expect(res.status).toBeGreaterThanOrEqual(401)
+    expect(res.status).toBeLessThan(500)
   })
 
   it('answers 404 for a page in another workspace', async () => {

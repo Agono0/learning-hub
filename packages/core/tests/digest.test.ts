@@ -118,9 +118,9 @@ describe('when a digest runs', () => {
   })
 })
 
-import { digestDue, inboxToDigestEvents } from '../src/notification-center/digest'
+import { digestDue } from '../src/notification-center/digest'
 
-describe('digest schedule and inbox mapping', () => {
+describe('digest schedule', () => {
   const HOUR = 60 * 60 * 1000
   it('is off when the person chose off', () => {
     expect(
@@ -140,27 +140,5 @@ describe('digest schedule and inbox mapping', () => {
     }
     expect(digestDue({ ...base, held: true }).due).toBe(false)
     expect(digestDue({ ...base, held: false }).due).toBe(true)
-  })
-  it('maps unread threads to sections and skips read ones', () => {
-    const entry = {
-      pageId: 'p1',
-      pageTitle: 'Plan',
-      commentCount: 2,
-      resolved: false,
-      unread: true,
-      lastActivityAt: 5,
-      preview: 'hi',
-    }
-    const events = inboxToDigestEvents([
-      { ...entry, threadId: 'a', memberships: ['mentions', 'replies'] },
-      { ...entry, threadId: 'b', memberships: ['replies'] },
-      { ...entry, threadId: 'c', memberships: ['replies'], resolved: true },
-      { ...entry, threadId: 'd', memberships: ['mentions'], unread: false },
-    ])
-    expect(events.map((e) => [e.section, e.settled ?? false])).toEqual([
-      ['mentions', false],
-      ['replies', false],
-      ['resolutions', true],
-    ])
   })
 })

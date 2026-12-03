@@ -25,6 +25,8 @@ import type {
 import { Radar } from 'lucide-react'
 import { Badge, Button, Callout, EmptyState, Toggle } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
+import { getDeviceIdentity } from '@/lib/device'
+import { openNativeDiscovery, type NativeDiscovery } from '@/lib/discovery-bridge'
 
 /** Where a peer answers, once an SRV has resolved; never a guess from a name (DISC-005). */
 export function peerAddress(peer: DiscoveredPeer): string | null {
@@ -80,37 +82,76 @@ export function DiscoveryPanel({
   const stored = useStoredSetting<string>('language.locale')
   const locale = localeProp ?? stored ?? 'en'
   const { t } = createTranslator(locale)
-  const [on, setOn] = useState(() => discovery?.isAdvertising ?? false)
+  const [on, setOn] = useState(() => discovery?.isRunning ?? false)
   const [peers, setPeers] = useState<DiscoveredPeer[]>(() => discovery?.peers ?? [])
   const [state, setState] = useState<DiscoveryState>(() => discovery?.currentState ?? 'idle')
   const [serving, setServing] = useState<StartedSession | null>(() => session?.session ?? null)
   const [sessionFailed, setSessionFailed] = useState(false)
+  const [native, setNative] = useState<DiscoveryController | null>(null)
 
-  const refresh = useCallback(() => {
-    if (!discovery) return
-    setPeers(discovery.peers)
-    setState(discovery.currentState)
-    setOn(discovery.isAdvertising)
+  // The shell owns the socket; when it is there, this panel is its surface. Off the desktop build
+  // there is no bridge, and the notice below is the whole truth about that.
+  useEffect(() => {
+    if (discovery) return
+    let opened: NativeDiscovery | null = null
+    let cancelled = false
+    const identity = getDeviceIdentity()
+    const name = identity.name
+    openNativeDiscovery(
+      {
+        instanceName: name,
+        port: 0,
+        hostName: `${name}.local.`,
+        addresses: [],
+        txt: { version: 1, capabilities: ['lan'], deviceId: identity.deviceId },
+      },
+      identity.deviceId,
+    )
+      .then((bridge) => {
+        if (!bridge) return
+        if (cancelled) {
+          void bridge.close()
+          return
+        }
+        opened = bridge
+        setNative(bridge.controller)
+      })
+      .catch(() => setNative(null))
+    return () => {
+      cancelled = true
+      if (opened) void opened.close()
+    }
   }, [discovery])
 
+  const live = discovery ?? native ?? undefined
+
+  const refresh = useCallback(() => {
+    if (!live) return
+    setPeers(live.peers)
+    setState(live.currentState)
+    setOn(live.isRunning)
+  }, [live])
+
   useEffect(() => {
-    if (!discovery) return
+    if (!live) return
     refresh()
-    return discovery.onEvent(() => refresh())
-  }, [discovery, refresh])
+    return live.onEvent(() => refresh())
+  }, [live, refresh])
 
   useEffect(() => {
     setServing(session?.session ?? null)
   }, [session])
 
   function toggleDiscovery(next: boolean) {
-    if (!discovery) return
+    if (!live) return
     if (next) {
-      discovery.setAdvertising(true)
-      discovery.start('continuous')
+      // Scanning only: advertising belongs to a session, and the session host turns it on when it
+      // binds (LSYN-017 rule 1). A switch that also broadcast this device would claim a session that
+      // is not open.
+      live.start('continuous')
     } else {
       // stop() sends the goodbye, drops advertising and closes the socket (DISC-004 rule 2).
-      discovery.stop()
+      live.stop()
     }
     setOn(next)
     refresh()
@@ -143,7 +184,7 @@ export function DiscoveryPanel({
         <p className="text-sm text-tertiary">{t('devices.discovery.note')}</p>
       </div>
 
-      {!discovery ? (
+      {!live ? (
         <Callout tone="neutral">{t('devices.discovery.unavailable')}</Callout>
       ) : (
         <>

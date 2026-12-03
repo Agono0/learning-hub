@@ -969,6 +969,7 @@ export function PageWorkspace() {
                     <TemplatePicker
                       workspaceId={workspaceId}
                       pageId={detail.page.id}
+                      onApplied={reloadAfterRestore}
                       onRestore={(before) => {
                         setMarkdown(before)
                         setMarkdownTouched(true)
