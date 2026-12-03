@@ -40,6 +40,29 @@ export interface SearchResult {
   results: SearchHit[]
 }
 
+/** The bus event a publish emits once the site index has been rebuilt (NAV-002). */
+export const SITE_INDEX_REBUILT = 'site.index.rebuilt' as const
+
+export interface IndexRebuiltPayload {
+  name: typeof SITE_INDEX_REBUILT
+  data: { siteId: string; pageCount: number; rebuiltAt: string }
+}
+
+/**
+ * The payload the publish handler puts on the bus after the index is rebuilt. The editor shows the
+ * page count and the moment, so both travel with the event rather than being re-read afterwards.
+ */
+export function indexRebuiltPayload(
+  siteId: string,
+  pageCount: number,
+  rebuiltAt: number,
+): IndexRebuiltPayload {
+  return {
+    name: SITE_INDEX_REBUILT,
+    data: { siteId, pageCount, rebuiltAt: new Date(rebuiltAt).toISOString() },
+  }
+}
+
 const ARABIC_DIACRITICS = /[\u064B-\u065F\u0670\u0640]/g
 
 /**
@@ -99,13 +122,20 @@ export function searchSite(
     throw new SiteError('query_short', shortQueryMessage())
   }
   const canAccess = opts.canAccess ?? (() => true)
-  const results: SearchHit[] = []
+  const ranked: { hit: SearchHit; rank: number }[] = []
   for (const doc of docs) {
     if (doc.accessRule !== null && !canAccess(doc.accessRule)) continue
     const title = normalizeSearchText(doc.title)
     const body = normalizeSearchText(doc.body)
-    if (!title.includes(needle) && !body.includes(needle)) continue
-    results.push({ slug: doc.slug, title: doc.title, snippet: snippetFor(doc, needle) })
+    const inTitle = title.includes(needle)
+    if (!inTitle && !body.includes(needle)) continue
+    // Rule 5: a page whose title carries the query outranks one that only mentions it in the body.
+    // Document order holds inside each rank, so equal matches keep the order the site lists them.
+    ranked.push({
+      hit: { slug: doc.slug, title: doc.title, snippet: snippetFor(doc, needle) },
+      rank: inTitle ? 0 : 1,
+    })
   }
-  return { scope: 'site', query: query.trim(), results }
+  ranked.sort((a, b) => a.rank - b.rank)
+  return { scope: 'site', query: query.trim(), results: ranked.map((r) => r.hit) }
 }
