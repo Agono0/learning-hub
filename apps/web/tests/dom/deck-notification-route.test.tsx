@@ -26,7 +26,7 @@ vi.mock('@/lib/settings-store', () => ({
 import { createTranslator } from '@learning-hub/core'
 import { DeckNotificationRoute } from '../../src/components/decks/DeckNotificationRoute'
 
-const markup = () => renderToStaticMarkup(React.createElement(DeckNotificationRoute, { deckId: 7 }))
+const markup = () => renderToStaticMarkup(<DeckNotificationRoute deckId={7} />)
 
 beforeEach(() => {
   setLocale('en')
