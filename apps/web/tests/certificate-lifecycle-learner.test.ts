@@ -30,6 +30,17 @@ describe('learner permissions', () => {
     expect(validity.status).toBe(403)
   })
 
+  it('refuses to read or act on another learner certificate', async () => {
+    const read = await L.GET(
+      new Request(
+        'http://x/api/curriculum/certificate-lifecycle?courseId=1&learnerId=someone-else',
+      ),
+    )
+    expect(read.status).toBe(403)
+    const act = await L.POST(post({ action: 'holder', courseId: 1, name: 'Sam', learnerId: 'x' }))
+    expect(act.status).toBe(403)
+  })
+
   it('lets a learner act on their own certificate, here reaching the not-found answer', async () => {
     const res = await L.POST(post({ action: 'holder', courseId: 1, name: 'Sam' }))
     expect(res.status).toBe(404)
