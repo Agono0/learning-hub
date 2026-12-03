@@ -12,6 +12,8 @@
  * - every state the module can produce has a label in both locales, so an Arabic page never falls
  *   back to an English state name.
  */
+import { readFileSync, readdirSync } from 'node:fs'
+import { join, relative, resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { createTranslator } from '@learning-hub/core'
 import {
@@ -21,9 +23,11 @@ import {
   ITEM_COPY,
   checklist,
   checklistSnapshot,
+  controlState,
   type ControlReading,
   type ItemState,
 } from '@learning-hub/core/admin/compliance'
+import { ENFORCEMENT_WIRING, enforcementWired } from '@learning-hub/core/admin/enforcement-wiring.generated'
 
 const en = createTranslator('en').t
 const ar = createTranslator('ar').t
@@ -137,6 +141,65 @@ describe('every state the module can produce has a label in both locales', () =>
     ]) {
       expect(en(key), key).not.toBe(key)
       expect(ar(key), key).not.toBe(key)
+    }
+  })
+})
+
+describe('a stored policy is not an enforced one', () => {
+  it('says on only when the policy exists and something reads it', () => {
+    expect(controlState({ policyPresent: false, enforced: false })).toBe('off')
+    expect(controlState({ policyPresent: false, enforced: true })).toBe('off')
+    expect(controlState({ policyPresent: true, enforced: false })).toBe('partial')
+    expect(controlState({ policyPresent: true, enforced: true })).toBe('on')
+  })
+
+  it('measures the wiring instead of remembering it', () => {
+    // The generated file is stale if this recomputation disagrees with it. When someone wires the
+    // enforcement, this test fails until the file is regenerated, and the screen then flips by
+    // itself rather than waiting for a hand-edit.
+    const root = resolve(process.cwd(), '..', '..')
+    const names = ENFORCEMENT_WIRING.map((row) => row.entryPoint)
+    const found: Record<string, string[]> = Object.fromEntries(names.map((n) => [n, []]))
+
+    const walk = (dir: string) => {
+      for (const entry of readdirSync(dir, { withFileTypes: true })) {
+        if (entry.name === 'node_modules' || entry.name === '.next' || entry.name === 'tests') continue
+        const full = join(dir, entry.name)
+        if (entry.isDirectory()) {
+          walk(full)
+          continue
+        }
+        if (!entry.name.endsWith('.ts') && !entry.name.endsWith('.tsx')) continue
+        if (entry.name.endsWith('.test.ts') || entry.name.endsWith('.test.tsx')) continue
+        const text = readFileSync(full, 'utf8')
+        for (const match of text.matchAll(/import\s+(?:type\s+)?\{([^}]*)\}\s*from\s*'[^']+'/g)) {
+          const imported = match[1]
+            .split(',')
+            .map((n) => n.trim().replace(/^type\s+/, '').split(/\s+as\s+/)[0].trim())
+          for (const name of imported) {
+            if (found[name]) found[name].push(relative(root, full))
+          }
+        }
+      }
+    }
+    walk(join(root, 'apps'))
+    walk(join(root, 'packages'))
+
+    for (const row of ENFORCEMENT_WIRING) {
+      const importers = found[row.entryPoint].filter((file) => file !== row.module).sort()
+      expect(importers, `${row.entryPoint} importers`).toEqual([...row.importedBy].sort())
+      expect(row.wired).toBe(importers.length > 0)
+      expect(enforcementWired(row.item)).toBe(row.wired)
+    }
+  })
+
+  it('names the enforcement export in the module that owns it', () => {
+    const root = resolve(process.cwd(), '..', '..')
+    for (const row of ENFORCEMENT_WIRING) {
+      const source = readFileSync(join(root, row.module), 'utf8')
+      expect(source, `${row.module} exports ${row.entryPoint}`).toContain(
+        `export function ${row.entryPoint}`,
+      )
     }
   })
 })

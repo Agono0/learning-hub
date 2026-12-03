@@ -24,9 +24,11 @@ import {
   ITEM_COPY,
   checklist,
   checklistSnapshot,
+  controlState,
   type ChecklistItem,
   type ControlReading,
 } from '@learning-hub/core/admin/compliance'
+import { enforcementWired } from '@learning-hub/core/admin/enforcement-wiring.generated'
 import { workspaceNameOf } from '@/server/admin-console'
 import { readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -121,17 +123,21 @@ export const GET = withRoute(async (req: Request) => {
       const policy = (setting('security.twoFactor') as
         | { required?: boolean; graceDays?: number }
         | undefined) ?? { required: false, graceDays: 14 }
-      return policy.required
-        ? {
-            item: 'two_factor',
-            state: 'on',
-            detail: `The workspace policy requires two-factor, with ${policy.graceDays ?? 14} days of grace for a member who has not set one.`,
-          }
-        : {
-            item: 'two_factor',
-            state: 'off',
-            detail: 'The workspace policy does not require two-factor.',
-          }
+      if (!policy.required)
+        return {
+          item: 'two_factor',
+          state: 'off',
+          detail: 'The workspace policy does not require two-factor.',
+        }
+      // The policy is stored; whether it is enforced is measured, not remembered.
+      const enforced = enforcementWired('two_factor')
+      return {
+        item: 'two_factor',
+        state: controlState({ policyPresent: true, enforced }),
+        detail: enforced
+          ? `Two-factor is required, with ${policy.graceDays ?? 14} days of grace, and sign-in reads the requirement.`
+          : `Two-factor is required, with ${policy.graceDays ?? 14} days of grace, but nothing on a sign-in path reads the requirement in this build, so it is recorded and not enforced.`,
+      }
     }),
 
     read('ip_allow_list', () => {
@@ -139,17 +145,20 @@ export const GET = withRoute(async (req: Request) => {
         entries: [],
       }
       const entries = policy.entries ?? []
-      return entries.length
-        ? {
-            item: 'ip_allow_list',
-            state: 'on',
-            detail: `${entries.length} ${entries.length === 1 ? 'range is' : 'ranges are'} stored as allowed.`,
-          }
-        : {
-            item: 'ip_allow_list',
-            state: 'off',
-            detail: 'The list is empty, which the registry documents as admitting every address.',
-          }
+      if (!entries.length)
+        return {
+          item: 'ip_allow_list',
+          state: 'off',
+          detail: 'The list is empty, which the registry documents as admitting every address.',
+        }
+      const enforced = enforcementWired('ip_allow_list')
+      return {
+        item: 'ip_allow_list',
+        state: controlState({ policyPresent: true, enforced }),
+        detail: enforced
+          ? `${entries.length} ${entries.length === 1 ? 'range is' : 'ranges are'} allowed, and a request outside them is refused.`
+          : `${entries.length} ${entries.length === 1 ? 'range is' : 'ranges are'} stored as allowed, but nothing on a request path checks a request against them in this build, so they are recorded and not enforced.`,
+      }
     }),
 
     read('audit_log', () => {
