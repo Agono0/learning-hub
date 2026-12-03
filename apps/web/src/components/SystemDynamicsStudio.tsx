@@ -32,6 +32,7 @@ import {
   Zap,
 } from 'lucide-react'
 import { MotionSurface } from '@/motion'
+import { MathText } from '@/ui/MathText'
 
 export function SystemDynamicsStudio() {
   const [activeScenario, setActiveScenario] = useState<SystemDynamicsScenario>(

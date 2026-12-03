@@ -25,6 +25,7 @@ import { ClayIn, Reveal, staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
+import { MathText } from '@/ui/MathText'
 
 interface Msg {
   role: 'user' | 'assistant'

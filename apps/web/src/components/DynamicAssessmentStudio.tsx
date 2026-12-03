@@ -49,6 +49,7 @@ import {
   Zap,
 } from 'lucide-react'
 import { MotionSurface } from '@/motion'
+import { MathText } from '@/ui/MathText'
 
 export function DynamicAssessmentStudio() {
   const announce = useAnnounce()

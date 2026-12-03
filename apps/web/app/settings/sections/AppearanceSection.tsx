@@ -20,6 +20,7 @@ import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
 import { AccentPicker } from '@/components/settings/AccentPicker'
 import { ArabicFontPicker } from '@/components/settings/ArabicFontPicker'
 import { useAppTranslator } from '@/lib/use-app-translator'
+import { MathText } from '@/ui/MathText'
 
 /** Enum rows in display order. */
 const ROWS = [
