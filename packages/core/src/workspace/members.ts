@@ -9,8 +9,10 @@
  *
  * The guards that keep a workspace governable:
  *
- * - an admin cannot change their OWN role (rule 4), so one click can never
- *   strip the last owner's powers;
+ * - nobody can change their OWN role up, and an owner cannot change it at all (transfer
+ *   ownership instead). An admin may lower their own role (PRM-105) only while at least one
+ *   other active admin remains, so the workspace is never left without someone who can
+ *   restore access;
  * - a change that would leave the workspace with NO owner is refused with a
  *   message naming the fix (rule 6);
  * - a role change is one confirmed action that names the member and the new
@@ -64,7 +66,15 @@ export function compareMembers(a: MemberListEntry, b: MemberListEntry): number {
 }
 
 export type RoleChangeDecision =
-  | { ok: true; audit: { action: 'member.role.changed'; oldRole: string; newRole: string } }
+  | {
+      ok: true
+      audit: {
+        action: 'member.role.changed' | 'member.self_demoted'
+        oldRole: string
+        newRole: string
+        self: boolean
+      }
+    }
   | { ok: false; reason: string }
 
 /**
@@ -77,11 +87,33 @@ export function decideRoleChange(input: {
   target: MemberRow
   newRole: string
   ownerCount: number
+  /** Active admins other than the actor (PRM-105). Absent means none. */
+  otherAdminCount?: number
 }): RoleChangeDecision {
-  if (input.actor.id === input.target.id) {
-    return {
-      ok: false,
-      reason: 'you cannot change your own role; another owner or admin must do that',
+  const self = input.actor.id === input.target.id
+  if (self) {
+    if (input.actor.role !== 'admin') {
+      return {
+        ok: false,
+        reason:
+          input.actor.role === 'owner'
+            ? 'you cannot change your own role as an owner; transfer ownership first (ownership panel)'
+            : 'you cannot change your own role; another owner or admin must do that',
+      }
+    }
+    const lower = BUILTIN_ROLES.includes(input.newRole as BuiltinRole)
+      ? ROLE_LADDER.indexOf(input.newRole as BuiltinRole) >
+        ROLE_LADDER.indexOf('admin' as BuiltinRole)
+      : false
+    if (!lower) {
+      return { ok: false, reason: 'you can only lower your own role, and only to a built-in role' }
+    }
+    if ((input.otherAdminCount ?? 0) < 1) {
+      return {
+        ok: false,
+        reason:
+          'you are the last admin; make another member an admin first, then lower your own role. You cannot undo this yourself.',
+      }
     }
   }
   if (!BUILTIN_ROLES.includes(input.newRole as BuiltinRole)) {
@@ -105,7 +137,12 @@ export function decideRoleChange(input: {
   }
   return {
     ok: true,
-    audit: { action: 'member.role.changed', oldRole: input.target.role, newRole: input.newRole },
+    audit: {
+      action: self ? 'member.self_demoted' : 'member.role.changed',
+      oldRole: input.target.role,
+      newRole: input.newRole,
+      self,
+    },
   }
 }
 

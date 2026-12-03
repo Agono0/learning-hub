@@ -9,7 +9,6 @@ import {
   checkMemberLimit,
   decidePrincipalMerge,
   emailAuditToken,
-  isCacheFresh,
   isDowngrade,
   limitsForPlan,
   memberUsage,
@@ -217,18 +216,6 @@ describe('PRM-107 grant ceiling', () => {
 describe('PRM-102 access cache', () => {
   it('keeps the TTL at a minute or less', () => {
     expect(ACCESS_CACHE_TTL_MS).toBeLessThanOrEqual(60_000)
-  })
-
-  it('treats a bumped revision as a miss even inside the window', () => {
-    const entry = {
-      role: 'editor',
-      revision: 4,
-      writtenAt: '2026-12-01T00:00:00.000Z',
-      readAt: 1_000,
-    }
-    expect(isCacheFresh(entry, 1_500, 4)).toBe(true)
-    expect(isCacheFresh(entry, 1_500, 5)).toBe(false)
-    expect(isCacheFresh(entry, 1_000 + ACCESS_CACHE_TTL_MS, 4)).toBe(false)
   })
 
   it('tells a downgrade from a promotion', () => {

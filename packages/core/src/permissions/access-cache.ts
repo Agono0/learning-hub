@@ -19,37 +19,8 @@
  * freshness and what the client should be told.
  */
 
-/** PRM-102 acceptance: the TTL is 60 seconds or less. */
-export const ACCESS_CACHE_TTL_MS = 60_000
-
-export interface CachedRole {
-  role: string
-  /** The workspace revision the role was read at. */
-  revision: number
-  /** The member row's `updated_at`-equivalent: the role write that produced it. */
-  writtenAt: string
-  /** When the read happened, epoch ms. */
-  readAt: number
-}
-
-/** One cache key per principal per page; `pageId` is null for the workspace scope. */
-export function accessCacheKey(
-  workspaceId: string,
-  principalId: string,
-  pageId: string | null,
-): string {
-  return [workspaceId, principalId, pageId ?? '*'].join('|')
-}
-
-/**
- * Whether a cached role may still be used. A revision mismatch is a miss even
- * inside the TTL: the revision is the authoritative signal, the TTL only
- * bounds how long a stale-but-unchanged answer is reused.
- */
-export function isCacheFresh(entry: CachedRole, now: number, revision: number): boolean {
-  if (entry.revision !== revision) return false
-  return now - entry.readAt < ACCESS_CACHE_TTL_MS
-}
+/** The TTL lives with the cache itself (permissions/cache.ts); the client reads it from here. */
+export { ACCESS_CACHE_TTL_MS } from './cache'
 
 /** PRM-102 rule 5: the toast names the new role, in the catalog's key. */
 export const DOWNGRADE_TOAST_KEY = 'access.downgrade.toast'

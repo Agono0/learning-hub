@@ -16,7 +16,8 @@ import type { Migration } from './runner'
  * - `email_verified_at`: PRM-101 rule 1.
  * - `deactivated_at`: PRM-108. `state` already exists (ADX-001); 'deleted' is
  *   a new value on the same column, not a new column.
- * - `workspaces.access_revision`: PRM-102 rule 2, the invalidation counter.
+ * - `workspaces.access_revision` is not added here: 495 owns the counter (and the member row's
+ *   `updated_at`), and this lane reads and bumps it through repos/workspace-access.
  * - `workspaces.member_limit` / `guest_limit`: PRM-106 rule 1, proposal
  *   numbers (5 and 5 on free, 50 and 50 on paid), so the cap is data and the
  *   plans slice can raise it without a migration.
@@ -38,7 +39,6 @@ export const principalStatesAndLimitsMigration: Migration = {
         unique: true,
       },
     )
-    ctx.addColumn('workspaces', 'access_revision', 'INTEGER NOT NULL DEFAULT 0')
     ctx.addColumn('workspaces', 'member_limit', 'INTEGER NOT NULL DEFAULT 5')
     ctx.addColumn('workspaces', 'guest_limit', 'INTEGER NOT NULL DEFAULT 5')
   },

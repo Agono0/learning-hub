@@ -15,6 +15,7 @@ import {
 } from '@learning-hub/core/ai'
 import { AIUnavailableError, requireAI } from '@/lib/ai'
 import { aiErrorResponse, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const rubricRequestSchema = z.object({
   prompt: z.string().min(1).max(8000),
@@ -24,6 +25,7 @@ const rubricRequestSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, rubricRequestSchema)
 
   let ai

@@ -8,7 +8,7 @@
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { beforeAll, describe, expect, it } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it } from 'vitest'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-nearby-session-')), 't.db')
 
@@ -22,6 +22,15 @@ const URL_BASE = 'http://localhost/api/nearby/session'
 beforeAll(async () => {
   H = await import('@/server/handlers/nearby/session/route')
   peers = (await import('@learning-hub/db')).trustedPeersRepo
+})
+
+/** The queue caps how many sessions run at once, so each test starts from an empty device. */
+afterEach(async () => {
+  const res = await H.GET(new Request(URL_BASE))
+  const body = (await res.json()) as { sessions: { id: string }[] }
+  for (const session of body.sessions) {
+    await post({ action: 'cancel', sessionId: session.id })
+  }
 })
 
 function pairDevice(deviceId: string, displayName: string) {
@@ -156,5 +165,122 @@ describe('GET /api/nearby/session', () => {
     expect(records).toHaveLength(1)
     expect(records[0]?.state).toBe('failed')
     expect(records[0]?.lastError?.code).toBe('cancelled')
+  })
+
+  it('runs a guest session against a live listener and finishes done (run action)', async () => {
+    const core = await import('@learning-hub/core')
+    const db = await import('@learning-hub/db')
+    const { createLanBridge } = await import('@/server/nearby/lan-bridge')
+    const { createHostSession } = await import('@/server/nearby/session-runner')
+    pairDevice('dev-run', 'Runner phone')
+    const guest = await (async () => {
+      const res = await post({ action: 'start', pairId: 'pair-dev-run', role: 'guest' })
+      return ((await res.json()) as { session: { id: string } }).session
+    })()
+    const token = 'run-token-0123456789abcdef'
+    const hostSession = new core.SyncSession({
+      id: guest.id,
+      peerId: 'peer-host-run',
+      transport: 'lan',
+      role: 'host',
+      recorder: { record: () => {} },
+    })
+    const host = createHostSession({
+      session: hostSession,
+      changeSet: db.backupAll(),
+      executor: db.createMergeBackupExecutor(),
+    })
+    const held: { server?: InstanceType<typeof core.LanSessionServer> } = {}
+    const bridge = createLanBridge((c) => held.server!.handleConnection(c))
+    const port = await bridge.listen()
+    held.server = new core.LanSessionServer({
+      sessionId: guest.id,
+      sessionToken: token,
+      handlers: host.handlers,
+      binder: bridge.binder,
+    })
+    held.server.start()
+    try {
+      const res = await post({ action: 'run', sessionId: guest.id, host: '127.0.0.1', port, token })
+      const body = (await res.json()) as { ok: boolean; session: { state: string } }
+      expect(body.ok).toBe(true)
+      expect(body.session.state).toBe('done')
+    } finally {
+      held.server.stop()
+      await bridge.close()
+    }
+  })
+
+  it('refuses to dial a host outside the local network', async () => {
+    pairDevice('dev-far', 'Far phone')
+    const res = await post({ action: 'start', pairId: 'pair-dev-far', role: 'guest' })
+    const { session } = (await res.json()) as { session: { id: string } }
+    const run = await post({
+      action: 'run',
+      sessionId: session.id,
+      host: '8.8.8.8',
+      port: 4000,
+      token: 'far-token-0123456789abcdef',
+    })
+    expect(run.status).toBe(422)
+  })
+})
+
+describe('session queue (LSYN-050, LSYN-052, LSYN-061)', () => {
+  it('gives a third device a place instead of a refusal, and starts it when a slot frees', async () => {
+    const first = pairDevice('dev-q1', 'Kitchen laptop')
+    const second = pairDevice('dev-q2', 'Hallway tablet')
+    const third = pairDevice('dev-q3', 'Study desktop')
+    await startSession(first.pairId)
+    await startSession(second.pairId)
+
+    const queued = await post({ action: 'start', pairId: third.pairId })
+    expect(queued.status).toBe(202)
+    const queuedBody = (await queued.json()) as { queued: boolean; position: number }
+    expect(queuedBody.queued).toBe(true)
+    expect(queuedBody.position).toBe(1)
+
+    // The queue is visible to the UI while it waits.
+    const view = (await (await H.GET(new Request(URL_BASE))).json()) as {
+      queue: { running: string[]; waiting: { pairId: string; position: number | null }[] }
+    }
+    expect(view.queue.waiting.map((entry) => entry.pairId)).toContain(third.pairId)
+    expect(view.queue.running).toContain(first.pairId)
+
+    // Finishing one session starts the waiting device without another request from it.
+    const running = (await (await H.GET(new Request(URL_BASE))).json()) as {
+      sessions: { id: string; pairId: string }[]
+    }
+    const firstSession = running.sessions.find((session) => session.pairId === first.pairId)
+    expect(firstSession).toBeTruthy()
+    await post({ action: 'cancel', sessionId: firstSession?.id })
+
+    const after = (await (await H.GET(new Request(URL_BASE))).json()) as {
+      sessions: { pairId: string }[]
+      queue: { waiting: { pairId: string }[] }
+    }
+    expect(after.sessions.map((session) => session.pairId)).toContain(third.pairId)
+    expect(after.queue.waiting).toHaveLength(0)
+  })
+
+  it('refuses a duplicate with a running peer rather than queueing it', async () => {
+    const peer = pairDevice('dev-q-dupe', 'Bedroom tablet')
+    await startSession(peer.pairId)
+    const again = await post({ action: 'start', pairId: peer.pairId })
+    expect(again.status).toBe(409)
+    expect(((await again.json()) as { code?: string }).code).toBe('already_active')
+  })
+
+  it('makes an automatic caller wait out the interval after a completed sync', async () => {
+    const peer = pairDevice('dev-q-auto', 'Attic box')
+    const session = await startSession(peer.pairId)
+    await post({ action: 'cancel', sessionId: session.id })
+    // A cancelled session is not a failure: the person may start again right away.
+    const manual = await post({ action: 'start', pairId: peer.pairId, manual: true })
+    expect(manual.status).toBe(200)
+    await post({
+      action: 'cancel',
+      sessionId: ((await manual.json()) as { session: { id: string } }).session.id,
+    })
   })
 })

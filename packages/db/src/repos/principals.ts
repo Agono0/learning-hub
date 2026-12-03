@@ -39,7 +39,6 @@ import {
   workspaceAuditLog,
   workspaceInvites,
   workspaceMembers,
-  workspaces,
 } from '../schema'
 import { EmailTakenError, HandleTakenError, MergeRefusedError } from './principal-errors'
 
@@ -49,31 +48,8 @@ export {
   MergeRefusedError,
   LimitReachedError,
 } from './principal-errors'
+import { bumpWorkspaceAccessRevision } from './workspace-access'
 import { ownerCount, requireCapability, requireMember, writeAudit } from './workspace-admin'
-
-/** The workspace revision a cached role is checked against (PRM-102 rule 2). */
-export function accessRevision(workspaceId: string, opts: { db?: LearningHubDB } = {}): number {
-  const db = opts.db ?? getDb()
-  const row = db
-    .select({ revision: workspaces.accessRevision })
-    .from(workspaces)
-    .where(eq(workspaces.id, workspaceId))
-    .get()
-  return row?.revision ?? 0
-}
-
-/** Bump the revision inside the caller's transaction. Every access write calls this. */
-function bumpAccessRevision(tx: LearningHubDB, workspaceId: string): void {
-  const current = tx
-    .select({ revision: workspaces.accessRevision })
-    .from(workspaces)
-    .where(eq(workspaces.id, workspaceId))
-    .get()
-  tx.update(workspaces)
-    .set({ accessRevision: (current?.revision ?? 0) + 1 })
-    .where(eq(workspaces.id, workspaceId))
-    .run()
-}
 
 export interface PrincipalEntry {
   id: string
@@ -212,7 +188,10 @@ export function setMemberHandle(
       .filter((row) => row.id !== input.memberId)
     if (taken.length > 0) throw new HandleTakenError(handle)
     const previous = target.handle ?? null
-    tx.update(workspaceMembers).set({ handle }).where(eq(workspaceMembers.id, input.memberId)).run()
+    tx.update(workspaceMembers)
+      .set({ handle, updatedAt: Date.now() })
+      .where(eq(workspaceMembers.id, input.memberId))
+      .run()
     writeAudit(tx as unknown as LearningHubDB, {
       workspaceId: input.workspaceId,
       actor: input.actorId,
@@ -262,10 +241,10 @@ export function changePrincipalEmail(
       .filter((row) => row.id !== input.memberId)
     if (clash.length > 0) throw new EmailTakenError(email)
     tx.update(workspaceMembers)
-      .set({ email, emailVerifiedAt: null })
+      .set({ email, emailVerifiedAt: null, updatedAt: Date.now() })
       .where(eq(workspaceMembers.id, input.memberId))
       .run()
-    bumpAccessRevision(tx as unknown as LearningHubDB, input.workspaceId)
+    bumpWorkspaceAccessRevision(input.workspaceId, { db: tx as unknown as LearningHubDB })
     writeAudit(tx as unknown as LearningHubDB, {
       workspaceId: input.workspaceId,
       actor: input.actorId,
@@ -307,10 +286,10 @@ export function suspendPrincipal(
     if (principalStateOf(target) === 'suspended')
       return { memberId: input.memberId, state: 'suspended' as const }
     tx.update(workspaceMembers)
-      .set({ state: 'suspended', deactivatedAt: now })
+      .set({ state: 'suspended', deactivatedAt: now, updatedAt: Date.now() })
       .where(eq(workspaceMembers.id, input.memberId))
       .run()
-    bumpAccessRevision(tx as unknown as LearningHubDB, input.workspaceId)
+    bumpWorkspaceAccessRevision(input.workspaceId, { db: tx as unknown as LearningHubDB })
     writeAudit(tx as unknown as LearningHubDB, {
       workspaceId: input.workspaceId,
       actor: input.actorId,
@@ -346,10 +325,10 @@ export function restorePrincipal(
       throw new ValidationError('a deleted account is restored by inviting it again')
     }
     tx.update(workspaceMembers)
-      .set({ state: 'active', deactivatedAt: null })
+      .set({ state: 'active', deactivatedAt: null, updatedAt: Date.now() })
       .where(eq(workspaceMembers.id, input.memberId))
       .run()
-    bumpAccessRevision(tx as unknown as LearningHubDB, input.workspaceId)
+    bumpWorkspaceAccessRevision(input.workspaceId, { db: tx as unknown as LearningHubDB })
     writeAudit(tx as unknown as LearningHubDB, {
       workspaceId: input.workspaceId,
       actor: input.actorId,
@@ -426,10 +405,10 @@ export function mergePrincipals(
         .run()
     }
     tx.update(workspaceMembers)
-      .set({ state: 'deleted', removedAt: now, deactivatedAt: now })
+      .set({ state: 'deleted', removedAt: now, deactivatedAt: now, updatedAt: Date.now() })
       .where(eq(workspaceMembers.id, from.id))
       .run()
-    bumpAccessRevision(handle, input.workspaceId)
+    bumpWorkspaceAccessRevision(input.workspaceId, { db: handle })
     writeAudit(handle, {
       workspaceId: input.workspaceId,
       actor: input.actorId,

@@ -18,7 +18,7 @@ import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
 import {
   acceptInvite,
-  accessRevision,
+  readWorkspaceAccessRevision,
   changePrincipalEmail,
   changeMemberRole,
   createInvite,
@@ -174,12 +174,12 @@ describe('PRM-101 email change', () => {
 
   it('bumps the access revision so cached roles go stale', () => {
     const { workspaceId, owner, admin } = setup()
-    const before = accessRevision(workspaceId, { db })
+    const before = readWorkspaceAccessRevision(workspaceId, { db })
     changePrincipalEmail(
       { workspaceId, actorId: owner.id, memberId: admin.id, email: 'x@studio.com' },
       { db, now: NOW },
     )
-    expect(accessRevision(workspaceId, { db })).toBe(before + 1)
+    expect(readWorkspaceAccessRevision(workspaceId, { db })).toBe(before + 1)
   })
 })
 

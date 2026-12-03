@@ -41,7 +41,9 @@ import {
   buildPretestQuestion,
   CALIBRATED_ANALOGICAL_SUITES,
   CALIBRATED_FLEXIBILITY_SUITES,
+  analogyEvaluateInputSchema,
   evaluateStructureMappingAttempt,
+  unknownBaseAnalogError,
   evaluateCognitiveFlexibility,
   exportFlexibilityToFSRSCards,
   CALIBRATED_INTERACTIVITY_SUITES,
@@ -325,13 +327,6 @@ async function postEquilibrium(req: IncomingMessage, res: ServerResponse): Promi
       sessionState: z
         .object({
           suiteId: z.string(),
-          activeAdjustments: z.record(
-            z.string(),
-            z.object({
-              adjustedConfidence: z.number().min(0.5).max(1),
-              revisedStatement: z.string().optional(),
-            }),
-          ),
           resolvedTriadStrategies: z.record(
             z.string(),
             z.enum(['revise_principle', 'override_judgment', 'reformulate_theory']),
@@ -378,28 +373,7 @@ async function postEquilibrium(req: IncomingMessage, res: ServerResponse): Promi
 /** POST /cognitive/analogy — Gentner structure-mapping evaluation over the calibrated suites. */
 /** POST /cognitive/analogy — Gentner structure-mapping evaluation over the calibrated suites. */
 async function postAnalogy(req: IncomingMessage, res: ServerResponse): Promise<void> {
-  const body = await readJson(
-    req,
-    z.object({
-      suiteKey: z.string().optional(),
-      attempt: z
-        .object({
-          suiteId: z.string(),
-          selectedBaseAnalogId: z.string(),
-          entityMappings: z.array(
-            z.object({ baseEntityId: z.string(), targetEntityId: z.string() }),
-          ),
-          predicateMappings: z.array(
-            z.object({ basePredicateId: z.string(), targetPredicateId: z.string() }),
-          ),
-          articulatedConvergenceSchema: z.string(),
-          decoyRejectionRationale: z.string().optional(),
-          confidenceScore: z.number().min(1).max(5),
-          timeSpentMs: z.number().nonnegative(),
-        })
-        .optional(),
-    }),
-  )
+  const body = await readJson(req, analogyEvaluateInputSchema)
 
   // Suite listing mode.
   if (!body.attempt) {
@@ -421,6 +395,12 @@ async function postAnalogy(req: IncomingMessage, res: ServerResponse): Promise<v
   const suite = CALIBRATED_ANALOGICAL_SUITES[body.attempt.suiteId]
   if (!suite) {
     jsonError(res, 404, `Unknown suite "${body.attempt.suiteId}"`)
+    return
+  }
+  // A base id the suite does not have would otherwise score silently against base 0.
+  const baseError = unknownBaseAnalogError(suite, body.attempt.selectedBaseAnalogId)
+  if (baseError) {
+    jsonError(res, 404, baseError)
     return
   }
   const telemetry = evaluateStructureMappingAttempt(suite, body.attempt)
