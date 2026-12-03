@@ -13,6 +13,7 @@ import {
 } from '@learning-hub/core'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
+import { INVALID_BODY_MESSAGE } from '@learning-hub/core/platform-server/http'
 
 const createLadderInputSchema = z.object({
   concept: z.string().min(1),
@@ -23,7 +24,7 @@ const createLadderInputSchema = z.object({
 function invalidBody(error: z.ZodError): ApiError {
   return new ApiError(
     400,
-    'Invalid request body',
+    INVALID_BODY_MESSAGE,
     error.issues.map((issue) => ({
       path: issue.path.map(String).join('.'),
       message: issue.message,
