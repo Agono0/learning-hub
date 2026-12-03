@@ -31,6 +31,7 @@ import {
   recordExposureBatch,
 } from '@learning-hub/db'
 import { readJson, readQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 /** Cap analysed text so a pasted book can't stall the request. */
 const MAX_ANALYZE_CHARS = 200_000
@@ -58,6 +59,7 @@ function analyze(text: string) {
 }
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const { limit, analyzeText } = readQuery(req, getQuerySchema)
   return Response.json({
     ok: true,
@@ -86,6 +88,7 @@ async function resolveDeckId(requested?: number): Promise<number | null> {
 }
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, postBodySchema)
 
   switch (body.action) {

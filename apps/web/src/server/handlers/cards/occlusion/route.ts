@@ -4,6 +4,7 @@
 import { z } from 'zod'
 import { batchCreateOcclusionCards } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const occlusionBatchSchema = z.object({
   deckId: z.number().int().positive(),
@@ -26,6 +27,7 @@ const occlusionBatchSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, occlusionBatchSchema)
   const created = batchCreateOcclusionCards(body.deckId, {
     imageId: body.imageId,

@@ -30,7 +30,7 @@ export interface SnapshotPayload {
 }
 
 export type HistoryErrorCode =
-  'not_found' | 'invalid_version' | 'invalid_name' | 'pin_limit' | 'unreadable'
+  'not_found' | 'invalid_version' | 'invalid_name' | 'pin_limit' | 'unreadable' | 'unrepairable'
 
 export class HistoryError extends Error {
   constructor(

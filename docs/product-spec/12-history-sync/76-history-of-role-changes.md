@@ -13,7 +13,7 @@ Repo facts checked at commit 37105ab against HIS-480 and packages/db/src/sync.ts
   4. The member can read their own entries.
   5. Entries are kept 365 days (proposal).
   6. A test asserts that members can read their own entries.
-- **Data:** role change rows; new migration, number assigned at implementation.
+- **Data:** role change rows; migration: created at merge; number assigned then as main max+1; file name, object id and array position set then; no number stated here. number assigned at merge as main max+1; file name, object id and array position set then; no number stated here.
 - **API and events:** `GET /api/history/roles`.
 - **UI:** a role log.
 - **Repo placement:** `packages/core/src/history/roles.ts` (new)
@@ -37,7 +37,7 @@ Repo facts checked at commit 37105ab against HIS-480 and packages/db/src/sync.ts
   4. The cause is shown in plain words.
   5. A cause cannot be edited.
   6. A test asserts that cause is one of five values.
-- **Data:** cause column; new migration, number assigned at implementation.
+- **Data:** cause column; migration: created at merge; number assigned then as main max+1; file name, object id and array position set then; no number stated here. number assigned at merge as main max+1; file name, object id and array position set then; no number stated here.
 - **API and events:** none.
 - **UI:** a cause label.
 - **Repo placement:** `packages/core/src/history/role-cause.ts` (new)

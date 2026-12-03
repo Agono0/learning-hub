@@ -18,6 +18,12 @@ export const DATABASE_LIMITS = {
   sorts: 8,
   /** Relations a row may point at through one property. */
   relations: 1000,
+  /** Validation rules one property may carry (DBS-466). */
+  rulesPerProperty: 10,
+  /** Longest accepted rule pattern; longer patterns are refused, not run (DBS-466 rule 2). */
+  rulePatternChars: 200,
+  /** Longest input a rule is run against; longer values are refused, not scanned. */
+  ruleInputChars: 10000,
 } as const
 export const PROPERTY_TYPES = [
   'title',
@@ -32,8 +38,16 @@ export const PROPERTY_TYPES = [
   'formula',
   'relation',
   'rollup',
+  'unique_id',
+  'auto_number',
+  'button',
+  'url',
+  'email',
 ] as const
 export type PropertyType = (typeof PROPERTY_TYPES)[number]
+/** What a button property does when a reader presses it (DBS-190 rule 1). */
+export const BUTTON_ACTIONS = ['open_url', 'run_automation', 'create_row'] as const
+export type ButtonAction = (typeof BUTTON_ACTIONS)[number]
 export interface SelectOption {
   id: string
   label: string
@@ -60,6 +74,25 @@ export const ROLLUP_AGGREGATIONS = [
   'show_values',
 ] as const
 export type RollupAggregation = (typeof ROLLUP_AGGREGATIONS)[number]
+/** Rule kinds v1 supports, per property type (DBS-466 rule 1). */
+export const VALIDATION_RULE_KINDS = [
+  'min_length',
+  'max_length',
+  'pattern',
+  'min',
+  'max',
+  'earliest',
+  'latest',
+  'domain',
+] as const
+export type ValidationRuleKind = (typeof VALIDATION_RULE_KINDS)[number]
+export interface ValidationRule {
+  kind: ValidationRuleKind
+  /** Length, bound or pattern text; a date bound is an ISO day, a domain is a bare host. */
+  value: string | number
+  /** Author message per locale, English as the fallback (DBS-466 rule 3). */
+  messages?: Record<string, string>
+}
 export interface PropertyConfig {
   options?: SelectOption[]
   format?: 'plain' | 'percent' | 'currency'
@@ -75,6 +108,28 @@ export interface PropertyConfig {
   targetPropertyId?: string
   /** Aggregation a rollup applies (DBS-021, DBS-150). */
   aggregation?: RollupAggregation
+  /** Soft in the grid, hard in forms and the API (DBS-464). */
+  required?: boolean
+  /** Per-property validation rules (DBS-466). */
+  rules?: ValidationRule[]
+  /** Values must be distinct across the database, hard at commit (DBS-465). */
+  unique?: boolean
+  /** Display prefix for an id property, up to ten characters (DBS-191 rule 1). */
+  prefix?: string
+  /** Zero-padding width of an id property, 3 to 8 (DBS-191 rule 1). */
+  digits?: number
+  /** Button label (DBS-190 rule 1). Falls back to the property name when empty. */
+  label?: string
+  /** What pressing the button does (DBS-190 rule 1). */
+  action?: ButtonAction
+  /** `open_url` target; `{Name}` and `{Type:Name}` tokens interpolate from the row (rule 2). */
+  urlTemplate?: string
+  /** `run_automation` target (DBS-073 owns automations). */
+  automationId?: string
+  /** `create_row` target template (DBS-073 owns templates). */
+  templateId?: string
+  /** Confirmation text that gates the action when set (DBS-190 rule 3). */
+  confirm?: string
 }
 export interface DatabaseProperty {
   id: string
@@ -100,6 +155,8 @@ export interface DatabaseRow {
   createdAt: number
   updatedAt: number
   deletedAt: number | null
+  /** The form this row was submitted through, when it came in through one (DBS-298 rule 1). */
+  viaForm?: string | null
 }
 /**
  * Filter operator ids are a storage contract: saved views and API payloads hold them, so an id
