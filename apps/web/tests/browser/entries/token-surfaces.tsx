@@ -11,14 +11,28 @@
 import React from 'react'
 import { createRoot } from 'react-dom/client'
 import { OutlineProgressView } from '../../../src/components/OutlineProgressView'
+import type { OutlineProgress } from '@learning-hub/core/courses'
 
-const progress = {
+const progress: OutlineProgress = {
   percent: 40,
   completed: 4,
+  inProgress: 0,
   lessons: 10,
   remainingMinutes: 25,
-  nextLesson: { title: 'Fractions', moduleTitle: 'Numbers' },
-} as never
+  modules: [
+    {
+      id: 1,
+      title: 'Numbers',
+      position: 1,
+      completed: 4,
+      inProgress: 0,
+      lessons: 10,
+      percent: 40,
+      remainingMinutes: 25,
+    },
+  ],
+  nextLesson: { id: 5, title: 'Fractions', position: 5, moduleTitle: 'Numbers' },
+}
 
 class Boundary extends React.Component<{ children: React.ReactNode }, { err: string | null }> {
   state = { err: null as string | null }
