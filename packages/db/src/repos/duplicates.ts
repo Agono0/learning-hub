@@ -157,7 +157,7 @@ export function uniqueIndexNames(db: LearningHubDB = getDb()): string[] {
  */
 export function liveConstraints(db: LearningHubDB = getDb()): { key: string; index: string }[] {
   return [
-    { key: 'certificate-per-learner-course', index: 'certificates_course_idx' },
+    { key: 'certificate-per-learner-course', index: 'certificates_course_user_idx' },
     { key: 'certificate-per-code', index: 'certificates_code_idx' },
     { key: 'active-enrolment-per-learner-course', index: 'enrollments_course_user_idx' },
   ].filter((entry) => uniqueIndexNames(db).includes(entry.index))

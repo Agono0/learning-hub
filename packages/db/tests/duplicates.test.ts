@@ -52,7 +52,7 @@ describe('duplicate rows', () => {
     expect(scan.findings).toEqual([])
     expect(scan.reachedLimit).toBe(false)
     expect(scan.liveConstraints).toEqual([
-      { key: 'certificate-per-learner-course', index: 'certificates_course_idx' },
+      { key: 'certificate-per-learner-course', index: 'certificates_course_user_idx' },
       { key: 'certificate-per-code', index: 'certificates_code_idx' },
       { key: 'active-enrolment-per-learner-course', index: 'enrollments_course_user_idx' },
     ])
@@ -64,7 +64,7 @@ describe('duplicate rows', () => {
     const { db, findDuplicates } = await setup()
     const courseId = seedCourse(db)
 
-    db.run(sql`DROP INDEX certificates_course_idx`)
+    db.run(sql`DROP INDEX certificates_course_user_idx`)
     db.run(sql`
       INSERT INTO certificates (course_id, code, issued_at, snapshot)
       VALUES (${courseId}, 'C-1', '2026-01-01T00:00:00.000Z', '{}')
@@ -87,7 +87,7 @@ describe('duplicate rows', () => {
     // name for it.
     expect(finding.constraintPresent).toBe(false)
     expect(scan.liveConstraints.map((entry) => entry.index)).not.toContain(
-      'certificates_course_idx',
+      'certificates_course_user_idx',
     )
   })
 
@@ -121,7 +121,7 @@ describe('duplicate rows', () => {
     const courseId = seedCourse(db)
     const guildId = seedGuild(db)
 
-    db.run(sql`DROP INDEX certificates_course_idx`)
+    db.run(sql`DROP INDEX certificates_course_user_idx`)
     for (const code of ['C-1', 'C-2']) {
       db.run(sql`
         INSERT INTO certificates (course_id, code, issued_at, snapshot)
