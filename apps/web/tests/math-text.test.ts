@@ -42,6 +42,14 @@ describe('MathText with a renderer', () => {
     expect(html).not.toContain('$x^2$')
   })
 
+  it('gives a screen reader the MathML, not the stored source', () => {
+    // KaTeX emits the formula twice: the visual HTML, which is aria-hidden, and the MathML, which
+    // is what a screen reader announces. So assistive tech reads "x squared", never "$x^2$".
+    const html = render('What is $x^2$?', katexRenderer)
+    expect(html).toContain('katex-mathml')
+    expect(html).toContain('aria-hidden="true"')
+  })
+
   it('gives a display formula its own centred block', () => {
     const html = render('$$\\int_0^1 x\\,dx$$', katexRenderer)
     expect(html).toContain('data-math="display"')
