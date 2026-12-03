@@ -25,6 +25,7 @@ import * as l4cCopy from './l4c-search-copy'
 import * as l4cAsk from './l4c-search-ask'
 import * as l4cResults from './l4c-search-results'
 import * as l5 from './l5-security-vault'
+import * as l5v from './l5v-vault-erase'
 import * as l5o from './l5-owner-auth'
 import * as l5c from './l5c-permissions-audit'
 import * as a8 from './a8-vault-keys'
@@ -352,6 +353,7 @@ export const LANE_FILES = {
   'a18-outline': a18ol,
   'a18-quotes': a18qt,
   'a18-resume': a18rs,
+  'l5v-vault-erase': l5v,
 } as const
 
 export const LANE_EN: Record<string, string> = Object.assign(
