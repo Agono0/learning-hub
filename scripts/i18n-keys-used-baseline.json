@@ -4,6 +4,8 @@
     "k.count",
     "k.name",
     "k.page",
+    "k.plain",
+    "k.wait",
     "missing.key",
     "no.such.key"
   ]

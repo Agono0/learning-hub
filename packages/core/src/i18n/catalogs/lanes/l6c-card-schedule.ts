@@ -70,7 +70,7 @@ export const ar: Record<string, string> = {
   'l6c.cs.state.3': 'إعادة تعلّم',
   'l6c.cs.due': 'تستحق في {date}',
   'l6c.cs.reps':
-    '{count, plural, =0 {لا مراجعات} one {مراجعة واحدة} two {مراجعتان} few {# مراجعات} many {# مراجعة} other {# مراجعة}}',
+    '{count, plural, zero {لا مراجعات} =0 {لا مراجعات} one {مراجعة واحدة} two {مراجعتان} few {# مراجعات} many {# مراجعة} other {# مراجعة}}',
   'l6c.cs.setDue': 'تحديد موعد الاستحقاق',
   'l6c.cs.forget': 'نسيان',
   'l6c.cs.setDue.title': 'تحديد موعد الاستحقاق',
@@ -79,15 +79,15 @@ export const ar: Record<string, string> = {
     'هذا يستبدل موعد المجدول لهذه البطاقة وحدها. تبقى ذاكرتها كما هي، والتقييم التالي يجدولها بشكل عادي.',
   'l6c.cs.setDue.preview': 'معاينة',
   'l6c.cs.setDue.later':
-    'ينتقل الموعد من {from} إلى {to}، أي بعد {days, plural, one {يوم} two {يومين} few {# أيام} other {# يومًا}}.',
+    'ينتقل الموعد من {from} إلى {to}، أي بعد {days, plural, zero {# يومًا} one {يوم} two {يومين} few {# أيام} many {# يومًا} other {# يومًا}}.',
   'l6c.cs.setDue.earlier':
-    'ينتقل الموعد من {from} إلى {to}، أي قبل {days, plural, one {يوم} two {يومين} few {# أيام} other {# يومًا}}.',
+    'ينتقل الموعد من {from} إلى {to}، أي قبل {days, plural, zero {# يومًا} one {يوم} two {يومين} few {# أيام} many {# يومًا} other {# يومًا}}.',
   'l6c.cs.setDue.early': 'هذه البطاقة لم يحن موعدها بعد. ستظهر قبل الموعد الذي خطّط له المجدول.',
   'l6c.cs.setDue.confirm': 'التحديد إلى {date}',
   'l6c.cs.setDue.done': 'تم تحديد الموعد إلى {date}.',
   'l6c.cs.forget.title': 'نسيان هذه البطاقة',
   'l6c.cs.forget.lost':
-    'سيُمحى من الذاكرة {reps, plural, =0 {لا مراجعات} one {مراجعة واحدة} two {مراجعتان} few {# مراجعات} other {# مراجعة}} و{lapses, plural, =0 {لا تعثّرات} one {تعثّر واحد} two {تعثّران} few {# تعثّرات} other {# تعثّرًا}}. وتعود البطاقة إلى قائمة البطاقات الجديدة.',
+    'سيُمحى من الذاكرة {reps, plural, zero {لا مراجعات} =0 {لا مراجعات} one {مراجعة واحدة} two {مراجعتان} few {# مراجعات} many {# مراجعة} other {# مراجعة}} و{lapses, plural, zero {لا تعثّرات} =0 {لا تعثّرات} one {تعثّر واحد} two {تعثّران} few {# تعثّرات} many {# تعثّرًا} other {# تعثّرًا}}. وتعود البطاقة إلى قائمة البطاقات الجديدة.',
   'l6c.cs.forget.keeps': 'يبقى نص البطاقة ووسومها ومجموعتها. ويبقى سجل مراجعاتك محفوظًا.',
   'l6c.cs.forget.confirm': 'نسيان البطاقة',
   'l6c.cs.forget.done': 'تم نسيان البطاقة. عادت إلى قائمة البطاقات الجديدة.',
