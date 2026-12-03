@@ -1,6 +1,6 @@
 # 12.48 History of ratings and goals
 
-Repo facts checked at commit 37105ab against `packages/db/src/sync.ts`. Marks: `[x]` exists, `[~]` partial, `[ ]` not built. States how COL-610 ratings and COL-600 goals sync, restore and age.
+Repo facts checked at commit 9e1c04be4 (origin/main, read 02:07:17 EET, 2026-12-02) against `revlog` (`packages/db/src/schema.ts:254`) and `revlogUndos` (`:276`), the append-only merge list and keys (`packages/db/src/sync.ts:81`-`:82`, `:426`-`:429`), `goals` (`schema.ts:788`) with its repo (`packages/db/src/repos/goals.ts`: `updateGoal` at :118, `deleteGoal` at :156, `reconcileGoal` at :228), `sync_tombstones` (`schema.ts:1637`) and `pendingTombstone` (`sync.ts:1564`), `mergeBackup` (`sync.ts:725`) and `restoreAll` (`packages/db/src/backup.ts:313`). Marks: `[x]` exists, `[~]` partial, `[ ]` not built. States how COL-610 ratings and COL-600 goals sync, restore and age.
 
 ### HIS-540 Syncing a rating
 
@@ -70,7 +70,7 @@ Repo facts checked at commit 37105ab against `packages/db/src/sync.ts`. Marks: `
   - [ ] .
 - **Test plan:** unit tests per rule.
 - **Sources:** none external.
-- **Baseline:** [ ] Ratings do not exist to sync.
+- **Baseline:** [~] Ratings exist and they sync, but as an append-only union rather than latest-wins. A rating is a `revlog` row (`packages/db/src/schema.ts:254`, id = epoch ms); `revlog` sits in the append-only list (`packages/db/src/sync.ts:81`) and is keyed `revlog:<id>` (`:426`-`:429`), so two devices keep both reviews of the same card instead of one overwriting the other, while the mutable tables resolve by timestamp (`:1613` `rowTimestamp`, `:1073` where a newer tombstone prunes a local row). A removal is a `revlog_undos` tombstone (`schema.ts:276`, synced at `sync.ts:82`, key `:429`) that derived views filter out (`:272`-`:274`), not a rating that loses. There is no per-member rating row: the database belongs to one member, so rules 3 to 5 (hidden on lost access, shown again, never another member's) have no column to act on.
 - **Arabic and RTL:** None.
 
 ### HIS-541 Rating history
@@ -114,7 +114,7 @@ Repo facts checked at commit 37105ab against `packages/db/src/sync.ts`. Marks: `
   - [ ] .
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; the cap is our proposal.
-- **Baseline:** [ ] No history exists.
+- **Baseline:** [~] The history is `revlog` itself. Each row keeps the state before the review (`packages/db/src/schema.ts:259`), elapsed and scheduled days, `timeMs`, `confidence`, `retrievability` and `reviewedAt` (`:264`), and Hard Rule #8 keeps the table append-only (`:272`-`:274`). What the entry asks for is absent: there is no 20-row cap and no deletion of old reviews (no `DELETE FROM revlog` in `packages`; the undo path writes `revlog_undos` instead, stated at `packages/db/src/repos/fsrs.ts:298`), and rows are not scoped to a deck, since `revlog` carries `cardId` only (`:258`), so a per-deck list is a join through `cards.deckId`.
 - **Arabic and RTL:** None.
 
 ### HIS-542 Restoring ratings
@@ -157,7 +157,7 @@ Repo facts checked at commit 37105ab against `packages/db/src/sync.ts`. Marks: `
   - [ ] .
 - **Test plan:** unit tests per rule.
 - **Sources:** none external.
-- **Baseline:** [ ] No rating restore exists.
+- **Baseline:** [~] Restore exists in two modes with opposite effects on a newer rating. `?mode=merge` runs `mergeBackup` (`packages/db/src/sync.ts:725`), which unions `revlog` and `revlog_undos` and replays the merged history through `rescheduleCardHistory`, so a restored older rating is kept next to the live one rather than losing to it; the default replace mode `restoreAll` (`packages/db/src/backup.ts:313`) truncates every table and reinserts the file's rows, which does drop the newer live rows. Counts: merge returns `inserted`, `updated`, `tombstoned` and `rescheduledCards` (`sync.ts:75`), stored by `mergeBackupLogged` (`packages/db/src/sync-report.ts:214`); `restoreAll` returns `RestoreResult` (`backup.ts:302`). Own-only (rules 1 and 3) has no expression: the file is one member's database.
 - **Arabic and RTL:** The summary is Arabic-ready.
 
 ### HIS-543 Syncing a goal
@@ -215,7 +215,7 @@ Repo facts checked at commit 37105ab against `packages/db/src/sync.ts`. Marks: `
   - [ ] .
 - **Test plan:** unit tests per rule.
 - **Sources:** none external.
-- **Baseline:** [ ] No goal sync exists.
+- **Baseline:** [~] Goals sync as rows, not as events. `goals` (`packages/db/src/schema.ts:788`: wish, outcome, obstacle, if/then plan, status, progressPct, dueDate, createdAt, and no updatedAt) is keyed for merge at `packages/db/src/sync.ts:398`, its quote link at `:639`-`:641`, and a wish edit tombstones the old natural key so other devices follow (`sync.ts:1617`-`:1628`, written from `packages/db/src/repos/goals.ts:140`-`:143`). There is no goal event to sync: `goal.created`, `goal.closed`, `goal.deleted` and `goal.updated` return nothing across `packages/db` and `packages/core` (control: the same grep shape finds `tag.merged` and `tag.deleted` in the tags repo). Rule 2's "progress syncs only to the member's devices" has no expression, because progress is a column on the synced row.
 - **Arabic and RTL:** The note is Arabic-ready.
 
 ### HIS-544 Goal history
@@ -273,7 +273,7 @@ Repo facts checked at commit 37105ab against `packages/db/src/sync.ts`. Marks: `
   - [ ] .
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; retention is our proposal.
-- **Baseline:** [ ] No goal history exists.
+- **Baseline:** [ ] Nothing records a goal's creation, recompute, close or delete. `goals` (`packages/db/src/schema.ts:788`) keeps current state with a `createdAt` and no `updatedAt`; `updateGoal` (`packages/db/src/repos/goals.ts:118`) rewrites the row in place, `reconcileGoal` (`:228`) recomputes progress in place, and `deleteGoal` (`:156`) hard-deletes the row and its quote links, leaving only a sync tombstone (`sync_tombstones`, `schema.ts:1637`: table name, record key, deleted time, no actor) written through `pendingTombstone` (`packages/db/src/sync.ts:1564`). Rule 5's tombstone line therefore exists as a sync marker with no author, and rules 1 to 4 have nothing behind them.
 - **Arabic and RTL:** Dates follow the calendar setting.
 
 ### HIS-545 Aging out
@@ -336,5 +336,5 @@ Repo facts checked at commit 37105ab against `packages/db/src/sync.ts`. Marks: `
   - [ ] .
 - **Test plan:** unit tests per rule.
 - **Sources:** none external.
-- **Baseline:** [ ] No cleanup exists.
+- **Baseline:** [ ] Neither half of the rule has anything to run on. There are no goal progress rows to remove 30 days after close: progress is the `goals.progressPct` column (`packages/db/src/schema.ts:788`), and the only `*Progress*` tables are `lesson_progress` (`:641`), `seasonal_progress` (`:2020`) and `analogy_progress` (`:8128`), none of them a goal's. And there is no rating cap to enforce: `revlog` is never DELETEd (`:272`-`:274`, restated at `packages/db/src/repos/fsrs.ts:298`), so rule 2's "oldest first" has no implementation and no cap to reach.
 - **Arabic and RTL:** None.

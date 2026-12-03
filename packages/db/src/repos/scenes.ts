@@ -17,7 +17,7 @@ import {
   type SceneSlot,
   type SlotBoundaries,
 } from '@learning-hub/core'
-import { scenes, sceneSlots } from '../schema'
+import { scenePrefs, scenes, sceneSlots } from '../schema'
 import { getDb, withTransaction, type LearningHubDB } from '../index'
 
 export type SceneRow = typeof scenes.$inferSelect
@@ -251,4 +251,43 @@ export function setSceneSlot(
     .values({ slot, sceneId, updatedAt: nowIso })
     .onConflictDoUpdate({ target: sceneSlots.slot, set: { sceneId, updatedAt: nowIso } })
     .run()
+}
+
+/**
+ * Scene ids the user hid from the list (spec 08 AMB-14100). Ordered by the time
+ * of the write so a caller that only needs the set does not pay for a sort the
+ * list already knows how to do.
+ */
+export function listHiddenSceneIds(database?: LearningHubDB): string[] {
+  const conn = database ?? getDb()
+  return conn
+    .select({ id: scenePrefs.sceneId })
+    .from(scenePrefs)
+    .where(eq(scenePrefs.hidden, true))
+    .orderBy(asc(scenePrefs.updatedAt))
+    .all()
+    .map((row) => row.id)
+}
+
+/**
+ * Hides or shows one scene (AMB-14100, AMB-14102). One upsert per scene, so the
+ * last write wins across devices without a conflict to resolve (AMB-14103 rule
+ * 3) and a repeat of the same write changes nothing the user can see (rule 7).
+ * The scene row itself is untouched: hiding never removes, renames or reorders.
+ */
+export function setSceneHidden(
+  sceneId: string,
+  hidden: boolean,
+  database?: LearningHubDB,
+): boolean {
+  const conn = database ?? getDb()
+  const existing = getScene(sceneId, conn)
+  if (!existing) return false
+  const nowIso = new Date().toISOString()
+  conn
+    .insert(scenePrefs)
+    .values({ sceneId, hidden, updatedAt: nowIso })
+    .onConflictDoUpdate({ target: scenePrefs.sceneId, set: { hidden, updatedAt: nowIso } })
+    .run()
+  return true
 }

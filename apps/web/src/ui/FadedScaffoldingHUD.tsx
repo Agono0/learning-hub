@@ -8,6 +8,7 @@ import {
   type FadingStrategy,
 } from '@learning-hub/core/scaffolding'
 import { cx } from './cx'
+import { MotionSurface } from '@/motion'
 
 export interface FadedScaffoldingHUDProps {
   stage: ScaffoldingStage
@@ -61,9 +62,10 @@ export function FadedScaffoldingHUD({
   ]
 
   return (
-    <div
+    <MotionSurface
+      id="hud.faded-scaffolding"
       className={cx(
-        'relative flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-slate-900/90 shadow-2xl backdrop-blur-xl transition-all',
+        'relative flex flex-col overflow-hidden rounded-2xl border border-white/10 bg-slate-900/90 shadow-2xl backdrop-blur-xl transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
         isOverloaded ? 'border-amber-500/40 shadow-amber-950/20' : 'border-white/10',
         className,
       )}
@@ -167,17 +169,17 @@ export function FadedScaffoldingHUD({
           </div>
           <div className="mt-1 flex h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
             <div
-              className="bg-sky-500 transition-all duration-300"
+              className="bg-sky-500 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-300"
               style={{ width: `${Math.min(100, intrinsicPercent)}%` }}
               title="Intrinsic Load"
             />
             <div
-              className="bg-rose-500 transition-all duration-300"
+              className="bg-rose-500 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-300"
               style={{ width: `${Math.min(100, extraneousPercent)}%` }}
               title="Extraneous Load"
             />
             <div
-              className="bg-emerald-500 transition-all duration-300"
+              className="bg-emerald-500 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-300"
               style={{ width: `${Math.min(100, germanePercent)}%` }}
               title="Germane Load"
             />
@@ -195,7 +197,7 @@ export function FadedScaffoldingHUD({
                 key={s.stage}
                 onClick={() => onStageChange?.(s.stage)}
                 className={cx(
-                  'flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-medium transition-all text-xs',
+                  'flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-medium transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] text-xs',
                   isActive
                     ? 'bg-indigo-600 text-white shadow-md shadow-indigo-600/30'
                     : 'bg-white/5 text-secondary hover:bg-white/10 hover:text-white',
@@ -223,7 +225,7 @@ export function FadedScaffoldingHUD({
               <button
                 onClick={() => onStrategyChange?.('backward')}
                 className={cx(
-                  'rounded-md px-2.5 py-1 text-[11px] font-bold transition-all',
+                  'rounded-md px-2.5 py-1 text-[11px] font-bold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
                   strategy === 'backward'
                     ? 'bg-indigo-600 text-white'
                     : 'text-faint hover:text-white',
@@ -234,7 +236,7 @@ export function FadedScaffoldingHUD({
               <button
                 onClick={() => onStrategyChange?.('forward')}
                 className={cx(
-                  'rounded-md px-2.5 py-1 text-[11px] font-bold transition-all',
+                  'rounded-md px-2.5 py-1 text-[11px] font-bold transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
                   strategy === 'forward'
                     ? 'bg-indigo-600 text-white'
                     : 'text-faint hover:text-white',
@@ -265,6 +267,6 @@ export function FadedScaffoldingHUD({
           </div>
         </div>
       )}
-    </div>
+    </MotionSurface>
   )
 }
