@@ -12,6 +12,7 @@
  */
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { describe, expect, it } from 'vitest'
 import { BillingPanel } from '@/components/BillingPanel'
 
@@ -56,8 +57,13 @@ function overview(currency: string, planAmountMinor: number, currencyExponent?: 
   }
 }
 
+// The panel reads the workspace through the app's query cache, so it needs the provider the page mounts.
 const render = (payload: ReturnType<typeof overview>) =>
-  renderToStaticMarkup(<BillingPanel locale="en" initial={payload as never} />)
+  renderToStaticMarkup(
+    <QueryClientProvider client={new QueryClient()}>
+      <BillingPanel locale="en" initial={payload as never} />
+    </QueryClientProvider>,
+  )
 
 describe('the billing panel renders money with the exponent the row froze', () => {
   it('shows a zero-decimal currency as whole units, not hundredths', () => {
