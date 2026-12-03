@@ -31,6 +31,7 @@ let H: {
   workspaces: typeof import('@/server/handlers/workspaces/route')
   pages: typeof import('@/server/handlers/pages/route')
   comments: typeof import('@/server/handlers/pages/[id]/comments/route')
+  comment: typeof import('@/server/handlers/comments/[id]/route')
   blocks: typeof import('@/server/handlers/pages/[id]/blocks/route')
 }
 
@@ -56,6 +57,7 @@ beforeAll(async () => {
     workspaces: await import('@/server/handlers/workspaces/route'),
     pages: await import('@/server/handlers/pages/route'),
     comments: await import('@/server/handlers/pages/[id]/comments/route'),
+    comment: await import('@/server/handlers/comments/[id]/route'),
     blocks: await import('@/server/handlers/pages/[id]/blocks/route'),
   }
 })
@@ -74,6 +76,22 @@ const comment = (workspaceId: string, pageId: string, headers: Record<string, st
   H.comments.POST(
     req(`pages/${pageId}/comments?workspaceId=${workspaceId}`, 'POST', { body: 'Noted' }, headers),
     ctx(pageId),
+  )
+
+const deleteComment = (
+  workspaceId: string,
+  pageId: string,
+  commentId: string,
+  headers: Record<string, string> = {},
+) =>
+  H.comment.DELETE(
+    req(
+      `comments/${commentId}?workspaceId=${workspaceId}&pageId=${pageId}`,
+      'DELETE',
+      undefined,
+      headers,
+    ),
+    ctx(commentId),
   )
 
 const writeBlocks = (workspaceId: string, pageId: string, headers: Record<string, string> = {}) =>
@@ -119,6 +137,7 @@ it('records a member block edit in the page audit log under the member', async (
   expect(res.status).toBe(200)
   const newest = listPageAudit(pageId, {}, getDb())[0]
   expect(newest?.actorId).toBe(EDITOR)
+  expect(newest?.detail).toBe('blocks: 1 op')
 })
 
 it('refuses a viewer the block edit and leaves no audit row', async () => {
@@ -127,4 +146,47 @@ it('refuses a viewer the block edit and leaves no audit row', async () => {
   const res = await writeBlocks(workspaceId, pageId, memberHeaders(VIEWER))
   expect(res.status).toBe(404)
   expect(listPageAudit(pageId, {}, getDb())).toHaveLength(0)
+})
+
+it('lets an author delete their own comment and says so in the audit', async () => {
+  const { workspaceId, pageId } = await workspaceWithPage()
+  addPageWorkspaceMember({ workspaceId, principalId: COMMENTER, role: 'commenter' })
+  const headers = memberHeaders(COMMENTER)
+  const created = await (await comment(workspaceId, pageId, headers)).json()
+  const res = await deleteComment(workspaceId, pageId, created.comment.id, headers)
+  expect(res.status).toBe(200)
+  const newest = listPageAudit(pageId, {}, getDb())[0]
+  expect(newest?.actorId).toBe(COMMENTER)
+  expect(newest?.detail).toBe(`comment ${created.comment.id} deleted by its author`)
+})
+
+it("lets a page admin delete someone else's comment as moderation, and says so", async () => {
+  const { workspaceId, pageId } = await workspaceWithPage()
+  addPageWorkspaceMember({ workspaceId, principalId: COMMENTER, role: 'commenter' })
+  addPageWorkspaceMember({ workspaceId, principalId: 'actor-admin-1', role: 'admin' })
+  const created = await (await comment(workspaceId, pageId, memberHeaders(COMMENTER))).json()
+  const res = await deleteComment(
+    workspaceId,
+    pageId,
+    created.comment.id,
+    memberHeaders('actor-admin-1'),
+  )
+  expect(res.status).toBe(200)
+  const newest = listPageAudit(pageId, {}, getDb())[0]
+  expect(newest?.actorId).toBe('actor-admin-1')
+  expect(newest?.detail).toBe(`comment ${created.comment.id} deleted by moderation`)
+})
+
+it("refuses a commenter deleting someone else's comment", async () => {
+  const { workspaceId, pageId } = await workspaceWithPage()
+  addPageWorkspaceMember({ workspaceId, principalId: COMMENTER, role: 'commenter' })
+  addPageWorkspaceMember({ workspaceId, principalId: 'actor-other-1', role: 'commenter' })
+  const created = await (await comment(workspaceId, pageId, memberHeaders(COMMENTER))).json()
+  const res = await deleteComment(
+    workspaceId,
+    pageId,
+    created.comment.id,
+    memberHeaders('actor-other-1'),
+  )
+  expect(res.status).toBe(403)
 })

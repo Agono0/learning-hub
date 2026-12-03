@@ -255,7 +255,9 @@ export const POST = withRoute(async (req: Request, ctx: Context) => {
       pageId: id,
       action: 'edit',
       actorId: principal.actorId,
-      detail: 'blocks',
+      // LH-AUTH: one row per request, carrying how much changed. A row that says only
+      // "blocks" cannot answer whether that was one block or two hundred.
+      detail: `blocks: 1 op (${input.op})`,
     })
     return response
   })
@@ -347,7 +349,7 @@ export const PATCH = withRoute(async (req: Request, ctx: Context) => {
       pageId: id,
       action: 'edit',
       actorId: principal.actorId,
-      detail: 'blocks',
+      detail: `blocks: ${input.ops.length} ${input.ops.length === 1 ? 'op' : 'ops'}`,
     })
     return response
   })
