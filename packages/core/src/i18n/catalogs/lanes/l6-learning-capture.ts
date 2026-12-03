@@ -381,7 +381,6 @@ export const en: Record<string, string> = {
   'l6.search.privacy.row': 'Search index',
   'l6.search.privacy.disabled':
     'Search is off and the index is deleted. Your documents are unchanged.',
-}
   'l6.display.fixedNote':
     'Display options apply to reflowable text. This PDF keeps its own layout.',
   'l6.cite.format.plain': 'Plain',
@@ -509,7 +508,6 @@ export const en: Record<string, string> = {
   'l6.footnotes.missing': '{count} notes have no marker in the text.',
   'l6.footnotes.brokenLink': 'This reference points at {href}, which is not in this document.',
   'l6.footnotes.hit': 'Footnote {number}',
-}
   // Spec 10.56 (PRC-001/002): practising a card without changing its schedule.
   'l6.practice.title': 'Practice',
   'l6.practice.subtitle': 'Run these cards for feedback only. Nothing is saved.',
