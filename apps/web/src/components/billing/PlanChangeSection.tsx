@@ -15,7 +15,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { createTranslator } from '@learning-hub/core'
 import { Badge, Button, EmptyState, SelectField, Skeleton, TextField } from '@/ui'
-import { formatAppMoney } from '@/lib/format'
+import { formatAppNumber } from '@/lib/format'
 import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useBillingWorkspace } from './useBillingWorkspace'
@@ -59,7 +59,10 @@ interface PlansPayload {
 
 function priceAmount(facts: PriceFacts): string | null {
   if (facts.priceDifferenceMinor === null) return null
-  return formatAppMoney(facts.priceDifferenceMinor, facts.currency ?? '', facts.currencyExponent)
+  return formatAppNumber(facts.priceDifferenceMinor / 100, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })
 }
 
 export function PlanChangeSection({ locale: fixedLocale }: { locale?: string }) {
