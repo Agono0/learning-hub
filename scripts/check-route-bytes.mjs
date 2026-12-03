@@ -22,6 +22,12 @@
  * quote it as "esbuild static eager-reach, an upper bound". The real budget stays
  * `check-bundle-budget.mjs`, on a box where the build fits.
  *
+ * Which number is enforced. The budget and the ratchet are per-route first-load: the route's entry
+ * chunk plus every chunk it imports, the quantity a person waits on when they open that route. The
+ * shell entry (`app/layout.tsx` -> `AppShell`) is measured the same way when this script is pointed
+ * at it, and that figure is a diagnostic subset of the per-route number, not a second budget: it
+ * says what the layout forces onto every route, not what any one route costs.
+ *
  * Determinism. Same esbuild version, same config, same tree → same bytes. The baseline records the
  * esbuild version it was written with; a version bump is a deliberate re-baseline, not a silent one.
  *
@@ -276,6 +282,9 @@ function main(argv) {
     const kbf = (bytes) => `${(bytes / 1024).toFixed(0)} KB`
     console.log(
       `route bytes (esbuild static eager-reach, upper bound): ${rows.length} routes, esbuild ${esbuildVersion}`,
+    )
+    console.log(
+      '  enforced number: per-route first-load, the route entry chunk plus every chunk it imports. The shell-only figure is a diagnostic subset, never a budget.',
     )
     console.log(
       `  heaviest ${kbf(rows[0]?.bytes ?? 0)} (${rows[0]?.route ?? '-'}), median ${kbf(median)}, total ${kbf(total)}`,
