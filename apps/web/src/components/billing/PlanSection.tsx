@@ -124,7 +124,9 @@ export function PlanSection({ locale: fixedLocale }: { locale?: string }) {
         {t('billing.c5b.plan.source', { source: data.plan.source, at: data.plan.resolvedAt })}
       </p>
 
-      <table className="w-full text-sm">
+      {/* Four columns of prose do not fit 360: the card scrolls its table rather than squeezing it. */}
+      <div className="overflow-x-auto">
+        <table className="w-full min-w-[34rem] text-sm">
         <thead>
           <tr className="text-start text-xs text-tertiary">
             <th className="text-start">{t('billing.c5b.plan.limit')}</th>
@@ -148,19 +150,20 @@ export function PlanSection({ locale: fixedLocale }: { locale?: string }) {
                 {row.remaining === null ? '—' : row.remaining}
                 {row.atCap ? (
                   <Badge tone="warning" className="ms-2">
-                    {t('billing.c5b.plan.used')}
+                    {t('billing.plan.atCap')}
                   </Badge>
                 ) : null}
               </td>
               <td className="py-2 text-xs text-secondary">
                 {row.startLine ?? (
-                  <span className="text-tertiary">{t('billing.c5b.plan.unmeasured')}</span>
+                  <span className="text-tertiary">{t('billing.plan.noCountingLine')}</span>
                 )}
               </td>
             </tr>
           ))}
-        </tbody>
-      </table>
+          </tbody>
+        </table>
+      </div>
 
       {data.metersWithoutStartLine.length > 0 ? (
         <Callout tone="warning">

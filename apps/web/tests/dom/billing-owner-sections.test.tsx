@@ -239,8 +239,10 @@ describe('the sections mounted as the page mounts them', () => {
     expect(await screen.findByText('Q-2026-0001')).toBeTruthy()
     expect(screen.getByText(/A quote is not an invoice/)).toBeTruthy()
     // Both dates have to appear beside their own label, not merely somewhere on the section.
-    expect(screen.getByText(/Expires: 2026-04-01/)).toBeTruthy()
-    expect(screen.getByText(/Prices read on: 2026-03-01/)).toBeTruthy()
+    // The day is formatted for the reader now (formatAppDate), so the label and the year are what
+    // the test can hold onto without pinning a locale's month name.
+    expect(screen.getByText(/Expires: .*2026/)).toBeTruthy()
+    expect(screen.getByText(/Prices read on: .*2026/)).toBeTruthy()
   })
 
   it('says what the settlement mark does and does not do, and refuses to act without a fresh sign-in', async () => {
