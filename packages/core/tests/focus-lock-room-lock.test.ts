@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import {
+  NO_ROOM,
   ROOM_END_NOTICE_KEY,
+  endRoom,
+  joinRoom,
+  leaveRoom,
   roomChip,
   roomExitPlan,
   roomLockModel,
@@ -49,8 +53,31 @@ describe('focus lock in a room (AMB-1304)', () => {
     expect(host.guestSessionContinues).toBe(false)
   })
 
-  it('shows the room chip only inside a room', () => {
+  it('produces the membership records the locked screen reads', () => {
+    // The room-ended notice can only appear when something writes `ended: true`.
+    // This is that producer: a room that ends under the person in it keeps the
+    // membership and marks it ended, and the model then shows the notice.
+    expect(joinRoom()).toEqual({ inRoom: true, host: false, ended: false })
+    expect(joinRoom(true)).toEqual({ inRoom: true, host: true, ended: false })
+    expect(leaveRoom()).toEqual(NO_ROOM)
+
+    const ended = endRoom(joinRoom())
+    expect(ended).toEqual({ inRoom: true, host: false, ended: true })
+
+    const guest = roomLockModel({
+      host: ended.host,
+      selfLocked: true,
+      hostLocked: false,
+      roomEnded: ended.ended,
+    })
+    expect(guest.roomEndNoticeKey).toBe(ROOM_END_NOTICE_KEY)
+    expect(guest.guestSessionContinues).toBe(true)
+  })
+
+  it('shows the room chip only inside a room, and names the room state', () => {
     expect(roomChip(true)).toEqual({ show: true, key: 'ambient.room.chip' })
     expect(roomChip(false).show).toBe(false)
+    // The chip must not say "in a room" on a screen whose notice says the room ended.
+    expect(roomChip(true, true)).toEqual({ show: true, key: 'ambient.room.chip-ended' })
   })
 })

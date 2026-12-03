@@ -300,3 +300,17 @@ Spec boxes are ticked in the spec branch (`docs/product-spec-1`) when an impleme
 - Slice in this PR: `scripts/check-platform-mobile.mjs` (npm run check:platform-mobile), wired into `npm run check`. Covers PLAT-230 signing hygiene and the manifest permission review, with PLAT-144..148 gaps reported.
 - Spec entries touched: PLAT-230 (one acceptance box ticked), PLAT-230 baseline.
 - Status: open, in this draft PR. Native Android signing, iOS, widgets, share intents, background limits and device permission walkthroughs need a device or CI secrets.
+
+
+
+
+
+## Unit C4 Focus (lanes A and B), 2026-12-03, PR #1771 (folded to main)
+
+- Unit C4 of the issue #1721 split: 20 modules in `core:focus` and `core:focus-lock`, all wired to a surface a person can open. Lane A built the focus scene on `/focus` (`FocusScenePanel`): the clock of the day and its format, the dimming with its floor, restore window and pin, the clock's label and contrast, the clock-change note, the four time-of-day window hours, the room clock, the scene-name no-claim guard, the session extensions, and the midnight split with focus time by day beside the session report. Lane B built the long-session half on the session screen: the plan, the overtime clock, the pause and the honest report. The four locked-screen modules (ambient-exit, device-lock, locked-layout, room-lock) moved from lane B to lane A after lane B reported its half finished without them, and are now the FocusLockPanel on `/focus`: the five locked elements with their a11y floors, the one exit with its two-answer question, the other-device banner, and the room chip.
+- New pure module `packages/core/src/focus/scene.ts` composes the clock, dimming, day-window, room-clock, time-claims and clock-change rules into one answer, so the screen decides nothing; it carries the WCAG contrast maths.
+- `focus.ts` was reachable only through `@learning-hub/core/src/focus`, a specifier that resolves through the workspace symlink and not through the tsconfig path map, so the gate could not see the page that already drove the friction gate. It now uses `@learning-hub/core/focus`.
+- Settings: seven new registry entries (`focus.scene.clock`, `focus.scene.dim`, `focus.scene.name`, four window hours), device scope, live apply, labelled and described in both locales.
+- Tests: `packages/core/tests/focus-scene.test.ts` (22) for the clock, contrast, dimming, windows, room clock, clock-change note, extension limits and day split, plus the lane B suites; the whole focus family runs 41 files and 418 tests on this branch.
+- Gate: `npm run check:callers` exit 0 on the branch, ratchet holds at 373 against the 393 baseline after the barrel fix, and no module under `core/src/focus` or `core/src/focus-lock` reports no reader surface. The focus family runs 41 test files and 418 tests.
+- Gaps stated: the apps/web typecheck partition for the new panel was killed at 1726 MB peak on this 1993 MB box (exit 137, did not fit, not a failure), so the TSX has lint and prettier verdicts but no type verdict. `/sessions` in the tree is the signed-in sessions screen, not a focus report, so the focus report lives on `/focus` where the session history already is.

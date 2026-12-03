@@ -62,7 +62,38 @@ export function roomExitPlan(choice: 'end' | 'end-and-keep'): RoomExitPlan {
   }
 }
 
-/** The room chip is the only presence indicator on the locked screen (rule 5). */
-export function roomChip(inRoom: boolean): { show: boolean; key: string } {
-  return { show: inRoom, key: 'ambient.room.chip' }
+/**
+ * The room chip is the only presence indicator on the locked screen (rule 5). It
+ * names the room's state, not the membership alone: a chip reading "in a room" over
+ * a notice reading "the room ended" tells the person two different things.
+ */
+export function roomChip(inRoom: boolean, ended = false): { show: boolean; key: string } {
+  return { show: inRoom, key: ended ? 'ambient.room.chip-ended' : 'ambient.room.chip' }
+}
+
+export interface RoomMembership {
+  inRoom: boolean
+  host: boolean
+  ended: boolean
+}
+
+/** No membership: the state a person is in until they join a room. */
+export const NO_ROOM: RoomMembership = { inRoom: false, host: false, ended: false }
+
+/** Joining a room. A guest unless the caller is the one opening it. */
+export function joinRoom(host = false): RoomMembership {
+  return { inRoom: true, host, ended: false }
+}
+
+/** Leaving a room on purpose: membership gone, nothing left to notice. */
+export function leaveRoom(): RoomMembership {
+  return NO_ROOM
+}
+
+/**
+ * The room ending under the person who is in it. Membership is kept so the locked
+ * screen can say what happened; the person's own session is untouched (rule 7).
+ */
+export function endRoom(membership: RoomMembership): RoomMembership {
+  return { ...membership, ended: true }
 }
