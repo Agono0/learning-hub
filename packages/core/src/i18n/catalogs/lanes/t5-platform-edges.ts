@@ -5,6 +5,9 @@
  * words, in both locales, in this file only.
  */
 export const en: Record<string, string> = {
+  'designer.focus.skipToWidgets': 'Skip to widgets',
+  'designer.focus.moved': 'Focus moved to {title}',
+  'focus.clock.label': 'Time remaining {time}',
   'diagnostics.hub.platformEdges.title': 'Platform edges',
   'diagnostics.hub.platformEdges.body': 'The OS, form factor and input edges this device is running under, and the rule the app applies to each one.',
   'diagnostics.hub.platformEdges.line': 'Measured from this device, rule by rule',
@@ -155,6 +158,9 @@ export const en: Record<string, string> = {
 }
 
 export const ar: Record<string, string> = {
+  'designer.focus.skipToWidgets': 'تخطَّ إلى الودجات',
+  'designer.focus.moved': 'انتقل التركيز إلى {title}',
+  'focus.clock.label': 'الوقت المتبقي {time}',
   'diagnostics.hub.platformEdges.title': 'حدود المنصّة',
   'diagnostics.hub.platformEdges.body': 'نظام التشغيل وشكل الجهاز وحدود الإدخال التي يعمل تحتها هذا الجهاز، والقاعدة التي يطبّقها التطبيق على كل حد.',
   'diagnostics.hub.platformEdges.line': 'مقيسة من هذا الجهاز، قاعدة بقاعدة',
