@@ -1635,6 +1635,7 @@ add('sites/[id]/unpublish', sitesIdUnpublishRoute)
 add('sites/[id]/rotate', sitesIdRotateRoute)
 add('sites/[id]/pages/[pageId]/verify', sitesPageVerifyRoute)
 add('sites/[id]/languages', sitesIdLanguagesRoute)
+add('sites/[id]/search', sitesIdSearchRoute)
 add('s/[publicId]', publicSiteRoute)
 import * as publicSitePlainRoute from '../server/handlers/s/[publicId]/plain/route'
 add('s/[publicId]/plain', publicSitePlainRoute)

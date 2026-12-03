@@ -12,7 +12,12 @@ import {
   EXCLUDED_EVENT_PREFIXES,
   isExcludedEvent,
 } from '../src/automations/triggers'
-import { subscribableEvents, validateSubscription, WebhookError } from '../src/webhooks'
+import {
+  subscribableEvents,
+  validateSubscription,
+  WEBHOOK_SELF_EVENTS,
+  WebhookError,
+} from '../src/webhooks'
 import {
   NEVER_WEBHOOK_PREFIXES,
   WEBHOOK_EVENT_CLASSES,
@@ -27,7 +32,7 @@ import { createTranslator } from '../src/i18n'
 describe('the catalog boundary (WNX-001)', () => {
   it('holds no billing, identity or audit name today', () => {
     // Rule 6: the whole catalog, enumerated, against the excluded prefixes.
-    for (const name of CATALOG_EVENTS) {
+    for (const name of subscribableEvents()) {
       expect(isExcludedEvent(name)).toBe(false)
       expect(classifyWebhookEvent(name)).not.toBe('excluded')
     }
@@ -63,8 +68,18 @@ describe('the catalog boundary (WNX-001)', () => {
   })
 
   it('declares a class for every event the catalog carries (WNX-002)', () => {
-    for (const name of CATALOG_EVENTS) {
+    for (const name of subscribableEvents()) {
       expect(WEBHOOK_EVENT_CLASSES[name]).toBeTruthy()
+    }
+  })
+
+  it("keeps the webhook system's own events off the webhook catalog", () => {
+    expect(WEBHOOK_SELF_EVENTS.length).toBeGreaterThan(0)
+    for (const name of WEBHOOK_SELF_EVENTS) {
+      expect(CATALOG_EVENTS as readonly string[]).toContain(name)
+      expect(subscribableEvents()).not.toContain(name)
+      expect(webhookCatalog().some((e) => e.name === name)).toBe(false)
+      expect(() => validateSubscription([name])).toThrow(WebhookError)
     }
   })
 

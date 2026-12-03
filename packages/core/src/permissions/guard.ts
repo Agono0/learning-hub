@@ -69,7 +69,7 @@ export const PUBLIC_ROUTES: Readonly<Record<string, string>> = {
   'api/f/[publicId]/plain':
     'PUBLIC_BY_DESIGN: a published form opened as plain HTML when JavaScript is off, read by whoever holds the form link',
   'api/f/[publicId]/submit-plain':
-    'PUBLIC_BY_DESIGN: a plain-HTML submission to a published form, sent by whoever holds the form link; the form\'s own schema decides what it accepts',
+    "PUBLIC_BY_DESIGN: a plain-HTML submission to a published form, sent by whoever holds the form link; the form's own schema decides what it accepts",
   'api/f/[publicId]/embed':
     'PUBLIC_BY_DESIGN: a published form inside a frame the owner allowed, read by whoever holds the form link',
   'api/f/[publicId]/q/[fieldId]':
@@ -80,6 +80,10 @@ export const PUBLIC_ROUTES: Readonly<Record<string, string>> = {
   'api/one-time/[id]/open':
     'a one time secret, opened by whoever holds the link and never linked to an account',
   'api/s/[publicId]': 'a published site page, opened by whoever holds the site link',
+  'api/s/[publicId]/assets/[path]':
+    'the address is the capability, a revocable random publicId, same as api/s/[publicId]',
+  'api/s/[publicId]/databases/[databaseId]':
+    'the address is the capability, a revocable random publicId, same as api/s/[publicId]',
   'api/share/[token]':
     'a share link is its own credential; an anonymous visitor has no session to present',
   'api/s/[publicId]/plain':

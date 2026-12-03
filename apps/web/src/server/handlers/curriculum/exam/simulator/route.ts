@@ -8,6 +8,7 @@ import { and, eq, inArray } from 'drizzle-orm'
 import { z } from 'zod'
 import { cards, db, decks, withTransaction } from '@learning-hub/db'
 import { cardPreviewText, parseCloze, matchTypedAnswer } from '@learning-hub/core'
+import { capPracticeCards, partitionPracticeCards } from '@learning-hub/core/exam-profiles'
 import { matchText } from '@learning-hub/core/practice'
 import { readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -221,6 +222,7 @@ export const POST = withRoute(async (req: Request) => {
       bloomBreakdown: {},
       results: [],
       missedCards: [],
+      practice: { cardIds: [], total: 0, capped: false, unavailable: [] },
       feedbackSummary: 'No questions submitted.',
     })
   }
@@ -230,6 +232,8 @@ export const POST = withRoute(async (req: Request) => {
       id: cards.id,
       type: cards.type,
       content: cards.content,
+      suspended: cards.suspended,
+      buryUntil: cards.buryUntil,
     })
     .from(cards)
     .where(inArray(cards.id, cardIds))
@@ -340,6 +344,13 @@ export const POST = withRoute(async (req: Request) => {
   const total = results.length
   const score = total > 0 ? Math.round((correctCount / total) * 100) : 0
 
+  // The misses, ready to practise in the ordinary review queue. `results` holds
+  // only graded questions, so a refused keyless card is never a miss here. The
+  // queue rejects a whole `cardIds` request when any id is suspended, buried or
+  // unknown, so the split is what keeps the practice link followable.
+  const capped = capPracticeCards(results.filter((r) => !r.correct).map((r) => r.cardId))
+  const practiceRows = partitionPracticeCards(capped.cardIds, cardRows, Date.now())
+
   return Response.json({
     ok: true,
     score,
@@ -348,6 +359,12 @@ export const POST = withRoute(async (req: Request) => {
     bloomBreakdown,
     results,
     missedCards,
+    practice: {
+      cardIds: practiceRows.cardIds,
+      total: capped.total,
+      capped: capped.capped,
+      unavailable: practiceRows.unavailable,
+    },
     refused,
     feedbackSummary:
       'Delayed feedback complete (Butler & Roediger 2008). Reviewing answers after the entire test strengthens retention far more than instant answer peeking.',

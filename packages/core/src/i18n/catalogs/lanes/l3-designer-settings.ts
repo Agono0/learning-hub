@@ -847,6 +847,41 @@ export const en: Record<string, string> = {
   'notifications.channel.max_focus.description': 'Tells you a maximum focus limit was reached',
   'notifications.channel.max_focus.maxFrequency': 'Once per session',
   'notifications.channel.max_focus.offConsequence': 'No alert when you reach your focus limit',
+  'notifications.channel.collab_mention.description':
+    'Tells you when someone mentions you in a comment on a page you can read',
+  'notifications.channel.collab_mention.maxFrequency': 'Once per mention',
+  'notifications.channel.collab_mention.offConsequence':
+    'You will not be told when someone mentions you',
+  'notifications.channel.collab_reply.description':
+    'Tells you when someone replies in a comment thread you are part of',
+  'notifications.channel.collab_reply.maxFrequency': 'Once per reply',
+  'notifications.channel.collab_reply.offConsequence':
+    'You will not be told about replies in your comment threads',
+  'notifications.channel.collab_resolution.description':
+    'Tells you when a comment thread you are part of is resolved or reopened',
+  'notifications.channel.collab_resolution.maxFrequency': 'Once per resolution or reopening',
+  'notifications.channel.collab_resolution.offConsequence':
+    'You will not be told when your comment threads are resolved or reopened',
+  'notifications.channel.collab_access_granted.description':
+    'Tells you when you are given access to a page or workspace',
+  'notifications.channel.collab_access_granted.maxFrequency': 'Once per grant of access',
+  'notifications.channel.collab_access_granted.offConsequence':
+    'You will not be told when you are given access',
+  'notifications.channel.collab_access_removed.description':
+    'Tells you when your access to a page or workspace is removed',
+  'notifications.channel.collab_access_removed.maxFrequency': 'Once per removal of access',
+  'notifications.channel.collab_access_removed.offConsequence':
+    'You will not be told when your access is removed',
+  'notifications.channel.collab_assignment.description':
+    'Tells you when a comment assigns you something to do',
+  'notifications.channel.collab_assignment.maxFrequency': 'Once per assignment',
+  'notifications.channel.collab_assignment.offConsequence':
+    'You will not be told when a comment assigns you a task',
+  'notifications.channel.collab_review_request.description':
+    'Tells you when someone asks you to review a page',
+  'notifications.channel.collab_review_request.maxFrequency': 'Once per request',
+  'notifications.channel.collab_review_request.offConsequence':
+    'You will not be told when someone asks you to review a page',
   'notifications.channel.achievement.description': 'Announces an achievement you earned',
   'notifications.channel.achievement.maxFrequency': 'Once per achievement',
   'notifications.channel.achievement.offConsequence': 'Achievements show only inside the app',
@@ -2625,6 +2660,34 @@ export const ar: Record<string, string> = {
   'notifications.channel.max_focus.description': 'يخبرك ببلوغ حد التركيز الأقصى',
   'notifications.channel.max_focus.maxFrequency': 'مرة لكل جلسة',
   'notifications.channel.max_focus.offConsequence': 'لا تنبيه عند بلوغ حد التركيز',
+  'notifications.channel.collab_mention.description':
+    'يخبرك عندما يشير إليك أحد في تعليق على صفحة يمكنك قراءتها',
+  'notifications.channel.collab_mention.maxFrequency': 'مرة لكل إشارة',
+  'notifications.channel.collab_mention.offConsequence': 'لن يتم إبلاغك عندما يشير إليك أحد',
+  'notifications.channel.collab_reply.description':
+    'يخبرك عندما يرد أحد في سلسلة تعليقات أنت طرف فيها',
+  'notifications.channel.collab_reply.maxFrequency': 'مرة لكل رد',
+  'notifications.channel.collab_reply.offConsequence': 'لن يتم إبلاغك بالردود في سلاسل تعليقاتك',
+  'notifications.channel.collab_resolution.description':
+    'يخبرك عندما تُحل سلسلة تعليقات أنت طرف فيها أو يُعاد فتحها',
+  'notifications.channel.collab_resolution.maxFrequency': 'مرة لكل حل أو إعادة فتح',
+  'notifications.channel.collab_resolution.offConsequence':
+    'لن يتم إبلاغك عندما تُحل سلاسل تعليقاتك أو يُعاد فتحها',
+  'notifications.channel.collab_access_granted.description':
+    'يخبرك عندما تُمنح الوصول إلى صفحة أو مساحة عمل',
+  'notifications.channel.collab_access_granted.maxFrequency': 'مرة لكل منح وصول',
+  'notifications.channel.collab_access_granted.offConsequence': 'لن يتم إبلاغك عندما تُمنح الوصول',
+  'notifications.channel.collab_access_removed.description':
+    'يخبرك عندما يُزال وصولك إلى صفحة أو مساحة عمل',
+  'notifications.channel.collab_access_removed.maxFrequency': 'مرة لكل إزالة وصول',
+  'notifications.channel.collab_access_removed.offConsequence': 'لن يتم إبلاغك عندما يُزال وصولك',
+  'notifications.channel.collab_assignment.description': 'يخبرك عندما يكلّفك تعليق بمهمة',
+  'notifications.channel.collab_assignment.maxFrequency': 'مرة لكل تكليف',
+  'notifications.channel.collab_assignment.offConsequence': 'لن يتم إبلاغك عندما يكلّفك تعليق بمهمة',
+  'notifications.channel.collab_review_request.description': 'يخبرك عندما يطلب منك أحد مراجعة صفحة',
+  'notifications.channel.collab_review_request.maxFrequency': 'مرة لكل طلب',
+  'notifications.channel.collab_review_request.offConsequence':
+    'لن يتم إبلاغك عندما يطلب منك أحد مراجعة صفحة',
   'notifications.channel.achievement.description': 'يعلن عن إنجاز حققته',
   'notifications.channel.achievement.maxFrequency': 'مرة لكل إنجاز',
   'notifications.channel.achievement.offConsequence': 'تظهر الإنجازات داخل التطبيق فقط',
