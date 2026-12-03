@@ -109,6 +109,8 @@ fn read_request(
     let deadline = Instant::now() + Duration::from_millis(deadline_ms.clamp(1, 30_000));
     let mut buffer = Vec::with_capacity(limit.min(2048));
     let mut chunk = [0u8; 2048];
+    // `Read` is implemented for `&TcpStream`, so the binding has to be mutable to call it.
+    let mut reader = stream;
     loop {
         if let Some(end) = find_head_end(&buffer) {
             match declared_length(&buffer[..end]) {
@@ -120,8 +122,8 @@ fn read_request(
         if remaining.is_zero() {
             return Ok(buffer);
         }
-        stream.set_read_timeout(Some(remaining))?;
-        match stream.read(&mut chunk) {
+        reader.set_read_timeout(Some(remaining))?;
+        match reader.read(&mut chunk) {
             Ok(0) => return Ok(buffer),
             Ok(read) => {
                 buffer.extend_from_slice(&chunk[..read]);
