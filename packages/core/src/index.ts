@@ -384,6 +384,14 @@ export type {
 // stays reachable through its own module path. `AdherenceDay` is the one case where the barrel's only
 // consumer decides it: the CLI's implementation-intentions command builds the `{ date, performed }`
 // record, so the barrel names the implementation-intentions type rather than the exam-prep one.
+// Names the private-vault barrel picked up alongside modules that already had them; the modules that
+// had them first keep the name here.
+// The access overview re-declares PageRole; the collaborative type keeps the name.
+export type { PageRole } from './collaborative'
+export type { GrantState } from './access'
+export { endGrant, grantState } from './access'
+export { inQuietHours } from './habits/index'
+export { compareVersions } from './update'
 export type { AdherenceDay } from './implementation-intentions'
 export type { PlanInputs } from './exam-prep'
 export { DEFAULT_HORIZON_DAYS } from './retention-planner'

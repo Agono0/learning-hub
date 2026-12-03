@@ -185,6 +185,7 @@ export function listCourses(learner: string, database?: LearningHubDB): CatalogC
     db
       .select({ courseId: certificates.courseId })
       .from(certificates)
+      .where(eq(certificates.userId, learner))
       .all()
       .map((c) => c.courseId),
   )

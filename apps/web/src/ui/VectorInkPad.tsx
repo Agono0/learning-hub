@@ -457,7 +457,7 @@ export function VectorInkPad({
                 onClick={() => dispatch({ type: 'color', color: c.value })}
                 style={{ backgroundColor: c.value }}
                 className={cx(
-                  'flex h-6 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 w-8 items-center justify-center text-[10px] font-semibold text-black/60 rounded-lg transition-transform duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400',
+                  'flex h-6 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 w-8 items-center justify-center text-10 font-semibold text-black/60 rounded-lg transition-transform duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400',
                   state.color === c.value
                     ? 'scale-110 ring-2 ring-indigo-400 ring-offset-2 ring-offset-transparent'
                     : 'opacity-75 hover:opacity-100',
@@ -675,8 +675,9 @@ export function VectorInkPad({
               width={selBox.x1 - selBox.x0 + 8}
               height={selBox.y1 - selBox.y0 + 8}
               rx={10}
-              fill="rgba(99,102,241,0.06)"
-              stroke="#6366f1"
+              fill="var(--ac-mid)"
+              fillOpacity={0.06}
+              stroke="var(--ac-text)"
               strokeWidth={1.5}
               strokeDasharray="6 5"
               pointerEvents="none"
@@ -689,8 +690,9 @@ export function VectorInkPad({
               width={band.x1 - band.x0}
               height={band.y1 - band.y0}
               rx={6}
-              fill="rgba(99,102,241,0.08)"
-              stroke="#6366f1"
+              fill="var(--ac-mid)"
+              fillOpacity={0.08}
+              stroke="var(--ac-text)"
               strokeWidth={1}
               pointerEvents="none"
             />

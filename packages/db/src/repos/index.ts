@@ -365,3 +365,5 @@ export * from './note-card-links'
 
 // ==== AHMED-L36: duplicate rows that should not exist (22.9 REL-1003) ====
 export * from './duplicates'
+export * as accessOverviewRepo from './access-overview'
+

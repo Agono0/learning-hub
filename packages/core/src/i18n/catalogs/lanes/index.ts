@@ -37,6 +37,7 @@ import * as l6c from './l6c-capture-surfaces'
 import * as l6x from './l6x-excerpts'
 import * as l6xAhead from './l6x-review-ahead'
 import * as l7 from './l7-forms-export'
+import * as a28 from './a28-notes-transfer'
 import * as l8 from './l8-platform-a11y'
 import * as l8e from './l8e-perf'
 import * as l9 from './l9-courses-social'
@@ -129,6 +130,7 @@ import * as l7g from './l7g-exposure'
 import * as a16ib from './a16-idea-inbox'
 import * as l7d from './l7d-resurface'
 import * as l7f from './l7f-observed'
+import * as l5ao from './l5-access-overview'
 import * as a16n from './a16-nav'
 import * as l14b from './l14b-graph-history-empty'
 import * as a7 from './a7-history-settings'
@@ -144,6 +146,7 @@ import * as c1 from './c1-capture-intake'
 import * as l6b from './l6b-reading-panels'
 import * as t5 from './t5-platform-edges'
 import * as transportPanel from './transport-panel'
+import * as a16pvo from './a16-private-vault-offline'
 
 export const LANE_FILES = {
   't7-ambient-resurface': t7,
@@ -187,6 +190,7 @@ export const LANE_FILES = {
   'l6x-excerpts': l6x,
   'l6x-review-ahead': l6xAhead,
   'l7-forms-export': l7,
+  'a28-notes-transfer': a28,
   'l14b-graph-history-empty': l14b,
   'l8-platform-a11y': l8,
   'l8e-perf': l8e,
@@ -271,6 +275,7 @@ export const LANE_FILES = {
   'a16-idea-inbox': a16ib,
   'l7d-resurface': l7d,
   'l7f-observed': l7f,
+  'l5-access-overview': l5ao,
   'a16-maint': a16m,
   'a16-nav': a16n,
   'a4-local-graph-filters': a4lgf,
@@ -286,6 +291,7 @@ export const LANE_FILES = {
   'l6b-reading-panels': l6b,
   't5-platform-edges': t5,
   'transport-panel': transportPanel,
+  'a16-private-vault-offline': a16pvo,
 } as const
 
 export const LANE_EN: Record<string, string> = Object.assign(

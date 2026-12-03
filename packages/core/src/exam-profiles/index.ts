@@ -17,3 +17,5 @@ export * from './resume'
 export * from './retake'
 export * from './duplicate'
 export * from './portable'
+export * from './lifecycle'
+

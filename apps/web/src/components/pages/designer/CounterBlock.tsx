@@ -135,7 +135,7 @@ export function CounterBlock({
           data-counter-reset
           data-armed={armed || undefined}
           className={cx(
-            'shrink-0 rounded-lg px-1.5 py-0.5 text-[10px] focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none',
+            'shrink-0 rounded-lg px-1.5 py-0.5 text-10 focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none',
             armed
               ? 'bg-neutral-900/10 text-body dark:bg-white/15'
               : 'text-tertiary hover:bg-neutral-900/5 dark:hover:bg-white/5',
