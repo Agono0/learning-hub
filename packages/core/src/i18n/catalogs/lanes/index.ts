@@ -106,6 +106,7 @@ import * as rfgRetrieval from './rfg-retrieval-page'
 import * as quotesLib from './quotes-library'
 import * as c5Billing from './c5-billing'
 import * as c5bBillingOwner from './c5b-billing-owner'
+import * as c5bPlanChange from './c5b-plan-change'
 
 export const LANE_FILES = {
   'l11b-share-reach': l11bsr,
@@ -209,6 +210,7 @@ export const LANE_FILES = {
   'quotes-library': quotesLib,
   'c5-billing': c5Billing,
   'c5b-billing-owner': c5bBillingOwner,
+  'c5b-plan-change': c5bPlanChange,
 } as const
 
 export const LANE_EN: Record<string, string> = Object.assign(

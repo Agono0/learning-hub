@@ -1869,3 +1869,7 @@ add('billing/quotes', billingQuotesRoute)
 add('billing/settlements', billingSettlementsRoute)
 add('billing/exemptions', billingExemptionsRoute)
 add('billing/seller', billingSellerRoute)
+// Unit C5: the two-key plan change with the price in front of the decider (PLC-001..003). Its rules
+// are `billing/plan-change-request`'s; the plan section reads the money facts from here.
+import * as billingPlanChangeRoute from '../server/handlers/billing/plan-change/route'
+add('billing/plan-change', billingPlanChangeRoute)

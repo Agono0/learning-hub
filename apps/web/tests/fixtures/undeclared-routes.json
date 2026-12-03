@@ -124,6 +124,7 @@
     "api/billing/invoices",
     "api/billing/invoices/[id]",
     "api/billing/overview",
+    "api/billing/plan-change",
     "api/billing/plans",
     "api/billing/profile",
     "api/billing/quotes",
