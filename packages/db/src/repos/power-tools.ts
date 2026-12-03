@@ -279,8 +279,8 @@ function tableFor(kind: EmbeddingKind): string {
   if (kind === 'capture') return 'quick_captures'
   if (kind === 'goal') return 'goals'
   if (kind === 'journal') return 'journal_entries'
-  // `canvass` is not a store: the canvas kind was the one kind whose derived name did not exist, so
-  // its pending-embedding query threw and canvas content was never indexed (22.9 REL-1001).
+  // The canvas kind is the one kind whose derived name is not a store, so its pending-embedding
+  // query threw and canvas content was never indexed (22.9 REL-1001).
   if (kind === 'canvas') return 'canvases'
   return `${kind}s`
 }

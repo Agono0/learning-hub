@@ -25,7 +25,7 @@ async function setup() {
 }
 
 describe('canvas embeddings', () => {
-  it('returns the canvas row from the pending-embedding query instead of throwing', async () => {
+  it('the canvas pending-embedding query returns the row instead of throwing', async () => {
     const { getPendingEmbeddingTexts } = await setup()
     const pending = getPendingEmbeddingTexts(['canvas'], 10)
     expect(pending).toHaveLength(1)
@@ -33,7 +33,7 @@ describe('canvas embeddings', () => {
     expect(pending[0]!.text).toContain('Cell biology map')
   })
 
-  it('reports the canvas kind as one row to index, not as zero of zero', async () => {
+  it('the canvas embedding status counts the row instead of reporting zero of zero', async () => {
     const { getEmbeddingStatus } = await setup()
     const canvas = getEmbeddingStatus().kinds.find((kind) => kind.kind === 'canvas')
     expect(canvas).toMatchObject({ kind: 'canvas', total: 1, indexed: 0 })
