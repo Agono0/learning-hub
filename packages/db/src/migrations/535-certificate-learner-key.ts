@@ -6,8 +6,10 @@
  * had no learner in its key. This adds the learner and moves the uniqueness in the same step, so
  * there is never a moment where the table has no uniqueness at all.
  *
- * Idempotent, as every step here must be: the column is added only when it is missing, the old index
- * is dropped only if it is there, and the new one is created only if it is not.
+ * Idempotent, as every step here must be. The guards are not in this function: `ctx.addColumn` skips
+ * when the table or the column is already present (and re-checks after losing a race on a shared
+ * file), `ctx.createIndex` emits IF NOT EXISTS, and the one raw DROP below carries IF EXISTS. This
+ * function only has to ask for the steps in the right order.
  */
 import type { Migration } from './runner'
 
