@@ -131,8 +131,11 @@ export function createForm(input: CreateFormInput, db: LearningHubDB = getDb()):
     opensAt: null,
     opensAtTz: null,
     closesAt: null,
+    timeLimitMinutes: null,
     maxResponses: null,
     closedReason: null,
+    // ORP-001: a new form starts with the limit off, the column's own default.
+    oneResponsePer: 'off',
     settings: input.settings,
     createdAt: now,
     updatedAt: now,

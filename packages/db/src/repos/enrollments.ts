@@ -20,8 +20,9 @@ import {
   type EnrolmentRecord,
   type EnrolmentState,
   type LessonAccess,
+  importDependencyReport,
+  publishLanguageProblem,
 } from '@learning-hub/core/courses'
-import { publishLanguageProblem } from '@learning-hub/core/courses'
 import { itemsSinceLastPublish } from '@learning-hub/core/authoring/log'
 import { getDb, type LearningHubDB } from '../index'
 import { appendAuthoringLog, listAuthoringLog } from './authoring-log'
@@ -332,7 +333,13 @@ export function setCourseEnrolmentMode(
 
 export type PublishResult =
   | { ok: true; publishedAt: number }
-  | { ok: false; code: 'unknown_course' | 'language_required'; field?: 'language' }
+  | {
+      ok: false
+      code: 'unknown_course' | 'language_required' | 'unresolved_prerequisite'
+      field?: 'language'
+      /** The prerequisite slugs the app does not have (LMS-213), when that is the refusal. */
+      missing?: string[]
+    }
 
 /**
  * Publishing is what makes a course listed and enrolable, so it is also where the language is
@@ -348,13 +355,31 @@ export function publishCourse(
 ): PublishResult {
   const db = database ?? getDb()
   const existing = db
-    .select({ language: courses.language, spec: courses.spec })
+    .select({ language: courses.language, slug: courses.slug, spec: courses.spec })
     .from(courses)
     .where(eq(courses.id, courseId))
     .get()
   if (existing === undefined) return { ok: false, code: 'unknown_course' }
   const problem = publishLanguageProblem(existing.language)
   if (problem !== null) return { ok: false, code: problem.code, field: problem.field }
+  // LMS-213 rule 2: a course imported with a prerequisite this app does not have stays a draft,
+  // and publishing is refused with the missing prerequisite named. The slugs come from the
+  // document, so a course rebuilt from rows (which states none) publishes as before.
+  const declared = existing.spec?.requiresCourses ?? []
+  if (declared.length > 0) {
+    const knownSlugs = db
+      .select({ slug: courses.slug })
+      .from(courses)
+      .all()
+      .map((r) => r.slug)
+      .filter((slug): slug is string => Boolean(slug))
+    const report = importDependencyReport(
+      { requiresCourses: declared },
+      { courses: knownSlugs, banks: [] },
+    )
+    const missing = report.unresolved.filter((u) => u.kind === 'course').map((u) => u.name)
+    if (missing.length > 0) return { ok: false, code: 'unresolved_prerequisite', missing }
+  }
   const row = db
     .update(courses)
     .set({ publishedAt: now })
