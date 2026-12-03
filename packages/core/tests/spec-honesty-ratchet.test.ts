@@ -13,7 +13,8 @@
  */
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import type { SpecAnalysis } from '../src/observability/spec-honesty'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 
 import { SPEC_HONESTY_BASELINE } from '../src/observability/spec-honesty.baseline'
@@ -24,23 +25,35 @@ import {
   type SpecFile,
 } from '../src/observability/spec-honesty'
 
-const ROOT = join(process.cwd(), '../../docs/product-spec')
+/** `packages/core`, resolved from this file's own path, so the suite runs from the repo root or the package. */
+const CORE = join(dirname(fileURLToPath(import.meta.url)), '..')
+
+const ROOT = join(CORE, '..', '..', 'docs/product-spec')
+
+/**
+ * The depth series the folder 24 index cites lives in the archive, outside product-spec, so the
+ * ids it defines have to be in the tree the check reads or every citation into it reads as
+ * dangling. Its paths are prefixed so the two trees cannot collide.
+ */
+const ARCHIVE = join(CORE, '..', '..', 'docs/spec/archive/24-depth-proposal')
 
 /** Written with UPDATE_SPEC_HONESTY=1 and never by a normal run; ignored by git. */
-const ARTIFACT = join(process.cwd(), '.spec-honesty/artifact.json')
+const ARTIFACT_DIR = join(CORE, '.spec-honesty')
+const ARTIFACT = join(ARTIFACT_DIR, 'artifact.json')
 
 function readTree(): readonly SpecFile[] {
   const files: SpecFile[] = []
-  const walk = (dir: string): void => {
+  const walk = (dir: string, base: string, prefix: string): void => {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {
       const full = join(dir, entry.name)
-      if (entry.isDirectory()) walk(full)
+      if (entry.isDirectory()) walk(full, base, prefix)
       else if (entry.name.endsWith('.md')) {
-        files.push({ path: full.slice(ROOT.length + 1), text: readFileSync(full, 'utf8') })
+        files.push({ path: prefix + full.slice(base.length + 1), text: readFileSync(full, 'utf8') })
       }
     }
   }
-  walk(ROOT)
+  walk(ROOT, ROOT, '')
+  walk(ARCHIVE, ARCHIVE, 'archive/24-depth-proposal/')
   return files
 }
 
@@ -78,7 +91,7 @@ describe('the spec tree against the honesty checks', () => {
       measuredAt: new Date().toISOString(),
       commit: process.env.GIT_COMMIT ?? SPEC_HONESTY_BASELINE.commit,
     })
-    mkdirSync(join(process.cwd(), '.spec-honesty'), { recursive: true })
+    mkdirSync(ARTIFACT_DIR, { recursive: true })
     writeFileSync(ARTIFACT, `${JSON.stringify(artifact, null, 2)}\n`)
     expect(artifact.counts.definitions).toBeGreaterThan(1000)
   })

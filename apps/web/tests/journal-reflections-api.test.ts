@@ -3,7 +3,9 @@ import { beforeAll, describe, expect, it } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import { REFLECTION_ANSWER_MAX } from '@learning-hub/core'
 import { ownerHeaders } from './helpers/principal'
+import { OwnerRequest as Request } from './helpers/principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-journal-reflections-')), 'r.db')
 
@@ -96,6 +98,23 @@ describe('PUT /api/journal/reflections', () => {
     expect(body.reflection).toBeNull()
     const rows = db.listJournalReflections(WEEK)
     expect(rows.map((r) => r.promptIndex)).toEqual([2])
+  })
+
+  it('accepts an answer of exactly REFLECTION_ANSWER_MAX and refuses one character more', async () => {
+    const ok = await route.PUT(
+      req('PUT', { weekStart: WEEK, promptIndex: 1, answer: 'a'.repeat(REFLECTION_ANSWER_MAX) }),
+    )
+    expect(ok.status).toBe(200)
+    const tooLong = await route.PUT(
+      req('PUT', {
+        weekStart: WEEK,
+        promptIndex: 1,
+        answer: 'a'.repeat(REFLECTION_ANSWER_MAX + 1),
+      }),
+    )
+    expect(tooLong.status).toBe(400)
+    const body = (await tooLong.json()) as { errors: string[] }
+    expect(body.errors).toEqual([`An answer must be at most ${REFLECTION_ANSWER_MAX} characters.`])
   })
 
   it('rejects a prompt index outside the week with a 400', async () => {

@@ -29,6 +29,13 @@ export const en: Record<string, string> = {
   'l11b.replace.err': 'The replacement did not run. Nothing was changed.',
   'l11b.replace.err.undo': 'The undo did not run. The cards are as the replacement left them.',
   'l11b.replace.close': 'Close',
+  // Spoken, not drawn: the live-region lines for a bulk replace, so the count and the undo do not
+  // only exist as text on the panel.
+  'l11b.replace.announce.ran': 'Replaced text on {count} cards. Undo is available in the dialog.',
+  'l11b.replace.announce.undone': 'Replacement undone. The cards are back to how they were.',
+  'l11b.replace.announce.failed': 'The replacement did not run. Nothing was changed.',
+  'l11b.replace.announce.undoFailed':
+    'The undo did not run. The cards are as the replacement left them.',
 }
 
 export const ar: Record<string, string> = {
@@ -56,4 +63,8 @@ export const ar: Record<string, string> = {
   'l11b.replace.err': 'لم يُنفَّذ الاستبدال. لم يتغيّر شيء.',
   'l11b.replace.err.undo': 'لم يُنفَّذ التراجع. البطاقات كما تركها الاستبدال.',
   'l11b.replace.close': 'إغلاق',
+  'l11b.replace.announce.ran': 'تم استبدال النص في {count} بطاقة. يمكن التراجع من النافذة.',
+  'l11b.replace.announce.undone': 'تم التراجع عن الاستبدال. عادت البطاقات كما كانت.',
+  'l11b.replace.announce.failed': 'لم يُنفَّذ الاستبدال. لم يتغيّر شيء.',
+  'l11b.replace.announce.undoFailed': 'لم يُنفَّذ التراجع. البطاقات كما تركها الاستبدال.',
 }

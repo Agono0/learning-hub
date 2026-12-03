@@ -14,6 +14,11 @@ Rules for every implementation PR:
 
 Status values: `open`, `claimed by <who>`, `in PR #N`, `merged <sha>`.
 
+## Claims from implementer G (lh-impl-7), 2026-12-03, formula result types
+
+- DBS-063.1 claimed by implementer G (lh-impl-7): type to display config mapping and number format rules, core rules only (`packages/core/src/databases/formula/result-display.ts`). Status: in PR (draft). UI, formula editor wiring and cell rendering not in scope.
+- DBS-063.2 claimed by implementer G (lh-impl-7): mixed-type warning across if and ifs branches, core rules only. Status: in PR (draft).
+
 ## Bundles
 
 Each bundle is roughly a tenth of the spec by feature count and groups folders that share code. Folder `23-brainstorm-original-ideas` is ideas only and is never implemented as written. Folders 28 to 30 (bro's lane, in review) join bundle 10 when merged into the spec.
@@ -141,6 +146,8 @@ One big PR per lane, disjoint code areas, separate commits per problem. Migratio
 | L10  | 28 to 31, 47 / 32 to 38 / 39 to 46, 48 | learning-science folders, three PRs, after their writers mark them final | 118 to 135 |
 | L11  | 49                                     | visual template builder                                                  | 136 to 141 |
 
+Slice claimed in this tracker: VTB-360, links that leave a template (spec 49, folder 03; L11). Status: in PR #1482 (draft), on feat/vtb-360-link-rules.
+
 Shared hotspots (migrations index, sync SKIP_TABLES and cloud-sync strip list, handlers registry, AppShell nav, PageWorkspace, command catalog) are edited only at the tail, and merged in migration order.
 
 ## Remaining-features snapshot (2026-11-30, 11:05 Cairo, main 887c8a79; work paused, drain only)
@@ -176,6 +183,91 @@ Evidence levels, kept apart:
 5. Lanes with merged work and no open PR right now: L6 (10, 17, 18, 19) merged #349, #353, #381 and #388; #340 was closed as superseded. L6 confirms no unmerged work was lost: feat/l6-learning-capture-4 was squash-merged in #388, and the lane has started 19/04 on feat/l6-learning-capture-5 (no PR yet). L4 (09, 12, 26) merged #361. L8 merged #368 #380 #389. L10 merged #371, with bro #342 open.
 6. Not yet seen in any PR from this wave: L1 (02, 03) follow-ups and L2 beyond #360 and #370. Folders 28 to 48 other than what #342 and #371 touch have no merged or open PR from this wave. Remaining slices inside folders that do have PRs (for example 06, 07, 13, 22, 24) are not enumerated here because no per-slice list exists yet.
 
+## Claim: RFG-101 (implementer F, lh-impl-6), 2026-12-03
+
+- RFG-101 (folder 55, the retrieval forgetting page): claimed by implementer F (lh-impl-6), in this PR. Scope: rule 4, a failed deck list is shown with a retry instead of being swallowed (the copy is in the new `rfg-retrieval-page` lane, EN and AR). Rules 1 to 3 and the audit error path already ship on main. The plan action in the baseline is not in this PR.
+
+
+
+## Claim: TRW-102 (implementer F, lh-impl-6), 2026-12-03
+
+- TRW-102 (folder 64, the windowed task list): claimed by implementer F (lh-impl-6), in this PR. Scope: the scroll container takes keyboard focus (rule 4). Rules 1 to 3 and the list and position semantics already ship on main and are covered by `apps/web/tests/windowed-list-a11y.test.ts`; the entry's baseline is stale on those. Focus survival on unmount (rule 5) is not in this PR.
+
 ## Spec progress
 
 Spec boxes are ticked in the spec branch (`docs/product-spec-1`) when an implementation PR for them merges. See the 2026-11-30 snapshot above for what the counts do not measure. Counts of ticked boxes per folder are regenerated in `docs/product-spec/99-traceability.md`.
+
+## Claims from implementer H (lh-impl-8), 2026-12-03, second claim
+
+- CAL-027 Week numbering display (folder 25, rule 1 and rule 3, the week-start part): claimed by implementer H (lh-impl-8), in a draft PR. Scope: the pure week-number module `packages/core/src/calendar-week-numbers.ts` (ISO and week-start numbering) and its unit tests. Not in scope and still open: the week-number toggle in month and week views, the rendering with FMT-001 digits, and the Arabic digit check. Baseline stays `not built` until the toggle lands.
+
+## Claims from implementer K (lh-impl-11), 2026-12-03
+
+- IMI-101 and IMI-102 (folder 48, implementation intentions as built): claimed by implementer K (lh-impl-11), in the draft PR for `feat/imi-101-102-acceptance`. Scope: acceptance tests in `packages/core/tests/spec-48-ii-acceptance.test.ts` and the boxes that pass. No change to the engine. Status: `in PR #1585` (draft).
+
+## Claims from implementer H (lh-impl-8), 2026-12-03
+
+- HDF-001 (folder 14, spec 84, hidden fields from the link): claimed by implementer H (lh-impl-8), in the draft PR on branch `feat/hdf-001-hidden-fields`. Scope: core module `packages/core/src/forms/hidden-fields.ts` (declare, capture, split) and its tests. Acceptance: two boxes ticked, "Capped, no steering" marked partial. Not in this PR: the public submit wiring, the settings editor, HDF-002 and HDF-003, and any Arabic or RTL text.
+
+## Claim: TRW-103 (implementer F, lh-impl-6), 2026-12-03
+
+- TRW-103 (folder 64, the bulk-action bar announces its count): claimed by implementer F (lh-impl-6), in this PR. Scope: the count change is announced once through the shared polite announcer; the bar stays unmounted at zero. Spec boxes are not ticked here: the test and the Playwright case run in CI only and have not run.
+
+## Claims from implementer F (lh-impl-6), 2026-12-03
+
+- OLG-001 (folder 70, wikilink syntax as built): claimed by implementer F (lh-impl-6), in this PR. Scope: edge-case tests for rules 1 to 7 in `packages/core/tests/obsidian-link-syntax.test.ts`, plus the four acceptance boxes that pass. No change to parse or write code. The title-with-`#` escaping gap stays open as stated in the entry.
+
+## Claims from implementer (lh-impl-13), 2026-12-03
+
+- JRA-302 (folder 33, which seven days make a week): claimed by implementer (lh-impl-13), in this PR. Scope: `resolveWeekStart` and `mondayOf` in `packages/core/src/journal/week-start.ts`, used by the weekly route (malformed `weekStart` returns 400, a non-Monday is snapped to its Monday and the response says so with `requestedWeekStart` and `snapped`) and the journal page. This also removes a double application of the timezone offset in both copies of `mondayOf`, which moved a west-of-UTC user's Monday back to Sunday. Spec boxes 1 and 2 are `[~]` (core rule tested, route not run); box 3 (PLN-151 setting) stays open.
+
+## Claims from implementer K (lh-impl-11), 2026-12-03
+
+- MTC-501 (folder 46, the Socratic ladder, Arabic gap): claimed by implementer K (lh-impl-11), in this PR. Scope: Arabic help-request words in `isHintRequestText`, grapheme-safe length and first character at rung 2, and grapheme-safe cloze at rung 3, with tests in `packages/core/tests/socratic-ladder.test.ts`. No route or page change. The AI-reply leak check (MTC-504 rule 7) stays open.
+
+## Claims from implementer I (lh-impl-9), 2026-12-03
+
+- ARE-018 (folder 24, profile duplication and templates from attempts), first slice: claimed by implementer I (lh-impl-9), in PR #1599 (draft, branch `feat/are-018-profile-duplicate`). Scope: the pure rules in `packages/core/src/exam-profiles/duplicate.ts` (independent "copy of" draft in both languages, 120 character name limit, draft from a stored attempt config that must pass validation) with tests in `packages/core/tests/exam-profile-duplicate.test.ts`. The duplicate and from-attempt routes, the row actions and the attempt-detail button are not in this slice and stay open. Status: in PR #1599 (draft), not merged.
+
+## Claims from implementer G (lh-impl-7), 2026-12-03
+
+- DBS-071 (folder 03, database locking and permissions): claimed by implementer G (lh-impl-7), in this PR. Scope: the pure structure-lock rules for sub-feature DBS-071.1 (structure lock) and DBS-071.2 (full lock) in `packages/core/src/databases/structure-lock.ts`, with tests and EN/AR refusal messages. Write paths (UI, import, API, plugins), persistence of the lock on a database, and the screen with its loading, empty and error states are not part of this slice. No spec box is ticked in this PR.
+
+## Claims from implementer J (lh-impl-10), 2026-12-03
+
+- LSI-203 (folder 38, strength bands and direction): claimed by implementer J (lh-impl-10), in this PR. Scope: `directionOf` exported and used by `computeLearningInsights`; boundary tests in `packages/core/tests/learning-insights.test.ts`; LSI-201 guard tests (unequal lengths, zero kept, zero variance). Three LSI-203 acceptance boxes ticked. No UI change.
+
+- APT-302 (folder 39, repeated entity pairs): claimed by implementer J (lh-impl-10), in this PR. Scope: the attempt schema rejects a repeated `baseEntityId` in `entityMappings` (`structureMappingAttemptSchema`), with tests in `packages/core/tests/structure-mapping-engine.test.ts`. The scorer already de-duplicates; the APT-302 block tests it. Both the server route and the MCP tool already import this schema from core, so the rule reaches both.
+
+## Claims from implementer (lh-impl-13), 2026-12-03
+
+- JRA-302 (folder 33, which seven days make a week): claimed by implementer (lh-impl-13), in this PR. Scope: `resolveWeekStart` and `mondayOf` in `packages/core/src/journal/week-start.ts`, used by the weekly route (malformed `weekStart` returns 400, a non-Monday is snapped to its Monday and the response says so with `requestedWeekStart` and `snapped`) and the journal page. This also removes a double application of the timezone offset in both copies of `mondayOf`, which moved a west-of-UTC user's Monday back to Sunday. Spec boxes 1 and 2 are `[~]` (core rule tested, route not run); box 3 (PLN-151 setting) stays open.
+
+## Claims from implementer L (lh-impl-12), 2026-12-03
+
+- LSA-202 (folder 74, session registry as built): claimed by implementer L (lh-impl-12), in this PR. Scope: a timer module `packages/core/src/local-sync/stale-sweep.ts` that runs `sweepStale` on a fixed interval, with tests in `packages/core/tests/local-sync-stale-sweep.test.ts`, and the baseline line updated. Not in scope: starting the timer in the server or any UI; that is a later slice.
+
+## Spec entry claim: SCH-003 (implementer D, lh-impl-4, PR #1492)
+
+- SCH-003 Desired retention setting per deck (spec 10, file 02-scheduling-comparison): claimed by implementer D (lh-impl-4), PR #1492, branch feat/sch-003-deck-retention-setting. Status `[~]`: the range, default and validation rules are pure and tested, and an invalid stored deck value is reported (`invalidDeckValue`) instead of silently falling back; the deck route, settings form and EN/AR screen are not done. SCH-003.2 (workload preview) and SCH-003.3 (planner) are untouched.
+
+## Spec entry claim: VTB-435 and VTB-440 (lane 5, lh-big-5, draft PR)
+
+- VTB-435 (recipient levels, view, install, remix; spec 49, file 04-publishing-and-distribution) and VTB-440 (install, licence and remove, same file): claimed by the lane 5 worker (lh-big-5), branch feat/vtb-recipient-install, draft PR. Built: level rules, leveled `lh3.` invite tokens, licence line, install rules, install sheet with idle, saving, error and duplicate states in EN and AR, and the install route refusing view-only, bad levels, bad licences and duplicates. Not built: the removal sheet (VTB-440.4) and the licence picker on releases.
+
+## Spec entry claim: AXS-101..104 (big lane, planner keyboard route, draft PR)
+
+- AXS-104 rule 4 (planner day column and tray as real controls) and AXS-102 rules 6 and 7 (tab order asserted, Shift+Tab reverse pass): claimed by the big-lane worker (lh-big-6b), branch feat/axs-planner-keyboard, draft PR. Status `[~]`: the day column is a labelled group with a real "Schedule here" button, the tray chips are real buttons, and the keyboard test gains an order check and a reverse pass. Not run in a browser; the RTL run (AXS-101 rule 9) and the AXS-103 anchor rule (rule 2) are untouched.
+
+- KNW-122 (folder 05, embed cycles and depth, core slice): claimed by implementer M (lh-impl-M), in this PR. Scope: `packages/core/src/embeds/cycle.ts` (per-path cycle detection by page and anchor, depth cap of 3, 50 render budget, diagnostics) and `packages/core/tests/embeds-cycle.test.ts`. The cycle and depth notice blocks in the UI stay open; the entry is `[~]` until a renderer uses this.
+
+## Claim: unit C6, platform server (lane A, PR #1784), 2026-12-03
+
+- Unit C6 (the 21 modules under `packages/core/src/platform-server*` and `platform-policy*`, from the wiring split in issue #1721): claimed by lane A of unit C6, in PR #1784 on `feat/unit-c6`. Scope: the surfaces the unit's done row names. `/inbox/digest` shows the weekly digest plan (window, the week's numbers, the push body, subscribers reached and skipped with the reason, the retry schedule) and can run it or resume due retries; `/notifications` lists every webhook attempt with its verdict and the digest decisions from the notification log; `/diagnostics` shows the bind and its warning, the area split, the composition check on `apps/server/src/routes.ts`, host parity and the managed policy, and links to `/diagnostics/platform-server`. Backing routes: `/api/platform/digest` (GET and POST), `/api/platform/deliveries`, `/api/platform/server-surface`. New core module `platform-server/delivery-run.ts` composes the plan; the delivery ledger lives at `data/platform-deliveries.json` and never stores a webhook URL. `npm run check:callers` reports none of the unit's modules (372 with no reader surface, baseline 393, 21 reachable, new 0). Tests: `packages/core/tests/platform-server-unit-c6.test.ts`, 16 tests. Gaps: the core and web workspace typechecks were killed by the 1 GB memory ceiling, not observed to pass or fail; the pages were checked by lint, tests and the gate, not in a browser.
+
+## Claim: H16 Android and iOS platform (hyv worker, msg 642), 2026-12-03
+
+- Feature: H16 (PLAT topics 01, 02, 09, 13, 17, 18). Claimed on issue #1721 by hyv.
+- Slice in this PR: `scripts/check-platform-mobile.mjs` (npm run check:platform-mobile), wired into `npm run check`. Covers PLAT-230 signing hygiene and the manifest permission review, with PLAT-144..148 gaps reported.
+- Spec entries touched: PLAT-230 (one acceptance box ticked), PLAT-230 baseline.
+- Status: open, in this draft PR. Native Android signing, iOS, widgets, share intents, background limits and device permission walkthroughs need a device or CI secrets.

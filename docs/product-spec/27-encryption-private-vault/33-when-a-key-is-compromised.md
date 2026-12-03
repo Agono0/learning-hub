@@ -27,7 +27,7 @@ A lost key is a recovery problem. A leaked key is a different problem, and the d
   - [ ] The no-change test exists.
 - **Test plan:** unit tests per signal kind, handler test for the assessment route.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no assessment exists.
+- **Baseline:** `[ ]` no assessment exists: `packages/core/src/vault/compromise.ts` is absent and none of the thirteen modules in `packages/core/src/private-vault` assesses whether a key is exposed. The only state machine named quarantine is `packages/core/src/security/quarantine.ts`, which tracks a file scan (`SCAN_STATES` at `:14`, `canServe` at `:41`), not a key.
 - **Arabic and RTL:** The five signals are Arabic phrases, each naming the event.
 
 ### ENC-321 The first response: stop writing under the key
@@ -55,7 +55,7 @@ A lost key is a recovery problem. A leaked key is a different problem, and the d
   - [ ] The write-tagging test exists.
 - **Test plan:** unit tests with a key fixture, handler test for the banner state.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no path stops writes under a key. `packages/core/src/private-vault/vault-key.ts` seals and opens items and has no stop state, and `packages/core/src/private-vault/relock.ts` drops the key for a lock rather than blocking writes.
 - **Arabic and RTL:** The banner is two Arabic sentences, the second naming what is being re-encrypted.
 
 ### ENC-322 Re-keying what already exists
@@ -83,7 +83,7 @@ A lost key is a recovery problem. A leaked key is a different problem, and the d
   - [ ] The completion test exists.
 - **Test plan:** unit tests with a simulated crash, manual script on a 1,000 record vault.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` re-keying has a unit and no flow: `packages/core/src/private-vault/key-ring.ts` wraps one vault key into a passphrase slot and a recovery slot (`KeyMethod` at `:19`, `passphrase` at `:38`, `recovery` at `:39`) and `vault-key.ts` seals items under it, but nothing rewrites an existing sealed item under a new key.
 - **Arabic and RTL:** The three numbers appear in one Arabic sentence with Western digits.
 
 ### ENC-323 What re-keying cannot undo
@@ -111,7 +111,7 @@ A lost key is a recovery problem. A leaked key is a different problem, and the d
   - [ ] The residual test exists.
 - **Test plan:** unit test on the report, manual read with a reviewer.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: there is no re-key path, so nothing in the product states what a re-key cannot undo, and the limits text this entry asks for is not shipped.
 - **Arabic and RTL:** The block is three Arabic sentences, each naming what is not undone.
 
 ### ENC-324 Devices during a compromise response
@@ -139,7 +139,7 @@ A lost key is a recovery problem. A leaked key is a different problem, and the d
   - [ ] The wrapping test exists.
 - **Test plan:** unit tests for the blocked paths, UI test for the row.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: there is no `packages/core/src/vault/device.ts`, no device-facing response to a suspected key, and `sync_devices` (`packages/db/src/schema.ts:2234`) has no column for one.
 - **Arabic and RTL:** The mark is a short Arabic label and the reason is a full sentence under it.
 
 ### ENC-325 Who is told, and who decides
@@ -167,7 +167,7 @@ A lost key is a recovery problem. A leaked key is a different problem, and the d
   - [ ] The scope test exists.
 - **Test plan:** handler tests for both scopes, unit test for the refusal record.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no path tells anyone a key is suspect and no path records who decided. The security-vault copy catalog (`packages/core/src/i18n/catalogs/lanes/l5-security-vault.ts`) carries one use of the word at `:84`, a sentence about protecting notes on a device that is already compromised, which is not this flow.
 - **Arabic and RTL:** The notice is Arabic and names the scope in its first sentence.
 
 ### ENC-326 A custodian's key is the suspect one
@@ -195,7 +195,7 @@ A lost key is a recovery problem. A leaked key is a different problem, and the d
   - [ ] The wrap test exists.
 - **Test plan:** unit test over a three custodian fixture, handler test for the mark.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: a custodian's key is not modelled. The key ring has exactly two slots (`packages/core/src/private-vault/key-ring.ts:38`, `:39`), so there is no third wrap to suspect.
 - **Arabic and RTL:** The exposure statement is two Arabic sentences and names the epoch change.
 
 ### ENC-327 A recovery key that may be exposed
@@ -223,7 +223,7 @@ A lost key is a recovery problem. A leaked key is a different problem, and the d
   - [ ] The retired-share test exists.
 - **Test plan:** unit tests for the replacement and the short case, handler test for the notice.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` the recovery key is generated, parsed and formatted in `packages/core/src/private-vault/recovery-key.ts` (`RECOVERY_KEY_BYTES` at `:12`, Crockford encode and decode at `:28` and `:46`), and nothing revokes or replaces one after it is exposed.
 - **Arabic and RTL:** The notice has two Arabic paragraphs, one per fact.
 
 ### ENC-328 The evidence an assessment leaves
@@ -240,7 +240,7 @@ A lost key is a recovery problem. A leaked key is a different problem, and the d
 - **Data:** `key_assessments` rows kept after close.
 - **API and events:** `GET /api/vault/key/assessments`.
 - **UI:** The assessment history list.
-- **Repo placement:** `packages/core/src/vault/compromise.ts` (new), `packages/db/src/repos/audit.ts` (verified area).
+- **Repo placement:** `packages/core/src/vault/compromise.ts` (new), `packages/db/src/repos/workspace-audit-read.ts` (verified area).
 - **Dependencies:** ENC-320, PRM-150.
 - **Acceptance:**
   - [ ] Six fields are recorded.
@@ -251,7 +251,7 @@ A lost key is a recovery problem. A leaked key is a different problem, and the d
   - [ ] The field-set test exists.
 - **Test plan:** unit test over a fixture assessment, handler test for read permissions.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` an access log exists and an assessment record does not: `packages/core/src/private-vault/access-log.ts` holds actions, a 500 row cap and 90 day retention (`ACCESS_LOG_ACTIONS` at `:11`, `ACCESS_LOG_MAX_ROWS` at `:28`, `ACCESS_LOG_RETENTION_DAYS` at `:29`), and the audit area is `packages/db/src/repos/workspace-audit-read.ts` over `workspace_audit_log`. Nothing writes what an exposure assessment concluded.
 - **Arabic and RTL:** The history rows are Arabic and the counts use Western digits.
 
 ### ENC-329 What a compromise response cannot promise
@@ -279,5 +279,5 @@ A lost key is a recovery problem. A leaked key is a different problem, and the d
   - [ ] The limits test exists.
 - **Test plan:** unit test on the constant, manual read with a reviewer.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: with no compromise response there is no statement of what one cannot promise.
 - **Arabic and RTL:** The five limits are Arabic sentences, each naming one case.

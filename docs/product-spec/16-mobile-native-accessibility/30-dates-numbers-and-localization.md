@@ -25,7 +25,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Spoken full date.
 - **Test plan:** unit with three zones.
 - **Sources:** `packages/core/src/reminders/index.ts` (verified) for time handling.
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` `apps/web/src/lib/app-locale.ts` with `apps/web/tests/app-locale.test.ts` (9 cases, verified by running) reads the locale the page is actually in from `<html lang>` and formats a moment with the existing core owners `formatDate` and `formatTime`, returning null for a value that is not a moment so no screen prints Invalid Date. Two surfaces now use it: the response inbox and the sync activity card, which previously called `toLocaleString()` with no argument and therefore formatted in the device's language beside Arabic labels. Still open: 51 other `toLocaleString()`, `toLocaleDateString()` and `toLocaleTimeString()` calls with no locale argument across `apps/web/src`, and the relative day wording, dual zone times and spoken date still have no view calling them.
 - **Arabic and RTL:** Arabic dates use the chosen digit set; Hijri display is optional and unverified.
 
 ### TZN-002 Week start and calendar views
@@ -129,7 +129,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Digit set respected.
 - **Test plan:** unit.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` the number owner already existed: `formatNumber` in `packages/core/src/i18n/index.ts` formats with `Intl.NumberFormat` in the locale and takes the numeral preference, which is rule 1 and rule 4. This branch adds the two derived formats to that same module rather than to a second one, because rule 6 asks for one owner: `formatPercent` rounds to a whole number by default and takes digits when a caller asks, and `formatFileSize` is megabytes with one decimal and no unit switching, so two files in one list stay comparable (verified by running, 5 cases in `packages/core/tests/i18n-percent-size.test.ts`). Still open: no screen formats a percentage or a size through them yet, and rule 5 (mixed text keeps numbers as typed) has no code path to test.
 - **Arabic and RTL:** Arabic Indic digits as an option; separators checked.
 
 ### TZN-006 Pluralization and messages
@@ -181,7 +181,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. The
   - [ ] Rule stated.
 - **Test plan:** unit.
 - **Sources:** our design
-- **Baseline:** `[ ]` nothing exists for this yet.
+- **Baseline:** `[~]` the owner already existed: `packages/core/src/i18n/collation.ts` had `compareText` and `sortByText` over `Intl.Collator` with `numeric: true` and `sensitivity: 'accent'`, which is rule 1, rule 4 (numbers sort by value) and rule 5 (case is ignored). This branch adds rule 3 there rather than beside it: `scriptGroup`, `scriptOrder`, `compareMixed` and `sortMixedByText` group a mixed list by script with the reader's own script first, and inside a group the locale's rules still decide (verified by running, 5 cases in `packages/core/tests/collation-groups.test.ts`). Still open: nothing calls the collator yet, so no list is sorted through it, and the sentence in the list help (rule 6) is not written.
 - **Arabic and RTL:** Arabic collation ignores diacritics for order.
 
 ### TZN-008 Translation workflow and gaps

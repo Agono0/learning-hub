@@ -9,8 +9,8 @@ import { requirePrincipal } from '@/lib/auth'
  * Served from the compute cache while the stored graph is unchanged (KNW-209).
  */
 export const GET = withRoute(async (req: Request) => {
-  requirePrincipal(req)
-  const workspaceId = pageScope(req)
+  requirePrincipal(req, { allowMember: true })
+  const workspaceId = pageScope(req, 'content.read')
   const { payload, cached } = cachedGraphCompute(workspaceId, 'bridges', 'workspace', () =>
     bridgeReport(workspaceId),
   )
