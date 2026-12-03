@@ -2,6 +2,7 @@ import { communityItemTitleVersionMigration } from './538-community-item-title-v
 import { billingTablesMigration } from './539-billing-tables'
 import { collabOpsActorMigration } from './540-collab-ops-actor'
 import { readingBookMigration } from './541-reading-book'
+import { marketplaceMajorVersionMigration } from './543-marketplace-major-version'
 /**
  * A migration and its registry entry are one change. An entry counts only when a test runs the runner
  * over the registry and asserts the table exists afterwards. A file is not the thing; the wiring is;
@@ -716,6 +717,11 @@ export const MIGRATIONS: readonly Migration[] = [
   // The book an imported EPUB becomes, its position and reader settings (18/25 EPB-002, 18/30 RDM-005/006),
   // number 541 (arrived unnumbered from feat/unit-t6; 539 billing tables and 540 collab_ops actor_id came first).
   readingBookMigration,
+  // A listing's own major version (07/MKT-903 rule 3): a major update never applies on its own.
+  // number 543. Written on the marketplace lane; registered here because index.ts has one writer,
+  // and without this entry an existing database never gets marketplace_listings.major or
+  // marketplace_installs.major, while a fresh one gets both from schema.ts and looks fine.
+  marketplaceMajorVersionMigration,
 ]
 
 export { createMigrationContext, runMigrations, assertMigrationOrder } from './runner'
