@@ -75,6 +75,19 @@ export const en: Record<string, string> = {
   'shell.navShort.sites': 'Sites',
   'shell.nav.workspace-admin': 'Workspace admin',
   'shell.nav.settings-platform-runtime': 'Platform runtime',
+
+  'subprocessors.title': 'Sub-processors',
+  'subprocessors.intro':
+    'Who else touches your data, what they touch and where. Any member of the workspace can read this list, not only owners.',
+  'subprocessors.notPublished':
+    'This list has not been published yet. Nothing is listed here because nothing has been published, not because there is nobody to list.',
+  'subprocessors.unavailable': 'Not read: this list could not be loaded just now.',
+  'subprocessors.versionLine': 'Version {version}, last changed {date}.',
+  'subprocessors.name': 'Name',
+  'subprocessors.purpose': 'What they do',
+  'subprocessors.data': 'Data they touch',
+  'subprocessors.location': 'Where',
+  'subprocessors.dpaLink': 'Read the data processing agreement',
 }
 
 export const ar: Record<string, string> = {
@@ -149,4 +162,17 @@ export const ar: Record<string, string> = {
   'shell.navShort.sites': 'المواقع',
   'shell.nav.workspace-admin': 'إدارة مساحة العمل',
   'shell.nav.settings-platform-runtime': 'بيئة تشغيل المنصة',
+
+  'subprocessors.title': 'المعالجون الفرعيون',
+  'subprocessors.intro':
+    'من يمسّ بياناتك غيرنا، وما يمسّه وأين. يقرأ هذه القائمة كل عضو في مساحة العمل، لا المالكون فقط.',
+  'subprocessors.notPublished':
+    'لم تُنشر هذه القائمة بعد. لا شيء مذكور هنا لأن شيئًا لم يُنشر، لا لأنه لا أحد يُذكر.',
+  'subprocessors.unavailable': 'لم تُقرأ: تعذّر تحميل هذه القائمة الآن.',
+  'subprocessors.versionLine': 'الإصدار {version}، آخر تغيير {date}.',
+  'subprocessors.name': 'الاسم',
+  'subprocessors.purpose': 'ما يقوم به',
+  'subprocessors.data': 'البيانات التي يمسّها',
+  'subprocessors.location': 'المكان',
+  'subprocessors.dpaLink': 'اقرأ اتفاقية معالجة البيانات',
 }
