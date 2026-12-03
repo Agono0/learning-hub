@@ -381,6 +381,24 @@ export const en: Record<string, string> = {
   'l7.forms.paste.confirm': 'Add {count} fields',
   'l7.forms.paste.added': '{count} fields added.',
   'l7.run.step.open': 'Open',
+  'l7.forms.opening.title': 'Scheduled opening',
+  'l7.forms.opening.hint':
+    'Publish now and accept responses from a stated moment. The moment keeps its zone, and the server refuses submissions until it arrives.',
+  'l7.forms.opening.moment': 'Opens on',
+  'l7.forms.opening.moment.hint': 'Your own clock. The zone below is stored with it.',
+  'l7.forms.opening.zone': 'Time zone',
+  'l7.forms.opening.save': 'Save opening',
+  'l7.forms.opening.clear': 'Open on publish instead',
+  'l7.forms.opening.cleared': 'The opening moment is cleared. The form opens when you publish it.',
+  'l7.forms.opening.saved': 'Saved. The form opens at that moment.',
+  'l7.forms.opening.error': 'The opening moment could not be saved.',
+  'l7.forms.opening.none':
+    'No opening moment: the form accepts responses as soon as it is published.',
+  'l7.forms.opening.independent':
+    'Opening and closing are separate. A closing date or a response limit still applies on its own.',
+  'l7.forms.opening.toGo.minutes': 'Opens in {n} minutes',
+  'l7.forms.opening.toGo.hours': 'Opens in {n} hours',
+  'l7.forms.opening.toGo.days': 'Opens in {n} days',
   'l7.admin.page.title': 'Workspace admin',
   'l7.admin.page.subtitle':
     'Members, ownership, domain join, plan limits and the danger zone for one workspace.',
@@ -936,6 +954,23 @@ export const ar: Record<string, string> = {
   'l7.forms.paste.confirm': 'أضف {count} حقلًا',
   'l7.forms.paste.added': 'أُضيفت {count} حقول.',
   'l7.run.step.open': 'فتح',
+  'l7.forms.opening.title': 'فتح مجدول',
+  'l7.forms.opening.hint':
+    'انشر الآن واقبل الردود من وقت محدد. يحتفظ الموعد بمنطقته الزمنية، ويرفض الخادم الإرسال حتى يحين.',
+  'l7.forms.opening.moment': 'يفتح في',
+  'l7.forms.opening.moment.hint': 'بتوقيت ساعتك. تُحفظ المنطقة الزمنية أدناه معه.',
+  'l7.forms.opening.zone': 'المنطقة الزمنية',
+  'l7.forms.opening.save': 'حفظ موعد الفتح',
+  'l7.forms.opening.clear': 'الفتح عند النشر بدلًا من ذلك',
+  'l7.forms.opening.cleared': 'أُلغي موعد الفتح. يفتح النموذج عند نشره.',
+  'l7.forms.opening.saved': 'تم الحفظ. يفتح النموذج في ذلك الموعد.',
+  'l7.forms.opening.error': 'تعذّر حفظ موعد الفتح.',
+  'l7.forms.opening.none': 'لا يوجد موعد فتح: يقبل النموذج الردود فور نشره.',
+  'l7.forms.opening.independent':
+    'الفتح والإغلاق منفصلان. يظل تاريخ الإغلاق أو حد الردود ساريًا وحده.',
+  'l7.forms.opening.toGo.minutes': 'يفتح بعد {n} دقيقة',
+  'l7.forms.opening.toGo.hours': 'يفتح بعد {n} ساعة',
+  'l7.forms.opening.toGo.days': 'يفتح بعد {n} يوم',
   'l7.admin.page.title': 'إدارة مساحة العمل',
   'l7.admin.page.subtitle':
     'الأعضاء والملكية والانضمام بالدومين وحدود الخطة ومنطقة الخطر لمساحة عمل واحدة.',

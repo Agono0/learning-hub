@@ -5,15 +5,24 @@
  * closed form answers the closed state (rule 4); a draft or unknown link
  * returns the same not-found (rule 9). The response carries noindex and a
  * restrictive referrer policy (rule 10).
+ *
+ * A scheduled form answers the pre-opening state instead (SOP-001 rule 2,
+ * SOP-002 rules 1 and 2): the form's own title, description and opening
+ * moment, and never the questions, because the questions are the thing being
+ * waited for. The same `formPhase` call the submit path makes decides it, so
+ * the page and the API cannot disagree about whether the form is open.
  */
-import { getFormByPublicId, listFormFields } from '@learning-hub/db'
+import { countSubmissions, getFormByPublicId, listFormFields } from '@learning-hub/db'
 import {
   UPLOAD_DEFAULTS,
   estimateForWelcome,
+  formatOpeningMoment,
+  formPhase,
+  isPubliclyVisible,
   readTimeEstimate,
   readWelcomeScreen,
-  welcomeForPage,
   type UploadRules,
+  welcomeForPage,
 } from '@learning-hub/core/forms'
 import { withRoute } from '@/lib/api'
 import { notFound, publicIdParam } from '../../forms/guard'
@@ -26,19 +35,40 @@ const publicHeaders = {
 
 export const GET = withRoute(async (req: Request) => {
   const form = getFormByPublicId(publicIdParam(req))
-  if (!form || form.state === 'draft' || form.state === 'broken') return notFound()
-  if (form.state === 'closed')
-    return Response.json(
-      { state: 'closed', reason: form.closedReason ?? 'switch', title: form.title },
-      { status: 200, headers: publicHeaders },
-    )
+  if (!form || !isPubliclyVisible(form.state)) return notFound()
   const settings = form.settings as {
     consentText?: string
     language?: string
+    timezone?: string
     collectsSensitiveData?: boolean
     uploads?: UploadRules
     properties?: { id: string; config?: { options?: { id: string; label: string }[] } }[]
   }
+  const language = settings.language ?? 'en'
+  const phase = formPhase(form as never, countSubmissions(form.id), new Date().toISOString())
+  if (phase.phase === 'scheduled') {
+    // SOP-002 rule 1: the title, the owner's stated face and the moment, with
+    // its zone, and never a field. The zone falls back to the form's own
+    // declared zone, then UTC, so a moment is always shown with one.
+    const zone = form.opensAtTz ?? settings.timezone ?? 'UTC'
+    return Response.json(
+      {
+        state: 'scheduled',
+        title: form.title,
+        description: form.description,
+        language,
+        opensAt: form.opensAt,
+        timezone: zone,
+        openingText: formatOpeningMoment(form.opensAt ?? '', zone, language),
+      },
+      { status: 200, headers: publicHeaders },
+    )
+  }
+  if (phase.phase === 'closed')
+    return Response.json(
+      { state: 'closed', reason: phase.reason ?? 'switch', title: form.title },
+      { status: 200, headers: publicHeaders },
+    )
   // Choice fields need their options on the page. Only id and label leave
   // the server: no colour, no property name (rule 8).
   const optionsOf = (propertyId: string) =>
@@ -64,7 +94,7 @@ export const GET = withRoute(async (req: Request) => {
       state: 'published',
       title: form.title,
       description: form.description,
-      language: settings.language ?? 'en',
+      language,
       consentText: settings.consentText ?? '',
       sensitiveDataWarning: settings.collectsSensitiveData === true,
       fields,

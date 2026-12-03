@@ -174,6 +174,7 @@ import { automationRunKindMigration } from './224-automation-run-kind'
 import { savedSearchesMigration } from './229-saved-searches'
 import { captureRulesMigration } from './230-capture-rules'
 import { pairedDevicesMigration } from './241-paired-devices'
+import { formOpeningScheduleMigration } from './465-form-opening-schedule'
 import { pageTemplateVersionsMigration } from './283-page-template-versions'
 import { navPinsMigration } from './284-nav-pins'
 import { pageTemplateApplicationsMigration } from './285-page-template-applications'
@@ -558,6 +559,7 @@ export const MIGRATIONS: readonly Migration[] = [
   calendarFeedTokensMigration,
   deckPauseMigration,
   vacationMigration,
+  formOpeningScheduleMigration,
   workspaceMemberActorMigration,
   inviteStatesAndCountersMigration,
   // Lane L12 (spec 20 courses, LMS-205). Reserved block 441-448; 441 is the pass mark and

@@ -162,6 +162,17 @@ export const MOTION_SURFACES = {
     purpose: 'static',
     note: 'Assessment in progress: nothing moves while the timer runs.',
   },
+  'forms.pre-open': {
+    archetype: 'entrance',
+    purpose: 'guide attention',
+    note: 'The pre-opening answer (SOP-002) settles once: one title, one moment, nothing to fill in yet.',
+    reduced: 'fade',
+  },
+  'forms.opening-schedule': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Owner settings with a live countdown. Dense controls and a ticking number: no entrance, no motion.',
+  },
   'platform.intake': {
     archetype: 'static',
     purpose: 'static',
