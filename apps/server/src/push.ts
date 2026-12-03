@@ -12,28 +12,34 @@
  * Delivery is best-effort: failures are logged, never thrown, and stale
  * (410 Gone) subscriptions are removed.
  */
-import webpush from 'web-push'
+import { sendNotification, setVapidDetails } from 'web-push'
 import { deletePushSubscription, listPushSubscriptions } from '@learning-hub/db'
+import {
+  ENDPOINT_LOG_PREFIX,
+  isPushConfigured as pushConfigured,
+  shouldPruneSubscription,
+  vapidSubject,
+} from '@learning-hub/core/platform-server/push'
 
 let configured = false
 
 function ensureConfigured(): boolean {
   const publicKey = process.env.VAPID_PUBLIC_KEY
   const privateKey = process.env.VAPID_PRIVATE_KEY
-  if (!publicKey || !privateKey) return false
+  // The rule is core's (platform-server/push); the two checks after it only narrow the types for
+  // setVapidDetails. The subject default lives there too, so a missing VAPID_SUBJECT cannot mean
+  // one address here and another in the digest.
+  if (!pushConfigured(process.env) || !publicKey || !privateKey) return false
   if (!configured) {
-    webpush.setVapidDetails(
-      process.env.VAPID_SUBJECT ?? 'mailto:hub@learning-hub.local',
-      publicKey,
-      privateKey,
-    )
+    setVapidDetails(vapidSubject(process.env), publicKey, privateKey)
     configured = true
   }
   return true
 }
 
+/** Whether the VAPID pair is present — the same rule the send path uses, stated once in core. */
 export function isPushConfigured(): boolean {
-  return Boolean(process.env.VAPID_PUBLIC_KEY && process.env.VAPID_PRIVATE_KEY)
+  return pushConfigured(process.env)
 }
 
 export interface PushPayload {
@@ -53,7 +59,7 @@ export async function sendPushToAll(
   let pruned = 0
   for (const sub of subs) {
     try {
-      await webpush.sendNotification(
+      await sendNotification(
         {
           endpoint: sub.endpoint,
           keys: sub.keys as { p256dh: string; auth: string },
@@ -63,12 +69,12 @@ export async function sendPushToAll(
       sent++
     } catch (err) {
       const status = (err as { statusCode?: number }).statusCode
-      if (status === 404 || status === 410) {
+      if (shouldPruneSubscription(status)) {
         deletePushSubscription(sub.endpoint)
         pruned++
       } else {
         console.warn(
-          `[push] delivery to ${sub.endpoint.slice(0, 48)}… failed:`,
+          `[push] delivery to ${sub.endpoint.slice(0, ENDPOINT_LOG_PREFIX)}… failed:`,
           (err as Error).message,
         )
       }

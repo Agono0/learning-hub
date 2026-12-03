@@ -90,7 +90,6 @@ export function ReflectiveEquilibriumStudio({
   const evaluation = useMemo(() => {
     const combinedState = {
       suiteId: suite.id,
-      activeAdjustments: {},
       resolvedTriadStrategies: resolvedStrategies,
       recordedPredictions: userPredictions.length > 0 ? userPredictions : suite.predictionBank,
     }

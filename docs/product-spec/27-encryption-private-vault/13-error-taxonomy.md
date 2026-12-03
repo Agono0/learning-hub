@@ -26,7 +26,7 @@ A crypto failure is a state, not a crash. These entries fix the codes, the sente
   - [ ] The count is asserted by a test.
 - **Test plan:** unit test on the mapping, catalog test on the count, manual script (trigger each code).
 - **Sources:** our design; `sync-crypto.ts` currently throws generic errors on decrypt failure, and this entry replaces that.
-- **Baseline:** `[ ]` decrypt failures throw untyped errors today.
+- **Baseline:** `[~]` BUILT: typed errors per module - `VaultCryptoError` (`packages/core/src/private-vault/vault-key.ts:42`), `KeyRingError` (`packages/core/src/private-vault/key-ring.ts:42`), `RecoveryKeyError` (`packages/core/src/private-vault/recovery-key.ts:20`), `ShredError` (`packages/core/src/private-vault/shred.ts:32`), `AtRestError` (`packages/core/src/private-vault/at-rest.ts:33`). NOT BUILT: one shared code set across them.
 - **Arabic and RTL:** The eight sentences are authored in Arabic and each fits two lines at 320 px.
 
 ### ENC-121 Locked is a state, not an error
@@ -54,7 +54,7 @@ A crypto failure is a state, not a crash. These entries fix the codes, the sente
   - [ ] Sync pauses and retries.
 - **Test plan:** unit test on the counters, manual script (lock and open a list).
 - **Sources:** our design.
-- **Baseline:** `[ ]` a locked read currently throws.
+- **Baseline:** `[ ]` NOT BUILT: locked is not a state. `vaultLockedState|lockedAsState` over both trees: 0. Control: `unlockInputAllowed` fires in `packages/core/src/platform-lock/attempts.ts:20`; nearest also `MAX_FAILED_ATTEMPTS = 5` (12).
 - **Arabic and RTL:** The banner uses a count with the Arabic plural form and one unlock label.
 
 ### ENC-122 A wrong key and a corrupt payload look the same to the person
@@ -82,7 +82,7 @@ A crypto failure is a state, not a crash. These entries fix the codes, the sente
   - [ ] The API body never distinguishes.
 - **Test plan:** unit tests on both paths, manual script (tamper a fixture and read the support screen).
 - **Sources:** our design; the distinction matters for support, and the rule that keeps it local follows the same reasoning as ENC-005.
-- **Baseline:** `[ ]` both paths currently throw the same generic error with no diagnostic.
+- **Baseline:** `[ ]` NOT BUILT: no shared message for a wrong key and a corrupt payload. Nearest is `VaultCryptoError` (`packages/core/src/private-vault/vault-key.ts:42`).
 - **Arabic and RTL:** The single sentence is Arabic and does not use the words key or passphrase separately.
 
 ### ENC-123 Unsupported version
@@ -110,7 +110,7 @@ A crypto failure is a state, not a crash. These entries fix the codes, the sente
   - [ ] Nothing is rewritten on refusal.
 - **Test plan:** unit tests per version case, manual script (hand-edit a fixture version).
 - **Sources:** our design; the version handling in `packages/core/src/sync-crypto.ts` is the code under change.
-- **Baseline:** `[ ]` the version check exists but throws a generic error.
+- **Baseline:** `[ ]` NOT BUILT: no version error for vault keys. `unsupported version|bad_version` over `packages/core/src/private-vault` and `packages/core/src/vault`: 0, while the same pattern fires elsewhere in the tree, at `packages/core/src/ambient/scene-codec.ts:140` and `packages/core/src/designer/config-migrations.ts:23`. Control: those two hits. Nearest in the vault is `checkParams` (`packages/core/src/private-vault/key-ring.ts:87`), which bounds parameters, not versions.
 - **Arabic and RTL:** The update message is one Arabic sentence with a two-word action.
 
 ### ENC-124 Missing device key
@@ -137,7 +137,7 @@ A crypto failure is a state, not a crash. These entries fix the codes, the sente
   - [ ] The state is recorded and not retried each launch.
 - **Test plan:** integration test with a cleared key store, manual script (revoke a device and open the app).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no distinct code for this state.
+- **Baseline:** `[ ]` NOT BUILT: no missing-device-key state. Nearest are the pairing states (`packages/core/src/device-discovery/types.ts:78`).
 - **Arabic and RTL:** The screen has two Arabic actions, each two words, and the two paths are described in one sentence each.
 
 ### ENC-125 Partial failure in a list
@@ -165,7 +165,7 @@ A crypto failure is a state, not a crash. These entries fix the codes, the sente
   - [ ] No telemetry for ids.
 - **Test plan:** unit test with a mixed fixture, manual script (corrupt one item and open the list).
 - **Sources:** our design.
-- **Baseline:** `[ ]` the list fails whole today.
+- **Baseline:** `[ ]` NOT BUILT: no partial failure for a list read. Nearest is `nextWriteStep` (`packages/core/src/platform-storage/quota.ts:116`).
 - **Arabic and RTL:** The summary row uses a count with the Arabic plural form and one retry label.
 
 ### ENC-126 Quota and storage failures
@@ -193,7 +193,7 @@ A crypto failure is a state, not a crash. These entries fix the codes, the sente
   - [ ] Recovery needs no restart.
 - **Test plan:** integration test with a filled storage fixture, manual script (fill the cache and write an item).
 - **Sources:** our design.
-- **Baseline:** `[ ]` quota failures surface as a generic storage error.
+- **Baseline:** `[~]` BUILT: `isStorageFullError` (`packages/core/src/platform-storage/quota.ts:98`), `QuotaLevel` (16), `preflightWrite` (80).
 - **Arabic and RTL:** The message lists three items with links, each label a short Arabic noun.
 
 ### ENC-127 The recovery-required state
@@ -221,7 +221,7 @@ A crypto failure is a state, not a crash. These entries fix the codes, the sente
   - [ ] Reset needs an explicit confirmation.
 - **Test plan:** integration test with an exhausted attempt limit, manual script (enter the state and recover).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no recovery-required state.
+- **Baseline:** `[ ]` NOT BUILT: no recovery-required state. Nearest are `RecoveryKeyError` (`packages/core/src/private-vault/recovery-key.ts:20`) and `rotateRecoveryKey` (`packages/core/src/private-vault/key-ring.ts:324`).
 - **Arabic and RTL:** The consequence sentence is one Arabic line with no condition words that soften it.
 
 ### ENC-128 Retrying an encrypted write
@@ -249,7 +249,7 @@ A crypto failure is a state, not a crash. These entries fix the codes, the sente
   - [ ] The id is backed up.
 - **Test plan:** unit test on the id path, integration test with a forced timeout.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no write id.
+- **Baseline:** `[~]` BUILT: `idempotencyKey` (`packages/core/src/platform-network/network.ts:232`), a stable key reused on every retry of one mutation. NOT BUILT: one for a vault write; nearest `nextWriteStep` (`packages/core/src/platform-storage/quota.ts:116`).
 - **Arabic and RTL:** No interface text.
 
 ### ENC-129 What an error must never contain
@@ -277,5 +277,5 @@ A crypto failure is a state, not a crash. These entries fix the codes, the sente
   - [ ] Crash reports are covered.
 - **Test plan:** the fuzz test in CI, manual script (trigger each error and inspect the log).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no error discipline today.
+- **Baseline:** `[~]` BUILT: never-contain rules exist elsewhere - `packages/core/src/design-systems/css.ts:28` and `packages/core/src/export/manifest.ts:75`. NOT BUILT: one for error text; nearest `packages/core/src/logging/scrub.ts`.
 - **Arabic and RTL:** No interface text.

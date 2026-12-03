@@ -29,7 +29,7 @@ A person is often in more than one workspace, and the vault must keep them apart
   - [ ] The distinct keys test exists.
 - **Test plan:** a two workspace fixture asserting distinct keys and no cross path, a cap test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no multi workspace vault support exists.
+- **Baseline:** `[ ]` no multi workspace vault support exists: `packages/core/src/vault/workspace-vaults.ts` is absent. Workspaces exist as a product concept (`workspaces` in `packages/db/src/schema.ts`) with no vault per workspace.
 - **Arabic and RTL:** Workspace names are shown as stored and each keeps its own direction.
 
 ### ENC-441 One key store, several vaults
@@ -59,7 +59,7 @@ A person is often in more than one workspace, and the vault must keep them apart
   - [ ] The removal test exists.
 - **Test plan:** a store fixture test with three workspaces, a clear simulation test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no key store per vault. `packages/core/src/private-vault/key-ring.ts` wraps one vault key in a passphrase and a recovery slot.
 - **Arabic and RTL:** The per workspace state text is Arabic with the workspace name as a proper noun.
 
 ### ENC-442 Search across workspaces
@@ -89,7 +89,7 @@ A person is often in more than one workspace, and the vault must keep them apart
   - [ ] Opening a result switches with the normal checks.
 - **Test plan:** a search scope test with one locked and one unlocked vault, a leak test for counts.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no vault search exists.
+- **Baseline:** `[ ]` no vault search exists, so there is no scope to search across.
 - **Arabic and RTL:** Result rows put the workspace name after the title and keep each name's direction.
 
 ### ENC-443 Switching between vaults
@@ -119,7 +119,7 @@ A person is often in more than one workspace, and the vault must keep them apart
   - [ ] The log records ids only.
 - **Test plan:** a switch test per default and setting, a clipboard isolation test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no switching between vaults.
 - **Arabic and RTL:** The lock state labels are short Arabic words.
 
 ### ENC-444 Storage and eviction across vaults
@@ -149,7 +149,7 @@ A person is often in more than one workspace, and the vault must keep them apart
   - [ ] The 5 percent rule is enforced.
 - **Test plan:** a two workspace storage fixture test, a cap test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no storage view and no eviction across vaults.
 - **Arabic and RTL:** Sizes use Arabic digits and workspace names keep their own direction.
 
 ### ENC-445 Removing one workspace from a device
@@ -179,7 +179,7 @@ A person is often in more than one workspace, and the vault must keep them apart
   - [ ] The record carries the id only.
 - **Test plan:** a three workspace removal test, a queue warning test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no path removes one workspace from a device.
 - **Arabic and RTL:** The two sentences are Arabic and name the action rather than the mechanism.
 
 ### ENC-446 A workspace the person has lost access to
@@ -209,7 +209,7 @@ A person is often in more than one workspace, and the vault must keep them apart
   - [ ] The record has no content.
 - **Test plan:** a removal fixture test with a queue, a re-add test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no state for a workspace the person has lost access to.
 - **Arabic and RTL:** The notice gives the dropped count in Arabic digits with the plural form.
 
 ### ENC-447 Vaults and the app switcher
@@ -239,7 +239,7 @@ A person is often in more than one workspace, and the vault must keep them apart
   - [ ] The capture test exists.
 - **Test plan:** a background and resume capture test per platform, a copy review of the limits line.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no privacy cover exists.
+- **Baseline:** `[ ]` no privacy cover exists: `packages/core/src/vault/privacy-cover.ts` is absent.
 - **Arabic and RTL:** The cover carries no text, so it is direction neutral.
 
 ### ENC-448 A person in two workspaces with the same item title
@@ -269,7 +269,7 @@ A person is often in more than one workspace, and the vault must keep them apart
   - [ ] The original stays put.
 - **Test plan:** a copy test across two vaults, a cross id refusal test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no copy across vaults.
 - **Arabic and RTL:** The destination picker lists workspace names as stored, each keeping its direction.
 
 ### ENC-449 What several vaults on one device cannot promise
@@ -299,5 +299,5 @@ A person is often in more than one workspace, and the vault must keep them apart
   - [ ] Security wins with a recorded decision.
 - **Test plan:** a copy review of the limits text, a workspace list render test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no multi-vault support, so none is qualified.
 - **Arabic and RTL:** Each limit is its own Arabic sentence so the list survives translation in order.
