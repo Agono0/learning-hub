@@ -34,7 +34,6 @@ import {
   RefreshCw,
   Send,
   Shield,
-  Star,
   Swords,
   Timer,
   UserCheck,
@@ -42,7 +41,6 @@ import {
   Zap,
 } from 'lucide-react'
 import { BOSS_ROSTER } from '@learning-hub/core/boss'
-import { LICENSES, type License } from '@learning-hub/core/online/license'
 import {
   type CommunityItem,
   type PartyRaidState,
@@ -55,6 +53,7 @@ import { ConnectionChip } from '@/components/online/ConnectionChip'
 import { createOpenJoiner } from '@/lib/room-join'
 import { roomErrorKey } from '@/lib/room-error'
 import { OnlineIdentityLabel } from '@/components/OnlineIdentityLabel'
+import { LibraryPublishPanel, LibraryRating, licenceLabel } from '@/components/online/LibraryPanels'
 import {
   Badge,
   Button,
@@ -1046,223 +1045,6 @@ function CommunityLibrarySection() {
           ))}
         </div>
       )}
-    </div>
-  )
-}
-
-/* ========================================================================= */
-/* 3b. Publishing to the library (licence, credit, one publish per request)  */
-/* ========================================================================= */
-
-const LICENSE_PLAIN: Readonly<Record<License, string>> = {
-  CC0: 'CC0 — anyone may reuse it, no credit needed',
-  'CC-BY-4.0': 'CC BY 4.0 — reuse with credit',
-  'CC-BY-SA-4.0': 'CC BY-SA 4.0 — reuse with credit, share alike',
-  ARR: 'All rights reserved — kept on this device only',
-}
-
-/** The licence an item carries, in the words a reader understands. */
-function licenceLabel(license: string | undefined): string {
-  if (!license) return 'Licence not stated'
-  return (LICENSES as readonly string[]).includes(license) ? license : 'Licence not stated'
-}
-
-interface PublishAnswer {
-  ok: boolean
-  error?: string
-  creditLine?: string | null
-  localDuplicate?: boolean
-  localOnly?: boolean
-  item?: { id: string }
-}
-
-function LibraryPublishPanel({ onPublished }: { onPublished: () => void }) {
-  const [type, setType] = useState<'deck' | 'course'>('deck')
-  const [title, setTitle] = useState('')
-  const [description, setDescription] = useState('')
-  const [tags, setTags] = useState('')
-  const [license, setLicense] = useState<License>('CC-BY-4.0')
-  const [notice, setNotice] = useState<{ tone: 'success' | 'danger'; text: string } | null>(null)
-
-  const publish = useMutation({
-    mutationFn: () =>
-      apiSend<PublishAnswer>('/api/online/library', 'POST', {
-        type,
-        title: title.trim(),
-        description: description.trim() || undefined,
-        tags: tags
-          .split(',')
-          .map((t) => t.trim())
-          .filter(Boolean),
-        shareString: `LH1_${type}_${Date.now()}`,
-        license,
-        timestamp: Date.now(),
-        nonce: crypto.randomUUID(),
-      }),
-    onSuccess: (data) => {
-      if (!data.ok) {
-        setNotice({ tone: 'danger', text: data.error ?? 'The publish was refused.' })
-        return
-      }
-      setNotice({
-        tone: 'success',
-        text: data.localDuplicate
-          ? 'Saved as a local copy. An all-rights item is never uploaded.'
-          : data.localOnly
-            ? 'Published on this device only: the library server could not be reached.'
-            : `Published${data.creditLine ? ` — ${data.creditLine}` : ''}.`,
-      })
-      setTitle('')
-      setDescription('')
-      setTags('')
-      onPublished()
-    },
-    onError: (error) => {
-      setNotice({
-        tone: 'danger',
-        text: error instanceof Error && error.message ? error.message : 'The publish failed.',
-      })
-    },
-  })
-
-  return (
-    <Panel className="space-y-4">
-      <div>
-        <h3 className="font-bold">Publish to the library</h3>
-        <p className="text-xs text-tertiary">
-          Say what licence it carries before it leaves this device. A remix keeps the credit line of
-          the item it came from.
-        </p>
-      </div>
-
-      <div className="grid gap-3 sm:grid-cols-2">
-        <TextField
-          label="Title"
-          value={title}
-          onChange={(e) => setTitle(e.target.value)}
-          placeholder="What the deck or course is about"
-        />
-        <SelectField
-          label="Type"
-          value={type}
-          onChange={(e) => setType(e.target.value as 'deck' | 'course')}
-        >
-          <option value="deck">Flashcard deck</option>
-          <option value="course">Course</option>
-        </SelectField>
-      </div>
-
-      <TextField
-        label="Description"
-        value={description}
-        onChange={(e) => setDescription(e.target.value)}
-        placeholder="One or two lines a reader can scan"
-      />
-      <TextField
-        label="Tags"
-        value={tags}
-        onChange={(e) => setTags(e.target.value)}
-        placeholder="psychology, memory"
-      />
-      <SelectField
-        label="Licence"
-        value={license}
-        onChange={(e) => setLicense(e.target.value as License)}
-      >
-        {LICENSES.map((value) => (
-          <option key={value} value={value}>
-            {LICENSE_PLAIN[value]}
-          </option>
-        ))}
-      </SelectField>
-
-      {notice && (
-        <Callout tone={notice.tone === 'success' ? 'success' : 'danger'} title="Publish">
-          {notice.text}
-        </Callout>
-      )}
-
-      <Button
-        variant="primary"
-        disabled={publish.isPending || title.trim().length === 0}
-        onClick={() => publish.mutate()}
-      >
-        <Plus className="h-4 w-4" /> {publish.isPending ? 'Publishing…' : 'Publish'}
-      </Button>
-    </Panel>
-  )
-}
-
-/* ========================================================================= */
-/* 3c. One rating per device key, with the score the library shows           */
-/* ========================================================================= */
-
-interface RatingAnswer {
-  ok: boolean
-  score: number
-  count: number
-  flagged?: boolean
-}
-
-function LibraryRating({
-  itemId,
-  authorKey,
-  installed,
-}: {
-  itemId: string
-  authorKey?: string
-  installed: boolean
-}) {
-  const qc = useQueryClient()
-  const [refusal, setRefusal] = useState<string | null>(null)
-
-  const ratingQuery = useQuery<RatingAnswer>({
-    queryKey: ['library-rating', itemId],
-    queryFn: () => apiGet(`/api/online/library/ratings?itemId=${encodeURIComponent(itemId)}`),
-  })
-
-  const rate = useMutation({
-    mutationFn: (value: number) =>
-      apiSend<RatingAnswer>('/api/online/library/ratings', 'POST', {
-        itemId,
-        value,
-        installed,
-        authorKey: authorKey ?? '',
-      }),
-    onSuccess: () => {
-      setRefusal(null)
-      void qc.invalidateQueries({ queryKey: ['library-rating', itemId] })
-    },
-    onError: (error) => {
-      setRefusal(error instanceof Error && error.message ? error.message : 'Rating not saved.')
-    },
-  })
-
-  const data = ratingQuery.data
-
-  return (
-    <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-tertiary">
-      <span>
-        {data && data.count > 0
-          ? `${data.score.toFixed(1)} out of 5 · ${data.count} rating${data.count === 1 ? '' : 's'}`
-          : 'Not rated yet'}
-      </span>
-      <span className="flex items-center gap-1">
-        {[1, 2, 3, 4, 5].map((value) => (
-          <button
-            key={value}
-            type="button"
-            aria-label={`Rate ${value} out of 5`}
-            title={installed ? `Rate ${value} out of 5` : 'Import the item before rating it'}
-            disabled={rate.isPending || !installed}
-            onClick={() => rate.mutate(value)}
-            className="rounded p-0.5 text-tertiary disabled:opacity-40"
-          >
-            <Star className="h-3.5 w-3.5" />
-          </button>
-        ))}
-      </span>
-      {refusal && <span className="text-xs text-status-danger-text">{refusal}</span>}
     </div>
   )
 }
