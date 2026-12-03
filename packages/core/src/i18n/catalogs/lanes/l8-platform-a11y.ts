@@ -251,17 +251,19 @@ export const en: Record<string, string> = {
   'exam.review.late': 'This answer arrived after the end and was not graded.',
   'exam.review.failed': 'The review did not load.',
   'exam.review.empty': 'This paper had no questions.',
-  'exam.review.practice': 'Practise {count} missed questions',
+  'exam.review.practice':
+    '{count, plural, one {Practise # missed question} other {Practise # missed questions}}',
   'exam.review.practiceNote':
     'These are the same cards in your review queue, so each answer is a real review.',
   'exam.review.practiceNone': 'None of the missed questions can be reviewed right now.',
   'exam.review.practiceUnavailable':
-    '{count} missed questions cannot be reviewed now: suspended or buried.',
+    '{count, plural, one {# missed question cannot be reviewed now: suspended or buried.} other {# missed questions cannot be reviewed now: suspended or buried.}}',
   'exam.review.practiceCapped':
     'The review queue takes {limit} cards at a time: this is the first {count} of {total}.',
-  'exam.review.practiceWrong': '{count} wrong',
-  'exam.review.practiceBlank': '{count} not answered',
-  'exam.review.practiceLate': '{count} answered too late',
+  'exam.review.practiceWrong': '{count, plural, one {# wrong} other {# wrong}}',
+  'exam.review.practiceBlank': '{count, plural, one {# not answered} other {# not answered}}',
+  'exam.review.practiceLate':
+    '{count, plural, one {# answered too late} other {# answered too late}}',
   'exam.history.profile': 'Paper',
   'exam.history.allProfiles': 'All papers',
   'exam.resume.title': 'Sittings you left open',
@@ -277,7 +279,7 @@ export const en: Record<string, string> = {
   'exam.resume.discardFailed': 'That sitting could not be discarded. It may already be closed.',
   'exam.insights.timeTitle': 'Where the time went',
   'exam.insights.timeCovered':
-    '{timed} of {total} questions carry a time: {recorded} of the {elapsed} the sitting lasted.',
+    '{timed} of {total, plural, one {# question} other {# questions}} with a recorded time: {recorded} of the {elapsed} the sitting lasted.',
   'exam.insights.timeCaveat':
     'Question times come from this device: the gap between a question appearing and your last save on it. Time away from the screen still counts as time on the question, and a question you never opened has no time.',
   'exam.insights.timeMissing':
@@ -292,7 +294,8 @@ export const en: Record<string, string> = {
   'exam.insights.slowest': 'Slowest questions',
   'exam.insights.changesTitle': 'Answers you changed',
   'exam.insights.changesNone': 'You did not change any answer after it was saved.',
-  'exam.insights.changesSummary': '{count} answers changed: {right} ended right, {wrong} wrong.',
+  'exam.insights.changesSummary':
+    '{count, plural, one {# answer changed} other {# answers changed}}: {right} ended right, {wrong} wrong.',
   'exam.insights.changesMissing': 'This sitting did not record answer changes.',
   'exam.insights.changesLimit':
     'Only the number of changes is kept, not what you changed from, so a change is never counted as a fix.',
@@ -306,8 +309,9 @@ export const en: Record<string, string> = {
   'exam.insights.deltaUnit': 'pts',
   'exam.insights.trendNoDelta': '-',
   'exam.insights.trendDrills':
-    '{count} drills left out of this trend: a drill is one section, not the paper.',
-  'exam.insights.trendTimed': '{count} sittings carry question times.',
+    '{count, plural, one {# drill left out of this trend: a drill is one section, not the paper.} other {# drills left out of this trend: a drill is one section, not the paper.}}',
+  'exam.insights.trendTimed':
+    '{count, plural, one {# sitting carries question times.} other {# sittings carry question times.}}',
   'exam.insights.now': 'Now',
   'exam.insights.sinceLast': 'Since last time',
   'exam.insights.weakest': 'lowest now',
@@ -562,17 +566,21 @@ export const ar: Record<string, string> = {
   'exam.review.late': 'وصلت هذه الإجابة بعد النهاية ولم تُحتسب.',
   'exam.review.failed': 'تعذّر تحميل المراجعة.',
   'exam.review.empty': 'لم تكن في هذه الورقة أسئلة.',
-  'exam.review.practice': 'تدرّب على {count} سؤالا أخطأت فيه',
+  'exam.review.practice':
+    '{count, plural, zero {تدرّب على الأسئلة المفقودة} one {تدرّب على سؤال واحد أخطأت فيه} two {تدرّب على سؤالين أخطأت فيهما} few {تدرّب على # أسئلة أخطأت فيها} many {تدرّب على # سؤالا أخطأت فيها} other {تدرّب على # سؤال أخطأت فيه}}',
   'exam.review.practiceNote':
-    'هذه البطاقات نفسها في قائمة مراجعتك، فكل إجابة مراجعة حقيقية.',
+    'هذه البطاقات نفسها في قائمة مراجعتك، فكل إجابة تُعد مراجعة فعلية.',
   'exam.review.practiceNone': 'لا يمكن مراجعة أي من الأسئلة المفقودة الآن.',
   'exam.review.practiceUnavailable':
-    '{count} من الأسئلة المفقودة لا يمكن مراجعتها الآن: موقوفة أو مدفونة.',
+    '{count, plural, zero {لا يمكن مراجعة أي من الأسئلة المفقودة الآن: موقوفة أو مدفونة.} one {سؤال مفقود واحد لا يمكن مراجعته الآن: موقوف أو مدفون.} two {سؤالان مفقودان لا يمكن مراجعتهما الآن: موقوفان أو مدفونان.} few {# أسئلة مفقودة لا يمكن مراجعتها الآن: موقوفة أو مدفونة.} many {# سؤالا مفقودا لا يمكن مراجعته الآن: موقوفة أو مدفونة.} other {# سؤال مفقود لا يمكن مراجعته الآن: موقوفة أو مدفونة.}}',
   'exam.review.practiceCapped':
     'قائمة المراجعة تقبل {limit} بطاقة في المرة: هذه أول {count} من {total}.',
-  'exam.review.practiceWrong': '{count} خاطئة',
-  'exam.review.practiceBlank': '{count} بلا إجابة',
-  'exam.review.practiceLate': '{count} إجابة متأخرة',
+  'exam.review.practiceWrong':
+    '{count, plural, zero {لا خاطئة} one {إجابة واحدة خاطئة} two {إجابتان خاطئتان} few {# إجابات خاطئة} many {# إجابة خاطئة} other {# إجابة خاطئة}}',
+  'exam.review.practiceBlank':
+    '{count, plural, zero {لا شيء بلا إجابة} one {سؤال واحد بلا إجابة} two {سؤالان بلا إجابة} few {# أسئلة بلا إجابة} many {# سؤالا بلا إجابة} other {# سؤال بلا إجابة}}',
+  'exam.review.practiceLate':
+    '{count, plural, zero {لا إجابات متأخرة} one {إجابة واحدة متأخرة} two {إجابتان متأخرتان} few {# إجابات متأخرة} many {# إجابة متأخرة} other {# إجابة متأخرة}}',
   'exam.history.profile': 'الورقة',
   'exam.history.allProfiles': 'كل الأوراق',
   'exam.resume.title': 'جلسات تركتها مفتوحة',
@@ -587,7 +595,7 @@ export const ar: Record<string, string> = {
   'exam.resume.discardFailed': 'تعذّر تجاهل هذه الجلسة. ربما أُغلقت بالفعل.',
   'exam.insights.timeTitle': 'أين ذهب الوقت',
   'exam.insights.timeCovered':
-    '{timed} من {total} سؤالا لها وقت مسجل: {recorded} من {elapsed} مدة الجلسة.',
+    '{timed} من {total, plural, zero {لا أسئلة} one {سؤال واحد} two {سؤالين} few {# أسئلة} many {# سؤالا} other {# سؤال}} بوقت مسجل: {recorded} من {elapsed} مدة الجلسة.',
   'exam.insights.timeCaveat':
     'أوقات الأسئلة من هذا الجهاز: الفرق بين ظهور السؤال وآخر حفظ لك عليه. الوقت بعيدا عن الشاشة يظل محسوبا على السؤال، والسؤال الذي لم تفتحه ليس له وقت.',
   'exam.insights.timeMissing':
@@ -602,10 +610,11 @@ export const ar: Record<string, string> = {
   'exam.insights.slowest': 'أبطأ الأسئلة',
   'exam.insights.changesTitle': 'إجابات غيرتها',
   'exam.insights.changesNone': 'لم تغير أي إجابة بعد حفظها.',
-  'exam.insights.changesSummary': '{count} إجابة تغيرت: {right} انتهت صحيحة و{wrong} خاطئة.',
+  'exam.insights.changesSummary':
+    '{count, plural, zero {لم تتغير أي إجابة} one {إجابة واحدة تغيرت} two {إجابتان تغيرتا} few {# إجابات تغيرت} many {# إجابة تغيرت} other {# إجابة تغيرت}}: {right} انتهت صحيحة و{wrong} خاطئة.',
   'exam.insights.changesMissing': 'لم تسجل هذه الجلسة تغييرات الإجابات.',
   'exam.insights.changesLimit':
-    'يُحفظ عدد التغييرات فقط، لا القيمة التي غيرت منها، لذلك لا يُحسب تغيير على أنه إصلاح.',
+    'يُحفظ عدد التغييرات فقط، لا القيمة التي غيرت منها، لذلك لا يُحسب التغيير إصلاحًا.',
   'exam.insights.trendTitle': 'هذه الورقة مع الوقت',
   'exam.insights.trendFirst': 'هذه أول جلسة مكتملة لهذه الورقة، لذلك لا يوجد ما يُقارن بعد.',
   'exam.insights.trendDelta':
@@ -614,8 +623,10 @@ export const ar: Record<string, string> = {
     'الرقم الرئيسي هو درجة الورقة كاملة في آخر جلستين، وليس متوسط صفوف الأقسام: القسم الأكثر أسئلة يزن أكثر، وكل رقم قسم مقرب وحده.',
   'exam.insights.deltaUnit': 'نقطة مئوية',
   'exam.insights.trendNoDelta': '-',
-  'exam.insights.trendDrills': '{count} تدريب مستبعد من هذا الاتجاه: التدريب قسم واحد وليس الورقة.',
-  'exam.insights.trendTimed': '{count} جلسة فيها أوقات أسئلة.',
+  'exam.insights.trendDrills':
+    '{count, plural, zero {لا تدريبات مستبعدة من هذا الاتجاه: التدريب قسم واحد وليس الورقة.} one {تدريب واحد مستبعد من هذا الاتجاه: التدريب قسم واحد وليس الورقة.} two {تدريبان مستبعدان من هذا الاتجاه: التدريب قسم واحد وليس الورقة.} few {# تدريبات مستبعدة من هذا الاتجاه: التدريب قسم واحد وليس الورقة.} many {# تدريبا مستبعدا من هذا الاتجاه: التدريب قسم واحد وليس الورقة.} other {# تدريب مستبعد من هذا الاتجاه: التدريب قسم واحد وليس الورقة.}}',
+  'exam.insights.trendTimed':
+    '{count, plural, zero {لا جلسات فيها أوقات أسئلة.} one {جلسة واحدة فيها أوقات أسئلة.} two {جلستان فيهما أوقات أسئلة.} few {# جلسات فيها أوقات أسئلة.} many {# جلسة فيها أوقات أسئلة.} other {# جلسة فيها أوقات أسئلة.}}',
   'exam.insights.now': 'الآن',
   'exam.insights.sinceLast': 'منذ المرة السابقة',
   'exam.insights.weakest': 'الأدنى الآن',

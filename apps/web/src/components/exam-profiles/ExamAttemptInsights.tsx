@@ -228,9 +228,13 @@ export function ChangesPanel({ changes, t }: { changes: AnswerChangeSummary; t: 
 function TrendSectionRow({ section, name, t }: { section: SectionTrend; name: string; t: T }) {
   return (
     <tr data-testid="exam-trend-section" data-section={section.id}>
-      <td className="py-1 pe-3" dir="auto">
-        {name}
-        {section.weakest ? ` · ${t('exam.insights.weakest')}` : ''}
+      <td className="py-1 pe-3">
+        <bdi>{name}</bdi>
+        {section.weakest && (
+          <span className="ms-2 rounded-full border border-subtle px-1.5 py-0.5 text-[11px] font-normal text-tertiary">
+            {t('exam.insights.weakest')}
+          </span>
+        )}
       </td>
       <td className="py-1 pe-3 tabular-nums">
         {section.latest === null ? '-' : isolateNumber(percent(section.latest))}

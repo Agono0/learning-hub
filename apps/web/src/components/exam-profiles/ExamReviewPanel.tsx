@@ -29,6 +29,25 @@ interface ReviewPractice {
   unavailable: Array<{ cardId: number; reason: 'missing' | 'suspended' | 'buried' }>
 }
 
+/**
+ * Accepted spellings that differ only by a trailing full stop read as the same
+ * answer printed twice, so they are compared after trimming, dropping trailing
+ * punctuation and folding case, and the first spelling is kept.
+ */
+function distinctAccepted(accepted: readonly string[]): string[] {
+  const seen = new Set<string>()
+  const kept: string[] = []
+  for (const value of accepted) {
+    const trimmed = value.trim()
+    if (trimmed === '') continue
+    const key = trimmed.replace(/[\s.!?؟,،:;]+$/u, '').toLocaleLowerCase()
+    if (seen.has(key)) continue
+    seen.add(key)
+    kept.push(trimmed)
+  }
+  return kept
+}
+
 /** `?cardIds=` for the review queue: the missed cards, in the order they were asked. */
 function practiceHref(cardIds: readonly number[]): string {
   return `/review?cardIds=${cardIds.join(',')}`
@@ -90,7 +109,7 @@ export function ReviewLineView({
           <div className="flex gap-2">
             <dt className="w-24 shrink-0 text-xs text-tertiary">{t('exam.review.accepted')}</dt>
             <dd dir="auto" className="font-semibold">
-              {line.accepted.join(' / ')}
+              {distinctAccepted(line.accepted).join(' / ')}
             </dd>
           </div>
         </dl>
