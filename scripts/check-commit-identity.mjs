@@ -55,7 +55,8 @@ export function identityProblem(identity) {
   if (identity.email !== REQUIRED.email) wrong.push({ field: 'user.email', set: identity.email })
   if (wrong.length === 0) return null
   const lines = wrong.map(
-    (w) => `  ${w.field} is ${JSON.stringify(w.set ?? '')}, must be ${JSON.stringify(REQUIRED[w.field === 'user.name' ? 'name' : 'email'])}`,
+    (w) =>
+      `  ${w.field} is ${JSON.stringify(w.set ?? '')}, must be ${JSON.stringify(REQUIRED[w.field === 'user.name' ? 'name' : 'email'])}`,
   )
   return [
     'This clone does not carry the repo commit identity, so a commit here would be authored by a name that does not exist.',
@@ -169,7 +170,9 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
       process.exit(1)
     }
     if (wrong.length === 0) {
-      console.log(`commit identity: every commit in ${range} carries ${REQUIRED.name} <${REQUIRED.email}>`)
+      console.log(
+        `commit identity: every commit in ${range} carries ${REQUIRED.name} <${REQUIRED.email}>`,
+      )
       process.exit(0)
     }
     console.error(

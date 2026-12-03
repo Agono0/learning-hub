@@ -81,7 +81,9 @@ export function takeArgs(argv) {
 function main() {
   const { paths, minPass } = takeArgs(process.argv.slice(2))
   if (minPass === null) {
-    console.error('run-node-tests: --min-pass <n> is required: the floor is a measured count the caller states, not a default')
+    console.error(
+      'run-node-tests: --min-pass <n> is required: the floor is a measured count the caller states, not a default',
+    )
     process.exit(2)
   }
   if (paths.length === 0) {
@@ -95,7 +97,9 @@ function main() {
   const missing = missingPaths(paths)
   if (missing.length > 0) {
     console.error(`run-node-tests: ${verdict({ missing }).message}`)
-    console.error('A gate that lists a missing file runs less than it claims and still exits 0, so this fails instead.')
+    console.error(
+      'A gate that lists a missing file runs less than it claims and still exits 0, so this fails instead.',
+    )
     process.exit(1)
   }
 
@@ -112,7 +116,9 @@ function main() {
   const { pass, fail } = parseTap(output)
   const decision = verdict({ pass, fail, minPass })
   // The TAP summary lines, so a reader sees the numbers the verdict came from without opening TAP.
-  for (const line of output.split('\n').filter((l) => /^# (tests|pass|fail|cancelled|skipped|todo)/.test(l))) {
+  for (const line of output
+    .split('\n')
+    .filter((l) => /^# (tests|pass|fail|cancelled|skipped|todo)/.test(l))) {
     console.log(line)
   }
   if (run.error) {

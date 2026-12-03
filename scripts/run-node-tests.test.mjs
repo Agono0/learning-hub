@@ -35,7 +35,10 @@ function emptiedTestFile(dir, name) {
 }
 
 test('missingPaths names the listed paths that are not on disk', () => {
-  assert.deepEqual(missingPaths(['/tmp/definitely-here', '/tmp/nope-xyz'], (p) => p !== '/tmp/nope-xyz'), ['/tmp/nope-xyz'])
+  assert.deepEqual(
+    missingPaths(['/tmp/definitely-here', '/tmp/nope-xyz'], (p) => p !== '/tmp/nope-xyz'),
+    ['/tmp/nope-xyz'],
+  )
 })
 
 test('parseTap reads the counts, and NaN when a line is absent', () => {
@@ -55,7 +58,10 @@ test('verdict fails a missing path, a low count, a failure and an unmeasured run
 
 test('takeArgs requires the floor: no default, and no environment variable is consulted', () => {
   assert.equal(takeArgs(['a.test.mjs']).minPass, null)
-  assert.deepEqual(takeArgs(['--min-pass', '7', 'a.test.mjs']), { paths: ['a.test.mjs'], minPass: 7 })
+  assert.deepEqual(takeArgs(['--min-pass', '7', 'a.test.mjs']), {
+    paths: ['a.test.mjs'],
+    minPass: 7,
+  })
   assert.equal(takeArgs(['--min-pass', 'lots', 'a.test.mjs']).minPass, null)
 })
 
@@ -70,7 +76,9 @@ test('a listed path that does not exist fails the run, where node --test alone w
   const bare = spawnSync(process.execPath, ['--test', real, gone], { env })
   assert.equal(bare.status, 0)
 
-  const run = spawnSync(process.execPath, [RUNNER, '--min-pass', '1', real, gone], { encoding: 'utf8' })
+  const run = spawnSync(process.execPath, [RUNNER, '--min-pass', '1', real, gone], {
+    encoding: 'utf8',
+  })
   assert.equal(run.status, 1)
   assert.match(run.stderr, /listed test file\(s\) do not exist/)
 })
@@ -103,7 +111,9 @@ test('an emptied file is caught by the floor, not by the exit code', () => {
   const bare = spawnSync(process.execPath, ['--test', real, emptied], { env, encoding: 'utf8' })
   assert.equal(bare.status, 0, 'node counts the empty file as one pass, which is the phantom')
 
-  const run = spawnSync(process.execPath, [RUNNER, '--min-pass', '3', real, emptied], { encoding: 'utf8' })
+  const run = spawnSync(process.execPath, [RUNNER, '--min-pass', '3', real, emptied], {
+    encoding: 'utf8',
+  })
   assert.equal(run.status, 1)
   assert.match(run.stderr, /under the floor of 3/)
 })
@@ -127,7 +137,13 @@ test('no environment variable lowers the floor', () => {
   const real = realTestFile(dir, 'real.test.mjs', 1)
   const run = spawnSync(process.execPath, [RUNNER, '--min-pass', '5', real], {
     encoding: 'utf8',
-    env: { ...process.env, RUN_NODE_TESTS_MIN_PASS: '0', LH_MIN_PASS: '0', MIN_PASS: '0', LH_ALLOW_ANY_IDENTITY: '1' },
+    env: {
+      ...process.env,
+      RUN_NODE_TESTS_MIN_PASS: '0',
+      LH_MIN_PASS: '0',
+      MIN_PASS: '0',
+      LH_ALLOW_ANY_IDENTITY: '1',
+    },
   })
   assert.equal(run.status, 1)
   assert.match(run.stderr, /under the floor of 5/)

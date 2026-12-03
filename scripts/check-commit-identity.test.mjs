@@ -10,7 +10,13 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { ENV_VARS, REQUIRED, identityProblem, identitySource, parseIdent } from './check-commit-identity.mjs'
+import {
+  ENV_VARS,
+  REQUIRED,
+  identityProblem,
+  identitySource,
+  parseIdent,
+} from './check-commit-identity.mjs'
 
 const script = fileURLToPath(new URL('./check-commit-identity.mjs', import.meta.url))
 
