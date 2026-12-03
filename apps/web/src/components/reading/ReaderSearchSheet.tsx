@@ -8,7 +8,7 @@
  * a failed search with a retry, and a count that is the true total even when the list is shorter. Every word is a
  * catalog key; the snippet is the book's text and is laid out by its own direction, not the interface's.
  */
-import { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import type { BookDirection, BookSearchResult } from '@learning-hub/core'
 import { apiGet } from '@/lib/transport'
 import { Sheet } from '@/ui'

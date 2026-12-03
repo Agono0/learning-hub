@@ -433,6 +433,17 @@ export const SETTINGS_REGISTRY = defineRegistry([
     apply: 'live',
   },
   {
+    id: 'voice.speech-consent',
+    section: 'study',
+    labelKey: 'capture.dictation.consentTitle',
+    descriptionKey: 'capture.dictation.consentBody',
+    type: 'enum',
+    options: ['unasked', 'granted', 'declined'],
+    default: 'unasked',
+    scope: 'device',
+    apply: 'live',
+  },
+  {
     id: 'language.locale',
     section: 'language',
     labelKey: 'settings.language.locale.label',
