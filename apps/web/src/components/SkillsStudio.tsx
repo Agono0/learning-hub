@@ -40,6 +40,7 @@ import {
 } from '@learning-hub/core/skills'
 import { apiGet, apiSend } from '@/lib/transport'
 import { Badge, Button, Callout, IconButton, Markdown, Panel, SkillsHUD } from '@/ui'
+import { MathText } from '@/ui/MathText'
 
 const CATEGORIES: Array<{ id: 'all' | SkillCategory; label: string }> = [
   { id: 'all', label: 'All Skills' },
@@ -633,13 +634,13 @@ export function SkillsStudio() {
                         <span className="text-[10px] text-indigo-400 font-mono uppercase block">
                           Question (Front):
                         </span>
-                        {card.front}
+                        <MathText text={card.front} />
                       </div>
                       <div className="text-xs text-neutral-300 border-t border-white/5 pt-2">
                         <span className="text-[10px] text-status-success-text font-mono uppercase block">
                           Answer (Back):
                         </span>
-                        {card.back}
+                        <MathText text={card.back} />
                       </div>
                     </div>
                   ))}

@@ -38,6 +38,7 @@ import {
   Sliders,
   Sparkles,
 } from 'lucide-react'
+import { MathText } from '@/ui/MathText'
 
 export function AnchoredInstructionStudio() {
   const [selectedCaseId, setSelectedCaseId] = useState<string>(CANONICAL_MACROCONTEXT_CASES[0]!.id)
@@ -595,9 +596,11 @@ export function AnchoredInstructionStudio() {
                             <Badge tone="neutral">Card {idx + 1}</Badge>
                             <Badge tone="cyan">{card.cardType}</Badge>
                           </div>
-                          <p className="text-strong font-medium text-[11px]">{card.front}</p>
+                          <p className="text-strong font-medium text-[11px]">
+                            <MathText text={card.front} />
+                          </p>
                           <p className="text-secondary text-[11px] leading-snug whitespace-pre-line border-t border-neutral-200 dark:border-(--hub-border) pt-1">
-                            {card.back}
+                            <MathText text={card.back} />
                           </p>
                         </div>
                       ))}

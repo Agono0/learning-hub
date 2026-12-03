@@ -23,6 +23,7 @@ import { IconButton, PageHeader } from '@/ui'
 import { queryKeys } from '@/lib/query-keys'
 import { ClayIn, Reveal, staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
+import { MathText } from '@/ui/MathText'
 
 interface Msg {
   role: 'user' | 'assistant'
@@ -511,8 +512,12 @@ export default function TutorPage() {
                           key={i}
                           className="rounded-lg border border-neutral-200 p-2 text-xs dark:border-(--hub-border)"
                         >
-                          <span className="block font-medium">{c.front}</span>
-                          <span className="text-tertiary">{c.back}</span>
+                          <span className="block font-medium">
+                            <MathText text={c.front} />
+                          </span>
+                          <span className="text-tertiary">
+                            <MathText text={c.back} />
+                          </span>
                         </div>
                       ))}
                     </div>

@@ -30,6 +30,7 @@ import {
   SlidersHorizontal,
   Sparkles,
 } from 'lucide-react'
+import { MathText } from '@/ui/MathText'
 
 export function ComplexProblemSolvingStudio() {
   const scenarios = useMemo(() => listMicroWorldScenarios(), [])
@@ -497,8 +498,12 @@ export function ComplexProblemSolvingStudio() {
                       key={card.id}
                       className="p-2.5 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-1"
                     >
-                      <div className="text-xs font-semibold text-strong">{card.front}</div>
-                      <div className="text-[11px] text-secondary leading-normal">{card.back}</div>
+                      <div className="text-xs font-semibold text-strong">
+                        <MathText text={card.front} />
+                      </div>
+                      <div className="text-[11px] text-secondary leading-normal">
+                        <MathText text={card.back} />
+                      </div>
                     </div>
                   ))}
                 </div>

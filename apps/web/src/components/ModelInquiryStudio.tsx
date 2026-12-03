@@ -30,6 +30,7 @@ import {
   Telescope,
   TrendingUp,
 } from 'lucide-react'
+import { MathText } from '@/ui/MathText'
 
 export function ModelInquiryStudio() {
   const [activeScenario, setActiveScenario] = useState<GedankenScenario>(GEDANKEN_SCENARIOS[0]!)
@@ -784,10 +785,12 @@ export function ModelInquiryStudio() {
                       </span>
                     </div>
 
-                    <div className="text-xs font-semibold text-strong">{card.front}</div>
+                    <div className="text-xs font-semibold text-strong">
+                      <MathText text={card.front} />
+                    </div>
 
                     <div className="p-2.5 rounded bg-[var(--bg-subtle)] text-xs text-secondary leading-relaxed border border-[var(--border-subtle)]">
-                      {card.back}
+                      <MathText text={card.back} />
                     </div>
 
                     <div className="flex flex-wrap gap-1 pt-1">

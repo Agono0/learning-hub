@@ -16,6 +16,7 @@ import { Badge } from './Feedback'
 import { StatCard } from './StatCard'
 import { cx } from './cx'
 import { MotionSurface } from '@/motion'
+import { MathText } from '@/ui/MathText'
 
 export interface FeynmanExplanationCardProps {
   report: FeynmanDiagnosticReport
@@ -222,7 +223,9 @@ export function FeynmanExplanationCard({
                 className="panel-inset flex items-center justify-between gap-3 p-2.5 text-xs"
               >
                 <div className="min-w-0 flex-1 space-y-0.5">
-                  <p className="font-medium text-neutral-800 dark:text-neutral-200">{card.front}</p>
+                  <p className="font-medium text-neutral-800 dark:text-neutral-200">
+                    <MathText text={card.front} />
+                  </p>
                   <p className="truncate text-tertiary dark:text-faint">{card.reason}</p>
                 </div>
                 <button

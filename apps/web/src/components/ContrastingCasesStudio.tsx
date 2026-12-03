@@ -39,6 +39,7 @@ import {
   Sliders,
   Sparkles,
 } from 'lucide-react'
+import { MathText } from '@/ui/MathText'
 
 export function ContrastingCasesStudio() {
   const [selectedSetId, setSelectedSetId] = useState<string>(CANONICAL_CONTRASTING_SETS[0]!.id)
@@ -617,8 +618,12 @@ export function ContrastingCasesStudio() {
                           S: {card.fsrsParameters.stability}d | D: {card.fsrsParameters.difficulty}
                         </span>
                       </div>
-                      <p className="text-strong font-medium line-clamp-2">{card.front}</p>
-                      <p className="text-secondary text-[11px] line-clamp-2">{card.back}</p>
+                      <p className="text-strong font-medium line-clamp-2">
+                        <MathText text={card.front} />
+                      </p>
+                      <p className="text-secondary text-[11px] line-clamp-2">
+                        <MathText text={card.back} />
+                      </p>
                     </div>
                   ))}
                 </div>

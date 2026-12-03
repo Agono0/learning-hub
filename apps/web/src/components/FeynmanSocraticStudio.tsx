@@ -34,6 +34,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { hapticLight, hapticMedium } from '@/platform/haptics'
 import { Badge } from '@/ui/Feedback'
 import { cx } from '@/ui/cx'
+import { MathText } from '@/ui/MathText'
 
 export interface FeynmanSocraticStudioProps {
   initialConcept?: string
@@ -525,10 +526,12 @@ export function FeynmanSocraticStudio({
                       </span>
                     </div>
                     <div className="text-xs font-medium text-neutral-900 dark:text-neutral-100">
-                      {card.front}
+                      <MathText text={card.front} />
                     </div>
                     <div className="text-[11px] font-semibold text-faint pt-1">Back (Canon)</div>
-                    <div className="text-xs text-neutral-700 dark:text-secondary">{card.back}</div>
+                    <div className="text-xs text-neutral-700 dark:text-secondary">
+                      <MathText text={card.back} />
+                    </div>
                   </div>
 
                   <div className="flex items-center justify-between pt-2 border-t border-neutral-200/60 dark:border-neutral-700/40">

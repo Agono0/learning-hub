@@ -63,6 +63,7 @@ import { apiGet, apiSend } from '@/lib/transport'
 import { FadedScaffoldingHUD } from '../ui/FadedScaffoldingHUD'
 import { getSharedAudioContext } from '../lib/audio-graph'
 import { hapticHeavy, hapticLight, hapticMedium, hapticWarning } from '../platform/haptics'
+import { MathText } from '@/ui/MathText'
 
 export type StudioTab = 'derivation' | 'self_explanation' | 'erroneous_crucible' | 'fsrs_export'
 
@@ -1415,13 +1416,15 @@ export function WorkedExampleStudio({
 
                     <div className="rounded-xl border border-white/5 bg-slate-950/80 p-3 text-xs text-slate-300">
                       <strong>Card Front:</strong>
-                      <p className="mt-1 text-[11px] text-faint line-clamp-3">{card.front}</p>
+                      <p className="mt-1 text-[11px] text-faint line-clamp-3">
+                        <MathText text={card.front} />
+                      </p>
                     </div>
 
                     <div className="rounded-xl border border-white/5 bg-slate-950/80 p-3 text-xs text-slate-300">
                       <strong>Card Back:</strong>
                       <p className="mt-1 text-[11px] text-status-success-text/90 line-clamp-3">
-                        {card.back}
+                        <MathText text={card.back} />
                       </p>
                     </div>
                   </div>

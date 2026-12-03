@@ -29,6 +29,7 @@ import {
   ChevronRight,
   CheckCircle2,
 } from 'lucide-react'
+import { MathText } from '@/ui/MathText'
 
 export function CollaborativeScriptsStudio() {
   const [selectedScenarioId, setSelectedScenarioId] = useState<string>(
@@ -638,9 +639,11 @@ export function CollaborativeScriptsStudio() {
                           S: {card.fsrsParameters.stability}d · D: {card.fsrsParameters.difficulty}
                         </span>
                       </div>
-                      <p className="text-strong font-medium whitespace-pre-line">{card.front}</p>
+                      <p className="text-strong font-medium whitespace-pre-line">
+                        <MathText text={card.front} />
+                      </p>
                       <p className="text-secondary whitespace-pre-line pt-1 border-t border-neutral-200 dark:border-(--hub-border)">
-                        {card.back}
+                        <MathText text={card.back} />
                       </p>
                     </div>
                   ))}
