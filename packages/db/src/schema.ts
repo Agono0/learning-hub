@@ -10601,3 +10601,78 @@ export const syncEvents = table(
 )
 export type SyncEventRow = typeof syncEvents.$inferSelect
 // ==== end lane L26 / spec 26 discovery additions ===============================
+
+// ==== lane L11b / spec 04 publish-to-web (migration 427) =======================
+/**
+ * Published pages (migration 427, spec 04 PGS-290 to PGS-295): one row per page that has ever been
+ * published. A taken down row keeps its token hash, so turning publish back on restores the same
+ * address and an address is never handed to a second page. The address itself is never stored.
+ * Device-local: these rows describe this install's public surface, so the table is on the sync and
+ * backup skip lists (see sync.ts and backup.ts).
+ */
+export const publishedPages = table(
+  'published_pages',
+  {
+    pageId: text('page_id').primaryKey(),
+    workspaceId: text('workspace_id').notNull(),
+    /** SHA-256 of the address token; the token is only ever known to the response that made it. */
+    tokenHash: text('token_hash').notNull(),
+    includeChildren: integer('include_children', { mode: 'boolean' }).notNull().default(false),
+    searchIndex: integer('search_index', { mode: 'boolean' }).notNull().default(false),
+    /** Page properties a visitor may see, as a JSON array of property names. */
+    visibleProperties: text('visible_properties', { mode: 'json' })
+      .$type<string[]>()
+      .notNull()
+      .default([]),
+    /** The page whose "children publish too" created this row, or null for a page published itself. */
+    parentPublication: text('parent_publication'),
+    publishedBy: text('published_by').notNull(),
+    publishedAt: integer('published_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+    expiresAt: integer('expires_at'),
+    revokedAt: integer('revoked_at'),
+    revokedBy: text('revoked_by'),
+    revokedReason: text('revoked_reason'),
+    reminderSentAt: integer('reminder_sent_at'),
+  },
+  (t) => [
+    uniqueIndex('published_pages_token_hash_uq').on(t.tokenHash),
+    index('published_pages_workspace_idx').on(t.workspaceId, t.revokedAt),
+    index('published_pages_parent_idx').on(t.parentPublication),
+  ],
+)
+export type PublishedPageRow = typeof publishedPages.$inferSelect
+
+/**
+ * Retired addresses (migration 427, PGS-290 rule 6): a regenerate writes the old token hash here
+ * before the new one is used, so a retired address can never come back on another page.
+ */
+export const publishedPageTokens = table('published_page_tokens', {
+  tokenHash: text('token_hash').primaryKey(),
+  pageId: text('page_id').notNull(),
+  retiredAt: integer('retired_at').notNull(),
+})
+export type PublishedPageTokenRow = typeof publishedPageTokens.$inferSelect
+
+/**
+ * Visitor reports about a published page (migration 427, PGS-294 rule 8), keyed by a non-reversible
+ * reporter key rather than an address, so a report never stores who the visitor was.
+ */
+export const pageReports = table(
+  'page_reports',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    pageId: text('page_id').notNull(),
+    tokenHash: text('token_hash').notNull(),
+    reason: text('reason').notNull(),
+    detail: text('detail'),
+    reporterKey: text('reporter_key').notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    index('page_reports_token_time_idx').on(t.tokenHash, t.createdAt),
+    index('page_reports_page_idx').on(t.pageId),
+  ],
+)
+export type PageReportRow = typeof pageReports.$inferSelect
+// ==== end lane L11b / spec 04 publish-to-web ===================================

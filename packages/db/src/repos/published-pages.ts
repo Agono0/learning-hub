@@ -352,8 +352,14 @@ export function recordPageReport(
     .run()
 }
 
-/** How many reports this reporter sent about this address since `sinceMs` (PGS-294 rule 8). */
-export function countRecentReports(
+/**
+ * How many reports this reporter sent about this address since `sinceMs` (PGS-294 rule 8).
+ *
+ * Named for the page, not just the reporter: `repos/card-reports.ts` already exports a
+ * `countRecentReports` for card reports, and two same-named exports in one barrel is a TS2308
+ * ambiguity that the public report route cannot resolve.
+ */
+export function countRecentPageReports(
   input: { token: string; reporterKey: string; sinceMs: number },
   db: LearningHubDB = getDb(),
 ): number {

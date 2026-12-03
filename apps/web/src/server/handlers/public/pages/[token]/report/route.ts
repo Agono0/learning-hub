@@ -12,7 +12,7 @@
  */
 import { z } from 'zod'
 import {
-  countRecentReports,
+  countRecentPageReports,
   countRecentReportsForToken,
   countRecentReportsFromReporter,
   expirePublishedPages,
@@ -81,7 +81,7 @@ export const POST = withRoute(async (req: Request, ctx: TokenContext) => {
   const since = now - REPORT_WINDOW_MS
   const reportKey = reporterKey(publicReportKey(), key)
   const fromAddress = countRecentReportsFromReporter({ reporterKey: reportKey, sinceMs: since })
-  const fromAddressAboutPage = countRecentReports({
+  const fromAddressAboutPage = countRecentPageReports({
     token,
     reporterKey: reportKey,
     sinceMs: since,
