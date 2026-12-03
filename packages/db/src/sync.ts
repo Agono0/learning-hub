@@ -576,6 +576,7 @@ export function computeRecordNaturalKey(
       return `hl:${str(row['highlight_key'])}`
     case 'reading_bookmarks':
       return `bm:${str(row['bookmark_key'])}`
+    case 'reading_doc_positions':
     case 'reading_positions':
       return `rp:${str(row['document_id'])}:${str(row['actor_id'])}`
     case 'pdf_pages':

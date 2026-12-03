@@ -5501,6 +5501,45 @@ export const searchIndexState = table('search_index_state', {
   lastError: text('last_error'),
 })
 export type SearchIndexStateRow = typeof searchIndexState.$inferSelect
+export const pageGrantChanges = table('page_grant_changes', {
+  id: text('id').primaryKey(),
+  pageId: text('page_id').notNull(),
+  principalId: text('principal_id').notNull(),
+  actorId: text('actor_id').notNull(),
+  kind: text('kind').$type<'extended' | 'ended'>().notNull(),
+  oldEnd: integer('old_end'),
+  newEnd: integer('new_end'),
+  at: integer('at').notNull(),
+})
+
+export type PageGrantChangeRow = typeof pageGrantChanges.$inferSelect
+
+export const pageSeenState = table(
+  'page_seen_state',
+  {
+    pageId: text('page_id').notNull(),
+    principalId: text('principal_id').notNull(),
+    seenAt: integer('seen_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.pageId, t.principalId] })],
+)
+
+export type PageSeenStateRow = typeof pageSeenState.$inferSelect
+
+export const pageBlockEdits = table(
+  'page_block_edits',
+  {
+    id: text('id').primaryKey(),
+    pageId: text('page_id').notNull(),
+    blockId: text('block_id').notNull(),
+    principalId: text('principal_id').notNull(),
+    at: integer('at').notNull(),
+  },
+  (t) => [index('page_block_edits_page_idx').on(t.pageId, t.at)],
+)
+
+export type PageBlockEditRow = typeof pageBlockEdits.$inferSelect
 
 export const pageShareGrants = table(
   'page_share_grants',
@@ -5521,7 +5560,10 @@ export const pageShareGrants = table(
     effect: text('effect').$type<'allow' | 'deny'>().notNull().default('allow'),
     /** 'user' or 'group'. Only 'user' is written today; PRM-008 has no group table yet. */
     principalKind: text('principal_kind').$type<'user' | 'group'>().notNull().default('user'),
-    /** Absolute epoch ms, or null for no expiry. An expired row is ignored at read (PRM-004 rule 6). */
+    /**
+     * Absolute epoch ms, or null for a permanent grant. An expired row is ignored at read
+     * (PRM-004 rule 6); a grant that ends on its own carries the epoch ms it ends at (COL-1170).
+     */
     expiresAt: integer('expires_at'),
     createdAt: integer('created_at').notNull(),
   },
@@ -9008,9 +9050,9 @@ export const readerHighlights = table(
 )
 export type ReaderHighlightRow = typeof readerHighlights.$inferSelect
 
-/** Reading positions (migration 388, spec 18/02): where each reader stopped in a document, page plus fraction. */
+/** Reading positions (migration 530; 388 assumed a table 155 had already made differently, spec 18/02): where each reader stopped in a document, page plus fraction. */
 export const readingPositions = table(
-  'reading_positions',
+  'reading_doc_positions',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
     documentId: integer('document_id').notNull(),
@@ -9022,8 +9064,8 @@ export const readingPositions = table(
     updatedAt: text('updated_at').notNull(),
   },
   (t) => [
-    uniqueIndex('reading_positions_doc_actor_uq').on(t.documentId, t.actorId),
-    index('reading_positions_updated_idx').on(t.actorId, t.updatedAt),
+    uniqueIndex('reading_doc_positions_doc_actor_uq').on(t.documentId, t.actorId),
+    index('reading_doc_positions_actor_updated_idx').on(t.actorId, t.updatedAt),
   ],
 )
 export type ReadingPositionRow = typeof readingPositions.$inferSelect
