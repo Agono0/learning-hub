@@ -195,6 +195,14 @@ Evidence levels, kept apart:
 
 Spec boxes are ticked in the spec branch (`docs/product-spec-1`) when an implementation PR for them merges. See the 2026-11-30 snapshot above for what the counts do not measure. Counts of ticked boxes per folder are regenerated in `docs/product-spec/99-traceability.md`.
 
+## Claims from implementer H (lh-impl-8), 2026-12-03, second claim
+
+- CAL-027 Week numbering display (folder 25, rule 1 and rule 3, the week-start part): claimed by implementer H (lh-impl-8), in a draft PR. Scope: the pure week-number module `packages/core/src/calendar-week-numbers.ts` (ISO and week-start numbering) and its unit tests. Not in scope and still open: the week-number toggle in month and week views, the rendering with FMT-001 digits, and the Arabic digit check. Baseline stays `not built` until the toggle lands.
+
+## Claims from implementer K (lh-impl-11), 2026-12-03
+
+- IMI-101 and IMI-102 (folder 48, implementation intentions as built): claimed by implementer K (lh-impl-11), in the draft PR for `feat/imi-101-102-acceptance`. Scope: acceptance tests in `packages/core/tests/spec-48-ii-acceptance.test.ts` and the boxes that pass. No change to the engine. Status: `in PR #1585` (draft).
+
 ## Claims from implementer H (lh-impl-8), 2026-12-03
 
 - HDF-001 (folder 14, spec 84, hidden fields from the link): claimed by implementer H (lh-impl-8), in the draft PR on branch `feat/hdf-001-hidden-fields`. Scope: core module `packages/core/src/forms/hidden-fields.ts` (declare, capture, split) and its tests. Acceptance: two boxes ticked, "Capped, no steering" marked partial. Not in this PR: the public submit wiring, the settings editor, HDF-002 and HDF-003, and any Arabic or RTL text.
@@ -206,6 +214,28 @@ Spec boxes are ticked in the spec branch (`docs/product-spec-1`) when an impleme
 ## Claims from implementer F (lh-impl-6), 2026-12-03
 
 - OLG-001 (folder 70, wikilink syntax as built): claimed by implementer F (lh-impl-6), in this PR. Scope: edge-case tests for rules 1 to 7 in `packages/core/tests/obsidian-link-syntax.test.ts`, plus the four acceptance boxes that pass. No change to parse or write code. The title-with-`#` escaping gap stays open as stated in the entry.
+
+## Claims from implementer (lh-impl-13), 2026-12-03
+
+- JRA-302 (folder 33, which seven days make a week): claimed by implementer (lh-impl-13), in this PR. Scope: `resolveWeekStart` and `mondayOf` in `packages/core/src/journal/week-start.ts`, used by the weekly route (malformed `weekStart` returns 400, a non-Monday is snapped to its Monday and the response says so with `requestedWeekStart` and `snapped`) and the journal page. This also removes a double application of the timezone offset in both copies of `mondayOf`, which moved a west-of-UTC user's Monday back to Sunday. Spec boxes 1 and 2 are `[~]` (core rule tested, route not run); box 3 (PLN-151 setting) stays open.
+
+## Claims from implementer K (lh-impl-11), 2026-12-03
+
+- MTC-501 (folder 46, the Socratic ladder, Arabic gap): claimed by implementer K (lh-impl-11), in this PR. Scope: Arabic help-request words in `isHintRequestText`, grapheme-safe length and first character at rung 2, and grapheme-safe cloze at rung 3, with tests in `packages/core/tests/socratic-ladder.test.ts`. No route or page change. The AI-reply leak check (MTC-504 rule 7) stays open.
+
+## Claims from implementer I (lh-impl-9), 2026-12-03
+
+- ARE-018 (folder 24, profile duplication and templates from attempts), first slice: claimed by implementer I (lh-impl-9), in PR #1599 (draft, branch `feat/are-018-profile-duplicate`). Scope: the pure rules in `packages/core/src/exam-profiles/duplicate.ts` (independent "copy of" draft in both languages, 120 character name limit, draft from a stored attempt config that must pass validation) with tests in `packages/core/tests/exam-profile-duplicate.test.ts`. The duplicate and from-attempt routes, the row actions and the attempt-detail button are not in this slice and stay open. Status: in PR #1599 (draft), not merged.
+
+## Claims from implementer G (lh-impl-7), 2026-12-03
+
+- DBS-071 (folder 03, database locking and permissions): claimed by implementer G (lh-impl-7), in this PR. Scope: the pure structure-lock rules for sub-feature DBS-071.1 (structure lock) and DBS-071.2 (full lock) in `packages/core/src/databases/structure-lock.ts`, with tests and EN/AR refusal messages. Write paths (UI, import, API, plugins), persistence of the lock on a database, and the screen with its loading, empty and error states are not part of this slice. No spec box is ticked in this PR.
+
+## Claims from implementer J (lh-impl-10), 2026-12-03
+
+- LSI-203 (folder 38, strength bands and direction): claimed by implementer J (lh-impl-10), in this PR. Scope: `directionOf` exported and used by `computeLearningInsights`; boundary tests in `packages/core/tests/learning-insights.test.ts`; LSI-201 guard tests (unequal lengths, zero kept, zero variance). Three LSI-203 acceptance boxes ticked. No UI change.
+
+- APT-302 (folder 39, repeated entity pairs): claimed by implementer J (lh-impl-10), in this PR. Scope: the attempt schema rejects a repeated `baseEntityId` in `entityMappings` (`structureMappingAttemptSchema`), with tests in `packages/core/tests/structure-mapping-engine.test.ts`. The scorer already de-duplicates; the APT-302 block tests it. Both the server route and the MCP tool already import this schema from core, so the rule reaches both.
 
 ## Claims from implementer (lh-impl-13), 2026-12-03
 

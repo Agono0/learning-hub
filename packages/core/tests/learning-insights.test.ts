@@ -10,11 +10,13 @@ import {
   alignByDate,
   computeLearningInsights,
   confidenceOf,
+  directionOf,
   fisherPValue,
   insightReportLines,
   outlierSensitive,
   pearson,
   spearman,
+  strengthOf,
   type DailyMetric,
   type InsightInput,
 } from '../src/insights'
@@ -324,5 +326,67 @@ describe('insightReportLines (LSI-805: the CLI prints what the app computes)', (
     const text = insightReportLines(report).join('\n')
     expect(text).toContain('hint: too few days to rely on')
     expect(text).toContain('r=-')
+  })
+})
+
+describe('LSI-201 pearson guards', () => {
+  it('ignores the tail of the longer series when the lengths differ', () => {
+    const a = [1, 2, 3, 4, 5, 99, 98]
+    const b = [2, 4, 6, 8, 10]
+    const { r, n } = pearson(a, b)
+    expect(n).toBe(5)
+    expect(r).toBeCloseTo(1, 10)
+  })
+
+  it('keeps a zero as a real value and does not drop it as missing', () => {
+    const a: Array<number | null> = [0, 1, 2, 3]
+    const b: Array<number | null> = [0, 1, 2, null]
+    const { r, n } = pearson(a, b)
+    expect(n).toBe(3)
+    expect(r).toBeCloseTo(1, 10)
+  })
+
+  it('refuses a coefficient when one side has zero variance', () => {
+    const { r, n } = pearson([7, 7, 7, 7], [1, 2, 3, 4])
+    expect(r).toBeNull()
+    expect(n).toBe(4)
+  })
+})
+
+describe('LSI-203 strength bands and direction', () => {
+  it('reads r of 0.04 and -0.04 as no direction, and 0.06 as positive', () => {
+    expect(directionOf(0.04)).toBe('none')
+    expect(directionOf(-0.04)).toBe('none')
+    expect(directionOf(0.06)).toBe('positive')
+    expect(directionOf(-0.06)).toBe('negative')
+  })
+
+  it('treats exactly 0.05 as inside the dead zone', () => {
+    expect(directionOf(0.05)).toBe('none')
+    expect(directionOf(-0.05)).toBe('none')
+  })
+
+  it('places the strength cut points at 0.29, 0.3, 0.49 and 0.5, inclusive at the upper edge', () => {
+    expect(strengthOf(0.29)).toBe('weak')
+    expect(strengthOf(0.3)).toBe('notable')
+    expect(strengthOf(0.49)).toBe('notable')
+    expect(strengthOf(0.5)).toBe('strong')
+    expect(strengthOf(-0.5)).toBe('strong')
+    expect(strengthOf(-0.3)).toBe('notable')
+  })
+
+  it('never puts a strength word in a sentence whose direction is none', () => {
+    const report = computeLearningInsights(
+      input({
+        sleep: days(12, (i) => 7 + ((i * 7) % 3) * 0.01),
+        retention: days(12, () => 0.8),
+      }),
+    )
+    expect(report.insights.length).toBe(6)
+    for (const insight of report.insights) {
+      if (insight.direction === 'none') {
+        expect(insight.statement).not.toMatch(/\b(strong|notable|weak)\b/)
+      }
+    }
   })
 })
