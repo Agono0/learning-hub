@@ -856,7 +856,6 @@
     "api/themes/harness/run",
     "api/threads/[id]/reopen",
     "api/threads/[id]/resolve",
-    "api/threshold",
     "api/timeline",
     "api/tutor/voice-session",
     "api/update/notes",

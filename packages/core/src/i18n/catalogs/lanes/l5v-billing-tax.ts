@@ -12,6 +12,9 @@ export const en: Record<string, string> = {
   'tax.locked.body':
     'The vault is locked, so there is nothing to show or change. Unlock it to see or edit the tax details.',
   'tax.locked.action': 'Open the private vault',
+  'tax.none.body':
+    'There is no private vault on this device yet. Create one to add the tax details, and only you can open it.',
+  'tax.none.action': 'Create the private vault',
   'tax.field.country': 'Country',
   'tax.country.other': 'Another country (not checked)',
   'tax.field.taxId': 'Tax identifier',
@@ -39,6 +42,9 @@ export const ar: Record<string, string> = {
   'tax.locked.body':
     'الخزنة مقفلة، فلا شيء لعرضه أو تعديله. افتحها لعرض بيانات الضرائب أو تعديلها.',
   'tax.locked.action': 'افتح الخزنة الخاصة',
+  'tax.none.body':
+    'لا توجد خزنة خاصة على هذا الجهاز بعد. أنشئ واحدة لإضافة بيانات الضرائب، وأنت وحدك من يفتحها.',
+  'tax.none.action': 'أنشئ الخزنة الخاصة',
   'tax.field.country': 'الدولة',
   'tax.country.other': 'دولة أخرى (دون تحقق)',
   'tax.field.taxId': 'الرقم الضريبي',

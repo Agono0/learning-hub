@@ -14,6 +14,8 @@
   "scripts": {
     "worker:deploy": "npm run deploy --workspace @learning-hub/worker",
     "check:migration-order": "tsx scripts/check-migration-order.ts",
+    "check:identity": "node scripts/check-commit-identity.mjs",
+    "check:tooling": "node scripts/run-node-tests.mjs --min-pass 79 scripts/check-commit-identity.test.mjs scripts/check-spec-honesty.test.mjs scripts/check-test-hygiene.test.mjs scripts/check-supply-chain.test.mjs scripts/check-duplicate-exports.test.mjs scripts/check-export-ambiguity.test.mjs scripts/check-barrel-imports.test.mjs scripts/i18n-placeholders.test.mjs scripts/run-node-tests.test.mjs",
     "check:dupe-keys": "node scripts/check-duplicate-keys.mjs",
     "check:stray-python": "node scripts/check-stray-python.mjs",
     "check:handler-reachability": "node scripts/check-handler-reachability.mjs",
