@@ -25,7 +25,7 @@ These entries extend the vault from 27.4 with the item types a learner actually 
   - [ ] The code never reaches a log.
 - **Test plan:** unit (known vectors for SHA-1 and SHA-256, boundary timing), UI (masked and open states), manual script (compare a code with the issuer's own app).
 - **Sources:** our design; `hmacSha256` exists in `packages/core/src/crypto-sync.ts` and the HMAC-SHA1 variant is added beside it in the same module.
-- **Baseline:** `[ ]` no TOTP module exists in `packages/core/src/` (verified).
+- **Baseline:** `[ ]` NOT BUILT: no TOTP module. `\btotp\b|TOTP` over `packages/core/src` and `apps/web/src`: 0 files. Nearest are `decodeShareString` (`packages/core/src/share/index.ts:68`) and the base64url codecs beside it.
 - **Arabic and RTL:** The six digits are LTR and grouped as three and three; the countdown ring is direction neutral and the label is translated.
 
 ### ENC-071 Encrypted file attachments in the vault
@@ -51,7 +51,7 @@ These entries extend the vault from 27.4 with the item types a learner actually 
   - [ ] The attachment never enters the media cache.
 - **Test plan:** unit (encrypt and decrypt, wrong item id fails), UI (open and close), manual script (kill the app with an open attachment and restart).
 - **Sources:** our design; the upload allowlist and sniffing rules come from PRM-073.
-- **Baseline:** `[ ]` no vault attachment module exists in `packages/core/src/` (verified).
+- **Baseline:** `[~]` BUILT: stored attachments - `GET`/`DELETE`/`PATCH` (`apps/web/src/server/handlers/vault/files/[id]/route.ts:15`, 45, 56), `ImageStore` (`apps/web/src/server/storage.ts:39`), `mimeForName` and `embedKindForName` (`packages/core/src/vault/mime.ts:42`, 47).
 - **Arabic and RTL:** File names may be Arabic and render in their own direction; the size uses locale digits and a translated unit.
 
 ### ENC-072 Encrypted title index for the vault
@@ -77,7 +77,7 @@ These entries extend the vault from 27.4 with the item types a learner actually 
   - [ ] A copied database has no usable index.
 - **Test plan:** unit (normalization, rebuild, key derivation), db test (index is not plaintext), UI (sort while locked), manual script (copy the database and inspect the column).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no vault.
+- **Baseline:** `[ ]` NOT BUILT: no encrypted title index; `titleIndex|encryptedIndex` over `packages/core/src` and `apps/web/src`: 0. Control: `layoutPagePaths` and `safeSegment` fire in `packages/core/src/vault/paths.ts:90`, 27, and names build page paths as they are.
 - **Arabic and RTL:** The Arabic normalization table is shared with PRM-034 and ENC-033, so a title sorts the same way it is found.
 
 ### ENC-073 Enrolling a second device
@@ -103,7 +103,7 @@ These entries extend the vault from 27.4 with the item types a learner actually 
   - [ ] Both sides log the event.
 - **Test plan:** unit (code expiry, wrap and unwrap), UI (two screens), manual script (enroll a phone from a laptop).
 - **Sources:** our design; research `../research/encryption-local-first-E1.md` section 9 records the sealed box construction and its anonymity property, which is why the transfer carries no sender identity.
-- **Baseline:** `[ ]` no enrollment.
+- **Baseline:** `[~]` BUILT: `pairing-code`, `pairing-session`, `pairing-exchange`, `discovery-registry` (`packages/core/src/device-discovery/`), `apps/web/src/server/handlers/devices/pairing/route.ts`.
 - **Arabic and RTL:** The code is six digits in LTR groups; the QR screen is centered and the fingerprint is LTR monospace.
 
 ### ENC-074 Importing from a password manager CSV
@@ -129,7 +129,7 @@ These entries extend the vault from 27.4 with the item types a learner actually 
   - [ ] The import is one transaction.
 - **Test plan:** unit (mapping, row validation, transaction), UI (three steps), manual script (import a 50 row fixture).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no import path.
+- **Baseline:** `[ ]` NOT BUILT: no password-manager CSV import; `bitwarden|lastpass|1password|csvImport` over both trees: 0. Control: `planVaultImport` fires in `packages/core/src/vault/import.ts:204`, which imports vault documents.
 - **Arabic and RTL:** Arabic titles and notes import as UTF-8 and keep their direction; the preview table mirrors and the line numbers stay LTR.
 
 ### ENC-075 A self-expiring note
@@ -155,7 +155,7 @@ These entries extend the vault from 27.4 with the item types a learner actually 
   - [ ] No trash copy remains.
 - **Test plan:** unit (expiry evaluation), UI (two modes), manual script (create a read-once note and close it).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no vault.
+- **Baseline:** `[ ]` NOT BUILT: nearest are `runShred` (`packages/core/src/private-vault/shred.ts:59`) and the vault file `DELETE` (`apps/web/src/server/handlers/vault/files/[id]/route.ts:45`).
 - **Arabic and RTL:** The date uses the locale calendar and the limit sentence is authored in Arabic.
 
 ### ENC-076 Quick lock
@@ -181,7 +181,7 @@ These entries extend the vault from 27.4 with the item types a learner actually 
   - [ ] The action works from any route.
 - **Test plan:** unit (lock effects), UI (menu and shortcut), manual script (lock from a settings page).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no vault.
+- **Baseline:** `[~]` BUILT: `RelockSettings` and `DEFAULT_RELOCK` (`packages/core/src/private-vault/relock.ts:14`, 20), `IDLE_DEFAULT_MS` (7), `BACKGROUND_DEFAULT_MS` (10), `PICKER_HOLD_MS` (11).
 - **Arabic and RTL:** The shortcut keys are LTR; the menu item is translated and the icon sits at the trailing edge in RTL.
 
 ### ENC-077 Encrypted media cache
@@ -207,7 +207,7 @@ These entries extend the vault from 27.4 with the item types a learner actually 
   - [ ] Orphaned files are deleted at start.
 - **Test plan:** unit (encrypt and decrypt, eviction order), UI (size and clear), manual script (download three files, clear the cache).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no media cache.
+- **Baseline:** `[ ]` NOT BUILT: no encrypted media cache. Nearest is `DbImageStore` (`apps/web/src/server/storage.ts:67`), which stores an image without a key.
 - **Arabic and RTL:** The size uses locale digits and a translated unit; the clear action label sits at the leading edge in RTL.
 
 ### ENC-078 Vault sync is opt-in and stays encrypted
@@ -233,7 +233,7 @@ These entries extend the vault from 27.4 with the item types a learner actually 
   - [ ] Conflicts keep the losing version locally.
 - **Test plan:** unit (payload contents), handler (sync round trip with two devices), UI (switch states), manual script (sync, then open on an unenrolled device).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no vault sync.
+- **Baseline:** `[~]` BUILT: encryption of a sync payload - `packages/core/src/sync-crypto.ts` (`DEFAULT_PBKDF2_ITERATIONS` 19), transport in `packages/core/src/local-sync/`. NOT BUILT: a setting that turns sync on or off.
 - **Arabic and RTL:** The state sentence is translated; the enrollment state word sits beside the switch and keeps the switch at the trailing edge.
 
 ### ENC-079 Key material in the browser build
@@ -259,5 +259,5 @@ These entries extend the vault from 27.4 with the item types a learner actually 
   - [ ] The extension limit is stated.
 - **Test plan:** unit (storage spy), lint dry run, UI (reload), manual script (inspect storage in devtools while unlocked).
 - **Sources:** our design; research `../research/encryption-local-first-E1.md` section 7 records that WebCrypto places no requirement on how key material is stored, which is why this is a rule we enforce rather than a property we assume.
-- **Baseline:** `[ ]` no vault.
+- **Baseline:** `[ ]` NOT BUILT: no statement about key material in the browser build. Nearest is `deriveKek` (`packages/core/src/private-vault/key-ring.ts:93`): the PBKDF2 material is imported non-extractable and the KEK derived non-extractable.
 - **Arabic and RTL:** The security sentence is translated and the lock screen after reload is the same component as ENC-031.

@@ -54,6 +54,10 @@ import {
   exportFSRSInterleavingDeck,
   generateContrastSchedule,
   CALIBRATED_ANALOGICAL_SUITES,
+  CALIBRATED_APPRENTICESHIP_SUITES,
+  calculateFadingIndex,
+  calculateTacitExtractionRate,
+  determineParticipationLevel,
   CALIBRATED_FLEXIBILITY_SUITES,
   analogySuiteKeys,
   structureMappingAttemptSchema,
@@ -582,6 +586,109 @@ export const cognitiveTools: RegisteredTool[] = [
   ),
 
   tool(
+    'apprenticeship_metrics',
+    "Collins, Brown & Newman (1989) Cognitive Apprenticeship over the calibrated suites: list a suite's think-aloud traces and articulation prompts, or score a set of answered { promptId, optionId } pairs into tacit extraction rate, fading index and LPP participation level — the same metrics the web handler returns for externally-held session state.",
+    {
+      suiteId: z.string().optional().describe('Omit to list the calibrated apprenticeship suites'),
+      stage: z
+        .enum(['modeling', 'coaching', 'scaffolding', 'articulation', 'reflection', 'exploration'])
+        .default('modeling')
+        .describe('The fading stage the session has reached'),
+      answers: z
+        .array(z.object({ promptId: z.string().min(1), optionId: z.string().min(1) }))
+        .max(64)
+        .default([])
+        .describe('The articulation answers given so far'),
+      observedTraceIds: z
+        .array(z.string().min(1))
+        .max(64)
+        .default([])
+        .describe('The think-aloud traces the learner has observed'),
+    },
+    async ({ suiteId, stage, answers, observedTraceIds }) => {
+      if (!suiteId) {
+        return json({
+          ok: true,
+          suites: Object.values(CALIBRATED_APPRENTICESHIP_SUITES).map((suite) => ({
+            suiteId: suite.id,
+            title: suite.title,
+            domain: suite.domain,
+            expertPersona: suite.expertPersona,
+            traces: suite.traces.map((t) => ({
+              id: t.id,
+              stepNumber: t.stepNumber,
+              title: t.title,
+              phase: t.phase,
+            })),
+            prompts: suite.prompts.map((p) => ({
+              id: p.id,
+              title: p.promptTitle,
+              traceStepId: p.traceStepId,
+              optionIds: p.options.map((o) => o.id),
+            })),
+          })),
+        })
+      }
+
+      const suite = CALIBRATED_APPRENTICESHIP_SUITES[suiteId]
+      if (!suite) {
+        return json({
+          ok: false,
+          error: `Unknown suite "${suiteId}". Available: ${Object.keys(CALIBRATED_APPRENTICESHIP_SUITES).join(', ')}`,
+        })
+      }
+
+      const scores: number[] = []
+      const extracted = new Set<string>()
+      for (const answer of answers) {
+        const prompt = suite.prompts.find((p) => p.id === answer.promptId)
+        if (!prompt) {
+          return json({ ok: false, error: `Unknown prompt "${answer.promptId}"` })
+        }
+        const option = prompt.options.find((o) => o.id === answer.optionId)
+        if (!option) {
+          return json({
+            ok: false,
+            error: `Unknown option "${answer.optionId}" for prompt "${answer.promptId}"`,
+          })
+        }
+        scores.push(option.tacitAlignmentScore)
+        if (option.principleId) extracted.add(option.principleId)
+      }
+
+      const observed = new Set(
+        observedTraceIds.filter((id) => suite.traces.some((t) => t.id === id)),
+      )
+      const tacitExtractionRate = calculateTacitExtractionRate(
+        extracted.size,
+        suite.principles.length,
+        scores,
+      )
+      const fadingIndex = calculateFadingIndex(stage, scores.length, suite.prompts.length)
+      const participationLevel = determineParticipationLevel(fadingIndex, tacitExtractionRate)
+      const meanArticulationScore =
+        scores.length > 0
+          ? Math.round((scores.reduce((a, b) => a + b, 0) / scores.length) * 100) / 100
+          : 0
+
+      return json({
+        ok: true,
+        suiteId: suite.id,
+        metrics: {
+          totalTracesObserved: observed.size,
+          totalArticulationsAttempted: scores.length,
+          meanArticulationScore,
+          extractedPrincipleCount: extracted.size,
+          totalAvailablePrinciples: suite.principles.length,
+          tacitExtractionRate,
+          fadingIndex,
+          participationLevel,
+        },
+      })
+    },
+  ),
+
+  tool(
     'cognitive_flexibility',
     "Spiro et al. (1988) Cognitive Flexibility Theory + De Bono (1985) Six Thinking Hats criss-crossing engine over the calibrated ill-structured suites: evaluate a learner's hat dispersion (PDI entropy), criss-cross density, reductive-bias mastery, and lens diversity into the composite flexibility score — with rigidity warnings and an FSRS multi-perspective card export.",
     {
@@ -708,15 +815,6 @@ export const cognitiveTools: RegisteredTool[] = [
       sessionState: z
         .object({
           suiteId: z.string(),
-          activeAdjustments: z
-            .record(
-              z.string(),
-              z.object({
-                adjustedConfidence: z.number().min(0.5).max(1),
-                revisedStatement: z.string().optional(),
-              }),
-            )
-            .default({}),
           resolvedTriadStrategies: z
             .record(
               z.string(),
@@ -736,6 +834,7 @@ export const cognitiveTools: RegisteredTool[] = [
             .max(100)
             .default([]),
         })
+        .strict()
         .optional()
         .describe('Session state to evaluate; omit to list suites'),
       exportCards: z.boolean().default(false),
