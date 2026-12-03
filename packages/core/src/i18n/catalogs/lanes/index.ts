@@ -96,6 +96,7 @@ import * as l7g from './l7g-exposure'
 import * as a16ib from './a16-idea-inbox'
 import * as l7d from './l7d-resurface'
 import * as l7f from './l7f-observed'
+import * as l14b from './l14b-graph-history-empty'
 
 import * as a7 from './a7-history-settings'
 import * as l11bsr from './l11b-share-reach'
@@ -136,6 +137,7 @@ export const LANE_FILES = {
   'l6c-capture-surfaces': l6c,
   'l6x-excerpts': l6x,
   'l7-forms-export': l7,
+  'l14b-graph-history-empty': l14b,
   'l8-platform-a11y': l8,
   'l8e-perf': l8e,
   'l9-courses-social': l9,
