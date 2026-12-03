@@ -11593,19 +11593,3 @@ export const notificationRoutes = table(
     index('notification_routes_owner_idx').on(t.ownerId, t.updatedAt),
   ],
 )
-
-/** One person's digest settings (spec 09 COL-039 rule 1). */
-export const digestSettings = table('digest_settings', {
-  userId: text('user_id').primaryKey(),
-  /** hourly, daily, or null when this person gets no digest. */
-  frequency: text('frequency'),
-  /** The local hour a daily digest lands on. */
-  localHour: integer('local_hour').notNull().default(8),
-  emailEnabled: integer('email_enabled').notNull().default(0),
-  /** Minutes from midnight, the quiet window a digest may not land in. */
-  quietStart: integer('quiet_start'),
-  quietEnd: integer('quiet_end'),
-  updatedAt: integer('updated_at').notNull(),
-})
-
-export type DigestSettingsRow = typeof digestSettings.$inferSelect
