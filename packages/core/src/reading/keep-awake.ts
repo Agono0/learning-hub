@@ -49,5 +49,10 @@ export function keepAwakeStateKey(state: KeepAwakeState): string {
   return `l6.reader.keepAwake.${state}`
 }
 
+/** The values the state's message names (the idle limit, in minutes), or none. */
+export function keepAwakeStateParams(state: KeepAwakeState): { minutes: number } | undefined {
+  return state === 'released-idle' ? { minutes: KEEP_AWAKE_IDLE_LIMIT_MS / 60_000 } : undefined
+}
+
 /** The battery note shown under the switch. */
 export const KEEP_AWAKE_BATTERY_NOTE_KEY = 'l6.reader.keepAwake.battery'

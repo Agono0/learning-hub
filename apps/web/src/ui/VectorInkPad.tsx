@@ -56,6 +56,9 @@ import { createTranslator } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
 import { cx } from './cx'
 
+/** The longest preset name; the input limit and the error message both read this one value. */
+const PRESET_NAME_MAX_CHARS = 40
+
 export interface VectorInkPadProps {
   /** Strokes to start from. Read once; the pad owns the state afterwards. */
   initialStrokes?: InkStroke[]
@@ -543,7 +546,7 @@ export function VectorInkPad({
                 <input
                   value={newName}
                   onChange={(e) => setNewName(e.target.value)}
-                  maxLength={40}
+                  maxLength={PRESET_NAME_MAX_CHARS}
                   aria-label={t('l6.ink.presetName')}
                   aria-invalid={presetError}
                   placeholder={t('l6.ink.presetName')}
@@ -558,7 +561,7 @@ export function VectorInkPad({
               </form>
               {presetError && (
                 <span role="alert" className="text-xs text-rose-500">
-                  {t('l6.ink.presetError')}
+                  {t('l6.ink.presetError', { max: PRESET_NAME_MAX_CHARS })}
                 </span>
               )}
             </>

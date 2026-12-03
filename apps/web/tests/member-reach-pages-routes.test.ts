@@ -19,7 +19,8 @@ const OWNER_ONLY = ['grants', 'permissions', 'slug', 'restore']
 describe('member reach on page sub-routes', () => {
   it.each(MEMBER_REACH)('%s admits a member and leaves the decision to pageScope', (r) => {
     const s = src(r)
-    expect(s).toMatch(/pageScope\(req\)/)
+    // LH-AUTH: the call may carry the capability the route needs (`content.edit`, ...).
+    expect(s).toMatch(/pageScope\(req(?:, '[^']+')?\)/)
     expect(s).not.toMatch(/requirePrincipal\(req\)\s*$/m)
     expect(s).toMatch(/requirePrincipal\(req, \{ allowMember: true \}\)/)
   })
