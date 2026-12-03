@@ -24,9 +24,11 @@
  *
  * Where this surface stops, so the next reader starts from a list rather than from a diff:
  *
- * - `acceptsField` (delivery-plan) is a second definition of the same rule this screen already
- *   answers with `probePolicy`'s own accepted/rejected list. The fix is to make the probe call
- *   `acceptsField`, not to add a third answer beside it.
+ * - `acceptsField` (delivery-plan) builds a subscriber's own payload filter. It is not the policy
+ *   rule this screen answers elsewhere: a subscriber filter decides whether one subscriber hears
+ *   one event, and the policy list decides which install settings are accepted. Nothing built one,
+ *   so the plan's `rejected-by-filter` reason could never appear; it is wired below so that reason
+ *   on the screen is real.
  * - `pushLogLine` (delivery-run) and `isSystemRoute` (system) have no question on this screen yet.
  *   They get wired where a question already exists, or they stay named as unwired rather than
  *   given a question nobody asks.
@@ -48,7 +50,11 @@ import {
   endpointLogPrefix,
   DEFAULT_VAPID_SUBJECT,
 } from '@learning-hub/core/platform-server/push'
-import { planDelivery, type Subscriber } from '@learning-hub/core/platform-server/delivery-plan'
+import {
+  acceptsField,
+  planDelivery,
+  type Subscriber,
+} from '@learning-hub/core/platform-server/delivery-plan'
 import {
   afterAttempt,
   retrySchedule,
@@ -192,6 +198,12 @@ export const GET = withRoute(async (req: Request) => {
   const guardConfig = readGuardConfig(env)
   const subscribers = subscribersFrom(env.LEARNING_HUB_WEBHOOKS)
   const plan = planDelivery(subscribers, { type: 'weekly-digest', payload: {} })
+  // A subscriber that asks only for critical events, against a routine one. Without this the plan
+  // can only ever skip on event type, so the screen would explain a reason that never happens.
+  const filterDemo = planDelivery(
+    [{ id: 'a subscriber that wants only critical events', eventType: '*', accepts: acceptsField('severity', 'critical') }],
+    { type: 'weekly-digest', payload: { severity: 'routine' } },
+  )
   const now = new Date()
   const window = digestWindow(now)
   const retryOutcomes = [503, 404].map((status) => ({ status, decision: afterAttempt(status, 1) }))
@@ -298,6 +310,13 @@ export const GET = withRoute(async (req: Request) => {
       exampleError: errorEnvelope('request body too large', { maxBytes: MAX_BODY_BYTES }),
     },
     probes: {
+      digest: {
+        filter: {
+          subscriber: filterDemo.skipped[0]?.id ?? null,
+          reason: filterDemo.skipped[0]?.reason ?? null,
+          matched: filterDemo.targets.length,
+        },
+      },
       exposure: {
         exposed: config.exposed,
         host: config.host,

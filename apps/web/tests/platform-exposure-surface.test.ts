@@ -34,6 +34,7 @@ const call = async () => {
     probes: {
       exposure: { exposed: boolean; warning: string | null; hasToken: boolean }
       boot: { dbPath: string; line: string }
+      digest: { filter: { subscriber: string | null; reason: string | null; matched: number } }
     }
   }
 }
@@ -58,6 +59,13 @@ describe('the process questions on the diagnostics surface', () => {
     const body = await call()
     expect(body.probes.exposure.exposed).toBe(false)
     expect(body.probes.exposure.warning).toBeNull()
+  })
+
+  it('shows a subscriber skipped by its own filter, not only by event type', async () => {
+    const body = await call()
+    expect(body.probes.digest.filter.reason).toBe('rejected-by-filter')
+    expect(body.probes.digest.filter.matched).toBe(0)
+    expect(body.probes.digest.filter.subscriber).toContain('critical')
   })
 
   it('names the database the process opened', async () => {

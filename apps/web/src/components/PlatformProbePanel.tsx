@@ -60,6 +60,9 @@ interface ProbePayload {
     mixedRun: { sent: number; pruned: number; kept: number; attempted: number }
     unconfigured: { sent: number; pruned: number }
   }
+  digest: {
+    filter: { subscriber: string | null; reason: string | null; matched: number }
+  }
   policy: {
     accepted: Record<string, boolean | string>
     rejected: string[]
@@ -320,6 +323,24 @@ export function PlatformProbePanel() {
             <Row
               label="A run with no VAPID pair"
               value={`${probes.push.unconfigured.sent} sent, ${probes.push.unconfigured.pruned} pruned — nothing attempted`}
+            />
+          </div>
+
+          <div>
+            <h3 className="text-xs font-semibold text-strong">
+              Why would a subscriber be left out of a digest?
+            </h3>
+            <Row
+              label="The event type is not the one it wants"
+              value="skipped as type-mismatch"
+            />
+            <Row
+              label={probes.digest.filter.subscriber ?? 'A subscriber with its own field filter'}
+              value={
+                probes.digest.filter.reason === 'rejected-by-filter'
+                  ? `skipped as ${probes.digest.filter.reason}: its own filter said no to this event`
+                  : 'would hear this event'
+              }
             />
           </div>
 
