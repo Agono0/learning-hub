@@ -10,11 +10,11 @@ page exists because three things about this repo are not obvious from them:
 > Waiting for checks that are never going to start is the most expensive mistake a lane makes
 > here. What to run instead, and what to say in the PR body, is [section 2](#2-what-verifies-your-work-now).
 
-1. **A branch gets no CI, by decision, not by accident.** The `on:` block of
-   `.github/workflows/ci.yml` has `push: branches: [main]` and `workflow_dispatch`, and no
-   `pull_request` trigger (`DECISIONS.md`, `2026-12-02 - CI runs on main only`). So nothing
-   verifies a PR head but the person who opened it, and what a PR body says it ran is the only
-   evidence of what was checked.
+1. **A branch gets no CI.** The `on:` block of `.github/workflows/ci.yml` has
+   `push: branches: [main]` and `workflow_dispatch`, and no `pull_request` trigger; the decision
+   is recorded in `DECISIONS.md` under `2026-12-02 - CI runs on main only`. So nothing verifies a
+   PR head but the person who opened it, and what a PR body says it ran is the only evidence of
+   what was checked.
 2. **The typecheck is the part that does not fit on a small box.** A whole-project run dies at
    around 1.7 GB on a 2 GB machine, and a killed compiler is not a red branch. There is a
    measured way to run a scoped one, below.
@@ -249,21 +249,43 @@ change before the merge. Skipping it is what `guards-not-in-the-merge-path.md` r
   is worse than no doc: it costs the next person the hour it saved you. If you change a command,
   change the page that names it in the same PR.
 
-## 6. Docs that are stale right now
+## 6. Docs that no longer match the tree
 
-Listed so the next lane does not re-derive them. Four were corrected in the same change that
-added this page; two are left for the owner's side because they are written as owner rules.
+Each entry says what the doc says, what the tree shows instead, and where that was checked. Four
+are corrected in the same change that added this page. The two `AGENTS.md` entries are left as
+they are, because they are written as owner rules and editing them is not a lane's decision.
 
-| Doc                                    | Claim                                                                                   | Reality                                                                                                                                                                                                                                                                                                                                                   |
-| -------------------------------------- | --------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `AGENTS.md` rule 17                    | "ALL tests and builds run in CI/CD on GitHub… a green CI run is the only test gate"     | CI has no `pull_request` trigger, so a branch is gated by nothing. The PR template already says "There is no branch CI here". Not edited here: it is written as an owner rule, and changing it is the owner's call.                                                                                                                                       |
-| `AGENTS.md` rule 15                    | "Before merging any pull request, wait for all GitHub Actions CI checks to finish"      | A PR gets no CI checks to wait for; `main`'s run after the merge is the first one.                                                                                                                                                                                                                                                                        |
-| `CONTRIBUTING.md`                      | "the CI runs exactly these" on every PR; "MIT License"                                  | Corrected: CI is main-only, and the repository is proprietary, all rights reserved (see `LICENSE` and the `2026-12-02 - Proprietary licence` decision).                                                                                                                                                                                                   |
-| `docs/ci.md`                           | "reads the files a push or pull request changed"                                        | Corrected: `ci.yml` has no pull-request trigger.                                                                                                                                                                                                                                                                                                          |
-| `docs/TEST_INFRA.md`                   | the Playwright suite is wired into a `ui-smoke` job                                     | Corrected: the jobs are `ui` (4 shards), `ui-dev-a11y` and `ui-dev-share`, and they run on `main` only.                                                                                                                                                                                                                                                   |
-| `docs/known-red-baseline.md`           | implies a standing "no new failures" gate                                               | It is a snapshot of one full run; nothing refreshes it on a branch.                                                                                                                                                                                                                                                                                       |
-| `README.md`                            | "94 tables, 29 idempotent migrations"                                                   | `packages/db/src/schema.ts` declares 490 tables, and the migration directory holds 306 numbered files with the counter at 529. Both numbers are years of changes old.                                                                                                                                                                                     |
-| `docs/README.md`                       | the mega-run docs "landed on `feature/mega-run`"                                        | Corrected: they are on `main`, and that branch no longer exists on `origin`.                                                                                                                                                                                                                                                                              |
-| `docs/guards-not-in-the-merge-path.md` | "whether the fix is the PR template, a checklist, or a check in the merge gate is open" | Mostly answered since, by checks rather than by the template: the route baseline now has `check:route-baseline`, the handler wiring has `check:handler-reachability` and `check:route-handlers`, and all three are in `npm run check`. What the template still does not name is the design-law token test, so that one still rides on a lane remembering. |
-| `CONTRIBUTING.md`                      | `apps/mcp` is "14 agent-accessible tools + resources"                                   | Corrected: `apps/mcp/src/tools/*` declares 274 `tool()` entries, and `README.md` advertises 273 MCP tools. A count in a table rots, so the map now names the directory instead of a number.                                                                                                                                                               |
-| `docs/TEST_INFRA.md`                   | the `tests/e2e/` directory layout, listed as if it were the whole suite                 | The listing shows 9 tier1 files, 4 tier2, 6 tier3 and 2 tier4; the directories hold 27, 8, 11 and 3. The tiers and the harness description are right; the file list is a sample, not the set.                                                                                                                                                             |
+- **`AGENTS.md` rule 17** says "ALL tests and builds run in CI/CD on GitHub… a green CI run is the
+  only test gate". `ci.yml` has `on: push: branches: [main]` and `workflow_dispatch`, with no
+  `pull_request` trigger, and `native-check.yml` the same, so no branch has a CI run to be green.
+  The PR template's first checkbox says "There is no branch CI here" and asks for a scoped
+  typecheck result instead.
+- **`AGENTS.md` rule 15** says "Before merging any pull request, wait for all GitHub Actions CI
+  checks to finish". With no `pull_request` trigger a PR has no checks to wait for; the first run
+  over a merged head is `main`'s push run (`ci.yml`, `on:` block).
+- **`CONTRIBUTING.md`** said "the CI runs exactly these" on every PR, and ended by calling the
+  licence MIT. Corrected here: `LICENSE` is an all-rights-reserved notice, the manifests say
+  `SEE LICENSE IN LICENSE`, and `DECISIONS.md` records the change under
+  `2026-12-02 - Proprietary licence`.
+- **`CONTRIBUTING.md`** said `apps/mcp` is "14 agent-accessible tools + resources". Corrected
+  here: `apps/mcp/src/tools/*` declares 274 `tool()` entries, and `README.md` advertises 273 MCP
+  tools.
+- **`docs/ci.md`** said the planner "reads the files a push or pull request changed". Corrected
+  here: `ci.yml` has no pull-request trigger.
+- **`docs/TEST_INFRA.md`** put the Playwright suite in a `ui-smoke` job. Corrected here: the jobs
+  in `ci.yml` are `ui`, `ui-dev-share` and `ui-dev-a11y`.
+- **`docs/TEST_INFRA.md`** lists the `tests/e2e/` layout as if it were the suite. The listing shows
+  9 tier1 files, 4 tier2, 6 tier3 and 2 tier4; the directories hold 27, 8, 11 and 3. The tiers and
+  the harness description match the code; the file list is a sample.
+- **`docs/known-red-baseline.md`** reads as a standing gate ("no new failures beyond this list").
+  The list is one full run (2026-12-02, main `99533427c`, run 46782138836), and nothing
+  re-measures it on a branch.
+- **`README.md`** says "94 tables, 29 idempotent migrations". `packages/db/src/schema.ts` declares
+  490 tables through the drizzle alias, and `packages/db/src/migrations/` holds 306 numbered files
+  with the counter at 529.
+- **`docs/README.md`** said the mega-run docs "landed on `feature/mega-run`". Corrected here: that
+  branch is not on `origin`, and the docs are on `main`.
+- **`docs/guards-not-in-the-merge-path.md`** leaves its fix open between "the PR template, a
+  checklist, or a check in the merge gate". Checks now cover two of its three failures:
+  `check:route-baseline`, `check:handler-reachability` and `check:route-handlers`, all in
+  `npm run check`. The PR template names none of them, and not the design-law token test either.
