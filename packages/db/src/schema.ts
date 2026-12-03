@@ -10770,6 +10770,26 @@ export type PeerIdentityRow = typeof peerIdentity.$inferSelect
  * session, with the bytes each way, the last acknowledged chunk, the failure code and the merge
  * counts. Device-local: it is this device's own account of one exchange.
  */
+export const syncConflicts = table(
+  'sync_conflicts',
+  {
+    id: text('id').primaryKey(),
+    sessionId: text('session_id').notNull(),
+    peerId: text('peer_id').notNull(),
+    subjectTable: text('subject_table').notNull(),
+    subjectId: text('subject_id').notNull(),
+    field: text('field').notNull(),
+    winner: text('winner').$type<'incoming' | 'local'>().notNull(),
+    localValue: text('local_value'),
+    remoteValue: text('remote_value'),
+    createdAt: integer('created_at').notNull(),
+    resolvedAt: integer('resolved_at'),
+    resolution: text('resolution').$type<'keep_local' | 'keep_remote' | 'kept_both'>(),
+  },
+  (t) => [index('sync_conflicts_unresolved_idx').on(t.resolvedAt, t.createdAt)],
+)
+export type SyncConflictRow = typeof syncConflicts.$inferSelect
+
 export const syncSessions = table(
   'sync_sessions',
   {

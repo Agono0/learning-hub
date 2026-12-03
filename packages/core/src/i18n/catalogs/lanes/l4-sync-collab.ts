@@ -29,6 +29,35 @@ export const en: Record<string, string> = {
   // happened to the reader's data, not as a cursor problem.
   'nearby.held.gap':
     'Some changes from your other devices did not arrive. This device will pick them up the next time it syncs.',
+  // The queue behind that warning: how much is still waiting, and a way to ask again now.
+  'nearby.held.title': 'History still arriving',
+  'nearby.held.waiting': 'Waiting on {count} item(s)',
+  'nearby.held.none': 'Nothing is waiting.',
+  'nearby.held.check': 'Check now',
+  'nearby.held.reason': 'Reason: {reason}',
+  // What a merge decided, kept after the session that decided it (LSYN-033).
+  'nearby.conflicts.title': 'Merge conflicts',
+  'nearby.conflicts.line': '{table} · {field} · {time}',
+  'nearby.conflicts.keepLocal': 'Keep mine',
+  'nearby.conflicts.keepRemote': 'Keep theirs',
+  'nearby.conflicts.keepBoth': 'Keep both',
+  // What the sync history costs on this device, and what can be done about it (LSYN-030).
+  'nearby.historyStorage.title': 'Sync history',
+  'nearby.historyStorage.line': '{events} events and {sessions} sessions kept on this device',
+  'nearby.historyStorage.recent': '{count} history entries added in the last {days} days',
+  'nearby.historyStorage.attention': '{count} paired devices need attention',
+  'nearby.historyStorage.gap':
+    'A listener lost its place: the history was trimmed past its cursor.',
+  'nearby.historyStorage.search.label': 'Search the sync history',
+  'nearby.historyStorage.search.action': 'Search',
+  'nearby.historyStorage.search.found': '{count} matches in the sync history',
+  'nearby.historyStorage.clear': 'Clear sync history',
+  'nearby.historyStorage.clear.title': 'Clear the sync history?',
+  'nearby.historyStorage.clear.body':
+    'This forgets {events} events and {sessions} sessions on this device. Your synced content is not touched.',
+  'nearby.historyStorage.clear.confirm': 'Clear it',
+  'nearby.historyStorage.clear.cancel': 'Keep it',
+  'nearby.preview.line': 'A sync now would offer {rows} rows across {tables} tables',
   'nearby.subtitle':
     'Pair another device to sync content directly over your local network. Nothing leaves your home network.',
   'nearby.loading': 'Loading devices',
@@ -159,6 +188,31 @@ export const ar: Record<string, string> = {
   'nearby.title': 'الأجهزة القريبة',
   'nearby.held.gap':
     'لم تصل بعض التغييرات من أجهزتك الأخرى. سيلتقطها هذا الجهاز في المرة القادمة التي يزامن فيها.',
+  'nearby.held.title': 'سجل لم يصل بعد',
+  'nearby.held.waiting': 'بانتظار {count} عنصر',
+  'nearby.held.none': 'لا شيء بالانتظار.',
+  'nearby.held.check': 'تحقق الآن',
+  'nearby.held.reason': 'السبب: {reason}',
+  'nearby.conflicts.title': 'تعارضات الدمج',
+  'nearby.conflicts.line': '{table} · {field} · {time}',
+  'nearby.conflicts.keepLocal': 'احتفظ بنسختي',
+  'nearby.conflicts.keepRemote': 'احتفظ بنسختهم',
+  'nearby.conflicts.keepBoth': 'احتفظ بالنسختين',
+  'nearby.historyStorage.title': 'سجل المزامنة',
+  'nearby.historyStorage.line': '{events} حدثًا و{sessions} جلسة محفوظة على هذا الجهاز',
+  'nearby.historyStorage.recent': '{count} إدخالًا في السجل خلال آخر {days} يومًا',
+  'nearby.historyStorage.attention': '{count} أجهزة مقترنة تحتاج إلى انتباه',
+  'nearby.historyStorage.gap': 'فقد أحد المستمعين موضعه: تم تقليم السجل إلى ما بعد مؤشره.',
+  'nearby.historyStorage.search.label': 'ابحث في سجل المزامنة',
+  'nearby.historyStorage.search.action': 'بحث',
+  'nearby.historyStorage.search.found': '{count} نتيجة في سجل المزامنة',
+  'nearby.historyStorage.clear': 'مسح سجل المزامنة',
+  'nearby.historyStorage.clear.title': 'هل تريد مسح سجل المزامنة؟',
+  'nearby.historyStorage.clear.body':
+    'سيُنسى {events} حدثًا و{sessions} جلسة على هذا الجهاز. لن يُمس المحتوى المزامن.',
+  'nearby.historyStorage.clear.confirm': 'امسحه',
+  'nearby.historyStorage.clear.cancel': 'أبقه',
+  'nearby.preview.line': 'المزامنة الآن ستعرض {rows} صفًا في {tables} جدولًا',
   'nearby.subtitle':
     'اقرن جهازًا آخر لمزامنة المحتوى مباشرة عبر شبكتك المحلية. لا شيء يخرج من شبكة المنزل.',
   'nearby.loading': 'جارٍ تحميل الأجهزة',
