@@ -6,9 +6,11 @@
  * the transport and stores the rows. Nothing here sleeps or reads a clock.
  */
 import { COLLAB_PALETTE, assignColors } from '../collab-presence/palette'
-
-/** A signed join request older than this is rejected (COL-004 rule 1). */
-export const SIGNED_REQUEST_WINDOW_MS = 5 * 60_000
+// One definition, in `identity-crypto`, where the worker's signed-request ladder and
+// `webhooks/sign.ts` already read it. A second copy here meant two constants that agree today and
+// could stop agreeing without anyone noticing; a signed-request window is not a display string.
+// COL-004 rule 1 still governs the join: a request older than the window is rejected.
+import { SIGNED_REQUEST_WINDOW_MS } from '../identity-crypto'
 /** At most this many editors on one page (proposal). */
 export const EDITOR_CAP = 20
 /** At most this many viewers on one page (proposal). */
