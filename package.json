@@ -13,6 +13,8 @@
   },
   "scripts": {
     "worker:deploy": "npm run deploy --workspace @learning-hub/worker",
+    "check:migration-order": "tsx scripts/check-migration-order.ts",
+    "gen:route-baseline": "tsx scripts/generate-undeclared-routes.ts",
     "dev": "npm run dev --workspace @learning-hub/web",
     "build": "npm run build --workspace @learning-hub/web",
     "build:packages": "npm run build --workspace @learning-hub/core && npm run build --workspace @learning-hub/db && npm run build --workspace @learning-hub/ai-adapters && npm run build --workspace @learning-hub/cli",
