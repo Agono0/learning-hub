@@ -63,7 +63,7 @@ export default function ScenePage() {
   if (!current) {
     return (
       <div className="mx-auto max-w-2xl p-6">
-        <div className="relative mb-6 h-56 overflow-hidden rounded-2xl">
+        <div className="relative mb-6 h-[30rem] overflow-hidden rounded-2xl bg-neutral-950">
           <AmbientFace timerText={null} sessionRunning={false} notes={[]} empty />
         </div>
         <h1 className="mb-4 text-lg font-semibold">Choose a scene</h1>

@@ -154,125 +154,131 @@ export function AmbientFace({
   const timer = face.sources.find((s) => s.source === 'timer')
 
   return (
-    <div
-      className={`absolute inset-x-0 top-1/3 z-10 pointer-events-auto flex flex-col items-center gap-3 text-center ${
-        empty ? 'bg-gradient-to-b from-indigo-950 to-neutral-900' : ''
-      }`}
-      style={{ color: rgb(face.dim.clock), opacity: 1 - face.dim.level * 0.5 }}
-      data-fallback={face.fallback ?? 'none'}
-    >
-      <p
-        className="font-light tabular-nums"
-        style={{
-          fontSize: face.clockPx,
-          transition: face.clockSnap ? 'none' : `opacity ${fade}ms`,
-        }}
-        dir="ltr"
-        data-testid="ambient-clock"
+    <>
+      {empty ? (
+        <div
+          aria-hidden
+          className="absolute inset-0 bg-gradient-to-b from-indigo-950 to-neutral-900"
+        />
+      ) : null}
+      <div
+        className={`absolute inset-x-0 top-1/3 z-10 pointer-events-auto flex flex-col items-center gap-3 text-center ${''}`}
+        style={{ color: rgb(face.dim.clock), opacity: 1 - face.dim.level * 0.5 }}
+        data-fallback={face.fallback ?? 'none'}
       >
-        {face.clock.time}
-      </p>
-      {face.clock.date ? <p className="text-sm opacity-80">{face.clock.date}</p> : null}
-      {timer ? <p className="text-2xl tabular-nums opacity-90">{timer.text}</p> : null}
-      {face.note ? (
         <p
-          className="max-w-xl px-6 text-lg italic opacity-90"
-          dir={face.noteDirection === 'mixed' ? 'auto' : face.noteDirection}
-          style={{ transition: `opacity ${fade}ms` }}
+          className="font-light tabular-nums"
+          style={{
+            fontSize: face.clockPx,
+            transition: face.clockSnap ? 'none' : `opacity ${fade}ms`,
+          }}
+          dir="ltr"
+          data-testid="ambient-clock"
         >
-          {face.note}
+          {face.clock.time}
         </p>
-      ) : null}
-      {empty && offlineKey && !noteFading ? (
-        <p
-          className="text-xs opacity-70"
-          style={{ transition: `opacity ${OFFLINE_NOTE_FADE_MS}ms` }}
-        >
-          {t(offlineKey)}
-        </p>
-      ) : null}
-      {empty && face.empty.hintKey ? (
-        <p className="text-xs opacity-70">
-          {t(face.empty.hintKey)}{' '}
-          <button
-            type="button"
-            className="underline"
-            onClick={() => setSettings({ ...settings, hintSeen: true })}
+        {face.clock.date ? <p className="text-sm opacity-80">{face.clock.date}</p> : null}
+        {timer ? <p className="text-2xl tabular-nums opacity-90">{timer.text}</p> : null}
+        {face.note ? (
+          <p
+            className="max-w-xl px-6 text-lg italic opacity-90"
+            dir={face.noteDirection === 'mixed' ? 'auto' : face.noteDirection}
+            style={{ transition: `opacity ${fade}ms` }}
           >
-            {t('t7.face.dismiss')}
-          </button>
-        </p>
-      ) : null}
-      <button
-        type="button"
-        className="rounded-full bg-black/40 px-3 py-1 text-xs text-white/80"
-        onClick={() => setPanel((p) => !p)}
-        aria-expanded={panel}
-      >
-        {t('t7.face.settings')}
-      </button>
-      {panel ? (
-        <div className="space-y-2 rounded-2xl bg-black/60 p-4 text-start text-xs text-white/90">
-          <label className="flex items-center gap-2">
-            <input
-              type="checkbox"
-              checked={settings.clock.seconds}
-              onChange={(e) =>
-                setSettings({
-                  ...settings,
-                  clock: { ...settings.clock, seconds: e.target.checked },
-                })
-              }
-            />
-            {t('t7.face.seconds')}
-          </label>
-          <label className="flex items-center gap-2">
-            <input
-              type="checkbox"
-              checked={settings.clock.hourFormat === 'h12'}
-              onChange={(e) =>
-                setSettings({
-                  ...settings,
-                  clock: { ...settings.clock, hourFormat: e.target.checked ? 'h12' : 'h24' },
-                })
-              }
-            />
-            {t('t7.face.h12')}
-          </label>
-          <label className="flex items-center gap-2">
-            <input
-              type="checkbox"
-              checked={settings.clock.dateStyle !== 'none'}
-              onChange={(e) =>
-                setSettings({
-                  ...settings,
-                  clock: { ...settings.clock, dateStyle: e.target.checked ? 'short' : 'none' },
-                })
-              }
-            />
-            {t('t7.face.date')}
-          </label>
-          <label className="flex items-center gap-2">
-            <input
-              type="checkbox"
-              checked={settings.showNote}
-              onChange={(e) => setSettings({ ...settings, showNote: e.target.checked })}
-            />
-            {t('t7.face.note')}
-          </label>
-          <label className="flex items-center gap-2">
-            {t('t7.face.dim')}
-            <input
-              type="range"
-              min={0}
-              max={0.6}
-              step={0.05}
-              value={settings.dim}
-              onChange={(e) => setSettings({ ...settings, dim: Number(e.target.value) })}
-            />
-          </label>
-        </div>
-      ) : null}
-    </div>
+            {face.note}
+          </p>
+        ) : null}
+        {empty && offlineKey && !noteFading ? (
+          <p
+            className="text-xs opacity-70"
+            style={{ transition: `opacity ${OFFLINE_NOTE_FADE_MS}ms` }}
+          >
+            {t(offlineKey)}
+          </p>
+        ) : null}
+        {empty && face.empty.hintKey ? (
+          <p className="text-xs opacity-70">
+            {t(face.empty.hintKey)}{' '}
+            <button
+              type="button"
+              className="underline"
+              onClick={() => setSettings({ ...settings, hintSeen: true })}
+            >
+              {t('t7.face.dismiss')}
+            </button>
+          </p>
+        ) : null}
+        <button
+          type="button"
+          className="rounded-full bg-black/40 px-3 py-1 text-xs text-white/80"
+          onClick={() => setPanel((p) => !p)}
+          aria-expanded={panel}
+        >
+          {t('t7.face.settings')}
+        </button>
+        {panel ? (
+          <div className="space-y-2 rounded-2xl bg-black/60 p-4 text-start text-xs text-white/90">
+            <label className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                checked={settings.clock.seconds}
+                onChange={(e) =>
+                  setSettings({
+                    ...settings,
+                    clock: { ...settings.clock, seconds: e.target.checked },
+                  })
+                }
+              />
+              {t('t7.face.seconds')}
+            </label>
+            <label className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                checked={settings.clock.hourFormat === 'h12'}
+                onChange={(e) =>
+                  setSettings({
+                    ...settings,
+                    clock: { ...settings.clock, hourFormat: e.target.checked ? 'h12' : 'h24' },
+                  })
+                }
+              />
+              {t('t7.face.h12')}
+            </label>
+            <label className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                checked={settings.clock.dateStyle !== 'none'}
+                onChange={(e) =>
+                  setSettings({
+                    ...settings,
+                    clock: { ...settings.clock, dateStyle: e.target.checked ? 'short' : 'none' },
+                  })
+                }
+              />
+              {t('t7.face.date')}
+            </label>
+            <label className="flex items-center gap-2">
+              <input
+                type="checkbox"
+                checked={settings.showNote}
+                onChange={(e) => setSettings({ ...settings, showNote: e.target.checked })}
+              />
+              {t('t7.face.note')}
+            </label>
+            <label className="flex items-center gap-2">
+              {t('t7.face.dim')}
+              <input
+                type="range"
+                min={0}
+                max={0.6}
+                step={0.05}
+                value={settings.dim}
+                onChange={(e) => setSettings({ ...settings, dim: Number(e.target.value) })}
+              />
+            </label>
+          </div>
+        ) : null}
+      </div>
+    </>
   )
 }

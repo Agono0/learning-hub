@@ -156,7 +156,7 @@ export function ResumePanel() {
                 key={doc.id}
                 className="flex flex-wrap items-center gap-2 rounded-lg border border-line p-2 text-sm"
               >
-                <span className="min-w-0 flex-1 truncate">{doc.title}</span>
+                <span className="min-w-40 flex-1 truncate">{doc.title}</span>
                 <span className="text-xs">
                   {t('l6.reader.recent.progress', { p: progressPercent(doc.percent) })}
                 </span>
