@@ -42,7 +42,21 @@ export function PublicSitePage() {
         <Callout tone="danger">{t('l7.sites.not.found')}</Callout>
       </main>
     )
-  if (!data && !saved) return <Skeleton className="m-6 h-64" />
+  if (!data && !saved)
+    return (
+      <>
+        {/* With scripts off this first render is all a visitor ever sees, so it
+            points at the server-rendered page that needs none (NJS-002). */}
+        <noscript>
+          <p className="m-6">
+            <a href={`/api/s/${publicId}/plain${slug ? `?path=${encodeURIComponent(slug)}` : ''}`}>
+              {t('l7.noscript.link')}
+            </a>
+          </p>
+        </noscript>
+        <Skeleton className="m-6 h-64" />
+      </>
+    )
 
   // A page that no longer loads renders its saved copy, marked as a snapshot with its date.
   if (!data && saved)

@@ -16,12 +16,22 @@ import {
   getStandardThresholdConcepts,
   getStandardMimicryProbes,
   computeThresholdSignificanceIndex,
+  computeOscillationIndex,
   evaluateLiminalTrajectory,
   bridgeThresholdToCurriculum,
   type LiminalPhase,
   type ThresholdDiagnosticResult,
   type ThresholdCurriculumBridge,
 } from '@learning-hub/core'
+
+/** One attempt as the oscillation tracker reads it: confidence against performance, 0 to 100 each. */
+type LiminalEvaluation = {
+  timestamp: string
+  confidenceScore: number
+  performanceScore: number
+  isMimicryDetected: boolean
+  notes: string
+}
 
 export function ThresholdStudio() {
   const [activeTab, setActiveTab] = useState<
@@ -44,6 +54,25 @@ export function ThresholdStudio() {
     })
   })
 
+  // Attempt history for the oscillation tracker. Two seeded attempts give the index a real series
+  // before the learner answers anything; each probe answer appends one more.
+  const [evaluations, setEvaluations] = useState<LiminalEvaluation[]>(() => [
+    {
+      timestamp: '2026-01-01T00:00:00.000Z',
+      confidenceScore: 80,
+      performanceScore: 40,
+      isMimicryDetected: false,
+      notes: 'seeded attempt: confident, performed poorly',
+    },
+    {
+      timestamp: '2026-01-01T00:05:00.000Z',
+      confidenceScore: 90,
+      performanceScore: 85,
+      isMimicryDetected: false,
+      notes: 'seeded attempt: confident, performed well',
+    },
+  ])
+
   const [curriculumBridge, setCurriculumBridge] = useState<ThresholdCurriculumBridge>(() => {
     return bridgeThresholdToCurriculum(0.8, 100, 'POST_LIMINAL_TRANSFORMED', 'tc_pointers_memory')
   })
@@ -51,11 +80,25 @@ export function ThresholdStudio() {
   const currentConcept = concepts.find((c) => c.id === selectedConceptId) ?? concepts[0]
   const currentProbes = probes.filter((p) => p.thresholdConceptId === selectedConceptId)
 
+  // Confidence is the mirror of the mimicry risk (a confident-looking answer set), performance is
+  // the diagnosed fluency score. The index is the mean drift of that gap across attempts.
+  const oscillationIndex = useMemo(() => computeOscillationIndex(evaluations), [evaluations])
+
   const handleSelectOption = (probeId: string, optionId: string) => {
     const nextAnswers = { ...selectedOptionIds, [probeId]: optionId }
     setSelectedOptionIds(nextAnswers)
     const result = evaluateLiminalTrajectory(selectedConceptId, nextAnswers)
     setDiagnosticResult(result)
+    setEvaluations((prev) => [
+      ...prev,
+      {
+        timestamp: new Date().toISOString(),
+        confidenceScore: Math.round(100 - result.mimicryRiskScore),
+        performanceScore: Math.round(result.overallFluencyScore),
+        isMimicryDetected: result.mimicryRiskScore >= 50,
+        notes: `${selectedConceptId} probe attempt`,
+      },
+    ])
     const bridge = bridgeThresholdToCurriculum(
       0.8,
       result.overallFluencyScore,
@@ -69,6 +112,16 @@ export function ThresholdStudio() {
     setSelectedConceptId(conceptId)
     const result = evaluateLiminalTrajectory(conceptId, selectedOptionIds)
     setDiagnosticResult(result)
+    setEvaluations((prev) => [
+      ...prev,
+      {
+        timestamp: new Date().toISOString(),
+        confidenceScore: Math.round(100 - result.mimicryRiskScore),
+        performanceScore: Math.round(result.overallFluencyScore),
+        isMimicryDetected: result.mimicryRiskScore >= 50,
+        notes: `${conceptId} concept switch`,
+      },
+    ])
     const bridge = bridgeThresholdToCurriculum(
       0.8,
       result.overallFluencyScore,
@@ -93,6 +146,35 @@ export function ThresholdStudio() {
         canCrossPortal={diagnosticResult.canCrossPortal}
         remediationSummary={diagnosticResult.prescribedRemediation}
       />
+
+      <div
+        data-testid="threshold-oscillation-index"
+        className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-neutral-200 bg-neutral-50 p-4 text-xs dark:border-(--hub-border) dark:bg-(--hub-sunken)"
+      >
+        <div>
+          <span className="font-bold uppercase tracking-wider text-strong">Oscillation index</span>
+          <p className="mt-1 text-secondary">
+            Mean drift of the confidence-to-performance gap across {evaluations.length} attempts.
+            0.00 is settled, 1.00 is turbulent.
+          </p>
+        </div>
+        <div className="flex items-center gap-3">
+          <span className="font-mono text-xl font-bold text-strong">
+            {oscillationIndex.toFixed(2)}
+          </span>
+          <Badge
+            tone={
+              oscillationIndex >= 0.5 ? 'warning' : oscillationIndex >= 0.2 ? 'neutral' : 'success'
+            }
+          >
+            {oscillationIndex >= 0.5
+              ? 'Turbulent'
+              : oscillationIndex >= 0.2
+                ? 'Drifting'
+                : 'Settled'}
+          </Badge>
+        </div>
+      </div>
 
       {/* Main Studio Tabs */}
       <Tabs

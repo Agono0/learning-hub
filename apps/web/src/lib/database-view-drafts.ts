@@ -1,11 +1,16 @@
 import {
+  canonicalOperator,
+  validateClause,
   validateView,
+  type DatabaseProperty,
   type DatabaseState,
   type DatabaseView,
-  type ViewConfig,
   type Filter,
-  type FilterGroup,
   type FilterCondition,
+  type FilterGroup,
+  type FilterOperator,
+  type PropertyType,
+  type ViewConfig,
 } from '@learning-hub/core/databases/index'
 /** Calendar date-property and mode share the same validated explicit-save draft as filters. */
 export interface ViewDraft {
@@ -72,6 +77,31 @@ export function replaceFilter(
 export function newCondition(state: DatabaseState): FilterCondition | null {
   const property = state.properties.find((p) => p.deletedAt === null)
   return property ? { propertyId: property.id, operator: 'not_empty' } : null
+}
+
+/**
+ * What choosing a filter operator should do (DBS-415 rules 4 and 5).
+ *
+ * The operator is always canonicalized first, because the select can carry a legacy short id and
+ * the registry throws on one it does not know. Then the clause is validated: when the operand the
+ * new operator needs is already there and valid, the clause commits; when it is not, the operator
+ * comes back as pending and the caller keeps it in local state so its operand editor can render.
+ * Returning null instead of committing an incomplete clause is the point: a config with an empty
+ * required operand is refused by `validateView`, which is why the select used to snap back to the
+ * previous operator and the operand field never appeared.
+ */
+export function chooseOperatorDraft(
+  property: DatabaseProperty,
+  clause: FilterCondition,
+  picked: FilterOperator,
+  resultType?: PropertyType,
+): { operator: FilterOperator; commit: FilterCondition | null } {
+  const operator = canonicalOperator(property.type, picked)
+  try {
+    return { operator, commit: validateClause(property, { ...clause, operator }, resultType) }
+  } catch {
+    return { operator, commit: null }
+  }
 }
 export function moveId(ids: readonly string[], id: string, direction: -1 | 1): string[] {
   const next = [...ids],
