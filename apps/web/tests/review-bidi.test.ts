@@ -37,9 +37,17 @@ describe('review card faces use dir="auto"', () => {
     expect(occurrences(dirAuto('<MathText text=\\{question\\} />'))).toBe(2)
   })
 
-  it('keeps every formula in its own left-to-right box, so Arabic does not mirror it', () => {
-    // MathText is the only place that renders a card's words now; a raw text child would put
-    // `$x^2$` back on the face and a mirrored formula back inside an Arabic card.
-    expect(flat).not.toContain('className="text-xl font-medium">\n            {front}')
+  it('draws every card block through MathText, and MathText boxes a formula left to right', () => {
+    // A `dir="auto"` block holding raw text would satisfy "the attribute is there" while a formula
+    // on that face mirrored inside an Arabic card. So: every dir="auto" block on this page must
+    // have MathText as its own child, and MathText must give each formula a dir="ltr" box.
+    expect(occurrences(/<div dir="auto"/g)).toBe(5)
+    // A raw expression as the block's first child is the regression: it puts `$x^2$` back on the
+    // face and a formula back outside a dir="ltr" box.
+    expect(flat).not.toMatch(/<div dir="auto"[^>]*> \{(?!\/)/)
+    const mathText = readFileSync(join(__dirname, '../src/ui/MathText.tsx'), 'utf8')
+    // The attribute line, not the doc comment that also says dir="ltr": an assertion a comment
+    // can satisfy is not an assertion.
+    expect(mathText).toMatch(/\n\s+dir="ltr"\n/)
   })
 })
