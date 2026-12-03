@@ -481,7 +481,8 @@ export const NAV: NavGroup[] = [
         icon: Shapes,
         shortLabel: 'Exemplar',
       },
-      // One entry point for the diagnostics screens, visible rather than behind a collapsed group.
+      // Filed with the discovery screens rather than the create/analyze tools. Both groups collapse,
+      // so this is about where a maintainer looks for it, not about reaching it in one click.
       { href: '/diagnostics', label: 'Diagnostics', icon: FileWarning, shortLabel: 'Diag' },
     ],
   },
