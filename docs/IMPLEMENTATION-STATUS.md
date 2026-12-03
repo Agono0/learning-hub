@@ -211,6 +211,10 @@ Spec boxes are ticked in the spec branch (`docs/product-spec-1`) when an impleme
 
 - OLG-001 (folder 70, wikilink syntax as built): claimed by implementer F (lh-impl-6), in this PR. Scope: edge-case tests for rules 1 to 7 in `packages/core/tests/obsidian-link-syntax.test.ts`, plus the four acceptance boxes that pass. No change to parse or write code. The title-with-`#` escaping gap stays open as stated in the entry.
 
+## Claims from implementer G (lh-impl-7), 2026-12-03
+
+- DBS-071 (folder 03, database locking and permissions): claimed by implementer G (lh-impl-7), in this PR. Scope: the pure structure-lock rules for sub-feature DBS-071.1 (structure lock) and DBS-071.2 (full lock) in `packages/core/src/databases/structure-lock.ts`, with tests and EN/AR refusal messages. Write paths (UI, import, API, plugins), persistence of the lock on a database, and the screen with its loading, empty and error states are not part of this slice. No spec box is ticked in this PR.
+
 ## Claims from implementer J (lh-impl-10), 2026-12-03
 
 - LSI-203 (folder 38, strength bands and direction): claimed by implementer J (lh-impl-10), in this PR. Scope: `directionOf` exported and used by `computeLearningInsights`; boundary tests in `packages/core/tests/learning-insights.test.ts`; LSI-201 guard tests (unequal lengths, zero kept, zero variance). Three LSI-203 acceptance boxes ticked. No UI change.
