@@ -23,7 +23,11 @@ export function sitePageParams(req: Request): { id: string; pageId: string } {
 /** `/api/s/:publicId` — one segment after "s". */
 export function publicSiteIdParam(req: Request): string {
   const segments = new URL(req.url).pathname.split('/').filter(Boolean)
-  return decodeURIComponent(segments[segments.indexOf('s') + 1] ?? '')
+  try {
+    return decodeURIComponent(segments[segments.indexOf('s') + 1] ?? '')
+  } catch {
+    return segments[segments.indexOf('s') + 1] ?? ''
+  }
 }
 
 /** A site that never existed and a site that is unpublished answer identically (SIT-005 rule 1). */
