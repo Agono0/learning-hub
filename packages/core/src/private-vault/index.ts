@@ -52,3 +52,10 @@ export * from './chain'
 export * from './conflicts'
 export * from './never-store'
 export * from './payload-version'
+
+// The key-cost and history-chain modules carry their own copies of two names the barrel already
+// exposes. Main's versions keep the package-level names (ReadResult from the payload version rules,
+// enqueue from the offline module); the chain's versions stay reachable from './kdf-cost' and
+// './conflicts'.
+export { type ReadResult } from './payload-version'
+export { enqueue } from './offline'
