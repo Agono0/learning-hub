@@ -12,6 +12,8 @@ export const en: Record<string, string> = {
   'l11b.preset.saveFailed': 'Could not save the preset.',
   'l11b.preset.loadFailed': 'Could not load presets.',
   'l11b.preset.applyFailed': 'Could not apply the preset.',
+  'l11b.preset.apply': 'Apply this preset',
+  'l11b.preset.invalidNumber': 'Enter a number for this option.',
   'l11b.preset.resetFailed': 'Could not reset the deck settings.',
   'l11b.preset.resetHint':
     'Preview changes before returning this deck to the default settings. Cards and notes are not changed.',
@@ -37,6 +39,8 @@ export const ar: Record<string, string> = {
   'l11b.preset.saveFailed': 'تعذر حفظ الإعداد.',
   'l11b.preset.loadFailed': 'تعذر تحميل الإعدادات.',
   'l11b.preset.applyFailed': 'تعذر تطبيق الإعداد.',
+  'l11b.preset.apply': 'طبّق هذا الإعداد',
+  'l11b.preset.invalidNumber': 'أدخل رقمًا لهذا الخيار.',
   'l11b.preset.resetFailed': 'تعذر إعادة إعدادات المجموعة.',
   'l11b.preset.resetHint':
     'اعرض التغييرات قبل إعادة هذه المجموعة إلى الإعدادات الافتراضية. لن تتغير البطاقات أو الملاحظات.',
