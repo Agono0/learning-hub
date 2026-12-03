@@ -765,6 +765,7 @@ export const MIGRATIONS: readonly Migration[] = [
   deckPresetIdentityMigration,
   pageFooterHeaderDateMigration,
   featureFlagsMigration,
+  certificateLearnerKeyMigration,
   sessionNotesFollowupsMigration,
   formPrefillMigration,
   memberEndDateMigration,
