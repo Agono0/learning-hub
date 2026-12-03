@@ -108,6 +108,14 @@ import * as l11br from './l11b-card-replace'
 import * as l7h from './l7h-idle'
 
 import * as a16k from './a16-keyfirst'
+import * as a16ai from './a16-arabic-input'
+import * as a16ca from './a16-capture-accessibility'
+import * as a16cr from './a16-capture-reliability'
+import * as a16cro from './a16-capture-routing'
+import * as a16cf from './a16-conversion-fidelity'
+import * as a16dis from './a16-discover'
+import * as a16ss from './a16-settings-state'
+import * as a16sa from './a16-site-access'
 import * as a16ea from './a16-exam-a11y'
 import * as a16cs from './a16-capture-settings'
 import * as cap from './cap-capture-organize'
@@ -279,6 +287,14 @@ export const LANE_FILES = {
   'l7f-observed': l7f,
   'l5-access-overview': l5ao,
   'a16-maint': a16m,
+  'a16-arabic-input': a16ai,
+  'a16-capture-accessibility': a16ca,
+  'a16-capture-reliability': a16cr,
+  'a16-capture-routing': a16cro,
+  'a16-conversion-fidelity': a16cf,
+  'a16-discover': a16dis,
+  'a16-settings-state': a16ss,
+  'a16-site-access': a16sa,
   'a16-nav': a16n,
   'a4-local-graph-filters': a4lgf,
   'a7-history-settings': a7,
