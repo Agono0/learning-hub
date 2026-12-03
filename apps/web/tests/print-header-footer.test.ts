@@ -2,8 +2,9 @@
  * The printout's header and footer lines (spec 06: DSG-14202.1-.5 and DSG-14602.1-.5), rendered
  * from the real PrintSheets component with the real core views, surface 'print'.
  *
- * Today nothing stores a footer or a header day, so the footer and date rules are proven by
- * handing those values to the component directly; no page can carry them yet.
+ * The rules are proven by handing values to the component directly. That a stored footer and
+ * header day reach the sheets is proven in page-footer-header-date-api.test.ts, which prints what
+ * the page route returned.
  */
 import React from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'

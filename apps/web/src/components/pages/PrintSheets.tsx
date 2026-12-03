@@ -6,10 +6,27 @@ export interface Loaded {
   id: string
   title: string
   markdown: string
-  /** The page's footer line. Nothing stores one yet, so this is always null today. */
+  /** The page's footer line, as stored with the page. */
   footer?: string | null
-  /** The day stored with the page for its header. Nothing stores one yet. */
+  /** The day stored with the page for its header. */
   headerDate?: string | null
+}
+
+/** What a stored page contributes to its sheet: its name, body, footer line and header day. */
+export function loadedFromStored(
+  id: string,
+  d: {
+    page: { title: string; footer?: string | null; headerDate?: string | null }
+    markdown: string
+  },
+): Loaded {
+  return {
+    id,
+    title: d.page.title,
+    markdown: d.markdown,
+    footer: d.page.footer ?? null,
+    headerDate: d.page.headerDate ?? null,
+  }
 }
 
 /**

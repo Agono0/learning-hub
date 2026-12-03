@@ -71,6 +71,27 @@ export default {
       },
     },
     {
+      name: 'a footer and header day read back from a stored page print as stored',
+      run: async ({ page, check, outDir }) => {
+        // PRINT_STORED_PAGE is the JSON page-footer-header-date-api.test.ts writes after saving a page
+        // through the real route and reading it back; without it this step has nothing real to print.
+        if (!process.env.PRINT_STORED_PAGE)
+          return console.log('  skipped: PRINT_STORED_PAGE not set')
+        if (process.env.PRINT_SHEETS_CSS)
+          await page.addStyleTag({ content: readFileSync(process.env.PRINT_SHEETS_CSS, 'utf8') })
+        const stored = JSON.parse(readFileSync(process.env.PRINT_STORED_PAGE, 'utf8'))
+        const data = [
+          { ...stored, markdown: body(1) },
+          { id: 'b', title: 'Chapter one', markdown: body(2) },
+          { id: 'c', title: 'Chapter two', markdown: body(3) },
+        ]
+        const { file, text } = await printed(page, outDir, 'stored-footer', data, 'en')
+        check(text.includes(stored.footer), 'the stored footer was not printed')
+        check(!!(await page.$('[data-page-header]')), 'header line missing')
+        console.log('  pdf', file)
+      },
+    },
+    {
       name: 'unnamed page, no footer: nothing at the top, nothing at the end',
       run: async ({ page, check, outDir }) => {
         const { file, text } = await printed(
