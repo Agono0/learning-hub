@@ -25,6 +25,7 @@ import {
   formatTable,
   importedSpecifiers,
   isGateInput,
+  errorLinesFrom,
   matchesInclude,
   partitionSpec,
   vitestIncludes,
@@ -519,4 +520,20 @@ test('end to end: a test the runner will not load is not-run, not a failure', ()
   assert.equal(written.tests.notRun.length, 1)
   assert.match(written.tests.notRun[0].why, /outside the runner's include/)
   assert.match(stdout, /tests not run/)
+})
+
+test('end to end: a failed partition shows the compiler errors, not the tail of the file list', () => {
+  const fake = fakeScript(
+    `name="\${2%%=*}"\nprintf 'src/a.ts(1,1): error TS2308: dup name\\n/x/y.d.ts\\n/x/z.d.ts\\n' > /tmp/part-$name.log\necho 'partition='$name' files=1 program=3 exit=1 wall=0.1s peakRSS=9MB'\necho '--- '$name' diagnostics (last 15 lines) ---'\necho /x/z.d.ts\necho '${UNION}'`,
+  )
+  const report = join(mkdtempSync(join(tmpdir(), 'verify-changed-report-')), 'report.json')
+  let stdout = ''
+  try {
+    runCli(['--files', 'packages/core/src/observability/spec-honesty.ts', '--tsc-script', fake.file, '--skip-tests', '--no-uncommitted', '--report', report])
+  } catch (error) {
+    stdout = error.stdout
+  }
+  assert.match(stdout, /error TS2308: dup name/)
+  assert.doesNotMatch(stdout, /z\.d\.ts/)
+  assert.equal(errorLinesFrom('a\nb.ts(1,1): error TS1: x\nc').length, 1)
 })

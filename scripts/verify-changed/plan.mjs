@@ -124,6 +124,18 @@ export function matchesInclude(relativePath, globs) {
   })
 }
 
+/**
+ * The compiler's own error lines out of a partition log. The script prints only the last 15 lines
+ * of that log as diagnostics, and with --listFiles those are file names, so a type error was found
+ * and then hidden. Empty when the log has none.
+ */
+export function errorLinesFrom(text, max = 20) {
+  return String(text ?? '')
+    .split('\n')
+    .filter((line) => /\berror TS\d+:/.test(line))
+    .slice(0, max)
+}
+
 export function partitionName(workspace, dir) {
   const short = workspace.name.replace('@learning-hub/', '')
   const inside = dir === workspace.dir ? '.' : dir.slice(workspace.dir.length + 1)

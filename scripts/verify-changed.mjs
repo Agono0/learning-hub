@@ -51,6 +51,7 @@ import {
   buildReport,
   formatTable,
   isGateInput,
+  errorLinesFrom,
   matchesInclude,
   partitionSpec,
   vitestIncludes,
@@ -198,6 +199,18 @@ function loadAliases(workspaces) {
 }
 
 /** Every test file in a workspace, with the specifiers it imports. */
+/** The error lines of a failed partition, read from the script's own log. Null when there are none. */
+function compilerErrors(partition, exit) {
+  if (!exit || exit >= 128) return null
+  try {
+    const name = partitionSpec(partition).split('=')[0]
+    const lines = errorLinesFrom(readFileSync(`/tmp/part-${name}.log`, 'utf8'))
+    return lines.length ? lines : null
+  } catch {
+    return null
+  }
+}
+
 function buildTestIndex(workspaces) {
   const index = []
   for (const workspace of workspaces) {
@@ -492,7 +505,7 @@ async function main() {
           : parsed
             ? verdictNote(exit, parsed.note)
           : `the partition script did not compile anything: ${tail(run.stderr, 1)}`,
-      diagnostics: parsed?.diagnostics ?? tail(run.stderr),
+      diagnostics: compilerErrors(partition, exit) ?? parsed?.diagnostics ?? tail(run.stderr),
     })
   }
 
