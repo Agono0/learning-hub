@@ -63,7 +63,7 @@ describe('VoiceConsentDialog', () => {
     expect(screen.getByText('أستخدم الميكروفون للإملاء؟')).toBeTruthy()
     const body = screen
       .getAllByText(/whisper-tiny\.en/)
-      .find((node) => node.textContent?.includes('43 MB'))
+      .find((node) => node.textContent?.includes('43 ميغابايت'))
     expect(body).toBeTruthy()
     expect(body!.textContent).not.toContain('Dictation on this device')
     expect(screen.getByRole('button', { name: 'استخدام الميكروفون' })).toBeTruthy()
