@@ -59,7 +59,7 @@ export const ACCENT_PRESETS: readonly AccentPreset[] = PAGE_ACCENT_STEPS.filter(
 
 /** The shipped steps left out of the picker, with the measurement that kept them out. */
 export const ACCENT_EXCLUDED = PAGE_ACCENT_STEPS.filter((step) => !checkAccent(step.value).passes).map(
-  (step) => ({ id: step.name, value: step.value, ...checkAccent(step.value) }),
+  (step) => ({ ...checkAccent(step.value), id: step.name, value: step.value }),
 )
 
 export const DEFAULT_ACCENT_ID = 'indigo'
