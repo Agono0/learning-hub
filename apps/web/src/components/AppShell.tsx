@@ -20,7 +20,7 @@ import { SkipToNavigation } from './SkipToNavigation'
 import { usePathname, useRouter } from 'next/navigation'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { motion } from 'framer-motion'
-import { Cloud, Home, Menu, RefreshCw, Search, Settings, X } from 'lucide-react'
+import { ArrowLeft, Cloud, Home, Menu, RefreshCw, Search, Settings, X } from 'lucide-react'
 import { createTranslator } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
 import {
@@ -50,6 +50,7 @@ import { OfflineBanner } from '@/ui/OfflineBanner'
 import { useToast } from '@/ui/Toast'
 import { queryKeys } from '@/lib/query-keys'
 import { claySpring } from '@/lib/motion'
+import { backTarget, canGoBack, isStandalone } from '@/lib/standalone'
 import { AppearanceApplier } from './AppearanceApplier'
 import { SnoozeRunner } from './NotificationSnooze'
 import { DigestRunner } from './NotificationDigest'
@@ -538,9 +539,21 @@ function TabPill() {
 /** Phone top bar + bottom tab bar (< md). */
 function PhoneChrome({ pathname }: { pathname: string | null }) {
   const t = useShellT()
+  const router = useRouter()
   const [moreOpen, setMoreOpen] = useState(false)
   const sync = useQuickCloudSync()
   const onPrimary = PRIMARY_NAV_ITEMS.some((i) => isActive(pathname, i.href))
+
+  // An installed app has no browser back button and iOS has no system one, so
+  // the bar carries its own. Re-checked on every navigation: whether there is
+  // somewhere to go back to changes with the route.
+  const [standalone, setStandalone] = useState(false)
+  const [hasHistory, setHasHistory] = useState(false)
+  useEffect(() => {
+    setStandalone(isStandalone(window))
+    setHasHistory(canGoBack(window))
+  }, [pathname])
+  const back = backTarget({ pathname, standalone, canGoBack: hasHistory })
 
   // Close the sheet whenever navigation happens (back button included).
   useEffect(() => setMoreOpen(false), [pathname])
@@ -548,6 +561,15 @@ function PhoneChrome({ pathname }: { pathname: string | null }) {
   return (
     <>
       <header className="sticky top-0 z-30 flex print:hidden items-center gap-2.5 border-b border-neutral-200 bg-white/85 px-4 pb-2 pt-[max(0.5rem,env(safe-area-inset-top))] backdrop-blur md:hidden dark:border-(--hub-border) dark:bg-(--hub-sunken)/85">
+        {back && (
+          <IconButton
+            label={t('shell.back')}
+            onClick={() => (back === 'history' ? router.back() : router.push('/'))}
+            className="-ms-1 rounded-lg"
+          >
+            <ArrowLeft className="h-4 w-4" />
+          </IconButton>
+        )}
         <Brand compact />
         <span className="text-sm font-semibold tracking-tight">Learning HUB</span>
         <span className="ml-auto flex items-center gap-1">

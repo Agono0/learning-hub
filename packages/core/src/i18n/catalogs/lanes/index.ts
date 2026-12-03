@@ -49,6 +49,7 @@ import * as a15 from './a15-settings-a11y'
 import * as a6st from './a6-scene-tasks'
 import * as a15t from './a15-route-titles'
 import * as a15n from './a15-announce'
+import * as a17 from './a17-shell-mobile'
 import * as a4d from './a4-link-display'
 import * as a15f from './a15-route-focus'
 import * as a6 from './a6-ambient-blocklist'
@@ -106,6 +107,7 @@ export const LANE_FILES = {
   'l11b-share-reach': l11bsr,
   'l15-security-settings': l15sec,
   'l15b-admin-console': l15badm,
+  'a17-shell-mobile': a17,
   'l1-editor-databases': l1,
   'l2-pages-graph': l2,
   'l2-pages-collab': l2c,
