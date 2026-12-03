@@ -170,6 +170,28 @@ export const REPORT_FIELDS = [
   'dateRange',
 ] as const
 
+/** A string field counts as content only when it carries text. */
+function blankText(value: unknown): boolean {
+  return typeof value === 'string' && value.trim().length === 0
+}
+
+/** A summary strip prints a label and a value, so it is content only when one entry carries either. */
+function summaryStripBlank(entries: unknown[]): boolean {
+  return entries.every((entry) => {
+    if (entry === null || typeof entry !== 'object') return true
+    const { label, value } = entry as { label?: unknown; value?: unknown }
+    return (label === undefined || blankText(label)) && (value === undefined || blankText(value))
+  })
+}
+
+/** A table prints its cells, so it is content only when one cell carries text. */
+function tableBlank(table: { columns?: string[]; rows?: string[][] }): boolean {
+  if (!table.columns?.length || !table.rows?.length) return true
+  return table.rows.every(
+    (row) => !Array.isArray(row) || row.every((cell) => cell === undefined || blankText(cell)),
+  )
+}
+
 /** Rules 1 and 2: required content per layout, checked before generation. */
 export function missingLayoutContent(
   layout: 'certificate',
@@ -188,11 +210,15 @@ export function missingLayoutContent(
   return fields.filter((field) => {
     const value = (content as Record<string, unknown>)[field]
     if (value === undefined || value === null) return true
-    if (Array.isArray(value)) return value.length === 0
-    if (typeof value === 'object') {
-      const table = value as { columns?: string[]; rows?: string[][] }
-      return !table.columns?.length || !table.rows?.length
+    if (Array.isArray(value)) {
+      if (value.length === 0) return true
+      const entries = value as unknown[]
+      const allObjects = entries.every((entry) => entry !== null && typeof entry === 'object')
+      return allObjects ? summaryStripBlank(entries) : false
     }
-    return typeof value === 'string' && value.trim().length === 0
+    if (typeof value === 'object') {
+      return tableBlank(value as { columns?: string[]; rows?: string[][] })
+    }
+    return blankText(value)
   })
 }
