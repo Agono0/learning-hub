@@ -140,17 +140,6 @@ export function quantityDigits(ar) {
   return out
 }
 
-/**
- * Keys whose number stays in the sentence on purpose, one reason each. A key listed here is skipped by
- * the literal-digit rule only. Each needs a test that pins the number to its constant.
- */
-export const LITERAL_NUMBER_BY_DESIGN = {
-  // The settings registry renders descriptionKey without params, so there is no slot for {max}.
-  // packages/core/tests/local-sync-instance-name-copy.test.ts pins the 30 to INSTANCE_NAME_MAX_CHARS.
-  'settings.discovery.instanceName.description':
-    'registry descriptions take no params; pinned by test',
-}
-
 /** Findings for one key, before the baseline is applied. */
 export function scanValue(key, en, ar) {
   const found = []
@@ -158,7 +147,6 @@ export function scanValue(key, en, ar) {
   // Keys ending `.en` hold a deliberately English string kept next to its `.ar` twin (the form
   // time estimates a respondent sees in the form's own language), so they are not Arabic prose.
   if (/\.en$/.test(key)) return found
-  if (key in LITERAL_NUMBER_BY_DESIGN) return found
 
   if (!ARABIC.test(ar)) {
     // Placeholders are not prose: {title} must not read as the English word "title".
