@@ -6,6 +6,7 @@ import { dispatch } from '../../../apps/server/src/routes'
 import * as readinessRoute from '../../../apps/web/app/api/readiness/route'
 import * as examPrepRoute from '../../../apps/web/app/api/exam-prep/route'
 import * as previewRoute from '../../../apps/web/app/api/study-session/preview/route'
+import { ownerHeaders } from '../../../apps/web/tests/helpers/principal'
 
 /**
  * Headless readiness / exam-prep / study-session routes against the web handlers: the same query
@@ -51,7 +52,11 @@ afterAll(async () => {
 })
 
 async function both(path: string, query: string, web: Handler) {
-  const w = await web.GET(new Request(`http://localhost${path}${query}`))
+  // The web handlers resolve their caller, so this side carries an owner session; the
+  // headless server's dispatch is called directly and has no caller to resolve.
+  const w = await web.GET(
+    new Request(`http://localhost${path}${query}`, { headers: ownerHeaders() }),
+  )
   const s = await fetch(`${base}${path}${query}`)
   return {
     web: { status: w.status, body: await w.json() },

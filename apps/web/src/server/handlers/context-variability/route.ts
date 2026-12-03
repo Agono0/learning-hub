@@ -7,6 +7,7 @@
  */
 import { z } from 'zod'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import {
   ContextLimitError,
   ContextValidationError,
@@ -31,6 +32,7 @@ const querySchema = z.object({
 
 /** GET /api/context-variability?windowDays&tz */
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const q = readQuery(req, querySchema)
   const run = runContextAuditDb({ windowDays: q.windowDays, tzOffsetMinutes: q.tz })
   return Response.json({
@@ -82,6 +84,7 @@ function guard<T>(fn: () => T): T {
 
 /** POST /api/context-variability { action: start | end | log | goal-add | goal-archive }. */
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, bodySchema)
   switch (body.action) {
     case 'start': {

@@ -9,6 +9,7 @@ import { createHybridIdea, getIdea } from '@learning-hub/db'
 import { evolveIdeas, manualHybrid } from '@learning-hub/core'
 import { getActiveAIClientFromDb } from '@/lib/ai'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const hybridSchema = z.object({ title: z.string().min(1), content: z.string().min(1) })
 
@@ -18,6 +19,7 @@ const evolveSchema = z.object({
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, evolveSchema)
   const a = getIdea(body.aId)
   const b = getIdea(body.bId)

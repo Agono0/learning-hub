@@ -7,7 +7,9 @@
  */
 import { z } from 'zod'
 import { createPageSuggestion, listPageSuggestions } from '@learning-hub/db'
+import { pendingSuggestionCount } from '@learning-hub/core/collaboration/suggesting'
 import { readJson, readQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import {
   LOCAL_ACTOR_ID,
   newId,
@@ -26,6 +28,7 @@ const querySchema = z
   .strict()
 
 export const GET = withRoute(async (req: Request, ctx: IdContext) => {
+  requirePrincipal(req)
   const pageId = await routeId(ctx)
   const workspaceId = pageScope(req)
   const query = readQuery(req, querySchema)
@@ -33,6 +36,10 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
     scopedPage(pageId, workspaceId)
     return Response.json({
       suggestions: listPageSuggestions(pageId, query.state ? { states: [query.state] } : {}),
+      // The header count: proposals nobody has answered yet.
+      pendingCount: pendingSuggestionCount(
+        listPageSuggestions(pageId, { states: ['open', 'stale'] }),
+      ),
     })
   })
 })
@@ -40,15 +47,22 @@ export const GET = withRoute(async (req: Request, ctx: IdContext) => {
 const bodySchema = z
   .object({
     blockId: z.string().min(1).max(64),
-    kind: z.enum(['insert', 'delete']),
+    kind: z.enum(['insert', 'delete', 'replace']),
     startOffset: z.number().int().min(0),
     endOffset: z.number().int().min(0),
     text: z.string().max(10000),
+    /** A replace needs the text that goes in the struck range's place. */
+    replacement: z.string().max(10000).optional(),
     baseRevision: z.number().int().min(0).default(0),
   })
   .strict()
+  .refine((body) => body.kind !== 'replace' || body.replacement !== undefined, {
+    path: ['replacement'],
+    message: 'A replace proposal needs its replacement text',
+  })
 
 export const POST = withRoute(async (req: Request, ctx: IdContext) => {
+  requirePrincipal(req)
   const pageId = await routeId(ctx)
   const workspaceId = pageScope(req)
   const input = await readJson(req, bodySchema)
@@ -64,6 +78,7 @@ export const POST = withRoute(async (req: Request, ctx: IdContext) => {
         startOffset: input.startOffset,
         endOffset: input.endOffset,
         text: input.text,
+        ...(input.replacement === undefined ? {} : { replacement: input.replacement }),
       },
       createdBy: LOCAL_ACTOR_ID,
       baseRevision: input.baseRevision,
