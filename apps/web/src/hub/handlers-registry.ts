@@ -1578,9 +1578,7 @@ add('admin/audit/summary', l5cAuditSummary)
 add('me/audit', l5cMeAudit)
 add('me/reads', l5cMeReads)
 // L5c: page grants and share links (spec 11 PRM-004 to PRM-011, PRM-107).
-import * as l5cAccessGrants from '../server/handlers/access/grants/route'
 import * as l5cAccessLinks from '../server/handlers/access/links/route'
-add('access/grants', l5cAccessGrants)
 add('access/links', l5cAccessLinks)
 add('nearby/session', nearbySessionRoute)
 
