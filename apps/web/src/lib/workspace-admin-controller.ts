@@ -32,6 +32,7 @@ import {
   type RemovalBranch,
   type WorkspaceEmptiness,
 } from '@learning-hub/core/workspace'
+import { dnsProof } from '@learning-hub/core/admin/domains'
 import { BUILTIN_ROLE_CAPABILITIES } from '@learning-hub/core/workspace/capabilities'
 import { checkGrantCeiling, grantableRoles } from '@learning-hub/core/access/ceiling'
 import { roleRank } from '@learning-hub/core/access/effective-role'
@@ -283,16 +284,27 @@ export function joinSwitchProblem(input: {
   return decision.ok ? null : decision.reason
 }
 
-/** The exact record a domain owner adds for each verification method (INV-004 rule 2). */
+/**
+ * The exact record a domain owner adds for each verification method (INV-004 rule 2).
+ *
+ * The DNS name and value come from the one builder in `admin/domains`, so the join claim and the
+ * workspace claim cannot drift into two names that look the same. `previousName` is the name this
+ * claim used to be published under: still accepted, and the panel says so.
+ */
 export function verificationRecord(
   method: (typeof DOMAIN_VERIFICATION_METHODS)[number],
   domain: string,
   token: string,
-): { name: string; value: string } {
+): { name: string; value: string; previousName: string | null } {
+  const proof = dnsProof({ claim: 'join', domain, token })
   if (method === 'dns-txt') {
-    return { name: `_learning-hub.${domain}`, value: `lh-verify=${token}` }
+    return { name: proof.name, value: proof.value, previousName: proof.previousNames[0] ?? null }
   }
-  return { name: `https://${domain}/.well-known/learning-hub-verify.txt`, value: token }
+  return {
+    name: `https://${domain}/.well-known/learning-hub-verify.txt`,
+    value: token,
+    previousName: null,
+  }
 }
 
 /** The three removal branches, in the order the dialog offers them (ADX-003 rule 1). */

@@ -373,8 +373,9 @@ describe('domain join (INV-004)', () => {
 
   it('states the record for each verification method', () => {
     expect(verificationRecord('dns-txt', 'studio.example', 'abc')).toEqual({
-      name: '_learning-hub.studio.example',
+      name: '_learning-hub-join.studio.example',
       value: 'lh-verify=abc',
+      previousName: '_learning-hub.studio.example',
     })
     expect(verificationRecord('well-known-file', 'studio.example', 'abc').name).toBe(
       'https://studio.example/.well-known/learning-hub-verify.txt',

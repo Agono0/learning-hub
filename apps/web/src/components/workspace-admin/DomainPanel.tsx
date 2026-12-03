@@ -236,12 +236,22 @@ export function DomainPanel({ workspaceId, members, selfMemberId, t }: PanelProp
                           )
                         })}
                       </ul>
+                      {/* What this record proves, and the name it used to have: a person who
+                          published the older one has to know it still counts. */}
+                      <p className="text-xs text-tertiary">
+                        {t('l7.admin.domain.proves', { domain: row.domain })}
+                      </p>
+                      <p className="text-xs text-tertiary">
+                        {t('l7.admin.domain.previous', {
+                          name:
+                            verificationRecord('dns-txt', row.domain, 'TOKEN').previousName ?? '',
+                        })}
+                      </p>
                       <p className="text-xs text-tertiary">{t('l7.admin.domain.attest')}</p>
                       <div className="flex flex-wrap gap-2">
                         {DOMAIN_VERIFICATION_METHODS.map((method) => (
                           <Button
                             key={method}
-                            size="sm"
                             variant="secondary"
                             disabled={busy !== null}
                             onClick={() => void recordVerification(row, method, true)}
@@ -253,7 +263,6 @@ export function DomainPanel({ workspaceId, members, selfMemberId, t }: PanelProp
                           </Button>
                         ))}
                         <Button
-                          size="sm"
                           variant="ghost"
                           disabled={busy !== null}
                           onClick={() => void recordVerification(row, 'dns-txt', false)}
