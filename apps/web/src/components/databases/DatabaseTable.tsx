@@ -5,7 +5,9 @@ import {
   defaultTablePresentation,
   presentationWindow,
   presentationColumns,
+  cellLink,
   cellText,
+  linkWarningMessage,
   cellValue,
   computeFormulaTable,
   computeRollupTable,
@@ -466,6 +468,36 @@ export function DatabaseTable({
                       : cellText(row, p, locale, fmt.numerals, cellDate)}
                   </button>
                 ))}
+              {(p.type === 'url' || p.type === 'email') &&
+                (() => {
+                  // The target and the warning come from the link rules in core (DBS-016); the
+                  // screen never builds a link from the stored text itself.
+                  const link = cellLink(row, p)
+                  if (link.href)
+                    return (
+                      <a
+                        href={link.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        dir="ltr"
+                        data-link-cell={`${row.id}:${p.id}`}
+                        aria-label={link.href}
+                        className="inline-block min-h-6 px-1 text-sm underline"
+                      >
+                        {'\u2197'}
+                      </a>
+                    )
+                  if (link.warning)
+                    return (
+                      <p
+                        data-link-warning={`${row.id}:${p.id}`}
+                        className="text-xs text-amber-800 dark:text-amber-300"
+                      >
+                        {linkWarningMessage(link.warning, locale === 'ar' ? 'ar' : 'en')}
+                      </p>
+                    )
+                  return null
+                })()}
               {p.type === 'relation' &&
                 (() => {
                   const value = cellValue(row, p)

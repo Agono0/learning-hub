@@ -87,6 +87,7 @@ export const en: Record<string, string> = {
   'a14.hand.plan.unplaced':
     '{minutes} minutes do not fit in these days. Add days or minutes; nothing was cut.',
   'a14.hand.plan.summary': '{placed} minutes placed in {days, plural, one {# day} other {# days}}.',
+  'a14.hand.plan.blockMinutes': '{minutes} min',
   'a14.hand.plan.done': 'Finished lessons (comma separated slugs)',
   'a14.hand.merge.title': 'Before you merge: learner progress',
   'a14.hand.merge.hint':
@@ -183,6 +184,7 @@ export const ar: Record<string, string> = {
     '{minutes} دقيقة مش داخلة في الأيام دي. زوّد أيام أو دقايق، ومفيش حاجة اتقصّت.',
   'a14.hand.plan.summary':
     '{placed} دقيقة موزّعة على {days, plural, zero {صفر أيام} one {يوم} two {يومين} few {# أيام} many {# يوم} other {# يوم}}.',
+  'a14.hand.plan.blockMinutes': '{minutes} دقيقة',
   'a14.hand.plan.done': 'الدروس المخلّصة (معرّفات بينها فاصلة)',
   'a14.hand.merge.title': 'قبل الدمج: تقدّم المتعلمين',
   'a14.hand.merge.hint':

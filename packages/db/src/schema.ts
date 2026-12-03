@@ -559,6 +559,37 @@ export const readingBookChapters = table(
 )
 
 /**
+ * A fixed-layout book's pages (18/25 EPB-004): the image a person sees, one row each, in reading order.
+ *
+ * A page is stored whole rather than as a link to the file it came from, because the file is not kept: an import that
+ * only remembered the path would have nothing to serve on the next visit. The bytes are bounded before they arrive
+ * here (`planPages`: 400 pages, 8 MB each, 200 MB in total), so this table cannot be filled by a book that should have
+ * been refused, and `text_layer` keeps whatever text the page document carried so search and listening still have
+ * words. The bytes are base64 text for the reason `workspace_file_blobs` is: the schema has no blob column type, and a
+ * row that sync and backup serialise as JSON has to survive the round trip.
+ */
+export const readingBookPages = table(
+  'reading_book_pages',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    sourceId: integer('source_id')
+      .notNull()
+      .references(() => sources.id, { onDelete: 'cascade' }),
+    /** Position in reading order, from 0. A turn moves this number, never a scroll position. */
+    ordinal: integer('ordinal').notNull(),
+    /** The page's path inside the archive, kept so a re-import can match pages. */
+    href: text('href').notNull(),
+    mediaType: text('media_type').notNull(),
+    byteLength: integer('byte_length').notNull(),
+    /** The page image, exactly as the archive held it, base64. */
+    dataBase64: text('data_base64').notNull(),
+    textLayer: text('text_layer'),
+  },
+  (t) => [uniqueIndex('reading_book_pages_ordinal_idx').on(t.sourceId, t.ordinal)],
+)
+export type ReadingBookPageRow = typeof readingBookPages.$inferSelect
+
+/**
  * Where the reader left off in a *source*, one row per source (18/30 RDM-006): a spine ordinal plus a
  * character offset, never a scroll pixel. Distinct accessor from the document-based `readingPositions`
  * above (migration 388): the two lanes wrote the same table name with different shapes, and this one is
@@ -3867,6 +3898,11 @@ export const workspacePages = table(
      * showed the reader.
      */
     noCopy: integer('no_copy', { mode: 'boolean' }).notNull().default(false),
+    /**
+     * PRM-103: the principal a page belongs to, so a member removal has somewhere
+     * to move it. Null means the page belongs to the workspace, not to a person.
+     */
+    ownerPrincipalId: text('owner_principal_id'),
     createdAt: integer('created_at').notNull(),
     updatedAt: integer('updated_at').notNull(),
     deletedAt: integer('deleted_at'),

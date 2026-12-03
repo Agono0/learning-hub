@@ -129,3 +129,6 @@ packages/core/.spec-honesty/
 
 # verify-changed report; the table is printed, the JSON is for the /diagnostics/verify panel.
 .verify-changed/
+
+# ── Browser render harness (scripts/browser-render.mjs) ────────────────────
+.artifacts/

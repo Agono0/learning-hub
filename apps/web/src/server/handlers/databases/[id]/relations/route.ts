@@ -17,6 +17,8 @@ import { ApiError, readJson, withRoute } from '@/lib/api'
 import { databaseAction, databaseScope, entityId, type DatabaseContext } from '../../route'
 
 export const GET = withRoute(async (req: Request, ctx: DatabaseContext) => {
+  // The principal first: an anonymous caller is refused (401) before any parameter is judged.
+  const workspaceId = databaseScope(req)
   const { id } = await ctx.params
   const q = new URL(req.url).searchParams
   const propertyId = q.get('propertyId')
@@ -26,7 +28,7 @@ export const GET = withRoute(async (req: Request, ctx: DatabaseContext) => {
     Response.json({
       sources: relationSourcesFor({
         databaseId: id,
-        workspaceId: databaseScope(req),
+        workspaceId,
         propertyId,
         targetRowId,
       }),
@@ -35,6 +37,7 @@ export const GET = withRoute(async (req: Request, ctx: DatabaseContext) => {
 })
 
 export const POST = withRoute(async (req: Request, ctx: DatabaseContext) => {
+  const workspaceId = databaseScope(req)
   const { id } = await ctx.params
   const input = await readJson(
     req,
@@ -51,7 +54,7 @@ export const POST = withRoute(async (req: Request, ctx: DatabaseContext) => {
     Response.json({
       value: repairStoredRelation({
         databaseId: id,
-        workspaceId: databaseScope(req),
+        workspaceId,
         rowId: input.rowId,
         propertyId: input.propertyId,
         danglingId: input.danglingId,
@@ -62,6 +65,7 @@ export const POST = withRoute(async (req: Request, ctx: DatabaseContext) => {
 })
 
 export const PUT = withRoute(async (req: Request, ctx: DatabaseContext) => {
+  const workspaceId = databaseScope(req)
   const { id } = await ctx.params
   const input = await readJson(
     req,
@@ -78,7 +82,7 @@ export const PUT = withRoute(async (req: Request, ctx: DatabaseContext) => {
       return Response.json({
         value: setStoredRelation({
           databaseId: id,
-          workspaceId: databaseScope(req),
+          workspaceId,
           rowId: input.rowId,
           propertyId: input.propertyId,
           targetIds: input.targetIds,

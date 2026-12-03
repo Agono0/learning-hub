@@ -6,6 +6,7 @@ import {
   getStoredPage,
   listStoredPages,
   pageAccessFor,
+  readablePageIds,
   pageWorkspaceRole,
   resolvePageId,
   searchStoredPages,
@@ -141,6 +142,19 @@ export function requirePageAccess(
 }
 
 /**
+ * The pages of a workspace this caller may open, by the same resolver the page routes use, so a list,
+ * a search, a graph or an export never shows a page the page route would answer 404 for.
+ */
+export function readableForCaller(
+  req: Request,
+  workspaceId: string,
+  pageIds: readonly string[],
+): Set<string> {
+  const principal = requirePrincipal(req, { allowMember: true })
+  return readablePageIds({ workspaceId, pageIds, principalId: principal.actorId })
+}
+
+/**
  * The refusal a page the caller cannot open gets. It is the same body and status a page that is not
  * there answers with, so a probe cannot map the workspace by status (PRM-085).
  */
@@ -192,13 +206,18 @@ const schema = z
   .strict()
 export const GET = withRoute(async (req: Request) => {
   requirePrincipal(req, { allowMember: true })
-  return pageAction(() =>
-    Response.json({
-      pages: new URL(req.url).searchParams.has('q')
-        ? searchStoredPages(pageScope(req), new URL(req.url).searchParams.get('q') ?? '')
-        : listStoredPages(pageScope(req), new URL(req.url).searchParams.get('trash') === '1'),
-    }),
-  )
+  return pageAction(() => {
+    const workspaceId = pageScope(req)
+    const found = new URL(req.url).searchParams.has('q')
+      ? searchStoredPages(workspaceId, new URL(req.url).searchParams.get('q') ?? '')
+      : listStoredPages(workspaceId, new URL(req.url).searchParams.get('trash') === '1')
+    const readable = readableForCaller(
+      req,
+      workspaceId,
+      found.map((p) => p.id),
+    )
+    return Response.json({ pages: found.filter((p) => readable.has(p.id)) })
+  })
 })
 /** The Inbox page a new page falls back to: a live page at the root named Inbox. */
 function inboxPageId(
@@ -216,7 +235,7 @@ function inboxPageId(
  * client that forgets them cannot bypass them. The locale query picks the localized Untitled word.
  */
 export const POST = withRoute(async (req: Request) => {
-  requirePrincipal(req, { allowMember: true })
+  const principal = requirePrincipal(req, { allowMember: true })
   const body = await readJson(req, schema)
   return pageAction(() => {
     const workspaceId = pageScope(req, 'content.edit')
@@ -232,6 +251,7 @@ export const POST = withRoute(async (req: Request) => {
       const { page, sourcePageId } = createStoredPageFromLink(workspaceId, {
         title: body.title,
         parentId: body.parentId ?? null,
+        ownerPrincipalId: principal.actorId,
         ...body.fromLink,
       })
       return Response.json(
@@ -290,6 +310,8 @@ export const POST = withRoute(async (req: Request) => {
       title: plan.title,
       parentId: plan.parentId,
       markdown,
+      // New pages are owned by whoever created them; ownership never starts out unset.
+      ownerPrincipalId: principal.actorId,
     })
     return Response.json(
       {
