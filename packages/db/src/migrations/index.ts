@@ -2,6 +2,10 @@ import { communityItemTitleVersionMigration } from './538-community-item-title-v
 import { billingTablesMigration } from './539-billing-tables'
 import { readingBookMigration } from './541-reading-book'
 /**
+ * A migration and its registry entry are one change. An entry counts only when a test runs the runner
+ * over the registry and asserts the table exists afterwards. A file is not the thing; the wiring is;
+ * the wiring is only real when something executes it.
+ *
  * The ordered migration registry. To change the schema of EXISTING databases:
  *
  * 1. Edit `schema.ts` (the source of truth — fresh databases get it directly).

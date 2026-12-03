@@ -4,6 +4,13 @@
  * was inert). Registration proves the runner walks a migration; it does not prove the migration
  * creates the tables its own DDL claims. This runs the real registry over a real schema and then asks
  * sqlite_master for every table any numbered migration says it creates.
+ *
+ * How the DDL reader gets this wrong, because it is not obvious and the output looks plausible: a
+ * migration writes its statements inside a template literal, so a backtick-quoted table name reaches
+ * the file escaped. A pattern that does not allow that escape makes the optional IF-clause backtrack,
+ * the capture lands on the word IF, and the report is a table called "IF" plus six tables declared
+ * missing that are in fact the six the migration creates. The first run of this test said exactly
+ * that, about the migration it was written to guard.
  */
 import { readFileSync, readdirSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
