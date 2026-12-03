@@ -24,7 +24,11 @@
 
 import { BUILTIN_ROLES, ROLE_LADDER, type BuiltinRole } from './capabilities'
 
-export type MemberState = 'active' | 'invited' | 'suspended'
+/**
+ * PRM-108: `deleted` joins the states a member row can hold. Every decision that
+ * reads a state treats it as no access, and only a re-invite moves a row out of it.
+ */
+export type MemberState = 'active' | 'invited' | 'suspended' | 'deleted'
 
 export interface MemberRow {
   id: string

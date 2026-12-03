@@ -62,6 +62,7 @@ import * as l11bdc from './l11b-deck-color'
 import * as l11bdp from './l11b-deck-presets'
 import * as l11brp from './l11b-card-reports'
 import * as l11bp from './l11b-deck-pause'
+import * as l5e from './l5e-principals'
 import * as l5d from './l5d-invites'
 import * as a16 from './a16-offline-stale'
 import * as a16s from './a16-shared-device'
@@ -158,6 +159,7 @@ export const LANE_FILES = {
   'l11b-daily-goal': l11bg,
   'a11-calibration-panel': a11m,
   'l11b-deck-pause': l11bp,
+  'l5e-principals': l5e,
   'l5d-invites': l5d,
   'a16-offline-stale': a16,
   'a16-shared-device': a16s,
