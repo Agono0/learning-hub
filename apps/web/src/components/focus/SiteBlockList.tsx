@@ -17,6 +17,7 @@ import { Ban, Globe, Plus, Trash2 } from 'lucide-react'
 import { BLOCKLIST_LIMITS, createTranslator } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
+import { ConfirmDialog } from '@/ui/ConfirmDialog'
 
 interface BlockRow {
   id: number
@@ -56,6 +57,7 @@ export function SiteBlockList() {
   const [pattern, setPattern] = useState('')
   const [note, setNote] = useState('')
   const [error, setError] = useState<string | null>(null)
+  const [pendingRemoval, setPendingRemoval] = useState<{ id: string; pattern: string } | null>(null)
 
   const list = useQuery({
     queryKey: ['focus-blocklist'],
@@ -188,13 +190,7 @@ export function SiteBlockList() {
                 </div>
                 <button
                   type="button"
-                  onClick={() => {
-                    if (
-                      typeof window === 'undefined' ||
-                      window.confirm(t('focus.block.remove.confirm'))
-                    )
-                      remove.mutate(row.id)
-                  }}
+                  onClick={() => setPendingRemoval({ id: row.id, pattern: row.pattern })}
                   disabled={remove.isPending}
                   aria-label={`${t('focus.block.remove')} ${row.pattern}`}
                   className="inline-flex shrink-0 items-center gap-1 rounded-md border border-white/10 px-2 py-1 text-tertiary hover:text-rose-300"
@@ -207,6 +203,21 @@ export function SiteBlockList() {
           })}
         </ul>
       )}
+
+      <ConfirmDialog
+        open={pendingRemoval !== null}
+        title={t('focus.block.remove.confirm')}
+        description={pendingRemoval?.pattern}
+        confirmLabel={t('focus.block.remove')}
+        cancelLabel={t('focus.confirm.cancel')}
+        destructive
+        pending={remove.isPending}
+        onConfirm={() => {
+          if (pendingRemoval) remove.mutate(pendingRemoval.id)
+          setPendingRemoval(null)
+        }}
+        onCancel={() => setPendingRemoval(null)}
+      />
     </section>
   )
 }

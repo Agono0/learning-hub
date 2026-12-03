@@ -93,7 +93,11 @@ function isSignature(line: string, open: number): boolean {
     if (c === '(') depth++
     else if (c === ')') {
       depth--
-      if (depth === 0) return line.slice(i + 1).trimStart().startsWith(':')
+      if (depth === 0)
+        return line
+          .slice(i + 1)
+          .trimStart()
+          .startsWith(':')
     }
   }
   return false
@@ -114,17 +118,18 @@ function alertConfirmOffenders(line: string): string[] {
  * dated, given a reason and given the condition that removes it, and the gate fails if an entry
  * stops matching anything, so an exemption cannot rot into a silent hole.
  */
-const CONFIRM_EXEMPTIONS = [
-  {
-    file: 'src/components/focus/SiteBlockList.tsx',
-    call: 'window.confirm(',
-    since: '2026-12-03',
-    reason:
-      'no shared confirm dialog exists in this app: 19 files hand-roll their own aria-modal dialog and none is reusable',
-    removeWhen:
-      'a shared ConfirmDialog on FocusTrap + useModalOverlay lands and SiteBlockList, the inbox discard flow and DeletePageDialog move onto it',
-  },
-]
+// Empty on purpose, and it should stay that way. src/ui/ConfirmDialog.tsx is the app's one
+// confirmation surface now, and a new window.confirm() should fail this gate rather than earn a
+// row here. The debt it replaced is still real and is not what this list tracks: of the 19 files
+// that hand-roll their own aria-modal dialog, three (SiteBlockList, the inbox discard flow,
+// DeletePageDialog) have moved onto ConfirmDialog and sixteen still carry their own copy.
+const CONFIRM_EXEMPTIONS: {
+  file: string
+  call: string
+  since: string
+  reason: string
+  removeWhen: string
+}[] = []
 
 describe('design laws (ui-design-signature §3.4-3.6)', () => {
   it('has source files to scan', () => {
@@ -198,9 +203,10 @@ describe('design laws (ui-design-signature §3.4-3.6)', () => {
 
     // An exemption that no longer matches anything is a hole nobody is watching.
     const stale = CONFIRM_EXEMPTIONS.filter((_, i) => !used.has(i)).map((e) => e.file)
-    expect(stale, `exemptions that no longer match a call (delete them):\n${stale.join('\n')}`).toEqual(
-      [],
-    )
+    expect(
+      stale,
+      `exemptions that no longer match a call (delete them):\n${stale.join('\n')}`,
+    ).toEqual([])
   })
 
   it('the gate itself still catches a real call and not a signature', () => {
