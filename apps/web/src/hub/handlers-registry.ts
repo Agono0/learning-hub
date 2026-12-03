@@ -1740,6 +1740,12 @@ import * as a4ReviewsRules from '../server/handlers/reviews/rules/route'
 import * as a4ReviewsApprovals from '../server/handlers/reviews/approvals/route'
 add('links/ambiguous', a4LinksAmbiguous)
 add('links/ambiguous/resolve', a4LinksAmbiguousResolve)
+// Reading: the reading order a scanned or multi-column page is read in (spec 18/07 RAX-003).
+import * as readerPageReadingOrder from '../server/handlers/reader/documents/[id]/pages/[page]/order/route'
+add('reader/documents/[id]/pages/[page]/order', readerPageReadingOrder)
+// Reading: a document exported as markdown with its annotations (spec 18/07 RAX-007).
+import * as readerDocumentExport from '../server/handlers/reader/documents/[id]/export/route'
+add('reader/documents/[id]/export', readerDocumentExport)
 // A4: link counters (spec 05 KNW-700, KNW-701).
 import * as a4LinksCounts from '../server/handlers/links/counts/route'
 add('links/counts', a4LinksCounts)

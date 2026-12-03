@@ -617,6 +617,8 @@
     "api/quotes",
     "api/quotes/[id]",
     "api/quotes/milestone",
+    "api/reader/documents/[id]/export",
+    "api/reader/documents/[id]/pages/[page]/order",
     "api/reader/documents/[documentId]/bookmarks",
     "api/reader/documents/[documentId]/outline",
     "api/reader/documents/[documentId]/pages",

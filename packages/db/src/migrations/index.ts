@@ -280,6 +280,7 @@ import { scenePrefsMigration } from './355-scene-prefs'
 import { examCorpusMigration } from './367-exam-corpus'
 import { examProfileVersionCorpusMigration } from './368-exam-profile-version-corpus'
 import { pdfOutlineMigration } from './411-pdf-outline'
+import { pdfReadingOrderMigration } from './412-pdf-reading-order'
 import { examPassagesMigration } from './369-exam-passages'
 import { examProfileVersionPassagesMigration } from './370-exam-profile-version-passages'
 import { publishToWebMigration } from './427-publish-to-web'
@@ -616,6 +617,8 @@ export const MIGRATIONS: readonly Migration[] = [
   platformIntakeLogMigration,
   importManifestsMigration,
   pdfOutlineMigration,
+  // Reading order per page (spec 18/07 RAX-003), number 412.
+  pdfReadingOrderMigration,
   discoveredPeersMigration,
   peerIdentityMigration,
   syncSessionsMigration,

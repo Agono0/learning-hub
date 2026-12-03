@@ -11001,3 +11001,25 @@ export const featureFlags = table('feature_flags', {
   surfaces: text('surfaces').notNull().default(''),
   rolloutPercent: integer('rollout_percent').notNull().default(0),
 })
+
+/**
+ * Reading order per page (migration 412, spec 18/07 RAX-003). One row per change: the current order is the
+ * highest `version`, and `kind` records whether the row is a correction or the undo of one. `blockIds` is the
+ * JSON array of block ids in reading order, empty when the page is back to its detected order, so the
+ * extracted text is never stored twice. Append-only, so it syncs without tombstones and a second device sees
+ * the same history.
+ */
+export const pdfReadingOrder = table(
+  'pdf_reading_order',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    documentId: text('document_id').notNull(),
+    page: integer('page').notNull(),
+    version: integer('version').notNull(),
+    blockIds: text('block_ids').notNull(),
+    kind: text('kind').notNull().default('correct'),
+    createdAt: text('created_at').notNull(),
+  },
+  (t) => [uniqueIndex('pdf_reading_order_version_uq').on(t.documentId, t.page, t.version)],
+)
+export type PdfReadingOrderRow = typeof pdfReadingOrder.$inferSelect
