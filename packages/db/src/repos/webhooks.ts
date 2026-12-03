@@ -8,13 +8,15 @@
  * `secretsForDelivery`, used by the delivery worker, unseals, and the creation and
  * rotation results carry the new value once (WHK-001 rule 3).
  */
-import { and, asc, desc, eq, gte, lt, sql } from 'drizzle-orm'
+import { and, asc, desc, eq, gte, isNotNull, lt, sql } from 'drizzle-orm'
 import { createCipheriv, createDecipheriv, randomBytes, randomUUID } from 'node:crypto'
 import {
   WEBHOOK_LIMITS,
   WebhookError,
   activeSecrets,
+  DELIVERY_BODY_RETENTION_MS,
   deliveryKey,
+  replayDeliveryKey,
   generateSecret,
   recordDelivery,
   reenable,
@@ -30,6 +32,7 @@ import {
   installSecrets,
   webhookDeliveries,
   webhookEndpoints,
+  workspaceAuditLog,
   type HubEventRow,
   type WebhookDeliveryRow,
   type WebhookEndpointRow,
@@ -483,6 +486,201 @@ export function pruneEvents(now: number, db: LearningHubDB = getDb()): number {
     .delete(hubEvents)
     .where(lt(hubEvents.createdAt, now - EVENT_RETENTION_MS))
     .run().changes
+}
+
+// ─── Management surfaces (WMG-001 to WMG-003, spec 14.20) ───────────────────
+
+/** One delivery row of one endpoint, or null when it is not there (WMG-002). */
+export function getDelivery(
+  endpointId: string,
+  deliveryId: string,
+  db: LearningHubDB = getDb(),
+): WebhookDeliveryRow | null {
+  return (
+    db
+      .select()
+      .from(webhookDeliveries)
+      .where(
+        and(eq(webhookDeliveries.id, deliveryId), eq(webhookDeliveries.endpointId, endpointId)),
+      )
+      .get() ?? null
+  )
+}
+
+/**
+ * Queue a delivery again (WMG-002 rule 5): a fresh `retrying` row due now, carrying the
+ * stored body and a derived delivery key, so the next worker sweep re-sends it, the row
+ * still links back to the event, and a receiver that de-duplicates on the key can tell the
+ * replay apart. Refused once the body was trimmed to metadata per the retention rule
+ * (WMG-002 rule 4).
+ */
+export function replayDelivery(
+  endpointId: string,
+  deliveryId: string,
+  o: { now?: number } = {},
+  db: LearningHubDB = getDb(),
+): WebhookDeliveryRow {
+  const now = o.now ?? Date.now()
+  const cur = getDelivery(endpointId, deliveryId, db)
+  if (!cur) throw new WebhookError('delivery_missing', 'No such delivery')
+  if (cur.body === null)
+    throw new WebhookError(
+      'payload_trimmed',
+      'The stored payload is gone per the retention rule; re-publish the event instead',
+    )
+  const marker = cur.deliveryKey.indexOf(':replay:')
+  const baseKey = marker === -1 ? cur.deliveryKey : cur.deliveryKey.slice(0, marker)
+  const prior =
+    db
+      .select({ n: sql<number>`count(*)` })
+      .from(webhookDeliveries)
+      .where(
+        and(
+          eq(webhookDeliveries.endpointId, endpointId),
+          sql`${webhookDeliveries.deliveryKey} LIKE ${baseKey + ':replay:%'}`,
+        ),
+      )
+      .get()?.n ?? 0
+  const row: WebhookDeliveryRow = {
+    id: newId('dlv'),
+    endpointId,
+    eventId: cur.eventId,
+    deliveryKey: replayDeliveryKey(baseKey, prior + 1),
+    attempt: 0,
+    status: 'retrying',
+    responseStatus: null,
+    durationMs: null,
+    isTest: cur.isTest,
+    nextAttemptAt: now,
+    body: cur.body,
+    createdAt: now,
+  }
+  db.insert(webhookDeliveries).values(row).run()
+  return row
+}
+
+/**
+ * Trim stored bodies older than the retention window to metadata (WMG-002 rule 3). The
+ * worker calls it on each sweep; returns how many rows were trimmed.
+ */
+export function trimDeliveryBodies(o: { now?: number } = {}, db: LearningHubDB = getDb()): number {
+  const now = o.now ?? Date.now()
+  return db
+    .update(webhookDeliveries)
+    .set({ body: null })
+    .where(
+      and(
+        lt(webhookDeliveries.createdAt, now - DELIVERY_BODY_RETENTION_MS),
+        isNotNull(webhookDeliveries.body),
+      ),
+    )
+    .run().changes
+}
+
+/** One audit row for a management action; always inside the action's transaction. */
+function writeWebhookAudit(
+  tx: LearningHubDB,
+  entry: { workspaceId: string; actor: string; action: string; target: string; at: string },
+): void {
+  tx.insert(workspaceAuditLog)
+    .values({
+      workspaceId: entry.workspaceId,
+      actor: entry.actor,
+      action: entry.action,
+      target: entry.target,
+      oldValue: null,
+      newValue: null,
+      at: entry.at,
+    })
+    .run()
+}
+
+/**
+ * Owner disable and enable (WMG-003 rule 4). Disabling stops deliveries at once and keeps
+ * the endpoint and its log; enabling clears the failure counters like a re-enable after
+ * dead-lettering and replays nothing (WHK-004 rule 4). Both write one audit row with the
+ * actor and the time in the same transaction (WMG-003 rules 5 and 8).
+ */
+export function setEndpointEnabled(
+  id: string,
+  workspaceId: string,
+  enabled: boolean,
+  o: { actor: string; reason?: string; now?: number },
+  db: LearningHubDB = getDb(),
+): PublicEndpoint | null {
+  const now = o.now ?? Date.now()
+  const cur = raw(id, workspaceId, db)
+  if (!cur) return null
+  db.transaction((tx) => {
+    const t = tx as unknown as LearningHubDB
+    if (enabled) {
+      const h = reenable(health(cur))
+      t.update(webhookEndpoints)
+        .set({
+          enabled: true,
+          failureCount: h.failureCount,
+          failingSince: null,
+          disabledAt: null,
+          disabledReason: null,
+        })
+        .where(eq(webhookEndpoints.id, id))
+        .run()
+    } else {
+      t.update(webhookEndpoints)
+        .set({
+          enabled: false,
+          disabledAt: now,
+          disabledReason: (o.reason ?? 'manual').slice(0, 200),
+        })
+        .where(eq(webhookEndpoints.id, id))
+        .run()
+    }
+    writeWebhookAudit(t, {
+      workspaceId,
+      actor: o.actor,
+      action: enabled ? 'webhook.enabled' : 'webhook.disabled',
+      target: id,
+      at: new Date(now).toISOString(),
+    })
+  })
+  return getEndpoint(id, workspaceId, db, now)
+}
+
+/**
+ * Rotate with the audit row (WMG-003 rules 1 and 5): the new secret is returned once, the
+ * old one keeps verifying for the overlap window, and one workspace audit entry lands in
+ * the same transaction.
+ */
+export function rotateEndpointSecretAudited(
+  id: string,
+  workspaceId: string,
+  o: { actor: string; now?: number },
+  db: LearningHubDB = getDb(),
+): { endpoint: PublicEndpoint; secret: string } | null {
+  const now = o.now ?? Date.now()
+  const cur = raw(id, workspaceId, db)
+  if (!cur) return null
+  const next = generateSecret()
+  const slots = rotateSecret({ secret: unseal(cur.secretEnc, db) }, now, next)
+  db.transaction((tx) => {
+    const t = tx as unknown as LearningHubDB
+    t.update(webhookEndpoints)
+      .set({
+        secretEnc: seal(slots.secret, t),
+        secretPrevEnc: seal(slots.prev!, t),
+        secretPrevExpiresAt: slots.prevExpiresAt!,
+      })
+      .where(eq(webhookEndpoints.id, id))
+      .run()
+    writeWebhookAudit(t, {
+      workspaceId,
+      actor: o.actor,
+      action: 'webhook.secret.rotated',
+      target: id,
+      at: new Date(now).toISOString(),
+    })
+  })
+  return { endpoint: getEndpoint(id, workspaceId, db, now)!, secret: next }
 }
 
 export { encodeCursor }

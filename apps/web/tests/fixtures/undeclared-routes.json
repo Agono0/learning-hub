@@ -776,7 +776,10 @@
     "api/platform/runtime",
     "api/reading/[id]/book",
     "api/reading/[id]/position",
-    "api/reading/prefs"
+    "api/reading/prefs",
+    "api/webhooks/[id]/deliveries/[deliveryId]/replay",
+    "api/webhooks/[id]/disable",
+    "api/webhooks/[id]/enable"
   ],
   "pending": []
 }

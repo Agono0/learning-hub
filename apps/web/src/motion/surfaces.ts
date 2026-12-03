@@ -255,6 +255,16 @@ export const MOTION_SURFACES = {
     note: 'Hero storytelling: scroll-scrubbed, GPU-only, off under reduced motion and below the high tier.',
     tier: 'high-only',
   },
+  'webhooks.manage-list': {
+    archetype: 'list-stagger',
+    purpose: 'explain hierarchy',
+    note: 'Subscription cards stagger once on first paint so the failing-first order reads as ranking, not layout noise.',
+  },
+  'webhooks.delivery-log': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'A dense per-endpoint delivery log: rows, payloads and replay controls stay still like any ops table.',
+  },
   'comments.inbox': {
     archetype: 'list-stagger',
     purpose: 'explain hierarchy',
