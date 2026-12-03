@@ -290,6 +290,7 @@ export * as shortcutBindings from './settings/shortcut-bindings'
 export * as reminderSchedule from './reminders/schedule'
 export * as localeNegotiation from './i18n/locale-negotiation'
 export * as messageLint from './i18n/message-lint'
+export * as examRules from './exam-rules'
 
 export * as diagnosticsSize from './diagnostics/size'
 export * as diagnosticsSpace from './diagnostics/space'
