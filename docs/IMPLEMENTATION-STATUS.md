@@ -181,6 +181,7 @@ Evidence levels, kept apart:
 ## Claim: RFG-101 (implementer F, lh-impl-6), 2026-12-03
 
 - RFG-101 (folder 55, the retrieval forgetting page): claimed by implementer F (lh-impl-6), in this PR. Scope: rule 4, a failed deck list is shown with a retry instead of being swallowed (the copy is in the new `rfg-retrieval-page` lane, EN and AR). Rules 1 to 3 and the audit error path already ship on main. The plan action in the baseline is not in this PR.
+
 ## Claim: TRW-102 (implementer F, lh-impl-6), 2026-12-03
 
 - TRW-102 (folder 64, the windowed task list): claimed by implementer F (lh-impl-6), in this PR. Scope: the scroll container takes keyboard focus (rule 4). Rules 1 to 3 and the list and position semantics already ship on main and are covered by `apps/web/tests/windowed-list-a11y.test.ts`; the entry's baseline is stale on those. Focus survival on unmount (rule 5) is not in this PR.
@@ -192,6 +193,7 @@ Spec boxes are ticked in the spec branch (`docs/product-spec-1`) when an impleme
 ## Claims from implementer H (lh-impl-8), 2026-12-03
 
 - HDF-001 (folder 14, spec 84, hidden fields from the link): claimed by implementer H (lh-impl-8), in the draft PR on branch `feat/hdf-001-hidden-fields`. Scope: core module `packages/core/src/forms/hidden-fields.ts` (declare, capture, split) and its tests. Acceptance: two boxes ticked, "Capped, no steering" marked partial. Not in this PR: the public submit wiring, the settings editor, HDF-002 and HDF-003, and any Arabic or RTL text.
+
 ## Claim: TRW-103 (implementer F, lh-impl-6), 2026-12-03
 
 - TRW-103 (folder 64, the bulk-action bar announces its count): claimed by implementer F (lh-impl-6), in this PR. Scope: the count change is announced once through the shared polite announcer; the bar stays unmounted at zero. Spec boxes are not ticked here: the test and the Playwright case run in CI only and have not run.
@@ -203,11 +205,23 @@ Spec boxes are ticked in the spec branch (`docs/product-spec-1`) when an impleme
 ## Claims from implementer (lh-impl-13), 2026-12-03
 
 - JRA-302 (folder 33, which seven days make a week): claimed by implementer (lh-impl-13), in this PR. Scope: `resolveWeekStart` and `mondayOf` in `packages/core/src/journal/week-start.ts`, used by the weekly route (malformed `weekStart` returns 400, a non-Monday is snapped to its Monday and the response says so with `requestedWeekStart` and `snapped`) and the journal page. This also removes a double application of the timezone offset in both copies of `mondayOf`, which moved a west-of-UTC user's Monday back to Sunday. Spec boxes 1 and 2 are `[~]` (core rule tested, route not run); box 3 (PLN-151 setting) stays open.
+
 ## Claims from implementer L (lh-impl-12), 2026-12-03
 
 - LSA-202 (folder 74, session registry as built): claimed by implementer L (lh-impl-12), in this PR. Scope: a timer module `packages/core/src/local-sync/stale-sweep.ts` that runs `sweepStale` on a fixed interval, with tests in `packages/core/tests/local-sync-stale-sweep.test.ts`, and the baseline line updated. Not in scope: starting the timer in the server or any UI; that is a later slice.
+
 ## Spec entry claim: SCH-003 (implementer D, lh-impl-4, PR #1492)
 
 - SCH-003 Desired retention setting per deck (spec 10, file 02-scheduling-comparison): claimed by implementer D (lh-impl-4), PR #1492, branch feat/sch-003-deck-retention-setting. Status `[~]`: the range, default and validation rules are pure and tested, and an invalid stored deck value is reported (`invalidDeckValue`) instead of silently falling back; the deck route, settings form and EN/AR screen are not done. SCH-003.2 (workload preview) and SCH-003.3 (planner) are untouched.
 
 - KNW-122 (folder 05, embed cycles and depth, core slice): claimed by implementer M (lh-impl-M), in this PR. Scope: `packages/core/src/embeds/cycle.ts` (per-path cycle detection by page and anchor, depth cap of 3, 50 render budget, diagnostics) and `packages/core/tests/embeds-cycle.test.ts`. The cycle and depth notice blocks in the UI stay open; the entry is `[~]` until a renderer uses this.
+
+## Unit C4 Focus (lanes A and B), 2026-12-03, PR #1771
+
+- Unit C4 of the issue #1721 split: 20 modules in `core:focus` and `core:focus-lock`, all wired to a surface a person can open. Lane A built the focus scene on `/focus` (`FocusScenePanel`): the clock of the day and its format, the dimming with its floor, restore window and pin, the clock's label and contrast, the clock-change note, the four time-of-day window hours, the room clock, the scene-name no-claim guard, the session extensions, and the midnight split with focus time by day beside the session report. Lane B built the long-session half on the session screen: the plan, the overtime clock, the pause and the honest report.
+- New pure module `packages/core/src/focus/scene.ts` composes the clock, dimming, day-window, room-clock, time-claims and clock-change rules into one answer, so the screen decides nothing; it carries the WCAG contrast maths.
+- `focus.ts` was reachable only through `@learning-hub/core/src/focus`, a specifier that resolves through the workspace symlink and not through the tsconfig path map, so the gate could not see the page that already drove the friction gate. It now uses `@learning-hub/core/focus`.
+- Settings: seven new registry entries (`focus.scene.clock`, `focus.scene.dim`, `focus.scene.name`, four window hours), device scope, live apply, labelled and described in both locales.
+- Tests: `packages/core/tests/focus-scene.test.ts` (22) for the clock, contrast, dimming, windows, room clock, clock-change note, extension limits and day split, plus the lane B suites; the whole focus family runs 41 files and 418 tests on this branch.
+- Gate: `npm run check:callers` exit 0 on the branch, ratchet holds at 377 against the 393 baseline after the barrel fix, and no module under `core/src/focus` or `core/src/focus-lock` reports no reader surface.
+- Gaps stated: the apps/web typecheck partition for the new panel was killed at 1726 MB peak on this 1993 MB box (exit 137, did not fit, not a failure), so the TSX has lint and prettier verdicts but no type verdict. `/sessions` in the tree is the signed-in sessions screen, not a focus report, so the focus report lives on `/focus` where the session history already is.
