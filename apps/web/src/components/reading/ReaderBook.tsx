@@ -82,6 +82,7 @@ import { ReaderToolsSheet } from '@/components/reading/ReaderToolsSheet'
 import { ReaderNavigator } from '@/components/reading/ReaderNavigator'
 import { ReaderShareDialog } from '@/components/reading/ReaderShareDialog'
 import { ReaderSelectionBar } from '@/components/reading/ReaderSelectionBar'
+import { ReaderNotes } from '@/components/reading/ReaderNotes'
 import { ReaderResumeMarker } from '@/components/reading/ReaderResumeMarker'
 import { ReaderPaceLine } from '@/components/reading/ReaderPaceLine'
 import { DEFAULT_LAYOUT, resolveLayout, type LayoutPrefs } from '@learning-hub/core/reading/margins'
@@ -974,6 +975,13 @@ export function ReaderBook({ sourceId }: { sourceId: number }) {
               )}
             </div>
           )}
+
+          <ReaderNotes
+            markdown={chapter?.markdown ?? ''}
+            direction={direction}
+            title={t('l6.reader.notes')}
+            openLinkLabel={t('l6.reader.openLink')}
+          />
 
           {type.noticeKey && (
             <p className="mt-4 text-xs text-secondary" role="note">
