@@ -1,4 +1,7 @@
 import React, { useMemo } from 'react'
+import { PageHeaderLine } from './designer/PageHeaderLine'
+import { PageFooterLine } from './designer/PageFooterLine'
+import { bodyOpensWithTitle, headerLineView } from '@learning-hub/core/pages/header-line'
 import {
   pageSheetAddress,
   pageSheetCss,
@@ -7,8 +10,6 @@ import {
   type SheetNumerals,
 } from '@learning-hub/core/pages/index'
 import { createTranslator } from '@learning-hub/core/i18n/index'
-import { PageHeaderLine } from './designer/PageHeaderLine'
-import { PageFooterLine } from './designer/PageFooterLine'
 import { PagePrintSheet } from './PagePrintSheet'
 
 /** The page tree, so each page's sheets can carry its address (DSG-9500.3, DSG-10103). */
@@ -22,10 +23,27 @@ export interface Loaded {
   id: string
   title: string
   markdown: string
-  /** The page's footer line. Nothing stores one yet, so this is always null today. */
+  /** The page's footer line, as stored with the page. */
   footer?: string | null
-  /** The day stored with the page for its header. Nothing stores one yet. */
+  /** The day stored with the page for its header. */
   headerDate?: string | null
+}
+
+/** What a stored page contributes to its sheet: its name, body, footer line and header day. */
+export function loadedFromStored(
+  id: string,
+  d: {
+    page: { title: string; footer?: string | null; headerDate?: string | null }
+    markdown: string
+  },
+): Loaded {
+  return {
+    id,
+    title: d.page.title,
+    markdown: d.markdown,
+    footer: d.page.footer ?? null,
+    headerDate: d.page.headerDate ?? null,
+  }
 }
 
 /**
@@ -53,7 +71,7 @@ export function PrintSheets({
   renderBody?: (page: Loaded) => React.ReactNode
 }) {
   const { t } = createTranslator(locale)
-  // Each page's own address and direction, and one stylesheet for the whole stack: the numbers run
+  // Each page's own address and direction, and one stylesheet for the stack, so the numbers run
   // through the document rather than restarting per page (DSG-2803.2, DSG-2804.6).
   const articles = useMemo<PageSheetArticle[]>(
     () =>
@@ -84,7 +102,30 @@ export function PrintSheets({
               .join(' ')}
           >
             {i === 0 ? (
-              <PageHeaderLine title={p.title} date={p.headerDate} locale={locale} surface="print" />
+              bodyOpensWithTitle(p.markdown, p.title) ? (
+                // DSG-2803 rule 5: the body's own heading is the name, so only the day is printed here.
+                p.headerDate ? (
+                  <header data-page-header data-surface="print" data-name-in-body className="mb-1">
+                    <p data-page-header-date className="text-xs text-tertiary">
+                      {
+                        headerLineView({
+                          title: p.title,
+                          date: p.headerDate,
+                          locale,
+                          surface: 'print',
+                        }).date
+                      }
+                    </p>
+                  </header>
+                ) : null
+              ) : (
+                <PageHeaderLine
+                  title={p.title}
+                  date={p.headerDate}
+                  locale={locale}
+                  surface="print"
+                />
+              )
             ) : (
               p.title.trim() !== '' && <h2 className="mb-3 text-base font-semibold">{p.title}</h2>
             )}
@@ -95,7 +136,6 @@ export function PrintSheets({
                 bare
                 index={i}
                 title=""
-                /* #1729 already prints the name: the header line on sheet 1, an h2 on the others. */
                 address={articles[i]?.address ?? ''}
                 dir={articles[i]?.dir ?? 'ltr'}
                 markdown={p.markdown}

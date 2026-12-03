@@ -1,21 +1,65 @@
 /**
- * A page on paper (DSG-9500 to DSG-9501).
+ * The printed sheet: which blocks a page's paper carries, and what a break may cut.
  *
- * The browser breaks the sheets; this module decides what a break may cut. A page prints in one
- * column whatever its width on screen (DSG-9500.6), its name stands at the top of the first sheet
- * and its address at the foot of every sheet (DSG-9500.3, DSG-10103), and a block of up to twelve
- * lines moves to the next sheet whole rather than being cut in half (DSG-9501.1). A longer block
- * breaks between its lines and never inside a word (DSG-9501.2), and a heading never stands alone
- * at the foot of a sheet (DSG-9501.3).
- *
- * The lines a block takes are counted, not measured: a block's own line breaks plus the wrapping
- * of each line at the sheet's measure. The count decides only whether a break may fall inside the
- * block, so an estimate that is a line out costs a gap on the sheet and never a lost word.
+ * Two models live here and both are in use. `printSheetBlocks` turns a designer's blocks into the
+ * rows a sheet draws, with each block's printed height and surface (DSG-9500). `planPrintBlocks`
+ * takes a page's markdown and marks what a page break may cut, and `pageSheetCss` emits the paper,
+ * the keep-whole rule and the footer counters a planned stack prints with (DSG-9500 to DSG-9501,
+ * DSG-2803, DSG-2804).
  */
+import { compareSiblings } from '../blocks/order'
+import { toPlainText } from '../blocks/text'
+import type { Block } from '../blocks/tree'
+import { blockAppearance, type BlockSurface } from '../design-tokens/block-appearance'
 import { splitSegments, type SegmentKind } from '../blocks/live-preview'
 import { detectDirection, type Direction } from './direction'
 
-/** DSG-9501.1: a block of up to twelve lines stays on one sheet. */
+/** A block up to this many printed lines stays on one sheet (DSG-9501.1). */
+export const PRINT_SHORT_LINES = 12
+/** Characters one printed line holds at the sheet's column width and type size. */
+export const PRINT_LINE_CHARS = 78
+
+export interface PrintSheetBlock {
+  block: Block
+  surface: BlockSurface
+  lines: number
+  /** True when the block must not be split across two sheets. */
+  short: boolean
+  children: PrintSheetBlock[]
+}
+
+/** Lines a block's words take on the sheet. An empty block still holds one line. */
+export function printLineCount(text: string): number {
+  return text
+    .split('\n')
+    .reduce((sum, line) => sum + Math.max(1, Math.ceil(line.length / PRINT_LINE_CHARS)), 0)
+}
+
+/** A hidden or deleted block never reaches paper (DSG-9500.7). */
+export function printedBlock(block: Block): boolean {
+  return block.deletedAt === null && block.props.hidden !== true
+}
+
+/** The page as the sheet draws it: visible blocks in their own order, children under their parent. */
+export function printSheetBlocks(blocks: readonly Block[]): PrintSheetBlock[] {
+  const live = blocks.filter(printedBlock)
+  const draw = (parentId: string | null): PrintSheetBlock[] =>
+    live
+      .filter((block) => block.parentId === parentId)
+      .sort(compareSiblings)
+      .map((block) => {
+        const lines = printLineCount(toPlainText(block.text))
+        return {
+          block,
+          surface: blockAppearance(block.props).surface,
+          lines,
+          short: lines <= PRINT_SHORT_LINES,
+          children: draw(block.id),
+        }
+      })
+  return draw(null)
+}
+
 export const PRINT_KEEP_WHOLE_LINES = 12
 
 /** Characters one line of the sheet holds at the sheet's own size and margins. */

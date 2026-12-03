@@ -13,7 +13,7 @@ import { printOrder } from '@learning-hub/core/vault/index'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import { pagesRequest, type StoredPageDetail } from '@/lib/pages-api'
-import { PrintSheets, type Loaded } from './PrintSheets'
+import { PrintSheets, loadedFromStored, type Loaded } from './PrintSheets'
 
 const btn = 'min-h-11 rounded-lg border border-neutral-300 px-3 py-2 dark:border-neutral-600'
 const field =
@@ -53,8 +53,8 @@ export function PrintView() {
     setError('')
     Promise.all(
       ids.map((id) =>
-        pagesRequest<StoredPageDetail>(`pages/${encodeURIComponent(id)}`, workspaceId).then(
-          (d) => ({ id, title: d.page.title, markdown: d.markdown }),
+        pagesRequest<StoredPageDetail>(`pages/${encodeURIComponent(id)}`, workspaceId).then((d) =>
+          loadedFromStored(id, d),
         ),
       ),
     )
