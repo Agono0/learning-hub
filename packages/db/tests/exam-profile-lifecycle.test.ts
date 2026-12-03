@@ -175,12 +175,12 @@ describe('archive and restore', () => {
     const repo = await import('../src/repos/exam-profiles')
     const p = repo.createExamProfile(draft(), { db, workspaceId: 'local' })
     expect(repo.archiveExamProfile(p.id, { db, workspaceId: 'local' })).toBe(true)
-    expect(repo.listExamProfiles({ db }).map((x) => x.id)).toEqual([])
-    expect(repo.listExamProfiles({ db, archivedOnly: true }).map((x) => x.id)).toEqual([p.id])
+    expect(repo.listExamProfiles({ db, workspaceId: 'local' }).map((x) => x.id)).toEqual([])
+    expect(repo.listExamProfiles({ db, archivedOnly: true, workspaceId: 'local' }).map((x) => x.id)).toEqual([p.id])
     expect(repo.getExamProfile(p.id, { db, workspaceId: 'local' })?.archivedAt).not.toBeNull()
     expect(repo.restoreExamProfile(p.id, { db, workspaceId: 'local' })).toBe(true)
-    expect(repo.listExamProfiles({ db }).map((x) => x.id)).toEqual([p.id])
-    expect(repo.listExamProfiles({ db, archivedOnly: true })).toEqual([])
+    expect(repo.listExamProfiles({ db, workspaceId: 'local' }).map((x) => x.id)).toEqual([p.id])
+    expect(repo.listExamProfiles({ db, archivedOnly: true, workspaceId: 'local' })).toEqual([])
   })
 
   it('returns false for a missing profile', async () => {

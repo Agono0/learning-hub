@@ -147,6 +147,7 @@ describe('exam blueprints', () => {
     expect(reread?.config.timing.allowPause).toBe(true)
     const builtReread = (await import('../src/repos/exam-profiles')).getExamProfile(built!.id, {
       db,
+      workspaceId: 'local',
     })
     expect(builtReread?.config.timing.totalMinutes).toBe(60)
     expect(builtReread?.config.timing.allowPause).toBe(false)

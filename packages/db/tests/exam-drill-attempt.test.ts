@@ -120,7 +120,7 @@ describe('a drill on one section', () => {
     const now = new Date()
     const result = repo.startDrillAttempt(
       { fromAttemptId: source.id, sectionId: 'grammar', deckIds: [deckId], seed: 3 },
-      { db, now },
+      { db, now, workspaceId: 'local' },
     )
     expect(result.ok).toBe(true)
     if (!result.ok) return
