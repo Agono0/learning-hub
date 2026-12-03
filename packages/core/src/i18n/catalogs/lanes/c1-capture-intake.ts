@@ -64,7 +64,7 @@ export const en: Record<string, string> = {
   'capture.camera.engineDevice': 'Recognition runs on this device, so the photo never leaves it.',
   'capture.camera.engineNone':
     'This browser has no on-device recognition, so nothing is recognised here. The photo is still saved and you can type the text.',
-  'capture.camera.text': 'Text on this page',
+  'capture.camera.text': 'Language on the page',
   'capture.camera.textHint':
     'Fix anything the recogniser got wrong. The machine version is kept, so the difference can be measured.',
   'capture.camera.save': 'Save these pages',
@@ -167,6 +167,9 @@ export const en: Record<string, string> = {
   'capture.audio.keptOnDevice':
     'The recording stays on this device in this build; the capture carries its name.',
   'capture.camera.uploadToggle': 'Send the photo to the server for recognition',
+  'capture.camera.lang.ar': 'Arabic',
+  'capture.camera.lang.en': 'English',
+  'capture.camera.lang.mixed': 'Arabic and English',
 }
 
 export const ar: Record<string, string> = {
@@ -225,7 +228,7 @@ export const ar: Record<string, string> = {
   'capture.camera.engineDevice': 'التعرّف يعمل على هذا الجهاز، فلا تغادر الصورة الجهاز أبداً.',
   'capture.camera.engineNone':
     'لا يوجد في هذا المتصفح تعرّف على الجهاز، لذلك لا يُتعرَّف على شيء هنا. الصورة تُحفظ رغم ذلك ويمكنك كتابة النص.',
-  'capture.camera.text': 'النص في هذه الصفحة',
+  'capture.camera.text': 'لغة الصفحة',
   'capture.camera.textHint': 'صحّح ما أخطأ فيه التعرّف. النسخة الآلية محفوظة، فيمكن قياس الفرق.',
   'capture.camera.save': 'احفظ هذه الصفحات',
   'capture.camera.saved': 'حُفظت في صندوق الوارد.',
@@ -322,4 +325,7 @@ export const ar: Record<string, string> = {
   'capture.audio.named': 'تسجيل',
   'capture.audio.keptOnDevice': 'يبقى التسجيل على هذا الجهاز في هذا البناء، ويحمل الالتقاط اسمه.',
   'capture.camera.uploadToggle': 'أرسل الصورة إلى الخادم للتعرّف عليها',
+  'capture.camera.lang.ar': 'العربية',
+  'capture.camera.lang.en': 'الإنجليزية',
+  'capture.camera.lang.mixed': 'العربية والإنجليزية',
 }

@@ -219,7 +219,7 @@ export function CameraScanPanel({ onCaptured }: { onCaptured?: () => void }) {
         >
           {OCR_LANGUAGES.map((code) => (
             <option key={code} value={code}>
-              {code}
+              {t(`capture.camera.lang.${code}`)}
             </option>
           ))}
         </SelectField>
