@@ -4760,6 +4760,9 @@ export const formSubmissions = table(
     values: text('values', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
     status: text('status').$type<'new' | 'read' | 'archived'>().notNull().default('new'),
     submitterAccountId: text('submitter_account_id'),
+    // EMB-004 rule 2: a single-question embed answers one question and marks
+    // the response partial, so analytics can count it apart (rule 9).
+    partial: integer('partial').notNull().default(0),
     editedAt: text('edited_at'),
     editPrevious: text('edit_previous', { mode: 'json' }).$type<Record<string, unknown> | null>(),
     /** TMF-001 rule 4: when the attempt's clock started, and whether the person
@@ -4838,6 +4841,26 @@ export const formAuditLog = table(
   (t) => [index('form_audit_log_form_idx').on(t.formId, t.createdAt)],
 )
 export type FormAuditLogRow = typeof formAuditLog.$inferSelect
+
+/**
+ * Embed settings (EMB-001): one row per form that may be framed. `mode` is
+ * 'restricted' (only these origins) or 'anyone' (every HTTPS origin); an empty
+ * `allowedOrigins` in restricted mode means nobody may embed. Stored per form
+ * and audited, because it decides who can show someone else's form (rule 10).
+ */
+export const formEmbeds = table('form_embeds', {
+  formId: text('form_id')
+    .primaryKey()
+    .references(() => forms.id),
+  mode: text('mode').$type<'restricted' | 'anyone'>().notNull().default('restricted'),
+  allowedOrigins: text('allowed_origins', { mode: 'json' }).$type<string[]>().notNull(),
+  // EMB-004 rule 4: the owner may turn off the "open the full form" link a
+  // single-question embed offers after submission. On unless turned off.
+  singleQuestionFullLink: integer('single_question_full_link').notNull().default(1),
+  createdAt: text('created_at').notNull(),
+  updatedAt: text('updated_at').notNull(),
+})
+export type FormEmbedRow = typeof formEmbeds.$inferSelect
 
 /**
  * Upload bytes by content hash (FFM-006 rule 4): the same file uploaded twice
@@ -9795,6 +9818,13 @@ export const sites = table(
     /** Review markers on the pages, which is what makes a site a wiki (SIT-008). */
     wiki: integer('wiki', { mode: 'boolean' }).notNull().default(false),
     theme: text('theme', { mode: 'json' }).$type<Record<string, unknown> | null>(),
+    /** MSL-001 (spec 14.121): the languages this site publishes in, primary
+     * first. Empty means the owner never declared any, and the site reads as
+     * its single theme language. */
+    languages: text('languages', { mode: 'json' }).$type<string[]>().notNull().default([]),
+    /** The language served when a page exists in no other one: the honest
+     * fallback, never a redirect. */
+    primaryLanguage: text('primary_language').notNull().default(''),
     publicId: text('public_id'),
     publishedAt: integer('published_at'),
     unpublishedAt: integer('unpublished_at'),

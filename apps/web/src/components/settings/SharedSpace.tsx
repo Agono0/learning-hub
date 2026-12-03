@@ -33,10 +33,7 @@ export interface SharedSpaceViewProps {
 /** Presentational half: the copy, the notes and the switches. */
 export function SharedSpaceView({ values, t, onChange }: SharedSpaceViewProps) {
   return (
-    <div
-      id="settings-shared-space"
-      className="space-y-3 border-t border-neutral-200/70 pt-4 dark:border-(--hub-border)"
-    >
+    <div className="space-y-4">
       <SectionHeader title={t('settings.shared.heading')} />
       <p className="text-xs text-tertiary">{t('settings.shared.intro')}</p>
       {ROWS.map((id) => {
@@ -46,9 +43,9 @@ export function SharedSpaceView({ values, t, onChange }: SharedSpaceViewProps) {
             <Toggle
               checked={values[id] === true}
               onChange={(next) => onChange(id, next)}
-              label={t(def.labelKey)}
+              label={<span className="label">{t(def.labelKey)}</span>}
+              description={t(def.descriptionKey)}
             />
-            <p className="mt-1 text-xs text-tertiary">{t(def.descriptionKey)}</p>
             <AudienceNoteView noteKey={def.audienceNote} t={t} />
           </div>
         )
