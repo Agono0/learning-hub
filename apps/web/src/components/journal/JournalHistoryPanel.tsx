@@ -113,7 +113,7 @@ export function JournalHistoryPanel() {
               <div className="space-y-2" aria-label="Recorded days">
                 {matches.map((entry) => (
                   <button
-                    className="panel block w-full text-left text-sm"
+                    className="panel block w-full text-start text-sm"
                     key={entry.id}
                     aria-pressed={selected?.id === entry.id}
                     onClick={() => setSelectedDate(entry.date)}

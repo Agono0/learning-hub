@@ -31,7 +31,7 @@ Comments and membership are the two shared things whose history people actually 
   - [ ] Purging the comment removes its revisions.
 - **Test plan:** route tests for both edit windows with a fake clock; a body assertion that a deleted comment's text is absent.
 - **Sources:** none external. The 60 second window is a proposal.
-- **Baseline:** [ ] No comments are stored, so nothing is versioned. The activity log entry HIS-029 defines where these events belong.
+- **Baseline:** [~] Comments are stored, and nothing about them is versioned. The tables are `commentThreads`, `commentComments` and `commentMentions` in `packages/db/src/schema.ts`; the route is `apps/web/src/server/handlers/pages/[id]/comments/route.ts`; the core modules are under `packages/core/src/comments/` (`discussion.ts`, `thread-state.ts`, `anchor.ts`, `anchor-remap.ts`, `repair.ts`, `suggestions.ts`, `mention-picker.ts`). What is missing is a version of a comment: `commentComments.editedAt` records that an edit happened and keeps no earlier text, and there is no activity-log entry for it (HIS-029).
 - **Arabic and RTL:** The edited marker and revision popover are localized; revision text follows `dir="auto"` per revision so an old version keeps its own direction.
 
 ### HIS-151 Resolution, reopen and thread lifecycle events
@@ -91,7 +91,7 @@ Comments and membership are the two shared things whose history people actually 
   - [ ] A guest link entry contains no token.
 - **Test plan:** route tests per event with a fixture workspace; a token-absence assertion.
 - **Sources:** none external.
-- **Baseline:** [ ] No membership model and no membership entries exist.
+- **Baseline:** [~] The model exists and the history does not. `workspaceMembers` in `packages/db/src/schema.ts` holds the members and their roles; no membership history entry is written when a role changes, and there is no activity writer for one.
 - **Arabic and RTL:** Role names are localized; the entry sentence names actor and target with `dir="auto"` around each and keeps the verb order natural in Arabic.
 
 ### HIS-153 A member's own activity record

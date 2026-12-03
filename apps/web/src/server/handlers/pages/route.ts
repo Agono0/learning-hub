@@ -75,8 +75,25 @@ export function pageIdFromPath(pathname: string): string | null {
   const match = /^\/api\/pages\/([^/]+)(?:\/|$)/.exec(pathname)
   if (!match) return null
   const id = decodeURIComponent(match[1] ?? '')
-  return id === '' ? null : id
+  if (id === '' || PAGES_LITERAL_SEGMENTS.has(id)) return null
+  return id
 }
+
+/**
+ * The fixed routes that live under `/api/pages/` beside `[id]`. Their segment is a route name, not a
+ * page, so it must not be judged as one. Pinned against the directory by
+ * `tests/pages-literal-segments.test.ts`, so a new fixed route cannot be forgotten here.
+ */
+export const PAGES_LITERAL_SEGMENTS: ReadonlySet<string> = new Set([
+  'daily',
+  'graph',
+  'learning-path',
+  'new-settings',
+  'outdated',
+  'reviews',
+  'slugs',
+  'statuses',
+])
 
 /** Refuse a page the principal cannot open, in the shape a missing page already uses. */
 function requirePageAccess(actorId: string, workspaceId: string, pageId: string | null): void {
@@ -132,15 +149,16 @@ const schema = z
       .optional(),
   })
   .strict()
-export const GET = withRoute(async (req: Request) =>
-  pageAction(() =>
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req, { allowMember: true })
+  return pageAction(() =>
     Response.json({
       pages: new URL(req.url).searchParams.has('q')
         ? searchStoredPages(pageScope(req), new URL(req.url).searchParams.get('q') ?? '')
         : listStoredPages(pageScope(req), new URL(req.url).searchParams.get('trash') === '1'),
     }),
-  ),
-)
+  )
+})
 /** The Inbox page a new page falls back to: a live page at the root named Inbox. */
 function inboxPageId(
   pages: { id: string; title: string; parentId: string | null }[],
@@ -157,6 +175,7 @@ function inboxPageId(
  * client that forgets them cannot bypass them. The locale query picks the localized Untitled word.
  */
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req, { allowMember: true })
   const body = await readJson(req, schema)
   return pageAction(() => {
     const workspaceId = pageScope(req)

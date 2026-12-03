@@ -508,6 +508,7 @@ export const db: LearningHubDB = new Proxy({} as LearningHubDB, {
 
 export { schema, resolveDbPath, resolveImagesDir }
 export * from './schema'
+export * from './learner'
 export * from './transaction'
 export * from './review-service'
 export * from './mastery-service'
@@ -525,6 +526,7 @@ export * from './local-sync-merge'
 export * from './cloud-sync'
 export * from './starter-catalog'
 export * from './repos'
+export * from './limits'
 /** Highest migration id in the list; a backup manifest records it so a restore can refuse a newer one. */
 export const LATEST_MIGRATION_ID: number = Math.max(...MIGRATIONS.map((m) => m.id))
 export * from './automation-engine'

@@ -1,14 +1,27 @@
-import { describe, expect, it } from 'vitest'
+import { mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { beforeAll, describe, expect, it } from 'vitest'
 import { CALIBRATED_APPRENTICESHIP_SUITES } from '@learning-hub/core/apprenticeship/cognitive-apprenticeship-engine'
 import { POST } from '../src/server/handlers/apprenticeship/route'
+import { makeTestOwner, type TestOwner } from './helpers/principal'
+
+process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-apprenticeship-')), 'api.db')
+
+// The route resolves its caller, so these requests carry a real owner session; the anonymous
+// refusal is asserted in every-route-requires-a-principal.
+let owner: TestOwner
+
+beforeAll(async () => {
+  owner = await makeTestOwner()
+})
 
 const suite = Object.values(CALIBRATED_APPRENTICESHIP_SUITES)[0]!
 const metrics = (extra: Record<string, unknown>) =>
   POST(
-    new Request('http://localhost/api/apprenticeship', {
+    owner.request('/api/apprenticeship', {
       method: 'POST',
-      headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ action: 'metrics', suiteId: suite.id, stage: 'modeling', ...extra }),
+      json: { action: 'metrics', suiteId: suite.id, stage: 'modeling', ...extra },
     }),
   )
 
@@ -34,10 +47,9 @@ describe('APT-602 metrics refuses ids and scores that do not belong to the suite
 describe('APT-807 deck action and the unknown-suite boundary', () => {
   const deck = (extra: Record<string, unknown>) =>
     POST(
-      new Request('http://localhost/api/apprenticeship', {
+      owner.request('/api/apprenticeship', {
         method: 'POST',
-        headers: { 'content-type': 'application/json' },
-        body: JSON.stringify({ action: 'deck', suiteId: suite.id, stage: 'modeling', ...extra }),
+        json: { action: 'deck', suiteId: suite.id, stage: 'modeling', ...extra },
       }),
     )
 
@@ -81,10 +93,9 @@ describe('APT-807 deck action and the unknown-suite boundary', () => {
     const unknownSuiteId = 'no_such_suite'
     const post = (action: 'metrics' | 'deck') =>
       POST(
-        new Request('http://localhost/api/apprenticeship', {
+        owner.request('/api/apprenticeship', {
           method: 'POST',
-          headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ action, suiteId: unknownSuiteId, stage: 'modeling' }),
+          json: { action, suiteId: unknownSuiteId, stage: 'modeling' },
         }),
       )
 

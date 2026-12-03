@@ -115,3 +115,16 @@ it('a session issued for one workspace reaches no page where the actor holds no 
   expect(issued.workspaceId).toBe(mine.workspaceId)
   expect((await read(other.workspaceId, other.pageId, cookie(issued.token))).status).toBe(403)
 })
+
+it('does not accept an invite, or mint a session, without a signed-in account', async () => {
+  const accept = await import('@/server/handlers/invites/accept/route')
+  const res = await accept.POST(
+    new Request('http://localhost/api/invites/accept', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ token: 'not-a-real-token-123', signedInEmail: null, acceptedBy: 'x' }),
+    }),
+  )
+  expect([401, 403]).toContain(res.status)
+  expect(res.headers.get('set-cookie')).toBeNull()
+})

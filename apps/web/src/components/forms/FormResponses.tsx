@@ -7,8 +7,17 @@
  * labelled from the form's current fields (choice ids shown as labels).
  */
 import React, { useCallback, useEffect, useState } from 'react'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+import { ratingSpec, ratingSummary } from '@learning-hub/core/forms'
 import { apiGet, apiSend } from '@/lib/transport'
-import { displayValue, type EditorField, type SnapshotProperty } from '@/lib/form-editor'
+import {
+  displayValue,
+  linkedResponseId,
+  responseLink,
+  type EditorField,
+  type SnapshotProperty,
+} from '@/lib/form-editor'
+import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { Badge, Button, Callout, SelectField } from '@/ui'
 
 interface Row {
@@ -29,6 +38,7 @@ export function FormResponses({
   properties: SnapshotProperty[]
   initialFilter?: Filter
 }) {
+  const tr = createTranslator(currentAppLocale())
   const [fields, setFields] = useState<EditorField[]>([])
   const [rows, setRows] = useState<Row[]>([])
   const [cursor, setCursor] = useState<string | null>(null)
@@ -37,6 +47,12 @@ export function FormResponses({
   const [error, setError] = useState('')
   const [loaded, setLoaded] = useState(false)
   const [busy, setBusy] = useState(false)
+  const [copied, setCopied] = useState('')
+  // RLK-001: a link opens the response it names, whatever the filters say
+  // (rule 5), and a response that is gone reads as the ordinary empty state
+  // (rule 4), never as a marker that something used to be here.
+  const [linked, setLinked] = useState<Row | null>(null)
+  const [linkedMissing, setLinkedMissing] = useState(false)
 
   const page = useCallback(
     async (after: string | null) => {
@@ -71,6 +87,32 @@ export function FormResponses({
     void reload()
   }, [reload])
 
+  const openLinked = useCallback(async () => {
+    if (typeof window === 'undefined') return
+    const id = linkedResponseId(window.location.search)
+    if (!id) return
+    try {
+      const row = await apiGet<Row>(`/api/forms/${formId}/responses/${encodeURIComponent(id)}`)
+      setLinked(row)
+    } catch {
+      setLinkedMissing(true)
+    }
+  }, [formId])
+
+  useEffect(() => {
+    void openLinked()
+  }, [openLinked])
+
+  async function copyLink(id: string) {
+    try {
+      await navigator.clipboard.writeText(`${window.location.origin}${responseLink(formId, id)}`)
+      setCopied(id)
+    } catch {
+      setCopied('')
+      setError('The link could not be copied')
+    }
+  }
+
   async function more() {
     if (!cursor) return
     setBusy(true)
@@ -104,6 +146,10 @@ export function FormResponses({
     }
   }
 
+  // A number field with a stated scale is a rating (RSF-001).
+  const ratingFields = fields.filter(
+    (f) => f.propertyType === 'number' && typeof f.rules.scale === 'number',
+  )
   const exportUrl = `/api/forms/${formId}/export.csv${filter === 'all' ? '' : `?status=${filter}`}`
   return (
     <section aria-labelledby="fr-title" className="space-y-3">
@@ -130,12 +176,95 @@ export function FormResponses({
         </a>
       </div>
       {error ? <Callout tone="danger">{error}</Callout> : null}
+      {ratingFields.length > 0 ? (
+        <section aria-labelledby="fr-ratings" className="panel space-y-3">
+          <h3 id="fr-ratings" className="font-semibold">
+            {tr.t('l7.forms.rating.summary.title')}
+          </h3>
+          {ratingFields.map((f) => {
+            const spec = ratingSpec(f.rules as never)
+            if (!spec) return null
+            // RSF-001 rule 5: the average never travels alone. The count and the
+            // distribution sit beside it, because 4.9 over three answers is a
+            // different fact than 4.9 over three hundred.
+            const summary = ratingSummary(
+              spec,
+              rows.map((r) => r.values[f.id]),
+            )
+            return (
+              <div key={f.id} className="space-y-1">
+                <p className="text-sm font-medium" dir="auto">
+                  {f.label}
+                </p>
+                <p className="text-sm text-tertiary">
+                  {summary.average === null
+                    ? tr.t('l7.forms.rating.summary.empty')
+                    : tr.t('l7.forms.rating.summary.line', {
+                        average: summary.average.toFixed(1),
+                        count: String(summary.count),
+                      })}
+                </p>
+                <ul className="space-y-1" aria-label={f.label}>
+                  {summary.distribution.map((bucket) => (
+                    <li key={bucket.position} className="flex items-center gap-2 text-xs">
+                      <span className="w-6 shrink-0 text-end">{bucket.position}</span>
+                      {/* A bar, not a chart: the count is the number that matters. */}
+                      <span
+                        aria-hidden="true"
+                        className="h-2 rounded-full bg-accent"
+                        style={{ inlineSize: `${Math.round(bucket.share * 100)}%` }}
+                      />
+                      <span className="text-tertiary">
+                        {tr.t('l7.forms.rating.summary.point', {
+                          point: String(bucket.position),
+                          count: String(bucket.count),
+                        })}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            )
+          })}
+          <p className="text-xs text-tertiary">{tr.t('l7.forms.rating.summary.loaded')}</p>
+        </section>
+      ) : null}
+      {linked ? (
+        <section aria-labelledby="fr-linked" className="panel space-y-2">
+          <h3 id="fr-linked" className="font-semibold">
+            {tr.t('l7.forms.response.linked.title')}
+          </h3>
+          <p className="text-sm text-tertiary">
+            <time dateTime={linked.createdAt}>{new Date(linked.createdAt).toLocaleString()}</time>{' '}
+            <Badge tone={linked.status === 'new' ? 'accent' : 'neutral'}>{linked.status}</Badge>
+          </p>
+          <dl className="space-y-1">
+            {fields.map((f) => {
+              const text = displayValue(f, linked.values[f.id], properties)
+              return text === '' ? null : (
+                <div key={f.id}>
+                  <dt className="text-sm text-tertiary" dir="auto">
+                    {f.label}
+                  </dt>
+                  <dd dir="auto" className="break-words">
+                    {text}
+                  </dd>
+                </div>
+              )
+            })}
+          </dl>
+          <Button variant="ghost" onClick={() => setLinked(null)}>
+            {tr.t('l7.forms.response.linked.close')}
+          </Button>
+        </section>
+      ) : null}
+      {linkedMissing ? <p className="text-sm">{tr.t('l7.forms.response.linked.gone')}</p> : null}
       {loaded && rows.length === 0 ? <p>No responses here yet.</p> : null}
       <ol className="space-y-2" aria-label="Responses">
         {rows.map((r) => (
           <li key={r.id} className="panel space-y-2">
             <p className="flex flex-wrap items-center gap-2">
-              <time dateTime={r.createdAt}>{new Date(r.createdAt).toLocaleString()}</time>
+              <time dateTime={r.createdAt}>{formatMoment(r.createdAt, currentAppLocale())}</time>
               <Badge tone={r.status === 'new' ? 'accent' : 'neutral'}>{r.status}</Badge>
             </p>
             <dl className="space-y-1">
@@ -154,6 +283,11 @@ export function FormResponses({
               })}
             </dl>
             <div className="flex flex-wrap gap-2">
+              <Button variant="secondary" onClick={() => void copyLink(r.id)}>
+                {copied === r.id
+                  ? tr.t('l7.forms.response.link.copied')
+                  : tr.t('l7.forms.response.link.copy')}
+              </Button>
               {r.status !== 'read' ? (
                 <Button variant="secondary" onClick={() => triage(r.id, 'read')}>
                   Mark read

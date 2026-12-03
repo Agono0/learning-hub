@@ -1,11 +1,17 @@
 import { describe, expect, it } from 'vitest'
 import { POST } from '../src/server/handlers/threshold/route'
+import { ownerHeaders } from './helpers/principal'
+import { mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+
+process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-owner-')), 'api.db')
 
 const post = (body: unknown) =>
   POST(
     new Request('http://localhost/api/threshold', {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'application/json', ...ownerHeaders() },
       body: JSON.stringify(body),
     }),
   )

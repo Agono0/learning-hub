@@ -5,6 +5,14 @@
  * border-l/r, rounded-l/r) per file under apps/web and compares with
  * scripts/logical-direction-baseline.json. Fails when a file has more than its
  * baseline (new files baseline 0). Fewer is fine: run with --update to lower the baseline.
+ *
+ * What it cannot tell apart: a utility from a string literal. The patterns match any `left-` or
+ * `right-` token, so an i18n key such as 'collab.search.export.left-out' and the membership reason
+ * 'left-workspace' count exactly like `ml-2` does. Two files in the baseline are there only for
+ * their strings. That matters when a run goes red: `--update` records those strings as if they were
+ * utilities, so regenerating the baseline to get a green run silences real utilities in the same
+ * sweep. Fix the utilities, then lower the baseline, and do not read a green ratchet as proof that
+ * a file has no physical classes.
  */
 import { readFileSync, readdirSync, writeFileSync, existsSync } from 'node:fs'
 import { join, dirname, relative } from 'node:path'
@@ -21,6 +29,13 @@ const PATTERNS = [
   /(?<![\w-])(?:border|rounded)-[lr](?:-[\w[]+)?(?![\w-])/g,
 ]
 
+/** Strip comments before counting: prose that says "left-to-right" is not a utility. */
+export function stripComments(text) {
+  return text
+    .replace(/\/\*[\s\S]*?\*\//g, ' ')
+    .replace(/(^|[^:])\/\/[^\n]*/g, '$1')
+}
+
 /** Per-file physical-direction counts, keyed by repo-relative path. */
 export function countPhysical(dir = join(root, 'apps', 'web')) {
   const out = {}
@@ -30,7 +45,7 @@ export function countPhysical(dir = join(root, 'apps', 'web')) {
       const p = join(d, e.name)
       if (e.isDirectory()) walk(p)
       else if (EXTS.test(e.name)) {
-        const text = readFileSync(p, 'utf8')
+        const text = stripComments(readFileSync(p, 'utf8'))
         const n = PATTERNS.reduce((a, re) => a + (text.match(re)?.length ?? 0), 0)
         if (n > 0) out[relative(root, p).split('\\').join('/')] = n
       }

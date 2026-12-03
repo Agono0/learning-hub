@@ -15,6 +15,8 @@
  */
 import React, { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import {
+  ChevronLeft,
+  ChevronRight,
   Copy,
   Eraser,
   Highlighter,
@@ -29,9 +31,21 @@ import {
   canRedo,
   canUndo,
   initialInkState,
+  newInkIdPrefix,
   inkReducer,
   type InkTool,
 } from '@learning-hub/core/ink/editor'
+import {
+  PEN_PATTERNS,
+  dashArray,
+  moveColorSlot,
+  presetLimits,
+  resolvePresets,
+  validatePreset,
+  widthAtPressure,
+  type InkPreset,
+  type PenPattern,
+} from '@learning-hub/core/ink/presets'
 import {
   selectionBox,
   strokesToSvg,
@@ -52,6 +66,13 @@ export interface VectorInkPadProps {
   pageHeight?: number
   readOnly?: boolean
   className?: string
+  /**
+   * The user's pen presets. When given, the preset strip replaces the fixed colors and sizes: picking a
+   * preset sets the tool, color, width and pattern, and the active preset's color slots are the swatches.
+   */
+  presets?: InkPreset[]
+  /** Called with the full preset list after the user reorders colors, saves a new preset or deletes one. */
+  onPresetsChange?: (presets: InkPreset[], changed: InkPreset | null) => void
 }
 
 const COLORS = [
@@ -94,8 +115,12 @@ export function VectorInkPad({
   pageHeight = 640,
   readOnly = false,
   className,
+  presets: presetsProp,
+  onPresetsChange,
 }: VectorInkPadProps) {
-  const [state, dispatch] = useReducer(inkReducer, initialStrokes ?? [], (s) => initialInkState(s))
+  const [state, dispatch] = useReducer(inkReducer, initialStrokes ?? [], (s) =>
+    initialInkState(s, { idPrefix: newInkIdPrefix() }),
+  )
   const locale = useStoredSetting<string>('language.locale')
   const { t, dir } = useMemo(() => createTranslator(locale), [locale])
   const svgRef = useRef<SVGSVGElement | null>(null)
@@ -108,6 +133,89 @@ export function VectorInkPad({
   const dragFrom = useRef<{ x: number; y: number } | null>(null)
   const [dragOffset, setDragOffset] = useState<{ dx: number; dy: number } | null>(null)
   const [announce, setAnnounce] = useState('')
+  const [presets, setPresets] = useState<InkPreset[]>(() => resolvePresets(presetsProp ?? []))
+  const [activeId, setActiveId] = useState<string>(() => resolvePresets(presetsProp ?? [])[0]!.id)
+  const hasPresets = presetsProp !== undefined
+  const active = presets.find((p) => p.id === activeId) ?? presets[0]!
+  /** True once a pointer reported real pen pressure, so a pressure preset is not shown as limited. */
+  const [stylus, setStylus] = useState(false)
+  const [newName, setNewName] = useState('')
+  const [presetError, setPresetError] = useState(false)
+
+  // The parent loads presets after the first render; follow them, keeping the active one when it survives.
+  const incoming = useRef(presetsProp)
+  useEffect(() => {
+    if (presetsProp === undefined || incoming.current === presetsProp) return
+    incoming.current = presetsProp
+    const next = resolvePresets(presetsProp)
+    setPresets(next)
+    setActiveId((id) => (next.some((p) => p.id === id) ? id : next[0]!.id))
+  }, [presetsProp])
+
+  const applyPreset = useCallback((p: InkPreset) => {
+    setActiveId(p.id)
+    dispatch({ type: 'tool', tool: p.tool })
+    dispatch({ type: 'color', color: p.colorSlots[0]! })
+    dispatch({ type: 'width', width: p.tool === 'highlighter' ? p.width / 4 : p.width })
+    dispatch({ type: 'pattern', pattern: p.pattern })
+  }, [])
+
+  const changePresets = (next: InkPreset[], changed: InkPreset | null) => {
+    setPresets(next)
+    onPresetsChange?.(next, changed)
+  }
+  const moveSlot = (from: number, to: number) => {
+    const slots = moveColorSlot(active.colorSlots, from, to)
+    if (slots.every((c, i) => c === active.colorSlots[i])) return
+    const changed = { ...active, colorSlots: slots }
+    changePresets(
+      presets.map((p) => (p.id === active.id ? changed : p)),
+      changed,
+    )
+    setAnnounce(t('l6.ink.colorMoved'))
+  }
+  const savePresetFromPen = () => {
+    const id = `p${Date.now().toString(36)}`
+    const slots = active.colorSlots.includes(state.color)
+      ? [state.color, ...active.colorSlots.filter((c) => c !== state.color)]
+      : [state.color, ...active.colorSlots].slice(0, 12)
+    const checked = validatePreset({
+      id,
+      name: newName,
+      tool: state.tool === 'highlighter' ? 'highlighter' : 'pen',
+      pattern: state.pattern,
+      width: state.tool === 'highlighter' ? state.width * 4 : state.width,
+      colorSlots: slots,
+      pressure: active.pressure,
+      sort: presets.length,
+    })
+    if (!checked.ok) {
+      setPresetError(true)
+      return
+    }
+    setPresetError(false)
+    setNewName('')
+    changePresets([...presets, checked.preset], checked.preset)
+    setActiveId(checked.preset.id)
+  }
+  const togglePressure = () => {
+    const changed = {
+      ...active,
+      pressure: { ...active.pressure, enabled: !active.pressure.enabled },
+    }
+    changePresets(
+      presets.map((p) => (p.id === active.id ? changed : p)),
+      changed,
+    )
+  }
+  const setPattern = (pattern: PenPattern) => {
+    dispatch({ type: 'pattern', pattern })
+    const changed = { ...active, pattern }
+    changePresets(
+      presets.map((p) => (p.id === active.id ? changed : p)),
+      changed,
+    )
+  }
 
   // Notify the parent after each committed edit, skipping the very first render.
   const first = useRef(true)
@@ -142,6 +250,7 @@ export function VectorInkPad({
     e.currentTarget.setPointerCapture(e.pointerId)
     const { x, y } = toPage(e)
     const tool = state.tool
+    if (e.pointerType === 'pen' && e.pressure > 0 && e.pressure !== 0.5) setStylus(true)
     if (tool === 'pen' || tool === 'highlighter') {
       startedAt.current = e.timeStamp
       const p: InkPoint = { x, y, p: e.pressure > 0 ? e.pressure : 0.5, t: 0 }
@@ -207,7 +316,14 @@ export function VectorInkPad({
       // Capture may already be released.
     }
     if (liveRef.current) {
-      dispatch({ type: 'commit-stroke', points: liveRef.current })
+      const pts = liveRef.current
+      let width: number | undefined
+      if (hasPresets && active.pressure.enabled && stylus && pts.length > 0) {
+        const mean = pts.reduce((a, q) => a + q.p, 0) / pts.length
+        const base = state.tool === 'highlighter' ? state.width * 4 : state.width
+        width = widthAtPressure({ ...active, width: base }, mean)
+      }
+      dispatch({ type: 'commit-stroke', points: pts, ...(width !== undefined ? { width } : {}) })
       liveRef.current = null
       setLive(null)
     }
@@ -291,8 +407,44 @@ export function VectorInkPad({
             ))}
           </div>
 
-          <div className="flex items-center gap-1.5" role="group" aria-label="Colour">
-            {COLORS.map((c) => (
+          {hasPresets && (
+            <div
+              className="flex flex-wrap items-center gap-1 rounded-xl bg-black/5 p-1 dark:bg-white/5"
+              role="group"
+              aria-label={t('l6.ink.presets')}
+            >
+              {presets.map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  aria-pressed={active.id === p.id}
+                  onClick={() => applyPreset(p)}
+                  className={cx(
+                    'rounded-lg px-2.5 py-1 text-xs font-medium transition-colors duration-150',
+                    active.id === p.id
+                      ? 'bg-indigo-500 text-white'
+                      : 'text-secondary hover:text-strong',
+                  )}
+                >
+                  {p.id === 'default' && p.name === 'Default'
+                    ? t('l6.ink.presetDefault')
+                    : p.id === 'highlighter' && p.name === 'Highlighter'
+                      ? t('l6.ink.highlighter')
+                      : p.name}
+                </button>
+              ))}
+            </div>
+          )}
+
+          <div className="flex items-center gap-1.5" role="group" aria-label={t('l6.ink.colour')}>
+            {(hasPresets
+              ? active.colorSlots.map((value, i) => ({
+                  value,
+                  label: t('l6.ink.colourN', { n: i + 1, hex: value }),
+                  n: i + 1,
+                }))
+              : COLORS.map((c, i) => ({ ...c, n: i + 1 }))
+            ).map((c) => (
               <button
                 key={c.value}
                 type="button"
@@ -302,14 +454,115 @@ export function VectorInkPad({
                 onClick={() => dispatch({ type: 'color', color: c.value })}
                 style={{ backgroundColor: c.value }}
                 className={cx(
-                  'h-6 w-8 rounded-lg transition-transform duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400',
+                  'flex h-6 w-8 items-center justify-center text-[10px] font-semibold text-black/60 rounded-lg transition-transform duration-150 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-400',
                   state.color === c.value
                     ? 'scale-110 ring-2 ring-indigo-400 ring-offset-2 ring-offset-transparent'
                     : 'opacity-75 hover:opacity-100',
                 )}
-              />
+              >
+                {hasPresets ? c.n : null}
+              </button>
             ))}
+            {hasPresets && (
+              <span className="flex items-center">
+                <button
+                  type="button"
+                  aria-label={t('l6.ink.colourEarlier')}
+                  title={t('l6.ink.colourEarlier')}
+                  disabled={active.colorSlots.indexOf(state.color) <= 0}
+                  onClick={() => {
+                    const i = active.colorSlots.indexOf(state.color)
+                    moveSlot(i, i - 1)
+                  }}
+                  className="flex h-6 w-6 items-center justify-center rounded-md text-secondary hover:bg-black/5 disabled:opacity-35 dark:hover:bg-white/10"
+                >
+                  <ChevronLeft className="h-3.5 w-3.5 rtl:-scale-x-100" aria-hidden />
+                </button>
+                <button
+                  type="button"
+                  aria-label={t('l6.ink.colourLater')}
+                  title={t('l6.ink.colourLater')}
+                  disabled={(() => {
+                    const i = active.colorSlots.indexOf(state.color)
+                    return i < 0 || i >= active.colorSlots.length - 1
+                  })()}
+                  onClick={() => {
+                    const i = active.colorSlots.indexOf(state.color)
+                    moveSlot(i, i + 1)
+                  }}
+                  className="flex h-6 w-6 items-center justify-center rounded-md text-secondary hover:bg-black/5 disabled:opacity-35 dark:hover:bg-white/10"
+                >
+                  <ChevronRight className="h-3.5 w-3.5 rtl:-scale-x-100" aria-hidden />
+                </button>
+              </span>
+            )}
           </div>
+
+          {hasPresets && (
+            <>
+              <div
+                className="flex items-center gap-1 rounded-xl bg-black/5 p-1 dark:bg-white/5"
+                role="group"
+                aria-label={t('l6.ink.pattern')}
+              >
+                {PEN_PATTERNS.map((pt) => (
+                  <button
+                    key={pt}
+                    type="button"
+                    aria-pressed={state.pattern === pt}
+                    onClick={() => setPattern(pt)}
+                    className={cx(
+                      'rounded-lg px-2.5 py-1 text-xs font-medium transition-colors duration-150',
+                      state.pattern === pt
+                        ? 'bg-indigo-500 text-white'
+                        : 'text-secondary hover:text-strong',
+                    )}
+                  >
+                    {t(`l6.ink.pattern.${pt}`)}
+                  </button>
+                ))}
+              </div>
+              <label className="flex items-center gap-1.5 text-xs text-secondary">
+                <input
+                  type="checkbox"
+                  checked={active.pressure.enabled}
+                  onChange={togglePressure}
+                />
+                {t('l6.ink.pressure')}
+                {presetLimits(active, { pressure: stylus }).pressureLimited && (
+                  <span className="text-tertiary">({t('l6.ink.pressureLimited')})</span>
+                )}
+              </label>
+              <form
+                className="flex items-center gap-1"
+                onSubmit={(e) => {
+                  e.preventDefault()
+                  savePresetFromPen()
+                }}
+              >
+                <input
+                  value={newName}
+                  onChange={(e) => setNewName(e.target.value)}
+                  maxLength={40}
+                  aria-label={t('l6.ink.presetName')}
+                  aria-invalid={presetError}
+                  placeholder={t('l6.ink.presetName')}
+                  className="h-8 w-32 rounded-lg border border-black/10 bg-transparent px-2 text-xs dark:border-white/10"
+                />
+                <button
+                  type="submit"
+                  className="rounded-lg px-2 py-1 text-xs text-secondary hover:bg-black/5 hover:text-strong dark:hover:bg-white/10"
+                >
+                  {t('l6.ink.presetSave')}
+                </button>
+              </form>
+              {presetError && (
+                <span role="alert" className="text-xs text-rose-500">
+                  {t('l6.ink.presetError')}
+                </span>
+              )}
+            </>
+          )}
 
           <div
             className="flex items-center gap-1 rounded-xl bg-black/5 p-1 dark:bg-white/5"
@@ -391,6 +644,9 @@ export function VectorInkPad({
                 stroke={s.color}
                 strokeOpacity={s.kind === 'highlighter' ? 0.4 : 1}
                 strokeWidth={s.width}
+                strokeDasharray={
+                  s.pattern ? (dashArray(s.pattern, s.width) ?? undefined) : undefined
+                }
                 strokeLinecap="round"
                 strokeLinejoin="round"
                 transform={moving ? `translate(${dragging.dx} ${dragging.dy})` : undefined}
@@ -404,6 +660,7 @@ export function VectorInkPad({
               stroke={state.color}
               strokeOpacity={liveStyle ? 0.4 : 1}
               strokeWidth={liveStyle ? state.width * 4 : state.width}
+              strokeDasharray={dashArray(state.pattern, state.width) ?? undefined}
               strokeLinecap="round"
               strokeLinejoin="round"
             />
