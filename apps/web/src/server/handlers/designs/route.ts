@@ -16,6 +16,7 @@ import { readJson, withRoute } from '@/lib/api'
 import {
   BUILTIN_DESIGNS,
   DESIGN_DOC_MAX_BYTES,
+  DESIGN_DOC_VERSION,
   decodeShareString,
   deriveDesign,
   encodeShareString,
@@ -23,6 +24,7 @@ import {
   fixDesign,
   type DesignSystem,
 } from '@learning-hub/core/design-systems'
+import { classifyImportFailure } from '@learning-hub/core/design-systems/import-errors'
 import { requirePrincipal } from '@/lib/auth'
 import {
   DesignConflictError,
@@ -83,6 +85,31 @@ const postSchema = z.discriminatedUnion('action', [
   /** The three export carriers for one saved design. */
   z.object({ action: z.literal('export'), id: z.string().min(1) }),
 ])
+
+/**
+ * What went wrong with an import, in the classes MKT-305 names, each with the key of its
+ * next step so the dialog can say what to do rather than only that it failed. The facts the
+ * classifier needs and this route cannot see - failing contrast pairs, missing fonts and
+ * assets - are passed empty: an import that reaches here has already been refused for
+ * something the validator or the decoder found.
+ */
+function importFailure(input: {
+  text?: string
+  issues?: { path: string }[]
+  unreadable?: boolean
+}) {
+  return classifyImportFailure({
+    readable: input.unreadable !== true,
+    version: DESIGN_DOC_VERSION,
+    supportedVersions: [DESIGN_DOC_VERSION],
+    bytes: input.text ? new TextEncoder().encode(input.text).length : 0,
+    maxBytes: DESIGN_DOC_MAX_BYTES,
+    issues: input.issues ?? [],
+    failingPairs: [],
+    missingFonts: [],
+    missingAssets: [],
+  })
+}
 
 /** Map repository errors onto status codes once, so every branch answers the same way. */
 function failure(error: unknown): Response {
@@ -158,25 +185,41 @@ export const POST = withRoute(async (request: Request) => {
       }
       case 'import': {
         const payload = importPayload(body)
-        if (payload.kind === 'share') {
-          const decoded = payload.result
-          if (!decoded.ok) {
-            return Response.json(
-              { error: 'Share string is not valid.', issues: decoded.issues },
-              { status: 400 },
-            )
-          }
-          const result = createDesign({ doc: decoded.value, activate: body.activate })
+        if (payload.kind === 'share' && !payload.result.ok) {
+          return Response.json(
+            {
+              error: 'Share string is not valid.',
+              issues: payload.result.issues,
+              failure: importFailure({ text: body.doc, unreadable: true }),
+            },
+            { status: 400 },
+          )
+        }
+        const doc = payload.kind === 'share' ? payload.result.value : payload.doc
+        try {
+          const result = createDesign({ doc, activate: body.activate })
           return Response.json(
             { design: result.design, summary: result.summary, restored: result.restored },
             { status: result.restored ? 200 : 201 },
           )
+        } catch (error) {
+          // A refused import says which class it was and what to do next, so the dialog can
+          // point at the field instead of reporting only that something failed.
+          if (error instanceof DesignValidationError) {
+            return Response.json(
+              {
+                error: safeMessage(error),
+                issues: redactValue(error.issues),
+                failure: importFailure({
+                  text: typeof body.doc === 'string' ? body.doc : undefined,
+                  issues: error.issues,
+                }),
+              },
+              { status: 400 },
+            )
+          }
+          throw error
         }
-        const result = createDesign({ doc: payload.doc, activate: body.activate })
-        return Response.json(
-          { design: result.design, summary: result.summary, restored: result.restored },
-          { status: result.restored ? 200 : 201 },
-        )
       }
       case 'preview': {
         const doc = importTextOrDoc(body.doc)
