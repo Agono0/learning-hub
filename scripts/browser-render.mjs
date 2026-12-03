@@ -66,7 +66,13 @@ async function serve(entry) {
     logLevel: 'warning',
   })
   // The entry renders into #root; this page is the smallest thing that can host it.
-  const html = '<!doctype html><html><head><meta charset="utf-8"><title>browser-render</title></head>' +
+  // `process` is not defined in a browser, and Next's client modules read `process.env.__NEXT_*`
+  // and call `process.emit` at module scope. Without this shim the bundle throws
+  // `ReferenceError: process is not defined` during evaluation, before React mounts, so every spec
+  // fails with an empty #root whatever it tests. Measured: the control spec failed the same way as
+  // the real one until this existed.
+  const shim = '<script>window.process={env:{},emit(){},on(){},off(){},removeListener(){},browser:true,version:""}</script>'
+  const html = '<!doctype html><html><head><meta charset="utf-8"><title>browser-render</title>' + shim + '</head>' +
     '<body style="margin:0"><div id="root"></div><script type="module" src="/bundle.js"></script></body></html>'
   const server = createServer((req, res) => {
     const name = (req.url ?? '/').split('?')[0]
