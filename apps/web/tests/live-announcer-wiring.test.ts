@@ -15,7 +15,7 @@ const source = readFileSync(join(process.cwd(), 'src/ui/LiveAnnouncer.tsx'), 'ut
 describe('LiveAnnouncerProvider wiring', () => {
   it('queues through the shared queue instead of announcing directly', () => {
     expect(source).toContain("from './live-announcer-queue'")
-    expect(source).toContain('queueAnnouncement(queueRef.current, message, priority, Date.now())')
+    expect(source).toContain('queueAnnouncement(queueRef.current, text, priority, Date.now())')
     expect(source).toContain('takeNextAnnouncement(queueRef.current)')
     expect(source).toContain('if (!result.accepted) return')
   })
