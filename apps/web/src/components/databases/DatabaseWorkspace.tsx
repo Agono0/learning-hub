@@ -922,8 +922,12 @@ export function DatabaseWorkspace() {
             >
               {t('database.workspace.previousRows')}
             </button>
-            <span role="status" dir="ltr">
-              {result.total ? offset + 1 : 0} to {offset + result.rows.length} of {result.total}
+            <span role="status" dir="auto">
+              {t('database.workspace.rowRange', {
+                from: result.total ? offset + 1 : 0,
+                to: offset + result.rows.length,
+                total: result.total,
+              })}
             </span>
             <button
               className={control}
