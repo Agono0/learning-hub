@@ -1,11 +1,11 @@
 /**
  * Membership end date, enforced (MXP-001, spec 15.107).
  *
- * The date was stored, audited and shown, and nothing read it: a member past their end date kept
- * their seat. Three things hold it now, and this file is the proof of each:
+ * The rule: an end date ends access on the day it names. Three things hold it, and this file is the
+ * proof of each:
  *
- *   the gate      - `principalActive` refuses a member whose end date has arrived, so every route
- *                   that checks a seat refuses them on their next request, with no job involved;
+ *   the gate      - `principalActive` seats a member only while their end date is still ahead, so a
+ *                   request that checks a seat is decided by the date itself, with no job involved;
  *   the write     - setting a date ends the sessions that were live when it was set, in the same
  *                   transaction, so a session issued before the date cannot outlive it;
  *   the sweep     - `sweepLapsedMembers` ends what is left for members whose date has passed, and
