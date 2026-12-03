@@ -21,7 +21,17 @@ import type { ExamPackState, ExamPackSummary } from '@learning-hub/core/exam-pac
 import type { ExamProfile } from '@learning-hub/core/exam-profiles'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
-import { Button, Callout, EmptyState, IconButton, PageHeader, Panel, Sheet, Skeleton } from '@/ui'
+import {
+  Button,
+  Callout,
+  EmptyState,
+  IconButton,
+  LoadFailure,
+  PageHeader,
+  Panel,
+  Sheet,
+  Skeleton,
+} from '@/ui'
 
 interface PacksResponse {
   packs: ExamPackSummary[]
@@ -99,7 +109,13 @@ export function ExamPacksStudio() {
 
       <Callout tone="accent">{t('exam.packs.offlineNote')}</Callout>
 
-      {packs.length === 0 ? (
+      {packsQ.isError ? (
+        <LoadFailure
+          error={packsQ.error}
+          what="your exam packs"
+          onRetry={() => void packsQ.refetch()}
+        />
+      ) : packs.length === 0 ? (
         <EmptyState title={t('exam.packs.empty.title')}>{t('exam.packs.empty.body')}</EmptyState>
       ) : (
         <>

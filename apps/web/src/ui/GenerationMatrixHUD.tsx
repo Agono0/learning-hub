@@ -4,6 +4,7 @@ import { ArrowRight, Brain, CheckCircle2, HelpCircle, RotateCcw, Sparkles, Zap }
 import { Badge } from './Feedback'
 import { StatCard } from './StatCard'
 import { cx } from './cx'
+import { MotionSurface } from '@/motion'
 
 export interface GenerationMatrixHUDProps {
   ladder: GenerationLadder
@@ -59,7 +60,8 @@ export function GenerationMatrixHUD({
   }
 
   return (
-    <div
+    <MotionSurface
+      id="hud.generation-matrix"
       className={cx(
         'panel relative overflow-hidden p-5 transition-[background-color,border-color,box-shadow,opacity]',
         className,
@@ -199,7 +201,7 @@ export function GenerationMatrixHUD({
                     disabled={isExhausted || Boolean(evaluationResult)}
                     onClick={() => handleTokenClick(token, i)}
                     className={cx(
-                      'rounded-lg border px-2.5 py-1 text-xs font-medium transition-all',
+                      'rounded-lg border px-2.5 py-1 text-xs font-medium transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]',
                       isExhausted
                         ? 'border-neutral-200 bg-neutral-100 text-faint opacity-40 dark:border-neutral-800 dark:bg-neutral-900'
                         : 'border-indigo-300 bg-white text-ac-text shadow-2xs hover:border-indigo-500 hover:bg-indigo-50 dark:border-indigo-800 dark:bg-(--hub-panel) dark:text-indigo-300 dark:hover:bg-indigo-950/40',
@@ -246,6 +248,6 @@ export function GenerationMatrixHUD({
           </div>
         </form>
       </div>
-    </div>
+    </MotionSurface>
   )
 }

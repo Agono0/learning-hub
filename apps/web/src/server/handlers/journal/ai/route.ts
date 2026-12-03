@@ -16,7 +16,8 @@ import { requirePrincipal } from '@/lib/auth'
  * GET /api/journal/ai?date=YYYY-MM-DD&tzOffset=N — returns the stored AI insight
  * for a day (never calls the provider; instant, offline-friendly).
  */
-export async function GET(req: Request) {
+export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const url = new URL(req.url)
   const tz = tzOffsetFromQuery(req)
   const date = url.searchParams.get('date') ?? dayKey(new Date(), tz)
@@ -28,7 +29,7 @@ export async function GET(req: Request) {
     // JRA-502: the switch that decides whether any journal text may leave the device.
     consent: getJournalAiConsent(),
   })
-}
+})
 
 const postInsightSchema = z.object({
   date: calendarDay.optional(),
@@ -42,6 +43,7 @@ const consentSchema = z.object({ journalText: z.boolean() }).strict()
  * learner turns it on per install, and it is stored without any journal text.
  */
 export const PUT = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, consentSchema)
   return Response.json({
     ok: true,

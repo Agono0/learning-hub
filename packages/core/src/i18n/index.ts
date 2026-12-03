@@ -98,11 +98,19 @@ export function createTranslator(
   }
 }
 
+/** Stands in for a value Intl would print as "NaN" or "∞" (FMT-001 rule 4). */
+export const INVALID_NUMBER_DASH = '\u2014'
+
 /**
  * Formats a number in the locale using Latin digits. Spec 13.11: digits in
  * UI chrome stay Latin for consistency with timers and stats; Arabic content
  * text keeps its own digits. `numberingSystem: 'latn'` makes that explicit
  * and deterministic across platforms.
+ *
+ * NaN and Infinity never reach the user as "NaN" or "∞": they render as a
+ * plain dash, which the calling surface can pair with a tooltip (FMT-001
+ * rule 4). Every caller inherits this, so a missing value cannot leak an
+ * English token into an Arabic screen.
  */
 export function formatNumber(
   value: number,
@@ -110,15 +118,21 @@ export function formatNumber(
   options?: Intl.NumberFormatOptions,
   numerals?: NumeralPreference | string | null,
 ): string {
+  if (!Number.isFinite(value)) return INVALID_NUMBER_DASH
   return new Intl.NumberFormat(withNumberingSystem(locale, numerals), options).format(value)
 }
 
-/** Formats a duration in minutes as "h:mm" using locale digits rules. */
+/**
+ * Formats a duration in minutes as "h:mm" using locale digits rules. A
+ * non-finite duration returns the dash alone rather than "—:0—", so a missing
+ * value reads as one placeholder (FMT-001 rule 4).
+ */
 export function formatMinutes(
   totalMinutes: number,
   locale: string,
   numerals?: NumeralPreference | string | null,
 ): string {
+  if (!Number.isFinite(totalMinutes)) return INVALID_NUMBER_DASH
   const minutes = Math.max(0, Math.round(totalMinutes))
   const h = Math.floor(minutes / 60)
   const m = minutes % 60

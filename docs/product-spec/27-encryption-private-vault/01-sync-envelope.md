@@ -2,6 +2,8 @@
 
 The envelope is the only container that leaves the device when the user turns on encrypted sync or exports an encrypted backup. It is implemented in `packages/core/src/sync-crypto.ts` and validated by `encryptedSyncEnvelopeSchema`.
 
+**Citation check, 2026-12-02, main d1fefbaea:** 4 ticked entries in this file cite a path that does not resolve. Each is flagged in place under its Baseline line with what was checked and what the code actually does; no claim is corrected or deleted and every acceptance box is untouched.
+
 ### ENC-001 Envelope shape
 
 - **Parent / sub-features:** root of 27.1, children ENC-002 (passphrase), ENC-003 (iterations), ENC-004 (salt and iv), ENC-005 (failure states)
@@ -78,6 +80,7 @@ The envelope is the only container that leaves the device when the user turns on
 - **Test plan:** unit (bounds at 9,999 and 2,000,001), handler (decrypt a file made with 10,000), UI (progress state), manual script (edit a file to 5,000,000 and open it).
 - **Sources:** our design; the default and bounds are read from `DEFAULT_PBKDF2_ITERATIONS` and `encryptedSyncEnvelopeSchema` in `packages/core/src/sync-crypto.ts`.
 - **Baseline:** `[x]` the default and bounds exist in the schema.
+- **Citation check (2026-12-02, main d1fefbaea):** `packages/core/tests/sync-crypto-iterations.test.ts` does not resolve. `encryptSyncPayload` and `DEFAULT_PBKDF2_ITERATIONS` do (`packages/core/src/sync-crypto.ts`), so the code is there and the test the tick rests on is not. The tick here rests on a test that is not in the tree, while the code the entry describes does exist: that is a false tick rather than a wrong path.
 - **Arabic and RTL:** The count renders with locale digits and a thousands separator, while the stored value stays a plain integer.
 
 ### ENC-004 Salt and iv are fresh on every call
@@ -104,6 +107,7 @@ The envelope is the only container that leaves the device when the user turns on
 - **Test plan:** unit (two encryptions, length assertions, missing CSPRNG stub), UI (details row), manual script (encrypt twice and diff the files).
 - **Sources:** our design; the generation code is in `encryptSyncPayload` in `packages/core/src/sync-crypto.ts`.
 - **Baseline:** `[x]` fresh salt and iv per call exist.
+- **Citation check (2026-12-02, main d1fefbaea):** `packages/core/tests/sync-crypto-random.test.ts` does not resolve; `encryptSyncPayload` exists in `packages/core/src/sync-crypto.ts`. The tick rests on a test that is not in the tree. The tick here rests on a test that is not in the tree, while the code the entry describes does exist: that is a false tick rather than a wrong path.
 - **Arabic and RTL:** The truncated values in the details row are LTR monospace spans; the row label is translated.
 
 ### ENC-005 Wrong passphrase and tampered payload
@@ -130,6 +134,7 @@ The envelope is the only container that leaves the device when the user turns on
 - **Test plan:** unit (wrong passphrase, flipped byte, bad schema), UI (messages and countdown), manual script (five wrong passphrases).
 - **Sources:** our design; the single catch and single message are in `decryptSyncPayload` in `packages/core/src/sync-crypto.ts`.
 - **Baseline:** `[x]` the single error exists; `[ ]` no attempt counter.
+- **Citation check (2026-12-02, main d1fefbaea):** `apps/web/src/components/RestoreDialog.tsx` does not resolve. `decryptSyncPayload` exists (`packages/core/src/admin-export/wrap.ts`); no restore dialog component exists under that name.
 - **Arabic and RTL:** The error sentence is authored in Arabic and avoids the word `password` ambiguity by using the same term as the passphrase field.
 
 ### ENC-006 Version and algorithm refusal
@@ -156,6 +161,7 @@ The envelope is the only container that leaves the device when the user turns on
 - **Test plan:** unit (v2 file, wrong cipher), UI (error state), manual script (hand-edit the version field).
 - **Sources:** our design; the literals are in `encryptedSyncEnvelopeSchema`.
 - **Baseline:** `[x]` the literals exist; `[~]` the newer-version message does not distinguish itself today.
+- **Citation check (2026-12-02, main d1fefbaea):** `packages/core/tests/sync-crypto-version.test.ts` does not resolve; `encryptedSyncEnvelopeSchema` exists (`packages/core/src/sync-crypto.ts`). The tick rests on a test that is not in the tree. The tick here rests on a test that is not in the tree, while the code the entry describes does exist: that is a false tick rather than a wrong path.
 - **Arabic and RTL:** The newer-version sentence is translated and the app version string stays LTR.
 
 ### ENC-007 Changing the passphrase
