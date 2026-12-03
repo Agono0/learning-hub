@@ -4980,6 +4980,21 @@ export const commentMentions = table(
 )
 export type CommentMentionRow = typeof commentMentions.$inferSelect
 
+/** One collaboration digest that went out (spec 09 COL-039). */
+export const digestRuns = table(
+  'digest_runs',
+  {
+    id: text('id').primaryKey(),
+    userId: text('user_id').notNull(),
+    periodStart: integer('period_start').notNull(),
+    periodEnd: integer('period_end').notNull(),
+    eventCount: integer('event_count').notNull(),
+    sentAt: integer('sent_at').notNull(),
+  },
+  (t) => [index('digest_runs_user_idx').on(t.userId, t.periodEnd)],
+)
+
+export type DigestRunRow = typeof digestRuns.$inferSelect
 /** A reader's mark on a thread: the newest activity they have seen (spec 09 COL-029). */
 export const commentInboxState = table(
   'comment_inbox_state',
