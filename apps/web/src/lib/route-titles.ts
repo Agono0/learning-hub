@@ -214,6 +214,7 @@ export const EXCLUDED_ROUTES: Readonly<Record<string, string>> = {
 
 /** Routes that export their own Next.js `metadata` and keep it. */
 export const OWN_METADATA_ROUTES: readonly string[] = [
+  '/review-ahead',
   '/anchored',
   '/argumentation',
   '/inquiry',

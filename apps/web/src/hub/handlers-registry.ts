@@ -1845,6 +1845,9 @@ import * as l4cPageCopy from '../server/handlers/pages/[id]/copy/route'
 add('pages/[id]/copy', l4cPageCopy)
 import * as l4cAiAsk from '../server/handlers/ai/ask/route'
 add('ai/ask', l4cAiAsk)
+// Lane L4: reviewing ahead of schedule (spec 10.61 SAH-001).
+import * as l4ReviewAhead from '../server/handlers/review/ahead/route'
+add('review/ahead', l4ReviewAhead)
 import * as shareTokenRoute from '../server/handlers/share/[token]/route'
 add('share/[token]', shareTokenRoute)
 
