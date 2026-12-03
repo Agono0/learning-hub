@@ -44,8 +44,10 @@
  *   node scripts/measure-typecheck.mjs --max-wall 600 --json -- npm run typecheck
  */
 import { execFileSync, spawn } from 'node:child_process'
-import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { cpus, totalmem } from 'node:os'
+import { join } from 'node:path'
+import { tmpdir } from 'node:os'
 
 const DEFAULT_INTERVAL_MS = 50
 const DEFAULT_MAX_WALL_S = 600
@@ -276,6 +278,35 @@ async function selfTest() {
   )
   check('a SIGKILL is classified kernel-kill, not heap-abort', killed.failure === 'kernel-kill')
 
+  const fixture = mkdtempSync(join(tmpdir(), 'measure-compilers-'))
+  const bin = (version) => {
+    mkdirSync(join(fixture, 'node_modules', '.bin'), { recursive: true })
+    writeFileSync(join(fixture, 'node_modules', '.bin', 'tsc'), `#!/bin/sh\necho "Version ${version}"\n`, { mode: 0o755 })
+  }
+  bin('6.0.3')
+  mkdirSync(join(fixture, 'apps', 'extension', 'node_modules', '.bin'), { recursive: true })
+  writeFileSync(
+    join(fixture, 'apps', 'extension', 'node_modules', '.bin', 'tsc'),
+    '#!/bin/sh\necho "Version 7.0.2"\n',
+    { mode: 0o755 },
+  )
+  const rows = resolveCompilers(fixture, ['apps/web', 'apps/extension', 'apps/missing'])
+  check(
+    'a workspace with its own tsc resolves its own, not the root one',
+    rows[1].from === 'own' && rows[1].version === 'Version 7.0.2',
+  )
+  check(
+    'a workspace without one resolves the root tsc',
+    rows[0].from === 'root' && rows[0].version === 'Version 6.0.3',
+  )
+  const empty = mkdtempSync(join(tmpdir(), 'measure-compilers-empty-'))
+  check(
+    'a workspace with no tsc anywhere is missing rather than guessed',
+    resolveCompilers(empty, ['apps/web'])[0].from === 'missing',
+  )
+  rmSync(fixture, { recursive: true, force: true })
+  rmSync(empty, { recursive: true, force: true })
+
   const capacity = box()
   check('the box line carries a total memory and a core count', capacity.totalMb > 0 && capacity.cores > 0)
 
@@ -318,6 +349,64 @@ async function selfTest() {
   return failedCount === 0
 }
 
+/** The workspaces this repo typechecks, in the order `npm run typecheck` visits them. */
+export const DEFAULT_WORKSPACES = [
+  'packages/core',
+  'packages/db',
+  'packages/ai-adapters',
+  'apps/cli',
+  'apps/extension',
+  'apps/mcp',
+  'apps/server',
+  'apps/web',
+  'apps/worker',
+]
+
+/**
+ * Which compiler each workspace actually resolves, and where it comes from.
+ *
+ * This is the number that explains every result in a per-workspace table. A workspace carrying its
+ * own node_modules/typescript gets the native compiler, which replaces its process image so
+ * NODE_OPTIONS never reaches it and which dies by kernel kill near the ceiling. A workspace that
+ * resolves the root node_modules/.bin/tsc gets the JavaScript compiler, which honours the heap
+ * setting and aborts on the V8 heap first. One global version line hides exactly that split.
+ */
+export function resolveCompilers(root, workspaces = DEFAULT_WORKSPACES) {
+  return workspaces.map((workspace) => {
+    const own = join(root, workspace, 'node_modules', '.bin', 'tsc')
+    const shared = join(root, 'node_modules', '.bin', 'tsc')
+    const chosen = existsSync(own) ? own : existsSync(shared) ? shared : null
+    if (chosen === null) {
+      return { workspace, path: null, from: 'missing', kind: 'unknown', version: null }
+    }
+    const info = probeCompiler(chosen)
+    return {
+      workspace,
+      path: chosen,
+      from: chosen === own ? 'own' : 'root',
+      kind: info?.kind ?? 'unknown',
+      version: info?.version ?? null,
+    }
+  })
+}
+
+/** One line per workspace: which compiler, where from, and which failure mode to expect. */
+export function formatCompilers(rows) {
+  const width = Math.max(...rows.map((row) => row.workspace.length))
+  return rows
+    .map((row) => {
+      const where = row.path === null ? 'no tsc installed' : `${row.from} ${row.path}`
+      const expects =
+        row.kind === 'native'
+          ? 'kernel kill near the ceiling'
+          : row.kind === 'javascript'
+            ? 'V8 heap abort first'
+            : 'unknown'
+      return `${row.workspace.padEnd(width)}  ${String(row.version ?? '-').padEnd(8)}  ${row.kind.padEnd(10)}  ${where}  (${expects})`
+    })
+    .join('\n')
+}
+
 /**
  * Which compiler a path actually runs, and its version. The same `tsc` name means different
  * compilers depending on the tree: the native 7.x replaces its process image and never reads
@@ -353,6 +442,13 @@ function usage() {
 }
 
 async function main(argv) {
+  if (argv.includes('--resolve')) {
+    const rows = resolveCompilers(process.cwd())
+    if (argv.includes('--json')) console.log(JSON.stringify(rows, null, 2))
+    else console.log(formatCompilers(rows))
+    process.exit(0)
+  }
+
   if (argv.includes('--self-test')) {
     const ok = await selfTest()
     process.exit(ok ? 0 : 1)
