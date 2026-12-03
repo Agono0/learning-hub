@@ -91,6 +91,10 @@ export function PlatformDigestPanel() {
   const week = data?.plan.summary.week ?? {}
   const number = (value: number | null | undefined) =>
     typeof value === 'number' ? format.number(value, { maximumFractionDigits: 2 }) : '—'
+  // `retention_pct` arrives from the view as 0..100 with one decimal, so the cell prints the unit
+  // rather than leaving a bare 0.83 that reads as a ratio.
+  const percent = (value: number | null | undefined) =>
+    typeof value === 'number' ? `${format.number(value, { maximumFractionDigits: 1 })}%` : '—'
 
   return (
     <section className={`${GLASS} p-4`} aria-labelledby="platform-digest-title">
@@ -138,7 +142,7 @@ export function PlatformDigestPanel() {
               ['c6.digest.week.xp', number(week['xp'])],
               ['c6.digest.week.focus', number(week['focusMinutes'])],
               ['c6.digest.week.trees', number(week['trees'])],
-              ['c6.digest.week.retention', number(week['trueRetention'])],
+              ['c6.digest.week.retention', percent(week['trueRetention'])],
             ].map(([key, value]) => (
               <div key={key} className="rounded-xl bg-black/5 p-2 dark:bg-white/5">
                 <dt className="opacity-60">{t(key as string)}</dt>
@@ -157,22 +161,39 @@ export function PlatformDigestPanel() {
             {data.plan.subscribers.length === 0 ? (
               <p className="opacity-70">{t('c6.digest.subscribers.none')}</p>
             ) : (
-              <ul className="max-w-md space-y-1">
-                {data.plan.subscribers.map((subscriber) => {
-                  const reaches = data.plan.delivery.targets.includes(subscriber.id)
-                  const skipped = data.plan.delivery.skipped.find((s) => s.id === subscriber.id)
-                  return (
-                    <li key={subscriber.id} className="flex items-center justify-between gap-2">
-                      <code>{subscriber.id}</code>
-                      <span className="opacity-70">
-                        {reaches
-                          ? t('c6.digest.subscriber.targets')
-                          : t('c6.digest.subscriber.skipped', { reason: skipped?.reason ?? '—' })}
-                      </span>
-                    </li>
-                  )
-                })}
-              </ul>
+              <table className="w-full max-w-md text-start">
+                <thead className="opacity-60">
+                  <tr>
+                    <th className="whitespace-nowrap px-1 py-1 text-start">
+                      {t('c6.digest.subscribers.target')}
+                    </th>
+                    <th className="px-1 text-start">{t('c6.digest.subscribers.delivery')}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {data.plan.subscribers.map((subscriber) => {
+                    const reaches = data.plan.delivery.targets.includes(subscriber.id)
+                    const skipped = data.plan.delivery.skipped.find((s) => s.id === subscriber.id)
+                    return (
+                      <tr
+                        key={subscriber.id}
+                        className="border-t border-black/5 dark:border-white/10"
+                      >
+                        <td className="whitespace-nowrap px-1 py-1">
+                          <code>{subscriber.id}</code>
+                        </td>
+                        <td className="break-words px-1 opacity-70">
+                          {reaches
+                            ? t('c6.digest.subscriber.targets')
+                            : t('c6.digest.subscriber.skipped', {
+                                reason: skipped?.reason ?? '—',
+                              })}
+                        </td>
+                      </tr>
+                    )
+                  })}
+                </tbody>
+              </table>
             )}
           </div>
 

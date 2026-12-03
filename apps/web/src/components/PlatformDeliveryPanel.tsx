@@ -126,17 +126,40 @@ export function PlatformDeliveryPanel() {
             {data.push.notifications.length === 0 ? (
               <p className="opacity-70">{t('c6.delivery.notifications.empty')}</p>
             ) : (
-              <ul className="space-y-1">
-                {data.push.notifications.map((entry) => (
-                  <li
-                    key={`${entry.createdAt}-${entry.title}`}
-                    className="flex justify-between gap-2"
-                  >
-                    <span>{entry.body}</span>
-                    <span className="opacity-60">{entry.decision}</span>
-                  </li>
-                ))}
-              </ul>
+              // The notification log carries no subscriber column, so the row is keyed by the two
+              // things it does carry that differ per entry: when it happened and what was decided.
+              <div className="-mx-1 overflow-x-auto">
+                <table className="w-full text-start">
+                  <thead className="opacity-60">
+                    <tr>
+                      <th className="whitespace-nowrap px-1 py-1 text-start">
+                        {t('c6.delivery.notifications.when')}
+                      </th>
+                      <th className="px-1 text-start">{t('c6.delivery.notifications.body')}</th>
+                      <th className="whitespace-nowrap px-1 text-start">
+                        {t('c6.delivery.notifications.decision')}
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {data.push.notifications.map((entry) => (
+                      <tr
+                        key={`${entry.createdAt}-${entry.decision}`}
+                        className="border-t border-black/5 dark:border-white/10"
+                      >
+                        <td className="whitespace-nowrap px-1 py-1 opacity-70">
+                          {format.date(new Date(entry.createdAt), {
+                            dateStyle: 'short',
+                            timeStyle: 'short',
+                          })}
+                        </td>
+                        <td className="break-words px-1">{entry.body}</td>
+                        <td className="whitespace-nowrap px-1 opacity-70">{entry.decision}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             )}
           </div>
         </div>
