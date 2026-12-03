@@ -185,3 +185,16 @@ multi-commit paths do all of their commits carry a lane tag. That is wrong for t
 `apps/web/src/server/handlers/s/[publicId]/search/route.ts` both carry `AHMED-L37`. The point that
 paragraph makes still stands: on neither path do the tags show two lanes editing the file in
 different commits.
+
+Provenance for this section: the line list is the theming lane's, not the lead's, and the per-line
+blame reading above is that lane's measurement. We re-ran the same command ourselves at
+`9ab482d5b` and at `13a7b0d84`, with prettier `3.10.1` from this repository's install, and the
+result matches the list line for line:
+
+- At `9ab482d5b`: 8 hunks, 14 source lines rewrapped into 28, 42 changed lines, the same fourteen
+  line numbers and the same source widths. `git blame` at that commit puts lines 137, 139, 141 and
+  398 in `9ab482d5b` and the other ten in `c58cc5b4cb`.
+- At `13a7b0d84`: 4 hunks, 10 source lines rewrapped into 20, 30 changed lines, the same ten.
+
+`c58cc5b4cb` is an ancestor of `origin/main`, so those ten are merged history and not lines on a
+lane branch.
