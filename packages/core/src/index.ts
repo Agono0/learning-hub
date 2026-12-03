@@ -300,8 +300,12 @@ export * as shortcutBindings from './settings/shortcut-bindings'
 export * as reminderSchedule from './reminders/schedule'
 export * as localeNegotiation from './i18n/locale-negotiation'
 export * as messageLint from './i18n/message-lint'
-export * as teaching from './teaching'
 
+export * as linkIntegrity from './links/integrity'
+export * as citationGrammar from './links/citation-grammar'
+export * as glossary from './links/glossary'
+export * as entityLinks from './knowledge-graph/entity-links'
+export * as teaching from './teaching'
 export * as linkTypes from './knowledge-graph/link-types'
 export * as wikiGrammar from './links/wiki-grammar'
 export * as linkAliases from './links/aliases'
@@ -378,7 +382,6 @@ export type {
   StartRequest as SessionStartRequest,
   StartRefusal as SessionStartRefusal,
 } from './local-sync/session-admission'
-
 // Names that more than one module exports. Each is named here from the module that had it on main
 // first, so the star exports above cannot settle it between themselves; the other module's version
 // stays reachable through its own module path. `AdherenceDay` is the one case where the barrel's only
