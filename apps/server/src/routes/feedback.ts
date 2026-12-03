@@ -16,13 +16,14 @@ import {
   FeedbackStatementSchema,
   generateFeedbackFSRSCards,
   getCanonicalFeedbackScenarios,
+  getFeedbackScenarioById,
   gradeScenarioResponse,
   listMisconceptionTags,
   SHUTE_GUIDELINES,
   suggestFeedbackTiming,
   TARGET_LEVEL_MIX,
 } from '@learning-hub/core'
-import { sendJson, readJson } from '../http'
+import { ApiError, sendJson, readJson } from '../http'
 import type { Route } from './shared'
 
 const gradeBodySchema = z.object({
@@ -77,6 +78,12 @@ async function postFeedbackAudit(req: IncomingMessage, res: ServerResponse): Pro
 /** POST /cognitive/feedback/grade — three-level formative feedback for a response */
 async function postFeedbackGrade(req: IncomingMessage, res: ServerResponse): Promise<void> {
   const body = await readJson(req, gradeBodySchema)
+  // An unknown scenario or option is the caller's mistake, not a server fault.
+  const scenario = getFeedbackScenarioById(body.scenarioId)
+  if (!scenario) throw new ApiError(404, `Unknown feedback scenario: ${body.scenarioId}`)
+  if (!scenario.options.some((o) => o.id === body.optionId)) {
+    throw new ApiError(400, `Scenario ${scenario.id} has no option ${body.optionId}`)
+  }
   const result = gradeScenarioResponse(body)
   sendJson(res, 200, {
     ok: true,
