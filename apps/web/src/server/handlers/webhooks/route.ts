@@ -3,8 +3,10 @@
  * and returns the secret ONCE in `secret` (WHK-001 rules 1 to 5, 9, 10).
  */
 import { z } from 'zod'
+import { manageHealth, orderForManage } from '@learning-hub/core/webhooks'
 import { webhooksRepo } from '@learning-hub/db'
 import { readJson, readQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { l7Guard } from '../l7-errors'
 
 const querySchema = z.object({ workspaceId: z.string().trim().min(1).max(200) })
@@ -16,11 +18,19 @@ const postSchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const { workspaceId } = readQuery(req, querySchema)
-  return Response.json({ endpoints: webhooksRepo.listEndpoints(workspaceId) })
+  // Failing and dead-lettered endpoints sort first, each with its derived health, so the
+  // subscriptions screen shows what needs attention on top (WMG-001 rules 1 to 3).
+  const endpoints = orderForManage(webhooksRepo.listEndpoints(workspaceId)).map((e) => ({
+    ...e,
+    health: manageHealth(e),
+  }))
+  return Response.json({ endpoints })
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, postSchema)
   // Our own public host is refused so an endpoint cannot loop through our API (rule 10).
   const ownHost = new URL(req.url).hostname

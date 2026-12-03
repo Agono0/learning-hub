@@ -31,7 +31,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
 - **Baseline:** `[~]` `apps/web/app/planner/page.tsx` exists; the input model above is not confirmed.
 - **Arabic and RTL:** Times use the locale clock, the plan list mirrors, and mixed Arabic and English task titles keep their own direction.
 
-### AMB-501 Energy fit by time of day
+### AMB-501 [~] Energy fit by time of day
 
 - **Parent / sub-features:** child of AMB-500, children AMB-501.1 (curve), AMB-501.2 (task weights), AMB-501.3 (learning)
 - **What it does:** The plan places demanding work in the user's higher energy windows using a default curve adjusted by the user's own focus ratings over time.
@@ -55,7 +55,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Reset clears the fit.
 - **Test plan:** unit (fit math on synthetic ratings), UI (toggle and chart), manual script (clear data and confirm reset).
 - **Sources:** our design; existing `packages/core/src/circadian/`.
-- **Baseline:** `[~]` a circadian module exists; a user fitted curve does not.
+- **Baseline:** `[~]` `packages/core/src/planner/energy.ts` holds the default curve, the fit from rated sessions (it starts at 10), task demand with a per-item override and `orderByEnergy`; `apps/web/src/components/planner/EnergyCurveCard.tsx` draws it with its session count, the disclaimer and the switch that turns it off. Missing: a server row for the fitted curve, so it is stored per device for now.
 - **Arabic and RTL:** The chart axis runs left to right in both directions because it is time, and the labels are localized.
 
 ### AMB-502 Session and break shaping
@@ -82,10 +82,10 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Small tasks group correctly.
 - **Test plan:** unit (packing with events and small tasks), UI (plan with a fixed meeting), manual script (extend a block twice).
 - **Sources:** our design; `../research/pomofocus-inventory-05.md` (timer presets and break cycles as an idea input only).
-- **Baseline:** `[~]` the focus timer supports presets; the planner does not shape blocks.
+- **Baseline:** `[~]` partly built 2026-12-01. `packages/core/src/planner/blocks.ts` has the shaping rules: `blockLengthFor` (25, 50 or 90 from the task kind, and a preset the user picked wins), `breakMinutesFor` (five minutes after 25 and 50 minute blocks, twenty only after two 90 minute blocks in a row), `groupSmallItems` (two tasks under fifteen minutes in a row become one block, and a small task beside a big one stays alone), `shapeDay` (blocks and breaks alternate as rows, a block is capped at its preset and never shorter than ten minutes, a block that would cross a fixed event is shortened into the room before it or moved past it, and an empty day stays empty), `skipBreak` (a skipped break keeps its row with `skipped` set and is returned so the caller can store it, and a block or unknown id records nothing), and `extensionOffer` with `blockEndMinute` (ten percent over offers ten more minutes once per block). Tests: `packages/core/tests/planner-blocks.test.ts`. What is still open: `daily_plans.items[].blockMinutes` and `items[].breakAfter`, the `plan.block.extended` and `plan.break.skipped` events, the alternating block and break rows with the total at the top, and the deep work toggle on a block in the UI.
 - **Arabic and RTL:** Block and break labels are translated; times use locale digits and the rows mirror.
 
-### AMB-503 Adherence, replanning and carry over
+### AMB-503 [~] Adherence, replanning and carry over
 
 - **Parent / sub-features:** child of AMB-500, children AMB-503.1 (adherence), AMB-503.2 (carry over), AMB-503.3 (replan)
 - **What it does:** At the end of the day the plan records what was done, carries unfinished items forward by rule, and lets the user replan the rest in one step.
@@ -109,10 +109,10 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] No plan means no adherence figure.
 - **Test plan:** unit (carry rules and adherence math), UI (close day flow), manual script (replan after a missed morning).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no day close or carry over.
+- **Baseline:** `[~]` `packages/core/src/planner/adherence.ts` (planned against done minutes with null for an unplanned day, carry over with the third-carry flag, one task carried once, a replan that is one undo away) and `apps/web/src/components/planner/CloseDaySheet.tsx`. Missing: writing the marks back, which needs the day-plan row.
 - **Arabic and RTL:** The sheet and counts are localized; carried dates use the locale calendar.
 
-### AMB-504 Late night guard
+### AMB-504 [~] Late night guard
 
 - **Parent / sub-features:** child of AMB-031, children AMB-504.1 (window), AMB-504.2 (warning), AMB-504.3 (override)
 - **What it does:** After the user's chosen stop time the app warns once before starting a new block and offers to schedule it for tomorrow instead of pushing the user to keep going.
@@ -136,10 +136,10 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Override fatigue rule works.
 - **Test plan:** unit (window and override counters), UI (three paths), manual script (clock change past midnight).
 - **Sources:** our design.
-- **Baseline:** `[ ]` none.
+- **Baseline:** `[~]` `packages/core/src/planner/night-guard.ts` (stop time with post-midnight and exam-window extension, once a night, never during a running session, the three-override quiet rule) and `apps/web/src/components/planner/NightGuardSheet.tsx`. Missing: a server row for the preferences.
 - **Arabic and RTL:** Times use the locale clock, and the sheet mirrors with the primary action on the reading side.
 
-### AMB-505 Calendar conflicts and external events
+### AMB-505 [~] Calendar conflicts and external events
 
 - **Parent / sub-features:** child of AMB-500, children AMB-505.1 (read), AMB-505.2 (conflict), AMB-505.3 (no write)
 - **What it does:** The plan reads busy times from connected calendars, flags conflicts with planned blocks, and never writes to the calendar.
@@ -163,10 +163,10 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Occurrences are expanded per day.
 - **Test plan:** unit (conflict detection with fixtures), UI (banner), manual script (revoke calendar access).
 - **Sources:** our design.
-- **Baseline:** `[ ]` the planner does not read calendars.
+- **Baseline:** `[~]` `packages/core/src/planner/conflicts.ts` (occurrences for the day, titles only for visible calendars, a conflict only above five minutes, moves to the next free slot, `degradedPlan` for a failed read), the read-only `apps/web/src/server/handlers/planner/busy/route.ts` (`GET /api/planner/busy`, no write path to any calendar), and the conflict half of `apps/web/src/components/planner/DayBanners.tsx`, mounted on `/planner`. Busy time comes from the learner's own academic calendar through `busyFromAcademicPeriods`, because nothing in the repo reads an external calendar yet; a connected calendar and the per-block conflict icon are still missing.
 - **Arabic and RTL:** Busy labels are localized, and the conflict banner mirrors; event titles keep their own direction.
 
-### AMB-506 Exam window mode
+### AMB-506 [~] Exam window mode
 
 - **Parent / sub-features:** child of AMB-500, children AMB-506.1 (window), AMB-506.2 (priorities), AMB-506.3 (exit)
 - **What it does:** When an exam is within the window the user sets, the plan shifts toward exam material, protects review of weak topics, and ends automatically after the exam date.
@@ -190,5 +190,5 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Mode ends the day after the exam date.
 - **Test plan:** unit (window merge and capacity split), UI (badge and split control), manual script (two overlapping windows).
 - **Sources:** our design.
-- **Baseline:** `[ ]` none.
+- **Baseline:** `[~]` `packages/core/src/planner/windows.ts` (deterministic merge with a name, the 30 percent split, deferral instead of deletion, weak topics twice a day, the no-material warning) and the window half of `apps/web/src/components/planner/DayBanners.tsx`. Missing: a window editor and the server row, so the badge is not mounted yet.
 - **Arabic and RTL:** Window names accept Arabic; dates use the locale calendar and the badge mirrors.

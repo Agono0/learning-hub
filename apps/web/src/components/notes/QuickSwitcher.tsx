@@ -32,7 +32,7 @@ import { apiGet } from '@/lib/transport'
 import { pagesRequest } from '@/lib/pages-api'
 import { pageLink } from '@/lib/page-navigation'
 import { useStoredSetting } from '@/lib/settings-store'
-import { commandBus, OPEN_SWITCHER_EVENT } from '@/lib/command-bus'
+import { OPEN_SWITCHER_EVENT, consumeSwitcherRequest } from '@/lib/on-demand-dialogs'
 import {
   hrefForItem,
   mergeItems,
@@ -74,7 +74,7 @@ export function QuickSwitcher() {
   const router = useRouter()
   const locale = useStoredSetting<string>('language.locale')
   const { t } = useMemo(() => createTranslator(locale), [locale])
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(() => consumeSwitcherRequest())
   const [query, setQuery] = useState('')
   const [recents, setRecents] = useState<string[]>([])
   const [creating, setCreating] = useState(false)
@@ -84,13 +84,13 @@ export function QuickSwitcher() {
     setQuery('')
   }, [])
 
-  // Open via the command bus (hotkey, palette) or the window event (buttons).
+  // Open via the window event (buttons, hotkey hook, palette command). The command itself is
+  // registered by the always-mounted notes command host, so it stays listed in the palette before
+  // this dialog has ever been loaded.
   useEffect(() => {
-    const off = commandBus.register('notes.quick-switcher.open', () => setOpen(true))
     const onOpen = () => setOpen(true)
     window.addEventListener(OPEN_SWITCHER_EVENT, onOpen)
     return () => {
-      off()
       window.removeEventListener(OPEN_SWITCHER_EVENT, onOpen)
     }
   }, [])
