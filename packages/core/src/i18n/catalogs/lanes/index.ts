@@ -60,6 +60,7 @@ import * as a15f from './a15-route-focus'
 import * as a4p from './a4-passage-links'
 import * as a6 from './a6-ambient-blocklist'
 import * as l11bg from './l11b-daily-goal'
+import * as l11bConsistency from './l11b-consistency'
 import * as l11bv from './l11b-card-versions'
 import * as l11bs from './l11b-saved-selections'
 import * as a11m from './a11-calibration-panel'
@@ -128,6 +129,7 @@ export const LANE_FILES = {
   't7-ambient-resurface': t7,
   'tutor-page': tutorPage,
   'l11b-share-reach': l11bsr,
+  'l11b-consistency': l11bConsistency,
   'l15-security-settings': l15sec,
   'l15b-admin-console': l15badm,
   'a17-shell-mobile': a17,

@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { formatMessage, validateMessage } from '@learning-hub/core/i18n/index'
-import { CONSISTENCY_COPY } from '@/components/consistency/copy'
+import {
+  ar as consistencyAr,
+  en as consistencyEn,
+} from '@learning-hub/core/i18n/catalogs/lanes/l11b-consistency'
+
+const CONSISTENCY_COPY = { en: consistencyEn, ar: consistencyAr }
 
 /**
  * The consistency screen puts a count next to a noun in five places. Arabic has
