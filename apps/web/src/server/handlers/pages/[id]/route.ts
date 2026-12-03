@@ -42,7 +42,7 @@ export const PATCH = withRoute(async (req: Request, ctx: Context) => {
   const { id } = await ctx.params,
     body = await readJson(req, patch)
   return pageAction(() => {
-    const workspaceId = pageScope(req)
+    const workspaceId = pageScope(req, 'content.edit')
     // An icon or a cover that cannot be painted is refused, never quietly stored as nothing.
     if (body.icon != null && parsePageIcon(body.icon) === null)
       return Response.json({ error: 'invalid-icon' }, { status: 400 })
@@ -63,7 +63,7 @@ export const DELETE = withRoute(async (req: Request, ctx: Context) => {
   requirePrincipal(req, { allowMember: true })
   const { id } = await ctx.params
   return pageAction(() => {
-    const workspaceId = pageScope(req)
+    const workspaceId = pageScope(req, 'content.delete')
     const result = changeStoredPageTree(id, workspaceId, { kind: 'trash' })
     appendPageAudit({ workspaceId, pageId: id, action: 'trash' })
     // HIS-073: a trashed page stays restorable, so the log row points at it and is not permanent.
