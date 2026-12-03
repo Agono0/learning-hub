@@ -143,4 +143,20 @@ describe('access', () => {
     expect(undoRes.status).toBe(401)
     expect(JSON.stringify(deckRow(driftedId))).toBe(before)
   })
+
+  it('answers 401 to the undo read with no session, and the same read with one', async () => {
+    // LH-AUTH: the GET had no guard while the POST beside it did, so this is the pair that keeps
+    // them together. `undoable` is the only thing it answers, and it is deck state.
+    const bare = new Request(`${ORIGIN}/api/decks/${driftedId}/reset-settings`, {
+      method: 'GET',
+      headers: { host: 'localhost:3000' },
+    })
+    expect((await R.GET(bare, ctxFor(driftedId))).status).toBe(401)
+    const authed = await R.GET(
+      owner.request(`/api/decks/${driftedId}/reset-settings`, { method: 'GET' }),
+      ctxFor(driftedId),
+    )
+    expect(authed.status).toBe(200)
+    expect(await authed.json()).toEqual({ undoable: expect.any(Boolean) })
+  })
 })
