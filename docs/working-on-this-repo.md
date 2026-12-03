@@ -281,7 +281,7 @@ they are, because they are written as owner rules and editing them is not a lane
   The list is one full run (2026-12-02, main `99533427c`, run 46782138836), and nothing
   re-measures it on a branch.
 - **`README.md`** says "94 tables, 29 idempotent migrations". `packages/db/src/schema.ts` declares
-  490 tables through the drizzle alias, and `packages/db/src/migrations/` holds 306 numbered files
+  505 tables through the drizzle alias, and `packages/db/src/migrations/` holds 322 numbered files
   with the counter at 532.
 - **`docs/README.md`** said the mega-run docs "landed on `feature/mega-run`". Corrected here: that
   branch is not on `origin`, and the docs are on `main`.
