@@ -3078,7 +3078,7 @@ export const ar: Record<string, string> = {
   'designer.footer.limit': 'توقف عند {max} حرفًا.',
   'designer.footer.help': 'التذييل سطر قصير واحد في نهاية الصفحة.',
   'designer.header.help': 'سطر العنوان يعرض اسم الصفحة وتاريخها.',
-  'designer.header.dateLabel': 'تاريخ سطر العنوان',
+  'designer.header.dateLabel': 'تاريخ الترويسة',
   'designer.steps.label': 'خطوات',
   'designer.steps.add': 'أضف خطوة',
   'designer.steps.remove': 'أزل هذه الخطوة',

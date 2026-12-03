@@ -1,6 +1,7 @@
 import React from 'react'
 import { PageHeaderLine } from './designer/PageHeaderLine'
 import { PageFooterLine } from './designer/PageFooterLine'
+import { bodyOpensWithTitle, headerLineView } from '@learning-hub/core/pages/header-line'
 
 export interface Loaded {
   id: string
@@ -54,7 +55,25 @@ export function PrintSheets({
           className={i === 0 ? '' : 'mt-8 print:mt-0 print:break-before-page'}
         >
           {i === 0 ? (
-            <PageHeaderLine title={p.title} date={p.headerDate} locale={locale} surface="print" />
+            bodyOpensWithTitle(p.markdown, p.title) ? (
+              // DSG-2803 rule 5: the body's own heading is the name, so only the day is printed here.
+              p.headerDate ? (
+                <header data-page-header data-surface="print" data-name-in-body className="mb-1">
+                  <p data-page-header-date className="text-xs text-tertiary">
+                    {
+                      headerLineView({
+                        title: p.title,
+                        date: p.headerDate,
+                        locale,
+                        surface: 'print',
+                      }).date
+                    }
+                  </p>
+                </header>
+              ) : null
+            ) : (
+              <PageHeaderLine title={p.title} date={p.headerDate} locale={locale} surface="print" />
+            )
           ) : (
             p.title.trim() !== '' && <h2 className="mb-3 text-base font-semibold">{p.title}</h2>
           )}

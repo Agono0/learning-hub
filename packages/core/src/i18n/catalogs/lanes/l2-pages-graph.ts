@@ -944,7 +944,7 @@ export const ar: Record<string, string> = {
   'duplicate.item.cover': 'الغلاف',
   'duplicate.item.width': 'عرض الصفحة',
   'duplicate.item.footer': 'سطر التذييل',
-  'duplicate.item.header-date': 'تاريخ سطر العنوان',
+  'duplicate.item.header-date': 'تاريخ الترويسة',
   'duplicate.item.attachments': 'المرفقات (مشتركة ولا تُخزَّن مرتين)',
   'duplicate.item.comments': 'التعليقات',
   'duplicate.item.suggestions': 'الاقتراحات',
