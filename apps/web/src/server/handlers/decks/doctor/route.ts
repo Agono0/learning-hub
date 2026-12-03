@@ -17,6 +17,7 @@ import {
   withTransaction,
 } from '@learning-hub/db'
 import { readJson, readQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const QuerySchema = z.object({
   deckId: z.coerce.number().int().positive(),
@@ -54,6 +55,7 @@ const BodySchema = z.object({
 })
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const { deckId } = readQuery(req, QuerySchema)
 
   const [deck] = await db
@@ -113,6 +115,7 @@ export const GET = withRoute(async (req: Request) => {
 })
 
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, BodySchema)
 
   const [deck] = await db.select().from(decks).where(eq(decks.id, body.deckId)).limit(1)

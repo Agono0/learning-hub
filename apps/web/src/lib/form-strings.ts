@@ -4,6 +4,8 @@
  * text come from the owner and are never translated here. Numbers use the
  * language's digits and size units use its words.
  */
+import { formatNumber } from '@learning-hub/core'
+
 export type FormLang = 'en' | 'ar'
 
 export interface FormStrings {
@@ -15,6 +17,11 @@ export interface FormStrings {
   notAvailableBody: string
   incompleteLink: string
   closed: { switch: string; date: string; count: string }
+  /** SOP-002 rule 1: the pre-opening answer. The moment arrives already
+   * formatted in the form's own zone, so this only supplies the sentence. */
+  opensAt: (moment: string, zone: string) => string
+  /** SOP-002 rule 1: what the page says instead of the questions. */
+  opensAtHint: string
   sensitive: string
   errorsToFix: (n: number) => string
   errorPrefix: string
@@ -41,6 +48,8 @@ export interface FormStrings {
   sendFailed: string
   checkAnswers: string
   uploadFailedNetwork: string
+  /** WSC-001: the welcome screen's start button when the owner wrote no label. */
+  start: string
   limits: (maxFiles: number, maxBytes: number, types: string[]) => string
   /** TMF-001 rule 1: the disclosure, before anyone starts. */
   timedTitle: (minutes: number) => string
@@ -92,8 +101,9 @@ function sizeText(n: number, num: (x: number) => string, units: [string, string,
   return `${num(n)} ${units[2]}`
 }
 
-const enNum = (n: number) => new Intl.NumberFormat('en').format(n)
-const arNum = (n: number) => new Intl.NumberFormat('ar-EG').format(n)
+const enNum = (n: number) => formatNumber(n, 'en')
+/** Arabic-Indic digits and the Arabic separators, which ar-EG resolves to. */
+const arNum = (n: number) => formatNumber(n, 'ar', undefined, 'arab')
 
 const en: FormStrings = {
   lang: 'en',
@@ -103,6 +113,8 @@ const en: FormStrings = {
   notAvailable: 'This form is not available',
   notAvailableBody: 'The link may be wrong or the form may not be published.',
   incompleteLink: 'The link is incomplete.',
+  opensAt: (moment, zone) => `This form opens on ${moment} (${zone}). Please come back then.`,
+  opensAtHint: 'The questions appear once the form opens.',
   closed: {
     switch: 'This form is no longer accepting responses.',
     date: 'This form closed on its closing date.',
@@ -135,6 +147,7 @@ const en: FormStrings = {
   sendFailed: 'The form could not be sent. Your answers are still here, try again.',
   checkAnswers: 'The form could not be sent. Check your answers.',
   uploadFailedNetwork: 'The file could not be uploaded. Check your connection and retry.',
+  start: 'Start',
   bytes: (n) => sizeText(n, enNum, ['MB', 'KB', 'B']),
   limits: (f, b, types) =>
     `Up to ${f} ${f === 1 ? 'file' : 'files'}, ${sizeText(b, enNum, ['MB', 'KB', 'B'])} each. Accepted: ${typeList(types, ', ')}.`,
@@ -168,6 +181,8 @@ const ar: FormStrings = {
   notAvailable: 'هذا النموذج غير متاح',
   notAvailableBody: 'ربما الرابط غير صحيح أو النموذج غير منشور.',
   incompleteLink: 'الرابط غير مكتمل.',
+  opensAt: (moment, zone) => `يفتح هذا النموذج في ${moment} (${zone}). عُد حينها.`,
+  opensAtHint: 'تظهر الأسئلة عند فتح النموذج.',
   closed: {
     switch: 'هذا النموذج لم يعد يقبل الردود.',
     date: 'أُغلق هذا النموذج في تاريخ الإغلاق.',
@@ -199,6 +214,7 @@ const ar: FormStrings = {
   sendFailed: 'تعذّر إرسال النموذج. إجاباتك ما زالت هنا، حاول مرة أخرى.',
   checkAnswers: 'تعذّر إرسال النموذج. راجع إجاباتك.',
   uploadFailedNetwork: 'تعذّر رفع الملف. تحقق من الاتصال وأعد المحاولة.',
+  start: 'ابدأ',
   bytes: (n) => sizeText(n, arNum, arUnits),
   limits: (f, b, types) =>
     `حتى ${arNum(f)} ${f === 1 ? 'ملف' : 'ملفات'}، ${sizeText(b, arNum, arUnits)} لكل ملف. المقبول: ${typeList(types, '، ')}.`,
@@ -228,4 +244,21 @@ export const FORM_STRINGS: Record<FormLang, FormStrings> = { en, ar }
 /** Strings for a form language code; anything but Arabic reads English. */
 export function formStrings(language: string | undefined): FormStrings {
   return (language ?? 'en').toLowerCase().startsWith('ar') ? ar : en
+}
+
+/**
+ * The page language for a visitor (DBS-304 rule 1): the workspace language wins, and a `lang`
+ * parameter overrides it per visitor so one shared link can cross language communities. An
+ * override that names a language this page cannot render is ignored rather than guessed at, so a
+ * stray `?lang=fr` never lands the visitor on a half-translated page.
+ */
+export function resolveFormLanguage(
+  formLanguage: string | undefined,
+  override: string | null | undefined,
+): string | undefined {
+  const asked = override?.trim().toLowerCase()
+  if (!asked) return formLanguage
+  if (asked === 'en' || asked.startsWith('en-')) return 'en'
+  if (asked === 'ar' || asked.startsWith('ar-')) return 'ar'
+  return formLanguage
 }

@@ -24,9 +24,11 @@ import {
   saveLayout,
 } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { safeMessage } from '../errors'
 
 export const GET = withRoute(async (request: Request) => {
+  requirePrincipal(request)
   const url = new URL(request.url)
   const id = url.searchParams.get('id')
   if (id) {
@@ -79,6 +81,7 @@ function failure(error: unknown): Response {
 }
 
 export const POST = withRoute(async (request: Request) => {
+  requirePrincipal(request)
   const body = await readJson(request, postSchema)
   try {
     switch (body.action) {

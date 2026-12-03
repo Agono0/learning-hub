@@ -29,7 +29,7 @@ A comparison needs both versions in plain form at once. These entries say how it
   - [ ] The watcher limit is stated.
 - **Test plan:** a disk test, a memory test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` has DEFAULT_PBKDF2_ITERATIONS at 210,000 and AES-256-GCM, and nothing else here exists.
+- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` defines `DEFAULT_PBKDF2_ITERATIONS = 210_000` (line 19) and AES-256-GCM (lines 13, 27, 40), and nothing else here exists: `packages/core/src/vault/compare.ts` is absent and `packages/core/src/vault/` has no versions module. Version retention that does exist is for other content: `MAX_VERSIONS = 200` at `packages/core/src/history/retention.ts:4`.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1077 Showing what changed in a secret field
@@ -57,7 +57,7 @@ A comparison needs both versions in plain form at once. These entries say how it
   - [ ] The memory limit is stated.
 - **Test plan:** a reveal test, a timer test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no comparison path, and no secret field to compare.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1078 Restoring an older version
@@ -85,35 +85,36 @@ A comparison needs both versions in plain form at once. These entries say how it
   - [ ] The change limit is stated.
 - **Test plan:** a version test, a field test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no restore-a-version for vault content. Page versions have their own restore (`recordPageRestore`, `packages/db/src/repos/page-history.ts:757`).
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1079 How many versions are kept
 
 - **Parent / sub-features:** parent ENC-1076
-- **What it does:** A vault item keeps its last 50 versions or 180 days, our numbers, whichever is fewer, unless the person pins one.
+- **What it does:** A vault item keeps its last 200 versions, our number, unless the person pins one. The cap is a count and not a time window.
 - **Rules and edge cases:**
-  - 1. The limits are per item and can be raised to 200 versions.
-  - 2. A pinned version is never removed by the rule.
-  - 3. A test asserts that version 51 removes version 1 and not a pinned one.
-  - 4. Removal destroys the ciphertext and not only a flag.
-  - 5. The screen tells the person the number kept.
-  - 6. The limits say that an old version can hold a secret that was since changed.
+  - 1. The cap is a count per item, 200 versions, and it is not a duration: a count is deterministic and visible, while a time window needs age-based enforcement that can fail silently and makes versions vanish because of age rather than replacement.
+  - 2. Copy never expresses retention as a duration. No sentence of the form "kept as long as you keep making them", and no day or month figure, appears in the screen, the limits or the help text.
+  - 3. If a duration is ever a real requirement it is a deletion policy with its own enforcement and its own entry, not a line in this one.
+  - 4. A pinned version is never removed by the rule.
+  - 5. A test asserts that version 201 removes version 1 and not a pinned one.
+  - 6. Removal destroys the ciphertext and not only a flag.
+  - 7. The screen tells the person the number kept.
+  - 8. The limits say that an old version can hold a secret that was since changed.
 - **Data:** a pin flag.
 - **API and events:** version pruned event.
 - **UI:** The history setting.
 - **Repo placement:** `packages/core/src/vault/compare.ts` (new).
 - **Dependencies:** ENC-1076
 - **Acceptance:**
-  - [ ] The caps are 50 and 180 days.
-  - [ ] The raise is allowed.
-  - [ ] The prune test exists.
+  - [ ] The cap is a count of 200 versions, and no duration is stated anywhere in the copy.
+  - [ ] The prune test exists at version 201.
   - [ ] Removal destroys ciphertext.
   - [ ] The number is shown.
   - [ ] The old secret limit is stated.
-- **Test plan:** a prune test, a pin test, a copy review.
+- **Test plan:** a prune test at version 201, a pin test, a copy review that fails on any duration wording.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` a version cap exists for other content: `MAX_VERSIONS = 200` at `packages/core/src/history/retention.ts:4` and `MAX_VERSIONS_PER_MANIFEST = 200` at `packages/core/src/share-channels/bounded-body.ts:22`. No vault item has versions, so a version count has nothing to apply to yet. The 200 count is the precedent; the earlier 50-or-180-days figures in this entry were our own numbers with no precedent in the tree, and the lead's ruling drops them: counts, not day counts.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1080 Comparing across devices
@@ -141,7 +142,7 @@ A comparison needs both versions in plain form at once. These entries say how it
   - [ ] The difference limit is stated.
 - **Test plan:** a placeholder test, a sync test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no cross-device version comparison.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1081 Who authored a version
@@ -169,7 +170,7 @@ A comparison needs both versions in plain form at once. These entries say how it
   - [ ] The key limit is stated.
 - **Test plan:** a signature test, a flag test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no signed version authorship.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1082 Exporting a comparison
@@ -227,5 +228,5 @@ A comparison needs both versions in plain form at once. These entries say how it
   - [ ] Arabic is reviewed.
 - **Test plan:** a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no limits text for this area.
 - **Arabic and RTL:** The limits text is Arabic.

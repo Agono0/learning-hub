@@ -1,16 +1,20 @@
 /**
  * GET /api/forms/:id — the form definition with its fields, for the builder.
- * PATCH /api/forms/:id — title, settings and the closing rules (FRS-008:
- * switch, date and count are independent). DELETE /api/forms/:id — deletes
- * the view only; the confirmation says no rows are deleted (FFM-001 rule 7).
+ * PATCH /api/forms/:id — title, settings, the closing rules (FRS-008: switch,
+ * date and count are independent) and the scheduled opening moment (SOP-001,
+ * spec 14.50: stored as an instant plus the zone the owner stated). DELETE
+ * /api/forms/:id — deletes the view only; the confirmation says no rows are
+ * deleted (FFM-001 rule 7).
  */
 import { z } from 'zod'
 import { deleteForm, getForm, listFormFields, updateForm } from '@learning-hub/db'
 import {
   assertFormTransition,
   assertSafeRedirectUrl,
+  assertWindowOrder,
   DAILY_UPLOAD_CAP_BYTES,
   FormError,
+  openingInstantFrom,
   reopenSettings,
 } from '@learning-hub/core/forms'
 import { readJson, withRoute } from '@/lib/api'
@@ -25,6 +29,20 @@ const patchSchema = z.object({
   maxResponses: z.number().int().min(1).nullable().optional(),
   /** A stated window per attempt (TMF-001, spec 14.127), whole minutes. */
   timeLimitMinutes: z.number().int().min(1).max(600).nullable().optional(),
+  /**
+   * The scheduled opening moment (SOP-001, spec 14.50). The owner sends the
+   * reading from their own clock plus the zone they picked, never a bare
+   * instant: the server resolves the pair so the stored instant and the shown
+   * zone cannot disagree. `null` clears the moment and the form opens on
+   * publish again.
+   */
+  opening: z
+    .object({
+      wallClock: z.string().trim().min(10).max(20),
+      timezone: z.string().trim().min(1).max(64),
+    })
+    .nullable()
+    .optional(),
   /** Explicit owner actions only (FRS-001 rule 1). */
   state: z.enum(['published', 'closed', 'draft']).optional(),
 })
@@ -76,6 +94,21 @@ export const PATCH = withRoute(async (req: Request) => {
     if (body.closesAt !== undefined) patch.closesAt = body.closesAt
     if (body.maxResponses !== undefined) patch.maxResponses = body.maxResponses
     if (body.timeLimitMinutes !== undefined) patch.timeLimitMinutes = body.timeLimitMinutes
+    // SOP-001 rules 1 and 4: the moment keeps its zone, and opening and
+    // closing are set independently but never in an order that cannot open.
+    if (body.opening !== undefined) {
+      if (body.opening === null) {
+        patch.opensAt = null
+        patch.opensAtTz = null
+      } else {
+        patch.opensAt = openingInstantFrom(
+          body.opening.wallClock,
+          body.opening.timezone,
+          new Date().toISOString(),
+        )
+        patch.opensAtTz = body.opening.timezone.trim()
+      }
+    }
     if (body.state !== undefined) {
       assertFormTransition(form.state, body.state)
       patch.state = body.state
@@ -88,6 +121,13 @@ export const PATCH = withRoute(async (req: Request) => {
         if (reopen.staleDate) patch.closesAt = null
       }
     }
+    // Checked last, against what will actually be stored: a reopen that
+    // clears a stale closing date (FRS-008 rule 5) must not be refused by a
+    // window rule that no longer applies.
+    assertWindowOrder(
+      patch.opensAt !== undefined ? patch.opensAt : form.opensAt,
+      patch.closesAt !== undefined ? patch.closesAt : form.closesAt,
+    )
     updateForm(id, patch)
     return Response.json(getForm(id))
   })
