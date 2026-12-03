@@ -115,7 +115,7 @@ export function renderOfflinePage(content: OfflinePageContent = OFFLINE_PAGE_CON
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>${escapeHtml(content.en.title)}</title>
     <style>
       body {
@@ -126,7 +126,10 @@ export function renderOfflinePage(content: OfflinePageContent = OFFLINE_PAGE_CON
         background: ${background};
         color: ${heading};
         font-family: ui-sans-serif, system-ui, sans-serif;
-        padding: 24px;
+        /* max(design, inset): on a notched phone the card must clear the cutout
+           and the home indicator in either orientation, not just in portrait. */
+        padding: max(24px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right))
+          max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
       }
       main {
         max-width: 420px;
@@ -202,6 +205,8 @@ export function checkOfflinePage(html: string): OfflinePageFinding[] {
     findings.push({ code: 'offline_retry_size' })
   if (/<script[\s>]/.test(html.replace(/onclick="[^"]*"/g, '')))
     findings.push({ code: 'offline_extra_script' })
+  if (!/viewport-fit=cover/.test(html)) findings.push({ code: 'offline_viewport_cover' })
+  if (!/env\(safe-area-inset-left\)/.test(html)) findings.push({ code: 'offline_safe_area' })
   if (/@font-face|fonts\.googleapis|src="http/.test(html))
     findings.push({ code: 'offline_external_asset' })
   if (contrastRatio(OFFLINE_COLORS.heading, OFFLINE_COLORS.background) < AA_CONTRAST) {
