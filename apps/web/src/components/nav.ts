@@ -18,6 +18,7 @@ import {
   CalendarRange,
   CalendarClock,
   ListFilter,
+  ListOrdered,
   Columns3,
   Compass,
   Cpu,
@@ -403,6 +404,7 @@ export const NAV: NavGroup[] = [
     defaultCollapsed: true,
     items: [
       { href: '/search', label: 'Search', icon: SearchIcon },
+      { href: '/collections', label: 'Collections', icon: ListOrdered },
       { href: '/notes', label: 'Notes', icon: PenTool },
       { href: '/inbox', label: 'Inbox', icon: Inbox },
       { href: '/inbox/rules', label: 'Inbox rules', icon: ListFilter },

@@ -1,6 +1,6 @@
 # 08.20 Ambient focus: audio interruptions and output devices
 
-Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/web/src/lib/audio-engine.ts`, `apps/web/src/lib/audio-graph.ts`, `apps/web/src/components/focus/SoundscapeBar.tsx` and `packages/core/src/focus-soundscape.ts`. Everything below is our design unless a Sources line says otherwise. Platform behavior for audio focus and output routing is marked unverified where it depends on the platform.
+Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/web/src/lib/audio-engine.ts`, `apps/web/src/lib/audio-graph.ts`, `apps/web/src/components/ambient/SceneAudioControl.tsx` and `packages/core/src/focus-soundscape.ts`. Corrected 2026-12-02: the `SoundscapeBar.tsx` this header used to name does not exist in this repo and never did. Everything below is our design unless a Sources line says otherwise. Platform behavior for audio focus and output routing is marked unverified where it depends on the platform.
 
 ### AMB-2000 Audio focus and interruptions
 
@@ -125,7 +125,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
 - **Data:** app volume per soundscape.
 - **API and events:** none.
 - **UI:** an app volume slider with a mute, and a muted indicator.
-- **Repo placement:** `apps/web/src/components/focus/SoundscapeBar.tsx` (extended).
+- **Repo placement:** `apps/web/src/components/ambient/SceneAudioControl.tsx` (extended).
 - **Dependencies:** AMB-2000, AMB-1902.
 - **Acceptance:**
   - [ ] System volume never written.
@@ -134,7 +134,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Zero volume shows muted.
 - **Test plan:** manual script (hardware keys, system mute), UI (slider and mute).
 - **Sources:** our design.
-- **Baseline:** `[~]` `SoundscapeBar.tsx` has volume controls; system volume interaction is not confirmed.
+- **Baseline:** `[ ]` corrected 2026-12-02: no volume control exists. `apps/web/src/components/ambient/SceneAudioControl.tsx` has play, pause and a resume banner only, and the `SoundscapeBar.tsx` this line used to name does not exist in this repo. System volume interaction is untested.
 - **Arabic and RTL:** The slider mirrors; percentages use locale digits.
 
 ### AMB-2005 Audio diagnostics the user can read

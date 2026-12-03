@@ -134,7 +134,7 @@ export default function MatchingBoard({
               {misses} miss{misses > 1 ? 'es' : ''}
             </span>
           )}
-          <span className="ml-auto text-xs text-tertiary">
+          <span className="ms-auto text-xs text-tertiary">
             drag the answer chip onto its prompt
           </span>
         </div>
@@ -206,7 +206,7 @@ function Slot({ pair, matched }: { pair: MatchingPair; matched: boolean }) {
       }`}
     >
       {pair.left}
-      {matched && <span className="ml-2 text-xs text-status-success-text/70">✓ {pair.right}</span>}
+      {matched && <span className="ms-2 text-xs text-status-success-text/70">✓ {pair.right}</span>}
     </div>
   )
 }

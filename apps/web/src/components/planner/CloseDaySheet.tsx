@@ -150,7 +150,7 @@ export function CloseDaySheet({ items: initial }: { items: PlanItem[] }) {
         </Button>
         {plan ? (
           <Button variant="ghost" onClick={undo}>
-            <Undo2 aria-hidden className="mr-1 h-4 w-4" />
+            <Undo2 aria-hidden className="me-1 h-4 w-4" />
             {t('planner.day.closeUndo')}
           </Button>
         ) : null}

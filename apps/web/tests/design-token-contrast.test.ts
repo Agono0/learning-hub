@@ -33,7 +33,14 @@ import {
 
 const here = dirname(fileURLToPath(import.meta.url))
 const WEB = pathResolve(here, '..')
-const css = readFileSync(join(WEB, 'app/globals.css'), 'utf8')
+// The palette blocks moved to app/theme-palettes.css (generated from
+// src/ui/theme/palettes.json), so the tokens this test resolves live in two
+// files now. Concatenate them: the cascade order is globals first, then the
+// generated palette blocks it imports.
+const css = [
+  readFileSync(join(WEB, 'app/globals.css'), 'utf8'),
+  readFileSync(join(WEB, 'app/theme-palettes.css'), 'utf8'),
+].join('\n')
 const blocks = parseCssCustomProperties(css)
 
 // The ids come from the picker's own list (lib/palettes), never a second copy:

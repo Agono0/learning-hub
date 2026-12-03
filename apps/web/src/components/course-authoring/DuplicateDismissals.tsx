@@ -27,7 +27,7 @@ export function DuplicateDismissals({ findings, dismissedCount, onDismiss, onRes
         <summary className="cursor-pointer text-sm font-semibold text-strong">
           {DUPLICATE_HELP.title}
         </summary>
-        <ul className="mt-1.5 list-disc space-y-1 pl-5 text-sm opacity-90">
+        <ul className="mt-1.5 list-disc space-y-1 ps-5 text-sm opacity-90">
           {DUPLICATE_HELP.lines.map((line) => (
             <li key={line}>{line}</li>
           ))}

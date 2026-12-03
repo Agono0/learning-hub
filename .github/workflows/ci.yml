@@ -374,6 +374,12 @@ jobs:
           # next build aborts with exit 134 (heap OOM) on the 7 GB runner as the app grows.
           NODE_OPTIONS: --max-old-space-size=6144
 
+      # Performance gate: first-load JS per route, from the manifest the build just wrote.
+      # Advisory shape (the script exits 0 when no manifest exists), hard on a route that
+      # passes the ceiling. Raise or lower with BUNDLE_BUDGET_KB.
+      - name: Bundle budget (first-load JS per route)
+        run: node scripts/check-bundle-budget.mjs --top 15
+
       - name: Save Next.js build cache (main only)
         if: github.ref == 'refs/heads/main'
         uses: actions/cache/save@v6

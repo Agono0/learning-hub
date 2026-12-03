@@ -16,11 +16,11 @@ import {
   type ReaderSettings,
 } from '@learning-hub/core'
 import { getDb, type LearningHubDB } from '../index'
-import { readingBookChapters, readingBooks, readingPositions, readingPrefs } from '../schema'
+import { readingBookChapters, readingBooks, readingOffsets, readingPrefs } from '../schema'
 
 export type ReadingBookRow = typeof readingBooks.$inferSelect
 export type ReadingChapterRow = typeof readingBookChapters.$inferSelect
-export type ReadingPositionRow = typeof readingPositions.$inferSelect
+export type ReadingPositionRow = typeof readingOffsets.$inferSelect
 
 export interface ChapterToStore {
   /** The spine item id from the package document. */
@@ -152,10 +152,10 @@ export function saveReadingPosition(
     device: input.device ?? null,
     updatedAt: at,
   }
-  db.insert(readingPositions)
+  db.insert(readingOffsets)
     .values(values)
     .onConflictDoUpdate({
-      target: readingPositions.sourceId,
+      target: readingOffsets.sourceId,
       set: {
         ordinal: values.ordinal,
         charOffset: values.charOffset,
@@ -174,7 +174,7 @@ export function getReadingPosition(
 ): ReadingPositionRow | null {
   const db = opts.db ?? getDb()
   return (
-    db.select().from(readingPositions).where(eq(readingPositions.sourceId, sourceId)).all()[0] ?? null
+    db.select().from(readingOffsets).where(eq(readingOffsets.sourceId, sourceId)).all()[0] ?? null
   )
 }
 
