@@ -1,6 +1,5 @@
 'use client'
 import React, { useMemo } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import {
   cellText,
   computeFormulaTable,
@@ -15,6 +14,7 @@ import { useAppFormatters } from '@/lib/format'
 import { useStoredSetting } from '@/lib/settings-store'
 import { DatabaseCellEditor } from './DatabaseCellEditor'
 import { DatabaseCheckbox } from './DatabaseCheckbox'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** A row without a cover still needs a distinguishable card (DBS-203 rule 2). */
 function placeholderHue(id: string): number {
@@ -46,7 +46,7 @@ export function DatabaseGallery({
     fmt = useAppFormatters(),
     cellDate = (date: Date, options?: Intl.DateTimeFormatOptions) =>
       fmt.date(date, { calendar: 'gregory', ...options }),
-    { t } = createTranslator(locale),
+    { t } = useAppTranslator(locale),
     settings = view.config.gallery ?? defaultGalleryPresentation(database),
     formulaTable = useMemo(
       () => computeFormulaTable(database, result.rows, { locale: 'en' }),

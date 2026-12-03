@@ -7,11 +7,11 @@
  * idempotent, so a second visit lands on the accepted card (rule 5).
  */
 import { useCallback, useEffect, useState } from 'react'
-import { createTranslator } from '@learning-hub/core'
 import { Button, Callout } from '@/ui'
 import { MotionSurface } from '@/motion/MotionSurface'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface LinkView {
   state: 'acceptable' | 'expired' | 'revoked' | 'accepted'
@@ -24,7 +24,7 @@ interface LinkView {
 
 export function InviteAcceptance({ token }: { token: string }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const [view, setView] = useState<LinkView | null>(null)
   const [invalid, setInvalid] = useState(false)
   const [busy, setBusy] = useState(false)

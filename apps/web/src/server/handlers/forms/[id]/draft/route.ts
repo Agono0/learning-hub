@@ -10,6 +10,7 @@ import { FORM_LIMITS, FormError, assertResumeAllowed } from '@learning-hub/core/
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { formParams, notFound } from '../../guard'
+import { errorJson, safeMessage } from '../../../errors'
 
 const bodySchema = z.object({
   token: z.string().trim().min(16).max(300),
@@ -28,7 +29,9 @@ export const POST = withRoute(async (req: Request) => {
     assertResumeAllowed(form.timeLimitMinutes !== null)
   } catch (e) {
     if (e instanceof FormError)
-      return Response.json({ error: e.message, code: e.code }, { status: 409 })
+      // The refusal carries the reason, but through the error envelope so a
+      // message can never hand a token or a session id back to the caller.
+      return errorJson({ error: safeMessage(e), code: e.code }, 409)
     throw e
   }
   const body = await readJson(req, bodySchema)

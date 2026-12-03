@@ -10,6 +10,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
+import { eq } from 'drizzle-orm'
 import {
   addPageWorkspaceMember,
   initDb,
@@ -88,6 +89,34 @@ describe('issuing a member session', () => {
     expect(() =>
       issueMemberSession({ workspaceId: WS, memberId: 'member-no-actor' }, { db }),
     ).toThrow('No active seat with an actor in this workspace for that member')
+  })
+
+  it('refuses a seat whose end date has arrived, even before the lapse sweep runs', () => {
+    // Issued while the seat is live, so the refusal below is about the day passing and not about a
+    // member that never had access - a test that dates the member first can only pass.
+    expect(issueMemberSession({ workspaceId: WS, memberId: MEMBER_ID }, { db }).actorId).toBe(ACTOR)
+    const day = (offset: number) =>
+      new Date(Date.now() + offset * 86_400_000).toISOString().slice(0, 10)
+    db.update(workspaceMembers)
+      .set({ endsAt: day(1) })
+      .where(eq(workspaceMembers.id, MEMBER_ID))
+      .run()
+    // A date still ahead is a live seat.
+    expect(issueMemberSession({ workspaceId: WS, memberId: MEMBER_ID }, { db }).actorId).toBe(ACTOR)
+    // The day arrives: the seat is a removed seat, whether or not anything swept it.
+    db.update(workspaceMembers)
+      .set({ endsAt: day(-1) })
+      .where(eq(workspaceMembers.id, MEMBER_ID))
+      .run()
+    expect(() => issueMemberSession({ workspaceId: WS, memberId: MEMBER_ID }, { db })).toThrow(
+      'No active seat with an actor in this workspace for that member',
+    )
+    // A new invite is fresh access (rule 5), so the old date does not follow the person back in.
+    db.update(workspaceMembers)
+      .set({ endsAt: null })
+      .where(eq(workspaceMembers.id, MEMBER_ID))
+      .run()
+    expect(issueMemberSession({ workspaceId: WS, memberId: MEMBER_ID }, { db }).actorId).toBe(ACTOR)
   })
 
   it('issues nothing for a member of another workspace', () => {

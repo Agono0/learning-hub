@@ -7,14 +7,13 @@
  * refusal is stated next to the control rather than arriving as a failed request.
  */
 import { Building2 } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { PageHeader } from '@/ui'
 import { ClayIn } from '@/lib/motion'
-import { useStoredSetting } from '@/lib/settings-store'
 import { WorkspaceAdminConsole } from '@/components/workspace-admin/WorkspaceAdminConsole'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export default function WorkspaceAdminPage() {
-  const { t, dir } = createTranslator(useStoredSetting<string>('language.locale'))
+  const { t, dir } = useAppTranslator()
   return (
     <ClayIn as="div" className="space-y-5 pb-8">
       <div dir={dir} className="space-y-5">

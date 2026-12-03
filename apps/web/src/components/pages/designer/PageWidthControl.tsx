@@ -4,8 +4,7 @@
  * The page menu's width control (DSG-13500): three steps and a number. It shows the saved width and
  * says nothing when offline. The page's own margin follows the document direction.
  */
-import React, { useMemo, useState } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+import React, { useState } from 'react'
 import {
   PAGE_WIDTH_LABEL_KEY,
   PAGE_WIDTH_MAX,
@@ -15,6 +14,7 @@ import {
   normalizePageWidth,
 } from '@learning-hub/core/pages/page-width'
 import { cx } from '@/ui/cx'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function PageWidthControl({
   width,
@@ -27,7 +27,7 @@ export function PageWidthControl({
   onChange: (width: number) => void
   saving?: boolean
 }) {
-  const { t, dir } = useMemo(() => createTranslator(locale), [locale])
+  const { t, dir } = useAppTranslator(locale)
   const current = normalizePageWidth(width)
   const step = activeStep(current)
   const [draft, setDraft] = useState<string | null>(null)

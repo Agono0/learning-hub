@@ -1,9 +1,9 @@
 'use client'
-import { useEffect, useMemo, useState } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+import { useEffect, useState } from 'react'
 import { Markdown } from '@/ui'
 import { useStoredSetting } from '@/lib/settings-store'
 import { pagesRequest, type StoredPageDetail } from '@/lib/pages-api'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface SplitPaneProps {
   workspaceId: string
@@ -21,7 +21,7 @@ type Load = { state: 'loading' } | { state: 'error' } | { state: 'ready'; detail
  */
 export function SplitPane({ workspaceId, pageId, onClose, onMakePrimary }: SplitPaneProps) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const [load, setLoad] = useState<Load>({ state: 'loading' })
   useEffect(() => {
     let live = true

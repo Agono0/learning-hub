@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from 'react'
 import { REACHABLE_EVENT, UNREACHABLE_EVENT } from './transport'
+import { observeConnection, type ConnectivityState, type FlapState } from '../platform/connectivity'
 
 /**
  * Whether the app can reach its own backend.
@@ -30,20 +31,53 @@ export { REACHABLE_EVENT, UNREACHABLE_EVENT }
  * is not evidence of anything. With an interface, the most recent request decides,
  * because it is the only fact about the server we have.
  */
-export function nextReachability(current: Reachability, event: ReachabilityEvent): Reachability {
+/** The three states this store shows and the three the module decides. They are one to one. */
+const CORE_STATE: Record<Reachability, ConnectivityState> = {
+  online: 'online',
+  offline: 'offline',
+  unreachable: 'server_down',
+}
+
+const REACHABILITY: Record<ConnectivityState, Reachability> = {
+  online: 'online',
+  offline: 'offline',
+  server_down: 'unreachable',
+}
+
+/**
+ * What an event says about the three signals the module reads.
+ *
+ * `probeReachable` is "the device has a network interface at all", which is the question the
+ * browser's flag answers: this app has no third-party probe, and adding one so a banner can be
+ * more precise would be a new outbound request for a cosmetic gain. `apiReachable` is the
+ * evidence, and transport already reports it as the two request events.
+ */
+function signalsFor(
+  current: Reachability,
+  event: ReachabilityEvent,
+): { platformOnline: boolean; probeReachable: boolean; apiReachable: boolean } {
   switch (event.type) {
     case 'browser-offline':
-      return 'offline'
+      return { platformOnline: false, probeReachable: false, apiReachable: false }
     case 'browser-online':
-      // Coming back online does not prove the server answers; ask again on the next request.
-      return current === 'offline' ? 'unreachable' : current
+      // Coming back online proves an interface, not a server. A state that was online stays
+      // online, and one that was offline becomes unreachable because nothing has answered yet.
+      return { platformOnline: true, probeReachable: true, apiReachable: current === 'online' }
     case 'request-unreachable':
-      return 'unreachable'
+      return { platformOnline: true, probeReachable: true, apiReachable: false }
     case 'request-succeeded':
-      return 'online'
-    default:
-      return current
+      return { platformOnline: true, probeReachable: true, apiReachable: true }
   }
+}
+
+export function nextReachability(current: Reachability, event: ReachabilityEvent): Reachability {
+  // The rule itself is `observeConnection`'s, which is core's `connectivityFrom` and
+  // `applyConnectivity` held together. This store's API carries no clock, so the flap window cannot
+  // engage here: `transitions` is empty and the module hands the observed state straight back. The
+  // damping arrives the day this store keeps a clock; the state derivation is delegated today.
+  const previous: FlapState = { stable: CORE_STATE[current], transitions: [] }
+  const observed = observeConnection({ ...signalsFor(current, event), previous, nowMs: 0 })
+  return REACHABILITY[observed.visible]
 }
 
 /** True when the user should be told that work may not reach the server. */
@@ -81,27 +115,39 @@ export function useReachability(): Reachability {
   return state
 }
 
+/** Which catalog message the pill shows, and the count when the message needs one. */
+export type BannerLine = { key: string; count?: number }
+
 /**
- * The banner copy, as a pure function so the wording is tested rather than eyeballed.
+ * The banner's line, as a pure function so the choice is tested rather than eyeballed.
  *
  * The point of the line is to say what will happen to the work the user is about to do:
  * "offline" alone leaves them to guess whether a save is kept or lost.
+ *
+ * What happens depends on the write. A page save goes through `sendOrQueue` (PageWorkspace), so it is
+ * kept and replayed on reconnect; anything else on the default path throws and is lost. The line
+ * therefore promises the queue for page saves and says that everything else fails, which is what
+ * #1812 made true. The counted lines are different: they only render when entries really are in the
+ * queue, and those really are replayed on reconnect.
+ *
+ * This returns a key, not a sentence. The words live in the message catalog
+ * (`packages/core/src/i18n/catalogs/lanes/t4-reachability.ts`) because the counted lines are plurals
+ * and Arabic needs categories a ternary cannot express. The component resolves the key for the
+ * session's locale.
  */
-export function bannerMessage(state: Reachability, pending: number): string | null {
-  const waiting =
-    pending > 0 ? `${pending} ${pending === 1 ? 'change is' : 'changes are'} waiting` : null
+export function bannerMessage(state: Reachability, pending: number): BannerLine | null {
   if (state === 'offline') {
-    return waiting
-      ? `You are offline. ${waiting} and will be sent when the connection comes back.`
-      : 'You are offline. Saves are kept and sent when the connection comes back.'
+    return pending > 0
+      ? { key: 'reachabilityBanner.offline.waiting', count: pending }
+      : { key: 'reachabilityBanner.offline' }
   }
   if (state === 'unreachable') {
-    return waiting
-      ? `Cannot reach the server. ${waiting}.`
-      : 'Cannot reach the server. Saves are kept until it answers.'
+    return pending > 0
+      ? { key: 'reachabilityBanner.unreachable.waiting', count: pending }
+      : { key: 'reachabilityBanner.unreachable' }
   }
   if (pending > 0) {
-    return `Sending ${pending} waiting ${pending === 1 ? 'change' : 'changes'}…`
+    return { key: 'reachabilityBanner.sending', count: pending }
   }
   return null
 }

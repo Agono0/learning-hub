@@ -81,7 +81,7 @@ export function SystemDynamicsHUD({
           <div className="flex items-center gap-3">
             <div className="text-end">
               <div className="text-2xl font-black text-strong">{evaluation.sdi}/100</div>
-              <span className="text-[11px] text-tertiary">SDI Score</span>
+              <span className="text-11 text-tertiary">SDI Score</span>
             </div>
 
             <div className={`px-3 py-1.5 rounded-lg border text-xs font-semibold ${maturity.tone}`}>
@@ -103,7 +103,7 @@ export function SystemDynamicsHUD({
               <span className="font-bold text-strong">{evaluation.sfdr}%</span>
             </div>
             <ProgressBar value={evaluation.sfdr / 100} />
-            <span className="text-[10px] text-tertiary">
+            <span className="text-10 text-tertiary">
               Booth Sweeney &amp; Sterman (2000) Bathtub Ratio
             </span>
           </div>
@@ -117,7 +117,7 @@ export function SystemDynamicsHUD({
               <span className="font-bold text-strong">{evaluation.flia}%</span>
             </div>
             <ProgressBar value={evaluation.flia / 100} />
-            <span className="text-[10px] text-tertiary">Forrester (1968) Polarity Accuracy</span>
+            <span className="text-10 text-tertiary">Forrester (1968) Polarity Accuracy</span>
           </div>
 
           <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface p-2.5 space-y-1.5">
@@ -129,7 +129,7 @@ export function SystemDynamicsHUD({
               <span className="font-bold text-strong">{evaluation.dam}%</span>
             </div>
             <ProgressBar value={evaluation.dam / 100} />
-            <span className="text-[10px] text-tertiary">Meadows (2008) Lag Recognition</span>
+            <span className="text-10 text-tertiary">Meadows (2008) Lag Recognition</span>
           </div>
 
           <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface p-2.5 space-y-1.5">
@@ -141,7 +141,7 @@ export function SystemDynamicsHUD({
               <span className="font-bold text-strong">{evaluation.ars}%</span>
             </div>
             <ProgressBar value={evaluation.ars / 100} />
-            <span className="text-[10px] text-tertiary">Senge (1990) Archetype Alignment</span>
+            <span className="text-10 text-tertiary">Senge (1990) Archetype Alignment</span>
           </div>
         </div>
       </Panel>
@@ -156,7 +156,7 @@ export function SystemDynamicsHUD({
               Structural Archetype Diagnosis
             </h3>
             {canonicalArchetype && (
-              <span className="px-2 py-0.5 rounded text-[11px] font-semibold bg-cyan-500/15 text-cyan-800 dark:text-cyan-300 border border-cyan-500/30 uppercase">
+              <span className="px-2 py-0.5 rounded text-11 font-semibold bg-cyan-500/15 text-cyan-800 dark:text-cyan-300 border border-cyan-500/30 uppercase">
                 {canonicalArchetype.replace(/_/g, ' ')}
               </span>
             )}
@@ -194,7 +194,7 @@ export function SystemDynamicsHUD({
 
           <div className="rounded border border-neutral-200 dark:border-(--hub-border) bg-surface p-3 text-xs leading-relaxed text-secondary space-y-2">
             <p className="font-medium text-strong">{evaluation.leveragePointAnalysis}</p>
-            <p className="text-[11px] text-tertiary">
+            <p className="text-11 text-tertiary">
               Donella Meadows: Interventions at parameters (Rank 12) have minimal leverage;
               interventions altering systemic rules, information flows, and structural goals (Ranks
               6–1) achieve systemic transformation.

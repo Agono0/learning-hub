@@ -18,7 +18,7 @@ import {
   type NewPageSettings,
 } from '@learning-hub/core/pages/new-page'
 import { renderBuiltInTemplate } from '@learning-hub/core/templates/builtins/index'
-import { createTranslator } from '@learning-hub/core/i18n'
+import { createAppTranslator } from '@/lib/app-translator'
 import { roleCan } from '@learning-hub/core/workspace/capabilities'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
@@ -308,7 +308,7 @@ export const POST = withRoute(async (req: Request) => {
       editableIds,
       inboxId: inboxPageId(pages),
       takenTitles: pages.map((page) => page.title),
-      untitled: createTranslator(locale).t('pages.new.untitled'),
+      untitled: createAppTranslator(locale, 'latn').t('pages.new.untitled'),
       now: Date.now(),
       locale,
       template,

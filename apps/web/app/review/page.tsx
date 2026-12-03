@@ -13,7 +13,6 @@ import type { ReactNode } from 'react'
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import {
   ArrowRight,
@@ -116,6 +115,7 @@ import {
   turnOffsets,
 } from '@/motion'
 import { ClayIn, Stagger, StaggerItem, motionOK, staggerDelay } from '@/lib/motion'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** Physics contract (blueprint §3): the signature moments read tokens, never ad-hoc numbers. */
 const settleEase: [number, number, number, number] = [...ease.settle]
@@ -310,12 +310,12 @@ export default function ReviewPage() {
 
 /** Translator bound to the stored locale, for the small components below that render copy. */
 function useT() {
-  return createTranslator(useStoredSetting<string>('language.locale')).t
+  return useAppTranslator().t
 }
 
 function ReviewPageInner() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const qc = useQueryClient()
   // ?courseId=<id> → mixed practice across the whole course (auto-starts)
   const searchParams = useSearchParams()
@@ -463,7 +463,7 @@ function ReviewPageInner() {
   // Spec 10.93: the key reference overlay, and the per-device dismissal of the on-button hints.
   const [keyReferenceOpen, setKeyReferenceOpen] = useState(false)
   const [keyHintsDismissed, setKeyHintsDismissed] = useState(false)
-  const keys = useMemo(() => createTranslator(locale ?? 'en'), [locale])
+  const keys = useAppTranslator(locale ?? 'en')
   // A grade changes the card without a page load, so the outcome is spoken (WCAG 2.2 SC 4.1.3).
   const announce = useAnnounce()
   // A blocking notice means the learner cannot see the card, so no key may act on it (RVK-001.7).
@@ -900,7 +900,9 @@ function ReviewPageInner() {
       setIsListening(false)
       setSpeechFeedback('Reading prompt…')
       try {
-        const promptText = getCardVoicePrompt(card)
+        // Hands-free review reads the card aloud, so a formula must be spoken as its source and not
+        // as delimiters: `$x^2$` said out loud is "dollar x caret two dollar".
+        const promptText = plainMathText(getCardVoicePrompt(card))
         await speakText(promptText)
 
         playChime('listen')
@@ -932,7 +934,7 @@ function ReviewPageInner() {
         if (evalRes.ok) {
           playChime(evalRes.pass ? 'success' : 'fail')
           setSpeechFeedback(evalRes.feedback)
-          await speakText(evalRes.pass ? 'Correct!' : `Answer is: ${expectedText}`)
+          await speakText(evalRes.pass ? 'Correct!' : `Answer is: ${plainMathText(expectedText)}`)
           gradeMutation.mutate({
             cardId: card.id,
             grade: evalRes.grade,
@@ -2392,7 +2394,7 @@ function CardFront(props: {
                     onChange={(e) =>
                       props.setClozeInput({ ...props.clozeInput, [seg.index]: e.target.value })
                     }
-                    className="mx-1 w-32 rounded border-b-2 border-indigo-500 bg-transparent px-1 py-0.5 text-center outline-none"
+                    className="mx-1 w-32 rounded border-b-2 border-indigo-500 bg-transparent px-1 py-0.5 text-center outline-none focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)"
                     placeholder={'␣'.repeat(Math.min(seg.answer.length, 8))}
                   />
                 ) : (

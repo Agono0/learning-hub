@@ -9,18 +9,18 @@
  * the note under the list says so, because a history that looks editable invites the reader to
  * expect an undo button that is not coming.
  */
-import React, { useCallback, useEffect, useMemo, useState } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import { Clock } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { MotionSurface } from '@/motion/MotionSurface'
 import { Button } from '@/ui'
 import { apiGet } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { CardHistoryList, type HistoryResponse } from './CardHistoryList'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function CardHistory({ cardId }: { cardId: number }) {
   const locale = useStoredSetting<string>('language.locale')
-  const t = useMemo(() => createTranslator(locale), [locale])
+  const t = useAppTranslator(locale)
   const [open, setOpen] = useState(false)
   const [data, setData] = useState<HistoryResponse | null>(null)
   const [busy, setBusy] = useState(false)

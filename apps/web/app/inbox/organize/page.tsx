@@ -12,7 +12,6 @@
 import { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Archive, FolderTree, Link2, Merge, RotateCcw, Split, Tags } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import {
@@ -25,6 +24,7 @@ import {
   TextField,
   useToast,
 } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface OrganizeItem {
   id: number
@@ -92,7 +92,7 @@ const parseTags = (raw: string) =>
 
 export default function InboxOrganizePage() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t, dir } = useMemo(() => createTranslator(locale), [locale])
+  const { t, dir } = useAppTranslator(locale)
   const { toast } = useToast()
   const qc = useQueryClient()
 

@@ -7,10 +7,9 @@
  * here (device-local setting, also what the preview uses), conflicts are flagged before they bite,
  * and undo reverts exactly a rule's last run. Reads and writes go through /api/capture/rules.
  */
-import { useMemo, useState } from 'react'
+import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ListPlus, RotateCcw, Trash2 } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core'
 import type {
   CaptureRule,
   RuleActionType,
@@ -29,6 +28,7 @@ import {
   Toggle,
   useToast,
 } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface PreviewHit {
   ruleId: string
@@ -52,7 +52,7 @@ const ACTION_TYPES: RuleActionType[] = ['add-tag', 'file-to-course', 'pin']
 
 export default function InboxRulesPage() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t, dir } = useMemo(() => createTranslator(locale), [locale])
+  const { t, dir } = useAppTranslator(locale)
   const { toast } = useToast()
   const qc = useQueryClient()
 

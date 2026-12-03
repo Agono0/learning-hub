@@ -187,6 +187,42 @@ export interface ReviewEvent {
   createdAt: string
 }
 
+/** One review as the session-fatigue audit needs it: what was answered, how, and how long it took. */
+export interface FatigueReviewRow {
+  cardId: number
+  /** 1 Again, 2 Hard, 3 Good, 4 Easy. */
+  rating: number
+  timeMs: number
+  reviewedAt: string
+}
+
+/**
+ * Newest-first reviews with their timing, for the session-fatigue audit on `/schedule`.
+ *
+ * `recentReviewEvents` above drops `timeMs` because the weakness radar does not need it; the fatigue
+ * curve does, both for the learner's own pace (minutes per review) and to drop interruptions. Undone
+ * reviews are excluded the same way, for the same reason: an erased review never happened, and a
+ * review the learner undid should not shape a session-length recommendation.
+ */
+export function recentFatigueReviews(
+  opts: { limit?: number; db?: LearningHubDB } = {},
+): FatigueReviewRow[] {
+  const db = opts.db ?? getDb()
+  const limit = opts.limit ?? 5000
+  return db
+    .select({
+      cardId: revlog.cardId,
+      rating: revlog.rating,
+      timeMs: revlog.timeMs,
+      reviewedAt: revlog.reviewedAt,
+    })
+    .from(revlog)
+    .where(sql`NOT EXISTS (SELECT 1 FROM revlog_undos u WHERE u.revlog_id = ${revlog.id})`)
+    .orderBy(desc(revlog.id))
+    .limit(rowLimit(limit))
+    .all()
+}
+
 /**
  * Newest-first review events (rating → grade, reviewedAt → createdAt) for the
  * weakness radar's confusion-pair detection. Undone reviews are excluded

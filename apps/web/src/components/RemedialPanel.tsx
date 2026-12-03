@@ -8,9 +8,8 @@
  */
 import { useQuery } from '@tanstack/react-query'
 import { ShieldAlert, ShieldCheck } from 'lucide-react'
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { RemedialCheckResult } from '@learning-hub/core/knowledge-graph'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { apiGet } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { cx } from '@/ui/cx'
@@ -33,6 +32,7 @@ import {
   type OverrideMap,
 } from '@/lib/remedial-override'
 import { useAnnounce } from '@/ui/LiveAnnouncer'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface RemedialPanelProps {
   /** Skill/concept titles offered as quick checks (from the curriculum list) */
@@ -55,7 +55,7 @@ interface RemedialResponse {
  */
 export function RemedialPanel({ concepts = [], className }: RemedialPanelProps) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const [conceptId, setConceptId] = useState('')
 
   const q = useQuery({

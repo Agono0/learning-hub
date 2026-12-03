@@ -8,7 +8,6 @@
  * apply is a single step the caller can undo. The code areas stay left to right in Arabic.
  */
 import React, { useMemo, useRef, useState } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import type { SettingFieldSpec } from '@learning-hub/core/designer/forms'
 import {
   exportConfig,
@@ -20,6 +19,7 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { cx } from '@/ui/cx'
 import { FocusTrap } from '@/ui/FocusTrap'
 import { useModalOverlay } from '@/lib/modal-overlay'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function ConfigInspector({
   config,
@@ -33,7 +33,7 @@ export function ConfigInspector({
   onClose: () => void
 }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t, dir } = useMemo(() => createTranslator(locale), [locale])
+  const { t, dir } = useAppTranslator(locale)
   const [text, setText] = useState('')
   const [issues, setIssues] = useState<ConfigIssue[] | null>(null)
   const [ready, setReady] = useState<{ config: Record<string, unknown>; changed: string[] } | null>(
@@ -94,7 +94,7 @@ export function ConfigInspector({
           {view.json}
         </pre>
         {view.truncated && (
-          <p className="text-[11px] text-tertiary">{t('designer.inspector.truncated')}</p>
+          <p className="text-11 text-tertiary">{t('designer.inspector.truncated')}</p>
         )}
 
         <label className="text-xs text-secondary" htmlFor="config-paste">

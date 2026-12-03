@@ -91,3 +91,28 @@ describe('with an owner session', () => {
     expect(res.status).toBe(413)
   })
 })
+
+/**
+ * The app/api shim is what a browser actually reaches. Six routes shipped this week re-exporting
+ * only GET while their handler answered GET and PUT, so the second method answered nothing and no
+ * handler-level test could see it. This walks the shim itself.
+ */
+describe('the app/api route in front of the handler', () => {
+  it('forwards both methods the handler answers', async () => {
+    const shim = await import('../app/api/planner/day-store/route')
+    expect(typeof shim.GET).toBe('function')
+    expect(typeof shim.PUT).toBe('function')
+  })
+
+  it('answers a read through the shim, not a 405', async () => {
+    const shim = await import('../app/api/planner/day-store/route')
+    const res = await shim.GET(get())
+    expect(res.status).toBe(401)
+  })
+
+  it('answers a write through the shim, not a 405', async () => {
+    const shim = await import('../app/api/planner/day-store/route')
+    const res = await shim.PUT(put({ key: 'guard', value: {} }))
+    expect(res.status).toBe(401)
+  })
+})

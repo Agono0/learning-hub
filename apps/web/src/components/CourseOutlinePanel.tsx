@@ -7,7 +7,6 @@
  * Access is whatever the server sent: a locked lesson is shown as locked, not hidden and not opened.
  */
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import {
   allocateStudyMinutes,
   outlineToMarkdown,
@@ -21,6 +20,7 @@ import {
 } from '@learning-hub/core/courses'
 import { Button, Panel } from '@/ui'
 import { apiDownload, apiGet, apiSend } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface OutlineResponse {
   outline: CourseOutline
@@ -43,7 +43,7 @@ export function CourseOutlinePanel({
   courseId: number
   locale?: string
 }) {
-  const t = createTranslator(locale)
+  const t = useAppTranslator(locale)
   const [status, setStatus] = useState<'loading' | 'ready' | 'error'>('loading')
   const [data, setData] = useState<OutlineResponse | null>(null)
   const [copied, setCopied] = useState(false)
@@ -130,6 +130,20 @@ export function CourseOutlinePanel({
     )
   }, [courseId, weeklyMinutes])
 
+  const downloadText = useCallback(async () => {
+    await apiDownload(
+      `/api/curriculum/courses/${courseId}/outline?format=text`,
+      `course-${courseId}-outline.txt`,
+    )
+  }, [courseId])
+
+  const downloadPlanCsv = useCallback(async () => {
+    await apiDownload(
+      `/api/curriculum/courses/${courseId}/outline/plan?minutesPerWeek=${weeklyMinutes}&format=csv`,
+      `course-${courseId}-plan.csv`,
+    )
+  }, [courseId, weeklyMinutes])
+
   const download = useCallback(async () => {
     await apiDownload(
       `/api/curriculum/courses/${courseId}/outline?format=markdown`,
@@ -155,6 +169,9 @@ export function CourseOutlinePanel({
             </Button>
             <Button variant="ghost" onClick={downloadCsv} data-testid="outline-download-csv">
               {t.t('l9.outline.csv')}
+            </Button>
+            <Button variant="ghost" onClick={downloadText} data-testid="outline-download-text">
+              {t.t('l9.outline.text')}
             </Button>
           </div>
         ) : null
@@ -321,6 +338,14 @@ export function CourseOutlinePanel({
               >
                 {t.t('l9.outline.plan.ics')}
               </Button>
+              <Button
+                variant="ghost"
+                onClick={downloadPlanCsv}
+                disabled={plan.weeks.length === 0}
+                data-testid="outline-plan-csv"
+              >
+                {t.t('l9.outline.plan.csv')}
+              </Button>
               <p className="text-xs text-tertiary">{t.t('l9.outline.plan.icsHint')}</p>
             </div>
           ) : null}
@@ -410,7 +435,7 @@ export function OutlineListView({
   /** Completion the caller already read. Omitted means "do not show progress", not "none done". */
   progress?: OutlineProgress
 }) {
-  const t = createTranslator(locale)
+  const t = useAppTranslator(locale)
   // One filter, in core: the panel, the printable page and the text export all read a syllabus
   // the same way instead of each keeping its own version of the match.
   const found = searchOutline(outline, query)

@@ -11,7 +11,7 @@
  */
 import { eq } from 'drizzle-orm'
 import { z } from 'zod'
-import { db, cards, decks, withTransaction } from '@learning-hub/db'
+import { db, cards, decks, withTransaction, recordDeckChange } from '@learning-hub/db'
 import {
   parseAnkiTxt,
   parseHubDeckJson,
@@ -219,6 +219,14 @@ export const POST = withRoute(async (req: Request) => {
         .run()
     }
     return deck!.id
+  })
+
+  // The deck's own history (spec 10.52 CHS-003 rule 2): a deck made by an import opens with the
+  // line that made it, never with a fabricated past.
+  recordDeckChange({
+    deckId: result,
+    kind: 'import',
+    facts: { count: valid.length, source: parsed.name || body.kind.toUpperCase() },
   })
 
   return Response.json(

@@ -2,15 +2,22 @@
  * Tutoring session records (spec SOC-1104, SOC-1502). Rules live in `@learning-hub/core/tutoring`;
  * this file reads and writes `tutor_sessions`. A note is shown to the other side only when the
  * author shared it, both sides confirm, and a missed session can only be marked inside the core
- * window. There is no price, rating or score column.
+ * window. There is no price or score column; ratings exist as a two-sided aggregate, shown only
+ * above a minimum count and never attributed.
  */
-import { desc, eq, or } from 'drizzle-orm'
+import { and, desc, eq, isNotNull, or } from 'drizzle-orm'
 import {
+  aggregateRating,
+  canEditRating,
   canMarkMissed,
+  canRateAt,
   noteVisibleTo,
   sessionExpired,
   sessionState,
   validateNote,
+  validateRating,
+  type RatingAggregate,
+  type RatingError,
   type SessionRecord,
   type SessionState,
 } from '@learning-hub/core/tutoring'
@@ -37,6 +44,7 @@ function toCore(row: typeof tutorSessions.$inferSelect): SessionRecord {
     sharedNotes: { tutor: row.sharedTutor, learner: row.sharedLearner },
     markedMissedBy: row.markedMissedBy,
     confirmedBy: row.confirmedBy,
+    cancelledBy: row.cancelledBy ?? null,
   }
 }
 
@@ -85,6 +93,8 @@ export interface SessionListItem {
   endsAt: number
   state: SessionState
   reportFiled: boolean
+  /** Set when a tutor's stop cancelled this session; the learner's line reads this, not a notice row. */
+  cancelledBy: string | null
 }
 
 /** Sessions where the person is either side, newest first. A session past retention is dropped. */
@@ -113,6 +123,7 @@ export function listSessionsFor(
         endsAt: row.endsAt,
         state: sessionState(core, now),
         reportFiled: row.endedForSafeguarding,
+        cancelledBy: row.cancelledBy ?? null,
       }
     })
 }
@@ -144,6 +155,7 @@ export function sessionView(
     endsAt: row.endsAt,
     state: sessionState(core, now),
     reportFiled: row.endedForSafeguarding,
+    cancelledBy: row.cancelledBy ?? null,
     notes: { mine: mineText, theirs: visible ? theirsText || null : null },
   }
 }
@@ -231,4 +243,76 @@ export function endSession(
     .where(eq(tutorSessions.id, id))
     .run()
   return { ok: true }
+}
+
+export type RatingVerdict =
+  | { ok: true; ratedAt: number }
+  | { ok: false; error: RatingError | { code: 'not_found' } | { code: 'not_party' } }
+
+/**
+ * Each side rates the other once, 1 to 5 with an optional comment, and can correct it inside seven
+ * days of the session's end. The write is the only place a score exists; every read goes through an
+ * aggregate (SOC-403 rules 5 and 6).
+ */
+export function rateSession(
+  input: { id: string; by: string; score: number; comment?: string | null; now: number },
+  database?: LearningHubDB,
+): RatingVerdict {
+  const db = database ?? getDb()
+  const row = db.select().from(tutorSessions).where(eq(tutorSessions.id, input.id)).get()
+  if (!row) return { ok: false, error: { code: 'not_found' } }
+  const mine = input.by === row.tutor ? 'tutor' : input.by === row.learner ? 'learner' : null
+  if (!mine) return { ok: false, error: { code: 'not_party' } }
+  if (!canRateAt(row.endsAt, input.now)) return { ok: false, error: { code: 'not_after_session' } }
+  const invalid = validateRating({ score: input.score, comment: input.comment ?? null })
+  if (invalid) return { ok: false, error: invalid }
+  const written = mine === 'tutor' ? row.tutorRatedAt : row.learnerRatedAt
+  if (written != null && !canEditRating(row.endsAt, input.now)) {
+    return { ok: false, error: { code: 'edit_window_closed' } }
+  }
+  const patch =
+    mine === 'tutor'
+      ? {
+          tutorRating: input.score,
+          tutorRatingComment: input.comment ?? null,
+          tutorRatedAt: input.now,
+        }
+      : {
+          learnerRating: input.score,
+          learnerRatingComment: input.comment ?? null,
+          learnerRatedAt: input.now,
+        }
+  db.update(tutorSessions).set(patch).where(eq(tutorSessions.id, input.id)).run()
+  return { ok: true, ratedAt: input.now }
+}
+
+/**
+ * What learners gave this tutor, as an aggregate, and nothing at all below the minimum count. No
+ * individual score, no author and no count leaves here when the aggregate is null.
+ */
+export function tutorRatingAggregate(
+  tutor: string,
+  database?: LearningHubDB,
+): RatingAggregate | null {
+  const db = database ?? getDb()
+  const rows = db
+    .select({ score: tutorSessions.learnerRating })
+    .from(tutorSessions)
+    .where(and(eq(tutorSessions.tutor, tutor), isNotNull(tutorSessions.learnerRating)))
+    .all()
+  return aggregateRating(rows.map((row) => row.score as number))
+}
+
+/** What tutors gave this learner, under the same rule. */
+export function learnerRatingAggregate(
+  learner: string,
+  database?: LearningHubDB,
+): RatingAggregate | null {
+  const db = database ?? getDb()
+  const rows = db
+    .select({ score: tutorSessions.tutorRating })
+    .from(tutorSessions)
+    .where(and(eq(tutorSessions.learner, learner), isNotNull(tutorSessions.tutorRating)))
+    .all()
+  return aggregateRating(rows.map((row) => row.score as number))
 }

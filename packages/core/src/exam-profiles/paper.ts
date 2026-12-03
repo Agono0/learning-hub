@@ -62,6 +62,12 @@ export interface ExamPaper {
   order: string[]
   sections: ExamPaperSection[]
   report: AssemblyReport
+  /**
+   * The decks this paper drew on, when the sitting recorded them. A drill reads
+   * them so practising one section uses the pool the sitting actually used;
+   * sittings stored before this field existed have none.
+   */
+  sourceDeckIds?: number[]
 }
 
 export interface BuildPaperOptions {
@@ -152,6 +158,15 @@ export interface ExamAnswerRecord {
   value: string | number | null
   /** When the server stored the answer, epoch ms. */
   savedAtMs: number
+  /**
+   * When this question first appeared on the sitting screen, on the same device
+   * clock as `savedAtMs` (ARE-407). The difference is the time the learner had
+   * that question open. Absent on answers saved before it was recorded, so an
+   * old sitting reports no time rather than a zero.
+   */
+  firstSeenAtMs?: number
+  /** Times the answer was changed after the first save (ARE-409). Absent when unrecorded. */
+  changes?: number
 }
 
 export interface GradedQuestion {

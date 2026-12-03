@@ -9,12 +9,12 @@
  */
 import { useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { CONFIRM_WORDS, type CardBulkAction } from '@learning-hub/core/browser/index'
 import { toggleRowSelection, selectVisibleRows, type RowSelection } from '@/lib/database-selection'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface BrowserCard {
   id: number
@@ -23,7 +23,8 @@ interface BrowserCard {
   suspended: boolean
   buryUntil: string | null
   state: number
-  due: string
+  /** Null (or empty) on a card that has never been scheduled, which the table has to survive. */
+  due: string | null
   reps: number
   lapses: number
   preview: string
@@ -101,7 +102,7 @@ const PAGE_SIZE = 50
 
 export function CardBrowser() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const confirmLocale = (locale ?? 'en').startsWith('ar') ? 'ar' : 'en'
   const queryClient = useQueryClient()
 
@@ -111,6 +112,7 @@ export function CardBrowser() {
   const [tag, setTag] = useState('')
   const [q, setQ] = useState('')
   const [offset, setOffset] = useState(0)
+  const [pageSize, setPageSize] = useState(PAGE_SIZE)
   const [selection, setSelection] = useState<RowSelection>({ ids: [], anchor: null })
   const [draft, setDraft] = useState<ActionDraft | null>(null)
   const [typed, setTyped] = useState('')
@@ -125,10 +127,10 @@ export function CardBrowser() {
       suspended: suspended === null ? undefined : suspended ? 'true' : 'false',
       tags: tag.trim() || undefined,
       q: q.trim() || undefined,
-      pageSize: PAGE_SIZE,
+      pageSize,
       offset,
     }),
-    [deckId, state, suspended, tag, q, offset],
+    [deckId, state, suspended, tag, q, offset, pageSize],
   )
 
   const decks = useQuery({
@@ -325,6 +327,25 @@ export function CardBrowser() {
             }}
           />
         </label>
+
+        {/* The size is asked for, not assumed: a request above the read's own limit comes back
+            clamped, and the number under the total says so rather than quietly showing fewer. */}
+        <label className="flex flex-col gap-1 text-sm">
+          <span>{t('cards.browser.pageSize')}</span>
+          <input
+            className="w-24 rounded-lg border border-neutral-300 bg-transparent px-3 py-2 dark:border-neutral-600"
+            type="number"
+            min={1}
+            max={500}
+            step={10}
+            value={pageSize}
+            onChange={(event) => {
+              const next = Number(event.target.value)
+              setOffset(0)
+              setPageSize(Number.isFinite(next) && next > 0 ? Math.floor(next) : PAGE_SIZE)
+            }}
+          />
+        </label>
       </div>
 
       {!hasFilter ? (
@@ -347,6 +368,14 @@ export function CardBrowser() {
                 ? t('cards.browser.totalFloor', { n: page.data.total })
                 : t('cards.browser.total', { n: page.data?.total ?? 0 })}
             </p>
+            {page.data && page.data.pageSize !== pageSize && (
+              <span className="text-status-warning-text">
+                {t('cards.browser.pageSizeClamped', {
+                  asked: pageSize,
+                  showing: page.data.pageSize,
+                })}
+              </span>
+            )}
             <span>{t('cards.browser.selected', { n: selection.ids.length })}</span>
             <button
               className="btn-ghost"
@@ -392,8 +421,8 @@ export function CardBrowser() {
                       </td>
                       <td className="max-w-[36ch] truncate">{row.preview || `#${row.id}`}</td>
                       <td>{t(`cards.browser.state.${row.state}`)}</td>
-                      <td className="max-w-[20ch] truncate">{row.tags.join(', ')}</td>
-                      <td>{row.due.slice(0, 10)}</td>
+                      <td className="max-w-[20ch] truncate">{(row.tags ?? []).join(', ')}</td>
+                      <td>{row.due ? row.due.slice(0, 10) : t('cards.browser.noDue')}</td>
                     </tr>
                   )
                 })}
@@ -454,8 +483,19 @@ export function CardBrowser() {
               <p className="text-lg font-medium">
                 {t('cards.browser.preview.title', { n: preview.data.preview.willChange })}
               </p>
+              {preview.data.preview.total !== preview.data.preview.willChange && (
+                <p>
+                  {t('cards.browser.preview.coverage', {
+                    changed: preview.data.preview.willChange,
+                    total: preview.data.preview.total,
+                  })}
+                </p>
+              )}
               {preview.data.preview.unchanged > 0 && (
                 <p>{t('cards.browser.preview.unchanged', { n: preview.data.preview.unchanged })}</p>
+              )}
+              {preview.data.preview.undoable === false && (
+                <p className="text-status-warning-text">{t('cards.browser.preview.notUndoable')}</p>
               )}
               {preview.data.preview.skipped > 0 && (
                 <p>{t('cards.browser.preview.skipped', { n: preview.data.preview.skipped })}</p>

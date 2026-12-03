@@ -7,10 +7,10 @@
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import Link from 'next/link'
-import { createTranslator } from '@learning-hub/core'
 import { Callout } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { JOURNAL_PRIVACY_KEY } from './JournalPrivacyPanel'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface JournalPrivacyState {
   searchEnabled: boolean
@@ -18,7 +18,7 @@ interface JournalPrivacyState {
 }
 
 export function JournalSearchNotice({ locale = 'en' }: { locale?: string }) {
-  const { t, dir } = createTranslator(locale)
+  const { t, dir } = useAppTranslator(locale)
   const client = useQueryClient()
   const query = useQuery<JournalPrivacyState>({
     queryKey: JOURNAL_PRIVACY_KEY,

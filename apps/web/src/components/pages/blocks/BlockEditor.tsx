@@ -59,10 +59,12 @@ import {
   withInsertIds,
   type History,
 } from './undo'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import { blocksEditorEnabled } from './flag'
-import { intentFor, liveBlocks, opsForIntent, previousSibling, siblingIndex } from './block-editing'
+import { hiddenProps, intentFor, liveBlocks, opsForIntent, previousSibling, siblingIndex } from './block-editing'
+import { hiddenList } from '@learning-hub/core/blocks/hidden'
+import { HiddenBlocksBar } from '../designer/HiddenBlocksBar'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 const ROW_TEXT: Record<string, string> = {
   paragraph: 'text-base',
@@ -201,7 +203,7 @@ export function BlockEditor({
   const heldText = useRef<Record<string, string>>({})
   const enabled = blocksEditorEnabled()
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
 
   useEffect(() => {
     let live = true
@@ -225,6 +227,8 @@ export function BlockEditor({
   const live = useMemo(() => liveBlocks(blocks), [blocks])
   const shown = useMemo(() => visibleBlocks(live), [live])
   const numbers = useMemo(() => numberFor(live), [live])
+  // A hidden block stays on the page and keeps its place; the rows simply do not draw it.
+  const hidden = useMemo(() => hiddenList(live), [live])
 
   // Another page must not show this one's rows while its own tree is on the way.
   useEffect(() => {
@@ -353,11 +357,35 @@ export function BlockEditor({
     [send],
   )
 
+  /** Adding a kind appends one row of it, and only says so once the server answered with the tree. */
+  const addKind = useCallback(
+    async (type: string) => {
+      if (busy) throw new Error(t('blocks.saving'))
+      setBusy(true)
+      setError(null)
+      try {
+        const next = await sendBlockOps(pageId, workspaceId, [
+          { kind: 'insert', type, index: live.length, text: [] },
+        ])
+        setBlocks(next)
+        const added = liveBlocks(next)[live.length]
+        if (added) setFocusId(added.id)
+        setAdding(false)
+      } catch (e: unknown) {
+        setError(e instanceof Error ? e.message : t('blocks.refused'))
+        throw e
+      } finally {
+        setBusy(false)
+      }
+    },
+    [busy, live.length, pageId, workspaceId, t],
+  )
+
   const onKeyDown = useCallback(
     async (event: React.KeyboardEvent<HTMLTextAreaElement>, block: Block) => {
       const el = event.currentTarget
       const value = el.value
-      const previous = previousSibling(live, block.id)
+      const previous = previousSibling(shown, block.id)
       const intent = intentFor(event, {
         offset: el.selectionStart,
         textLength: value.length,
@@ -376,7 +404,7 @@ export function BlockEditor({
         : previous
           ? toPlainText(previous.text ?? [])
           : ''
-      const before = siblingIndex(live, block.id)
+      const before = siblingIndex(shown, block.id)
       const visible = withVisibleText(blocks, block.id, value, previous?.id ?? null, previousValue)
       const { ops, focus } = opsForIntent(intent, visible, block.id)
       if (!ops.length) {
@@ -972,7 +1000,7 @@ export function BlockEditor({
               aria-label={
                 props.open === true ? t('editor.block.toggle.open') : t('editor.block.toggle.close')
               }
-              className={`${iconButton} mt-0.5 h-6 w-6`}
+              className={`${iconButton} mt-0.5 h-6 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 w-6`}
               onClick={() => {
                 if (!block) return
                 void save([{ kind: 'update', id: block.id, props: { open: props.open !== true } }])
@@ -1220,6 +1248,17 @@ export function BlockEditor({
           {t('editor.block.selected', { count: selected.length })}
         </span>
       ) : null}
+      {hidden !== null && (
+        <HiddenBlocksBar
+          blocks={live}
+          locale={locale}
+          onShow={(blockId) => {
+            const target = live.find((item) => item.id === blockId)
+            if (!target) return
+            void save([{ kind: 'update', id: target.id, props: hiddenProps(target.props, false) }])
+          }}
+        />
+      )}
       <ul
         ref={listRef}
         tabIndex={selected.length > 0 ? 0 : -1}
@@ -1240,7 +1279,7 @@ export function BlockEditor({
               rows={1}
               defaultValue={adoptedText}
               placeholder={adopted ? undefined : t('blocks.start')}
-              className="min-w-0 flex-1 resize-none bg-transparent p-1 text-base outline-none"
+              className="min-w-0 flex-1 resize-none bg-transparent p-1 text-base outline-none focus-visible:ring-2 focus-visible:ring-(--ac-text) focus-visible:ring-offset-2 focus-visible:ring-offset-(--hub-bg)"
               onKeyDown={(event) => {
                 if (event.key !== 'Enter') return
                 event.preventDefault()

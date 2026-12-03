@@ -1,0 +1,922 @@
+{
+  "version": 1,
+  "assets": [
+    {
+      "path": "apps/native/icon.svg",
+      "hash": "35a3d9a5a3b6c1a3ce36e76ca415eb2ca3b38b8b58c5af37c970cc91b4a12058",
+      "kind": "icon",
+      "licence": "original",
+      "author": "Learning Hub project",
+      "source": "Added to this repository by the project in commit e6ce2d65e. Origin recorded from the commit history, not a separate clearance.",
+      "addedAt": "2026-11-05",
+      "originCommit": "e6ce2d65e"
+    },
+    {
+      "path": "apps/native/src-tauri/gen/android/app/src/main/res/mipmap-hdpi/ic_launcher.png",
+      "hash": "320e552422179b81dae014ee6cc00561bd6e7455767b28f5518b8862a8c7987c",
+      "kind": "icon",
+      "licence": "original",
+      "author": "Learning Hub project",
+      "source": "Added to this repository by the project in commit e6ce2d65e. Origin recorded from the commit history, not a separate clearance.",
+      "addedAt": "2026-11-05",
+      "originCommit": "e6ce2d65e"
+    },
+    {
+      "path": "apps/native/src-tauri/gen/android/app/src/main/res/mipmap-hdpi/ic_launcher_foreground.png",
+      "hash": "7a9ae0632bfe5b28a1e6e9a7b38982fef62be07c95de46c26bd4f901ac6b9753",
+      "kind": "icon",
+      "licence": "original",
+      "author": "Learning Hub project",
+      "source": "Added to this repository by the project in commit e6ce2d65e. Origin recorded from the commit history, not a separate clearance.",
+      "addedAt": "2026-11-05",
+      "originCommit": "e6ce2d65e"
+    },
+    {
+      "path": "apps/native/src-tauri/gen/android/app/src/main/res/mipmap-hdpi/ic_launcher_round.png",
+      "hash": "320e552422179b81dae014ee6cc00561bd6e7455767b28f5518b8862a8c7987c",
+      "kind": "icon",
+      "licence": "original",
+      "author": "Learning Hub project",
+      "source": "Added to this repository by the project in commit e6ce2d65e. Origin recorded from the commit history, not a separate clearance.",
+      "addedAt": "2026-11-05",
+      "originCommit": "e6ce2d65e"
+    },
+    {
+      "path": "apps/native/src-tauri/gen/android/app/src/main/res/mipmap-mdpi/ic_launcher.png",
+      "hash": "75322a261ba38a23a25647af0d1298f204f3b3fafd317b8122a1b9a1f38284ff",
+      "kind": "icon",
+      "licence": "original",
+      "author": "Learning Hub project",
+      "source": "Added to this repository by the project in commit e6ce2d65e. Origin recorded from the commit history, not a separate clearance.",
+      "addedAt": "2026-11-05",
+      "originCommit": "e6ce2d65e"
+    },
+    {
+      "path": "apps/native/src-tauri/gen/android/app/src/main/res/mipmap-mdpi/ic_launcher_foreground.png",
+      "hash": "2425d59d27578f75ca97d31d9ae8385898badce3d6a1774bfc2f0fd191dc12c7",
+      "kind": "icon",
+      "licence": "original",
+      "author": "Learning Hub project",
+      "source": "Added to this repository by the project in commit e6ce2d65e. Origin recorded from the commit history, not a separate clearance.",
+      "addedAt": "2026-11-05",
+      "originCommit": "e6ce2d65e"
+    },
+    {
+      "path": "apps/native/src-tauri/gen/android/app/src/main/res/mipmap-mdpi/ic_launcher_round.png",
+      "hash": "75322a261ba38a23a25647af0d1298f204f3b3fafd317b8122a1b9a1f38284ff",
+      "kind": "icon",
+      "licence": "original",
+      "author": "Learning Hub project",
+      "source": "Added to this repository by the project in commit e6ce2d65e. Origin recorded from the commit history, not a separate clearance.",
+      "addedAt": "2026-11-05",
+      "originCommit": "e6ce2d65e"
+    },
+    {
+      "path": "apps/native/src-tauri/gen/android/app/src/main/res/mipmap-xhdpi/ic_launcher.png",
+      "hash": "44e5c3dc1dfb392f65e3dbcc9b986d30f10dd95b57e306657e56281b572fa684",
+      "kind": "icon",
+      "licence": "original",
+      "author": "Learning Hub project",
+      "source": "Added to this repository by the project in commit e6ce2d65e. Origin recorded from the commit history, not a separate clearance.",
+      "addedAt": "2026-11-05",
+      "originCommit": "e6ce2d65e"
+    },
+    {
+      "path": "apps/native/src-tauri/gen/android/app/src/main/res/mipmap-xhdpi/ic_launcher_foreground.png",
+      "hash": "b1d19b8b78d0ed6903dd35b7640afba29b4cf02f3780e0d1cd46d9ebcbc93695",
+      "kind": "icon",
+      "licence": "original",
+      "author": "Learning Hub project",
+      "source": "Added to this repository by the project in commit e6ce2d65e. Origin recorded from the commit history, not a separate clearance.",
+      "addedAt": "2026-11-05",
+      "originCommit": "e6ce2d65e"
+    },
+    {
+      "path": "apps/native/src-tauri/gen/android/app/src/main/res/mipmap-xhdpi/ic_launcher_round.png",
+      "hash": "44e5c3dc1dfb392f65e3dbcc9b986d30f10dd95b57e306657e56281b572fa684",
+      "kind": "icon",
+      "licence": "original",
+      "author": "Learning Hub project",
+      "source": "Added to this repository by the project in commit e6ce2d65e. Origin recorded from the commit history, not a separate clearance.",
+      "addedAt": "2026-11-05",
+      "originCommit": "e6ce2d65e"
+    },
+    {
+      "path": "apps/native/src-tauri/gen/android/app/src/main/res/mipmap-xxhdpi/ic_launcher.png",
+      "hash": "0b250fc4451dfd1e5a41128234d93225726a2984448b0b966af25677b167d8de",
+      "kind": "icon",
+      "licence": "original",
+      "author": "Learning Hub project",
+      "source": "Added to this repository by the project in commit e6ce2d65e. Origin recorded from the commit history, not a separate clearance.",
+      "addedAt": "2026-11-05",
+      "originCommit": "e6ce2d65e"
+    },
+    {
+      "path": "apps/native/src-tauri/gen/android/app/src/main/res/mipmap-xxhdpi/ic_launcher_foreground.png",
+      "hash": "ab9397c9827aef4b3a1f1f917fc722d54abcf26488880c8bf9c724d1e59ab905",
+      "kind": "icon",
+      "licence": "original",
+      "author": "Learning Hub project",
+      "source": "Added to this repository by the project in commit e6ce2d65e. Origin recorded from the commit history, not a separate clearance.",
+      "addedAt": "2026-11-05",
+      "originCommit": "e6ce2d65e"
+    },
+    {
+      "path": "apps/native/src-tauri/gen/android/app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png",
+      "hash": "0b250fc4451dfd1e5a41128234d93225726a2984448b0b966af25677b167d8de",
+      "kind": "icon",
+      "licence": "original",
+      "author": "Learning Hub project",
+      "source": "Added to this repository by the project in commit e6ce2d65e. Origin recorded from the commit history, not a separate clearance.",
+      "addedAt": "2026-11-05",
+      "originCommit": "e6ce2d65e"
+    },
+    {
+      "path": "apps/native/src-tauri/gen/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+      "hash": "dae1ff05b101efea50e4b622fe6a3af8ba8f761162fa7c4fd864adc7cb39eeac",
+      "kind": "icon",
+      "licence": "original",
+      "author": "Learning Hub project",
+      "source": "Added to this repository by the project in commit e6ce2d65e. Origin recorded from the commit history, not a separate clearance.",
+      "addedAt": "2026-11-05",
+      "originCommit": "e6ce2d65e"
+    },
+    {
+      "path": "apps/native/src-tauri/gen/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png",
+      "hash": "27cf0cdbc78bec8b9a14eaedb084c541a3c191fe5db89766e831fbfd21ce955d",
+      "kind": "icon",
+      "licence": "original",
+      "author": "Learning Hub project",
+      "source": "Added to this repository by the project in commit e6ce2d65e. Origin recorded from the commit history, not a separate clearance.",
+      "addedAt": "2026-11-05",
+      "originCommit": "e6ce2d65e"
+    },
+    {
+      "path": "apps/native/src-tauri/gen/android/app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png",
+      "hash": "dae1ff05b101efea50e4b622fe6a3af8ba8f761162fa7c4fd864adc7cb39eeac",
+      "kind": "icon",
+      "licence": "original",
+      "author": "Learning Hub project",
+      "source": "Added to this repository by the project in commit e6ce2d65e. Origin recorded from the commit history, not a separate clearance.",
+      "addedAt": "2026-11-05",
+      "originCommit": "e6ce2d65e"
+    },
+    {
+      "path": "apps/native/src-tauri/icons/128x128.png",
+      "hash": "5982742084b8b6373d35a7da2bdf9dacc67f73352ca390f01c024fb787e4ba95",
+      "kind": "icon",
+      "licence": "original",
+      "author": "Learning Hub project",
+      "source": "Added to this repository by the project in commit e6ce2d65e. Origin recorded from the commit history, not a separate clearance.",
+      "addedAt": "2026-11-05",
+      "originCommit": "e6ce2d65e"
+    },
+    {
+      "path": "apps/native/src-tauri/icons/128x128@2x.png",
+      "hash": "01e1fc2cd780755597e45215ede146e214be0930cc37a0372b20955882ff109e",
+      "kind": "icon",
+      "licence": "original",
+      "author": "Learning Hub project",
+      "source": "Added to this repository by the project in commit e6ce2d65e. Origin recorded from the commit history, not a separate clearance.",
+      "addedAt": "2026-11-05",
+      "originCommit": "e6ce2d65e"
+    },
+    {
+      "path": "apps/native/src-tauri/icons/32x32.png",
+      "hash": "5e5e1b270029cf23dcedab9e5798cc364ad661c1640b5bc9e670046194afd938",
+      "kind": "icon",
+      "licence": "original",
+      "author": "Learning Hub project",
+      "source": "Added to this repository by the project in commit e6ce2d65e. Origin recorded from the commit history, not a separate clearance.",
+      "addedAt": "2026-11-05",
+      "originCommit": "e6ce2d65e"
+    },
+    {
+      "path": "apps/native/src-tauri/icons/64x64.png",
+      "hash": "21a75c666b1eee20bca0d01d0e57c189f8a65c467ff25661bc182b1fd20cb514",
+      "kind": "icon",
+      "licence": "original",
+      "author": "Learning Hub project",
+      "source": "Added to this repository by the project in commit e6ce2d65e. Origin recorded from the commit history, not a separate clearance.",
+      "addedAt": "2026-11-05",
+      "originCommit": "e6ce2d65e"
+    },
+    {
+      "path": "apps/native/src-tauri/icons/Square107x107Logo.png",
+      "hash": "b03b1fde45048fae7b5c9e6a4a68a067d62fdab3d0be3610b56b0c338ccc5ca3",
+      "kind": "icon",
+      "licence": "original",
+      "author": "Learning Hub project",
+      "source": "Added to this repository by the project in commit e6ce2d65e. Origin recorded from the commit history, not a separate clearance.",
+      "addedAt": "2026-11-05",
+      "originCommit": "e6ce2d65e"
+    },
+    {
+      "path": "apps/native/src-tauri/icons/Square142x142Logo.png",
+      "hash": "6f26f20e486e1108f626fb1cf72535ad82d838b00905d1fbc7550733e071b7c7",
+      "kind": "icon",
+      "licence": "original",
+      "author": "Learning Hub project",
+      "source": "Added to this repository by the project in commit e6ce2d65e. Origin recorded from the commit history, not a separate clearance.",
+      "addedAt": "2026-11-05",
+      "originCommit": "e6ce2d65e"
+    },
+    {
+      "path": "apps/native/src-tauri/icons/Square150x150Logo.png",
+      "hash": "2d12ca84d97d26ebd333bbe5952e6b99846c0950f0b623a1f46e4a492157f9fe",
+      "kind": "icon",
+      "licence": "original",
+      "author": "Learning Hub project",
+      "source": "Added to this repository by the project in commit e6ce2d65e. Origin recorded from the commit history, not a separate clearance.",
+      "addedAt": "2026-11-05",
+      "originCommit": "e6ce2d65e"
+    },
+    {
+      "path": "apps/native/src-tauri/icons/Square284x284Logo.png",
+      "hash": "1dbf8fe395e49ed92719399cfe5d4a67e67d28957c14498dd6c66d1dc7ba21c2",
+      "kind": "icon",
+      "licence": "original",
+      "author": "Learning Hub project",
+      "source": "Added to this repository by the project in commit e6ce2d65e. Origin recorded from the commit history, not a separate clearance.",
+      "addedAt": "2026-11-05",
+      "originCommit": "e6ce2d65e"
+    },
+    {
+      "path": "apps/native/src-tauri/icons/Square30x30Logo.png",
+      "hash": "6da0a88c3dc9c2009a8150d2e06415b7db2bde625b130993d31ca73580f54bad",
+      "kind": "icon",
+      "licence": "original",
+      "author": "Learning Hub project",
+      "source": "Added to this repository by the project in commit e6ce2d65e. Origin recorded from the commit history, not a separate clearance.",
+      "addedAt": "2026-11-05",
+      "originCommit": "e6ce2d65e"
+    },
+    {
+      "path": "apps/native/src-tauri/icons/Square310x310Logo.png",
+      "hash": "745efb6d0a7fa9ab836774b8f7d4635189e756be5723ed65717425e2613b796a",
+      "kind": "icon",
+      "licence": "original",
+      "author": "Learning Hub project",
+      "source": "Added to this repository by the project in commit e6ce2d65e. Origin recorded from the commit history, not a separate clearance.",
+      "addedAt": "2026-11-05",
+      "originCommit": "e6ce2d65e"
+    },
+    {
+      "path": "apps/native/src-tauri/icons/Square44x44Logo.png",
+      "hash": "fb4c3e2c036f07a48a4b9e7698cbbf1de30e11ba0f419103efd585b9642c01c5",
+      "kind": "icon",
+      "licence": "original",
+      "author": "Learning Hub project",
+      "source": "Added to this repository by the project in commit e6ce2d65e. Origin recorded from the commit history, not a separate clearance.",
+      "addedAt": "2026-11-05",
+      "originCommit": "e6ce2d65e"
+    },
+    {
+      "path": "apps/native/src-tauri/icons/Square71x71Logo.png",
+      "hash": "9ceb56d48edeccceadce595976cca605393f2346052aa43e7dd7317eb97d0922",
+      "kind": "icon",
+      "licence": "original",
+      "author": "Learning Hub project",
+      "source": "Added to this repository by the project in commit e6ce2d65e. Origin recorded from the commit history, not a separate clearance.",
+      "addedAt": "2026-11-05",
+      "originCommit": "e6ce2d65e"
+    },
+    {
+      "path": "apps/native/src-tauri/icons/Square89x89Logo.png",
+      "hash": "08fc0a0b0fdd3dc516a89663d8a1e4b34fe0cb2818656b53d0915163a97dbe7a",
+      "kind": "icon",
+      "licence": "original",
+      "author": "Learning Hub project",
+      "source": "Added to this repository by the project in commit e6ce2d65e. Origin recorded from the commit history, not a separate clearance.",
+      "addedAt": "2026-11-05",
+      "originCommit": "e6ce2d65e"
+    },
+    {
+      "path": "apps/native/src-tauri/icons/StoreLogo.png",
+      "hash": "c3ea0cae1016d7b44d3c62c46589305ab832460565910a7e116aa66de8c9b683",
+      "kind": "icon",
+      "licence": "original",
+      "author": "Learning Hub project",
+      "source": "Added to this repository by the project in commit e6ce2d65e. Origin recorded from the commit history, not a separate clearance.",
+      "addedAt": "2026-11-05",
+      "originCommit": "e6ce2d65e"
+    },
+    {
+      "path": "apps/native/src-tauri/icons/android/mipmap-hdpi/ic_launcher.png",
+      "hash": "ae9a585de685bb40da11d8fd76abfacdd5d61ed32b8a0b2332b25e87c10f1975",
+      "kind": "icon",
+      "licence": "original",
+      "author": "Learning Hub project",
+      "source": "Added to this repository by the project in commit e6ce2d65e. Origin recorded from the commit history, not a separate clearance.",
+      "addedAt": "2026-11-05",
+      "originCommit": "e6ce2d65e"
+    },
+    {
+      "path": "apps/native/src-tauri/icons/android/mipmap-hdpi/ic_launcher_foreground.png",
+      "hash": "5f6c89c9d4ae5ce6f84edc5adff2937f0c289ae91ddb007b75b4c05b5a847786",
+      "kind": "icon",
+      "licence": "original",
+      "author": "Learning Hub project",
+      "source": "Added to this repository by the project in commit e6ce2d65e. Origin recorded from the commit history, not a separate clearance.",
+      "addedAt": "2026-11-05",
+      "originCommit": "e6ce2d65e"
+    },
+    {
+      "path": "apps/native/src-tauri/icons/android/mipmap-hdpi/ic_launcher_round.png",
+      "hash": "760cd9d41c432c7bffd776d8fbdbaf71a700a3a8e80addba081d26a40da7e275",
+      "kind": "icon",
+      "licence": "original",
+      "author": "Learning Hub project",
+      "source": "Added to this repository by the project in commit e6ce2d65e. Origin recorded from the commit history, not a separate clearance.",
+      "addedAt": "2026-11-05",
+      "originCommit": "e6ce2d65e"
+    },
+    {
+      "path": "apps/native/src-tauri/icons/android/mipmap-mdpi/ic_launcher.png",
+      "hash": "0d127468eee2ab544bab2e3ce3e21748442b97ef7391d17cc6f7fab8a13c5125",
+      "kind": "icon",
+      "licence": "original",
+      "author": "Learning Hub project",
+      "source": "Added to this repository by the project in commit e6ce2d65e. Origin recorded from the commit history, not a separate clearance.",
+      "addedAt": "2026-11-05",
+      "originCommit": "e6ce2d65e"
+    },
+    {
+      "path": "apps/native/src-tauri/icons/android/mipmap-mdpi/ic_launcher_foreground.png",
+      "hash": "076404131ecb3bd3f9c34ca5f52f7f3193d1c5e55a446ee6f337f86c5fac8ebb",
+      "kind": "icon",
+      "licence": "original",
+      "author": "Learning Hub project",
+      "source": "Added to this repository by the project in commit e6ce2d65e. Origin recorded from the commit history, not a separate clearance.",
+      "addedAt": "2026-11-05",
+      "originCommit": "e6ce2d65e"
+    },
+    {
+      "path": "apps/native/src-tauri/icons/android/mipmap-mdpi/ic_launcher_round.png",
+      "hash": "8ed7f5622ff2e2fca65e8ea9204c29a34f8081e1569481902a6a2e5bc375040c",
+      "kind": "icon",
+      "licence": "original",
+      "author": "Learning Hub project",
+      "source": "Added to this repository by the project in commit e6ce2d65e. Origin recorded from the commit history, not a separate clearance.",
+      "addedAt": "2026-11-05",
+      "originCommit": "e6ce2d65e"
+    },
+    {
+      "path": "apps/native/src-tauri/icons/android/mipmap-xhdpi/ic_launcher.png",
+      "hash": "6141f18f6dec4eb37d60c25b716af611439199feeea322f1ded72673e17f8499",
+      "kind": "icon",
+      "licence": "original",
+      "author": "Learning Hub project",
+      "source": "Added to this repository by the project in commit e6ce2d65e. Origin recorded from the commit history, not a separate clearance.",
+      "addedAt": "2026-11-05",
+      "originCommit": "e6ce2d65e"
+    },
+    {
+      "path": "apps/native/src-tauri/icons/android/mipmap-xhdpi/ic_launcher_foreground.png",
+      "hash": "df05ebba375ed4cf82f92f96c3f64b7b7439fbcd04a83d49d0c5ed5b5740bb53",
+      "kind": "icon",
+      "licence": "original",
+      "author": "Learning Hub project",
+      "source": "Added to this repository by the project in commit e6ce2d65e. Origin recorded from the commit history, not a separate clearance.",
+      "addedAt": "2026-11-05",
+      "originCommit": "e6ce2d65e"
+    },
+    {
+      "path": "apps/native/src-tauri/icons/android/mipmap-xhdpi/ic_launcher_round.png",
+      "hash": "19e66c7cf586173edb57d7feb0dcaf15388729aeb5076963621e7b39edfb71b0",
+      "kind": "icon",
+      "licence": "original",
+      "author": "Learning Hub project",
+      "source": "Added to this repository by the project in commit e6ce2d65e. Origin recorded from the commit history, not a separate clearance.",
+      "addedAt": "2026-11-05",
+      "originCommit": "e6ce2d65e"
+    },
+    {
+      "path": "apps/native/src-tauri/icons/android/mipmap-xxhdpi/ic_launcher.png",
+      "hash": "e071c3c6b7e548e008ef5e38713f7445130e43936d30e9f832444b5a370d92f0",
+      "kind": "icon",
+      "licence": "original",
+      "author": "Learning Hub project",
+      "source": "Added to this repository by the project in commit e6ce2d65e. Origin recorded from the commit history, not a separate clearance.",
+      "addedAt": "2026-11-05",
+      "originCommit": "e6ce2d65e"
+    },
+    {
+      "path": "apps/native/src-tauri/icons/android/mipmap-xxhdpi/ic_launcher_foreground.png",
+      "hash": "e5a0104b7ae8334664f42020c8ed6e42cb0b655f8c353371c455f882bc36504a",
+      "kind": "icon",
+      "licence": "original",
+      "author": "Learning Hub project",
+      "source": "Added to this repository by the project in commit e6ce2d65e. Origin recorded from the commit history, not a separate clearance.",
+      "addedAt": "2026-11-05",
+      "originCommit": "e6ce2d65e"
+    },
+    {
+      "path": "apps/native/src-tauri/icons/android/mipmap-xxhdpi/ic_launcher_round.png",
+      "hash": "0a84ac8201a09ca076113029c46404526046685107dbd4150f665cc946cdbf71",
+      "kind": "icon",
+      "licence": "original",
+      "author": "Learning Hub project",
+      "source": "Added to this repository by the project in commit e6ce2d65e. Origin recorded from the commit history, not a separate clearance.",
+      "addedAt": "2026-11-05",
+      "originCommit": "e6ce2d65e"
+    },
+    {
+      "path": "apps/native/src-tauri/icons/android/mipmap-xxxhdpi/ic_launcher.png",
+      "hash": "8c34fe12eada2fa2c28947b9f7adcf98a48ef70cc67462bca84d14f34cce4e36",
+      "kind": "icon",
+      "licence": "original",
+      "author": "Learning Hub project",
+      "source": "Added to this repository by the project in commit e6ce2d65e. Origin recorded from the commit history, not a separate clearance.",
+      "addedAt": "2026-11-05",
+      "originCommit": "e6ce2d65e"
+    },
+    {
+      "path": "apps/native/src-tauri/icons/android/mipmap-xxxhdpi/ic_launcher_foreground.png",
+      "hash": "93b2476728313fa601aab8b418e797266cccdd5af1b40fc48d73cbec2f25312d",
+      "kind": "icon",
+      "licence": "original",
+      "author": "Learning Hub project",
+      "source": "Added to this repository by the project in commit e6ce2d65e. Origin recorded from the commit history, not a separate clearance.",
+      "addedAt": "2026-11-05",
+      "originCommit": "e6ce2d65e"
+    },
+    {
+      "path": "apps/native/src-tauri/icons/android/mipmap-xxxhdpi/ic_launcher_round.png",
+      "hash": "a09ca4935a812bbe6391525c97f0b7819322093c04f157383c15030aa9125434",
+      "kind": "icon",
+      "licence": "original",
+      "author": "Learning Hub project",
+      "source": "Added to this repository by the project in commit e6ce2d65e. Origin recorded from the commit history, not a separate clearance.",
+      "addedAt": "2026-11-05",
+      "originCommit": "e6ce2d65e"
+    },
+    {
+      "path": "apps/native/src-tauri/icons/icon.icns",
+      "hash": "cd88645948d9bb591d13b8f2f88afd164e47690e0feef5afd7e6f2cd1be31f39",
+      "kind": "icon",
+      "licence": "original",
+      "author": "Learning Hub project",
+      "source": "Added to this repository by the project in commit e6ce2d65e. Origin recorded from the commit history, not a separate clearance.",
+      "addedAt": "2026-11-05",
+      "originCommit": "e6ce2d65e"
+    },
+    {
+      "path": "apps/native/src-tauri/icons/icon.ico",
+      "hash": "cc1e1e322554e5012b9a9bc6ccc009b85a18d6dd255b7a3ef2c8a0e1f552c28e",
+      "kind": "icon",
+      "licence": "original",
+      "author": "Learning Hub project",
+      "source": "Added to this repository by the project in commit e6ce2d65e. Origin recorded from the commit history, not a separate clearance.",
+      "addedAt": "2026-11-05",
+      "originCommit": "e6ce2d65e"
+    },
+    {
+      "path": "apps/native/src-tauri/icons/icon.png",
+      "hash": "3f845eab69069db5131983a367e648892d8706b45877da437a71c5757e8035fc",
+      "kind": "icon",
+      "licence": "original",
+      "author": "Learning Hub project",
+      "source": "Added to this repository by the project in commit e6ce2d65e. Origin recorded from the commit history, not a separate clearance.",
+      "addedAt": "2026-11-05",
+      "originCommit": "e6ce2d65e"
+    },
+    {
+      "path": "apps/native/src-tauri/icons/ios/AppIcon-20x20@1x.png",
+      "hash": "3d99da984ff947aec7a09ca1a9b85cbc8bc78eb28029a3cd59d236e54f8d281b",
+      "kind": "icon",
+      "licence": "original",
+      "author": "Learning Hub project",
+      "source": "Added to this repository by the project in commit e6ce2d65e. Origin recorded from the commit history, not a separate clearance.",
+      "addedAt": "2026-11-05",
+      "originCommit": "e6ce2d65e"
+    },
+    {
+      "path": "apps/native/src-tauri/icons/ios/AppIcon-20x20@2x-1.png",
+      "hash": "0dc1e9450eda304e65fcf160c8a036803a65ad8202955120b0b5d55606962eb9",
+      "kind": "icon",
+      "licence": "original",
+      "author": "Learning Hub project",
+      "source": "Added to this repository by the project in commit e6ce2d65e. Origin recorded from the commit history, not a separate clearance.",
+      "addedAt": "2026-11-05",
+      "originCommit": "e6ce2d65e"
+    },
+    {
+      "path": "apps/native/src-tauri/icons/ios/AppIcon-20x20@2x.png",
+      "hash": "0dc1e9450eda304e65fcf160c8a036803a65ad8202955120b0b5d55606962eb9",
+      "kind": "icon",
+      "licence": "original",
+      "author": "Learning Hub project",
+      "source": "Added to this repository by the project in commit e6ce2d65e. Origin recorded from the commit history, not a separate clearance.",
+      "addedAt": "2026-11-05",
+      "originCommit": "e6ce2d65e"
+    },
+    {
+      "path": "apps/native/src-tauri/icons/ios/AppIcon-20x20@3x.png",
+      "hash": "51dbf0018130d638da72257c522c9939c2cdee7fe160e83ac8abb423c8f880fb",
+      "kind": "icon",
+      "licence": "original",
+      "author": "Learning Hub project",
+      "source": "Added to this repository by the project in commit e6ce2d65e. Origin recorded from the commit history, not a separate clearance.",
+      "addedAt": "2026-11-05",
+      "originCommit": "e6ce2d65e"
+    },
+    {
+      "path": "apps/native/src-tauri/icons/ios/AppIcon-29x29@1x.png",
+      "hash": "7c6381259cdfec2d3caecec1044082da18c9a1edff7e19de5872086147e1f1fe",
+      "kind": "icon",
+      "licence": "original",
+      "author": "Learning Hub project",
+      "source": "Added to this repository by the project in commit e6ce2d65e. Origin recorded from the commit history, not a separate clearance.",
+      "addedAt": "2026-11-05",
+      "originCommit": "e6ce2d65e"
+    },
+    {
+      "path": "apps/native/src-tauri/icons/ios/AppIcon-29x29@2x-1.png",
+      "hash": "a31656bb54ab2d85416cab395b4479f4cd575b2f5b83d471d1ed4d41f2fe03db",
+      "kind": "icon",
+      "licence": "original",
+      "author": "Learning Hub project",
+      "source": "Added to this repository by the project in commit e6ce2d65e. Origin recorded from the commit history, not a separate clearance.",
+      "addedAt": "2026-11-05",
+      "originCommit": "e6ce2d65e"
+    },
+    {
+      "path": "apps/native/src-tauri/icons/ios/AppIcon-29x29@2x.png",
+      "hash": "a31656bb54ab2d85416cab395b4479f4cd575b2f5b83d471d1ed4d41f2fe03db",
+      "kind": "icon",
+      "licence": "original",
+      "author": "Learning Hub project",
+      "source": "Added to this repository by the project in commit e6ce2d65e. Origin recorded from the commit history, not a separate clearance.",
+      "addedAt": "2026-11-05",
+      "originCommit": "e6ce2d65e"
+    },
+    {
+      "path": "apps/native/src-tauri/icons/ios/AppIcon-29x29@3x.png",
+      "hash": "519ba563c90391b8b53e8e1c1b38d7f318a0c049aa1c41409ad3c51328a274e0",
+      "kind": "icon",
+      "licence": "original",
+      "author": "Learning Hub project",
+      "source": "Added to this repository by the project in commit e6ce2d65e. Origin recorded from the commit history, not a separate clearance.",
+      "addedAt": "2026-11-05",
+      "originCommit": "e6ce2d65e"
+    },
+    {
+      "path": "apps/native/src-tauri/icons/ios/AppIcon-40x40@1x.png",
+      "hash": "0dc1e9450eda304e65fcf160c8a036803a65ad8202955120b0b5d55606962eb9",
+      "kind": "icon",
+      "licence": "original",
+      "author": "Learning Hub project",
+      "source": "Added to this repository by the project in commit e6ce2d65e. Origin recorded from the commit history, not a separate clearance.",
+      "addedAt": "2026-11-05",
+      "originCommit": "e6ce2d65e"
+    },
+    {
+      "path": "apps/native/src-tauri/icons/ios/AppIcon-40x40@2x-1.png",
+      "hash": "8aee6ae6a21a9daf11be930289ae35c21e1cf73e213f48d58130e8244eef29ce",
+      "kind": "icon",
+      "licence": "original",
+      "author": "Learning Hub project",
+      "source": "Added to this repository by the project in commit e6ce2d65e. Origin recorded from the commit history, not a separate clearance.",
+      "addedAt": "2026-11-05",
+      "originCommit": "e6ce2d65e"
+    },
+    {
+      "path": "apps/native/src-tauri/icons/ios/AppIcon-40x40@2x.png",
+      "hash": "8aee6ae6a21a9daf11be930289ae35c21e1cf73e213f48d58130e8244eef29ce",
+      "kind": "icon",
+      "licence": "original",
+      "author": "Learning Hub project",
+      "source": "Added to this repository by the project in commit e6ce2d65e. Origin recorded from the commit history, not a separate clearance.",
+      "addedAt": "2026-11-05",
+      "originCommit": "e6ce2d65e"
+    },
+    {
+      "path": "apps/native/src-tauri/icons/ios/AppIcon-40x40@3x.png",
+      "hash": "eb7c3179d82aa57d8e002d4efdf7373afd8d12cd3661d041821c1b816bea2ce5",
+      "kind": "icon",
+      "licence": "original",
+      "author": "Learning Hub project",
+      "source": "Added to this repository by the project in commit e6ce2d65e. Origin recorded from the commit history, not a separate clearance.",
+      "addedAt": "2026-11-05",
+      "originCommit": "e6ce2d65e"
+    },
+    {
+      "path": "apps/native/src-tauri/icons/ios/AppIcon-512@2x.png",
+      "hash": "ece05d287a65498a343d70d9d55f37d6045ba29d1401d249672c6b0557e5f3fc",
+      "kind": "icon",
+      "licence": "original",
+      "author": "Learning Hub project",
+      "source": "Added to this repository by the project in commit e6ce2d65e. Origin recorded from the commit history, not a separate clearance.",
+      "addedAt": "2026-11-05",
+      "originCommit": "e6ce2d65e"
+    },
+    {
+      "path": "apps/native/src-tauri/icons/ios/AppIcon-60x60@2x.png",
+      "hash": "eb7c3179d82aa57d8e002d4efdf7373afd8d12cd3661d041821c1b816bea2ce5",
+      "kind": "icon",
+      "licence": "original",
+      "author": "Learning Hub project",
+      "source": "Added to this repository by the project in commit e6ce2d65e. Origin recorded from the commit history, not a separate clearance.",
+      "addedAt": "2026-11-05",
+      "originCommit": "e6ce2d65e"
+    },
+    {
+      "path": "apps/native/src-tauri/icons/ios/AppIcon-60x60@3x.png",
+      "hash": "644084c2ed73a997224a62609f46a17ba1dfd6f6e83a7f49759af87773d99bcd",
+      "kind": "icon",
+      "licence": "original",
+      "author": "Learning Hub project",
+      "source": "Added to this repository by the project in commit e6ce2d65e. Origin recorded from the commit history, not a separate clearance.",
+      "addedAt": "2026-11-05",
+      "originCommit": "e6ce2d65e"
+    },
+    {
+      "path": "apps/native/src-tauri/icons/ios/AppIcon-76x76@1x.png",
+      "hash": "71f1bf79bc5402dd946b861fc3400199e64f522b5ee7a436a28c3be89a7c568f",
+      "kind": "icon",
+      "licence": "original",
+      "author": "Learning Hub project",
+      "source": "Added to this repository by the project in commit e6ce2d65e. Origin recorded from the commit history, not a separate clearance.",
+      "addedAt": "2026-11-05",
+      "originCommit": "e6ce2d65e"
+    },
+    {
+      "path": "apps/native/src-tauri/icons/ios/AppIcon-76x76@2x.png",
+      "hash": "2354db36c7974615ae42a2540c11bcdba56d770443c91f3e87e1aa06709bc117",
+      "kind": "icon",
+      "licence": "original",
+      "author": "Learning Hub project",
+      "source": "Added to this repository by the project in commit e6ce2d65e. Origin recorded from the commit history, not a separate clearance.",
+      "addedAt": "2026-11-05",
+      "originCommit": "e6ce2d65e"
+    },
+    {
+      "path": "apps/native/src-tauri/icons/ios/AppIcon-83.5x83.5@2x.png",
+      "hash": "e60e3332b37695767c0b32dacd0372ec2d7d66d930227c30df74895a86bf98a1",
+      "kind": "icon",
+      "licence": "original",
+      "author": "Learning Hub project",
+      "source": "Added to this repository by the project in commit e6ce2d65e. Origin recorded from the commit history, not a separate clearance.",
+      "addedAt": "2026-11-05",
+      "originCommit": "e6ce2d65e"
+    },
+    {
+      "path": "apps/web/public/apple-touch-icon.png",
+      "hash": "c497667091a8e9f8a15c577976cd34ffede776e2bec6523c2721b9b8cf3df70d",
+      "kind": "icon",
+      "licence": "original",
+      "author": "Learning Hub project",
+      "source": "Added to this repository by the project in commit 13a338808. Origin recorded from the commit history, not a separate clearance.",
+      "addedAt": "2026-11-06",
+      "originCommit": "13a338808"
+    },
+    {
+      "path": "apps/web/public/icon-192.png",
+      "hash": "e4a38f5b75d2358048b57adc3371c0c4406d2ec30d8104f2139c99e656078bf8",
+      "kind": "icon",
+      "licence": "original",
+      "author": "Learning Hub project",
+      "source": "Added to this repository by the project in commit 13a338808. Origin recorded from the commit history, not a separate clearance.",
+      "addedAt": "2026-11-06",
+      "originCommit": "13a338808"
+    },
+    {
+      "path": "apps/web/public/icon-32.png",
+      "hash": "5c8091765823b700f62edbbb4aa964e3b58341d6b3ce80b007a48a821012be2a",
+      "kind": "icon",
+      "licence": "original",
+      "author": "Learning Hub project",
+      "source": "Added to this repository by the project in commit 13a338808. Origin recorded from the commit history, not a separate clearance.",
+      "addedAt": "2026-11-06",
+      "originCommit": "13a338808"
+    },
+    {
+      "path": "apps/web/public/icon-512.png",
+      "hash": "2eaa357e55adbff513cd5b03b1429f500327a558b146d3b84af76197227ae829",
+      "kind": "icon",
+      "licence": "original",
+      "author": "Learning Hub project",
+      "source": "Added to this repository by the project in commit 13a338808. Origin recorded from the commit history, not a separate clearance.",
+      "addedAt": "2026-11-06",
+      "originCommit": "13a338808"
+    },
+    {
+      "path": "apps/web/public/icon.svg",
+      "hash": "c896ea841365f001ba2db2e446f4107272df856dbc22c656c1ec8f56a0e9de77",
+      "kind": "icon",
+      "licence": "original",
+      "author": "Learning Hub project",
+      "source": "Added to this repository by the project in commit 8373bef47. Origin recorded from the commit history, not a separate clearance.",
+      "addedAt": "2026-11-06",
+      "originCommit": "8373bef47"
+    }
+  ],
+  "noticesEntryCount": 906,
+  "notices": [
+    {
+      "name": "@axe-core/playwright",
+      "version": "4.14.1",
+      "licence": "MPL-2.0",
+      "scope": "dev"
+    },
+    {
+      "name": "@gsap/react",
+      "version": "2.1.2",
+      "licence": "SEE LICENSE AT https://gsap.com/standard-license",
+      "scope": "prod"
+    },
+    {
+      "name": "@img/sharp-libvips-darwin-arm64",
+      "version": "1.3.4",
+      "licence": "LGPL-3.0-or-later",
+      "scope": "prod"
+    },
+    {
+      "name": "@img/sharp-libvips-darwin-x64",
+      "version": "1.3.4",
+      "licence": "LGPL-3.0-or-later",
+      "scope": "prod"
+    },
+    {
+      "name": "@img/sharp-libvips-linux-arm",
+      "version": "1.3.4",
+      "licence": "LGPL-3.0-or-later",
+      "scope": "prod"
+    },
+    {
+      "name": "@img/sharp-libvips-linux-arm64",
+      "version": "1.3.4",
+      "licence": "LGPL-3.0-or-later",
+      "scope": "prod"
+    },
+    {
+      "name": "@img/sharp-libvips-linux-ppc64",
+      "version": "1.3.4",
+      "licence": "LGPL-3.0-or-later",
+      "scope": "prod"
+    },
+    {
+      "name": "@img/sharp-libvips-linux-riscv64",
+      "version": "1.3.4",
+      "licence": "LGPL-3.0-or-later",
+      "scope": "prod"
+    },
+    {
+      "name": "@img/sharp-libvips-linux-s390x",
+      "version": "1.3.4",
+      "licence": "LGPL-3.0-or-later",
+      "scope": "prod"
+    },
+    {
+      "name": "@img/sharp-libvips-linux-x64",
+      "version": "1.3.4",
+      "licence": "LGPL-3.0-or-later",
+      "scope": "prod"
+    },
+    {
+      "name": "@img/sharp-libvips-linuxmusl-arm64",
+      "version": "1.3.4",
+      "licence": "LGPL-3.0-or-later",
+      "scope": "prod"
+    },
+    {
+      "name": "@img/sharp-libvips-linuxmusl-x64",
+      "version": "1.3.4",
+      "licence": "LGPL-3.0-or-later",
+      "scope": "prod"
+    },
+    {
+      "name": "@img/sharp-wasm32",
+      "version": "0.35.5",
+      "licence": "Apache-2.0 AND LGPL-3.0-or-later AND MIT",
+      "scope": "prod"
+    },
+    {
+      "name": "@img/sharp-win32-arm64",
+      "version": "0.35.5",
+      "licence": "Apache-2.0 AND LGPL-3.0-or-later",
+      "scope": "prod"
+    },
+    {
+      "name": "@img/sharp-win32-ia32",
+      "version": "0.35.5",
+      "licence": "Apache-2.0 AND LGPL-3.0-or-later",
+      "scope": "prod"
+    },
+    {
+      "name": "@img/sharp-win32-x64",
+      "version": "0.35.5",
+      "licence": "Apache-2.0 AND LGPL-3.0-or-later",
+      "scope": "prod"
+    },
+    {
+      "name": "argparse",
+      "version": "2.0.1",
+      "licence": "Python-2.0",
+      "scope": "dev"
+    },
+    {
+      "name": "axe-core",
+      "version": "4.14.1",
+      "licence": "MPL-2.0",
+      "scope": "dev"
+    },
+    {
+      "name": "caniuse-lite",
+      "version": "1.0.30001820",
+      "licence": "CC-BY-4.0",
+      "scope": "prod"
+    },
+    {
+      "name": "gsap",
+      "version": "3.15.1",
+      "licence": "Standard 'no charge' license: https://gsap.com/standard-license.",
+      "scope": "prod"
+    },
+    {
+      "name": "json-schema",
+      "version": "0.4.0",
+      "licence": "(AFL-2.1 OR BSD-3-Clause)",
+      "scope": "prod"
+    },
+    {
+      "name": "lightningcss",
+      "version": "1.33.0",
+      "licence": "MPL-2.0",
+      "scope": "dev"
+    },
+    {
+      "name": "lightningcss-android-arm64",
+      "version": "1.33.0",
+      "licence": "MPL-2.0",
+      "scope": "dev"
+    },
+    {
+      "name": "lightningcss-darwin-arm64",
+      "version": "1.33.0",
+      "licence": "MPL-2.0",
+      "scope": "dev"
+    },
+    {
+      "name": "lightningcss-darwin-x64",
+      "version": "1.33.0",
+      "licence": "MPL-2.0",
+      "scope": "dev"
+    },
+    {
+      "name": "lightningcss-freebsd-x64",
+      "version": "1.33.0",
+      "licence": "MPL-2.0",
+      "scope": "dev"
+    },
+    {
+      "name": "lightningcss-linux-arm-gnueabihf",
+      "version": "1.33.0",
+      "licence": "MPL-2.0",
+      "scope": "dev"
+    },
+    {
+      "name": "lightningcss-linux-arm64-gnu",
+      "version": "1.33.0",
+      "licence": "MPL-2.0",
+      "scope": "dev"
+    },
+    {
+      "name": "lightningcss-linux-arm64-musl",
+      "version": "1.33.0",
+      "licence": "MPL-2.0",
+      "scope": "dev"
+    },
+    {
+      "name": "lightningcss-linux-x64-gnu",
+      "version": "1.33.0",
+      "licence": "MPL-2.0",
+      "scope": "dev"
+    },
+    {
+      "name": "lightningcss-linux-x64-musl",
+      "version": "1.33.0",
+      "licence": "MPL-2.0",
+      "scope": "dev"
+    },
+    {
+      "name": "lightningcss-win32-arm64-msvc",
+      "version": "1.33.0",
+      "licence": "MPL-2.0",
+      "scope": "dev"
+    },
+    {
+      "name": "lightningcss-win32-x64-msvc",
+      "version": "1.33.0",
+      "licence": "MPL-2.0",
+      "scope": "dev"
+    },
+    {
+      "name": "web-push",
+      "version": "4.0.0",
+      "licence": "MPL-2.0",
+      "scope": "prod"
+    }
+  ]
+}

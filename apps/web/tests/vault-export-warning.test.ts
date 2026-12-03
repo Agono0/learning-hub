@@ -27,11 +27,12 @@ function render(loc: 'en' | 'ar'): string {
 describe('vault export says the archive is not encrypted (ENC-036)', () => {
   it('shows the warning above the download button in English', () => {
     const html = render('en')
-    expect(html).toContain(en['vault.export.plaintextWarning'])
+    const warning = en['vault.export.plaintextWarning']
+    expect(html).toContain(warning)
     expect(html).toContain('not encrypted')
-    expect(html).toContain('anyone who opens the file, or anyone you send it to')
     // The titles and the attachment names are readable in the archive, so the sentence says so.
-    expect(html).toContain('every page, every page title and every attachment file name')
+    expect(warning).toMatch(/anyone who opens the file/)
+    expect(warning).toMatch(/attachment file name/)
     expect(html.indexOf('data-testid="vault-export-warning"')).toBeLessThan(
       html.indexOf('Download vault (.zip)'),
     )

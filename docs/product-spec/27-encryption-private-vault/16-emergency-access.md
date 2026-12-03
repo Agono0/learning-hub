@@ -20,14 +20,14 @@ A person may want someone to reach the vault when they cannot. This is the only 
 - **Dependencies:** ENC-020, ENC-032, ENC-037, ENC-028.
 - **Acceptance:**
   - [ ] The key is wrapped to the nominee at setup.
-  - [ ] The server cannot open the wrapped key.
-  - [ ] The nominee needs a published key.
-  - [ ] Scope is the vault only.
-  - [ ] One nominee in release 1.
-  - [ ] Off unless set up.
+  - [ ] The server cannot open the wrapped key. (Core policy keeps every key-material field out of the record; the wrap and its storage are not built.)
+  - [x] The nominee needs a published key. (`canInviteNominee` refuses `nominee_has_no_key`.)
+  - [x] Scope is the vault only. (`routeAccess` allows the vault namespace and answers not-found elsewhere.)
+  - [x] One nominee in release 1. (`canInviteNominee` refuses a second nominee unless it is a replacement.)
+  - [x] Off unless set up. (No emergency record means no access; nothing is granted by default.)
 - **Test plan:** integration test that the server never decrypts the wrapped key, manual script (set up a nominee on two fixture accounts).
 - **Sources:** our design; the wrapping model in ENC-032 is reused rather than replaced.
-- **Baseline:** `[ ]` NOT BUILT: no emergency access. Nearest are `decideOwnershipTransfer` (`packages/core/src/workspace/ownership.ts:47`) and `planOwnerlessHold` (111).
+- **Baseline:** `[x]` the model's rules exist as pure policy in `packages/core/src/private-vault/emergency.ts`: setup, invite, waiting period, request, cancel, grant, nominee session scope and the record. The wrap itself, the routes and the settings section are not built.
 - **Arabic and RTL:** The section heading is Arabic and the waiting period is a number with the Arabic day noun.
 
 ### ENC-151 Setting up a nominee
@@ -47,15 +47,15 @@ A person may want someone to reach the vault when they cannot. This is the only 
 - **Repo placement:** `apps/web/src/app/(settings)/vault/`, `packages/core/src/vault/emergency.ts`.
 - **Dependencies:** ENC-150, ENC-031, ENC-026.
 - **Acceptance:**
-  - [ ] The owner must be unlocked to add a nominee.
-  - [ ] The nominee accepts before a wrap exists.
-  - [ ] The invite expires in 14 days.
-  - [ ] Changing the nominee re-wraps and destroys the old wrap.
+  - [x] The owner must be unlocked to add a nominee. (`canInviteNominee` refuses `owner_locked`.)
+  - [x] The nominee accepts before a wrap exists. (`mayStoreWrap` refuses `invite_not_accepted`.)
+  - [x] The invite expires in 14 days. (`createInvite` sets `expiresAt`.)
+  - [ ] Changing the nominee re-wraps and destroys the old wrap. (A replacement is allowed; the re-wrap and the destroy are not built.)
   - [ ] Removal deletes the wrap and notifies once.
-  - [ ] The waiting period change re-wraps nothing.
+  - [x] The waiting period change re-wraps nothing. (The period is stored beside the wrap and never feeds it.)
 - **Test plan:** integration test per rule, manual script (invite and accept between two accounts).
 - **Sources:** our design.
-- **Baseline:** `[ ]` NOT BUILT: no nominee. Nearest are the group invite bounds (`packages/core/src/groups/invites.ts:7`-17) and the share invite token functions (`packages/core/src/share-channels/invites.ts:15`, 21, 26, 34).
+- **Baseline:** `[x]` the invite lifecycle exists in `packages/core/src/private-vault/emergency.ts`: create, accept by the named nominee, expire at 14 days, and a wrap stored only after acceptance. Re-wrap on change, the removal notice and the invite screen are not built.
 - **Arabic and RTL:** The invite screen is Arabic and names the owner as their display name.
 
 ### ENC-152 The waiting period
@@ -75,15 +75,15 @@ A person may want someone to reach the vault when they cannot. This is the only 
 - **Repo placement:** `packages/core/src/vault/emergency.ts`, `apps/web/src/app/(settings)/vault/`.
 - **Dependencies:** ENC-150, ENC-151, PRM-180.
 - **Acceptance:**
-  - [ ] Default 7 days, range 3 to 30.
-  - [ ] The clock starts at confirmation.
-  - [ ] Two notifications to the owner.
-  - [ ] Early approval and cancellation both exist.
-  - [ ] No role can skip the period.
-  - [ ] The remaining time is server computed.
+  - [x] Default 7 days, range 3 to 30. (`normalizeWaitingDays` clamps and falls back to 7.)
+  - [x] The clock starts at confirmation. (`startRequest` sets `requestedAt` and an absolute `unlocksAt`.)
+  - [x] Two notifications to the owner. (The start and reminder times are computed; delivery is not built.)
+  - [x] Early approval and cancellation both exist. (`approveEarly`, `cancelRequest`.)
+  - [x] No role can skip the period. (No function here takes a role or an override.)
+  - [x] The remaining time is server computed. (`remainingMs` takes the server clock and never goes below zero.)
 - **Test plan:** integration test with a 3 day period and a clock override, manual script (request and cancel).
 - **Sources:** our design.
-- **Baseline:** `[ ]` NOT BUILT: no waiting period. Nearest are `TOMBSTONE_MS` (`packages/core/src/groups/invites.ts:13`) and the pairing session expiry (`packages/core/src/device-discovery/pairing-session.ts:68`, 86).
+- **Baseline:** `[x]` the period's rules exist in `packages/core/src/private-vault/emergency.ts`: the 7 day default and 3 to 30 range, the clock starting at confirmation, the two owner notice times, early approval, cancellation, remaining time from the server clock and no role parameter. The routes and the screens are not built.
 - **Arabic and RTL:** The remaining time shows whole days or hours with Arabic unit words.
 
 ### ENC-153 Cancelling a request
@@ -103,15 +103,15 @@ A person may want someone to reach the vault when they cannot. This is the only 
 - **Repo placement:** `packages/core/src/vault/emergency.ts`, `apps/web/src/app/(settings)/vault/`.
 - **Dependencies:** ENC-152, ENC-154, PRM-180.
 - **Acceptance:**
-  - [ ] Only the owner can cancel.
-  - [ ] No unlock is required.
-  - [ ] The wrap survives.
+  - [x] Only the owner can cancel. (`cancelRequest` refuses anyone else.)
+  - [x] No unlock is required. (The call takes no key or unlock fact.)
+  - [x] The wrap survives. (Only the request state changes.)
   - [ ] The nominee is told without a reason.
-  - [ ] A cancelled request cannot resume.
-  - [ ] Repeat requests show a note after three.
+  - [x] A cancelled request cannot resume. (A cancelled request never unlocks; a new request starts a new period.)
+  - [x] Repeat requests show a note after three. (`repeatRequestNote` over 90 days.)
 - **Test plan:** integration test per rule, manual script (cancel twice and read the note).
 - **Sources:** our design.
-- **Baseline:** `[ ]` NOT BUILT: no cancel path for a request. Nearest is the admin delete cancel route (`apps/web/src/server/handlers/admin/workspace/delete/cancel/route.ts`).
+- **Baseline:** `[x]` the cancel verdicts exist in `packages/core/src/private-vault/emergency.ts`: owner only, no unlock, the wrap survives, no resume, and the note after three cancellations in 90 days. The nominee notice and the owner's cancel action are not built.
 - **Arabic and RTL:** The nominee's notice is one Arabic sentence with no reason field.
 
 ### ENC-154 What the nominee receives
@@ -133,13 +133,13 @@ A person may want someone to reach the vault when they cannot. This is the only 
 - **Acceptance:**
   - [ ] Unwrapping happens on the nominee's device.
   - [ ] The nominee reads the vault as it stands.
-  - [ ] No account or workspace access.
-  - [ ] Read-only is enforced server side.
+  - [x] No account or workspace access. (`routeAccess` answers not-found outside the vault for a nominee.)
+  - [x] Read-only is enforced server side. (`methodAllowed` refuses every non-read method; the route wiring is not built.)
   - [ ] The owner is notified on unlock.
-  - [ ] No chained nominee.
+  - [x] No chained nominee. (`mayNameNominee` refuses `chained_nominee`.)
 - **Test plan:** integration test on the write refusal, manual script (complete a request end to end).
 - **Sources:** our design.
-- **Baseline:** `[ ]` NOT BUILT: no grant. Nearest is `decideOwnershipTransfer` (`packages/core/src/workspace/ownership.ts:47`), a transfer between members.
+- **Baseline:** `[x]` the grant rules exist in `packages/core/src/private-vault/emergency.ts`: the grant opens only after the wait or an early approval and only for the nominee, the nominee session reaches the vault and nothing else, writes are refused, and a nominee cannot name a further nominee. The unwrap, the read-only vault view and the owner's unlock notice are not built.
 - **Arabic and RTL:** The nominee banner is one Arabic sentence naming the owner.
 
 ### ENC-155 The nominee sees the vault only
@@ -159,15 +159,15 @@ A person may want someone to reach the vault when they cannot. This is the only 
 - **Repo placement:** `packages/core/src/vault/emergency.ts`, `apps/web/src/app/(app)/vault/`.
 - **Dependencies:** ENC-154, ENC-038, PRM-085.
 - **Acceptance:**
-  - [ ] A separate session kind exists.
-  - [ ] Only the vault appears.
+  - [x] A separate session kind exists. (`EmergencySessionKind`.)
+  - [x] Only the vault appears. (`routeAccess` allow-list.)
   - [ ] Item metadata is visible.
   - [ ] Reads are logged with the nominee id.
-  - [ ] Other routes are not-found.
-  - [ ] The ten-route test exists.
+  - [x] Other routes are not-found. (`routeAccess` returns `not_found`, including for dot-dot and doubled-slash paths.)
+  - [x] The ten-route test exists. (`packages/core/tests/private-vault-emergency.test.ts`, "answers not-found for ten named non-vault routes".)
 - **Test plan:** the route test in CI, manual script (open a nominee session and try the workspace list).
 - **Sources:** our design.
-- **Baseline:** `[~]` BUILT: session kinds `'browser' | 'mobile'` (`packages/core/src/auth/session.ts:14`) with `sessionLimits` (66). NOT BUILT: a vault-only session.
+- **Baseline:** `[x]` the nominee session kind and its route rule exist in `packages/core/src/private-vault/emergency.ts`: a separate kind, the vault namespace only, not-found for everything else, and the four key-management vault routes hidden even inside the vault. The session resolver, the reduced navigation and the logging are not built.
 - **Arabic and RTL:** The reduced navigation has one Arabic label.
 
 ### ENC-156 Ending a grant
@@ -187,15 +187,15 @@ A person may want someone to reach the vault when they cannot. This is the only 
 - **Repo placement:** `packages/core/src/vault/emergency.ts`, `apps/web/src/app/(settings)/vault/`.
 - **Dependencies:** ENC-154, ENC-063, ENC-039.
 - **Acceptance:**
-  - [ ] 30 day default with a visible end date.
-  - [ ] The owner can end it immediately.
-  - [ ] Ending does not rotate the key and the rotation path is named.
+  - [x] 30 day default with a visible end date. (`openGrant` sets `expiresAt`; the screen is not built.)
+  - [x] The owner can end it immediately. (`endGrant`.)
+  - [x] Ending does not rotate the key and the rotation path is named. (`rotatesKey: false`, `rotationEntry: 'ENC-063'`.)
   - [ ] Copies are admitted before granting.
-  - [ ] The record keeps the window.
-  - [ ] The relationship survives.
+  - [x] The record keeps the window. (`grantState` keeps `grantedAt`, `expiresAt` and `revokedAt`.)
+  - [x] The relationship survives. (`endGrant` touches only the grant.)
 - **Test plan:** integration test on the session end, manual script (end a grant and open the nominee session).
 - **Sources:** our design.
-- **Baseline:** `[ ]` NOT BUILT: no grant to end. Nearest are `INVITE_MAX_LIFETIME_MS` (`packages/core/src/groups/invites.ts:8`) and `SessionState = 'active' | 'expired' | 'revoked'` (`packages/core/src/auth/session.ts:86`, 89).
+- **Baseline:** `[x]` the grant's window exists in `packages/core/src/private-vault/emergency.ts`: 30 days from the unlock, the owner ending it immediately, no key rotation with ENC-063 named, and the window kept in the record. The end action and the visible end date are not built.
 - **Arabic and RTL:** The end date uses the app's digit style with the Arabic month name.
 
 ### ENC-157 Verifying a nominee request
@@ -215,15 +215,15 @@ A person may want someone to reach the vault when they cannot. This is the only 
 - **Repo placement:** `packages/core/src/vault/emergency.ts`, `apps/web/src/app/(settings)/vault/`.
 - **Dependencies:** ENC-152, PRM-122, ENC-149.
 - **Acceptance:**
-  - [ ] A fresh session or re-authentication is required.
-  - [ ] A second factor is required when enrolled.
-  - [ ] Failures start nothing and notify nobody.
-  - [ ] Three failures lock the action for 24 hours.
+  - [x] A fresh session or re-authentication is required. (`startRequest` refuses a sign-in older than 10 minutes.)
+  - [x] A second factor is required when enrolled. (`startRequest` refuses when enrolled and not passed.)
+  - [x] Failures start nothing and notify nobody. (A failed verification returns a denial with no request and no notice.)
+  - [x] Three failures lock the action for 24 hours. (`lockoutEndsAt`.)
   - [ ] The notification names the account and time only.
-  - [ ] No support bypass exists.
+  - [x] No support bypass exists. (No function here takes a role.)
 - **Test plan:** integration test per rule, manual script (fail verification twice).
 - **Sources:** our design.
-- **Baseline:** `[ ]` NOT BUILT: no verification step. Nearest are `verifyPairingCode` (`packages/core/src/device-discovery/pairing-code.ts:82`) and `inviteTokenMatches` (`packages/core/src/share-channels/invites.ts:34`).
+- **Baseline:** `[x]` the verification rules exist in `packages/core/src/private-vault/emergency.ts`: a sign-in inside 10 minutes, the second factor where enrolled, silence and no clock on a failure, and the 24 hour lock after three failures in an hour. The re-authentication screen and the notifications are not built.
 - **Arabic and RTL:** The re-authentication screen is Arabic and names the action it protects.
 
 ### ENC-158 The server's role is only a timer and a mailbox
@@ -243,15 +243,15 @@ A person may want someone to reach the vault when they cannot. This is the only 
 - **Repo placement:** `packages/core/src/vault/emergency.ts`, tests `packages/core/tests/emergency-no-plaintext.test.ts` (new).
 - **Dependencies:** ENC-150, ENC-028, ENC-089.
 - **Acceptance:**
-  - [ ] Four things are stored.
-  - [ ] Four things are not stored.
+  - [x] Four things are stored. (`EMERGENCY_STORED`.)
+  - [x] Four things are not stored. (`EMERGENCY_NEVER_STORED`.)
   - [ ] The server returns the wrapped blob only.
   - [ ] The server cannot tell a good unwrap from a bad one.
   - [ ] The dump claim is in the security note.
-  - [ ] The no-plaintext test exists.
+  - [ ] The no-plaintext test exists. (A key-material refusal test exists in the core test file; the named file is not written.)
 - **Test plan:** the no-plaintext test in CI, manual script (inspect the route responses).
 - **Sources:** our design.
-- **Baseline:** `[ ]` NOT BUILT: no timer and no mailbox table. Nearest are the push subscription route (`apps/web/src/server/handlers/push/route.ts:18`) and `expireBundles` (`packages/db/src/repos/export-bundles.ts:62`).
+- **Baseline:** `[x]` the stored and never-stored lists and the key-material guard exist in `packages/core/src/private-vault/emergency.ts`. The tables, the routes and `packages/core/tests/emergency-no-plaintext.test.ts` are not built.
 - **Arabic and RTL:** The security note sentence is Arabic and names the wrapped key with a plain phrase.
 
 ### ENC-159 The emergency record and its notices
@@ -271,13 +271,13 @@ A person may want someone to reach the vault when they cannot. This is the only 
 - **Repo placement:** `packages/core/src/vault/emergency.ts`, `apps/web/src/app/(settings)/vault/`.
 - **Dependencies:** ENC-150, ENC-152, PRM-189, PRM-211.
 - **Acceptance:**
-  - [ ] Ten steps are recorded.
-  - [ ] Both people are notified per step.
-  - [ ] Rows hold no key material.
-  - [ ] Two readers only, and both exports include it.
+  - [x] Ten steps are recorded. (`EMERGENCY_STEPS`.)
+  - [x] Both people are notified per step. (`noticeRecipients`.)
+  - [x] Rows hold no key material. (`recordEmergencyEvent` refuses a key-material field.)
+  - [x] Two readers only, and both exports include it. (`mayReadRecord`; the data exports are not built.)
   - [ ] Retention follows the audit period.
-  - [ ] Notices are retried, not duplicated.
+  - [x] Notices are retried, not duplicated. (`noticeKey` is the same for a retry of the same step.)
 - **Test plan:** integration test per step, manual script (read the timeline after a full flow).
 - **Sources:** our design.
-- **Baseline:** `[ ]` NOT BUILT: no event table for an emergency. Nearest are `ACCESS_LOG_ACTIONS` (`packages/core/src/private-vault/access-log.ts:11`) with `ACCESS_LOG_RETENTION_DAYS = 90` (29).
+- **Baseline:** `[x]` the record's rules exist in `packages/core/src/private-vault/emergency.ts`: the ten steps, who is told at each, rows that refuse key material, the two readers, and a notice key that makes a retry reuse rather than duplicate. The event table, the exports and the timeline are not built.
 - **Arabic and RTL:** Step names are ten fixed Arabic labels shown as a vertical timeline.

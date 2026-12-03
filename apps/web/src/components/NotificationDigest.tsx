@@ -12,12 +12,39 @@
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Mail } from 'lucide-react'
-import { createTranslator, type NotificationPrefs } from '@learning-hub/core'
+import { createTranslator, formatDate, type NotificationPrefs } from '@learning-hub/core'
 import { Badge, Button, SelectField } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { pagesRequest } from '@/lib/pages-api'
 import { deliverLocalNotification } from '@/platform/permissions'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
+
+/**
+ * The digest's "next run" label, formatted the way the rest of the app formats dates.
+ *
+ * This used to call `toLocaleString` directly, which ignored the learner's calendar and numeral
+ * preferences: a reader who chose Hijri saw a Gregorian date, and one who chose Arabic-Indic digits
+ * saw Western ones. The app formatters exist for exactly this, so the component goes through core's
+ * `formatDate` with the reader's three preferences and nothing else.
+ */
+export function digestWhenLabel(
+  ms: number,
+  locale: string,
+  calendar: string,
+  numerals: string,
+): string {
+  return formatDate(
+    new Date(ms),
+    locale,
+    {
+      calendar: calendar === 'hijri' ? 'islamic-umalqura' : 'gregory',
+      dateStyle: 'medium',
+      timeStyle: 'short',
+    },
+    numerals,
+  )
+}
 
 export interface DigestStatusPayload {
   frequency: 'off' | 'hourly' | 'daily'
@@ -62,7 +89,7 @@ export function DigestPanel({
   onChange: (digest: NotificationPrefs['digest']) => void
 }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const qc = useQueryClient()
   const ws = useQuery({ queryKey: ['notifications', 'digest-ws'], queryFn: activeWorkspaceId })
   const statusQ = useQuery({
@@ -81,8 +108,9 @@ export function DigestPanel({
   })
   const digest = prefs.digest
   const on = digest.frequency !== 'off'
-  const when = (ms: number) =>
-    new Date(ms).toLocaleString(locale || undefined, { dateStyle: 'medium', timeStyle: 'short' })
+  const calendarPref = useStoredSetting<string>('language.calendar')
+  const numeralsPref = useStoredSetting<string>('language.numerals')
+  const when = (ms: number) => digestWhenLabel(ms, locale, calendarPref, numeralsPref)
   const waiting = status?.preview?.sections.reduce((n, s) => n + s.total, 0) ?? 0
   return (
     <section className="panel space-y-3" aria-labelledby="nc-digest">

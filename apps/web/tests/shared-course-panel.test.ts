@@ -1,0 +1,86 @@
+/**
+ * The shared course panel (LMS-147): the preview the catalogue would show, and exactly one action line:
+ * enrol, an account needed, or an invite needed.
+ */
+import { describe, expect, it } from 'vitest'
+import React from 'react'
+import { renderToStaticMarkup } from 'react-dom/server'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+import {
+  SharedCoursePanel,
+  type SharedCourseAccess,
+  type SharedCoursePreview,
+} from '../src/components/community/SharedCoursePanel'
+
+const t = createTranslator('en')
+const noop = () => {}
+
+const preview: SharedCoursePreview = {
+  title: 'Fractions, slowly',
+  subtitle: 'Halves first',
+  description: 'A short course.',
+  level: 'beginner',
+  language: 'en',
+  estHours: 4,
+  units: [{ title: 'Halves', lessonCount: 3 }],
+}
+
+const access = (over: Partial<SharedCourseAccess> = {}): SharedCourseAccess => ({
+  canReadPreview: true,
+  canEnrol: true,
+  needsInvite: false,
+  needsAccount: false,
+  ...over,
+})
+
+const render = (props: Partial<React.ComponentProps<typeof SharedCoursePanel>> = {}) =>
+  renderToStaticMarkup(
+    React.createElement(SharedCoursePanel, {
+      preview,
+      access: access(),
+      busy: false,
+      enrolled: false,
+      onEnrol: noop,
+      t,
+      ...props,
+    }),
+  )
+
+describe('shared course panel', () => {
+  it('shows the course and what is in it', () => {
+    const html = render()
+    expect(html).toContain('Fractions, slowly')
+    expect(html).toContain('Halves first')
+    expect(html).toContain('Beginner · EN · 4 hours')
+    expect(html).toContain('Halves · 3 lessons')
+  })
+
+  it('offers enrol when the visitor can enrol', () => {
+    expect(render()).toContain('Start this course')
+  })
+
+  it('asks for an account instead of offering an enrol that would be refused', () => {
+    const html = render({ access: access({ canEnrol: false, needsAccount: true }) })
+    expect(html).not.toContain('Start this course')
+    expect(html).toContain('Sign in to start this course')
+  })
+
+  it('says an invite is needed for an invite-only link', () => {
+    const html = render({
+      access: access({ canReadPreview: false, canEnrol: false, needsInvite: true }),
+    })
+    expect(html).toContain('This link needs an invite')
+  })
+
+  it('says the enrolment landed once it has', () => {
+    const html = render({ enrolled: true })
+    expect(html).toContain('You are enrolled')
+    expect(html).not.toContain('Start this course')
+  })
+
+  it('leaves out the parts a course does not state', () => {
+    const html = render({ preview: { ...preview, level: null, estHours: null, subtitle: null } })
+    expect(html).not.toContain('hours')
+    expect(html).toContain('EN')
+  })
+})

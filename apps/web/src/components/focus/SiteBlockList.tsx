@@ -14,7 +14,7 @@
 import { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Ban, Globe, Plus, Trash2 } from 'lucide-react'
-import { BLOCKLIST_LIMITS, createTranslator } from '@learning-hub/core'
+import { BLOCKLIST_LIMITS } from '@learning-hub/core'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { ConfirmDialog } from '@/ui/ConfirmDialog'
@@ -52,7 +52,7 @@ const ERROR_KEYS: Record<string, string> = {
 
 export function SiteBlockList() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const qc = useQueryClient()
   const [pattern, setPattern] = useState('')
   const [note, setNote] = useState('')

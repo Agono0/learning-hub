@@ -11,7 +11,6 @@
  * cover at the ratio its size demands.
  */
 import React, { useMemo } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import {
   a11yBlocksPublish,
   a11yReportTrustedFor,
@@ -34,6 +33,7 @@ import {
 import type { Rgb } from '@learning-hub/core/design-tokens'
 import { useStoredSetting } from '@/lib/settings-store'
 import { a11yInputsFor } from '../widget-settings'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function A11yPanel({
   items,
@@ -43,7 +43,12 @@ export function A11yPanel({
   cover,
   onPublish,
 }: {
-  items: readonly { id: string; widget: string; hidden?: boolean; config?: Record<string, unknown> }[]
+  items: readonly {
+    id: string
+    widget: string
+    hidden?: boolean
+    config?: Record<string, unknown>
+  }[]
   titles: Readonly<Record<string, string>>
   revision: number
   reportRevision?: number
@@ -51,10 +56,13 @@ export function A11yPanel({
   onPublish?: () => void
 }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t, dir } = useMemo(() => createTranslator(locale), [locale])
+  const { t, dir } = useAppTranslator(locale)
 
   const widgets = useMemo(() => a11yInputsFor(items, titles), [items, titles])
-  const report = useMemo(() => checkLayoutA11y({ revision: reportRevision ?? revision, widgets }), [revision, widgets])
+  const report = useMemo(
+    () => checkLayoutA11y({ revision: reportRevision ?? revision, widgets }),
+    [revision, widgets],
+  )
   const blocked = a11yBlocksPublish(report)
   const trusted = a11yReportTrustedFor(report, revision)
 
@@ -118,9 +126,7 @@ export function A11yPanel({
             {report.issues.map((issue) => (
               <li key={`${issue.rule}:${issue.widgetId}`} className="text-xs">
                 <span
-                  className={
-                    issue.severity === 'blocking' ? 'text-danger-text' : 'text-secondary'
-                  }
+                  className={issue.severity === 'blocking' ? 'text-danger-text' : 'text-secondary'}
                 >
                   {issue.rule}
                 </span>{' '}
@@ -132,7 +138,9 @@ export function A11yPanel({
           </ul>
         )}
 
-        {!trusted && <p className="mt-2 text-xs text-danger-text">{t('designerPanels.a11y.stale')}</p>}
+        {!trusted && (
+          <p className="mt-2 text-xs text-danger-text">{t('designerPanels.a11y.stale')}</p>
+        )}
 
         <div className="mt-3 flex flex-wrap items-center gap-2">
           <button
@@ -164,8 +172,7 @@ export function A11yPanel({
             <p className="mt-1 text-danger-text">{t('designerPanels.a11y.contrastFallback')}</p>
           )}
           <p className="mt-1 text-tertiary">
-            target {contrast.target.toFixed(1)}:1 · cover luminance{' '}
-            {contrast.luminance.toFixed(3)}
+            target {contrast.target.toFixed(1)}:1 · cover luminance {contrast.luminance.toFixed(3)}
           </p>
         </section>
       )}
@@ -177,8 +184,7 @@ export function A11yPanel({
             <li key={entry.id} className="text-xs text-secondary">
               <p className="text-body">{entry.label}</p>
               <p>
-                {entry.semantics.role} · h{entry.semantics.headingLevel} ·{' '}
-                {entry.semantics.live}
+                {entry.semantics.role} · h{entry.semantics.headingLevel} · {entry.semantics.live}
               </p>
               <p>
                 {entry.table.available

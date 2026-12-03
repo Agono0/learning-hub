@@ -15,8 +15,17 @@
 /** The message the page posts to a waiting worker to let it take over. */
 export const SKIP_WAITING = 'SKIP_WAITING'
 
-/** Cache name prefix the worker keeps; anything else is removed on activate. */
-export const CACHE_PREFIX = 'lh-sw-v1'
+/**
+ * Cache name prefix the worker keeps; anything else is removed on activate.
+ *
+ * It has to be the version `apps/web/public/sw.js` actually runs, and the worker
+ * cannot import it (a service worker is a plain script with no module graph), so
+ * the value lives here and `apps/web/tests/sw-cache-version.test.ts` reads the
+ * worker's `VERSION` literal and asserts the two agree. Without that test the
+ * next version bump drifts them apart and `cachesToDelete()` starts calling
+ * every live cache deletable.
+ */
+export const CACHE_PREFIX = 'lh-sw-v2'
 
 export interface SwState {
   /** A new worker finished installing and is waiting. */

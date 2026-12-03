@@ -26,7 +26,7 @@ import {
   createFrictionGate,
   type FrictionGate,
 } from '@learning-hub/core/src/focus'
-import { createTranslator, parseHabitStartQuery } from '@learning-hub/core'
+import { parseHabitStartQuery } from '@learning-hub/core'
 import {
   QUICK_EXIT_OFF,
   quickExit,
@@ -57,6 +57,7 @@ import { useGsapReveal } from '@/lib/useGsapReveal'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import { MixerPanel } from '@/components/ambient/MixerPanel'
 import { BreathingBreak } from '@/components/focus/BreathingBreak'
+import { FocusClock } from '@/components/focus/FocusClock'
 import { FocusLifecycle, type LifecyclePhase } from '@/components/focus/FocusLifecycle'
 import { useStoredSetting } from '@/lib/settings-store'
 import { FlowStatePanel } from '@/components/FlowStatePanel'
@@ -83,6 +84,7 @@ import {
   type DeviceOwnerStatus,
   deviceOwnerProvisioningSupported,
 } from '@/platform/device-owner'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 // The 3D presentation canvas is optional during focus sessions — keep three.js
 // out of the focus route's critical path (same pattern as /world and the graph).
@@ -377,7 +379,7 @@ export default function FocusPage() {
   const sharedOn = useStoredSetting<boolean>('focus.shared.enabled') === true
   const hideTitleOn = useStoredSetting<boolean>('focus.shared.hide-title') === true
   const privacy: DisplayPrivacy = { shared: sharedOn, hideTitle: hideTitleOn }
-  const { t: tShared } = createTranslator(locale ?? 'en')
+  const { t: tShared } = useAppTranslator(locale ?? 'en')
   const [quick, setQuick] = useState<QuickExit>(QUICK_EXIT_OFF)
 
   // The quick-exit cover is a modal takeover: it exists to hide the session from whoever walks past,
@@ -731,8 +733,6 @@ export default function FocusPage() {
     ),
   )
 
-  const mm = Math.floor(secondsLeft / 60)
-  const ss = secondsLeft % 60
 
   // GSAP count-up (per-page motion mandate): the honest leak counter ticks up
   // when a tab switch is caught. The hook rewrites textContent in a client
@@ -982,9 +982,11 @@ export default function FocusPage() {
                   </div>
                 )}
 
-                <div className="text-6xl font-bold tabular-nums tracking-tight">
-                  {String(mm).padStart(2, '0')}:{String(ss).padStart(2, '0')}
-                </div>
+                <FocusClock
+                  secondsLeft={secondsLeft}
+                  locale={locale}
+                  className="text-6xl font-bold tracking-tight"
+                />
                 <div className="flex items-center justify-center gap-6 text-sm text-tertiary">
                   <span>
                     tab switches:{' '}

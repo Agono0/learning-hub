@@ -7,14 +7,14 @@
  * has passed says so and opens to submit what was saved. Renders nothing when
  * no sitting is open.
  */
-import React, { useMemo, useState } from 'react'
+import React, { useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import Link from 'next/link'
-import { createTranslator } from '@learning-hub/core'
 import type { ResumeOffer } from '@learning-hub/core/exam-profiles'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, Panel } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export type ResumeSitting = ResumeOffer & { profileNameEn: string; profileNameAr: string }
 type T = (key: string, vars?: Record<string, string | number>) => string
@@ -95,7 +95,7 @@ export function ExamResumeView({
 export function ExamResumeBanner() {
   const qc = useQueryClient()
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const q = useQuery({
     queryKey: ['exam-resume'],
     queryFn: () => apiGet<{ sittings: ResumeSitting[] }>('/api/exam-attempts?running=1'),

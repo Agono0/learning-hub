@@ -1,205 +1,156 @@
 import { describe, expect, it } from 'vitest'
 import {
-  DEFAULT_EXPIRY,
-  DEFAULT_READ_LIMIT,
-  EXPIRY_CHOICES,
-  EXPIRY_MS,
-  READ_LIMIT_CHOICES,
-  buildOneTimeLink,
-  claimRead,
-  createOneTimeHeader,
-  creatorReadStatus,
-  displayTitle,
-  oneTimeReadRecord,
-  oneTimeState,
-  parseOneTimeLink,
-  remainingReads,
-  revokeOneTime,
-  searchableFields,
-  servicePartCarriesKey,
-} from '../src/private-vault/one-time'
+  ONE_TIME_CONFIRM_PRESSES,
+  ONE_TIME_EXPIRY_DAYS,
+  ONE_TIME_LIMITS,
+  ONE_TIME_LINK_HOURS,
+  copyAllowed,
+  failedRead,
+  inAWorkspace,
+  neverOpened,
+  offlineDevice,
+  oneTimeItem,
+  oneTimeLimits,
+  oneTimeLink,
+  secondOpen,
+  twoRecipients,
+  wantsTwoReads,
+} from '../src/vault'
 
-const NOW = new Date('2026-12-01T12:00:00.000Z')
-const LATER = new Date('2026-12-01T12:00:01.000Z')
-
-function header(
-  limit: 1 | 3 | 'unlimited' = 1,
-  expiry: 'one_hour' | 'one_day' | 'seven_days' = 'one_day',
-) {
-  return createOneTimeHeader({ itemId: 'itm_1', readLimit: limit, expiry, now: NOW })
-}
-
-describe('a one time secret and its header (ENC-540)', () => {
-  it('starts with one read, a one day expiry, no reads and no title', () => {
-    const h = header()
-    expect(h.readLimit).toBe(DEFAULT_READ_LIMIT)
-    expect(DEFAULT_EXPIRY).toBe('one_day')
-    expect(h.readCount).toBe(0)
-    expect(h.title).toBeNull()
-    expect(h.expiresAt).toBe('2026-12-02T12:00:00.000Z')
-    expect(displayTitle(h)).toEqual({ title: null, placeholder: true })
-  })
-
-  it('offers exactly one, three and unlimited reads', () => {
-    expect(READ_LIMIT_CHOICES).toEqual([1, 3, 'unlimited'])
-  })
-
-  it('refuses a limit or an expiry that is not offered', () => {
-    expect(() => createOneTimeHeader({ itemId: 'x', now: NOW, readLimit: 5 as never })).toThrow(
-      'bad_read_limit',
-    )
-    expect(() =>
-      createOneTimeHeader({ itemId: 'x', now: NOW, expiry: 'one_year' as never }),
-    ).toThrow('bad_expiry')
-  })
-
-  it('is not searchable', () => {
-    expect(searchableFields()).toEqual([])
-  })
-
-  it('shows the creator name once the item is named', () => {
-    const named = { ...header(), title: 'Handover password' }
-    expect(displayTitle(named)).toEqual({ title: 'Handover password', placeholder: false })
+describe('one time limits', () => {
+  it('states the six things one read cannot promise', () => {
+    expect(oneTimeLimits()).toEqual(ONE_TIME_LIMITS)
+    expect(ONE_TIME_LIMITS.length).toBe(6)
+    expect(ONE_TIME_LINK_HOURS).toBe(24)
+    expect(ONE_TIME_EXPIRY_DAYS).toBe(7)
+    expect(ONE_TIME_CONFIRM_PRESSES).toBe(1)
   })
 })
 
-describe('expiry choices (ENC-541 rule 5, ENC-544)', () => {
-  it('offers one hour, one day and seven days with one day as the default', () => {
-    expect(EXPIRY_CHOICES).toEqual(['one_hour', 'one_day', 'seven_days'])
-    expect(EXPIRY_MS.one_hour).toBe(3_600_000)
-    expect(EXPIRY_MS.one_day).toBe(86_400_000)
-    expect(EXPIRY_MS.seven_days).toBe(604_800_000)
-    expect(DEFAULT_EXPIRY).toBe('one_day')
-  })
-
-  it('is expired at the expiry instant and active a millisecond before', () => {
-    const h = header()
-    const at = new Date(h.expiresAt)
-    expect(oneTimeState(h, new Date(at.getTime() - 1))).toBe('active')
-    expect(oneTimeState(h, at)).toBe('expired')
-    expect(remainingReads(h, at)).toBe(0)
+describe('oneTimeItem', () => {
+  it('deletes before showing and cannot be edited', () => {
+    const fresh = oneTimeItem({ opens: 0 })
+    expect(fresh.flagInTheEncryptedHeader).toBe(true)
+    expect(fresh.tombstoneWrittenWithTheRead).toBe(true)
+    expect(fresh.deleteBeforeShow).toBe(true)
+    expect(fresh.opensLeft).toBe(1)
+    expect(fresh.editableAfterCreation).toBe(false)
+    expect(fresh.creatorSeesTheOpen).toBe(false)
+    expect(oneTimeItem({ opens: 1 }).opensLeft).toBe(0)
   })
 })
 
-describe('claiming a read (ENC-542)', () => {
-  it('counts the read before anything is decrypted and marks the last one used', () => {
-    const first = claimRead(header(), NOW)
-    expect(first.ok).toBe(true)
-    expect(first.header?.readCount).toBe(1)
-    expect(first.header?.usedAt).toBe(NOW.toISOString())
-    expect(oneTimeState(first.header!, NOW)).toBe('used')
-  })
-
-  it('gives three reads for a limit of three and then refuses', () => {
-    let h = header(3)
-    for (let i = 1; i <= 3; i += 1) {
-      const claim = claimRead(h, NOW)
-      expect(claim.ok).toBe(true)
-      h = claim.header!
-      expect(h.readCount).toBe(i)
-      expect(remainingReads(h, NOW)).toBe(3 - i)
-    }
-    const refused = claimRead(h, NOW)
-    expect(refused.ok).toBe(false)
-    expect(refused.refusal).toBe('used')
-    expect(refused.header).toBeNull()
-  })
-
-  it('never runs out when the limit is unlimited', () => {
-    let h = header('unlimited')
-    for (let i = 0; i < 50; i += 1) {
-      const claim = claimRead(h, NOW)
-      expect(claim.ok).toBe(true)
-      h = claim.header!
-    }
-    expect(h.readCount).toBe(50)
-    expect(h.usedAt).toBeNull()
-    expect(remainingReads(h, NOW)).toBe('unlimited')
-  })
-
-  it('gives one success and one refusal when two reads race on the last read', () => {
-    // The service keeps the header and applies a claim only if readCount has not moved under it.
-    let stored = header(1)
-    const claimOnService = (now: Date): boolean => {
-      const seen = stored
-      const result = claimRead(seen, now)
-      if (!result.ok) return false
-      if (stored.readCount !== seen.readCount) return false
-      stored = result.header!
-      return true
-    }
-    const first = claimOnService(NOW)
-    const second = claimOnService(LATER)
-    expect([first, second]).toEqual([true, false])
-    expect(stored.readCount).toBe(1)
-    expect(claimRead(stored, LATER).refusal).toBe('used')
-  })
-
-  it('refuses an expired or revoked secret', () => {
-    const expired = header()
-    expect(claimRead(expired, new Date(expired.expiresAt)).refusal).toBe('expired')
-    const revoked = revokeOneTime(header(), NOW)
-    expect(claimRead(revoked, NOW).refusal).toBe('revoked')
-    expect(oneTimeState(revoked, NOW)).toBe('revoked')
+describe('secondOpen', () => {
+  it('returns nothing after the first open', () => {
+    expect(secondOpen({ opens: 0 }).returnsAValue).toBe(true)
+    const after = secondOpen({ opens: 1 })
+    expect(after.returnsAValue).toBe(false)
+    expect(after.showsTheDeletedState).toBe(true)
   })
 })
 
-describe('revoking the link (ENC-541 rule 4)', () => {
-  it('records the time once and keeps the first time', () => {
-    const once = revokeOneTime(header(), NOW)
-    expect(once.revokedAt).toBe(NOW.toISOString())
-    expect(revokeOneTime(once, LATER).revokedAt).toBe(NOW.toISOString())
+describe('oneTimeLink', () => {
+  it('works once, names nothing and needs no account', () => {
+    const unused = oneTimeLink({ tokenUses: 0 })
+    expect(unused.tokenNamesTheItem).toBe(false)
+    expect(unused.expiresInHours).toBe(ONE_TIME_LINK_HOURS)
+    expect(unused.consumedOnce).toBe(true)
+    expect(unused.usable).toBe(true)
+    expect(unused.needsAnAccount).toBe(false)
+    expect(unused.creatorSeesTheOpenTime).toBe(false)
+  })
+
+  it('is spent after one use', () => {
+    const used = oneTimeLink({ tokenUses: 1 })
+    expect(used.usable).toBe(false)
+    expect(used.creatorSeesTheOpenTime).toBe(true)
   })
 })
 
-describe('what a read records (ENC-543)', () => {
-  it('holds a time and nothing else', () => {
-    expect(oneTimeReadRecord(NOW)).toEqual({ readAt: NOW.toISOString() })
-  })
-
-  it('cannot be given a reader identity', () => {
-    const record = oneTimeReadRecord(NOW)
-    expect(Object.keys(record)).toEqual(['readAt'])
-    // @ts-expect-error a read record has no reader field, by design (ENC-543 rule 6)
-    const reader = record.readerId
-    expect(reader).toBeUndefined()
-  })
-
-  it('shows the creator the time and the count and no name', () => {
-    const h = claimRead(header(3), NOW).header!
-    expect(creatorReadStatus(h, null)).toEqual({ read: false, readAt: null, count: 1 })
-    const status = creatorReadStatus(h, oneTimeReadRecord(LATER))
-    expect(status).toEqual({ read: true, readAt: LATER.toISOString(), count: 1 })
-    expect(JSON.stringify(status)).not.toContain('usr_')
+describe('neverOpened', () => {
+  it('deletes at seven days and tells the creator once', () => {
+    expect(neverOpened({ daysSinceCreation: 6 }).deletedAtExpiry).toBe(false)
+    const expired = neverOpened({ daysSinceCreation: ONE_TIME_EXPIRY_DAYS })
+    expect(expired.expiryDays).toBe(ONE_TIME_EXPIRY_DAYS)
+    expect(expired.deletedAtExpiry).toBe(true)
+    expect(expired.creatorToldOnce).toBe(true)
+    expect(expired.earlyDeleteAllowed).toBe(true)
+    expect(expired.expiryShownToTheCreatorOnly).toBe(true)
   })
 })
 
-describe('the link (ENC-541)', () => {
-  it('carries the key only after the fragment marker', () => {
-    const link = buildOneTimeLink('https://app.example.com/', 'itm_1', 'WRAPPEDKEY')
-    expect(link).toBe('https://app.example.com/s/itm_1#WRAPPEDKEY')
-    const parsed = parseOneTimeLink(link)!
-    expect(parsed.itemId).toBe('itm_1')
-    expect(parsed.fragment).toBe('WRAPPEDKEY')
-    expect(parsed.servicePart).toBe('https://app.example.com/s/itm_1')
-    expect(parsed.servicePart).not.toContain('WRAPPEDKEY')
-    expect(servicePartCarriesKey(link)).toBe(false)
+describe('offlineDevice', () => {
+  it('drops the value at the next sync and never remote wipes', () => {
+    const offline = offlineDevice()
+    expect(offline.serverCopyGoneFirst).toBe(true)
+    expect(offline.dropsTheValueAtTheNextSync).toBe(true)
+    expect(offline.theLocalCopyNeedsAnUnlock).toBe(true)
+    expect(offline.remoteWipeAttempted).toBe(false)
+    expect(offline.creatorLineNamesTheUnsyncedCopy).toBe(true)
+  })
+})
+
+describe('copyAllowed', () => {
+  it('shows the line first and records the copy', () => {
+    const copy = copyAllowed({ copyingTurnedOff: false })
+    expect(copy.lineBeforeTheValue).toBe(true)
+    expect(copy.copyAvailable).toBe(true)
+    expect(copy.copyEventRecorded).toBe(true)
+    expect(copy.screenshotBlockClaimed).toBe(false)
   })
 
-  it('flags a hand built link that puts the key in the query', () => {
-    expect(servicePartCarriesKey('https://app.example.com/s/itm_1?key=WRAPPEDKEY')).toBe(true)
-    expect(servicePartCarriesKey('https://app.example.com/s/itm_1')).toBe(false)
+  it('reads only when the creator turned copying off', () => {
+    const readOnly = copyAllowed({ copyingTurnedOff: true })
+    expect(readOnly.copyAvailable).toBe(false)
+    expect(readOnly.copyEventRecorded).toBe(false)
   })
+})
 
-  it('refuses to build a link with no key and reads a link with no fragment', () => {
-    expect(() => buildOneTimeLink('https://app.example.com', 'itm_1', '')).toThrow(
-      'missing_fragment',
-    )
-    expect(parseOneTimeLink('https://app.example.com/s/itm_1')).toEqual({
-      itemId: 'itm_1',
-      fragment: null,
-      servicePart: 'https://app.example.com/s/itm_1',
-    })
-    expect(parseOneTimeLink('https://app.example.com/settings')).toBeNull()
+describe('twoRecipients', () => {
+  it('refuses a second address and offers two items', () => {
+    const one = twoRecipients({ addresses: 1 })
+    expect(one.accepted).toBe(true)
+    expect(one.offersTwoItems).toBe(false)
+    const two = twoRecipients({ addresses: 2 })
+    expect(two.accepted).toBe(false)
+    expect(two.refusalNamesTheLine).toBe(true)
+    expect(two.offersTwoItems).toBe(true)
+    expect(two.tokensDiffer).toBe(true)
+    expect(two.readsAreIndependent).toBe(true)
+  })
+})
+
+describe('failedRead', () => {
+  it('loses the value after the delete and records it', () => {
+    const failed = failedRead({ deleteHappened: true })
+    expect(failed.valueLost).toBe(true)
+    expect(failed.creatorToldOnce).toBe(true)
+    expect(failed.newItemIsTheOnlyRemedy).toBe(true)
+    expect(failed.failureRecordedWithTheTime).toBe(true)
+    expect(failedRead({ deleteHappened: false }).valueLost).toBe(false)
+  })
+})
+
+describe('inAWorkspace', () => {
+  it('lets the grants govern and keeps the name after the read', () => {
+    const inside = inAWorkspace({ intendedReaderNamed: true })
+    expect(inside.grantsGovernTheOpen).toBe(true)
+    expect(inside.theFirstOpenerConsumesIt).toBe(true)
+    expect(inside.theNameStaysAfterTheRead).toBe(true)
+    expect(inside.theIntendedReaderNarrowsIt).toBe(true)
+    expect(inside.aSecondPersonFindsItGone).toBe(true)
+    expect(inAWorkspace({ intendedReaderNamed: false }).theIntendedReaderNarrowsIt).toBe(false)
+  })
+})
+
+describe('wantsTwoReads', () => {
+  it('needs one press and offers no peek', () => {
+    const unconfirmed = wantsTwoReads({ confirmed: false })
+    expect(unconfirmed.confirmPresses).toBe(ONE_TIME_CONFIRM_PRESSES)
+    expect(unconfirmed.readsWithoutConfirm).toBe(false)
+    expect(unconfirmed.peekOffered).toBe(false)
+    expect(unconfirmed.namesTheNormalItemPath).toBe(true)
+    expect(unconfirmed.readAllowed).toBe(false)
+    expect(wantsTwoReads({ confirmed: true }).readAllowed).toBe(true)
   })
 })
