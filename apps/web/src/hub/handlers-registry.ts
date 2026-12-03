@@ -243,6 +243,7 @@ import * as widgetPresetsRoute from '../server/handlers/widget-presets/route'
 import * as marketplaceReportsRoute from '../server/handlers/marketplace/reports/route'
 import * as marketplaceModeratorsRoute from '../server/handlers/marketplace/moderators/route'
 import * as marketplaceModerateRoute from '../server/handlers/marketplace/moderate/route'
+import * as marketplaceModeratorsRoute from '../server/handlers/marketplace/moderators/route'
 import * as widgetPresetsArchiveRoute from '../server/handlers/widget-presets/archive/route'
 import * as savedSearchesNameRoute from '../server/handlers/saved-searches/[name]/route'
 import * as hudQuickReview from '../server/handlers/hud/quick-review/route'
@@ -631,6 +632,9 @@ import * as l7Webhooks from '../server/handlers/webhooks/route'
 import * as l7WebhooksId from '../server/handlers/webhooks/[id]/route'
 import * as l7WebhooksIdRotate from '../server/handlers/webhooks/[id]/rotate/route'
 import * as l7WebhooksIdDeliveries from '../server/handlers/webhooks/[id]/deliveries/route'
+import * as l7WebhooksIdDeliveryReplay from '../server/handlers/webhooks/[id]/deliveries/[deliveryId]/replay/route'
+import * as l7WebhooksIdDisable from '../server/handlers/webhooks/[id]/disable/route'
+import * as l7WebhooksIdEnable from '../server/handlers/webhooks/[id]/enable/route'
 import * as l7WebhooksCatalog from '../server/handlers/webhooks/catalog/route'
 import * as l7WebhooksEvents from '../server/handlers/webhooks/events/route'
 import * as l7ApiKeys from '../server/handlers/api-keys/route'
@@ -851,6 +855,7 @@ add('widget-presets', widgetPresetsRoute)
 add('marketplace/reports', marketplaceReportsRoute)
 add('marketplace/moderators', marketplaceModeratorsRoute)
 add('marketplace/moderate', marketplaceModerateRoute)
+add('marketplace/moderators', marketplaceModeratorsRoute)
 add('widget-presets/archive', widgetPresetsArchiveRoute)
 add('saved-searches/[name]', savedSearchesNameRoute)
 add('hud/quick-review', hudQuickReview)
@@ -938,6 +943,9 @@ add('webhooks', l7Webhooks)
 add('webhooks/[id]', l7WebhooksId)
 add('webhooks/[id]/rotate', l7WebhooksIdRotate)
 add('webhooks/[id]/deliveries', l7WebhooksIdDeliveries)
+add('webhooks/[id]/deliveries/[deliveryId]/replay', l7WebhooksIdDeliveryReplay)
+add('webhooks/[id]/disable', l7WebhooksIdDisable)
+add('webhooks/[id]/enable', l7WebhooksIdEnable)
 add('webhooks/catalog', l7WebhooksCatalog)
 add('webhooks/events', l7WebhooksEvents)
 add('api-keys', l7ApiKeys)
@@ -1454,10 +1462,14 @@ add('graph/query', graphQueryRoute)
 import * as examProfiles from '../server/handlers/exam-profiles/route'
 import * as examProfile from '../server/handlers/exam-profiles/[id]/route'
 import * as examProfileAttempts from '../server/handlers/exam-profiles/[id]/attempts/route'
+import * as examProfileExport from '../server/handlers/exam-profiles/[id]/export/route'
+import * as examProfileImport from '../server/handlers/exam-profiles/import/route'
 import * as examAttempts from '../server/handlers/exam-attempts/route'
 add('exam-profiles', examProfiles)
 add('exam-profiles/[id]', examProfile)
 add('exam-profiles/[id]/attempts', examProfileAttempts)
+add('exam-profiles/[id]/export', examProfileExport)
+add('exam-profiles/import', examProfileImport)
 add('exam-attempts', examAttempts)
 import * as examDates from '../server/handlers/exam-dates/route'
 import * as examDate from '../server/handlers/exam-dates/[id]/route'
@@ -1555,6 +1567,19 @@ add('links/query', a4LinksQuery)
 add('links/common', a4LinksCommon)
 add('pages/[id]/mentions/scan', a4PagesIdMentionsScan)
 add('mentions/ignore', a4MentionsIgnore)
+
+// L2: manual collections (spec 05.39 KNW-520..522).
+import * as collectionsRoute from '../server/handlers/collections/route'
+import * as collectionsIdRoute from '../server/handlers/collections/[id]/route'
+import * as collectionsIdCleanupRoute from '../server/handlers/collections/[id]/cleanup/route'
+import * as collectionsIdItemsRoute from '../server/handlers/collections/[id]/items/route'
+import * as collectionsIdShareRoute from '../server/handlers/collections/[id]/share/route'
+add('collections', collectionsRoute)
+add('collections/[id]', collectionsIdRoute)
+add('collections/[id]/cleanup', collectionsIdCleanupRoute)
+add('collections/[id]/items', collectionsIdItemsRoute)
+add('collections/[id]/share', collectionsIdShareRoute)
+
 add('pages/[id]/mentions/link-all', a4MentionsLinkAll)
 // L4c: page presence and live cursors (spec 09 COL-002, COL-003).
 import * as collabPresenceRoute from '../server/handlers/collab/presence/route'
@@ -1575,7 +1600,37 @@ import * as a4LinksAmbiguous from '../server/handlers/links/ambiguous/route'
 import * as a4LinksAmbiguousResolve from '../server/handlers/links/ambiguous/resolve/route'
 add('links/ambiguous', a4LinksAmbiguous)
 add('links/ambiguous/resolve', a4LinksAmbiguousResolve)
+import * as commentsInboxRoute from '../server/handlers/comments/inbox/route'
+add('comments/inbox', commentsInboxRoute)
+import * as commentsInboxReadRoute from '../server/handlers/comments/inbox/read/route'
+add('comments/inbox/read', commentsInboxReadRoute)
 
+// L2: related pages panel and pinned relations (spec 04.36 PGS-470 to PGS-475).
+import * as relatedRoute from '../server/handlers/pages/[id]/related/route'
+import * as relatedHiddenRoute from '../server/handlers/pages/[id]/related/hidden/route'
+import * as relationsRoute from '../server/handlers/pages/[id]/relations/route'
+add('pages/[id]/related', relatedRoute)
+add('pages/[id]/related/hidden', relatedHiddenRoute)
+add('pages/[id]/relations', relationsRoute)
+// L6d: vector ink pages, strokes and pen presets (spec 18/01 INK-001/002; migrations 385-386).
+import * as inkStrokesRoute from '../server/handlers/ink/[ownerType]/[ownerId]/strokes/route'
+import * as inkPresetsRoute from '../server/handlers/ink/presets/route'
+add('ink/[ownerType]/[ownerId]/strokes', inkStrokesRoute)
+add('ink/presets', inkPresetsRoute)
+// L6d: anchored reader highlights for PDF pages and text blocks (spec 18/03 ANN-001/002; migration 387).
+import * as readerHighlightsRoute from '../server/handlers/reader/highlights/route'
+add('reader/highlights', readerHighlightsRoute)
+
+// L6d: reading state and the page text layer for the reader (spec 18/02 PDF-001, PDF-002, PDF-004).
+import * as readerPositionRoute from '../server/handlers/reader/documents/[documentId]/position/route'
+import * as readerBookmarksRoute from '../server/handlers/reader/documents/[documentId]/bookmarks/route'
+import * as readerPagesRoute from '../server/handlers/reader/documents/[documentId]/pages/route'
+add('reader/documents/[documentId]/position', readerPositionRoute)
+add('reader/documents/[documentId]/bookmarks', readerBookmarksRoute)
+add('reader/documents/[documentId]/pages', readerPagesRoute)
+// L6d: the file's own outline, copied in at ingest (spec 18/02 PDF-004; migration 411).
+import * as readerOutlineRoute from '../server/handlers/reader/documents/[documentId]/outline/route'
+add('reader/documents/[documentId]/outline', readerOutlineRoute)
 // L5d: invite expiry extension and the public invite-link state view (spec 11 PRM-021, 024).
 import * as l5dInvitesExtend from '../server/handlers/workspaces/invites/extend/route'
 import * as l5dInviteLink from '../server/handlers/invites/[token]/route'
@@ -1634,6 +1689,16 @@ import * as fcCardsIdScheduleUndo from '../server/handlers/cards/[id]/schedule-u
 add('cards/[id]/forget', fcCardsIdForget)
 add('cards/[id]/set-due', fcCardsIdSetDue)
 add('cards/[id]/schedule-undo', fcCardsIdScheduleUndo)
+
+// A14 follow-up: study capacity settings and the plan drift/regenerate routes
+// (spec 19.03 PLN-125/PLN-126).
+import * as settingsCapacityRoute from '../server/handlers/settings/capacity/route'
+import * as examPrepPlanDriftRoute from '../server/handlers/exam-prep/plan/drift/route'
+import * as examPrepPlanRegenerateRoute from '../server/handlers/exam-prep/plan/regenerate/route'
+add('settings/capacity', settingsCapacityRoute)
+add('exam-prep/plan/drift', examPrepPlanDriftRoute)
+add('exam-prep/plan/regenerate', examPrepPlanRegenerateRoute)
+
 // Lane L4c: shared search result links (spec 09 COL-125).
 import * as l4cSearchResultLink from '../server/handlers/search/result-link/route'
 add('search/result-link', l4cSearchResultLink)

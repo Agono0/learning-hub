@@ -9,6 +9,7 @@ import { z } from 'zod'
 import { buildBook, makePosition } from '@learning-hub/core'
 import { getBook, saveReadingPosition } from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const positionSchema = z.object({
   ordinal: z.number().int().min(0),
@@ -23,6 +24,7 @@ function parseId(id: string): number {
 }
 
 export const PUT = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
+  requirePrincipal(req)
   const { id } = await ctx.params
   const sourceId = parseId(id)
   const body = await readJson(req, positionSchema)

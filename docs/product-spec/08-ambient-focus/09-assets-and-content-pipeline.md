@@ -80,7 +80,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Search works across languages.
 - **Test plan:** unit (catalogue validation), UI (search in both languages), manual script (add a generator without an entry).
 - **Sources:** our design.
-- **Baseline:** `[~]` sound presets exist in `focus-soundscape.ts` without catalogue metadata.
+- **Baseline:** `[x]` corrected 2026-12-02: sound presets exist in `packages/core/src/audio/generators/` with families and ids but without the catalogue metadata this entry asks for.
 - **Arabic and RTL:** Arabic names are written by reviewers, not transliterated; the picker mirrors and the hint has a text label.
 
 ### AMB-953 User images: provenance and takedown

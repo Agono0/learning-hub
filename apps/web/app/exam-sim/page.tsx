@@ -471,7 +471,7 @@ export default function ExamSimulatorPage() {
                     onClick={() => startExamMutation.mutate()}
                     disabled={startExamMutation.isPending}
                   >
-                    <Timer className="h-4 w-4 mr-2" />
+                    <Timer className="h-4 w-4 me-2" />
                     Begin Timed Exam
                   </Button>
                 </div>
@@ -823,7 +823,7 @@ export default function ExamSimulatorPage() {
                       onClick={() => addMissesMutation.mutate()}
                       disabled={addMissesMutation.isPending}
                     >
-                      <PlusCircle className="h-4 w-4 mr-1.5" />
+                      <PlusCircle className="h-4 w-4 me-1.5" />
                       Add {gradedReport.missedCards.length} Misses to Review
                     </Button>
                   )}
@@ -907,7 +907,7 @@ export default function ExamSimulatorPage() {
               setInExam(false)
             }}
           >
-            <RefreshCw className="h-4 w-4 mr-2" />
+            <RefreshCw className="h-4 w-4 me-2" />
             Take Another Exam
           </Button>
         </ClayIn>
