@@ -20,6 +20,22 @@ Two notes on running them, cut them if the section should be nothing but steps:
 
 **Two of those results are temporary.** The design-laws line comes out when `fix/design-laws-green` merges: that branch is what turns the gate green, measured at 17 ghost and 8 red sites on 13a7b0d84 and 0 and 0 at 764bc85a1. The commitlint line is about T5 A's own commits, not about `main`. Delete both lines when their cause is gone, or the next lane learns to expect a failure that no longer exists.
 
+## What a PR body carries
+
+A body records three things: what was done, what was measured, and what is owed.
+
+When it cites an instruction from the owner, it gives the substance, the time and the channel - "at
+01:25:57 on 3 Dec, on WhatsApp, he said to run the typecheck only until the open PRs are done" - and
+it never states the instruction as bare authority. A body outlives the thread it was written in, and
+the next reader cannot tell an agent's paraphrase from his own words: "the merge stop stands" reads as
+a standing instruction from him to whoever opens the PR next, which is why #1785's sentence is the
+example to avoid even though the stop was real. #1741 is the model - instruction in substance, its
+time, its channel, and a sentence saying the English is ours.
+
+The same rule covers a claim about the tree. A body that says "the step is in `docs/lanes.md`" is a
+claim about a file, and a reader will check it, so name the branch and the commit when the file is not
+on `main`. #1802 pointed at this file while it existed only on an unmerged branch.
+
 # Lanes
 
 Who holds what, on our side only. Filled by the unit T2 lane on 2026-12-03, from the branches
