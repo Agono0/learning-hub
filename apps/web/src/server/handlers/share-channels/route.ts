@@ -11,6 +11,10 @@
  * over HTTP.
  */
 import { safeMessage } from '../errors'
+import {
+  MAX_UPDATE_NOTE_LENGTH,
+  prepareUpdateNote,
+} from '@learning-hub/core/share-channels/update-note'
 import { z } from 'zod'
 import { readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
@@ -297,6 +301,29 @@ const postSchema = z.discriminatedUnion('action', [
   z.object({ action: z.literal('report-dismiss'), reportId: z.string().min(1) }),
 ])
 
+/**
+ * A publisher's note (spec 10.112 UPN-001): one line, capped at 140 characters, and no links.
+ *
+ * Checked here as well as in the panel, because the panel is not the only caller of this route and
+ * a stored note rides every subscriber's manifest. A refused note is the publisher's to rewrite,
+ * so the reason comes back rather than a silently trimmed string.
+ */
+function updateNoteOrRefusal(raw: string | null | undefined) {
+  const prepared = prepareUpdateNote(raw)
+  if (prepared.ok) return prepared
+  return Response.json(
+    {
+      ok: false,
+      code: `update-note-${prepared.error}`,
+      error:
+        prepared.error === 'too-long'
+          ? `The update note is longer than ${MAX_UPDATE_NOTE_LENGTH} characters.`
+          : 'The update note cannot contain a link.',
+    },
+    { status: 422 },
+  )
+}
+
 /** POST /api/share-channels { action, ... } — run one channel engine step. */
 export const POST = withRoute(async (req: Request) => {
   requirePrincipal(req)
@@ -304,8 +331,13 @@ export const POST = withRoute(async (req: Request) => {
   switch (body.action) {
     case 'create':
       return Response.json({ manifest: createChannel(body) })
-    case 'publish':
-      return Response.json({ manifest: publishUpdate(body.manifest, body.items, body.changelog) })
+    case 'publish': {
+      const note = updateNoteOrRefusal(body.changelog)
+      if (note instanceof Response) return note
+      return Response.json({
+        manifest: publishUpdate(body.manifest, body.items, note.note ?? ''),
+      })
+    }
     case 'apply':
       return Response.json(applyChannelUpdate(body.localItems, body.version))
     case 'verify':
@@ -410,14 +442,17 @@ export const POST = withRoute(async (req: Request) => {
       }
       return Response.json({ ok: true, manifest })
     }
-    case 'host-publish':
+    case 'host-publish': {
+      const note = updateNoteOrRefusal(body.changelog)
+      if (note instanceof Response) return note
       return Response.json(
         publishHostedChannelVersion({
           channelId: body.channelId,
           items: body.items,
-          changelog: body.changelog,
+          changelog: note.note ?? '',
         }),
       )
+    }
     case 'host-unhost':
       return Response.json(unhostChannel(body.channelId))
     case 'proposal-create':
@@ -597,12 +632,15 @@ export const POST = withRoute(async (req: Request) => {
       if (body.deckId === undefined && body.courseId === undefined) {
         return Response.json({ ok: false, error: 'pass deckId or courseId' }, { status: 400 })
       }
+      const note = updateNoteOrRefusal(body.changelog)
+      if (note instanceof Response) return note
+      const preparedNote = note.note ?? ''
       const result =
         body.manifest && body.deckId !== undefined
           ? publishDeckUpdateFromLibrary({
               deckId: body.deckId,
               manifest: body.manifest,
-              changelog: body.changelog ?? '',
+              changelog: preparedNote,
             })
           : body.deckId !== undefined
             ? publishDeckAsChannel({
@@ -612,14 +650,14 @@ export const POST = withRoute(async (req: Request) => {
                 authorHandle: body.authorHandle,
                 visibility: body.visibility,
                 ...(body.description !== undefined ? { description: body.description } : {}),
-                ...(body.changelog !== undefined ? { changelog: body.changelog } : {}),
+                changelog: preparedNote,
               })
             : publishCourseAsChannel({
                 courseId: body.courseId!,
                 channelId: body.channelId,
                 authorHandle: body.authorHandle,
                 visibility: body.visibility,
-                ...(body.changelog !== undefined ? { changelog: body.changelog } : {}),
+                changelog: preparedNote,
               })
       // A creator publishing an update keeps the hosted copy current, so
       // subscribers fetch the new version from this instance.

@@ -7,6 +7,10 @@
  */
 import { useMemo, useState } from 'react'
 import { issueInviteToken } from '@learning-hub/core/share-channels'
+import {
+  MAX_UPDATE_NOTE_LENGTH,
+  prepareUpdateNote,
+} from '@learning-hub/core/share-channels/update-note'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Badge, Button, Callout, Panel, TextField, TextArea } from '@/ui'
@@ -61,6 +65,8 @@ export function ShareWizard({ onPublished }: { onPublished?: () => void }) {
   })
   const [visibility, setVisibility] = useState<ChannelVisibilityView>('link')
   const [changelog, setChangelog] = useState('')
+  // The version-1 note is the same field as any later one (UPN-001): one line, capped, no links.
+  const note = prepareUpdateNote(changelog)
   const [channelId, setChannelId] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -95,7 +101,7 @@ export function ShareWizard({ onPublished }: { onPublished?: () => void }) {
         authorHandle: handle.trim(),
         visibility,
         ...(description.trim() === '' ? {} : { description: description.trim() }),
-        changelog: changelog.trim() === '' ? 'Initial publication' : changelog.trim(),
+        changelog: note.note ?? 'Initial publication',
       })
       if (!published.ok || !published.manifest) {
         setError(published.error ?? 'Could not publish that deck.')
@@ -256,11 +262,21 @@ export function ShareWizard({ onPublished }: { onPublished?: () => void }) {
             onChange={(e) => setChangelog(e.target.value)}
             placeholder="Initial publication"
           />
+          <p className="text-xs text-tertiary">
+            One line, {MAX_UPDATE_NOTE_LENGTH} characters at most, no links.
+          </p>
+          {!note.ok && (
+            <p className="text-xs text-danger" role="alert">
+              {note.error === 'too-long'
+                ? `The note is longer than ${MAX_UPDATE_NOTE_LENGTH} characters.`
+                : 'The note cannot contain a link. Say what changed instead.'}
+            </p>
+          )}
           <div className="flex justify-between">
             <Button variant="secondary" onClick={() => setStep(2)}>
               Back
             </Button>
-            <Button disabled={busy} onClick={() => void publish()}>
+            <Button disabled={busy || !note.ok} onClick={() => void publish()}>
               {busy ? 'Publishing…' : 'Publish and get a link'}
             </Button>
           </div>

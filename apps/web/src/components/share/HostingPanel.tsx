@@ -9,6 +9,10 @@
  * subscriber's notes, progress or schedule.
  */
 import { useCallback, useEffect, useState } from 'react'
+import {
+  MAX_UPDATE_NOTE_LENGTH,
+  prepareUpdateNote,
+} from '@learning-hub/core/share-channels/update-note'
 import { Badge, Button, Callout, Panel, TextField } from '@/ui'
 import { shareAction } from './api'
 import { DeckPicker } from './DeckPicker'
@@ -54,6 +58,9 @@ export function HostingPanel() {
   const [busy, setBusy] = useState(false)
   const [notice, setNotice] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  // The publisher's note rides every subscriber's manifest (UPN-001), so the panel refuses a link
+  // or an over-long line here rather than letting the route refuse it after the click.
+  const note = prepareUpdateNote(changelog)
 
   const load = useCallback(async () => {
     try {
@@ -164,7 +171,7 @@ export function HostingPanel() {
         authorHandle: hostedCopy.manifest.authorHandle,
         visibility: hostedCopy.manifest.visibility,
         manifest: hostedCopy.manifest,
-        changelog: changelog.trim() === '' ? 'Update' : changelog.trim(),
+        changelog: note.note ?? 'Update',
       })
       if (!res.ok || !res.manifest) {
         setError(res.error ?? 'The update could not be published.')
@@ -258,7 +265,21 @@ export function HostingPanel() {
                     onChange={(e) => setChangelog(e.target.value)}
                     placeholder="What changed?"
                   />
-                  <Button disabled={!deck || busy} onClick={() => void publishUpdate(channel)}>
+                  <p className="text-xs text-tertiary">
+                    One line, {MAX_UPDATE_NOTE_LENGTH} characters at most, no links. Subscribers see
+                    it beside the counts.
+                  </p>
+                  {!note.ok && (
+                    <p className="text-xs text-danger" role="alert">
+                      {note.error === 'too-long'
+                        ? `The note is longer than ${MAX_UPDATE_NOTE_LENGTH} characters.`
+                        : 'The note cannot contain a link. Say what changed instead.'}
+                    </p>
+                  )}
+                  <Button
+                    disabled={!deck || busy || !note.ok}
+                    onClick={() => void publishUpdate(channel)}
+                  >
                     {busy ? 'Publishing…' : 'Publish next version'}
                   </Button>
                 </div>
