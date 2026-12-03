@@ -15,6 +15,7 @@ import {
   clearQueuedInstalls,
   clearSavedDetails,
   formatCacheBytes,
+  formatCacheNumber,
   type CacheSizes,
 } from '@/lib/marketplace-offline-store'
 import { offlineCopy, type OfflineLang } from '@/lib/marketplace-offline-copy'
@@ -38,7 +39,6 @@ export function CacheControlsView({
   onBack: () => void
 }) {
   const copy = offlineCopy(lang)
-  const num = new Intl.NumberFormat(lang === 'ar' ? 'ar-EG' : 'en-US')
   const empty = sizes.savedPages === 0 && sizes.queuedInstalls === 0
   const needsCount = confirming === 'queued' || confirming === 'all'
   const rows: { target: Target; label: string; value: string; note: string; disabled: boolean }[] =
@@ -53,7 +53,7 @@ export function CacheControlsView({
       {
         target: 'queued',
         label: copy.text('storageQueued'),
-        value: num.format(sizes.queuedInstalls),
+        value: formatCacheNumber(sizes.queuedInstalls, lang),
         note: copy.text('storageQueuedNote'),
         disabled: sizes.queuedInstalls === 0,
       },
@@ -93,7 +93,9 @@ export function CacheControlsView({
             <p>
               {sizes.queuedInstalls === 1
                 ? copy.text('storageConfirmQueuedOne')
-                : copy.text('storageConfirmQueued', { n: num.format(sizes.queuedInstalls) })}
+                : copy.text('storageConfirmQueued', {
+                    n: formatCacheNumber(sizes.queuedInstalls, lang),
+                  })}
             </p>
             <div className="mt-2 flex flex-wrap gap-2">
               <Button variant="danger" onClick={onConfirm}>
