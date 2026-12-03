@@ -120,7 +120,7 @@ Baseline read at commit 37105ab in `apps/web/public/sw.js`: version `lh-sw-v1`, 
   - [ ] No failed server write is marked synced.
 - **Test plan:** Playwright offline tests per surface; state assertion tests.
 - **Sources:** repo `sw.js` non-GET rule.
-- **Baseline:** [~] Non-GET requests are not cached and failures surface to the UI. No distinction between the two states.
+- **Baseline:** [~] Non-GET requests are not cached and failures surface to the UI, and the app says what offline means for it: `apps/web/src/ui/OfflineBanner.tsx` renders nothing while online and, when the browser reports offline, a sticky banner that states saved data is viewable and writes will fail and toast on attempt. It is mounted in `apps/web/src/components/AppShell.tsx`, reappears on repeated drops and is dismissible for the session only. [ ] Missing: any indication of a write that is waiting rather than failed, since nothing queues.
 - **Arabic and RTL:** Both state labels are translated and paired with distinct icons so color is not the only cue.
 
 ### HIS-105 Offline indicator
@@ -144,7 +144,7 @@ Baseline read at commit 37105ab in `apps/web/public/sw.js`: version `lh-sw-v1`, 
   - [ ] The screen reader hears one announcement per change.
 - **Test plan:** unit test of the failure counter; screen reader check.
 - **Sources:** none external.
-- **Baseline:** [ ] No offline indicator.
+- **Baseline:** [~] An offline indicator exists: `apps/web/src/ui/OfflineBanner.tsx` listens to the `online` and `offline` events, is mounted in the app chrome through `AppShell.tsx`, and is dismissible for the current session only. [ ] The rest of this entry's rules were not audited in this pass, so nothing further is claimed or denied.
 - **Arabic and RTL:** The sentence is translated.
 
 ### HIS-106 Storage quota and eviction
@@ -169,7 +169,7 @@ Baseline read at commit 37105ab in `apps/web/public/sw.js`: version `lh-sw-v1`, 
 - **Test plan:** mocked storage API tests; quota error simulation; manual check in a browser that denies persistence.
 - **Sources:** none external. Storage APIs are `[unverified]` per browser until read (area 25).
 - **Arabic and RTL:** Sizes use locale formatting.
-- **Baseline:** [ ] No storage usage page and no quota handling. `navigator.storage` is not called anywhere in `apps/web`.
+- **Baseline:** [~] Storage is measured and shown: `apps/web/src/platform/storage-health.ts` (`StorageHealth`, `dismissPrivateBanner`), `apps/web/src/components/pages/StoragePressurePanel.tsx` and `apps/web/src/hub/worker.ts` all call `navigator.storage`, so the earlier claim that it is not called anywhere in `apps/web` is wrong. [ ] Missing: eviction handling and any request for persistent storage, which is what this entry's rules are about.
 
 ### HIS-107 First load offline
 

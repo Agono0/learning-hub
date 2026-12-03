@@ -239,7 +239,7 @@ A push notification is the one place vault metadata leaves the device on purpose
   - [ ] The private option is one step.
 - **Test plan:** a copy review of every line, a preview state test.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no settings page exists.
+- **Baseline:** `[~]` settings pages exist and none is about vault notifications: `apps/web/app/settings/` holds `deletions`, `developer`, `devices`, `log-redaction` and `platform-intake`; `apps/web/src/app/settings/vault-notifications.tsx` does not exist.
 - **Arabic and RTL:** The page uses Arabic labels and the preview renders right to left.
 
 ### ENC-408 Turning notifications off entirely

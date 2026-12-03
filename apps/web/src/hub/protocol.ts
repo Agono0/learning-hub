@@ -104,7 +104,69 @@ export type HubNetToWorker =
   HubNetHeadMessage | HubNetChunkMessage | HubNetEndMessage | HubNetErrorMessage
 export type HubNetFromWorker = HubNetRequestMessage | HubNetAbortMessage
 
-export type HubToWorker = HubInitMessage | HubRequestMessage | HubDisposeMessage | HubNetToWorker
+// ─── LAN listener relay (native socket ↔ main ↔ worker engine) ──────────────
+// The shell owns the TCP socket (apps/native lan_listen.rs); the engine (LanSessionServer,
+// SessionAdmission) runs in this worker. Tauri IPC is unreachable from a worker, so the main thread
+// relays: the worker asks for a listener or for one read/write/close on a connection, the main
+// thread runs the matching native command and answers with the same `rid`. An accepted connection
+// arrives as `lan-open`. Same shape as the net bridge above: ids and request ids are owned by the
+// side that creates them (connection ids by the shell, request ids by the worker).
+
+export interface HubLanListenMessage {
+  type: 'lan-listen'
+  rid: number
+}
+export interface HubLanStopMessage {
+  type: 'lan-stop'
+}
+export interface HubLanReadMessage {
+  type: 'lan-read'
+  rid: number
+  id: number
+  limitBytes: number
+  deadlineMs: number
+}
+export interface HubLanWriteMessage {
+  type: 'lan-write'
+  rid: number
+  id: number
+  status: number
+  headers: Record<string, string>
+  body: ArrayBuffer
+}
+export interface HubLanCloseMessage {
+  type: 'lan-close'
+  id: number
+}
+export type HubLanFromWorker =
+  | HubLanListenMessage
+  | HubLanStopMessage
+  | HubLanReadMessage
+  | HubLanWriteMessage
+  | HubLanCloseMessage
+
+export interface HubLanOpenMessage {
+  type: 'lan-open'
+  id: number
+  peer: string
+}
+/** The answer to a `rid` request. `bytes` is set for a read, `port` for a listen. */
+export interface HubLanResultMessage {
+  type: 'lan-result'
+  rid: number
+  ok: boolean
+  bytes?: ArrayBuffer
+  port?: number
+  message?: string
+}
+export type HubLanToWorker = HubLanOpenMessage | HubLanResultMessage
+
+export type HubToWorker =
+  | HubInitMessage
+  | HubRequestMessage
+  | HubDisposeMessage
+  | HubNetToWorker
+  | HubLanToWorker
 
 // ─── Request bodies ─────────────────────────────────────────────────────────
 
@@ -197,6 +259,7 @@ export type HubFromWorker =
   | HubStreamEndMessage
   | HubErrorMessage
   | HubNetFromWorker
+  | HubLanFromWorker
 
 // ─── Serialization helpers ──────────────────────────────────────────────────
 

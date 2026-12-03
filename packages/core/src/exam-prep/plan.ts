@@ -14,6 +14,14 @@ import type { FsrsCard } from '../fsrs'
 
 const dayKey = (ms: number): string => new Date(ms).toISOString().slice(0, 10)
 
+interface Candidate {
+  s: Live
+  next: FsrsCard
+  after: number
+  gain: number
+  before: number
+}
+
 interface Live {
   src: ReadinessCard
   fsrs: FsrsCard
@@ -75,6 +83,20 @@ export async function planExamPrep(
   )
   const expired = exam.getTime() <= now.getTime()
 
+  // Cram mode (PLN-124) ranks by gain per minute; a card without a measured time is ranked on raw
+  // gain, which is what one minute of review time would give it.
+  const answerSeconds = options.answerSeconds ?? {}
+  const fallbackSeconds = options.answerFallbackSeconds ?? 60
+  const rankBy = options.rankBy ?? 'gain'
+  const byGain = (a: Candidate, b: Candidate): number => b.gain - a.gain || a.s.src.id - b.s.src.id
+  // Cross-multiplied rather than divided, so no card can divide by zero: b before a means
+  // b.gain / seconds(b) > a.gain / seconds(a).
+  const byMinute = (a: Candidate, b: Candidate): number =>
+    b.gain * (answerSeconds[a.s.src.id] ?? fallbackSeconds) -
+      a.gain * (answerSeconds[b.s.src.id] ?? fallbackSeconds) ||
+    b.gain - a.gain ||
+    a.s.src.id - b.s.src.id
+
   const state: Live[] = seen.map((src) => ({
     src,
     fsrs: toFsrs(src),
@@ -106,7 +128,7 @@ export async function planExamPrep(
       const isRest = rest.includes(new Date(day).getUTCDay())
       const reviews: PlannedReview[] = []
       if (!isRest && perDay > 0) {
-        const cands: { s: Live; next: FsrsCard; after: number; gain: number; before: number }[] = []
+        const cands: Candidate[] = []
         for (const s of active) {
           if (s.count >= maxReviewsPerCard) continue
           // Exam prep is a deliberate extra review, so a card may be reviewed before it is due.
@@ -119,7 +141,7 @@ export async function planExamPrep(
           if (gain >= minGain)
             cands.push({ s, next, after, gain, before: fsrsRecall(s.fsrs, when) })
         }
-        cands.sort((a, b) => b.gain - a.gain || a.s.src.id - b.s.src.id)
+        cands.sort(rankBy === 'gainPerMinute' ? byMinute : byGain)
         if (cands.length > perDay) capacityBound = true
         for (const c of cands.slice(0, perDay)) {
           c.s.fsrs = c.next

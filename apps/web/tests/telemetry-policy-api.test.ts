@@ -3,6 +3,7 @@
  * and the quarterly sample.
  */
 import { beforeAll, describe, expect, it } from 'vitest'
+import { OwnerRequest as Request } from './helpers/principal'
 
 type Handlers = { policy: typeof import('@/server/handlers/telemetry/policy/route') }
 let H: Handlers
