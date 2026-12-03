@@ -195,6 +195,10 @@ Evidence levels, kept apart:
 
 Spec boxes are ticked in the spec branch (`docs/product-spec-1`) when an implementation PR for them merges. See the 2026-11-30 snapshot above for what the counts do not measure. Counts of ticked boxes per folder are regenerated in `docs/product-spec/99-traceability.md`.
 
+## Claims from implementer H (lh-impl-8), 2026-12-03, second claim
+
+- CAL-027 Week numbering display (folder 25, rule 1 and rule 3, the week-start part): claimed by implementer H (lh-impl-8), in a draft PR. Scope: the pure week-number module `packages/core/src/calendar-week-numbers.ts` (ISO and week-start numbering) and its unit tests. Not in scope and still open: the week-number toggle in month and week views, the rendering with FMT-001 digits, and the Arabic digit check. Baseline stays `not built` until the toggle lands.
+
 ## Claims from implementer K (lh-impl-11), 2026-12-03
 
 - IMI-101 and IMI-102 (folder 48, implementation intentions as built): claimed by implementer K (lh-impl-11), in the draft PR for `feat/imi-101-102-acceptance`. Scope: acceptance tests in `packages/core/tests/spec-48-ii-acceptance.test.ts` and the boxes that pass. No change to the engine. Status: `in PR #1585` (draft).
