@@ -62,7 +62,7 @@ branch. A thin row that reads as solid is the same failure as a guessed row.
 
 ## Gate shapes we have found
 
-Eight ways a check was green tonight while the thing it was supposed to protect was broken, ordered
+Nine ways a check was green tonight while the thing it was supposed to protect was broken, ordered
 by what each one cost. Every shape names the instance it came from; a shape with no instance is a
 rumour.
 
@@ -103,6 +103,12 @@ HEAD` against `ls-remote` for the ref actually pushed; and state the scope a che
    reported the opposite of `packages/core/package.json` line 6, and looked like a measurement while
    doing it. Same property as the rest of this list: a confident answer instead of an error. Check a
    query against a value you know to be `false` before you quote its result.
+9. **A cast that disables the check it appears to satisfy.** The token-surfaces render fixture omitted
+   `modules` and `inProgress` and cast the object `as never`, so the compiler accepted a shape the view
+   crashes on (`progress.modules.map`). The cast makes the fixture unverifiable and moves the failure to
+   a render crash three layers away, in the component's name. `as any` and `as unknown as T` are the
+   same shape. Type the literal with the real type instead: a renamed field then fails TS2353
+   (`chore/render-specs` `c6fe8a45f`).
 
 **Never repoint a branch.** Not with `--force`, not with `--force-with-lease`. If a branch is at the
 wrong commit, create a new branch at the right one and open the PR from that: an abandoned ref costs
