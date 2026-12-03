@@ -10,7 +10,7 @@
  * the modelling assumptions — all honest, all labelled as advisory.
  */
 import { useMutation } from '@tanstack/react-query'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import {
   AlertTriangle,
   BedDouble,
@@ -21,7 +21,7 @@ import {
   ShieldCheck,
   Waves,
 } from 'lucide-react'
-import { Button, Callout, EmptyState, Panel, Skeleton } from '@/ui'
+import { Button, Callout, EmptyState, LoadingStatus, Panel, Skeleton } from '@/ui'
 import { apiSend } from '@/lib/transport'
 
 interface HypnogramSegment {
@@ -92,18 +92,27 @@ const TIER_TONE: Record<'optimal' | 'moderate' | 'marginal', string> = {
 
 export interface TonightConsolidationPanelProps {
   className?: string
+  /** Reports the ceiling the user set, so the night player's audition can follow it. */
+  onCeilingChange?: (dba: number) => void
 }
 
 /**
  * Interactive "tonight" planner. Time inputs feed a debounced plan mutation;
  * the hypnogram is drawn from the model segments (never invented client-side).
  */
-export function TonightConsolidationPanel({ className }: TonightConsolidationPanelProps) {
+export function TonightConsolidationPanel({
+  className,
+  onCeilingChange,
+}: TonightConsolidationPanelProps) {
   const [bedtime, setBedtime] = useState('23:00')
   const [wakeTime, setWakeTime] = useState('07:00')
   const [chronotype, setChronotype] = useState(0)
   const [sleepDebtHours, setSleepDebtHours] = useState(0)
   const [maxAcousticDba, setMaxAcousticDba] = useState(35)
+
+  useEffect(() => {
+    onCeilingChange?.(maxAcousticDba)
+  }, [maxAcousticDba, onCeilingChange])
 
   const planMutation = useMutation({
     mutationFn: () =>
@@ -213,7 +222,10 @@ export function TonightConsolidationPanel({ className }: TonightConsolidationPan
         ) : null}
 
         {planMutation.isPending ? (
-          <Skeleton className="h-40" />
+          <div>
+            <LoadingStatus label="Building the plan…" />
+            <Skeleton className="h-40" />
+          </div>
         ) : !plan ? (
           <EmptyState icon={<Moon className="h-6 w-6" />} title="No plan built yet">
             Set your sleep window above and press “Build plan” — the model fits a hypnogram, finds
@@ -336,10 +348,10 @@ export function TonightConsolidationPanel({ className }: TonightConsolidationPan
             {/* ── Assumptions ── */}
             <details className="rounded-lg border border-neutral-200 p-3 text-xs dark:border-(--hub-border)">
               <summary className="cursor-pointer font-semibold text-neutral-600 dark:text-secondary">
-                <Info className="mr-1 inline h-3.5 w-3.5" /> Model assumptions (
+                <Info className="me-1 inline h-3.5 w-3.5" /> Model assumptions (
                 {plan.assumptions.length})
               </summary>
-              <ul className="mt-2 list-disc space-y-1 pl-4 text-tertiary dark:text-faint">
+              <ul className="mt-2 list-disc space-y-1 ps-4 text-tertiary dark:text-faint">
                 {plan.assumptions.map((a, i) => (
                   <li key={i}>{a}</li>
                 ))}

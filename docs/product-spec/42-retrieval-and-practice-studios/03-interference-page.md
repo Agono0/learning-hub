@@ -43,9 +43,9 @@ Header: repo checked at commit 3f69644 of `main`. Template: `../00-entry-templat
 - **Repo placement:** `apps/web/app/interference/page.tsx`.
 - **Dependencies:** RPR-109; pair shapes from `@learning-hub/core/interference` (DISC-662).
 - **Acceptance:**
-  - [ ] All four kinds map to their exact labels.
-  - [ ] A null similarity shows "n/a".
-  - [ ] The three evidence verdicts produce their three distinct lines.
+  - [x] All four kinds map to their exact labels. `apps/web/tests/interference-pair-copy.test.ts`; behaviour in `apps/web/src/lib/interference-pair-copy.ts:9` and `apps/web/app/interference/page.tsx:184`
+  - [x] A null similarity shows "n/a". `apps/web/tests/interference-pair-copy.test.ts`; behaviour in `apps/web/src/lib/interference-pair-copy.ts:17` and `apps/web/app/interference/page.tsx:193`
+  - [x] The three evidence verdicts produce their three distinct lines. `apps/web/tests/interference-pair-copy.test.ts`; behaviour in `apps/web/src/lib/interference-pair-copy.ts:25` and `apps/web/app/interference/page.tsx:194`
 - **Test plan:** component test over canned pairs: one per kind and one per verdict; assert labels, "n/a" handling and band classes.
 - **Sources:** repo verified at 3f69644: `apps/web/app/interference/page.tsx`.
 - **Baseline:** [x] implemented: the pair cards ship in `apps/web/app/interference/page.tsx`.
@@ -69,7 +69,7 @@ Header: repo checked at commit 3f69644 of `main`. Template: `../00-entry-templat
 - **Dependencies:** RPR-110; PLAT-1486.
 - **Acceptance:**
   - [ ] The clear button appears only on pairs with a status.
-  - [ ] After a decision the page re-GETs the audit rather than patching local state.
+  - [x] After a decision the page re-GETs the audit rather than patching local state. Covered by `apps/web/tests/interference-drill-log.test.ts` (wiring check); behaviour in `apps/web/app/interference/page.tsx:90`
   - [ ] Near-duplicate pairs show no drill button.
 - **Test plan:** component test: confirm a pair and assert the POST body and the following reload; assert the near-duplicate case hides the drill button.
 - **Sources:** repo verified at 3f69644: `apps/web/app/interference/page.tsx`.
@@ -93,7 +93,7 @@ Header: repo checked at commit 3f69644 of `main`. Template: `../00-entry-templat
 - **Dependencies:** RPR-111; drill shapes from `@learning-hub/core/interference` (DISC-662).
 - **Acceptance:**
   - [ ] The reveal gate shows the judgement buttons only after "Show answer".
-  - [ ] The final drill-log body carries the counted correct and the drill's item total.
+  - [x] The final drill-log body carries the counted correct and the drill's item total. Covered by `apps/web/tests/interference-drill-log.test.ts`; behaviour in `apps/web/src/lib/interference-drill.ts:21`
   - [ ] With no drill summaries the 30-day panel does not render.
 - **Test plan:** component test driving a two-item drill to completion: assert the drill-log body and the reload; manual: verify the summary row math.
 - **Sources:** repo verified at 3f69644: `apps/web/app/interference/page.tsx`.
