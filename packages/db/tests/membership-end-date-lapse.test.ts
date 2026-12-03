@@ -10,6 +10,12 @@
  *                   transaction, so a session issued before the date cannot outlive it;
  *   the sweep     - `sweepLapsedMembers` ends what is left for members whose date has passed, and
  *                   writes one audit line per member, and is a no-op the second time.
+ *
+ * The clock here is the real one, deliberately. The gate compares `ends_at` to today and that is
+ * the only place the rule reads time, so a fixture moves the member's own date rather than faking
+ * a clock that the query would never see. `setMemberEndDate` refuses a date in the past by design,
+ * which is why the lapsed rows are written directly. If this rule ever reads a second time field,
+ * that field has to be moved too, or the fixture passes while proving the wrong thing.
  */
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
