@@ -23,8 +23,8 @@ import { DASHBOARD_ORDER_KEY, mergeWidgetOrder, parseSavedOrder } from './widget
 import React from 'react'
 import Link from 'next/link'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { motion, useReducedMotion } from 'framer-motion'
-import type { TargetAndTransition } from 'framer-motion'
+import { motion, useReducedMotion } from '@/motion'
+import type { TargetAndTransition } from '@/motion'
 import { levelFromXp, levelProgress } from '@learning-hub/core/xp'
 import {
   Activity,
