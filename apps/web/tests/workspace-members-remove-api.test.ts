@@ -1,5 +1,8 @@
 /**
- * DELETE /api/workspace/members/[id] (spec 11 PRM-103, PRM-104).
+ * POST /api/admin/members/remove (spec 11 PRM-103, PRM-104). This is the one removal route:
+ * the members panel calls it, it is in the hub registry, and it ends the removed member's sessions.
+ * It replaced a second route, DELETE /api/workspace/members/[id], that no client called and that
+ * did not revoke sessions.
  *
  * What this route must never get wrong: it answers 401 without a principal, it
  * refuses a workspace the caller cannot manage instead of writing across tenants,
@@ -14,18 +17,20 @@ import { makeTestOwner, type TestOwner } from './helpers/principal'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'membersapi-')), 'db.sqlite')
 
-let H: { remove: typeof import('@/server/handlers/workspace/members/[id]/route') }
+let H: { remove: typeof import('@/server/handlers/admin/members/remove/route') }
 let dbm: typeof import('@learning-hub/db')
 let owner: TestOwner
 let home: { id: string; ownerId: string }
 
-const ctx = (id: string) => ({ params: Promise.resolve({ id }) })
-const del = (body: unknown) =>
-  owner.request('/api/workspace/members/m-1', { method: 'DELETE', json: body })
+const del = (body: Record<string, unknown>) =>
+  owner.request('/api/admin/members/remove', {
+    method: 'POST',
+    json: { actorId: home.ownerId, memberId: 'm-1', ...body },
+  })
 
 beforeAll(async () => {
   dbm = await import('@learning-hub/db')
-  H = { remove: await import('@/server/handlers/workspace/members/[id]/route') }
+  H = { remove: await import('@/server/handlers/admin/members/remove/route') }
   owner = await makeTestOwner()
   // The capability gate resolves the caller by member row id, so the session's actor
   // needs one owner member row to act through; every test then works in this home
@@ -88,22 +93,31 @@ function addMember(workspaceId: string, role: string) {
 }
 
 it('answers 401 without a principal', async () => {
-  const res = await H.remove.DELETE(
-    new Request('http://localhost/api/workspace/members/m-1', {
-      method: 'DELETE',
+  const res = await H.remove.POST(
+    new Request('http://localhost/api/admin/members/remove', {
+      method: 'POST',
       headers: { 'sec-fetch-site': 'same-origin', 'content-type': 'application/json' },
-      body: JSON.stringify({ workspaceId: 'ws-1', branch: 'archive', reassignTo: 'someone' }),
+      body: JSON.stringify({
+        workspaceId: 'ws-1',
+        actorId: 'x',
+        memberId: 'm-1',
+        branch: 'archive',
+        reassignTo: 'someone',
+      }),
     }),
-    ctx('m-1'),
   )
   expect(res.status).toBe(401)
 })
 
 it('refuses a workspace the caller cannot manage', async () => {
   const member = addMember(home.id, 'editor')
-  const res = await H.remove.DELETE(
-    del({ workspaceId: 'ws-not-mine', branch: 'archive', reassignTo: member.id }),
-    ctx(member.id),
+  const res = await H.remove.POST(
+    del({
+      memberId: member.id,
+      workspaceId: 'ws-not-mine',
+      branch: 'archive',
+      reassignTo: member.id,
+    }),
   )
   expect(res.status).toBe(400)
   const stillThere = dbm
@@ -115,29 +129,88 @@ it('refuses a workspace the caller cannot manage', async () => {
   expect(stillThere.removedAt).toBeNull()
 })
 
-it('refuses a removal with no reassignment target', async () => {
+function ownPage(workspaceId: string, ownerPrincipalId: string) {
+  if (
+    !dbm
+      .getDb()
+      .select()
+      .from(dbm.pageWorkspaces)
+      .all()
+      .some((w: { id: string }) => w.id === workspaceId)
+  )
+    dbm
+      .getDb()
+      .insert(dbm.pageWorkspaces)
+      .values({ id: workspaceId, name: 'Studio', createdAt: 1 })
+      .run()
+  dbm
+    .getDb()
+    .insert(dbm.workspacePages)
+    .values({
+      id: `page-${Math.random().toString(36).slice(2, 10)}`,
+      workspaceId,
+      parentId: null,
+      kind: 'doc',
+      title: 'Handbook',
+      icon: null,
+      cover: null,
+      properties: {},
+      position: 'a',
+      locked: false,
+      ownerPrincipalId,
+      createdAt: 1,
+      updatedAt: 1,
+      deletedAt: null,
+      deletedRootId: null,
+    })
+    .run()
+}
+
+it('refuses a removal that leaves content with no reassignment target (PRM-103 rule 1)', async () => {
   const member = addMember(home.id, 'editor')
-  const res = await H.remove.DELETE(
-    del({ workspaceId: home.id, branch: 'archive' }),
-    ctx(member.id),
+  ownPage(home.id, member.id)
+  const res = await H.remove.POST(
+    del({ memberId: member.id, workspaceId: home.id, branch: 'archive' }),
   )
   expect(res.status).toBe(400)
+  const row = dbm
+    .getDb()
+    .select()
+    .from(dbm.workspaceMembers)
+    .all()
+    .find((m: { id: string }) => m.id === member.id)!
+  expect(row.removedAt).toBeNull()
+})
+
+it('moves the removed member’s pages to the named principal on any branch', async () => {
+  const member = addMember(home.id, 'editor')
+  ownPage(home.id, member.id)
+  const res = await H.remove.POST(
+    del({ memberId: member.id, workspaceId: home.id, branch: 'archive', reassignTo: home.ownerId }),
+  )
+  const body = await res.json()
+  expect(res.status).toBe(200)
+  expect(body.reassigned.pages).toBe(1)
+  expect(typeof body.sessionsRevoked).toBe('number')
 })
 
 it('refuses reassigning content to the member being removed', async () => {
   const member = addMember(home.id, 'editor')
-  const res = await H.remove.DELETE(
-    del({ workspaceId: home.id, branch: 'archive', reassignTo: member.id }),
-    ctx(member.id),
+  const res = await H.remove.POST(
+    del({ memberId: member.id, workspaceId: home.id, branch: 'archive', reassignTo: member.id }),
   )
   expect(res.status).toBe(400)
 })
 
 it('removes an editor and reports what moved', async () => {
   const member = addMember(home.id, 'editor')
-  const res = await H.remove.DELETE(
-    del({ workspaceId: home.id, branch: 'transfer', reassignTo: home.ownerId }),
-    ctx(member.id),
+  const res = await H.remove.POST(
+    del({
+      memberId: member.id,
+      workspaceId: home.id,
+      branch: 'transfer',
+      reassignTo: home.ownerId,
+    }),
   )
   const body = await res.json()
   expect(body.error ?? '').toBe('')
@@ -154,9 +227,13 @@ it('removes an editor and reports what moved', async () => {
 
 it('never removes the owner', async () => {
   const second = addMember(home.id, 'admin')
-  const res = await H.remove.DELETE(
-    del({ workspaceId: home.id, branch: 'transfer', reassignTo: second.id }),
-    ctx(home.ownerId),
+  const res = await H.remove.POST(
+    del({
+      memberId: home.ownerId,
+      workspaceId: home.id,
+      branch: 'transfer',
+      reassignTo: second.id,
+    }),
   )
   expect(res.status).toBe(400)
 })
