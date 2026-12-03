@@ -134,11 +134,12 @@ export function setValidity(
 
 function snapshotNow(
   courseId: number,
+  learner: string,
   db: LearningHubDB,
   ruleVersion: number,
   contentVersion: number,
 ) {
-  const overview = getCourseOverview(courseId, db)
+  const overview = getCourseOverview(courseId, learner, db)
   if (!overview) return null
   return {
     title: overview.course.title,
@@ -216,6 +217,26 @@ export function getCertificateView(
   }
 }
 
+/**
+ * Whether a re-issue would go ahead right now, with no change made. The preview of a bulk
+ * re-certification and `reissue` itself read the same checks, so the preview cannot promise a
+ * re-issue that the run then refuses for a reason the preview could see.
+ */
+export function reissueVerdict(
+  courseId: number,
+  db: LearningHubDB = getDb(),
+): { ok: true } | { ok: false; error: LifecycleError } {
+  const row = db.select().from(certificates).where(eq(certificates.courseId, courseId)).all()[0]
+  if (!row) return { ok: false, error: { code: 'no_certificate' } }
+  if (row.state === 'revoked') return { ok: false, error: { code: 'revoked' } }
+  const gate = auditGate(courseId, db)
+  if (!gate.ok) return gate
+  if ((row.snapshot as { contentVersion?: number }).contentVersion === gate.contentVersion) {
+    return { ok: false, error: { code: 'nothing_changed' } }
+  }
+  return { ok: true }
+}
+
 /** Re-issue: same code, new snapshot and date, earlier issue kept in history. */
 export function reissue(
   courseId: number,
@@ -231,7 +252,7 @@ export function reissue(
   if ((row.snapshot as { contentVersion?: number }).contentVersion === gate.contentVersion) {
     return { ok: false, error: { code: 'nothing_changed' } }
   }
-  const snapshot = snapshotNow(courseId, db, gate.ruleVersion, gate.contentVersion)
+  const snapshot = snapshotNow(courseId, actor.id, db, gate.ruleVersion, gate.contentVersion)
   if (!snapshot) return { ok: false, error: { code: 'unknown_course' } }
   const issuedAt = new Date(now).toISOString()
   db.$client.transaction(() => {
@@ -304,7 +325,7 @@ export function recertify(
   }
   const gate = auditGate(courseId, db)
   if (!gate.ok) return gate
-  const snapshot = snapshotNow(courseId, db, gate.ruleVersion, gate.contentVersion)
+  const snapshot = snapshotNow(courseId, actor.id, db, gate.ruleVersion, gate.contentVersion)
   if (!snapshot) return { ok: false, error: { code: 'unknown_course' } }
   const issuedAt = new Date(now).toISOString()
   const expiresAt = expiryFrom(issuedAt, validityFor(courseId, db))
@@ -349,8 +370,12 @@ export function recertify(
   return { ok: true, value: { code, expiresAt } }
 }
 
-/** What anyone can see by checking a code. Never the score, the reason or the note. */
-export interface CodeCheck {
+/**
+ * What anyone can see by checking a code. Never the score, the reason or the note. A type alias, not
+ * an interface: the public body builder takes an input with an index signature, and only an object
+ * type literal is granted an implicit index signature, so an interface here would not be assignable.
+ */
+export type CodeCheck = {
   found: boolean
   state?: CertificateDisplayState
   courseTitle?: string

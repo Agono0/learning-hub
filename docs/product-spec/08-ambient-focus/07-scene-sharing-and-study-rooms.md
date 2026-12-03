@@ -28,6 +28,10 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Round trip passes without attachments.
 - **Test plan:** unit (codec and caps), UI (export with and without an image), manual script (import on a device without the pack).
 - **Sources:** our design.
+- **Baseline:** `[x]` `packages/core/src/ambient/scene-codec.ts` `exportScene` and
+  `buildShareString`, pinned by `packages/core/tests/ambient-scene-codec.test.ts`: the round trip
+  without attachments, the 2 MB attachment cap, the video poster note instead of an embedded
+  video, and the share string refusing above 8 KB.
 - **Baseline:** `[x]` `packages/core/src/ambient/scene-codec.ts` exports the versioned document, caps an attachment at 2 MB and the document at 64 KB without attachments and 2.5 MB with them, replaces a video with its poster frame and a note, and builds and reads the 8 KB share string.
 - **Arabic and RTL:** The dialog is translated; scene names keep their own direction and file names stay LTR.
 
@@ -55,6 +59,10 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] The result lists what was disabled.
 - **Test plan:** unit (review item generation), UI (import with three items), manual script (import a scene with an online embed).
 - **Sources:** our design.
+- **Baseline:** `[x]` `packages/core/src/ambient/import-review.ts` with `parseSceneDocument` in
+  `scene-codec.ts`, pinned by `packages/core/tests/ambient-scene-codec.test.ts`: the review lists
+  embed, volume, motion and links, nothing plays on import, user limits win, and a damaged string
+  is refused rather than thrown.
 - **Baseline:** `[x]` `packages/core/src/ambient/import-review.ts` lists what an import may change with one switch per item and applies the user's limits, so an import never plays audio and never starts a timer.
 - **Arabic and RTL:** The sheet mirrors and items are translated; URLs stay LTR.
 
@@ -111,6 +119,11 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Blocks end without the host.
 - **Test plan:** unit (offset math and drift correction), handler (permissions), manual script (host disconnects mid block).
 - **Sources:** our design.
+- **Baseline:** `[x]` the timer is server-owned in `apps/worker/src/study-room.ts` over
+  `packages/core/src/ambient/shared-timer.ts`, pinned by
+  `apps/worker/tests/study-room-timer.test.ts` (host and anyone permission, pause and resume
+  keeping the remainder, the alarm ending a block with nobody connected, an expired block settling
+  on join) and `apps/web/tests/shared-timer-view.test.ts` (the view and the refusal keys).
 - **Baseline:** `[x]` `packages/core/src/ambient/shared-timer.ts` holds the shared timer: host-only or anyone control, a 60 second offset refresh, a 2 second drift jump, a 10 minute empty room close and the 1 minute to 4 hour block bounds.
 - **Arabic and RTL:** The chip is translated and mirrors; remaining time uses locale digits.
 

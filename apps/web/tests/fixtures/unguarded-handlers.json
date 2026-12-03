@@ -1,0 +1,23 @@
+[
+  "audit",
+  "backup/health",
+  "backup/restore-plan",
+  "backup/run",
+  "backup/schedule",
+  "backup/workspace",
+  "courses/[id]",
+  "databases/[id]/export-audit",
+  "databases/[id]/merge",
+  "databases/[id]/rows",
+  "databases/import",
+  "home",
+  "templates",
+  "templates/pack/export",
+  "templates/pack/import",
+  "vault/canvases",
+  "vault/canvases/[id]",
+  "vault/canvases/[id]/export",
+  "vault/export",
+  "vault/runs",
+  "vault/runs/[id]"
+]
