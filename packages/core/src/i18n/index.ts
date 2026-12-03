@@ -29,6 +29,7 @@ export * from './compact'
 export * from './fallback'
 export * from './collation'
 export * from './isolate'
+export * from './transliterate'
 export * from './pseudo'
 
 /** Locales with shipped catalogs. */
