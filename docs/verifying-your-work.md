@@ -5,6 +5,14 @@ looked green because it never loaded, a typecheck read as red because the machin
 timing quoted as a budget. Each one is written as what to run and what the wrong version looks like,
 because a verification step that silently does not run is worse than no verification at all.
 
+Every command here assumes a clone with dependencies installed. On an uninstalled tree nothing on
+this page produces a verdict: `npm run typecheck` exits 1 with thousands of TS2307 "Cannot find
+module" errors, which measures the tree, not your branch. Check that first:
+
+```bash
+ls node_modules/.bin/tsc && node_modules/.bin/tsc -v
+```
+
 ## 1. The test command that actually runs an `apps/web` file
 
 The `@/` alias for the web app is declared in `apps/web/vitest.config.ts`. A root-level
@@ -24,10 +32,24 @@ suites: `test:dom` (`vitest run --config vitest.dom.config.ts`) and `test:ui` (`
 
 ## 2. Typechecking: the whole-repo run first, then a partition
 
-**The whole-repo run is the standard.** `npm run typecheck` runs every workspace's own
-`tsc -p tsconfig.json --noEmit` and then `tests/e2e`. That is the evidence a body should quote:
-"typecheck, whole repo, exit 0". A package-scoped run cannot see a cross-package type error, so a
-clean package run is not the same claim and must never be reported as one.
+**The whole-repo run is the standard, and it has a standard invocation.** `npm run typecheck` runs
+every workspace's own `tsc -p tsconfig.json --noEmit` and then `tests/e2e`. To be comparable with CI,
+run it the way CI does:
+
+```bash
+NODE_OPTIONS=--max-old-space-size=6144 node_modules/.bin/tsc -v
+timeout 600 env NODE_OPTIONS=--max-old-space-size=6144 npm run typecheck
+```
+
+Quote the compiler version with the result. A run without the heap setting is measuring a different
+machine, and a run you cut off at 100 or 115 seconds reached no verdict at all - that is a third
+outcome, not a pass. That is the evidence a body should quote: "typecheck, whole repo,
+`NODE_OPTIONS=--max-old-space-size=6144`, tsc 7.0.2, exit 0". A package-scoped run cannot see a
+cross-package type error, so a clean package run is not the same claim and must never be reported as
+one.
+
+If the whole-repo run dies at 6 GB, do not raise the heap again. Check whether your run covers the
+same project set CI covers, or a larger one, and report that difference instead.
 
 When the whole-repo run dies, the fallback is a partition, and the body says both things - which run
 produced the clean result, and the numbers for the death of the bigger one: command, heap size, peak
@@ -48,9 +70,13 @@ The arguments are `<project-dir> <name=pattern> [<name=pattern> ...] [--heap=153
 run prints `files=` (what the config listed), `program=` (what the compiler actually read once
 imports were followed), `exit=` and `peakRSS=`.
 
-A killed run exits 137 and prints no typecheck result. That is **unmeasured**: not a pass and not a
-failure. Report it as did-not-fit with the box's RAM, the run's peak RSS and the program count, and
-never as green.
+Three outcomes, never two. A killed run exits 137 and prints no typecheck result: that is
+**unmeasured**, not a pass and not a failure, and it is reported as did-not-fit with the box's RAM,
+the run's peak RSS and the program count. A run stopped by your own timeout reached no verdict
+either. Only an exit 0 with the invocation above is "clean".
+
+If a run reaches an error in a file that is byte-identical to `origin/main`, name it as `main`'s
+state rather than counting it against your branch, and say which files they were.
 
 For `apps/web`, the pattern has to name a component rather than a directory. The script's own header
 records the measurements: an 854-file directory partition still peaked at 1794 MB and died at 16 s,
@@ -59,11 +85,12 @@ about 1600 MB. `packages/core` is tighter still - a 1489-file `src/` partition i
 because `types: ["vitest/globals"]` pulls the vitest type graph into every partition, so there a
 partition has to be one component rather than a whole directory.
 
-## 3. A bigger heap flag will not rescue a killed typecheck
+## 3. The heap flag matches CI; it does not raise the ceiling
 
-`--heap` sets `NODE_OPTIONS=--max-old-space-size`, and the native compiler is an ELF binary, not a
-node process, so it never reads it: the same program at heap 1536, 2048 and 3072 was killed at the
-same point, peaking at 1799, 1807 and 1802 MB. What bounds these runs is the memory the box has. The
+Set `NODE_OPTIONS=--max-old-space-size=6144` so your run matches CI, but do not expect it to buy
+headroom. `--heap` on the partition script sets the same variable, and the native compiler is an ELF
+binary, not a node process, so it never reads it: the same program at heap 1536, 2048 and 3072 was
+killed at the same point, peaking at 1799, 1807 and 1802 MB. What bounds these runs is the memory the box has. The
 lever is a smaller program - a narrower pattern - not a larger ceiling. Report the peak, not the
 flag.
 
