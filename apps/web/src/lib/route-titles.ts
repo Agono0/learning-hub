@@ -152,6 +152,7 @@ export const ROUTE_TITLE_KEYS: Readonly<Record<string, string>> = {
   '/settings/shortcuts': 'route.title.settings.shortcuts',
   '/settings/platform-runtime': 'route.title.settings.platform-runtime',
   '/settings/privacy': 'route.title.settings.privacy',
+  '/settings/security': 'security.title',
   '/settings/residency': 'route.title.settings.residency',
   '/settings/storage': 'route.title.settings.storage',
   '/settings/telemetry': 'route.title.settings.telemetry',
