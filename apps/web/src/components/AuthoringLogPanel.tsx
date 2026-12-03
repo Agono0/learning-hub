@@ -106,7 +106,7 @@ export function AuthoringLogSection({ courseId }: { courseId: number }) {
 
   if (error) {
     return (
-      <p className="text-sm text-faint" dir={t.dir} data-testid="authoring-log-error">
+      <p role="alert" className="text-sm text-faint" dir={t.dir} data-testid="authoring-log-error">
         {t.t('l9.log.error')}
       </p>
     )
