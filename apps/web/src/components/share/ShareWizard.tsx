@@ -5,8 +5,10 @@
  * who can join, then get a link. No JSON, no ids to type. The raw manifest
  * forms stay under Advanced for power users.
  */
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { issueInviteToken } from '@learning-hub/core/share-channels'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+import { useStoredSetting } from '@/lib/settings-store'
 import { Badge, Button, Callout, Panel, TextField, TextArea } from '@/ui'
 import {
   newInviteSecret,
@@ -44,6 +46,8 @@ type PublishResult = {
 }
 
 export function ShareWizard({ onPublished }: { onPublished?: () => void }) {
+  const locale = useStoredSetting<string>('language.locale')
+  const { t, dir } = useMemo(() => createTranslator(locale ?? 'en'), [locale])
   const [step, setStep] = useState<1 | 2 | 3 | 4>(1)
   const [deck, setDeck] = useState<DeckOptionView | null>(null)
   const [title, setTitle] = useState('')
@@ -161,6 +165,8 @@ export function ShareWizard({ onPublished }: { onPublished?: () => void }) {
             Pick the deck to share. Subscribers get a copy they can study, and your later updates
             reach them without touching their notes, progress or schedule.
           </p>
+          {/* NDL-001.3: the sheet says what a share reaches, so nobody mistakes it for a directory. */}
+          <p className="text-xs text-tertiary">{t('l11b.share.reach')}</p>
           <DeckPicker selectedId={deck?.id ?? null} onSelect={chooseDeck} />
           <div className="flex justify-end">
             <Button disabled={!deck} onClick={() => setStep(2)}>
@@ -239,6 +245,11 @@ export function ShareWizard({ onPublished }: { onPublished?: () => void }) {
               </span>
             </label>
           </fieldset>
+          {/* Spec 10.102 NDL-001.3: the sheet says the reach in plain words, so an owner sharing with a
+              class never reads it as consent to a directory. */}
+          <Callout tone="neutral">
+            <span dir={dir}>{t('l6.share.linkOnly')}</span>
+          </Callout>
           <TextField
             label="Changelog for version 1 (optional)"
             value={changelog}
