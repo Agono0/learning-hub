@@ -426,7 +426,6 @@ import * as readingIngest from '../server/handlers/reading/ingest/route'
 // exists as a Next shim works on web and silently does not exist there.
 import * as readingBook from '../server/handlers/reading/book/route'
 import * as readingPosition from '../server/handlers/reading/position/route'
-import * as readingPrefs from '../server/handlers/reading/prefs/route'
 import * as readingSq3r from '../server/handlers/reading/sq3r/route'
 import * as readingId from '../server/handlers/reading/[id]/route'
 import * as reading from '../server/handlers/reading/route'
@@ -1084,7 +1083,6 @@ add('highlights/search', highlightsSearch)
 add('reading/ingest', readingIngest)
 add('reading/[id]/book', readingBook)
 add('reading/[id]/position', readingPosition)
-add('reading/[id]/prefs', readingPrefs)
 add('reading/sq3r', readingSq3r)
 add('reminders/click', remindersClick)
 add('reminders/log', remindersLog)
