@@ -73,3 +73,28 @@ test('a new route is held to the median, and an absolute ceiling still wins when
     ['/new-normal', '/new-huge'],
   )
 })
+
+test('an accepted route is held to its own accepted bytes and still fails past them', () => {
+  const rows = [
+    { route: '/accepted', bytes: 2400 * 1024 },
+    { route: '/accepted-grown', bytes: 2600 * 1024 },
+    { route: '/plain', bytes: 1000 * 1024 },
+  ]
+  const baseline = {
+    routes: {
+      '/accepted': 2300 * 1024,
+      '/accepted-grown': 2400 * 1024,
+      '/plain': 1000 * 1024,
+    },
+    accepted: {
+      '/accepted': { bytes: 2400 * 1024, reason: 'stated debt' },
+      '/accepted-grown': { bytes: 2400 * 1024, reason: 'stated debt' },
+    },
+  }
+  // The accepted route sits at its own accepted number -> not a failure, and it does not
+  // inherit its old recorded bytes. The one that grew past its accepted number fails.
+  assert.deepEqual(
+    regressions(rows, baseline, { pct: 2, kb: 8 }).map((failure) => failure.route),
+    ['/accepted-grown'],
+  )
+})

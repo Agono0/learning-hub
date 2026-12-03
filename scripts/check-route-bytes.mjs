@@ -155,12 +155,33 @@ export function packageBreakdown(startPath, outputs, base = WEB) {
  * shape of this rule and it was wrong: this app's routes sit around 5.7 MB each, so a fixed 3000 KB
  * ceiling failed every new route the day it was added, including a four-line page.
  */
-export function regressions(rows, baseline, { pct = 2, kb = 8, newRouteKb = null } = {}) {
+export function regressions(
+  rows,
+  baseline,
+  { pct = 2, kb = 8, newRouteKb = null, accepted = baseline.accepted ?? {} } = {},
+) {
   const failures = []
   const sorted = rows.map((row) => row.bytes).sort((a, b) => a - b)
   const median = sorted.length ? sorted[Math.floor(sorted.length / 2)] : 0
   const newLimit = newRouteKb === null ? median * (1 + pct / 100) : newRouteKb * 1024
   for (const row of rows) {
+    // An accepted route is a stated debt, not a silent re-baseline: it carries a number and a reason
+    // in the baseline file, it is printed on every run, and it still fails if it grows past its own
+    // accepted bytes. Removing the entry is what closes the debt.
+    const waiver = accepted[row.route]
+    if (waiver) {
+      const limit = waiver.bytes * (1 + pct / 100)
+      if (row.bytes > limit) {
+        failures.push({
+          route: row.route,
+          kind: 'accepted-route-grew',
+          bytes: row.bytes,
+          was: waiver.bytes,
+          growth: row.bytes - waiver.bytes,
+        })
+      }
+      continue
+    }
     const recorded = baseline.routes?.[row.route]
     if (recorded === undefined) {
       if (row.bytes > newLimit) {
@@ -271,6 +292,7 @@ function main(argv) {
             note: 'Per-route bytes from scripts/check-route-bytes.mjs: esbuild static eager-reach, an upper bound on first-load JS, not a browser measurement. Regenerate with --write-baseline when a change legitimately moves a route, and say why in the PR.',
             esbuild: esbuildVersion,
             routes,
+            ...(baseline.accepted ? { accepted: baseline.accepted } : {}),
           },
           null,
           2,
@@ -284,7 +306,13 @@ function main(argv) {
     if (asJson) {
       console.log(
         JSON.stringify(
-          { esbuild: esbuildVersion, tolerance: { pct, kb, newRouteKb }, rows, failures },
+          {
+            esbuild: esbuildVersion,
+            tolerance: { pct, kb, newRouteKb },
+            accepted: baseline.accepted ?? {},
+            rows,
+            failures,
+          },
           null,
           2,
         ),
@@ -309,12 +337,23 @@ function main(argv) {
         .join(', ')
       console.log(`  ${kbf(row.bytes).padStart(9)}  ${row.route}  (${packages})`)
     }
-    if (strict && failures.length === 0) console.log('ok: no route grew past its recorded bytes')
+    const accepted = baseline.accepted ?? {}
+    for (const [route, waiver] of Object.entries(accepted)) {
+      console.log(`accepted ${route} at ${kbf(waiver.bytes)} (${waiver.reason})`)
+    }
+    if (strict && failures.length === 0) {
+      const named = Object.keys(accepted)
+      console.log(
+        `ok: no route grew past its recorded bytes${named.length ? ` (${named.length} accepted: ${named.join(', ')})` : ''}`,
+      )
+    }
     for (const failure of failures) {
       const detail =
         failure.kind === 'grew'
           ? `grew ${kbf(failure.growth)} (${kbf(failure.was)} -> ${kbf(failure.bytes)})`
-          : `is a new route at ${kbf(failure.bytes)} (over ${kbf(failure.limit)})`
+          : failure.kind === 'accepted-route-grew'
+            ? `grew past its accepted bytes ${kbf(failure.growth)} (${kbf(failure.was)} -> ${kbf(failure.bytes)})`
+            : `is a new route at ${kbf(failure.bytes)} (over ${kbf(failure.limit)})`
       console.log(`FAIL ${failure.route} ${detail}`)
     }
     if (failures.length) {
