@@ -2,10 +2,15 @@
 
 /**
  * Owner settings that this slice adds: how the owner hears about responses
- * (FRS-003: off, a daily digest, or one note each) and whether the form takes
- * files and under which limits (FFM-006). The builder states that SVG and
- * HTML files are refused, not stripped (FFM-006 rule 6), and sees the daily
- * storage cap; the submitter never does (rule 10).
+ * (FRS-003: off, a daily digest, or one note each), whether the form takes
+ * files and under which limits (FFM-006), and the time limit per response
+ * (TMF-001). The builder states that SVG and HTML files are refused, not
+ * stripped (FFM-006 rule 6), and sees the daily storage cap; the submitter
+ * never does (rule 10).
+ *
+ * Turning the limit on states the two things a timed form changes: the window
+ * is disclosed to every respondent before they start, and save-and-resume is
+ * off for good reason (TMF-001 rule 6) rather than quietly missing.
  */
 import React, { useState } from 'react'
 import {
@@ -31,13 +36,16 @@ interface Uploads {
 export function FormSettingsPanel({
   formId,
   settings,
+  timeLimitMinutes,
   saved,
   locale = 'en',
 }: {
   formId: string
   settings: Record<string, unknown>
+  /** TMF-001: the stated window, null when the form is untimed. */
+  timeLimitMinutes: number | null
   saved: () => void
-  /** The reader's locale for the catalog copy; English until the workspace is. */
+  /** The reader's locale for the timed copy; English until the workspace is. */
   locale?: string
 }) {
   const tr = createTranslator(locale)
@@ -53,6 +61,8 @@ export function FormSettingsPanel({
   )
   const [hour, setHour] = useState(String(notify.hour))
   const [filesOn, setFilesOn] = useState(Boolean(uploads))
+  const [timedOn, setTimedOn] = useState(timeLimitMinutes !== null)
+  const [minutes, setMinutes] = useState(String(timeLimitMinutes ?? 20))
   const [maxFiles, setMaxFiles] = useState(String(uploads?.maxFiles ?? UPLOAD_DEFAULTS.maxFiles))
   const [maxMb, setMaxMb] = useState(
     String(Math.round((uploads?.maxFileBytes ?? UPLOAD_DEFAULTS.maxFileBytes) / MB)),
@@ -71,6 +81,9 @@ export function FormSettingsPanel({
     setError('')
     try {
       await apiSend(`/api/forms/${formId}`, 'PATCH', {
+        // TMF-001: the window is its own column, not a setting, because the
+        // attempt copies it and a settings write must never move a clock.
+        timeLimitMinutes: timedOn ? Number(minutes) : null,
         settings: {
           notify: { mode, digestHour: Number(hour) },
           uploads: filesOn
@@ -141,6 +154,33 @@ export function FormSettingsPanel({
               : tr.t('l7.forms.mark.paid.on')
             : tr.t('l7.forms.mark.free')}
         </p>
+      </fieldset>
+
+      <fieldset className="panel space-y-3">
+        <legend className="font-semibold">{tr.t('l7.forms.timed.title')}</legend>
+        <Toggle
+          checked={timedOn}
+          onChange={setTimedOn}
+          label={tr.t('l7.forms.timed.toggle')}
+          description={tr.t('l7.forms.timed.toggle.hint')}
+        />
+        {timedOn ? (
+          <>
+            <TextField
+              label={tr.t('l7.forms.timed.minutes.label')}
+              type="number"
+              inputMode="numeric"
+              min={1}
+              max={600}
+              value={minutes}
+              onChange={(e) => setMinutes(e.target.value)}
+              hint={tr.t('l7.forms.timed.minutes.hint')}
+            />
+            {/* Rule 6: the refusal is stated, not left as a missing switch. */}
+            <p className="text-sm">{tr.t('l7.forms.timed.no.resume')}</p>
+            <p className="text-xs text-tertiary">{tr.t('l7.forms.timed.live.note')}</p>
+          </>
+        ) : null}
       </fieldset>
 
       <fieldset className="panel space-y-3">

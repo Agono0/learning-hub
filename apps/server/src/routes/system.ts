@@ -4,19 +4,24 @@
  * pattern; composition lives in ./index.ts.
  */
 import type { IncomingMessage, ServerResponse } from 'node:http'
-import { resolveDbPath } from '@learning-hub/db'
 import { listPlugins } from '@learning-hub/core'
 import { sendJson } from '../http'
 import type { Route } from './shared'
 
-/** GET /health — liveness + resolved DB path. */
+/**
+ * GET /health — liveness, and nothing about where the data lives.
+ *
+ * The body used to carry `db: resolveDbPath()`, which published an absolute path on a route any
+ * local client can call. A path is not health information: it names the account, the disk layout and
+ * the file a reader would go looking for, and no monitor needs it to decide whether the process is
+ * up (spec 22.25 REL-2608 rule 6). Readiness, when it exists, names a dependency and a coarse state.
+ */
 async function health(_req: IncomingMessage, res: ServerResponse): Promise<void> {
   sendJson(res, 200, {
     ok: true,
     name: 'learning-hub-server',
     version: '0.1.0',
     uptimeSeconds: Math.round(process.uptime()),
-    db: resolveDbPath(),
   })
 }
 

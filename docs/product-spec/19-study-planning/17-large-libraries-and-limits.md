@@ -18,7 +18,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Data:** no new table; the builder reads the existing card and deck tables.
 - **API and events:** `POST /api/sessions` returns the scan state. Events: `session.scan.bounded` (`new`).
 - **UI:** builder screen with the scan line.
-- **Repo placement:** `packages/core/src/study-session/scan.ts` (`new`).
+- **Repo placement:** `maxCards` and `maxScan` in `packages/core/src/study-session/model.ts`.
 - **Dependencies:** PLN-130, PLN-211.
 - **Acceptance:**
   - [ ] The scan bound is the repo value and is reported when hit.
@@ -46,7 +46,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Data:** no new table.
 - **API and events:** `POST /api/sessions` with a deck list. Events: `session.decks.bounded` (`new`).
 - **UI:** deck picker with due counts.
-- **Repo placement:** `packages/core/src/study-session/scan.ts` (`new`).
+- **Repo placement:** `maxDecks` in `packages/core/src/study-session/model.ts`, also read by `packages/core/src/anki.ts`.
 - **Dependencies:** PLN-260, PLN-130.
 - **Acceptance:**
   - [ ] A 51st deck is refused with the bound named.
@@ -74,7 +74,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Data:** no new table.
 - **API and events:** `POST /api/sessions` with tags. Events: `session.tags.filtered` (`new`).
 - **UI:** tag filter field with the remaining count.
-- **Repo placement:** `packages/core/src/study-session/scan.ts` (`new`).
+- **Repo placement:** `maxTags` and `maxTagLength` in `packages/core/src/study-session/model.ts`.
 - **Dependencies:** PLN-260, PLN-202.
 - **Acceptance:**
   - [ ] The eleventh tag is refused with the limit named.
@@ -102,7 +102,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Data:** no new table.
 - **API and events:** `POST /api/sessions`. Events: none new.
 - **UI:** session settings with the look-ahead field.
-- **Repo placement:** `packages/core/src/study-session/scan.ts` (`new`).
+- **Repo placement:** `maxDueDays` and `maxLapses` in `packages/core/src/study-session/model.ts`, read by `select.ts` and `saved-selection.ts`.
 - **Dependencies:** PLN-260, PLN-190.
 - **Acceptance:**
   - [ ] A look-ahead beyond the bound is refused, not clamped.
@@ -130,7 +130,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. Bui
 - **Data:** no new table.
 - **API and events:** `POST /api/exam-plans`. Events: `plan.horizon.refused` (`new`).
 - **UI:** exam plan setup with the horizon field and the two-number shortfall line.
-- **Repo placement:** `packages/core/src/exam-prep/limits.ts` (`new`).
+- **Repo placement:** `maxHorizonDays`, `maxPerDay` and `maxCards` in `packages/core/src/exam-prep/model.ts` and `packages/core/src/exam-prep/plan.ts`.
 - **Dependencies:** PLN-122, PLN-126.
 - **Acceptance:**
   - [ ] A horizon beyond 366 days is refused with the bound.

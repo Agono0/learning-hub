@@ -459,7 +459,7 @@ function OverviewTab({
                   type="button"
                   data-testid={`league-card-${l.slug}`}
                   onClick={() => onSelect(l.slug)}
-                  className={`w-full rounded-lg border p-3 text-left transition hover:border-indigo-500 ${
+                  className={`w-full rounded-lg border p-3 text-start transition hover:border-indigo-500 ${
                     selected === l.slug
                       ? 'border-indigo-500 bg-indigo-600/10'
                       : 'border-neutral-200 dark:border-neutral-700'
@@ -762,7 +762,7 @@ function StandingsTab({
                             onClick={() =>
                               setProfileHandle((cur) => (cur === s.handle ? null : s.handle))
                             }
-                            className={`flex w-full justify-between rounded px-1 py-0.5 text-left text-sm transition hover:bg-neutral-100 dark:hover:bg-neutral-800 ${
+                            className={`flex w-full justify-between rounded px-1 py-0.5 text-start text-sm transition hover:bg-neutral-100 dark:hover:bg-neutral-800 ${
                               profileHandle === s.handle ? 'bg-indigo-600/10' : ''
                             }`}
                           >
@@ -1360,23 +1360,23 @@ function DuelsTab({
         {stats.length > 0 && (
           <table className="mb-3 w-full text-xs" data-testid="duel-stats">
             <thead>
-              <tr className="text-left text-neutral-500">
-                <th className="py-1 pr-2 font-medium">player</th>
-                <th className="py-1 pr-2 font-medium">W-L-D</th>
-                <th className="py-1 pr-2 font-medium">win%</th>
-                <th className="py-1 pr-2 font-medium">accuracy</th>
+              <tr className="text-start text-neutral-500">
+                <th className="py-1 pe-2 font-medium">player</th>
+                <th className="py-1 pe-2 font-medium">W-L-D</th>
+                <th className="py-1 pe-2 font-medium">win%</th>
+                <th className="py-1 pe-2 font-medium">accuracy</th>
                 <th className="py-1 font-medium">streak</th>
               </tr>
             </thead>
             <tbody>
               {stats.map((st) => (
                 <tr key={st.handle} className="border-t border-neutral-100 dark:border-neutral-800">
-                  <td className="py-1 pr-2 font-medium">{st.handle}</td>
-                  <td className="py-1 pr-2">
+                  <td className="py-1 pe-2 font-medium">{st.handle}</td>
+                  <td className="py-1 pe-2">
                     {st.wins}-{st.losses}-{st.draws}
                   </td>
-                  <td className="py-1 pr-2">{Math.round(st.winRate * 100)}%</td>
-                  <td className="py-1 pr-2">{Math.round(st.avgAccuracy * 100)}%</td>
+                  <td className="py-1 pe-2">{Math.round(st.winRate * 100)}%</td>
+                  <td className="py-1 pe-2">{Math.round(st.avgAccuracy * 100)}%</td>
                   <td className="py-1">
                     {st.currentStreak > 0 ? `${st.currentStreak}W` : '—'} (best {st.bestStreak})
                   </td>

@@ -1,6 +1,6 @@
 # 08.95 Ambient focus: starting a session by voice
 
-Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/web/src/lib/audio-engine.ts` and `apps/web/src/lib/speech.ts`. The spoken end notice is AMB-9200; the chime on start is AMB-4500. This covers a session started by saying so.
+Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline read from `apps/web/src/lib/audio-engine.ts` and `apps/web/src/lib/speech.ts`. Corrected 2026-12-02: one baseline said no screen calls `listenForSpeech`, and two do; the negative is now the narrow one that is true. The spoken end notice is AMB-9200; the chime on start is AMB-4500. This covers a session started by saying so.
 
 ### AMB-9300 Saying a session length to start
 
@@ -83,7 +83,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] No recording kept.
 - **Test plan:** device check with the microphone refused and with recognition absent.
 - **Sources:** our design.
-- **Baseline:** `[ ]` `listenForSpeech` exists and no screen calls it, so no refusal path exists.
+- **Baseline:** `[ ]` `listenForSpeech` (`apps/web/src/lib/audio-engine.ts:80`) is called by two screens already - the review page at `apps/web/app/review/page.tsx:692` and `:827`, and the voice tutor at `apps/web/app/voice-tutor/page.tsx:185` - so listening is wired and the earlier line here that said no screen calls it was wrong. Neither screen starts or refuses a focus session, so the refusal path this entry describes still has nothing behind it.
 - **Arabic and RTL:** The line is translated.
 
 ### AMB-9303 A phrase heard wrong
