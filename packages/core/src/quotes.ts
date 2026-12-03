@@ -183,7 +183,7 @@ export function filterQuotes<T extends QuoteFilterable>(
     if (filter.favoritesOnly && !row.favorite) return false
     if (tag !== 'all' && !(row.tags ?? []).includes(tag)) return false
     if (language !== 'all' && (row.language ?? 'en') !== language) return false
-    if (search && `${row.text} ${row.author}`.toLowerCase().includes(search)) return false
+    if (search && !`${row.text} ${row.author}`.toLowerCase().includes(search)) return false
     return true
   })
 }
