@@ -142,7 +142,7 @@ export function CardiacCoherenceHUD({
               <span className="text-base font-bold text-white tracking-tight">
                 {Math.round(coherenceRatio * 100)}%
               </span>
-              <span className="text-[10px] uppercase font-semibold text-faint tracking-wider">
+              <span className="text-10 uppercase font-semibold text-faint tracking-wider">
                 Coherence
               </span>
             </div>

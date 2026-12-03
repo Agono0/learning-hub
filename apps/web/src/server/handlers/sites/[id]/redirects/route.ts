@@ -6,10 +6,19 @@
  * Every write goes through `planRename`, so a stored list is always one hop.
  */
 import { siteNavRepo, sitesRepo } from '@learning-hub/db'
-import { withRoute } from '@/lib/api'
+import { z } from 'zod'
+import { withRoute, readJson } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
 import { assertSiteWorkspace, guardSiteError, notFound, siteIdParam } from '../../guard'
 import { emitSiteEvent } from '../../events'
+
+const redirectSchema = z
+  .object({
+    fromPath: z.string().optional(),
+    toPath: z.string().optional(),
+    reason: z.string().optional(),
+  })
+  .passthrough()
 
 export const GET = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req)
@@ -26,7 +35,7 @@ export const POST = withRoute(async (req: Request) => {
   const site = sitesRepo.getSite(id)
   if (!site) return notFound()
   assertSiteWorkspace(principal, site.workspaceId)
-  const body = (await req.json()) as { fromPath?: string; toPath?: string; reason?: string }
+  const body = await readJson(req, redirectSchema)
   return guardSiteError(() => {
     const redirects = siteNavRepo.renameSitePath(id, {
       fromPath: body.fromPath ?? '',

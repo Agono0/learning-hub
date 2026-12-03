@@ -5,11 +5,14 @@ applies equally to humans.
 
 > **⚠️ OWNER RULE — NON-NEGOTIABLE FOR EVERY AGENT (see rules 14 & 17):**
 > locally you may ONLY run `npm run typecheck`, `npm run lint`, and
-> `npm run format:check`. NEVER run tests locally (`npm test`, `npm run check`,
-> `npm run test:e2e`) and NEVER build locally (`npm run build`, `app:build`,
-> `android:build`, `web:tauri`, `worker:deploy`). **All tests and all builds run
-> in CI/CD on GitHub only.** CI green is the only test gate. It tells you what this project is, the rules that
-> keep it from breaking, and the exact recipes for common changes. When this file
+> `npm run format:check`, and the tests for what you changed (`npm test`, or the
+> suite you touched). Never build locally (`npm run build`, `app:build`,
+> `android:build`, `web:tauri`, `worker:deploy`): builds have no local gate.
+> **CI has been paused on this repo since 2026-12-03**, so the local gate is the
+> gate until it comes back; when CI is re-enabled, CI green is the gate again.
+
+This file tells you what this project is, the rules that
+keep it from breaking, and the exact recipes for common changes. When this file
 > and your instincts disagree, this file wins; when this file and the code
 > disagree, the code wins — then fix this file in the same change.
 
@@ -81,19 +84,20 @@ scripts/              Build/dev tooling (new-feature, tauri-web, tauri-android�
 11. **Untrusted content never renders as HTML.** Use `<Markdown>` from `@/ui` (no raw HTML).
 12. **Never commit secrets or build output** — keystores, `.env`, `target/`, `.next*/` (see `.gitignore`).
 13. **Don't weaken tests to make them pass.** Fix the code, or explain in the PR why the test was wrong.
-14. **Autonomous push & zero breakage.** Always push changes autonomously without waiting for routine confirmation. Strictly verify before pushing with the LOCAL gate (rule 17): `npm run typecheck`, `npm run lint`, `npm run format:check`. Tests are NOT part of the local gate — they run in CI.
-15. **CI completion before merge.** Before merging any pull request, wait for all GitHub Actions CI checks to finish and verify that they succeed. Never merge while CI is running, failing, or cancelled.
-16. **Continuous pipelined productivity.** While CI runs, do not wait idly. Immediately advance to the next priority task, feature, or verification on the project in parallel.
-17. **No local builds, NO LOCAL TEST RUNS — ever (OWNER RULE, applies to every agent).**
-    Local verification is type check + lint + format check ONLY:
-    `npm run typecheck`, `npm run lint`, `npm run format:check`.
-    NEVER run locally: `npm test`, `npm run check` (it includes tests),
-    `npm run test:e2e`, `npm run build` (or `web:tauri`, `app:build`,
-    `android:build`, `worker:deploy`). ALL tests (unit, e2e) and ALL builds run
-    in CI/CD on GitHub — a green CI run is the only test and build gate. The
-    local pre-push gate is exactly: typecheck + lint + format:check green.
-    If a test suite is needed to reason about a change, read the test code;
-    do not execute it. Machines vary; CI is the arbiter.
+14. **Autonomous push & zero breakage.** Always push changes autonomously without waiting for routine confirmation. Strictly verify before pushing with the LOCAL gate (rule 17): `npm run typecheck`, `npm run lint`, `npm run format:check`, plus the tests for what you changed while CI is paused. When CI is re-enabled the tests go back to CI and the local gate is typecheck, lint and format again.
+15. **A green gate before merge.** While CI is paused (since 2026-12-03), merge only on a green local gate: the PR body carries typecheck, lint, format and test pass counts for its head commit, and a check that could not complete is reported as killed with the reason it died — killed is neither a pass nor a failure, so say which. When CI is re-enabled this rule returns to CI green before merge: wait for every GitHub Actions check on the head commit to finish and verify that it succeeded, and never merge while CI is running, failing or cancelled.
+16. **Continuous pipelined productivity.** While a check runs — CI while it is enabled, or a long local suite while it is paused — do not wait idly. Immediately advance to the next priority task, feature, or verification on the project in parallel.
+17. **The local gate while CI is paused (applies to every agent).**
+    CI has been paused on this repo since 2026-12-03, so the local gate is the
+    gate, and it includes the tests. It is: `npm run typecheck`, `npm run lint`,
+    `npm run format:check`, and the tests for what you changed — `npm test`, or
+    the workspace and file you touched. Run them before every push.
+    Never build locally: `npm run build`, `web:tauri`, `app:build`,
+    `android:build`, `worker:deploy` have no local gate and do not run on the
+    machine. A check that cannot complete on the machine is reported as killed,
+    with its peak and the reason: killed is not a pass and not a failure.
+    When CI is re-enabled the CI gate returns: typecheck, lint and format stay
+    local and the tests run in CI again.
 18. **Pull before push.** Other agents work on this repo concurrently. Before
     every push: `git fetch` origin, rebase/merge your branch onto
     `origin/main`, resolve any conflicts locally, and re-run the LOCAL
@@ -122,10 +126,10 @@ scripts/              Build/dev tooling (new-feature, tauri-web, tauri-android�
 | 11   | Untrusted content never raw HTML           | `<Markdown>` sanitizer from `@/ui` (ReactMarkdown with no dangerous HTML)                                         |
 | 12   | Never commit secrets                       | Pre-commit git hooks, `.gitignore`, secret-stripping in `backupAll`                                               |
 | 13   | Don't weaken tests to pass                 | CI pull request review & conventional commits                                                                     |
-| 14   | Autonomous push & zero breakage            | Local gate before push = `npm run typecheck` + `npm run lint` + `npm run format:check` (rule 17 — no local tests) |
-| 15   | CI completion before merge                 | Automated check via `gh pr checks` / `gh run watch` ensuring green status gate                                    |
-| 16   | Continuous pipelined productivity          | Overlap active development cycles while remote CI verifies previous PR batches                                    |
-| 17   | No local builds, no local test runs — ever | Pre-push gate = typecheck + lint + format:check ONLY; ALL tests + builds run in CI (GitHub Actions)               |
+| 14   | Autonomous push & zero breakage            | Local gate before push = `npm run typecheck` + `npm run lint` + `npm run format:check` + tests for what changed (rule 17, while CI is paused) |
+| 15   | A green gate before merge                  | Local gate green on the head commit while CI is paused; `gh pr checks` green once CI is re-enabled                                              |
+| 16   | Continuous pipelined productivity          | Overlap active development cycles while the pending PR's check runs, local or remote                                                            |
+| 17   | Local gate while CI is paused              | Pre-push gate = typecheck + lint + format:check + the tests for what changed; builds never run locally; CI takes the tests back when re-enabled   |
 | 18   | Pull before push                           | `git fetch` + rebase onto `origin/main` + re-verify before every push; no force-pushes                            |
 | 19   | Delete merged branches locally             | Post-merge local cleanup (`git branch -d`) after PR is merged on GitHub; never delete remote branch on GitHub     |
 
@@ -142,9 +146,9 @@ scripts/              Build/dev tooling (new-feature, tauri-web, tauri-android�
 6. **Commit atomically** with Conventional Commits (commitlint-enforced):
    `feat(core/curriculum): add LHCF slug validation` — one logical change per commit.
 7. **Pre-merge checklist:** `.github/pull_request_template.md`.
-8. **Autonomous push & verification:** Verify locally (`npm run typecheck`, `npm run lint`, `npm run format:check` — **never build locally, never run tests locally**, rule 17), then `git fetch` + rebase/merge onto `origin/main` (rule 18), push branch and open PR autonomously. Tests verify on CI.
-9. **Wait for CI green gate:** Verify remote GitHub Actions CI completion (`gh pr checks`) before merging. Never merge while CI is running or failing.
-10. **Pipelined productivity:** While remote CI executes on a pending PR, immediately begin the next task or feature in parallel.
+8. **Autonomous push & verification:** Verify locally (`npm run typecheck`, `npm run lint`, `npm run format:check`, and the tests for what changed — **never build locally**, rule 17), then `git fetch` + rebase/merge onto `origin/main` (rule 18), push branch and open PR autonomously. While CI is paused, the local run is what verifies the change; once CI is re-enabled, CI verifies it.
+9. **Green gate before merge:** While CI is paused, verify the local gate on the head commit and put its counts in the PR body, with any killed check named as killed. Once CI is re-enabled, verify remote GitHub Actions completion (`gh pr checks`) instead, and never merge while CI is running or failing.
+10. **Pipelined productivity:** While the pending PR's check runs — remote CI, or a long local suite while CI is paused — immediately begin the next task or feature in parallel.
 11. **Post-merge local cleanup:** After any branch is successfully merged on GitHub, switch to `main`, pull latest, and delete the branch locally (`git branch -d <branch>`) to conserve disk space (rule 19). Do not delete the branch on GitHub.
 
 ## 5. Recipes
@@ -226,17 +230,19 @@ and `docs/curriculum/`. New exercise type = schema + `grade()` in
 | Install                     | `npm install`                                                                                         |
 | Dev (web)                   | `npm run db:push && npm run db:seed && npm run dev`                                                   |
 | Typecheck / lint / format   | `npm run typecheck` · `npm run lint` · `npm run format:check` — THE local verification gate (rule 17) |
-| Unit tests (all workspaces) | `npm test` — **CI ONLY, never run locally** (rule 17)                                                 |
-| E2E                         | `npm run test:e2e` — **CI ONLY, never run locally** (rule 17)                                         |
+| Unit tests (all workspaces) | `npm test` — run locally while CI is paused (rule 17); CI runs them once it is re-enabled             |
+| E2E                         | `npm run test:e2e` — run locally while CI is paused (rule 17); CI runs it once it is re-enabled       |
 | Native web bundle           | `npm run web:tauri` (then `npm run preview:tauri` → :4173)                                            |
 | Windows app                 | `npm run app:dev` / `npm run app:build`                                                               |
 | Android                     | `npm run android:dev` / `npm run android:build`                                                       |
 | Scaffold a feature          | `npm run new:feature -- <name>`                                                                       |
 
-Before you say "done": typecheck, lint (0 errors), format:check — and for UI,
-re-read it against phone width. **No local builds and NO local test runs** (rule
-17): CI runs every test and every build — a green CI run is the only test gate.
-Report honestly what you did **not** verify.
+Before you say "done": typecheck, lint (0 errors), format:check, and the tests
+for what you changed — and for UI, re-read it against phone width. **Never build
+locally** (rule 17). While CI is paused the local gate is the gate, so a test you
+did not run is a gap you report; once CI is re-enabled, CI runs every test and
+every build and its green is the gate. Report honestly what you did **not**
+verify.
 
 ## 7. Where to learn more
 

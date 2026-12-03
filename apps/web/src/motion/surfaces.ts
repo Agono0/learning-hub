@@ -122,6 +122,16 @@ export const MOTION_SURFACES = {
     purpose: 'static',
     note: 'The reviews a card has had. A record to read, and animating it would make it look live.',
   },
+  'decks.presets': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Scheduling options and a reset preview must be read before a change is confirmed.',
+  },
+  'decks.reset': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'A destructive settings change shows the diff and waits for a confirm; motion here would rush a decision that should be read.',
+  },
   'decks.dailyGoal': {
     archetype: 'static',
     purpose: 'static',
@@ -152,10 +162,26 @@ export const MOTION_SURFACES = {
     purpose: 'static',
     note: 'A key table is read row by row; a reveal would move the combo the user is comparing.',
   },
+  'settings.device': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'A dense rule table a person reads row by row; motion would only delay the answer.',
+    reduced: 'instant',
+  },
   'databases.table': {
     archetype: 'static',
     purpose: 'static',
     note: 'Dense data grid. Only a removed row may collapse.',
+  },
+  'account.principal': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Two fields on a settings page: no entrance, no motion on a typing check. The availability line swaps text only.',
+  },
+  'principals.table': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'The members list: rows never animate. A state chip swaps colour in place; the Show removed toggle changes which rows exist, not how they move.',
   },
   'forms.timed-countdown': {
     archetype: 'static',
@@ -264,6 +290,16 @@ export const MOTION_SURFACES = {
     purpose: 'explain hierarchy',
     note: 'Hero storytelling: scroll-scrubbed, GPU-only, off under reduced motion and below the high tier.',
     tier: 'high-only',
+  },
+  'sites.publish-sheet': {
+    archetype: 'entrance',
+    purpose: 'explain hierarchy',
+    note: 'The publish sheet settles once with its sections (pages, databases, embeds, assets) so the owner reads the order.',
+  },
+  'sites.public-table': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'A public database table is dense data for a reader; it stays still like every table surface.',
   },
   'collab.presence-panel': {
     archetype: 'static',
@@ -555,6 +591,11 @@ export const MOTION_SURFACES = {
     archetype: 'static',
     purpose: 'static',
     note: 'Listing card: the hover lift is tactile press feedback on the control itself; no entrance motion.',
+  },
+  'approvals.bar': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'The review bar on a page: approve, reject and the comment box. A decision control, so nothing moves.',
   },
 } as const satisfies Record<string, MotionSurfaceSpec>
 

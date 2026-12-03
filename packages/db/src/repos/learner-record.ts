@@ -118,7 +118,11 @@ export function getCourseRecord(
     : []
   const cert =
     enrolment && enrolment.state !== 'requested'
-      ? db.select().from(certificates).where(eq(certificates.courseId, courseId)).all()[0]
+      ? db
+          .select()
+          .from(certificates)
+          .where(and(eq(certificates.courseId, courseId), eq(certificates.userId, userId)))
+          .all()[0]
       : undefined
   const roster = listTeachingRoster(courseId, db)
   const ended = accessEnd(enrolment, course, now)

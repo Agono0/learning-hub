@@ -102,7 +102,7 @@ export function PeerInstructionHUD({
               <span className="text-xs font-semibold uppercase tracking-wider text-secondary">
                 Peer Instruction Telemetry
               </span>
-              <span className="text-[10px] px-1.5 py-0.5 rounded bg-neutral-100 dark:bg-(--hub-panel-2) text-secondary font-mono">
+              <span className="text-10 px-1.5 py-0.5 rounded bg-neutral-100 dark:bg-(--hub-panel-2) text-secondary font-mono">
                 Mazur-Smith Engine
               </span>
             </div>
@@ -136,9 +136,9 @@ export function PeerInstructionHUD({
             <span className="text-xl font-bold font-mono text-strong">
               {metrics.hakeNormalizedGain.toFixed(2)}
             </span>
-            <span className="text-[11px] text-secondary">normalized</span>
+            <span className="text-11 text-secondary">normalized</span>
           </div>
-          <p className="text-[10px] text-tertiary line-clamp-2">(post - pre) / (100 - pre)</p>
+          <p className="text-10 text-tertiary line-clamp-2">(post - pre) / (100 - pre)</p>
         </div>
 
         {/* Mazur Polarization Index (PI) */}
@@ -151,9 +151,9 @@ export function PeerInstructionHUD({
             <span className="text-xl font-bold font-mono text-ac-text dark:text-indigo-400">
               {`${(metrics.mazurPolarizationIndex * 100).toFixed(0)}%`}
             </span>
-            <span className="text-[11px] text-secondary">entropy</span>
+            <span className="text-11 text-secondary">entropy</span>
           </div>
-          <p className="text-[10px] text-tertiary line-clamp-2">Cognitive spread across choices</p>
+          <p className="text-10 text-tertiary line-clamp-2">Cognitive spread across choices</p>
         </div>
 
         {/* Peer Discussion Convergence (DCR) */}
@@ -166,9 +166,9 @@ export function PeerInstructionHUD({
             <span className="text-xl font-bold font-mono text-strong">
               {`${(metrics.peerDiscussionConvergence * 100).toFixed(0)}%`}
             </span>
-            <span className="text-[11px] text-secondary">consensus</span>
+            <span className="text-11 text-secondary">consensus</span>
           </div>
-          <p className="text-[10px] text-tertiary line-clamp-2">Paired resolution rate</p>
+          <p className="text-10 text-tertiary line-clamp-2">Paired resolution rate</p>
         </div>
 
         {/* Isomorphic Transfer Score (Q2) */}
@@ -181,9 +181,9 @@ export function PeerInstructionHUD({
             <span className="text-xl font-bold font-mono text-status-info-text dark:text-status-info-text">
               {`${metrics.isomorphicTransferScore}%`}
             </span>
-            <span className="text-[11px] text-secondary">isomorphic</span>
+            <span className="text-11 text-secondary">isomorphic</span>
           </div>
-          <p className="text-[10px] text-tertiary line-clamp-2">Novel context invariance</p>
+          <p className="text-10 text-tertiary line-clamp-2">Novel context invariance</p>
         </div>
       </div>
 
@@ -198,7 +198,7 @@ export function PeerInstructionHUD({
             <span className="font-mono font-semibold text-strong">
               ⟨g⟩ = {metrics.hakeNormalizedGain.toFixed(2)}
             </span>
-            <span className="text-[11px] text-tertiary">
+            <span className="text-11 text-tertiary">
               {metrics.smithLearningVerification
                 ? '(Smith 2009: Verified Schema Restructuring)'
                 : '(Awaiting Transfer Verification)'}
@@ -215,7 +215,7 @@ export function PeerInstructionHUD({
           <span>Peer Instruction Diagnostic</span>
         </div>
         <p className="text-secondary leading-relaxed">{metrics.qualitativeSummary}</p>
-        <p className="text-tertiary text-[11px]">
+        <p className="text-tertiary text-11">
           <strong className="text-secondary">Instructional Guidance: </strong>
           {metrics.pedagogicalAdvice}
         </p>

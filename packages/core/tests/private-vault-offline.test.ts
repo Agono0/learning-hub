@@ -37,7 +37,6 @@ import {
   epochRefusalTemplate,
   errorCopy,
   featureState,
-  firstUnlockNeedsService,
   healthCacheFresh,
   incompleteMessage,
   keyStateFetchedBeforeReplay,
@@ -51,9 +50,7 @@ import {
   promisesRecoveryTime,
   refusalIsNetworkProblem,
   registrationKey,
-  remoteOnlyRow,
   restartPlan,
-  resumeFrom,
   resumeOrder,
   retriesRegistration,
   retryDelayMs,
@@ -61,7 +58,6 @@ import {
   rotationBlockedRow,
   scriptFirstLine,
   sharedItemMarker,
-  shortCode,
   showsSummary,
   spinnerNeedsMessage,
   statusLine,
@@ -77,6 +73,11 @@ import {
   type SupportBundleFacts,
   type WaitingAction,
 } from '../src/private-vault'
+// These four the barrel resolves to the modules that had the names on main first; this suite
+// exercises this lane's own versions, so it imports them from the lane's modules directly.
+import { remoteOnlyRow, firstUnlockNeedsService } from '../src/private-vault/offline-state'
+import { resumeFrom } from '../src/private-vault/resume'
+import { shortCode } from '../src/private-vault/support-bundle'
 
 const T0 = 1_700_000_000_000
 const MINUTE = 60_000

@@ -27,6 +27,8 @@ import {
 } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { PublishPreviewPanel, type PublishPreviewFacts } from './PublishPreviewPanel'
+import { ExportMetaPanel, type ExportFacts } from './ExportMetaPanel'
+import { GrayscalePanel, type GrayscaleFacts } from './GrayscalePanel'
 
 type T = (key: string, params?: Record<string, string | number>) => string
 
@@ -81,6 +83,9 @@ export function DesignEditor({ t }: { t: T }) {
   const [shareText, setShareText] = useState('')
   const [preview, setPreview] = useState<PublishPreviewFacts | null>(null)
   const [previewing, setPreviewing] = useState(false)
+  const [exportFacts, setExportFacts] = useState<ExportFacts | null>(null)
+  const [grayOn, setGrayOn] = useState(false)
+  const [grayFacts, setGrayFacts] = useState<GrayscaleFacts | null>(null)
   const [confirmed, setConfirmed] = useState(false)
   const dirty = useRef(false)
 
@@ -103,6 +108,22 @@ export function DesignEditor({ t }: { t: T }) {
     }, 250)
     return () => clearTimeout(id)
   }, [doc])
+
+  // The grayscale check runs on the server against the derived tokens, and only while the toggle
+  // is on: a check nobody asked for should not be in the edit loop.
+  useEffect(() => {
+    if (!doc || !grayOn) return
+    const id = setTimeout(async () => {
+      try {
+        setGrayFacts(
+          await apiSend<GrayscaleFacts>('/api/designs', 'POST', { action: 'grayscale', doc }),
+        )
+      } catch {
+        setGrayFacts(null)
+      }
+    }, 250)
+    return () => clearTimeout(id)
+  }, [doc, grayOn])
 
   const taken = useMemo(
     () => [...(list?.builtins ?? []), ...(list?.designs ?? [])].map((d) => d.id),
@@ -219,11 +240,16 @@ export function DesignEditor({ t }: { t: T }) {
 
   async function share() {
     if (!saved) return
-    const res = await apiSend<{ shareString: string | null }>('/api/designs', 'POST', {
-      action: 'export',
-      id: saved,
-    })
+    const res = await apiSend<ExportFacts & { shareString: string | null }>(
+      '/api/designs',
+      'POST',
+      {
+        action: 'export',
+        id: saved,
+      },
+    )
     setShareText(res.shareString ?? '')
+    setExportFacts(res)
   }
 
   async function doImport() {
@@ -578,6 +604,18 @@ export function DesignEditor({ t }: { t: T }) {
               onFocus={(e) => e.currentTarget.select()}
             />
           )}
+
+          <GrayscalePanel
+            t={t}
+            facts={grayFacts}
+            on={grayOn}
+            onToggle={(next) => {
+              setGrayOn(next)
+              if (!next) setGrayFacts(null)
+            }}
+          />
+
+          <ExportMetaPanel t={t} facts={exportFacts} />
         </Panel>
       )}
     </div>

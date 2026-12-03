@@ -834,6 +834,7 @@ export const cognitiveTools: RegisteredTool[] = [
             .max(100)
             .default([]),
         })
+        .strict()
         .optional()
         .describe('Session state to evaluate; omit to list suites'),
       exportCards: z.boolean().default(false),
