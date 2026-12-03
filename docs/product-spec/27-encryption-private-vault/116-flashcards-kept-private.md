@@ -29,7 +29,7 @@ A learner may keep a deck private. These entries say how a private deck is store
   - [ ] The size limit is stated.
 - **Test plan:** a plain test, a sync test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` has DEFAULT_PBKDF2_ITERATIONS at 210,000 and AES-256-GCM, and nothing else here exists.
+- **Baseline:** `[~]` decks and cards already exist, unencrypted: `decks` (`packages/db/src/schema.ts:112`) and `cards` (196), with `packages/core/src/cards.ts` and `packages/core/src/decks/` behind them. That covers a deck with its cards and review history; the entry adds per-deck key material so the deck's content is unreadable without it. `packages/core/src/vault/cards.ts` is absent.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1125 Review scheduling without the server
@@ -57,7 +57,7 @@ A learner may keep a deck private. These entries say how a private deck is store
   - [ ] The study limit is stated.
 - **Test plan:** a lock test, a reminder test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` review scheduling already runs on the device: `reviewCard` (`packages/core/src/fsrs.ts:208`), `calculateRetrievability` (78) and the FSRS-6 defaults at 61 and 67, plus `packages/core/src/review.ts` and `packages/core/src/fsrs-optimizer.ts`. That covers due-card computation from local history, and nothing about performance is sent today because the scheduler is local; the entry adds encrypted history as its input and states that nothing leaves the device. `packages/core/src/vault/cards.ts` is absent.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1126 Sharing a deck
@@ -85,7 +85,7 @@ A learner may keep a deck private. These entries say how a private deck is store
   - [ ] The keep limit is stated.
 - **Test plan:** a copy test, a history test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` deck sharing exists as a plaintext copy: `packages/core/src/shared-decks.ts` and `packages/core/src/shared-decks/`. That covers copy-sharing a deck; the entry adds a live shared deck under wrapped keys and the choice between the two. No vault deck module exists.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1127 Images and audio on cards
@@ -113,7 +113,7 @@ A learner may keep a deck private. These entries say how a private deck is store
   - [ ] The memory limit is stated.
 - **Test plan:** a cache test, a size test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no media on a card. The only attachment store in the tree is the workspace file store served by `apps/web/src/server/handlers/vault/files/[id]/route.ts:15`, which returns the stored bytes as they are. Size caps do exist elsewhere and are the precedent for the 10 MB figure: `DIAGNOSTICS_BUNDLE_MAX_BYTES` at `packages/core/src/platform-recovery/index.ts:100` (25 MB) and `BUNDLE_MAX_BYTES` at `packages/core/src/curriculum/lhcf/bundle.ts:34` (20 MB). No card-media cap exists, so 10 MB is a new number.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1128 Importing a deck
@@ -141,7 +141,7 @@ A learner may keep a deck private. These entries say how a private deck is store
   - [ ] The source limit is stated.
 - **Test plan:** an import test, a size test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` an import pipeline exists for other content: `packages/core/src/import.ts`, with its dry run at `packages/core/src/import/dryrun` (imported at `packages/core/src/import.ts:14`). That covers importing into notes and pages, not decks; the entry adds a deck import and the clearing of the plain temporary file. The import caps that exist are per format, not per deck: `DEFAULT_PACKET_MAX_BYTES` at `packages/core/src/curriculum/authoring/packet.ts:44` (3 MB) and `APKG_META_MAX_BYTES` at `packages/core/src/anki.ts:704` (4 KB), so the 50 MB refusal is a new number.
 - **Arabic and RTL:** The import supports Arabic text and tags.
 
 ### ENC-1129 A public deck made from a private one
@@ -169,7 +169,7 @@ A learner may keep a deck private. These entries say how a private deck is store
   - [ ] The link limit is stated.
 - **Test plan:** a publish test, a key test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` publishing a deck exists only as the plaintext copy path (`packages/core/src/shared-decks.ts`); nothing copies a private deck to a public one, because no private deck exists.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1130 Statistics
@@ -197,7 +197,7 @@ A learner may keep a deck private. These entries say how a private deck is store
   - [ ] The study limit is stated.
 - **Test plan:** a summary test, a preview test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[~]` study statistics already exist: `studyDays` (`packages/db/src/schema.ts:7089`), `studyCoinLedger` (2101) and `studyPlans` (1607). They cover per-day study counts, coins and plans and are computed locally; the entry adds statistics over an encrypted deck and a learner-chosen summary share.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1131 What this cannot promise
@@ -227,5 +227,5 @@ A learner may keep a deck private. These entries say how a private deck is store
   - [ ] Arabic is reviewed.
 - **Test plan:** a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no limits text for this area.
 - **Arabic and RTL:** The limits text is Arabic.

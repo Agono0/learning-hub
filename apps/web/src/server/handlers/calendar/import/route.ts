@@ -1,5 +1,6 @@
 import { z } from 'zod'
 import { parseCalendarResponseBody } from '@learning-hub/core/ics'
+import { buildFeedImportReport } from '@learning-hub/core'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { boundedFetchText, BoundedFetchError } from '@/server/bounded-fetch'
 import { requirePrincipal } from '@/lib/auth'
@@ -68,6 +69,9 @@ export const POST = withRoute(async (req: Request) => {
     events: parsed.events,
     todos: parsed.todos,
     counts: { events: parsed.events.length, todos: parsed.todos.length },
+    // ICL-001: the report names what arrived, what was cancelled and every
+    // feature the importer listed instead of applying (repeats, attendees).
+    report: buildFeedImportReport(text, parsed),
     fetchedAt: new Date().toISOString(),
   })
 })
