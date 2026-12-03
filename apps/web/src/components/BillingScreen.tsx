@@ -179,7 +179,7 @@ export function BillingScreen() {
     return (
       <div className="space-y-4">
         <PageHeader title={t('billing.title')} subtitle={t('billing.subtitle')} />
-        <EmptyState title={t('billing.owner-only')} description={t('billing.subtitle')} />
+        <EmptyState title={t('billing.owner-only')} />
       </div>
     )
   }
@@ -374,7 +374,7 @@ export function BillingScreen() {
         />
       ) : (
         <Panel className="overflow-x-auto">
-          <table className="w-full text-sm">
+          <table className="w-full min-w-[34rem] text-sm">
             <thead>
               <tr className="text-start text-neutral-500">
                 <th scope="col" className="py-1 text-start">
