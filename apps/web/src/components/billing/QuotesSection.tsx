@@ -10,7 +10,10 @@
  */
 import { useCallback, useEffect, useState } from 'react'
 import { createTranslator } from '@learning-hub/core'
-import { Badge, Button, Callout, EmptyState, SelectField, Skeleton, TextField } from '@/ui'
+import { Badge, Callout, EmptyState, Skeleton } from '@/ui/Feedback'
+import { Button } from '@/ui/Button'
+import { SelectField, TextField } from '@/ui/Field'
+import { formatAppDate } from '@/lib/format'
 import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useBillingWorkspace } from './useBillingWorkspace'
@@ -28,6 +31,19 @@ interface QuoteRow {
   expiresOn: string
   state: 'open' | 'expired' | 'accepted'
   statement: string
+}
+
+/**
+ * A quote's day is stored as a day key (`2026-03-15`), and printed as the reader's own date. Printing
+ * the key is what a raw ISO string looks like on the screen: 2026-03-15 instead of Mar 15, 2026.
+ */
+function quoteDay(key: string): string {
+  const when = key.includes('T') ? new Date(key) : new Date(`${key}T00:00:00`)
+  return formatAppDate(when, {
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
+  })
 }
 
 export function QuotesSection({ locale: fixedLocale }: { locale?: string }) {
@@ -115,10 +131,10 @@ export function QuotesSection({ locale: fixedLocale }: { locale?: string }) {
                 <Badge tone={q.state === 'open' ? 'success' : 'neutral'}>{q.state}</Badge>
                 <span className="font-medium text-strong">{q.number}</span>
                 <span className="text-xs text-tertiary">
-                  {t('billing.c5b.quotes.expires')}: {q.expiresOn}
+                  {t('billing.c5b.quotes.expires')}: {quoteDay(q.expiresOn)}
                 </span>
                 <span className="text-xs text-tertiary">
-                  {t('billing.c5b.quotes.pricedOn')}: {q.pricedOn}
+                  {t('billing.c5b.quotes.pricedOn')}: {quoteDay(q.pricedOn)}
                 </span>
               </div>
               <p className="mt-1 text-secondary">
