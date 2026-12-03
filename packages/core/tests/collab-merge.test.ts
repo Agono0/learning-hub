@@ -58,6 +58,52 @@ function offlineRun(seed: number, scale = 1) {
   return { a, b }
 }
 
+/**
+ * The same shape as `offlineRun`, with three replicas instead of two (COL-010 acceptance: convergence
+ * "with two and three clients"). Three is not two plus one: with three, a block can be deleted by one
+ * replica while the other two are editing it, and two replicas can insert at the same anchor while the
+ * third moves the block between them - the cases a pairwise test cannot produce.
+ */
+function offlineRunThree(seed: number, scale = 1) {
+  const rand = rng(seed)
+  const base = new PageDoc('base')
+  const nBlocks = 20
+  for (let i = 0; i < nBlocks; i += 1) {
+    base.insertBlock(i, `b${i}`)
+    base.insertText(`b${i}`, 0, 'مرحبا hello')
+  }
+  const docs = ['A', 'B', 'C'].map((id) => {
+    const d = new PageDoc(id)
+    d.merge(base.log)
+    return d
+  })
+  for (let step = 0; step < 300 * scale; step += 1) {
+    const d = docs[step % 3]!
+    const ids = d.blockIds()
+    if (ids.length === 0) break
+    const id = ids[Math.floor(rand() * ids.length)]!
+    const len = d.textOf(id).length
+    if (rand() < 0.7 || len < 3) {
+      d.insertText(id, Math.floor(rand() * (len + 1)), ALPHABET[Math.floor(rand() * ALPHABET.length)]!)
+    } else d.deleteText(id, Math.floor(rand() * (len - 1)), 1 + Math.floor(rand() * 2))
+  }
+  for (let m = 0; m < 30 * scale; m += 1) {
+    const d = docs[m % 3]!
+    const n = d.blockIds().length
+    d.moveBlock(Math.floor(rand() * n), Math.floor(rand() * n))
+  }
+  for (let k = 0; k < 8 * scale; k += 1) {
+    // One replica deletes a block the other two are still editing.
+    const deleter = docs[k % 3]!
+    const victim = deleter.blockIds()[Math.floor(rand() * deleter.blockIds().length)]!
+    deleter.deleteBlock(deleter.blockIds().indexOf(victim))
+    for (const other of docs) if (other !== deleter && other.blockIds().includes(victim)) {
+      other.insertText(victim, 0, 'x')
+    }
+  }
+  return docs
+}
+
 describe('Rga', () => {
   it('orders concurrent inserts after the same element by id, higher first', () => {
     const x = new Rga<string>()
@@ -123,6 +169,35 @@ describe('PageDoc', () => {
       expect(a.toJSON(), `seed ${seed}`).toBe(b.toJSON())
       expect(a.pendingCount).toBe(0)
       expect(b.pendingCount).toBe(0)
+    }
+  })
+
+  it('converges with three clients: 300 edits, 30 moves, 8 delete/edit races (100 runs)', () => {
+    for (let seed = 1; seed <= 100; seed += 1) {
+      const docs = offlineRunThree(seed)
+      // Every replica's operations, delivered to a fresh document in three different orders: the union
+      // has to produce one state whatever order it arrives in.
+      const all = docs.flatMap((d) => [...d.log])
+      const orders = [
+        all,
+        [...all].reverse(),
+        [...all.slice(all.length >> 1), ...all.slice(0, all.length >> 1)],
+      ]
+      const states = orders.map((order) => {
+        const fresh = new PageDoc('ref')
+        fresh.merge(order)
+        return fresh
+      })
+      const first = states[0]!.toJSON()
+      for (const state of states) {
+        expect(state.toJSON(), `seed ${seed}`).toBe(first)
+        expect(state.pendingCount).toBe(0)
+      }
+      // And each replica, told about the other two, agrees with that state.
+      for (const d of docs) {
+        d.merge(all)
+        expect(d.toJSON(), `replica ${d.id} seed ${seed}`).toBe(first)
+      }
     }
   })
 
