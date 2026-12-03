@@ -26,6 +26,7 @@ describe('device report shape', () => {
   it('covers every part of the device and never loses a row', () => {
     const sections = buildDeviceReport(snapshot())
     expect(sections.map((section) => section.id)).toEqual([
+      'connection',
       'layout',
       'motion',
       'input',
