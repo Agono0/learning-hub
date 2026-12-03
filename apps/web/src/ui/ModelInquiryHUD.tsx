@@ -93,7 +93,7 @@ export function ModelInquiryHUD({
         </div>
 
         {/* Clement 4-Phase Progress Cycle */}
-        <div className="pt-2 border-t border-[var(--border-subtle)]">
+        <div className="pt-2 border-t border-[var(--hub-border)]">
           <div className="text-xs font-semibold text-tertiary uppercase tracking-wider mb-2">
             Clement Model Construction Cycle (Clement 2008)
           </div>
@@ -106,7 +106,7 @@ export function ModelInquiryHUD({
                   className={`p-2.5 rounded-lg border transition-colors ${
                     isCurrent
                       ? 'border-indigo-500/50 bg-indigo-500/10 text-strong'
-                      : 'border-[var(--border-subtle)] bg-[var(--bg-subtle)]/50 text-secondary'
+                      : 'border-[var(--hub-border)] bg-[var(--hub-sunken)]/50 text-secondary'
                   }`}
                 >
                   <div className="text-xs font-medium">{phase.title}</div>
@@ -120,7 +120,7 @@ export function ModelInquiryHUD({
         {/* 4 Quantitative Dimensions */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-2">
           {/* 1. Extreme Case Diagnostic */}
-          <div className="p-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-1.5">
+          <div className="p-3 rounded-lg border border-[var(--hub-border)] bg-[var(--hub-panel)] space-y-1.5">
             <div className="flex items-center justify-between text-xs font-medium text-secondary">
               <span className="flex items-center gap-1.5">
                 <Maximize2 className="h-3.5 w-3.5 text-amber-500" />
@@ -133,7 +133,7 @@ export function ModelInquiryHUD({
           </div>
 
           {/* 2. Simulative Animation Fidelity */}
-          <div className="p-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-1.5">
+          <div className="p-3 rounded-lg border border-[var(--hub-border)] bg-[var(--hub-panel)] space-y-1.5">
             <div className="flex items-center justify-between text-xs font-medium text-secondary">
               <span className="flex items-center gap-1.5">
                 <PlayCircle className="h-3.5 w-3.5 text-sky-500" />
@@ -146,7 +146,7 @@ export function ModelInquiryHUD({
           </div>
 
           {/* 3. Bridging Analogy */}
-          <div className="p-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-1.5">
+          <div className="p-3 rounded-lg border border-[var(--hub-border)] bg-[var(--hub-panel)] space-y-1.5">
             <div className="flex items-center justify-between text-xs font-medium text-secondary">
               <span className="flex items-center gap-1.5">
                 <GitBranch className="h-3.5 w-3.5 text-purple-500" />
@@ -159,7 +159,7 @@ export function ModelInquiryHUD({
           </div>
 
           {/* 4. Model Modification */}
-          <div className="p-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-1.5">
+          <div className="p-3 rounded-lg border border-[var(--hub-border)] bg-[var(--hub-panel)] space-y-1.5">
             <div className="flex items-center justify-between text-xs font-medium text-secondary">
               <span className="flex items-center gap-1.5">
                 <TrendingUp className="h-3.5 w-3.5 text-emerald-500" />
@@ -173,7 +173,7 @@ export function ModelInquiryHUD({
         </div>
 
         {/* Qualitative Maturity Summary */}
-        <div className="p-3 rounded-lg bg-[var(--bg-subtle)] border border-[var(--border-subtle)] text-xs text-secondary leading-relaxed">
+        <div className="p-3 rounded-lg bg-[var(--hub-sunken)] border border-[var(--hub-border)] text-xs text-secondary leading-relaxed">
           <span className="font-semibold text-strong">Diagnostic Profile: </span>
           {maturity.description}
         </div>

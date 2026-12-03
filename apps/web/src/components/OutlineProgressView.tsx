@@ -34,14 +34,14 @@ export function OutlineProgressView({
               })}
         </p>
         <div
-          className="h-2 w-full overflow-hidden rounded bg-[var(--bg-subtle)]"
+          className="h-2 w-full overflow-hidden rounded bg-[var(--hub-sunken)]"
           role="progressbar"
           aria-valuenow={progress.percent ?? 0}
           aria-valuemin={0}
           aria-valuemax={100}
         >
           <div
-            className="h-full bg-[var(--accent)]"
+            className="h-full bg-[var(--ac-strong)]"
             style={{ width: `${progress.percent ?? 0}%` }}
           />
         </div>
@@ -90,9 +90,9 @@ export function OutlineProgressView({
                     })}
               </span>
             </div>
-            <div className="mt-1 h-1 w-full overflow-hidden rounded bg-[var(--bg-subtle)]">
+            <div className="mt-1 h-1 w-full overflow-hidden rounded bg-[var(--hub-sunken)]">
               <div
-                className="h-full bg-[var(--accent)]"
+                className="h-full bg-[var(--ac-strong)]"
                 style={{ width: `${module.percent ?? 0}%` }}
               />
             </div>

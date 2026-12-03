@@ -38,21 +38,21 @@ export function CachedReadsSection() {
   }, [refresh])
 
   return (
-    <div className="rounded-2xl border border-neutral-200 dark:border-(--hub-border) bg-[var(--surface)] p-4">
+    <div className="rounded-2xl border border-neutral-200 dark:border-(--hub-border) bg-[var(--hub-panel)] p-4">
       <SectionHeader title="Saved answers" />
-      <p className="mt-1 text-sm text-[var(--muted)]">
+      <p className="mt-1 text-sm text-[var(--text-tertiary)]">
         The last answer from each screen, kept so a screen can still show something when the server
         cannot be reached. Anything older than a day is dropped on its own.
       </p>
       {rows.length === 0 ? (
-        <p className="mt-2 text-sm text-[var(--muted)]">Nothing saved yet.</p>
+        <p className="mt-2 text-sm text-[var(--text-tertiary)]">Nothing saved yet.</p>
       ) : (
         <>
           <ul className="mt-3 space-y-1 text-sm">
             {rows.map((row) => (
               <li key={row.path} className="flex items-center justify-between gap-3">
                 <span className="font-mono text-xs">{label(row.path)}</span>
-                <span className="text-[var(--muted)]">
+                <span className="text-[var(--text-tertiary)]">
                   {describeCacheAge(row.ageMs)}
                   {row.stale ? ' · old' : ''}
                 </span>

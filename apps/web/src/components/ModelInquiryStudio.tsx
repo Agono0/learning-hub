@@ -218,7 +218,7 @@ export function ModelInquiryStudio() {
               const found = getGedankenScenario(e.target.value)
               if (found) handleSelectScenario(found)
             }}
-            className="px-3 py-2 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-surface)] text-sm font-semibold text-strong focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
+            className="px-3 py-2 rounded-lg border border-[var(--hub-border)] bg-[var(--hub-panel)] text-sm font-semibold text-strong focus:outline-none focus:ring-2 focus:ring-indigo-500/40"
           >
             {GEDANKEN_SCENARIOS.map((s) => (
               <option key={s.id} value={s.id}>
@@ -263,7 +263,7 @@ export function ModelInquiryStudio() {
       )}
 
       {/* 4-Phase Interactive Tabs */}
-      <div className="flex items-center gap-2 border-b border-[var(--border-subtle)] pb-2 overflow-x-auto">
+      <div className="flex items-center gap-2 border-b border-[var(--hub-border)] pb-2 overflow-x-auto">
         <button
           onClick={() => setActivePhase('initial_model')}
           className={`px-4 py-2 rounded-lg text-sm font-semibold transition-colors flex items-center gap-2 whitespace-nowrap ${
@@ -330,7 +330,7 @@ export function ModelInquiryStudio() {
               {activeScenario.initialModelAssumptions.map((assumption, idx) => (
                 <div
                   key={idx}
-                  className="p-3 rounded-lg border border-[var(--border-subtle)] bg-[var(--bg-subtle)] text-xs text-secondary flex items-start gap-2.5"
+                  className="p-3 rounded-lg border border-[var(--hub-border)] bg-[var(--hub-sunken)] text-xs text-secondary flex items-start gap-2.5"
                 >
                   <span className="font-bold text-tertiary">#{idx + 1}</span>
                   <span>{assumption}</span>
@@ -404,7 +404,7 @@ export function ModelInquiryStudio() {
                     className={`p-4 rounded-xl border cursor-pointer transition-all ${
                       isSelected
                         ? 'border-indigo-500 bg-indigo-500/10 shadow-sm'
-                        : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-indigo-500/50'
+                        : 'border-[var(--hub-border)] bg-[var(--hub-panel)] hover:border-indigo-500/50'
                     }`}
                   >
                     <div className="flex items-center justify-between">
@@ -544,7 +544,7 @@ export function ModelInquiryStudio() {
               {activeScenario.simulativeSteps.map((step, idx) => (
                 <div
                   key={step.id}
-                  className="p-3.5 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-2"
+                  className="p-3.5 rounded-xl border border-[var(--hub-border)] bg-[var(--hub-panel)] space-y-2"
                 >
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-ac-text flex items-center gap-1.5">
@@ -564,11 +564,11 @@ export function ModelInquiryStudio() {
                   <div className="text-xs font-semibold text-strong">{step.action}</div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px] pt-1">
-                    <div className="p-2 rounded bg-[var(--bg-subtle)] text-secondary">
+                    <div className="p-2 rounded bg-[var(--hub-sunken)] text-secondary">
                       <span className="font-semibold text-tertiary">Causal Mechanism: </span>
                       {step.causalMechanism}
                     </div>
-                    <div className="p-2 rounded bg-[var(--bg-subtle)] text-secondary">
+                    <div className="p-2 rounded bg-[var(--hub-sunken)] text-secondary">
                       <span className="font-semibold text-tertiary">Expected Observation: </span>
                       {step.expectedObservation}
                     </div>
@@ -642,7 +642,7 @@ export function ModelInquiryStudio() {
                     className={`p-4 rounded-xl border cursor-pointer transition-all space-y-3 ${
                       isSelected
                         ? 'border-purple-500 bg-purple-500/10'
-                        : 'border-[var(--border-subtle)] bg-[var(--bg-surface)] hover:border-purple-500/40'
+                        : 'border-[var(--hub-border)] bg-[var(--hub-panel)] hover:border-purple-500/40'
                     }`}
                   >
                     <div className="flex items-center justify-between">
@@ -651,7 +651,7 @@ export function ModelInquiryStudio() {
                     </div>
 
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
-                      <div className="p-2.5 rounded-lg bg-[var(--bg-subtle)] space-y-1">
+                      <div className="p-2.5 rounded-lg bg-[var(--hub-sunken)] space-y-1">
                         <div className="text-[10px] uppercase font-bold text-tertiary">
                           Anchor Intuition
                         </div>
@@ -667,7 +667,7 @@ export function ModelInquiryStudio() {
                           {bridge.intermediateBridge}
                         </div>
                       </div>
-                      <div className="p-2.5 rounded-lg bg-[var(--bg-subtle)] space-y-1">
+                      <div className="p-2.5 rounded-lg bg-[var(--hub-sunken)] space-y-1">
                         <div className="text-[10px] uppercase font-bold text-tertiary">
                           Target System
                         </div>
@@ -675,7 +675,7 @@ export function ModelInquiryStudio() {
                       </div>
                     </div>
 
-                    <div className="p-2.5 rounded-lg bg-[var(--bg-surface)] border border-[var(--border-subtle)] text-xs text-secondary">
+                    <div className="p-2.5 rounded-lg bg-[var(--hub-panel)] border border-[var(--hub-border)] text-xs text-secondary">
                       <span className="font-semibold text-strong">
                         Resolving Structural Insight:{' '}
                       </span>
@@ -715,7 +715,7 @@ export function ModelInquiryStudio() {
                 {activeScenario.canonicalResolution.keyPrinciples.map((prin, i) => (
                   <div
                     key={i}
-                    className="p-2.5 rounded-lg bg-[var(--bg-subtle)] border border-[var(--border-subtle)] text-xs text-secondary flex items-start gap-2"
+                    className="p-2.5 rounded-lg bg-[var(--hub-sunken)] border border-[var(--hub-border)] text-xs text-secondary flex items-start gap-2"
                   >
                     <CheckCircle2 className="h-4 w-4 text-emerald-500 shrink-0 mt-0.5" />
                     <span>{prin}</span>
@@ -775,7 +775,7 @@ export function ModelInquiryStudio() {
                 {generatedDeck.map((card) => (
                   <div
                     key={card.id}
-                    className="p-4 rounded-xl border border-[var(--border-subtle)] bg-[var(--bg-surface)] space-y-2.5"
+                    className="p-4 rounded-xl border border-[var(--hub-border)] bg-[var(--hub-panel)] space-y-2.5"
                   >
                     <div className="flex items-center justify-between text-[11px] text-tertiary">
                       <span className="font-mono">{card.id}</span>
@@ -786,7 +786,7 @@ export function ModelInquiryStudio() {
 
                     <div className="text-xs font-semibold text-strong">{card.front}</div>
 
-                    <div className="p-2.5 rounded bg-[var(--bg-subtle)] text-xs text-secondary leading-relaxed border border-[var(--border-subtle)]">
+                    <div className="p-2.5 rounded bg-[var(--hub-sunken)] text-xs text-secondary leading-relaxed border border-[var(--hub-border)]">
                       {card.back}
                     </div>
 
@@ -794,7 +794,7 @@ export function ModelInquiryStudio() {
                       {card.tags.map((tag) => (
                         <span
                           key={tag}
-                          className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-[var(--bg-subtle)] text-tertiary"
+                          className="px-1.5 py-0.5 rounded text-[10px] font-medium bg-[var(--hub-sunken)] text-tertiary"
                         >
                           #{tag}
                         </span>
