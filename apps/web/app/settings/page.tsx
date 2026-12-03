@@ -133,7 +133,14 @@ import { CalendarSection } from './sections/CalendarSection'
 import { AppearanceSection } from './sections/AppearanceSection'
 import { InAppNotices } from '@/components/settings/InAppNotices'
 import { StudyDefaultsSection } from './sections/StudyDefaultsSection'
+import { DiscoverySyncSection } from './sections/DiscoverySyncSection'
+import { KeyboardSection } from './sections/KeyboardSection'
+import { BackupSection } from './sections/BackupSection'
+import { PrivacySection } from './sections/PrivacySection'
+import { SharedSpace } from '@/components/settings/SharedSpace'
+import { SoundControls } from '@/components/settings/SoundControls'
 import { SettingsSearchBar } from '@/components/settings/SettingsSearchBar'
+import { HistoryRetentionSection } from '@/components/settings/HistoryRetentionSection'
 import { DetoxWizard } from '@/components/DetoxWizard'
 import { queryKeys } from '@/lib/query-keys'
 
@@ -283,7 +290,13 @@ const SECTION_ANCHORS = [
   { id: 'settings-reminders', labelKey: 'settings.section.reminders' },
   { id: 'settings-permissions', labelKey: 'settings.section.permissions' },
   { id: 'settings-updates', labelKey: 'settings.section.updates' },
+  { id: 'settings-keyboard', labelKey: 'settings.shortcuts.heading' },
   { id: 'settings-shortcuts', labelKey: 'settings.pageSection.shortcuts' },
+  { id: 'settings-discovery-sync', labelKey: 'settings.section.discoverySync' },
+  { id: 'settings-backup', labelKey: 'settings.section.backup' },
+  { id: 'settings-privacy', labelKey: 'settings.section.privacy' },
+  { id: 'settings-shared-space', labelKey: 'settings.shared.heading' },
+  { id: 'settings-sounds', labelKey: 'settings.sounds.heading' },
   { id: 'settings-online', labelKey: 'settings.section.online' },
   { id: 'settings-power-tools', labelKey: 'settings.section.powerTools' },
   { id: 'settings-anki', labelKey: 'settings.section.anki' },
@@ -359,11 +372,11 @@ function SectionJumpNav({ onJump }: { onJump: (id: string) => void }) {
           (11 chips), so a static fade is safe at every width: it dissolves
           into the surrounding surface (the pill's own white/85 in light mode,
           the body's --hub-bg in dark) and the row's trailing ghost padding
-          (pr-8) lets the final chip scroll fully clear of the fade zone.
+          (pe-8) lets the final chip scroll fully clear of the fade zone.
           pointer-events-none keeps every chip tappable beneath the overlay. */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute inset-y-1.5 right-px w-10 rounded-e-2xl bg-gradient-to-l from-white via-white/80 to-transparent dark:from-(--hub-sunken) dark:via-(--hub-sunken)/80 dark:to-transparent"
+        className="pointer-events-none absolute inset-y-1.5 end-px w-10 rounded-e-2xl bg-gradient-to-l from-white via-white/80 to-transparent dark:from-(--hub-sunken) dark:via-(--hub-sunken)/80 dark:to-transparent"
       />
     </nav>
   )
@@ -942,6 +955,30 @@ export default function SettingsPage() {
         <CalendarSection />
         <AppearanceSection />
         <StudyDefaultsSection />
+        <KeyboardSection />
+        <BackupSection />
+        <PrivacySection />
+        <section
+          id="settings-shared-space"
+          className="panel scroll-mt-32 space-y-4 md:scroll-mt-24"
+        >
+          <SharedSpace />
+        </section>
+        <section id="settings-sounds" className="panel scroll-mt-32 space-y-4 md:scroll-mt-24">
+          <SoundControls />
+        </section>
+      </Reveal>
+
+      {/* Nearby devices and local sync (spec 26, LSYN-021 to LSYN-028). */}
+      <Reveal>
+        <DiscoverySyncSection />
+      </Reveal>
+
+      {/* Page history retention: the window, the storage each choice keeps (spec 12 HIS-022). */}
+      <Reveal>
+        <section className="panel scroll-mt-32 space-y-4 md:scroll-mt-24">
+          <HistoryRetentionSection t={t} />
+        </section>
       </Reveal>
 
       {/* Command hotkeys: remap, chords, conflicts, import/export (PR E). */}

@@ -60,10 +60,16 @@ function promptOf(type: string, content: Record<string, unknown>): string | null
   }
 }
 
-/** Collapse whitespace, cut at the limit with an ellipsis, and never return a made-up string. */
+/**
+ * Collapse whitespace, cut at the limit with an ellipsis, and never return a made-up string.
+ * Counted in characters, not UTF-16 units, so an Arabic front or an emoji is cut between
+ * characters and never through a surrogate pair.
+ */
 function shorten(text: string): string {
   const clean = text.replace(/\s+/g, ' ').trim()
-  return clean.length > PREVIEW_FRONT_CHARS ? `${clean.slice(0, PREVIEW_FRONT_CHARS - 1)}…` : clean
+  const chars = Array.from(clean)
+  if (chars.length <= PREVIEW_FRONT_CHARS) return clean
+  return `${chars.slice(0, PREVIEW_FRONT_CHARS - 1).join('')}…`
 }
 
 /** The first few cards of an import, as a dry run shows them. */

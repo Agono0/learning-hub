@@ -32,7 +32,7 @@ import {
   type MentionIgnore,
 } from '@learning-hub/core/links/unlinked-scan'
 import { getDb, type LearningHubDB } from '../index'
-import { pageAccessFor } from './page-access'
+import { readablePageIds } from './page-access'
 import {
   linkIndexRows,
   linkIndexState,
@@ -191,7 +191,11 @@ export function storedBacklinkPage(
   })
 }
 
-/** The source pages of a page's backlinks that the reader may open, resolved once per page. */
+/**
+ * The source pages of a page's backlinks that the reader may open. The grant check itself lives in
+ * `readablePageIds`, the one reading of the grant table for a list of pages, so this route and the
+ * page panel cannot disagree about which source a reader is allowed to be shown.
+ */
 function readableBacklinkSources(
   pageId: string,
   workspaceId: string,
@@ -204,15 +208,10 @@ function readableBacklinkSources(
       .filter((link) => !link.unresolved && link.targetPageId === pageId)
       .map((link) => link.sourcePageId),
   )
-  const visible = new Set<string>()
-  for (const sourceId of sources) {
-    const access = pageAccessFor(
-      { pageId: sourceId, workspaceId, principalId: readerId, nowMs: opts.nowMs },
-      { db: opts.db },
-    )
-    if (typeof access !== 'string' && access.role !== null) visible.add(sourceId)
-  }
-  return visible
+  return readablePageIds(
+    { workspaceId, pageIds: [...sources], principalId: readerId, nowMs: opts.nowMs },
+    { db: opts.db },
+  )
 }
 
 export function storedLinkHealth(

@@ -7,8 +7,9 @@
  */
 import { z } from 'zod'
 import { buildBook, makePosition } from '@learning-hub/core'
-import { getBook, saveReadingPosition } from '@learning-hub/db'
+import { getBook, listBookPages, saveReadingPosition } from '@learning-hub/db'
 import { ApiError, readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const positionSchema = z.object({
   ordinal: z.number().int().min(0),
@@ -23,12 +24,29 @@ function parseId(id: string): number {
 }
 
 export const PUT = withRoute(async (req: Request, ctx: { params: Promise<{ id: string }> }) => {
+  requirePrincipal(req)
   const { id } = await ctx.params
   const sourceId = parseId(id)
   const body = await readJson(req, positionSchema)
 
   const stored = getBook(sourceId)
   if (!stored) return Response.json({ error: 'not a book' }, { status: 404 })
+
+  // A fixed-layout book has no chapters to measure a percent against: its spine is its pages, so the ordinal is the
+  // page and the percent is how far through the pages it is. One writer either way: `saveReadingPosition`.
+  const pageCount = listBookPages(sourceId).length
+  if (pageCount > 0) {
+    const ordinal = Math.max(0, Math.min(pageCount - 1, Math.trunc(body.ordinal) || 0))
+    const percent = pageCount > 1 ? Math.min(100, (ordinal / pageCount) * 100) : 0
+    const fixed = saveReadingPosition({
+      sourceId,
+      ordinal,
+      charOffset: 0,
+      percent,
+      device: body.device ?? null,
+    })
+    return Response.json({ ok: true, position: fixed })
+  }
 
   const book = buildBook({
     title: 'book',

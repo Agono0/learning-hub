@@ -20,6 +20,7 @@
 /** Setting sections with stable route ids (SET-001). */
 import { PRACTICE_CITIES, PRACTICE_METHODS } from '../practices/prayer'
 import { L3_SETTING_DEFS } from './l3-definitions'
+import { LOCAL_SYNC_SETTING_DEFS } from './local-sync-defaults'
 import { STUDY_DEFAULT_DEFS } from './study-defaults'
 
 export const SETTINGS_SECTIONS = [
@@ -49,6 +50,8 @@ export interface SettingDef {
   labelKey: string
   /** Catalog key for the description. */
   descriptionKey: string
+  /** Values the description names (a limit, a count), so the number is not written into the sentence. */
+  descriptionParams?: Record<string, string | number>
   type: 'boolean' | 'number' | 'string' | 'enum' | 'string-list'
   /** Every setting must declare a default (build fails otherwise). */
   default: SettingValue
@@ -131,6 +134,14 @@ function isValidValue(def: SettingDef, value: unknown): value is SettingValue {
     case 'string-list':
       return Array.isArray(value) && value.every((v) => typeof v === 'string')
   }
+}
+
+/** The description a row shows: the catalog text with this setting's `descriptionParams` filled in. */
+export function settingDescription(
+  def: SettingDef,
+  t: (key: string, params?: Record<string, string | number>) => string,
+): string {
+  return t(def.descriptionKey, def.descriptionParams)
 }
 
 /**
@@ -553,6 +564,19 @@ export const SETTINGS_REGISTRY = defineRegistry([
     keywords: { en: ['digits', 'numbers', 'arabic-indic'], ar: ['ارقام', 'أرقام'] },
   },
   // Lane L3: calendar, region and appearance settings (see l3-definitions.ts).
+  {
+    id: 'platform.shortcuts.global-capture',
+    section: 'advanced',
+    labelKey: 'platform.shortcuts.global.label',
+    descriptionKey: 'platform.shortcuts.global.description',
+    type: 'boolean',
+    default: false,
+    scope: 'device',
+    apply: 'live',
+  },
   ...L3_SETTING_DEFS,
   ...STUDY_DEFAULT_DEFS,
+  // Lane L12: discovery and local sync (spec 26, LSYN-021 to LSYN-028). Declared in
+  // local-sync-defaults.ts, and spread here so the ids the settings page reads are registered.
+  ...LOCAL_SYNC_SETTING_DEFS,
 ])

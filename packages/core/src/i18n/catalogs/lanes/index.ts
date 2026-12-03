@@ -22,8 +22,10 @@ import * as l4cAsk from './l4c-search-ask'
 import * as l4cResults from './l4c-search-results'
 import * as l5 from './l5-security-vault'
 import * as l5o from './l5-owner-auth'
+import * as l5c from './l5c-permissions-audit'
 import * as a8 from './a8-vault-keys'
 import * as l6 from './l6-learning-capture'
+import * as l6c from './l6c-capture-surfaces'
 import * as l6x from './l6x-excerpts'
 import * as l7 from './l7-forms-export'
 import * as l8 from './l8-platform-a11y'
@@ -39,10 +41,12 @@ import * as l11 from './l11-template-builder'
 import * as l12 from './l12-device-discovery'
 import * as l13 from './l13-a2-databases'
 import * as l1c from './l1c-editor-ui'
+import * as l14 from './l14-first-run'
 import * as a3 from './a3-pages-workspace'
 import * as a11 from './a11-metacognition'
 import * as l8d from './l8d-platform'
 import * as a15 from './a15-settings-a11y'
+import * as a6st from './a6-scene-tasks'
 import * as a15t from './a15-route-titles'
 import * as a4d from './a4-link-display'
 import * as a15f from './a15-route-focus'
@@ -52,15 +56,31 @@ import * as l11bv from './l11b-card-versions'
 import * as l11bs from './l11b-saved-selections'
 import * as a11m from './a11-calibration-panel'
 import * as l11bpr from './l11b-print'
+import * as l11bpub from './l11b-publish'
 import * as l11bcd from './l11b-card-draft'
 import * as l11bdc from './l11b-deck-color'
+import * as l11bdp from './l11b-deck-presets'
+import * as l11brs from './l11b-deck-reset'
 import * as l11brp from './l11b-card-reports'
 import * as l11bp from './l11b-deck-pause'
+import * as l5e from './l5e-principals'
+import * as l5d from './l5d-invites'
 import * as a16 from './a16-offline-stale'
+import * as a16s from './a16-shared-device'
 import * as l7rf from './l7-review-flow'
 import * as l11b from './l11b-calendar-feed'
+import * as a11w from './a11-weakness-history'
+import * as p1dp from './p1-designer-panels'
+import * as l11bn from './l11b-card-note'
 import * as a16m from './a16-maint'
+import * as a16o from './a16-offline-use'
+import * as l34 from './l34-card-browser-bulk'
 import * as l11br from './l11b-card-replace'
+import * as cap from './cap-capture-organize'
+import * as l7cn from './l7c-site-nav'
+import * as l11cap from './l11c-ambient-presets'
+import * as l11sr from './l11-share-reader'
+import * as l4d from './l4d-p10-collab'
 import * as l11bpd from './l11b-planner-day'
 import * as a4 from './a4-links-mentions'
 import * as a16captureclipper from './a16-capture-clipper'
@@ -75,8 +95,14 @@ import * as a16ib from './a16-idea-inbox'
 import * as l7d from './l7d-resurface'
 import * as l7f from './l7f-observed'
 
+import * as a7 from './a7-history-settings'
+import * as l11bsr from './l11b-share-reach'
+import * as l15sec from './l15-security-settings'
+import * as l11an from './l11-access-notice'
 
 export const LANE_FILES = {
+  'l11b-share-reach': l11bsr,
+  'l15-security-settings': l15sec,
   'l1-editor-databases': l1,
   'l2-pages-graph': l2,
   'l2-pages-collab': l2c,
@@ -95,8 +121,10 @@ export const LANE_FILES = {
   'l4c-search-results': l4cResults,
   'l5-security-vault': l5,
   'l5-owner-auth': l5o,
+  'l5c-permissions-audit': l5c,
   'a8-vault-keys': a8,
   'l6-learning-capture': l6,
+  'l6c-capture-surfaces': l6c,
   'l6x-excerpts': l6x,
   'l7-forms-export': l7,
   'l8-platform-a11y': l8,
@@ -112,28 +140,44 @@ export const LANE_FILES = {
   'l12-device-discovery': l12,
   'l13-a2-databases': l13,
   'l1c-editor-ui': l1c,
+  'l14-first-run': l14,
   'a3-pages-workspace': a3,
   'a11-metacognition': a11,
   'l8d-platform': l8d,
   'a15-settings-a11y': a15,
+  'a6-scene-tasks': a6st,
   'a15-route-titles': a15t,
   'a4-link-display': a4d,
   'a15-route-focus': a15f,
   'a6-ambient-blocklist': a6,
+  'l11b-card-note': l11bn,
   'l11b-card-replace': l11br,
   'l11b-planner-day': l11bpd,
   'l11b-card-versions': l11bv,
   'l11b-deck-color': l11bdc,
+  'l11b-deck-presets': l11bdp,
+  'l11b-deck-reset': l11brs,
   'l11b-print': l11bpr,
+  'l11b-publish': l11bpub,
   'l11b-card-draft': l11bcd,
   'l11b-card-reports': l11brp,
   'l11b-saved-selections': l11bs,
   'l11b-daily-goal': l11bg,
   'a11-calibration-panel': a11m,
   'l11b-deck-pause': l11bp,
+  'l5e-principals': l5e,
+  'l5d-invites': l5d,
   'a16-offline-stale': a16,
+  'a16-shared-device': a16s,
   'l7-review-flow': l7rf,
   'l11b-calendar-feed': l11b,
+  'cap-capture-organize': cap,
+  'l7c-site-nav': l7cn,
+  'a11-weakness-history': a11w,
+  'l11c-ambient-presets': l11cap,
+  'l11-share-reader': l11sr,
+  'p1-designer-panels': p1dp,
+  'l4d-p10-collab': l4d,
   'a4-links-mentions': a4,
   'a16-capture-clipper': a16captureclipper,
   'a16-capture-ocr': a16captureocr,
@@ -147,6 +191,10 @@ export const LANE_FILES = {
   'l7d-resurface': l7d,
   'l7f-observed': l7f,
   'a16-maint': a16m,
+  'a7-history-settings': a7,
+  'a16-offline-use': a16o,
+  'l34-card-browser-bulk': l34,
+  'l11-access-notice': l11an,
 } as const
 
 export const LANE_EN: Record<string, string> = Object.assign(

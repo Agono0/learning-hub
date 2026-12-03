@@ -19,6 +19,44 @@ export interface QuickCaptureRow {
   tags: string[] | null
   processed: boolean
   createdAt: string
+  clientId?: string | null
+}
+
+/**
+ * Stores one quick capture. With a `clientId` (offline outbox retry, spec 17.65 SWK-002) a capture
+ * already stored under that id is returned as is and nothing new is written, so a retry after a
+ * crash mid send never creates a second capture. `duplicate` says which happened.
+ */
+export function createQuickCaptureOnce(data: {
+  text: string
+  sourceUrl?: string | null
+  sourceTitle?: string | null
+  tags?: string[]
+  clientId?: string | null
+}): { capture: QuickCaptureRow; duplicate: boolean } {
+  const db = getDb()
+  if (data.clientId) {
+    const existing = db
+      .select()
+      .from(quickCaptures)
+      .where(eq(quickCaptures.clientId, data.clientId))
+      .limit(1)
+      .all()
+    if (existing[0]) return { capture: existing[0] as QuickCaptureRow, duplicate: true }
+  }
+  const [created] = db
+    .insert(quickCaptures)
+    .values({
+      text: data.text,
+      sourceUrl: data.sourceUrl ?? null,
+      sourceTitle: data.sourceTitle ?? null,
+      tags: data.tags ?? [],
+      processed: false,
+      clientId: data.clientId ?? null,
+    })
+    .returning()
+    .all()
+  return { capture: created as QuickCaptureRow, duplicate: false }
 }
 
 export function createQuickCapture(data: {
@@ -241,6 +279,9 @@ function tableFor(kind: EmbeddingKind): string {
   if (kind === 'capture') return 'quick_captures'
   if (kind === 'goal') return 'goals'
   if (kind === 'journal') return 'journal_entries'
+  // The canvas kind is the one kind whose derived name is not a store, so its pending-embedding
+  // query threw and canvas content was never indexed (22.9 REL-1001).
+  if (kind === 'canvas') return 'canvases'
   return `${kind}s`
 }
 

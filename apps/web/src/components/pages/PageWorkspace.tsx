@@ -16,9 +16,11 @@ import { TemplatePicker } from './TemplatePicker'
 import { Favorites } from './Favorites'
 import { usePins } from './usePins'
 import { commandBus } from '@/lib/command-bus'
-import { acknowledgeEdit, queueEdit, saveFailed } from '@/lib/sync-state'
+import { acknowledgeEdit, noteSaveFailure, queueEdit } from '@/lib/sync-state'
 import { LinksPanel } from './LinksPanel'
+import { RelatedPanel } from './RelatedPanel'
 import { PageWorkflow } from './PageWorkflow'
+import { PageApprovals } from './PageApprovals'
 import { PageCopyMenu } from './PageCopyMenu'
 import { PageInsightsPanel } from './PageInsightsPanel'
 import { DiscussionFooter } from './DiscussionFooter'
@@ -27,6 +29,7 @@ import { SuggestionPanel } from './SuggestionPanel'
 import { ThreadPanel } from './ThreadPanel'
 import { AccessRequestPanel } from './AccessRequestPanel'
 import { PagePresencePanel } from '../collab/PresencePanel'
+import { LiveEditingSwitch } from '../collab/LiveEditingSwitch'
 import { GuestPanel } from './GuestPanel'
 import { ShortcutHelpOverlay } from './ShortcutHelpOverlay'
 import { BackupPlanPanel } from './BackupPlanPanel'
@@ -41,6 +44,7 @@ import { WorkspaceHomePanel } from './WorkspaceHomePanel'
 import { AuditLogPanel } from './AuditLogPanel'
 import { LinkTypesPanel } from './LinkTypesPanel'
 import { TemplateGalleryPanel } from './TemplateGallery'
+import { NewPageStarterPicker } from './NewPageStarterPicker'
 import { NewPageSettingsPanel } from './NewPageSettingsPanel'
 import { PageIdentityPanel } from './PageIdentityPanel'
 import { WorkspaceBackupPanel } from './WorkspaceBackupPanel'
@@ -78,7 +82,14 @@ import { createTranslator } from '@learning-hub/core/i18n/index'
 import { PageLockEntry } from './designer/PageLockEntry'
 import { useStoredSetting } from '@/lib/settings-store'
 import { VersionList } from '@/components/history/VersionList'
-import { pageLink, readRecentPages, recordRecentPage, type RecentPage } from '@/lib/page-navigation'
+import {
+  pageLink,
+  readRecentPages,
+  recordRecentPage,
+  RECENT_DWELL_MS,
+  type RecentPage,
+} from '@/lib/page-navigation'
+import { RecentsList } from './RecentsList'
 import { pagesRequest, type StoredPageDetail, type WorkspaceSummary } from '@/lib/pages-api'
 
 /**
@@ -101,6 +112,8 @@ export function PageWorkspace() {
   // The share dialog stays closed until the reader asks for it, so opening a page never fetches it.
   const [shareOpen, setShareOpen] = useState(false)
   const [helpOpen, setHelpOpen] = useState(false)
+  // The starter picker replaces the old one-click empty page; it closes as soon as a card is chosen.
+  const [starterOpen, setStarterOpen] = useState(false)
   useEffect(() => {
     const readRoute = async () => {
       if (dirtyRef.current) {
@@ -305,6 +318,25 @@ export function PageWorkspace() {
     },
   }
   const loadedId = detail?.page.id
+  function storeRecents(next: RecentPage[]) {
+    setRecents(next)
+    localStorage.setItem(`pages-recents:${workspaceId}`, JSON.stringify(next))
+  }
+  // A page counts as opened after it has been in view for 3 seconds (spec 04 PGS-271 rule 1).
+  useEffect(() => {
+    if (!loadedId || !workspaceId) return
+    const timer = setTimeout(() => {
+      const key = `pages-recents:${workspaceId}`
+      const next = recordRecentPage(
+        readRecentPages(localStorage.getItem(key)),
+        loadedId,
+        Date.now(),
+      )
+      setRecents(next)
+      localStorage.setItem(key, JSON.stringify(next))
+    }, RECENT_DWELL_MS)
+    return () => clearTimeout(timer)
+  }, [loadedId, workspaceId])
   useEffect(() => {
     const p = pendingScroll.current
     if (!p || !loadedId || p.pageId !== loadedId) return
@@ -390,13 +422,6 @@ export function PageWorkspace() {
           setMarkdown(r.markdown)
           setParentId(r.page.parentId ?? '')
           setDirty(false)
-          const recent = recordRecentPage(
-            readRecentPages(localStorage.getItem(`pages-recents:${workspaceId}`)),
-            r.page.id,
-            Date.now(),
-          )
-          setRecents(recent)
-          localStorage.setItem(`pages-recents:${workspaceId}`, JSON.stringify(recent))
         }
       })
       .catch((e) => {
@@ -555,19 +580,33 @@ export function PageWorkspace() {
               className={classes}
               disabled={busy || !workspaceId}
               onClick={async () => {
-                if (await mayLeave())
-                  void action(async () => {
-                    const r = await pagesRequest<{ page: Page }>('pages', workspaceId, 'POST', {
-                      title: 'Untitled page',
-                    })
-                    await refresh(workspaceId)
-                    navigatePage(r.page.id)
-                  })
+                // The new page button asks what to start from before it creates anything, so a
+                // learner is not dropped into an empty body with only a title (PGS-124 rule 5).
+                if (await mayLeave()) setStarterOpen(true)
               }}
             >
               {tr('pagesWs.newPage')}
             </button>
           </div>
+          <NewPageStarterPicker
+            open={starterOpen}
+            disabled={busy || !workspaceId}
+            locale={typeof navigator === 'undefined' ? 'en' : navigator.language}
+            onClose={() => setStarterOpen(false)}
+            onPick={(starterId) => {
+              setStarterOpen(false)
+              void action(async () => {
+                const r = await pagesRequest<{ page: Page }>(
+                  'pages',
+                  workspaceId,
+                  'POST',
+                  starterId ? { starterId } : { title: 'Untitled page' },
+                )
+                await refresh(workspaceId)
+                navigatePage(r.page.id)
+              })
+            }}
+          />
           <VaultPanel
             workspaceId={workspaceId}
             pages={pages}
@@ -686,29 +725,16 @@ export function PageWorkspace() {
               tr,
             })}
           />
-          {recents.some((r) => pages.some((p) => p.id === r.id)) && (
-            <details className="mt-4 border-t pt-3">
-              <summary className="min-h-11 cursor-pointer py-2 text-sm">
-                {tr('pagesWs.recent')}
-              </summary>
-              {recents
-                .filter((r) => pages.some((p) => p.id === r.id))
-                .map((r) => {
-                  const p = pages.find((p) => p.id === r.id)!
-                  return (
-                    <button
-                      key={r.id}
-                      className={`${classes} mt-1 w-full truncate text-start`}
-                      onClick={async () => {
-                        if (await mayLeave()) openPage(r.id)
-                      }}
-                    >
-                      <span dir="auto">{p.title || tr('pagesWs.untitledPage')}</span>
-                    </button>
-                  )
-                })}
-            </details>
-          )}
+          <RecentsList
+            recents={recents}
+            pages={pages}
+            classes={classes}
+            tr={tr}
+            onChange={storeRecents}
+            onOpen={async (id) => {
+              if (await mayLeave()) openPage(id)
+            }}
+          />
           <details className="mt-5 border-t pt-3">
             <summary className="min-h-11 cursor-pointer py-2 text-sm">
               {tr('pagesWs.trashCount', { count: trash.length })}
@@ -891,6 +917,12 @@ export function PageWorkspace() {
                     locale={uiLocale ?? 'en'}
                     t={(key, params) => translator.t(key, params)}
                   />
+                  <PageApprovals
+                    workspaceId={workspaceId}
+                    pageId={detail.page.id}
+                    readOnly={readOnly}
+                    t={(key, params) => translator.t(key, params)}
+                  />
                   <PageCopyMenu
                     workspaceId={workspaceId}
                     pageId={detail.page.id}
@@ -954,6 +986,7 @@ export function PageWorkspace() {
                     <TemplatePicker
                       workspaceId={workspaceId}
                       pageId={detail.page.id}
+                      onApplied={reloadAfterRestore}
                       onRestore={(before) => {
                         setMarkdown(before)
                         setMarkdownTouched(true)
@@ -1005,7 +1038,7 @@ export function PageWorkspace() {
                               ...(blocksOn && !markdownTouched ? {} : { markdown }),
                             })
                           } catch (err) {
-                            saveFailed()
+                            noteSaveFailure(err)
                             throw err
                           }
                           acknowledgeEdit(seq)
@@ -1170,6 +1203,10 @@ export function PageWorkspace() {
                     pageId={detail.page.id}
                     open={shareOpen}
                     onClose={() => setShareOpen(false)}
+                    onOpenParent={(id) => {
+                      setShareOpen(false)
+                      void openPage(id)
+                    }}
                   />
                   <ShortcutHelpOverlay
                     open={helpOpen}
@@ -1273,6 +1310,11 @@ export function PageWorkspace() {
                     canEdit={!readOnly}
                     t={(key, params) => translator.t(key, params)}
                   />
+                  <LiveEditingSwitch
+                    workspaceId={workspaceId}
+                    canChange={!readOnly}
+                    t={(key, params) => translator.t(key, params)}
+                  />
                   <AccessRequestPanel
                     workspaceId={workspaceId}
                     pageId={detail.page.id}
@@ -1294,6 +1336,16 @@ export function PageWorkspace() {
                     pageId={detail.page.id}
                     onOpen={async (id) => {
                       if (await mayLeave()) void openPage(id)
+                    }}
+                  />
+                  <RelatedPanel
+                    workspaceId={workspaceId}
+                    pageId={detail.page.id}
+                    t={(key, params) => translator.t(key, params)}
+                    onOpen={(id) => {
+                      void (async () => {
+                        if (await mayLeave()) void openPage(id)
+                      })()
                     }}
                   />
                 </>

@@ -14,16 +14,25 @@
 import { createSyncTableAllowlist, type SessionMergeExecutor } from '@learning-hub/core'
 import { mergeBackupLogged } from './sync-report'
 import { DEVICE_LOCAL_TABLES, KNOWN_TABLES } from './backup'
+import type { MergeConflict } from './sync'
 import type { RawSqliteHandle } from './index'
 
 /**
  * An executor over one database handle. One session applies its change sets through one
  * executor; the handle defaults to the app database exactly like `mergeBackup` itself.
  */
-export function createMergeBackupExecutor(database?: RawSqliteHandle): SessionMergeExecutor {
+export function createMergeBackupExecutor(
+  database?: RawSqliteHandle,
+  options: { onConflict?: (conflict: MergeConflict) => void } = {},
+): SessionMergeExecutor {
   return {
     async merge(changeSet: unknown) {
-      const result = await mergeBackupLogged(changeSet, 'local-session', database)
+      const result = await mergeBackupLogged(
+        changeSet,
+        'local-session',
+        database,
+        options.onConflict,
+      )
       return {
         inserted: result.inserted,
         updated: result.updated,

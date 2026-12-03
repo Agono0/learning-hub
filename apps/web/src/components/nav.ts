@@ -18,6 +18,7 @@ import {
   CalendarRange,
   CalendarClock,
   ListFilter,
+  ListOrdered,
   Columns3,
   Compass,
   Cpu,
@@ -88,6 +89,7 @@ import {
   Zap,
   MapPin,
   HeartPulse,
+  Building2,
 } from 'lucide-react'
 import type { LucideIcon } from 'lucide-react'
 
@@ -189,6 +191,7 @@ export const NAV: NavGroup[] = [
       { href: '/readiness', label: 'Exam readiness', icon: Target, shortLabel: 'Readiness' },
       { href: '/exam-prep', label: 'Exam prep', icon: CalendarClock, shortLabel: 'Prep' },
       { href: '/study-session', label: 'Study session', icon: ListFilter, shortLabel: 'Session' },
+      { href: '/study-session/timer', label: 'Study timer', icon: ListFilter, shortLabel: 'Timer' },
       { href: '/elaborative-interrogation', label: 'Elaborative Interrogation', icon: Sparkles },
       { href: '/free-recall', label: 'Free Recall', icon: Sparkles },
     ],
@@ -402,9 +405,19 @@ export const NAV: NavGroup[] = [
     defaultCollapsed: true,
     items: [
       { href: '/search', label: 'Search', icon: SearchIcon },
+      { href: '/collections', label: 'Collections', icon: ListOrdered },
       { href: '/notes', label: 'Notes', icon: PenTool },
       { href: '/inbox', label: 'Inbox', icon: Inbox },
       { href: '/inbox/rules', label: 'Inbox rules', icon: ListFilter },
+      {
+        href: '/inbox/organize',
+        label: 'Organize captures',
+        icon: FolderKanban,
+        shortLabel: 'Organize',
+      },
+      { href: '/inbox/digest', label: 'Capture digest', icon: BarChart3, shortLabel: 'Digest' },
+      { href: '/sources', label: 'Source library', icon: BookOpen, shortLabel: 'Sources' },
+      { href: '/capture/share', label: 'Share and scan', icon: Share2 },
       { href: '/inbox/automation', label: 'Inbox automation', icon: ListFilter },
       { href: '/ink', label: 'Ink', icon: PenTool },
       { href: '/shared', label: 'Shared Materials', icon: Share2, shortLabel: 'Shared' },
@@ -526,6 +539,7 @@ export const NAV: NavGroup[] = [
       { href: '/private-vault', label: 'Private vault', icon: KeyRound },
       { href: '/workspace-audit', label: 'Audit log', icon: ScrollText },
       { href: '/workspace-roles', label: 'Roles', icon: UserCog },
+      { href: '/workspace-admin', label: 'Workspace admin', icon: Building2 },
       { href: '/sessions', label: 'Sessions', icon: MonitorSmartphone },
       { href: '/step-up', label: 'Proof of identity', icon: KeyRound },
       { href: '/file-quarantine', label: 'Held files', icon: FileWarning },

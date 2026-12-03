@@ -97,7 +97,11 @@ export const POST = withRoute(async (req: Request) => {
       const res = publishCourse(body.courseId, now, undefined, LEARNER)
       if (res.ok) return Response.json({ ok: true, publishedAt: res.publishedAt })
       return Response.json(
-        { ok: false, error: res.code, detail: { code: res.code, field: res.field } },
+        {
+          ok: false,
+          error: res.code,
+          detail: { code: res.code, field: res.field, missing: res.missing },
+        },
         { status: res.code === 'unknown_course' ? 404 : 400 },
       )
     }

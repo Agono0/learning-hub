@@ -7,7 +7,8 @@
  * file changed, the reader's place in it did not.
  */
 import { buildBook, detectBookDirection } from '@learning-hub/core'
-import { storeBook, type SourceRow } from '@learning-hub/db'
+import { storeBook, storeBookPages, type SourceRow } from '@learning-hub/db'
+import { ApiError } from '@/lib/api'
 
 export interface ExtractedBook {
   title: string
@@ -36,4 +37,75 @@ export function persistImportedBook(
     })),
   })
   return { chapters: book.chapters.length, direction, skipped: book.skipped }
+}
+
+/**
+ * Refuse a page plan that hit its bound (18/25 EPB-004).
+ *
+ * A fixed book whose pages fit is imported; a book over the bound is refused with the reason it was read and refused,
+ * not as an unreadable file. The refusal carries a catalog key, because a person reads it: the words live in en and ar
+ * with the rest, and the English line is only the fallback for a caller with no catalog.
+ */
+export function refuseOversizedPagePlan(extracted: {
+  layout: 'reflow' | 'fixed'
+  pages:
+    | { ok: true; images: readonly { href: string; byteLength: number }[] }
+    | { ok: false; reasonKey: string; href: string | null }
+}): void {
+  if (extracted.layout !== 'fixed' || extracted.pages.ok) return
+  const code = extracted.pages.reasonKey
+  throw new ApiError(400, `This is a fixed-layout book and ${code}.`, { code, href: extracted.pages.href }, code)
+}
+
+/**
+ * Persist a fixed-layout book: its pages, then its book row (18/25 EPB-004).
+ *
+ * The pages come from the extractor already bounded and already carrying their own bytes, so this is a write and not a
+ * decision. The direction is read from the pages' text layers when they have any - an Arabic textbook says so in its
+ * own words - and a book with no text at all starts right to left, which is this app's own direction until the reader
+ * chooses otherwise in the settings sheet.
+ */
+export function persistImportedFixedBook(
+  source: SourceRow,
+  extracted: {
+    title: string
+    author: string | null
+    /** The spine's declared page order; decides the direction of a book with no text to detect it from. */
+    progression?: 'rtl' | 'ltr' | null
+    pages: {
+      ok: true
+      images: readonly {
+        href: string
+        mediaType: string
+        bytes: Uint8Array
+        textLayer: string | null
+      }[]
+    }
+  },
+): { pages: number; bytes: number; direction: 'rtl' | 'ltr' } {
+  const written = storeBookPages({
+    sourceId: source.id,
+    pages: extracted.pages.images.map((page) => ({
+      href: page.href,
+      mediaType: page.mediaType,
+      bytes: page.bytes,
+      textLayer: page.textLayer,
+    })),
+  })
+
+  const layers = extracted.pages.images
+    .map((page, index) => ({
+      id: `p${index + 1}`,
+      title: `Page ${index + 1}`,
+      content: page.textLayer ?? '',
+    }))
+    .filter((chapter) => chapter.content.length > 0)
+  const direction = layers.length
+    ? detectBookDirection(
+        buildBook({ title: source.title || extracted.title, author: extracted.author, chapters: layers }),
+      )
+    : (extracted.progression ?? 'rtl')
+
+  storeBook({ sourceId: source.id, detectedDirection: direction, chapters: [] })
+  return { pages: written.pages, bytes: written.bytes, direction }
 }

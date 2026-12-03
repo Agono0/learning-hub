@@ -11,9 +11,17 @@
  * everything else must go through {@link withRoute} so failures share the
  * `{ error: string, detail?: unknown }` JSON shape.
  */
-import { z } from 'zod'
+import { z, ZodError } from 'zod'
 import { errorCode, logLine } from '@learning-hub/core/vault/logs'
-import { CardNotFoundError, ValidationError } from '@learning-hub/db'
+import {
+  CardNotFoundError,
+  EmailTakenError,
+  HandleTakenError,
+  MergeRefusedError,
+  NoSeatError,
+  RateLimitedError,
+  ValidationError,
+} from '@learning-hub/db'
 import { recordRouteTiming } from '@/server/route-timing'
 
 /**
@@ -129,6 +137,14 @@ async function readBodyText(req: Request, limit: number): Promise<string> {
 }
 
 /**
+ * Read the body as text under a byte cap, for routes whose signature covers the raw bytes
+ * (WHK-007): the exact text is the thing verified, so no JSON round-trip may touch it first.
+ */
+export async function readBoundedBodyText(req: Request, maxBytes: number): Promise<string> {
+  return readBodyText(req, maxBytes)
+}
+
+/**
  * Parse a request body as JSON and validate it with the given zod schema.
  * Throws ApiError(400) with flattened issues as `detail` on a malformed or invalid body, and
  * ApiError(413) when the body is over `maxBytes` (default {@link DEFAULT_JSON_BODY_BYTES}).
@@ -224,7 +240,8 @@ export async function normalizeRouteContext<C>(context: C): Promise<C> {
 
 /**
  * Wrap a route handler: ApiError → its status, CardNotFoundError → 404,
- * ValidationError → 400, everything else → sanitized 500 (`{error:"Internal error"}`)
+ * ValidationError → 400, RateLimitedError → 429, NoSeatError → 409,
+ * everything else → sanitized 500 (`{error:"Internal error"}`)
  * with the real error logged via console.error. The wrapped handler is a pure
  * Request→Response function (no next/server import), so the same function can
  * serve from a Next.js route OR a non-Node runtime; the 2nd argument is
@@ -264,6 +281,24 @@ export function withRoute<C = unknown>(
         return finish(jsonError(err.status, err.message, err.detail, err.code))
       if (err instanceof CardNotFoundError) return finish(jsonError(404, err.message))
       if (err instanceof ValidationError) return finish(jsonError(400, err.message))
+      // A handler that parses a query with `schema.parse` throws this. It is the caller's input,
+      // not a fault, so it answers 400 like `readJson` does (the message names fields, not values).
+      if (err instanceof ZodError) return finish(jsonError(400, 'Invalid request'))
+      // PRM-025 rule 3 / PRM-029 rule 5: the invite guards answer in their own codes.
+      if (err instanceof RateLimitedError) {
+        return finish(jsonError(429, err.message, { retryAfterSeconds: err.retryAfterSeconds }))
+      }
+      if (err instanceof NoSeatError)
+        return finish(jsonError(409, err.message, undefined, err.code))
+      // Spec 11 PRM-101 and PRM-106: a taken handle or address, a refused merge
+      // and a full seat cap are conflicts, and each carries its own code.
+      if (
+        err instanceof HandleTakenError ||
+        err instanceof EmailTakenError ||
+        err instanceof MergeRefusedError
+      ) {
+        return finish(jsonError(409, err.message, undefined, err.code))
+      }
       // Spec 27.101: a route failure is logged as the five fields and a result code, never as the
       // error message, because a message can echo a request body.
       console.error(

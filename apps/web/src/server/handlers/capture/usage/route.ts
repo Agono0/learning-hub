@@ -8,10 +8,12 @@ import { z } from 'zod'
 import { captureUsageRepo } from '@learning-hub/db'
 import { DEFAULT_CAPTURE_LIMITS, quotaStatus } from '@learning-hub/core/capture/quotas'
 import { readQuery, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const querySchema = z.object({ dayStart: z.string().datetime() })
 
 export const GET = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const q = readQuery(req, querySchema)
   const usage = captureUsageRepo.captureUsage(q.dayStart)
   return Response.json({

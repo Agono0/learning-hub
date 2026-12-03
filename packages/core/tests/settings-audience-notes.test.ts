@@ -17,6 +17,7 @@ const tagged = defs.filter((d) => d.audienceNote)
 
 /** The defs tagged in this pass. Adding one means adding its copy and this id. */
 const EXPECTED = [
+  'discovery.stealth',
   'focus.shared.enabled',
   'focus.shared.hide-title',
   'language.numerals',
