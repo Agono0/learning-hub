@@ -15,7 +15,11 @@ import { createElement as h } from 'react'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { Badge } from '@/ui'
-import { LibraryPublishPanel, LibraryRating } from '@/components/online/LibraryPanels'
+import {
+  InstalledThemesPanel,
+  LibraryPublishPanel,
+  LibraryRating,
+} from '@/components/online/LibraryPanels'
 
 const out = process.argv[2] ?? '/tmp/online.html'
 const itemId = 'item_' + 'a'.repeat(32)
@@ -28,6 +32,23 @@ client.setQueryData(['library-rating', itemId], {
   count: 7,
   distribution: { '1': 0, '2': 0, '3': 1, '4': 3, '5': 3 },
   flagged: false,
+})
+
+client.setQueryData(['online-themes'], {
+  ok: true,
+  themes: [
+    {
+      themeId: 'midnight-ledger',
+      name: 'Midnight Ledger',
+      version: '1.1.0',
+      author: 'Sam',
+      license: 'CC-BY-4.0',
+      rtl: false,
+      previousVersion: '1.0.0',
+      rollbackAvailable: true,
+      updatedAt: '2026-12-01T00:00:00.000Z',
+    },
+  ],
 })
 
 const body = renderToStaticMarkup(
@@ -65,6 +86,7 @@ const body = renderToStaticMarkup(
           h(LibraryRating, { itemId, authorKey: 'pk_fixture', installed: true }),
         ),
       ),
+      h(InstalledThemesPanel),
       h(LibraryPublishPanel, { onPublished: () => {} }),
     ),
   ),

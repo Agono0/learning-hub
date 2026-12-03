@@ -7,10 +7,10 @@
  * check in scripts/render-online-library.mjs does exactly that).
  */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
-import { Plus, Star } from 'lucide-react'
+import { Plus, RefreshCw, Star } from 'lucide-react'
 import React, { useState } from 'react'
 import { LICENSES, type License } from '@learning-hub/core/online/license'
-import { Button, Callout, Panel, SelectField, TextField } from '@/ui'
+import { Badge, Button, Callout, Panel, SelectField, TextField } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 
 const LICENSE_PLAIN: Readonly<Record<License, string>> = {
@@ -238,5 +238,112 @@ export function LibraryRating({
       </span>
       {refusal && <span className="text-xs text-status-danger-text">{refusal}</span>}
     </div>
+  )
+}
+
+/* ========================================================================= */
+/* Installed themes: what is on this device, and the way back               */
+/* ========================================================================= */
+
+interface InstalledThemeAnswer {
+  ok: boolean
+  themes: Array<{
+    themeId: string
+    name: string
+    version: string
+    author: string
+    license: string
+    rtl: boolean
+    previousVersion: string | null
+    rollbackAvailable: boolean
+    updatedAt: string
+  }>
+}
+
+export function InstalledThemesPanel() {
+  const qc = useQueryClient()
+  const [notice, setNotice] = useState<string | null>(null)
+
+  const themesQuery = useQuery<InstalledThemeAnswer>({
+    queryKey: ['online-themes'],
+    queryFn: () => apiGet('/api/online/themes'),
+  })
+
+  const act = useMutation({
+    mutationFn: (input: { action: 'rollback' | 'remove'; themeId: string }) =>
+      apiSend('/api/online/themes', 'POST', {
+        action: input.action,
+        manifest: { id: input.themeId },
+      }),
+    onSuccess: (_data, input) => {
+      setNotice(
+        input.action === 'rollback'
+          ? 'Went back to the version you had.'
+          : 'Theme removed from this device.',
+      )
+      void qc.invalidateQueries({ queryKey: ['online-themes'] })
+    },
+    onError: (error) => {
+      setNotice(error instanceof Error && error.message ? error.message : 'That did not work.')
+    },
+  })
+
+  const themes = themesQuery.data?.themes ?? []
+
+  return (
+    <Panel className="space-y-4">
+      <div>
+        <h3 className="font-bold">Themes on this device</h3>
+        <p className="text-xs text-tertiary">
+          A theme installs with the licence its author gave it. An update keeps the version it
+          replaced until you decide, so going back is one press.
+        </p>
+      </div>
+
+      {themes.length === 0 ? (
+        <p className="text-xs text-faint">No themes installed yet. Install one from the library.</p>
+      ) : (
+        <ul className="space-y-3">
+          {themes.map((theme) => (
+            <li
+              key={theme.themeId}
+              className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-neutral-200 p-3 dark:border-(--hub-border)"
+            >
+              <span className="space-y-0.5">
+                <span className="flex items-center gap-1.5">
+                  <span className="text-sm font-bold">{theme.name}</span>
+                  <Badge tone="neutral">{theme.license}</Badge>
+                  {theme.rtl && <Badge tone="success">RTL</Badge>}
+                </span>
+                <span className="block text-xs text-tertiary">
+                  Version {theme.version}
+                  {theme.previousVersion ? ` · replaces ${theme.previousVersion}` : ''}
+                </span>
+              </span>
+              <span className="flex items-center gap-2">
+                {theme.rollbackAvailable && (
+                  <Button
+                    variant="ghost"
+                    disabled={act.isPending}
+                    onClick={() => act.mutate({ action: 'rollback', themeId: theme.themeId })}
+                  >
+                    <RefreshCw className="h-4 w-4" /> Back to {theme.previousVersion}
+                  </Button>
+                )}
+                <Button
+                  variant="ghost"
+                  disabled={act.isPending}
+                  onClick={() => act.mutate({ action: 'remove', themeId: theme.themeId })}
+                >
+                  Remove
+                </Button>
+              </span>
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {notice && <p className="text-xs text-tertiary">{notice}</p>}
+    </Panel>
   )
 }

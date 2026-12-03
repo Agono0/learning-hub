@@ -960,6 +960,8 @@ function CommunityLibrarySection() {
 
       <LibraryPublishPanel onPublished={() => void libraryQuery.refetch()} />
 
+      <InstalledThemesPanel />
+
       {/* Items Grid */}
       {libraryQuery.isPending ? (
         <div className="grid gap-4 sm:grid-cols-2" aria-hidden="true">
