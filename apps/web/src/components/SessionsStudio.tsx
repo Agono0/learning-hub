@@ -10,7 +10,6 @@
  * `@learning-hub/core/auth`, the view rules in `@/lib/sessions-controller`.
  */
 import { useCallback, useEffect, useMemo, useState } from 'react'
-import { createTranslator } from '@learning-hub/core'
 import type { SessionList, AuthSessionRow } from '@learning-hub/core/auth/index'
 import { LogOut, MonitorSmartphone, ShieldAlert } from 'lucide-react'
 import { Badge, Button, Callout, EmptyState, PageHeader, Skeleton, Toggle } from '@/ui'
@@ -18,14 +17,18 @@ import { useStoredSetting } from '@/lib/settings-store'
 import { useAppFormatters } from '@/lib/format'
 import { apiGet, apiSend } from '@/lib/transport'
 import {
+  SESSION_RULE_KEYS,
   canEnd,
   capNoteKey,
+  endAllChoiceLines,
   endAllCount,
   kindKey,
   revokedLine,
   rowBadge,
+  unusableReason,
   warningKey,
 } from '@/lib/sessions-controller'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface WorkspaceRow {
   id: string
@@ -42,7 +45,7 @@ interface MemberRow {
 
 export function SessionsStudio() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const fmt = useAppFormatters()
 
   const [workspaces, setWorkspaces] = useState<WorkspaceRow[] | null>(null)
@@ -246,12 +249,27 @@ export function SessionsStudio() {
       </section>
 
       {endedAll !== null && (
-        <Callout tone="success">{t('sessions.endAll.done', { n: endedAll })}</Callout>
+        <Callout tone="success">
+          <p>{t('sessions.endAll.done', { n: endedAll })}</p>
+          {/* What the action actually did, in the core module's words (DVC-002 rule 3): this flow
+              keeps the current device signed in, and signing out never changes a password. */}
+          <p className="mt-1">{t(SESSION_RULE_KEYS.confirm.keptCurrent)}</p>
+          <p className="mt-1 text-xs">{t(SESSION_RULE_KEYS.passwordNote)}</p>
+        </Callout>
       )}
 
       {confirmEndAll && (
         <Callout tone="warning" title={t('sessions.endAll.confirmTitle')}>
           <p>{t('sessions.endAll.confirm', { n: others })}</p>
+          {/* The two choices and their consequences come from the core session rules (DVC-002
+              rule 2), so the screen cannot drift from what ending all actually does. */}
+          <ul className="mt-2 space-y-1 text-xs">
+            {SESSION_RULE_KEYS.endAll.map((entry) => (
+              <li key={entry.choice}>
+                <span className="font-medium">{t(entry.choice)}</span> — {t(entry.consequence)}
+              </li>
+            ))}
+          </ul>
           <div className="mt-2 flex gap-2">
             <Button onClick={() => void endOthers()} disabled={busy !== null}>
               {t('sessions.endAll.confirmAction')}
@@ -285,6 +303,7 @@ export function SessionsStudio() {
             {capNoteKey(list?.capped ?? false) && (
               <p className="text-xs text-faint">{t('sessions.capped', { n: list?.total ?? 0 })}</p>
             )}
+            <p className="text-xs text-faint">{t(SESSION_RULE_KEYS.place)}</p>
             <ul className="space-y-2">
               {rows.map((row) => {
                 const badge = rowBadge(row)
@@ -327,6 +346,9 @@ export function SessionsStudio() {
                     </dl>
                     {ended && (
                       <p className="mt-2 text-xs text-faint">{t(ended.key, ended.params)}</p>
+                    )}
+                    {unusableReason(row) && (
+                      <p className="mt-2 text-xs text-faint">{t(SESSION_RULE_KEYS.ended)}</p>
                     )}
                     {warn && (
                       <p className="mt-2 flex items-center gap-1 text-xs text-warning">

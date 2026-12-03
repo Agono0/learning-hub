@@ -5,8 +5,8 @@ import {
   extractOutline,
   type OutlineItem,
 } from '@learning-hub/core/blocks/index'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /**
  * Heading outline for the page editor (PR-A). Reads headings from the Markdown source with
@@ -28,7 +28,7 @@ export function PageOutline({
   className?: string
 }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   // Typing stays responsive on long pages: the list may lag one render behind the text.
   const deferred = useDeferredValue(markdown)
   const items = useMemo(() => extractOutline(deferred), [deferred])

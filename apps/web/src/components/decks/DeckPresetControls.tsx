@@ -5,7 +5,6 @@
  * deck, edit and save a named preset, or preview and confirm a reset to defaults.
  */
 import React, { useEffect, useMemo, useState } from 'react'
-import { createTranslator } from '@learning-hub/core'
 import {
   DEFAULT_DECK_OPTIONS,
   mergeDeckOptions,
@@ -18,6 +17,7 @@ import { DeckNotificationRoute } from './DeckNotificationRoute'
 import { apiGet, apiSend } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
 import { Button, Callout, SelectField, TextField } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface Preset {
   id: number
@@ -56,7 +56,7 @@ export function DeckPresetControls({
   onChanged: () => void
 }) {
   const locale = useStoredSetting<string>('language.locale')
-  const translator = useMemo(() => createTranslator(locale), [locale])
+  const translator = useAppTranslator(locale)
   const { dir, locale: resolved } = translator
   const t = translator.t
   const [presets, setPresets] = useState<Preset[]>([])

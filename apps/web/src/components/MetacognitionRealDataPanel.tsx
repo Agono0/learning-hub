@@ -14,10 +14,10 @@
  */
 import React from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import type { MetacognitiveCalibrationProfile } from '@learning-hub/core'
 import { Badge, Callout, Panel, ProgressBar, Skeleton } from '@/ui'
 import { apiGet } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface CruciblePreview {
   id: number
@@ -76,7 +76,7 @@ export function MetacognitionRealDataView({
   state: RealDataState
   locale?: string
 }) {
-  const { t, dir } = createTranslator(locale)
+  const { t, dir } = useAppTranslator(locale)
 
   return (
     <div className="space-y-4" dir={dir} data-testid="metacognition-real-data">
@@ -133,7 +133,7 @@ export function MetacognitionRealDataView({
               </div>
             </dl>
 
-            <p className="text-[11px] text-tertiary">
+            <p className="text-11 text-tertiary">
               {t('mtc.realData.sample', { count: state.data.sampleSize })}
             </p>
           </Panel>
@@ -146,13 +146,13 @@ export function MetacognitionRealDataView({
               <ul className="space-y-1.5">
                 {state.data.cruciblePreviews.map((card) => (
                   <li key={card.id} className="panel-inset p-2 text-xs">
-                    <span className="me-1.5 font-mono text-[10px] text-tertiary">{card.type}</span>
+                    <span className="me-1.5 font-mono text-10 text-tertiary">{card.type}</span>
                     <span className="text-strong">{card.content}</span>
                   </li>
                 ))}
               </ul>
             )}
-            <p className="text-[11px] text-tertiary">{t('mtc.realData.drills.body')}</p>
+            <p className="text-11 text-tertiary">{t('mtc.realData.drills.body')}</p>
           </Panel>
         </>
       )}

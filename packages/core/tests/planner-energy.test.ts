@@ -109,7 +109,12 @@ describe('ordering a day by energy', () => {
   const items: PlanItemInput[] = [
     { id: 'reading', minutes: 60, demand: 'light', dueRank: 1 },
     { id: 'lecture', minutes: 60, demand: 'heavy', dueRank: 2 },
-    { id: 'lunch', minutes: 60, demand: 'light', fixed: { startMinute: 12 * 60, endMinute: 13 * 60 } },
+    {
+      id: 'lunch',
+      minutes: 60,
+      demand: 'light',
+      fixed: { startMinute: 12 * 60, endMinute: 13 * 60 },
+    },
   ]
 
   it('never moves a fixed item', () => {
@@ -141,7 +146,12 @@ describe('ordering a day by energy', () => {
   it('reports an item that fits nowhere instead of squeezing it over a fixed item', () => {
     const tight: PlanItemInput[] = [
       { id: 'long', minutes: 600, demand: 'heavy' },
-      { id: 'lunch', minutes: 60, demand: 'light', fixed: { startMinute: 12 * 60, endMinute: 13 * 60 } },
+      {
+        id: 'lunch',
+        minutes: 60,
+        demand: 'light',
+        fixed: { startMinute: 12 * 60, endMinute: 13 * 60 },
+      },
     ]
     const order = orderByEnergy(tight, curve, day)
     expect(order.unplaced).toEqual(['long'])

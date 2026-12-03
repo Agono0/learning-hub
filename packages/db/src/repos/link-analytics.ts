@@ -18,6 +18,7 @@ import {
   type StatPage,
   type VaultLinkStats,
 } from '@learning-hub/core/knowledge-graph/link-stats'
+import { computeLinkCounts, type LinkCounts } from '@learning-hub/core/knowledge/counts'
 import {
   commonNeighbours,
   runLinkQuery,
@@ -32,7 +33,7 @@ import {
   type MentionIgnore,
 } from '@learning-hub/core/links/unlinked-scan'
 import { getDb, type LearningHubDB } from '../index'
-import { pageAccessFor } from './page-access'
+import { readablePageIds } from './page-access'
 import {
   linkIndexRows,
   linkIndexState,
@@ -191,7 +192,11 @@ export function storedBacklinkPage(
   })
 }
 
-/** The source pages of a page's backlinks that the reader may open, resolved once per page. */
+/**
+ * The source pages of a page's backlinks that the reader may open. The grant check itself lives in
+ * `readablePageIds`, the one reading of the grant table for a list of pages, so this route and the
+ * page panel cannot disagree about which source a reader is allowed to be shown.
+ */
 function readableBacklinkSources(
   pageId: string,
   workspaceId: string,
@@ -204,15 +209,10 @@ function readableBacklinkSources(
       .filter((link) => !link.unresolved && link.targetPageId === pageId)
       .map((link) => link.sourcePageId),
   )
-  const visible = new Set<string>()
-  for (const sourceId of sources) {
-    const access = pageAccessFor(
-      { pageId: sourceId, workspaceId, principalId: readerId, nowMs: opts.nowMs },
-      { db: opts.db },
-    )
-    if (typeof access !== 'string' && access.role !== null) visible.add(sourceId)
-  }
-  return visible
+  return readablePageIds(
+    { workspaceId, pageIds: [...sources], principalId: readerId, nowMs: opts.nowMs },
+    { db: opts.db },
+  )
 }
 
 export function storedLinkHealth(
@@ -388,4 +388,19 @@ export function ignoreMention(
     .onConflictDoNothing()
     .run()
   return { created: result.changes > 0 }
+}
+
+export const LINK_COUNTS_MAX_IDS = 200
+
+/** Counts for up to 200 pages in one read (spec 05 KNW-700, KNW-701): lists load them with the rows. */
+export function storedLinkCounts(
+  workspaceId: string,
+  pageIds: readonly string[],
+  db: LearningHubDB = getDb(),
+): LinkCounts[] {
+  if (pageIds.length > LINK_COUNTS_MAX_IDS) {
+    throw new LinkAnalyticsError('bad-scope', `At most ${LINK_COUNTS_MAX_IDS} pages at a time`)
+  }
+  const inputs = loadInputs(db, workspaceId)
+  return computeLinkCounts(pageIds, inputs.pages, inputs.links)
 }

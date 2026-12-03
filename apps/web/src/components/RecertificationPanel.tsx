@@ -7,7 +7,7 @@
  * batches. Running it again is safe. The panel stays out of the page for anyone who is not staff.
  */
 import React, { useCallback, useEffect, useState } from 'react'
-import { createTranslator, type Translator } from '@learning-hub/core/i18n/index'
+import { type Translator } from '@learning-hub/core/i18n/index'
 import {
   RECERT_BATCH,
   percentDone,
@@ -17,6 +17,7 @@ import {
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { formatAppNumber } from '@/lib/format'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface RunRow {
   id: number
@@ -94,7 +95,7 @@ export function RunStatus({ run, t }: { run: RunRow; t: Translator }) {
 }
 
 export function RecertificationPanel({ locale = 'en' }: { locale?: string }) {
-  const t = createTranslator(locale)
+  const t = useAppTranslator(locale)
   const [data, setData] = useState<Loaded | null>(null)
   const [load, setLoad] = useState<'loading' | 'hidden' | 'ok'>('loading')
   const [busy, setBusy] = useState(false)

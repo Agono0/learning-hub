@@ -9,7 +9,7 @@ Grounded in `apps/web/src/lib/{transport-retry,host-guard,device,online-socket}.
 - **Rules:**
   - Only GET flows through `apiGetRetry`; POST, PUT, PATCH, and DELETE are never auto-retried anywhere in the app, and the honest failure path (toast plus a retry button on the actual action) is the designed alternative.
   - Retry decisions and backoff timing live in `@learning-hub/core/errors` (`shouldRetry`, `nextRetryMs`); only failures a retry can fix (offline, server, timeout) are retried, with exponential backoff between attempts.
-  - The wrapper's outer bound defaults to 3 attempts (`RetryOptions.attempts` overrides), while the effective retry count is governed by core's `shouldRetry` policy, which the module header documents as a 2-attempt cap; the lower of the two always wins.
+  - The wrapper's attempt bound is core's cap, `RETRY_MAX_ATTEMPTS` (2 attempts). `RetryOptions.attempts` can lower it and cannot raise it. Core's cap is the one that applies because retry policy lives in `@learning-hub/core/errors`: one place decides when a retry can help, and the wrapper only spends the attempts that policy allows, so no caller can turn a GET into a longer retry loop than the policy sanctions.
   - Classification uses `classifyError` with the live `navigator.onLine` value (defaulting to online off-browser), so offline and server failures classify differently.
   - The thrown error is rebuilt from the last failure's classification: callers render `title` and `recovery` verbatim and show a retry button only when `canRetry` is set; `status`, `detail`, and `cause` ride along for diagnostics.
   - `now` is injectable for tests; backoff sleeps rely on the page's timers and are not compensated when the page is hidden.
@@ -20,7 +20,7 @@ Grounded in `apps/web/src/lib/{transport-retry,host-guard,device,online-socket}.
   - [ ] The thrown error carries `canRetry: false` for non-retryable classes.
 - **Baseline:** [x] Implemented: `apps/web/src/lib/transport-retry.ts` shipped.
 - **Dependencies:** PLAT-946 (the seam it wraps), PLAT-155 (error surfaces).
-- **Notes:** The header's "capped at 2 attempts" and the code's outer default of 3 describe different layers; record any change to core's policy here when it happens.
+- **Notes:** There is one attempt number, not two: core's cap in `@learning-hub/core/errors`. Record any change to it here when it happens.
 
 ### PLAT-955 Host and origin guard for the no-login web server
 

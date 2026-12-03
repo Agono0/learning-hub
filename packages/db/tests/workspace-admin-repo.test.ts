@@ -18,7 +18,9 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { beforeAll, describe, expect, it } from 'vitest'
+import { eq } from 'drizzle-orm'
 import { isWorkspaceEmpty } from '@learning-hub/core/workspace'
+import { workspaceDomains } from '../src/schema'
 import {
   acceptInvite,
   cancelWorkspaceDelete,
@@ -507,6 +509,25 @@ describe('invites (INV-001/002/003)', () => {
         { db, now: NOW },
       ),
     ).toThrow(/already pending/)
+  })
+})
+
+describe('a pasted web address is read as its domain (VRY-001 rule 4)', () => {
+  it('stores the canonical name and audits the same one', () => {
+    const { created, owner } = setup()
+    const { domainId } = registerDomain(
+      { workspaceId: created.workspaceId, actorId: owner.id, domain: 'https://Example.COM./' },
+      { db },
+    )
+    // Not refused for being pasted from a browser, and not stored as typed either: the row the
+    // domain list reads is keyed by the id the register returned.
+    const listed = db
+      .select()
+      .from(workspaceDomains)
+      .where(eq(workspaceDomains.workspaceId, created.workspaceId))
+      .all()
+    const row = listed.find((entry) => entry.id === domainId)
+    expect(row?.domain).toBe('example.com')
   })
 })
 

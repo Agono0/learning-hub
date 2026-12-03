@@ -1,6 +1,5 @@
 'use client'
 import React, { useMemo } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import {
   cellText,
   computeFormulaTable,
@@ -14,6 +13,7 @@ import {
 import { useAppFormatters } from '@/lib/format'
 import { useStoredSetting } from '@/lib/settings-store'
 import { DatabaseCellEditor } from './DatabaseCellEditor'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** A feed reads top to bottom as a timeline: entries share a date heading (DBS-204 feed rules). */
 export function DatabaseFeed({
@@ -33,7 +33,7 @@ export function DatabaseFeed({
     fmt = useAppFormatters(),
     cellDate = (date: Date, options?: Intl.DateTimeFormatOptions) =>
       fmt.date(date, { calendar: 'gregory', ...options }),
-    { t } = createTranslator(locale),
+    { t } = useAppTranslator(locale),
     settings = view.config.feed ?? defaultFeedPresentation(database),
     formulaTable = useMemo(
       () => computeFormulaTable(database, result.rows, { locale: 'en' }),

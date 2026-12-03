@@ -1,10 +1,10 @@
 'use client'
 import React, { useEffect, useState } from 'react'
 import type { DatabaseState } from '@learning-hub/core/databases/index'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import { databaseRequest } from '@/lib/databases-api'
 import { DatabaseBulkActions } from './DatabaseBulkActions'
+import { useAppTranslator } from '@/lib/use-app-translator'
 export function DatabaseTrash({
   database,
   revision,
@@ -15,7 +15,7 @@ export function DatabaseTrash({
   changed: () => void
 }) {
   const locale = useStoredSetting<string>('language.locale'),
-    { t } = createTranslator(locale)
+    { t } = useAppTranslator(locale)
   const [rows, setRows] = useState<{ id: string; title: string; deletedAt: number }[]>([]),
     [selected, setSelected] = useState<string[]>([]),
     [error, setError] = useState(''),

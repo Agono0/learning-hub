@@ -11,12 +11,12 @@
  * `dir="auto"` on the link itself keeps an address left to right inside Arabic words, which is the
  * one place on a page where direction follows the text rather than the page.
  */
-import React, { useMemo, useState } from 'react'
+import React, { useState } from 'react'
 import { LINK_REL, LINK_TARGET, safeHref } from '@learning-hub/core/blocks'
-import { createTranslator } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
 import { cx } from '@/ui/cx'
 import type { Run } from '@learning-hub/core/blocks'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface LinkWordsProps {
   runs: readonly Run[]
@@ -27,7 +27,7 @@ export interface LinkWordsProps {
 
 export function LinkWords({ runs, mode, className }: LinkWordsProps) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const [shown, setShown] = useState<string | null>(null)
 
   return (

@@ -14,11 +14,11 @@
  */
 import React, { useEffect, useState } from 'react'
 import { useParams } from 'next/navigation'
-import { createTranslator, type Translator } from '@learning-hub/core/i18n/index'
+import { type Translator } from '@learning-hub/core/i18n/index'
 import { Button, Callout, EmptyState, Skeleton } from '@/ui'
 import { MotionSurface } from '@/motion'
 import { HubApiError, apiGet } from '@/lib/transport'
-import { useStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** What the route returns, and all the reader needs: no blocks, no editor tree, no siblings. */
 export interface ShareReaderView {
@@ -39,7 +39,7 @@ export function ShareReaderPage({
   t: Translator
 }): React.ReactElement {
   return (
-    <main dir={view.direction} className="mx-auto max-w-2xl px-4 py-10">
+    <div dir={view.direction} className="mx-auto max-w-2xl px-4 py-10">
       <header className="space-y-2 border-b border-subtle pb-4">
         <p className="text-xs text-tertiary">
           {t.t('share.reader.from', { workspace: view.workspaceName })}
@@ -66,25 +66,25 @@ export function ShareReaderPage({
           ))
         )}
       </MotionSurface>
-    </main>
+    </div>
   )
 }
 
 /** The one refusal a visitor sees: it never says whether the page exists (rule 5). */
 export function ShareReaderMissing({ t }: { t: Translator }): React.ReactElement {
   return (
-    <main className="mx-auto max-w-2xl px-4 py-16">
+    <div className="mx-auto max-w-2xl px-4 py-16">
       <Callout tone="danger" title={t.t('share.reader.missing')}>
         {t.t('share.reader.missingBody')}
       </Callout>
-    </main>
+    </div>
   )
 }
 
 export function ShareReader(): React.ReactElement {
   const params = useParams<{ token: string }>()
   const token = String(params?.token ?? '')
-  const tr = createTranslator(useStoredSetting<string>('language.locale'))
+  const tr = useAppTranslator()
   const [view, setView] = useState<ShareReaderView | null>(null)
   const [state, setState] = useState<'loading' | 'ok' | 'missing' | 'error'>('loading')
   const [attempt, setAttempt] = useState(0)
@@ -93,7 +93,7 @@ export function ShareReader(): React.ReactElement {
     if (!token) return
     let live = true
     setState('loading')
-    apiGet<ShareReaderView>('/api/share/' + encodeURIComponent(token)).then(
+    apiGet<ShareReaderView>(`/api/share/${encodeURIComponent(token)}`).then(
       (data) => {
         if (!live) return
         setView(data)
@@ -113,19 +113,19 @@ export function ShareReader(): React.ReactElement {
   if (state === 'missing') return <ShareReaderMissing t={tr} />
   if (state === 'error')
     return (
-      <main className="mx-auto max-w-2xl px-4 py-16">
+      <div className="mx-auto max-w-2xl px-4 py-16">
         <Callout tone="warning" title={tr.t('share.reader.error')}>
           <Button variant="secondary" className="mt-2" onClick={() => setAttempt((n) => n + 1)}>
             {tr.t('share.reader.retry')}
           </Button>
         </Callout>
-      </main>
+      </div>
     )
   if (state === 'loading' || !view)
     return (
-      <main className="mx-auto max-w-2xl p-6">
+      <div className="mx-auto max-w-2xl p-6">
         <Skeleton className="h-64" />
-      </main>
+      </div>
     )
   return <ShareReaderPage view={view} t={tr} />
 }

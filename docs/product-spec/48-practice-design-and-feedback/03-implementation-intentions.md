@@ -20,9 +20,9 @@ Existing coverage: `19-study-planning/28-habit-plan-templates.md` (template cont
 - **Repo placement:** `apps/web/src/server/handlers/implementation-intentions/route.ts`, `packages/core/src/implementation-intentions/ii-engine.ts` (`evaluatePlanQuality`).
 - **Dependencies:** IMI-102.
 - **Acceptance:**
-  - [ ] A trigger of "after I close my laptop at 6 pm every evening" with an event kind, the action "open the textbook and solve three problems" and a full obstacle plan returns 93.
+  - [x] A trigger of "after I close my laptop at 6 pm every evening" with an event kind, the action "open the textbook and solve three problems" and a full obstacle plan returns 93.
   - [x] A trigger containing "same" and no time word does not gain the time bonus; `TIME_MARKER_PATTERN` (`packages/core/src/implementation-intentions/ii-engine.ts:194`) anchors the time words to word boundaries.
-  - [ ] An obstacle response without an obstacle gets coverage 15.
+  - [x] An obstacle response without an obstacle gets coverage 15.
 - **Test plan:** Engine tests for the three checks; the second needs word-boundary matching.
 - **Sources:** `packages/core/src/implementation-intentions/ii-engine.ts` (read, lines 53 to 270), `apps/web/src/server/handlers/implementation-intentions/route.ts` (read).
 - **Baseline:** [x] `evaluatePlanQuality` in `ii-engine.ts`; matching is substring based.
@@ -46,9 +46,9 @@ Existing coverage: `19-study-planning/28-habit-plan-templates.md` (template cont
 - **Repo placement:** `packages/core/src/implementation-intentions/ii-engine.ts` (`projectAutomaticity`), the route file, `packages/core/src/implementation-intentions/content.ts` (curve constants).
 - **Dependencies:** IMI-101.
 - **Acceptance:**
-  - [ ] 30 performed days at factor 1 give strength 74.4.
-  - [ ] Ten logged days with none performed give a longer estimate than an empty list (fails today, both give 132).
-  - [ ] A repeated date is counted once (fails today).
+  - [x] 30 performed days at factor 1 give strength 74.4.
+  - [x] Ten logged days with none performed give a longer estimate than an empty list (corrected Dec 2; both used to give 132; pinned by `packages/core/tests/spec-48-ii-acceptance.test.ts`).
+  - [x] A repeated date is counted once (corrected Dec 2; pinned by `packages/core/tests/spec-48-ii-acceptance.test.ts`).
 - **Test plan:** Engine tests; the second and third pin a decision when changed.
 - **Sources:** `packages/core/src/implementation-intentions/ii-engine.ts` (read, lines 273 to 320), `packages/core/src/implementation-intentions/content.ts` (read, lines 359 to 366), `apps/web/src/server/handlers/implementation-intentions/route.ts` (read).
 - **Baseline:** [x] corrected Dec 2: `packages/core/src/implementation-intentions/ii-engine.ts:302` keeps one entry per date (a performed duplicate wins) and `:326` uses `0.5` only when the list is empty, so zero adherence returns the long estimate the entry asks for.

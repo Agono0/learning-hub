@@ -17,16 +17,17 @@
  * says so, not a blank frame (rule 6).
  */
 import { getFormByPublicId, readFormEmbed } from '@learning-hub/db'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+import { createAppTranslator } from '@/lib/app-translator'
 import {
   embedDecision,
+  escapeHtml,
   frameAncestors,
   plainFormHtml,
   type EmbedRefusal,
 } from '@learning-hub/core/forms'
 import { withRoute } from '@/lib/api'
 import { publicIdParam } from '../../../forms/guard'
-import { formHasFileUpload, plainQuestionsOf } from '../plain/questions'
+import { formHasFileUpload, plainQuestionsOf, publicPhaseOf } from '../plain/questions'
 
 /**
  * The embed document's headers, apart from the frame policy the owner sets.
@@ -91,7 +92,7 @@ function refusalHtml(input: {
   return documentHtml({
     title: input.words.unavailable,
     language: input.language,
-    body: `<h1>${input.words.unavailable}</h1><p>${reason}</p><p><a href="${input.formUrl}">${input.words.open}</a></p>`,
+    body: `<h1>${input.words.unavailable}</h1><p>${reason}</p><p><a href="${escapeHtml(input.formUrl)}">${input.words.open}</a></p>`,
   })
 }
 
@@ -100,7 +101,7 @@ export const GET = withRoute(async (req: Request) => {
   const form = getFormByPublicId(publicId)
   const formLanguage = (form?.settings as { language?: string } | undefined)?.language
   const language: 'en' | 'ar' = formLanguage === 'ar' ? 'ar' : 'en'
-  const { t } = createTranslator(language)
+  const { t } = createAppTranslator(language, 'latn')
   const words = {
     unavailable: t('l7.embed.unavailable'),
     file: t('l7.embed.unavailable.file'),
@@ -108,12 +109,12 @@ export const GET = withRoute(async (req: Request) => {
     open: t('l7.embed.open'),
   }
   // A form that is gone and a form that was never published answer alike.
-  if (!form || form.state === 'draft' || form.state === 'broken' || form.state === 'closed')
+  if (!form || form.state === 'draft' || form.state === 'broken' || form.state === 'closed' || publicPhaseOf(form) !== 'open')
     return new Response(
       refusalHtml({
         title: form?.title ?? '',
         refusal: 'unavailable',
-        formUrl: `/f/${publicId}`,
+        formUrl: `/f/${encodeURIComponent(publicId)}`,
         language,
         words,
       }),
@@ -130,7 +131,7 @@ export const GET = withRoute(async (req: Request) => {
       refusalHtml({
         title: form.title,
         refusal: decision.refusal ?? 'unavailable',
-        formUrl: `/f/${publicId}`,
+        formUrl: `/f/${encodeURIComponent(publicId)}`,
         language,
         words,
       }),

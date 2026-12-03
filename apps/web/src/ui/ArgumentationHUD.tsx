@@ -99,7 +99,7 @@ export function ArgumentationHUD({
               <span className="font-semibold text-strong">{evaluation.ers}/100</span>
             </div>
             <ProgressBar value={evaluation.ers} className="h-2" />
-            <p className="text-[11px] text-secondary leading-tight">
+            <p className="text-11 text-secondary leading-tight">
               Composite score across CER completeness, evidence quality, and rebuttal depth.
             </p>
           </div>
@@ -114,7 +114,7 @@ export function ArgumentationHUD({
               <span className="font-semibold text-strong">{evaluation.ccs}/100</span>
             </div>
             <ProgressBar value={evaluation.ccs} className="h-2" />
-            <p className="text-[11px] text-secondary leading-tight">
+            <p className="text-11 text-secondary leading-tight">
               Claim, Evidence, Reasoning, and Rebuttal structural alignment (McNeill & Krajcik).
             </p>
           </div>
@@ -132,7 +132,7 @@ export function ArgumentationHUD({
               value={evaluation.eqi}
               className={`h-2 ${evaluation.eqi < 50 ? 'accent-rose-500' : ''}`}
             />
-            <p className="text-[11px] text-secondary leading-tight">
+            <p className="text-11 text-secondary leading-tight">
               Genuine empirical reliability vs pseudo-evidence/anecdote penalty.
             </p>
           </div>
@@ -147,7 +147,7 @@ export function ArgumentationHUD({
               <span className="font-semibold text-strong">{evaluation.rdi}/100</span>
             </div>
             <ProgressBar value={evaluation.rdi} className="h-2" />
-            <p className="text-[11px] text-secondary leading-tight">
+            <p className="text-11 text-secondary leading-tight">
               Grounded in scientific principles and causal-mechanistic links.
             </p>
           </div>
@@ -165,7 +165,7 @@ export function ArgumentationHUD({
               value={evaluation.evidenceSideFit}
               className={`h-2 ${evaluation.evidenceSideFit < 50 ? 'accent-rose-500' : ''}`}
             />
-            <p className="text-[11px] text-secondary leading-tight">
+            <p className="text-11 text-secondary leading-tight">
               Share of your genuine evidence that actually supports the claim you argue.
             </p>
           </div>
@@ -173,7 +173,7 @@ export function ArgumentationHUD({
 
         {/* Toulmin Argument Pattern (TAP) Level Stepper */}
         <div className="rounded-lg border border-neutral-200 dark:border-(--hub-border) bg-surface p-3">
-          <div className="text-[11px] font-medium text-secondary mb-2 flex items-center justify-between">
+          <div className="text-11 font-medium text-secondary mb-2 flex items-center justify-between">
             <span>Erduran-Osborne Toulmin Argument Pattern (TAP) Hierarchy:</span>
             <span className="text-strong font-semibold">Level {evaluation.tapLevel} Achieved</span>
           </div>
@@ -183,9 +183,9 @@ export function ArgumentationHUD({
               return (
                 <div
                   key={`tap-${lvl}`}
-                  className={`rounded px-1.5 py-1 text-[11px] transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
+                  className={`rounded px-1.5 py-1 text-11 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] ${
                     isPassed
-                      ? 'bg-(--hub-primary,#2563eb) text-white font-medium shadow-xs'
+                      ? 'bg-(--ac-strong) text-white font-medium shadow-xs'
                       : 'bg-neutral-100 dark:bg-neutral-800 text-secondary'
                   }`}
                 >
@@ -213,7 +213,7 @@ export function ArgumentationHUD({
                 <div className="font-medium text-status-success-text dark:text-status-success-text flex items-center gap-1.5">
                   <CheckCircle2 className="h-3.5 w-3.5" /> Epistemic Strengths
                 </div>
-                <ul className="list-disc pl-4 space-y-0.5 text-secondary">
+                <ul className="list-disc ps-4 space-y-0.5 text-secondary">
                   {evaluation.epistemicStrengths.map((str, idx) => (
                     <li key={`str-${idx}`}>{str}</li>
                   ))}
@@ -226,7 +226,7 @@ export function ArgumentationHUD({
                 <div className="font-medium text-status-warning-text dark:text-status-warning-text flex items-center gap-1.5">
                   <ShieldAlert className="h-3.5 w-3.5" /> Epistemic Vulnerabilities
                 </div>
-                <ul className="list-disc pl-4 space-y-0.5 text-secondary">
+                <ul className="list-disc ps-4 space-y-0.5 text-secondary">
                   {evaluation.vulnerabilities.map((vuln, idx) => (
                     <li key={`vuln-${idx}`}>{vuln}</li>
                   ))}

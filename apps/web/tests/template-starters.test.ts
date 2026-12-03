@@ -54,7 +54,7 @@ describe('starters (VTB-260)', () => {
       }),
     )
     expect(html).toContain('data-testid="notes-only-warning"')
-    expect(html).toContain('No widget here records study activity yet')
+    expect(html).toContain(en('template.warn.notesOnly'))
     // The page still validates and the editor is still usable.
     expect(html).toContain('No problems found')
   })

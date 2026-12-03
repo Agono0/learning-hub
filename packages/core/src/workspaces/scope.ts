@@ -9,11 +9,16 @@ export interface Workspace {
   deletedAt: number | null
 }
 export const MAX_WORKSPACES = 20
-/** No implicit fallback to another workspace is permitted. */
-export function requireWorkspace(
-  workspaces: ReadonlyMap<string, Workspace>,
+/**
+ * No implicit fallback to another workspace is permitted.
+ *
+ * It reads the id and the deletion mark, and nothing else, so a caller that has only those two
+ * fields can use it without inventing the rest of the record.
+ */
+export function requireWorkspace<T extends { id: string; deletedAt: number | null }>(
+  workspaces: ReadonlyMap<string, T>,
   id: string,
-): Workspace {
+): T {
   requirePageId(id, 'workspace id')
   const workspace = workspaces.get(id)
   if (!workspace || workspace.deletedAt !== null)

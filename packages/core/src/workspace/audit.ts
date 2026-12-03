@@ -27,14 +27,20 @@ export const WORKSPACE_AUDIT_ACTIONS = [
   'link.created',
   'link.revoked',
   'workspace.slug.changed',
+  'workspace.identity.changed',
   'workspace.settings.changed',
   'workspace.delete.scheduled',
   'workspace.delete.canceled',
   'workspace.delete.completed',
   'workspace.deleted',
   'member.role.changed',
+  // MXP-001 rule 3: the date access lapses on changed. The entry carries the old and new day and
+  // the cause ('end-date'), so the log can tell a date from a removal.
+  'member.end_date.changed',
   'member.self_demoted',
   'member.removed',
+  'member.deactivated',
+  'member.reactivated',
   'member.joined',
   'member.content.transferred',
   'member.content.archived',
@@ -70,6 +76,16 @@ export const WORKSPACE_AUDIT_ACTIONS = [
   'plan_request.moot',
   'usage.members.read',
   'usage.members.exported',
+  // Spec 11 PRM-101, PRM-102, PRM-106, PRM-107 and PRM-108 (lane L5e).
+  'principal.email.changed',
+  'principal.handle.changed',
+  'principal.merged',
+  'principal.suspended',
+  'principal.restored',
+  'workspace.access.changed',
+  'workspace.limit.reached',
+  'grant.refused',
+  'member.self_demoted',
 ] as const
 
 export type WorkspaceAuditAction = (typeof WORKSPACE_AUDIT_ACTIONS)[number]

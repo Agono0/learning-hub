@@ -129,30 +129,33 @@ export function ElementInteractivityHUD({
           {/* Stacked bar */}
           <div className="relative h-6 w-full overflow-hidden rounded-md bg-neutral-100/80 dark:bg-(--hub-panel-2)/80">
             <div
-              className="absolute left-0 top-0 h-full bg-sky-600 dark:bg-sky-500 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-300"
+              className="absolute start-0 top-0 h-full bg-sky-600 dark:bg-sky-500 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-300"
               style={{ width: `${intrinsicPct}%` }}
               title={`Intrinsic: ${loadBreakdown.intrinsicLoad}`}
             />
             <div
               className="absolute top-0 h-full bg-amber-500 dark:bg-amber-400 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-300"
-              style={{ left: `${intrinsicPct}%`, width: `${extraneousPct}%` }}
+              style={{ insetInlineStart: `${intrinsicPct}%`, width: `${extraneousPct}%` }}
               title={`Extraneous: ${loadBreakdown.extraneousLoad}`}
             />
             <div
               className="absolute top-0 h-full bg-emerald-500 dark:bg-emerald-400 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] duration-300"
-              style={{ left: `${intrinsicPct + extraneousPct}%`, width: `${germanePct}%` }}
+              style={{
+                insetInlineStart: `${intrinsicPct + extraneousPct}%`,
+                width: `${germanePct}%`,
+              }}
               title={`Germane: ${loadBreakdown.germaneLoad}`}
             />
             {/* WMC threshold indicator line */}
             <div
               className="absolute top-0 h-full w-1 bg-rose-500 z-10 shadow-sm"
-              style={{ left: `${limitPct}%` }}
+              style={{ insetInlineStart: `${limitPct}%` }}
               title={`Capacity Limit: ${loadBreakdown.workingMemoryLimit}`}
             />
           </div>
 
           {/* Legend */}
-          <div className="flex flex-wrap items-center justify-between text-[11px] text-tertiary pt-1">
+          <div className="flex flex-wrap items-center justify-between text-11 text-tertiary pt-1">
             <span className="flex items-center gap-1.5">
               <span className="h-2.5 w-2.5 rounded-full bg-sky-600 inline-block" />
               Intrinsic ({loadBreakdown.intrinsicLoad.toFixed(1)})
@@ -249,42 +252,38 @@ export function ElementInteractivityHUD({
               />
 
               {/* Quadrant labels */}
-              <text x="15" y="24" className="text-[8px] fill-sky-600 dark:fill-sky-400 font-medium">
+              <text x="15" y="24" className="text-8 fill-sky-600 dark:fill-sky-400 font-medium">
                 Optimal (Low Effort, High P)
               </text>
               <text
                 x="105"
                 y="24"
-                className="text-[8px] fill-emerald-600 dark:fill-emerald-400 font-medium"
+                className="text-8 fill-emerald-600 dark:fill-emerald-400 font-medium"
               >
                 Effortful Mastery
               </text>
               <text
                 x="15"
                 y="185"
-                className="text-[8px] fill-amber-600 dark:fill-amber-400 font-medium"
+                className="text-8 fill-amber-600 dark:fill-amber-400 font-medium"
               >
                 Under-engaged
               </text>
-              <text
-                x="105"
-                y="185"
-                className="text-[8px] fill-rose-600 dark:fill-rose-400 font-medium"
-              >
+              <text x="105" y="185" className="text-8 fill-rose-600 dark:fill-rose-400 font-medium">
                 Overload (High Effort, Low P)
               </text>
 
               {/* Axis labels */}
-              <text x="195" y="103" textAnchor="end" className="text-[7px] fill-tertiary">
+              <text x="195" y="103" textAnchor="end" className="text-7 fill-tertiary">
                 Effort +
               </text>
-              <text x="5" y="103" textAnchor="start" className="text-[7px] fill-tertiary">
+              <text x="5" y="103" textAnchor="start" className="text-7 fill-tertiary">
                 Effort -
               </text>
-              <text x="103" y="18" textAnchor="start" className="text-[7px] fill-tertiary">
+              <text x="103" y="18" textAnchor="start" className="text-7 fill-tertiary">
                 Perf +
               </text>
-              <text x="103" y="195" textAnchor="start" className="text-[7px] fill-tertiary">
+              <text x="103" y="195" textAnchor="start" className="text-7 fill-tertiary">
                 Perf -
               </text>
 
@@ -305,7 +304,7 @@ export function ElementInteractivityHUD({
             </svg>
           </div>
 
-          <div className="text-[11px] text-center text-tertiary capitalize">
+          <div className="text-11 text-center text-tertiary capitalize">
             State:{' '}
             <span className="font-semibold text-strong">
               {efficiency.classification.replace('_', ' ')}

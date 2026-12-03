@@ -1,8 +1,7 @@
 'use client'
 
-import React, { useMemo, useState } from 'react'
+import React, { useState } from 'react'
 import { MoreHorizontal } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import {
   availablePageActions,
   type DesignerPageAction,
@@ -15,6 +14,7 @@ import {
   DropdownMenuItem,
   DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 /** The same control fits the page header and its list row; actions use the caller's existing paths. */
 export function DesignerPageMenu({
@@ -25,7 +25,7 @@ export function DesignerPageMenu({
   actions: Partial<Record<DesignerPageAction, () => void | Promise<void>>>
 }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t, dir } = useMemo(() => createTranslator(locale), [locale])
+  const { t, dir } = useAppTranslator(locale)
   const [failed, setFailed] = useState(false)
   const visible = availablePageActions(
     Object.fromEntries(

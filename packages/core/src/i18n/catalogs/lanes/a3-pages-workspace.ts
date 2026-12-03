@@ -49,6 +49,10 @@ export const en: Record<string, string> = {
   'pagesWs.fav.collapse': 'Collapse favorites',
   'pagesWs.fav.expand': 'Expand favorites',
   'pagesWs.fav.manage': 'Manage favorites',
+  'pagesWs.workspaceDeleted':
+    'That workspace was deleted. Restore it from the workspace list, or open another one.',
+  'pagesWs.workspaceUnavailable':
+    'That workspace is not available to you. Open another one from the workspace list.',
 }
 export const ar: Record<string, string> = {
   'pagesWs.crumbs.label': 'مسار الصفحة',
@@ -96,4 +100,8 @@ export const ar: Record<string, string> = {
   'pagesWs.fav.collapse': 'طيّ المفضلة',
   'pagesWs.fav.expand': 'توسيع المفضلة',
   'pagesWs.fav.manage': 'إدارة المفضلة',
+  'pagesWs.workspaceDeleted':
+    'حُذفت مساحة العمل هذه. استعدها من قائمة المساحات، أو افتح مساحة أخرى.',
+  'pagesWs.workspaceUnavailable':
+    'مساحة العمل هذه غير متاحة لك. افتح مساحة أخرى من قائمة المساحات.',
 }

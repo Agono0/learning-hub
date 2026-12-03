@@ -24,7 +24,11 @@
 
 import { BUILTIN_ROLES, ROLE_LADDER, type BuiltinRole } from './capabilities'
 
-export type MemberState = 'active' | 'invited' | 'suspended'
+/**
+ * PRM-108: `deleted` joins the states a member row can hold. Every decision that
+ * reads a state treats it as no access, and only a re-invite moves a row out of it.
+ */
+export type MemberState = 'active' | 'invited' | 'suspended' | 'deleted'
 
 export interface MemberRow {
   id: string
@@ -50,6 +54,11 @@ export interface MemberListEntry extends MemberRow {
   /** Whether the member counts as a billable seat today (ENT-004). */
   countsAsSeat: boolean
   pendingInvite: PendingInviteRow | null
+  /**
+   * MXP-001: the day access lapses on its own, `YYYY-MM-DD`, or null/absent when it does not.
+   * The rules for setting it live in `membership-end-date.ts`.
+   */
+  endsAt?: string | null
 }
 
 /** Sort order for the list (rule 8): widest role first, then name. */

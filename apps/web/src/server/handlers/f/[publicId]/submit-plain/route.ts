@@ -17,14 +17,14 @@
  * body field a respondent could set on their own.
  */
 import { getFormByPublicId, listFormFields, readFormEmbed } from '@learning-hub/db'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+import { createAppTranslator } from '@/lib/app-translator'
 import {
   embedDecision,
   frameAncestors,
   plainProblemHtml,
   plainResultHtml,
 } from '@learning-hub/core/forms'
-import { withRoute } from '@/lib/api'
+import { readBoundedBodyText, withRoute } from '@/lib/api'
 import { publicIdParam } from '../../../forms/guard'
 import { POST as submitJson } from '../submit/route'
 import { withEmbedClient } from '../embed/route'
@@ -37,6 +37,9 @@ import { formHasFileUpload } from '../plain/questions'
  * owner's frame list and the embed client instead, so the framed result
  * renders and posts the content-free submitted notice (EMB-003, spec 14.10).
  */
+/** The largest plain post read at all; the validator's own limits apply after it. */
+const PLAIN_POST_MAX_BYTES = 256 * 1024
+
 function pageHeaders(embed: { mode: 'restricted' | 'anyone'; origins: string[] } | null) {
   return {
     'content-type': 'text/html; charset=utf-8',
@@ -54,14 +57,14 @@ export const POST = withRoute(async (req: Request) => {
   const form = getFormByPublicId(publicId)
   const formLanguage = (form?.settings as { language?: string } | undefined)?.language
   const language: 'en' | 'ar' = formLanguage === 'ar' ? 'ar' : 'en'
-  const { t } = createTranslator(language)
+  const { t } = createAppTranslator(language, 'latn')
   const words = {
     accepted: t('l7.noscript.accepted'),
     reference: t('l7.noscript.reference'),
     refused: t('l7.noscript.refused'),
     back: t('l7.noscript.back'),
   }
-  const backHref = `/api/f/${publicId}/plain`
+  const backHref = `/api/f/${encodeURIComponent(publicId)}/plain`
   if (!form || form.state === 'draft' || form.state === 'broken')
     return new Response(
       plainProblemHtml({
@@ -96,7 +99,9 @@ export const POST = withRoute(async (req: Request) => {
   // The field ids the page posted are the answers map's keys, so nothing is
   // guessed from a label the owner could change. A single-question post reads
   // only its own question, so a stray field in the body cannot widen it.
-  const posted = await req.formData()
+  // A plain post is urlencoded text from our own page: read it under a cap, so a stranger cannot
+  // make the route buffer an unbounded body before any rate limit runs.
+  const posted = new URLSearchParams(await readBoundedBodyText(req, PLAIN_POST_MAX_BYTES))
   const answers: Record<string, unknown> = {}
   const fields = listFormFields(form.id)
   if (questionId !== null && !fields.some((field) => field.id === questionId))

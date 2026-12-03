@@ -9,6 +9,7 @@ import {
   type DatabaseImportInput,
 } from '@learning-hub/core/databases/csv-import'
 import { analyzePaste, PASTE_ROW_LIMIT } from '@learning-hub/core/databases/index'
+import { formatAppDateTime } from '@/lib/format'
 
 /** Property per header by exact name (case and Unicode form insensitive); no guess on ties. */
 export function autoMapping(database: DatabaseState, header: string[]): (string | null)[] {
@@ -56,12 +57,9 @@ export function pasteToImport(database: DatabaseState, text: string): PasteOutco
 }
 export { PASTE_ROW_LIMIT }
 
-/** Short date and time in the user's locale, Latin digits so history lines align. */
-export function whenLabel(ms: number, locale: string): string {
-  return new Intl.DateTimeFormat(locale.startsWith('ar') ? 'ar-u-nu-latn' : locale || 'en', {
-    dateStyle: 'medium',
-    timeStyle: 'short',
-  }).format(new Date(ms))
+/** Short date and time for a history line, through the one app formatter: digits follow the stored numerals setting. */
+export function whenLabel(ms: number): string {
+  return formatAppDateTime(new Date(ms), { dateStyle: 'medium', timeStyle: 'short' })
 }
 
 const FORMAT_LABELS = { csv: 'CSV', markdown: 'Markdown', json: 'JSON' } as const

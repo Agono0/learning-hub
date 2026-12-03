@@ -216,7 +216,7 @@ export function StudyLogPanel() {
                   {s.localDate}
                   {s.correctedAt && (
                     <span
-                      className="ms-1 rounded bg-amber-500/10 px-1 text-[10px] text-status-warning-text"
+                      className="ms-1 rounded bg-amber-500/10 px-1 text-10 text-status-warning-text"
                       title="Edited after the 7-day window"
                     >
                       corrected

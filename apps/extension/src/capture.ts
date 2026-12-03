@@ -5,7 +5,7 @@
  * supplies `fetch` and the candidate base URLs (native loopback bridge first,
  * then the local web dev server).
  */
-import { MAX_CARD_FRONT, selectionFront } from '@learning-hub/core/capture/selection'
+import { selectionFront } from '@learning-hub/core/capture/selection'
 
 import { normalizeCaptureUrl, pickClipUrl } from '@learning-hub/core/capture'
 

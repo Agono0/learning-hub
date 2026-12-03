@@ -12,6 +12,8 @@
  * treats "no rows" as proof that the data is right.
  */
 
+export * from './note-card-links'
+
 export interface OrphanFinding {
   readonly kind: 'orphan'
   readonly table: string

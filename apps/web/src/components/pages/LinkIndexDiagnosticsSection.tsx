@@ -9,10 +9,10 @@
  * follows. A person with no workspace yet sees that instead of an empty table.
  */
 import React, { useEffect, useState } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { pagesRequest } from '@/lib/pages-api'
 import { useStoredSetting } from '@/lib/settings-store'
 import { LinkIndexPanel } from './LinkIndexPanel'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 const WORKSPACE_KEY = 'pages-active-workspace'
 
@@ -26,7 +26,7 @@ async function activeWorkspaceId(): Promise<string | null> {
 
 export function LinkIndexDiagnosticsSection() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = React.useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const [workspaceId, setWorkspaceId] = useState<string | null>(null)
   const [resolved, setResolved] = useState(false)
 

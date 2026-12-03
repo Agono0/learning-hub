@@ -13,15 +13,10 @@
  * anywhere yet, so that limit cannot be checked and the panel says so.
  */
 import React from 'react'
+import { currentAppLocale, formatMoment } from '@/lib/app-locale'
 import { Button, Callout, Panel } from '@/ui'
 
-export type PreviewField =
-  | 'name'
-  | 'description'
-  | 'tags'
-  | 'license'
-  | 'screenshot'
-  | 'document'
+export type PreviewField = 'name' | 'description' | 'tags' | 'license' | 'screenshot' | 'document'
 
 export interface PublishPreviewFacts {
   payload: { fields: { field: PreviewField; bytes: number }[]; totalBytes: number }
@@ -59,7 +54,11 @@ export function formatBytes(n: number): string {
 }
 
 function timeOf(at: number): string {
-  return new Date(at).toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })
+  return (
+    formatMoment(at, currentAppLocale(), 'time', {
+      format: { hour: '2-digit', minute: '2-digit' },
+    }) ?? ''
+  )
 }
 
 /** One labelled line, so a label and its value never drift apart in a narrow column. */

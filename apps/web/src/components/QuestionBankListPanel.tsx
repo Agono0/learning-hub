@@ -7,10 +7,10 @@
  */
 import React, { useCallback, useEffect, useState } from 'react'
 import Link from 'next/link'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { Button, Panel } from '@/ui'
 import { apiGet, apiSend } from '@/lib/transport'
 import { bankErrorCode, bankErrorKey } from './CourseBankPinPanel'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export interface BankRow {
   id: number
@@ -27,7 +27,7 @@ const input =
   'w-full rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-sm text-current backdrop-blur [@media(pointer:coarse)]:min-h-11'
 
 export function QuestionBankListPanel({ locale = 'en' }: { locale?: string }) {
-  const t = createTranslator(locale)
+  const t = useAppTranslator(locale)
   const [banks, setBanks] = useState<BankRow[]>([])
   const [load, setLoad] = useState<'loading' | 'error' | 'ok'>('loading')
   const [title, setTitle] = useState('')

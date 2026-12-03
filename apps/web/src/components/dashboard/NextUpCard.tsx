@@ -30,6 +30,7 @@ import type { DashboardData } from '@/server/handlers/dashboard/route'
 import { queryKeys } from '@/lib/query-keys'
 import { useStoredSetting } from '@/lib/settings-store'
 import { apiSend } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 const ICONS: Record<AgendaItem['kind'], typeof Brain> = {
   exam: CalendarClock,
@@ -111,7 +112,7 @@ function Dot({ done, label, t }: { done: boolean; label: string; t: Translate })
 
 export function NextUpCard({ data }: { data: DashboardData }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t, dir } = createTranslator(locale)
+  const { t, dir } = useAppTranslator(locale)
   const bidi: Bidi = dir === 'rtl' ? isolate : same
   const queryClient = useQueryClient()
   const [undoKind, setUndoKind] = useState<AgendaItem['kind'] | null>(null)
@@ -213,7 +214,7 @@ export function NextUpCard({ data }: { data: DashboardData }) {
             <Icon className="h-5 w-5" aria-hidden="true" />
           </span>
           <div className="min-w-0">
-            <div className="text-[11px] font-semibold uppercase tracking-wide text-tertiary">
+            <div className="text-11 font-semibold uppercase tracking-wide text-tertiary">
               {t(greetingKey(new Date().getHours()))} · {t('agenda.card.nextUp')}
               {more > 0 ? ` · ${t('agenda.card.more', { count: more })}` : ''}
             </div>

@@ -27,6 +27,12 @@ export const en: Record<string, string> = {
   'l7.sites.mode.view.banner': 'Read only',
   'l7.sites.mode.play.banner': 'Your changes are not saved',
   'l7.sites.mode.edit.banner': 'You are editing this site',
+  'l7.sites.mode.switch.warn':
+    'Switching to view stops saving at once. A visitor with an unsaved edit will lose it.',
+  'l7.sites.mode.switch.confirm': 'Switch to view',
+  'l7.sites.mode.switch.cancel': 'Keep editing',
+  'l7.sites.editors.format': 'Account ids, separated by commas.',
+  'l7.sites.editors.save': 'Save editors',
   'l7.sites.pages.label': 'Published pages',
   'l7.sites.pages.hint':
     'Nothing outside this list is readable, even when a published page links to it.',
@@ -62,6 +68,32 @@ export const en: Record<string, string> = {
     'A saved copy is a snapshot from the day it was taken: the live page can change, and this copy keeps opening after the site is unpublished.',
   'l7.sites.print.note':
     'Printing leaves out the navigation, the banner and the controls, and prints interactive blocks as plain text.',
+  'l7.sites.databases.label': 'Published databases',
+  'l7.sites.databases.hint':
+    'A database on a published page shows one view, with only the columns you tick. An unticked column is never sent to the reader. The view is live: edits to its rows appear on the site immediately.',
+  'l7.sites.databases.view': 'View',
+  'l7.sites.databases.columns': 'Columns',
+  'l7.sites.databases.publish': 'Publish this table',
+  'l7.sites.databases.update': 'Update the published table',
+  'l7.sites.databases.unpublish': 'Stop publishing',
+  'l7.sites.databases.warning.view': 'The chosen view no longer exists. Pick a view again.',
+  'l7.sites.databases.warning.column': 'A ticked column no longer exists and was left out.',
+  'l7.sites.databases.warning.empty': 'No columns are ticked, so the table publishes nothing.',
+  'l7.sites.thirdparty.label': 'Third party domains',
+  'l7.sites.thirdparty.hint':
+    'The published pages mention these outside domains. Nothing loads from them unless you allow it here.',
+  'l7.sites.thirdparty.none': 'The published pages mention no outside domains.',
+  'l7.sites.assets.label': 'Assets',
+  'l7.sites.assets.hint':
+    'Images, fonts and media this site serves from its own address. Nothing is loaded from another site by default.',
+  'l7.sites.assets.add': 'Add a file',
+  'l7.sites.assets.licence': 'Font licence',
+  'l7.sites.assets.licence.hint': 'Required for a font, for example OFL 1.1.',
+  'l7.sites.assets.empty': 'No assets yet.',
+  'l7.sites.table.search': 'Search this table',
+  'l7.sites.table.more': 'Show more rows',
+  'l7.sites.table.limit': 'This table shows up to {maxRows} rows.',
+  'l7.sites.table.empty': 'No rows to show.',
   'l7.page.title': 'Automations and API',
   'l7.page.subtitle':
     'Rules that react to events, webhooks that tell other tools, and keys for scripts.',
@@ -451,6 +483,7 @@ export const en: Record<string, string> = {
   'l7.noscript.site.search.button': 'Search',
   'l7.noscript.site.search.title': 'Search',
   'l7.noscript.site.search.scope': 'Results from this site only.',
+  'l7.noscript.site.search.partial': 'Only the first {n} pages were searched.',
   'l7.noscript.site.search.results': 'Results for {query}',
   'l7.noscript.site.search.none': 'Nothing matched. The pages are listed below.',
   'l7.noscript.site.search.short': 'Type at least {min} letters to search.',
@@ -604,6 +637,14 @@ export const en: Record<string, string> = {
   'l7.admin.tab.domain': 'Domain join',
   'l7.admin.tab.plan': 'Plan and limits',
   'l7.admin.tab.danger': 'Workspaces',
+  'l7.admin.tab.policy': 'Policy',
+  'l7.admin.policy.intro':
+    'What members may do outside this workspace, and how long a signed-in session lasts. Each switch says what keeps working while it is off.',
+  'l7.admin.policy.saved': 'Saved.',
+  'l7.admin.policy.failed': 'That change was not saved.',
+  'l7.admin.policy.session': 'Signed-in session lasts',
+  'l7.admin.policy.sessionOff': 'Until the browser closes',
+  'l7.admin.policy.ownerOnly': 'Only the owner can change these.',
   'l7.admin.common.workspace': 'Workspace',
   'l7.admin.common.loading': 'Loading...',
   'l7.admin.common.error': 'That did not load. Try again.',
@@ -646,6 +687,14 @@ export const en: Record<string, string> = {
   'l7.admin.members.remove.saved': '{name} was removed.',
   'l7.admin.members.remove.restore':
     'This cannot be undone here. Support can restore a removed member within {days} days.',
+  'shell.nav.workspace-members': 'Members',
+  'shell.nav.settings-admin': 'Admin settings',
+  'l7.admin.members.endDate.label': 'Access ends',
+  'l7.admin.members.endDate.apply': 'Set end date',
+  'l7.admin.members.endDate.badge': 'ends {date}',
+  'l7.admin.members.endDate.saved': '{name} keeps access until {date}.',
+  'l7.admin.members.endDate.warn':
+    'Both of you hear {days} days before, on {date}, so a lapse is never a surprise.',
   'l7.admin.member.state.active': 'active',
   'l7.admin.member.state.invited': 'invited',
   'l7.admin.member.state.suspended': 'suspended',
@@ -670,6 +719,12 @@ export const en: Record<string, string> = {
     'For example example.com. A public email provider is refused, because anyone can hold an address there.',
   'l7.admin.domain.add.button': 'Register domain',
   'l7.admin.domain.registered': 'Domain registered. It stays off until it verifies.',
+  'l7.admin.domain.proves':
+    'This record proves this workspace controls {domain} for domain joins. It is not the workspace ownership record.',
+  'l7.admin.domain.previous':
+    'If you published {name} before, the check still accepts it; the new name is the one to publish from now on.',
+  'l7.admin.domain.normalized':
+    'Registered as {domain}, which is what this input means as a domain name.',
   'l7.admin.domain.list.title': 'Join domains',
   'l7.admin.domain.empty.title': 'No join domain',
   'l7.admin.domain.empty.body':
@@ -718,6 +773,12 @@ export const en: Record<string, string> = {
   'l7.admin.danger.workspace.missing': 'This workspace could not be read.',
   'l7.admin.danger.pages.title': 'Page workspaces',
   'l7.admin.danger.pages.empty': 'No page workspace yet',
+  // C8 (workspace and admin): the tenant workspace's name, which is not its address.
+  'l7.admin.identity.name.label': 'Workspace name',
+  'l7.admin.identity.rename': 'Rename workspace',
+  'l7.admin.identity.renamed': 'Renamed to {name}.',
+  'l7.admin.identity.refused':
+    'Changing the workspace name needs the settings.workspace permission.',
   'l7.admin.danger.pages.rename': 'Rename',
   'l7.admin.danger.pages.renamePrompt': 'New name for this workspace',
   'l7.admin.danger.pages.renamed': 'Renamed to {name}.',
@@ -785,7 +846,8 @@ export const en: Record<string, string> = {
   // Forms list search and sort (FLS-001, spec 14.113)
   'l7.forms.list.search.label': 'Search forms',
   'l7.forms.list.search.placeholder': 'Form name or page name',
-  'l7.forms.list.search.hint': 'Searches the form name and the page it lives on, never the responses.',
+  'l7.forms.list.search.hint':
+    'Searches the form name and the page it lives on, never the responses.',
   'l7.forms.list.count': 'Showing {shown} of {total}',
   'l7.forms.list.sort.label': 'Sort by',
   'l7.forms.list.sort.activity': 'Latest activity',
@@ -804,7 +866,8 @@ export const en: Record<string, string> = {
   'l7.forms.list.responses.none': 'No responses',
   'l7.forms.list.responses.one': '{count} response',
   'l7.forms.list.responses.other': '{count} responses',
-  'l7.forms.list.state.hint': 'Each form shows its state, so a closed or archived form never looks open.',
+  'l7.forms.list.state.hint':
+    'Each form shows its state, so a closed or archived form never looks open.',
 }
 
 export const ar: Record<string, string> = {
@@ -830,6 +893,12 @@ export const ar: Record<string, string> = {
   'l7.sites.mode.view.banner': 'قراءة فقط',
   'l7.sites.mode.play.banner': 'تغييراتك لا تُحفظ',
   'l7.sites.mode.edit.banner': 'أنت تحرر هذا الموقع',
+  'l7.sites.mode.switch.warn':
+    'التحويل إلى القراءة يوقف الحفظ فورًا. زائر لديه تعديل غير محفوظ سيفقده.',
+  'l7.sites.mode.switch.confirm': 'التحويل إلى القراءة',
+  'l7.sites.mode.switch.cancel': 'متابعة التحرير',
+  'l7.sites.editors.format': 'معرّفات الحسابات مفصولة بفواصل.',
+  'l7.sites.editors.save': 'حفظ المحررين',
   'l7.sites.pages.label': 'الصفحات المنشورة',
   'l7.sites.pages.hint': 'لا شيء خارج هذه القائمة يمكن قراءته، حتى لو ربطت به صفحة منشورة.',
   'l7.sites.pages.new': 'صفحات أُضيفت بعد آخر نشر ولم تُضم بعد',
@@ -862,6 +931,32 @@ export const ar: Record<string, string> = {
     'النسخة المحفوظة لقطة من يوم أخذها: قد تتغير الصفحة الحية، وتبقى هذه النسخة تُفتح بعد إلغاء نشر الموقع.',
   'l7.sites.print.note':
     'تُسقط الطباعة شريط التنقل والشريط السفلي وعناصر التحكم، وتطبع الكتل التفاعلية نصًا عاديًا.',
+  'l7.sites.databases.label': 'قواعد البيانات المنشورة',
+  'l7.sites.databases.hint':
+    'قاعدة بيانات في صفحة منشورة تعرض طريقة عرض واحدة، وبالأعمدة التي تحددها فقط. العمود غير المحدد لا يُرسل إلى القارئ أبدًا. العرض مباشر: تظهر تعديلات صفوفه على الموقع فورًا.',
+  'l7.sites.databases.view': 'طريقة العرض',
+  'l7.sites.databases.columns': 'الأعمدة',
+  'l7.sites.databases.publish': 'انشر هذا الجدول',
+  'l7.sites.databases.update': 'حدّث الجدول المنشور',
+  'l7.sites.databases.unpublish': 'أوقف النشر',
+  'l7.sites.databases.warning.view': 'طريقة العرض المختارة لم تعد موجودة. اخترها من جديد.',
+  'l7.sites.databases.warning.column': 'عمود محدد لم يعد موجودًا وتُرك خارجًا.',
+  'l7.sites.databases.warning.empty': 'لا أعمدة محددة، لذا لا ينشر الجدول شيئًا.',
+  'l7.sites.thirdparty.label': 'النطاقات الخارجية',
+  'l7.sites.thirdparty.hint':
+    'الصفحات المنشورة تذكر هذه النطاقات الخارجية. لا يُحمَّل منها شيء ما لم تسمح به هنا.',
+  'l7.sites.thirdparty.none': 'الصفحات المنشورة لا تذكر أي نطاق خارجي.',
+  'l7.sites.assets.label': 'الأصول',
+  'l7.sites.assets.hint':
+    'صور وخطوط ووسائط يقدمها هذا الموقع من عنوانه الخاص. لا يُحمَّل شيء من موقع آخر مبدئيًا.',
+  'l7.sites.assets.add': 'أضف ملفًا',
+  'l7.sites.assets.licence': 'رخصة الخط',
+  'l7.sites.assets.licence.hint': 'مطلوبة للخط، مثل OFL 1.1.',
+  'l7.sites.assets.empty': 'لا أصول بعد.',
+  'l7.sites.table.search': 'ابحث في هذا الجدول',
+  'l7.sites.table.more': 'أظهر صفوفًا أخرى',
+  'l7.sites.table.limit': 'يعرض هذا الجدول حتى {maxRows} صفًا.',
+  'l7.sites.table.empty': 'لا صفوف للعرض.',
   'l7.page.title': 'الأتمتة وواجهة البرمجة',
   'l7.page.subtitle':
     'قواعد تتفاعل مع الأحداث، وخطافات ويب تُعلِم الأدوات الأخرى، ومفاتيح للنصوص البرمجية.',
@@ -1242,6 +1337,7 @@ export const ar: Record<string, string> = {
   'l7.noscript.site.search.button': 'بحث',
   'l7.noscript.site.search.title': 'بحث',
   'l7.noscript.site.search.scope': 'نتائج من هذا الموقع فقط.',
+  'l7.noscript.site.search.partial': 'تم البحث في أول {n} صفحة فقط.',
   'l7.noscript.site.search.results': 'نتائج {query}',
   'l7.noscript.site.search.none': 'لا نتائج مطابقة. الصفحات مدرجة أدناه.',
   'l7.noscript.site.search.short': 'اكتب {min} أحرف على الأقل للبحث.',
@@ -1390,6 +1486,14 @@ export const ar: Record<string, string> = {
   'l7.admin.tab.domain': 'الانضمام بالدومين',
   'l7.admin.tab.plan': 'الخطة والحدود',
   'l7.admin.tab.danger': 'مساحات العمل',
+  'l7.admin.tab.policy': 'السياسات',
+  'l7.admin.policy.intro':
+    'ما يستطيع الأعضاء فعله خارج مساحة العمل، وكم تستمر الجلسة المسجّلة. كل مفتاح يذكر ما يظل يعمل وهو مغلق.',
+  'l7.admin.policy.saved': 'تم الحفظ.',
+  'l7.admin.policy.failed': 'لم يتم حفظ هذا التغيير.',
+  'l7.admin.policy.session': 'تستمر الجلسة المسجّلة',
+  'l7.admin.policy.sessionOff': 'حتى إغلاق المتصفح',
+  'l7.admin.policy.ownerOnly': 'المالك وحده يغيّر هذه الإعدادات.',
   'l7.admin.common.workspace': 'مساحة العمل',
   'l7.admin.common.loading': 'جارٍ التحميل...',
   'l7.admin.common.error': 'لم يتم التحميل. جرّب مرة أخرى.',
@@ -1428,6 +1532,16 @@ export const ar: Record<string, string> = {
   'l7.admin.members.remove.saved': 'تمت إزالة {name}.',
   'l7.admin.members.remove.restore':
     'لا يمكن التراجع هنا. يمكن للدعم استعادة العضو المُزال خلال {days} يومًا.',
+  // The Arabic for the three nav entries is unsigned: written here so the screen is not English
+  // in an Arabic shell, and to be read and corrected by the owner before it is relied on.
+  'shell.nav.workspace-members': 'الأعضاء',
+  'shell.nav.settings-admin': 'إعدادات الإدارة',
+  'l7.admin.members.endDate.label': 'ينتهي الوصول',
+  'l7.admin.members.endDate.apply': 'تحديد تاريخ الانتهاء',
+  'l7.admin.members.endDate.badge': 'ينتهي في {date}',
+  'l7.admin.members.endDate.saved': 'يستمر وصول {name} حتى {date}.',
+  'l7.admin.members.endDate.warn':
+    'يصلكما التنبيه قبل {days} أيام، في {date}، حتى لا يكون الانتهاء مفاجأة.',
   'l7.admin.member.state.active': 'نشط',
   'l7.admin.member.state.invited': 'مدعو',
   'l7.admin.member.state.suspended': 'موقوف',
@@ -1451,6 +1565,11 @@ export const ar: Record<string, string> = {
     'مثل example.com. مزوّد البريد العام مرفوض، لأن أي شخص يمكنه امتلاك عنوان عليه.',
   'l7.admin.domain.add.button': 'تسجيل الدومين',
   'l7.admin.domain.registered': 'تم تسجيل الدومين. يبقى مغلقًا حتى يتم التحقق منه.',
+  'l7.admin.domain.proves':
+    'هذا السجل يثبت أن مساحة العمل هذه تتحكم في {domain} من أجل الانضمام عبر النطاق، وليس سجل ملكية مساحة العمل.',
+  'l7.admin.domain.previous':
+    'إذا كنت قد نشرت {name} سابقًا فالتحقق ما يزال يقبله؛ الاسم الجديد هو ما يُنشر من الآن.',
+  'l7.admin.domain.normalized': 'سُجّل باسم {domain}، وهو ما يعنيه هذا الإدخال كاسم نطاق.',
   'l7.admin.domain.list.title': 'دومينات الانضمام',
   'l7.admin.domain.empty.title': 'لا يوجد دومين انضمام',
   'l7.admin.domain.empty.body': 'أضف دومينًا ليتمكن أصحاب العناوين عليه من الانضمام دون دعوة.',
@@ -1497,6 +1616,10 @@ export const ar: Record<string, string> = {
   'l7.admin.danger.workspace.missing': 'تعذّرت قراءة مساحة العمل هذه.',
   'l7.admin.danger.pages.title': 'مساحات صفحات',
   'l7.admin.danger.pages.empty': 'لا توجد مساحة صفحات بعد',
+  'l7.admin.identity.name.label': 'اسم مساحة العمل',
+  'l7.admin.identity.rename': 'إعادة تسمية مساحة العمل',
+  'l7.admin.identity.renamed': 'أُعيدت التسمية إلى {name}.',
+  'l7.admin.identity.refused': 'تغيير اسم مساحة العمل يحتاج صلاحية settings.workspace.',
   'l7.admin.danger.pages.rename': 'إعادة تسمية',
   'l7.admin.danger.pages.renamePrompt': 'الاسم الجديد لمساحة العمل',
   'l7.admin.danger.pages.renamed': 'أُعيدت التسمية إلى {name}.',
@@ -1561,7 +1684,8 @@ export const ar: Record<string, string> = {
   'l7.sites.waiting.page': '{title}: {have} من {need} موافقات',
   'l7.forms.list.search.label': 'ابحث في النماذج',
   'l7.forms.list.search.placeholder': 'اسم النموذج أو اسم الصفحة',
-  'l7.forms.list.search.hint': 'يبحث في اسم النموذج واسم الصفحة التي يوجد فيها، ولا يقرأ الردود أبدًا.',
+  'l7.forms.list.search.hint':
+    'يبحث في اسم النموذج واسم الصفحة التي يوجد فيها، ولا يقرأ الردود أبدًا.',
   'l7.forms.list.count': 'يُعرض {shown} من {total}',
   'l7.forms.list.sort.label': 'الترتيب حسب',
   'l7.forms.list.sort.activity': 'آخر نشاط',
@@ -1580,5 +1704,6 @@ export const ar: Record<string, string> = {
   'l7.forms.list.responses.none': 'لا ردود',
   'l7.forms.list.responses.one': '{count} رد',
   'l7.forms.list.responses.other': '{count} ردود',
-  'l7.forms.list.state.hint': 'يظهر وضع كل نموذج بجانبه، فلا يبدو النموذج المغلق أو المؤرشف مفتوحًا.',
+  'l7.forms.list.state.hint':
+    'يظهر وضع كل نموذج بجانبه، فلا يبدو النموذج المغلق أو المؤرشف مفتوحًا.',
 }

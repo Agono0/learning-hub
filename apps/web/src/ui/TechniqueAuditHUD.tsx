@@ -77,7 +77,7 @@ export function TechniqueAuditHUD({ report, className }: TechniqueAuditHUDProps)
               <Gauge className="h-4 w-4" />
             </span>
             <div>
-              <span className="block text-[10px] font-bold uppercase tracking-wider text-faint">
+              <span className="block text-10 font-bold uppercase tracking-wider text-faint">
                 Dunlosky et al. (2013) Technique Audit
               </span>
               <span className="text-xs font-bold text-white">
@@ -87,11 +87,11 @@ export function TechniqueAuditHUD({ report, className }: TechniqueAuditHUDProps)
           </div>
           <div className="flex items-center gap-3">
             {mix.status === 'fluency_trap' ? (
-              <span className="inline-flex animate-pulse items-center gap-1 rounded-full border border-rose-500/40 bg-rose-500/15 px-2.5 py-1 text-[11px] font-extrabold text-danger-text">
+              <span className="inline-flex animate-pulse items-center gap-1 rounded-full border border-rose-500/40 bg-rose-500/15 px-2.5 py-1 text-11 font-extrabold text-danger-text">
                 <AlertTriangle className="h-3.5 w-3.5" /> Fluency trap
               </span>
             ) : mix.status === 'difficulty_healthy' ? (
-              <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-1 text-[11px] font-extrabold text-status-success-text">
+              <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/40 bg-emerald-500/15 px-2.5 py-1 text-11 font-extrabold text-status-success-text">
                 <CheckCircle2 className="h-3.5 w-3.5" /> Difficulty-healthy
               </span>
             ) : null}
@@ -99,7 +99,7 @@ export function TechniqueAuditHUD({ report, className }: TechniqueAuditHUDProps)
               <span className={cx('font-mono text-lg font-black', indexTone)}>
                 {Math.round(compositeIndex)}
               </span>
-              <span className="text-[10px] font-mono text-faint">/100</span>
+              <span className="text-10 font-mono text-faint">/100</span>
             </div>
           </div>
         </div>
@@ -107,7 +107,7 @@ export function TechniqueAuditHUD({ report, className }: TechniqueAuditHUDProps)
         {/* Telemetry grid */}
         <div className="grid grid-cols-2 divide-x divide-white/5 border-b border-white/5 bg-slate-900/50 text-center text-xs sm:grid-cols-4">
           <div className="p-3">
-            <span className="mb-0.5 block text-[10px] font-semibold uppercase text-faint">
+            <span className="mb-0.5 block text-10 font-semibold uppercase text-faint">
               Difficulty Dividend
             </span>
             <span
@@ -142,13 +142,11 @@ export function TechniqueAuditHUD({ report, className }: TechniqueAuditHUDProps)
                 }}
               />
             </div>
-            <span className="mt-0.5 block text-[10px] text-tertiary">
-              green = high-utility minutes
-            </span>
+            <span className="mt-0.5 block text-10 text-tertiary">green = high-utility minutes</span>
           </div>
 
           <div className="p-3">
-            <span className="mb-0.5 block text-[10px] font-semibold uppercase text-faint">
+            <span className="mb-0.5 block text-10 font-semibold uppercase text-faint">
               Fluency-Illusion Risk
             </span>
             <span
@@ -165,7 +163,7 @@ export function TechniqueAuditHUD({ report, className }: TechniqueAuditHUDProps)
             </span>
             <span
               className={cx(
-                'mt-1 inline-block rounded-full border px-2 py-0.5 text-[10px] font-bold',
+                'mt-1 inline-block rounded-full border px-2 py-0.5 text-10 font-bold',
                 tone(risk.label),
               )}
             >
@@ -174,35 +172,35 @@ export function TechniqueAuditHUD({ report, className }: TechniqueAuditHUDProps)
           </div>
 
           <div className="p-3">
-            <span className="mb-0.5 flex items-center justify-center gap-1 text-[10px] font-semibold uppercase text-faint">
+            <span className="mb-0.5 flex items-center justify-center gap-1 text-10 font-semibold uppercase text-faint">
               <TrendingUp className="h-3 w-3" /> Spacing
             </span>
             <span
               className={cx(
-                'mt-0.5 inline-block rounded-full border px-2 py-0.5 text-[10px] font-bold',
+                'mt-0.5 inline-block rounded-full border px-2 py-0.5 text-10 font-bold',
                 tone(spacing.verdict),
               )}
             >
               {badge(spacing.verdict)}
             </span>
-            <span className="mt-1 block text-[10px] text-tertiary">
+            <span className="mt-1 block text-10 text-tertiary">
               {spacing.totalMinutes} min · {Math.round(spacing.activeDayRatio * 100)}% days active
             </span>
           </div>
 
           <div className="p-3">
-            <span className="mb-0.5 flex items-center justify-center gap-1 text-[10px] font-semibold uppercase text-faint">
+            <span className="mb-0.5 flex items-center justify-center gap-1 text-10 font-semibold uppercase text-faint">
               <Shuffle className="h-3 w-3" /> Interleaving
             </span>
             <span
               className={cx(
-                'mt-0.5 inline-block rounded-full border px-2 py-0.5 text-[10px] font-bold',
+                'mt-0.5 inline-block rounded-full border px-2 py-0.5 text-10 font-bold',
                 tone(interleaving.verdict),
               )}
             >
               {badge(interleaving.verdict)}
             </span>
-            <span className="mt-1 block text-[10px] text-tertiary">
+            <span className="mt-1 block text-10 text-tertiary">
               {Math.round(interleaving.switchRate * 100)}% deck switches
             </span>
           </div>
@@ -217,7 +215,7 @@ export function TechniqueAuditHUD({ report, className }: TechniqueAuditHUDProps)
             </span>
           </div>
           {report.substitutions.length > 0 && (
-            <span className="rounded-full border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-0.5 text-[11px] font-bold text-status-success-text">
+            <span className="rounded-full border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-0.5 text-11 font-bold text-status-success-text">
               +{report.substitutions.reduce((a, s) => a + s.dividendDelta, 0).toFixed(0)} dividend
               points available
             </span>

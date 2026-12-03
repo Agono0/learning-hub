@@ -47,7 +47,7 @@ import {
   syncSessionsRepo,
   trustedPeersRepo,
 } from '@learning-hub/db'
-import { createLanBridge, type LanBridge } from '@/server/nearby/lan-bridge'
+import { createHostedLanBridge, type HostedLanBridge } from '@/server/nearby/lan-bridge-factory'
 import {
   createHostSession,
   runGuestSession,
@@ -56,6 +56,8 @@ import {
 } from '@/server/nearby/session-runner'
 import { pairProofFor } from '@/server/nearby/pair-keys'
 import { lastAddressForDevice } from '@/server/nearby/peer-address'
+import { recordMergedChangeSet } from '@/server/nearby/event-stream'
+import { recordSessionConflicts } from '@/server/nearby/conflict-records'
 import { ApiError, jsonError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal } from '../access'
 
@@ -217,7 +219,7 @@ function pruneResumeCaches(now: number): void {
 /** Listeners this process is hosting, by the session that owns each one. */
 const serving = new Map<
   string,
-  { bridge: LanBridge; server: LanSessionServer; port: number; peerId: string }
+  { bridge: HostedLanBridge; server: LanSessionServer; port: number; peerId: string }
 >()
 
 /** Stops the listener a session was hosting, if it had one. Safe to call twice. */
@@ -350,7 +352,20 @@ export const POST = withRoute(async (req: Request) => {
       executor: createMergeBackupExecutor(undefined, { onConflict: (c) => conflicts.push(c) }),
       localChangeSet: backupAll(),
       observedConflicts: () => conflicts,
+      onMerged: (changeSet) => {
+        recordMergedChangeSet({ changeSet, peerId: session.snapshot().peerId, at: Date.now() })
+      },
     })
+    // Keep what the merge surfaced (LSYN-033): the response is a moment, the record is the point.
+    const conflictRecord =
+      conflicts.length > 0
+        ? recordSessionConflicts({
+            conflicts,
+            sessionId: proof.sessionId,
+            peerId: session.snapshot().peerId,
+            at: Date.now(),
+          })
+        : { recorded: 0, error: null }
     if (result.ok) resumeCaches.delete(session.snapshot().peerId)
     else resumeCaches.set(session.snapshot().peerId, { cache: resume, at: nowMs })
     return Response.json({
@@ -360,6 +375,9 @@ export const POST = withRoute(async (req: Request) => {
       counts: result.counts,
       surfaced: result.surfaced ?? [],
       error: result.error ?? null,
+      eventsError: result.eventsError ?? null,
+      conflictsRecorded: conflictRecord.recorded,
+      conflictsError: conflictRecord.error,
     })
   }
 
@@ -380,9 +398,16 @@ export const POST = withRoute(async (req: Request) => {
       session,
       changeSet: backupAll(),
       executor: createMergeBackupExecutor(),
+      onMerged: (changeSet) => {
+        recordMergedChangeSet({ changeSet, peerId: session.snapshot().peerId, at: Date.now() })
+      },
+    })
+    void host.finished.then((result) => {
+      // The rows are merged; a missing history event is stated, never swallowed.
+      if (result.eventsError) console.warn('[nearby] sync history not appended:', result.eventsError)
     })
     const held: { server?: LanSessionServer } = {}
-    const bridge = createLanBridge((connection) => held.server!.handleConnection(connection))
+    const bridge = await createHostedLanBridge((connection) => held.server!.handleConnection(connection))
     const port = await bridge.listen()
     const server = new LanSessionServer({
       sessionId: proof.sessionId,

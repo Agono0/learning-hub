@@ -7,11 +7,11 @@
  */
 import React, { Suspense, useEffect, useState } from 'react'
 import { useSearchParams } from 'next/navigation'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import type { CourseOutline, OutlineProgress } from '@learning-hub/core/courses'
 import { OutlineProgressView } from '@/components/OutlineProgressView'
 import { useIdParam } from '@/lib/use-id-param'
 import { apiGet } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface OutlineResponse {
   outline: CourseOutline
@@ -21,7 +21,7 @@ interface OutlineResponse {
 function CourseProgress() {
   const courseId = useIdParam()
   const lang = useSearchParams().get('lang') === 'ar' ? 'ar' : 'en'
-  const t = createTranslator(lang)
+  const t = useAppTranslator(lang)
   const [status, setStatus] = useState<'loading' | 'ready' | 'error' | 'missing'>(
     courseId === null ? 'missing' : 'loading',
   )
@@ -37,6 +37,13 @@ function CourseProgress() {
     apiGet<OutlineResponse>(`/api/curriculum/courses/${courseId}/outline`)
       .then((res) => {
         if (!alive) return
+        // Version skew, not the in-tree API: an un-reloaded client can meet a server whose payload
+        // shape moved, and a missing module list must degrade to this page's error state, not a
+        // white page. Updates never force a reload, so this window is one the product allows.
+        if (!Array.isArray(res?.progress?.modules)) {
+          setStatus('error')
+          return
+        }
         setData(res)
         setStatus('ready')
       })
@@ -49,7 +56,7 @@ function CourseProgress() {
   }, [courseId])
 
   return (
-    <main className="mx-auto max-w-2xl space-y-4 p-6" dir={t.dir}>
+    <div className="mx-auto max-w-2xl space-y-4 p-6" dir={t.dir}>
       <header className="space-y-1">
         <h1 className="text-xl font-semibold">{t.t('l9.outline.progresspage.title')}</h1>
         {data ? <p className="text-sm text-tertiary">{data.outline.title}</p> : null}
@@ -81,7 +88,7 @@ function CourseProgress() {
           courseId={courseId ?? undefined}
         />
       ) : null}
-    </main>
+    </div>
   )
 }
 

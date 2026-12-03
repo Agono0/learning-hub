@@ -3,7 +3,8 @@
  * page (NJS-001) and the embed page (EMB-001): same fields, same options,
  * same rules, so the two surfaces can never drift apart.
  */
-import { listFormFields, type FormRow } from '@learning-hub/db'
+import { countSubmissions, listFormFields, type FormRow } from '@learning-hub/db'
+import { formPhase } from '@learning-hub/core/forms'
 import type { PlainQuestion } from '@learning-hub/core/forms'
 
 /** Every field of the form as a plain question, options resolved. */
@@ -52,4 +53,13 @@ export function formHasFileUpload(form: FormRow): boolean {
   return listFormFields(form.id).some(
     (field) => String(field.propertyType).replace(/_/g, '-') === 'file',
   )
+}
+
+/**
+ * The phase the public JSON read decides with, so the server-rendered pages cannot show what it
+ * would hide: a scheduled form shows no question before it opens, because the questions are the
+ * thing being waited for (SOP-002 rule 1).
+ */
+export function publicPhaseOf(form: FormRow): 'scheduled' | 'open' | 'closed' {
+  return formPhase(form as never, countSubmissions(form.id), new Date().toISOString()).phase
 }

@@ -112,7 +112,10 @@ export function PerfBudgetPanel({ model }: { model: PerfPanelModel }) {
       </header>
 
       <section className="space-y-3" aria-labelledby="perf-this-page">
-        <h2 id="perf-this-page" className="text-sm font-semibold uppercase tracking-wide text-tertiary">
+        <h2
+          id="perf-this-page"
+          className="text-sm font-semibold uppercase tracking-wide text-tertiary"
+        >
           {t('l8e.perf.thisPage.heading')}
         </h2>
         <div className="rounded-xl border border-hub-border bg-hub-panel p-4">
@@ -169,7 +172,10 @@ export function PerfBudgetPanel({ model }: { model: PerfPanelModel }) {
       </section>
 
       <section className="space-y-3" aria-labelledby="perf-budget">
-        <h2 id="perf-budget" className="text-sm font-semibold uppercase tracking-wide text-tertiary">
+        <h2
+          id="perf-budget"
+          className="text-sm font-semibold uppercase tracking-wide text-tertiary"
+        >
           {t('l8e.perf.budget.heading')}
         </h2>
         <div className="overflow-x-auto rounded-xl border border-hub-border">
@@ -179,10 +185,16 @@ export function PerfBudgetPanel({ model }: { model: PerfPanelModel }) {
                 <th scope="col" className="p-3 text-start font-medium">
                   {t('l8e.perf.budget.column.screen')}
                 </th>
-                <th scope="col" className="p-3 text-start font-medium tabular-nums whitespace-nowrap">
+                <th
+                  scope="col"
+                  className="p-3 text-start font-medium tabular-nums whitespace-nowrap"
+                >
                   {t('l8e.perf.budget.column.budget')}
                 </th>
-                <th scope="col" className="p-3 text-start font-medium tabular-nums whitespace-nowrap">
+                <th
+                  scope="col"
+                  className="p-3 text-start font-medium tabular-nums whitespace-nowrap"
+                >
                   {t('l8e.perf.budget.column.routes')}
                 </th>
                 <th scope="col" className="p-3 text-start font-medium">
@@ -225,26 +237,26 @@ export function PerfBudgetPanel({ model }: { model: PerfPanelModel }) {
             {debt.map((finding) => {
               const why = reason(t, `l8e.perf.debt.why.${packageSlug(finding.pkg)}`, finding.why)
               return (
-              <li
-                key={`${finding.pkg}-${finding.kind}`}
-                className="rounded-lg border border-hub-border bg-hub-panel p-3"
-              >
-                <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
-                  <code className="text-sm" dir="ltr">
-                    {finding.pkg}
-                  </code>
-                  <span className="rounded-full border border-hub-border px-2 py-0.5 text-xs text-tertiary">
-                    {t(`l8e.perf.debt.${finding.kind}`)}
-                  </span>
-                  <span className="text-xs text-faint">
-                    {t('l8e.perf.debt.routes', { count: finding.routeCount })}
-                  </span>
-                </div>
-                <p className="mt-1 text-xs text-faint" dir="ltr">
-                  {t('l8e.perf.debt.via', { file: finding.importedBy })}
-                </p>
-                {why ? <p className="mt-1 text-xs text-tertiary">{why}</p> : null}
-              </li>
+                <li
+                  key={`${finding.pkg}-${finding.kind}`}
+                  className="rounded-lg border border-hub-border bg-hub-panel p-3"
+                >
+                  <div className="flex flex-wrap items-baseline gap-x-2 gap-y-1">
+                    <code className="text-sm" dir="ltr">
+                      {finding.pkg}
+                    </code>
+                    <span className="rounded-full border border-hub-border px-2 py-0.5 text-xs text-tertiary">
+                      {t(`l8e.perf.debt.${finding.kind}`)}
+                    </span>
+                    <span className="text-xs text-faint">
+                      {t('l8e.perf.debt.routes', { count: finding.routeCount })}
+                    </span>
+                  </div>
+                  <p className="mt-1 text-xs text-faint" dir="auto">
+                    {t('l8e.perf.debt.viaLabel')} <bdi dir="ltr">{finding.importedBy}</bdi>
+                  </p>
+                  {why ? <p className="mt-1 text-xs text-tertiary">{why}</p> : null}
+                </li>
               )
             })}
           </ul>
