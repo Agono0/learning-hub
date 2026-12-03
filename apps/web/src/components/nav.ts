@@ -405,6 +405,7 @@ export const NAV: NavGroup[] = [
     defaultCollapsed: true,
     items: [
       { href: '/search', label: 'Search', icon: SearchIcon },
+      { href: '/online', label: 'Online Hub', shortLabel: 'Online', icon: Globe },
       { href: '/collections', label: 'Collections', icon: ListOrdered },
       { href: '/notes', label: 'Notes', icon: PenTool },
       { href: '/inbox', label: 'Inbox', icon: Inbox },

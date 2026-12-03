@@ -17,7 +17,8 @@
 import React, { useEffect, useState } from 'react'
 import { fetchChannelNotes, type ChannelNotes } from '@/lib/updates'
 import type { UpdateChannel } from '@learning-hub/core/update'
-import { Markdown, Skeleton } from '@/ui'
+import { Skeleton } from '@/ui'
+import { Markdown } from '@/ui/Markdown'
 import { createTranslator } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
 

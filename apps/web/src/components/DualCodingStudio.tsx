@@ -25,7 +25,8 @@ import {
   FSRSDualCodedCard,
   ReferentialConnection,
 } from '@learning-hub/core/multimodal/dual-coding-engine'
-import { Badge, Button, DualCodingHUD, Markdown, Panel } from '@/ui'
+import { Badge, Button, DualCodingHUD, Panel } from '@/ui'
+import { Markdown } from '@/ui/Markdown'
 import { getSharedAudioContext } from '@/lib/audio-graph'
 import { hapticHeavy, hapticLight, hapticMedium } from '../platform/haptics'
 import {

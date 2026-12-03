@@ -10,7 +10,12 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { Plus, RefreshCw, Star } from 'lucide-react'
 import React, { useState } from 'react'
 import { LICENSES, type License } from '@learning-hub/core/online/license'
-import { Badge, Button, Callout, Panel, SelectField, TextField } from '@/ui'
+// Direct modules, not the '@/ui' barrel: the barrel also re-exports Markdown, which drags the
+// maths renderer into every page that needs a button.
+import { Badge, Callout } from '@/ui/Feedback'
+import { Button } from '@/ui/Button'
+import { Panel } from '@/ui/Panel'
+import { SelectField, TextField } from '@/ui/Field'
 import { apiGet, apiSend } from '@/lib/transport'
 
 const LICENSE_PLAIN: Readonly<Record<License, string>> = {
@@ -344,6 +349,178 @@ export function InstalledThemesPanel() {
       )}
 
       {notice && <p className="text-xs text-tertiary">{notice}</p>}
+    </Panel>
+  )
+}
+
+interface StatusAnswer {
+  ok: boolean
+  open: boolean
+  reason?: string | null
+  describe?: string
+  installedItemsWork?: boolean
+  checkedAt?: number | null
+}
+
+/**
+ * Whether the library is open right now, asked of the server from the browser.
+ *
+ * The page is a client component, so the market state it shows has to come over HTTP like every
+ * other fact on it - otherwise the screen would only ever know what the server knew at render time.
+ */
+export function LibraryStatusChip() {
+  const statusQuery = useQuery<StatusAnswer>({
+    queryKey: ['online-status'],
+    queryFn: () => apiGet('/api/online/status'),
+    refetchInterval: 60_000,
+  })
+  const status = statusQuery.data
+
+  if (statusQuery.isPending) {
+    return <Badge tone="neutral">Checking whether the library is open…</Badge>
+  }
+  if (statusQuery.isError || !status) {
+    return <Badge tone="neutral">Could not reach the library just now</Badge>
+  }
+  if (status.open) return <Badge tone="success">Library open</Badge>
+  return (
+    <Badge tone="warning">
+      Library closed{status.reason ? ` (${status.reason})` : ''} — items already on this device keep
+      working
+    </Badge>
+  )
+}
+
+interface InsightItem {
+  id: string
+  kind: string
+  series: {
+    buckets: { day: string; installs: number | null; activeInstalls: number | null }[]
+    empty: boolean
+    visibleUntil: string
+  }
+}
+
+interface InsightsAnswer {
+  ok: boolean
+  visibleUntil: string
+  items: InsightItem[]
+}
+
+/** What a publisher may see about their own items, fetched from the insights route. */
+export function PublisherInsightsPanel() {
+  const insightsQuery = useQuery<InsightsAnswer>({
+    queryKey: ['online-insights'],
+    queryFn: () => apiGet('/api/online/insights'),
+  })
+
+  if (insightsQuery.isPending) return <Panel>Loading your publisher insights…</Panel>
+  if (insightsQuery.isError) {
+    return (
+      <Callout tone="danger" title="Insights unavailable">
+        Your install numbers could not be read just now.
+      </Callout>
+    )
+  }
+
+  const answer = insightsQuery.data
+  const items = answer?.items ?? []
+
+  return (
+    <Panel className="space-y-3">
+      <div>
+        <h3 className="font-bold">How your items are doing</h3>
+        <p className="text-xs text-tertiary">
+          Counts up to {answer?.visibleUntil ?? 'yesterday'}. A day with fewer than five installs
+          reads as “under five” rather than a number, so nobody can be singled out from timing.
+        </p>
+      </div>
+      {items.length === 0 ? (
+        <p className="text-sm text-tertiary">Nothing of yours is listed yet.</p>
+      ) : (
+        <ul className="space-y-2">
+          {items.map((item) => {
+            const latest = item.series.buckets[item.series.buckets.length - 1]
+            return (
+              <li key={item.id} className="flex items-center justify-between gap-3 text-sm">
+                <span className="font-medium">
+                  {item.kind} · {item.id}
+                </span>
+                <span className="text-tertiary">
+                  {item.series.empty
+                    ? 'No installs in the window yet'
+                    : `Installed on ${latest?.activeInstalls ?? 'under five'} devices`}
+                </span>
+              </li>
+            )
+          })}
+        </ul>
+      )}
+    </Panel>
+  )
+}
+
+interface BundleAnswer {
+  ok: boolean
+  code?: string
+  imported?: number
+  failed?: number
+  problems?: { kind: string; message: string }[]
+}
+
+/** Import a bundle file: the manifest goes to the bundle route, which writes one copy per entry. */
+export function BundleImportPanel() {
+  const qc = useQueryClient()
+  const [text, setText] = useState('')
+  const [deckId, setDeckId] = useState('')
+  const [notice, setNotice] = useState<string | null>(null)
+
+  const run = useMutation({
+    mutationFn: async () => {
+      let manifest: unknown
+      try {
+        manifest = JSON.parse(text)
+      } catch {
+        throw new Error('That is not a bundle file this app can read.')
+      }
+      return apiSend('/api/online/library/bundle', 'POST', { manifest, deckId })
+    },
+    onSuccess: (data) => {
+      const answer = data as BundleAnswer
+      setNotice(
+        `Imported ${answer.imported ?? 0} item(s)` +
+          ((answer.failed ?? 0) > 0 ? `, ${answer.failed} could not be imported.` : '.') +
+          ' Nothing was activated and your default deck is unchanged.',
+      )
+      void qc.invalidateQueries({ queryKey: ['online-themes'] })
+    },
+    onError: (error) => {
+      setNotice(error instanceof Error && error.message ? error.message : 'That did not work.')
+    },
+  })
+
+  return (
+    <Panel className="space-y-3">
+      <div>
+        <h3 className="font-bold">Import a bundle</h3>
+        <p className="text-xs text-tertiary">
+          A bundle is several items in one file. Each item keeps the licence its author gave it, and
+          an item that is all rights reserved is refused on its own rather than stopping the rest.
+        </p>
+      </div>
+      <TextField label="Bundle file" value={text} onChange={(e) => setText(e.target.value)} />
+      <TextField
+        label="Deck to put them in"
+        value={deckId}
+        onChange={(e) => setDeckId(e.target.value)}
+      />
+      <Button
+        onClick={() => run.mutate()}
+        disabled={run.isPending || text.trim() === '' || deckId.trim() === ''}
+      >
+        {run.isPending ? 'Importing…' : 'Import bundle'}
+      </Button>
+      {notice === null ? null : <p className="text-sm">{notice}</p>}
     </Panel>
   )
 }

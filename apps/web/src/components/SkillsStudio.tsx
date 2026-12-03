@@ -39,7 +39,8 @@ import {
   type SkillExecutionResult,
 } from '@learning-hub/core/skills'
 import { apiGet, apiSend } from '@/lib/transport'
-import { Badge, Button, Callout, IconButton, Markdown, Panel, SkillsHUD } from '@/ui'
+import { Badge, Button, Callout, IconButton, Panel, SkillsHUD } from '@/ui'
+import { Markdown } from '@/ui/Markdown'
 
 const CATEGORIES: Array<{ id: 'all' | SkillCategory; label: string }> = [
   { id: 'all', label: 'All Skills' },

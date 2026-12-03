@@ -55,7 +55,6 @@ import {
   Button,
   Callout,
   EmptyState,
-  Markdown,
   PageHeader,
   Panel,
   ProgressBar,
@@ -64,6 +63,7 @@ import {
   Skeleton,
   TextArea,
 } from '@/ui'
+import { Markdown } from '@/ui/Markdown'
 import { ClayIn, Reveal, staggerDelay } from '@/lib/motion'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 

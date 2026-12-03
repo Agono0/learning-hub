@@ -53,20 +53,23 @@ import { ConnectionChip } from '@/components/online/ConnectionChip'
 import { createOpenJoiner } from '@/lib/room-join'
 import { roomErrorKey } from '@/lib/room-error'
 import { OnlineIdentityLabel } from '@/components/OnlineIdentityLabel'
-import { LibraryPublishPanel, LibraryRating, licenceLabel } from '@/components/online/LibraryPanels'
 import {
-  Badge,
-  Button,
-  Callout,
-  EmptyState,
-  PageHeader,
-  Panel,
-  ProgressBar,
-  SelectField,
-  Skeleton,
-  Tabs,
-  TextField,
-} from '@/ui'
+  BundleImportPanel,
+  LibraryPublishPanel,
+  LibraryRating,
+  LibraryStatusChip,
+  PublisherInsightsPanel,
+  licenceLabel,
+} from '@/components/online/LibraryPanels'
+// Direct module imports rather than the '@/ui' barrel: the barrel re-exports Markdown, which
+// pulls the maths renderer (katex) into this page's eager graph for a page that renders none.
+import { Badge, Callout, EmptyState, Skeleton } from '@/ui/Feedback'
+import { Button } from '@/ui/Button'
+import { Panel } from '@/ui/Panel'
+import { PageHeader } from '@/ui/PageHeader'
+import { ProgressBar } from '@/ui/Progress'
+import { SelectField, TextField } from '@/ui/Field'
+import { Tabs } from '@/ui/Tabs'
 import { ChipPicker } from '@/components/ui/chip-picker'
 import { useGsapCountUp } from '@/lib/useGsapCountUp'
 import { GuildInvitesPanel } from '@/components/GuildInvitesPanel'
@@ -958,9 +961,15 @@ function CommunityLibrarySection() {
         </div>
       </Panel>
 
+      <LibraryStatusChip />
+
       <LibraryPublishPanel onPublished={() => void libraryQuery.refetch()} />
 
+      <BundleImportPanel />
+
       <InstalledThemesPanel />
+
+      <PublisherInsightsPanel />
 
       {/* Items Grid */}
       {libraryQuery.isPending ? (

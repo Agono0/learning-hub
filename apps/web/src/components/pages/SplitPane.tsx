@@ -1,7 +1,7 @@
 'use client'
 import { useEffect, useMemo, useState } from 'react'
 import { createTranslator } from '@learning-hub/core/i18n/index'
-import { Markdown } from '@/ui'
+import { Markdown } from '@/ui/Markdown'
 import { useStoredSetting } from '@/lib/settings-store'
 import { pagesRequest, type StoredPageDetail } from '@/lib/pages-api'
 

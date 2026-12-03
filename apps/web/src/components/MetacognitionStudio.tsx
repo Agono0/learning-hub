@@ -27,8 +27,8 @@ import {
   Button,
   Panel,
   ProgressBar,
-  Markdown,
 } from '@/ui'
+import { Markdown } from '@/ui/Markdown'
 import { apiGet } from '@/lib/transport'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import { MetacognitionRealDataPanel } from './MetacognitionRealDataPanel'

@@ -14,7 +14,9 @@ import {
   settleTimer,
   type SharedTimer,
 } from '@learning-hub/core'
-import { Button } from '@/ui'
+// Direct module, not the '@/ui' barrel: the barrel re-exports Markdown, which drags the maths
+// renderer into every page that shows this chip (measured on /online).
+import { Button } from '@/ui/Button'
 import { useStoredSetting } from '@/lib/settings-store'
 import { formatLeft } from '@/lib/shared-timer-view'
 
