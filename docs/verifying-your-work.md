@@ -42,10 +42,12 @@ step, and report the set that completed against the set that did not:
 Use your own run's peak in place of the one there: the number is what makes the sentence evidence.
 
 That is a true sentence. "Typecheck passed" over a partial loop is not, and neither is "typecheck
-died". Quote the compiler per package, because they differ: `apps/web`, `apps/extension` and
-`apps/worker` run the native 7.0.2, which replaces the process image so `NODE_OPTIONS` never reaches
-it; the e2e tail runs the JavaScript compiler, which is the only place a heap setting matters. Do not
-reach for a large heap - this box is 1993 MB in total.
+died". Quote the compiler per package, because they differ: `apps/web` pins
+`typescript: npm:@typescript/typescript6@^6.0.2` and runs the JavaScript compiler 6.0.3, as do the
+packages that inherit the root's pin; `apps/extension` and `apps/worker` pin `^7.0.2` and get the
+native binary, which replaces the process image so `NODE_OPTIONS` never reaches it. Check with
+`node_modules/.bin/tsc -v` inside the package you are running. Do not reach for a large heap either
+way - this box is 1993 MB in total.
 
 A run that hit the wall has no verdict. `apps/web` dying just under the box's total memory, on a
 single core, is a capacity wall rather than a code problem, so do not keep buying time against it:
@@ -89,11 +91,14 @@ Print the version before you conclude anything about a heap setting:
 node_modules/.bin/tsc -v
 ```
 
-- `6.0.3` is the JavaScript compiler. It reads `NODE_OPTIONS=--max-old-space-size`, so the setting
-  arrives and moves the wall.
+- `6.0.3` is the JavaScript compiler, run by node. It reads `NODE_OPTIONS=--max-old-space-size`, so
+  the setting arrives and moves its wall: its ceiling is node's default old-space limit, 1021 MB on
+  this box (`node -e "console.log(Math.round(require('v8').getHeapStatistics().heap_size_limit/1048576))"`),
+  which is why a run under it dies at about 1.1 GB rather than at the box's memory.
 - `7.0.2` is the native one, reached through a launcher that replaces the process image with a Go
   binary. The variable never arrives, so the setting changes nothing: the same program at heap 1536,
-  2048 and 3072 was killed at the same point, peaking at 1799, 1807 and 1802 MB.
+  2048 and 3072 was killed at the same point, peaking at 1799, 1807 and 1802 MB, and it dies at
+  about 1.8 GB, which is the box.
 
 A controlled pair on this box settles the native case: `scripts/measure-typecheck.mjs` (in PR #1764)
 recorded the same command on a tree at `f3dd2fb01` with no `node_modules`, native 7.0.2, as killed at
@@ -103,8 +108,10 @@ never arrives. That tree had no `node_modules`, so both peaks understate what a 
 costs.
 
 Quote the version with any claim about the flag, because the two behave differently and two lanes
-measuring opposite things about it are both right. On a 1993 MB box neither buys enough headroom,
-which is why the capacity wall in item 2 stands either way. Report the peak, not the flag.
+measuring opposite things about it are both right. A heap setting can move the JavaScript wall and
+cannot touch the native one, so check which compiler you have before deciding whether the flag is
+worth trying. On a 1993 MB box neither ceiling leaves much room, which is why the capacity wall in
+item 2 stands either way. Report the peak, not the flag.
 
 ## 4. Wall clock on this box is a shape, not a budget
 
