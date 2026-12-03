@@ -102,20 +102,34 @@ export const CAPTURE_INTAKE_SOURCES: readonly CaptureIntakeSource[] = [
     rules: 'capture/modes, destinations, database-target',
     worksOffline: false,
   },
+  {
     id: 'camera',
     labelKey: 'capture.intake.source.camera',
     rules: 'capture/camera-scan, ocr-scan',
     worksOffline: true,
+  },
+  {
     id: 'files',
     labelKey: 'capture.intake.source.files',
     rules: 'capture/folder-import',
+    worksOffline: true,
+  },
+  {
     id: 'mail',
     labelKey: 'capture.intake.source.mail',
     rules: 'capture/mail-address, mail-mapping, mail-limits',
+    worksOffline: false,
+  },
+  {
     id: 'audio',
     labelKey: 'capture.intake.source.audio',
     rules: 'capture/audio-share, audio-retention',
+    worksOffline: true,
+  },
+  {
     id: 'drop',
     labelKey: 'capture.intake.source.drop',
     rules: 'capture/drop-target',
+    worksOffline: true,
+  },
 ]
