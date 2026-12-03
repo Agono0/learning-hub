@@ -15,10 +15,18 @@ export const CRASH_REDACTION_RULES = [
   { field: 'itemId', key: 'telemetry.redact.itemId' },
   { field: 'title', key: 'telemetry.redact.title' },
   { field: 'longBase64', key: 'telemetry.redact.longBase64' },
+  { field: 'email', key: 'telemetry.redact.email' },
+  { field: 'queryUrl', key: 'telemetry.redact.queryUrl' },
 ] as const
 
 /** A base64 or base64url run long enough to be content rather than an id. */
 const LONG_BASE64 = /[A-Za-z0-9+/_-]{41,}={0,2}/g
+
+/** An email address: a local part, an at sign and a host. */
+const EMAIL = /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)+/g
+
+/** A URL or a path that carries a query, which is where a token or a value travels. */
+const QUERY_URL = /(?:[A-Za-z][A-Za-z0-9+.-]*:\/\/|\/)[^\s()'"<>]*\?[^\s()'"<>]*/g
 
 /** Rule 2: a span is a name and a duration, and nothing else. */
 export interface TraceSpan {
@@ -44,6 +52,8 @@ export function redactCrashText(
   known: { itemIds?: readonly string[]; titles?: readonly string[] } = {},
 ): string {
   let out = text.replace(LONG_BASE64, '[redacted:base64]')
+  out = out.replace(QUERY_URL, '[redacted:url]')
+  out = out.replace(EMAIL, '[redacted:email]')
   for (const id of known.itemIds ?? []) {
     if (id.length >= 6) out = out.split(id).join('[redacted:id]')
   }
@@ -89,4 +99,86 @@ export function reviewSample(sample: SampleResult): SampleFinding[] {
       findings.push({ path: 'analytics', reason: 'an analytics event carried more than an action' })
   }
   return findings
+}
+
+/** ENC-144: the only fields a vault route may log. */
+export const SUPPORT_LOG_FIELDS = [
+  'route',
+  'status',
+  'duration',
+  'principalId',
+  'requestId',
+  'envelopeVersion',
+  'errorCode',
+] as const
+
+export interface SupportLogLine {
+  route: string
+  status: number
+  duration: number
+  principalId: string
+  requestId: string
+  envelopeVersion: number
+  errorCode: string
+}
+
+/** ENC-144 rule 3: the logger takes the typed object, so an arbitrary object cannot be serialized. */
+export function supportLogLine(input: SupportLogLine): SupportLogLine {
+  return {
+    route: String(input.route),
+    status: Math.round(Number(input.status) || 0),
+    duration: Math.max(0, Math.round(Number(input.duration) || 0)),
+    principalId: String(input.principalId),
+    requestId: String(input.requestId),
+    envelopeVersion: Math.round(Number(input.envelopeVersion) || 0),
+    errorCode: String(input.errorCode),
+  }
+}
+
+/** ENC-144 rule 4: a scrub step drops anything that looks like base64 of length above 40. */
+export const SCRUB_BASE64_MIN_LENGTH = 40
+
+export function scrubSupportLogLine(input: SupportLogLine): {
+  line: Partial<SupportLogLine>
+  dropped: string[]
+} {
+  const line: Record<string, unknown> = {}
+  const dropped: string[] = []
+  const base64 = /^[A-Za-z0-9+/]{41,}={0,2}$/
+  for (const [key, value] of Object.entries(supportLogLine(input))) {
+    if (typeof value === 'string' && base64.test(value)) {
+      dropped.push(key)
+      continue
+    }
+    line[key] = value
+  }
+  return { line: line as Partial<SupportLogLine>, dropped }
+}
+
+/** ENC-144 rule 5: a quarterly review samples two hundred vault log lines. */
+export const SUPPORT_LOG_SAMPLE_SIZE = 200
+
+export function reviewSupportLogSample(lines: readonly SupportLogLine[]): {
+  sampled: number
+  sampleSize: number
+  findings: string[]
+  passes: boolean
+} {
+  const sample = lines.slice(0, SUPPORT_LOG_SAMPLE_SIZE)
+  const findings: string[] = []
+  for (const raw of sample) {
+    const { dropped } = scrubSupportLogLine(raw)
+    for (const field of dropped) findings.push(`${field}: looks like base64`)
+    for (const key of Object.keys(raw)) {
+      if (!(SUPPORT_LOG_FIELDS as readonly string[]).includes(key)) {
+        findings.push(`${key}: not in the field list`)
+      }
+    }
+  }
+  return {
+    sampled: sample.length,
+    sampleSize: SUPPORT_LOG_SAMPLE_SIZE,
+    findings,
+    passes: findings.length === 0,
+  }
 }

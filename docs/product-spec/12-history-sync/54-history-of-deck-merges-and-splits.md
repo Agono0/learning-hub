@@ -1,6 +1,6 @@
 # 12.54 History of deck merges and splits
 
-Repo facts checked at commit 37105ab against `packages/db/src/sync.ts` (`mergeBackup`). Marks: `[x]` exists, `[~]` partial, `[ ]` not built. States what is recorded about COL-730 merges and COL-740 splits, and how they sync.
+Repo facts checked at commit 9e1c04be4 (origin/main, read 02:07:17 EET, 2026-12-02) against `decks` (`packages/db/src/schema.ts:112`) and `cards` (`:196`), the deck options validator `mergeDeckOptions` (`packages/core/src/deck-options/index.ts:68`) and its route (`apps/web/src/server/handlers/decks/[id]/route.ts:69`), `mergeBackup` (`packages/db/src/sync.ts:725`), `restoreAll` (`packages/db/src/backup.ts:313`) and `revlogUndos` (`schema.ts:276`). Marks: `[x]` exists, `[~]` partial, `[ ]` not built. States what is recorded about COL-730 merges and COL-740 splits, and how they sync.
 
 ### HIS-600 The record of a merge or split
 
@@ -23,7 +23,7 @@ Repo facts checked at commit 37105ab against `packages/db/src/sync.ts` (`mergeBa
   - [ ] No card text.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
-- **Baseline:** [ ] No deck job record exists.
+- **Baseline:** [ ] There is no merge or split job at all, so there is no record of one. `mergeDecks`, `splitDeck`, `deck_merge`, `deck_split`, `deckJobs` and `deck_jobs` return nothing across `packages/db` and `packages/core` (control: the same "merge"+"Deck" shape finds `mergeDeckOptions`, `packages/core/src/deck-options/index.ts:68`, which validates a deck options patch and is called from `apps/web/src/server/handlers/decks/[id]/route.ts:69` - an options merge, not a deck merge). A card's deck is the `cards.deckId` column (`schema.ts:200`-`:202`), so moving cards between decks is a column update with no job row to hold actor, counts or per-class choices.
 - **Arabic and RTL:** Dates follow the calendar setting.
 
 ### HIS-601 Syncing a job
@@ -47,7 +47,7 @@ Repo facts checked at commit 37105ab against `packages/db/src/sync.ts` (`mergeBa
   - [ ] No replay.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
-- **Baseline:** [~] Backup merge exists in `packages/db/src/sync.ts`; deck jobs do not.
+- **Baseline:** [~] The merge path exists and there is no job for it to carry. `mergeBackup` (`packages/db/src/sync.ts:725`) unions append-only tables and reconciles mutable ones by timestamp, so a deck row and its cards merge row by row; nothing groups those rows into one all-or-none unit, and there is no job row or job event to apply atomically, so rules 1, 2, 3 and 5 describe machinery that does not exist.
 - **Arabic and RTL:** None.
 
 ### HIS-602 Undo and its record
@@ -71,7 +71,7 @@ Repo facts checked at commit 37105ab against `packages/db/src/sync.ts` (`mergeBa
   - [ ] Refusals recorded.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
-- **Baseline:** [ ] No undo record exists.
+- **Baseline:** [ ] No deck-job undo record exists. The undo machinery in the tree is for other families: review undo as `revlogUndos` tombstones (`packages/db/src/schema.ts:276`, filtered out of derived views at `:272`-`:274`) and page history restore (`recordPageRestore`, `packages/db/src/repos/page-history.ts:757`). With no job there is nothing for a later record to point at, so rules 1 to 5 have no rows.
 - **Arabic and RTL:** The summary is Arabic-ready.
 
 ### HIS-603 Backups across a job
@@ -95,7 +95,8 @@ Repo facts checked at commit 37105ab against `packages/db/src/sync.ts` (`mergeBa
   - [ ] Archived sources refuse.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
-- **Baseline:** [ ] No restore rule exists.
+- **Baseline:** [~] No rule is written for a restore across a job, and the default restore does the opposite of rule 1. `restoreAll` (`packages/db/src/backup.ts:313`) truncates every non-device-local table and reinserts the file's rows, so restoring a backup taken before a card moved puts that card back in its old deck: the job is undone, silently, because no job record exists to compare against. The opt-in `?mode=merge` path (`mergeBackup`, `packages/db/src/sync.ts:725`) keeps the newer row by timestamp instead. This is recorded as an owed decision rather than resolved here, and it is the same destructive-default finding as HIS-443.
+- **Restore default:** instance 2 in `appendix-restore-default.md`.
 - **Arabic and RTL:** The summary is Arabic-ready.
 
 ### HIS-604 Export and audit
@@ -119,7 +120,7 @@ Repo facts checked at commit 37105ab against `packages/db/src/sync.ts` (`mergeBa
   - [ ] Names for owners only.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
-- **Baseline:** [ ] No such export exists.
+- **Baseline:** [ ] Nothing to export: with no job record there is no job list with dates and counts for a deck export, and no per-month count for an audit. The deck export path exports cards, not deck operations.
 - **Arabic and RTL:** The note is Arabic-ready.
 
 ### HIS-605 Aging
@@ -143,5 +144,5 @@ Repo facts checked at commit 37105ab against `packages/db/src/sync.ts` (`mergeBa
   - [ ] Undo ends first.
 - **Test plan:** unit tests per rule.
 - **Sources:** none external; limits marked proposal are ours.
-- **Baseline:** [ ] No cleanup exists.
+- **Baseline:** [ ] No cleanup exists, because the thing it would clean is not modelled: `decks` (`packages/db/src/schema.ts:112`) has `pausedUntil` and no `archivedAt`, `deletedAt` or trash column, so rule 1's archived source deck has nowhere to sit and no 90-day clock to run; job records do not exist, so the 1-year rule has no rows either.
 - **Arabic and RTL:** None.

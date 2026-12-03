@@ -4,6 +4,7 @@ import React, { useState } from 'react'
 import { Box, Compass, Eye, Sparkles, Volume2 } from 'lucide-react'
 import type { SpatialLocus } from '@learning-hub/core/spatial'
 import { cx } from './cx'
+import { MotionSurface } from '@/motion'
 
 export interface SpatialLocusHUDProps {
   locus: SpatialLocus
@@ -54,9 +55,10 @@ export function SpatialLocusHUD({
           }
 
   return (
-    <div
+    <MotionSurface
+      id="hud.spatial-locus"
       className={cx(
-        'relative overflow-hidden rounded-2xl border border-white/10 bg-slate-900/90 p-5 shadow-2xl backdrop-blur-xl transition-all shadow-indigo-500/20 text-slate-200',
+        'relative overflow-hidden rounded-2xl border border-white/10 bg-slate-900/90 p-5 shadow-2xl backdrop-blur-xl transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] shadow-indigo-500/20 text-slate-200',
         className,
       )}
     >
@@ -66,14 +68,14 @@ export function SpatialLocusHUD({
           <div className="flex flex-wrap items-center gap-2">
             <span
               className={cx(
-                'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold',
+                'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-11 font-semibold',
                 assetBadge.color,
               )}
             >
               <Box className="h-3 w-3" />
               {assetBadge.label}
             </span>
-            <span className="inline-flex items-center gap-1 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-0.5 text-[11px] font-bold text-indigo-300">
+            <span className="inline-flex items-center gap-1 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-2.5 py-0.5 text-11 font-bold text-indigo-300">
               <Sparkles className="h-3 w-3 text-status-warning-text" />
               {retentionBonusMultiplier.toFixed(2)}x Spatial Retention
             </span>
@@ -85,7 +87,7 @@ export function SpatialLocusHUD({
           <button
             type="button"
             onClick={onClose}
-            className="flex h-7 w-7 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-faint hover:text-white transition-all text-xs"
+            className="flex h-7 [@media(pointer:coarse)]:min-h-11 [@media(pointer:coarse)]:min-w-11 w-7 items-center justify-center rounded-lg border border-white/10 bg-white/5 text-faint hover:text-white transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] text-xs"
           >
             ✕
           </button>
@@ -95,7 +97,7 @@ export function SpatialLocusHUD({
       {/* Spatial Telemetry Bar */}
       <div className="my-3 grid grid-cols-2 gap-2 text-xs">
         <div className="panel-inset px-3 py-2">
-          <span className="text-[10px] uppercase tracking-wider text-faint block mb-0.5">
+          <span className="text-10 uppercase tracking-wider text-faint block mb-0.5">
             Proximity
           </span>
           <span className="font-mono text-sm font-bold text-white">
@@ -103,7 +105,7 @@ export function SpatialLocusHUD({
           </span>
         </div>
         <div className="panel-inset px-3 py-2">
-          <span className="text-[10px] uppercase tracking-wider text-faint block mb-0.5 flex items-center gap-1">
+          <span className="text-10 uppercase tracking-wider text-faint block mb-0.5 flex items-center gap-1">
             <Volume2 className="h-3 w-3 text-indigo-400" /> Spatial Pan
           </span>
           <span className="font-mono text-sm font-bold text-white">{panDirection}</span>
@@ -114,7 +116,7 @@ export function SpatialLocusHUD({
       {cardContent ? (
         <div className="my-3 space-y-3 rounded-xl border border-white/5 bg-slate-950/60 p-4">
           <div className="space-y-1">
-            <span className="text-[10px] uppercase font-semibold text-faint tracking-wider">
+            <span className="text-10 uppercase font-semibold text-faint tracking-wider">
               Prompt (Front)
             </span>
             <p className="text-sm font-semibold text-slate-100">{cardContent.front}</p>
@@ -122,7 +124,7 @@ export function SpatialLocusHUD({
 
           {isRevealed ? (
             <div className="space-y-1 border-t border-white/10 pt-2 animate-fade-in">
-              <span className="text-[10px] uppercase font-semibold text-status-success-text tracking-wider">
+              <span className="text-10 uppercase font-semibold text-status-success-text tracking-wider">
                 Mnemonic Target (Back)
               </span>
               <p className="text-xs text-slate-200 leading-relaxed">{cardContent.back}</p>
@@ -131,7 +133,7 @@ export function SpatialLocusHUD({
             <button
               type="button"
               onClick={() => setIsRevealed(true)}
-              className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-white/5 py-2 text-xs font-semibold text-secondary hover:bg-white/10 hover:text-white transition-all shadow-sm"
+              className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-white/10 bg-white/5 py-2 text-xs font-semibold text-secondary hover:bg-white/10 hover:text-white transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] shadow-sm"
             >
               <Eye className="h-3.5 w-3.5 text-indigo-400" />
               <span>Reveal Answer (Space)</span>
@@ -144,28 +146,28 @@ export function SpatialLocusHUD({
               <button
                 type="button"
                 onClick={() => onRecordRecall(1)}
-                className="rounded-lg border border-rose-500/30 bg-rose-500/10 py-1.5 text-center text-xs font-semibold text-danger-text hover:bg-rose-500/20 active:scale-95 transition-all"
+                className="rounded-lg border border-rose-500/30 bg-rose-500/10 py-1.5 text-center text-xs font-semibold text-danger-text hover:bg-rose-500/20 active:scale-95 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
               >
                 Again
               </button>
               <button
                 type="button"
                 onClick={() => onRecordRecall(2)}
-                className="rounded-lg border border-amber-500/30 bg-amber-500/10 py-1.5 text-center text-xs font-semibold text-status-warning-text hover:bg-amber-500/20 active:scale-95 transition-all"
+                className="rounded-lg border border-amber-500/30 bg-amber-500/10 py-1.5 text-center text-xs font-semibold text-status-warning-text hover:bg-amber-500/20 active:scale-95 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
               >
                 Hard
               </button>
               <button
                 type="button"
                 onClick={() => onRecordRecall(3)}
-                className="rounded-lg border border-sky-500/30 bg-sky-500/10 py-1.5 text-center text-xs font-semibold text-status-info-text hover:bg-sky-500/20 active:scale-95 transition-all"
+                className="rounded-lg border border-sky-500/30 bg-sky-500/10 py-1.5 text-center text-xs font-semibold text-status-info-text hover:bg-sky-500/20 active:scale-95 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
               >
                 Good
               </button>
               <button
                 type="button"
                 onClick={() => onRecordRecall(4)}
-                className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 py-1.5 text-center text-xs font-semibold text-status-success-text hover:bg-emerald-500/20 active:scale-95 transition-all"
+                className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 py-1.5 text-center text-xs font-semibold text-status-success-text hover:bg-emerald-500/20 active:scale-95 transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]"
               >
                 Easy
               </button>
@@ -186,12 +188,12 @@ export function SpatialLocusHUD({
         <button
           type="button"
           onClick={onStartTour}
-          className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-indigo-500/30 bg-indigo-600/20 py-2 text-xs font-semibold text-indigo-300 hover:bg-indigo-600/30 hover:text-white transition-all shadow-sm"
+          className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-indigo-500/30 bg-indigo-600/20 py-2 text-xs font-semibold text-indigo-300 hover:bg-indigo-600/30 hover:text-white transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter] shadow-sm"
         >
           <Compass className="h-3.5 w-3.5" />
           <span>Start Guided Tour from Here</span>
         </button>
       )}
-    </div>
+    </MotionSurface>
   )
 }
