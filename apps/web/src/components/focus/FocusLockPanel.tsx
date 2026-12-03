@@ -304,10 +304,8 @@ export function FocusLockPanel({ session, secondsLeft, onEnd, phase }: FocusLock
 
       {banner.show && (
         <p className="rounded-lg bg-neutral-100 px-3 py-2 text-base text-secondary dark:bg-(--hub-panel-2)">
-          {t(banner.messageKey, {
-            device: banner.deviceLabel ?? '',
-            minutes: formatAppMinutes(Math.round(banner.remainingMs / 60_000)),
-          })}
+          {/* The banner says whose lock it is; the time already has its own row. */}
+          {t(banner.messageKey, { device: banner.deviceLabel ?? '' })}
         </p>
       )}
 
