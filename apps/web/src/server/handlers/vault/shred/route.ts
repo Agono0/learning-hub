@@ -34,7 +34,10 @@ function shredStore(vaultId: string | null) {
         kind: 'key' as const,
         name: 'vault-key-records',
         run: () => {
+          // A device reset names no vault: this device holds one, so the key step removes every
+          // key row on it rather than none. A named vault shreds only its own rows.
           if (vaultId) vaultKeysRepo.shredVaultKeys(vaultId)
+          else vaultKeysRepo.shredEveryVaultKey()
         },
       },
     ],
