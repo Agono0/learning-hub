@@ -70,7 +70,7 @@ async function setup() {
   const profiles = await import('../src/repos/exam-profiles')
   const blueprints = await import('../src/repos/exam-blueprints')
   const corpus = await import('../src/repos/exam-corpus')
-  const profile = profiles.createExamProfile(profileDraft(), { db })
+  const profile = profiles.createExamProfile(profileDraft(), { db, workspaceId: 'local' })
   return { db, profiles, blueprints, corpus, profile }
 }
 
@@ -87,7 +87,7 @@ describe('exam blueprints', () => {
     expect(blueprints.listExamBlueprints({ db }).map((b) => b.nameEn)).toEqual([
       'Two-section paper',
     ])
-    expect(blueprints.blueprintSourceProfile(created.id, { db })?.id).toBe(profile.id)
+    expect(blueprints.blueprintSourceProfile(created.id, { db, workspaceId: 'local' })?.id).toBe(profile.id)
   })
 
   it('refuses a structure that breaks a rule and names the issue', async () => {
@@ -112,7 +112,7 @@ describe('exam blueprints', () => {
         language: 'ar',
         sourceNote: '',
       },
-      { db },
+      { db, workspaceId: 'local' },
     )
     expect(built).not.toBeNull()
     expect(built!.config.sections.map((s) => s.id)).toEqual(['reading', 'writing'])
