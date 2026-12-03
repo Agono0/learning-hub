@@ -49,7 +49,9 @@ function Raid() {
     setBusy(true)
     setRefusal(null)
     try {
-      await apiSend(`/api/raids/${id}/${action}`, {})
+      // Two literal paths, not one template: the transport scan resolves a call to a registered route,
+      // and a method was missing here, so the request would have thrown before it was sent.
+      await apiSend(action === 'join' ? `/api/raids/${id}/join` : `/api/raids/${id}/leave`, 'POST', {})
     } catch (error) {
       // The route names the reason in the body; the page shows that rather than a generic failure.
       const body = (error as { body?: { error?: string } }).body

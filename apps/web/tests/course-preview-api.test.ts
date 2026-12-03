@@ -1,12 +1,14 @@
-/** The preview handler: units and counts from the records, the rules stated, and no account needed. */
-import { beforeAll, describe, expect, it } from 'vitest'
+/** The preview handler: units and counts from the records, the rules stated, and the caller signed in. */
+import { beforeAll, describe, expect, it, vi } from 'vitest'
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 process.env.LEARNING_HUB_DB = join(mkdtempSync(join(tmpdir(), 'lh-prevapi-')), 'p.db')
 
-// No ownerAuth mock: the point of this route is that it reads no principal at all.
+// The preview is behind a principal like every other course read: an anonymous caller gets 401 and
+// not a 404 that would say the course exists. See every-route-refuses-anonymous.
+vi.mock('@/lib/auth', async (orig) => (await import('./helpers/owner-auth')).ownerAuth(orig))
 let R: typeof import('../src/server/handlers/courses/[slug]/preview/route')
 
 type Body = {

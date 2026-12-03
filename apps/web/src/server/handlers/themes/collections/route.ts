@@ -34,7 +34,8 @@ const STATUS: Record<string, number> = {
   stored_invalid: 422,
 }
 
-export const GET = withRoute(async (_req: Request) => {
+export const GET = withRoute(async (req: Request) => {
+  await requirePrincipal(req)
   return Response.json({ collections: listThemeCollections() })
 })
 

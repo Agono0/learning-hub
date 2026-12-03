@@ -7,6 +7,7 @@ import { z } from 'zod'
 import { DEFAULT_DECK_OPTIONS, mergeDeckOptions } from '@learning-hub/core/deck-options/index'
 import { createDeckPreset, listDeckPresets, presetOptions } from '@learning-hub/db'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 
 const optionsSchema = z
   .object({
@@ -28,12 +29,14 @@ const shape = (row: ReturnType<typeof listDeckPresets>[number]) => ({
   options: presetOptions(row),
 })
 
-export const GET = withRoute(async () => {
+export const GET = withRoute(async (req: Request) => {
+  await requirePrincipal(req)
   const rows = listDeckPresets()
   return Response.json({ presets: rows.map(shape) })
 })
 
 export const POST = withRoute(async (req: Request) => {
+  await requirePrincipal(req)
   const body = await readJson(req, createSchema)
   const merged = mergeDeckOptions(DEFAULT_DECK_OPTIONS, body.options ?? {})
   if (!merged.ok) {
