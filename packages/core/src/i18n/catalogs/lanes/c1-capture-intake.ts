@@ -61,7 +61,7 @@ export const en: Record<string, string> = {
   'capture.camera.moveUp': 'Move earlier',
   'capture.camera.moveDown': 'Move later',
   'capture.camera.remove': 'Remove',
-  'capture.camera.engineDevice': 'Recognition runs on this device.',
+  'capture.camera.engineDevice': 'Recognition runs on this device, so the photo never leaves it.',
   'capture.camera.engineNone':
     'This browser has no on-device recognition, so nothing is recognised here. The photo is still saved and you can type the text.',
   'capture.camera.text': 'Text on this page',
@@ -166,6 +166,7 @@ export const en: Record<string, string> = {
   'capture.audio.named': 'Recording',
   'capture.audio.keptOnDevice':
     'The recording stays on this device in this build; the capture carries its name.',
+  'capture.camera.uploadToggle': 'Send the photo to the server for recognition',
 }
 
 export const ar: Record<string, string> = {
@@ -221,7 +222,7 @@ export const ar: Record<string, string> = {
   'capture.camera.moveUp': 'قدّمها',
   'capture.camera.moveDown': 'أخّرها',
   'capture.camera.remove': 'أزل',
-  'capture.camera.engineDevice': 'التعرف يعمل على هذا الجهاز.',
+  'capture.camera.engineDevice': 'التعرّف يعمل على هذا الجهاز، فلا تغادر الصورة الجهاز أبداً.',
   'capture.camera.engineNone':
     'لا يوجد في هذا المتصفح تعرّف على الجهاز، لذلك لا يُتعرَّف على شيء هنا. الصورة تُحفظ رغم ذلك ويمكنك كتابة النص.',
   'capture.camera.text': 'النص في هذه الصفحة',
@@ -320,4 +321,5 @@ export const ar: Record<string, string> = {
   'capture.audio.save': 'احفظ التسجيل',
   'capture.audio.named': 'تسجيل',
   'capture.audio.keptOnDevice': 'يبقى التسجيل على هذا الجهاز في هذا البناء، ويحمل الالتقاط اسمه.',
+  'capture.camera.uploadToggle': 'أرسل الصورة إلى الخادم للتعرّف عليها',
 }

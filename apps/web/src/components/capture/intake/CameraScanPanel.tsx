@@ -22,10 +22,7 @@
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { createTranslator } from '@learning-hub/core/i18n/index'
 import {
-  CAMERA_BLUR_THRESHOLD,
-  CAMERA_DARK_THRESHOLD,
   onBackground,
-  permissionPrompt,
   reorderPages,
   retakeHint,
   type CapturedPage,
@@ -116,8 +113,6 @@ export function CameraScanPanel({ onCaptured }: { onCaptured?: () => void }) {
 
   const detector = textDetector()
   const plan = scanPlan({ onDeviceAvailable: detector !== null, uploadOptIn, language })
-  // The prompt says what the permission covers before the camera opens (OCR-004 rule 1).
-  const prompt = permissionPrompt(uploadOptIn)
 
   const addFiles = useCallback(
     async (files: FileList | null) => {
@@ -231,11 +226,7 @@ export function CameraScanPanel({ onCaptured }: { onCaptured?: () => void }) {
         <Toggle
           checked={uploadOptIn}
           onChange={setUploadOptIn}
-          label={
-            plan.engine === 'device'
-              ? t('capture.camera.engineDevice')
-              : t('capture.ocr.uploadsImage')
-          }
+          label={t('capture.camera.uploadToggle')}
         />
         <Toggle
           checked={handwriting}
@@ -245,9 +236,6 @@ export function CameraScanPanel({ onCaptured }: { onCaptured?: () => void }) {
       </div>
 
       <Callout tone={plan.engine === 'none' ? 'warning' : 'neutral'}>
-        <span className="block">
-          {t(prompt.uploads ? 'capture.ocr.uploadsImage' : 'capture.camera.engineDevice')}
-        </span>
         {plan.engine === 'none'
           ? t('capture.ocr.needsOptIn')
           : plan.engine === 'device'
@@ -381,11 +369,6 @@ export function CameraScanPanel({ onCaptured }: { onCaptured?: () => void }) {
           )}
         </div>
       )}
-
-      {/* The thresholds are the module's proposals; the panel names them so a person can judge. */}
-      <p className="text-xs opacity-50">
-        {`dark >= ${CAMERA_DARK_THRESHOLD}, blur >= ${CAMERA_BLUR_THRESHOLD}`}
-      </p>
     </div>
   )
 }
