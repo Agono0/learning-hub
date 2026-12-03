@@ -26,6 +26,7 @@ import {
   resolveZone,
 } from '@learning-hub/core/time-prefs/zone'
 import {
+  BACKLOG_HORIZON_DAYS,
   buildStudyCalendar,
   daysLate,
   planBacklog,
