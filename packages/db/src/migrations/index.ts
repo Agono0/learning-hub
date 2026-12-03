@@ -364,6 +364,12 @@ import { reviewRequestsMigration } from './473-review-requests'
 import { formPrefillMigration } from './544-form-prefill'
 import { memberEndDateMigration } from './545-member-end-date'
 import { deckWeeklyPatternMigration } from './547-deck-weekly-pattern'
+import { channelCloseMigration } from './548-channel-close'
+import { channelSourceDeckMigration } from './549-channel-source-deck'
+import { channelAudienceMigration } from './550-channel-audience'
+import { deckChangeLogMigration } from './551-deck-change-log'
+import { subscriptionEndMigration } from './552-subscription-end'
+
 
 export const MIGRATIONS: readonly Migration[] = [
   baseline,
@@ -746,6 +752,16 @@ export const MIGRATIONS: readonly Migration[] = [
   memberEndDateMigration,
   // Deck weekly pattern of normal, lighter and rest days (spec 10.84 LWD-001), number 547.
   deckWeeklyPatternMigration,
+  // A closed share channel takes no further versions (spec 11). Number 548, renumbered from the branch's old number into this lane's block.
+  channelCloseMigration,
+  // A channel remembers the deck it was published from (spec 11). Number 549, renumbered from the branch's old number into this lane's block.
+  channelSourceDeckMigration,
+  // A channel's audience counts (spec 11). Number 550, renumbered from the branch's old number into this lane's block.
+  channelAudienceMigration,
+  // A deck's change log in plain words (spec 10.52 CHS-001). Number 551, renumbered from the branch's old number into this lane's block.
+  deckChangeLogMigration,
+  // A subscription's end date (spec 11). Number 552, renumbered from the branch's old number into this lane's block.
+  subscriptionEndMigration,
   // Batch community-catalogue (spec 21 SOC-1404, SOC-1406, SOC-1707, LMS-147, MKT-1400).
   // Renumbered 518-522 -> 561-565 at merge: 518 is deck export, 519 and 520 are the site nav and
   // search-not-found pair, and the ceiling on main is 547. Numbers from the 561-575 block.

@@ -25,6 +25,8 @@ export interface ChannelManifestView {
   authorHandle: string
   visibility: ChannelVisibilityView
   createdAt?: string
+  /** Set once the publisher closed the channel; the link is dead from then on. */
+  closedAt?: string | null
   currentVersion: number
   versions: ChannelVersionView[]
 }
@@ -38,9 +40,40 @@ export interface SubscriptionRowView {
   authorHandle: string
   contentType: string
   visibility: string
+  /** Set when a sync found the channel closed; the copy is untouched. */
+  closedAt?: string | null
   seenVersion: number
   hostBaseUrl: string | null
   hasPending: boolean
+  /** Set when the learner left this deck (spec 10.70): the row stays, with when and what they chose. */
+  endedAt?: string | null
+  endOutcome?: 'keep' | 'remove' | null
+  /** The ended state in the learner's words, rendered by the handler. */
+  endedLine?: string | null
+}
+
+/** What the leave confirm must state before the learner acts (USB-001 rule 1). */
+export interface LeaveConfirmView {
+  facts: {
+    channelId: string
+    deckName: string
+    cardCount: number
+    reviewCount: number
+    endedAt: string | null
+    endOutcome: 'keep' | 'remove' | null
+    undoOpen: boolean
+  }
+  confirm: {
+    title: string
+    intro: string
+    historyNote: string
+    keepLabel: string
+    keepNote: string
+    removeLabel: string
+    removeNote: string
+    confirmLabel: string
+    cancelLabel: string
+  }
 }
 
 export interface MergeResultView {
@@ -112,6 +145,8 @@ export interface HostedChannelView {
   type: string
   currentVersion: number
   updatedAt: string
+  /** Set once the publisher closed it (spec 10.109). */
+  closedAt?: string | null
 }
 
 /** One item title for previews, tolerant of deck and course payloads. */

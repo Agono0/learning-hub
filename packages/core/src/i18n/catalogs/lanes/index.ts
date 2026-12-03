@@ -76,6 +76,8 @@ import * as a6 from './a6-ambient-blocklist'
 import * as l12ac from './l12-asset-credits'
 import * as a6f from './a6f-focus-goal'
 import * as l11bg from './l11b-daily-goal'
+import * as l11bh from './l11b-deck-history'
+import * as l11bu from './l11b-unsubscribe'
 import * as l11bwp from './l11b-weekly-pattern'
 import * as l11bConsistency from './l11b-consistency'
 import * as l11bv from './l11b-card-versions'
@@ -107,6 +109,7 @@ import * as a4lgf from './a4-local-graph-filters'
 import * as a16o from './a16-offline-use'
 import * as l34 from './l34-card-browser-bulk'
 import * as l11br from './l11b-card-replace'
+import * as l11bcc from './l11b-channel-close'
 import * as p2pb from './p2-page-building'
 import * as l7h from './l7h-idle'
 
@@ -240,8 +243,11 @@ export const LANE_FILES = {
   'l11b-card-note': l11bn,
   'l12-asset-credits': l12ac,
   'l11b-card-replace': l11br,
-  'p2-page-building': p2pb,
+  'l11b-channel-close': l11bcc,
+
   'l11b-planner-day': l11bpd,
+
+  'p2-page-building': p2pb,
   'axs-planner-keyboard': axsPk,
   'l11b-card-versions': l11bv,
   'l11b-deck-color': l11bdc,
@@ -253,8 +259,12 @@ export const LANE_FILES = {
   'l11b-card-reports': l11brp,
   'l11b-saved-selections': l11bs,
   'l11b-daily-goal': l11bg,
+  'l11b-deck-history': l11bh,
+  'l11b-unsubscribe': l11bu,
+
   'l11b-weekly-pattern': l11bwp,
   'a11-calibration-panel': a11m,
+
   'l11b-deck-pause': l11bp,
   'a16-destructive': a16d,
   'a16-time-limits': a16t,

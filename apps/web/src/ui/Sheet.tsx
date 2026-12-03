@@ -16,6 +16,11 @@ export interface SheetProps {
   footer?: ReactNode
   closeLabel?: string
   dir?: 'ltr' | 'rtl' | 'auto'
+  /**
+   * Show a grabber at the top edge on phones. A bottom sheet with a wrapped title and no handle
+   * reads as a card that got stuck; off by default so existing sheets are unchanged.
+   */
+  showHandle?: boolean
 }
 
 /**
@@ -35,6 +40,7 @@ export function Sheet({
   footer,
   closeLabel = 'Close',
   dir,
+  showHandle = false,
 }: SheetProps) {
   const titleId = useId()
   const rootRef = useRef<HTMLDivElement | null>(null)
@@ -64,6 +70,12 @@ export function Sheet({
         className="sheet-panel relative flex max-h-[90dvh] w-full flex-col rounded-t-[28px] border-neutral-200 bg-white outline-none md:max-w-lg md:rounded-[28px] dark:border-(--hub-border) dark:bg-(--hub-panel)"
         style={{ borderWidth: 'var(--clay-border)' }}
       >
+        {showHandle ? (
+          <div
+            aria-hidden="true"
+            className="mx-auto mt-2 h-1 w-10 shrink-0 rounded-full bg-neutral-300 md:hidden dark:bg-neutral-600"
+          />
+        ) : null}
         <div className="flex items-center justify-between gap-2 border-b border-neutral-200 px-4 py-3 dark:border-(--hub-border)">
           <h2 id={titleId} className="text-base font-semibold">
             {title}

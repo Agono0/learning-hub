@@ -47,6 +47,11 @@ This replaces the single-writer rule that used to stand here ("lanes read this f
 
 | 545    | #1767 `a4/c8-workspace-admin`                | `member-end-date`, renumbered off 536 at merge: 536 is certificate-learner-key; 545 allocated 03 Dec |
 | 547    | #1646 `feat/lwd-001-weekly-pattern`            | `deck-weekly-pattern`, renumbered off 530 (main took 530), from the 547-560 block |
+| 548    | #1365 `feat/share-channel-hosting`           | `channel-close`, renumbered into the 547-560 block |
+| 549    | #1365 `feat/share-channel-hosting`           | `channel-source-deck`, renumbered into the 547-560 block |
+| 550    | #1365 `feat/share-channel-hosting`           | `channel-audience`, renumbered into the 547-560 block |
+| 551    | #1365 `feat/share-channel-hosting`           | `deck-change-log`, renumbered into the 547-560 block |
+| 552    | #1365 `feat/share-channel-hosting`           | `subscription-end`, renumbered into the 547-560 block |
 | 561    | #1438 `batch/community-catalogue`             | `party-raids`, SOC-1404, renumbered 518 -> 561 at merge: 518 is deck export |
 | 562    | #1438 `batch/community-catalogue`             | `event-results`, SOC-1406, renumbered 519 -> 562 |
 | 563    | #1438 `batch/community-catalogue`             | `group-link-previews`, SOC-1707, renumbered 520 -> 563 |

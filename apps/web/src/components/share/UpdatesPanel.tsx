@@ -8,6 +8,9 @@
  * applied. Apply runs the same learner-state-preserving merge the CLI, MCP
  * and server hosts use, and records one sync entry.
  */
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { createTranslator } from '@learning-hub/core/i18n/index'
+import { useStoredSetting } from '@/lib/settings-store'
 import { useCallback, useEffect, useState } from 'react'
 import { updateLogLine } from '@learning-hub/core/share-channels/update-note'
 import { Badge, Button, Callout, Panel } from '@/ui'
@@ -35,6 +38,8 @@ export function stepLogLine(step: SyncPlanStepView): string {
 }
 
 export function UpdatesPanel() {
+  const locale = useStoredSetting<string>('language.locale')
+  const t = useMemo(() => createTranslator(locale), [locale])
   const [rows, setRows] = useState<SubscriptionRowView[] | null>(null)
   const [manifests, setManifests] = useState<Record<string, ChannelManifestView | null>>({})
   const [plans, setPlans] = useState<Record<string, SyncPlanView>>({})
@@ -166,21 +171,25 @@ export function UpdatesPanel() {
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-sm font-medium">{row.title || row.channelId}</span>
                 <span className="text-xs text-tertiary">you have v{row.localVersion}</span>
-                {pending ? (
+                {row.closedAt ? (
+                  <Badge tone="warning">{t.t('l11b.close.mark')}</Badge>
+                ) : pending ? (
                   <Badge tone="accent">
                     {manifest ? `${manifest.currentVersion - row.localVersion} new` : 'updates'}
                   </Badge>
                 ) : (
                   <Badge tone="neutral">up to date</Badge>
                 )}
-                <Button
-                  variant="secondary"
-                  disabled={busy === row.channelId}
-                  onClick={() => void check(row)}
-                >
-                  {busy === row.channelId ? 'Checking…' : 'Check'}
-                </Button>
-                {pending && (
+                {!row.closedAt && (
+                  <Button
+                    variant="secondary"
+                    disabled={busy === row.channelId}
+                    onClick={() => void check(row)}
+                  >
+                    {busy === row.channelId ? 'Checking…' : 'Check'}
+                  </Button>
+                )}
+                {!row.closedAt && pending && (
                   <Button disabled={busy === row.channelId} onClick={() => void apply(row)}>
                     Apply update
                   </Button>

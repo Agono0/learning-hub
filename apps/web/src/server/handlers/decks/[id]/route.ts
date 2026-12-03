@@ -6,16 +6,20 @@ import { z } from 'zod'
 import { fsrsWeightsSchema } from '@learning-hub/core'
 import { mergeDeckOptions, type DeckOptions } from '@learning-hub/core/deck-options/index'
 import { isDeckColor } from '@learning-hub/core/decks/color'
+import { createTranslator } from '@learning-hub/core/i18n'
 import {
   resolveDeckRetention,
   validateDeckRetention,
 } from '@learning-hub/core/deck-options/retention'
 import {
+  closeHostedChannelsForDeck,
   computeRecordNaturalKey,
+  recordDeckChange,
   db,
   userSettings,
   cards,
   decks,
+  hostedChannelsForDeck,
   clearNoteBulletCardLinksForDeck,
   logDeletion,
   recordDeletionTombstone,
@@ -40,6 +44,11 @@ const patchDeckSchema = z.object({
   exportable: z.boolean().optional(),
   presetId: z.number().int().positive().nullable().optional(),
 })
+
+/** A settings field's own words, so the line reads as a sentence and not as a column name. */
+function translateField(field: string, locale: string): string {
+  return createTranslator(locale).t(`l11b.history.field.${field}`)
+}
 
 function parseId(id: string): number {
   const deckId = Number(id)
@@ -111,6 +120,36 @@ export const PATCH = withRoute(async (req: Request, ctx: { params: Promise<{ id:
     })
     .where(eq(decks.id, deckId))
     .returning()
+
+  // The deck's own history (spec 10.52 CHS-001): a rename and a scheduling change get a line, in
+  // the reader's words. A colour or a description change is cosmetic and stays out of the log.
+  const locale = new URL(req.url).searchParams.get('locale') ?? 'en'
+  if (deck && deck.name !== existing.name) {
+    recordDeckChange({
+      deckId,
+      kind: 'rename',
+      facts: { from: existing.name, to: deck.name },
+      locale,
+    })
+  }
+  const schedulingFields: { changed: boolean; field: string }[] = [
+    { changed: desiredRetention !== existing.desiredRetention, field: 'retention' },
+    {
+      changed: JSON.stringify(fsrsWeights) !== JSON.stringify(existing.fsrsWeights),
+      field: 'fsrsWeights',
+    },
+    { changed: delayedFeedback !== existing.delayedFeedback, field: 'delayedFeedback' },
+    { changed: Object.keys(optionColumns).length > 0, field: 'options' },
+  ]
+  for (const change of schedulingFields) {
+    if (!change.changed) continue
+    recordDeckChange({
+      deckId,
+      kind: 'settings',
+      facts: { field: translateField(change.field, locale) },
+      locale,
+    })
+  }
   const [settings] = await db
     .select({ desiredRetention: userSettings.desiredRetention })
     .from(userSettings)
@@ -128,6 +167,25 @@ export const DELETE = withRoute(async (req: Request, ctx: { params: Promise<{ id
   const [existing] = await db.select().from(decks).where(eq(decks.id, deckId)).limit(1)
   if (!existing) return Response.json({ error: 'not found' }, { status: 404 })
 
+  // Spec 10.109 rule 6: a channel cannot outlive its deck as a zombie link.
+  // The confirm asks first (?preview=1) and is told, by count and by title,
+  // what closing this deck would close; the delete then does both in one act.
+  const sharedChannels = hostedChannelsForDeck(deckId)
+  const openChannels = sharedChannels.filter((channel) => channel.closedAt === null)
+  const preview = new URL(req.url).searchParams.get('preview') === '1'
+  if (preview) {
+    return Response.json({
+      ok: true,
+      deck: { id: existing.id, name: existing.name },
+      sharedChannels: openChannels.length,
+      channels: openChannels.map((channel) => ({
+        channelId: channel.channelId,
+        title: channel.title,
+      })),
+    })
+  }
+  const { closed } = closeHostedChannelsForDeck(deckId)
+
   const nk = computeRecordNaturalKey('decks', { name: existing.name })
   withTransaction((tx) => {
     // The deck's cards go with it, and any note bullet that named one of them stops naming it.
@@ -140,5 +198,5 @@ export const DELETE = withRoute(async (req: Request, ctx: { params: Promise<{ id
   // HIS-073: deck deletes are hard deletes with no trash entry, so the row is permanent.
   logDeletion({ itemType: 'deck', itemId: String(deckId), title: existing.name, permanent: true })
 
-  return Response.json({ ok: true })
+  return Response.json({ ok: true, closedChannels: closed })
 })
