@@ -16,7 +16,6 @@ import { Button, Callout, EmptyState, IconButton, PageHeader, Skeleton } from '@
 import { reportWriteFailure } from '@/lib/write-failure'
 import { ClayIn, Stagger, StaggerItem } from '@/lib/motion'
 import { ChipPicker, type ChipPickerItem } from '@/components/ui/chip-picker'
-import { useAppTranslator } from '@/lib/use-app-translator'
 import { SectionHeader } from '@/components/ui/section-header'
 import { useGsapReveal } from '@/lib/useGsapReveal'
 import { useConfirm } from '@/components/ui/use-confirm'
@@ -336,7 +335,11 @@ export default function QuotesPage() {
           label={t('quotes.filter.languages')}
           items={languageItems}
           value={language}
-          onChange={setLanguage}
+          onChange={(next) => {
+            // The picker reports a plain string; only a value that is one of the chips is a filter.
+            const picked = languageItems.find((item) => item.value === next)
+            if (picked) setLanguage(picked.value)
+          }}
         />
 
         {toggleFavorite.isError && (
