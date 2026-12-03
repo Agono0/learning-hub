@@ -35,16 +35,23 @@ interface SellerPayload {
   regionsConfigured: string[]
 }
 
-export function SellerSection({ locale: fixedLocale }: { locale?: string }) {
+export function SellerSection({
+  locale: fixedLocale,
+  initial,
+}: {
+  locale?: string
+  /** Fixed payload, so a behaviour test mounts the section with the props the page passes. */
+  initial?: SellerPayload
+}) {
   const stored = useStoredSetting<string>('language.locale')
   const locale = fixedLocale ?? stored
   const { t } = createTranslator(locale)
   const { workspaceId } = useBillingWorkspace()
-  const [data, setData] = useState<SellerPayload | null>(null)
+  const [data, setData] = useState<SellerPayload | null>(initial ?? null)
   const [failed, setFailed] = useState<string | null>(null)
 
   useEffect(() => {
-    if (!workspaceId) return
+    if (initial || !workspaceId) return
     let alive = true
     apiGet<SellerPayload>('/api/billing/seller', { workspaceId })
       .then((body) => {

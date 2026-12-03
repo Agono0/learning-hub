@@ -13,6 +13,10 @@ import { defineConfig } from 'vitest/config'
 const here = dirname(fileURLToPath(import.meta.url))
 
 export default defineConfig({
+  // Same reason as vitest.config.ts: the app is built with the automatic JSX
+  // runtime, so components never import React themselves. The classic runtime
+  // throws "React is not defined" on the first component a test renders.
+  esbuild: { jsx: 'automatic' },
   resolve: {
     alias: [
       {

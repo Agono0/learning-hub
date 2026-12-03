@@ -63,13 +63,20 @@ interface PlansPayload {
   plans: string[]
 }
 
-export function PlanSection({ locale: fixedLocale }: { locale?: string }) {
+export function PlanSection({
+  locale: fixedLocale,
+  initial,
+}: {
+  locale?: string
+  /** Fixed payload, so a behaviour test mounts the section with the props the page passes. */
+  initial?: PlansPayload
+}) {
   const stored = useStoredSetting<string>('language.locale')
   const locale = fixedLocale ?? stored
   const { t } = createTranslator(locale)
   const { workspaceId, error: workspaceError } = useBillingWorkspace()
 
-  const [data, setData] = useState<PlansPayload | null>(null)
+  const [data, setData] = useState<PlansPayload | null>(initial ?? null)
   const [failed, setFailed] = useState<string | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
@@ -81,7 +88,7 @@ export function PlanSection({ locale: fixedLocale }: { locale?: string }) {
   const [note, setNote] = useState('')
 
   const load = useCallback(() => {
-    if (!workspaceId) return
+    if (initial || !workspaceId) return
     apiGet<PlansPayload>('/api/billing/plans', {
       workspaceId,
       locale: locale === 'ar' ? 'ar' : 'en',
@@ -198,7 +205,7 @@ export function PlanSection({ locale: fixedLocale }: { locale?: string }) {
         <p className="text-xs text-secondary">
           {t('billing.c5b.plan.size.body', {
             unit: data.sizeLimit.unit,
-            imageChars: String(data.sizeLimit.imageAllowanceChars),
+            imageChars: data.sizeLimit.imageAllowanceChars.toLocaleString(locale),
           })}
         </p>
         <p className="text-xs text-secondary">

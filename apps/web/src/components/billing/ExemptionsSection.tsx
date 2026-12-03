@@ -31,13 +31,20 @@ interface ExemptionsPayload {
   claims: ClaimRow[]
 }
 
-export function ExemptionsSection({ locale: fixedLocale }: { locale?: string }) {
+export function ExemptionsSection({
+  locale: fixedLocale,
+  initial,
+}: {
+  locale?: string
+  /** Fixed payload, so a behaviour test mounts the section with the props the page passes. */
+  initial?: ExemptionsPayload
+}) {
   const stored = useStoredSetting<string>('language.locale')
   const locale = fixedLocale ?? stored
   const { t } = createTranslator(locale)
   const { workspaceId } = useBillingWorkspace()
 
-  const [data, setData] = useState<ExemptionsPayload | null>(null)
+  const [data, setData] = useState<ExemptionsPayload | null>(initial ?? null)
   const [failed, setFailed] = useState<string | null>(null)
   const [busy, setBusy] = useState<string | null>(null)
   const [notice, setNotice] = useState<string | null>(null)
@@ -48,7 +55,7 @@ export function ExemptionsSection({ locale: fixedLocale }: { locale?: string }) 
   const [evidenceRef, setEvidenceRef] = useState('')
 
   const load = useCallback(() => {
-    if (!workspaceId) return
+    if (initial || !workspaceId) return
     apiGet<ExemptionsPayload>('/api/billing/exemptions', { workspaceId })
       .then((body) => {
         setData(body)
