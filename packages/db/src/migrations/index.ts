@@ -200,6 +200,7 @@ import { mentionIgnoresMigration } from './289-mention-ignores'
 import { linkStatsCacheMigration } from './290-link-stats-cache'
 import { presenceSessionsMigration } from './391-presence-sessions'
 import { collabOpsMigration } from './392-collab-ops'
+import { commentInboxMigration } from './395-comment-inbox'
 import { commentModerationMigration } from './396-comment-moderation'
 import { focusBlocklistMigration } from './301-focus-blocklist'
 import { focusBlocklistHitsMigration } from './302-focus-blocklist-hits'
@@ -548,6 +549,7 @@ export const MIGRATIONS: readonly Migration[] = [
   pdfPagesMigration,
   presenceSessionsMigration,
   collabOpsMigration,
+  commentInboxMigration,
   commentModerationMigration,
   sitesMigration,
   platformIntakeLogMigration,

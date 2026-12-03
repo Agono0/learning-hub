@@ -4909,6 +4909,41 @@ export const commentMentions = table(
 )
 export type CommentMentionRow = typeof commentMentions.$inferSelect
 
+/** A reader's mark on a thread: the newest activity they have seen (spec 09 COL-029). */
+export const commentInboxState = table(
+  'comment_inbox_state',
+  {
+    userId: text('user_id').notNull(),
+    threadId: text('thread_id')
+      .notNull()
+      .references(() => commentThreads.id, { onDelete: 'cascade' }),
+    /** Null means marked read before any activity, which the unread rule reads as time zero. */
+    readAt: integer('read_at'),
+  },
+  (t) => [
+    primaryKey({ columns: [t.userId, t.threadId] }),
+    index('comment_inbox_state_thread_idx').on(t.threadId),
+  ],
+)
+export type CommentInboxStateRow = typeof commentInboxState.$inferSelect
+
+/** A watched page's new threads join the reader's inbox without a mention. */
+export const commentPageWatches = table(
+  'comment_page_watches',
+  {
+    userId: text('user_id').notNull(),
+    pageId: text('page_id')
+      .notNull()
+      .references(() => workspacePages.id),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.userId, t.pageId] }),
+    index('comment_page_watches_page_idx').on(t.pageId),
+  ],
+)
+export type CommentPageWatchRow = typeof commentPageWatches.$inferSelect
+
 /** One suggestion: an insert or a delete proposed against a block range. */
 export const pageSuggestions = table(
   'page_suggestions',

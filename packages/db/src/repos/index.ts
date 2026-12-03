@@ -289,6 +289,7 @@ export * as pagePresenceRepo from './page-presence'
 export * as collabOpsRepo from './collab-ops'
 export * from './page-template-applications'
 export * from './link-ambiguity'
+export * from './comment-inbox'
 export * from './page-relations'
 export * from './invites'
 
