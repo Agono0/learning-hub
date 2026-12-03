@@ -84,6 +84,7 @@ import * as a4lgf from './a4-local-graph-filters'
 import * as a16o from './a16-offline-use'
 import * as l34 from './l34-card-browser-bulk'
 import * as l11br from './l11b-card-replace'
+import * as a16ea from './a16-exam-a11y'
 import * as a16cs from './a16-capture-settings'
 import * as cap from './cap-capture-organize'
 import * as l7cn from './l7c-site-nav'
@@ -201,6 +202,7 @@ export const LANE_FILES = {
   'a16-shared-device': a16s,
   'l7-review-flow': l7rf,
   'l11b-calendar-feed': l11b,
+  'a16-exam-a11y': a16ea,
   'a16-capture-settings': a16cs,
   'cap-capture-organize': cap,
   'l7c-site-nav': l7cn,
