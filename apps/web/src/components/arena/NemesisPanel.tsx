@@ -168,7 +168,7 @@ export function NemesisPanel({
                 <Swords className="me-2 h-4 w-4" aria-hidden="true" />
                 Drill my nemeses
               </Button>
-              <p className="mt-1 text-[11px] text-faint">
+              <p className="mt-1 text-11 text-faint">
                 Deals these cards now, even if they are not due. Grades still go through the normal
                 review scheduler.
               </p>
@@ -193,7 +193,7 @@ export function NemesisPanel({
           ) : null}
         </>
       )}
-      <p className="mt-3 text-[11px] text-faint">
+      <p className="mt-3 text-11 text-faint">
         Based on the grades you self-report in the arena. A practice aid, not a measured score.
       </p>
     </Panel>

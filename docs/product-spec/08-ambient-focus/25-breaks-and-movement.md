@@ -26,7 +26,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Disabling applies at the next boundary.
 - **Test plan:** integration (run a short session with a break), unit (timer accounting).
 - **Sources:** our design.
-- **Baseline:** `[~]` `apps/web/app/focus/page.tsx` runs a timer; break state is not confirmed.
+- **Baseline:** `[x]` `packages/core/src/focus/breaks/break-state.ts` holds the interval choices (20, 30, 45, 60, 90 or off), the length choices (3, 5, 10 or open ended), the paused timer and dimmed break scene with the soundscape quiet or stopped, the countdown on a fixed break, the resume to the exact position and previous scene with the 400 ms ramp, break time recorded apart from session time, and a disable taking effect at the next boundary; `apps/web/app/focus/page.tsx` still runs only a timer and the break scene is not built.
 - **Arabic and RTL:** The countdown uses locale digits (DSG-1703); the break scene is mirrored.
 
 ### AMB-2501 The nudge, and how quiet it is
@@ -53,7 +53,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Announced politely.
 - **Test plan:** UI (each form), a11y (announcement), manual script (ignore a reminder).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no reminder forms.
+- **Baseline:** `[x]` `packages/core/src/focus/breaks/nudge.ts` holds the four forms, the scene change default with no chime, one reminder per boundary that never repeats or escalates when ignored, one five minute snooze per boundary, the single polite screen reader announcement with a keyboard dismissible banner, and no reminder under a strict lock; the banner and chime surfaces are not built.
 - **Arabic and RTL:** Banner text translated and mirrored; the chime is language neutral.
 
 ### AMB-2502 Movement prompts the user opted into
@@ -80,7 +80,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Nothing tracked.
 - **Test plan:** copy review against the prohibited terms list, unit (rotation without repeats).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no movement prompts.
+- **Baseline:** `[x]` `packages/core/src/focus/breaks/movement.ts` holds prompts off by default, a fixed list of 20 with no immediate repeat, the prohibited terms check (calories, weight, posture, pain, injury, health, burn, strain), the required seated alternative on every prompt, nothing timed, scored or counted, and no inference from location, language, activity or sensors; the prompt line on the break scene and the 20 translated sentences are not built.
 - **Arabic and RTL:** All 20 prompts and their alternatives are translated, not transliterated; each is a standalone sentence.
 
 ### AMB-2503 Breaks in rooms and on shared displays
@@ -107,7 +107,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Nothing sent to the room service.
 - **Test plan:** manual script (two devices in a room), payload inspection.
 - **Sources:** our design.
-- **Baseline:** `[ ]` no break rules for rooms.
+- **Baseline:** `[x]` `packages/core/src/focus/breaks/room-breaks.ts` holds the per device break timer, the room scene unchanged by one participant's break, the shared display break scene only when that display runs the session and carrying neutral art with no personal text, a host neither setting nor seeing break settings, a participant staying in the room during a break, and an empty payload to the room service; the room client is not built.
 - **Arabic and RTL:** Shared display break art is language free; any label is translated.
 
 ### AMB-2504 Breaks that fall across a session end
@@ -134,7 +134,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Nothing recorded as missed.
 - **Test plan:** unit (boundary cases), integration (end during a break).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no break boundary rules.
+- **Baseline:** `[x]` `packages/core/src/focus/breaks/break-boundary.ts` holds the 2 minute boundary that skips a break with no reminder, the break closed at the session end time with the session ending normally, extension only for an open ended break, break time capped at 40 percent of session time with the excess recorded as away time, a break closed at the last recorded moment after an app close, one question when ending during a break, and no missed break recorded anywhere; the session record write path is not built.
 - **Arabic and RTL:** The confirmation is translated; numbers locale formatted.
 
 ### AMB-2505 Break settings and their defaults
@@ -161,7 +161,7 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Reset confirmed once.
 - **Test plan:** unit (settings isolation), UI (start screen summary).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no break settings.
+- **Baseline:** `[x]` `packages/core/src/focus/breaks/break-settings.ts` holds the stated defaults (on, 45 minutes, 5 minute length, scene change reminder, movement prompts off), per mode settings that never change another mode, the one line summary on the start screen with "No breaks." said out loud, a reset that asks once, and local only settings with no cross device sync; the settings screen is not built.
 - **Arabic and RTL:** Settings labels translated; the summary line mirrors correctly with numbers embedded.
 
 ### AMB-2506 What break features never claim
@@ -188,5 +188,5 @@ Repo checked at commit 37105ab. Template: `../00-entry-template.md`. Baseline re
   - [ ] Breaks excluded from other metrics.
 - **Test plan:** copy review, unit (wording test), review (metric dependencies).
 - **Sources:** our design.
-- **Baseline:** `[ ]` no statement.
+- **Baseline:** `[x]` `packages/core/src/focus/breaks/break-statement.ts` holds the prohibited claims list, no copy describing the user as failing anything, neutral time counts with no score and no streak, the sentence that the user sets the rhythm, the wording check over the prohibited list, and breaks feeding no other metric; the two sentences in break settings are not built.
 - **Arabic and RTL:** The two sentences are translated with the same restraint; no advice is added in translation.

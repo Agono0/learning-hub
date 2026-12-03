@@ -16,15 +16,25 @@
  *
  * Like the other admin screens it asks which workspace is being managed; the
  * API enforces the capability on the signed-in member.
+ *
+ * The actor's own role is read through `useAccess`, which is the same answer the editor uses
+ * (PRM-102): the panel re-reads it on window focus and on the server's `workspace.access.changed`
+ * event, so a role change reaches an open tab without a reload, and a narrowing turns the controls
+ * off instead of leaving them there to be refused one click at a time.
  */
-import { useCallback, useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import { createTranslator } from '@learning-hub/core'
 import { grantableRoles } from '@learning-hub/core/access'
 import { type BuiltinRole, type PrincipalState } from '@learning-hub/core/workspace'
 import { Badge, Button, Callout, EmptyState, PageHeader, Skeleton } from '@/ui'
 import { PrincipalChip } from '@/components/PrincipalChip'
+import { AccessDowngradeNotice } from '@/components/permissions/AccessDowngradeNotice'
+import { FocusTrap } from '@/ui/FocusTrap'
+import { useModalOverlay } from '@/lib/modal-overlay'
 import { useStoredSetting } from '@/lib/settings-store'
+import { useAccess } from '@/lib/use-access'
 import { apiGet, apiSend } from '@/lib/transport'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface WorkspaceRow {
   id: string
@@ -47,13 +57,12 @@ const ROLES: BuiltinRole[] = ['owner', 'admin', 'editor', 'commenter', 'viewer']
 
 export function WorkspacePrincipalsStudio() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
 
   const [workspaces, setWorkspaces] = useState<WorkspaceRow[] | null>(null)
   const [workspaceId, setWorkspaceId] = useState('')
   const [principals, setPrincipals] = useState<PrincipalRow[] | null>(null)
   const [includeRemoved, setIncludeRemoved] = useState(false)
-  const [actorRole, setActorRole] = useState<BuiltinRole>('viewer')
   // The API's usage numbers when the workspace reports them; the local count is the fallback.
   const [usage] = useState<{ used: number; cap: number } | null>(null)
   const [failed, setFailed] = useState(false)
@@ -61,6 +70,11 @@ export function WorkspacePrincipalsStudio() {
   // PRM-103 rule 1: the removal dialog needs a target before confirm enables.
   const [removing, setRemoving] = useState<PrincipalRow | null>(null)
   const [reassignTo, setReassignTo] = useState('')
+  // Removing someone's access is a modal confirmation: the trap contains the keyboard, and the
+  // overlay takes body scroll and marks the members list behind it inert so a screen reader
+  // cannot read or tab into it mid-grant.
+  const removalRef = useRef<HTMLDivElement | null>(null)
+  useModalOverlay(removalRef, removing !== null)
   const [branch, setBranch] = useState<'transfer' | 'archive' | 'delete'>('transfer')
 
   useEffect(() => {
@@ -78,18 +92,24 @@ export function WorkspacePrincipalsStudio() {
     }
   }, [])
 
+  // PRM-102: one reader for the actor's role, re-read on focus and on the server's event.
+  const access = useAccess(workspaceId)
+  const actorRole = (access.state?.role ?? null) as BuiltinRole | null
+  // A narrowing (or a removal) turns every control on the panel off: rule 5's read-only switch.
+  // Before the first answer arrives `change` says "removed" (no answer at all is not a role), so the
+  // switch waits for a first answer rather than reading that initial state as a narrowing.
+  const answered = access.before !== null || access.after !== null
+  const narrowed = answered && (access.change.readOnly || access.change.kind === 'removed')
+  const canManage = actorRole !== null && !narrowed
+
   const load = useCallback(async () => {
     if (!workspaceId) return
     setPrincipals(null)
     try {
-      const [list, access] = await Promise.all([
-        apiGet<{ principals?: PrincipalRow[] }>(
-          `/api/workspace/principals?workspaceId=${workspaceId}${includeRemoved ? '&includeRemoved=1' : ''}`,
-        ),
-        apiGet<{ role?: string | null }>(`/api/me/access?workspaceId=${workspaceId}`),
-      ])
+      const list = await apiGet<{ principals?: PrincipalRow[] }>(
+        `/api/workspace/principals?workspaceId=${workspaceId}${includeRemoved ? '&includeRemoved=1' : ''}`,
+      )
       setPrincipals(list.principals ?? [])
-      setActorRole((access.role as BuiltinRole) ?? 'viewer')
     } catch {
       setFailed(true)
       setPrincipals([])
@@ -100,20 +120,41 @@ export function WorkspacePrincipalsStudio() {
     void load()
   }, [load])
 
+  /**
+   * A write from a panel whose actor has just been narrowed is refused here rather than sent: the
+   * server would refuse it too, and the person needs the sentence before the click, not after.
+   */
+  const refuseIfNarrowed = (): boolean => {
+    if (!narrowed) return false
+    setNotice(t('l11.access.read-only'))
+    return true
+  }
+
   const changeRole = async (memberId: string, role: string) => {
+    if (refuseIfNarrowed()) return
     setNotice(null)
     try {
       await apiSend('/api/admin/members/role', 'POST', { workspaceId, memberId, newRole: role })
       await load()
     } catch {
-      setNotice(t('principals.ceiling', { role: actorRole }))
+      // The refusal names the ceiling in words; with no role read yet there is no ceiling to name.
+      setNotice(
+        actorRole ? t('principals.ceiling', { role: actorRole }) : t('principals.role.readOnly'),
+      )
     }
   }
 
   const setState = async (memberId: string, action: 'suspend' | 'restore') => {
+    if (refuseIfNarrowed()) return
     setNotice(null)
     try {
-      await apiSend(`/api/workspace/principals/${action}`, 'POST', { workspaceId, memberId })
+      // Spelled per action rather than built from the action name: the path is then a
+      // literal a reader (and route-safety.test.ts) can check against a real route.
+      if (action === 'suspend') {
+        await apiSend('/api/workspace/principals/suspend', 'POST', { workspaceId, memberId })
+      } else {
+        await apiSend('/api/workspace/principals/restore', 'POST', { workspaceId, memberId })
+      }
       await load()
     } catch {
       setNotice(t('principals.role.readOnly'))
@@ -122,6 +163,7 @@ export function WorkspacePrincipalsStudio() {
 
   const remove = async () => {
     if (!removing || !reassignTo) return
+    if (refuseIfNarrowed()) return
     setNotice(null)
     try {
       await apiSend('/api/admin/members/remove', 'POST', {
@@ -139,7 +181,7 @@ export function WorkspacePrincipalsStudio() {
     }
   }
 
-  const offered = grantableRoles(actorRole, ROLES)
+  const offered: BuiltinRole[] = canManage && actorRole ? grantableRoles(actorRole, ROLES) : []
   const used = principals?.filter((row) => row.countsAsSeat).length ?? 0
 
   if (failed) {
@@ -157,7 +199,12 @@ export function WorkspacePrincipalsStudio() {
           </Badge>
         }
       />
-      <p className="text-sm text-secondary">{t('principals.ceiling', { role: actorRole })}</p>
+      {answered ? (
+        <AccessDowngradeNotice before={access.before} after={access.after} editing={false} />
+      ) : null}
+      {actorRole ? (
+        <p className="text-sm text-secondary">{t('principals.ceiling', { role: actorRole })}</p>
+      ) : null}
       <div className="flex items-center gap-3">
         <Button variant="ghost" onClick={() => setIncludeRemoved((cur) => !cur)}>
           {includeRemoved ? t('principals.hideRemoved') : t('principals.showRemoved')}
@@ -189,35 +236,33 @@ export function WorkspacePrincipalsStudio() {
                 </span>
               </div>
               <div className="flex items-center gap-2">
-                {row.state === 'active' ? (
-                  offered.includes(row.role as BuiltinRole) ? (
-                    <select
-                      aria-label={`${row.displayName}: role`}
-                      value={row.role}
-                      onChange={(event) => void changeRole(row.id, event.target.value)}
-                    >
-                      {offered.map((role) => (
-                        <option key={role} value={role}>
-                          {role}
-                        </option>
-                      ))}
-                    </select>
-                  ) : (
-                    <span className="text-sm text-secondary">{t('principals.role.readOnly')}</span>
-                  )
-                ) : (
+                {row.state !== 'active' ? (
                   <PrincipalChip state={row.state} />
+                ) : canManage && offered.includes(row.role as BuiltinRole) ? (
+                  <select
+                    aria-label={`${row.displayName}: role`}
+                    value={row.role}
+                    onChange={(event) => void changeRole(row.id, event.target.value)}
+                  >
+                    {offered.map((role) => (
+                      <option key={role} value={role}>
+                        {role}
+                      </option>
+                    ))}
+                  </select>
+                ) : (
+                  <span className="text-sm text-secondary">{t('principals.role.readOnly')}</span>
                 )}
-                {row.state === 'suspended' ? (
+                {canManage && row.state === 'suspended' ? (
                   <Button variant="ghost" onClick={() => void setState(row.id, 'restore')}>
                     {t('principals.action.restore')}
                   </Button>
-                ) : row.state === 'active' ? (
+                ) : canManage && row.state === 'active' ? (
                   <Button variant="ghost" onClick={() => void setState(row.id, 'suspend')}>
                     {t('principals.action.suspend')}
                   </Button>
                 ) : null}
-                {row.state === 'active' && row.role !== 'owner' ? (
+                {canManage && row.state === 'active' && row.role !== 'owner' ? (
                   <Button
                     variant="ghost"
                     onClick={() => {
@@ -235,52 +280,54 @@ export function WorkspacePrincipalsStudio() {
         </ul>
       )}
       {removing ? (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={t('principals.remove.title', { name: removing.displayName })}
-          className="grid gap-3 rounded-xl border p-4"
-        >
-          <h3 className="font-medium">
-            {t('principals.remove.title', { name: removing.displayName })}
-          </h3>
-          <p className="text-sm text-secondary">{t('principals.remove.body')}</p>
-          <label className="grid gap-1 text-sm">
-            <span>{t('principals.remove.target')}</span>
-            <select value={reassignTo} onChange={(event) => setReassignTo(event.target.value)}>
-              <option value="">—</option>
-              {(principals ?? [])
-                .filter((row) => row.id !== removing.id && row.state === 'active')
-                .map((row) => (
-                  <option key={row.id} value={row.id}>
-                    {row.displayName}
-                  </option>
-                ))}
-            </select>
-          </label>
-          <label className="grid gap-1 text-sm">
-            <span>{t('principals.remove.branch')}</span>
-            <select
-              value={branch}
-              onChange={(event) => setBranch(event.target.value as typeof branch)}
-            >
-              <option value="transfer">{t('principals.remove.branch.transfer')}</option>
-              <option value="archive">{t('principals.remove.branch.archive')}</option>
-              <option value="delete">{t('principals.remove.branch.delete')}</option>
-            </select>
-          </label>
-          <div className="flex items-center gap-2">
-            <Button onClick={() => void remove()} disabled={!reassignTo}>
-              {t('principals.remove.confirm')}
-            </Button>
-            <Button variant="ghost" onClick={() => setRemoving(null)}>
-              {t('principals.remove.cancel')}
-            </Button>
+        <FocusTrap nodeRef={removalRef} onEscape={() => setRemoving(null)}>
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={t('principals.remove.title', { name: removing.displayName })}
+            className="grid gap-3 rounded-xl border p-4"
+          >
+            <h3 className="font-medium">
+              {t('principals.remove.title', { name: removing.displayName })}
+            </h3>
+            <p className="text-sm text-secondary">{t('principals.remove.body')}</p>
+            <label className="grid gap-1 text-sm">
+              <span>{t('principals.remove.target')}</span>
+              <select value={reassignTo} onChange={(event) => setReassignTo(event.target.value)}>
+                <option value="">—</option>
+                {(principals ?? [])
+                  .filter((row) => row.id !== removing.id && row.state === 'active')
+                  .map((row) => (
+                    <option key={row.id} value={row.id}>
+                      {row.displayName}
+                    </option>
+                  ))}
+              </select>
+            </label>
+            <label className="grid gap-1 text-sm">
+              <span>{t('principals.remove.branch')}</span>
+              <select
+                value={branch}
+                onChange={(event) => setBranch(event.target.value as typeof branch)}
+              >
+                <option value="transfer">{t('principals.remove.branch.transfer')}</option>
+                <option value="archive">{t('principals.remove.branch.archive')}</option>
+                <option value="delete">{t('principals.remove.branch.delete')}</option>
+              </select>
+            </label>
+            <div className="flex items-center gap-2">
+              <Button onClick={() => void remove()} disabled={!reassignTo}>
+                {t('principals.remove.confirm')}
+              </Button>
+              <Button variant="ghost" onClick={() => setRemoving(null)}>
+                {t('principals.remove.cancel')}
+              </Button>
+            </div>
+            {!reassignTo ? (
+              <p className="text-sm text-secondary">{t('principals.remove.needTarget')}</p>
+            ) : null}
           </div>
-          {!reassignTo ? (
-            <p className="text-sm text-secondary">{t('principals.remove.needTarget')}</p>
-          ) : null}
-        </div>
+        </FocusTrap>
       ) : null}
       {workspaces === null ? <Skeleton className="h-6" /> : null}
     </section>

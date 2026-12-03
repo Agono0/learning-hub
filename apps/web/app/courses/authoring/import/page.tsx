@@ -11,11 +11,11 @@
 import React, { Suspense, useCallback, useState } from 'react'
 import Link from 'next/link'
 import { useSearchParams } from 'next/navigation'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import type { OutlineDiff, ParsedOutline } from '@learning-hub/core/courses'
 import { useIdParam } from '@/lib/use-id-param'
 import { apiSend } from '@/lib/transport'
 import { Button } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface ImportFinding {
   code: string
@@ -35,7 +35,7 @@ const DIFF_KINDS = ['added', 'removed', 'renamed', 'moved', 'recounted'] as cons
 function SyllabusImport() {
   const courseId = useIdParam()
   const lang = useSearchParams().get('lang') === 'ar' ? 'ar' : 'en'
-  const t = createTranslator(lang)
+  const t = useAppTranslator(lang)
   const [markdown, setMarkdown] = useState('')
   const [state, setState] = useState<'idle' | 'running' | 'error'>('idle')
   const [preview, setPreview] = useState<PreviewResponse | null>(null)
@@ -58,7 +58,7 @@ function SyllabusImport() {
   }, [courseId, markdown])
 
   return (
-    <main className="mx-auto max-w-3xl space-y-4 p-6" dir={t.dir}>
+    <div className="mx-auto max-w-3xl space-y-4 p-6" dir={t.dir}>
       <header className="space-y-1">
         <h1 className="text-xl font-semibold">{t.t('l9.outline.import.title')}</h1>
         <p className="text-sm text-tertiary">{t.t('l9.outline.import.lead')}</p>
@@ -185,7 +185,7 @@ function SyllabusImport() {
           </p>
         </div>
       ) : null}
-    </main>
+    </div>
   )
 }
 

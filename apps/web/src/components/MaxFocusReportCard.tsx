@@ -126,7 +126,7 @@ export function MaxFocusReportCard() {
         type="button"
         onClick={() => setReport(null)}
         aria-label="Dismiss session report"
-        className="absolute right-2 top-2 inline-flex h-9 w-9 items-center justify-center rounded-lg text-tertiary transition-colors hover:bg-neutral-100 hover:text-strong focus-visible:ring-2 focus-visible:ring-(--ac-strong) dark:hover:bg-(--hub-panel-2) [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:w-11"
+        className="absolute end-2 top-2 inline-flex h-9 w-9 items-center justify-center rounded-lg text-tertiary transition-colors hover:bg-neutral-100 hover:text-strong focus-visible:ring-2 focus-visible:ring-(--ac-strong) dark:hover:bg-(--hub-panel-2) [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:w-11"
       >
         <X className="h-4 w-4" aria-hidden />
       </button>

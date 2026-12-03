@@ -5,6 +5,10 @@ Every handler under `apps/web/src/server/handlers` was walked and each one check
 the collaboration surface: comments, threads, permissions, grants, link access, guests, history,
 the page graph and the daily notes.
 
+If you came here about a route that calls `requirePrincipal(req, { allowMember: true })`, read the
+last section first: that call only permits a member session, the route still has to check a seat, and
+`pageScope` (`apps/web/src/server/handlers/pages/route.ts:72`) is where that check lives.
+
 - Routes walked: 647 (336 call `requirePrincipal` and are not listed here).
 - Public by design, no session expected: **15**.
 - Missing a check: **296**, grouped by area below.
@@ -943,3 +947,63 @@ Grouped by the first path segment, with the handler file for each route.
 | Route | Methods   | Handler                                     |
 | ----- | --------- | ------------------------------------------- |
 | `zpd` | GET, POST | `apps/web/src/server/handlers/zpd/route.ts` |
+
+## `allowMember` routes: where the seat is checked
+
+`requirePrincipal(req, { allowMember: true })` does not admit a member by itself. It says the route may
+serve a member session; the route still has to check a seat in the workspace it names. Grepping for
+`allowMember` next to `requireWorkspaceMember` gets this wrong in both directions: a route whose seat
+check sits one helper away reads as a hole, and a route that checks nothing reads as fine when the
+check is on a line the grep did not look at.
+
+This section is the result of walking every `allowMember: true` site on every branch (1563 branches,
+578 distinct handler trees, 36 distinct allowMember surfaces), following the enclosing function, every
+local helper it calls to depth 4, and relative imports resolved inside the same tree. It was done with
+the TypeScript compiler API, not with grep. A check counted when the chain reached
+`requireWorkspaceMember`, `pageScope`, `requirePageAccess`, `requireWorkspaceOwner`, `requireWorkspace`
+or `assertMemberClaim`.
+
+Numbers on `origin/main`: **81 files, 121 sites. 79 of the 81 reach the seat through one helper.**
+
+### The helper that carries the surface
+
+`pageScope` (`apps/web/src/server/handlers/pages/route.ts:72`) is the seat for 79 of the 81 files:
+
+```ts
+const principal = requirePrincipal(req, { allowMember: true })
+const id = url.searchParams.get('workspaceId')
+if (!id || !/^[0-9A-HJKMNP-TV-Z]{26}$/.test(id)) throw new ApiError(400, 'A valid workspaceId is required')
+requireWorkspaceMember(principal, id)
+requirePageAccess(principal.actorId, id, pageIdFromPath(url.pathname), need)
+```
+
+- `requireWorkspaceMember` (`apps/web/src/lib/auth.ts:168`) refuses a key pinned to another workspace
+  and a principal that neither owns nor belongs to the workspace.
+- `requirePageAccess` (`:122`) adds the page: it resolves the page inside that workspace and answers
+  the same 404 a missing page answers. With no page in the path (a collection route) it falls back to
+  the workspace role.
+- `requireWorkspaceOwner` (`:163`) is the stronger sibling for whole-workspace reads: the audit log,
+  the workspace backup, the vault export.
+
+Every page, comment, permission, guest, history, block, link, access-request, bookmark, note property,
+graph, review and collab route goes through `pageScope`. `scopedPage`
+(`apps/web/src/server/handlers/pages/_collab.ts:35`) is the second pin for a page id that arrives in the
+body or query rather than the path: it is `getStoredPage(pageId, workspaceId)`, so a page from another
+workspace answers 404. `links/*` pins the same way inside the store call.
+
+### The two on main that do not
+
+| Route                         | Why it is not a seat                                                     |
+| ----------------------------- | ------------------------------------------------------------------------ |
+| `invites/accept` (POST)       | the workspace comes from the invite token, not from the request           |
+| `threads/[id]/resolve` (POST) | `requirePrincipal(allowMember)` then `routeId`; the repo's predicate is the thread id alone, with no workspace or page check. Tracked by the comments lane. |
+
+A new route in the second shape is a bug, not a pattern to copy. The rule for a new `allowMember`
+route: call `pageScope` with the need the route actually requires, or `requireWorkspaceMember` plus the
+page pin. A page id that arrives in a body or a query is not covered by `pageScope`'s path parse and
+needs `scopedPage` as well.
+
+Per-branch comparison of all 36 surfaces found no branch version of a main route that drops the seat.
+`requireWorkspaceMember` is called at three sites on main (`databases/route.ts:102`,
+`me/access/route.ts:128`, and inside `pageScope`), so the check was never missing from the vocabulary;
+it was concentrated in one helper.

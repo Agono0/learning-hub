@@ -115,6 +115,24 @@
   --transition-duration-slow: var(--duration-slow);
 }
 
+/*
+ * Micro text scale (SET-021 rule 5, PLAT-766). Tailwind's own steps stop at
+ * `text-xs` (0.75rem), so the labels below it were written as arbitrary px
+ * (10px, 11px), and a px size ignores the text-size setting, which moves only
+ * the root font size. rem follows the root, so these names grow with the
+ * reader's choice: at "Extra large" (130%) every one of them is 30% larger.
+ * The number is the px each name replaced at a 16px root.
+ */
+@theme {
+  --text-7: 0.4375rem;
+  --text-8: 0.5rem;
+  --text-9: 0.5625rem;
+  --text-10: 0.625rem;
+  --text-11: 0.6875rem;
+  --text-13: 0.8125rem;
+  --text-15: 0.9375rem;
+}
+
 /* Default palette: Calm — sage-tinted warm gray. */
 :root,
 
@@ -314,6 +332,31 @@
   --ease-move: cubic-bezier(0.25, 1, 0.5, 1); /* slides, drawers */
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1); /* iOS-like sheet feel */
   --ease-exit: cubic-bezier(0.4, 0, 1, 1); /* ease-in — motivated exits only */
+
+  /* ── Alias tokens: the names the studio/HUD surfaces already paint with ──
+     Reciprocal teaching, contrasting cases, argumentation, anchored instruction, epistemic
+     network, counterfactual and threshold panels colour themselves through `--hub-primary`,
+     `--hub-primary-soft`, `--hub-accent`, `--hub-success`, `--hub-warning`, `--hub-danger`,
+     `--hub-surface` and `--hub-surface-hover`. Nothing ever defined those eight names, so every
+     one of those utilities fell through to its inline light-mode hex: the panels ignored the
+     palette, kept a blue/violet/emerald that belongs to no palette in dark mode, and painted a
+     `dark:bg-(--hub-surface)` progress track with no background at all (an unresolvable var() in
+     a colour slot is invalid at computed-value time, not a fallback). Defining them here, once,
+     puts every one of those surfaces back on the theme without editing twenty components.
+     Each maps onto the semantic role it was standing in for: the accent as TEXT (`--ac-text`, the
+     mode-aware accent ink, not `--ac-strong`, which is a fill), the status hues onto their
+     mode-aware text steps, and the surfaces onto the raised neutral. The two places that use
+     `--hub-primary` as a solid fill behind white text keep `--ac-strong` instead.
+     Measured with OKLab mixing + WCAG across all seven palettes: the accent ink clears 7.1:1 on
+     `--n-50` (light) and 10.2:1 on `--hub-panel` (dark); the status inks clear 5.9:1. */
+  --hub-primary: var(--ac-text);
+  --hub-primary-soft: color-mix(in oklab, var(--ac-mid) 14%, transparent);
+  --hub-accent: var(--ac-text);
+  --hub-success: var(--status-success-text);
+  --hub-warning: var(--status-warning-text);
+  --hub-danger: var(--danger-text);
+  --hub-surface: var(--n-100);
+  --hub-surface-hover: var(--n-200);
 }
 
 /* Semantic text tokens — DARK values (on the --hub-* surfaces). */
@@ -350,6 +393,16 @@
   --status-warning-strong: #f59e0b; /* amber-500 */
   --status-info-strong: #0ea5e9; /* sky-500 */
   --danger-text: #fb7185; /* rose-400 */
+  /* Alias tokens, dark side (see the light block above). `--hub-surface` is the raised surface a
+     track or a hover sits on, so it is `--hub-panel-2` and not a wash of the panel it covers. */
+  --hub-primary: var(--ac-text);
+  --hub-primary-soft: color-mix(in oklab, var(--ac-mid) 22%, transparent);
+  --hub-accent: var(--ac-text);
+  --hub-success: var(--status-success-text);
+  --hub-warning: var(--status-warning-text);
+  --hub-danger: var(--danger-text);
+  --hub-surface: var(--hub-panel-2);
+  --hub-surface-hover: var(--hub-panel-2);
 }
 
 html,
@@ -634,6 +687,21 @@ html.theme-e-ink .panel-solid {
   select.input {
     font-size: 16px;
   }
+  /* iOS Safari zooms the whole page when a text control under 16px takes
+     focus, and it does not zoom back out: the editor textarea, the notes
+     fields and the compact search boxes are all text-sm (14px), so tapping
+     one on a phone leaves the page zoomed in and the layout cropped. Fields
+     that carry a font-size utility cannot be raised by a plain element
+     selector (a class beats an element), so the floor has to win outright
+     wherever the primary pointer is a finger. Checkboxes, radios, ranges and
+     colour wells are not text entry and keep their own sizing. */
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']):not(
+      [type='file']
+    ),
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
 }
 
 /* Pastel clay tints — the playful rotation for metric tiles / widget headers
@@ -670,6 +738,39 @@ html.theme-e-ink .panel-solid {
 .dark .clay-lilac {
   background: linear-gradient(145deg, rgba(196, 181, 253, 0.14), rgba(196, 181, 253, 0.07));
   --hub-border: rgba(196, 181, 253, 0.3);
+}
+
+/* ── Maths in a card's plain-text field ────────────────────────────────────
+   A card's front, back, cloze line and options are plain strings, so their formulas are rendered by
+   `ui/MathText.tsx` rather than by the markdown pipeline. Each formula is its own box: inline ones sit
+   on the text baseline so a sentence still wraps around them, and a display formula is centred and
+   scrolls inside itself when it is wider than a phone, the way `pre` does. */
+.math-inline {
+  display: inline-block;
+  vertical-align: baseline;
+  max-width: 100%;
+}
+.math-display {
+  display: block;
+  margin-block: 0.35rem;
+  text-align: center;
+  overflow-x: auto;
+  max-width: 100%;
+}
+
+/* Paper: a formula is one object. It must not be split across a sheet break, and its scroll
+   container must not clip what it cannot scroll once there is no scrolling. */
+@media print {
+  .math-inline,
+  .math-display,
+  .katex,
+  .katex-display {
+    break-inside: avoid;
+  }
+  .math-display,
+  .katex-display {
+    overflow: visible;
+  }
 }
 
 /* Wide content (tables, code, long rows) scrolls inside itself, never the page. */
@@ -844,7 +945,7 @@ button.panel:not(:has(> .card-aura)),
 
 /* ── Long-form content (lesson theory, notes, AI output) — ui/Markdown ───── */
 .prose-hub {
-  @apply space-y-3 text-[15px] leading-7 text-neutral-800 dark:text-neutral-200;
+  @apply space-y-3 text-15 leading-7 text-neutral-800 dark:text-neutral-200;
 }
 .prose-hub h1 {
   @apply text-xl font-bold tracking-tight;
@@ -868,10 +969,10 @@ button.panel:not(:has(> .card-aura)),
   @apply border-l-4 border-indigo-500/40 pl-3 text-tertiary;
 }
 .prose-hub code {
-  @apply rounded bg-neutral-100 px-1 py-0.5 text-[13px] dark:bg-(--hub-panel-2);
+  @apply rounded bg-neutral-100 px-1 py-0.5 text-13 dark:bg-(--hub-panel-2);
 }
 .prose-hub pre {
-  @apply overflow-x-auto rounded-xl bg-neutral-100 p-3 text-[13px] leading-6 dark:bg-(--hub-sunken);
+  @apply overflow-x-auto rounded-xl bg-neutral-100 p-3 text-13 leading-6 dark:bg-(--hub-sunken);
 }
 .prose-hub pre code {
   @apply bg-transparent p-0;
@@ -1594,9 +1695,28 @@ html[data-lh-transparency='solid'] {
   --glass-bg-strong: rgb(from var(--glass-bg-strong) r g b / 1);
 }
 
-/* Increased contrast: stronger borders and visible focus. */
+/* Increased contrast: stronger borders, visible focus, and text that stops whispering.
+   Before this, the setting swapped one glass hairline and thickened the focus outline, so a reader
+   who asked for more contrast still read `--text-faint` at its normal step (8.2:1 in calm dark,
+   but 5.2:1 in ocean light) and every hairline stayed a hairline. The muted steps now reach WCAG
+   AAA (7:1) on their own surface: the light ramp collapses the three muted steps onto `--n-900`
+   (measured 8.0:1 on `--n-50` at its lowest, across the seven palettes) and the dark ramp walks
+   `--n-100`/`--n-200`/`--n-300` (12.0:1 at its lowest, on `--hub-panel-2`). Hierarchy survives
+   through weight and size, which is what a high-contrast mode is for. The dark values need their
+   own selector: `html[data-lh-contrast]` outranks `.dark` on specificity, so the light block alone
+   would win in dark mode. */
 html[data-lh-contrast='more'] {
   --glass-border: var(--hub-border-strong);
+  --hub-border: var(--hub-border-strong);
+  --text-secondary: var(--n-900);
+  --text-tertiary: var(--n-900);
+  --text-faint: var(--n-900);
+}
+html.dark[data-lh-contrast='more'] {
+  --hub-border: var(--hub-border-strong);
+  --text-secondary: var(--n-100);
+  --text-tertiary: var(--n-200);
+  --text-faint: var(--n-300);
 }
 html[data-lh-contrast='more'] :focus-visible {
   outline-width: 3px;
@@ -1786,8 +1906,9 @@ html[data-lh-contrast='more'] :focus-visible {
      per-device font choice (THM-004): Plex Sans Arabic, Noto Naskh Arabic, or
      system-ui for the device stack. The fallback keeps Arabic in a bundled face
      even before the applier runs (server render, first paint). */
-  font-family: var(--lh-arabic-face, var(--font-arabic)), var(--font-body), ui-sans-serif,
-    system-ui, sans-serif;
+  font-family:
+    var(--lh-arabic-face, var(--font-arabic)), var(--font-body), ui-sans-serif, system-ui,
+    sans-serif;
 }
 
 /* Tracking is a Latin habit. In an RTL document every element gets none. */

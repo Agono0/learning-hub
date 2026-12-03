@@ -8,7 +8,6 @@
  * the block's own code.
  */
 import React, { useMemo } from 'react'
-import { createTranslator } from '@learning-hub/core'
 import {
   renderMermaidLite,
   type MermaidFlowchart,
@@ -16,6 +15,7 @@ import {
 } from '@learning-hub/core/blocks/mermaid-lite'
 import { useStoredSetting } from '@/lib/settings-store'
 import type { BlockRenderProps } from '../contract'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 const SVG_FONT = '11px system-ui, sans-serif'
 
@@ -211,7 +211,7 @@ function SequenceSvg({ model }: { model: MermaidSequence }) {
 
 export function MermaidBlock({ meta, activate }: BlockRenderProps) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const model = useMemo(
     () => (meta.kind === 'mermaid' ? renderMermaidLite(meta.code) : null),
     [meta],
@@ -221,6 +221,7 @@ export function MermaidBlock({ meta, activate }: BlockRenderProps) {
     return (
       <div
         onClick={activate}
+        data-a11y-pointer-shortcut="the editor textarea is the keyboard path into this block"
         className="cursor-text rounded-xl border border-neutral-300 px-3 py-2 dark:border-(--hub-border)"
       >
         <p className="mb-1 text-xs text-tertiary">{t('editor.render.mermaid.unsupported')}</p>
@@ -235,6 +236,7 @@ export function MermaidBlock({ meta, activate }: BlockRenderProps) {
       role="img"
       aria-label={t('editor.render.mermaid.diagram')}
       onClick={activate}
+      data-a11y-pointer-shortcut="the editor textarea is the keyboard path into this block"
       dir="ltr"
       className="cursor-text rounded-xl border border-neutral-300 px-3 py-2 text-body dark:border-(--hub-border)"
     >

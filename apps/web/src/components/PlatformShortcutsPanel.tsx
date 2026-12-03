@@ -9,7 +9,6 @@
  * action labels are translated.
  */
 import React, { useEffect, useState } from 'react'
-import { createTranslator } from '@learning-hub/core'
 import {
   APP_SHORTCUTS,
   findConflicts,
@@ -22,6 +21,7 @@ import {
 import { MotionSurface } from '@/motion'
 import { Badge, Callout, PageHeader, Toggle } from '@/ui'
 import { readStoredSetting, useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 const GROUPS: ShortcutGroup[] = ['navigation', 'editing', 'capture']
 const GLOBAL_CAPTURE_SETTING = 'platform.shortcuts.global-capture'
@@ -37,7 +37,7 @@ export function shellPlatformOf(userAgent: string | null): ShellPlatform {
 export function PlatformShortcutsPanel({ locale: localeProp }: { locale?: string }) {
   const stored = useStoredSetting<string>('language.locale')
   const locale = localeProp ?? stored ?? 'en'
-  const { t, dir } = createTranslator(locale)
+  const { t, dir } = useAppTranslator(locale)
 
   const [platform, setPlatform] = useState<ShellPlatform>('web')
   const [enabled, setEnabled] = useState(false)
@@ -53,7 +53,7 @@ export function PlatformShortcutsPanel({ locale: localeProp }: { locale?: string
   const captureCombo = rows.find((row) => row.action === globalCaptureShortcut().action)?.combo
 
   return (
-    <main className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-6" dir={dir}>
+    <div className="mx-auto flex w-full max-w-3xl flex-col gap-6 p-6" dir={dir}>
       <MotionSurface id="settings.shortcuts" className="flex flex-col gap-6">
         <PageHeader
           title={t('platform.shortcuts.title')}
@@ -138,6 +138,6 @@ export function PlatformShortcutsPanel({ locale: localeProp }: { locale?: string
           <p className="mt-3 text-xs text-tertiary">{t('platform.shortcuts.keyLanguage')}</p>
         </section>
       </MotionSurface>
-    </main>
+    </div>
   )
 }

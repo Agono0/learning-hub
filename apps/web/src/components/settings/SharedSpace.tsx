@@ -19,6 +19,7 @@ import { SectionHeader } from '@/components/ui/section-header'
 import { Toggle } from '@/ui'
 import { AudienceNoteView } from '@/components/settings/AudienceNote'
 import { useStoredSetting, writeStoredSetting } from '@/lib/settings-store'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 type T = ReturnType<typeof createTranslator>['t']
 
@@ -57,7 +58,7 @@ export function SharedSpaceView({ values, t, onChange }: SharedSpaceViewProps) {
 /** Container: reads and writes the registry ids the focus code reads. */
 export function SharedSpace() {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const enabled = useStoredSetting<boolean>('focus.shared.enabled') as boolean
   const hideTitle = useStoredSetting<boolean>('focus.shared.hide-title') as boolean
   return (

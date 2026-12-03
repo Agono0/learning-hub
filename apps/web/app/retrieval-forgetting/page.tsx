@@ -9,8 +9,10 @@
 import React, { useCallback, useEffect, useState } from 'react'
 import { ShieldAlert } from 'lucide-react'
 import { apiGet, apiSend } from '@/lib/transport'
+import { useStoredSetting } from '@/lib/settings-store'
 import { EmptyState, PageHeader, Panel } from '@/ui'
 import type { RescueItem, RifAudit, RifReport } from '@learning-hub/core/retrieval-forgetting'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 const API = '/api/retrieval-forgetting'
 
@@ -32,6 +34,10 @@ export default function RetrievalForgettingPage() {
   const [data, setData] = useState<AuditResponse | null>(null)
   const [windowDays, setWindowDays] = useState(21)
   const [decks, setDecks] = useState<{ id: number; name: string }[]>([])
+  // RFG-101 rule 4: a failed deck list is shown, not swallowed, and can be retried.
+  const [decksFailed, setDecksFailed] = useState(false)
+  const locale = useStoredSetting<string>('language.locale')
+  const { t } = useAppTranslator(locale)
   const [deckId, setDeckId] = useState<number | ''>('')
   const [probe, setProbe] = useState<number | null>(null)
   const [busy, setBusy] = useState(false)
@@ -58,11 +64,16 @@ export default function RetrievalForgettingPage() {
   useEffect(() => {
     void load()
   }, [load])
-  useEffect(() => {
+  const loadDecks = useCallback(() => {
+    setDecksFailed(false)
     apiGet<{ decks: { id: number; name: string }[] }>('/api/decks')
       .then((r) => setDecks(r.decks))
-      .catch(() => undefined)
+      .catch(() => setDecksFailed(true))
   }, [])
+
+  useEffect(() => {
+    loadDecks()
+  }, [loadDecks])
 
   async function act(body: Record<string, unknown>) {
     setBusy(true)
@@ -106,6 +117,14 @@ export default function RetrievalForgettingPage() {
               ))}
             </select>
           </label>
+          {decksFailed ? (
+            <p role="alert" className="flex items-center gap-2 text-xs text-rose-600">
+              {t('rfg.decks.error')}
+              <button type="button" className={btn} onClick={loadDecks}>
+                {t('rfg.decks.retry')}
+              </button>
+            </p>
+          ) : null}
           <label className="text-sm">
             <span className="block text-xs text-neutral-500">Look back</span>
             <select

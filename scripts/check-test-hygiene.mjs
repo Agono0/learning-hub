@@ -19,9 +19,11 @@
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { fileURLToPath, pathToFileURL } from 'node:url'
+import { checkEntry } from './lib/quarantine-rules.mjs'
 
 const TEST_ROOTS = ['packages', 'apps', 'tests']
 const QUARANTINE_FILE = 'tests/quarantine.json'
+const GATE_FILE = 'tests/gate-required.json'
 const REAL_DOMAINS =
   /@(gmail|googlemail|yahoo|hotmail|outlook|live|icloud|aol)\.(com|co\.uk|fr|de)\b/i
 const CLOCK_RE = /\bDate\.now\(|\bnew Date\(\)|\bMath\.random\(/g
@@ -48,7 +50,23 @@ export function testFiles(root) {
   return out
 }
 
-/** Validate the quarantine list. */
+/**
+ * The tests the gate job requires. A quarantine entry for one of these is
+ * refused (REL-1403 rule 8). The list is a repository file so a change to it
+ * is reviewed like code; if the file is absent, nothing is gate-required.
+ */
+export function gateRequired(root) {
+  const file = join(root, GATE_FILE)
+  if (!existsSync(file)) return new Set()
+  try {
+    const list = JSON.parse(readFileSync(file, 'utf8'))?.required
+    return new Set(Array.isArray(list) ? list : [])
+  } catch {
+    return new Set()
+  }
+}
+
+/** Validate the quarantine list against the rules in scripts/lib/quarantine-rules.mjs. */
 export function checkQuarantine(root, today) {
   const file = join(root, QUARANTINE_FILE)
   if (!existsSync(file)) return { entries: [], violations: [] }
@@ -62,29 +80,15 @@ export function checkQuarantine(root, today) {
     }
   }
   const entries = Array.isArray(parsed?.quarantined) ? parsed.quarantined : []
+  const ctx = {
+    today,
+    fileExists: (f) => existsSync(join(root, f)),
+    gateRequired: gateRequired(root),
+  }
   const violations = []
   for (const entry of entries) {
-    const name = entry?.file ?? '(no file)'
-    if (!entry?.file || !existsSync(join(root, entry.file))) {
-      violations.push({
-        file: QUARANTINE_FILE,
-        reason: `${name} is quarantined but does not exist`,
-      })
-      continue
-    }
-    if (!entry.owner || entry.owner.trim().length < 2) {
-      violations.push({ file: QUARANTINE_FILE, reason: `${name} has no owner` })
-    }
-    if (!entry.reason || entry.reason.trim().length < 10) {
-      violations.push({ file: QUARANTINE_FILE, reason: `${name} has no reason worth reading` })
-    }
-    if (!/^\d{4}-\d{2}-\d{2}$/.test(entry.deadline ?? '')) {
-      violations.push({ file: QUARANTINE_FILE, reason: `${name} has no YYYY-MM-DD deadline` })
-    } else if (entry.deadline < today) {
-      violations.push({
-        file: QUARANTINE_FILE,
-        reason: `${name} was due out of quarantine on ${entry.deadline}`,
-      })
+    for (const found of checkEntry(entry, ctx)) {
+      violations.push({ file: QUARANTINE_FILE, reason: found.reason, rule: found.rule })
     }
   }
   return { entries, violations }

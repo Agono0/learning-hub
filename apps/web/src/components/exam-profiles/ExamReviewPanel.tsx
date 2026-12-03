@@ -6,13 +6,32 @@
  * server only after the sitting closed (a running one answers 409). Marks are
  * words as well as colour, so the state never rests on colour alone.
  */
-import React, { useMemo } from 'react'
+import React from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { createTranslator } from '@learning-hub/core'
+import Link from 'next/link'
+import { MAX_MISSED_PRACTICE_CARDS } from '@learning-hub/core/exam-profiles'
 import type { AttemptReview, ReviewLine } from '@learning-hub/core/exam-profiles'
 import { apiGet } from '@/lib/transport'
 import { useStoredSetting } from '@/lib/settings-store'
-import { Callout, EmptyState, Panel, Skeleton } from '@/ui'
+import { Button, Callout, EmptyState, Panel, Skeleton } from '@/ui'
+import { useAppTranslator } from '@/lib/use-app-translator'
+
+/**
+ * The practice set the server resolved from the misses: only cards the review
+ * queue will still accept, plus the ones it refused and why.
+ */
+interface ReviewPractice {
+  cardIds: number[]
+  total: number
+  capped: boolean
+  counts: { wrong: number; blank: number; late: number }
+  unavailable: Array<{ cardId: number; reason: 'missing' | 'suspended' | 'buried' }>
+}
+
+/** `?cardIds=` for the review queue: the missed cards, in the order they were asked. */
+function practiceHref(cardIds: readonly number[]): string {
+  return `/review?cardIds=${cardIds.join(',')}`
+}
 
 export function ReviewLineView({
   line,
@@ -77,10 +96,13 @@ export function ReviewLineView({
 
 export function ExamReviewPanel({ attemptId }: { attemptId: number }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = useMemo(() => createTranslator(locale), [locale])
+  const { t } = useAppTranslator(locale)
   const q = useQuery({
     queryKey: ['exam-attempt-review', attemptId],
-    queryFn: () => apiGet<{ review: AttemptReview }>(`/api/exam-attempts?id=${attemptId}&review=1`),
+    queryFn: () =>
+      apiGet<{ review: AttemptReview; practice: ReviewPractice }>(
+        `/api/exam-attempts?id=${attemptId}&review=1`,
+      ),
     refetchOnWindowFocus: false,
   })
 
@@ -88,15 +110,60 @@ export function ExamReviewPanel({ attemptId }: { attemptId: number }) {
   if (q.isError || !q.data) {
     return <Callout tone="warning">{t('exam.review.failed')}</Callout>
   }
-  const { review } = q.data
+  const { review, practice } = q.data
   if (review.total === 0) return <EmptyState title={t('exam.review.empty')} />
   let n = 0
+  // The breakdown, said in words: a wrong answer and an unanswered question are
+  // different problems to fix, and a late answer is neither.
+  const breakdown = [
+    practice?.counts.wrong ? t('exam.review.practiceWrong', { count: practice.counts.wrong }) : '',
+    practice?.counts.blank ? t('exam.review.practiceBlank', { count: practice.counts.blank }) : '',
+    practice?.counts.late ? t('exam.review.practiceLate', { count: practice.counts.late }) : '',
+  ]
+    .filter(Boolean)
+    .join(' · ')
   return (
     <Panel className="space-y-4 p-5" data-testid="exam-review">
       <h2 className="text-sm font-semibold">
         {t('exam.review.title')} ·{' '}
         {t('exam.review.summary', { correct: review.correct, total: review.total })}
       </h2>
+
+      {practice && practice.total > 0 && (
+        <div
+          className="space-y-2 rounded-xl border border-subtle p-3"
+          data-testid="exam-review-practice"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-sm text-secondary">{t('exam.review.practiceNote')}</p>
+            {practice.cardIds.length > 0 ? (
+              <Link href={practiceHref(practice.cardIds)}>
+                <Button variant="secondary">
+                  {t('exam.review.practice', { count: practice.cardIds.length })}
+                </Button>
+              </Link>
+            ) : (
+              <span className="text-xs text-tertiary">{t('exam.review.practiceNone')}</span>
+            )}
+          </div>
+          {breakdown && <p className="text-xs text-tertiary">{breakdown}</p>}
+          {practice.unavailable.length > 0 && (
+            <p className="text-xs text-tertiary">
+              {t('exam.review.practiceUnavailable', { count: practice.unavailable.length })}
+            </p>
+          )}
+          {practice.capped && (
+            <p className="text-xs text-tertiary">
+              {t('exam.review.practiceCapped', {
+                count: practice.cardIds.length,
+                total: practice.total,
+                limit: MAX_MISSED_PRACTICE_CARDS,
+              })}
+            </p>
+          )}
+        </div>
+      )}
+
       {review.sections.map((section) => (
         <section key={section.id} className="space-y-2">
           <ul className="space-y-2">

@@ -9,10 +9,9 @@
  * a promise is the status lie this spec refuses.
  */
 import { useState } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import { Button, Callout, Panel, TextArea } from '@/ui'
-import { useStoredSetting } from '@/lib/settings-store'
 import { shareAction } from './api'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 const KINDS = ['typo', 'wrongAnswer', 'unclear', 'other'] as const
 type Kind = (typeof KINDS)[number]
@@ -33,7 +32,7 @@ export function CardReportSheet({
   onClose,
   onFiled,
 }: CardReportSheetProps) {
-  const t = createTranslator(useStoredSetting<string>('language.locale')).t
+  const t = useAppTranslator().t
   const [kind, setKind] = useState<Kind>('typo')
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState(false)

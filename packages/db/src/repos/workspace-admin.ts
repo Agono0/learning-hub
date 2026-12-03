@@ -20,8 +20,9 @@
  * - seat-affecting actions (accept, revoke, domain join) go through the one
  *   seat counter in core (ENT-004 rule 1), never a local re-count.
  */
-import { and, desc, eq, gt, isNull, ne } from 'drizzle-orm'
+import { and, desc, eq, gt, isNotNull, isNull, lte, ne } from 'drizzle-orm'
 import { bumpWorkspaceAccessRevision } from './workspace-access'
+import { normalizeDomain } from '@learning-hub/core/admin/domains'
 import {
   decideCustomRoleCreate,
   decideDomainJoin,
@@ -37,6 +38,8 @@ import {
   decideMemberRemoval,
   decideOwnershipTransfer,
   decideRoleChange,
+  decideSelfDemotion,
+  decideSetEndDate,
   decideSettingWrite,
   decideSlugChange,
   decideWorkspaceDeleteConfirm,
@@ -50,6 +53,7 @@ import {
   type InviteListRow,
   type WorkspaceAuditAction,
 } from '@learning-hub/core/workspace'
+import { planReassignment, reassignmentSummary } from '@learning-hub/core/access/index'
 import { countSeats, type SeatSubject } from '@learning-hub/core/plans'
 import { limitsForPlan } from '@learning-hub/core/workspace'
 import { checkGrantCeiling } from '@learning-hub/core/access/index'
@@ -70,6 +74,7 @@ import {
   workspaceDomains,
   workspaceInvites,
   workspaceMembers,
+  workspacePages,
   workspaceRoles,
   workspaceSettings,
   workspaceSlugRedirects,
@@ -458,9 +463,67 @@ export function listMembers(workspaceId: string, opts: { db?: LearningHubDB } = 
   }))
 }
 
+/**
+ * MXP-001's sweep: end the live sessions of every member whose end date has arrived.
+ *
+ * The gate already refuses a lapsed member on their next request, so this is not what makes the
+ * lapse hold - it is what stops a session that was already live from being presentable at all,
+ * and it is idempotent: a member with no live session writes nothing. There is no job runner in
+ * this tree, so it runs where a person is already looking at members (the admin members read),
+ * and it is exported so a job can call it when one exists.
+ *
+ * The member row stays: this ends access, it does not remove anyone. Removing a member is ADX-003
+ * and keeps their work under that rule; a lapse is a date passing.
+ */
+export function sweepLapsedMembers(opts: { db?: LearningHubDB; now?: string } = {}) {
+  const db = opts.db ?? getDb()
+  const now = opts.now ?? new Date().toISOString()
+  const today = now.slice(0, 10)
+  return db.transaction((tx) => {
+    const due = tx
+      .select()
+      .from(workspaceMembers)
+      .where(
+        and(
+          isNull(workspaceMembers.removedAt),
+          isNotNull(workspaceMembers.endsAt),
+          lte(workspaceMembers.endsAt, today),
+        ),
+      )
+      .all()
+    const ended: Array<{ memberId: string; workspaceId: string; sessionsEnded: number }> = []
+    for (const member of due) {
+      if (member.actorId === null) continue
+      const sessionsEnded = revokeMemberSessions(
+        { workspaceId: member.workspaceId, actorId: member.actorId },
+        { db: tx as unknown as LearningHubDB, now: Date.parse(now) },
+      )
+      if (sessionsEnded === 0) continue
+      writeAudit(tx as unknown as LearningHubDB, {
+        workspaceId: member.workspaceId,
+        actor: 'system',
+        action: 'workspace.access.changed',
+        target: member.id,
+        oldValue: { endsAt: member.endsAt },
+        newValue: { cause: 'end-date', sessionsEnded },
+        at: now,
+      })
+      ended.push({ memberId: member.id, workspaceId: member.workspaceId, sessionsEnded })
+    }
+    return ended
+  })
+}
+
 /** Change a member's role (ADX-001 rules 4 and 6): never your own, never the last owner. */
 export function changeMemberRole(
-  input: { workspaceId: string; actorId: string; memberId: string; newRole: string },
+  input: {
+    workspaceId: string
+    actorId: string
+    memberId: string
+    newRole: string
+    /** PRM-105 rule 1: an open ownership transfer freezes the owner's own role. */
+    transferPending?: boolean
+  },
   opts: { db?: LearningHubDB; now?: string } = {},
 ) {
   const db = opts.db ?? getDb()
@@ -485,6 +548,23 @@ export function changeMemberRole(
       ),
     })
     if (!decision.ok) throw new ValidationError(decision.reason)
+    // PRM-105: lowering your OWN role has two extra guards the plain role change
+    // does not carry — the last admin cannot step down, and an open ownership
+    // transfer freezes the owner's role. The audit names the self case so the
+    // log can tell "an admin demoted someone" from "an admin demoted themselves".
+    const selfDemotion =
+      input.actorId === input.memberId
+        ? decideSelfDemotion({
+            actorId: input.actorId,
+            targetId: input.memberId,
+            currentRole: target.role,
+            newRole: input.newRole,
+            adminCount: adminCount(tx as unknown as LearningHubDB, input.workspaceId),
+            ownerCount: ownerCount(tx as unknown as LearningHubDB, input.workspaceId),
+            transferPending: input.transferPending ?? false,
+          })
+        : null
+    if (selfDemotion && !selfDemotion.ok) throw new ValidationError(selfDemotion.reason)
     // PRM-107: nobody grants above their own role, and the owner role never
     // moves through a role change (it moves through a transfer).
     const ceiling = checkGrantCeiling({
@@ -530,6 +610,86 @@ export function changeMemberRole(
 }
 
 /**
+ * Set, extend or shorten a member's end date (MXP-001, spec 15.107).
+ *
+ * The rules are core's (`decideSetEndDate`): owner only, a future calendar day, and never the last
+ * owner. The date and its audit entry write in ONE transaction like every other admin act here, so
+ * a change can never exist without the line that records it. Shortening warns the member; that is
+ * the decision's `warnsMember`, and the panel says so before the write.
+ */
+export function setMemberEndDate(
+  input: {
+    workspaceId: string
+    actorId: string
+    memberId: string
+    /** The new end date, `YYYY-MM-DD`. */
+    endsAt: string
+    /** The day the decision is made, `YYYY-MM-DD`; defaults to today in UTC. */
+    today?: string
+  },
+  opts: { db?: LearningHubDB; now?: string } = {},
+) {
+  const db = opts.db ?? getDb()
+  const now = opts.now ?? new Date().toISOString()
+  return db.transaction((tx) => {
+    const actor = requireCapability(
+      tx as unknown as LearningHubDB,
+      input.workspaceId,
+      input.actorId,
+      'members.role',
+    )
+    const target = requireMember(tx as unknown as LearningHubDB, input.workspaceId, input.memberId)
+    const decision = decideSetEndDate({
+      actorIsOwner: actor.role === 'owner',
+      targetIsOwner: target.role === 'owner',
+      ownerCount: ownerCount(tx as unknown as LearningHubDB, input.workspaceId),
+      targetEndsAt: target.endsAt ?? null,
+      nextEndsAt: input.endsAt,
+      today: input.today ?? now.slice(0, 10),
+    })
+    if (!decision.ok) throw new ValidationError(decision.reason)
+    tx.update(workspaceMembers)
+      .set({ endsAt: decision.endsAt, updatedAt: Date.now() })
+      .where(eq(workspaceMembers.id, input.memberId))
+      .run()
+    bumpAccess(tx, input.workspaceId)
+    // MXP-001: the date ends access at the gate (owner-auth `principalActive`), and the sessions
+    // that were live when it was set end here, in the same transaction, so a session issued
+    // before the date cannot outlive it. A member row with no actor holds no sessions.
+    const sessionsEnded =
+      target.actorId === null
+        ? 0
+        : revokeMemberSessions(
+            { workspaceId: input.workspaceId, actorId: target.actorId },
+            { db: tx as unknown as LearningHubDB, now: Date.parse(now) },
+          )
+    writeAudit(tx as unknown as LearningHubDB, {
+      workspaceId: input.workspaceId,
+      actor: input.actorId,
+      action: decision.audit.action,
+      target: input.memberId,
+      oldValue: decision.audit.from,
+      newValue: {
+        to: decision.audit.to,
+        change: decision.change,
+        cause: decision.audit.cause,
+        sessionsEnded,
+      },
+      at: now,
+    })
+    return {
+      memberId: input.memberId,
+      endsAt: decision.endsAt,
+      change: decision.change,
+      warnsMember: decision.warnsMember,
+      warnings: decision.warnings,
+      audit: decision.audit,
+      sessionsEnded,
+    }
+  })
+}
+
+/**
  * Remove a member (ADX-003). The branch decides where their private pages
  * go; the actual page moving belongs to the pages bundle (its tables own
  * page rows), so this slice marks the removal with its branch and records
@@ -542,6 +702,8 @@ export function removeMember(
     memberId: string
     branch: 'transfer' | 'archive' | 'delete' | null
     transferRecipientId?: string
+    /** PRM-103: the principal that takes over the member's content. */
+    reassignTo?: string
   },
   opts: { db?: LearningHubDB; now?: string } = {},
 ) {
@@ -562,7 +724,9 @@ export function removeMember(
       actor: { ...actor, lastActivityDate: actor.lastActivityDate, joinedAt: actor.joinedAt },
       target: { ...target, lastActivityDate: target.lastActivityDate, joinedAt: target.joinedAt },
       branch: input.branch,
-      transferRecipientId: input.transferRecipientId,
+      // PRM-103's target IS the transfer recipient: one principal takes over the
+      // member's content, and the transfer branch needs that name to be valid.
+      transferRecipientId: input.transferRecipientId ?? input.reassignTo,
       ownerCount: ownerCount(tx as unknown as LearningHubDB, input.workspaceId),
       recipientIsMember: recipient ? !recipient.removedAt : undefined,
     })
@@ -573,6 +737,38 @@ export function removeMember(
       adminCount(tx as unknown as LearningHubDB, input.workspaceId) <= 1
     ) {
       throw new ValidationError('this is the last admin; another admin must stay to restore access')
+    }
+    // PRM-103: their content moves in the SAME transaction as the removal, so a
+    // failure leaves nobody's pages owned by a principal without access. The
+    // target defaults to the transfer recipient when the branch is transfer.
+    const reassignTarget = input.reassignTo ?? input.transferRecipientId ?? null
+    const owned = tx
+      .select({ id: workspacePages.id })
+      .from(workspacePages)
+      .where(
+        and(
+          eq(workspacePages.workspaceId, input.workspaceId),
+          eq(workspacePages.ownerPrincipalId, input.memberId),
+        ),
+      )
+      .all()
+    // A member who owns nothing has nothing to move, so the target gate (rule 1)
+    // has nothing to refuse; the dialog still requires one.
+    let reassigned: Record<string, number> = { pages: 0, decks: 0, courses: 0, blocked: 0 }
+    if (owned.length > 0) {
+      const plan = planReassignment({
+        removedPrincipalId: input.memberId,
+        targetPrincipalId: reassignTarget,
+        candidates: owned.map((row) => ({ kind: 'pages' as const, id: row.id })),
+      })
+      if (!plan.ok) throw new ValidationError(plan.reason)
+      for (const move of plan.plan.moves) {
+        tx.update(workspacePages)
+          .set({ ownerPrincipalId: reassignTarget, updatedAt: Date.parse(now) })
+          .where(eq(workspacePages.id, move.id))
+          .run()
+      }
+      reassigned = reassignmentSummary(plan.plan)
     }
     tx.update(workspaceMembers)
       .set({
@@ -636,11 +832,13 @@ export function removeMember(
       action: 'member.removed',
       target: input.memberId,
       oldValue: { role: target.role, state: target.state },
-      // PRM-103 rule 5: the audit lists COUNTS per content type, not ids.
       newValue: {
         branch: input.branch,
         transferRecipientId: input.transferRecipientId ?? null,
-        reassigned: { pages: 0, decks: 0, courses: 0 },
+        // Rule 5: counts per content type, never every id.
+        reassigned,
+        reassignTo: reassignTarget,
+        blocked: reassigned.blocked,
         invitesRevoked: revokedInvites.length,
       },
       at: now,
@@ -648,6 +846,7 @@ export function removeMember(
     return {
       memberId: input.memberId,
       branch: input.branch,
+      reassigned,
       invitesRevoked: revokedInvites.length,
     }
   })
@@ -1194,7 +1393,9 @@ export function createInvite(
     role: input.role,
     expiryDays: input.expiryDays,
     now,
-    existingMember: existing ? { state: existing.state } : null,
+    existingMember: existing
+      ? { state: existing.state, deactivated: existing.deactivatedAt != null }
+      : null,
     pendingInvite: !!pending,
   })
   if (!decision.ok) throw new ValidationError(decision.reason)
@@ -1484,6 +1685,10 @@ export function acceptInvite(
           removedAt: null,
           removalBranch: null,
           deactivatedAt: null,
+          // MXP-001 rule 5: a lapsed member returns by a NEW invite, and the date belonged to the
+          // access that ended. Clearing it here is what makes the rejoin a rejoin rather than a
+          // seat that stays dead; a new end date comes from the end-date control, not from the old.
+          endsAt: null,
           joinedAt: now,
           invitedBy: invite.invitedBy,
           // The account this seat belongs to (PRM-002 rule 5); a returning member keeps the one it had
@@ -1562,18 +1767,19 @@ export function registerDomain(
       input.actorId,
       'settings.domains',
     )
-    const decision = decideDomainRegister(input.domain)
+    // VRY-001 rule 4: look-alike input is read as its canonical form, not refused for being
+    // pasted from a browser. The check then runs on the canonical name.
+    const { domain } = normalizeDomain(input.domain)
+    const decision = decideDomainRegister(domain)
     if (!decision.ok) throw new ValidationError(decision.reason)
     const id = newId()
-    tx.insert(workspaceDomains)
-      .values({ id, workspaceId: input.workspaceId, domain: input.domain.trim().toLowerCase() })
-      .run()
+    tx.insert(workspaceDomains).values({ id, workspaceId: input.workspaceId, domain }).run()
     writeAudit(tx as unknown as LearningHubDB, {
       workspaceId: input.workspaceId,
       actor: input.actorId,
       action: 'domain.registered',
       target: id,
-      newValue: { domain: input.domain.trim().toLowerCase() },
+      newValue: { domain },
       at: opts.now ?? new Date().toISOString(),
     })
     return { domainId: id }
@@ -1861,6 +2067,42 @@ export function workspaceForAdmin(workspaceId: string, opts: { db?: LearningHubD
     .where(eq(workspaces.id, workspaceId))
     .get()
   return row ?? null
+}
+
+/**
+ * Rename the workspace (WIC-001 rules 1, 2 and 5). The name is the face and the slug is the
+ * address, so this writes `name` and nothing else: a rename that leaves the address alone is the
+ * rule, held by what this function does not write rather than by who is allowed to call it.
+ *
+ * Audited with the name before and after, because a rename entry that carries only the new value
+ * cannot answer the one question the log exists for.
+ */
+export function setWorkspaceName(input: {
+  workspaceId: string
+  actorId: string
+  name: string
+  at?: string
+}): { id: string; name: string; slug: string } {
+  const db = getDb()
+  return db.transaction((tx) => {
+    const row = tx.select().from(workspaces).where(eq(workspaces.id, input.workspaceId)).get()
+    if (!row) throw new ValidationError('no such workspace')
+    if (row.deletedAt !== null) throw new ValidationError('workspace is unavailable')
+    tx.update(workspaces)
+      .set({ name: input.name })
+      .where(eq(workspaces.id, input.workspaceId))
+      .run()
+    writeAudit(tx as unknown as LearningHubDB, {
+      workspaceId: input.workspaceId,
+      actor: input.actorId,
+      action: 'workspace.settings.changed',
+      target: input.workspaceId,
+      oldValue: { name: row.name },
+      newValue: { name: input.name },
+      at: input.at,
+    })
+    return { id: row.id, name: input.name, slug: row.slug }
+  })
 }
 
 /**

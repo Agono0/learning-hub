@@ -397,7 +397,7 @@ export default function GraphPage() {
                   onChange={(e) => setSourceConcept(e.target.value)}
                   className="input text-xs"
                 />
-                <ArrowRight className="h-4 w-4 text-tertiary shrink-0" />
+                <ArrowRight className="h-4 w-4 text-tertiary shrink-0 rtl:-scale-x-100" />
                 <input
                   type="text"
                   placeholder="Target (e.g. Neural Networks)"
@@ -448,7 +448,7 @@ export default function GraphPage() {
                     >
                       <div className="flex items-center gap-2">
                         <span className="font-semibold text-ac-text">{d.sourceConcept}</span>
-                        <ArrowRight className="h-3.5 w-3.5 text-tertiary" />
+                        <ArrowRight className="h-3.5 w-3.5 text-tertiary rtl:-scale-x-100" />
                         <span className="font-semibold text-status-success-text">
                           {d.targetConcept}
                         </span>

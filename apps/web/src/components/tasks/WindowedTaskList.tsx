@@ -72,6 +72,8 @@ export function WindowedTaskList<T>({
       onScroll={onScroll}
       role="list"
       aria-label={ariaLabel}
+      // TRW-102 rule 4: focusable, so a keyboard user can scroll it with the arrow keys and PageDown.
+      tabIndex={0}
       style={{ height, overflowY: 'auto' }}
       className={className}
     >

@@ -5,10 +5,10 @@
  * change, undo and redo, and a polite announcement of what the last undo took back. The same keys
  * work from the keyboard shortcut the edit bar already binds.
  */
-import React, { useMemo } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+import React from 'react'
 import { useStoredSetting } from '@/lib/settings-store'
 import type { Announcement } from './use-designer-history'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function SettingsHistoryBar({
   label,
@@ -26,7 +26,7 @@ export function SettingsHistoryBar({
   onRedo: () => void
 }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t, dir } = useMemo(() => createTranslator(locale), [locale])
+  const { t, dir } = useAppTranslator(locale)
   return (
     <div dir={dir} className="flex flex-wrap items-center gap-2">
       {label && (

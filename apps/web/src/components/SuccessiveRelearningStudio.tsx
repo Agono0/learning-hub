@@ -32,6 +32,7 @@ import {
   relearningPlanSchema,
   synthesizeFSRSDeckCards,
 } from '@learning-hub/core/successive-relearning'
+import { MotionSurface } from '@/motion'
 
 type TabMode = 'recall' | 'curve' | 'attrition' | 'deck'
 
@@ -181,10 +182,10 @@ export function SuccessiveRelearningStudio() {
   }, [initialPlan, showToast])
 
   return (
-    <div className="space-y-6">
+    <MotionSurface id="studio.successive-relearning" className="space-y-6">
       {/* Toast notification */}
       {toastMessage && (
-        <div className="fixed bottom-5 right-5 z-50 rounded-lg bg-neutral-900 dark:bg-neutral-100 px-4 py-2.5 text-xs text-white dark:text-neutral-900 shadow-lg transition-all">
+        <div className="fixed bottom-5 end-5 z-50 rounded-lg bg-neutral-900 dark:bg-neutral-100 px-4 py-2.5 text-xs text-white dark:text-neutral-900 shadow-lg transition-[color,background-color,border-color,outline-color,text-decoration-color,fill,stroke,opacity,box-shadow,transform,filter,backdrop-filter]">
           {toastMessage}
         </div>
       )}
@@ -389,7 +390,8 @@ export function SuccessiveRelearningStudio() {
                 relearning session.
               </p>
               <Button variant="primary" onClick={handleAdvanceWave}>
-                Advance to Next Relearning Wave <ArrowRight className="h-4 w-4 ml-1.5" />
+                Advance to Next Relearning Wave{' '}
+                <ArrowRight className="h-4 w-4 ms-1.5 rtl:-scale-x-100" />
               </Button>
             </div>
           )}
@@ -412,9 +414,9 @@ export function SuccessiveRelearningStudio() {
             </div>
 
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs">
+              <table className="w-full text-start text-xs">
                 <thead>
-                  <tr className="border-b border-neutral-200 dark:border-(--hub-border) text-secondary uppercase tracking-wider text-[11px]">
+                  <tr className="border-b border-neutral-200 dark:border-(--hub-border) text-secondary uppercase tracking-wider text-11">
                     <th className="py-2.5 px-3">Wave Index</th>
                     <th className="py-2.5 px-3">Spacing Interval</th>
                     <th className="py-2.5 px-3">Mean Trials to Criterion</th>
@@ -538,7 +540,7 @@ export function SuccessiveRelearningStudio() {
             </div>
 
             <Button variant="ghost" onClick={handleCopyDeck}>
-              <Copy className="h-4 w-4 mr-1.5" />
+              <Copy className="h-4 w-4 me-1.5" />
               Copy Deck JSON
             </Button>
           </div>
@@ -560,16 +562,16 @@ export function SuccessiveRelearningStudio() {
                 </div>
 
                 <div className="pt-2 border-t border-neutral-200 dark:border-(--hub-border) space-y-1 text-secondary">
-                  <span className="text-[11px] font-semibold text-status-success-text dark:text-status-success-text block">
+                  <span className="text-11 font-semibold text-status-success-text dark:text-status-success-text block">
                     Answer:
                   </span>
-                  <p className="text-[11px] leading-relaxed">{card.targetAnswer}</p>
+                  <p className="text-11 leading-relaxed">{card.targetAnswer}</p>
                 </div>
               </div>
             ))}
           </div>
         </div>
       )}
-    </div>
+    </MotionSurface>
   )
 }

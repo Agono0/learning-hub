@@ -121,7 +121,7 @@ export function FocusMetricsSection() {
                     style={{ height: `${Math.max(2, (p.minutes / maxMinutes) * 88)}px` }}
                     title={`${p.date}: ${fmtMin(p.minutes)}`}
                   />
-                  <span className="text-[10px] text-tertiary">{p.date.slice(8)}</span>
+                  <span className="text-10 text-tertiary">{p.date.slice(8)}</span>
                 </div>
               ))}
             </div>

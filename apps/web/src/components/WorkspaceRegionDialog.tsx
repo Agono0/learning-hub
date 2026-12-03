@@ -8,8 +8,7 @@
  * permanent for the life of the workspace, and sends the choice with the name so the route records
  * it. The rules come from `@learning-hub/core/regions`, not from a copy here.
  */
-import { useState } from 'react'
-import { createTranslator } from '@learning-hub/core'
+import React, { useRef, useState } from 'react'
 import {
   choosableRegions,
   DEFAULT_REGION,
@@ -18,7 +17,24 @@ import {
 } from '@learning-hub/core/regions/index'
 import { Button, Callout } from '@/ui'
 import { FocusTrap } from '@/ui/FocusTrap'
-import { apiSend } from '@/lib/transport'
+import { useModalOverlay } from '@/lib/modal-overlay'
+import { apiSend, HubApiError } from '@/lib/transport'
+import { MAX_WORKSPACES } from '@learning-hub/core/workspaces'
+
+/**
+ * What the dialog says when the create is refused. A cap is not a transient failure: it is a fact
+ * about the account with a remedy, so it gets its own sentence with the number in it, taken from
+ * `MAX_WORKSPACES` rather than written into the copy. Every other refusal keeps the retry sentence.
+ */
+export function createFailureCopy(
+  error: unknown,
+  t: (key: string, vars?: Record<string, string>) => string,
+): string {
+  const code = error instanceof HubApiError ? error.code : undefined
+  return code === 'workspace_limit'
+    ? t('residency.create.limit', { limit: String(MAX_WORKSPACES) })
+    : t('residency.create.failed')
+}
 
 interface Props {
   locale?: string
@@ -27,13 +43,15 @@ interface Props {
 }
 
 export function WorkspaceRegionDialog({ locale = 'en', onCreated, onClose }: Props) {
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const [name, setName] = useState('')
   const [region, setRegion] = useState<string>(DEFAULT_REGION)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const rows = choosableRegions(null)
   const showPicker = pickerVisible()
+  const rootRef = useRef<HTMLDivElement | null>(null)
+  useModalOverlay(rootRef, true)
 
   const submit = async () => {
     if (!name.trim()) {
@@ -49,15 +67,21 @@ export function WorkspaceRegionDialog({ locale = 'en', onCreated, onClose }: Pro
         { action: 'create', name: name.trim(), region: showPicker ? region : undefined },
       )
       onCreated({ id: res.workspace.id, region: res.workspace.region ?? region })
-    } catch {
-      setError(t('residency.create.failed'))
+    } catch (error) {
+      setError(createFailureCopy(error, t))
     } finally {
       setBusy(false)
     }
   }
 
   return (
-    <FocusTrap className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm">
+    <FocusTrap
+      nodeRef={rootRef}
+      // Escape keeps the dialog open while a create is in flight: the Cancel button is disabled
+      // then too, and closing mid-request would leave the person without the answer.
+      onEscape={busy ? undefined : onClose}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 backdrop-blur-sm"
+    >
       <div
         role="dialog"
         aria-modal="true"

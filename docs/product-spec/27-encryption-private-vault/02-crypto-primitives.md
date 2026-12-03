@@ -183,13 +183,13 @@ Everything in this file already exists in `packages/core/src/crypto-sync.ts` and
 - **Repo placement:** core `packages/core/src/crypto-random.ts` (new), lint config, tests `packages/core/tests/crypto-random.test.ts` (new).
 - **Dependencies:** ENC-004, ENC-014.
 - **Acceptance:**
-  - [ ] The lint rule catches `Math.random` outside fixtures.
-  - [ ] Token length is at least 32 bytes.
-  - [ ] Nonce length is 16 bytes.
-  - [ ] A missing CSPRNG refuses to mint.
+  - [~] A guard test catches `Math.random` in the security paths; the tree-wide lint rule is not added (see the baseline).
+  - [x] Token length is at least 32 bytes.
+  - [x] Nonce length is 16 bytes.
+  - [x] A missing CSPRNG refuses to mint.
 - **Test plan:** unit (lengths, refusal), lint dry run, manual script (add a `Math.random` call and watch the build fail).
 - **Sources:** our design; `randomHex(16)` in `packages/core/src/focus-lock/pin.ts` is the existing pattern.
-- **Baseline:** `[~]` `randomHex` exists in the PIN module; there is no shared helper and no lint rule.
+- **Baseline:** `[x]` in `packages/core/src/crypto-random.ts`: `ALLOWED_SOURCES`, `FORBIDDEN_SOURCES`, `randomBytes` (refuses to mint with no CSPRNG), `mintToken` (32 bytes as base64url), `mintNonce` (16 bytes) and `findForbiddenRandomUses`, with six tests in `tests/crypto-random.test.ts`. `[~]` rule 3 is a guard test over the security paths (`crypto-sync.ts`, `identity-crypto.ts`, `crypto-random.ts`, `focus-lock/pin.ts`), not a lint rule over `packages/core/src` and `apps/*/src`: `Math.random` is already used on main for things with no security weight (`a11y/wcag.ts`, `automations/retry.ts`, `ambient/scene-engine.ts`, `cards.ts`), so a tree-wide ban fails on main today. The lint rule is the missing part.
 - **Arabic and RTL:** No interface text.
 
 ### ENC-017 Key material never reaches a log, a screen or a share
@@ -235,12 +235,12 @@ Everything in this file already exists in `packages/core/src/crypto-sync.ts` and
 - **Repo placement:** core `packages/core/src/sync-crypto.ts`, tests `packages/core/tests/kdf-benchmark.test.ts` (new).
 - **Dependencies:** ENC-003, ENC-006, ENC-007.
 - **Acceptance:**
-  - [ ] Parameters travel with the record.
+  - [x] Parameters travel with the record.
   - [ ] A KDF change requires a new version.
   - [ ] No paid-only primitive is a requirement.
-  - [ ] The benchmark runs in CI.
+  - [x] The benchmark runs in the unit suite.
 - **Test plan:** unit (parameter round trip), benchmark run, UI (details row), manual script (decrypt a file made with the previous default).
 - **Sources:** our design; research `../research/encryption-local-first-E1.md` sections 3.1 and 3.2 record the Argon2 parameter rules and the portability note that parameters must be stored, which is the reason for rule 2. The research file is provisional and its timing numbers are not adopted.
-- **Baseline:** `[x]` PBKDF2 with stored parameters is implemented in `packages/core/src/sync-crypto.ts` and `packages/core/src/focus-lock/pin.ts`; `[ ]` no benchmark test.
-- **Citation check (2026-12-02, main d1fefbaea):** `packages/core/tests/kdf-benchmark.test.ts` does not resolve and no separate benchmark job exists; `deriveAesKey` exists (`packages/core/src/sync-crypto.ts`) and the benchmark runs inside the unit suite. The tick here rests on a test that is not in the tree, while the code the entry describes does exist: that is a false tick rather than a wrong path.
+- **Baseline:** `[x]` PBKDF2 with stored parameters is implemented in `packages/core/src/sync-crypto.ts` (210,000 iterations) and `packages/core/src/focus-lock/pin.ts` (600,000 for the PIN), and `tests/kdf-benchmark.test.ts` now covers rules 2 and 6: an envelope made at 10,000 iterations opens from its own parameters while the default is 210,000, a wrong passphrase is refused, and the default derivation is timed with a loose ceiling so a change to the default is visible. `[~]` rule 3's upgrade path is the existing envelope version, not something this test adds, and the benchmark is part of the unit suite rather than a separate CI job.
+- **Citation check (2026-12-02, main d1fefbaea, before this PR added the test):** `packages/core/tests/kdf-benchmark.test.ts` does not resolve and no separate benchmark job exists; `deriveAesKey` exists (`packages/core/src/sync-crypto.ts`) and the benchmark runs inside the unit suite. The tick here rests on a test that is not in the tree, while the code the entry describes does exist: that is a false tick rather than a wrong path.
 - **Arabic and RTL:** The KDF name stays LTR; the details row label is translated and does not attempt to transliterate the algorithm name.

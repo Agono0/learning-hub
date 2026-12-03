@@ -32,12 +32,14 @@ import type {
   QuestItem,
   SourceKind,
   SpatialLocus,
+  SyncMode,
   TmrEarcon,
   XPSource,
 } from '@learning-hub/core'
 import type { LhcfCourse, LhcfLesson } from '@learning-hub/core/curriculum'
 import type { MergeRecord } from '@learning-hub/core/capture/merge'
 import type { RememberedColumn } from '@learning-hub/core/databases/import-mapping-memory'
+import type { ExamBlueprintProvenance } from '@learning-hub/core/exam-blueprints'
 import type {
   ExamPassageAtVersion,
   ExamPassageFootnote,
@@ -190,8 +192,24 @@ export const savedSelections = table(
  * A named set of deck options a deck can point at (spec 10.101 RSD-001, DKC-002). One row is the
  * default, seeded by migration 456; a deck that points at a preset follows its later edits.
  */
+/**
+ * The way back from a settings reset (spec 10.101 RSD-001.7): the option values and preset pointer a
+ * deck had before the reset, so the undo restores the prior detached state. Deletes with the deck.
+ */
+export const deckSettingsUndos = table('deck_settings_undos', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  deckId: integer('deck_id')
+    .notNull()
+    .references(() => decks.id, { onDelete: 'cascade' }),
+  previous: text('previous', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
+  presetIdBefore: integer('preset_id_before'),
+  createdAt: text('created_at').notNull(),
+})
+
 export const deckPresets = table('deck_presets', {
   id: integer('id').primaryKey({ autoIncrement: true }),
+  /** Identity a sync recognises: `default` for the seeded row, `name:<normalized>` otherwise. */
+  presetKey: text('preset_key'),
   name: text('name').notNull(),
   isDefault: integer('is_default', { mode: 'boolean' }).notNull().default(false),
   maxReviewsPerDay: integer('max_reviews_per_day'),
@@ -550,6 +568,37 @@ export const readingBookChapters = table(
 )
 
 /**
+ * A fixed-layout book's pages (18/25 EPB-004): the image a person sees, one row each, in reading order.
+ *
+ * A page is stored whole rather than as a link to the file it came from, because the file is not kept: an import that
+ * only remembered the path would have nothing to serve on the next visit. The bytes are bounded before they arrive
+ * here (`planPages`: 400 pages, 8 MB each, 200 MB in total), so this table cannot be filled by a book that should have
+ * been refused, and `text_layer` keeps whatever text the page document carried so search and listening still have
+ * words. The bytes are base64 text for the reason `workspace_file_blobs` is: the schema has no blob column type, and a
+ * row that sync and backup serialise as JSON has to survive the round trip.
+ */
+export const readingBookPages = table(
+  'reading_book_pages',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    sourceId: integer('source_id')
+      .notNull()
+      .references(() => sources.id, { onDelete: 'cascade' }),
+    /** Position in reading order, from 0. A turn moves this number, never a scroll position. */
+    ordinal: integer('ordinal').notNull(),
+    /** The page's path inside the archive, kept so a re-import can match pages. */
+    href: text('href').notNull(),
+    mediaType: text('media_type').notNull(),
+    byteLength: integer('byte_length').notNull(),
+    /** The page image, exactly as the archive held it, base64. */
+    dataBase64: text('data_base64').notNull(),
+    textLayer: text('text_layer'),
+  },
+  (t) => [uniqueIndex('reading_book_pages_ordinal_idx').on(t.sourceId, t.ordinal)],
+)
+export type ReadingBookPageRow = typeof readingBookPages.$inferSelect
+
+/**
  * Where the reader left off in a *source*, one row per source (18/30 RDM-006): a spine ordinal plus a
  * character offset, never a scroll pixel. Distinct accessor from the document-based `readingPositions`
  * above (migration 388): the two lanes wrote the same table name with different shapes, and this one is
@@ -571,8 +620,6 @@ export const readingOffsets = table(
   },
   (t) => [index('reading_positions_source_updated_idx').on(t.updatedAt)],
 )
-
-
 
 /**
  * The reader's own settings (18/30 RDM-005): font, size level, line height and direction preference, as one JSON
@@ -978,11 +1025,17 @@ export const certificates = table(
     reissuedAt: text('reissued_at'),
     /** Fixed at issue from the course's validity period; null means it does not expire. */
     expiresAt: text('expires_at'),
-    /** A name the holder chose to show; null means the check hides it. */
+    /** A name the holder chose to show; null means the check hides it. Never an identity. */
     holderName: text('holder_name'),
+    /**
+     * The learner this certificate is for (22.9 REL-1003). Plain text with no foreign key, the same
+     * shape `enrollments.user_id` and `lesson_progress.user_id` use; `default` is the one learner of a
+     * single-learner database, which is also what every row that existed before this column carries.
+     */
+    userId: text('user_id').notNull().default('default'),
   },
   (t) => [
-    uniqueIndex('certificates_course_idx').on(t.courseId),
+    uniqueIndex('certificates_course_user_idx').on(t.courseId, t.userId),
     uniqueIndex('certificates_code_idx').on(t.code),
   ],
 )
@@ -3852,12 +3905,21 @@ export const workspacePages = table(
     locked: integer('locked', { mode: 'boolean' }).notNull().default(false),
     /** Chosen page width in px, 480 to 1200 (DSG-13500). Null means the default width. */
     width: integer('width'),
+    /** The page's own footer line, at most 140 characters; null when none (DSG-14600). */
+    footer: text('footer'),
+    /** The day under the header line, YYYY-MM-DD; null when none (DSG-14201). */
+    headerDate: text('header_date'),
     /**
      * An owner has marked this page no-copy (spec 09 COL-431 rule 4). Whole-page copy is blocked;
      * copying a search snippet of it stays allowed, because a snippet is what the search already
      * showed the reader.
      */
     noCopy: integer('no_copy', { mode: 'boolean' }).notNull().default(false),
+    /**
+     * PRM-103: the principal a page belongs to, so a member removal has somewhere
+     * to move it. Null means the page belongs to the workspace, not to a person.
+     */
+    ownerPrincipalId: text('owner_principal_id'),
     createdAt: integer('created_at').notNull(),
     updatedAt: integer('updated_at').notNull(),
     deletedAt: integer('deleted_at'),
@@ -3920,6 +3982,8 @@ export const workspaceBlocks = table(
     props: text('props', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
     text: text('text', { mode: 'json' }).$type<unknown[]>().notNull(),
     position: text('position').notNull(),
+    /** The block's text direction (spec 09 COL-1210); null reads as auto. */
+    dir: text('dir').$type<'auto' | 'ltr' | 'rtl' | null>(),
     createdAt: integer('created_at').notNull(),
     updatedAt: integer('updated_at').notNull(),
     deletedAt: integer('deleted_at'),
@@ -4288,7 +4352,10 @@ export const workspaceMembers = table(
     handle: text('handle'),
     /** PRM-101 rule 1: when the address was verified; null until then. */
     emailVerifiedAt: text('email_verified_at'),
-    /** PRM-108: set when the principal is suspended or deleted; `state` says which. */
+    /**
+     * PRM-108 and DAC-001: set when the principal is suspended or deleted; `state` says which.
+     * One column for both, because a member is either active or deactivated, never both.
+     */
     deactivatedAt: text('deactivated_at'),
     lastActivityDate: text('last_activity_date'),
     joinedAt: text('joined_at'),
@@ -4296,6 +4363,16 @@ export const workspaceMembers = table(
     removedAt: text('removed_at'),
     /** 'transfer' | 'archive' | 'delete' once removed (ADX-003). */
     removalBranch: text('removal_branch'),
+    /** Set while the member is deactivated (DAC-001): state is 'suspended' and these say why and by whom. */
+    deactivatedBy: text('deactivated_by'),
+    deactivationReason: text('deactivation_reason'),
+
+    /**
+     * MXP-001 (spec 15.107): the day this member's access lapses on its own, `YYYY-MM-DD` in the
+     * workspace's timezone. Null means access does not end by date. The rules live in
+     * `core/src/workspace/membership-end-date.ts`; this column only remembers the date.
+     */
+    endsAt: text('ends_at'),
     /**
      * The account actor this member row may be assumed by. NULL means no session can act as the
      * row (identity lane, migration 431).
@@ -4800,6 +4877,9 @@ export const formSubmissions = table(
     startedAt: text('started_at'),
     submittedBy: text('submitted_by').$type<'person' | 'timeout'>(),
     extensionMinutes: integer('extension_minutes'),
+    /** FPF-002 rule 3: which prefilled fields the person changed. Marks only; the
+     * prefilled original is never stored (rule 6). Null when nothing was prefilled. */
+    prefill: text('prefill', { mode: 'json' }).$type<Record<string, { changed: boolean }> | null>(),
     createdAt: text('created_at').notNull(),
   },
   (t) => [
@@ -5506,6 +5586,45 @@ export const searchIndexState = table('search_index_state', {
   lastError: text('last_error'),
 })
 export type SearchIndexStateRow = typeof searchIndexState.$inferSelect
+export const pageGrantChanges = table('page_grant_changes', {
+  id: text('id').primaryKey(),
+  pageId: text('page_id').notNull(),
+  principalId: text('principal_id').notNull(),
+  actorId: text('actor_id').notNull(),
+  kind: text('kind').$type<'extended' | 'ended'>().notNull(),
+  oldEnd: integer('old_end'),
+  newEnd: integer('new_end'),
+  at: integer('at').notNull(),
+})
+
+export type PageGrantChangeRow = typeof pageGrantChanges.$inferSelect
+
+export const pageSeenState = table(
+  'page_seen_state',
+  {
+    pageId: text('page_id').notNull(),
+    principalId: text('principal_id').notNull(),
+    seenAt: integer('seen_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.pageId, t.principalId] })],
+)
+
+export type PageSeenStateRow = typeof pageSeenState.$inferSelect
+
+export const pageBlockEdits = table(
+  'page_block_edits',
+  {
+    id: text('id').primaryKey(),
+    pageId: text('page_id').notNull(),
+    blockId: text('block_id').notNull(),
+    principalId: text('principal_id').notNull(),
+    at: integer('at').notNull(),
+  },
+  (t) => [index('page_block_edits_page_idx').on(t.pageId, t.at)],
+)
+
+export type PageBlockEditRow = typeof pageBlockEdits.$inferSelect
 
 export const pageShareGrants = table(
   'page_share_grants',
@@ -5526,7 +5645,10 @@ export const pageShareGrants = table(
     effect: text('effect').$type<'allow' | 'deny'>().notNull().default('allow'),
     /** 'user' or 'group'. Only 'user' is written today; PRM-008 has no group table yet. */
     principalKind: text('principal_kind').$type<'user' | 'group'>().notNull().default('user'),
-    /** Absolute epoch ms, or null for no expiry. An expired row is ignored at read (PRM-004 rule 6). */
+    /**
+     * Absolute epoch ms, or null for a permanent grant. An expired row is ignored at read
+     * (PRM-004 rule 6); a grant that ends on its own carries the epoch ms it ends at (COL-1170).
+     */
     expiresAt: integer('expires_at'),
     createdAt: integer('created_at').notNull(),
   },
@@ -5880,6 +6002,12 @@ export const trustedPeers = table(
     pairedAt: integer('paired_at').notNull(),
     lastSyncAt: integer('last_sync_at'),
     revokedAt: integer('revoked_at'),
+    /**
+     * How this peer syncs: manual, on meeting, or scheduled (LSYN-026, migration
+     * 423). Defaults to manual and an unrecognised stored value resolves to
+     * manual, so a corrupt row can never start a session on its own.
+     */
+    syncMode: text('sync_mode').$type<SyncMode>().notNull().default('manual'),
   },
   (t) => [uniqueIndex('trusted_peers_device_uq').on(t.deviceId)],
 )
@@ -6811,11 +6939,85 @@ export const tutorSessions = table(
     endedForSafeguarding: integer('ended_for_safeguarding', { mode: 'boolean' })
       .notNull()
       .default(false),
+    /** A stop by the tutor marks the future session cancelled, with no penalty attached. */
+    cancelledBy: text('cancelled_by'),
+    cancelledAt: integer('cancelled_at'),
+    /**
+     * Each side rates the other 1 to 5 with an optional comment (SOC-403 rule 5). The pair of
+     * columns is read only through `aggregateRating`, and only from the minimum count up; no read
+     * hands out one side's score, its author or a count below that minimum.
+     */
+    tutorRating: integer('tutor_rating'),
+    tutorRatingComment: text('tutor_rating_comment'),
+    tutorRatedAt: integer('tutor_rated_at'),
+    learnerRating: integer('learner_rating'),
+    learnerRatingComment: text('learner_rating_comment'),
+    learnerRatedAt: integer('learner_rated_at'),
     createdAt: integer('created_at').notNull(),
   },
   (t) => [
     index('tutor_sessions_tutor_idx').on(t.tutor, t.startsAt),
     index('tutor_sessions_learner_idx').on(t.learner, t.startsAt),
+  ],
+)
+
+/**
+ * The record that a learner was told once that a tutor stopped (spec SOC-1106 rule 2). Narrow on
+ * purpose: the stop, the learner, the session and the time it was sent. Nothing about delivery
+ * state, because a notice is written in the same transaction that cancels the session.
+ */
+export const tutorStopNotices = table(
+  'tutor_stop_notices',
+  {
+    id: text('id').primaryKey(),
+    stopId: text('stop_id').notNull(),
+    learner: text('learner').notNull(),
+    sessionId: text('session_id').notNull(),
+    sentAt: integer('sent_at').notNull(),
+  },
+  (t) => [index('tutor_stop_notices_learner_idx').on(t.learner, t.sentAt)],
+)
+
+/**
+ * A note a tutor leaves after a session (spec SOC-404 rule 1). Readable by the two sides of the
+ * session and nobody else; it is never inserted into a shared deck or course (rule 8).
+ */
+export const sessionNotes = table(
+  'session_notes',
+  {
+    id: text('id').primaryKey(),
+    sessionId: text('session_id').notNull(),
+    author: text('author').notNull(),
+    body: text('body').notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [index('session_notes_session_idx').on(t.sessionId, t.createdAt)],
+)
+
+/**
+ * A follow-up a tutor proposes after a session (spec SOC-404). `state` is visible to both sides and
+ * `declined` is a state of its own: folding it into "never proposed" would lose the record that
+ * stops a tutor proposing the same follow-up again. `task_id` is set only by an acceptance, so the
+ * planner holds nothing before the learner agrees (rule 3).
+ */
+export const sessionFollowups = table(
+  'session_followups',
+  {
+    id: text('id').primaryKey(),
+    sessionId: text('session_id').notNull(),
+    tutor: text('tutor').notNull(),
+    learner: text('learner').notNull(),
+    title: text('title').notNull(),
+    dueAt: integer('due_at'),
+    link: text('link'),
+    state: text('state').notNull().default('proposed'),
+    taskId: integer('task_id'),
+    createdAt: integer('created_at').notNull(),
+    decidedAt: integer('decided_at'),
+  },
+  (t) => [
+    index('session_followups_session_idx').on(t.sessionId, t.createdAt),
+    index('session_followups_learner_idx').on(t.learner, t.state),
   ],
 )
 
@@ -8406,6 +8608,12 @@ export const examAttempts = table(
     startedAt: text('started_at').notNull(),
     endsAt: text('ends_at').notNull(),
     submittedAt: text('submitted_at'),
+    /** Grading lifecycle (ARE-040): submitted, grading, graded, grading_failed. */
+    gradingState: text('grading_state').notNull().default('submitted'),
+    /** When the newest result version was written; null until a run finished. */
+    gradedAt: text('graded_at'),
+    /** The failure that left the attempt regradeable, for the retry path. */
+    gradingError: text('grading_error'),
     /** The diacritics policy the sitting was graded under; null for sittings closed before it was stored. */
     diacriticsPolicy: text('diacritics_policy').$type<ExamDiacriticsPolicy>(),
     score: text('score', { mode: 'json' }).$type<PaperScore | null>(),
@@ -9013,9 +9221,9 @@ export const readerHighlights = table(
 )
 export type ReaderHighlightRow = typeof readerHighlights.$inferSelect
 
-/** Reading positions (migration 388, spec 18/02): where each reader stopped in a document, page plus fraction. */
+/** Reading positions (migration 530; 388 assumed a table 155 had already made differently, spec 18/02): where each reader stopped in a document, page plus fraction. */
 export const readingPositions = table(
-  'reading_positions',
+  'reading_doc_positions',
   {
     id: integer('id').primaryKey({ autoIncrement: true }),
     documentId: integer('document_id').notNull(),
@@ -9027,8 +9235,8 @@ export const readingPositions = table(
     updatedAt: text('updated_at').notNull(),
   },
   (t) => [
-    uniqueIndex('reading_positions_doc_actor_uq').on(t.documentId, t.actorId),
-    index('reading_positions_updated_idx').on(t.actorId, t.updatedAt),
+    uniqueIndex('reading_doc_positions_doc_actor_uq').on(t.documentId, t.actorId),
+    index('reading_doc_positions_actor_updated_idx').on(t.actorId, t.updatedAt),
   ],
 )
 export type ReadingPositionRow = typeof readingPositions.$inferSelect
@@ -9854,6 +10062,35 @@ export const examPassages = table(
   ],
 )
 export type ExamPassageRow = typeof examPassages.$inferSelect
+
+/**
+ * A reusable exam blueprint (spec 24/22 ARE-222): the structure of an exam
+ * without its questions, stored as the same config the simulator assembles
+ * from so applying one can never produce a format the assembly does not
+ * understand. `provenance` records where it was saved from (ARE-186) and
+ * `authorCredit` is the line shown when it is shared (ARE-195).
+ */
+export const examBlueprints = table(
+  'exam_blueprints',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    nameEn: text('name_en').notNull(),
+    nameAr: text('name_ar').notNull(),
+    /** Sections, timing and scoring exactly as the profile config holds them. */
+    config: text('config', { mode: 'json' }).$type<ExamProfileConfig>().notNull(),
+    provenance: text('provenance', { mode: 'json' }).$type<ExamBlueprintProvenance | null>(),
+    authorCredit: text('author_credit').notNull().default(''),
+    retiredAt: text('retired_at'),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+    updatedAt: text('updated_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [index('exam_blueprints_name_idx').on(t.nameEn)],
+)
+export type ExamBlueprintRow = typeof examBlueprints.$inferSelect
 
 // ==== end lane A17 / spec 24 corpus additions ==================================
 
@@ -10683,6 +10920,26 @@ export type PeerIdentityRow = typeof peerIdentity.$inferSelect
  * session, with the bytes each way, the last acknowledged chunk, the failure code and the merge
  * counts. Device-local: it is this device's own account of one exchange.
  */
+export const syncConflicts = table(
+  'sync_conflicts',
+  {
+    id: text('id').primaryKey(),
+    sessionId: text('session_id').notNull(),
+    peerId: text('peer_id').notNull(),
+    subjectTable: text('subject_table').notNull(),
+    subjectId: text('subject_id').notNull(),
+    field: text('field').notNull(),
+    winner: text('winner').$type<'incoming' | 'local'>().notNull(),
+    localValue: text('local_value'),
+    remoteValue: text('remote_value'),
+    createdAt: integer('created_at').notNull(),
+    resolvedAt: integer('resolved_at'),
+    resolution: text('resolution').$type<'keep_local' | 'keep_remote' | 'kept_both'>(),
+  },
+  (t) => [index('sync_conflicts_unresolved_idx').on(t.resolvedAt, t.createdAt)],
+)
+export type SyncConflictRow = typeof syncConflicts.$inferSelect
+
 export const syncSessions = table(
   'sync_sessions',
   {
@@ -10735,4 +10992,155 @@ export const syncEvents = table(
   ],
 )
 export type SyncEventRow = typeof syncEvents.$inferSelect
+
+/**
+ * Where each event-stream listener has read up to (migration 425, spec 26 LSYN-030): one row per
+ * listener name, so a listener that misses events can report the cursor it lost rather than
+ * silently starting again from the beginning.
+ */
+export const syncListenerCursors = table('sync_listener_cursors', {
+  listener: text('listener').primaryKey(),
+  cursor: text('cursor').notNull(),
+  updatedAt: integer('updated_at').notNull(),
+})
+export type SyncListenerCursorRow = typeof syncListenerCursors.$inferSelect
 // ==== end lane L26 / spec 26 discovery additions ===============================
+
+/**
+ * Feature flags and the surfaces they gate (spec FFL-001 / FFL-002, unit T6). The rows are the
+ * store `@learning-hub/core/flags/evaluate` reads a snapshot from; migration 535 creates the table
+ * on an existing database.
+ */
+export const featureFlags = table('feature_flags', {
+  name: text('name').primaryKey(),
+  gates: text('gates').notNull().default(''),
+  ownerId: text('owner_id').notNull(),
+  createdAt: text('created_at').notNull(),
+  surfaces: text('surfaces').notNull().default(''),
+  rolloutPercent: integer('rollout_percent').notNull().default(0),
+})
+
+/**
+ * Reading order per page (migration 412, spec 18/07 RAX-003). One row per change: the current order is the
+ * highest `version`, and `kind` records whether the row is a correction or the undo of one. `blockIds` is the
+ * JSON array of block ids in reading order, empty when the page is back to its detected order, so the
+ * extracted text is never stored twice. Append-only, so it syncs without tombstones and a second device sees
+ * the same history.
+ */
+export const pdfReadingOrder = table(
+  'pdf_reading_order',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    documentId: text('document_id').notNull(),
+    page: integer('page').notNull(),
+    version: integer('version').notNull(),
+    blockIds: text('block_ids').notNull(),
+    kind: text('kind').notNull().default('correct'),
+    createdAt: text('created_at').notNull(),
+  },
+  (t) => [uniqueIndex('pdf_reading_order_version_uq').on(t.documentId, t.page, t.version)],
+)
+export type PdfReadingOrderRow = typeof pdfReadingOrder.$inferSelect
+
+/**
+ * One stored result version of an attempt (ARE-053). Grading writes version 1;
+ * every later correction is a new version beside it, so a learner who saw a
+ * score keeps seeing it as history with the reason it changed.
+ */
+export const examResultVersions = table(
+  'exam_result_versions',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    attemptId: integer('attempt_id')
+      .notNull()
+      .references(() => examAttempts.id, { onDelete: 'cascade' }),
+    version: integer('version').notNull(),
+    /** initial, answer_key_corrected or teacher_override. */
+    reason: text('reason').notNull(),
+    score: text('score', { mode: 'json' }).notNull(),
+    /** Per-question outcomes frozen with this version. */
+    questions: text('questions', { mode: 'json' }).notNull(),
+    /** The line the learner reads when a score changed. */
+    note: text('note').notNull().default(''),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [uniqueIndex('exam_result_versions_attempt_version_uq').on(t.attemptId, t.version)],
+)
+export type ExamResultVersionRow = typeof examResultVersions.$inferSelect
+
+/**
+ * A teacher's judgement on one question of an attempt (ARE-054). The reason is
+ * required, and the row belongs to the result version it produced, so the
+ * learner can always read why a mark differs from the machine grade.
+ */
+export const examScoreOverrides = table(
+  'exam_score_overrides',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    attemptId: integer('attempt_id')
+      .notNull()
+      .references(() => examAttempts.id, { onDelete: 'cascade' }),
+    resultVersion: integer('result_version').notNull(),
+    /** The question's stable id, so an override survives a re-edit. */
+    stableId: text('stable_id').notNull(),
+    /** correct, wrong, or a fraction of the question's credit from 0 to 1. */
+    credit: text('credit').notNull(),
+    reason: text('reason').notNull(),
+    createdAt: text('created_at')
+      .notNull()
+      .$defaultFn(() => new Date().toISOString()),
+  },
+  (t) => [index('exam_score_overrides_attempt_idx').on(t.attemptId)],
+)
+export type ExamScoreOverrideRow = typeof examScoreOverrides.$inferSelect
+
+/**
+ * Append-only log of everything grading-relevant that happened to an attempt
+ * (ARE-058): start, saves, submit, expiry, grading runs, regrades, overrides.
+ * Server timestamps only, and the rows go with the attempt when it is deleted.
+ */
+export const examAttemptLog = table(
+  'exam_attempt_log',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    attemptId: integer('attempt_id')
+      .notNull()
+      .references(() => examAttempts.id, { onDelete: 'cascade' }),
+    /** started, saved, submitted, expired, grading_started, graded, failed, regraded, overridden. */
+    event: text('event').notNull(),
+    /** Free-form detail: the answer count saved, the version written, the reason. */
+    detail: text('detail').notNull().default(''),
+    at: text('at').notNull(),
+  },
+  (t) => [index('exam_attempt_log_attempt_idx').on(t.attemptId)],
+)
+export type ExamAttemptLogRow = typeof examAttemptLog.$inferSelect
+
+/** A comment, block or page handed to one person to check (spec 09 COL-036). */
+export const reviewRequests = table(
+  'review_requests',
+  {
+    id: text('id').primaryKey(),
+    /** comment, block or page. */
+    targetKind: text('target_kind').notNull(),
+    targetId: text('target_id').notNull(),
+    pageId: text('page_id')
+      .notNull()
+      .references(() => workspacePages.id),
+    assigneeId: text('assignee_id').notNull(),
+    assignerId: text('assigner_id').notNull(),
+    dueAt: integer('due_at'),
+    /** requested, accepted, done or declined. */
+    state: text('state').notNull(),
+    declineReason: text('decline_reason'),
+    createdAt: integer('created_at').notNull(),
+    updatedAt: integer('updated_at').notNull(),
+  },
+  (t) => [
+    index('review_requests_page_idx').on(t.pageId, t.state),
+    index('review_requests_assignee_idx').on(t.assigneeId, t.state),
+  ],
+)
+export type ReviewRequestRow = typeof reviewRequests.$inferSelect

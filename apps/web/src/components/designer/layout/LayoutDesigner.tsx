@@ -12,7 +12,6 @@
  */
 import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import { Plus } from 'lucide-react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
 import type { LayoutDoc, Placement } from '@learning-hub/core/layout-engine'
 import { addPlacement } from '@learning-hub/core/layout-engine'
 import type { DesignerLevel } from '@learning-hub/core/designer/levels'
@@ -35,6 +34,7 @@ import { PreviewPanel } from './panels/preview-panel'
 import { HistoryPanel } from './panels/history-panel'
 import { PrintPanel } from './panels/print-panel'
 import { SafeModePanel } from './panels/safe-mode-panel'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 type Tab = 'catalog' | 'settings' | 'a11y' | 'validation' | 'preview' | 'history' | 'print' | 'safe'
 
@@ -61,8 +61,9 @@ const MIGRATIONS = {
 
 export function LayoutDesigner({ layoutId }: { layoutId: string | null }) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t, dir } = useMemo(() => createTranslator(locale), [locale])
-  const { layouts, doc, updatedAt, loading, error, saving, save, create } = useLayoutEditor(layoutId)
+  const { t, dir } = useAppTranslator(locale)
+  const { layouts, doc, updatedAt, loading, error, saving, save, create } =
+    useLayoutEditor(layoutId)
   const [tab, setTab] = useState<Tab>('catalog')
   const [selected, setSelected] = useState<string | null>(null)
   const [level, setLevel] = useState<DesignerLevel>('standard')
@@ -119,9 +120,7 @@ export function LayoutDesigner({ layoutId }: { layoutId: string | null }) {
   const applyConfig = useCallback(
     (config: Record<string, unknown>) => {
       if (!doc || !placement) return
-      const items = doc.items.map((item) =>
-        item.id === placement.id ? { ...item, config } : item,
-      )
+      const items = doc.items.map((item) => (item.id === placement.id ? { ...item, config } : item))
       const next = withItems(items)
       if (!next) return
       history.save({

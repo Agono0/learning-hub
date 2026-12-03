@@ -10,12 +10,12 @@
  */
 import { useEffect, useState } from 'react'
 import { useParams } from 'next/navigation'
-import { createTranslator } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
 import { apiGet } from '@/lib/transport'
 import { MotionSurface } from '@/motion'
 import { EpubReader } from '@/ui/EpubReader'
 import { PdfReader } from '@/ui/PdfReader'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 interface SourceDetail {
   source?: { id: number; title?: string | null; kind?: string | null; content?: string | null }
@@ -25,7 +25,7 @@ interface SourceDetail {
 export function ReadingSourceView() {
   const params = useParams<{ id: string }>()
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const [title, setTitle] = useState<string | null>(null)
   const [kind, setKind] = useState<string>('pdf')
   const [content, setContent] = useState<string>('')
@@ -53,16 +53,16 @@ export function ReadingSourceView() {
 
   if (failed) {
     return (
-      <main className="mx-auto max-w-3xl p-6">
+      <div className="mx-auto max-w-3xl p-6">
         <p className="text-sm opacity-70" data-testid="reader-missing">
           {t('l6.reader.notFound')}
         </p>
-      </main>
+      </div>
     )
   }
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-5xl flex-col p-4 md:p-6">
+    <div className="mx-auto flex min-h-screen max-w-5xl flex-col p-4 md:p-6">
       <MotionSurface id="reading.reader" as="section" className="flex min-h-0 flex-col">
         {title === null ? (
           <p className="text-sm opacity-70">{t('l6.reader.loading')}</p>
@@ -72,6 +72,6 @@ export function ReadingSourceView() {
           <EpubReader documentId={documentId} title={title} content={content} />
         )}
       </MotionSurface>
-    </main>
+    </div>
   )
 }

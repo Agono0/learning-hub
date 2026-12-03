@@ -68,7 +68,7 @@ export interface FilterOperatorSpec {
   ): boolean
 }
 
-const TEXT_TYPES = ['title', 'text', 'unique_id'] as const
+const TEXT_TYPES = ['title', 'text', 'unique_id', 'url', 'email'] as const
 const NUMBER_TYPES = ['number', 'rollup', 'auto_number'] as const
 const DATE_TYPES = ['date', 'created_time', 'edited_time'] as const
 
@@ -135,6 +135,8 @@ export function isEmptyValue(property: DatabaseProperty, value: CellValue): bool
   switch (property.type) {
     case 'title':
     case 'text':
+    case 'url':
+    case 'email':
       return typeof value === 'string' ? isBlankText(value) : true
     case 'number':
     case 'rollup':

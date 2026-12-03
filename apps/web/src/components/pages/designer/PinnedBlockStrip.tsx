@@ -6,10 +6,10 @@
  * cutting text, and draws the block once. The block's own direction is kept. A page with no pinned
  * block shows nothing.
  */
-import React, { useMemo } from 'react'
-import { createTranslator } from '@learning-hub/core/i18n/index'
+import React from 'react'
 import { PINNED_UNPIN_KEY } from '@learning-hub/core/blocks/pinned'
 import { cx } from '@/ui/cx'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function PinnedBlockStrip({
   locale,
@@ -24,7 +24,7 @@ export function PinnedBlockStrip({
   /** The pinned block, drawn by the page's own block renderer. */
   children: React.ReactNode
 }) {
-  const { t, dir } = useMemo(() => createTranslator(locale), [locale])
+  const { t, dir } = useAppTranslator(locale)
   if (!blockId) return null
   return (
     <div
@@ -40,7 +40,7 @@ export function PinnedBlockStrip({
         type="button"
         onClick={() => onUnpin(blockId)}
         data-pinned-unpin
-        className="shrink-0 rounded-lg px-1.5 py-0.5 text-[11px] text-tertiary hover:bg-neutral-900/5 focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none dark:hover:bg-white/5"
+        className="shrink-0 rounded-lg px-1.5 py-0.5 text-11 text-tertiary hover:bg-neutral-900/5 focus-visible:ring-2 focus-visible:ring-(--ac-mid) focus-visible:outline-none dark:hover:bg-white/5"
       >
         {t(PINNED_UNPIN_KEY)}
       </button>

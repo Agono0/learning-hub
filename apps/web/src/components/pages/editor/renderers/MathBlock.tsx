@@ -9,14 +9,14 @@
  */
 import React, { useMemo } from 'react'
 import katex from 'katex'
-import { createTranslator } from '@learning-hub/core'
 import { useStoredSetting } from '@/lib/settings-store'
 import { cx } from '@/ui/cx'
 import type { BlockRenderProps } from '../contract'
+import { useAppTranslator } from '@/lib/use-app-translator'
 
 export function MathBlock({ meta, activate }: BlockRenderProps) {
   const locale = useStoredSetting<string>('language.locale')
-  const { t } = createTranslator(locale)
+  const { t } = useAppTranslator(locale)
   const result = useMemo(() => {
     if (meta.kind !== 'math') return null
     try {
@@ -38,6 +38,7 @@ export function MathBlock({ meta, activate }: BlockRenderProps) {
       <div
         role="alert"
         onClick={activate}
+        data-a11y-pointer-shortcut="the editor textarea is the keyboard path into this block"
         className="cursor-text rounded-xl border border-rose-300 px-3 py-2 text-sm dark:border-rose-500/40"
       >
         <p className="text-xs text-danger-text">{t('editor.render.math.error')}</p>
@@ -51,6 +52,7 @@ export function MathBlock({ meta, activate }: BlockRenderProps) {
       aria-label={t('editor.render.math.ariaLabel')}
       dir="ltr"
       onClick={activate}
+      data-a11y-pointer-shortcut="the editor textarea is the keyboard path into this block"
       className={cx('cursor-text', meta.display && 'my-1 overflow-x-auto text-center')}
       // KaTeX markup (throwOnError: false), never raw user HTML.
       dangerouslySetInnerHTML={{ __html: result.html }}
