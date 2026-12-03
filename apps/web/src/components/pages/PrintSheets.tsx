@@ -7,9 +7,10 @@ import {
   pageSheetCss,
   pageSheetDirection,
   type PageSheetArticle,
-  type SheetNumerals,
+  type SheetNumeralsPreference,
 } from '@learning-hub/core/pages/index'
 import { createTranslator } from '@learning-hub/core/i18n/index'
+import { useAppFormatters } from '@/lib/format'
 import { PagePrintSheet } from './PagePrintSheet'
 
 /** The page tree, so each page's sheets can carry its address (DSG-9500.3, DSG-10103). */
@@ -62,8 +63,11 @@ export function PrintSheets({
   locale: string
   /** The page tree, so each page's sheets carry its own address at the foot. */
   links?: readonly PageLink[]
-  /** Digits for the sheet numbers (DSG-2803.4). Defaults to the interface's own. */
-  numerals?: SheetNumerals
+  /**
+   * Overrides the reader's digit preference (DSG-2803.4). Left out, the sheet reads the stored
+   * `language.numerals` through the app's one formatter seam, so a caller passes nothing.
+   */
+  numerals?: SheetNumeralsPreference
   /**
    * Draws a page's body instead of the paginated sheet. PrintView leaves it out so paper gets the
    * planned sheet; tests and the browser spec pass a plain renderer to keep their fixture cheap.
@@ -71,6 +75,9 @@ export function PrintSheets({
   renderBody?: (page: Loaded) => React.ReactNode
 }) {
   const { t } = createTranslator(locale)
+  // One read of the stored preference, through the seam every other surface formats numbers with.
+  const { numerals: storedNumerals } = useAppFormatters()
+  const digits = numerals ?? storedNumerals
   // Each page's own address and direction, and one stylesheet for the stack, so the numbers run
   // through the document rather than restarting per page (DSG-2803.2, DSG-2804.6).
   const articles = useMemo<PageSheetArticle[]>(
@@ -82,8 +89,8 @@ export function PrintSheets({
     [pages, links],
   )
   const sheetCss = useMemo(
-    () => pageSheetCss(articles, { pattern: t('l11b.print.page'), numerals: numerals ?? 'latn' }),
-    [articles, t, numerals],
+    () => pageSheetCss(articles, { pattern: t('l11b.print.page'), numerals: digits }),
+    [articles, t, digits],
   )
   const last = pages.length - 1
   return (

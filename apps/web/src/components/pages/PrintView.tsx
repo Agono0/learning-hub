@@ -15,13 +15,9 @@ import { printOrder } from '@learning-hub/core/vault/index'
 import {
   canSavePageFile,
   pageExportFile,
-  pageSheetAddress,
-  pageSheetDirection,
 } from '@learning-hub/core/pages/index'
 import type { Block } from '@learning-hub/core/blocks/index'
 import { fetchPageBlocks } from '@/lib/blocks-api'
-import { PrintBlocks } from './PrintBlocks'
-import { PagePrintSheet } from './PagePrintSheet'
 import { createTranslator, resolveNumberingSystem } from '@learning-hub/core/i18n/index'
 import { useStoredSetting } from '@/lib/settings-store'
 import { pagesRequest, type StoredPageDetail } from '@/lib/pages-api'
@@ -89,10 +85,6 @@ export function PrintView() {
       alive = false
     }
   }, [ids, workspaceId])
-
-  // A document where no page has blocks is planned whole by PrintSheets, so it is passed no
-  // `renderBody` at all: that prop is the test hook, and with it the planner is skipped.
-  const anyBlocks = loaded.some((p) => (blockBodies[p.id] ?? []).length > 0)
 
   return (
     <div className="mx-auto max-w-3xl p-4">
@@ -163,26 +155,6 @@ export function PrintView() {
         locale={locale}
         links={pages}
         numerals={numerals}
-        renderBody={
-          anyBlocks
-            ? (p: Loaded) => {
-                const blocks = blockBodies[p.id] ?? []
-                if (blocks.length > 0) return <PrintBlocks blocks={blocks} locale={locale} />
-                // The sheet's index is the page's place in the whole printed stack, not among the
-                // Markdown-only pages: the counter names the sheet, so a filtered index would lie.
-                return (
-                  <PagePrintSheet
-                    bare
-                    index={loaded.findIndex((entry) => entry.id === p.id)}
-                    title=""
-                    address={pageSheetAddress(pages, p.id)}
-                    dir={pageSheetDirection(p.title, p.markdown)}
-                    markdown={p.markdown}
-                  />
-                )
-              }
-            : undefined
-        }
       />
     </div>
   )
