@@ -185,6 +185,7 @@ export const GET = withRoute(async (req: Request) => {
       // pool without asking. Null on sittings stored before the decks were kept.
       drill: { poolDeckIds: attempt.paper.sourceDeckIds ?? null },
     })
+    return Response.json({ review, practice: await practiceFromReview(review) })
   }
   // The sitting screen labels sections by name and honours `lockOnLeave`, so it
   // needs the profile's section list; the answer key stays behind (publicPaper).

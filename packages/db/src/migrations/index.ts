@@ -200,6 +200,8 @@ import { readingPositionsMigration } from './388-reading-positions'
 import { readingBookmarksMigration } from './389-reading-bookmarks'
 import { pdfPagesMigration } from './390-pdf-pages'
 import { sitesMigration } from './397-sites'
+import { siteDatabasesMigration } from './398-site-databases'
+import { siteAssetsMigration } from './399-site-assets'
 import { mentionIgnoresMigration } from './289-mention-ignores'
 import { linkStatsCacheMigration } from './290-link-stats-cache'
 import { presenceSessionsMigration } from './391-presence-sessions'
@@ -313,6 +315,7 @@ import { highlightTrashMigration } from './512-highlight-trash'
 import { highlightShownSnoozeMigration } from './513-highlight-shown-snooze'
 import { sourcePositionWordMigration } from './514-source-position-word'
 import { revlogZoneMigration } from './486-revlog-zone'
+import { manifestUpdateNotesMigration } from './488-manifest-update-notes'
 import { peerSyncModeMigration } from './490-peer-sync-mode'
 import { auditChainMigration } from './491-audit-chain'
 import { accessGrantsMigration } from './492-access-grants'
@@ -585,6 +588,8 @@ export const MIGRATIONS: readonly Migration[] = [
   commentInboxMigration,
   commentModerationMigration,
   sitesMigration,
+  siteDatabasesMigration,
+  siteAssetsMigration,
   inboundEndpointsMigration,
   platformIntakeLogMigration,
   importManifestsMigration,
@@ -621,6 +626,8 @@ export const MIGRATIONS: readonly Migration[] = [
   formEmbedsMigration,
   embedSingleQuestionMigration,
   revlogZoneMigration,
+  // UPN-001 publisher update note (spec 10.112), number 488, free on main.
+  manifestUpdateNotesMigration,
   peerSyncModeMigration,
   auditChainMigration,
   accessGrantsMigration,
