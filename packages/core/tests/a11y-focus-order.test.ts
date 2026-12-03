@@ -22,8 +22,11 @@ describe('tab order', () => {
     expect(focusOrder(dashboard)).toEqual(['a', 'b', 'c'])
   })
 
-  it('moves right to left in RTL from the same stored layout', () => {
-    expect(focusOrder(dashboard, { direction: 'rtl' })).toEqual(['b', 'a', 'c'])
+  it('reads right to left in RTL from the same stored layout', () => {
+    // `x` counts from the inline start, so the widget stored at x=0 is the rightmost one on an
+    // RTL surface and it is the first stop. Ordering by the mirrored physical x reversed this.
+    expect(focusOrder(dashboard, { direction: 'rtl' })).toEqual(['a', 'b', 'c'])
+    expect(focusOrder(dashboard)).toEqual(focusOrder(dashboard, { direction: 'rtl' }))
   })
 
   it('mirrors x without touching stored positions', () => {
