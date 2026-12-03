@@ -22,6 +22,7 @@ import { createTranslator } from '@learning-hub/core/i18n'
 import { roleCan } from '@learning-hub/core/workspace/capabilities'
 import { ApiError, readJson, withRoute } from '@/lib/api'
 import { requirePrincipal, requireWorkspaceMember } from '@/lib/auth'
+import type { Principal } from '@learning-hub/core/auth/index'
 
 /**
  * LH-AUTH: what a caller must be allowed to DO on the page, not merely that they hold a role on it.
@@ -139,6 +140,23 @@ export function requirePageAccess(
   const access = pageAccessFor({ pageId: resolved, workspaceId, principalId: actorId })
   if (typeof access === 'string' || access.role === null) throw pageUnavailable()
   if (!roleCan({ baseRole: access.role }, need)) throw pageUnavailable()
+}
+
+/**
+ * The workspace write seat, refused as 403 rather than as the page 404.
+ *
+ * A collection route that names its page in the body (`/api/collab/ops`) has no page in its path, so
+ * {@link requirePageAccess} answers for the workspace role alone and answers a role that may not write
+ * with the page 404. That is the right answer for a page the caller cannot open and the wrong one for a
+ * seat that can read and may not write: spec COL-010 rule 3 says a read-only client's operations are
+ * rejected with 403, because a sync client that sees 404 concludes the page is gone and drops its queue
+ * instead of stopping the writer.
+ */
+export function requireWorkspaceWriteSeat(principal: Principal, workspaceId: string): void {
+  const role = pageWorkspaceRole({ workspaceId, principalId: principal.actorId })
+  if (role === null) throw new ApiError(403, 'Not allowed', undefined, 'not_a_member')
+  if (!roleCan({ baseRole: role }, 'content.edit'))
+    throw new ApiError(403, 'This workspace is read-only for you', undefined, 'read_only')
 }
 
 /**

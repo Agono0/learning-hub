@@ -17,7 +17,7 @@ import { appendPageAudit, collabOpsRepo } from '@learning-hub/db'
 import { opCreatedBy, opStorageKey, opsBatchSchema, type Op } from '@learning-hub/core/collab-merge'
 import { ApiError, readJson, readQuery, withRoute } from '@/lib/api'
 import { requirePrincipal } from '@/lib/auth'
-import { pageAction, pageScope } from '../../pages/route'
+import { pageAction, pageScope, requireWorkspaceWriteSeat } from '../../pages/route'
 import { scopedPage } from '../../pages/_collab'
 
 const noStore = { 'cache-control': 'no-store' }
@@ -74,10 +74,12 @@ export const GET = withRoute(async (req: Request) => {
 
 export const POST = withRoute(async (req: Request) => {
   const principal = requirePrincipal(req, { allowMember: true })
-  // LH-AUTH: writing ops is a page edit, so the page role is the gate. The workspace is authorised
-  // before the body is read, so a caller with no seat gets 403 rather than a schema complaint.
-  pageScope(req, 'content.edit')
+  // LH-AUTH: writing ops is a page edit, and the workspace is authorised before the body is read, so a
+  // caller with no seat gets 403 rather than a schema complaint. The refusal is 403 for a seat that may
+  // read and not write, not the page 404 (COL-010 rule 3): a sync client that sees 404 drops its queue
+  // as though the page were gone. A page in another workspace still answers 404 below, in scopedPage.
   const query = readQuery(req, postQuery)
+  requireWorkspaceWriteSeat(principal, query.workspaceId)
   const body = await readJson(req, opsBatchSchema)
   return pageAction(() => {
     scoped(req, principal, body.pageId, 'content.edit')

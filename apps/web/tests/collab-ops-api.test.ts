@@ -148,6 +148,27 @@ describe('/api/collab/ops', () => {
     expect((await append([ok], {}, '')).status).toBe(400)
   })
 
+  it('answers 403, not 404, when the caller may read the page and not write it (COL-010 rule 3)', async () => {
+    const db = await import('@learning-hub/db')
+    const viewer = db.createVerifiedSession({
+      actorId: 'a-viewer',
+      kind: 'browser',
+      deviceLabel: 'v',
+    })
+    const workspaceId = new URLSearchParams(scope).get('workspaceId')!
+    db.addPageWorkspaceMember({ workspaceId, principalId: 'a-viewer', role: 'viewer' })
+    const headers = {
+      cookie: `lh_session=${encodeURIComponent(viewer.token)}`,
+      host: 'localhost',
+      'sec-fetch-site': 'same-origin',
+    }
+    const ok = { k: 'bi', id: { c: 950, r: 'A' }, after: null, block: 'refused' }
+    const res = await H.POST(req(`?${scope}`, 'POST', { pageId, replica: 'A', ops: [ok] }, headers))
+    expect(res.status).toBe(403)
+    expect((await res.json()).code).toBe('read_only')
+    expect((await read()).ops.some((o) => o.op.k === 'bi' && o.op.id.c === 950)).toBe(false)
+  })
+
   it('credits the posting caller as the author of the batch in the page audit', async () => {
     const db = await import('@learning-hub/db')
     const ok = { k: 'bi', id: { c: 900, r: 'A' }, after: null, block: 'audited' }
