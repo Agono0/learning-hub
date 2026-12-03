@@ -142,11 +142,6 @@ export const MOTION_SURFACES = {
     purpose: 'static',
     note: 'A destructive text operation shows a count and waits for a confirm; motion here would rush a decision that should be read.',
   },
-  'decks.reset': {
-    archetype: 'static',
-    purpose: 'static',
-    note: 'A destructive settings change shows the diff and waits for a confirm; motion here would rush a decision that should be read.',
-  },
   'decks.list': {
     archetype: 'list-stagger',
     purpose: 'explain hierarchy',
