@@ -158,7 +158,7 @@ describe('a failed push subscription', () => {
   it('sends only the keys it has, and reports a mixed run by its outcomes', () => {
     const answer = probePush()
     expect(Object.keys(answer.payload)).toEqual(['title', 'body'])
-    expect(answer.mixedRun).toEqual({ sent: 1, pruned: 1 })
+    expect(answer.mixedRun).toEqual({ sent: 1, pruned: 1, kept: 1, attempted: 3 })
     expect(answer.unconfigured).toEqual({ sent: 0, pruned: 0 })
   })
 })

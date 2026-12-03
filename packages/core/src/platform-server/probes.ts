@@ -304,8 +304,13 @@ export interface PushProbe {
   rows: Array<{ status: number; action: 'prune' | 'keep'; reason: string }>
   /** The keys a push payload actually carries. */
   payload: Record<string, string>
-  /** What a run with one send, one pruned endpoint and one transient failure reports. */
-  mixedRun: PushResult
+  /**
+   * What a run with one send, one pruned endpoint and one transient failure reports.
+   *
+   * `kept` and `attempted` are here because a run's report is sent and pruned only, and a reader
+   * looking at three events needs the third one accounted for rather than missing.
+   */
+  mixedRun: PushResult & { kept: number; attempted: number }
   /** What a run reports when the VAPID pair is missing and nothing was attempted. */
   unconfigured: PushResult
 }
@@ -317,6 +322,8 @@ export interface PushProbe {
  * else is kept: a transient 500 must not delete a working subscription.
  */
 export function probePush(statuses: readonly number[] = [404, 410, 500, 429]): PushProbe {
+  const outcomes = ['sent', 'pruned', 'failed'] as const
+  const summary = summarizePush(outcomes)
   return {
     rows: statuses.map((status) => {
       const prune = shouldPruneSubscription(status)
@@ -329,7 +336,11 @@ export function probePush(statuses: readonly number[] = [404, 410, 500, 429]): P
       }
     }),
     payload: buildPushPayload({ title: 'Your week', body: '42 reviews, 95 minutes of focus' }),
-    mixedRun: summarizePush(['sent', 'pruned', 'failed']),
+    mixedRun: {
+      ...summary,
+      kept: outcomes.filter((outcome) => outcome === 'failed').length,
+      attempted: outcomes.length,
+    },
     unconfigured: UNCONFIGURED_RESULT,
   }
 }

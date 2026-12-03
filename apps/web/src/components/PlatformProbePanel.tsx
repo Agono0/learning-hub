@@ -48,7 +48,7 @@ interface ProbePayload {
   push: {
     rows: Array<{ status: number; action: string; reason: string }>
     payload: Record<string, string>
-    mixedRun: { sent: number; pruned: number }
+    mixedRun: { sent: number; pruned: number; kept: number; attempted: number }
     unconfigured: { sent: number; pruned: number }
   }
   policy: {
@@ -64,6 +64,21 @@ interface ProbePayload {
 
 interface ReportWithProbes {
   probes: ProbePayload
+}
+
+/**
+ * A response body, exactly as it comes back.
+ *
+ * In its own block and its own line, because a documented body is read character by character: a
+ * body folded into a label loses its braces in a proportional font, and a reader who cannot see
+ * `{"ok":true}` cannot tell it from prose.
+ */
+function Body({ text }: { text: string }) {
+  return (
+    <pre className="mt-1 overflow-x-auto rounded-lg bg-neutral-100/70 p-2 font-mono text-[11px] leading-4 text-strong dark:bg-(--hub-panel)/70">
+      {text}
+    </pre>
+  )
 }
 
 function Row({ label, value }: { label: string; value: ReactNode }) {
@@ -174,17 +189,24 @@ export function PlatformProbePanel() {
 
           <div>
             <h3 className="text-xs font-semibold text-strong">
-              Is this request the one that answers without a token?
+              Does this request answer without a token?
             </h3>
             {probes.liveness.rows.map((row) => (
               <Row key={row.request} label={row.request} value={row.answers} />
             ))}
             {probes.liveness.bodyChecks.map((check) => (
-              <Row
+              <div
                 key={check.body}
-                label={`A body of ${check.body}`}
-                value={check.exact ? 'the exact probe answer' : 'more than the probe answers, so not it'}
-              />
+                className="border-b border-neutral-200 py-1.5 text-sm last:border-0 dark:border-(--hub-border)"
+              >
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <span className="text-tertiary">A body the probe could return</span>
+                  <span className="font-medium text-strong">
+                    {check.exact ? 'the exact probe answer' : 'more than the probe answers, so not it'}
+                  </span>
+                </div>
+                <Body text={check.body} />
+              </div>
             ))}
           </div>
 
@@ -192,7 +214,7 @@ export function PlatformProbePanel() {
             <h3 className="text-xs font-semibold text-strong">Why was this origin refused, or not?</h3>
             <Row
               label={probes.origin.origin}
-              value={probes.origin.sameOrigin ? 'same-origin to this host' : 'not same-origin'}
+              value={probes.origin.sameOrigin ? 'same origin as this host' : 'not the same origin'}
             />
             <Row label="Why" value={probes.origin.reason} />
           </div>
@@ -203,7 +225,7 @@ export function PlatformProbePanel() {
             </h3>
             <Row
               label={`An endpoint that answers ${probes.retry.status}`}
-              value={probes.retry.retryable ? 'worth another attempt' : 'not retried at all'}
+              value={probes.retry.retryable ? 'yes, retried' : 'no, not retried'}
             />
             <Row
               label="After the first attempt"
@@ -223,15 +245,16 @@ export function PlatformProbePanel() {
           <div>
             <h3 className="text-xs font-semibold text-strong">What does a refused request get back?</h3>
             {probes.refusals.map((refusal) => (
-              <Row
+              <div
                 key={refusal.case}
-                label={refusal.case}
-                value={
-                  <span className="font-mono text-xs">
-                    {refusal.status} {JSON.stringify(refusal.envelope)}
-                  </span>
-                }
-              />
+                className="border-b border-neutral-200 py-1.5 text-sm last:border-0 dark:border-(--hub-border)"
+              >
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <span className="text-tertiary">{refusal.case}</span>
+                  <span className="font-medium text-strong">{refusal.status}</span>
+                </div>
+                <Body text={JSON.stringify(refusal.envelope)} />
+              </div>
             ))}
           </div>
 
@@ -242,13 +265,13 @@ export function PlatformProbePanel() {
             {probes.push.rows.map((row) => (
               <Row key={row.status} label={`The push service answers ${row.status}`} value={`${row.action} — ${row.reason}`} />
             ))}
+            <div className="border-b border-neutral-200 py-1.5 text-sm last:border-0 dark:border-(--hub-border)">
+              <span className="text-tertiary">The payload a push carries</span>
+              <Body text={JSON.stringify(probes.push.payload)} />
+            </div>
             <Row
-              label="The payload a push carries"
-              value={<span className="font-mono text-xs">{JSON.stringify(probes.push.payload)}</span>}
-            />
-            <Row
-              label="A run of one sent, one pruned, one failed"
-              value={`${probes.push.mixedRun.sent} sent, ${probes.push.mixedRun.pruned} pruned`}
+              label="A run of three: one sent, one pruned, one that failed"
+              value={`${probes.push.mixedRun.sent} sent, ${probes.push.mixedRun.pruned} pruned, ${probes.push.mixedRun.kept} kept after a failure`}
             />
             <Row
               label="A run with no VAPID pair"

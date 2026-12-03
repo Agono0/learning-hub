@@ -21,7 +21,24 @@ import { artifactPath } from '@/server/artifact-file'
 /** The methods a `route.ts` can export, in the order the table lists them. */
 const METHODS: readonly RouteMethod[] = ['GET', 'POST', 'PUT', 'PATCH', 'DELETE']
 
-const METHOD_PATTERN = /export\s+(?:const|async\s+function|function)\s+(GET|POST|PUT|PATCH|DELETE)\b/g
+/**
+ * A method exported in place: `export const GET = withRoute(…)`, `export async function GET()`.
+ *
+ * Both forms are matched because both are legal Next, but neither is what this tree uses: every
+ * one of the 864 `route.ts` files under `app/api` is a re-export, so on its own this pattern
+ * matched nothing and the table came out empty - a probe that answered "not found" for a path
+ * that is routed. A false 404 and a true one look identical on screen, which is the one thing a
+ * route probe must never do.
+ */
+const INLINE_METHOD = /export\s+(?:const|async\s+function|function)\s+(GET|POST|PUT|PATCH|DELETE)\b/g
+
+/**
+ * A method re-exported from its handler: `export { GET } from '@/server/handlers/…'`.
+ *
+ * The specifier is read on its right-hand side, so `export { handlerGet as GET }` counts as GET and
+ * `export { GET as handlerGet }` does not: the name the file exports is the one after `as`.
+ */
+const RE_EXPORT = /export\s*\{([^}]*)\}\s*from\s*['"][^'"]+['"]/g
 
 export interface AppRouteTable {
   /** Literal routes first, then the dynamic ones, which is the precedence order. */
@@ -71,10 +88,23 @@ function segmentMatcher(path: string): (url: URL) => boolean {
   return (url) => pattern.test(url.pathname)
 }
 
-/** The methods a route file exports. */
+/**
+ * The methods a route file exports, in place or through a re-export.
+ *
+ * `export * from` is not handled: no route file in this tree uses it, and reading it would mean
+ * following the target file, which is the resolver's job and not a parser's.
+ */
 function exportedMethods(source: string): RouteMethod[] {
   const found = new Set<RouteMethod>()
-  for (const match of source.matchAll(METHOD_PATTERN)) found.add(match[1] as RouteMethod)
+  for (const match of source.matchAll(INLINE_METHOD)) found.add(match[1] as RouteMethod)
+  for (const match of source.matchAll(RE_EXPORT)) {
+    for (const specifier of (match[1] ?? '').split(',')) {
+      const exported = specifier.trim().split(/\s+as\s+/).pop()?.trim()
+      if (exported && (METHODS as readonly string[]).includes(exported)) {
+        found.add(exported as RouteMethod)
+      }
+    }
+  }
   return METHODS.filter((method) => found.has(method))
 }
 
