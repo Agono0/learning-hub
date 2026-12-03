@@ -234,8 +234,8 @@ export { SIGNED_REQUEST_WINDOW_MS } from './identity-crypto'
 // control at 7fa47e10. The error sets of the two trees differ by those seven lines and nothing else
 // of any code. The run was src-only with tests excluded, because the full program does not fit on
 // the verifying box: `tsc -p packages/core/tsconfig.json --noEmit` is SIGKILLed there at 1612 MB
-// with the tests in the program. The same run reports 1096 further errors, and this change neither
-// caused nor fixed any of them.
+// with the tests in the program. The same run reports 1096 further errors, and they are identical on
+// both trees by code and by file, so this change caused and fixed none of them.
 // The seven are five types with inline `type` modifiers and two values, SessionRegistry and
 // SIGNED_REQUEST_WINDOW_MS, which is what `isolatedModules` requires of a type-only re-export.
 // Shas, exactly: control 7fa47e10, measured 7ec352e0, pushed 6fcf46ee.
