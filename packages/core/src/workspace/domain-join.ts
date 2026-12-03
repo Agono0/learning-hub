@@ -22,6 +22,7 @@
  */
 
 import { BUILTIN_ROLES, type BuiltinRole } from './capabilities'
+import { turnOnPolicy } from '../admin/domains'
 
 /**
  * Public email providers (rule 3). A domain anyone can register an address
@@ -83,7 +84,13 @@ export function decideJoinSwitch(input: {
   if (!input.enable) {
     return { ok: true, audit: { action: 'domain.join_disabled' } }
   }
-  if (!input.verifiedAt) {
+  // VRY-002 rule 2 and INV-004 rule 6 are the same gate: the domain module decides whether a
+  // gated policy may switch on, and this surface keeps its own words for the refusal.
+  const gate = turnOnPolicy({
+    policy: 'domain_restricted_joins',
+    verified: Boolean(input.verifiedAt),
+  })
+  if (!gate.allowed) {
     return {
       ok: false,
       reason: 'verify the domain before allowing joins; the switch cannot turn on unverified',

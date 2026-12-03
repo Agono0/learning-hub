@@ -23,7 +23,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. An 
   - [ ] A profile carries explicit user-chosen region and dialect fields and no code path infers them.
 - **Test plan:** unit validation table (10 invalid shapes); handler round trip; UI test for inline errors; manual: archive a profile with attempts.
 - **Sources:** repo code (verified); profile-as-config is our design. No external exam board data cited.
-- **Baseline:** [ ] no exam profile concept exists; `exam-sim` builds assemblies ad hoc.
+- **Baseline:** [x] built. `packages/core/src/exam-profiles/types.ts:79` `ExamProfileConfig` with `ExamProfileDraft` at `:91`; validated by `packages/core/src/exam-profiles/validate.ts:209` `validateExamProfile`; stored in `packages/db/src/schema.ts:7319` (`exam_profiles`) with versions at `:7347`, migration `packages/db/src/migrations/199-exam-profiles.ts`. The earlier baseline said no profile concept existed; it predates the module.
 - **Arabic and RTL:** profile names are bilingual fields, not translations of each other. The editor lays out RTL when the UI locale is Arabic (LAN-002).
 
 ### ARE-002 Profile sections with per-section rules
@@ -47,7 +47,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. An 
   - [ ] Validation messages name the failing section.
 - **Test plan:** unit; handler; UI; manual run of a two-section exam with the second locked.
 - **Sources:** our design; section locking mirrors common exam practice, `[unverified]` for any specific board.
-- **Baseline:** [ ] `ExamAssembly` is a flat question list today.
+- **Baseline:** [x] built. `packages/core/src/exam-profiles/sections.ts:20` `sectionSpecs`, `:35` `sectionOrder`, `:13` `resolveSectionCount` with the bounds check at `packages/core/src/exam-profiles/validate.ts:80` `sectionCountBounds`; section shape at `packages/core/src/exam-profiles/types.ts:24` `ExamSection`.
 - **Arabic and RTL:** section names are bilingual; the section list is RTL in Arabic UI.
 
 ### ARE-003 Exam timing model
@@ -71,7 +71,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. An 
   - [ ] Pause hidden and refused server-side when `allowPause` is false.
 - **Test plan:** unit with fake timers; handler test with skewed client clock; manual.
 - **Sources:** our design. Server-anchored timing is standard practice, `[unverified]` against any specific vendor.
-- **Baseline:** [~] `ExamAssembly.durationMinutes` exists; enforcement and pause semantics not verified.
+- **Baseline:** [x] built. `packages/core/src/exam-profiles/sections.ts:66` `timingPlan` returns the per-section clock and the total (`TimingPlan` at `:56`, `SectionClock` at `:48`); bounds at `packages/core/src/exam-profiles/validate.ts:59` and `:60`. Pause semantics are still not verified against a running sitting, which is what the earlier partial mark was about.
 - **Arabic and RTL:** countdown digits follow the numeral setting (LAN-006); the chip is direction-neutral.
 
 ### ARE-004 Scoring rules per profile
@@ -94,7 +94,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. An 
   - [ ] The breakdown returned matches the stored profile version.
 - **Test plan:** unit table of 12 answer patterns; handler test; manual.
 - **Sources:** our design; negative marking exists in many real exams, no board-specific number adopted.
-- **Baseline:** [ ] `ExamGradedResult.score` exists; the rule behind it is not configurable.
+- **Baseline:** [x] built. `packages/core/src/exam-profiles/scoring.ts:46` `scoringRuleFor` turns a profile config into the scoring rule, and `:62` `scorePaper` scores with it; the rule shape is `packages/core/src/exam-sim/scoring.ts:7` `ScoringRule`.
 - **Arabic and RTL:** the rule sentence is a catalog string with Arabic translation (I18N-001); fractions render per the numeral setting.
 
 ### ARE-005 Pass rule and result bands
@@ -116,7 +116,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. An 
   - [ ] A stored attempt keeps its original pass value after the profile threshold changes.
 - **Test plan:** unit; handler; manual profile edit between two runs.
 - **Sources:** `courseExamAttempts` schema (verified); band design is ours.
-- **Baseline:** [~] `passed` exists for course final exams; no profile-driven threshold.
+- **Baseline:** [x] built. `packages/core/src/exam-profiles/scoring.ts:55` `classifyBand` maps a fraction onto the profile's bands; band shape at `packages/core/src/exam-profiles/types.ts:53` `ExamBand`.
 - **Arabic and RTL:** band names are bilingual fields.
 
 ### ARE-006 Profile versions and attempt snapshots
@@ -138,7 +138,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. An 
   - [ ] Snapshot at assembly: an edit between assembly and submit does not change the grading rule.
 - **Test plan:** unit; handler; manual.
 - **Sources:** our design; append-only mirrors `courseExamAttempts` being append-only (verified).
-- **Baseline:** [ ] no versioning exists.
+- **Baseline:** [x] built. `packages/core/src/exam-profiles/versions.ts:51` `snapshotFor`, `:26` `configHash` and `:37` `configsEqual`; the table is `packages/db/src/schema.ts:7347` `exam_profile_versions`.
 - **Arabic and RTL:** version footer is direction-neutral.
 
 ### ARE-007 Bundled regional presets
@@ -161,7 +161,7 @@ Header: repo checked at commit 37105ab. Template: `../00-entry-template.md`. An 
   - [ ] Copying a preset twice creates one workspace profile (idempotent on preset id).
 - **Test plan:** unit for the copy loader; UI snapshot; manual.
 - **Sources:** our design. No exam board data fetched; Nagwa and similar platforms are not collected (terms).
-- **Baseline:** [ ] no presets exist.
+- **Baseline:** [x] built. `packages/core/src/exam-profiles/presets.ts:26` `EXAM_PROFILE_PRESETS` with `:205` `findPreset`; the disclaimer key is at `:15`.
 - **Arabic and RTL:** preset names ship in both languages in the JSON.
 
 ### ARE-008 Profile sharing inside a workspace

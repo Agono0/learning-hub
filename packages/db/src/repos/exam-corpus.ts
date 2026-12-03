@@ -15,7 +15,9 @@ import { and, asc, desc, eq, isNull } from 'drizzle-orm'
 import {
   isKeyChange,
   questionKeyHash,
+  toPassageAtVersion,
   validateExamQuestion,
+  type ExamPassageAtVersion,
   type ExamQuestion,
   type ExamQuestionAtVersion,
   type ExamQuestionDraft,
@@ -24,7 +26,13 @@ import {
 import { snapshotFor } from '@learning-hub/core/exam-profiles'
 import { getDb, type LearningHubDB } from '../index'
 import { ValidationError } from '../review-service'
-import { examProfileVersions, examProfiles, examQuestionRevisions, examQuestions } from '../schema'
+import {
+  examPassages,
+  examProfileVersions,
+  examProfiles,
+  examQuestionRevisions,
+  examQuestions,
+} from '../schema'
 
 export interface ExamCorpusOptions {
   db?: LearningHubDB
@@ -42,6 +50,32 @@ function assertValid(draft: ExamQuestionDraft): void {
   }
 }
 
+/**
+ * A question may point at a passage by stable id (ARE-129). The reference is
+ * checked on write, so a publish never freezes a question whose passage is not
+ * in the corpus; a retired passage is refused too, because a new revision must
+ * read from text that still exists.
+ */
+function assertPassageReference(
+  profileId: number,
+  draft: ExamQuestionDraft,
+  db: LearningHubDB,
+): void {
+  const stableId = draft.passageStableId?.trim()
+  if (!stableId) return
+  const passage = db
+    .select({ stableId: examPassages.stableId, retiredAt: examPassages.retiredAt })
+    .from(examPassages)
+    .where(and(eq(examPassages.profileId, profileId), eq(examPassages.stableId, stableId)))
+    .get()
+  if (!passage) {
+    throw new ValidationError(`passage_reference_unknown: ${stableId} is not in this profile`)
+  }
+  if (passage.retiredAt) {
+    throw new ValidationError(`passage_reference_retired: ${stableId} is retired`)
+  }
+}
+
 function toQuestion(row: typeof examQuestions.$inferSelect): ExamQuestion {
   return {
     id: row.id,
@@ -53,6 +87,7 @@ function toQuestion(row: typeof examQuestions.$inferSelect): ExamQuestion {
     promptDirection: row.promptDirection,
     payload: row.payload,
     explanation: row.explanation,
+    passageStableId: row.passageStableId,
     revision: row.revision,
     retiredAt: row.retiredAt,
     createdAt: row.createdAt,
@@ -161,6 +196,7 @@ export function createExamQuestion(
 ): ExamQuestion {
   assertValid(draft)
   const db = opts.db ?? getDb()
+  assertPassageReference(profileId, draft, db)
   const at = nowIso(opts)
   const keyHash = questionKeyHash(draft.payload)
   return db.transaction((tx) => {
@@ -175,6 +211,7 @@ export function createExamQuestion(
         promptDirection: draft.promptDirection,
         payload: draft.payload,
         explanation: draft.explanation,
+        passageStableId: draft.passageStableId?.trim() || null,
         revision: 1,
         createdAt: at,
         updatedAt: at,
@@ -215,6 +252,7 @@ export function updateExamQuestion(
   const db = opts.db ?? getDb()
   const current = getExamQuestion(profileId, stableId, { db })
   if (!current) return null
+  assertPassageReference(profileId, draft, db)
   const at = nowIso(opts)
   const previous = getExamQuestionRevision(profileId, stableId, current.revision, { db })
   const keyHash = questionKeyHash(draft.payload)
@@ -230,6 +268,7 @@ export function updateExamQuestion(
         promptDirection: draft.promptDirection,
         payload: draft.payload,
         explanation: draft.explanation,
+        passageStableId: draft.passageStableId?.trim() || null,
         revision: nextRevision,
         updatedAt: at,
       })
@@ -279,6 +318,7 @@ export function retireExamQuestion(
 export interface ExamVersionCorpus {
   version: number
   questions: readonly ExamQuestionAtVersion[]
+  passages: readonly ExamPassageAtVersion[]
   changelog: string
   createdAt: string
 }
@@ -294,6 +334,7 @@ function toAtVersion(row: typeof examQuestions.$inferSelect): ExamQuestionAtVers
     promptDirection: row.promptDirection,
     payload: row.payload,
     explanation: row.explanation,
+    passageStableId: row.passageStableId,
   }
 }
 
@@ -320,6 +361,25 @@ export function publishExamCorpus(
       .orderBy(asc(examQuestions.id))
       .all()
     const questions: ExamQuestionAtVersion[] = live.map(toAtVersion)
+    // Freeze the passages the live questions read from, in author order, so a
+    // passage edited after this publish cannot change what the sitting read.
+    const passages: ExamPassageAtVersion[] = tx
+      .select()
+      .from(examPassages)
+      .where(and(eq(examPassages.profileId, profileId), isNull(examPassages.retiredAt)))
+      .orderBy(asc(examPassages.id))
+      .all()
+      .map((row) =>
+        toPassageAtVersion({
+          stableId: row.stableId,
+          title: row.title,
+          body: row.body,
+          language: row.language,
+          direction: row.direction,
+          footnotes: row.footnotes,
+          wordsPerMinute: row.wordsPerMinute,
+        }),
+      )
     const nextVersion = profile.version + 1
     const line = changelog.trim()
     tx.update(examProfiles)
@@ -333,11 +393,12 @@ export function publishExamCorpus(
         config: profile.config,
         hash: snapshotFor(profileId, nextVersion, profile.config, at).hash,
         questions,
+        passages,
         changelog: line,
         createdAt: at,
       })
       .run()
-    return { version: nextVersion, questions, changelog: line, createdAt: at }
+    return { version: nextVersion, questions, passages, changelog: line, createdAt: at }
   })
 }
 
@@ -352,6 +413,7 @@ export function getExamProfileVersionCorpus(
     .select({
       version: examProfileVersions.version,
       questions: examProfileVersions.questions,
+      passages: examProfileVersions.passages,
       changelog: examProfileVersions.changelog,
       createdAt: examProfileVersions.createdAt,
     })
@@ -364,6 +426,7 @@ export function getExamProfileVersionCorpus(
   return {
     version: row.version,
     questions: row.questions,
+    passages: row.passages ?? [],
     changelog: row.changelog,
     createdAt: row.createdAt,
   }

@@ -29,7 +29,7 @@ A recording holds a voice and often a place. These entries say how a recording i
   - [ ] The memory limit is stated.
 - **Test plan:** a chunk test, a crash test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[~]` `packages/core/src/sync-crypto.ts` has DEFAULT_PBKDF2_ITERATIONS at 210,000 and AES-256-GCM, and nothing else here exists.
+- **Baseline:** `[~]` microphone capture exists for dictation only: `navigator.mediaDevices.getUserMedia` at `apps/web/src/lib/stt-client.ts:89`, with the support guard at 85, feeding speech-to-text. That covers getting an audio stream in the web app; the entry adds encrypted chunked writing into the vault so no plain audio file is ever created. `packages/core/src/vault/voice.ts` is absent.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1133 Transcripts
@@ -57,7 +57,7 @@ A recording holds a voice and often a place. These entries say how a recording i
   - [ ] The wrong limit is stated.
 - **Test plan:** a network test, a delete test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no on-device transcription of a stored recording. `apps/web/src/lib/stt-client.ts` is a dictation client, not a transcript for a saved file.
 - **Arabic and RTL:** The transcript supports Arabic dialect choice.
 
 ### ENC-1134 Metadata on a recording
@@ -85,7 +85,7 @@ A recording holds a voice and often a place. These entries say how a recording i
   - [ ] The voice limit is stated.
 - **Test plan:** a field test, a location test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no metadata handling for audio.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1135 Playing a recording
@@ -113,7 +113,7 @@ A recording holds a voice and often a place. These entries say how a recording i
   - [ ] The sound limit is stated.
 - **Test plan:** a lock test, a title test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no playback of a stored recording and no decode-to-private-buffer path.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1136 Trimming and editing
@@ -141,7 +141,7 @@ A recording holds a voice and often a place. These entries say how a recording i
   - [ ] The voice limit is stated.
 - **Test plan:** an edit test, a confirm test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no audio editing.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1137 Recording other people
@@ -169,7 +169,7 @@ A recording holds a voice and often a place. These entries say how a recording i
   - [ ] The law limit is stated.
 - **Test plan:** a reminder test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no recording notice.
 - **Arabic and RTL:** The reminder is Arabic.
 
 ### ENC-1138 Sharing a recording
@@ -197,7 +197,7 @@ A recording holds a voice and often a place. These entries say how a recording i
   - [ ] The record limit is stated.
 - **Test plan:** a wrap test, a link test, a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no wrap-based sharing for audio. Sharing that exists is for notes, forms and pages.
 - **Arabic and RTL:** The screen text is Arabic.
 
 ### ENC-1139 What this cannot promise
@@ -227,5 +227,5 @@ A recording holds a voice and often a place. These entries say how a recording i
   - [ ] Arabic is reviewed.
 - **Test plan:** a copy review.
 - **Sources:** our design.
-- **Baseline:** `[ ]` nothing exists.
+- **Baseline:** `[ ]` nothing exists: no limits text for this area.
 - **Arabic and RTL:** The limits text is Arabic.
