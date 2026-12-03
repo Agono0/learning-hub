@@ -55,6 +55,7 @@ import type {
   ExamProfileConfig,
   PaperScore,
 } from '@learning-hub/core/exam-profiles'
+import type { DiacriticsPolicy as ExamDiacriticsPolicy } from '@learning-hub/core/exam-sim'
 import type { ExamPackState } from '@learning-hub/core/exam-packs'
 import type { AcademicPeriodDraft } from '@learning-hub/core/exam-dates'
 
@@ -132,6 +133,8 @@ export const decks = table(
      * start of the next session. Off by default.
      */
     delayedFeedback: integer('delayed_feedback', { mode: 'boolean' }).notNull().default(false),
+    // The preset this deck follows, or null when it carries its own values (RSD-001).
+    presetId: integer('preset_id'),
     /** Optional per-deck 21-parameter FSRS-6 weight vector; null inherits global weights. */
     fsrsWeights: text('fsrs_weights', { mode: 'json' }).$type<number[]>(),
     /** Deck options (spec 10, migration 094). See core deck-options for each rule. */
@@ -177,6 +180,26 @@ export const savedSelections = table(
   },
   (t) => [uniqueIndex('saved_selections_name_idx').on(t.name)],
 )
+
+/**
+ * A named set of deck options a deck can point at (spec 10.101 RSD-001, DKC-002). One row is the
+ * default, seeded by migration 456; a deck that points at a preset follows its later edits.
+ */
+export const deckPresets = table('deck_presets', {
+  id: integer('id').primaryKey({ autoIncrement: true }),
+  name: text('name').notNull(),
+  isDefault: integer('is_default', { mode: 'boolean' }).notNull().default(false),
+  maxReviewsPerDay: integer('max_reviews_per_day'),
+  newCardsIgnoreReviewCap: integer('new_cards_ignore_review_cap', { mode: 'boolean' })
+    .notNull()
+    .default(false),
+  maxIntervalDays: integer('max_interval_days'),
+  newCardOrder: text('new_card_order').notNull().default('added'),
+  siblingHoldDays: integer('sibling_hold_days').notNull().default(1),
+  easyWeekdays: integer('easy_weekdays').notNull().default(0),
+  createdAt: text('created_at').notNull(),
+  updatedAt: text('updated_at').notNull(),
+})
 
 /**
  * What a card used to say (spec 10.106 CVH-001): the content an edit replaced, its format, who
@@ -2135,12 +2158,17 @@ export const quickCaptures = table(
     folder: text('folder'),
     /** Capture organize (migration 524): set by the bulk archive of stale captures; null = in the inbox. */
     archivedAt: text('archived_at'),
+    /** Offline capture outbox (migration 379): the idempotency key a client sends so a retry stores the capture once. Null for captures made without one. */
+    clientId: text('client_id'),
     /** Auto tags (migration 328): which of `tags` a pattern added (shown marked auto). Nullable, no NOT NULL, so an older device's merged row does not fail. */
     autoTags: text('auto_tags', { mode: 'json' }).$type<string[]>(),
     /** Auto tags (migration 328): tags the person removed from this capture, which no pattern adds back. */
     removedTags: text('removed_tags', { mode: 'json' }).$type<string[]>(),
   },
-  (t) => [index('quick_captures_processed_idx').on(t.processed)],
+  (t) => [
+    index('quick_captures_processed_idx').on(t.processed),
+    index('quick_captures_client_idx').on(t.clientId),
+  ],
 )
 
 export const cardEmbeddings = table(
@@ -4438,8 +4466,18 @@ export const forms = table(
     opensAt: text('opens_at'),
     opensAtTz: text('opens_at_tz'),
     closesAt: text('closes_at'),
+    /** A stated window per attempt (TMF-001, spec 14.127), in whole minutes.
+     * Null means an untimed form. The attempt copies it at start, so
+     * changing this never moves the finish line of a running attempt. */
+    timeLimitMinutes: integer('time_limit_minutes'),
     maxResponses: integer('max_responses'),
     closedReason: text('closed_reason').$type<'switch' | 'date' | 'count'>(),
+    /** ORP-001 (spec 14.118): off, one per account, or one per verified
+     * address. A form property, so every surface is held to the same limit. */
+    oneResponsePer: text('one_response_per')
+      .$type<'off' | 'account' | 'email'>()
+      .notNull()
+      .default('off'),
     settings: text('settings', { mode: 'json' }).$type<Record<string, unknown>>().notNull(),
     createdAt: text('created_at').notNull(),
     updatedAt: text('updated_at').notNull(),
@@ -4451,6 +4489,25 @@ export const forms = table(
   ],
 )
 export type FormRow = typeof forms.$inferSelect
+
+/**
+ * Who answered, for the one-response-per-respondent limit (ORP-001). The key is
+ * a hash of the normalized identity, never the address itself: a leaked table
+ * must not be a list of who answered what (RRM's stance). No IP, no
+ * fingerprint, no user agent, because the metadata stance refuses them.
+ */
+export const formResponseIdentities = table(
+  'form_response_identities',
+  {
+    formId: text('form_id').notNull(),
+    /** sha256 of `<mode>:<normalized identity>`. */
+    identityKey: text('identity_key').notNull(),
+    responseId: text('response_id').notNull(),
+    createdAt: text('created_at').notNull(),
+  },
+  (t) => [index('form_response_identities_key_idx').on(t.formId, t.identityKey)],
+)
+export type FormResponseIdentityRow = typeof formResponseIdentities.$inferSelect
 
 /**
  * Form fields (FFM-002): one per mapped property, with the form's own
@@ -4633,6 +4690,12 @@ export const formSubmissions = table(
     submitterAccountId: text('submitter_account_id'),
     editedAt: text('edited_at'),
     editPrevious: text('edit_previous', { mode: 'json' }).$type<Record<string, unknown> | null>(),
+    /** TMF-001 rule 4: when the attempt's clock started, and whether the person
+     * or the clock sent this response. Stored, never inferred later, so the
+     * inbox can tell an expired response from a deliberate one. */
+    startedAt: text('started_at'),
+    submittedBy: text('submitted_by').$type<'person' | 'timeout'>(),
+    extensionMinutes: integer('extension_minutes'),
     createdAt: text('created_at').notNull(),
   },
   (t) => [
@@ -4641,6 +4704,28 @@ export const formSubmissions = table(
   ],
 )
 export type FormSubmissionRow = typeof formSubmissions.$inferSelect
+
+/**
+ * Attempts on a timed form (TMF-001, spec 14.127). One row per respondent's
+ * run: the token hash (never the token), the minutes granted at start, any
+ * extension, and when it was submitted. The clock is server state, so a
+ * refresh or a second tab finds the same start and buys no time.
+ */
+export const formAttempts = table(
+  'form_attempts',
+  {
+    tokenHash: text('token_hash').primaryKey(),
+    formId: text('form_id')
+      .notNull()
+      .references(() => forms.id),
+    startedAt: text('started_at').notNull(),
+    minutes: integer('minutes').notNull(),
+    extensionMinutes: integer('extension_minutes').notNull().default(0),
+    submittedAt: text('submitted_at'),
+  },
+  (t) => [index('form_attempts_form_idx').on(t.formId, t.startedAt)],
+)
+export type FormAttemptRow = typeof formAttempts.$inferSelect
 
 /**
  * Deletion requests (FRS-006 rule 10): a submitter cannot delete their own
@@ -4923,6 +5008,66 @@ export const commentMentions = table(
 )
 export type CommentMentionRow = typeof commentMentions.$inferSelect
 
+/** One approval rule per page (spec 09 COL-038). */
+export const reviewRules = table(
+  'review_rules',
+  {
+    id: text('id').primaryKey(),
+    pageId: text('page_id')
+      .notNull()
+      .references(() => workspacePages.id),
+    requiredApprovals: integer('required_approvals').notNull(),
+    /** JSON array of reviewer ids. */
+    reviewerIds: text('reviewer_ids').notNull(),
+    selfApproval: integer('self_approval').notNull().default(0),
+    createdBy: text('created_by').notNull(),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [index('review_rules_page_idx').on(t.pageId)],
+)
+
+export type ReviewRuleRow = typeof reviewRules.$inferSelect
+
+/** One decision on one page version (spec 09 COL-038). */
+export const reviewApprovals = table(
+  'review_approvals',
+  {
+    id: text('id').primaryKey(),
+    ruleId: text('rule_id')
+      .notNull()
+      .references(() => reviewRules.id),
+    pageId: text('page_id')
+      .notNull()
+      .references(() => workspacePages.id),
+    versionHash: text('version_hash').notNull(),
+    reviewerId: text('reviewer_id').notNull(),
+    /** approved or rejected. */
+    decision: text('decision').notNull(),
+    comment: text('comment'),
+    createdAt: integer('created_at').notNull(),
+  },
+  (t) => [
+    index('review_approvals_page_idx').on(t.pageId, t.versionHash),
+    index('review_approvals_rule_idx').on(t.ruleId, t.reviewerId),
+  ],
+)
+
+export type ReviewApprovalRow = typeof reviewApprovals.$inferSelect
+/** One collaboration digest that went out (spec 09 COL-039). */
+export const digestRuns = table(
+  'digest_runs',
+  {
+    id: text('id').primaryKey(),
+    userId: text('user_id').notNull(),
+    periodStart: integer('period_start').notNull(),
+    periodEnd: integer('period_end').notNull(),
+    eventCount: integer('event_count').notNull(),
+    sentAt: integer('sent_at').notNull(),
+  },
+  (t) => [index('digest_runs_user_idx').on(t.userId, t.periodEnd)],
+)
+
+export type DigestRunRow = typeof digestRuns.$inferSelect
 /** A reader's mark on a thread: the newest activity they have seen (spec 09 COL-029). */
 export const commentInboxState = table(
   'comment_inbox_state',
@@ -8058,6 +8203,8 @@ export const examAttempts = table(
     startedAt: text('started_at').notNull(),
     endsAt: text('ends_at').notNull(),
     submittedAt: text('submitted_at'),
+    /** The diacritics policy the sitting was graded under; null for sittings closed before it was stored. */
+    diacriticsPolicy: text('diacritics_policy').$type<ExamDiacriticsPolicy>(),
     score: text('score', { mode: 'json' }).$type<PaperScore | null>(),
     passed: integer('passed', { mode: 'boolean' }),
     bandNameEn: text('band_name_en'),
@@ -9203,6 +9350,52 @@ export const bookmarks = table(
 export type BookmarkRow = typeof bookmarks.$inferSelect
 
 /**
+ * Study sessions (migration 325, PLN-132). One row per sitting. `blockId` is the planner block it
+ * started from (no foreign key, blocks live in another lane), null for a queue or unlinked start.
+ * `minutes` is tracked work time only, breaks never count. `corrected` marks a time correction.
+ * Soft delete through `deletedAt` so the audit rows stay readable. Device-local (sync.ts SKIP_TABLES).
+ */
+export const studySessions = table(
+  'study_sessions',
+  {
+    id: text('id').primaryKey(),
+    blockId: text('block_id'),
+    courseId: integer('course_id'),
+    deckId: integer('deck_id'),
+    startedAt: text('started_at').notNull(),
+    endedAt: text('ended_at'),
+    plannedMinutes: integer('planned_minutes').notNull().default(0),
+    minutes: integer('minutes').notNull().default(0),
+    cardsDone: integer('cards_done').notNull().default(0),
+    intervalCount: integer('interval_count').notNull().default(0),
+    corrected: integer('corrected', { mode: 'boolean' }).notNull().default(false),
+    createdAt: text('created_at').notNull(),
+    deletedAt: text('deleted_at'),
+  },
+  (t) => [
+    index('study_sessions_started_idx').on(t.startedAt),
+    index('study_sessions_block_idx').on(t.blockId),
+  ],
+)
+export type StudySessionRow = typeof studySessions.$inferSelect
+
+/** Audit row for a study time correction (migration 326, PLN-133). Append-only. Device-local. */
+export const studySessionEdits = table(
+  'study_session_edits',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    sessionId: text('session_id').notNull(),
+    beforeJson: text('before_json').notNull(),
+    afterJson: text('after_json').notNull(),
+    reason: text('reason').notNull(),
+    note: text('note').notNull().default(''),
+    at: text('at').notNull(),
+  },
+  (t) => [index('study_session_edits_session_idx').on(t.sessionId)],
+)
+export type StudySessionEditRow = typeof studySessionEdits.$inferSelect
+
+/**
  * Course import runs (migration 349, spec 20.6 LMS-070): one row per confirmed bundle import.
  * It records which manifest was read, which course it became, how many units and lessons were
  * created, how many files the manifest did not name, the bundle's size and who confirmed it. The
@@ -9550,6 +9743,17 @@ export const sitePages = table(
     verifiedAt: integer('verified_at'),
     verifiedBy: text('verified_by'),
     reviewIntervalDays: integer('review_interval_days').notNull().default(180),
+    /** MSL-001 (spec 14.121): the page's one language. Empty until the owner
+     * declares the site's languages; a bilingual page is two pages linked as
+     * counterparts, never one half-and-half page. */
+    language: text('language').notNull().default(''),
+    /** The page in another language that answers the same question. */
+    counterpartPageId: text('counterpart_page_id'),
+    /** MSL-002: a photo page or a map needs no translation, so it leaves the
+     * owner's gap list instead of nagging there forever. */
+    noTranslationNeeded: integer('no_translation_needed', { mode: 'boolean' })
+      .notNull()
+      .default(false),
   },
   (t) => [primaryKey({ columns: [t.siteId, t.pageId] })],
 )
@@ -10140,3 +10344,62 @@ export const srlSessions = table(
   (t) => [index('srl_sessions_owner_started_idx').on(t.ownerId, t.startedAt)],
 )
 export type SrlSessionRow = typeof srlSessions.$inferSelect
+// ==== lane L26 / spec 26 discovery additions (append-only region) ===============
+// Kept at the tail on purpose: additive only, no edits above this line, so a
+// forward merge of main never conflicts with other lanes' schema work.
+/**
+ * Discovered peers (migration 421, spec 26 DISC-001/DISC-005): one row per service instance seen
+ * on the local network. A row is a candidate and nothing more: it never proves identity and never
+ * authorizes a session (DISC-073 rule 3). Device-local: what this device can see on its own
+ * network says nothing about another device's network, so the table is on the sync skip list.
+ */
+export const discoveredPeers = table(
+  'discovered_peers',
+  {
+    id: integer('id').primaryKey({ autoIncrement: true }),
+    /** The service instance label, as advertised. Renames create a new instance name. */
+    instanceName: text('instance_name').notNull(),
+    /** The DNS-SD service type, e.g. `_learninghub-sync._tcp` (DISC-008). */
+    serviceType: text('service_type').notNull(),
+    /** The transport that saw the peer, e.g. `lan`. */
+    transport: text('transport').notNull(),
+    /** Resolved host name, absent until an SRV record arrives. */
+    host: text('host'),
+    /** Resolved port, absent until an SRV record arrives. */
+    port: integer('port'),
+    /** The TXT record as a JSON object of key/value strings; no content ever goes here. */
+    txt: text('txt').notNull().default('{}'),
+    /** First sighting, epoch ms. */
+    firstSeen: integer('first_seen').notNull(),
+    /** Last live response, epoch ms; a cache read never moves it (DISC-005 rule 5). */
+    lastSeen: integer('last_seen').notNull(),
+    /** found on a PTR, resolved on SRV and TXT, lost on expiry or goodbye (DISC-005). */
+    state: text('state').$type<'found' | 'resolved' | 'lost'>().notNull().default('found'),
+  },
+  (t) => [
+    uniqueIndex('discovered_peers_instance_uq').on(t.serviceType, t.instanceName),
+    index('discovered_peers_last_seen_idx').on(t.lastSeen),
+  ],
+)
+export type DiscoveredPeerRow = typeof discoveredPeers.$inferSelect
+
+/**
+ * This device's discovery identity (migration 422, spec 26 DISC-003/DISC-007/DISC-008): one row per
+ * install, and its absence means the default name has never been stored. `device_id` is the opaque
+ * stable id hash advertised as `did`, never a serial or MAC (DISC-008 rule 5); a rename changes the
+ * display name and the conflict suffix and leaves `device_id` alone (DISC-003 rule 7).
+ */
+export const peerIdentity = table('peer_identity', {
+  id: text('id').primaryKey().default('default'),
+  /** Opaque stable device id hash (hex). Survives every rename; a reinstall rotates it. */
+  deviceId: text('device_id').notNull(),
+  /** The name advertised and shown on peers (DISC-007); validated in core before it is saved. */
+  displayName: text('display_name').notNull(),
+  /** 0 for the name as chosen, N for the Nth conflict suffix granted (DISC-003). */
+  nameConflictSuffix: integer('name_conflict_suffix').notNull().default(0),
+  updatedAt: text('updated_at')
+    .notNull()
+    .$defaultFn(() => new Date().toISOString()),
+})
+export type PeerIdentityRow = typeof peerIdentity.$inferSelect
+// ==== end lane L26 / spec 26 discovery additions ===============================

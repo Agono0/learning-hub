@@ -84,6 +84,24 @@ export const en: Record<string, string> = {
   'comments.inbox.comments': '{count} comments',
   'comments.inbox.load-more': 'Load more',
   'comments.inbox.failed': 'The inbox did not load. Try again.',
+  'notif.digest.title': 'Collaboration digest',
+  'notif.digest.description':
+    'One summary of mentions, replies and resolutions on your pages, instead of a ping for each.',
+  'notif.digest.frequency': 'How often',
+  'notif.digest.off': 'Off',
+  'notif.digest.hourly': 'Every hour',
+  'notif.digest.daily': 'Once a day',
+  'notif.digest.hour': 'Arrives at',
+  'notif.digest.sendNow': 'Send now',
+  'notif.digest.next': 'Next digest: {when}',
+  'notif.digest.nextNone': 'No digest is scheduled.',
+  'notif.digest.last': 'Last sent {when}',
+  'notif.digest.held': 'On hold',
+  'notif.digest.heldWhy':
+    'Quiet hours, Do not disturb or the master switch are holding the digest. It goes out when they end.',
+  'notif.digest.nothingSent': 'Nothing was waiting, so no digest went out.',
+  'notif.digest.preview': 'Waiting for the next digest ({count})',
+  'notif.digest.empty': 'Nothing is waiting for the next digest.',
 }
 
 export const ar: Record<string, string> = {
@@ -165,4 +183,21 @@ export const ar: Record<string, string> = {
   'comments.inbox.comments': '{count} تعليقات',
   'comments.inbox.load-more': 'تحميل المزيد',
   'comments.inbox.failed': 'لم يُحمَّل البريد. حاول مجددًا.',
+  'notif.digest.title': 'ملخص التعاون',
+  'notif.digest.description': 'ملخص واحد للإشارات والردود والحلول على صفحاتك بدل تنبيه لكل واحد.',
+  'notif.digest.frequency': 'عدد المرات',
+  'notif.digest.off': 'متوقف',
+  'notif.digest.hourly': 'كل ساعة',
+  'notif.digest.daily': 'مرة في اليوم',
+  'notif.digest.hour': 'يصل الساعة',
+  'notif.digest.sendNow': 'أرسل الآن',
+  'notif.digest.next': 'الملخص التالي: {when}',
+  'notif.digest.nextNone': 'لا يوجد ملخص مجدول.',
+  'notif.digest.last': 'آخر إرسال {when}',
+  'notif.digest.held': 'معلّق',
+  'notif.digest.heldWhy':
+    'ساعات الهدوء أو عدم الإزعاج أو المفتاح الرئيسي تمنع الملخص. سيصل عندما تنتهي.',
+  'notif.digest.nothingSent': 'لم يكن هناك شيء بانتظارك، فلم يُرسل ملخص.',
+  'notif.digest.preview': 'بانتظار الملخص التالي ({count})',
+  'notif.digest.empty': 'لا شيء بانتظار الملخص التالي.',
 }

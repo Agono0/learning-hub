@@ -15,6 +15,7 @@
 import { countSubmissions, getFormByPublicId, listFormFields } from '@learning-hub/db'
 import {
   UPLOAD_DEFAULTS,
+  platformMarkState,
   estimateForWelcome,
   formatOpeningMoment,
   formPhase,
@@ -42,6 +43,11 @@ export const GET = withRoute(async (req: Request) => {
     timezone?: string
     collectsSensitiveData?: boolean
     uploads?: UploadRules
+    /** PMK-001's per-workspace switch. The workspace settings row does not
+     * exist yet, so the flag rides the form settings until it lands; the state
+     * itself is decided by `platformMarkState`, which is the one place the
+     * plan gate is read. */
+    hidePlatformMark?: boolean
     properties?: { id: string; config?: { options?: { id: string; label: string }[] } }[]
   }
   const language = settings.language ?? 'en'
@@ -97,6 +103,9 @@ export const GET = withRoute(async (req: Request) => {
       language,
       consentText: settings.consentText ?? '',
       sensitiveDataWarning: settings.collectsSensitiveData === true,
+      // TMF-001 rule 1: the window is disclosed before anyone starts, so the
+      // page needs it with the rest of the definition. Null means untimed.
+      timeLimitMinutes: form.timeLimitMinutes ?? null,
       fields,
       // WSC-001: the welcome screen travels with the definition only when the
       // respondent should see it (a resumed response and an empty screen skip
@@ -111,6 +120,14 @@ export const GET = withRoute(async (req: Request) => {
         language: settings.language ?? 'en',
         closesAt: form.closesAt,
         roomForBoth: true,
+      }),
+      // PMK-001: free-plan pages carry the credit line, and the page is told
+      // whether it shows and whether this workspace may hide it at all. No
+      // stored plan exists yet, so the resolver answers for the free plan,
+      // which is also ENT-002 rule 8's default for an unknown plan.
+      platformMark: platformMarkState({
+        planId: 'free',
+        hideMark: settings.hidePlatformMark === true,
       }),
       // FFM-006 rule 1: the per-file and per-submission limits and the
       // accepted types are shown before upload. The daily storage cap is

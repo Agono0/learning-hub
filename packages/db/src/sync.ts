@@ -105,6 +105,9 @@ export const SKIP_TABLES = new Set([
   'capture_rule_log',
   // Capture merge audit (migration 523): note ids are remapped per device, so a merge's undo is device-local.
   'capture_merges',
+  // Study sessions and their correction audit (lane L6, migrations 325 and 326): per-device sittings, like the practice studio.
+  'study_sessions',
+  'study_session_edits',
   // Automations, webhooks and API keys (lane L7): server-local, and secrets never sync.
   'automation_rules',
   'automation_runs',
@@ -378,7 +381,10 @@ export function computeRecordNaturalKey(
     case 'mastery':
       return `skill:${str(row['skill_id'])}`
     case 'lesson_progress':
-      return `lesson:${str(row['lesson_id'])}`
+      // A completion belongs to a learner. Keyed on the lesson alone, two learners' rows on
+      // different devices collapsed onto one synced row: whichever synced last overwrote the
+      // other learner's completion.
+      return `lesson:${str(row['lesson_id'])}:learner:${str(row['user_id'])}`
     case 'course_project_stages':
       return `course:${str(row['course_id'])}:proj:${str(row['project_slug'])}:stage:${str(row['stage_slug'])}`
     case 'certificates':
@@ -920,8 +926,27 @@ export async function mergeBackup(
         name: string
         type: string
         pk: number
+        notnull: number
+        dflt_value: string | null
       }[]
       const columns = tableInfo.map((c) => c.name)
+      // A backup written before a column existed cannot carry it. When that column is NOT NULL the
+      // insert dies on the constraint (decks.exportable was the first to bite), so the merge fills
+      // the column's own default, and a type-appropriate empty value when it has none.
+      const columnDefaults = new Map<string, unknown>()
+      for (const c of tableInfo) {
+        if (c.dflt_value !== null && c.dflt_value !== undefined) {
+          const unquoted = String(c.dflt_value).replace(/^'(.*)'$/s, '$1')
+          columnDefaults.set(
+            c.name,
+            /^(INT|REAL|NUM|BOOL)/i.test(c.type) && Number.isFinite(Number(unquoted))
+              ? Number(unquoted)
+              : unquoted,
+          )
+        } else if (c.notnull) {
+          columnDefaults.set(c.name, /^(INT|REAL|NUM|BOOL)/i.test(c.type) ? 0 : '')
+        }
+      }
       const columnSet = new Set(columns)
       const pkCols = tableInfo.filter((c) => c.pk > 0)
       const singleIntPk =
@@ -1152,6 +1177,9 @@ export async function mergeBackup(
       for (const rawInc of incomingRows) {
         // 1. Remap foreign keys using parent idMaps
         const remapped: Record<string, unknown> = { ...rawInc }
+        for (const [col, value] of columnDefaults) {
+          if (remapped[col] === undefined) remapped[col] = value
+        }
         let missingParent = false
         for (const fk of fks) {
           const val = remapped[fk.fromCol]

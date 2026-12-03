@@ -40,6 +40,19 @@ Rules that keep it safe:
 - An unknown file at the repo root counts as a global change and runs everything.
 - A missing or unusable diff base runs everything.
 
+## Checks that hold the docs and the suite to their word
+
+The `static` job also runs these checks that are cheap and catch drift:
+
+- `npm run check:spec` (`scripts/check-spec-honesty.mjs`): every spec entry id is
+  defined once across the whole spec tree, a folder README that states its file
+  and entry counts states the real ones, and a pinned commit is sha-shaped.
+- `npm run check:tests` (`scripts/check-test-hygiene.mjs`): a quarantined test has
+  an owner, a reason and a deadline that has not passed, and no fixture carries a
+  real mail provider address. It also prints, without failing, the files that use
+  the real clock or `Math.random`.
+- `npm run check:tooling`: the unit tests for those scripts.
+
 ## The gate
 
 `gate` ("Typecheck, lint, test, e2e, build") always runs. A job the planner
@@ -115,7 +128,10 @@ not build the apps and it does not trigger any release.
 - Next.js build cache: PRs restore the cache main saved, only main saves. One
   entry per main build instead of one per PR commit, so the 10 GB repo cache
   stops evicting the Rust and Gradle caches.
-- Rust (`native-check.yml`) and Gradle (`native.yml`): unchanged.
+- Rust: `native-check.yml` runs `cargo test --lib` on a push to main that touches `apps/native`,
+  `packages`, the tauri scripts, `apps/web/next.config.ts` or the package files, and on manual
+  dispatch. Path filtered, so a main push that touches none of those pays nothing.
+- Gradle (`native.yml`): unchanged.
 
 ## Cost knobs
 

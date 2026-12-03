@@ -122,6 +122,11 @@ export const MOTION_SURFACES = {
     purpose: 'static',
     note: 'The reviews a card has had. A record to read, and animating it would make it look live.',
   },
+  'decks.presets': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'Scheduling options and a reset preview must be read before a change is confirmed.',
+  },
   'decks.dailyGoal': {
     archetype: 'static',
     purpose: 'static',
@@ -156,6 +161,11 @@ export const MOTION_SURFACES = {
     archetype: 'static',
     purpose: 'static',
     note: 'Dense data grid. Only a removed row may collapse.',
+  },
+  'forms.timed-countdown': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'A countdown is read at a glance and must never move: the number updates in place with no pulse, no sweep and no colour until the final minute, when a single static warning appears.',
   },
   'exam.in-progress': {
     archetype: 'static',
@@ -208,6 +218,11 @@ export const MOTION_SURFACES = {
     archetype: 'press',
     purpose: 'confirm interaction',
     note: 'The phone "All sections" sheet list: rows are already inside a drawer transition, so the list itself stays still and only confirms a tap.',
+  },
+  'study.timer': {
+    archetype: 'static',
+    purpose: 'static',
+    note: 'The study timer counts down while you work: nothing around it moves.',
   },
   'forms.publish-bar': {
     archetype: 'press',

@@ -5,7 +5,7 @@ import { queryId, queryLimit } from '@/lib/query-params'
 import { z } from 'zod'
 import {
   captureRulesRepo,
-  createQuickCapture,
+  createQuickCaptureOnce,
   deleteQuickCapture,
   listQuickCaptures,
   markQuickCaptureProcessed,
@@ -18,6 +18,8 @@ const captureSchema = z.object({
   sourceUrl: z.string().url().optional().or(z.literal('')),
   sourceTitle: z.string().optional(),
   tags: z.array(z.string()).optional(),
+  /** Idempotency key from the offline outbox; a repeat returns the stored capture. */
+  clientId: z.string().min(1).max(80).optional(),
 })
 
 const updateCaptureSchema = z.object({
@@ -41,12 +43,15 @@ export const GET = withRoute(async (req: Request) => {
 export const POST = withRoute(async (req: Request) => {
   requirePrincipal(req)
   const body = await readJson(req, captureSchema)
-  const capture = createQuickCapture({
+  const clientId = body.clientId ?? req.headers.get('x-client-id')?.slice(0, 80) ?? null
+  const { capture, duplicate } = createQuickCaptureOnce({
     text: body.text,
     sourceUrl: body.sourceUrl || null,
     sourceTitle: body.sourceTitle || null,
     tags: body.tags || [],
+    clientId,
   })
+  if (duplicate) return Response.json({ ok: true, capture, duplicate: true })
 
   // Inbox rules (RLS-001): file the new capture before anyone sees it. A rule failure must not
   // lose the capture, so a throw here is logged and the capture stays unfilled.

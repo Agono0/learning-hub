@@ -59,6 +59,36 @@ export const en: Record<string, string> = {
   'devices.pair.error.mismatch':
     'The fingerprint did not match what the other device announced. Nothing was paired.',
   'devices.pair.error.generic': 'Pairing failed. Nothing was paired.',
+  'devices.discovery.title': 'Nearby devices',
+  'devices.discovery.note':
+    'Discovery looks on this network only. A device that shows up here is a candidate: it is not paired, and it cannot sync until you pair it.',
+  'devices.discovery.toggle.label': 'Discovery',
+  'devices.discovery.toggle.description': 'Scan this network and let nearby installs see this device.',
+  'devices.discovery.status.idle': 'Discovery is off.',
+  'devices.discovery.status.scanning': 'Scanning this network.',
+  'devices.discovery.status.found': 'Found a device on this network.',
+  'devices.discovery.status.empty': 'No device answered. Check that the other device has discovery on.',
+  'devices.discovery.status.error':
+    'Discovery could not start on this connection. It needs Wi-Fi or Ethernet.',
+  'devices.discovery.status.denied': 'This device has not allowed local network access.',
+  'devices.discovery.peers.title': 'Seen on this network',
+  'devices.discovery.peers.empty.title': 'No devices seen yet',
+  'devices.discovery.peers.empty.body': 'Turn discovery on to look for nearby installs.',
+  'devices.discovery.peers.empty.scanning':
+    'Scanning. A device can take a few seconds to answer.',
+  'devices.discovery.peer.address': 'Address',
+  'devices.discovery.peer.unresolved': 'Not resolved yet',
+  'devices.discovery.peer.lastSeen': 'Last seen',
+  'devices.discovery.peer.ambiguous': 'Two devices claim this name',
+  'devices.discovery.session.title': 'Local session',
+  'devices.discovery.session.body':
+    'While a session is open, paired devices on this network can sync with this one. It ends when you stop it or close the app.',
+  'devices.discovery.session.start': 'Start a local session',
+  'devices.discovery.session.stop': 'Stop session',
+  'devices.discovery.session.address': 'Session address',
+  'devices.discovery.session.failed': 'Could not start a local session. Nothing was left open.',
+  'devices.discovery.unavailable':
+    'Local discovery needs the desktop app on this device. The web version has no network bridge to scan with.',
 }
 
 export const ar: Record<string, string> = {
@@ -115,4 +145,32 @@ export const ar: Record<string, string> = {
   'devices.pair.error.expired': 'انتهى هذا الاقتران أو أُلغي. ابدأ من جديد.',
   'devices.pair.error.mismatch': 'لم تطابق البصمة ما أعلنه الجهاز الآخر. لم يتم أي اقتران.',
   'devices.pair.error.generic': 'فشل الاقتران. لم يتم أي اقتران.',
+  'devices.discovery.title': 'الأجهزة القريبة',
+  'devices.discovery.note':
+    'البحث يعمل على هذه الشبكة فقط. الجهاز الذي يظهر هنا مرشح: ليس مقترناً ولا يستطيع المزامنة حتى تقترن به.',
+  'devices.discovery.toggle.label': 'البحث عن الأجهزة',
+  'devices.discovery.toggle.description': 'افحص هذه الشبكة واسمح للنسخ القريبة برؤية هذا الجهاز.',
+  'devices.discovery.status.idle': 'البحث عن الأجهزة متوقف.',
+  'devices.discovery.status.scanning': 'جارٍ فحص هذه الشبكة.',
+  'devices.discovery.status.found': 'وُجد جهاز على هذه الشبكة.',
+  'devices.discovery.status.empty': 'لم يستجب أي جهاز. تأكد من أن البحث مفعّل على الجهاز الآخر.',
+  'devices.discovery.status.error': 'تعذر بدء البحث على هذا الاتصال. يحتاج Wi-Fi أو Ethernet.',
+  'devices.discovery.status.denied': 'هذا الجهاز لم يسمح بالوصول إلى الشبكة المحلية.',
+  'devices.discovery.peers.title': 'ظهرت على هذه الشبكة',
+  'devices.discovery.peers.empty.title': 'لم يظهر أي جهاز بعد',
+  'devices.discovery.peers.empty.body': 'فعّل البحث للعثور على النسخ القريبة.',
+  'devices.discovery.peers.empty.scanning': 'جارٍ الفحص. قد يحتاج الجهاز بضع ثوانٍ ليجيب.',
+  'devices.discovery.peer.address': 'العنوان',
+  'devices.discovery.peer.unresolved': 'لم يُحدد بعد',
+  'devices.discovery.peer.lastSeen': 'آخر ظهور',
+  'devices.discovery.peer.ambiguous': 'جهازان يدّعيان هذا الاسم',
+  'devices.discovery.session.title': 'جلسة محلية',
+  'devices.discovery.session.body':
+    'ما دامت الجلسة مفتوحة تستطيع الأجهزة المقترنة على هذه الشبكة المزامنة مع هذا الجهاز. تنتهي عند إيقافها أو إغلاق التطبيق.',
+  'devices.discovery.session.start': 'بدء جلسة محلية',
+  'devices.discovery.session.stop': 'إيقاف الجلسة',
+  'devices.discovery.session.address': 'عنوان الجلسة',
+  'devices.discovery.session.failed': 'تعذر بدء جلسة محلية. لم يبق شيء مفتوحاً.',
+  'devices.discovery.unavailable':
+    'البحث المحلي يحتاج تطبيق سطح المكتب على هذا الجهاز. نسخة الويب لا تملك جسر شبكة تفحص به.',
 }

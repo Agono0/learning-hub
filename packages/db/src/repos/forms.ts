@@ -8,7 +8,12 @@
  * stores outcomes and never re-implements a rule.
  */
 import { and, asc, desc, eq, gt, gte, inArray, isNull, lte, lt, notInArray, sql } from 'drizzle-orm'
-import { planRestore, selectBurst, type VersionDefinition } from '@learning-hub/core/forms'
+import {
+  planRestore,
+  readRatingAnswer,
+  selectBurst,
+  type VersionDefinition,
+} from '@learning-hub/core/forms'
 import { randomBytes, createHash } from 'node:crypto'
 import type { CellValue } from '@learning-hub/core/databases/index'
 import { getDb, type LearningHubDB } from '../index'
@@ -16,6 +21,7 @@ import { createStoredDatabaseRow } from './database-rows'
 import {
   databases,
   formAbuseEvents,
+  formAttempts,
   formAuditLog,
   formUploadBlobs,
   formUploads,
@@ -24,9 +30,11 @@ import {
   formFields,
   formSubmissionKeys,
   formSubmissions,
+  formResponseIdentities,
   formSubmissionTokens,
   formVersions,
   forms,
+  type FormAttemptRow,
   type FormDeletionRequestRow,
   type FormFieldRow,
   type FormRow,
@@ -123,7 +131,9 @@ export function updateForm(
       | 'opensAtTz'
       | 'closesAt'
       | 'maxResponses'
+      | 'timeLimitMinutes'
       | 'closedReason'
+      | 'oneResponsePer'
       | 'settings'
     >
   >,
@@ -335,6 +345,11 @@ export interface SubmitInput {
    * caller; stored hashed (rule 9). Undefined for draft-driven submits
    * (rule 8). */
   idempotencyKey?: string
+  /** TMF-001 rule 4: a timed attempt's start, how the response was sent, and
+   * any extension granted. Null on an untimed form, which is most of them. */
+  startedAt?: string | null
+  submittedBy?: 'person' | 'timeout' | null
+  extensionMinutes?: number | null
 }
 
 export type SubmitOutcome =
@@ -401,6 +416,9 @@ function insertSubmission(input: SubmitInput, now: string, db: LearningHubDB): F
     submitterAccountId: input.submitterAccountId ?? null,
     editedAt: null,
     editPrevious: null,
+    startedAt: input.startedAt ?? null,
+    submittedBy: input.submittedBy ?? null,
+    extensionMinutes: input.extensionMinutes ?? null,
     createdAt: now,
   }
   db.insert(formSubmissions).values(row).run()
@@ -649,7 +667,10 @@ export function mirrorSubmissionToDatabase(
         if (!title && typeof value === 'string') title = value
         continue
       }
-      cells[field.propertyId] = value as CellValue
+      // RSF-001 rule 4: a rating answer carries its scale, but the database
+      // column holds the point itself, so the row reads as a number.
+      const rating = readRatingAnswer(value)
+      cells[field.propertyId] = (rating ? rating.rating : value) as CellValue
     }
     const row = createStoredDatabaseRow(
       databaseId,
@@ -1040,4 +1061,117 @@ export function listNewResponsesSince(
     groups.set(r.formId, g)
   }
   return [...groups.values()]
+}
+
+// ─── One response per respondent (ORP-001, spec 14.118) ───────────────────
+
+/** The response this identity already made on this form, or null. The key is
+ * the hash the caller built (`identityKey` in core), never the address. */
+export function findResponseByIdentity(
+  formId: string,
+  identityKey: string,
+  db: LearningHubDB = getDb(),
+): string | null {
+  const row = db
+    .select({ responseId: formResponseIdentities.responseId })
+    .from(formResponseIdentities)
+    .where(
+      and(
+        eq(formResponseIdentities.formId, formId),
+        eq(formResponseIdentities.identityKey, identityKey),
+      ),
+    )
+    .get()
+  return row?.responseId ?? null
+}
+
+/** Remember who answered, so the second attempt is refused. Written after the
+ * response row exists: a refused or failed submit records nothing. */
+export function recordResponseIdentity(
+  formId: string,
+  identityKey: string,
+  responseId: string,
+  db: LearningHubDB = getDb(),
+): void {
+  db.insert(formResponseIdentities)
+    .values({ formId, identityKey, responseId, createdAt: nowIso() })
+    .run()
+}
+
+/** Set the one-response-per-respondent limit (ORP-001). Turning it on never
+ * deletes a response: the limit applies from the next submit on, and an
+ * identity that already answered is held to it from then on (rule 5). */
+export function setOneResponsePer(
+  formId: string,
+  mode: 'off' | 'account' | 'email',
+  db: LearningHubDB = getDb(),
+): void {
+  updateForm(formId, { oneResponsePer: mode }, db)
+}
+
+// ─── Timed attempts (TMF-001, spec 14.127) ──────────────────────────────────
+
+/**
+ * Start an attempt. The clock is server state (rule 2): the start instant is
+ * recorded here, when the first interaction arrives, so a refresh, a second
+ * tab or a closed page finds the same start and buys no time. Only the hash of
+ * the attempt token is stored, so a leaked table cannot be replayed.
+ */
+export function createAttempt(
+  input: { formId: string; token: string; minutes: number; now: string },
+  db: LearningHubDB = getDb(),
+): FormAttemptRow {
+  const row: FormAttemptRow = {
+    tokenHash: hashSecret(input.token),
+    formId: input.formId,
+    startedAt: input.now,
+    minutes: input.minutes,
+    extensionMinutes: 0,
+    submittedAt: null,
+  }
+  db.insert(formAttempts).values(row).run()
+  return row
+}
+
+/** The attempt behind a token, or null when it is unknown or already spent. */
+export function getAttempt(token: string, db: LearningHubDB = getDb()): FormAttemptRow | null {
+  const row = db
+    .select()
+    .from(formAttempts)
+    .where(eq(formAttempts.tokenHash, hashSecret(token)))
+    .get()
+  if (!row || row.submittedAt !== null) return null
+  return row
+}
+
+/** Grant more minutes to one attempt (rule 5). Returns the new total. */
+export function extendAttemptRow(
+  token: string,
+  minutes: number,
+  db: LearningHubDB = getDb(),
+): FormAttemptRow | null {
+  const row = getAttempt(token, db)
+  if (!row) return null
+  const extensionMinutes = row.extensionMinutes + minutes
+  db.update(formAttempts)
+    .set({ extensionMinutes })
+    .where(eq(formAttempts.tokenHash, row.tokenHash))
+    .run()
+  return { ...row, extensionMinutes }
+}
+
+/**
+ * Spend an attempt. A submitted attempt can never be reused, which is what
+ * makes the second submit of the same token a fresh response rather than a
+ * quiet extension of the first one's clock.
+ */
+export function markAttemptSubmitted(
+  token: string,
+  now: string,
+  db: LearningHubDB = getDb(),
+): void {
+  db.update(formAttempts)
+    .set({ submittedAt: now })
+    .where(eq(formAttempts.tokenHash, hashSecret(token)))
+    .run()
 }

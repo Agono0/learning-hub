@@ -364,6 +364,28 @@ export const en: Record<string, string> = {
   'l7.rules.action.front': 'Card front',
   'l7.rules.action.back': 'Card back',
   'l7.run.step.skipped': 'not run',
+  // ORP-001/ORP-002 (spec 14.118): one response per respondent, and what the
+  // limit honestly does not stop.
+  'l7.forms.oneResponse.label': 'Who may answer',
+  'l7.forms.oneResponse.off': 'Anyone, as often as they like',
+  'l7.forms.oneResponse.account': 'One response per signed-in account',
+  'l7.forms.oneResponse.email': 'One response per verified email address',
+  'l7.forms.oneResponse.help':
+    'The limit is only as strong as the identity behind it. A determined person with a second email address can answer twice, and no rule at the response level stops that without collecting more about every respondent, which this product refuses to collect. For one answer per person, publish the form to a signed-in member audience instead.',
+  'l7.forms.oneResponse.already':
+    'You have already answered this form. Your earlier answers are not shown here, because this page cannot prove who is reading it.',
+  'l7.forms.oneResponse.turnedOn':
+    'Turning this on never deletes an existing response, and a respondent who already answered is held to the limit from now on.',
+  // PMK-001/PMK-002 (spec 14.115): the platform mark's state, told plainly.
+  'l7.forms.mark.title': 'Platform credit',
+  'l7.forms.mark.free':
+    'A small "made with Learning HUB" line shows in the footer of your published forms and sites. A paid plan removes it from all of them at once.',
+  'l7.forms.mark.paid.on':
+    'Your plan can remove the platform credit line. It is on, and removing it applies to every published form and site at once.',
+  'l7.forms.mark.paid.off':
+    'The platform credit line is off. Your published forms and sites carry no credit, and exports, emails, receipts, QR codes and printed forms never carried one.',
+  'l7.forms.mark.wording':
+    'The credit is attribution only: it never suggests we run your form, and your own branding cannot use our name or mark, because a respondent must never think their answers come to us.',
   // WNX-001 (spec 14.114): the catalog's boundary, said out loud.
   'l7.hooks.catalog.exclusion':
     'Billing, sign-in and audit events are never sent to a webhook: a URL is not a named reader. For those, use the invoice API or the audit export.',
@@ -381,6 +403,34 @@ export const en: Record<string, string> = {
   'l7.forms.paste.confirm': 'Add {count} fields',
   'l7.forms.paste.added': '{count} fields added.',
   'l7.run.step.open': 'Open',
+  'l7.forms.rating.scale.label': 'Show as a rating scale (leave empty for a plain number)',
+  'l7.forms.rating.scale.hint':
+    'Three to ten whole points. One answer is one point: no zero, no halves.',
+  'l7.forms.rating.shape.label': 'How the points look',
+  'l7.forms.rating.shape.stars': 'Stars',
+  'l7.forms.rating.shape.numbers': 'Numbers',
+  'l7.forms.rating.shape.bar': 'A bar with labeled ends',
+  'l7.forms.rating.low.label': 'Low end label (optional)',
+  'l7.forms.rating.high.label': 'High end label (optional)',
+  'l7.forms.rating.not.recommend':
+    'This is a rating, not a recommend score. For a 0-to-10 recommend question use a number field with limits, because that score is a method with its own arithmetic, not a scale.',
+  'l7.forms.rating.summary.title': 'Ratings',
+  'l7.forms.rating.summary.line': '{average} average from {count} answers',
+  'l7.forms.rating.summary.empty': 'No rating answers yet.',
+  'l7.forms.rating.summary.loaded': 'Over the responses loaded here. Load more to widen the count.',
+  'l7.forms.rating.summary.scale': 'Out of {scale}',
+  'l7.forms.rating.summary.point': '{point}: {count}',
+  'l7.forms.timed.title': 'Time limit',
+  'l7.forms.timed.toggle': 'Limit how long one response may take',
+  'l7.forms.timed.toggle.hint':
+    'The limit is stated before anyone starts, and the clock starts on their first answer, never on the page load.',
+  'l7.forms.timed.minutes.label': 'Minutes per response',
+  'l7.forms.timed.minutes.hint':
+    'One to 600 whole minutes. At zero, the answers written so far are sent.',
+  'l7.forms.timed.no.resume':
+    'A timed form cannot offer save and resume: the draft would outlive its clock.',
+  'l7.forms.timed.live.note':
+    'Changing this affects new attempts only. Anyone already answering keeps the limit they started under.',
   'l7.inbound.title': 'Inbound webhooks',
   'l7.inbound.subtitle':
     'Endpoints another service can call. A verified call becomes one event your rules can act on.',
@@ -662,6 +712,10 @@ export const en: Record<string, string> = {
   'l7.forms.estimate.five.ar': 'حوالي ٥ دقائق',
   'l7.forms.estimate.ten.ar': 'حوالي ١٠ دقائق',
   'l7.forms.estimate.over15.ar': 'أكثر من ١٥ دقيقة',
+  'l7.sites.waiting.title': 'Waiting for approval',
+  'l7.sites.waiting.body':
+    'This site cannot publish yet. These pages need approval first. Editing is not blocked.',
+  'l7.sites.waiting.page': '{title}: {have} of {need} approvals',
 }
 
 export const ar: Record<string, string> = {
@@ -1018,6 +1072,27 @@ export const ar: Record<string, string> = {
   'l7.rules.action.front': 'وجه البطاقة',
   'l7.rules.action.back': 'ظهر البطاقة',
   'l7.run.step.skipped': 'لم يُنفَّذ',
+  // ORP-001/ORP-002 (spec 14.118): رد واحد لكل مجيب، وما لا يمنعه الحد بصراحة.
+  'l7.forms.oneResponse.label': 'من يمكنه الإجابة',
+  'l7.forms.oneResponse.off': 'أي شخص، بأي عدد من المرات',
+  'l7.forms.oneResponse.account': 'رد واحد لكل حساب مسجّل الدخول',
+  'l7.forms.oneResponse.email': 'رد واحد لكل بريد موثّق',
+  'l7.forms.oneResponse.help':
+    'الحد بقوة الهوية التي تقف خلفه فقط. شخص مصمّم ولديه بريد ثانٍ يستطيع أن يجيب مرتين، ولا قاعدة على مستوى الرد تمنع ذلك دون جمع المزيد عن كل مجيب، وهو ما يرفض هذا المنتج جمعه. لرد واحد لكل شخص، انشر النموذج لجمهور من الأعضاء المسجّلين.',
+  'l7.forms.oneResponse.already':
+    'لقد أجبت على هذا النموذج من قبل. لا تظهر إجاباتك السابقة هنا، لأن هذه الصفحة لا تستطيع إثبات من يقرأها.',
+  'l7.forms.oneResponse.turnedOn':
+    'تفعيل هذا لا يحذف أي رد موجود، ومن أجاب من قبل يلزمه الحد من الآن.',
+  // PMK-001/PMK-002 (spec 14.115): حالة علامة المنصة، مقالة بوضوح.
+  'l7.forms.mark.title': 'الإشارة إلى المنصة',
+  'l7.forms.mark.free':
+    'يظهر سطر صغير «صُنع بـ Learning HUB» في تذييل نماذجك ومواقعك المنشورة. الخطة المدفوعة تزيله من جميعها دفعةً واحدة.',
+  'l7.forms.mark.paid.on':
+    'خطتك تسمح بإزالة سطر الإشارة إلى المنصة. السطر مفعّل، وإزالته تسري على كل نموذج وموقع منشور دفعةً واحدة.',
+  'l7.forms.mark.paid.off':
+    'سطر الإشارة إلى المنصة متوقف. لا يحمل نموذج منشور ولا موقع أي إشارة، ولم يحملها قط تصدير ولا بريد ولا إيصال ولا رمز QR ولا نسخة مطبوعة.',
+  'l7.forms.mark.wording':
+    'الإشارة نسب فقط: لا توحي أبدًا بأننا ندير نموذجك، ولا يجوز لهويتك الخاصة أن تستخدم اسمنا أو علامتنا، لأن المجيب يجب ألا يظن أبدًا أن إجاباته تصل إلينا.',
   // WNX-001 (spec 14.114): حدود الكتالوج، مقالة بصريح.
   'l7.hooks.catalog.exclusion':
     'لا تُرسل أحداث الفوترة وتسجيل الدخول والتدقيق إلى ويب هوك أبدًا: الرابط ليس قارئًا معروفًا. لهذه استخدم واجهة الفواتير أو تصدير التدقيق.',
@@ -1034,6 +1109,33 @@ export const ar: Record<string, string> = {
   'l7.forms.paste.confirm': 'أضف {count} حقلًا',
   'l7.forms.paste.added': 'أُضيفت {count} حقول.',
   'l7.run.step.open': 'فتح',
+  'l7.forms.rating.scale.label': 'اعرضه كمقياس تقييم (اتركه فارغًا لرقم عادي)',
+  'l7.forms.rating.scale.hint': 'من ثلاث إلى عشر نقاط كاملة. الإجابة نقطة واحدة: لا صفر ولا أنصاف.',
+  'l7.forms.rating.shape.label': 'شكل النقاط',
+  'l7.forms.rating.shape.stars': 'نجوم',
+  'l7.forms.rating.shape.numbers': 'أرقام',
+  'l7.forms.rating.shape.bar': 'شريط بنهايتين مسمّاتين',
+  'l7.forms.rating.low.label': 'تسمية الطرف الأدنى (اختياري)',
+  'l7.forms.rating.high.label': 'تسمية الطرف الأعلى (اختياري)',
+  'l7.forms.rating.not.recommend':
+    'هذا تقييم، وليس درجة توصية. لسؤال توصية من ٠ إلى ١٠ استخدم حقل رقم بحدود، لأن تلك الدرجة طريقة حسابية لها حسابها الخاص وليست مقياسًا.',
+  'l7.forms.rating.summary.title': 'التقييمات',
+  'l7.forms.rating.summary.line': 'متوسط {average} من {count} إجابة',
+  'l7.forms.rating.summary.empty': 'لا إجابات تقييم بعد.',
+  'l7.forms.rating.summary.loaded': 'على الردود المحمّلة هنا. حمّل المزيد لتوسيع العدد.',
+  'l7.forms.rating.summary.scale': 'من أصل {scale}',
+  'l7.forms.rating.summary.point': '{point}: {count}',
+  'l7.forms.timed.title': 'الحد الزمني',
+  'l7.forms.timed.toggle': 'تحديد المدة التي قد يستغرقها الرد الواحد',
+  'l7.forms.timed.toggle.hint':
+    'يُذكر الحد قبل أن يبدأ أحد، وتبدأ الساعة عند أول إجابة لا عند تحميل الصفحة.',
+  'l7.forms.timed.minutes.label': 'الدقائق لكل رد',
+  'l7.forms.timed.minutes.hint':
+    'من دقيقة إلى ٦٠٠ دقيقة كاملة. عند الصفر تُرسَل الإجابات المكتوبة حتى تلك اللحظة.',
+  'l7.forms.timed.no.resume':
+    'لا يمكن لنموذج محدد بوقت أن يتيح الحفظ والاستئناف: المسودة ستعيش أطول من ساعتها.',
+  'l7.forms.timed.live.note':
+    'هذا التغيير يخص المحاولات الجديدة فقط. من بدأ الإجابة يحتفظ بالحد الذي بدأ به.',
   'l7.inbound.title': 'خطافات واردة',
   'l7.inbound.subtitle':
     'نقاط استقبال يمكن لخدمة أخرى نداؤها. النداء الموثَّق يصير حدثًا واحدًا تعمل عليه قواعدك.',
@@ -1303,4 +1405,8 @@ export const ar: Record<string, string> = {
   'l7.forms.estimate.five.ar': 'حوالي ٥ دقائق',
   'l7.forms.estimate.ten.ar': 'حوالي ١٠ دقائق',
   'l7.forms.estimate.over15.ar': 'أكثر من ١٥ دقيقة',
+  'l7.sites.waiting.title': 'بانتظار الموافقة',
+  'l7.sites.waiting.body':
+    'لا يمكن نشر هذا الموقع بعد. تحتاج هذه الصفحات إلى موافقة أولًا. التعديل غير متوقف.',
+  'l7.sites.waiting.page': '{title}: {have} من {need} موافقات',
 }

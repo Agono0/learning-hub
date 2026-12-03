@@ -69,6 +69,7 @@ import * as formsIdPublish from '../server/handlers/forms/[id]/publish/route'
 import * as formsIdCopy from '../server/handlers/forms/[id]/copy/route'
 import * as formsIdRotateLink from '../server/handlers/forms/[id]/rotate-link/route'
 import * as formsIdExportCsv from '../server/handlers/forms/[id]/export.csv/route'
+import * as publicStart from '../server/handlers/f/[publicId]/start/route'
 import * as formsIdRestore from '../server/handlers/forms/[id]/versions/[versionId]/restore/route'
 import * as formsIdPurgeBurst from '../server/handlers/forms/[id]/purge-burst/route'
 import * as formsIdAbuse from '../server/handlers/forms/[id]/abuse/route'
@@ -133,6 +134,7 @@ import * as selectionsId from '../server/handlers/selections/[id]/route'
 import * as selectionsIdRun from '../server/handlers/selections/[id]/run/route'
 import * as cardsIdRestoreVersion from '../server/handlers/cards/[id]/restore-version/route'
 import * as decksDoctor from '../server/handlers/decks/doctor/route'
+import * as deckPresets from '../server/handlers/deck-presets/route'
 import * as decks from '../server/handlers/decks/route'
 import * as distractions from '../server/handlers/distractions/route'
 import * as embeddingsSearch from '../server/handlers/embeddings/search/route'
@@ -565,6 +567,9 @@ import * as retentionPlanner from '../server/handlers/retention-planner/route'
 import * as readiness from '../server/handlers/readiness/route'
 import * as examPrep from '../server/handlers/exam-prep/route'
 import * as studySessionPreview from '../server/handlers/study-session/preview/route'
+import * as studySessionsRoute from '../server/handlers/study-sessions/route'
+import * as studySessionsId from '../server/handlers/study-sessions/[id]/route'
+import * as studySessionsEnd from '../server/handlers/study-sessions/[id]/end/route'
 import * as readingExposure from '../server/handlers/reading/exposure/route'
 import * as skills from '../server/handlers/skills/route'
 import * as practiceSuccessiveRelearning from '../server/handlers/practice/successive-relearning/route'
@@ -574,7 +579,6 @@ import * as threshold from '../server/handlers/threshold/route'
 import * as zpd from '../server/handlers/zpd/route'
 import * as productiveFailure from '../server/handlers/productive-failure/route'
 import * as peerInstruction from '../server/handlers/peer-instruction/route'
-import * as inquiry from '../server/handlers/inquiry/route'
 import * as reciprocalTeaching from '../server/handlers/reciprocal-teaching/route'
 import * as argumentation from '../server/handlers/argumentation/route'
 import * as anchored from '../server/handlers/anchored/route'
@@ -722,6 +726,7 @@ add('forms/[id]/publish', formsIdPublish)
 add('forms/[id]/copy', formsIdCopy)
 add('forms/[id]/rotate-link', formsIdRotateLink)
 add('forms/[id]/export.csv', formsIdExportCsv)
+add('f/[publicId]/start', publicStart)
 add('forms/[id]/versions', formsIdVersions)
 add('forms/[id]/versions/[versionId]/restore', formsIdRestore)
 add('forms/[id]/purge-burst', formsIdPurgeBurst)
@@ -784,6 +789,7 @@ add('selections/[id]', selectionsId)
 add('selections/[id]/run', selectionsIdRun)
 add('cards/[id]/restore-version', cardsIdRestoreVersion)
 add('decks/doctor', decksDoctor)
+add('deck-presets', deckPresets)
 add('distractions', distractions)
 add('embeddings/search', embeddingsSearch)
 add('embeddings/index', embeddingsIndex)
@@ -1211,6 +1217,9 @@ add('retention-planner', retentionPlanner)
 add('readiness', readiness)
 add('exam-prep', examPrep)
 add('study-session/preview', studySessionPreview)
+add('study-sessions', studySessionsRoute)
+add('study-sessions/[id]', studySessionsId)
+add('study-sessions/[id]/end', studySessionsEnd)
 add('reading/exposure', readingExposure)
 add('skills', skills)
 add('practice/successive-relearning', practiceSuccessiveRelearning)
@@ -1220,7 +1229,6 @@ add('threshold', threshold)
 add('zpd', zpd)
 add('productive-failure', productiveFailure)
 add('peer-instruction', peerInstruction)
-add('inquiry', inquiry)
 add('reciprocal-teaching', reciprocalTeaching)
 add('argumentation', argumentation)
 add('anchored', anchored)
@@ -1647,8 +1655,12 @@ add('ambient/presets/[id]', ambientPresetsId)
 // A4: ambiguous link list and pick (spec 05 KNW-247).
 import * as a4LinksAmbiguous from '../server/handlers/links/ambiguous/route'
 import * as a4LinksAmbiguousResolve from '../server/handlers/links/ambiguous/resolve/route'
+import * as a4ReviewsRules from '../server/handlers/reviews/rules/route'
+import * as a4ReviewsApprovals from '../server/handlers/reviews/approvals/route'
 add('links/ambiguous', a4LinksAmbiguous)
 add('links/ambiguous/resolve', a4LinksAmbiguousResolve)
+add('reviews/rules', a4ReviewsRules)
+add('reviews/approvals', a4ReviewsApprovals)
 import * as collabSeedRoute from '../server/handlers/collab/seed/route'
 add('collab/seed', collabSeedRoute)
 import * as collabLiveRoute from '../server/handlers/collab/live/route'

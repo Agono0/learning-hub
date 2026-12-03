@@ -815,15 +815,6 @@ export const cognitiveTools: RegisteredTool[] = [
       sessionState: z
         .object({
           suiteId: z.string(),
-          activeAdjustments: z
-            .record(
-              z.string(),
-              z.object({
-                adjustedConfidence: z.number().min(0.5).max(1),
-                revisedStatement: z.string().optional(),
-              }),
-            )
-            .default({}),
           resolvedTriadStrategies: z
             .record(
               z.string(),
