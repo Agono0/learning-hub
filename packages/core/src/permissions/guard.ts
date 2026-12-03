@@ -82,6 +82,8 @@ export const PUBLIC_ROUTES: Readonly<Record<string, string>> = {
     'PUBLIC_BY_DESIGN: a static policy constant read by the security note, no user data, and the note is readable before sign-in',
   'api/auth/setup':
     'native first-run set-up; the handler itself refuses anything but an in-process call',
+  'api/invites/[token]':
+    'PUBLIC_BY_DESIGN: an invitee opens the invite link before they have an account or a session; the token is the credential (random, stored only as a sha256 hash), and the answer is the link state, workspace name, role, inviter name, the invited email and the expiry, never page content; accepting the invite is a separate route that does require a principal',
 }
 
 /**
