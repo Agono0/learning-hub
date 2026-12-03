@@ -434,8 +434,19 @@ describe('invites (INV-001/002/003)', () => {
       { db, now: NOW },
     )
     expect(joined.outcome).toBe('joined-existing-account')
+    // PRM-021 rule 5: the same address accepting again is idempotent and
+    // returns the same grant; another address is still refused.
+    const again = acceptInvite(
+      { token, signedInEmail: 't@x.com', acceptedBy: 't@x.com' },
+      { db, now: NOW },
+    )
+    expect(again.outcome).toBe('already-accepted')
+    expect(again.memberId).toBe(joined.memberId)
     expect(() =>
-      acceptInvite({ token, signedInEmail: 't@x.com', acceptedBy: 't@x.com' }, { db, now: NOW }),
+      acceptInvite(
+        { token, signedInEmail: 'other@x.com', acceptedBy: 'other@x.com' },
+        { db, now: NOW },
+      ),
     ).toThrow(/already used/)
   })
 
@@ -453,29 +464,26 @@ describe('invites (INV-001/002/003)', () => {
     ).toThrow(/sign in with that address/)
   })
 
-  it('rotates the token on resend and honours revoke immediately (INV-003 rules 1 and 3)', () => {
+  it('keeps the same token on resend and honours revoke immediately (PRM-022 rules 2 and 3)', () => {
     const { created, owner } = setup()
     const first = createInvite(
       { workspaceId: created.workspaceId, actorId: owner.id, email: 'rs@x.com', role: 'viewer' },
       { db, now: NOW },
     )
+    const anHourLater = new Date(Date.parse(NOW) + 61 * 60 * 1000).toISOString()
     const second = resendInvite(
       { workspaceId: created.workspaceId, actorId: owner.id, inviteId: first.inviteId },
-      { db, now: NOW },
+      { db, now: anHourLater },
     )
-    expect(() =>
-      acceptInvite(
-        { token: first.token, signedInEmail: 'rs@x.com', acceptedBy: 'rs@x.com' },
-        { db, now: NOW },
-      ),
-    ).toThrow(/not valid/)
+    // The same link still works after a resend; nothing was rotated.
+    expect(second.expiresAt).toBe(first.expiresAt)
     revokeInvite(
       { workspaceId: created.workspaceId, actorId: owner.id, inviteId: first.inviteId },
       { db, now: NOW },
     )
     expect(() =>
       acceptInvite(
-        { token: second.token, signedInEmail: 'rs@x.com', acceptedBy: 'rs@x.com' },
+        { token: first.token, signedInEmail: 'rs@x.com', acceptedBy: 'rs@x.com' },
         { db, now: NOW },
       ),
     ).toThrow(/revoked/)
@@ -499,6 +507,50 @@ describe('invites (INV-001/002/003)', () => {
         { db, now: NOW },
       ),
     ).toThrow(/already pending/)
+  })
+})
+
+describe('recording a domain verification (INV-004 rule 2)', () => {
+  it('refuses a member whose role does not include settings.domains', () => {
+    const { created, owner } = setup()
+    const { domainId } = registerDomain(
+      { workspaceId: created.workspaceId, actorId: owner.id, domain: 'team.com' },
+      { db },
+    )
+    const editorId = 'member-editor'
+    db.insert(workspaceMembers)
+      .values({
+        id: editorId,
+        workspaceId: created.workspaceId,
+        email: 'e@team.com',
+        displayName: 'Editor',
+        role: 'editor',
+        state: 'active',
+        joinedAt: NOW,
+      })
+      .run()
+    expect(() =>
+      markDomainVerified(
+        {
+          workspaceId: created.workspaceId,
+          actorId: editorId,
+          domainId,
+          method: 'dns-txt',
+          ok: true,
+        },
+        { db },
+      ),
+    ).toThrow(/settings.domains/)
+    markDomainVerified(
+      {
+        workspaceId: created.workspaceId,
+        actorId: owner.id,
+        domainId,
+        method: 'dns-txt',
+        ok: true,
+      },
+      { db },
+    )
   })
 })
 
@@ -555,7 +607,13 @@ describe('custom roles and domains (ADX-002, INV-004)', () => {
       ),
     ).toThrow(/verify the domain/)
     markDomainVerified(
-      { workspaceId: created.workspaceId, domainId, method: 'dns-txt', ok: true },
+      {
+        workspaceId: created.workspaceId,
+        actorId: owner.id,
+        domainId,
+        method: 'dns-txt',
+        ok: true,
+      },
       { db },
     )
     setDomainJoinEnabled(

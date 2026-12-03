@@ -13,6 +13,7 @@
 import { safeMessage } from '../errors'
 import { z } from 'zod'
 import { readJson, withRoute } from '@/lib/api'
+import { requirePrincipal } from '@/lib/auth'
 import { outboundFetch } from '@/server/bounded-fetch'
 import {
   createChannelProposal,
@@ -49,6 +50,10 @@ import {
   listChannelInvites,
   revokeChannelInvite,
   revokeAllChannelInvites,
+  fileCardReport,
+  listCardReports,
+  publisherQueueForChannel,
+  dismissCardReport,
 } from '@learning-hub/db'
 import type { FetchLike } from '@learning-hub/db'
 import {
@@ -75,6 +80,7 @@ import {
   pendingVersions,
   shareLoopbackDevGate,
 } from '@learning-hub/core/share-channels'
+import { subscriberView } from '@learning-hub/core'
 
 /**
  * The db sync helpers take the DOM fetch shape (`string | URL | Request`);
@@ -277,10 +283,23 @@ const postSchema = z.discriminatedUnion('action', [
     tokenHash: z.string().min(8),
   }),
   z.object({ action: z.literal('invite-revoke-all'), channelId: z.string().min(1) }),
+  /* Card reports (spec 10.108 RCE-001, RCE-002). The reporter is the authenticated principal,
+     never a body field, and the publisher's queue carries no reporter identity. */
+  z.object({
+    action: z.literal('report-file'),
+    channelId: z.string().min(1),
+    sourceKey: z.string().min(1),
+    kind: z.enum(['typo', 'wrongAnswer', 'unclear', 'other']),
+    note: z.string().max(280).optional(),
+  }),
+  z.object({ action: z.literal('report-mine'), channelId: z.string().min(1) }),
+  z.object({ action: z.literal('report-queue'), channelId: z.string().min(1) }),
+  z.object({ action: z.literal('report-dismiss'), reportId: z.string().min(1) }),
 ])
 
 /** POST /api/share-channels { action, ... } — run one channel engine step. */
 export const POST = withRoute(async (req: Request) => {
+  requirePrincipal(req)
   const body = await readJson(req, postSchema)
   switch (body.action) {
     case 'create':
@@ -630,5 +649,29 @@ export const POST = withRoute(async (req: Request) => {
       )
     case 'invite-revoke-all':
       return Response.json(revokeAllChannelInvites({ channelId: body.channelId }))
+
+    /* Card reports: the subscriber files, the publisher reads a queue, dismissal is silent. */
+    case 'report-file': {
+      const principal = requirePrincipal(req)
+      const result = fileCardReport({
+        channelId: body.channelId,
+        sourceKey: body.sourceKey,
+        reporterUserId: principal.actorId,
+        kind: body.kind,
+        ...(body.note !== undefined ? { note: body.note } : {}),
+      })
+      return Response.json(result, { status: result.ok ? 201 : 422 })
+    }
+    case 'report-mine': {
+      const principal = requirePrincipal(req)
+      return Response.json({
+        ok: true,
+        reports: subscriberView(listCardReports(body.channelId), body.channelId, principal.actorId),
+      })
+    }
+    case 'report-queue':
+      return Response.json({ ok: true, queue: publisherQueueForChannel(body.channelId) })
+    case 'report-dismiss':
+      return Response.json({ ok: true, dismissed: dismissCardReport(body.reportId) })
   }
 })

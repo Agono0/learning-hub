@@ -7,6 +7,7 @@
  * survive any wording change.
  */
 import { desc, eq } from 'drizzle-orm'
+import type { CardFormat } from '@learning-hub/core/types'
 import { VERSION_CAP, trimVersions, type VersionSource } from '@learning-hub/core/cards/versions'
 import { getDb, withTransaction, type LearningHubDB } from '../index'
 import { cardContentVersions, cards } from '../schema'
@@ -14,7 +15,7 @@ import { cardContentVersions, cards } from '../schema'
 export interface RecordVersionInput {
   cardId: number
   content: unknown
-  format: string
+  format: CardFormat
   source: VersionSource
   author?: string | null
   createdAt?: string

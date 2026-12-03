@@ -22,6 +22,7 @@ async function main() {
   let actorId: string
   const existing = getOwnerActorId({ db })
   if (existing) {
+    actorId = existing
     const s = createVerifiedSession(
       { actorId: existing, kind: 'browser', deviceLabel: 'ui-smoke' },
       { db },

@@ -223,11 +223,11 @@ export default function MemoryPalacePage() {
                 className={`group flex items-center gap-1 rounded-lg px-2 py-1.5 text-sm ${activeId === p.palace.id ? 'bg-indigo-600/10 text-ac-text dark:text-indigo-300' : 'text-neutral-600 hover:bg-neutral-100 dark:text-secondary dark:hover:bg-(--hub-panel-2)'}`}
               >
                 <button
-                  className="min-w-0 flex-1 truncate text-left [@media(pointer:coarse)]:min-h-11"
+                  className="min-w-0 flex-1 truncate text-start [@media(pointer:coarse)]:min-h-11"
                   onClick={() => setActiveId(p.palace.id)}
                 >
                   {p.palace.name}
-                  <span className="ml-2 text-xs text-tertiary">{p.items.length} loci</span>
+                  <span className="ms-2 text-xs text-tertiary">{p.items.length} loci</span>
                 </button>
                 <IconButton
                   label={`Delete ${p.palace.name}`}
@@ -270,7 +270,7 @@ export default function MemoryPalacePage() {
                 >
                   <Play className="h-4 w-4" /> Walk through
                 </button>
-                <span className="ml-auto text-xs text-tertiary">loci are walked in list order</span>
+                <span className="ms-auto text-xs text-tertiary">loci are walked in list order</span>
               </div>
 
               <div className="space-y-2">
@@ -316,7 +316,7 @@ export default function MemoryPalacePage() {
                       <IconButton
                         label={`Remove locus ${i + 1}`}
                         onClick={() => setItems(items.filter((_, j) => j !== i))}
-                        className="ml-auto hover:text-danger-text"
+                        className="ms-auto hover:text-danger-text"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </IconButton>
@@ -435,7 +435,7 @@ function WalkThrough({
   if (!item) return null
   return (
     <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-black/90 p-8 text-center">
-      <button className="btn-ghost absolute right-4 top-4" onClick={onClose}>
+      <button className="btn-ghost absolute end-4 top-4" onClick={onClose}>
         <X className="h-4 w-4" /> exit (esc)
       </button>
       <div className="text-xs uppercase tracking-widest text-tertiary">

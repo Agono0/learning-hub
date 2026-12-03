@@ -44,6 +44,8 @@ export const WORKSPACE_AUDIT_ACTIONS = [
   'role.changed',
   'invite.created',
   'invite.resent',
+  'invite.extended',
+  'denied',
   'invite.revoked',
   'invite.accepted',
   'domain.registered',
@@ -57,6 +59,9 @@ export const WORKSPACE_AUDIT_ACTIONS = [
   'page.read',
   'denied',
   'denials.repeated',
+  // PRM-100: a share read is sampled (one row per window, never one per request), so the
+  // log can show a link was used without becoming a request log.
+  'share_link.used',
   'plan_request.created',
   'plan_request.updated',
   'plan_request.approved',
